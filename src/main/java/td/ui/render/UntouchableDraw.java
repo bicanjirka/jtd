@@ -24,4 +24,13 @@ public record UntouchableDraw(Piece piece, float x, float y, float reach, double
         /** A cut across the board. */
         CLEAVE
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return switch (this.piece) {
+            case LINE -> DrawHeight.GROUND;
+            case STROKE, GUARD -> DrawHeight.LOW_AIR;
+            case GUARD_BROKEN, CLEAVE -> DrawHeight.HIGH_AIR;
+        };
+    }
 }

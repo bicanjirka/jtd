@@ -8,4 +8,8 @@ package td.ui.render;
  * @param left  how much of them is left where they lie, 1 to 0
  */
 public record BossDebrisDraw(EnemyLook look, float x, float y, float reach, float out, float left) implements BossDraw {
+    @Override
+    public DrawHeight drawHeight() {
+        return this.out < 1f ? DrawHeight.HIGH_AIR : DrawHeight.GROUND;
+    }
 }

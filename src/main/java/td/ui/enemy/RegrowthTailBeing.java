@@ -8,18 +8,18 @@ import java.awt.Color;
 import java.util.List;
 
 /**
- * A tail the Regrowth shed: it crawls torn end first, a splinter of its bone in the wound, its ringed and thorny hide
+ * A tail its boss shed: it crawls torn end first, a splinter of its bone in the wound, its ringed and thorny hide
  * lashing to one side and the other behind it down to a whip of new flesh.
  */
 final class RegrowthTailBeing {
 
     private static final Color HIDE = new Color(0xCC4410);
     private static final Color BELLY = new Color(0x7A2412);
-    private static final Color STRIPE = new Color(0xFFC01E);
+    private static final Color STRIPE = RegrowthBeing.STRIPE;
     private static final Color NEW = new Color(0xB4E628);
     private static final Color FLESH = new Color(0xE23A5E);
     private static final Color WOUND = new Color(0x3A0E16);
-    private static final Color BONE = new Color(0xFFF1D2);
+    private static final Color BONE = RegrowthBeing.FANG;
     private static final int JOINTS = 11;
     /** Its last joints are new flesh, and no thorns grow from the one before them on. */
     private static final int WHIP = 3;

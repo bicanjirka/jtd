@@ -1,7 +1,11 @@
 package td.ui.enemy;
 
+import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
+import td.ui.paint.Noise;
+import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.EnemyLook;
 import td.ui.render.MonolithBossDraw;
@@ -30,7 +34,7 @@ final class MonolithArt {
     private static final Color STONE = new Color(0x6E6A92);
     private static final Color STONE_LIT = new Color(0xA39EC6);
     private static final Color STONE_DARK = new Color(0x3C3856);
-    private static final Color VOID = new Color(0x05020C);
+    private static final Color VOID = BossLooks.of(EnemyLook.MONOLITH).dark();
     private static final Color VIOLET = new Color(0xA46BFF);
     private static final int SLAB_SHAPES = 4;
     private static final int GATE_CORNERS = 9;
@@ -45,33 +49,47 @@ final class MonolithArt {
     private static final double DRAWN_IN = 0.8;
     private static final double SHUT = 0.9;
 
-    private record SlabPicture(int shape, int size, boolean lit, int rgb) {
+    /** In cells: the thinnest a slab's vein and its edge are drawn, and the room its picture has round it. */
+    private static final double LEAST_VEIN = 0.01875;
+    private static final double LEAST_EDGE = 0.0125;
+    private static final float ROOM_CELLS = 0.0625f;
+
+    /** A splinter of stone in one of its shapes; if {@code lit}, {@code light} burns in its vein and round its edge. */
+    private record Slab(int shape, boolean lit, Color light) {
+    }
+
+    /** How a stone stands in the ring: at what angle, and how far out of the ground. */
+    private record Standing(double angle, double grown) {
+    }
+
+    private record SlabPicture(Slab slab, int size, int scale) {
     }
 
     private MonolithArt() {
     }
 
-    static void paintOf(Graphics2D g2, MonolithBossDraw draw) {
+    static void paintOf(Graphics2D g2, MonolithBossDraw draw, int scale, SceneLight light) {
         switch (draw) {
-            case MonolithStonesDraw stones -> paintStones(g2, stones);
-            case MonolithDraw monolith -> paint(g2, monolith);
+            case MonolithStonesDraw stones -> paintStones(g2, stones, scale);
+            case MonolithDraw monolith -> paint(g2, monolith, scale);
         }
     }
 
-    static void paint(Graphics2D g2, MonolithDraw draw) {
+    static void paint(Graphics2D g2, MonolithDraw draw, int scale) {
         switch (draw.piece()) {
             case VOID -> paintVoid(g2, draw, VOID_TIPS);
             case MAW -> paintVoid(g2, draw, MAW_TIPS);
-            case TAKEN -> paintTaken(g2, draw);
+            case TAKEN -> paintTaken(g2, draw, scale);
         }
     }
 
-    static void paintStones(Graphics2D g2, MonolithStonesDraw stones) {
+    static void paintStones(Graphics2D g2, MonolithStonesDraw stones, int scale) {
         Color light = BossArt.lightOf(EnemyLook.MONOLITH, stones.last());
         if (stones.gate() > 0f && stones.half() == Half.BEHIND) {
             paintGate(g2, stones, light);
         }
         Composite composite = g2.getComposite();
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.clamp(stones.alpha(), 0f, 1f)));
         int old = stones.count() - MonolithStonesDraw.JOINING;
         double spacing = EnemyEffects.TAU / (old + MonolithStonesDraw.JOINING * stones.grown());
         for (int i = 0; i < stones.count(); i++) {
@@ -79,17 +97,15 @@ final class MonolithArt {
             double grown = i < old ? 1 : stones.grown();
             boolean behind = stones.gate() > 0.5f || Math.sin(angle) < 0;
             if (grown >= 0.05 && behind == (stones.half() == Half.BEHIND)) {
-                g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.clamp(stones.alpha(), 0f, 1f)));
-                paintStone(g2, stones, i, new double[] {angle, grown}, light);
+                paintStone(g2, stones, i, new Standing(angle, grown), light, scale);
             }
         }
         g2.setComposite(composite);
     }
 
-    /** Stone {@code i}, where {@code stands} has its angle and how far out of the ground it is. */
-    private static void paintStone(Graphics2D g2, MonolithStonesDraw stones, int i, double[] stands, Color light) {
-        double cos = Math.cos(stands[0]);
-        double sin = Math.sin(stands[0]);
+    private static void paintStone(Graphics2D g2, MonolithStonesDraw stones, int i, Standing stands, Color light, int scale) {
+        double cos = Math.cos(stands.angle());
+        double sin = Math.sin(stands.angle());
         boolean lit = i < stones.lit();
         // One that has gone out hangs loose of the gate.
         double out = stones.radius() * (stones.gate() > 0f && !lit ? 1.14 : 1);
@@ -97,18 +113,18 @@ final class MonolithArt {
         float x = (float) (stones.x() + cos * out);
         float y = (float) (stones.y() + sin * out * (RING_TILT + (GATE_TILT - RING_TILT) * stones.gate()) + bob);
         // Nearer is a little larger.
-        int size = Math.max(2, (int) Math.round(stones.size() * stands[1] * (1 + 0.16 * sin * (1 - stones.gate()))
+        int size = Math.max(2, (int) Math.round(stones.size() * stands.grown() * (1 + 0.16 * sin * (1 - stones.gate()))
                 * (lit ? 1.08 : 0.94)));
-        int shape = i % SLAB_SHAPES;
+        Slab slab = new Slab(i % SLAB_SHAPES, lit, light);
         if (stones.gate() <= 0f) {
-            Stamps.paint(g2, new SlabPicture(shape, size, lit, light.getRGB()), x, y, size / 2f + 2,
-                    g -> drawSlab(g, shape, size, lit, light));
+            Stamps.paint(g2, new SlabPicture(slab, size, scale), x, y, size / 2f + ROOM_CELLS * scale,
+                    g -> drawSlab(g, slab, size, scale));
             return;
         }
         AffineTransform board = g2.getTransform();
         g2.translate(x, y);
         g2.rotate(Math.atan2(sin, cos) * stones.gate());
-        drawSlab(g2, shape, size, lit, light);
+        drawSlab(g2, slab, size, scale);
         g2.setTransform(board);
     }
 
@@ -122,7 +138,7 @@ final class MonolithArt {
             double angle = stones.turn() * 0.5 + i * EnemyEffects.TAU / GATE_CORNERS;
             corners[i] = new double[] {stones.x() + Math.cos(angle) * r, stones.y() + Math.sin(angle) * r * GATE_TILT};
         }
-        Path2D.Double mouth = BossShapes.polygon(corners);
+        Path2D.Double mouth = FlatShapes.polygon(corners);
         g2.setColor(EnemyEffects.faded(VOID, 0.72 * shown));
         g2.fill(mouth);
         edge(g2, mouth, r * 0.1, EnemyEffects.faded(VIOLET, 0.35 * shown));
@@ -149,7 +165,7 @@ final class MonolithArt {
     }
 
     /** Its stones burst outward and hang; a rift opens where it stood and draws them all in; it shuts. */
-    private static void paintTaken(Graphics2D g2, MonolithDraw draw) {
+    private static void paintTaken(Graphics2D g2, MonolithDraw draw, int scale) {
         double t = draw.share();
         Color gold = BossArt.lightOf(EnemyLook.MONOLITH, true);
         double cell = draw.reach() / 3;
@@ -164,28 +180,28 @@ final class MonolithArt {
         for (int i = 0; i < RIFT.length; i++) {
             corners[i] = new double[] {draw.x() + RIFT[i][0] * wide, y + RIFT[i][1] * tall};
         }
-        Path2D.Double rift = BossShapes.polygon(corners);
+        Path2D.Double rift = FlatShapes.polygon(corners);
         edge(g2, rift, cell * 0.22, EnemyEffects.faded(VIOLET, 0.4 * open));
         g2.setColor(VOID);
         g2.fill(rift);
         edge(g2, rift, cell * 0.07, EnemyEffects.faded(gold, open));
         for (int i = 0; i < TAKEN_STONES && drawn < 1; i++) {
-            paintTakenStone(g2, draw, i, Easing.out(t / HANGS), drawn);
+            paintTakenStone(g2, draw, i, Easing.out(t / HANGS), drawn, scale);
         }
         Glows.paint(g2, draw.x(), y, cell * 2.4, gold, 1 - Math.abs(t - SHUT) / 0.07);
         Glows.paint(g2, draw.x(), y, cell * 2.2, gold, 1 - t / 0.12);
     }
 
-    private static void paintTakenStone(Graphics2D g2, MonolithDraw draw, int i, double out, double drawn) {
+    private static void paintTakenStone(Graphics2D g2, MonolithDraw draw, int i, double out, double drawn, int scale) {
         double cell = draw.reach() / 3;
         double angle = i * EnemyEffects.TAU / TAKEN_STONES + 0.4 + 2.2 * drawn;
-        double far = draw.reach() * (0.6 + 0.4 * BossShapes.noise(i)) * (0.15 + 0.85 * out) * (1 - drawn);
+        double far = draw.reach() * (0.6 + 0.4 * Noise.of(i)) * (0.15 + 0.85 * out) * (1 - drawn);
         double hop = cell * (0.15 + 0.9 * drawn + 1.1 * Math.sin(Math.PI * out) * (1 - drawn));
         AffineTransform board = g2.getTransform();
         g2.translate(draw.x() + Math.cos(angle) * far, draw.y() + Math.sin(angle) * far * 0.75 - hop);
-        g2.rotate(BossShapes.noise(i + 9) * 4 + out * 2.5 + drawn * 4);
-        drawSlab(g2, i % SLAB_SHAPES, cell * (0.55 + 0.4 * BossShapes.noise(i + 20)) * (1 - 0.75 * drawn), true,
-                BossArt.lightOf(EnemyLook.MONOLITH, true));
+        g2.rotate(Noise.of(i + 9) * 4 + out * 2.5 + drawn * 4);
+        drawSlab(g2, new Slab(i % SLAB_SHAPES, true, BossArt.lightOf(EnemyLook.MONOLITH, true)), cell * (0.55 + 0.4 * Noise.of(i + 20)) * (1 - 0.75 * drawn),
+                scale);
         g2.setTransform(board);
     }
 
@@ -194,36 +210,37 @@ final class MonolithArt {
         g2.setColor(EnemyEffects.faded(VIOLET, 0.7 * open));
         for (int i = 0; i < MAW_TIPS && drawn > 0; i++) {
             double angle = i * EnemyEffects.TAU / MAW_TIPS + drawn * 1.2;
-            double head = draw.reach() * (1.15 - EnemyEffects.frac(drawn * 1.6 + BossShapes.noise(i)));
+            double head = draw.reach() * (1.15 - EnemyEffects.frac(drawn * 1.6 + Noise.of(i)));
             double tail = head + draw.reach() * 0.5;
             double x = draw.x() + Math.cos(angle) * head;
             double y = draw.y() + Math.sin(angle) * head * 0.75;
             double aside = draw.reach() * 0.016;
-            g2.fill(BossShapes.polygon(new double[] {x - Math.sin(angle) * aside, y + Math.cos(angle) * aside},
+            g2.fill(FlatShapes.polygon(new double[] {x - Math.sin(angle) * aside, y + Math.cos(angle) * aside},
                     new double[] {draw.x() + Math.cos(angle - 0.12) * tail, draw.y() + Math.sin(angle - 0.12) * tail * 0.75},
                     new double[] {x + Math.sin(angle) * aside, y - Math.cos(angle) * aside}));
         }
     }
 
-    /** A tall splinter of stone {@code h} high, lit from the left; if {@code lit}, its vein and its edge burn. */
-    private static void drawSlab(Graphics2D g, int shape, double h, boolean lit, Color light) {
+    /** A tall splinter of stone {@code h} high, lit from the left. */
+    private static void drawSlab(Graphics2D g, Slab slab, double h, int scale) {
+        int shape = slab.shape();
         double w = h * (0.42 + 0.05 * (shape % 3));
         double lean = h * 0.07 * (shape % 2 == 0 ? 1 : -1);
         double ridge = w * (shape < 2 ? -0.1 : 0.15);
         double[][] outline = {{lean, -h / 2}, {w / 2 + lean, -h * 0.28}, {w / 2, h * 0.26}, {-lean * 0.5, h / 2}, {-w / 2, h * 0.3},
             {-w / 2 + lean, -h * 0.22}};
         g.setColor(STONE_DARK);
-        g.fill(BossShapes.polygon(outline));
+        g.fill(FlatShapes.polygon(outline));
         g.setColor(STONE);
-        g.fill(BossShapes.polygon(outline[0], new double[] {ridge + lean, -h * 0.2}, new double[] {ridge, h * 0.3}, outline[3],
+        g.fill(FlatShapes.polygon(outline[0], new double[] {ridge + lean, -h * 0.2}, new double[] {ridge, h * 0.3}, outline[3],
                 outline[4], outline[5]));
         g.setColor(STONE_LIT);
-        g.fill(BossShapes.polygon(outline[0], new double[] {ridge + lean, -h * 0.2}, outline[5]));
-        if (lit) {
-            g.setStroke(new BasicStroke((float) Math.max(0.6, h * 0.08), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g.setColor(light);
+        g.fill(FlatShapes.polygon(outline[0], new double[] {ridge + lean, -h * 0.2}, outline[5]));
+        if (slab.lit()) {
+            g.setStroke(new BasicStroke((float) Math.max(LEAST_VEIN * scale, h * 0.08), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.setColor(slab.light());
             g.draw(new Line2D.Double(ridge + lean * 0.4, -h * 0.14, ridge, h * 0.24));
-            edge(g, BossShapes.polygon(outline), Math.max(0.4, h * 0.04), EnemyEffects.faded(light, 0.6));
+            edge(g, FlatShapes.polygon(outline), Math.max(LEAST_EDGE * scale, h * 0.04), EnemyEffects.faded(slab.light(), 0.6));
         }
     }
 }

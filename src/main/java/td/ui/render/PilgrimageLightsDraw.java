@@ -17,4 +17,9 @@ public record PilgrimageLightsDraw(List<Light> lights, boolean onGround) impleme
      */
     public record Light(float x, float y, float size, float streakX, float streakY) {
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return this.onGround ? DrawHeight.GROUND : DrawHeight.LOW_AIR;
+    }
 }

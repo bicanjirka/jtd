@@ -31,4 +31,13 @@ public record VigilDraw(Piece piece, float x, float y, float reach, double headi
     public boolean floatsBefore() {
         return this.piece == Piece.FLAME;
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return switch (this.piece) {
+            case ABSOLVED, CROSS, DAWN -> DrawHeight.GROUND;
+            case FLAME, SWORD -> DrawHeight.STANDING;
+            case PILLARS -> DrawHeight.LOW_AIR;
+        };
+    }
 }

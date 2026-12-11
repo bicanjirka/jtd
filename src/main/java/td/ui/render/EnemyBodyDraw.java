@@ -7,10 +7,10 @@ package td.ui.render;
  * @param cloakProgress  from 0 (solid) to 1 (cloaked)
  * @param walked         how far it has walked, in board pixels, which sets where it is in its stride
  * @param cast           how far its cast has wound up, from 0 (not casting) to 1
- * @param phase          the phase of its fight a boss shows, the first 0, or as its body counts them
+ * @param body           which of its bodies it wears, by the number its being draws it from; 0 for one with a single body
  */
 public record EnemyBodyDraw(EnemyLook look, float x, float y, double headingRadians, float scale,
-                            float cloakProgress, RankLook rank, float walked, float cast, int phase) implements EnemyDraw {
+                            float cloakProgress, RankLook rank, float walked, float cast, int body) implements EnemyDraw {
 
     /** What a sign on a hidden enemy keeps of itself: faint, never gone. */
     public static final float HIDDEN_SIGN_ALPHA = 0.45f;

@@ -6,7 +6,7 @@ import td.ui.being.BeingSketch;
 import java.awt.Color;
 
 /**
- * A double of the Untouchable: the same duellist drawn taller than it stands, since the eye looks down on it, so that
+ * A double of its boss: the same duellist drawn taller than it stands, since the eye looks down on it, so that
  * its head, its wide hat, the cape over one shoulder and the blade in its hand tell a person at a few pixels.
  */
 final class UntouchableSecondBeing {
@@ -16,8 +16,8 @@ final class UntouchableSecondBeing {
     private static final Color BOOT = new Color(0x571B38);
     private static final Color HAT = new Color(0x35101F);
     private static final Color BAND = new Color(0xFF9DBB);
-    private static final Color MASK = new Color(0xFBEBF0);
-    private static final Color STEEL = new Color(0xFFE6EE);
+    private static final Color MASK = UntouchableBeing.MASK;
+    private static final Color STEEL = UntouchableBeing.STEEL;
     private static final double HIP = 1.9;
     private static final double SHOULDER = 3.5;
     private static final double HEAD = 4.35;
@@ -70,14 +70,15 @@ final class UntouchableSecondBeing {
     }
 
     static Being drawn(BeingPose pose) {
-        Stance stance = STANCES[UntouchablePoses.stanceOf(pose.phase())];
+        Stance stance = STANCES[UntouchablePoses.stanceOf(pose.body())];
         double lean = stance.lean();
         BeingSketch b = new BeingSketch();
-        boolean walks = UntouchablePoses.walks(pose.phase());
+        BoneSketch bones = new BoneSketch();
+        boolean walks = UntouchablePoses.walks(pose.body());
         Foot left = walks ? Foot.walking(pose.gait()) : new Foot(stance.stride(), 0);
         Foot right = walks ? Foot.walking(pose.gait() + 0.5) : new Foot(-stance.stride(), 0);
-        leg(b, left, 0.22);
-        leg(b, right, -0.22);
+        leg(b, bones, left, 0.22);
+        leg(b, bones, right, -0.22);
         double[] hand = stance.blade().hand();
         double[] point = stance.blade().point();
         double side = Math.signum(stance.cape());
@@ -86,20 +87,15 @@ final class UntouchableSecondBeing {
                 .limb(lean, 0.3 * Math.signum(hand[1]), SHOULDER, 0.15, hand[0], hand[1], hand[2], 0.12, COAT)
                 .flow(hand[0], hand[1], hand[2], 0.11, point[0], point[1], point[2], 0.03, STEEL);
         hat(b, lean, -0.22 * side);
-        BoneSketch bones = new BoneSketch().skull(lean + 0.04, 0, HEAD - 0.05, 0.32).cage(0.34, 0.2, lean, 0, SHOULDER, lean * 0.4, 0, HIP + 0.1)
+        bones.skull(lean + 0.04, 0, HEAD - 0.05, 0.32).cage(0.34, 0.2, lean, 0, SHOULDER, lean * 0.4, 0, HIP + 0.1)
                 .bone(0.1, 0, -0.18, HIP, 0, 0.18, HIP).bone(0.1, lean, 0.3 * Math.signum(hand[1]), SHOULDER, hand[0], hand[1], hand[2])
                 .hand(hand[0], hand[1], hand[2], 0.2, 0).bone(0.1, lean, -0.3 * Math.signum(hand[1]), SHOULDER, lean - 0.45, stance.cape() * 0.7, 2.1);
-        legBone(bones, left, 0.22);
-        legBone(bones, right, -0.22);
         return b.bones(bones.done()).shadow(0.5).done();
     }
 
-    private static void leg(BeingSketch b, Foot foot, double aside) {
+    private static void leg(BeingSketch b, BoneSketch bones, Foot foot, double aside) {
         b.limb(0, aside * 0.5, HIP, 0.18, foot.kneeAhead(), aside, foot.kneeUp(), 0.14, BOOT)
                 .limb(foot.kneeAhead(), aside, foot.kneeUp(), 0.14, foot.ahead(), aside, 0.12 + foot.lifted(), 0.15, BOOT);
-    }
-
-    private static void legBone(BoneSketch bones, Foot foot, double aside) {
         bones.bone(0.11, 0, aside * 0.5, HIP, foot.kneeAhead(), aside, foot.kneeUp(), foot.ahead(), aside, 0.12 + foot.lifted());
     }
 

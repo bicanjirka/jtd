@@ -21,4 +21,9 @@ public record LastLapBurstDraw(Piece piece, EnemyBodyDraw body, float reach, flo
         /** It is hurt enough to lose a strip of its scarf. */
         HURT
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.HIGH_AIR;
+    }
 }

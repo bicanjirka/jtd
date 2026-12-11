@@ -15,4 +15,9 @@ public record VigilWindowDraw(float x, float y, float radius, float turn, List<V
     public VigilWindowDraw {
         petals = List.copyOf(petals);
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

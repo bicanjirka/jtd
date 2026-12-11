@@ -1,8 +1,13 @@
 package td.ui.enemy;
 
 import td.path.Vec2;
+import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
+import td.ui.paint.Noise;
+import td.ui.paint.SceneLight;
+import td.ui.render.EnemyLook;
 import td.ui.render.PilgrimageBossDraw;
 import td.ui.render.PilgrimageDraw;
 import td.ui.render.PilgrimageLanternsDraw;
@@ -26,11 +31,11 @@ final class PilgrimageArt {
 
     private static final Color WARM = new Color(0xFFC860);
     private static final Color PALE = new Color(0xFFF1CC);
-    private static final Color HOOD = new Color(0x54D6DE);
-    private static final Color HOOD_SHADE = new Color(0x2A7F98);
-    private static final Color HOOD_DARK = new Color(0x184B66);
-    private static final Color DARK = new Color(0x04060E);
-    private static final Color GOLD = new Color(0xE8B854);
+    private static final Color HOOD = PilgrimageBeing.HOOD;
+    static final Color HOOD_SHADE = new Color(0x2A7F98);
+    static final Color HOOD_DARK = new Color(0x184B66);
+    private static final Color DARK = BossLooks.of(EnemyLook.PILGRIMAGE).dark();
+    private static final Color GOLD = PilgrimageBeing.BELL;
     private static final Color ROAD = new Color(0xB5622E);
     private static final Color LANTERN = new Color(0xFF9E45);
     private static final int TOLL_RINGS = 3;
@@ -51,13 +56,13 @@ final class PilgrimageArt {
     private PilgrimageArt() {
     }
 
-    static void paintOf(Graphics2D g2, PilgrimageBossDraw draw) {
+    static void paintOf(Graphics2D g2, PilgrimageBossDraw draw, int scale, SceneLight light) {
         switch (draw) {
-            case PilgrimageTrainDraw train -> PilgrimageTrainArt.paint(g2, train);
+            case PilgrimageTrainDraw train -> PilgrimageTrainArt.paint(g2, train, scale);
             case PilgrimageLightsDraw lights -> lights(g2, lights);
             case PilgrimageRoadDraw road -> road(g2, road);
-            case PilgrimageLanternsDraw lanterns -> lanterns(g2, lanterns);
-            case PilgrimageTollDraw toll -> toll(g2, toll);
+            case PilgrimageLanternsDraw lanterns -> lanterns(g2, lanterns, scale);
+            case PilgrimageTollDraw toll -> toll(g2, toll, scale);
             case PilgrimageDraw piece -> {
                 switch (piece.piece()) {
                     case GATE -> gate(g2, piece);
@@ -78,7 +83,7 @@ final class PilgrimageArt {
             } else if (light.streakX() == light.x() && light.streakY() == light.y()) {
                 pool(shapes, light);
             } else {
-                shapes.append(BossShapes.sliver(light.x(), light.y(), light.streakX(), light.streakY(), light.size() * 0.6), false);
+                shapes.append(FlatShapes.sliver(light.x(), light.y(), light.streakX(), light.streakY(), light.size() * 0.6), false);
             }
         }
         g2.setColor(EnemyEffects.faded(draw.onGround() ? WARM : PALE, draw.onGround() ? 0.3 : 1));
@@ -100,7 +105,7 @@ final class PilgrimageArt {
     }
 
     /** Rings of light run along the road, the first the widest. */
-    private static void toll(Graphics2D g2, PilgrimageTollDraw toll) {
+    private static void toll(Graphics2D g2, PilgrimageTollDraw toll, int scale) {
         Stroke stroke = g2.getStroke();
         for (int ring = 0; ring < TOLL_RINGS; ring++) {
             int at = ring * toll.course().size() / TOLL_RINGS;
@@ -109,7 +114,7 @@ final class PilgrimageArt {
             }
             Vec2 middle = toll.course().get(at);
             double r = toll.width() * (0.75 - 0.18 * ring);
-            g2.setStroke(new BasicStroke((float) Math.max(1, r * 0.14)));
+            g2.setStroke(new BasicStroke((float) Math.max(0.03125 * scale, r * 0.14)));
             g2.setColor(EnemyEffects.faded(PALE, (0.95 - 0.28 * ring) * toll.strength()));
             g2.draw(new Ellipse2D.Double(middle.x() - r, middle.y() - r * 0.7, r * 2, r * 1.4));
         }
@@ -140,7 +145,7 @@ final class PilgrimageArt {
     }
 
     /** The lamps let go: each a paper lantern going up from the road at its own time. */
-    private static void lanterns(Graphics2D g2, PilgrimageLanternsDraw draw) {
+    private static void lanterns(Graphics2D g2, PilgrimageLanternsDraw draw, int scale) {
         Path2D.Double paper = new Path2D.Double();
         Path2D.Double flames = new Path2D.Double();
         for (int i = 0; i < PilgrimagePoses.LAMPS; i++) {
@@ -149,10 +154,10 @@ final class PilgrimageArt {
                 continue;
             }
             Vec2 from = draw.course().get((int) (i * EVEN_STEP % 1 * (draw.course().size() - 1)));
-            double r = draw.cell() * (0.16 + 0.12 * BossShapes.noise(i + 7)) * Math.min(1, Math.min(t * 8, (1 - t) * 3));
-            double x = from.x() + Math.sin(t * 5 + i) * draw.cell() * 0.5 + (BossShapes.noise(i + 50) - 0.5) * draw.cell() * 5 * t;
-            double y = from.y() - t * t * draw.cell() * (4 + 5 * BossShapes.noise(i + 33));
-            paper.append(BossShapes.polygon(new double[] {x - r * 0.65, y + r}, new double[] {x - r, y - r * 0.5}, new double[] {x - r * 0.5, y - r},
+            double r = scale * (0.16 + 0.12 * Noise.of(i + 7)) * Math.min(1, Math.min(t * 8, (1 - t) * 3));
+            double x = from.x() + Math.sin(t * 5 + i) * scale * 0.5 + (Noise.of(i + 50) - 0.5) * scale * 5 * t;
+            double y = from.y() - t * t * scale * (4 + 5 * Noise.of(i + 33));
+            paper.append(FlatShapes.polygon(new double[] {x - r * 0.65, y + r}, new double[] {x - r, y - r * 0.5}, new double[] {x - r * 0.5, y - r},
                     new double[] {x + r * 0.5, y - r}, new double[] {x + r, y - r * 0.5}, new double[] {x + r * 0.65, y + r}), false);
             PilgrimageTrainArt.diamond(flames, x, y + r * 0.35, r * 0.55);
         }
@@ -182,21 +187,13 @@ final class PilgrimageArt {
     /** An open hood, its tip hanging over to one side, {@code tall} of its height up. */
     private static void hood(Graphics2D g2, double x, double y, double r, double tall, double alpha) {
         g2.setColor(EnemyEffects.faded(HOOD_SHADE, alpha));
-        g2.fill(outline(HOOD_RIM, x, y, r, tall));
+        g2.fill(FlatShapes.polygonAt(HOOD_RIM, x, y, r, tall));
         g2.setColor(EnemyEffects.faded(HOOD, alpha));
-        g2.fill(outline(HOOD_LIT, x, y, r, tall));
+        g2.fill(FlatShapes.polygonAt(HOOD_LIT, x, y, r, tall));
         g2.setColor(EnemyEffects.faded(GOLD, alpha));
-        g2.fill(outline(HOOD_MOUTH, x, y, r * 1.07, tall));
+        g2.fill(FlatShapes.polygonAt(HOOD_MOUTH, x, y, r * 1.07, tall));
         g2.setColor(EnemyEffects.faded(DARK, alpha));
-        g2.fill(outline(HOOD_MOUTH, x, y, r, tall));
-    }
-
-    private static Path2D.Double outline(double[][] corners, double x, double y, double r, double tall) {
-        double[][] placed = new double[corners.length][];
-        for (int i = 0; i < corners.length; i++) {
-            placed[i] = new double[] {x + corners[i][0] * r, y + (corners[i][1] < 0 ? corners[i][1] * tall : corners[i][1]) * r};
-        }
-        return BossShapes.polygon(placed);
+        g2.fill(FlatShapes.polygonAt(HOOD_MOUTH, x, y, r, tall));
     }
 
     /** It draws tight, snaps in its middle and whips back to both ends. */
@@ -208,8 +205,8 @@ final class PilgrimageArt {
         double dx = thread.toX() - x;
         double dy = thread.toY() - y;
         g2.setColor(EnemyEffects.faded(PALE, (1 - t) * 0.9));
-        g2.fill(BossShapes.sliver(x, y, x + dx * (0.5 - back), y + dy * (0.5 - back), thread.reach() * 0.09));
-        g2.fill(BossShapes.sliver(thread.toX(), thread.toY(), thread.toX() - dx * (0.5 - back), thread.toY() - dy * (0.5 - back), thread.reach() * 0.09));
+        g2.fill(FlatShapes.sliver(x, y, x + dx * (0.5 - back), y + dy * (0.5 - back), thread.reach() * 0.09));
+        g2.fill(FlatShapes.sliver(thread.toX(), thread.toY(), thread.toX() - dx * (0.5 - back), thread.toY() - dy * (0.5 - back), thread.reach() * 0.09));
         double r = thread.reach() * (0.25 + 0.5 * Easing.out(t));
         Path2D.Double spark = new Path2D.Double();
         PilgrimageTrainArt.diamond(spark, x, y, r * (1 - t));
@@ -224,7 +221,7 @@ final class PilgrimageArt {
         g2.setColor(EnemyEffects.faded(PALE, 1 - t));
         for (int i = 0; i < PilgrimagePoses.LAMPS_A_BAND; i++) {
             double a = EnemyEffects.TAU * i / PilgrimagePoses.LAMPS_A_BAND;
-            g2.fill(BossShapes.sliver(bare.x() + Math.cos(a) * bare.reach() * out * 0.5, bare.y() + Math.sin(a) * bare.reach() * out * 0.5,
+            g2.fill(FlatShapes.sliver(bare.x() + Math.cos(a) * bare.reach() * out * 0.5, bare.y() + Math.sin(a) * bare.reach() * out * 0.5,
                     bare.x() + Math.cos(a) * bare.reach() * out, bare.y() + Math.sin(a) * bare.reach() * out, bare.reach() * 0.03));
         }
     }
@@ -234,7 +231,7 @@ final class PilgrimageArt {
         double r = fall.reach() * 0.55;
         double alpha = 1 - Easing.inOut(0.85, 1, fall.share());
         g2.setColor(EnemyEffects.faded(HOOD_DARK, alpha));
-        g2.fill(outline(FALLEN_CLOAK, fall.x(), fall.y() + r * 0.2, r * 1.3, 1));
+        g2.fill(FlatShapes.polygonAt(FALLEN_CLOAK, fall.x(), fall.y() + r * 0.2, r * 1.3, 1));
         hood(g2, fall.x(), fall.y(), r, 1.2 - 0.85 * Easing.inOut(0.03, 0.2, fall.share()), alpha);
     }
 }

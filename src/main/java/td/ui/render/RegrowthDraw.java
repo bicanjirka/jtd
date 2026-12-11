@@ -17,4 +17,9 @@ public record RegrowthDraw(Piece piece, float x, float y, float reach, float sha
         /** Where it fell, something small still grows. */
         BUD
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return this.piece == Piece.BUD ? DrawHeight.GROUND : DrawHeight.LOW_AIR;
+    }
 }

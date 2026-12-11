@@ -249,6 +249,6 @@ final class LastLapFrameBuilder implements BossBody {
 
     private static EnemyBodyDraw moved(EnemyBodyDraw body, Vec2 to) {
         return new EnemyBodyDraw(body.look(), (float) to.x(), (float) to.y(), body.headingRadians(), body.scale(), 0f, body.rank(),
-                body.walked(), 0f, body.phase());
+                body.walked(), 0f, body.body());
     }
 }

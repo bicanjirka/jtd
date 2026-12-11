@@ -19,4 +19,9 @@ public record CitadelTracksDraw(List<Print> prints, boolean hot, float alpha) im
     public CitadelTracksDraw {
         prints = List.copyOf(prints);
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

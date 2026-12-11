@@ -15,4 +15,9 @@ public record GrandmasterPlatesDraw(float x, float y, float ring, float height, 
 
     /** What damage a shield keeps out. */
     public enum Against { PHYSICAL, MAGIC, ALL }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.STANDING;
+    }
 }

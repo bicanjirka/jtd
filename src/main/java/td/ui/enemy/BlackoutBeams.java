@@ -7,6 +7,7 @@ import td.enemy.MobMoments.Moment;
 import td.enemy.MobSignals;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
+import td.ui.paint.Noise;
 import td.ui.render.BlackoutBeamDraw;
 import td.ui.render.BlackoutBossDraw;
 import td.ui.render.BossDraw;
@@ -60,7 +61,7 @@ final class BlackoutBeams {
         float since = fight.gameTime() - ended.get().tick() + fight.into();
         if (ended.get().outcome() == CastOutcome.BROKEN) {
             if (since < SPUTTERS_TICKS) {
-                return BossShapes.noise((int) (since / 3)) > 0.5 ? 0.7f * (1f - since / SPUTTERS_TICKS) : 0f;
+                return Noise.of((int) (since / 3)) > 0.5 ? 0.7f * (1f - since / SPUTTERS_TICKS) : 0f;
             }
             since -= SPUTTERS_TICKS;
         }

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Templar's boss, the Vigil: a paladin in a crested great helm and broad ivory plates, its sword held up before it,
+ * A paladin in a crested great helm and broad ivory plates, its sword held up before it,
  * its cloak behind. Hits take the plates off the dark mail under them; as a martyr it has none left and runs with its
  * hand held high, and it kneels over its planted sword.
  */
@@ -45,7 +45,7 @@ final class VigilBeing {
     }
 
     private static Being drawn(BeingPose pose) {
-        VigilPoses worn = VigilPoses.numbered(pose.phase());
+        VigilPoses worn = VigilPoses.numbered(pose.body());
         BeingSketch b = new BeingSketch();
         if (worn.kneels()) {
             kneeling(b);

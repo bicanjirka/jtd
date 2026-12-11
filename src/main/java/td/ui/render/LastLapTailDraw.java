@@ -17,4 +17,9 @@ public record LastLapTailDraw(List<Vec2> scarf, List<EnemyBodyDraw> echoes, floa
         scarf = List.copyOf(scarf);
         echoes = List.copyOf(echoes);
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

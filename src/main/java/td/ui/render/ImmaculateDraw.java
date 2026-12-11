@@ -23,4 +23,9 @@ public record ImmaculateDraw(Piece piece, float x, float y, float reach, float s
         /** What chips off it as it loses another tenth of its health. */
         CHIPS
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return this.piece == Piece.CHIPS ? DrawHeight.LOW_AIR : DrawHeight.GROUND;
+    }
 }

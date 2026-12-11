@@ -13,6 +13,7 @@ import td.path.PathPose;
 import td.ui.paint.BoardProjection;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
+import td.ui.paint.Noise;
 import td.ui.render.BlackoutArmDraw;
 import td.ui.render.BlackoutBeamDraw;
 import td.ui.render.BlackoutBossDraw;
@@ -43,7 +44,7 @@ final class BlackoutFrameBuilder implements BossBody {
     private static final int FOLDS_TICKS = 16;
     private static final int BURST_TICKS = MomentLength.SLOW.ticks();
     private static final int HIT_TICKS = MomentLength.BLINK.ticks();
-    private static final double SHIELD_UP = BlackoutBeing.TOP + 0.6;
+    private static final double SHIELD_UP = BlackoutPoses.TOP + 0.6;
     private static final float STEADY = 0.42f;
     private static final float SHOULDER_CELLS = 0.36f;
     private static final float BLINK_RATE = 8f;
@@ -130,7 +131,7 @@ final class BlackoutFrameBuilder implements BossBody {
             float since = fight.gameTime() - ended.get().tick() + fight.into();
             if (ended.get().outcome() == CastOutcome.BROKEN) {
                 sparks = Math.min(1f, since / BROKEN_TICKS);
-                lit = since < BROKEN_TICKS && BossShapes.noise((int) (since * 2)) > 0.6 ? 0.5f * (1f - sparks) : 0f;
+                lit = since < BROKEN_TICKS && Noise.of((int) (since * 2)) > 0.6 ? 0.5f * (1f - sparks) : 0f;
                 raised = -0.8f * (float) Easing.out(sparks * 3);
             } else {
                 flare = Math.max(0f, 1f - since / SENT_TICKS);
@@ -153,7 +154,7 @@ final class BlackoutFrameBuilder implements BossBody {
 
     /** How high on the screen the shoulder of {@code arm} is: those to the sides of the board first and last hang higher. */
     private static float shoulder(DefinedEnemyMob mob, float footY, int arm) {
-        double z = arm == 0 || arm == BlackoutBossDraw.LAMPS - 1 ? BlackoutBeing.UPPER : BlackoutBeing.LOWER;
+        double z = arm == 0 || arm == BlackoutBossDraw.LAMPS - 1 ? BlackoutPoses.UPPER : BlackoutPoses.LOWER;
         return footY - (float) (z * BoardProjection.LIFT * mob.getBodyScale());
     }
 
@@ -169,7 +170,7 @@ final class BlackoutFrameBuilder implements BossBody {
             float startX = (float) from.x() + Math.signum(LIES[arm][0]) * 0.4f * cell;
             float startY = shoulder(mob, (float) from.y(), arm);
             float y = startY + (restY - startY) * fall * fall - 0.5f * cell * 4 * fall * (1 - fall) * (1 - fall);
-            draws.add(new BlackoutLostArmDraw(arm, startX + (restX - startX) * fall, y, cell, fall, seconds));
+            draws.add(new BlackoutLostArmDraw(arm, startX + (restX - startX) * fall, y, fall, seconds));
         }
     }
 
@@ -194,7 +195,7 @@ final class BlackoutFrameBuilder implements BossBody {
                         1f - back / RUN_CELLS, glints.size() % 2 == 0));
             }
         }
-        draws.add(new BlackoutPulseDraw(BlackoutBossDraw.HOST_LIGHT, cell, glints));
+        draws.add(new BlackoutPulseDraw(BlackoutBossDraw.HOST_LIGHT, glints));
         float answers = 1f - Math.abs(since - CALL_TICKS) / ENTERS_TICKS;
         PathPose gate = course.get().poseAt(0);
         draws.add(new BlackoutLightDraw(BlackoutBossDraw.HOST_LIGHT, (float) gate.position().x(), (float) gate.position().y(),
@@ -215,7 +216,7 @@ final class BlackoutFrameBuilder implements BossBody {
         float folded = Math.min(1f, since / FOLDS_TICKS);
         float top = shoulder(fight.mob(), footY, 0);
         BlackoutBeams.addLast(draws, x, top + (footY - 0.5f * cell - top) * folded * folded, cell, since);
-        draws.add(new BlackoutWreckDraw(x, footY, cell, side, folded, burst));
+        draws.add(new BlackoutWreckDraw(x, footY, side, folded, burst));
         return draws;
     }
 }

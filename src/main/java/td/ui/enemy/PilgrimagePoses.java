@@ -17,8 +17,7 @@ record PilgrimagePoses(int stage, int worn, boolean bare) {
     static final int LEADING = 1;
     static final int EXALTED = 2;
     static final int LAST_MILE = 3;
-    /** From whole to this many less one. */
-    static final int WEARS = 4;
+    private static final PoseNumber NUMBER = new PoseNumber(LAST_MILE + 1, BossPoses.WEARS, 2);
     /** One for each of its pilgrims whose death strips it. */
     static final int LAMPS = 75;
     /** The train goes by the band, from its hem up. */
@@ -32,16 +31,16 @@ record PilgrimagePoses(int stage, int worn, boolean bare) {
         int stage = phase.isLast() ? LAST_MILE : Math.min(phase.shown(), EXALTED);
         float health = mob.getHealthFraction();
         float lost = stage == LAST_MILE ? 1f - health / LAST_HEALTH : (1f - health) / (1f - LAST_HEALTH);
-        int worn = stage == ALONE ? 0 : Math.clamp((int) (lost * WEARS), 0, WEARS - 1);
+        int worn = stage == ALONE ? 0 : Math.clamp((int) (lost * BossPoses.WEARS), 0, BossPoses.WEARS - 1);
         return new PilgrimagePoses(stage, worn, lampsLit(mob) == 0);
     }
 
     static PilgrimagePoses numbered(int number) {
-        return new PilgrimagePoses(number / (2 * WEARS), number / 2 % WEARS, number % 2 == 1);
+        return new PilgrimagePoses(NUMBER.digit(number, 0), NUMBER.digit(number, 1), NUMBER.digit(number, 2) == 1);
     }
 
     int number() {
-        return (this.stage * WEARS + this.worn) * 2 + (this.bare ? 1 : 0);
+        return NUMBER.of(this.stage, this.worn, this.bare ? 1 : 0);
     }
 
     /** How many lamps burn on it still. */

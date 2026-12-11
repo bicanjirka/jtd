@@ -7,5 +7,9 @@ package td.ui.render;
  * @param fallen  how far it has fallen, 0 to 1
  * @param burst   how far its last lamp has burst, 0 to 1
  */
-public record BlackoutWreckDraw(float x, float y, float cell, int side, float fallen, float burst) implements BlackoutBossDraw {
+public record BlackoutWreckDraw(float x, float y, int side, float fallen, float burst) implements BlackoutBossDraw {
+    @Override
+    public DrawHeight drawHeight() {
+        return this.fallen < 1f ? DrawHeight.LOW_AIR : DrawHeight.GROUND;
+    }
 }

@@ -15,4 +15,9 @@ public record LastLapFallDraw(EnemyBodyDraw body, List<Vec2> burning, float shar
     public LastLapFallDraw {
         burning = List.copyOf(burning);
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.STANDING;
+    }
 }

@@ -3,6 +3,7 @@ package td.ui.enemy;
 import td.enemy.DefinedEnemyMob;
 import td.path.Vec2;
 import td.ui.paint.Easing;
+import td.ui.paint.Noise;
 import td.ui.render.RegrowthLaneDraw;
 import td.ui.render.RegrowthLaneDraw.Sprout;
 import td.ui.render.RegrowthLaneDraw.State;
@@ -45,7 +46,7 @@ final class RegrowthLaneFrameBuilder {
     /** The lane of the boss, {@code gone} of its way out, 0 to 1. */
     static RegrowthLaneDraw lane(BossFight fight, List<RegrowthCord> cords, float seconds, float gone) {
         RegrowthLaneFrameBuilder lane = new RegrowthLaneFrameBuilder(fight, cords, gone);
-        return new RegrowthLaneDraw(lane.sprouts(), lane.cell, seconds);
+        return new RegrowthLaneDraw(lane.sprouts(), seconds);
     }
 
     private List<Sprout> sprouts() {
@@ -80,10 +81,10 @@ final class RegrowthLaneFrameBuilder {
         State state = this.state(distance);
         for (int side = -1; side <= 1; side += 2) {
             int seed = n * 2 + (side + 1) / 2;
-            double out = side * this.cell * ASIDE * (0.85 + 0.4 * BossShapes.noise(seed));
+            double out = side * this.cell * ASIDE * (0.85 + 0.4 * Noise.of(seed));
             double dx = here.y() - on.y();
             double dy = on.x() - here.x();
-            double lush = BossShapes.noise(seed + 9);
+            double lush = Noise.of(seed + 9);
             boolean right = Math.abs(dx) > 0.3 ? dx * side > 0 : n % 2 == 0;
             sprouts.add(new Sprout((float) (here.x() + dx * out), (float) (here.y() + dy * out),
                     (float) (grown * TALL[this.phase()] * (0.6 + 0.8 * lush * lush)), right, seed, state));

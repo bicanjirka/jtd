@@ -32,6 +32,8 @@ record CalderaPoses(boolean erupted, Crust crust) {
         WARM, CHILLED, FROZEN
     }
 
+    private static final PoseNumber NUMBER = new PoseNumber(2, Crust.values().length);
+
     static CalderaPoses of(DefinedEnemyMob mob) {
         Crust coldest = Crust.WARM;
         for (int back = 0; back < CALM_TICKS; back++) {
@@ -48,11 +50,10 @@ record CalderaPoses(boolean erupted, Crust crust) {
     }
 
     static CalderaPoses numbered(int number) {
-        int states = Crust.values().length;
-        return new CalderaPoses(number >= states, Crust.values()[number % states]);
+        return new CalderaPoses(NUMBER.digit(number, 0) == 1, Crust.values()[NUMBER.digit(number, 1)]);
     }
 
     int number() {
-        return this.crust.ordinal() + (this.erupted ? Crust.values().length : 0);
+        return NUMBER.of(this.erupted ? 1 : 0, this.crust.ordinal());
     }
 }

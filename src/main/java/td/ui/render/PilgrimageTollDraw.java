@@ -16,4 +16,9 @@ public record PilgrimageTollDraw(List<Vec2> course, float width, float strength)
     public PilgrimageTollDraw {
         course = List.copyOf(course);
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

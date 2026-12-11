@@ -115,7 +115,7 @@ final class PilgrimageFrameBuilder implements BossBody {
             draws.add(new PilgrimageLightsDraw(this.lights(fight, out), false));
         }
         draws.add(this.piece(Piece.EMPTIES, fight, new Vec2(x, footY), EMPTY_CELLS, gone, seconds));
-        draws.add(new PilgrimageLanternsDraw(this.road(fight, 0f, 0f, 0f).course(), fight.mob().cellSize(), gone));
+        draws.add(new PilgrimageLanternsDraw(this.road(fight, 0f, 0f, 0f).course(), gone));
         return draws;
     }
 

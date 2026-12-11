@@ -9,4 +9,8 @@ package td.ui.render;
  * @param drawn  how much of it is drawn, 0 to 1, from its far side round both ways
  */
 public record CitadelPlanDraw(float x, float y, float radius, float drawn, boolean last, float strength) implements CitadelBossDraw {
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

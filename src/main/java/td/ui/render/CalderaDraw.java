@@ -37,4 +37,14 @@ public record CalderaDraw(Piece piece, float x, float y, float reach, double hea
         /** The fire it throws up as it erupts, with its crust and its lava flying out of it. */
         ERUPTION
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return switch (this.piece) {
+            case FISSURES, LAKE, WRECK, BURST, SLAM -> DrawHeight.GROUND;
+            case SMOKE, FIRE -> DrawHeight.STANDING;
+            case CORE -> DrawHeight.LOW_AIR;
+            case RAYS, ERUPTION -> DrawHeight.HIGH_AIR;
+        };
+    }
 }

@@ -22,6 +22,7 @@ import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Describes what the Landslide has round it: the land it raises, its bursting apart with the rocks that brings down,
@@ -107,7 +108,7 @@ final class LandslideFrameBuilder implements BossBody {
         float cell = fight.mob().cellSize();
         float wide = MOUNTAIN_WIDE_CELLS * cell;
         return new LandslideMountainDraw(cairns(fight).stream().map(DefinedEnemyMob::position).toList(),
-                Math.clamp(x, wide, board.pixelWidth() - wide), Math.max(footY, MOUNTAIN_HIGH_CELLS * cell), cell, built, burst);
+                Math.clamp(x, wide, board.pixelWidth() - wide), Math.max(footY, MOUNTAIN_HIGH_CELLS * cell), built, burst);
     }
 
     @Override
@@ -130,7 +131,7 @@ final class LandslideFrameBuilder implements BossBody {
         if (dead.getLast() == mob) {
             float seconds = (fight.gameTime() + fight.into()) / TickRate.TICKS_PER_SECOND;
             List<Vec2> lamps = dead.stream().map(DefinedEnemyMob::position).toList();
-            draws.add(new LandslideLampsDraw(lamps, cell, Math.max(0f, set * 2f - 1f), seconds));
+            draws.add(new LandslideLampsDraw(lamps, Math.max(0f, set * 2f - 1f), seconds));
             if (carrier == null && !mob.appearance().fight().goesOn()) {
                 this.addEnd(draws, fight, x, footY, lamps);
             }
@@ -151,11 +152,11 @@ final class LandslideFrameBuilder implements BossBody {
             draws.add(new LandslideDraw(Piece.BURST, x, footY, BURST_CELLS[0] * cell, 0.0, seconds / BURST_SECONDS, seed(fight.mob())));
         }
         if (seconds < WOOD_SECONDS) {
-            draws.add(new LandslideForestDraw(x, footY, board.pixelWidth(), board.pixelHeight(), cell, seconds,
+            draws.add(new LandslideForestDraw(x, footY, board.pixelWidth(), board.pixelHeight(), seconds,
                     Math.min(1f, (WOOD_SECONDS - seconds) / WOOD_GOES_SECONDS)));
         }
         if (seconds < STARS_SECONDS) {
-            draws.add(new LandslideStarsDraw(lamps, board.pixelWidth(), board.pixelHeight(), cell, seconds / STARS_SECONDS, seconds));
+            draws.add(new LandslideStarsDraw(lamps, board.pixelWidth(), board.pixelHeight(), seconds / STARS_SECONDS, seconds));
         }
     }
 
@@ -221,7 +222,7 @@ final class LandslideFrameBuilder implements BossBody {
         float share = seconds / ROCKS_SECONDS;
         float left = 1f - (float) Easing.inOut(0.8, 1, seconds / ROCKS_LIE_SECONDS);
         for (int air = share < 1f ? 1 : 0; air >= 0; air--) {
-            draws.add(new LandslideRocksDraw(air == 1, board.pixelWidth(), board.pixelHeight(), mob.cellSize(), x, footY, ROCKS, share, left,
+            draws.add(new LandslideRocksDraw(air == 1, board.pixelWidth(), board.pixelHeight(), x, footY, ROCKS, share, left,
                     seed(mob)));
         }
     }
@@ -255,7 +256,8 @@ final class LandslideFrameBuilder implements BossBody {
                 high = 1f + SWELLS * (BossFight.gathered(body) % 1f);
             } else if (isSeen(body)) {
                 high = body.appearance().fight().brokeOffAt().isPresent()
-                        ? (float) Easing.inOut(LANDS_SECONDS, RAISES_SECONDS, SplitBodies.secondsSinceBorn(body, fight.gameTime(), fight.into()))
+                        ? SplitBodies.secondsSinceBorn(body, fight.gameTime(), fight.into())
+                                .map(seconds -> (float) Easing.inOut(LANDS_SECONDS, RAISES_SECONDS, seconds)).orElse(1f)
                         : Math.min(1f, (float) body.appearance().walked(fight.into()) / (COMES_UP_CELLS * body.cellSize()));
             } else if (body.isDead()) {
                 float seconds = body.appearance().fight().splits() ? SplitBodies.secondsSince(body, fight.gameTime(), fight.into())
@@ -274,7 +276,7 @@ final class LandslideFrameBuilder implements BossBody {
             }
         }
         BoardGeometry board = fight.mob().appearance().board();
-        return new LandslideLandDraw(rises, board.pixelWidth(), board.pixelHeight(), fight.mob().cellSize());
+        return new LandslideLandDraw(rises, board.pixelWidth(), board.pixelHeight());
     }
 
     /** How far it has the whole board's land up as it comes to an end the game stands still for, 0 to 1: rising until it breaks, then sinking. */
@@ -298,9 +300,9 @@ final class LandslideFrameBuilder implements BossBody {
         if (!body.isDead()) {
             x = (float) (body.appearance().prevX() + (x - body.appearance().prevX()) * fight.into());
             y = (float) (body.appearance().prevY() + (y - body.appearance().prevY()) * fight.into());
-            Vec2 flight = SplitBodies.flight(body, x, y, fight.gameTime(), fight.into());
-            if (flight != null) {
-                x += (float) flight.x();
+            Optional<Vec2> flight = SplitBodies.flight(body, x, y, fight.gameTime(), fight.into());
+            if (flight.isPresent()) {
+                x += (float) flight.get().x();
             }
         }
         return new Rise(x, y, LAND_CELLS[size] * body.cellSize(), LAND_HIGH[size] * high);

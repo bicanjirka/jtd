@@ -12,10 +12,15 @@ import java.util.List;
  * @param left   how much of it holds, from the boss's end
  * @param held   whether something keeps the tail from feeding it
  */
-public record RegrowthCordDraw(List<Vec2> course, float pulse, float left, boolean held, float cell, float seconds, float alpha)
+public record RegrowthCordDraw(List<Vec2> course, float pulse, float left, boolean held, float seconds, float alpha)
         implements RegrowthBossDraw {
 
     public RegrowthCordDraw {
         course = List.copyOf(course);
+    }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
     }
 }

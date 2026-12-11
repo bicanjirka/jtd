@@ -27,4 +27,12 @@ public record LandslideDraw(Piece piece, float x, float y, float reach, double h
         /** The stones of a small one that died, set on one another. */
         CAIRN
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return switch (this.piece) {
+            case DUST, RUBBLE, CHASM -> DrawHeight.GROUND;
+            case CRACKS, LIFTED, BURST, CAIRN -> DrawHeight.STANDING;
+        };
+    }
 }

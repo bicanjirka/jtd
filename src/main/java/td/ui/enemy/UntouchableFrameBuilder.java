@@ -7,6 +7,7 @@ import td.enemy.MobMoments.Moment;
 import td.path.Vec2;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
+import td.ui.paint.Noise;
 import td.ui.render.BossDebrisDraw;
 import td.ui.render.BossDraw;
 import td.ui.render.EnemyBodyDraw;
@@ -162,8 +163,8 @@ final class UntouchableFrameBuilder implements BossBody {
                 continue;
             }
             Vec2 at = mark.at();
-            double angle = EnemyEffects.TAU * BossShapes.noise(mark.seed());
-            float reach = (float) (SCORE_CELLS[phase] * cell * (0.5 + 0.5 * BossShapes.noise(mark.seed() + 9)));
+            double angle = EnemyEffects.TAU * Noise.of(mark.seed());
+            float reach = (float) (SCORE_CELLS[phase] * cell * (0.5 + 0.5 * Noise.of(mark.seed() + 9)));
             scores.add(new Score((float) at.x(), (float) at.y(), angle, reach, (float) Easing.out(mark.past() * 1.5), mark.gone(steps)));
         }
         return scores;

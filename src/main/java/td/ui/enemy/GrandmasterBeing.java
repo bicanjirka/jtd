@@ -3,6 +3,8 @@ package td.ui.enemy;
 import td.ui.being.Being;
 import td.ui.being.BeingSketch;
 import td.ui.being.Bone;
+import td.ui.paint.BossLooks;
+import td.ui.paint.Noise;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
@@ -10,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Knight's boss, the Grandmaster: a king off a chessboard, its robe standing on a round foot, a crown for a helm and
+ * A king off a chessboard, its robe standing on a round foot, a crown for a helm and
  * a long chequered cloak behind it. Hits tear squares out of the cloak; in its last phase its crown and robe burn.
  */
 final class GrandmasterBeing {
@@ -19,7 +21,7 @@ final class GrandmasterBeing {
     private static final Color SHADE = new Color(196, 176, 200);
     private static final Color PLUM = new Color(74, 28, 82);
     private static final Color PLUM_DARK = new Color(46, 16, 54);
-    private static final Color MAGENTA = new Color(224, 112, 224);
+    private static final Color MAGENTA = BossLooks.of(EnemyLook.GRANDMASTER).light();
     private static final Color MAGENTA_LIT = new Color(255, 190, 255);
     private static final Color VISOR = new Color(28, 8, 34);
     private static final int SIDES = 8;
@@ -35,7 +37,7 @@ final class GrandmasterBeing {
     }
 
     private static Being drawn(BeingPose pose) {
-        BossPoses worn = BossPoses.numbered(pose.phase());
+        BossPoses worn = BossPoses.numbered(pose.body());
         boolean last = worn.phase() > 0;
         double sway = 0.05 * pose.step();
         BeingSketch b = new BeingSketch();
@@ -82,7 +84,7 @@ final class GrandmasterBeing {
     private static void cloak(BeingSketch b, BossPoses worn, double sway) {
         for (int c = 0; c < COLUMNS; c++) {
             for (int r = 0; r < ROWS; r++) {
-                if (r > 0 && BossShapes.noise(c * 11 + r * 5) * 0.6 + 0.4 * r / ROWS > 0.95 - 0.16 * worn.wear()) {
+                if (r > 0 && Noise.of(c * 11 + r * 5) * 0.6 + 0.4 * r / ROWS > 0.95 - 0.16 * worn.wear()) {
                     continue;
                 }
                 boolean pale = (c + r) % 2 == 0;

@@ -1,6 +1,8 @@
 package td.ui.enemy;
 
 import td.path.Vec2;
+import td.ui.enemy.RegrowthTailShape.Build;
+import td.ui.enemy.RegrowthTailShape.Way;
 import td.ui.paint.Glows;
 import td.ui.paint.Stamps;
 import td.ui.render.RegrowthCordDraw;
@@ -33,11 +35,11 @@ final class RegrowthLaneArt {
     }
 
     /** What one sprout's picture is of. */
-    private record Blade(int kind, boolean right, State state, int size, int sway, float cell) {
+    private record Blade(int kind, boolean right, State state, int size, int sway, int cell) {
 
-        static Blade of(Sprout sprout, RegrowthLaneDraw lane) {
+        static Blade of(Sprout sprout, RegrowthLaneDraw lane, int scale) {
             return new Blade(sprout.seed() / 2 % KINDS, sprout.right(), sprout.state(), Math.round(sprout.size() * SIZE_STEPS),
-                    swayOf(sprout, lane.seconds()), lane.cell());
+                    swayOf(sprout, lane.seconds()), scale);
         }
 
         double cells() {
@@ -45,11 +47,11 @@ final class RegrowthLaneArt {
         }
     }
 
-    static void paint(Graphics2D g2, RegrowthLaneDraw lane) {
+    static void paint(Graphics2D g2, RegrowthLaneDraw lane, int scale) {
         for (Sprout sprout : lane.sprouts()) {
-            Blade blade = Blade.of(sprout, lane);
+            Blade blade = Blade.of(sprout, lane, scale);
             if (blade.size() > 0) {
-                double reach = lane.cell() * blade.cells() * 0.9;
+                double reach = scale * blade.cells() * 0.9;
                 Stamps.paint(g2, blade, sprout.x(), sprout.y(), reach, g -> draw(g, blade));
             }
         }
@@ -64,8 +66,9 @@ final class RegrowthLaneArt {
     private static void draw(Graphics2D g, Blade blade) {
         int lean = blade.right() ? 1 : -1;
         double tall = blade.cell() * blade.cells();
-        RegrowthTailShape tail = new RegrowthTailShape(0, 0, -Math.PI / 2 - lean * 0.35, lean * (1.9 + 0.8 * blade.kind()), 0.4,
-                blade.sway() * EnemyEffects.TAU / SWAYS, tall, blade.cell() * 0.2 * Math.sqrt(blade.cells()), 1, JOINTS);
+        RegrowthTailShape tail = new RegrowthTailShape(0, 0,
+                new Way(-Math.PI / 2 - lean * 0.35, lean * (1.9 + 0.8 * blade.kind()), 0.4, blade.sway() * EnemyEffects.TAU / SWAYS),
+                new Build(tall, blade.cell() * 0.2 * Math.sqrt(blade.cells()), 1, JOINTS));
         Path2D.Double stem = new Path2D.Double();
         tail.addTo(stem, -1, 1, 0);
         Path2D.Double tip = new Path2D.Double();
@@ -88,12 +91,12 @@ final class RegrowthLaneArt {
     }
 
     /** A sinuous cord, and beads of what feeds the boss running up it. */
-    static void paintCord(Graphics2D g2, RegrowthCordDraw cord) {
+    static void paintCord(Graphics2D g2, RegrowthCordDraw cord, int scale) {
         List<Vec2> course = cord.course();
         int first = (int) ((1 - cord.left()) * (course.size() - 1));
         Path2D.Double line = new Path2D.Double();
         for (int i = first; i < course.size(); i++) {
-            double[] at = at(cord, i);
+            double[] at = at(cord, i, scale);
             if (i == first) {
                 line.moveTo(at[0], at[1]);
             } else {
@@ -101,10 +104,10 @@ final class RegrowthLaneArt {
             }
         }
         Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(cord.cell() * 0.11f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setStroke(new BasicStroke(scale * 0.11f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(cord.held() ? STILL : STEM, 0.9 * cord.alpha()));
         g2.draw(line);
-        g2.setStroke(new BasicStroke(cord.cell() * 0.045f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setStroke(new BasicStroke(scale * 0.045f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(cord.held() ? STILL.brighter() : RegrowthArt.NEW, cord.alpha()));
         g2.draw(line);
         g2.setStroke(stroke);
@@ -112,16 +115,16 @@ final class RegrowthLaneArt {
             for (int k = 0; k < BEADS; k++) {
                 double along = cord.pulse() * (course.size() - 1) - k * 0.75;
                 if (along >= 0) {
-                    double[] at = at(cord, along);
-                    Glows.paint(g2, at[0], at[1], cord.cell() * 0.5, RegrowthArt.NEW, 0.7);
-                    RegrowthArt.dot(g2, at[0], at[1], cord.cell() * (0.15 - 0.02 * k), RegrowthArt.LIGHT);
+                    double[] at = at(cord, along, scale);
+                    Glows.paint(g2, at[0], at[1], scale * 0.5, RegrowthArt.NEW, 0.7);
+                    RegrowthArt.dot(g2, at[0], at[1], scale * (0.15 - 0.02 * k), RegrowthArt.LIGHT);
                 }
             }
         }
     }
 
     /** The point {@code along} its course, by its bends, swaying a little about the lane. */
-    private static double[] at(RegrowthCordDraw cord, double along) {
+    private static double[] at(RegrowthCordDraw cord, double along, int scale) {
         List<Vec2> course = cord.course();
         int i = Math.min(course.size() - 2, (int) along);
         Vec2 from = course.get(i);
@@ -130,7 +133,7 @@ final class RegrowthLaneArt {
         double dx = to.x() - from.x();
         double dy = to.y() - from.y();
         double length = Math.max(1e-6, Math.hypot(dx, dy));
-        double sway = Math.sin(along * 1.4 - (cord.held() ? 0 : cord.seconds() * 2.5)) * cord.cell() * 0.13
+        double sway = Math.sin(along * 1.4 - (cord.held() ? 0 : cord.seconds() * 2.5)) * scale * 0.13
                 * Math.min(1, Math.min(along, course.size() - 1 - along) / 2);
         return new double[] {from.x() + dx * share - dy / length * sway, from.y() + dy * share + dx / length * sway};
     }

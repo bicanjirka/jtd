@@ -21,4 +21,9 @@ public record PilgrimageTrainDraw(List<Vec2> course, float width, int lamps, flo
     public PilgrimageTrainDraw {
         course = List.copyOf(course);
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

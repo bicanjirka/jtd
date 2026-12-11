@@ -21,4 +21,9 @@ public record GrandmasterPieceDraw(Piece piece, float x, float y, float tall, in
         /** The cut in which it is gone, or back. */
         CUT
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.LOW_AIR;
+    }
 }

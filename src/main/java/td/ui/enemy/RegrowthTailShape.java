@@ -13,12 +13,23 @@ final class RegrowthTailShape {
     private final double[] wide;
 
     /**
-     * @param angle where it leaves its root, in radians
-     * @param bend  how far it turns on its way, in radians
+     * The way a tail goes, in radians.
+     *
+     * @param angle where it leaves its root
+     * @param bend  how far it turns on its way
      * @param wave  how far it sways about that, and {@code at} where in its sway it is
-     * @param flat  how much of its length shows up and down the board
      */
-    RegrowthTailShape(double x, double y, double angle, double bend, double wave, double at, double length, double wide, double flat, int joints) {
+    record Way(double angle, double bend, double wave, double at) {
+    }
+
+    /** How a tail is built: its length, its width at its root, how much of its length shows up and down the board, its joints. */
+    record Build(double length, double wide, double flat, int joints) {
+    }
+
+    /** One with its root at {@code x}, {@code y}. */
+    RegrowthTailShape(double x, double y, Way way, Build build) {
+        int joints = build.joints();
+        double wide = build.wide();
         this.x = new double[joints + 1];
         this.y = new double[joints + 1];
         this.wide = new double[joints + 1];
@@ -27,9 +38,9 @@ final class RegrowthTailShape {
         this.wide[0] = wide / 2;
         for (int i = 1; i <= joints; i++) {
             double t = (double) i / joints;
-            double way = angle + bend * t * t + wave * t * Math.sin(at - 4.2 * t);
-            this.x[i] = this.x[i - 1] + Math.cos(way) * length / joints;
-            this.y[i] = this.y[i - 1] + Math.sin(way) * length / joints * flat;
+            double turned = way.angle() + way.bend() * t * t + way.wave() * t * Math.sin(way.at() - 4.2 * t);
+            this.x[i] = this.x[i - 1] + Math.cos(turned) * build.length() / joints;
+            this.y[i] = this.y[i - 1] + Math.sin(turned) * build.length() / joints * build.flat();
             this.wide[i] = wide / 2 * Math.pow(1 - t, 0.75);
         }
     }

@@ -11,21 +11,20 @@ import td.enemy.DefinedEnemyMob;
  */
 record LandslidePoses(int size, int wear, boolean hardened) {
 
-    /** How far hits wear a body: from whole to this many less one. */
-    static final int WEARS = 4;
     static final int SIZES = 4;
+    private static final PoseNumber NUMBER = new PoseNumber(SIZES, BossPoses.WEARS, 2);
 
     static LandslidePoses of(DefinedEnemyMob mob) {
-        int wear = Math.min(WEARS - 1, (int) ((1f - mob.getHealthFraction()) * WEARS));
-        return new LandslidePoses(Math.min(SIZES - 1, mob.appearance().phase().shown()), mob.isDead() ? WEARS - 1 : wear,
+        int wear = Math.min(BossPoses.WEARS - 1, (int) ((1f - mob.getHealthFraction()) * BossPoses.WEARS));
+        return new LandslidePoses(Math.min(SIZES - 1, mob.appearance().phase().shown()), mob.isDead() ? BossPoses.WEARS - 1 : wear,
                 mob.appearance().effects().contains(EffectKind.SHIELD));
     }
 
     static LandslidePoses numbered(int number) {
-        return new LandslidePoses(number / (2 * WEARS), number / 2 % WEARS, number % 2 == 1);
+        return new LandslidePoses(NUMBER.digit(number, 0), NUMBER.digit(number, 1), NUMBER.digit(number, 2) == 1);
     }
 
     int number() {
-        return (this.size * WEARS + this.wear) * 2 + (this.hardened ? 1 : 0);
+        return NUMBER.of(this.size, this.wear, this.hardened ? 1 : 0);
     }
 }

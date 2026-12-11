@@ -1,6 +1,8 @@
 package td.ui.enemy;
 
 import td.ui.being.BeingSketch;
+import td.ui.paint.BossLooks;
+import td.ui.render.EnemyLook;
 import td.util.ThreadConfined;
 
 import java.awt.Color;
@@ -8,16 +10,16 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
 
-/** The cloth the Haunting is, cut in flat faces: every piece of it hangs from the hood that nobody wears. */
+/** The cloth a being of cloth is, cut in flat faces: every piece of it hangs from the hood that nobody wears. */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class HauntingShroud {
 
-    private static final Color HOOD = new Color(0xDCEBE1);
-    private static final Color HOOD_SHADE = new Color(0xB4CCBF);
+    static final Color HOOD = new Color(0xDCEBE1);
+    private static final Color HOOD_SHADE = BossLooks.of(EnemyLook.HAUNTING).material().lit();
     private static final Color MANTLE = new Color(0x9DB9AA);
     private static final Color SKIRT = new Color(0x718F83);
-    private static final Color RAG = new Color(0x55716B);
-    private static final Color NOTHING = new Color(0x050B0A);
+    private static final Color RAG = BossLooks.of(EnemyLook.HAUNTING).material().dark();
+    private static final Color NOTHING = BossLooks.of(EnemyLook.HAUNTING).dark();
     private static final int SIDES = 8;
     private static final int STRIPS = 11;
     private static final double[] STRIPS_LOW = {0.9, -0.1, 1.3, 0.3};

@@ -6,10 +6,9 @@ import java.util.Optional;
 /**
  * The half of the Immaculate's lotus behind it, or before it.
  *
- * @param cell   a cell of the board in pixels, which every reach of a petal is in
  * @param petals all its petals, the outermost first
  */
-public record ImmaculateLotusDraw(float x, float y, float cell, List<Petal> petals, float alpha, boolean behind)
+public record ImmaculateLotusDraw(float x, float y, List<Petal> petals, float alpha, boolean behind)
         implements ImmaculateBossDraw {
 
     /**
@@ -39,5 +38,10 @@ public record ImmaculateLotusDraw(float x, float y, float cell, List<Petal> peta
     @Override
     public boolean floatsBefore() {
         return !this.behind;
+    }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return this.behind ? DrawHeight.GROUND : DrawHeight.STANDING;
     }
 }

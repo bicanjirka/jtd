@@ -1,8 +1,13 @@
 package td.ui.enemy;
 
 import td.path.Vec2;
+import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
+import td.ui.paint.Noise;
+import td.ui.paint.SceneLight;
+import td.ui.render.EnemyLook;
 import td.ui.render.HauntingBossDraw;
 import td.ui.render.HauntingDraw;
 import td.ui.render.HauntingMistDraw;
@@ -24,11 +29,11 @@ import java.util.List;
 final class HauntingArt {
 
     private static final Color PALE = new Color(0xE2F5EA);
-    private static final Color GLASS = new Color(0x9FBFAE);
-    private static final Color CLOTH = new Color(0xDCEBE1);
+    private static final Color GLASS = BossLooks.of(EnemyLook.HAUNTING).light();
+    private static final Color CLOTH = HauntingShroud.HOOD;
     private static final Color CLOTH_SHADE = new Color(0xA9BFB3);
-    private static final Color CLOTH_DARK = new Color(0x55716B);
-    private static final Color NOTHING = new Color(0x050B0A);
+    private static final Color CLOTH_DARK = BossLooks.of(EnemyLook.HAUNTING).material().dark();
+    private static final Color NOTHING = BossLooks.of(EnemyLook.HAUNTING).dark();
     private static final double[][] HOOD_RIM = {{-0.62, 0.35}, {-0.78, -0.25}, {-0.5, -0.85}, {0.05, -1.25}, {0.55, -0.8}, {0.74, -0.2}, {0.6, 0.35}};
     private static final double[][] HOOD_LIT = {{-0.62, 0.35}, {-0.78, -0.25}, {-0.5, -0.85}, {0.05, -1.25}, {-0.2, -0.4}, {-0.35, 0.35}};
     private static final double[][] HOOD_MOUTH = {{-0.36, 0.3}, {-0.44, -0.2}, {-0.26, -0.62}, {0.04, -0.86}, {0.34, -0.58}, {0.46, -0.16}, {0.38, 0.3}};
@@ -40,11 +45,11 @@ final class HauntingArt {
     private HauntingArt() {
     }
 
-    static void paintOf(Graphics2D g2, HauntingBossDraw draw) {
+    static void paintOf(Graphics2D g2, HauntingBossDraw draw, int scale, SceneLight light) {
         switch (draw) {
             case HauntingSeamsDraw seams -> seams(g2, seams);
-            case HauntingMistDraw mist -> HauntingMistArt.paint(g2, mist);
-            case HauntingTrackDraw track -> track(g2, track);
+            case HauntingMistDraw mist -> HauntingMistArt.paint(g2, mist, scale);
+            case HauntingTrackDraw track -> track(g2, track, scale);
             case HauntingDraw piece -> {
                 switch (piece.piece()) {
                     case NEXT -> next(g2, piece);
@@ -66,48 +71,48 @@ final class HauntingArt {
             double dx = seam.acrossX() * draw.reach();
             double dy = seam.acrossY() * draw.reach();
             g2.setColor(EnemyEffects.faded(burns ? PALE : GLASS, seam.light()));
-            g2.fill(BossShapes.sliver(seam.x() - dx, seam.y() - dy, seam.x() + dx, seam.y() + dy, draw.reach() * (burns ? 0.5 : 0.24)));
+            g2.fill(FlatShapes.sliver(seam.x() - dx, seam.y() - dy, seam.x() + dx, seam.y() + dy, draw.reach() * (burns ? 0.5 : 0.24)));
         }
     }
 
     /** The stretch as a pane of glass along the lane that fills with light; whole, it snaps shut. */
-    private static void track(Graphics2D g2, HauntingTrackDraw draw) {
+    private static void track(Graphics2D g2, HauntingTrackDraw draw, int scale) {
         double shut = Easing.out(draw.closed()) / 2;
         double to = draw.closed() > 0f ? 1 - shut : draw.covered();
         boolean isWhole = draw.whole() >= 0f;
         Stroke stroke = g2.getStroke();
         if (!isWhole) {
-            frame(g2, draw);
+            frame(g2, draw, scale);
         }
         if (to > shut) {
             double fresh = isWhole ? 1 - draw.whole() : 0;
             Path2D.Double filled = part(draw.course(), shut, to);
-            g2.setStroke(band(draw.cell() * 0.78));
+            g2.setStroke(band(scale * 0.78));
             g2.setColor(EnemyEffects.faded(GLASS, Math.min(0.85, 0.34 + 0.5 * fresh)));
             g2.draw(filled);
-            g2.setStroke(band(draw.cell() * (isWhole ? 0.3 : 0.16)));
+            g2.setStroke(band(scale * (isWhole ? 0.3 : 0.16)));
             g2.setColor(EnemyEffects.faded(PALE, isWhole ? 0.95 : 0.8));
             g2.draw(filled);
             if (!isWhole) {
-                across(g2, draw, to, PALE, 1);
+                across(g2, draw, to, PALE, 1, scale);
             }
         }
         g2.setStroke(stroke);
         if (isWhole && draw.whole() < 1f) {
-            shards(g2, draw, draw.whole());
+            shards(g2, draw, draw.whole(), scale);
         }
     }
 
-    private static void frame(Graphics2D g2, HauntingTrackDraw draw) {
+    private static void frame(Graphics2D g2, HauntingTrackDraw draw, int scale) {
         g2.setColor(EnemyEffects.faded(GLASS, 0.5));
-        g2.setStroke(band(draw.cell() * 0.045));
+        g2.setStroke(band(scale * 0.045));
         for (int side = -1; side <= 1; side += 2) {
-            g2.draw(aside(draw.course(), side * draw.cell() * 0.4));
+            g2.draw(aside(draw.course(), side * scale * 0.4));
         }
-        across(g2, draw, 0, PALE, 0.8);
-        across(g2, draw, 1, PALE, 0.8);
+        across(g2, draw, 0, PALE, 0.8, scale);
+        across(g2, draw, 1, PALE, 0.8, scale);
         if (!draw.half()) {
-            across(g2, draw, 0.5, GLASS, 0.45);
+            across(g2, draw, 0.5, GLASS, 0.45, scale);
         }
     }
 
@@ -116,28 +121,28 @@ final class HauntingArt {
     }
 
     /** What the seams at both its ends burst into. */
-    private static void shards(Graphics2D g2, HauntingTrackDraw draw, double t) {
-        double out = Easing.out(t) * draw.cell() * 1.5;
-        double length = draw.cell() * 0.45 * (1 - t);
+    private static void shards(Graphics2D g2, HauntingTrackDraw draw, double t, int scale) {
+        double out = Easing.out(t) * scale * 1.5;
+        double length = scale * 0.45 * (1 - t);
         g2.setColor(EnemyEffects.faded(PALE, 1 - t));
         for (int end = 0; end < 2; end++) {
             Vec2 at = at(draw.course(), end);
             for (int i = 0; i < SHARDS; i++) {
-                double a = EnemyEffects.TAU * (i + 0.6 * BossShapes.noise(i + 20 * end)) / SHARDS;
-                double far = out * (0.5 + 0.5 * BossShapes.noise(i + 7));
+                double a = EnemyEffects.TAU * (i + 0.6 * Noise.of(i + 20 * end)) / SHARDS;
+                double far = out * (0.5 + 0.5 * Noise.of(i + 7));
                 double x = at.x() + Math.cos(a) * far;
                 double y = at.y() + Math.sin(a) * far;
-                g2.fill(BossShapes.sliver(x, y, x + Math.cos(a) * length, y + Math.sin(a) * length, draw.cell() * 0.12));
+                g2.fill(FlatShapes.sliver(x, y, x + Math.cos(a) * length, y + Math.sin(a) * length, scale * 0.12));
             }
         }
     }
 
-    private static void across(Graphics2D g2, HauntingTrackDraw draw, double share, Color color, double alpha) {
+    private static void across(Graphics2D g2, HauntingTrackDraw draw, double share, Color color, double alpha, int scale) {
         Vec2 at = at(draw.course(), share);
         Vec2 off = normal(draw.course(), (int) Math.round(share * (draw.course().size() - 1)));
-        double r = draw.cell() * 0.44;
+        double r = scale * 0.44;
         g2.setColor(EnemyEffects.faded(color, alpha));
-        g2.fill(BossShapes.sliver(at.x() - off.x() * r, at.y() - off.y() * r, at.x() + off.x() * r, at.y() + off.y() * r, draw.cell() * 0.16));
+        g2.fill(FlatShapes.sliver(at.x() - off.x() * r, at.y() - off.y() * r, at.x() + off.x() * r, at.y() + off.y() * r, scale * 0.16));
     }
 
     /** {@code share} of the way along {@code course}. */
@@ -223,7 +228,7 @@ final class HauntingArt {
             double head = Easing.inOut(draw.share() * 1.2 - 0.05 * i);
             double tail = Easing.inOut(draw.share() * 1.2 - 0.05 * i - 0.1);
             g2.setColor(EnemyEffects.faded(i == 0 ? PALE : CLOTH_SHADE, 0.9 - 0.14 * i));
-            g2.fill(BossShapes.sliver(draw.x() + dx * head, draw.y() + dy * head - Math.sin(Math.PI * head) * bow, draw.x() + dx * tail,
+            g2.fill(FlatShapes.sliver(draw.x() + dx * head, draw.y() + dy * head - Math.sin(Math.PI * head) * bow, draw.x() + dx * tail,
                     draw.y() + dy * tail - Math.sin(Math.PI * tail) * bow, draw.reach() * (0.22 - 0.03 * i)));
         }
     }
@@ -237,7 +242,7 @@ final class HauntingArt {
         for (int i = 0; i < 8; i++) {
             double a = EnemyEffects.TAU * (i + 0.5) / 8;
             double far = i % 2 == 0 ? r : r * 0.6;
-            g2.fill(BossShapes.sliver(draw.x() + Math.cos(a) * far * 0.2, draw.y() + Math.sin(a) * far * 0.2, draw.x() + Math.cos(a) * far,
+            g2.fill(FlatShapes.sliver(draw.x() + Math.cos(a) * far * 0.2, draw.y() + Math.sin(a) * far * 0.2, draw.x() + Math.cos(a) * far,
                     draw.y() + Math.sin(a) * far, draw.reach() * 0.09));
         }
     }
@@ -249,11 +254,11 @@ final class HauntingArt {
         AffineTransform board = g2.getTransform();
         g2.rotate(-0.5 * fell, draw.x(), draw.y());
         g2.setColor(EnemyEffects.faded(CLOTH_SHADE, alpha));
-        g2.fill(outline(HOOD_RIM, draw, r, 0));
+        g2.fill(FlatShapes.polygonAt(HOOD_RIM, draw.x(), draw.y(), r, 1));
         g2.setColor(EnemyEffects.faded(CLOTH, alpha));
-        g2.fill(outline(HOOD_LIT, draw, r, 0));
+        g2.fill(FlatShapes.polygonAt(HOOD_LIT, draw.x(), draw.y(), r, 1));
         g2.setColor(EnemyEffects.faded(NOTHING, alpha));
-        g2.fill(outline(HOOD_MOUTH, draw, r, 0));
+        g2.fill(FlatShapes.polygonAt(HOOD_MOUTH, draw.x(), draw.y(), r, 1));
         g2.setTransform(board);
     }
 
@@ -262,11 +267,11 @@ final class HauntingArt {
         double alpha = 1 - Easing.inOut(0.85, 1, draw.share());
         double spread = draw.reach() * (0.4 + 0.75 * Easing.out(draw.share() * 5));
         g2.setColor(EnemyEffects.faded(CLOTH_DARK, alpha));
-        g2.fill(outline(PUDDLE, draw, spread * 0.92, 0.26));
+        g2.fill(FlatShapes.polygonAt(PUDDLE, draw.x(), draw.y() + 0.26 * draw.reach(), spread * 0.92, 1));
         g2.setColor(EnemyEffects.faded(CLOTH_SHADE, alpha));
-        g2.fill(outline(PUDDLE, draw, spread * 0.84, 0.18));
+        g2.fill(FlatShapes.polygonAt(PUDDLE, draw.x(), draw.y() + 0.18 * draw.reach(), spread * 0.84, 1));
         g2.setColor(EnemyEffects.faded(CLOTH, alpha));
-        g2.fill(outline(PUDDLE, draw, spread * 0.5, 0.1));
+        g2.fill(FlatShapes.polygonAt(PUDDLE, draw.x(), draw.y() + 0.1 * draw.reach(), spread * 0.5, 1));
     }
 
     /** A streak behind it for each that got through. */
@@ -275,10 +280,10 @@ final class HauntingArt {
         double dy = draw.toY() - draw.y();
         Path2D.Double wisps = new Path2D.Double();
         for (int i = 0; i < draw.count(); i++) {
-            double aside = draw.reach() * ((BossShapes.noise(i) - 0.5) * 1.5 + Math.sin(draw.seconds() * 2 + i) * 0.1);
-            double from = draw.reach() * (0.2 + 0.4 * BossShapes.noise(i + 90));
-            double far = from + draw.reach() * (0.7 + 1.1 * BossShapes.noise(i + 40));
-            wisps.append(BossShapes.sliver(draw.x() + dx * from - dy * aside * 0.5, draw.y() + dy * from + dx * aside * 0.5,
+            double aside = draw.reach() * ((Noise.of(i) - 0.5) * 1.5 + Math.sin(draw.seconds() * 2 + i) * 0.1);
+            double from = draw.reach() * (0.2 + 0.4 * Noise.of(i + 90));
+            double far = from + draw.reach() * (0.7 + 1.1 * Noise.of(i + 40));
+            wisps.append(FlatShapes.sliver(draw.x() + dx * from - dy * aside * 0.5, draw.y() + dy * from + dx * aside * 0.5,
                     draw.x() + dx * far - dy * aside, draw.y() + dy * far + dx * aside, draw.reach() * 0.12), false);
         }
         g2.setColor(EnemyEffects.faded(PALE, 0.65 * draw.share()));
@@ -286,11 +291,4 @@ final class HauntingArt {
     }
 
     /** {@code corners} placed where {@code draw} is, {@code r} big and {@code down} of its reach nearer. */
-    private static Path2D.Double outline(double[][] corners, HauntingDraw draw, double r, double down) {
-        double[][] placed = new double[corners.length][];
-        for (int i = 0; i < corners.length; i++) {
-            placed[i] = new double[] {draw.x() + corners[i][0] * r, draw.y() + corners[i][1] * r + down * draw.reach()};
-        }
-        return BossShapes.polygon(placed);
-    }
 }

@@ -313,6 +313,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         };
     }
 
+    /** Whether something of its own stands before {@code body}, over the shock on it. */
+    public static boolean standsOverShock(EnemyBodyDraw body) {
+        return BossFrameBuilder.standsOverShock(body.look());
+    }
+
     public static EnemyLook lookFor(BodyArchetype archetype) {
         return EnemyBodyLooks.lookFor(archetype);
     }
@@ -391,7 +396,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         } else if (mob.appearance().errand().isAway()) {
             this.foot = (float) mob.getY();
             this.addBoss(new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha).away(this.animationSeconds));
-        } else if (!mob.isInactive() && !SplitBodies.isUnseen(mob, this.gameTime)) {
+        } else if (!mob.isInactive() && !BossFrameBuilder.isUnseen(mob, this.gameTime)) {
             this.liveBody(look, mob, scale, supportAura);
         }
         return null;
@@ -413,10 +418,10 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                 + BossFrameBuilder.shake(mob, scale, this.animationSeconds);
         float y = lerp(mob.appearance().prevY(), mob.getY(), this.interpolationAlpha);
         this.foot = y;
-        Vec2 flight = SplitBodies.flight(mob, x, y, this.gameTime, (float) this.interpolationAlpha);
-        if (flight != null) {
-            x += (float) flight.x();
-            y += (float) flight.y();
+        Optional<Vec2> flight = BossFrameBuilder.flight(mob, x, y, this.gameTime, (float) this.interpolationAlpha);
+        if (flight.isPresent()) {
+            x += (float) flight.get().x();
+            y += (float) flight.get().y();
         }
         float visibility = 1f - EnemyBadgeFrameBuilder.cloakProgress(mob, this.gameTime);
         Set<EffectKind> active = mob.appearance().effects();

@@ -12,16 +12,22 @@ record BossPoses(int phase, int wear) {
     /** How far a phase wears it: from whole to this many less one. */
     static final int WEARS = 4;
 
+    /** How many phases the numbers have room for. */
+    private static final int PHASES = 8;
+    /** How many bodies there are by these numbers. */
+    static final int BODIES = PHASES * WEARS;
+    private static final PoseNumber NUMBER = new PoseNumber(PHASES, WEARS);
+
     static BossPoses of(DefinedEnemyMob mob) {
         MobPhase phase = mob.appearance().phase();
         return new BossPoses(phase.shown(), Math.min(WEARS - 1, (int) ((1f - phase.left()) * WEARS)));
     }
 
     static BossPoses numbered(int number) {
-        return new BossPoses(number / WEARS, number % WEARS);
+        return new BossPoses(NUMBER.digit(number, 0), NUMBER.digit(number, 1));
     }
 
     int number() {
-        return this.phase * WEARS + this.wear;
+        return NUMBER.of(this.phase, this.wear);
     }
 }

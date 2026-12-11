@@ -21,4 +21,9 @@ public record MonolithDraw(Piece piece, float x, float y, float reach, float sha
         /** Its end: the rift opens where it stood and takes its stones back. */
         TAKEN
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return this.piece == Piece.TAKEN ? DrawHeight.HIGH_AIR : DrawHeight.GROUND;
+    }
 }

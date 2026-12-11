@@ -5,5 +5,5 @@ package td.ui.render;
  *
  * @param gone how far out it has gone, 0 to 1
  */
-public record TowerDarkDraw(float x, float y, float cell, float gone, float seconds) implements TowerLifeDraw {
+public record TowerDarkDraw(float x, float y, float gone, float seconds) implements TowerLifeDraw {
 }

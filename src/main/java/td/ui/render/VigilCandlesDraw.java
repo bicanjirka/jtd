@@ -23,4 +23,9 @@ public record VigilCandlesDraw(float x, float y, float ring, float size, float t
     public boolean floatsBefore() {
         return !this.behind;
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return this.behind ? DrawHeight.GROUND : DrawHeight.STANDING;
+    }
 }

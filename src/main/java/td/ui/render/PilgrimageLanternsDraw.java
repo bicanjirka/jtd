@@ -8,12 +8,16 @@ import java.util.List;
  * The lamps of the fallen Pilgrimage, let go along the road and rising out over the board.
  *
  * @param course the road they rise from
- * @param cell   how big a cell is, in board pixels
  * @param share  how far up they are, 0 to 1 once all are gone
  */
-public record PilgrimageLanternsDraw(List<Vec2> course, float cell, float share) implements PilgrimageBossDraw {
+public record PilgrimageLanternsDraw(List<Vec2> course, float share) implements PilgrimageBossDraw {
 
     public PilgrimageLanternsDraw {
         course = List.copyOf(course);
+    }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.HIGH_AIR;
     }
 }

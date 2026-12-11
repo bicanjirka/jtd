@@ -17,4 +17,9 @@ public record CitadelWallDraw(Kind kind, float x, float y, float radius, float h
 
     /** What stands there: a Bulwark, the one its last phase raised, what is left of one that broke, or its low rampart. */
     public enum Kind { BULWARK, LAST_BULWARK, RUIN, RAMPART }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.STANDING;
+    }
 }

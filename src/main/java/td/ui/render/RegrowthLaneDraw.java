@@ -3,7 +3,7 @@ package td.ui.render;
 import java.util.List;
 
 /** The small tails that grow along the lane the Regrowth takes. */
-public record RegrowthLaneDraw(List<Sprout> sprouts, float cell, float seconds) implements RegrowthBossDraw {
+public record RegrowthLaneDraw(List<Sprout> sprouts, float seconds) implements RegrowthBossDraw {
 
     /**
      * One of them, rooted at ({@code x, y}).
@@ -19,5 +19,10 @@ public record RegrowthLaneDraw(List<Sprout> sprouts, float cell, float seconds) 
 
     public RegrowthLaneDraw {
         sprouts = List.copyOf(sprouts);
+    }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
     }
 }

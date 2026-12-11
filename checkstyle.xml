@@ -295,7 +295,7 @@
         <module name="MatchXpath">
             <property name="id" value="mainOnly"/>
             <property name="query"
-                      value="//CLASS_DEF[./IDENT[matches(@text, 'FrameBuilder$')]]//IDENT[matches(@text, '^([A-Z][A-Za-z0-9]*(Art|Painter|Works|Design|Sprites|Beings|Stamps|Glows|Pictures)|(Effect|Tower|Marker|Zone|Enemy)Looks|Palette|Tones|RoleColors)$')]"/>
+                      value="//*[self::CLASS_DEF or self::RECORD_DEF or self::INTERFACE_DEF][./IDENT[matches(@text, '(FrameBuilder|Poses)$|^(PoseNumber|Boss(Body|Fight|Wake)|SplitBodies|ThrownTails|UntouchableSeconds|RegrowthCord|Caldera(Crust|Swing)|Immaculate(Stains|Lotus)|BlackoutBeams|BlackoutLanes)$')][not(matches(@text, '^(Obelisk|Sniper)Poses$'))]]//IDENT[matches(@text, '^([A-Z][A-Za-z0-9]*(Art|Painter|Works|Design|Shapes|Sprites|Beings?|Stamps|Glows|Pictures)|(Effect|Tower|Marker|Zone|Enemy)Looks|Palette|Tones|RoleColors)$')]"/>
             <message key="matchxpath.match"
                      value="A frame builder reads no painting class: move what both sides read into an AWT-free table both read (td.ui CLAUDE.md, Frames)."/>
         </module>

@@ -17,4 +17,9 @@ public record WinterDraw(Piece piece, float x, float y, float reach, float share
         /** What grows once it is gone. */
         SPRING
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return this.piece == Piece.STATUE ? DrawHeight.STANDING : DrawHeight.GROUND;
+    }
 }

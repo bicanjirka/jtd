@@ -18,4 +18,9 @@ public record GrandmasterBoardDraw(BoardGeometry board, float x, float y, float 
     /** A front lighting the squares {@code radius} out from a point as it passes, {@code strength} bright. */
     public record Front(float x, float y, float radius, float strength) {
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

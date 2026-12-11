@@ -8,6 +8,10 @@ package td.ui.render;
  * @param share   how far on their fall is, 0 to 1
  * @param left    how much of them is left where they lie, 1 to 0
  */
-public record LandslideRocksDraw(boolean inAir, float width, float height, float cell, float fromX, float fromY, int count,
+public record LandslideRocksDraw(boolean inAir, float width, float height, float fromX, float fromY, int count,
         float share, float left, int seed) implements LandslideBossDraw {
+    @Override
+    public DrawHeight drawHeight() {
+        return this.inAir ? DrawHeight.HIGH_AIR : DrawHeight.GROUND;
+    }
 }

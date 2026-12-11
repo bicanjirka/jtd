@@ -16,4 +16,8 @@ package td.ui.render;
  */
 public record VigilPanesDraw(float x, float y, float ring, float height, float turn, float left, float risen, float fallen,
                              float flash, float alpha, boolean behind) implements VigilBossDraw {
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.STANDING;
+    }
 }

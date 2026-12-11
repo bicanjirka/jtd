@@ -13,9 +13,14 @@ import java.util.List;
  * @param closed  how far it has closed up now that it was crossed, 0 to 1
  * @param half    whether half of it is behind the Haunting, which is seen from there on
  */
-public record HauntingTrackDraw(List<Vec2> course, float cell, float covered, float whole, float closed, boolean half) implements HauntingBossDraw {
+public record HauntingTrackDraw(List<Vec2> course, float covered, float whole, float closed, boolean half) implements HauntingBossDraw {
 
     public HauntingTrackDraw {
         course = List.copyOf(course);
+    }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
     }
 }

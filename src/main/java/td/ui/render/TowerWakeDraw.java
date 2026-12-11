@@ -6,5 +6,5 @@ package td.ui.render;
  * @param run    how far along it has run, 0 to 1
  * @param flared how far the tower is through flaring up, 0 to 1
  */
-public record TowerWakeDraw(float fromX, float fromY, float x, float y, float cell, float run, float flared) implements TowerLifeDraw {
+public record TowerWakeDraw(float fromX, float fromY, float x, float y, float run, float flared) implements TowerLifeDraw {
 }

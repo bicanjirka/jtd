@@ -8,4 +8,8 @@ package td.ui.render;
  * @param seconds how long it has run
  */
 public record CitadelFallDraw(float x, float y, float reach, float share, float seconds) implements CitadelBossDraw {
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.STANDING;
+    }
 }

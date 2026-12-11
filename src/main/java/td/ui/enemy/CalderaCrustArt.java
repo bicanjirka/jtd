@@ -21,9 +21,9 @@ final class CalderaCrustArt {
     private static final Color ROCK_LIT = new Color(0x75646A);
     private static final Color ICE_DARK = new Color(0x47627F);
     private static final Color ICE_LIT = new Color(0xD2E8F6);
-    private static final Color EMBER = new Color(0xB8371C);
-    private static final Color FIRE = new Color(0xFF7A26);
-    private static final Color GOLD = new Color(0xFFC255);
+    private static final Color EMBER = CalderaArt.EMBER;
+    private static final Color FIRE = CalderaArt.FIRE;
+    private static final Color GOLD = CalderaArt.GOLD;
 
     /** The slots round it the plates stand in; the one it faces stays empty. */
     private static final int SLOTS = 7;

@@ -6,10 +6,11 @@ import td.ui.being.Face;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
+import java.util.List;
 import java.util.Map;
 
 /**
- * The Mender's boss, the Immaculate: a healer of white porcelain under a jade hood, its hands raised, a ring of gold
+ * A healer of white porcelain under a jade hood, its hands raised, a ring of gold
  * over its head. Each phase gives it another pair of arms, and hits craze it with cracks that mend in gold.
  */
 final class ImmaculateBeing {
@@ -18,7 +19,7 @@ final class ImmaculateBeing {
     private static final Color GREY = new Color(188, 198, 218);
     private static final Color JADE = new Color(74, 190, 128);
     private static final Color JADE_DARK = new Color(32, 112, 80);
-    private static final Color GOLD = new Color(255, 201, 74);
+    static final Color GOLD = new Color(255, 201, 74);
     private static final Color DARK = new Color(14, 34, 28);
     private static final Color EYES = new Color(240, 255, 246);
     private static final int SIDES = 8;
@@ -26,8 +27,12 @@ final class ImmaculateBeing {
     /** How far into its fall its lotus has closed over it. */
     private static final double FOLDED = 0.25;
     private static final double HALO_UP = 3.75;
-    /** By pair: how far aside and how high its elbow is, then its hand. */
-    private static final double[][] ARMS = {{0.95, 2.1, 0.7, 3.3}, {1.3, 2.0, 1.45, 2.9}, {1.25, 1.5, 1.75, 1.95}};
+    /** How far aside and how high an arm's elbow is, and its hand. */
+    private record Arm(double elbowOut, double elbowUp, double handOut, double handUp) {
+    }
+
+    /** By pair. */
+    private static final List<Arm> ARMS = List.of(new Arm(0.95, 2.1, 0.7, 3.3), new Arm(1.3, 2.0, 1.45, 2.9), new Arm(1.25, 1.5, 1.75, 1.95));
 
     private ImmaculateBeing() {
     }
@@ -37,7 +42,7 @@ final class ImmaculateBeing {
     }
 
     private static Being drawn(BeingPose pose) {
-        BossPoses worn = BossPoses.numbered(pose.phase());
+        BossPoses worn = BossPoses.numbered(pose.body());
         double sway = 0.05 * pose.step();
         BeingSketch b = new BeingSketch();
         BoneSketch bones = new BoneSketch().skull(0.12, sway, 2.95, 0.34)
@@ -62,10 +67,10 @@ final class ImmaculateBeing {
     }
 
     private static void arm(BeingSketch b, BoneSketch bones, int pair, int side, double lift) {
-        double elbow = side * ARMS[pair][0];
-        double elbowUp = ARMS[pair][1];
-        double hand = side * ARMS[pair][2];
-        double handUp = ARMS[pair][3] + lift;
+        double elbow = side * ARMS.get(pair).elbowOut();
+        double elbowUp = ARMS.get(pair).elbowUp();
+        double hand = side * ARMS.get(pair).handOut();
+        double handUp = ARMS.get(pair).handUp() + lift;
         b.limb(0, side * 0.45, 2.25, 0.17, -0.05, elbow, elbowUp, 0.13, pair == 0 ? PORCELAIN : GREY)
                 .limb(-0.05, elbow, elbowUp, 0.13, 0.25, hand, handUp, 0.1, PORCELAIN)
                 .ball(0.25, hand, handUp + 0.1, 0.17, PORCELAIN);

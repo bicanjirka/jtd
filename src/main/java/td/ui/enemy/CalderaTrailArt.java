@@ -1,8 +1,11 @@
 package td.ui.enemy;
 
 import td.path.Vec2;
+import td.ui.paint.BossLooks;
 import td.ui.paint.Glows;
+import td.ui.paint.Noise;
 import td.ui.render.CalderaTrailDraw;
+import td.ui.render.EnemyLook;
 import td.util.ThreadConfined;
 
 import java.awt.Color;
@@ -14,7 +17,7 @@ import java.util.List;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class CalderaTrailArt {
 
-    private static final Color CINDER = new Color(0x3B1A18);
+    private static final Color CINDER = BossLooks.of(EnemyLook.CALDERA).dark();
     private static final Color EMBER = new Color(0xC24A1C);
     private static final Color HOT = new Color(0xFF9A3C);
     private static final int GLOW_EVERY = 9;
@@ -76,7 +79,7 @@ final class CalderaTrailArt {
         double dx = ahead.x() - back.x();
         double dy = ahead.y() - back.y();
         double length = Math.max(0.01, Math.hypot(dx, dy));
-        double jag = BossShapes.noise((trail.first() - i) * 2 + (side + 1) / 2);
+        double jag = Noise.of((trail.first() - i) * 2 + (side + 1) / 2);
         double out = side * wide * trail.width() / 2 * (0.7 + 0.6 * jag);
         CalderaArt.to(path, at.x() - dy / length * out, at.y() + dx / length * out);
     }

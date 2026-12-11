@@ -104,8 +104,13 @@ record ImmaculateStains(Map<EffectKind, Float> depths, List<Purge> lastPurge) {
         return dyes;
     }
 
+    /** Where {@code kind}, a debuff, stands in the order they take their petals. */
     static int placeOf(EffectKind kind) {
-        return Math.max(0, PLACES.indexOf(kind));
+        int place = PLACES.indexOf(kind);
+        if (place < 0) {
+            throw new IllegalArgumentException("No petal takes " + kind);
+        }
+        return place;
     }
 
     private static List<EffectKind> places() {

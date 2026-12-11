@@ -9,37 +9,42 @@ final class UntouchablePoses {
 
     /** How many stances there are, one a double. */
     static final int STANCES = 5;
-    private static final int FIRST = 3 * BossPoses.WEARS;
+    /** How a double stands, then its stance. The boss's own bodies have the numbers of {@link BossPoses}. */
+    private static final PoseNumber NUMBER = new PoseNumber(Stands.values().length, BossPoses.BODIES);
+
+    private enum Stands {
+        ITSELF, WALKS, STANDS, LUNGES
+    }
 
     private UntouchablePoses() {
     }
 
-    /** The number of the double that takes {@code stance}. */
-    static int second(int stance) {
-        return FIRST + stance;
+    /** The number of the double that takes {@code stance} as it walks. */
+    static int walking(int stance) {
+        return NUMBER.of(Stands.WALKS.ordinal(), stance);
     }
 
     /** The number of the double that takes {@code stance}, standing still. */
     static int standing(int stance) {
-        return FIRST + STANCES + 1 + stance;
+        return NUMBER.of(Stands.STANDS.ordinal(), stance);
     }
 
-    /** The number of a double that lunges. */
+    /** The number of a double that lunges, all in one stance. */
     static int lunging() {
-        return FIRST + STANCES;
+        return NUMBER.of(Stands.LUNGES.ordinal(), STANCES);
     }
 
     static boolean isSecond(int number) {
-        return number >= FIRST;
+        return NUMBER.digit(number, 0) != Stands.ITSELF.ordinal();
     }
 
     /** Whether a double of {@code number} walks, rather than stands or lunges. */
     static boolean walks(int number) {
-        return number < lunging();
+        return NUMBER.digit(number, 0) == Stands.WALKS.ordinal();
     }
 
     /** The stance {@code number} takes; {@link #STANCES} for a lunge. */
     static int stanceOf(int number) {
-        return number > lunging() ? number - lunging() - 1 : number - FIRST;
+        return NUMBER.digit(number, 1);
     }
 }

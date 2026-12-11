@@ -2,6 +2,8 @@ package td.ui.enemy;
 
 import td.ui.being.BeingPainter;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
+import td.ui.paint.SceneLight;
 import td.ui.render.CitadelBossDraw;
 import td.ui.render.CitadelFallDraw;
 import td.ui.render.CitadelPlanDraw;
@@ -21,7 +23,7 @@ import java.awt.geom.Path2D;
 final class CitadelArt {
 
     private static final int PANES = 8;
-    private static final double PANE_RADIANS = EnemyEffects.TAU / PANES;
+    private static final double PLAN_RADIANS = EnemyEffects.TAU / PANES;
     /** The panes of each half of a wall, the nearest the eye last. */
     private static final int[] BEHIND = {5, 6, 4, 7};
     private static final int[] BEFORE = {0, 3, 1, 2};
@@ -42,12 +44,12 @@ final class CitadelArt {
     private CitadelArt() {
     }
 
-    static void paintOf(Graphics2D g2, CitadelBossDraw draw) {
+    static void paintOf(Graphics2D g2, CitadelBossDraw draw, int scale, SceneLight light) {
         switch (draw) {
             case CitadelWallDraw wall -> paintWall(g2, wall);
             case CitadelPlanDraw plan -> paintPlan(g2, plan);
             case CitadelTracksDraw tracks -> CitadelSiegeArt.paintTracks(g2, tracks);
-            case CitadelFallDraw fall -> CitadelSiegeArt.paintFall(g2, fall);
+            case CitadelFallDraw fall -> CitadelSiegeArt.paintFall(g2, fall, scale);
         }
     }
 
@@ -76,19 +78,19 @@ final class CitadelArt {
 
     /** The {@code i}th corner of the plan from its farthest round. */
     private static double[] onPlan(CitadelPlanDraw plan, int side, int i) {
-        double turn = i * PANE_RADIANS;
+        double turn = i * PLAN_RADIANS;
         return new double[] {plan.x() + side * Math.sin(turn) * plan.radius(), plan.y() - Math.cos(turn) * plan.radius() * TILT};
     }
 
     static void paintWall(Graphics2D g2, CitadelWallDraw wall) {
+        PaneRing ring = new PaneRing(new PaneRing.Ground(wall.x(), wall.y(), wall.radius(), TILT), 0, PANES);
         for (int pane : wall.behind() ? BEHIND : BEFORE) {
-            paintPane(g2, wall, pane);
+            paintPane(g2, wall, ring, pane);
         }
     }
 
-    private static void paintPane(Graphics2D g2, CitadelWallDraw wall, int pane) {
-        double middle = (pane + 0.5) * PANE_RADIANS;
-        double up = standing(wall, pane, middle);
+    private static void paintPane(Graphics2D g2, CitadelWallDraw wall, PaneRing ring, int pane) {
+        double up = standing(wall, pane, ring.bearing(pane));
         if (up <= 0) {
             return;
         }
@@ -99,11 +101,11 @@ final class CitadelArt {
         Color deep = last ? LAST_DEEP : DEEP;
         double gone = wall.fallen();
         double alpha = wall.alpha() * (1 - gone * gone);
-        Pane at = Pane.of(wall, pane);
+        Pane at = new Pane(ring.pane(pane, flight(wall, pane), 0));
         double high = wall.height() * up;
 
         // Its face toward the eye, outside on the near half and inside on the far one, then its walk, then its merlon.
-        double lit = 0.5 - 0.5 * Math.cos(middle);
+        double lit = ring.lit(pane);
         Color face = BeingPainter.mix(BeingPainter.mix(deep, light, 0.35 + 0.35 * lit), Color.WHITE, 0.5 * wall.flash());
         double solid = rampart ? 1 : ruin ? 0.85 : wall.behind() ? 0.62 : 0.5 + 0.2 * wall.flash();
         double inner = 1 - THICKNESS;
@@ -137,48 +139,27 @@ final class CitadelArt {
         return (pane * 0.618 + k * 0.37) % 1;
     }
 
-    /** One side of the wall: the foot of its corners is {@code radius} out from ({@code x, y}), the first at {@code from}. */
-    private record Pane(double x, double y, double radius, double from, double spin, double size) {
+    /** How far the {@code pane}th of {@code wall} has flown off as that fell apart. */
+    private static PaneRing.Flight flight(CitadelWallDraw wall, int pane) {
+        double gone = wall.fallen();
+        double away = Easing.out(gone) * wall.radius() * SHARD_REACH * (0.7 + 0.5 * chip(pane, 2));
+        double hop = Math.sin(Math.PI * Math.min(1, gone * 1.15)) * wall.height() * (0.3 + 0.5 * chip(pane, 3));
+        return new PaneRing.Flight(away, hop, gone * 1.4 * (chip(pane, 4) - 0.5) * 2, 1 - 0.45 * gone);
+    }
 
-        /** The {@code pane}th of {@code wall}, flown off as far as that has fallen apart. */
-        static Pane of(CitadelWallDraw wall, int pane) {
-            double gone = wall.fallen();
-            double middle = (pane + 0.5) * PANE_RADIANS;
-            double fly = Easing.out(gone) * wall.radius() * SHARD_REACH * (0.7 + 0.5 * chip(pane, 2));
-            double hop = Math.sin(Math.PI * Math.min(1, gone * 1.15)) * wall.height() * (0.3 + 0.5 * chip(pane, 3));
-            return new Pane(wall.x() + Math.cos(middle) * fly, wall.y() + Math.sin(middle) * fly * TILT - hop, wall.radius(),
-                    pane * PANE_RADIANS, gone * 1.4 * (chip(pane, 4) - 0.5) * 2, 1 - 0.45 * gone);
-        }
-
-        private double[] at(double out, double along, double high) {
-            double x0 = Math.cos(this.from);
-            double y0 = Math.sin(this.from);
-            double x1 = Math.cos(this.from + PANE_RADIANS);
-            double y1 = Math.sin(this.from + PANE_RADIANS);
-            double px = (x0 + (x1 - x0) * along) * this.radius * out;
-            double py = (y0 + (y1 - y0) * along) * this.radius * out * TILT - high;
-            if (this.spin == 0) {
-                return new double[] {this.x + px, this.y + py};
-            }
-            double mx = (x0 + x1) / 2 * this.radius;
-            double my = (y0 + y1) / 2 * this.radius * TILT;
-            double dx = (px - mx) * this.size;
-            double dy = (py - my) * this.size;
-            double cos = Math.cos(this.spin);
-            double sin = Math.sin(this.spin);
-            return new double[] {this.x + mx + dx * cos - dy * sin, this.y + my + dx * sin + dy * cos};
-        }
+    /** The outlines of one side of the wall. */
+    private record Pane(PaneRing.Pane on) {
 
         Path2D.Double quad(double out, double from0, double to1, double low0, double low1, double high0, double high1) {
-            return BossShapes.polygon(at(out, from0, low0), at(out, to1, low1), at(out, to1, high1), at(out, from0, high0));
+            return FlatShapes.polygon(this.on.at(out, from0, low0), this.on.at(out, to1, low1), this.on.at(out, to1, high1), this.on.at(out, from0, high0));
         }
 
         Path2D.Double walk(double inner, double high0, double high1) {
-            return BossShapes.polygon(at(1, 0, high0), at(1, 1, high1), at(inner, 1, high1), at(inner, 0, high0));
+            return FlatShapes.polygon(this.on.at(1, 0, high0), this.on.at(1, 1, high1), this.on.at(inner, 1, high1), this.on.at(inner, 0, high0));
         }
 
         Path2D.Double spike(double left, double right, double low, double high) {
-            return BossShapes.polygon(at(0.95, left, low), at(0.95, right, low), at(0.95, 0.5, high));
+            return FlatShapes.polygon(this.on.at(0.95, left, low), this.on.at(0.95, right, low), this.on.at(0.95, 0.5, high));
         }
     }
 }

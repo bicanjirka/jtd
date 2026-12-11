@@ -1,9 +1,13 @@
 package td.ui.enemy;
 
 import td.ui.being.BeingPainter;
+import td.ui.enemy.VigilWindowArt.Petal;
+import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.MarkerLooks;
+import td.ui.paint.SceneLight;
 import td.ui.render.EnemyLook;
 import td.ui.render.VigilBossDraw;
 import td.ui.render.VigilCandlesDraw;
@@ -32,12 +36,10 @@ final class VigilArt {
     /** The colours of its window as it opens for good, petal by petal. */
     private static final Color[] JEWELS = {new Color(0xE8546A), new Color(0xF2A64B), new Color(0xF4E27A), new Color(0x6CCB8E),
         new Color(0x5FA8F0), new Color(0xA878EC)};
-    private static final Color NIGHT = new Color(0x020208);
+    private static final Color NIGHT = BossLooks.of(EnemyLook.VIGIL).dark();
     private static final Color STEEL = new Color(0xD8DCE8);
     private static final Color STEEL_SHADE = new Color(0x8A90A8);
     private static final Color HILT = new Color(0x5A5470);
-    /** How bright the darkest colour burns. */
-    private static final int LEAST_BRIGHT = 215;
     /** The arms of its cross, right, down, left and up, each in bands one inside another. */
     private static final double[][] ARMS = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
     private static final double[] BANDS = {1, 0.7, 0.45, 0.25};
@@ -48,12 +50,12 @@ final class VigilArt {
     private VigilArt() {
     }
 
-    static void paintOf(Graphics2D g2, VigilBossDraw draw) {
+    static void paintOf(Graphics2D g2, VigilBossDraw draw, int scale, SceneLight light) {
         switch (draw) {
             case VigilWindowDraw window -> VigilWindowArt.paint(g2, window);
             case VigilCandlesDraw candles -> VigilCandlesArt.paint(g2, candles);
             case VigilPanesDraw panes -> VigilPanesArt.paint(g2, panes);
-            case VigilDraw vigil -> paint(g2, vigil);
+            case VigilDraw vigil -> paint(g2, vigil, scale);
             case VigilNightDraw night -> paintNight(g2, night);
         }
     }
@@ -62,23 +64,14 @@ final class VigilArt {
         return BossArt.lightOf(EnemyLook.VIGIL, false);
     }
 
-    /** The colour {@code flame} burns in: that of what lit it, made bright enough to be a light. */
+    /** The colour {@code flame} burns in: that of what lit it. */
     static Color colorOf(VigilFlame flame) {
-        if (flame.look().isEmpty()) {
-            return light();
-        }
-        Color color = MarkerLooks.color(flame.look().get());
-        int most = Math.max(color.getRed(), Math.max(color.getGreen(), color.getBlue()));
-        if (most >= LEAST_BRIGHT) {
-            return color;
-        }
-        double by = LEAST_BRIGHT / (double) most;
-        return new Color((int) (color.getRed() * by), (int) (color.getGreen() * by), (int) (color.getBlue() * by));
+        return flame.look().map(MarkerLooks::light).orElseGet(VigilArt::light);
     }
 
-    static void paint(Graphics2D g2, VigilDraw draw) {
+    static void paint(Graphics2D g2, VigilDraw draw, int scale) {
         switch (draw.piece()) {
-            case ABSOLVED -> absolved(g2, draw);
+            case ABSOLVED -> absolved(g2, draw, scale);
             case PILLARS -> pillars(g2, draw);
             case CROSS -> cross(g2, draw);
             case FLAME -> carried(g2, draw);
@@ -93,22 +86,22 @@ final class VigilArt {
     }
 
     /** Two six-sided fronts run out, the petals of the window thrown out with the first. */
-    private static void absolved(Graphics2D g2, VigilDraw draw) {
+    private static void absolved(Graphics2D g2, VigilDraw draw, int scale) {
         double t = draw.share();
         double out = Easing.out(t);
         double left = (1 - t) * (1 - t);
         Color light = light();
         Glows.paint(g2, draw.x(), draw.y(), draw.reach() * (0.12 + 0.2 * out), light, 0.7 * left * draw.alpha());
         for (int i = 0; i < SIX; i++) {
-            VigilWindowArt.petal(g2, new double[] {draw.x(), draw.y(), draw.reach() * (0.15 + 0.6 * out), i * SIXTH}, light,
+            VigilWindowArt.petal(g2, new Petal(draw.x(), draw.y(), draw.reach() * (0.15 + 0.6 * out), i * SIXTH), light,
                     0.4 * left * draw.alpha());
         }
         Stroke stroke = g2.getStroke();
         for (double late : new double[] {0, 0.18}) {
             double r = draw.reach() * Easing.out(t - late);
-            g2.setStroke(new BasicStroke((float) (draw.reach() * 0.012 * (1 - t) + 1)));
+            g2.setStroke(new BasicStroke((float) (draw.reach() * 0.012 * (1 - t) + 0.03125 * scale)));
             g2.setColor(EnemyEffects.faded(Color.WHITE, 0.9 * (1 - t) * draw.alpha()));
-            g2.draw(BossShapes.polygon(hexagon(draw.x(), draw.y(), r)));
+            g2.draw(FlatShapes.polygon(hexagon(draw.x(), draw.y(), r)));
         }
         g2.setStroke(stroke);
     }
@@ -132,9 +125,9 @@ final class VigilArt {
             double[] tip = {x, y - tall};
             double[] foot = {x, y + wide * 0.5};
             g2.setColor(EnemyEffects.faded(light(), 0.75 * (1 - t) * draw.alpha()));
-            g2.fill(BossShapes.polygon(tip, new double[] {x + wide, y - tall * 0.12}, foot, new double[] {x - wide, y - tall * 0.12}));
+            g2.fill(FlatShapes.polygon(tip, new double[] {x + wide, y - tall * 0.12}, foot, new double[] {x - wide, y - tall * 0.12}));
             g2.setColor(EnemyEffects.faded(Color.WHITE, (1 - t) * draw.alpha()));
-            g2.fill(BossShapes.polygon(tip, new double[] {x + wide * 0.4, y - tall * 0.12}, foot,
+            g2.fill(FlatShapes.polygon(tip, new double[] {x + wide * 0.4, y - tall * 0.12}, foot,
                     new double[] {x - wide * 0.4, y - tall * 0.12}));
         }
     }
@@ -156,7 +149,7 @@ final class VigilArt {
 
     private static Path2D.Double ray(VigilDraw draw, double[] arm, double far, double wide) {
         double near = draw.reach() * 0.003;
-        return BossShapes.polygon(
+        return FlatShapes.polygon(
                 new double[] {draw.x() - arm[1] * near, draw.y() + arm[0] * near},
                 new double[] {draw.x() + arm[0] * far - arm[1] * wide, draw.y() + arm[1] * far + arm[0] * wide},
                 new double[] {draw.x() + arm[0] * far + arm[1] * wide, draw.y() + arm[1] * far - arm[0] * wide},
@@ -175,11 +168,11 @@ final class VigilArt {
             double side = (k - 1) * 0.3 * r + 0.12 * r * Math.sin(draw.seconds() * 7 + k);
             double w = r * 0.17;
             g2.setColor(EnemyEffects.faded(BeingPainter.mix(light(), Color.WHITE, 0.3), (0.5 - 0.1 * k) * draw.alpha()));
-            g2.fill(BossShapes.polygon(new double[] {draw.x() - by * w, draw.y() - r * 0.2 + bx * w},
+            g2.fill(FlatShapes.polygon(new double[] {draw.x() - by * w, draw.y() - r * 0.2 + bx * w},
                     new double[] {draw.x() + bx * length - by * side, draw.y() - r * 0.2 + by * length + bx * side - r * 0.35},
                     new double[] {draw.x() + by * w, draw.y() - r * 0.2 - bx * w}));
         }
-        VigilCandlesArt.flame(g2, new double[] {draw.x(), draw.y(), r}, light(), draw.alpha(), draw.seconds());
+        VigilCandlesArt.flame(g2, draw.x(), draw.y(), r, light(), draw.alpha(), draw.seconds());
     }
 
     /** Its window opens once more, in every colour, and goes. */
@@ -190,9 +183,9 @@ final class VigilArt {
         Glows.paint(g2, draw.x(), draw.y(), draw.reach() * 0.75 * out, light(), 0.6 * left * (1 - Easing.inOut(0, 0.5, t) * 0.5));
         for (int i = 0; i < SIX; i++) {
             double opened = Easing.out(t * 3.2 - i * 0.12);
-            VigilWindowArt.petal(g2, new double[] {draw.x(), draw.y(), draw.reach() * opened, i * SIXTH - SIXTH / 2},
+            VigilWindowArt.petal(g2, new Petal(draw.x(), draw.y(), draw.reach() * opened, i * SIXTH - SIXTH / 2),
                     JEWELS[i], 0.5 * left);
-            VigilWindowArt.petal(g2, new double[] {draw.x(), draw.y(), draw.reach() * opened * 0.5, i * SIXTH},
+            VigilWindowArt.petal(g2, new Petal(draw.x(), draw.y(), draw.reach() * opened * 0.5, i * SIXTH),
                     BeingPainter.mix(JEWELS[i], Color.WHITE, 0.5), 0.3 * left);
         }
     }
@@ -208,17 +201,17 @@ final class VigilArt {
         Glows.paint(g2, x, foot - r * 0.5, r * 0.9, light(), 0.5 * left);
         double neck = foot - r * 0.78;
         g2.setColor(EnemyEffects.faded(STEEL, left));
-        g2.fill(BossShapes.polygon(new double[] {x, foot}, new double[] {x - w, foot - r * 0.12}, new double[] {x - w, neck},
+        g2.fill(FlatShapes.polygon(new double[] {x, foot}, new double[] {x - w, foot - r * 0.12}, new double[] {x - w, neck},
                 new double[] {x, neck}));
         g2.setColor(EnemyEffects.faded(STEEL_SHADE, left));
-        g2.fill(BossShapes.polygon(new double[] {x, foot}, new double[] {x + w, foot - r * 0.12}, new double[] {x + w, neck},
+        g2.fill(FlatShapes.polygon(new double[] {x, foot}, new double[] {x + w, foot - r * 0.12}, new double[] {x + w, neck},
                 new double[] {x, neck}));
         g2.setColor(EnemyEffects.faded(light(), left));
         g2.fill(new Rectangle2D.Double(x - r * 0.24, neck - r * 0.04, r * 0.48, r * 0.08));
         g2.setColor(EnemyEffects.faded(HILT, left));
         g2.fill(new Rectangle2D.Double(x - w * 0.55, neck - r * 0.26, w * 1.1, r * 0.22));
         g2.setColor(EnemyEffects.faded(light(), left));
-        g2.fill(BossShapes.polygon(new double[] {x, neck - r * 0.36}, new double[] {x + w, neck - r * 0.29},
+        g2.fill(FlatShapes.polygon(new double[] {x, neck - r * 0.36}, new double[] {x + w, neck - r * 0.29},
                 new double[] {x, neck - r * 0.22}, new double[] {x - w, neck - r * 0.29}));
     }
 }

@@ -3,7 +3,6 @@ package td.ui.enemy;
 import td.ui.being.Being;
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingSketch;
-import td.ui.being.Bone;
 import td.ui.being.Face;
 import td.ui.render.EnemyLook;
 
@@ -12,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Juggernaut's boss, the Citadel: a walking keep, eight-sided, four roofed turrets and a banner round it, and over
+ * A walking keep, eight-sided, four roofed turrets and a banner round it, and over
  * its battlements the helm of what wears it. Hits take its merlons, its roofs and its banner off it, and each phase of
  * its fight lights a fiercer fire in it.
  */
@@ -22,8 +21,16 @@ final class CitadelBeing {
     private static final double SIDE_RADIANS = 2 * Math.PI / SIDES;
     /** The battlements' merlons in the order they break off. */
     private static final int[] BREAKING = {7, 4, 2, 5, 0, 1, 3, 6};
-    /** Its turrets: where each stands, how tall, and after how much damage its roof comes off. */
-    private static final double[][] TURRETS = {{-0.66, -0.7, 1.75, 6}, {-0.66, 0.7, 1.75, 13}, {0.6, -0.78, 1.4, 10}, {0.6, 0.78, 1.4, 2}};
+    /** A turret: where it stands, how tall, and after how much damage its roof comes off. */
+    private record Turret(double x, double y, double tall, int openAt) {
+    }
+
+    /** What a turret is painted in: its wall, its top, and what burns in it once it is open. */
+    private record Tones(Color wall, Color top, Color fire) {
+    }
+
+    private static final List<Turret> TURRETS = List.of(new Turret(-0.66, -0.7, 1.75, 6), new Turret(-0.66, 0.7, 1.75, 13),
+            new Turret(0.6, -0.78, 1.4, 10), new Turret(0.6, 0.78, 1.4, 2));
     private static final double ROOF_HEIGHT = 0.85;
     /** After how much damage its banner is down. */
     private static final int BANNER_DOWN = 8;
@@ -46,7 +53,7 @@ final class CitadelBeing {
 
     private static Being drawn(BeingPose pose) {
         double step = pose.step();
-        BossPoses worn = BossPoses.numbered(pose.phase());
+        BossPoses worn = BossPoses.numbered(pose.body());
         int phase = Math.min(worn.phase(), STEEL.length - 1);
         int damage = worn.number();
         Color steel = STEEL[phase];
@@ -55,12 +62,14 @@ final class CitadelBeing {
         Color fire = FIRE[phase];
         double sway = 0.03 * step;
         BeingSketch b = new BeingSketch();
+        BoneSketch bones = wearer(sway);
         for (int side = -1; side <= 1; side += 2) {
             double ahead = 0.08 + 0.24 * step * side;
             b.block(ahead, side * 0.44, 0, 0.34, 0.27, dark, BeingPainter.mix(steel, dark, 0.4));
+            bones.bone(0.13, sway, side * 0.28, 0.1, ahead, side * 0.44, -0.2).hand(ahead + 0.1, side * 0.44, 0, 0.26, 0);
         }
-        for (double[] t : TURRETS) {
-            turret(b, sway, t, damage, new Color[] {steel, pale, BeingPainter.mix(dark, fire, FIRELIGHT[phase] * (1 - pose.death()))});
+        for (Turret t : TURRETS) {
+            turret(b, sway, t, damage, new Tones(steel, pale, BeingPainter.mix(dark, fire, FIRELIGHT[phase] * (1 - pose.death()))));
         }
         if (damage < BANNER_DOWN) {
             b.limb(sway - 0.55, 0, 1.7, 0.05, sway - 0.55, 0, 3.5, 0.03, dark)
@@ -76,20 +85,18 @@ final class CitadelBeing {
         Face visor = Face.hooded(new Color(16, 18, 30), 0.6, Face.Eyes.glowing(0.12, 0.4, 0.3, fire));
         return b.head(sway + 0.04, 0, 2.06, 0.5, BeingPainter.mix(steel, dark, 0.55), visor)
                 .halo(sway, 0, 1.8, 1.5, fire, 0.4 * FIRELIGHT[phase] * (1 - pose.death()))
-                .bones(wearer(sway, step)).shadow(1.15).sinking(pose.death());
+                .bones(bones.done()).shadow(1.15).sinking(pose.death());
     }
 
-    /** What wears the keep, its arms up in the towers before it. */
-    private static List<Bone> wearer(double x, double step) {
+    /** What wears the keep, but for its legs: its arms up in the towers before it. */
+    private static BoneSketch wearer(double x) {
         BoneSketch bones = new BoneSketch().skull(x + 0.04, 0, 2.3, 0.4).cage(0.62, 0.45, x + 0.1, 0, 1.2, x, 0, -0.1)
                 .bone(0.12, x, -0.55, 1.35, x, 0.55, 1.35).bone(0.13, x, -0.3, 0.1, x, 0.3, 0.1);
         for (int side = -1; side <= 1; side += 2) {
-            double ahead = 0.08 + 0.24 * step * side;
-            bones.bone(0.13, x, side * 0.28, 0.1, ahead, side * 0.44, -0.2).hand(ahead + 0.1, side * 0.44, 0, 0.26, 0)
-                    .bone(0.12, x, side * 0.55, 1.35, x + 0.5, side * 0.76, 0.6).hand(x + 0.55, side * 0.78, 0.7, 0.3, 0)
+            bones.bone(0.12, x, side * 0.55, 1.35, x + 0.5, side * 0.76, 0.6).hand(x + 0.55, side * 0.78, 0.7, 0.3, 0)
                     .bone(0.1, x - 0.1, side * 0.5, 1.35, x - 0.62, side * 0.68, 1.5);
         }
-        return bones.done();
+        return bones;
     }
 
     /** The eight walls {@code out} from the middle, from {@code low} to {@code high}, every other one a darker tone. */
@@ -115,13 +122,13 @@ final class CitadelBeing {
         }
     }
 
-    /** A turret under its roof, or with that gone broken open, in {@code tones}: its wall, its top and what burns in it. */
-    private static void turret(BeingSketch b, double x, double[] t, int damage, Color[] tones) {
-        boolean open = damage >= t[3];
-        double high = t[2] * (open ? 0.82 : 1);
-        b.block(x + t[0], t[1], 0.5, high, 0.25, tones[0], open ? tones[2] : tones[1]);
+    /** A turret under its roof, or with that gone broken open. */
+    private static void turret(BeingSketch b, double x, Turret t, int damage, Tones tones) {
+        boolean open = damage >= t.openAt();
+        double high = t.tall() * (open ? 0.82 : 1);
+        b.block(x + t.x(), t.y(), 0.5, high, 0.25, tones.wall(), open ? tones.fire() : tones.top());
         if (!open) {
-            b.crag(x + t[0], t[1], high, 0.4, high + ROOF_HEIGHT, 0.02, 6, ROOF);
+            b.crag(x + t.x(), t.y(), high, 0.4, high + ROOF_HEIGHT, 0.02, 6, ROOF);
         }
     }
 

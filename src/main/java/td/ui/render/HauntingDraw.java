@@ -28,4 +28,14 @@ public record HauntingDraw(Piece piece, float x, float y, float reach, float toX
         /** Where it fell. */
         SHROUD
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return switch (this.piece) {
+            case NEXT, RETURNS, TRAIL, SHROUD -> DrawHeight.GROUND;
+            case HOOD -> DrawHeight.STANDING;
+            case WISP -> DrawHeight.HIGH_AIR;
+            case FLASH -> DrawHeight.LOW_AIR;
+        };
+    }
 }

@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The Magma's boss, the Caldera: a volcano on four legs, plates of black rock over a molten core that shows in the seams
+ * A volcano on four legs, plates of black rock over a molten core that shows in the seams
  * between them and in the crater. Chill dulls the seams and greys the rock; a freeze parts the plates over a core that
  * blazes. Once it has erupted half the plates are gone.
  */
@@ -22,8 +22,12 @@ final class CalderaBeing {
     private static final int SIDES = 7;
     /** The corners of its plates are cut unevenly: how far each is turned, as a share of a side. */
     private static final double[] UNEVEN = {0, 0.14, -0.1, 0.06, -0.16, 0.12, -0.05};
-    /** The mound's foot, waist and lip: how high and how wide. */
-    private static final double[][] MOUND = {{0.22, 1.08}, {0.95, 0.9}, {1.5, 0.5}};
+    /** A level of the mound: how high it is, and how wide. */
+    private record Ring(double high, double wide) {
+    }
+
+    /** The mound's foot, waist and lip. */
+    private static final Ring[] MOUND = {new Ring(0.22, 1.08), new Ring(0.95, 0.9), new Ring(1.5, 0.5)};
     /** How wide its core is beside the mound. */
     private static final double CORE = 0.9;
     private static final double BACK = -0.12;
@@ -57,7 +61,7 @@ final class CalderaBeing {
     }
 
     private static Being drawn(BeingPose pose) {
-        CalderaPoses worn = CalderaPoses.numbered(pose.phase());
+        CalderaPoses worn = CalderaPoses.numbered(pose.body());
         Shell shell = SHELLS.get(worn.crust());
         double step = pose.step();
         double gone = pose.death();
@@ -89,14 +93,14 @@ final class CalderaBeing {
 
     /** The great tortoise whose shell the mountain is: ribs down from the ring of its crater. */
     private static List<Bone> tortoise(double step) {
-        BoneSketch bones = new BoneSketch().ring(BACK, 0, MOUND[2][0], 0.36, 0.12);
+        BoneSketch bones = new BoneSketch().ring(BACK, 0, MOUND[2].high(), 0.36, 0.12);
         for (int i = 0; i < SIDES + 1; i++) {
             double angle = 2 * Math.PI * (i + 0.5) / (SIDES + 1);
             double x = Math.cos(angle);
             double y = Math.sin(angle);
-            bones.shaft(0.12, 0.07, BACK + x * 0.36, y * 0.36, MOUND[2][0], BACK + x * 0.74, y * 0.74, 1.05, BACK + x * 0.92, y * 0.92, 0.45);
+            bones.shaft(0.12, 0.07, BACK + x * 0.36, y * 0.36, MOUND[2].high(), BACK + x * 0.74, y * 0.74, 1.05, BACK + x * 0.92, y * 0.92, 0.45);
         }
-        bones.bone(0.13, BACK + 0.36, 0, MOUND[2][0], 0.72, 0, 1).skull(1.08, 0, 0.76, 0.32)
+        bones.bone(0.13, BACK + 0.36, 0, MOUND[2].high(), 0.72, 0, 1).skull(1.08, 0, 0.76, 0.32)
                 .shaft(0.12, 0.05, BACK - 0.5, 0, 1.2, BACK - 1.05, 0, 0.3);
         for (int side = -1; side <= 1; side += 2) {
             double ahead = 0.62 + 0.16 * step * side;
@@ -115,7 +119,7 @@ final class CalderaBeing {
             lip[i] = corner(i, MOUND[2], CORE, 0);
             for (int level = 0; level < 2; level++) {
                 Color tone = bare && level == 1 ? BeingPainter.mix(seam, crater, i % 2 == 0 ? 0.35 : 0.6) : seam;
-                b.facet(tone, true, BACK, 0, MOUND[0][0], List.of(corner(i, MOUND[level], CORE, 0),
+                b.facet(tone, true, BACK, 0, MOUND[0].high(), List.of(corner(i, MOUND[level], CORE, 0),
                         corner(i + 1, MOUND[level], CORE, 0), corner(i + 1, MOUND[level + 1], CORE, 0),
                         corner(i, MOUND[level + 1], CORE, 0)));
             }
@@ -127,20 +131,20 @@ final class CalderaBeing {
     private static void plate(BeingSketch b, Shell shell, int i, int level, Color rock) {
         double out = 1 + shell.gap() / 2;
         double gap = shell.gap();
-        double[] low = between(MOUND[level], MOUND[level + 1], level == 0 ? 0 : gap * 0.6);
-        double[] high = between(MOUND[level], MOUND[level + 1], level == 0 ? 1 - gap * 0.6 : 1);
-        b.facet(rock, false, BACK, 0, MOUND[0][0], List.of(corner(i, low, out, gap), corner(i + 1, low, out, -gap),
+        Ring low = between(MOUND[level], MOUND[level + 1], level == 0 ? 0 : gap * 0.6);
+        Ring high = between(MOUND[level], MOUND[level + 1], level == 0 ? 1 - gap * 0.6 : 1);
+        b.facet(rock, false, BACK, 0, MOUND[0].high(), List.of(corner(i, low, out, gap), corner(i + 1, low, out, -gap),
                 corner(i + 1, high, out, -gap), corner(i, high, out, gap)));
     }
 
-    private static double[] between(double[] low, double[] high, double share) {
-        return new double[] {low[0] + (high[0] - low[0]) * share, low[1] + (high[1] - low[1]) * share};
+    private static Ring between(Ring low, Ring high, double share) {
+        return new Ring(low.high() + (high.high() - low.high()) * share, low.wide() + (high.wide() - low.wide()) * share);
     }
 
-    /** The {@code i}th corner of a ring {@code ring[0]} high and {@code ring[1]} wide, grown {@code by}, set in by {@code gap} sides. */
-    private static double[] corner(int i, double[] ring, double by, double gap) {
+    /** The {@code i}th corner of {@code ring}, grown {@code by}, set in by {@code gap} sides. */
+    private static double[] corner(int i, Ring ring, double by, double gap) {
         double angle = 2 * Math.PI * (i + UNEVEN[i % SIDES] + gap) / SIDES;
-        double r = ring[1] * by;
-        return new double[] {BACK + r * Math.cos(angle), r * Math.sin(angle), ring[0] * by};
+        double r = ring.wide() * by;
+        return new double[] {BACK + r * Math.cos(angle), r * Math.sin(angle), ring.high() * by};
     }
 }

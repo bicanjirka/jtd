@@ -17,4 +17,9 @@ public record UntouchableSecondsDraw(List<Second> seconds, boolean last, float a
      */
     public record Second(EnemyBodyDraw body, float drawn, float lunges) {
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

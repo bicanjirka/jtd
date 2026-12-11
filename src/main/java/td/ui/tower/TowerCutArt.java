@@ -1,9 +1,12 @@
 package td.ui.tower;
 
+import td.ui.paint.BossLooks;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.SceneLight;
+import td.ui.render.EnemyLook;
 import td.ui.render.TowerCutDraw;
 import td.ui.render.TowerSeamDraw;
 import td.ui.render.TowerSpriteDraw;
@@ -20,8 +23,8 @@ import java.awt.geom.Rectangle2D;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class TowerCutArt {
 
-    private static final Color LIGHT = new Color(0xF03A5C);
-    private static final Color STEEL = new Color(0xFFEFF4);
+    private static final Color LIGHT = BossLooks.of(EnemyLook.UNTOUCHABLE).lastLight();
+    private static final Color STEEL = BossLooks.BLADE;
     private static final Color DARK = new Color(0x050307);
     /** How far apart the halves stand, how far the cut runs, and how far round the tower it is dark, in cells. */
     private static final double APART = 0.3;
@@ -29,6 +32,10 @@ final class TowerCutArt {
     private static final double SHADE = 0.75;
     private static final double LIFT = 0.18;
     private static final double SLANT = 0.6;
+
+    /** A cut through a point, and how far along it the halves have slid. */
+    private record Cut(double x, double y, double angle, double slid) {
+    }
 
     private TowerCutArt() {
     }
@@ -40,16 +47,17 @@ final class TowerCutArt {
         double angle = (tower.boardX() + tower.boardY()) % 2 == 0 ? -SLANT : SLANT;
         double slid = Easing.out(cut.left() * 3) * APART * scale / 2;
         dark(g2, x, y, scale, 0.95);
-        half(g2, tower, scale, light, new double[] {x, y, angle, slid}, 1);
-        half(g2, tower, scale, light, new double[] {x, y, angle, slid}, -1);
+        Cut cutAt = new Cut(x, y, angle, slid);
+        half(g2, tower, scale, light, cutAt, 1);
+        half(g2, tower, scale, light, cutAt, -1);
         dark(g2, x, y, scale, 0.4);
         double dx = Math.cos(angle) * scale * CUT * (0.35 + 0.65 * cut.left());
         double dy = Math.sin(angle) * scale * CUT * (0.35 + 0.65 * cut.left());
         Glows.paint(g2, x, y, scale * 0.8, LIGHT, 0.45);
         g2.setColor(ColorAlpha.withAlpha(LIGHT, 190));
-        g2.fill(sliver(x - dx, y - dy, x + dx, y + dy, scale * 0.16));
+        g2.fill(FlatShapes.sliver(x - dx, y - dy, x + dx, y + dy, scale * 0.16));
         g2.setColor(STEEL);
-        g2.fill(sliver(x - dx, y - dy, x + dx, y + dy, scale * 0.07));
+        g2.fill(FlatShapes.sliver(x - dx, y - dy, x + dx, y + dy, scale * 0.07));
     }
 
     private static void dark(Graphics2D g2, double x, double y, int scale, double alpha) {
@@ -57,15 +65,15 @@ final class TowerCutArt {
         Glows.paint(g2, x, y, scale * SHADE, DARK, alpha);
     }
 
-    /** The half of {@code tower} on one side of the cut: through x, y at an angle, slid so far along it. */
-    private static void half(Graphics2D g2, TowerSpriteDraw tower, int scale, SceneLight light, double[] cut, int side) {
+    /** The half of {@code tower} on one side of {@code cut}. */
+    private static void half(Graphics2D g2, TowerSpriteDraw tower, int scale, SceneLight light, Cut cut, int side) {
         Shape clip = g2.getClip();
         AffineTransform board = g2.getTransform();
-        g2.translate(Math.cos(cut[2]) * cut[3] * side, Math.sin(cut[2]) * cut[3] * side);
-        g2.rotate(cut[2], cut[0], cut[1]);
+        g2.translate(Math.cos(cut.angle()) * cut.slid() * side, Math.sin(cut.angle()) * cut.slid() * side);
+        g2.rotate(cut.angle(), cut.x(), cut.y());
         double far = scale * 2.0;
-        g2.clip(new Rectangle2D.Double(cut[0] - far, side > 0 ? cut[1] : cut[1] - far, far * 2, far));
-        g2.rotate(-cut[2], cut[0], cut[1]);
+        g2.clip(new Rectangle2D.Double(cut.x() - far, side > 0 ? cut.y() : cut.y() - far, far * 2, far));
+        g2.rotate(-cut.angle(), cut.x(), cut.y());
         TowerSprites.paint(g2, tower, scale, light);
         g2.setTransform(board);
         g2.setClip(clip);
@@ -94,19 +102,6 @@ final class TowerCutArt {
 
     /** {@code out} of the way along the seam, {@code wide} in its middle. */
     private static Path2D.Double along(TowerSeamDraw seam, double dx, double dy, double out, double wide) {
-        return sliver(seam.fromX(), seam.fromY(), seam.fromX() + dx * out, seam.fromY() + dy * out, wide);
-    }
-
-    private static Path2D.Double sliver(double x0, double y0, double x1, double y1, double wide) {
-        double length = Math.max(1e-6, Math.hypot(x1 - x0, y1 - y0));
-        double nx = -(y1 - y0) / length * wide / 2;
-        double ny = (x1 - x0) / length * wide / 2;
-        Path2D.Double path = new Path2D.Double();
-        path.moveTo(x0, y0);
-        path.lineTo((x0 + x1) / 2 + nx, (y0 + y1) / 2 + ny);
-        path.lineTo(x1, y1);
-        path.lineTo((x0 + x1) / 2 - nx, (y0 + y1) / 2 - ny);
-        path.closePath();
-        return path;
+        return FlatShapes.sliver(seam.fromX(), seam.fromY(), seam.fromX() + dx * out, seam.fromY() + dy * out, wide);
     }
 }

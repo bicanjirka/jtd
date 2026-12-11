@@ -18,4 +18,9 @@ public record UntouchableScoresDraw(List<Score> scores, boolean last, float alph
      */
     public record Score(float x, float y, double angle, float reach, float drawn, float gone) {
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

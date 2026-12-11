@@ -15,4 +15,9 @@ public record LastLapShadowDraw(EnemyBodyDraw body, List<EnemyBodyDraw> echoes, 
     public LastLapShadowDraw {
         echoes = List.copyOf(echoes);
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.LOW_AIR;
+    }
 }

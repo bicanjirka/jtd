@@ -14,11 +14,45 @@ public final class MarkerLooks {
 
     private static final Map<MarkerLook, Color> COLORS = checkedComplete(colors());
 
+    /** How bright the strongest part of a colour is at least, as a light and as a dye. */
+    private static final int LEAST_LIGHT = 215;
+    private static final int LEAST_DYE = 96;
+    /** A dye its parts less apart than this is a grey, and above this a pale one, darkened so far beside white. */
+    private static final int GREY_SPREAD = 60;
+    private static final int PALE = 140;
+    private static final float GREY_DARKENED = 0.42f;
+
     private MarkerLooks() {
     }
 
     public static Color color(MarkerLook look) {
         return COLORS.get(look);
+    }
+
+    /** The colour {@code look} shines in: its own, scaled up where it is too dark to be a light. */
+    public static Color light(MarkerLook look) {
+        Color color = color(look);
+        int most = most(color);
+        if (most >= LEAST_LIGHT) {
+            return color;
+        }
+        double by = LEAST_LIGHT / (double) most;
+        return new Color((int) (color.getRed() * by), (int) (color.getGreen() * by), (int) (color.getBlue() * by));
+    }
+
+    /** The colour {@code look} stains a white thing in: a dark one lit enough to be seen on black too, a pale grey one dark enough beside white. */
+    public static Color dye(MarkerLook look) {
+        Color color = color(look);
+        int most = most(color);
+        int least = Math.min(color.getRed(), Math.min(color.getGreen(), color.getBlue()));
+        if (most < LEAST_DYE) {
+            return Hud.mix(color, Color.WHITE, (LEAST_DYE - most) / 255f);
+        }
+        return most - least < GREY_SPREAD && most > PALE ? Hud.mix(color, Color.BLACK, GREY_DARKENED) : color;
+    }
+
+    private static int most(Color color) {
+        return Math.max(color.getRed(), Math.max(color.getGreen(), color.getBlue()));
     }
 
     private static Map<MarkerLook, Color> checkedComplete(Map<MarkerLook, Color> colors) {

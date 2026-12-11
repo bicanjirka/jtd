@@ -14,4 +14,9 @@ public record GrandmasterFieldDraw(BoardGeometry board, List<Foot> feet, Ledger 
     /** Where one stands, how far its squares reach, and how bright a hit on it flares in them, 0 to 1. */
     public record Foot(float x, float y, float reach, float flare) {
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

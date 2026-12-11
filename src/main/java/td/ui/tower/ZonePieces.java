@@ -1,5 +1,6 @@
 package td.ui.tower;
 
+import td.ui.paint.Noise;
 import td.ui.render.EffectLook;
 import td.ui.render.StandingMotif;
 import td.ui.render.ZoneDraw;
@@ -177,7 +178,7 @@ final class ZonePieces {
                 x = disc.centerX() + (phase - 0.5f) * RUN_SHARE * disc.radius();
                 y = disc.centerY() + (2 * (k + 0.5) / count - 1) * scattered.spread() * disc.radius();
             } else {
-                double angle = k * TURN + hash(seed, k) * Math.TAU;
+                double angle = k * TURN + Noise.of(seed, k) * Math.TAU;
                 double out = disc.radius() * scattered.spread() * Math.sqrt((k + 0.5) / count);
                 if (piece.motion() == Motion.INWARD) {
                     out = disc.radius() * scattered.spread() * (INWARD_FROM - (INWARD_FROM - INWARD_TO) * phase);
@@ -187,7 +188,7 @@ final class ZonePieces {
                 y = disc.centerY() + Math.sin(angle) * out;
             }
             if (!coveredEarlier(discs, index, x, y)) {
-                float size = piece.sizeCells() * (1f + SIZE_SPREAD * (2f * (float) hash(seed, k + MOST) - 1f));
+                float size = piece.sizeCells() * (1f + SIZE_SPREAD * (2f * (float) Noise.of(seed, k + MOST) - 1f));
                 standing.add(new ZoneStandingDraw(look, piece.motif(), (float) x, (float) y, size, k, disc.fade(), phase));
             }
         }
@@ -206,19 +207,13 @@ final class ZonePieces {
 
     /** Where piece {@code k} of a disc is in its motion, each piece out of step with the others. */
     private static float phaseOf(Piece piece, ZoneDraw disc, int k) {
-        double cycles = disc.phase() * piece.moving().cyclesPerSecond() + hash(seedOf(disc), k + 2 * MOST);
+        double cycles = disc.phase() * piece.moving().cyclesPerSecond() + Noise.of(seedOf(disc), k + 2 * MOST);
         return (float) (cycles - Math.floor(cycles));
     }
 
     /** A disc's own seed: the same while it lies in one place, so its pieces keep their places. */
     private static int seedOf(ZoneDraw disc) {
         return Math.round(disc.centerX() * 7 + disc.centerY() * 13);
-    }
-
-    /** A number in 0..1 that looks random but is the same for the same seed and index. */
-    private static double hash(int seed, int index) {
-        double x = Math.sin(seed * 12.9898 + index * 78.233) * 43758.5453;
-        return x - Math.floor(x);
     }
 
     private static Map<ZoneLook, Row> checkedComplete(Map<ZoneLook, Row> rows) {

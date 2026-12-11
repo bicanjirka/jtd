@@ -4,6 +4,7 @@ import td.board.BoardGeometry;
 import td.enemy.DefinedEnemyMob;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
+import td.ui.paint.Noise;
 import td.ui.render.BossDebrisDraw;
 import td.ui.render.BossDraw;
 import td.ui.render.EnemyLook;
@@ -98,7 +99,7 @@ final class LongWinterFrameBuilder implements BossBody {
 
     private static WinterBoardDraw board(BossFight fight, WinterBoardDraw.Piece piece, float grown, float seconds) {
         BoardGeometry board = fight.mob().appearance().board();
-        return new WinterBoardDraw(piece, board.pixelWidth(), board.pixelHeight(), board.scale(), grown, seconds);
+        return new WinterBoardDraw(piece, board.pixelWidth(), board.pixelHeight(), grown, seconds);
     }
 
     /** The ice along the path behind it, the farthest first, each spike where it came up. */
@@ -111,7 +112,7 @@ final class LongWinterFrameBuilder implements BossBody {
             double size = Easing.out(mark.past() / UP_AFTER) * (1 - Easing.inOut(0.4, 1, mark.gone(steps)))
                     * SPIKE_CELLS * cell * (0.7 + 0.15 * phase);
             spikes.add(new Spike((float) mark.at().x(), (float) mark.at().y(),
-                    (float) (size * (0.7 + 0.6 * BossShapes.noise(mark.seed() + 7))), mark.seed()));
+                    (float) (size * (0.7 + 0.6 * Noise.of(mark.seed() + 7))), mark.seed()));
         }
         return spikes;
     }

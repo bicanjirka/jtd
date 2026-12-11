@@ -8,15 +8,11 @@ import java.awt.Color;
 import java.util.Map;
 
 /**
- * The Relay's boss, the Blackout: a lighthouse that walks on four legs, its own lantern room dark. Its arms and the
+ * A lighthouse that walks on four legs, its own lantern room dark. Its arms and the
  * lanterns they hold are painted live over it; as it dies only its legs are left of it.
  */
 final class BlackoutBeing {
 
-    /** How high its roof is, and its upper and its lower arms on it. */
-    static final double TOP = 11;
-    static final double UPPER = 7.9;
-    static final double LOWER = 5.2;
     private static final Color PALE = new Color(134, 127, 176);
     private static final Color IRON = new Color(70, 66, 104);
     private static final Color DARK = new Color(46, 42, 70);
@@ -77,12 +73,12 @@ final class BlackoutBeing {
         for (int i = 0; i < BANDS; i++) {
             double from = FOOT + (GALLERY - FOOT) * i / BANDS;
             double to = FOOT + (GALLERY - FOOT) * (i + 1) / BANDS;
-            b.crag(0, sway * from / TOP, from, wideAt(from), to, wideAt(to), SIDES, i % 2 == 0 ? DARK : PALE);
+            b.crag(0, sway * from / BlackoutPoses.TOP, from, wideAt(from), to, wideAt(to), SIDES, i % 2 == 0 ? DARK : PALE);
         }
         b.crag(0, sway, GALLERY - 0.25, 0.6, GALLERY, 0.92, SIDES, DARK).crag(0, sway, GALLERY, 0.92, GALLERY + 0.2, 0.92, SIDES, LIT);
-        b.crag(0, sway, GALLERY + 0.2, 0.5, TOP - 1.2, 0.5, SIDES, GLASS)
+        b.crag(0, sway, GALLERY + 0.2, 0.5, BlackoutPoses.TOP - 1.2, 0.5, SIDES, GLASS)
                 .mark(EYE, 0.2, new double[] {1, 0, 0.1}, 0.44, sway - 0.32, GALLERY + 0.75, 0.5, sway, GALLERY + 0.6, 0.44, sway + 0.32, GALLERY + 0.75);
-        b.crag(0, sway, TOP - 1.2, 0.68, TOP - 1, 0.62, SIDES, LIT).crag(0, sway, TOP - 1, 0.62, TOP, 0.05, SIDES, IRON);
+        b.crag(0, sway, BlackoutPoses.TOP - 1.2, 0.68, BlackoutPoses.TOP - 1, 0.62, SIDES, LIT).crag(0, sway, BlackoutPoses.TOP - 1, 0.62, BlackoutPoses.TOP, 0.05, SIDES, IRON);
     }
 
     private static double wideAt(double z) {
@@ -92,10 +88,10 @@ final class BlackoutBeing {
     /** Vertebrae all the way up it to a skull under its roof, and stubs where its arms are hung. */
     private static void spine(BoneSketch bones, double sway) {
         for (double z = HIP; z < GALLERY; z += 0.42) {
-            bones.bone(0.18, 0, -0.24 + sway * z / TOP, z, 0, 0.24 + sway * z / TOP, z);
+            bones.bone(0.18, 0, -0.24 + sway * z / BlackoutPoses.TOP, z, 0, 0.24 + sway * z / BlackoutPoses.TOP, z);
         }
         bones.shaft(0.18, 0.12, 0, 0, HIP, 0, sway, GALLERY).skull(0.06, sway, GALLERY + 0.6, 0.55).ring(0, 0, HIP, 0.9, 0.12);
-        for (double z : new double[] {UPPER, LOWER}) {
+        for (double z : new double[] {BlackoutPoses.UPPER, BlackoutPoses.LOWER}) {
             bones.bone(0.18, 0, -0.75, z, 0, 0.75, z);
         }
     }

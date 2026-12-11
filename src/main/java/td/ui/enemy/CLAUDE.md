@@ -14,7 +14,7 @@
   cast changes must be visible, and a pose it draws alike must build an equal `Being`. What spins, swings or pulses is
   a part moving within the stride, never a turn or size of the whole body.
 - A being dies by its material (stones apart, a soft body sinking, wings fading), within its own pose: no live
-  drawing.
+  drawing. A boss may fall in its frame builder's `fallen` draws instead, its being drawing nothing once it dies.
 - What an effect draws on an enemy is built by the frame builder of its place (`SignPlace.of`) and painted by that
   place's art, one draw record per effect.
 - A bar under an enemy is a row in `EnemyBarsFrameBuilder.bars` and a colour in `EnemyLooks.barColor`, with no
@@ -23,3 +23,18 @@
   `td.ui.paint.MarkerLooks` and its icon a row in `td.ui.paint.EffectPictograms`. A kind on the belt also takes its
   place in `SignBelt`'s order and its silhouette in `td.ui.paint.SignShapes`; which signs show, in what order, dimmed or
   piled, is `SignBelt`'s, decided in the frame build; symbols or beads at a zoom is `BeltDetail`'s, decided by the painter.
+
+## Adding a boss's drawing
+
+1. Its look: a constant in `EnemyLook`, its body's row in `EnemyBodyLooks`, its colours in `td.ui.paint.BossLooks`
+   (a boss's without a row throws at start-up).
+2. Its being: `<Name>Being`, entered in `EnemyBeings`. The body it wears is a number: `BossPoses` where phase and
+   wear say it, else a `<Name>Poses` packed by `PoseNumber`, which `<Name>FrameBuilder.wears` sends and the being
+   reads back. A limb's bones are placed by the method that draws it, from the same numbers.
+3. What is round it: draw records under a sealed `<Name>BossDraw` in `td.ui.render`, each saying its `drawHeight`;
+   `<Name>FrameBuilder`, a `BossBody` entered in `BossFrameBuilder.BODIES`; `<Name>Art.paintOf`, a case in `BossArt`.
+   A helper both read is AWT-free and named in the lists of `checkstyle.xml` and `checkstyle-imports.xml`.
+4. Before drawing anew: `PaneRing`, `BossShapes`, `td.ui.paint.FlatShapes`, `Noise`, `Glows`, and `MarkerLooks.light`
+   or `dye` for what an effect colours.
+5. It sizes everything by `cell` or `scale`, takes its light from `BossLooks`, and keeps as a `KeptPictures.Part` or
+   `Stamps` whatever covers much of the board and does not change each frame.

@@ -14,4 +14,9 @@ public record BlackoutBeamDraw(int lamp, float x, float y, double radians, float
     public BlackoutBeamDraw over() {
         return new BlackoutBeamDraw(this.lamp, this.x, this.y, this.radians, this.reach, this.strength, true);
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return this.overhead ? DrawHeight.LOW_AIR : DrawHeight.GROUND;
+    }
 }

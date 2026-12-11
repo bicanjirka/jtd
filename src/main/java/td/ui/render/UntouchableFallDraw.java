@@ -8,4 +8,8 @@ package td.ui.render;
  * @param share how far its fall has run, 0 to 1
  */
 public record UntouchableFallDraw(EnemyBodyDraw body, float reach, float share) implements UntouchableBossDraw {
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.STANDING;
+    }
 }

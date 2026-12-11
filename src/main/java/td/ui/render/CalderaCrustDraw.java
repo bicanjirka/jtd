@@ -18,4 +18,9 @@ public record CalderaCrustDraw(Layer layer, float x, float y, float radius, doub
 
     /** Where a plate is: standing behind the boss or before it, or lying round it with all the others. */
     public enum Layer { BEHIND, BEFORE, LYING }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return this.layer == Layer.BEFORE ? DrawHeight.STANDING : DrawHeight.GROUND;
+    }
 }

@@ -8,4 +8,8 @@ package td.ui.render;
  * @param strength from 1 as it leaves the boss to 0 when gone
  */
 public record BossWaveDraw(EnemyLook look, float x, float y, float radius, boolean last, float strength) implements BossDraw {
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

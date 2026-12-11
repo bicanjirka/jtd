@@ -59,4 +59,9 @@ public record BlackoutArmDraw(int lamp, float x, float y, float cell, float rais
     public boolean floatsBefore() {
         return true;
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.LOW_AIR;
+    }
 }

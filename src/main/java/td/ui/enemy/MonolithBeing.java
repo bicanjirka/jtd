@@ -4,6 +4,7 @@ import td.ui.being.Being;
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingSketch;
 import td.ui.being.Bone;
+import td.ui.paint.BossLooks;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
@@ -12,8 +13,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Monolith: a great standing stone that walks on two stone feet, runes cut round it and two small gold eyes high
- * up. Hits open veins of the rift's light in it, which close as it mends. Its first turn breaks it in three with that
+ * A great standing stone that walks on two stone feet, runes cut round it and two small gold eyes high
+ * up. Hits open veins of light in it, which close as it mends. Its first turn breaks it in three with that
  * light between; its last opens it, and what was inside hangs over the ground between the leaning leaves of its shell.
  */
 final class MonolithBeing {
@@ -24,7 +25,7 @@ final class MonolithBeing {
     private static final double APOTHEM = Math.cos(SIDE / 2);
     private static final Color[] STONE = {new Color(0x8C88B4), new Color(0x6C6894), new Color(0x5C5684)};
     private static final Color[] LIGHT = {new Color(0xB48CFF), new Color(0xC8A0FF)};
-    private static final Color GOLD = new Color(0xFFD468);
+    private static final Color GOLD = BossLooks.of(EnemyLook.MONOLITH).lastLight();
     private static final Color CORE = new Color(0xFFF2C4);
 
     /** A ring of a block's corners: how high, how far out, how far its middle is ahead and how far its far side rises. */
@@ -39,7 +40,7 @@ final class MonolithBeing {
     }
 
     private static Being drawn(BeingPose pose) {
-        BossPoses worn = BossPoses.numbered(pose.phase());
+        BossPoses worn = BossPoses.numbered(pose.body());
         return switch (worn.phase()) {
             case 0 -> whole(pose, worn.wear());
             case 1 -> broken(pose, worn.wear());

@@ -16,4 +16,9 @@ public record LastLapLineDraw(List<List<Vec2>> stretches, int heat, boolean isCu
     public LastLapLineDraw {
         stretches = List.copyOf(stretches);
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

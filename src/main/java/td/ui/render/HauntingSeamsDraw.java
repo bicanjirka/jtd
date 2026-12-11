@@ -17,4 +17,9 @@ public record HauntingSeamsDraw(List<Seam> seams, float reach) implements Haunti
      */
     public record Seam(float x, float y, float acrossX, float acrossY, float light) {
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

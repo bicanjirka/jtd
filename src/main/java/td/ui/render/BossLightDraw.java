@@ -7,4 +7,8 @@ package td.ui.render;
  * @param strength from 0 to 1
  */
 public record BossLightDraw(EnemyLook look, float x, float y, float radius, boolean last, float strength) implements BossDraw {
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

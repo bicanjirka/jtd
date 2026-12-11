@@ -27,7 +27,7 @@ final class BoneSketch {
 
     /** One through {@code path}, {@code from} wide at its start and {@code to} at its end. */
     BoneSketch shaft(double from, double to, double... path) {
-        this.bones.add(Bone.shaft(from, to, points(path)));
+        this.bones.add(new Bone.Shaft(points(path), from, to));
         return this;
     }
 
@@ -37,23 +37,24 @@ final class BoneSketch {
 
     /** A flat one round its corners. */
     BoneSketch plate(double... corners) {
-        this.bones.add(Bone.plate(points(corners)));
+        this.bones.add(new Bone.Plate(points(corners)));
         return this;
     }
 
-    /** A spine along {@code path}, neck to hips, its ribs reaching {@code from} aside of it at the neck and {@code to} at the hips. */
+    /** A spine from the first of {@code path} to the last, neck to hips, its ribs reaching {@code from} aside of it at the neck and {@code to} at the hips. */
     BoneSketch cage(double from, double to, double... path) {
-        this.bones.add(Bone.cage(from, to, points(path)));
+        List<BeingPoint> spine = points(path);
+        this.bones.add(new Bone.Cage(spine.getFirst(), spine.getLast(), from, to));
         return this;
     }
 
     BoneSketch skull(double x, double y, double z, double reach) {
-        this.bones.add(Bone.skull(new BeingPoint(x, y, z), reach));
+        this.bones.add(new Bone.Skull(new BeingPoint(x, y, z), reach));
         return this;
     }
 
     BoneSketch socket(double x, double y, double z, double reach) {
-        this.bones.add(Bone.socket(new BeingPoint(x, y, z), reach));
+        this.bones.add(new Bone.Socket(new BeingPoint(x, y, z), reach));
         return this;
     }
 

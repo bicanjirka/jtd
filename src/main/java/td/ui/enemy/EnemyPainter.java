@@ -74,7 +74,7 @@ public final class EnemyPainter {
             case EnemyBeltDraw belt -> EnemySignArt.paintBelt(g2, belt, scale, light);
             case EnemyRimDraw rim -> EnemyStateArt.paintRim(g2, rim, scale, light);
             case EnemyHoldDraw hold -> EnemyHoldArt.paint(g2, hold, scale, light);
-            case BossDraw boss -> BossArt.paint(g2, boss);
+            case BossDraw boss -> BossArt.paint(g2, boss, scale, light);
             case EnemyHeatDraw heat -> EnemyHeatArt.paint(g2, heat, scale, light);
         }
     }

@@ -19,4 +19,12 @@ public record PilgrimageDraw(Piece piece, float x, float y, float reach, float t
         /** Its hood falls empty, and what was in it goes home. */
         EMPTIES
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return switch (this.piece) {
+            case GATE, BARE -> DrawHeight.GROUND;
+            case THREAD, EMPTIES -> DrawHeight.HIGH_AIR;
+        };
+    }
 }

@@ -13,19 +13,19 @@ record VigilPoses(BossPoses worn, boolean kneels) {
     static final double HAND_UP = 3.1;
     /** The phase it throws its armor off in. */
     static final int MARTYR = 2;
-    private static final int KNEELING = (MARTYR + 1) * BossPoses.WEARS;
+    private static final PoseNumber NUMBER = new PoseNumber(2, MARTYR + 1, BossPoses.WEARS);
 
     static VigilPoses of(DefinedEnemyMob mob) {
         return new VigilPoses(BossPoses.of(mob), mob.hasEffect(EffectKind.KNEELING));
     }
 
     static VigilPoses numbered(int number) {
-        return number == KNEELING ? new VigilPoses(new BossPoses(MARTYR, BossPoses.WEARS - 1), true)
-                : new VigilPoses(BossPoses.numbered(number), false);
+        return new VigilPoses(new BossPoses(NUMBER.digit(number, 1), NUMBER.digit(number, 2)), NUMBER.digit(number, 0) == 1);
     }
 
+    /** One that kneels does so in a single body, however worn. */
     int number() {
-        return this.kneels ? KNEELING : this.worn.number();
+        return this.kneels ? NUMBER.of(1, MARTYR, BossPoses.WEARS - 1) : NUMBER.of(0, this.worn.phase(), this.worn.wear());
     }
 
     boolean isMartyr() {

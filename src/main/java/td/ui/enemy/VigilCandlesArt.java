@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import td.ui.being.BeingPainter;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.render.VigilCandlesDraw;
 import td.ui.render.VigilFlame;
@@ -32,56 +33,54 @@ final class VigilCandlesArt {
             double angle = ring.turn() + i * VigilArt.SIXTH;
             if (Math.sin(angle) < 0 == ring.behind()) {
                 double bob = 0.06 * ring.size() * Math.sin(ring.seconds() * 1.3 + i * 1.7);
-                candle(g2, ring, i, new double[] {ring.x() + Math.cos(angle) * ring.ring(),
-                    ring.y() + Math.sin(angle) * ring.ring() * VigilArt.TILT + bob});
+                candle(g2, ring, i, ring.x() + Math.cos(angle) * ring.ring(), ring.y() + Math.sin(angle) * ring.ring() * VigilArt.TILT + bob);
             }
         }
     }
 
-    private static void candle(Graphics2D g2, VigilCandlesDraw ring, int i, double[] at) {
+    private static void candle(Graphics2D g2, VigilCandlesDraw ring, int i, double x, double y) {
         VigilFlame flame = ring.flames().get(i);
         double size = ring.size();
         double w = size * WIDE;
-        double top = at[1] - size * ring.tall();
+        double top = y - size * ring.tall();
         Color color = VigilArt.colorOf(flame);
         double burns = Math.max(flame.lit(), EMBER * flame.catching());
         Color wax = BeingPainter.mix(WAX, color, 0.25 * flame.lit());
         g2.setColor(EnemyEffects.faded(wax, ring.alpha()));
-        g2.fill(BossShapes.polygon(new double[] {at[0] - w, top}, new double[] {at[0], top + w * 0.5}, new double[] {at[0], at[1] + w},
-                new double[] {at[0] - w, at[1] + w * 0.4}));
+        g2.fill(FlatShapes.polygon(new double[] {x - w, top}, new double[] {x, top + w * 0.5}, new double[] {x, y + w},
+                new double[] {x - w, y + w * 0.4}));
         g2.setColor(EnemyEffects.faded(BeingPainter.mix(WAX_SHADE, color, 0.3 * flame.lit()), ring.alpha()));
-        g2.fill(BossShapes.polygon(new double[] {at[0] + w, top}, new double[] {at[0], top + w * 0.5}, new double[] {at[0], at[1] + w},
-                new double[] {at[0] + w, at[1] + w * 0.4}));
+        g2.fill(FlatShapes.polygon(new double[] {x + w, top}, new double[] {x, top + w * 0.5}, new double[] {x, y + w},
+                new double[] {x + w, y + w * 0.4}));
         g2.setColor(EnemyEffects.faded(BeingPainter.mix(wax, Color.WHITE, 0.4), ring.alpha()));
-        g2.fill(BossShapes.polygon(new double[] {at[0] - w, top}, new double[] {at[0], top - w * 0.5}, new double[] {at[0] + w, top},
-                new double[] {at[0], top + w * 0.5}));
+        g2.fill(FlatShapes.polygon(new double[] {x - w, top}, new double[] {x, top - w * 0.5}, new double[] {x + w, top},
+                new double[] {x, top + w * 0.5}));
         if (burns > 0) {
             double leap = flame.lit() > 0 ? 0.6 + 0.4 * flame.lit() + 0.9 * Math.sin(Math.PI * flame.lit()) : 1;
             double beat = flame.lit() > 0 ? 1 : 0.8 + 0.2 * Math.sin(ring.seconds() * 14);
-            Glows.paint(g2, at[0], top - size * 0.35, size * 1.35 * Math.sqrt(burns), color, 0.7 * burns * beat * ring.alpha());
-            flame(g2, new double[] {at[0], top, size * 0.95 * leap * (flame.lit() > 0 ? 1 : burns)}, color, ring.alpha(), ring.seconds() + i);
+            Glows.paint(g2, x, top - size * 0.35, size * 1.35 * Math.sqrt(burns), color, 0.7 * burns * beat * ring.alpha());
+            flame(g2, x, top, size * 0.95 * leap * (flame.lit() > 0 ? 1 : burns), color, ring.alpha(), ring.seconds() + i);
         }
         if (flame.smoke() < 1f) {
-            smoke(g2, ring, new double[] {at[0], top}, flame.smoke());
+            smoke(g2, ring, x, top, flame.smoke());
         }
     }
 
-    /** A flame: {@code at} its foot (x, y) and how tall it burns, its point leaning as it flickers. */
-    static void flame(Graphics2D g2, double[] at, Color color, double alpha, double seconds) {
-        double h = at[2];
+    /** A flame {@code h} tall, its point leaning as it flickers. */
+    static void flame(Graphics2D g2, double x, double y, double h, Color color, double alpha, double seconds) {
         double w = h * 0.27;
         double lean = h * 0.1 * Math.sin(seconds * 5.3) + h * 0.05 * Math.sin(seconds * 12.1);
-        double[] tip = {at[0] + lean, at[1] - h};
-        double[] foot = {at[0], at[1]};
+        double[] tip = {x + lean, y - h};
+        double[] foot = {x, y};
         g2.setColor(EnemyEffects.faded(color, 0.95 * alpha));
-        g2.fill(BossShapes.polygon(foot, new double[] {at[0] - w, at[1] - h * 0.3}, tip, new double[] {at[0] + w, at[1] - h * 0.3}));
+        g2.fill(FlatShapes.polygon(foot, new double[] {x - w, y - h * 0.3}, tip, new double[] {x + w, y - h * 0.3}));
         g2.setColor(EnemyEffects.faded(BeingPainter.mix(color, Color.WHITE, 0.8), alpha));
-        g2.fill(BossShapes.polygon(new double[] {at[0], at[1] - h * 0.04}, new double[] {at[0] - w * 0.55, at[1] - h * 0.28},
-                new double[] {at[0] + lean * 0.6, at[1] - h * 0.68}, new double[] {at[0] + w * 0.55, at[1] - h * 0.28}));
+        g2.fill(FlatShapes.polygon(new double[] {x, y - h * 0.04}, new double[] {x - w * 0.55, y - h * 0.28},
+                new double[] {x + lean * 0.6, y - h * 0.68}, new double[] {x + w * 0.55, y - h * 0.28}));
     }
 
     /** The line of smoke off a wick, {@code gone} of the way off. */
-    private static void smoke(Graphics2D g2, VigilCandlesDraw ring, double[] at, double gone) {
+    private static void smoke(Graphics2D g2, VigilCandlesDraw ring, double x, double y, double gone) {
         Stroke stroke = g2.getStroke();
         double tall = ring.size() * 2.6;
         Path2D.Double line = new Path2D.Double();
@@ -89,11 +88,11 @@ final class VigilCandlesArt {
         double to = Easing.out(gone * 1.8);
         for (int k = 0; k <= SMOKE_BENDS; k++) {
             double up = from + (to - from) * k / SMOKE_BENDS;
-            double x = at[0] + Math.sin(up * 7 + at[0]) * ring.size() * 0.14 * up;
+            double bent = x + Math.sin(up * 7 + x) * ring.size() * 0.14 * up;
             if (k == 0) {
-                line.moveTo(x, at[1] - up * tall);
+                line.moveTo(bent, y - up * tall);
             } else {
-                line.lineTo(x, at[1] - up * tall);
+                line.lineTo(bent, y - up * tall);
             }
         }
         g2.setStroke(new BasicStroke((float) (ring.size() * 0.07), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));

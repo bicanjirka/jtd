@@ -95,10 +95,10 @@ final class BeingSprites {
     }
 
     /**
-     * One pose of one look's being: its rank, a boss's phase, and its stride, cast and death steps packed into one
+     * One pose of one look's being: its rank, which of its bodies it wears, and its stride, cast and death steps packed into one
      * number.
      */
-    private record Pose(EnemyLook look, RankLook rank, int phase, int steps) {
+    private record Pose(EnemyLook look, RankLook rank, int body, int steps) {
     }
 
     private record Bones(int art, int scaleSteps, int facing) {
@@ -227,11 +227,11 @@ final class BeingSprites {
      */
     private static int art(BeingDesign design, EnemyBodyDraw body, int steps) {
         Kept kept = KeptPictures.current().part(KEPT);
-        return kept.arts().computeIfAbsent(new Pose(body.look(), body.rank(), body.phase(), steps), pose -> {
+        return kept.arts().computeIfAbsent(new Pose(body.look(), body.rank(), body.body(), steps), pose -> {
             int gait = pose.steps() % GAIT_POSES;
             int cast = pose.steps() / GAIT_POSES % (CAST_STEPS + 1);
             int death = pose.steps() / (GAIT_POSES * (CAST_STEPS + 1));
-            Being being = design.drawn(BeingPose.standing(pose.rank()).withPhase(pose.phase()).withGait((double) gait / GAIT_POSES)
+            Being being = design.drawn(BeingPose.standing(pose.rank()).withBody(pose.body()).withGait((double) gait / GAIT_POSES)
                     .withCast((double) cast / CAST_STEPS).withDeath((double) death / (DEATH_STEPS + 1)));
             return kept.pictures().art(being, pose.look().ordinal());
         });

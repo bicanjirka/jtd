@@ -7,4 +7,8 @@ package td.ui.render;
  * @param flash    how bright a hit on it flares, 0 to 1
  */
 public record BlackoutShieldDraw(float x, float y, float height, float strength, float flash) implements BlackoutBossDraw {
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

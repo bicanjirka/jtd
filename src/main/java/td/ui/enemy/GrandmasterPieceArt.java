@@ -2,6 +2,8 @@ package td.ui.enemy;
 
 import td.ui.being.BeingPainter;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
+import td.ui.paint.Noise;
 import td.ui.render.GrandmasterPieceDraw;
 import td.ui.render.GrandmasterPlatesDraw;
 import td.util.ThreadConfined;
@@ -73,7 +75,7 @@ final class GrandmasterPieceArt {
 
     private static void part(Graphics2D g2, double[][] corners, Color color, double alpha) {
         g2.setColor(EnemyEffects.faded(color, alpha));
-        g2.fill(BossShapes.polygon(corners));
+        g2.fill(FlatShapes.polygon(corners));
     }
 
     /** Paints a piece a unit tall at its foot, {@code over} fallen the way it faces. */
@@ -92,9 +94,9 @@ final class GrandmasterPieceArt {
         double foot = draw.y() + draw.tall() * 0.15;
         double top = foot - draw.tall();
         g2.setColor(EnemyEffects.faded(GrandmasterArt.light(false), 0.7 * left));
-        g2.fill(BossShapes.sliver(draw.x(), top, draw.x(), foot, draw.tall() * 0.3 * left));
+        g2.fill(FlatShapes.sliver(draw.x(), top, draw.x(), foot, draw.tall() * 0.3 * left));
         g2.setColor(EnemyEffects.faded(Color.WHITE, Math.min(1, left * 1.5)));
-        g2.fill(BossShapes.sliver(draw.x(), top, draw.x(), foot, draw.tall() * 0.11 * left));
+        g2.fill(FlatShapes.sliver(draw.x(), top, draw.x(), foot, draw.tall() * 0.11 * left));
     }
 
     static void paint(Graphics2D g2, GrandmasterPlatesDraw plates) {
@@ -105,38 +107,32 @@ final class GrandmasterPieceArt {
         };
         // One that keeps out either kind stands lower: it is no answer to what hurt the order.
         int rows = plates.against() == GrandmasterPlatesDraw.Against.ALL ? 1 : ROWS;
-        double step = EnemyEffects.TAU / SIDES;
-        double turn = plates.seconds() * 0.25;
+        PaneRing ring = new PaneRing(new PaneRing.Ground(plates.x(), plates.y(), plates.ring(), TILT), plates.seconds() * 0.25, SIDES);
         double high = plates.height() / ROWS;
         double gone = Easing.out(plates.fallen());
         for (int i = 0; i < SIDES; i++) {
-            double a0 = turn + i * step;
-            double a1 = a0 + step;
-            if (Math.sin((a0 + a1) / 2) < 0 != plates.behind()) {
+            if (ring.isBehind(i) != plates.behind()) {
                 continue;
             }
+            PaneRing.Pane pane = ring.pane(i);
             for (int r = 0; r < rows; r++) {
                 boolean isPale = (i + r) % 2 == 0;
-                double risen = Easing.clamp01(plates.risen() * 1.9 - 0.6 * r / ROWS - 0.3 * BossShapes.noise(i * 3 + r));
+                double risen = Easing.clamp01(plates.risen() * 1.9 - 0.6 * r / ROWS - 0.3 * Noise.of(i * 3 + r));
                 // It runs in over the ground, then folds up to stand.
                 double in = Easing.out(risen / 0.6);
                 double up = Easing.inOut(0.45, 1, risen) * Math.PI / 2;
                 double alpha = (isPale ? 0.85 : 0.28) * Math.min(1, risen * 3) * (1 - plates.fallen()) * plates.alpha();
-                if (isPale && BossShapes.noise(i * 5 + r * 23) > plates.left() + 0.12) {
+                if (isPale && Noise.of(i * 5 + r * 23) > plates.left() + 0.12) {
                     alpha *= 0.25;
                 }
-                double out = plates.ring() * (1 + 1.6 * gone + 2.2 * (1 - in));
-                double low = plates.y() - r * high * (1 - gone) * Math.sin(up);
+                double out = 1 + 1.6 * gone + 2.2 * (1 - in);
+                double low = r * high * (1 - gone) * Math.sin(up);
                 double tall = high * (1 - 0.7 * gone) * 0.94;
-                double far = out + tall * Math.cos(up);
-                double top = low - tall * Math.sin(up);
-                double[][] plate = {{plates.x() + Math.cos(a0) * out, low + Math.sin(a0) * out * TILT},
-                    {plates.x() + Math.cos(a1) * out, low + Math.sin(a1) * out * TILT},
-                    {plates.x() + Math.cos(a1) * far, top + Math.sin(a1) * far * TILT},
-                    {plates.x() + Math.cos(a0) * far, top + Math.sin(a0) * far * TILT}};
-                double lit = 0.1 * (1 - Math.cos((a0 + a1) / 2)) + 0.6 * plates.flash();
+                double far = out + tall * Math.cos(up) / plates.ring();
+                double top = low + tall * Math.sin(up);
+                double lit = 0.2 * ring.lit(i) + 0.6 * plates.flash();
                 g2.setColor(EnemyEffects.faded(BeingPainter.mix(color, Color.WHITE, Math.min(1, lit)), alpha));
-                g2.fill(BossShapes.polygon(plate));
+                g2.fill(FlatShapes.polygon(pane.at(out, 0, low), pane.at(out, 1, low), pane.at(far, 1, top), pane.at(far, 0, top)));
             }
         }
     }

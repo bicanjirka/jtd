@@ -25,8 +25,8 @@ final class TowerLifePainter {
             case FlockDraw flock -> FlockArt.birds(g2, flock);
             case TowerDepartDraw depart -> TowerDepartureArt.paint(g2, depart, scale, light);
             case TowerCutDraw cut -> TowerCutArt.paint(g2, cut, scale, light);
-            case TowerDarkDraw dark -> TowerDarkArt.paint(g2, dark);
-            case TowerWakeDraw wake -> TowerDarkArt.paint(g2, wake);
+            case TowerDarkDraw dark -> TowerDarkArt.paint(g2, dark, scale);
+            case TowerWakeDraw wake -> TowerDarkArt.paint(g2, wake, scale);
             case TowerSeamDraw seam -> TowerCutArt.paintSeam(g2, seam, scale);
             case TowerGlowDraw glow -> TowerGlowArt.paint(g2, glow, scale, light);
         }

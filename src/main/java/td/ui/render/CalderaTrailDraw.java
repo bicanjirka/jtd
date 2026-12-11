@@ -18,4 +18,9 @@ public record CalderaTrailDraw(List<Vec2> course, int first, float into, float w
     public CalderaTrailDraw {
         course = List.copyOf(course);
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

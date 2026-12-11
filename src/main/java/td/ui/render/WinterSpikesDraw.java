@@ -15,4 +15,9 @@ public record WinterSpikesDraw(List<Spike> spikes, float alpha) implements LongW
     public WinterSpikesDraw {
         spikes = List.copyOf(spikes);
     }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
+    }
 }

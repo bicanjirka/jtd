@@ -7,6 +7,7 @@ import td.enemy.MobPurges;
 import td.enemy.MobPurges.Purge;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
+import td.ui.paint.Noise;
 import td.ui.render.BossDraw;
 import td.ui.render.ImmaculateDraw;
 import td.ui.render.ImmaculateDraw.Piece;
@@ -60,7 +61,7 @@ final class ImmaculateFrameBuilder implements BossBody {
     public List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {
         float cell = fight.mob().cellSize();
         List<BossDraw> draws = new ArrayList<>();
-        draws.add(new ImmaculatePetalsDraw(shed(fight, false), cell, false));
+        draws.add(new ImmaculatePetalsDraw(shed(fight, false), false));
         ImmaculateLotus lotus = ImmaculateLotus.of(fight, at);
         for (Purge purge : lotus.stains().lastPurge()) {
             addRelease(draws, fight, at, footY, purge);
@@ -96,7 +97,7 @@ final class ImmaculateFrameBuilder implements BossBody {
         float cell = fight.mob().cellSize();
         List<BossDraw> draws = new ArrayList<>();
         draws.add(ImmaculateLotus.of(fight, at).draw(footY, false));
-        draws.add(new ImmaculatePetalsDraw(shed(fight, true), cell, true));
+        draws.add(new ImmaculatePetalsDraw(shed(fight, true), true));
         float chipped = fight.since(Moment.TENTH_LOST, CHIPS_TICKS) / CHIPS_TICKS;
         if (chipped >= 0f && chipped < 1f && fight.mob().appearance().phase().turnShare() >= 1f) {
             draws.add(new ImmaculateDraw(Piece.CHIPS, at.x(), footY - cell * CHIPS_UP_CELLS, CHIPS_CELLS * cell, chipped,
@@ -123,10 +124,10 @@ final class ImmaculateFrameBuilder implements BossBody {
     /** The petal of the {@code i}th debuff that {@code purge} washed off, {@code flown} of the way to where it lies. */
     private static Loose shed(Purge purge, int i, float flown, float cell) {
         int seed = purge.tick() * 3 + i;
-        double angle = BossShapes.noise(seed) * EnemyEffects.TAU;
-        double out = cell * (SHED_FROM + (SHED_TO - SHED_FROM) * BossShapes.noise(seed + 71) * Easing.out(flown));
+        double angle = Noise.of(seed) * EnemyEffects.TAU;
+        double out = cell * (SHED_FROM + (SHED_TO - SHED_FROM) * Noise.of(seed + 71) * Easing.out(flown));
         double high = cell * HOP_CELLS * 4 * flown * (1 - flown);
-        double turn = BossShapes.noise(seed + 23) * EnemyEffects.TAU + (1 - flown) * 5;
+        double turn = Noise.of(seed + 23) * EnemyEffects.TAU + (1 - flown) * 5;
         return new Loose((float) (purge.at().x() + Math.cos(angle) * out), (float) (purge.at().y() + Math.sin(angle) * out * 0.8),
                 (float) high, (float) turn, LOOSE_CELLS, Optional.of(EnemyFrameBuilder.markerLookFor(purge.lifted().get(i))),
                 flown < 1f ? 1f : LIES_ALPHA);
@@ -146,14 +147,14 @@ final class ImmaculateFrameBuilder implements BossBody {
             draws.add(new ImmaculateDraw(Piece.SHINE, x, footY, SHINE_CELLS * cell, home, Optional.empty(), 1f));
             draws.add(dying(fight, x, footY, home, colors, true));
             draws.add(dying(fight, x, footY, home, colors, false));
-            draws.add(new ImmaculatePetalsDraw(comingHome(fight, x, footY, home), cell, true));
+            draws.add(new ImmaculatePetalsDraw(comingHome(fight, x, footY, home), true));
             return draws;
         }
         float burst = Math.min(1f, (since - HOME_TICKS) / BURST_TICKS);
         if (burst < 1f) {
             draws.add(new ImmaculateDraw(Piece.SHINE, x, footY, SHINE_CELLS * 2 * cell, (1f - burst) * (1f - burst), Optional.empty(), 1f));
         }
-        draws.add(new ImmaculatePetalsDraw(strewn(cell, x, footY, burst, colors), cell, burst < 1f));
+        draws.add(new ImmaculatePetalsDraw(strewn(cell, x, footY, burst, colors), burst < 1f));
         return draws;
     }
 
@@ -186,7 +187,7 @@ final class ImmaculateFrameBuilder implements BossBody {
         for (int i = 0; i < white.petals().size(); i++) {
             dyed.add(white.petals().get(i).stainedWith(colors.get(i % colors.size()), depth));
         }
-        return new ImmaculateLotusDraw(x, footY, white.cell(), dyed, white.alpha(), behind);
+        return new ImmaculateLotusDraw(x, footY, dyed, white.alpha(), behind);
     }
 
     /** The petals it bursts into, {@code burst} of the way to where they come down all over the board. */
@@ -195,15 +196,15 @@ final class ImmaculateFrameBuilder implements BossBody {
         double up = Math.sin(Math.PI * Math.pow(burst, 0.6));
         List<Loose> loose = new ArrayList<>(BURSTS);
         for (int i = 0; i < BURSTS; i++) {
-            double angle = (i + BossShapes.noise(i)) * EnemyEffects.TAU * SPIRAL;
+            double angle = (i + Noise.of(i)) * EnemyEffects.TAU * SPIRAL;
             double far = cell * FAR_CELLS * Math.sqrt((i + 0.5) / BURSTS) * out;
             double drift = cell * 0.25 * Math.sin(burst * 9 + i) * (1 - burst);
-            double high = cell * (1.5 + 3 * BossShapes.noise(i + 13)) * up;
+            double high = cell * (1.5 + 3 * Noise.of(i + 13)) * up;
             // One in four is white, as it was.
             Optional<MarkerLook> color = colors.isEmpty() || i % 4 == 3 ? Optional.empty() : colors.get(i % colors.size());
             loose.add(new Loose((float) (x + Math.cos(angle) * far + drift), (float) (footY + Math.sin(angle) * far), (float) high,
-                    (float) (BossShapes.noise(i + 41) * EnemyEffects.TAU + (1 - burst) * 8),
-                    LOOSE_CELLS * (0.8f + 0.4f * (float) BossShapes.noise(i + 5)), color, burst < 1f ? 1f : LIES_ALPHA));
+                    (float) (Noise.of(i + 41) * EnemyEffects.TAU + (1 - burst) * 8),
+                    LOOSE_CELLS * (0.8f + 0.4f * (float) Noise.of(i + 5)), color, burst < 1f ? 1f : LIES_ALPHA));
         }
         return loose;
     }

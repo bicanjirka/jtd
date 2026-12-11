@@ -2,8 +2,11 @@ package td.ui.enemy;
 
 import td.board.BoardGeometry;
 import td.ui.being.BeingPainter;
+import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
+import td.ui.paint.Noise;
 import td.ui.paint.RoleColors;
+import td.ui.paint.SceneLight;
 import td.ui.render.EnemyLook;
 import td.ui.render.GrandmasterBoardDraw;
 import td.ui.render.GrandmasterBossDraw;
@@ -24,7 +27,7 @@ final class GrandmasterArt {
 
     static final Color IVORY = new Color(0xF6ECF4);
     static final Color PLUM = new Color(0x4A1A50);
-    private static final Color NIGHT = new Color(0x0C0410);
+    private static final Color NIGHT = BossLooks.of(EnemyLook.GRANDMASTER).dark();
     /** Steps that spread whatever share of the squares evenly over them. */
     private static final double SPREAD_ACROSS = 0.7549;
     private static final double SPREAD_DOWN = 0.5698;
@@ -34,7 +37,7 @@ final class GrandmasterArt {
     private GrandmasterArt() {
     }
 
-    static void paintOf(Graphics2D g2, GrandmasterBossDraw draw) {
+    static void paintOf(Graphics2D g2, GrandmasterBossDraw draw, int scale, SceneLight light) {
         switch (draw) {
             case GrandmasterBoardDraw board -> paintBoard(g2, board);
             case GrandmasterFieldDraw field -> paintField(g2, field);
@@ -53,7 +56,7 @@ final class GrandmasterArt {
 
     /** Whether the square {@code i, j} has taken the colour of what hurt the order. */
     private static boolean isTaken(Ledger ledger, int i, int j) {
-        return BossShapes.noise(i * 31 + j * 57) < ledger.filled();
+        return Noise.of(i * 31 + j * 57) < ledger.filled();
     }
 
     private static Color taken(Ledger ledger, int i, int j) {
@@ -72,7 +75,7 @@ final class GrandmasterArt {
                 double out = Math.hypot(cx - draw.x(), cy - draw.y());
                 double size = Easing.clamp01((draw.reach() - out) / (2.0 * cell));
                 if (draw.gone() > 0) {
-                    double turn = 0.6 * (1 - out / far) + 0.4 * BossShapes.noise(i * 13 + j * 37);
+                    double turn = 0.6 * (1 - out / far) + 0.4 * Noise.of(i * 13 + j * 37);
                     size *= Easing.clamp01((turn * 1.1 + 0.08 - draw.gone()) * 14);
                 }
                 double front = 0;

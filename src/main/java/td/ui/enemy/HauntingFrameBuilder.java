@@ -180,7 +180,7 @@ final class HauntingFrameBuilder implements BossBody {
             }
         }
         if (!banks.isEmpty()) {
-            draws.add(new HauntingMistDraw(banks, fight.mob().cellSize(), standing, seconds));
+            draws.add(new HauntingMistDraw(banks, standing, seconds));
         }
     }
 
@@ -201,8 +201,8 @@ final class HauntingFrameBuilder implements BossBody {
                 }
             }
         }
-        draws.add(new HauntingMistDraw(lie, cell, false, seconds));
-        draws.add(new HauntingMistDraw(lift, cell, true, seconds));
+        draws.add(new HauntingMistDraw(lie, false, seconds));
+        draws.add(new HauntingMistDraw(lift, true, seconds));
     }
 
     private HauntingTrackDraw track(BossFight fight, MobHaunt haunt, int number, float covered, float closed) {
@@ -210,7 +210,7 @@ final class HauntingFrameBuilder implements BossBody {
         float whole = closed > 0f ? 1f : haunt.coveredAt().isEmpty() ? -1f
                 : Math.min(1f, (fight.gameTime() - haunt.coveredAt().getAsInt() + fight.into()) / WHOLE_TICKS);
         float cell = fight.mob().cellSize();
-        return new HauntingTrackDraw(course(haunt.stretches().get(number), cell), cell, covered, whole, closed, seen.isPastHalfOfPiece());
+        return new HauntingTrackDraw(course(haunt.stretches().get(number), cell), covered, whole, closed, seen.isPastHalfOfPiece());
     }
 
     /** The one it was hurt on just now. */

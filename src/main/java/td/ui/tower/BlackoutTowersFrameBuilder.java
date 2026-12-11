@@ -39,16 +39,16 @@ final class BlackoutTowersFrameBuilder {
     private static void add(List<PlacedDraw> draws, TowerSpriteDraw sprite, Blackouts.Light light, float cell, float since) {
         float foot = sprite.centerY();
         if (light.isDark()) {
-            draws.add(PlacedDraw.of(new TowerDarkDraw(sprite.centerX(), sprite.centerY(), cell, Math.min(1f, since / GOES_OUT_TICKS),
+            draws.add(PlacedDraw.of(new TowerDarkDraw(sprite.centerX(), sprite.centerY(), Math.min(1f, since / GOES_OUT_TICKS),
                     sprite.lifeSeconds()), foot));
             return;
         }
         float arrives = (float) Math.hypot(light.x() - sprite.centerX(), light.y() - sprite.centerY()) / (cell * CELLS_A_TICK);
         if (since < arrives) {
-            draws.add(PlacedDraw.of(new TowerDarkDraw(sprite.centerX(), sprite.centerY(), cell, 1f, sprite.lifeSeconds()), foot));
+            draws.add(PlacedDraw.of(new TowerDarkDraw(sprite.centerX(), sprite.centerY(), 1f, sprite.lifeSeconds()), foot));
         }
         if (since < arrives + FLARE_TICKS) {
-            draws.add(PlacedDraw.of(new TowerWakeDraw((float) light.x(), (float) light.y(), sprite.centerX(), sprite.centerY(), cell,
+            draws.add(PlacedDraw.of(new TowerWakeDraw((float) light.x(), (float) light.y(), sprite.centerX(), sprite.centerY(),
                     Math.min(1f, since / Math.max(1f, arrives)), Math.max(0f, (since - arrives) / FLARE_TICKS)), foot));
         }
     }

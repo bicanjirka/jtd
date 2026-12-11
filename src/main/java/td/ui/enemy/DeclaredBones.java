@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import td.ui.being.BeingPoint;
 import td.ui.being.Bone;
+import td.ui.paint.FlatShapes;
 
 import java.awt.Shape;
 import java.awt.geom.Area;
@@ -50,15 +51,24 @@ final class DeclaredBones {
     }
 
     private void add(Bone bone) {
-        double[][] points = bone.path().stream().map(this::onScreen).toArray(double[][]::new);
-        double[] first = points[0];
-        switch (bone.kind()) {
-            case SHAFT -> this.shaft(points, bone.from() * this.radius, bone.to() * this.radius);
-            case PLATE -> this.heads.add(new Area(BossShapes.polygon(points)));
-            case CAGE -> this.cage(first, points[points.length - 1], bone.from() * this.radius, bone.to() * this.radius);
-            case SKULL -> this.skull(first[0], first[1], bone.from() * this.radius);
-            case SOCKET -> this.holes.add(disc(first[0], first[1], bone.from() * this.radius));
+        switch (bone) {
+            case Bone.Shaft shaft -> this.shaft(this.onScreen(shaft.path()), shaft.from() * this.radius, shaft.to() * this.radius);
+            case Bone.Plate plate -> this.heads.add(new Area(FlatShapes.polygon(this.onScreen(plate.corners()))));
+            case Bone.Cage cage -> this.cage(this.onScreen(cage.neck()), this.onScreen(cage.hips()), cage.atNeck() * this.radius,
+                    cage.atHips() * this.radius);
+            case Bone.Skull skull -> {
+                double[] middle = this.onScreen(skull.middle());
+                this.skull(middle[0], middle[1], skull.reach() * this.radius);
+            }
+            case Bone.Socket socket -> {
+                double[] middle = this.onScreen(socket.middle());
+                this.holes.add(disc(middle[0], middle[1], socket.reach() * this.radius));
+            }
         }
+    }
+
+    private double[][] onScreen(List<BeingPoint> points) {
+        return points.stream().map(this::onScreen).toArray(double[][]::new);
     }
 
     private double[] onScreen(BeingPoint point) {
@@ -83,7 +93,7 @@ final class DeclaredBones {
         double length = Math.max(1e-6, Math.hypot(b[0] - a[0], b[1] - a[1]));
         double nx = -(b[1] - a[1]) / length / 2;
         double ny = (b[0] - a[0]) / length / 2;
-        return BossShapes.polygon(new double[] {a[0] + nx * wideAt, a[1] + ny * wideAt},
+        return FlatShapes.polygon(new double[] {a[0] + nx * wideAt, a[1] + ny * wideAt},
                 new double[] {b[0] + nx * wideTo, b[1] + ny * wideTo}, new double[] {b[0] - nx * wideTo, b[1] - ny * wideTo},
                 new double[] {a[0] - nx * wideAt, a[1] - ny * wideAt});
     }
@@ -118,9 +128,9 @@ final class DeclaredBones {
         double level = y + r * (0.14 + 0.1 * down);
         for (int side = -1; side <= 1; side += 2) {
             this.holes.add(disc(look + side * r * 0.42, level, r * 0.27));
-            this.holes.add(new Area(BossShapes.sliver(jaw + side * r * 0.22, y + r * 0.8, jaw + side * r * 0.22, y + r * 1.4, r * 0.17)));
+            this.holes.add(new Area(FlatShapes.sliver(jaw + side * r * 0.22, y + r * 0.8, jaw + side * r * 0.22, y + r * 1.4, r * 0.17)));
         }
-        this.holes.add(new Area(BossShapes.polygon(new double[] {look, level + r * 0.22},
+        this.holes.add(new Area(FlatShapes.polygon(new double[] {look, level + r * 0.22},
                 new double[] {look + r * 0.13, level + r * 0.5}, new double[] {look - r * 0.13, level + r * 0.5})));
     }
 
@@ -130,7 +140,7 @@ final class DeclaredBones {
             double angle = -i * EnemyEffects.TAU / KNOB_SIDES;
             round[i] = new double[] {x + Math.cos(angle) * r, y + Math.sin(angle) * r};
         }
-        return BossShapes.polygon(round);
+        return FlatShapes.polygon(round);
     }
 
     private static Area disc(double x, double y, double r) {

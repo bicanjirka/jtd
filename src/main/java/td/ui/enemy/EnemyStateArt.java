@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import td.ui.being.BeingPainter;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.SceneLight;
@@ -191,7 +192,7 @@ final class EnemyStateArt {
         Color deep = BeingPainter.mix(ice.color(), ICE_DEEP, 0.4);
         Color pale = BeingPainter.mix(ice.color(), Color.WHITE, 0.62);
         g.setColor(EnemyEffects.faded(BeingPainter.mix(ice.color(), Color.WHITE, 0.3), ICE_TOP_ALPHA));
-        g.fill(polygon(inner));
+        g.fill(FlatShapes.polygon(inner));
         for (int i = 0; i < IceShape.SIDES; i++) {
             double lit = facetLight(i);
             g.setColor(EnemyEffects.faded(BeingPainter.mix(deep, pale, lit), ICE_FACET_ALPHA + ICE_FACET_LIT_ALPHA * lit));
@@ -216,16 +217,6 @@ final class EnemyStateArt {
         facet.lineTo(inner[i][0], inner[i][1]);
         facet.closePath();
         return facet;
-    }
-
-    private static Path2D.Double polygon(double[][] points) {
-        Path2D.Double path = new Path2D.Double();
-        path.moveTo(points[0][0], points[0][1]);
-        for (int i = 1; i < points.length; i++) {
-            path.lineTo(points[i][0], points[i][1]);
-        }
-        path.closePath();
-        return path;
     }
 
     /** A four-pointed glint round {@code x, y}, {@code arm} from its middle to a tip. */
@@ -371,7 +362,7 @@ final class EnemyStateArt {
         g2.translate(burst.x(), burst.y());
         if (top > 0) {
             g2.setColor(EnemyEffects.faded(BeingPainter.mix(ice.color(), Color.WHITE, 0.3), ICE_TOP_ALPHA * top));
-            g2.fill(polygon(inner));
+            g2.fill(FlatShapes.polygon(inner));
         }
         double shown = burst.alpha() * Math.min(1, (1 - apart) * 1.6);
         for (int i = 0; i < IceShape.SIDES; i++) {

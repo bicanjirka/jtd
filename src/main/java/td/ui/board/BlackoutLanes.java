@@ -160,7 +160,7 @@ final class BlackoutLanes {
         double away = Math.hypot(enemy.getX() - sent.from().x(), enemy.getY() - sent.from().y());
         float share = (since - (float) (away / (CELLS_A_TICK * cell))) / TOUCH_TICKS;
         if (share >= 0f && share < 1f) {
-            draws.add(PlacedDraw.of(new BlackoutTouchDraw(sent.arm(), (float) enemy.getX(), (float) enemy.getY(), cell, share),
+            draws.add(PlacedDraw.of(new BlackoutTouchDraw(sent.arm(), (float) enemy.getX(), (float) enemy.getY(), share),
                     (float) enemy.getY()));
         }
     }
@@ -180,6 +180,6 @@ final class BlackoutLanes {
                 }
             }
         }));
-        return PlacedDraw.of(new BlackoutPulseDraw(front.lamp(), cell, glints), (float) front.from().y());
+        return PlacedDraw.of(new BlackoutPulseDraw(front.lamp(), glints), (float) front.from().y());
     }
 }

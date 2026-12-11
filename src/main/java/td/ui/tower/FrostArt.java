@@ -3,7 +3,9 @@ package td.ui.tower;
 import td.ui.being.BeingPainter;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.EffectLooks;
+import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
+import td.ui.paint.Noise;
 import td.ui.paint.Stamps;
 import td.ui.render.BlizzardDraw;
 import td.ui.render.EffectLook;
@@ -112,7 +114,7 @@ final class FrostArt {
         fill(g, ColorAlpha.withAlpha(BeingPainter.mix(PALE, Color.WHITE, 0.6), 170), TOP_LEFT, TOP, TOP_RIGHT, SHOULDER);
         g.setStroke(new BasicStroke(0.045f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.setColor(ColorAlpha.withAlpha(Color.WHITE, 235));
-        g.draw(polygon(FOOT_LEFT, SHOULDER_LEFT, TOP_LEFT, TOP, TOP_RIGHT, SHOULDER_RIGHT, FOOT_RIGHT, FOOT));
+        g.draw(FlatShapes.polygon(FOOT_LEFT, SHOULDER_LEFT, TOP_LEFT, TOP, TOP_RIGHT, SHOULDER_RIGHT, FOOT_RIGHT, FOOT));
         g.setStroke(new BasicStroke(0.03f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         Path2D.Double ridges = line(TOP_LEFT, SHOULDER, FOOT);
         ridges.append(line(SHOULDER, TOP_RIGHT), false);
@@ -136,11 +138,11 @@ final class FrostArt {
     private static void shards(Graphics2D g2, TowerIceDraw ice, int scale) {
         float gone = ice.fallen();
         for (int i = 0; i < SHARDS; i++) {
-            double angle = (i + noise(ice.seed(), i)) * 2 * Math.PI / SHARDS;
+            double angle = (i + Noise.of(ice.seed(), i)) * 2 * Math.PI / SHARDS;
             double out = (0.25 + 0.55 * gone) * scale;
             double x = ice.x() + Math.cos(angle) * out;
             double y = ice.y() + (-0.3 + 0.75 * gone * gone) * scale + Math.sin(angle) * out * 0.7;
-            double size = (0.16 + 0.1 * noise(i, ice.seed())) * scale * (1 - 0.5 * gone);
+            double size = (0.16 + 0.1 * Noise.of(i, ice.seed())) * scale * (1 - 0.5 * gone);
             double lean = angle + 2 * gone;
             Path2D.Double splinter = new Path2D.Double();
             splinter.moveTo(x + Math.cos(lean) * size * 1.5, y + Math.sin(lean) * size * 1.5);
@@ -187,15 +189,15 @@ final class FrostArt {
         double pw = ROOT * scale * by;
         for (int i = 1; i <= BENDS && px < end; i++) {
             double share = Math.min(1, (end - px) / step);
-            double full = i == BENDS ? 0 : (noise(seed, i) * 2 - 1) * BEND * scale;
+            double full = i == BENDS ? 0 : (Noise.of(seed, i) * 2 - 1) * BEND * scale;
             double x = px + step * share;
             double y = py + (full - py) * share;
             double w = x >= end - 0.5 ? 0 : ROOT * scale * by * (1 - 0.75 * x / length);
-            path.append(polygon(new double[] {px, py - pw}, new double[] {x, y - w}, new double[] {x, y + w}, new double[] {px, py + pw}), false);
+            path.append(FlatShapes.polygon(new double[] {px, py - pw}, new double[] {x, y - w}, new double[] {x, y + w}, new double[] {px, py + pw}), false);
             if (by <= 1 && i < BENDS && share >= 1) {
                 double side = i % 2 == 0 ? 1 : -1;
                 double barb = BARB * scale * (1 - 0.5 * x / length);
-                path.append(polygon(new double[] {x - w * 2, y}, new double[] {x + w * 2, y},
+                path.append(FlatShapes.polygon(new double[] {x - w * 2, y}, new double[] {x + w * 2, y},
                         new double[] {x + barb * 0.8, y + side * barb}), false);
             }
             px = x;
@@ -209,10 +211,10 @@ final class FrostArt {
     private static Path2D.Double rime(float x, float y, int seed, int scale, float grown) {
         Path2D.Double path = new Path2D.Double();
         for (int i = 0; i < RIME_SPIKES; i++) {
-            double angle = (i + 0.5 * noise(seed, i + 40)) * 2 * Math.PI / RIME_SPIKES;
+            double angle = (i + 0.5 * Noise.of(seed, i + 40)) * 2 * Math.PI / RIME_SPIKES;
             double out = 0.78 * scale;
-            double in = out - (0.18 + 0.16 * noise(seed, i + 80)) * scale * grown;
-            path.append(polygon(new double[] {x + Math.cos(angle - 0.17) * out, y + Math.sin(angle - 0.17) * out},
+            double in = out - (0.18 + 0.16 * Noise.of(seed, i + 80)) * scale * grown;
+            path.append(FlatShapes.polygon(new double[] {x + Math.cos(angle - 0.17) * out, y + Math.sin(angle - 0.17) * out},
                     new double[] {x + Math.cos(angle) * in, y + Math.sin(angle) * in},
                     new double[] {x + Math.cos(angle + 0.17) * out, y + Math.sin(angle + 0.17) * out}), false);
         }
@@ -271,7 +273,7 @@ final class FrostArt {
 
     /** One flat plane of the sheet, {@code lit} on the whole. */
     private static void plane(Graphics2D g, int index, double lit, double[]... corners) {
-        double tone = Math.clamp(lit + 0.5 * (noise(3, index) - 0.5), 0.0, 1.0);
+        double tone = Math.clamp(lit + 0.5 * (Noise.of(3, index) - 0.5), 0.0, 1.0);
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
         fill(g, ColorAlpha.withAlpha(BeingPainter.mix(DEEP, PALE, tone), 165), corners);
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -280,7 +282,7 @@ final class FrostArt {
     /** Where the sheet's {@code i}th plane bends between its middle and its rim. */
     private static double[] bend(int i, float r) {
         int at = i % PLANES;
-        return at((at + 0.6 * noise(5, at)) * 2 * Math.PI / PLANES, r * (0.36 + 0.26 * noise(9, at)));
+        return at((at + 0.6 * Noise.of(5, at)) * 2 * Math.PI / PLANES, r * (0.36 + 0.26 * Noise.of(9, at)));
     }
 
     private static Path2D.Double sheet(float r) {
@@ -299,7 +301,7 @@ final class FrostArt {
 
     private static double[] corner(int i, float r) {
         int at = i % CORNERS;
-        return at(at * 2 * Math.PI / CORNERS, r * (at % 2 == 0 ? 1 : 0.9 + 0.06 * noise(1, at)));
+        return at(at * 2 * Math.PI / CORNERS, r * (at % 2 == 0 ? 1 : 0.9 + 0.06 * Noise.of(1, at)));
     }
 
     private static double[] at(double angle, double far) {
@@ -311,10 +313,10 @@ final class FrostArt {
         float r = blizzard.radius() * blizzard.front();
         for (int i = 0; i < STREAKS; i++) {
             double out = r * (0.22 + 0.76 * (i + 0.5) / STREAKS);
-            double head = noise(21, i) * 2 * Math.PI + blizzard.seconds() * (2.6 - 1.3 * i / STREAKS);
-            double tail = (0.5 + 0.5 * noise(22, i)) * Math.min(1.4, 2.2 * scale / out);
-            double wide = (0.05 + 0.06 * noise(23, i)) * scale;
-            g2.setColor(ColorAlpha.withAlpha(Color.WHITE, (int) ((110 + 90 * noise(24, i)) * blizzard.strength())));
+            double head = Noise.of(21, i) * 2 * Math.PI + blizzard.seconds() * (2.6 - 1.3 * i / STREAKS);
+            double tail = (0.5 + 0.5 * Noise.of(22, i)) * Math.min(1.4, 2.2 * scale / out);
+            double wide = (0.05 + 0.06 * Noise.of(23, i)) * scale;
+            g2.setColor(ColorAlpha.withAlpha(Color.WHITE, (int) ((110 + 90 * Noise.of(24, i)) * blizzard.strength())));
             g2.fill(streak(blizzard, new double[] {out, head, tail, wide}));
         }
     }
@@ -342,13 +344,7 @@ final class FrostArt {
 
     private static void fill(Graphics2D g, Color color, double[]... corners) {
         g.setColor(color);
-        g.fill(polygon(corners));
-    }
-
-    private static Path2D.Double polygon(double[]... corners) {
-        Path2D.Double path = line(corners);
-        path.closePath();
-        return path;
+        g.fill(FlatShapes.polygon(corners));
     }
 
     private static Path2D.Double line(double[]... corners) {
@@ -358,11 +354,5 @@ final class FrostArt {
             path.lineTo(corners[i][0], corners[i][1]);
         }
         return path;
-    }
-
-    /** A number from 0 to 1 that is always the same for {@code a} and {@code b}. */
-    private static double noise(int a, int b) {
-        double value = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
-        return value - Math.floor(value);
     }
 }

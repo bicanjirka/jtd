@@ -99,7 +99,7 @@ record ImmaculateLotus(BossFight fight, EnemyStatusSpot at, ImmaculateStains sta
                         ring == 0 && i * MENDED_APART % RING < BossFight.tenthsLost(mob)));
             }
         }
-        return new ImmaculateLotusDraw(this.at.x(), footY, mob.cellSize(), petals, this.at.signAlpha(), behind);
+        return new ImmaculateLotusDraw(this.at.x(), footY, petals, this.at.signAlpha(), behind);
     }
 
     private float angle(int ring, int i) {

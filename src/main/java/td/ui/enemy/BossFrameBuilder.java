@@ -12,8 +12,11 @@ import td.ui.render.BossWaveDraw;
 import td.ui.render.EnemyLook;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 /**
  * Describes what a boss's fight shows round it, which an enemy that fights in no phases has none of: its light on the
@@ -38,6 +41,9 @@ final class BossFrameBuilder {
             Map.entry(EnemyLook.REGROWTH, new RegrowthFrameBuilder()),
             Map.entry(EnemyLook.VIGIL, new VigilFrameBuilder()),
             Map.entry(EnemyLook.UNTOUCHABLE, new UntouchableFrameBuilder()));
+
+    /** The bosses of whose own things some stand before them, over the shock on their bodies. */
+    private static final Set<EnemyLook> STAND_OVER_SHOCK = EnumSet.of(EnemyLook.VIGIL, EnemyLook.IMMACULATE);
 
     private static final int WAVE_TICKS = MomentLength.SLOW.ticks();
     /** A moment's second wave leaves this much later. */
@@ -68,6 +74,17 @@ final class BossFrameBuilder {
         this.mob = mob;
         this.look = look;
         this.fight = new BossFight(mob, look, gameTime, (float) interpolationAlpha);
+    }
+
+    /** Whether {@code mob} is not to be seen yet: born of a turn that has yet to break, held by the boss that throws it, or last to rise of many. */
+    static boolean isUnseen(DefinedEnemyMob mob, int gameTime) {
+        return mob.appearance().phase().isUnborn() || ThrownTails.isHeld(mob, gameTime) || HauntingFrameBuilder.hasYetToRise(mob, gameTime);
+    }
+
+    /** How far aside of where it stands {@code mob} is, as it flies there off another body; none once it has landed. */
+    static Optional<Vec2> flight(DefinedEnemyMob mob, float x, float y, int gameTime, float into) {
+        Optional<Vec2> thrown = ThrownTails.flight(mob, x, y, gameTime, into);
+        return thrown.isPresent() ? thrown : SplitBodies.flight(mob, x, y, gameTime, into);
     }
 
     /** How far aside a boss {@code scale} big shakes at {@code seconds}, harder and harder until it breaks into its phase. */
@@ -156,6 +173,16 @@ final class BossFrameBuilder {
 
     private BossBody body() {
         return bodyOf(this.look);
+    }
+
+    /** The looks only a boss wears. */
+    static Set<EnemyLook> bosses() {
+        return BODIES.keySet();
+    }
+
+    /** Whether what a boss of {@code look} has before it stands over the shock on its body. */
+    static boolean standsOverShock(EnemyLook look) {
+        return STAND_OVER_SHOCK.contains(look);
     }
 
     private static BossBody bodyOf(EnemyLook look) {

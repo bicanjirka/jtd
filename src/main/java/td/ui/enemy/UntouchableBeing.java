@@ -4,6 +4,7 @@ import td.ui.being.Being;
 import td.ui.being.BeingSketch;
 import td.ui.being.Bone;
 import td.ui.being.Face;
+import td.ui.paint.BossLooks;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
@@ -11,19 +12,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Skirmisher's boss, the Untouchable: a duellist in a wide hat and a split cape behind a long lit blade. Each phase
+ * A duellist in a wide hat and a split cape behind a long lit blade. Each phase
  * draws more blades: a second in its other hand, then a wheel of them behind it. Hits take the feather off its hat,
  * then the hat, then half its cape.
  */
 final class UntouchableBeing {
 
     private static final Color COAT = new Color(0x6E2344);
-    private static final Color CAPE = new Color(0x93304F);
+    private static final Color CAPE = BossLooks.of(EnemyLook.UNTOUCHABLE).material().dark();
     private static final Color LINING = new Color(0x3A1228);
     private static final Color DARK = new Color(0x1E0A18);
-    private static final Color HAT = new Color(0x4A1830);
-    private static final Color MASK = new Color(0xFBEBF0);
-    private static final Color STEEL = new Color(0xFFE6EE);
+    static final Color HAT = new Color(0x4A1830);
+    static final Color MASK = new Color(0xFBEBF0);
+    static final Color STEEL = new Color(0xFFE6EE);
     /** The blades of its wheel: how far round from straight behind each points. */
     private static final double[] WHEEL = {-1.35, -0.68, 0, 0.68, 1.35};
     private static final double HUB = -0.3;
@@ -40,10 +41,10 @@ final class UntouchableBeing {
         if (pose.death() > 0) {
             return new BeingSketch().shadow(0.05).done();
         }
-        if (UntouchablePoses.isSecond(pose.phase())) {
+        if (UntouchablePoses.isSecond(pose.body())) {
             return UntouchableSecondBeing.drawn(pose);
         }
-        BossPoses worn = BossPoses.numbered(pose.phase());
+        BossPoses worn = BossPoses.numbered(pose.body());
         boolean last = worn.phase() >= 2;
         Color light = BossArt.lightOf(EnemyLook.UNTOUCHABLE, last);
         double step = pose.step();

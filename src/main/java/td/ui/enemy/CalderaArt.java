@@ -1,12 +1,15 @@
 package td.ui.enemy;
 
+import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
 import td.ui.paint.Glows;
+import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.CalderaBossDraw;
 import td.ui.render.CalderaCrustDraw;
 import td.ui.render.CalderaDraw;
 import td.ui.render.CalderaTrailDraw;
+import td.ui.render.EnemyLook;
 import td.util.ThreadConfined;
 
 import java.awt.Color;
@@ -17,13 +20,13 @@ import java.awt.geom.Path2D;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class CalderaArt {
 
-    private static final Color EMBER = new Color(0xB8371C);
-    private static final Color FIRE = new Color(0xFF7A26);
-    private static final Color GOLD = new Color(0xFFC255);
+    static final Color EMBER = new Color(0xB8371C);
+    static final Color FIRE = new Color(0xFF7A26);
+    static final Color GOLD = new Color(0xFFC255);
     private static final Color WHITE_HOT = new Color(0xFFF3CF);
     private static final Color ROCK = new Color(0x3A2E33);
     private static final Color ROCK_LIT = new Color(0x6B5A5E);
-    private static final Color CINDER = new Color(0x3B1A18);
+    private static final Color CINDER = BossLooks.of(EnemyLook.CALDERA).dark();
     private static final Color SMOKE = new Color(0x8A7774);
 
     /** The cracks round it: which way each runs, and how far, as a share of the longest. */
@@ -53,7 +56,7 @@ final class CalderaArt {
     private CalderaArt() {
     }
 
-    static void paintOf(Graphics2D g2, CalderaBossDraw draw) {
+    static void paintOf(Graphics2D g2, CalderaBossDraw draw, int scale, SceneLight light) {
         switch (draw) {
             case CalderaDraw caldera -> paint(g2, caldera);
             case CalderaCrustDraw crust -> CalderaCrustArt.paint(g2, crust);

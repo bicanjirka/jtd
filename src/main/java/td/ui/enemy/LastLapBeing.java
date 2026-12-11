@@ -3,25 +3,26 @@ package td.ui.enemy;
 import td.ui.being.Being;
 import td.ui.being.BeingSketch;
 import td.ui.being.Face;
+import td.ui.paint.BossLooks;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
 import java.util.Map;
 
 /**
- * The Runner's boss, the Last Lap. On its first lap a courier of the host bent forward in its cloak; on its second the
+ * A runner. On its first lap it is hooded and bent forward in its cloak; on its second the
  * cloak is gone and it is all limbs, bent double; on its last it goes on all fours, a black beast with its spine alight.
  */
 final class LastLapBeing {
 
-    private static final Color HOOD = new Color(0xE8D84E);
+    private static final Color HOOD = BossLooks.of(EnemyLook.LAST_LAP).material().lit();
     private static final Color CLOAK = new Color(0xB7A136);
     private static final Color SHADE = new Color(0x8A7826);
     private static final Color FLESH = new Color(0x1F6E76);
     private static final Color DEEP = new Color(0x12444E);
-    private static final Color PITCH = new Color(0x0A1216);
-    private static final Color LIT = new Color(0x2EE6D6);
-    private static final Color HOT = new Color(0xE8FFFB);
+    private static final Color PITCH = BossLooks.of(EnemyLook.LAST_LAP).dark();
+    static final Color LIT = new Color(0x2EE6D6);
+    static final Color HOT = new Color(0xE8FFFB);
     private static final Color EYES = new Color(0xFFF4D4);
 
     private LastLapBeing() {
@@ -36,7 +37,7 @@ final class LastLapBeing {
         if (pose.death() > 0) {
             return new BeingSketch().shadow(0.05).done();
         }
-        return switch (pose.phase()) {
+        return switch (pose.body()) {
             case 0 -> cloaked(pose.step());
             case 1 -> bare(pose.step());
             default -> beast(2 * Math.PI * pose.gait());

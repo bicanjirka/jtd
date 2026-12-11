@@ -1,5 +1,6 @@
 package td.ui.tower;
 
+import td.ui.paint.BossLooks;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.Easing;
 import td.ui.paint.Glows;
@@ -15,20 +16,19 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 
-/** Paints a Beacon put out: dark, a violet thread drawn across its lamp; and the light that wakes it. */
+/** Paints a tower of light put out: dark, a violet thread drawn across its lamp; and the light that wakes it. */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class TowerDarkArt {
 
     private static final Color DARK = new Color(0x050308);
-    private static final Color THREAD = new Color(0xB27CFF);
+    private static final Color THREAD = BossLooks.lamp(0);
     private static final Color LIGHT = new Color(0xFFE9B0);
     private static final double LENS_UP = 0.3;
 
     private TowerDarkArt() {
     }
 
-    static void paint(Graphics2D g2, TowerDarkDraw dark) {
-        double c = dark.cell();
+    static void paint(Graphics2D g2, TowerDarkDraw dark, int c) {
         double y = dark.y() - LENS_UP * c;
         for (int i = 0; i < 2; i++) {
             Glows.paint(g2, dark.x(), y, c * 0.7, DARK, 0.75 * dark.gone());
@@ -46,8 +46,7 @@ final class TowerDarkArt {
         g2.setStroke(stroke);
     }
 
-    static void paint(Graphics2D g2, TowerWakeDraw wake) {
-        double c = wake.cell();
+    static void paint(Graphics2D g2, TowerWakeDraw wake, int c) {
         double toY = wake.y() - LENS_UP * c;
         double headX = wake.fromX() + (wake.x() - wake.fromX()) * wake.run();
         double headY = wake.fromY() + (toY - wake.fromY()) * wake.run();

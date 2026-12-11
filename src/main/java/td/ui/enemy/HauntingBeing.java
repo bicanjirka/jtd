@@ -9,7 +9,7 @@ import java.awt.Color;
 import java.util.Map;
 
 /**
- * The Ghost's boss, the Haunting, and the shades that rise for it: a tall hood and shroud with nobody in them. It comes
+ * A tall hood and shroud with nobody in them, and the small ones that rise for it. It comes
  * closed, then opens on one cold lamp, and goes to its end in strips, the lamp burning through where the cloth is gone.
  */
 final class HauntingBeing {
@@ -28,7 +28,7 @@ final class HauntingBeing {
     }
 
     private static Being drawn(BeingPose pose) {
-        int stage = pose.phase();
+        int stage = pose.body();
         double gone = pose.death();
         double sway = 0.14 * pose.step();
         double up = stage == CLOSED ? 2.3 : 2.75;

@@ -110,7 +110,7 @@ final class RegrowthFrameBuilder implements BossBody {
         float grown = Math.min(MOST_TAILS, (1f - mob.getHealthFraction()) * TENTHS);
         boolean held = mob.hasEffect(EffectKind.FREEZE) || mob.hasEffect(EffectKind.WITHERED);
         return new RegrowthTailsDraw(x, footY, mob.appearance().headingRadians(), own, grown, TAIL_CELLS[phase] * mob.cellSize(),
-                mob.cellSize(), held, lash, gone, seconds, alpha);
+                held, lash, gone, seconds, alpha);
     }
 
     private static int phase(BossFight fight) {

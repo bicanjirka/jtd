@@ -3,7 +3,7 @@ package td.ui.render;
 import java.util.List;
 
 /** A light running along the lanes: the stretches of them that are lit now. */
-public record BlackoutPulseDraw(int lamp, float cell, List<Glint> glints) implements BlackoutBossDraw {
+public record BlackoutPulseDraw(int lamp, List<Glint> glints) implements BlackoutBossDraw {
 
     /**
      * A stretch {@code dx}, {@code dy} long from ({@code x}, {@code y}), {@code strength} lit, 0 to 1; one that
@@ -14,5 +14,10 @@ public record BlackoutPulseDraw(int lamp, float cell, List<Glint> glints) implem
 
     public BlackoutPulseDraw {
         glints = List.copyOf(glints);
+    }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.GROUND;
     }
 }

@@ -214,7 +214,8 @@
             <disallow pkg="td.ui"/>
             <disallow pkg="td.dev"/>
             <disallow pkg="td.tower"/>
-            <file name=".*FrameBuilder" regex="true">
+            <file name=".*FrameBuilder|.*Poses|PoseNumber|Boss(Body|Fight|Wake)|SplitBodies|ThrownTails|UntouchableSeconds|RegrowthCord|Caldera(Crust|Swing)|Immaculate(Stains|Lotus)|BlackoutBeams"
+                  regex="true">
                 <disallow pkg="javax.swing"/>
                 <disallow pkg="java.awt"/>
             </file>
@@ -332,7 +333,7 @@
             <disallow pkg="td.ui"/>
             <disallow pkg="td.dev"/>
             <disallow pkg="javax.swing"/>
-            <file name=".*FrameBuilder|BoardRenderer" regex="true">
+            <file name=".*FrameBuilder|BoardRenderer|BlackoutLanes|BoardDarkClock" regex="true">
                 <disallow pkg="javax.swing"/>
                 <disallow pkg="java.awt"/>
             </file>

@@ -10,20 +10,20 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Golem's boss, the Landslide: golems that lay down on one another and slept until a wood grew on their backs. The
+ * Golems that lay down on one another and slept until a wood grew on their backs. The
  * whole is eight of them, a half four, a quarter two, an eighth one. Hits wake them, their eyes opening a few at a time,
  * shake the wood off them and work them apart; a shield turns their stone pale.
  */
 final class LandslideBeing {
 
-    private static final Color SHADOWED = new Color(0x57534F);
-    private static final Color STONE = new Color(0x7B766D);
+    private static final Color SHADOWED = LandslideArt.SHADE;
+    private static final Color STONE = LandslideArt.STONE;
     private static final Color WORN = new Color(0x98917F);
     private static final Color HARD = new Color(0xD3DCE0);
-    private static final Color MOSS = new Color(0x7DA64A);
-    private static final Color PINE = new Color(0x3E7D4B);
+    private static final Color MOSS = LandslideArt.MOSS;
+    static final Color PINE = new Color(0x3E7D4B);
     private static final Color SHUT = new Color(0x35312E);
-    private static final Color EYE = new Color(0xE4FFB4);
+    static final Color EYE = new Color(0xE4FFB4);
     private static final Color SEAM = new Color(0xB6F07E);
     private static final double HARDENS = 0.62;
     /** How far apart hits have worked the stones ahead and the stones behind, by how far worn it is. */
@@ -70,7 +70,7 @@ final class LandslideBeing {
     }
 
     private static Being drawn(BeingPose pose) {
-        LandslidePoses worn = LandslidePoses.numbered(pose.phase());
+        LandslidePoses worn = LandslidePoses.numbered(pose.body());
         double step = pose.step();
         double gone = pose.death();
         BeingSketch b = new BeingSketch();
@@ -91,7 +91,7 @@ final class LandslideBeing {
             }
         }
         if (worn.size() < 2) {
-            b.crag(0, 0, 0.1, 0.62, 0.85, 0.2, 6, worn.wear() == LandslidePoses.WEARS - 1 && gone == 0 ? SEAM : toned(SHADOWED, worn));
+            b.crag(0, 0, 0.1, 0.62, 0.85, 0.2, 6, worn.wear() == BossPoses.WEARS - 1 && gone == 0 ? SEAM : toned(SHADOWED, worn));
         }
         if (worn.size() > 1) {
             limbBones(bones, step);

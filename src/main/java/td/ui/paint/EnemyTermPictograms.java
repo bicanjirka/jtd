@@ -166,26 +166,14 @@ final class EnemyTermPictograms {
             Map.entry("ability.trailblazer", "=ability.haste_field"),
             Map.entry("ability.wail", "=ability.blinding_burst"),
             Map.entry("ability.cleanse", "=ability.mend"),
-            // Ablution: a lotus on still water
-            Map.entry("ability.ablution", "F M12 2.6C15.2 6.4 15.2 11 12 15.6C8.8 11 8.8 6.4 12 2.6Z M3.4 6.8C7 7.8 9.6 10.6 10.2 15.6C6 14.6 3.4 11.6 3.4 6.8Z M20.6 6.8C17 7.8 14.4 10.6 13.8 15.6C18 14.6 20.6 11.6 20.6 6.8Z ; S M3 18.2C7.4 21.6 16.6 21.6 21 18.2"),
             Map.entry("ability.signal_ahead", "=ability.reinforce"),
             Map.entry("ability.molt", "=ability.shed_skin"),
-            Map.entry("ability.lifeline", "=ability.mend"),
             Map.entry("ability.one_flesh", "=ability.bond"),
             Map.entry("ability.hardening_pool", "=ability.healing_pool"),
             Map.entry("ability.stone_ward", "=ability.stone_skin"),
-            Map.entry("ability.kinstone", "=ability.stone_skin"),
             Map.entry("ability.en_garde", "=effect.en_garde"),
-            // Crossed Blades
-            Map.entry("ability.crossed_blades", "S M4 4L20 20 M20 4L4 20 ; F M2.4 16.2L7.8 21.6L6 22.4L1.6 18Z M21.6 16.2L16.2 21.6L18 22.4L22.4 18Z"),
-            // The Cut: a tower parted by one slash
-            Map.entry("ability.the_cut", "F M6.4 3.4H9.4V5.8H10.8V3.4H13.2V5.8H14.6V3.4H17.6V8.2L6.4 13.6Z M17.6 12.2V20.6H6.4V17.6Z ; S M2.4 18.6L21.6 8.2"),
             Map.entry("ability.dispel", "=ability.recover"),
             Map.entry("ability.martyr", "=ability.aegis"),
-            // Absolution: a flame throwing light off all round
-            Map.entry("ability.absolution", "F M12 5.4C12 5.4 16.4 11 16.4 14A4.4 4.4 0 0 1 7.6 14C7.6 11 12 5.4 12 5.4Z ; T M12 0.8V2.8 M3.4 4.6L5 6.2 M20.6 4.6L19 6.2 M1.6 13H3.8 M20.2 13H22.4 M4.6 20.6L6.4 19 M19.4 20.6L17.6 19"),
-            Map.entry("ability.divine_shield", "=trait.consecrated"),
-            Map.entry("ability.last_prayer", "=effect.kneeling"),
             Map.entry("ability.dropped_parcel", "=ability.ward_mine"),
             Map.entry("ability.downpour", "=ability.healing_pool"),
             Map.entry("ability.alarm_pheromone", "=ability.vengeance"),
@@ -198,10 +186,25 @@ final class EnemyTermPictograms {
             Map.entry("ability.rime", "=ability.ectoplasm"),
             Map.entry("ability.brittle", "=trait.crumble"),
             Map.entry("ability.torpor", "=trait.regeneration"),
+            // The bosses' own, some of which borrow one too
+            // Ablution: a lotus on still water
+            Map.entry("ability.ablution", "F M12 2.6C15.2 6.4 15.2 11 12 15.6C8.8 11 8.8 6.4 12 2.6Z M3.4 6.8C7 7.8 9.6 10.6 10.2 15.6C6 14.6 3.4 11.6 3.4 6.8Z M20.6 6.8C17 7.8 14.4 10.6 13.8 15.6C18 14.6 20.6 11.6 20.6 6.8Z ; S M3 18.2C7.4 21.6 16.6 21.6 21 18.2"),
+            Map.entry("ability.lifeline", "=ability.mend"),
+            Map.entry("ability.kinstone", "=ability.stone_skin"),
+            // Crossed Blades
+            Map.entry("ability.crossed_blades", "S M4 4L20 20 M20 4L4 20 ; F M2.4 16.2L7.8 21.6L6 22.4L1.6 18Z M21.6 16.2L16.2 21.6L18 22.4L22.4 18Z"),
+            // The Cut: a tower parted by one slash
+            Map.entry("ability.the_cut", "F M6.4 3.4H9.4V5.8H10.8V3.4H13.2V5.8H14.6V3.4H17.6V8.2L6.4 13.6Z M17.6 12.2V20.6H6.4V17.6Z ; S M2.4 18.6L21.6 8.2"),
+            // Absolution: a flame throwing light off all round
+            Map.entry("ability.absolution", "F M12 5.4C12 5.4 16.4 11 16.4 14A4.4 4.4 0 0 1 7.6 14C7.6 11 12 5.4 12 5.4Z ; T M12 0.8V2.8 M3.4 4.6L5 6.2 M20.6 4.6L19 6.2 M1.6 13H3.8 M20.2 13H22.4 M4.6 20.6L6.4 19 M19.4 20.6L17.6 19"),
+            Map.entry("ability.divine_shield", "=trait.consecrated"),
+            Map.entry("ability.last_prayer", "=effect.kneeling"),
             // The March: a tolling bell
             Map.entry("ability.march", "F M12 2.6C15.8 2.6 17.6 5.6 17.6 9.4C17.6 13.4 18.6 15 20.4 16.8H3.6C5.4 15 6.4 13.4 6.4 9.4C6.4 5.6 8.2 2.6 12 2.6Z ; F O12 19.6 2"),
             Map.entry("ability.last_mile", "=effect.sprinting"),
+            // Blackout: a lamp struck out
             Map.entry("ability.blackout", "F M9.4 18.4H14.6V21.4H9.4Z M12 2.6C16 2.6 18.6 5.4 18.6 9C18.6 12 16.6 13.6 15.4 16.8H8.6C7.4 13.6 5.4 12 5.4 9C5.4 5.4 8 2.6 12 2.6Z ; S M2.6 3.4L21.4 20.6"),
+            // Signals: a mast of lamps
             Map.entry("ability.signals", "S M12 6.4V21.6 M6.4 6.4H17.6 M8.2 21.6L12 14L15.8 21.6 ; F O4.6 6.4 2.8 ; F O19.4 6.4 2.8 ; F O12 4.4 2.8"),
             Map.entry("ability.bereft", "=effect.dazed"),
             Map.entry("ability.bedrock", "=ability.stone_skin"),

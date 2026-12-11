@@ -1,8 +1,12 @@
 package td.ui.enemy;
 
 import td.ui.being.BeingPainter;
+import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
+import td.ui.paint.Noise;
+import td.ui.paint.SceneLight;
 import td.ui.render.BlackoutArmDraw;
 import td.ui.render.BlackoutBeamDraw;
 import td.ui.render.BlackoutBossDraw;
@@ -12,6 +16,7 @@ import td.ui.render.BlackoutPulseDraw;
 import td.ui.render.BlackoutShieldDraw;
 import td.ui.render.BlackoutTouchDraw;
 import td.ui.render.BlackoutWreckDraw;
+import td.ui.render.EnemyLook;
 import td.util.ThreadConfined;
 
 import java.awt.BasicStroke;
@@ -22,19 +27,15 @@ import java.awt.RadialGradientPaint;
 import java.awt.Stroke;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
-import java.util.stream.IntStream;
 
 /** Paints what the Blackout has round it: its arms and their lamps, the light they send along the lanes, its wreck. */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class BlackoutArt {
 
-    /** The lamps', in the order the arms signal, and the host's own light. */
-    private static final Color[] LIGHTS = IntStream.rangeClosed(0, BlackoutBossDraw.HOST_LIGHT).mapToObj(BlackoutBossDraw::colorOf)
-            .map(light -> new Color(light.r(), light.g(), light.b())).toArray(Color[]::new);
     private static final Color IRON = new Color(0x565082);
     private static final Color IRON_LIT = new Color(0x968DC4);
     private static final Color IRON_DARK = new Color(0x2A2640);
-    private static final Color GLASS = new Color(0x17131F);
+    private static final Color GLASS = BossLooks.of(EnemyLook.BLACKOUT).dark();
     /** A lantern's radius, in cells. */
     private static final double LAMP = 0.25;
     /** Half as wide a beam is as it is long, and how strong it is on the ground and over what stands there. */
@@ -45,25 +46,29 @@ final class BlackoutArt {
     private static final int WRECK_BLOCKS = 5;
     private static final int SIDES = 8;
 
+    /** Where a lantern hangs and how large it is. */
+    private record Lantern(double x, double y, double radius) {
+    }
+
     private BlackoutArt() {
     }
 
-    static void paintOf(Graphics2D g2, BlackoutBossDraw draw) {
+    static void paintOf(Graphics2D g2, BlackoutBossDraw draw, int scale, SceneLight light) {
         switch (draw) {
             case BlackoutArmDraw arm -> paint(g2, arm);
             case BlackoutBeamDraw beam -> paint(g2, beam);
-            case BlackoutLostArmDraw arm -> paint(g2, arm);
-            case BlackoutLightDraw light -> paint(g2, light);
-            case BlackoutPulseDraw pulse -> paint(g2, pulse);
-            case BlackoutShieldDraw shield -> paint(g2, shield);
-            case BlackoutTouchDraw touch -> paint(g2, touch);
-            case BlackoutWreckDraw wreck -> paint(g2, wreck);
+            case BlackoutLostArmDraw arm -> paint(g2, arm, scale);
+            case BlackoutLightDraw pool -> paint(g2, pool);
+            case BlackoutPulseDraw pulse -> paint(g2, pulse, scale);
+            case BlackoutShieldDraw shield -> paint(g2, shield, scale);
+            case BlackoutTouchDraw touch -> paint(g2, touch, scale);
+            case BlackoutWreckDraw wreck -> paint(g2, wreck, scale);
         }
     }
 
     private static void paint(Graphics2D g2, BlackoutLightDraw light) {
-        Glows.paint(g2, light.x(), light.y(), light.radius(), LIGHTS[light.lamp()], light.strength() * 0.5);
-        Glows.paint(g2, light.x(), light.y(), light.radius() * 0.45, LIGHTS[light.lamp()], light.strength() * 0.5);
+        Glows.paint(g2, light.x(), light.y(), light.radius(), BossLooks.lamp(light.lamp()), light.strength() * 0.5);
+        Glows.paint(g2, light.x(), light.y(), light.radius() * 0.45, BossLooks.lamp(light.lamp()), light.strength() * 0.5);
     }
 
     /** A flat wedge of light, fading out along its way, a brighter one down its middle. */
@@ -72,7 +77,7 @@ final class BlackoutArt {
         if (strength <= 0.01 || beam.reach() < 2) {
             return;
         }
-        Color light = LIGHTS[beam.lamp()];
+        Color light = BossLooks.lamp(beam.lamp());
         Paint paint = g2.getPaint();
         g2.setPaint(new RadialGradientPaint(beam.x(), beam.y(), beam.reach(), BEAM_FADES, new Color[] {
             EnemyEffects.faded(light, strength), EnemyEffects.faded(light, strength * 0.45), EnemyEffects.faded(light, 0)}));
@@ -88,7 +93,7 @@ final class BlackoutArt {
         double far = beam.reach() * spread;
         double endX = beam.x() + alongX * beam.reach();
         double endY = beam.y() + alongY * beam.reach();
-        return BossShapes.polygon(new double[] {beam.x() - alongY * near, beam.y() + alongX * near},
+        return FlatShapes.polygon(new double[] {beam.x() - alongY * near, beam.y() + alongX * near},
                 new double[] {beam.x() + alongY * near, beam.y() - alongX * near},
                 new double[] {endX + alongY * far, endY - alongX * far}, new double[] {endX - alongY * far, endY + alongX * far});
     }
@@ -102,9 +107,9 @@ final class BlackoutArt {
         g2.setColor(EnemyEffects.faded(IRON_LIT, arm.alpha()));
         g2.fill(lens(arm.elbowX(), arm.elbowY(), 0.14 * c, SIDES));
         g2.fill(lens(arm.x(), arm.y(), 0.19 * c, SIDES));
-        lantern(g2, arm.lamp(), new double[] {handX, handY, LAMP * c}, arm.lit(), arm.flare(), arm.alpha());
+        lantern(g2, arm.lamp(), new Lantern(handX, handY, LAMP * c), arm.lit(), arm.flare(), arm.alpha());
         if (arm.sparks() < 1f) {
-            sparks(g2, handX, handY, c, arm.sparks(), LIGHTS[arm.lamp()]);
+            sparks(g2, handX, handY, c, arm.sparks(), BossLooks.lamp(arm.lamp()));
         }
     }
 
@@ -127,20 +132,20 @@ final class BlackoutArt {
         double[] middle0 = {x0 + nx * wide0 * 0.4, y0 + ny * wide0 * 0.4};
         double[] middle1 = {x1 + nx * wide1 * 0.4, y1 + ny * wide1 * 0.4};
         g2.setColor(EnemyEffects.faded(iron, alpha));
-        g2.fill(BossShapes.polygon(upper0, upper1, new double[] {x1 - nx * wide1, y1 - ny * wide1}, new double[] {x0 - nx * wide0, y0 - ny * wide0}));
+        g2.fill(FlatShapes.polygon(upper0, upper1, new double[] {x1 - nx * wide1, y1 - ny * wide1}, new double[] {x0 - nx * wide0, y0 - ny * wide0}));
         g2.setColor(EnemyEffects.faded(BeingPainter.mix(iron, Color.WHITE, 0.35), alpha));
-        g2.fill(BossShapes.polygon(upper0, upper1, middle1, middle0));
+        g2.fill(FlatShapes.polygon(upper0, upper1, middle1, middle0));
     }
 
     /**
-     * A lantern {@code at} its middle and radius: panes between a roof and a foot, its shutters drawn over them as far
+     * A lantern: panes between a roof and a foot, its shutters drawn over them as far
      * as it is not lit.
      */
-    private static void lantern(Graphics2D g2, int lamp, double[] at, double lit, double flare, double alpha) {
-        double x = at[0];
-        double y = at[1];
-        double r = at[2];
-        Color light = LIGHTS[lamp];
+    private static void lantern(Graphics2D g2, int lamp, Lantern at, double lit, double flare, double alpha) {
+        double x = at.x();
+        double y = at.y();
+        double r = at.radius();
+        Color light = BossLooks.lamp(lamp);
         double shines = Math.min(1, 0.45 + 0.55 * lit + flare);
         Glows.paint(g2, x, y, r * (3 + 2.4 * lit + 4 * flare), light, (0.2 + 0.5 * lit + 0.3 * flare) * alpha);
         g2.setColor(EnemyEffects.faded(BeingPainter.mix(GLASS, light, shines), alpha));
@@ -152,7 +157,7 @@ final class BlackoutArt {
         g2.fill(box(x, y, r * 0.88, r * 0.86, -r, -r + shut));
         g2.fill(box(x, y, r * 0.78, r * 0.74, r - shut, r));
         for (int side = -1; side <= 1; side += 2) {
-            g2.fill(BossShapes.polygon(new double[] {x + side * r * 0.95, y - r}, new double[] {x + side * r * 0.72, y - r},
+            g2.fill(FlatShapes.polygon(new double[] {x + side * r * 0.95, y - r}, new double[] {x + side * r * 0.72, y - r},
                     new double[] {x + side * r * 0.58, y + r}, new double[] {x + side * r * 0.8, y + r}));
         }
         g2.fill(box(x, y, r * 0.95, r * 1.05, r, r * 1.35));
@@ -164,7 +169,7 @@ final class BlackoutArt {
 
     /** A box round ({@code x}, {@code y}) from {@code top} to {@code foot} of it, half as wide there as told. */
     private static Path2D.Double box(double x, double y, double wideTop, double wideFoot, double top, double foot) {
-        return BossShapes.polygon(new double[] {x - wideTop, y + top}, new double[] {x + wideTop, y + top},
+        return FlatShapes.polygon(new double[] {x - wideTop, y + top}, new double[] {x + wideTop, y + top},
                 new double[] {x + wideFoot, y + foot}, new double[] {x - wideFoot, y + foot});
     }
 
@@ -174,17 +179,17 @@ final class BlackoutArt {
             double angle = (i + 0.5) * EnemyEffects.TAU / sides;
             corners[i] = new double[] {x + Math.cos(angle) * r, y + Math.sin(angle) * r};
         }
-        return BossShapes.polygon(corners);
+        return FlatShapes.polygon(corners);
     }
 
     private static Path2D.Double diamond(double x, double y, double r) {
-        return BossShapes.polygon(new double[] {x, y - r}, new double[] {x + r, y}, new double[] {x, y + r}, new double[] {x - r, y});
+        return FlatShapes.polygon(new double[] {x, y - r}, new double[] {x + r, y}, new double[] {x, y + r}, new double[] {x - r, y});
     }
 
     private static void sparks(Graphics2D g2, double x, double y, double cell, double share, Color light) {
         for (int i = 0; i < 9; i++) {
-            double angle = -Math.PI / 2 + (BossShapes.noise(i) - 0.5) * 3.6;
-            double out = cell * (0.25 + 0.8 * BossShapes.noise(i + 20)) * Easing.out(share);
+            double angle = -Math.PI / 2 + (Noise.of(i) - 0.5) * 3.6;
+            double out = cell * (0.25 + 0.8 * Noise.of(i + 20)) * Easing.out(share);
             double sx = x + Math.cos(angle) * out;
             double sy = y + Math.sin(angle) * out + cell * 1.1 * share * share;
             g2.setColor(EnemyEffects.faded(i % 2 == 0 ? Color.WHITE : light, 1 - share));
@@ -192,27 +197,25 @@ final class BlackoutArt {
         }
     }
 
-    private static void paint(Graphics2D g2, BlackoutLostArmDraw arm) {
+    private static void paint(Graphics2D g2, BlackoutLostArmDraw arm, int c) {
         int side = arm.lamp() < BlackoutBossDraw.LAMPS / 2 ? -1 : 1;
-        double c = arm.cell();
         double turn = side * (arm.fall() < 1f ? 1.2 + 5 * (1 - arm.fall()) : 1.2) + arm.lamp();
         double dx = Math.cos(turn) * 0.5 * c;
         double dy = Math.sin(turn) * 0.5 * c * 0.7;
         double breath = 0.75 + 0.1 * Math.sin(arm.seconds() * 2 + arm.lamp());
         double x = arm.x();
         double y = arm.y();
-        Glows.paint(g2, x + dx, y + dy, c * 1.5, LIGHTS[arm.lamp()], 0.4 * breath);
+        Glows.paint(g2, x + dx, y + dy, c * 1.5, BossLooks.lamp(arm.lamp()), 0.4 * breath);
         bar(g2, x - dx, y - dy, x, y, 0.26 * c, 0.2 * c, 1);
         bar(g2, x, y, x + dx, y + dy, 0.2 * c, 0.13 * c, 1);
         g2.setColor(IRON_LIT);
         g2.fill(lens(x, y, 0.13 * c, SIDES));
-        lantern(g2, arm.lamp(), new double[] {x + dx, y + dy, LAMP * c}, 0.7 * breath, 0, 1);
+        lantern(g2, arm.lamp(), new Lantern(x + dx, y + dy, LAMP * c), 0.7 * breath, 0, 1);
     }
 
     /** A line of light on the lane, between its own marks' flare. */
-    private static void paint(Graphics2D g2, BlackoutPulseDraw pulse) {
-        double c = pulse.cell();
-        Color light = LIGHTS[pulse.lamp()];
+    private static void paint(Graphics2D g2, BlackoutPulseDraw pulse, int c) {
+        Color light = BossLooks.lamp(pulse.lamp());
         for (BlackoutPulseDraw.Glint glint : pulse.glints()) {
             if (glint.glows()) {
                 Glows.paint(g2, glint.x(), glint.y(), c * 0.9, light, 0.5 * glint.strength());
@@ -229,31 +232,30 @@ final class BlackoutArt {
     }
 
     /** The shield on it, a pane of its third lamp's light standing behind it. */
-    private static void paint(Graphics2D g2, BlackoutShieldDraw shield) {
+    private static void paint(Graphics2D g2, BlackoutShieldDraw shield, int scale) {
         double h = shield.height();
         double w = h * 0.42;
-        Path2D.Double pane = BossShapes.polygon(new double[] {shield.x() - w, shield.y() - h * 0.86}, new double[] {shield.x(), shield.y() - h},
+        Path2D.Double pane = FlatShapes.polygon(new double[] {shield.x() - w, shield.y() - h * 0.86}, new double[] {shield.x(), shield.y() - h},
                 new double[] {shield.x() + w, shield.y() - h * 0.86}, new double[] {shield.x() + w, shield.y() - h * 0.4},
                 new double[] {shield.x(), shield.y() + h * 0.08}, new double[] {shield.x() - w, shield.y() - h * 0.4});
-        Path2D.Double half = BossShapes.polygon(new double[] {shield.x() - w, shield.y() - h * 0.86}, new double[] {shield.x(), shield.y() - h},
+        Path2D.Double half = FlatShapes.polygon(new double[] {shield.x() - w, shield.y() - h * 0.86}, new double[] {shield.x(), shield.y() - h},
                 new double[] {shield.x(), shield.y() + h * 0.08}, new double[] {shield.x() - w, shield.y() - h * 0.4});
-        Color light = LIGHTS[2];
+        Color light = BossLooks.lamp(2);
         g2.setColor(EnemyEffects.faded(light, (0.1 + 0.4 * shield.flash()) * shield.strength()));
         g2.fill(pane);
         g2.fill(half);
         Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(1.4f));
+        g2.setStroke(new BasicStroke(0.04375f * scale));
         g2.setColor(EnemyEffects.faded(light, 0.75 * shield.strength()));
         g2.draw(pane);
         g2.setStroke(stroke);
     }
 
-    private static void paint(Graphics2D g2, BlackoutTouchDraw touch) {
-        double c = touch.cell();
+    private static void paint(Graphics2D g2, BlackoutTouchDraw touch, int c) {
         double t = touch.share();
         double y = touch.y() - c * (0.15 + 0.5 * Easing.out(t));
         double fade = 1 - Easing.inOut(0.5, 1, t);
-        Color light = LIGHTS[touch.lamp()];
+        Color light = BossLooks.lamp(touch.lamp());
         Glows.paint(g2, touch.x(), touch.y(), c * 0.8, light, 0.5 * (1 - t));
         g2.setColor(EnemyEffects.faded(IRON_DARK, 0.8 * fade));
         g2.fill(lens(touch.x(), y, c * 0.15, 4));
@@ -262,8 +264,7 @@ final class BlackoutArt {
     }
 
     /** The tower, breaking where its arms were and falling over; its last lamp bursts as it strikes the ground. */
-    private static void paint(Graphics2D g2, BlackoutWreckDraw wreck) {
-        double c = wreck.cell();
+    private static void paint(Graphics2D g2, BlackoutWreckDraw wreck, int c) {
         double t = wreck.fallen();
         double low = Math.PI / 2 - (Math.PI / 2 + 0.12) * t * t;
         double high = low - 0.7 * Math.sin(t * Math.PI) - 0.16 * t;
@@ -282,19 +283,19 @@ final class BlackoutArt {
         double tipX = x + wreck.side() * Math.cos(high) * 0.3 * c;
         double tipY = y - Math.sin(high) * 0.3 * c;
         int last = BlackoutBossDraw.LAMPS - 1;
-        lantern(g2, last, new double[] {tipX, tipY, LAMP * 1.3 * c}, t < 1 ? 0.6 + 0.4 * t : 0, t < 1 ? t * t : 0, 1);
+        lantern(g2, last, new Lantern(tipX, tipY, LAMP * 1.3 * c), t < 1 ? 0.6 + 0.4 * t : 0, t < 1 ? t * t : 0, 1);
         if (t < 1) {
             return;
         }
         double burst = wreck.burst();
         if (burst < 1) {
-            Glows.paint(g2, tipX, tipY, c * (1 + 4 * Easing.out(burst)), LIGHTS[last], 0.9 * (1 - burst) * (1 - burst));
+            Glows.paint(g2, tipX, tipY, c * (1 + 4 * Easing.out(burst)), BossLooks.lamp(last), 0.9 * (1 - burst) * (1 - burst));
             Glows.paint(g2, tipX, tipY, c * (0.6 + 1.4 * Easing.out(burst)), Color.WHITE, Math.max(0, 0.9 - burst * 3));
             for (int i = 0; i < 14; i++) {
-                double angle = EnemyEffects.TAU * (i + BossShapes.noise(i)) / 14;
-                double out = c * (0.8 + 2.4 * BossShapes.noise(i + 7)) * Easing.out(burst);
-                g2.setColor(EnemyEffects.faded(i % 3 == 0 ? Color.WHITE : LIGHTS[last], 1 - burst));
-                g2.fill(BossShapes.sliver(tipX + Math.cos(angle) * out * 0.6, tipY + Math.sin(angle) * out * 0.45,
+                double angle = EnemyEffects.TAU * (i + Noise.of(i)) / 14;
+                double out = c * (0.8 + 2.4 * Noise.of(i + 7)) * Easing.out(burst);
+                g2.setColor(EnemyEffects.faded(i % 3 == 0 ? Color.WHITE : BossLooks.lamp(last), 1 - burst));
+                g2.fill(FlatShapes.sliver(tipX + Math.cos(angle) * out * 0.6, tipY + Math.sin(angle) * out * 0.45,
                         tipX + Math.cos(angle) * out, tipY + Math.sin(angle) * out * 0.75, c * 0.13 * (1 - burst)));
             }
         }

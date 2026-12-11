@@ -1,6 +1,9 @@
 package td.ui.enemy;
 
 import td.ui.paint.Easing;
+import td.ui.paint.KeptPictures;
+import td.ui.paint.Noise;
+import td.ui.paint.StillPicture;
 import td.ui.render.LandslideLandDraw;
 import td.ui.render.LandslideLandDraw.Rise;
 import td.util.ThreadConfined;
@@ -10,6 +13,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Stroke;
 import java.awt.geom.Path2D;
+import java.awt.geom.Rectangle2D;
 import java.util.Arrays;
 
 /**
@@ -25,7 +29,7 @@ final class LandslideLandArt {
     private static final Color LINE = new Color(0x9CC46A);
     private static final double FILL_ALPHA = 0.46;
     private static final double LINE_ALPHA = 0.36;
-    private static final Stroke EDGE = new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL);
+    private static final float EDGE_CELLS = 0.03125f;
     /** How far apart its height is taken, in cells. */
     private static final double APART_CELLS = 0.42;
     /** How far apart the hills stand, how far off its place one may be, and how wide and high the least and the greatest are. */
@@ -37,16 +41,23 @@ final class LandslideLandArt {
     private static final double WHOLE = 0.3;
     private static final double HIGHEST = 1.5;
 
+    private static final KeptPictures.Part<StillPicture> KEPT = KeptPictures.Part.of(_ -> new StillPicture());
+
     private LandslideLandArt() {
     }
 
-    static void paint(Graphics2D g2, LandslideLandDraw land) {
+    static void paint(Graphics2D g2, LandslideLandDraw land, int scale) {
         if (land.rises().isEmpty()) {
             return;
         }
-        Heights heights = Heights.of(land);
+        Rectangle2D board = new Rectangle2D.Double(0, 0, land.width(), land.height());
+        KeptPictures.current().part(KEPT).paint(g2, land, board, g -> draw(g, land, scale));
+    }
+
+    private static void draw(Graphics2D g2, LandslideLandDraw land, int scale) {
+        Heights heights = Heights.of(land, scale);
         Stroke before = g2.getStroke();
-        g2.setStroke(EDGE);
+        g2.setStroke(new BasicStroke(EDGE_CELLS * scale, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL));
         Path2D.Double lines = new Path2D.Double();
         for (int i = 0; i < STEPS.length; i++) {
             Path2D.Double step = heights.above(STEPS[i]);
@@ -65,9 +76,9 @@ final class LandslideLandArt {
      */
     private record Heights(double x, double y, double apart, int across, double[] high) {
 
-        static Heights of(LandslideLandDraw land) {
-            double apart = APART_CELLS * land.cell();
-            double spills = HILL_WIDE[1] * land.cell();
+        static Heights of(LandslideLandDraw land, int scale) {
+            double apart = APART_CELLS * scale;
+            double spills = HILL_WIDE[1] * scale;
             double left = Double.MAX_VALUE;
             double top = Double.MAX_VALUE;
             double right = -Double.MAX_VALUE;
@@ -88,26 +99,25 @@ final class LandslideLandArt {
             int across = (int) Math.ceil((right - x) / apart) + 3;
             int down = (int) Math.ceil((bottom - y) / apart) + 3;
             Heights heights = new Heights(x, y, apart, across, new double[across * down]);
-            double hills = HILLS_CELLS * land.cell();
+            double hills = HILLS_CELLS * scale;
             for (int j = (int) Math.floor((y - spills) / hills); j * hills < y + down * apart + spills; j++) {
                 for (int i = (int) Math.floor((x - spills) / hills); i * hills < x + across * apart + spills; i++) {
-                    heights.raise(land, i, j);
+                    heights.raise(land, i, j, scale);
                 }
             }
             for (int i = 0; i < heights.high.length; i++) {
                 if (heights.high[i] > 0) {
-                    heights.high[i] *= ground((x + i % across * apart) / land.cell(), (y + i / across * apart) / land.cell());
+                    heights.high[i] *= ground((x + i % across * apart) / scale, (y + i / across * apart) / scale);
                 }
             }
             return heights;
         }
 
         /** Adds the board's hill number {@code i, j}, as high as the bodies near it raise it. */
-        private void raise(LandslideLandDraw land, int i, int j) {
+        private void raise(LandslideLandDraw land, int i, int j, int cell) {
             int seed = i * 53 + j * 197;
-            double cell = land.cell();
-            double hx = (i * HILLS_CELLS + (BossShapes.noise(seed) - 0.5) * 2 * ASTRAY_CELLS) * cell;
-            double hy = (j * HILLS_CELLS + (BossShapes.noise(seed + 1) - 0.5) * 2 * ASTRAY_CELLS) * cell;
+            double hx = (i * HILLS_CELLS + (Noise.of(seed) - 0.5) * 2 * ASTRAY_CELLS) * cell;
+            double hy = (j * HILLS_CELLS + (Noise.of(seed + 1) - 0.5) * 2 * ASTRAY_CELLS) * cell;
             double raised = 0;
             for (Rise rise : land.rises()) {
                 raised += rise.height() * (1 - Easing.inOut(WHOLE, 1, Math.hypot(hx - rise.x(), hy - rise.y()) / rise.reach()));
@@ -115,8 +125,8 @@ final class LandslideLandArt {
             if (raised <= 0) {
                 return;
             }
-            double wide = cell * (HILL_WIDE[0] + (HILL_WIDE[1] - HILL_WIDE[0]) * BossShapes.noise(seed + 2));
-            double tall = Math.min(HIGHEST, raised) * (HILL_HIGH[0] + (HILL_HIGH[1] - HILL_HIGH[0]) * BossShapes.noise(seed + 3));
+            double wide = cell * (HILL_WIDE[0] + (HILL_WIDE[1] - HILL_WIDE[0]) * Noise.of(seed + 2));
+            double tall = Math.min(HIGHEST, raised) * (HILL_HIGH[0] + (HILL_HIGH[1] - HILL_HIGH[0]) * Noise.of(seed + 3));
             int down = this.high.length / this.across;
             for (int row = Math.max(1, (int) ((hy - wide - this.y) / this.apart)); row < Math.min(down - 1, (hy + wide - this.y) / this.apart + 1); row++) {
                 for (int at = Math.max(1, (int) ((hx - wide - this.x) / this.apart)); at < Math.min(this.across - 1, (hx + wide - this.x) / this.apart + 1); at++) {

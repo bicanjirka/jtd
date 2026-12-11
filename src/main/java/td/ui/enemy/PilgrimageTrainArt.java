@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import td.path.Vec2;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
 import td.ui.render.PilgrimageTrainDraw;
 import td.util.ThreadConfined;
 
@@ -18,9 +19,9 @@ final class PilgrimageTrainArt {
 
     /** The folds, each tone from one seam to the next, the seams across the train from -1 to 1. */
     private static final double[] SEAMS = {-1, -0.42, 0.38, 1};
-    private static final Color[] FOLDS = {new Color(0x184B66), new Color(0x2A7F98), new Color(0x1E5F7C)};
+    private static final Color[] FOLDS = {PilgrimageArt.HOOD_DARK, PilgrimageArt.HOOD_SHADE, new Color(0x1E5F7C)};
     private static final Color[] OLD_FOLDS = {new Color(0x15394F), new Color(0x1F5A70), new Color(0x184758)};
-    private static final Color TRIM = new Color(0xE8B854);
+    private static final Color TRIM = PilgrimageBeing.BELL;
     private static final Color LAMP = new Color(0xFFE9AE);
     private static final Color LAMP_GLOW = new Color(0xFFBE55);
     private static final Color DEAD_LAMP = new Color(0x0C2233);
@@ -40,7 +41,7 @@ final class PilgrimageTrainArt {
         }
     }
 
-    static void paint(Graphics2D g2, PilgrimageTrainDraw train) {
+    static void paint(Graphics2D g2, PilgrimageTrainDraw train, int scale) {
         if (train.course().size() < 2) {
             return;
         }
@@ -48,7 +49,7 @@ final class PilgrimageTrainArt {
         int bands = (train.lamps() + PilgrimagePoses.LAMPS_A_BAND - 1) / PilgrimagePoses.LAMPS_A_BAND;
         int last = Math.min(ribs.length - 1, bands * STEPS_A_BAND);
         if (train.lost() < 1f && train.lamps() % PilgrimagePoses.LAMPS_A_BAND == 0 && last < ribs.length - 1) {
-            tear(g2, train, ribs, last);
+            tear(g2, train, ribs, last, scale);
         }
         for (int band = 0; band * STEPS_A_BAND < last; band++) {
             int from = band * STEPS_A_BAND;
@@ -56,7 +57,7 @@ final class PilgrimageTrainArt {
             cloth(g2, ribs, from, to, band % 2 == 0 ? FOLDS : OLD_FOLDS, train.alpha());
         }
         if (last > 0) {
-            trim(g2, train, ribs, last);
+            trim(g2, train, ribs, last, scale);
             lamps(g2, train, ribs);
         }
     }
@@ -103,9 +104,9 @@ final class PilgrimageTrainArt {
         return strip;
     }
 
-    private static void trim(Graphics2D g2, PilgrimageTrainDraw train, Rib[] ribs, int last) {
+    private static void trim(Graphics2D g2, PilgrimageTrainDraw train, Rib[] ribs, int last, int scale) {
         Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(Math.max(1f, train.width() * 0.05f), BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
+        g2.setStroke(new BasicStroke(Math.max(0.03125f * scale, train.width() * 0.05f), BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(TRIM, (0.35 + 0.6 * train.lit()) * train.alpha()));
         Path2D.Double edge = new Path2D.Double();
         for (int i = 0; i <= last; i++) {
@@ -169,13 +170,13 @@ final class PilgrimageTrainArt {
         double reach = train.width() * (0.2 + 0.75 * Easing.out(t));
         for (int i = 0; i < 4; i++) {
             double a = Math.PI / 4 * (2 * i + 1) + t;
-            g2.fill(BossShapes.sliver(x + Math.cos(a) * reach * t, y + Math.sin(a) * reach * t, x + Math.cos(a) * reach, y + Math.sin(a) * reach,
+            g2.fill(FlatShapes.sliver(x + Math.cos(a) * reach * t, y + Math.sin(a) * reach * t, x + Math.cos(a) * reach, y + Math.sin(a) * reach,
                     train.width() * 0.09));
         }
     }
 
     /** The band whose lamps are all out is torn off: it blows away in strips. */
-    private static void tear(Graphics2D g2, PilgrimageTrainDraw train, Rib[] ribs, int from) {
+    private static void tear(Graphics2D g2, PilgrimageTrainDraw train, Rib[] ribs, int from, int scale) {
         double t = train.lost();
         double alpha = (1 - t) * train.alpha();
         int to = Math.min(ribs.length - 1, from + STEPS_A_BAND);
@@ -188,12 +189,12 @@ final class PilgrimageTrainArt {
             g2.translate(-aside, up);
         }
         Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke((float) (train.width() * 0.16 * (1 - t)) + 0.5f));
+        g2.setStroke(new BasicStroke((float) (train.width() * 0.16 * (1 - t)) + 0.015625f * scale));
         g2.setColor(EnemyEffects.faded(Color.WHITE, alpha));
         Path2D.Double rip = new Path2D.Double();
         for (int i = 0; i <= 6; i++) {
             double[] p = ribs[from].at(-1.2 + 2.4 * i / 6);
-            to(rip, new double[] {p[0] + (i % 2 == 0 ? 3 : -3), p[1]}, i == 0);
+            to(rip, new double[] {p[0] + (i % 2 == 0 ? 0.09375 : -0.09375) * scale, p[1]}, i == 0);
         }
         g2.draw(rip);
         g2.setStroke(stroke);

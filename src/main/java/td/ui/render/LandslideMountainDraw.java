@@ -11,5 +11,9 @@ import java.util.List;
  * @param built how much of it stands, 0 to 1
  * @param burst how far it has flown apart since, 0 to 1
  */
-public record LandslideMountainDraw(List<Vec2> from, float x, float y, float cell, float built, float burst) implements LandslideBossDraw {
+public record LandslideMountainDraw(List<Vec2> from, float x, float y, float built, float burst) implements LandslideBossDraw {
+    @Override
+    public DrawHeight drawHeight() {
+        return DrawHeight.LOW_AIR;
+    }
 }

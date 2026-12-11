@@ -2,6 +2,8 @@ package td.ui.enemy;
 
 import td.ui.being.BeingPainter;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
+import td.ui.paint.Noise;
 import td.ui.render.VigilPanesDraw;
 import td.util.ThreadConfined;
 
@@ -25,12 +27,13 @@ final class VigilPanesArt {
 
     static void paint(Graphics2D g2, VigilPanesDraw panes) {
         Stroke stroke = g2.getStroke();
+        PaneRing ring = new PaneRing(new PaneRing.Ground(panes.x(), panes.y(), panes.ring(), VigilArt.TILT), panes.turn(), VigilArt.SIX);
         // The ones nearest the eye last.
         for (int pass = 0; pass < 2; pass++) {
             for (int i = 0; i < VigilArt.SIX; i++) {
-                double depth = Math.sin(panes.turn() + (i + 0.5) * VigilArt.SIXTH);
-                if (depth < 0 == panes.behind() && Math.abs(depth) < 0.7 == (pass == 0 != panes.behind())) {
-                    pane(g2, panes, new Pane(panes, i), i);
+                double depth = Math.sin(ring.bearing(i));
+                if (ring.isBehind(i) == panes.behind() && Math.abs(depth) < 0.7 == (pass == 0 != panes.behind())) {
+                    pane(g2, panes, Pane.of(panes, ring, i), i);
                 }
             }
         }
@@ -39,15 +42,15 @@ final class VigilPanesArt {
 
     private static void pane(Graphics2D g2, VigilPanesDraw panes, Pane pane, int i) {
         double alpha = panes.alpha() * (1 - panes.fallen() * panes.fallen());
-        double facing = 0.5 - 0.5 * Math.cos(panes.turn() + (i + 0.5) * VigilArt.SIXTH);
+        double facing = pane.on().ring().lit(i);
         Color glass = BeingPainter.mix(BeingPainter.mix(VigilArt.light(), COLD, facing), Color.WHITE, 0.6 * panes.flash());
-        Path2D.Double outline = BossShapes.polygon(pane.at(0, 0), pane.at(0, SHOULDER), pane.at(0.5, 1), pane.at(1, SHOULDER), pane.at(1, 0));
+        Path2D.Double outline = FlatShapes.polygon(pane.at(0, 0), pane.at(0, SHOULDER), pane.at(0.5, 1), pane.at(1, SHOULDER), pane.at(1, 0));
         double solid = (panes.behind() ? 0.42 : 0.2) + 0.12 * facing + 0.35 * panes.flash();
         g2.setColor(EnemyEffects.faded(glass, solid * alpha));
         g2.fill(outline);
         // The light it stands in: a brighter lancet inside.
         g2.setColor(EnemyEffects.faded(Color.WHITE, (0.14 + 0.25 * panes.flash()) * alpha));
-        g2.fill(BossShapes.polygon(pane.at(0.22, 0), pane.at(0.22, SHOULDER * 0.92), pane.at(0.5, 0.86), pane.at(0.5, 0)));
+        g2.fill(FlatShapes.polygon(pane.at(0.22, 0), pane.at(0.22, SHOULDER * 0.92), pane.at(0.5, 0.86), pane.at(0.5, 0)));
         float line = panes.ring() * 0.045f;
         g2.setStroke(new BasicStroke(line * 2.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(VigilArt.light(), 0.25 * alpha));
@@ -66,11 +69,11 @@ final class VigilPanesArt {
     /** A crack across a pane from one side of it to another. */
     private static Path2D.Double crack(Pane pane, int seed) {
         Path2D.Double line = new Path2D.Double();
-        double from = 0.1 + 0.6 * BossShapes.noise(seed);
-        double to = 0.1 + 0.6 * BossShapes.noise(seed + 50);
+        double from = 0.1 + 0.6 * Noise.of(seed);
+        double to = 0.1 + 0.6 * Noise.of(seed + 50);
         for (int k = 0; k <= BENDS; k++) {
             double u = k / (double) BENDS;
-            double v = from + (to - from) * u + (k % BENDS == 0 ? 0 : (BossShapes.noise(seed + k * 13) - 0.5) * 0.25);
+            double v = from + (to - from) * u + (k % BENDS == 0 ? 0 : (Noise.of(seed + k * 13) - 0.5) * 0.25);
             double[] p = pane.at(u, v);
             if (k == 0) {
                 line.moveTo(p[0], p[1]);
@@ -81,34 +84,21 @@ final class VigilPanesArt {
         return line;
     }
 
-    /** One pane: where its corners' feet are, how tall it stands, and how far it has flown and turned. */
-    private record Pane(double x0, double y0, double x1, double y1, double tall, double dx, double dy, double spin) {
+    /** One pane, and how tall it stands. */
+    private record Pane(PaneRing.Pane on, double tall) {
 
-        Pane(VigilPanesDraw panes, int i) {
-            this(panes, i, panes.turn() + i * VigilArt.SIXTH, panes.turn() + (i + 1) * VigilArt.SIXTH);
-        }
-
-        private Pane(VigilPanesDraw panes, int i, double from, double to) {
-            double gone = Easing.out(panes.fallen());
-            double mid = (from + to) / 2;
-            double far = gone * panes.ring() * (1.6 + 0.8 * BossShapes.noise(i));
-            double late = Math.sin(mid) * 0.5 + 0.5;
-            this(panes.x() + Math.cos(from) * panes.ring(), panes.y() + Math.sin(from) * panes.ring() * VigilArt.TILT,
-                    panes.x() + Math.cos(to) * panes.ring(), panes.y() + Math.sin(to) * panes.ring() * VigilArt.TILT,
-                    panes.height() * Easing.out(Math.clamp(panes.risen() * 1.5 - late * 0.5, 0, 1)),
-                    Math.cos(mid) * far, Math.sin(mid) * far * VigilArt.TILT - Math.sin(Math.PI * panes.fallen()) * panes.height() * 0.35,
-                    panes.fallen() * (BossShapes.noise(i + 9) - 0.5) * 3);
+        static Pane of(VigilPanesDraw panes, PaneRing ring, int i) {
+            double late = Math.sin(ring.bearing(i)) * 0.5 + 0.5;
+            double tall = panes.height() * Easing.out(Math.clamp(panes.risen() * 1.5 - late * 0.5, 0, 1));
+            double away = Easing.out(panes.fallen()) * panes.ring() * (1.6 + 0.8 * Noise.of(i));
+            double up = Math.sin(Math.PI * panes.fallen()) * panes.height() * 0.35;
+            PaneRing.Flight flight = new PaneRing.Flight(away, up, panes.fallen() * (Noise.of(i + 9) - 0.5) * 3, 1);
+            return new Pane(ring.pane(i, flight, tall / 2), tall);
         }
 
         /** The point {@code u} of the way along it and {@code v} of the way up. */
         double[] at(double u, double v) {
-            double px = this.x0 + (this.x1 - this.x0) * u;
-            double py = this.y0 + (this.y1 - this.y0) * u - v * this.tall;
-            double mx = (this.x0 + this.x1) / 2;
-            double my = (this.y0 + this.y1) / 2 - this.tall / 2;
-            double cos = Math.cos(this.spin);
-            double sin = Math.sin(this.spin);
-            return new double[] {mx + (px - mx) * cos - (py - my) * sin + this.dx, my + (px - mx) * sin + (py - my) * cos + this.dy};
+            return this.on.at(1, u, v * this.tall);
         }
     }
 }

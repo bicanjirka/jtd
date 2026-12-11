@@ -2,6 +2,8 @@ package td.ui.enemy;
 
 import td.path.Vec2;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
+import td.ui.paint.Noise;
 import td.ui.render.HauntingMistDraw;
 import td.ui.render.HauntingMistDraw.Bank;
 import td.util.ThreadConfined;
@@ -30,15 +32,15 @@ final class HauntingMistArt {
     private HauntingMistArt() {
     }
 
-    static void paint(Graphics2D g2, HauntingMistDraw draw) {
+    static void paint(Graphics2D g2, HauntingMistDraw draw, int scale) {
         if (draw.standing()) {
-            stand(g2, draw);
+            stand(g2, draw, scale);
         } else {
-            lie(g2, draw);
+            lie(g2, draw, scale);
         }
     }
 
-    private static void lie(Graphics2D g2, HauntingMistDraw draw) {
+    private static void lie(Graphics2D g2, HauntingMistDraw draw, int scale) {
         for (int tone = 0; tone < TONES.length; tone++) {
             g2.setColor(EnemyEffects.faded(TONES[tone], ALPHAS[tone]));
             for (Bank bank : draw.banks()) {
@@ -46,7 +48,7 @@ final class HauntingMistArt {
                 for (int i = 0; i < WISPS[tone].length && grown > 0; i++) {
                     double[] wisp = WISPS[tone][i];
                     double drift = 0.07 * Math.sin(draw.seconds() * 0.4 + bank.seed() * 1.7 + i * 2 + tone * 4);
-                    g2.fill(lens(bank.course(), wisp[0] + drift, wisp[1] * grown, wisp[2] * draw.cell(), wisp[3] * draw.cell() * grown));
+                    g2.fill(lens(bank.course(), wisp[0] + drift, wisp[1] * grown, wisp[2] * scale, wisp[3] * scale * grown));
                 }
             }
         }
@@ -64,7 +66,7 @@ final class HauntingMistArt {
             corners[i] = new double[] {at.x() + off.x() * (aside + out), at.y() + off.y() * (aside + out)};
             corners[2 * ROUND - 1 - i] = new double[] {at.x() + off.x() * (aside - out * 0.6), at.y() + off.y() * (aside - out * 0.6)};
         }
-        return BossShapes.polygon(corners);
+        return FlatShapes.polygon(corners);
     }
 
     /** One lump by itself. */
@@ -72,15 +74,15 @@ final class HauntingMistArt {
         double[][] corners = new double[7][];
         for (int i = 0; i < corners.length; i++) {
             double a = EnemyEffects.TAU * i / corners.length;
-            double far = r * (0.75 + 0.4 * BossShapes.noise(seed * 13 + i));
+            double far = r * (0.75 + 0.4 * Noise.of(seed * 13 + i));
             corners[i] = new double[] {x + Math.cos(a) * far, y + Math.sin(a) * far * 0.6};
         }
         g2.setColor(EnemyEffects.faded(TONES[seed % TONES.length], alpha));
-        g2.fill(BossShapes.polygon(corners));
+        g2.fill(FlatShapes.polygon(corners));
     }
 
     /** The banks drawn up off their lanes, sliver by sliver from one end to the other. */
-    private static void stand(Graphics2D g2, HauntingMistDraw draw) {
+    private static void stand(Graphics2D g2, HauntingMistDraw draw, int scale) {
         for (Bank bank : draw.banks()) {
             int slivers = (int) (bank.course().size() / STEPS_A_CELL * SLIVERS_A_CELL);
             for (int i = 0; i < slivers; i++) {
@@ -88,7 +90,7 @@ final class HauntingMistArt {
                 double t = (bank.share() - 0.4 * share) / 0.6;
                 if (t > 0 && t < 1) {
                     g2.setColor(EnemyEffects.faded(TONES[1 + i % 2], 0.6));
-                    g2.fill(sliver(bank, share, t, i, draw.cell()));
+                    g2.fill(sliver(bank, share, t, i, scale));
                 }
             }
         }
@@ -98,10 +100,10 @@ final class HauntingMistArt {
     private static Path2D.Double sliver(Bank bank, double share, double t, int number, double cell) {
         Vec2 at = HauntingArt.at(bank.course(), share);
         Vec2 off = HauntingArt.normal(bank.course(), (int) (share * (bank.course().size() - 1)));
-        double aside = (BossShapes.noise(number + bank.seed() * 9) - 0.5) * cell * 0.8;
+        double aside = (Noise.of(number + bank.seed() * 9) - 0.5) * cell * 0.8;
         double x = at.x() + off.x() * aside;
         double foot = at.y() + off.y() * aside - Easing.inOut(t) * cell * 1.2 + cell * 0.2;
-        double tall = cell * (1.1 + 1.1 * BossShapes.noise(number + 3)) * Math.sin(Math.PI * t);
-        return BossShapes.sliver(x, foot, x, foot - tall, cell * 0.24);
+        double tall = cell * (1.1 + 1.1 * Noise.of(number + 3)) * Math.sin(Math.PI * t);
+        return FlatShapes.sliver(x, foot, x, foot - tall, cell * 0.24);
     }
 }

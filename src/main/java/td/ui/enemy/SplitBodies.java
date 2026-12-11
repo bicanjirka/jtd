@@ -1,6 +1,5 @@
 package td.ui.enemy;
 
-import td.enemy.BodyArchetype;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyInspection;
 import td.enemy.MobMoments.Moment;
@@ -19,8 +18,8 @@ final class SplitBodies {
     /** How fast bodies come apart while the game stands still, beside in play: slower, for all to see. */
     private static final float TURN_PACE = 2f / 3f;
     /** How long what is left of a turn once it breaks is to bodies that come apart in it, and how long a body flies. */
-    private static final float TURN_SECONDS = TURN_PACE * TurnLengths.secondsOnceBroken(PhaseTurn.Occasion.PHASE_BEGAN);
-    private static final float FLIGHT_SECONDS = 0.55f;
+    static final float TURN_SECONDS = TURN_PACE * TurnLengths.secondsOnceBroken(PhaseTurn.Occasion.PHASE_BEGAN);
+    static final float FLIGHT_SECONDS = 0.55f;
     private static final float HOP_CELLS = 1.1f;
     /** How high a far flight goes, beside how far. */
     private static final float HOP_SHARE = 0.7f;
@@ -43,20 +42,19 @@ final class SplitBodies {
         if (!breaksApart(mob)) {
             return mob.isDead() && turnShare(mob) < PhaseTurn.BREAK_SHARE;
         }
-        DefinedEnemyMob piece = pieceOf(mob);
-        return piece == null ? mob.moments().ticksSince(Moment.DEATH, gameTime).isEmpty() : piece.appearance().phase().isUnborn();
+        return pieceOf(mob).map(piece -> piece.appearance().phase().isUnborn())
+                .orElseGet(() -> mob.moments().ticksSince(Moment.DEATH, gameTime).isEmpty());
     }
 
     /** How far it is through the turn {@code mob} takes, or the one it takes as it breaks apart, 0 to 1; 1 for none. */
     static float turnShare(DefinedEnemyMob mob) {
-        DefinedEnemyMob piece = breaksApart(mob) ? pieceOf(mob) : null;
-        return (piece == null ? mob : piece).appearance().phase().turnShare();
+        DefinedEnemyMob turning = breaksApart(mob) ? pieceOf(mob).orElse(mob) : mob;
+        return turning.appearance().phase().turnShare();
     }
 
     /** Whether {@code mob} turned the game as it broke apart. */
     static boolean turned(DefinedEnemyMob mob, int gameTime) {
-        DefinedEnemyMob piece = pieceOf(mob);
-        return piece != null && piece.moments().ticksSince(Moment.PHASE_BEGAN, gameTime).isPresent();
+        return pieceOf(mob).filter(piece -> piece.moments().ticksSince(Moment.PHASE_BEGAN, gameTime).isPresent()).isPresent();
     }
 
     /** The seconds since {@code mob} broke apart. */
@@ -75,27 +73,6 @@ final class SplitBodies {
         return turned + (mob.moments().ticksSince(Moment.DEATH, gameTime).orElse(0) + (share < 1f ? 0f : into)) / TickRate.TICKS_PER_SECOND;
     }
 
-    /** Whether {@code mob} is not to be seen yet: born of a turn that has yet to break, or last to rise of many. */
-    static boolean isUnseen(DefinedEnemyMob mob, int gameTime) {
-        return mob.appearance().phase().isUnborn()
-                || thrower(mob, gameTime).filter(thrower -> BossFight.gathered(thrower) < 1f).isPresent()
-                || HauntingFrameBuilder.hasYetToRise(mob, gameTime);
-    }
-
-    /** The boss that is throwing {@code mob}, a tail, off itself; none for anything else. */
-    private static Optional<DefinedEnemyMob> thrower(DefinedEnemyMob mob, int gameTime) {
-        if (mob.definition().archetype() != BodyArchetype.REGROWTH_TAIL) {
-            return Optional.empty();
-        }
-        int since = mob.moments().ticksSince(Moment.ABILITY_SPAWN, gameTime).orElse(0);
-        return mob.callerMob().filter(thrower -> since == 0
-                || since <= FLIGHT_SECONDS * TickRate.TICKS_PER_SECOND && throwsInPlay(thrower));
-    }
-
-    private static boolean throwsInPlay(DefinedEnemyMob thrower) {
-        return !thrower.isDead() && thrower.appearance().phase().brokeInPlay();
-    }
-
     /** {@code body}'s way to where {@code mob} lands, {@code flown} of it behind it. */
     private static Vec2 off(DefinedEnemyMob body, DefinedEnemyMob mob, float x, float y, float flown) {
         float back = (1f - flown) * (1f - flown);
@@ -105,45 +82,33 @@ final class SplitBodies {
         return new Vec2(dx * back, dy * back - hop * 4f * flown * (1f - flown));
     }
 
-    /** How far aside of where it stands {@code mob} is, as it flies there off the body it broke off; {@code null} once it has landed. */
-    static Vec2 flight(DefinedEnemyMob mob, float x, float y, int gameTime, float into) {
-        Optional<DefinedEnemyMob> thrower = thrower(mob, gameTime);
-        if (thrower.isPresent()) {
-            float seconds = throwsInPlay(thrower.get())
-                    ? (mob.moments().ticksSince(Moment.ABILITY_SPAWN, gameTime).orElse(0) + into) / TickRate.TICKS_PER_SECOND
-                    : (turnShare(thrower.get()) - PhaseTurn.BREAK_SHARE) / (1f - PhaseTurn.BREAK_SHARE) * TURN_SECONDS;
-            float flown = seconds / FLIGHT_SECONDS;
-            return flown >= 1f ? null : off(thrower.get(), mob, x, y, Math.max(0f, flown));
-        }
+    /** How far aside of where it stands {@code mob} is, as it flies there off the body it broke off; none once it has landed. */
+    static Optional<Vec2> flight(DefinedEnemyMob mob, float x, float y, int gameTime, float into) {
         if (mob.appearance().fight().brokeOffAt().isEmpty()) {
-            return null;
+            return Optional.empty();
         }
-        DefinedEnemyMob body = parentOf(mob);
-        float flown = body == null ? 1f : secondsSince(body, gameTime, into) / FLIGHT_SECONDS;
-        return flown >= 1f ? null : off(body, mob, x, y, flown);
+        Optional<DefinedEnemyMob> body = bodyOf(mob);
+        return body.isPresent() ? flight(body.get(), mob, x, y, secondsSince(body.get(), gameTime, into)) : Optional.empty();
     }
 
-    /** The seconds since {@code mob} broke off another body; no end of them once that one is gone. */
-    static float secondsSinceBorn(DefinedEnemyMob mob, int gameTime, float into) {
-        DefinedEnemyMob body = parentOf(mob);
-        return body == null ? Float.POSITIVE_INFINITY : secondsSince(body, gameTime, into);
+    /** The same of one that set out off {@code body} {@code seconds} ago. */
+    static Optional<Vec2> flight(DefinedEnemyMob body, DefinedEnemyMob mob, float x, float y, float seconds) {
+        float flown = Math.max(0f, seconds / FLIGHT_SECONDS);
+        return flown >= 1f ? Optional.empty() : Optional.of(off(body, mob, x, y, flown));
     }
 
-    private static DefinedEnemyMob parentOf(DefinedEnemyMob mob) {
-        for (DefinedEnemyMob body : mob.appearance().fight().bodies()) {
-            if (mob.appearance().fight().brokeOff(body)) {
-                return body;
-            }
-        }
-        return null;
+    /** The seconds since {@code mob} broke off another body; none once that one is gone. */
+    static Optional<Float> secondsSinceBorn(DefinedEnemyMob mob, int gameTime, float into) {
+        return bodyOf(mob).map(body -> secondsSince(body, gameTime, into));
     }
 
-    private static DefinedEnemyMob pieceOf(DefinedEnemyMob mob) {
-        for (DefinedEnemyMob body : mob.appearance().fight().bodies()) {
-            if (body.appearance().fight().brokeOff(mob)) {
-                return body;
-            }
-        }
-        return null;
+    /** The body {@code mob} broke off. */
+    private static Optional<DefinedEnemyMob> bodyOf(DefinedEnemyMob mob) {
+        return mob.appearance().fight().bodies().stream().filter(mob.appearance().fight()::brokeOff).findFirst();
+    }
+
+    /** The first that broke off {@code mob}. */
+    private static Optional<DefinedEnemyMob> pieceOf(DefinedEnemyMob mob) {
+        return mob.appearance().fight().bodies().stream().filter(body -> body.appearance().fight().brokeOff(mob)).findFirst();
     }
 }

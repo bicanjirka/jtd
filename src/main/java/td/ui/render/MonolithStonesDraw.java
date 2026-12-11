@@ -21,4 +21,9 @@ public record MonolithStonesDraw(float x, float y, float radius, float size, flo
 
     /** Which half of the ring: the far one is painted under the boss, the near one over it. */
     public enum Half { BEHIND, BEFORE }
+
+    @Override
+    public DrawHeight drawHeight() {
+        return this.half == Half.BEFORE ? DrawHeight.STANDING : DrawHeight.GROUND;
+    }
 }

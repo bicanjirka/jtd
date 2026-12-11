@@ -30,7 +30,7 @@ record RegrowthCord(List<Vec2> course, double from, double to, float sinceCast, 
         List<RegrowthCord> cords = new ArrayList<>();
         for (DefinedEnemyMob tail : fight.mob().appearance().calledBodies()) {
             float left = tail.isDead() ? 1f - (tail.moments().ticksSince(Moment.DEATH, fight.gameTime()).orElse(0) + fight.into()) / SNAP_TICKS : 1f;
-            if (left > 0f && tail.fate() != EnemyInspection.Fate.LEAKED && !SplitBodies.isUnseen(tail, fight.gameTime())) {
+            if (left > 0f && tail.fate() != EnemyInspection.Fate.LEAKED && !BossFrameBuilder.isUnseen(tail, fight.gameTime())) {
                 cords.add(of(fight, tail, left));
             }
         }
@@ -52,7 +52,7 @@ record RegrowthCord(List<Vec2> course, double from, double to, float sinceCast, 
     }
 
     RegrowthCordDraw drawn(float cell, float seconds, float alpha) {
-        return new RegrowthCordDraw(this.course, this.pulse(), this.left, this.held, cell, seconds, alpha);
+        return new RegrowthCordDraw(this.course, this.pulse(), this.left, this.held, seconds, alpha);
     }
 
     /** How far through feeding the boss with what came along it, 0 to 1; outside that nothing does. */
