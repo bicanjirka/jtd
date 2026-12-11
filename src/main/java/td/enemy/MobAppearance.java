@@ -64,6 +64,11 @@ public final class MobAppearance {
         return this.abilities.purges();
     }
 
+    /** The shadow it chases, if it chases one. */
+    public RunShadow shadow() {
+        return this.abilities.shadow();
+    }
+
     /** Those it sends in its place, and whether it is away. */
     public MobErrand errand() {
         return this.life.errand();

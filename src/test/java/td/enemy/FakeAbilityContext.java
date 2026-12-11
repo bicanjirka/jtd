@@ -128,6 +128,11 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
+    public boolean justCaughtItsShadow() {
+        return false;
+    }
+
+    @Override
     public boolean justDied() {
         return this.justDied;
     }

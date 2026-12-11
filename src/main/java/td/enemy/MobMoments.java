@@ -157,7 +157,8 @@ public final class MobMoments {
 
     /**
      * What can happen to a mob at a tick. All but {@link #PHASE_BEGAN}, {@link #TENTH_LOST}, {@link #CANDLES_LIT}, {@link #CALLED_FELL},
-     * {@link #ABILITY_SPAWN}, {@link #CAME_BACK}, {@link #CROSSED} and {@link #SHOVED} are captured on the mob's next tick.
+     * {@link #ABILITY_SPAWN}, {@link #CAME_BACK}, {@link #CROSSED}, {@link #SHADOW_CAUGHT}, {@link #SHADOW_LOST} and
+     * {@link #SHOVED} are captured on the mob's next tick.
      */
     public enum Moment {
         DAMAGE_TAKEN,
@@ -188,6 +189,10 @@ public final class MobMoments {
         CAME_BACK,
         /** It came to the end of a piece of its course and steps off the board, standing where the next begins. */
         CROSSED,
+        /** It caught the shadow it chases. */
+        SHADOW_CAUGHT,
+        /** The shadow it chases came to the lap's end. */
+        SHADOW_LOST,
         /** An ally's gust carried it along its path; stamped on the caster's tick. */
         SHOVED
     }

@@ -202,6 +202,10 @@ final class EnemyTermPictograms {
             Map.entry("ability.overgrowth", "=trait.regeneration"),
             // Shared faith: a lantern
             Map.entry("trait.shared_faith", "F M7 4.6H17L20 10L16.6 20.6H7.4L4 10Z ; K M12 8.4L15 13L12 17.4L9 13Z"),
+            // Beaten track: a line run between two flags, broken once
+            Map.entry("trait.beaten_track", "F M2.4 10.4H9.6V13.6H2.4Z M14.4 10.4H21.6V13.6H14.4Z ; T M4 5.4H9 M15 5.4H20 M4 18.6H9 M15 18.6H20"),
+            // Own shadow: one runner's hood, and the same one hollow before it
+            Map.entry("ability.own_shadow", "F M2 19.6C2 12 3.6 6 7.4 6C11.2 6 12.4 12 12.4 19.6Z ; T M15 6.4C18.8 5.4 21.6 11.4 21.6 19.4H15.6"),
             // Hardened: a plate with two chevrons up it
             Map.entry("trait.hardened", "F M12 2.6L19.4 7V17L12 21.4L4.6 17V7Z ; K M7.8 12L12 7.8L16.2 12 M7.8 17L12 12.8L16.2 17"),
             // Procession: three pilgrims, one behind the other

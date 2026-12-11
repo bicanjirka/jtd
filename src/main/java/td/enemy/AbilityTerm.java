@@ -80,6 +80,7 @@ public enum AbilityTerm implements Term {
     MARCH("The March", "calls the host's whole march after it, one walker behind another, until it falls"),
     LAST_MILE("The Last Mile", "drives itself and all who walk with it into a run, until it falls"),
     BEREFT("Bereft", "as it falls, all it called stop where they stand for a while"),
+    OWN_SHADOW("Own Shadow", "chases its own shadow, and heals as it catches it"),
     EN_GARDE("En Garde", "stands still to focus, then is far harder to hit"),
     CROSSED_BLADES("Crossed Blades", "crosses its blades into a shield, the stronger the harder it is to hit"),
     THE_CUT("The Cut", "cuts off the towers that hurt it most as its last phase begins"),

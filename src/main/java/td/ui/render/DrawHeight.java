@@ -47,7 +47,10 @@ enum DrawHeight {
                     ? STANDING : LOW_AIR;
             case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
             case FlockDraw _, MissileDraw _, SmokeDraw _, ThunderboltDraw _ -> HIGH_AIR;
-            case LastLapBossDraw _ -> GROUND;
+            case LastLapLineDraw _, LastLapTailDraw _ -> GROUND;
+            case LastLapShadowDraw _ -> LOW_AIR;
+            case LastLapBurstDraw _ -> HIGH_AIR;
+            case LastLapFallDraw _ -> STANDING;
             case TowerIceDraw _ -> LOW_AIR;
             case FrostTrailDraw _ -> GROUND;
             case BlizzardDraw blizzard -> blizzard.layer() == BlizzardDraw.Layer.SNOW ? GROUND : HIGH_AIR;

@@ -9,5 +9,7 @@ public enum TraitInput {
     /** {@link TraitContext#farmed()}. */
     FARMED,
     /** {@link TraitContext#calledFallen()}. */
-    CALLED
+    CALLED,
+    /** {@link TraitContext#onTrail()}. */
+    TRAIL
 }

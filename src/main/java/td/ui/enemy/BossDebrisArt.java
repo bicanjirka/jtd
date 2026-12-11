@@ -25,6 +25,7 @@ final class BossDebrisArt {
             EnemyLook.LONG_WINTER, new Material(new Color(0x5E9CCB), new Color(0xE2F5FF), 2.6),
             EnemyLook.IMMACULATE, new Material(new Color(0xAEB9D2), new Color(0xFBFCFF), 1.8),
             EnemyLook.CITADEL, MASONRY,
+            EnemyLook.LAST_LAP, new Material(new Color(0x9A8630), new Color(0xE8D84E), 2.4),
             EnemyLook.VIGIL, new Material(new Color(0x8C8474), new Color(0xF2EBDA), 1.6),
             EnemyLook.UNTOUCHABLE, new Material(new Color(0x93304F), new Color(0xFF7EA8), 2.2));
     private static final int PIECES = 16;

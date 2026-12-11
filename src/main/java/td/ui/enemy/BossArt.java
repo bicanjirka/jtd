@@ -54,7 +54,7 @@ final class BossArt {
             Map.entry(EnemyLook.PILGRIMAGE, HOST_LIGHT),
             Map.entry(EnemyLook.GRANDMASTER, new Light(new Color(0xE070E0), new Color(0xF49CF4))),
             Map.entry(EnemyLook.REGROWTH, new Light(new Color(0xFFB43C), new Color(0xD8F53C))),
-            Map.entry(EnemyLook.LAST_LAP, new Light(new Color(0xFFF0C4), new Color(0xFFFBEA))),
+            Map.entry(EnemyLook.LAST_LAP, new Light(new Color(0x6FF0E4), new Color(0xB8FFF6))),
             Map.entry(EnemyLook.HAUNTING, new Light(new Color(0x9FBFAE), new Color(0xCFE6D8))),
             Map.entry(EnemyLook.BLACKOUT, new Light(new Color(0xA98CFF), new Color(0xFFB84A))),
             Map.entry(EnemyLook.IMMACULATE, new Light(new Color(0xEAF4FF), new Color(0xFFFFFF))));

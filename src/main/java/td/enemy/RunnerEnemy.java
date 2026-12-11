@@ -15,7 +15,8 @@ import java.util.List;
  * until the wave is over; from Elite it bolts once badly hurt and dodges more the more it is hurt. As a Champion it is
  * sure-footed, heals itself when left alone, no longer takes crits, and once badly hurt leaves a trail of haste ground
  * behind it in place of one patch. Its boss is the Last Lap, at a Champion's pace: it runs its lane three times over, and
- * only the last can leak.
+ * only the last can leak; where nothing held it on one lap it runs faster on the next, and on each after the first it
+ * chases its own shadow.
  */
 final class RunnerEnemy {
 
@@ -50,7 +51,7 @@ final class RunnerEnemy {
                                         new ApplyEffectAction(new HealTemplate(3f, 200), new SelfTarget())).withCast(CastTime.walking(10))))))
                 .thenBoss(270, e -> e
                         .withDisplayName("Runner, the Last Lap")
-                        .withDescription("Three laps: where it ran free it runs faster on the next, and its shadow heals it.")
+                        .withDescription("Three laps: slow it all along, as it runs faster where it ran free on the last and heals by catching its shadow.")
                         .withArchetype(BodyArchetype.LAST_LAP)
                         .withHealthAndPrice(28_000, 90)
                         .withoutTrait("hurtSpeed")
@@ -59,7 +60,10 @@ final class RunnerEnemy {
                         .withoutAbility("trailblazer")
                         .withoutAbility("recover")
                         .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(
-                                HurtMarksTrait.percent(TraitTerm.ADRENALINE, EnemyStat.MOVE_SPEED, 0.1f))))
+                                HurtMarksTrait.percent(TraitTerm.ADRENALINE, EnemyStat.MOVE_SPEED, 0.1f)),
+                                IdentifiedTrait.anonymous(new TrailTrait(0.5f, 3f))))
+                        .withAdditionalAbilities(List.of(IdentifiedAbility.anonymous(new Ability(AbilityTerm.OWN_SHADOW,
+                                new ShadowCaughtTrigger(8f), new AbsorbShadowAction(0.15f)))))
                         .withWay(Way.laps(3, 10))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtPiece(1, BoardMood.dark(Darkness.DIM))

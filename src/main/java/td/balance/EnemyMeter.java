@@ -1,6 +1,7 @@
 package td.balance;
 
 import td.damage.DamageMix;
+import td.enemy.AbsorbShadowAction;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BirthAction;
 import td.enemy.BoundTarget;
@@ -180,7 +181,7 @@ final class EnemyMeter {
                         case ApplyEffectAction ignored -> false;
                         case BirthAction _, FellCalledAction _ -> false;
                         case LeaveZoneAction ignored -> false;
-                        case RewindAction _, PurgeAction _ -> false;
+                        case RewindAction _, PurgeAction _, AbsorbShadowAction _ -> false;
                         case CleanseAction cleanse -> switch (cleanse.target()) {
                             case RadiusTarget ignored -> true;
                             case SelfTarget _, BoundTarget _ -> false;

@@ -86,6 +86,8 @@ final class AbilityText {
                                 + TermNumbers.number(radius.radiusCells()) + " cells";
                     });
             case PurgeAction purge -> purge.describe();
+            case AbsorbShadowAction absorbs -> TermText.of("heals by up to " + TermNumbers.percent(absorbs.most())
+                    + " of its full health, less the further its shadow had run");
             case FreezeAttackersAction freeze -> TermText.of("ices over the tower that hurt it most since the last time, and one"
                     + " more for each phase after the first, for " + seconds(freeze.ticks()) + ICED_OVER);
             case CutAttackersAction cut -> TermText.of("cuts off the towers that hurt it most, one for each "

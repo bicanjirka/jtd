@@ -85,15 +85,26 @@ final class MobRecovery {
      * makes it, and turned by Backlash like one.
      */
     void rewind(int windowTicks, MobObserver observer) {
-        int before = this.health.current();
-        int gain = this.health.rewindGain(windowTicks, this.restoreFactor());
-        if (gain <= 0 || this.effects.backlashTakes(gain, observer)) {
-            return;
+        if (this.restore(this.health.rewindGain(windowTicks, this.restoreFactor()), "rewind", observer)) {
+            this.moments.markPending(Moment.REWIND);
         }
+    }
+
+    /** Gives back {@code share} of its full health at once: worth what spirit makes it, and turned by Backlash, like any heal. */
+    void heal(float share, MobObserver observer) {
+        this.restore(Math.round(this.health.max() * share * this.restoreFactor()), "heal", observer);
+    }
+
+    /** Whether {@code gain} units came back at once, rather than none or a strike of Backlash. */
+    private boolean restore(int gain, String cause, MobObserver observer) {
+        if (gain <= 0 || this.effects.backlashTakes(gain, observer)) {
+            return false;
+        }
+        int before = this.health.current();
         this.health.heal(gain);
-        this.moments.markPending(Moment.REWIND);
         this.stats.invalidate();
-        observer.healthChanged("rewind", before, this.health.current());
+        observer.healthChanged(cause, before, this.health.current());
+        return true;
     }
 
     /**

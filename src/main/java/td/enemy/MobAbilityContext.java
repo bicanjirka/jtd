@@ -124,6 +124,11 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         return isNow(this.caster.moments().ticksSince(Moment.CAME_BACK, this.gameTime));
     }
 
+    @Override
+    public boolean justCaughtItsShadow() {
+        return isNow(this.caster.moments().ticksSince(Moment.SHADOW_CAUGHT, this.gameTime));
+    }
+
     private static boolean isNow(OptionalInt ticksSince) {
         return ticksSince.equals(OptionalInt.of(0));
     }
@@ -261,6 +266,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             case RewindAction rewind -> target.rewind(rewind.windowTicks());
             case CleanseAction cleanse -> target.lift(cleanse.lifts());
             case PurgeAction purge -> target.abilities().purges().purge(target, purge, this.source, this.gameTime);
+            case AbsorbShadowAction absorbs -> target.heal(absorbs.most() * target.abilities().shadow().leftWhenCaught());
         }
     }
 
@@ -269,7 +275,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         switch (restoring) {
             case RewindAction _ when other.getRank() == Rank.BOSS -> {
             }
-            case RewindAction _, CleanseAction _, PurgeAction _ -> this.restoreOn(other, restoring);
+            case RewindAction _, CleanseAction _, PurgeAction _, AbsorbShadowAction _ -> this.restoreOn(other, restoring);
         }
     }
 

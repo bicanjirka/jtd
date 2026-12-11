@@ -393,6 +393,19 @@ public final class ActiveEffects {
         return false;
     }
 
+    /** Whether any kind slows or stops the enemy now, or holds its speed down. */
+    public boolean hinderTheWalk() {
+        if (this.isStopped()) {
+            return true;
+        }
+        for (Effect effect : this.active.values()) {
+            if (slowNow(effect) > 0f) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Whether no effect is active and nothing holds one, so the stats this object contributes cannot change on a tick. */
     public boolean isEmpty() {
         return this.active.isEmpty() && !this.held && !this.heldBefore;

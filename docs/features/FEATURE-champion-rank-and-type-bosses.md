@@ -541,6 +541,10 @@ the player where control works and where to add more. On the black last lap the 
 Runner's own unhurt and unhindered pace, and never stops. When the Runner catches it, it absorbs it and heals: up to 15%
 of its full health if at once, less the longer it takes, nothing by the lap's end.
 
+❔ As built (2026-12-11): each lap draws the line anew, so control added between laps shows on the next; a quarter cell it
+was held on at all is a gap; nothing, haste ground included, takes its speed past 3 times its base; a Silenced Runner that
+reaches its shadow loses it; a heal slows it down no more than it undoes a phase.
+
 #### Ghost
 
 ✅ The level's paths are cut into segments. At the end of each it vanishes and reappears at the start of another, each

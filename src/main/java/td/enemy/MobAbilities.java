@@ -22,6 +22,7 @@ final class MobAbilities {
     private final MobFreezer freezer;
     private final MobCandles candles;
     private final MobPurges purges = new MobPurges();
+    private final RunShadow shadow;
 
     /** {@code casting} and {@code phase} are the mob's own, which the frame build reads. */
     MobAbilities(List<Ability> abilities, MobCasting casting, MobPhase phase) {
@@ -29,6 +30,7 @@ final class MobAbilities {
         this.casting = casting;
         this.freezer = new MobFreezer(abilities, casting, phase);
         this.candles = MobCandles.of(abilities);
+        this.shadow = RunShadow.of(abilities);
         this.states = abilities.stream().map(a -> AbilityState.forTrigger(a.trigger())).toList();
     }
 
@@ -45,6 +47,11 @@ final class MobAbilities {
     /** What it has purged itself of, if it ever does. */
     MobPurges purges() {
         return this.purges;
+    }
+
+    /** The shadow it chases, if it chases one. */
+    RunShadow shadow() {
+        return this.shadow;
     }
 
     /** How near the one that sends others in its mob's place in {@code phase} is to it, 0 to 1; 0 if none does. */
@@ -102,6 +109,7 @@ final class MobAbilities {
      */
     void evaluate(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         this.candles.follow(caster, gameTime);
+        this.shadow.follow(caster, gameTime);
         EnemyObservation observation = world.enemyObservation();
         if (observation.anyObserved() && !this.abilities.isEmpty()) {
             observation.during("#" + caster.id(), () -> this.evaluateEach(caster, world, gameTime));
@@ -115,6 +123,7 @@ final class MobAbilities {
      */
     private void evaluateSilenced(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         this.candles.follow(caster, gameTime);
+        this.shadow.follow(caster, gameTime);
         EnemyObservation observation = world.enemyObservation();
         if (observation.anyObserved() && !this.abilities.isEmpty()) {
             observation.during("#" + caster.id(), () -> this.fireNeverHeldBack(caster, world, gameTime));

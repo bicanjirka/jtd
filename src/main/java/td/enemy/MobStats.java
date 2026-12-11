@@ -12,6 +12,7 @@ import td.stat.StatView;
 import td.util.ThreadConfined;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * What one mob's stats resolve to: what it was born with, changed by its traits as they read it now, by the effects on
@@ -31,6 +32,7 @@ public final class MobStats implements StatView {
     private final boolean readsEffects;
     private final boolean readsFarmed;
     private final boolean readsCalled;
+    private final Optional<RunTrail> trail;
     private final MobHealth health;
     private final MobCasting casting;
     private final MobPhase phase;
@@ -54,6 +56,8 @@ public final class MobStats implements StatView {
         this.readsEffects = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.EFFECTS));
         this.readsFarmed = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.FARMED));
         this.readsCalled = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.CALLED));
+        this.trail = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.TRAIL))
+                ? Optional.of(new RunTrail()) : Optional.empty();
         this.health = health;
         this.casting = casting;
         this.phase = phase;
@@ -99,7 +103,8 @@ public final class MobStats implements StatView {
     private TraitContext ownContext() {
         return new TraitContext(this.health.fraction(), this.alliesNearby, this.alliesOnBoard, this.critsSurvived)
                 .withPhase(this.phase.reached()).withFarmed(this.farmed)
-                .withCalledFallen(this.calledFallen).withLowest(this.health.lowest());
+                .withCalledFallen(this.calledFallen).withLowest(this.health.lowest())
+                .withOnTrail(this.trail.map(RunTrail::isOnIt).orElse(false));
     }
 
     /** Once per live tick of {@code self}: whatever its traits read of it that takes work to gather. */
@@ -109,6 +114,20 @@ public final class MobStats implements StatView {
             self.moments().record(Moment.CALLED_FELL, gameTime);
         }
         this.farm((float) (self.appearance().walked(1) / self.cellSize()));
+        this.trail.ifPresent(line -> this.run(line, self));
+    }
+
+    /** For a mob one of whose traits reads it: the line it leaves; coming onto the last lap's re-derives the stats that follow it. */
+    private void run(RunTrail line, DefinedEnemyMob self) {
+        MobAppearance seen = self.appearance();
+        if (line.follow(seen.piece(), seen.walkedInPiece() / self.cellSize(), this.effects.hinderTheWalk())) {
+            this.sheet.invalidate();
+        }
+    }
+
+    /** The line it leaves where it runs unhindered; empty for a mob that leaves none. */
+    public Optional<RunTrail> trail() {
+        return this.trail;
     }
 
     /**

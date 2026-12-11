@@ -8,4 +8,7 @@ public interface CasterCrossings {
 
     /** It is back on the board from where it was away. */
     boolean justCameBack();
+
+    /** It caught the shadow it chases. */
+    boolean justCaughtItsShadow();
 }

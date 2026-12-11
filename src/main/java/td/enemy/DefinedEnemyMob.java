@@ -262,6 +262,13 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
     }
 
+    /** Gives it back {@code share} of its full health at once, as {@link MobRecovery#heal} says. */
+    void heal(float share) {
+        if (!this.isDead()) {
+            this.recovery.heal(share, this.trace.observer());
+        }
+    }
+
     /** Passed on by an ability spawn so the new mob stays on its parent's path. */
     int pathIndex() {
         return this.pathIndex;

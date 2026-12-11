@@ -30,6 +30,7 @@ public final class AbilityEvaluator {
             case PhaseBeganTrigger t -> firePhaseBegan(t, state, context);
             case ShieldBrokenTrigger t -> context.brokenShieldPhase().equals(OptionalInt.of(t.phase()));
             case CandlesLitTrigger t -> context.justLitItsCandles() && context.phaseReached() >= t.fromPhase();
+            case ShadowCaughtTrigger ignored -> context.justCaughtItsShadow();
             case CrossingTrigger t -> context.phaseReached() >= t.firstPhase() && switch (t.side()) {
                 case LEAVES -> context.justLeft();
                 case COMES_BACK -> context.justCameBack();
@@ -93,7 +94,7 @@ public final class AbilityEvaluator {
         return true;
     }
 
-    private static boolean fireOnDeath(AbilityState state, CasterMoments context) {
+    private static boolean fireOnDeath(AbilityState state, AbilityContext context) {
         if (state.isFired() || !context.justDied()) {
             return false;
         }
@@ -102,7 +103,7 @@ public final class AbilityEvaluator {
     }
 
     /** Fires once, the tick the first hit is observed. */
-    private static boolean fireOnFirstDamageTaken(AbilityState state, CasterMoments context) {
+    private static boolean fireOnFirstDamageTaken(AbilityState state, AbilityContext context) {
         if (state.isFired() || !context.justTookDamage()) {
             return false;
         }

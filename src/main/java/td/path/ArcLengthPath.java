@@ -88,7 +88,8 @@ public final class ArcLengthPath {
             return new Stretch(lane, 0, lane.totalLength);
         }
 
-        private List<Vec2> points() {
+        /** Its corners, its two ends among them. */
+        public List<Vec2> points() {
             List<Vec2> points = new ArrayList<>();
             points.add(this.lane.poseAt(this.from).position());
             for (int i = 0; i < this.lane.cumulative.length; i++) {

@@ -46,6 +46,8 @@ final class TriggerText {
                     + TermNumbers.number(broken.phase() + 1), EffectKind.BACKLASH, EffectKind.SHIELD);
             case CandlesLitTrigger lit -> TermText.of("each time the last of its " + lit.candles().count() + " candles lights"
                     + (lit.fromPhase() == 0 ? "" : ", from phase " + TermNumbers.number(lit.fromPhase() + 1) + " on"));
+            case ShadowCaughtTrigger caught -> TermText.of("once on each lap after the first, if it catches its shadow, which sets off "
+                    + TermNumbers.cells(caught.aheadCells()) + " ahead of it and runs at its own unhurt pace");
             case CrossingTrigger crossing -> TermText.of(switch (crossing.side()) {
                 case LEAVES -> "each time it steps off the board";
                 case COMES_BACK -> "each time it is back on the board";

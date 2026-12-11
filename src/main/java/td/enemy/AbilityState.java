@@ -51,6 +51,7 @@ public final class AbilityState {
             case ShieldBrokenTrigger t -> 0;
             case CandlesLitTrigger t -> 0;
             case CrossingTrigger t -> 0;
+            case ShadowCaughtTrigger t -> 0;
         };
     }
 
@@ -69,7 +70,7 @@ public final class AbilityState {
             case PeriodicTrigger _, HealthThresholdTrigger _, OnDeathTrigger _, TimeSinceLastHitTrigger _,
                  OnCriticalHitTakenTrigger _, OnFirstDamageTakenTrigger _, OnDodgeTrigger _, KinFallenTrigger _,
                  OnFreezeTrigger _, EffectEndedTrigger _, KinFallenNearbyTrigger _, PhaseBeganTrigger _,
-                 ShieldBrokenTrigger _, CandlesLitTrigger _, CrossingTrigger _ -> 0;
+                 ShieldBrokenTrigger _, CandlesLitTrigger _, CrossingTrigger _, ShadowCaughtTrigger _ -> 0;
         };
         if (window > 0) {
             this.ticksRemaining += random.nextIndex(window + 1);
@@ -83,7 +84,7 @@ public final class AbilityState {
             case PeriodicTrigger _, OnceTrigger _, HealthThresholdTrigger _, OnDeathTrigger _, TimeSinceLastHitTrigger _,
                  OnCriticalHitTakenTrigger _, OnFirstDamageTakenTrigger _, OnDodgeTrigger _, KinFallenTrigger _,
                  OnFreezeTrigger _, EffectEndedTrigger _, KinFallenNearbyTrigger _, PhaseBeganTrigger _,
-                 ShieldBrokenTrigger _, CandlesLitTrigger _, CrossingTrigger _ -> 0f;
+                 ShieldBrokenTrigger _, CandlesLitTrigger _, CrossingTrigger _, ShadowCaughtTrigger _ -> 0f;
         };
     }
 
@@ -99,7 +100,7 @@ public final class AbilityState {
             case OnceTrigger _, HealthThresholdTrigger _, KinFallenTrigger _ -> true;
             case TimeSinceLastHitTrigger _, OnDeathTrigger _, OnDodgeTrigger _, OnCriticalHitTakenTrigger _,
                  OnFirstDamageTakenTrigger _, OnFreezeTrigger _, EffectEndedTrigger _, KinFallenNearbyTrigger _,
-                 PhaseBeganTrigger _, ShieldBrokenTrigger _, CandlesLitTrigger _, CrossingTrigger _ -> false;
+                 PhaseBeganTrigger _, ShieldBrokenTrigger _, CandlesLitTrigger _, CrossingTrigger _, ShadowCaughtTrigger _ -> false;
         };
     }
 
