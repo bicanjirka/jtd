@@ -21,7 +21,7 @@ public record SupportAura(EffectKind kind, float radiusCells) {
                 case RadiusTarget radiusTarget -> Optional.of(new SupportAura(EffectKind.HEAL, radiusTarget.radiusCells()));
                 case SelfTarget _, BoundTarget _ -> Optional.empty();
             };
-            case CleanseAction _ -> Optional.empty();
+            case CleanseAction _, TurnBackTimeAction _ -> Optional.empty();
             case FreezeNearAction ignored -> Optional.empty();
         };
     }

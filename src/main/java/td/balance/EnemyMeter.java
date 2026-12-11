@@ -17,6 +17,7 @@ import td.enemy.RankedEnemy;
 import td.enemy.RewindAction;
 import td.enemy.SelfTarget;
 import td.enemy.ShoveAlliesAction;
+import td.enemy.TurnBackTimeAction;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.path.Point;
@@ -180,7 +181,7 @@ final class EnemyMeter {
                         case ApplyEffectAction ignored -> false;
                         case BirthAction _, FellCalledAction _, MechanicAction _ -> false;
                         case LeaveZoneAction ignored -> false;
-                        case RewindAction _ -> false;
+                        case RewindAction _, TurnBackTimeAction _ -> false;
                         case CleanseAction cleanse -> switch (cleanse.target()) {
                             case RadiusTarget ignored -> true;
                             case SelfTarget _, BoundTarget _ -> false;

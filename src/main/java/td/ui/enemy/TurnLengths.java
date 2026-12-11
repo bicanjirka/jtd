@@ -13,7 +13,7 @@ public final class TurnLengths {
     public static double seconds(PhaseTurn.Occasion occasion) {
         return switch (occasion) {
             case PHASE_BEGAN -> 2 * MomentLength.SLOW.seconds();
-            case FIGHT_ENDED -> 3 * MomentLength.SLOW.seconds();
+            case FIGHT_ENDED, TIME_TURNED -> 3 * MomentLength.SLOW.seconds();
         };
     }
 

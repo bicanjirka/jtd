@@ -40,7 +40,7 @@ public enum CastFamily {
             case ApplyEffectAction apply -> of(apply.template());
             case BirthAction _, FellCalledAction _ -> SUMMON;
             case ShoveAlliesAction _ -> SHOVE;
-            case RewindAction _ -> REWIND;
+            case RewindAction _, TurnBackTimeAction _ -> REWIND;
             case CleanseAction _ -> HEAL;
             case MechanicAction set -> set.mechanic().family();
             case FreezeNearAction _ -> FROST;

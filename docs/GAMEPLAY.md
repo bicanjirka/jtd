@@ -221,7 +221,15 @@ of its own:
   light returns when the boss falls.
 - **The standstill:** as its last phase begins the game stands still for 2.4 seconds, or once it is out of the ice if it
   is frozen then; the phases before begin while the game plays on. A fight may stand still at another phase instead, and
-  once more, for 3.6 seconds, as it ends.
+  once more, for 3.6 seconds, as it ends. A boss that turns time back stands it still for 3.6 seconds the first time it
+  does in its fight; every later time plays on.
+- **Time turned back:** every enemy on the board but another boss goes back to the health it had and to where it stood
+  a few seconds before (the caster only to its health: it walks on from where it is) (held to the stretch of its lane it is on, so never off the board), and those killed since stand
+  again where they stood, with the health they had, keeping their rank and affixes. Those that stand again pay nothing
+  and give no XP when killed again; the first kill's bounty stays paid. What leaked stays leaked, and an enemy waiting to
+  enter or off the board is untouched. Towers, their cooldowns, money, lives, XP, ground and the effects on enemies are
+  not turned back; shots in flight fly on, homing ones after their mob where it now stands. A heal block keeps an
+  enemy's health from coming back, Backlash turns it into damage; its steps come back all the same.
 - **One that breaks apart** is one fight however many bodies it goes on in: the pieces are thrown apart along the lane,
   never off the board, and it pays and scores once, as the last of them is killed, or not at all if that one gets
   through.

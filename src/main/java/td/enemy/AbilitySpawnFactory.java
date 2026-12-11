@@ -152,6 +152,18 @@ final class AbilitySpawnFactory {
         return body;
     }
 
+    /**
+     * One of {@code fallen}'s kind, rank, size and pace, called by {@code caster} and paying nothing, standing where
+     * {@code fallen} stood {@code ticks} live ticks before it fell, with the health it had then.
+     */
+    static DefinedEnemyMob standingAgain(GameWorld world, DefinedEnemyMob caster, DefinedEnemyMob fallen, int ticks) {
+        DefinedEnemyMob body = new DefinedEnemyMob(fallen.definition(), world,
+                fallen.birth().rising(caster.id(), fallen.getMaxHealthPoints()), fallen.getRank());
+        body.motion().riseWhere(fallen.motion(), ticks);
+        body.life().health().riseWith(fallen.life().health().ticksAgo(ticks));
+        return body;
+    }
+
     /** What one born of a caster is. */
     private record Breed(EnemyDefinition definition, Rank rank) {
 

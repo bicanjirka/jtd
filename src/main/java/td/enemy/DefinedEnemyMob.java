@@ -50,6 +50,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final MobStats stats;
     private final long id;
     private final OptionalLong caller;
+    private final SpawnParameters birth;
 
     private int dodges;
 
@@ -57,6 +58,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.gameWorld = gameWorld;
         this.id = gameWorld.enemies().recordBirth();
         this.caller = spawnParameters.caller();
+        this.birth = spawnParameters;
         this.definition = definition;
         this.rank = rank;
         this.price = spawnParameters.price();
@@ -263,6 +265,11 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (!this.isDead()) {
             this.recovery.mend(share, cause, this.trace.observer());
         }
+    }
+
+    /** How it was born, which a body standing again in its place is born as too. */
+    SpawnParameters birth() {
+        return this.birth;
     }
 
     /** Passed on by an ability spawn so the new mob stays on its parent's path. */

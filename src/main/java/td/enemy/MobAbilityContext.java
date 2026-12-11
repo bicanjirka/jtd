@@ -231,7 +231,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             case RadiusTarget radiusTarget -> this.pixels(radiusTarget);
             case SelfTarget _, BoundTarget _ -> 0f;
         };
-        new MobRestores(this.caster, this.world).restore(restoring, reach);
+        new MobRestores(this.caster, this.world, this.gameTime).restore(restoring, reach);
         this.released(restoring, reach);
     }
 

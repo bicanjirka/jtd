@@ -59,7 +59,9 @@ record MobTick(DefinedEnemyMob mob, GameWorld world) {
             this.mob.life().leaked(this.mob);
             return;
         }
-        this.mob.life().liveTick(this.mob.motion().isOnBoard());
+        if (this.mob.life().liveTick(this.mob.motion().isOnBoard())) {
+            this.mob.motion().record();
+        }
         this.record(step, gameTime);
         this.mob.stats().gather(this.mob, this.world.enemies(), gameTime);
         this.mob.mechanics().follow(this.mob, this.world, gameTime);

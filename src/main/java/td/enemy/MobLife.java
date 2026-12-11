@@ -39,6 +39,8 @@ final class MobLife {
     /** The piece of its course it has last been on the board on. */
     private int pieceOnBoard;
     private MobErrand errand = MobErrand.none();
+    /** A body stood again in its place once it was killed. */
+    private boolean rose;
 
     MobLife(long id, EnemyDefinition definition, SpawnParameters spawn, EnemyRoster roster, MobMoments moments,
             int healthPoints) {
@@ -94,6 +96,11 @@ final class MobLife {
         } else if (this.fate == Fate.KILLED && !this.fight.goesOn()) {
             this.phase.fell(turn);
         }
+    }
+
+    /** Every enemy alive and on the board, itself among them if it is. */
+    List<DefinedEnemyMob> board() {
+        return this.roster.allOnBoard();
     }
 
     /** What became of the bodies it called. */
@@ -185,15 +192,30 @@ final class MobLife {
         return true;
     }
 
-    /** A live tick that left it on the board, or off it; its health is written down now and then. */
-    void liveTick(boolean nowOnBoard) {
+    /**
+     * A live tick that left it on the board, or off it; its health is written down now and then.
+     *
+     * @return whether it was written down now
+     */
+    boolean liveTick(boolean nowOnBoard) {
         this.onBoard = nowOnBoard;
         this.ticksLived++;
         this.ticksSinceLastHit = Math.min(this.ticksSinceLastHit, Integer.MAX_VALUE - 1) + 1;
         this.ticksOnBoard += nowOnBoard ? 1 : 0;
         if (this.ticksLived % MobHealth.SAMPLE_TICKS == 0) {
             this.health.record();
+            return true;
         }
+        return false;
+    }
+
+    /** Whether it may stand again, killed and not risen yet; if so, it is risen from now on. */
+    boolean rises() {
+        if (this.fate != Fate.KILLED || this.rose) {
+            return false;
+        }
+        this.rose = true;
+        return true;
     }
 
     /** A hit that it did not dodge came to it. */

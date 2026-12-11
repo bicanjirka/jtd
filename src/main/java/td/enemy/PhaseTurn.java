@@ -29,7 +29,9 @@ public final class PhaseTurn {
     /** What the game stands still for. */
     public enum Occasion {
         PHASE_BEGAN,
-        FIGHT_ENDED
+        FIGHT_ENDED,
+        /** A boss turned time back for the first time in its fight. */
+        TIME_TURNED
     }
 
     private enum State {

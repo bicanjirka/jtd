@@ -15,6 +15,7 @@ import td.ui.render.EnemyLook;
 import td.ui.render.GrandmasterBossDraw;
 import td.ui.render.HauntingBossDraw;
 import td.ui.render.ImmaculateBossDraw;
+import td.ui.render.KeeperBossDraw;
 import td.ui.render.LandslideBossDraw;
 import td.ui.render.LastLapBossDraw;
 import td.ui.render.LongWinterBossDraw;
@@ -66,6 +67,7 @@ final class BossArt {
             case BlackoutBossDraw blackout -> BlackoutArt.paintOf(g2, blackout, scale, light);
             case ImmaculateBossDraw immaculate -> ImmaculateArt.paintOf(g2, immaculate, scale, light);
             case LandslideBossDraw landslide -> LandslideArt.paintOf(g2, landslide, scale, light);
+            case KeeperBossDraw keeper -> KeeperArt.paintOf(g2, keeper, scale);
         }
     }
 

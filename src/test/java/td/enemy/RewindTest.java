@@ -111,4 +111,22 @@ class RewindTest {
 
         assertThat(credited).containsExactly(Damage.magic(full / 4));
     }
+
+    @Test
+    void aBossRewindingTheWholeBoardTurnsBackItsOwnHealthButNoOtherBosses() {
+        EnemyDefinition rewindingAll = EnemyFixtures.simpleDefinition("keeper").withAbilities(List.of(
+                new Ability(AbilityTerm.REWIND, new PeriodicTrigger(CAST), new RewindAction(WINDOW, new BoardTarget()))));
+        DefinedEnemyMob keeper = EnemyFixtures.liveMob(this.world, rewindingAll, Rank.BOSS);
+        DefinedEnemyMob otherBoss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("other"), Rank.BOSS);
+        int keeperFull = keeper.getHealth();
+        int otherFull = otherBoss.getHealth();
+        EnemyFixtures.tickEnemies(this.world, 1, CAST - WINDOW);
+        keeper.doDamage(Damage.physical(keeperFull / 2));
+        otherBoss.doDamage(Damage.physical(otherFull / 2));
+
+        EnemyFixtures.tickEnemies(this.world, CAST - WINDOW + 1, CAST);
+
+        assertThat(keeper.getHealth()).isEqualTo(keeperFull);
+        assertThat(otherBoss.getHealth()).isEqualTo(otherFull - otherFull / 2);
+    }
 }

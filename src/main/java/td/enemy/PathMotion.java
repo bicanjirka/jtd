@@ -54,6 +54,10 @@ final class PathMotion {
     /** How far it has moved along its path in all, and as of the previous advance: what its stride follows. */
     private double walked = 0;
     private double prevWalked = 0;
+    /** Where along its course it stood, written down as its health is, as far back as the longest rewind reaches. */
+    private final double[] past = new double[RewindAction.LONGEST_TICKS / MobHealth.SAMPLE_TICKS + 1];
+    private int samples;
+    private double turnedBackBy;
 
     /** @param localOffset relative to the spawn-point facing: {@code x} forward, {@code y} lateral */
     PathMotion(Way way, LoadedLevel level, int pathIndex, Vec2 localOffset, Supplier<BoardGeometry> board) {
@@ -233,6 +237,65 @@ final class PathMotion {
             this.course = other.course;
         }
         this.jumpTo(other.distanceAlong);
+    }
+
+    /** Writes down where it stands now; called as its health is written down. */
+    void record() {
+        this.past[this.samples % this.past.length] = this.distanceAlong;
+        this.samples++;
+    }
+
+    /**
+     * Where along its course it stood about {@code ticks} live ticks ago: where it appeared if that was before it was
+     * first written down.
+     */
+    private double distanceAgo(int ticks) {
+        int index = this.samples - 1 - Math.round((float) ticks / MobHealth.SAMPLE_TICKS);
+        if (index < 0) {
+            return this.startDistance;
+        }
+        return this.past[Math.max(index, this.samples - this.past.length) % this.past.length];
+    }
+
+    /**
+     * Takes it back to where it stood {@code ticks} live ticks ago, held on the piece of its course it is on, with no
+     * interpolation from where it was.
+     */
+    void turnBack(int ticks) {
+        this.turnedBackBy = this.stepsBack(ticks);
+        this.shove(this.distanceAgo(ticks) - this.distanceAlong);
+        this.prevX = this.x;
+        this.prevY = this.y;
+        this.prevWalked = this.walked;
+    }
+
+    /** How far {@link #turnBack} would take it back now, held on the piece of its course it is on. */
+    double stepsBack(int ticks) {
+        return switch (this.course) {
+            case Course.Along(ArcLengthPath path) -> Math.max(0.0, this.distanceAlong
+                    - Math.max(path.pieceStart(path.pieceAt(this.distanceAlong)), this.distanceAgo(ticks)));
+            case Course.Standing _ -> 0.0;
+        };
+    }
+
+    /** How far it was taken back the last time time was turned back for it. */
+    double turnedBackBy() {
+        return this.turnedBackBy;
+    }
+
+    /**
+     * Places this freshly built mob where {@code fallen} stood {@code ticks} live ticks before it was last written down,
+     * on its lane and course, held on the piece of it that it fell on.
+     */
+    void riseWhere(PathMotion fallen, int ticks) {
+        this.lane = fallen.lane;
+        this.course = fallen.course;
+        this.measure = fallen.measure;
+        this.jumpTo(switch (fallen.course) {
+            case Course.Along(ArcLengthPath path) ->
+                    path.heldOnPiece(path.pieceAt(fallen.distanceAlong), fallen.distanceAgo(ticks));
+            case Course.Standing _ -> 0.0;
+        });
     }
 
     /** Places this mob anywhere along the path with no interpolation from where it was. */

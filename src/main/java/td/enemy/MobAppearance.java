@@ -136,6 +136,21 @@ public final class MobAppearance {
         return this.motion.positionAfter(-distance);
     }
 
+    /** How far a turn of time {@code ticks} back would take it back now. */
+    public double stepsBack(int ticks) {
+        return this.motion.stepsBack(ticks);
+    }
+
+    /** How far it was taken back the last time time was turned back for it. */
+    public double turnedBackBy() {
+        return this.motion.turnedBackBy();
+    }
+
+    /** Every enemy alive and on the board, itself among them if it is: what a turn of time it casts reaches. */
+    public List<DefinedEnemyMob> allOnBoard() {
+        return this.life.board();
+    }
+
     /** What it walks, in as many pieces as it crosses between; empty for one that holds where it stands. */
     public Optional<ArcLengthPath> course() {
         return this.motion.course();

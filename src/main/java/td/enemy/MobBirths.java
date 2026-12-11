@@ -70,6 +70,14 @@ final class MobBirths {
         passObservationOn(caster, bodies, false, world);
     }
 
+    /** {@code fallen} stands again as it stood {@code ticks} live ticks before it fell, called by {@code caster}. */
+    static void raise(DefinedEnemyMob caster, DefinedEnemyMob fallen, int ticks, GameWorld world, int gameTime) {
+        DefinedEnemyMob body = AbilitySpawnFactory.standingAgain(world, caster, fallen, ticks);
+        body.moments().record(MobMoments.Moment.ROSE, gameTime);
+        world.enemies().addBorn(body);
+        passObservationOn(caster, List.of(body), false, world);
+    }
+
     /** Calls none while as many as may live do. */
     private static void march(DefinedEnemyMob caster, MarchAction march, GameWorld world, Runnable onCast) {
         CalledTally tally = world.enemies().calledBy(caster.id());

@@ -134,7 +134,7 @@ final class MobHealth {
     }
 
     /** What health was about {@code ticks} ago, or the oldest written down if that is further back; now if nothing is. */
-    private int ticksAgo(int ticks) {
+    int ticksAgo(int ticks) {
         if (this.samples == 0) {
             return this.current;
         }
@@ -147,6 +147,12 @@ final class MobHealth {
     private void decay(int units) {
         this.current = Math.max(0, this.current - units);
         this.lowest = Math.min(this.lowest, this.current);
+    }
+
+    /** A body born again with {@code units} of its health left, as the one it stands for had. */
+    void riseWith(int units) {
+        this.current = Math.clamp(units, 1, this.max);
+        this.lowest = this.current;
     }
 
     void restore() {

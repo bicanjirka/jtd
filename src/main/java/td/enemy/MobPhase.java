@@ -38,6 +38,10 @@ public final class MobPhase {
     private boolean fellStill;
     /** It has come to the phase the game stands still for, which it has yet to. */
     private boolean owesTurn;
+    /** What the game stood still by as it first turned time back in its fight. */
+    private Optional<PhaseTurn> timeTurn = Optional.empty();
+    private int timeTurnBegun;
+    private int timeTurnedAt;
     private Optional<PhaseTurn> turning = Optional.empty();
 
     /** @param bornInto the phase of the fight it is born into, 0 if the fight begins with it */
@@ -77,6 +81,25 @@ public final class MobPhase {
             this.fellStill = true;
             this.take(turn, PhaseTurn.Occasion.FIGHT_ENDED);
         }
+    }
+
+    /** It turned time back at {@code gameTime}: the game stands still by {@code turn} the first time it does in its fight. */
+    void turnedTime(PhaseTurn turn, int gameTime) {
+        if (this.timeTurn.isEmpty()) {
+            turn.begin(this, PhaseTurn.Occasion.TIME_TURNED);
+            this.timeTurn = Optional.of(turn);
+            this.timeTurnBegun = turn.begun();
+            this.timeTurnedAt = gameTime;
+        }
+    }
+
+    /**
+     * How far the game is through standing still for the time it turned back at {@code gameTime}, 0 to 1; empty if it
+     * did not stand still for that one, 1 once through.
+     */
+    public Optional<Float> stillFor(int gameTime) {
+        return this.timeTurn.filter(_ -> this.timeTurnedAt == gameTime)
+                .map(turn -> turn.isOn() && turn.begun() == this.timeTurnBegun ? turn.share() : 1f);
     }
 
     /** Whether the game stood still, or does, as its fight ended with it. */

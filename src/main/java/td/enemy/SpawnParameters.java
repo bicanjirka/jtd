@@ -69,6 +69,12 @@ public record SpawnParameters(int delayTicks, int health, int price, float sizeM
                 this.localOffset, this.pathIndex, this.pay, true, this.split, this.caller);
     }
 
+    /** The same birth again, at once and unpaid, with {@code points} of health exactly, called by the mob {@code caller}. */
+    SpawnParameters rising(long caller, int points) {
+        return new SpawnParameters(0, points, 0, this.sizeMultiplier, this.speedMultiplier, this.localOffset, this.pathIndex,
+                this.pay, true, Optional.empty(), OptionalLong.of(caller));
+    }
+
     /** Called by the mob {@code id}. */
     SpawnParameters calledBy(long id) {
         return this.withCaller(OptionalLong.of(id));

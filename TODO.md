@@ -157,6 +157,16 @@ the EDT, beside the paint, against a budget of their own.
 
 ## Levels
 
+### The Keeper's wind-up shows on its threads only
+
+The plan for its look also runs every lane's chevrons backwards while it winds up, and marks on its health bar the
+health it will go back to; neither is built.
+
+- **Where:** where the lanes' markers are built and `PathMarkerFrameBuilder` (which way they run);
+  `EnemyBarsFrameBuilder.bars` for the mark.
+- **Approach:** the chevrons read a board-wide "time turning" share from the casting Keeper as `BoardDarkClock` reads
+  a boss's mood; the mark is a `BarMark` at `MobHealth`'s health of the window ago, exposed like `stepsBack`.
+
 ### The late game is over-supplied: the order of work
 
 A credit spent in the team of every tower holds about twenty times at Tier III what it holds bare (`towers.html`,

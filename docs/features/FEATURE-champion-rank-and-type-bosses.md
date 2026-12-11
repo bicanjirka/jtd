@@ -739,10 +739,12 @@ killed it as soon or sooner, the money left unspent. Not measured: whether a pla
   fills with amber as its clock; after the last it stays as dark husks.
 - **The Keeper** keeps its Rewind and what breaks it. While it casts, the arrows of all lanes run backwards and a ghost
   shows the health it will go back to. At the kill everything turns to sand.
-  - **Time goes back for all but the Keeper:** every other enemy goes back to where it was 3 s ago and to the health it
-    had, and what was killed since rises from sand, unpaid; the Keeper gets its health back and stays where it is.
-  - **The game stands still while it does** (the requester's): no tower fires, the player watches. ❔ For about 1.5 s, and
-    seldomer than every 6 s; a broken cast brings no standstill.
+  - ✅ **Time goes back for everyone, in one tick** (2026-12-11): every enemy, the Keeper too, goes back to where it was
+    3 s ago and to the health it had, and what was killed since rises from sand, unpaid, keeping its affixes and rank.
+    No other boss is turned back. What is in the air flies on; towers, money and effects are not turned back
+    (`docs/GAMEPLAY.md`, "Time turned back").
+  - ✅ **The game stands still for its first Rewind of the fight only** (2026-12-11), shown slowly; the later ones play
+    in motion with the same look, short. ❔ Every 10 s; a broken cast brings no standstill.
   - **Its phases** (2026-12-11) begin at half and at a third of its health; at the third the glass turns. No special Rewind
     at 15%.
   - **The glass is turned over,** once, as the last third begins: every lane runs the other way for the rest of the fight.

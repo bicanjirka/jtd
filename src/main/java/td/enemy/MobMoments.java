@@ -207,6 +207,10 @@ public final class MobMoments {
         /** The shadow it chases came to the lap's end. */
         SHADOW_LOST,
         /** An ally's gust carried it along its path; stamped on the caster's tick. */
-        SHOVED
+        SHOVED,
+        /** Time was turned back for it: it went back to where it stood; stamped on the caster's tick. */
+        TURNED_BACK,
+        /** It stands again for one that fell, as time was turned back. */
+        ROSE
     }
 }
