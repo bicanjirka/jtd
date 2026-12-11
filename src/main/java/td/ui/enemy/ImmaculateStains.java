@@ -1,0 +1,121 @@
+package td.ui.enemy;
+
+import td.effect.EffectKind;
+import td.enemy.MobMoments;
+import td.enemy.MobPurges.Purge;
+import td.term.Side;
+import td.ui.paint.Easing;
+import td.ui.render.MarkerLook;
+
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+
+/**
+ * How deep each debuff on the Immaculate has stained it. A stain soaks in and dries out, from wherever it stood, so a
+ * debuff that comes and goes several times a second holds steady; one its purge washes off is gone at once.
+ */
+record ImmaculateStains(Map<EffectKind, Float> depths, List<Purge> lastPurge) {
+
+    private static final float SOAKS_TICKS = 4f;
+    private static final float HOLDS_TICKS = 7f;
+    private static final float DRY_TICKS = 18f;
+    /** After a purge, when what it washed off may stain again, and when that shows in full. */
+    private static final float CLEAN_TICKS = 13f;
+    private static final float SOAKED_AGAIN_TICKS = 20f;
+    /** The kinds in the order they take their petals; those a ring apart may share one, so they seldom meet. */
+    private static final List<EffectKind> PLACES = places();
+
+    /** What dyes one petal. */
+    record Dye(Optional<MarkerLook> look, float depth) {
+
+        private static final Dye NONE = new Dye(Optional.empty(), 0f);
+    }
+
+    static ImmaculateStains none() {
+        return new ImmaculateStains(Map.of(), List.of());
+    }
+
+    static ImmaculateStains of(BossFight fight) {
+        List<Purge> all = fight.mob().appearance().purges().all();
+        List<Purge> last = all.isEmpty() ? all : all.subList(all.size() - 1, all.size());
+        Map<EffectKind, Float> depths = new EnumMap<>(EffectKind.class);
+        for (EffectKind kind : PLACES) {
+            float depth = depth(fight, kind, last);
+            if (depth > 0f) {
+                depths.put(kind, depth);
+            }
+        }
+        return new ImmaculateStains(depths, last);
+    }
+
+    private static float depth(BossFight fight, EffectKind kind, List<Purge> last) {
+        MobMoments moments = fight.mob().moments();
+        OptionalInt gained = moments.ticksSinceEffectGained(kind, fight.gameTime());
+        if (gained.isEmpty()) {
+            return 0f;
+        }
+        OptionalInt lost = moments.effectLostWithin(kind, fight.gameTime(), Integer.MAX_VALUE);
+        float on = gained.getAsInt() + fight.into();
+        float off = lost.isPresent() ? lost.getAsInt() + fight.into() : Float.MAX_VALUE;
+        boolean isOn = off > on;
+        float depth = isOn ? Math.max(dried(off - on), soaked(on)) : soaked(on - off) * dried(off);
+        for (Purge purge : last) {
+            if (purge.lifted().contains(kind)) {
+                float since = fight.gameTime() - purge.tick() + fight.into();
+                boolean stayedOff = !isOn && off <= since;
+                depth *= stayedOff ? 0f : (float) Easing.inOut(CLEAN_TICKS, SOAKED_AGAIN_TICKS, since);
+            }
+        }
+        return depth;
+    }
+
+    private static float soaked(float ticks) {
+        return Math.clamp(ticks / SOAKS_TICKS, 0f, 1f);
+    }
+
+    private static float dried(float ticks) {
+        return 1f - (float) Easing.inOut(HOLDS_TICKS, DRY_TICKS, ticks);
+    }
+
+    /** How much of it is stained, a whole stain counting 1. */
+    float sum() {
+        float sum = 0f;
+        for (float depth : this.depths.values()) {
+            sum += depth;
+        }
+        return sum;
+    }
+
+    /** What dyes each petal of {@code rings} rings; of two kinds that share one, the deeper. */
+    Dye[] over(int rings) {
+        Dye[] dyes = new Dye[rings * ImmaculateLotus.RING];
+        Arrays.fill(dyes, Dye.NONE);
+        this.depths.forEach((kind, depth) -> {
+            int petal = ImmaculateLotus.petalOf(kind, rings);
+            if (depth > dyes[petal].depth()) {
+                dyes[petal] = new Dye(Optional.of(EnemyFrameBuilder.markerLookFor(kind)), depth);
+            }
+        });
+        return dyes;
+    }
+
+    static int placeOf(EffectKind kind) {
+        return Math.max(0, PLACES.indexOf(kind));
+    }
+
+    private static List<EffectKind> places() {
+        List<EffectKind> first = List.of(
+                EffectKind.BURN, EffectKind.CHILL, EffectKind.UNRAVELED, EffectKind.DAZED, EffectKind.POISON, EffectKind.SUNDERED,
+                EffectKind.TARRED, EffectKind.SOULFIRE, EffectKind.EXPOSED, EffectKind.SCORCHED, EffectKind.DOOM, EffectKind.VULNERABLE,
+                EffectKind.BLEEDING, EffectKind.TOLL, EffectKind.WITHERED, EffectKind.FREEZE, EffectKind.CRACKED, EffectKind.DEAD_ZONE,
+                EffectKind.DRAGGED, EffectKind.PRIORITY, EffectKind.SICKENED, EffectKind.SINGED, EffectKind.BLIGHT, EffectKind.ANCHORED,
+                EffectKind.IRRADIATED, EffectKind.BACKLASH);
+        return Arrays.stream(EffectKind.values()).filter(kind -> kind.side() == Side.DEBUFF && kind != EffectKind.REVEALED)
+                .sorted(Comparator.comparingInt(kind -> first.contains(kind) ? first.indexOf(kind) : first.size())).toList();
+    }
+}

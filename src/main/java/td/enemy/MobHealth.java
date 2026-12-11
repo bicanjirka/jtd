@@ -21,6 +21,7 @@ final class MobHealth {
 
     private int current;
     private int lowest;
+    private int ceiling;
     // By type in fields of their own: a landed hit makes no record.
     private long physicalTaken;
     private long magicTaken;
@@ -32,6 +33,12 @@ final class MobHealth {
         this.max = units;
         this.current = units;
         this.lowest = units;
+        this.ceiling = units;
+    }
+
+    /** No heal raises it above {@code share} of its full health any more. */
+    void capHeals(float share) {
+        this.ceiling = Math.round(this.max * share);
     }
 
     int current() {
@@ -101,10 +108,10 @@ final class MobHealth {
 
     /**
      * The share of its full health {@code perTick} brings back each second: steady between the whole units it lands
-     * in, and {@code 0} at full health or when nothing comes back.
+     * in, and {@code 0} where no heal raises it or when nothing comes back.
      */
     float restoredShare(float perTick) {
-        if (perTick <= 0f || this.current >= this.max) {
+        if (perTick <= 0f || this.current >= this.ceiling) {
             return 0f;
         }
         return perTick * TickRate.TICKS_PER_SECOND / this.max;
@@ -115,9 +122,9 @@ final class MobHealth {
         return Math.round((this.ticksAgo(windowTicks) - this.current) * worth);
     }
 
-    /** Adds {@code units} to health, never above the maximum; what does not fit is lost. */
+    /** Adds {@code units} to health, never above what {@link #capHeals} allows; what does not fit is lost. */
     void heal(int units) {
-        this.current = Math.min(this.max, this.current + units);
+        this.current = Math.max(this.current, Math.min(this.ceiling, this.current + units));
     }
 
     /** Writes down health as it is now; called every {@link #SAMPLE_TICKS} live ticks. */

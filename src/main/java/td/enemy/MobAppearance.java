@@ -54,6 +54,16 @@ public final class MobAppearance {
         return this.abilities.candles();
     }
 
+    /** How many tenths of its health it has ever lost. */
+    public int tenthsLost() {
+        return this.life.tenthsLost();
+    }
+
+    /** What it has purged itself of, if it ever does. */
+    public MobPurges purges() {
+        return this.abilities.purges();
+    }
+
     /** Those it sends in its place, and whether it is away. */
     public MobErrand errand() {
         return this.life.errand();

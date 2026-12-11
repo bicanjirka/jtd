@@ -38,8 +38,7 @@ final class GivenEffectText {
                     + TermNumbers.number(100f * shield.healthSharePerPoint()) + "% of its full health for each point of ")
                     .plus(EnemyStat.AGILITY).plus(" it has, until broken");
             case HealTemplate heal -> TermText.of(EffectKind.HEAL)
-                    .plus(" of " + size(heal.pointsPerTick() * heal.durationTicks(), heal.healthShare()) + " over "
-                            + seconds(heal.durationTicks()));
+                    .plus(" of " + healOf(heal));
             case SprintTemplate sprint -> TermText.of(EffectKind.SPRINTING).plus(lasting(sprint.durationTicks()));
             case SpellproofTemplate spellproof -> TermText.of(EffectKind.SPELLPROOF)
                     .plus(" of " + TermNumbers.number(spellproof.stacks()) + " stacks");
@@ -57,6 +56,11 @@ final class GivenEffectText {
                     .plus(lasting(daze.durationTicks()) + " before tenacity");
             case KneelTemplate kneel -> TermText.of(EffectKind.KNEELING).plus(lasting(kneel.durationTicks()));
         };
+    }
+
+    /** How much {@code heal} gives, and for how long. */
+    static String healOf(HealTemplate heal) {
+        return size(heal.pointsPerTick() * heal.durationTicks(), heal.healthShare()) + " over " + seconds(heal.durationTicks());
     }
 
     /** How much it gives: {@code points}, or a share of its caster's full health. */

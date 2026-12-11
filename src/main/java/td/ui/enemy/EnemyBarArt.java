@@ -31,7 +31,7 @@ final class EnemyBarArt {
     static final int FILL_STEPS = 16;
     private static final float WIDTH_STEPS_PER_PIXEL = 2f;
     /** In board pixels; a thread is never thinner on screen than {@link #THREAD_LEAST_PIXELS}. */
-    private static final float CAPSULE_HEIGHT = 2.2f;
+    static final float CAPSULE_HEIGHT = 2.2f;
     private static final float SHEATH_HEIGHT = 1.25f;
     private static final float THREAD_HEIGHT = 1.4f;
     private static final float THREAD_LEAST_PIXELS = 2f;
@@ -54,8 +54,8 @@ final class EnemyBarArt {
     private static final float MARK_STROKE = 0.55f;
     private static final float NOTCH_WIDTH = 0.8f;
     private static final float NOTCH_STANDS_OUT = 0.9f;
-    private static final Color NOTCH = new Color(0xFFD468);
-    private static final Color EDGE = new Color(0x14161a);
+    static final Color NOTCH = new Color(0xFFD468);
+    static final Color EDGE = new Color(0x14161a);
 
     private record Look(EnemyBarLook look, int rgb, Steps steps, EnemyBarsDraw.BarMark mark) {
     }
@@ -93,6 +93,9 @@ final class EnemyBarArt {
             top += bar.look() == EnemyBarLook.SHIELD ? height : height + ROW_GAP;
             Stamps.paint(g2, look, bars.x(), middle, -half - reach, -reach, half + reach + MARK_GAP + MARK_RADIUS * 2,
                     reach, g -> draw(g, look, half));
+            if (bar.seal().isPresent()) {
+                EnemySealArt.paint(g2, bar.seal().get(), bars.x() - half + half * 2 * bar.seal().get().at(), bars.x() + half, middle);
+            }
         }
         g2.setComposite(composite);
     }

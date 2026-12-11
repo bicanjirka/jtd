@@ -21,6 +21,7 @@ final class MobAbilities {
     private final MobCasting casting;
     private final MobFreezer freezer;
     private final MobCandles candles;
+    private final MobPurges purges = new MobPurges();
 
     /** {@code casting} and {@code phase} are the mob's own, which the frame build reads. */
     MobAbilities(List<Ability> abilities, MobCasting casting, MobPhase phase) {
@@ -39,6 +40,11 @@ final class MobAbilities {
     /** The candles it keeps, if any. */
     MobCandles candles() {
         return this.candles;
+    }
+
+    /** What it has purged itself of, if it ever does. */
+    MobPurges purges() {
+        return this.purges;
     }
 
     /** How near the one that sends others in its mob's place in {@code phase} is to it, 0 to 1; 0 if none does. */

@@ -19,6 +19,11 @@ public record HealTemplate(float pointsPerTick, float healthShare, int durationT
         return new HealTemplate(0f, share, durationTicks);
     }
 
+    /** {@code share} of it, over as long. */
+    public HealTemplate part(float share) {
+        return new HealTemplate(this.pointsPerTick * share, this.healthShare * share, this.durationTicks);
+    }
+
     @Override
     public HealTemplate sizedFor(int healthPoints, float agility) {
         return new HealTemplate(this.pointsPerTick + this.healthShare * healthPoints / this.durationTicks, this.durationTicks);

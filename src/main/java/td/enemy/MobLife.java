@@ -35,6 +35,7 @@ final class MobLife {
     private int ticksOnBoard;
     /** The piece of its course it has last been on the board on. */
     private int pieceOnBoard;
+    private int tenthsLost;
 
     MobLife(long id, EnemyDefinition definition, SpawnParameters spawn, EnemyRoster roster, MobMoments moments, MobHealth health) {
         this.roster = roster;
@@ -62,6 +63,11 @@ final class MobLife {
         if (this.onBoard) {
             this.pieceOnBoard = piece;
         }
+        int lost = HurtMarksTrait.passedAt(this.health.lowest());
+        if (lost > this.tenthsLost) {
+            this.tenthsLost = lost;
+            this.moments.record(Moment.TENTH_LOST, gameTime);
+        }
         return this.phase.follow(gameTime, this.ticksOnBoard, this.called().called(), this.pieceOnBoard);
     }
 
@@ -79,6 +85,11 @@ final class MobLife {
         } else if (this.fate == Fate.KILLED && !this.fight.goesOn()) {
             this.phase.fell(turn);
         }
+    }
+
+    /** How many tenths of its health it has ever lost. */
+    int tenthsLost() {
+        return this.tenthsLost;
     }
 
     /** What became of the bodies it called. */

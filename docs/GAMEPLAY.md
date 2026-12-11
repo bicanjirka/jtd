@@ -199,7 +199,7 @@ one can hold it.
 Every enemy gains traits or abilities as it climbs. What an ability calls in (Squires, Broodlings, Raindrops, Embers,
 Mirror Images, Knights of the Order) is a ladder of its own and comes at its caster's rank, held to its own top, unless the ability names a
 rank. A Boss may fight in phases: gold notches on its
-health bar mark the health at which the ones ahead begin, healing undoes none, and each may darken the board's ground, whose
+health bar mark the health at which the ones ahead begin, healing undoes none (a gold lock on the bar of the Immaculate marks the one no heal takes it past), and each may darken the board's ground, whose
 light returns when it falls. As its last phase begins the game stands still for 2.4 seconds, or once it is out of the ice if it is frozen then; the phases before
 begin while the game plays on. The Landslide alone stops it at its first split instead, and again, for 3.6 seconds, as its last body falls. A Boss plays by its own rules: it takes every life if it gets through, it takes no affix, and its kill, which
 pays its bounty and the towers' XP like any other, scores a score set by hand, twice that score where it enters and

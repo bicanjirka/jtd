@@ -16,7 +16,7 @@ import java.util.List;
  * around it when it dies; from Elite its robe adapts to whichever damage type the level deals most; as a Champion the blessing
  * is a heal alone, and a far greater one, it shakes off what holds it sooner, and every few seconds it casts on the move
  * to lift a stack of its strongest debuff. Its boss is the Immaculate, at half a Champion's pace: each tenth of its health
- * lost hardens it.
+ * lost hardens it, and over and over it washes its strongest debuffs off, healed for each it can't find.
  */
 final class MenderEnemy {
 
@@ -60,11 +60,14 @@ final class MenderEnemy {
                         .withoutAbility("selfHeal")
                         .withoutAbility("lastRites")
                         .withoutAbility("cleanse")
+                        .withAdditionalAbilities(List.of(ablution()))
                         .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED)),
+                                IdentifiedTrait.anonymous(new PhasedImmunityTrait(EffectKind.BACKLASH)),
                                 IdentifiedTrait.anonymous(HurtMarksTrait.points(TraitTerm.HARDENED, EnemyStat.TENACITY, 10f))))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.666f, BoardMood.dark(Darkness.DIM))
-                                .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))))
+                                .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))
+                                .holdingItDown()))
                 .build());
     }
 
@@ -84,6 +87,12 @@ final class MenderEnemy {
     private static IdentifiedAbility cleanse() {
         return IdentifiedAbility.named("cleanse", new Ability(AbilityTerm.CLEANSE, new PeriodicTrigger(60),
                 new CleanseAction(new SelfTarget(), Cleanse.strongestStack())).withCast(CastTime.walking(20)));
+    }
+
+    /** Washes whole debuffs off it, more each phase; its spirit makes the heal a clean one gets twice what is written here. */
+    private static IdentifiedAbility ablution() {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.ABLUTION, PeriodicTrigger.whileBelow(80, 0.999f),
+                new PurgeAction(List.of(1, 2, 3), HealTemplate.ofHealth(0.05f, 20))).withCast(CastTime.walking(20)));
     }
 
     /** The heal it leaves on the allies around it as it dies. */

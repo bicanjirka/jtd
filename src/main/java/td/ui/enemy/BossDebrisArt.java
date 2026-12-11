@@ -23,6 +23,7 @@ final class BossDebrisArt {
             EnemyLook.REGROWTH, new Material(new Color(0x9C431F), new Color(0xF08A4A), 1.7),
             EnemyLook.MONOLITH, new Material(new Color(0x45406A), new Color(0x9B95C4), 1.5),
             EnemyLook.LONG_WINTER, new Material(new Color(0x5E9CCB), new Color(0xE2F5FF), 2.6),
+            EnemyLook.IMMACULATE, new Material(new Color(0xAEB9D2), new Color(0xFBFCFF), 1.8),
             EnemyLook.CITADEL, MASONRY,
             EnemyLook.VIGIL, new Material(new Color(0x8C8474), new Color(0xF2EBDA), 1.6),
             EnemyLook.UNTOUCHABLE, new Material(new Color(0x93304F), new Color(0xFF7EA8), 2.2));

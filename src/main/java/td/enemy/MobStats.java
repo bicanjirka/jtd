@@ -76,6 +76,11 @@ public final class MobStats implements StatView {
         this.sheet.invalidate();
     }
 
+    /** Whether its fight is past its first phase. */
+    boolean isPastFirstPhase() {
+        return this.phase.reached() > 0;
+    }
+
     /** What it was born with, before any trait or effect. */
     BaseStats<EnemyStat> base() {
         return this.base;

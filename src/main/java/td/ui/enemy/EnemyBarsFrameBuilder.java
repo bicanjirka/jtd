@@ -6,6 +6,9 @@ import td.enemy.CastFamily;
 import td.enemy.CastStance;
 import td.enemy.CastWindUp;
 import td.enemy.DefinedEnemyMob;
+import td.enemy.MobMoments;
+import td.enemy.MobPhase;
+import td.enemy.PhaseTurn;
 import td.ui.paint.MomentLength;
 import td.ui.render.EnemyBarLook;
 import td.ui.render.EnemyBarsDraw;
@@ -14,6 +17,7 @@ import td.ui.render.MarkerLook;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 /**
  * Describes the bars under an enemy: what its shields hold, its health once hurt or shielded, and what it is casting,
@@ -23,6 +27,10 @@ final class EnemyBarsFrameBuilder {
 
     static final int CAST_FLASH_TICKS = MomentLength.BLINK.ticks();
     static final int CAST_DRAIN_TICKS = MomentLength.BEAT.ticks();
+    private static final int SEAL_TICKS = MomentLength.BEAT.ticks();
+    private static final float SEAL_TURN_SHARE = 0.15f;
+    /** How near a lock health counts as up against it. */
+    private static final float SEAL_NEAR = 0.005f;
     private static final float SHIELD_BAR_MIN_FILL = 0.08f;
     /** A bar's width against the body's scale, and the least it may be: a bar under a tiny body must still read. */
     private static final float BAR_WIDTH_SCALE_FRACTION = 1.8f;
@@ -51,7 +59,7 @@ final class EnemyBarsFrameBuilder {
         }
         if (hurt || shielded) {
             // a shield's sheath lies along the health it guards
-            bars.add(healthBar(mob, health));
+            bars.add(healthBar(mob, health, gameTime));
         }
         if (cast != null) {
             bars.add(cast);
@@ -60,10 +68,29 @@ final class EnemyBarsFrameBuilder {
         return new EnemyBarsDraw(x, top, Math.max(BAR_MIN_WIDTH, width), visibility, bars);
     }
 
-    private static EnemyBarsDraw.Bar healthBar(DefinedEnemyMob mob, float health) {
+    private static EnemyBarsDraw.Bar healthBar(DefinedEnemyMob mob, float health, int gameTime) {
         EnemyBarsDraw.Bar bar = new EnemyBarsDraw.Bar(EnemyBarLook.HEALTH, health);
         List<Float> ahead = mob.appearance().phase().marksAhead();
-        return ahead.isEmpty() ? bar : bar.withNotches(ahead);
+        EnemyBarsDraw.Bar notched = ahead.isEmpty() ? bar : bar.withNotches(ahead);
+        OptionalDouble sealed = mob.appearance().phase().sealedAt();
+        if (sealed.isEmpty()) {
+            return notched;
+        }
+        float at = (float) sealed.getAsDouble();
+        return notched.withSeal(new EnemyBarsDraw.Seal(at, sealPressed(mob, gameTime), health >= at - SEAL_NEAR));
+    }
+
+    /** How far the lock of the phase it shows has come down, in play or while the game stands still. */
+    private static float sealPressed(DefinedEnemyMob mob, int gameTime) {
+        MobPhase phase = mob.appearance().phase();
+        if (phase.turnShare() < PhaseTurn.BREAK_SHARE) {
+            return 1f;
+        }
+        if (phase.turnShare() < 1f) {
+            return Math.min(1f, (phase.turnShare() - PhaseTurn.BREAK_SHARE) / SEAL_TURN_SHARE);
+        }
+        int since = mob.moments().ticksSince(MobMoments.Moment.PHASE_BEGAN, gameTime).orElse(SEAL_TICKS);
+        return phase.brokeInPlay() ? Math.min(1f, since / (float) SEAL_TICKS) : 1f;
     }
 
     /** All its shields on the health bar's scale, so the two compare directly. */

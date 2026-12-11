@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /**
@@ -27,6 +28,8 @@ public record Cleanse(Scope scope, Amount amount) {
         RESTORATIVES(kind -> kind.category() == EffectCategory.RESTORATIVE),
         /** Every debuff and hex. */
         DEBUFFS(kind -> kind.side() == Side.DEBUFF),
+        /** Every debuff and hex but a Reveal, which does nothing to an enemy that can't hide. */
+        AFFLICTIONS(kind -> kind.side() == Side.DEBUFF && kind != EffectKind.REVEALED),
         /** Every fire. */
         BURNS(EffectKind::isBurning),
         /** Chill and Freeze. */
@@ -71,6 +74,11 @@ public record Cleanse(Scope scope, Amount amount) {
         return new Cleanse(Scope.DEBUFFS, Amount.ONE_KIND);
     }
 
+    /** The whole of the strongest debuff, a Reveal aside. */
+    public static Cleanse strongestAffliction() {
+        return new Cleanse(Scope.AFFLICTIONS, Amount.ONE_KIND);
+    }
+
     /** Every debuff and hex. */
     public static Cleanse everyDebuff() {
         return new Cleanse(Scope.DEBUFFS, Amount.ALL);
@@ -100,6 +108,7 @@ public record Cleanse(Scope scope, Amount amount) {
         TermText what = switch (this.scope) {
             case NOTHING -> TermText.of("nothing");
             case DEBUFFS -> TermText.of(this.amount == Amount.ALL ? "debuff and hex" : "debuff");
+            case AFFLICTIONS -> TermText.of("debuff but ").plus(EffectKind.REVEALED);
             case SLOWS -> TermText.of("slow");
             case BURNS, COLD, RESTORATIVES -> this.scope.kinds.stream().map(TermText::of)
                     .reduce((a, b) -> a.plus(" and ").plus(b)).orElseGet(() -> TermText.of("nothing"));
@@ -112,6 +121,11 @@ public record Cleanse(Scope scope, Amount amount) {
             case ONE_KIND -> TermText.of("the strongest ").plus(what);
             case ALL -> TermText.of("every ").plus(what);
         };
+    }
+
+    /** Those of {@code active} it looks for, in the order it looks. */
+    public List<EffectKind> findsIn(Set<EffectKind> active) {
+        return this.scope.kinds.stream().filter(active::contains).toList();
     }
 
     /** Lifts it from {@code active}; tells whether anything came off. */

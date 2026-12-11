@@ -18,9 +18,11 @@ public record EnemyBarsDraw(float x, float y, float width, float alpha, List<Bar
      *
      * @param gives the status a cast gives, whose colour its thread takes; empty for every other bar and for a cast
      *              that gives none
+     * @param seal  the lock on it, if there is one
      * @param notches where along it something waits, as shares of its width: the phases still ahead of a boss
      */
-    public record Bar(EnemyBarLook look, float fill, BarMark mark, Optional<MarkerLook> gives, List<Float> notches) {
+    public record Bar(EnemyBarLook look, float fill, BarMark mark, Optional<MarkerLook> gives, List<Float> notches,
+                      Optional<Seal> seal) {
 
         /** A bar with no mark. */
         public Bar(EnemyBarLook look, float fill) {
@@ -34,12 +36,26 @@ public record EnemyBarsDraw(float x, float y, float width, float alpha, List<Bar
 
         /** A cast's bar. */
         public Bar(EnemyBarLook look, float fill, BarMark mark, Optional<MarkerLook> gives) {
-            this(look, fill, mark, gives, List.of());
+            this(look, fill, mark, gives, List.of(), Optional.empty());
         }
 
         public Bar withNotches(List<Float> at) {
-            return new Bar(this.look, this.fill, this.mark, this.gives, at);
+            return new Bar(this.look, this.fill, this.mark, this.gives, at, this.seal);
         }
+
+        public Bar withSeal(Seal on) {
+            return new Bar(this.look, this.fill, this.mark, this.gives, this.notches, Optional.of(on));
+        }
+    }
+
+    /**
+     * A lock on a bar, which it can't fill past.
+     *
+     * @param at      where along it, as a share of its width
+     * @param pressed how far it has come down on it, 0 to 1
+     * @param strains whether the bar is filled up to it
+     */
+    public record Seal(float at, float pressed, boolean strains) {
     }
 
     /** The mark past a bar's end: a cast's, hollow on the move, filled while the enemy stands to cast. */

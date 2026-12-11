@@ -21,9 +21,14 @@ public record HurtMarksTrait(TraitTerm term, EnemyStat stat, StatModifier perMar
         return new HurtMarksTrait(term, stat, StatModifier.percent(share));
     }
 
+    /** How many marks an enemy has passed whose health has been down to {@code lowest} of full. */
+    static int passedAt(float lowest) {
+        return MARKS - (int) Math.ceil(lowest * MARKS);
+    }
+
     @Override
     public StatModifiers<EnemyStat> modifiers(TraitContext context) {
-        int passed = MARKS - (int) Math.ceil(context.healthLowest() * MARKS);
+        int passed = passedAt(context.healthLowest());
         StatModifier change = StatModifier.none();
         for (int i = 0; i < passed; i++) {
             change = change.plus(this.perMark);

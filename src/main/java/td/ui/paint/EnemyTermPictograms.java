@@ -161,6 +161,8 @@ final class EnemyTermPictograms {
             Map.entry("ability.trailblazer", "=ability.haste_field"),
             Map.entry("ability.wail", "=ability.blinding_burst"),
             Map.entry("ability.cleanse", "=ability.mend"),
+            // Ablution: a lotus on still water
+            Map.entry("ability.ablution", "F M12 2.6C15.2 6.4 15.2 11 12 15.6C8.8 11 8.8 6.4 12 2.6Z M3.4 6.8C7 7.8 9.6 10.6 10.2 15.6C6 14.6 3.4 11.6 3.4 6.8Z M20.6 6.8C17 7.8 14.4 10.6 13.8 15.6C18 14.6 20.6 11.6 20.6 6.8Z ; S M3 18.2C7.4 21.6 16.6 21.6 21 18.2"),
             Map.entry("ability.signal_ahead", "=ability.reinforce"),
             Map.entry("ability.molt", "=ability.shed_skin"),
             Map.entry("ability.lifeline", "=ability.mend"),

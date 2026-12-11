@@ -42,8 +42,9 @@ enum DrawHeight {
             case BeamDraw _, TracerDraw _, BulletDraw _, LaserDraw _, CannonballDraw _,
                  SpellOrbDraw _, CurseDraw _, HexAuraDraw _, EnemyIceDraw _, EnemyEggDraw _,
                  DoomHeadDraw _ -> LOW_AIR;
-            // Its candles stand with its body, and those before it go over its shock.
-            case ShockDraw shock -> shock.body().look() == EnemyLook.VIGIL ? STANDING : LOW_AIR;
+            // The candles and the petals stand with their boss, and those before it go over its shock.
+            case ShockDraw shock -> shock.body().look() == EnemyLook.VIGIL || shock.body().look() == EnemyLook.IMMACULATE
+                    ? STANDING : LOW_AIR;
             case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
             case FlockDraw _, MissileDraw _, SmokeDraw _, ThunderboltDraw _ -> HIGH_AIR;
             case LastLapBossDraw _ -> GROUND;
@@ -96,7 +97,9 @@ enum DrawHeight {
                 case STROKE, GUARD -> LOW_AIR;
                 case GUARD_BROKEN, CLEAVE -> HIGH_AIR;
             };
-            case ImmaculateBossDraw _ -> GROUND;
+            case ImmaculateLotusDraw lotus -> lotus.behind() ? GROUND : STANDING;
+            case ImmaculatePetalsDraw petals -> petals.inAir() ? HIGH_AIR : GROUND;
+            case ImmaculateDraw immaculate -> immaculate.piece() == ImmaculateDraw.Piece.CHIPS ? LOW_AIR : GROUND;
             case TowerSeamDraw _ -> HIGH_AIR;
             case CalderaCrustDraw crust -> crust.layer() == CalderaCrustDraw.Layer.BEFORE ? STANDING : GROUND;
             case CalderaDraw caldera -> switch (caldera.piece()) {

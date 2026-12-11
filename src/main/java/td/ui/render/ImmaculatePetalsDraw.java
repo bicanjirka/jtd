@@ -1,0 +1,19 @@
+package td.ui.render;
+
+import java.util.List;
+import java.util.Optional;
+
+/** Petals the Immaculate's lotus has shed: flying over the board, or lying on it. */
+public record ImmaculatePetalsDraw(List<Loose> petals, float cell, boolean inAir) implements ImmaculateBossDraw {
+
+    /**
+     * One of them.
+     *
+     * @param high  how high over ({@code x, y}) it is, in pixels
+     * @param turn  the way it points
+     * @param reach how long it is, in cells
+     * @param stain what it is stained with; white if nothing
+     */
+    public record Loose(float x, float y, float high, float turn, float reach, Optional<MarkerLook> stain, float alpha) {
+    }
+}

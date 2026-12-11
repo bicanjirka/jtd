@@ -6,6 +6,7 @@ import td.util.ThreadConfined;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 /**
  * Which of its {@link Phases} one mob has fought its way to. It follows how the fight stands, so nothing that holds the
@@ -119,6 +120,7 @@ public final class MobPhase {
             this.before = this.reached;
             this.owesTurn = this.phases.isStill(now);
         }
+        this.health.capHeals(this.phases.healsTo(now));
         this.begun = true;
         this.reached = now;
         return later;
@@ -213,6 +215,11 @@ public final class MobPhase {
         float from = this.phases.beganWith(this.shown());
         float to = this.marksAhead().isEmpty() ? 0f : this.marksAhead().getFirst();
         return Math.clamp((this.health.fraction() - to) / (from - to), 0f, 1f);
+    }
+
+    /** The share of its health that no heal takes it past, once it shows a phase that holds it down. */
+    public OptionalDouble sealedAt() {
+        return this.phases.sealedAt(this.shown());
     }
 
     /** The shares of its health at which the phases still ahead begin, the nearest first. */

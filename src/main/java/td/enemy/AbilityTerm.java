@@ -68,6 +68,7 @@ public enum AbilityTerm implements Term {
     TRAILBLAZER("Trailblazer", "once badly hurt, the ground it runs over turns to haste ground behind it until the wave is over"),
     WAIL("Wail", "blinds the towers near it for a moment each time it fades back in"),
     CLEANSE("Cleanse", "lifts its strongest debuff from time to time, casting on the move"),
+    ABLUTION("Ablution", "washes its strongest debuffs off from time to time, and heals for each it can't find"),
     SIGNAL_AHEAD("Signal Ahead", "its call for help, once badly hurt, lands further along its path"),
     MOLT("Molt", "once badly hurt, sheds its skin, once, clearing every debuff and hex on it"),
     HARDENING_POOL("Hardening Pool", "its pools harden the enemies in them against magic as well as mending them"),

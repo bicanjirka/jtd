@@ -240,11 +240,11 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     public void restore(RestoringAction restoring) {
         float radius = switch (restoring.target()) {
             case SelfTarget ignored -> {
-                restoreOn(this.caster, restoring);
+                this.restoreOn(this.caster, restoring);
                 yield 0f;
             }
             case BoundTarget bound -> {
-                bound.boundTo(this.caster, this.world.enemies()).forEach(other -> restoreOther(other, restoring));
+                bound.boundTo(this.caster, this.world.enemies()).forEach(other -> this.restoreOther(other, restoring));
                 yield 0f;
             }
             case RadiusTarget radiusTarget -> {
@@ -256,19 +256,20 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         this.released(restoring, radius);
     }
 
-    private static void restoreOn(DefinedEnemyMob target, RestoringAction restoring) {
+    private void restoreOn(DefinedEnemyMob target, RestoringAction restoring) {
         switch (restoring) {
             case RewindAction rewind -> target.rewind(rewind.windowTicks());
             case CleanseAction cleanse -> target.lift(cleanse.lifts());
+            case PurgeAction purge -> target.abilities().purges().purge(target, purge, this.source, this.gameTime);
         }
     }
 
     /** As {@link #restoreOn}, but a Boss turns back no health except its own. */
-    private static void restoreOther(DefinedEnemyMob other, RestoringAction restoring) {
+    private void restoreOther(DefinedEnemyMob other, RestoringAction restoring) {
         switch (restoring) {
             case RewindAction _ when other.getRank() == Rank.BOSS -> {
             }
-            case RewindAction _, CleanseAction _ -> restoreOn(other, restoring);
+            case RewindAction _, CleanseAction _, PurgeAction _ -> this.restoreOn(other, restoring);
         }
     }
 
@@ -286,7 +287,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             double dx = other.getX() - this.caster.getX();
             double dy = other.getY() - this.caster.getY();
             if (dx * dx + dy * dy <= radius2) {
-                restoreOther(other.accept(AS_DEFINED), restoring);
+                this.restoreOther(other.accept(AS_DEFINED), restoring);
             }
         }
     }

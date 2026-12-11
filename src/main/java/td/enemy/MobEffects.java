@@ -55,7 +55,7 @@ final class MobEffects {
     void apply(Effect effect, AttackOrigin from, MobObserver observer) {
         observer.effectRequested(effect, from);
         switch (this.admission.verdict(effect, this.live.has(EffectKind.BACKLASH),
-                this.live.has(EffectKind.SHIELD))) {
+                this.live.has(EffectKind.SHIELD), this.stats.isPastFirstPhase())) {
             case STRUCK_SHIELD -> this.strikeInsteadOfShielding(effect, observer);
             case STRUCK_HEAL -> this.live.find(EffectKind.BACKLASH).ifPresent(backlash ->
                     this.strikeInsteadOfHealing(EffectAdmission.keyed(effect, from), backlash, observer));

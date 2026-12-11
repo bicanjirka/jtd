@@ -3,6 +3,7 @@ package td.enemy;
 import td.board.BoardMood;
 
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -13,8 +14,9 @@ import java.util.stream.Stream;
  *
  * @param later      the phases after the first, in the order they begin: each at a lower share of health than the one before
  * @param stillAtEnd whether the game stands still as the fight ends with its last body killed
+ * @param heldDown   whether no heal takes it past the mark of a phase it has come to
  */
-public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd) {
+public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boolean heldDown) {
 
     private static final Phases NONE = startingIn(BoardMood.calm());
 
@@ -65,7 +67,7 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd) {
     }
 
     public static Phases startingIn(BoardMood mood) {
-        return new Phases(mood, List.of(), false);
+        return new Phases(mood, List.of(), false, false);
     }
 
     public Phases thenAtHealth(float share, BoardMood mood) {
@@ -102,11 +104,16 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd) {
 
     /** The game stands still as the last body of the fight is killed. */
     public Phases pausingAtEnd() {
-        return new Phases(this.first, this.later, true);
+        return new Phases(this.first, this.later, true, this.heldDown);
+    }
+
+    /** No heal takes it past the mark of a phase it has come to: each stays won. */
+    public Phases holdingItDown() {
+        return new Phases(this.first, this.later, this.stillAtEnd, true);
     }
 
     private Phases withLater(Stream<Phase> later) {
-        return new Phases(this.first, later.toList(), this.stillAtEnd);
+        return new Phases(this.first, later.toList(), this.stillAtEnd, this.heldDown);
     }
 
     /**
@@ -165,6 +172,16 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd) {
             case Mark.AtHealth(float share) -> share;
             case Mark.AtSplit _, Mark.AfterTicks _, Mark.AfterCalls _, Mark.AtPiece _ -> 1f;
         };
+    }
+
+    /** The share of its health no heal takes a body past once it has reached phase {@code reached}. */
+    float healsTo(int reached) {
+        return this.heldDown ? this.beganWith(reached) : 1f;
+    }
+
+    /** The mark that phase {@code reached} holds its health under; none in the first, or where heals are free. */
+    OptionalDouble sealedAt(int reached) {
+        return this.heldDown && reached > 0 ? OptionalDouble.of(this.beganWith(reached)) : OptionalDouble.empty();
     }
 
     /** Whether phase {@code reached} is the last. */

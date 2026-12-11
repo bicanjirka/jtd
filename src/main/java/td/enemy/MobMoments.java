@@ -156,7 +156,7 @@ public final class MobMoments {
     }
 
     /**
-     * What can happen to a mob at a tick. All but {@link #PHASE_BEGAN}, {@link #CANDLES_LIT}, {@link #CALLED_FELL},
+     * What can happen to a mob at a tick. All but {@link #PHASE_BEGAN}, {@link #TENTH_LOST}, {@link #CANDLES_LIT}, {@link #CALLED_FELL},
      * {@link #ABILITY_SPAWN}, {@link #CAME_BACK}, {@link #CROSSED} and {@link #SHOVED} are captured on the mob's next tick.
      */
     public enum Moment {
@@ -176,6 +176,8 @@ public final class MobMoments {
         DEATH,
         /** A phase of its fight began, its first as it entered. */
         PHASE_BEGAN,
+        /** It had lost one more tenth of its health than it ever had. */
+        TENTH_LOST,
         /** The last of its candles lit. */
         CANDLES_LIT,
         /** One it called was killed; only for a mob one of whose traits counts them. */

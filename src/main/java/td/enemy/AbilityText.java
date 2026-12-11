@@ -85,6 +85,7 @@ final class AbilityText {
                         case RadiusTarget radius -> " from every other enemy within "
                                 + TermNumbers.number(radius.radiusCells()) + " cells";
                     });
+            case PurgeAction purge -> purge.describe();
             case FreezeAttackersAction freeze -> TermText.of("ices over the tower that hurt it most since the last time, and one"
                     + " more for each phase after the first, for " + seconds(freeze.ticks()) + ICED_OVER);
             case CutAttackersAction cut -> TermText.of("cuts off the towers that hurt it most, one for each "
