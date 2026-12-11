@@ -3,6 +3,7 @@ package td.ui.enemy;
 import td.ui.being.Being;
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingSketch;
+import td.ui.being.Bone;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
@@ -56,6 +57,7 @@ final class MonolithBeing {
         runes(b, stone.get(1), 2, light);
         veins(b, stone.get(1), wear, light);
         eyes(b, 3.5, 0.72, 0.11);
+        b.bones(entombed(0.04 * pose.step()));
         return b.halo(0.8, 0, 1.7, 1 + pose.cast(), LIGHT[0], 0.22 + 0.06 * wear + 0.3 * pose.cast()).shadow(1.05)
                 .sinking(pose.death());
     }
@@ -79,6 +81,7 @@ final class MonolithBeing {
         runes(b, waist.getFirst(), middle + 0.5, light);
         veins(b, low, wear, light);
         eyes(b, top + 0.6, 0.78, 0.13);
+        b.bones(parted(middle, top, rock));
         return b.halo(0, 0, middle - 0.2, 1.4, LIGHT[1], 0.35 + 0.3 * pose.cast()).shadow(1.15).sinking(pose.death());
     }
 
@@ -101,8 +104,48 @@ final class MonolithBeing {
                 .flow(0.02, 0, 0.9, 0.1, 0.02, 0, 1.8, 0.32 * swell, CORE)
                 .flow(0.02, 0, 1.8, 0.32 * swell, 0.02, 0, 2.9, 0.03, CORE);
         eyes(b, 4.1, 0.2, 0.16);
+        b.bones(hatched(lean));
         block(b, List.of(new Ring(3.75, 0.12, 0, 0), new Ring(4.2, 0.42, 0, 0), new Ring(5.0, 0.04, -0.1, 0)), 0.3, STONE[2]);
         return b.halo(0, 0, 1.8, 2.2, GOLD, 0.35 * swell).hover(0.5).shadow(1.4).done();
+    }
+
+    /** What was walled up in the stone. */
+    private static List<Bone> entombed(double sway) {
+        BoneSketch bones = new BoneSketch().skull(0.05 + sway, 0, 3.75, 0.4).cage(0.56, 0.42, sway, 0, 3.0, 0, 0, 1.35)
+                .bone(0.11, 0, -0.3, 0.95, 0, 0.3, 0.95);
+        for (int side = -1; side <= 1; side += 2) {
+            bones.bone(0.1, 0, side * 0.5, 2.85, 0.1, side * 0.74, 1.9, 0.3, side * 0.6, 1.2).hand(0.3, side * 0.6, 1.2, 0.2, side * 0.6)
+                    .bone(0.12, 0, side * 0.28, 0.9, 0.22, side * 0.44, 0.5, 0.2, side * 0.5, 0);
+        }
+        return bones.done();
+    }
+
+    /** The same broken apart with the stone, its joints hanging in the light between. */
+    private static List<Bone> parted(double middle, double top, double rock) {
+        BoneSketch bones = new BoneSketch().skull(rock, 0, top + 0.5, 0.44).cage(0.62, 0.46, rock, 0, middle + 0.95, -rock, 0, middle + 0.05)
+                .joint(rock, 0, top - 0.3, 0.1).joint(0, 0, middle - 0.35, 0.1).bone(0.12, 0, -0.34, 0.95, 0, 0.34, 0.95);
+        for (int side = -1; side <= 1; side += 2) {
+            bones.bone(0.1, 0, side * 0.62, middle + 0.9, 0.2, side * 0.84, middle + 0.1).hand(0.25, side * 0.84, middle, 0.22, 0)
+                    .bone(0.12, 0, side * 0.3, 0.8, 0.26, side * 0.52, 0);
+        }
+        return bones.done();
+    }
+
+    /** What hatched, upright in its shell, and the ribs that shell hung on. */
+    private static List<Bone> hatched(double lean) {
+        BoneSketch bones = new BoneSketch().skull(0, 0, 4.3, 0.4).shaft(0.14, 0.05, 0, 0, 3.9, 0, 0, 0.2).cage(0.46, 0.14, 0, 0, 3.2, 0, 0, 1.2);
+        for (int i = 0; i < 3; i++) {
+            bones.turned(Math.PI + (i - 1) * EnemyEffects.TAU / 3, leaf -> {
+                leaf.shaft(0.15, 0.04, 0.6, 0, 0.3, 0.85 + 0.2 * lean, 0, 1.3, 0.75 + 0.8 * lean, 0, 2.7, 0.65 + 1.15 * lean, 0, 3.6);
+                for (int rib = 0; rib < 4; rib++) {
+                    double x = 0.72 + 0.1 * rib + 0.27 * rib * lean;
+                    double z = 0.7 + 0.65 * rib;
+                    double wide = 0.42 - 0.06 * rib;
+                    leaf.shaft(0.07, 0.07, x + 0.12, -wide, z - 0.25, x, 0, z, x + 0.12, wide, z - 0.25);
+                }
+            });
+        }
+        return bones.done();
     }
 
     private static void feet(BeingSketch b, BeingPose pose, Color stone) {

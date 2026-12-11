@@ -6,7 +6,7 @@ package td.enemy;
  *
  * @param healthShare what each has of the caster's full health
  * @param sizeShare   how big each is beside its own definition's body
- * @param apartCells  how far apart along the path they land, half of it ahead of the caster and half behind
+ * @param apartCells  how far apart along the path they land, half of it ahead of the caster and half behind, where the path has room
  */
 public record SplitAction(String definitionId, float healthShare, float sizeShare, float apartCells) implements BirthAction {
 

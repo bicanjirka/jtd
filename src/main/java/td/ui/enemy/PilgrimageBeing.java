@@ -63,8 +63,50 @@ final class PilgrimageBeing {
             wideHood(b, 0.08 * step, worn);
         }
         staff(b, 0.1 * step, last);
-        b.grow(0, GROWN[worn.stage()], 0);
+        b.grow(0, GROWN[worn.stage()], 0).bones(bones(step, worn).grown(GROWN[worn.stage()]).done());
         return b.shadow(1.25).sinking(pose.death());
+    }
+
+    private static BoneSketch bones(double step, PilgrimagePoses worn) {
+        double sway = 0.06 * step;
+        BoneSketch bones = new BoneSketch();
+        if (worn.stage() == PilgrimagePoses.LAST_MILE) {
+            openBones(bones, 0.08 * step, worn);
+            return bones;
+        }
+        // Its ribs hang clear of the skull that leans out over them, or they would show through its eyes.
+        bones.cage(0.58, 0.45, 0.1, sway, 0, 0, 0, -1.1).skull(0.52, sway, 1.96, 0.5).bone(0.11, 0.1, -0.6, 1.0, 0.45, -1.0, 1.1, 0.78, -1.12, 1.7).hand(0.78, -1.12, 1.7, 0.22, -0.4)
+                .bone(0.11, 0.1, 0.6, 0.6, 0.35, 0.8, 0.3, 0.7, 0.55, 0.2).hand(0.7, 0.55, 0.2, 0.22, 0);
+        if (worn.stage() == PilgrimagePoses.ALONE) {
+            return bones.skull(-0.6, 0.28, 2.35, 0.24).skull(-0.75, -0.25, 2.1, 0.24);
+        }
+        // Its shrine keeps relics, and so do its lanterns.
+        int roofs = worn.stage() == PilgrimagePoses.EXALTED ? MOST_ROOFS : LEAST_ROOFS;
+        for (int i = 0; i < roofs; i++) {
+            bones.skull(-0.62, 0, 1.75 + 0.66 * i, 0.26 - 0.02 * i);
+        }
+        bones.shaft(0.08, 0.08, -0.1, -2.1, 1.85 + 2 * sway, -0.1, 2.1, 1.85 - 2 * sway);
+        for (int i = 0; i < PilgrimagePoses.WEARS; i++) {
+            double y = (i - 1.5) * 1.35;
+            bones.skull(-0.1, y, 1.2 - sway * Math.signum(y), 0.17);
+        }
+        return bones;
+    }
+
+    /** The bones of its last mile: a skull all sockets, long arms held out, and rags that were wings. */
+    private static void openBones(BoneSketch bones, double sway, PilgrimagePoses worn) {
+        bones.skull(OPEN_X + 0.1, sway, OPEN_Z + 0.15, 0.82);
+        for (int i = 0; i < OPEN_EYES.length - EYES_A_STEP * worn.worn(); i++) {
+            double aside = OPEN_EYES[i][0];
+            double up = OPEN_EYES[i][1];
+            bones.socket(OPEN_X + 0.35 * Math.cos(aside) * Math.cos(up), sway + 0.85 * Math.sin(aside), OPEN_Z + 1.3 * Math.sin(up), 0.085);
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            bones.cage(0.36, 0.05, -0.5, 0.55 * side, 1.3, -2.1, 1.05 * side + 3 * sway, 1.0 - sway * side)
+                    .bone(0.14, 0.3, 0.95 * side, 1.1, 0.85, 1.1 * side, 1.1, 1.35, (0.95 + sway) * side, 1.3)
+                    .hand(1.35, (0.95 + sway) * side, 1.3, 0.3, 0);
+        }
+        bones.cage(0.42, 0.04, -0.6, 0, 1.6, -2.5, -3 * sway, 1.5).shaft(0.2, 0.06, 0, sway, 2.95, -1.1, sway * 2, 3.3, -2, sway * 4, 2.95);
     }
 
     private static void robe(BeingSketch b, double sway, boolean bare) {

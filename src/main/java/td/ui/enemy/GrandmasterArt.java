@@ -1,10 +1,10 @@
 package td.ui.enemy;
 
 import td.board.BoardGeometry;
+import td.ui.being.BeingPainter;
 import td.ui.paint.Easing;
 import td.ui.paint.RoleColors;
 import td.ui.render.EnemyLook;
-import td.ui.render.GrandmasterBannerDraw;
 import td.ui.render.GrandmasterBoardDraw;
 import td.ui.render.GrandmasterBossDraw;
 import td.ui.render.GrandmasterFieldDraw;
@@ -18,18 +18,18 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
 
-/** Paints the squares the Grandmaster plays on: the board's, the field's round its feet and its banner's. */
+/** Paints the squares the Grandmaster plays on: the board's and the field's round its feet. */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class GrandmasterArt {
 
     static final Color IVORY = new Color(0xF6ECF4);
     static final Color PLUM = new Color(0x4A1A50);
     private static final Color NIGHT = new Color(0x0C0410);
-    private static final Color POLE = new Color(0xC9B2CC);
-    private static final int COLUMNS = 6;
-    private static final int ROWS = 3;
-    /** How much of its pole a banner's cloth hangs from. */
-    private static final double CLOTH = 0.4;
+    /** Steps that spread whatever share of the squares evenly over them. */
+    private static final double SPREAD_ACROSS = 0.7549;
+    private static final double SPREAD_DOWN = 0.5698;
+    /** How wide the squares of its clock lie, in squares. */
+    private static final double CLOCK_WIDE = 1.8;
 
     private GrandmasterArt() {
     }
@@ -38,7 +38,6 @@ final class GrandmasterArt {
         switch (draw) {
             case GrandmasterBoardDraw board -> paintBoard(g2, board);
             case GrandmasterFieldDraw field -> paintField(g2, field);
-            case GrandmasterBannerDraw banner -> paintBanner(g2, banner);
             case GrandmasterPlatesDraw plates -> GrandmasterPieceArt.paint(g2, plates);
             case GrandmasterPieceDraw piece -> GrandmasterPieceArt.paint(g2, piece);
         }
@@ -52,10 +51,13 @@ final class GrandmasterArt {
         return RoleColors.colorFor(physical ? Palette.DAMAGE_PHYSICAL : Palette.DAMAGE_MAGIC);
     }
 
-    /** The colour of the pale square {@code i, j}, {@code bare} before anything has hurt the order. */
-    private static Color pale(Ledger ledger, int i, int j, Color bare) {
-        int square = i * 31 + j * 57;
-        return BossShapes.noise(square) >= ledger.filled() ? bare : tincture(BossShapes.noise(square + 7) < ledger.physical());
+    /** Whether the square {@code i, j} has taken the colour of what hurt the order. */
+    private static boolean isTaken(Ledger ledger, int i, int j) {
+        return BossShapes.noise(i * 31 + j * 57) < ledger.filled();
+    }
+
+    private static Color taken(Ledger ledger, int i, int j) {
+        return tincture(EnemyEffects.frac(i * SPREAD_ACROSS + j * SPREAD_DOWN) < ledger.physical());
     }
 
     private static void paintBoard(Graphics2D g2, GrandmasterBoardDraw draw) {
@@ -111,8 +113,44 @@ final class GrandmasterArt {
                     boolean isPale = Math.floorMod(i + j, 2) == 0;
                     double half = side * (0.25 + 0.75 * size) / 2;
                     square.setRect(cx - half, cy - half, half * 2, half * 2);
-                    g2.setColor(EnemyEffects.faded(isPale ? pale(draw.ledger(), i, j, IVORY) : NIGHT,
-                            (isPale ? 0.62 + 0.35 * foot.flare() : 0.72) * size * draw.alpha()));
+                    boolean isTaken = isTaken(draw.ledger(), i, j);
+                    Color tone = isPale ? IVORY : NIGHT;
+                    double shows = isPale ? 0.62 + 0.35 * foot.flare() : 0.72;
+                    if (isTaken) {
+                        tone = isPale ? taken(draw.ledger(), i, j) : BeingPainter.mix(NIGHT, taken(draw.ledger(), i, j), 0.4);
+                        shows = isPale ? 0.95 : 0.85;
+                        size = Math.sqrt(size);
+                    }
+                    g2.setColor(EnemyEffects.faded(tone, shows * size * draw.alpha()));
+                    g2.fill(square);
+                }
+            }
+        }
+        if (draw.clock() > 0f) {
+            paintClock(g2, draw, side);
+        }
+    }
+
+    /** The squares in a ring round the first foot, lit one after another from its north round. */
+    private static void paintClock(Graphics2D g2, GrandmasterFieldDraw draw, double side) {
+        GrandmasterFieldDraw.Foot foot = draw.feet().getFirst();
+        double ring = foot.reach();
+        int reach = (int) Math.ceil(ring / side + CLOCK_WIDE);
+        int ci = (int) Math.floor(foot.x() / side);
+        int cj = (int) Math.floor(foot.y() / side);
+        Color light = light(false);
+        Rectangle2D.Double square = new Rectangle2D.Double();
+        for (int j = cj - reach; j <= cj + reach; j++) {
+            for (int i = ci - reach; i <= ci + reach; i++) {
+                double dx = (i + 0.5) * side - foot.x();
+                double dy = (j + 0.5) * side - foot.y();
+                double in = Easing.clamp01(CLOCK_WIDE - Math.abs(Math.hypot(dx, dy) - ring) / side * 2);
+                double round = EnemyEffects.frac(Math.atan2(dx, -dy) / EnemyEffects.TAU);
+                double lit = in * Easing.clamp01((draw.clock() - round) * 10);
+                if (lit > 0) {
+                    double half = side * (0.4 + 0.6 * lit) / 2;
+                    square.setRect((i + 0.5) * side - half, (j + 0.5) * side - half, half * 2, half * 2);
+                    g2.setColor(EnemyEffects.faded(light, (Math.floorMod(i + j, 2) == 0 ? 0.85 : 0.5) * lit * draw.alpha()));
                     g2.fill(square);
                 }
             }
@@ -133,38 +171,5 @@ final class GrandmasterArt {
 
     private static double past(GrandmasterFieldDraw.Foot foot, double x, double y) {
         return foot.reach() - Math.hypot(x - foot.x(), y - foot.y());
-    }
-
-    private static void paintBanner(Graphics2D g2, GrandmasterBannerDraw banner) {
-        double tall = banner.tall();
-        double w = tall * 0.02;
-        double top = banner.y() - tall;
-        g2.setColor(EnemyEffects.faded(POLE, banner.alpha()));
-        g2.fill(new Rectangle2D.Double(banner.x() - w, top, w * 2, tall));
-        g2.setColor(EnemyEffects.faded(light(true), banner.alpha()));
-        double d = tall * 0.055;
-        g2.fill(BossShapes.polygon(new double[] {banner.x(), top - d * 2.2}, new double[] {banner.x() + d, top - d * 0.6},
-                new double[] {banner.x(), top + d}, new double[] {banner.x() - d, top - d * 0.6}));
-        double high = tall * CLOTH / ROWS;
-        double wide = high * 1.08 * banner.flown() * banner.side();
-        for (int c = 0; c < COLUMNS; c++) {
-            for (int r = 0; r < ROWS; r++) {
-                // It tears from its free end in.
-                if (BossShapes.noise(c * 7 + r * 19 + 3) * 0.6 + 0.4 * (1 - (c + 1.0) / COLUMNS) < banner.torn() * 0.75) {
-                    continue;
-                }
-                boolean isPale = (c + r) % 2 == 0;
-                Color tone = isPale ? pale(banner.ledger(), c, r, light(false)) : PLUM;
-                g2.setColor(EnemyEffects.faded(tone, banner.alpha()));
-                g2.fill(BossShapes.polygon(cloth(banner, c, r, wide, high), cloth(banner, c + 1, r, wide, high),
-                        cloth(banner, c + 1, r + 1, wide, high), cloth(banner, c, r + 1, wide, high)));
-            }
-        }
-    }
-
-    private static double[] cloth(GrandmasterBannerDraw banner, int column, int row, double wide, double high) {
-        double wave = Math.sin(banner.seconds() * 4.5 - column * 0.75) * high * 0.1 * column * (0.3 + 0.7 * banner.flown());
-        double sag = (1 - banner.flown()) * column * high * 0.35;
-        return new double[] {banner.x() + column * wide, banner.y() - banner.tall() * 0.98 + row * high + wave + sag};
     }
 }

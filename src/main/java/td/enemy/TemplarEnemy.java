@@ -54,6 +54,7 @@ final class TemplarEnemy {
                                 IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED)))))
                 .thenBoss(285, e -> e
                         .withDisplayName("Templar, the Vigil")
+                        .withDescription("Too many kinds of debuff at once, and it sheds them all and heals.")
                         .withArchetype(BodyArchetype.VIGIL)
                         .withHealthAndPrice(9000, 95)
                         .withBaseSpeed(0.64f)

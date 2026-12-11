@@ -2,6 +2,7 @@ package td.enemy;
 
 import td.board.BoardMood;
 import td.board.Darkness;
+import td.effect.DazeTemplate;
 import td.effect.EffectKind;
 import td.effect.SprintTemplate;
 
@@ -12,7 +13,7 @@ import java.util.List;
  * against what hurts it most and a little of every stat but tenacity; as a Champion more of each, tenacity too, and a
  * steadiness that blunts crits. It is the floor every other enemy stands on. Its boss is the Pilgrimage, the host's
  * whole march: alone at first, then slow at the head of an endless stream of Walkers, whose deaths strip it of all its
- * armor; once badly hurt it calls them without a gap and drives all of them into a run.
+ * armor; once badly hurt it calls them without a gap and drives all of them into a run. Killed, it leaves them dazed.
  */
 final class WalkerEnemy {
 
@@ -31,6 +32,7 @@ final class WalkerEnemy {
                         .withStats(40f, 40f, 0f, 0f, 20f, 40f, 40f, 40f))
                 .thenBoss(240, e -> e
                         .withDisplayName("Walker, the Pilgrimage")
+                        .withDescription("Every Walker of its march you kill strips its armor.")
                         .withArchetype(BodyArchetype.PILGRIMAGE)
                         .withHealthAndPrice(11_000, 80)
                         .withArmor(900f)
@@ -44,7 +46,9 @@ final class WalkerEnemy {
                                 march(new PeriodicTrigger(17).fromPhase(3)),
                                 // After the call, so that one called now runs with the rest.
                                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.LAST_MILE, new PeriodicTrigger(17).fromPhase(3),
-                                        new ApplyEffectAction(new SprintTemplate(34), new MarchTarget())))))
+                                        new ApplyEffectAction(new SprintTemplate(34), new MarchTarget()))),
+                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.BEREFT, new OnDeathTrigger(),
+                                        new ApplyEffectAction(new DazeTemplate(180), new CalledTarget())))))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAfterTicks(100, BoardMood.dark(Darkness.DIM))
                                 .thenAfterCalls(31, BoardMood.dark(Darkness.DARK))

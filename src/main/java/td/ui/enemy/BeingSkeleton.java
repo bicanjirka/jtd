@@ -6,6 +6,7 @@ import td.ui.being.BeingPart;
 import td.ui.being.BeingPoint;
 
 import java.awt.BasicStroke;
+import java.awt.Shape;
 import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
@@ -18,7 +19,7 @@ import java.util.Optional;
  * the being: a head is a skull with its sockets on the side it faces, the largest other mass a ribcage round a spine,
  * a thick limb a spine with ribs, a thin one a bone ending in a knuckle, a wing its veins, and a light a bright core.
  * A sheer mass, a plate (armour, a shield), a halo, a mark or a faint part shows nothing, and a being with next to no
- * bones shows a core in its middle instead.
+ * bones shows a core in its middle instead. A being that declares its bones shows those alone.
  */
 final class BeingSkeleton {
 
@@ -47,7 +48,11 @@ final class BeingSkeleton {
     }
 
     /** {@code being}'s bones facing {@code facing}, round its ground centre, in pixels of a body radius {@code radius}. */
-    static Area of(Being being, double facing, double radius) {
+    static Shape of(Being being, double facing, double radius) {
+        return being.bones().isEmpty() ? readOff(being, facing, radius) : DeclaredBones.of(being, facing, radius);
+    }
+
+    private static Area readOff(Being being, double facing, double radius) {
         double cos = Math.cos(facing);
         double sin = Math.sin(facing);
         Optional<BeingPart.Ball> chest = chest(being);

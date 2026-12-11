@@ -7,10 +7,10 @@ import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobMoments;
 import td.enemy.MobMoments.Moment;
+import td.path.Vec2;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.BossDraw;
-import td.ui.render.GrandmasterBannerDraw;
 import td.ui.render.GrandmasterBoardDraw;
 import td.ui.render.GrandmasterBoardDraw.Front;
 import td.ui.render.GrandmasterFieldDraw;
@@ -27,9 +27,8 @@ import java.util.OptionalInt;
 
 /**
  * Describes the game the Knight's boss plays, the board its chessboard: the squares that come up round its feet and
- * round its knights', and take the colour of what hurts those; its banner, which flies further out the sooner it
- * leaves and which the hindmost of its knights carries while it is gone; the squares that close round it as its shield
- * when it is back; the whole board in squares for its last phase; and the king that topples where it falls.
+ * round its knights', and take the colour of what hurts those; the ring of them that lights up round it like a
+ * clock's until it leaves; the squares that run in from there and fold up round it as its shield when it is back; the whole board in squares for its last phase; and the king that topples where it falls.
  */
 final class GrandmasterFrameBuilder implements BossBody {
 
@@ -37,13 +36,15 @@ final class GrandmasterFrameBuilder implements BossBody {
     private static final float FIELD_CELLS = 1.6f;
     private static final float FIELD_LEAVING_CELLS = 0.6f;
     private static final float FIELD_LAST_CELLS = 0.5f;
-    private static final float KNIGHT_FIELD_CELLS = 1.05f;
+    /** How far out the squares of its knights reach, how far more hurt, and how far where one was killed. */
+    private static final float KNIGHT_FIELD_CELLS = 1.15f;
+    private static final float KNIGHT_FIELD_HURT_CELLS = 0.85f;
+    private static final float KNIGHT_FIELD_TAKEN = 0.6f;
+    private static final float KNIGHT_FIELD_RISING_CELLS = 0.7f;
+    private static final float FIELD_BACK_CELLS = 1.8f;
+    /** The first hits on its knights show more than the last. */
+    private static final double LEDGER_EASE = 0.6;
     private static final float COMES_CELLS = 1.5f;
-    private static final float BANNER_CELLS = 2.5f;
-    private static final float CARRIED_CELLS = 1.9f;
-    /** How far aside of its bearer a banner's pole stands. */
-    private static final float POLE_CELLS = 0.5f;
-    private static final float FURLED = 0.3f;
     private static final float PLATES_RING_CELLS = 0.85f;
     private static final float PLATES_CELLS = 1.25f;
     /** When in its interval the knights to be sent come up round it, and how far out. */
@@ -64,7 +65,7 @@ final class GrandmasterFrameBuilder implements BossBody {
     private static final int MOVE_TICKS = MomentLength.SLOW.ticks();
     private static final int TAKEN_TICKS = MomentLength.SLOW.ticks();
     private static final int CUT_TICKS = MomentLength.QUICK.ticks();
-    private static final int RISE_TICKS = MomentLength.LONG.ticks();
+    private static final int RISE_TICKS = MomentLength.SLOW.ticks();
     private static final int FLASH_TICKS = MomentLength.BLINK.ticks();
     private static final int FALL_TICKS = MomentLength.LINGER.ticks() + MomentLength.SLOW.ticks();
     /** When in its fall the king has toppled, and when the squares begin to go out. */
@@ -89,8 +90,17 @@ final class GrandmasterFrameBuilder implements BossBody {
         float cells = FIELD_CELLS + FIELD_LEAVING_CELLS * leaving(mob) + (fight.isLast() ? FIELD_LAST_CELLS : 0f);
         float comes = (float) Easing.out(Math.min(1f, mob.appearance().walked(fight.into()) / (COMES_CELLS * mob.cellSize())));
         float gathered = BossFight.gathered(mob) < 1f ? 1f - BossFight.gathered(mob) : 1f;
-        draws.add(new GrandmasterFieldDraw(mob.appearance().board(),
-                List.of(new Foot(at.x(), footY, cells * mob.cellSize() * comes * gathered, flare(fight, mob))), shownLedger(fight), at.signAlpha()));
+        float back = back(fight);
+        cells += FIELD_BACK_CELLS * (1f - (float) Easing.inOut(back));
+        List<Foot> feet = new ArrayList<>();
+        feet.add(new Foot(at.x(), footY, cells * mob.cellSize() * comes * gathered, flare(fight, mob)));
+        this.addRisingFeet(feet, fight, at.x(), footY);
+        if (back < 1f) {
+            for (DefinedEnemyMob knight : mob.appearance().errand().sent()) {
+                feet.add(new Foot((float) knight.getX(), (float) knight.getY(), knightReach(mob, KNIGHT_FIELD_TAKEN) * (1f - back), 0f));
+            }
+        }
+        draws.add(new GrandmasterFieldDraw(mob.appearance().board(), feet, shownLedger(fight, back), comes < 1f ? 0f : leaving(mob), at.signAlpha()));
         this.addPlates(draws, fight, at, footY, true);
         return draws;
     }
@@ -99,14 +109,12 @@ final class GrandmasterFrameBuilder implements BossBody {
     public List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
         DefinedEnemyMob mob = fight.mob();
         if (mob.appearance().errand().isAway()) {
-            return this.away(fight, at.seconds());
+            return this.away(fight);
         }
         float cell = mob.cellSize();
         List<BossDraw> draws = new ArrayList<>();
         this.addKnights(draws, fight, at.x(), footY);
         this.addPlates(draws, fight, at, footY, false);
-        draws.add(banner(mob, at.x(), footY, BANNER_CELLS * cell, FURLED + (1f - FURLED) * leaving(mob), 1f - mob.appearance().phase().left(),
-                shownLedger(fight), at.seconds(), at.signAlpha()));
         addCut(draws, fight.since(Moment.CAME_BACK, CUT_TICKS), at.x(), footY, cell);
         this.addTaken(draws, fight);
         draws.addAll(fight.shed(at.x(), footY));
@@ -114,25 +122,25 @@ final class GrandmasterFrameBuilder implements BossBody {
     }
 
     /** What of its game goes on where its knights are. */
-    private List<BossDraw> away(BossFight fight, float seconds) {
+    private List<BossDraw> away(BossFight fight) {
         DefinedEnemyMob mob = fight.mob();
         float x = (float) mob.getX();
         float y = (float) mob.getY();
         List<BossDraw> draws = new ArrayList<>();
         this.addBoard(draws, fight, x, y);
         List<Foot> feet = new ArrayList<>();
-        DefinedEnemyMob bearer = null;
-        for (DefinedEnemyMob knight : mob.appearance().errand().sent()) {
-            if (!knight.isDead()) {
+        List<DefinedEnemyMob> sent = mob.appearance().errand().sent();
+        for (DefinedEnemyMob knight : sent) {
+            if (knight.isDead()) {
+                feet.add(new Foot((float) knight.getX(), (float) knight.getY(), knightReach(mob, KNIGHT_FIELD_TAKEN), 0f));
+            } else {
                 float risen = Math.min(1f, sinceSent(fight, knight) / CUT_TICKS);
-                feet.add(new Foot(x(fight, knight), y(fight, knight), KNIGHT_FIELD_CELLS * mob.cellSize() * risen, flare(fight, knight)));
-                bearer = bearer == null || knight.distanceToExit() > bearer.distanceToExit() ? knight : bearer;
+                feet.add(new Foot(x(fight, knight), y(fight, knight), knightReach(mob, risen), flare(fight, knight)));
             }
         }
-        draws.add(new GrandmasterFieldDraw(mob.appearance().board(), feet, ledger(mob), 1f));
-        if (bearer != null) {
-            draws.add(banner(bearer, x(fight, bearer), y(fight, bearer), CARRIED_CELLS * mob.cellSize(), 1f, 0f, ledger(mob), seconds, 1f));
-            addCut(draws, sinceSent(fight, bearer), x, y, mob.cellSize());
+        draws.add(new GrandmasterFieldDraw(mob.appearance().board(), feet, ledger(mob), 0f, 1f));
+        if (!sent.isEmpty()) {
+            addCut(draws, sinceSent(fight, sent.getFirst()), x, y, mob.cellSize());
         }
         this.addTaken(draws, fight);
         return draws;
@@ -190,18 +198,45 @@ final class GrandmasterFrameBuilder implements BossBody {
     /** The knights it is about to send, coming up round it. */
     private void addKnights(List<BossDraw> draws, BossFight fight, float x, float footY) {
         DefinedEnemyMob mob = fight.mob();
-        float share = (leaving(mob) - KNIGHTS_RISE) / (1f - KNIGHTS_RISE);
-        if (share <= 0f) {
-            return;
-        }
         int knights = fight.isLast() ? LAST_KNIGHTS : FIRST_KNIGHTS;
-        float ring = KNIGHTS_RING_CELLS * mob.cellSize();
         for (int i = 0; i < knights; i++) {
-            double angle = (i + 0.5) * EnemyEffects.TAU / knights;
-            float aside = (float) Math.cos(angle);
-            draws.add(new GrandmasterPieceDraw(Piece.RISING_KNIGHT, x + aside * ring, footY + (float) Math.sin(angle) * ring * 0.8f + 0.2f * ring,
-                    KNIGHT_CELLS * mob.cellSize(), aside < 0f ? -1 : 1, Math.clamp(share * 1.6f - 0.6f * i / knights, 0f, 1f)));
+            float risen = risen(mob, i, knights);
+            if (risen > 0f) {
+                Vec2 stands = standOf(mob, i, knights, x, footY);
+                draws.add(new GrandmasterPieceDraw(Piece.RISING_KNIGHT, (float) stands.x(), (float) stands.y(),
+                        KNIGHT_CELLS * mob.cellSize(), stands.x() < x ? -1 : 1, risen));
+            }
         }
+    }
+
+    /** The squares that come up under each of those. */
+    private void addRisingFeet(List<Foot> feet, BossFight fight, float x, float footY) {
+        DefinedEnemyMob mob = fight.mob();
+        int knights = fight.isLast() ? LAST_KNIGHTS : FIRST_KNIGHTS;
+        for (int i = 0; i < knights; i++) {
+            float risen = risen(mob, i, knights);
+            if (risen > 0f) {
+                Vec2 stands = standOf(mob, i, knights, x, footY);
+                feet.add(new Foot((float) stands.x(), (float) stands.y(), KNIGHT_FIELD_RISING_CELLS * mob.cellSize() * risen, risen));
+            }
+        }
+    }
+
+    /** How far up the {@code i}th of {@code knights} it is about to send is, 0 to 1. */
+    private static float risen(DefinedEnemyMob mob, int i, int knights) {
+        float share = (leaving(mob) - KNIGHTS_RISE) / (1f - KNIGHTS_RISE);
+        return share <= 0f ? 0f : Math.clamp(share * 1.6f - 0.6f * i / knights, 0f, 1f);
+    }
+
+    private static Vec2 standOf(DefinedEnemyMob mob, int i, int knights, float x, float footY) {
+        double angle = (i + 0.5) * EnemyEffects.TAU / knights;
+        double ring = KNIGHTS_RING_CELLS * mob.cellSize();
+        return new Vec2(x + Math.cos(angle) * ring, footY + Math.sin(angle) * ring * 0.8 + 0.2 * ring);
+    }
+
+    /** How far out the squares of a knight reach that is {@code share} there. */
+    private static float knightReach(DefinedEnemyMob mob, float share) {
+        return (KNIGHT_FIELD_CELLS + KNIGHT_FIELD_HURT_CELLS * ledger(mob).filled()) * share * mob.cellSize();
     }
 
     /** Those of its knights that have just been killed, toppling where they fell. */
@@ -224,11 +259,10 @@ final class GrandmasterFrameBuilder implements BossBody {
         if (!stands && (broken < 0f || broken >= 1f)) {
             return;
         }
-        float back = fight.since(Moment.CAME_BACK, RISE_TICKS);
         float left = stands ? mob.appearance().shield().remaining() / Math.max(1f, mob.appearance().shield().max()) : 1f;
         float flash = Math.clamp(1f - Math.abs(fight.since(Moment.SHIELD_HIT, FLASH_TICKS)) / FLASH_TICKS, 0f, 1f);
         draws.add(new GrandmasterPlatesDraw(at.x(), footY, PLATES_RING_CELLS * cell, PLATES_CELLS * cell, against(fight), left,
-                back < 0f ? 1f : Math.min(1f, back / RISE_TICKS), stands ? 0f : broken, flash, at.seconds(), at.signAlpha(), behind));
+                back(fight), stands ? 0f : broken, flash, at.seconds(), at.signAlpha(), behind));
     }
 
     /** What its shield keeps out: one it came back behind, what hurt its knights more; any other, everything. */
@@ -242,15 +276,6 @@ final class GrandmasterFrameBuilder implements BossBody {
         return fight.mob().appearance().errand().taken().dominant() == DamageType.PHYSICAL ? Against.PHYSICAL : Against.MAGIC;
     }
 
-    private static GrandmasterBannerDraw banner(DefinedEnemyMob bearer, float x, float y, float tall, float flown, float torn,
-            Ledger ledger, float seconds, float alpha) {
-        double heading = bearer.appearance().headingRadians();
-        float side = -(float) Math.cos(heading);
-        side = Math.abs(side) < 0.7f ? Math.copySign(0.7f, side == 0f ? 1f : side) : side;
-        return new GrandmasterBannerDraw(x + Math.signum(side) * POLE_CELLS * bearer.cellSize(), y, tall, flown, side,
-                torn, ledger, seconds, alpha);
-    }
-
     private static void addCut(List<BossDraw> draws, float since, float x, float y, float cell) {
         if (since >= 0f && since < CUT_TICKS) {
             draws.add(new GrandmasterPieceDraw(Piece.CUT, x, y, CUT_CELLS * cell, 1, since / CUT_TICKS));
@@ -261,9 +286,16 @@ final class GrandmasterFrameBuilder implements BossBody {
         return mob.appearance().leaving();
     }
 
-    /** Its ledger while its shield shows what it came to. */
-    private static Ledger shownLedger(BossFight fight) {
-        return fight.mob().hasEffect(EffectKind.SHIELD) ? ledger(fight.mob()) : Ledger.EMPTY;
+    /** How far the squares have run in and up round it since it came back, 0 to 1. */
+    private static float back(BossFight fight) {
+        float since = fight.since(Moment.CAME_BACK, RISE_TICKS);
+        return since < 0f ? 1f : Math.min(1f, since / RISE_TICKS);
+    }
+
+    /** Its ledger while its shield shows what it came to, and as it runs out of the squares if there is no shield. */
+    private static Ledger shownLedger(BossFight fight, float back) {
+        Ledger ledger = ledger(fight.mob());
+        return fight.mob().hasEffect(EffectKind.SHIELD) ? ledger : new Ledger(ledger.filled() * (1f - back), ledger.physical());
     }
 
     private static Ledger ledger(DefinedEnemyMob mob) {
@@ -273,7 +305,7 @@ final class GrandmasterFrameBuilder implements BossBody {
         }
         DamageMix taken = mob.appearance().errand().taken();
         return taken.total() == 0 || health == 0 ? Ledger.EMPTY
-                : new Ledger(Math.min(1f, (float) taken.total() / health), (float) taken.physical() / taken.total());
+                : new Ledger((float) Math.pow(Math.min(1.0, (double) taken.total() / health), LEDGER_EASE), (float) taken.physical() / taken.total());
     }
 
     private static float flare(BossFight fight, DefinedEnemyMob mob) {

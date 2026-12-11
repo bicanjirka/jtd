@@ -178,14 +178,14 @@ public final class TermLooks {
     private static TermLook ability(AbilityTerm term) {
         return new TermLook(switch (term) {
             case BRONZE_SHELL, OXHIDE_SHIELD, BRACE, SHIELD_WALL, GUARD, PARRY, AEGIS, HARDEN, PANIC, ECTOPLASM, STONE_SKIN, WARD, LAST_WARD, WARD_MINE,
-                 STONE_WARD, KINSTONE, MARTYR, SHATTER, RIME -> MarkerLook.SHIELD;
+                 STONE_WARD, KINSTONE, BEDROCK, MARTYR, SHATTER, RIME -> MarkerLook.SHIELD;
             case BULWARK, ARCANE_WARD -> Palette.STATUS_MARKER_CHARGED;
             case MEND, RECOVER, REWIND, LAST_RITES, SHED_SKIN, LIFELINE, HUNKER, HEALING_POOL, BLOODLUST, CLEANSE, DISPEL, MOLT,
-                 HARDENING_POOL, DOWNPOUR, REAP -> MarkerLook.HEAL;
+                 HARDENING_POOL, DOWNPOUR, REAP, OVERGROWTH -> MarkerLook.HEAL;
             case BOLT, SIDESTEP, SECOND_WIND, HASTE_FIELD, CHARGE, GUST, VENGEANCE, TRAILBLAZER, DROPPED_PARCEL, ALARM_PHEROMONE,
-                 UPDRAFT, LAST_MILE -> MarkerLook.SPRINTING;
+                 UPDRAFT, LAST_MILE, ROCKSLIDE -> MarkerLook.SPRINTING;
             case BLINDING_BURST, THUNDERCLAP, WAIL, DEATH_STING -> MarkerLook.DISRUPTION;
-            case STAGGER -> MarkerLook.DAZED;
+            case STAGGER, BEREFT -> MarkerLook.DAZED;
             case SPELL_WARD -> MarkerLook.SPELLPROOF;
             case LAST_STAND, COMMAND -> MarkerLook.UNYIELDING;
             case ERUPTION -> MarkerLook.BURN;

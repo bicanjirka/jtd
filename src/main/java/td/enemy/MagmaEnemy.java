@@ -62,6 +62,7 @@ final class MagmaEnemy {
                         .withAdditionalAbilities(List.of(hardeningPool(4f, 1f, 0.25f))))
                 .thenBoss(330, e -> e
                         .withDisplayName("Magma, the Caldera")
+                        .withDescription("Its crust shrugs off everything until you freeze it.")
                         .withArchetype(BodyArchetype.CALDERA)
                         .withHealthAndPrice(15_000, 110)
                         .withBaseSpeed(0.365f)

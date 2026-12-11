@@ -77,6 +77,22 @@ final class VigilBeing {
         sword(b, 0.72, -0.62 + sway, 0.9, 3.5);
         b.ball(0.66, -0.6 + sway, 1.2, 0.17, SHADE);
         helm(b, sway, damage);
+        BoneSketch bones = trunk(0.04, sway, 2.42, 0, sway, 1.3, 0, 0, 0.35);
+        bones.bone(0.1, 0, -0.5 + sway, 1.6, 0.2, -0.9 + sway, 1.25, 0.62, -0.62 + sway, 1.2).hand(0.66, -0.6 + sway, 1.2, 0.18, 0)
+                .bone(0.1, 0, 0.5 + sway, 1.6, 0.05, 0.9 + sway, 1.25, 0.5, 0.8 + sway, 1.1).hand(0.5, 0.8 + sway, 1.1, 0.2, 0.8);
+        b.bones(legs(bones, 0.2 + 0.3 * step, 0.2 - 0.3 * step).done());
+    }
+
+    /** A skull, and under it a ribcage along {@code spine}, neck to hips. */
+    private static BoneSketch trunk(double x, double y, double z, double... spine) {
+        return new BoneSketch().skull(x, y, z, 0.33).cage(0.5, 0.38, spine)
+                .bone(0.11, spine[0], spine[1] - 0.5, spine[2] + 0.1, spine[0], spine[1] + 0.5, spine[2] + 0.1)
+                .bone(0.12, spine[3], -0.26, spine[5], spine[3], 0.26, spine[5]);
+    }
+
+    private static BoneSketch legs(BoneSketch bones, double right, double left) {
+        return bones.bone(0.12, 0, 0.26, 0.35, right * 0.7, 0.36, 0.2, right, 0.36, 0)
+                .bone(0.12, 0, -0.26, 0.35, left * 0.7, -0.36, 0.2, left, -0.36, 0);
     }
 
     private static void helm(BeingSketch b, double sway, int damage) {
@@ -145,6 +161,10 @@ final class VigilBeing {
                 .limb(0.02, -0.08, VigilPoses.HAND_UP - 0.2, 0.12, 0, 0, VigilPoses.HAND_UP, 0.1, IVORY)
                 .limb(lean, 0.62 + sway, 1.6, 0.16, -0.25, 0.75, 1, 0.13, MAIL);
         b.limb(-0.2, 0.78, 1, 0.08, -1.3, 1, 0.35, 0.03, STEEL).limb(-0.16, 0.56, 1.02, 0.06, -0.2, 0.98, 1.02, 0.06, SHADE);
+        BoneSketch bones = trunk(lean + 0.18, sway * 1.2, 2.25, lean * 0.6, sway, 1.4, lean * 0.2, 0, 0.5);
+        bones.bone(0.1, lean, -0.5 + sway, 1.6, 0.15, -0.4 + sway, 2.2, 0, 0, VigilPoses.HAND_UP - 0.1)
+                .hand(0, 0, VigilPoses.HAND_UP - 0.1, 0.2, -1.5).bone(0.1, lean, 0.5 + sway, 1.6, 0.1, 0.8 + sway, 1.2, -0.25, 0.75, 1);
+        b.bones(legs(bones, 0.1 + 0.6 * step, 0.1 - 0.6 * step).done());
         b.head(lean + 0.16, sway * 1.2, 2.1, 0.44, MAIL_DARK, Face.hooded(VISOR, 0.62, Face.Eyes.glowing(0.12, 0.42, 0.3, EYES)));
     }
 
@@ -158,6 +178,11 @@ final class VigilBeing {
         b.limb(x, 0, 0, 0.05, x, 0, 1.35, 0.11, STEEL).limb(x, -0.34, 1.4, 0.08, x, 0.34, 1.4, 0.08, IVORY)
                 .limb(x, 0, 1.4, 0.07, x, 0, 1.9, 0.07, SHADE).ball(x, 0, 1.95, 0.12, IVORY);
         b.limb(0.06, 0.6, 1.1, 0.16, x - 0.05, 0.08, 1.6, 0.12, MAIL).limb(0.06, -0.6, 1.1, 0.16, x - 0.05, -0.08, 1.6, 0.12, MAIL);
+        BoneSketch bones = trunk(0.3, 0, 1.6, 0.1, 0, 0.8, 0, 0, 0);
+        for (int side = -1; side <= 1; side += 2) {
+            bones.bone(0.1, 0.06, side * 0.5, 1.15, 0.45, side * 0.62, 1.1, x - 0.05, side * 0.08, 1.55);
+        }
+        b.bones(bones.bone(0.12, 0, 0.26, 0.4, 0.5, 0.4, 0.5, 0.4, 0.4, 0).bone(0.12, 0, -0.26, 0.4, 0.1, -0.5, 0.1, -0.4, -0.4, 0.05).done());
         b.head(0.34, 0, 1.45, 0.42, MAIL_DARK, Face.hooded(VISOR, 0.5, Face.Eyes.glowing(0.09, 0.4, -0.1, EYES)));
     }
 }

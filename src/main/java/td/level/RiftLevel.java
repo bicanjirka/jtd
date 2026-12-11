@@ -117,7 +117,7 @@ final class RiftLevel {
      */
     private static final RankedEnemy MONOLITH = RankedEnemy.unique(
             EnemyDefinition.of("monolith", "The Monolith", 6000, 80, 0.22f, BodyArchetype.MONOLITH)
-                    .withDescription("It has walked out of the rift before. It does not hurry, and it does not stop.")
+                    .withDescription("Hurt it with both kinds of damage, and never let up: left alone, it heals.")
                     .withStats(50f, 50f, 8f, 8f, 0f, 100f, 100f, 50f)
                     .withPhases(Phases.startingIn(BoardMood.calm())
                             .thenAtHealth(FIRST_SKIN, BoardMood.dark(Darkness.DARK).withGroundOpened())

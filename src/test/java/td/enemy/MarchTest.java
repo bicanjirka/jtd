@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import td.board.BoardMood;
 import td.board.Darkness;
 import td.damage.Damage;
+import td.effect.DazeTemplate;
 import td.effect.EffectKind;
 import td.effect.SprintTemplate;
 import td.fixtures.EnemyFixtures;
@@ -113,6 +114,28 @@ class MarchTest {
         assertThat(boss.hasEffect(EffectKind.SPRINTING)).isTrue();
         assertThat(pilgrimsOf(boss)).singleElement().matches(body -> body.hasEffect(EffectKind.SPRINTING));
         assertThat(stranger.hasEffect(EffectKind.SPRINTING)).isFalse();
+    }
+
+    @Test
+    void itsDeathReachesEveryPilgrimOnTheBoardForTheFullTimeEvenFromDaylight() {
+        int lasts = 20;
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, marching().withAdditionalAbilities(
+                List.of(IdentifiedAbility.anonymous(new Ability(AbilityTerm.BEREFT, new OnDeathTrigger(),
+                        new ApplyEffectAction(new DazeTemplate(lasts), new CalledTarget()))))));
+        DefinedEnemyMob stranger = EnemyFixtures.plainMob(this.world, 100, 1);
+        this.tick(EVERY * 2);
+        List<DefinedEnemyMob> pilgrims = pilgrimsOf(boss);
+        this.world.daylight().add(boss.getX(), boss.getY(), 1f);
+
+        boss.doDamage(Damage.physical(LETHAL));
+        this.tick(1);
+
+        assertThat(pilgrims).hasSize(2).allMatch(body -> body.hasEffect(EffectKind.DAZED));
+        assertThat(stranger.hasEffect(EffectKind.DAZED)).isFalse();
+        this.tick(lasts - 2);
+        assertThat(pilgrims).allMatch(body -> body.hasEffect(EffectKind.DAZED));
+        this.tick(2);
+        assertThat(pilgrims).noneMatch(body -> body.hasEffect(EffectKind.DAZED));
     }
 
     @Test

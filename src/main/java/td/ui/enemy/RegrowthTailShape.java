@@ -5,6 +5,9 @@ import java.awt.geom.Path2D;
 /** The outline of one of the Regrowth's tails, thick at its root and bending along its way to a point. */
 final class RegrowthTailShape {
 
+    /** How many of its last joints are bare. */
+    private static final int PLAIN_JOINTS = 3;
+
     private final double[] x;
     private final double[] y;
     private final double[] wide;
@@ -42,6 +45,29 @@ final class RegrowthTailShape {
             this.corner(path, i, from, false);
         }
         path.closePath();
+    }
+
+    /** On to {@code path}: thorns swept back along both its edges, one at every other joint but the last few. */
+    void addThorns(Path2D path) {
+        for (int i = 1; i < this.x.length - PLAIN_JOINTS; i += 2) {
+            for (int side = -1; side <= 1; side += 2) {
+                this.corner(path, i, side * 0.8, true);
+                this.corner(path, i + 1, side * 1.9, false);
+                this.corner(path, i + 1, side * 0.8, false);
+                path.closePath();
+            }
+        }
+    }
+
+    /** On to {@code path}: a ring across it, {@code from} to {@code to} of its width, at every other joint but the last few. */
+    void addRings(Path2D path, double from, double to) {
+        for (int i = 1; i < this.x.length - PLAIN_JOINTS; i += 2) {
+            this.corner(path, i, from, true);
+            this.corner(path, i, to, false);
+            this.corner(path, i + 1, to, false);
+            this.corner(path, i + 1, from, false);
+            path.closePath();
+        }
     }
 
     double tipX() {

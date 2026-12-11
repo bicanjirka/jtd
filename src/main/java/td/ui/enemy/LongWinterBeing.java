@@ -65,7 +65,8 @@ final class LongWinterBeing {
         for (int side = -1; side <= 1; side += 2) {
             arm(b, side, pose, sway, new Color[] {snow, flank, under});
         }
-        ice(b, worn, sway, ice);
+        BoneSketch bones = new BoneSketch();
+        ice(b, bones, worn, sway, ice);
         // It lifts its head out of its shoulders to breathe.
         double hx = 0.66 + 0.06 * cast;
         double hz = 1.3 + 0.36 * cast;
@@ -83,7 +84,8 @@ final class LongWinterBeing {
         if (phase > 2) {
             b.halo(hx + 0.2, sway, hz, 0.8, ICE, 0.35);
         }
-        return b.shadow(1.15).sinking(pose.death());
+        bones(bones, pose, sway, hx, hz);
+        return b.bones(bones.done()).shadow(1.15).sinking(pose.death());
     }
 
     private static double inPhase(double[] byPhase, int phase) {
@@ -100,8 +102,22 @@ final class LongWinterBeing {
                 .stone(x + 0.06, side * (1.04 + 0.1 * pose.cast()) + sway, 0.36 + lift, 0.34, coats[2]);
     }
 
+    /** A brute's bones, its skull low before its ribs, {@code headX} ahead and {@code headZ} up. */
+    private static void bones(BoneSketch bones, BeingPose pose, double sway, double headX, double headZ) {
+        bones.cage(0.72, 0.5, -0.2, sway, 2.0, 0, sway, 0.5).skull(headX + 0.04, sway, headZ + 0.06, 0.42);
+        for (int side = -1; side <= 1; side += 2) {
+            double x = 0.4 - 0.16 * pose.step() * side * (1 - pose.cast());
+            double z = 0.36 + 0.5 * pose.cast();
+            double y = side * (1.04 + 0.1 * pose.cast()) + sway;
+            bones.bone(0.15, -0.1, sway, 1.9, -0.14, side * 0.74 + sway, 1.6)
+                    .bone(0.14, -0.14, side * 0.82 + sway, 1.5, 0.14, side * 1.06 + sway, 0.95 + z * 0.3)
+                    .bone(0.14, 0.14, side * 1.06 + sway, 0.95 + z * 0.3, x - 0.05, y, z + 0.1).hand(x - 0.02, y, z, 0.3, 0)
+                    .bone(0.14, 0, side * 0.3, 0.5, 0.16 + 0.2 * pose.step() * side, side * 0.5, 0.1);
+        }
+    }
+
     /** The ice standing on it, the first of it that hits have broken down to stubs. */
-    private static void ice(BeingSketch b, BossPoses worn, double sway, Color color) {
+    private static void ice(BeingSketch b, BoneSketch bones, BossPoses worn, double sway, Color color) {
         List<double[]> points = Arrays.stream(POINTS).filter(point -> point[7] <= worn.phase()).toList();
         double grown = inPhase(GROWN, worn.phase());
         int broken = worn.wear() * points.size() / BossPoses.WEARS;
@@ -110,8 +126,12 @@ final class LongWinterBeing {
             double size = grown * (i < broken ? STUB : 1);
             double height = p[3] * size;
             double lean = p[5] * height;
-            point(b, new double[] {p[0], p[1] + sway, p[2]},
-                    new double[] {p[0] + Math.cos(p[6]) * lean, p[1] + sway + Math.sin(p[6]) * lean, p[2] + height}, p[4] * 1.25 * Math.sqrt(size), color);
+            double[] foot = {p[0], p[1] + sway, p[2]};
+            double[] tip = {p[0] + Math.cos(p[6]) * lean, p[1] + sway + Math.sin(p[6]) * lean, p[2] + height};
+            point(b, foot, tip, p[4] * 1.25 * Math.sqrt(size), color);
+            // The ice grows out of its bones.
+            bones.shaft(0.16, 0.04, foot[0], foot[1], foot[2], foot[0] + (tip[0] - foot[0]) * 0.8, foot[1] + (tip[1] - foot[1]) * 0.8,
+                    foot[2] + (tip[2] - foot[2]) * 0.8);
         }
     }
 

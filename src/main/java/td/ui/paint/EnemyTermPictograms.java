@@ -194,6 +194,10 @@ final class EnemyTermPictograms {
             // The March: a tolling bell
             Map.entry("ability.march", "F M12 2.6C15.8 2.6 17.6 5.6 17.6 9.4C17.6 13.4 18.6 15 20.4 16.8H3.6C5.4 15 6.4 13.4 6.4 9.4C6.4 5.6 8.2 2.6 12 2.6Z ; F O12 19.6 2"),
             Map.entry("ability.last_mile", "=effect.sprinting"),
+            Map.entry("ability.bereft", "=effect.dazed"),
+            Map.entry("ability.bedrock", "=ability.stone_skin"),
+            Map.entry("ability.rockslide", "=effect.sprinting"),
+            Map.entry("ability.overgrowth", "=trait.regeneration"),
             // Shared faith: a lantern
             Map.entry("trait.shared_faith", "F M7 4.6H17L20 10L16.6 20.6H7.4L4 10Z ; K M12 8.4L15 13L12 17.4L9 13Z"),
             // Procession: three pilgrims, one behind the other

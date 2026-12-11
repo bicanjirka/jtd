@@ -48,6 +48,7 @@ final class KnightEnemy {
                         .withAdditionalAbilities(List.of(brace(600f), wardMine(240f), callSquires())))
                 .thenBoss(240, e -> e
                         .withDisplayName("Knight, the Grandmaster")
+                        .withDescription("Hurt the Knights it sends with physical and magic damage alike.")
                         .withArchetype(BodyArchetype.GRANDMASTER)
                         .withHealthAndPrice(8000, 80)
                         .withBaseSpeed(0.64f)

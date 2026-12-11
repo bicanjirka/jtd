@@ -27,6 +27,9 @@ import java.util.Set;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class MobMoments {
 
+    /** How many of its last ticks it remembers the effects of. */
+    public static final int TICKS_REMEMBERED = EffectTrail.TICKS;
+
     private static final EffectKind[] KINDS = EffectKind.values();
 
     private final Map<Moment, Integer> lastTick = new EnumMap<>(Moment.class);
@@ -35,11 +38,13 @@ public final class MobMoments {
     private final Map<EffectKind, Integer> stackGainedTick = new EnumMap<>(EffectKind.class);
     // By kind ordinal, the stacks each kind had at the last look; 0 for one that was not active.
     private final int[] seenStacks = new int[EffectKind.values().length];
+    private final EffectTrail trail = new EffectTrail();
     private final MobCasting casting = new MobCasting();
 
     // Null until the first cast; never exposed as null.
     private AbilityCast lastAbilityCast;
     private float lastShieldHitShare;
+    private int ticksInPhase;
 
     MobMoments() {
     }
@@ -61,6 +66,9 @@ public final class MobMoments {
     }
 
     void record(Moment moment, int gameTime) {
+        if (moment == Moment.PHASE_BEGAN) {
+            this.ticksInPhase = 0;
+        }
         this.lastTick.put(moment, gameTime);
     }
 
@@ -79,8 +87,8 @@ public final class MobMoments {
     }
 
     /**
-     * Stamps every kind gained or lost, and every kind whose stacks rose, since the last call; once per live tick, after
-     * expired effects are gone.
+     * Stamps every kind gained or lost, and every kind whose stacks rose, and remembers which are active, since the last
+     * call; once per live tick, after expired effects are gone.
      */
     void observeEffects(ActiveEffects live, int gameTime) {
         Set<EffectKind> nowActive = live.activeKinds();
@@ -92,11 +100,23 @@ public final class MobMoments {
             }
             this.seenStacks[i] = stacks;
         }
+        this.trail.add(nowActive);
+        this.ticksInPhase++;
     }
 
     /** The kinds it had at the last {@link #observeEffects}. */
     Set<EffectKind> lastObserved() {
         return this.effects.lastActive();
+    }
+
+    /** Whether {@code kind} was active {@code ticks} live ticks before the last; not if that is more than it remembers. */
+    boolean hadEffect(EffectKind kind, int ticks) {
+        return this.trail.had(kind, ticks);
+    }
+
+    /** How many live ticks the phase of its fight that began last has run. */
+    int ticksInPhase() {
+        return this.ticksInPhase;
     }
 
     /** {@code kinds} ordered by the tick each was last gained, oldest first, ties in kind order. */

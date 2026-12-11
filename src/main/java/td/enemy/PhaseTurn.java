@@ -5,7 +5,7 @@ import td.util.ThreadConfined;
 import java.util.OptionalDouble;
 
 /**
- * The standstill a boss's fight makes of the game as a later phase begins: no tick runs while it lasts, so the boss
+ * The standstill a boss's fight makes of the game once as a later phase begins, and perhaps as it ends: no tick runs while it lasts, so the boss
  * breaks out of the phase before in front of everyone. It runs on the wall clock, as long at every game speed, and only
  * where something {@link #advance}s it: a simulation with no one watching never stands still.
  */
@@ -16,7 +16,7 @@ public final class PhaseTurn {
     public static final float BREAK_SHARE = 0.5f;
 
     static final double SECONDS = 2.4;
-    static final double SHORT_SECONDS = 1.2;
+    public static final double END_SECONDS = 3.6;
 
     private OptionalDouble since = OptionalDouble.empty();
     private double seconds = SECONDS;

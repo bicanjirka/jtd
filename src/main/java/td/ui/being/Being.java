@@ -4,12 +4,18 @@ import java.util.List;
 
 /**
  * A being as it stands in one pose, facing {@code +x} on its ground centre: its masses, how far it hovers over its
- * shadow, and how wide that shadow is, all in body radii.
+ * shadow, how wide that shadow is, and the bones it declares, if it does, all in body radii.
  */
-public record Being(List<BeingPart> parts, double hover, double shadow) {
+public record Being(List<BeingPart> parts, double hover, double shadow, List<Bone> bones) {
 
     public Being {
         parts = List.copyOf(parts);
+        bones = List.copyOf(bones);
+    }
+
+    /** A being whose bones are read off its masses. */
+    public Being(List<BeingPart> parts, double hover, double shadow) {
+        this(parts, hover, shadow, List.of());
     }
 
     /** How far this being reaches round its point, whichever way it faces, in body radii. */

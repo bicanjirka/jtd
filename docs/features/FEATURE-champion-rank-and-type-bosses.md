@@ -423,7 +423,7 @@ point, configurable, to be tested. ❔ marks what the requester has not approved
 |---|---|---|---|
 | Walker | 0-1-2-3 | the stream's start, its Elites, 40% health | Killing its stream to strip its armor |
 | Knight | 1-3 | 1/2 health | Killing the Knights it leaves, with both damage types |
-| Runner | 0-1-3 | each lap | Mixing what holds it, from lap to lap |
+| Runner | 0-1-3 | each lap | Closing the gaps it runs free in, lap by lap |
 | Ghost | 0-1-2-3 | 2/3, 1/3 health, then its ghosts' end | Hurting it on every segment |
 | Mender | 0-1-3 | 2/3, 1/3 health | Keeping a debuff on it, always |
 | Relay | 3-2-1-0 | 75%, 50%, 25% health | Breaking its signals, with no Beacons |
@@ -486,8 +486,8 @@ The requester's (2026-12-10), for whoever plans, builds or reviews a boss:
 - ✅ **A Beacon is no help** to a tower the Yeti froze or the Skirmisher cut.
 - ✅ **Nothing a boss calls or leaves** pays a bounty or gives experience: the Walker's stream, the Knights, the Soldier
   Ghosts, the tails and the Golem's pieces.
-- ✅ **Immune to Silence:** the Walker, Knight, Ghost, Mender, Juggernaut, Skirmisher and Templar, whose abilities are
-  the fight. The others are not: there Silence is a fair answer, the Relay's signals above all.
+- ✅ **Immune to Silence:** the Walker, Knight, Ghost, Mender, Juggernaut, Yeti, Skirmisher and Templar, whose
+  abilities are the fight. The others are not: there Silence is a fair answer, the Relay's signals above all.
 - ✅ **A trait that works only under a condition** is always listed on the enemy's sheet with its condition, dimmed until
   it works.
 
@@ -507,6 +507,9 @@ The requester's (2026-12-10), for whoever plans, builds or reviews a boss:
 The stream may well run past 50 kills. At most 60 of it are alive at once. It stops when the boss dies, and what is on
 the board still has to be killed. A stream Walker that leaks costs a life.
 
+- ✅ **Bereft** (2026-12-11): when the boss is killed, every Walker of its stream on the board is Dazed for 9 s, so there
+  is time to kill them before they leak.
+
 #### Knight
 
 ✅ Every few seconds it vanishes and Knights stand in its place, each with its own health; the boss returns where the
@@ -521,27 +524,37 @@ It is the master of an order: it steps back and sends its knights ahead, and ret
 ✅ **Settled for building** (2026-12-10):
 
 - Nothing stops it from leaving once its time is up; a freeze only delays it. The player sees that moment coming.
-- The shield is as large as the damage was one-sided: full for all of one type, none for half and half.
+- The shield is as large as the damage was one-sided: 15% of the boss's full health for all of one type (2026-12-11,
+  6% before), none for half and half.
 - ❔ While it is away nothing on it runs: it comes back as it left, with every effect that was on it.
 
 #### Runner
 
-✅ It runs its path three times, one lap a phase, and only the third can leak. It records which control (slow, freeze or
-Daze) held it longest in a lap and is immune to it in the next. Each 10% of health lost gives it 10% speed.
+✅ It runs its path three times, one lap a phase, and only the third can leak. Each 10% of health lost gives it 10%
+speed.
+
+✅ **Its trail** (2026-12-11, in place of an immunity to what held it longest): wherever it runs unhindered it leaves a
+glowing line, and on later laps it runs 50% faster along it. Where it was slowed or stopped there is a gap, which shows
+the player where control works and where to add more. On the black last lap the line is the light.
+
+✅ **It chases its shadow** (2026-12-11): on laps two and three a pale shadow sets off several cells ahead of it, at the
+Runner's own unhurt and unhindered pace, and never stops. When the Runner catches it, it absorbs it and heals: up to 15%
+of its full health if at once, less the longer it takes, nothing by the lap's end.
 
 #### Ghost
 
 ✅ The level's paths are cut into segments. At the end of each it vanishes and reappears at the start of another, each
-walked once in a shuffled order that is always the same, the last one last. It turns invisible at each reappearance unless Revealed,
-and turning invisible gives it a shield, 3% of its full health to start with, refreshed and never stacked. A segment
-passed with no damage taken heals it by its full health divided by the number of segments; hits on the shield count as
-damage. It leaves a trail on the ground it has walked.
+walked once in a shuffled order that is always the same, the last one last. It turns invisible at each reappearance
+unless Revealed, with no shield (dropped 2026-12-11).
+
+✅ **Mist means a stretch was not covered** (2026-12-11): a segment on which it took less than 2% of its full health heals
+it by its full health divided by the number of segments, and stays misty.
 
 ✅ **It haunts every lane** (the requester's, 2026-12-10): its segments are those of all the paths the level has, not
 only of the one it entered on, and all are of the same length. The finish of a path, its last segment, is never walked,
 save that of its own: that one comes last, once no other is left, and escaping there loses the game.
 
-❔ What that leaves open, in Claude's words:
+✅ The rest, agreed 2026-12-11:
 
 - **The length:** about 4 cells. Its own path is cut into a whole number of segments, which sets the length; every other
   path is cut from its start, and its last whole segment and what is left over are its finish. On the Rift, entering on
@@ -554,29 +567,39 @@ save that of its own: that one comes last, once no other is left, and escaping t
 - **A Soldier Ghost** walks the lane it rose on. On a short lane it leaks soon, which is what haunting that lane costs.
 
 - **I:** as above. **II:** it also blinds the towers wherever it reappears.
-- **III:** it disappears, and a Soldier Ghost rises on every cell it has visited, taking the trail with it. One that
+- **III:** it disappears, and a Soldier Ghost rises on every cell of its misty segments, about 4 each, taking the mist with it,
+  and one where it stands (2026-12-11). One that
   leaks costs no life but heals the boss 2%. Each has a share of the boss's full health, 1% to start with.
 - **IV:** once all of them are killed or leaked, it returns where it left and walks its remaining segments.
 
 #### Mender
 
-✅ Over and over it casts a cleanse of 1 s that lifts one whole debuff; a cast with none to lift heals 10% instead. The
-cleanse passes over Reveal, which does nothing to an enemy that can't hide: otherwise a Lantern's light alone would stop
-the healing. Every other debuff counts. It casts only once it has been hurt. Healing goes to health first and, only at
-full health, into a shield of at most 20% of its health. Spirit counts both as it heals and as the shield is hit, as for
-any heal and shield. It starts at 20 tenacity and gains 10 at each 10% of health lost, once per mark.
+✅ Over and over it casts a cleanse of 1 s that lifts one whole debuff; a cast with none to lift heals 10% instead. Healing
+never takes it past the last phase mark broken (2026-12-11), so every phase reached is won for good. The cleanse passes over Reveal, which does nothing to an enemy that can't hide: otherwise a Lantern's light alone would stop
+the healing. Every other debuff counts. It casts only once it has been hurt. It has no shield. It starts at 20 tenacity and gains 10 at each 10% of health lost, once per mark.
 
 Keeping it debuffed is the point: with towers well placed it never heals.
 
-- **I:** as above. **II:** immune to Backlash. **III:** +10 spirit and +10 resilience for each cleanse that lifts a
-  debuff, Dead Zone included, so breaking its cast is the answer left.
+- **I:** as above. **II:** immune to Backlash. **III:** nothing more (its growth per cleanse dropped 2026-12-11).
+
+✅ **It lifts more each phase** (2026-12-11): a cast lifts one debuff in the first phase, two in the second and three in
+the third, and heals a share of the 10% for each it did not find.
 
 #### Relay
 
-✅ Every Beacon is dark until it dies. Every 4 s it casts the next of its four arms' signals over 1 s on every enemy on
-the board, itself included, always in the same order: a sprint of 3 s, a shield, a heal, the strongest debuff lifted.
-Daze, freeze or Silence breaks the cast. At each phase the arm whose turn is next breaks off for good, and its turn is
-skipped. The board grows lighter as they go.
+✅ As it enters every Beacon goes dark and the board black. Every 4 s it casts the next of its four arms' signals over
+1 s on every enemy on the board, itself included: the strongest debuff lifted, a heal, a shield, a sprint of 3 s. Daze,
+freeze or Silence breaks the cast, and that one signal is lost. The board grows lighter as its arms go.
+
+✅ Settled 2026-12-11:
+
+- **The arms fall in a fixed order,** at 75, 50 and 25% health: the debuff's, the heal's, the shield's. The sprint is
+  left, and signals every 2 s in the last phase.
+- **Light is the reward:** each lost arm relights a quarter of the Beacons, those nearest it first, and its death the last.
+- **It brings company:** on arrival and at each arm lost it calls a small unpaid squad ahead of it. Lights run down the
+  lane to the entrance, which answers before the squad steps in.
+- **Signals are seen:** each arm has a lamp of its own colour, the next to cast blinks, and the cast runs along the lanes
+  as a pulse of that colour. A lost arm lies where it fell, still lit. Every Beacon flares at the kill.
 
 #### Juggernaut
 
@@ -587,7 +610,8 @@ and 18% of full health). Nothing holds the boss while one stands. Hits wear it d
 Shadow pass it, as any shield. When hits break it, the boss is Dazed 5, 7, then 9 s and heals half that Bulwark's size
 over 5 s. A mark reached while a Bulwark still stands adds the new one on top and earns no Daze of its own: what breaks them all
 earns the first one's, once. Raising one ends a hold already on the boss. It has +25 plating and
-insulation while neither frozen nor Dazed. It is not immune to Daze as its Champion is: anything may
+insulation while neither frozen nor Dazed. ✅ Backlash breaks a Bulwark as it goes up (2026-12-11), Daze and heal
+included. It is not immune to Daze as its Champion is: anything may
 Daze it while no Bulwark stands.
 
 #### Salamander
@@ -610,7 +634,8 @@ does, so a Freeze, Daze or Silence on it or daylight over it stops the heal for 
 freezes one tower at first and one more for each quarter of health lost, up to four.
 
 - ✅ **A visible breath** (2026-12-10): it winds up for 1 s, frost creeping over the ground toward the towers it has
-  picked. A Daze breaks it.
+  picked.
+- ✅ **Nothing takes the breath from it** (2026-12-11): it is immune to Silence, and a Daze only delays a breath.
 - ✅ **Whiteout, its ultimate** (2026-12-10): as the last phase begins, a blizzard freezes every tower near it for 5 s.
 
 #### Magma
@@ -624,25 +649,42 @@ Cold is what opens it, to crits most of all.
 
 #### Golem
 
-✅ It splits 1, 2, 4, 8: a piece splits when its own health runs out, into two with 75% of its health each, and every
-piece has to be killed. When one of the two breaks, the other gets a shield at once, however soon it breaks itself; if
+✅ It splits 1, 2, 4, 8: a piece splits when its own health runs out, into two with half of its health each (2026-12-11, 75% before: so each size
+is a quarter of the fight), and every piece has to be killed. When one of the two breaks, the other gets a shield at once, however soon it breaks itself; if
 one blow breaks both, nobody does. Its pieces are Bosses in rank, with every rule of a Boss (2026-12-10). A leaked piece
 of the first three sizes loses the level; each of the smallest eight costs one life.
 
-A piece is born with the traits of its size, each size with those of the larger ones too:
+✅ **It starts at its strongest and loses defences with each split; each size comes down with a burst** (2026-12-11, the
+other way round before):
 
-- **Whole:** 60 armor and 40 resilience only. **Halves:** Stone Skin. **Quarters:** Steadfast and Rime. **Eighths:**
-  Stone Ward.
+| Size | Armor | Its defences | As each piece is born |
+|---|---|---|---|
+| Whole | 100 | immunity to Daze, Stone Skin (8% at 2/3 and 1/3 health), Rime (4%) | |
+| Halves | 75 | Stone Skin, Rime | a shield of 20% of its health, until broken |
+| Quarters | 50 | Stone Skin | Sprint for 4 s, from where it lands |
+| Eighths | 25 | none | heals 2% a second for 8 s, from where it lands |
 
-A phase begins at the first split into each size, and changes only the board. The whole fight is about 8 times
-the starting health.
+Every size has 40 resilience, and Kinstone: the shield above. Stone Ward is gone from the boss.
+
+✅ **The first split and the kill alone stop the game** (2026-12-11): the standstill as the last piece dies is 3.6 s. The
+splits between are a short burst; the board darkens by size at once, without a wave.
+
+✅ **The pieces land far apart** (2026-12-11): the halves 4.8 cells along the lane, the quarters 2.8, the eighths 1.6.
+Where the path runs out on one side, the other piece is thrown the further; the one ahead never more than half the way
+to the exit.
+
+The whole fight is 4 times the starting health.
 
 ✅ **It is one boss in fifteen bodies** (2026-12-10): its bounty and score are paid once, when its last piece falls.
 
 ✅ **The split is the spectacle of its phase's pause** (2026-12-10): up to the break the piece still stands whole, light
 running into the cracks along which it will part, its stone shaking loose; at the break it bursts, the two halves are
-thrown apart along the lane to where they land, dust rolls out with the dark, and rubble rains down. Every later split
-into that size is the burst alone, without the pause.
+thrown apart along the lane to where they land, dust rolls out with the dark, and rubble rains down. Every later split is a short burst alone.
+
+✅ **The land is fixed to the board** (2026-12-11): its hills stand where they are, rise as a body comes and sink as it
+leaves; none slides along. In the first split's pause the whole board heaves up, falls, and a chasm tears across it. In
+the kill's pause the cairns' stones fly together into the mountain again, it wakes, bursts, and a wood springs up over
+the land; the cairns' lamps rise and draw the mountain in stars.
 
 #### Skirmisher
 
@@ -660,6 +702,8 @@ its Vanish, Skittish and Sidestep. Nothing caps its agility.
   agility; the 4 waits for the boss's health.
 - **III, The Cut:** as the phase begins it disables the towers that hurt it most for 8 s, one for each 100 agility it
   has, up to five. They go unlit on the black board.
+
+✅ **Held as a phase begins, it waits** (2026-12-11): the shield and the Cut come once it is free.
 
 An estimate of its agility on the Amber Hive (0.8 cells a second, dying at 80% of the path):
 
@@ -686,11 +730,49 @@ regeneration, and stays immune to Daze. Its Champion's Bulwark, Dispel and Marty
 - **I, Absolution:** when the sixth candle lights, it lifts every debuff and heals 4%. The candles stay out for 6 s.
 - **II, Divine Shield:** Absolution also raises a shield against all damage, and no debuff lands while it holds. Once it
   breaks, the candles start again.
-- **III, Martyr:** it throws off its armor and magic resist and walks twice as fast: a last race. At 10% health it
+- **III, Martyr:** it throws off its armor and magic resist and walks twice as fast: a last race. At 20% health (2026-12-11, 10% before) it
   kneels for 3 s, once, then heals to a third. Nothing breaks, shortens or lengthens the kneel. Killed while it kneels, it is over. The candles and the Divine Shield are
   over in this phase, and every debuff lands.
 
 Its candles and its shield are the brightest thing on the darkening board.
+
+### The finales (2026-12-11)
+
+✅ The bosses that belong to one level come after the thirteen, the Minotaur first. Three rules:
+
+1. **Decided at places the player can point to** before the round starts, never at a health mark wherever it stands.
+2. **The level speaks first and last,** in its own motif: a sign from round one, and something left changed after the kill.
+3. **The level's own lesson at full size,** with its own enemies. What would work on another map unchanged isn't good enough.
+
+- **The Minotaur:** the Labyrinth's walls are drawn, with cracks from round one at the ends of three straights beside the
+  den (east along row 2, south down column 6, west along row 6; the one that would skip 45 cells is left out). At two
+  thirds and one third health it is armed, and charges the next cracked straight at a run, a line showing where it
+  will break through. Enough damage or a Daze on that straight staggers it; otherwise it goes through and skips a loop.
+- **Talos** keeps its fight: one glowing vein from neck to ankle, the nail showing when its shell breaks. It lies where it
+  fell, and the Minotaur steps over it. **Its fall brings down the cracked wall nearest to it,** so where the player kills
+  it decides which.
+- **The holes stay open,** Talos's and the Minotaur's: what enters the maze after that takes the shortcut. With five lives
+  it needs balancing.
+- **The Iron Colossus** stops astride its lane where the rush lane cuts it, at the second and third crossings: the furnace
+  door opens, the core is bare, it calls rush enemies, and what runs through comes out plated. Damage to the bare core
+  carries into the Molten Core. Once emptied the shell bursts at the next crossing, so breaking it early leaves a longer
+  way to kill the core in. The cold shell stays there.
+- **The Warden** keeps three rules: she calls Drones, hardens beside them and leaves an egg, the first breakable too. A
+  Brood Nurse walking past the egg feeds it, and the next Warden with it, so where she dies matters. The comb round it
+  fills with amber as its clock; after the last it stays as dark husks.
+- **The Keeper** keeps its Rewind and what breaks it. While it casts, the arrows of all lanes run backwards and a ghost
+  shows the health it will go back to. At the kill everything turns to sand.
+  - **Time goes back for all but the Keeper:** every other enemy goes back to where it was 3 s ago and to the health it
+    had, and what was killed since rises from sand, unpaid; the Keeper gets its health back and stays where it is.
+  - **The game stands still while it does** (the requester's): no tower fires, the player watches. ❔ For about 1.5 s, and
+    seldomer than every 6 s; a broken cast brings no standstill.
+  - **The glass is turned over,** once, as the last third begins: every lane runs the other way for the rest of the fight.
+    What is on the board turns about, and the level's earlier rounds come back in small packs, newest first, from what
+    were the exits. The Keeper alone walks on as it did. For the first few seconds what walks out of its own entrance
+    costs no life and comes in again at the other end.
+- **The twins:** 10 s for the second, 6 today. As one falls the rain stops, an arc counts down and the crossing where it
+  will rise lights up; it rises there, on its own lane. The kill clears the weather.
+- **The Monolith:** the cracks along its lane light cell by cell as it nears the tear, and its stones stay in its mouth.
 
 ### The board's mood
 
@@ -714,6 +796,8 @@ then the board itself changes.
   black while the second must fall, dark if one is reborn; Talos dark while its shell holds.
 - ❔ **The host's eyes** wait for how the bosses look.
 
+✅ **A boss's tooltip** in the Waves panel says in one line what its fight asks (2026-12-11).
+
 ### Still open
 
 - **The numbers,** each boss's health first, with its bounty and score, and those an entry leaves out: how often the
@@ -733,7 +817,6 @@ Templar; then those that bring others (Walker, Knight, Salamander), and last the
 
 ✅ **With that batch (built):**
 
-- **Shorter pauses for a boss of four phases:** 1.2 s at each turn but the last, which keeps the 2.4 s.
 - **The dev panel walks a lane at the lane's own pace,** so a playtest from it can be trusted.
 
 ### Setting the numbers
@@ -853,10 +936,12 @@ Everything here is how it is built, not what is agreed.
 - **A phase that goes back or skips** (the Relay's dark to light, the Keeper's step up and back, the twins): the moods
   may already run any way, dark to light too; the phase reached only rises. Going back needs a new rule, decided then.
 - **A change of stats by phase** (armor, speed) is nowhere yet: a trait that reads the phase reached, not health now.
-- **A later phase stops the game** (`PhaseTurn`, 2.4 s on the wall clock, the same at every speed; Space skips it). Up to
+- **A fight's last phase stops the game** (`PhaseTurn`, 2.4 s on the wall clock, the same at every speed; Space skips it). Up to
   its middle the boss shows its old phase, shaking and drawing light in; there it breaks into the new one, and the dark
-  sweeps out with its wave. `MobPhase.shown()` and `turnShare()` are all a visual reads. It belongs to a few big
-  moments: a boss that turns often (the Minotaur at each Bloodlust) needs a phase without it.
+  sweeps out with its wave. `MobPhase.shown()` and `turnShare()` are all a visual reads. An
+  earlier phase breaks out at once, in play: its visuals read `BossFight.broken()`, which runs on ticks there. One may
+  come with no sign at all (`Phases.withoutPause`), which makes the one before it the last that shows, and a fight may
+  end in a standstill (`pausingAtEnd`).
 - **The dark sweeps out of the boss** in 1.2 s, and the light comes back in 1.8 s. A mood asked for in between waits
   for the sweep to end. A sweep costs about 1.5 ms a frame at 1x and 4 ms at 2x.
 - **A body is one picture per heading and pose.** What turns or flies about a boss is an overlay, as the stones are,
@@ -872,7 +957,7 @@ Everything here is how it is built, not what is agreed.
 - **A type's boss is the last rung of its ladder** (`thenBoss`): it starts from the Champion and drops parts by name
   (`withoutAbility`, `withoutTrait`), so a part to drop needs a name.
 - **What a phase starts is an ability on a `PhaseBeganTrigger`.** Nothing holds it back, and it answers the phase
-  reached, not health now. It has landed before the pause begins; the look of it waits for the break.
+  reached, not health now. It has landed before the pause begins, if there is one; the look of it waits for the break. An ability that `waitingOutHolds` is the exception: it, and the pause with it, come once the boss is free.
 - **A condition on a trait** is the trait's own: it reads `TraitContext.effects()` and, for stats, asks for it in `reads()`, and
   `worksIn` dims its icon. No wrapper was needed. A trait that forgets `reads()` sees no effects.
 - **A tower is frozen through `TowerFreezes`** (ADR 0043), for what else disables towers. `MobFreezer` counts who hurt
@@ -886,7 +971,8 @@ Everything here is how it is built, not what is agreed.
 - ✅ Last Stand lasts until death.
 - ✅ Its Adaptation is 100; 150 was weighed, and waits for the next playtest. If the fight can't be won with a good
   plan, the second Stone Skin shrinks first.
-- ✅ The turn into a phase is fluent and pauses the game.
+- ✅ The turn into a phase is fluent. It pauses the game once a fight, as the last phase begins (2026-12-11; the Golem at
+  its first split and its end); the turns before keep their burst and darkening while play goes on.
 
 **Suggestions, not built**
 

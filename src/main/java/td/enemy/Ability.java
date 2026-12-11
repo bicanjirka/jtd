@@ -5,9 +5,12 @@ package td.enemy;
  * crit, the first hit, a Freeze, an effect's end, a kin's fall, a phase, a broken shield, its candles) is always instant: the moment it answers is gone by the
  * time a wind-up ends. One that answers an event that comes again may rest {@code cooldownTicks} after it fires, so a
  * stream of dodges or crits does not keep what it gives up for good.
+ *
+ * @param waitsOutHolds whether what stops or silences its caster only puts it off: a cast that is broken starts over, and
+ *                      what a phase begins with comes, once the caster is free
  */
 public record Ability(AbilityTerm term, AbilityTrigger trigger, AbilityAction action, CastTime cast,
-                      int cooldownTicks) {
+                      int cooldownTicks, boolean waitsOutHolds) {
 
     public Ability {
         if (!cast.isInstant() && answersAnEvent(trigger)) {
@@ -28,26 +31,32 @@ public record Ability(AbilityTerm term, AbilityTrigger trigger, AbilityAction ac
 
     /** An ability cast as {@code cast}, with no cooldown. */
     public Ability(AbilityTerm term, AbilityTrigger trigger, AbilityAction action, CastTime cast) {
-        this(term, trigger, action, cast, 0);
+        this(term, trigger, action, cast, 0, false);
     }
 
     public Ability withCast(CastTime cast) {
-        return new Ability(this.term, this.trigger, this.action, cast, this.cooldownTicks);
+        return new Ability(this.term, this.trigger, this.action, cast, this.cooldownTicks, this.waitsOutHolds);
     }
 
     /** Resting {@code ticks} after it fires before it may answer again. */
     public Ability withCooldown(int ticks) {
-        return new Ability(this.term, this.trigger, this.action, this.cast, ticks);
+        return new Ability(this.term, this.trigger, this.action, this.cast, ticks, this.waitsOutHolds);
+    }
+
+    /** Only put off by what stops or silences its caster. */
+    public Ability waitingOutHolds() {
+        return new Ability(this.term, this.trigger, this.action, this.cast, this.cooldownTicks, true);
     }
 
     /**
      * Whether it fires even while what stops or silences its caster holds: it answers a Freeze, which is what holds it,
-     * begins a phase of a boss's fight, which nothing puts off, answers its shield breaking, which the hit that broke
+     * begins a phase of a boss's fight, unless it {@link #waitsOutHolds}, answers its shield breaking, which the hit that broke
      * it may have stopped it with, or answers its candles, which what stops it may have come with.
      */
     boolean neverHeldBack() {
         return switch (this.trigger) {
-            case OnFreezeTrigger _, PhaseBeganTrigger _, ShieldBrokenTrigger _, CandlesLitTrigger _ -> true;
+            case PhaseBeganTrigger _ -> !this.waitsOutHolds;
+            case OnFreezeTrigger _, ShieldBrokenTrigger _, CandlesLitTrigger _ -> true;
             case PeriodicTrigger _, OnceTrigger _, HealthThresholdTrigger _, OnDeathTrigger _, TimeSinceLastHitTrigger _,
                  OnCriticalHitTakenTrigger _, OnFirstDamageTakenTrigger _, OnDodgeTrigger _, KinFallenTrigger _,
                  EffectEndedTrigger _, KinFallenNearbyTrigger _ -> false;

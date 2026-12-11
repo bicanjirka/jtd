@@ -95,6 +95,14 @@ public final class MobAppearance {
         return this.phase().isGathering() ? this.moments.lastObserved() : this.effects.live().activeKinds();
     }
 
+    /**
+     * Whether it had {@code kind} {@code ticks} live ticks before the last, in the phase it shows: a later one begins
+     * with none behind it.
+     */
+    public boolean hadEffect(EffectKind kind, int ticks) {
+        return this.moments.hadEffect(kind, ticks) && (this.phase().isGathering() || ticks < this.moments.ticksInPhase());
+    }
+
     /** The board it walks on. */
     public BoardGeometry board() {
         return this.motion.board();
@@ -117,6 +125,11 @@ public final class MobAppearance {
     /** How far it has walked along its path, {@code interpolationAlpha} of the way from the previous tick to now. */
     public double walked(double interpolationAlpha) {
         return this.motion.walked(interpolationAlpha);
+    }
+
+    /** How far it had walked as of {@code ticks} ticks before this one, for as many as a second and a half. */
+    public double walkedBefore(int ticks) {
+        return this.motion.walkedBefore(ticks);
     }
 
     /** Where it stood {@code distance} back along its path, or where its path begins if that is nearer. */

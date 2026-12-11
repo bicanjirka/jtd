@@ -4,6 +4,7 @@ import td.board.BoardGround;
 import td.board.BoardMood;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
+import td.enemy.PhaseTurn;
 import td.ui.render.BoardDark;
 import td.util.ThreadConfined;
 
@@ -11,7 +12,8 @@ import java.util.Optional;
 
 /**
  * Sweeps the mood a boss's fight asks for over the board, on the wall clock: it runs as long at every game speed, and
- * the light still comes back once a lost game's ticks have stopped (ADR 0042). A sweep begun runs to its end.
+ * the light still comes back once a lost game's ticks have stopped (ADR 0042). A sweep begun runs to its end. A phase
+ * that came without a pause is dark at once.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BoardDarkClock {
@@ -29,20 +31,26 @@ final class BoardDarkClock {
     /** The dark over {@code ground} at {@code nowSeconds}, while {@code enemies} are on it. */
     BoardDark next(EnemyMob[] enemies, BoardGround ground, double nowSeconds) {
         BoardMood mood = BoardMood.calm();
+        boolean quietly = false;
         for (EnemyMob enemy : enemies) {
             BoardMood darker = mood.darker(enemy.accept(BoardDarkClock::moodOf));
             if (darker != mood) {
                 mood = darker;
+                quietly = enemy.accept(mob -> mob.appearance().phase().cameQuietly());
                 this.x = (float) enemy.getX();
                 this.y = (float) enemy.getY();
             }
+        }
+        if (quietly && this.dark.isSettled()) {
+            this.dark = BoardDark.settled(mood);
         }
         return this.next(mood, ground, nowSeconds);
     }
 
     /** The mood {@code mob}'s fight puts the board in, once it has entered and until it falls. */
     private static BoardMood moodOf(DefinedEnemyMob mob) {
-        return mob.isDead() || mob.isInactive() ? BoardMood.calm() : mob.appearance().phase().mood();
+        boolean fallen = mob.isDead() && mob.appearance().phase().turnShare() >= PhaseTurn.BREAK_SHARE;
+        return fallen || mob.isInactive() ? BoardMood.calm() : mob.appearance().phase().mood();
     }
 
     /** The dark over {@code ground} at {@code nowSeconds}; a ground seen for the first time is in its mood at once. */

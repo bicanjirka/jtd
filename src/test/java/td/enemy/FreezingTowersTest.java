@@ -130,6 +130,23 @@ class FreezingTowersTest {
     }
 
     @Test
+    void aBreathThatWaitsOutAHoldIsWoundUpAnewOnceItsCasterIsFree() {
+        DefinedEnemyMob boss = this.boss(new Ability(AbilityTerm.GUARD, new PeriodicTrigger(PERIOD),
+                new FreezeAttackersAction(FROZEN)).withCast(CastTime.focused(WIND_UP)).waitingOutHolds());
+        this.hurtByAll(boss);
+        EnemyFixtures.tickEnemies(this.world, 1, PERIOD + 1);
+        boss.applyEffect(Effect.dazed(100, DamageSink.none()));
+        EnemyFixtures.tickEnemies(this.world, PERIOD + 2, PERIOD + 4);
+
+        boss.clearEffects();
+        int released = PERIOD + 4 + WIND_UP;
+        EnemyFixtures.tickEnemies(this.world, PERIOD + 5, released);
+
+        assertThat(this.frozenAt(released - 1)).isEmpty();
+        assertThat(this.frozenAt(released)).containsExactly(this.worst);
+    }
+
+    @Test
     void aCutTakesOneTowerForEachShareOfAgilityUpToItsMost() {
         assertThat(this.cutAt(99f)).isEmpty();
         assertThat(this.cutAt(250f)).containsExactly(this.worst, this.second);

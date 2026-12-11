@@ -22,6 +22,7 @@ final class PathMotion {
      * compare distinctly.
      */
     private static final int PROGRESSION_SCALE = 1_000_000;
+    private static final double THROW_STEP = 1;
 
     private final Supplier<BoardGeometry> board;
     private final Course course;
@@ -32,6 +33,7 @@ final class PathMotion {
      */
     private final double offsetX;
     private final double offsetY;
+    private final WalkTrail trail = new WalkTrail();
 
     private double distanceIntoLap = 0;
     /** Where on the path this mob appeared: a summon or a hatchling appears where its parent was. */
@@ -92,6 +94,11 @@ final class PathMotion {
     /** How far it has moved in all, {@code interpolationAlpha} of the way from the previous advance to now. */
     double walked(double interpolationAlpha) {
         return this.prevWalked + (this.walked - this.prevWalked) * interpolationAlpha;
+    }
+
+    /** How far it had moved in all as of {@code ticks} advances before the last. */
+    double walkedBefore(int ticks) {
+        return this.trail.before(ticks);
     }
 
     double distanceIntoLap() {
@@ -186,6 +193,24 @@ final class PathMotion {
     }
 
     /**
+     * Shoves it {@code distance}, but no further than the path stays on the board, with no interpolation from where it was.
+     *
+     * @return how far it came
+     */
+    double throwBy(double distance) {
+        double from = this.distanceIntoLap;
+        this.shove(distance);
+        double back = -Math.copySign(THROW_STEP, distance);
+        while (distance != 0 && !this.isOnBoard() && (this.distanceIntoLap + back - from) * distance >= 0) {
+            this.shove(back);
+        }
+        this.prevX = this.x;
+        this.prevY = this.y;
+        this.prevWalked = this.walked;
+        return this.distanceIntoLap - from;
+    }
+
+    /**
      * Moves {@code distance} along the path.
      *
      * @return true if that reaches the path's end; the position then stays where it was
@@ -202,6 +227,7 @@ final class PathMotion {
             }
             case Course.Standing _ -> false;
         };
+        this.trail.add(this.walked);
         if (reachedEnd) {
             return true;
         }

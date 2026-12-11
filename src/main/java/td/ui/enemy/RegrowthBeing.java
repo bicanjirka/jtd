@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Salamander's boss, the Regrowth, and the tails it sheds: a low broad lizard in plates of old orange hide. Each
+ * The Salamander's boss, the Regrowth: a low broad lizard in plates of old orange hide. Each
  * phase it is bigger and more of it is new flesh: legs and gills it never had, and eyes. Hits tear its plates off.
  */
 final class RegrowthBeing {
@@ -21,7 +21,6 @@ final class RegrowthBeing {
     private static final Color THIGH = new Color(0xA63C18);
     private static final Color STRIPE = new Color(0xFFC01E);
     private static final Color NEW = new Color(0x9BCB1E);
-    private static final Color RAW = new Color(0x5E8A14);
     private static final Color EYE = new Color(0xFFE14A);
     private static final Color PUPIL = new Color(0x2A0F12);
     private static final Color DEEP = new Color(0x35520E);
@@ -40,7 +39,7 @@ final class RegrowthBeing {
     }
 
     static Map<EnemyLook, BeingDesign> designs() {
-        return Map.of(EnemyLook.REGROWTH, RegrowthBeing::whole, EnemyLook.REGROWTH_TAIL, RegrowthBeing::tail);
+        return Map.of(EnemyLook.REGROWTH, RegrowthBeing::whole, EnemyLook.REGROWTH_TAIL, RegrowthTailBeing::drawn);
     }
 
     private static Being whole(BeingPose pose) {
@@ -75,7 +74,67 @@ final class RegrowthBeing {
         }
         this.gills(phase, pose.cast());
         this.head(phase, flesh);
-        return this.sketch.shadow(1.15 * this.scale).sinking(pose.death());
+        return this.sketch.bones(bones(phase, step, pose.cast()).grown(this.scale).done()).shadow(1.15 * this.scale).sinking(pose.death());
+    }
+
+    private static BoneSketch bones(int phase, double step, double cast) {
+        BoneSketch bones = new BoneSketch().shaft(0.13, 0.1, 0.95, 0, 0.7, -1.25, 0, 0.35);
+        for (int i = 0; i < 9; i++) {
+            bones.joint(0.62 - 0.22 * i, 0, 0.7 - 0.02 * i, 0.11 - 0.004 * i);
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            for (int i = 0; i < 6; i++) {
+                double x = 0.34 - 0.16 * i;
+                double wide = 0.5 - 0.03 * Math.abs(i - 1);
+                bones.shaft(0.07, 0.05, x, 0, 0.7, x + 0.02, side * wide * 0.7, 0.75, x - 0.14, side * wide, 0.5);
+            }
+            legBones(bones, 0.42, side, 0.5, step * side);
+            legBones(bones, -0.72, side, -0.55, -step * side);
+            if (phase >= 1) {
+                legBones(bones, -0.14, side, 0.1, -step * side);
+            }
+            if (phase >= 3) {
+                legBones(bones, -1.0, side, -1.1, step * side);
+            }
+            for (int i = Math.min(phase, 2); i >= 0; i--) {
+                double round = Math.toRadians(66 + 30 * i);
+                double out = 0.46 + 0.2 * phase + 0.12 * cast - 0.08 * i;
+                double x = 0.86 - 0.08 * i;
+                bones.shaft(0.08, 0.04, x, side * 0.44, 0.6, x + Math.cos(round) * out * 0.6, side * (0.46 + Math.sin(round) * out * 0.6), 0.8,
+                        x + Math.cos(round) * out - 0.2, side * (0.46 + Math.sin(round) * out), 0.88);
+            }
+        }
+        return skull(bones, phase);
+    }
+
+    /** A lizard's skull from above: a wedge of bone, its teeth along it and a socket for every eye. */
+    private static BoneSketch skull(BoneSketch bones, int phase) {
+        bones.plate(0.78, 0.22, 0.75, 1.0, 0.5, 0.75, 1.42, 0.42, 0.75, 1.76, 0.14, 0.75, 1.76, -0.14, 0.75, 1.42, -0.42, 0.75,
+                1.0, -0.5, 0.75, 0.78, -0.22, 0.75);
+        for (int side = -1; side <= 1; side += 2) {
+            for (int i = 0; i < 4; i++) {
+                double x = 1.2 + 0.16 * i;
+                double y = side * (0.66 - 0.1 * i);
+                bones.plate(x, y * 0.94, 0.4, x + 0.14, y * 0.82, 0.4, x + 0.11, y * 1.2, 0.22);
+            }
+            bones.socket(1.26, side * 0.25, 0.78, 0.17).socket(1.64, side * 0.08, 0.75, 0.05);
+            if (phase >= 2) {
+                bones.socket(0.98, side * 0.36, 0.78, 0.1);
+            }
+            if (phase == 3) {
+                bones.socket(1.48, side * 0.2, 0.78, 0.07);
+            }
+        }
+        return bones;
+    }
+
+    private static void legBones(BoneSketch bones, double x, int side, double ahead, double step) {
+        double kx = x + ahead * 0.35 + 0.1 * step;
+        double fx = x + ahead + 0.26 * step;
+        bones.bone(0.1, x, side * 0.28, 0.5, kx, side * 0.96, 0.5).bone(0.09, kx, side * 0.96, 0.5, fx, side * 1.24, 0.1);
+        for (int toe = -1; toe <= 1; toe++) {
+            bones.shaft(0.07, 0.05, fx, side * 1.24, 0.1, fx + 0.22 * toe, side * (1.48 - 0.06 * Math.abs(toe)), 0.04);
+        }
     }
 
     /** Fronds swept back from its neck, more of them and longer each phase. */
@@ -181,27 +240,5 @@ final class RegrowthBeing {
 
     private double[] point(double x, double y, double z) {
         return new double[] {x * this.scale, y * this.scale, z * this.scale};
-    }
-
-    /** A tail that was shed: it rears, torn end first, and what grows out of the wound looks about. */
-    private static Being tail(BeingPose pose) {
-        double step = pose.step();
-        BeingSketch b = new BeingSketch();
-        int joints = 7;
-        for (int i = joints - 1; i >= 0; i--) {
-            double t = i / (joints - 1.0);
-            double x = 1.0 - 3.1 * t;
-            double y = 0.6 * Math.sin(t * 5.2 + step * 1.6) * t;
-            double wide = 0.2 + 0.62 * Math.pow(1 - t, 0.7);
-            Color skin = t > 0.8 ? NEW : i % 2 == 0 ? HIDE : BeingPainter.mix(HIDE, DARK, 0.5);
-            b.crag(x, y, 0.05, wide, wide * 1.15, wide * 0.5, 7, skin).lamp(x, y, 0.12 + wide * 1.15, wide * 0.26, STRIPE);
-        }
-        for (int i = 0; i < 5; i++) {
-            double round = (i - 2) * 0.62;
-            b.shard(1.2 + 0.3 * Math.cos(round), 0.5 * Math.sin(round), 0.4, 0.8, 0.2, 0.9, round,
-                    i % 2 == 0 ? NEW : RAW, 2);
-        }
-        b.crag(1.35, 0, 0.2, 0.52, 0.8, 0.34, 7, NEW).lamp(1.5, 0, 0.95, 0.3, EYE).lamp(1.6, 0, 1.0, 0.13, PUPIL);
-        return b.shadow(0.9).sinking(pose.death());
     }
 }

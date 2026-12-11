@@ -18,4 +18,9 @@ public record VigilCandlesDraw(float x, float y, float ring, float size, float t
     public VigilCandlesDraw {
         flames = List.copyOf(flames);
     }
+
+    @Override
+    public boolean floatsBefore() {
+        return !this.behind;
+    }
 }

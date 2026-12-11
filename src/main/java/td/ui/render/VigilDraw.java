@@ -26,4 +26,9 @@ public record VigilDraw(Piece piece, float x, float y, float reach, double headi
         /** Its sword, planted where it fell. */
         SWORD
     }
+
+    @Override
+    public boolean floatsBefore() {
+        return this.piece == Piece.FLAME;
+    }
 }

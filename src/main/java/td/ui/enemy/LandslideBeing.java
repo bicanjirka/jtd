@@ -42,6 +42,9 @@ final class LandslideBeing {
     /** By size and how far worn it is: how many of its golems are awake. */
     private static final int[][] AWAKE = {{2, 4, 6, 8}, {1, 2, 3, 4}, {1, 1, 2, 2}, {1, 1, 1, 1}};
 
+    /** The size that is one golem on another's back, all its bones the rider's. */
+    private static final int RIDDEN = 2;
+
     /** One golem of it: where it lies, then the height and the width of its foot and of its top. */
     private record Golem(double x, double y, double z0, double r0, double z1, double r1, int sides, boolean wooded) {
 
@@ -75,17 +78,25 @@ final class LandslideBeing {
         List<Golem> golems = SIZES.get(worn.size());
         int awake = gone > 0 ? 0 : AWAKE[worn.size()][worn.wear()];
         double parted = worn.size() == LandslidePoses.SIZES - 1 ? 0 : PARTED[worn.wear()];
+        BoneSketch bones = new BoneSketch();
         for (int i = 0; i < golems.size(); i++) {
             Golem golem = golems.get(i);
             // What stands on the ground swings as it steps, and what it carries rocks.
             double swing = golem.z0() == 0 ? 0.14 * step * Math.signum(golem.y()) * Math.signum(golem.x()) : 0;
             double rock = golem.z0() == 0 ? 0 : 0.05 * step;
-            golem(b, golem.at(Math.signum(golem.x()) * parted + swing, rock), worn, i < awake, i);
+            Golem lies = golem.at(Math.signum(golem.x()) * parted + swing, rock);
+            golem(b, lies, worn, i < awake, i);
+            if (worn.size() != RIDDEN || i == 0) {
+                bones(bones, lies);
+            }
         }
         if (worn.size() < 2) {
             b.crag(0, 0, 0.1, 0.62, 0.85, 0.2, 6, worn.wear() == LandslidePoses.WEARS - 1 && gone == 0 ? SEAM : toned(SHADOWED, worn));
         }
-        return b.shadow(1.15).sinking(gone);
+        if (worn.size() > 1) {
+            limbBones(bones, step);
+        }
+        return b.bones(bones.done()).shadow(1.15).sinking(gone);
     }
 
     /** What a small one stands on, and an eighth's fists. */
@@ -96,6 +107,23 @@ final class LandslideBeing {
         for (int side = -1; side <= 1; side += 2) {
             b.crag(0.1 + 0.22 * step * side, side * 0.46, 0, 0.34, 0.34, 0.28, 5, toned(SHADOWED, worn));
             b.crag(0.28 - 0.26 * step * side, side * 0.98, 0.2, 0.22, 0.72, 0.34, 5, toned(STONE, worn));
+        }
+    }
+
+    /** Every stone of it is somebody: a skull over a curl of ribs. */
+    private static void bones(BoneSketch bones, Golem g) {
+        double high = g.z1() - g.z0();
+        double wide = (g.r0() + g.r1()) / 2;
+        double skull = 0.12 + 0.3 * wide;
+        bones.skull(g.x() + 0.12, g.y(), g.z1() - high * 0.1, skull)
+                .cage(wide * 0.75, wide * 0.5, g.x(), g.y(), g.z1() - high * 0.1 - skull * 3.2, g.x(), g.y(), Math.min(g.z0() - 0.1, g.z1() - 1.6));
+    }
+
+    private static void limbBones(BoneSketch bones, double step) {
+        for (int side = -1; side <= 1; side += 2) {
+            double x = 0.28 - 0.26 * step * side;
+            bones.bone(0.12, 0, side * 0.22, 0.3, 0.1 + 0.22 * step * side, side * 0.46, 0)
+                    .bone(0.13, 0, side * 0.5, 0.95, x, side * 0.92, 0.5).hand(x, side * 0.92, 0.5, 0.26, 0.4 * side);
         }
     }
 

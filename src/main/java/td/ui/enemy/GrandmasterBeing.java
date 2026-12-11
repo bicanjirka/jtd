@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import td.ui.being.Being;
 import td.ui.being.BeingSketch;
+import td.ui.being.Bone;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
@@ -55,7 +56,26 @@ final class GrandmasterBeing {
             b.limb(0.05 + x * 0.5, sway + y * 0.5, 3.65, 0.17, 0.05 + x * 0.66, sway + y * 0.66, 4.6, 0.05, last ? IVORY : MAGENTA_LIT);
         }
         b.lamp(0.05, sway, 3.95, 0.24, IVORY).shadow(0.9);
-        return b.sinking(pose.death());
+        return b.bones(bones(sway)).sinking(pose.death());
+    }
+
+    /** A dead king still crowned, long bones spreading its cloak. */
+    private static List<Bone> bones(double sway) {
+        BoneSketch bones = new BoneSketch().skull(0.08, sway, 3.2, 0.38).cage(0.5, 0.36, 0, sway, 1.75, 0, 0, 0.5)
+                .bone(0.12, 0, -0.28, 0.3, 0, 0.28, 0.3).bone(0.1, 0, -0.55 + sway, 2.1, 0, 0.55 + sway, 2.1)
+                .ring(0.05, sway, 3.72, 0.46, 0.08);
+        for (int i = 0; i < POINTS; i++) {
+            double angle = (i + 0.5) * 2 * Math.PI / POINTS;
+            double x = Math.cos(angle);
+            double y = Math.sin(angle);
+            bones.shaft(0.13, 0.05, 0.05 + x * 0.48, sway + y * 0.48, 3.7, 0.05 + x * 0.64, sway + y * 0.64, 4.5);
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            bones.bone(0.09, 0, side * 0.55 + sway, 2.1, 0.1, side * 0.62, 1.3, 0.3, side * 0.56, 0.6)
+                    .hand(0.3, side * 0.56, 0.6, 0.2, 0).bone(0.11, 0, side * 0.24, 0.3, 0.1, side * 0.4, -0.5)
+                    .shaft(0.1, 0.04, -0.2, side * 0.2, 1.8, -0.9, side * 0.62 + sway, 1.0, -1.9, side * 0.95 + sway * 3, 0.55);
+        }
+        return bones.shaft(0.1, 0.04, -0.2, 0, 1.8, -1, sway, 0.9, -2.1, sway * 3, 0.4).done();
     }
 
     /** Its cloak in squares, spreading behind it; {@code worn} has torn the first out of it. */

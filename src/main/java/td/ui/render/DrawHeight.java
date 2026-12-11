@@ -40,8 +40,10 @@ enum DrawHeight {
                  ZoneStandingDraw _, EnemyHoldDraw _, EnemyHeatDraw _, EnemyRimDraw _, CastGatherDraw _,
                  FlameDraw _, ShovedDraw _, CitadelWallDraw _, CitadelFallDraw _ -> STANDING;
             case BeamDraw _, TracerDraw _, BulletDraw _, LaserDraw _, CannonballDraw _,
-                 SpellOrbDraw _, CurseDraw _, ShockDraw _, HexAuraDraw _, EnemyIceDraw _, EnemyEggDraw _,
+                 SpellOrbDraw _, CurseDraw _, HexAuraDraw _, EnemyIceDraw _, EnemyEggDraw _,
                  DoomHeadDraw _ -> LOW_AIR;
+            // Its candles stand with its body, and those before it go over its shock.
+            case ShockDraw shock -> shock.body().look() == EnemyLook.VIGIL ? STANDING : LOW_AIR;
             case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
             case FlockDraw _, MissileDraw _, SmokeDraw _, ThunderboltDraw _ -> HIGH_AIR;
             case TowerIceDraw _ -> LOW_AIR;
@@ -62,7 +64,7 @@ enum DrawHeight {
             case VigilPanesDraw _ -> STANDING;
             case GrandmasterBoardDraw _, GrandmasterFieldDraw _ -> GROUND;
             case GrandmasterPlatesDraw _ -> STANDING;
-            case GrandmasterBannerDraw _, GrandmasterPieceDraw _ -> LOW_AIR;
+            case GrandmasterPieceDraw _ -> LOW_AIR;
             case RegrowthTailsDraw _, RegrowthLaneDraw _, RegrowthCordDraw _ -> GROUND;
             case RegrowthDraw regrowth -> regrowth.piece() == RegrowthDraw.Piece.BUD ? GROUND : LOW_AIR;
             case VigilWindowDraw _, VigilNightDraw _ -> GROUND;
@@ -76,10 +78,11 @@ enum DrawHeight {
             case LandslideRocksDraw rocks -> rocks.inAir() ? HIGH_AIR : GROUND;
             case LandslideLinkDraw _ -> LOW_AIR;
             case LandslideStarsDraw _ -> HIGH_AIR;
-            case LandslideLampsDraw _ -> GROUND;
+            case LandslideLampsDraw _, LandslideForestDraw _ -> GROUND;
+            case LandslideMountainDraw _ -> LOW_AIR;
             case LandslideDraw slide -> switch (slide.piece()) {
-                case DUST, RUBBLE -> GROUND;
-                case CRACKS, BURST, CAIRN -> STANDING;
+                case DUST, RUBBLE, CHASM -> GROUND;
+                case CRACKS, LIFTED, BURST, CAIRN -> STANDING;
             };
             case WinterBoardDraw winter -> winter.piece() == WinterBoardDraw.Piece.WIND ? HIGH_AIR : GROUND;
             case WinterDraw winter -> winter.piece() == WinterDraw.Piece.STATUE ? STANDING : GROUND;

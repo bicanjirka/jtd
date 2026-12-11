@@ -3,10 +3,12 @@ package td.ui.enemy;
 import td.ui.being.Being;
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingSketch;
+import td.ui.being.Bone;
 import td.ui.being.Face;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -74,7 +76,20 @@ final class CitadelBeing {
         Face visor = Face.hooded(new Color(16, 18, 30), 0.6, Face.Eyes.glowing(0.12, 0.4, 0.3, fire));
         return b.head(sway + 0.04, 0, 2.06, 0.5, BeingPainter.mix(steel, dark, 0.55), visor)
                 .halo(sway, 0, 1.8, 1.5, fire, 0.4 * FIRELIGHT[phase] * (1 - pose.death()))
-                .shadow(1.15).sinking(pose.death());
+                .bones(wearer(sway, step)).shadow(1.15).sinking(pose.death());
+    }
+
+    /** What wears the keep, its arms up in the towers before it. */
+    private static List<Bone> wearer(double x, double step) {
+        BoneSketch bones = new BoneSketch().skull(x + 0.04, 0, 2.3, 0.4).cage(0.62, 0.45, x + 0.1, 0, 1.2, x, 0, -0.1)
+                .bone(0.12, x, -0.55, 1.35, x, 0.55, 1.35).bone(0.13, x, -0.3, 0.1, x, 0.3, 0.1);
+        for (int side = -1; side <= 1; side += 2) {
+            double ahead = 0.08 + 0.24 * step * side;
+            bones.bone(0.13, x, side * 0.28, 0.1, ahead, side * 0.44, -0.2).hand(ahead + 0.1, side * 0.44, 0, 0.26, 0)
+                    .bone(0.12, x, side * 0.55, 1.35, x + 0.5, side * 0.76, 0.6).hand(x + 0.55, side * 0.78, 0.7, 0.3, 0)
+                    .bone(0.1, x - 0.1, side * 0.5, 1.35, x - 0.62, side * 0.68, 1.5);
+        }
+        return bones.done();
     }
 
     /** The eight walls {@code out} from the middle, from {@code low} to {@code high}, every other one a darker tone. */

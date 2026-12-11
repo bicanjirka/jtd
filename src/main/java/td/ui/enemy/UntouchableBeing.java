@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import td.ui.being.Being;
 import td.ui.being.BeingSketch;
+import td.ui.being.Bone;
 import td.ui.being.Face;
 import td.ui.render.EnemyLook;
 
@@ -57,7 +58,34 @@ final class UntouchableBeing {
                 .limb(0.1, -0.3, 1.25 + up, 0.06, 0.22, 0.26, 1.8 + up, 0.06, light);
         head(b, worn, up, light);
         arms(b, worn, pose.cast(), up, light);
-        return b.shadow(0.7).done();
+        return b.bones(bones(worn, pose, up)).shadow(0.7).done();
+    }
+
+    private static List<Bone> bones(BossPoses worn, BeingPose pose, double up) {
+        double cast = pose.cast();
+        double z = 1.45 + up + 0.45 * cast;
+        BoneSketch bones = new BoneSketch().skull(0.1, 0, 2.36 + up, 0.29).cage(0.36, 0.24, 0.03, 0, 1.5 + up, 0, 0, 0.75 + up)
+                .bone(0.1, 0, -0.18, 0.7 + up, 0, 0.18, 0.7 + up).bone(0.1, 0.04, 0.34, 1.65 + up, 0.6 - 0.3 * cast, 0.42, z)
+                .hand(0.6 - 0.3 * cast, 0.42, z, 0.22, 0);
+        for (int side = -1; side <= 1; side += 2) {
+            double out = 0.45 * pose.step() * side;
+            bones.bone(0.1, 0, 0.16 * side, 0.7 + up, 0.12 + out * 0.5, 0.2 * side, 0.35 + up, 0.08 + out, 0.22 * side, 0.08 + up * 0.8);
+        }
+        if (worn.phase() >= 1) {
+            bones.bone(0.1, 0.04, -0.34, 1.65 + up, 0.5, -0.6, z).hand(0.5, -0.6, z, 0.22, -0.4);
+        } else {
+            bones.bone(0.1, 0.04, -0.34, 1.65 + up, -0.3, -0.42, 1.2 + up);
+        }
+        if (worn.phase() >= 2) {
+            // The blades nothing holds, an x-ray sees held.
+            for (double round : WHEEL) {
+                double x = -Math.cos(round);
+                double y = Math.sin(round);
+                bones.bone(0.08, 0, y * 0.2, 1.65 + up, HUB + x * 0.75, y * 0.75, 1.7 + up)
+                        .hand(HUB + x * 0.75, y * 0.75, 1.7 + up, 0.3, Math.atan2(y, x));
+            }
+        }
+        return bones.done();
     }
 
     private static void legs(BeingSketch b, double step, double up) {

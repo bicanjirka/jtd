@@ -89,29 +89,43 @@ class PhasesTest {
     }
 
     @Test
-    void theGameStandsStillForALaterPhaseAloneAndNotForGood() {
+    void theGameStandsStillForTheLastPhaseAloneAndNotForGood() {
         GameWorld world = WorldFixtures.newWorldOnStraightPath();
         DefinedEnemyMob boss = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("boss").withPhases(THREE));
         boss.doTick(1);
-        boolean asItEnters = world.phaseTurn().isOn();
 
         boss.doDamage(Damage.physical(boss.getHealth() / 2));
         boss.doTick(2);
+        boolean asTheSecondBegins = world.phaseTurn().isOn();
+        boss.doDamage(Damage.physical(boss.getHealth() / 2));
+        boss.doTick(3);
         world.phaseTurn().advance(100);
-        boolean asItTurns = world.phaseTurn().isOn();
+        boolean asTheLastBegins = world.phaseTurn().isOn();
         world.phaseTurn().advance(100 + PhaseTurn.SECONDS);
 
-        assertThat(asItEnters).isFalse();
-        assertThat(asItTurns).isTrue();
+        assertThat(asTheSecondBegins).isFalse();
+        assertThat(asTheLastBegins).isTrue();
         assertThat(world.phaseTurn().isOn()).isFalse();
     }
 
     @Test
-    void aTurnOfAFightOfFourPhasesIsShortButForItsLast() {
-        Phases four = THREE.thenAtHealth(0.1f, BoardMood.dark(Darkness.BLACK));
+    void theGameStandsStillForNoBossInIceBeforeItIsOutNorForOneKilledMeanwhile() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("boss").withPhases(THREE));
+        boss.doTick(1);
+        boss.applyEffect(Effect.freeze(100, DamageSink.none()));
 
-        assertThat(four.turnSeconds(1)).isEqualTo(four.turnSeconds(2)).isLessThan(four.turnSeconds(3));
-        assertThat(THREE.turnSeconds(1)).isEqualTo(THREE.turnSeconds(2)).isEqualTo(four.turnSeconds(3));
+        boss.doDamage(Damage.physical(boss.getHealth() * 4 / 5));
+        boss.doTick(2);
+        boolean inIce = world.phaseTurn().isOn();
+        boss.clearEffects();
+        boss.doTick(3);
+        boolean out = world.phaseTurn().isOn();
+        boss.doDamage(Damage.physical(boss.getHealth()));
+
+        assertThat(inIce).isFalse();
+        assertThat(out).isTrue();
+        assertThat(world.phaseTurn().isOn()).isFalse();
     }
 
     @Test

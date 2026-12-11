@@ -50,6 +50,7 @@ final class AbilityText {
                         + TermNumbers.number(radius.radiusCells()) + " cells ")
                         .plus(GivenEffectText.of(apply.template()));
                 case MarchTarget _ -> TermText.of("gives itself and all it called ").plus(GivenEffectText.of(apply.template()));
+                case CalledTarget _ -> TermText.of("gives all it called ").plus(GivenEffectText.of(apply.template()));
                 case TwinTarget _ -> TermText.of("gives the other half of what it broke off ").plus(GivenEffectText.of(apply.template()));
                 case CallerTarget _ -> TermText.of("gives what called it ").plus(GivenEffectText.of(apply.template()));
             };
@@ -57,6 +58,8 @@ final class AbilityText {
             case RewindAction rewind -> TermText.of(switch (rewind.target()) {
                 case SelfTarget _ -> "turns its health back to what it was " + seconds(rewind.windowTicks()) + " before";
                 case MarchTarget _ -> "turns its health and that of all it called back to what it was "
+                        + seconds(rewind.windowTicks()) + " before";
+                case CalledTarget _ -> "turns the health of all it called back to what it was "
                         + seconds(rewind.windowTicks()) + " before";
                 case TwinTarget _ -> "turns the health of the other half of what it broke off back to what it was "
                         + seconds(rewind.windowTicks()) + " before";
@@ -76,6 +79,7 @@ final class AbilityText {
                     switch (cleanse.target()) {
                         case SelfTarget _ -> " from itself";
                         case MarchTarget _ -> " from itself and all it called";
+                        case CalledTarget _ -> " from all it called";
                         case TwinTarget _ -> " from the other half of what it broke off";
                         case CallerTarget _ -> " from what called it";
                         case RadiusTarget radius -> " from every other enemy within "

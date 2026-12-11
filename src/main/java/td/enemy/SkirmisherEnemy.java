@@ -47,6 +47,7 @@ final class SkirmisherEnemy {
                                 new ApplyEffectAction(new InvisibleTemplate(15), new SelfTarget())).withCooldown(15)), enGarde())))
                 .thenBoss(270, e -> e
                         .withDisplayName("Skirmisher, the Untouchable")
+                        .withDescription("Its agility keeps growing: crit it, and stop it as it takes its stance.")
                         .withArchetype(BodyArchetype.UNTOUCHABLE)
                         .withHealthAndPrice(18_000, 90)
                         .withBaseSpeed(0.8f)
@@ -63,9 +64,9 @@ final class SkirmisherEnemy {
                                         new ApplyEffectAction(new EnGardeTemplate(), new SelfTarget()))
                                         .withCast(CastTime.focused(15))),
                                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.CROSSED_BLADES, new PhaseBeganTrigger(1),
-                                        new ApplyEffectAction(new AgilityShieldTemplate(0.0005f), new SelfTarget()))),
+                                        new ApplyEffectAction(new AgilityShieldTemplate(0.0005f), new SelfTarget())).waitingOutHolds()),
                                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.THE_CUT, new PhaseBeganTrigger(2),
-                                        new CutAttackersAction(100f, 5, 160)))))
+                                        new CutAttackersAction(100f, 5, 160)).waitingOutHolds())))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.666f, BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))))

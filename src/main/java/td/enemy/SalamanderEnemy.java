@@ -49,6 +49,7 @@ final class SalamanderEnemy {
                         .withAdditionalAbilities(List.of(shed(17f), molt())))
                 .thenBoss(285, e -> e
                         .withDisplayName("Salamander, the Regrowth")
+                        .withDescription("Kill the tails it sheds: each of them feeds it.")
                         .withArchetype(BodyArchetype.REGROWTH)
                         .withHealthAndPrice(18_000, 95)
                         .withBaseSpeed(0.64f)

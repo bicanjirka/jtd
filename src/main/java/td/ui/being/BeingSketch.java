@@ -22,7 +22,7 @@ import java.util.function.Consumer;
  * <p>A tower's work adds the masses of stone and craft: {@link #stoneLimb}, {@link #drum} and {@link #block} are solid;
  * {@link #glass} is a see-through ball that holds what is inside it;
  * {@link #shard} is a crystal of one to three facets, {@link #facet} a flat face of cut stone and {@link #crag} a block of it. {@link #turned} builds a part along {@code +x} and turns it,
- * {@link #upright} stretches a token's heights so it stands true on screen, and {@link #grow} makes a tier's work larger.
+ * {@link #bones} declares what an x-ray shows of it, {@link #upright} stretches a token's heights so it stands true on screen, and {@link #grow} makes a tier's work larger.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 public final class BeingSketch {
@@ -50,6 +50,7 @@ public final class BeingSketch {
     private static final double SHARD_FACET_AHEAD = 0.02;
 
     private final List<BeingPart> parts = new ArrayList<>();
+    private final List<Bone> bones = new ArrayList<>();
     private double hover;
     private double shadow = USUAL_SHADOW;
     /** What {@link #upright} stretches the heights of the masses added inside it by, and from which height. */
@@ -306,8 +307,14 @@ public final class BeingSketch {
         return this;
     }
 
+    /** Declares its bones, so that none are read off its masses. */
+    public BeingSketch bones(List<Bone> declared) {
+        this.bones.addAll(declared);
+        return this;
+    }
+
     public Being done() {
-        return new Being(this.parts, this.hover, this.shadow);
+        return new Being(this.parts, this.hover, this.shadow, this.bones);
     }
 
     /**
@@ -318,7 +325,7 @@ public final class BeingSketch {
         double height = 1 - SINK * gone;
         double width = 1 + SPREAD * gone;
         return new Being(this.parts.stream().map(part -> part.squashed(height, width)).toList(), this.hover * height,
-                this.shadow * width);
+                this.shadow * width, this.bones.stream().map(bone -> bone.moved(point -> point.squashed(height, width), 1)).toList());
     }
 
     private BeingSketch inner(double by, double base) {

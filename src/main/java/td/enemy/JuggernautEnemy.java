@@ -48,6 +48,7 @@ final class JuggernautEnemy {
                         .withAdditionalAbilities(List.of(bulwark(0.65f), bulwark(0.15f))))
                 .thenBoss(390, e -> e
                         .withDisplayName("Juggernaut, the Citadel")
+                        .withDescription("Break its Bulwarks: each one broken leaves it reeling.")
                         .withArchetype(BodyArchetype.CITADEL)
                         .withHealthAndPrice(16_000, 130)
                         .withBaseSpeed(0.32f)
@@ -78,7 +79,7 @@ final class JuggernautEnemy {
     /** The Bulwark the Citadel raises as {@code phase} begins, of {@code healthShare} of its full health. */
     private static IdentifiedAbility raised(int phase, float healthShare) {
         return IdentifiedAbility.anonymous(new Ability(AbilityTerm.BULWARK, new PhaseBeganTrigger(phase),
-                new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(healthShare), new SelfTarget())));
+                new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(healthShare).breakingUnderBacklash(), new SelfTarget())));
     }
 
     /** What breaking the Bulwark of {@code phase} does to the Citadel: it is Dazed, and gets back a share of its health. */

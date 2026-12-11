@@ -3,6 +3,7 @@ package td.ui.enemy;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyInspection;
 import td.enemy.MobMoments.Moment;
+import td.path.Vec2;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.BossDraw;
@@ -112,8 +113,9 @@ final class BossFrameBuilder {
         } else if (broken < 1f) {
             draws.add(new BossLightDraw(this.look, x, footY, FALL_LIGHT_CELLS * cell * (0.4f + 0.6f * (float) Easing.out(broken)),
                     this.fight.isLast(), (1f - broken) * (1f - broken)));
-            this.addWave(draws, x, footY, broken, PHASE_CELLS);
-            this.addWave(draws, x, footY, broken * 1.2f - 0.2f, PHASE_CELLS * 0.8f);
+            Vec2 from = this.fight.brokeAt(x, footY);
+            this.addWave(draws, (float) from.x(), (float) from.y(), broken, PHASE_CELLS);
+            this.addWave(draws, (float) from.x(), (float) from.y(), broken * 1.2f - 0.2f, PHASE_CELLS * 0.8f);
         }
     }
 
@@ -168,6 +170,11 @@ final class BossFrameBuilder {
             if (SplitBodies.breaksApart(this.mob)) {
                 this.addTurn(draws, x, y);
             }
+            draws.addAll(this.body().fallen(this.fight, x, y));
+            return draws;
+        }
+        if (this.mob.appearance().phase().fellStill()) {
+            this.addTurn(draws, x, y);
             draws.addAll(this.body().fallen(this.fight, x, y));
             return draws;
         }

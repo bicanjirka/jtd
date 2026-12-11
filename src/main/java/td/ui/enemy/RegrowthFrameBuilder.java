@@ -50,7 +50,9 @@ final class RegrowthFrameBuilder implements BossBody {
             draws.add(cord.drawn(mob.cellSize(), at.seconds(), at.signAlpha()));
         }
         float gathered = BossFight.gathered(mob);
-        draws.add(tails(fight, at.x(), footY, gathered < 1f ? gathered : 1f - fight.broken(), 0f, at.seconds(), at.signAlpha()));
+        float left = 1f - fight.broken();
+        float lash = gathered < 1f ? gathered : mob.appearance().phase().brokeInPlay() ? (float) Math.sin(Math.PI * left) : left;
+        draws.add(tails(fight, at.x(), footY, lash, 0f, at.seconds(), at.signAlpha()));
         return draws;
     }
 

@@ -3,6 +3,7 @@ package td.ui.enemy;
 import td.ui.being.Being;
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingSketch;
+import td.ui.being.Bone;
 import td.ui.enemy.CalderaPoses.Crust;
 import td.ui.render.EnemyLook;
 
@@ -83,7 +84,26 @@ final class CalderaBeing {
             double blaze = shell.molten().halo() + (worn.erupted() ? 0.3 : 0);
             b.halo(BACK, 0, 1.3, worn.erupted() ? 1.5 : 1.1, shell.molten().seam(), Math.min(0.8, blaze));
         }
-        return b.shadow(1.15).sinking(gone);
+        return b.bones(tortoise(step)).shadow(1.15).sinking(gone);
+    }
+
+    /** The great tortoise whose shell the mountain is: ribs down from the ring of its crater. */
+    private static List<Bone> tortoise(double step) {
+        BoneSketch bones = new BoneSketch().ring(BACK, 0, MOUND[2][0], 0.36, 0.12);
+        for (int i = 0; i < SIDES + 1; i++) {
+            double angle = 2 * Math.PI * (i + 0.5) / (SIDES + 1);
+            double x = Math.cos(angle);
+            double y = Math.sin(angle);
+            bones.shaft(0.12, 0.07, BACK + x * 0.36, y * 0.36, MOUND[2][0], BACK + x * 0.74, y * 0.74, 1.05, BACK + x * 0.92, y * 0.92, 0.45);
+        }
+        bones.bone(0.13, BACK + 0.36, 0, MOUND[2][0], 0.72, 0, 1).skull(1.08, 0, 0.76, 0.32)
+                .shaft(0.12, 0.05, BACK - 0.5, 0, 1.2, BACK - 1.05, 0, 0.3);
+        for (int side = -1; side <= 1; side += 2) {
+            double ahead = 0.62 + 0.16 * step * side;
+            bones.bone(0.13, 0.4, side * 0.5, 0.8, ahead, side * 0.84, 0.15).hand(ahead, side * 0.84, 0.15, 0.22, side * 0.4)
+                    .bone(0.13, -0.55, side * 0.5, 0.8, -0.8 - 0.16 * step * side, side * 0.78, 0.15);
+        }
+        return bones.done();
     }
 
     /** The molten core under the plates: what shows of it between them is the seams. */

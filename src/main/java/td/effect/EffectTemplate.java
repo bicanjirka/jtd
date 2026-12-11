@@ -14,6 +14,11 @@ public sealed interface EffectTemplate permits ShieldTemplate, InvisibleTemplate
         return this;
     }
 
+    /** Whether it is a shield that a Backlash on the mob raising it breaks as it goes up, as hits would. */
+    default boolean breaksUnderBacklash() {
+        return false;
+    }
+
     /** The kind this template produces, without building an {@link Effect}. */
     EffectKind kind();
 }

@@ -8,6 +8,9 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 
 ## Feature ideas
 
+- **Player spells**: spells beside the tower buy buttons, as in Treasure Hunt TD, so that the player takes part while a
+  wave walks. One of them could be the focus mark: click an enemy and every tower that picks one target takes it first.
+  Idea only.
 - **Balance after the next-gen towers** (`docs/features/FEATURE-balance-after-next-gen-towers.md`): the second pass,
   played by the built towers: the game's absolute difficulty, the floor and ceiling in play, lives, the bosses.
   Request written; the towers are built.

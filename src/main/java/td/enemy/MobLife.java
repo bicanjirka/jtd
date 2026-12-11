@@ -56,8 +56,24 @@ final class MobLife {
     }
 
     /** Once per live tick: follows its fight through its phases, as {@link MobPhase#follow} says. */
-    boolean followPhase(int gameTime, PhaseTurn turn) {
-        return this.phase.follow(gameTime, turn, this.ticksOnBoard, this.called().called());
+    boolean followPhase(int gameTime) {
+        return this.phase.follow(gameTime, this.ticksOnBoard, this.called().called());
+    }
+
+    /** Once per live tick, after its {@code abilities}: the game stands still for its phase, once it is not {@code inIce}. */
+    void standStill(PhaseTurn turn, MobAbilities abilities, boolean inIce) {
+        if (this.phase.owesTurn() && !inIce && !abilities.waitsToBegin(this.phase.reached())) {
+            this.phase.standStill(turn);
+        }
+    }
+
+    /** Once per tick it is dead and listed; {@code now} on the one that shows it died, when a fight that ends with it takes {@code turn}. */
+    void followEnd(boolean now, PhaseTurn turn) {
+        if (!now) {
+            this.phase.liesStill();
+        } else if (this.fate == Fate.KILLED && !this.fight.goesOn()) {
+            this.phase.fell(turn);
+        }
     }
 
     /** What became of the bodies it called. */
@@ -159,6 +175,7 @@ final class MobLife {
     private void end(Fate how, EnemyWalk walk) {
         this.stage = Stage.DEAD;
         this.moments.markPending(Moment.DEATH);
+        this.phase.ended();
         this.fate = how;
         this.roster.reportEnded(walk);
         this.caller.ifPresent(by -> this.roster.calledEnded(by, how));

@@ -9,8 +9,8 @@ import java.util.Optional;
 
 /**
  * Which of its {@link Phases} one mob has fought its way to. It follows how the fight stands, so nothing that holds the
- * mob or keeps its abilities from running holds a phase back. What shows of a later phase waits for its
- * {@link PhaseTurn} to break. A body that another broke into is born into its phase, and the first born into one turn the
+ * mob or keeps its abilities from running holds a phase back. What shows of a phase the game stands still for waits for
+ * its {@link PhaseTurn} to break. A body that another broke into is born into its phase, and the first born into one turn the
  * fight into it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
@@ -31,6 +31,9 @@ public final class MobPhase {
     private int bornAt;
     private boolean shielded;
     private int shieldedSince;
+    private boolean fellStill;
+    /** It has come to the phase the game stands still for, which it has yet to. */
+    private boolean owesTurn;
     private Optional<PhaseTurn> turning = Optional.empty();
 
     /** @param bornInto the phase of the fight it is born into, 0 if the fight begins with it */
@@ -47,16 +50,46 @@ public final class MobPhase {
     }
 
     /**
-     * It was born into its phase at {@code gameTime}, and if it is {@code first} takes {@code turn} for it; until that
-     * breaks it is not to be seen.
+     * It was born into its phase at {@code gameTime}, and if it is {@code first} takes {@code turn} for it, where the
+     * phase is one the game stands still for; until that breaks it is not to be seen.
      */
     void bornAt(int gameTime, boolean first, PhaseTurn turn) {
         this.bornAt = gameTime;
-        if (first && this.born) {
+        if (first && this.born && this.phases.isStill(this.reached)) {
             this.moments.record(Moment.PHASE_BEGAN, gameTime);
-            this.turning = Optional.of(turn);
-            turn.begin(this.phases.turnSeconds(this.reached));
+            this.take(turn, PhaseTurn.SECONDS);
         }
+    }
+
+    private void take(PhaseTurn turn, double seconds) {
+        this.turning = Optional.of(turn);
+        turn.begin(seconds);
+    }
+
+    /** Its fight ended as it was killed: it takes {@code turn} for that, if the game stands still for it. */
+    void fell(PhaseTurn turn) {
+        if (this.phases.stillAtEnd()) {
+            this.before = this.reached;
+            this.fellStill = true;
+            this.take(turn, PhaseTurn.END_SECONDS);
+        }
+    }
+
+    /** Whether the game stood still, or does, as its fight ended with it. */
+    public boolean fellStill() {
+        return this.fellStill;
+    }
+
+    /** It is dead, and any turn it took for that is over: what another takes is none of its own. */
+    void liesStill() {
+        this.turning = Optional.empty();
+    }
+
+    /** It ended on the tick: the game does not stand still for what is no longer there. */
+    void ended() {
+        this.owesTurn = false;
+        this.turning.ifPresent(PhaseTurn::end);
+        this.turning = Optional.empty();
     }
 
     /** Whether it has been in phase {@code number} of its fight, or past it, since before {@code gameTime}. */
@@ -71,11 +104,11 @@ public final class MobPhase {
 
     /**
      * Once per live tick: begins its first phase, then each its fight has come to, {@code ticksOnBoard} after it came on
-     * the board and {@code called} bodies called, which takes {@code turn}.
+     * the board and {@code called} bodies called.
      *
      * @return whether it began a later phase now
      */
-    boolean follow(int gameTime, PhaseTurn turn, int ticksOnBoard, int called) {
+    boolean follow(int gameTime, int ticksOnBoard, int called) {
         int now = this.phases.reached(this.reached, new FightStanding(this.health.fraction(), ticksOnBoard, called));
         this.turning = Optional.empty();
         boolean later = this.begun && now > this.reached;
@@ -84,12 +117,25 @@ public final class MobPhase {
         }
         if (later) {
             this.before = this.reached;
-            this.turning = Optional.of(turn);
-            turn.begin(this.phases.turnSeconds(now));
+            this.owesTurn = this.phases.isStill(now);
         }
         this.begun = true;
         this.reached = now;
         return later;
+    }
+
+    /**
+     * Whether it has come to the phase the game stands still for, which it has yet to: a boss in ice has its moment once
+     * it is out.
+     */
+    boolean owesTurn() {
+        return this.owesTurn;
+    }
+
+    /** It takes {@code turn} for the phase the game stands still for. */
+    void standStill(PhaseTurn turn) {
+        this.owesTurn = false;
+        this.take(turn, PhaseTurn.SECONDS);
     }
 
     /**
@@ -105,6 +151,11 @@ public final class MobPhase {
             this.shieldedSince = this.reached;
         }
         this.shielded = now;
+    }
+
+    /** A shield it raised now, with none on it, broke before it held. */
+    void brokeGoingUp() {
+        this.shieldedSince = this.reached;
     }
 
     /** The phase in which the first of the shields on it, or of those last on it, went on; 0 if none has since its first. */
@@ -124,7 +175,7 @@ public final class MobPhase {
 
     /** The phase it shows, the first being 0. */
     public int shown() {
-        return this.turnShare() < PhaseTurn.BREAK_SHARE ? this.before : this.reached;
+        return this.owesTurn || this.turnShare() < PhaseTurn.BREAK_SHARE ? this.before : this.reached;
     }
 
     /** Whether the phase it shows is its fight's last. */
@@ -140,6 +191,16 @@ public final class MobPhase {
     /** How far it is through the turn into its phase, 0 to 1; 1 once it is through. */
     public float turnShare() {
         return this.turning.isPresent() ? this.turning.get().share() : 1f;
+    }
+
+    /** Whether the phase it shows came without a sign. */
+    public boolean cameQuietly() {
+        return this.shown() > 0 && this.phases.isQuiet(this.shown());
+    }
+
+    /** Whether it broke into the phase it shows while the game played on, and is not on its way into another. */
+    public boolean brokeInPlay() {
+        return this.shown() > 0 && !this.isGathering() && !this.cameQuietly() && !this.phases.isStill(this.shown());
     }
 
     /** The mood this phase puts the board in. */

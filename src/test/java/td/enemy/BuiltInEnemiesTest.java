@@ -73,7 +73,7 @@ class BuiltInEnemiesTest {
     }
 
     @Test
-    void everyEnemyHasOneRoleSentenceAtEveryRank() {
+    void everyEnemyHasOneRoleSentenceAtEveryRankThatOnlyItsBossMayChange() {
         List<String> problems = new ArrayList<>();
 
         for (EnemyCatalog catalog : catalogs()) {
@@ -81,7 +81,8 @@ class BuiltInEnemiesTest {
                 String first = catalog.get(id, Rank.GRUNT).description();
                 for (Rank rank : Rank.values()) {
                     String description = catalog.get(id, rank).description();
-                    if (description.isEmpty() || !description.endsWith(".") || !description.equals(first)) {
+                    if (description.isEmpty() || !description.endsWith(".")
+                            || rank != Rank.BOSS && !description.equals(first)) {
                         problems.add(id + " at " + rank + ": \"" + description + "\"");
                     }
                 }

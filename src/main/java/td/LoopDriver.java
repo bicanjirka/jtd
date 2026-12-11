@@ -36,6 +36,8 @@ final class LoopDriver<F> {
     private volatile int gameTime;
     // The one snapshot the EDT reads. Null until the first frame of a level: an Optional would cost a wrapper a frame.
     private volatile F latestFrame;
+    /** The level ended, which the EDT is told only once the game no longer stands still. */
+    private volatile Optional<LevelOutcome> untold = Optional.empty();
 
     /**
      * @param devChanges runs the dev panel's queued changes, once a frame
@@ -63,7 +65,7 @@ final class LoopDriver<F> {
 
     /**
      * What the EDT does about a change a pulse made: a new wave, any other change to the round, the level's end
-     * (once, on the transition), and a frame published.
+     * (once, after the transition), and a frame published.
      */
     record Reactions(Runnable waveChanged, Runnable roundChanged, Consumer<LevelOutcome> levelEnded,
             Runnable framePublished) {
@@ -87,6 +89,7 @@ final class LoopDriver<F> {
     void reset() {
         this.latestFrame = null;
         this.gameTime = 0;
+        this.untold = Optional.empty();
     }
 
     private void tick() {
@@ -119,6 +122,7 @@ final class LoopDriver<F> {
         RoundState before = this.engine.round();
         this.applyRequests.run();
         this.reportRoundChange(before);
+        this.reportEnd();
         int time = this.gameTime;
         this.engine.getGameWorld().towers().noteDepartures(animationSeconds);
         this.latestFrame = this.frames.build(time, this.loop.tickInterpolationAlpha(), animationSeconds,
@@ -145,7 +149,15 @@ final class LoopDriver<F> {
         }
         LevelOutcome outcome = after.outcome();
         if (outcome.isOver() && !before.outcome().isOver()) {
-            this.eventDispatch.execute(() -> this.reactions.levelEnded().accept(outcome));
+            this.untold = Optional.of(outcome);
+        }
+    }
+
+    /** Has the EDT show how the level ended, once a boss whose fall ended it has fallen. */
+    private void reportEnd() {
+        if (!this.engine.getGameWorld().phaseTurn().isOn()) {
+            this.untold.filter(this.engine.outcome()::equals).ifPresent(outcome -> this.eventDispatch.execute(() -> this.reactions.levelEnded().accept(outcome)));
+            this.untold = Optional.empty();
         }
     }
 }

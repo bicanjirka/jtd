@@ -25,9 +25,9 @@ final class UntouchableFallArt {
     private static final Color FELT = new Color(0x4A1830);
     private static final Color STEEL = new Color(0xFFEFF4);
     /** By the share of its fall: it is whole, its halves slide, they are gone, its blade goes too. */
-    private static final double JOINED = 0.07;
-    private static final double SLIDES = 0.11;
-    private static final double SLID = 0.42;
+    private static final double JOINED = 0.15;
+    private static final double SLIDES = 0.19;
+    private static final double SLID = 0.48;
     private static final double GOES = 0.88;
     private static final double CUT = -0.42;
 

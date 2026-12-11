@@ -53,6 +53,16 @@ final class MobAbilities {
         return 0f;
     }
 
+    /** Whether something that comes as phase {@code reached} begins has yet to. */
+    boolean waitsToBegin(int reached) {
+        for (int i = 0; i < this.abilities.size(); i++) {
+            if (this.abilities.get(i).trigger().equals(new PhaseBeganTrigger(reached)) && !this.states.get(i).isFired()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Whether it stands still to cast. */
     boolean isFocused() {
         return this.casting.isFocused();
@@ -104,8 +114,8 @@ final class MobAbilities {
 
     /**
      * Breaks what {@code caster} is casting, as a Freeze, a Daze or a Silence does. A periodic ability waits a full
-     * interval again; one that fires only once starts its wind-up over once the caster is free; one that waits on the
-     * caster being left alone waits for that again.
+     * interval again; one that fires only once, or {@link Ability#waitsOutHolds}, starts its wind-up over once the caster
+     * is free; one that waits on the caster being left alone waits for that again.
      */
     void breakCast(DefinedEnemyMob caster, int gameTime) {
         OptionalInt broken = this.casting.breakRunning(gameTime);
@@ -118,6 +128,7 @@ final class MobAbilities {
             caster.castStanceChanged();
         }
         switch (ability.trigger()) {
+            case PeriodicTrigger _ when ability.waitsOutHolds() -> this.casting.awaitFirst(index);
             case PeriodicTrigger periodic -> this.states.get(index).resetTicks(periodic.intervalTicks());
             case OnceTrigger _, HealthThresholdTrigger _, KinFallenTrigger _ -> this.casting.awaitFirst(index);
             case TimeSinceLastHitTrigger _, OnDeathTrigger _, OnDodgeTrigger _, OnCriticalHitTakenTrigger _,

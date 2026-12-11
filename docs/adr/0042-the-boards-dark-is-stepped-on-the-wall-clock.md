@@ -17,7 +17,7 @@ light has to come back.
   mobs to the darkest.
 - **The change is kept by the frame build.** `BoardDarkClock`, owned by `BoardRenderer` on the game loop, sweeps a new
   mood out over the old one from where the boss stands, on `animationSeconds`. A sweep begun runs to its end before the
-  next begins. It remembers the ground it is over: another level's starts in its mood at once.
+  next begins; a phase that comes quietly (the Landslide's later splits) has no sweep and is dark at once. It remembers the ground it is over: another level's starts in its mood at once.
 - **The dark is laid into the ground's kept picture**, whose key the mood joins, so a board at rest in any darkness costs
   what a lit one does. A sweep lays the new mood's picture once and shows it inside a widening circle: only the circle's
   soft edge is blended. `SceneLight` stays the level's: it keys every kept picture of a tower and an enemy.

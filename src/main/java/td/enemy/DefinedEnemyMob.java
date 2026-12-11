@@ -244,6 +244,16 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.motion.shove(pixels);
     }
 
+    /**
+     * Places it {@code pixels} along its path from here, back along it if negative, stopping short of where the path
+     * leaves the board or enters it.
+     *
+     * @return how far it came
+     */
+    double throwAlong(double pixels) {
+        return this.motion.throwBy(pixels);
+    }
+
     /** Turns health back towards what it was {@code windowTicks} ago, as {@link MobRecovery#rewind} says. */
     void rewind(int windowTicks) {
         if (!this.isDead()) {
@@ -514,7 +524,9 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.isDead()) {
             // Gated on the death capture, not on death: a tower can kill this mob after its own
             // doTick already ran this tick.
-            if (this.moments.ticksSince(Moment.DEATH, gameTime).equals(OptionalInt.of(0))) {
+            boolean now = this.moments.ticksSince(Moment.DEATH, gameTime).equals(OptionalInt.of(0));
+            this.life.followEnd(now, this.gameWorld.phaseTurn());
+            if (now) {
                 this.abilities.evaluate(this, this.gameWorld, gameTime);
                 this.trace.end(this.life.fate() == EnemyInspection.Fate.LEAKED ? "leaked" : "killed");
             }
@@ -537,7 +549,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.isDead()) {
             return;
         }
-        if (this.life.followPhase(gameTime, this.gameWorld.phaseTurn())) {
+        if (this.life.followPhase(gameTime)) {
             this.stats.invalidate();
         }
         if (this.motion.advance(speed)) {
@@ -565,6 +577,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
         this.life.phase().followShields(this.hasEffect(EffectKind.SHIELD),
                 this.moments.ticksSince(Moment.SHIELD_BROKEN, gameTime).equals(OptionalInt.of(0)));
+        this.life.standStill(this.gameWorld.phaseTurn(), this.abilities, this.hasEffect(EffectKind.FREEZE));
     }
 
     /** What spirit makes its recovery worth: regeneration restores this many times itself, a shield holds as much. */

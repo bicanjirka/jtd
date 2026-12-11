@@ -71,23 +71,28 @@ final class AbilitySpawnFactory {
                         .calledBy(caster.id()), rank);
     }
 
-    /** The two bodies {@code caster} breaks into, both on the board at once so either may be hit or shielded. */
+    /**
+     * The two bodies {@code caster} breaks into, both on the board at once so either may be hit or shielded. One is thrown
+     * ahead, at most half the way that is left, and the other back, each the further the less far the other could go.
+     */
     static List<DefinedEnemyMob> split(GameWorld world, DefinedEnemyMob caster, SplitAction split, int gameTime) {
         EnemyDefinition definition = asHarmlessAs(caster, world.getEnemyCatalog().get(split.definitionId(), caster.getRank()));
         SplitBirth birth = new SplitBirth(caster, split.healthShare());
         SpawnParameters spawnParameters = SpawnParameters.splitOff(birth, split.sizeShare());
         boolean first = caster.appearance().fight().bodies().stream()
                 .noneMatch(body -> body.appearance().phase().cameTo(birth.phase(), gameTime));
-        double aside = split.apartCells() * world.getBoard().scale() / 2;
-        return Stream.of(aside, -aside)
-                .map(ahead -> {
-                    DefinedEnemyMob body = new DefinedEnemyMob(definition, world, spawnParameters, caster.getRank());
-                    body.spawnAtSamePositionAs(caster);
-                    body.shoveAlong(ahead);
-                    body.appearance().phase().bornAt(gameTime, first, world.phaseTurn());
-                    return body;
-                })
-                .toList();
+        List<DefinedEnemyMob> bodies = Stream.generate(() -> new DefinedEnemyMob(definition, world, spawnParameters, caster.getRank()))
+                .limit(2).toList();
+        for (DefinedEnemyMob body : bodies) {
+            body.spawnAtSamePositionAs(caster);
+            body.appearance().phase().bornAt(gameTime, first, world.phaseTurn());
+        }
+        double apart = split.apartCells() * world.getBoard().scale();
+        double most = caster.distanceToExit() / 2;
+        double ahead = bodies.getFirst().throwAlong(Math.min(apart / 2, most));
+        double back = bodies.getLast().throwAlong(ahead - apart);
+        bodies.getFirst().throwAlong(Math.min(apart + back, most) - ahead);
+        return bodies;
     }
 
     private static EnemyDefinition asHarmlessAs(DefinedEnemyMob caster, EnemyDefinition definition) {

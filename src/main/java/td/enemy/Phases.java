@@ -8,14 +8,15 @@ import java.util.stream.Stream;
 
 /**
  * The phases a boss fights through, each with the mood it puts the board in. The first begins as the boss enters; each
- * later one at its {@link Mark}. An enemy that is no boss has {@link #none()}.
+ * later one at its {@link Mark}. The game stands still once, as the last one that is not quiet begins. An enemy that is
+ * no boss has {@link #none()}.
  *
- * @param later the phases after the first, in the order they begin: each at a lower share of health than the one before
+ * @param later      the phases after the first, in the order they begin: each at a lower share of health than the one before
+ * @param stillAtEnd whether the game stands still as the fight ends with its last body killed
  */
-public record Phases(BoardMood first, List<Phase> later) {
+public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd) {
 
     private static final Phases NONE = startingIn(BoardMood.calm());
-    private static final int MANY_TURNS = 3;
 
     /** Where a phase after the first begins. */
     public sealed interface Mark {
@@ -40,8 +41,8 @@ public record Phases(BoardMood first, List<Phase> later) {
         }
     }
 
-    /** One phase after the first. */
-    public record Phase(Mark mark, BoardMood mood) {
+    /** One phase after the first; a {@code quiet} one begins without a sign on the board but its mood, there at once. */
+    public record Phase(Mark mark, BoardMood mood, boolean quiet) {
     }
 
     public Phases {
@@ -60,7 +61,7 @@ public record Phases(BoardMood first, List<Phase> later) {
     }
 
     public static Phases startingIn(BoardMood mood) {
-        return new Phases(mood, List.of());
+        return new Phases(mood, List.of(), false);
     }
 
     public Phases thenAtHealth(float share, BoardMood mood) {
@@ -80,7 +81,23 @@ public record Phases(BoardMood first, List<Phase> later) {
     }
 
     private Phases then(Mark mark, BoardMood mood) {
-        return new Phases(this.first, Stream.concat(this.later.stream(), Stream.of(new Phase(mark, mood))).toList());
+        return this.withLater(Stream.concat(this.later.stream(), Stream.of(new Phase(mark, mood, false))));
+    }
+
+    /** The last phase so far begins quietly: no standstill, no wave, and the board in its mood at once. */
+    public Phases withoutPause() {
+        int last = this.later.size() - 1;
+        Phase loud = this.later.get(last);
+        return this.withLater(Stream.concat(this.later.stream().limit(last), Stream.of(new Phase(loud.mark(), loud.mood(), true))));
+    }
+
+    /** The game stands still as the last body of the fight is killed. */
+    public Phases pausingAtEnd() {
+        return new Phases(this.first, this.later, true);
+    }
+
+    private Phases withLater(Stream<Phase> later) {
+        return new Phases(this.first, later.toList(), this.stillAtEnd);
     }
 
     /**
@@ -104,12 +121,14 @@ public record Phases(BoardMood first, List<Phase> later) {
         };
     }
 
-    /**
-     * How many seconds the turn into phase {@code reached} holds the game still: a fight that stops often stops only
-     * briefly before its last phase.
-     */
-    double turnSeconds(int reached) {
-        return this.later.size() >= MANY_TURNS && reached < this.later.size() ? PhaseTurn.SHORT_SECONDS : PhaseTurn.SECONDS;
+    /** Whether the game stands still as phase {@code reached}, a later one, begins. */
+    boolean isStill(int reached) {
+        return !this.isQuiet(reached) && this.later.stream().skip(reached).allMatch(Phase::quiet);
+    }
+
+    /** Whether phase {@code reached}, a later one, begins without a sign. */
+    boolean isQuiet(int reached) {
+        return this.later.get(reached - 1).quiet();
     }
 
     /** The mood of phase {@code reached}, the first being 0. */

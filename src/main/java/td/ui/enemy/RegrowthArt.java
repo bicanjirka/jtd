@@ -26,9 +26,13 @@ final class RegrowthArt {
     private static final Color DEEP = new Color(0x4C6414);
     private static final Color HIDE = new Color(0xEA7A3C);
     private static final Color DARK = new Color(0x9C431F);
+    private static final Color RING = new Color(0xB9551F);
+    private static final Color STRIPE = new Color(0xFFC01E);
     private static final Color COLD = new Color(0x8FA6B4);
     private static final Color SOIL = new Color(0x120A10);
     private static final int JOINTS = 12;
+    /** A tail no more grown than this is not seen. */
+    private static final double STUB = 0.03;
     private static final double FAN = Math.toRadians(21);
     private static final int GREAT_TAILS = 9;
     private static final int SCRAPS = 4;
@@ -75,6 +79,9 @@ final class RegrowthArt {
             }
         }
         paintTail(g2, tails, 0, tails.own() * left, 1, HIDE, DARK, 0);
+        if (tails.own() * left > STUB) {
+            paintHideOf(g2, tails, tail(tails, 0, tails.own() * left, 1, 0));
+        }
         if (tails.own() < 1) {
             RegrowthTailShape own = tail(tails, 0, tails.own() * left, 1, 0);
             Path2D.Double tip = new Path2D.Double();
@@ -85,7 +92,7 @@ final class RegrowthArt {
     }
 
     private static void paintTail(Graphics2D g2, RegrowthTailsDraw tails, double off, double grown, double size, Color lit, Color dark, int k) {
-        if (grown <= 0.03) {
+        if (grown <= STUB) {
             return;
         }
         RegrowthTailShape tail = tail(tails, off, grown, size, k);
@@ -99,6 +106,19 @@ final class RegrowthArt {
         g2.fill(whole);
         g2.setColor(tone(tails, lit));
         g2.fill(bright);
+    }
+
+    /** The thorns, the rings and the stripe of old hide down its own {@code tail}: those it grows anew are bare. */
+    private static void paintHideOf(Graphics2D g2, RegrowthTailsDraw tails, RegrowthTailShape tail) {
+        Path2D.Double rings = new Path2D.Double();
+        tail.addThorns(rings);
+        tail.addRings(rings, -0.95, 0.95);
+        g2.setColor(tone(tails, RING));
+        g2.fill(rings);
+        Path2D.Double stripe = new Path2D.Double();
+        tail.addRings(stripe, -0.22, 0.22);
+        g2.setColor(tone(tails, STRIPE));
+        g2.fill(stripe);
     }
 
     private static RegrowthTailShape tail(RegrowthTailsDraw tails, double off, double grown, double size, int k) {

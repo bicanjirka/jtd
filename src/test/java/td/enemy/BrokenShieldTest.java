@@ -31,7 +31,7 @@ class BrokenShieldTest {
                     .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.75f, BoardMood.calm())
                             .thenAtHealth(0.5f, BoardMood.calm()))
                     .withTraits(List.of(ShieldedImmunityTrait.unstoppable()))
-                    .withAbilities(List.of(onItself(new PhaseBeganTrigger(1), ShieldTemplate.ofHealthUntilBroken(SHARE)),
+                    .withAbilities(List.of(onItself(new PhaseBeganTrigger(1), ShieldTemplate.ofHealthUntilBroken(SHARE).breakingUnderBacklash()),
                             onItself(new PhaseBeganTrigger(2), ShieldTemplate.ofHealthUntilBroken(SHARE)),
                             onItself(new ShieldBrokenTrigger(1), new DazeTemplate(100)),
                             onItself(new ShieldBrokenTrigger(2), HealTemplate.ofHealth(SHARE, HEAL_TICKS)))));
@@ -128,6 +128,20 @@ class BrokenShieldTest {
         this.tick();
 
         assertThat(this.boss.hasEffect(EffectKind.DAZED)).isTrue();
+    }
+
+    @Test
+    void aBacklashBreaksAsItGoesUpOnlyAShieldThatSaysSo() {
+        this.boss.applyEffect(Effect.hex(EffectKind.BACKLASH, 100, this.boss::doDamage));
+        this.wound(0.3f);
+        this.tick();
+        boolean dazedByTheFirst = this.boss.hasEffect(EffectKind.DAZED);
+        this.wound(0.3f);
+        this.tick();
+
+        assertThat(dazedByTheFirst).isTrue();
+        assertThat(this.boss.hasEffect(EffectKind.HEAL)).isFalse();
+        assertThat(this.boss.hasEffect(EffectKind.SHIELD)).isFalse();
     }
 
     @Test

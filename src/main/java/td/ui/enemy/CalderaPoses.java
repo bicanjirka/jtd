@@ -2,13 +2,12 @@ package td.ui.enemy;
 
 import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
+import td.enemy.MobAppearance;
 import td.ui.paint.MomentLength;
 
-import java.util.Set;
-
 /**
- * Which of its bodies the Caldera wears: whether it has erupted, and what state its crust is in. Both its frame builder
- * and its being read it, one by the number the other is handed.
+ * Which of its bodies the Caldera wears: whether it has erupted, and the coldest its crust has been of late, so cold that
+ * comes and goes does not strobe. Both its frame builder and its being read it, one by the number the other is handed.
  */
 record CalderaPoses(boolean erupted, Crust crust) {
 
@@ -24,16 +23,27 @@ record CalderaPoses(boolean erupted, Crust crust) {
     static final int BURNING_TICKS = 3 * MomentLength.LINGER.ticks();
     static final float WRECK_SECONDS = TURN_SECONDS + 3 * (float) MomentLength.LINGER.seconds();
 
+    /** How long after it warms its crust still looks cold: about as long as its plates take to fall shut. */
+    static final int CALM_TICKS = MomentLength.SLOW.ticks();
+
     /** The state of its crust. */
     enum Crust {
         WARM, CHILLED, FROZEN
     }
 
     static CalderaPoses of(DefinedEnemyMob mob) {
-        Set<EffectKind> shown = mob.appearance().effects();
-        Crust crust = shown.contains(EffectKind.FREEZE) ? Crust.FROZEN
-                : shown.contains(EffectKind.CHILL) ? Crust.CHILLED : Crust.WARM;
-        return new CalderaPoses(mob.appearance().phase().shown() > 0, crust);
+        Crust coldest = Crust.WARM;
+        for (int back = 0; back < CALM_TICKS; back++) {
+            Crust crust = crustBefore(mob.appearance(), back);
+            coldest = crust.compareTo(coldest) > 0 ? crust : coldest;
+        }
+        return new CalderaPoses(mob.appearance().phase().shown() > 0, coldest);
+    }
+
+    /** What the cold made of its crust {@code ticks} ticks before the last. */
+    static Crust crustBefore(MobAppearance seen, int ticks) {
+        return seen.hadEffect(EffectKind.FREEZE, ticks) ? Crust.FROZEN
+                : seen.hadEffect(EffectKind.CHILL, ticks) ? Crust.CHILLED : Crust.WARM;
     }
 
     static CalderaPoses numbered(int number) {

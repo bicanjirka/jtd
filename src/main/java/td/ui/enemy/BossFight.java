@@ -1,8 +1,10 @@
 package td.ui.enemy;
 
 import td.enemy.DefinedEnemyMob;
+import td.enemy.MobAppearance;
 import td.enemy.MobMoments.Moment;
 import td.enemy.PhaseTurn;
+import td.path.Vec2;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.BossDebrisDraw;
@@ -25,6 +27,8 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) 
     private static final float SHED_LANDS = 0.6f;
     private static final float SHED_LIES = 0.75f;
     private static final int BREAK_TICKS = MomentLength.LONG.ticks();
+    /** How long a phase that begins in play takes to break out. */
+    private static final int IN_PLAY_TICKS = MomentLength.SLOW.ticks();
 
     /** Whether its last phase runs. */
     boolean isLast() {
@@ -43,13 +47,29 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) 
 
     /** How long ago it broke into its phase, as a share of what of the turn is left then; 1 once the turn is over. */
     float broken() {
+        if (!this.mob.isDead() && this.mob.appearance().phase().brokeInPlay()) {
+            float since = this.since(Moment.PHASE_BEGAN, IN_PLAY_TICKS);
+            return since < 0f ? 1f : Math.min(1f, since / IN_PLAY_TICKS);
+        }
         return Math.max(0f, (SplitBodies.turnShare(this.mob) - PhaseTurn.BREAK_SHARE) / (1f - PhaseTurn.BREAK_SHARE));
+    }
+
+    /** Where it stood as it broke into its phase, if it goes on from there meanwhile; ({@code x, footY}) if not. */
+    Vec2 brokeAt(float x, float footY) {
+        float since = this.mob.isDead() || !this.mob.appearance().phase().brokeInPlay() ? -1f
+                : this.since(Moment.PHASE_BEGAN, IN_PLAY_TICKS);
+        if (since < 0f) {
+            return new Vec2(x, footY);
+        }
+        MobAppearance seen = this.mob.appearance();
+        return seen.stoodBack(seen.walked(1.0) - seen.walkedBefore((int) since));
     }
 
     /** What flies off it round ({@code x, footY}) as it breaks into a phase, lying there until the turn is over. */
     List<BossDraw> shed(float x, float footY) {
         float broken = this.broken();
-        return gathered(this.mob) < 1f || broken >= 1f ? List.of() : List.of(new BossDebrisDraw(this.look, x, footY,
+        Vec2 at = this.brokeAt(x, footY);
+        return gathered(this.mob) < 1f || broken >= 1f ? List.of() : List.of(new BossDebrisDraw(this.look, (float) at.x(), (float) at.y(),
                 SHED_CELLS * this.mob.cellSize(), Math.min(1f, broken / SHED_LANDS), 1f - (float) Easing.inOut(SHED_LIES, 1, broken)));
     }
 

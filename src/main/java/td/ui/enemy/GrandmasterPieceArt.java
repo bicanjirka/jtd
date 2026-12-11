@@ -117,21 +117,26 @@ final class GrandmasterPieceArt {
             }
             for (int r = 0; r < rows; r++) {
                 boolean isPale = (i + r) % 2 == 0;
-                double risen = Easing.clamp01(plates.risen() * 1.8 - 0.8 * r / ROWS);
-                double alpha = (isPale ? 0.82 : 0.2) * risen * (1 - plates.fallen()) * plates.alpha();
+                double risen = Easing.clamp01(plates.risen() * 1.9 - 0.6 * r / ROWS - 0.3 * BossShapes.noise(i * 3 + r));
+                // It runs in over the ground, then folds up to stand.
+                double in = Easing.out(risen / 0.6);
+                double up = Easing.inOut(0.45, 1, risen) * Math.PI / 2;
+                double alpha = (isPale ? 0.85 : 0.28) * Math.min(1, risen * 3) * (1 - plates.fallen()) * plates.alpha();
                 if (isPale && BossShapes.noise(i * 5 + r * 23) > plates.left() + 0.12) {
                     alpha *= 0.25;
                 }
-                double out = plates.ring() * (1 + 1.6 * gone + 0.8 * (1 - risen));
-                double low = plates.y() - (r * high) * (1 - gone);
+                double out = plates.ring() * (1 + 1.6 * gone + 2.2 * (1 - in));
+                double low = plates.y() - r * high * (1 - gone) * Math.sin(up);
                 double tall = high * (1 - 0.7 * gone) * 0.94;
-                double x0 = plates.x() + Math.cos(a0) * out;
-                double y0 = low + Math.sin(a0) * out * TILT;
-                double x1 = plates.x() + Math.cos(a1) * out;
-                double y1 = low + Math.sin(a1) * out * TILT;
+                double far = out + tall * Math.cos(up);
+                double top = low - tall * Math.sin(up);
+                double[][] plate = {{plates.x() + Math.cos(a0) * out, low + Math.sin(a0) * out * TILT},
+                    {plates.x() + Math.cos(a1) * out, low + Math.sin(a1) * out * TILT},
+                    {plates.x() + Math.cos(a1) * far, top + Math.sin(a1) * far * TILT},
+                    {plates.x() + Math.cos(a0) * far, top + Math.sin(a0) * far * TILT}};
                 double lit = 0.1 * (1 - Math.cos((a0 + a1) / 2)) + 0.6 * plates.flash();
                 g2.setColor(EnemyEffects.faded(BeingPainter.mix(color, Color.WHITE, Math.min(1, lit)), alpha));
-                g2.fill(BossShapes.polygon(new double[] {x0, y0}, new double[] {x1, y1}, new double[] {x1, y1 - tall}, new double[] {x0, y0 - tall}));
+                g2.fill(BossShapes.polygon(plate));
             }
         }
     }

@@ -158,6 +158,26 @@ class FarmedAgilityTest {
         assertThat(held.hasEffect(EffectKind.SHIELD)).isFalse();
     }
 
+    @Test
+    void aShieldThatWaitsOutAHoldIsWorthTheAgilityItsBossHasOnceFree() {
+        float share = 0.001f;
+        DefinedEnemyMob held = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("held")
+                .withHealthAndPrice(1000, 1).withAgility(BASE).withPhases(inHalves())
+                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new PhaseBeganTrigger(1),
+                        new ApplyEffectAction(new AgilityShieldTemplate(share), new SelfTarget())).waitingOutHolds())));
+        this.tick(1, 1);
+        held.applyEffect(Effect.dazed(20, DamageSink.none()));
+        held.doDamage(Damage.physical(held.getHealth() * 3 / 5));
+        this.tick(2, 2);
+        boolean whileHeld = held.hasEffect(EffectKind.SHIELD);
+
+        held.clearEffects();
+        this.tick(3, 3);
+
+        assertThat(whileHeld).isFalse();
+        assertThat(held.appearance().shield().remaining()).isCloseTo(1000 * share * BASE, within(ROUNDING));
+    }
+
     private static Phases inHalves() {
         return Phases.startingIn(BoardMood.calm()).thenAtHealth(HALF, BoardMood.calm());
     }
