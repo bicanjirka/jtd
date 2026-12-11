@@ -211,6 +211,8 @@ public final class MobMoments {
         /** Time was turned back for it: it went back to where it stood; stamped on the caster's tick. */
         TURNED_BACK,
         /** It stands again for one that fell, as time was turned back. */
-        ROSE
+        ROSE,
+        /** The last of its kin it had seen alive fell; stamped by the rule that calls that kin back. */
+        KIN_FELL
     }
 }

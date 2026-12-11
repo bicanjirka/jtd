@@ -78,6 +78,14 @@ final class MobBirths {
         passObservationOn(caster, List.of(body), false, world);
     }
 
+    /** One of {@code definitionId} called back by {@code caster}, {@code along} lane {@code lane}, paying nothing. */
+    static void callBack(DefinedEnemyMob caster, String definitionId, int lane, double along, GameWorld world, int gameTime) {
+        DefinedEnemyMob body = AbilitySpawnFactory.calledBack(world, caster, definitionId, lane, along);
+        body.moments().record(MobMoments.Moment.ABILITY_SPAWN, gameTime);
+        world.enemies().addBorn(body);
+        passObservationOn(caster, List.of(body), false, world);
+    }
+
     /** Calls none while as many as may live do. */
     private static void march(DefinedEnemyMob caster, MarchAction march, GameWorld world, Runnable onCast) {
         CalledTally tally = world.enemies().calledBy(caster.id());

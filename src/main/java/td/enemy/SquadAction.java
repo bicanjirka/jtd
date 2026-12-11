@@ -4,7 +4,7 @@ import td.util.TickRate;
 
 /**
  * Calls {@code members} of {@code definitionId} at {@code rank}, one behind another, to where the caster's lane begins,
- * each with {@code healthShare} of the caster's full health; they pay nothing.
+ * or the lane its {@link SquadLane} names, each with {@code healthShare} of the caster's full health; they pay nothing.
  *
  * @param warnedTicks how long after the call the first of them steps on
  */

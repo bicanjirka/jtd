@@ -38,7 +38,7 @@ final class AbilitySpawnFactory {
                     SpawnParameters spawnParameters = SpawnParameters.of(i * shape.delaySpacingSlots(), definition.baseSpeed(),
                             health, price, shape.sizeMultiplier(), 1f, new Vec2(0, 0), laneOf(caster, definition))
                             .withPay(caster.pay()).withCaller(caller);
-                    DefinedEnemyMob spawned = breed.born(world, sized(spawnParameters, shape, caster));
+                    DefinedEnemyMob spawned = breed.born(world, sized(world, spawnParameters, spawn, definition, caster));
                     place(spawned, caster);
                     if (ahead != 0) {
                         spawned.shoveAlong(ahead);
@@ -82,10 +82,17 @@ final class AbilitySpawnFactory {
         return others;
     }
 
-    private static SpawnParameters sized(SpawnParameters spawn, AbilitySpawnShape shape, DefinedEnemyMob caster) {
-        return shape.sizedByCaster()
-                ? spawn.withFinalHealth(Math.max(1, Math.round(caster.getMaxHealthPoints() * shape.healthMultiplier())))
-                : spawn;
+    /** {@code born} of {@code spawn}, a body of {@code definition}, with the health its caster gives it, if any. */
+    private static SpawnParameters sized(GameWorld world, SpawnParameters born, SpawnEnemiesAction spawn,
+                                         EnemyDefinition definition, DefinedEnemyMob caster) {
+        AbilitySpawnShape shape = spawn.shape();
+        SpawnParameters sized = shape.sizedByCaster()
+                ? born.withFinalHealth(Math.max(1, Math.round(caster.getMaxHealthPoints() * shape.healthMultiplier())))
+                : born;
+        Optional<HeirHealth> heir = spawn.consumesSelf() ? caster.mechanics().find(HeirHealth.class) : Optional.empty();
+        return heir.map(health -> sized.withFinalHealth(
+                        Math.max(1, health.heirHealth(sized.healthPoints(definition, world.playtestRules().enemyHealthScale())))))
+                .orElse(sized);
     }
 
     /** The next body of {@code march}, where its caster's lane begins. */
@@ -94,16 +101,20 @@ final class AbilitySpawnFactory {
         return breed.born(world, breed.onItsOwn(caster.pathIndex()).calledBy(caster.id()));
     }
 
-    /** The bodies of {@code squad}, one behind another from where its caster's lane begins. */
+    /** The bodies of {@code squad}, one behind another from where its caster's lane begins, or the lane its mechanic names. */
     static List<DefinedEnemyMob> squad(GameWorld world, DefinedEnemyMob caster, SquadAction squad) {
         Breed breed = Breed.of(world, caster, squad.definitionId(), squad.rank());
         int health = Math.max(1, Math.round(caster.getMaxHealthPoints() * squad.healthShare()));
         float slot = SQUAD_SLOTS * SpawnParameters.DEFAULT_DELAY_TICKS_PER_SLOT / breed.definition().baseSpeed();
         return IntStream.range(0, squad.members())
                 .mapToObj(i -> SpawnParameters.afterTicks(squad.warnedTicks() + i * slot, health, 0, 1f, 1f, new Vec2(0, 0),
-                        caster.pathIndex()).withFinalHealth(health).calledBy(caster.id()))
+                        squadLane(caster)).withFinalHealth(health).calledBy(caster.id()))
                 .map(spawn -> breed.born(world, spawn))
                 .toList();
+    }
+
+    private static int squadLane(DefinedEnemyMob caster) {
+        return caster.mechanics().find(SquadLane.class).map(SquadLane::squadLane).orElse(caster.pathIndex());
     }
 
     /**
@@ -149,6 +160,14 @@ final class AbilitySpawnFactory {
         DefinedEnemyMob body = breed.born(world, breed.onItsOwn(on.lane())
                 .withFinalHealth(Math.max(1, Math.round(caster.getMaxHealthPoints() * haunt.healthShare()))).calledBy(caster.id()));
         body.jumpToDistance(on.ground().from() + distance);
+        return body;
+    }
+
+    /** One of {@code definitionId} at its kind's health, called by {@code caster} and paying nothing, {@code along} lane {@code lane}. */
+    static DefinedEnemyMob calledBack(GameWorld world, DefinedEnemyMob caster, String definitionId, int lane, double along) {
+        Breed breed = Breed.of(world, caster, definitionId, caster.getRank());
+        DefinedEnemyMob body = breed.born(world, breed.onItsOwn(lane).calledBy(caster.id()));
+        body.jumpToDistance(along);
         return body;
     }
 

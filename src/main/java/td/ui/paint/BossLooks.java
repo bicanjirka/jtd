@@ -51,6 +51,10 @@ public final class BossLooks {
                     new Material(new Color(0x5E4520), new Color(0xE8C46A), 1.6))),
             Map.entry(EnemyLook.IMMACULATE, new BossLook(new Color(0xDEF4FF), new Color(0xFFECC9), new Color(0x05060A),
                     new Material(new Color(0xAEB9D2), new Color(0xFBFCFF), 1.8))),
+            Map.entry(EnemyLook.THUNDER, new BossLook(new Color(0x6E86C8), new Color(0xB9C8F2), new Color(0x07090F),
+                    new Material(new Color(0x2B3142), new Color(0x8C9AB8), 1.6))),
+            Map.entry(EnemyLook.LIGHTNING, new BossLook(new Color(0xC9B8FF), new Color(0xFFFFFF), new Color(0x0A0814),
+                    new Material(new Color(0x5C5488), new Color(0xF1ECFF), 2.4))),
             Map.entry(EnemyLook.KEEPER, new BossLook(new Color(0xE8B45A), new Color(0xFFD98A), new Color(0x0B0805),
                     new Material(new Color(0x8A6A3A), new Color(0xF3DDB0), 1.4))));
     private static final Color[] LAMPS = IntStream.rangeClosed(0, BlackoutBossDraw.HOST_LIGHT).mapToObj(BlackoutBossDraw::colorOf)

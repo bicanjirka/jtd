@@ -66,7 +66,8 @@ final class EnemyBarsFrameBuilder {
         }
         MobPhase phase = mob.appearance().phase();
         float width = scale * (phase.isFight() ? BOSS_BAR_WIDTH_SCALE_FRACTION : BAR_WIDTH_SCALE_FRACTION);
-        EnemyBarsDraw.PhaseDots dots = phase.isFight()
+        // A body whose fight has one phase has nothing to count: a single dot says nothing.
+        EnemyBarsDraw.PhaseDots dots = phase.isFight() && phase.count() > 1
                 ? new EnemyBarsDraw.PhaseDots(phase.count(), phase.shown() + 1)
                 : EnemyBarsDraw.PhaseDots.none();
         return new EnemyBarsDraw(x, top, Math.max(BAR_MIN_WIDTH, width), visibility, bars, dots);

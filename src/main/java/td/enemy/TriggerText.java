@@ -32,7 +32,7 @@ final class TriggerText {
                     + " without being hit");
             case OnFirstDamageTakenTrigger _ -> TermText.of("the first time it is hit");
             case KinFallenTrigger kin -> TermText.of("once, if it still stands " + seconds(kin.afterTicks())
-                    + " after the " + enemyName.apply(kin.kinId()) + " falls");
+                    + " after " + withArticle(enemyName.apply(kin.kinId())) + " falls");
             case OnFreezeTrigger _ -> TermText.format("each time a {} lands on it", EffectKind.FREEZE);
             case EffectEndedTrigger ended -> TermText.format("each time its {} ends", ended.kind());
             case KinFallenNearbyTrigger kin -> TermText.of("each time a " + enemyName.apply(kin.kinId())
@@ -47,5 +47,10 @@ final class TriggerText {
 
     private static String seconds(int ticks) {
         return TermNumbers.seconds(ticks / TickRate.TICKS_PER_SECOND);
+    }
+
+    /** {@code name} with "the" before it, once: a boss's own name may begin with it. */
+    private static String withArticle(String name) {
+        return name.startsWith("The ") ? "the " + name.substring("The ".length()) : "the " + name;
     }
 }

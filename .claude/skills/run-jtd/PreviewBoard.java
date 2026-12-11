@@ -102,7 +102,7 @@ public class PreviewBoard {
             case "zone" -> addZone(rest.trim());
             case "wave" -> startWave();
             case "tick" -> tick(Integer.parseInt(rest.trim()));
-            case "kill" -> killEnemies();
+            case "kill" -> killEnemies(rest.trim());
             case "hurt" -> hurtEnemies(Float.parseFloat(rest.trim()) / 100);
             case "render" -> render(rest.trim());
             case "record" -> record(rest.trim());
@@ -304,11 +304,14 @@ public class PreviewBoard {
         System.out.println("OK hurt");
     }
 
-    private static void killEnemies() {
+    /** {@code kill [id]}: kills every enemy, or every one of that id. */
+    private static void killEnemies(String id) {
         for (EnemyMob mob : engine.getGameWorld().enemies().getEnemies()) {
-            mob.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+            if (id.isEmpty() || mob.accept(body -> body.definition().id()).equals(id)) {
+                mob.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+            }
         }
-        System.out.println("OK kill");
+        System.out.println("OK kill" + (id.isEmpty() ? "" : " " + id));
     }
 
     private static void render(String path) throws Exception {

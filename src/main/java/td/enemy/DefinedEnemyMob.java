@@ -63,10 +63,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.rank = rank;
         this.price = spawnParameters.price();
         this.pay = spawnParameters.pay();
-        // Divided after the spawn shape's multiplier, which the wave already applied to the health.
-        // A share of another mob's health was scaled with that.
-        int healthPoints = spawnParameters.healthIsFinal() ? spawnParameters.health()
-                : Math.round(spawnParameters.health() / definition.healthDivisor() * gameWorld.playtestRules().enemyHealthScale());
+        int healthPoints = spawnParameters.healthPoints(definition, gameWorld.playtestRules().enemyHealthScale());
         this.pathIndex = spawnParameters.pathIndex();
         this.moments = new MobMoments(definition.fight().phases().isFight() ? MobPast.told() : MobPast.untold());
         this.life = new MobLife(this.id, definition, spawnParameters, gameWorld.enemies(), this.moments, healthPoints);

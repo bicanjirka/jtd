@@ -751,7 +751,8 @@ killed it as soon or sooner, the money left unspent. Not measured: whether a pla
     What is on the board turns about, and the level's earlier rounds come back as packs made by hand (2026-12-11), newest
     first, from what were the exits. The Keeper alone walks on as it did. For the first few seconds what walks out of its own entrance
     costs no life and comes in again at the other end.
-- **The twins:** 10 s for the second, 6 today. As one falls the rain stops, an arc counts down and the crossing where it
+- **The twins:** 10 s for the second. ✅ The call back can't be broken, only put off: a Freeze or Silence on the survivor
+  holds its count; the game stands still once, as the first falls (2026-12-11). As one falls the rain stops, an arc counts down and the crossing where it
   will rise lights up, the lanes' crossing nearest to where it fell (2026-12-11); it rises there, on its own lane.
   The kill clears the weather.
 - **The Monolith:** the cracks along its lane light cell by cell as it nears the tear, and its stones stay in its mouth.
