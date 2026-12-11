@@ -252,7 +252,8 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
         int y = parts.site().centerY();
         republished |= parts.published().jam(this.context.disruptions().penaltyAt(x, y).plus(this.context.zones().disruptionAt(x, y)));
         boolean wasFrozen = this.frozen;
-        this.frozen = this.context.towerFreezes().isFrozen(this.origin, x, y, gameTime);
+        boolean dark = this.emitsBuffs() && this.context.towerFreezes().blackouts().isDark(this.origin, x, y, gameTime);
+        this.frozen = dark || this.context.towerFreezes().isFrozen(this.origin, x, y, gameTime);
         return republished || this.frozen != wasFrozen;
     }
 
@@ -306,7 +307,7 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
 
     @Override
     public float xpBonusFor(Tower earner) {
-        return this.emitter.xpBonusFor(earner);
+        return this.frozen ? 0f : this.emitter.xpBonusFor(earner);
     }
 
     @Override

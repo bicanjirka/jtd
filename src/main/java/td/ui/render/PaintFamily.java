@@ -63,8 +63,7 @@ public enum PaintFamily {
 
         static PaintFamily of(TowerEffectDraw effect) {
             return switch (effect) {
-                case TowerMomentDraw _, NestDraw _, FlockDraw _, TowerDepartDraw _,
-                     TowerGlowDraw _, TowerCutDraw _, TowerSeamDraw _ -> TOWERS;
+                case TowerMomentDraw _, TowerLifeDraw _ -> TOWERS;
                 case ShadowDraw _, WardOutlineDraw _, IceWakeDraw _, LightEdgeDraw _, LitEnemyDraw _ ->
                         GROUND_AND_FIELDS;
                 case HexAuraDraw _, DoomHeadDraw _ -> ENEMIES;

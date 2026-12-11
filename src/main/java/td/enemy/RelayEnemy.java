@@ -2,6 +2,10 @@ package td.enemy;
 
 import td.board.BoardMood;
 import td.board.Darkness;
+import td.effect.Cleanse;
+import td.effect.HealTemplate;
+import td.effect.ShieldTemplate;
+import td.effect.SprintTemplate;
 
 import java.util.List;
 
@@ -51,8 +55,30 @@ final class RelayEnemy {
                         .withPhases(Phases.startingIn(BoardMood.dark(Darkness.BLACK))
                                 .thenAtHealth(0.75f, BoardMood.dark(Darkness.DARK))
                                 .thenAtHealth(0.5f, BoardMood.dark(Darkness.DIM))
-                                .thenAtHealth(0.25f, BoardMood.calm())))
+                                .thenAtHealth(0.25f, BoardMood.calm()))
+                        .withAdditionalAbilities(List.of(
+                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.BLACKOUT, PhaseBeganTrigger.each(),
+                                        new BlackoutAction(4))),
+                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.BLACKOUT, new OnDeathTrigger(),
+                                        new RelightAction())),
+                                squad(0, "walker", 5), squad(1, "knight", 4), squad(2, "walker", 5), squad(3, "runner", 6),
+                                signals(new PeriodicTrigger(80).inPhases(0, 2)), signals(new PeriodicTrigger(40).fromPhase(3)))))
                 .build());
+    }
+
+    /** Its signals; each arm is lost with a phase, the sprint's never. */
+    private static IdentifiedAbility signals(PeriodicTrigger every) {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.SIGNALS, every, new SignalAction(List.of(
+                new CleanseAction(new BoardTarget(), Cleanse.strongestDebuff()),
+                new ApplyEffectAction(HealTemplate.ofHealth(0.03f, 20), new BoardTarget()),
+                new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(0.03f), new BoardTarget()),
+                new ApplyEffectAction(new SprintTemplate(60), new BoardTarget()))))
+                .withCast(CastTime.walking(20)));
+    }
+
+    private static IdentifiedAbility squad(int phase, String definitionId, int members) {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.REINFORCE, new PhaseBeganTrigger(phase),
+                SquadAction.ofElites(definitionId, members, 0.02f)));
     }
 
     /** The call it sends the first time it is hurt; what it calls is weaker than itself, so its body carries its weight. */

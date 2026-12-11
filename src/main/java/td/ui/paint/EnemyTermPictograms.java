@@ -201,6 +201,8 @@ final class EnemyTermPictograms {
             // The March: a tolling bell
             Map.entry("ability.march", "F M12 2.6C15.8 2.6 17.6 5.6 17.6 9.4C17.6 13.4 18.6 15 20.4 16.8H3.6C5.4 15 6.4 13.4 6.4 9.4C6.4 5.6 8.2 2.6 12 2.6Z ; F O12 19.6 2"),
             Map.entry("ability.last_mile", "=effect.sprinting"),
+            Map.entry("ability.blackout", "F M9.4 18.4H14.6V21.4H9.4Z M12 2.6C16 2.6 18.6 5.4 18.6 9C18.6 12 16.6 13.6 15.4 16.8H8.6C7.4 13.6 5.4 12 5.4 9C5.4 5.4 8 2.6 12 2.6Z ; S M2.6 3.4L21.4 20.6"),
+            Map.entry("ability.signals", "S M12 6.4V21.6 M6.4 6.4H17.6 M8.2 21.6L12 14L15.8 21.6 ; F O4.6 6.4 2.8 ; F O19.4 6.4 2.8 ; F O12 4.4 2.8"),
             Map.entry("ability.bereft", "=effect.dazed"),
             Map.entry("ability.bedrock", "=ability.stone_skin"),
             Map.entry("ability.rockslide", "=effect.sprinting"),

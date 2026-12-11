@@ -39,6 +39,8 @@ public enum AbilityTerm implements Term {
     PHASE("Phase", "turns invisible from time to time"),
     VANISH("Vanish", "turns invisible each time it dodges"),
     REINFORCE("Reinforce", "calls reinforcements"),
+    BLACKOUT("Blackout", "puts out every Beacon; some light again as each phase of its fight begins, and all once it is dead"),
+    SIGNALS("Signals", "signals every enemy on the board with each of its lamps in turn"),
     SWARM("Swarm", "calls spawnlings once badly hurt"),
     BROOD("Brood", "bursts into broodlings when it dies"),
     SPLIT("Split", "splits in two when it dies"),

@@ -29,6 +29,9 @@ final class BirthText {
                     + " stands, each with " + TermNumbers.percent(haunt.healthShare()) + " of its full health; they pay nothing"
                     + " and take no life, but it is back only once all of them are gone, healed "
                     + TermNumbers.percent(haunt.healPerLeak()) + " for each that got through");
+            case SquadAction squad -> TermText.of("calls " + squad.members() + " " + name + " of " + squad.rank().title()
+                    + " to where its lane begins, each with " + TermNumbers.percent(squad.healthShare())
+                    + " of its full health; they pay nothing");
             case SendInPlaceAction sending -> TermText.of("leaves the board and sends " + sending.sent().shape().members()
                     + " " + name + " in its place, each with " + TermNumbers.percent(sending.sent().shape().healthMultiplier())
                     + " of its full health; it comes back where the last of them falls, with a ").plus(EffectKind.SHIELD)

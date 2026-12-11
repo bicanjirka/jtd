@@ -93,6 +93,11 @@ public class EnemyRoster implements EnemyRegistry, EnemySpawner {
         return bodies;
     }
 
+    /** Every enemy alive and on the board. */
+    List<DefinedEnemyMob> allOnBoard() {
+        return this.enemies.stream().map(mob -> mob.accept(AS_DEFINED)).filter(DefinedEnemyMob::validTarget).toList();
+    }
+
     /** What became of the bodies the mob {@code caller} called. */
     CalledTally calledBy(long caller) {
         return this.called.getOrDefault(caller, CalledTally.none());

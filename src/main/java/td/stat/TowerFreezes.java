@@ -19,6 +19,7 @@ public final class TowerFreezes {
     /** Asked about one tower at a time, never gone through. */
     private final Map<AttackOrigin, TowerFreeze> onTowers = new IdentityHashMap<>();
     private final List<TowerFreeze> around = new ArrayList<>();
+    private final Blackouts blackouts = new Blackouts();
 
     /** Freezes the tower whose hits come from {@code tower}; of two on one tower, the one that lasts longer holds. */
     public void freeze(AttackOrigin tower, TowerFreeze freeze) {
@@ -53,9 +54,15 @@ public final class TowerFreezes {
         return List.copyOf(this.around);
     }
 
+    /** Which towers that light others are kept dark, which freezes them too. */
+    public Blackouts blackouts() {
+        return this.blackouts;
+    }
+
     /** Thaws every tower. */
     public void clear() {
         this.onTowers.clear();
         this.around.clear();
+        this.blackouts.clear();
     }
 }

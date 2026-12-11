@@ -28,7 +28,7 @@ final class TowerFrost {
             return 0f;
         }
         Optional<TowerFreeze> held = world.towerFreezes().lastOn(tower.origin(), tower.getX(), tower.getY());
-        if (held.isEmpty()) {
+        if (held.isEmpty() || held.get().until() < gameTime) {
             return 0f;
         }
         TowerFreeze freeze = held.get();

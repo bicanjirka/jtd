@@ -17,6 +17,9 @@ must freeze too. A saved game never holds one.
 - **A tower asks as its turn begins**, where it reads its jam (`ComposedTower.beginTick`). While frozen its kind gets
   `standFrozen` in place of `act`, and it gives other towers nothing. Its statuses still run out, its jam is still read,
   and what it has in flight still lands.
+- **A blackout is a freeze of the towers that light others** (`Blackouts`, which `TowerFreezes` holds): it lasts until
+  who laid it lets go of them, a share at a time. A tower that lights others asks for it each tick, which is also how
+  those that stand are counted.
 
 ## Consequences
 - What next disables towers lays a freeze; it adds no way of its own to stop one.

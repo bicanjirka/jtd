@@ -8,4 +8,13 @@ import td.path.PathColor;
  */
 public record PathMarkerDraw(PathMarkerShape shape, PathMarkerBrightness brightness, PathColor color, float x,
                              float y, double facingRadians, float size, float strength) {
+
+    /** It flaring up in {@code light}. */
+    public PathMarkerDraw flaring(PathColor light, float size, float strength) {
+        return new PathMarkerDraw(this.shape, PathMarkerBrightness.MOVING, light, this.x, this.y, this.facingRadians, size, strength);
+    }
+
+    public PathMarkerDraw withStrength(float strength) {
+        return new PathMarkerDraw(this.shape, this.brightness, this.color, this.x, this.y, this.facingRadians, this.size, strength);
+    }
 }

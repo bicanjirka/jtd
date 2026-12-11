@@ -68,7 +68,7 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
                 context, x, y, context.towers().priceOf(type));
     }
 
-    /** A tower with no upgrades that gives every other tower {@code buff}, as an aura would. */
+    /** A tower with no upgrades that gives every other tower {@code buff}, as an aura would, and doubles what each learns. */
     public static ComposedTower<FakeTower> giving(GameWorld context, int x, int y, StatModifiers<TowerStat> buff) {
         ComposedTower<FakeTower> tower = offering(context, x, y, UpgradeTree.none());
         tower.kind().given = buff;
@@ -126,6 +126,11 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
     @Override
     public boolean emitsBuffs() {
         return !this.given.isNone();
+    }
+
+    @Override
+    public float xpBonusFor(Tower earner) {
+        return this.emitsBuffs() ? 1f : 0f;
     }
 
     @Override

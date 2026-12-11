@@ -5,8 +5,7 @@ import td.effect.EffectKind;
 import java.util.OptionalInt;
 
 /**
- * Decides whether an {@link Ability}'s trigger fires this tick, and executes its action. A caller
- * evaluates each ability once per {@code doTick}.
+ * Decides whether an {@link Ability}'s trigger fires this tick. A caller evaluates each ability once per {@code doTick}.
  */
 public final class AbilityEvaluator {
 
@@ -37,18 +36,6 @@ public final class AbilityEvaluator {
                 case COMES_BACK -> context.justCameBack();
             };
         };
-    }
-
-    public static void execute(AbilityAction action, AbilityActions context) {
-        switch (action) {
-            case ApplyEffectAction a -> context.applyEffect(a.template(), a.target());
-            case BirthAction a -> context.bringForth(a);
-            case FellCalledAction _ -> context.fellCalled();
-            case LeaveZoneAction a -> context.leaveZone(a);
-            case ShoveAlliesAction a -> context.shoveAllies(a);
-            case RestoringAction a -> context.restore(a);
-            case FreezeTowersAction a -> context.freezeTowers(a);
-        }
     }
 
     private static boolean firePeriodic(PeriodicTrigger trigger, AbilityState state, CasterStanding context) {
@@ -88,10 +75,13 @@ public final class AbilityEvaluator {
     }
 
     private static boolean firePhaseBegan(PhaseBeganTrigger trigger, AbilityState state, CasterStanding context) {
-        if (state.isFired() || context.phaseReached() < trigger.phase()) {
+        if (state.isFired() || context.phaseReached() < trigger.phase() + state.answered()) {
             return false;
         }
-        state.markFired();
+        state.answer();
+        if (!trigger.eachAfter()) {
+            state.markFired();
+        }
         return true;
     }
 

@@ -11,6 +11,7 @@ import td.enemy.EnemyDefinition;
 import td.enemy.FellCalledAction;
 import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
+import td.enemy.LightsAction;
 import td.enemy.MistAction;
 import td.enemy.PurgeAction;
 import td.enemy.RadiusTarget;
@@ -19,6 +20,7 @@ import td.enemy.RankedEnemy;
 import td.enemy.RewindAction;
 import td.enemy.SelfTarget;
 import td.enemy.ShoveAlliesAction;
+import td.enemy.SignalAction;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.path.Point;
@@ -180,7 +182,7 @@ final class EnemyMeter {
                         case ShoveAlliesAction ignored -> true;
                         case FreezeTowersAction ignored -> false;
                         case ApplyEffectAction ignored -> false;
-                        case BirthAction _, FellCalledAction _ -> false;
+                        case BirthAction _, FellCalledAction _, LightsAction _, SignalAction _ -> false;
                         case LeaveZoneAction ignored -> false;
                         case RewindAction _, PurgeAction _, AbsorbShadowAction _, MistAction _ -> false;
                         case CleanseAction cleanse -> switch (cleanse.target()) {

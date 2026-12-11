@@ -16,6 +16,9 @@ import java.util.stream.Stream;
  */
 final class AbilitySpawnFactory {
 
+    /** How far behind another each body of a squad comes, in slots. */
+    private static final float SQUAD_SLOTS = 1.6f;
+
     private AbilitySpawnFactory() {
     }
 
@@ -69,6 +72,20 @@ final class AbilitySpawnFactory {
         return new DefinedEnemyMob(definition, world,
                 SpawnParameters.atSlot(0, definition.baseSpeed(), definition.baseHealth(), 0, caster.pathIndex())
                         .calledBy(caster.id()), rank);
+    }
+
+    /** The bodies of {@code squad}, one behind another from where its caster's lane begins. */
+    static List<DefinedEnemyMob> squad(GameWorld world, DefinedEnemyMob caster, SquadAction squad) {
+        RankedEnemy ranked = world.getEnemyCatalog().ranked(squad.definitionId());
+        Rank rank = ranked.effectiveRank(squad.rank());
+        EnemyDefinition definition = asHarmlessAs(caster, ranked.definitionFor(rank));
+        int health = Math.max(1, Math.round(caster.getMaxHealthPoints() * squad.healthShare()));
+        float slot = SQUAD_SLOTS * SpawnParameters.DEFAULT_DELAY_TICKS_PER_SLOT / definition.baseSpeed();
+        return IntStream.range(0, squad.members())
+                .mapToObj(i -> SpawnParameters.afterTicks(squad.warnedTicks() + i * slot, health, 0, 1f, 1f, new Vec2(0, 0),
+                        caster.pathIndex()).withFinalHealth(health).calledBy(caster.id()))
+                .map(spawn -> new DefinedEnemyMob(definition, world, spawn, rank))
+                .toList();
     }
 
     /**

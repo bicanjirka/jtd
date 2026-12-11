@@ -139,6 +139,7 @@ no light shortens it, and of two that hold one tower the longer counts. What the
 and it can be upgraded and sold. An arc round the ice shows how long it holds.
 
 A tower the Untouchable has cut is held the same way: it stands dark and in two until the cut across it has closed.
+A Beacon the Blackout keeps dark gives nothing, a thread across its lamp, until the Blackout loses a lamp or dies.
 
 ## Enemies
 

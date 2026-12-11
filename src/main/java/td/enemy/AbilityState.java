@@ -20,6 +20,7 @@ public final class AbilityState {
     private int ticksRemaining;
     /** The game tick before which it rests after firing; it never rests at first. */
     private int restingUntil;
+    private int answered;
     private boolean fired;
     private boolean waitingForReset;
     private boolean armed;
@@ -126,6 +127,15 @@ public final class AbilityState {
 
     void restUntil(int gameTime) {
         this.restingUntil = gameTime;
+    }
+
+    /** How often it has answered what comes more than once. */
+    int answered() {
+        return this.answered;
+    }
+
+    void answer() {
+        this.answered++;
     }
 
     boolean isFired() {

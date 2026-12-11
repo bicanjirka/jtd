@@ -145,6 +145,10 @@ public final class EnemyCatalog {
             }
             case FreezeTowersAction ignored -> {
             }
+            case LightsAction ignored -> {
+            }
+            case SignalAction ignored -> {
+            }
         }
     }
 }

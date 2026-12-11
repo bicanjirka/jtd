@@ -16,7 +16,6 @@ import td.ui.render.CannonballDraw;
 import td.ui.render.CellDraw;
 import td.ui.render.InfoSheet;
 import td.ui.render.MissileDraw;
-import td.ui.render.PathMarkerDraw;
 import td.ui.render.PlacedDraw;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.RenderFrame;
@@ -39,7 +38,6 @@ import td.ui.tower.TowerSpriteFrameBuilder;
 import td.ui.tower.ZoneFrameBuilder;
 import td.world.GameWorld;
 import td.world.LoadedLevel;
-import td.world.PathRuntime;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -141,10 +139,7 @@ public final class BoardRenderer {
         }
 
         BoardGeometry board = level.board();
-        List<PathMarkerDraw> pathMarkers = new ArrayList<>();
-        for (PathRuntime pathRuntime : level.paths()) {
-            pathMarkers.addAll(PathMarkerFrameBuilder.build(pathRuntime.path(), pathRuntime.color(), board.scale(), animationSeconds));
-        }
+        BlackoutLanes lanes = new BlackoutLanes(level, enemies, gameTime, interpolationAlpha);
 
         Optional<InfoSheet> enemySheet = inspection
                 .map(found -> EnemyStatText.live(found, new StatWording(board.scale())));
@@ -155,10 +150,11 @@ public final class BoardRenderer {
 
         List<TowerSpriteDraw> sprites = spriteFrameBuilder.build();
         List<PlacedDraw> cuts = TowerCutFrameBuilder.build(this.world, sprites, gameTime, interpolationAlpha);
+        cuts.addAll(lanes.signals());
         List<PlacedDraw> numbers = this.damageNumbers.placed(board.scale(), interpolationAlpha, animationSeconds);
         List<BoardDraw> scene = scene(board.scale(), sprites, enemyFrameBuilder.placed(), zones,
                 effectFrameBuilder.build(), cuts, spriteFrameBuilder.departures(), projectileFrameBuilder.build(), numbers);
-        return new RenderFrame(board.scale(), board.maxX(), board.maxY(), cells, zones, pathMarkers, scene,
+        return new RenderFrame(board.scale(), board.maxX(), board.maxY(), cells, zones, lanes.markers(animationSeconds), scene,
                 enemySheet, towerSheet, CellFrameBuilder.grid(level.cells(), this.cellGridShown), level.ground(),
                 shadowsOf(sprites), this.lightClock.next(effectFrameBuilder.nukeFlashes(), animationSeconds),
                 this.darkClock.next(enemies, level.ground(), animationSeconds));

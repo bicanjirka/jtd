@@ -9,9 +9,12 @@ import td.enemy.EnemyDefinition;
 import td.enemy.FellCalledAction;
 import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
+import td.enemy.LightsAction;
 import td.enemy.Rank;
 import td.enemy.RestoringAction;
 import td.enemy.ShoveAlliesAction;
+import td.enemy.SignalAction;
+import td.enemy.SquadAction;
 import td.level.LevelDefinition;
 import td.util.RandomSource;
 import td.wave.Wave;
@@ -43,6 +46,9 @@ public final class LevelKinds {
             for (Rank rank : Rank.values()) {
                 for (Ability ability : catalog.get(id, rank).abilities()) {
                     switch (ability.action()) {
+                        // It calls enemies that stand on their own.
+                        case SquadAction _ -> {
+                        }
                         case BirthAction birth -> spawned.add(birth.definitionId());
                         case ApplyEffectAction _ -> {
                         }
@@ -55,6 +61,10 @@ public final class LevelKinds {
                         case RestoringAction _ -> {
                         }
                         case FellCalledAction _ -> {
+                        }
+                        case LightsAction _ -> {
+                        }
+                        case SignalAction _ -> {
                         }
                     }
                 }

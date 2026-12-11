@@ -249,72 +249,18 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
 
     @Override
     public void restore(RestoringAction restoring) {
-        if (this.comesToNothing(restoring)) {
-            return;
-        }
-        float radius = switch (restoring.target()) {
-            case SelfTarget ignored -> {
-                this.restoreOn(this.caster, restoring);
-                yield 0f;
-            }
-            case BoundTarget bound -> {
-                bound.boundTo(this.caster, this.world.enemies()).forEach(other -> this.restoreOther(other, restoring));
-                yield 0f;
-            }
-            case RadiusTarget radiusTarget -> {
-                float reach = this.pixels(radiusTarget);
-                this.restoreOthersWithin(restoring, reach);
-                yield reach;
-            }
+        float reach = switch (restoring.target()) {
+            case RadiusTarget radiusTarget -> this.pixels(radiusTarget);
+            case SelfTarget _, BoundTarget _ -> 0f;
         };
-        this.released(restoring, radius);
-    }
-
-    private boolean comesToNothing(RestoringAction restoring) {
-        return switch (restoring) {
-            case MistAction _ -> !this.caster.abilities().haunt().leave(this.caster, this.gameTime);
-            case RewindAction _, CleanseAction _, PurgeAction _, AbsorbShadowAction _ -> false;
-        };
-    }
-
-    private void restoreOn(DefinedEnemyMob target, RestoringAction restoring) {
-        switch (restoring) {
-            case RewindAction rewind -> target.rewind(rewind.windowTicks());
-            case CleanseAction cleanse -> target.lift(cleanse.lifts());
-            case PurgeAction purge -> target.abilities().purges().purge(target, purge, this.source, this.gameTime);
-            case AbsorbShadowAction absorbs ->
-                    target.mend(absorbs.most() * target.abilities().shadow().leftWhenCaught(), "shadow");
-            case MistAction _ -> target.mend(1f / target.abilities().haunt().stretches().size(), "mist");
-        }
-    }
-
-    /** As {@link #restoreOn}, but a Boss turns back no health except its own. */
-    private void restoreOther(DefinedEnemyMob other, RestoringAction restoring) {
-        switch (restoring) {
-            case RewindAction _ when other.getRank() == Rank.BOSS -> {
-            }
-            case RewindAction _, CleanseAction _, PurgeAction _, AbsorbShadowAction _, MistAction _ ->
-                    this.restoreOn(other, restoring);
+        if (new MobRestores(this.caster, this.world, this.source, this.gameTime).restore(restoring, reach)) {
+            this.released(restoring, reach);
         }
     }
 
     /** Records that {@code action} took effect here, reaching {@code radius} pixels, for the frame build to show. */
     private void released(AbilityAction action, float radius) {
         this.caster.moments().recordAbilityCast(AbilityCast.of(action, radius, this.gameTime));
-    }
-
-    private void restoreOthersWithin(RestoringAction restoring, float radius) {
-        float radius2 = radius * radius;
-        for (EnemyMob other : this.world.enemies().getEnemies()) {
-            if (other == this.caster || !other.validTarget()) {
-                continue;
-            }
-            double dx = other.getX() - this.caster.getX();
-            double dy = other.getY() - this.caster.getY();
-            if (dx * dx + dy * dy <= radius2) {
-                this.restoreOther(other.accept(AS_DEFINED), restoring);
-            }
-        }
     }
 
     /** One on every tower near tells of itself where it lies, so only a breath at picked towers shows as released. */
@@ -324,6 +270,16 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         if (freezing.answersAttackers()) {
             this.released(freezing, 0f);
         }
+    }
+
+    @Override
+    public void turnLights(LightsAction lights) {
+        this.caster.abilities().freezer().turnLights(lights, this.world, this.caster, this.gameTime);
+    }
+
+    @Override
+    public void signal(SignalAction signal) {
+        this.caster.abilities().signals().send(signal, this, this.caster, this.gameTime);
     }
 
     /** Ability effects deal no direct damage, so this sink is never invoked. */

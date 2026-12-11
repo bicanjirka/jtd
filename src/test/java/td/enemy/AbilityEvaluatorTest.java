@@ -187,7 +187,7 @@ class AbilityEvaluatorTest {
         EffectTemplate template = new ShieldTemplate(0.5f, 10);
         EffectTarget target = new SelfTarget();
 
-        AbilityEvaluator.execute(new ApplyEffectAction(template, target), context);
+        AbilityExecutor.execute(new ApplyEffectAction(template, target), context);
 
         assertThat(context.appliedEffects).containsExactly(new FakeAbilityContext.AppliedEffect(template, target));
     }
@@ -196,7 +196,7 @@ class AbilityEvaluatorTest {
     void executingASpawnEnemiesActionSpawnsWithItsParameters() {
         FakeAbilityContext context = new FakeAbilityContext();
 
-        AbilityEvaluator.execute(new SpawnEnemiesAction("wardenEgg", 1, true), context);
+        AbilityExecutor.execute(new SpawnEnemiesAction("wardenEgg", 1, true), context);
 
         assertThat(context.spawnCalls)
                 .containsExactly(new FakeAbilityContext.SpawnCall("wardenEgg", AbilitySpawnShape.normal(), true));

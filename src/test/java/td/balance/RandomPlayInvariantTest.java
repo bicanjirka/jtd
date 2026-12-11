@@ -11,13 +11,16 @@ import td.enemy.FellCalledAction;
 import td.enemy.FreezeTowersAction;
 import td.enemy.HauntAction;
 import td.enemy.LeaveZoneAction;
+import td.enemy.LightsAction;
 import td.enemy.MarchAction;
 import td.enemy.Rank;
 import td.enemy.RestoringAction;
 import td.enemy.SendInPlaceAction;
 import td.enemy.ShoveAlliesAction;
+import td.enemy.SignalAction;
 import td.enemy.SpawnEnemiesAction;
 import td.enemy.SplitAction;
+import td.enemy.SquadAction;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.wave.PathDefinition;
@@ -120,6 +123,15 @@ class RandomPlayInvariantTest {
                         if (seen.add(haunt.definitionId())) {
                             open.add(catalog.get(haunt.definitionId(), haunt.rank()));
                         }
+                    }
+                    case SquadAction squad -> {
+                        if (seen.add(squad.definitionId())) {
+                            open.add(catalog.get(squad.definitionId(), squad.rank()));
+                        }
+                    }
+                    case LightsAction ignored -> {
+                    }
+                    case SignalAction ignored -> {
                     }
                     case ApplyEffectAction ignored -> {
                     }

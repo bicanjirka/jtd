@@ -169,6 +169,31 @@ class FreezingTowersTest {
     }
 
     @Test
+    void aBlackoutItsPhasesLiftByTheShareEndsWithItsDeathThoughItIsSilenced() {
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("boss").withHealthAndPrice(1000, 1)
+                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, PhaseBeganTrigger.each(), new BlackoutAction(2)),
+                        new Ability(AbilityTerm.GUARD, new OnDeathTrigger(), new RelightAction())))
+                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(HALF, BoardMood.calm())));
+        boss.applyEffect(Effect.silenced(100, DamageSink.none()));
+        boss.doTick(1);
+        int entered = this.darkAt(1);
+
+        boss.doDamage(Damage.physical(boss.getHealth() * 3 / 4));
+        boss.doTick(2);
+        int halfway = this.darkAt(2);
+        boss.doDamage(Damage.physical(boss.getHealth()));
+        boss.doTick(3);
+
+        assertThat(List.of(entered, halfway, this.darkAt(3))).containsExactly(2, 1, 0);
+    }
+
+    /** How many of two lamps are dark as their turns at {@code tick} begin. */
+    private int darkAt(int tick) {
+        return (int) Stream.of(this.worst, this.second)
+                .filter(lamp -> this.world.towerFreezes().blackouts().isDark(lamp, 900, 900, tick)).count();
+    }
+
+    @Test
     void aBlizzardAPhaseBringsFreezesTheTowersNearThoughItsBossIsHeld() {
         DefinedEnemyMob boss = this.boss(new Ability(AbilityTerm.GUARD, new PhaseBeganTrigger(1),
                 new FreezeNearAction(2f, FROZEN)));

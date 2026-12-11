@@ -13,13 +13,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** Describes the towers an enemy has cut off: the cut through each, and the line it took from whoever made it. */
+/** Describes the towers an enemy has cut off: the cut through each and the line it took, or the dark a blackout left it in. */
 public final class TowerCutFrameBuilder {
 
     private TowerCutFrameBuilder() {
     }
 
-    /** The cuts through the towers of {@code world}, which stand as {@code sprites}. */
+    /** The cuts through the towers of {@code world} and the dark on them, which stand as {@code sprites}. */
     public static List<PlacedDraw> build(GameWorld world, List<TowerSpriteDraw> sprites, int gameTime, double interpolationAlpha) {
         List<PlacedDraw> draws = new ArrayList<>();
         List<Tower> towers = world.towers().all();
@@ -29,10 +29,11 @@ public final class TowerCutFrameBuilder {
                 continue;
             }
             Optional<TowerFreeze> last = world.towerFreezes().lastOn(tower.origin(), tower.getX(), tower.getY());
-            if (last.isPresent() && last.get().make() == TowerFreeze.Make.CUT) {
+            if (last.isPresent() && last.get().until() >= gameTime && last.get().make() == TowerFreeze.Make.CUT) {
                 addCut(world, tower, last.get(), sprites, gameTime + (float) interpolationAlpha, draws);
             }
         }
+        draws.addAll(BlackoutTowersFrameBuilder.build(world, sprites, gameTime, interpolationAlpha));
         return draws;
     }
 

@@ -2,6 +2,7 @@ package td.enemy;
 
 import td.damage.AttackOrigin;
 import td.damage.AttackProfile;
+import td.stat.Blackouts;
 import td.stat.EnemyStat;
 import td.stat.TowerFreeze;
 import td.util.ThreadConfined;
@@ -54,6 +55,19 @@ final class MobFreezer {
                     world, TowerFreeze.cutting(x, y, gameTime, until));
             case FreezeNearAction near -> world.towerFreezes().freezeAround(new TowerFreeze(x, y,
                     near.radiusCells() * world.getBoard().scale(), gameTime, until));
+        }
+    }
+
+    /** Puts out the towers of {@code world} that light others, or lets them light again, as {@code lights} says. */
+    void turnLights(LightsAction lights, GameWorld world, DefinedEnemyMob caster, int gameTime) {
+        Blackouts blackouts = world.towerFreezes().blackouts();
+        double x = caster.getX();
+        double y = caster.getY();
+        switch (lights) {
+            case BlackoutAction _ when this.phase.reached() == 0 -> blackouts.putOut(caster.id(), x, y);
+            case BlackoutAction blackout ->
+                    blackouts.relight(caster.id(), (float) this.phase.reached() / blackout.parts(), x, y, gameTime);
+            case RelightAction _ -> blackouts.relightAll(caster.id(), x, y);
         }
     }
 

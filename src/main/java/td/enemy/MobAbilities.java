@@ -24,6 +24,7 @@ final class MobAbilities {
     private final MobPurges purges = new MobPurges();
     private final RunShadow shadow;
     private final MobHaunt haunt;
+    private final MobSignals signals;
 
     /** {@code casting} and {@code phase} are the mob's own, which the frame build reads; {@code stretches} is what it may haunt. */
     MobAbilities(List<Ability> abilities, MobCasting casting, MobPhase phase, List<HauntedStretch> stretches) {
@@ -33,6 +34,7 @@ final class MobAbilities {
         this.candles = MobCandles.of(abilities);
         this.shadow = RunShadow.of(abilities);
         this.haunt = MobHaunt.of(stretches, abilities);
+        this.signals = MobSignals.of(abilities);
         this.states = abilities.stream().map(a -> AbilityState.forTrigger(a.trigger())).toList();
     }
 
@@ -59,6 +61,11 @@ final class MobAbilities {
     /** The shadow it chases, if it chases one. */
     RunShadow shadow() {
         return this.shadow;
+    }
+
+    /** The signals it sends, if any. */
+    MobSignals signals() {
+        return this.signals;
     }
 
     /** How near the one that sends others in its mob's place in {@code phase} is to it, 0 to 1; 0 if none does. */
@@ -117,6 +124,7 @@ final class MobAbilities {
     void evaluate(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         this.candles.follow(caster, gameTime);
         this.shadow.follow(caster, gameTime);
+        this.signals.follow(caster, gameTime);
         EnemyObservation observation = world.enemyObservation();
         if (observation.anyObserved() && !this.abilities.isEmpty()) {
             observation.during("#" + caster.id(), () -> this.evaluateEach(caster, world, gameTime));
@@ -131,6 +139,7 @@ final class MobAbilities {
     private void evaluateSilenced(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         this.candles.follow(caster, gameTime);
         this.shadow.follow(caster, gameTime);
+        this.signals.follow(caster, gameTime);
         EnemyObservation observation = world.enemyObservation();
         if (observation.anyObserved() && !this.abilities.isEmpty()) {
             observation.during("#" + caster.id(), () -> this.fireNeverHeldBack(caster, world, gameTime));
@@ -145,7 +154,7 @@ final class MobAbilities {
             if (ability.neverHeldBack()) {
                 MobAbilityContext context = new MobAbilityContext(caster, world, gameTime, this.states.get(i).source());
                 if (fires(ability, this.states.get(i), context, gameTime)) {
-                    AbilityEvaluator.execute(ability.action(), context);
+                    AbilityExecutor.execute(ability.action(), context);
                 }
             }
         }
@@ -209,8 +218,9 @@ final class MobAbilities {
             MobAbilityContext context = new MobAbilityContext(caster, world, gameTime, state.source());
             if (fires(ability, state, context, gameTime)) {
                 if (ability.cast().isInstant()) {
-                    AbilityEvaluator.execute(ability.action(), context);
+                    AbilityExecutor.execute(ability.action(), context);
                 } else if (alive && !this.casting.holds(i)) {
+                    this.signals.calledFor(ability.action());
                     this.casting.await(i);
                 }
             }
@@ -241,7 +251,7 @@ final class MobAbilities {
             if (ability.cast().stance() == CastStance.FOCUSED) {
                 caster.castStanceChanged();
             }
-            AbilityEvaluator.execute(ability.action(),
+            AbilityExecutor.execute(ability.action(),
                     new MobAbilityContext(caster, world, gameTime, this.states.get(index).source()));
         }
     }

@@ -74,7 +74,12 @@ enum DrawHeight {
                 case GATE, BARE -> GROUND;
                 case THREAD, EMPTIES -> HIGH_AIR;
             };
-            case BlackoutBossDraw _ -> GROUND;
+            case BlackoutArmDraw _ -> LOW_AIR;
+            case BlackoutBeamDraw beam -> beam.overhead() ? LOW_AIR : GROUND;
+            case BlackoutLostArmDraw arm -> arm.fall() < 1f ? HIGH_AIR : GROUND;
+            case BlackoutTouchDraw _ -> HIGH_AIR;
+            case BlackoutWreckDraw wreck -> wreck.fallen() < 1f ? LOW_AIR : GROUND;
+            case BlackoutLightDraw _, BlackoutPulseDraw _, BlackoutShieldDraw _ -> GROUND;
             case VigilPanesDraw _ -> STANDING;
             case GrandmasterBoardDraw _, GrandmasterFieldDraw _ -> GROUND;
             case GrandmasterPlatesDraw _ -> STANDING;
@@ -110,7 +115,8 @@ enum DrawHeight {
             case ImmaculateLotusDraw lotus -> lotus.behind() ? GROUND : STANDING;
             case ImmaculatePetalsDraw petals -> petals.inAir() ? HIGH_AIR : GROUND;
             case ImmaculateDraw immaculate -> immaculate.piece() == ImmaculateDraw.Piece.CHIPS ? LOW_AIR : GROUND;
-            case TowerSeamDraw _ -> HIGH_AIR;
+            case TowerSeamDraw _, TowerWakeDraw _ -> HIGH_AIR;
+            case TowerDarkDraw _ -> STANDING;
             case CalderaCrustDraw crust -> crust.layer() == CalderaCrustDraw.Layer.BEFORE ? STANDING : GROUND;
             case CalderaDraw caldera -> switch (caldera.piece()) {
                 case FISSURES, LAKE, WRECK, BURST, SLAM -> GROUND;

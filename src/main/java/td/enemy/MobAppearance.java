@@ -74,6 +74,11 @@ public final class MobAppearance {
         return this.abilities.haunt();
     }
 
+    /** The signals it sends, if any. */
+    public MobSignals signals() {
+        return this.abilities.signals();
+    }
+
     /** Those it sends in its place, and whether it is away. */
     public MobErrand errand() {
         return this.life.errand();

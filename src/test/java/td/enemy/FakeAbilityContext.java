@@ -197,9 +197,19 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
         switch (birth) {
             case SpawnEnemiesAction spawn ->
                     this.spawnCalls.add(new SpawnCall(spawn.definitionId(), spawn.shape(), spawn.consumesSelf()));
-            case SplitAction _, MarchAction _, SendInPlaceAction _, HauntAction _ ->
+            case SplitAction _, MarchAction _, SendInPlaceAction _, HauntAction _, SquadAction _ ->
                     throw new UnsupportedOperationException("no test of a trigger fires " + birth);
         }
+    }
+
+    @Override
+    public void turnLights(LightsAction lights) {
+        throw new UnsupportedOperationException("no test of a trigger turns lights: " + lights);
+    }
+
+    @Override
+    public void signal(SignalAction signal) {
+        throw new UnsupportedOperationException("no test of a trigger sends " + signal);
     }
 
     @Override

@@ -40,8 +40,9 @@ final class TriggerText {
             case EffectEndedTrigger ended -> TermText.format("each time its {} ends", ended.kind());
             case KinFallenNearbyTrigger kin -> TermText.of("each time a " + enemyName.apply(kin.kinId())
                     + " falls within " + TermNumbers.cells(kin.radiusCells()));
-            case PhaseBeganTrigger began -> TermText.of(began.phase() == 0 ? "as it enters"
-                    : "as phase " + TermNumbers.number(began.phase() + 1) + " begins");
+            case PhaseBeganTrigger began -> TermText.of((began.phase() == 0 ? "as it enters"
+                    : "as phase " + TermNumbers.number(began.phase() + 1) + " begins")
+                    + (began.eachAfter() ? " and as each later phase begins" : ""));
             case ShieldBrokenTrigger broken -> TermText.format("each time hits, or {} as it goes up, break a {} raised in phase "
                     + TermNumbers.number(broken.phase() + 1), EffectKind.BACKLASH, EffectKind.SHIELD);
             case CandlesLitTrigger lit -> TermText.of("each time the last of its " + lit.candles().count() + " candles lights"

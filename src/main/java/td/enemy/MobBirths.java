@@ -19,6 +19,7 @@ final class MobBirths {
                 spawn(caster, spawn, world, gameTime);
             }
             case MarchAction march -> march(caster, march, world, onCast);
+            case SquadAction squad -> squad(caster, squad, world);
             case SplitAction split -> split(caster, split, world, gameTime);
             case SendInPlaceAction sending -> sendInPlace(caster, sending, world, gameTime);
             case HauntAction haunt -> haunt(caster, haunt, world, gameTime);
@@ -66,6 +67,12 @@ final class MobBirths {
         risen.forEach(body -> world.enemies().addCalled(caster.id(), body));
         caster.appearance().errand().begin(risen, new LeakedHomecoming(haunt.healPerLeak()));
         passObservationOn(caster, risen, false, world);
+    }
+
+    private static void squad(DefinedEnemyMob caster, SquadAction squad, GameWorld world) {
+        List<DefinedEnemyMob> bodies = AbilitySpawnFactory.squad(world, caster, squad);
+        bodies.forEach(body -> world.enemies().addCalled(caster.id(), body));
+        passObservationOn(caster, bodies, false, world);
     }
 
     /** Calls none while as many as may live do. */
