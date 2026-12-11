@@ -323,10 +323,11 @@ public sealed interface SheetLine {
         DOWN
     }
 
-    /** How a value compares with its own base. */
+    /** How a value compares with its own base, or that it sits at its stat's default, where it does nothing. */
     enum Trend {
         NONE,
         BETTER,
-        WORSE
+        WORSE,
+        IDLE
     }
 }

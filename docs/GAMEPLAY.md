@@ -136,8 +136,10 @@ An enemy is made of four kinds of thing, and each belongs to exactly one:
   (aimed shots miss; a negative value means no dodges and more crits), Physical, Magic and Damage over time taken (%), Spirit (what its regeneration restores and its shields hold),
   Regeneration (hp/s; at a negative value it crumbles, losing health on its own) and Tenacity (how long its debuffs last: `100 / (100 + t)` of their time at a positive
   value, `1 - t / 100` at a negative one; it cuts a pool's damage with its time). An immunity is a trait of its own: that effect never takes hold.
-  The info pane lists the ones off their default, each with its unit and, where the number alone says little, what
-  it does (`Armor 30 -23% dmg`); hovering a row explains it and, live, what made it. Nothing is drawn on the board
+  A wave preview's hover lists the ones off their default, each with its unit and, where the number alone says
+  little, what it does (`Armor 30 -23% dmg`). A selected enemy's info pane lists every one in the same place
+  whatever acts on it, a stat at its default dimmed, with the Dodged count and the Traits, Buffs and Debuffs rows,
+  empty or not; hovering a row explains it, says what its value does and what made it. Nothing is drawn on the board
   for them. Under a selected enemy's health bar a strip shows what its shields hold, tinted where a shield takes only
   physical or only magic damage; hovering the Shield or Heal icon lists each source's share and how long it has.
 - **Traits** are what an enemy has that most don't, always on: a resistance or immunity to an effect,

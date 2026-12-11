@@ -26,6 +26,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Every stat row on every sheet, towers and enemies, live and catalog alike: the stat's mark, its short name, its
@@ -38,9 +39,17 @@ public final class StatRowText {
     private StatRowText() {
     }
 
-    /** A live entity's rows: each value now, judged against its base, with what made it in the hover. */
+    /**
+     * A live entity's rows: each value now, judged against its base, with what it means and what made it in the
+     * hover, so a row's length, and so its place in a column, doesn't change with its value.
+     */
     static List<SheetLine> live(List<StatBreakdown> stats, StatWording wording) {
-        return grouped(stats, breakdown -> liveRow(breakdown, wording));
+        return live(stats, _ -> false, wording);
+    }
+
+    /** {@link #live(List, StatWording)}, each stat {@code idle} names dimmed: it does nothing now. */
+    static List<SheetLine> live(List<StatBreakdown> stats, Predicate<StatTerm> idle, StatWording wording) {
+        return grouped(stats, breakdown -> liveRow(breakdown, idle.test(breakdown.stat()), wording));
     }
 
     /** A catalog entity's rows: each base value, unjudged, the hover saying only what the stat does. */
@@ -97,13 +106,15 @@ public final class StatRowText {
         return lines;
     }
 
-    private static Row liveRow(StatBreakdown breakdown, StatWording wording) {
+    private static Row liveRow(StatBreakdown breakdown, boolean idle, StatWording wording) {
         StatTerm stat = breakdown.stat();
         StatReading base = wording.read(stat, breakdown.base());
         StatReading now = wording.read(stat, breakdown.current());
-        Row row = valueRow(stat, breakdown.current(), wording)
+        Row row = marked(stat, now.number()).withGloss(now.unit(), "")
                 .withArrow(arrow(base, now, breakdown.base(), breakdown.current()));
-        if (!base.number().equals(now.number())) {
+        if (idle) {
+            row = row.withTrend(Trend.IDLE);
+        } else if (!base.number().equals(now.number())) {
             row = row.withTrend(trend(stat.direction(), breakdown.current() > breakdown.base()));
         }
         return row.withTooltip(key(stat), breakdownSheet(breakdown, wording));
@@ -145,11 +156,20 @@ public final class StatRowText {
         return new SheetLine.StatTitle(look.glyph(), look.tone(), look.face(), stat.title());
     }
 
-    /** The meaning, then Base, each source that adds, what they come to together, each that scales, and Now. */
+    /**
+     * What the stat does, then Base, each source that adds, what they come to together, each that scales, and Now,
+     * each total with what its value means. A stat nothing changed shows only Now, and that only when it means
+     * something.
+     */
     private static InfoSheet breakdownSheet(StatBreakdown breakdown, StatWording wording) {
         StatTerm stat = breakdown.stat();
         List<SheetLine> lines = new ArrayList<>(meaningSheet(stat).lines());
+        StatReading now = wording.read(stat, breakdown.current());
         if (!breakdown.changed() && breakdown.base() == breakdown.current()) {
+            if (now.meaning().isPresent()) {
+                lines.add(new SheetLine.Divider());
+                lines.add(total("Now", now));
+            }
             return new InfoSheet(lines);
         }
         lines.add(new SheetLine.Divider());
@@ -159,12 +179,12 @@ public final class StatRowText {
             lines.add(total("Together", wording.read(stat, breakdown.together())));
         }
         breakdown.scaled().forEach(part -> lines.add(source(part, stat, wording)));
-        lines.add(total("Now", wording.read(stat, breakdown.current())));
+        lines.add(total("Now", now));
         return new InfoSheet(lines);
     }
 
     private static Row total(String label, StatReading reading) {
-        return Row.plain(Glyph.DOT, label, reading.number()).withGloss(reading.unit(), "");
+        return Row.plain(Glyph.DOT, label, reading.number()).withGloss(reading.unit(), reading.meaning().orElse(""));
     }
 
     /**

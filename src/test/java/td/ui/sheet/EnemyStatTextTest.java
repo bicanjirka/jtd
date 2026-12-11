@@ -10,6 +10,7 @@ import td.effect.EffectKind;
 import td.effect.ShieldTemplate;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyDefinition;
+import td.enemy.HurtAgilityTrait;
 import td.enemy.Rank;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
@@ -50,10 +51,6 @@ class EnemyStatTextTest {
 
     private DefinedEnemyMob armored() {
         return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("armored").withArmor(ARMOR));
-    }
-
-    private static List<String> labels(InfoSheet sheet) {
-        return sheet.lines().stream().filter(Row.class::isInstance).map(Row.class::cast).map(Row::label).toList();
     }
 
     private static Optional<Row> row(InfoSheet sheet, String label) {
@@ -231,8 +228,35 @@ class EnemyStatTextTest {
         nimble.takeHit(Damage.physical(10), AttackProfile.none().asAimed());
         InfoSheet after = EnemyStatText.live(nimble.inspect(), WORDING);
 
-        assertThat(labels(before)).doesNotContain("Dodged");
+        assertThat(row(before, "Dodged").orElseThrow().value()).isEqualTo("0");
         assertThat(after.lines()).contains(Row.plain(Glyph.DOT, "Dodged", "2").withGloss("hits", ""));
+    }
+
+    @Test
+    void theLivePaneKeepsTheSameLinesWhateverActsOnTheEnemy() {
+        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world,
+                EnemyFixtures.simpleDefinition("skittish").withTraits(List.of(new HurtAgilityTrait(50f))));
+        mob.doDamage(Damage.physical(mob.getHealth() / 2));
+        InfoSheet hurt = EnemyStatText.live(mob.inspect(), WORDING);
+
+        mob.applyEffect(Effect.dazed(100, DamageSink.none()));
+        mob.applyEffect(Effect.sundered(2));
+        mob.applyEffect(Effect.shield(500f, 100, DamageSink.none()).from(AttackOrigin.fresh()));
+        InfoSheet dazed = EnemyStatText.live(mob.inspect(), WORDING);
+
+        assertThat(row(hurt, "Agility").orElseThrow().value()).isNotEqualTo(row(dazed, "Agility").orElseThrow().value());
+        assertThat(shape(dazed)).isEqualTo(shape(hurt));
+    }
+
+    @Test
+    void aLiveStatSaysWhatItsValueMeansInItsHover() {
+        DefinedEnemyMob nimble = EnemyFixtures.liveMob(this.world,
+                EnemyFixtures.simpleDefinition("nimble").withAgility(25f));
+
+        Row agility = row(EnemyStatText.live(nimble.inspect(), WORDING), "Agility").orElseThrow();
+
+        assertThat(agility.tooltip().orElseThrow().sheet().lines()).contains(
+                Row.plain(Glyph.DOT, "Now", "25").withGloss("", "dodges 20%"));
     }
 
     @Test
@@ -240,6 +264,13 @@ class EnemyStatTextTest {
         InfoSheet sheet = this.hoverSheet(EnemyFixtures.simpleDefinition("final").withLivesOnLeak(EnemyDefinition.ALL_LIVES));
 
         assertThat(healthBar(sheet).tallies()).extracting(SheetLine.Tally::value).last().isEqualTo("all");
+    }
+
+    /** Each line's kind, and a row's label: what the player finds where. */
+    private static List<String> shape(InfoSheet sheet) {
+        return sheet.lines().stream().map(line -> line instanceof Row row ? "row " + row.label()
+                : line instanceof SheetLine.IconRow icons ? "icons " + icons.label()
+                : line.getClass().getSimpleName()).toList();
     }
 
     private static SheetLine.HealthBar healthBar(InfoSheet sheet) {

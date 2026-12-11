@@ -26,8 +26,11 @@ import td.ui.render.TooltipKey;
 import td.util.TickRate;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Turns an {@link EnemyInspection} into the enemy pane: stat rows, then the Traits, Buffs and Debuffs icon rows,
@@ -47,13 +50,17 @@ public final class EnemyStatText {
         lines.add(new SheetLine.HealthBar(inspection.maxHealth(), inspection.maxHealth(), tallies(inspection),
                 Optional.empty()));
         lines.add(new SheetLine.Gap());
-        lines.addAll(StatRowText.catalog(breakdowns(inspection), wording));
+        lines.addAll(StatRowText.catalog(breakdowns(inspection, stat -> says(inspection, stat)), wording));
         iconRow("Traits", traitIcons(inspection)).ifPresent(lines::add);
         role(inspection, lines);
         return new InfoSheet(lines);
     }
 
-    /** The live inspector: health and fate, stats with breakdowns, the three icon rows, the role sentence. */
+    /**
+     * The live inspector: health and fate, every stat with its breakdown, the dodges, the three icon rows and the role
+     * sentence. Its lines are the same whatever acts on the enemy, a stat that does nothing dimmed and an empty row kept,
+     * so nothing moves while the player reads it.
+     */
     public static InfoSheet live(EnemyInspection inspection, StatWording wording) {
         List<SheetLine> lines = new ArrayList<>();
         lines.add(header(inspection));
@@ -65,14 +72,14 @@ public final class EnemyStatText {
                     case HATCHED -> Optional.of("Hatched");
                 }).withShields(shieldsOf(inspection)));
         lines.add(new SheetLine.Gap());
-        lines.addAll(StatRowText.live(breakdowns(inspection), wording));
-        if (inspection.dodges() > 0) {
-            lines.add(Row.plain(Glyph.DOT, "Dodged", TermNumbers.number(inspection.dodges()))
-                    .withGloss(inspection.dodges() == 1 ? "hit" : "hits", ""));
-        }
-        iconRow("Traits", traitIcons(inspection)).ifPresent(lines::add);
-        iconRow("Buffs", effectIcons(inspection, Side.BUFF)).ifPresent(lines::add);
-        iconRow("Debuffs", debuffIcons(inspection)).ifPresent(lines::add);
+        lines.addAll(StatRowText.live(breakdowns(inspection, StatRows::listed), idleStats(inspection)::contains,
+                wording));
+        Row dodged = Row.plain(Glyph.DOT, "Dodged", TermNumbers.number(inspection.dodges()))
+                .withGloss(inspection.dodges() == 1 ? "hit" : "hits", "");
+        lines.add(inspection.dodges() > 0 ? dodged : dodged.withTrend(SheetLine.Trend.IDLE));
+        lines.add(new SheetLine.IconRow("Traits", traitIcons(inspection)));
+        lines.add(new SheetLine.IconRow("Buffs", effectIcons(inspection, Side.BUFF)));
+        lines.add(new SheetLine.IconRow("Debuffs", debuffIcons(inspection)));
         role(inspection, lines);
         return new InfoSheet(lines);
     }
@@ -101,19 +108,34 @@ public final class EnemyStatText {
                         : TermNumbers.number(inspection.livesOnLeak())));
     }
 
-    /** Every stat that shows, each with what made it; one nothing broke down reads as unchanged. */
-    private static List<StatBreakdown> breakdowns(EnemyInspection inspection) {
+    /** The stats {@code which} picks, each with what made it; one nothing broke down reads as unchanged. */
+    private static List<StatBreakdown> breakdowns(EnemyInspection inspection, Predicate<EnemyStat> which) {
         List<StatBreakdown> shown = new ArrayList<>();
         for (EnemyStat stat : EnemyStat.values()) {
             float base = inspection.baseStats().get(stat);
             float current = inspection.stat(stat);
-            if (StatRows.shows(stat, base, current)) {
+            if (which.test(stat)) {
                 StatBreakdown breakdown = inspection.breakdowns().get(stat);
                 shown.add(breakdown != null ? breakdown
                         : new StatBreakdown(stat, base, List.of(), base, List.of(), current));
             }
         }
         return shown;
+    }
+
+    private static boolean says(EnemyInspection inspection, EnemyStat stat) {
+        return StatRows.shows(stat, inspection.baseStats().get(stat), inspection.stat(stat));
+    }
+
+    /** The stats that say nothing now: at their default, base and current alike. */
+    private static Set<EnemyStat> idleStats(EnemyInspection inspection) {
+        Set<EnemyStat> idle = EnumSet.noneOf(EnemyStat.class);
+        for (EnemyStat stat : EnemyStat.values()) {
+            if (!says(inspection, stat)) {
+                idle.add(stat);
+            }
+        }
+        return idle;
     }
 
     private static List<SheetIcon> traitIcons(EnemyInspection inspection) {

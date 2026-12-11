@@ -55,17 +55,16 @@ final class HealthRows {
         String health = TermNumbers.whole(bar.health()) + " / " + TermNumbers.whole(bar.maxHealth()) + " hp";
         boolean gone = bar.fate().isPresent();
         SheetLine.Shields shields = bar.shields();
-        if (gone || shields.total() <= 0f) {
-            this.writer.icon(new PaintedIcon(barWidth, BAR_HEIGHT, g2 -> paintBar(g2, barWidth, fraction, health, gone)));
-        } else {
-            int height = BAR_HEIGHT + STRIP_GAP + STRIP_HEIGHT;
-            this.writer.icon(new PaintedIcon(barWidth, height, g2 -> {
-                g2.translate(0, -(STRIP_GAP + STRIP_HEIGHT) / 2f);
-                paintBar(g2, barWidth, fraction, health, false);
+        // The strip's room is kept with no shield, so one coming or going moves nothing under the bar.
+        int height = BAR_HEIGHT + STRIP_GAP + STRIP_HEIGHT;
+        this.writer.icon(new PaintedIcon(barWidth, height, g2 -> {
+            g2.translate(0, -(STRIP_GAP + STRIP_HEIGHT) / 2f);
+            paintBar(g2, barWidth, fraction, health, gone);
+            if (!gone && shields.total() > 0f) {
                 g2.translate(0, (BAR_HEIGHT + 2 * STRIP_GAP + STRIP_HEIGHT) / 2f);
                 paintShieldStrip(g2, barWidth, shields, bar.maxHealth());
-            }));
-        }
+            }
+        }));
         this.writer.text("\t");
         bar.fate().ifPresent(fate -> this.writer.text(fate, GONE_COLOR));
         if (gone) {
