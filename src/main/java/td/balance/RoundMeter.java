@@ -109,7 +109,7 @@ final class RoundMeter {
                       int bonus, double need) {
 
         static RoundPower of(LevelDefinition level, int round, Bench bench, DefencePricer.Ground ground) {
-            int last = level.paths().getFirst().waves().size() - 1;
+            int last = level.rounds().size() - 1;
             float hits = 1f + (LAST_HIT_SCALE - 1f) * round / Math.max(1, last);
             DoubleFunction<ProbeRig.Loadout> mixAt = scale -> bench.mix().scaledBy(scale).hitting(hits);
             List<LanePower> lanes = new ArrayList<>();
@@ -120,7 +120,7 @@ final class RoundMeter {
                 double work = passage.empty() ? 0 : bench.shotsFor(scale) * seconds(passage);
                 int pays = passage.empty() || Double.isInfinite(scale) ? 0
                         : PowerBench.run(alone, mixAt.apply(scale * PAY_HEADROOM), DamageMix.none(), PAY_SEED).credits();
-                lanes.add(new LanePower(level.paths().get(lane).waves().get(round).enemies(),
+                lanes.add(new LanePower(level.rounds().get(round).lane(lane),
                         work / bench.workAWalker(), pays));
             }
             double walkers = lanes.stream().mapToDouble(LanePower::walkers).sum();
@@ -134,7 +134,7 @@ final class RoundMeter {
             }
             int bounty = Double.isInfinite(mix) ? 0
                     : PowerBench.run(whole, mixAt.apply(mix * PAY_HEADROOM), DamageMix.none(), PAY_SEED).credits();
-            int bonus = level.paths().stream().mapToInt(path -> path.waves().get(round).clearBonus()).sum();
+            int bonus = level.rounds().get(round).clearBonus();
             return new RoundPower(round + 1, lanes, walkers, answers, bounty, bonus, ground.cost(lanes));
         }
     }

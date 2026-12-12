@@ -5,7 +5,7 @@ import td.fixtures.FakeGameHost;
 import td.fixtures.LevelFixtures;
 import td.level.LevelDefinition;
 import td.wave.PathDefinition;
-import td.wave.WaveDefinition;
+import td.wave.RoundDefinition;
 
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -22,8 +22,8 @@ class EngineThreadingTest {
 
     // Carries a real wave, unlike the shared level fixture.
     private static LevelDefinition level(String name, int width, int height) {
-        return LevelDefinition.of(name, width, height, List.of(
-                PathDefinition.of(LevelFixtures.STRAIGHT_PATH, List.of(new WaveDefinition("3 walker")))));
+        return LevelDefinition.of(name, width, height, List.of(PathDefinition.of(LevelFixtures.STRAIGHT_PATH)),
+                List.of(RoundDefinition.of("3 walker")));
     }
 
     /** A level load replaces the state a running tick walks. */

@@ -4,11 +4,11 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class WaveDefinitionTest {
+class RoundDefinitionTest {
 
     @Test
     void aNegativeClearBonusIsRejected() {
-        assertThatThrownBy(() -> new WaveDefinition("walker").withClearBonus(-1))
+        assertThatThrownBy(() -> RoundDefinition.of("walker").withClearBonus(-1))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

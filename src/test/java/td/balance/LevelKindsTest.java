@@ -6,7 +6,7 @@ import td.fixtures.EnemyFixtures;
 import td.level.LevelDefinition;
 import td.path.Point;
 import td.wave.PathDefinition;
-import td.wave.WaveDefinition;
+import td.wave.RoundDefinition;
 
 import java.util.List;
 
@@ -19,7 +19,7 @@ class LevelKindsTest {
         EnemyDefinition sent = EnemyFixtures.simpleDefinition("sent");
         EnemyDefinition unsent = EnemyFixtures.simpleDefinition("unsent");
         LevelDefinition level = LevelDefinition.of("Kinds Test", 7, 5, List.of(PathDefinition.of(
-                        List.of(new Point(-1, 2), new Point(7, 2)), List.of(new WaveDefinition("sent")))))
+                        List.of(new Point(-1, 2), new Point(7, 2)))), List.of(RoundDefinition.of("sent")))
                 .withCustomEnemies(List.of(sent, unsent));
 
         List<String> probed = LevelKinds.probedKinds(level);

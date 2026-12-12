@@ -36,7 +36,7 @@ import td.path.PathColor;
 import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
 import td.wave.PathDefinition;
-import td.wave.WaveDefinition;
+import td.wave.RoundDefinition;
 
 import java.util.List;
 
@@ -167,21 +167,7 @@ final class LastHourLevel {
     private static final PathDefinition GLASS_PATH = PathDefinition.smoothed(
                     List.of(
                             new Point(-1, 1), new Point(7, 1), new Point(7, 5),
-                            new Point(5, 7), new Point(2, 9), new Point(2, 15)),
-                    List.of(
-                            new WaveDefinition("swarm 8 sandling e 4 walker"),
-                            new WaveDefinition("column 4 knight e swarm 8 sandling"),
-                            new WaveDefinition("timekeeper column 5 walker e swarm 8 sandling").withClearBonus(15),
-                            new WaveDefinition("soldier (glassSentinel e column 6 walker)").withClearBonus(30),
-                            new WaveDefinition("soldier (swarm 12 sandling e timekeeper 4 runner)"),
-                            new WaveDefinition("soldier (timekeeper 2 glassSentinel e column 6 knight)"),
-                            new WaveDefinition("veteran (swarm 12 sandling e swarm 12 sandling)").withClearBonus(40),
-                            new WaveDefinition("veteran (shielded glassSentinel glassSentinel timekeeper e 3 runner)").withClearBonus(75),
-                            new WaveDefinition("veteran (elite timekeeper column 6 walker e swarm 12 sandling)").withClearBonus(60),
-                            new WaveDefinition("veteran (drip 6 courier e 2 timekeeper 2 glassSentinel)").withClearBonus(100),
-                            new WaveDefinition("veteran (swarm 12 sandling e elite timekeeper column 6 knight)").withClearBonus(95),
-                            new WaveDefinition("veteran (6 e elite timekeeper swarm 12 sandling e 2 elite glassSentinel)")),
-                    SMOOTHING)
+                            new Point(5, 7), new Point(2, 9), new Point(2, 15)), SMOOTHING)
             .withColor(GLASS_COLOR);
 
     /** Into the glass from the top, crossing the glass lane at the waist and out to the left. */
@@ -189,21 +175,7 @@ final class LastHourLevel {
     private static final PathDefinition SAND_PATH = PathDefinition.smoothed(
                     List.of(
                             new Point(2, -1), new Point(2, 5), new Point(5, 7),
-                            new Point(7, 9), new Point(7, 13), new Point(-1, 13)),
-                    List.of(
-                            new WaveDefinition("6 walker e swarm 6 sandling"),
-                            new WaveDefinition("glassSentinel e 4 walker"),
-                            new WaveDefinition("swarm 10 sandling e 2 runner"),
-                            new WaveDefinition("soldier (timekeeper column 4 walker)"),
-                            new WaveDefinition("soldier (3 glassSentinel e swarm 8 sandling)"),
-                            new WaveDefinition("soldier (drip 4 courier e swarm 12 sandling)"),
-                            new WaveDefinition("veteran (timekeeper column 6 walker e glassSentinel)"),
-                            new WaveDefinition("veteran (timekeeper column 6 knight)"),
-                            new WaveDefinition("veteran (swarm 12 sandling e 2 glassSentinel)"),
-                            new WaveDefinition("veteran (elite glassSentinel e swarm 12 sandling)"),
-                            new WaveDefinition("veteran (elite glassSentinel 2 glassSentinel e timekeeper swarm 12 sandling)"),
-                            new WaveDefinition("veteran (8 e swarm 12 sandling e elite timekeeper 4 knight)")),
-                    SMOOTHING)
+                            new Point(7, 9), new Point(7, 13), new Point(-1, 13)), SMOOTHING)
             .withColor(SAND_COLOR);
 
     /** Out of the waist itself, a short loop round the left of the glass and back across it. */
@@ -211,25 +183,76 @@ final class LastHourLevel {
     private static final PathDefinition DUSK_PATH = PathDefinition.smoothed(
                     List.of(
                             new Point(9, 5), new Point(2, 5), new Point(0, 7),
-                            new Point(2, 9), new Point(9, 9)),
-                    List.of(
-                            new WaveDefinition("3 sandling"),
-                            new WaveDefinition("swarm 6 sandling"),
-                            new WaveDefinition("sandReaver"),
-                            new WaveDefinition("soldier (swarm 10 sandling e sandReaver)"),
-                            new WaveDefinition("soldier (2 sandReaver)"),
-                            new WaveDefinition("soldier (timekeeper swarm 10 sandling e sandReaver)"),
-                            new WaveDefinition("veteran (soldier sandReaver e swarm 10 sandling)"),
-                            new WaveDefinition("veteran (soldier sandReaver timekeeper)"),
-                            new WaveDefinition("veteran (2 sandReaver e swarm 12 sandling)"),
-                            new WaveDefinition("veteran (timekeeper column 4 knight)"),
-                            new WaveDefinition("veteran (elite sandReaver e swarm 12 sandling)"),
-                            new WaveDefinition("keeperOfHours e 2 elite timekeeper")),
-                    SMOOTHING)
+                            new Point(2, 9), new Point(9, 9)), SMOOTHING)
             .withColor(DUSK_COLOR);
 
+    /** One wave script per lane, in path order: dusk, glass, sand. Each round is headed by its number. */
+    private static final List<RoundDefinition> ROUNDS = List.of(
+            // 1 - opening: the starting credits are to be sized to it; the level is not yet retuned on the team
+            //     yardstick (TODO.md)
+            RoundDefinition.of(
+                    "3 sandling",
+                    "swarm 8 sandling e 4 walker",
+                    "6 walker e swarm 6 sandling"),
+            // 2
+            RoundDefinition.of(
+                    "swarm 6 sandling",
+                    "column 4 knight e swarm 8 sandling",
+                    "glassSentinel e 4 walker"),
+            // 3
+            RoundDefinition.of(
+                    "sandReaver",
+                    "timekeeper column 5 walker e swarm 8 sandling",
+                    "swarm 10 sandling e 2 runner").withClearBonus(15),
+            // 4 - gate: Soldiers on three lanes
+            RoundDefinition.of(
+                    "soldier (swarm 10 sandling e sandReaver)",
+                    "soldier (glassSentinel e column 6 walker)",
+                    "soldier (timekeeper column 4 walker)").withClearBonus(30),
+            // 5
+            RoundDefinition.of(
+                    "soldier (2 sandReaver)",
+                    "soldier (swarm 12 sandling e timekeeper 4 runner)",
+                    "soldier (3 glassSentinel e swarm 8 sandling)"),
+            // 6
+            RoundDefinition.of(
+                    "soldier (timekeeper swarm 10 sandling e sandReaver)",
+                    "soldier (timekeeper 2 glassSentinel e column 6 knight)",
+                    "soldier (drip 4 courier e swarm 12 sandling)"),
+            // 7
+            RoundDefinition.of(
+                    "veteran (soldier sandReaver e swarm 10 sandling)",
+                    "veteran (swarm 12 sandling e swarm 12 sandling)",
+                    "veteran (timekeeper column 6 walker e glassSentinel)").withClearBonus(40),
+            // 8 - gate: Timekeepers on every lane
+            RoundDefinition.of(
+                    "veteran (soldier sandReaver timekeeper)",
+                    "veteran (shielded glassSentinel glassSentinel timekeeper e 3 runner)",
+                    "veteran (timekeeper column 6 knight)").withClearBonus(75),
+            // 9
+            RoundDefinition.of(
+                    "veteran (2 sandReaver e swarm 12 sandling)",
+                    "veteran (elite timekeeper column 6 walker e swarm 12 sandling)",
+                    "veteran (swarm 12 sandling e 2 glassSentinel)").withClearBonus(60),
+            // 10
+            RoundDefinition.of(
+                    "veteran (timekeeper column 4 knight)",
+                    "veteran (drip 6 courier e 2 timekeeper 2 glassSentinel)",
+                    "veteran (elite glassSentinel e swarm 12 sandling)").withClearBonus(100),
+            // 11 - gate: an Elite on every lane
+            RoundDefinition.of(
+                    "veteran (elite sandReaver e swarm 12 sandling)",
+                    "veteran (swarm 12 sandling e elite timekeeper column 6 knight)",
+                    "veteran (elite glassSentinel 2 glassSentinel e timekeeper swarm 12 sandling)").withClearBonus(95),
+            // 12 - gate and boss: the Keeper of Hours down the dusk lane; its Rewind turns every other enemy back,
+            //     killed ones included, and from its last third every lane runs the other way
+            RoundDefinition.of(
+                    "keeperOfHours e 2 elite timekeeper",
+                    "veteran (6 e elite timekeeper swarm 12 sandling e 2 elite glassSentinel)",
+                    "veteran (8 e swarm 12 sandling e elite timekeeper 4 knight)"));
+
     static final LevelDefinition DEFINITION = LevelDefinition
-            .of(LEVEL_NAME, 9, 15, List.of(DUSK_PATH, GLASS_PATH, SAND_PATH))
+            .of(LEVEL_NAME, 9, 15, List.of(DUSK_PATH, GLASS_PATH, SAND_PATH), ROUNDS)
             .withDescription(LEVEL_DESCRIPTION)
             .withStartingCredits(STARTING_CREDITS)
             .withStartingLives(STARTING_LIVES)

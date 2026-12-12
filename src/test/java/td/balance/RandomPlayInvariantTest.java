@@ -22,8 +22,7 @@ import td.enemy.SplitAction;
 import td.enemy.SquadAction;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
-import td.wave.PathDefinition;
-import td.wave.WaveDefinition;
+import td.wave.RoundDefinition;
 import td.wave.WaveScript;
 
 import java.util.ArrayDeque;
@@ -84,9 +83,9 @@ class RandomPlayInvariantTest {
         level.customEnemies().forEach(catalog::register);
         level.customRankedEnemies().forEach(catalog::register);
         Deque<EnemyDefinition> open = new ArrayDeque<>();
-        for (PathDefinition path : level.paths()) {
-            for (WaveDefinition wave : path.waves()) {
-                open.addAll(WaveScript.parse(wave.enemies(), catalog).enemySet());
+        for (RoundDefinition round : level.rounds()) {
+            for (String script : round.lanes()) {
+                open.addAll(WaveScript.parse(script, catalog).enemySet());
             }
         }
         Set<String> seen = new HashSet<>();

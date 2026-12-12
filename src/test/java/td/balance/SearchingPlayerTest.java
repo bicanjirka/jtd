@@ -6,7 +6,7 @@ import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
 import td.tower.TowerFactory;
 import td.wave.PathDefinition;
-import td.wave.WaveDefinition;
+import td.wave.RoundDefinition;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -72,8 +72,8 @@ class SearchingPlayerTest {
     @Test
     void itBuildsUntilTheRoundIsHeldAndNeverWhatItMayNot() {
         BoardSurvey survey = BoardSurvey.of(LevelDefinition.of("One Round", 16, 11, List.of(
-                        PathDefinition.smoothed(List.of(new Point(-1, 5), new Point(16, 5)),
-                                List.of(new WaveDefinition("walker")), CornerSmoothing.arc(0.4, 10))))
+                        PathDefinition.smoothed(List.of(new Point(-1, 5), new Point(16, 5)), CornerSmoothing.arc(0.4, 10))),
+                        List.of(RoundDefinition.of("walker")))
                 .withStartingCredits(200)
                 .withStartingLives(3));
         SearchingPlayer.Limits limits = new SearchingPlayer.Limits(EnumSet.of(TowerFactory.Type.SNIPER), Set.of(), 0);

@@ -24,7 +24,7 @@ import td.path.PathColor;
 import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
 import td.wave.PathDefinition;
-import td.wave.WaveDefinition;
+import td.wave.RoundDefinition;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -104,21 +104,7 @@ final class StormRidgeLevel {
     private static final PathDefinition THUNDER_ROAD = PathDefinition.smoothed(
                     List.of(
                             new Point(-1, 2), new Point(13, 2), new Point(13, 5), new Point(2, 5),
-                            new Point(2, 8), new Point(16, 8)),
-                    List.of(
-                            new WaveDefinition("6 raincloud e 4 walker"),
-                            new WaveDefinition("column 4 knight e 2 raincloud e 4 walker"),
-                            new WaveDefinition("gale column 5 walker 2 e gale column 5 walker"),
-                            new WaveDefinition("soldier (3 raincloud e relay e 3 raincloud)"),
-                            new WaveDefinition("soldier (gale column 6 knight e 4 raincloud e yeti)"),
-                            new WaveDefinition("soldier (jamming raincloud 4 raincloud e gale column 6 walker)"),
-                            new WaveDefinition("veteran (2 yeti e gale column 6 knight e 3 raincloud)").withClearBonus(15),
-                            new WaveDefinition("w30 veteran (healing raincloud 4 raincloud e gale column 6 walker)"),
-                            new WaveDefinition("veteran (juggernaut gale e column 6 knight e 4 raincloud e relay)"),
-                            new WaveDefinition("veteran (elite huge raincloud 3 raincloud e 2 gale column 8 knight)"),
-                            new WaveDefinition("veteran (elite gale column 8 knight e elite jamming raincloud 4 raincloud e golem)"),
-                            new WaveDefinition("veteran (thunder e column 6 knight e elite gale e 4 raincloud)")),
-                    SMOOTHING)
+                            new Point(2, 8), new Point(16, 8)), SMOOTHING)
             .withColor(THUNDER_COLOR);
 
     /** The short lane, cutting the road twice: where the quick half of the storm strikes. */
@@ -126,25 +112,64 @@ final class StormRidgeLevel {
     private static final PathDefinition LIGHTNING_LANE = PathDefinition.smoothed(
                     List.of(
                             new Point(12, -1), new Point(12, 2), new Point(9, 10), new Point(7, 10),
-                            new Point(3, 2), new Point(3, -1)),
-                    List.of(
-                            new WaveDefinition("2 runner e swarm 6 raindrop"),
-                            new WaveDefinition("drip 3 courier e 4 runner e skirmisher"),
-                            new WaveDefinition("soldier (swarm 8 raindrop e gale 4 runner e skirmisher)"),
-                            new WaveDefinition("soldier (drip 4 courier e raincloud e 3 runner)"),
-                            new WaveDefinition("soldier (line 4 skirmisher e swarm 10 raindrop e 2 runner)"),
-                            new WaveDefinition("veteran (gale 4 runner e drip 3 courier)"),
-                            new WaveDefinition("veteran (swarm 12 raindrop e gale e swarm 12 raindrop e 3 runner)"),
-                            new WaveDefinition("veteran (line 3 skirmisher e 2 raincloud e drip 4 courier)"),
-                            new WaveDefinition("veteran (gale 4 runner e gale 4 agile1 runner)"),
-                            new WaveDefinition("veteran (drip 5 courier e swarm 12 raindrop e line 3 skirmisher)"),
-                            new WaveDefinition("veteran (elite runner e gale 4 courier e swarm 12 mite e line 3 skirmisher)"),
-                            new WaveDefinition("veteran (24 e lightning e swarm 10 raindrop)")),
-                    SMOOTHING)
+                            new Point(3, 2), new Point(3, -1)), SMOOTHING)
             .withColor(LIGHTNING_COLOR);
 
+    /** One wave script per lane, in path order: thunder, lightning. Each round is headed by its number. */
+    private static final List<RoundDefinition> ROUNDS = List.of(
+            // 1 - opening: the starting credits are to be sized to it; the level is not yet retuned on the team
+            //     yardstick (TODO.md)
+            RoundDefinition.of(
+                    "6 raincloud e 4 walker",
+                    "2 runner e swarm 6 raindrop"),
+            // 2
+            RoundDefinition.of(
+                    "column 4 knight e 2 raincloud e 4 walker",
+                    "drip 3 courier e 4 runner e skirmisher"),
+            // 3
+            RoundDefinition.of(
+                    "gale column 5 walker 2 e gale column 5 walker",
+                    "soldier (swarm 8 raindrop e gale 4 runner e skirmisher)"),
+            // 4
+            RoundDefinition.of(
+                    "soldier (3 raincloud e relay e 3 raincloud)",
+                    "soldier (drip 4 courier e raincloud e 3 runner)"),
+            // 5
+            RoundDefinition.of(
+                    "soldier (gale column 6 knight e 4 raincloud e yeti)",
+                    "soldier (line 4 skirmisher e swarm 10 raindrop e 2 runner)"),
+            // 6 - gate: the first jamming Raincloud
+            RoundDefinition.of(
+                    "soldier (jamming raincloud 4 raincloud e gale column 6 walker)",
+                    "veteran (gale 4 runner e drip 3 courier)"),
+            // 7
+            RoundDefinition.of(
+                    "veteran (2 yeti e gale column 6 knight e 3 raincloud)",
+                    "veteran (swarm 12 raindrop e gale e swarm 12 raindrop e 3 runner)").withClearBonus(15),
+            // 8 - gate: a healing cloud over a column
+            RoundDefinition.of(
+                    "w30 veteran (healing raincloud 4 raincloud e gale column 6 walker)",
+                    "veteran (line 3 skirmisher e 2 raincloud e drip 4 courier)"),
+            // 9
+            RoundDefinition.of(
+                    "veteran (juggernaut gale e column 6 knight e 4 raincloud e relay)",
+                    "veteran (gale 4 runner e gale 4 agile1 runner)"),
+            // 10 - gate: an Elite cloud and Gale-pushed Knights
+            RoundDefinition.of(
+                    "veteran (elite huge raincloud 3 raincloud e 2 gale column 8 knight)",
+                    "veteran (drip 5 courier e swarm 12 raindrop e line 3 skirmisher)"),
+            // 11
+            RoundDefinition.of(
+                    "veteran (elite gale column 8 knight e elite jamming raincloud 4 raincloud e golem)",
+                    "veteran (elite runner e gale 4 courier e swarm 12 mite e line 3 skirmisher)"),
+            // 12 - gate and boss: the twins, Thunder down the road and Lightning down the lane; the survivor calls the
+            //     fallen one back unless it falls soon after, so they must fall close together
+            RoundDefinition.of(
+                    "veteran (thunder e column 6 knight e elite gale e 4 raincloud)",
+                    "veteran (24 e lightning e swarm 10 raindrop)"));
+
     static final LevelDefinition DEFINITION = LevelDefinition
-            .of(LEVEL_NAME, 16, 11, List.of(THUNDER_ROAD, LIGHTNING_LANE))
+            .of(LEVEL_NAME, 16, 11, List.of(THUNDER_ROAD, LIGHTNING_LANE), ROUNDS)
             .withDescription(LEVEL_DESCRIPTION)
             .withStartingCredits(STARTING_CREDITS)
             .withStartingLives(STARTING_LIVES)

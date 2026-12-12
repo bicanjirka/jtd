@@ -194,6 +194,8 @@ stand at 1.3 to 2.6 early and 2.4 to 7.3 late (`TODO.md`, "The late game is over
 
 ### The gates
 
+Each level's `ROUNDS` table notes its gates and boss rounds above them; a change to this table changes those notes.
+
 | Level | Gates (round: what it checks) |
 | --- | --- |
 | Iron Crossing | 5: the first Veteran on the long lane · 10: armor and plating · 13: an Elite Magma under a commander, with Templars: magic resist · 15: the Colossus |

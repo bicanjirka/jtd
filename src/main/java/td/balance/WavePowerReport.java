@@ -76,7 +76,7 @@ public final class WavePowerReport {
                 continue;
             }
             Ground ground = Ground.of(level, yardstick);
-            int rounds = level.paths().getFirst().waves().size();
+            int rounds = level.rounds().size();
             List<RoundPower> powers = IntStream.range(0, rounds).parallel()
                     .mapToObj(round -> RoundPower.of(level, round, bench, ground)).toList();
             List<List<String>> rows = RoundJudge.standings(level.startingCredits(), level.paths().size(), powers).stream()

@@ -63,7 +63,7 @@ public final class BossCheck {
             if (boss.isEmpty() || !level.name().toLowerCase(Locale.ROOT).contains(named)) {
                 continue;
             }
-            BossTrial.Place place = new BossTrial.Place(level, round.orElse(level.paths().getFirst().waves().size()),
+            BossTrial.Place place = new BossTrial.Place(level, round.orElse(level.rounds().size()),
                     lane.orElseGet(() -> longestLane(level)));
             Optional<GameSave> before = before(place);
             if (before.isEmpty()) {
@@ -130,7 +130,7 @@ public final class BossCheck {
         Optional<GameSave> game = Optional.empty();
         Optional<GameSave> before = Optional.empty();
         int leaks = 0;
-        for (int round = 1; round <= level.paths().getFirst().waves().size(); round++) {
+        for (int round = 1; round <= level.rounds().size(); round++) {
             int now = round;
             if (now == place.round()) {
                 before = game;

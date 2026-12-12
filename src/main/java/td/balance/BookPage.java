@@ -176,7 +176,7 @@ public final class BookPage {
         fields.put("credits", Json.number(level.startingCredits()));
         fields.put("lives", Json.number(level.startingLives()));
         fields.put("lanes", Json.number(level.paths().size()));
-        fields.put("rounds", Json.number(level.paths().getFirst().waves().size()));
+        fields.put("rounds", Json.number(level.rounds().size()));
         return Json.object(fields);
     }
 

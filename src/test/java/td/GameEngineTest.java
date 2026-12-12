@@ -90,11 +90,11 @@ import td.tower.upgrade.UpgradeTree;
 import td.util.GameStartupException;
 import td.util.RandomSource;
 import td.wave.PathDefinition;
+import td.wave.RoundDefinition;
 import td.wave.RoundPay;
 import td.wave.RoundSummary;
 import td.wave.ShortcutDefinition;
 import td.wave.SpawnShape;
-import td.wave.WaveDefinition;
 import td.wave.WaveProgress;
 import td.world.GameWorld;
 import td.world.LoadedLevel;
@@ -134,7 +134,7 @@ class GameEngineTest {
     }
 
     private static EnemyMob spawnOnly(GameEngine engine, EnemyDefinition definition) {
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition(definition.id())), 100)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of(definition.id())), 100)
                 .withCustomEnemies(List.of(definition)));
         engine.nextWave();
         return engine.getGameWorld().enemies().getEnemies()[0];
@@ -181,7 +181,7 @@ class GameEngineTest {
         GameEngine engine = FakeGameHost.newBoundEngine();
         EnemyDefinition jammer = EnemyDefinition.of("jam", "Jam", 100, 1, 0f, BodyArchetype.SQUARE)
                 .withDisruption(new DisruptionAura(31.25f, 0.3f, 0.2f));
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("jam")), 1000)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("jam")), 1000)
                 .withCustomEnemies(List.of(jammer)));
         engine.startPlacing(TowerFactory.Type.BEACON, BeaconTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
@@ -207,7 +207,7 @@ class GameEngineTest {
         GameEngine engine = FakeGameHost.newBoundEngine(() -> 0.0);
         EnemyDefinition nimble = EnemyDefinition.of("nimble", "Nimble", 1_000_000, 1, 0f, BodyArchetype.CIRCLE)
                 .withAgility(50f);
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("nimble")), 100_000)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("nimble")), 100_000)
                 .withCustomEnemies(List.of(nimble)));
         engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
         engine.startPlacing(type, 0f);
@@ -234,7 +234,7 @@ class GameEngineTest {
     void aSingleTargetTowerShootsATauntingEnemyOverThePlainOneItWouldPick() {
         GameEngine engine = FakeGameHost.newBoundEngine(() -> 0.0);
         EnemyDefinition dummy = EnemyDefinition.of("dummy", "Dummy", 1_000_000, 1, 1.28f, BodyArchetype.CIRCLE);
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("dummy taunting dummy")), 100_000)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("dummy taunting dummy")), 100_000)
                 .withCustomEnemies(List.of(dummy)));
         engine.nextWave();
         int t = 1;
@@ -265,7 +265,7 @@ class GameEngineTest {
         GameEngine engine = FakeGameHost.newBoundEngine();
         EnemyDefinition jammer = EnemyDefinition.of("jam", "Jam", 100, 1, 0f, BodyArchetype.SQUARE)
                 .withDisruption(new DisruptionAura(31.25f, 0.3f, 0.2f));
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("jam")), 1000)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("jam")), 1000)
                 .withCustomEnemies(List.of(jammer)));
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
@@ -287,7 +287,7 @@ class GameEngineTest {
         GameEngine engine = FakeGameHost.newBoundEngine();
         EnemyDefinition jammer = EnemyDefinition.of("jam", "Jam", 100, 1, 0f, BodyArchetype.SQUARE)
                 .withDisruption(new DisruptionAura(31.25f, 0.3f, 0.6f));
-        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("jam")), 1000)
+        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(RoundDefinition.of("jam")), 1000)
                 .withCustomEnemies(List.of(jammer)));
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(7), BoardFixtures.cellCenter(5));
@@ -309,7 +309,7 @@ class GameEngineTest {
         GameEngine engine = FakeGameHost.newBoundEngine();
         EnemyDefinition jammer = EnemyDefinition.of("jam", "Jam", 100, 1, 0f, BodyArchetype.SQUARE)
                 .withDisruption(new DisruptionAura(31.25f, 0.3f, 0.6f));
-        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("jam")), 1000)
+        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(RoundDefinition.of("jam")), 1000)
                 .withCustomEnemies(List.of(jammer)));
         engine.startPlacing(TowerFactory.Type.OBELISK, ObeliskTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(5), BoardFixtures.cellCenter(5));
@@ -450,7 +450,7 @@ class GameEngineTest {
     @Test
     void loadingALevelReplacesEveryPartOfTheWorldInOneVisibleStep() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));
         engine.nextWave();
 
         engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(), 50));
@@ -466,7 +466,7 @@ class GameEngineTest {
     @Test
     void damageThatLandsIsTalliedByType() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));
         engine.nextWave();
         EnemyMob enemy = engine.getGameWorld().enemies().getEnemies()[0];
 
@@ -482,7 +482,7 @@ class GameEngineTest {
         EnemyDefinition adapter = EnemyFixtures.simpleDefinition("adapter").withHealthAndPrice(100_000, 1)
                 .withIdentifiedTraits(List.of(IdentifiedTrait.anonymous(AdaptiveResist.againstDominant(50f))));
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("adapter")), 100)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("adapter")), 100)
                 .withCustomEnemies(List.of(adapter)));
         engine.nextWave();
         engine.getGameWorld().enemies().getEnemies()[0].doDamage(Damage.physical(10));
@@ -497,7 +497,7 @@ class GameEngineTest {
     @Test
     void loadingALevelStartsANewDamageTally() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));
         engine.nextWave();
         engine.getGameWorld().enemies().getEnemies()[0].doDamage(Damage.magic(10));
 
@@ -511,7 +511,7 @@ class GameEngineTest {
         EnemyDefinition tankySquare = EnemyDefinition.of("tankySquare", "Tanky Square", 100, 5, 1.28f,
                 BodyArchetype.SQUARE);
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("tankySquare")), 100)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("tankySquare")), 100)
                 .withCustomEnemies(List.of(tankySquare)));
 
         assertThat(engine.getGameWorld().getEnemyCatalog().ids()).contains("tankySquare");
@@ -523,8 +523,8 @@ class GameEngineTest {
     void waveProgressReportsAnIndexAndCountThatBelongToTheSameLevel() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(
-                new WaveDefinition("walker"),
-                new WaveDefinition("knight")), 100));
+                RoundDefinition.of("walker"),
+                RoundDefinition.of("knight")), 100));
 
         engine.nextWave();
 
@@ -540,8 +540,8 @@ class GameEngineTest {
     void waveProgressNamesEachRoundsHighestRankCountingASlotThatOutranksItsWave() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(
-                new WaveDefinition("walker e elite walker"),
-                new WaveDefinition("soldier (knight)")), 100));
+                RoundDefinition.of("walker e elite walker"),
+                RoundDefinition.of("soldier (knight)")), 100));
 
         WaveProgress progress = engine.waveProgress();
 
@@ -551,7 +551,7 @@ class GameEngineTest {
     @Test
     void aRoundSendingAUniqueEnemyIsABossRoundWhateverItsDefaultRank() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("warlord e elite rabble")), 100)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("warlord e elite rabble")), 100)
                 .withCustomRankedEnemies(List.of(RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord"), 10),
                         RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("rabble"),
                                 RankGrowth.stepped(200, 300, 400, 500).paying(1, 1, 1, 1)).build())));
@@ -564,8 +564,8 @@ class GameEngineTest {
     @Test
     void aRoundAnEnemyEscapedIsMarkedLeakedOnceItIsOver() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker"),
-                new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker"),
+                RoundDefinition.of("walker")), 100));
 
         engine.nextWave();
         tickUntilWaveCleared(engine);
@@ -575,47 +575,43 @@ class GameEngineTest {
     }
 
     @Test
-    void aRoundClearedWithNoLeakPaysEveryPathsClearBonusAsCreditsAndScore() {
-        GameEngine plain = clearedFirstRound(List.of(new WaveDefinition("weakling")),
-                List.of(new WaveDefinition("weakling")));
-        GameEngine rewarded = clearedFirstRound(List.of(new WaveDefinition("weakling").withClearBonus(3)),
-                List.of(new WaveDefinition("weakling").withClearBonus(4)));
+    void aRoundClearedWithNoLeakOnAnyPathPaysItsClearBonusAsCreditsAndScore() {
+        GameEngine plain = clearedFirstRound(RoundDefinition.of("weakling", "weakling"));
+        GameEngine rewarded = clearedFirstRound(RoundDefinition.of("weakling", "weakling").withClearBonus(7));
 
         EconomyLedger paid = rewarded.getGameWorld().economy();
         EconomyLedger unpaid = plain.getGameWorld().economy();
 
-        assertThat(paid.getCredits() - unpaid.getCredits()).isEqualTo(3 + 4);
-        assertThat(paid.getScore() - unpaid.getScore()).isEqualTo(3 + 4);
+        assertThat(paid.getCredits() - unpaid.getCredits()).isEqualTo(7);
+        assertThat(paid.getScore() - unpaid.getScore()).isEqualTo(7);
     }
 
     @Test
     void aRoundReportsWhatItsEnemiesOnEveryPathPayAndWhatItOffersBeforeItStarts() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.twoPathLevelWith(
-                List.of(new WaveDefinition("weakling").withClearBonus(3), new WaveDefinition("e")),
-                List.of(new WaveDefinition("2 weakling").withClearBonus(4), new WaveDefinition("e")))
+                List.of(RoundDefinition.of("weakling", "2 weakling").withClearBonus(7), RoundDefinition.of("e", "e")))
                 .withCustomEnemies(List.of(WEAKLING)));
 
         RoundPay pay = engine.waveProgress().rounds().getFirst().pay();
         engine.nextWave();
 
         int spawned = Arrays.stream(engine.getGameWorld().enemies().getEnemies()).mapToInt(EnemyMob::getBounty).sum();
-        assertThat(pay).isEqualTo(new RoundPay(spawned, 3 + 4, 0));
+        assertThat(pay).isEqualTo(new RoundPay(spawned, 7, 0));
     }
 
     @Test
     void aRoundReportsTheClearBonusItPaid() {
-        GameEngine engine = clearedFirstRound(List.of(new WaveDefinition("weakling").withClearBonus(3)),
-                List.of(new WaveDefinition("weakling").withClearBonus(4)));
+        GameEngine engine = clearedFirstRound(RoundDefinition.of("weakling", "weakling").withClearBonus(7));
 
-        assertThat(engine.waveProgress().rounds()).extracting(RoundSummary::bonusPaid).containsExactly(3 + 4);
+        assertThat(engine.waveProgress().rounds()).extracting(RoundSummary::bonusPaid).containsExactly(7);
     }
 
     @Test
     void aRoundAnEnemyEscapedReportsNoClearBonusPaid() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker").withClearBonus(5),
-                new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker").withClearBonus(5),
+                RoundDefinition.of("walker")), 100));
 
         engine.nextWave();
         tickUntilWaveCleared(engine);
@@ -626,8 +622,8 @@ class GameEngineTest {
     @Test
     void aRoundAnEnemyEscapedPaysNoClearBonus() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker").withClearBonus(5),
-                new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker").withClearBonus(5),
+                RoundDefinition.of("walker")), 100));
 
         engine.nextWave();
         tickUntilWaveCleared(engine);
@@ -639,8 +635,8 @@ class GameEngineTest {
     @Test
     void aDebugSkippedRoundPaysNoClearBonus() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker").withClearBonus(5),
-                new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker").withClearBonus(5),
+                RoundDefinition.of("walker")), 100));
         engine.nextWave();
 
         engine.requestSkipWave();
@@ -649,10 +645,10 @@ class GameEngineTest {
         assertThat(engine.getGameWorld().economy().getCredits()).isEqualTo(100);
     }
 
-    /** An engine whose first round, one wave per path, every enemy killed, has just cleared. */
-    private static GameEngine clearedFirstRound(List<WaveDefinition> wavesA, List<WaveDefinition> wavesB) {
+    /** An engine whose only round, on two paths, every enemy killed, has just cleared. */
+    private static GameEngine clearedFirstRound(RoundDefinition round) {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.twoPathLevelWith(wavesA, wavesB).withCustomEnemies(List.of(WEAKLING)));
+        engine.loadLevel(LevelFixtures.twoPathLevelWith(List.of(round)).withCustomEnemies(List.of(WEAKLING)));
         DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
         engine.nextWave();
         dev.killAll();
@@ -665,8 +661,8 @@ class GameEngineTest {
     @Test
     void loadingALevelForgetsWhichRoundsLeaked() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        LevelDefinition level = LevelFixtures.levelWith(List.of(new WaveDefinition("walker"),
-                new WaveDefinition("walker")), 100);
+        LevelDefinition level = LevelFixtures.levelWith(List.of(RoundDefinition.of("walker"),
+                RoundDefinition.of("walker")), 100);
         engine.loadLevel(level);
         engine.nextWave();
         tickUntilWaveCleared(engine);
@@ -680,7 +676,7 @@ class GameEngineTest {
     @Test
     void waveProgressOnTheLastWaveOffersNoNextWave() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));
 
         engine.nextWave();
 
@@ -694,8 +690,8 @@ class GameEngineTest {
     void waveProgressSurvivesALevelWithFewerWavesThanTheOneBeforeIt() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(
-                new WaveDefinition("walker"),
-                new WaveDefinition("knight")), 100));
+                RoundDefinition.of("walker"),
+                RoundDefinition.of("knight")), 100));
         engine.nextWave();
 
         engine.getGameWorld().installLevel(engine.getGameWorld().level().withCatalog(
@@ -775,8 +771,8 @@ class GameEngineTest {
         GameEngine engine = FakeGameHost.newBoundEngine();
         // A second wave, so clearing the first means "next wave ready", not "won".
         engine.loadLevel(LevelFixtures.levelWith(
-                List.of(new WaveDefinition("weakling"),
-                        new WaveDefinition("weakling")), 100)
+                List.of(RoundDefinition.of("weakling"),
+                        RoundDefinition.of("weakling")), 100)
                 .withCustomEnemies(List.of(WEAKLING)));
 
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
@@ -819,8 +815,8 @@ class GameEngineTest {
         // A swarm of 3 must cost 3 kills to clear, not 1.
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(
-                List.of(new WaveDefinition("swarm 3 weakling"),
-                        new WaveDefinition("weakling")), 100)
+                List.of(RoundDefinition.of("swarm 3 weakling"),
+                        RoundDefinition.of("weakling")), 100)
                 .withCustomEnemies(List.of(WEAKLING)));
 
         engine.startPlacing(TowerFactory.Type.OBELISK, ObeliskTower.RANGE);
@@ -851,8 +847,8 @@ class GameEngineTest {
     void eachMemberOfALineAtFullHealthPaysAFullBounty() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(
-                List.of(new WaveDefinition("line 3 weakling"),
-                        new WaveDefinition("weakling")), 100)
+                List.of(RoundDefinition.of("line 3 weakling"),
+                        RoundDefinition.of("weakling")), 100)
                 .withCustomEnemies(List.of(WEAKLING)));
         engine.startPlacing(TowerFactory.Type.OBELISK, ObeliskTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
@@ -872,7 +868,7 @@ class GameEngineTest {
         EnemyDefinition mother = EnemyDefinition.of("mother", "Mother", 1, 7, 1.28f, BodyArchetype.CIRCLE)
                 .withAbilities(EnemyFixtures.definitionThatSpawns("mother", "child").abilities());
         EnemyDefinition child = EnemyDefinition.of("child", "Child", 1, 5, 1.28f, BodyArchetype.CIRCLE);
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("mother")), 100)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("mother")), 100)
                 .withCustomEnemies(List.of(mother, child)));
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
@@ -896,7 +892,7 @@ class GameEngineTest {
         GameEngine engine = FakeGameHost.newBoundEngine();
         RankedEnemy ladder = RankedEnemy.startingAt(EnemyDefinition.of("ladder", "Ladder", 1, 1, 1.28f,
                 BodyArchetype.CIRCLE), RankGrowth.stepped(1, 1, 1, 1).paying(2, 3, 4, 9)).build();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("boss ladder"), new WaveDefinition("e")), 100)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("boss ladder"), RoundDefinition.of("e")), 100)
                 .withCustomRankedEnemies(List.of(ladder)));
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
@@ -917,9 +913,7 @@ class GameEngineTest {
     @Test
     void startingARoundSpawnsBothPathsWavesInOneCall() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.twoPathLevelWith(
-                List.of(new WaveDefinition("walker")),
-                List.of(new WaveDefinition("2 walker"))));
+        engine.loadLevel(LevelFixtures.twoPathLevelWith(List.of(RoundDefinition.of("walker", "2 walker"))));
 
         assertThat(engine.nextWave()).isTrue();
 
@@ -931,8 +925,7 @@ class GameEngineTest {
         // Only path A's enemy is in range; the round must wait for path B's to leak.
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.twoPathLevelWith(
-                List.of(new WaveDefinition("walker"), new WaveDefinition("walker")),
-                List.of(new WaveDefinition("walker"), new WaveDefinition("walker"))));
+                List.of(RoundDefinition.of("walker", "walker"), RoundDefinition.of("walker", "walker"))));
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1)); // in range of path A's row (y=2) only
         engine.getGameWorld().playtestRules().setEnemyHealthPercent(50);
@@ -958,7 +951,7 @@ class GameEngineTest {
     @Test
     void buildabilityUnionsEveryPathNotJustTheFirst() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.twoPathLevelWith(List.of(), List.of()));
+        engine.loadLevel(LevelFixtures.twoPathLevelWith(List.of()));
 
         // Only path B's coverage makes this cell unbuildable.
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
@@ -971,8 +964,8 @@ class GameEngineTest {
     @Test
     void aCurvedPathBlocksBuildingOnACellOnlyItsCurveCoversAndLeavesFarCellsBuildable() {
         List<Point> corners = List.of(new Point(0, 1), new Point(6, 1), new Point(6, 7), new Point(12, 7));
-        LevelDefinition level = LevelDefinition.of("Curved", 14, 10, List.of(PathDefinition.smoothed(corners, List.of(),
-                CornerSmoothing.quadraticBezier(0.45, 12)))).withStartingCredits(100_000);
+        LevelDefinition level = LevelDefinition.of("Curved", 14, 10, List.of(PathDefinition.smoothed(corners,
+                CornerSmoothing.quadraticBezier(0.45, 12))), List.of()).withStartingCredits(100_000);
         Point curveOnly = aCellOnlyTheSmoothedCurveCovers(level);
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(level);
@@ -989,14 +982,13 @@ class GameEngineTest {
     }
 
     @Test
-    void aWaveThatDoesNotParseNamesItsLevelPathAndWave() {
-        List<Point> corners = List.of(new Point(0, 1), new Point(12, 1));
-        LevelDefinition level = LevelDefinition.of("Broken", 14, 10, List.of(PathDefinition.of(corners,
-                List.of(new WaveDefinition("walker"), new WaveDefinition("nonsense")))));
+    void aWaveThatDoesNotParseNamesItsLevelRoundAndLane() {
+        LevelDefinition level = LevelFixtures.twoPathLevelWith(
+                List.of(RoundDefinition.of("walker", "walker"), RoundDefinition.of("walker", "nonsense")));
         GameEngine engine = FakeGameHost.newBoundEngine();
 
         assertThatThrownBy(() -> engine.loadLevel(level)).isInstanceOf(GameStartupException.class)
-                .hasMessageStartingWith("Level 'Broken', path 1, wave 2: ");
+                .hasMessageStartingWith("Level '" + level.name() + "', round 2, lane 2: ");
     }
 
     /** A cell the level's smoothed curve covers and its raw corners do not. */
@@ -1016,8 +1008,8 @@ class GameEngineTest {
     void aMortarShellTravelsThenSplashesAnInRangeEnemyCreditingThePlayer() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(
-                List.of(new WaveDefinition("weakling"),
-                        new WaveDefinition("weakling")), 100)
+                List.of(RoundDefinition.of("weakling"),
+                        RoundDefinition.of("weakling")), 100)
                 .withCustomEnemies(List.of(WEAKLING)));
 
         engine.startPlacing(TowerFactory.Type.MORTAR, MortarTower.RANGE);
@@ -1039,7 +1031,7 @@ class GameEngineTest {
     @Test
     void enemyReachingTheEndOfThePathCostsALife() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));
         int initialLives = engine.getGameWorld().economy().getLives();
 
         engine.nextWave();
@@ -1073,7 +1065,7 @@ class GameEngineTest {
     @Test
     void aWavesEndReachesTheWaveClockOnTheTickThatSeesIt() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));
         engine.nextWave();
         for (EnemyMob enemy : engine.getGameWorld().enemies().getEnemies()) {
             enemy.doDamage(Damage.physical(1_000_000_000));
@@ -1122,7 +1114,7 @@ class GameEngineTest {
     @Test
     void everyTowerAnEnemyReachedEarnsItsBountyAsXpNotJustTheOneThatKilledIt() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("walker")), 1000));
+        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(RoundDefinition.of("walker")), 1000));
         Tower first = placeTower(engine, TowerFactory.Type.SNIPER, 1, 1);
         Tower second = placeTower(engine, TowerFactory.Type.SNIPER, 2, 3);
         engine.nextWave();
@@ -1138,7 +1130,7 @@ class GameEngineTest {
     @Test
     void aLeakedEnemyPaysTheSameXpAsAKilledOne() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("champion (walker)")), 1000)
+        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(RoundDefinition.of("champion (walker)")), 1000)
                 .withStartingLives(50));
         Tower tower = placeTower(engine, TowerFactory.Type.SNIPER, 1, 1);
         engine.nextWave();
@@ -1154,7 +1146,7 @@ class GameEngineTest {
     @Test
     void anEnemyAlreadyWalkingWhenTheTowerWasBuiltPaysItNoXp() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("champion (walker)")), 1000)
+        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(RoundDefinition.of("champion (walker)")), 1000)
                 .withStartingLives(50));
         engine.nextWave();
         engine.doTick(1);
@@ -1168,7 +1160,7 @@ class GameEngineTest {
     @Test
     void aBeaconEarnsAnEnemysXpOnceWhenTheTowersItBuffsEarnIt() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("walker")), 1000));
+        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(RoundDefinition.of("walker")), 1000));
         placeTower(engine, TowerFactory.Type.SNIPER, 1, 1);
         placeTower(engine, TowerFactory.Type.SNIPER, 2, 1);
         Tower beacon = placeTower(engine, TowerFactory.Type.BEACON, 1, 0);
@@ -1180,8 +1172,8 @@ class GameEngineTest {
         assertThat(beacon.experience().xp()).isEqualTo(bounty);
     }
 
-    private static final List<WaveDefinition> CHECKPOINT_WAVES = List.of(new WaveDefinition("6 walker"),
-            new WaveDefinition("elite (8 knight)"), new WaveDefinition("walker"));
+    private static final List<RoundDefinition> CHECKPOINT_WAVES = List.of(RoundDefinition.of("6 walker"),
+            RoundDefinition.of("elite (8 knight)"), RoundDefinition.of("walker"));
 
     /** An engine on its own luck, a few towers of every kind built and a wave played and cleared. */
     private static GameEngine engineAfterAWave(long seed) {
@@ -1291,15 +1283,15 @@ class GameEngineTest {
     }
 
     /** A lane out along row 0 and back along row 4, with a wall between the two that bars a shortcut down column 2. */
-    private static LevelDefinition walledLevelWith(List<WaveDefinition> waves) {
+    private static LevelDefinition walledLevelWith(List<RoundDefinition> rounds) {
         return LevelDefinition.of("Walled Level", 5, 5, List.of(PathDefinition.of(List.of(new Point(0, 0), new Point(4, 0),
-                        new Point(4, 4), new Point(0, 4)), waves)
-                .withShortcuts(List.of(new ShortcutDefinition(new Point(2, 0), new Point(2, 4))))));
+                        new Point(4, 4), new Point(0, 4)))
+                .withShortcuts(List.of(new ShortcutDefinition(new Point(2, 0), new Point(2, 4))))), rounds);
     }
 
     @Test
     void aFallenWallIsStillDownInALoadedGameAndUpAgainWhereItsWaveIsRestarted() {
-        LevelDefinition level = walledLevelWith(List.of(new WaveDefinition("weakling"), new WaveDefinition("weakling")))
+        LevelDefinition level = walledLevelWith(List.of(RoundDefinition.of("weakling"), RoundDefinition.of("weakling")))
                 .withCustomEnemies(List.of(WEAKLING));
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(level);
@@ -1327,7 +1319,7 @@ class GameEngineTest {
 
     @Test
     void aSaveHoldsNoLaneTurnedOverAndTheWaveSentAfterRunsForwardAsDoesThatWaveRestarted() {
-        LevelDefinition level = walledLevelWith(List.of(new WaveDefinition("weakling"), new WaveDefinition("weakling")))
+        LevelDefinition level = walledLevelWith(List.of(RoundDefinition.of("weakling"), RoundDefinition.of("weakling")))
                 .withCustomEnemies(List.of(WEAKLING));
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(level);
@@ -1360,7 +1352,7 @@ class GameEngineTest {
 
     @Test
     void aSavedBreachInAWallTheLevelHasNotIsNamed() {
-        LevelDefinition level = walledLevelWith(List.of(new WaveDefinition("weakling"))).withCustomEnemies(List.of(WEAKLING));
+        LevelDefinition level = walledLevelWith(List.of(RoundDefinition.of("weakling"))).withCustomEnemies(List.of(WEAKLING));
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(level);
         GameSave save = engine.save().orElseThrow();
@@ -1451,7 +1443,7 @@ class GameEngineTest {
     @Test
     void aStatusATowerHoldsEndsWithTheWaveHoweverLongItHadLeft() {
         GameEngine engine = FakeGameHost.newBoundEngine(() -> 0.99);
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));
         Tower sniper = placeSniper(engine, 0, 0);
         engine.nextWave();
         sniper.receiveStatus(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(1f), 1_000_000));
@@ -1467,8 +1459,8 @@ class GameEngineTest {
     @Test
     void aWaveEndsWithEveryZoneFadingAndStartsOnBareGround() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker"),
-                new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker"),
+                RoundDefinition.of("walker")), 100));
         engine.nextWave();
         Zone zone = Zone.haste(10, 10, 10f, 1_000_000, ZoneOwner.nobody());
         engine.getGameWorld().zones().add(zone);
@@ -1486,7 +1478,7 @@ class GameEngineTest {
     @Test
     void aWaveStartsWithEveryTowerThawedHoweverItWasFrozen() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("plain")), 100)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("plain")), 100)
                 .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("plain"))));
         TowerFreezes freezes = engine.getGameWorld().towerFreezes();
         freezeEveryWay(freezes);
@@ -1532,8 +1524,8 @@ class GameEngineTest {
     @Test
     void jumpingToAWaveClearsTheBoardAndMakesItTheNextToStart() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker"),
-                new WaveDefinition("2 walker"), new WaveDefinition("3 walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker"),
+                RoundDefinition.of("2 walker"), RoundDefinition.of("3 walker")), 100));
         engine.nextWave();
 
         int next = engine.requestJumpToWave(3);
@@ -1563,7 +1555,7 @@ class GameEngineTest {
     @Test
     void reloadingALevelClearsEnemiesStillAliveFromThePreviousLevel() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));
         engine.nextWave();
         assertThat(engine.getGameWorld().enemies().getEnemies()).isNotEmpty();
 
@@ -1630,7 +1622,7 @@ class GameEngineTest {
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(0), BoardFixtures.cellCenter(0));
 
-        LevelDefinition next = LevelDefinition.of("Next", 5, 5, List.of(PathDefinition.of(LevelFixtures.STRAIGHT_PATH, List.of())))
+        LevelDefinition next = LevelDefinition.of("Next", 5, 5, List.of(PathDefinition.of(LevelFixtures.STRAIGHT_PATH)), List.of())
                 .withStartingCredits(75)
                 .withStartingLives(3);
         engine.loadLevel(next);
@@ -1642,11 +1634,11 @@ class GameEngineTest {
     @Test
     void reloadingALevelRewindsTheWaveCounterAndReArmsTheFirstWave() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));
         engine.nextWave();
         assertThat(engine.getCurrentWaveIndex()).isEqualTo(1);
 
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));
 
         assertThat(engine.getCurrentWaveIndex()).isEqualTo(0);
         assertThat(engine.isWaveReady()).isTrue();
@@ -1655,10 +1647,10 @@ class GameEngineTest {
     @Test
     void aWaveRequestedButNotYetStartedDoesNotCarryIntoTheNextLevel() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));
         engine.requestNextWave();
 
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));
 
         assertThat(engine.doTick(1)).isFalse();
         assertThat(engine.getCurrentWaveIndex()).isZero();
@@ -1692,7 +1684,7 @@ class GameEngineTest {
     void enemiesSpawnedWhileTheNextWaveWaitsHoldItBackUntilTheyAreGone() {
         EnemyDefinition post = EnemyDefinition.of("post", "Post", 100, 1, 0f, BodyArchetype.SQUARE);
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100)
                 .withCustomEnemies(List.of(post)));
         DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
         dev.spawnWave("post", Rank.GRUNT, 0);
@@ -1712,7 +1704,7 @@ class GameEngineTest {
     @Test
     void anEnemyFromTheSpawnBoxThatLeaksCostsNoLife() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));
         DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
         int initialLives = engine.getGameWorld().economy().getLives();
         dev.spawnWave("walker", Rank.GRUNT, 0);
@@ -1730,8 +1722,8 @@ class GameEngineTest {
     void debugSkippingAWaveClearsItAndStartsTheNextOneImmediately() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(
-                List.of(new WaveDefinition("walker"),
-                        new WaveDefinition("walker")), 100));
+                List.of(RoundDefinition.of("walker"),
+                        RoundDefinition.of("walker")), 100));
         engine.nextWave();
         assertThat(engine.getCurrentWaveIndex()).isEqualTo(1);
 
@@ -1746,7 +1738,7 @@ class GameEngineTest {
     @Test
     void debugSkippingTheFinalWaveClearsTheBoardAndWinsTheLevel() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));
         engine.nextWave();
         assertThat(engine.getGameWorld().enemies().getEnemies()).isNotEmpty();
 
@@ -1761,7 +1753,7 @@ class GameEngineTest {
     @Test
     void debugSkippingAWaveCostsNoLivesAndPaysNoCredits() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));
         engine.nextWave();
         int livesBefore = engine.getGameWorld().economy().getLives();
         int creditsBefore = engine.getGameWorld().economy().getCredits();
@@ -1776,7 +1768,7 @@ class GameEngineTest {
     @Test
     void killingTheLastWavesLastEnemyWinsTheLevel() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("weakling")), 100)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("weakling")), 100)
                 .withCustomEnemies(List.of(WEAKLING)));
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
@@ -1794,7 +1786,7 @@ class GameEngineTest {
         GameEngine engine = FakeGameHost.newBoundEngine();
         EnemyDefinition mother = EnemyDefinition.of("mother", "Mother", 1, 7, 1.28f, BodyArchetype.CIRCLE)
                 .withAbilities(EnemyFixtures.definitionThatSpawns("mother", "child").abilities());
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("mother")), 100)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("mother")), 100)
                 .withCustomEnemies(List.of(mother, EnemyFixtures.simpleDefinition("child"))));
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
@@ -1816,7 +1808,7 @@ class GameEngineTest {
         EnemyDefinition caller = EnemyFixtures.simpleDefinition("caller").withAbilities(List.of(
                 new Ability(AbilityTerm.GUARD, new OnceTrigger(1), new SpawnEnemiesAction("called", 2, false)),
                 new Ability(AbilityTerm.GUARD, new OnDeathTrigger(), new FellCalledAction())));
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("caller"), new WaveDefinition("caller")), 100)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("caller"), RoundDefinition.of("caller")), 100)
                 .withCustomEnemies(List.of(caller, EnemyFixtures.simpleDefinition("called"))));
         engine.nextWave();
         EnemyMob mob = engine.getGameWorld().enemies().getEnemies()[0];
@@ -1835,7 +1827,7 @@ class GameEngineTest {
     void clearingAWaveThatIsNotTheLastReArmsTheNextInsteadOfWinning() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(
-                List.of(new WaveDefinition("walker"), new WaveDefinition("walker")), 100));
+                List.of(RoundDefinition.of("walker"), RoundDefinition.of("walker")), 100));
 
         engine.nextWave();
         for (int t = 1; t <= 200 && !engine.isWaveReady(); t++) {
@@ -1850,7 +1842,7 @@ class GameEngineTest {
     void losingTheLastLifeLosesTheLevelBeforeItsLastWave() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(
-                List.of(new WaveDefinition("walker"), new WaveDefinition("walker")), 100)
+                List.of(RoundDefinition.of("walker"), RoundDefinition.of("walker")), 100)
                 .withStartingLives(1));
 
         engine.nextWave();
@@ -1863,7 +1855,7 @@ class GameEngineTest {
     @Test
     void theLastEnemyLeakingTheLastLifeLosesRatherThanWins() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100)
                 .withStartingLives(1));
 
         engine.nextWave();
@@ -1876,8 +1868,8 @@ class GameEngineTest {
     void anEnemyThatTakesEveryLifeLosesTheLevelWhenItLeaksWithLivesToSpare() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         EnemyDefinition fatal = WEAKLING.withLeakCost(LeakCost.LEVEL);
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("weakling"),
-                        new WaveDefinition("weakling")), 100)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("weakling"),
+                        RoundDefinition.of("weakling")), 100)
                 .withCustomEnemies(List.of(fatal)));
 
         engine.nextWave();
@@ -1888,8 +1880,8 @@ class GameEngineTest {
 
     @Test
     void aGameSavedBetweenRoundsLoadsIntoAnotherEngineWithTheSameTowersEconomyAndNextWave() {
-        LevelDefinition level = LevelFixtures.levelWith(List.of(new WaveDefinition("walker"),
-                new WaveDefinition("walker"), new WaveDefinition("walker")), 100_000);
+        LevelDefinition level = LevelFixtures.levelWith(List.of(RoundDefinition.of("walker"),
+                RoundDefinition.of("walker"), RoundDefinition.of("walker")), 100_000);
         GameEngine saved = FakeGameHost.newBoundEngine();
         saved.loadLevel(level);
         saved.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
@@ -1918,8 +1910,8 @@ class GameEngineTest {
 
     @Test
     void aSaveNamingAnUpgradeTheTreeNoLongerHasLoadsTheRestAndNamesWhatItCouldNotRebuild() {
-        LevelDefinition level = LevelFixtures.levelWith(List.of(new WaveDefinition("walker"),
-                new WaveDefinition("walker")), 100_000);
+        LevelDefinition level = LevelFixtures.levelWith(List.of(RoundDefinition.of("walker"),
+                RoundDefinition.of("walker")), 100_000);
         GameEngine saved = FakeGameHost.newBoundEngine();
         saved.loadLevel(level);
         saved.startPlacing(TowerFactory.Type.BURST, BurstTower.RANGE);
@@ -1947,8 +1939,8 @@ class GameEngineTest {
 
     @Test
     void aSaveNamingACellOffTheBoardLoadsTheRestAndNamesTheTowerItCouldNotRebuild() {
-        LevelDefinition level = LevelFixtures.levelWith(List.of(new WaveDefinition("walker"),
-                new WaveDefinition("walker")), 100);
+        LevelDefinition level = LevelFixtures.levelWith(List.of(RoundDefinition.of("walker"),
+                RoundDefinition.of("walker")), 100);
         GameEngine loaded = FakeGameHost.newBoundEngine();
         loaded.loadLevel(level);
         TowerTally untried = TowerTally.of(0, 0L, 0);
@@ -1965,8 +1957,8 @@ class GameEngineTest {
 
     @Test
     void aSaveWithTwoTowersOnOneCellKeepsTheFirstAsSavedAndNamesTheSecond() {
-        LevelDefinition level = LevelFixtures.levelWith(List.of(new WaveDefinition("walker"),
-                new WaveDefinition("walker")), 100);
+        LevelDefinition level = LevelFixtures.levelWith(List.of(RoundDefinition.of("walker"),
+                RoundDefinition.of("walker")), 100);
         GameEngine loaded = FakeGameHost.newBoundEngine();
         loaded.loadLevel(level);
         TowerTally first = TowerTally.of(10, 100L, 1);
@@ -1988,7 +1980,7 @@ class GameEngineTest {
     void anEndedLevelIgnoresTicksWavesPlacementAndUpgrades() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(
-                List.of(new WaveDefinition("walker"), new WaveDefinition("walker")), 100)
+                List.of(RoundDefinition.of("walker"), RoundDefinition.of("walker")), 100)
                 .withStartingLives(1));
         engine.nextWave();
         int lastTick = tickUntilOver(engine, 200);
@@ -2008,7 +2000,7 @@ class GameEngineTest {
     @Test
     void reloadingAnEndedLevelPlaysAgain() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        LevelDefinition level = LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100);
+        LevelDefinition level = LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100);
         engine.loadLevel(level);
         engine.nextWave();
         engine.requestSkipWave();
@@ -2041,7 +2033,7 @@ class GameEngineTest {
     @Test
     void anEnemyHealthPercentScalesEveryEnemyTheNextRoundBrings() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("2 walker")), 100));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("2 walker")), 100));
         engine.getGameWorld().playtestRules().setEnemyHealthPercent(150);
 
         engine.nextWave();
@@ -2054,7 +2046,7 @@ class GameEngineTest {
     @Test
     void aTowersHitOnAnObservedEnemyIsNamedAfterTheTowerAndItsCell() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition(WEAKLING.id())), 1000)
+        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(RoundDefinition.of(WEAKLING.id())), 1000)
                 .withCustomEnemies(List.of(WEAKLING)));
         Tower tower = placeTower(engine, TowerFactory.Type.SNIPER, 1, 1);
         engine.nextWave();

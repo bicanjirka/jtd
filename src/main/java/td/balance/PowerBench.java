@@ -11,11 +11,12 @@ import td.path.Point;
 import td.path.Vec2;
 import td.util.RandomSource;
 import td.wave.PathDefinition;
-import td.wave.WaveDefinition;
+import td.wave.RoundDefinition;
 import td.world.GameHost;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.DoubleFunction;
 
@@ -49,9 +50,9 @@ final class PowerBench {
      * the built-in ones. An empty round follows it, so its kills pay as they would before a level's last round.
      */
     static LevelDefinition lane(LevelDefinition content, String script) {
-        PathDefinition path = PathDefinition.of(List.of(new Point(-1, 1), new Point(LANE_CELLS, 1)),
-                List.of(new WaveDefinition(script), new WaveDefinition(NOTHING)));
-        return LevelDefinition.of("Power lane", LANE_CELLS, LANE_HEIGHT, List.of(path))
+        PathDefinition path = PathDefinition.of(List.of(new Point(-1, 1), new Point(LANE_CELLS, 1)));
+        return LevelDefinition.of("Power lane", LANE_CELLS, LANE_HEIGHT, List.of(path),
+                        List.of(RoundDefinition.of(script), RoundDefinition.of(NOTHING)))
                 .withCustomEnemies(content.customEnemies())
                 .withCustomRankedEnemies(content.customRankedEnemies())
                 .withStartingCredits(0)
@@ -60,33 +61,30 @@ final class PowerBench {
 
     /** {@code level} with only its round {@code round}, on every lane it has. */
     static LevelDefinition oneRound(LevelDefinition level, int round) {
-        return rebuilt(level, level.paths().stream()
-                .map(path -> path.withWaves(paidLike(level, round, path.waves().get(round))))
-                .toList());
+        return rebuilt(level, paidLike(level, round, level.rounds().get(round).lanes()));
     }
 
     /** {@code level} with only what its round {@code round} sends down lane {@code lane}. */
     static LevelDefinition oneLane(LevelDefinition level, int round, int lane) {
-        List<PathDefinition> paths = new ArrayList<>();
+        List<String> lanes = new ArrayList<>();
         for (int i = 0; i < level.paths().size(); i++) {
-            PathDefinition path = level.paths().get(i);
-            paths.add(path.withWaves(paidLike(level, round, i == lane ? path.waves().get(round) : new WaveDefinition(NOTHING))));
+            lanes.add(i == lane ? level.rounds().get(round).lane(i) : NOTHING);
         }
-        return rebuilt(level, paths);
+        return rebuilt(level, paidLike(level, round, lanes));
     }
 
     /**
-     * {@code wave}'s enemies, paying as they do as round {@code round} of {@code level}: an empty round follows them
-     * unless it is the level's last, which pays nothing. Its clear bonus is counted apart.
+     * {@code lanes}, paying as they do as round {@code round} of {@code level}: an empty round follows them unless it
+     * is the level's last, which pays nothing. Its clear bonus is counted apart.
      */
-    private static List<WaveDefinition> paidLike(LevelDefinition level, int round, WaveDefinition wave) {
-        WaveDefinition alone = new WaveDefinition(wave.enemies());
-        boolean last = level.paths().stream().allMatch(path -> path.waves().size() <= round + 1);
-        return last ? List.of(alone) : List.of(alone, new WaveDefinition(NOTHING));
+    private static List<RoundDefinition> paidLike(LevelDefinition level, int round, List<String> lanes) {
+        RoundDefinition alone = RoundDefinition.of(lanes.toArray(String[]::new));
+        boolean last = round + 1 >= level.rounds().size();
+        return last ? List.of(alone) : List.of(alone, RoundDefinition.of(Collections.nCopies(lanes.size(), NOTHING).toArray(String[]::new)));
     }
 
-    private static LevelDefinition rebuilt(LevelDefinition level, List<PathDefinition> paths) {
-        return LevelDefinition.of(level.name(), level.width(), level.height(), paths)
+    private static LevelDefinition rebuilt(LevelDefinition level, List<RoundDefinition> rounds) {
+        return LevelDefinition.of(level.name(), level.width(), level.height(), level.paths(), rounds)
                 .withCustomEnemies(level.customEnemies())
                 .withCustomRankedEnemies(level.customRankedEnemies())
                 .withCardColor(level.cardColor())

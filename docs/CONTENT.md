@@ -108,11 +108,11 @@ Molten Core inside with physical damage before it runs). Each level's ground bea
 round (`GroundSign`): a hairline crack down the Rift's silent lane until the Monolith walks it, and its stones wedged in
 the tear once its round is past; pale stars where the Storm Ridge's lanes cross; old husks in the Hive's comb beside
 its lane; soot where Iron Crossing's rush lane cuts the steel one after the first time; and at The Last Hour's waist a
-thread of sand over a heap that grows with every round sent. A level can define more than one enemy path, each with its own color, waves
+thread of sand over a heap that grows with every round sent. A level can define more than one enemy path, each with its own color
 and pace; every built-in level but The Amber Hive and The Labyrinth does. A lane may start or end inside the board, run faster or
 slower than the others (`PathDefinition.withSpeed`) and send nothing in a round (a wave of just `e`). A level's
-paths all run the same number of waves as synchronized rounds - starting a round spawns every
-path's wave for it together. A level can also register its own enemy on top of the ones above,
+waves are written round by round (`RoundDefinition`), one script per path in the order of its paths - starting a
+round spawns all of them together. A level can also register its own enemy on top of the ones above,
 scoped to that level only; The Last Hour's Sandling, Timekeeper, Glass Sentinel, Sand Reaver and Keeper and The Amber Hive's Drone, Hive Guard, Brood Nurse, Larva, Cocoon, Hornet
 and Warden and The Storm Ridge's Raincloud, Raindrop, Gale and twins and Iron Crossing's Colossus, Molten Core and Embers and The Rift's Mirage, Herald, Eclipse and Monolith and The Labyrinth's Bronze Bull, Talos and Minotaur (see the Enemies table)
 are the built-in ones.

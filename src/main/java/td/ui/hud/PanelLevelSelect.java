@@ -173,7 +173,7 @@ public class PanelLevelSelect extends JPanel {
         stats.setBorder(BorderFactory.createCompoundBorder(
                 new EmptyBorder(12, 0, 12, 0),
                 BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(STAT_BORDER, 1), new EmptyBorder(6, 10, 6, 10))));
-        stats.add(buildStat("WAVES", String.valueOf(level.paths().getFirst().waves().size()), textTint));
+        stats.add(buildStat("WAVES", String.valueOf(level.rounds().size()), textTint));
         stats.add(buildStat("CREDITS", "$" + level.startingCredits(), textTint));
         stats.add(buildStat("LIVES", String.valueOf(level.startingLives()), textTint));
         south.add(stats);

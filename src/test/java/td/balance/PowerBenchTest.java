@@ -17,7 +17,7 @@ import td.level.LevelDefinition;
 import td.path.Point;
 import td.stat.DisruptionAura;
 import td.wave.PathDefinition;
-import td.wave.WaveDefinition;
+import td.wave.RoundDefinition;
 
 import java.util.List;
 
@@ -36,7 +36,7 @@ class PowerBenchTest {
     private static final EnemyDefinition JAMMER = EnemyFixtures.simpleDefinition("jam")
             .withDisruption(new DisruptionAura(31.25f, 0.5f, 0f));
     private static final LevelDefinition CONTENT = LevelDefinition.of("Bench Test", 3, 3, List.of(PathDefinition.of(
-                    List.of(new Point(-1, 1), new Point(3, 1)), List.of(new WaveDefinition("plain")))))
+                    List.of(new Point(-1, 1), new Point(3, 1)))), List.of(RoundDefinition.of("plain")))
             .withCustomEnemies(List.of(PLAIN, FIREPROOF, PLATED, HIDER, JAMMER));
 
     @Test
@@ -63,21 +63,18 @@ class PowerBenchTest {
 
     @Test
     void oneLaneOfARoundLeavesTheOtherLanesEmpty() {
-        LevelDefinition twoLanes = LevelDefinition.of("Two", 3, 5, List.of(
-                        PathDefinition.of(List.of(new Point(-1, 1), new Point(3, 1)), List.of(new WaveDefinition("plain"))),
-                        PathDefinition.of(List.of(new Point(-1, 3), new Point(3, 3)), List.of(new WaveDefinition("plain")))))
-                .withCustomEnemies(List.of(PLAIN));
+        LevelDefinition twoLanes = twoLanes(RoundDefinition.of("plain", "plain"));
 
         LevelDefinition alone = PowerBench.oneLane(twoLanes, 0, 1);
 
-        assertThat(alone.paths()).extracting(path -> path.waves().getFirst().enemies()).containsExactly("e", "plain");
+        assertThat(alone.rounds().getFirst().lanes()).containsExactly("e", "plain");
     }
 
     @Test
     void aRoundCutOutOfALevelPaysAsItDoesThereAndOnlyTheLastPaysNothing() {
         LevelDefinition twoRounds = LevelDefinition.of("Two", 3, 3, List.of(PathDefinition.of(
-                        List.of(new Point(-1, 1), new Point(3, 1)),
-                        List.of(new WaveDefinition("plain"), new WaveDefinition("plain")))))
+                        List.of(new Point(-1, 1), new Point(3, 1)))),
+                        List.of(RoundDefinition.of("plain"), RoundDefinition.of("plain")))
                 .withCustomEnemies(List.of(PLAIN));
         ProbeRig.Loadout overwhelming = ProbeRig.Loadout.only(PowerProbe.SHOT, 1_000_000);
 
@@ -86,6 +83,13 @@ class PowerBenchTest {
 
         assertThat(first).isEqualTo(PLAIN.price());
         assertThat(last).isZero();
+    }
+
+    private static LevelDefinition twoLanes(RoundDefinition round) {
+        return LevelDefinition.of("Two", 3, 5, List.of(
+                        PathDefinition.of(List.of(new Point(-1, 1), new Point(3, 1))),
+                        PathDefinition.of(List.of(new Point(-1, 3), new Point(3, 3)))), List.of(round))
+                .withCustomEnemies(List.of(PLAIN));
     }
 
     @Test

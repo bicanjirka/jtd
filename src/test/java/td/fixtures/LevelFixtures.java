@@ -7,7 +7,7 @@ import td.path.PathColor;
 import td.path.Point;
 import td.path.Vec2;
 import td.wave.PathDefinition;
-import td.wave.WaveDefinition;
+import td.wave.RoundDefinition;
 import td.world.LoadedLevel;
 import td.world.PathRuntime;
 
@@ -38,27 +38,29 @@ public final class LevelFixtures {
 
     /** A level with no waves. */
     public static LevelDefinition level(String name, int width, int height) {
-        return LevelDefinition.of(name, width, height, List.of(PathDefinition.of(STRAIGHT_PATH, List.of())));
+        return LevelDefinition.of(name, width, height, List.of(PathDefinition.of(STRAIGHT_PATH)), List.of());
     }
 
-    public static LevelDefinition levelWith(List<WaveDefinition> waves, int startingCredits) {
-        return LevelDefinition.of("Test Level", 5, 5, List.of(PathDefinition.of(STRAIGHT_PATH, waves)))
+    /** A one-lane level: each round names one script. */
+    public static LevelDefinition levelWith(List<RoundDefinition> rounds, int startingCredits) {
+        return LevelDefinition.of("Test Level", 5, 5, List.of(PathDefinition.of(STRAIGHT_PATH)), rounds)
                 .withStartingCredits(startingCredits);
     }
 
-    public static LevelDefinition biggerLevelWith(List<WaveDefinition> waves, int startingCredits) {
-        return LevelDefinition.of("Bigger Level", 20, 15, List.of(PathDefinition.of(STRAIGHT_PATH, waves)))
+    /** A one-lane level: each round names one script. */
+    public static LevelDefinition biggerLevelWith(List<RoundDefinition> rounds, int startingCredits) {
+        return LevelDefinition.of("Bigger Level", 20, 15, List.of(PathDefinition.of(STRAIGHT_PATH)), rounds)
                 .withStartingCredits(startingCredits);
     }
 
     /**
      * Path A along row 2 and path B along row 5, far enough apart that no tower covering one
-     * reaches the other.
+     * reaches the other; each round names A's script, then B's.
      */
-    public static LevelDefinition twoPathLevelWith(List<WaveDefinition> wavesA, List<WaveDefinition> wavesB) {
+    public static LevelDefinition twoPathLevelWith(List<RoundDefinition> rounds) {
         return LevelDefinition.of("Two-Path Test Level", 5, 7,
-                List.of(PathDefinition.of(STRAIGHT_PATH, wavesA),
-                        PathDefinition.of(List.of(new Point(0, 5), new Point(4, 5)), wavesB)));
+                List.of(PathDefinition.of(STRAIGHT_PATH), PathDefinition.of(List.of(new Point(0, 5), new Point(4, 5)))),
+                rounds);
     }
 
     /** A straight pixel-space path along {@code y = scale/2} through the given cell columns. */

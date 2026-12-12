@@ -156,7 +156,7 @@ public class GameEngine {
         this.gameWorld.economy().startEconomy(level.startingCredits(), level.startingLives());
         LOG.info("Level loaded: {} ({}x{} board, {} paths, {} waves per path, {} starting credits, {} starting lives)",
                 level.name(), level.width(), level.height(), built.pathCount(),
-                built.paths().isEmpty() ? 0 : built.paths().getFirst().waves().size(),
+                built.waveCount(),
                 level.startingCredits(), level.startingLives());
     }
 

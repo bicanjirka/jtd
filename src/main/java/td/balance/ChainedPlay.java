@@ -23,7 +23,7 @@ final class ChainedPlay {
 
     /** {@code contestant}'s play of the level {@code survey} is of, from {@code seed}. */
     static PlayRecord of(BoardSurvey survey, Contestant contestant, long seed) {
-        int count = survey.level().paths().getFirst().waves().size();
+        int count = survey.level().rounds().size();
         List<LevelPlay.Segment> chain = List.of();
         if (contestant.expect() == Contestant.Expect.CLEARS) {
             chain = clean(survey, contestant, seed, 1, Optional.empty(), new int[]{BACKTRACK_ROUNDS}).orElse(List.of());
@@ -71,7 +71,7 @@ final class ChainedPlay {
      */
     private static Optional<List<LevelPlay.Segment>> clean(BoardSurvey survey, Contestant contestant, long seed,
                                                            int round, Optional<GameSave> from, int[] budget) {
-        int count = survey.level().paths().getFirst().waves().size();
+        int count = survey.level().rounds().size();
         if (budget[0]-- <= 0) {
             return Optional.empty();
         }

@@ -22,7 +22,7 @@ import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.path.Point;
 import td.wave.PathDefinition;
-import td.wave.WaveDefinition;
+import td.wave.RoundDefinition;
 import td.wave.WaveScript;
 
 import java.util.ArrayList;
@@ -44,7 +44,7 @@ final class EnemyMeter {
     static final String BASELINE = LevelKinds.PLAIN;
     static final LevelDefinition NO_CONTENT = PowerBench.lane(
             LevelDefinition.of("None", 1, 1, List.of(PathDefinition.of(
-                    List.of(new Point(0, 0), new Point(1, 0)), List.of(new WaveDefinition("e"))))), "e");
+                    List.of(new Point(0, 0), new Point(1, 0)))), List.of(RoundDefinition.of("e"))), "e");
     private static final double MIX_HEADROOM = 1.15;
     private static final long PAY_SEED = 1L;
     private static final DamageMix ALL_PHYSICAL = new DamageMix(1_000_000, 0);

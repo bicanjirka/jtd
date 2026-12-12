@@ -32,7 +32,7 @@ import td.path.PathColor;
 import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
 import td.wave.PathDefinition;
-import td.wave.WaveDefinition;
+import td.wave.RoundDefinition;
 
 import java.util.List;
 
@@ -159,30 +159,51 @@ final class AmberHiveLevel {
                             new Point(11, 10), new Point(13, 11), new Point(15, 11), new Point(17, 10),
                             new Point(18, 8), new Point(18, 6), new Point(17, 4), new Point(15, 3),
                             new Point(13, 3), new Point(11, 4), new Point(10, 6), new Point(10, 8),
-                            new Point(6, 8), new Point(6, 3), new Point(7, 2), new Point(11, 2), new Point(11, -1)),
-                    List.of(
-                            new WaveDefinition("column 8 drone 2 e column 6 drone"),
-                            new WaveDefinition("soldier (3 larva 2 e column 6 drone e 3 larva)"),
-                            new WaveDefinition("w12 soldier (column 6 drone e hiveGuard e column 6 drone e hiveGuard)"),
-                            new WaveDefinition("w12 soldier (broodNurse column 8 drone 2 e broodNurse column 8 drone e 3 hiveGuard)"),
-                            new WaveDefinition("veteran (drip 6 larva e swarm 12 mite e drip 4 larva)"),
-                            new WaveDefinition("w12 veteran (2 taunting hiveGuard broodNurse 2 hiveGuard 2 e column 8 drone)"),
-                            new WaveDefinition("w12 veteran (line 4 hornet 2 e column 10 drone 2 e line 4 hornet e swarm 12 mite)"),
-                            new WaveDefinition("w12 veteran (6 larva e 3 hiveGuard broodNurse e 6 larva e swarm 12 mite e 4 hornet)"),
-                            new WaveDefinition("veteran (swarm 12 mite e column 10 drone e swarm 12 mite e elite broodNurse column 10 drone)"),
-                            new WaveDefinition("w12 veteran (2 elite hiveGuard 2 broodNurse e column 10 drone e 6 hornet e swarm 12 mite e elite column 6 drone)"),
-                            new WaveDefinition("veteran (drip 8 larva e elite broodNurse elite column 6 drone e column 8 drone e drip 6 larva e 4 elite larva e elite line 3 hornet)"),
-                            new WaveDefinition("w12 veteran (column 12 drone e 3 elite hiveGuard elite broodNurse e elite column 6 drone e 6 hornet e elite line 3 hornet)").withClearBonus(10),
-                            new WaveDefinition("w12 veteran (line 4 hornet e elite line 4 hornet e 2 elite hornet e swarm 12 mite e line 4 hornet e elite line 4 hornet)"),
-                            new WaveDefinition("w12 elite (column 3 hiveGuard 2 broodNurse e column 12 drone e drip 8 larva e line 4 hornet)"),
-                            new WaveDefinition("w12 elite (column 12 drone e champion commanding broodNurse 2 hiveGuard e 8 hornet e drip 8 larva e swarm 12 mite)"),
-                            new WaveDefinition("elite (warden 8 e column 10 drone e broodNurse 3 e broodNurse column 10 drone 8 e column 8 drone"
-                                    + " e broodNurse 3 e broodNurse column 8 drone)")),
-                    SMOOTHING)
+                            new Point(6, 8), new Point(6, 3), new Point(7, 2), new Point(11, 2), new Point(11, -1)), SMOOTHING)
             .withColor(HONEY_COLOR);
 
+    /** The waves down the one lane, round by round. Each round is headed by its number. */
+    private static final List<RoundDefinition> ROUNDS = List.of(
+            // 1 - opening: the starting credits are to be sized to it; the level is not yet retuned on the team
+            //     yardstick (TODO.md)
+            RoundDefinition.of("column 8 drone 2 e column 6 drone"),
+            // 2
+            RoundDefinition.of("soldier (3 larva 2 e column 6 drone e 3 larva)"),
+            // 3
+            RoundDefinition.of("w12 soldier (column 6 drone e hiveGuard e column 6 drone e hiveGuard)"),
+            // 4
+            RoundDefinition.of("w12 soldier (broodNurse column 8 drone 2 e broodNurse column 8 drone e 3 hiveGuard)"),
+            // 5 - gate: a Veteran larva rush; a larva left alive spins a cocoon that hatches a Hornet
+            RoundDefinition.of("veteran (drip 6 larva e swarm 12 mite e drip 4 larva)"),
+            // 6
+            RoundDefinition.of("w12 veteran (2 taunting hiveGuard broodNurse 2 hiveGuard 2 e column 8 drone)"),
+            // 7
+            RoundDefinition.of("w12 veteran (line 4 hornet 2 e column 10 drone 2 e line 4 hornet e swarm 12 mite)"),
+            // 8
+            RoundDefinition.of("w12 veteran (6 larva e 3 hiveGuard broodNurse e 6 larva e swarm 12 mite e 4 hornet)"),
+            // 9 - gate: swarms round an Elite Brood Nurse
+            RoundDefinition.of("veteran (swarm 12 mite e column 10 drone e swarm 12 mite e elite broodNurse column 10 drone)"),
+            // 10
+            RoundDefinition.of("w12 veteran (2 elite hiveGuard 2 broodNurse e column 10 drone e 6 hornet e swarm 12 mite e elite column 6 drone)"),
+            // 11
+            RoundDefinition.of("veteran (drip 8 larva e elite broodNurse elite column 6 drone e column 8 drone e drip 6 larva e 4 elite larva e elite line 3 hornet)"),
+            // 12 - gate: Elite Hive Guards and Elite drones
+            RoundDefinition.of("w12 veteran (column 12 drone e 3 elite hiveGuard elite broodNurse e elite column 6 drone e 6 hornet e elite line 3 hornet)").withClearBonus(10),
+            // 13
+            RoundDefinition.of("w12 veteran (line 4 hornet e elite line 4 hornet e 2 elite hornet e swarm 12 mite e line 4 hornet e elite line 4 hornet)"),
+            // 14
+            RoundDefinition.of("w12 elite (column 3 hiveGuard 2 broodNurse e column 12 drone e drip 8 larva e line 4 hornet)"),
+            // 15 - a Champion Brood Nurse, commanding, heals and wards its escort
+            RoundDefinition.of("w12 elite (column 12 drone e champion commanding broodNurse 2 hiveGuard e 8 hornet e drip 8 larva e swarm 12 mite)"),
+            // 16 - gate and boss: the Warden, in five phases; every Brood Nurse near her as she seals feeds her, so all
+            //     of the round's count. The round stands far under the level's line and the players in code lose it:
+            //     flagged, not fixed, played by hand; its numbers are estimates (TODO.md)
+            RoundDefinition.of(
+                    "elite (warden 8 e column 10 drone e broodNurse 3 e broodNurse column 10 drone 8 e column 8 drone" +
+                            " e broodNurse 3 e broodNurse column 8 drone)"));
+
     static final LevelDefinition DEFINITION = LevelDefinition
-            .of(LEVEL_NAME, 20, 13, List.of(COIL_PATH))
+            .of(LEVEL_NAME, 20, 13, List.of(COIL_PATH), ROUNDS)
             .withDescription(LEVEL_DESCRIPTION)
             .withStartingCredits(STARTING_CREDITS)
             .withStartingLives(STARTING_LIVES)

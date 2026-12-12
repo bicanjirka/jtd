@@ -41,7 +41,7 @@ import td.path.PathColor;
 import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
 import td.wave.PathDefinition;
-import td.wave.WaveDefinition;
+import td.wave.RoundDefinition;
 import td.zone.Zone;
 
 import java.util.List;
@@ -147,67 +147,90 @@ final class RiftLevel {
     private static final PathDefinition SPIRAL_PATH = PathDefinition.smoothed(
                     List.of(
                             new Point(8, 7), new Point(11, 7), new Point(11, 4), new Point(5, 4), new Point(5, 10),
-                            new Point(14, 10), new Point(14, 1), new Point(2, 1), new Point(2, 13), new Point(17, 13)),
-                    List.of(
-                            new WaveDefinition("6 walker e 2 knight e 4 walker"),
-                            new WaveDefinition("4 walker eclipse 4 walker e 2 knight"),
-                            new WaveDefinition("column 4 knight e 2 golem e 6 walker"),
-                            new WaveDefinition("mirage e relay 4 walker e mirage e 3 knight"),
-                            new WaveDefinition("soldier (eclipse column 6 walker e golem e 2 yeti)"),
-                            new WaveDefinition("soldier (warding armored1 knight column 4 knight e eclipse ghost e 4 walker)"),
-                            new WaveDefinition("soldier (2 mirage e magma e eclipse column 6 walker e juggernaut)").withClearBonus(10),
-                            new WaveDefinition("e"),
-                            new WaveDefinition("veteran (eclipse 2 ghost e juggernaut warding armored1 knight e golem e jamming ghost)").withClearBonus(60),
-                            new WaveDefinition("veteran (line 3 agile1 mirage e eclipse column 4 knight e magma e relay)"),
-                            new WaveDefinition("soldier (eclipse column 4 ghost e 2 juggernaut warding armored1 knight e veteran exalted golem e column 10 walker)").withClearBonus(95),
-                            new WaveDefinition("veteran (eclipse column 4 knight e warding armored1 knight e 2 mirage e jamming ghost e column 8 walker)")),
-                    SMOOTHING)
+                            new Point(14, 10), new Point(14, 1), new Point(2, 1), new Point(2, 13), new Point(17, 13)), SMOOTHING)
             .withColor(VIOLET_COLOR);
 
     /** Out of the rift the short way, and quickly. */
     private static final PathColor CYAN_COLOR = PathColor.of(60, 210, 220);
     private static final PathDefinition DASH_PATH = PathDefinition.smoothed(
-                    List.of(new Point(8, 7), new Point(-1, 7)),
-                    List.of(
-                            new WaveDefinition("3 runner"),
-                            new WaveDefinition("herald e 3 runner"),
-                            new WaveDefinition("swarm 8 mite e 2 herald e 2 runner"),
-                            new WaveDefinition("2 herald e 5 runner e courier"),
-                            new WaveDefinition("soldier (drip 3 herald e 3 runner)"),
-                            new WaveDefinition("soldier (mirage e swarm 12 mite)"),
-                            new WaveDefinition("soldier (drip 4 herald e 3 runner e mirage)"),
-                            new WaveDefinition("e"),
-                            new WaveDefinition("veteran (swarm 12 mite e drip 2 herald)"),
-                            new WaveDefinition("veteran (mirage e eclipse 3 runner)"),
-                            new WaveDefinition("soldier (drip 5 herald e veteran runner e swarm 12 mite)"),
-                            new WaveDefinition("veteran (2 herald e elite runner e mirage)")),
-                    SMOOTHING)
+                    List.of(new Point(8, 7), new Point(-1, 7)), SMOOTHING)
             .withColor(CYAN_COLOR)
             .withSpeed(1.1f);
 
     /** Into the rift: quiet at first, then everything it sends is walking home. */
     private static final PathColor GOLD_COLOR = PathColor.of(235, 190, 60);
     private static final PathDefinition RETURN_PATH = PathDefinition.smoothed(
-                    List.of(new Point(8, -1), new Point(8, 7)),
-                    List.of(
-                            new WaveDefinition("e"),
-                            new WaveDefinition("e"),
-                            new WaveDefinition("e"),
-                            new WaveDefinition("e"),
-                            new WaveDefinition("drip 6 walker e 2 knight"),
-                            new WaveDefinition("soldier (eclipse 3 knight e 2 templar)"),
-                            new WaveDefinition("soldier (2 yeti e golem)"),
-                            new WaveDefinition("boss (monolith)"),
-                            new WaveDefinition("soldier (2 salamander e magma)"),
-                            new WaveDefinition("soldier (juggernaut warding armored1 knight e mender 2 knight)"),
-                            new WaveDefinition("veteran (eclipse 2 ghost e 2 regenerating2 yeti)"),
-                            new WaveDefinition("veteran (eclipse column 4 knight e templar)")),
-                    SMOOTHING)
+                    List.of(new Point(8, -1), new Point(8, 7)), SMOOTHING)
             .withColor(GOLD_COLOR)
             .withSpeed(0.85f);
 
+    /** One wave script per lane, in path order: spiral, dash, return. Each round is headed by its number. */
+    private static final List<RoundDefinition> ROUNDS = List.of(
+            // 1 - opening: the starting credits are to be sized to it; the level is not yet retuned on the team
+            //     yardstick (TODO.md); the return lane is silent until round 5
+            RoundDefinition.of(
+                    "6 walker e 2 knight e 4 walker",
+                    "3 runner",
+                    "e"),
+            // 2
+            RoundDefinition.of(
+                    "4 walker eclipse 4 walker e 2 knight",
+                    "herald e 3 runner",
+                    "e"),
+            // 3
+            RoundDefinition.of(
+                    "column 4 knight e 2 golem e 6 walker",
+                    "swarm 8 mite e 2 herald e 2 runner",
+                    "e"),
+            // 4
+            RoundDefinition.of(
+                    "mirage e relay 4 walker e mirage e 3 knight",
+                    "2 herald e 5 runner e courier",
+                    "e"),
+            // 5 - gate: the return lane opens
+            RoundDefinition.of(
+                    "soldier (eclipse column 6 walker e golem e 2 yeti)",
+                    "soldier (drip 3 herald e 3 runner)",
+                    "drip 6 walker e 2 knight"),
+            // 6
+            RoundDefinition.of(
+                    "soldier (warding armored1 knight column 4 knight e eclipse ghost e 4 walker)",
+                    "soldier (mirage e swarm 12 mite)",
+                    "soldier (eclipse 3 knight e 2 templar)"),
+            // 7
+            RoundDefinition.of(
+                    "soldier (2 mirage e magma e eclipse column 6 walker e juggernaut)",
+                    "soldier (drip 4 herald e 3 runner e mirage)",
+                    "soldier (2 yeti e golem)").withClearBonus(10),
+            // 8 - boss: the Monolith walks the return lane alone, back into the tear, while the other lanes send
+            //     nothing; letting it through ends the level. Its health stays: the fight is the strategy's to win
+            RoundDefinition.of(
+                    "e",
+                    "e",
+                    "boss (monolith)"),
+            // 9 - gate: jamming Ghosts behind a Juggernaut
+            RoundDefinition.of(
+                    "veteran (eclipse 2 ghost e juggernaut warding armored1 knight e golem e jamming ghost)",
+                    "veteran (swarm 12 mite e drip 2 herald)",
+                    "soldier (2 salamander e magma)").withClearBonus(60),
+            // 10
+            RoundDefinition.of(
+                    "veteran (line 3 agile1 mirage e eclipse column 4 knight e magma e relay)",
+                    "veteran (mirage e eclipse 3 runner)",
+                    "soldier (juggernaut warding armored1 knight e mender 2 knight)"),
+            // 11
+            RoundDefinition.of(
+                    "soldier (eclipse column 4 ghost e 2 juggernaut warding armored1 knight e veteran exalted golem e column 10 walker)",
+                    "soldier (drip 5 herald e veteran runner e swarm 12 mite)",
+                    "veteran (eclipse 2 ghost e 2 regenerating2 yeti)").withClearBonus(95),
+            // 12 - gate: all three lanes at once
+            RoundDefinition.of(
+                    "veteran (eclipse column 4 knight e warding armored1 knight e 2 mirage e jamming ghost e column 8 walker)",
+                    "veteran (2 herald e elite runner e mirage)",
+                    "veteran (eclipse column 4 knight e templar)"));
+
     static final LevelDefinition DEFINITION = LevelDefinition
-            .of(LEVEL_NAME, 17, 15, List.of(SPIRAL_PATH, DASH_PATH, RETURN_PATH))
+            .of(LEVEL_NAME, 17, 15, List.of(SPIRAL_PATH, DASH_PATH, RETURN_PATH), ROUNDS)
             .withDescription(LEVEL_DESCRIPTION)
             .withStartingCredits(STARTING_CREDITS)
             .withStartingLives(STARTING_LIVES)

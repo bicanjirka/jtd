@@ -4,8 +4,7 @@ import td.enemy.Rank;
 import td.enemy.RankedEnemy;
 import td.level.LevelDefinition;
 import td.save.GameSave;
-import td.wave.PathDefinition;
-import td.wave.WaveDefinition;
+import td.wave.RoundDefinition;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -116,14 +115,10 @@ final class BossTrial {
         LevelDefinition level = this.place.level();
         List<RankedEnemy> natives = new ArrayList<>(level.customRankedEnemies());
         natives.add(this.boss.cloneAs(BOSS_ID, one -> one.withHealthAndPrice(health, one.price())));
-        List<PathDefinition> lanes = IntStream.range(0, level.paths().size())
-                .mapToObj(lane -> this.trialLane(level.paths().get(lane), lane)).toList();
-        return BoardSurvey.of(level.withCustomRankedEnemies(natives).withPaths(lanes));
-    }
-
-    private PathDefinition trialLane(PathDefinition lane, int index) {
-        List<WaveDefinition> waves = new ArrayList<>(lane.waves());
-        waves.set(this.place.round() - 1, new WaveDefinition(index == this.place.lane() ? "boss " + BOSS_ID : "e"));
-        return lane.withWaves(waves);
+        String[] alone = IntStream.range(0, level.paths().size())
+                .mapToObj(lane -> lane == this.place.lane() ? "boss " + BOSS_ID : "e").toArray(String[]::new);
+        List<RoundDefinition> rounds = new ArrayList<>(level.rounds());
+        rounds.set(this.place.round() - 1, RoundDefinition.of(alone));
+        return BoardSurvey.of(level.withCustomRankedEnemies(natives).withRounds(rounds));
     }
 }

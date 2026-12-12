@@ -28,7 +28,7 @@ import td.tower.TowerTerm;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
-import td.wave.WaveDefinition;
+import td.wave.RoundDefinition;
 import td.world.GameWorld;
 
 import java.util.Arrays;
@@ -60,7 +60,7 @@ class DevControlsTest {
     @Test
     void withInfiniteLivesALeakOnTheLastLifeComesBackAndTheLevelGoesOn() {
         this.engine.loadLevel(LevelFixtures.biggerLevelWith(
-                List.of(new WaveDefinition("walker"), new WaveDefinition("walker")), 100)
+                List.of(RoundDefinition.of("walker"), RoundDefinition.of("walker")), 100)
                 .withStartingLives(1));
         this.dev.setInfiniteLives(true);
         this.engine.nextWave();
@@ -73,7 +73,7 @@ class DevControlsTest {
 
     @Test
     void aLeakUnderInfiniteLivesStillCostsItsScore() {
-        this.engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("walker")), 100));
+        this.engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(RoundDefinition.of("walker")), 100));
         this.dev.setInfiniteLives(true);
         this.engine.nextWave();
 
@@ -187,7 +187,7 @@ class DevControlsTest {
 
     @Test
     void checkingAScriptPreviewsItsWaveOnTheChosenPathAndSpawnsNothing() {
-        this.engine.loadLevel(LevelFixtures.twoPathLevelWith(List.of(), List.of()));
+        this.engine.loadLevel(LevelFixtures.twoPathLevelWith(List.of()));
 
         DevControls.WaveScriptCheck check = this.dev.checkWaveScript("2 elite walker", Rank.GRUNT, 1);
         this.dev.runPending();
