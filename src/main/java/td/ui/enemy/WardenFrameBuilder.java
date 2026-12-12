@@ -1,6 +1,7 @@
 package td.ui.enemy;
 
 import td.enemy.DefinedEnemyMob;
+import td.enemy.MobAttendance;
 import td.enemy.MobMoments.Moment;
 import td.enemy.MobSeal;
 import td.path.Vec2;
@@ -10,6 +11,7 @@ import td.ui.render.BossDraw;
 import td.ui.render.EnemyLook;
 import td.ui.render.WardenAmberDraw;
 import td.ui.render.WardenCombDraw;
+import td.ui.render.WardenCordDraw;
 import td.ui.render.WardenDropDraw;
 import td.ui.render.WardenThreadDraw;
 
@@ -19,24 +21,32 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * Describes what the Warden brings with her: round each seal a ring of comb that fills with amber as its clock, a gold
- * thread from each feeder and red cells for its feed, cracks over the shell and its shards as it breaks; husks where she
- * lay once she is out; drops of amber behind her frenzy; and, as she is killed, amber closing over her for good.
+ * Describes what the Warden brings with her: a thread of wax to each Nurse that walks in step behind her; round each seal
+ * a ring of comb that fills with amber as its clock, a cord of beads from each Nurse tied to it and red cells for what
+ * they fed, and the shards of its shell as it breaks; husks where she lay once she is
+ * out; drops of amber behind her frenzy; and, as she is killed, amber closing over her for good.
  */
 final class WardenFrameBuilder implements BossBody {
 
-    /** Red cells a feed turns. */
+    /** Red cells a whole feed turns. */
     private static final int CELLS_A_FEED = 3;
-    private static final int THREAD_TICKS = MomentLength.BEAT.ticks();
+    /** How long a bead takes to run to the next one's place. */
+    private static final int BEAD_TICKS = MomentLength.LONG.ticks();
+    private static final int WHIP_TICKS = MomentLength.BEAT.ticks();
     private static final int BURST_TICKS = MomentLength.LONG.ticks();
     private static final int DRAIN_TICKS = MomentLength.SLOW.ticks();
     private static final int CLOSE_TICKS = MomentLength.SLOW.ticks();
     private static final float BURST_CELLS = 2f;
     private static final float COMB_CELLS = 0.36f;
     private static final float BLOCK_CELLS = 1.2f;
+    /** Where a cord meets the shell, above the spot she lies on. */
+    private static final float CORD_HIGH_CELLS = 0.3f;
+    private static final float THREAD_ALPHA = 0.45f;
+    /** How far the first two cords bow out, in cells, and how much further each pair after them. */
+    private static final float BOW_CELLS = 0.7f;
+    private static final float BOW_STEP_CELLS = 0.35f;
     /** How a husk ring shows once drained, beside a live one. */
     private static final float HUSK_ALPHA = 0.7f;
-    private static final int CRACK_STEPS = 4;
     private static final int DROPS = 9;
     private static final float DROP_EVERY_CELLS = 0.6f;
     private static final float DROP_CELLS = 0.22f;
@@ -49,11 +59,12 @@ final class WardenFrameBuilder implements BossBody {
     @Override
     public List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {
         DefinedEnemyMob mob = fight.mob();
+        List<BossDraw> draws = new ArrayList<>();
+        addThreads(draws, fight, at.signAlpha());
         Optional<MobSeal> seal = mob.appearance().mechanic(MobSeal.class);
         if (seal.isEmpty()) {
-            return List.of();
+            return draws;
         }
-        List<BossDraw> draws = new ArrayList<>();
         for (MobSeal.Egg egg : seal.get().eggs()) {
             this.addEgg(draws, fight, seal.get(), egg, at.signAlpha(), 0f);
         }
@@ -63,33 +74,71 @@ final class WardenFrameBuilder implements BossBody {
         return draws;
     }
 
+    /** A thread of wax from her to each of her Nurses that has come up to its slot and walks in step. */
+    private static void addThreads(List<BossDraw> draws, BossFight fight, float alpha) {
+        DefinedEnemyMob mob = fight.mob();
+        Optional<MobAttendance> attendance = mob.appearance().mechanic(MobAttendance.class);
+        if (attendance.isEmpty() || attendance.get().inStep().isEmpty()) {
+            return;
+        }
+        List<Long> inStep = attendance.get().inStep();
+        float x = between(mob.appearance().prevX(), mob.getX(), fight.into());
+        float y = between(mob.appearance().prevY(), mob.getY(), fight.into());
+        for (DefinedEnemyMob body : mob.appearance().calledBodies()) {
+            if (body.validTarget() && inStep.contains(body.id())) {
+                draws.add(new WardenThreadDraw(x, y, between(body.appearance().prevX(), body.getX(), fight.into()),
+                        between(body.appearance().prevY(), body.getY(), fight.into()), THREAD_ALPHA * alpha));
+            }
+        }
+    }
+
+    private static float between(double before, double now, float into) {
+        return (float) (before + (now - before) * into);
+    }
+
     /**
-     * The ring round one seal, the threads of its fresh feeds and the shards of its shell as it broke; drained at least
-     * {@code drained} of the way to husks.
+     * The ring round one seal, the cords of the Nurses tied to it and the shards of its shell as it broke; drained at
+     * least {@code drained} of the way to husks.
      */
     private void addEgg(List<BossDraw> draws, BossFight fight, MobSeal seal, MobSeal.Egg egg, float alpha, float drained) {
         float now = fight.gameTime() + fight.into();
         float cell = fight.mob().cellSize();
         float x = (float) egg.at().x();
         float y = (float) egg.at().y();
-        int fed = CELLS_A_FEED * egg.feeds().size();
         float until = egg.brokenAt().isPresent() ? egg.brokenAt().getAsInt() : now;
         float filled = Math.clamp((until - egg.sealedAt()) / seal.term(), 0f, 1f);
         float husk = Math.max(drained, egg.hatchedAt().isPresent() ? Math.min(1f, (now - egg.hatchedAt().getAsInt()) / DRAIN_TICKS) : 0f);
-        draws.add(new WardenCombDraw(x, y, COMB_CELLS * cell, filled, fed, egg.brokenAt().isPresent(), husk,
-                alpha * (1f - (1f - HUSK_ALPHA) * husk)));
-        for (MobSeal.Feed feed : egg.feeds()) {
-            float since = now - feed.tick();
-            if (since < THREAD_TICKS) {
-                draws.add(new WardenThreadDraw((float) feed.from().x(), (float) feed.from().y(), x, y, 1f - since / THREAD_TICKS));
+        float fed = 0f;
+        for (int i = 0; i < egg.ties().size(); i++) {
+            MobSeal.Tie tie = egg.ties().get(i);
+            float end = tie.cutAt().isPresent() ? tie.cutAt().getAsInt() : egg.hatchedAt().isPresent() ? egg.hatchedAt().getAsInt() : now;
+            fed += Math.clamp((end - tie.tick()) / seal.term(), 0f, 1f);
+            if (egg.hatchedAt().isEmpty() || tie.cutAt().isPresent()) {
+                addCord(draws, tie, x, y - CORD_HIGH_CELLS * cell, (i % 2 == 0 ? 1 : -1) * (BOW_CELLS + BOW_STEP_CELLS * (i / 2)) * cell, now, alpha);
             }
         }
+        draws.add(new WardenCombDraw(x, y, COMB_CELLS * cell, filled, CELLS_A_FEED * fed, egg.brokenAt().isPresent(), husk,
+                alpha * (1f - (1f - HUSK_ALPHA) * husk)));
         if (egg.brokenAt().isPresent()) {
             BossDebrisDraw burst = fight.burst(EnemyLook.WARDEN, x, y, BURST_CELLS, (now - egg.brokenAt().getAsInt()) / BURST_TICKS);
             if (burst != null) {
                 draws.add(burst);
             }
         }
+    }
+
+    /** A tied Nurse's cord, its beads running to the shell; a cut one whipping back, for a moment, then gone. */
+    private static void addCord(List<BossDraw> draws, MobSeal.Tie tie, float x, float y, float bow, float now, float alpha) {
+        float cut = 0f;
+        if (tie.cutAt().isPresent()) {
+            cut = (now - tie.cutAt().getAsInt()) / WHIP_TICKS;
+            if (cut >= 1f) {
+                return;
+            }
+        }
+        float flow = (now - tie.tick()) / BEAD_TICKS;
+        draws.add(new WardenCordDraw((float) tie.at().x(), (float) tie.at().y(), x, y, bow, flow - (float) Math.floor(flow), Math.max(0f, cut),
+                alpha));
     }
 
     /**
@@ -114,16 +163,7 @@ final class WardenFrameBuilder implements BossBody {
 
     @Override
     public List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
-        List<BossDraw> draws = new ArrayList<>(fight.shed(at.x(), footY));
-        Optional<MobSeal> seal = fight.mob().appearance().mechanic(MobSeal.class);
-        if (seal.isPresent() && seal.get().isSealed() && seal.get().shellLeft() > 0f) {
-            int cracked = Math.min(CRACK_STEPS - 1, (int) ((1f - seal.get().shellLeft()) * CRACK_STEPS));
-            if (cracked > 0) {
-                draws.add(new WardenAmberDraw(WardenAmberDraw.Piece.CRACKS, at.x(), at.middle(), at.hull(), (float) cracked / (CRACK_STEPS - 1),
-                        at.signAlpha()));
-            }
-        }
-        return draws;
+        return fight.shed(at.x(), footY);
     }
 
     @Override
@@ -139,7 +179,7 @@ final class WardenFrameBuilder implements BossBody {
             }
         }
         if (since.isPresent()) {
-            draws.add(new WardenAmberDraw(WardenAmberDraw.Piece.BLOCK, x, footY, BLOCK_CELLS * mob.cellSize(), closed, 1f));
+            draws.add(new WardenAmberDraw(x, footY, BLOCK_CELLS * mob.cellSize(), closed, 1f));
         }
         return draws;
     }

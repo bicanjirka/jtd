@@ -153,6 +153,8 @@ public final class TermLooks {
             case CRUST -> MarkerLook.SCORCHED;
             case FRENZY -> MarkerLook.SPRINTING;
             case STASIS -> MarkerLook.SHIELD;
+            case AMBER_SHELL -> MarkerLook.SEALED;
+            case IN_STEP -> Palette.TERM_SPAWN;
         }, Palette.TERM_FRAME_TRAIT);
     }
 
@@ -196,7 +198,7 @@ public final class TermLooks {
             case BRITTLE, TORPOR, FROZEN_BREATH, WHITEOUT -> Palette.FREEZE_CRYSTAL;
             case FADE, SHROUD, PHASE, VANISH, TOTALITY, VEIL -> MarkerLook.INVISIBLE;
             case REINFORCE, SWARM, BROOD, BLEED, SPLIT, HATCH, PUPATE, SHED_TAIL, ONE_FLESH, ALL_TO_SAND, HORDE, BOND, REFORGE, MIRROR_IMAGE, SIGNAL_AHEAD,
-                 FROZEN_SIGNAL, THE_ORDER, MARCH, HAUNTING, SIGNALS -> Palette.TERM_SPAWN;
+                 FROZEN_SIGNAL, THE_ORDER, MARCH, RETINUE, HAUNTING, SIGNALS -> Palette.TERM_SPAWN;
         }, Palette.TERM_FRAME_ABILITY);
     }
 

@@ -1,11 +1,10 @@
 package td.ui.render;
 
 /**
- * A thread of gold from a feeder at ({@code fromX, fromY}) to the Warden it fed at ({@code toX, toY}).
- *
- * @param strength how bright it is, 1 as it is spun to 0 gone
+ * A thin thread of wax on the ground from the Warden at ({@code fromX, fromY}) to an attendant that walks in step behind
+ * her at ({@code toX, toY}), which tells it from a Nurse that only passes.
  */
-public record WardenThreadDraw(float fromX, float fromY, float toX, float toY, float strength) implements WardenBossDraw {
+public record WardenThreadDraw(float fromX, float fromY, float toX, float toY, float alpha) implements WardenBossDraw {
 
     @Override
     public DrawHeight drawHeight() {

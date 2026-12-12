@@ -29,9 +29,12 @@ class SealTest {
     private static final float FEED = 0.04f;
     private static final int MOST = 2;
     private static final String KIN = "kin";
-    private static final SealRule SEAL = new SealRule(new SealTemplate(TERM), SHELL, REGROWS,
+    private static final float TAKEN = 0.25f;
+    private static final SealRule SEAL = new SealRule(new SealTemplate(TERM), List.of(1, 3), new SealRule.Shell(SHELL, 1f, REGROWS),
             new SealRule.Feeding(new SealRule.Kin(KIN, "Kin"), 2f, MOST, FEED));
-    private static final SealRule FED_ONLY = new SealRule(new SealTemplate(TERM), SHELL, 0f,
+    private static final SealRule FED_ONLY = new SealRule(new SealTemplate(TERM), List.of(1, 3), new SealRule.Shell(SHELL, 1f, 0f),
+            new SealRule.Feeding(new SealRule.Kin(KIN, "Kin"), 2f, MOST, FEED));
+    private static final SealRule THICK = new SealRule(new SealTemplate(TERM), List.of(1, 3), new SealRule.Shell(SHELL, TAKEN, 0f),
             new SealRule.Feeding(new SealRule.Kin(KIN, "Kin"), 2f, MOST, FEED));
     private static final Phases ONE_SEAL = Phases.startingIn(BoardMood.calm())
             .thenAtHealth(0.5f, BoardMood.dark(Darkness.BLACK)).thenAtMoment(Moment.HATCHED, BoardMood.calm());
@@ -43,14 +46,12 @@ class SealTest {
 
     private DefinedEnemyMob boss(SealRule rule, Phases phases) {
         return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("queen").withHealthAndPrice(10_000, 1)
-                .withPhases(phases).withMechanics(List.of(rule))
-                .withAbilities(List.of(new Ability(AbilityTerm.AMBER_SEAL, new PhaseBeganTrigger(1), new MechanicAction(rule)),
-                        new Ability(AbilityTerm.AMBER_SEAL, new PhaseBeganTrigger(3), new MechanicAction(rule)))));
+                .withPhases(phases).withMechanics(List.of(rule)));
     }
 
     /** One that stands where it comes on the board. */
-    private void standing(String id) {
-        EnemyFixtures.liveMob(this.world, EnemyDefinition.of(id, id, 100, 1, 0f, BodyArchetype.CIRCLE));
+    private DefinedEnemyMob standing(String id) {
+        return EnemyFixtures.liveMob(this.world, EnemyDefinition.of(id, id, 100, 1, 0f, BodyArchetype.CIRCLE));
     }
 
     private static void woundTo(DefinedEnemyMob mob, float share) {
@@ -95,7 +96,7 @@ class SealTest {
     }
 
     @Test
-    void aKinStandingWithinReachFeedsItOnceAndAnotherKindNothing() {
+    void aKinStandingWithinReachFeedsItsShareOverTheSealAndAnotherKindNothing() {
         DefinedEnemyMob boss = this.boss(FED_ONLY, ONE_SEAL);
         this.standing(KIN);
         this.standing("stranger");
@@ -176,5 +177,49 @@ class SealTest {
         assertThat(sealed).isTrue();
         assertThat(boss.hasEffect(EffectKind.SEALED)).isFalse();
         assertThat(boss.getHealthFraction()).isEqualTo(0.4f + REGROWS, within(0.001f));
+    }
+
+    @Test
+    void aTiedKinKilledHalfWayThroughTheSealHasFedAboutHalfItsShare() {
+        DefinedEnemyMob boss = this.boss(FED_ONLY, ONE_SEAL);
+        DefinedEnemyMob kin = this.standing(KIN);
+        this.sealAt(boss, 0.4f);
+        this.clock.tick(TERM / 2);
+
+        kin.doDamage(Damage.physical(DamageUnits.ofPoints(1000)));
+        this.clock.tick(TERM);
+
+        assertThat(boss.getHealthFraction()).isEqualTo(0.4f + FEED / 2, within(2 * FEED / TERM));
+        assertThat(seals(boss).eggs().getLast().ties()).singleElement().satisfies(tie -> assertThat(tie.cutAt()).isPresent());
+    }
+
+    @Test
+    void aWholeShellLetsOnlyItsShareOfAHitThrough() {
+        DefinedEnemyMob boss = this.boss(THICK, ONE_SEAL);
+        this.sealAt(boss, 0.4f);
+        int before = boss.getHealth();
+
+        boss.doDamage(Damage.physical(DamageUnits.ofPoints(400)));
+
+        assertThat(before - boss.getHealth()).isEqualTo(DamageUnits.ofPoints(100));
+    }
+
+    @Test
+    void aBrokenShellLetsEveryHitThroughToTheEndOfTheSealAndAfter() {
+        DefinedEnemyMob boss = this.boss(THICK, ONE_SEAL);
+        this.sealAt(boss, 0.4f);
+        boss.doDamage(Damage.physical(DamageUnits.ofPoints(Math.round(boss.getMaxHealthPoints() * SHELL / TAKEN))));
+        this.clock.tick(1);
+
+        int broken = boss.getHealth();
+        boss.doDamage(Damage.physical(DamageUnits.ofPoints(100)));
+        int lostBroken = broken - boss.getHealth();
+        this.clock.tick(TERM);
+        int hatched = boss.getHealth();
+        boss.doDamage(Damage.physical(DamageUnits.ofPoints(100)));
+
+        assertThat(lostBroken).isEqualTo(DamageUnits.ofPoints(100));
+        assertThat(hatched - boss.getHealth()).isEqualTo(DamageUnits.ofPoints(100));
+        assertThat(boss.hasEffect(EffectKind.SEALED)).isFalse();
     }
 }

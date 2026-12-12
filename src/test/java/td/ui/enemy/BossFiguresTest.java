@@ -51,9 +51,9 @@ class BossFiguresTest {
         EnemyFixtures.tickEnemies(world, 1, 1);
         EnemyFixtures.tickEnemies(empty, 1, 1);
 
-        assertThat(WardenPoses.of(full).plates()).isEqualTo(WardenPoses.PLATES - 1);
-        assertThat(WardenPoses.of(part).plates()).isEqualTo(1);
-        assertThat(WardenPoses.of(alone).plates()).isZero();
+        assertThat(WardenPoses.of(full).marks()).isEqualTo(WardenPoses.PLATES - 1);
+        assertThat(WardenPoses.of(part).marks()).isEqualTo(1);
+        assertThat(WardenPoses.of(alone).marks()).isZero();
     }
 
     private static DefinedEnemyMob warded(GameWorld world, int mostAllies) {

@@ -12,6 +12,7 @@ import td.ui.render.MarkerLook;
 import td.ui.render.WardenAmberDraw;
 import td.ui.render.WardenBossDraw;
 import td.ui.render.WardenCombDraw;
+import td.ui.render.WardenCordDraw;
 import td.ui.render.WardenDropDraw;
 import td.ui.render.WardenThreadDraw;
 import td.util.ThreadConfined;
@@ -24,12 +25,14 @@ import java.awt.Stroke;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
+import java.awt.geom.QuadCurve2D;
 import java.util.Comparator;
 import java.util.stream.IntStream;
 
 /**
- * Paints the Warden's comb, the threads her feeders spin, the cracks of her shell, the amber she sheds and the block that
- * closes over her. The comb is a signal: flat, in one fixed light, whatever the camera's angle.
+ * Paints the Warden's comb, the threads to her attendants, the cords of her feeders, the amber she sheds and the block
+ * that closes over her. The comb, threads and cords are signals: flat, in one fixed
+ * light, whatever the camera's angle.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class WardenArt {
@@ -40,13 +43,14 @@ final class WardenArt {
     private static final Color FED = MarkerLooks.color(MarkerLook.BLEEDING);
     private static final Color HUSK = BeingPainter.mix(AMBER_EDGE, LOOK.dark(), 0.55);
     private static final Color SHINE = BeingPainter.mix(AMBER, Color.WHITE, 0.6);
+    private static final Color WAX = LOOK.lastLight();
+    private static final Color SPENT = BeingPainter.mix(AMBER_EDGE, LOOK.dark(), 0.5);
     /** Where each cell of the ring stands beside the one she lies on, in cell widths, clockwise from the top. */
     private static final double[][] CELLS = ring();
     private static final double SQRT3 = Math.sqrt(3);
-    /** The cracks run out from the middle at these turns, the first ones first. */
-    private static final double[] CRACK_TURNS = {0.3, 2.4, 4.3, 1.3, 3.5, 5.4, 0.8, 2.9, 4.9};
-    private static final float GLOW_WIDTH = 0.16f;
     private static final float LINE_WIDTH = 0.035f;
+    private static final float THREAD_WIDTH = 0.03f;
+    private static final float BEAD = 0.1f;
 
     private WardenArt() {
     }
@@ -55,13 +59,8 @@ final class WardenArt {
         switch (draw) {
             case WardenCombDraw comb -> paintComb(g2, comb);
             case WardenThreadDraw thread -> paintThread(g2, thread, scale);
-            case WardenAmberDraw amber -> {
-                if (amber.piece() == WardenAmberDraw.Piece.CRACKS) {
-                    paintCracks(g2, amber, scale);
-                } else {
-                    paintBlock(g2, amber);
-                }
-            }
+            case WardenCordDraw cord -> paintCord(g2, cord, scale);
+            case WardenAmberDraw block -> paintBlock(g2, block);
             case WardenDropDraw drop -> paintDrop(g2, drop);
         }
     }
@@ -92,8 +91,9 @@ final class WardenArt {
             double cx = comb.x() + CELLS[i][0] * comb.cell();
             double cy = comb.y() + CELLS[i][1] * comb.cell();
             Shape hex = hexagon(cx, cy, comb.cell() / SQRT3 * 0.9);
-            boolean fed = i >= CELLS.length - comb.fed();
-            float full = fed ? 1f : Math.clamp(filledCells - i, 0f, 1f);
+            float red = Math.clamp(comb.fed() - (CELLS.length - 1 - i), 0f, 1f);
+            boolean fed = red > 0f;
+            float full = fed ? red : Math.clamp(filledCells - i, 0f, 1f);
             Color fill = fed ? FED : AMBER;
             if (full > 0f) {
                 g2.setColor(EnemyEffects.faded(BeingPainter.mix(fill, HUSK, comb.husk()), comb.alpha() * (0.35f + 0.6f * full)));
@@ -118,40 +118,50 @@ final class WardenArt {
     }
 
     private static void paintThread(Graphics2D g2, WardenThreadDraw thread, int scale) {
-        Line2D.Float line = new Line2D.Float(thread.fromX(), thread.fromY(), thread.toX(), thread.toY());
         Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(GLOW_WIDTH * scale, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(EnemyEffects.faded(AMBER, 0.3f * thread.strength()));
-        g2.draw(line);
-        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, LINE_WIDTH * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(EnemyEffects.faded(SHINE, thread.strength()));
-        g2.draw(line);
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, THREAD_WIDTH * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setColor(EnemyEffects.faded(WAX, thread.alpha()));
+        g2.draw(new Line2D.Float(thread.fromX(), thread.fromY(), thread.toX(), thread.toY()));
         g2.setStroke(stroke);
     }
 
-    /** Cracks running out from the middle, more and longer the more the shell has cracked. */
-    private static void paintCracks(Graphics2D g2, WardenAmberDraw cracks, int scale) {
-        int count = Math.max(3, Math.round(cracks.share() * CRACK_TURNS.length));
-        double reach = cracks.size() * (0.55 + 0.45 * cracks.share());
-        Path2D.Double path = new Path2D.Double();
-        for (int i = 0; i < count; i++) {
-            double turn = CRACK_TURNS[i];
-            double from = cracks.size() * 0.12;
-            path.moveTo(cracks.x() + Math.cos(turn) * from, cracks.y() + Math.sin(turn) * from);
-            for (int step = 1; step <= 3; step++) {
-                double out = from + (reach - from) * step / 3;
-                double kink = turn + (step % 2 == 0 ? 0.22 : -0.18);
-                path.lineTo(cracks.x() + Math.cos(kink) * out, cracks.y() + Math.sin(kink) * out);
-            }
+    /**
+     * A cord sagging from the Nurse to the shell with its beads running down it to her; a cut one gone dark, its free end
+     * whipping back towards the Nurse.
+     */
+    private static void paintCord(Graphics2D g2, WardenCordDraw cord, int scale) {
+        double dx = cord.toX() - cord.fromX();
+        double dy = cord.toY() - cord.fromY();
+        double length = Math.hypot(dx, dy);
+        if (length < 1) {
+            return;
         }
+        double reach = 1 - Easing.out(cord.cut());
+        double whip = Math.sin(Math.PI * cord.cut()) * length * 0.3;
+        double out = whip + cord.bow() * reach;
+        double midX = cord.fromX() + dx * 0.5 * reach - dy / length * out;
+        double midY = cord.fromY() + dy * 0.5 * reach + dx / length * out;
+        double endX = cord.fromX() + dx * reach;
+        double endY = cord.fromY() + dy * reach;
         Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, 0.06f * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(EnemyEffects.faded(AMBER_EDGE, 0.7f * cracks.alpha()));
-        g2.draw(path);
-        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, 0.025f * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(EnemyEffects.faded(SHINE, cracks.alpha()));
-        g2.draw(path);
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, LINE_WIDTH * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        boolean held = cord.cut() <= 0f;
+        g2.setColor(EnemyEffects.faded(held ? AMBER : SPENT, (held ? 0.85f : 0.9f * (1f - cord.cut())) * cord.alpha()));
+        g2.draw(new QuadCurve2D.Double(cord.fromX(), cord.fromY(), midX, midY, endX, endY));
         g2.setStroke(stroke);
+        if (!held) {
+            return;
+        }
+        int beads = Math.clamp(Math.round(length / (0.3 * scale)), 3, WardenCordDraw.BEADS);
+        double r = BEAD * scale;
+        for (int i = 0; i < beads; i++) {
+            double t = (i + cord.flow()) / beads;
+            double u = 1 - t;
+            double bx = u * u * cord.fromX() + 2 * u * t * midX + t * t * endX;
+            double by = u * u * cord.fromY() + 2 * u * t * midY + t * t * endY;
+            g2.setColor(EnemyEffects.faded(i == beads - 1 ? SHINE : AMBER, cord.alpha() * (0.5f + 0.5f * (float) t)));
+            g2.fill(new Ellipse2D.Double(bx - r, by - r, 2 * r, 2 * r));
+        }
     }
 
     /** A tall six-sided block of amber welling up from her foot, her curled shape dark inside, lit from behind. */

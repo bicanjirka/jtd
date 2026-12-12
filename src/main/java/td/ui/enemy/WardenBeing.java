@@ -14,7 +14,7 @@ import java.util.Map;
 /**
  * The brood's queen: a round crimson head under a crown of thorns and a gold gem, a plump tail, six small legs and wings
  * of pale wax. Her escort lays wax plates on her back. Sealed, she lies curled, a dark shape in a tall drop of amber lit
- * from within; in a broken shell she lies curled and bare. Reborn she stands taller, wings spread wide; in her frenzy
+ * from within, a paler rim round it while it is whole, cracking as it gives; in a broken shell she lies curled and bare. Reborn she stands taller, wings spread wide; in her frenzy
  * she is lean and dark, her wings a beating fan and her crown burning. She dies sinking fast, the amber closing over her.
  */
 final class WardenBeing {
@@ -32,6 +32,12 @@ final class WardenBeing {
     private static final Color CURLED = new Color(52, 22, 30);
     /** How much darker her frenzy burns her. */
     private static final double SCORCHED = 0.45;
+    /** The paler rim of a whole shell, which its cracks lie on: its middle's height and its radius. */
+    private static final double RIM_Z = 0.84;
+    private static final double RIM_R = 1.16;
+    /** How far round the rim each crack after the one before begins, and how far each jag of one runs, in radians. */
+    private static final double CRACK_TURN = 2.4;
+    private static final double CRACK_STEP = 0.2;
 
     private WardenBeing() {
     }
@@ -43,11 +49,11 @@ final class WardenBeing {
     private static Being drawn(BeingPose pose) {
         WardenPoses worn = WardenPoses.numbered(pose.body());
         BeingSketch b = switch (worn.form()) {
-            case SEALED -> curled(true);
-            case BARE -> curled(false);
+            case SEALED -> curled(true, worn.marks());
+            case BARE -> curled(false, 0);
             case FRENZY -> frenzy(pose);
-            case GUARD -> walking(pose, worn.plates(), false);
-            case REBORN -> walking(pose, worn.plates(), true);
+            case GUARD -> walking(pose, worn.marks(), false);
+            case REBORN -> walking(pose, worn.marks(), true);
         };
         return b.sinking(Math.min(1, pose.death() * 3));
     }
@@ -100,9 +106,9 @@ final class WardenBeing {
 
     /**
      * Curled up with her head bowed and her tail tucked under her: dark inside a tall drop of whole amber lit from
-     * within, or in her own colours where the shell broke.
+     * within, under a paler rim and {@code cracks} pairs of cracks, or in her own colours where the shell broke.
      */
-    private static BeingSketch curled(boolean whole) {
+    private static BeingSketch curled(boolean whole, int cracks) {
         Color body = whole ? CURLED : DEEP;
         Color tail = whole ? CURLED : RED;
         BeingSketch b = new BeingSketch()
@@ -118,12 +124,41 @@ final class WardenBeing {
             return b.lamp(0.4, 0, 0.82, 0.1, GOLD).shadow(0.9);
         }
         Color amber = LOOK.material().lit();
-        return b.lamp(-0.1, 0, 0.7, 0.22, LOOK.light(false))
+        b.lamp(-0.1, 0, 0.7, 0.22, LOOK.light(false))
                 .halo(-0.1, 0, 0.7, 1.1, LOOK.light(false), 0.45)
                 .glass(0, 0, 0.62, 0.98, amber, 0.5, 0.35)
                 .glass(0.02, 0, 1.42, 0.62, amber, 0.46, 0.4)
                 .glass(0.04, 0, 1.94, 0.3, BeingPainter.mix(amber, Color.WHITE, 0.3), 0.5, 0.45)
-                .shadow(1.1);
+                .glass(0, 0, 0.84, 1.16, BeingPainter.mix(amber, Color.WHITE, 0.55), 0.2, 0.5);
+        cracked(b, cracks);
+        return b.shadow(1.1);
+    }
+
+    /**
+     * Cracks over the rim, two a step, each a short jag on the face turned one way, spread round it so some face the eye
+     * whichever way she lies: a dark seam with a bright edge along it.
+     */
+    private static void cracked(BeingSketch b, int cracks) {
+        Color seam = BeingPainter.mix(LOOK.material().dark(), CURLED, 0.4);
+        Color edge = BeingPainter.mix(LOOK.material().lit(), Color.WHITE, 0.7);
+        for (int i = 0; i < 2 * cracks; i++) {
+            double lon = CRACK_TURN * i;
+            double lat = Math.toRadians(i % 3 == 0 ? 8 : i % 3 == 1 ? 30 : -12);
+            double[] path = new double[12];
+            for (int p = 0; p < 4; p++) {
+                double along = p * CRACK_STEP;
+                double[] at = onRim(lon + along * (p % 2 == 0 ? 0.6 : -0.6), lat + along);
+                System.arraycopy(at, 0, path, 3 * p, 3);
+            }
+            double[] normal = onRim(lon, lat + 1.5 * CRACK_STEP);
+            double[] facing = {normal[0], normal[1], normal[2] - RIM_Z};
+            b.mark(seam, 0.1, facing, path).mark(edge, 0.045, facing, path);
+        }
+    }
+
+    /** A point on the paler rim at {@code lon} round it and {@code lat} up from its middle. */
+    private static double[] onRim(double lon, double lat) {
+        return new double[] {RIM_R * Math.cos(lat) * Math.cos(lon), RIM_R * Math.cos(lat) * Math.sin(lon), RIM_Z + RIM_R * Math.sin(lat)};
     }
 
     /** Lean and dark, the wax gone: her wings a fan beating as she runs, her crown burning in her last light. */

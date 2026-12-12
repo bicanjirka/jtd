@@ -92,6 +92,19 @@ class MarchTest {
     }
 
     @Test
+    void aCallerWithOtherBodiesAliveStillCallsAsManyMarchersAsMayLive() {
+        this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("other"));
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, marching().withAdditionalAbilities(List.of(IdentifiedAbility.anonymous(
+                new Ability(AbilityTerm.REINFORCE, new OnceTrigger(1),
+                        new SpawnEnemiesAction("other", new AbilitySpawnShape(MOST, 0.0).unpaid(), false))))));
+
+        this.clock.tick(EVERY * (MOST + 2));
+
+        assertThat(marchersOf(boss)).filteredOn(body -> body.definition().id().equals("marcher")).hasSize(MOST);
+        assertThat(marchersOf(boss)).filteredOn(body -> body.definition().id().equals("other")).hasSize(MOST);
+    }
+
+    @Test
     void aMarcherEntersWhereTheLaneBeginsAndPaysNothing() {
         DefinedEnemyMob boss = this.boss();
         boss.shoveAlong(50);

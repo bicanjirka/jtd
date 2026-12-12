@@ -6,25 +6,48 @@ import td.term.TermNumbers;
 import td.term.TermText;
 import td.world.LoadedLevel;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
 /**
- * Its enemy lies sealed as it is set off. While the shell is whole it grows back {@code regrows} of its full health over
- * the seal, and its kin that come near feed it; once a share {@code shell} of its full health is lost in it, the shell
- * breaks and gives it nothing more, but it lies sealed to the end all the same.
+ * Its enemy lies sealed as its fight comes to each phase of {@code sealsIn}: it comes with the phase, not as a cast, so
+ * nothing that holds or silences it keeps the seal off. While the shell is whole it lets only part of each hit through,
+ * grows back a share of its full health over the seal, and its kin that come near are tied to it and feed it for what is
+ * left of the seal; once enough of its full health is lost in it, the shell breaks and gives it nothing more, and it lies
+ * sealed and bare to the end all the same.
  *
- * @param shell   how much of its full health it loses in the seal before the shell breaks
- * @param regrows how much of its full health it grows back over a whole seal, evenly
+ * @param sealsIn the phases, the first being 0, as each of which begins it seals itself
  */
-public record SealRule(SealTemplate seal, float shell, float regrows, Feeding feeding) implements CastMechanic {
+public record SealRule(SealTemplate seal, List<Integer> sealsIn, Shell shell, Feeding feeding) implements EnemyMechanic {
 
     public SealRule {
-        if (seal.durationTicks() < 1 || shell <= 0f || regrows < 0f) {
-            throw new IllegalArgumentException("A seal lasts, and its shell can be broken: " + seal + ", " + shell);
+        sealsIn = List.copyOf(sealsIn);
+        if (seal.durationTicks() < 1 || sealsIn.isEmpty() || sealsIn.stream().anyMatch(phase -> phase < 1)) {
+            throw new IllegalArgumentException("A seal lasts, and comes with a later phase: " + seal + ", " + sealsIn);
         }
     }
 
     /**
-     * Who feeds a seal, and by how much: each of {@code kin} that comes within {@code reachCells} of it while the shell
-     * is whole, once a seal, heals it by {@code share} of its full health, up to {@code most} of them.
+     * The shell it lies in while whole.
+     *
+     * @param worth   how much of its full health it loses in the seal before the shell breaks
+     * @param taken   how much of each hit gets through the shell, of damage over time as much as of a hit
+     * @param regrows how much of its full health it grows back over a whole seal, evenly
+     */
+    public record Shell(float worth, float taken, float regrows) {
+
+        public Shell {
+            if (worth <= 0f || taken <= 0f || taken > 1f || regrows < 0f) {
+                throw new IllegalArgumentException("A shell can be broken and lets something through: " + worth + ", " + taken);
+            }
+        }
+    }
+
+    /**
+     * Who feeds a seal, and by how much: each of {@code kin} within {@code reachCells} of it while the shell is whole is
+     * tied to it, up to {@code most} of them a seal, and heals it by {@code share} of its full health over the whole seal,
+     * evenly, for as long as it lives and stays within reach.
      */
     public record Feeding(Kin kin, float reachCells, int most, float share) {
 
@@ -48,37 +71,17 @@ public record SealRule(SealTemplate seal, float shell, float regrows, Feeding fe
         return new MobSeal(this);
     }
 
-    /** The seal shows as released for itself; one already sealed is not sealed again. */
     @Override
-    public boolean cast(MobAbilityContext cast) {
-        DefinedEnemyMob caster = cast.caster();
-        if (caster.hasEffect(EffectKind.SEALED)) {
-            return false;
-        }
-        cast.applyEffect(this.seal, new SelfTarget());
-        if (caster.hasEffect(EffectKind.SEALED)) {
-            caster.mechanics().find(MobSeal.class).ifPresent(seals -> seals.sealed(caster, cast.gameTime()));
-        }
-        return false;
-    }
-
-    @Override
-    public CastFamily family() {
-        return CastFamily.HEAL;
-    }
-
-    @Override
-    public boolean appliesEffects() {
-        return true;
-    }
-
-    @Override
-    public TermText says() {
-        return TermText.of("gains ").plus(GivenEffectText.of(this.seal)).plus(", in which it grows back "
-                + TermNumbers.percent(this.regrows) + " of its full health as a ").plus(EffectKind.HEAL).plus(", and each "
-                + this.feeding.kin().name() + " that comes within " + TermNumbers.cells(this.feeding.reachCells())
-                + " of it feeds it " + TermNumbers.percent(this.feeding.share()) + " more as a ").plus(EffectKind.HEAL).plus(", "
-                + TermNumbers.number(this.feeding.most()) + " at most; once it has lost " + TermNumbers.percent(this.shell)
-                + " of its full health sealed, the shell breaks, and it is given nothing more");
+    public Optional<AbilityEntry> entry() {
+        String phases = this.sealsIn.stream().map(phase -> TermNumbers.number(phase + 1L)).collect(Collectors.joining(" and "));
+        return Optional.of(new AbilityEntry(AbilityTerm.AMBER_SEAL, TermText.of("as phase" + (this.sealsIn.size() > 1 ? "s " : " ")
+                        + phases + " begin" + (this.sealsIn.size() > 1 ? "" : "s") + ", gains ").plus(GivenEffectText.of(this.seal))
+                .plus(", and nothing holds it off; while its shell is whole it lets only " + TermNumbers.percent(this.shell.taken())
+                        + " of each hit through, grows back " + TermNumbers.percent(this.shell.regrows()) + " of its full health as a ")
+                .plus(EffectKind.HEAL).plus(", and each " + this.feeding.kin().name() + " within " + TermNumbers.cells(this.feeding.reachCells())
+                        + " of it is tied to it and feeds it " + TermNumbers.percent(this.feeding.share()) + " more as a ").plus(EffectKind.HEAL)
+                .plus(" over the seal, " + TermNumbers.number(this.feeding.most()) + " at most, until it is killed or walks off; once it has lost "
+                        + TermNumbers.percent(this.shell.worth()) + " of its full health sealed, the shell breaks, and it is given nothing more"
+                        + " and takes every hit whole")));
     }
 }

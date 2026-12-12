@@ -36,8 +36,7 @@ class AttendRuleTest {
         this.caller = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("caller").withBaseSpeed(CALLER_SPEED)
                 .withMechanics(List.of(this.rule))
                 .withAbilities(List.of(
-                        new Ability(AbilityTerm.GUARD, new OnceTrigger(1), new MarchAction("kin", List.of(Rank.GRUNT), 1, 1)),
-                        new Ability(AbilityTerm.GUARD, new OnDeathTrigger(), new MechanicAction(this.rule)))));
+                        new Ability(AbilityTerm.GUARD, new OnceTrigger(1), new MarchAction("kin", List.of(Rank.GRUNT), 1, 1)))));
         this.caller.jumpToDistance(AHEAD);
     }
 
@@ -67,7 +66,7 @@ class AttendRuleTest {
     }
 
     @Test
-    void letGoAsItsCallerDiesItWalksAtItsOwnPaceAgain() {
+    void onceItsCallerLiesDeadItWalksAtItsOwnPaceAgain() {
         DefinedEnemyMob kin = this.marched();
         this.tick(CAUGHT_UP);
         this.caller.doDamage(Damage.physical(Integer.MAX_VALUE / 2));

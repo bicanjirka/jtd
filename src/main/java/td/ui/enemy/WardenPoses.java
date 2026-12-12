@@ -7,14 +7,19 @@ import java.util.Optional;
 
 /**
  * Which of her bodies the Warden wears: walking as she came, sealed in whole amber, bare in a broken shell, reborn out of
- * the first seal or in her frenzy out of the last; and, while she walks, how many wax plates her escort lays on her back.
- * Both her frame builder and her being read it, one by the number the other is handed.
+ * the first seal or in her frenzy out of the last; while she walks, how many wax plates her escort lays on her back, and
+ * while she lies in a whole shell, how far it has cracked. Both her frame builder and her being read it, one by the
+ * number the other is handed.
+ *
+ * @param marks her plates while she walks, the cracks of her shell while she lies in a whole one, else none
  */
-record WardenPoses(Form form, int plates) {
+record WardenPoses(Form form, int marks) {
 
     /** The most plates her back holds, and none. */
     static final int PLATES = 5;
-    private static final PoseNumber NUMBER = new PoseNumber(Form.values().length, PLATES);
+    /** The steps a whole shell cracks in, before it breaks. */
+    static final int CRACKS = 5;
+    private static final PoseNumber NUMBER = new PoseNumber(Form.values().length, Math.max(PLATES, CRACKS + 1));
 
     /** What she is in. */
     enum Form {
@@ -27,7 +32,11 @@ record WardenPoses(Form form, int plates) {
 
     static WardenPoses of(DefinedEnemyMob mob) {
         Form form = formOf(mob);
-        return new WardenPoses(form, form == Form.GUARD || form == Form.REBORN ? plates(mob) : 0);
+        return new WardenPoses(form, switch (form) {
+            case GUARD, REBORN -> plates(mob);
+            case SEALED -> cracks(mob);
+            case BARE, FRENZY -> 0;
+        });
     }
 
     /** Sealed or bare while in a seal; out of it, in her frenzy in her last phase, else reborn once she has been sealed. */
@@ -47,11 +56,18 @@ record WardenPoses(Form form, int plates) {
         return (int) Math.ceil(mob.stats().packShare() * (PLATES - 1));
     }
 
+    /** A crack for the first damage the shell takes, and one more each step of it lost. */
+    private static int cracks(DefinedEnemyMob mob) {
+        Optional<MobSeal> seal = mob.appearance().mechanic(MobSeal.class);
+        float left = seal.isPresent() ? seal.get().shellLeft() : 1f;
+        return Math.min(CRACKS, (int) Math.ceil((1f - left) * CRACKS));
+    }
+
     static WardenPoses numbered(int number) {
         return new WardenPoses(Form.values()[NUMBER.digit(number, 0)], NUMBER.digit(number, 1));
     }
 
     int number() {
-        return NUMBER.of(this.form.ordinal(), this.plates);
+        return NUMBER.of(this.form.ordinal(), this.marks);
     }
 }

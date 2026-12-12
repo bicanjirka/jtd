@@ -99,14 +99,21 @@ final class MobBirths {
         passObservationOn(caster, List.of(body), false, world);
     }
 
-    /** Calls none while as many as may live do. */
+    /** Calls none while as many of its kind as may live do: what else the caster called is not counted. */
     private static void march(DefinedEnemyMob caster, MarchAction march, GameWorld world, Runnable onCast) {
-        CalledTally tally = world.enemies().calledBy(caster.id());
-        if (tally.alive() >= march.most()) {
+        int called = 0;
+        int alive = 0;
+        for (DefinedEnemyMob body : caster.life().calledBodies()) {
+            if (body.definition().id().equals(march.definitionId())) {
+                called++;
+                alive += body.isDead() ? 0 : 1;
+            }
+        }
+        if (alive >= march.most()) {
             return;
         }
         onCast.run();
-        DefinedEnemyMob body = AbilitySpawnFactory.march(world, caster, march, tally.called());
+        DefinedEnemyMob body = AbilitySpawnFactory.march(world, caster, march, called);
         world.enemies().addBorn(body);
         passObservationOn(caster, List.of(body), false, world);
     }

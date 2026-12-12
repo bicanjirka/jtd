@@ -195,12 +195,10 @@ final class AmberHiveLevel {
             RoundDefinition.of("w12 elite (column 3 hiveGuard 2 broodNurse e column 12 drone e drip 8 larva e line 4 hornet)"),
             // 15 - a Champion Brood Nurse, commanding, heals and wards its escort
             RoundDefinition.of("w12 elite (column 12 drone e champion commanding broodNurse 2 hiveGuard e 8 hornet e drip 8 larva e swarm 12 mite)"),
-            // 16 - gate and boss: the Warden, in five phases; every Brood Nurse near her as she seals feeds her, so all
-            //     of the round's count. The round stands far under the level's line and the players in code lose it:
-            //     flagged, not fixed, played by hand; its numbers are estimates (TODO.md)
-            RoundDefinition.of(
-                    "elite (warden 8 e column 10 drone e broodNurse 3 e broodNurse column 10 drone 8 e column 8 drone" +
-                            " e broodNurse 3 e broodNurse column 8 drone)"));
+            // 16 - gate and boss: the Warden, in five phases, with the Nurses she calls herself; the round stands far
+            //     under the level's line and the players in code lose it: flagged, not fixed, played by hand; its numbers
+            //     are estimates (TODO.md)
+            RoundDefinition.of("elite (warden 8 e column 10 drone 6 e column 10 drone 8 e column 8 drone 6 e column 8 drone)"));
 
     static final LevelDefinition DEFINITION = LevelDefinition
             .of(LEVEL_NAME, 20, 13, List.of(COIL_PATH), ROUNDS)

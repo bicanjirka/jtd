@@ -97,6 +97,7 @@ public enum AbilityTerm implements Term {
     DIVINE_SHIELD("Divine Shield", "once the last of its candles lights, raises a shield that nothing goes past"),
     LAST_PRAYER("Last Prayer", "kneels once nearly dead, and rises with new strength unless it is killed kneeling"),
     AMBER_SEAL("Amber Seal", "seals itself in amber for a while, where it grows back and its brood feeds it until the shell breaks"),
+    RETINUE("Retinue", "calls its attendants one at a time from where its lane begins, a few alive at most"),
     MARTYR("Martyr", "as it dies, gives every ally near it a magic shield like its own"),
     DROPPED_PARCEL("Dropped Parcel", "drops a parcel each time it dodges; the next enemy to step on it hurries off"),
     DOWNPOUR("Downpour", "its rain puts out the fires on the enemies standing in it"),

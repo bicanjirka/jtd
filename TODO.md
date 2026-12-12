@@ -421,7 +421,8 @@ health (a self-heal about a fifth a second, a panic shield a quarter), and weigh
 report cannot weigh is a boss's: one enemy alone on a test lane says little about a boss fight, and an idle heal
 never fires against the rig, which never leaves an enemy alone.
 
-- **Where:** `WardenEnemy` (its seal's term, shell, regrowth and feed, the Frenzy, the Drones it calls), the Runner
+- **Where:** `WardenEnemy` (its seal's term, shell and what it lets through, regrowth and feed, the Frenzy, the Drones
+  and Nurses it calls), the Runner
   Champion's Recover in `RunnerEnemy`, the other unique enemies under `td.level`.
 - **Approach:** `PlayCheck --level hive` on several seeds for the Warden encounter, reading the last round's leaks
   and how close the best effort comes; the dev panel's wave script box spawns it on demand. Separately, the Mortar

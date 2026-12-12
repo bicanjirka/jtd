@@ -47,6 +47,7 @@ final class EnemyTermPictograms {
             Map.entry("trait.stasis", "=effect.resolve"),
             // Frenzy: a broken cell of comb, and a run out of it
             Map.entry("trait.frenzy", "F M8.4 3.4L13.6 6.4V9.2L10.6 10.8L12.2 13.2L8.4 15.4L3.2 12.4V6.4Z ; F M14.8 10.4L22 14.6L14.8 18.8Z M10.4 15.8L15.2 18.6L10.4 21.4Z"),
+            Map.entry("trait.amber_shell", "=effect.sealed"),
             // Stepped Back: an empty square between squares held
             Map.entry("trait.stepped_back", "F M3 3H9V9H3Z M15 3H21V9H15Z M3 15H9V21H3Z M15 15H21V21H15Z ; T M9.6 12H14.4"),
             // The Order: a chess knight
@@ -210,6 +211,7 @@ final class EnemyTermPictograms {
             Map.entry("ability.amber_seal", "=effect.sealed"),
             // The March: a tolling bell
             Map.entry("ability.march", "F M12 2.6C15.8 2.6 17.6 5.6 17.6 9.4C17.6 13.4 18.6 15 20.4 16.8H3.6C5.4 15 6.4 13.4 6.4 9.4C6.4 5.6 8.2 2.6 12 2.6Z ; F O12 19.6 2"),
+            Map.entry("ability.retinue", "=ability.march"),
             Map.entry("ability.last_mile", "=effect.sprinting"),
             // Blackout: a lamp struck out
             Map.entry("ability.blackout", "F M9.4 18.4H14.6V21.4H9.4Z M12 2.6C16 2.6 18.6 5.4 18.6 9C18.6 12 16.6 13.6 15.4 16.8H8.6C7.4 13.6 5.4 12 5.4 9C5.4 5.4 8 2.6 12 2.6Z ; S M2.6 3.4L21.4 20.6"),
@@ -228,7 +230,8 @@ final class EnemyTermPictograms {
             // Hardened: a plate with two chevrons up it
             Map.entry("trait.hardened", "F M12 2.6L19.4 7V17L12 21.4L4.6 17V7Z ; K M7.8 12L12 7.8L16.2 12 M7.8 17L12 12.8L16.2 17"),
             // Procession: three pilgrims, one behind the other
-            Map.entry("trait.procession", "F M1.6 19.6C1.6 14.6 2.6 12 4.8 12C7 12 8 14.6 8 19.6Z M8.8 19.6C8.8 13 10 9.6 12 9.6C14 9.6 15.2 13 15.2 19.6Z M16 19.6C16 10.6 17.2 5.6 19.2 5.6C21.2 5.6 22.4 10.6 22.4 19.6Z"));
+            Map.entry("trait.procession", "F M1.6 19.6C1.6 14.6 2.6 12 4.8 12C7 12 8 14.6 8 19.6Z M8.8 19.6C8.8 13 10 9.6 12 9.6C14 9.6 15.2 13 15.2 19.6Z M16 19.6C16 10.6 17.2 5.6 19.2 5.6C21.2 5.6 22.4 10.6 22.4 19.6Z"),
+            Map.entry("trait.in_step", "=trait.procession"));
 
     private EnemyTermPictograms() {
     }

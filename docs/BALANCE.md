@@ -210,7 +210,8 @@ Boss weighed before the rank ladder was steepened. For the same reason the Warde
 three, and its round's escort is Elite.
 
 The Warden's round stands far under its level's line (room about 0.3), and the players in code lose it every time.
-It is the one round the method flags and does not fix: the Warden stays as authored and is played by hand.
+It is the one round the method flags and does not fix: the Warden stays as authored and is played by hand. Its script
+sends no Brood Nurse: the Warden calls her own, four alive at most, which the report does not weigh.
 
 ### Tuning a wave
 
