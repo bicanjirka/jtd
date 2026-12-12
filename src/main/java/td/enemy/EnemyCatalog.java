@@ -162,8 +162,7 @@ public final class EnemyCatalog {
             }
             case FreezeNearAction ignored -> {
             }
-            case MechanicAction ignored -> {
-            }
+            case MechanicAction cast -> cast.mechanic().brings().forEach(id -> this.walkSpawned(id, visiting));
         }
     }
 }

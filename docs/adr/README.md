@@ -110,6 +110,7 @@ Records in force (a record's own status line says whether a later one amends it)
 | [0045](0045-a-bosss-turn-holds-the-loop.md) | A boss's turn holds the loop on the wall clock |
 | [0046](0046-a-bosss-draw-answers-its-height.md) | A boss's draw answers its own height |
 | [0047](0047-a-bosss-cast-may-hold-the-loop-once.md) | A boss's cast may hold the loop, once a fight |
+| [0048](0048-a-lane-turned-over-is-a-fights-and-never-saved.md) | A lane turned over belongs to a fight and is never saved |
 
 Superseded and retired (history; these statuses never change again):
 

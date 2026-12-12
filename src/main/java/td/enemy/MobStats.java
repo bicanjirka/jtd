@@ -42,6 +42,7 @@ public final class MobStats implements StatView {
     private int critsSurvived;
     private int calledFallen;
     private boolean spurred;
+    private boolean held;
     private Farmed farmed = Farmed.nothing();
     /** The tick of its life from which a crit counts towards what it farmed again. */
     private int critCountsFrom;
@@ -98,6 +99,16 @@ public final class MobStats implements StatView {
         return false;
     }
 
+    /** How much of the ward its {@link HivemindTrait} lends it it has now, 0 to 1; 0 for one without that trait. */
+    public float packShare() {
+        for (Trait trait : this.traits) {
+            if (HivemindTrait.class.isInstance(trait)) {
+                return HivemindTrait.class.cast(trait).share(this.traitContext());
+            }
+        }
+        return 0f;
+    }
+
     /** What its traits read of it now. */
     TraitContext traitContext() {
         return this.traitContext(this.effects.activeKinds());
@@ -121,6 +132,14 @@ public final class MobStats implements StatView {
     void spurred(boolean now) {
         if (now != this.spurred) {
             this.spurred = now;
+            this.sheet.invalidate();
+        }
+    }
+
+    /** Whether a rule of its fight holds it where it stands; a change re-derives its speed. */
+    void held(boolean now) {
+        if (now != this.held) {
+            this.held = now;
             this.sheet.invalidate();
         }
     }
@@ -208,7 +227,7 @@ public final class MobStats implements StatView {
             }
         }
         this.effects.contributeTo(accumulator);
-        if (this.casting.isFocused()) {
+        if (this.casting.isFocused() || this.held) {
             accumulator.add(EnemyStat.MOVE_SPEED, STANDING_STILL);
         }
     }

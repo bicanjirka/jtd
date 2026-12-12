@@ -2,6 +2,7 @@ package td.enemy;
 
 import td.damage.AttackOrigin;
 import td.damage.DamageUnits;
+import td.effect.EffectKind;
 import td.effect.ShieldTemplate;
 import td.enemy.MobMoments.Moment;
 import td.util.ThreadConfined;
@@ -19,8 +20,6 @@ import java.util.Set;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class MobCrossingStops implements HeirHealth, SquadLane {
 
-    /** How far past a crossing, in cells, a mob kept from opening there still may. */
-    private static final double LATE_CELLS = 0.5;
     /** How far before the crossing, in cells, its squad steps onto the crossing lane: soon enough to run through it open. */
     private static final double SQUAD_LEAD_CELLS = 2;
 
@@ -38,8 +37,6 @@ public final class MobCrossingStops implements HeirHealth, SquadLane {
     private OptionalInt lastOpened = OptionalInt.empty();
     /** The tick it last stood open until. */
     private int shutAt = Integer.MIN_VALUE;
-    /** The tick it last followed its mob on: a cast is called for later in that same tick. */
-    private int followedAt;
 
     MobCrossingStops(CrossingStopRule rule, List<CrossingStation> stations, int pathIndex) {
         this.rule = rule;
@@ -54,7 +51,7 @@ public final class MobCrossingStops implements HeirHealth, SquadLane {
         record Walking(int next) implements Stand {
         }
 
-        /** At crossing {@code station}, where it stops, not yet open: kept from it, it walks on. */
+        /** At crossing {@code station}, where it stops, opening on its next tick. */
         record Waiting(int station) implements Stand {
         }
 
@@ -73,17 +70,15 @@ public final class MobCrossingStops implements HeirHealth, SquadLane {
 
     @Override
     public void follow(DefinedEnemyMob mob, GameWorld world, int gameTime) {
-        this.followedAt = gameTime;
         double at = mob.motion().distance();
-        boolean emptied = mob.stats().phase() > 0;
+        boolean emptied = mob.stats().phase() >= this.rule.emptiedIn();
         this.stand = switch (this.stand) {
             case Stand.Walking(int next) when emptied -> new Stand.Emptied(next);
             case Stand.Walking(int next) -> this.walkOn(next, at);
             case Stand.Waiting(int station) when emptied -> new Stand.Emptied(station);
-            case Stand.Waiting(int station) -> at > this.stations.get(station).distance() + LATE_CELLS * mob.cellSize()
-                    ? new Stand.Walking(station + 1) : this.stand;
+            case Stand.Waiting(int station) -> this.open(mob, station, gameTime);
             case Stand.Open(int station, int _) when emptied -> this.shutThen(gameTime, new Stand.Emptied(station));
-            case Stand.Open(int station, int since) when since < gameTime && !mob.abilities().isFocused() ->
+            case Stand.Open(int station, int since) when gameTime - since >= this.rule.stops().standTicks() ->
                     this.shutThen(gameTime, new Stand.Walking(station + 1));
             case Stand.Open open -> this.plate(mob, world, open);
             case Stand.Emptied(int next) when next >= this.stations.size() || at >= this.stations.get(next).distance() ->
@@ -91,6 +86,7 @@ public final class MobCrossingStops implements HeirHealth, SquadLane {
             case Stand.Emptied emptiedStand -> emptiedStand;
             case Stand.GaveWay gaveWay -> gaveWay;
         };
+        mob.stats().held(this.isOpen());
     }
 
     @Override
@@ -142,44 +138,11 @@ public final class MobCrossingStops implements HeirHealth, SquadLane {
         return this.shutAt;
     }
 
-    /** It is called to open where it waits: the crossing is spent, and what answers the opening comes on its next tick. */
-    void open(DefinedEnemyMob mob) {
-        this.waitingAt().ifPresent(station -> {
-            this.stand = new Stand.Open(station, this.followedAt);
-            this.plated.clear();
-            this.lastOpened = OptionalInt.of(station);
-            CrossingStation at = this.stations.get(station);
-            this.squadLane = at.lane();
-            this.squadFrom = Math.max(0, at.laneDistance() - SQUAD_LEAD_CELLS * mob.cellSize());
-            mob.moments().markPending(Moment.STOP_OPENED);
-        });
-    }
-
-    /** Its cast ran out: it walks on. */
-    void shut() {
-        this.stand = switch (this.stand) {
-            case Stand.Open(int station, int _) -> this.shutThen(this.followedAt, new Stand.Walking(station + 1));
-            case Stand.Walking _, Stand.Waiting _, Stand.Emptied _, Stand.GaveWay _ -> this.stand;
-        };
-    }
-
-    /** Whether it waits, at a crossing it stops at, to open. */
-    boolean waitsToOpen() {
-        return this.waitingAt().isPresent();
-    }
-
     /** Whether it stands open. */
     public boolean isOpen() {
         return switch (this.stand) {
             case Stand.Open _ -> true;
             case Stand.Walking _, Stand.Waiting _, Stand.Emptied _, Stand.GaveWay _ -> false;
-        };
-    }
-
-    private OptionalInt waitingAt() {
-        return switch (this.stand) {
-            case Stand.Waiting(int station) -> OptionalInt.of(station);
-            case Stand.Walking _, Stand.Open _, Stand.Emptied _, Stand.GaveWay _ -> OptionalInt.empty();
         };
     }
 
@@ -204,7 +167,18 @@ public final class MobCrossingStops implements HeirHealth, SquadLane {
         if (next >= this.stations.size() || at < this.stations.get(next).distance()) {
             return new Stand.Walking(next);
         }
-        return next >= this.rule.firstStop() ? new Stand.Waiting(next) : new Stand.Walking(next + 1);
+        return next >= this.rule.stops().first() ? new Stand.Waiting(next) : new Stand.Walking(next + 1);
+    }
+
+    /** It opens at {@code station}, whatever holds or silences it: the crossing is spent, and what answers the opening comes on its next tick. */
+    private Stand open(DefinedEnemyMob mob, int station, int gameTime) {
+        this.plated.clear();
+        this.lastOpened = OptionalInt.of(station);
+        CrossingStation at = this.stations.get(station);
+        this.squadLane = at.lane();
+        this.squadFrom = Math.max(0, at.laneDistance() - SQUAD_LEAD_CELLS * mob.cellSize());
+        mob.moments().markPending(Moment.STOP_OPENED);
+        return new Stand.Open(station, gameTime);
     }
 
     private Stand shutThen(int gameTime, Stand then) {
@@ -212,21 +186,25 @@ public final class MobCrossingStops implements HeirHealth, SquadLane {
         return then;
     }
 
+    /** The towers emptied it, so giving way is its kill. */
     private Stand giveWay(DefinedEnemyMob mob, int gameTime) {
-        mob.moments().record(Moment.GIVES_WAY, gameTime);
+        mob.fallUnhit();
         return new Stand.GaveWay(gameTime);
     }
 
-    /** Shields once each enemy within reach of the crossing it stands open at. */
+    /** Shields once each enemy within reach of the crossing it stands open at, but none while a Silence is on it. */
     private Stand plate(DefinedEnemyMob mob, GameWorld world, Stand.Open open) {
+        if (mob.hasEffect(EffectKind.SILENCED)) {
+            return open;
+        }
         CrossingStation station = this.stations.get(open.station());
-        double reach = this.rule.reachCells() * mob.cellSize();
+        double reach = this.rule.plating().reachCells() * mob.cellSize();
         for (EnemyMob enemy : world.enemies().getEnemies()) {
             DefinedEnemyMob other = enemy.accept(EnemyMobVisitor.AS_DEFINED);
             if (other != mob && other.validTarget()
                     && Math.hypot(other.getX() - station.at().position().x(), other.getY() - station.at().position().y()) <= reach
                     && this.plated.add(other.id())) {
-                other.applyEffect(ShieldTemplate.ofHealthUntilBroken(this.rule.shieldShare())
+                other.applyEffect(ShieldTemplate.ofHealthUntilBroken(this.rule.plating().shieldShare())
                         .sizedFor(other.getMaxHealthPoints(), 0f).toEffect(_ -> {
                         }).from(this.source));
             }

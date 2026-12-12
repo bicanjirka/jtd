@@ -55,6 +55,52 @@ class TurnBackTimeTest {
     }
 
     @Test
+    void theCasterGetsBackTheHealthItHadButNotItsPlace() {
+        DefinedEnemyMob keeper = this.keeper();
+        double start = keeper.distanceToExit();
+        int full = keeper.getHealth();
+        EnemyFixtures.tickEnemies(this.world, 1, TURN - WINDOW / 2);
+        keeper.doDamage(Damage.physical(full / 2));
+
+        EnemyFixtures.tickEnemies(this.world, TURN - WINDOW / 2 + 1, TURN);
+
+        assertThat(keeper.getHealth()).isEqualTo(full);
+        assertThat(keeper.distanceToExit()).isCloseTo(start - keeper.getSpeed() * TURN, within());
+    }
+
+    @Test
+    void aWoundedSurvivorGetsBackTheHealthItHadAsTheWindowBegan() {
+        DefinedEnemyMob walker = this.walker();
+        this.keeper();
+        int full = walker.getHealth();
+        EnemyFixtures.tickEnemies(this.world, 1, TURN - 2 * WINDOW);
+        walker.doDamage(Damage.physical(full / 4));
+        EnemyFixtures.tickEnemies(this.world, TURN - 2 * WINDOW + 1, TURN - WINDOW / 2);
+        walker.doDamage(Damage.physical(full / 2));
+
+        EnemyFixtures.tickEnemies(this.world, TURN - WINDOW / 2 + 1, TURN);
+
+        assertThat(walker.getHealth()).isEqualTo(full - full / 4);
+    }
+
+    @Test
+    void anEliteWithAnAffixRisesAsOne() {
+        EnemyDefinition affixed = EnemyFixtures.simpleDefinition("armored").withHealthAndPrice(100, 7)
+                .withAffixes(List.of(StatAffix.ARMORED.at(AffixTier.II)), new AffixContext(Rank.ELITE, 1f));
+        DefinedEnemyMob elite = EnemyFixtures.liveMob(this.world, affixed, Rank.ELITE);
+        DefinedEnemyMob keeper = this.keeper();
+        EnemyFixtures.tickEnemies(this.world, 1, TURN - WINDOW / 2);
+        elite.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+
+        EnemyFixtures.tickEnemies(this.world, TURN - WINDOW / 2 + 1, TURN);
+
+        assertThat(this.risen(elite, keeper)).singleElement().satisfies(body -> {
+            assertThat(body.getRank()).isEqualTo(Rank.ELITE);
+            assertThat(body.definition().affixes()).containsExactly(StatAffix.ARMORED.at(AffixTier.II));
+        });
+    }
+
+    @Test
     void oneThatEnteredWithinTheWindowGoesBackToWhereItEnteredAndNoFurther() {
         EnemyDefinition late = EnemyFixtures.simpleDefinition("late");
         DefinedEnemyMob walker = new DefinedEnemyMob(late, this.world,
@@ -140,6 +186,21 @@ class TurnBackTimeTest {
 
         assertThat(first).isEqualTo(1);
         assertThat(this.world.phaseTurn().begun()).isEqualTo(1);
+    }
+
+    @Test
+    void inDaylightATurnOfTimeReachesNobodyElse() {
+        DefinedEnemyMob walker = this.walker();
+        DefinedEnemyMob keeper = this.keeper();
+        this.world.daylight().add(keeper.getX(), keeper.getY(), 1000f);
+        double startWalker = walker.distanceToExit();
+        TurnBackTimeAction turn = new TurnBackTimeAction(WINDOW);
+        List<DefinedEnemyMob> foreseen = turn.othersTakenBack(keeper);
+
+        EnemyFixtures.tickEnemies(this.world, 1, TURN);
+
+        assertThat(foreseen).isEmpty();
+        assertThat(walker.distanceToExit()).isCloseTo(startWalker - walker.getSpeed() * TURN, within());
     }
 
     private static Offset<Double> within() {

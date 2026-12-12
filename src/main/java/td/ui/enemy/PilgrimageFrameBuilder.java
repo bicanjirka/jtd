@@ -72,7 +72,7 @@ final class PilgrimageFrameBuilder implements BossBody {
         List<BossDraw> draws = new ArrayList<>();
         PilgrimagePoses worn = PilgrimagePoses.of(mob);
         if (worn.stage() != PilgrimagePoses.ALONE) {
-            int phase = mob.appearance().phase().shown();
+            int phase = Math.min(mob.appearance().phase().shown(), ROAD_CELLS.length - 1);
             float risen = phase == 1 ? fight.turned() : 1f;
             draws.add(this.road(fight, 0f, ROAD_CELLS[phase] * risen, at.signAlpha()));
             this.addGate(draws, fight, GATE_OPEN[phase] * risen, at.seconds());
@@ -202,7 +202,7 @@ final class PilgrimageFrameBuilder implements BossBody {
         Vec2 head = seen.stoodBack(seen.walked(1.0));
         Vec2 stands = new Vec2(Math.clamp(head.x(), cell, seen.board().maxX() - cell), Math.clamp(head.y(), cell, seen.board().maxY() - cell));
         float age = tollAge(fight);
-        draws.add(this.piece(Piece.GATE, fight, stands, GATE_CELLS[Math.max(1, fight.mob().appearance().phase().shown())] * (age < 0f ? 1f : 1f + 0.15f * (1f - age)), open, seconds));
+        draws.add(this.piece(Piece.GATE, fight, stands, GATE_CELLS[Math.clamp(fight.mob().appearance().phase().shown(), 1, GATE_CELLS.length - 1)] * (age < 0f ? 1f : 1f + 0.15f * (1f - age)), open, seconds));
     }
 
     /** The lights of its pilgrims, but those within {@code dark} pixels of it. */

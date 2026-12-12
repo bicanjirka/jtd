@@ -75,10 +75,10 @@ public record SealRule(SealTemplate seal, float shell, float regrows, Feeding fe
     @Override
     public TermText says() {
         return TermText.of("gains ").plus(GivenEffectText.of(this.seal)).plus(", in which it grows back "
-                + TermNumbers.percent(this.regrows) + " of its full health, and each " + this.feeding.kin().name()
-                + " that comes within " + TermNumbers.cells(this.feeding.reachCells()) + " of it feeds it "
-                + TermNumbers.percent(this.feeding.share()) + " more, " + TermNumbers.number(this.feeding.most())
-                + " at most; once it has lost " + TermNumbers.percent(this.shell)
+                + TermNumbers.percent(this.regrows) + " of its full health as a ").plus(EffectKind.HEAL).plus(", and each "
+                + this.feeding.kin().name() + " that comes within " + TermNumbers.cells(this.feeding.reachCells())
+                + " of it feeds it " + TermNumbers.percent(this.feeding.share()) + " more as a ").plus(EffectKind.HEAL).plus(", "
+                + TermNumbers.number(this.feeding.most()) + " at most; once it has lost " + TermNumbers.percent(this.shell)
                 + " of its full health sealed, the shell breaks, and it is given nothing more");
     }
 }

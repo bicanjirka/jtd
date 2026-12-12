@@ -108,8 +108,8 @@ record ImmaculateLotus(BossFight fight, EnemyStatusSpot at, ImmaculateStains sta
     }
 
     private float angle(int ring, int i) {
-        double angle = (i + ring * 0.5) * EnemyEffects.TAU / RING + this.at.seconds() * TURN_RATE;
-        return (float) (angle % EnemyEffects.TAU);
+        double angle = (i + ring * 0.5) * Math.TAU / RING + this.at.seconds() * TURN_RATE;
+        return (float) (angle % Math.TAU);
     }
 
     private float breath(int number) {

@@ -52,10 +52,10 @@ final class ColossusArt {
         Color color = BeingPainter.mix(LOOK.light(false), LOOK.light(true), ring.share());
         Stroke stroke = g2.getStroke();
         float r = ring.size();
-        g2.setStroke(new BasicStroke(Math.max(1f, RING_WIDTH * scale)));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, RING_WIDTH * scale)));
         g2.setColor(EnemyEffects.faded(color, ring.heat()));
         g2.draw(new Ellipse2D.Float(ring.x() - r, ring.y() - r, r * 2, r * 2));
-        g2.setStroke(new BasicStroke(Math.max(1f, RING_WIDTH * 0.6f * scale)));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, RING_WIDTH * 0.6f * scale)));
         g2.setColor(EnemyEffects.faded(color, ring.heat() * 0.35));
         float inner = r * 0.55f;
         g2.draw(new Ellipse2D.Float(ring.x() - inner, ring.y() - inner, inner * 2, inner * 2));
@@ -117,7 +117,7 @@ final class ColossusArt {
         if (shell.heat() > 0f) {
             Color hot = BeingPainter.mix(dark, LOOK.light(false), shell.heat());
             Stroke stroke = g2.getStroke();
-            g2.setStroke(new BasicStroke(Math.max(1f, 0.04f * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g2.setStroke(new BasicStroke(BossShapes.stroke(g2, 0.04f * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g2.setColor(hot);
             g2.draw(new Line2D.Double(0, -w * 0.26, 0, w * 0.26));
             for (int side = -1; side <= 1; side += 2) {

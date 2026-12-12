@@ -15,8 +15,7 @@ import java.util.List;
  * it. It regrows what it loses, faster with rank, but it is cold-blooded: a freeze stops the regrowth while it holds and
  * a moment after. From Veteran its hide hardens against whichever damage type the level has dealt most and it shakes
  * off what holds it back sooner, and from Elite it sheds its wounds once badly hurt; a Champion also molts once, badly
- * hurt, and leaves every debuff and hex in the old skin. Its boss is the Regrowth, at half a Champion's
- * pace: the more it is hurt the faster it regrows, and the tails it drops as it is worn down heal it until they are
+ * hurt, and leaves every debuff and hex in the old skin. Its boss is the Regrowth: the more it is hurt the faster it regrows, and the tails it drops as it is worn down heal it until they are
  * killed.
  */
 final class SalamanderEnemy {

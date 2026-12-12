@@ -7,7 +7,9 @@ import td.term.TermText;
 import td.util.TickRate;
 import td.zone.Zone;
 
+import java.util.List;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * What an ability says: when it fires, how long it takes to cast, a colon, and what it does, every number from its own
@@ -17,8 +19,18 @@ final class AbilityText {
 
     static final String ICED_OVER = "; a tower in ice neither turns nor acts";
 
-    /** What a sentence needs from the world: enemy names by id. */
-    record Words(Function<String, String> enemyName) {
+    /**
+     * What a sentence needs from the world: enemy names by id, and where the squads its enemy calls come in, as its
+     * mechanics say.
+     */
+    record Words(Function<String, String> enemyName, String squadsCome) {
+
+        /** Where a squad comes in unless a mechanic of its caller says otherwise. */
+        static final String LANE_START = "to where its lane begins";
+
+        Words(Function<String, String> enemyName) {
+            this(enemyName, LANE_START);
+        }
     }
 
     private AbilityText() {
@@ -71,12 +83,17 @@ final class AbilityText {
             }
             case CleanseAction cleanse -> TermText.of("lifts ").plus(cleanse.lifts().describe())
                     .plus(" from " + TargetText.of(cleanse.target()));
-            case MechanicAction set -> set.mechanic().says();
+            case MechanicAction set -> set.mechanic().says().plus(brought(set.mechanic().brings(), words));
             case FreezeNearAction freeze -> TermText.of("ices over every tower within " + TermNumbers.cells(freeze.radiusCells())
                     + " for " + seconds(freeze.ticks()) + ICED_OVER);
-            case BirthAction birth -> BirthText.of(birth, words.enemyName().apply(birth.definitionId()));
+            case BirthAction birth -> BirthText.of(birth, words.enemyName().apply(birth.definitionId()), words.squadsCome());
             case FellCalledAction _ -> TermText.of("everything it called dies with it");
         };
+    }
+
+    /** The enemies a mechanic brings, by name, so the sheet says what comes. */
+    private static String brought(List<String> ids, Words words) {
+        return ids.isEmpty() ? "" : " (" + ids.stream().map(words.enemyName()).collect(Collectors.joining(", ")) + ")";
     }
 
     private static TermText zoneText(LeaveZoneAction zone) {

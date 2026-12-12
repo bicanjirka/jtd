@@ -75,10 +75,12 @@ final class MobAbilities {
         }
     }
 
-    /** {@code caster} died: fires what answers its death, and its casts are lost. */
+    /** {@code caster} died: fires what answers its death, unless it fell with its caller, and its casts are lost. */
     void evaluateDeath(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         this.casting.drop();
-        this.evaluateAll(caster, world, gameTime);
+        if (caster.life().answersItsDeath()) {
+            this.evaluateAll(caster, world, gameTime);
+        }
     }
 
     /** Evaluates every ability of {@code caster} at {@code gameTime}, then winds up what it casts. */

@@ -39,6 +39,8 @@ class DefinedEnemyMobAbilityTest {
     private static final float RADIUS = RADIUS_CELLS * BoardFixtures.SCALE;
     private static final int CAST_TICK = 3;
     private static final int HATCH_TICK = 40;
+    /** Each time it is critically hit and lives: a moment the test can land at will. */
+    private static final MomentTrigger CRIT_TAKEN = new MomentTrigger(MobMoments.Moment.CRITICAL_HIT, "each time it is crit", false);
     private static final int FREEZE_TICKS = 10;
     private static final int LONG_TICKS = 1000;
     private static final Damage LETHAL = Damage.physical(1_000_000_000);
@@ -178,22 +180,11 @@ class DefinedEnemyMobAbilityTest {
     }
 
     @Test
-    void aCritTakenAbilityIsCastOnceTheMobSurvivesACrit() {
-        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world,
-                casting("bracer", MomentTrigger.survivesCrit(), onItself(new ShieldTemplate(10f, 100))));
-
-        mob.doDamage(Damage.physical(100), AttackProfile.critChance(1f));
-        mob.doTick(1);
-
-        assertThat(mob.hasEffect(EffectKind.SHIELD)).isTrue();
-    }
-
-    @Test
     void anAbilityWithACooldownAnswersAgainOnlyOnceItHasRested() {
         int rest = 10;
         this.world.getEnemyCatalog().register(ALLY);
         DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("bracer")
-                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, MomentTrigger.survivesCrit(),
+                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, CRIT_TAKEN,
                         new SpawnEnemiesAction(ALLY.id(), 1, false)).withCooldown(rest))));
 
         mob.doDamage(Damage.physical(1), AttackProfile.critChance(1f));

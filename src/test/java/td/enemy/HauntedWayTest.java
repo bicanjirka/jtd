@@ -57,7 +57,7 @@ class HauntedWayTest {
     @Test
     void aHauntedWayNeverReachesTheExitOfAnotherLane() {
         LoadedLevel level = level(lane(0, 8), lane(300, 3.9));
-        Vec2 exit = level.pathAt(1).points().getLast();
+        Vec2 exit = level.laneAt(1).path().points().getLast();
 
         assertThat(this.way.courseOn(level, 0).orElseThrow().nearest(exit.x(), exit.y()).distance())
                 .isGreaterThanOrEqualTo(STRETCH);

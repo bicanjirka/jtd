@@ -640,7 +640,7 @@ public class Driver {
     private static Point entranceCell(GameWorld world) {
         td.cell.CellGrid grid = world.cells();
         int scale = world.getBoard().scale();
-        java.util.List<td.path.Vec2> points = world.level().pathAt(0).points();
+        java.util.List<td.path.Vec2> points = world.level().laneAt(0).path().points();
         int width = grid.width() * scale;
         int height = grid.height() * scale;
         double travelled = -1;

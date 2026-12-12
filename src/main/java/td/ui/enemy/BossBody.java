@@ -27,9 +27,12 @@ interface BossBody {
         return List.of();
     }
 
-    /** What of it stands before the boss, whose foot is at {@code footY}; all that shows of one that is off the board. */
+    /**
+     * What of it stands before the boss, whose foot is at {@code footY}; all that shows of one that is off the board. What
+     * flies off it as it breaks into a phase, unless it says otherwise.
+     */
     default List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
-        return List.of();
+        return fight.shed(at.x(), footY);
     }
 
     /** What it leaves where it was killed, over and above the light any boss falls in. */

@@ -163,7 +163,7 @@ final class UntouchableFrameBuilder implements BossBody {
                 continue;
             }
             Vec2 at = mark.at();
-            double angle = EnemyEffects.TAU * Noise.of(mark.seed());
+            double angle = Math.TAU * Noise.of(mark.seed());
             float reach = (float) (SCORE_CELLS[phase] * cell * (0.5 + 0.5 * Noise.of(mark.seed() + 9)));
             scores.add(new Score((float) at.x(), (float) at.y(), angle, reach, (float) Easing.out(mark.past() * 1.5), mark.gone(steps)));
         }

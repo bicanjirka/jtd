@@ -277,7 +277,8 @@ final class PathMotion {
         this.course = new Course.Along(walkedOfLane <= grace
                 ? ArcLengthPath.stitched(List.of(ArcLengthPath.Stretch.whole(back), ArcLengthPath.Stretch.whole(back))) : back);
         this.samples = 0;
-        this.jumpTo(Math.clamp(back.totalLength() - walkedOfLane, 0, back.totalLength()));
+        // Short of the end of the first piece, so one standing on its entrance still crosses out by it.
+        this.jumpTo(Math.clamp(back.totalLength() - walkedOfLane, 0, Math.nextDown(back.totalLength())));
         return true;
     }
 

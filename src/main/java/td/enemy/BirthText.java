@@ -12,16 +12,18 @@ final class BirthText {
     private BirthText() {
     }
 
-    /** {@code name} is what the player calls the enemies it brings. */
-    static TermText of(BirthAction birth, String name) {
+    /** {@code name} is what the player calls the enemies it brings; {@code squadsCome} says where a squad of them comes in. */
+    static TermText of(BirthAction birth, String name, String squadsCome) {
         return switch (birth) {
             case SplitAction split -> TermText.of("breaks in two: " + name + " twice over, each with "
                     + TermNumbers.percent(split.healthShare()) + " of its health; only the last body of the fight to be killed"
                     + " pays and scores");
             case SpawnEnemiesAction spawn -> spawn.consumesSelf() ? TermText.of("turns into " + name)
                     : TermText.of("calls " + spawn.shape().members() + " " + name
+                            + spawn.rank().map(rank -> " of " + rank.title()).orElse("")
                             + (spawn.aheadCells() == 0f ? "" : ", " + TermNumbers.cells(Math.abs(spawn.aheadCells()))
-                            + (spawn.aheadCells() > 0f ? " ahead" : " behind")));
+                            + (spawn.aheadCells() > 0f ? " ahead" : " behind"))
+                            + (spawn.shape().bountyMultiplier() == 0f ? "; they pay nothing" : ""));
             case MarchAction march -> TermText.of("calls one " + name + " to where its lane begins, " + march.ofEach()
                     + " each of " + ranks(march) + ", and no more than " + march.most() + " alive at once; they pay nothing");
             case HauntAction haunt -> TermText.of("leaves the board, and a " + haunt.rank().title() + " " + name
@@ -30,7 +32,7 @@ final class BirthText {
                     + " and it is back only once all of them are gone, healed "
                     + TermNumbers.percent(haunt.healPerLeak()) + " for each that got through");
             case SquadAction squad -> TermText.of("calls " + squad.members() + " " + name + " of " + squad.rank().title()
-                    + " to where its lane begins" + squad.healthShare().map(share -> ", each with " + TermNumbers.percent(share)
+                    + " " + squadsCome + squad.healthShare().map(share -> ", each with " + TermNumbers.percent(share)
                     + " of its full health").orElse("") + "; they pay nothing");
             case SendInPlaceAction sending -> TermText.of("leaves the board and sends " + sending.sent().shape().members()
                     + " " + name + " in its place, each with " + TermNumbers.percent(sending.sent().shape().healthMultiplier())

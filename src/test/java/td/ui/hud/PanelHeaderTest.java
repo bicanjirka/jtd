@@ -84,7 +84,6 @@ class PanelHeaderTest {
         numbers.doClick();
 
         assertThat(reported).containsExactly(DamageNumberMode.ALL, DamageNumberMode.OFF, DamageNumberMode.AUTO);
-        assertThat(this.header.switches().damageNumbers().mode()).isEqualTo(DamageNumberMode.AUTO);
     }
 
     @Test
@@ -93,11 +92,9 @@ class PanelHeaderTest {
         this.header.switches().damageNumbers().onChoice(reported::add);
 
         this.header.switches().damageNumbers().restore(Optional.of("off"));
-        DamageNumberMode kept = this.header.switches().damageNumbers().mode();
         this.header.switches().damageNumbers().restore(Optional.of("loud"));
         this.header.switches().damageNumbers().restore(Optional.empty());
 
-        assertThat(kept).isEqualTo(DamageNumberMode.OFF);
         assertThat(reported).containsExactly(DamageNumberMode.OFF, DamageNumberMode.AUTO, DamageNumberMode.AUTO);
     }
 

@@ -44,7 +44,7 @@ import java.util.List;
 /**
  * The Labyrinth: one lane fills every cell of a small board but the nine at its heart, so the defence is whatever
  * nine towers, in whatever order, the player chooses to raise there. Three rounds: a long one that pays for the
- * defence, a round of Bosses around a guardian whose shield only a tower's answer to shields gets through, and the
+ * defence, a round around a guardian whose shield only a tower's answer to shields gets through, and the
  * Minotaur.
  */
 final class LabyrinthLevel {

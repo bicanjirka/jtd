@@ -53,8 +53,20 @@ Each rung is for what the one before cannot say.
    change of its health carries over.
 5. A trait that works only in some state reads it from `TraitContext` and names what it reads in `reads()`, or sees
    none of it; `worksIn` says when it is dormant.
-6. Its drawing: `td.ui.enemy`'s `CLAUDE.md`. Its row in `docs/CONTENT.md`; its health from `BossCheck`
-   (`docs/BALANCE.md`).
+6. Its drawing: `td.ui.enemy`'s `CLAUDE.md`. Its row in `docs/CONTENT.md`. Its health is the owner's, from play;
+   `BossCheck` only reports where a defence kills it (`docs/BALANCE.md`).
+
+## Adding a level's boss
+
+The steps above, then:
+
+1. Each body is `RankedEnemy.unique(definition, score)`, registered in the level after every enemy it calls, so each
+   id it names is registered; what it calls or leaves is unpaid.
+2. Each body says what its leak costs: one the level is lost by stays under the Boss's rules, any other body takes
+   `withLeakCost`.
+3. The mood its fall leaves the board in, if not the level's own: `withMoodLeft`.
+4. The level's sign from round one: a `GroundSign` on its ground (`withSign`).
+5. Its drawing as a level's own: `FinaleArt`, its draw extending `FinaleBossDraw` (`td.ui.enemy`'s `CLAUDE.md`).
 
 ## Observation
 

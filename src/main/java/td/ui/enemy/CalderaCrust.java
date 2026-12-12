@@ -34,7 +34,7 @@ record CalderaCrust(Crust state, float open, float cold, float risen, boolean sh
     private static final float FANGS_TO = 0.75f;
 
     static CalderaCrust of(BossFight fight, EnemyStatusSpot at) {
-        CalderaSwing swing = CalderaSwing.of(fight.mob(), fight.gameTime());
+        CalderaSwing swing = CalderaSwing.of(fight.mob());
         Crust state = swing.worn();
         float open = swing.open(fight.into());
         float cold = swing.cold(fight.into());

@@ -2,10 +2,10 @@ package td.ui.enemy;
 
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobMoments.Moment;
+import td.path.ArcLengthPath;
 import td.path.PathPose;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
-import td.ui.render.BossDebrisDraw;
 import td.ui.render.BossDraw;
 import td.ui.render.BossLightDraw;
 import td.ui.render.ColossusDraw;
@@ -57,24 +57,23 @@ final class MoltenCoreFrameBuilder implements BossBody {
     private List<BossDraw> shell(BossFight fight, boolean live) {
         DefinedEnemyMob mob = fight.mob();
         OptionalInt born = mob.moments().ticksSince(Moment.ABILITY_SPAWN, fight.gameTime());
-        Optional<PathPose> where = born.isEmpty() ? Optional.empty()
-                : mob.appearance().course().map(course -> course.poseAt(mob.appearance().bornAt()));
-        if (where.isEmpty()) {
+        Optional<ArcLengthPath> course = mob.appearance().course();
+        if (born.isEmpty() || course.isEmpty()) {
             return List.of();
         }
+        PathPose where = course.get().poseAt(mob.appearance().bornAt());
         float since = born.getAsInt() + fight.into();
         float cell = mob.cellSize();
-        float x = (float) where.get().position().x();
-        float y = (float) where.get().position().y();
+        float x = (float) where.position().x();
+        float y = (float) where.position().y();
         List<BossDraw> draws = new ArrayList<>(3);
         float burst = since / BURST_TICKS;
         if (live && burst < 1f) {
             draws.add(new BossLightDraw(EnemyLook.COLOSSUS, x, y, FLASH_CELLS * cell * (0.4f + 0.6f * (float) Easing.out(burst)), true,
                     (1f - burst) * (1f - burst)));
-            draws.add(new BossDebrisDraw(EnemyLook.COLOSSUS, x, y, BURST_CELLS * cell, Math.min(1f, burst / LANDS),
-                    1f - burst * burst));
+            draws.add(fight.burst(EnemyLook.COLOSSUS, x, y, BURST_CELLS, burst));
         }
-        draws.add(new ColossusDraw(Piece.SHELL, x, y, SHELL_CELLS * cell, (float) where.get().facingRadians(),
+        draws.add(new ColossusDraw(Piece.SHELL, x, y, SHELL_CELLS * cell, (float) where.facingRadians(),
                 Math.min(1f, burst / LANDS), Math.max(0f, 1f - since / COOL_TICKS)));
         return draws;
     }

@@ -63,7 +63,7 @@ final class WardenBeing {
                 .ball(-0.68 * grow, 0, 0.44, 0.38 * grow, RED)
                 .ball(-0.24, 0, 0.52 + bob, 0.5 * grow, DEEP);
         Color wax = reborn ? FRESH_WAX : WAX;
-        for (int i = 0; i < plates * 2; i++) {
+        for (int i = 0; i < plates; i++) {
             double x = -0.3 - 0.3 * (i / 2) * grow;
             double side = i % 2 == 0 ? 0.16 : -0.16;
             b.plate(x, side, 0.92 - 0.14 * (i / 2), new double[] {0.17, 0, 0.04}, new double[] {0, 0.15, 0}, 0.5, wax, WAX_EDGE);

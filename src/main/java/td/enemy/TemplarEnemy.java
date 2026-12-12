@@ -16,7 +16,7 @@ import java.util.List;
  * nearly as it handles a Walker. From Soldier its ward also blunts every small magic hit; from Veteran it slowly heals
  * and raises a shield against magic, holding until broken, once badly hurt. A Champion cannot be Dazed and shakes off
  * what holds it far sooner; every few seconds it lifts the strongest debuff from each ally near it, and as it dies it
- * leaves each of them a shield against magic like its own. Its boss is the Vigil, at half a Champion's pace: what weakens
+ * leaves each of them a shield against magic like its own. Its boss is the Vigil: what weakens
  * it lights its candles, and once all are lit it absolves itself, behind a shield nothing goes past from the second phase
  * on; in the last it throws off its armor and runs, and kneels once on the way.
  */
@@ -67,7 +67,7 @@ final class TemplarEnemy {
                         .withoutAbility("martyr")
                         .withMoreTraits(List.of(new ImmunityTrait(EffectKind.SILENCED),
                                 ShieldedImmunityTrait.consecrated(),
-                                new PhasedTrait(PhaseSpan.from(2), new MartyrTrait(120f, 200f, 2f))))
+                                new PhasedTrait(PhaseSpan.from(2), new RecklessTrait(TraitTerm.MARTYR, 120f, 200f, 2f))))
                         .withMechanics(List.of(CANDLES, LAST_PRAYER))
                         // The cleanse before the heal, which what it lifts would spoil, and before the shield.
                         .withMoreAbilities(List.of(

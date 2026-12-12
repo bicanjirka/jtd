@@ -21,6 +21,8 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **A tower node that breaks casts by hitting**: the hit interrupt from enemy casting, adopted by an upgrade node.
   Idea only.
 - **Casts that shorten with rank**: a Boss winds up faster than a Grunt. Idea only.
+- **The host's eyes** (`docs/features/FEATURE-champion-rank-and-type-bosses.md`, "The board's mood"): the eyes of the
+  host whose hood the dark of a boss's phase is, waiting for how the bosses look. Idea only.
 - **Call-to-arms banner**: wherever an enemy will call reinforcements (a Relay, a Knight boss, a Keeper), a banner on
   the board, clickable for what will come and when, with a bar to the next call and a count of the calls left.
   Idea only.
@@ -154,6 +156,19 @@ the side panels (`TowerDefense.repaintPublishedFrame`) and their paint it never 
 14 ms a pulse and no gate saw it.
 **Approach:** with a tower of each type selected in turn, time `PanelUpgradeTree.refresh` and the Info pane's sheet on
 the EDT, beside the paint, against a budget of their own.
+
+### Twelve frame builders still owe the frame-build lambda rule
+
+**Where:** the `frameBuildLambda` lines in `checkstyle-debts.xml`.
+**Approach:** read each `Optional` with `isPresent()`/`get()` and each list in a loop, then delete the file's line.
+
+### The level's own boss is guessed where its sign and remains are drawn
+
+`SignFrameBuilder` and `RemainsFrameBuilder.atLaneEnd` take the level's own boss to be in its first Boss round, on the
+first lane that sends one.
+
+**Where:** `td.ui.board.SignFrameBuilder` (`bossRound`, `bossCourse`), `td.ui.enemy.RemainsFrameBuilder.atLaneEnd`.
+**Approach:** let `LevelDefinition` say its own boss's round and lane, and read that.
 
 ## Levels
 
@@ -413,6 +428,21 @@ never fires against the rig, which never leaves an enemy alone.
   alone survives The Amber Hive on some seeds (seed 2, before and after this tuning), which the play check's rule
   forbids.
 
+### The Warden's health and price are picks
+
+Its health is the sum of the three bodies it replaced, and its price a first guess; neither has been played.
+
+- **Where:** `WardenEnemy.warden`.
+- **Approach:** the owner sets both from play of The Amber Hive's last round, as for every boss's health.
+
+### The Keeper's packs name their members without rank or count
+
+Its sheet lists who its packs bring, but not each pack, nor the ranks and counts, which the squads hold:
+`CastMechanic.says` has no enemy names to word them with.
+
+- **Where:** `PackCallRule.says`, `AbilityText` (`MechanicAction`).
+- **Approach:** hand `says` the sentence's `Words`, so `PackCallRule` words each pack as `BirthText` words a squad.
+
 ### No level sends a type boss
 
 All thirteen type bosses are built and reachable only from the dev panel. So none of the rules that meet a round has
@@ -427,14 +457,12 @@ been met in play: a boss with an escort, one that gets through with lives to spa
 ### The type bosses' health is a guess
 
 Each boss's health, bounty, score and the shares its abilities give are first guesses. Only the Yeti, the Magma and the
-Juggernaut have been played; `BossCheck` has measured few and the tower prices have changed since. The Skirmisher's
-shield for each point of agility waits for its health.
+Juggernaut have been played. The Skirmisher's shield for each point of agility waits for its health.
 
-- **Where:** each type's boss step in the `td.enemy` type (`withHealthAndPrice`); `BossCheck`.
-- **Approach:** run `PlayCheck` again for the levels it can, then `BossCheck` for each boss, and scale its health until
-  it dies 70 to 90% of the way. `BossCheck` sends one boss alone down one lane; check first that it measures the Runner's
-  three laps and the Ghost's shuffled stretches fairly. Then four defences of one cost (all six towers, no Obelisk,
-  aimed, area): a boss killed outside 60 to 100% of the path has a mechanic that is wrong.
+- **Where:** each type's boss step in the `td.enemy` type (`withHealthAndPrice`).
+- **Approach:** the owner sets each boss's health from play, as it comes into a level. `BossCheck` only reports where a
+  defence kills it; four defences of one cost (all six towers, no Obelisk, aimed, area) that kill it outside 60 to 100%
+  of the path point at a mechanic that is wrong, not at its health.
 
 ### No tool finds a boss's credit boundary
 
@@ -445,14 +473,6 @@ none.
 - **Where:** `BossTrial`, `BossCheck`.
 - **Approach:** the search `BossTrial.healthFor` does over the health, over the credits instead, with the boss at its own
   health.
-
-### The level bosses have no finales and, but for the Monolith, no phases
-
-The owner decided each level boss's finale and phases; only the Monolith has phases.
-
-- **Where:** the Minotaur and Talos, the Colossus, the Keeper and the twins under `td.level` and `td.enemy`;
-  "The finales" and "The board's mood" in `docs/features/FEATURE-champion-rank-and-type-bosses.md`.
-- **Approach:** one level at a time, the Minotaur first.
 
 ### Affix numbers are unbalanced placeholders
 

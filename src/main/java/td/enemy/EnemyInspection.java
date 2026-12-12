@@ -97,8 +97,9 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         definition.disruption().ifPresent(aura -> traitEntries
                 .add(TraitEntry.of(TraitTerm.JAM, AbilityText.jam(aura))));
         traitEntries.addAll(mob.mechanics().traitEntries(mob));
-        AbilityText.Words words = new AbilityText.Words(
-                id -> catalog.contains(id) ? catalog.get(id).displayName() : id);
+        AbilityText.Words words = new AbilityText.Words(id -> catalog.contains(id) ? catalog.get(id).displayName() : id,
+                definition.fight().mechanics().stream().flatMap(mechanic -> mechanic.squadsCome().stream()).findFirst()
+                        .orElse(AbilityText.Words.LANE_START));
         List<AbilityEntry> abilityEntries = Stream.concat(definition.fight().mechanics().stream().flatMap(mechanic -> mechanic.entry().stream()),
                 abilityEntries(definition, ownSlot, words).stream()).toList();
         List<AffixEntry> affixes = definition.affixes().stream()

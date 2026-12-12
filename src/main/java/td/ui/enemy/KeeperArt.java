@@ -71,7 +71,7 @@ final class KeeperArt {
         Glows.paint(g2, burst.x(), burst.y(), burst.reach() * 0.9, SAND, 0.22 * fade);
         Stroke stroke = g2.getStroke();
         double ring = burst.reach() * out;
-        g2.setStroke(new BasicStroke(Math.max(1f, scale * 0.025f)));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, scale * 0.025f)));
         g2.setColor(EnemyEffects.faded(SAND, 0.35 * fade * (1 - out)));
         g2.draw(new Ellipse2D.Double(burst.x() - ring, burst.y() - ring * 0.5, 2 * ring, ring));
         g2.setStroke(stroke);
@@ -107,7 +107,7 @@ final class KeeperArt {
         g2.setColor(EnemyEffects.faded(GRAIN, 0.12 * strength));
         g2.fill(shape);
         Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(Math.max(1f, scale * 0.03f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, scale * 0.03f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(GRAIN, 0.8 * strength));
         g2.draw(shape);
         g2.setStroke(stroke);
@@ -143,7 +143,7 @@ final class KeeperArt {
         g2.setStroke(new BasicStroke(width * BAND, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(SAND, 0.12 * strength));
         g2.draw(line);
-        g2.setStroke(new BasicStroke(Math.max(1f, width), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, width), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(SAND, 0.75 * strength));
         g2.draw(line);
         g2.setStroke(stroke);
@@ -163,7 +163,7 @@ final class KeeperArt {
             g2.setStroke(new BasicStroke(tail.width() * BAND * thin, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g2.setColor(EnemyEffects.faded(SAND, 0.1 * tail.alpha()));
             g2.draw(piece);
-            g2.setStroke(new BasicStroke(Math.max(1f, tail.width() * thin), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g2.setStroke(new BasicStroke(BossShapes.stroke(g2, tail.width() * thin), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g2.setColor(EnemyEffects.faded(SAND, 0.7 * tail.alpha()));
             g2.draw(piece);
         }

@@ -96,7 +96,7 @@ final class TalosArt {
             g2.setColor(EnemyEffects.faded(hot, 0.3 * ichor.heat()));
             g2.draw(path);
         }
-        g2.setStroke(new BasicStroke(Math.max(1f, ICHOR_WIDTH * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, ICHOR_WIDTH * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(color);
         g2.draw(path);
         g2.setStroke(stroke);

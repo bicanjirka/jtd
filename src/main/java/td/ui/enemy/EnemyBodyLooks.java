@@ -3,10 +3,26 @@ package td.ui.enemy;
 import td.enemy.BodyArchetype;
 import td.ui.render.EnemyLook;
 
-/** Which look each body is drawn as. */
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Set;
+
+/** Which look each body is drawn as, and which of them are bosses with something of their own round them. */
 final class EnemyBodyLooks {
 
+    private static final Set<EnemyLook> BOSSES = Collections.unmodifiableSet(EnumSet.of(
+            EnemyLook.CALDERA, EnemyLook.LAST_LAP, EnemyLook.HAUNTING, EnemyLook.BLACKOUT, EnemyLook.IMMACULATE,
+            EnemyLook.CITADEL, EnemyLook.GRANDMASTER, EnemyLook.LANDSLIDE, EnemyLook.LONG_WINTER, EnemyLook.MINOTAUR,
+            EnemyLook.MONOLITH, EnemyLook.TALOS, EnemyLook.PILGRIMAGE, EnemyLook.REGROWTH, EnemyLook.VIGIL,
+            EnemyLook.UNTOUCHABLE, EnemyLook.KEEPER, EnemyLook.THUNDER, EnemyLook.LIGHTNING, EnemyLook.WARDEN,
+            EnemyLook.COLOSSUS, EnemyLook.MOLTEN_CORE));
+
     private EnemyBodyLooks() {
+    }
+
+    /** The bosses with something of their own round them: each has its body built and its colours painted. */
+    static Set<EnemyLook> bosses() {
+        return BOSSES;
     }
 
     static EnemyLook lookFor(BodyArchetype archetype) {

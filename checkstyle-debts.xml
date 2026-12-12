@@ -14,4 +14,17 @@
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]mortar[\\/]MortarTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]burst[\\/]BurstTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]render[\\/]DrawHeight\.java$"/>
+    <!-- Frame build: a lambda, a stream or an Optional's map, each built every frame. -->
+    <suppress id="frameBuildLambda" files="[\\/]td[\\/]ui[\\/]board[\\/]CellFrameBuilder\.java$"/>
+    <suppress id="frameBuildLambda" files="[\\/]td[\\/]ui[\\/]enemy[\\/]EnemyFrameBuilder\.java$"/>
+    <suppress id="frameBuildLambda" files="[\\/]td[\\/]ui[\\/]tower[\\/]AerieEffectFrameBuilder\.java$"/>
+    <suppress id="frameBuildLambda" files="[\\/]td[\\/]ui[\\/]tower[\\/]BeaconEffectFrameBuilder\.java$"/>
+    <suppress id="frameBuildLambda" files="[\\/]td[\\/]ui[\\/]tower[\\/]BeaconPoses\.java$"/>
+    <suppress id="frameBuildLambda" files="[\\/]td[\\/]ui[\\/]tower[\\/]BurstEffectFrameBuilder\.java$"/>
+    <suppress id="frameBuildLambda" files="[\\/]td[\\/]ui[\\/]tower[\\/]BurstImpactEffectFrameBuilder\.java$"/>
+    <suppress id="frameBuildLambda" files="[\\/]td[\\/]ui[\\/]tower[\\/]BurstPoses\.java$"/>
+    <suppress id="frameBuildLambda" files="[\\/]td[\\/]ui[\\/]tower[\\/]HexEffectFrameBuilder\.java$"/>
+    <suppress id="frameBuildLambda" files="[\\/]td[\\/]ui[\\/]tower[\\/]ProjectileFrameBuilder\.java$"/>
+    <suppress id="frameBuildLambda" files="[\\/]td[\\/]ui[\\/]tower[\\/]SniperEffectFrameBuilder\.java$"/>
+    <suppress id="frameBuildLambda" files="[\\/]td[\\/]ui[\\/]tower[\\/]ZoneFrameBuilder\.java$"/>
 </suppressions>

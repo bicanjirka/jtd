@@ -58,7 +58,7 @@ final class MinotaurArt {
         g2.setStroke(new BasicStroke(GLOW_WIDTH * scale, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(LOOK.light(false), 0.3f * alpha));
         g2.draw(path);
-        g2.setStroke(new BasicStroke(Math.max(1f, LINE_WIDTH * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, LINE_WIDTH * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(LOOK.light(false), alpha));
         g2.draw(path);
         g2.setStroke(stroke);

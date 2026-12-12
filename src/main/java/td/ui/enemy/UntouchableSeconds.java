@@ -238,6 +238,6 @@ final class UntouchableSeconds {
 
     /** {@code share} of the way round from one heading to another, the short way. */
     private static double between(double from, double to, double share) {
-        return from + Math.IEEEremainder(to - from, EnemyEffects.TAU) * Easing.inOut(share);
+        return from + Math.IEEEremainder(to - from, Math.TAU) * Easing.inOut(share);
     }
 }

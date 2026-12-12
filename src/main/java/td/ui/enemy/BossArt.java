@@ -42,7 +42,7 @@ final class BossArt {
     private static final float[] WAVE_ALPHAS = {0.05f, 0.08f, 0.2f, 0.85f};
 
     static {
-        BossLooks.requireRows(BossFrameBuilder.bosses());
+        BossLooks.requireRows(EnemyBodyLooks.bosses());
     }
 
     private BossArt() {

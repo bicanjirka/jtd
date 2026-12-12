@@ -29,7 +29,6 @@ final class MinotaurFrameBuilder implements BossBody {
     private static final int BURST_TICKS = MomentLength.LONG.ticks();
     private static final int DRAWN_TICKS = MomentLength.LONG.ticks();
     /** A burst's stones land in this share of it, and lie till its end. */
-    private static final float LANDS = 0.4f;
     private static final float BURST_CELLS = 2.2f;
     private static final float HORN_CELLS = 0.3f;
     /** How finely the thread follows the way it walked, in cells. */
@@ -48,16 +47,14 @@ final class MinotaurFrameBuilder implements BossBody {
         if (charge.isEmpty()) {
             return draws;
         }
-        charge.get().run().ifPresent(run -> mob.appearance().course().ifPresent(course -> draws.add(new MinotaurThreadDraw(
-                List.of(new Vec2(at.x(), footY), course.poseAt(run.wall()).position(), run.shortcut().far()),
-                0.55f + 0.45f * charge.get().share(), 0f, 1f))));
+        Optional<MobWallCharge.Run> run = charge.get().run();
+        Optional<ArcLengthPath> course = mob.appearance().course();
+        if (run.isPresent() && course.isPresent()) {
+            draws.add(new MinotaurThreadDraw(List.of(new Vec2(at.x(), footY), course.get().poseAt(run.get().wall()).position(),
+                    run.get().shortcut().far()), 0.55f + 0.45f * charge.get().share(), 0f, 1f));
+        }
         draws.addAll(lying(fight, charge.get()));
         return draws;
-    }
-
-    @Override
-    public List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
-        return fight.shed(at.x(), footY);
     }
 
     @Override
@@ -70,7 +67,10 @@ final class MinotaurFrameBuilder implements BossBody {
             float drawn = Math.min(1f, (since.getAsInt() + fight.into()) / DRAWN_TICKS);
             draws.add(new MinotaurThreadDraw(walkedBack(course.get(), x, footY, mob), 1f, 0f, drawn));
         }
-        mob.appearance().mechanic(MobWallCharge.class).ifPresent(charge -> draws.addAll(lying(fight, charge)));
+        Optional<MobWallCharge> charge = mob.appearance().mechanic(MobWallCharge.class);
+        if (charge.isPresent()) {
+            draws.addAll(lying(fight, charge.get()));
+        }
         return draws;
     }
 
@@ -95,10 +95,9 @@ final class MinotaurFrameBuilder implements BossBody {
             float since = fight.gameTime() - ended.tick() + fight.into();
             Shortcut wall = mob.appearance().lane().shortcuts().get(ended.wall());
             if (ended.through()) {
-                if (since < BURST_TICKS) {
-                    float share = since / BURST_TICKS;
-                    draws.add(new BossDebrisDraw(EnemyLook.MINOTAUR, (float) wall.middle().x(), (float) wall.middle().y(),
-                            BURST_CELLS * cell, Math.min(1f, share / LANDS), 1f - share * share));
+                BossDebrisDraw burst = fight.burst(EnemyLook.MINOTAUR, wall.middle().x(), wall.middle().y(), BURST_CELLS, since / BURST_TICKS);
+                if (burst != null) {
+                    draws.add(burst);
                 }
                 continue;
             }

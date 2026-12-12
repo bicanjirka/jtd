@@ -48,10 +48,6 @@ public record ShieldTemplate(float points, float healthShare, int durationTicks,
         return new ShieldTemplate(points, durationTicks, Optional.of(DamageType.PHYSICAL));
     }
 
-    public static ShieldTemplate magicOnly(float points, int durationTicks) {
-        return new ShieldTemplate(points, durationTicks, Optional.of(DamageType.MAGIC));
-    }
-
     public static ShieldTemplate magicOnlyUntilBroken(float points) {
         return new ShieldTemplate(points, Effect.LASTING_TICKS, Optional.of(DamageType.MAGIC));
     }

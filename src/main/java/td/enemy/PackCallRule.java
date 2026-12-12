@@ -31,6 +31,11 @@ public record PackCallRule(List<List<SquadAction>> packs) implements CastMechani
     }
 
     @Override
+    public List<String> brings() {
+        return this.packs.stream().flatMap(List::stream).map(SquadAction::definitionId).distinct().toList();
+    }
+
+    @Override
     public CastFamily family() {
         return CastFamily.SUMMON;
     }

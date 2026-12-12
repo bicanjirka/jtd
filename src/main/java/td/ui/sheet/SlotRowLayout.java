@@ -21,11 +21,6 @@ record SlotRowLayout(int slot, int gap, int margin) {
         return count * (this.slot + this.gap) - this.gap + this.margin;
     }
 
-    /** How wide {@code count} slots and the next shell's box are together. */
-    int width(int count) {
-        return this.nextLeft(count) + this.slot;
-    }
-
     /** Whether {@code (x, y)}, relative to the row's top-left, is on the next shell's box past {@code count} slots. */
     boolean onNext(int x, int y, int count) {
         int left = this.nextLeft(count);

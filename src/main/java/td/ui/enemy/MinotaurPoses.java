@@ -3,7 +3,7 @@ package td.ui.enemy;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobWallCharge;
 
-import java.util.List;
+import java.util.Optional;
 
 /**
  * Which of its bodies the Minotaur wears: the phase it shows, whose Bloodlust lights its horns, and how many of its
@@ -18,9 +18,12 @@ record MinotaurPoses(int phase, int broken) {
 
     static MinotaurPoses of(DefinedEnemyMob mob) {
         int stopped = 0;
-        for (MobWallCharge.Ended ended : mob.appearance().mechanic(MobWallCharge.class).map(MobWallCharge::ended).orElse(List.of())) {
-            if (!ended.through()) {
-                stopped++;
+        Optional<MobWallCharge> charge = mob.appearance().mechanic(MobWallCharge.class);
+        if (charge.isPresent()) {
+            for (MobWallCharge.Ended ended : charge.get().ended()) {
+                if (!ended.through()) {
+                    stopped++;
+                }
             }
         }
         return new MinotaurPoses(Math.min(PHASES - 1, mob.appearance().phase().shown()), Math.min(HORNS, stopped));

@@ -61,8 +61,7 @@ public final class LevelKinds {
                         }
                         case FellCalledAction _ -> {
                         }
-                        case MechanicAction _ -> {
-                        }
+                        case MechanicAction cast -> spawned.addAll(cast.mechanic().brings());
                     }
                 }
             }

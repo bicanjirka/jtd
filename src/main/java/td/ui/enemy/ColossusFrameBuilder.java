@@ -38,7 +38,11 @@ final class ColossusFrameBuilder implements BossBody {
         OptionalInt ahead = stops.ahead();
         if (ahead.isPresent()) {
             CrossingStation station = stops.stations().get(ahead.getAsInt());
-            float emptied = mob.appearance().phase().shown() > 0 ? 1f : 0f;
+            float emptied = switch (stops.stand()) {
+                case MobCrossingStops.Stand.Emptied _ -> 1f;
+                case MobCrossingStops.Stand.Walking _, MobCrossingStops.Stand.Waiting _, MobCrossingStops.Stand.Open _,
+                     MobCrossingStops.Stand.GaveWay _ -> 0f;
+            };
             draws.add(new ColossusDraw(Piece.RING, (float) station.at().position().x(), (float) station.at().position().y(),
                     RING_CELLS * cell, 0f, emptied, RING_SHOWS * at.signAlpha()));
         }
@@ -50,11 +54,6 @@ final class ColossusFrameBuilder implements BossBody {
                     WEDGE_CELLS * cell, (float) (station.at().facingRadians() + Math.PI), open, 1f));
         }
         return draws;
-    }
-
-    @Override
-    public List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
-        return fight.shed(at.x(), footY);
     }
 
     /** How far its door stands open, opening as it stops and slamming as it shuts. */

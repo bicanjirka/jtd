@@ -36,7 +36,7 @@ record CalderaPoses(boolean erupted, Crust crust) {
 
     /** The same as {@link #of(DefinedEnemyMob)}, read off the swing its crust replays in that frame. */
     static CalderaPoses of(BossFight fight) {
-        return new CalderaPoses(fight.mob().appearance().phase().shown() > 0, CalderaSwing.of(fight.mob(), fight.gameTime()).worn());
+        return new CalderaPoses(fight.mob().appearance().phase().shown() > 0, CalderaSwing.of(fight.mob()).worn());
     }
 
     static CalderaPoses of(DefinedEnemyMob mob) {

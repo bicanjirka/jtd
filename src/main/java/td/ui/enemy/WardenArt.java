@@ -87,7 +87,7 @@ final class WardenArt {
     private static void paintComb(Graphics2D g2, WardenCombDraw comb) {
         float filledCells = comb.filled() * WardenCombDraw.CELLS;
         Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(Math.max(1f, comb.cell() * 0.08f)));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, comb.cell() * 0.08f)));
         for (int i = 0; i < CELLS.length; i++) {
             double cx = comb.x() + CELLS[i][0] * comb.cell();
             double cy = comb.y() + CELLS[i][1] * comb.cell();
@@ -123,7 +123,7 @@ final class WardenArt {
         g2.setStroke(new BasicStroke(GLOW_WIDTH * scale, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(AMBER, 0.3f * thread.strength()));
         g2.draw(line);
-        g2.setStroke(new BasicStroke(Math.max(1f, LINE_WIDTH * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, LINE_WIDTH * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(SHINE, thread.strength()));
         g2.draw(line);
         g2.setStroke(stroke);
@@ -145,10 +145,10 @@ final class WardenArt {
             }
         }
         Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(Math.max(1f, 0.06f * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, 0.06f * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(AMBER_EDGE, 0.7f * cracks.alpha()));
         g2.draw(path);
-        g2.setStroke(new BasicStroke(Math.max(1f, 0.025f * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, 0.025f * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(SHINE, cracks.alpha()));
         g2.draw(path);
         g2.setStroke(stroke);
@@ -182,7 +182,7 @@ final class WardenArt {
         g2.fill(new Ellipse2D.Double(x - w * 0.36, mid - w * 0.02, w * 0.22, w * 0.18));
         g2.setClip(clip);
         Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(Math.max(1f, (float) w * 0.035f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, (float) w * 0.035f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(SHINE, 0.75 * block.alpha()));
         g2.draw(new Line2D.Double(x - w * 0.22, y - h - w * 0.16, x + w * 0.22, y - h - w * 0.16));
         g2.draw(new Line2D.Double(x - w * 0.36, y - h + w * 0.05, x - w * 0.36, y - h * 0.4));

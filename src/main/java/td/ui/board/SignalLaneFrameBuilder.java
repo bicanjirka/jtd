@@ -32,7 +32,7 @@ final class SignalLaneFrameBuilder {
     private static final float[] OUT = {0.8f, 0.6f, 0.35f, 0f};
     private static final int EASE_TICKS = MomentLength.SLOW.ticks();
     private static final float CELLS_A_TICK = 0.75f;
-    private static final int RUN_TICKS = 34;
+    private static final int RUN_TICKS = MomentLength.SLOW.ticks() + MomentLength.BEAT.ticks();
     private static final float TAIL_CELLS = 4f;
     private static final float STEP_CELLS = 0.36f;
     private static final float LEAST_STRENGTH = 0.04f;
@@ -46,6 +46,8 @@ final class SignalLaneFrameBuilder {
     private final List<DefinedEnemyMob> signallers;
     private final int gameTime;
     private final float into;
+    /** The signals that run out along the lanes in this frame. */
+    private final List<Front> fronts;
 
     SignalLaneFrameBuilder(LaneSketch lanes, EnemyMob[] enemies, int gameTime, double interpolationAlpha) {
         this.lanes = lanes;
@@ -53,6 +55,7 @@ final class SignalLaneFrameBuilder {
         this.signallers = signallersAmong(enemies);
         this.gameTime = gameTime;
         this.into = (float) interpolationAlpha;
+        this.fronts = this.signallers.isEmpty() ? List.of() : this.fronts();
     }
 
     /** Those of {@code enemies} that signal; read without a stream, and with no list where none does. */
@@ -79,7 +82,7 @@ final class SignalLaneFrameBuilder {
         for (DefinedEnemyMob signaller : this.signallers) {
             out = Math.max(out, this.out(signaller));
         }
-        List<Front> fronts = this.fronts();
+        List<Front> fronts = this.fronts;
         if (out <= 0f && fronts.isEmpty()) {
             return markers;
         }
@@ -168,7 +171,7 @@ final class SignalLaneFrameBuilder {
             return List.of();
         }
         List<PlacedDraw> draws = new ArrayList<>();
-        for (Front front : this.fronts()) {
+        for (Front front : this.fronts) {
             draws.add(this.pulse(front));
         }
         for (DefinedEnemyMob signaller : this.signallers) {

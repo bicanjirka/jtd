@@ -31,8 +31,8 @@ final class GroundShadowLayer {
 
     private Optional<Laid> laid = Optional.empty();
 
-    /** The ground of {@code layout} with {@code laying} on it. */
-    private record Laid(GroundPainter.Layout layout, GroundPainter.Laying laying, BufferedImage image) {
+    /** The ground of {@code layout} with {@code laying} on it, and its dark worked out for both. */
+    private record Laid(GroundPainter.Layout layout, GroundPainter.Laying laying, GroundDark.Dark dark, BufferedImage image) {
 
         boolean isOf(GroundPainter.Layout other, BoardMood mood) {
             return this.layout.equals(other) && this.laying.mood().equals(mood);
@@ -59,6 +59,8 @@ final class GroundShadowLayer {
         BufferedImage image = this.laid.map(Laid::image)
                 .filter(kept -> kept.getWidth() == ground.getWidth() && kept.getHeight() == ground.getHeight())
                 .orElseGet(() -> configuration.createCompatibleImage(ground.getWidth(), ground.getHeight()));
+        GroundDark.Dark dark = this.laid.filter(kept -> kept.isOf(layout, laying.mood())).map(Laid::dark)
+                .orElseGet(() -> GroundDark.Dark.of(layout, laying.mood()));
         Graphics2D g2 = image.createGraphics();
         try {
             part.ifPresent(g2::clip);
@@ -67,7 +69,7 @@ final class GroundShadowLayer {
             g2.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION, RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             g2.scale(layout.zoomX(), layout.zoomY());
-            GroundDark.lay(g2, layout, laying.mood());
+            GroundDark.lay(g2, layout, dark);
             WallPainter.paintInDark(g2, layout, laying.mood().darkness().share());
             for (TowerShadowDraw shadow : laying.shadows()) {
                 if (part.map(within -> within.intersects(deviceBox(shadow, layout))).orElse(true)) {
@@ -77,7 +79,7 @@ final class GroundShadowLayer {
         } finally {
             g2.dispose();
         }
-        this.laid = Optional.of(new Laid(layout, laying, image));
+        this.laid = Optional.of(new Laid(layout, laying, dark, image));
         return image;
     }
 

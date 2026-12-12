@@ -229,8 +229,6 @@ public final class MobMoments {
         /** Its lane turned over and it turned about where it stood; the one that turned it, as it did. */
         TURNED_ABOUT,
         /** It opened where it stops; stamped on its next tick. */
-        STOP_OPENED,
-        /** Emptied, it came to where it gives way to what it holds. */
-        GIVES_WAY
+        STOP_OPENED
     }
 }

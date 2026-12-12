@@ -59,10 +59,6 @@ public final class HitFeed {
         this.empty();
     }
 
-    public boolean isWatched() {
-        return this.watched;
-    }
-
     /** What landed since the last drain, which it then forgets. */
     public LandedDamage drain() {
         if (this.hits.isEmpty() && this.periodic.isEmpty() && this.missed == 0) {

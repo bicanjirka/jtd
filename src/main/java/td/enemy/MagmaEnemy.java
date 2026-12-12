@@ -17,9 +17,9 @@ import java.util.List;
  * once badly hurt, it wards the enemies around it against magic; from Veteran, nearly dead, it turns almost proof
  * against hits, crits and debuffs for a while, and it leaves pools of molten rock behind it that mend whatever stands in
  * them, until it is too hurt to keep up. As a Champion Soulfire cannot burn it, it keeps its ward to itself, and its
- * pools run hotter and longer and harden what stands in them against magic. Its boss is the Caldera, at half a
- * Champion's pace, without pools and last stand: cold alone opens its crust, and it erupts once on its way down, which
- * throws the cold off and Dazes it.
+ * pools run hotter and longer and harden what stands in them against magic. Its boss is the Caldera, without pools
+ * and last stand: cold alone opens its crust, and it erupts once on its way down, which throws the cold off and Dazes
+ * it.
  */
 final class MagmaEnemy {
 

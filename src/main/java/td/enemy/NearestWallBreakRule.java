@@ -17,23 +17,32 @@ import java.util.Optional;
  */
 public record NearestWallBreakRule() implements CastMechanic, MobMechanic {
 
-    /** It remembers nothing of its own. */
+    /** Each mob remembers the wall it brought down. */
     @Override
     public MobMechanic begin(EnemyDefinition definition, LoadedLevel level, int pathIndex) {
-        return this;
+        return new MobWallBreak();
     }
 
     @Override
     public boolean cast(MobAbilityContext cast) {
         DefinedEnemyMob mob = cast.caster();
         GameWorld world = cast.world();
-        Optional<Shortcut> nearest = nearest(world.level().laneAt(mob.pathIndex()), new Vec2(mob.getX(), mob.getY()));
-        nearest.ifPresent(wall -> LaneBreaks.open(world, mob, wall));
-        return nearest.isPresent();
+        Optional<Shortcut> nearest = wallOf(mob, world.level());
+        if (nearest.isEmpty()) {
+            return false;
+        }
+        LaneBreaks.open(world, mob, nearest.get());
+        mob.mechanics().find(MobWallBreak.class).ifPresent(remembers -> remembers.broke(nearest.get()));
+        return true;
+    }
+
+    /** The wall {@code mob} would bring down now, its lane being {@code level}'s; empty where none would shorten it. */
+    public static Optional<Shortcut> wallOf(DefinedEnemyMob mob, LoadedLevel level) {
+        return nearest(level.laneAt(mob.pathIndex()), new Vec2(mob.getX(), mob.getY()));
     }
 
     /** The wall of {@code lane} it would bring down from {@code at}, in board pixels; empty where none would shorten it. */
-    public static Optional<Shortcut> nearest(Lane lane, Vec2 at) {
+    private static Optional<Shortcut> nearest(Lane lane, Vec2 at) {
         return lane.standing().stream().min(Comparator.comparingDouble((Shortcut wall) -> distance(at, wall.middle()))
                 .thenComparing(Comparator.comparingDouble(Shortcut::from).reversed()));
     }

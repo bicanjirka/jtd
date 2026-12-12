@@ -416,8 +416,8 @@ but keeps a life).
 **Bosses.** `BossCheck` finds the health a type's boss needs to fall 80% of the way along its path. On each level whose
 stored script holds it, it replays the best effort up to the last round, spends every credit left there (forty spending
 sprees, and the one that stops the boss soonest), and sends the boss alone down the longest lane, its health raised or
-lowered until it falls there. The median over the levels is the boss's health. `boss-health.tsv` and `boss-health.html`
-hold it.
+lowered until it falls there. The median over the levels is what it reports. `boss-health.tsv` and `boss-health.html`
+hold it. It is a report of where a defence kills the boss, never the boss's health: that is the owner's, from play.
 
 **Slack.** A level is meant to be barely won by spending all it pays. What the last round pays buys nothing, so
 the measure is what the best effort has unspent as the last round starts, as a share of everything paid before it:
@@ -442,7 +442,7 @@ level it clears with nothing to spare is one a person loses.
 
 - **How hard the game is for a person.** The play check shows that a level can be held and what cannot hold it;
   how much of the best effort's play a person finds is not measured.
-- **Bosses.** Their rows are estimates, and their numbers are as authored; a type's boss takes its health from
-  `BossCheck`.
+- **Bosses.** Their rows are estimates, and their numbers are as authored; a boss's health is the owner's, from play,
+  and `BossCheck` only reports where a defence kills it.
 - **Lives.** A leak is a loss to the rig; how many leaks a level forgives is not measured.
 - **One seed.** A play is one roll of the game's dice; `--seed` plays another.

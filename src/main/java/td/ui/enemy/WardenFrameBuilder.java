@@ -31,8 +31,6 @@ final class WardenFrameBuilder implements BossBody {
     private static final int BURST_TICKS = MomentLength.LONG.ticks();
     private static final int DRAIN_TICKS = MomentLength.SLOW.ticks();
     private static final int CLOSE_TICKS = MomentLength.SLOW.ticks();
-    /** A burst's shards land in this share of it, and lie till its end. */
-    private static final float LANDS = 0.4f;
     private static final float BURST_CELLS = 2f;
     private static final float COMB_CELLS = 0.36f;
     private static final float BLOCK_CELLS = 1.2f;
@@ -42,7 +40,6 @@ final class WardenFrameBuilder implements BossBody {
     private static final int DROPS = 9;
     private static final float DROP_EVERY_CELLS = 0.6f;
     private static final float DROP_CELLS = 0.22f;
-    private static final int FRENZY = 4;
 
     @Override
     public int wears(DefinedEnemyMob mob) {
@@ -60,7 +57,7 @@ final class WardenFrameBuilder implements BossBody {
         for (MobSeal.Egg egg : seal.get().eggs()) {
             this.addEgg(draws, fight, seal.get(), egg, at.signAlpha(), 0f);
         }
-        if (mob.appearance().phase().shown() >= FRENZY && !seal.get().eggs().isEmpty()) {
+        if (mob.appearance().phase().isLast() && !seal.get().eggs().isEmpty()) {
             addDrops(draws, fight, seal.get().eggs().getLast().at(), at.x(), footY);
         }
         return draws;
@@ -87,12 +84,12 @@ final class WardenFrameBuilder implements BossBody {
                 draws.add(new WardenThreadDraw((float) feed.from().x(), (float) feed.from().y(), x, y, 1f - since / THREAD_TICKS));
             }
         }
-        egg.brokenAt().ifPresent(broke -> {
-            float share = (now - broke) / BURST_TICKS;
-            if (share < 1f) {
-                draws.add(new BossDebrisDraw(EnemyLook.WARDEN, x, y, BURST_CELLS * cell, Math.min(1f, share / LANDS), 1f - share * share));
+        if (egg.brokenAt().isPresent()) {
+            BossDebrisDraw burst = fight.burst(EnemyLook.WARDEN, x, y, BURST_CELLS, (now - egg.brokenAt().getAsInt()) / BURST_TICKS);
+            if (burst != null) {
+                draws.add(burst);
             }
-        });
+        }
     }
 
     /**
@@ -118,13 +115,14 @@ final class WardenFrameBuilder implements BossBody {
     @Override
     public List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
         List<BossDraw> draws = new ArrayList<>(fight.shed(at.x(), footY));
-        fight.mob().appearance().mechanic(MobSeal.class).filter(seal -> seal.isSealed() && seal.shellLeft() > 0f).ifPresent(seal -> {
-            int cracked = Math.min(CRACK_STEPS - 1, (int) ((1f - seal.shellLeft()) * CRACK_STEPS));
+        Optional<MobSeal> seal = fight.mob().appearance().mechanic(MobSeal.class);
+        if (seal.isPresent() && seal.get().isSealed() && seal.get().shellLeft() > 0f) {
+            int cracked = Math.min(CRACK_STEPS - 1, (int) ((1f - seal.get().shellLeft()) * CRACK_STEPS));
             if (cracked > 0) {
                 draws.add(new WardenAmberDraw(WardenAmberDraw.Piece.CRACKS, at.x(), at.middle(), at.hull(), (float) cracked / (CRACK_STEPS - 1),
                         at.signAlpha()));
             }
-        });
+        }
         return draws;
     }
 
@@ -134,8 +132,12 @@ final class WardenFrameBuilder implements BossBody {
         List<BossDraw> draws = new ArrayList<>();
         OptionalInt since = mob.moments().ticksSince(Moment.DEATH, fight.gameTime());
         float closed = since.isPresent() ? Math.min(1f, (since.getAsInt() + fight.into()) / CLOSE_TICKS) : 0f;
-        mob.appearance().mechanic(MobSeal.class).ifPresent(seal -> seal.eggs()
-                .forEach(egg -> this.addEgg(draws, fight, seal, egg, 1f, closed)));
+        Optional<MobSeal> seal = mob.appearance().mechanic(MobSeal.class);
+        if (seal.isPresent()) {
+            for (MobSeal.Egg egg : seal.get().eggs()) {
+                this.addEgg(draws, fight, seal.get(), egg, 1f, closed);
+            }
+        }
         if (since.isPresent()) {
             draws.add(new WardenAmberDraw(WardenAmberDraw.Piece.BLOCK, x, footY, BLOCK_CELLS * mob.cellSize(), closed, 1f));
         }

@@ -14,7 +14,7 @@ import java.util.List;
  * first time it is hurt, more with rank and unpaid from Elite, and from Veteran a second, unpaid call of tougher Walkers
  * once badly hurt, sent on ahead of it as a Champion, and a small unpaid call each time it is frozen. It is heavily
  * insulated, more with rank, so a burn or any other small magic hit does next to nothing to it. Kill it in
- * one blow, or fight what it calls. Its boss is the Blackout, at half a Champion's pace.
+ * one blow, or fight what it calls. Its boss is the Blackout.
  */
 final class RelayEnemy {
 

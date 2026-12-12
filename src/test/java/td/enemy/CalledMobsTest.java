@@ -13,6 +13,7 @@ import td.fixtures.WorldFixtures;
 import td.stat.EnemyStat;
 import td.world.GameWorld;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalLong;
 
@@ -89,6 +90,38 @@ class CalledMobsTest {
     }
 
     @Test
+    void aBodyThatFallsWithItsCallerLeavesNothingBehind() {
+        this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("splitting")
+                .withAbilities(List.of(new Ability(AbilityTerm.SPLIT, new OnDeathTrigger(), new SpawnEnemiesAction("called", 2, false)))));
+        DefinedEnemyMob caller = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("caller").withHealthAndPrice(HEALTH, 5)
+                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new OnceTrigger(1),
+                                new SpawnEnemiesAction("splitting", AbilitySpawnShape.normal().unpaid(), false)),
+                        new Ability(AbilityTerm.GUARD, new OnDeathTrigger(), new FellCalledAction()))));
+        this.clock.tick(1);
+
+        caller.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+        this.clock.tick(2);
+
+        assertThat(this.world.enemies().getEnemies()).allMatch(mob -> mob.accept(body -> body).isDead());
+    }
+
+    @Test
+    void whatABodyCalledUnpaidBringsPaysAndScoresNothing() {
+        this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("splitting")
+                .withAbilities(List.of(new Ability(AbilityTerm.SPLIT, new OnDeathTrigger(), new SpawnEnemiesAction("called", 2, false)))));
+        DefinedEnemyMob caller = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("caller").withHealthAndPrice(HEALTH, 5)
+                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new OnceTrigger(1),
+                        new SpawnEnemiesAction("splitting", AbilitySpawnShape.normal().unpaid(), false)))));
+        this.clock.tick(1);
+        DefinedEnemyMob splitting = this.called(caller);
+
+        splitting.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+        this.clock.tick(2);
+
+        assertThat(this.calledBy(splitting)).hasSize(2).allMatch(body -> body.getBounty() == 0 && body.score() == 0);
+    }
+
+    @Test
     void aMobThatLeaksTakesNoneOfThoseItCalledWithIt() {
         DefinedEnemyMob caller = this.caller();
         this.clock.tick(1);
@@ -140,12 +173,17 @@ class CalledMobsTest {
     }
 
     private DefinedEnemyMob called(DefinedEnemyMob caller) {
+        return this.calledBy(caller).stream().findFirst().orElseThrow(() -> new AssertionError("it called nothing"));
+    }
+
+    private List<DefinedEnemyMob> calledBy(DefinedEnemyMob caller) {
+        List<DefinedEnemyMob> called = new ArrayList<>();
         for (EnemyMob mob : this.world.enemies().getEnemies()) {
-            DefinedEnemyMob called = mob.accept(body -> body);
-            if (called.caller().equals(OptionalLong.of(caller.id()))) {
-                return called;
+            DefinedEnemyMob body = mob.accept(each -> each);
+            if (body.caller().equals(OptionalLong.of(caller.id()))) {
+                called.add(body);
             }
         }
-        throw new AssertionError("it called nothing");
+        return called;
     }
 }

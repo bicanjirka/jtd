@@ -82,8 +82,4 @@ public final class ModeSwitch<M> {
         this.button.setText(this.text.apply(chosen));
         this.onChoice.accept(chosen);
     }
-
-    M mode() {
-        return this.mode;
-    }
 }

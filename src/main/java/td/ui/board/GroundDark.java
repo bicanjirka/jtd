@@ -8,6 +8,7 @@ import td.util.ThreadConfined;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Shape;
+import java.util.Optional;
 
 /**
  * Lays a boss's dark over the ground's picture: the floor sinks toward black in its own hue, and where the fight opens
@@ -23,11 +24,27 @@ final class GroundDark {
     private GroundDark() {
     }
 
-    /** {@code g2} draws in the board pixels of {@code layout}. */
-    static void lay(Graphics2D g2, GroundPainter.Layout layout, BoardMood mood) {
-        float share = mood.darkness().share();
-        Opening opening = mood.groundOpened() ? GroundPainter.opened(layout, share) : new Opening.Kept();
-        switch (opening) {
+    /**
+     * How {@code mood} opens the ground of {@code layout}, worked out once: its tears, where it tears, are what laying
+     * the dark costs most.
+     */
+    record Dark(BoardMood mood, Opening opening, Optional<GroundTears.Torn> torn) {
+
+        static Dark of(GroundPainter.Layout layout, BoardMood mood) {
+            float share = mood.darkness().share();
+            Opening opening = mood.groundOpened() ? GroundPainter.opened(layout, share) : new Opening.Kept();
+            Optional<GroundTears.Torn> torn = switch (opening) {
+                case Opening.Torn(Shape lines, double mouth) when share > 0f -> Optional.of(GroundTears.tear(layout, lines, mouth, share));
+                case Opening.Torn _, Opening.Washed _, Opening.Kept _ -> Optional.empty();
+            };
+            return new Dark(mood, opening, torn);
+        }
+    }
+
+    /** {@code g2} draws in the board pixels of {@code layout}, which {@code dark} was worked out for. */
+    static void lay(Graphics2D g2, GroundPainter.Layout layout, Dark dark) {
+        float share = dark.mood().darkness().share();
+        switch (dark.opening()) {
             case Opening.Washed _ -> GroundPainter.paintWashed(g2, layout);
             case Opening.Torn _, Opening.Kept _ -> {
             }
@@ -40,10 +57,8 @@ final class GroundDark {
                 Math.round((floor & 0xFF) * HUE_LEFT));
         g2.setColor(ColorAlpha.withAlpha(black, Math.round(255 * BLACKEST * share * (1.5f - 0.5f * share))));
         g2.fillRect(0, 0, layout.width() + 1, layout.height() + 1);
-        switch (opening) {
-            case Opening.Torn(Shape lines, double mouth) -> GroundTears.paint(g2, layout, lines, mouth, share);
-            case Opening.Washed _, Opening.Kept _ -> {
-            }
+        if (dark.torn().isPresent()) {
+            GroundTears.paint(g2, layout, dark.torn().get());
         }
     }
 }

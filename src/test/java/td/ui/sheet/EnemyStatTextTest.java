@@ -213,13 +213,13 @@ class EnemyStatTextTest {
     @Test
     void aShieldsHoverListsEachSourcesShieldWithWhatItTakesAndHowLongItHas() {
         DefinedEnemyMob mob = this.anEnemy();
-        mob.applyEffect(ShieldTemplate.magicOnly(3f, 40).toEffect(DamageSink.none()).from(AttackOrigin.fresh()));
+        mob.applyEffect(ShieldTemplate.physicalOnly(3f, 40).toEffect(DamageSink.none()).from(AttackOrigin.fresh()));
         mob.applyEffect(ShieldTemplate.untilBroken(2f).toEffect(DamageSink.none()).from(AttackOrigin.fresh()));
 
         InfoSheet hover = icons(EnemyStatText.live(mob.inspect(), WORDING), "Buffs").getFirst().tooltip();
 
         assertThat(hover.lines()).contains(
-                Row.plain(Glyph.DOT, "Holds magic", "3 / 3").withGloss("hp", "2 s"),
+                Row.plain(Glyph.DOT, "Holds physical", "3 / 3").withGloss("hp", "2 s"),
                 Row.plain(Glyph.DOT, "Holds", "2 / 2").withGloss("hp", "until broken"));
     }
 

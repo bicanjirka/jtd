@@ -2,13 +2,22 @@ package td.term;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+import java.util.stream.IntStream;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class TermNumbersTest {
 
     @Test
-    void percentsRoundToWholeNumbers() {
-        assertThat(TermNumbers.percent(0.15f)).isEqualTo("15%");
+    void everyTwoSharesATenthOfAPointApartWordApart() {
+        List<String> worded = IntStream.rangeClosed(0, 1000).mapToObj(tenths -> TermNumbers.percent(tenths / 1000f)).toList();
+
+        assertThat(worded).doesNotHaveDuplicates();
+    }
+
+    @Test
+    void signedPercentsRoundToWholeNumbers() {
         assertThat(TermNumbers.signedPercent(0.15f)).isEqualTo("+15%");
         assertThat(TermNumbers.signedPercent(-0.4f)).isEqualTo("-40%");
     }

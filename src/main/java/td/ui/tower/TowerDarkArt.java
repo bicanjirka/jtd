@@ -4,6 +4,7 @@ import td.ui.paint.BossLooks;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.Easing;
 import td.ui.paint.Glows;
+import td.ui.paint.Stamps;
 import td.ui.render.TowerDarkDraw;
 import td.ui.render.TowerWakeDraw;
 import td.util.ThreadConfined;
@@ -24,25 +25,39 @@ final class TowerDarkArt {
     private static final Color THREAD = BossLooks.lamp(0);
     private static final Color LIGHT = new Color(0xFFE9B0);
     private static final double LENS_UP = 0.3;
+    /** How far round its middle a dark tower's mark reaches, in cells: its glow's reach and its lift. */
+    private static final double DARK_REACH = 1.05;
 
     private TowerDarkArt() {
     }
 
+    /** A tower put out all the way, at a cell size: every one alike, so one kept picture of it stands for all. */
+    private record Out(int cell) {
+    }
+
     static void paint(Graphics2D g2, TowerDarkDraw dark, int c) {
-        double y = dark.y() - LENS_UP * c;
-        for (int i = 0; i < 2; i++) {
-            Glows.paint(g2, dark.x(), y, c * 0.7, DARK, 0.75 * dark.gone());
+        if (dark.gone() >= 1f) {
+            Stamps.paint(g2, new Out(c), dark.x(), dark.y(), DARK_REACH * c, g -> paintDark(g, 0, 0, 1f, c));
+            return;
         }
-        double wide = c * 0.27 * Easing.out(dark.gone());
+        paintDark(g2, dark.x(), dark.y(), dark.gone(), c);
+    }
+
+    private static void paintDark(Graphics2D g2, double x, double lensY, float gone, int c) {
+        double y = lensY - LENS_UP * c;
+        for (int i = 0; i < 2; i++) {
+            Glows.paint(g2, x, y, c * 0.7, DARK, 0.75 * gone);
+        }
+        double wide = c * 0.27 * Easing.out(gone);
         Stroke stroke = g2.getStroke();
         Path2D.Double thread = new Path2D.Double();
-        thread.moveTo(dark.x() - wide, y - c * 0.1);
-        thread.lineTo(dark.x() + wide, y + c * 0.06);
+        thread.moveTo(x - wide, y - c * 0.1);
+        thread.lineTo(x + wide, y + c * 0.06);
         g2.setStroke(new BasicStroke((float) (c * 0.045), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(ColorAlpha.withAlpha(THREAD, (int) (150 * dark.gone())));
+        g2.setColor(ColorAlpha.withAlpha(THREAD, (int) (150 * gone)));
         g2.draw(thread);
         double knot = c * 0.05;
-        g2.fill(new Rectangle2D.Double(dark.x() - knot, y - c * 0.03 - knot, knot * 2, knot * 2));
+        g2.fill(new Rectangle2D.Double(x - knot, y - c * 0.03 - knot, knot * 2, knot * 2));
         g2.setStroke(stroke);
     }
 

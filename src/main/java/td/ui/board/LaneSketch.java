@@ -11,6 +11,7 @@ import td.world.PathRuntime;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * What the frame build draws of a level's lanes that nothing but the lanes change: each lane's course, the plan of its
@@ -46,7 +47,10 @@ final class LaneSketch {
         List<Course> courses = new ArrayList<>();
         List<Shortcut> standing = new ArrayList<>();
         for (PathRuntime lane : level.paths()) {
-            ArcLengthPath.of(lane.path()).ifPresent(line -> courses.add(new Course(line, lane.color())));
+            Optional<ArcLengthPath> line = ArcLengthPath.of(lane.path());
+            if (line.isPresent()) {
+                courses.add(new Course(line.get(), lane.color()));
+            }
             standing.addAll(lane.lane().standing());
         }
         return new LaneSketch(level, List.copyOf(courses), WallFrameBuilder.plan(level), List.copyOf(standing),

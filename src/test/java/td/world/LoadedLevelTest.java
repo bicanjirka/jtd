@@ -66,7 +66,7 @@ class LoadedLevelTest {
         assertThat(none.cells()).isSameAs(CellGrid.empty());
         assertThat(none.waveCount()).isZero();
         assertThat(none.pathCount()).isEqualTo(1);
-        assertThat(none.pathAt(0).points()).isEmpty();
+        assertThat(none.laneAt(0).path().points()).isEmpty();
     }
 
     @Test
@@ -103,7 +103,7 @@ class LoadedLevelTest {
 
         assertThat(moved.cells()).isSameAs(level.cells());
         assertThat(moved.board()).isSameAs(level.board());
-        assertThat(moved.pathAt(0).points()).containsExactly(new Vec2(9, 9));
-        assertThat(level.pathAt(0).points()).containsExactly(new Vec2(0, 0));
+        assertThat(moved.laneAt(0).path().points()).containsExactly(new Vec2(9, 9));
+        assertThat(level.laneAt(0).path().points()).containsExactly(new Vec2(0, 0));
     }
 }

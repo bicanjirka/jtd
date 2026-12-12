@@ -53,6 +53,12 @@ final class BossFrameBuilder {
     /** The bosses of whose own things some stand before them, over the shock on their bodies. */
     private static final Set<EnemyLook> STAND_OVER_SHOCK = EnumSet.of(EnemyLook.VIGIL, EnemyLook.IMMACULATE);
 
+    static {
+        if (!BODIES.keySet().equals(EnemyBodyLooks.bosses())) {
+            throw new IllegalStateException("The bosses with a body of their own are not those EnemyBodyLooks lists: " + BODIES.keySet());
+        }
+    }
+
     private static final int WAVE_TICKS = MomentLength.SLOW.ticks();
     /** A moment's second wave leaves this much later. */
     private static final int SECOND_WAVE_TICKS = MomentLength.BLINK.ticks();
@@ -182,11 +188,6 @@ final class BossFrameBuilder {
 
     private BossBody body() {
         return bodyOf(this.look);
-    }
-
-    /** The looks only a boss wears. */
-    static Set<EnemyLook> bosses() {
-        return BODIES.keySet();
     }
 
     /** Whether what a boss of {@code look} has before it stands over the shock on its body. */

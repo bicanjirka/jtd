@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.UnaryOperator;
+import java.util.stream.IntStream;
 
 /**
  * Everything a level install replaces, as one immutable value published through
@@ -38,7 +39,7 @@ public record LoadedLevel(CellGrid cells, BoardGeometry board, List<PathRuntime>
 
     /** Fresh each call: a catalog takes registrations, so no two worlds may share one. */
     public static LoadedLevel none() {
-        // One degenerate path rather than none, so pathAt(0) resolves before any level loads.
+        // One degenerate path rather than none, so laneAt(0) resolves before any level loads.
         return new LoadedLevel(CellGrid.empty(), BoardGeometry.empty(),
                 List.of(new PathRuntime(new Path(List.of()), List.of(), PathColor.DEFAULT)), EnemyCatalog.builtIn());
     }
@@ -49,10 +50,6 @@ public record LoadedLevel(CellGrid cells, BoardGeometry board, List<PathRuntime>
 
     public int pathCount() {
         return this.paths.size();
-    }
-
-    public Path pathAt(int pathIndex) {
-        return this.paths.get(pathIndex).path();
     }
 
     public Lane laneAt(int pathIndex) {
@@ -94,17 +91,24 @@ public record LoadedLevel(CellGrid cells, BoardGeometry board, List<PathRuntime>
                 this.catalog, this.ground);
     }
 
-    /** This level with lane {@code pathIndex} running as {@code lane} does. */
+    /** This level with lane {@code pathIndex} running as {@code lane} does; this one if it already does. */
     public LoadedLevel withLane(int pathIndex, Lane lane) {
+        if (this.paths.get(pathIndex).lane() == lane) {
+            return this;
+        }
         List<PathRuntime> changed = new ArrayList<>(this.paths);
         changed.set(pathIndex, this.paths.get(pathIndex).withLane(lane));
         return new LoadedLevel(this.cells, this.board, changed, this.catalog, this.ground);
     }
 
-    /** This level with every lane running as {@code change} makes it. */
+    /** This level with every lane running as {@code change} makes it; this one if no lane changes, so nothing is republished for it. */
     public LoadedLevel withEveryLane(UnaryOperator<Lane> change) {
-        return new LoadedLevel(this.cells, this.board, this.paths.stream().map(path -> path.withLane(change.apply(path.lane()))).toList(),
-                this.catalog, this.ground);
+        List<Lane> lanes = this.paths.stream().map(path -> change.apply(path.lane())).toList();
+        if (IntStream.range(0, lanes.size()).allMatch(i -> lanes.get(i) == this.paths.get(i).lane())) {
+            return this;
+        }
+        return new LoadedLevel(this.cells, this.board,
+                IntStream.range(0, lanes.size()).mapToObj(i -> this.paths.get(i).withLane(lanes.get(i))).toList(), this.catalog, this.ground);
     }
 
     public LoadedLevel withBoard(BoardGeometry board) {

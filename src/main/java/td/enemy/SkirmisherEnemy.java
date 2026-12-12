@@ -14,7 +14,7 @@ import java.util.List;
  * The Skirmisher ({@code skirmisher}): nimble enough to dodge aimed shots and hard to catch cleanly, so crits land
  * softer on it and slows slip off it sooner; from Soldier it sprints off after every dodge, from Elite it gets harder
  * to hit the more it is hurt, and as a Champion it vanishes for a moment after every dodge and, once badly hurt, stands
- * still to take a stance that leaves it far harder to hit. Its boss is the Untouchable, at half a Champion's pace:
+ * still to take a stance that leaves it far harder to hit. Its boss is the Untouchable:
  * it farms agility instead, by walking and by taking its stance again and again, and that agility hastens it, shields
  * it and at last cuts off the towers that hurt it most.
  */

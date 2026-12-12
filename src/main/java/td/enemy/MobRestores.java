@@ -2,6 +2,9 @@ package td.enemy;
 
 import td.world.GameWorld;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** Carries out the {@link RestoringAction}s of {@code caster} on one tick. */
 record MobRestores(DefinedEnemyMob caster, GameWorld world, int gameTime) {
 
@@ -9,8 +12,11 @@ record MobRestores(DefinedEnemyMob caster, GameWorld world, int gameTime) {
     void restore(RestoringAction restoring, float reach) {
         switch (restoring.target()) {
             case SelfTarget _ -> this.restoreOn(this.caster, restoring);
-            case BoundTarget bound ->
-                    bound.boundTo(this.caster, this.world.enemies()).forEach(other -> this.restoreOther(other, restoring));
+            case BoundTarget bound -> {
+                for (DefinedEnemyMob other : bound.boundTo(this.caster, this.world.enemies())) {
+                    this.restoreOther(other, restoring);
+                }
+            }
             case RadiusTarget _ -> this.restoreOthersWithin(restoring, reach);
         }
         switch (restoring) {
@@ -34,13 +40,30 @@ record MobRestores(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         }
     }
 
-    /** As {@link #restoreOn}, but a Boss turns back nothing except the caster's own health. */
+    /** As {@link #restoreOn}, for those {@code restoring} reaches. */
     private void restoreOther(DefinedEnemyMob other, RestoringAction restoring) {
-        switch (restoring) {
-            case RewindAction _, TurnBackTimeAction _ when other.getRank() == Rank.BOSS && other != this.caster -> {
-            }
-            case RewindAction _, TurnBackTimeAction _, CleanseAction _ -> this.restoreOn(other, restoring);
+        if (reaches(restoring, this.caster, other)) {
+            this.restoreOn(other, restoring);
         }
+    }
+
+    /** Whether what {@code caster} restores reaches {@code other}: no Boss's health or steps are turned back by another. */
+    private static boolean reaches(RestoringAction restoring, DefinedEnemyMob caster, DefinedEnemyMob other) {
+        return switch (restoring) {
+            case RewindAction _, TurnBackTimeAction _ -> other == caster || other.getRank() != Rank.BOSS;
+            case CleanseAction _ -> true;
+        };
+    }
+
+    /** Every enemy but {@code caster} that {@code turning} takes back if {@code caster} casts it now. */
+    static List<DefinedEnemyMob> othersTakenBack(TurnBackTimeAction turning, DefinedEnemyMob caster, EnemyRoster roster) {
+        List<DefinedEnemyMob> others = new ArrayList<>();
+        for (DefinedEnemyMob other : turning.target().boundTo(caster, roster)) {
+            if (other != caster && reaches(turning, caster, other)) {
+                others.add(other);
+            }
+        }
+        return others;
     }
 
     /**

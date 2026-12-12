@@ -17,7 +17,8 @@ final class ThrownTails {
 
     /** Whether {@code mob} is a tail still on its boss. */
     static boolean isHeld(DefinedEnemyMob mob, int gameTime) {
-        return thrower(mob, gameTime).filter(thrower -> BossFight.gathered(thrower) < 1f).isPresent();
+        Optional<DefinedEnemyMob> thrower = thrower(mob, gameTime);
+        return thrower.isPresent() && BossFight.gathered(thrower.get()) < 1f;
     }
 
     /** How far aside of where it stands {@code mob} is, as it flies there; none once it has landed, and for anything else. */
@@ -36,8 +37,10 @@ final class ThrownTails {
             return Optional.empty();
         }
         int since = sinceThrown(mob, gameTime);
-        return mob.callerMob().filter(thrower -> since == 0
-                || since <= SplitBodies.FLIGHT_SECONDS * TickRate.TICKS_PER_SECOND && throwsInPlay(thrower));
+        Optional<DefinedEnemyMob> thrower = mob.callerMob();
+        boolean flies = thrower.isPresent()
+                && (since == 0 || since <= SplitBodies.FLIGHT_SECONDS * TickRate.TICKS_PER_SECOND && throwsInPlay(thrower.get()));
+        return flies ? thrower : Optional.empty();
     }
 
     private static int sinceThrown(DefinedEnemyMob mob, int gameTime) {

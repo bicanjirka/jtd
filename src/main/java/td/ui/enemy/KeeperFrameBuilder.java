@@ -1,13 +1,12 @@
 package td.ui.enemy;
 
-import td.enemy.Ability;
 import td.enemy.AbilityCast;
 import td.enemy.CastFamily;
 import td.enemy.CastWindUp;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobMoments.Moment;
 import td.enemy.MobPackCalls;
-import td.enemy.Rank;
+import td.enemy.MobPackCalls.PackCall;
 import td.enemy.TurnBackTimeAction;
 import td.path.Vec2;
 import td.ui.paint.Easing;
@@ -22,7 +21,6 @@ import td.ui.render.TurnAboutDraw;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
 
 /**
  * Describes the Keeper turning time back. As it winds up, a thread of sand lies back from every enemy it will turn
@@ -55,44 +53,50 @@ final class KeeperFrameBuilder implements BossBody {
     @Override
     public List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {
         float glass = glassTurning(fight);
-        List<BossDraw> under = glass < 0f ? timeUnder(fight, at) : turnedAbout(fight, glass, at);
-        return packCalled(fight, at).map(burst -> {
-            List<BossDraw> with = new ArrayList<>(under);
-            with.add(burst);
-            return with;
-        }).orElse(under);
+        List<BossDraw> under = new ArrayList<>(glass < 0f ? timeUnder(fight, at) : turnedAbout(fight, glass, at));
+        BossDraw burst = packCalled(fight, at);
+        if (burst != null) {
+            under.add(burst);
+        }
+        return under;
     }
 
-    /** Sand bursting up where the last pack it called comes in, while it runs. */
-    private static Optional<BossDraw> packCalled(BossFight fight, EnemyStatusSpot at) {
-        return fight.mob().appearance().mechanic(MobPackCalls.class).flatMap(MobPackCalls::last)
-                .filter(call -> fight.gameTime() - call.tick() < BURST_TICKS)
-                .map(call -> new SandBurstDraw((float) call.at().x(), (float) call.at().y(),
-                        BURST_CELLS * fight.mob().cellSize(),
-                        Math.max(0f, (fight.gameTime() - call.tick() + fight.into()) / BURST_TICKS), at.signAlpha()));
+    /** Sand bursting up where the last pack it called comes in, while it runs; null with none. */
+    private static BossDraw packCalled(BossFight fight, EnemyStatusSpot at) {
+        Optional<MobPackCalls> calls = fight.mob().appearance().mechanic(MobPackCalls.class);
+        if (calls.isEmpty()) {
+            return null;
+        }
+        Optional<PackCall> last = calls.get().last();
+        if (last.isEmpty() || fight.gameTime() - last.get().tick() >= BURST_TICKS) {
+            return null;
+        }
+        PackCall call = last.get();
+        return new SandBurstDraw((float) call.at().x(), (float) call.at().y(), BURST_CELLS * fight.mob().cellSize(),
+                Math.max(0f, (fight.gameTime() - call.tick() + fight.into()) / BURST_TICKS), at.signAlpha());
     }
 
     /** What lies under it as it turns time back. */
     private static List<BossDraw> timeUnder(BossFight fight, EnemyStatusSpot at) {
         DefinedEnemyMob keeper = fight.mob();
-        OptionalInt window = windowOf(keeper);
-        if (window.isEmpty()) {
+        Optional<TurnBackTimeAction> turn = keeper.definition().action(TurnBackTimeAction.class);
+        if (turn.isEmpty()) {
             return List.of();
         }
-        Optional<CastWindUp> windUp = keeper.moments().casting().windUp().filter(cast -> cast.family() == CastFamily.REWIND);
-        if (windUp.isPresent()) {
-            return windingUp(keeper, window.getAsInt(), (float) Easing.inOut(windUp.get().fill()), at);
+        Optional<CastWindUp> windUp = keeper.moments().casting().windUp();
+        if (windUp.isPresent() && windUp.get().family() == CastFamily.REWIND) {
+            return windingUp(keeper, turn.get(), (float) Easing.inOut(windUp.get().fill()), at);
         }
         float turning = turning(fight);
         return turning < 0f ? List.of() : turned(fight, turning, at);
     }
 
-    /** The threads that lie back from every enemy it will turn, as far as {@code fill} of the way. */
-    private static List<BossDraw> windingUp(DefinedEnemyMob keeper, int window, float fill, EnemyStatusSpot at) {
+    /** The threads that lie back from every other enemy it would turn if it cast now, as far as {@code fill} of the way. */
+    private static List<BossDraw> windingUp(DefinedEnemyMob keeper, TurnBackTimeAction turn, float fill, EnemyStatusSpot at) {
         List<BossDraw> draws = new ArrayList<>();
-        for (DefinedEnemyMob mob : keeper.appearance().allOnBoard()) {
-            double back = mob.appearance().stepsBack(window);
-            if (turns(mob, keeper) && back > 0) {
+        for (DefinedEnemyMob mob : turn.othersTakenBack(keeper)) {
+            double back = mob.appearance().stepsBack(turn.windowTicks());
+            if (back > 0) {
                 draws.add(tail(mob, back * fill, 1, fill, at));
             }
         }
@@ -151,9 +155,14 @@ final class KeeperFrameBuilder implements BossBody {
         if (since < 0f) {
             return -1f;
         }
-        Optional<AbilityCast> cast = fight.mob().moments().lastAbilityCast().filter(last -> last.family() == CastFamily.REWIND);
-        float share = cast.flatMap(last -> fight.mob().appearance().phase().stillFor(last.tick()))
-                .orElse(since / IN_PLAY_TICKS);
+        float share = since / IN_PLAY_TICKS;
+        Optional<AbilityCast> cast = fight.mob().moments().lastAbilityCast();
+        if (cast.isPresent() && cast.get().family() == CastFamily.REWIND) {
+            Optional<Float> still = fight.mob().appearance().phase().stillFor(cast.get().tick());
+            if (still.isPresent()) {
+                share = still.get();
+            }
+        }
         return share >= 1f ? -1f : share;
     }
 
@@ -168,15 +177,4 @@ final class KeeperFrameBuilder implements BossBody {
         return new TimeTailDraw(line, TAIL_WIDTH_CELLS * mob.cellSize(), grain, at.signAlpha());
     }
 
-    /** Whether time it turns takes {@code mob} back along its lane: any enemy but a boss, itself included. */
-    private static boolean turns(DefinedEnemyMob mob, DefinedEnemyMob keeper) {
-        return mob != keeper && mob.getRank() != Rank.BOSS;
-    }
-
-    /** How far back it turns time, if it does. */
-    private static OptionalInt windowOf(DefinedEnemyMob keeper) {
-        return keeper.definition().abilities().stream()
-                .map(Ability::action).filter(TurnBackTimeAction.class::isInstance).map(TurnBackTimeAction.class::cast)
-                .mapToInt(TurnBackTimeAction::windowTicks).findFirst();
-    }
 }

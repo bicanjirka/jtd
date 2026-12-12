@@ -216,7 +216,7 @@ public enum TrickAffix implements Affix {
         @Override
         public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
             return definition.withAdditionalTraits(List.of(IdentifiedTrait.of(this,
-                    new HivemindTrait(context.climbing(this.perAllyAtChampion), this.mostAllies))));
+                    HivemindTrait.near(context.climbing(this.perAllyAtChampion), this.mostAllies))));
         }
 
         @Override

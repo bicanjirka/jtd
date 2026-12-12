@@ -14,7 +14,7 @@ import java.util.List;
  * down ground once badly hurt, sooner from Elite, that speeds up the enemies who cross it and keeps slows off them
  * until the wave is over; from Elite it bolts once badly hurt and dodges more the more it is hurt. As a Champion it is
  * sure-footed, heals itself when left alone, no longer takes crits, and once badly hurt leaves a trail of haste ground
- * behind it in place of one patch. Its boss is the Last Lap, at a Champion's pace: it runs its lane three times over, and
+ * behind it in place of one patch. Its boss is the Last Lap: it runs its lane three times over, and
  * only the last can leak; where nothing held it on one lap it runs faster on the next, and on each after the first it
  * chases its own shadow.
  */

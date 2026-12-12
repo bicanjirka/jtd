@@ -1,11 +1,14 @@
 package td;
 
 import td.cell.CellGrid;
+import td.dev.DevControls;
 import td.economy.EconomyDelta;
 import td.effect.EffectCategory;
 import td.enemy.DefinedEnemyMob;
+import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyObservation;
+import td.enemy.Rank;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.tower.Tower;
@@ -20,7 +23,9 @@ import td.ui.render.RenderFrame;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
 import td.util.TickRate;
+import td.wave.Wave;
 import td.world.GameHost;
+import td.world.LoadedLevel;
 
 import java.lang.management.ManagementFactory;
 import java.util.Arrays;
@@ -30,6 +35,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -43,6 +49,9 @@ import java.util.stream.Collectors;
  * towers that leave ground zones, each with the upgrades that make the most of them; {@code beacons} fills it with
  * Beacons among the towers they light, each Beacon with every node; {@code hexes} fills it with Hexers casting every
  * hex among towers that burn and shoot; {@code only=<TYPE>} fills it with one tower type, each with every node;
+ * {@code boss=<id>} plays, on the first built-in level whose script sends the enemy of that id as a Boss, only its round
+ * against one of every tower on every buildable cell, so each pass is that boss's fight with its round's escort; a boss
+ * no level sends comes alone on the level with the most buildable cells, sent as the dev panel's {@code boss <id>} is;
  * {@code nukes} fills it with Mortars that fire Barrages and fuse Heavies into Nukes; {@code observe=one}
  * keeps one enemy observed and {@code observe=all} every enemy, each writing its trace to the log as the
  * dev panel's Observe does. Only unobserved play must keep the budget: an observed run shows what a trace costs.
@@ -107,6 +116,7 @@ public final class PerformanceHarness {
     private int measured = 0;
     private int passesMeasured = 0;
     private final Loadout loadout;
+    private final Optional<BossRound> boss;
     private final Observed observed;
     private final boolean profiled;
     private final Shares shares;
@@ -131,11 +141,13 @@ public final class PerformanceHarness {
     private static final Set<String> NUKE_UPGRADES = Set.of("mortar.barrage", "mortar.big_bore", "mortar.heavy_rack",
             "mortar.fusion");
     private static final String ONLY = "only=";
+    private static final String BOSS = "boss=";
     private static final String NUMBERS = "numbers=";
 
-    private PerformanceHarness(Loadout loadout, Observed observed, boolean profiled, Shares shares,
+    private PerformanceHarness(Loadout loadout, Optional<BossRound> boss, Observed observed, boolean profiled, Shares shares,
             DamageNumberMode numbers) {
         this.loadout = loadout;
+        this.boss = boss;
         this.observed = observed;
         this.profiled = profiled;
         this.shares = shares;
@@ -153,9 +165,10 @@ public final class PerformanceHarness {
         if (machineReadsSlow("before")) {
             refuseVerdict();
         }
-        LevelDefinition level = new BuiltInLevelCatalog().levels().stream()
-                .max(Comparator.comparingInt(PerformanceHarness::buildableCells)).orElseThrow();
-        boolean ok = new PerformanceHarness(Loadout.of(given), observed, given.contains("--jfr"), Shares.of(given),
+        Optional<BossRound> boss = BossRound.of(given);
+        LevelDefinition level = boss.isPresent() ? boss.get().level() : mostBuildable();
+        Loadout loadout = boss.isPresent() ? Loadout.everyTower() : Loadout.of(given);
+        boolean ok = new PerformanceHarness(loadout, boss, observed, given.contains("--jfr"), Shares.of(given),
                 numbersOf(given)).run(level);
         if (machineReadsSlow("after")) {
             refuseVerdict();
@@ -183,7 +196,9 @@ public final class PerformanceHarness {
         Optional<ProfileRecording> recording = FramePaintTimer.keepingTheEventThread(() -> this.playPasses(level));
 
         System.out.println("=== Performance report: " + level.name() + " ===");
-        System.out.println("Loadout: " + this.loadout.name() + ", towers: " + this.towerCount + ", peak alive enemies: " + this.peakEnemies
+        String fight = this.boss.map(asked -> ", boss " + asked.id() + asked.round().stream()
+                .mapToObj(round -> " in round " + (round + 1)).findFirst().orElse(" sent alone")).orElse("");
+        System.out.println("Loadout: " + this.loadout.name() + fight + ", towers: " + this.towerCount + ", peak alive enemies: " + this.peakEnemies
                 + ", peak zones: " + this.peakZones + ", peak hexed: " + this.peakHexed + ", measured ticks: " + this.measured + ", observed: "
                 + this.observed.name().toLowerCase(Locale.ROOT) + ", numbers: " + this.numbers.word() + ", peak numbers: "
                 + this.peakNumbers);
@@ -235,9 +250,30 @@ public final class PerformanceHarness {
             offered = inspected.offeredUpgrades();
         }
         engine.mouseClicked(inspected.getX(), inspected.getY());
+        this.boss.ifPresent(fight -> fight.round().ifPresentOrElse(round -> {
+            engine.requestJumpToWave(round + 1);
+            engine.doTick(0);
+        }, () -> {
+            DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
+            String script = Rank.BOSS.name().toLowerCase(Locale.ROOT) + " " + fight.id();
+            dev.checkWaveScript(script, Rank.BOSS, 0).wave().orElseThrow(() -> new IllegalArgumentException("Cannot send " + script));
+            dev.spawnWave(script, Rank.BOSS, 0);
+            dev.runPending();
+        }));
 
+        boolean alone = this.boss.filter(fight -> fight.round().isEmpty()).isPresent();
+        boolean sent = alone;
+        // A boss sent alone comes in no round, so its fight is over when nothing it brought is alive.
+        boolean fought = false;
         for (int t = 1; t <= TICKS_PER_PASS && !engine.outcome().isOver(); t++) {
-            engine.nextWave();
+            if (this.boss.isEmpty()) {
+                engine.nextWave();
+            } else if (!sent) {
+                sent = engine.nextWave();
+            } else if (engine.isWaveReady() && (!alone || fought && engine.getGameWorld().enemies().aliveCount() == 0)) {
+                break;
+            }
+            fought |= engine.getGameWorld().enemies().aliveCount() > 0;
             if (engine.inspectSelectedEnemy().isEmpty()) {
                 firstAlive(engine).ifPresent(enemy -> engine.requestEnemySelectionAt((int) enemy.getX(), (int) enemy.getY()));
             }
@@ -327,6 +363,48 @@ public final class PerformanceHarness {
     }
 
     /**
+     * The round of {@code level}, the first being 0, whose script sends the enemy {@code id} as a Boss; none for a boss
+     * no level sends, which comes alone on {@code level} between its rounds.
+     */
+    private record BossRound(String id, LevelDefinition level, OptionalInt round) {
+
+        /**
+         * The fight {@code boss=<id>} asks for, if it asks for one; the first built-in level that sends that boss, else
+         * the level with the most buildable cells.
+         */
+        static Optional<BossRound> of(List<String> given) {
+            Optional<String> asked = given.stream().filter(arg -> arg.startsWith(BOSS)).findFirst()
+                    .map(arg -> arg.substring(BOSS.length()));
+            if (asked.isEmpty()) {
+                return Optional.empty();
+            }
+            for (LevelDefinition level : new BuiltInLevelCatalog().levels()) {
+                OptionalInt round = roundOf(asked.get(), level);
+                if (round.isPresent()) {
+                    return Optional.of(new BossRound(asked.get(), level, round));
+                }
+            }
+            return Optional.of(new BossRound(asked.get(), mostBuildable(), OptionalInt.empty()));
+        }
+
+        private static OptionalInt roundOf(String id, LevelDefinition level) {
+            GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(RANDOM_SEED));
+            engine.loadLevel(level);
+            LoadedLevel loaded = engine.getGameWorld().level();
+            for (int round = 0; round < loaded.waveCount(); round++) {
+                for (Wave wave : loaded.wavesAt(round)) {
+                    for (EnemyDefinition definition : wave.enemySet()) {
+                        if (definition.id().equals(id) && wave.rankFor(definition) == Rank.BOSS) {
+                            return OptionalInt.of(round);
+                        }
+                    }
+                }
+            }
+            return OptionalInt.empty();
+        }
+    }
+
+    /**
      * What fills the board, cycling through {@code towers}, and what each tower buys once placed: one of every tower, or
      * a set that stresses one kind of visual.
      */
@@ -398,6 +476,12 @@ public final class PerformanceHarness {
                 tower.upgradeTree().pathTo(node).forEach(tower::buyUpgrade);
             }
         }
+    }
+
+    /** The built-in level with the most cells a tower may stand on. */
+    private static LevelDefinition mostBuildable() {
+        return new BuiltInLevelCatalog().levels().stream().max(Comparator.comparingInt(PerformanceHarness::buildableCells))
+                .orElseThrow();
     }
 
     /** How many of {@code level}'s cells a tower may stand on before anything is built. */

@@ -459,7 +459,7 @@ class GameEngineTest {
         assertThat(installed.cells().width()).isEqualTo(20);
         assertThat(installed.board().maxX()).isEqualTo(20 * BoardFixtures.SCALE - 1);
         assertThat(installed.waveCount()).isZero();
-        assertThat(installed.pathAt(0).points()).isNotEmpty();
+        assertThat(installed.laneAt(0).path().points()).isNotEmpty();
         assertThat(engine.getCurrentWaveIndex()).isZero();
     }
 
@@ -1321,8 +1321,8 @@ class GameEngineTest {
         assertThat(problem).isEmpty();
         assertThat(loaded.save()).contains(save);
         assertThat(opened.path()).isNotEqualTo(whole.path());
-        assertThat(loaded.getGameWorld().level().pathAt(0)).isEqualTo(opened.path());
-        assertThat(engine.getGameWorld().level().pathAt(0)).isEqualTo(whole.path());
+        assertThat(loaded.getGameWorld().level().laneAt(0).path()).isEqualTo(opened.path());
+        assertThat(engine.getGameWorld().level().laneAt(0).path()).isEqualTo(whole.path());
     }
 
     @Test
@@ -1354,7 +1354,7 @@ class GameEngineTest {
         assertThat(leftTurned.runsBackwards()).isTrue();
         assertThat(Math.hypot(sent.getX() - entrance.x(), sent.getY() - entrance.y()))
                 .isLessThan(Math.hypot(sent.getX() - exit.x(), sent.getY() - exit.y()));
-        assertThat(engine.getGameWorld().level().pathAt(0)).isEqualTo(forward.path());
+        assertThat(engine.getGameWorld().level().laneAt(0).path()).isEqualTo(forward.path());
         assertThat(saved).isEqualTo(savedForward);
     }
 

@@ -8,8 +8,8 @@ import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.MarkerLook;
 
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -121,7 +121,21 @@ record ImmaculateStains(Map<EffectKind, Float> depths, List<Purge> lastPurge) {
                 EffectKind.BLEEDING, EffectKind.TOLL, EffectKind.WITHERED, EffectKind.FREEZE, EffectKind.CRACKED, EffectKind.DEAD_ZONE,
                 EffectKind.DRAGGED, EffectKind.PRIORITY, EffectKind.SICKENED, EffectKind.SINGED, EffectKind.BLIGHT, EffectKind.ANCHORED,
                 EffectKind.IRRADIATED, EffectKind.BACKLASH);
-        return Arrays.stream(EffectKind.values()).filter(kind -> kind.side() == Side.DEBUFF && kind != EffectKind.REVEALED)
-                .sorted(Comparator.comparingInt(kind -> first.contains(kind) ? first.indexOf(kind) : first.size())).toList();
+        List<EffectKind> places = new ArrayList<>();
+        for (EffectKind kind : first) {
+            if (takesAPetal(kind)) {
+                places.add(kind);
+            }
+        }
+        for (EffectKind kind : EffectKind.values()) {
+            if (takesAPetal(kind) && !first.contains(kind)) {
+                places.add(kind);
+            }
+        }
+        return List.copyOf(places);
+    }
+
+    private static boolean takesAPetal(EffectKind kind) {
+        return kind.side() == Side.DEBUFF && kind != EffectKind.REVEALED;
     }
 }

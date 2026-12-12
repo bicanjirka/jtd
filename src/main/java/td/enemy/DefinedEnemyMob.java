@@ -507,8 +507,16 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.abilities;
     }
 
-    /** Dies with the mob that called it. */
+    /** Dies with the mob that called it, and leaves nothing behind. */
     void fallWithCaller() {
+        if (!this.isDead()) {
+            this.life.fellWithCaller();
+            this.kill();
+        }
+    }
+
+    /** Dies where it stands though no hit did it, a kill like any other: it pays, scores and answers its death. */
+    void fallUnhit() {
         if (!this.isDead()) {
             this.kill();
         }

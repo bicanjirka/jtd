@@ -224,8 +224,8 @@ of its own:
   once more, for 3.6 seconds, as it ends. A boss that turns time back stands it still for 3.6 seconds the first time it
   does in its fight; every later time plays on.
 - **Time turned back:** every enemy on the board but another boss goes back to the health it had and to where it stood
-  a few seconds before (the caster only to its health: it walks on from where it is) (held to the stretch of its lane it is on, so never off the board), and those killed since stand
-  again where they stood, with the health they had, keeping their rank and affixes. Those that stand again pay nothing
+  a few seconds before, held to the stretch of its lane it is on, so never off the board; the caster goes back only to
+  its health and walks on from where it is. Those killed since stand again where they stood, with the health they had, keeping their rank and affixes. Those that stand again pay nothing
   and give no XP when killed again; the first kill's bounty stays paid. What leaked stays leaked, and an enemy waiting to
   enter or off the board is untouched. Towers, their cooldowns, money, lives, XP, ground and the effects on enemies are
   not turned back; shots in flight fly on, homing ones after their mob where it now stands. A heal block keeps an
@@ -243,7 +243,8 @@ of its own:
   through.
 - **What gets through is the boss or its company.** The boss loses the level, and so does a body it fights on in where
   its entry says so. Its company, whatever it brings, calls, sheds or leaves, costs the lives of any other enemy, and
-  pays nothing when killed. An enemy's sheet tells which by the lives a leak costs: *all*, or a number.
+  pays nothing when killed; nor does what an unpaid body it called brings in turn. What falls with the one that called
+  it leaves nothing behind: no split, no brood. An enemy's sheet tells which by the lives a leak costs: *all*, or a number.
 - One that others run in place of is off the board meanwhile: out of every reach, with nothing on it running, but still
   of its round.
 
@@ -392,10 +393,10 @@ burning through a freeze. Selling a tower fades out every zone it left, as a wav
 | Haste ground   | Runner, from Veteran       | Hastens them (twice the speed) for a second after each pulse; it lasts until the wave is over |
 | Ward mine      | Knight, from Elite         | Armed a second after it is laid; the first enemy to step on it gets a Shield, and it is gone; it lasts 8 s |
 | Blinding field | Juggernaut, from Veteran   | Works on towers, not enemies: every tower inside misses 75% of its hits, whatever hits them again; fields never stack, the strongest counts; it lasts until the wave is over |
-| Hardening ground | no enemy yet             | Heals them, and gives them Spellproof while they stand on it |
-| Rain           | no enemy yet               | Heals them and puts out their Burn |
-| Parcel         | no enemy yet               | Armed a second after it is dropped; the first enemy to step on it gets Sprinting, and it is gone |
-| Jamming field  | no enemy yet               | Works on towers, not enemies: every tower inside fires slower and reaches less far; two jamming fields never stack, the strongest counts, but a jamming and a blinding field add up; it lasts until the wave is over |
+| Hardening ground | Magma, from Champion     | Heals them, and gives them Spellproof while they stand on it |
+| Rain           | Raincloud                  | Heals them and puts out their Burn |
+| Parcel         | Courier, from Champion, and Herald | Armed a second after it is dropped; the first enemy to step on it gets Sprinting, and it is gone |
+| Jamming field  | Hornet, from Champion      | Works on towers, not enemies: every tower inside fires slower and reaches less far; two jamming fields never stack, the strongest counts, but a jamming and a blinding field add up; it lasts until the wave is over |
 
 An Airborne enemy is not reached by burning ground, tar, frost ground or fallout; every other zone, shot and effect
 still reaches it. A Sure-footed one takes tar's and frost ground's damage but is neither slowed nor frozen by them.

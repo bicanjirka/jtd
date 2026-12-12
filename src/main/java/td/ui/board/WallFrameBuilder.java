@@ -3,6 +3,7 @@ package td.ui.board;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
+import td.enemy.MobWallBreak;
 import td.enemy.MobWallCharge;
 import td.enemy.NearestWallBreakRule;
 import td.path.ArcLengthPath;
@@ -25,7 +26,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Stream;
 
 /**
  * Describes the walls of a level whose lanes have walls that may come down: they stand wherever two cells of its lanes
@@ -81,22 +81,34 @@ final class WallFrameBuilder {
         if (lanes.standing().isEmpty()) {
             return List.of();
         }
-        return cracks(lanes.standing(), charges(enemies), gameTime + interpolationAlpha, animationSeconds);
+        return cracks(lanes.standing(), charges(lanes.level(), enemies), gameTime + interpolationAlpha, animationSeconds);
     }
 
     /** How near to falling each wall some enemy now threatens is, 0 to 1: a charge at it by how far it has run, the wall nearest one whose fall brings one down by a share of its own. */
-    private static Map<Shortcut, Float> charges(EnemyMob[] enemies) {
+    private static Map<Shortcut, Float> charges(LoadedLevel level, EnemyMob[] enemies) {
         Map<Shortcut, Float> charged = new HashMap<>();
         for (EnemyMob enemy : enemies) {
             DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
-            if (!mob.isDead()) {
-                mob.appearance().mechanic(MobWallCharge.class).ifPresent(charge -> charge.run()
-                        .ifPresent(run -> charged.merge(run.shortcut(), Math.max(0.05f, charge.share()), Math::max)));
-                mob.appearance().mechanic(NearestWallBreakRule.class).flatMap(_ -> NearestWallBreakRule.nearest(mob.appearance().lane(),
-                        new Vec2(mob.getX(), mob.getY()))).ifPresent(wall -> charged.merge(wall, NEAREST_CHARGED, Math::max));
+            if (mob.isDead()) {
+                continue;
+            }
+            Optional<MobWallCharge> charge = mob.appearance().mechanic(MobWallCharge.class);
+            if (charge.isPresent() && charge.get().run().isPresent()) {
+                charge(charged, charge.get().run().get().shortcut(), Math.max(0.05f, charge.get().share()));
+            }
+            if (mob.appearance().mechanic(MobWallBreak.class).isPresent()) {
+                Optional<Shortcut> nearest = NearestWallBreakRule.wallOf(mob, level);
+                if (nearest.isPresent()) {
+                    charge(charged, nearest.get(), NEAREST_CHARGED);
+                }
             }
         }
         return charged;
+    }
+
+    private static void charge(Map<Shortcut, Float> charged, Shortcut wall, float share) {
+        Float before = charged.get(wall);
+        charged.put(wall, before == null ? share : Math.max(before, share));
     }
 
     /** What of {@code level}'s walls lies in the ground's kept picture; none where its lanes have no walls. */
@@ -113,8 +125,14 @@ final class WallFrameBuilder {
         List<WallPlan.Gap> gaps = new ArrayList<>();
         for (PathRuntime path : this.level.paths()) {
             Lane lane = path.lane();
-            ArcLengthPath.of(lane.authored()).ifPresent(this::walk);
-            lane.course().ifPresent(course -> this.walked.addAll(this.cellsAlong(course)));
+            Optional<ArcLengthPath> authored = ArcLengthPath.of(lane.authored());
+            if (authored.isPresent()) {
+                this.walk(authored.get());
+            }
+            Optional<ArcLengthPath> course = lane.course();
+            if (course.isPresent()) {
+                this.walked.addAll(this.cellsAlong(course.get()));
+            }
             for (Breach breach : lane.breaches()) {
                 Shortcut shortcut = lane.shortcuts().get(breach.wall());
                 this.open.add(Edge.between(this.cellAt(shortcut.near()), this.cellAt(shortcut.far())));
@@ -216,8 +234,10 @@ final class WallFrameBuilder {
                 if (!this.walked.contains(cells.get(i))) {
                     Point before = cells.get(Math.max(0, i - 1));
                     Point after = cells.get(Math.min(cells.size() - 1, i + 1));
-                    Optional<Point> walked = Stream.of(before, after).filter(this.walked::contains).findFirst();
-                    dead.add(new WallPlan.Dead(cells.get(i), walked, walked.filter(before::equals).isPresent() ? after : before));
+                    boolean fromBefore = this.walked.contains(before);
+                    Optional<Point> walked = fromBefore ? Optional.of(before)
+                            : this.walked.contains(after) ? Optional.of(after) : Optional.empty();
+                    dead.add(new WallPlan.Dead(cells.get(i), walked, fromBefore ? after : before));
                 }
             }
         }

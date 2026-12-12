@@ -3,6 +3,8 @@ package td.enemy;
 import td.term.TermText;
 import td.world.LoadedLevel;
 
+import java.util.List;
+
 /**
  * Calls one of {@code rebornId} back, as it is set off, for the last of its kin {@code kinId} that fell: on the lane
  * that one walked, at that lane's crossing with another nearest where it fell, or where it fell if its lane crosses
@@ -20,6 +22,11 @@ public record KinCallBackRule(String kinId, String rebornId) implements CastMech
         DefinedEnemyMob caster = cast.caster();
         return caster.mechanics().find(MobKinCallBack.class)
                 .map(bond -> bond.callBack(caster, this.rebornId, cast.world(), cast.gameTime())).orElse(false);
+    }
+
+    @Override
+    public List<String> brings() {
+        return List.of(this.rebornId);
     }
 
     @Override

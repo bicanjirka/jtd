@@ -31,6 +31,8 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) 
     private static final int BREAK_TICKS = MomentLength.LONG.ticks();
     /** How long a phase that begins in play takes to break out. */
     private static final int IN_PLAY_TICKS = MomentLength.SLOW.ticks();
+    /** A burst's shards land in this share of it, and lie till its end. */
+    private static final float BURST_LANDS = 0.4f;
 
     /** Whether its last phase runs. */
     boolean isLast() {
@@ -73,6 +75,18 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) 
         Vec2 at = this.brokeAt(x, footY);
         return gathered(this.mob) < 1f || broken >= 1f ? List.of() : List.of(new BossDebrisDraw(this.look, (float) at.x(), (float) at.y(),
                 SHED_CELLS * this.mob.cellSize(), Math.min(1f, broken / SHED_LANDS), 1f - (float) Easing.inOut(SHED_LIES, 1, broken)));
+    }
+
+    /**
+     * Shards of {@code look} bursting {@code cells} wide round ({@code x, y}), {@code share} of the way through the burst;
+     * null outside it.
+     */
+    BossDebrisDraw burst(EnemyLook look, double x, double y, float cells, float share) {
+        if (share < 0f || share >= 1f) {
+            return null;
+        }
+        return new BossDebrisDraw(look, (float) x, (float) y, cells * this.mob.cellSize(), Math.min(1f, share / BURST_LANDS),
+                1f - share * share);
     }
 
     /** How long ago a hit broke its shield, as a share of how long that shows; none if it is below 0. */

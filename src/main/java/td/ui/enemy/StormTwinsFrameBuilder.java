@@ -1,6 +1,5 @@
 package td.ui.enemy;
 
-import td.effect.EffectKind;
 import td.enemy.AbilityTerm;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobKinCallBack;
@@ -41,7 +40,7 @@ final class StormTwinsFrameBuilder implements BossBody {
             float toX = (float) rising.get().at().x();
             float toY = (float) rising.get().at().y();
             float waited = mob.appearance().waited(AbilityTerm.BOND);
-            boolean held = mob.hasEffect(EffectKind.FREEZE) || mob.hasEffect(EffectKind.SILENCED);
+            boolean held = mob.isSilenced();
             // Held, the count hangs: the arc flickers on the wall clock, which runs while the tick does not.
             float alpha = held ? 0.45f + 0.35f * (float) Math.abs(Math.sin(at.seconds() * 9.0)) : 1f;
             draws.add(new StormTwinsDraw(Piece.ARC, at.x(), at.middle(), toX, toY, Math.max(ARC_LEAST, waited), alpha * at.signAlpha(),

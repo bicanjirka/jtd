@@ -124,10 +124,10 @@ final class ImmaculateFrameBuilder implements BossBody {
     /** The petal of the {@code i}th debuff that {@code purge} washed off, {@code flown} of the way to where it lies. */
     private static Loose shed(Purge purge, int i, float flown, float cell) {
         int seed = purge.tick() * 3 + i;
-        double angle = Noise.of(seed) * EnemyEffects.TAU;
+        double angle = Noise.of(seed) * Math.TAU;
         double out = cell * (SHED_FROM + (SHED_TO - SHED_FROM) * Noise.of(seed + 71) * Easing.out(flown));
         double high = cell * HOP_CELLS * 4 * flown * (1 - flown);
-        double turn = Noise.of(seed + 23) * EnemyEffects.TAU + (1 - flown) * 5;
+        double turn = Noise.of(seed + 23) * Math.TAU + (1 - flown) * 5;
         return new Loose((float) (purge.at().x() + Math.cos(angle) * out), (float) (purge.at().y() + Math.sin(angle) * out * 0.8),
                 (float) high, (float) turn, LOOSE_CELLS, Optional.of(EnemyFrameBuilder.markerLookFor(purge.lifted().get(i))),
                 flown < 1f ? 1f : LIES_ALPHA);
@@ -196,14 +196,14 @@ final class ImmaculateFrameBuilder implements BossBody {
         double up = Math.sin(Math.PI * Math.pow(burst, 0.6));
         List<Loose> loose = new ArrayList<>(BURSTS);
         for (int i = 0; i < BURSTS; i++) {
-            double angle = (i + Noise.of(i)) * EnemyEffects.TAU * SPIRAL;
+            double angle = (i + Noise.of(i)) * Math.TAU * SPIRAL;
             double far = cell * FAR_CELLS * Math.sqrt((i + 0.5) / BURSTS) * out;
             double drift = cell * 0.25 * Math.sin(burst * 9 + i) * (1 - burst);
             double high = cell * (1.5 + 3 * Noise.of(i + 13)) * up;
             // One in four is white, as it was.
             Optional<MarkerLook> color = colors.isEmpty() || i % 4 == 3 ? Optional.empty() : colors.get(i % colors.size());
             loose.add(new Loose((float) (x + Math.cos(angle) * far + drift), (float) (footY + Math.sin(angle) * far), (float) high,
-                    (float) (Noise.of(i + 41) * EnemyEffects.TAU + (1 - burst) * 8),
+                    (float) (Noise.of(i + 41) * Math.TAU + (1 - burst) * 8),
                     LOOSE_CELLS * (0.8f + 0.4f * (float) Noise.of(i + 5)), color, burst < 1f ? 1f : LIES_ALPHA));
         }
         return loose;

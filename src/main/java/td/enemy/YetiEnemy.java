@@ -13,7 +13,7 @@ import java.util.List;
  * it. Its fur turns blows far better than magic, more with rank; from Soldier it takes heals well; from Veteran the fur
  * blunts a little of every hit, it shakes off what slows it sooner, crits glance off it more and it hunkers down and
  * heals once badly hurt. A Champion shakes off what holds it far sooner, and its cold breath jams the towers near it
- * while it passes. Its boss is the Long Winter, at half a Champion's pace: it never hunkers down, its breath freezes the
+ * while it passes. Its boss is the Long Winter: it never hunkers down, its breath freezes the
  * towers that hurt it most, and a Whiteout as its last phase begins freezes every tower near it.
  */
 final class YetiEnemy {

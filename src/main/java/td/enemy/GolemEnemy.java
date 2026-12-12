@@ -17,7 +17,7 @@ import java.util.stream.Stream;
  * own because a golem that spawns golems would be a cycle. From Elite it is plated and tougher against magic too, but
  * too heavy to step aside from a crit or shake off what slows it, and so are its Golemites, which also harden once,
  * badly hurt. From Veteran ice crusts its stone into a shield each time a freeze lands on it. A Champion cannot be Dazed,
- * and each stone skin it raises also shields the allies near it. Its boss is the Landslide, at half a Champion's pace:
+ * and each stone skin it raises also shields the allies near it. Its boss is the Landslide:
  * it breaks into halves, quarters and eighths, each size a definition of its own with less to defend it than the one
  * before and something for it to come apart with.
  */

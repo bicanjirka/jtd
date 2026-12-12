@@ -3,6 +3,8 @@ package td.ui.enemy;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobSeal;
 
+import java.util.Optional;
+
 /**
  * Which of her bodies the Warden wears: walking as she came, sealed in whole amber, bare in a broken shell, reborn out of
  * the first seal or in her frenzy out of the last; and, while she walks, how many wax plates her escort lays on her back.
@@ -10,13 +12,8 @@ import td.enemy.MobSeal;
  */
 record WardenPoses(Form form, int plates) {
 
-    /** None, some, many: the steps her plates come in. */
-    static final int PLATES = 3;
-    /** How far round her an ally lays a plate on her, in cells. */
-    private static final float NEAR_CELLS = 1.5f;
-    /** How many allies near her lay her second plate. */
-    private static final int MANY = 4;
-    private static final int FRENZY_PHASE = 4;
+    /** The most plates her back holds, and none. */
+    static final int PLATES = 5;
     private static final PoseNumber NUMBER = new PoseNumber(Form.values().length, PLATES);
 
     /** What she is in. */
@@ -29,19 +26,25 @@ record WardenPoses(Form form, int plates) {
     }
 
     static WardenPoses of(DefinedEnemyMob mob) {
-        int phase = mob.appearance().phase().shown();
-        Form form = mob.appearance().mechanic(MobSeal.class).filter(MobSeal::isSealed)
-                .map(seal -> seal.shellLeft() > 0f ? Form.SEALED : Form.BARE)
-                .orElse(phase >= FRENZY_PHASE ? Form.FRENZY : phase >= 2 ? Form.REBORN : Form.GUARD);
+        Form form = formOf(mob);
         return new WardenPoses(form, form == Form.GUARD || form == Form.REBORN ? plates(mob) : 0);
     }
 
+    /** Sealed or bare while in a seal; out of it, in her frenzy in her last phase, else reborn once she has been sealed. */
+    private static Form formOf(DefinedEnemyMob mob) {
+        Optional<MobSeal> seal = mob.appearance().mechanic(MobSeal.class);
+        if (seal.isPresent() && seal.get().isSealed()) {
+            return seal.get().shellLeft() > 0f ? Form.SEALED : Form.BARE;
+        }
+        if (mob.appearance().phase().isLast()) {
+            return Form.FRENZY;
+        }
+        return seal.isPresent() && !seal.get().eggs().isEmpty() ? Form.REBORN : Form.GUARD;
+    }
+
+    /** Her plates are the ward her pack lends her made visible: as many of those her back holds as it is full. */
     private static int plates(DefinedEnemyMob mob) {
-        double reach = NEAR_CELLS * mob.cellSize();
-        long near = mob.appearance().allOnBoard().stream()
-                .filter(other -> other != mob && Math.hypot(other.getX() - mob.getX(), other.getY() - mob.getY()) <= reach)
-                .limit(MANY).count();
-        return near == 0 ? 0 : near < MANY ? 1 : 2;
+        return (int) Math.ceil(mob.stats().packShare() * (PLATES - 1));
     }
 
     static WardenPoses numbered(int number) {

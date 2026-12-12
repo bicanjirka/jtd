@@ -14,7 +14,7 @@ import java.util.stream.Stream;
  * Builds the mobs a spawn ability creates: at the caster's position or as far ahead of or behind it on its path as the
  * ability says, at its rank unless the ability fixes one, held to the top of the spawned enemy's own ladder, each member delayed
  * by the shape's spacing so they don't stack. A caster that takes no lives on a leak spawns ones that take none either,
- * and its wave's pay holds for what it spawns. What it spawns remembers who called it.
+ * a called one that pays nothing spawns ones that pay nothing, and its wave's pay holds for what it spawns. What it spawns remembers who called it.
  */
 final class AbilitySpawnFactory {
 
@@ -29,7 +29,8 @@ final class AbilitySpawnFactory {
         AbilitySpawnShape shape = spawn.shape();
         EnemyDefinition definition = breed.definition();
         int health = Math.round(definition.baseHealth() * shape.healthMultiplier());
-        int price = Math.round(definition.price() * shape.bountyMultiplier());
+        // What a called body that pays nothing brings pays and scores nothing either, or calling it would be a farm.
+        int price = caster.caller().isPresent() && caster.getBounty() == 0 ? 0 : Math.round(definition.price() * shape.bountyMultiplier());
         // What it hatches into is called by whoever called it: to them it is the same body.
         OptionalLong caller = spawn.consumesSelf() ? caster.caller() : OptionalLong.of(caster.id());
         double ahead = spawn.aheadCells() * world.getBoard().scale();

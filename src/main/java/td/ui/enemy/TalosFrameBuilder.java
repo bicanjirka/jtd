@@ -2,9 +2,8 @@ package td.ui.enemy;
 
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobMoments.Moment;
-import td.enemy.NearestWallBreakRule;
+import td.enemy.MobWallBreak;
 import td.path.Shortcut;
-import td.path.Vec2;
 import td.ui.paint.MomentLength;
 import td.ui.render.BossDebrisDraw;
 import td.ui.render.BossDraw;
@@ -29,10 +28,9 @@ final class TalosFrameBuilder implements BossBody, BossRemains {
 
     private static final int TOPPLE_TICKS = MomentLength.SLOW.ticks();
     /** The ichor reaches the wall in this many ticks, however far it is. */
-    private static final int RUN_TICKS = 10;
+    private static final int RUN_TICKS = MomentLength.BEAT.ticks();
     private static final int COOL_TICKS = MomentLength.LONG.ticks() * 3;
     private static final int BURST_TICKS = MomentLength.LONG.ticks();
-    private static final float LANDS = 0.4f;
     private static final float BURST_CELLS = 2.2f;
     /** How long it lies, in cells. */
     private static final float LENGTH_CELLS = 2.3f;
@@ -50,11 +48,6 @@ final class TalosFrameBuilder implements BossBody, BossRemains {
     }
 
     @Override
-    public List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
-        return fight.shed(at.x(), footY);
-    }
-
-    @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY) {
         DefinedEnemyMob mob = fight.mob();
         OptionalInt ticks = mob.moments().ticksSince(Moment.DEATH, fight.gameTime());
@@ -65,15 +58,16 @@ final class TalosFrameBuilder implements BossBody, BossRemains {
         float cell = mob.cellSize();
         float facing = (float) mob.appearance().headingRadians();
         List<BossDraw> draws = new ArrayList<>();
-        Optional<Shortcut> wall = NearestWallBreakRule.nearest(mob.appearance().lane(), new Vec2(x, footY));
-        wall.ifPresent(broke -> {
+        Optional<MobWallBreak> breaks = mob.appearance().mechanic(MobWallBreak.class);
+        if (breaks.isPresent() && breaks.get().broke().isPresent()) {
+            Shortcut broke = breaks.get().broke().get();
             draws.add(ichor(x, footY, broke, Math.min(1f, since / RUN_TICKS), Math.max(COOLED, 1f - since / COOL_TICKS)));
-            float burst = (since - RUN_TICKS) / BURST_TICKS;
-            if (burst >= 0f && burst < 1f) {
-                draws.add(new BossDebrisDraw(EnemyLook.TALOS, (float) broke.middle().x(), (float) broke.middle().y(),
-                        BURST_CELLS * cell, Math.min(1f, burst / LANDS), 1f - burst * burst));
+            BossDebrisDraw burst = fight.burst(EnemyLook.TALOS, broke.middle().x(), broke.middle().y(), BURST_CELLS,
+                    (since - RUN_TICKS) / BURST_TICKS);
+            if (burst != null) {
+                draws.add(burst);
             }
-        });
+        }
         draws.add(new TalosDraw(Piece.BODY, x, footY, LENGTH_CELLS * cell, facing, x, footY, Math.min(1f, since / TOPPLE_TICKS), 0f));
         return draws;
     }
@@ -83,7 +77,9 @@ final class TalosFrameBuilder implements BossBody, BossRemains {
         float x = (float) left.at().x();
         float y = (float) left.at().y();
         List<BossDraw> draws = new ArrayList<>();
-        left.broke().ifPresent(broke -> draws.add(ichor(x, y, broke, 1f, COOLED)));
+        if (left.broke().isPresent()) {
+            draws.add(ichor(x, y, left.broke().get(), 1f, COOLED));
+        }
         draws.add(new TalosDraw(Piece.BODY, x, y, LENGTH_CELLS * cell, (float) left.facingRadians(), x, y, 1f, 0f));
         return draws;
     }

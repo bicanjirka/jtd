@@ -15,7 +15,7 @@ import java.util.List;
  * it; vanishes from towers the first time it is hit, for longer from Veteran. From Elite it is hard to hit, nothing freezes it, it thins further against
  * physical hits the more of them the level deals, it shrouds its allies, and once nearly gone it thickens into a shield
  * that holds until broken; as a Champion it fades out on its own now and then, and wails as it comes back into sight,
- * blinding the towers round it for a moment. Its boss is the Haunting, at half a Champion's pace.
+ * blinding the towers round it for a moment. Its boss is the Haunting.
  */
 final class GhostEnemy {
 

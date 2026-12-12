@@ -70,8 +70,26 @@ public final class Glows {
             return picture;
         }
 
+        /**
+         * Paints the picture of {@code glow} at its size round {@code x, y} on {@code g2}, which draws in {@code board}'s
+         * pixels, if it is kept or its size came before and it may be kept now; answers whether it did.
+         */
+        boolean paintedSized(Graphics2D g2, KeptPictures kept, Sized glow, BufferedImage picture, double x, double y,
+                             AffineTransform board) {
+            Optional<Picture> sized = this.sized(kept, glow, picture);
+            if (sized.isEmpty()) {
+                return false;
+            }
+            Picture shown = sized.get();
+            long deviceX = Math.round(board.getTranslateX() + board.getScaleX() * x);
+            long deviceY = Math.round(board.getTranslateY() + board.getScaleY() * y);
+            g2.setTransform(new AffineTransform());
+            g2.drawImage(shown.image(), (int) deviceX - shown.centreX(), (int) deviceY - shown.centreY(), null);
+            return true;
+        }
+
         /** The picture of {@code glow} at its size, if it is kept or its size came before and it may be kept now. */
-        Optional<Picture> sized(KeptPictures kept, Sized glow, BufferedImage picture) {
+        private Optional<Picture> sized(KeptPictures kept, Sized glow, BufferedImage picture) {
             if (this.seenInPaint != kept.boardPaints()) {
                 this.seenInPaint = kept.boardPaints();
                 Set<Sized> before = this.seenBefore;
@@ -113,20 +131,13 @@ public final class Glows {
         AffineTransform board = g2.getTransform();
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, strength));
         // A sized picture is the scaled one already scaled, so only where it is scaled smoothly can it stand in.
-        Optional<Picture> sized = KeptPictures.plain(board)
-                && g2.getRenderingHint(RenderingHints.KEY_INTERPOLATION) == RenderingHints.VALUE_INTERPOLATION_BILINEAR
-                ? kept.sized(pictures, new Sized(rgb, (float) (radius * board.getScaleX())), picture)
-                : Optional.empty();
-        sized.ifPresentOrElse(shown -> {
-            long deviceX = Math.round(board.getTranslateX() + board.getScaleX() * x);
-            long deviceY = Math.round(board.getTranslateY() + board.getScaleY() * y);
-            g2.setTransform(new AffineTransform());
-            g2.drawImage(shown.image(), (int) deviceX - shown.centreX(), (int) deviceY - shown.centreY(), null);
-        }, () -> {
+        boolean smooth = KeptPictures.plain(board)
+                && g2.getRenderingHint(RenderingHints.KEY_INTERPOLATION) == RenderingHints.VALUE_INTERPOLATION_BILINEAR;
+        if (!smooth || !kept.paintedSized(g2, pictures, new Sized(rgb, (float) (radius * board.getScaleX())), picture, x, y, board)) {
             g2.translate(x - radius, y - radius);
             g2.scale(radius / KEPT_RADIUS, radius / KEPT_RADIUS);
             g2.drawImage(picture, 0, 0, null);
-        });
+        }
         g2.setTransform(board);
         g2.setComposite(composite);
     }

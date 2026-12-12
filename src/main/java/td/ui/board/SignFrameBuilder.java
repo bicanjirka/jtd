@@ -7,6 +7,7 @@ import td.path.PathPose;
 import td.path.Vec2;
 import td.ui.render.GroundSignDraw;
 import td.world.LoadedLevel;
+import td.world.PathRuntime;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -38,35 +39,54 @@ final class SignFrameBuilder {
 
     private SignFrameBuilder(LoadedLevel level) {
         this.level = level;
-        this.courses = level.paths().stream().map(path -> path.lane().course()).flatMap(Optional::stream).toList();
+        List<ArcLengthPath> found = new ArrayList<>();
+        for (PathRuntime path : level.paths()) {
+            Optional<ArcLengthPath> course = path.lane().course();
+            if (course.isPresent()) {
+                found.add(course.get());
+            }
+        }
+        this.courses = List.copyOf(found);
         this.cell = level.board().scale();
     }
 
-    /** What {@code level}'s sign lays in its ground with {@code k} rounds sent, at {@code k}, for every count from none to all. */
+    /**
+     * What {@code level}'s sign lays in its ground with {@code k} rounds sent, at {@code k}, for every count from none to
+     * all. What does not change with the rounds sent is worked out once.
+     */
     static List<List<GroundSignDraw>> byRoundsSent(LoadedLevel level) {
         SignFrameBuilder signs = new SignFrameBuilder(level);
-        int rounds = level.waveCount();
-        List<List<GroundSignDraw>> plans = new ArrayList<>(rounds + 1);
         if (signs.courses.size() != level.pathCount()) {
-            plans.add(List.of());
-            return plans;
+            return List.of(List.of());
         }
-        for (int sent = 0; sent <= rounds; sent++) {
-            plans.add(signs.after(sent, rounds));
+        return switch (level.ground().sign()) {
+            case NONE -> signs.always(List.of());
+            case SEAM -> signs.seam();
+            case STARS -> signs.always(signs.stars());
+            case HUSKS -> signs.always(signs.husks());
+            case SOOT -> signs.always(signs.soot());
+            case SAND -> signs.sand();
+        };
+    }
+
+    /** {@code signs} with every count of rounds sent. */
+    private List<List<GroundSignDraw>> always(List<GroundSignDraw> signs) {
+        List<List<GroundSignDraw>> plans = new ArrayList<>();
+        for (int sent = 0; sent <= this.level.waveCount(); sent++) {
+            plans.add(signs);
         }
         return List.copyOf(plans);
     }
 
-    private List<GroundSignDraw> after(int sent, int rounds) {
-        return switch (this.level.ground().sign()) {
-            case NONE -> List.of();
-            case SEAM -> this.bossRound().stream().filter(round -> sent <= round).boxed()
-                    .<GroundSignDraw>map(_ -> new GroundSignDraw.Seam(this.bossCourse(), this.cell)).toList();
-            case STARS -> this.stars();
-            case HUSKS -> this.husks();
-            case SOOT -> this.soot();
-            case SAND -> this.sand(rounds == 0 ? 0f : sent / (float) rounds);
-        };
+    /** The seam along the boss's lane until its round has been sent. */
+    private List<List<GroundSignDraw>> seam() {
+        OptionalInt round = this.bossRound();
+        List<GroundSignDraw> seam = round.isPresent() ? List.of(new GroundSignDraw.Seam(this.bossCourse(), this.cell)) : List.of();
+        List<List<GroundSignDraw>> plans = new ArrayList<>();
+        for (int sent = 0; sent <= this.level.waveCount(); sent++) {
+            plans.add(round.isPresent() && sent <= round.getAsInt() ? seam : List.of());
+        }
+        return List.copyOf(plans);
     }
 
     /** The first round that sends a boss, which is the level's own. */
@@ -107,13 +127,22 @@ final class SignFrameBuilder {
                 ArcLengthPath course = this.courses.get(a);
                 for (double along : course.crossings(this.courses.get(b))) {
                     Vec2 at = course.poseAt(along).position();
-                    if (crossings.stream().noneMatch(seen -> distance(seen, at) < SAME_PLACE_CELLS * this.cell)) {
+                    if (!this.isNearAny(crossings, at)) {
                         crossings.add(at);
                     }
                 }
             }
         }
         return crossings;
+    }
+
+    private boolean isNearAny(List<Vec2> seen, Vec2 at) {
+        for (Vec2 one : seen) {
+            if (distance(one, at) < SAME_PLACE_CELLS * this.cell) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Soot where every other lane cuts the boss's, past the first place one does, blown the way that lane runs. */
@@ -189,12 +218,28 @@ final class SignFrameBuilder {
         return true;
     }
 
-    /** The thread of sand at the crossing nearest the middle of the board, over a heap {@code heap} of its full size. */
-    private List<GroundSignDraw> sand(float heap) {
+    /**
+     * The thread of sand at the crossing nearest the middle of the board, over a heap that grows round by round to its
+     * full size; none where no lanes cross.
+     */
+    private List<List<GroundSignDraw>> sand() {
         Vec2 middle = new Vec2(this.level.board().maxX() / 2.0, this.level.board().maxY() / 2.0);
-        return this.crossings().stream().min(Comparator.comparingDouble(at -> distance(at, middle)))
-                .<GroundSignDraw>map(waist -> new GroundSignDraw.Sand((float) waist.x(), (float) waist.y(), HEAP_CELLS * this.cell, heap))
-                .stream().toList();
+        Optional<Vec2> waist = Optional.empty();
+        for (Vec2 at : this.crossings()) {
+            if (waist.isEmpty() || distance(at, middle) < distance(waist.get(), middle)) {
+                waist = Optional.of(at);
+            }
+        }
+        if (waist.isEmpty()) {
+            return this.always(List.of());
+        }
+        int rounds = this.level.waveCount();
+        List<List<GroundSignDraw>> plans = new ArrayList<>();
+        for (int sent = 0; sent <= rounds; sent++) {
+            float heap = rounds == 0 ? 0f : sent / (float) rounds;
+            plans.add(List.of(new GroundSignDraw.Sand((float) waist.get().x(), (float) waist.get().y(), HEAP_CELLS * this.cell, heap)));
+        }
+        return List.copyOf(plans);
     }
 
     private static double distance(Vec2 a, Vec2 b) {

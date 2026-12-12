@@ -10,7 +10,7 @@ maps the packages.
 
 ```bash
 mvn verify                # Spotless + Checkstyle + tests + the skills' Java tools compile - run before every commit
-mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness   # performance budget; add -Dexec.args=zones for the ground-zone loadout, `beacons` for Beacons among the towers they light (every Beacon with every node), `hexes` for Hexers casting every hex among towers that burn and shoot, `only=<TYPE>` for one tower type with every node, `nukes` for Mortars that fuse Nukes, `numbers=auto` or `numbers=all` to load it with damage numbers, --shares to time the paint by family against its shares, --gate-shares to also fail on a family over its share, --jfr to profile it (target/perf.jfr; top CPU and allocation per phase)
+mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness   # performance budget; add -Dexec.args=zones for the ground-zone loadout, `beacons` for Beacons among the towers they light (every Beacon with every node), `hexes` for Hexers casting every hex among towers that burn and shoot, `only=<TYPE>` for one tower type with every node, `boss=<id>` for one boss's round on the first built-in level that sends it, among one of every tower (an enemy id, e.g. `keeperOfHours`; a boss no level sends comes alone, as the dev panel's `boss <id>`), `nukes` for Mortars that fuse Nukes, `numbers=auto` or `numbers=all` to load it with damage numbers, --shares to time the paint by family against its shares, --gate-shares to also fail on a family over its share, --jfr to profile it (target/perf.jfr; top CPU and allocation per phase)
 mvn test-compile pitest:mutationCoverage -Dpit.targetClasses='td.tower.*' -Dpit.targetTests='td.tower.*'   # mutation testing on demand, never in verify: narrow both to the package you changed; report in target/pit-reports/index.html
 python .claude/skills/dead-code-sweep/sweep.py   # production code only tests call, on demand after `mvn -q test-compile`; kept.txt holds what stays
 ```
@@ -89,7 +89,8 @@ frame build reads them.
 - Publish finished objects: fill a local, then assign. A concurrent collection doesn't make
   `clear()` + `addAll()` atomic.
 - A boss's turn holds the loop: no tick runs, frames still do, until its time on the wall clock is over (ADR 0045).
-- In play only the game loop changes a lane (`GameWorld.changeLane`, ADR 0044).
+- In play only the game loop changes a lane (`GameWorld.changeLane`, every lane at once `GameWorld.changeEveryLane`;
+  ADR 0044, 0048).
 - An EDT command that changes game state is a request the next tick consumes
   (`requestNextWave`), never a write into engine state. A rebuild of the level (load, restart) is the
   exception: it stops the loop through `LevelLifecycle.rebuildThen`, since it writes the cells (ADR 0022).

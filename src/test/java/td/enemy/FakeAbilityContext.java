@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 
@@ -76,12 +75,6 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
         } else {
             this.justNow.remove(moment);
         }
-    }
-
-    /** It keeps no mechanics. */
-    @Override
-    public <T extends MobMechanic> Optional<T> mechanic(Class<T> type) {
-        return Optional.empty();
     }
 
     @Override

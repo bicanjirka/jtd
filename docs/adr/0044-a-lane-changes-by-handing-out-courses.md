@@ -1,6 +1,6 @@
 # 0044. A lane changes in play by handing out courses
 
-- Status: Accepted
+- Status: Accepted; amended by [0048](0048-a-lane-turned-over-is-a-fights-and-never-saved.md)
 - Date: 2026-12-11
 - Amends: 0006
 

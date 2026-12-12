@@ -193,7 +193,7 @@ of the script, look like a spacing (`w30`) or be all digits: the catalog refuses
 |-----------|----------------------------------------------------------|
 | `walker`  | Walker                                                   |
 | `knight`  | Knight (reduced damage)                                  |
-| `runner`  | Runner (faster when hurt; Champion spawns a brood)       |
+| `runner`  | Runner (faster when hurt; Champion leaves the Trailblazer's trail) |
 | `ghost`   | Ghost (turns invisible when first hit; Elite+ shrouds)   |
 | `mender`  | Mender (heals allies)                                    |
 | `relay`   | Relay (calls Walkers when hurt)                          |
@@ -214,7 +214,7 @@ of the script, look like a spacing (`w30`) or be all digits: the catalog refuses
 | `magma`   | Magma (slow, burn-proof; its trail heals)                |
 | `golem`   | Golem (slow, heavily armored; shields itself when hurt)  |
 | `landslideHalf`, `landslideQuarter`, `landslideEighth` | What the Landslide breaks into; each always a Boss, and paying nothing by itself |
-| `shade`   | Shade, what rises out of the Haunting's mist; a leak takes no life, and it pays nothing when it rises |
+| `shade`   | Shade, what rises out of the Haunting's mist; a leak costs lives as any enemy's does, and it pays nothing when it rises |
 | `orderKnight` | What the Grandmaster sends in its place; a leak loses the level, and it pays nothing when called |
 | `skirmisher` | Skirmisher (nimble: dodges aimed shots)               |
 | `templar` | Templar (magic barely touches it; physical does)         |

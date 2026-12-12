@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import td.board.BoardMood;
 import td.board.Darkness;
 import td.damage.Damage;
+import td.effect.DamageSink;
+import td.effect.Effect;
 import td.enemy.MobMoments.Moment;
 import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
@@ -25,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class KinCallBackRuleTest {
 
     private static final int BOND_TICKS = 5;
+    private static final int SILENCE = 3 * BOND_TICKS;
     private static final double NEAR = 1e-6;
     private static final KinCallBackRule RULE = new KinCallBackRule("kin", "reborn");
     private static final Path FIRST = new Path(List.of(new Vec2(0, 100), new Vec2(900, 100)));
@@ -61,6 +64,22 @@ class KinCallBackRuleTest {
         this.clock.tick(BOND_TICKS - 1);
 
         assertThat(this.rebornOffFrom(new Vec2(600, 100))).isLessThan(NEAR);
+    }
+
+    @Test
+    void aSilenceOnTheSurvivorHoldsTheCountUntilItEnds() {
+        this.lay(FIRST);
+        DefinedEnemyMob survivor = this.survivor(Phases.none());
+        DefinedEnemyMob kin = this.kin();
+        this.killAt(kin, 600);
+
+        survivor.applyEffect(Effect.silenced(SILENCE, DamageSink.none()));
+        this.clock.tick(BOND_TICKS);
+        boolean backWhileSilenced = this.rebornCount() > 0;
+        this.clock.tick(SILENCE);
+
+        assertThat(backWhileSilenced).isFalse();
+        assertThat(this.rebornCount()).isEqualTo(1);
     }
 
     @Test
@@ -115,6 +134,11 @@ class KinCallBackRuleTest {
         kin.jumpToDistance(distance);
         kin.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
         this.clock.tick(1);
+    }
+
+    private long rebornCount() {
+        return Arrays.stream(this.world.enemies().getEnemies()).map(mob -> mob.accept(body -> body))
+                .filter(body -> body.definition().id().equals("reborn")).count();
     }
 
     /** How far from {@code place} the reborn stands, the tick it is called back. */

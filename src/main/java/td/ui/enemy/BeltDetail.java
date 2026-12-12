@@ -8,8 +8,6 @@ enum BeltDetail {
     SYMBOLS,
     BEADS;
 
-    /** The device zoom from which every belt shows its symbols. */
-    static final double SYMBOLS_FROM_ZOOM = SymbolSize.FULL_DETAIL_FROM_ZOOM;
     private static final float LEAST_BEAD_PIXELS = 2.2f;
     private static final float BEAD_CELL_SHARE = 0.035f;
 

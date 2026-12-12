@@ -6,8 +6,8 @@ import td.stat.StatModifiers;
 import td.term.TermNumbers;
 import td.term.TermText;
 
-/** It goes without {@code armor} and {@code magicResist} and walks {@code speed} times as fast. */
-public record MartyrTrait(float armor, float magicResist, float speed) implements Trait {
+/** Under its {@code term}, it goes without {@code armor} and {@code magicResist} and walks {@code speed} times as fast. */
+public record RecklessTrait(TraitTerm term, float armor, float magicResist, float speed) implements Trait {
 
     @Override
     public StatModifiers<EnemyStat> modifiers(TraitContext context) {
@@ -18,7 +18,7 @@ public record MartyrTrait(float armor, float magicResist, float speed) implement
 
     @Override
     public TraitEntry entry() {
-        return TraitEntry.of(TraitTerm.MARTYR, TermText.of(EnemyStat.ARMOR).plus(" " + TermNumbers.signed(-this.armor) + ", ")
+        return TraitEntry.of(this.term, TermText.of(EnemyStat.ARMOR).plus(" " + TermNumbers.signed(-this.armor) + ", ")
                 .plus(EnemyStat.MAGIC_RESIST).plus(" " + TermNumbers.signed(-this.magicResist) + " and ")
                 .plus(EnemyStat.MOVE_SPEED).plus(" " + TermNumbers.times(this.speed)));
     }

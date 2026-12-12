@@ -10,9 +10,11 @@ td/tower/upgrade/RangeNodes
 td/util/ThreadConfined
 td/util/TickRate
 td/ui/paint/BoardProjection
+td/ui/enemy/BlackoutPoses
 
 # Called by the skill tools, which compile against target/classes by hand.
 td/balance/BookPage.publish
+td/ui/tower/TowerGroundPainter.paintUpgradeArrow
 td/board/BoardGround.farFloorRgb
 td/ui/render/TowerSpriteDraw.still
 td/ui/tower/TowerSprites.paintStill
@@ -71,7 +73,6 @@ td/tower/ShotArming.bornWith
 td/tower/TowerModifiers.armorPenetration
 td/tower/TowerModifiers.flatPenetration
 td/tower/TowerModifiers.bounty
-td/stat/StatModifiers.flat
 
 # The hit that breaks a cast, until a tower node lands it (TODO.md, "A tower node that breaks casts by hitting").
 td/damage/AttackProfile.interrupting

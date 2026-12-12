@@ -1,8 +1,8 @@
 # Feature Request: Champion Rank and Type Bosses
 
 **Status:** built: the Champion rank (2026-12-09, its balance run accepted) and all thirteen type bosses (2026-12-11).
-Open: no level sends a type boss, most are not yet played or measured (`TODO.md`, "Enemy features"), and the finales
-are not built. What each boss does now is in `docs/CONTENT.md`; this holds what was asked for and decided. Where the two
+The finales of the level bosses are built too (2026-12-12). Open: no level sends a type boss, and most bosses are not
+yet played or measured (`TODO.md`, "Enemy features"). What each boss does now is in `docs/CONTENT.md`; this holds what was asked for and decided. Where the two
 differ, the ✅ here is what the owner wants.
 
 ## Summary
@@ -331,14 +331,16 @@ zone, built like the blinding field.
 - ✅ A level's last round pays no credits, by one rule for every level.
 - ✅ An ability that answers a repeated event rests after it fires: as long as what it gives lasts, half a second after
   a shield, a second after a summons or a zone, and not at all for the Glass Sentinel's Brittle, which helps the player.
-- ❔ **Boss scores** are provisional, for the owner to confirm: the Keeper 150, Talos 180, the Minotaur and the Monolith
-  240, the Iron Colossus and Molten Core 120, the Thunder and the Lightning 120 (reborn 0), the Warden 900 (❔ one body worth the three
-  Wardens it replaced), each twice that where it enters and once at the exit.
+- ✅ **Boss scores** as built (2026-12-12): the Keeper 150, Talos 180, the Minotaur and the Monolith 240, the Iron
+  Colossus and Molten Core 120 each, the Thunder and the Lightning 120 (reborn 0), the Warden 300, each twice that where
+  it enters and once at the exit.
+- ✅ **Nothing a boss calls or leaves pays** (2026-12-12), nor what an unpaid body it called brings in turn; what falls
+  with the one that called it leaves nothing behind.
 
 ## Part 2: type bosses
 
 ✅ The mechanics of all thirteen are settled with the requester (2026-12-09 and 2026-12-10). Every number is a starting
-point, configurable, to be tested. ❔ marks what the requester has not approved: none of it is built before they do.
+point, configurable, to be tested. ❔ marks Claude's picks, built ahead of the owner's word, each to confirm or overturn.
 ✅ Each boss keeps the darkness it has here (2026-12-11).
 
 | Type | Darkness | A phase begins at | What the fight is about |
@@ -733,30 +735,36 @@ killed it as soon or sooner, the money left unspent. Not measured: whether a pla
   carries into the Molten Core, ✅ which comes out with at least a quarter of its health, shown as a notch (2026-12-11).
   Once emptied the shell bursts at the next crossing, so breaking it early leaves a longer way to kill the core in. The
   cold shell stays there.
-- **The Warden** ❔ (2026-12-11, Claude's overnight pick from a designer's redesign, for the owner to review; it
-  overturns the ✅ "leaves an egg, the first breakable too" and "keeps three rules") is one boss in five phases: the
-  Guard, Sealed, the Reborn, Sealed, the Frenzy. She calls Drones and hardens beside them; at half her health and at 19%
+  - ✅ **Each body pays** (2026-12-12): the towers always emptied the shell, so its giving way is its kill, with its
+    bounty, its score and the towers' XP; the Molten Core pays and scores its own.
+  - ✅ **The door can't be shut** (2026-12-12): a stop comes with the place, not as a cast, and runs its whole stand
+    whatever freezes or silences the Colossus. A Silence only keeps it from plating those who run past while it lasts.
+- **The Warden** ✅ (2026-12-12; a designer's redesign, overturning "leaves an egg, the first breakable too" and "keeps
+  three rules"; her seals at health marks are the accepted exception to the first rule above) is one boss in five
+  phases: the Guard, Sealed, the Reborn, Sealed, the Frenzy. She calls Drones and hardens for every other enemy on the
+  board, up to ten (2026-12-12); at half her health and at 19%
   she *seals herself* in amber for 10 s instead of leaving an egg. Sealed she neither moves nor acts and grows back 6% of
   her full health, and each Brood Nurse within about two cells of her (one on the neighbouring stretch included) feeds
-  her 4% at once, three at most a seal: the feed is a heal on her own bar, seen at once. Both shells break: once she has
+  her 4% at once, four at most a seal, so all four Nurses of her round count (2026-12-12): the feed is a heal on her own bar, seen at once. Both shells break: once she has
   lost 6% of her full health in one, it gives her nothing more, but she lies there bare to the end of the 10 s. Out of
   the second seal she runs in a frenzy: twice as fast, 75 armor and magic resist less, past every slow and stop, calling
   no more. Where she seals is where the player's damage takes her, so the stretches of the coil that run side by side
   matter. The comb round her fills with amber as its clock; after each seal it stays as dark husks.
 - **The Keeper** keeps its Rewind and what breaks it. While it casts, the arrows of all lanes run backwards and a ghost
   shows the health it will go back to. At the kill everything turns to sand.
-  - ✅ **Time goes back for everyone, in one tick** (2026-12-11): every enemy, the Keeper too, goes back to where it was
-    3 s ago and to the health it had, and what was killed since rises from sand, unpaid, keeping its affixes and rank.
+  - ✅ **Time goes back for everyone, in one tick** (2026-12-11): every other enemy goes back to where it was 3 s ago and
+    to the health it had, and what was killed since rises from sand, unpaid, keeping its affixes and rank. ✅ The Keeper
+    stays where it is: only its health comes back (2026-12-12).
     No other boss is turned back. What is in the air flies on; towers, money and effects are not turned back
     (`docs/GAMEPLAY.md`, "Time turned back").
   - ✅ **The game stands still for its first Rewind of the fight only** (2026-12-11), shown slowly; the later ones play
-    in motion with the same look, short. ❔ Every 10 s; a broken cast brings no standstill.
+    in motion with the same look, short. ✅ Every 10 s; a broken cast brings no standstill (2026-12-12).
   - **Its phases** (2026-12-11) begin at half and at a third of its health; at the third the glass turns. No special Rewind
     at 15%.
   - **The glass is turned over,** once, as the last third begins: every lane runs the other way for the rest of the fight.
-    What is on the board turns about, and the level's earlier rounds come back as packs made by hand (2026-12-11), newest
-    first, from what were the exits. The Keeper alone walks on as it did. For the first few seconds what walks out of its own entrance
-    costs no life and comes in again at the other end.
+    What is on the board turns about, and three packs of the hour's own enemies made by hand (2026-12-11) come, strongest
+    first and round again, from what were the exits. The Keeper alone walks on as it did. What stands within three cells
+    of its own entrance as the glass turns walks out there for no life and comes in again at the other end.
 - **The twins:** 10 s for the second. ✅ The call back can't be broken, only put off: a Freeze or Silence on the survivor
   holds its count; the game stands still once, as the first falls (2026-12-11). As one falls the rain stops, an arc counts down and the crossing where it
   will rise lights up, the lanes' crossing nearest to where it fell (2026-12-11); it rises there, on its own lane.
@@ -782,9 +790,8 @@ then the board itself changes.
   its arms lets the light back in.
 - ✅ **The unique level bosses get phases too,** where only the board changes for now, tailored to the level: the
   Monolith 0-2-3, darker at each Stone Skin, the Rift's cracks wider; the Minotaur at each Bloodlust; the Keeper at half
-  and a third of its health; the Warden dark to light, black while she lies sealed (❔ dim, not the level's own light, in her frenzy, so the light comes back at the kill); the Colossus dark, black with faintly lit seams as the Molten Core; the twins
+  and a third of its health; the Warden dark to light, black while she lies sealed (✅ dim, not the level's own light, in her frenzy, so the light comes back at the kill); the Colossus dark, black with faintly lit seams as the Molten Core; the twins
   black while the second must fall, dark if one is reborn; Talos dark while its first shell holds.
-- ❔ **The host's eyes** wait for how the bosses look.
 
 ✅ **A boss's tooltip** in the Waves panel says in one line what its fight asks (2026-12-11).
 
@@ -794,7 +801,7 @@ then the board itself changes.
 - **How the pipeline measures** the Runner's three laps and the Ghost's shuffled path.
 - **Which existing waves** get a boss. ✅ The Ghost ends the Rift's last round; the Monolith keeps its own; the Blackout
   goes where Beacons matter.
-- ❔ **Immunity to Silence for the Monolith,** as the type bosses whose abilities are the fight have it.
+- ✅ **No immunity to Silence for the Monolith** (2026-12-12): a Silence only delays its once-only casts.
 
 ### Setting the numbers
 
@@ -802,8 +809,9 @@ then the board itself changes.
 boss may come in any level, and is in none yet.
 
 1. Estimate each boss's health: what the defence deals in a second × the seconds the boss walks × 0.8.
-2. One new tool: it replays a level's best player with the whole bank spent, sends the boss, and scales its health until
-   it dies at 80% of the path.
+2. One new tool (`BossCheck`): it replays a level's best player with the whole bank spent, sends the boss, and scales its
+   health until it dies at 80% of the path. ✅ It stays a report of where a defence kills the boss; a boss's health is
+   the owner's, from play (2026-12-11).
 3. The credit boundary: the same tool searching the credits instead.
 4. Four defences of one cost (all six towers, no Obelisk, aimed, area), as a diagnosis and not a gate: a boss killed
    outside 60 to 100% of the path has a mechanic that is wrong, not its health. Each boss names the one defence that

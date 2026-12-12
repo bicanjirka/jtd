@@ -100,7 +100,7 @@ final class StormTwinsArt {
         g2.setStroke(new BasicStroke(0.34f * cell, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(LOOK.light(false), 0.22 * arc.alpha()));
         g2.draw(path);
-        g2.setStroke(new BasicStroke(Math.max(1f, 0.075f * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_MITER));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, 0.075f * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_MITER));
         g2.setColor(EnemyEffects.faded(WHITE, 0.95 * arc.alpha()));
         g2.draw(path);
         double[] tip = {path.getCurrentPoint().getX(), path.getCurrentPoint().getY()};
@@ -133,7 +133,7 @@ final class StormTwinsArt {
         int left = (int) Math.ceil((1f - star.share()) * NOTCHES - 1e-4);
         double inner = 0.66 * cell;
         double outer = 0.86 * cell;
-        g2.setStroke(new BasicStroke(Math.max(1f, 0.09f * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, 0.09f * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         for (int k = 0; k < NOTCHES; k++) {
             double angle = 2 * Math.PI * k / NOTCHES - Math.PI / 2;
             double cos = Math.cos(angle);
@@ -149,7 +149,7 @@ final class StormTwinsArt {
         float gone = strike.share();
         float fade = (1f - gone) * (1f - gone);
         double pulse = (0.5 + PULSE_CELLS * (1 - (1 - gone) * (1 - gone))) * cell;
-        g2.setStroke(new BasicStroke(Math.max(1f, 0.12f * cell)));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, 0.12f * cell)));
         g2.setColor(EnemyEffects.faded(WHITE, 0.35 * (1f - gone)));
         g2.draw(new Ellipse2D.Double(strike.x() - pulse, strike.y() - pulse, pulse * 2, pulse * 2));
         if (gone > 0.5f) {
@@ -162,7 +162,7 @@ final class StormTwinsArt {
         g2.setStroke(new BasicStroke(0.45f * cell, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(LOOK.light(false), 0.3 * bolt));
         g2.draw(path);
-        g2.setStroke(new BasicStroke(Math.max(1f, 0.13f * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_MITER));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, 0.13f * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_MITER));
         g2.setColor(EnemyEffects.faded(WHITE, bolt));
         g2.draw(path);
         Glows.paint(g2, strike.x(), strike.y(), 1.6 * cell, WHITE, 0.8 * fade);
@@ -173,7 +173,7 @@ final class StormTwinsArt {
         float cell = broken.cell();
         double[][] points = joints(broken.x(), broken.y(), broken.toX(), broken.toY(), cell, broken.seed(), JOINTS);
         double drop = 0.35 * cell * broken.share();
-        g2.setStroke(new BasicStroke(Math.max(1f, 0.07f * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, 0.07f * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(WHITE, 0.85 - 0.55 * broken.share()));
         for (int i = 0; i + 1 < points.length; i += 2) {
             double sag = drop * (0.6 + 0.4 * Math.abs(bentBy(broken.seed(), i + 1)));

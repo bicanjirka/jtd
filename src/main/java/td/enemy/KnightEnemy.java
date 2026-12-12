@@ -13,7 +13,7 @@ import java.util.List;
  * shrug off some of a freeze. From Elite it braces against physical hits once badly hurt and lays mines along its path
  * that shield the first enemy to step on them. As a Champion its suit adapts to whichever damage type the level deals
  * most, nothing dazes it, and it calls Squires to hold the line: a ladder of their own, at its rank, because a Knight that reinforces with
- * Knights would be a spawn cycle. Its boss is the Grandmaster, at half a Champion's pace: it gives its place to
+ * Knights would be a spawn cycle. Its boss is the Grandmaster: it gives its place to
  * Knights of its order, for the same reason a ladder of their own, and comes back where the last of them falls.
  */
 final class KnightEnemy {

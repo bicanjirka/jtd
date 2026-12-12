@@ -15,9 +15,9 @@ import java.util.stream.Stream;
  * through it, though from Elite it resists magic a little. Too heavy to freeze or chill for long, and too heavy to
  * dodge anything, so crits find it easily until Elite; from Veteran it blinds the towers around it as it dies until the
  * wave is over, wider from Elite; from Elite crits glance off, and as a Champion nothing dazes it and it wards itself
- * against magic twice on the way down, and while a ward holds nothing slows or stops it. Its boss is the Citadel, at
- * half a Champion's pace, which blinds no tower: each phase raises a Bulwark against all damage, and hits that break it
- * daze the Citadel while it heals.
+ * against magic twice on the way down, and while a ward holds nothing slows or stops it. Its boss is the Citadel,
+ * which blinds no tower: each phase raises a Bulwark against all damage, and hits that break it daze the Citadel while
+ * it heals.
  */
 final class JuggernautEnemy {
 

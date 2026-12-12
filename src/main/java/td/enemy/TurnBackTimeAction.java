@@ -1,5 +1,7 @@
 package td.enemy;
 
+import java.util.List;
+
 /**
  * Turns time back {@code windowTicks} for every enemy on the board, its caster too: each goes back to the health it
  * had then and, but for the caster, to where it stood, and what was killed since stands again, unpaid. No other Boss is turned back. Health
@@ -16,8 +18,13 @@ public record TurnBackTimeAction(int windowTicks) implements RestoringAction {
     }
 
     @Override
-    public EffectTarget target() {
+    public BoardTarget target() {
         return new BoardTarget();
+    }
+
+    /** Every enemy but {@code caster} this takes back if {@code caster} casts it now. */
+    public List<DefinedEnemyMob> othersTakenBack(DefinedEnemyMob caster) {
+        return MobRestores.othersTakenBack(this, caster, caster.life().roster());
     }
 
     /** It restores, so a hex that turns restoring against its target picks it. */

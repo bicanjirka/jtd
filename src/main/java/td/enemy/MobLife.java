@@ -41,6 +41,8 @@ final class MobLife {
     private MobErrand errand = MobErrand.none();
     /** A body stood again in its place once it was killed. */
     private boolean rose;
+    /** It died because the one that called it did. */
+    private boolean fell;
 
     MobLife(long id, EnemyDefinition definition, SpawnParameters spawn, EnemyRoster roster, MobMoments moments,
             int healthPoints) {
@@ -101,6 +103,11 @@ final class MobLife {
     /** Every enemy alive and on the board, itself among them if it is. */
     List<DefinedEnemyMob> board() {
         return this.roster.allOnBoard();
+    }
+
+    /** The roster it is listed in. */
+    EnemyRoster roster() {
+        return this.roster;
     }
 
     /** What became of the bodies it called. */
@@ -216,6 +223,16 @@ final class MobLife {
         }
         this.rose = true;
         return true;
+    }
+
+    /** It dies because the one that called it did: it leaves nothing behind. */
+    void fellWithCaller() {
+        this.fell = true;
+    }
+
+    /** Whether what answers its death fires: not for a body that fell with its caller. */
+    boolean answersItsDeath() {
+        return !this.fell;
     }
 
     /** A hit that it did not dodge came to it. */

@@ -132,19 +132,19 @@ class AbilityEvaluatorTest {
     }
 
     @Test
-    void aTriggerOnASurvivedCritFiresEveryTimeItIsObservedUnlikeAFireOnceTrigger() {
-        AbilityTrigger trigger = MomentTrigger.survivesCrit();
+    void aMomentTriggerFiresEveryTimeItsMomentIsObservedUnlikeAFireOnceTrigger() {
+        AbilityTrigger trigger = MomentTrigger.dodges();
         AbilityState state = AbilityState.forTrigger(trigger);
         FakeAbilityContext context = new FakeAbilityContext();
 
         assertThat(AbilityEvaluator.shouldFire(trigger, state, context)).isFalse();
 
-        context.setJust(Moment.CRITICAL_HIT, true);
+        context.setJust(Moment.DODGE, true);
         assertThat(AbilityEvaluator.shouldFire(trigger, state, context)).isTrue();
-        // still true if asked again: a later crit must be able to fire it again
+        // still true if asked again: a later dodge must be able to fire it again
         assertThat(AbilityEvaluator.shouldFire(trigger, state, context)).isTrue();
 
-        context.setJust(Moment.CRITICAL_HIT, false);
+        context.setJust(Moment.DODGE, false);
         assertThat(AbilityEvaluator.shouldFire(trigger, state, context)).isFalse();
     }
 

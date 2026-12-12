@@ -108,9 +108,4 @@ public final class MobKinCallBack implements MobMechanic {
     public Optional<Rising> rising() {
         return this.called ? Optional.empty() : this.rising;
     }
-
-    /** Whether it called its kin back. */
-    public boolean hasCalled() {
-        return this.called;
-    }
 }

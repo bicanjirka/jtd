@@ -30,8 +30,10 @@ class CrossingStopRuleTest {
     private static final int LENGTH = 1000;
     private static final int FIRST = 300;
     private static final int SECOND = 700;
-    private static final int CAST = 20;
+    private static final int STAND = 20;
+    private static final int SILENCE = 5;
     private static final int HEALTH = 1000;
+    private static final int PRICE = 5;
     private static final int HEIR_HEALTH = 1000;
     private static final float SHIELD_SHARE = 0.5f;
     private static final float FLOOR = 0.25f;
@@ -42,12 +44,12 @@ class CrossingStopRuleTest {
     private int time;
 
     @Test
-    void itStandsForItsCastAtTheCrossingWhereItStopsAndWalksOnPastTheOneBefore() {
+    void itStandsItsWholeStandAtTheCrossingWhereItStopsAndWalksOnPastTheOneBefore() {
         int plain = this.ticksToGo(EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("plain").withBaseSpeed(SPEED)));
 
         int stopping = this.ticksToGo(this.bearer(1));
 
-        assertThat(stopping - plain).isBetween(CAST - 1, CAST + 1);
+        assertThat(stopping - plain).isBetween(STAND - 1, STAND + 1);
     }
 
     @Test
@@ -97,13 +99,25 @@ class CrossingStopRuleTest {
     }
 
     @Test
+    void givingWayIsItsKillAndPaysItsBounty() {
+        DefinedEnemyMob bearer = this.bearer(1);
+        int before = this.world.economy().getCredits();
+
+        bearer.doDamage(Damage.physical(points(HEALTH * 0.6f)));
+        this.tickUntil(() -> !this.bodiesOf("heir").isEmpty());
+
+        assertThat(bearer.fate()).isEqualTo(EnemyInspection.Fate.KILLED);
+        assertThat(this.world.economy().getCredits() - before).isEqualTo(PRICE);
+    }
+
+    @Test
     void emptiedPastTheLastCrossingItGivesWayAtOnce() {
         DefinedEnemyMob bearer = this.bearer(5);
         this.tickUntil(() -> bearer.getX() >= SECOND + 100);
         double at = bearer.getX();
 
         bearer.doDamage(Damage.physical(points(HEALTH * 0.6f)));
-        this.tickAll(2);
+        this.tickUntil(() -> !this.bodiesOf("heir").isEmpty());
 
         assertThat(this.heir().getX()).isBetween(at, at + 2 * SPEED);
     }
@@ -134,17 +148,18 @@ class CrossingStopRuleTest {
     }
 
     @Test
-    void aBrokenStopIsNotCastAgainThere() {
+    void aFreezeOrASilenceDuringAStopDoesNotEndIt() {
         int plain = this.ticksToGo(EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("plain").withBaseSpeed(SPEED)));
         int born = this.time;
         DefinedEnemyMob bearer = this.bearer(1);
         this.tickUntil(() -> stand(bearer) instanceof MobCrossingStops.Stand.Open);
 
         bearer.applyEffect(Effect.freeze(2, DamageSink.none()));
+        bearer.applyEffect(Effect.silenced(2, DamageSink.none()));
         this.ticksToGo(bearer);
         int stopping = this.time - born;
 
-        assertThat(stopping - plain).isLessThan(CAST);
+        assertThat(stopping - plain).isGreaterThanOrEqualTo(STAND - 1);
     }
 
     @Test
@@ -164,16 +179,18 @@ class CrossingStopRuleTest {
     }
 
     @Test
-    void noShieldIsGivenOnceItsStopIsBroken() {
+    void whileSilencedItPlatesNobodyAndOnceFreeItPlatesAgain() {
         DefinedEnemyMob bearer = this.bearer(1);
         this.tickUntil(() -> stand(bearer) instanceof MobCrossingStops.Stand.Open);
-        bearer.applyEffect(Effect.freeze(2, DamageSink.none()));
-        this.tickAll(1);
-
+        bearer.applyEffect(Effect.silenced(SILENCE, DamageSink.none()));
         DefinedEnemyMob comer = this.standingOnTheCrossingLane();
-        this.tickAll(2);
 
-        assertThat(comer.hasEffect(EffectKind.SHIELD)).isFalse();
+        this.tickAll(2);
+        boolean shieldedWhileSilenced = comer.hasEffect(EffectKind.SHIELD);
+        this.tickAll(SILENCE);
+
+        assertThat(shieldedWhileSilenced).isFalse();
+        assertThat(comer.hasEffect(EffectKind.SHIELD)).isTrue();
     }
 
     private static GameWorld crossedLanes() {
@@ -188,13 +205,11 @@ class CrossingStopRuleTest {
 
     /** One that stops from crossing {@code firstStop} on and gives way to an heir once below half its health. */
     private DefinedEnemyMob bearer(int firstStop) {
-        CrossingStopRule rule = new CrossingStopRule(firstStop, 1f, SHIELD_SHARE, FLOOR);
-        return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("bearer").withHealthAndPrice(HEALTH, 0).withBaseSpeed(SPEED)
+        CrossingStopRule rule = new CrossingStopRule(new CrossingStopRule.Stops(firstStop, STAND), 1, new CrossingStopRule.Plating(1f, SHIELD_SHARE), FLOOR);
+        return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("bearer").withHealthAndPrice(HEALTH, PRICE).withBaseSpeed(SPEED)
                 .withMechanics(List.of(rule))
                 .withAbilities(List.of(
-                        new Ability(AbilityTerm.OPEN_FURNACE, new CrossingStopTrigger(), new MechanicAction(rule)).withCast(CastTime.focused(CAST)),
                         new Ability(AbilityTerm.REINFORCE, MomentTrigger.opensAtStop(), new SquadAction("squaddie", Rank.GRUNT, 1, 0.1f, 0)),
-                        new Ability(AbilityTerm.REFORGE, MomentTrigger.givesWay(), new SpawnEnemiesAction("heir", 1, true)),
                         new Ability(AbilityTerm.REFORGE, new OnDeathTrigger(), new SpawnEnemiesAction("heir", 1, false))))
                 .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm())));
     }

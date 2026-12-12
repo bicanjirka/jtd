@@ -32,7 +32,8 @@ final class TriggerText {
                     + " without being hit");
             case OnFirstDamageTakenTrigger _ -> TermText.of("the first time it is hit");
             case KinFallenTrigger kin -> TermText.of("once, if it still stands " + seconds(kin.afterTicks())
-                    + " after " + withArticle(enemyName.apply(kin.kinId())) + " falls");
+                    + " after " + withArticle(enemyName.apply(kin.kinId())) + " falls, counting only while no ").plus(EffectKind.FREEZE).plus(" or ")
+                    .plus(EffectKind.SILENCED).plus(" is on it");
             case OnFreezeTrigger _ -> TermText.format("each time a {} lands on it", EffectKind.FREEZE);
             case EffectEndedTrigger ended -> TermText.format("each time its {} ends", ended.kind());
             case KinFallenNearbyTrigger kin -> TermText.of("each time a " + enemyName.apply(kin.kinId())
@@ -42,7 +43,6 @@ final class TriggerText {
             case ShieldBrokenTrigger broken -> TermText.format("each time hits, or {} as it goes up, break a {} raised in phase "
                     + TermNumbers.number(broken.phase() + 1), EffectKind.BACKLASH, EffectKind.SHIELD);
             case MomentTrigger moment -> TermText.of(moment.told());
-            case CrossingStopTrigger _ -> TermText.of("at each crossing it stops at");
         };
     }
 

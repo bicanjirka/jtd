@@ -86,6 +86,21 @@ class LaneTurnsTest {
     }
 
     @Test
+    void oneStillToEnterAsTheLanesRunForwardAgainEntersAtItsEntrance() {
+        DefinedEnemyMob waiting = new DefinedEnemyMob(this.walking("late"), this.world,
+                SpawnParameters.atSlot(10, SPEED, 1, 0), Rank.GRUNT);
+        this.world.enemies().add(waiting);
+        LaneTurns.over(this.world, GRACE_CELLS, this.time);
+
+        LaneTurns.forward(this.world);
+        while (waiting.isInactive()) {
+            waiting.doTick(++this.time);
+        }
+
+        assertThat(waiting.getX()).isLessThan(2 * SPEED);
+    }
+
+    @Test
     void afterTheTurnTheOneWithLessLeftToWalkRanksFurtherAlong() {
         DefinedEnemyMob roundAgain = this.mobAt(WITHIN_GRACE);
         DefinedEnemyMob nearItsEntrance = this.mobAt(300);

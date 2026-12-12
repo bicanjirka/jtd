@@ -143,8 +143,10 @@ class DamageNumbersTest {
 
         this.numbers.setMode(DamageNumberMode.OFF);
         mob.takeHit(points(DamageType.PHYSICAL, 10), HIT);
+        List<DamageNumberDraw> shown = this.frame();
+        mob.takeHit(points(DamageType.PHYSICAL, 10), HIT);
 
-        assertThat(this.frame()).isEmpty();
-        assertThat(this.world.hitFeed().isWatched()).isFalse();
+        assertThat(shown).isEmpty();
+        assertThat(this.world.hitFeed().drain().isNone()).isTrue();
     }
 }

@@ -9,7 +9,6 @@ import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -62,8 +61,8 @@ class BuiltInEnemiesTest {
             for (String id : catalog.ids()) {
                 for (Rank rank : Rank.values()) {
                     for (Ability ability : catalog.get(id, rank).abilities()) {
-                        spawnedId(ability.action()).filter(spawned -> !catalog.contains(spawned))
-                                .ifPresent(spawned -> problems.add(id + " at " + rank + " spawns " + spawned));
+                        spawnedIds(ability.action()).stream().filter(spawned -> !catalog.contains(spawned))
+                                .forEach(spawned -> problems.add(id + " at " + rank + " spawns " + spawned));
                     }
                 }
             }
@@ -117,16 +116,16 @@ class BuiltInEnemiesTest {
         }
     }
 
-    private static Optional<String> spawnedId(AbilityAction action) {
+    private static List<String> spawnedIds(AbilityAction action) {
         return switch (action) {
-            case BirthAction birth -> Optional.of(birth.definitionId());
-            case ApplyEffectAction ignored -> Optional.empty();
-            case LeaveZoneAction ignored -> Optional.empty();
-            case ShoveAlliesAction ignored -> Optional.empty();
-            case RestoringAction ignored -> Optional.empty();
-            case FreezeNearAction ignored -> Optional.empty();
-            case FellCalledAction ignored -> Optional.empty();
-            case MechanicAction ignored -> Optional.empty();
+            case BirthAction birth -> List.of(birth.definitionId());
+            case ApplyEffectAction ignored -> List.of();
+            case LeaveZoneAction ignored -> List.of();
+            case ShoveAlliesAction ignored -> List.of();
+            case RestoringAction ignored -> List.of();
+            case FreezeNearAction ignored -> List.of();
+            case FellCalledAction ignored -> List.of();
+            case MechanicAction cast -> cast.mechanic().brings();
         };
     }
 

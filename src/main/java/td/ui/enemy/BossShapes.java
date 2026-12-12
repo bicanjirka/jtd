@@ -3,12 +3,18 @@ package td.ui.enemy;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.Noise;
 
+import java.awt.Graphics2D;
 import java.awt.geom.Path2D;
 
 /** The shapes a boss's art alone is cut from. */
 final class BossShapes {
 
     private BossShapes() {
+    }
+
+    /** A stroke {@code width} board pixels wide, never thinner than one pixel of the device {@code g2} paints on. */
+    static float stroke(Graphics2D g2, float width) {
+        return (float) Math.max(width, 1.0 / Math.max(1e-6, g2.getTransform().getScaleX()));
     }
 
     /**

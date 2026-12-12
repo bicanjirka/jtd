@@ -95,8 +95,11 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.boardRenderer = new BoardRenderer(this.gameWorld, this.engine::cellHighlight, this.devControls::heldHexes,
                 this.engine::getCurrentWaveIndex);
         AsciiBoardRenderer asciiBoard = new AsciiBoardRenderer();
+        // The dump builds through a renderer of its own, so its frames at second zero move none of the board's clocks.
+        BoardRenderer dumped = new BoardRenderer(this.gameWorld, this.engine::cellHighlight, this.devControls::heldHexes,
+                this.engine::getCurrentWaveIndex);
         this.driver = new LoopDriver<>(this.engine, this.devControls::runPending, this.boardRenderer::buildFrame,
-                time -> asciiBoard.render(this.boardRenderer.buildFrame(time, 0.0, 0.0)), SwingUtilities::invokeLater,
+                time -> asciiBoard.render(dumped.buildFrame(time, 0.0, 0.0)), SwingUtilities::invokeLater,
                 new LoopDriver.Reactions(this::showNewWave, this::showRoundChange, this::showOutcome,
                         this::repaintPublishedFrame), TurnLengths::seconds);
         this.lifecycle = new LevelLifecycle(this.driver.loop(), SwingUtilities::invokeLater);

@@ -148,8 +148,11 @@ class HitFeedTest {
 
         world.hitFeed().clear();
 
-        assertThat(world.hitFeed().isWatched()).isTrue();
-        assertThat(world.hitFeed().drain().isNone()).isTrue();
+        boolean clearedEmpty = world.hitFeed().drain().isNone();
+        mob.takeHit(physicalPoints(10), HIT);
+
+        assertThat(clearedEmpty).isTrue();
+        assertThat(world.hitFeed().drain().isNone()).isFalse();
         assertThat(world.hitFeed().generation()).isEqualTo(before + 1);
     }
 }

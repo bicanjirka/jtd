@@ -217,7 +217,8 @@ A builder and the painter of what it describes sit in one package and meet only 
 - **Rounds.** Every path has the same wave count, and round *N* spawns every path's wave *N*.
 - Records: [0005](adr/0005-level-load-tears-down-first.md),
   [0006](adr/0006-paths-are-pixel-geometry.md),
-  [0044](adr/0044-a-lane-changes-by-handing-out-courses.md).
+  [0044](adr/0044-a-lane-changes-by-handing-out-courses.md),
+  [0048](adr/0048-a-lane-turned-over-is-a-fights-and-never-saved.md).
 
 ## 7. Stats, effects and hits
 

@@ -26,13 +26,4 @@ class BoardDarkClockTest {
 
         assertThat(this.clock.next(BoardMood.calm(), GROUND, 20)).isEqualTo(BoardDark.none());
     }
-
-    @Test
-    void anotherLevelsGroundIsInItsMoodAtOnce() {
-        this.clock.next(BLACK, GROUND, 0);
-
-        BoardDark next = this.clock.next(BoardMood.calm(), BoardGround.floor(0x405060), 0.01);
-
-        assertThat(next).isEqualTo(BoardDark.none());
-    }
 }

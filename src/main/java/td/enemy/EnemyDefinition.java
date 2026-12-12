@@ -139,6 +139,16 @@ public record EnemyDefinition(
         return 0;
     }
 
+    /** The action of {@code type} it casts, the first if it casts two. Read with no lambda. */
+    public <T extends AbilityAction> Optional<T> action(Class<T> type) {
+        for (IdentifiedAbility slot : this.abilitySlots) {
+            if (type.isInstance(slot.ability().action())) {
+                return Optional.of(type.cast(slot.ability().action()));
+            }
+        }
+        return Optional.empty();
+    }
+
     /** Its trait of {@code type}, the first if it has two. Read with no lambda. */
     public <T extends TraitTemplate> Optional<T> trait(Class<T> type) {
         for (IdentifiedTrait slot : this.traitSlots) {

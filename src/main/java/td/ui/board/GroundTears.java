@@ -44,20 +44,30 @@ final class GroundTears {
     }
 
     /**
-     * {@code lines} torn {@code share} of the way open, meeting in a hole of radius {@code mouth} cells, if any, in the
-     * middle of the board; {@code g2} draws in the board pixels of {@code layout}.
+     * A ground's tears {@code share} of the way open, worked out once for its layout: their outline, and the light they
+     * throw on the ground, laid small.
      */
-    static void paint(Graphics2D g2, GroundPainter.Layout layout, Shape lines, double mouth, float share) {
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    record Torn(Shape tears, float share, BufferedImage glow) {
+    }
+
+    /** {@code lines} torn {@code share} of the way open, meeting in a hole of radius {@code mouth} cells, if any, in the middle of the board. */
+    static Torn tear(GroundPainter.Layout layout, Shape lines, double mouth, float share) {
         Shape tears = torn(layout, lines, mouth, share);
-        glow(g2, layout, tears, share);
-        rim(g2, layout, tears, RIM * 2 * layout.scale(), share);
-        g2.setColor(ColorAlpha.withAlpha(VOID, Math.round(255 * share)));
-        g2.fill(tears);
+        return new Torn(tears, share, glow(layout, tears, share));
+    }
+
+    /** {@code torn} on the ground; {@code g2} draws in the board pixels of {@code layout}. */
+    static void paint(Graphics2D g2, GroundPainter.Layout layout, Torn torn) {
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g2.drawImage(torn.glow(), 0, 0, layout.width(), layout.height(), null);
+        rim(g2, layout, torn.tears(), RIM * 2 * layout.scale(), torn.share());
+        g2.setColor(ColorAlpha.withAlpha(VOID, Math.round(255 * torn.share())));
+        g2.fill(torn.tears());
     }
 
     /** Soft, so it is laid small and drawn large: at full size it is most of what laying the dark costs. */
-    private static void glow(Graphics2D g2, GroundPainter.Layout layout, Shape tears, float share) {
+    private static BufferedImage glow(GroundPainter.Layout layout, Shape tears, float share) {
         BufferedImage small = new BufferedImage(Math.max(1, (int) (layout.width() * GLOW_DETAIL)),
                 Math.max(1, (int) (layout.height() * GLOW_DETAIL)), BufferedImage.TYPE_INT_ARGB_PRE);
         Graphics2D laid = small.createGraphics();
@@ -67,8 +77,7 @@ final class GroundTears {
             rim(laid, layout, tears, GLOW_WIDTHS[i] * layout.scale() * share, GLOW_ALPHAS[i] * share);
         }
         laid.dispose();
-        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        g2.drawImage(small, 0, 0, layout.width(), layout.height(), null);
+        return small;
     }
 
     private static void rim(Graphics2D g2, GroundPainter.Layout layout, Shape tears, float width, float alpha) {

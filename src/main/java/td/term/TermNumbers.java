@@ -18,9 +18,13 @@ public final class TermNumbers {
     private TermNumbers() {
     }
 
-    /** {@code 0.15} as {@code "15%"}. */
+    /**
+     * {@code 0.15} as {@code "15%"}, {@code 0.012} as {@code "1.2%"}, {@code 0.0005} as {@code "0.05%"}: as many decimals
+     * as {@link #number} keeps, so two shares a sentence tells apart never read alike.
+     */
     public static String percent(float fraction) {
-        return Math.round(fraction * 100) + "%";
+        float points = fraction * 100;
+        return digits(points, Math.abs(points) < 1f ? 2 : 1) + "%";
     }
 
     /** {@code 0.15} as {@code "+15%"}, {@code -0.4} as {@code "-40%"}. */

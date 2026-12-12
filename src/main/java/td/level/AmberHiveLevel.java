@@ -28,7 +28,6 @@ import td.enemy.RankGrowth;
 import td.enemy.RankedEnemy;
 import td.enemy.SelfTarget;
 import td.enemy.SpawnEnemiesAction;
-import td.enemy.WholeHiveTrait;
 import td.path.PathColor;
 import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
@@ -57,7 +56,7 @@ final class AmberHiveLevel {
                         .withDisplayName("Drone")
                         .withArchetype(BodyArchetype.DRONE)
                         .withDescription("A worker of the hive. Never alone, and never as weak as it looks.")
-                        .withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", new HivemindTrait(4f, 10))));
+                        .withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", HivemindTrait.near(4f, 10))));
                 return rank == Rank.CHAMPION ? drone.withAdditionalAbilities(List.of(IdentifiedAbility.named("alarm",
                         new Ability(AbilityTerm.ALARM_PHEROMONE, new OnDeathTrigger(),
                                 new ApplyEffectAction(new SprintTemplate(60), new RadiusTarget(2.5f)))))) : drone;
@@ -74,8 +73,8 @@ final class AmberHiveLevel {
                         .withBaseSpeed(simple.baseSpeed() / 2f)
                         .withPlating(5f);
                 return rank == Rank.CHAMPION
-                        ? guard.withTenacity(60f).withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", new WholeHiveTrait(9f))))
-                        : guard.withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", new HivemindTrait(9f, 10))));
+                        ? guard.withTenacity(60f).withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", HivemindTrait.wholeHive(9f))))
+                        : guard.withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", HivemindTrait.near(9f, 10))));
             });
 
     /**
@@ -112,7 +111,7 @@ final class AmberHiveLevel {
             .thenAt(Rank.VETERAN, e -> e
                     .withAgility(50f)
                     .withTenacity(15f)
-                    .withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", new HivemindTrait(6f, 10))))
+                    .withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", HivemindTrait.near(6f, 10))))
                     .withAdditionalAbilities(List.of(IdentifiedAbility.named("sidestep", new Ability(AbilityTerm.SIDESTEP,
                             MomentTrigger.dodges(), new ApplyEffectAction(new SprintTemplate(20), new SelfTarget())).withCooldown(20)))))
             .thenAt(Rank.ELITE, e -> e

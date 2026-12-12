@@ -52,7 +52,7 @@ final class KeeperEnemy {
                 List.of(SquadAction.ofTheirKind("sandReaver", Rank.VETERAN, 2)),
                 List.of(SquadAction.ofTheirKind("timekeeper", Rank.VETERAN, 1), SquadAction.ofTheirKind("sandling", Rank.VETERAN, 6))));
         return RankedEnemy.unique(EnemyDefinition.of("keeperOfHours", "The Keeper of Hours", 6000, 50, 0.45f, BodyArchetype.KEEPER)
-                .withDescription("Break its Rewind with a freeze, a daze or a silence, or the whole board goes back three seconds.")
+                .withDescription("Break its Turn Back Time with a freeze, a daze or a silence, or the whole board goes back three seconds.")
                 .withStats(50f, 50f, 12f, 12f, 0f, 0f, 40f, 40f)
                 .withDisruption(new DisruptionAura(3.4375f, 0.25f, 0.4f))
                 .withAbilities(List.of(
@@ -64,7 +64,9 @@ final class KeeperEnemy {
                                 .inPhases(PhaseSpan.between(0, 1)),
                         new Ability(AbilityTerm.SWARM, new HealthThresholdTrigger(0.5f),
                                 new SpawnEnemiesAction("sandling", AbilitySpawnShape.brood(6, 1f, 0f), false)
-                                        .atRank(Rank.SOLDIER)).withCast(CastTime.focused(30)),
+                                        .atRank(Rank.SOLDIER)).withCast(CastTime.focused(30))
+                                // As the Reinforce: none called after the glass turned.
+                                .inPhases(PhaseSpan.between(0, 1)),
                         new Ability(AbilityTerm.TURN_THE_GLASS, new PhaseBeganTrigger(2), new MechanicAction(glass)),
                         new Ability(AbilityTerm.TURN_THE_GLASS, new OnDeathTrigger(), new MechanicAction(righted)),
                         new Ability(AbilityTerm.REINFORCE, new PeriodicTrigger(200), new MechanicAction(packs))

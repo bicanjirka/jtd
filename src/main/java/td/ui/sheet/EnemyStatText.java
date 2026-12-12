@@ -28,9 +28,7 @@ import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -181,11 +179,26 @@ public final class EnemyStatText {
             icons.add(new SheetIcon(face, TooltipKey.ofTerm("trait", i, entry.term()),
                     TermSheets.of(entry.term(), entry.text(), List.of())));
         }
-        Map<AbilityTerm, List<TermText>> texts = new LinkedHashMap<>();
-        abilities.forEach(entry -> texts.computeIfAbsent(entry.term(), _ -> new ArrayList<>()).add(entry.text()));
-        texts.forEach((term, sentences) -> icons.add(new SheetIcon(TermLooks.faceOf(term), TooltipKey.ofTerm("ability", term),
-                TermSheets.of(term, sentences.getFirst(), sentences.stream().skip(1)
-                        .<SheetLine>map(sentence -> SheetLine.Sentence.of(sentence.asSentence())).toList()))));
+        List<AbilityTerm> terms = new ArrayList<>();
+        for (AbilityEntry entry : abilities) {
+            if (!terms.contains(entry.term())) {
+                terms.add(entry.term());
+            }
+        }
+        for (AbilityTerm term : terms) {
+            List<TermText> sentences = new ArrayList<>();
+            for (AbilityEntry entry : abilities) {
+                if (entry.term() == term) {
+                    sentences.add(entry.text());
+                }
+            }
+            List<SheetLine> more = new ArrayList<>();
+            for (TermText sentence : sentences.subList(1, sentences.size())) {
+                more.add(SheetLine.Sentence.of(sentence.asSentence()));
+            }
+            icons.add(new SheetIcon(TermLooks.faceOf(term), TooltipKey.ofTerm("ability", term),
+                    TermSheets.of(term, sentences.getFirst(), List.copyOf(more))));
+        }
         return icons;
     }
 

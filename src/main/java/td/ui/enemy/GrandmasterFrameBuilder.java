@@ -229,7 +229,7 @@ final class GrandmasterFrameBuilder implements BossBody {
     }
 
     private static Vec2 standOf(DefinedEnemyMob mob, int i, int knights, float x, float footY) {
-        double angle = (i + 0.5) * EnemyEffects.TAU / knights;
+        double angle = (i + 0.5) * Math.TAU / knights;
         double ring = KNIGHTS_RING_CELLS * mob.cellSize();
         return new Vec2(x + Math.cos(angle) * ring, footY + Math.sin(angle) * ring * 0.8 + 0.2 * ring);
     }

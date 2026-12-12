@@ -72,6 +72,12 @@
         <property name="id" value="uiOnly"/>
         <property name="files" value="[\\/]src[\\/]test[\\/]|^(?!.*[\\/]td[\\/]ui[\\/])"/>
     </module>
+    <!-- Only the frame build is held to building without lambdas: every file the frame-build lists name. -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="frameBuildLambda"/>
+        <property name="files"
+                  value="[\\/]src[\\/]test[\\/]|[\\/](Obelisk|Sniper)Poses\.java$|^(?!.*[\\/]td[\\/]ui[\\/](\w+[\\/])*(\w*FrameBuilder|\w*Poses|PoseNumber|Boss(Body|Fight|Wake|Remains)|SplitBodies|ThrownTails|UntouchableSeconds|RegrowthCord|Caldera(Crust|Swing)|Immaculate(Stains|Lotus)|BlackoutBeams|LaneSketch|TurnLengths|EnemyBodyLooks|TowerFrost)\.java$)"/>
+    </module>
     <!-- Every file that still owes a rule below, one line each. Paying a debt deletes its line. -->
     <module name="SuppressionFilter">
         <property name="file" value="${basedir}/checkstyle-debts.xml"/>
@@ -164,6 +170,17 @@
             <property name="query"
                       value="//VARIABLE_DEF[./IDENT[@text='serialVersionUID']][not(./MODIFIERS/ANNOTATION/IDENT[@text='Serial'])]"/>
             <message key="matchxpath.match" value="@Serial on serialVersionUID."/>
+        </module>
+        <!--
+          The frame is built every frame on the game loop, against the harness's allocation budget: a lambda, a stream
+          or an Optional's map there allocates each time. Frame builders read an Optional with isPresent()/get() and a
+          list in a loop (td.ui CLAUDE.md, Frames). A switch arm's arrow is not a lambda, so a line with a case passes.
+        -->
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="frameBuildLambda"/>
+            <property name="format" value="\.(stream|forEach|ifPresent|ifPresentOrElse)\s*\(|^(?!.*\bcase\b).*\.(map|flatMap|filter)\s*\("/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="No lambda, stream or Optional.map in the frame build: read the Optional with isPresent()/get() and the list in a loop (td.ui CLAUDE.md, Frames)."/>
         </module>
         <module name="RegexpSinglelineJava">
             <property name="id" value="hudFont"/>
@@ -295,7 +312,7 @@
         <module name="MatchXpath">
             <property name="id" value="mainOnly"/>
             <property name="query"
-                      value="//*[self::CLASS_DEF or self::RECORD_DEF or self::INTERFACE_DEF][./IDENT[matches(@text, '(FrameBuilder|Poses)$|^(PoseNumber|Boss(Body|Fight|Wake)|SplitBodies|ThrownTails|UntouchableSeconds|RegrowthCord|Caldera(Crust|Swing)|Immaculate(Stains|Lotus)|BlackoutBeams|LaneSketch)$')][not(matches(@text, '^(Obelisk|Sniper)Poses$'))]]//IDENT[matches(@text, '^([A-Z][A-Za-z0-9]*(Art|Painter|Works|Design|Shapes|Sprites|Beings?|Stamps|Glows|Pictures)|(Effect|Tower|Marker|Zone|Enemy)Looks|Palette|Tones|RoleColors)$')]"/>
+                      value="//*[self::CLASS_DEF or self::RECORD_DEF or self::INTERFACE_DEF][./IDENT[matches(@text, '(FrameBuilder|Poses)$|^(PoseNumber|Boss(Body|Fight|Wake|Remains)|SplitBodies|ThrownTails|UntouchableSeconds|RegrowthCord|Caldera(Crust|Swing)|Immaculate(Stains|Lotus)|BlackoutBeams|LaneSketch|TurnLengths|EnemyBodyLooks|TowerFrost)$')][not(matches(@text, '^(Obelisk|Sniper)Poses$'))]]//IDENT[matches(@text, '^([A-Z][A-Za-z0-9]*(Art|Painter|Works|Design|Shapes|Sprites|Beings?|Stamps|Glows|Pictures)|(Effect|Tower|Marker|Zone|Enemy)Looks|Palette|Tones|RoleColors)$')]"/>
             <message key="matchxpath.match"
                      value="A frame builder reads no painting class: move what both sides read into an AWT-free table both read (td.ui CLAUDE.md, Frames)."/>
         </module>

@@ -26,7 +26,7 @@
 
 ## Adding a boss's drawing
 
-1. Its look: a constant in `EnemyLook`, its body's row in `EnemyBodyLooks`, its colours in `td.ui.paint.BossLooks`
+1. Its look: a constant in `EnemyLook`, its body's row in `EnemyBodyLooks` and its place in its `bosses()`, its colours in `td.ui.paint.BossLooks`
    (a boss's without a row throws at start-up).
 2. Its being: `<Name>Being`, entered in `EnemyBeings`. The body it wears is a number: `BossPoses` where phase and
    wear say it, else a `<Name>Poses` packed by `PoseNumber`, which `<Name>FrameBuilder.wears` sends and the being
@@ -38,3 +38,7 @@
    or `dye` for what an effect colours.
 5. It sizes everything by `cell` or `scale`, takes its light from `BossLooks`, and keeps as a `KeptPictures.Part` or
    `Stamps` whatever covers much of the board and does not change each frame.
+6. Fire, a shield's egg and status signs cover a boss's body, so a phase shows round it too: in the ground, its light
+   and its bar, not on the body alone.
+7. Nothing blends the whole board each frame: that alone is past the paint budget at 2x. A board-wide change of light
+   goes in steps, and brightens at most once a second, so it never flashes.
