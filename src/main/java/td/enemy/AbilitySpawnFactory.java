@@ -108,18 +108,19 @@ final class AbilitySpawnFactory {
 
     /**
      * The bodies of {@code squad}, one behind another from where its caster's lane begins, or from where on the lane its
-     * mechanic names it says.
+     * mechanic names it says; a body that takes no share of its caster's health has its kind's, as a wave's would.
      */
     static List<DefinedEnemyMob> squad(GameWorld world, DefinedEnemyMob caster, SquadAction squad) {
         Breed breed = Breed.of(world, caster, squad.definitionId(), squad.rank());
-        int health = Math.max(1, Math.round(caster.getMaxHealthPoints() * squad.healthShare()));
+        Optional<Integer> shared = squad.healthShare().map(share -> Math.max(1, Math.round(caster.getMaxHealthPoints() * share)));
+        int health = shared.orElse(breed.definition().baseHealth());
         float slot = SQUAD_SLOTS * SpawnParameters.DEFAULT_DELAY_TICKS_PER_SLOT / breed.definition().baseSpeed();
         Optional<SquadLane> named = caster.mechanics().find(SquadLane.class);
         int lane = named.map(SquadLane::squadLane).orElse(caster.pathIndex());
         double from = named.map(SquadLane::squadFrom).orElse(0.0);
         return IntStream.range(0, squad.members())
-                .mapToObj(i -> SpawnParameters.afterTicks(squad.warnedTicks() + i * slot, health, 0, 1f, 1f, new Vec2(0, 0), lane)
-                        .withFinalHealth(health).calledBy(caster.id()))
+                .mapToObj(i -> SpawnParameters.afterTicks(squad.warnedTicks() + i * slot, health, 0, 1f, 1f, new Vec2(0, 0), lane))
+                .map(spawn -> shared.map(spawn::withFinalHealth).orElse(spawn).calledBy(caster.id()))
                 .map(spawn -> breed.bornAt(world, spawn, from))
                 .toList();
     }

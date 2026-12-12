@@ -6,6 +6,7 @@ import td.enemy.CastFamily;
 import td.enemy.CastWindUp;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobMoments.Moment;
+import td.enemy.MobPackCalls;
 import td.enemy.Rank;
 import td.enemy.TurnBackTimeAction;
 import td.path.Vec2;
@@ -13,6 +14,7 @@ import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.BossDraw;
 import td.ui.render.GlassTurnDraw;
+import td.ui.render.SandBurstDraw;
 import td.ui.render.SandRiseDraw;
 import td.ui.render.TimeTailDraw;
 import td.ui.render.TurnAboutDraw;
@@ -28,6 +30,7 @@ import java.util.OptionalInt;
  * after it, and those that fell gather up out of the sand. The first time in a fight the game stands still for it and
  * it runs by the standstill's share; later it runs in play, quicker. As its lanes turn over, its glass swings end over
  * end above it and a thread of sand curls round every enemy that turned about, by the share of the turn into its phase.
+ * Where it calls a pack in, sand bursts up out of the ground.
  */
 final class KeeperFrameBuilder implements BossBody {
 
@@ -40,6 +43,8 @@ final class KeeperFrameBuilder implements BossBody {
     private static final float CURL_CELLS = 0.45f;
     /** How far each bulb of the glass it turns over reaches, as a share of how far what wraps its body reaches. */
     private static final float GLASS_REACH = 1.6f;
+    private static final int BURST_TICKS = MomentLength.SLOW.ticks();
+    private static final float BURST_CELLS = 0.9f;
 
     @Override
     public List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
@@ -50,7 +55,21 @@ final class KeeperFrameBuilder implements BossBody {
     @Override
     public List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {
         float glass = glassTurning(fight);
-        return glass < 0f ? timeUnder(fight, at) : turnedAbout(fight, glass, at);
+        List<BossDraw> under = glass < 0f ? timeUnder(fight, at) : turnedAbout(fight, glass, at);
+        return packCalled(fight, at).map(burst -> {
+            List<BossDraw> with = new ArrayList<>(under);
+            with.add(burst);
+            return with;
+        }).orElse(under);
+    }
+
+    /** Sand bursting up where the last pack it called comes in, while it runs. */
+    private static Optional<BossDraw> packCalled(BossFight fight, EnemyStatusSpot at) {
+        return fight.mob().appearance().mechanic(MobPackCalls.class).flatMap(MobPackCalls::last)
+                .filter(call -> fight.gameTime() - call.tick() < BURST_TICKS)
+                .map(call -> new SandBurstDraw((float) call.at().x(), (float) call.at().y(),
+                        BURST_CELLS * fight.mob().cellSize(),
+                        Math.max(0f, (fight.gameTime() - call.tick() + fight.into()) / BURST_TICKS), at.signAlpha()));
     }
 
     /** What lies under it as it turns time back. */

@@ -234,8 +234,10 @@ of its own:
   turned them falls or the next round is sent. Every enemy on the board but a boss turns about where it stands and walks
   back the way it came, to leak where it came in; one within three cells of where it came in walks out there, which costs
   nothing, and comes in again at the other end for the whole lane. One still to enter comes in at what was the exit. A
-  boss walks on its own way. Time turned back takes no enemy back past where it turned. A wall cannot be charged on a
-  lane turned over. A saved game never holds one: the lanes run forward again in it.
+  boss walks on its own way. While the lanes stay turned, the boss that turned them calls packs of its level's own
+  enemies, one lane after another, in where each lane now begins: out of what were the exits. They pay nothing, cost
+  lives as any enemy does if they get through, and fall with it. Time turned back takes no enemy back past where it turned. A wall cannot be
+  charged on a lane turned over. A saved game never holds one: the lanes run forward again in it.
 - **One that breaks apart** is one fight however many bodies it goes on in: the pieces are thrown apart along the lane,
   never off the board, and it pays and scores once, as the last of them is killed, or not at all if that one gets
   through.

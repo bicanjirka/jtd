@@ -8,6 +8,7 @@ import td.ui.paint.Glows;
 import td.ui.render.EnemyLook;
 import td.ui.render.GlassTurnDraw;
 import td.ui.render.KeeperBossDraw;
+import td.ui.render.SandBurstDraw;
 import td.ui.render.SandRiseDraw;
 import td.ui.render.TimeTailDraw;
 import td.ui.render.TurnAboutDraw;
@@ -25,8 +26,8 @@ import java.awt.geom.Path2D;
 import java.util.List;
 
 /**
- * Paints the Keeper's time: threads of sand along the lanes, sand drawn back up into what fell, its glass turned over and
- * the sand curling round those that turned about with it.
+ * Paints the Keeper's time: threads of sand along the lanes, sand drawn back up into what fell, its glass turned over,
+ * the sand curling round those that turned about with it, and the sand thrown up where a pack it calls comes in.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class KeeperArt {
@@ -44,6 +45,7 @@ final class KeeperArt {
     /** How many points a curl is drawn through, and how many grains spill from the glass as it turns. */
     private static final int CURL_POINTS = 14;
     private static final int SPILLED_GRAINS = 9;
+    private static final int BURST_GRAINS = 14;
 
     private KeeperArt() {
     }
@@ -54,6 +56,33 @@ final class KeeperArt {
             case SandRiseDraw rise -> paintRise(g2, rise, scale);
             case GlassTurnDraw glass -> paintGlass(g2, glass, scale);
             case TurnAboutDraw curl -> paintCurl(g2, curl);
+            case SandBurstDraw burst -> paintBurst(g2, burst, scale);
+        }
+    }
+
+    /**
+     * Grains thrown up and out from the spot in a low arc, each its own way and as far, settling into a ring on the
+     * ground; a pool of light under them and a faint ring running out with them, all fading as they settle.
+     */
+    private static void paintBurst(Graphics2D g2, SandBurstDraw burst, int scale) {
+        double fade = (1 - Math.pow(burst.share(), 3)) * burst.alpha();
+        double out = Easing.inOut(Math.min(1.0, burst.share() * 1.6));
+        double flight = Math.sin(Math.PI * Math.min(1.0, burst.share() * 1.6));
+        Glows.paint(g2, burst.x(), burst.y(), burst.reach() * 0.9, SAND, 0.22 * fade);
+        Stroke stroke = g2.getStroke();
+        double ring = burst.reach() * out;
+        g2.setStroke(new BasicStroke(Math.max(1f, scale * 0.025f)));
+        g2.setColor(EnemyEffects.faded(SAND, 0.35 * fade * (1 - out)));
+        g2.draw(new Ellipse2D.Double(burst.x() - ring, burst.y() - ring * 0.5, 2 * ring, ring));
+        g2.setStroke(stroke);
+        double grain = Math.max(1.0, scale * 0.03);
+        for (int i = 0; i < BURST_GRAINS; i++) {
+            double turn = (i * GOLDEN % 1.0) * 2 * Math.PI;
+            double far = burst.reach() * out * (0.45 + 0.55 * ((i * 0.37) % 1.0));
+            double x = burst.x() + Math.cos(turn) * far;
+            double y = burst.y() + Math.sin(turn) * far * 0.5 - flight * burst.reach() * (0.25 + 0.2 * ((i * 0.61) % 1.0));
+            g2.setColor(EnemyEffects.faded(i % 3 == 0 ? GRAIN : SAND, fade));
+            g2.fill(new Ellipse2D.Double(x - grain, y - grain, 2 * grain, 2 * grain));
         }
     }
 

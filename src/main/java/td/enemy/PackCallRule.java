@@ -1,0 +1,48 @@
+package td.enemy;
+
+import td.term.TermText;
+import td.world.LoadedLevel;
+
+import java.util.List;
+
+/**
+ * Calls, each time it is set off, the next of its {@code packs}, the first again after the last, where the next lane
+ * in turn begins as it runs now: the lane after its mob's own first. A pack is one or more squads that come together;
+ * they pay nothing.
+ */
+public record PackCallRule(List<List<SquadAction>> packs) implements CastMechanic {
+
+    public PackCallRule {
+        packs = packs.stream().map(List::copyOf).toList();
+        if (packs.isEmpty() || packs.stream().anyMatch(List::isEmpty)) {
+            throw new IllegalArgumentException("Every pack it calls holds a squad, and it calls at least one: " + packs);
+        }
+    }
+
+    @Override
+    public MobMechanic begin(EnemyDefinition definition, LoadedLevel level, int pathIndex) {
+        return new MobPackCalls(this, pathIndex);
+    }
+
+    @Override
+    public boolean cast(MobAbilityContext cast) {
+        cast.caster().mechanics().find(MobPackCalls.class).ifPresent(calls -> calls.callNext(cast));
+        return true;
+    }
+
+    @Override
+    public CastFamily family() {
+        return CastFamily.SUMMON;
+    }
+
+    @Override
+    public boolean appliesEffects() {
+        return false;
+    }
+
+    @Override
+    public TermText says() {
+        return TermText.of("calls the next of its " + this.packs.size() + " packs, the first again after the last, where"
+                + " one lane after another begins as it runs now; they pay nothing");
+    }
+}
