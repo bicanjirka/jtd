@@ -71,6 +71,11 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
+    public boolean came(Moment moment) {
+        return this.caster.moments().ticksSince(moment, this.gameTime).isPresent();
+    }
+
+    @Override
     public OptionalInt brokenShieldPhase() {
         return this.just(Moment.SHIELD_BROKEN) ? this.caster.life().phase().firstBrokenOfPhase() : OptionalInt.empty();
     }

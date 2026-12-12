@@ -28,7 +28,16 @@ public final class AbilityEvaluator {
             case PhaseBeganTrigger t -> firePhaseBegan(t, state, context);
             case ShieldBrokenTrigger t -> context.brokenShieldPhase().equals(OptionalInt.of(t.phase()));
             case MomentTrigger t -> context.just(t.moment());
+            case MomentCameTrigger t -> fireMomentCame(t, state, context);
         };
+    }
+
+    private static boolean fireMomentCame(MomentCameTrigger trigger, AbilityState state, CasterMoments context) {
+        if (state.isFired() || !context.came(trigger.moment())) {
+            return false;
+        }
+        state.markFired();
+        return true;
     }
 
     private static boolean firePeriodic(PeriodicTrigger trigger, AbilityState state, CasterStanding context) {

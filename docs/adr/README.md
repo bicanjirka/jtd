@@ -109,8 +109,8 @@ Records in force (a record's own status line says whether a later one amends it)
 | [0044](0044-a-lane-changes-by-handing-out-courses.md) | A lane changes in play by handing out courses |
 | [0045](0045-a-bosss-turn-holds-the-loop.md) | A boss's turn holds the loop on the wall clock |
 | [0046](0046-a-bosss-draw-answers-its-height.md) | A boss's draw answers its own height |
-| [0047](0047-a-bosss-cast-may-hold-the-loop-once.md) | A boss's cast may hold the loop, once a fight |
 | [0048](0048-a-lane-turned-over-is-a-fights-and-never-saved.md) | A lane turned over belongs to a fight and is never saved |
+| [0049](0049-an-event-of-a-fight-may-hold-the-loop.md) | An event of a fight may hold the loop |
 
 Superseded and retired (history; these statuses never change again):
 
@@ -126,3 +126,4 @@ Superseded and retired (history; these statuses never change again):
 | [0036](0036-the-nuke-light-is-kept-on-the-wall-clock.md) | A Nuke's light is kept on the wall clock by the board renderer | Retired: a deviation inside one class |
 | [0037](0037-paint-is-timed-by-family.md) | Paint is timed by family in the performance harness | Retired: a dev tool's option |
 | [0041](0041-the-players-settings-are-a-properties-file.md) | The player's settings are a properties file beside the saves | Retired: one class's reason |
+| [0047](0047-a-bosss-cast-may-hold-the-loop-once.md) | A boss's cast may hold the loop, once a fight | Superseded by 0049 |

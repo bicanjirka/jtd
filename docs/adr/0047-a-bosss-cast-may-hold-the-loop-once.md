@@ -1,6 +1,6 @@
 # 0047. A boss's cast may hold the loop, once a fight
 
-- Status: Accepted
+- Status: Superseded by 0049
 - Date: 2026-12-11
 - Amends: [0045](0045-a-bosss-turn-holds-the-loop.md)
 

@@ -39,6 +39,8 @@ record MobTick(DefinedEnemyMob mob, GameWorld world) {
         if (now) {
             this.mob.abilities().evaluateDeath(this.mob, this.world, gameTime);
             this.mob.trace().end(this.mob.fate() == EnemyInspection.Fate.LEAKED ? "leaked" : "killed");
+        } else {
+            this.mob.mechanics().lies(this.mob, this.world, gameTime);
         }
     }
 

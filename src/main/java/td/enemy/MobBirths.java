@@ -65,7 +65,15 @@ final class MobBirths {
     }
 
     private static void squad(DefinedEnemyMob caster, SquadAction squad, GameWorld world) {
-        List<DefinedEnemyMob> bodies = AbilitySpawnFactory.squad(world, caster, squad);
+        welcome(caster, AbilitySpawnFactory.squad(world, caster, squad), world);
+    }
+
+    /** {@code squad} called by {@code caster} at {@code place}, as a rule of its fight calls it. */
+    static void squad(DefinedEnemyMob caster, SquadAction squad, SquadPlace place, GameWorld world) {
+        welcome(caster, AbilitySpawnFactory.squad(world, caster, squad, place), world);
+    }
+
+    private static void welcome(DefinedEnemyMob caster, List<DefinedEnemyMob> bodies, GameWorld world) {
         bodies.forEach(world.enemies()::addBorn);
         passObservationOn(caster, bodies, false, world);
     }

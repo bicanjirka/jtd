@@ -9,8 +9,9 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * The standstill a boss's fight makes of the game once as a later phase begins, and perhaps as it ends: no tick runs while it lasts, so the boss
- * breaks out of the phase before in front of everyone. It says what the game stands still for and how far through that
+ * The standstill a boss's fight makes of the game as a later phase begins, perhaps as it ends, and at an event of its
+ * fight: no tick runs while it lasts, so the boss breaks out of the phase before, or does what it does, in front of
+ * everyone. It says what the game stands still for and how far through that
  * it is; how long that takes is up to whoever {@link #reach}es on through it. A simulation with no one watching never
  * stands still.
  */
@@ -30,8 +31,14 @@ public final class PhaseTurn {
     public enum Occasion {
         PHASE_BEGAN,
         FIGHT_ENDED,
-        /** A boss turned time back for the first time in its fight. */
-        TIME_TURNED
+        /** A boss turned time back far, as it came to its stand. */
+        TIME_TURNED,
+        /** A boss turned time back far once more, and turned its glass over. */
+        GLASS_TURNED,
+        /** A boss broke through a wall. */
+        WALL_BROKEN,
+        /** A boss threw the last of itself as it died. */
+        LAST_THROW
     }
 
     private enum State {

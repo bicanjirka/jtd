@@ -12,8 +12,12 @@ public final class TurnLengths {
     /** How long it stands still for {@code occasion}. */
     public static double seconds(PhaseTurn.Occasion occasion) {
         return switch (occasion) {
+            case WALL_BROKEN -> MomentLength.SLOW.seconds();
+            case LAST_THROW -> 1.5 * MomentLength.SLOW.seconds();
             case PHASE_BEGAN -> 2 * MomentLength.SLOW.seconds();
-            case FIGHT_ENDED, TIME_TURNED -> 3 * MomentLength.SLOW.seconds();
+            case TIME_TURNED -> 2.5 * MomentLength.SLOW.seconds();
+            case FIGHT_ENDED -> 3 * MomentLength.SLOW.seconds();
+            case GLASS_TURNED -> 4 * MomentLength.SLOW.seconds();
         };
     }
 

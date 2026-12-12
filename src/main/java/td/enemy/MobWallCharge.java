@@ -63,7 +63,7 @@ public final class MobWallCharge implements MobMechanic {
             this.hurt = 0;
         }
         this.share = this.run.map(run -> (float) Math.clamp((at - run.from()) / (run.wall() - run.from()), 0.0, 1.0)).orElse(0f);
-        mob.stats().spurred(this.run.isPresent());
+        mob.stats().spurred(this.run.isPresent() ? 1 : 0);
     }
 
     @Override

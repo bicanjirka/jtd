@@ -33,6 +33,12 @@ final class MobMechanics {
         }
     }
 
+    void lies(DefinedEnemyMob mob, GameWorld world, int gameTime) {
+        for (MobMechanic mechanic : this.all) {
+            mechanic.lies(mob, world, gameTime);
+        }
+    }
+
     void hurtBy(DefinedEnemyMob mob, AttackOrigin attacker, int units) {
         for (MobMechanic mechanic : this.all) {
             mechanic.hurtBy(mob, attacker, units);

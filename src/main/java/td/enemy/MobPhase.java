@@ -40,10 +40,10 @@ public final class MobPhase {
     private boolean fellStill;
     /** It has come to the phase the game stands still for, which it has yet to. */
     private boolean owesTurn;
-    /** What the game stood still by as it first turned time back in its fight. */
-    private Optional<PhaseTurn> timeTurn = Optional.empty();
-    private int timeTurnBegun;
-    private int timeTurnedAt;
+    /** What the game stood still by for the last event of its fight that held it. */
+    private Optional<PhaseTurn> eventTurn = Optional.empty();
+    private int eventTurnBegun;
+    private int eventAt;
     private Optional<PhaseTurn> turning = Optional.empty();
 
     /** @param bornInto the phase of the fight it is born into, 0 if the fight begins with it */
@@ -86,23 +86,24 @@ public final class MobPhase {
         }
     }
 
-    /** It turned time back at {@code gameTime}: the game stands still by {@code turn} the first time it does in its fight. */
-    void turnedTime(PhaseTurn turn, int gameTime) {
-        if (this.timeTurn.isEmpty()) {
-            turn.begin(this, PhaseTurn.Occasion.TIME_TURNED);
-            this.timeTurn = Optional.of(turn);
-            this.timeTurnBegun = turn.begun();
-            this.timeTurnedAt = gameTime;
-        }
+    /**
+     * Something its fight does at {@code gameTime} holds the game still by {@code turn} for {@code occasion}, each time
+     * this is called: whoever calls it decides how often.
+     */
+    void holdsStill(PhaseTurn turn, PhaseTurn.Occasion occasion, int gameTime) {
+        turn.begin(this, occasion);
+        this.eventTurn = Optional.of(turn);
+        this.eventTurnBegun = turn.begun();
+        this.eventAt = gameTime;
     }
 
     /**
-     * How far the game is through standing still for the time it turned back at {@code gameTime}, 0 to 1; empty if it
-     * did not stand still for that one, 1 once through.
+     * How far the game is through standing still for what its fight did at {@code gameTime}, 0 to 1; empty if nothing it
+     * did then held the game, 1 once through.
      */
     public Optional<Float> stillFor(int gameTime) {
-        return this.timeTurn.filter(_ -> this.timeTurnedAt == gameTime)
-                .map(turn -> turn.isOn() && turn.begun() == this.timeTurnBegun ? turn.share() : 1f);
+        return this.eventTurn.filter(_ -> this.eventAt == gameTime)
+                .map(turn -> turn.isOn() && turn.begun() == this.eventTurnBegun ? turn.share() : 1f);
     }
 
     /** Whether the game stood still, or does, as its fight ended with it. */

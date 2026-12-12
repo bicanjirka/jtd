@@ -6,6 +6,7 @@ import td.damage.Damage;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Vec2;
+import td.util.TickRate;
 import td.world.GameWorld;
 
 import java.util.Arrays;
@@ -18,13 +19,18 @@ class TurnBackTimeTest {
 
     private static final int WINDOW = 20;
     private static final int TURN = 3 * WINDOW;
+    private static final int REMEMBERED_SECONDS = 15;
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
 
     /** Listed after the enemies of the test, so each has walked as far as the keeper on the tick it turns time. */
     private DefinedEnemyMob keeper() {
+        return this.keeper(WINDOW, TURN);
+    }
+
+    private DefinedEnemyMob keeper(int window, int turn) {
         return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("keeper").withAbilities(List.of(
-                new Ability(AbilityTerm.TURN_BACK_TIME, new PeriodicTrigger(TURN), new TurnBackTimeAction(WINDOW)))), Rank.BOSS);
+                new Ability(AbilityTerm.TURN_BACK_TIME, new PeriodicTrigger(turn), new TurnBackTimeAction(window)))), Rank.BOSS);
     }
 
     private DefinedEnemyMob walker() {
@@ -175,17 +181,26 @@ class TurnBackTimeTest {
     }
 
     @Test
-    void onlyTheFirstTurnOfAFightStandsTheGameStill() {
-        this.walker();
-        this.keeper();
-        EnemyFixtures.tickEnemies(this.world, 1, TURN);
-        int first = this.world.phaseTurn().begun();
-        this.world.phaseTurn().end();
+    void aTurnOfFifteenSecondsRaisesOneKilledJustInsideItWithTheHealthItHadAsItBeganAndNoneKilledBefore() {
+        int window = Math.round(REMEMBERED_SECONDS * TickRate.TICKS_PER_SECOND);
+        int turn = window + 2 * WINDOW;
+        DefinedEnemyMob inside = this.walker();
+        DefinedEnemyMob before = this.walker();
+        DefinedEnemyMob keeper = this.keeper(window, turn);
+        int full = inside.getHealth();
+        EnemyFixtures.tickEnemies(this.world, 1, turn - window - WINDOW / 2);
+        inside.doDamage(Damage.physical(full / 4));
+        EnemyFixtures.tickEnemies(this.world, turn - window - WINDOW / 2 + 1, turn - window - WINDOW / 4);
+        before.doDamage(Damage.physical(before.getHealth()));
+        EnemyFixtures.tickEnemies(this.world, turn - window - WINDOW / 4 + 1, turn - window + WINDOW);
+        inside.doDamage(Damage.physical(full));
 
-        EnemyFixtures.tickEnemies(this.world, TURN + 1, 2 * TURN);
+        EnemyFixtures.tickEnemies(this.world, turn - window + WINDOW + 1, turn);
 
-        assertThat(first).isEqualTo(1);
-        assertThat(this.world.phaseTurn().begun()).isEqualTo(1);
+        assertThat(this.risen(inside, before, keeper)).singleElement().satisfies(body -> {
+            assertThat(body.definition()).isEqualTo(inside.definition());
+            assertThat(body.getHealth()).isEqualTo(full - full / 4);
+        });
     }
 
     @Test

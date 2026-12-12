@@ -27,6 +27,7 @@ import java.util.Set;
 public final class MobStats implements StatView {
 
     private static final StatModifier STANDING_STILL = StatModifier.setTo(0f);
+    private static final float NO_PACE = Float.MAX_VALUE;
 
     private final BaseStats<EnemyStat> base;
     private final List<Trait> traits;
@@ -41,8 +42,10 @@ public final class MobStats implements StatView {
     private int alliesOnBoard;
     private int critsSurvived;
     private int calledFallen;
-    private boolean spurred;
+    private int spurredTicks;
     private boolean held;
+    private float pace = NO_PACE;
+    private float taking = 1f;
     private Farmed farmed = Farmed.nothing();
     /** The tick of its life from which a crit counts towards what it farmed again. */
     private int critCountsFrom;
@@ -116,7 +119,7 @@ public final class MobStats implements StatView {
 
     private TraitContext traitContext(Set<EffectKind> kinds) {
         return new TraitContext(this.health.fraction(), this.alliesNearby, this.alliesOnBoard, this.critsSurvived, this.phase.reached(),
-                kinds, this.farmed, this.calledFallen, this.health.lowest(), this.spurred);
+                kinds, this.farmed, this.calledFallen, this.health.lowest(), this.spurredTicks);
     }
 
     /** Once per live tick of {@code self}: whatever its traits read of it that takes work to gather. */
@@ -128,10 +131,32 @@ public final class MobStats implements StatView {
         this.farm((float) (self.motion().walked(1) / self.cellSize()));
     }
 
-    /** Whether a rule of its fight drives it on now; a change re-derives the stats that follow it. */
-    void spurred(boolean now) {
-        if (now != this.spurred) {
-            this.spurred = now;
+    /**
+     * For how many ticks a rule of its fight has driven it on now, 0 for none; a change re-derives the stats that follow
+     * it, so a count that grows does each tick.
+     */
+    void spurred(int ticks) {
+        if (ticks != this.spurredTicks) {
+            this.spurredTicks = ticks;
+            this.sheet.invalidate();
+        }
+    }
+
+    /**
+     * A rule of its fight lets it walk no faster than {@code cap} now; {@link Float#MAX_VALUE} for none. Its own speed
+     * stays its stat: whatever slows or stops it still does, under the cap.
+     */
+    void paced(float cap) {
+        this.pace = cap;
+    }
+
+    /**
+     * A rule of its fight lets only {@code share} of every hit through now, 1 for none: of damage over time as much as
+     * of a hit, since that is taken by its type before it is taken as periodic.
+     */
+    void taking(float share) {
+        if (share != this.taking) {
+            this.taking = share;
             this.sheet.invalidate();
         }
     }
@@ -204,7 +229,7 @@ public final class MobStats implements StatView {
     }
 
     float speed() {
-        return this.sheet.value(EnemyStat.MOVE_SPEED);
+        return Math.min(this.sheet.value(EnemyStat.MOVE_SPEED), this.pace);
     }
 
     /**
@@ -229,6 +254,11 @@ public final class MobStats implements StatView {
         this.effects.contributeTo(accumulator);
         if (this.casting.isFocused() || this.held) {
             accumulator.add(EnemyStat.MOVE_SPEED, STANDING_STILL);
+        }
+        if (this.taking != 1f) {
+            StatModifier share = StatModifier.times(this.taking);
+            accumulator.add(EnemyStat.PHYSICAL_DAMAGE_TAKEN, share);
+            accumulator.add(EnemyStat.MAGIC_DAMAGE_TAKEN, share);
         }
     }
 }

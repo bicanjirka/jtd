@@ -118,6 +118,11 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
+    public boolean came(Moment moment) {
+        return this.justNow.contains(moment);
+    }
+
+    @Override
     public OptionalInt brokenShieldPhase() {
         return OptionalInt.empty();
     }

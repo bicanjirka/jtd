@@ -1,7 +1,7 @@
 # Feature Request: Champion Rank and Type Bosses
 
 **Status:** built: the Champion rank (2026-12-09, its balance run accepted) and all thirteen type bosses (2026-12-11).
-The finales of the level bosses are built too (2026-12-12). Open: no level sends a type boss, and most bosses are not
+The finales of the level bosses are built too (2026-12-12); five of them are lifted in "The finales lifted", not yet built. Open: no level sends a type boss, and most bosses are not
 yet played or measured (`TODO.md`, "Enemy features"). What each boss does now is in `docs/CONTENT.md`; this holds what was asked for and decided. Where the two
 differ, the ✅ here is what the owner wants.
 
@@ -722,7 +722,8 @@ killed it as soon or sooner, the money left unspent. Not measured: whether a pla
 
 ### The finales (2026-12-11)
 
-✅ The bosses that belong to one level come after the thirteen, the Minotaur first. Three rules:
+✅ The bosses that belong to one level come after the thirteen, the Minotaur first. "The finales lifted", below,
+overrides this section where they differ. Three rules:
 
 1. **Decided at places the player can point to** before the round starts, never at a health mark wherever it stands.
 2. **The level speaks first and last,** in its own motif: a sign from round one, and something left changed after the kill.
@@ -782,6 +783,101 @@ killed it as soon or sooner, the money left unspent. Not measured: whether a pla
   will rise lights up, the lanes' crossing nearest to where it fell (2026-12-11); it rises there, on its own lane.
   The kill clears the weather.
 - **The Monolith:** the cracks along its lane light cell by cell as it nears the tear, and its stones stay in its mouth.
+
+### The finales lifted (2026-12-12)
+
+✅ The requester played every finale. The twins and the Monolith stay as they are. The other five never reached the
+type bosses' mark, in their fights or their looks, and are lifted here. A designer's review checked the round; every
+answer below is the requester's. Where this section and "The finales" above differ, this section holds.
+
+**Every finale** gets a visualist's pass to the type bosses' mark (the Caldera's), not by size: lore, threat, damage
+that feels good, phases and the kill.
+
+**The Keeper of Hours**
+
+- **Speed 0.32.** Its lane is short.
+- **The regular Rewind** stays: every 10 s, 3 s back, broken by a freeze, a daze or a silence, kept to the Keeper by a
+  Beacon's Daylight. **It never stops the game**, the first one included.
+- **Phase 1** (down to half its health) is as today: it calls Timekeepers, and the player clears the board.
+- **Past half its health it walks on**, in the next phase's look, to the next of the four places where its lane meets
+  another. All four are marked on the ground from round one. From the half mark it takes half damage, hits and damage
+  over time alike, and its health stops at a third until it has stood. The Swarm at half its health is gone: the
+  stasis's horde replaces it.
+- **At its stand, a long Rewind:** 15 s back, the game still for about 3 s while the board runs backwards. It
+  gives the Keeper only its health, never its place, and never above the mark of the phase it reached.
+- **Phase 2 is a stasis** from half its health to a third. It stands, takes half damage, and keeps casting its regular
+  Rewinds, which pull its horde back on the short lane. **The horde comes with the phase, never as a cast:** a freeze, a
+  daze or a silence can't stop it, and it grows with each wave, so a defence that can't break the stasis loses it in
+  the end. A Timekeeper beside the standing Keeper turns the Keeper's health back too: a kill target with a payoff.
+- **At a third, the second long Rewind:** 15 s back, the game still for about 5 s, full of looks: every body slides back
+  along its trail into the glass, the killed rise from sand on the way, and the glass tips. The glass turns, and the
+  horde pours out the other way.
+- **Phase 3:** it walks again, the lanes turned, and calls its packs from what were the exits, as today.
+- **Neither long Rewind is a cast.** Nothing breaks it, and Daylight doesn't keep it to the Keeper. Held as its phase
+  begins, it waits until the Keeper is free.
+- **At its death** what it called turns to sand. The lanes stay turned until the board is clear.
+- **Its bulbs are its phase bar:** the upper bulb full while it walks, the sand falling through the stasis, the glass
+  turned over in phase 3.
+- **Two texts were false and are fixed:** "itself too" (it gets back only its health), and that its Timekeepers turn it
+  back further (only beside it in the stasis, now).
+- The engine remembers 15 s, not 10. Dead bodies must stay listed that long to rise.
+
+**The Minotaur**
+
+- **Its Oxhide** is a shield of 4% of its health at the start of **every charge**, 6% after the first Bloodlust and 8%
+  after the second. While it holds, nothing dazes the Minotaur.
+- **It can't be dazed unless it charges.** The stop by damage is gone. Break the hide, then a Daze mid-charge stops the
+  charge for a full 3 s whatever its tenacity; after that it can't be dazed again.
+- **Breaking the hide makes it stumble:** the charge drops back to its walk and builds again. Damage buys time; only a
+  Daze saves the wall.
+- **The charge grows with time:** about its walking speed again every second, up to four times its walk. A 5-cell run
+  takes about 3.6 s. Slows don't touch a charge.
+- **A stopped charge** leaves that wall standing for good.
+- **Each wall it breaks** stops the game for about 1 s, with a bigger break, and the impact dazes it: about 2 s
+  standing, a window to punish it. The daze is its own, so it holds while the Minotaur can't otherwise be dazed.
+- **A fourth crack** at the end of column 2's straight, on today's path. If play still shows too few charges, a new
+  path is drawn, rendered first.
+- **The charge shows on the wall:** the crack glows from the first step, brighter as the speed grows, dust falling from
+  it, with a faint trace along the straight. The red line goes.
+- **Its death is a look:** the walls sink away and the path's thread is left glowing. The lane stays, so the company
+  walks on and every saved wall keeps its worth.
+
+**Talos**
+
+- **Its body is twice today's health**; its first shell is all of it and each later shell half of it, as shares, so the
+  fight's total stays and boss power moves it whole.
+- **Its death,** in a pause under 2 s: the nail comes out, the vein drains, and with its last move it throws its bronze
+  shell over the maze onto the nearest cracked wall, which falls. It cools where it knelt; the Minotaur steps over it.
+  The ichor track goes.
+- **Its vein** is a seam of light under the bronze, draining from neck to ankle as its health falls. Its look is
+  otherwise polished, not remade: it fits the maze between the walls.
+
+**The Warden**
+
+- **Its seal is one ability**, said once.
+- **Four Veteran Brood Nurses attend her:** each marches from the start at its own pace until it reaches her, then
+  walks at hers behind her; at most four alive, a dead one replaced. The four in her round's script go. None come in
+  her frenzy. At her death her Nurses stand dazed.
+- **The feed takes the seal's time:** during a seal each Nurse near her is tied to the amber by a cord and feeds its 4%
+  over the seal. Killing it cuts off the rest. The 10 s have two targets: the shell and the cords.
+- **The shell takes a quarter of all damage while whole.** Nothing pierces it. Broken, it leaves her bare to the end.
+- **The egg's crack** is drawn again.
+
+**The Iron Colossus**
+
+- **It stops at all three crossings,** 8 s each.
+- **Each squad has its own course; the lanes never change:** at the first crossing five Soldier runners come from the
+  top of the rush lane and run down through the door; at the second, six Veterans burst from the door, three up and
+  three down, plated at once; at the third, five Veterans come up from the bottom and run up through the door. Turning
+  lanes stays the Keeper's.
+- **Before each stop** a line of heat runs from the crossing to the exit the squad will run for, and that exit glows.
+  It replaces the glyphs on the ground. The three crossings show scorched plates from round one.
+- **The Molten Core** is more fiery, and it bleeds: for each seventh of its health lost it drops a swarm of three Embers
+  behind it, one cell apart, 21 in all. None comes out ahead of it.
+
+**Boss power:** every new share (the hide, the shells, the squads) scales with it; the times (a charge, a seal, a stand)
+don't. Past some power a fight's answer stops working; find that ceiling when a boss is placed, as the floor in "Boss
+power".
 
 ### The board's mood
 

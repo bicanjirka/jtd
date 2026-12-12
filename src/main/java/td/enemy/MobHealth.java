@@ -22,6 +22,8 @@ final class MobHealth {
     private int current;
     private int lowest;
     private int ceiling;
+    /** What no hit and no loss takes it under while a rule of its fight holds it there; 0 for none. */
+    private int floor;
     // By type in fields of their own: a landed hit makes no record.
     private long physicalTaken;
     private long magicTaken;
@@ -34,6 +36,11 @@ final class MobHealth {
         this.current = units;
         this.lowest = units;
         this.ceiling = units;
+    }
+
+    /** No hit or loss takes it under {@code units} until this is called again; 0 lets it go. */
+    void holdAbove(int units) {
+        this.floor = units;
     }
 
     /** No heal raises it above {@code share} of its full health any more. */
@@ -71,9 +78,12 @@ final class MobHealth {
         return this.current <= 0;
     }
 
-    /** Takes {@code hit} off health, capped at what is left so overkill is not counted as taken. */
+    /**
+     * Takes {@code hit} off health, capped at what is left above its floor, so neither overkill nor what the floor held
+     * back is counted as taken.
+     */
     Damage lose(Damage hit) {
-        Damage landed = hit.cappedAt(this.current);
+        Damage landed = hit.cappedAt(Math.max(0, this.current - this.floor));
         this.current -= landed.amount();
         this.lowest = Math.min(this.lowest, this.current);
         switch (landed.type()) {
@@ -143,9 +153,9 @@ final class MobHealth {
         return this.history[index % this.history.length];
     }
 
-    /** Takes {@code units} off health with no hit behind it, never below nothing. */
+    /** Takes {@code units} off health with no hit behind it, never below nothing or its floor. */
     private void decay(int units) {
-        this.current = Math.max(0, this.current - units);
+        this.current = Math.max(Math.min(this.current, this.floor), this.current - units);
         this.lowest = Math.min(this.lowest, this.current);
     }
 

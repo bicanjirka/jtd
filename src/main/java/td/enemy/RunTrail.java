@@ -37,7 +37,7 @@ public final class RunTrail implements MobMechanic {
     @Override
     public void follow(DefinedEnemyMob mob, GameWorld world, int gameTime) {
         this.follow(mob.motion().piece(), mob.motion().walkedInPiece() / mob.cellSize(), mob.stats().live().hinderTheWalk());
-        mob.stats().spurred(this.onIt);
+        mob.stats().spurred(this.onIt ? 1 : 0);
     }
 
     /** It is {@code cells} into lap {@code now}, {@code held} or not. */

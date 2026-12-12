@@ -12,6 +12,13 @@ public interface MobMechanic {
     default void follow(DefinedEnemyMob mob, GameWorld world, int gameTime) {
     }
 
+    /**
+     * Once per tick {@code mob} lies dead and still listed, from the tick after the one that showed it died: for what its
+     * rule does once a standstill at its death is over.
+     */
+    default void lies(DefinedEnemyMob mob, GameWorld world, int gameTime) {
+    }
+
     /** {@code attacker} took {@code units} off {@code mob} or its shield. */
     default void hurtBy(DefinedEnemyMob mob, AttackOrigin attacker, int units) {
     }

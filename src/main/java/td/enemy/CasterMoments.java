@@ -16,6 +16,9 @@ public interface CasterMoments {
     /** {@code moment} is first observed. */
     boolean just(Moment moment);
 
+    /** {@code moment} has come to it, on this tick or before. */
+    boolean came(Moment moment);
+
     /**
      * Once a hit that broke its shield is first observed, the phase of its fight in which the first of the shields that
      * stood there together went on; empty otherwise, and once those of that phase have broken before.

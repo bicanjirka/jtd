@@ -43,6 +43,7 @@ final class TriggerText {
             case ShieldBrokenTrigger broken -> TermText.format("each time hits, or {} as it goes up, break a {} raised in phase "
                     + TermNumbers.number(broken.phase() + 1), EffectKind.BACKLASH, EffectKind.SHIELD);
             case MomentTrigger moment -> TermText.of(moment.told());
+            case MomentCameTrigger came -> TermText.of(came.told());
         };
     }
 

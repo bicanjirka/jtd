@@ -1,6 +1,8 @@
 package td.enemy;
 
 import td.enemy.MobMoments.Moment;
+import td.path.ArcLengthPath;
+import td.path.Lane;
 import td.path.Vec2;
 import td.world.GameWorld;
 
@@ -122,20 +124,28 @@ final class AbilitySpawnFactory {
 
     /**
      * The bodies of {@code squad}, one behind another from where its caster's lane begins, or from where on the lane its
-     * mechanic names it says; a body that takes no share of its caster's health has its kind's, as a wave's would.
+     * mechanic names it says.
      */
     static List<DefinedEnemyMob> squad(GameWorld world, DefinedEnemyMob caster, SquadAction squad) {
+        Optional<SquadLane> named = caster.mechanics().find(SquadLane.class);
+        return squad(world, caster, squad, SquadPlace.along(named.map(SquadLane::squadLane).orElse(caster.pathIndex()),
+                named.map(SquadLane::squadFrom).orElse(0.0)));
+    }
+
+    /**
+     * The bodies of {@code squad}, one behind another from {@code place}, with its lane or against it; a body that takes
+     * no share of its caster's health has its kind's, as a wave's would.
+     */
+    static List<DefinedEnemyMob> squad(GameWorld world, DefinedEnemyMob caster, SquadAction squad, SquadPlace place) {
         Breed breed = Breed.of(world, caster, squad.definitionId(), squad.rank());
         Optional<Integer> shared = squad.healthShare().map(share -> Math.max(1, Math.round(caster.getMaxHealthPoints() * share)));
         int health = shared.orElse(breed.definition().baseHealth());
         float slot = SQUAD_SLOTS * SpawnParameters.DEFAULT_DELAY_TICKS_PER_SLOT / breed.definition().baseSpeed();
-        Optional<SquadLane> named = caster.mechanics().find(SquadLane.class);
-        int lane = named.map(SquadLane::squadLane).orElse(caster.pathIndex());
-        double from = named.map(SquadLane::squadFrom).orElse(0.0);
         return IntStream.range(0, squad.members())
-                .mapToObj(i -> SpawnParameters.afterTicks(squad.warnedTicks() + i * slot, health, 0, 1f, 1f, new Vec2(0, 0), lane))
+                .mapToObj(i -> SpawnParameters.afterTicks(squad.warnedTicks() + i * slot, health, 0, 1f, 1f, new Vec2(0, 0),
+                        place.lane()))
                 .map(spawn -> shared.map(spawn::withFinalHealth).orElse(spawn).calledBy(caster.id()))
-                .map(spawn -> breed.bornAt(world, spawn, from))
+                .map(spawn -> breed.bornAt(world, spawn, place))
                 .toList();
     }
 
@@ -229,10 +239,20 @@ final class AbilitySpawnFactory {
             return new DefinedEnemyMob(this.definition, world, spawn, this.rank);
         }
 
-        /** One born {@code distance} along its lane. */
-        private DefinedEnemyMob bornAt(GameWorld world, SpawnParameters spawn, double distance) {
+        /**
+         * One born at {@code place}: against its lane, it walks the lane turned over from there, which the lane itself
+         * does not.
+         */
+        private DefinedEnemyMob bornAt(GameWorld world, SpawnParameters spawn, SquadPlace place) {
             DefinedEnemyMob body = this.born(world, spawn);
-            body.jumpToDistance(distance);
+            if (place.againstLane()) {
+                Lane against = world.level().laneAt(place.lane()).turned();
+                double length = against.course().map(ArcLengthPath::totalLength).orElse(0.0);
+                body.motion().enterBy(against);
+                body.jumpToDistance(Math.clamp(length - place.from(), 0.0, length));
+            } else {
+                body.jumpToDistance(place.from());
+            }
             return body;
         }
     }

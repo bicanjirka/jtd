@@ -16,12 +16,12 @@ import java.util.Set;
  * @param farmed        what it gathered over its walk; {@link Farmed#nothing()} unless a trait reads it
  * @param calledFallen  how many of the bodies it called were killed; counted on the same terms as its allies
  * @param healthLowest  the lowest share of its full health it has been down to, which no heal raises
- * @param spurred       whether a rule of its fight drives it on where it stands now: the line its last lap left lies
- *                      there, or it charges; only for a mob with such a rule
+ * @param spurredTicks  for how many ticks a rule of its fight has driven it on, 0 while none does: the line its last
+ *                      lap left lies where it stands, or it charges; only for a mob with such a rule
  */
 public record TraitContext(float healthFraction, int alliesNearby, int alliesOnBoard, int critsSurvived,
                            int phase, Set<EffectKind> effects, Farmed farmed, int calledFallen, float healthLowest,
-                           boolean spurred) {
+                           int spurredTicks) {
 
     /** How far an ally may stand and still count as near. */
     public static final float ALLY_REACH_CELLS = 1.5f;
@@ -34,6 +34,11 @@ public record TraitContext(float healthFraction, int alliesNearby, int alliesOnB
     /** In its first phase, and no effect on it. */
     public TraitContext(float healthFraction, int alliesNearby, int alliesOnBoard, int critsSurvived) {
         this(healthFraction, alliesNearby, alliesOnBoard, critsSurvived, 0, Set.of(), Farmed.nothing(), 0,
-                healthFraction, false);
+                healthFraction, 0);
+    }
+
+    /** Whether a rule of its fight drives it on now. */
+    public boolean spurred() {
+        return this.spurredTicks > 0;
     }
 }

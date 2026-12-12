@@ -221,8 +221,8 @@ of its own:
   light returns when the boss falls.
 - **The standstill:** as its last phase begins the game stands still for 2.4 seconds, or once it is out of the ice if it
   is frozen then; the phases before begin while the game plays on. A fight may stand still at another phase instead, and
-  once more, for 3.6 seconds, as it ends. A boss that turns time back stands it still for 3.6 seconds the first time it
-  does in its fight; every later time plays on.
+  once more, for 3.6 seconds, as it ends. A fight may also stand still, briefly, for something its boss does; time
+  turned back on its own never stands it still.
 - **Time turned back:** every enemy on the board but another boss goes back to the health it had and to where it stood
   a few seconds before, held to the stretch of its lane it is on, so never off the board; the caster goes back only to
   its health and walks on from where it is. Those killed since stand again where they stood, with the health they had, keeping their rank and affixes. Those that stand again pay nothing

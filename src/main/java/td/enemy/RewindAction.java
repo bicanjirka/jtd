@@ -8,7 +8,7 @@ package td.enemy;
 public record RewindAction(int windowTicks, EffectTarget target) implements RestoringAction {
 
     /** The furthest back a rewind can reach: a mob remembers its health this far. */
-    public static final int LONGEST_TICKS = 200;
+    public static final int LONGEST_TICKS = 300;
 
     public RewindAction {
         if (windowTicks < 1 || windowTicks > LONGEST_TICKS) {

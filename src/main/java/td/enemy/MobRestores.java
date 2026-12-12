@@ -68,7 +68,7 @@ record MobRestores(DefinedEnemyMob caster, GameWorld world, int gameTime) {
 
     /**
      * Everything killed within the window that is no Boss and has not stood again before stands again, unless the caster
-     * stands in daylight; then the game stands still, the first time in the caster's fight.
+     * stands in daylight.
      */
     private void raiseTheFallen(TurnBackTimeAction turning) {
         if (this.caster.inDaylight()) {
@@ -82,7 +82,6 @@ record MobRestores(DefinedEnemyMob caster, GameWorld world, int gameTime) {
                 MobBirths.raise(this.caster, fallen, turning.windowTicks() - deadFor, this.world, this.gameTime);
             }
         }
-        this.caster.life().phase().turnedTime(this.world.phaseTurn(), this.gameTime);
     }
 
     private void restoreOthersWithin(RestoringAction restoring, float radius) {

@@ -29,7 +29,8 @@
 
 Each rung is for what the one before cannot say.
 
-- **A moment of the fight something answers** is a `Moment` whoever sees it records, and a factory of `MomentTrigger`.
+- **A moment of the fight something answers** is a `Moment` whoever sees it records, and a factory of `MomentTrigger`
+  (`MomentCameTrigger` where it comes once and must not be lost to a hold).
   A trigger that waits on more than a moment is a record of its own and what the compiler then asks for; what it is
   (its `Occasion`, whether it fires while held) it answers itself.
 - **A rule that remembers how the fight goes** is an `EnemyMechanic` the definition lists (`withMechanics`) and the

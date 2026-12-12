@@ -1,6 +1,6 @@
 # 0045. A boss's turn holds the loop on the wall clock
 
-- Status: Accepted; amended by 0047
+- Status: Accepted; amended by 0047, 0049
 - Date: 2026-12-11
 - Amends: [0019](0019-edt-commands-are-requests.md), [0027](0027-the-presentation-times-its-moments.md)
 
