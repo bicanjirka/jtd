@@ -21,6 +21,11 @@ public record SquadAction(String definitionId, Rank rank, int members, Optional<
         this(definitionId, rank, members, Optional.of(healthShare), warnedTicks);
     }
 
+    /** The same squad, of {@code count} bodies. */
+    public SquadAction withMembers(int count) {
+        return new SquadAction(this.definitionId, this.rank, count, this.healthShare, this.warnedTicks);
+    }
+
     /** {@code members} Elites, soon after the call. */
     public static SquadAction ofElites(String definitionId, int members, float healthShare) {
         return new SquadAction(definitionId, Rank.ELITE, members, healthShare, SOON_TICKS);

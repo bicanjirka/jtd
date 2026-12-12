@@ -9,6 +9,7 @@ import td.enemy.DefinedEnemyMob;
 import td.enemy.MobCrossingStops;
 import td.enemy.MobMoments;
 import td.enemy.MobPhase;
+import td.enemy.MobShedding;
 import td.enemy.PhaseTurn;
 import td.ui.paint.MomentLength;
 import td.ui.render.EnemyBarLook;
@@ -80,7 +81,7 @@ final class EnemyBarsFrameBuilder {
 
     private static EnemyBarsDraw.Bar healthBar(DefinedEnemyMob mob, float health, int gameTime) {
         EnemyBarsDraw.Bar bar = new EnemyBarsDraw.Bar(EnemyBarLook.HEALTH, health);
-        List<Float> ahead = mob.appearance().phase().marksAhead();
+        List<Float> ahead = withSheddingAhead(mob, mob.appearance().phase().marksAhead());
         EnemyBarsDraw.Bar notched = ahead.isEmpty() ? bar : bar.withNotches(ahead);
         OptionalDouble sealed = mob.appearance().phase().sealedAt();
         if (sealed.isEmpty()) {
@@ -88,6 +89,20 @@ final class EnemyBarsFrameBuilder {
         }
         float at = (float) sealed.getAsDouble();
         return notched.withSeal(new EnemyBarsDraw.Seal(at, sealPressed(mob, gameTime), health >= at - SEAL_NEAR));
+    }
+
+    /** {@code marks}, and for a body that sheds by parts of its health, the mark of each part it has yet to shed for. */
+    private static List<Float> withSheddingAhead(DefinedEnemyMob mob, List<Float> marks) {
+        Optional<MobShedding> shedding = mob.appearance().mechanic(MobShedding.class);
+        if (shedding.isEmpty()) {
+            return marks;
+        }
+        int parts = shedding.get().parts();
+        List<Float> ahead = new ArrayList<>(marks);
+        for (int part = parts - 1 - shedding.get().shed(); part >= 1; part--) {
+            ahead.add((float) part / parts);
+        }
+        return ahead;
     }
 
     /** How far the lock of the phase it shows has come down, in play or while the game stands still. */

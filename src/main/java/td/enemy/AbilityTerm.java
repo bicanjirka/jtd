@@ -43,6 +43,7 @@ public enum AbilityTerm implements Term {
     SIGNALS("Signals", "signals every enemy on the board with each of its lamps in turn"),
     SWARM("Swarm", "calls spawnlings once badly hurt"),
     BROOD("Brood", "bursts into broodlings when it dies"),
+    BLEED("Bleed", "sheds a swarm behind it for each part of its health it loses"),
     SPLIT("Split", "splits in two when it dies"),
     HATCH("Hatch", "hatches unless it is destroyed in time"),
     PUPATE("Pupate", "spins itself a cocoon after a while, unless it is killed first"),

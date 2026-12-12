@@ -18,10 +18,11 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /**
- * A straight lane 1000 long, crossed at 300 and at 700 by a second lane that dips under it: the stop is at 700, the
- * second crossing, and the second lane passes it 700 along its own way.
+ * A straight lane 1000 long, crossed at 300 and at 700 by a second lane 800 long that dips under it: the stop is at 700,
+ * the second crossing, and the second lane passes it 700 along its own way.
  */
 class CrossingStopRuleTest {
 
@@ -39,6 +40,8 @@ class CrossingStopRuleTest {
     private static final float FLOOR = 0.25f;
     private static final int LONG = 10_000;
     private static final int CROSSING_ON_SECOND_LANE = 200 + (SECOND - FIRST) + 100;
+    private static final int SECOND_LANE = 200 + (SECOND - FIRST) + 200;
+    private static final int LIVES = 100;
 
     private final GameWorld world = crossedLanes();
     private int time;
@@ -53,14 +56,62 @@ class CrossingStopRuleTest {
     }
 
     @Test
-    void itCallsItsSquadOntoTheLaneThatCrossesWhereItOpensJustBeforeTheCrossing() {
-        DefinedEnemyMob bearer = this.bearer(1);
+    void aSquadFromWhereTheCrossingLaneEndsRunsAgainstItThroughTheCrossingAndLeaksWhereItBegins() {
+        DefinedEnemyMob bearer = this.bearer(1, CrossingStopRule.From.END, 1);
+        this.tickUntil(() -> stand(bearer) instanceof MobCrossingStops.Stand.Open);
+        this.tickAll(1);
+        DefinedEnemyMob squaddie = this.bodiesOf("squaddie").getFirst();
+        double bornToGo = squaddie.distanceToExit();
 
-        this.tickUntil(() -> bearer.mechanics().find(MobCrossingStops.class).orElseThrow().stand() instanceof MobCrossingStops.Stand.Open);
+        this.tickUntil(() -> squaddie.fate() == EnemyInspection.Fate.LEAKED);
+
+        assertThat(bornToGo).isGreaterThan(SECOND_LANE - 2.0 * SPEED);
+        assertThat(squaddie.getX()).isEqualTo(FIRST, within(1.0));
+        assertThat(squaddie.getY()).isLessThan(SPEED + 1.0);
+    }
+
+    @Test
+    void aSquadFromWhereTheCrossingLaneBeginsRunsWithItThroughTheCrossing() {
+        DefinedEnemyMob bearer = this.bearer(1, CrossingStopRule.From.START, 1);
+
+        this.tickUntil(() -> stand(bearer) instanceof MobCrossingStops.Stand.Open);
+        this.tickAll(1);
+
+        assertThat(this.bodiesOf("squaddie")).singleElement()
+                .satisfies(squaddie -> assertThat(squaddie.distanceToExit()).isGreaterThan(SECOND_LANE - 2.0 * SPEED));
+    }
+
+    @Test
+    void aSquadOutOfTheDoorRunsHalfWithTheCrossingLaneAndHalfAgainstIt() {
+        DefinedEnemyMob bearer = this.bearer(1, CrossingStopRule.From.DOOR, 2);
+
+        this.tickUntil(() -> stand(bearer) instanceof MobCrossingStops.Stand.Open);
+        this.tickAll(1);
+
+        assertThat(this.bodiesOf("squaddie")).extracting(DefinedEnemyMob::distanceToExit).satisfiesExactlyInAnyOrder(
+                toGo -> assertThat(toGo).isBetween(SECOND_LANE - CROSSING_ON_SECOND_LANE - 2.0 * SPEED, (double) SECOND_LANE - CROSSING_ON_SECOND_LANE),
+                toGo -> assertThat(toGo).isBetween(CROSSING_ON_SECOND_LANE - 2.0 * SPEED, (double) CROSSING_ON_SECOND_LANE));
+    }
+
+    @Test
+    void whatComesOutOfTheDoorIsPlatedAtOnce() {
+        DefinedEnemyMob bearer = this.bearer(1, CrossingStopRule.From.DOOR, 2);
+
+        this.tickUntil(() -> stand(bearer) instanceof MobCrossingStops.Stand.Open);
         this.tickAll(2);
 
-        assertThat(this.bodiesOf("squaddie")).isNotEmpty().allMatch(squaddie -> squaddie.pathIndex() == 1)
-                .allMatch(squaddie -> squaddie.motion().distance() > 0 && squaddie.motion().distance() < CROSSING_ON_SECOND_LANE);
+        assertThat(this.bodiesOf("squaddie")).hasSize(2).allMatch(squaddie -> squaddie.hasEffect(EffectKind.SHIELD));
+    }
+
+    @Test
+    void aSilenceKeepsItsSquadNeitherAwayNorUnplatedButPlatesNone() {
+        DefinedEnemyMob bearer = this.bearer(1, CrossingStopRule.From.DOOR, 2);
+        bearer.applyEffect(Effect.silenced(LONG, DamageSink.none()));
+
+        this.tickUntil(() -> stand(bearer) instanceof MobCrossingStops.Stand.Open);
+        this.tickAll(2);
+
+        assertThat(this.bodiesOf("squaddie")).hasSize(2).noneMatch(squaddie -> squaddie.hasEffect(EffectKind.SHIELD));
     }
 
     @Test
@@ -198,19 +249,27 @@ class CrossingStopRuleTest {
         world.installLevel(LevelFixtures.lanes(CELL, new Path(List.of(new Vec2(0, 100), new Vec2(LENGTH, 100))),
                 new Path(List.of(new Vec2(FIRST, 0), new Vec2(FIRST, 200), new Vec2(SECOND, 200), new Vec2(SECOND, 0)))));
         world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("heir").withHealthAndPrice(HEIR_HEALTH, 5));
-        world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("squaddie"));
-        world.economy().startEconomy(0, 100);
+        world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("squaddie").withBaseSpeed(SPEED));
+        world.economy().startEconomy(0, LIVES);
         return world;
     }
 
-    /** One that stops from crossing {@code firstStop} on and gives way to an heir once below half its health. */
+    /** One that stops from crossing {@code firstStop} on, with no squad, and gives way to an heir once below half its health. */
     private DefinedEnemyMob bearer(int firstStop) {
-        CrossingStopRule rule = new CrossingStopRule(new CrossingStopRule.Stops(firstStop, STAND), 1, new CrossingStopRule.Plating(1f, SHIELD_SHARE), FLOOR);
+        return this.bearer(new CrossingStopRule.Stops(firstStop, STAND));
+    }
+
+    /** One that stops from crossing {@code firstStop} on, its first stop bringing {@code members} squaddies {@code from} there. */
+    private DefinedEnemyMob bearer(int firstStop, CrossingStopRule.From from, int members) {
+        return this.bearer(new CrossingStopRule.Stops(firstStop, STAND, List.of(
+                new CrossingStopRule.StopSquad(new SquadAction("squaddie", Rank.GRUNT, members, 0.1f, 0), from))));
+    }
+
+    private DefinedEnemyMob bearer(CrossingStopRule.Stops stops) {
+        CrossingStopRule rule = new CrossingStopRule(stops, 1, new CrossingStopRule.Plating(1f, SHIELD_SHARE), FLOOR);
         return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("bearer").withHealthAndPrice(HEALTH, PRICE).withBaseSpeed(SPEED)
                 .withMechanics(List.of(rule))
-                .withAbilities(List.of(
-                        new Ability(AbilityTerm.REINFORCE, MomentTrigger.opensAtStop(), new SquadAction("squaddie", Rank.GRUNT, 1, 0.1f, 0)),
-                        new Ability(AbilityTerm.REFORGE, new OnDeathTrigger(), new SpawnEnemiesAction("heir", 1, false))))
+                .withAbilities(List.of(new Ability(AbilityTerm.REFORGE, new OnDeathTrigger(), new SpawnEnemiesAction("heir", 1, false))))
                 .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm())));
     }
 

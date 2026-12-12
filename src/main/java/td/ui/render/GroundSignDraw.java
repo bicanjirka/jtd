@@ -19,7 +19,7 @@ public sealed interface GroundSignDraw {
     record Star(float x, float y, float reach, int seed) implements GroundSignDraw {
     }
 
-    /** Soot fanned out from ({@code x}, {@code y}) toward {@code facing} radians, {@code reach} long. */
+    /** A scorched plate set in the ground at ({@code x}, {@code y}), soot fanned from it both ways along {@code facing} radians, {@code reach} long. */
     record Soot(float x, float y, float reach, float facing, int seed) implements GroundSignDraw {
     }
 

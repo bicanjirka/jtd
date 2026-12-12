@@ -145,7 +145,7 @@ final class SignFrameBuilder {
         return false;
     }
 
-    /** Soot where every other lane cuts the boss's, past the first place one does, blown the way that lane runs. */
+    /** A scorched iron plate where every other lane cuts the boss's, soot fanned both ways along that lane. */
     private List<GroundSignDraw> soot() {
         ArcLengthPath boss = this.bossCourse();
         List<PathPose> cuts = new ArrayList<>();
@@ -164,7 +164,7 @@ final class SignFrameBuilder {
         }
         order.sort(Comparator.comparingDouble(alongs::get));
         List<GroundSignDraw> soot = new ArrayList<>();
-        for (int i = 1; i < order.size(); i++) {
+        for (int i = 0; i < order.size(); i++) {
             PathPose cut = cuts.get(order.get(i));
             soot.add(new GroundSignDraw.Soot((float) cut.position().x(), (float) cut.position().y(), SOOT_CELLS * this.cell,
                     (float) cut.facingRadians(), i));

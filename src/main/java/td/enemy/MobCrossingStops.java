@@ -4,12 +4,13 @@ import td.damage.AttackOrigin;
 import td.damage.DamageUnits;
 import td.effect.EffectKind;
 import td.effect.ShieldTemplate;
-import td.enemy.MobMoments.Moment;
+import td.path.ArcLengthPath;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 
@@ -18,13 +19,12 @@ import java.util.Set;
  * the body that takes its place, and who passed its open stop.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class MobCrossingStops implements HeirHealth, SquadLane {
-
-    /** How far before the crossing, in cells, its squad steps onto the crossing lane: soon enough to run through it open. */
-    private static final double SQUAD_LEAD_CELLS = 2;
+public final class MobCrossingStops implements HeirHealth {
 
     private final CrossingStopRule rule;
     private final List<CrossingStation> stations;
+    /** The course of the lane that crosses at each station, in the stations' order. */
+    private final List<ArcLengthPath> crossing;
     /** Who the shields of one stop come from. */
     private final AttackOrigin source = AttackOrigin.fresh();
     /** The ids of those its open stop shielded: membership only. */
@@ -32,16 +32,14 @@ public final class MobCrossingStops implements HeirHealth, SquadLane {
 
     private Stand stand = new Stand.Walking(0);
     private float carried;
-    private int squadLane;
-    private double squadFrom;
     private OptionalInt lastOpened = OptionalInt.empty();
     /** The tick it last stood open until. */
     private int shutAt = Integer.MIN_VALUE;
 
-    MobCrossingStops(CrossingStopRule rule, List<CrossingStation> stations, int pathIndex) {
+    MobCrossingStops(CrossingStopRule rule, List<CrossingStation> stations, List<ArcLengthPath> crossing) {
         this.rule = rule;
         this.stations = stations;
-        this.squadLane = pathIndex;
+        this.crossing = crossing;
     }
 
     /** Where it stands among the crossings of its lane: one value, moved on by pure steps. */
@@ -76,7 +74,7 @@ public final class MobCrossingStops implements HeirHealth, SquadLane {
             case Stand.Walking(int next) when emptied -> new Stand.Emptied(next);
             case Stand.Walking(int next) -> this.walkOn(next, at);
             case Stand.Waiting(int station) when emptied -> new Stand.Emptied(station);
-            case Stand.Waiting(int station) -> this.open(mob, station, gameTime);
+            case Stand.Waiting(int station) -> this.open(mob, world, station, gameTime);
             case Stand.Open(int station, int _) when emptied -> this.shutThen(gameTime, new Stand.Emptied(station));
             case Stand.Open(int station, int since) when gameTime - since >= this.rule.stops().standTicks() ->
                     this.shutThen(gameTime, new Stand.Walking(station + 1));
@@ -112,16 +110,14 @@ public final class MobCrossingStops implements HeirHealth, SquadLane {
         return this.rule.floorShare();
     }
 
-    /** The lane of the crossing it last opened at, its own before it has. */
-    @Override
-    public int squadLane() {
-        return this.squadLane;
+    /** What the stop at crossing {@code station} brings; empty where it brings nothing. */
+    public Optional<CrossingStopRule.StopSquad> planAt(int station) {
+        return this.rule.stops().planAt(station);
     }
 
-    /** Just before the crossing it last opened at, along the lane that crosses there. */
-    @Override
-    public double squadFrom() {
-        return this.squadFrom;
+    /** The course of the lane that crosses at {@code station}, as it runs forward. */
+    public ArcLengthPath crossingCourse(int station) {
+        return this.crossing.get(station);
     }
 
     /** Every crossing of its lane, the nearest its start first. */
@@ -170,15 +166,36 @@ public final class MobCrossingStops implements HeirHealth, SquadLane {
         return next >= this.rule.stops().first() ? new Stand.Waiting(next) : new Stand.Walking(next + 1);
     }
 
-    /** It opens at {@code station}, whatever holds or silences it: the crossing is spent, and what answers the opening comes on its next tick. */
-    private Stand open(DefinedEnemyMob mob, int station, int gameTime) {
+    /**
+     * It opens at {@code station}, whatever holds or silences it: the crossing is spent and its squad comes, those out of
+     * the door near enough to be plated as the stand goes on.
+     */
+    private Stand open(DefinedEnemyMob mob, GameWorld world, int station, int gameTime) {
         this.plated.clear();
         this.lastOpened = OptionalInt.of(station);
         CrossingStation at = this.stations.get(station);
-        this.squadLane = at.lane();
-        this.squadFrom = Math.max(0, at.laneDistance() - SQUAD_LEAD_CELLS * mob.cellSize());
-        mob.moments().markPending(Moment.STOP_OPENED);
+        this.planAt(station).ifPresent(plan -> callSquad(mob, world, plan, at));
         return new Stand.Open(station, gameTime);
+    }
+
+    /** {@code plan}'s squad on the lane crossing at {@code at}: from its start, from its end, or out of the door both ways. */
+    private static void callSquad(DefinedEnemyMob mob, GameWorld world, CrossingStopRule.StopSquad plan, CrossingStation at) {
+        SquadAction squad = plan.squad();
+        switch (plan.from()) {
+            case START -> MobBirths.squad(mob, squad, SquadPlace.along(at.lane(), 0), world);
+            case END -> MobBirths.squad(mob, squad, SquadPlace.against(at.lane(), laneLength(world, at.lane())), world);
+            case DOOR -> {
+                int down = (squad.members() + 1) / 2;
+                MobBirths.squad(mob, squad.withMembers(down), SquadPlace.along(at.lane(), at.laneDistance()), world);
+                if (squad.members() > down) {
+                    MobBirths.squad(mob, squad.withMembers(squad.members() - down), SquadPlace.against(at.lane(), at.laneDistance()), world);
+                }
+            }
+        }
+    }
+
+    private static double laneLength(GameWorld world, int lane) {
+        return world.level().laneAt(lane).course().map(ArcLengthPath::totalLength).orElse(0.0);
     }
 
     private Stand shutThen(int gameTime, Stand then) {

@@ -91,8 +91,17 @@ final class AbilityText {
         };
     }
 
+    /** Whether {@code action} sets off a mechanic that says itself on the sheet, so the ability need not. */
+    static boolean saidByItsMechanic(AbilityAction action) {
+        return switch (action) {
+            case MechanicAction set -> set.mechanic().entry().isPresent();
+            case ApplyEffectAction _, BirthAction _, LeaveZoneAction _, ShoveAlliesAction _, RestoringAction _, FreezeNearAction _,
+                 FellCalledAction _, SignalArm _ -> false;
+        };
+    }
+
     /** The enemies a mechanic brings, by name, so the sheet says what comes. */
-    private static String brought(List<String> ids, Words words) {
+    static String brought(List<String> ids, Words words) {
         return ids.isEmpty() ? "" : " (" + ids.stream().map(words.enemyName()).collect(Collectors.joining(", ")) + ")";
     }
 

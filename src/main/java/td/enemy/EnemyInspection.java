@@ -100,7 +100,9 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         AbilityText.Words words = new AbilityText.Words(id -> catalog.contains(id) ? catalog.get(id).displayName() : id,
                 definition.fight().mechanics().stream().flatMap(mechanic -> mechanic.squadsCome().stream()).findFirst()
                         .orElse(AbilityText.Words.LANE_START));
-        List<AbilityEntry> abilityEntries = Stream.concat(definition.fight().mechanics().stream().flatMap(mechanic -> mechanic.entry().stream()),
+        List<AbilityEntry> abilityEntries = Stream.concat(definition.fight().mechanics().stream()
+                        .flatMap(mechanic -> mechanic.entry().stream()
+                                .map(entry -> new AbilityEntry(entry.term(), entry.text().plus(AbilityText.brought(mechanic.brings(), words))))),
                 abilityEntries(definition, ownSlot, words).stream()).toList();
         List<AffixEntry> affixes = definition.affixes().stream()
                 .map(carried -> new AffixEntry(carried, traitEntries(mob, TraitId.of(carried.affix())::equals),
@@ -146,9 +148,11 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
                 .map(trait -> trait.worksIn(context) ? trait.entry() : trait.entry().asDormant()).toList();
     }
 
+    /** An ability that sets off a mechanic that says itself on the sheet is not said again. */
     private static List<AbilityEntry> abilityEntries(EnemyDefinition definition, Predicate<TraitId> slotsBy,
                                                      AbilityText.Words words) {
         return definition.abilitySlots().stream().filter(slot -> slotsBy.test(slot.id())).map(IdentifiedAbility::ability)
+                .filter(ability -> !AbilityText.saidByItsMechanic(ability.action()))
                 .map(ability -> new AbilityEntry(ability.term(), AbilityText.of(ability, words))).toList();
     }
 

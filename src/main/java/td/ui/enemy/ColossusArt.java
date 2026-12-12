@@ -6,6 +6,7 @@ import td.ui.paint.BossLooks;
 import td.ui.paint.Glows;
 import td.ui.render.ColossusBossDraw;
 import td.ui.render.ColossusDraw;
+import td.ui.render.ColossusHeatDraw;
 import td.ui.render.EnemyLook;
 import td.util.ThreadConfined;
 
@@ -20,8 +21,9 @@ import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 
 /**
- * Paints the Iron Colossus's fight: the ring on the crossing ahead, flat and of one weight; the wedge of its core's light
- * down the crossing lane; and the lower shell it leaves standing, cold iron whose seams cool from orange to dark.
+ * Paints the Iron Colossus's fight: the rim on the plate of the crossing ahead, flat and of one weight; the heat run
+ * toward the exit its squad will run for; the wedge of its core's light down the crossing lane; the lower shell it leaves
+ * standing, cold iron whose seams cool from orange to dark; and the slag its core drops behind it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class ColossusArt {
@@ -29,6 +31,7 @@ final class ColossusArt {
     private static final BossLook LOOK = BossLooks.of(EnemyLook.COLOSSUS);
     private static final BossLook CORE = BossLooks.of(EnemyLook.MOLTEN_CORE);
     private static final float RING_WIDTH = 0.055f;
+    private static final float HEAT_WIDTH = 0.14f;
     /** How wide the wedge spreads at its far end, beside its length. */
     private static final double WEDGE_SPREAD = 0.24;
 
@@ -42,8 +45,53 @@ final class ColossusArt {
                     case RING -> paintRing(g2, colossus, scale);
                     case WEDGE -> paintWedge(g2, colossus);
                     case SHELL -> paintShell(g2, colossus, scale);
+                    case SLAG -> paintSlag(g2, colossus);
                 }
             }
+            case ColossusHeatDraw heat -> paintHeat(g2, heat, scale);
+        }
+    }
+
+    /**
+     * Heat run along the lane from the crossing, as far as it has reached, brighter the nearer the stop: a wide furnace
+     * line with a white-hot thread in it, and once it reaches the exit, the exit glowing.
+     */
+    private static void paintHeat(Graphics2D g2, ColossusHeatDraw heat, int scale) {
+        double reach = heat.reach() * (heat.count() - 1);
+        int whole = (int) reach;
+        Path2D.Float line = new Path2D.Float();
+        line.moveTo(heat.xs()[0], heat.ys()[0]);
+        for (int i = 1; i <= whole && i < heat.count(); i++) {
+            line.lineTo(heat.xs()[i], heat.ys()[i]);
+        }
+        double part = reach - whole;
+        if (whole + 1 < heat.count() && part > 0) {
+            line.lineTo(heat.xs()[whole] + (heat.xs()[whole + 1] - heat.xs()[whole]) * part,
+                    heat.ys()[whole] + (heat.ys()[whole + 1] - heat.ys()[whole]) * part);
+        }
+        Stroke stroke = g2.getStroke();
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, HEAT_WIDTH * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setColor(EnemyEffects.faded(LOOK.light(false), 0.45 * heat.heat()));
+        g2.draw(line);
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, HEAT_WIDTH * 0.3f * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setColor(EnemyEffects.faded(LOOK.light(true), 0.6 * heat.heat()));
+        g2.draw(line);
+        g2.setStroke(stroke);
+        if (heat.reach() >= 1f) {
+            int last = heat.count() - 1;
+            Glows.paint(g2, heat.xs()[last], heat.ys()[last], heat.glow() / 2, LOOK.light(false), 0.7 * heat.heat());
+        }
+    }
+
+    /** A drop of slag on the ground, glowing core colour while fresh and cooling to dark crust. */
+    private static void paintSlag(Graphics2D g2, ColossusDraw drop) {
+        float r = drop.size() / 2;
+        g2.setColor(BeingPainter.mix(CORE.material().dark(), CORE.light(false), drop.heat()));
+        g2.fill(new Ellipse2D.Float(drop.x() - r, drop.y() - r * 0.7f, 2 * r, 1.4f * r));
+        if (drop.heat() > 0.5f) {
+            float hot = r * 0.45f;
+            g2.setColor(EnemyEffects.faded(CORE.light(true), drop.heat()));
+            g2.fill(new Ellipse2D.Float(drop.x() - hot, drop.y() - hot * 0.7f, 2 * hot, 1.4f * hot));
         }
     }
 

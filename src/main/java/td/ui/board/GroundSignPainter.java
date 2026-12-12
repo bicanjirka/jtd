@@ -16,11 +16,13 @@ import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.Stroke;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
+import java.awt.geom.RoundRectangle2D;
 import java.util.List;
 
 /**
@@ -37,6 +39,7 @@ final class GroundSignPainter {
     private static final int STAR_RAYS = 7;
     /** How wide the fan of soot opens, in degrees. */
     private static final double SOOT_OPENS = 74;
+    private static final double PLATE_CELLS = 0.86;
     private static final int HUSKS = 3;
 
     private GroundSignPainter() {
@@ -107,26 +110,55 @@ final class GroundSignPainter {
         g2.fill(new Ellipse2D.Double(star.x() - dot, star.y() - dot, 2 * dot, 2 * dot));
     }
 
-    /** A fan of soot fading out from where it was blown, with a few darker streaks in it. */
+    /** Soot fanned both ways along the lane that cuts there, and over it a riveted iron plate set square to that lane. */
     private static void paintSoot(Graphics2D g2, GroundSignDraw.Soot soot, Tones tones, int scale) {
         double reach = soot.reach();
-        double degrees = -Math.toDegrees(soot.facing());
-        Shape fan = new Arc2D.Double(soot.x() - reach, soot.y() - reach, 2 * reach, 2 * reach, degrees - SOOT_OPENS / 2, SOOT_OPENS,
-                Arc2D.PIE);
-        g2.setPaint(new RadialGradientPaint(new Point2D.Double(soot.x(), soot.y()), (float) reach, new float[] {0f, 0.35f, 1f},
-                new Color[] {faded(tones.deep(), 0.45), faded(tones.deep(), 0.28), faded(tones.deep(), 0f)},
-                MultipleGradientPaint.CycleMethod.NO_CYCLE));
-        g2.fill(fan);
-        g2.setPaint(faded(tones.deep(), 0.3));
-        for (int i = 0; i < 3; i++) {
-            double angle = soot.facing() + Math.toRadians((Noise.of(soot.seed(), i) - 0.5) * SOOT_OPENS * 0.8);
-            double length = reach * (0.55 + 0.3 * Noise.of(soot.seed() + 7, i));
-            g2.fill(FlatShapes.sliver(soot.x(), soot.y(), soot.x() + Math.cos(angle) * length, soot.y() + Math.sin(angle) * length,
-                    scale * 0.09));
+        for (int way = 0; way < 2; way++) {
+            double facing = soot.facing() + way * Math.PI;
+            double degrees = -Math.toDegrees(facing);
+            Shape fan = new Arc2D.Double(soot.x() - reach, soot.y() - reach, 2 * reach, 2 * reach, degrees - SOOT_OPENS / 2, SOOT_OPENS,
+                    Arc2D.PIE);
+            g2.setPaint(new RadialGradientPaint(new Point2D.Double(soot.x(), soot.y()), (float) reach, new float[] {0f, 0.35f, 1f},
+                    new Color[] {faded(tones.deep(), 0.45), faded(tones.deep(), 0.28), faded(tones.deep(), 0f)},
+                    MultipleGradientPaint.CycleMethod.NO_CYCLE));
+            g2.fill(fan);
+            g2.setPaint(faded(tones.deep(), 0.3));
+            for (int i = 0; i < 3; i++) {
+                double angle = facing + Math.toRadians((Noise.of(soot.seed() + way * 13, i) - 0.5) * SOOT_OPENS * 0.8);
+                double length = reach * (0.55 + 0.3 * Noise.of(soot.seed() + 7 + way * 13, i));
+                g2.fill(FlatShapes.sliver(soot.x(), soot.y(), soot.x() + Math.cos(angle) * length, soot.y() + Math.sin(angle) * length,
+                        scale * 0.09));
+            }
         }
-        double core = scale * 0.16;
-        g2.setPaint(faded(tones.deep(), 0.3));
-        g2.fill(new Ellipse2D.Double(soot.x() - core, soot.y() - core, 2 * core, 2 * core));
+        paintPlate(g2, soot, tones, scale);
+    }
+
+    /** A square of dark iron, scorched at its middle, a rivet at each corner and a seam across it the way the lane runs. */
+    private static void paintPlate(Graphics2D g2, GroundSignDraw.Soot soot, Tones tones, int scale) {
+        AffineTransform board = g2.getTransform();
+        g2.translate(soot.x(), soot.y());
+        g2.rotate(soot.facing());
+        double half = scale * PLATE_CELLS / 2;
+        double round = half * 0.35;
+        g2.setPaint(faded(tones.deep(), 0.6));
+        g2.fill(new RoundRectangle2D.Double(-half, -half, 2 * half, 2 * half, round, round));
+        Stroke stroke = g2.getStroke();
+        g2.setStroke(new BasicStroke((float) (scale * 0.035)));
+        g2.setPaint(faded(tones.pale(), 0.32));
+        g2.draw(new RoundRectangle2D.Double(-half, -half, 2 * half, 2 * half, round, round));
+        g2.draw(new Line2D.Double(-half * 0.8, 0, half * 0.8, 0));
+        g2.setStroke(stroke);
+        double rivet = scale * 0.045;
+        g2.setPaint(faded(tones.pale(), 0.5));
+        for (int corner = 0; corner < 4; corner++) {
+            double rx = (corner % 2 == 0 ? -1 : 1) * half * 0.68;
+            double ry = (corner < 2 ? -1 : 1) * half * 0.68;
+            g2.fill(new Ellipse2D.Double(rx - rivet, ry - rivet, 2 * rivet, 2 * rivet));
+        }
+        double scorch = half * 0.45;
+        g2.setPaint(faded(tones.deep(), 0.6));
+        g2.fill(new Ellipse2D.Double(-scorch, -scorch * 0.8, 2 * scorch, 1.6 * scorch));
+        g2.setTransform(board);
     }
 
     /** Emptied cells of the comb the ground is laid in, dark inside, their walls broken. */

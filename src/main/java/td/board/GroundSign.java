@@ -14,7 +14,7 @@ public enum GroundSign {
     STARS,
     /** Dark husks of old eggs beside the lane. */
     HUSKS,
-    /** Soot where another lane cuts the boss's, past the first place it does. */
+    /** A scorched iron plate wherever another lane cuts the boss's, soot fanned along that lane. */
     SOOT,
     /** A thread of sand falling at the waist, where the lanes cross nearest the middle, onto a heap that grows round by round. */
     SAND

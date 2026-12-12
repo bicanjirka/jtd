@@ -108,6 +108,8 @@ final class EnemyTermPictograms {
             Map.entry("ability.swarm", "F O6 6.6 1.9 O12.2 4.6 1.7 O18.2 7.4 1.9 O8.4 12.8 1.7 O15 13 2 O4.8 18.4 1.7 O11.2 19 1.9 O18.6 18.4 1.7"),
             // Brood
             Map.entry("ability.brood", "F O12 15.6 4.8 ; F O4.8 6.6 2.2 O12 3.6 2.2 O19.2 6.6 2.2 ; T M8.6 12L6.6 8.6 M12 10.4V6.4 M15.4 12L17.4 8.6"),
+            // Bleed: a burning drop shedding three sparks behind it
+            Map.entry("ability.bleed", "F M17 3.6C15 7.6 13 10.4 13 13.4A4 4 0 0 0 21 13.4C21 10.4 19 7.6 17 3.6Z ; F O9.6 16.2 1.9 O5.6 16.2 1.7 O2 16.2 1.4"),
             // Split
             Map.entry("ability.split", "F M10.4 4.8A7.2 7.2 0 0 0 10.4 19.2Z ; F M13.6 4.8A7.2 7.2 0 0 1 13.6 19.2Z ; T M3.6 12H1.2 M20.4 12H22.8"),
             // Hatch

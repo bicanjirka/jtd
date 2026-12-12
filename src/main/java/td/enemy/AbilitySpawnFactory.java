@@ -81,6 +81,20 @@ final class AbilitySpawnFactory {
                 .map(haunt -> haunt.stretches().get(caster.motion().piece()));
     }
 
+    /**
+     * What {@code spawn} brings, laid back along {@code caster}'s course behind it, the first {@code apartCells} back and
+     * each after as much again; none ahead, bunched where the course begins.
+     */
+    static List<DefinedEnemyMob> trailing(GameWorld world, DefinedEnemyMob caster, SpawnEnemiesAction spawn, float apartCells,
+                                          int gameTime) {
+        List<DefinedEnemyMob> bodies = build(world, caster, spawn, gameTime);
+        double apart = apartCells * world.getBoard().scale();
+        for (int i = 0; i < bodies.size(); i++) {
+            bodies.get(i).shoveAlong(-(i + 1) * apart);
+        }
+        return bodies;
+    }
+
     /** Those {@code caster} sends in its place, on the board at once in a row along its path round where it stands. */
     static List<DefinedEnemyMob> inPlace(GameWorld world, DefinedEnemyMob caster, SendInPlaceAction sending, int gameTime) {
         int earlier = caster.life().sentInPlace();

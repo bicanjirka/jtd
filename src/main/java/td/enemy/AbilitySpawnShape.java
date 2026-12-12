@@ -81,6 +81,12 @@ public record AbilitySpawnShape(int members, float sizeMultiplier, float healthM
                 Sizing.CASTERS_LEFT);
     }
 
+    /** This shape with every member on the board at once. */
+    public AbilitySpawnShape atOnce() {
+        return new AbilitySpawnShape(this.members, this.sizeMultiplier, this.healthMultiplier, this.bountyMultiplier, 0.0,
+                this.sizing);
+    }
+
     /** Whether its members' health is a share of their caster's. */
     public boolean sizedByCaster() {
         return this.sizing != Sizing.OWN;

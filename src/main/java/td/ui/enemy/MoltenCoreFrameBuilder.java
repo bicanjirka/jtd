@@ -2,10 +2,13 @@ package td.ui.enemy;
 
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobMoments.Moment;
+import td.enemy.MobShedding;
 import td.path.ArcLengthPath;
 import td.path.PathPose;
+import td.path.Vec2;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
+import td.ui.render.BossDebrisDraw;
 import td.ui.render.BossDraw;
 import td.ui.render.BossLightDraw;
 import td.ui.render.ColossusDraw;
@@ -19,8 +22,10 @@ import java.util.OptionalInt;
 
 /**
  * Describes what the Molten Core brings with it out of the shell it bursts from: the plates flying off, the flash, and
- * the lower shell left standing cold where it burst, for as long as the core lies listed; and as the core is killed, its
- * light drawing back into it and going out. A core that came from no shell has none.
+ * the lower shell left standing cold where it burst, for as long as the core lies listed; a trail of slag drops behind
+ * it, cooling the further back they lie and lying where they fell; a gout of fire torn off its back each time it bleeds;
+ * and as the core is killed, its light drawing back into it and going out, its last swarm tearing free and its trail
+ * going dark from the far end. A core that came from no shell has none of the shell.
  */
 final class MoltenCoreFrameBuilder implements BossBody {
 
@@ -32,10 +37,57 @@ final class MoltenCoreFrameBuilder implements BossBody {
     private static final float FLASH_CELLS = 5f;
     private static final float SHELL_CELLS = 1.5f;
     private static final float GLOW_CELLS = 3.2f;
+    /** The most drops of slag behind it. */
+    private static final int DROPS = 12;
+    private static final float DROP_STEP_CELLS = 0.45f;
+    private static final float DROP_CELLS = 0.16f;
+    private static final int GOUT_TICKS = MomentLength.SLOW.ticks();
+    private static final float GOUT_CELLS = 1.8f;
+    private static final float GOUT_BACK_CELLS = 0.4f;
+    private static final float TEAR_CELLS = 2.6f;
+
+    @Override
+    public int wears(DefinedEnemyMob mob) {
+        return MoltenCorePoses.hurt(1f - mob.getHealthFraction()).number();
+    }
 
     @Override
     public List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {
-        return this.shell(fight, true);
+        List<BossDraw> draws = new ArrayList<>(DROPS + 4);
+        draws.addAll(this.shell(fight, true));
+        slag(draws, fight.mob(), fight.into(), 0f);
+        DefinedEnemyMob mob = fight.mob();
+        Optional<MobShedding> shedding = mob.appearance().mechanic(MobShedding.class);
+        if (shedding.isPresent()) {
+            float since = fight.gameTime() + fight.into() - shedding.get().shedAt();
+            Vec2 back = mob.appearance().stoodBack(GOUT_BACK_CELLS * mob.cellSize());
+            BossDebrisDraw gout = fight.burst(EnemyLook.MOLTEN_CORE, back.x(), back.y(), GOUT_CELLS, since / GOUT_TICKS);
+            if (gout != null) {
+                draws.add(gout);
+            }
+        }
+        return draws;
+    }
+
+    /**
+     * Its slag drops, laid at even steps of what it walked so each lies where it fell, the furthest back the coolest;
+     * {@code dark} of them gone dark from the far end.
+     */
+    private static void slag(List<BossDraw> draws, DefinedEnemyMob mob, float into, float dark) {
+        float cell = mob.cellSize();
+        double step = DROP_STEP_CELLS * cell;
+        double walked = mob.appearance().walked(into);
+        double first = walked % step;
+        for (int i = 0; i < DROPS; i++) {
+            double back = first + (i + 1) * step;
+            if (back > walked) {
+                return;
+            }
+            float cooled = Math.clamp(dark * DROPS - (DROPS - 1 - i), 0f, 1f);
+            float heat = (1f - (float) (back / (step * (DROPS + 1)))) * (1f - cooled);
+            Vec2 at = mob.appearance().stoodBack(back);
+            draws.add(new ColossusDraw(Piece.SLAG, (float) at.x(), (float) at.y(), DROP_CELLS * cell, 0f, 0f, heat));
+        }
     }
 
     @Override
@@ -49,6 +101,11 @@ final class MoltenCoreFrameBuilder implements BossBody {
         if (out < 1f) {
             float left = 1f - (float) Easing.inOut(out);
             draws.add(new BossLightDraw(EnemyLook.MOLTEN_CORE, x, footY, GLOW_CELLS * mob.cellSize() * left, true, left));
+            slag(draws, mob, 0f, out);
+            BossDebrisDraw tear = fight.burst(EnemyLook.MOLTEN_CORE, x, footY, TEAR_CELLS, out * 2f);
+            if (tear != null) {
+                draws.add(tear);
+            }
         }
         return draws;
     }

@@ -1,12 +1,19 @@
 package td.ui.enemy;
 
+import td.board.BoardGeometry;
 import td.enemy.CrossingStation;
+import td.enemy.CrossingStopRule;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobCrossingStops;
+import td.path.ArcLengthPath;
+import td.path.Vec2;
 import td.ui.paint.MomentLength;
+import td.ui.render.BossDebrisDraw;
 import td.ui.render.BossDraw;
 import td.ui.render.ColossusDraw;
 import td.ui.render.ColossusDraw.Piece;
+import td.ui.render.ColossusHeatDraw;
+import td.ui.render.EnemyLook;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,16 +21,36 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * Describes what the Iron Colossus brings with it: a thin ring on the crossing where it would give way now, white once
- * it is emptied; while it stands open, its core's light laid down the lane that crosses there; and its plates breaking
- * off as it is emptied.
+ * Describes what the Iron Colossus brings with it: a thin rim on the plate of the crossing where it would give way now,
+ * white once it is emptied; as it nears a crossing where it stops, a line of heat running from it to the exit its squad
+ * will run for, that exit glowing; while it stands open, its core's light laid down the lane the way its squad runs, and
+ * where its squad bursts out of its door, sparks both ways; and its plates breaking off as it is emptied.
  */
 final class ColossusFrameBuilder implements BossBody {
 
     private static final int OPEN_TICKS = MomentLength.BEAT.ticks();
-    private static final float RING_CELLS = 0.62f;
+    private static final int BLOW_TICKS = MomentLength.SLOW.ticks();
+    private static final float RING_CELLS = 0.5f;
     private static final float RING_SHOWS = 0.8f;
     private static final float WEDGE_CELLS = 3.4f;
+    /** How far before a crossing where it stops its heat begins to run. */
+    private static final float WARNS_CELLS = 3f;
+    private static final float HEAT_STEP_CELLS = 0.5f;
+    private static final float GLOW_CELLS = 1.6f;
+    private static final float BLOW_CELLS = 2.4f;
+
+    @Override
+    public int wears(DefinedEnemyMob mob) {
+        Optional<MobCrossingStops> found = mob.appearance().mechanic(MobCrossingStops.class);
+        boolean emptied = mob.appearance().phase().shown() > 0;
+        if (found.isEmpty()) {
+            return new ColossusPoses(emptied, 0, 0).number();
+        }
+        MobCrossingStops stops = found.get();
+        OptionalInt last = stops.lastOpened();
+        int spent = last.isEmpty() ? 0 : last.getAsInt() + (stops.isOpen() ? 0 : 1);
+        return new ColossusPoses(emptied, stops.isOpen() ? 1 : 0, spent).number();
+    }
 
     @Override
     public List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {
@@ -34,7 +61,7 @@ final class ColossusFrameBuilder implements BossBody {
         }
         MobCrossingStops stops = found.get();
         float cell = mob.cellSize();
-        List<BossDraw> draws = new ArrayList<>(2);
+        List<BossDraw> draws = new ArrayList<>(6);
         OptionalInt ahead = stops.ahead();
         if (ahead.isPresent()) {
             CrossingStation station = stops.stations().get(ahead.getAsInt());
@@ -47,13 +74,106 @@ final class ColossusFrameBuilder implements BossBody {
                     RING_CELLS * cell, 0f, emptied, RING_SHOWS * at.signAlpha()));
         }
         float open = open(stops, fight);
+        this.heat(draws, stops, mob, open);
         OptionalInt opened = stops.lastOpened();
         if (open > 0f && opened.isPresent()) {
             CrossingStation station = stops.stations().get(opened.getAsInt());
-            draws.add(new ColossusDraw(Piece.WEDGE, (float) station.at().position().x(), (float) station.at().position().y(),
-                    WEDGE_CELLS * cell, (float) (station.at().facingRadians() + Math.PI), open, 1f));
+            Optional<CrossingStopRule.StopSquad> plan = stops.planAt(opened.getAsInt());
+            CrossingStopRule.From from = plan.isPresent() ? plan.get().from() : CrossingStopRule.From.END;
+            float x = (float) station.at().position().x();
+            float y = (float) station.at().position().y();
+            float facing = (float) station.at().facingRadians();
+            if (from != CrossingStopRule.From.END) {
+                draws.add(new ColossusDraw(Piece.WEDGE, x, y, WEDGE_CELLS * cell, facing, open, 1f));
+            }
+            if (from != CrossingStopRule.From.START) {
+                draws.add(new ColossusDraw(Piece.WEDGE, x, y, WEDGE_CELLS * cell, (float) (facing + Math.PI), open, 1f));
+            }
+            BossDebrisDraw blow = from == CrossingStopRule.From.DOOR ? fight.burst(EnemyLook.COLOSSUS, x, y, BLOW_CELLS,
+                    (fight.gameTime() + fight.into() - openSince(stops)) / BLOW_TICKS) : null;
+            if (blow != null) {
+                draws.add(blow);
+            }
         }
         return draws;
+    }
+
+    /** The line of heat toward the crossing it stops at next, from a few cells before it until its door shuts there. */
+    private void heat(List<BossDraw> draws, MobCrossingStops stops, DefinedEnemyMob mob, float open) {
+        int station;
+        float reach;
+        float heat;
+        switch (stops.stand()) {
+            case MobCrossingStops.Stand.Walking(int next) when next < stops.stations().size() -> {
+                Vec2 there = stops.stations().get(next).at().position();
+                float apart = (float) Math.hypot(there.x() - mob.getX(), there.y() - mob.getY());
+                station = next;
+                reach = Math.clamp(1f - apart / (WARNS_CELLS * mob.cellSize()), 0f, 1f);
+                heat = reach;
+            }
+            case MobCrossingStops.Stand.Waiting(int at) -> {
+                station = at;
+                reach = 1f;
+                heat = 1f;
+            }
+            case MobCrossingStops.Stand.Open(int at, int _) -> {
+                station = at;
+                reach = 1f;
+                heat = open;
+            }
+            case MobCrossingStops.Stand.Walking _, MobCrossingStops.Stand.Emptied _, MobCrossingStops.Stand.GaveWay _ -> {
+                return;
+            }
+        }
+        Optional<CrossingStopRule.StopSquad> plan = stops.planAt(station);
+        if (reach <= 0f || plan.isEmpty()) {
+            return;
+        }
+        CrossingStopRule.From from = plan.get().from();
+        ArcLengthPath course = stops.crossingCourse(station);
+        double start = stops.stations().get(station).laneDistance();
+        float cell = mob.cellSize();
+        BoardGeometry board = mob.appearance().board();
+        if (from != CrossingStopRule.From.END) {
+            draws.add(line(course, start, course.totalLength(), reach, heat, cell, board));
+        }
+        if (from != CrossingStopRule.From.START) {
+            draws.add(line(course, start, 0, reach, heat, cell, board));
+        }
+    }
+
+    /**
+     * The heat along {@code course} from {@code start} toward {@code end}, sampled every half cell, ending where the lane
+     * leaves the board, where its exit glows; without a lambda.
+     */
+    private static ColossusHeatDraw line(ArcLengthPath course, double start, double end, float reach, float heat, float cell,
+                                         BoardGeometry board) {
+        double step = HEAT_STEP_CELLS * cell;
+        int most = (int) Math.ceil(Math.abs(end - start) / step) + 1;
+        float[] xs = new float[most];
+        float[] ys = new float[most];
+        double sign = Math.signum(end - start);
+        int count = 0;
+        while (count < most) {
+            double along = count == most - 1 ? end : start + sign * count * step;
+            Vec2 point = course.poseAt(along).position();
+            if (count > 0 && (point.x() < 0 || point.y() < 0 || point.x() > board.maxX() || point.y() > board.maxY())) {
+                break;
+            }
+            xs[count] = (float) point.x();
+            ys[count] = (float) point.y();
+            count++;
+        }
+        return new ColossusHeatDraw(xs, ys, count, reach, heat, GLOW_CELLS * cell);
+    }
+
+    /** The tick its door last opened on, while it stands open; far in the past once it is shut. */
+    private static int openSince(MobCrossingStops stops) {
+        return switch (stops.stand()) {
+            case MobCrossingStops.Stand.Open(int _, int since) -> since;
+            case MobCrossingStops.Stand.Walking _, MobCrossingStops.Stand.Waiting _, MobCrossingStops.Stand.Emptied _,
+                 MobCrossingStops.Stand.GaveWay _ -> Integer.MIN_VALUE / 2;
+        };
     }
 
     /** How far its door stands open, opening as it stops and slamming as it shuts. */

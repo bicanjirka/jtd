@@ -228,8 +228,6 @@ public final class MobMoments {
         HATCHED,
         /** Its lane turned over and it turned about where it stood; the one that turned it, as it did. */
         TURNED_ABOUT,
-        /** It opened where it stops; stamped on its next tick. */
-        STOP_OPENED,
         /** It came to the place a rule of its fight had it walk on to, and stands there. */
         STOOD
     }

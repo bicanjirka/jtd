@@ -68,6 +68,11 @@ final class MobBirths {
         welcome(caster, AbilitySpawnFactory.squad(world, caster, squad), world);
     }
 
+    /** {@code spawn} laid back along {@code caster}'s course behind it, {@code apartCells} apart, as a rule of its fight sheds it. */
+    static void trail(DefinedEnemyMob caster, SpawnEnemiesAction spawn, float apartCells, GameWorld world, int gameTime) {
+        welcome(caster, AbilitySpawnFactory.trailing(world, caster, spawn, apartCells, gameTime), world);
+    }
+
     /** {@code squad} called by {@code caster} at {@code place}, as a rule of its fight calls it. */
     static void squad(DefinedEnemyMob caster, SquadAction squad, SquadPlace place, GameWorld world) {
         welcome(caster, AbilitySpawnFactory.squad(world, caster, squad, place), world);
