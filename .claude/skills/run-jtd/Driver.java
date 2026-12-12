@@ -65,6 +65,9 @@ public class Driver {
         game.toFront();
         game.requestFocus();
         Thread.sleep(500);
+        // toFront alone leaves the OS keyboard focus where it was (Windows' foreground lock), so
+        // the first keys would type into whatever window the user had last: take it now.
+        ensureKeyboardFocus();
 
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
         String line;
@@ -112,6 +115,8 @@ public class Driver {
             case "state" -> state();
             case "boardclick" -> boardClick(rest.trim());
             case "node" -> clickNode(rest.trim());
+            case "place" -> place(rest.trim());
+            case "gates" -> gates(rest.trim());
             case "mark" -> {
                 markTick = gameTime();
                 System.out.println("OK mark " + markTick);
@@ -506,7 +511,10 @@ public class Driver {
     // key bindings, not buttons. A chord joins keys with '+' (alt+c, ctrl+shift+d, alt+period).
     // Every part resolves before anything is pressed: an unknown name used to fall back to its
     // first letter, so alt+period silently pressed alt+p.
-    private static void typeKey(String chord) throws InterruptedException {
+    private static void typeKey(String chord) throws Exception {
+        if (!ensureKeyboardFocus()) {
+            return;
+        }
         List<Integer> codes = new ArrayList<>();
         // Split on a '+' that something follows, so "alt++" and "+" name the plus key itself.
         for (String part : chord.split("\\+(?=.)")) {
@@ -541,7 +549,10 @@ public class Driver {
     }
 
     // Presses or releases one key and leaves it so, for what shows only while a key is held (Alt).
-    private static void holdKey(String part, boolean down) throws InterruptedException {
+    private static void holdKey(String part, boolean down) throws Exception {
+        if (down && !ensureKeyboardFocus()) {
+            return;
+        }
         int code = keyCode(part);
         if (code == KeyEvent.VK_UNDEFINED) {
             System.out.println("ERROR: key '" + part + "' is not a key");
@@ -554,6 +565,141 @@ public class Driver {
         }
         Thread.sleep(80);
         System.out.println("OK key" + (down ? "down " : "up ") + part);
+    }
+
+    // Robot keys go to the window the OS focuses, not to this one: a run that starts while the
+    // terminal or IDE has the focus typed its tower keys there. When the window lacks it, one click
+    // on its own title bar takes it, which the foreground lock allows since it is real input. Never
+    // presses a key while another window has the focus.
+    private static boolean ensureKeyboardFocus() throws Exception {
+        if (game.isFocused()) {
+            return true;
+        }
+        Point loc = game.getLocationOnScreen();
+        int titleY = loc.y + Math.max(4, game.getInsets().top / 2);
+        robot.mouseMove(loc.x + game.getWidth() / 2, titleY);
+        Thread.sleep(60);
+        robot.mousePress(InputEvent.BUTTON1_DOWN_MASK);
+        Thread.sleep(40);
+        robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK);
+        for (int i = 0; i < 40 && !game.isFocused(); i++) {
+            Thread.sleep(25);
+        }
+        if (!game.isFocused()) {
+            System.out.println("ERROR: the jTD window has no keyboard focus, so no key was pressed (another window "
+                    + "keeps it); click into the game window once and run again; click and gates need no focus");
+            return false;
+        }
+        onEventDispatchThread(() -> {
+            if (!(java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner()
+                    instanceof javax.swing.text.JTextComponent)) {
+                game.requestFocusInWindow();
+            }
+        });
+        System.out.println("OK focus taken: the window had lost the keyboard focus");
+        return true;
+    }
+
+    // place <type> [x y]: picks the tower with its shop key, robot-clicks the cell, waits until the tower
+    // stands there and clicks it again to select it. Without a cell it takes the free buildable cell
+    // nearest the path a few cells after it enters the board, so spawned enemies reach it at once.
+    private static void place(String args) throws Exception {
+        String[] p = args.split("\\s+");
+        td.tower.TowerFactory.Type type = td.tower.TowerFactory.Type.valueOf(p[0].toUpperCase());
+        GameWorld world = getGameWorld();
+        td.cell.CellGrid grid = world.cells();
+        Point cell = p.length >= 3 ? new Point(Integer.parseInt(p[1]), Integer.parseInt(p[2])) : entranceCell(world);
+        if (cell == null) {
+            System.out.println("ERROR place: no free buildable cell");
+            return;
+        }
+        if (!grid.at(cell.x, cell.y).buildable() || grid.at(cell.x, cell.y).hasTower()) {
+            System.out.println("ERROR place: cell " + cell.x + "," + cell.y + " is not free to build on");
+            return;
+        }
+        int credits = world.economy().getCredits();
+        typeKey(String.valueOf(type.placementKey));
+        boardClick(cell.x + " " + cell.y);
+        for (int i = 0; i < 120 && !grid.at(cell.x, cell.y).hasTower(); i++) {
+            Thread.sleep(25);
+        }
+        if (!grid.at(cell.x, cell.y).hasTower()) {
+            System.out.println("ERROR place: no " + type + " at " + cell.x + "," + cell.y + " after 3 s (credits "
+                    + credits + ")");
+            return;
+        }
+        Thread.sleep(150);
+        boardClick(cell.x + " " + cell.y);
+        Thread.sleep(300);
+        System.out.println("OK place " + type + " at " + cell.x + "," + cell.y + ", selected (credits "
+                + world.economy().getCredits() + ")");
+    }
+
+    // The free buildable cell nearest the first path where it has run a few cells onto the board.
+    private static Point entranceCell(GameWorld world) {
+        td.cell.CellGrid grid = world.cells();
+        int scale = world.getBoard().scale();
+        java.util.List<td.path.Vec2> points = world.level().pathAt(0).points();
+        int width = grid.width() * scale;
+        int height = grid.height() * scale;
+        double travelled = -1;
+        td.path.Vec2 target = points.getLast();
+        outer:
+        for (int i = 1; i < points.size(); i++) {
+            td.path.Vec2 a = points.get(i - 1);
+            td.path.Vec2 b = points.get(i);
+            double length = Math.hypot(b.x() - a.x(), b.y() - a.y());
+            for (double d = 0; d < length; d += scale / 4.0) {
+                double x = a.x() + (b.x() - a.x()) * d / length;
+                double y = a.y() + (b.y() - a.y()) * d / length;
+                if (travelled < 0 && x >= 0 && y >= 0 && x < width && y < height) {
+                    travelled = 0;
+                }
+                if (travelled >= 0) {
+                    travelled += scale / 4.0;
+                    if (travelled >= 3 * scale) {
+                        target = new td.path.Vec2(x, y);
+                        break outer;
+                    }
+                }
+            }
+        }
+        Point best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (int x = 0; x < grid.width(); x++) {
+            for (int y = 0; y < grid.height(); y++) {
+                if (grid.at(x, y).buildable() && !grid.at(x, y).hasTower()) {
+                    double d = Math.hypot((x + 0.5) * scale - target.x(), (y + 0.5) * scale - target.y());
+                    if (d < bestDistance) {
+                        bestDistance = d;
+                        best = new Point(x, y);
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    // gates off|on: the dev panel's Ignore gates toggle, through doClick, so every tier's nodes are buyable at once.
+    private static void gates(String arg) throws Exception {
+        boolean ignore = arg.equalsIgnoreCase("off");
+        AbstractButton toggle = null;
+        for (Component c : findClickables()) {
+            if (c instanceof AbstractButton b && "Ignore gates".equals(b.getText())) {
+                toggle = b;
+            }
+        }
+        if (toggle == null) {
+            System.out.println("ERROR gates: no Ignore gates toggle");
+            return;
+        }
+        AbstractButton found = toggle;
+        onEventDispatchThread(() -> {
+            if (found.isSelected() != ignore) {
+                found.doClick();
+            }
+        });
+        System.out.println("OK gates " + (ignore ? "off (every tier open)" : "on"));
     }
 
     // Prints what has the keyboard focus: a dev panel field, or the frame itself.

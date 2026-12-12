@@ -33,6 +33,25 @@ CP="target/classes;.claude/skills/run-jtd;$(cat target/runtime-classpath.txt)"
 `cat <<'EOF' | java -cp "$CP" Driver` with one command per line; `#` starts a comment; it exits
 on `quit` or end of input.
 
+A tower in a fight starts the same way every time: no shop key, no board cell and no wave of your own.
+
+```
+level 0
+setlives 1000
+setcredits 5000
+gates off                 # every tier's nodes buyable at once
+place aerie               # by the entrance, placed, checked and selected
+node aerie.release        # node ids only; tiers need no buying with gates off
+pointer 300 300           # off the node, or its popup covers the board
+script 20 knight          # enemies at the entrance now; never `key d` and a wait for a wave
+waitfor ticks 120
+```
+
+The game's own waves walk a long way before they reach anything; spawn with `script` instead. A script
+names an enemy (`knight`, `walker`), never a rank alone (`grunt` is a rank). Every robot key takes the
+window's OS focus first (a title-bar click) and refuses with `ERROR` when it can't, so a key never types
+into another window; `place` presses its shop key the same way, and `click` and `gates` need no focus.
+
 | command | what it does |
 |---|---|
 | `level <n>` | Loads built-in level `n` (0 The Amber Hive, 1 The Labyrinth, 2 The Last Hour, 3 The Storm Ridge, 4 The Rift, 5 Iron Crossing) and waits until it is installed. |
@@ -50,7 +69,10 @@ on `quit` or end of input.
 | `focus` | Prints what has the keyboard focus: a field, or the frame (the board's keys). |
 | `type <text>` | Replaces the focused text field's content, such as a dev panel field after `key alt+s`; `key enter` then applies it. |
 | `devlabels` | Prints the dev panel's labels: its status line, the script problem and the pointer and clicked cells. |
-| `boardclick <x> <y>` | Clicks board cell (x, y): places the tower chosen with `key`, or selects a tower. |
+| `place <type> [x y]` | Builds a tower (`TowerFactory.Type` name, any case) through its shop key and a board click, waits until it stands and selects it. Without a cell it takes the free buildable cell nearest the first path a few cells after it enters the board. Prints `ERROR` when the cell is taken or nothing was built. |
+| `gates off`, `gates on` | The dev panel's Ignore gates, so every tier's nodes can be bought at once. |
+| `node <id>` | Robot-clicks the selected tower's upgrade node with that id (`aerie.release`), buying it as a player does. Tiers are not nodes: open them with `gates off`. The pointer stays on the node, so its popup covers the board until a `pointer` moves it off. |
+| `boardclick <x> <y>` | Clicks board cell (x, y): places the tower chosen with `key`, or selects a tower. A placement lands a moment later; `place` waits for it. |
 | `clickenemy [n]` | Clicks where the `n`-th alive enemy is now and prints its effects. |
 | `enemies` | One line per enemy: alive index, `#id` (the one its trace lines carry), catalog id, rank, health, board px, effects, fate. |
 | `trace [#id]` | Prints this run's `OBSERVE` lines from its session log: every observed enemy's, or one id's. |

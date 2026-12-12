@@ -7,6 +7,17 @@ Read when a Driver or preview step misbehaves. Each item cost a past session a r
   capture shows whatever window is on top (possibly something sensitive), and a non-DPI-aware
   process can capture the wrong region. `Driver` owns the `JFrame`, raises it itself and takes
   its bounds from the live frame.
+- **Robot keys go to the window the OS focuses.** `toFront` doesn't take the keyboard focus from the
+  terminal or IDE that launched the run, so shop keys used to type into that window while the board
+  stayed empty, and runs lost rounds before anyone noticed. `key` now clicks the title bar when the
+  window lacks the focus and refuses otherwise; if `ERROR: the jTD window has no keyboard focus` shows,
+  click into the game window once and run again; `click` and `gates` need no focus.
+- **Don't wait for the level's waves.** A tower placed by hand on an open cell waited a minute of game
+  time for the first enemy. `place <type>` builds by the entrance and `script <n> <enemy>` spawns there,
+  so a fight starts within seconds. A moment that needs many hits (a 14th freeze, a full charge) needs
+  a crowd: `script 40 knight`.
+- **A moment lasts a few ticks.** To catch one, take a burst of `ss` a few ticks apart and stitch crops
+  of them into one contact sheet with PIL, rather than reading full shots one by one.
 - **Level-select cards ignore Robot clicks.** They are `JPanel`s with a mouse listener, not
   buttons; a Robot click at their centre did not register. Use `level <n>`.
 - **`list`'s `visible=` is `Component.isVisible()`, not "on screen".** The content pane is a
