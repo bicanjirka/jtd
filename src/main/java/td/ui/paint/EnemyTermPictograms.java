@@ -43,6 +43,8 @@ final class EnemyTermPictograms {
             Map.entry("trait.martyr", "F M15 4C15 4 20.6 10.4 20.6 14.2A5.6 5.6 0 0 1 9.4 14.2C9.4 10.4 15 4 15 4Z ; S M2.4 9.6H6.6 M1.6 14H6 M2.4 18.4H7.4"),
             // Crust: plates of rock parted by a seam
             Map.entry("trait.crust", "F M10.6 2.8L4.4 6.2L2.8 13L9 14.4L12.2 9.2Z M13.6 3L19.8 6.6L21.2 12.4L16 13.6L14 9Z M12.8 11.6L15 15.6L20 15.6L16.6 20.6L10.2 21.4L8.6 17Z M6.8 16.2L3.8 15.6L7 20Z"),
+            // Stasis: a ward raised where it stands
+            Map.entry("trait.stasis", "=effect.resolve"),
             // Frenzy: a broken cell of comb, and a run out of it
             Map.entry("trait.frenzy", "F M8.4 3.4L13.6 6.4V9.2L10.6 10.8L12.2 13.2L8.4 15.4L3.2 12.4V6.4Z ; F M14.8 10.4L22 14.6L14.8 18.8Z M10.4 15.8L15.2 18.6L10.4 21.4Z"),
             // Stepped Back: an empty square between squares held
@@ -172,6 +174,9 @@ final class EnemyTermPictograms {
             Map.entry("ability.all_to_sand", "=ability.bond"),
             Map.entry("ability.turn_back_time", "=ability.rewind"),
             Map.entry("ability.turn_the_glass", "=ability.rewind"),
+            Map.entry("ability.turn_back_the_hour", "=ability.rewind"),
+            Map.entry("ability.stand", "=trait.sure_footed"),
+            Map.entry("ability.horde", "=ability.reinforce"),
             Map.entry("ability.hardening_pool", "=ability.healing_pool"),
             Map.entry("ability.stone_ward", "=ability.stone_skin"),
             Map.entry("ability.en_garde", "=effect.en_garde"),

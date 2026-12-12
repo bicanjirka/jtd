@@ -1,14 +1,18 @@
 package td.enemy;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
- * Turns time back {@code windowTicks} for every enemy on the board, its caster too: each goes back to the health it
- * had then and, but for the caster, to where it stood, and what was killed since stands again, unpaid. No other Boss is turned back. Health
- * comes back as a rewind's does, a heal; steps come back whatever holds the enemy. In a Beacon's daylight it turns only
- * its caster.
+ * Turns time back {@code windowTicks} for every enemy its {@code target} takes, its caster too: each goes back to the
+ * health it had then and, but for the caster, to where it stood, and what was killed since stands again, unpaid. No
+ * other Boss is turned back, but one a {@link StandRule} stands. Health comes back as a rewind's does, a heal; steps
+ * come back whatever holds the enemy.
+ *
+ * @param still what the game stands still for as it turns, if it does
  */
-public record TurnBackTimeAction(int windowTicks) implements RestoringAction {
+public record TurnBackTimeAction(int windowTicks, BoardTarget target, Optional<PhaseTurn.Occasion> still)
+        implements RestoringAction {
 
     public TurnBackTimeAction {
         if (windowTicks < 1 || windowTicks > RewindAction.LONGEST_TICKS) {
@@ -17,9 +21,14 @@ public record TurnBackTimeAction(int windowTicks) implements RestoringAction {
         }
     }
 
-    @Override
-    public BoardTarget target() {
-        return new BoardTarget();
+    /** {@code windowTicks} back, in play; in a Beacon's daylight only its caster. */
+    public static TurnBackTimeAction regular(int windowTicks) {
+        return new TurnBackTimeAction(windowTicks, BoardTarget.unlessInDaylight(), Optional.empty());
+    }
+
+    /** {@code windowTicks} back, daylight or not, the game standing still for {@code occasion} as it turns. */
+    public static TurnBackTimeAction ofTheHour(int windowTicks, PhaseTurn.Occasion occasion) {
+        return new TurnBackTimeAction(windowTicks, BoardTarget.always(), Optional.of(occasion));
     }
 
     /** Every enemy but {@code caster} this takes back if {@code caster} casts it now. */

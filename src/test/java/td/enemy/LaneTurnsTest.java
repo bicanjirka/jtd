@@ -86,21 +86,6 @@ class LaneTurnsTest {
     }
 
     @Test
-    void oneStillToEnterAsTheLanesRunForwardAgainEntersAtItsEntrance() {
-        DefinedEnemyMob waiting = new DefinedEnemyMob(this.walking("late"), this.world,
-                SpawnParameters.atSlot(10, SPEED, 1, 0), Rank.GRUNT);
-        this.world.enemies().add(waiting);
-        LaneTurns.over(this.world, GRACE_CELLS, this.time);
-
-        LaneTurns.forward(this.world);
-        while (waiting.isInactive()) {
-            waiting.doTick(++this.time);
-        }
-
-        assertThat(waiting.getX()).isLessThan(2 * SPEED);
-    }
-
-    @Test
     void afterTheTurnTheOneWithLessLeftToWalkRanksFurtherAlong() {
         DefinedEnemyMob roundAgain = this.mobAt(WITHIN_GRACE);
         DefinedEnemyMob nearItsEntrance = this.mobAt(300);
@@ -159,7 +144,7 @@ class LaneTurnsTest {
         int turnAt = 3 * window;
         DefinedEnemyMob walker = this.mobAt(100);
         DefinedEnemyMob keeper = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("keeper").withAbilities(List.of(
-                new Ability(AbilityTerm.TURN_BACK_TIME, new PeriodicTrigger(turnAt), new TurnBackTimeAction(window)))), Rank.BOSS);
+                new Ability(AbilityTerm.TURN_BACK_TIME, new PeriodicTrigger(turnAt), TurnBackTimeAction.regular(window)))), Rank.BOSS);
         EnemyFixtures.tickEnemies(this.world, 1, turnAt - window / 2);
         walker.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
         EnemyFixtures.tickEnemies(this.world, turnAt - window / 2 + 1, turnAt - window / 4);

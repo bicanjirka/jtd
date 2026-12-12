@@ -39,7 +39,7 @@ class SignalsTest {
     private final EnemyClock clock = EnemyClock.over(this.world);
 
     private static SignalArm sprint() {
-        return new ApplyEffectAction(new SprintTemplate(2), new BoardTarget());
+        return new ApplyEffectAction(new SprintTemplate(2), BoardTarget.unlessInDaylight());
     }
 
     private Optional<Integer> lastArm() {

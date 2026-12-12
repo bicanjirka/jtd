@@ -2,10 +2,13 @@ package td.enemy;
 
 import td.path.ArcLengthPath;
 import td.path.Point;
+import td.term.TermNumbers;
+import td.term.TermText;
 import td.world.LoadedLevel;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Has its mob walk on, as phase {@code inPhase} of its fight begins, to the first of {@code places} still ahead of it
@@ -30,6 +33,14 @@ public record StandRule(int inPhase, List<Point> places, float floorShare) imple
                         .sorted(Comparator.comparingDouble(MobStand.Place::distance)).toList())
                 .orElse(List.of());
         return new MobStand(this, along);
+    }
+
+    @Override
+    public Optional<AbilityEntry> entry() {
+        return Optional.of(new AbilityEntry(AbilityTerm.STAND, TermText.of("as phase " + (this.inPhase + 1)
+                + " of its fight begins, walks on to the next of " + this.places.size() + " places along its lane and"
+                + " stands there, whatever holds it, until phase " + (this.inPhase + 2) + "; until it has stood, its health goes no"
+                + " lower than " + TermNumbers.percent(this.floorShare))));
     }
 
     private static MobStand.Place placeOn(ArcLengthPath lane, Point place, int scale) {

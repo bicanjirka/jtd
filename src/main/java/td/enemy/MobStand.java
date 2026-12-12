@@ -44,8 +44,8 @@ public final class MobStand implements MobMechanic {
         record Standing(OptionalInt place, int since) implements Stand {
         }
 
-        /** A later phase set it walking again, or it was born past its stand. */
-        record Done() implements Stand {
+        /** A later phase set it walking again from place {@code stood}, or it was born past its stand and stood at none. */
+        record Done(OptionalInt stood) implements Stand {
         }
     }
 
@@ -110,10 +110,14 @@ public final class MobStand implements MobMechanic {
 
     private Stand done(DefinedEnemyMob mob) {
         this.letGo(mob);
+        OptionalInt stood = switch (this.stand) {
+            case Stand.Standing standing -> standing.place();
+            case Stand.Walking _, Stand.Bound _, Stand.Done _ -> OptionalInt.empty();
+        };
         if (this.isStanding()) {
             mob.stats().held(false);
         }
-        return new Stand.Done();
+        return new Stand.Done(stood);
     }
 
     private void letGo(DefinedEnemyMob mob) {

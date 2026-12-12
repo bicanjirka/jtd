@@ -821,6 +821,9 @@ that feels good, phases and the kill.
 - **Two texts were false and are fixed:** "itself too" (it gets back only its health), and that its Timekeepers turn it
   back further (only beside it in the stasis, now).
 - The engine remembers 15 s, not 10. Dead bodies must stay listed that long to rise.
+- ✅ **The horde comes onto every lane of its crossroads** (2026-12-12, after the plan): each of the four places is
+  where its lane crosses one other. Each wave of the horde is split evenly between the two lanes of the crossroads it
+  stands on, born at the crossing on each lane and walking on down it.
 
 **The Minotaur**
 

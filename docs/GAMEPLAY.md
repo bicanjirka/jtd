@@ -213,7 +213,8 @@ of its own:
 - **What it is worth:** it takes every life if it gets through. Its kill pays its bounty and the towers' XP like any
   other, and scores a score set by hand: twice that where it enters, once at the exit, more the earlier on its path it
   falls.
-- **What does not work on it:** it takes no affix, no Gust shoves it and no Rewind but its own turns it back. Backlash
+- **What does not work on it:** it takes no affix, no Gust shoves it and no Rewind but its own turns it back, except
+  while it stands at its stand, when the Rewinds of those near it turn its health back too. Backlash
   leaves its Heals and Regeneration alone, and denies it a Shield for damage of at most 5% of its full health.
 - **Phases:** it may fight in several. A row of dots past its health bar counts them, filled for those it has come to
   and hollow for those ahead, whatever begins them. Gold notches on its health bar mark the health at which the ones ahead begin, and
@@ -229,9 +230,14 @@ of its own:
   and give no XP when killed again; the first kill's bounty stays paid. What leaked stays leaked, and an enemy waiting to
   enter or off the board is untouched. Towers, their cooldowns, money, lives, XP, ground and the effects on enemies are
   not turned back; shots in flight fly on, homing ones after their mob where it now stands. A heal block keeps an
-  enemy's health from coming back, Backlash turns it into damage; its steps come back all the same.
-- **The lanes turned over:** every lane runs from its exit to its entrance over the same ground, until the boss that
-  turned them falls or the next round is sent. Every enemy on the board but a boss turns about where it stands and walks
+  enemy's health from coming back, Backlash turns it into damage; its steps come back all the same. A far turn, as a
+  boss comes to its stand or reaches a phase, turns the board back fifteen seconds while the game stands still: nothing
+  breaks it, and daylight does not keep it to its caster.
+- **A stand:** a boss may walk on, as a phase begins, to the next of the places marked along its lane, and stand there,
+  whatever holds it, until its next phase; until it has stood, its health stops short of that phase's end. What comes
+  with the stand, a horde, comes whatever holds or silences it.
+- **The lanes turned over:** every lane runs from its exit to its entrance over the same ground, until the next round
+  is sent, though the boss that turned them falls first. Every enemy on the board but a boss turns about where it stands and walks
   back the way it came, to leak where it came in; one within three cells of where it came in walks out there, which costs
   nothing, and comes in again at the other end for the whole lane. One still to enter comes in at what was the exit. A
   boss walks on its own way. While the lanes stay turned, the boss that turned them calls packs of its level's own

@@ -30,7 +30,7 @@ class TurnBackTimeTest {
 
     private DefinedEnemyMob keeper(int window, int turn) {
         return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("keeper").withAbilities(List.of(
-                new Ability(AbilityTerm.TURN_BACK_TIME, new PeriodicTrigger(turn), new TurnBackTimeAction(window)))), Rank.BOSS);
+                new Ability(AbilityTerm.TURN_BACK_TIME, new PeriodicTrigger(turn), TurnBackTimeAction.regular(window)))), Rank.BOSS);
     }
 
     private DefinedEnemyMob walker() {
@@ -209,13 +209,32 @@ class TurnBackTimeTest {
         DefinedEnemyMob keeper = this.keeper();
         this.world.daylight().add(keeper.getX(), keeper.getY(), 1000f);
         double startWalker = walker.distanceToExit();
-        TurnBackTimeAction turn = new TurnBackTimeAction(WINDOW);
+        TurnBackTimeAction turn = TurnBackTimeAction.regular(WINDOW);
         List<DefinedEnemyMob> foreseen = turn.othersTakenBack(keeper);
 
         EnemyFixtures.tickEnemies(this.world, 1, TURN);
 
         assertThat(foreseen).isEmpty();
         assertThat(walker.distanceToExit()).isCloseTo(startWalker - walker.getSpeed() * TURN, within());
+    }
+
+    @Test
+    void aFarTurnReachesTheWholeBoardAndRaisesTheFallenThoughItsCasterStandsInDaylight() {
+        DefinedEnemyMob walker = this.walker();
+        DefinedEnemyMob fallen = this.walker();
+        DefinedEnemyMob keeper = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("keeper").withAbilities(List.of(
+                new Ability(AbilityTerm.TURN_BACK_THE_HOUR, new PeriodicTrigger(TURN),
+                        TurnBackTimeAction.ofTheHour(WINDOW, PhaseTurn.Occasion.TIME_TURNED)))), Rank.BOSS);
+        this.world.daylight().add(keeper.getX(), keeper.getY(), 1000f);
+        double startWalker = walker.distanceToExit();
+        EnemyFixtures.tickEnemies(this.world, 1, TURN - WINDOW / 2);
+        fallen.doDamage(Damage.physical(fallen.getHealth()));
+
+        EnemyFixtures.tickEnemies(this.world, TURN - WINDOW / 2 + 1, TURN);
+
+        assertThat(walker.distanceToExit()).isCloseTo(startWalker - walker.getSpeed() * (TURN - WINDOW), within());
+        assertThat(this.risen(walker, fallen, keeper)).singleElement()
+                .satisfies(body -> assertThat(body.definition()).isEqualTo(fallen.definition()));
     }
 
     private static Offset<Double> within() {

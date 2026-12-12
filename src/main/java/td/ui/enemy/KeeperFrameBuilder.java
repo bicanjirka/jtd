@@ -25,10 +25,11 @@ import java.util.Optional;
 /**
  * Describes the Keeper turning time back. As it winds up, a thread of sand lies back from every enemy it will turn
  * along its lane to where it will stand; as time turns, each stands at the end of its thread and the thread runs in
- * after it, and those that fell gather up out of the sand. The first time in a fight the game stands still for it and
- * it runs by the standstill's share; later it runs in play, quicker. As its lanes turn over, its glass swings end over
- * end above it and a thread of sand curls round every enemy that turned about, by the share of the turn into its phase.
- * Where it calls a pack in, sand bursts up out of the ground.
+ * after it, and those that fell gather up out of the sand. A turn the game stands still for runs by the standstill's
+ * share; one in play runs quicker. The far turn into its last phase runs in three beats of its standstill: the board
+ * slides back into the glass, the glass hangs full and bright over it, then swings end over end while a thread of sand
+ * curls round every enemy that turned about. Where it calls a pack in, sand bursts up out of the ground. Its stand is
+ * {@link KeeperStandFrameBuilder}'s.
  */
 final class KeeperFrameBuilder implements BossBody {
 
@@ -43,22 +44,51 @@ final class KeeperFrameBuilder implements BossBody {
     private static final float GLASS_REACH = 1.6f;
     private static final int BURST_TICKS = MomentLength.SLOW.ticks();
     private static final float BURST_CELLS = 0.9f;
+    /** The most threads, and the most risings, drawn as time turns: the threads nearest it. */
+    private static final int MOST_TAILS = 40;
+    /** Where the far turn into its last phase ends its slide back and where its glass starts to tip, as shares of it. */
+    private static final float SLID = 0.45f;
+    private static final float TIPS = 0.6f;
 
+    @Override
+    public int wears(DefinedEnemyMob mob) {
+        return KeeperPoses.of(mob).number();
+    }
+
+    /** The glass over it through the far turn: gathering as the board slides in, hanging full, then tipping. */
     @Override
     public List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
         float share = glassTurning(fight);
-        return share < 0f ? List.of() : List.of(new GlassTurnDraw(at.x(), at.middle(), GLASS_REACH * at.hull(), share, at.seconds(), at.signAlpha()));
+        if (share < 0f) {
+            return List.of();
+        }
+        float tipped = share < TIPS ? 0f : (share - TIPS) / (1f - TIPS);
+        float strength = share < SLID ? share / SLID : 1f - tipped * tipped * tipped;
+        return List.of(new GlassTurnDraw(at.x(), at.middle(), GLASS_REACH * at.hull(), tipped, strength, at.seconds(), at.signAlpha()));
     }
 
     @Override
     public List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {
         float glass = glassTurning(fight);
-        List<BossDraw> under = new ArrayList<>(glass < 0f ? timeUnder(fight, at) : turnedAbout(fight, glass, at));
+        List<BossDraw> under = new ArrayList<>();
+        if (glass < 0f) {
+            under.addAll(timeUnder(fight, at));
+        } else if (glass < SLID) {
+            under.addAll(turned(fight, glass / SLID, at));
+        } else if (glass >= TIPS) {
+            under.addAll(turnedAbout(fight, (glass - TIPS) / (1f - TIPS), at));
+        }
         BossDraw burst = packCalled(fight, at);
         if (burst != null) {
             under.add(burst);
         }
+        KeeperStandFrameBuilder.addUnder(fight, at, footY, under);
         return under;
+    }
+
+    @Override
+    public List<BossDraw> fallen(BossFight fight, float x, float footY) {
+        return KeeperStandFrameBuilder.fallen(fight, x, footY);
     }
 
     /** Sand bursting up where the last pack it called comes in, while it runs; null with none. */
@@ -103,23 +133,50 @@ final class KeeperFrameBuilder implements BossBody {
         return draws;
     }
 
-    /** {@code share} of the way through the turn: each thread runs in after its enemy, and the fallen gather. */
+    /**
+     * {@code share} of the way through the turn: each thread runs in after its enemy, those nearest it first, and the
+     * fallen gather.
+     */
     private static List<BossDraw> turned(BossFight fight, float share, EnemyStatusSpot at) {
         DefinedEnemyMob keeper = fight.mob();
         float since = fight.since(Moment.TURNED_BACK, Integer.MAX_VALUE);
         float left = 1f - (float) Easing.inOut(share);
+        DefinedEnemyMob[] nearest = new DefinedEnemyMob[MOST_TAILS];
+        double[] apart = new double[MOST_TAILS];
+        int tails = 0;
+        int risen = 0;
         List<BossDraw> draws = new ArrayList<>();
         for (DefinedEnemyMob mob : keeper.appearance().allOnBoard()) {
-            double back = mob.appearance().turnedBackBy();
-            if (fight.since(mob, Moment.TURNED_BACK, Integer.MAX_VALUE) == since && back > 0) {
-                draws.add(tail(mob, back * left, -1, left, at));
+            if (fight.since(mob, Moment.TURNED_BACK, Integer.MAX_VALUE) == since && mob.appearance().turnedBackBy() > 0) {
+                tails = keepNearest(nearest, apart, tails, mob, Math.hypot(mob.getX() - keeper.getX(), mob.getY() - keeper.getY()));
             }
-            if (fight.since(mob, Moment.ROSE, Integer.MAX_VALUE) == since) {
+            if (risen < MOST_TAILS && fight.since(mob, Moment.ROSE, Integer.MAX_VALUE) == since) {
                 draws.add(new SandRiseDraw((float) mob.getX(), (float) mob.getY(), RISE_CELLS * mob.cellSize(), share,
                         at.seconds(), at.signAlpha()));
+                risen++;
             }
         }
+        for (int i = 0; i < tails; i++) {
+            draws.add(tail(nearest[i], nearest[i].appearance().turnedBackBy() * left, -1, left, at));
+        }
         return draws;
+    }
+
+    /** Puts {@code mob}, {@code far} from it, among the {@code kept} nearest so far, nearest first; how many are kept then. */
+    private static int keepNearest(DefinedEnemyMob[] nearest, double[] apart, int kept, DefinedEnemyMob mob, double far) {
+        int at = kept;
+        while (at > 0 && apart[at - 1] > far) {
+            at--;
+        }
+        if (at >= nearest.length) {
+            return kept;
+        }
+        int last = Math.min(kept, nearest.length - 1);
+        System.arraycopy(nearest, at, nearest, at + 1, last - at);
+        System.arraycopy(apart, at, apart, at + 1, last - at);
+        nearest[at] = mob;
+        apart[at] = far;
+        return Math.min(kept + 1, nearest.length);
     }
 
     /** A curl of sand round every enemy that turned about with the lanes, {@code share} of the way round. */

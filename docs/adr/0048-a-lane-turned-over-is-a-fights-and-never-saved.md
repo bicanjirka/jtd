@@ -1,6 +1,6 @@
 # 0048. A lane turned over belongs to a fight and is never saved
 
-- Status: Accepted
+- Status: Accepted; amended by 0050
 - Date: 2026-12-12
 - Amends: [0044](0044-a-lane-changes-by-handing-out-courses.md)
 

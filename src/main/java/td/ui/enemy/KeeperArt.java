@@ -10,6 +10,9 @@ import td.ui.render.GlassTurnDraw;
 import td.ui.render.KeeperBossDraw;
 import td.ui.render.SandBurstDraw;
 import td.ui.render.SandRiseDraw;
+import td.ui.render.StandRingDraw;
+import td.ui.render.StandScorchDraw;
+import td.ui.render.StasisDialDraw;
 import td.ui.render.TimeTailDraw;
 import td.ui.render.TurnAboutDraw;
 import td.util.ThreadConfined;
@@ -26,8 +29,10 @@ import java.awt.geom.Path2D;
 import java.util.List;
 
 /**
- * Paints the Keeper's time: threads of sand along the lanes, sand drawn back up into what fell, its glass turned over,
- * the sand curling round those that turned about with it, and the sand thrown up where a pack it calls comes in.
+ * Paints the Keeper's time: threads of sand along the lanes, sand drawn back up into what fell, its glass held up and
+ * turned over, the sand curling round those that turned about with it, the sand thrown up where what it calls comes in,
+ * and its stand: the ring closing on the place it is bound for, the dial round it while it stands, the place scorched
+ * pale after.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class KeeperArt {
@@ -46,6 +51,7 @@ final class KeeperArt {
     private static final int CURL_POINTS = 14;
     private static final int SPILLED_GRAINS = 9;
     private static final int BURST_GRAINS = 14;
+    private static final int RING_GRAINS = 12;
 
     private KeeperArt() {
     }
@@ -57,7 +63,62 @@ final class KeeperArt {
             case GlassTurnDraw glass -> paintGlass(g2, glass, scale);
             case TurnAboutDraw curl -> paintCurl(g2, curl);
             case SandBurstDraw burst -> paintBurst(g2, burst, scale);
+            case StandRingDraw ring -> paintRing(g2, ring, scale);
+            case StasisDialDraw dial -> paintDial(g2, dial, scale);
+            case StandScorchDraw scorch -> paintScorch(g2, scorch, scale);
         }
+    }
+
+    /** Grains strung round the place in a slow drift, brighter and drawn in tighter the nearer the Keeper comes. */
+    private static void paintRing(Graphics2D g2, StandRingDraw ring, int scale) {
+        double strength = (0.35 + 0.65 * ring.near()) * ring.alpha();
+        Glows.paint(g2, ring.x(), ring.y(), scale * 0.7, SAND, 0.18 * strength * ring.near());
+        double grain = Math.max(1.0, scale * 0.035);
+        double drift = ring.seconds() * 0.25;
+        for (int i = 0; i < RING_GRAINS; i++) {
+            double turn = 2 * Math.PI * i / RING_GRAINS + drift;
+            double x = ring.x() + Math.cos(turn) * ring.reach();
+            double y = ring.y() + Math.sin(turn) * ring.reach();
+            g2.setColor(EnemyEffects.faded(i % 3 == 0 ? GRAIN : SAND, strength));
+            g2.fill(new Ellipse2D.Double(x - grain, y - grain, 2 * grain, 2 * grain));
+        }
+    }
+
+    /**
+     * Brass ticks round it like the hours of a dial, those already lit burning in the last light; as a wave comes the
+     * whole dial flares and goes dark again.
+     */
+    private static void paintDial(Graphics2D g2, StasisDialDraw dial, int scale) {
+        double flare = (1 - dial.burst()) * dial.alpha();
+        Stroke stroke = g2.getStroke();
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, scale * 0.02f)));
+        g2.setColor(EnemyEffects.faded(SAND, (0.22 + 0.5 * flare) * dial.alpha()));
+        double rim = dial.reach() * 0.78;
+        g2.draw(new Ellipse2D.Double(dial.x() - rim, dial.y() - rim, 2 * rim, 2 * rim));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, scale * 0.05f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        double lit = dial.lit() * dial.ticks();
+        for (int i = 0; i < dial.ticks(); i++) {
+            double angle = 2 * Math.PI * i / dial.ticks() - Math.PI / 2;
+            double cos = Math.cos(angle);
+            double sin = Math.sin(angle);
+            double on = Math.clamp(lit - i, 0.0, 1.0);
+            g2.setColor(on > 0 || flare > 0 ? EnemyEffects.faded(GRAIN, Math.max(on, flare) * dial.alpha())
+                    : EnemyEffects.faded(SAND, 0.45 * dial.alpha()));
+            g2.draw(new Line2D.Double(dial.x() + cos * rim * 1.08, dial.y() + sin * rim * 1.08, dial.x() + cos * dial.reach(),
+                    dial.y() + sin * dial.reach()));
+        }
+        g2.setStroke(stroke);
+    }
+
+    /** A pale scar of fused sand where it stood. */
+    private static void paintScorch(Graphics2D g2, StandScorchDraw scorch, int scale) {
+        Glows.paint(g2, scorch.x(), scorch.y(), scorch.reach(), GRAIN, 0.16 * scorch.alpha());
+        Stroke stroke = g2.getStroke();
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, scale * 0.025f)));
+        g2.setColor(EnemyEffects.faded(GRAIN, 0.35 * scorch.alpha()));
+        double r = scorch.reach() * 0.45;
+        g2.draw(new Ellipse2D.Double(scorch.x() - r, scorch.y() - r, 2 * r, 2 * r));
+        g2.setStroke(stroke);
     }
 
     /**
@@ -87,11 +148,11 @@ final class KeeperArt {
     }
 
     /**
-     * A pale outline of an hourglass swung end over end about its waist, strongest half way over, and a thread of sand
+     * A pale outline of an hourglass swung end over end about its waist, as strong as it is shown, and a thread of sand
      * spilling straight down from the waist as it goes.
      */
     private static void paintGlass(Graphics2D g2, GlassTurnDraw glass, int scale) {
-        double strength = Math.sin(Math.PI * glass.share()) * glass.alpha();
+        double strength = glass.strength() * glass.alpha();
         double reach = glass.reach();
         Path2D.Double outline = new Path2D.Double();
         for (int end = -1; end <= 1; end += 2) {

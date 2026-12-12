@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class BuiltInEnemiesTest {
 
     private static final int LIFETIME_TICKS = 300;
+    private static final int HELD_UP_TICKS = 6 * LIFETIME_TICKS;
     private static final Damage LETHAL = Damage.physical(1_000_000_000);
 
     /** The catalog each built-in level plays with: the built-in enemies and its own. */
@@ -109,6 +110,11 @@ class BuiltInEnemiesTest {
                     live(world, LIFETIME_TICKS + 1, LIFETIME_TICKS + 1);
                     mob.doDamage(LETHAL);
                     live(world, LIFETIME_TICKS + 2, 2 * LIFETIME_TICKS);
+                    // One whose health a rule of its fight holds up falls once that rule lets it go.
+                    for (int t = 2 * LIFETIME_TICKS + 1; !mob.isDead() && t <= HELD_UP_TICKS; t++) {
+                        mob.doDamage(LETHAL);
+                        live(world, t, t);
+                    }
 
                     assertThat(mob.isDead()).as(id + " at " + rank).isTrue();
                 }

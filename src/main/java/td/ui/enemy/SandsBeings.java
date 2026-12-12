@@ -26,8 +26,6 @@ final class SandsBeings {
     /** The sands' eyes, the same on every native. */
     private static final Color EYES = new Color(48, 34, 26);
     private static final Color HANDS = new Color(52, 38, 26);
-    /** The body the Keeper wears from the phase its glass is turned over in. */
-    private static final int KEEPER_TURNED = 2;
 
     private SandsBeings() {
     }
@@ -290,8 +288,10 @@ final class SandsBeings {
 
     /**
      * The Keeper of Hours: a tall hourglass that walks on small brass feet, two glass bulbs between brass rings, its eyes
-     * in the upper bulb and a crown on the upper ring, a grain falling through its waist with every stride; as it winds
-     * up a rewind its sand runs back up. It dies by breaking, its sand spilling into a heap.
+     * in the upper bulb and a crown on the upper ring, a grain falling through its waist with every stride. Its sand is
+     * its fight ({@link KeeperPoses}): the upper bulb full while it walks, emptying while it stands in a thread that
+     * pours without a stride, full again once the glass turns; as it winds up a rewind its sand runs back up. It dies by
+     * breaking, its sand spilling into a heap.
      */
     private static Being keeper(BeingPose pose) {
         double gone = pose.death();
@@ -314,8 +314,8 @@ final class SandsBeings {
         double step = pose.step();
         double lean = 0.05 * step;
         double cast = pose.cast();
-        // Turned over, the full bulb is on top again, whatever its health.
-        double upper = pose.body() >= KEEPER_TURNED ? 0.95 : 0.45 + 0.45 * cast;
+        KeeperPoses glass = KeeperPoses.numbered(pose.body());
+        double upper = glass.upper() + (0.95 - glass.upper()) * cast;
         double lower = 1 - upper;
         for (int side = -1; side <= 1; side += 2) {
             b.ball(0.14 + side * 0.24 * step, side * 0.4, 0.12, 0.17, BRASS_DEEP);
@@ -325,9 +325,13 @@ final class SandsBeings {
         b.ball(0, lean * 0.3, 0.3, 0.12 + 0.24 * lower, SAND)
                 .sheer(0, lean * 0.8, 0.8, 0.56, GLASS, 0.32)
                 .sheerLimb(0, lean * 1.2, 1.2, 0.2, 0, lean * waist, waist, 0.07, GLASS, 0.3);
-        for (int i = 0; i < 3; i++) {
-            double fall = (pose.gait() + i / 3.0) % 1;
-            b.ball(0, lean * waist, waist - 1.6 * fall, 0.05, SAND);
+        if (glass.pouring()) {
+            b.limb(0, 0, waist, 0.03, 0, 0, 0.3 + 0.24 * lower, 0.04, SAND);
+        } else {
+            for (int i = 0; i < 3; i++) {
+                double fall = (pose.gait() + i / 3.0) % 1;
+                b.ball(0, lean * waist, waist - 1.6 * fall, 0.05, SAND);
+            }
         }
         b.ball(0, lean * waist, waist, 0.13, BRASS)
                 .sheerLimb(0, lean * waist, waist, 0.07, 0, lean * 2.8, 2.8, 0.2, GLASS, 0.3)

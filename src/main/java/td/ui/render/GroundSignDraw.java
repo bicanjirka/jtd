@@ -33,4 +33,8 @@ public sealed interface GroundSignDraw {
      */
     record Sand(float x, float y, float reach, float heap) implements GroundSignDraw {
     }
+
+    /** A small inlay, a ring of hour marks, round ({@code x}, {@code y}), {@code reach} across, where the level's boss may come to stand. */
+    record StandMark(float x, float y, float reach) implements GroundSignDraw {
+    }
 }

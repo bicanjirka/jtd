@@ -1,12 +1,14 @@
 package td.enemy;
 
 import org.junit.jupiter.api.Test;
+import td.board.BoardMood;
 import td.damage.Damage;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
+import td.path.Point;
 import td.stat.EnemyStat;
 import td.stat.StatCurves;
 import td.world.GameWorld;
@@ -115,7 +117,7 @@ class RewindTest {
     @Test
     void aBossRewindingTheWholeBoardTurnsBackItsOwnHealthButNoOtherBosses() {
         EnemyDefinition rewindingAll = EnemyFixtures.simpleDefinition("keeper").withAbilities(List.of(
-                new Ability(AbilityTerm.REWIND, new PeriodicTrigger(CAST), new RewindAction(WINDOW, new BoardTarget()))));
+                new Ability(AbilityTerm.REWIND, new PeriodicTrigger(CAST), new RewindAction(WINDOW, BoardTarget.unlessInDaylight()))));
         DefinedEnemyMob keeper = EnemyFixtures.liveMob(this.world, rewindingAll, Rank.BOSS);
         DefinedEnemyMob otherBoss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("other"), Rank.BOSS);
         int keeperFull = keeper.getHealth();
@@ -128,5 +130,29 @@ class RewindTest {
 
         assertThat(keeper.getHealth()).isEqualTo(keeperFull);
         assertThat(otherBoss.getHealth()).isEqualTo(otherFull - otherFull / 2);
+    }
+
+    @Test
+    void aRewindNearABossThatStandsAtItsStandTurnsItsHealthBackNoFurtherThanItsPhasesMarkAndNoOtherBosss() {
+        int hurtAt = 6;
+        DefinedEnemyMob standing = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("stander").withBaseSpeed(10f)
+                .withMechanics(List.of(new StandRule(1, List.of(new Point(3, 0)), 0.25f)))
+                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm())
+                        .thenAtHealth(0.25f, BoardMood.calm()).holdingItDown()), Rank.BOSS);
+        DefinedEnemyMob walking = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("walker"), Rank.BOSS);
+        EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("rewinder").withBaseSpeed(0f).withAbilities(List.of(
+                new Ability(AbilityTerm.REWIND, new PeriodicTrigger(CAST), new RewindAction(CAST - 2, new RadiusTarget(100f))))));
+        int full = standing.getHealth();
+        EnemyFixtures.tickEnemies(this.world, 1, hurtAt);
+        standing.doDamage(Damage.physical(full * 6 / 10));
+        walking.doDamage(Damage.physical(full * 6 / 10));
+        EnemyFixtures.tickEnemies(this.world, hurtAt + 1, CAST - 1);
+        boolean stoodBeforeTheCast = standing.mechanics().find(MobStand.class).orElseThrow().isStanding();
+
+        EnemyFixtures.tickEnemies(this.world, CAST, CAST);
+
+        assertThat(stoodBeforeTheCast).isTrue();
+        assertThat(standing.getHealth()).isGreaterThan(full - full * 6 / 10).isLessThanOrEqualTo(full / 2);
+        assertThat(walking.getHealth()).isEqualTo(full - full * 6 / 10);
     }
 }

@@ -41,6 +41,7 @@ final class GroundSignPainter {
     private static final double SOOT_OPENS = 74;
     private static final double PLATE_CELLS = 0.86;
     private static final int HUSKS = 3;
+    private static final int HOUR_MARKS = 4;
 
     private GroundSignPainter() {
     }
@@ -60,6 +61,7 @@ final class GroundSignPainter {
                 case GroundSignDraw.Soot soot -> paintSoot(g2, soot, tones, scale);
                 case GroundSignDraw.Husks husks -> paintHusks(g2, husks, tones, scale);
                 case GroundSignDraw.Sand sand -> paintSand(g2, sand, tones, scale);
+                case GroundSignDraw.StandMark mark -> paintStandMark(g2, mark, tones, scale);
             }
         }
         g2.setStroke(stroke);
@@ -217,6 +219,25 @@ final class GroundSignPainter {
         g2.setStroke(new BasicStroke((float) (scale * 0.03), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(faded(tones.sand(), 0.7));
         g2.draw(new Line2D.Double(sand.x(), sand.y() - scale * 1.1, sand.x(), foot - high));
+    }
+
+    /** A sunk disc rimmed in the sand's tone, with the four hour marks of a dial set in its rim. */
+    private static void paintStandMark(Graphics2D g2, GroundSignDraw.StandMark mark, Tones tones, int scale) {
+        double r = mark.reach() / 2;
+        g2.setColor(faded(tones.deep(), 0.45));
+        g2.fill(new Ellipse2D.Double(mark.x() - r, mark.y() - r, 2 * r, 2 * r));
+        g2.setStroke(new BasicStroke((float) (scale * 0.035), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setColor(faded(tones.sand(), 0.7));
+        g2.draw(new Ellipse2D.Double(mark.x() - r, mark.y() - r, 2 * r, 2 * r));
+        for (int hour = 0; hour < HOUR_MARKS; hour++) {
+            double angle = hour * 2 * Math.PI / HOUR_MARKS;
+            double cos = Math.cos(angle);
+            double sin = Math.sin(angle);
+            g2.draw(new Line2D.Double(mark.x() + cos * r * 0.55, mark.y() + sin * r * 0.55, mark.x() + cos * r * 0.85,
+                    mark.y() + sin * r * 0.85));
+        }
+        double pin = scale * 0.045;
+        g2.fill(new Ellipse2D.Double(mark.x() - pin, mark.y() - pin, 2 * pin, 2 * pin));
     }
 
     private static Color faded(Color color, double alpha) {

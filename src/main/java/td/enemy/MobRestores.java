@@ -20,7 +20,10 @@ record MobRestores(DefinedEnemyMob caster, GameWorld world, int gameTime) {
             case RadiusTarget _ -> this.restoreOthersWithin(restoring, reach);
         }
         switch (restoring) {
-            case TurnBackTimeAction turning -> this.raiseTheFallen(turning);
+            case TurnBackTimeAction turning -> {
+                this.raiseTheFallen(turning);
+                turning.still().ifPresent(occasion -> this.caster.life().phase().holdsStill(this.world.phaseTurn(), occasion, this.gameTime));
+            }
             case RewindAction _, CleanseAction _ -> {
             }
         }
@@ -47,12 +50,20 @@ record MobRestores(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         }
     }
 
-    /** Whether what {@code caster} restores reaches {@code other}: no Boss's health or steps are turned back by another. */
+    /**
+     * Whether what {@code caster} restores reaches {@code other}: no Boss's health or steps are turned back by another,
+     * but the health of one that stands at its stand is by a rewind, which is how its fight is fed while it stands.
+     */
     private static boolean reaches(RestoringAction restoring, DefinedEnemyMob caster, DefinedEnemyMob other) {
         return switch (restoring) {
-            case RewindAction _, TurnBackTimeAction _ -> other == caster || other.getRank() != Rank.BOSS;
+            case RewindAction _ -> other == caster || other.getRank() != Rank.BOSS || standing(other);
+            case TurnBackTimeAction _ -> other == caster || other.getRank() != Rank.BOSS;
             case CleanseAction _ -> true;
         };
+    }
+
+    private static boolean standing(DefinedEnemyMob boss) {
+        return boss.mechanics().find(MobStand.class).filter(MobStand::isStanding).isPresent();
     }
 
     /** Every enemy but {@code caster} that {@code turning} takes back if {@code caster} casts it now. */
@@ -67,11 +78,11 @@ record MobRestores(DefinedEnemyMob caster, GameWorld world, int gameTime) {
     }
 
     /**
-     * Everything killed within the window that is no Boss and has not stood again before stands again, unless the caster
-     * stands in daylight.
+     * Everything killed within the window that is no Boss and has not stood again before stands again, unless daylight
+     * keeps the turn to the caster.
      */
     private void raiseTheFallen(TurnBackTimeAction turning) {
-        if (this.caster.inDaylight()) {
+        if (turning.target().keptTo(this.caster)) {
             return;
         }
         for (EnemyMob listed : this.world.enemies().getEnemies()) {

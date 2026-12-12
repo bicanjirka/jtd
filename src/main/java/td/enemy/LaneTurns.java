@@ -32,17 +32,6 @@ final class LaneTurns {
         }
     }
 
-    /** Every lane runs forward again, for those still to come and those still to enter; those walking keep the courses they have. */
-    static void forward(GameWorld world) {
-        world.changeEveryLane(Lane::forward);
-        for (EnemyMob enemy : world.enemies().getEnemies()) {
-            DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
-            if (stillToEnter(mob)) {
-                mob.motion().enterBy(world.level().laneAt(mob.pathIndex()));
-            }
-        }
-    }
-
     private static boolean stillToEnter(DefinedEnemyMob mob) {
         return mob.isInactive() && mob.motion().distance() == 0;
     }

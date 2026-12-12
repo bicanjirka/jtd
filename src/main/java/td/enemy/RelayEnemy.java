@@ -19,10 +19,10 @@ import java.util.List;
 final class RelayEnemy {
 
     private static final SignalRule SIGNALS = new SignalRule(List.of(
-            new CleanseAction(new BoardTarget(), Cleanse.strongestDebuff()),
-            new ApplyEffectAction(HealTemplate.ofHealth(0.03f, 20), new BoardTarget()),
-            new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(0.03f), new BoardTarget()),
-            new ApplyEffectAction(new SprintTemplate(60), new BoardTarget())));
+            new CleanseAction(BoardTarget.unlessInDaylight(), Cleanse.strongestDebuff()),
+            new ApplyEffectAction(HealTemplate.ofHealth(0.03f, 20), BoardTarget.unlessInDaylight()),
+            new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(0.03f), BoardTarget.unlessInDaylight()),
+            new ApplyEffectAction(new SprintTemplate(60), BoardTarget.unlessInDaylight())));
 
     private RelayEnemy() {
     }

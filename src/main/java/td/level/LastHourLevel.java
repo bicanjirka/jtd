@@ -245,7 +245,8 @@ final class LastHourLevel {
                     "veteran (swarm 12 sandling e elite timekeeper column 6 knight)",
                     "veteran (elite glassSentinel 2 glassSentinel e timekeeper swarm 12 sandling)").withClearBonus(95),
             // 12 - gate and boss: the Keeper of Hours down the dusk lane; its Rewind turns every other enemy back,
-            //     killed ones included, and from its last third every lane runs the other way
+            //     killed ones included; past half it stands at a crossing and a horde pours out onto both lanes there,
+            //     and from its last third every lane runs the other way
             RoundDefinition.of(
                     "keeperOfHours e 2 elite timekeeper",
                     "veteran (6 e elite timekeeper swarm 12 sandling e 2 elite glassSentinel)",

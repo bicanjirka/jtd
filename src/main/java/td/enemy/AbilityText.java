@@ -71,9 +71,10 @@ final class AbilityText {
             case LeaveZoneAction zone -> zoneText(zone);
             case RewindAction rewind -> TermText.of("turns " + TargetText.healthOf(rewind.target()) + " back to what it was "
                     + seconds(rewind.windowTicks()) + " before, as a ").plus(EffectKind.HEAL);
-            case TurnBackTimeAction turning -> TermText.of("turns every other enemy on the board back to where it stood "
-                    + seconds(turning.windowTicks()) + " before, and every one, itself too, to the health it had, as a ").plus(EffectKind.HEAL)
-                    .plus(", and raises those killed since, unpaid");
+            case TurnBackTimeAction turning -> TermText.of((turning.still().isEmpty() ? "" : "while the game stands still, ")
+                    + "turns every other enemy on the board back to where it stood " + seconds(turning.windowTicks())
+                    + " before, and every one, itself too, to the health it had, as a ").plus(EffectKind.HEAL)
+                    .plus(", and raises those killed since, unpaid" + (turning.target().evenInDaylight() ? ", whatever daylight it stands in" : ""));
             case ShoveAlliesAction shove -> {
                 TermText shoves = TermText.of("shoves every other enemy within "
                         + TermNumbers.cells(shove.radiusCells()) + " " + TermNumbers.cells(shove.distanceCells())

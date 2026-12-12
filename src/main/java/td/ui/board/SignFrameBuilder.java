@@ -1,11 +1,15 @@
 package td.ui.board;
 
 import td.board.GroundSign;
+import td.enemy.EnemyDefinition;
 import td.enemy.Rank;
+import td.enemy.StandRule;
 import td.path.ArcLengthPath;
 import td.path.PathPose;
+import td.path.Point;
 import td.path.Vec2;
 import td.ui.render.GroundSignDraw;
+import td.wave.Wave;
 import td.world.LoadedLevel;
 import td.world.PathRuntime;
 
@@ -26,6 +30,7 @@ final class SignFrameBuilder {
     private static final float SOOT_CELLS = 1.25f;
     private static final float HUSK_CELLS = 0.42f;
     private static final float HEAP_CELLS = 1.1f;
+    private static final float STAND_MARK_CELLS = 0.62f;
     /** Where along the lane, as shares of its length, husks lie beside it, and how far to its side. */
     private static final double[] HUSKS_ALONG = {0.36, 0.71};
     private static final double HUSKS_ASIDE_CELLS = 1.05;
@@ -220,7 +225,7 @@ final class SignFrameBuilder {
 
     /**
      * The thread of sand at the crossing nearest the middle of the board, over a heap that grows round by round to its
-     * full size; none where no lanes cross.
+     * full size, none where no lanes cross; and from the first round an inlay at every place its boss may stand.
      */
     private List<List<GroundSignDraw>> sand() {
         Vec2 middle = new Vec2(this.level.board().maxX() / 2.0, this.level.board().maxY() / 2.0);
@@ -233,13 +238,43 @@ final class SignFrameBuilder {
         if (waist.isEmpty()) {
             return this.always(List.of());
         }
+        List<GroundSignDraw> marks = this.standMarks();
         int rounds = this.level.waveCount();
         List<List<GroundSignDraw>> plans = new ArrayList<>();
         for (int sent = 0; sent <= rounds; sent++) {
             float heap = rounds == 0 ? 0f : sent / (float) rounds;
-            plans.add(List.of(new GroundSignDraw.Sand((float) waist.get().x(), (float) waist.get().y(), HEAP_CELLS * this.cell, heap)));
+            List<GroundSignDraw> signs = new ArrayList<>(marks);
+            signs.add(new GroundSignDraw.Sand((float) waist.get().x(), (float) waist.get().y(), HEAP_CELLS * this.cell, heap));
+            plans.add(List.copyOf(signs));
         }
         return List.copyOf(plans);
+    }
+
+    /** An inlay at each place the boss of its round may come to stand, by the rule of its fight. */
+    private List<GroundSignDraw> standMarks() {
+        List<GroundSignDraw> marks = new ArrayList<>();
+        OptionalInt round = this.bossRound();
+        if (round.isEmpty()) {
+            return marks;
+        }
+        for (Wave wave : this.level.wavesAt(round.getAsInt())) {
+            for (EnemyDefinition definition : wave.enemySet()) {
+                if (wave.rankFor(definition) == Rank.BOSS) {
+                    this.markStands(definition, marks);
+                }
+            }
+        }
+        return marks;
+    }
+
+    private void markStands(EnemyDefinition boss, List<GroundSignDraw> marks) {
+        Optional<StandRule> stand = boss.fight().mechanic(StandRule.class);
+        if (stand.isPresent()) {
+            for (Point place : stand.get().places()) {
+                Vec2 at = place.centre((int) this.cell);
+                marks.add(new GroundSignDraw.StandMark((float) at.x(), (float) at.y(), STAND_MARK_CELLS * this.cell));
+            }
+        }
     }
 
     private static double distance(Vec2 a, Vec2 b) {

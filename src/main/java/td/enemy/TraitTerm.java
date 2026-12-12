@@ -30,7 +30,8 @@ public enum TraitTerm implements Term {
     BLOODLUST("Bloodlust", "charges faster the more it is hurt"),
     BEATEN_TRACK("Beaten Track", "runs faster where it ran free on the lap before"),
     CRUST("Crust", "a crust of rock that cold opens"),
-    FRENZY("Frenzy", "runs out of its last seal faster and barer than it went in");
+    FRENZY("Frenzy", "runs out of its last seal faster and barer than it went in"),
+    STASIS("Stasis", "takes less damage, from hits and over time alike, from the walk on to its stand until it walks again");
 
     private final String title;
     private final String sentence;

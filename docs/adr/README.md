@@ -111,6 +111,7 @@ Records in force (a record's own status line says whether a later one amends it)
 | [0046](0046-a-bosss-draw-answers-its-height.md) | A boss's draw answers its own height |
 | [0048](0048-a-lane-turned-over-is-a-fights-and-never-saved.md) | A lane turned over belongs to a fight and is never saved |
 | [0049](0049-an-event-of-a-fight-may-hold-the-loop.md) | An event of a fight may hold the loop |
+| [0050](0050-turned-lanes-run-forward-only-with-a-new-round.md) | Turned lanes run forward only with a new round |
 
 Superseded and retired (history; these statuses never change again):
 
