@@ -14,6 +14,7 @@ words before it, but no shape:
 ```
 script := w<n>? item*
 item   := count? rank? (shape count?)? affix* (enemy | e)  |  count? rank? affix* ( item+ )
+rank   := grunt | soldier | veteran | elite | champion | boss<power>?
 ```
 
 ## Counts
@@ -34,6 +35,17 @@ is a Champion Courier, since the Courier has no boss. `boss yeti`, `boss magma`,
 Winter, the Caldera, the Citadel, the Landslide, the Untouchable, the Vigil, the Pilgrimage, the Grandmaster, the
 Regrowth, the Last Lap, the Haunting, the Blackout and the Immaculate. A unique enemy is Boss whatever its bracket says: any rank
 keyword but `boss` right before it fails. A Boss takes no affix.
+
+### Boss power
+
+A Boss's power is written on its rank word, in percent: `boss140 yeti`, `boss60 warden`; `boss` alone is 100, the Boss
+as its definition gives it. The power scales its health, and with it all its fight takes as a share of its health
+(shields, heals, what it sends or breaks into); its bounty and score grow with the square root of it, so `boss400` pays
+and scores twice what `boss` does. The Pilgrimage's march moves up or down the Walker's ladder instead, every rank
+of it by as many steps as bring its top rank's health nearest the power's share of an Elite's: Elite at 100, Champion
+from about 150. Times, stats and counts don't change. A bracket's power goes with its rank: every Boss inside takes it,
+unless it or an inner bracket names a rank of its own (`boss150 (yeti boss magma)` sends the Long Winter at 150 and
+the Caldera at 100). The player sees the health, bounty and score, never the number.
 
 ## Spawn shapes
 
@@ -57,7 +69,7 @@ Brackets group slots (`3 (3 walker e 2 line 2 knight 2 e)`). What stands before 
 | Before `(` | What it does to the group |
 |------------|----------------------------|
 | A count | Sends the whole group that many times in a row. Nothing is added between the repeats, so end the group with `e` for a gap |
-| A rank | Every slot inside takes it, unless it or an inner bracket names its own |
+| A rank | Every slot inside takes it, and a Boss inside its power, unless it or an inner bracket names its own |
 | Affixes | Every slot inside carries them, besides its own |
 
 They combine in that order (`3 elite regenerating2 (3 walker e 2 knight)`). A spawn shape can't go on a bracket, and a
@@ -230,4 +242,5 @@ refuses:
 - a rank after a spawn shape, two ranks in a row, a rank, shape or affix right before `e`;
 - a count out of place or left over, a missing or refused member count, a repeat over 100, more than 1000 slots;
 - a stat affix without its tier, a tier on any other affix, a tier outside 1 to 3;
-- an affix the rules above refuse, an affix on a Boss, and a rank other than `boss` on a unique enemy.
+- an affix the rules above refuse, an affix on a Boss, and a rank other than `boss` on a unique enemy;
+- a number on any rank but `boss`, a power outside 10 to 1000, and a power on an enemy with no Boss (`boss140 courier`).

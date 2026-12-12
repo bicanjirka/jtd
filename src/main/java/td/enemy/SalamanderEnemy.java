@@ -50,7 +50,7 @@ final class SalamanderEnemy {
                         .withDisplayName("Salamander, the Regrowth")
                         .withDescription("Kill the tails it sheds: each of them feeds it.")
                         .withArchetype(BodyArchetype.REGROWTH)
-                        .withHealthAndPrice(18_000, 95)
+                        .withHealthAndPrice(54_000, 95)
                         .withBaseSpeed(0.64f)
                         .withoutTrait("regrowth")
                         .withMoreTraits(List.of(HurtRegenerationTrait.ofHealth(0.001f)))

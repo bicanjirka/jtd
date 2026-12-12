@@ -51,7 +51,7 @@ final class SkirmisherEnemy {
                         .withDisplayName("Skirmisher, the Untouchable")
                         .withDescription("Its agility keeps growing: crit it, and stop it as it takes its stance.")
                         .withArchetype(BodyArchetype.UNTOUCHABLE)
-                        .withHealthAndPrice(18_000, 90)
+                        .withHealthAndPrice(50_000, 90)
                         .withBaseSpeed(0.8f)
                         .withoutTrait("skittish")
                         .withoutAbility("sidestep")

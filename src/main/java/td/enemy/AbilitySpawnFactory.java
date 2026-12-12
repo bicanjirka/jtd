@@ -7,6 +7,7 @@ import td.world.GameWorld;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -25,7 +26,13 @@ final class AbilitySpawnFactory {
     }
 
     static List<DefinedEnemyMob> build(GameWorld world, DefinedEnemyMob caster, SpawnEnemiesAction spawn, int gameTime) {
-        Breed breed = Breed.of(world, caster, spawn.definitionId(), spawn.rank().orElse(caster.getRank()));
+        return build(world, caster, spawn, gameTime, UnaryOperator.identity());
+    }
+
+    /** As {@link #build(GameWorld, DefinedEnemyMob, SpawnEnemiesAction, int)}, each of a kind changed by {@code grown}. */
+    private static List<DefinedEnemyMob> build(GameWorld world, DefinedEnemyMob caster, SpawnEnemiesAction spawn,
+                                               int gameTime, UnaryOperator<EnemyDefinition> grown) {
+        Breed breed = Breed.of(world, caster, spawn.definitionId(), spawn.rank().orElse(caster.getRank())).grown(grown);
         AbilitySpawnShape shape = spawn.shape();
         EnemyDefinition definition = breed.definition();
         int health = Math.round(definition.baseHealth() * shape.healthMultiplier());
@@ -74,11 +81,17 @@ final class AbilitySpawnFactory {
 
     /** Those {@code caster} sends in its place, on the board at once in a row along its path round where it stands. */
     static List<DefinedEnemyMob> inPlace(GameWorld world, DefinedEnemyMob caster, SendInPlaceAction sending, int gameTime) {
-        List<DefinedEnemyMob> others = build(world, caster, sending.sent(), gameTime);
-        double apart = sending.apartCells() * world.getBoard().scale();
-        double first = -apart * (others.size() - 1) / 2;
+        int earlier = caster.life().sentInPlace();
+        List<DefinedEnemyMob> others = build(world, caster, sending.sent(), gameTime,
+                kind -> sending.hardening().after(kind, earlier));
+        double scale = world.getBoard().scale();
+        double apart = sending.apartCells() * scale;
+        double first = sending.behindCells() == 0f ? -apart * (others.size() - 1) / 2 : -sending.behindCells() * scale;
+        double step = sending.behindCells() == 0f ? apart : -apart;
+        double rear = Math.min(first, first + step * (others.size() - 1));
+        double intoLane = Math.max(0, -(caster.motion().walkedInPiece() + rear));
         for (int i = 0; i < others.size(); i++) {
-            others.get(i).shoveAlong(first + i * apart);
+            others.get(i).shoveAlong(first + i * step + intoLane);
         }
         return others;
     }
@@ -88,7 +101,7 @@ final class AbilitySpawnFactory {
                                          EnemyDefinition definition, DefinedEnemyMob caster) {
         AbilitySpawnShape shape = spawn.shape();
         SpawnParameters sized = shape.sizedByCaster()
-                ? born.withFinalHealth(Math.max(1, Math.round(caster.getMaxHealthPoints() * shape.healthMultiplier())))
+                ? born.withFinalHealth(Math.max(1, Math.round(shape.sizing().pointsOf(caster) * shape.healthMultiplier())))
                 : born;
         Optional<HeirHealth> heir = takesItsPlace(spawn, caster) ? caster.mechanics().find(HeirHealth.class) : Optional.empty();
         return heir.map(health -> sized.withFinalHealth(
@@ -206,6 +219,10 @@ final class AbilitySpawnFactory {
         /** One of them alone on lane {@code pathIndex}, with the health of its kind; it pays nothing. */
         private SpawnParameters onItsOwn(int pathIndex) {
             return SpawnParameters.atSlot(0, this.definition.baseSpeed(), this.definition.baseHealth(), 0, pathIndex);
+        }
+
+        private Breed grown(UnaryOperator<EnemyDefinition> grown) {
+            return new Breed(grown.apply(this.definition), this.rank);
         }
 
         private DefinedEnemyMob born(GameWorld world, SpawnParameters spawn) {

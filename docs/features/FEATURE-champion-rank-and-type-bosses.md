@@ -389,12 +389,15 @@ The requester's (2026-12-10), for whoever plans, builds or reviews a boss:
 - ✅ **Slow and strong.** It is very slow beside its Champion, and very, very strong in health and abilities, so the
   player feels its power. It starts at half its Champion's speed; the Runner isn't slowed, and the
   Walker only once its stream starts.
-- ✅ **The target:** a finished late-game defence kills it alone 70 to 90% of the way along its path.
+- ✅ **The target:** at `boss` (100), the best defence of the boss benchmark only just wins, losing no life; a level's
+  narrator sets how strong it is where it stands with its boss power (2026-12-12, Boss power, below; it replaces "a
+  finished late-game defence kills it alone 70 to 90% of the way along its path").
 - ✅ **A credit boundary:** the least credits that can kill it, with the best build, towers and places, for the length
   of the path. A level's author reads from it what the level must pay out before the boss.
-- ✅ **Measured with the level's whole bank:** the tool's player spends every credit the level has paid before that
-  round. Each placement in a level has a health multiplier of its own, for its path and its bank. Until the towers are
-  retuned (the Obelisk, Tier III) every number is temporary, and refitted after.
+- ✅ **Measured on one benchmark, placed by the level's whole bank:** a boss's own health is measured once, on the boss
+  benchmark (Boss power); in a level, the tool's player spends every credit the level has paid before that round, and
+  each placement has a boss power of its own, for its path and its bank, written in its wave script (2026-12-12).
+  Until the towers are retuned (the Obelisk, Tier III) every number is temporary, and refitted after.
 - ✅ **Phases.** Each boss has its own phases and its own rules for when they start and what they change. Healing never
   undoes a phase. A notch stands on its health bar at each health mark still ahead, and by the bar every boss shows its
   phases as dots, those done and those to come, whatever they start at (2026-12-11).
@@ -451,6 +454,15 @@ record the damage types they took, and the returning boss gets a shield against 
 records from scratch. A leaked Knight loses the level.
 
 - **I:** three Knights. **II**, at half the boss's own health: five, with twice the three's health together.
+- ✅ **The Order as reworked** (the requester's, 2026-12-12, after a design review; it replaces the sizes above and the
+  Champion Knight's stats): each Knight has a share of the health the boss has *left* when it sends them, 10% in I and
+  20% in II, so hurting the boss shrinks its next Knights. They have an Elite Knight's stats with a Champion's 10 plating
+  and walk at the boss's own pace. They set off in a row a cell apart, the first 5 cells behind where the boss stood, so
+  they walk past where it left; a row that would start before the lane does starts where it does. The boss still comes
+  back where the last of them fell, never behind where it left, with its shield. Each set after the first has 33 more
+  tenacity than the one before, for at most three sets. The boss lays no ward mines. Measured on the boss benchmark: the
+  general panel's limit rose from 35% to 103%, a Mortar defence is now its best, and no ability's removal makes it
+  harder for its searched defence.
 
 It is the master of an order: it steps back and sends its knights ahead, and returns having learned how you fight.
 
@@ -797,8 +809,10 @@ then the board itself changes.
 
 ### Still open
 
-- **The numbers,** each boss's health first, with its bounty and score, and which of the marks above hold up in play.
-- **How the pipeline measures** the Runner's three laps and the Ghost's shuffled path.
+- **The numbers:** each boss's health at 100 is the bench's (Boss power); left open are each placement's power, each
+  boss's bounty and score at 100, and which of the marks above hold up in play.
+- **How the pipeline measures** the Runner's three laps and the Ghost's shuffled path: ✅ whether a defence wins is the
+  game's own verdict (Boss power); how far each boss got is worked out per boss, for the report only.
 - **Which existing waves** get a boss. ✅ The Ghost ends the Rift's last round; the Monolith keeps its own; the Blackout
   goes where Beacons matter.
 - ✅ **No immunity to Silence for the Monolith** (2026-12-12): a Silence only delays its once-only casts.
@@ -808,15 +822,116 @@ then the board itself changes.
 ✅ The method (2026-12-10). It holds after the Monolith, whose one round on one level could be tuned by play alone: a type
 boss may come in any level, and is in none yet.
 
-1. Estimate each boss's health: what the defence deals in a second × the seconds the boss walks × 0.8.
-2. One new tool (`BossCheck`): it replays a level's best player with the whole bank spent, sends the boss, and scales its
-   health until it dies at 80% of the path. ✅ It stays a report of where a defence kills the boss; a boss's health is
-   the owner's, from play (2026-12-11).
+1. Estimate each boss's health: what the defence deals in a second × the seconds the boss walks.
+2. One new tool (`BossBench`): it sends the boss alone down the boss benchmark against the best defence it can find, and
+   scales its health until that defence only just wins (Boss power, below). ✅ It sets each boss's health at 100, so
+   that every boss is as hard as the others there; the owner's play sets each placement's power (2026-12-12; it
+   replaces "it stays a report, and a boss's health is the owner's, from play", 2026-12-11, the 80% of the path it
+   searched for, and the replay of every level's best player).
 3. The credit boundary: the same tool searching the credits instead.
 4. Four defences of one cost (all six towers, no Obelisk, aimed, area), as a diagnosis and not a gate: a boss killed
    outside 60 to 100% of the path has a mechanic that is wrong, not its health. Each boss names the one defence that
    may fail, since some are hard checks on purpose.
 5. Play, for whether a loss feels fair and a phase is noticed.
+
+### Boss power
+
+✅ Settled with the requester (2026-12-12). A type boss may stand anywhere, and each place asks a different strength,
+by its path and by what the level has paid before it. Regular enemies are tuned by rank and affixes; a boss is always a
+Boss and takes no affix. So the bench makes every boss as strong as the others, and a level's narrator sets how strong
+one is where it stands, in the wave script alone, never in the boss's definition.
+
+- **One number per boss slot, its power, in percent, right after the rank word:** `boss140 walker`, `boss60 yeti`;
+  `boss` alone is 100. A bracket passes it to the bosses in it, and the innermost wins. A number on any other rank, on
+  an enemy with no boss (`boss140 courier`, a Champion Courier) or out of range fails the load. The level bosses take
+  it too (`boss120 warden`): their 100 is their health today, from play, since they need their own level's walls,
+  crossings and Nurses and are never benchmarked.
+- **The player sees what it does, never the number:** the boss's health, bounty and score, as the sheet and the Waves
+  panel show them today. The number is the narrator's, as a wave's spacing is.
+- **100 is the bench's limit on one benchmark:** the most health with which the best general team still wins, losing no
+  life, so that 100 means the same on a level of three lives as on one of five. Above 100 that team loses; a player may
+  find more.
+- **The boss benchmark** (2026-12-12; it replaces measuring on every level's last round): the Amber Hive's lane, an
+  empty board, 800 credits to spend, and one round with the boss alone. Every tower stands with every tier open, so the
+  search may upgrade it fully if it needs to (2026-12-12; it replaces Tier III open, as at a level's end). ✅ 800, by the
+  requester's choice (2026-12-12; it replaces 2500, about what the Hive has paid before its last round): 2500 buys some
+  eleven towers with Tier III bought whole, all placed for the one boss, and that defence beat the Landslide at ten
+  times its health; at 800 the first short searches put the Landslide near the 90k the requester liked, and the Long
+  Winter near its 11k. Its one lane is accepted: the Haunting is measured on the stretches of one path, and the
+  Blackout's dark counts only where the search builds Beacons. A level's state plays no part, so a boss's health moves
+  only when the boss changes, or the search.
+- ✅ **100 is a starting point set once** (the requester's, 2026-12-12; it replaces a defence searched for each boss and
+  a health rewritten after every change): the bench's health at 100 is a guess the requester rounds to a clean number
+  and sets by hand, so a narrator meets round healths. A boss changed later keeps its health at 100, and the narrator
+  moves the power written in a script instead; 100 will drift from the bench over time, as it may.
+- ✅ **The guess comes from a general panel, not a counter searched for each boss** (2026-12-12, after a design review:
+  a search fitted to four seeds rewarded bosses with one answer, the Juggernaut's limit 461% against its general 78%).
+  Five teams of a few kinds, each placed where its kinds cover most lane, none searched for the boss; the best of them
+  sets 100, judged on twelve seeds, winning where it loses no life on at least 85%. The searched defence is kept as a
+  ceiling a player who knows the boss may reach, on request.
+- ✅ **The healths at 100 as set** (the requester's, 2026-12-12; they replace the healths written by hand before, and
+  an 800-credit guess the requester found too low for a level's climax). `BossBench --credits 1600`, run three times on
+  the seeds from 101, 201 and 301 (`--judged-from`), at commit 410d02fd; each boss's health at 100 is the mean of the
+  three, rounded to two figures. 1,600 credits buys about ten upgraded towers: a strong late defence, so that a boss at
+  100 is the gate a level climaxes at, and a narrator writes lower powers for earlier placements. The three runs differ
+  by under 9% for every boss, most by under 3%. Not rerun after a boss changes: see the bullet before.
+
+  | Boss | Run 101 | Run 201 | Run 301 | Set | Limit vs 800 | Limit vs 3,200 | Fades by |
+  |---|---|---|---|---|---|---|---|
+  | Ghost | 19,250 | 20,130 | 22,000 | 20,000 | 26–29% | 1000% | 1.0–1.2 |
+  | Yeti | 25,080 | 25,080 | 23,980 | 25,000 | 21–22% | 1000% | 1.0–1.1 |
+  | Templar | 26,550 | 25,470 | 26,550 | 26,000 | 39–53% | 336–351% | 1.0–1.1 |
+  | Walker | 33,688 | 33,688 | 30,993 | 33,000 | 48–55% | 497–542% | 1.4–1.7 |
+  | Knight | 49,355 | 47,280 | 47,280 | 48,000 | 16–19% | 322–351% | 1.0 |
+  | Magma | 48,300 | 48,300 | 48,300 | 48,000 | 58% | 283–295% | 1.0 |
+  | Skirmisher | 44,820 | 50,940 | 53,100 | 50,000 | 11–13% | 1000% | 1.2–1.5 |
+  | Salamander | 55,440 | 53,100 | 53,100 | 54,000 | 27–30% | 1000% | 1.0–1.1 |
+  | Juggernaut | 58,720 | 58,720 | 61,280 | 60,000 | 20–21% | 183–191% | 1.0 |
+  | Relay | 74,556 | 68,400 | 77,850 | 74,000 | 18–21% | 703–766% | 1.1–1.2 |
+  | Runner | 112,000 | 112,000 | 112,000 | 110,000 | 16% | 920–1000% | 1.0 |
+  | Mender | 146,800 | 146,800 | 146,800 | 150,000 | 17–18% | 1000% | 1.1 |
+  | Golem | 428,400 | 428,400 | 410,400 | 420,000 | 20–21% | 1000% | 1.1–1.2 |
+
+  The limits are the boss's at its run's health against the panel with half and twice the purse (1000% is the cap).
+  Every boss turns from beaten to unbeatable within a small step of power ("fades by" near 1), the Walker and the
+  Skirmisher least so. The Juggernaut, Magma and the Templar keep most of their threat against a larger defence.
+- **A writer can put each health at 100 into its definition,** as the price writer does for towers, once rounded; the
+  owner reads the change and plays before it is kept.
+- **Who wins is the game's own verdict.** Whatever leaks, the boss or its company (an eighth of the Landslide, a Shade,
+  a tail, a Walker of the stream), a life lost is a loss; no boss is measured by rules of its own. How far each boss
+  got (laps, stretches, pieces) is worked out per boss, for the report only.
+- **The power scales the boss's health, and with it all that is a share of it:** the Knights of the Order, shields,
+  heals, tails, Shades, squads, the Landslide's pieces. Times do not scale: at every power the fight lasts about as
+  long.
+- **The Walker's stream climbs the ladder with it:** its top rank is the one whose health, by the ladder's own steps,
+  is nearest the power's share of an Elite's: Elite at 100, Champion near 150, Veteran below. Every Walker of it is
+  that rank in full, so its badge stays true (Q2).
+- **Bounty and score grow with the square root of the power,** as a rank's bounty grows with its health: `boss400`
+  pays and scores twice what `boss` does. At 100 each boss keeps the bounty and score it has today.
+- **The lane's length is not scaled for.** How long a boss stands in range follows the towers, not the lane; the
+  bench's measure of each place carries it.
+- **Two measures:** the benchmark, once per boss, which levels the bosses with each other and gives how far the four
+  defences of one cost get each; and a placement, run only for the level being tuned, the boss in its round as
+  written, with its company, the other lanes and the level's state at that round, which gives the credits paid before
+  it, the lives lost and the power at which that defence only just wins: the power the narrator reads.
+- **A boss is levelled again only when its mechanics change, or the search does,** and the levels that send it are
+  measured again after: its health moves every script that places it.
+- **Anchors:** the Yeti (11k), the Magma (15k) and the Juggernaut (16k) were measured at 80% of the path, medians of
+  four levels, and played and liked. The Landslide's 90k is not measured since it was redesigned (2026-12-11); the
+  requester played it on the Amber Hive's last round and likes its strength. The bench's limit is expected near it,
+  and is 100 whatever it says.
+
+✅ **Built first:** the number and what it scales, the benchmark with its search, and every type boss's health at 100
+set from it. Bosses go into levels after the owner has played them.
+
+Left for later, by the requester's word:
+
+- **A floor,** once bosses are placed: below some power a fight is no longer itself: a breath that freezes four towers
+  of a defence of six, candles never lit, a Cut that darkens the whole defence, the Juggernaut's plating against small
+  hits. Its test is chosen with real placements in hand; no load will refuse a power below it, since it moves with
+  every tower retune.
+- **The Untouchable's agility** grows by the cell, so a long lane makes it harder in a way its health does not carry.
+  It stays by the cell, and is looked at again when it is placed on a lane much longer or shorter than the Hive's.
 
 ### Kept and dropped
 

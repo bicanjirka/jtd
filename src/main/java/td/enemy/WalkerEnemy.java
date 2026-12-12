@@ -34,7 +34,7 @@ final class WalkerEnemy {
                         .withDisplayName("Walker, the Pilgrimage")
                         .withDescription("Every Walker of its march you kill strips its armor.")
                         .withArchetype(BodyArchetype.PILGRIMAGE)
-                        .withHealthAndPrice(11_000, 80)
+                        .withHealthAndPrice(33_000, 80)
                         .withArmor(900f)
                         .withMagicResist(900f)
                         .withoutTrait("adaptiveArmor")

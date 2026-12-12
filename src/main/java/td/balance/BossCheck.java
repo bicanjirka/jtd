@@ -6,7 +6,6 @@ import org.slf4j.LoggerFactory;
 import td.GameEngine;
 import td.enemy.EnemyCatalog;
 import td.enemy.Rank;
-import td.enemy.RankedEnemy;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.path.ArcLengthPath;
@@ -24,81 +23,84 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 
 /**
- * The boss check: how much health a boss needs to fall {@value #TARGET} of the way along a level's longest lane in its
- * last round, against the best player's defence with every credit spent ({@link BossTrial}). It measures every level
- * whose play check is stored and holds the level, and the median of those is the boss's health.
+ * The placement measure (the feature request's "Boss power"): a type boss in one round of one level, as the narrator
+ * tunes it. The boss stands where the lane's script writes it, or is added at its end, with its company, the other lanes
+ * and the game the best player's stored play had as the round began, all its credits spent on the spot
+ * ({@link BossTrial}). It reports what that game had, the lives the round costs at the power written, and the most power
+ * at which the round still costs no life: the power the narrator reads.
  * <p>
- * {@code mvn -q compile exec:java -Dexec.mainClass=td.balance.BossCheck -Dexec.args="--boss yeti"}; {@code --level rift}
- * measures that level alone, {@code --round 8} and {@code --lane 2} send the boss elsewhere, each counted from 1. It
- * stores {@code boss-health.tsv} and {@code boss-health.html}.
+ * {@code mvn -q compile exec:java -Dexec.mainClass=td.balance.BossCheck -Dexec.args="--level hive --boss yeti"};
+ * {@code --round 8} and {@code --lane 2}, each counted from 1, send it elsewhere than the longest lane of the last
+ * round. It needs the level's stored play script ({@code PlayCheck --level hive}) and adds its row to
+ * {@code boss-placement.tsv} and {@code boss-placement.html}, in place of an earlier one of the same place.
  */
 public final class BossCheck {
 
-    private static final String SHEET = "boss-health";
-    /** The middle of the 70 to 90% of its path a finished defence kills a boss in. */
-    private static final double TARGET = 0.8;
-    private static final List<String> HEADER = List.of("boss", "level", "round", "lane", "credits", "own health", "gets to",
-            "health");
-    private static final String NOTE = "<b>round</b>, <b>lane</b>: where the boss was sent, alone, counted from 1. "
-            + "<b>credits</b>: what the best player had left before the round, all of it spent on the spot. "
-            + "<b>own health</b>: the boss's health as it is authored. <b>gets to</b>: how far along the lane it gets with "
-            + "that, 0 to 1; above 1 it leaked, with that share of its health left. <b>health</b>: what it would need to "
-            + "fall 0.8 of the way.";
+    private static final String SHEET = "boss-placement";
+    private static final List<String> HEADER = List.of("boss", "level", "round", "lane", "credits", "lives", "written",
+            "lost", "gets to", "limit");
+    private static final String NOTE = "<b>round</b>, <b>lane</b>: where the boss was sent, counted from 1. "
+            + "<b>credits</b>, <b>lives</b>: what the best player's stored play had as the round began; the credits are"
+            + " all spent on the spot. <b>written</b>: the boss's power as its script writes it, 100 where it was added."
+            + " <b>lost</b>: the most lives one seed lost at that power. <b>gets to</b>: how far along the lane the boss"
+            + " got, 0 to 1; above 1 it leaked, with that share of its health left. <b>limit</b>: the most power at"
+            + " which the round costs no life on any seed.";
 
     private BossCheck() {
     }
 
-    /** Measures the boss asked for, prints each level's answer and their median, and stores them. */
+    /** Measures the place asked for, prints and stores it. */
     public static void main(String[] args) {
         ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.ERROR);
         String id = PlayCheck.Options.option(args, "--boss")
                 .orElseThrow(() -> new IllegalArgumentException("Which boss? --boss yeti"));
-        String named = PlayCheck.Options.option(args, "--level").orElse("").toLowerCase(Locale.ROOT);
-        Optional<Integer> round = PlayCheck.Options.option(args, "--round").map(Integer::parseInt);
-        Optional<Integer> lane = PlayCheck.Options.option(args, "--lane").map(number -> Integer.parseInt(number) - 1);
-        List<List<String>> rows = new ArrayList<>();
-        List<Integer> healths = new ArrayList<>();
-        for (LevelDefinition level : new BuiltInLevelCatalog().levels()) {
-            Optional<RankedEnemy> boss = bossIn(level, id);
-            if (boss.isEmpty() || !level.name().toLowerCase(Locale.ROOT).contains(named)) {
-                continue;
-            }
-            BossTrial.Place place = new BossTrial.Place(level, round.orElse(level.rounds().size()),
-                    lane.orElseGet(() -> longestLane(level)));
-            Optional<GameSave> before = before(place);
-            if (before.isEmpty()) {
-                ReportPage.say(level.name() + ": no play that holds it is stored; run PlayCheck --level on it first");
-                continue;
-            }
-            BossTrial trial = new BossTrial(place, boss.get(), before);
-            int health = trial.healthFor(TARGET);
-            healths.add(health);
-            rows.add(List.of(id, level.name(), String.valueOf(place.round()), String.valueOf(place.lane() + 1),
-                    String.valueOf(before.get().economy().credits()), String.valueOf(trial.authoredHealth()),
-                    ReportPage.number(trial.progressOf(trial.authoredHealth())), String.valueOf(health)));
-            ReportPage.say(String.join(" | ", rows.getLast()));
+        String named = PlayCheck.Options.option(args, "--level")
+                .orElseThrow(() -> new IllegalArgumentException("Which level? --level hive")).toLowerCase(Locale.ROOT);
+        LevelDefinition level = new BuiltInLevelCatalog().levels().stream()
+                .filter(one -> one.name().toLowerCase(Locale.ROOT).contains(named)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("No level is called " + named));
+        if (!isBoss(level, id)) {
+            throw new IllegalArgumentException(id + " has no Boss on " + level.name());
         }
-        if (healths.isEmpty()) {
+        BossTrial.Place place = new BossTrial.Place(level,
+                PlayCheck.Options.option(args, "--round").map(Integer::parseInt).orElse(level.rounds().size()),
+                PlayCheck.Options.option(args, "--lane").map(number -> Integer.parseInt(number) - 1)
+                        .orElseGet(() -> longestLane(level)));
+        Optional<GameSave> before = before(place);
+        if (before.isEmpty() && place.round() > 1) {
+            ReportPage.say(level.name() + ": no play that holds it is stored; run PlayCheck --level on it first");
             return;
         }
-        String median = "Median health of " + id + ": " + median(healths);
-        ReportPage.Table table = ReportPage.Table.of(median, HEADER, rows).noted(NOTE);
+        BossTrial trial = new BossTrial(place, id, before);
+        BossTrial.Outcome written = trial.at(trial.writtenPower());
+        int limit = PowerLimit.of(power -> trial.at(power).wins());
+        List<String> row = List.of(id, level.name(), String.valueOf(place.round()), String.valueOf(place.lane() + 1),
+                String.valueOf(before.map(save -> save.economy().credits()).orElse(level.startingCredits())),
+                String.valueOf(before.map(save -> save.economy().lives()).orElse(level.startingLives())),
+                String.valueOf(trial.writtenPower()), String.valueOf(written.lost()), ReportPage.number(written.reach()),
+                String.valueOf(limit));
+        List<List<String>> rows = new ArrayList<>(earlier(row));
+        rows.add(row);
+        ReportPage.Table table = ReportPage.Table.of("Boss placements", HEADER, rows).noted(NOTE);
         ReportPage.say(table);
         ReportPage.store(SHEET, table);
-        ReportPage.publish(SHEET, "Boss check", "How much health a boss needs to fall most of the way along its lane.",
-                List.of(table));
+        ReportPage.publish(SHEET, "Boss placements", "The power at which a boss placed in a round only just costs no"
+                + " life.", List.of(table));
     }
 
-    /** The enemy {@code id} of {@code level}, if it has a Boss. */
-    private static Optional<RankedEnemy> bossIn(LevelDefinition level, String id) {
+    /** Whether {@code id} sends a Boss on {@code level}. */
+    private static boolean isBoss(LevelDefinition level, String id) {
         EnemyCatalog catalog = loaded(level).getGameWorld().getEnemyCatalog();
-        return Optional.of(id).filter(catalog::contains).map(catalog::ranked)
-                .filter(enemy -> enemy.effectiveRank(Rank.BOSS) == Rank.BOSS);
+        return catalog.contains(id) && catalog.ranked(id).effectiveRank(Rank.BOSS) == Rank.BOSS;
     }
 
-    private static int median(List<Integer> healths) {
-        List<Integer> sorted = healths.stream().sorted().toList();
-        return (sorted.get((sorted.size() - 1) / 2) + sorted.get(sorted.size() / 2)) / 2;
+    /** The stored rows but any of the same boss, level, round and lane as {@code row}. */
+    private static List<List<String>> earlier(List<String> row) {
+        if (!Files.exists(ReportPage.FOLDER.resolve(SHEET + ".tsv"))) {
+            return List.of();
+        }
+        return ReportPage.load(SHEET).stream().skip(1).filter(stored -> !stored.subList(0, 4).equals(row.subList(0, 4)))
+                .toList();
     }
 
     private static GameEngine loaded(LevelDefinition level) {

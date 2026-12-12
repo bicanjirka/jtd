@@ -47,7 +47,7 @@ final class GhostEnemy {
                         .withDisplayName("Ghost, the Haunting")
                         .withDescription("Hurt it on every stretch it haunts: one it crosses unhurt heals it and breeds ghosts.")
                         .withArchetype(BodyArchetype.HAUNTING)
-                        .withHealthAndPrice(11_000, 90)
+                        .withHealthAndPrice(20_000, 90)
                         .withBaseSpeed(0.64f)
                         .withoutTrait("thinning")
                         .withoutAbility("fade")

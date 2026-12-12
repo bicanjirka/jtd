@@ -60,9 +60,12 @@ public final class WaveScript {
     private WaveScript() {
     }
 
-    /** Whether {@code id} is a reserved keyword or has the shape of a spacing token or a count, so no enemy may take it. */
+    /**
+     * Whether {@code id} is a reserved keyword or has the shape of a numbered rank word, a spacing token or a count, so
+     * no enemy may take it.
+     */
     public static boolean isReserved(String id) {
-        return RESERVED_TOKENS.contains(id) || isSpacingToken(id) || isCountToken(id);
+        return RESERVED_TOKENS.contains(id) || RankKeyword.read(id).isPresent() || isSpacingToken(id) || isCountToken(id);
     }
 
     static boolean isCountToken(String token) {

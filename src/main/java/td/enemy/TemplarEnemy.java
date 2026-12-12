@@ -58,7 +58,7 @@ final class TemplarEnemy {
                         .withDisplayName("Templar, the Vigil")
                         .withDescription("Too many kinds of debuff at once, and it sheds them all and heals.")
                         .withArchetype(BodyArchetype.VIGIL)
-                        .withHealthAndPrice(9000, 95)
+                        .withHealthAndPrice(26_000, 95)
                         .withBaseSpeed(0.64f)
                         .withStats(120f, 200f, 0f, 10f, 0f, 60f, 20f, 45f)
                         .withoutTrait("regeneration")

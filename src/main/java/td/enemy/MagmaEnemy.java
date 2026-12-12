@@ -64,7 +64,7 @@ final class MagmaEnemy {
                         .withDisplayName("Magma, the Caldera")
                         .withDescription("Its crust shrugs off everything until you freeze it.")
                         .withArchetype(BodyArchetype.CALDERA)
-                        .withHealthAndPrice(15_000, 110)
+                        .withHealthAndPrice(48_000, 110)
                         .withBaseSpeed(0.365f)
                         .withStats(0f, 0f, 4f, 2f, 10f, -25f, 5f, 20f)
                         .withMoreTraits(List.of(

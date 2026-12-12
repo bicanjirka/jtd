@@ -2,6 +2,7 @@ package td.wave;
 
 import td.enemy.Affix;
 import td.enemy.AffixContext;
+import td.enemy.BossPower;
 import td.enemy.CarriedAffix;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
@@ -32,8 +33,9 @@ import java.util.stream.Stream;
  * {@link #RULES} states a script and an item; every fault repeats it, so a script typed in the dev panel shows the order
  * it broke. A spacing is the script's first word, since it times the whole wave. An item is a slot, or a group of items
  * in brackets. A group's rank and affixes are the defaults of everything inside it: an inner rank replaces them, inner
- * affixes add to them, and a slot no rank reaches takes the fallback rank. The count before a slot or a group repeats
- * it; the one after a shape is its member count.
+ * affixes add to them, and a slot no rank reaches takes the fallback rank. A Boss's power is written on its rank word,
+ * {@code boss140}, and travels with it. The count before a slot or a group repeats it; the one after a shape is its
+ * member count.
  * <p>
  * {@link #script} reads a whole script; {@link #next} reads the start of one and says what the same rules would
  * accept after it.
@@ -41,7 +43,7 @@ import java.util.stream.Stream;
 final class WaveScriptGrammar {
 
     static final String RULES = "script := w<n>? item*; item := count? rank? (shape count?)? affix* (enemy | e)"
-            + " | count? rank? affix* ( item+ )";
+            + " | count? rank? affix* ( item+ ); rank := grunt | soldier | veteran | elite | champion | boss<power>?";
 
     private final Rank fallbackRank;
     private final EnemyCatalog catalog;
@@ -93,7 +95,7 @@ final class WaveScriptGrammar {
     }
 
     private OpenGroups noGroups() {
-        return new OpenGroups(new Defaults(this.fallbackRank, List.of()));
+        return new OpenGroups(new Defaults(this.fallbackRank, Optional.empty(), List.of()));
     }
 
     private static Parsed<Float> spacing(Cursor at) throws ScriptFault {
@@ -113,7 +115,8 @@ final class WaveScriptGrammar {
         at.refuse(repeat.value().filter(times -> times > WaveScript.MAX_REPEAT)
                 .map(times -> "Repeat count " + times + " is more than the most a slot may repeat, "
                         + WaveScript.MAX_REPEAT));
-        Parsed<Optional<Rank>> rank = rank(repeat.rest());
+        Parsed<Optional<RankKeyword.Written>> rank = rank(repeat.rest());
+        repeat.rest().refuse(rank.value().flatMap(WaveScriptGrammar::numberProblem));
         Cursor afterRank = rank.rest();
         afterRank.refuse(rank.value().filter(_ -> isRank(afterRank))
                 .map(_ -> "Rank token '" + afterRank.peek() + "' follows another rank token with no id between them"));
@@ -133,8 +136,22 @@ final class WaveScriptGrammar {
             throw target.fail("'" + target.peek() + "' follows an affix - affixes go right before the enemy id or the"
                     + " bracket, after the rank and spawn type");
         }
-        return new Parsed<>(new Words(repeat.value(), rank.value(),
+        return new Parsed<>(new Words(repeat.value(), rank.value().map(written -> written.keyword().rank()),
+                rank.value().flatMap(RankKeyword.Written::number).map(BossPower::new),
                 shape.value().map(keyword -> new ShapeWords(keyword, memberCount.value())), affixes.value()), target);
+    }
+
+    /** What is wrong with the number written on a rank word, if anything: only a Boss takes one, its power. */
+    private static Optional<String> numberProblem(RankKeyword.Written written) {
+        String token = written.keyword().token();
+        return written.number().flatMap(number -> {
+            if (written.keyword().rank() != Rank.BOSS) {
+                return Optional.of("Rank token '" + token + number + "' takes no number: only 'boss' does, for its"
+                        + " power, e.g. 'boss140 walker'");
+            }
+            return BossPower.allows(number) ? Optional.empty() : Optional.of("Boss power " + number + " is not from "
+                    + BossPower.LEAST + " to " + BossPower.MOST + "; 'boss' alone is " + BossPower.standard().percent());
+        });
     }
 
     /**
@@ -251,11 +268,16 @@ final class WaveScriptGrammar {
                 .map(rank -> "'" + at.peek() + "' is unique and comes only at Boss rank, not " + rank));
         List<CarriedAffix> affixes = Stream.concat(defaults.affixes().stream(), words.affixes().stream()).toList();
         Rank requested = words.rank().orElse(defaults.rank());
+        Optional<BossPower> power = words.rank().isPresent() ? words.power() : defaults.power();
         Rank rank = enemy.effectiveRank(requested);
+        at.refuse(power.filter(_ -> rank != Rank.BOSS).map(_ -> "'" + at.peek() + "' has no Boss of its own and comes"
+                + " as its " + rank + " here, so it takes no boss power"));
         if (rank == Rank.BOSS && !affixes.isEmpty()) {
             throw at.fail("'" + at.peek() + "' comes as a Boss here, and a Boss takes no affix");
         }
-        EnemyDefinition definition = enemy.definitionFor(requested);
+        EnemyDefinition authored = enemy.definitionFor(requested);
+        EnemyDefinition definition = rank == Rank.BOSS
+                ? authored.atPower(power.orElseGet(BossPower::standard), this.catalog) : authored;
         boolean swarm = words.shape().filter(shape -> shape.keyword() == ShapeKeyword.SWARM).isPresent();
         for (CarriedAffix carried : affixes) {
             Affix affix = carried.affix();
@@ -273,8 +295,8 @@ final class WaveScriptGrammar {
         return new EnemySlot(affixed, rank, spawnShape);
     }
 
-    private static Parsed<Optional<Rank>> rank(Cursor at) {
-        return at.optional(token -> RankKeyword.of(token).map(RankKeyword::rank));
+    private static Parsed<Optional<RankKeyword.Written>> rank(Cursor at) {
+        return at.optional(RankKeyword::read);
     }
 
     private static Parsed<Optional<ShapeKeyword>> shape(Cursor at) {
@@ -354,12 +376,15 @@ final class WaveScriptGrammar {
         }
     }
 
-    /** What the brackets round an item give it: the rank it takes unless it names one, and affixes it carries. */
-    private record Defaults(Rank rank, List<CarriedAffix> affixes) {
+    /**
+     * What the brackets round an item give it: the rank it takes unless it names one, with the power written on it, and
+     * affixes it carries.
+     */
+    private record Defaults(Rank rank, Optional<BossPower> power, List<CarriedAffix> affixes) {
 
         /** The defaults inside a group that {@code words} stand before. */
         Defaults within(Words words) {
-            return new Defaults(words.rank().orElse(this.rank),
+            return new Defaults(words.rank().orElse(this.rank), words.rank().isPresent() ? words.power() : this.power,
                     Stream.concat(this.affixes.stream(), words.affixes().stream()).toList());
         }
     }
@@ -424,11 +449,11 @@ final class WaveScriptGrammar {
     }
 
     /** What an item says before the token it spawns or the bracket it opens. */
-    private record Words(Optional<Integer> repeat, Optional<Rank> rank, Optional<ShapeWords> shape,
-            List<CarriedAffix> affixes) {
+    private record Words(Optional<Integer> repeat, Optional<Rank> rank, Optional<BossPower> power,
+            Optional<ShapeWords> shape, List<CarriedAffix> affixes) {
 
         static Words none() {
-            return new Words(Optional.empty(), Optional.empty(), Optional.empty(), List.of());
+            return new Words(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), List.of());
         }
 
         int repeatTimes() {

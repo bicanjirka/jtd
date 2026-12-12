@@ -51,7 +51,7 @@ final class YetiEnemy {
                         .withDisplayName("Yeti, the Long Winter")
                         .withDescription("It ices over the towers that hurt it most: have more than one.")
                         .withArchetype(BodyArchetype.LONG_WINTER)
-                        .withHealthAndPrice(11_000, 100)
+                        .withHealthAndPrice(25_000, 100)
                         .withBaseSpeed(0.55f)
                         .withoutAbility("hunker")
                         .withMoreTraits(List.of(new ImmunityTrait(EffectKind.SILENCED)))

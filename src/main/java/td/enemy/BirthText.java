@@ -5,6 +5,8 @@ import td.term.TermNumbers;
 import td.term.TermText;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 /** What an ability that brings other enemies onto the board says. */
 final class BirthText {
@@ -35,11 +37,28 @@ final class BirthText {
                     + " " + squadsCome + squad.healthShare().map(share -> ", each with " + TermNumbers.percent(share)
                     + " of its full health").orElse("") + "; they pay nothing");
             case SendInPlaceAction sending -> TermText.of("leaves the board and sends " + sending.sent().shape().members()
-                    + " " + name + " in its place, each with " + TermNumbers.percent(sending.sent().shape().healthMultiplier())
-                    + " of its full health; it comes back where the last of them falls, with a ").plus(EffectKind.SHIELD)
+                    + " " + name + " in its place" + (sending.behindCells() == 0f ? ""
+                    : ", from " + TermNumbers.cells(sending.behindCells()) + " behind where it stands") + ", each with " + TermNumbers.percent(sending.sent().shape().healthMultiplier())
+                    + (sending.sent().shape().sizing() == AbilitySpawnShape.Sizing.CASTERS_LEFT ? " of what it has left"
+                    : " of its full health") + hardened(sending.hardening()) + "; it comes back where the last of them falls, with a ").plus(EffectKind.SHIELD)
                     .plus(" until broken against the damage type that hurt them more: "
                             + TermNumbers.percent(sending.shieldShare()) + " of its full health, none if both did as much");
         };
+    }
+
+    /** What each earlier sending adds to those sent, if anything. */
+    private static String hardened(SentHardening hardening) {
+        if (hardening.equals(SentHardening.none())) {
+            return "";
+        }
+        List<String> more = Stream.of(more(hardening.plating(), "plating"), more(hardening.tenacity(), "tenacity"),
+                more(hardening.spirit(), "spirit")).flatMap(Optional::stream).toList();
+        return ", and " + String.join(", ", more) + " for each time it sent them before, up to " + hardening.mostTimes()
+                + " times";
+    }
+
+    private static Optional<String> more(float points, String stat) {
+        return points == 0f ? Optional.empty() : Optional.of(TermNumbers.number(points) + " more " + stat);
     }
 
     /** The ranks of a march, the last of which never ends. */

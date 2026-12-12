@@ -20,6 +20,11 @@ public sealed interface AbilityAction permits ApplyEffectAction, BirthAction, Le
         return false;
     }
 
+    /** It as cast by a Boss sent at {@code power}; {@code ladders} has the ranks of whatever it calls. */
+    default AbilityAction atPower(BossPower power, EnemyCatalog ladders) {
+        return this;
+    }
+
     /** A cast of it by {@code caster} that takes time is called for, which may yet be broken. */
     default void calledFor(DefinedEnemyMob caster) {
     }

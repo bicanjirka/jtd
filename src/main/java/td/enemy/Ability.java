@@ -46,6 +46,11 @@ public record Ability(AbilityTerm term, AbilityTrigger trigger, AbilityAction ac
         return new Ability(this.term, this.trigger, this.action, this.cast, ticks, this.waitsOutHolds, this.phases);
     }
 
+    /** The same ability doing {@code action} in place of its own. */
+    Ability withAction(AbilityAction action) {
+        return new Ability(this.term, this.trigger, action, this.cast, this.cooldownTicks, this.waitsOutHolds, this.phases);
+    }
+
     /** Only put off by what stops or silences its caster. */
     public Ability waitingOutHolds() {
         return new Ability(this.term, this.trigger, this.action, this.cast, this.cooldownTicks, true, this.phases);

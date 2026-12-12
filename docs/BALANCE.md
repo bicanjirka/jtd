@@ -415,11 +415,37 @@ The players differ only in what they may buy:
 `ok`, `FAIL` (the best effort leaks), `BREACH` (a player that must lose clears with no leak) and `WARN` (it leaks
 but keeps a life).
 
-**Bosses.** `BossCheck` finds the health a type's boss needs to fall 80% of the way along its path. On each level whose
-stored script holds it, it replays the best effort up to the last round, spends every credit left there (forty spending
-sprees, and the one that stops the boss soonest), and sends the boss alone down the longest lane, its health raised or
-lowered until it falls there. The median over the levels is what it reports. `boss-health.tsv` and `boss-health.html`
-hold it. It is a report of where a defence kills the boss, never the boss's health: that is the owner's, from play.
+**Boss placements.** `BossCheck` measures a type boss in one round of one level, as a narrator tunes its power. It
+replays the level's stored best effort up to that round, spends every credit left there (forty spending sprees, and
+the one that stops the boss soonest), and plays the round as written, the boss where its lane's script writes it or
+added at the end of the longest lane's. It reports the lives the round costs at the power written and the most power
+at which it costs none on any of four seeds: the power the narrator reads. `boss-placement.tsv` and
+`boss-placement.html` hold a row per place.
+
+**The boss benchmark.** `BossBench` guesses each type boss's health at 100, a starting point the owner rounds and
+sets by hand; a boss changed later keeps it, and a narrator moves the power written in a script instead. The board is
+the Amber Hive's lane, empty, a purse to spend (`--credits`, 1,600 unless asked), every tower with the XP that opens its
+last tier, so any node may be bought, and one round with the boss alone. A boss is measured against the general panel
+(`GeneralPanel`): five teams of a few kinds, each placed where its kinds cover most lane with the purse split evenly,
+none searched for the boss, so a boss with one hard counter is not levelled against that counter. A defence is judged
+on twelve seeds and wins where it loses no life on at least 85% of them; the boss's power is doubled or halved, and
+halved apart to within a twentieth, to the most at which the panel's best team still wins (its limit). The health at
+100 is found as a fixed point: the boss's health is scaled by its limit and measured again until the limit is 100
+within a twentieth, the rest of its fight as written. Beside it: how much more power that team still wins half its
+seeds at (near 1, a cliff), and the boss's limit at that health against the panel with half and with twice the
+purse. `--ceiling` also searches a defence for the boss (one change at a time, tried on four seeds, judged on the
+twelve) and reports its limit, the most a player who knows the boss may reach. `boss-bench.tsv` holds a row per boss
+(a run of some bosses replaces only theirs), `boss-bench-defences.tsv` each boss's best panel team and its searched
+defence, and `boss-bench.html` the page. `BossHealthWriter` writes the health at 100 column into the boss step of
+each type's source; the owner rounds it first, and reads the change and plays before it is kept. The healths at 100 in the game were set once this way (three runs
+at 1,600 credits, rounded); how, and each run's numbers, are in the champion-rank feature request, so the bench need
+not be run again to know where they came from.
+
+**What a boss's parts are worth.** `BossMechanicWeigher` (`--boss knight`) measures a boss's limit on the same arena
+whole and with one part of its fight taken away: a trait, an ability term or a mechanic. It measures against the defence
+`BossBench` stored for it and against the best of a panel of general teams placed where their kinds cover most lane,
+with no search for the boss. A part whose loss lifts neither limit asks nothing of a defence; one that lifts only the
+panel's is a check the boss's own counter sidesteps. It stores `boss-mechanics.tsv` and `boss-mechanics.html`.
 
 **Slack.** A level is meant to be barely won by spending all it pays. What the last round pays buys nothing, so
 the measure is what the best effort has unspent as the last round starts, as a share of everything paid before it:
@@ -444,7 +470,7 @@ level it clears with nothing to spare is one a person loses.
 
 - **How hard the game is for a person.** The play check shows that a level can be held and what cannot hold it;
   how much of the best effort's play a person finds is not measured.
-- **Bosses.** Their rows are estimates, and their numbers are as authored; a boss's health is the owner's, from play,
-  and `BossCheck` only reports where a defence kills it.
+- **Bosses.** Their rows are estimates. A type boss's health at 100 comes from `BossBench`, and each placement's power
+  from the owner's play, with `BossCheck` reporting where a placed boss only just costs no life.
 - **Lives.** A leak is a loss to the rig; how many leaks a level forgives is not measured.
 - **One seed.** A play is one roll of the game's dice; `--seed` plays another.

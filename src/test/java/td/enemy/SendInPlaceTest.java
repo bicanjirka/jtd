@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import td.damage.Damage;
 import td.damage.DamageType;
+import td.damage.DamageUnits;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
@@ -11,6 +12,7 @@ import td.enemy.EnemyInspection.ShareState;
 import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
+import td.stat.EnemyStat;
 import td.world.GameWorld;
 
 import java.util.List;
@@ -122,6 +124,76 @@ class SendInPlaceTest {
         this.clock.tick(1);
 
         assertThat(this.master.hasEffect(EffectKind.PRIORITY)).isTrue();
+    }
+
+    @Test
+    void theyTakeTheirShareOfWhatItHasLeftWhenItSendsThem() {
+        DefinedEnemyMob hurt = this.sender("hurtMaster", new AbilitySpawnShape(2, 0).withCastersHealthLeft(THEIR_SHARE),
+                SentHardening.none(), PERIOD, 0f);
+        hurt.doDamage(Damage.magic(DamageUnits.ofPoints(HEALTH * 3 / 5f)));
+
+        this.clock.tick(PERIOD);
+
+        assertThat(sent(hurt)).extracting(DefinedEnemyMob::getMaxHealthPoints)
+                .containsOnly(Math.round(HEALTH * 2 / 5f * THEIR_SHARE));
+    }
+
+    @Test
+    void eachSendingAfterTheFirstAddsItsHardeningOnceMoreToThoseItSendsUpToItsMostTimes() {
+        SentHardening hardening = new SentHardening(4f, 20f, 7f, 2);
+        DefinedEnemyMob hardened = this.sender("hardenedMaster", new AbilitySpawnShape(1, 0), hardening, PERIOD, 0f);
+        this.clock.tick(PERIOD);
+        EnemyDefinition first = sent(hardened).getFirst().definition();
+        sent(hardened).forEach(this::kill);
+        this.clock.tick(PERIOD + 1);
+        sent(hardened).forEach(this::kill);
+        this.clock.tick(PERIOD + 1);
+        EnemyDefinition third = sent(hardened).getFirst().definition();
+        sent(hardened).forEach(this::kill);
+        this.clock.tick(PERIOD + 1);
+
+        EnemyDefinition fourth = sent(hardened).getFirst().definition();
+
+        assertThat(first.baseStats().value(EnemyStat.TENACITY)).isZero();
+        assertThat(third.baseStats().value(EnemyStat.TENACITY)).isEqualTo(40f, within(0.01f));
+        assertThat(third.baseStats().value(EnemyStat.SPIRIT)).isEqualTo(14f, within(0.01f));
+        assertThat(third.baseStats().value(EnemyStat.PLATING)).isEqualTo(DamageUnits.ofPoints(8f), within(0.01f));
+        assertThat(fourth.baseStats()).isEqualTo(third.baseStats());
+    }
+
+    @Test
+    void aRowSentFromBehindStartsThatFarBehindItsSenderEachApartFromTheOneBefore() {
+        DefinedEnemyMob sender = this.sender("rearMaster", new AbilitySpawnShape(2, 0), SentHardening.none(),
+                5 * PERIOD, 1f);
+        double cell = this.world.getBoard().scale();
+
+        this.clock.tick(5 * PERIOD);
+
+        assertThat(sent(sender)).extracting(DefinedEnemyMob::getX).containsExactly(
+                sender.getX() - cell, sender.getX() - 2 * cell);
+    }
+
+    @Test
+    void aRowThatWouldStartBeforeTheLaneStartsWhereTheLaneDoes() {
+        DefinedEnemyMob sender = this.sender("earlyMaster", new AbilitySpawnShape(2, 0), SentHardening.none(),
+                PERIOD, 5f);
+        double cell = this.world.getBoard().scale();
+
+        this.clock.tick(PERIOD);
+
+        assertThat(sent(sender)).extracting(DefinedEnemyMob::getX).containsExactly(cell, 0.0);
+    }
+
+    private DefinedEnemyMob sender(String id, AbilitySpawnShape shape, SentHardening hardening, int period,
+                                   float behindCells) {
+        return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition(id).withHealthAndPrice(HEALTH, 0)
+                .withBaseSpeed(SPEED).withAbilities(List.of(new Ability(AbilityTerm.GUARD, new PeriodicTrigger(period),
+                        new SendInPlaceAction(new SpawnEnemiesAction("standIn", shape, false), 1f, SHIELD_SHARE)
+                                .hardening(hardening).behind(behindCells)))));
+    }
+
+    private static List<DefinedEnemyMob> sent(DefinedEnemyMob sender) {
+        return sender.life().errand().sent().stream().filter(other -> !other.isDead()).toList();
     }
 
     private List<DefinedEnemyMob> others() {

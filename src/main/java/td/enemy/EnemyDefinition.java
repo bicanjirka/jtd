@@ -291,6 +291,23 @@ public record EnemyDefinition(
                 this.abilitySlots, this.baseStats, this.disruption, this.leakCost, this.affixes, fight);
     }
 
+    /**
+     * This Boss at {@code power}: its health, and so whatever its fight takes as a share of it, in proportion; its
+     * bounty and score by {@link BossPower}'s rule; a march it calls climbs or descends the ladder of what it calls, as
+     * {@code ladders} gives it. Times, stats and counts stay as authored.
+     */
+    public EnemyDefinition atPower(BossPower power, EnemyCatalog ladders) {
+        if (power.equals(BossPower.standard())) {
+            return this;
+        }
+        Fight scaled = this.fight.score().map(score -> this.fight.withScore(new BossScore(power.pay(score.points()))))
+                .orElse(this.fight);
+        List<IdentifiedAbility> abilities = this.abilitySlots.stream().map(slot -> new IdentifiedAbility(slot.id(),
+                slot.ability().withAction(slot.ability().action().atPower(power, ladders)))).toList();
+        return this.withHealthAndPrice(power.health(this.baseHealth), power.pay(this.price)).withFight(scaled)
+                .withIdentifiedAbilities(abilities);
+    }
+
     /** A rank step's usual change: new health and bounty, everything else kept. */
     public EnemyDefinition withHealthAndPrice(int baseHealth, int price) {
         return new EnemyDefinition(this.id, this.displayName, this.description, baseHealth, price,

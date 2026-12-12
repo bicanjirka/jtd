@@ -55,7 +55,7 @@ final class RunnerEnemy {
                         .withDisplayName("Runner, the Last Lap")
                         .withDescription("Three laps: slow it all along, as it runs faster where it ran free on the last and heals by catching its shadow.")
                         .withArchetype(BodyArchetype.LAST_LAP)
-                        .withHealthAndPrice(28_000, 90)
+                        .withHealthAndPrice(110_000, 90)
                         .withoutTrait("hurtSpeed")
                         .withoutTrait("skittish")
                         .withoutAbility("secondWind")

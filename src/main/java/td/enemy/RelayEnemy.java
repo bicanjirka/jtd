@@ -53,7 +53,7 @@ final class RelayEnemy {
                         .withDisplayName("Relay, the Blackout")
                         .withDescription("It puts out your Beacons and signals its host: stop it as a lamp blinks.")
                         .withArchetype(BodyArchetype.BLACKOUT)
-                        .withHealthAndPrice(15_000, 90)
+                        .withHealthAndPrice(74_000, 90)
                         .withBaseSpeed(0.55f)
                         .withoutAbility("alarm")
                         .withoutAbility("distress")

@@ -1,6 +1,6 @@
 ---
 name: jtd-balance-tools
-description: Run jTD's measured balance pipeline - EnemyPowerReport (every enemy and rank against the Walker), TowerBench (every build of every tower), TowerReport (prices and verdicts), TowerPriceWriter (writes the prices into the towers), WavePowerReport (every round of every level), PlayCheck (a level played by players) and BossCheck (the health a boss needs) - and read what each stores in target/balance/. Use when judging or tuning numbers of towers, enemies, levels, waves or upgrade nodes.
+description: Run jTD's measured balance pipeline - EnemyPowerReport (every enemy and rank against the Walker), TowerBench (every build of every tower), TowerReport (prices and verdicts), TowerPriceWriter (writes the prices into the towers), WavePowerReport (every round of every level), PlayCheck (a level played by players), BossCheck (the power a placed boss can take) and BossBench (every type boss levelled on one benchmark) - and read what each stores in target/balance/. Use when judging or tuning numbers of towers, enemies, levels, waves or upgrade nodes.
 ---
 
 `docs/BALANCE.md` is the manual: the pipeline's order, what each stage stores and reads, the probe rig, the scales and
@@ -13,7 +13,10 @@ mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerReport        # --towe
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerPriceWriter   # writes the report's prices into the towers' sources
 mvn -q compile exec:java -Dexec.mainClass=td.balance.WavePowerReport    # --levels rift,hive; two minutes
 mvn -q compile exec:java -Dexec.mainClass=td.balance.PlayCheck          # --level rift --seed 7 --players best,mortar --ahead 1 --verbose; twenty minutes
-mvn -q compile exec:java -Dexec.mainClass=td.balance.BossCheck          # --boss yeti --level rift --round 8 --lane 2; reads every stored play-script-<level>.tsv
+mvn -q compile exec:java -Dexec.mainClass=td.balance.BossCheck          # --boss yeti --level rift --round 8 --lane 2; one placement's power limit, from the level's stored play-script-<level>.tsv
+mvn -q compile exec:java -Dexec.mainClass=td.balance.BossBench          # --boss yeti,golem --credits 1000 --ceiling; a guess of every type boss's health at 100 against a general panel
+mvn -q compile exec:java -Dexec.mainClass=td.balance.BossMechanicWeigher -Dexec.args="--boss knight"   # a boss's limit whole and without each part, against its benched defence and a general panel
+mvn -q compile exec:java -Dexec.mainClass=td.balance.BossHealthWriter   # writes boss-bench.tsv's health at 100 into each boss step
 ```
 
 - Run the stages in order: each reads what the one before stored in `target/balance/`. A tower change is followed by

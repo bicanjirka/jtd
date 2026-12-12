@@ -175,4 +175,21 @@ class MarchTest {
         marchersOf(boss).getLast().doDamage(Damage.physical(LETHAL));
         this.clock.tick(1);
     }
+
+    @Test
+    void aBossPowerMovesEveryRankOfItsMarchUpOrDownTheLadderOfWhatItCalls() {
+        EnemyCatalog catalog = new EnemyCatalog();
+        catalog.register(RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("stepper"),
+                RankGrowth.stepped(200, 400, 800, 1600).paying(1, 1, 1, 1)).build());
+        EnemyDefinition caller = EnemyFixtures.simpleDefinition("caller").withAbilities(List.of(new Ability(AbilityTerm.MARCH,
+                new PeriodicTrigger(EVERY), new MarchAction("stepper", List.of(Rank.GRUNT, Rank.SOLDIER), OF_EACH, MOST))));
+
+        assertThat(marchedRanks(caller.atPower(new BossPower(400), catalog))).containsExactly(Rank.VETERAN, Rank.ELITE);
+        assertThat(marchedRanks(caller.atPower(new BossPower(1000), catalog))).containsExactly(Rank.ELITE, Rank.CHAMPION);
+        assertThat(marchedRanks(caller.atPower(new BossPower(50), catalog))).containsExactly(Rank.GRUNT, Rank.GRUNT);
+    }
+
+    private static List<Rank> marchedRanks(EnemyDefinition caller) {
+        return caller.action(MarchAction.class).orElseThrow().ranks();
+    }
 }

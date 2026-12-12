@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.damage.DamageUnits;
 import td.util.GameStartupException;
 
 /**
@@ -7,12 +8,27 @@ import td.util.GameStartupException;
  * Not the wave's spawn shape, because an ability spawn has no slot on the path to lay a formation
  * out against. {@link #normal()} is a single ordinary spawn.
  * <p>
- * The health multiplier is of the spawned enemy's own health, or of the caster's full health if the shape is
- * {@code sizedByCaster}. Health and bounty multipliers apply per member rather than splitting a total. Members are spaced
+ * The health multiplier is of the spawned enemy's own health, or of the caster's full or remaining health as its
+ * {@link Sizing} says. Health and bounty multipliers apply per member rather than splitting a total. Members are spaced
  * in time by {@code delaySpacingSlots}, so they don't arrive stacked on one pixel.
  */
 public record AbilitySpawnShape(int members, float sizeMultiplier, float healthMultiplier,
-                                 float bountyMultiplier, double delaySpacingSlots, boolean sizedByCaster) {
+                                 float bountyMultiplier, double delaySpacingSlots, Sizing sizing) {
+
+    /** What a member's health multiplier is of. */
+    public enum Sizing {
+        /** The spawned enemy's own health. */
+        OWN,
+        /** Its caster's full health. */
+        CASTERS_FULL,
+        /** What its caster has left of its health when it casts. */
+        CASTERS_LEFT;
+
+        /** The health in points a multiplier of one gives a member, of {@code caster}; never asked of {@link #OWN}. */
+        int pointsOf(DefinedEnemyMob caster) {
+            return this == CASTERS_LEFT ? caster.getHealth() / DamageUnits.PER_POINT : caster.getMaxHealthPoints();
+        }
+    }
 
     /** Catches a mistyped count at construction. */
     public static final int MAX_MEMBERS = 12;
@@ -35,7 +51,7 @@ public record AbilitySpawnShape(int members, float sizeMultiplier, float healthM
     /** Sized by the spawned enemy's own health. */
     public AbilitySpawnShape(int members, float sizeMultiplier, float healthMultiplier, float bountyMultiplier,
                              double delaySpacingSlots) {
-        this(members, sizeMultiplier, healthMultiplier, bountyMultiplier, delaySpacingSlots, false);
+        this(members, sizeMultiplier, healthMultiplier, bountyMultiplier, delaySpacingSlots, Sizing.OWN);
     }
 
     /** Only time spacing; every multiplier {@code 1f}. */
@@ -50,13 +66,24 @@ public record AbilitySpawnShape(int members, float sizeMultiplier, float healthM
     /** This shape with members that pay nothing when killed. */
     public AbilitySpawnShape unpaid() {
         return new AbilitySpawnShape(this.members, this.sizeMultiplier, this.healthMultiplier, 0f, this.delaySpacingSlots,
-                this.sizedByCaster);
+                this.sizing);
     }
 
     /** This shape with members that each have {@code share} of their caster's full health. */
     public AbilitySpawnShape withCastersHealth(float share) {
         return new AbilitySpawnShape(this.members, this.sizeMultiplier, share, this.bountyMultiplier, this.delaySpacingSlots,
-                true);
+                Sizing.CASTERS_FULL);
+    }
+
+    /** This shape with members that each have {@code share} of what their caster has left of its health. */
+    public AbilitySpawnShape withCastersHealthLeft(float share) {
+        return new AbilitySpawnShape(this.members, this.sizeMultiplier, share, this.bountyMultiplier, this.delaySpacingSlots,
+                Sizing.CASTERS_LEFT);
+    }
+
+    /** Whether its members' health is a share of their caster's. */
+    public boolean sizedByCaster() {
+        return this.sizing != Sizing.OWN;
     }
 
     /** A shrunken, time-spaced brood of reinforcements. */

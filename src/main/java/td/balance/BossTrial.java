@@ -1,7 +1,6 @@
 package td.balance;
 
-import td.enemy.Rank;
-import td.enemy.RankedEnemy;
+import td.enemy.BossPower;
 import td.level.LevelDefinition;
 import td.save.GameSave;
 import td.wave.RoundDefinition;
@@ -9,13 +8,19 @@ import td.wave.RoundDefinition;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 
 /**
- * A boss sent alone down one lane of a level, against the game it finds there with all its credits spent: of many ways
- * to spend them drawn by lot, the one that stops it soonest.
+ * A type boss placed in a level's round (the feature request's "Boss power"): where the lane's wave script writes it, or
+ * at the end of that script, with its company, the other lanes and the game as the round begins. The defence is what
+ * that game holds with all its credits spent on the spot: of many ways to spend them drawn by lot, the one that stops the
+ * boss soonest at the power written. Only the power changes between plays.
  */
 final class BossTrial {
 
@@ -23,81 +28,71 @@ final class BossTrial {
     record Place(LevelDefinition level, int round, int lane) {
     }
 
-    private static final String BOSS_ID = "trialboss";
+    /**
+     * How the round went at one power, over every seed.
+     *
+     * @param won   on how many seeds it cost no life
+     * @param lost  the most lives one seed lost
+     * @param reach how far along the lane the boss got, on average, 0 to 1; above 1 it leaked, with that share of its
+     *              health left
+     */
+    record Outcome(int won, int seeds, int lost, double reach) {
+
+        boolean wins() {
+            return this.won == this.seeds;
+        }
+    }
+
     private static final int SPREES = 40;
     private static final long SEEDS = 4;
-    /** A health is searched for this many times as high or low as the boss's own, to within this much of itself. */
-    private static final int WIDEST = 64;
-    private static final double PRECISION = 1.01;
 
     private final Place place;
-    private final RankedEnemy boss;
+    private final String bossId;
     private final Optional<GameSave> before;
+    private final Pattern written;
+    // Only looked up, never walked.
+    private final Map<Integer, BoardSurvey> surveys = new ConcurrentHashMap<>();
     private final PlayerSpec defender;
 
     /** @param before the game as the round begins; none for the level's start */
-    BossTrial(Place place, RankedEnemy boss, Optional<GameSave> before) {
+    BossTrial(Place place, String bossId, Optional<GameSave> before) {
         this.place = place;
-        this.boss = boss;
+        this.bossId = bossId;
         this.before = before;
+        this.written = Pattern.compile("\\bboss(\\d*)( +" + Pattern.quote(bossId) + ")(?=[ )]|$)");
         this.defender = this.bestSpender();
     }
 
-    /** The boss's own health. */
-    int authoredHealth() {
-        return this.boss.definitionFor(Rank.BOSS).baseHealth();
+    /** The power the lane's script gives the boss; the standard where it is added. */
+    int writtenPower() {
+        Matcher boss = this.written.matcher(this.script());
+        return boss.find() && !boss.group(1).isEmpty() ? Integer.parseInt(boss.group(1))
+                : BossPower.standard().percent();
     }
 
-    /**
-     * How far along the lane a boss of {@code health} gets, 0 to 1, whichever body of its fight gets furthest; one that
-     * leaks got as much further as the share of its health it had left.
-     */
-    double progressOf(int health) {
-        BoardSurvey survey = this.survey(health);
-        return LongStream.rangeClosed(1, SEEDS).parallel()
-                .mapToDouble(seed -> this.play(survey, this.defender, seed).progress()).average().orElseThrow();
-    }
-
-    /** The health at which the boss gets as far as {@code progress}; as near as was searched if none does. */
-    int healthFor(double progress) {
-        double low = this.authoredHealth();
-        double high = low;
-        while (this.progressOf((int) high) < progress && high < (double) this.authoredHealth() * WIDEST) {
-            low = high;
-            high *= 2;
-        }
-        while (this.progressOf((int) low) > progress && low > (double) this.authoredHealth() / WIDEST) {
-            high = low;
-            low /= 2;
-        }
-        while (high / low > PRECISION) {
-            double middle = Math.sqrt(low * high);
-            if (this.progressOf((int) middle) < progress) {
-                low = middle;
-            } else {
-                high = middle;
-            }
-        }
-        return (int) Math.round(low);
+    /** The round with the boss at {@code power}, every seed played. */
+    Outcome at(int power) {
+        BoardSurvey survey = this.survey(power);
+        List<PlayRecord> plays = LongStream.rangeClosed(1, SEEDS).parallel()
+                .mapToObj(seed -> this.play(survey, this.defender, seed)).toList();
+        int won = (int) plays.stream().filter(play -> play.result().leaks() == 0).count();
+        int lost = plays.stream().mapToInt(play -> play.result().livesLost()).max().orElseThrow();
+        double reach = plays.stream().mapToDouble(play -> reach(play.ends())).average().orElseThrow();
+        return new Outcome(won, (int) SEEDS, lost, reach);
     }
 
     private PlayerSpec bestSpender() {
-        BoardSurvey survey = this.survey(this.authoredHealth());
+        BoardSurvey survey = this.survey(this.writtenPower());
         SearchingPlayer.Limits limits = Contestant.field(0).getFirst().limits();
-        Fight best = IntStream.range(0, SPREES).parallel()
-                .mapToObj(lot -> this.play(survey, SearchingPlayer.spender(limits, lot), 1))
-                .toList().stream().min(Comparator.comparingDouble(Fight::progress)).orElseThrow();
-        return ScriptedPlayer.spec("spender", best.bought());
+        PlayRecord best = IntStream.range(0, SPREES).parallel()
+                .mapToObj(lot -> this.play(survey, SearchingPlayer.spender(limits, lot), 1)).toList().stream()
+                .min(Comparator.comparingDouble((PlayRecord play) -> reach(play.ends()))).orElseThrow();
+        return ScriptedPlayer.spec("spender", best.actions());
     }
 
-    /** How one fight went: how far the boss got, and what was bought before it. */
-    private record Fight(double progress, List<PlayRecord.TimedAction> bought) {
-    }
-
-    private Fight play(BoardSurvey survey, PlayerSpec player, long seed) {
-        PlayRecord played = LevelPlay.playRound(survey, player, seed, LevelPlay.Pacing.standard(), this.before,
-                this.place.round()).record();
-        return new Fight(reach(played.ends()), played.actions());
+    private PlayRecord play(BoardSurvey survey, PlayerSpec player, long seed) {
+        return LevelPlay.playRound(survey, player, seed, LevelPlay.Pacing.standard(), this.before, this.place.round())
+                .record();
     }
 
     /**
@@ -110,15 +105,25 @@ final class BossTrial {
                 .orElseThrow(() -> new IllegalStateException("The boss neither fell nor leaked"));
     }
 
-    /** The level with this round turned into the boss alone, at {@code health}. */
-    private BoardSurvey survey(int health) {
+    private String script() {
+        return this.place.level().rounds().get(this.place.round() - 1).lane(this.place.lane());
+    }
+
+    private BoardSurvey survey(int power) {
+        return this.surveys.computeIfAbsent(power, at -> BoardSurvey.of(this.level(at)));
+    }
+
+    /** The level with the place's lane sending the boss at {@code power}. */
+    private LevelDefinition level(int power) {
         LevelDefinition level = this.place.level();
-        List<RankedEnemy> natives = new ArrayList<>(level.customRankedEnemies());
-        natives.add(this.boss.cloneAs(BOSS_ID, one -> one.withHealthAndPrice(health, one.price())));
-        String[] alone = IntStream.range(0, level.paths().size())
-                .mapToObj(lane -> lane == this.place.lane() ? "boss " + BOSS_ID : "e").toArray(String[]::new);
+        Matcher boss = this.written.matcher(this.script());
+        String powered = boss.find() ? boss.replaceFirst("boss" + power + "$2")
+                : this.script() + " boss" + power + " " + this.bossId;
+        RoundDefinition round = level.rounds().get(this.place.round() - 1);
+        List<String> lanes = new ArrayList<>(round.lanes());
+        lanes.set(this.place.lane(), powered);
         List<RoundDefinition> rounds = new ArrayList<>(level.rounds());
-        rounds.set(this.place.round() - 1, RoundDefinition.of(alone));
-        return BoardSurvey.of(level.withCustomRankedEnemies(natives).withRounds(rounds));
+        rounds.set(this.place.round() - 1, new RoundDefinition(lanes, round.clearBonus()));
+        return level.withRounds(rounds);
     }
 }

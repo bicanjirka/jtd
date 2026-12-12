@@ -451,18 +451,20 @@ been met in play: a boss with an escort, one that gets through with lives to spa
 - **Where:** the wave scripts of the levels under `td.level`; the feature request's "Still open"
   (`docs/features/FEATURE-champion-rank-and-type-bosses.md`).
 - **Approach:** the Ghost ends the Rift's last round and the Relay's boss goes only to levels whose defences use
-  Beacons; the owner picks the rest. Each placement gets a health multiplier of its own, and its level is played again
-  with `PlayCheck`.
+  Beacons; the owner picks the rest. Each placement gets a boss power of its own (`boss140 walker`, as
+  `docs/WAVE-SCRIPTS.md` says), and its level is played again with `PlayCheck`.
 
 ### The type bosses' health is a guess
 
 Each boss's health, bounty, score and the shares its abilities give are first guesses. Only the Yeti, the Magma and the
 Juggernaut have been played. The Skirmisher's shield for each point of agility waits for its health.
 
-- **Where:** each type's boss step in the `td.enemy` type (`withHealthAndPrice`).
-- **Approach:** the owner sets each boss's health from play, as it comes into a level. `BossCheck` only reports where a
-  defence kills it; four defences of one cost (all six towers, no Obelisk, aimed, area) that kill it outside 60 to 100%
-  of the path point at a mechanic that is wrong, not at its health.
+- **Where:** each type's boss step in the `td.enemy` type (`withHealthAndPrice`); `BossBench`, `BossTrial`, `BossCheck`.
+- **Approach:** the feature request's "Boss power" (2026-12-12): `BossBench` sets each boss's health at 100 to the most
+  with which the best defence it finds on the boss benchmark (the Hive's lane, 800 credits) still wins without losing
+  a life, and the owner's play sets each placement's power in its wave script. Four defences of one cost (all six
+  towers, no Obelisk, aimed, area) that do far worse than the best point at a mechanic that is wrong, not at its
+  health.
 
 ### No tool finds a boss's credit boundary
 

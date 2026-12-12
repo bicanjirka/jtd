@@ -18,6 +18,8 @@ import java.util.List;
  */
 final class KnightEnemy {
 
+    private static final SentHardening ORDER_HARDENING = new SentHardening(0f, 33f, 0f, 3);
+
     private KnightEnemy() {
     }
 
@@ -50,14 +52,15 @@ final class KnightEnemy {
                         .withDisplayName("Knight, the Grandmaster")
                         .withDescription("Hurt the Knights it sends with physical and magic damage alike.")
                         .withArchetype(BodyArchetype.GRANDMASTER)
-                        .withHealthAndPrice(8000, 80)
+                        .withHealthAndPrice(48_000, 80)
                         .withBaseSpeed(0.64f)
                         .withoutTrait("adaptiveArmor")
                         .withoutAbility("brace")
                         .withoutAbility("callSquires")
+                        .withoutAbility("wardMine")
                         .withMoreTraits(List.of(new ImmunityTrait(EffectKind.SILENCED)))
                         .withMechanics(List.of(new StandInRule()))
-                        .withMoreAbilities(List.of(sendOrder(3, 0.08f, 0, 0), sendOrder(5, 0.096f, 1, 1)))
+                        .withMoreAbilities(List.of(sendOrder(3, 0.1f, 0, 0), sendOrder(5, 0.2f, 1, 1)))
                         .withPhases(Phases.startingIn(BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.5f, BoardMood.dark(Darkness.BLACK))))
                 .build());
@@ -70,9 +73,9 @@ final class KnightEnemy {
                         RankGrowth.stepped(17, 57, 147, 450).paying(1, 1, 1, 1))
                 .build());
         catalog.register(RankedEnemy
-                .startingAt(EnemyDefinition.of("orderKnight", "Knight of the Order", 91, 1, 1.28f, BodyArchetype.SQUARE)
+                .startingAt(EnemyDefinition.of("orderKnight", "Knight of the Order", 91, 1, 0.64f, BodyArchetype.SQUARE)
                                 .withDescription("Runs for the exit in the Grandmaster's place.")
-                                .withStats(100f, 100f, 10f, 0f, 5f, 100f, 100f, 20f)
+                                .withStats(100f, 100f, 10f, 0f, 5f, 33f, 100f, 10f)
                                 .withLeakCost(LeakCost.LEVEL),
                         RankGrowth.stepped(157, 381, 808, 3431).paying(1, 1, 1, 1))
                 .build());
@@ -80,13 +83,14 @@ final class KnightEnemy {
 
     /**
      * In its phases {@code first} to {@code last} the Grandmaster gives its place to {@code knights} of its order, each
-     * of {@code health} of its full health.
+     * of {@code health} of what it has left, in a row from behind where it stands, and harder for each time it sent them
+     * before.
      */
     private static Ability sendOrder(int knights, float health, int first, int last) {
         return new Ability(AbilityTerm.THE_ORDER,
                 new PeriodicTrigger(Math.round(8 * TickRate.TICKS_PER_SECOND)),
-                new SendInPlaceAction(new SpawnEnemiesAction("orderKnight", new AbilitySpawnShape(knights, 0.0).withCastersHealth(health).unpaid(),
-                        false).atRank(Rank.CHAMPION), 0.7f, 0.15f)).inPhases(PhaseSpan.between(first, last));
+                new SendInPlaceAction(new SpawnEnemiesAction("orderKnight", new AbilitySpawnShape(knights, 0.0).withCastersHealthLeft(health).unpaid(),
+                        false).atRank(Rank.CHAMPION), 1.0f, 0.15f).hardening(ORDER_HARDENING).behind(5f)).inPhases(PhaseSpan.between(first, last));
     }
 
     /** Squires on a timer, so they pay nothing. */

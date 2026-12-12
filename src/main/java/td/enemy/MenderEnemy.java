@@ -53,7 +53,7 @@ final class MenderEnemy {
                         .withDisplayName("Mender, the Immaculate")
                         .withDescription("Keep a debuff on it at all times: a cleanse that finds none heals it instead.")
                         .withArchetype(BodyArchetype.IMMACULATE)
-                        .withHealthAndPrice(20_000, 90)
+                        .withHealthAndPrice(150_000, 90)
                         .withBaseSpeed(0.64f)
                         .withTenacity(20f)
                         .withoutTrait("adaptive")

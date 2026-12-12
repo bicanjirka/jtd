@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import td.enemy.AffixTier;
 import td.enemy.AuraAffix;
 import td.enemy.BodyArchetype;
+import td.enemy.BossPower;
+import td.enemy.BossScore;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.Rank;
@@ -672,5 +674,62 @@ class WaveScriptTest {
     void aWaveEndingEarlyPointsPastTheLastToken() {
         assertThatThrownBy(() -> WaveScript.parse("walker elite", Rank.GRUNT, this.catalog))
                 .hasMessageContaining("\"walker elite »«\"");
+    }
+
+    @Test
+    void aBossPowerScalesTheBossesHealthInProportionAndItsBountyAndScoreByTheSquareRoot() {
+        RankedEnemy chief = chief();
+
+        EnemySlot slot = (EnemySlot) WaveScript.parse("boss400 chief", Rank.GRUNT, this.catalog).spawnSequence().getFirst();
+
+        assertThat(slot.definition().baseHealth()).isEqualTo(4000);
+        assertThat(slot.definition().price()).isEqualTo(40);
+        assertThat(slot.definition().fight().score()).contains(new BossScore(100));
+        assertThat(chief.definitionFor(Rank.BOSS).baseHealth()).isEqualTo(1000);
+    }
+
+    @Test
+    void aBracketsBossPowerReachesTheBossesInItAndTheInnermostRankWordWins() {
+        RankedEnemy chief = chief();
+
+        List<Integer> healths = WaveScript.parse("boss400 (chief boss chief elite chief)", Rank.GRUNT, this.catalog)
+                .spawnSequence().stream().map(slot -> ((EnemySlot) slot).definition().baseHealth()).toList();
+
+        assertThat(healths).containsExactly(4000, 1000, chief.definitionFor(Rank.ELITE).baseHealth());
+    }
+
+    @Test
+    void aBossPowerOnAnotherRankOrOutOfRangeFailsAtItsToken() {
+        chief();
+
+        assertThatThrownBy(() -> WaveScript.parse("walker elite140 chief", Rank.GRUNT, this.catalog))
+                .isInstanceOf(GameStartupException.class).hasMessageContaining("»elite140«");
+        assertThatThrownBy(() -> WaveScript.parse("boss" + (BossPower.LEAST - 1) + " chief", Rank.GRUNT, this.catalog))
+                .isInstanceOf(GameStartupException.class).hasMessageContaining("token 1");
+        assertThatThrownBy(() -> WaveScript.parse("boss99999999999 chief", Rank.GRUNT, this.catalog))
+                .isInstanceOf(GameStartupException.class).hasMessageContaining("token 1");
+    }
+
+    @Test
+    void aBossPowerOnAnEnemyWithNoBossFailsTheParse() {
+        this.catalog.register(RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("grown"), RankGrowth.of(4f)).build());
+
+        assertThatThrownBy(() -> WaveScript.parse("boss140 (walker grown)", Rank.GRUNT, this.catalog))
+                .isInstanceOf(GameStartupException.class).hasMessageContaining("»grown«");
+    }
+
+    @Test
+    void aUniqueEnemyTakesABossPower() {
+        EnemySlot slot = (EnemySlot) WaveScript.parse("boss250 warlord", Rank.GRUNT, this.catalog).spawnSequence().getFirst();
+
+        assertThat(slot.definition().baseHealth()).isEqualTo(this.catalog.get("warlord").baseHealth() * 5 / 2);
+    }
+
+    /** A ladder of the test's own whose Boss has health a thousand, bounty twenty and score fifty, registered. */
+    private RankedEnemy chief() {
+        RankedEnemy chief = RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("chief"), RankGrowth.of(4f))
+                .thenBoss(50, e -> e.withHealthAndPrice(1000, 20)).build();
+        this.catalog.register(chief);
+        return chief;
     }
 }

@@ -74,7 +74,7 @@ final class GolemEnemy {
                         .withDescription("It breaks in two again and again, and every piece must fall.")
                         .withArchetype(BodyArchetype.LANDSLIDE)
                         // The health of the whole fight, of which the body that walks in holds only its own part.
-                        .withHealthAndPrice(90_000, 90)
+                        .withHealthAndPrice(420_000, 90)
                         .withHealthDivisor(4f)
                         .withBaseSpeed(0.325f)
                         .withStats(100f, 0f, 0f, 0f, 0f, 0f, 40f, 0f)

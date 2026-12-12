@@ -53,8 +53,8 @@ Each rung is for what the one before cannot say.
    change of its health carries over.
 5. A trait that works only in some state reads it from `TraitContext` and names what it reads in `reads()`, or sees
    none of it; `worksIn` says when it is dormant.
-6. Its drawing: `td.ui.enemy`'s `CLAUDE.md`. Its row in `docs/CONTENT.md`. Its health is the owner's, from play;
-   `BossCheck` only reports where a defence kills it (`docs/BALANCE.md`).
+6. Its drawing: `td.ui.enemy`'s `CLAUDE.md`. Its row in `docs/CONTENT.md`. A type boss's health is its health at
+   power 100, from `BossBench`; a level boss's is the owner's, from play (`docs/BALANCE.md`).
 
 ## Adding a level's boss
 

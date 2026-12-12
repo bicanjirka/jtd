@@ -50,7 +50,7 @@ final class JuggernautEnemy {
                         .withDisplayName("Juggernaut, the Citadel")
                         .withDescription("Break its Bulwarks: each one broken leaves it reeling.")
                         .withArchetype(BodyArchetype.CITADEL)
-                        .withHealthAndPrice(16_000, 130)
+                        .withHealthAndPrice(60_000, 130)
                         .withBaseSpeed(0.32f)
                         .withoutTrait("dazeProof")
                         .withoutAbility("blast")

@@ -39,6 +39,7 @@ final class MobLife {
     /** The piece of its course it has last been on the board on. */
     private int pieceOnBoard;
     private MobErrand errand = MobErrand.none();
+    private int sentInPlace;
     /** A body stood again in its place once it was killed. */
     private boolean rose;
     /** It died because the one that called it did. */
@@ -146,6 +147,12 @@ final class MobLife {
     /** {@code others} were sent in its place, as {@link MobErrand#sending} says. */
     void sendsInPlace(List<DefinedEnemyMob> others, Homecoming back) {
         this.errand = MobErrand.sending(others, back);
+        this.sentInPlace++;
+    }
+
+    /** How often others were sent in its place so far. */
+    int sentInPlace() {
+        return this.sentInPlace;
     }
 
     /** It steps off the board for {@code ticks}. */
