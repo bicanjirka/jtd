@@ -56,7 +56,7 @@ final class MobEffects {
     void apply(Effect effect, AttackOrigin from, MobObserver observer) {
         observer.effectRequested(effect, from);
         switch (this.admission.verdict(effect, this.live.has(EffectKind.BACKLASH),
-                this.live.has(EffectKind.SHIELD), this.stats.phase())) {
+                this.live.has(EffectKind.SHIELD), this.stats.isSpurred(), this.stats.phase())) {
             case STRUCK_SHIELD -> this.strikeInsteadOfShielding(effect, observer);
             case STRUCK_HEAL -> this.live.find(EffectKind.BACKLASH).ifPresent(backlash ->
                     this.strikeInsteadOfHealing(EffectAdmission.keyed(effect, from), backlash, observer));
@@ -165,6 +165,16 @@ final class MobEffects {
             observer.effectsNow(this.live, "lifted");
         }
         return lifted;
+    }
+
+    /** A rule of its fight begins to drive it on: what its traits keep out meanwhile comes off, as a shield's does. */
+    void spurBegins(MobObserver observer) {
+        List<EffectKind> kept = this.live.effects().stream().filter(this.admission::spurKeepsOut).map(Effect::kind).toList();
+        if (!kept.isEmpty()) {
+            kept.forEach(this.live::consume);
+            this.stats.invalidate();
+            observer.effectsNow(this.live, "spurred");
+        }
     }
 
     /** Takes {@code fraction} of the shield it has now. */

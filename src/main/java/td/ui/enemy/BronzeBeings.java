@@ -94,10 +94,13 @@ final class BronzeBeings {
      * is drawn lying on the floor.
      */
     private static Being talos(BeingPose pose) {
+        if (pose.death() > 0) {
+            // Dead, it kneels as the statue its frame builder draws, and no body of its own stands over that.
+            return new BeingSketch().done();
+        }
         TalosPoses worn = TalosPoses.numbered(pose.body());
         double step = pose.step();
         double cast = pose.cast();
-        double gone = Math.min(1, pose.death() * 4);
         double sway = 0.08 * step;
         double bob = 0.05 * Math.abs(step);
         double dull = worn.bare() ? 0.55 : 0;
@@ -130,15 +133,21 @@ final class BronzeBeings {
                 .head(0.08, hy, hz, 0.44, bronze, Face.hooded(visor, 0.5, Face.Eyes.glowing(0.12, 0.42, 0.1, eyes)))
                 .limb(0.3, hy, hz + 0.34, 0.12, -0.05, hy, hz + 1.05, 0.24, crest)
                 .limb(-0.05, hy, hz + 1.05, 0.24, -0.6, hy, hz + 0.4, 0.1, crest);
-        double vein = worn.vein() * (1 - gone);
+        double vein = worn.vein();
         double flare = worn.bare() ? 0.4 : 0;
-        Color ichor = BeingPainter.mix(BeingPainter.mix(RED, new Color(255, 150, 110), 0.25 + 0.5 * Math.max(cast, flare)), deep, 0.5 * gone);
-        b.mark(ichor, 0.18 + 0.05 * cast, new double[] {1, 0, 0.25}, veinPath(sway, bob, vein))
-                .halo(0.57, sway, 2.16 + bob, 0.85 + 0.9 * cast, RED, (0.4 + 0.3 * Math.max(cast, flare)) * vein);
-        if (worn.bare() && gone == 0) {
+        // Its shell closes plates over the seam, so the ichor only glints through until it breaks.
+        double plated = worn.bare() ? 0 : 0.6;
+        Color ichor = BeingPainter.mix(BeingPainter.mix(RED, new Color(255, 150, 110), 0.25 + 0.5 * Math.max(cast, flare)), deep, plated);
+        double[] lit = veinPath(sway, bob, vein);
+        b.mark(BeingPainter.mix(deep, visor, 0.6), 0.16, new double[] {1, 0, 0.25}, veinPath(sway, bob, 1))
+                .mark(ichor, 0.18 + 0.05 * cast, new double[] {1, 0, 0.25}, lit)
+                .halo(0.57, sway, 2.16 + bob, 0.85 + 0.9 * cast, RED, (0.4 + 0.3 * Math.max(cast, flare)) * vein * (1 - plated));
+        int bead = lit.length - 3;
+        b.lamp(lit[bead], lit[bead + 1], lit[bead + 2], 0.07, BeingPainter.mix(eyes, ichor, plated));
+        if (worn.bare()) {
             b.lamp(0.3, 0.33, 0.36, 0.07, NAIL).halo(0.3, 0.33, 0.36, 0.4, NAIL, 0.7);
         }
-        return b.shadow(1.1).sinking(gone);
+        return b.shadow(1.1).done();
     }
 
     /**

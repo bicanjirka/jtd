@@ -1,24 +1,17 @@
 package td.ui.render;
 
 /**
- * One piece of Talos's fall.
+ * Talos fallen to its knees round its feet at ({@code x, y}), as a statue.
  *
- * @param size   how long it lies, in board pixels
- * @param facing which way its body lies, from its feet at ({@code x, y}), in radians
- * @param toX    where the ichor runs to, with {@code toY}
- * @param share  how far it has toppled, or how far the ichor has run, 0 to 1
- * @param heat   how hot the ichor still is, 1 as it runs to 0 cooled
+ * @param size   how tall it knelt, in board pixels
+ * @param facing which way it faces, in radians
+ * @param knelt  how far it has sunk to its knees, 0 to 1
+ * @param nail   how far the nail has flown out of its ankle, 0 to 1; 1 once it lies
+ * @param vein   how much of its vein still glows, 1 to 0 drained
+ * @param heat   how hot its bronze still is, in steps from 1 down to 0 cooled
  */
-public record TalosDraw(Piece piece, float x, float y, float size, float facing, float toX, float toY, float share, float heat)
+public record TalosDraw(float x, float y, float size, float facing, float knelt, float nail, float vein, float heat)
         implements TalosBossDraw {
-
-    /** What it is. */
-    public enum Piece {
-        /** Its body, fallen full length. */
-        BODY,
-        /** The ichor run along the seams of the floor from its ankle to the wall its fall brought down. */
-        ICHOR
-    }
 
     @Override
     public DrawHeight drawHeight() {

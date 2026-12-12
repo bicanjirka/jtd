@@ -98,6 +98,10 @@ public final class GroundPainter {
         record Washed() implements Opening {
         }
 
+        /** The walls sunk into the floor, which runs on over where they stood. */
+        record Unwalled() implements Opening {
+        }
+
         /** Nothing: a motif so dense that, lit, it would drown the paths. */
         record Kept() implements Opening {
         }
@@ -236,8 +240,14 @@ public final class GroundPainter {
             case PLATES -> new Opening.Torn(seams(scale, layout.width(), layout.height()), 0);
             case DUNES -> new Opening.Torn(dunes(scale, layout.width(), layout.height(), share), 0);
             case RAIN -> new Opening.Washed();
-            case NONE, COMB, FLAGSTONES -> new Opening.Kept();
+            case FLAGSTONES -> new Opening.Unwalled();
+            case NONE, COMB -> new Opening.Kept();
         };
+    }
+
+    /** {@code layout}'s floor, its motif and its air, with no walls on it. */
+    static void paintUnwalled(Graphics2D g2, Layout layout) {
+        paintGround(g2, layout.withWalls(WallPlan.none()));
     }
 
     /** {@code layout}'s floor, its walls and its air, with no motif on it. */

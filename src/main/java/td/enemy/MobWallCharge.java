@@ -1,9 +1,9 @@
 package td.enemy;
 
 import td.damage.AttackOrigin;
-import td.damage.DamageUnits;
 import td.effect.DazeTemplate;
 import td.effect.EffectKind;
+import td.effect.ShieldTemplate;
 import td.path.ArcLengthPath;
 import td.path.Lane;
 import td.path.Shortcut;
@@ -16,18 +16,26 @@ import java.util.BitSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalInt;
 
-/** How one mob's {@link WallChargeRule charges} go: the run it is on, and what each it ran came to. */
+/** How one mob's {@link WallChargeRule charges} go: the run it is on, its hide, and what each it ran came to. */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class MobWallCharge implements MobMechanic {
 
+    /** Whom every hide is from: one for all, so a new hide takes the place of what is left of the last. */
+    private static final AttackOrigin HIDE = AttackOrigin.fresh();
+
     private final WallChargeRule rule;
-    /** The walls it was staggered at, by number: it charges none of them again. */
+    /** The walls it was stopped at, by number: it charges none of them again. */
     private final BitSet spent = new BitSet();
 
     private Optional<Run> run = Optional.empty();
-    private int hurt;
+    /** The tick its speed began to build from, at the start of the run or as its hide broke. */
+    private int buildingSince;
+    private boolean hidden;
+    private OptionalInt hideBroke = OptionalInt.empty();
     private float share;
+    private int ran;
     /** Replaced whole at each end of a run, so the frame build reads it as it is. */
     private List<Ended> ended = List.of();
 
@@ -47,7 +55,7 @@ public final class MobWallCharge implements MobMechanic {
     /**
      * How a run ended at {@code tick}.
      *
-     * @param through whether it brought the wall down; else it was staggered
+     * @param through whether it brought the wall down; else it was stopped
      * @param at      where it stood, in board pixels
      */
     public record Ended(int tick, int wall, boolean through, Vec2 at) {
@@ -59,18 +67,11 @@ public final class MobWallCharge implements MobMechanic {
         this.run = this.run.flatMap(run -> this.goOn(run, mob, world, at, gameTime));
         if (this.run.isEmpty() && !mob.hasEffect(EffectKind.DAZED)) {
             this.run = this.begin(mob, at);
-            this.run.ifPresent(run -> LaneBreaks.report(mob, "charges", run.shortcut()));
-            this.hurt = 0;
+            this.run.ifPresent(run -> this.setOff(mob, run, gameTime));
         }
         this.share = this.run.map(run -> (float) Math.clamp((at - run.from()) / (run.wall() - run.from()), 0.0, 1.0)).orElse(0f);
-        mob.stats().spurred(this.run.isPresent() ? 1 : 0);
-    }
-
-    @Override
-    public void hurtBy(DefinedEnemyMob mob, AttackOrigin attacker, int units) {
-        if (this.run.isPresent()) {
-            this.hurt += units;
-        }
+        this.ran = this.run.isPresent() ? gameTime - this.buildingSince + 1 : 0;
+        mob.stats().spurred(this.ran);
     }
 
     /** The run it is on; empty while it walks. */
@@ -83,9 +84,30 @@ public final class MobWallCharge implements MobMechanic {
         return this.share;
     }
 
+    /** For how many ticks its charge has built up speed, since it set off or its hide broke; 0 while it walks. */
+    public int ran() {
+        return this.ran;
+    }
+
+    /** The tick the hide of its run broke on; empty while it holds, and from the end of that run. */
+    public OptionalInt hideBroke() {
+        return this.hideBroke;
+    }
+
     /** Each run that ended, the first first. */
     public List<Ended> ended() {
         return this.ended;
+    }
+
+    private void setOff(DefinedEnemyMob mob, Run run, int gameTime) {
+        LaneBreaks.report(mob, "charges", run.shortcut());
+        this.buildingSince = gameTime;
+        this.hideBroke = OptionalInt.empty();
+        mob.effects().spurBegins(mob.trace().observer());
+        mob.applyEffect(ShieldTemplate.ofHealthUntilBroken(this.rule.hideIn(mob.stats().phase()))
+                .sizedFor(mob.getMaxHealthPoints(), 0f).toEffect(_ -> {
+                }).from(HIDE));
+        this.hidden = mob.hasEffect(EffectKind.SHIELD);
     }
 
     private Optional<Run> begin(DefinedEnemyMob mob, double at) {
@@ -108,20 +130,28 @@ public final class MobWallCharge implements MobMechanic {
         OptionalDouble wall = mob.motion().lane().distanceTo(run.shortcut());
         if (wall.isEmpty()) {
             LaneBreaks.report(mob, "finds-it-down", run.shortcut());
+            this.shed(mob);
             return Optional.empty();
         }
-        boolean dazed = mob.hasEffect(EffectKind.DAZED);
-        if (dazed || this.isWorthStopping(run, mob)) {
-            if (!dazed) {
-                mob.applyEffect(new DazeTemplate(this.rule.dazeTicks()).toEffect(_ -> {
-                }));
-            }
+        if (this.hidden && !mob.hasEffect(EffectKind.SHIELD)) {
+            // Breaking the hide makes it stumble: the charge drops back to its walk and builds again.
+            this.hidden = false;
+            this.buildingSince = gameTime;
+            this.hideBroke = OptionalInt.of(gameTime);
+        }
+        // While it is still driven on, its own rule lets the Daze it gives itself in.
+        if (mob.hasEffect(EffectKind.DAZED)) {
             this.spent.set(run.shortcut().wall());
+            this.shed(mob);
+            dazeFor(mob, this.rule.stoppedTicks());
             this.end(mob, run, false, gameTime);
-            LaneBreaks.report(mob, "staggered", run.shortcut());
+            LaneBreaks.report(mob, "stopped", run.shortcut());
             return Optional.empty();
         }
         if (at >= run.wall()) {
+            this.shed(mob);
+            mob.life().phase().holdsStill(world.phaseTurn(), PhaseTurn.Occasion.WALL_BROKEN, gameTime);
+            dazeFor(mob, this.rule.impactTicks());
             this.end(mob, run, true, gameTime);
             LaneBreaks.open(world, mob, run.shortcut());
             return Optional.empty();
@@ -129,9 +159,20 @@ public final class MobWallCharge implements MobMechanic {
         return Optional.of(run);
     }
 
-    private boolean isWorthStopping(Run run, DefinedEnemyMob mob) {
-        double cells = (run.wall() - run.from()) / mob.cellSize();
-        return DamageUnits.inPoints(this.hurt) >= this.rule.worthIn(mob.stats().phase()) * cells * mob.getMaxHealthPoints();
+    /** The hide ends with its charge, so the stand after it is bare. */
+    private void shed(DefinedEnemyMob mob) {
+        if (this.hidden) {
+            mob.breakShield(1f);
+            this.hidden = false;
+        }
+        this.hideBroke = OptionalInt.empty();
+    }
+
+    /** A Daze that holds it {@code ticks} whatever its tenacity, at least as long as one already on it. */
+    private static void dazeFor(DefinedEnemyMob mob, int ticks) {
+        float tenacity = EffectAdmission.tenacityFactor(EffectKind.DAZED, mob.stats());
+        mob.applyEffect(new DazeTemplate(Math.round(ticks / tenacity)).toEffect(_ -> {
+        }));
     }
 
     private void end(DefinedEnemyMob mob, Run run, boolean through, int gameTime) {

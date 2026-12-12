@@ -150,8 +150,8 @@ final class EnemyTermPictograms {
             Map.entry("ability.mirror_image", "F M8.4 3.6L13.2 12L8.4 20.4L3.6 12Z ; S M15.6 3.6L20.4 12L15.6 20.4L10.8 12Z"),
             // Bronze Shell
             Map.entry("ability.bronze_shell", "F M12 2.2L20.6 5.6V11.4C20.6 16.6 16.8 20.4 12 22C7.2 20.4 3.4 16.6 3.4 11.4V5.6Z ; K M12 5.4L17.4 7.6V11.4C17.4 14.8 15 17.4 12 18.6C9 17.4 6.6 14.8 6.6 11.4V7.6Z ; F M12 8.2L14.6 9.4V11.6C14.6 13.4 13.4 14.8 12 15.4C10.6 14.8 9.4 13.4 9.4 11.6V9.4Z"),
-            // Oxhide Shield: a figure-eight shield of hide, stitched down its middle
-            Map.entry("ability.oxhide_shield", "F O12 6.8 5.2 ; F O12 17.2 5.2 ; F M8.2 8.6H15.8V15.4H8.2Z ; X M12 3.2V20.8"),
+            // Oxhide: a figure-eight shield of hide, stitched down its middle
+            Map.entry("trait.oxhide", "F O12 6.8 5.2 ; F O12 17.2 5.2 ; F M8.2 8.6H15.8V15.4H8.2Z ; X M12 3.2V20.8"),
             // Topple: a wall with a gap broken through it
             // Open Furnace: a furnace whose door swings open on its fire
             Map.entry("ability.open_furnace", "F M7 3H21V21H7Z ; K M10 8H18V18H10Z ; F O14 14.4 2.4 ; F M2.4 7L8.6 8V18L2.4 19Z"),

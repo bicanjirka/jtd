@@ -142,6 +142,11 @@ public final class MobStats implements StatView {
         }
     }
 
+    /** Whether a rule of its fight drives it on now. */
+    boolean isSpurred() {
+        return this.spurredTicks > 0;
+    }
+
     /**
      * A rule of its fight lets it walk no faster than {@code cap} now; {@link Float#MAX_VALUE} for none. Its own speed
      * stays its stat: whatever slows or stops it still does, under the cap.

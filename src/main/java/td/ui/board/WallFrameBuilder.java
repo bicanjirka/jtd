@@ -6,6 +6,7 @@ import td.enemy.EnemyMobVisitor;
 import td.enemy.MobWallBreak;
 import td.enemy.MobWallCharge;
 import td.enemy.NearestWallBreakRule;
+import td.enemy.PhaseTurn;
 import td.path.ArcLengthPath;
 import td.path.Breach;
 import td.path.Lane;
@@ -78,25 +79,37 @@ final class WallFrameBuilder {
 
     /** The cracks in the walls of the level {@code lanes} were sketched of, as they stand at {@code gameTime} with {@code enemies} on it. */
     static List<CrackDraw> build(LaneSketch lanes, EnemyMob[] enemies, int gameTime, double interpolationAlpha, double animationSeconds) {
-        if (lanes.standing().isEmpty()) {
+        if (lanes.standing().isEmpty() || sunk(enemies)) {
             return List.of();
         }
         return cracks(lanes.standing(), charges(lanes.level(), enemies), gameTime + interpolationAlpha, animationSeconds);
     }
 
-    /** How near to falling each wall some enemy now threatens is, 0 to 1: a charge at it by how far it has run, the wall nearest one whose fall brings one down by a share of its own. */
+    /** Whether one that charged the walls has fallen, and its fall has sunk them: they lie in the ground's picture no more. */
+    private static boolean sunk(EnemyMob[] enemies) {
+        for (EnemyMob enemy : enemies) {
+            DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
+            if (mob.isDead() && mob.appearance().phase().turnShare() >= PhaseTurn.BREAK_SHARE
+                    && mob.appearance().mechanic(MobWallCharge.class).isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** How near to falling each wall some enemy now threatens is, 0 to 1: the wall nearest one whose fall brings one down, by a share of its own, and all the way once it is thrown at; a charge glows in its charger's own light. */
     private static Map<Shortcut, Float> charges(LoadedLevel level, EnemyMob[] enemies) {
         Map<Shortcut, Float> charged = new HashMap<>();
         for (EnemyMob enemy : enemies) {
             DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
+            Optional<MobWallBreak> breaks = mob.appearance().mechanic(MobWallBreak.class);
+            if (breaks.isPresent() && breaks.get().broke().isEmpty() && breaks.get().aimed().isPresent()) {
+                charge(charged, breaks.get().aimed().get(), 1f);
+            }
             if (mob.isDead()) {
                 continue;
             }
-            Optional<MobWallCharge> charge = mob.appearance().mechanic(MobWallCharge.class);
-            if (charge.isPresent() && charge.get().run().isPresent()) {
-                charge(charged, charge.get().run().get().shortcut(), Math.max(0.05f, charge.get().share()));
-            }
-            if (mob.appearance().mechanic(MobWallBreak.class).isPresent()) {
+            if (breaks.isPresent()) {
                 Optional<Shortcut> nearest = NearestWallBreakRule.wallOf(mob, level);
                 if (nearest.isPresent()) {
                     charge(charged, nearest.get(), NEAREST_CHARGED);

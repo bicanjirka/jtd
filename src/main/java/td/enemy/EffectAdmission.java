@@ -23,7 +23,8 @@ import java.util.Set;
  * long what lands lasts. It decides from values and changes nothing; the mob applies its answer.
  * <p>
  * The order is fixed: under Backlash a shield or a heal (a Boss's shield alone) is struck before anything else, then an immunity keeps out
- * what it names (some only while a shield holds, or in some phases of its fight), then what lands is timed. What does not help the enemy
+ * what it names (some only while a shield holds, while a rule of its fight drives it on or while none does, or in some
+ * phases of its fight), then what lands is timed. What does not help the enemy
  * ({@link Side#DEBUFF}) lasts what tenacity makes it and a freeze also what the meter leaves; a pool's fuel is scaled
  * in place of its time.
  */
@@ -63,6 +64,11 @@ final class EffectAdmission {
         return effect.isKeptOffBy(this.keptOut(ImmunityScope.WHILE_SHIELDED));
     }
 
+    /** Whether its traits keep {@code effect} out while a rule of its fight drives it on. */
+    boolean spurKeepsOut(Effect effect) {
+        return effect.isKeptOffBy(this.keptOut(ImmunityScope.WHILE_SPURRED));
+    }
+
     /** What becomes of an effect that arrives. */
     enum Verdict {
         /** It lands, once {@link #factor timed}. */
@@ -79,13 +85,14 @@ final class EffectAdmission {
 
     /**
      * @param shielded whether a shield holds on it now, which keeps out what its traits keep out while shielded
+     * @param spurred  whether a rule of its fight drives it on now, which keeps out or lets in what its traits say
      * @param phase    the phase its fight is in, which keeps out what its traits keep out in that
      */
-    Verdict verdict(Effect effect, boolean underBacklash, boolean shielded, int phase) {
+    Verdict verdict(Effect effect, boolean underBacklash, boolean shielded, boolean spurred, int phase) {
         if (underBacklash && effect.kind() == EffectKind.SHIELD) {
             return Verdict.STRUCK_SHIELD;
         }
-        boolean keptOut = this.isKeptOut(effect, shielded, phase);
+        boolean keptOut = this.isKeptOut(effect, shielded, spurred, phase);
         if (underBacklash && this.turnsHeals() && effect.kind() == EffectKind.HEAL) {
             return keptOut ? Verdict.NOTHING : Verdict.STRUCK_HEAL;
         }
@@ -164,9 +171,9 @@ final class EffectAdmission {
         return this.immunities.getOrDefault(scope, Set.of());
     }
 
-    private boolean isKeptOut(Effect effect, boolean shielded, int phase) {
+    private boolean isKeptOut(Effect effect, boolean shielded, boolean spurred, int phase) {
         for (Map.Entry<ImmunityScope, Set<EffectKind>> kept : this.immunities.entrySet()) {
-            if (kept.getKey().holds(shielded, phase) && effect.isKeptOffBy(kept.getValue())) {
+            if (kept.getKey().holds(shielded, spurred, phase) && effect.isKeptOffBy(kept.getValue())) {
                 return true;
             }
         }

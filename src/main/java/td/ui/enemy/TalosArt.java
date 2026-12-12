@@ -7,6 +7,7 @@ import td.ui.paint.Glows;
 import td.ui.render.EnemyLook;
 import td.ui.render.TalosBossDraw;
 import td.ui.render.TalosDraw;
+import td.ui.render.TalosShellDraw;
 import td.util.ThreadConfined;
 
 import java.awt.BasicStroke;
@@ -19,91 +20,96 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 
-/** Paints Talos fallen: its dark body lying full length, and the ichor's track from its ankle to the wall it brought down. */
+/** Paints Talos fallen: kneeling as a statue that cools, the nail out of its ankle, and its shell thrown over the maze. */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class TalosArt {
 
     private static final BossLook LOOK = BossLooks.of(EnemyLook.TALOS);
-    private static final float ICHOR_WIDTH = 0.07f;
-    private static final float GLOW_WIDTH = 0.3f;
+    /** How high the shell flies at the top of its arc, beside how wide it is. */
+    private static final double ARC = 4.5;
+    private static final double SPINS = 0.75;
 
     private TalosArt() {
     }
 
     static void paintOf(Graphics2D g2, TalosBossDraw draw, int scale) {
         switch (draw) {
-            case TalosDraw talos -> {
-                if (talos.piece() == TalosDraw.Piece.BODY) {
-                    paintBody(g2, talos);
-                } else {
-                    paintIchor(g2, talos, scale);
-                }
-            }
+            case TalosDraw statue -> paintStatue(g2, statue);
+            case TalosShellDraw shell -> paintShell(g2, shell);
         }
     }
 
-    /** From its feet at the origin along {@code +x}: two legs, the trunk, the arms at its sides, the crested head. */
-    private static void paintBody(Graphics2D g2, TalosDraw body) {
-        double share = body.share() * body.share();
-        double l = body.size() * (0.3 + 0.7 * share);
-        double w = body.size() * 0.2;
+    /** Seen from above round its feet at the origin, facing {@code +x}: folded legs, the trunk, hanging arms, the bowed head. */
+    private static void paintStatue(Graphics2D g2, TalosDraw statue) {
+        double s = statue.size();
+        double knelt = statue.knelt();
         AffineTransform board = g2.getTransform();
-        g2.translate(body.x(), body.y());
-        g2.rotate(body.facing());
-        Color dark = LOOK.material().dark();
-        Color lit = BeingPainter.mix(dark, LOOK.material().lit(), 0.35);
-        g2.setColor(EnemyEffects.faded(Color.BLACK, 0.35 * share));
-        g2.fill(new RoundRectangle2D.Double(0, -w * 0.75 + w * 0.25, l, w * 1.5, w, w));
+        g2.translate(statue.x(), statue.y());
+        g2.rotate(statue.facing());
+        Color dark = BeingPainter.mix(LOOK.material().dark(), LOOK.light(true), 0.35 * statue.heat());
+        Color lit = BeingPainter.mix(dark, LOOK.material().lit(), 0.3 + 0.2 * statue.heat());
+        g2.setColor(EnemyEffects.faded(Color.BLACK, 0.35));
+        g2.fill(new Ellipse2D.Double(-s * 0.42, -s * 0.36, s * 0.84, s * 0.72));
         g2.setColor(dark);
         for (int side = -1; side <= 1; side += 2) {
-            g2.fill(new RoundRectangle2D.Double(0, side * w * 0.3 - w * 0.17, l * 0.48, w * 0.34, w * 0.3, w * 0.3));
-            g2.fill(new RoundRectangle2D.Double(l * 0.42, side * w * 0.62 - w * 0.12, l * 0.36, w * 0.24, w * 0.24, w * 0.24));
+            double back = s * (0.12 + 0.24 * knelt);
+            g2.fill(new RoundRectangle2D.Double(-back, side * s * 0.13 - s * 0.08, back + s * 0.08, s * 0.16, s * 0.12, s * 0.12));
+            g2.fill(new RoundRectangle2D.Double(s * 0.02, side * s * 0.3 - s * 0.06, s * 0.3, s * 0.12, s * 0.12, s * 0.12));
         }
-        g2.fill(new RoundRectangle2D.Double(l * 0.42, -w * 0.45, l * 0.42, w * 0.9, w * 0.5, w * 0.5));
-        g2.fill(new Ellipse2D.Double(l * 0.84, -w * 0.3, w * 0.6, w * 0.6));
+        g2.fill(new RoundRectangle2D.Double(-s * 0.12, -s * 0.24, s * 0.3, s * 0.48, s * 0.22, s * 0.22));
+        double head = s * (0.1 + 0.08 * knelt);
+        g2.fill(new Ellipse2D.Double(head, -s * 0.11, s * 0.22, s * 0.22));
         g2.setColor(lit);
-        g2.fill(new RoundRectangle2D.Double(l * 0.44, -w * 0.45, l * 0.38, w * 0.22, w * 0.2, w * 0.2));
-        g2.setColor(BeingPainter.mix(dark, LOOK.light(true), 0.35));
+        g2.fill(new RoundRectangle2D.Double(-s * 0.1, -s * 0.24, s * 0.26, s * 0.1, s * 0.08, s * 0.08));
+        Stroke stroke = g2.getStroke();
+        g2.setColor(BeingPainter.mix(dark, LOOK.light(true), 0.3));
         Path2D.Double crest = new Path2D.Double();
-        crest.moveTo(l * 0.9, -w * 0.08);
-        crest.quadTo(l * 0.9 + w * 0.9, 0, l * 0.9 + w * 0.2, w * 0.5);
-        g2.setStroke(new BasicStroke((float) (w * 0.14), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        crest.moveTo(head + s * 0.16, -s * 0.02);
+        crest.quadTo(head - s * 0.05, s * 0.02, head - s * 0.12, s * 0.12);
+        g2.setStroke(new BasicStroke((float) (s * 0.06), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.draw(crest);
-        // The vein lies empty: a groove from the neck to the ankle.
-        g2.setColor(EnemyEffects.faded(Color.BLACK, 0.55));
-        g2.setStroke(new BasicStroke((float) (w * 0.08), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.draw(new Line2D.Double(l * 0.82, w * 0.1, l * 0.05, w * 0.3));
+        // The vein down its front: lit while it still holds ichor, a dark groove once drained.
+        Line2D.Double vein = new Line2D.Double(s * 0.15, -s * 0.02, -s * 0.1, s * 0.12);
+        g2.setStroke(new BasicStroke((float) (s * 0.035), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setColor(BeingPainter.mix(EnemyEffects.faded(Color.BLACK, 0.6), LOOK.light(true), statue.vein()));
+        g2.draw(vein);
+        g2.setStroke(stroke);
+        if (statue.vein() > 0f) {
+            Glows.paint(g2, s * 0.02, s * 0.05, s * 0.35, LOOK.light(true), 0.5 * statue.vein());
+        }
+        double flown = statue.nail();
+        double hop = 4 * flown * (1 - flown) * s * 0.25;
+        double nx = -s * 0.2 - s * 0.25 * flown;
+        double ny = s * 0.2 + s * 0.2 * flown - hop;
+        g2.setColor(LOOK.material().lit());
+        g2.fill(new RoundRectangle2D.Double(nx - s * 0.06, ny - s * 0.015, s * 0.12, s * 0.03, s * 0.03, s * 0.03));
         g2.setTransform(board);
     }
 
-    /** Along the seams of the flags: across, then down to the wall, as much as has run, glowing while hot. */
-    private static void paintIchor(Graphics2D g2, TalosDraw ichor, int scale) {
-        double across = Math.abs(ichor.toX() - ichor.x());
-        double down = Math.abs(ichor.toY() - ichor.y());
-        double run = (across + down) * ichor.share();
-        Path2D.Float path = new Path2D.Float();
-        path.moveTo(ichor.x(), ichor.y());
-        double first = Math.min(run, across);
-        path.lineTo(ichor.x() + Math.signum(ichor.toX() - ichor.x()) * first, ichor.y());
-        if (run > across) {
-            path.lineTo(ichor.toX(), ichor.y() + Math.signum(ichor.toY() - ichor.y()) * (run - across));
-        }
-        Color hot = LOOK.light(true);
-        Color color = BeingPainter.mix(LOOK.material().dark(), hot, ichor.heat());
+    /** On a high arc while it flies, its shadow crossing the ground below; once landed, lying tilted where it fell. */
+    private static void paintShell(Graphics2D g2, TalosShellDraw shell) {
+        double t = shell.flown();
+        double x = shell.fromX() + (shell.toX() - shell.fromX()) * t;
+        double y = shell.fromY() + (shell.toY() - shell.fromY()) * t;
+        double lift = 4 * t * (1 - t);
+        double w = shell.size();
+        double high = ARC * w * lift;
+        g2.setColor(EnemyEffects.faded(Color.BLACK, 0.35 * (1 - 0.5 * lift)));
+        double shadow = w * (1 - 0.4 * lift);
+        g2.fill(new Ellipse2D.Double(x - shadow / 2, y - shadow * 0.3, shadow, shadow * 0.6));
+        AffineTransform board = g2.getTransform();
+        g2.translate(x, y - high - w * 0.15);
+        g2.rotate(t < 1 ? t * SPINS * EnemyEffects.TAU : 0.4);
+        Color rim = LOOK.light(false);
+        g2.setColor(LOOK.material().dark());
+        g2.fill(new Ellipse2D.Double(-w / 2, -w * 0.36, w, w * 0.72));
+        g2.setColor(LOOK.material().lit());
+        g2.fill(new Ellipse2D.Double(-w * 0.42, -w * 0.32, w * 0.7, w * 0.5));
         Stroke stroke = g2.getStroke();
-        if (ichor.heat() > 0.3f) {
-            g2.setStroke(new BasicStroke(GLOW_WIDTH * scale, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g2.setColor(EnemyEffects.faded(hot, 0.3 * ichor.heat()));
-            g2.draw(path);
-        }
-        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, ICHOR_WIDTH * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(color);
-        g2.draw(path);
+        g2.setStroke(new BasicStroke((float) (w * 0.06)));
+        g2.setColor(rim);
+        g2.draw(new Ellipse2D.Double(-w / 2, -w * 0.36, w, w * 0.72));
         g2.setStroke(stroke);
-        if (ichor.share() < 1f && ichor.heat() > 0.3f) {
-            double headX = run > across ? ichor.toX() : ichor.x() + Math.signum(ichor.toX() - ichor.x()) * first;
-            double headY = run > across ? ichor.y() + Math.signum(ichor.toY() - ichor.y()) * (run - across) : ichor.y();
-            Glows.paint(g2, headX, headY, 0.4 * scale, hot, 0.7);
-        }
+        g2.setTransform(board);
     }
 }

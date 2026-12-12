@@ -147,7 +147,7 @@ public final class TermLooks {
             case AIRBORNE -> Palette.TRAIT_ICON_AIRBORNE;
             case SURE_FOOTED, PROCESSION -> Palette.TRAIT_ICON_SURE_FOOTED;
             case UNSTOPPABLE -> MarkerLook.UNYIELDING;
-            case RAMPARTS, SHARED_FAITH -> MarkerLook.SHIELD;
+            case RAMPARTS, SHARED_FAITH, OXHIDE -> MarkerLook.SHIELD;
             case TEMPERED -> Palette.TRAIT_ICON_TEMPERED;
             case CANDLES, CONSECRATED, MARTYR -> MarkerLook.KNEELING;
             case CRUST -> MarkerLook.SCORCHED;
@@ -179,7 +179,7 @@ public final class TermLooks {
 
     private static TermLook ability(AbilityTerm term) {
         return new TermLook(switch (term) {
-            case BRONZE_SHELL, OXHIDE_SHIELD, BRACE, SHIELD_WALL, GUARD, PARRY, PANIC, ECTOPLASM, STONE_SKIN, WARD, LAST_WARD, WARD_MINE,
+            case BRONZE_SHELL, BRACE, SHIELD_WALL, GUARD, PARRY, PANIC, ECTOPLASM, STONE_SKIN, WARD, LAST_WARD, WARD_MINE,
                  STONE_WARD, KINSTONE, BEDROCK, MARTYR, SHATTER, RIME, OPEN_FURNACE -> MarkerLook.SHIELD;
             case BULWARK -> Palette.STATUS_MARKER_CHARGED;
             case MEND, RECOVER, REWIND, TURN_BACK_TIME, TURN_BACK_THE_HOUR, LAST_RITES, SHED_SKIN, LIFELINE, HUNKER, HEALING_POOL, CLEANSE, ABLUTION, DISPEL, MOLT, HARDENING_POOL, DOWNPOUR, REAP, OVERGROWTH, OWN_SHADOW, MIST -> MarkerLook.HEAL;

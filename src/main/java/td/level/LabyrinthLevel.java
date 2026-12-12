@@ -24,12 +24,13 @@ import td.enemy.NearestWallBreakRule;
 import td.enemy.OnDeathTrigger;
 import td.enemy.OnceTrigger;
 import td.enemy.PeriodicTrigger;
-import td.enemy.PhaseSpan;
-import td.enemy.PhasedTrait;
 import td.enemy.Phases;
 import td.enemy.Rank;
 import td.enemy.RankedEnemy;
 import td.enemy.SelfTarget;
+import td.enemy.ShieldedImmunityTrait;
+import td.enemy.TraitTerm;
+import td.enemy.UnspurredImmunityTrait;
 import td.enemy.WallChargeRule;
 import td.path.PathColor;
 import td.path.Point;
@@ -40,6 +41,7 @@ import td.wave.RoundDefinition;
 import td.wave.ShortcutDefinition;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * The Labyrinth: one lane fills every cell of a small board but the nine at its heart, so the defence is whatever
@@ -75,40 +77,38 @@ final class LabyrinthLevel {
     private static final NearestWallBreakRule BREAKS_NEAREST_WALL = new NearestWallBreakRule();
 
     private static final RankedEnemy TALOS = RankedEnemy.unique(
-            EnemyDefinition.of("talos", "Talos", 3000, 60, 0.35f, BodyArchetype.TALOS)
+            EnemyDefinition.of("talos", "Talos", 6000, 60, 0.35f, BodyArchetype.TALOS)
                     .withDescription("Where it falls, the nearest wall of the maze falls with it: choose where you kill it.")
                     .withStats(75f, 75f, 0f, 0f, -25f, 0f, -60f, 25f)
                     .withTraits(List.of(new ImmunityTrait(EffectKind.DAZED), new ImmunityTrait(EffectKind.FREEZE)))
                     .withAbilities(List.of(
                             new Ability(AbilityTerm.BRONZE_SHELL, new OnceTrigger(1),
-                                    new ApplyEffectAction(ShieldTemplate.untilBroken(6000f), new SelfTarget())),
+                                    new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(1f), new SelfTarget())),
                             new Ability(AbilityTerm.BRONZE_SHELL, new PeriodicTrigger(240),
-                                    new ApplyEffectAction(ShieldTemplate.untilBroken(3000f), new SelfTarget())).withCast(CastTime.walking(20)),
+                                    new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(0.5f), new SelfTarget())).withCast(CastTime.walking(20)),
                             new Ability(AbilityTerm.TOPPLE, new OnDeathTrigger(), new MechanicAction(BREAKS_NEAREST_WALL))))
                     .withMechanics(List.of(BREAKS_NEAREST_WALL))
                     .withPhases(Phases.startingIn(BoardMood.dark(Darkness.DIM)).thenAtMoment(Moment.SHIELD_BROKEN, BoardMood.calm())),
             180);
 
     /**
-     * The Minotaur: thick-hided and hard to slow, bellowing so the towers near it falter and faster the more it bleeds.
-     * It charges each cracked wall it comes to; each Bloodlust makes the run faster and harder to stop.
+     * The Minotaur: bellowing so the towers near it falter and faster the more it bleeds. It charges each cracked wall
+     * it comes to behind a fresh hide, faster the longer it runs; only a Daze once the hide is broken stops it.
      */
     private static final RankedEnemy MINOTAUR = RankedEnemy.unique(
             EnemyDefinition.of("minotaur", "The Minotaur", 12000, 0, 0.5f, BodyArchetype.MINOTAUR)
-                    .withDescription("Stop its charge at each cracked wall: Daze it or hurt it hard on the straight, or it breaks through.")
+                    .withDescription("Break its hide as it charges a cracked wall, then Daze it, or it breaks through.")
                     .withStats(90f, 60f, 8f, 0f, 0f, 100f, 60f, 50f)
                     .withDisruption(new DisruptionAura(3.4375f, 0.65f, 1.5f))
                     .withTraits(List.of(new HurtSpeedTrait(2.05f), new ImmunityTrait(EffectKind.FREEZE),
-                            new PhasedTrait(PhaseSpan.between(0, 0), new ChargeSpeedTrait(0.6f)),
-                            new PhasedTrait(PhaseSpan.between(1, 1), new ChargeSpeedTrait(1f)),
-                            new PhasedTrait(PhaseSpan.from(2), new ChargeSpeedTrait(1.4f))))
-                    .withAbilities(List.of(
-                            new Ability(AbilityTerm.OXHIDE_SHIELD, new OnceTrigger(1),
-                                    new ApplyEffectAction(ShieldTemplate.untilBroken(1500), new SelfTarget()))))
-                    .withMechanics(List.of(new WallChargeRule(List.of(0.012f, 0.016f, 0.02f), 60)))
+                            new ChargeSpeedTrait(1f, 4f), new UnspurredImmunityTrait(EffectKind.DAZED),
+                            new ShieldedImmunityTrait(TraitTerm.OXHIDE, Set.of(EffectKind.DAZED))))
+                    .withMechanics(List.of(new WallChargeRule(List.of(0.04f, 0.06f, 0.08f), 60, 40)))
                     .withPhases(Phases.startingIn(BoardMood.calm())
                             .thenAtHealth(0.666f, BoardMood.dark(Darkness.DIM))
-                            .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))),
+                            .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))
+                            .pausingAtEnd())
+                    .withMoodLeft(BoardMood.calm().withGroundOpened()),
             240);
 
     /** Square corners, as a maze's are: a rounded one would leave a corner cell buildable. */
@@ -124,7 +124,8 @@ final class LabyrinthLevel {
             .withShortcuts(List.of(
                     new ShortcutDefinition(new Point(7, 2), new Point(8, 2)),
                     new ShortcutDefinition(new Point(6, 6), new Point(6, 7)),
-                    new ShortcutDefinition(new Point(1, 6), new Point(0, 6))));
+                    new ShortcutDefinition(new Point(1, 6), new Point(0, 6)),
+                    new ShortcutDefinition(new Point(2, 2), new Point(2, 1))));
 
     /** The waves down the one lane, round by round. Each round is headed by its number. */
     private static final List<RoundDefinition> ROUNDS = List.of(

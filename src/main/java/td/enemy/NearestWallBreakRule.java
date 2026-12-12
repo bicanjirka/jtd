@@ -11,9 +11,10 @@ import java.util.Comparator;
 import java.util.Optional;
 
 /**
- * Brings down, as it is set off, the wall of its enemy's lane nearest where that stands, in a straight line, of those
- * whose fall would still shorten the lane; of two as near, the one further along. A dead enemy brings it down from where
- * it fell.
+ * Throws down the wall of its enemy's lane nearest where that stands, in a straight line, of those whose fall would still
+ * shorten the lane; of two as near, the one further along. Set off, it holds the game still for the throw, and the wall
+ * falls on the next tick its enemy has, alive or lying dead. A dead enemy throws from where it fell; with no such wall it
+ * throws nothing and holds nothing.
  */
 public record NearestWallBreakRule() implements CastMechanic, MobMechanic {
 
@@ -31,8 +32,8 @@ public record NearestWallBreakRule() implements CastMechanic, MobMechanic {
         if (nearest.isEmpty()) {
             return false;
         }
-        LaneBreaks.open(world, mob, nearest.get());
-        mob.mechanics().find(MobWallBreak.class).ifPresent(remembers -> remembers.broke(nearest.get()));
+        mob.mechanics().find(MobWallBreak.class).ifPresent(remembers -> remembers.aim(nearest.get()));
+        mob.life().phase().holdsStill(world.phaseTurn(), PhaseTurn.Occasion.LAST_THROW, cast.gameTime());
         return true;
     }
 

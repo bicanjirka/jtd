@@ -52,7 +52,6 @@ public enum AbilityTerm implements Term {
     PUPATE("Pupate", "spins itself a cocoon after a while, unless it is killed first"),
     BRONZE_SHELL("Bronze Shell", "wears a huge shield that holds until broken, and recasts it again and again"),
     TOPPLE("Topple", "as it falls, brings down the wall of the maze nearest it"),
-    OXHIDE_SHIELD("Oxhide Shield", "starts behind a great shield of hide that holds until broken"),
     CHARGE("Charge", "runs at each wall it can bring down as it comes to it, and breaks through unless it is stopped on the way"),
     GUST("Gust", "shoves the allies near it further along the path from time to time"),
     BOND("Bond", "calls its fallen twin back, reborn and stronger, unless both fall close together"),

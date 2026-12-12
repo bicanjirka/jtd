@@ -35,7 +35,7 @@ final class GroundDark {
             Opening opening = mood.groundOpened() ? GroundPainter.opened(layout, share) : new Opening.Kept();
             Optional<GroundTears.Torn> torn = switch (opening) {
                 case Opening.Torn(Shape lines, double mouth) when share > 0f -> Optional.of(GroundTears.tear(layout, lines, mouth, share));
-                case Opening.Torn _, Opening.Washed _, Opening.Kept _ -> Optional.empty();
+                case Opening.Torn _, Opening.Washed _, Opening.Unwalled _, Opening.Kept _ -> Optional.empty();
             };
             return new Dark(mood, opening, torn);
         }
@@ -46,6 +46,7 @@ final class GroundDark {
         float share = dark.mood().darkness().share();
         switch (dark.opening()) {
             case Opening.Washed _ -> GroundPainter.paintWashed(g2, layout);
+            case Opening.Unwalled _ -> GroundPainter.paintUnwalled(g2, layout);
             case Opening.Torn _, Opening.Kept _ -> {
             }
         }

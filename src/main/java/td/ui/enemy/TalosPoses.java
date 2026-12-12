@@ -10,7 +10,7 @@ import td.enemy.DefinedEnemyMob;
 record TalosPoses(boolean bare, int drained) {
 
     /** How many steps the vein drains in, whole to all but empty. */
-    static final int STEPS = 4;
+    static final int STEPS = 8;
     private static final PoseNumber NUMBER = new PoseNumber(2, STEPS);
 
     static TalosPoses of(DefinedEnemyMob mob) {

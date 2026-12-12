@@ -4,71 +4,156 @@ import org.junit.jupiter.api.Test;
 import td.board.BoardMood;
 import td.damage.Damage;
 import td.effect.DazeTemplate;
+import td.effect.Effect;
 import td.effect.EffectKind;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Breach;
 import td.path.Path;
 import td.path.Vec2;
+import td.util.TickRate;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
-/**
- * A lane that turns into a straight 400 long, at whose end a wall bars a shortcut, 12.5 cells of the test board: a run
- * at it is worth 12.5 times the rule's share a cell.
- */
+/** A lane that turns into a straight from 400 to 1200 along it, with a wall at 800 barring a shortcut. */
 class WallChargeRuleTest {
 
-    private static final int SPEED = 10;
     private static final int HEALTH = 1000;
     private static final int WALL = 800;
-    private static final int OPENED_LENGTH = WALL + 100 + (2300 - 1700);
-    private static final float WORTH_A_CELL = 0.01f;
+    private static final float HIDE = 0.04f;
+    private static final float LATER_HIDE = 0.2f;
+    private static final int STOPPED = 60;
+    private static final int IMPACT = 40;
 
     private final GameWorld world = onWalledLane();
     private int time;
 
     @Test
-    void unhurtOnTheStraightItBringsTheWallDownAndWalksTheShorterWay() {
-        DefinedEnemyMob charger = this.chargerAt(500, List.of(WORTH_A_CELL));
+    void aDazeLandsNeitherWhileItWalksNorWhileItsHideHolds() {
+        DefinedEnemyMob walking = this.chargerAt(100, 1f, 0f);
+        DefinedEnemyMob charging = this.chargerAt(500, 1f, 0f);
+        this.tick(walking);
+        this.tick(charging);
 
-        int leaked = this.tickUntilGone(charger);
+        daze(walking, 10);
+        daze(charging, 10);
+
+        assertThat(walking.hasEffect(EffectKind.DAZED)).isFalse();
+        assertThat(charging.hasEffect(EffectKind.DAZED)).isFalse();
+    }
+
+    @Test
+    void aDazeOnceItsHideIsBrokenStopsTheRunAndThatWallStandsForGood() {
+        DefinedEnemyMob charger = this.chargerAt(500, 1f, 0f);
+        this.tick(charger);
+        breakHide(charger);
+        this.tick(charger);
+
+        daze(charger, 6);
+        this.tick(charger);
+
+        assertThat(charger.mechanics().find(MobWallCharge.class).orElseThrow().run()).isEmpty();
+        this.tickUntilGone(charger);
+        assertThat(this.world.level().laneAt(0).breaches()).isEmpty();
+    }
+
+    @Test
+    void stoppedItStandsTheRulesTimeWhateverItsTenacity() {
+        for (float tenacity : new float[] {0f, 100f}) {
+            DefinedEnemyMob charger = this.chargerAt(500, 1f, tenacity);
+            this.tick(charger);
+            breakHide(charger);
+            this.tick(charger);
+            daze(charger, 6);
+            this.tick(charger);
+
+            int stood = this.ticksDazed(charger);
+
+            assertThat(stood).describedAs("at tenacity %s", tenacity).isBetween(STOPPED - 1, STOPPED + 1);
+        }
+    }
+
+    @Test
+    void aChargeGrowsByItsWalkEachSecondUpToFourTimesIt() {
+        DefinedEnemyMob charger = this.chargerAt(405, 1f, 0f);
+
+        this.tick(charger);
+        float first = charger.getSpeed();
+        this.ticks(charger, 9);
+        float tenth = charger.getSpeed();
+        this.ticks(charger, 90);
+
+        assertThat(first).isCloseTo(1f + 1f / TickRate.TICKS_PER_SECOND, within(1e-4f));
+        assertThat(tenth).isCloseTo(1f + 10f / TickRate.TICKS_PER_SECOND, within(1e-4f));
+        assertThat(charger.getSpeed()).isCloseTo(4f, within(1e-4f));
+    }
+
+    @Test
+    void breakingTheHideDropsTheChargeBackToItsWalk() {
+        DefinedEnemyMob charger = this.chargerAt(405, 1f, 0f);
+        this.ticks(charger, 30);
+
+        breakHide(charger);
+        this.tick(charger);
+
+        assertThat(charger.getSpeed()).isCloseTo(1f + 1f / TickRate.TICKS_PER_SECOND, within(1e-4f));
+    }
+
+    @Test
+    void aChillChangesNothingWhileItChargesAndSlowsItAfter() {
+        DefinedEnemyMob charger = this.chargerAt(401, 1f, 0f);
+        chill(charger);
+        this.ticks(charger, 30);
+        float charging = charger.getSpeed();
+        chill(charger);
+
+        this.tickUntilPast(charger, WALL);
+        this.ticks(charger, IMPACT + 2);
+        chill(charger);
+        this.tick(charger);
+
+        assertThat(charging).isCloseTo(1f + 30f / TickRate.TICKS_PER_SECOND, within(1e-4f));
+        assertThat(charger.getSpeed()).isLessThan(1f);
+    }
+
+    @Test
+    void goingThroughBringsTheWallDownAndLeavesItDazedTheImpactTime() {
+        DefinedEnemyMob charger = this.chargerAt(500, 1f, 100f);
+
+        this.tickUntilPast(charger, WALL);
+        int stood = this.ticksDazed(charger);
 
         assertThat(this.world.level().laneAt(0).breaches()).extracting(Breach::by).containsExactly("charger");
-        assertThat(leaked).isLessThanOrEqualTo((OPENED_LENGTH - 500) / SPEED);
+        assertThat(stood).isBetween(IMPACT - 1, IMPACT + 1);
     }
 
     @Test
-    void hurtByWhatItsRunIsWorthItIsDazedAndTheWallStands() {
-        DefinedEnemyMob charger = this.chargerAt(500, List.of(WORTH_A_CELL));
-        this.tick(charger);
+    void eachRunsHideIsThePhasesShareOfItsFullHealth() {
+        DefinedEnemyMob first = this.chargerAt(500, 1f, 0f);
+        DefinedEnemyMob later = this.chargerAt(500, 1f, 0f);
+        later.doDamage(Damage.physical(points(HEALTH * 0.6f)));
+        this.tick(first);
+        this.tick(later);
 
-        charger.doDamage(Damage.physical(points(HEALTH * WORTH_A_CELL * 13)));
-        this.tick(charger);
+        first.doDamage(Damage.physical(points(HEALTH * HIDE) - 1));
+        later.doDamage(Damage.physical(points(HEALTH * LATER_HIDE) - 1));
+        boolean bothHeld = first.hasEffect(EffectKind.SHIELD) && later.hasEffect(EffectKind.SHIELD);
+        first.doDamage(Damage.physical(2));
+        later.doDamage(Damage.physical(2));
 
-        assertThat(charger.hasEffect(EffectKind.DAZED)).isTrue();
-        this.tickUntilGone(charger);
-        assertThat(this.world.level().laneAt(0).breaches()).isEmpty();
-    }
-
-    @Test
-    void aDazeOnTheStraightStaggersItAndItDoesNotChargeThatWallAgain() {
-        DefinedEnemyMob charger = this.chargerAt(500, List.of(WORTH_A_CELL));
-        this.tick(charger);
-
-        charger.applyEffect(new DazeTemplate(10).toEffect(_ -> {
-        }));
-        this.tickUntilGone(charger);
-
-        assertThat(this.world.level().laneAt(0).breaches()).isEmpty();
+        assertThat(bothHeld).isTrue();
+        assertThat(first.hasEffect(EffectKind.SHIELD)).isFalse();
+        assertThat(later.hasEffect(EffectKind.SHIELD)).isFalse();
     }
 
     @Test
     void killedOnTheStraightItLeavesTheWallStanding() {
-        DefinedEnemyMob charger = this.chargerAt(700, List.of(WORTH_A_CELL));
+        DefinedEnemyMob charger = this.chargerAt(700, 10f, 0f);
         this.tick(charger);
 
         charger.doDamage(Damage.physical(points(HEALTH * 2)));
@@ -79,36 +164,13 @@ class WallChargeRuleTest {
 
     @Test
     void aWallAlreadyDownIsNotCharged() {
-        DefinedEnemyMob charger = this.chargerAt(500, List.of(WORTH_A_CELL));
+        DefinedEnemyMob charger = this.chargerAt(500, 10f, 0f);
         LaneBreaks.open(this.world, EnemyFixtures.plainMob(this.world, 1, 0), this.world.level().laneAt(0).standing().getFirst());
 
         this.tick(charger);
 
         assertThat(charger.mechanics().find(MobWallCharge.class).orElseThrow().run()).isEmpty();
-        assertThat(charger.getSpeed()).isEqualTo(SPEED);
-    }
-
-    @Test
-    void aRunIsWorthWhatThePhaseItReachedSays() {
-        DefinedEnemyMob charger = this.chargerAt(500, List.of(WORTH_A_CELL, 1f));
-        charger.doDamage(Damage.physical(points(HEALTH * 0.6f)));
-        this.tick(charger);
-
-        charger.doDamage(Damage.physical(points(HEALTH * WORTH_A_CELL * 20)));
-        this.tickUntilGone(charger);
-
-        assertThat(this.world.level().laneAt(0).breaches()).hasSize(1);
-    }
-
-    @Test
-    void itRunsAsFastAsThePhaseItReachedSays() {
-        DefinedEnemyMob charger = this.chargerAt(500, List.of(WORTH_A_CELL, 1f));
-        charger.doDamage(Damage.physical(points(HEALTH * 0.6f)));
-
-        this.tick(charger);
-        this.tick(charger);
-
-        assertThat(charger.getSpeed()).isEqualTo(SPEED * 2f);
+        assertThat(charger.getSpeed()).isEqualTo(10f);
     }
 
     private static GameWorld onWalledLane() {
@@ -120,16 +182,31 @@ class WallChargeRuleTest {
         return world;
     }
 
-    /** One that charges, in its second phase from half its health: a run then is worth {@code worth}'s second, and faster. */
-    private DefinedEnemyMob chargerAt(double distance, List<Float> worth) {
-        EnemyDefinition definition = EnemyFixtures.simpleDefinition("charger").withHealthAndPrice(HEALTH, 0).withBaseSpeed(SPEED)
-                .withTraits(List.of(new PhasedTrait(PhaseSpan.between(0, 0), new ChargeSpeedTrait(0.6f)),
-                        new PhasedTrait(PhaseSpan.from(1), new ChargeSpeedTrait(1f))))
-                .withMechanics(List.of(new WallChargeRule(worth, 40)))
+    /** One that charges, in its second phase from half its health: its hide is then the second share. */
+    private DefinedEnemyMob chargerAt(double distance, float speed, float tenacity) {
+        EnemyDefinition definition = EnemyFixtures.simpleDefinition("charger").withHealthAndPrice(HEALTH, 0).withBaseSpeed(speed)
+                .withTenacity(tenacity)
+                .withTraits(List.of(new ChargeSpeedTrait(1f, 4f), new UnspurredImmunityTrait(EffectKind.DAZED),
+                        new ShieldedImmunityTrait(TraitTerm.UNSTOPPABLE, Set.of(EffectKind.DAZED))))
+                .withMechanics(List.of(new WallChargeRule(List.of(HIDE, LATER_HIDE), STOPPED, IMPACT)))
                 .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm()).withoutPause());
         DefinedEnemyMob charger = EnemyFixtures.liveMob(this.world, definition);
         charger.jumpToDistance(distance);
         return charger;
+    }
+
+    private static void daze(DefinedEnemyMob mob, int ticks) {
+        mob.applyEffect(new DazeTemplate(ticks).toEffect(_ -> {
+        }));
+    }
+
+    private static void chill(DefinedEnemyMob mob) {
+        mob.applyEffect(Effect.chill(0.5f, 400, _ -> {
+        }));
+    }
+
+    private static void breakHide(DefinedEnemyMob mob) {
+        mob.doDamage(Damage.physical(points(HEALTH * LATER_HIDE)));
     }
 
     private static int points(float points) {
@@ -141,10 +218,33 @@ class WallChargeRuleTest {
         mob.doTick(this.time);
     }
 
+    private void ticks(DefinedEnemyMob mob, int count) {
+        for (int i = 0; i < count; i++) {
+            this.tick(mob);
+        }
+    }
+
+    private void tickUntilPast(DefinedEnemyMob mob, double distance) {
+        int from = this.time;
+        while (mob.mechanics().find(MobWallCharge.class).orElseThrow().ended().isEmpty() && this.time - from < 2000) {
+            this.tick(mob);
+        }
+        assertThat(mob.motion().distance()).isGreaterThanOrEqualTo(distance - 1);
+    }
+
+    /** @return for how many ticks from now it stays Dazed */
+    private int ticksDazed(DefinedEnemyMob mob) {
+        int from = this.time;
+        while (mob.hasEffect(EffectKind.DAZED) && this.time - from < 2000) {
+            this.tick(mob);
+        }
+        return this.time - from;
+    }
+
     /** @return how many ticks it took to be gone, leaked or dead */
     private int tickUntilGone(DefinedEnemyMob mob) {
         int from = this.time;
-        while (!mob.isDead() && this.time - from < 2300) {
+        while (!mob.isDead() && this.time - from < 4000) {
             this.tick(mob);
         }
         return this.time - from;

@@ -30,6 +30,20 @@ class NearestWallBreakRuleTest {
     }
 
     @Test
+    void theWallFallsOnTheTickAfterTheDeathNotOnIt() {
+        DefinedEnemyMob breaker = this.breakerAt(650);
+        breaker.doTick(1);
+        breaker.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+
+        breaker.doTick(2);
+        List<Breach> onTheDeathTick = this.world.level().laneAt(0).breaches();
+        breaker.doTick(3);
+
+        assertThat(onTheDeathTick).isEmpty();
+        assertThat(this.world.level().laneAt(0).breaches()).extracting(Breach::wall).containsExactly(1);
+    }
+
+    @Test
     void killedWhereNoWallItsFallWouldShortenStandsItBringsNoneDown() {
         LaneBreaks.open(this.world, EnemyFixtures.plainMob(this.world, 1, 0), this.world.level().laneAt(0).shortcuts().getFirst());
         DefinedEnemyMob breaker = this.breakerAt(650);
