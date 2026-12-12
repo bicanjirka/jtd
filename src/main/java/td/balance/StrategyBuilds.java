@@ -54,17 +54,15 @@ final class StrategyBuilds {
                 new Strategy("dragon", with(flame, "scorcher.dragons_breath")));
     }
 
-    /** Focus (one enemy at a time), Volley (many at once) and Wither (long holds, no healing), each with its stronger Apex. */
+    /** Ruby and Shade (a rich brood of either, its ice bursting) and Wither (long holds, no healing), each with its stronger Apex. */
     private static List<Strategy> aerie() {
-        Set<String> focus = Set.of("aerie.wide_comb", "aerie.hatching", "aerie.sharp_sting", "aerie.wide_comb_2",
-                "aerie.feeding", "base.range.2", "aerie.ruby", "aerie.rich_brood", "aerie.shatter");
-        Set<String> volley = Set.of("aerie.wide_comb", "aerie.volley", "aerie.sharp_sting", "aerie.wide_comb_2",
-                "aerie.feeding", "base.range.2", "aerie.shade", "aerie.rich_brood", "aerie.shatter");
-        Set<String> wither = Set.of("aerie.deep_freeze", "aerie.wide_comb", "aerie.hatching", "aerie.sharp_sting",
+        Set<String> brood = Set.of("aerie.wide_comb", "aerie.release", "aerie.sharp_sting", "aerie.wide_comb_2",
+                "aerie.feeding", "base.range.2", "aerie.rich_brood", "aerie.shatter");
+        Set<String> wither = Set.of("aerie.deep_freeze", "aerie.wide_comb", "aerie.release", "aerie.sharp_sting",
                 "aerie.wide_comb_2", "aerie.feeding", "base.range.2", "aerie.deep_freeze_2", "aerie.shade",
                 "aerie.rich_brood", "aerie.ice_wake");
-        return List.of(new Strategy("focus", with(focus, "aerie.quick_brood")),
-                new Strategy("volley", with(volley, "aerie.quick_brood")),
+        return List.of(new Strategy("ruby", with(with(brood, "aerie.ruby"), "aerie.quick_brood")),
+                new Strategy("shade", with(with(brood, "aerie.shade"), "aerie.quick_brood")),
                 new Strategy("wither", with(wither, "aerie.sharp_sting_2")));
     }
 

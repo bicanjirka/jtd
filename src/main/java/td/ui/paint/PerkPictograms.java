@@ -211,10 +211,8 @@ final class PerkPictograms {
             Map.entry("aerie.deep_freeze", "=effect.freeze"),
             // Wide Comb
             Map.entry("aerie.wide_comb", "F M4.4 20.4V9.6C4.4 6.6 5.8 4.4 7.6 2.8C9.4 4.4 10.8 6.6 10.8 9.6V20.4Z M13.2 20.4V9.6C13.2 6.6 14.6 4.4 16.4 2.8C18.2 4.4 19.6 6.6 19.6 9.6V20.4Z ; F M4.4 20.4L2.6 22.2V17.6L4.4 15.8Z M10.8 20.4L12.6 22.2V17.6L10.8 15.8Z M19.6 20.4L21.4 22.2V17.6L19.6 15.8Z ; X M4.4 9.4H10.8 M13.2 9.4H19.6"),
-            // Volley
-            Map.entry("aerie.volley", "=tower.volley"),
-            // Hatching
-            Map.entry("aerie.hatching", "=tower.nest"),
+            // Release
+            Map.entry("aerie.release", "=tower.release"),
             // Feeding
             Map.entry("aerie.feeding", "F M5.4 20.6V10.2C5.4 7.4 6.8 5.2 8.6 3.6C10.4 5.2 11.8 7.4 11.8 10.2V20.6Z ; X M5.4 10.6H11.8 ; S M15.4 19.6A6.2 6.2 0 0 0 17.6 7.6 ; F M14.6 5.2L19.8 4.6L18.4 9.8Z"),
             // Wide Comb II

@@ -27,9 +27,7 @@ public final class AerieUpgrades {
     private static final UpgradeNode WIDE_COMB = UpgradeNode.of("aerie.wide_comb", "Wide Comb", 5)
             .withModifiers(TowerModifiers.nestCapacity(2));
 
-    private static final UpgradeNode VOLLEY = UpgradeNode.of("aerie.volley", "Volley", 10)
-            .inTier(1);
-    private static final UpgradeNode HATCHING = UpgradeNode.of("aerie.hatching", "Hatching", 10)
+    private static final UpgradeNode RELEASE = UpgradeNode.of("aerie.release", "Release", 10)
             .inTier(1);
     private static final UpgradeNode SHARP_STING = UpgradeNode.of("aerie.sharp_sting", "Sharp Sting", 10)
             .withModifiers(TowerModifiers.damage(5f))
@@ -78,17 +76,15 @@ public final class AerieUpgrades {
                     UpgradeTier.gated(200).withBonus(TowerModifiers.accuracy(100f)),
                     UpgradeTier.gated(500)),
             List.of(DEEP_FREEZE, WIDE_COMB,
-                    VOLLEY, HATCHING, SHARP_STING, WIDE_COMB_2,
+                    RELEASE, SHARP_STING, WIDE_COMB_2,
                     RUBY, SHADE, HIGH_PERCH, FEEDING,
                     ICE_WAKE, SHATTER, RICH_BROOD, DEEP_FREEZE_2, QUICK_BROOD, SHARP_STING_2),
-            List.of(UpgradeCluster.of("Release", VOLLEY, HATCHING),
-                    UpgradeCluster.of("Second missile", RUBY, SHADE),
+            List.of(UpgradeCluster.of("Second missile", RUBY, SHADE),
                     UpgradeCluster.of("Around the ice", ICE_WAKE, SHATTER),
                     UpgradeCluster.of("Apex", QUICK_BROOD, SHARP_STING_2)));
 
     public static final MechanicCatalogue<AerieMechanic> MECHANICS = MechanicCatalogue.of(
-            entry(VOLLEY.id(), () -> new ReleaseMechanic(Release.VOLLEY)),
-            entry(HATCHING.id(), () -> new ReleaseMechanic(Release.HATCHING)),
+            entry(RELEASE.id(), ReleaseMechanic::new),
             entry(FEEDING.id(), FeedingMechanic::new),
             entry(RUBY.id(), () -> new SecondMissileMechanic(MissileKind.RUBY)),
             entry(SHADE.id(), () -> new SecondMissileMechanic(MissileKind.SHADE)),

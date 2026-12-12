@@ -59,8 +59,8 @@ final class UpgradeTreePlans {
 
     private static final UpgradeTreePlan AERIE = UpgradeTreePlan.of(
             tier(row(node("aerie.deep_freeze", 1.8f), node("aerie.wide_comb", 3.2f))),
-            tier(row(node("tier.1", 0f), cluster("Release", 1.3f), node("aerie.sharp_sting", 3.5f),
-                    node("aerie.wide_comb_2", 4.6f))),
+            tier(row(node("tier.1", 0f), node("aerie.release", 1.3f), node("aerie.sharp_sting", 2.4f),
+                    node("aerie.wide_comb_2", 3.5f))),
             tier(row(node("tier.2", 0f), node("aerie.feeding", 1.3f), node("base.range.2", 2.5f),
                     node("aerie.deep_freeze_2", 3.6f), cluster("Second missile", 4.7f))),
             tier(row(node("tier.3", 0f), cluster("Around the ice", 1.5f), cluster("Apex", 3.8f),

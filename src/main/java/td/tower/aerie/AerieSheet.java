@@ -81,8 +81,8 @@ final class AerieSheet implements TowerSheetContent {
     }
 
     /**
-     * The missiles the nest holds in its places, how they fly and how far the next is toward its place; the Release the
-     * next freeze sets off; and how far the freezes are toward the next Release.
+     * The missiles the nest holds in its places, how they fly and how far the next is toward its place; a Release the
+     * next freeze sets off or that waits; and how far the freezes are toward the next Release.
      */
     @Override
     public FightReadout readout(Function<TowerStat, StatBreakdown> live) {
@@ -92,9 +92,10 @@ final class AerieSheet implements TowerSheetContent {
                 .withComing(this.brood.loadShare());
         List<TowerBuffState> states = new ArrayList<>();
         if (this.brood.releaseReady(this.spec.get())) {
-            TowerTerm release = this.spec.get().release() == Release.VOLLEY ? TowerTerm.VOLLEY : TowerTerm.HATCHING;
-            states.add(TowerBuffState.of(release, TermText.of("the next ").plus(EffectKind.FREEZE)
-                    .plus(" sets it off")));
+            TermText when = this.brood.freezes() < ReleaseMechanic.EVERY
+                    ? TermText.of("the next ").plus(EffectKind.FREEZE).plus(" sets it off")
+                    : TermText.of("it waits for an enemy in range");
+            states.add(TowerBuffState.of(TowerTerm.RELEASE, when));
         }
         return FightReadout.of(states).withProgress(this.releaseNode.get()
                 .map(node -> new NodeProgress(node.id(), this.brood.freezes(), ReleaseMechanic.EVERY)).stream()

@@ -15,8 +15,7 @@ import java.awt.Graphics2D;
 /**
  * The nest of an Aerie: one clutch of crystal eggs heaped in one bowl at the front right of its foot, the bowl in its
  * design's material. Each egg is its missile's kind; an empty place is a dark hollow; the sending egg splits and its
- * missile climbs out of it on a short wake of light. While a Release waits every egg is haloed, and while a Hatching
- * runs a crack of light crosses each. The bowl is kept as two pictures per look, tier and count, its back under the
+ * missile climbs out of it on a short wake of light. While a Release waits every egg is haloed. The bowl is kept as two pictures per look, tier and count, its back under the
  * eggs and its front rim over them; each egg is a stamp per kind, state and size.
  */
 final class NestArt {
@@ -105,12 +104,10 @@ final class NestArt {
         }
     }
 
-    /** What an egg shows: held plain, held while a Release waits or a Hatching runs, empty, or sending its missile. */
+    /** What an egg shows: held plain, held while a Release waits, empty, or sending its missile. */
     private enum Shown {
         HELD,
         READY,
-        HATCHING,
-        READY_HATCHING,
         EMPTY,
         SENDING
     }
@@ -137,13 +134,7 @@ final class NestArt {
         return switch (place.state()) {
             case EMPTY -> Shown.EMPTY;
             case SENDING -> Shown.SENDING;
-            case HELD -> {
-                boolean hatching = nest.hatching() > 0f;
-                if (nest.releaseReady()) {
-                    yield hatching ? Shown.READY_HATCHING : Shown.READY;
-                }
-                yield hatching ? Shown.HATCHING : Shown.HELD;
-            }
+            case HELD -> nest.releaseReady() ? Shown.READY : Shown.HELD;
         };
     }
 
@@ -267,13 +258,13 @@ final class NestArt {
                 w.flow(0, 0, s, 0.014, 0, 0, NestClutch.CLIMB + 0.04, 0.05, BeingPainter.mix(kind, Color.WHITE, 0.55));
                 w.halo(0, 0, NestClutch.CLIMB - 0.04, s * 2.6, kind, 0.55);
             }
-            case HELD, READY, HATCHING, READY_HATCHING -> held(w, kind, shown, s, place);
+            case HELD, READY -> held(w, kind, shown, s, place);
         }
         return w;
     }
 
     private static void held(BeingSketch w, Color kind, Shown shown, double s, int place) {
-        boolean ready = shown == Shown.READY || shown == Shown.READY_HATCHING;
+        boolean ready = shown == Shown.READY;
         Color shell = ready ? BeingPainter.mix(kind, Color.WHITE, 0.35) : kind;
         double lean = Math.toRadians(LEAN[place % LEAN.length]);
         double lx = Math.cos(lean) * s * 0.4;
@@ -281,13 +272,6 @@ final class NestArt {
         w.ball(s * 0.18, s * 0.22, s * 0.62, s * 0.98, BeingPainter.mix(shell, UNDERSIDE, 0.55));
         w.limb(-lx * 0.3, -ly * 0.3, s * 0.68, s * 0.9, lx, ly, s * 1.45, s * 0.6, shell);
         sunk(w, lx - s * 0.3, ly - s * 0.12, s * 1.5, s * 1.02, s * 0.24, BeingPainter.mix(shell, Color.WHITE, 0.8));
-        if (shown == Shown.HATCHING || shown == Shown.READY_HATCHING) {
-            double[] up = {0, 0.25, 1};
-            double t = s * 1.58;
-            w.mark(Color.WHITE, s * 0.42, up, lx - s * 0.6, ly + s * 0.05, t, lx - s * 0.2, ly - s * 0.25, t,
-                    lx + s * 0.15, ly + s * 0.2, t, lx + s * 0.6, ly - s * 0.08, t);
-            w.halo(0, 0, s * 1.2, s * 2.2, Color.WHITE, 0.45);
-        }
         if (ready) {
             w.halo(0, 0, s * 1.1, s * 2.8, kind, 0.75);
         }

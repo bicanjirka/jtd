@@ -38,35 +38,6 @@ class AerieNestTest {
     }
 
     @Test
-    void aHatchingHatchesItsFirstMissileAtOnceAndTheRestAGapApart() {
-        AerieNest nest = new AerieNest();
-        nest.hatch(2);
-
-        boolean first = nest.hatchesNow(GAP);
-        int quiet = 0;
-        while (!nest.hatchesNow(GAP)) {
-            quiet++;
-        }
-
-        assertThat(first).isTrue();
-        assertThat(quiet).isEqualTo(GAP - 1);
-        assertThat(nest.hatchesNow(GAP)).isFalse();
-    }
-
-    @Test
-    void aHatchedMissileLeavesFirstAndTakesNoneOfTheRoom() {
-        AerieNest nest = new AerieNest();
-        nest.load(MissileKind.FROST);
-        nest.loadHatched(MissileKind.RUBY);
-
-        boolean room = nest.hasRoom(2);
-        MissileKind first = nest.launch(GAP);
-
-        assertThat(room).isTrue();
-        assertThat(first).isEqualTo(MissileKind.RUBY);
-    }
-
-    @Test
     void itLetsGoTheMissilesOfAKindItNoLongerHolds() {
         AerieNest nest = new AerieNest();
         nest.load(MissileKind.FROST);

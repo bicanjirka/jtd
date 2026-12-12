@@ -99,7 +99,7 @@ final class AerieEffectFrameBuilder {
         NestEgg[] eggs = placesOf(places, aerie.nestMissiles(), sending);
         float x = tower.getX();
         float y = tower.getY();
-        this.frame.add(new NestDraw(look, tier, x, y, List.of(eggs), aerie.releaseReady(), aerie.hatching() ? 1f : 0f));
+        this.frame.add(new NestDraw(look, tier, x, y, List.of(eggs), aerie.releaseReady()));
         NestClutch clutch = NestClutch.of(look, tier, places);
         NestClutch.Egg leaving = clutch.eggs().get(leavingRank(eggs));
         this.nestLaunches.put(new Vec2(x, y), new Vec2(x + leaving.x() * this.scale,

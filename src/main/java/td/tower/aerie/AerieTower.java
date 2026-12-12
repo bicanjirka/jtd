@@ -157,7 +157,7 @@ public final class AerieTower implements TowerKind {
         this.ice.settle(spec);
         this.brood.keepOnly(spec);
         List<EnemyMob> inReach = spec.reach().matching(this.enemies);
-        if (this.brood.takeReleaseDue()) {
+        if (!inReach.isEmpty() && this.brood.takeReleaseDue()) {
             this.release(spec, inReach);
         }
         this.brood.load(spec);
@@ -179,26 +179,19 @@ public final class AerieTower implements TowerKind {
     }
 
     /**
-     * As many missiles as the nest holds: a Volley's at once, one at each enemy in reach, soonest out first, and round
-     * again while missiles are left; a Hatching's on top of the nest.
+     * As many missiles as the nest holds, at once and round the whole ring: one at each enemy in {@code inReach}, which
+     * holds one at least, soonest out first, and round again while missiles are left.
      */
     private void release(AerieSpec spec, List<EnemyMob> inReach) {
         int missiles = this.brood.capacity();
-        switch (spec.release()) {
-            case NONE -> {
+        List<EnemyMob> left = new ArrayList<>();
+        for (int i = 0; i < missiles; i++) {
+            if (left.isEmpty()) {
+                left.addAll(inReach);
             }
-            case VOLLEY -> {
-                List<EnemyMob> left = new ArrayList<>();
-                for (int i = 0; i < missiles && !inReach.isEmpty(); i++) {
-                    if (left.isEmpty()) {
-                        left.addAll(inReach);
-                    }
-                    EnemyMob target = SOONEST_OUT.selectFrom(left).orElseThrow();
-                    left.remove(target);
-                    this.launch(this.brood.next(spec), target, this.brood.ringRadians() + 2 * Math.PI * i / missiles);
-                }
-            }
-            case HATCHING -> this.brood.hatch(missiles);
+            EnemyMob target = SOONEST_OUT.selectFrom(left).orElseThrow();
+            left.remove(target);
+            this.launch(this.brood.next(spec), target, this.brood.ringRadians() + 2 * Math.PI * i / missiles);
         }
     }
 
@@ -235,12 +228,12 @@ public final class AerieTower implements TowerKind {
         return this.ice.shatterMarks();
     }
 
-    /** Whether the next freeze it lands sets off a Release. */
+    /** Whether a Release waits for an enemy in reach, or the next freeze it lands sets one off. */
     public boolean releaseReady() {
         return this.brood.releaseReady(this.spec());
     }
 
-    /** How many missiles its own nest holds when full, hatched ones apart. */
+    /** How many missiles its nest holds when full. */
     public int nestPlaces() {
         return this.brood.capacity();
     }
@@ -255,11 +248,6 @@ public final class AerieTower implements TowerKind {
         return this.launchedKind;
     }
 
-    /** Whether a Hatching still has missiles to hatch. */
-    public boolean hatching() {
-        return this.brood.hatching();
-    }
-
     /** The freezes it counted toward its next Release. */
     public int freezesTowardRelease() {
         return this.brood.freezes();
@@ -267,7 +255,7 @@ public final class AerieTower implements TowerKind {
 
     /** How many freezes set off a Release; none while it owns no Release. */
     public int releaseNeeds() {
-        return this.spec().release() == Release.NONE ? 0 : ReleaseMechanic.EVERY;
+        return this.spec().releases() ? ReleaseMechanic.EVERY : 0;
     }
 
     /** The second kind of missile its nest draws, its identity, once it took one. */

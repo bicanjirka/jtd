@@ -7,31 +7,25 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * The missiles the Aerie holds ready, each of its kind, in the order they leave; how long until the next may
- * launch; and the missiles a Hatching still has to hatch. A hatched missile is held on top of the nest's own: it
- * leaves first and takes none of the room the nest loads into.
+ * The missiles the Aerie holds ready, each of its kind, in the order they leave, and how long until the next may
+ * launch.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class AerieNest {
 
-    private final List<MissileKind> hatched = new ArrayList<>();
     private final List<MissileKind> own = new ArrayList<>();
     private int gapLeft;
-    private int hatchLeft;
-    private int hatchWait;
 
     /** The missiles it holds, the next to leave first. */
     public List<MissileKind> missiles() {
-        List<MissileKind> all = new ArrayList<>(this.hatched);
-        all.addAll(this.own);
-        return List.copyOf(all);
+        return List.copyOf(this.own);
     }
 
     public int stored() {
-        return this.hatched.size() + this.own.size();
+        return this.own.size();
     }
 
-    /** Whether its own missiles, hatched ones apart, fill fewer than {@code capacity}. */
+    /** Whether its missiles fill fewer than {@code capacity}. */
     public boolean hasRoom(int capacity) {
         return this.own.size() < capacity;
     }
@@ -41,14 +35,8 @@ final class AerieNest {
         this.own.add(kind);
     }
 
-    /** Takes in one hatched missile of {@code kind}, behind the hatched ones before it. */
-    public void loadHatched(MissileKind kind) {
-        this.hatched.add(kind);
-    }
-
     /** Lets go every missile of a kind {@code owned} no longer holds. */
     public void keepOnly(Predicate<MissileKind> owned) {
-        this.hatched.removeIf(owned.negate());
         this.own.removeIf(owned.negate());
     }
 
@@ -66,30 +54,6 @@ final class AerieNest {
     /** Takes the front missile out to launch, and starts a wait of {@code gapTicks} before the next. */
     public MissileKind launch(int gapTicks) {
         this.gapLeft = gapTicks;
-        return this.hatched.isEmpty() ? this.own.removeFirst() : this.hatched.removeFirst();
-    }
-
-    /** {@code count} more missiles to hatch, the first at once. */
-    public void hatch(int count) {
-        this.hatchLeft += count;
-    }
-
-    /** Whether missiles are left to hatch. */
-    public boolean hatching() {
-        return this.hatchLeft > 0;
-    }
-
-    /** Whether a missile hatches this tick, one every {@code gapTicks} while any are left to hatch. */
-    public boolean hatchesNow(int gapTicks) {
-        if (this.hatchLeft == 0) {
-            return false;
-        }
-        if (this.hatchWait > 0) {
-            this.hatchWait--;
-            return false;
-        }
-        this.hatchLeft--;
-        this.hatchWait = gapTicks - 1;
-        return true;
+        return this.own.removeFirst();
     }
 }

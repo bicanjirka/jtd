@@ -8,8 +8,8 @@ import td.util.ThreadConfined;
 import java.util.List;
 
 /**
- * The missiles the Aerie makes and holds ready over a fight, and the freezes it counts toward its next Release. What it
- * holds is fight state, which {@link #endFight} replaces whole and fills, as waiting with nothing in reach would.
+ * The missiles the Aerie makes and holds ready over a fight, and the freezes it counts toward its next Release, which
+ * waits once they are all in until it is taken. What it holds is fight state, which {@link #endFight} replaces whole and fills, as waiting with nothing in reach would.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class AerieBrood {
@@ -27,7 +27,7 @@ final class AerieBrood {
         this.brood = new Brood(coolDownMax);
     }
 
-    /** How many missiles its own nest holds, hatched ones apart. */
+    /** How many missiles its nest holds. */
     int capacity() {
         return Math.round(this.published.stats().value(TowerStat.NEST_CAPACITY));
     }
@@ -37,19 +37,22 @@ final class AerieBrood {
         this.brood.nest.keepOnly(spec.brood()::owns);
     }
 
-    /** Whether a Release fell due since its last tick; asking takes it. */
+    /** Whether a Release is due; taking it starts the count toward the next at none. */
     boolean takeReleaseDue() {
-        boolean due = this.brood.releaseDue;
-        this.brood.releaseDue = false;
+        boolean due = this.releaseDue();
+        if (due) {
+            this.brood.freezes = 0;
+        }
         return due;
     }
 
-    /** This tick's hatch and load, as they fall due, and one tick closer to the next launch. */
+    private boolean releaseDue() {
+        return this.brood.freezes >= ReleaseMechanic.EVERY;
+    }
+
+    /** This tick's load, as it falls due, and one tick closer to the next launch. */
     void load(AerieSpec spec) {
         Brood now = this.brood;
-        if (now.nest.hatchesNow(ReleaseMechanic.HATCH_GAP_TICKS)) {
-            now.nest.loadHatched(this.next(spec));
-        }
         if (now.clock.isReady() && now.nest.hasRoom(this.capacity())) {
             now.nest.load(this.next(spec));
             now.clock.spend();
@@ -82,33 +85,25 @@ final class AerieBrood {
         return spec.brood().kindOf(++this.brood.made);
     }
 
-    /** {@code count} more missiles to hatch, the first at once. */
-    void hatch(int count) {
-        this.brood.nest.hatch(count);
-    }
-
-    /** A freeze it landed: one more toward the next Release, and with Feeding a load that comes sooner. */
+    /**
+     * A freeze it landed: one more toward the next Release, none while a Release waits, and with Feeding a load that
+     * comes sooner.
+     */
     void countFreeze(AerieSpec spec) {
-        if (spec.release() != Release.NONE && ++this.brood.freezes >= ReleaseMechanic.EVERY) {
-            this.brood.freezes = 0;
-            this.brood.releaseDue = true;
+        if (spec.releases() && !this.releaseDue()) {
+            this.brood.freezes++;
         }
         if (spec.feeds()) {
             this.brood.clock.hasten(FeedingMechanic.feedFor(this.published.stats().attackRate()));
         }
     }
 
-    /** Whether the next freeze it lands sets off {@code spec}'s Release. */
+    /** Whether {@code spec}'s Release waits for an enemy in reach, or the next freeze it lands sets it off. */
     boolean releaseReady(AerieSpec spec) {
-        return spec.release() != Release.NONE && this.brood.freezes == ReleaseMechanic.EVERY - 1;
+        return spec.releases() && this.brood.freezes >= ReleaseMechanic.EVERY - 1;
     }
 
-    /** Whether a Hatching still has missiles to hatch. */
-    boolean hatching() {
-        return this.brood.nest.hatching();
-    }
-
-    /** Freezes toward the next Release. */
+    /** Freezes toward the next Release, all it needs while one waits. */
     int freezes() {
         return this.brood.freezes;
     }
@@ -150,9 +145,8 @@ final class AerieBrood {
         private final FireClock clock;
         /** The missiles it made this wave, which sets the kind of the next. */
         private int made;
-        /** Freezes toward the next Release. */
+        /** Freezes toward the next Release, all it needs while one waits. */
         private int freezes;
-        private boolean releaseDue;
         private double ringRadians;
 
         Brood(int coolDownMax) {

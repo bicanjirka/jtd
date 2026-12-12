@@ -21,7 +21,6 @@ import td.tower.aerie.AerieTower;
 import td.tower.aerie.FeedingMechanic;
 import td.tower.aerie.IceWakeMechanic;
 import td.tower.aerie.MissileKind;
-import td.tower.aerie.Release;
 import td.tower.aerie.ReleaseMechanic;
 import td.tower.aerie.SecondMissileMechanic;
 import td.tower.aerie.ShatterMechanic;
@@ -50,8 +49,7 @@ class AerieTowerTest {
 
     private static final UpgradeNode WIDER_NEST = UpgradeNode.of("test.wider_nest", "Wider Nest", 1)
             .withModifiers(TowerModifiers.nestCapacity(2));
-    private static final UpgradeNode VOLLEY = UpgradeNode.of("test.volley", "Volley", 1);
-    private static final UpgradeNode HATCHING = UpgradeNode.of("test.hatching", "Hatching", 1);
+    private static final UpgradeNode RELEASE = UpgradeNode.of("test.release", "Release", 1);
     private static final UpgradeNode FEEDING = UpgradeNode.of("test.feeding", "Feeding", 1);
     private static final UpgradeNode RUBY = UpgradeNode.of("test.ruby", "Ruby", 1)
             .withModifiers(TowerModifiers.secondMissileDamage(20f));
@@ -61,8 +59,7 @@ class AerieTowerTest {
     private static final UpgradeNode SHATTER = UpgradeNode.of("test.shatter", "Shatter", 1)
             .withModifiers(TowerModifiers.shatterDamage(8f));
     private static final MechanicCatalogue<AerieMechanic> MECHANICS = MechanicCatalogue.of(
-            entry(VOLLEY.id(), () -> new ReleaseMechanic(Release.VOLLEY)),
-            entry(HATCHING.id(), () -> new ReleaseMechanic(Release.HATCHING)),
+            entry(RELEASE.id(), ReleaseMechanic::new),
             entry(FEEDING.id(), FeedingMechanic::new),
             entry(RUBY.id(), () -> new SecondMissileMechanic(MissileKind.RUBY)),
             entry(SHADE.id(), () -> new SecondMissileMechanic(MissileKind.SHADE)),
@@ -319,19 +316,19 @@ class AerieTowerTest {
 
     @Test
     void theFreezeBeforeAReleaseShowsAsABuffAndTheCountAsTheNodesProgress() {
-        ComposedTower<AerieTower> tower = this.towerWith(VOLLEY);
+        ComposedTower<AerieTower> tower = this.towerWith(RELEASE);
 
         this.landFreezes(tower, ReleaseMechanic.EVERY - 1);
 
         assertThat(tower.kind().releaseReady()).isTrue();
-        assertThat(tower.liveReadout().conditions()).extracting(TowerBuffState::term).contains(TowerTerm.VOLLEY);
-        assertThat(tower.liveReadout().progress()).contains(new NodeProgress(VOLLEY.id(),
+        assertThat(tower.liveReadout().conditions()).extracting(TowerBuffState::term).contains(TowerTerm.RELEASE);
+        assertThat(tower.liveReadout().progress()).contains(new NodeProgress(RELEASE.id(),
                 ReleaseMechanic.EVERY - 1, ReleaseMechanic.EVERY));
     }
 
     @Test
     void aWaveStartsTheReleaseCountAtNone() {
-        ComposedTower<AerieTower> tower = this.towerWith(VOLLEY);
+        ComposedTower<AerieTower> tower = this.towerWith(RELEASE);
         this.landFreezes(tower, ReleaseMechanic.EVERY - 1);
 
         tower.readyForWave();
@@ -340,8 +337,8 @@ class AerieTowerTest {
     }
 
     @Test
-    void aVolleySendsAsManyMissilesAsTheNestHoldsAtOnceEachAtADifferentEnemySoonestOutFirst() {
-        ComposedTower<AerieTower> tower = this.towerWith(VOLLEY);
+    void aReleaseSendsAsManyMissilesAsTheNestHoldsAtOnceEachAtADifferentEnemySoonestOutFirst() {
+        ComposedTower<AerieTower> tower = this.towerWith(RELEASE);
         int size = Math.round(tower.parts().published().stats().value(TowerStat.NEST_CAPACITY));
         this.landFreezes(tower, ReleaseMechanic.EVERY);
         FakeEnemyMob[] crowd = new FakeEnemyMob[size + 1];
@@ -363,8 +360,8 @@ class AerieTowerTest {
     }
 
     @Test
-    void aVolleyWithFewerEnemiesThanMissilesGoesRoundThemAgainSoALoneOneTakesEveryMissile() {
-        ComposedTower<AerieTower> tower = this.towerWith(VOLLEY);
+    void aReleaseWithFewerEnemiesThanMissilesGoesRoundThemAgainSoALoneOneTakesEveryMissile() {
+        ComposedTower<AerieTower> tower = this.towerWith(RELEASE);
         int size = Math.round(tower.parts().published().stats().value(TowerStat.NEST_CAPACITY));
         this.landFreezes(tower, ReleaseMechanic.EVERY);
         FakeEnemyMob lone = this.enemyAt(tower, OUT, 0);
@@ -377,17 +374,27 @@ class AerieTowerTest {
     }
 
     @Test
-    void aHatchingHatchesAsManyMissilesAsTheNestHoldsOnTopOfTheNestWhichKeepsLoading() {
-        ComposedTower<AerieTower> tower = this.towerWith(HATCHING);
+    void aReleaseDueWithNoEnemyInRangeWaitsFullyCountedAndGoesOffAtTheFirstEnemyInRange() {
+        ComposedTower<AerieTower> tower = this.towerWith(RELEASE);
         int size = Math.round(tower.parts().published().stats().value(TowerStat.NEST_CAPACITY));
         this.landFreezes(tower, ReleaseMechanic.EVERY);
         this.enemies();
-
-        for (int i = 0; i < 400; i++) {
+        for (int i = 0; i < 100; i++) {
             tower.doTick(this.tick++);
         }
+        int launchedWhileEmpty = this.context.projectiles().getProjectiles().size();
+        boolean readyWhileEmpty = tower.kind().releaseReady();
+        List<NodeProgress> progressWhileEmpty = tower.liveReadout().progress();
 
-        assertThat(tower.kind().nestMissiles()).hasSize(2 * size);
+        this.enemies(this.enemyAt(tower, OUT, 0));
+        tower.doTick(this.tick++);
+
+        assertThat(launchedWhileEmpty).isZero();
+        assertThat(readyWhileEmpty).isTrue();
+        assertThat(progressWhileEmpty).contains(new NodeProgress(RELEASE.id(), ReleaseMechanic.EVERY,
+                ReleaseMechanic.EVERY));
+        assertThat(this.context.projectiles().getProjectiles()).hasSizeGreaterThanOrEqualTo(size);
+        assertThat(tower.kind().freezesTowardRelease()).isZero();
     }
 
     /**

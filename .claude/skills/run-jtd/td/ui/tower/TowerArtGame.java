@@ -42,7 +42,7 @@ public final class TowerArtGame {
     public static void paintNest(Graphics2D g, TowerLook look, int tier, int count, String kind, boolean bright) {
         PICTURES.paint(() -> NestArt.paint(g, new td.ui.render.NestDraw(look, tier, 0f, 0f,
                 java.util.Collections.nCopies(count, new td.ui.render.NestEgg(missile(kind),
-                        td.ui.render.NestEgg.State.HELD, 0f)), bright, 0f), 1, SceneLight.none()));
+                        td.ui.render.NestEgg.State.HELD, 0f)), bright), 1, SceneLight.none()));
     }
 
     /**
