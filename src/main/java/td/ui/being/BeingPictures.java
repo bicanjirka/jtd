@@ -10,6 +10,7 @@ import td.ui.paint.SceneLight;
 import td.util.ThreadConfined;
 
 import java.awt.AlphaComposite;
+import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Shape;
@@ -241,7 +242,7 @@ public final class BeingPictures {
      */
     private Optional<Picture> waiting(PictureKey key, float device) {
         return switch (key.coat()) {
-            case Halo _, Lit _ -> Optional.empty();
+            case Halo _, Lit _, Flat _ -> Optional.empty();
             case Skin _ -> Optional.of(this.drawn(key, device));
             case Rimmed _, Heat _ -> {
                 PictureKey plain = key.coated(Skin.SOLID);
@@ -270,7 +271,7 @@ public final class BeingPictures {
     private PictureShelf<PictureKey> shelfOf(Coat coat) {
         return switch (coat) {
             case Skin _ -> this.bodies;
-            case Halo _, Rimmed _, Heat _, Lit _ -> this.coats;
+            case Halo _, Rimmed _, Heat _, Lit _, Flat _ -> this.coats;
         };
     }
 
@@ -284,6 +285,8 @@ public final class BeingPictures {
         Picture drawn = switch (key.coat()) {
             case Lit lit -> PicturePainter.lit(this.outline(key.art(), key.scaleSteps(), key.facing(), key.facings()),
                     lit, keptScale(key.scaleSteps()), device);
+            case Flat flat -> PicturePainter.flat(this.outline(key.art(), key.scaleSteps(), key.facing(), key.facings()),
+                    new Color(flat.rgb()), device);
             case Skin _, Halo _, Rimmed _, Heat _ -> PicturePainter.painted(art.being(), key, device, art.seed());
         };
         long took = System.nanoTime() - start;

@@ -219,11 +219,12 @@ of its own:
 - **Phases:** it may fight in several. A row of dots past its health bar counts them, filled for those it has come to
   and hollow for those ahead, whatever begins them. Gold notches on its health bar mark the health at which the ones ahead begin, and
   healing undoes none; a gold lock marks one no heal takes it back past. Each phase may darken the board's ground, whose
-  light returns when the boss falls.
+  light returns when the boss falls. What it does only in some of its phases it never does in another: a cast it was
+  winding up as such a phase ended is lost.
 - **The standstill:** as its last phase begins the game stands still for 2.4 seconds, or once it is out of the ice if it
   is frozen then; the phases before begin while the game plays on. A fight may stand still at another phase instead, and
-  once more, for 3.6 seconds, as it ends. A fight may also stand still, briefly, for something its boss does; time
-  turned back on its own never stands it still.
+  once more, for 3.6 seconds, as it ends. A fight may also stand still, briefly, for something its boss does, as every
+  time it turns time back.
 - **Time turned back:** every enemy on the board but another boss goes back to the health it had and to where it stood
   a few seconds before, held to the stretch of its lane it is on, so never off the board; the caster goes back only to
   its health and walks on from where it is. Those killed since stand again where they stood, with the health they had, keeping their rank and affixes. Those that stand again pay nothing
@@ -232,10 +233,13 @@ of its own:
   not turned back; shots in flight fly on, homing ones after their mob where it now stands. A heal block keeps an
   enemy's health from coming back, Backlash turns it into damage; its steps come back all the same. A far turn, as a
   boss comes to its stand or reaches a phase, turns the board back fifteen seconds while the game stands still: nothing
-  breaks it, and daylight does not keep it to its caster.
-- **A stand:** a boss may walk on, as a phase begins, to the next of the places marked along its lane, and stand there,
-  whatever holds it, until its next phase; until it has stood, its health stops short of that phase's end. What comes
-  with the stand, a horde, comes whatever holds or silences it.
+  breaks it, and daylight does not keep it to its caster. The game stands still while any turn of time runs, and on
+  the tick time turns nothing else is cast and nothing is born: what another enemy would cast, call or bring in then
+  waits a tick.
+- **A stand:** a boss may wind itself forward, as a phase begins, to the next of the places marked along its lane, and
+  stand there at once, free of whatever stopped it, until its next phase; until it has stood, its health stops short
+  of that phase's end. What comes with the stand, a horde, comes from the tick after it stands, whatever holds or
+  silences it, waits while its boss winds up a turn of time, and as the stand ends pours out the wave then due once more.
 - **The lanes turned over:** every lane runs from its exit to its entrance over the same ground, until the next round
   is sent, though the boss that turned them falls first. Every enemy on the board but a boss turns about where it stands and walks
   back the way it came, to leak where it came in; one within three cells of where it came in walks out there, which costs
@@ -296,7 +300,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Daze | Control | Debuff | Stops it, keeps its abilities from firing and breaks what it is casting, like Freeze; it can't dodge: its Agility counts as none unless it is lower still. |
 | Doom | Hex | Debuff | When it ends, it takes a share of all the damage it took while it lasted, as shadow damage. |
 | Blight | Hex | Debuff | It has Poison for as long as this lasts, and a slow that grows to its strongest as it ends. |
-| Backlash | Hex | Debuff | Its Regeneration deals it damage instead of restoring health, and a Heal or a Shield strikes it at once with all it would give instead (a Heal it already had too); a renewed Heal strikes only what it adds. |
+| Backlash | Hex | Debuff | Its Regeneration deals it damage instead of restoring health, and a Heal or a Shield strikes it at once with all it would give instead (a Heal it already had too); a renewed Heal strikes only what it adds. On a Boss a Shield strikes for at most 3% of its full health, and its own healing and Regeneration are left alone. |
 | Silence | Control | Debuff | Its abilities don't fire and what it is casting breaks; abilities on death and auras still do. |
 | Anchor | Control | Debuff | Holds Move speed to at most 75% of its base, whatever raises it, and it comes back over its last 0.5 s. |
 | Unravel | Weakness | Debuff | Each stack: Magic resist -5, up to 20 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |

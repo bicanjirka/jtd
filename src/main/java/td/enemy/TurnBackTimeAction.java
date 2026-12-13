@@ -21,7 +21,7 @@ public record TurnBackTimeAction(int windowTicks, BoardTarget target, Optional<P
         }
     }
 
-    /** {@code windowTicks} back, in play; in a Beacon's daylight only its caster. */
+    /** {@code windowTicks} back, in play unless {@link #stillFor} says otherwise; in a Beacon's daylight only its caster. */
     public static TurnBackTimeAction regular(int windowTicks) {
         return new TurnBackTimeAction(windowTicks, BoardTarget.unlessInDaylight(), Optional.empty());
     }
@@ -29,6 +29,11 @@ public record TurnBackTimeAction(int windowTicks, BoardTarget target, Optional<P
     /** {@code windowTicks} back, daylight or not, the game standing still for {@code occasion} as it turns. */
     public static TurnBackTimeAction ofTheHour(int windowTicks, PhaseTurn.Occasion occasion) {
         return new TurnBackTimeAction(windowTicks, BoardTarget.always(), Optional.of(occasion));
+    }
+
+    /** This turn, the game standing still for {@code occasion} as it turns. */
+    public TurnBackTimeAction stillFor(PhaseTurn.Occasion occasion) {
+        return new TurnBackTimeAction(this.windowTicks, this.target, Optional.of(occasion));
     }
 
     /** Every enemy but {@code caster} this takes back if {@code caster} casts it now. */

@@ -89,7 +89,7 @@ final class BronzeBeings {
     /**
      * The bronze guardian: a tall giant in a crested helm, two pale eyes in its visor, and the one red vein of ichor
      * running from its neck down to its ankle. In its shell it is polished bright; bare, it is dull and dark, the vein
-     * glows the brighter and the nail at its ankle is a white-hot point. Hits drain the vein from the neck down. It sways
+     * glows the brighter and the nail at its ankle glints. Hits drain the vein from the neck down. It sways
      * as it strides. As it casts its shield anew it raises its arms and the vein flares; it dies at once, for its fall
      * is drawn lying on the floor.
      */
@@ -145,7 +145,7 @@ final class BronzeBeings {
         int bead = lit.length - 3;
         b.lamp(lit[bead], lit[bead + 1], lit[bead + 2], 0.07, BeingPainter.mix(eyes, ichor, plated));
         if (worn.bare()) {
-            b.lamp(0.3, 0.33, 0.36, 0.07, NAIL).halo(0.3, 0.33, 0.36, 0.4, NAIL, 0.7);
+            b.lamp(0.3, 0.33, 0.36, 0.07, NAIL);
         }
         return b.shadow(1.1).done();
     }

@@ -32,7 +32,8 @@ public enum TraitTerm implements Term {
     BEATEN_TRACK("Beaten Track", "runs faster where it ran free on the lap before"),
     CRUST("Crust", "a crust of rock that cold opens"),
     FRENZY("Frenzy", "runs out of its last seal faster and barer than it went in"),
-    STASIS("Stasis", "takes less damage, from hits and over time alike, from the walk on to its stand until it walks again"),
+    STASIS("Stasis", "held out of time while it stands: takes less damage, from hits and over time alike, and its armor and"
+            + " magic resist rise"),
     AMBER_SHELL("Amber Shell", "while its seal's shell is whole, only part of each hit gets through"),
     IN_STEP("In Step", "those it calls catch up with it, then walk behind it at its pace");
 

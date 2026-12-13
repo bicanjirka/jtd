@@ -21,7 +21,8 @@ record MobTick(DefinedEnemyMob mob, GameWorld world) {
         // doDamage() has no game time, and a hit can land in another phase of the same tick.
         this.mob.moments().capturePending(gameTime);
         if (this.mob.life().isWaiting()) {
-            if (this.mob.life().countDown()) {
+            // A body of the round's script is born no sooner than the tick after time turned.
+            if (!this.world.enemies().isTimeTurning(gameTime) && this.mob.life().countDown()) {
                 this.run(gameTime);
             }
         } else if (this.mob.isDead()) {
@@ -40,6 +41,7 @@ record MobTick(DefinedEnemyMob mob, GameWorld world) {
             this.mob.abilities().evaluateDeath(this.mob, this.world, gameTime);
             this.mob.trace().end(this.mob.fate() == EnemyInspection.Fate.LEAKED ? "leaked" : "killed");
         } else {
+            this.mob.abilities().releaseHeldBack(this.mob, this.world, gameTime);
             this.mob.mechanics().lies(this.mob, this.world, gameTime);
         }
     }

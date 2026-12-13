@@ -95,10 +95,17 @@ final class BossFrameBuilder {
         return mob.appearance().phase().isUnborn() || ThrownTails.isHeld(mob, gameTime) || HauntingFrameBuilder.hasYetToRise(mob, gameTime);
     }
 
-    /** How far aside of where it stands {@code mob} is, as it flies there off another body; none once it has landed. */
+    /**
+     * How far aside of where it stands {@code mob} is, as it flies there off another body, or as a boss is drawn on its way
+     * somewhere through a standstill; none once it has landed.
+     */
     static Optional<Vec2> flight(DefinedEnemyMob mob, float x, float y, int gameTime, float into) {
         Optional<Vec2> thrown = ThrownTails.flight(mob, x, y, gameTime, into);
-        return thrown.isPresent() ? thrown : SplitBodies.flight(mob, x, y, gameTime, into);
+        if (thrown.isPresent()) {
+            return thrown;
+        }
+        Optional<Vec2> split = SplitBodies.flight(mob, x, y, gameTime, into);
+        return split.isPresent() || !mob.appearance().phase().isFight() ? split : KeeperFrameBuilder.flight(mob, x, y);
     }
 
     /** How far aside a boss {@code scale} big shakes at {@code seconds}, harder and harder until it breaks into its phase. */

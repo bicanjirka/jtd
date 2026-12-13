@@ -48,6 +48,21 @@ class TurnBackTimeTest {
     }
 
     @Test
+    void whatAnotherEnemyCallsOnTheTickTimeTurnsIsBornTheTickAfter() {
+        this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("sign").withBaseSpeed(0f));
+        this.keeper();
+        DefinedEnemyMob caller = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("caller").withAbilities(List.of(
+                new Ability(AbilityTerm.GUARD, new PeriodicTrigger(TURN), new SpawnEnemiesAction("sign", 1, false)))));
+        EnemyFixtures.tickEnemies(this.world, 1, TURN);
+        int asTimeTurned = this.world.enemies().calledBy(caller.id()).called();
+
+        EnemyFixtures.tickEnemies(this.world, TURN + 1, TURN + 1);
+
+        assertThat(asTimeTurned).isZero();
+        assertThat(this.world.enemies().calledBy(caller.id()).called()).isEqualTo(1);
+    }
+
+    @Test
     void everyEnemyButTheCasterStandsWhereItStoodAsTheWindowBegan() {
         DefinedEnemyMob walker = this.walker();
         DefinedEnemyMob keeper = this.keeper();

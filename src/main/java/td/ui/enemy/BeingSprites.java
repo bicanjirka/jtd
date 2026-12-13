@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import td.ui.being.Being;
 import td.ui.being.BeingPictures;
+import td.ui.being.Flat;
 import td.ui.being.Halo;
 import td.ui.being.Heat;
 import td.ui.being.Lit;
@@ -124,6 +125,12 @@ final class BeingSprites {
     static void paintHalo(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, Color color, float reach, float alpha) {
         int art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
         pictures().paint(g2, art, placement(body), Halo.of(color, reach), SceneLight.none(), alpha);
+    }
+
+    /** {@code body}'s outline in one flat {@code color}, {@code alpha} opaque, as it is drawn now. */
+    static void paintFlat(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, Color color, float alpha) {
+        int art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
+        pictures().paint(g2, art, placement(body), Flat.of(color), SceneLight.none(), alpha);
     }
 
     /**

@@ -30,9 +30,6 @@ import java.util.Set;
  */
 final class EffectAdmission {
 
-    /** The most of a Boss's full health that a Backlash strikes it for in place of one shield. */
-    private static final float BOSS_SHIELD_STRIKE_SHARE = 0.05f;
-
     private final boolean boss;
     private final Map<ImmunityScope, Set<EffectKind>> immunities = new LinkedHashMap<>();
     // Only the ground kinds some trait keeps from reaching in full.
@@ -160,7 +157,7 @@ final class EffectAdmission {
     /** The magic a shield turned under Backlash strikes a mob of {@code fullHealth} for: its authored pool. */
     int shieldStrike(Effect shield, int fullHealth) {
         int pool = Math.round(shield.shieldRemaining());
-        return this.boss ? Math.min(pool, Math.round(fullHealth * BOSS_SHIELD_STRIKE_SHARE)) : pool;
+        return this.boss ? Math.min(pool, Math.round(fullHealth * EffectKind.BOSS_SHIELD_STRIKE_SHARE)) : pool;
     }
 
     boolean keepsOut(EffectKind kind) {

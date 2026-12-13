@@ -11,10 +11,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Has its mob walk on, as phase {@code inPhase} of its fight begins, to the first of {@code places} still ahead of it
- * on its lane, and stand there until a later phase begins; with none ahead it stands at once where it is. Until it has
- * stood, its health goes no lower than just above {@code floorShare} of its full health, so the phase that health
- * begins cannot come before it stands.
+ * Has its mob wind itself forward, as phase {@code inPhase} of its fight begins, to the first of {@code places} still
+ * ahead of it on its lane, and stand there at once, free of whatever stopped it, until a later phase begins; with none
+ * ahead it stands where it is. Until it has stood, its health goes no lower than just above {@code floorShare} of its
+ * full health, so the phase that health begins cannot come before it stands.
  *
  * @param places cells on or beside its lane
  */
@@ -38,8 +38,8 @@ public record StandRule(int inPhase, List<Point> places, float floorShare) imple
     @Override
     public Optional<AbilityEntry> entry() {
         return Optional.of(new AbilityEntry(AbilityTerm.STAND, TermText.of("as phase " + (this.inPhase + 1)
-                + " of its fight begins, walks on to the next of " + this.places.size() + " places along its lane and"
-                + " stands there, whatever holds it, until phase " + (this.inPhase + 2) + "; until it has stood, its health goes no"
+                + " of its fight begins, winds itself forward to the next of " + this.places.size() + " places along its lane and"
+                + " stands there at once, whatever holds it, until phase " + (this.inPhase + 2) + "; until it has stood, its health goes no"
                 + " lower than " + TermNumbers.percent(this.floorShare))));
     }
 

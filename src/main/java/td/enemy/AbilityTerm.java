@@ -84,7 +84,7 @@ public enum AbilityTerm implements Term {
     OVERGROWTH("Overgrowth", "heals for a while where it comes down"),
     MARCH("The March", "calls the host's whole march after it, one walker behind another, until it falls"),
     LAST_MILE("The Last Mile", "drives itself and all who walk with it into a run, until it falls"),
-    BEREFT("Bereft", "as it falls, all it called stop where they stand for a while"),
+    BEREFT("Bereft", "as it falls, all it called are struck still where they stand"),
     OWN_SHADOW("Own Shadow", "chases its own shadow, and heals as it catches it"),
     MIST("Mist", "heals from a stretch it crossed all but unhurt, and leaves mist lying on it"),
     VEIL("Veil", "can't be seen over the first half of each stretch"),

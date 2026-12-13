@@ -43,8 +43,8 @@ final class WardenFrameBuilder implements BossBody {
     private static final float CORD_HIGH_CELLS = 0.3f;
     private static final float THREAD_ALPHA = 0.45f;
     /** How far the first two cords bow out, in cells, and how much further each pair after them. */
-    private static final float BOW_CELLS = 0.7f;
-    private static final float BOW_STEP_CELLS = 0.35f;
+    private static final float BOW_CELLS = 2.6f;
+    private static final float BOW_STEP_CELLS = 0.4f;
     /** How a husk ring shows once drained, beside a live one. */
     private static final float HUSK_ALPHA = 0.7f;
     private static final int DROPS = 9;

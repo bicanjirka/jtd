@@ -25,6 +25,8 @@ final class SandsBeings {
     private static final Color GOLD = new Color(240, 200, 90);
     /** The sands' eyes, the same on every native. */
     private static final Color EYES = new Color(48, 34, 26);
+    /** How many grains hang still in the Keeper's waist while it is held out of time. */
+    private static final int HELD_GRAINS = 4;
     private static final Color HANDS = new Color(52, 38, 26);
 
     private SandsBeings() {
@@ -289,8 +291,8 @@ final class SandsBeings {
     /**
      * The Keeper of Hours: a tall hourglass that walks on small brass feet, two glass bulbs between brass rings, its eyes
      * in the upper bulb and a crown on the upper ring, a grain falling through its waist with every stride. Its sand is
-     * its fight ({@link KeeperPoses}): the upper bulb full while it walks, emptying while it stands in a thread that
-     * pours without a stride, full again once the glass turns; as it winds up a rewind its sand runs back up. It dies by
+     * its fight ({@link KeeperPoses}): the upper bulb full while it walks, emptying as it stands held out of time, its
+     * grains hanging still in the waist and its eyes shut, full again once the glass turns; as it winds up a rewind its sand runs back up. It dies by
      * breaking, its sand spilling into a heap.
      */
     private static Being keeper(BeingPose pose) {
@@ -325,8 +327,10 @@ final class SandsBeings {
         b.ball(0, lean * 0.3, 0.3, 0.12 + 0.24 * lower, SAND)
                 .sheer(0, lean * 0.8, 0.8, 0.56, GLASS, 0.32)
                 .sheerLimb(0, lean * 1.2, 1.2, 0.2, 0, lean * waist, waist, 0.07, GLASS, 0.3);
-        if (glass.pouring()) {
-            b.limb(0, 0, waist, 0.03, 0, 0, 0.3 + 0.24 * lower, 0.04, SAND);
+        if (glass.held()) {
+            for (int i = 0; i < HELD_GRAINS; i++) {
+                b.ball(0, 0, waist - 0.25 - 0.32 * i, 0.045 - 0.006 * i, SAND);
+            }
         } else {
             for (int i = 0; i < 3; i++) {
                 double fall = (pose.gait() + i / 3.0) % 1;
@@ -336,7 +340,7 @@ final class SandsBeings {
         b.ball(0, lean * waist, waist, 0.13, BRASS)
                 .sheerLimb(0, lean * waist, waist, 0.07, 0, lean * 2.8, 2.8, 0.2, GLASS, 0.3)
                 .ball(0, lean * 2.9, 2.88, 0.1 + 0.28 * upper, SAND)
-                .sheerHead(0, lean * 3.2, 3.2, 0.56, GLASS, 0.32, sandsFace(0.13, 0.42, 0.6));
+                .sheerHead(0, lean * 3.2, 3.2, 0.56, GLASS, 0.32, glass.held() ? sandsFace(0.04, 0.42, 0.6) : sandsFace(0.13, 0.42, 0.6));
         ring(b, 0, lean * 3.85, 3.85, 0.38, 0.06, BRASS);
         crown(b, 0, lean * 3.85, 3.9, 0.38, 0.08, crownColor);
         if (cast > 0) {

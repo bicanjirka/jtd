@@ -10,11 +10,13 @@ import td.ui.render.GlassTurnDraw;
 import td.ui.render.KeeperBossDraw;
 import td.ui.render.SandBurstDraw;
 import td.ui.render.SandRiseDraw;
-import td.ui.render.StandRingDraw;
 import td.ui.render.StandScorchDraw;
 import td.ui.render.StasisDialDraw;
+import td.ui.render.StasisPaneDraw;
 import td.ui.render.TimeTailDraw;
 import td.ui.render.TurnAboutDraw;
+import td.ui.render.TurnedBodyDraw;
+import td.ui.render.WindDialDraw;
 import td.util.ThreadConfined;
 
 import java.awt.BasicStroke;
@@ -31,14 +33,18 @@ import java.util.List;
 /**
  * Paints the Keeper's time: threads of sand along the lanes, sand drawn back up into what fell, its glass held up and
  * turned over, the sand curling round those that turned about with it, the sand thrown up where what it calls comes in,
- * and its stand: the ring closing on the place it is bound for, the dial round it while it stands, the place scorched
- * pale after.
+ * what time turns back veiled grey and smeared, itself wound forward in gold under a spinning clock face, and its
+ * stand: the pane it is held in and the dial round it while it stands, the place scorched pale after.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class KeeperArt {
 
     private static final Color SAND = BossLooks.of(EnemyLook.KEEPER).light(false);
     private static final Color GRAIN = BeingPainter.mix(BossLooks.of(EnemyLook.KEEPER).lastLight(), Color.WHITE, 0.35);
+    /** Time run forward, in the full gold of the last light. */
+    private static final Color FORWARD = BossLooks.of(EnemyLook.KEEPER).lastLight();
+    /** Sand gone grey: what is out of time. */
+    private static final Color VEIL = BeingPainter.mix(BossLooks.of(EnemyLook.KEEPER).material().lit(), Color.GRAY, 0.6);
     /** The soft band under a thread, as wide as this many threads. */
     private static final float BAND = 3.2f;
     private static final int RISING_GRAINS = 16;
@@ -51,7 +57,9 @@ final class KeeperArt {
     private static final int CURL_POINTS = 14;
     private static final int SPILLED_GRAINS = 9;
     private static final int BURST_GRAINS = 14;
-    private static final int RING_GRAINS = 12;
+    private static final int DIAL_HOURS = 12;
+    /** How many steps a thread thins to nothing in. */
+    private static final int TAIL_STEPS = 5;
 
     private KeeperArt() {
     }
@@ -63,25 +71,90 @@ final class KeeperArt {
             case GlassTurnDraw glass -> paintGlass(g2, glass, scale);
             case TurnAboutDraw curl -> paintCurl(g2, curl);
             case SandBurstDraw burst -> paintBurst(g2, burst, scale);
-            case StandRingDraw ring -> paintRing(g2, ring, scale);
             case StasisDialDraw dial -> paintDial(g2, dial, scale);
             case StandScorchDraw scorch -> paintScorch(g2, scorch, scale);
+            case TurnedBodyDraw turned -> paintTurned(g2, turned);
+            case StasisPaneDraw pane -> paintPane(g2, pane, scale);
+            case WindDialDraw dial -> paintWindDial(g2, dial, scale);
         }
     }
 
-    /** Grains strung round the place in a slow drift, brighter and drawn in tighter the nearer the Keeper comes. */
-    private static void paintRing(Graphics2D g2, StandRingDraw ring, int scale) {
-        double strength = (0.35 + 0.65 * ring.near()) * ring.alpha();
-        Glows.paint(g2, ring.x(), ring.y(), scale * 0.7, SAND, 0.18 * strength * ring.near());
-        double grain = Math.max(1.0, scale * 0.035);
-        double drift = ring.seconds() * 0.25;
-        for (int i = 0; i < RING_GRAINS; i++) {
-            double turn = 2 * Math.PI * i / RING_GRAINS + drift;
-            double x = ring.x() + Math.cos(turn) * ring.reach();
-            double y = ring.y() + Math.sin(turn) * ring.reach();
-            g2.setColor(EnemyEffects.faded(i % 3 == 0 ? GRAIN : SAND, strength));
-            g2.fill(new Ellipse2D.Double(x - grain, y - grain, 2 * grain, 2 * grain));
+    /**
+     * Its outline in one flat tone, grey out of time or gold wound forward, and the fainter outlines it came from behind
+     * it, the farthest faintest.
+     */
+    private static void paintTurned(Graphics2D g2, TurnedBodyDraw draw) {
+        Color tone = draw.forward() ? FORWARD : VEIL;
+        float strength = draw.strength();
+        float fades = draw.forward() ? 0.65f : 0.5f;
+        for (int i = draw.echoes().size(); i > 0; i--) {
+            EnemySprites.paintFlat(g2, draw.echoes().get(i - 1), tone, strength * (float) Math.pow(fades, i));
         }
+        EnemySprites.paintFlat(g2, draw.body(), tone, strength);
+    }
+
+    /**
+     * A tall flat pane of six sides round it, barely filled: its left facets in the sand's pale tone, its right in the
+     * grain's, its upper left edge bright where the one light catches it, and the prism's front edge down its middle.
+     * As it closes its edges rise one after another round from its top, and its fill and front edge come with the last.
+     */
+    private static void paintPane(Graphics2D g2, StasisPaneDraw pane, int scale) {
+        double x = pane.x();
+        double shoulder = (pane.foot() - pane.top()) * 0.2;
+        double[] xs = {x, x + pane.reach(), x + pane.reach(), x, x - pane.reach(), x - pane.reach()};
+        double[] ys = {pane.top(), pane.top() + shoulder, pane.foot() - shoulder, pane.foot(), pane.foot() - shoulder, pane.top() + shoulder};
+        double edges = pane.closed() * xs.length;
+        double whole = Math.clamp(edges - (xs.length - 1), 0.0, 1.0);
+        if (whole > 0) {
+            Path2D.Double outline = new Path2D.Double();
+            outline.moveTo(xs[0], ys[0]);
+            for (int i = 1; i < xs.length; i++) {
+                outline.lineTo(xs[i], ys[i]);
+            }
+            outline.closePath();
+            g2.setColor(EnemyEffects.faded(GRAIN, 0.1 * whole * pane.alpha()));
+            g2.fill(outline);
+        }
+        Stroke stroke = g2.getStroke();
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, scale * 0.04f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        for (int i = 0; i < xs.length && i < edges; i++) {
+            int next = (i + 1) % xs.length;
+            double drawn = Math.min(1.0, edges - i);
+            boolean lit = i == xs.length - 1;
+            g2.setColor(EnemyEffects.faded(i < 3 || lit ? GRAIN : SAND, (lit ? 0.95 : 0.6) * pane.alpha()));
+            g2.draw(new Line2D.Double(xs[i], ys[i], xs[i] + (xs[next] - xs[i]) * drawn, ys[i] + (ys[next] - ys[i]) * drawn));
+        }
+        if (whole > 0) {
+            g2.setColor(EnemyEffects.faded(SAND, 0.25 * whole * pane.alpha()));
+            g2.draw(new Line2D.Double(x, ys[0], x, ys[3]));
+        }
+        g2.setStroke(stroke);
+    }
+
+    /** A flat clock face: a faint disc, a bright rim, the hours as short ticks, and two hands spun on round it. */
+    private static void paintWindDial(Graphics2D g2, WindDialDraw dial, int scale) {
+        double r = dial.reach();
+        Glows.paint(g2, dial.x(), dial.y(), r * 1.6, SAND, 0.25 * dial.alpha());
+        g2.setColor(EnemyEffects.faded(GRAIN, 0.14 * dial.alpha()));
+        g2.fill(new Ellipse2D.Double(dial.x() - r, dial.y() - r, 2 * r, 2 * r));
+        Stroke stroke = g2.getStroke();
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, scale * 0.03f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setColor(EnemyEffects.faded(GRAIN, 0.85 * dial.alpha()));
+        g2.draw(new Ellipse2D.Double(dial.x() - r, dial.y() - r, 2 * r, 2 * r));
+        g2.setColor(EnemyEffects.faded(SAND, 0.7 * dial.alpha()));
+        for (int i = 0; i < DIAL_HOURS; i++) {
+            double angle = 2 * Math.PI * i / DIAL_HOURS;
+            double cos = Math.cos(angle);
+            double sin = Math.sin(angle);
+            g2.draw(new Line2D.Double(dial.x() + cos * r * 0.78, dial.y() + sin * r * 0.78, dial.x() + cos * r * 0.92, dial.y() + sin * r * 0.92));
+        }
+        double minute = 2 * Math.PI * dial.turned() - Math.PI / 2;
+        double hour = 2 * Math.PI * dial.turned() / DIAL_HOURS - Math.PI / 2;
+        g2.setColor(EnemyEffects.faded(GRAIN, dial.alpha()));
+        g2.draw(new Line2D.Double(dial.x(), dial.y(), dial.x() + Math.cos(minute) * r * 0.8, dial.y() + Math.sin(minute) * r * 0.8));
+        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, scale * 0.05f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.draw(new Line2D.Double(dial.x(), dial.y(), dial.x() + Math.cos(hour) * r * 0.5, dial.y() + Math.sin(hour) * r * 0.5));
+        g2.setStroke(stroke);
     }
 
     /**
@@ -213,14 +286,24 @@ final class KeeperArt {
         g2.fill(new Ellipse2D.Double(headX - r, headY - r, 2 * r, 2 * r));
     }
 
-    /** A soft band and a thin bright thread over it, both thinning to nothing at the far end, and the grain there. */
+    /**
+     * A soft band and a thin bright thread over it, both thinning to nothing at the far end in a few steps, and the grain
+     * there.
+     */
     private static void paintTail(Graphics2D g2, TimeTailDraw tail) {
         List<Vec2> line = tail.line();
         Stroke stroke = g2.getStroke();
         int segments = line.size() - 1;
-        for (int i = 0; i < segments; i++) {
-            float thin = 1f - (float) i / segments;
-            Line2D.Double piece = new Line2D.Double(line.get(i).x(), line.get(i).y(), line.get(i + 1).x(), line.get(i + 1).y());
+        int steps = Math.min(TAIL_STEPS, segments);
+        for (int step = 0; step < steps; step++) {
+            int from = segments * step / steps;
+            int to = segments * (step + 1) / steps;
+            float thin = 1f - (from + to) / (2f * segments);
+            Path2D.Double piece = new Path2D.Double();
+            piece.moveTo(line.get(from).x(), line.get(from).y());
+            for (int i = from + 1; i <= to; i++) {
+                piece.lineTo(line.get(i).x(), line.get(i).y());
+            }
             g2.setStroke(new BasicStroke(tail.width() * BAND * thin, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g2.setColor(EnemyEffects.faded(SAND, 0.1 * tail.alpha()));
             g2.draw(piece);
@@ -231,10 +314,12 @@ final class KeeperArt {
         g2.setStroke(stroke);
         Vec2 end = line.getLast();
         float grain = tail.grain() * tail.alpha();
-        Glows.paint(g2, end.x(), end.y(), tail.width() * 4, SAND, 0.3 * grain);
-        double r = tail.width() * 1.1;
-        g2.setColor(EnemyEffects.faded(GRAIN, grain));
-        g2.fill(new Ellipse2D.Double(end.x() - r, end.y() - r, 2 * r, 2 * r));
+        if (grain > 0f) {
+            Glows.paint(g2, end.x(), end.y(), tail.width() * 4, SAND, 0.3 * grain);
+            double r = tail.width() * 1.1;
+            g2.setColor(EnemyEffects.faded(GRAIN, grain));
+            g2.fill(new Ellipse2D.Double(end.x() - r, end.y() - r, 2 * r, 2 * r));
+        }
     }
 
     /**

@@ -5,13 +5,15 @@ import td.stat.EnemyStat;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
 
 /**
  * One mob's abilities and the state each keeps between ticks: each tick it draws each one's moment, then, in the order
  * the definition lists them, fires each instant one whose trigger holds and lines up the rest to be cast one at a
- * time. While anything is observed, what they put on others is named after the mob.
+ * time. While anything is observed, what they put on others is named after the mob. On a tick another mob turns time
+ * back, what fires waits for its next tick and no cast starts or lands.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class MobAbilities {
@@ -19,6 +21,8 @@ final class MobAbilities {
     private final List<Ability> abilities;
     private final List<AbilityState> states;
     private final MobCasting casting;
+    // What fired on a tick another mob turned time back, by place in the list, in the order it fired.
+    private final List<Integer> heldBack = new ArrayList<>(0);
 
     /** {@code casting} is the mob's own, which the frame build reads. */
     MobAbilities(List<Ability> abilities, MobCasting casting) {
@@ -63,6 +67,7 @@ final class MobAbilities {
      * towers only from the board, and not out of daylight.
      */
     void tick(DefinedEnemyMob caster, GameWorld world, int gameTime) {
+        this.releaseHeldBack(caster, world, gameTime);
         if (caster.validTarget() && !caster.inDaylight()) {
             caster.definition().disruption().ifPresent(aura ->
                     world.disruptions().add(caster.getX(), caster.getY(), aura, caster.cellSize()));
@@ -78,8 +83,31 @@ final class MobAbilities {
     /** {@code caster} died: fires what answers its death, unless it fell with its caller, and its casts are lost. */
     void evaluateDeath(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         this.casting.drop();
+        this.heldBack.clear();
         if (caster.life().answersItsDeath()) {
             this.evaluateAll(caster, world, gameTime);
+        }
+    }
+
+    /** Does what fired while time turned back, once time no longer does. */
+    void releaseHeldBack(DefinedEnemyMob caster, GameWorld world, int gameTime) {
+        if (this.heldBack.isEmpty() || world.enemies().holdsBack(caster.id(), gameTime)) {
+            return;
+        }
+        List<Integer> due = List.copyOf(this.heldBack);
+        this.heldBack.clear();
+        for (int index : due) {
+            AbilityExecutor.execute(this.abilities.get(index).action(),
+                    new MobAbilityContext(caster, world, gameTime, this.states.get(index).source()));
+        }
+    }
+
+    /** Executes ability {@code index} now, or once time no longer turns back. */
+    private void execute(int index, MobAbilityContext context, GameWorld world, int gameTime) {
+        if (world.enemies().holdsBack(context.caster().id(), gameTime)) {
+            this.heldBack.add(index);
+        } else {
+            AbilityExecutor.execute(this.abilities.get(index).action(), context);
         }
     }
 
@@ -111,7 +139,7 @@ final class MobAbilities {
             if (ability.neverHeldBack()) {
                 MobAbilityContext context = new MobAbilityContext(caster, world, gameTime, this.states.get(i).source());
                 if (fires(ability, this.states.get(i), context, gameTime)) {
-                    AbilityExecutor.execute(ability.action(), context);
+                    this.execute(i, context, world, gameTime);
                 }
             }
         }
@@ -179,7 +207,7 @@ final class MobAbilities {
             MobAbilityContext context = new MobAbilityContext(caster, world, gameTime, state.source());
             if (fires(ability, state, context, gameTime)) {
                 if (ability.cast().isInstant()) {
-                    AbilityExecutor.execute(ability.action(), context);
+                    this.execute(i, context, world, gameTime);
                 } else if (alive && !this.casting.holds(i)) {
                     ability.action().calledFor(caster);
                     this.casting.await(i);
@@ -191,8 +219,18 @@ final class MobAbilities {
         }
     }
 
-    /** Starts the next cast if it is free to, and releases the running one once it is wound up. */
+    /**
+     * Forgets what it would cast out of the ability's phases, starts the next cast if it is free to, and releases the
+     * running one once it is wound up; neither of those as time turns.
+     */
     private void cast(DefinedEnemyMob caster, GameWorld world, int gameTime) {
+        boolean wasFocused = this.casting.isFocused();
+        if (this.casting.forgetLapsed(this.abilities, caster.life().phase().reached(), gameTime) && wasFocused) {
+            caster.castStanceChanged();
+        }
+        if (world.enemies().isTimeTurning(gameTime)) {
+            return;
+        }
         OptionalInt started = this.casting.startNext(this.abilities);
         if (started.isPresent()) {
             Ability ability = this.abilities.get(started.getAsInt());

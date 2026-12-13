@@ -12,7 +12,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 
-/** How far one mob's {@link HordeRule} has got: the waves it brought, the next one's count down, and where they come in. */
+/**
+ * How far one mob's {@link HordeRule} has got: the waves it brought, the next one's count down, where they come in, and
+ * whether the wave due as its stand ended has poured out.
+ */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class MobHorde implements MobMechanic {
 
@@ -23,9 +26,12 @@ public final class MobHorde implements MobMechanic {
 
     private int brought;
     private int broughtAt;
-    private int untilNext;
+    // The first wave comes the tick after it stood, never on the tick its stand turns time back.
+    private int untilNext = 1;
     private List<SquadPlace> comeIn = List.of();
     private List<Vec2> mouths = List.of();
+    private boolean parting;
+    private boolean parted;
 
     MobHorde(HordeRule rule) {
         this.rule = rule;
@@ -33,13 +39,23 @@ public final class MobHorde implements MobMechanic {
 
     @Override
     public void follow(DefinedEnemyMob mob, GameWorld world, int gameTime) {
-        Optional<MobStand> stand = mob.mechanics().find(MobStand.class).filter(MobStand::isStanding);
-        if (stand.isEmpty()) {
-            return;
-        }
+        mob.mechanics().find(MobStand.class).ifPresent(stand -> {
+            switch (stand.stand()) {
+                case MobStand.Stand.Standing standing -> this.pour(mob, standing.place(), stand, world, gameTime);
+                case MobStand.Stand.Done done when this.brought > 0 && !this.parted -> this.part(mob, done.stood(), stand, world, gameTime);
+                case MobStand.Stand.Walking _, MobStand.Stand.Done _ -> {
+                }
+            }
+        });
+    }
+
+    /** While it stands: the next wave once its count is down, which does not run while it winds up a turn of time. */
+    private void pour(DefinedEnemyMob mob, OptionalInt place, MobStand stand, GameWorld world, int gameTime) {
         if (this.comeIn.isEmpty()) {
-            this.comeIn = comingIn(mob, stand.get(), world.level());
-            this.mouths = mouths(this.comeIn, mob, world.level());
+            this.comeInAt(mob, place, stand, world.level());
+        }
+        if (mob.moments().casting().windUp().filter(cast -> cast.family() == CastFamily.REWIND).isPresent()) {
+            return;
         }
         if (this.untilNext == 0) {
             this.bring(mob, world);
@@ -47,6 +63,26 @@ public final class MobHorde implements MobMechanic {
             this.untilNext = this.rule.everyTicks();
         }
         this.untilNext--;
+    }
+
+    /**
+     * As its stand ends, a tick on, the wave then due once more, on the lanes as they run by then, so a later phase that
+     * turned them sends it the other way.
+     */
+    private void part(DefinedEnemyMob mob, OptionalInt stood, MobStand stand, GameWorld world, int gameTime) {
+        if (!this.parting) {
+            this.parting = true;
+            return;
+        }
+        this.comeInAt(mob, stood, stand, world.level());
+        this.bring(mob, world);
+        this.broughtAt = gameTime;
+        this.parted = true;
+    }
+
+    private void comeInAt(DefinedEnemyMob mob, OptionalInt place, MobStand stand, LoadedLevel level) {
+        this.comeIn = comingIn(mob, place, stand.places(), level);
+        this.mouths = mouths(this.comeIn, mob, level);
     }
 
     /** How many waves it has brought forth. */
@@ -93,19 +129,15 @@ public final class MobHorde implements MobMechanic {
     }
 
     /**
-     * Where each lane that runs through the place {@code mob} stands passes it, in lane order; its own lane where it
-     * stands if it stood at no place.
+     * Where each lane that runs through place {@code place} of {@code places} passes it, in lane order; its own lane
+     * where it is if it stood at no place.
      */
-    private static List<SquadPlace> comingIn(DefinedEnemyMob mob, MobStand stand, LoadedLevel level) {
-        OptionalInt place = switch (stand.stand()) {
-            case MobStand.Stand.Standing standing -> standing.place();
-            case MobStand.Stand.Walking _, MobStand.Stand.Bound _, MobStand.Stand.Done _ -> OptionalInt.empty();
-        };
+    private static List<SquadPlace> comingIn(DefinedEnemyMob mob, OptionalInt place, List<Point> places, LoadedLevel level) {
         if (place.isEmpty()) {
             return List.of(SquadPlace.along(mob.pathIndex(), mob.motion().distance()));
         }
         int scale = level.board().scale();
-        Point cell = stand.places().get(place.getAsInt());
+        Point cell = places.get(place.getAsInt());
         Vec2 centre = cell.centre(scale);
         List<SquadPlace> through = new ArrayList<>();
         for (int lane = 0; lane < level.pathCount(); lane++) {

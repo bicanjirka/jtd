@@ -50,7 +50,7 @@ final class WardenArt {
     private static final double SQRT3 = Math.sqrt(3);
     private static final float LINE_WIDTH = 0.035f;
     private static final float THREAD_WIDTH = 0.03f;
-    private static final float BEAD = 0.1f;
+    private static final float BEAD = 0.13f;
 
     private WardenArt() {
     }

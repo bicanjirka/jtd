@@ -33,6 +33,14 @@ public final class EnemySprites {
     }
 
     /**
+     * {@code body}'s outline in one flat {@code color}, {@code alpha} opaque, as it is drawn now, laid over it or in its
+     * place; kept as a picture, so it costs one picture to draw, and one not yet kept waits.
+     */
+    public static void paintFlat(Graphics2D g2, EnemyBodyDraw body, Color color, float alpha) {
+        BeingSprites.paintFlat(g2, body, EnemyBeings.of(body.look()), color, alpha);
+    }
+
+    /**
      * A number for the picture {@code body} is drawn from now, the same for every body drawn from that picture: what
      * names a kept picture of something laid over it.
      */

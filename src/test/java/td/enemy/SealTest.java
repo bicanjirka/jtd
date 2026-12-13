@@ -222,4 +222,15 @@ class SealTest {
         assertThat(hatched - boss.getHealth()).isEqualTo(DamageUnits.ofPoints(100));
         assertThat(boss.hasEffect(EffectKind.SEALED)).isFalse();
     }
+
+    @Test
+    void itsSealSaysTheShareItsShellLetsThrough() {
+        DefinedEnemyMob boss = this.boss(THICK, ONE_SEAL);
+        this.sealAt(boss, 0.4f);
+
+        EnemyInspection.EffectState sealed = boss.inspect().effects().stream().filter(state -> state.kind() == EffectKind.SEALED)
+                .findFirst().orElseThrow();
+
+        assertThat(sealed.letsThrough()).hasValueCloseTo((double) TAKEN, within(1e-6));
+    }
 }

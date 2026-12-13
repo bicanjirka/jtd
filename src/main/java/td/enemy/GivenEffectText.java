@@ -54,7 +54,7 @@ final class GivenEffectText {
                     .plus(" of " + TermNumbers.number(crack.stacks()) + " stacks" + lasting(EffectKind.CRACKED_TICKS));
             case WitherTemplate wither -> TermText.of(EffectKind.WITHERED).plus(lasting(wither.durationTicks()));
             case DazeTemplate daze -> TermText.of(EffectKind.DAZED)
-                    .plus(lasting(daze.durationTicks()) + " before tenacity");
+                    .plus(lasting(daze.durationTicks()) + ", shortened by tenacity");
             case KneelTemplate kneel -> TermText.of(EffectKind.KNEELING).plus(lasting(kneel.durationTicks()));
             case SealTemplate seal -> TermText.of(EffectKind.SEALED).plus(lasting(seal.durationTicks()));
         };

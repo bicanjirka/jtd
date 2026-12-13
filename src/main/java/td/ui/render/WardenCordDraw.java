@@ -13,7 +13,7 @@ public record WardenCordDraw(float fromX, float fromY, float toX, float toY, flo
         implements WardenBossDraw {
 
     /** The most beads a cord holds. */
-    public static final int BEADS = 10;
+    public static final int BEADS = 7;
 
     @Override
     public DrawHeight drawHeight() {

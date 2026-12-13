@@ -69,7 +69,7 @@ final class SignFrameBuilder {
             case SEAM -> signs.seam();
             case STARS -> signs.always(signs.stars());
             case HUSKS -> signs.always(signs.husks());
-            case SOOT -> signs.always(signs.soot());
+            case SOOT -> signs.fromBossRound(signs.soot());
             case SAND -> signs.sand();
         };
     }
@@ -79,6 +79,16 @@ final class SignFrameBuilder {
         List<List<GroundSignDraw>> plans = new ArrayList<>();
         for (int sent = 0; sent <= this.level.waveCount(); sent++) {
             plans.add(signs);
+        }
+        return List.copyOf(plans);
+    }
+
+    /** {@code signs} from the count of rounds sent that sends the boss's round on, none before it or with no boss. */
+    private List<List<GroundSignDraw>> fromBossRound(List<GroundSignDraw> signs) {
+        OptionalInt round = this.bossRound();
+        List<List<GroundSignDraw>> plans = new ArrayList<>();
+        for (int sent = 0; sent <= this.level.waveCount(); sent++) {
+            plans.add(round.isPresent() && sent > round.getAsInt() ? signs : List.of());
         }
         return List.copyOf(plans);
     }
@@ -225,7 +235,7 @@ final class SignFrameBuilder {
 
     /**
      * The thread of sand at the crossing nearest the middle of the board, over a heap that grows round by round to its
-     * full size, none where no lanes cross; and from the first round an inlay at every place its boss may stand.
+     * full size, none where no lanes cross; and once its boss's round is sent an inlay at every place it may stand.
      */
     private List<List<GroundSignDraw>> sand() {
         Vec2 middle = new Vec2(this.level.board().maxX() / 2.0, this.level.board().maxY() / 2.0);
@@ -238,12 +248,12 @@ final class SignFrameBuilder {
         if (waist.isEmpty()) {
             return this.always(List.of());
         }
-        List<GroundSignDraw> marks = this.standMarks();
+        List<List<GroundSignDraw>> marks = this.fromBossRound(this.standMarks());
         int rounds = this.level.waveCount();
         List<List<GroundSignDraw>> plans = new ArrayList<>();
         for (int sent = 0; sent <= rounds; sent++) {
             float heap = rounds == 0 ? 0f : sent / (float) rounds;
-            List<GroundSignDraw> signs = new ArrayList<>(marks);
+            List<GroundSignDraw> signs = new ArrayList<>(marks.get(sent));
             signs.add(new GroundSignDraw.Sand((float) waist.get().x(), (float) waist.get().y(), HEAP_CELLS * this.cell, heap));
             plans.add(List.copyOf(signs));
         }

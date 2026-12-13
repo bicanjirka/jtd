@@ -65,7 +65,9 @@ final class EffectSentences {
                     .plus(" for as long as this lasts, and a slow that grows to its strongest as it ends");
             case BACKLASH -> TermText.of("its ").plus(EnemyStat.REGENERATION)
                     .plus(" deals it damage instead of restoring health, and a ").plus(EffectKind.HEAL)
-                    .plus(" or a ").plus(EffectKind.SHIELD).plus(" strikes it at once with all it would give instead");
+                    .plus(" or a ").plus(EffectKind.SHIELD).plus(" strikes it at once with all it would give instead; a Boss's ")
+                    .plus(EnemyStat.REGENERATION).plus(" and heals it leaves alone, and a ").plus(EffectKind.SHIELD)
+                    .plus(" strikes a Boss for at most " + TermNumbers.percent(EffectKind.BOSS_SHIELD_STRIKE_SHARE) + " of its full health");
             case SILENCED -> TermText.of("its abilities don't fire and what it is casting breaks; abilities on death and auras still do");
             case ANCHORED -> TermText.of("holds ").plus(EnemyStat.MOVE_SPEED)
                     .plus(" to at most " + TermNumbers.percent(1f - kind.rule().slowPerStack())

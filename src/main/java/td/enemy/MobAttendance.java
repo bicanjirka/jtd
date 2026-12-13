@@ -63,6 +63,11 @@ public final class MobAttendance implements MobMechanic {
         return this.inStep;
     }
 
+    /** Whether {@code body} is of the kin it walks in its retinue, whether or not it has come up to its slot. */
+    boolean attends(DefinedEnemyMob body) {
+        return this.rule.kinId().equals(body.definition().id());
+    }
+
     /** Once, as it lies dead: every body of its kin it called walks at its own pace again. */
     @Override
     public void lies(DefinedEnemyMob mob, GameWorld world, int gameTime) {
@@ -81,7 +86,8 @@ public final class MobAttendance implements MobMechanic {
     @Override
     public Optional<TraitEntry> traitEntry(DefinedEnemyMob mob) {
         return Optional.of(TraitEntry.of(TraitTerm.IN_STEP, TermText.of("each of its retinue it called catches up with it at its own pace,"
-                + " then walks behind it at its pace, and at its own again once it falls")));
+                + " then walks behind it at its pace, and at its own again once it falls; what its retinue spreads on those near"
+                + " never reaches it")));
     }
 
     private static boolean sharesCourse(DefinedEnemyMob mob, DefinedEnemyMob body) {

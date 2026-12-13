@@ -68,10 +68,10 @@ class BacklashTest {
         List<Damage> credited = new ArrayList<>();
         backlash(boss, credited);
 
-        int fivePercent = boss.getHealth() / 20;
-        boss.applyEffect(Effect.shield(fivePercent * 10, 100, DamageSink.none()));
+        int threePercent = Math.round(boss.getHealth() * 0.03f);
+        boss.applyEffect(Effect.shield(threePercent * 10, 100, DamageSink.none()));
 
-        assertThat(credited).containsExactly(Damage.magic(fivePercent));
+        assertThat(credited).containsExactly(Damage.magic(threePercent));
         assertThat(boss.hasEffect(EffectKind.SHIELD)).isFalse();
     }
 

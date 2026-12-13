@@ -8,14 +8,14 @@ import java.util.Optional;
 
 /**
  * Which of its bodies the Keeper wears, its glass its phase bar: the upper bulb full while it walks, the sand fallen
- * through it step by step as its middle phase wears on, a thread pouring through the waist while it stands, and the
- * glass turned over, full on top again, in its last phase. Both its frame builder and its being read it, one by the
+ * through it step by step as its middle phase wears on, its sand hanging still in the waist while it stands held out of
+ * time, and the glass turned over, full on top again, in its last phase. Both its frame builder and its being read it, one by the
  * number the other is handed.
  *
  * @param glass  0 walking, 1 in its middle phase, 2 turned over
  * @param fallen how many steps of its sand have fallen, 0 to {@link #STEPS} less one
  */
-record KeeperPoses(int glass, int fallen, boolean pouring) {
+record KeeperPoses(int glass, int fallen, boolean held) {
 
     /** How many steps the sand falls in. */
     static final int STEPS = 6;
@@ -30,8 +30,8 @@ record KeeperPoses(int glass, int fallen, boolean pouring) {
         }
         int fallen = Math.min(STEPS - 1, (int) ((1f - phase.left()) * STEPS));
         Optional<MobStand> stand = mob.appearance().mechanic(MobStand.class);
-        boolean pouring = stand.isPresent() && stand.get().isStanding();
-        return new KeeperPoses(1, fallen, pouring);
+        boolean held = stand.isPresent() && stand.get().isStanding();
+        return new KeeperPoses(1, fallen, held);
     }
 
     static KeeperPoses numbered(int number) {
@@ -39,7 +39,7 @@ record KeeperPoses(int glass, int fallen, boolean pouring) {
     }
 
     int number() {
-        return NUMBER.of(this.glass, this.fallen, this.pouring ? 1 : 0);
+        return NUMBER.of(this.glass, this.fallen, this.held ? 1 : 0);
     }
 
     /** How full its upper bulb is, 0 to 1, before a wind-up runs its sand back up. */

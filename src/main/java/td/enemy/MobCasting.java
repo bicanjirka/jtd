@@ -4,6 +4,7 @@ import td.util.ThreadConfined;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -60,6 +61,24 @@ public final class MobCasting {
         }
         this.running.progressTicks += ticks;
         return this.running.progressTicks >= this.running.ability.cast().windUpTicks();
+    }
+
+    /**
+     * Forgets the casts of every ability of {@code abilities} whose phases are over by phase {@code reached}, the running
+     * one as broken at {@code gameTime}; whether the running one was among them.
+     */
+    boolean forgetLapsed(List<Ability> abilities, int reached, int gameTime) {
+        Iterator<Integer> waits = this.waiting.iterator();
+        while (waits.hasNext()) {
+            if (!abilities.get(waits.next()).phases().holds(reached)) {
+                waits.remove();
+            }
+        }
+        if (this.running == null || this.running.ability.phases().holds(reached)) {
+            return false;
+        }
+        this.end(CastOutcome.BROKEN, gameTime);
+        return true;
     }
 
     /** Ends the running cast as released at {@code gameTime}; which ability it was. */

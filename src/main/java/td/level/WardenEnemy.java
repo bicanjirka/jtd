@@ -43,8 +43,10 @@ import java.util.stream.Stream;
 final class WardenEnemy {
 
     private static final int FRENZY = 4;
+    // Called drones come one after another, never on one pixel.
+    private static final double DRONE_SPACING = 0.5;
     private static final SealRule SEAL = new SealRule(new SealTemplate(200), List.of(1, 3), new SealRule.Shell(0.06f, 0.25f, 0.06f),
-            new SealRule.Feeding(new SealRule.Kin("broodNurse", "Brood Nurse"), 2.2f, 4, 0.04f));
+            new SealRule.Feeding(new SealRule.Kin("broodNurse", "Brood Nurse"), 3.0f, 4, 0.04f));
 
     private WardenEnemy() {
     }
@@ -57,12 +59,11 @@ final class WardenEnemy {
                                 new PhasedTrait(PhaseSpan.from(FRENZY), new RecklessTrait(TraitTerm.FRENZY, 75f, 75f, 2f))),
                         Stream.of(EffectKind.CHILL, EffectKind.FREEZE, EffectKind.TARRED, EffectKind.DRAGGED, EffectKind.ANCHORED)
                                 .map(kind -> (Trait) new PhasedTrait(PhaseSpan.from(FRENZY), new ImmunityTrait(kind)))).toList())
-                .withMechanics(List.of(SEAL, new AttendRule("broodNurse", 0.6f, 0.4f)))
+                .withMechanics(List.of(SEAL, new AttendRule("broodNurse", 1.0f, 0.45f)))
                 .withAbilities(List.of(
-                        new Ability(AbilityTerm.REINFORCE, new PeriodicTrigger(100),
-                                new SpawnEnemiesAction("drone", new AbilitySpawnShape(2, 0.0).unpaid(), false).atRank(Rank.ELITE))
-                                .withCast(CastTime.focused(30)).inPhases(PhaseSpan.between(0, FRENZY - 1)),
-                        new Ability(AbilityTerm.RETINUE, new PeriodicTrigger(100), new MarchAction("broodNurse", List.of(Rank.VETERAN), 1, 4))
+                        droneCall(2, PhaseSpan.between(0, 0)),
+                        droneCall(4, PhaseSpan.between(2, 2)),
+                        new Ability(AbilityTerm.RETINUE, new PeriodicTrigger(100), new MarchAction("broodNurse", List.of(Rank.ELITE), 1, 4))
                                 .inPhases(PhaseSpan.between(0, FRENZY - 1)),
                         new Ability(AbilityTerm.BEREFT, new OnDeathTrigger(), new ApplyEffectAction(new DazeTemplate(180), new CalledTarget()))))
                 .withPhases(Phases.startingIn(BoardMood.dark(Darkness.DARK))
@@ -71,5 +72,12 @@ final class WardenEnemy {
                         .thenAtHealth(0.19f, BoardMood.dark(Darkness.BLACK))
                         .thenAtMoment(Moment.HATCHED, BoardMood.dark(Darkness.DIM))
                         .pausingAtEnd()), 300);
+    }
+
+    /** {@code drones} Elite drones called to her side every few seconds while she walks between her seals. */
+    private static Ability droneCall(int drones, PhaseSpan between) {
+        return new Ability(AbilityTerm.REINFORCE, new PeriodicTrigger(100),
+                new SpawnEnemiesAction("drone", new AbilitySpawnShape(drones, DRONE_SPACING).unpaid(), false).atRank(Rank.ELITE))
+                .withCast(CastTime.focused(20)).inPhases(between);
     }
 }

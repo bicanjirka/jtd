@@ -1,7 +1,7 @@
 # Feature Request: Champion Rank and Type Bosses
 
 **Status:** built: the Champion rank (2026-12-09, its balance run accepted) and all thirteen type bosses (2026-12-11).
-The finales of the level bosses are built too (2026-12-12); five of them are lifted in "The finales lifted", not yet built. Open: no level sends a type boss, and most bosses are not
+The finales of the level bosses are built too (2026-12-12); five of them are lifted in "The finales lifted" (built 2026-12-12) and tuned again in "The finales played", not yet built. Open: no level sends a type boss, and most bosses are not
 yet played or measured (`TODO.md`, "Enemy features"). What each boss does now is in `docs/CONTENT.md`; this holds what was asked for and decided. Where the two
 differ, the ✅ here is what the owner wants.
 
@@ -414,7 +414,7 @@ The requester's (2026-12-10), for whoever plans, builds or reviews a boss:
   long it stands Dazed; what its ability applies is longer or shorter: for the Juggernaut's 100 tenacity 10, 14 and 18 s,
   for the Magma's -25 about 7 s.
 - ✅ **Shields:** damage over time and Shadow damage pass a boss's shield as any other's. The Templar's Divine Shield
-  alone stops all damage. Backlash denies a boss its shield, and the damage it deals instead is at most 5% of the boss's
+  alone stops all damage. Backlash denies a boss its shield, and the damage it deals instead is at most 3% of the boss's
   full health; a boss's healing and regeneration it does not touch at all.
 - ✅ **Shares, not points:** what can be a share of the boss's full health is one, so that refitting a boss changes one
   number.
@@ -881,6 +881,51 @@ that feels good, phases and the kill.
 **Boss power:** every new share (the hide, the shells, the squads) scales with it; the times (a charge, a seal, a stand)
 don't. Past some power a fight's answer stops working; find that ceiling when a boss is placed, as the floor in "Boss
 power".
+
+### The finales played (2026-12-13)
+
+✅ The requester played the lifted five. The Colossus stays as it is; the Minotaur's charge and Talos's fight play well.
+Where this section and those above differ, this section holds.
+
+**Every Boss**
+
+- **Backlash is capped on a Boss:** one restore it turns into damage deals at most 3% of the Boss's full health. A
+  Boss's own shells, hides, Rewinds and regeneration were being turned into hits of up to half its health.
+- **Tenacity:** the Minotaur's daze at a wall stays the one effect that ignores tenacity, being its own. No other may
+  without a strong reason.
+- **Marks on the ground for a boss's stands** (the Keeper's crossroads, the Colossus's crossings) appear when the boss
+  arrives, not from round one.
+
+**The Keeper of Hours**
+
+- **Immune to Backlash and to Silence.** In its stasis it is immune to Freeze, Daze and Silence as well.
+- **The stasis keeps 50% off** damage, hits and over time alike (75% would need about 68% of its full health dealt to
+  cross that slice; Backlash, now gone, was what skipped it), said once, as "takes 50% less damage". In the stasis its
+  armor and magic resist rise to 100 (from 50), so it takes a quarter of each hit while it stands. It looks like a
+  stasis: held, still, out of time.
+- **No regular Rewinds in the stasis;** the two long Rewinds stay. Phase 3's regular Rewinds reach 6 s back, not 3,
+  so phase 3 lasts longer.
+- **The regular Rewind** comes every 15 s, not 10, and the game pauses while it runs (about 1.5 s), like the long ones.
+- **Nothing is born and nothing is cast during a Rewind,** regular or long. Those being turned back are drawn grey and
+  blurred.
+- **At half its health it winds itself forward,** a cinematic of 4-5 s while the game stands still: the board freezes and
+  dims, its clock face spins forward and its sand rises; it runs down its lane to the next crossroads in bright gold,
+  leaving echoes behind, lands in a flash, and its stasis pane closes round it facet by facet as its sand stops
+  mid-fall; only then does the board run back. Phase 2 can't be skipped by its walk.
+- **At the change from phase 2 to 3** more enemies are on the board.
+
+**The Warden**
+
+- **Her Nurses are Elite,** not Veteran, and their feed reaches further. They feed her only in a seal, by the cords;
+  outside a seal they heal and ward the brood and each other, never her.
+- **Her drone call** takes 1 s, not 1.5, and calls 2 before her first seal and 4 between her seals. None in her frenzy.
+- **The Seal effect says what the shell lets through,** as the Amber Shell trait does.
+- **At her death** what she called is dazed, shortened by tenacity like any daze, and her text says so plainly.
+
+**Talos**
+
+- **Its statue and its thrown shell** are drawn again: the statue reads as bronze kneeling, the shell as a bronze
+  shell, not a brown shape and a yellow disc.
 
 ### The board's mood
 

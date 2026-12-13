@@ -1,14 +1,16 @@
 package td.enemy;
 
+import td.effect.Cleanse;
 import td.enemy.MobMoments.Moment;
 import td.path.Point;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 
-/** Where one mob is in its {@link StandRule}: walking, bound for a place, standing there, or past it. */
+/** Where one mob is in its {@link StandRule}: walking, standing at a place, or past it. */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class MobStand implements MobMechanic {
 
@@ -36,12 +38,12 @@ public final class MobStand implements MobMechanic {
         record Walking() implements Stand {
         }
 
-        /** Walking on to place {@code place}, by its number in {@link #places()}. */
-        record Bound(int place) implements Stand {
-        }
-
-        /** Standing since tick {@code since} at place {@code place}; empty where none was ahead and it stood where it was. */
-        record Standing(OptionalInt place, int since) implements Stand {
+        /**
+         * Standing since tick {@code since} at place {@code place}, by its number in {@link #places()}; empty where none was
+         * ahead and it stood where it was. {@code wound} is how far it wound itself forward along its lane to the place,
+         * in board pixels.
+         */
+        record Standing(OptionalInt place, int since, OptionalDouble wound) implements Stand {
         }
 
         /** A later phase set it walking again from place {@code stood}, or it was born past its stand and stood at none. */
@@ -55,12 +57,9 @@ public final class MobStand implements MobMechanic {
         double at = mob.motion().distance();
         this.stand = switch (this.stand) {
             case Stand.Walking walking when phase < this.rule.inPhase() -> this.floored(mob, walking);
-            case Stand.Walking _ when phase == this.rule.inPhase() -> this.bind(mob, at, gameTime);
-            case Stand.Bound(int place) when phase == this.rule.inPhase() && at >= this.places.get(place).distance() ->
-                    this.standAt(mob, OptionalInt.of(place), gameTime);
-            case Stand.Bound bound when phase == this.rule.inPhase() -> bound;
+            case Stand.Walking _ when phase == this.rule.inPhase() -> this.windForward(mob, at, gameTime);
             case Stand.Standing standing when phase == this.rule.inPhase() -> standing;
-            case Stand.Walking _, Stand.Bound _, Stand.Standing _ -> this.done(mob);
+            case Stand.Walking _, Stand.Standing _ -> this.done(mob);
             case Stand.Done done -> done;
         };
     }
@@ -69,7 +68,7 @@ public final class MobStand implements MobMechanic {
     public boolean isStanding() {
         return switch (this.stand) {
             case Stand.Standing _ -> true;
-            case Stand.Walking _, Stand.Bound _, Stand.Done _ -> false;
+            case Stand.Walking _, Stand.Done _ -> false;
         };
     }
 
@@ -91,28 +90,33 @@ public final class MobStand implements MobMechanic {
         return walking;
     }
 
-    private Stand bind(DefinedEnemyMob mob, double at, int gameTime) {
+    /** Moves it at once to the first place still ahead of it and stands there; with none, stands where it is. */
+    private Stand windForward(DefinedEnemyMob mob, double at, int gameTime) {
         this.floored(mob, new Stand.Walking());
         for (int place = 0; place < this.places.size(); place++) {
             if (this.places.get(place).distance() > at) {
-                return new Stand.Bound(place);
+                mob.jumpToDistance(this.places.get(place).distance());
+                return this.standAt(mob, new Stand.Standing(OptionalInt.of(place), gameTime,
+                        OptionalDouble.of(this.places.get(place).distance() - at)), gameTime);
             }
         }
-        return this.standAt(mob, OptionalInt.empty(), gameTime);
+        return this.standAt(mob, new Stand.Standing(OptionalInt.empty(), gameTime, OptionalDouble.empty()), gameTime);
     }
 
-    private Stand standAt(DefinedEnemyMob mob, OptionalInt place, int gameTime) {
+    /** It stands free of whatever stopped it, so what answers its stand need not wait. */
+    private Stand standAt(DefinedEnemyMob mob, Stand.Standing standing, int gameTime) {
         this.letGo(mob);
+        mob.lift(Cleanse.stoppers());
         mob.stats().held(true);
         mob.moments().record(Moment.STOOD, gameTime);
-        return new Stand.Standing(place, gameTime);
+        return standing;
     }
 
     private Stand done(DefinedEnemyMob mob) {
         this.letGo(mob);
         OptionalInt stood = switch (this.stand) {
             case Stand.Standing standing -> standing.place();
-            case Stand.Walking _, Stand.Bound _, Stand.Done _ -> OptionalInt.empty();
+            case Stand.Walking _, Stand.Done _ -> OptionalInt.empty();
         };
         if (this.isStanding()) {
             mob.stats().held(false);

@@ -22,6 +22,7 @@ record MobRestores(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         switch (restoring) {
             case TurnBackTimeAction turning -> {
                 this.raiseTheFallen(turning);
+                this.world.enemies().timeTurned(this.caster.id(), this.gameTime);
                 turning.still().ifPresent(occasion -> this.caster.life().phase().holdsStill(this.world.phaseTurn(), occasion, this.gameTime));
             }
             case RewindAction _, CleanseAction _ -> {

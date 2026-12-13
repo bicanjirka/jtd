@@ -2,46 +2,22 @@ package td.level;
 
 import td.board.BoardGround;
 import td.board.BoardLight;
-import td.board.BoardMood;
-import td.board.Darkness;
 import td.board.GroundMotif;
 import td.effect.EffectKind;
-import td.effect.ShieldTemplate;
-import td.enemy.Ability;
-import td.enemy.AbilityTerm;
-import td.enemy.ApplyEffectAction;
 import td.enemy.BodyArchetype;
-import td.enemy.CastTime;
-import td.enemy.ChargeSpeedTrait;
 import td.enemy.EnemyCatalog;
-import td.enemy.EnemyDefinition;
-import td.enemy.HurtSpeedTrait;
 import td.enemy.IdentifiedTrait;
 import td.enemy.ImmunityTrait;
-import td.enemy.MechanicAction;
-import td.enemy.MobMoments.Moment;
-import td.enemy.NearestWallBreakRule;
-import td.enemy.OnDeathTrigger;
-import td.enemy.OnceTrigger;
-import td.enemy.PeriodicTrigger;
-import td.enemy.Phases;
 import td.enemy.Rank;
 import td.enemy.RankedEnemy;
-import td.enemy.SelfTarget;
-import td.enemy.ShieldedImmunityTrait;
-import td.enemy.TraitTerm;
-import td.enemy.UnspurredImmunityTrait;
-import td.enemy.WallChargeRule;
 import td.path.PathColor;
 import td.path.Point;
-import td.stat.DisruptionAura;
 import td.stat.EnemyStat;
 import td.wave.PathDefinition;
 import td.wave.RoundDefinition;
 import td.wave.ShortcutDefinition;
 
 import java.util.List;
-import java.util.Set;
 
 /**
  * The Labyrinth: one lane fills every cell of a small board but the nine at its heart, so the defence is whatever
@@ -68,48 +44,6 @@ final class LabyrinthLevel {
                     .withTenacity(fast.baseStats().value(EnemyStat.TENACITY) + 40f)
                     .withAdditionalTraits(List.of(IdentifiedTrait.named("bronze",
                             new ImmunityTrait(EffectKind.BURN)))));
-
-    /**
-     * The bronze guardian: a body that breaks easily under a crit, inside a shield too big to shoot through and
-     * recast again and again. A tower that strips, pierces, blocks or turns shields is the way in. The board is dark
-     * until its first shield breaks, and its fall brings down the wall nearest it.
-     */
-    private static final NearestWallBreakRule BREAKS_NEAREST_WALL = new NearestWallBreakRule();
-
-    private static final RankedEnemy TALOS = RankedEnemy.unique(
-            EnemyDefinition.of("talos", "Talos", 6000, 60, 0.35f, BodyArchetype.TALOS)
-                    .withDescription("Where it falls, the nearest wall of the maze falls with it: choose where you kill it.")
-                    .withStats(75f, 75f, 0f, 0f, -25f, 0f, -60f, 25f)
-                    .withTraits(List.of(new ImmunityTrait(EffectKind.DAZED), new ImmunityTrait(EffectKind.FREEZE)))
-                    .withAbilities(List.of(
-                            new Ability(AbilityTerm.BRONZE_SHELL, new OnceTrigger(1),
-                                    new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(1f), new SelfTarget())),
-                            new Ability(AbilityTerm.BRONZE_SHELL, new PeriodicTrigger(240),
-                                    new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(0.5f), new SelfTarget())).withCast(CastTime.walking(20)),
-                            new Ability(AbilityTerm.TOPPLE, new OnDeathTrigger(), new MechanicAction(BREAKS_NEAREST_WALL))))
-                    .withMechanics(List.of(BREAKS_NEAREST_WALL))
-                    .withPhases(Phases.startingIn(BoardMood.dark(Darkness.DIM)).thenAtMoment(Moment.SHIELD_BROKEN, BoardMood.calm())),
-            180);
-
-    /**
-     * The Minotaur: bellowing so the towers near it falter and faster the more it bleeds. It charges each cracked wall
-     * it comes to behind a fresh hide, faster the longer it runs; only a Daze once the hide is broken stops it.
-     */
-    private static final RankedEnemy MINOTAUR = RankedEnemy.unique(
-            EnemyDefinition.of("minotaur", "The Minotaur", 12000, 0, 0.5f, BodyArchetype.MINOTAUR)
-                    .withDescription("Break its hide as it charges a cracked wall, then Daze it, or it breaks through.")
-                    .withStats(90f, 60f, 8f, 0f, 0f, 100f, 60f, 50f)
-                    .withDisruption(new DisruptionAura(3.4375f, 0.65f, 1.5f))
-                    .withTraits(List.of(new HurtSpeedTrait(2.05f), new ImmunityTrait(EffectKind.FREEZE),
-                            new ChargeSpeedTrait(1f, 4f), new UnspurredImmunityTrait(EffectKind.DAZED),
-                            new ShieldedImmunityTrait(TraitTerm.OXHIDE, Set.of(EffectKind.DAZED))))
-                    .withMechanics(List.of(new WallChargeRule(List.of(0.04f, 0.06f, 0.08f), 60, 40)))
-                    .withPhases(Phases.startingIn(BoardMood.calm())
-                            .thenAtHealth(0.666f, BoardMood.dark(Darkness.DIM))
-                            .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))
-                            .pausingAtEnd())
-                    .withMoodLeft(BoardMood.calm().withGroundOpened()),
-            240);
 
     /** Square corners, as a maze's are: a rounded one would leave a corner cell buildable. */
     private static final PathColor STONE_COLOR = PathColor.of(200, 170, 120);
@@ -160,7 +94,7 @@ final class LabyrinthLevel {
             .withStartingLives(STARTING_LIVES)
             .withGround(BoardGround.of(0x2E2A22, GroundMotif.FLAGSTONES, 0x3A352B)
                     .withLight(BoardLight.of(0xFFF0D0, 0x141A28, 0x6E6656)).withHaze(0.25f))
-            .withCustomRankedEnemies(List.of(BRONZE_BULL, TALOS, MINOTAUR));
+            .withCustomRankedEnemies(List.of(BRONZE_BULL, TalosEnemy.talos(), MinotaurEnemy.minotaur()));
 
     private LabyrinthLevel() {
     }

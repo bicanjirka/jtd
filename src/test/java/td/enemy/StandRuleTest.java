@@ -6,6 +6,7 @@ import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.effect.DamageSink;
 import td.effect.Effect;
+import td.effect.EffectKind;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Point;
@@ -16,7 +17,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * A straight lane from x 0 to x 1000, with two places to stand beside it, about 300 and 600 along, and a mob whose
+ * A straight lane from x 0 to x 1000, with two places to stand on it, about 300 and 600 along, and a mob whose
  * second phase begins at half its health and its third at a quarter.
  */
 class StandRuleTest {
@@ -26,7 +27,7 @@ class StandRuleTest {
     private static final float FLOOR = 0.25f;
     private static final double BETWEEN = 400;
     private static final double SECOND_PLACE = 18.5 * 32;
-    private static final int WALK_ON = 40;
+    private static final int LONG = 100;
     private static final int TICKS = 10;
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
@@ -45,25 +46,28 @@ class StandRuleTest {
     }
 
     @Test
-    void itsPhaseBegunBetweenTwoPlacesItWalksOnToTheNextAndStandsThere() {
-        this.halve();
+    void itsPhaseBegunItWindsItselfForwardToTheNextPlaceAndStandsThereAtOnceFreeOfWhatStoppedIt() {
+        this.mob.applyEffect(Effect.dazed(LONG, DamageSink.none()));
+        boolean dazed = this.mob.hasEffect(EffectKind.DAZED);
 
-        this.tick(WALK_ON);
+        this.halve();
         double stood = this.mob.motion().distance();
         this.tick(TICKS);
 
+        assertThat(dazed).isTrue();
         assertThat(this.stand().isStanding()).isTrue();
-        assertThat(stood).isBetween(SECOND_PLACE, SECOND_PLACE + SPEED);
+        assertThat(stood).isEqualTo(SECOND_PLACE);
         assertThat(this.mob.motion().distance()).isEqualTo(stood);
+        assertThat(this.mob.hasEffect(EffectKind.DAZED)).isFalse();
     }
 
     @Test
-    void itsHealthGoesNoLowerThanJustAboveTheFloorUntilItStandsAndThenMay() {
-        this.halve();
+    void oneHitFromFullHealthLeavesItAboveTheFloorUntilItStandsAndThenItMayFall() {
+        this.tick(1);
         this.hit(HEALTH);
         int before = this.mob.getHealth();
 
-        this.tick(WALK_ON);
+        this.tick(1);
         this.hit(HEALTH);
 
         assertThat((float) before / this.mob.getMaxHealth()).isGreaterThan(FLOOR);
@@ -73,7 +77,6 @@ class StandRuleTest {
     @Test
     void aLaterPhaseSetsItWalkingAgain() {
         this.halve();
-        this.tick(WALK_ON);
         this.hit(HEALTH * 0.3f);
         this.tick(1);
         double at = this.mob.motion().distance();
@@ -86,9 +89,8 @@ class StandRuleTest {
 
     @Test
     void whatAnswersItsStandWhileItIsSilencedWaitsUntilItIsFree() {
+        this.mob.applyEffect(Effect.silenced(TICKS, DamageSink.none()));
         this.halve();
-        this.mob.applyEffect(Effect.silenced(WALK_ON + TICKS, DamageSink.none()));
-        this.tick(WALK_ON);
         int called = this.calledNow();
 
         this.tick(2 * TICKS);

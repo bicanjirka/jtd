@@ -270,6 +270,8 @@ public final class EnemyStatText {
         }
         effect.nextShare().ifPresent(share -> rows.add(SheetLine.Sentence.of(
                 TermText.of("the next one lasts " + TermNumbers.percent((float) share)).asSentence())));
+        effect.letsThrough().ifPresent(share -> rows.add(SheetLine.Sentence.of(TermText.of("while its shell is whole, only "
+                + TermNumbers.percent((float) share) + " of each hit gets through").asSentence())));
         return rows;
     }
 

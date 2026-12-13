@@ -104,6 +104,14 @@ first sight, so the figures read stricter than B3's.
 **Approach:** keep what does not change from frame to frame as a picture: the shock's arcs as pictures per still-pose
 body outline in a few sets (about a third off the Burst's shots), the path marks into the ground's kept picture.
 Profile each with `--jfr` first. Once every family is within its share, make `--gate-shares` the default.
+**Since the finales played (2026-12-13), the full board fails the 2x gate.** The default run is the Amber Hive, whose
+Warden now walks with four Elite Brood Nurses: they live through the fight and keep casting Mend and Ward, so heal
+glows, shield bubbles and cast rings are drawn on every drone around her. Enemies at 2x rose by about 2.5 ms
+(8.3 against 10.9, alternating pairs against Veteran Nurses at 0.84 of the towers family), which takes the run past
+16 ms on a quiet machine; the owner accepted it until this entry is done. Make a restoring effect's look cheap per
+body (a kept picture per glow, bubble and ring size) before anything else here. The Keeper's fight
+(`boss=keeperOfHours`) reads about 0.85 ms more in enemies since its stasis looks, cause not found, and sits on the
+16 ms line.
 
 ### Damage number density is on dev knobs until the live review
 

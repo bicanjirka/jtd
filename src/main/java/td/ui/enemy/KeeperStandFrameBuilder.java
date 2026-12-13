@@ -15,7 +15,6 @@ import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.BossDraw;
 import td.ui.render.SandBurstDraw;
-import td.ui.render.StandRingDraw;
 import td.ui.render.StandScorchDraw;
 import td.ui.render.StasisDialDraw;
 import td.ui.render.TimeTailDraw;
@@ -26,17 +25,13 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * Describes the Keeper's stand: a ring of sand closing on the place it is bound for; while it stands a dial of hours
- * round it that lights toward the next wave of its horde, sand bursting up where each wave comes in, and a thread from
- * every Timekeeper near it that winds up a rewind on it; the place scorched pale once it walks on or falls; and as it
- * falls, its sand running out of it into the nearest place it might have stood.
+ * Describes the Keeper's stand: while it stands a dial of hours round it that lights toward the next wave of its horde,
+ * sand bursting up where each wave comes in, and a thread from every Timekeeper near it that winds up a rewind on it;
+ * the place scorched pale once it walks on or falls, sand bursting up once more where the wave that parts as it walks
+ * again comes in; and as it falls, its sand running out of it into the nearest place it might have stood.
  */
 final class KeeperStandFrameBuilder {
 
-    /** In cells: how wide the ring is far off and once there, and how near it starts to close. */
-    private static final float RING_FAR_CELLS = 0.95f;
-    private static final float RING_THERE_CELLS = 0.4f;
-    private static final float RING_CLOSES_CELLS = 6f;
     private static final float DIAL_CELLS = 1.2f;
     private static final int DIAL_TICKS = 12;
     private static final float MOUTH_CELLS = 1.0f;
@@ -64,19 +59,16 @@ final class KeeperStandFrameBuilder {
         switch (stand.stand()) {
             case MobStand.Stand.Walking _ -> {
             }
-            case MobStand.Stand.Bound bound -> {
-                Vec2 place = stand.places().get(bound.place()).centre(Math.round(cell));
-                float near = 1f - Math.min(1f, (float) Math.hypot(place.x() - keeper.getX(), place.y() - keeper.getY())
-                        / (RING_CLOSES_CELLS * cell));
-                under.add(new StandRingDraw((float) place.x(), (float) place.y(),
-                        cell * (RING_FAR_CELLS + (RING_THERE_CELLS - RING_FAR_CELLS) * (float) Easing.inOut(near)), near,
-                        at.seconds(), at.signAlpha()));
-            }
             case MobStand.Stand.Standing _ -> {
-                addHorde(fight, at, footY, under);
-                addThreads(keeper, at, under);
+                if (!KeeperFrameBuilder.isWinding(keeper)) {
+                    addHorde(fight, at, footY, under);
+                    addThreads(keeper, at, under);
+                }
             }
-            case MobStand.Stand.Done done -> addScorch(stand, done.stood(), cell, at.signAlpha(), under);
+            case MobStand.Stand.Done done -> {
+                addScorch(stand, done.stood(), cell, at.signAlpha(), under);
+                addBursts(fight, at, under);
+            }
         }
     }
 
@@ -88,13 +80,27 @@ final class KeeperStandFrameBuilder {
             return;
         }
         MobHorde horde = found.get();
+        under.add(new StasisDialDraw(at.x(), footY, DIAL_CELLS * keeper.cellSize(), DIAL_TICKS, horde.towardNext(), burst(fight, horde),
+                at.signAlpha()));
+        addBursts(fight, at, under);
+    }
+
+    /** How far the last wave's flare has run, 0 to 1; 1 before the first. */
+    private static float burst(BossFight fight, MobHorde horde) {
         float since = horde.brought() == 0 ? WAVE_TICKS : fight.gameTime() - horde.broughtAt() + fight.into();
-        float burst = Math.min(1f, Math.max(0f, since / WAVE_TICKS));
-        float cell = keeper.cellSize();
-        under.add(new StasisDialDraw(at.x(), footY, DIAL_CELLS * cell, DIAL_TICKS, horde.towardNext(), burst, at.signAlpha()));
+        return Math.min(1f, Math.max(0f, since / WAVE_TICKS));
+    }
+
+    /** Sand bursting up where the last wave came in, the one that parts as it walks again too, while that runs. */
+    private static void addBursts(BossFight fight, EnemyStatusSpot at, List<BossDraw> under) {
+        Optional<MobHorde> found = fight.mob().appearance().mechanic(MobHorde.class);
+        if (found.isEmpty()) {
+            return;
+        }
+        float burst = burst(fight, found.get());
         if (burst < 1f) {
-            for (Vec2 mouth : horde.mouths()) {
-                under.add(new SandBurstDraw((float) mouth.x(), (float) mouth.y(), MOUTH_CELLS * cell, burst, at.signAlpha()));
+            for (Vec2 mouth : found.get().mouths()) {
+                under.add(new SandBurstDraw((float) mouth.x(), (float) mouth.y(), MOUTH_CELLS * fight.mob().cellSize(), burst, at.signAlpha()));
             }
         }
     }
@@ -143,7 +149,7 @@ final class KeeperStandFrameBuilder {
         OptionalInt stood = switch (stand.stand()) {
             case MobStand.Stand.Standing standing -> standing.place();
             case MobStand.Stand.Done done -> done.stood();
-            case MobStand.Stand.Walking _, MobStand.Stand.Bound _ -> OptionalInt.empty();
+            case MobStand.Stand.Walking _ -> OptionalInt.empty();
         };
         addScorch(stand, stood, cell, 1f, fallen);
         float run = fight.fallen(RUN_TICKS);

@@ -10,8 +10,9 @@ import java.util.Optional;
 
 /**
  * Brings forth, while its mob stands at its {@link StandRule}'s stand, the next of its {@code waves} every
- * {@code everyTicks}, the first as it comes to stand and the last again once past the end. It comes with the stand, not
- * as a cast, so nothing that holds or silences its mob stops it. Each wave is shared out evenly over every lane that runs
+ * {@code everyTicks}, the first the tick after it stands and the last again once past the end; the count waits while its
+ * mob winds up a turn of time. As the stand ends, a tick on, the wave then due pours out once more, on the lanes as they
+ * run then. It comes with the stand, not as a cast, so nothing that holds or silences its mob stops it. Each wave is shared out evenly over every lane that runs
  * through the place it stands, each part born where that lane passes, walking on with it; they pay nothing.
  *
  * @param waves each wave's squads, the first first
@@ -46,6 +47,7 @@ public record HordeRule(List<List<SquadAction>> waves, int everyTicks) implement
         return Optional.of(new AbilityEntry(AbilityTerm.HORDE, TermText.of("while it stands at its stand, brings forth the next of its "
                 + this.waves.size() + " waves every " + TermNumbers.seconds((float) this.everyTicks / TickRate.TICKS_PER_SECOND)
                 + ", each bigger than the last and the last again after that, shared out evenly over the lanes that run"
-                + " through its stand and born there; nothing that holds it stops them, and they pay nothing")));
+                + " through its stand and born there, and as it walks again the wave then due pours out once more; nothing that"
+                + " holds it stops them, and they pay nothing")));
     }
 }

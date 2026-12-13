@@ -167,6 +167,16 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         return target.radiusCells() * this.world.getBoard().scale();
     }
 
+    /** Whether {@code other} called the caster and walks it in its retinue: what a retinue spreads around never reaches it. */
+    private boolean attendedBy(EnemyMob other) {
+        if (this.caster.caller().isEmpty()) {
+            return false;
+        }
+        DefinedEnemyMob mob = other.accept(EnemyMobVisitor.AS_DEFINED);
+        return mob.id() == this.caster.caller().getAsLong()
+                && mob.mechanics().find(MobAttendance.class).map(attendance -> attendance.attends(this.caster)).orElse(false);
+    }
+
     /** @return how many it reached: none from a caster in daylight */
     private int applyToOthersInRadius(EffectTemplate template, float radius) {
         if (this.caster.inDaylight()) {
@@ -182,7 +192,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             }
             double dx = other.getX() - selfX;
             double dy = other.getY() - selfY;
-            if (dx * dx + dy * dy <= radius2) {
+            if (dx * dx + dy * dy <= radius2 && !this.attendedBy(other)) {
                 other.applyEffect(template.toEffect(MobAbilityContext::creditNoOne).from(this.source));
                 reached++;
             }

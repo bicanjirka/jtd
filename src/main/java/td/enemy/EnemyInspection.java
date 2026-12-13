@@ -87,6 +87,10 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         List<EffectState> effects = new ArrayList<>();
         for (EffectKind kind : mob.effectKindsByGain()) {
             EffectState state = active.contains(kind) ? activeState(live, kind) : EffectState.faded(kind);
+            if (kind == EffectKind.SEALED) {
+                state = state.withLetsThrough(mob.mechanics().find(MobSeal.class)
+                        .map(seal -> OptionalDouble.of(seal.letsThrough())).orElse(OptionalDouble.empty()));
+            }
             OptionalDouble nextShare = kind == EffectKind.FREEZE ? mob.effects().nextFreezeShare() : OptionalDouble.empty();
             effects.add(nextShare.isPresent() ? state.withNextShare((float) nextShare.getAsDouble()) : state);
         }
@@ -232,7 +236,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
     public record EffectState(EffectKind kind, OptionalInt remainingTicks, int stacks, float level,
                               OptionalInt clockTicks, OptionalDouble fullness, OptionalDouble fuel, boolean faded,
                               OptionalDouble nextShare, List<ShareState> shares, Optional<CountPhase> phase,
-                              int sources) {
+                              int sources, OptionalDouble letsThrough) {
 
         public EffectState {
             shares = List.copyOf(shares);
@@ -241,59 +245,64 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         /** An effect with no stacks, level or shares; add them with the {@code withX} copies. */
         public static EffectState of(EffectKind kind, OptionalInt remainingTicks) {
             return new EffectState(kind, remainingTicks, 0, 0f, OptionalInt.empty(), OptionalDouble.empty(),
-                    OptionalDouble.empty(), false, OptionalDouble.empty(), List.of(), Optional.empty(), 0);
+                    OptionalDouble.empty(), false, OptionalDouble.empty(), List.of(), Optional.empty(), 0, OptionalDouble.empty());
         }
 
         /** A freeze that ended while its meter still runs. */
         public static EffectState faded(EffectKind kind) {
             return new EffectState(kind, OptionalInt.empty(), 0, 0f, OptionalInt.empty(), OptionalDouble.empty(),
-                    OptionalDouble.empty(), true, OptionalDouble.empty(), List.of(), Optional.empty(), 0);
+                    OptionalDouble.empty(), true, OptionalDouble.empty(), List.of(), Optional.empty(), 0, OptionalDouble.empty());
         }
 
         public EffectState withStacks(int stacks) {
             return new EffectState(this.kind, this.remainingTicks, stacks, this.level, this.clockTicks, this.fullness,
-                    this.fuel, this.faded, this.nextShare, this.shares, this.phase, this.sources);
+                    this.fuel, this.faded, this.nextShare, this.shares, this.phase, this.sources, this.letsThrough);
         }
 
         public EffectState withLevel(float level) {
             return new EffectState(this.kind, this.remainingTicks, this.stacks, level, this.clockTicks, this.fullness,
-                    this.fuel, this.faded, this.nextShare, this.shares, this.phase, this.sources);
+                    this.fuel, this.faded, this.nextShare, this.shares, this.phase, this.sources, this.letsThrough);
         }
 
         public EffectState withClockTicks(OptionalInt clockTicks) {
             return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level, clockTicks, this.fullness,
-                    this.fuel, this.faded, this.nextShare, this.shares, this.phase, this.sources);
+                    this.fuel, this.faded, this.nextShare, this.shares, this.phase, this.sources, this.letsThrough);
         }
 
         public EffectState withFullness(OptionalDouble fullness) {
             return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level, this.clockTicks, fullness,
-                    this.fuel, this.faded, this.nextShare, this.shares, this.phase, this.sources);
+                    this.fuel, this.faded, this.nextShare, this.shares, this.phase, this.sources, this.letsThrough);
         }
 
         public EffectState withFuel(OptionalDouble fuel) {
             return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level, this.clockTicks,
-                    this.fullness, fuel, this.faded, this.nextShare, this.shares, this.phase, this.sources);
+                    this.fullness, fuel, this.faded, this.nextShare, this.shares, this.phase, this.sources, this.letsThrough);
         }
 
         public EffectState withNextShare(float nextShare) {
             return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level, this.clockTicks,
                     this.fullness, this.fuel, this.faded, OptionalDouble.of(nextShare), this.shares, this.phase,
-                    this.sources);
+                    this.sources, this.letsThrough);
         }
 
         public EffectState withShares(List<ShareState> shares) {
             return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level, this.clockTicks,
-                    this.fullness, this.fuel, this.faded, this.nextShare, shares, this.phase, this.sources);
+                    this.fullness, this.fuel, this.faded, this.nextShare, shares, this.phase, this.sources, this.letsThrough);
         }
 
         public EffectState withPhase(Optional<CountPhase> phase) {
             return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level, this.clockTicks,
-                    this.fullness, this.fuel, this.faded, this.nextShare, this.shares, phase, this.sources);
+                    this.fullness, this.fuel, this.faded, this.nextShare, this.shares, phase, this.sources, this.letsThrough);
+        }
+
+        public EffectState withLetsThrough(OptionalDouble letsThrough) {
+            return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level, this.clockTicks,
+                    this.fullness, this.fuel, this.faded, this.nextShare, this.shares, this.phase, this.sources, letsThrough);
         }
 
         public EffectState withSources(int sources) {
             return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level, this.clockTicks,
-                    this.fullness, this.fuel, this.faded, this.nextShare, this.shares, this.phase, sources);
+                    this.fullness, this.fuel, this.faded, this.nextShare, this.shares, this.phase, sources, this.letsThrough);
         }
     }
 

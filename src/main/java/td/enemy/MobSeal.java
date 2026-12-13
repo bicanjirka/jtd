@@ -222,6 +222,11 @@ public final class MobSeal implements MobMechanic {
         return this.rule.seal().durationTicks();
     }
 
+    /** How much of each hit gets through its shell while it is whole. */
+    float letsThrough() {
+        return this.rule.shell().taken();
+    }
+
     /** Whether it lies sealed now. */
     public boolean isSealed() {
         return this.open;

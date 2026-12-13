@@ -1,6 +1,7 @@
 package td.enemy;
 
 import org.junit.jupiter.api.Test;
+import td.board.BoardMood;
 import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.effect.DamageSink;
@@ -71,6 +72,20 @@ class CastingTest {
 
         assertThat(atRelease).isEqualTo(whereItStopped);
         assertThat(mob.getX()).isGreaterThan(atRelease);
+    }
+
+    @Test
+    void aCastWindingUpAsItsCasterLeavesTheAbilitysPhasesNeverLands() {
+        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("caster")
+                .withAbilities(List.of(shielding(new PeriodicTrigger(PERIOD), CastTime.focused(WIND_UP)).inPhases(PhaseSpan.between(0, 0))))
+                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm())));
+        EnemyFixtures.tickEnemies(this.world, 1, PERIOD + 2);
+
+        mob.doDamage(Damage.physical(mob.getHealth() * 3 / 4));
+        EnemyFixtures.tickEnemies(this.world, PERIOD + 3, RELEASE_TICK + PERIOD);
+
+        assertThat(mob.moments().casting().windUp()).isEmpty();
+        assertThat(shielded(mob)).isFalse();
     }
 
     @Test

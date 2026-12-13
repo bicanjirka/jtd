@@ -31,6 +31,8 @@ public final class PhaseTurn {
     public enum Occasion {
         PHASE_BEGAN,
         FIGHT_ENDED,
+        /** A boss turned time back a little. */
+        TIME_REWOUND,
         /** A boss turned time back far, as it came to its stand. */
         TIME_TURNED,
         /** A boss turned time back far once more, and turned its glass over. */

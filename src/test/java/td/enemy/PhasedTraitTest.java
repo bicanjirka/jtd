@@ -3,6 +3,9 @@ package td.enemy;
 import org.junit.jupiter.api.Test;
 import td.board.BoardMood;
 import td.damage.Damage;
+import td.effect.DamageSink;
+import td.effect.Effect;
+import td.effect.EffectKind;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.world.GameWorld;
@@ -32,5 +35,25 @@ class PhasedTraitTest {
 
         assertThat(before).isEqualTo(plain.getSpeed());
         assertThat(phased.getSpeed()).isEqualTo(FASTER * plain.getSpeed());
+    }
+
+    @Test
+    void aPhasedImmunityLetsItsKindInBeforeItsPhaseAndKeepsItOutInIt() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("boss").withHealthAndPrice(1000, 1)
+                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm()))
+                .withTraits(List.of(new PhasedTrait(PhaseSpan.from(1), new ImmunityTrait(EffectKind.DAZED)))));
+        boss.doTick(1);
+        boss.applyEffect(Effect.dazed(1, DamageSink.none()));
+        boolean before = boss.hasEffect(EffectKind.DAZED);
+        boss.doTick(2);
+        boss.doTick(3);
+        boss.doDamage(Damage.physical(boss.getHealth() / 2));
+        boss.doTick(4);
+
+        boss.applyEffect(Effect.dazed(1, DamageSink.none()));
+
+        assertThat(before).isTrue();
+        assertThat(boss.hasEffect(EffectKind.DAZED)).isFalse();
     }
 }

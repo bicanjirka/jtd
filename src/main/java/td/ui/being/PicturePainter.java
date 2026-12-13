@@ -90,6 +90,10 @@ final class PicturePainter {
                 crest(g, BeingPainter.contour(being, facing, scale, seed), new Color(rimmed.rgb()),
                         Math.max(RIM_LEAST / device, scale * RIM_SHARE));
             }
+            case Flat flat -> {
+                g.setColor(new Color(flat.rgb()));
+                g.fill(BeingPainter.contour(being, facing, scale, seed));
+            }
             case Lit lit -> litSide(g, BeingPainter.contour(being, facing, scale, seed), lit.towardRadians(),
                     Math.max(RIM_LEAST / device, scale * LIT_RIM_SHARE));
         }
@@ -113,6 +117,24 @@ final class PicturePainter {
         g.translate(centreX, centreY);
         g.scale(device, device);
         litSide(g, new Area(outline), lit.towardRadians(), Math.max(RIM_LEAST / device, scale * LIT_RIM_SHARE));
+        g.dispose();
+        return new Picture(image, centreX, centreY);
+    }
+
+    /** A being whose kept {@code outline} is in board pixels round its ground centre, filled in {@code color}. */
+    static Picture flat(Shape outline, Color color, float device) {
+        Rectangle2D reach = outline.getBounds2D();
+        int centreX = (int) Math.ceil(-reach.getMinX() * device) + PADDING;
+        int centreY = (int) Math.ceil(-reach.getMinY() * device) + PADDING;
+        int width = centreX + (int) Math.ceil(reach.getMaxX() * device) + PADDING;
+        int height = centreY + (int) Math.ceil(reach.getMaxY() * device) + PADDING;
+        BufferedImage image = new BufferedImage(Math.max(1, width), Math.max(1, height), BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D g = image.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.translate(centreX, centreY);
+        g.scale(device, device);
+        g.setColor(color);
+        g.fill(outline);
         g.dispose();
         return new Picture(image, centreX, centreY);
     }

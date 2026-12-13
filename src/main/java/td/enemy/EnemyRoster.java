@@ -22,6 +22,7 @@ public class EnemyRoster implements EnemyRegistry {
     private final AtomicLong leaks = new AtomicLong();
     private final Map<Long, CalledTally> called = new HashMap<>();
     private final List<WalkEndListener> walkEndListeners = new CopyOnWriteArrayList<>();
+    private final TurnOfTimeMark turnOfTime = new TurnOfTimeMark();
     // Swapped whole in one write, so a reader never sees a half-filled roster.
     private volatile List<EnemyMob> enemies = new CopyOnWriteArrayList<>();
 
@@ -37,6 +38,25 @@ public class EnemyRoster implements EnemyRegistry {
     public void setEnemies(EnemyMob[] enemies) {
         this.enemies = new CopyOnWriteArrayList<>(List.of(enemies));
         this.called.clear();
+        this.turnOfTime.clear();
+    }
+
+    /**
+     * The mob {@code by} turned time back on tick {@code gameTime}: nothing else is cast or born on that tick. Who comes
+     * after it in the roster holds back; whoever ticked before it did so before time turned.
+     */
+    void timeTurned(long by, int gameTime) {
+        this.turnOfTime.mark(by, gameTime);
+    }
+
+    /** Whether time was turned back on tick {@code gameTime}. */
+    boolean isTimeTurning(int gameTime) {
+        return this.turnOfTime.isOn(gameTime);
+    }
+
+    /** Whether time was turned back on tick {@code gameTime} by another than the mob {@code self}. */
+    boolean holdsBack(long self, int gameTime) {
+        return this.turnOfTime.holdsBack(self, gameTime);
     }
 
     /** Whether {@code mob} is listed, dead or not. */
@@ -189,6 +209,7 @@ public class EnemyRoster implements EnemyRegistry {
     }
 
     public void clear() {
+        this.turnOfTime.clear();
         this.count.set(0);
         this.enemies.clear();
         this.called.clear();

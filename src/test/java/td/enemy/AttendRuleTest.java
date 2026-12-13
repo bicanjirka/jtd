@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import td.damage.Damage;
 import td.effect.DamageSink;
 import td.effect.Effect;
+import td.effect.EffectKind;
+import td.effect.HealTemplate;
 import td.fixtures.BoardFixtures;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
@@ -25,6 +27,7 @@ class AttendRuleTest {
     private static final int CAUGHT_UP = 150;
     private static final int LATER = 100;
     private static final int TICKS = 10;
+    private static final float REACH_CELLS = 50f;
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
     private final AttendRule rule = new AttendRule("kin", FIRST_CELLS, 0.5f);
@@ -32,7 +35,9 @@ class AttendRuleTest {
     private int time;
 
     AttendRuleTest() {
-        this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("kin").withBaseSpeed(KIN_SPEED));
+        this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("kin").withBaseSpeed(KIN_SPEED)
+                .withAbilities(List.of(new Ability(AbilityTerm.MEND, new PeriodicTrigger(TICKS),
+                        new ApplyEffectAction(new HealTemplate(1f, LATER), new RadiusTarget(REACH_CELLS))))));
         this.caller = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("caller").withBaseSpeed(CALLER_SPEED)
                 .withMechanics(List.of(this.rule))
                 .withAbilities(List.of(
@@ -76,6 +81,18 @@ class AttendRuleTest {
         this.tick(TICKS);
 
         assertThat(kin.motion().distance() - at).isCloseTo(KIN_SPEED * TICKS, within(1e-3));
+    }
+
+    @Test
+    void whatItsRetinueSpreadsReachesOthersNearButNeverTheCaller() {
+        DefinedEnemyMob other = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("other"));
+        other.jumpToDistance(AHEAD);
+        this.marched();
+
+        this.tick(CAUGHT_UP);
+
+        assertThat(other.hasEffect(EffectKind.HEAL)).isTrue();
+        assertThat(this.caller.hasEffect(EffectKind.HEAL)).isFalse();
     }
 
     private DefinedEnemyMob marched() {
