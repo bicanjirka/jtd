@@ -8,19 +8,20 @@ the targets a verdict checks. Read it before judging a number. For a per-tower r
 
 ```bash
 mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport   # --kinds golem,yeti --ranks grunt,elite --fit golem=1.7; seconds
-mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench         # --towers sniper,burst --scenarios stream,group --quick; a minute
+mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench         # --towers sniper,burst --scenarios stream,group --quick; one tower 30 s, with --quick 10 s; every tower or --teams takes minutes
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerReport        # --tower sniper prints one tower's rows; seconds
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerPriceWriter   # writes the report's prices into the towers' sources
 mvn -q compile exec:java -Dexec.mainClass=td.balance.WavePowerReport    # --levels rift,hive; two minutes
-mvn -q compile exec:java -Dexec.mainClass=td.balance.PlayCheck          # --level rift --seed 7 --players best,mortar --ahead 1 --verbose; twenty minutes
+mvn -q compile exec:java -Dexec.mainClass=td.balance.PlayCheck          # --level rift --seed 7 --players best,mortar --ahead 1 --verbose; twenty minutes and more
 mvn -q compile exec:java -Dexec.mainClass=td.balance.BossCheck          # --boss yeti --level rift --round 8 --lane 2; one placement's power limit, from the level's stored play-script-<level>.tsv
 mvn -q compile exec:java -Dexec.mainClass=td.balance.BossBench          # --boss yeti,golem --credits 1000 --ceiling; a guess of every type boss's health at 100 against a general panel
 mvn -q compile exec:java -Dexec.mainClass=td.balance.BossMechanicWeigher -Dexec.args="--boss knight"   # a boss's limit whole and without each part, against its benched defence and a general panel
 mvn -q compile exec:java -Dexec.mainClass=td.balance.BossHealthWriter   # writes boss-bench.tsv's health at 100 into each boss step
 ```
 
-- Run the stages in order: each reads what the one before stored in `target/balance/`. A tower change is followed by
-  `TowerBench` and `TowerReport`, then `WavePowerReport`; a wave change by `WavePowerReport`, then `PlayCheck`.
+- Run only what `docs/BALANCE.md` "Which run a change needs" names for the change: narrow runs while trying values, the
+  long one once when they are settled, a full `PlayCheck` only when the user asks.
+- In a whole rebalance the stages run in order: each reads what the one before stored in `target/balance/`.
 - A run narrowed by `--kinds`, `--levels` or `--players` stores nothing for the next stage; a full run does. Only
   a level's script is stored whenever the best player plays (`--players best`), which is all `BossCheck` needs.
 - Each stage writes a tab-separated sheet for the next and an HTML page for a person (`target/balance/*.html`).

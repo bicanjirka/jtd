@@ -34,7 +34,8 @@ import java.util.stream.Collectors;
  *
  * A full run stores {@code towers.tsv}, {@code tower-pairs.tsv}, {@code tower-teams.tsv},
  * {@code tower-scenarios.tsv} and {@code tower-bench.html} in {@code target/balance/}; with {@code --towers} it
- * replaces only those towers' rows, and the teams whole.
+ * replaces only those towers' rows and keeps the stored teams, whose search takes most of a run; {@code --teams}
+ * measures those too.
  * {@code --scenarios} and {@code --quick} (one seed, a coarse search) print and store nothing. It reads the enemy
  * stage's {@code enemy-power.tsv}.
  */
@@ -54,10 +55,12 @@ public final class TowerBench {
      *
      * @param towers    the towers {@code --towers} names, by type or shop name, else every tower
      * @param scenarios the scenarios {@code --scenarios} names, else every one
+     * @param teams     whether the teams are measured: for every tower, or when {@code --teams} asks
      * @param search    the quick search {@code --quick} asks for, else a full run's
      * @param stores    whether the run stores what it measures: neither quick nor of some scenarios only
      */
-    record Options(List<TowerFactory.Type> towers, List<Scenario> scenarios, CapacitySearch search, boolean stores) {
+    record Options(List<TowerFactory.Type> towers, List<Scenario> scenarios, boolean teams, CapacitySearch search,
+                   boolean stores) {
 
         static Options of(String[] args) {
             Set<String> onlyTowers = option(args, "--towers");
@@ -69,7 +72,8 @@ public final class TowerBench {
                     .toList();
             List<Scenario> scenarios = BenchScenarios.all().stream()
                     .filter(scenario -> onlyScenarios.isEmpty() || onlyScenarios.contains(scenario.name())).toList();
-            return new Options(types, scenarios, quick ? CapacitySearch.quick() : CapacitySearch.full(),
+            boolean teams = onlyTowers.isEmpty() || Arrays.asList(args).contains("--teams");
+            return new Options(types, scenarios, teams, quick ? CapacitySearch.quick() : CapacitySearch.full(),
                     !quick && onlyScenarios.isEmpty());
         }
 
@@ -103,9 +107,16 @@ public final class TowerBench {
         List<List<String>> pairs = BenchPage.pairRows(meter.paired(options.towers()));
         ReportPage.say(String.format(Locale.ROOT, "%n== Pairs%n%s", String.join(" ", page.pairHeader())));
         pairs.forEach(row -> ReportPage.say(String.join(" ", row)));
-        List<List<String>> teams = BenchPage.teamRows(new TeamMeter(options.search(), options.scenarios(), weights).teams());
-        ReportPage.say(String.format(Locale.ROOT, "%n== Teams%n%s", String.join(" ", page.teamHeader())));
-        teams.forEach(row -> ReportPage.say(String.join(" ", row)));
+        List<List<String>> keptTeams = options.teams() ? List.of() : stored(TEAM_SHEET, page.teamHeader());
+        boolean measuresTeams = options.teams() || options.stores() && keptTeams.isEmpty();
+        List<List<String>> teams = measuresTeams
+                ? BenchPage.teamRows(new TeamMeter(options.search(), options.scenarios(), weights).teams()) : keptTeams;
+        if (measuresTeams) {
+            ReportPage.say(String.format(Locale.ROOT, "%n== Teams%n%s", String.join(" ", page.teamHeader())));
+            teams.forEach(row -> ReportPage.say(String.join(" ", row)));
+        } else {
+            ReportPage.say(String.format(Locale.ROOT, "%nTeams not measured: --teams measures them"));
+        }
         List<List<String>> described = page.scenarioRows(meter.described());
         ReportPage.say(String.format(Locale.ROOT, "%n== Scenarios"));
         described.forEach(row -> ReportPage.say(String.join(" ", row)));
@@ -122,7 +133,9 @@ public final class TowerBench {
         ReportPage.Table scenarioTable = BenchPage.scenarios(described);
         ReportPage.store(SHEET, towers);
         ReportPage.store(PAIR_SHEET, pairTable);
-        ReportPage.store(TEAM_SHEET, teamTable);
+        if (measuresTeams) {
+            ReportPage.store(TEAM_SHEET, teamTable);
+        }
         ReportPage.store(SCENARIO_SHEET, scenarioTable);
         ReportPage.publish(PAGE, BenchPage.TITLE, BenchPage.INTRO, List.of(scenarioTable, towers, pairTable, teamTable));
         ReportPage.say("Stored in " + ReportPage.FOLDER);
@@ -131,16 +144,19 @@ public final class TowerBench {
     /** The stored rows of {@code sheet} that are not {@code replaced}, then {@code fresh}; only {@code fresh} when the sheet's columns changed. */
     private static List<List<String>> merged(String sheet, List<String> header, List<List<String>> fresh,
                                              Predicate<List<String>> replaced) {
-        List<List<String>> rows = new ArrayList<>();
-        if (Files.exists(ReportPage.FOLDER.resolve(sheet + ".tsv"))) {
-            List<List<String>> stored = ReportPage.load(sheet);
-            if (!stored.isEmpty() && stored.getFirst().equals(header)) {
-                stored.stream().skip(1).filter(row -> !replaced.test(row)).forEach(rows::add);
-            }
-        }
+        List<List<String>> rows = new ArrayList<>(stored(sheet, header).stream().filter(row -> !replaced.test(row)).toList());
         rows.addAll(fresh);
         List<String> order = Arrays.stream(TowerFactory.Type.values()).map(Enum::name).toList();
         rows.sort(Comparator.comparingInt(row -> order.indexOf(row.getFirst())));
         return rows;
+    }
+
+    /** The rows stored in {@code sheet} under this {@code header}; none when it is missing or its columns changed. */
+    private static List<List<String>> stored(String sheet, List<String> header) {
+        if (!Files.exists(ReportPage.FOLDER.resolve(sheet + ".tsv"))) {
+            return List.of();
+        }
+        List<List<String>> stored = ReportPage.load(sheet);
+        return !stored.isEmpty() && stored.getFirst().equals(header) ? stored.subList(1, stored.size()) : List.of();
     }
 }

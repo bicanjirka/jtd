@@ -7,7 +7,7 @@ towers in code; the wave tool weighs a round with no tower and prices its defenc
 ```bash
 mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport   # every enemy at every rank; seconds
 mvn -q compile exec:java -Dexec.mainClass=td.balance.WavePowerReport    # every round of every level; two minutes
-mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench         # every build of every tower; a minute
+mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench         # every build of every tower, and the teams; minutes, so name the tower
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerReport        # prices and verdicts from the bench's sheets; seconds
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerPriceWriter   # writes the prices the report calls off into the towers' sources
 mvn -q compile exec:java -Dexec.mainClass=td.balance.PlayCheck          # one level played by players that try before they buy; twenty minutes
@@ -23,24 +23,40 @@ java -cp "target/classes;target/balance-book;$(cat target/runtime-classpath.txt)
 ```
 
 `EnemyPowerReport` takes `--kinds golem,yeti`, `--ranks grunt,elite` and `--fit golem=1.7,yeti=1.7`;
-`WavePowerReport` takes `--levels rift,hive`; `TowerBench` takes `--towers sniper,burst`, `--scenarios stream,group`
-and `--quick`; `TowerReport` reads what the bench stored, and with `--tower <it>` prints only that tower's rows
+`WavePowerReport` takes `--levels rift,hive`; `TowerBench` takes `--towers sniper,burst`, `--scenarios stream,group`,
+`--teams` and `--quick`; `TowerReport` reads what the bench stored, and with `--tower <it>` prints only that tower's rows
 (it still stores and publishes every tower); `PlayCheck` takes `--level rift`
 (Iron Crossing without it), `--seed 7`, `--players best,mortar`, `--ahead 1` and `--verbose`. All store their rows in
 `target/balance/`. `WavePowerReport` reads the bench's sheets, so it runs after `TowerBench`; with `--levels` it
 prints and stores nothing, as `PlayCheck` does with `--players`.
 
+## Which run a change needs
+
+Run the narrowest one that can answer the question, and the long ones once, when the numbers are settled.
+
+| Change | While trying values | Once, when settled |
+| --- | --- | --- |
+| Looks, texts, a refactor that moves no number | nothing | nothing |
+| A price only | nothing: a price moves no power, so the stored worth still holds | `TowerBench --towers <it>`, `TowerReport` |
+| A tower or a node | `TowerBench --towers <it> --quick`, with `--scenarios` for the ones it acts in; without `--quick` when the difference is small | `TowerBench --towers <it> --teams`, `TowerReport` |
+| An enemy | `EnemyPowerReport --kinds <it>` | `EnemyPowerReport`; nothing after it unless the user asks |
+| A wave or a level's pay | `WavePowerReport --levels <it>` | `WavePowerReport`, then `PlayCheck --level <it> --players best` |
+
+- `PlayCheck` with every player, or on several levels or seeds, runs only when the user asks for it.
+- A run of several minutes goes to the background, one at a time, and the work goes on beside it.
+- Don't repeat a run whose inputs have not changed: read the stored sheet.
+
 ## The pipeline
 
 Balance is settled in a fixed order, each stage reading what the one before it stored in `target/balance/`:
-enemies, then towers, then waves, then the play check: a level's economy is set against what towers hold, so a
-tower retune is followed by a wave run, and a wave change by a play. A stage stores a tab-separated sheet for the next stage and an HTML page for a
+enemies, then towers, then waves, then the play check: a level's economy is set against what towers hold. The order
+is for a whole rebalance; a single change runs only what the table above names. A stage stores a tab-separated sheet for the next stage and an HTML page for a
 person (`ReportPage` writes both).
 
 | Stage | Tool | Stores | Page |
 | --- | --- | --- | --- |
 | 1 Enemies | `EnemyPowerReport` (a full run, no `--kinds` or `--ranks`) | `enemy-power.tsv`: one row per enemy and rank, its power on every axis as a multiple of the Walker; `enemy-baseline.tsv`: what the Walker of each rank takes, which turns those multiples into damage a second | `enemies.html` |
-| 2 Towers, measured | `TowerBench` (reads `enemy-power.tsv`; with `--towers` it replaces only those towers' rows) | `towers.tsv`: one row per build of each tower, what it holds of each scenario in Walkers; `tower-pairs.tsv`: every two towers side by side; `tower-teams.tsv`: one of every tower together, bought whole to each tier; `tower-scenarios.tsv`: the scenarios and what a point of health is worth in each | `tower-bench.html` |
+| 2 Towers, measured | `TowerBench` (reads `enemy-power.tsv`; with `--towers` it replaces only those towers' rows and keeps the stored teams, unless `--teams`) | `towers.tsv`: one row per build of each tower, what it holds of each scenario in Walkers; `tower-pairs.tsv`: every two towers side by side; `tower-teams.tsv`: one of every tower together, bought whole to each tier; `tower-scenarios.tsv`: the scenarios and what a point of health is worth in each | `tower-bench.html` |
 | 3 Towers, judged | `TowerReport` (reads the bench's three sheets; rerun it after every bench run) | `tower-prices.tsv`: one row per tower and node, its price, worth, fair and suggested price and verdict; `tower-stages.tsv`: each tower bought whole to each tier, its cost, power, worth and value; `tower-rounds.tsv`: each tower against the median before each round of Iron Crossing (reads `wave-power.tsv` when it exists) | `towers.html` |
 | 4 Waves | `WavePowerReport` (a full run; reads `towers.tsv` and `tower-scenarios.tsv`) | `wave-power.tsv`: one row per level and round, its strength, pay, bank, need, room, the experience a tower has by then, what it asks for and its verdict | `waves.html` |
 | 5 Play | `PlayCheck` (a full run; reads `wave-power.tsv` only to show each round's room beside the play) | `play.tsv`: one row per player, its leaks, spending and verdict; `play-rounds.tsv`: every round of every player; `play-script-<level>.tsv`: every purchase, in the words a play script replays, and the play's seed, stored whenever the best effort plays | `play.html` |
@@ -279,7 +295,8 @@ both sides of it, each bought whole to one tier (bare, then tier 0 to the top), 
 tower in its middle, and each team `StrategyTeams` names. It is fought on plain enemies and on each defence a
 tower's marks take away (stream, group, boss, armored, plated, resist, hidden, fast). Marks, stops and damage from
 different towers multiply, so a team's synergy grows with its tier where a pair's hardly does: the team, not a
-tower bought whole, is what a late round meets. It is measured on every run, whatever `--towers` names.
+tower bought whole, is what a late round meets. Its search takes most of a bench run, so a run that names `--towers` keeps
+the stored teams; `--teams` measures them too.
 
 A tower can be bought whole in several ways (each side of a fork, each cluster's first member or one other), and
 the way that holds most alone is seldom the one that helps a team most. So a team's builds are searched in the

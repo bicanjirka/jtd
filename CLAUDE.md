@@ -27,8 +27,8 @@ Checkstyle, not into a `CLAUDE.md` (`docs/DESIGN.md` §15).
   the end of the feature, each naming what no test can assert.
 - Verify with the cheapest thing that can prove it: a test (`GameEngineTest` for rules) →
   `PreviewBoard`/`PreviewEnemy` render for how the board looks → the balance pipeline (`docs/BALANCE.md`)
-  for numbers → the live game (`run-jtd` Driver) only for Swing wiring: input routing, panel text
-  and layout. Never re-check live what a test already asserts. A check that proves a change is
+  for numbers, by the narrowest run its "Which run a change needs" names → the live game (`run-jtd` Driver)
+  only for Swing wiring: input routing, panel text and layout. Never re-check live what a test already asserts. A check that proves a change is
   not a test to keep: keep it only if "Tests" below asks for it.
 - One live `run-jtd` pass per feature, after its last phase, in the same session.
 - To find out why something happens at runtime, when the IDE is open: the debugger (`idea` MCP server; the

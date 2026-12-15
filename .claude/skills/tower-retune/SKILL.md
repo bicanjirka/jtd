@@ -111,7 +111,7 @@ Targets:
 - Members of one cluster are as even as possible, each ahead somewhere ("Clusters and forks").
 - Later tiers give stronger nodes (worth climbs from tier to tier); their prices follow the worth, not the tier.
 - **The team, read at every step.** A tower is worth more among the others than alone, so after each step read
-  TowerReport's Teams ("vs tier below": the judged team may not more than double what a credit holds from one tier
+  TowerReport's Teams, after one `TowerBench --towers <t> --teams` at the end of the step ("vs tier below": the judged team may not more than double what a credit holds from one tier
   to the next), Team shares (what the team of every tower holds without this one) and Climbs (this tower's value at
   a tier over the tier below). A step that lifts the team's climb or makes the tower its keystone is a finding to
   put before the user, whatever the tower's own rows say. `book.html` (the balance skill) draws all three.
@@ -120,12 +120,13 @@ Targets:
 
 ```bash
 mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport                       # only if target/balance/enemy-power.tsv is gone
-mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench -Dexec.args="--towers <t>"   # re-measures only this tower, and every team: about 4 minutes; --quick to print only
+mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench -Dexec.args="--towers <t>"   # re-measures only this tower: 30 s; --quick prints only: 10 s; --teams also measures the teams: minutes
 mvn -q exec:java -Dexec.mainClass=td.balance.TowerReport -Dexec.args="--tower <t>"           # that tower's rows of every table; stores all towers
 ```
 Run the report after every bench run; `--tower` replaces any filter script. `docs/BALANCE.md` explains every column.
 Weighted power per credit is the Stages table's `value` and `vs rivals`; a stage is a tier bought whole by the build
-that pays best. Change one knob per bench run, so each delta has one cause.
+that pays best. Change one knob per bench run, so each delta has one cause:
+`--quick` while bracketing, the stored run for the value kept.
 
 - **Strategies** are one entry each in `StrategyBuilds` (tower, name, the node ids it owns). The user may give them as
   node lists or screenshots of the Upgrades panel; write them down, and ask only for what the picture leaves open.
@@ -145,7 +146,7 @@ that pays best. Change one knob per bench run, so each delta has one cause.
 
 ## Reworking a retuned tower
 
-1. **Measure before on the commit before the change**, in a scratch worktree: a full `EnemyPowerReport`, `TowerBench`
+1. **Measure before on the commit before the change**, in a scratch worktree: `EnemyPowerReport`, one full `TowerBench`
    and `TowerReport`. The stored sheets may be weeks old and `baseline/` is from before the nerf, so neither shows what
    this change did. Keep a copy of `target/balance`; copy the final sheets back to the main checkout.
 2. **Work the proposal out on paper first** (stream, refill and average a second, per tier and per fork side), name
@@ -154,7 +155,7 @@ that pays best. Change one knob per bench run, so each delta has one cause.
    at Tier II drifted apart at Tier III because a free refill meant nothing to the side that never waits for one.
 4. **Find the cause of a team flag by switching one mechanic off a run.** Read Team shares against the other towers'
    shares, not against the threshold alone: towers multiply, so most of the team's towers sit near it.
-5. Settle parameters, then prices, then one `WavePowerReport`. Land it on main with `git merge --ff-only`.
+5. Settle parameters, then prices, then one `TowerBench --towers <t> --teams` and one `WavePowerReport`. Land it on main with `git merge --ff-only`.
 
 ## A new, renamed or moved node
 

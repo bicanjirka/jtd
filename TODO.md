@@ -231,7 +231,7 @@ steepened the climb.
   the written price for most Tier II and III nodes of the Sniper, Mortar and Scorcher, Hard Stones 10 to 50, Heavy
   Rounds 20 to 60, Blue Flame 20 to 40.
 - **Approach:** first what the nodes do (Deep Toll with the Obelisk; how far a Doom spreads), each change read in
-  the Teams table from one `TowerBench --towers <it>` and `TowerReport`; then prices, shown to the user as a list
+  the Teams table from one `TowerBench --towers <it> --teams` and `TowerReport`; then prices, shown to the user as a list
   of price, worth and suggestion before `TowerPriceWriter` writes them. A price moves cost only, so the team's
   "a credit holds" answers at once.
 
