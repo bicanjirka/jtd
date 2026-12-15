@@ -8,7 +8,7 @@ the targets a verdict checks. Read it before judging a number. For a per-tower r
 
 ```bash
 mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport   # --kinds golem,yeti --ranks grunt,elite --fit golem=1.7; seconds
-mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench         # --towers sniper,burst --scenarios stream,group --quick; one tower 30 s, with --quick 10 s; every tower or --teams takes minutes
+mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench         # --towers sniper,burst --scenarios stream,group --quick; one tower 30 s, 10 s with --quick, too rough to tune by; every tower or --teams takes minutes
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerReport        # --tower sniper prints one tower's rows; seconds
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerPriceWriter   # writes the report's prices into the towers' sources
 mvn -q compile exec:java -Dexec.mainClass=td.balance.WavePowerReport    # --levels rift,hive; two minutes

@@ -120,13 +120,13 @@ Targets:
 
 ```bash
 mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport                       # only if target/balance/enemy-power.tsv is gone
-mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench -Dexec.args="--towers <t>"   # re-measures only this tower: 30 s; --quick prints only: 10 s; --teams also measures the teams: minutes
+mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench -Dexec.args="--towers <t>"   # re-measures only this tower: 30 s; --scenarios <some> prints only, faster; --teams also measures the teams: minutes
 mvn -q exec:java -Dexec.mainClass=td.balance.TowerReport -Dexec.args="--tower <t>"           # that tower's rows of every table; stores all towers
 ```
 Run the report after every bench run; `--tower` replaces any filter script. `docs/BALANCE.md` explains every column.
 Weighted power per credit is the Stages table's `value` and `vs rivals`; a stage is a tier bought whole by the build
 that pays best. Change one knob per bench run, so each delta has one cause:
-`--quick` while bracketing, the stored run for the value kept.
+`--scenarios` with those the knob acts in while bracketing (`--quick` is too rough: one figure in ten is off by a fifth to a half), the stored run for the value kept.
 
 - **Strategies** are one entry each in `StrategyBuilds` (tower, name, the node ids it owns). The user may give them as
   node lists or screenshots of the Upgrades panel; write them down, and ask only for what the picture leaves open.

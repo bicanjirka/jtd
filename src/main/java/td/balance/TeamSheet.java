@@ -24,6 +24,8 @@ final class TeamSheet {
 
     /** The team sheet the last bench run stored. */
     static TeamSheet stored() {
+        ReportPage.sayIfOlder(TowerBench.TEAM_SHEET, TowerBench.SHEET, "the teams and their costs are from before the"
+                + " last tower was measured; TowerBench --towers <it> --teams measures them again");
         return of(ReportPage.load(TowerBench.TEAM_SHEET));
     }
 

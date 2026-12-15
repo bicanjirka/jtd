@@ -91,6 +91,10 @@ public final class TowerBench {
     public static void main(String[] args) {
         ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.WARN);
         Options options = Options.of(args);
+        if (options.towers().size() < TowerFactory.Type.values().length) {
+            ReportPage.sayIfOlder(SHEET, EnemyPowerReport.SHEET, "the towers this run does not measure keep rows weighed"
+                    + " with the enemies as they were");
+        }
         WalkerWeights weights = WalkerWeights.stored();
         CapacityMeter meter = new CapacityMeter(options.search(), options.scenarios(), weights);
         BenchPage page = new BenchPage(options.scenarios(), weights);

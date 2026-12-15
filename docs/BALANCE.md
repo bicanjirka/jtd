@@ -37,14 +37,17 @@ Run the narrowest one that can answer the question, and the long ones once, when
 | Change | While trying values | Once, when settled |
 | --- | --- | --- |
 | Looks, texts, a refactor that moves no number | nothing | nothing |
-| A price only | nothing: a price moves no power, so the stored worth still holds | `TowerBench --towers <it>`, `TowerReport` |
-| A tower or a node | `TowerBench --towers <it> --quick`, with `--scenarios` for the ones it acts in; without `--quick` when the difference is small | `TowerBench --towers <it> --teams`, `TowerReport` |
+| A price only | nothing: a price moves no power, so the stored worth still holds | `TowerBench --towers <it>`, `TowerReport`; with `--teams` when the waves are weighed next, which read what a team costs |
+| A tower or a node | `TowerBench --towers <it> --scenarios <those it acts in>`: prints only, in seconds | `TowerBench --towers <it> --teams`, `TowerReport` |
 | An enemy | `EnemyPowerReport --kinds <it>` | `EnemyPowerReport`; nothing after it unless the user asks |
 | A wave or a level's pay | `WavePowerReport --levels <it>` | `WavePowerReport`, then `PlayCheck --level <it> --players best` |
 
 - `PlayCheck` with every player, or on several levels or seeds, runs only when the user asks for it.
 - A run of several minutes goes to the background, one at a time, and the work goes on beside it.
-- Don't repeat a run whose inputs have not changed: read the stored sheet.
+- `--quick` shows whether a build works at all, never how strong it is: on its one seed one figure in ten is off by a
+  fifth to a half.
+- Don't repeat a run whose inputs have not changed: read the stored sheet. A tool prints `OLD SHEET` when one it reads
+  is older than one it should follow.
 
 ## The pipeline
 
@@ -58,7 +61,7 @@ person (`ReportPage` writes both).
 | 1 Enemies | `EnemyPowerReport` (a full run, no `--kinds` or `--ranks`) | `enemy-power.tsv`: one row per enemy and rank, its power on every axis as a multiple of the Walker; `enemy-baseline.tsv`: what the Walker of each rank takes, which turns those multiples into damage a second | `enemies.html` |
 | 2 Towers, measured | `TowerBench` (reads `enemy-power.tsv`; with `--towers` it replaces only those towers' rows and keeps the stored teams, unless `--teams`) | `towers.tsv`: one row per build of each tower, what it holds of each scenario in Walkers; `tower-pairs.tsv`: every two towers side by side; `tower-teams.tsv`: one of every tower together, bought whole to each tier; `tower-scenarios.tsv`: the scenarios and what a point of health is worth in each | `tower-bench.html` |
 | 3 Towers, judged | `TowerReport` (reads the bench's three sheets; rerun it after every bench run) | `tower-prices.tsv`: one row per tower and node, its price, worth, fair and suggested price and verdict; `tower-stages.tsv`: each tower bought whole to each tier, its cost, power, worth and value; `tower-rounds.tsv`: each tower against the median before each round of Iron Crossing (reads `wave-power.tsv` when it exists) | `towers.html` |
-| 4 Waves | `WavePowerReport` (a full run; reads `towers.tsv` and `tower-scenarios.tsv`) | `wave-power.tsv`: one row per level and round, its strength, pay, bank, need, room, the experience a tower has by then, what it asks for and its verdict | `waves.html` |
+| 4 Waves | `WavePowerReport` (a full run; reads `tower-teams.tsv`) | `wave-power.tsv`: one row per level and round, its strength, pay, bank, need, room, the experience a tower has by then, what it asks for and its verdict | `waves.html` |
 | 5 Play | `PlayCheck` (a full run; reads `wave-power.tsv` only to show each round's room beside the play) | `play.tsv`: one row per player, its leaks, spending and verdict; `play-rounds.tsv`: every round of every player; `play-script-<level>.tsv`: every purchase, in the words a play script replays, and the play's seed, stored whenever the best effort plays | `play.html` |
 
 The balance book is no stage: it measures and judges nothing. `BookPage` writes `book.html`, one page for a person, from

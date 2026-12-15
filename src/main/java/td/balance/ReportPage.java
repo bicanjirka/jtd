@@ -5,6 +5,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -21,6 +22,9 @@ final class ReportPage {
     static final String OK = "ok";
     /** Three times off the reference is as deep as a heat cell's colour goes. */
     private static final double HEAT_SPAN = Math.log(3);
+
+    /** How far apart in time sheets stored by one run, or copied together, may lie. */
+    private static final Duration TOGETHER = Duration.ofSeconds(5);
 
     private ReportPage() {
     }
@@ -90,6 +94,26 @@ final class ReportPage {
                     .toList();
         } catch (IOException e) {
             throw new UncheckedIOException("No stored sheet " + name + ": run the stage that writes it first", e);
+        }
+    }
+
+    /**
+     * Says so when the stored {@code sheet} is older than {@code source}, which it should follow, and {@code what} that
+     * means; nothing when either is missing. Two sheets stored or copied together count as of one age.
+     */
+    static void sayIfOlder(String sheet, String source, String what) {
+        Path one = FOLDER.resolve(sheet + ".tsv");
+        Path other = FOLDER.resolve(source + ".tsv");
+        if (!Files.exists(one) || !Files.exists(other)) {
+            return;
+        }
+        try {
+            if (Files.getLastModifiedTime(one).toInstant().plus(TOGETHER)
+                    .isBefore(Files.getLastModifiedTime(other).toInstant())) {
+                say("OLD SHEET: " + sheet + ".tsv is older than " + source + ".tsv: " + what);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 
