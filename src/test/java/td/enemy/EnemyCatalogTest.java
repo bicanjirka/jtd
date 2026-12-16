@@ -227,4 +227,39 @@ class EnemyCatalogTest {
                 .isInstanceOf(GameStartupException.class)
                 .hasMessageContaining("swarm");
     }
+
+    @Test
+    void aMechanicThatBringsItsOwnKindIsRejectedWhetherACastSetsItOffOrNot() {
+        EnemyDefinition host = bringingByAStand("host", "host");
+        EnemyDefinition shedder = sheddingOnDeath("shedder", "shedder");
+
+        assertThatThrownBy(() -> new EnemyCatalog().register(host)).isInstanceOf(GameStartupException.class);
+        assertThatThrownBy(() -> new EnemyCatalog().register(shedder)).isInstanceOf(GameStartupException.class);
+    }
+
+    @Test
+    void aMechanicThatBringsAnotherKindIsAccepted() {
+        EnemyCatalog catalog = new EnemyCatalog();
+        catalog.register(EnemyFixtures.simpleDefinition("other"));
+
+        assertThatCode(() -> {
+            catalog.register(bringingByAStand("host", "other"));
+            catalog.register(sheddingOnDeath("shedder", "other"));
+        }).doesNotThrowAnyException();
+    }
+
+    /** One whose fight lists a mechanic that brings {@code broughtId}, and no ability. */
+    private static EnemyDefinition bringingByAStand(String id, String broughtId) {
+        return EnemyFixtures.simpleDefinition(id)
+                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm()).thenAtHealth(0.2f, BoardMood.calm()))
+                .withMechanics(List.of(new StandRule(1, List.of(), 0.2f),
+                        new HordeRule(List.of(List.of(SquadAction.ofTheirKind(broughtId, Rank.GRUNT, 1))), 1)));
+    }
+
+    /** One that sets off a mechanic that brings {@code broughtId} as it dies. */
+    private static EnemyDefinition sheddingOnDeath(String id, String broughtId) {
+        ShedRule shed = new ShedRule(broughtId, 1, 1f, 1);
+        return EnemyFixtures.simpleDefinition(id).withMechanics(List.of(shed))
+                .withAbilities(List.of(new Ability(AbilityTerm.BLEED, new OnDeathTrigger(), new MechanicAction(shed))));
+    }
 }

@@ -50,6 +50,6 @@ public final class MobShedding implements MobMechanic {
     private void shedOne(DefinedEnemyMob mob, GameWorld world, int gameTime) {
         this.shed++;
         this.shedAt = gameTime;
-        MobBirths.trail(mob, this.rule.swarm(), this.rule.apartCells(), world, gameTime);
+        MobBirths.layOut(mob, this.rule.swarm(), i -> -(i + 1) * this.rule.apartCells(), world, gameTime);
     }
 }

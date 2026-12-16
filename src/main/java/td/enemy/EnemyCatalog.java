@@ -123,6 +123,11 @@ public final class EnemyCatalog {
         for (Ability ability : definition.abilities()) {
             this.walkAction(ability.action(), visiting);
         }
+        definition.fight().mechanics().forEach(mechanic -> this.walkBrought(mechanic, visiting));
+    }
+
+    private void walkBrought(EnemyMechanic mechanic, Set<String> visiting) {
+        mechanic.brings().forEach(id -> this.walkSpawned(id, visiting));
     }
 
     /** A march names the ranks it calls, so its caster's own kind is no cycle by itself: only a rank called again is. */
@@ -162,7 +167,7 @@ public final class EnemyCatalog {
             }
             case FreezeNearAction ignored -> {
             }
-            case MechanicAction cast -> cast.mechanic().brings().forEach(id -> this.walkSpawned(id, visiting));
+            case MechanicAction cast -> this.walkBrought(cast.mechanic(), visiting);
         }
     }
 }

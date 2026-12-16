@@ -231,8 +231,7 @@ final class PathMotion {
     }
 
     boolean isOnBoard() {
-        BoardGeometry geometry = this.board.get();
-        return this.x >= 0 && this.x <= geometry.maxX() && this.y >= 0 && this.y <= geometry.maxY();
+        return this.board.get().containsPoint(this.x, this.y);
     }
 
     /** How far along its course it is. */

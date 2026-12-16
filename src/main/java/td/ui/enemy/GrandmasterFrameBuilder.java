@@ -6,6 +6,7 @@ import td.damage.DamageUnits;
 import td.effect.EffectKind;
 import td.enemy.AbilityTerm;
 import td.enemy.DefinedEnemyMob;
+import td.enemy.MobEscort;
 import td.enemy.MobMoments;
 import td.enemy.MobMoments.Moment;
 import td.path.Vec2;
@@ -20,6 +21,7 @@ import td.ui.render.GrandmasterPieceDraw;
 import td.ui.render.GrandmasterPieceDraw.Piece;
 import td.ui.render.GrandmasterPlatesDraw;
 import td.ui.render.GrandmasterPlatesDraw.Against;
+import td.ui.render.GrandmasterShieldDraw;
 import td.ui.render.Ledger;
 
 import java.util.ArrayList;
@@ -28,9 +30,11 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * Describes the game the Knight's boss plays, the board its chessboard: the squares that come up round its feet and
- * round its knights', and take the colour of what hurts those; the ring of them that lights up round it like a
- * clock's until it leaves; the squares that run in from there and fold up round it as its shield when it is back; the whole board in squares for its last phase; and the king that topples where it falls.
+ * Describes the game the Knight's boss plays, the board its chessboard: the great shield it walks in with falling apart
+ * once the last of its formation is gone; the squares that come up round its feet and round its knights', and take the
+ * colour of what hurts those; the ring of them that lights up round it like a clock's until it leaves; the squares that
+ * run in from there and fold up round it as its shield when it is back; the whole board in squares for its last phase;
+ * and the king that topples where it falls.
  */
 final class GrandmasterFrameBuilder implements BossBody {
 
@@ -66,6 +70,7 @@ final class GrandmasterFrameBuilder implements BossBody {
     private static final int TAKEN_TICKS = MomentLength.SLOW.ticks();
     private static final int CUT_TICKS = MomentLength.QUICK.ticks();
     private static final int RISE_TICKS = MomentLength.SLOW.ticks();
+    private static final int SHIELD_TICKS = MomentLength.SLOW.ticks() + MomentLength.LONG.ticks();
     private static final int FLASH_TICKS = MomentLength.BLINK.ticks();
     private static final int FALL_TICKS = MomentLength.LINGER.ticks() + MomentLength.SLOW.ticks();
     /** When in its fall the king has toppled, and when the squares begin to go out. */
@@ -74,7 +79,7 @@ final class GrandmasterFrameBuilder implements BossBody {
 
     @Override
     public int wears(DefinedEnemyMob mob) {
-        return BossPoses.of(mob).number();
+        return GrandmasterPoses.of(mob).number();
     }
 
     @Override
@@ -116,8 +121,12 @@ final class GrandmasterFrameBuilder implements BossBody {
         this.addKnights(draws, fight, at.x(), footY);
         this.addPlates(draws, fight, at, footY, false);
         addCut(draws, fight.since(Moment.CAME_BACK, CUT_TICKS), at.x(), footY, cell);
-        this.addTaken(draws, fight);
-        draws.addAll(fight.shed(at.x(), footY));
+        this.addTaken(draws, fight, mob.appearance().errand().sent());
+        this.addTaken(draws, fight, guards(mob));
+        // What it sheds as its formation is gone is its shield.
+        if (!addShield(draws, fight)) {
+            draws.addAll(fight.shed(at.x(), footY));
+        }
         return draws;
     }
 
@@ -142,7 +151,7 @@ final class GrandmasterFrameBuilder implements BossBody {
         if (!sent.isEmpty()) {
             addCut(draws, sinceSent(fight, sent.getFirst()), x, y, mob.cellSize());
         }
-        this.addTaken(draws, fight);
+        this.addTaken(draws, fight, sent);
         return draws;
     }
 
@@ -175,18 +184,47 @@ final class GrandmasterFrameBuilder implements BossBody {
         if (fight.turned() < 1f) {
             addFront(fronts, x, y, fight.turned(), TURN_CELLS * cell);
         }
-        List<DefinedEnemyMob> sent = mob.appearance().errand().sent();
-        for (int i = 0; i < sent.size(); i++) {
-            DefinedEnemyMob knight = sent.get(i);
+        this.addFrontsOf(fronts, fight, mob.appearance().errand().sent());
+        this.addFrontsOf(fronts, fight, guards(mob));
+        float reach = fight.isLast() ? BOARD_CELLS * cell * fight.turned() : 0f;
+        if (reach > 0f || !fronts.isEmpty()) {
+            draws.add(new GrandmasterBoardDraw(mob.appearance().board(), x, y, reach, BOARD_SHOWN, 0f, fronts));
+        }
+    }
+
+    /** A move out from it as {@code knights} came, all at once, and one from each where it was killed. */
+    private void addFrontsOf(List<Front> fronts, BossFight fight, List<DefinedEnemyMob> knights) {
+        DefinedEnemyMob mob = fight.mob();
+        float cell = mob.cellSize();
+        for (int i = 0; i < knights.size(); i++) {
+            DefinedEnemyMob knight = knights.get(i);
             addFront(fronts, (float) knight.getX(), (float) knight.getY(), sinceTaken(fight, knight) / TAKEN_TICKS, TAKEN_CELLS * cell);
             if (i == 0) {
                 addFront(fronts, (float) mob.getX(), (float) mob.getY(), within(sinceSent(fight, knight), MOVE_TICKS) / MOVE_TICKS, MOVE_CELLS * cell);
             }
         }
-        float reach = fight.isLast() ? BOARD_CELLS * cell * fight.turned() : 0f;
-        if (reach > 0f || !fronts.isEmpty()) {
-            draws.add(new GrandmasterBoardDraw(mob.appearance().board(), x, y, reach, BOARD_SHOWN, 0f, fronts));
+    }
+
+    /** The knights of the formation it walked in with, if they have come. */
+    private static List<DefinedEnemyMob> guards(DefinedEnemyMob mob) {
+        Optional<MobEscort> escort = mob.appearance().mechanic(MobEscort.class);
+        return escort.isPresent() ? escort.get().guards() : List.of();
+    }
+
+    /** Its great shield in pieces, where it let go of it, if it just did. */
+    private static boolean addShield(List<BossDraw> draws, BossFight fight) {
+        DefinedEnemyMob mob = fight.mob();
+        Optional<MobEscort> escort = mob.appearance().mechanic(MobEscort.class);
+        if (escort.isEmpty() || escort.get().broken().isEmpty()) {
+            return false;
         }
+        MobEscort.Broken broken = escort.get().broken().get();
+        float since = within(fight.gameTime() - broken.tick() + fight.into(), SHIELD_TICKS);
+        if (since >= 0f) {
+            draws.add(new GrandmasterShieldDraw((float) broken.at().x(), (float) broken.at().y(), mob.getBodyScale(), broken.heading(),
+                    since / SHIELD_TICKS));
+        }
+        return since >= 0f;
     }
 
     private static void addFront(List<Front> fronts, float x, float y, float progress, float far) {
@@ -240,8 +278,8 @@ final class GrandmasterFrameBuilder implements BossBody {
     }
 
     /** Those of its knights that have just been killed, toppling where they fell. */
-    private void addTaken(List<BossDraw> draws, BossFight fight) {
-        for (DefinedEnemyMob knight : fight.mob().appearance().errand().sent()) {
+    private void addTaken(List<BossDraw> draws, BossFight fight, List<DefinedEnemyMob> knights) {
+        for (DefinedEnemyMob knight : knights) {
             float since = sinceTaken(fight, knight);
             if (since >= 0f) {
                 draws.add(new GrandmasterPieceDraw(Piece.TAKEN_KNIGHT, (float) knight.getX(), (float) knight.getY(),

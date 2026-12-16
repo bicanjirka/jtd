@@ -30,7 +30,7 @@ class AttendRuleTest {
     private static final float REACH_CELLS = 50f;
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
-    private final AttendRule rule = new AttendRule("kin", FIRST_CELLS, 0.5f, KIN_SPEED);
+    private final AttendRule rule = new AttendRule("kin", new RetinuePlaces.File(FIRST_CELLS, 0.5f));
     private final DefinedEnemyMob caller;
     private int time;
 

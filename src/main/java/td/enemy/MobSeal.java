@@ -140,7 +140,7 @@ public final class MobSeal implements MobMechanic {
         mob.stats().taking(this.rule.shell().taken());
         this.eggs = Stream.concat(this.eggs.stream(), Stream.of(Egg.laid(new Vec2(mob.getX(), mob.getY()), gameTime))).toList();
         double reach = this.rule.feeding().reachCells() * mob.cellSize();
-        mob.mechanics().find(MobAttendance.class).ifPresent(retinue -> retinue.callIn(mob, reach));
+        mob.mechanics().find(MobAttendance.class).ifPresent(retinue -> retinue.callIn(mob, reach, this.rule.feeding().kin().flies()));
     }
 
     /**

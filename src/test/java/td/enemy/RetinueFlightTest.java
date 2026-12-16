@@ -46,8 +46,8 @@ class RetinueFlightTest {
                 .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.dark(Darkness.BLACK))
                         .thenAtMoment(Moment.HATCHED, BoardMood.calm()))
                 .withMechanics(List.of(new SealRule(new SealTemplate(200), List.of(1), new SealRule.Shell(0.5f, 1f, 0f),
-                                new SealRule.Feeding(new SealRule.Kin("kin", "Kin"), REACH_CELLS, 4, 0.04f)),
-                        new AttendRule("kin", FIRST_CELLS, 0.5f, FLIES)))
+                                new SealRule.Feeding(new SealRule.Kin("kin", "Kin", FLIES), REACH_CELLS, 4, 0.04f)),
+                        new AttendRule("kin", new RetinuePlaces.File(FIRST_CELLS, 0.5f))))
                 .withAbilities(List.of(new Ability(AbilityTerm.RETINUE, new OnceTrigger(1),
                         MarchAction.of("kin", List.of(Rank.GRUNT), 1, 1)))));
         this.caller.jumpToDistance(CALLER_AT);

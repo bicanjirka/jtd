@@ -1,7 +1,6 @@
 package td.enemy;
 
 import td.path.ArcLengthPath;
-import td.term.TermText;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
@@ -16,12 +15,11 @@ import java.util.Optional;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class MobAttendance implements MobMechanic {
 
-    private static final float NO_PACE = Float.MAX_VALUE;
-
     private final AttendRule rule;
     /** Filled afresh each tick, and published only when it changed. */
     private final List<Long> stepping = new ArrayList<>();
 
+    private int living;
     private boolean letGo;
     /** Replaced whole, so the frame build reads it as it is. */
     private List<Long> inStep = List.of();
@@ -30,26 +28,34 @@ public final class MobAttendance implements MobMechanic {
         this.rule = rule;
     }
 
-    /** Each body of its kin that lives and shares its course is paced once it has come up to its slot. */
+    /** Each body of its kin that lives and shares its course walks to its place, or keeps there. */
     @Override
     public void follow(DefinedEnemyMob mob, GameWorld world, int gameTime) {
-        int next = 0;
+        int came = 0;
+        int inTow = 0;
+        this.living = 0;
         this.stepping.clear();
         for (DefinedEnemyMob body : mob.life().calledBodies()) {
-            if (body.isDead() || !this.rule.kinId().equals(body.definition().id())) {
+            if (!this.attends(body)) {
                 continue;
             }
+            int number = came++;
+            if (body.isDead()) {
+                continue;
+            }
+            this.living++;
             if (!sharesCourse(mob, body)) {
-                body.stats().paced(NO_PACE);
+                walksFree(body);
                 continue;
             }
-            double behind = mob.motion().distance() - body.motion().distance();
-            boolean keeps = behind <= this.slotBehind(mob, next);
-            body.stats().paced(keeps ? mob.getSpeed() : NO_PACE);
-            if (keeps) {
+            double missing = mob.motion().distance() - body.motion().distance()
+                    + this.rule.places().cellsAhead(number, inTow) * mob.cellSize();
+            inTow++;
+            RetinuePlaces.Step step = this.rule.places().step(missing, mob.getSpeed(), body.stats().isSlowed());
+            walks(body, step.cap(), step.lift());
+            if (step.keeps()) {
                 this.stepping.add(body.id());
             }
-            next++;
         }
         if (!this.stepping.equals(this.inStep)) {
             this.inStep = List.copyOf(this.stepping);
@@ -58,33 +64,46 @@ public final class MobAttendance implements MobMechanic {
 
     /**
      * Each body of its kin that lives and has entered, shares its course, stands further than {@code reach} pixels from it
-     * and has yet to come to its slot flies straight to that slot.
+     * and has yet to come to its place flies straight to that place, over a cut of their lane, Airborne, at {@code flies}
+     * pixels a tick or what its own speed's share now makes of that, and walks on from there.
      */
-    void callIn(DefinedEnemyMob mob, double reach) {
-        int next = 0;
+    void callIn(DefinedEnemyMob mob, double reach, float flies) {
+        int came = 0;
+        int inTow = 0;
         for (DefinedEnemyMob body : mob.life().calledBodies()) {
-            if (body.isDead() || !this.rule.kinId().equals(body.definition().id()) || !sharesCourse(mob, body)) {
+            if (!this.attends(body)) {
                 continue;
             }
-            double slot = mob.motion().distance() - this.slotBehind(mob, next);
-            next++;
+            int number = came++;
+            if (body.isDead() || !sharesCourse(mob, body)) {
+                continue;
+            }
+            double place = mob.motion().distance() + this.rule.places().cellsAhead(number, inTow) * mob.cellSize();
+            inTow++;
             if (!body.life().isWaiting() && Math.hypot(body.getX() - mob.getX(), body.getY() - mob.getY()) > reach) {
-                body.flyTo(slot, this.rule.flies());
+                body.flyTo(place, flies);
             }
         }
     }
 
-    /** How far behind it, along their course, slot {@code number} is, the first being 0. */
-    private double slotBehind(DefinedEnemyMob mob, int number) {
-        return (this.rule.firstCells() + number * this.rule.apartCells()) * mob.cellSize();
+    private static void walksFree(DefinedEnemyMob body) {
+        walks(body, MobStats.NO_PACE, 1f);
     }
 
-    /** The ids of the bodies that walk in step with it now, having come up to their slots. */
+    /** One in flight keeps the speed it flies at until it lands. */
+    private static void walks(DefinedEnemyMob body, float cap, float lift) {
+        body.stats().paced(cap);
+        if (!body.motion().isFlying()) {
+            body.stats().lifted(lift);
+        }
+    }
+
+    /** The ids of the bodies that walk in step with it now, having come up to their places. */
     public List<Long> inStep() {
         return this.inStep;
     }
 
-    /** Whether {@code body} is of the kin it walks in its retinue, whether or not it has come up to its slot. */
+    /** Whether {@code body} is of the kin it walks in its retinue, whether or not it has come up to its place. */
     boolean attends(DefinedEnemyMob body) {
         return this.rule.kinId().equals(body.definition().id());
     }
@@ -98,20 +117,18 @@ public final class MobAttendance implements MobMechanic {
         this.letGo = true;
         this.inStep = List.of();
         for (DefinedEnemyMob body : mob.life().calledBodies()) {
-            if (this.rule.kinId().equals(body.definition().id())) {
-                body.stats().paced(NO_PACE);
+            if (this.attends(body)) {
+                walksFree(body);
             }
         }
     }
 
     @Override
     public Optional<TraitEntry> traitEntry(DefinedEnemyMob mob) {
-        return Optional.of(TraitEntry.of(TraitTerm.IN_STEP, TermText.of("each of its retinue it called catches up with it at its own pace,"
-                + " then walks behind it at its pace, and at its own again once it falls; what its retinue spreads on those near"
-                + " never reaches it")));
+        return Optional.of(this.rule.places().told(this.living));
     }
 
-    /** One flying to its slot keeps it: it lands back on the course it left. */
+    /** One flying to its place keeps it: it lands back on the course it left. */
     private static boolean sharesCourse(DefinedEnemyMob mob, DefinedEnemyMob body) {
         return body.pathIndex() == mob.pathIndex() && body.motion().lane().runsBackwards() == mob.motion().lane().runsBackwards()
                 && (body.motion().isFlying() || length(body) == length(mob));

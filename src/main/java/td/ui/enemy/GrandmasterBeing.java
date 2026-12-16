@@ -13,17 +13,18 @@ import java.util.Map;
 
 /**
  * A king off a chessboard, its robe standing on a round foot, a crown for a helm and
- * a long chequered cloak behind it. Hits tear squares out of the cloak; in its last phase its crown and robe burn.
+ * a long chequered cloak behind it, and through the first phase of its fight a great shield. Hits tear squares out of the cloak; in its last phase its crown and robe burn.
  */
 final class GrandmasterBeing {
 
-    private static final Color IVORY = new Color(244, 234, 242);
-    private static final Color SHADE = new Color(196, 176, 200);
-    private static final Color PLUM = new Color(74, 28, 82);
-    private static final Color PLUM_DARK = new Color(46, 16, 54);
-    private static final Color MAGENTA = BossLooks.of(EnemyLook.GRANDMASTER).light();
-    private static final Color MAGENTA_LIT = new Color(255, 190, 255);
+    static final Color IVORY = new Color(244, 234, 242);
+    static final Color SHADE = new Color(196, 176, 200);
+    static final Color PLUM = new Color(74, 28, 82);
+    static final Color PLUM_DARK = new Color(46, 16, 54);
+    static final Color MAGENTA = BossLooks.of(EnemyLook.GRANDMASTER).light();
+    static final Color MAGENTA_LIT = new Color(255, 190, 255);
     private static final Color VISOR = new Color(28, 8, 34);
+    private static final int LAST_PHASE = 2;
     private static final int SIDES = 8;
     private static final int POINTS = 5;
     private static final int COLUMNS = 4;
@@ -37,8 +38,9 @@ final class GrandmasterBeing {
     }
 
     private static Being drawn(BeingPose pose) {
-        BossPoses worn = BossPoses.numbered(pose.body());
-        boolean last = worn.phase() > 0;
+        GrandmasterPoses carried = GrandmasterPoses.numbered(pose.body());
+        BossPoses worn = carried.worn();
+        boolean last = worn.phase() >= LAST_PHASE;
         double sway = 0.05 * pose.step();
         BeingSketch b = new BeingSketch();
         cloak(b, worn, sway);
@@ -58,6 +60,9 @@ final class GrandmasterBeing {
             b.limb(0.05 + x * 0.5, sway + y * 0.5, 3.65, 0.17, 0.05 + x * 0.66, sway + y * 0.66, 4.6, 0.05, last ? IVORY : MAGENTA_LIT);
         }
         b.lamp(0.05, sway, 3.95, 0.24, IVORY).shadow(0.9);
+        if (carried.carriesShield()) {
+            GrandmasterShield.held(b, carried, sway);
+        }
         return b.bones(bones(sway)).sinking(pose.death());
     }
 
@@ -88,7 +93,7 @@ final class GrandmasterBeing {
                     continue;
                 }
                 boolean pale = (c + r) % 2 == 0;
-                b.facet(pale ? IVORY : worn.phase() > 0 ? MAGENTA : PLUM_DARK, false, 2, 0, 0.5,
+                b.facet(pale ? IVORY : worn.phase() >= LAST_PHASE ? MAGENTA : PLUM_DARK, false, 2, 0, 0.5,
                         List.of(corner(c, r, sway), corner(c + 1, r, sway), corner(c + 1, r + 1, sway), corner(c, r + 1, sway)));
             }
         }

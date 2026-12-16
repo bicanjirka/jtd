@@ -4,6 +4,7 @@ import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntToDoubleFunction;
 import java.util.stream.Collectors;
 
 /** Brings onto the board what an ability calls out of its caster, each observed if its caster is. */
@@ -69,9 +70,15 @@ final class MobBirths {
         welcome(caster, AbilitySpawnFactory.squad(world, caster, squad), world);
     }
 
-    /** {@code spawn} laid back along {@code caster}'s course behind it, {@code apartCells} apart, as a rule of its fight sheds it. */
-    static void trail(DefinedEnemyMob caster, SpawnEnemiesAction spawn, float apartCells, GameWorld world, int gameTime) {
-        welcome(caster, AbilitySpawnFactory.trailing(world, caster, spawn, apartCells, gameTime), world);
+    /**
+     * {@code spawn} laid along {@code caster}'s course, each as far ahead of it as {@code cellsAhead} says by its number,
+     * negative behind, as a rule of its fight brings it.
+     */
+    static List<DefinedEnemyMob> layOut(DefinedEnemyMob caster, SpawnEnemiesAction spawn, IntToDoubleFunction cellsAhead,
+                                        GameWorld world, int gameTime) {
+        List<DefinedEnemyMob> bodies = AbilitySpawnFactory.laidOut(world, caster, spawn, cellsAhead, gameTime);
+        welcome(caster, bodies, world);
+        return bodies;
     }
 
     /** {@code squad} called by {@code caster} at {@code place}, as a rule of its fight calls it. */

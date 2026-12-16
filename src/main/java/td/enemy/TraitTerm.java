@@ -35,7 +35,9 @@ public enum TraitTerm implements Term {
     STASIS("Stasis", "held out of time while it stands: takes less damage, from hits and over time alike, and its armor and"
             + " magic resist rise"),
     AMBER_SHELL("Amber Shell", "while its seal's shell is whole, only part of each hit gets through"),
-    IN_STEP("In Step", "those it calls catch up with it, then walk behind it at its pace");
+    IN_STEP("In Step", "those it calls catch up with it, then walk with it at its pace"),
+    PAVISE("Pavise", "carries a great shield through the first phase of its fight, which lets less of every hit through, and"
+            + " less still for each of its guards that lives");
 
     private final String title;
     private final String sentence;

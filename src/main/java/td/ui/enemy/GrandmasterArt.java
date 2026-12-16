@@ -13,6 +13,7 @@ import td.ui.render.GrandmasterBossDraw;
 import td.ui.render.GrandmasterFieldDraw;
 import td.ui.render.GrandmasterPieceDraw;
 import td.ui.render.GrandmasterPlatesDraw;
+import td.ui.render.GrandmasterShieldDraw;
 import td.ui.render.Ledger;
 import td.ui.render.Palette;
 import td.util.ThreadConfined;
@@ -43,6 +44,7 @@ final class GrandmasterArt {
             case GrandmasterFieldDraw field -> paintField(g2, field);
             case GrandmasterPlatesDraw plates -> GrandmasterPieceArt.paint(g2, plates);
             case GrandmasterPieceDraw piece -> GrandmasterPieceArt.paint(g2, piece);
+            case GrandmasterShieldDraw shield -> GrandmasterShield.paintPieces(g2, shield);
         }
     }
 

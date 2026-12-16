@@ -9,6 +9,7 @@ import td.world.GameWorld;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.function.IntToDoubleFunction;
 import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -84,15 +85,14 @@ final class AbilitySpawnFactory {
     }
 
     /**
-     * What {@code spawn} brings, laid back along {@code caster}'s course behind it, the first {@code apartCells} back and
-     * each after as much again; none ahead, bunched where the course begins.
+     * What {@code spawn} brings, each laid along {@code caster}'s course as far ahead of it as {@code cellsAhead} says by
+     * its number, the first being 0, negative behind; bunched where the course begins or ends.
      */
-    static List<DefinedEnemyMob> trailing(GameWorld world, DefinedEnemyMob caster, SpawnEnemiesAction spawn, float apartCells,
-                                          int gameTime) {
+    static List<DefinedEnemyMob> laidOut(GameWorld world, DefinedEnemyMob caster, SpawnEnemiesAction spawn,
+                                         IntToDoubleFunction cellsAhead, int gameTime) {
         List<DefinedEnemyMob> bodies = build(world, caster, spawn, gameTime);
-        double apart = apartCells * world.getBoard().scale();
         for (int i = 0; i < bodies.size(); i++) {
-            bodies.get(i).shoveAlong(-(i + 1) * apart);
+            bodies.get(i).shoveAlong(cellsAhead.applyAsDouble(i) * world.getBoard().scale());
         }
         return bodies;
     }

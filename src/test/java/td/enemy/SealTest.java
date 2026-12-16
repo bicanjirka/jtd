@@ -31,11 +31,11 @@ class SealTest {
     private static final String KIN = "kin";
     private static final float TAKEN = 0.25f;
     private static final SealRule SEAL = new SealRule(new SealTemplate(TERM), List.of(1, 3), new SealRule.Shell(SHELL, 1f, REGROWS),
-            new SealRule.Feeding(new SealRule.Kin(KIN, "Kin"), 2f, MOST, FEED));
+            new SealRule.Feeding(new SealRule.Kin(KIN, "Kin", 1f), 2f, MOST, FEED));
     private static final SealRule FED_ONLY = new SealRule(new SealTemplate(TERM), List.of(1, 3), new SealRule.Shell(SHELL, 1f, 0f),
-            new SealRule.Feeding(new SealRule.Kin(KIN, "Kin"), 2f, MOST, FEED));
+            new SealRule.Feeding(new SealRule.Kin(KIN, "Kin", 1f), 2f, MOST, FEED));
     private static final SealRule THICK = new SealRule(new SealTemplate(TERM), List.of(1, 3), new SealRule.Shell(SHELL, TAKEN, 0f),
-            new SealRule.Feeding(new SealRule.Kin(KIN, "Kin"), 2f, MOST, FEED));
+            new SealRule.Feeding(new SealRule.Kin(KIN, "Kin", 1f), 2f, MOST, FEED));
     private static final Phases ONE_SEAL = Phases.startingIn(BoardMood.calm())
             .thenAtHealth(0.5f, BoardMood.dark(Darkness.BLACK)).thenAtMoment(Moment.HATCHED, BoardMood.calm());
     private static final Phases TWO_SEALS = ONE_SEAL.thenAtHealth(0.25f, BoardMood.dark(Darkness.BLACK))

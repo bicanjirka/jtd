@@ -62,6 +62,7 @@ public enum AbilityTerm implements Term {
     HEALING_POOL("Healing Pool", "leaves pools behind it that heal the enemies who stand in them"),
     HASTE_FIELD("Haste Field", "leaves ground that speeds up the enemies who cross it, until the wave is over"),
     WARD_MINE("Ward Mine", "lays mines that shield the first enemy to step on them"),
+    FORMATION("Formation", "calls its guards into formation round it, once, as soon as they have room on its lane"),
     THE_ORDER("The Order", "sends its knights in its place, and comes back where the last of them falls"),
     BLINDING_BURST("Blinding Burst", "blinds the towers near it as it dies"),
     THUNDERCLAP("Thunderclap", "blinds the towers near it once badly hurt, until the wave is over"),

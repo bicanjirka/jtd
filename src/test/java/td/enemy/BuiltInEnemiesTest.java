@@ -9,6 +9,7 @@ import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -55,16 +56,14 @@ class BuiltInEnemiesTest {
     }
 
     @Test
-    void everyEnemyAnAbilitySpawnsIsInTheCatalog() {
+    void everyEnemyAnAbilityOrAMechanicBringsIsInTheCatalog() {
         List<String> problems = new ArrayList<>();
 
         for (EnemyCatalog catalog : catalogs()) {
             for (String id : catalog.ids()) {
                 for (Rank rank : Rank.values()) {
-                    for (Ability ability : catalog.get(id, rank).abilities()) {
-                        spawnedIds(ability.action()).stream().filter(spawned -> !catalog.contains(spawned))
-                                .forEach(spawned -> problems.add(id + " at " + rank + " spawns " + spawned));
-                    }
+                    spawnedIds(catalog.get(id, rank)).filter(spawned -> !catalog.contains(spawned))
+                            .forEach(spawned -> problems.add(id + " at " + rank + " spawns " + spawned));
                 }
             }
         }
@@ -120,6 +119,11 @@ class BuiltInEnemiesTest {
                 }
             }
         }
+    }
+
+    private static Stream<String> spawnedIds(EnemyDefinition definition) {
+        return Stream.concat(definition.abilities().stream().flatMap(ability -> spawnedIds(ability.action()).stream()),
+                definition.fight().mechanics().stream().flatMap(mechanic -> mechanic.brings().stream()));
     }
 
     private static List<String> spawnedIds(AbilityAction action) {

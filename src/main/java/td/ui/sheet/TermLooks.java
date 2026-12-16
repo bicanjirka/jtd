@@ -147,7 +147,7 @@ public final class TermLooks {
             case AIRBORNE -> Palette.TRAIT_ICON_AIRBORNE;
             case SURE_FOOTED, PROCESSION -> Palette.TRAIT_ICON_SURE_FOOTED;
             case UNSTOPPABLE -> MarkerLook.UNYIELDING;
-            case RAMPARTS, SHARED_FAITH, OXHIDE -> MarkerLook.SHIELD;
+            case RAMPARTS, SHARED_FAITH, OXHIDE, PAVISE -> MarkerLook.SHIELD;
             case TEMPERED -> Palette.TRAIT_ICON_TEMPERED;
             case CANDLES, CONSECRATED, MARTYR -> MarkerLook.KNEELING;
             case CRUST -> MarkerLook.SCORCHED;
@@ -198,7 +198,7 @@ public final class TermLooks {
             case BRITTLE, TORPOR, FROZEN_BREATH, WHITEOUT -> Palette.FREEZE_CRYSTAL;
             case FADE, SHROUD, PHASE, VANISH, TOTALITY, VEIL -> MarkerLook.INVISIBLE;
             case REINFORCE, SWARM, BROOD, BLEED, SPLIT, HATCH, PUPATE, SHED_TAIL, ONE_FLESH, ALL_TO_SAND, HORDE, BOND, REFORGE, MIRROR_IMAGE, SIGNAL_AHEAD,
-                 FROZEN_SIGNAL, THE_ORDER, MARCH, RETINUE, HAUNTING, SIGNALS -> Palette.TERM_SPAWN;
+                 FROZEN_SIGNAL, FORMATION, THE_ORDER, MARCH, RETINUE, HAUNTING, SIGNALS -> Palette.TERM_SPAWN;
         }, Palette.TERM_FRAME_ABILITY);
     }
 

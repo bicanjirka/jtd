@@ -231,7 +231,11 @@ final class EnemyTermPictograms {
             Map.entry("trait.hardened", "F M12 2.6L19.4 7V17L12 21.4L4.6 17V7Z ; K M7.8 12L12 7.8L16.2 12 M7.8 17L12 12.8L16.2 17"),
             // Procession: three pilgrims, one behind the other
             Map.entry("trait.procession", "F M1.6 19.6C1.6 14.6 2.6 12 4.8 12C7 12 8 14.6 8 19.6Z M8.8 19.6C8.8 13 10 9.6 12 9.6C14 9.6 15.2 13 15.2 19.6Z M16 19.6C16 10.6 17.2 5.6 19.2 5.6C21.2 5.6 22.4 10.6 22.4 19.6Z"),
-            Map.entry("trait.in_step", "=trait.procession"));
+            Map.entry("trait.in_step", "=trait.procession"),
+            // Pavise: a square shield of four fields, two of them dark
+            Map.entry("trait.pavise", "F M4 2.6H20V21.4H4Z ; K M6.4 5H11.2V11.2H6.4Z M12.8 12.8H17.6V19H12.8Z"),
+            // Formation: one in the middle, two each way along one line
+            Map.entry("ability.formation", "F M12 6.4L17.6 12L12 17.6L6.4 12Z ; F O2.8 4.4 1.9 ; F O2.8 19.6 1.9 ; F O21.2 4.4 1.9 ; F O21.2 19.6 1.9"));
 
     private EnemyTermPictograms() {
     }

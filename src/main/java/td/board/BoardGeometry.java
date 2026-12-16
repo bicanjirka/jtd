@@ -40,6 +40,10 @@ public record BoardGeometry(int scale, int widthCells, int heightCells) {
         return pixelY / this.scale;
     }
 
+    public boolean containsPoint(double x, double y) {
+        return x >= 0 && x <= this.maxX() && y >= 0 && y <= this.maxY();
+    }
+
     public boolean containsPixel(int pixelX, int pixelY) {
         return pixelX >= 0 && pixelX < this.pixelWidth() && pixelY >= 0 && pixelY < this.pixelHeight();
     }

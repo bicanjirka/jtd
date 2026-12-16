@@ -228,6 +228,7 @@ of the script, look like a spacing (`w30`) or be all digits: the catalog refuses
 | `landslideHalf`, `landslideQuarter`, `landslideEighth` | What the Landslide breaks into; each always a Boss, and paying nothing by itself |
 | `shade`   | Shade, what rises out of the Haunting's mist; a leak costs no life, and it pays nothing when it rises |
 | `orderKnight` | What the Grandmaster sends in its place; a leak loses the level, and it pays nothing when called |
+| `formationKnight` | What walks in formation round the Grandmaster in its first phase; the same Knight, but a leak costs lives as any enemy's does |
 | `skirmisher` | Skirmisher (nimble: dodges aimed shots)               |
 | `templar` | Templar (magic barely touches it; physical does)         |
 

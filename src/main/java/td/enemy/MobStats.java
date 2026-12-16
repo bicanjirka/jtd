@@ -27,7 +27,8 @@ import java.util.Set;
 public final class MobStats implements StatView {
 
     private static final StatModifier STANDING_STILL = StatModifier.setTo(0f);
-    private static final float NO_PACE = Float.MAX_VALUE;
+    /** The cap of one no rule of a fight paces. */
+    static final float NO_PACE = Float.MAX_VALUE;
 
     private final BaseStats<EnemyStat> base;
     private final List<Trait> traits;
@@ -149,7 +150,7 @@ public final class MobStats implements StatView {
     }
 
     /**
-     * A rule of its fight lets it walk no faster than {@code cap} now; {@link Float#MAX_VALUE} for none. Its own speed
+     * A rule of its fight lets it walk no faster than {@code cap} now; {@link #NO_PACE} for none. Its own speed
      * stays its stat: whatever slows or stops it still does, under the cap.
      */
     void paced(float cap) {
@@ -240,6 +241,11 @@ public final class MobStats implements StatView {
         this.farmed = new Farmed(cellsWalked, this.farmed.critsCounted(), this.value(EnemyStat.SPIRIT),
                 this.value(EnemyStat.AGILITY));
         this.sheet.invalidate();
+    }
+
+    /** Whether something slows or stops it now: its speed, no rule's pace counted, is under what it was born with. */
+    boolean isSlowed() {
+        return this.sheet.value(EnemyStat.MOVE_SPEED) < this.base.value(EnemyStat.MOVE_SPEED);
     }
 
     float speed() {

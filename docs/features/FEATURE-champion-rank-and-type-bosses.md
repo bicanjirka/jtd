@@ -346,7 +346,7 @@ point, configurable, to be tested. ❔ marks Claude's picks, built ahead of the 
 | Type | Darkness | A phase begins at | What the fight is about |
 |---|---|---|---|
 | Walker | 0-1-2-3 | the stream's start, its Elites, 40% health | Killing its stream to strip its armor |
-| Knight | 1-3 | 1/2 health | Killing the Knights it leaves, and then its shield against the type that hurt them most |
+| Knight | ❔ 0-1-3 (1-3 before the formation) | its formation gone, 1/2 health | Killing the Knights round it first, which its great shield is strongest with; then those it leaves, with both damage types alike |
 | Runner | 0-1-3 | each lap | Closing the gaps it runs free in, lap by lap |
 | Ghost | 0-1-2-3 | 2/3, 1/3 health, then its ghosts' end | Hurting it on every segment |
 | Mender | 0-1-3 | 2/3, 1/3 health | Keeping a debuff on it, always |
@@ -453,10 +453,24 @@ last of them falls. They have a Champion Knight's stats and nothing else: no Squ
 record the damage types they took, and the returning boss gets a shield against the one that did more; the next set
 records from scratch. A leaked Knight loses the level.
 
-- **I:** three Knights. **II**, at half the boss's own health: five, with twice the three's health together.
+- ✅ **The formation** (the requester's, 2026-12-16, after play): a first phase of its own before the two below, which
+  are II and III since. He enters alone, behind a great shield that takes 40% off every hit of every kind for as long as
+  the phase lasts. At the earliest point of the lane where the last place, two spacings behind him, is whole on the board,
+  he calls four Knights of the Order into formation, once: two ahead, two behind, each a cell from the next, himself in
+  the middle. Nothing prevents it; a hold only delays his walk there.
+  - Each has 5% of his full health and the Order's stats, no ability and no bounty. Each that lives takes 10% more off
+    every hit on him: 80% with four, 50% with one. When the last is gone, killed or leaked, the shield breaks, every hit
+    lands whole from then on, and II begins with its eight-second clock.
+  - They walk at his pace. A Knight ahead waits while he is slowed, frozen or dazed; one frozen or slowed itself is left
+    behind, and once free walks at twice his pace to its place. A place whose Knight fell stays empty.
+  - One that leaks costs a life, not the level: those of the later Orders still lose it. Should he die first, they walk
+    on at his pace.
+  - The shield is drawn as a part of him, its face of two by two squares, one for each Knight, and breaks as the phase
+    turns: what the 40% stood on is seen to go.
+- **II:** three Knights. **III**, at half the boss's own health: five, with twice the three's health together.
 - ✅ **The Order as reworked** (the requester's, 2026-12-12, after a design review; it replaces the sizes above and the
-  Champion Knight's stats): each Knight has a share of the health the boss has *left* when it sends them, 10% in I and
-  20% in II, so hurting the boss shrinks its next Knights. They have an Elite Knight's stats with a Champion's 10 plating
+  Champion Knight's stats): each Knight has a share of the health the boss has *left* when it sends them, 10% in II and
+  20% in III, so hurting the boss shrinks its next Knights. They have an Elite Knight's stats with a Champion's 10 plating
   and walk at the boss's own pace. They set off in a row a cell apart, the first 5 cells behind where the boss stood, so
   they walk past where it left; a row that would start before the lane does starts where it does. The boss still comes
   back where the last of them fell, never behind where it left, with its shield. Each set after the first has 33 more
@@ -468,7 +482,7 @@ It is the master of an order: it steps back and sends its knights ahead, and ret
 
 ✅ **Settled for building** (2026-12-10):
 
-- Nothing stops it from leaving once its time is up; a freeze only delays it. The player sees that moment coming.
+- Nothing stops it from leaving once its time is up, counted from the start of II; a freeze only delays it. The player sees that moment coming.
 - ✅ The learned shield is always the full 15% of the boss's full health, against the type that did more (2026-12-11;
   before, it was as large as the damage was one-sided).
 - ✅ While it is away nothing on it runs: it comes back as it left, with every effect that was on it.
@@ -1097,7 +1111,7 @@ Left for later, by the requester's word:
 | Boss | Keeps of its Champion | Drops |
 |---|---|---|
 | Walker | its stats but armor and magic resist | adaptive armor |
-| Knight | immunity to Daze, its ward mines | Squires, Brace, adaptive armor |
+| Knight | immunity to Daze | Squires, Brace, adaptive armor, its ward mines |
 | Runner | Sure-footed, its resilience (no crits) | its speed and agility when hurt, Second Wind, Trailblazer, its heal when left alone |
 | Ghost | Airborne, immunity to Freeze | its fades, Wail, shroud, Ectoplasm, adaptive armor |
 | Mender | its stats but tenacity (20) | healing its wave; its own Cleanse, Recover and Last Rites; adaptive armor |
