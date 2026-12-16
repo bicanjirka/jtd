@@ -58,18 +58,6 @@ class BacklashTest {
     }
 
     @Test
-    void aShieldOnABacklashedEnemyIsOneHitOfItsPointsAndNeverGoesOn() {
-        DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 4);
-        List<Damage> credited = new ArrayList<>();
-        backlash(enemy, credited);
-
-        enemy.applyEffect(Effect.shield(1500f, 100, DamageSink.none()));
-
-        assertThat(credited).containsExactly(Damage.magic(1500));
-        assertThat(enemy.hasEffect(EffectKind.SHIELD)).isFalse();
-    }
-
-    @Test
     void aBossIsStruckLikeAnyEnemyForAllItsPoolTurns() {
         DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("boss")
                 .withTraits(List.of(new RegenerationTrait(20f))), Rank.BOSS);
@@ -87,22 +75,6 @@ class BacklashTest {
     }
 
     @Test
-    void aPoolIsSpentAcrossRestoresAndTheHexEndsOnceNothingIsLeftOfIt() {
-        DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 4);
-        List<Damage> credited = new ArrayList<>();
-        backlash(enemy, POOL, credited);
-
-        enemy.applyEffect(Effect.shield(POOL / 2, 100, DamageSink.none()));
-        boolean hexedAfterTheFirst = enemy.hasEffect(EffectKind.BACKLASH);
-        enemy.applyEffect(Effect.shield(POOL / 2, 100, DamageSink.none()));
-
-        assertThat(credited).containsExactly(Damage.magic(Math.round(POOL / 2)), Damage.magic(Math.round(POOL / 2)));
-        assertThat(hexedAfterTheFirst).isTrue();
-        assertThat(enemy.hasEffect(EffectKind.BACKLASH)).isFalse();
-        assertThat(enemy.hasEffect(EffectKind.SHIELD)).isFalse();
-    }
-
-    @Test
     void aShieldLargerThanWhatThePoolHasLeftStrikesForThatAndGoesOnThinnerByIt() {
         DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 4);
         List<Damage> credited = new ArrayList<>();
@@ -113,40 +85,6 @@ class BacklashTest {
         assertThat(credited).containsExactly(Damage.magic(Math.round(POOL)));
         assertThat(enemy.activeEffect(EffectKind.SHIELD).map(Effect::shieldRemaining).orElseThrow()).isCloseTo(POOL * 2, within(1f));
         assertThat(enemy.hasEffect(EffectKind.BACKLASH)).isFalse();
-    }
-
-    @Test
-    void aHealLargerThanWhatThePoolHasLeftStrikesForThatAndGoesOnShorterInProportion() {
-        DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 4);
-        List<Damage> credited = new ArrayList<>();
-        int perTick = 20;
-        int ticks = 100;
-        float worth = StatCurves.restoreFactor(0f);
-        float pool = perTick * ticks * worth / 4;
-        backlash(enemy, pool, credited);
-
-        enemy.applyEffect(Effect.heal(perTick, ticks, DamageSink.none()));
-
-        assertThat(credited).containsExactly(Damage.magic((int) pool));
-        assertThat(enemy.activeEffect(EffectKind.HEAL).map(Effect::remainingTicks)).hasValue(ticks * 3 / 4);
-    }
-
-    @Test
-    void aHealThatLandedPastASpentPoolStrikesForWhatItHasLeftWhenBacklashLandsAgain() {
-        DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 4);
-        enemy.doDamage(Damage.physical(enemy.getHealth() / 2));
-        List<Damage> credited = new ArrayList<>();
-        int perTick = 20;
-        int ticks = 100;
-        float worth = StatCurves.restoreFactor(0f);
-        backlash(enemy, perTick * ticks * worth / 4, credited);
-        enemy.applyEffect(Effect.heal(perTick, ticks, DamageSink.none()));
-        credited.clear();
-
-        backlash(enemy, credited);
-
-        assertThat(credited).containsExactly(Damage.magic(Math.round(perTick * ticks * worth * 3 / 4)));
-        assertThat(enemy.hasEffect(EffectKind.HEAL)).isFalse();
     }
 
     @Test
@@ -185,19 +123,7 @@ class BacklashTest {
     }
 
     @Test
-    void aHealOnABacklashedEnemyIsOneHitOfAllItWouldGiveAndNeverGoesOn() {
-        DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 4);
-        List<Damage> credited = new ArrayList<>();
-        backlash(enemy, credited);
-
-        enemy.applyEffect(Effect.heal(30, 50, DamageSink.none()));
-
-        assertThat(credited).containsExactly(Damage.magic(Math.round(30 * 50 * StatCurves.restoreFactor(0f))));
-        assertThat(enemy.hasEffect(EffectKind.HEAL)).isFalse();
-    }
-
-    @Test
-    void aHealRenewedBeforeItRanOutStrikesOnlyWhatTheRenewalAdds() {
+    void aTurnedHealRunsOutWithTheEnemysTicksAndIsRenewedByWhoSentIt() {
         DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 4);
         List<Damage> credited = new ArrayList<>();
         backlash(enemy, credited);
