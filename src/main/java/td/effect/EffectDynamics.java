@@ -9,6 +9,7 @@ import td.util.TickRate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
@@ -561,5 +562,21 @@ public sealed interface EffectDynamics {
         public float pointsLeft() {
             return DamageUnits.inPoints(this.left);
         }
+
+        /** What it takes of a restore of {@code units}: as many whole units as it still turns. */
+        Taking taking(int units) {
+            int struck = Math.clamp((long) this.left, 0, Math.max(0, units));
+            float after = this.left - struck;
+            return new Taking(struck, after >= 1f ? Optional.of(new TurnPool(after)) : Optional.empty());
+        }
+    }
+
+    /**
+     * What a pool took of one restore.
+     *
+     * @param struck the units it took
+     * @param after  the pool once they are spent; empty when less than a unit is left of it
+     */
+    record Taking(int struck, Optional<TurnPool> after) {
     }
 }

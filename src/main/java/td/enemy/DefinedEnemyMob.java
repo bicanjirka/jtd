@@ -312,7 +312,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.moments.inGainedOrder(kinds);
     }
 
-    /** Applies what {@link EffectAdmission} makes of the effect; a heal it had when Backlash lands strikes at once. */
+    /** Applies the effect as {@link MobEffects#apply} says. */
     public void applyEffect(Effect effect) {
         this.applyEffect(effect, AttackOrigin.none());
     }

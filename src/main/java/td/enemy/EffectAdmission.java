@@ -20,12 +20,11 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The rules by which one mob admits an effect: what its traits keep out, what Backlash turns into a hit, and how
- * long what lands lasts. It decides from values and changes nothing; the mob applies its answer.
+ * The rules by which one mob admits an effect: what its traits keep out, and how long what lands lasts. It decides from
+ * values and changes nothing; the mob applies its answer.
  * <p>
- * The order is fixed: under Backlash a shield or a heal is struck before anything else, then an immunity keeps out
- * what it names (some only while a shield holds, while a rule of its fight drives it on or while none does, or in some
- * phases of its fight), then what lands is timed. What does not help the enemy
+ * The order is fixed: an immunity keeps out what it names (some only while a shield holds, while a rule of its fight
+ * drives it on or while none does, or in some phases of its fight), then what lands is timed. What does not help the enemy
  * ({@link Side#DEBUFF}) lasts what tenacity makes it and a freeze also what the meter leaves; an effect that holds
  * an amount, as a pool its fuel, has that scaled in place of its time.
  */
@@ -65,34 +64,20 @@ final class EffectAdmission {
         return effect.isKeptOffBy(this.keptOut(ImmunityScope.WHILE_SPURRED));
     }
 
-    /** What becomes of an effect that arrives. */
-    enum Verdict {
-        /** It lands, once {@link #factor timed}. */
-        TIMED,
-        /** Under Backlash a shield strikes for as much of its pool as the hex still turns; only the rest goes on. */
-        STRUCK_SHIELD,
-        /** Under Backlash a heal strikes for as much of what it has left to give as the hex still turns; only the rest goes on. */
-        STRUCK_HEAL,
-        /** Under Backlash a heal its traits keep out does nothing at all. */
-        NOTHING,
-        /** Its traits keep it out. */
-        IMMUNE
-    }
-
     /**
+     * Whether its traits keep {@code effect} out as it arrives.
+     *
      * @param shielded whether a shield holds on it now, which keeps out what its traits keep out while shielded
      * @param spurred  whether a rule of its fight drives it on now, which keeps out or lets in what its traits say
      * @param phase    the phase its fight is in, which keeps out what its traits keep out in that
      */
-    Verdict verdict(Effect effect, boolean underBacklash, boolean shielded, boolean spurred, int phase) {
-        if (underBacklash && effect.kind() == EffectKind.SHIELD) {
-            return Verdict.STRUCK_SHIELD;
+    boolean keepsOut(Effect effect, boolean shielded, boolean spurred, int phase) {
+        for (Map.Entry<ImmunityScope, Set<EffectKind>> kept : this.immunities.entrySet()) {
+            if (kept.getKey().holds(shielded, spurred, phase) && effect.isKeptOffBy(kept.getValue())) {
+                return true;
+            }
         }
-        boolean keptOut = this.isKeptOut(effect, shielded, spurred, phase);
-        if (underBacklash && effect.kind() == EffectKind.HEAL) {
-            return keptOut ? Verdict.NOTHING : Verdict.STRUCK_HEAL;
-        }
-        return keptOut ? Verdict.IMMUNE : Verdict.TIMED;
+        return false;
     }
 
     /**
@@ -140,31 +125,11 @@ final class EffectAdmission {
         };
     }
 
-    /**
-     * The magic a heal turned under Backlash strikes for: all it has left to give, worth what spirit makes it, or,
-     * from a source renewing its heal, only what the renewal adds.
-     *
-     * @param turnedUnits what the heal adds to the heals turned before, in damage units
-     * @param worth       what spirit makes recovery worth
-     */
-    static int healStrike(long turnedUnits, float worth) {
-        return Math.round(turnedUnits * worth);
-    }
-
     boolean keepsOut(EffectKind kind) {
         return this.keptOut(ImmunityScope.ALWAYS).contains(kind);
     }
 
     private Set<EffectKind> keptOut(ImmunityScope scope) {
         return this.immunities.getOrDefault(scope, Set.of());
-    }
-
-    private boolean isKeptOut(Effect effect, boolean shielded, boolean spurred, int phase) {
-        for (Map.Entry<ImmunityScope, Set<EffectKind>> kept : this.immunities.entrySet()) {
-            if (kept.getKey().holds(shielded, spurred, phase) && effect.isKeptOffBy(kept.getValue())) {
-                return true;
-            }
-        }
-        return false;
     }
 }

@@ -436,8 +436,8 @@ normal play; it is left for after the boss work. TowerBench, before and after th
 worth 6.36 then 7.36 (price 30, the report suggests 5); the full Hexer's regen score 12.48 both times (9.31 without
 the node), resist 21.92 then 22.16. On the bench's regen scenario the pool does not run out within the hex's time.
 
-- **Where:** `BacklashHex` (`td.tower.burst`, its pool), the Burst's Hex of Backlash node, and the pool in `td.enemy`
-  (`MobEffects.backlashTakes`, `td.effect.BacklashTurn`).
+- **Where:** `BacklashHex` (`td.tower.burst`, its pool), the Burst's Hex of Backlash node, and what spends the pool
+  (`td.effect.RestoreGate`).
 - **Approach:** measure the Burst's Backlash builds before and after any change with `TowerBench`, on a scenario whose
   healers outlast 400 points in a hex's time. Options: a pool that refills per cast, the pool lasting its time as
   well, or a pool grown with the tier.

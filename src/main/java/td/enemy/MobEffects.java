@@ -1,15 +1,13 @@
 package td.enemy;
 
 import td.damage.AttackOrigin;
-import td.damage.Damage;
 import td.effect.ActiveEffects;
-import td.effect.BacklashTurn;
 import td.effect.Cleanse;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.FreezeMeter;
 import td.effect.IceKind;
-import td.effect.TurnedHeals;
+import td.effect.RestoreGate;
 import td.stat.EnemyStat;
 import td.stat.StatCurves;
 import td.util.ThreadConfined;
@@ -19,16 +17,16 @@ import java.util.List;
 import java.util.OptionalDouble;
 
 /**
- * One mob's effects and how they change: what arrives is applied as {@link EffectAdmission} rules (kept out, struck
- * under Backlash, or timed), what strips or holds them, and the meters that answer for them (the freeze meter, the heals
- * Backlash already turned, the last ice). Every change marks the mob's stats stale and goes to the observer it is
- * handed, which reports only while on.
+ * One mob's effects and how they change: what arrives is kept out or timed as {@link EffectAdmission} rules and, if it
+ * would restore the mob, passes the {@link RestoreGate}; what strips or holds them; and what answers for them (the gate,
+ * the freeze meter, the last ice). Every change marks the mob's stats stale and goes to the observer it is handed, which
+ * reports only while on.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class MobEffects {
 
     private final ActiveEffects live;
-    private final TurnedHeals turnedHeals = new TurnedHeals();
+    private final RestoreGate restores;
     private final EffectAdmission admission;
     private final FreezeMeter freezeMeter;
     private final MobStats stats;
@@ -41,6 +39,7 @@ final class MobEffects {
      */
     MobEffects(ActiveEffects live, MobStats stats, Rank rank) {
         this.live = live;
+        this.restores = new RestoreGate(live);
         this.admission = new EffectAdmission(stats.traits());
         this.freezeMeter = new FreezeMeter(rank.freezeDrain());
         this.stats = stats;
@@ -51,58 +50,79 @@ final class MobEffects {
         return this.live;
     }
 
-    /** Applies what {@link EffectAdmission} makes of the effect; a heal it had when Backlash lands strikes at once. */
+    /** Applies the effect unless its traits keep it out, or what the {@link RestoreGate} leaves of it. */
     void apply(Effect effect, AttackOrigin from, MobObserver observer) {
         observer.effectRequested(effect, from);
-        switch (this.verdict(effect)) {
-            case STRUCK_SHIELD -> this.turnShield(EffectAdmission.keyed(effect, from), from, observer);
-            case STRUCK_HEAL -> this.turnHeal(EffectAdmission.keyed(effect, from), from, observer);
-            case NOTHING -> {
-            }
-            case IMMUNE -> observer.effectBlocked(effect.kind(), "immune");
-            case TIMED -> this.applyTimed(EffectAdmission.keyed(effect, from), from, observer);
+        if (this.isKeptOut(effect)) {
+            observer.effectBlocked(effect.kind(), "immune");
+            return;
+        }
+        Effect keyed = EffectAdmission.keyed(effect, from);
+        if (this.restores.turns()) {
+            this.settle(this.restores.arriving(keyed, this.restoreWorth()), from, observer);
+        } else {
+            this.applyTimed(keyed, from, observer);
         }
     }
 
     /** Applies {@code own}, a debuff the mob gives itself, at its full length, unless its traits keep it out. */
     void applyOwn(Effect own, MobObserver observer) {
         observer.effectRequested(own, AttackOrigin.none());
-        if (this.verdict(own) == EffectAdmission.Verdict.IMMUNE) {
+        if (this.isKeptOut(own)) {
             observer.effectBlocked(own.kind(), "immune");
             return;
         }
         this.land(own, observer);
     }
 
-    private EffectAdmission.Verdict verdict(Effect effect) {
-        return this.admission.verdict(effect, this.live.has(EffectKind.BACKLASH),
-                this.live.has(EffectKind.SHIELD), this.stats.isSpurred(), this.stats.phase());
+    private boolean isKeptOut(Effect effect) {
+        return this.admission.keepsOut(effect, this.live.has(EffectKind.SHIELD), this.stats.isSpurred(), this.stats.phase());
+    }
+
+    /** What spirit makes its recovery worth. */
+    private float restoreWorth() {
+        return StatCurves.restoreFactor(this.stats.value(EnemyStat.SPIRIT));
     }
 
     /**
-     * Puts the effect on at the length this mob gives it; Backlash landing turns a heal already on, and a shield
-     * landing lifts what its traits keep out while one holds.
+     * Puts the effect on at the length this mob gives it; a hex landing turns a heal already on, and a shield landing
+     * lifts what its traits keep out while one holds.
      */
     private void applyTimed(Effect incoming, AttackOrigin from, MobObserver observer) {
-        boolean hexed = this.turnsHeals();
+        boolean hexed = this.restores.turns();
         this.applyRetimed(incoming, observer);
         if (incoming.kind() == EffectKind.SHIELD) {
             this.live.effects().stream().filter(this.admission::shieldKeepsOut).map(Effect::kind).forEach(this.live::consume);
             this.stats.invalidate();
             observer.effectsNow(this.live, from);
         }
-        if (incoming.kind() == EffectKind.BACKLASH && this.turnsHeals()) {
-            if (!hexed) {
-                // What the last hex could not turn went on as a heal, and none of that is struck yet.
-                this.turnedHeals.forget();
-            }
-            this.live.find(EffectKind.HEAL).ifPresent(heal -> {
-                this.live.consume(EffectKind.HEAL);
-                this.stats.invalidate();
-                this.turnHeal(heal, from, observer);
-                observer.effectsNow(this.live, from);
-            });
+        if (!hexed && this.restores.turns()) {
+            RestoreGate.Arrival had = this.restores.began(this.restoreWorth());
+            this.stats.invalidate();
+            this.settle(had, from, observer);
+            observer.effectsNow(this.live, from);
         }
+    }
+
+    /** Deals what the gate took of an effect and puts on what it left, which does not pass the gate again. */
+    private void settle(RestoreGate.Arrival arrival, AttackOrigin from, MobObserver observer) {
+        this.deal(arrival.turn(), observer);
+        arrival.turned().ifPresent(kind -> observer.effectTurned(kind, arrival.turn().struck()));
+        arrival.left().ifPresent(left -> this.applyTimed(left, from, observer));
+    }
+
+    /** Deals what a hex on it took of a restore, through the hex, which credits whoever cast it. */
+    private void deal(RestoreGate.Turn turn, MobObserver observer) {
+        if (turn.isNone()) {
+            return;
+        }
+        this.stats.invalidate();
+        if (turn.spent()) {
+            observer.effectsNow(this.live, "spent");
+        }
+        observer.dealing(turn.by());
+        turn.deal();
+        observer.dealt();
     }
 
     private void applyRetimed(Effect effect, MobObserver observer) {
@@ -127,65 +147,16 @@ final class MobEffects {
         observer.effectApplied(this.live, effect.kind());
     }
 
-    /**
-     * Strikes it through its Backlash for what {@code heal} adds to the heals turned before, as far as the hex's pool
-     * turns it; what the pool could not take lands, as a heal shorter in proportion.
-     */
-    private void turnHeal(Effect heal, AttackOrigin from, MobObserver observer) {
-        float worth = StatCurves.restoreFactor(this.stats.value(EnemyStat.SPIRIT));
-        long adds = this.turnedHeals.turn(heal);
-        int units = EffectAdmission.healStrike(adds, worth);
-        int struck = this.backlashTakes(units, observer);
-        observer.effectTurned(EffectKind.HEAL, struck);
-        if (struck < units) {
-            float landing = (units - struck) / (float) units * adds / TurnedHeals.worthOf(heal);
-            this.apply(heal.withDurationScaledBy(landing), from, observer);
-        }
-    }
-
-    /** Strikes it through its Backlash for {@code shield}'s pool, as far as the hex's pool turns it; the rest goes on. */
-    private void turnShield(Effect shield, AttackOrigin from, MobObserver observer) {
-        int units = Math.round(shield.shieldRemaining());
-        int struck = this.backlashTakes(units, observer);
-        observer.effectTurned(EffectKind.SHIELD, struck);
-        if (struck < units) {
-            this.apply(BacklashTurn.thinned(shield, struck / (float) units), from, observer);
-        }
-    }
-
-    /** Whether a Backlash on it turns what would restore it. */
+    /** Whether an effect on it turns what would restore it. */
     boolean turnsHeals() {
-        return this.live.has(EffectKind.BACKLASH);
+        return this.restores.turns();
     }
 
-    /**
-     * Strikes it through a Backlash on it for as much of {@code units}, that would have restored it, as the hex's pool
-     * still turns, and spends that much of it: a pool spent ends the hex.
-     *
-     * @return the units struck, none without a Backlash
-     */
-    int backlashTakes(int units, MobObserver observer) {
-        if (units <= 0) {
-            return 0;
-        }
-        return this.live.find(EffectKind.BACKLASH).map(backlash -> {
-            BacklashTurn turn = BacklashTurn.of(backlash, units);
-            this.live.consume(EffectKind.BACKLASH);
-            turn.after().ifPresent(this.live::apply);
-            this.stats.invalidate();
-            if (turn.after().isEmpty()) {
-                observer.effectsNow(this.live, "spent");
-            }
-            dealBacklash(backlash, turn.struck(), observer);
-            return turn.struck();
-        }).orElse(0);
-    }
-
-    /** {@code units} of magic dealt to it through {@code backlash}'s sink, which credits whoever cast the hex. */
-    private static void dealBacklash(Effect backlash, int units, MobObserver observer) {
-        observer.dealing(EffectKind.BACKLASH);
-        backlash.sink().apply(Damage.magic(units));
-        observer.dealt();
+    /** Strikes it for what an effect on it takes of {@code units} of health coming back; the units left to land. */
+    int restoreLeft(int units, MobObserver observer) {
+        RestoreGate.Turn turn = this.restores.health(units);
+        this.deal(turn, observer);
+        return units - turn.struck();
     }
 
     /** Ends every effect at once, a lasting mark included. */
@@ -249,9 +220,9 @@ final class MobEffects {
         this.freezeMeter.tick(this.live.has(EffectKind.FREEZE), !this.live.isStopped());
     }
 
-    /** A live tick of every heal Backlash turned, so a renewal strikes only what it adds. */
-    void tickTurnedHeals() {
-        this.turnedHeals.tick();
+    /** A live tick of the {@link RestoreGate}. */
+    void tickRestores() {
+        this.restores.tick();
     }
 
     /** Whether the freeze meter still counts time spent frozen. */

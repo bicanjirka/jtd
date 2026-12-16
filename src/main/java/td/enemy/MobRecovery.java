@@ -53,7 +53,7 @@ final class MobRecovery {
             return false;
         }
         int healthBefore = this.health.current();
-        int rest = units - this.effects.backlashTakes(units, observer);
+        int rest = this.effects.restoreLeft(units, observer);
         int struckTo = this.health.current();
         if (rest > 0 && !this.health.depleted()) {
             this.health.heal(rest);
@@ -92,7 +92,7 @@ final class MobRecovery {
 
     /** Whether any of {@code gain} units came back at once, rather than none or all of it a strike of Backlash. */
     private boolean restore(int gain, String cause, MobObserver observer) {
-        int rest = gain - this.effects.backlashTakes(gain, observer);
+        int rest = this.effects.restoreLeft(gain, observer);
         if (rest <= 0 || this.health.depleted()) {
             return false;
         }
