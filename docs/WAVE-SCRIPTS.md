@@ -8,7 +8,7 @@ ids, and what a load refuses. What a rank means is in [`GAMEPLAY.md`](GAMEPLAY.m
 
 A script is words separated by spaces, blank ones skipped: a spacing may stand first, then slots and brackets follow
 in the order they spawn. A slot is, in this order, a count, a rank, a spawn shape with its member count, affixes, and
-the enemy id or the spacer `e`; only the last is required (`3 elite swarm 4 armored1 mite`). A bracket takes the same
+the enemy id or the spacer `e`; only the last is required (`3 elite swarm 4 armored25 mite`). A bracket takes the same
 words before it, but no shape:
 
 ```
@@ -72,9 +72,9 @@ Brackets group slots (`3 (3 walker e 2 line 2 knight 2 e)`). What stands before 
 | A rank | Every slot inside takes it, and a Boss inside its power, unless it or an inner bracket names its own |
 | Affixes | Every slot inside carries them, besides its own |
 
-They combine in that order (`3 elite regenerating2 (3 walker e 2 knight)`). A spawn shape can't go on a bracket, and a
+They combine in that order (`3 elite regenerating50 (3 walker e 2 knight)`). A spawn shape can't go on a bracket, and a
 bracket needs no space beside it. Brackets nest (`veteran (4 walker e 3 elite (knight 2 walker))`), and a bracket
-round the whole script gives the wave its rank or affixes (`soldier armored1 (8 walker)`). The counts of nested
+round the whole script gives the wave its rank or affixes (`soldier armored25 (8 walker)`). The counts of nested
 brackets multiply, and a wave holds at most 1000 slots, repeats expanded.
 
 ## Spacing
@@ -89,7 +89,7 @@ spreads the wave out, a smaller one packs it tighter.
 ## Affixes
 
 An affix is an adjective a wave script writes right before the enemy id, after its rank and spawn shape (`3 elite
-swarm 4 armored1 mite`), or before a bracket for every slot in it (`soldier armored1 (8 walker)`). Each gives the
+swarm 4 armored25 mite`), or before a bracket for every slot in it (`soldier armored25 (8 walker)`). Each gives the
 enemy one twist on top of its type and rank, and its name reads in front of the enemy's ("Armored Knight").
 
 Affixes come in five families, each answering one question the player asks when a wave names one: a **stat** affix
@@ -98,16 +98,18 @@ the others, and a **trick** how it plays differently. The name lists them in a f
 wrote: Rich or Poor, then auras, tricks, stat affixes, proofs and kinds ("Rich Warding Taunting Armored Fireproof Iron
 Knight"). The board's pips and the sheet keep the order the script wrote.
 
-### Tiers
+### Strength
 
-Only a stat affix has tiers, written as a number right after its word: `armored1` (weak), `armored2`, `armored3`
-(strong). Its word without the number fails the load, and so does a number on any other affix or one outside 1 to 3.
-Tier III gives the value in the table, tier II half of it and tier I a quarter. Armor, magic resist, plating and
-insulation also climb with rank: a Grunt gets 25% of the tier's value, a Soldier 40%, a Veteran 60%, an Elite 80% and
-a Champion all of it, so `armored3` reads +100 at Grunt and +400 at Champion. A kind's armor, magic resist, plating and
-insulation climb the same ladder. Every other value is the same at every rank. The name stays the plain word at every
-tier; the board's pip shows the tier as one to three notches, and the sheet reads "Armored III" with what that tier
-adds ("+400 at Champion").
+A stat affix may take its strength in percent right after its word: `armored40`, `tough150`; `armored` alone is 100, the
+value in the table. The number is 10 to 300, but `resilient` stops at 100, where nothing crits the enemy any more. A number
+on any other affix, or one out of range, fails the load. The bounty never follows it.
+
+Armor, magic resist, plating and insulation also climb with rank: a Grunt gets 25% of that strength's value, a Soldier
+40%, a Veteran 60%, an Elite 80% and a Champion all of it, so `armored` gives +100 at Grunt and +400 at Champion. A
+kind's armor, magic resist, plating and insulation climb the same ladder. Every other value is the same at every rank.
+
+The player never sees the percent. The name stays the plain word; the board's pip shows the strength as one dot (under
+50), two (50 to 99) or three (100 and up), and the sheet says what it adds ("+400 at Champion").
 
 ### Combining them
 
@@ -130,19 +132,19 @@ adds ("+400 at Champion").
 
 ### Stat affixes
 
-| Affix | Keyword | What it does (tier III) | What gets past it |
+| Affix | Keyword | What it does at 100 | What gets past it |
 |---|---|---|---|
-| Armored | `armored1`-`3` | +400 armor at Champion, climbing with rank | magic, Sunder, armor penetration, Bleed, Meltdown |
-| Resistant | `resistant1`-`3` | +400 magic resist at Champion, climbing with rank | physical, Unravel, magic penetration |
-| Plated | `plated1`-`3` | +40 plating at Champion (points off every physical hit), climbing with rank | big hits, Crack, flat penetration, magic, Bleed |
-| Insulated | `insulated1`-`3` | +40 insulation at Champion (points off every magic hit), climbing with rank | physical, Singe, Shadow damage, big magic hits |
-| Resilient | `resilient1`-`3` | +100 resilience (immune to crits at tier III) | Scorch, Expose, damage that doesn't lean on crits |
-| Agile | `agile1`-`3` | +100 agility: dodges aimed shots | area damage, damage over time, Freeze and Daze, Expose, accuracy |
-| Stubborn | `stubborn1`-`3` | +100 tenacity: what doesn't help it ends sooner | hits |
-| Blessed | `blessed1`-`3` | +100 spirit: its regeneration and shields are worth more | Sicken, Dead Zone, Backlash |
-| Regenerating | `regenerating1`-`3` | Restores 4% of its health every second | Wither, Radiation, Dead Zone, Backlash, burst |
-| Fast | `fast1`-`3` | x1.6 its speed | slows, Freeze, Daze |
-| Tough | `tough1`-`3` | x2 health | more damage, Vulnerable, Toll |
+| Armored | `armored` | +400 armor at Champion, climbing with rank | magic, Sunder, armor penetration, Bleed, Meltdown |
+| Resistant | `resistant` | +400 magic resist at Champion, climbing with rank | physical, Unravel, magic penetration |
+| Plated | `plated` | +40 plating at Champion (points off every physical hit), climbing with rank | big hits, Crack, flat penetration, magic, Bleed |
+| Insulated | `insulated` | +40 insulation at Champion (points off every magic hit), climbing with rank | physical, Singe, Shadow damage, big magic hits |
+| Resilient | `resilient` | +100 resilience (immune to crits) | Scorch, Expose, damage that doesn't lean on crits |
+| Agile | `agile` | +100 agility: dodges aimed shots | area damage, damage over time, Freeze and Daze, Expose, accuracy |
+| Stubborn | `stubborn` | +100 tenacity: what doesn't help it ends sooner | hits |
+| Blessed | `blessed` | +100 spirit: its regeneration and shields are worth more | Sicken, Dead Zone, Backlash |
+| Regenerating | `regenerating` | Restores 4% of its health every second | Wither, Radiation, Dead Zone, Backlash, burst |
+| Fast | `fast` | x1.6 its speed | slows, Freeze, Daze |
+| Tough | `tough` | x2 health | more damage, Vulnerable, Toll |
 
 ### Kinds
 
@@ -242,6 +244,6 @@ refuses:
 - a bracket never closed or closing none, a bracket with no slot in it, a spawn shape on a bracket;
 - a rank after a spawn shape, two ranks in a row, a rank, shape or affix right before `e`;
 - a count out of place or left over, a missing or refused member count, a repeat over 100, more than 1000 slots;
-- a stat affix without its tier, a tier on any other affix, a tier outside 1 to 3;
+- a number on any affix but a stat affix, and a strength outside 10 to 300 (`resilient`: 10 to 100);
 - an affix the rules above refuse, an affix on a Boss, and a rank other than `boss` on a unique enemy;
 - a number on any rank but `boss`, a power outside 10 to 1000, and a power on an enemy with no Boss (`boss140 courier`).

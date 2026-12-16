@@ -60,7 +60,7 @@ class WaveScriptSuggestionsTest {
     @Test
     void aBracketMayOpenWhereverNoShapeHasBeenWritten() {
         assertThat(this.at("")).contains("(").doesNotContain(")");
-        assertThat(this.at("3 elite armored1 ")).contains("(");
+        assertThat(this.at("3 elite armored25 ")).contains("(");
         assertThat(this.at("flank ")).doesNotContain("(");
     }
 
@@ -89,15 +89,15 @@ class WaveScriptSuggestionsTest {
 
     @Test
     void aGroupsAffixesCountAgainstTheSlotsInsideUntilItCloses() {
-        assertThat(this.at("armored1 taunting (huge ")).doesNotContain("agile1").contains("alpha");
-        assertThat(this.at("armored1 (alpha ) huge ")).contains("agile1");
-        assertThat(this.at("armored1 (lo")).isEmpty();
+        assertThat(this.at("armored25 taunting (huge ")).doesNotContain("agile").contains("alpha");
+        assertThat(this.at("armored25 (alpha ) huge ")).contains("agile");
+        assertThat(this.at("armored25 (lo")).isEmpty();
     }
 
     @Test
     void anAffixIsOfferedBeforeTheEnemyAndOnlyTheEnemyOrAnotherAffixAfterIt() {
-        assertThat(this.at("elite ")).contains("armored1");
-        assertThat(this.at("elite armored1 ")).contains("alpha").doesNotContain("swarm", "e");
+        assertThat(this.at("elite ")).contains("armored");
+        assertThat(this.at("elite armored25 ")).contains("alpha").doesNotContain("swarm", "e");
     }
 
     @Test
@@ -113,17 +113,17 @@ class WaveScriptSuggestionsTest {
 
     @Test
     void aSlotThatCarriesTheMostAffixesIsOfferedNoMore() {
-        assertThat(this.at("armored1 huge taunting ")).doesNotContain("agile1").contains("alpha", "rich");
+        assertThat(this.at("armored25 huge taunting ")).doesNotContain("agile").contains("alpha", "rich");
     }
 
     @Test
     void anAffixThatExcludesOneTheSlotCarriesIsNotOffered() {
-        assertThat(this.at("regenerating2 ")).doesNotContain("rotting", "regenerating2").contains("armored1");
+        assertThat(this.at("regenerating50 ")).doesNotContain("rotting", "regenerating").contains("armored");
     }
 
     @Test
     void anEnemyThatTakesNoAffixIsLeftOutAfterOne() {
-        assertThat(this.at("armored1 lo")).isEmpty();
+        assertThat(this.at("armored25 lo")).isEmpty();
     }
 
     @Test
@@ -187,7 +187,7 @@ class WaveScriptSuggestionsTest {
     void eachWordNamesWhatItIs() {
         assertThat(this.subjectOf("", "soldier")).isEqualTo(new Subject.RankSubject(Rank.SOLDIER));
         assertThat(this.subjectOf("", "flank")).isEqualTo(new Subject.TermSubject(ShapeKeyword.FLANK));
-        assertThat(this.subjectOf("", "armored1")).isEqualTo(new Subject.TermSubject(StatAffix.ARMORED));
+        assertThat(this.subjectOf("", "armored")).isEqualTo(new Subject.TermSubject(StatAffix.ARMORED));
         assertThat(this.subjectOf("", "e")).isEqualTo(Subject.syntax());
     }
 

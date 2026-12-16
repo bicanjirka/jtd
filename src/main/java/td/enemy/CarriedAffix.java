@@ -5,43 +5,41 @@ import td.term.TermText;
 import java.util.Optional;
 
 /**
- * An affix as one slot carries it: a tiered affix always with its tier, an untiered one never.
+ * An affix as one slot carries it: a stat affix always with its power, any other never.
  *
  * @param affix the affix
- * @param tier  how strong it is, for a {@link AffixFamily#STAT} affix
+ * @param power how strong it is, for a {@link AffixFamily#STAT} affix
  */
-public record CarriedAffix(Affix affix, Optional<AffixTier> tier) {
+public record CarriedAffix(Affix affix, Optional<AffixPower> power) {
 
     public CarriedAffix {
-        boolean tiered = isTiered(affix);
-        if (tiered && tier.isEmpty()) {
-            throw new IllegalArgumentException(affix.title() + " needs a tier");
+        int most = mostPercent(affix);
+        if (power.isPresent() != (most > 0)) {
+            throw new IllegalArgumentException(affix.title() + (most > 0 ? " needs a power" : " takes no power"));
         }
-        if (!tiered && tier.isPresent()) {
-            throw new IllegalArgumentException(affix.title() + " has no tier");
+        if (power.filter(given -> given.percent() > most).isPresent()) {
+            throw new IllegalArgumentException(affix.title() + " takes a power up to " + most);
         }
     }
 
-    /** Whether {@code affix} is carried at a tier. */
-    public static boolean isTiered(Affix affix) {
-        return affix.family() == AffixFamily.STAT;
-    }
-
-    /** The share of its strong values it gives: its tier's, or all of them for an untiered affix. */
-    public float share() {
-        return this.tier.map(AffixTier::share).orElse(1f);
-    }
-
-    /** What it does as carried: a tiered affix gives its own tier's number, not the most a tier gives. */
-    public TermText describe() {
-        return switch (this.affix) {
-            case StatAffix stat -> this.tier.map(stat::describe).orElseGet(stat::describe);
-            case AuraAffix _, TrickAffix _, ProofAffix _, KindAffix _ -> this.affix.describe();
+    /** The strongest power {@code affix} may be carried at, in percent; none at all for one that takes no power. */
+    public static int mostPercent(Affix affix) {
+        return switch (affix) {
+            case StatAffix stat -> stat.mostPercent();
+            case AuraAffix _, TrickAffix _, ProofAffix _, KindAffix _ -> 0;
         };
     }
 
-    /** Its title, then its tier's numeral when it has one: {@code "Armored III"}. */
-    public String heading() {
-        return this.tier.map(tier -> this.affix.title() + " " + tier.numeral()).orElseGet(this.affix::title);
+    /** The share of its strong values it gives: its power's, or all of them for an affix that takes none. */
+    public float share() {
+        return this.power.map(AffixPower::share).orElse(1f);
+    }
+
+    /** What it does as carried: a stat affix gives its own power's number. */
+    public TermText describe() {
+        return switch (this.affix) {
+            case StatAffix stat -> this.power.map(stat::describe).orElseGet(stat::describe);
+            case AuraAffix _, TrickAffix _, ProofAffix _, KindAffix _ -> this.affix.describe();
+        };
     }
 }

@@ -2,12 +2,12 @@ package td.enemy;
 
 /**
  * What an affix measures itself against, so it means as much on a small enemy as on a large one, and the one place a
- * tier becomes numbers: a row gives {@link #tiered} or {@link #climbing} of its strong value and never asks its tier.
+ * power becomes numbers: a row gives {@link #powered} or {@link #climbing} of its strong value and never asks its power.
  *
  * @param rank               the rank the slot spawns at
  * @param memberHealthFactor turns a definition's base health into the health one member of the slot is sent with:
  *                           the shape's health multiplier over the health divisor
- * @param share              the share of its strong values the affix being applied gives: its tier's, or all of them
+ * @param share              the share of its strong values the affix being applied gives: its power's, or all of them
  */
 public record AffixContext(Rank rank, float memberHealthFactor, float share) {
 
@@ -29,16 +29,16 @@ public record AffixContext(Rank rank, float memberHealthFactor, float share) {
         return Math.max(1, Math.round(definition.baseHealth() * this.memberHealthFactor));
     }
 
-    /** {@code strong}, the affix's value at its strongest, as the affix gives it here. */
-    public float tiered(float strong) {
+    /** {@code strong}, the affix's value at standard power, as the affix gives it here. */
+    public float powered(float strong) {
         return strong * this.share;
     }
 
     /**
-     * {@code atChampion}, a value that climbs with rank and is strongest at Champion, as the affix gives it at this
+     * {@code atChampion}, its value at Champion at standard power, climbing with rank, as the affix gives it at this
      * rank.
      */
     public float climbing(float atChampion) {
-        return this.tiered(atChampion) * CLIMB.at(this.rank);
+        return this.powered(atChampion) * CLIMB.at(this.rank);
     }
 }

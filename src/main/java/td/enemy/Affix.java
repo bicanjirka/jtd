@@ -70,7 +70,7 @@ public sealed interface Affix extends Term permits AuraAffix, TrickAffix, StatAf
         return "affix." + this.word();
     }
 
-    /** This affix carried with no tier, as every affix but a {@link StatAffix} is. */
+    /** This affix as a script's bare word carries it. */
     default CarriedAffix plain() {
         return new CarriedAffix(this, Optional.empty());
     }

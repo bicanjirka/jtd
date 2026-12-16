@@ -80,8 +80,8 @@ final class BenchScenarios {
                 Scenario.stream("resist", "templar").testing("magic resist"),
                 Scenario.stream("hidden", "ghost").testing("enemies that fade out of sight"),
                 Scenario.stream("fast", "runner").testing("enemies that run faster the more they are hurt"),
-                Scenario.stream("elusive", PLAIN).with("agile1").testing("plain enemies that dodge aimed hits"),
-                Scenario.stream("regen", PLAIN).with("regenerating2")
+                Scenario.stream("elusive", PLAIN).with("agile25").testing("plain enemies that dodge aimed hits"),
+                Scenario.stream("regen", PLAIN).with("regenerating50")
                         .testing("plain enemies that heal themselves, for what turns a heal against them"),
                 Scenario.stream("tank", PLAIN).slowedTo(TANK_SPEED).besideTeam(FOCUS)
                         .testing("slow plain enemies under focused fire, for the damage a hex or a mark adds to what "

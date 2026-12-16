@@ -26,19 +26,19 @@ import java.awt.geom.Ellipse2D;
  */
 final class EnemyMarkPainter {
 
-    /** The pictogram on a pip, as a share of its width, and the tier dots under it. */
+    /** The pictogram on a pip, as a share of its width, and the strength dots under it. */
     private static final double PIP_MARK_SHARE = 0.62;
     private static final double PIP_MARK_LIFT = 0.07;
-    private static final double TIER_DOT_RADIUS = 0.065;
-    private static final double TIER_DOT_STEP = 0.2;
-    private static final double TIER_DOT_Y = 0.3;
+    private static final double STRENGTH_DOT_RADIUS = 0.065;
+    private static final double STRENGTH_DOT_STEP = 0.2;
+    private static final double STRENGTH_DOT_Y = 0.3;
     private static final Color PIP_INK = new Color(0xf4f6f2);
     /** Pip heights are kept in quarters of a board pixel. */
     private static final float HEIGHT_STEPS = 4f;
-    /** Room round a pip's coin for its shadow and its tier dots. */
+    /** Room round a pip's coin for its shadow and its strength dots. */
     private static final float PIP_REACH = 0.7f;
 
-    private record PipLook(String affix, int tier, int heightSteps) {
+    private record PipLook(String affix, int dots, int heightSteps) {
     }
 
     void paintMissMark(Graphics2D g2, MissMarkDraw miss) {
@@ -83,15 +83,15 @@ final class EnemyMarkPainter {
         g2.setComposite(composite);
     }
 
-    /** A pip in its unit box: the coin, the affix's mark in light ink, and a dot per tier. */
-    private static void drawPip(Graphics2D u, String affix, int tier) {
+    /** A pip in its unit box: the coin, the affix's mark in light ink, and its strength dots. */
+    private static void drawPip(Graphics2D u, String affix, int dots) {
         Color coin = MarkerLooks.color(MarkerLook.AFFIXED);
         Symbols.solid(u, new Ellipse2D.Double(-0.5, -0.5, 1, 1), coin);
         PictogramCatalogue.of(affix).ifPresent(art -> {
             Graphics2D mark = (Graphics2D) u.create();
             try {
                 double side = PIP_MARK_SHARE;
-                mark.translate(-side / 2, -side / 2 - (tier > 0 ? PIP_MARK_LIFT : 0));
+                mark.translate(-side / 2, -side / 2 - (dots > 0 ? PIP_MARK_LIFT : 0));
                 mark.scale(side / Pictogram.UNIT, side / Pictogram.UNIT);
                 TermIconPainter.paintLayers(mark, art, PIP_INK, coin);
             } finally {
@@ -99,10 +99,10 @@ final class EnemyMarkPainter {
             }
         });
         u.setColor(PIP_INK);
-        for (int n = 0; n < tier; n++) {
-            double x = (n - (tier - 1) / 2.0) * TIER_DOT_STEP;
-            u.fill(new Ellipse2D.Double(x - TIER_DOT_RADIUS, TIER_DOT_Y - TIER_DOT_RADIUS, TIER_DOT_RADIUS * 2,
-                    TIER_DOT_RADIUS * 2));
+        for (int n = 0; n < dots; n++) {
+            double x = (n - (dots - 1) / 2.0) * STRENGTH_DOT_STEP;
+            u.fill(new Ellipse2D.Double(x - STRENGTH_DOT_RADIUS, STRENGTH_DOT_Y - STRENGTH_DOT_RADIUS, STRENGTH_DOT_RADIUS * 2,
+                    STRENGTH_DOT_RADIUS * 2));
         }
     }
 

@@ -153,7 +153,7 @@ final class StormRidgeLevel {
             // 9
             RoundDefinition.of(
                     "veteran (juggernaut gale e column 6 knight e 4 raincloud e relay)",
-                    "veteran (gale 4 runner e gale 4 agile1 runner)"),
+                    "veteran (gale 4 runner e gale 4 agile25 runner)"),
             // 10 - gate: an Elite cloud and Gale-pushed Knights
             RoundDefinition.of(
                     "veteran (elite huge raincloud 3 raincloud e 2 gale column 8 knight)",

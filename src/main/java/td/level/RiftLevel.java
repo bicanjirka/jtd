@@ -151,13 +151,13 @@ final class RiftLevel {
                     "3 column 3 walker e 2 soldier knight"),
             // 6 - gate: anti invisibility check - first path elite ghost
             RoundDefinition.of(
-                    "soldier (warding armored3 knight e column 2 plated2 knight 8 e eclipse elite ghost)",
+                    "soldier (warding armored knight e column 2 plated50 knight 8 e eclipse elite ghost)",
                     "soldier (mirage 2 e 3 swarm 4 mite)",
-                    "soldier (eclipse 3 knight e 2 armored1 templar)"),
+                    "soldier (eclipse 3 knight e 2 armored25 templar)"),
             // 7 - gate: anti sustain check - first path elite juggernaut
             RoundDefinition.of(
                     "soldier (2 mirage 2 e huge magma 2 e eclipse elite dark shielded juggernaut)",
-                    "soldier (2 drip 2 herald 2 (2 runner e) veteran tough3 rotting blinding mirage)",
+                    "soldier (2 drip 2 herald 2 (2 runner e) veteran tough rotting blinding mirage)",
                     "soldier huge (2 yeti e golem)")
                     .withClearBonus(90),
             // 8 - boss: the Monolith walks the return lane alone, back into the tear, while the other lanes send
@@ -168,26 +168,26 @@ final class RiftLevel {
                     "boss monolith"),
             // 9 - gate: jamming Ghosts behind a Juggernaut
             RoundDefinition.of(
-                    "elite (jamming eclipse 2 ghost e juggernaut soldier warding armored3 knight e golem 2 e unstoppable unbreakable tough1 ghost)",
-                    "veteran (herald 3 (swarm 12 mite e) drip 2 herald) 3 e elite agile3 mirage",
+                    "elite (jamming eclipse 2 ghost e juggernaut soldier warding armored knight e golem 2 e unstoppable unbreakable tough25 ghost)",
+                    "veteran (herald 3 (swarm 12 mite e) drip 2 herald) 3 e elite agile mirage",
                     "e"),
             // 10
             RoundDefinition.of(
-                    "veteran agile2 (line 3 mirage e eclipse column 4 knight e magma e relay)",
+                    "veteran agile50 (line 3 mirage e eclipse column 4 knight e magma e relay)",
                     "veteran slippery (mirage e eclipse 3 runner)",
                     "veteran (juggernaut e warding stone templar 3 e invisible mender)")
                     .withClearBonus(120),
             // 11
             RoundDefinition.of(
                     "w30 champion (2 dark poor (eclipse ghost 2 yeti 2 e) 2 e holy golem e huge taunting juggernaut)",
-                    "2 e veteran agile3 (screaming (drip 5 herald e runner) e 2 swarm 6 mite)",
-                    "veteran (eclipse column 2 ghost e 2 warding juggernaut commanding armored3 knight 6 e huge exalted golem 6 e 3 elite invisible (column 3 walker 2 e))")
+                    "2 e veteran agile (screaming (drip 5 herald e runner) e 2 swarm 6 mite)",
+                    "veteran (eclipse column 2 ghost e 2 warding juggernaut commanding armored knight 6 e huge exalted golem 6 e 3 elite invisible (column 3 walker 2 e))")
                     .withClearBonus(120),
             // 12 - gate: a Boss Ghost behind two Elite lanes
             RoundDefinition.of(
                     "w1000 e boss120 ghost",
-                    "w120 elite (agile3 herald 3 runner 3 eclipse 3 skirmisher)",
-                    "w120 elite (huge resistant1 ghost 3 knight 3 juggernaut 3 golem)"));
+                    "w120 elite (agile herald 3 runner 3 eclipse 3 skirmisher)",
+                    "w120 elite (huge resistant25 ghost 3 knight 3 juggernaut 3 golem)"));
 
     static final LevelDefinition DEFINITION = LevelDefinition
             .of(LEVEL_NAME, 17, 15, List.of(SPIRAL_PATH, DASH_PATH, RETURN_PATH), ROUNDS)

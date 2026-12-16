@@ -107,7 +107,7 @@ class TurnBackTimeTest {
     @Test
     void anEliteWithAnAffixRisesAsOne() {
         EnemyDefinition affixed = EnemyFixtures.simpleDefinition("armored").withHealthAndPrice(100, 7)
-                .withAffixes(List.of(StatAffix.ARMORED.at(AffixTier.II)), new AffixContext(Rank.ELITE, 1f));
+                .withAffixes(List.of(StatAffix.ARMORED.at(new AffixPower(50))), new AffixContext(Rank.ELITE, 1f));
         DefinedEnemyMob elite = EnemyFixtures.liveMob(this.world, affixed, Rank.ELITE);
         DefinedEnemyMob turner = this.turner();
         EnemyFixtures.tickEnemies(this.world, 1, TURN - WINDOW / 2);
@@ -117,7 +117,7 @@ class TurnBackTimeTest {
 
         assertThat(this.risen(elite, turner)).singleElement().satisfies(body -> {
             assertThat(body.getRank()).isEqualTo(Rank.ELITE);
-            assertThat(body.definition().affixes()).containsExactly(StatAffix.ARMORED.at(AffixTier.II));
+            assertThat(body.definition().affixes()).containsExactly(StatAffix.ARMORED.at(new AffixPower(50)));
         });
     }
 

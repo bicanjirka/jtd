@@ -171,7 +171,7 @@ class EnemyInspectionTest {
     void whatAnAffixAddsIsListedUnderTheAffixNotBesideTheEnemysOwnEntries() {
         EnemyDefinition affixed = EnemyFixtures.simpleDefinition("grub")
                 .withTraits(List.of(new ImmunityTrait(EffectKind.FREEZE)))
-                .withAffixes(List.of(StatAffix.REGENERATING.at(AffixTier.II), TrickAffix.SHIELDED.plain()), new AffixContext(Rank.GRUNT, 1f));
+                .withAffixes(List.of(StatAffix.REGENERATING.at(new AffixPower(50)), TrickAffix.SHIELDED.plain()), new AffixContext(Rank.GRUNT, 1f));
 
         EnemyInspection inspection = EnemyFixtures.liveMob(this.world, affixed).inspect();
 

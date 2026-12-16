@@ -39,16 +39,16 @@ class AffixTest {
         EnemyDefinition named = this.grub
                 .withIdentifiedTraits(List.of(IdentifiedTrait.named("armor", new RegenerationTrait(1f))));
 
-        EnemyDefinition affixed = named.withAffixes(List.of(StatAffix.ARMORED.at(AffixTier.II)), WHOLE);
+        EnemyDefinition affixed = named.withAffixes(List.of(StatAffix.ARMORED.at(new AffixPower(50))), WHOLE);
 
         assertThat(affixed.traitsFor(DamageMix.none())).hasSize(2);
     }
 
     @Test
     void aDefinitionRecordsItsAffixesAndItsTitleNamesThemBeforeTheNoun() {
-        EnemyDefinition affixed = this.grub.withAffixes(List.of(StatAffix.ARMORED.at(AffixTier.II)), WHOLE);
+        EnemyDefinition affixed = this.grub.withAffixes(List.of(StatAffix.ARMORED.at(new AffixPower(50))), WHOLE);
 
-        assertThat(affixed.affixes()).containsExactly(StatAffix.ARMORED.at(AffixTier.II));
+        assertThat(affixed.affixes()).containsExactly(StatAffix.ARMORED.at(new AffixPower(50)));
         assertThat(affixed.title()).isEqualTo(StatAffix.ARMORED.title() + " Grub");
         assertThat(affixed.displayName()).isEqualTo("Grub");
         assertThat(this.grub.title()).isEqualTo("Grub");
@@ -56,7 +56,7 @@ class AffixTest {
 
     @Test
     void aTraceNamesTheEnemyWithItsAffixes() {
-        EnemyDefinition affixed = this.grub.withAffixes(List.of(StatAffix.ARMORED.at(AffixTier.II)), WHOLE);
+        EnemyDefinition affixed = this.grub.withAffixes(List.of(StatAffix.ARMORED.at(new AffixPower(50))), WHOLE);
 
         DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, affixed);
 
@@ -65,8 +65,8 @@ class AffixTest {
 
     @Test
     void onlyATauntingAffixMakesAnEnemyTaunt() {
-        EnemyDefinition taunting = this.grub.withAffixes(List.of(StatAffix.ARMORED.at(AffixTier.II), TrickAffix.TAUNTING.plain()), WHOLE);
-        EnemyDefinition armored = this.grub.withAffixes(List.of(StatAffix.ARMORED.at(AffixTier.II)), WHOLE);
+        EnemyDefinition taunting = this.grub.withAffixes(List.of(StatAffix.ARMORED.at(new AffixPower(50)), TrickAffix.TAUNTING.plain()), WHOLE);
+        EnemyDefinition armored = this.grub.withAffixes(List.of(StatAffix.ARMORED.at(new AffixPower(50))), WHOLE);
 
         assertThat(EnemyFixtures.liveMob(this.world, taunting).taunts()).isTrue();
         assertThat(EnemyFixtures.liveMob(this.world, armored).taunts()).isFalse();
@@ -84,8 +84,8 @@ class AffixTest {
 
     @Test
     void aShareOfHealthAffixMeasuresTheHealthOneMemberIsSentWith() {
-        float whole = regeneration(this.grub.withAffixes(List.of(StatAffix.REGENERATING.at(AffixTier.II)), WHOLE));
-        float quarter = regeneration(this.grub.withAffixes(List.of(StatAffix.REGENERATING.at(AffixTier.II)),
+        float whole = regeneration(this.grub.withAffixes(List.of(StatAffix.REGENERATING.at(new AffixPower(50))), WHOLE));
+        float quarter = regeneration(this.grub.withAffixes(List.of(StatAffix.REGENERATING.at(new AffixPower(50))),
                 new AffixContext(Rank.GRUNT, 0.25f)));
 
         assertThat(quarter).isCloseTo(whole / 4f, within(0.01f));
@@ -94,9 +94,9 @@ class AffixTest {
     @Test
     void aHealthAffixAppliesFirstSoAShareOfHealthMeasuresTheFinalHealth() {
         EnemyDefinition huge = this.grub.withAffixes(List.of(TrickAffix.HUGE.plain()), WHOLE);
-        float plain = regeneration(this.grub.withAffixes(List.of(StatAffix.REGENERATING.at(AffixTier.II)), WHOLE));
+        float plain = regeneration(this.grub.withAffixes(List.of(StatAffix.REGENERATING.at(new AffixPower(50))), WHOLE));
 
-        float both = regeneration(this.grub.withAffixes(List.of(StatAffix.REGENERATING.at(AffixTier.II), TrickAffix.HUGE.plain()), WHOLE));
+        float both = regeneration(this.grub.withAffixes(List.of(StatAffix.REGENERATING.at(new AffixPower(50)), TrickAffix.HUGE.plain()), WHOLE));
 
         assertThat(both).isCloseTo(plain * huge.baseHealth() / this.grub.baseHealth(), within(0.01f));
     }
@@ -221,31 +221,31 @@ class AffixTest {
     }
 
     @Test
-    void aTierGivesItsShareOfAStrongValueAndAClimbingValueAlsoTheRanksShareOfItsBossValue() {
+    void aPowerGivesItsShareOfAStrongValueAndAClimbingValueAlsoTheRanksShareOfItsChampionValue() {
         AffixContext veteran = new AffixContext(Rank.VETERAN, 1f);
 
-        AffixContext weakest = veteran.applying(StatAffix.ARMORED.at(AffixTier.I));
-        AffixContext middle = veteran.applying(StatAffix.ARMORED.at(AffixTier.II));
-        AffixContext untiered = veteran.applying(TrickAffix.TAUNTING.plain());
+        AffixContext weakest = veteran.applying(StatAffix.ARMORED.at(new AffixPower(25)));
+        AffixContext middle = veteran.applying(StatAffix.ARMORED.at(new AffixPower(50)));
+        AffixContext unpowered = veteran.applying(TrickAffix.TAUNTING.plain());
 
-        assertThat(weakest.tiered(200f)).isEqualTo(50f);
-        assertThat(middle.tiered(200f)).isEqualTo(100f);
-        assertThat(untiered.tiered(200f)).isEqualTo(200f);
+        assertThat(weakest.powered(200f)).isEqualTo(50f);
+        assertThat(middle.powered(200f)).isEqualTo(100f);
+        assertThat(unpowered.powered(200f)).isEqualTo(200f);
         assertThat(middle.climbing(200f)).isCloseTo(60f, within(1e-4f));
-        assertThat(new AffixContext(Rank.CHAMPION, 1f).applying(StatAffix.ARMORED.at(AffixTier.III)).climbing(200f))
+        assertThat(new AffixContext(Rank.CHAMPION, 1f).applying(StatAffix.ARMORED.at(new AffixPower(100))).climbing(200f))
                 .isEqualTo(200f);
     }
 
     @Test
-    void aTieredAffixCannotBeCarriedWithoutATierNorAnUntieredOneWithOne() {
-        assertThatThrownBy(StatAffix.ARMORED::plain).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new CarriedAffix(TrickAffix.TAUNTING, Optional.of(AffixTier.I)))
+    void aStatAffixCannotBeCarriedWithoutAPowerNorAnyOtherWithOne() {
+        assertThatThrownBy(() -> new CarriedAffix(StatAffix.ARMORED, Optional.empty())).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new CarriedAffix(TrickAffix.TAUNTING, Optional.of(new AffixPower(25))))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void aStatAffixRaisesItsStatOnTheMobButLeavesTheEnemysOwnBase() {
-        EnemyDefinition agile = this.grub.withAffixes(List.of(StatAffix.AGILE.at(AffixTier.I)), WHOLE);
+        EnemyDefinition agile = this.grub.withAffixes(List.of(StatAffix.AGILE.at(new AffixPower(25))), WHOLE);
 
         DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, agile);
 
@@ -261,7 +261,7 @@ class AffixTest {
 
         for (Affix affix : Affix.all()) {
             DefinedEnemyMob mob = hurt(EnemyFixtures.liveMob(this.world,
-                    this.grub.withAffixes(List.of(strongest(affix)), champion)));
+                    this.grub.withAffixes(List.of(affix.plain()), champion)));
             EnemyFixtures.tickEnemies(this.world, 1, 1);
             for (EnemyStat stat : affix.changedStats()) {
                 // Stealth may come and go with an ability, so one moment need not show it.
@@ -277,16 +277,6 @@ class AffixTest {
     private static DefinedEnemyMob hurt(DefinedEnemyMob mob) {
         mob.doDamage(Damage.magic(mob.getHealth() / 2));
         return mob;
-    }
-
-    private static CarriedAffix strongest(Affix affix) {
-        return switch (affix) {
-            case StatAffix tiered -> tiered.at(AffixTier.III);
-            case AuraAffix aura -> aura.plain();
-            case TrickAffix trick -> trick.plain();
-            case ProofAffix proof -> proof.plain();
-            case KindAffix kind -> kind.plain();
-        };
     }
 
     @Test
@@ -306,7 +296,7 @@ class AffixTest {
     }
 
     @Test
-    void aCarriedStatAffixNamesWhatItsOwnTierAddsAtChampion() {
+    void aCarriedStatAffixNamesWhatItsOwnPowerAddsAtChampion() {
         AffixContext champion = new AffixContext(Rank.CHAMPION, 1f);
         DefinedEnemyMob plain = EnemyFixtures.liveMob(this.world, this.grub);
         List<String> unnamed = new ArrayList<>();
@@ -315,8 +305,8 @@ class AffixTest {
             // Health, speed and regeneration are told as shares of the enemy's own, not as points.
             Optional<EnemyStat> points = affix.changedStats().stream()
                     .filter(stat -> stat != EnemyStat.MOVE_SPEED && stat != EnemyStat.REGENERATION).findFirst();
-            for (AffixTier tier : AffixTier.values()) {
-                CarriedAffix carried = affix.at(tier);
+            for (int percent : new int[] {AffixPower.LEAST, 100, affix.mostPercent()}) {
+                CarriedAffix carried = affix.at(new AffixPower(percent));
                 DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, this.grub.withAffixes(List.of(carried), champion));
                 points.ifPresent(stat -> {
                     float added = mob.stats().value(stat) - plain.stats().value(stat);
@@ -324,7 +314,7 @@ class AffixTest {
                             ? DamageUnits.inPoints(added) : added;
                     String number = TermNumbers.signed(Math.round(shown));
                     if (!(carried.describe().plain() + " ").contains(number + " ")) {
-                        unnamed.add(carried.heading() + " adds " + number + ": " + carried.describe().plain());
+                        unnamed.add(affix.title() + " " + percent + " adds " + number + ": " + carried.describe().plain());
                     }
                 });
             }

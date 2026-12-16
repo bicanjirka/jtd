@@ -293,7 +293,7 @@ opens a credit holds several times what it held, and the rounds grow by count, w
 - **Where:** `IronCrossingLevel` rounds 8 to 15; the room line in `docs/BALANCE.md` ("The targets");
   `PlayJudge.slackVerdict` is the judge.
 - **Approach:** after the towers and the ranks' freeze drains above, which move every round's need. Harder for the same
-  pay: rank (Veteran to Elite) and affixes (`stubborn2`, `unstoppable`, `armored2`, `warding`) in place of counts.
+  pay: rank (Veteran to Elite) and affixes (`stubborn50`, `unstoppable`, `armored50`, `warding`) in place of counts.
   Loop `WavePowerReport --levels iron`, then `PlayCheck --players best`, until room follows the line, the best
   effort still clears with no leak and its `idle` column stays under about 0.1 from round 8 on and under 0.05 at
   the last round. Then the full `PlayCheck`: bare towers and every single tower must still lose.

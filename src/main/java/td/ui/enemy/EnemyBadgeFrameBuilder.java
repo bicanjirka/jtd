@@ -1,7 +1,7 @@
 package td.ui.enemy;
 
 import td.effect.EffectKind;
-import td.enemy.AffixTier;
+import td.enemy.AffixPower;
 import td.enemy.BodyArchetype;
 import td.enemy.CarriedAffix;
 import td.enemy.DefinedEnemyMob;
@@ -36,6 +36,8 @@ public final class EnemyBadgeFrameBuilder {
     private static final float AFFIX_PIP_LEAST_SHARE = 0.5f;
     /** A long tail or antenna shouldn't lift the badge off the body it belongs to. */
     private static final float RANK_BADGE_REACH_LIMIT = 1.3f;
+    /** The least percent of a stat affix's strong value its pip shows as medium. */
+    private static final int MEDIUM_AFFIX_PERCENT = 50;
     /** What a hidden enemy's badge row keeps of itself. */
     static final float HIDDEN_ROW_ALPHA = 0.45f;
 
@@ -112,10 +114,18 @@ public final class EnemyBadgeFrameBuilder {
     private static List<AffixPip> pipsOf(List<CarriedAffix> affixes) {
         List<AffixPip> pips = new ArrayList<>(affixes.size());
         for (CarriedAffix carried : affixes) {
-            Optional<AffixTier> tier = carried.tier();
-            pips.add(new AffixPip(carried.affix(), tier.isPresent() ? tier.get().number() : 0));
+            Optional<AffixPower> power = carried.power();
+            pips.add(new AffixPip(carried.affix(), power.isPresent() ? notches(power.get()) : 0));
         }
         return pips;
+    }
+
+    /** The strength band a power falls in: weak, medium, or the standard power and up. */
+    private static int notches(AffixPower power) {
+        if (power.percent() >= AffixPower.standard().percent()) {
+            return 3;
+        }
+        return power.percent() >= MEDIUM_AFFIX_PERCENT ? 2 : 1;
     }
 
     /**

@@ -150,7 +150,7 @@ code{font-family:var(--mono);font-size:.88em;background:var(--chip);padding:0 4p
   </section>
 
   <section class="view" id="v-affixes" hidden>
-    <div class="block"><h2>Affixes</h2><p class="lede">Every adjective a wave script can put before an enemy, by family. A stat affix is written with its tier (<code>armored3</code>).</p></div>
+    <div class="block"><h2>Affixes</h2><p class="lede">Every adjective a wave script can put before an enemy, by family. A stat affix may be written with its strength in percent (<code>armored40</code>); its bare word is 100.</p></div>
     <div class="controls"><div class="seg" id="af-family"></div></div>
     <div class="panel"><div class="scroll" id="af-table"></div></div>
   </section>
@@ -386,7 +386,7 @@ let afFamily='all';
 function affixes(){
   const fams=[...new Set(D.affixes.map(a=>a.family))];
   seg('af-family',[['all','All'],...fams.map(x=>[x,cap(x.toUpperCase())])],afFamily,k=>{afFamily=k;affixes()});
-  table('af-table',[{h:'Family',l:1,v:a=>cap(a.family.toUpperCase())},{h:'Affix',l:1,v:a=>a.name},{h:'Written',l:1,html:a=>`<code>${esc(a.word)}${a.tiers.length?'1–'+a.tiers.length:''}</code>`},{h:'What it does',l:1,wrap:1,v:a=>a.text},{h:'By tier',l:1,wrap:1,html:a=>a.tiers.map((t,i)=>`<div><span class="tag">${['I','II','III'][i]||i+1}</span> ${esc(t)}</div>`).join('')}],D.affixes.filter(a=>afFamily==='all'||a.family===afFamily));
+  table('af-table',[{h:'Family',l:1,v:a=>cap(a.family.toUpperCase())},{h:'Affix',l:1,v:a=>a.name},{h:'Written',l:1,html:a=>`<code>${esc(a.word)}</code>${a.most?` or <code>${esc(a.word)}${a.least}</code>–<code>${a.most}</code>`:''}`},{h:'What it does',l:1,wrap:1,v:a=>a.text}],D.affixes.filter(a=>afFamily==='all'||a.family===afFamily));
 }
 
 let lvPick=(D.levels.find(l=>l.name==='Iron Crossing')||D.levels[0]).name;

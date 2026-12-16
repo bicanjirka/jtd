@@ -8,7 +8,7 @@ import td.damage.DamageUnits;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.enemy.AffixContext;
-import td.enemy.AffixTier;
+import td.enemy.AffixPower;
 import td.enemy.BodyArchetype;
 import td.enemy.CarriedAffix;
 import td.enemy.DefinedEnemyMob;
@@ -136,7 +136,7 @@ class EnemyFrameBuilderTest {
     @Test
     void anEnemyHiddenByAStealthOfItsOwnIsCloakedAtOnceAndStillShowsItsPipsFaintly() {
         EnemyMob enemy = EnemyFixtures.liveMob(contextWithStraightPath(),
-                withAffixes(TrickAffix.INVISIBLE.plain(), StatAffix.ARMORED.at(AffixTier.I)));
+                withAffixes(TrickAffix.INVISIBLE.plain(), StatAffix.ARMORED.at(new AffixPower(25))));
 
         float cloak = bodyDrawAt(enemy, 0, 0.0).cloakProgress();
 

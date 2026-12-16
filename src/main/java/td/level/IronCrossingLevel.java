@@ -61,7 +61,7 @@ final class IronCrossingLevel {
                     "soldier (2 ghost e 2 runner)"),
             // 6
             RoundDefinition.of(
-                    "soldier (magma e warding armored1 knight 2 knight e veteran knight e column 4 walker)",
+                    "soldier (magma e warding armored25 knight 2 knight e veteran knight e column 4 walker)",
                     "soldier (swarm 12 mite e 2 skirmisher e 2 runner)"),
             // 7
             RoundDefinition.of(
@@ -73,11 +73,11 @@ final class IronCrossingLevel {
                     "veteran (line 3 skirmisher e flank runner e 2 runner)"),
             // 9
             RoundDefinition.of(
-                    "veteran (magma e warding armored1 knight column 3 knight e 2 frostproof salamander e 2 golem e elite knight)",
+                    "veteran (magma e warding armored25 knight column 3 knight e 2 frostproof salamander e 2 golem e elite knight)",
                     "veteran (swarm 12 mite e 2 ghost e 4 runner)"),
             // 10 - gate: armor and plating
             RoundDefinition.of(
-                    "veteran (2 plated1 golem e 2 juggernaut e 2 armored1 knight e 2 elite walker e column 6 walker e elite knight e 2 knight)",
+                    "veteran (2 plated25 golem e 2 juggernaut e 2 armored25 knight e 2 elite walker e column 6 walker e elite knight e 2 knight)",
                     "veteran (drip 5 courier e line 4 skirmisher e 2 runner e 2 elite runner)"),
             // 11
             RoundDefinition.of(
@@ -85,7 +85,7 @@ final class IronCrossingLevel {
                     "veteran (elite runner e swarm 12 mite e 3 ghost e line 3 skirmisher)"),
             // 12
             RoundDefinition.of(
-                    "veteran (2 elite yeti e warding armored1 knight armored1 knight e 2 elite golem e column 6 walker)",
+                    "veteran (2 elite yeti e warding armored25 knight armored25 knight e 2 elite golem e column 6 walker)",
                     "veteran (line 3 skirmisher e elite ghost e swarm 12 mite e 3 runner e 2 elite runner)"),
             // 13 - gate: an Elite Magma under a commander, with Templars: magic resist
             RoundDefinition.of(
@@ -93,13 +93,13 @@ final class IronCrossingLevel {
                     "veteran (drip 6 courier e 2 elite rotting runner e line 3 skirmisher e 2 elite skirmisher)"),
             // 14
             RoundDefinition.of(
-                    "veteran (2 elite unstoppable juggernaut warding armored1 knight e 3 elite golem e 2 elite armored1 knight e column 10 walker)",
+                    "veteran (2 elite unstoppable juggernaut warding armored25 knight e 3 elite golem e 2 elite armored25 knight e column 10 walker)",
                     "veteran (swarm 12 mite elite screaming ghost swarm 12 mite e line 4 skirmisher e 3 elite runner)"),
             // 15 - gate and boss: the Iron Colossus stops where the rush lane cuts it, bares its core and calls rush
             //     enemies that come out plated; breaking its shell early leaves longer to kill the Molten Core. A
             //     Champion Runner on the rush lane
             RoundDefinition.of(
-                    "veteran (ironColossus 2 e 2 elite juggernaut warding armored1 knight mender e elite knight e 2 elite golem e column 6 walker)",
+                    "veteran (ironColossus 2 e 2 elite juggernaut warding armored25 knight mender e elite knight e 2 elite golem e column 6 walker)",
                     "veteran (champion runner e elite swarm 12 mite e elite skirmisher e elite ghost e 2 elite runner)"));
 
     static final LevelDefinition DEFINITION = LevelDefinition

@@ -155,9 +155,8 @@ public final class WaveScriptSuggestions {
             }
         }
         for (Affix affix : next.affixes()) {
-            for (CarriedAffix way : AffixWords.ways(affix)) {
-                all.add(Candidate.token(AffixWords.word(way), "affix", new Subject.TermSubject(affix)));
-            }
+            all.add(Candidate.token(affix.word(), CarriedAffix.mostPercent(affix) > 0 ? "affix, or with a percent" : "affix",
+                    new Subject.TermSubject(affix)));
         }
         for (String id : catalog.ids()) {
             RankedEnemy enemy = catalog.ranked(id);

@@ -2,16 +2,12 @@ package td.balance;
 
 import td.damage.DamageUnits;
 import td.enemy.Affix;
-import td.enemy.AffixTier;
-import td.enemy.AuraAffix;
+import td.enemy.AffixPower;
+import td.enemy.CarriedAffix;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
-import td.enemy.KindAffix;
-import td.enemy.ProofAffix;
 import td.enemy.Rank;
 import td.enemy.RankedEnemy;
-import td.enemy.StatAffix;
-import td.enemy.TrickAffix;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.stat.EnemyStat;
@@ -186,10 +182,8 @@ public final class BookPage {
         fields.put("name", Json.text(affix.title()));
         fields.put("family", Json.text(affix.family().name().toLowerCase(Locale.ROOT)));
         fields.put("text", Json.text(affix.describe().plain()));
-        fields.put("tiers", Json.texts(switch (affix) {
-            case StatAffix tiered -> Arrays.stream(AffixTier.values()).map(tier -> tiered.describe(tier).plain()).toList();
-            case AuraAffix _, TrickAffix _, ProofAffix _, KindAffix _ -> List.<String>of();
-        }));
+        fields.put("least", Json.number(AffixPower.LEAST));
+        fields.put("most", Json.number(CarriedAffix.mostPercent(affix)));
         return Json.object(fields);
     }
 
