@@ -3,8 +3,8 @@ package td.enemy;
 import td.damage.DamageType;
 import td.damage.DamageUnits;
 import td.effect.ActiveEffects;
-import td.effect.BacklashTurn;
 import td.effect.Effect;
+import td.effect.EffectDynamics;
 import td.effect.EffectKind;
 import td.effect.HealShare;
 import td.effect.ShieldShare;
@@ -165,16 +165,18 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
                 .withLevel(live.slowNow(kind))
                 .withClockTicks(live.clockTicks(kind))
                 .withFullness(live.fullness(kind))
-                .withFuel(kind == EffectKind.BACKLASH ? turnsLeft(live) : live.fuelPointsLeft(kind))
+                .withFuel(live.find(kind).map(EnemyInspection::pointsLeft).orElse(OptionalDouble.empty()))
                 .withShares(live.find(kind).map(EnemyInspection::sharesOf).orElse(List.of()))
                 .withPhase(phaseOf(live, kind))
                 .withSources(live.sources(kind));
     }
 
-    /** The points an active Backlash still turns. */
-    private static OptionalDouble turnsLeft(ActiveEffects live) {
-        return live.find(EffectKind.BACKLASH).map(backlash -> OptionalDouble.of(DamageUnits.inPoints(BacklashTurn.left(backlash))))
-                .orElse(OptionalDouble.empty());
+    /** What an effect that holds an amount has left of it; empty for any other. */
+    private static OptionalDouble pointsLeft(Effect effect) {
+        return switch (effect.dynamics()) {
+            case EffectDynamics.Amount amount -> OptionalDouble.of(amount.pointsLeft());
+            case EffectDynamics.OneClock _, EffectDynamics.Shares _ -> OptionalDouble.empty();
+        };
     }
 
     private static Optional<CountPhase> phaseOf(ActiveEffects live, EffectKind kind) {

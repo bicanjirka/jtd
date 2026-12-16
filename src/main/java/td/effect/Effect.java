@@ -344,11 +344,7 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
 
     /** The fuel a pool still holds, in damage units: what it will still deal. {@code 0f} for any other kind. */
     public float fuelLevel() {
-        float total = 0f;
-        for (FuelContribution contribution : this.fuel()) {
-            total += contribution.fuel();
-        }
-        return total;
+        return FuelContribution.level(this.fuel());
     }
 
     /** A pool's contributions, one per source; empty for any other family. */
@@ -542,13 +538,14 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
     }
 
     /**
-     * This effect at {@code factor}, as tenacity makes it come in: a pool's fuel, so the time it burns and what it
-     * deals both shrink, and what a Backlash turns; any other kind's time.
+     * This effect at {@code factor}, as tenacity makes it come in: the amount it holds, so a pool of fuel burns shorter
+     * and deals less, or else its time.
      */
     public Effect retimedBy(float factor) {
-        return this.kind.isFuelPool() ? this.withDynamics(this.poolFamily().scaledBy(factor))
-                : this.kind == EffectKind.BACKLASH ? this.withDynamics(new EffectDynamics.TurnPool(BacklashTurn.left(this) * factor))
-                : this.withDurationScaledBy(factor);
+        return switch (this.dynamics) {
+            case EffectDynamics.Amount amount -> this.withDynamics(amount.scaledBy(factor));
+            case EffectDynamics.OneClock _, EffectDynamics.Shares _ -> this.withDurationScaledBy(factor);
+        };
     }
 
     /** This pool holding the marks it earns with a fade step of {@code fadeTicks}. */

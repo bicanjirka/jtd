@@ -2,7 +2,6 @@ package td.effect;
 
 import td.damage.Damage;
 import td.damage.DamageType;
-import td.damage.DamageUnits;
 import td.stat.EnemyStat;
 import td.stat.StatAccumulator;
 import td.util.ThreadConfined;
@@ -340,12 +339,6 @@ public final class ActiveEffects {
             };
             case COUNT, SHARES, DOSE -> OptionalDouble.empty();
         };
-    }
-
-    /** The fuel the active pool {@code kind} holds, in points; empty for every other kind and when inactive. */
-    public OptionalDouble fuelPointsLeft(EffectKind kind) {
-        return this.has(kind) && kind.isFuelPool()
-                ? OptionalDouble.of(DamageUnits.inPoints(this.active.get(kind).fuelLevel())) : OptionalDouble.empty();
     }
 
     /** The ticks the active pool {@code kind} takes to burn out if nothing feeds it; empty for every other kind. */

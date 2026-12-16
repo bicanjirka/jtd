@@ -1,7 +1,7 @@
 # `td.effect`
 
 - A timer counts down one tick per tick; nothing about the enemy paces it. Only admission (`td.enemy.EffectAdmission`)
-  changes how long an effect lasts, as it lands: it scales the authored time (a pool's fuel in its place), never a curve.
+  changes how long an effect lasts, as it lands: it scales the authored time (the amount it holds in its place), never a curve.
 - Effects change a mob's stats only through `ActiveEffects.contributeTo`.
 - Before an effect deals through its sink, `ActiveEffects` tells its `PeriodicDamageListener` which kind deals; a new
   sink call does too, so a trace can name the effect behind every periodic hit.

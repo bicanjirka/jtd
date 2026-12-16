@@ -1,6 +1,7 @@
 package td.enemy;
 import td.damage.AttackOrigin;
 import td.effect.Effect;
+import td.effect.EffectDynamics;
 import td.effect.EffectKind;
 import td.effect.EffectStacking;
 import td.effect.FreezeMeter;
@@ -25,8 +26,8 @@ import java.util.Set;
  * The order is fixed: under Backlash a shield or a heal is struck before anything else, then an immunity keeps out
  * what it names (some only while a shield holds, while a rule of its fight drives it on or while none does, or in some
  * phases of its fight), then what lands is timed. What does not help the enemy
- * ({@link Side#DEBUFF}) lasts what tenacity makes it and a freeze also what the meter leaves; a pool's fuel is scaled
- * in place of its time.
+ * ({@link Side#DEBUFF}) lasts what tenacity makes it and a freeze also what the meter leaves; an effect that holds
+ * an amount, as a pool its fuel, has that scaled in place of its time.
  */
 final class EffectAdmission {
 
@@ -104,7 +105,7 @@ final class EffectAdmission {
         return keyed ? effect.from(from) : effect;
     }
 
-    /** What the time (a pool's fuel) of {@code kind} is multiplied by on this mob; the meter is read only for a freeze. */
+    /** What the time (or the amount it holds) of {@code kind} is multiplied by on this mob; the meter is read only for a freeze. */
     float factor(EffectKind kind, StatView stats, FreezeMeter freezeMeter) {
         float freezeShare = kind == EffectKind.FREEZE ? freezeMeter.nextShare() : 1f;
         return tenacityFactor(kind, stats) * freezeShare;
@@ -131,9 +132,12 @@ final class EffectAdmission {
         return effect.retimedBy(factor);
     }
 
-    /** Whether a retiming is one the trace reports: a pool's fuel, or what a Backlash turns, changes, not its time. */
+    /** Whether a retiming is one the trace reports: an effect that holds an amount keeps its time. */
     static boolean reportsRetiming(Effect effect, float factor) {
-        return factor != 1f && !effect.kind().isFuelPool() && effect.kind() != EffectKind.BACKLASH;
+        return factor != 1f && switch (effect.dynamics()) {
+            case EffectDynamics.Amount _ -> false;
+            case EffectDynamics.OneClock _, EffectDynamics.Shares _ -> true;
+        };
     }
 
     /**

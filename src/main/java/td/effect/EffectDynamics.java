@@ -90,6 +90,16 @@ public sealed interface EffectDynamics {
         }
     }
 
+    /** A family that holds an amount, which is scaled in place of its time as it comes in. */
+    sealed interface Amount extends OneClock {
+
+        /** This with {@code factor} times the amount. */
+        Amount scaledBy(float factor);
+
+        /** What is left of the amount, in points. */
+        float pointsLeft();
+    }
+
     /** On or off: freeze, invisibility, a mark, a hex, a field effect, ... */
     record Flag() implements OneClock {
 
@@ -238,7 +248,7 @@ public sealed interface EffectDynamics {
      * A burn, poison or Soulfire pool: the type it deals, one contribution per source, the ticks to its next pulse,
      * and the fade step its last application set for the marks it holds.
      */
-    record FuelPool(DamageType type, List<FuelContribution> fuel, int stackClock, int fadeTicks) implements OneClock {
+    record FuelPool(DamageType type, List<FuelContribution> fuel, int stackClock, int fadeTicks) implements Amount {
 
         public FuelPool {
             fuel = List.copyOf(fuel);
@@ -275,10 +285,16 @@ public sealed interface EffectDynamics {
         }
 
         /** Every contribution's fuel times {@code factor}, and the fade step of the marks it holds with it. */
-        FuelPool scaledBy(float factor) {
+        @Override
+        public FuelPool scaledBy(float factor) {
             return new FuelPool(this.type, this.fuel.stream()
                     .map(each -> new FuelContribution(each.sink(), each.origin(), each.fuel() * factor, each.owed())).toList(),
                     this.stackClock, Math.max(1, Math.round(this.fadeTicks * factor)));
+        }
+
+        @Override
+        public float pointsLeft() {
+            return DamageUnits.inPoints(FuelContribution.level(this.fuel));
         }
     }
 
@@ -524,7 +540,7 @@ public sealed interface EffectDynamics {
     }
 
     /** What a Backlash still turns, in damage units: each point that would heal or shield its carrier spends one. */
-    record TurnPool(float left) implements OneClock {
+    record TurnPool(float left) implements Amount {
 
         @Override
         public TurnPool from(AttackOrigin origin) {
@@ -534,6 +550,16 @@ public sealed interface EffectDynamics {
         @Override
         public float slowStrength(float slowPerStack) {
             return slowPerStack;
+        }
+
+        @Override
+        public TurnPool scaledBy(float factor) {
+            return new TurnPool(this.left * factor);
+        }
+
+        @Override
+        public float pointsLeft() {
+            return DamageUnits.inPoints(this.left);
         }
     }
 }
