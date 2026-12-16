@@ -21,7 +21,7 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **A tower node that breaks casts by hitting**: the hit interrupt from enemy casting, adopted by an upgrade node.
   Idea only.
 - **Casts that shorten with rank**: a Boss winds up faster than a Grunt. Idea only.
-- **The host's eyes** (`docs/features/FEATURE-champion-rank-and-type-bosses.md`, "The board's mood"): the eyes of the
+- **The host's eyes** (`docs/features/shipped/FEATURE-champion-rank-and-type-bosses.md`, "The board's mood"): the eyes of the
   host whose hood the dark of a boss's phase is, waiting for how the bosses look. Idea only.
 - **An outline on a hidden enemy**: while another body or a tower covers most of an enemy, its outline shows through, so
   the player still sees that it is there and can count a tight formation (the Knights under the Grandmaster's cloak). It
@@ -89,6 +89,13 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
   is left is wiring. `td.ui.render.DrawHeight` (`fanOut` 59): one exhaustive switch over every draw record is its
   job. Their lines stay as the record of the exception; do not add to either.
 
+### Two effect classes stand at the limit of 600 lines
+
+**Where:** `td.effect.Effect` and `td.effect.ActiveEffects`, kept under the limit by squeezing cases together, so the next
+change to effects has to split one under pressure.
+**Approach:** with that next change, move what belongs to one family of effects (the fuel pools, the shield's gauge) behind
+methods of `EffectDynamics`, until both are well under the limit. Never raise it.
+
 ### `FakeEnemyMob` is one fake for every role
 
 **Where:** `td.fixtures.FakeEnemyMob` (462 lines) implements all of `EnemyMob`. The seven tower tests, `ZoneRosterTest`
@@ -143,6 +150,18 @@ Not measured: the type bosses of the Talos, Minotaur, Colossus, Ghost, Salamande
 each band once saves 4 %: fill it opaque into a picture and blend that once (about a fifth in a scratch measurement),
 or write an own row filler. The blizzard: look for what can be a kept picture that moves. The Warden: a kept picture per
 glow's size, as the entry above asks for the Brood Nurses.
+
+### The Nuke moves as a row of still pictures
+
+Its explosion is kept as one picture per step of growth, so it changes only three to ten times a second, its cap never
+rolls, and after the first half it only fades. The owner likes the look and misses the smoothness of the version before
+(`NukeBlastArt` in the parent of `2d6d69897`). The first two pictures also cut their glow off at the lower edge.
+
+**Where:** `td.ui.tower.NukeBlastArt` (`GROWTH_STEPS`, `Look`, `extent`).
+**Approach:** keep the look and the parts as pictures (a puff, the stem, the glows, the mound), and work out where each
+stands and how large it is in every frame, as the bosses' art does. Placed as whole pictures one Nuke costs 0.2 to 0.5 ms
+at 2x, drawn anew 2 to 4; aim for about 1, and simplify the older Nukes where many burn at once.
+The brief for the agent that does it is `docs/features/nuke-moving-parts/brief.md`.
 
 ### A boss's body costs 4 to 10 ms in the frame it first shows a heading
 
@@ -442,6 +461,19 @@ the node), resist 21.92 then 22.16. On the bench's regen scenario the pool does 
   healers outlast 400 points in a hex's time. Options: a pool that refills per cast, the pool lasting its time as
   well, or a pool grown with the tier.
 
+### Two rules of Backlash wait for the owner
+
+1. A Heal strikes at once for all it would give, up to the pool, and what is left lands shorter. The other way is to let
+   it land and turn each tick of it as it comes, like Regeneration. That takes about half of the code of Backlash away,
+   and a long Heal then strikes only for what falls inside the hex's time.
+2. A Shield strikes for its bare points, while a Heal strikes for what the enemy's spirit makes it worth. Under Dead Zone
+   a Heal therefore strikes for nothing and a Shield for all its points. One rule for both would be: a restore strikes
+   for what it would have given.
+
+- **Where:** the Heal and Shield cases of `td.effect.RestoreGate`.
+- **Approach:** the owner decides each, after `TowerBench` on the Hexer's Backlash builds before and after, on a scenario
+  with Heals. `docs/GAMEPLAY.md`'s row of Backlash follows the choice.
+
 ### Upgrade-tree node numbers are unbalanced placeholders
 
 Every tower's `UpgradeNode`s carry real prices and stat bonuses, but none of them have been played
@@ -538,7 +570,7 @@ The Ghost's boss ends the Rift's last round. The other twelve are reachable only
 round has not been played: one with an escort, one whose company gets through with lives to spare, two at once.
 
 - **Where:** the wave scripts of the levels under `td.level`; the feature request's "Still open"
-  (`docs/features/FEATURE-champion-rank-and-type-bosses.md`).
+  (`docs/features/shipped/FEATURE-champion-rank-and-type-bosses.md`).
 - **Approach:** the Relay's boss goes only to levels whose defences use Beacons; the owner picks the rest. Each placement gets a boss power of its own (`boss140 walker`, as
   `docs/WAVE-SCRIPTS.md` says), and its level is played again with `PlayCheck`.
 

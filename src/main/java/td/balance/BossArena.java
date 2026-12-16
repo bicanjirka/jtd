@@ -31,7 +31,7 @@ import java.util.stream.Stream;
  * <p>
  * The verdict is a share of seeds, and not a place on the Walker scale the rest of the pipeline measures on, because a
  * boss's 100 is the owner's definition: the most health at which a general team still wins, losing no life. It holds for
- * bosses alone (docs/features/FEATURE-champion-rank-and-type-bosses.md, "Boss power").
+ * bosses alone (docs/features/shipped/FEATURE-champion-rank-and-type-bosses.md, "Boss power").
  */
 final class BossArena {
 

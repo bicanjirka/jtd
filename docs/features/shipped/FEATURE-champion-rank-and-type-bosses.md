@@ -1,8 +1,7 @@
 # Feature Request: Champion Rank and Type Bosses
 
-**Status:** built: the Champion rank (2026-12-09, its balance run accepted) and all thirteen type bosses (2026-12-11).
-The finales of the level bosses are built too (2026-12-12); five of them are lifted in "The finales lifted" (built 2026-12-12) and tuned again in "The finales played" (built 2026-12-13). Open: only the Ghost's boss is sent by a level, and most type bosses are not
-yet played (`TODO.md`, "Enemy features"). What each boss does now is in `docs/CONTENT.md`; this holds what was asked for and decided. Where the two
+**Status: implemented** (2026-12-16): the Champion rank, a boss for every enemy type that has one, and the level bosses' finales,
+lifted and played. What is left to tune or to place is in `TODO.md`, "Enemy features". What each boss does now is in `docs/CONTENT.md`; this holds what was asked for and decided. Where the two
 differ, the ✅ here is what the owner wants.
 
 ## Summary
