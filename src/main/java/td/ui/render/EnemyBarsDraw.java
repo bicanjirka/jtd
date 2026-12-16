@@ -41,6 +41,10 @@ public record EnemyBarsDraw(float x, float y, float width, float alpha, List<Bar
     public record Bar(EnemyBarLook look, float fill, BarMark mark, Optional<MarkerLook> gives, List<Float> notches,
                       Optional<Seal> seal) {
 
+        public Bar {
+            notches = List.copyOf(notches);
+        }
+
         /** A bar with no mark. */
         public Bar(EnemyBarLook look, float fill) {
             this(look, fill, BarMark.NONE);

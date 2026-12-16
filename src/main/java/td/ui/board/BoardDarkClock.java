@@ -4,17 +4,21 @@ import td.board.BoardGround;
 import td.board.BoardMood;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
+import td.enemy.EnemyMobVisitor;
+import td.enemy.MobMoments;
 import td.enemy.PhaseTurn;
 import td.ui.paint.MomentLength;
 import td.ui.render.BoardDark;
 import td.util.ThreadConfined;
+import td.util.TickRate;
 
 import java.util.Optional;
 
 /**
  * Sweeps the mood a boss's fight asks for over the board, on the wall clock: it runs as long at every game speed, and
  * the light still comes back once a lost game's ticks have stopped (ADR 0042). A sweep begun runs to its end. A phase
- * that came without a pause is dark at once.
+ * that came without a pause is dark at once, and a game begun again is in its own mood at once. The mood a fallen
+ * boss holds lifts with a tick, as its fall goes on, or after as long on the wall clock if the ticks have stopped.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BoardDarkClock {
@@ -25,16 +29,27 @@ final class BoardDarkClock {
     private Optional<BoardGround> over = Optional.empty();
     private BoardDark dark = BoardDark.none();
     private double beganSeconds;
+    /** The tick of the last frame: a game begun again counts from its start. */
+    private int lastGameTime;
+    /** When the last frame was in which no fallen boss held its mood. */
+    private double unheldSeconds;
     /** Where the last boss that set a mood stood. */
     private float x;
     private float y;
 
-    /** The dark over {@code ground} at {@code nowSeconds}, while {@code enemies} are on it. */
-    BoardDark next(EnemyMob[] enemies, BoardGround ground, double nowSeconds) {
+    /** The dark over {@code ground} at {@code gameTime} and {@code nowSeconds}, while {@code enemies} are on it. */
+    BoardDark next(EnemyMob[] enemies, BoardGround ground, int gameTime, double nowSeconds) {
+        if (gameTime < this.lastGameTime) {
+            this.over = Optional.empty();
+        }
+        this.lastGameTime = gameTime;
+        if (!isHeld(enemies, gameTime)) {
+            this.unheldSeconds = nowSeconds;
+        }
         BoardMood mood = BoardMood.calm();
         boolean quietly = false;
         for (EnemyMob enemy : enemies) {
-            BoardMood darker = mood.darker(enemy.accept(BoardDarkClock::moodOf));
+            BoardMood darker = mood.darker(this.moodOf(enemy.accept(EnemyMobVisitor.AS_DEFINED), gameTime, nowSeconds));
             if (darker != mood) {
                 mood = darker;
                 quietly = enemy.accept(mob -> mob.appearance().phase().cameQuietly());
@@ -42,19 +57,39 @@ final class BoardDarkClock {
                 this.y = (float) enemy.getY();
             }
         }
-        if (quietly && this.dark.isSettled()) {
+        if (quietly && this.dark.isSettled() && !this.dark.mood().equals(mood)) {
             this.dark = BoardDark.settled(mood);
         }
         return this.next(mood, ground, nowSeconds);
     }
 
     /** The mood {@code mob}'s fight puts the board in once it has entered, and the one it leaves once it has fallen. */
-    private static BoardMood moodOf(DefinedEnemyMob mob) {
+    private BoardMood moodOf(DefinedEnemyMob mob, int gameTime, double nowSeconds) {
         if (mob.isInactive()) {
             return BoardMood.calm();
         }
-        boolean fallen = mob.isDead() && mob.appearance().phase().turnShare() >= PhaseTurn.BREAK_SHARE;
-        return fallen ? mob.definition().fight().left() : mob.appearance().phase().mood();
+        double heldSeconds = mob.definition().fight().moodHeld() / (double) TickRate.TICKS_PER_SECOND;
+        boolean isOver = isFallen(mob) && !(isHolding(mob, gameTime) && nowSeconds - this.unheldSeconds < heldSeconds);
+        return isOver ? mob.definition().fight().left() : mob.appearance().phase().mood();
+    }
+
+    private static boolean isHeld(EnemyMob[] enemies, int gameTime) {
+        for (EnemyMob enemy : enemies) {
+            if (isHolding(enemy.accept(EnemyMobVisitor.AS_DEFINED), gameTime)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether it has fallen and by the ticks still holds the mood it fell in. */
+    private static boolean isHolding(DefinedEnemyMob mob, int gameTime) {
+        // Killed between two ticks, it has no tick of its death yet.
+        return isFallen(mob) && mob.moments().ticksSince(MobMoments.Moment.DEATH, gameTime).orElse(0) < mob.definition().fight().moodHeld();
+    }
+
+    private static boolean isFallen(DefinedEnemyMob mob) {
+        return mob.isDead() && mob.appearance().phase().turnShare() >= PhaseTurn.BREAK_SHARE;
     }
 
     /** The dark over {@code ground} at {@code nowSeconds}; a ground seen for the first time is in its mood at once. */

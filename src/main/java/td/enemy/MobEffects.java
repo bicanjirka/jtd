@@ -54,8 +54,7 @@ final class MobEffects {
     /** Applies what {@link EffectAdmission} makes of the effect; a heal it had when Backlash lands strikes at once. */
     void apply(Effect effect, AttackOrigin from, MobObserver observer) {
         observer.effectRequested(effect, from);
-        switch (this.admission.verdict(effect, this.live.has(EffectKind.BACKLASH),
-                this.live.has(EffectKind.SHIELD), this.stats.isSpurred(), this.stats.phase())) {
+        switch (this.verdict(effect)) {
             case STRUCK_SHIELD -> this.turnShield(EffectAdmission.keyed(effect, from), from, observer);
             case STRUCK_HEAL -> this.turnHeal(EffectAdmission.keyed(effect, from), from, observer);
             case NOTHING -> {
@@ -65,11 +64,27 @@ final class MobEffects {
         }
     }
 
+    /** Applies {@code own}, a debuff the mob gives itself, at its full length, unless its traits keep it out. */
+    void applyOwn(Effect own, MobObserver observer) {
+        observer.effectRequested(own, AttackOrigin.none());
+        if (this.verdict(own) == EffectAdmission.Verdict.IMMUNE) {
+            observer.effectBlocked(own.kind(), "immune");
+            return;
+        }
+        this.land(own, observer);
+    }
+
+    private EffectAdmission.Verdict verdict(Effect effect) {
+        return this.admission.verdict(effect, this.live.has(EffectKind.BACKLASH),
+                this.live.has(EffectKind.SHIELD), this.stats.isSpurred(), this.stats.phase());
+    }
+
     /**
      * Puts the effect on at the length this mob gives it; Backlash landing turns a heal already on, and a shield
      * landing lifts what its traits keep out while one holds.
      */
     private void applyTimed(Effect incoming, AttackOrigin from, MobObserver observer) {
+        boolean hexed = this.turnsHeals();
         this.applyRetimed(incoming, observer);
         if (incoming.kind() == EffectKind.SHIELD) {
             this.live.effects().stream().filter(this.admission::shieldKeepsOut).map(Effect::kind).forEach(this.live::consume);
@@ -77,6 +92,10 @@ final class MobEffects {
             observer.effectsNow(this.live, from);
         }
         if (incoming.kind() == EffectKind.BACKLASH && this.turnsHeals()) {
+            if (!hexed) {
+                // What the last hex could not turn went on as a heal, and none of that is struck yet.
+                this.turnedHeals.forget();
+            }
             this.live.find(EffectKind.HEAL).ifPresent(heal -> {
                 this.live.consume(EffectKind.HEAL);
                 this.stats.invalidate();
@@ -96,7 +115,11 @@ final class MobEffects {
         if (EffectAdmission.reportsRetiming(effect, factor)) {
             observer.effectRetimed(effect.kind(), factor, scaled.remainingTicks());
         }
-        this.live.apply(scaled);
+        this.land(scaled, observer);
+    }
+
+    private void land(Effect effect, MobObserver observer) {
+        this.live.apply(effect);
         if (effect.kind() == EffectKind.FREEZE) {
             this.lastIce = this.live.find(EffectKind.FREEZE).map(Effect::ice).orElse(this.lastIce);
         }

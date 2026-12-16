@@ -11,11 +11,13 @@ import java.util.stream.Stream;
 /** What an ability that brings other enemies onto the board says. */
 final class BirthText {
 
+    private static final String LANE_START = " to where its lane begins";
+
     private BirthText() {
     }
 
-    /** {@code name} is what the player calls the enemies it brings; {@code squadsCome} says where a squad of them comes in. */
-    static TermText of(BirthAction birth, String name, String squadsCome) {
+    /** {@code name} is what the player calls the enemies it brings. */
+    static TermText of(BirthAction birth, String name) {
         return switch (birth) {
             case SplitAction split -> TermText.of("breaks in two: " + name + " twice over, each with "
                     + TermNumbers.percent(split.healthShare()) + " of its health; only the last body of the fight to be killed"
@@ -26,15 +28,15 @@ final class BirthText {
                             + (spawn.aheadCells() == 0f ? "" : ", " + TermNumbers.cells(Math.abs(spawn.aheadCells()))
                             + (spawn.aheadCells() > 0f ? " ahead" : " behind"))
                             + (spawn.shape().bountyMultiplier() == 0f ? "; they pay nothing" : ""));
-            case MarchAction march -> TermText.of((march.refills() ? "calls as many " + name + " as bring those alive to "
-                    + march.most() + ", all at once," : "calls one " + name) + " to where its lane begins, " + ranks(march) + ", and no more than " + march.most() + " alive at once; they pay nothing");
+            case MarchAction march -> TermText.of((march.perCall() > 1 ? "calls as many " + name + " as bring those alive to "
+                    + march.most() + ", all at once," : "calls one " + name) + LANE_START + ", " + ranks(march) + ", and no more than " + march.most() + " alive at once; they pay nothing");
             case HauntAction haunt -> TermText.of("leaves the board, and a " + haunt.rank().title() + " " + name
                     + " rises on every cell of the stretches it left in mist, " + haunt.most() + " at most, and one where it"
                     + " stands, each with " + TermNumbers.percent(haunt.healthShare()) + " of its full health; they pay nothing,"
                     + " and it is back only once all of them are gone, healed "
                     + TermNumbers.percent(haunt.healPerLeak()) + " for each that got through");
             case SquadAction squad -> TermText.of("calls " + squad.members() + " " + name + " of " + squad.rank().title()
-                    + " " + squadsCome + squad.healthShare().map(share -> ", each with " + TermNumbers.percent(share)
+                    + LANE_START + squad.healthShare().map(share -> ", each with " + TermNumbers.percent(share)
                     + " of its full health").orElse("") + "; they pay nothing");
             case SendInPlaceAction sending -> TermText.of("leaves the board and sends " + sending.sent().shape().members()
                     + " " + name + " in its place" + (sending.behindCells() == 0f ? ""

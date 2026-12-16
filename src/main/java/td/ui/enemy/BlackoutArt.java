@@ -6,7 +6,6 @@ import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.Noise;
-import td.ui.paint.SceneLight;
 import td.ui.render.BlackoutArmDraw;
 import td.ui.render.BlackoutBeamDraw;
 import td.ui.render.BlackoutBossDraw;
@@ -53,7 +52,7 @@ final class BlackoutArt {
     private BlackoutArt() {
     }
 
-    static void paintOf(Graphics2D g2, BlackoutBossDraw draw, int scale, SceneLight light) {
+    static void paintOf(Graphics2D g2, BlackoutBossDraw draw, int scale) {
         switch (draw) {
             case BlackoutArmDraw arm -> paint(g2, arm);
             case BlackoutBeamDraw beam -> paint(g2, beam);

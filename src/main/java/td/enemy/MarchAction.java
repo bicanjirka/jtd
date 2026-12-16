@@ -6,35 +6,34 @@ import java.util.stream.Stream;
 
 /**
  * Calls one more {@code definitionId} to where the caster's lane begins, to walk it whole, or as many more as bring
- * those alive to {@code most}; it pays nothing. The first {@code ofEach} come at the first of {@code ranks}, as many at
+ * those alive to {@code most}; they pay nothing. The first {@code ofEach} come at the first of {@code ranks}, as many at
  * the next, and all after those at the last.
  *
  * @param most    how many of those it called may live at once: while as many do it calls none
- * @param refills whether one call brings as many as it takes to have {@code most} alive, one just behind another;
- *                else it brings one
+ * @param perCall how many one call may bring, one just behind another
  */
-public record MarchAction(String definitionId, List<Rank> ranks, int ofEach, int most, boolean refills) implements BirthAction {
+public record MarchAction(String definitionId, List<Rank> ranks, int ofEach, int most, int perCall) implements BirthAction {
 
     /** One a call. */
     public static MarchAction of(String definitionId, List<Rank> ranks, int ofEach, int most) {
-        return new MarchAction(definitionId, ranks, ofEach, most, false);
+        return new MarchAction(definitionId, ranks, ofEach, most, 1);
     }
 
     /** This march, bringing as many a call as it takes to have its most alive. */
     public MarchAction refilling() {
-        return new MarchAction(this.definitionId, this.ranks, this.ofEach, this.most, true);
+        return new MarchAction(this.definitionId, this.ranks, this.ofEach, this.most, this.most);
     }
 
     /** How many one call brings while {@code alive} of those it called live. */
     int toCall(int alive) {
-        return Math.max(0, this.refills ? this.most - alive : Math.min(1, this.most - alive));
+        return Math.clamp((long) this.most - alive, 0, this.perCall);
     }
 
     public MarchAction {
         ranks = List.copyOf(ranks);
-        if (ranks.isEmpty() || ofEach < 1 || most < 1) {
-            throw new IllegalArgumentException("A march needs ranks, some of each and room for one: " + ranks + ", " + ofEach
-                    + ", " + most);
+        if (ranks.isEmpty() || ofEach < 1 || most < 1 || perCall < 1) {
+            throw new IllegalArgumentException("A march needs ranks, some of each, room for one and one a call: " + ranks
+                    + ", " + ofEach + ", " + most + ", " + perCall);
         }
         if (ranks.contains(Rank.BOSS)) {
             throw new IllegalArgumentException("A march is never of bosses, which may march themselves");
@@ -58,7 +57,7 @@ public record MarchAction(String definitionId, List<Rank> ranks, int ofEach, int
         int steps = nearest.ordinal() - last.ordinal();
         List<Rank> moved = this.ranks.stream()
                 .map(rank -> ladder.get(Math.clamp(rank.ordinal() + steps, 0, ladder.size() - 1))).toList();
-        return new MarchAction(this.definitionId, moved, this.ofEach, this.most, this.refills);
+        return new MarchAction(this.definitionId, moved, this.ofEach, this.most, this.perCall);
     }
 
     /** The rank the next comes at once {@code called} have been called. */

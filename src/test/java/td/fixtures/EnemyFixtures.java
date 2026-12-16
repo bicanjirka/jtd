@@ -7,6 +7,7 @@ import td.enemy.BodyArchetype;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
+import td.enemy.EnemyMobVisitor;
 import td.enemy.HitResolution;
 import td.enemy.OnDeathTrigger;
 import td.enemy.Rank;
@@ -19,6 +20,7 @@ import td.stat.EnemyStat;
 import td.stat.StatSheet;
 import td.world.GameWorld;
 
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -82,6 +84,12 @@ public final class EnemyFixtures {
                 enemy.doTick(t);
             }
         }
+    }
+
+    /** Every body of the enemy {@code id} the world lists, in its order, one fallen and still fading included. */
+    public static List<DefinedEnemyMob> bodiesOf(GameWorld world, String id) {
+        return Arrays.stream(world.enemies().getEnemies()).map(mob -> mob.accept(EnemyMobVisitor.AS_DEFINED))
+                .filter(body -> body.definition().id().equals(id)).toList();
     }
 
     /** Replaces a world's live enemies with exactly these mobs. */

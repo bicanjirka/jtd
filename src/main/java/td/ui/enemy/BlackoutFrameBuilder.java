@@ -207,7 +207,7 @@ final class BlackoutFrameBuilder implements BossBody {
     }
 
     @Override
-    public List<BossDraw> fallen(BossFight fight, float x, float footY) {
+    public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float since = fight.since(Moment.DEATH, FOREVER);
         if (since < 0f) {
             return List.of();

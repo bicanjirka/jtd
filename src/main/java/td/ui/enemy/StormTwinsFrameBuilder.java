@@ -55,7 +55,7 @@ final class StormTwinsFrameBuilder implements BossBody {
     }
 
     @Override
-    public List<BossDraw> fallen(BossFight fight, float x, float footY) {
+    public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         DefinedEnemyMob mob = fight.mob();
         Optional<MobKinCallBack.Rising> rising = risingOf(mob);
         if (rising.isEmpty()) {

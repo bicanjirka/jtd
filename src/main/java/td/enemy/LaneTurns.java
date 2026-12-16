@@ -26,7 +26,7 @@ final class LaneTurns {
             DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
             if (stillToEnter(mob)) {
                 mob.motion().enterBy(world.level().laneAt(mob.pathIndex()));
-            } else if (mob.getRank() != Rank.BOSS && mob.motion().turnAbout(grace)) {
+            } else if (mob.getRank().swayedByOthers() && mob.motion().turnAbout(grace)) {
                 mob.moments().record(MobMoments.Moment.TURNED_ABOUT, gameTime);
             }
         }

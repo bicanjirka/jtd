@@ -37,7 +37,7 @@ final class MinotaurEnemy {
                         .withTraits(List.of(new HurtSpeedTrait(2.05f), new ImmunityTrait(EffectKind.FREEZE),
                                 new ChargeSpeedTrait(1f, 4f), new UnspurredImmunityTrait(EffectKind.DAZED),
                                 new ShieldedImmunityTrait(TraitTerm.OXHIDE, Set.of(EffectKind.DAZED))))
-                        .withMechanics(List.of(new WallChargeRule(List.of(0.04f, 0.06f, 0.08f), 60, 40)))
+                        .withMechanics(List.of(new WallChargeRule(List.of(0.04f, 0.06f, 0.08f), 40)))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.666f, BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))

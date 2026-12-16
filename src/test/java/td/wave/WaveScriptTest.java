@@ -702,19 +702,26 @@ class WaveScriptTest {
     void aBossPowerOnAnotherRankOrOutOfRangeFailsAtItsToken() {
         chief();
 
-        assertThatThrownBy(() -> WaveScript.parse("walker elite140 chief", Rank.GRUNT, this.catalog))
+        assertThatThrownBy(() -> WaveScript.parse("chief elite140 chief", Rank.GRUNT, this.catalog))
                 .isInstanceOf(GameStartupException.class).hasMessageContaining("»elite140«");
         assertThatThrownBy(() -> WaveScript.parse("boss" + (BossPower.LEAST - 1) + " chief", Rank.GRUNT, this.catalog))
-                .isInstanceOf(GameStartupException.class).hasMessageContaining("token 1");
-        assertThatThrownBy(() -> WaveScript.parse("boss99999999999 chief", Rank.GRUNT, this.catalog))
                 .isInstanceOf(GameStartupException.class).hasMessageContaining("token 1");
     }
 
     @Test
+    void aBossPowerOfTooManyDigitsIsRefusedWithTheNumberAsWritten() {
+        chief();
+
+        assertThatThrownBy(() -> WaveScript.parse("boss99999999999 chief", Rank.GRUNT, this.catalog))
+                .isInstanceOf(GameStartupException.class).hasMessageContaining("Boss power 99999999999 ");
+    }
+
+    @Test
     void aBossPowerOnAnEnemyWithNoBossFailsTheParse() {
+        chief();
         this.catalog.register(RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("grown"), RankGrowth.of(4f)).build());
 
-        assertThatThrownBy(() -> WaveScript.parse("boss140 (walker grown)", Rank.GRUNT, this.catalog))
+        assertThatThrownBy(() -> WaveScript.parse("boss140 (chief grown)", Rank.GRUNT, this.catalog))
                 .isInstanceOf(GameStartupException.class).hasMessageContaining("»grown«");
     }
 

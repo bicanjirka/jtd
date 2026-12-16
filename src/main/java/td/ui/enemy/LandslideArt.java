@@ -7,7 +7,6 @@ import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.Noise;
-import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.EnemyLook;
 import td.ui.render.LandslideBossDraw;
@@ -70,13 +69,14 @@ final class LandslideArt {
     private static final double FALLS_CELLS = 8;
     private static final double SPLASH_CELLS = 0.75;
     private static final double SPLASH_FOR = 0.16;
+    /** How dark its shadow on the ground is as it lands, of 255. */
+    private static final int SHADOW_ALPHA = 150;
     static final double LAMP_UP = 0.86;
     /** How far a lamp's flame glows, beside how wide it is. */
     static final double FLAME_GLOWS = 2.8;
     private static final int LIFTED = 34;
     /** Along half the chasm: how many bends, how wide it opens in the middle and how far aside it strays, in cells. */
     private static final int CHASM_BENDS = 21;
-    private static final double CHASM_CELLS_PER_REACH = 1 / 15.0;
     private static final double CHASM_WIDE = 2.3;
     private static final double CHASM_STRAYS = 0.42;
     /** When the chasm has run its length, starts to close and is closed, as shares of its time. */
@@ -88,10 +88,10 @@ final class LandslideArt {
     private LandslideArt() {
     }
 
-    static void paintOf(Graphics2D g2, LandslideBossDraw draw, int scale, SceneLight light) {
+    static void paintOf(Graphics2D g2, LandslideBossDraw draw, int scale) {
         switch (draw) {
             case LandslideLandDraw land -> LandslideLandArt.paint(g2, land, scale);
-            case LandslideDraw slide -> paint(g2, slide);
+            case LandslideDraw slide -> paint(g2, slide, scale);
             case LandslideRocksDraw rocks -> paintRocks(g2, rocks, scale);
             case LandslideLinkDraw link -> paintLink(g2, link);
             case LandslideStarsDraw stars -> LandslideEndArt.paintStars(g2, stars, scale);
@@ -101,12 +101,12 @@ final class LandslideArt {
         }
     }
 
-    static void paint(Graphics2D g2, LandslideDraw draw) {
+    private static void paint(Graphics2D g2, LandslideDraw draw, int scale) {
         switch (draw.piece()) {
             case CRACKS -> cracks(g2, draw);
             case LIFTED -> lifted(g2, draw);
-            case CHASM -> chasm(g2, draw);
-            case DUST -> dust(g2, draw);
+            case CHASM -> chasm(g2, draw, scale);
+            case DUST -> dust(g2, draw.x(), draw.y(), draw.reach(), draw.share(), draw.seed());
             case BURST -> burst(g2, draw);
             case RUBBLE -> rubble(g2, draw);
             case CAIRN -> cairn(g2, draw);
@@ -166,58 +166,57 @@ final class LandslideArt {
     }
 
     /** Its turf torn back, its far wall, the dark in it and a seam of light at the bottom. */
-    private static void chasm(Graphics2D g2, LandslideDraw draw) {
+    private static void chasm(Graphics2D g2, LandslideDraw draw, int cell) {
         double open = Easing.out(draw.share() / CHASM_RUNS) * (1 - Easing.inOut(CHASM_CLOSES, 1, draw.share()));
-        double cell = draw.reach() * CHASM_CELLS_PER_REACH;
         g2.setColor(TURF);
-        g2.fill(torn(draw, open, -1, 1, 0.11 * cell * Math.min(1, open * 3)));
+        g2.fill(torn(draw, cell, open, -1, 1, 0.11 * cell * Math.min(1, open * 3)));
         g2.setColor(DEPTH);
-        g2.fill(torn(draw, open, -1, 1, 0));
+        g2.fill(torn(draw, cell, open, -1, 1, 0));
         g2.setColor(SHADE);
-        g2.fill(torn(draw, open, -1, -0.45, 0));
+        g2.fill(torn(draw, cell, open, -1, -0.45, 0));
         Color light = BossArt.lightOf(EnemyLook.LANDSLIDE, false);
         for (int i = -3; i <= 3; i++) {
-            double[] at = bend(draw, i * 3, 0);
+            double[] at = bend(draw, cell, i * 3, 0);
             Glows.paint(g2, at[0], at[1], cell * 1.5 * open * (1 - Math.abs(i) * 0.15), light, 0.3 * open);
         }
         g2.setColor(light);
-        g2.fill(torn(draw, open, 0.1, 0.2, 0));
+        g2.fill(torn(draw, cell, open, 0.1, 0.2, 0));
         for (int i = 2 - CHASM_BENDS; i < CHASM_BENDS - 1; i++) {
             double side = i % 2 == 0 ? 1 : -1;
-            double[] at = bend(draw, i, side * (wide(draw, i, open) + 0.2 * cell));
-            if (wide(draw, i, open) > 0.08 * cell) {
+            double[] at = bend(draw, cell, i, side * (wide(draw, cell, i, open) + 0.2 * cell));
+            if (wide(draw, cell, i, open) > 0.08 * cell) {
                 rock(g2, at[0], at[1], cell * (0.14 + 0.2 * Noise.of(draw.seed() + i + 90)), draw.seed() + i + 60, Math.min(1, open * 2));
             }
         }
     }
 
     /** What of the chasm lies from {@code from} to {@code to} across it, -1 being one edge and 1 the other, {@code rim} wider. */
-    private static Path2D.Double torn(LandslideDraw draw, double open, double from, double to, double rim) {
+    private static Path2D.Double torn(LandslideDraw draw, int cell, double open, double from, double to, double rim) {
         double[][] corners = new double[CHASM_BENDS * 4 + 2][];
         for (int k = 0; k <= CHASM_BENDS * 2; k++) {
             int bend = k - CHASM_BENDS;
-            double wide = wide(draw, bend, open);
+            double wide = wide(draw, cell, bend, open);
             double edge = wide > 0 ? rim : 0;
-            corners[k] = bend(draw, bend, wide * from - edge);
-            corners[corners.length - 1 - k] = bend(draw, bend, wide * to + edge);
+            corners[k] = bend(draw, cell, bend, wide * from - edge);
+            corners[corners.length - 1 - k] = bend(draw, cell, bend, wide * to + edge);
         }
         return FlatShapes.polygon(corners);
     }
 
-    private static double wide(LandslideDraw draw, int bend, double open) {
+    private static double wide(LandslideDraw draw, int cell, int bend, double open) {
         double along = Math.abs(bend) / (double) CHASM_BENDS;
         double run = Easing.out(draw.share() / CHASM_RUNS);
         if (along >= run) {
             return 0;
         }
-        return CHASM_WIDE * draw.reach() * CHASM_CELLS_PER_REACH * open * Math.pow(1 - along / run, 0.6) * (0.35 + 0.65 * Noise.of(draw.seed() + bend + 30)) * 0.5
+        return CHASM_WIDE * cell * open * Math.pow(1 - along / run, 0.6) * (0.35 + 0.65 * Noise.of(draw.seed() + bend + 30)) * 0.5
                 * (bend == 0 ? 1.5 : 1);
     }
 
     /** Where it is at {@code bend}, {@code aside} of its middle. */
-    private static double[] bend(LandslideDraw draw, int bend, double aside) {
+    private static double[] bend(LandslideDraw draw, int cell, int bend, double aside) {
         double along = bend * draw.reach() / CHASM_BENDS;
-        double off = aside + (bend == 0 ? 0 : (Noise.of(draw.seed() + bend) - 0.5) * 2 * CHASM_STRAYS * draw.reach() * CHASM_CELLS_PER_REACH);
+        double off = aside + (bend == 0 ? 0 : (Noise.of(draw.seed() + bend) - 0.5) * 2 * CHASM_STRAYS * cell);
         double cos = Math.cos(draw.headingRadians());
         double sin = Math.sin(draw.headingRadians());
         return new double[] {draw.x() + cos * along - sin * off, draw.y() + sin * along + cos * off};
@@ -243,27 +242,27 @@ final class LandslideArt {
         }
     }
 
-    /** Broad flat shreds, thinner as they go. */
-    private static void dust(Graphics2D g2, LandslideDraw draw) {
-        double out = Easing.out(draw.share());
-        double left = (1 - draw.share()) * (1 - draw.share());
+    /** Broad flat shreds rolled out {@code reach} round ({@code x, y}), thinner as they go. */
+    private static void dust(Graphics2D g2, double x, double y, double reach, double share, int seed) {
+        double out = Easing.out(share);
+        double left = (1 - share) * (1 - share);
         for (int ring = 0; ring < 2; ring++) {
-            double far = draw.reach() * out * (ring == 0 ? 1 : 0.62);
+            double far = reach * out * (ring == 0 ? 1 : 0.62);
+            g2.setColor(EnemyEffects.faded(DUST, (ring == 0 ? 0.4 : 0.28) * left));
             for (int i = 0; i < DUST_POINTS; i++) {
-                int seed = draw.seed() + ring * 31 + i;
-                double angle = (i + Noise.of(seed)) * EnemyEffects.TAU / DUST_POINTS;
-                double at = far * (0.75 + 0.3 * Noise.of(seed + 7));
-                double wide = EnemyEffects.TAU / DUST_POINTS * (0.35 + 0.4 * Noise.of(seed + 3));
-                double thick = at * 0.28 * (1 - 0.7 * draw.share());
-                g2.setColor(EnemyEffects.faded(DUST, (ring == 0 ? 0.4 : 0.28) * left));
-                g2.fill(FlatShapes.polygon(out(draw, angle - wide, at), out(draw, angle, at + thick * 0.5), out(draw, angle + wide, at),
-                        out(draw, angle + wide * 0.3, at - thick * 0.6), out(draw, angle - wide * 0.4, at - thick * 0.5)));
+                int own = seed + ring * 31 + i;
+                double angle = (i + Noise.of(own)) * EnemyEffects.TAU / DUST_POINTS;
+                double at = far * (0.75 + 0.3 * Noise.of(own + 7));
+                double wide = EnemyEffects.TAU / DUST_POINTS * (0.35 + 0.4 * Noise.of(own + 3));
+                double thick = at * 0.28 * (1 - 0.7 * share);
+                g2.fill(FlatShapes.polygon(out(x, y, angle - wide, at), out(x, y, angle, at + thick * 0.5), out(x, y, angle + wide, at),
+                        out(x, y, angle + wide * 0.3, at - thick * 0.6), out(x, y, angle - wide * 0.4, at - thick * 0.5)));
             }
         }
     }
 
-    private static double[] out(LandslideDraw draw, double angle, double far) {
-        return new double[] {draw.x() + Math.cos(angle) * far, draw.y() + Math.sin(angle) * far * 0.75};
+    private static double[] out(double x, double y, double angle, double far) {
+        return new double[] {x + Math.cos(angle) * far, y + Math.sin(angle) * far * 0.75};
     }
 
     private static void rubble(Graphics2D g2, LandslideDraw draw) {
@@ -292,7 +291,7 @@ final class LandslideArt {
 
     static void paintRocks(Graphics2D g2, LandslideRocksDraw rocks, int scale) {
         double across = Math.hypot(rocks.width(), rocks.height()) * 0.75;
-        for (int i = 0; i < rocks.count(); i++) {
+        for (int i = 0; i < LandslideRocksDraw.ROCKS; i++) {
             int seed = rocks.seed() + i * 17;
             double x = rocks.width() * (0.04 + 0.92 * Noise.of(seed + 1));
             double y = rocks.height() * (0.06 + 0.9 * Noise.of(seed + 2));
@@ -329,14 +328,13 @@ final class LandslideArt {
             return;
         }
         if (fell < 1) {
-            g2.setColor(new Color(0, 0, 0, (int) (150 * fell)));
+            g2.setColor(new Color(0, 0, 0, (int) (SHADOW_ALPHA * fell)));
             g2.fill(BossShapes.jagged(at.x(), at.y() + at.size() * 0.3, at.size() * (1.8 - 0.6 * fell), 5, 0.8));
             return;
         }
         double splash = (fell - 1) * FALLS_FOR / SPLASH_FOR;
         if (splash < 1) {
-            paint(g2, new LandslideDraw(LandslideDraw.Piece.DUST, (float) at.x(), (float) at.y(),
-                    (float) (scale * SPLASH_CELLS * (1 + at.size() / scale)), 0, (float) splash, seed));
+            dust(g2, at.x(), at.y(), scale * SPLASH_CELLS * (1 + at.size() / scale), splash, seed);
         }
         rock(g2, at.x(), at.y(), at.size() * (0.6 + 0.4 * rocks.left()), seed, rocks.left());
     }

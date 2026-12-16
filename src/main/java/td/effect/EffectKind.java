@@ -127,6 +127,7 @@ public enum EffectKind implements Term {
     public static final int CRACKED_TICKS = 100;
 
     private static final List<EffectKind> STOPPING = Arrays.stream(values()).filter(EffectKind::stopsEnemy).toList();
+    private static final List<EffectKind> SLOWING = Arrays.stream(values()).filter(EffectKind::slowsEnemy).toList();
 
     private final String title;
     private final EffectRule rule;
@@ -176,6 +177,11 @@ public enum EffectKind implements Term {
         return STOPPING;
     }
 
+    /** Every kind that {@link #slowsEnemy() is a slow}. */
+    public static List<EffectKind> slowing() {
+        return SLOWING;
+    }
+
     /** What {@code stacks} stacks of this kind do to the enemy's stats; precomputed, so nothing allocates. */
     public StatModifiers<EnemyStat> modifiersAt(int stacks) {
         return this.modifiersByStacks.get(Math.max(0, Math.min(this.modifiersByStacks.size() - 1, stacks)));
@@ -210,6 +216,12 @@ public enum EffectKind implements Term {
     /** Whether this kind stops the enemy where it stands and keeps it from casting. */
     public boolean stopsEnemy() {
         return this.rule.tags().contains(EffectTag.STOPS);
+    }
+
+    /** Whether this kind is a slow: it takes speed from the enemy and never stops it. */
+    public boolean slowsEnemy() {
+        return this.rule.tags().contains(EffectTag.ONLY_SLOWS)
+                || this.category() == EffectCategory.SOFT_CC && !this.rule.tags().contains(EffectTag.STOPS_CASTS);
     }
 
     /**

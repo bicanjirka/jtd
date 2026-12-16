@@ -20,6 +20,7 @@ import td.ui.render.EmbersDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.ExecutionDraw;
 import td.ui.render.LaserDraw;
+import td.ui.render.PlacedDraw;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
@@ -171,7 +172,7 @@ final class SniperEffectFrameBuilder {
         }
         Body body = Body.of(execution.enemy());
         this.frame.addAt(new ExecutionDraw((float) execution.at().x(), (float) execution.at().y() + body.feet(),
-                body.lift(), this.scale, progress, execution.tick()), (float) execution.enemy().getY());
+                body.lift(), this.scale, progress, execution.tick()), PlacedDraw.rowOf((float) execution.enemy().getY(), execution.enemy().getBodyScale()));
     }
 
     /** The hunting scope's laser from its lens to the enemy it singles out, while it does. */

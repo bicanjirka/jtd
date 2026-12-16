@@ -3,22 +3,23 @@ package td.balance;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import org.slf4j.LoggerFactory;
+import td.enemy.BossPower;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.IdentifiedTrait;
 import td.enemy.Rank;
 import td.enemy.RankedEnemy;
-import td.path.Point;
 import td.tower.TowerFactory.Type;
 import td.util.GameStartupException;
 
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 
 /**
@@ -39,7 +40,8 @@ public final class BossMechanicWeigher {
     private static final String PROBE = "Weighed";
     private static final List<String> HEADER = List.of("boss", "without", "searched", "panel", "panel team");
     private static final String NOTE = "<b>without</b>: the part taken away. <b>searched</b>: the limit, in percent of the"
-            + " boss's own health, of the defence the benchmark searched for it. <b>panel</b>: the best limit of the general"
+            + " boss's own health, of the defence the benchmark searched for it; not built where this run's purse does not cover it."
+            + " <b>panel</b>: the best limit of the general"
             + " teams, each placed where its kinds cover most lane, with no search; <b>panel team</b>: which.";
     private BossMechanicWeigher() {
     }
@@ -48,21 +50,25 @@ public final class BossMechanicWeigher {
     public static void main(String[] args) {
         ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.ERROR);
         EnemyCatalog catalog = EnemyCatalog.builtIn();
-        List<String> bosses = Arrays.asList(PlayCheck.Options.option(args, "--boss")
+        ToolArguments given = ToolArguments.of(args, Set.of("--boss", "--credits"), Set.of());
+        List<String> bosses = Arrays.asList(given.value("--boss")
                 .orElseThrow(() -> new IllegalArgumentException("Which boss? --boss juggernaut,templar")).split(","));
-        int credits = PlayCheck.Options.option(args, "--credits").map(Integer::parseInt).orElse(BossArena.CREDITS);
+        int credits = given.value("--credits").map(Integer::parseInt).orElse(BossArena.CREDITS);
         Map<Type, List<BossDefence.Loadout>> loadouts = DefenceSearch.loadoutsOf(EnumSet.allOf(Type.class));
         for (String id : bosses) {
             RankedEnemy ladder = catalog.ranked(id);
-            BossDefence searched = stored(id);
-            List<GeneralPanel.Placed> panel = GeneralPanel.placed(new BossArena(id, credits), loadouts);
+            BossDefence searched = stored(id, loadouts);
+            List<GeneralPanel.Placed> panel = GeneralPanel.placed(BossArena.onTheBenchmark(id, credits, List.of(),
+                    BossArena.JUDGED_FROM), loadouts);
             List<List<String>> rows = new ArrayList<>();
             for (Part part : partsOf(ladder.definitionFor(Rank.BOSS))) {
                 String weighedId = part.name().equals(WHOLE) ? id : id + PROBE;
                 List<RankedEnemy> natives = part.name().equals(WHOLE) ? List.of()
                         : List.of(ladder.cloneAs(weighedId, (rank, one) -> rank == Rank.BOSS ? part.change().apply(one) : one));
-                List<String> row = weighed(new BossArena(weighedId, credits, natives, BossArena.JUDGED_FROM), searched, panel);
-                row.addAll(0, List.of(id, part.name()));
+                BossArena arena = BossArena.onTheBenchmark(weighedId, credits, natives, BossArena.JUDGED_FROM);
+                List<String> row = new ArrayList<>(List.of(id, part.name()));
+                row.addAll(whyNotAlone(arena).map(why -> List.of("-", "-", "cannot go alone: " + why))
+                        .orElseGet(() -> weighed(arena, searched, panel)));
                 ReportPage.say(String.join(" | ", row));
                 rows.add(row);
             }
@@ -93,38 +99,42 @@ public final class BossMechanicWeigher {
         return slot.template().getClass().getSimpleName();
     }
 
-    /** The searched limit, the panel's best and its team; or why the boss cannot be played without the part. */
-    private static List<String> weighed(BossArena arena, BossDefence searched, List<GeneralPanel.Placed> panel) {
-        try {
-            String own = searched.posts().isEmpty() ? "-" : String.valueOf(BossBench.limit(arena, searched));
-            Map.Entry<String, Integer> best = panel.stream()
-                    .map(team -> Map.entry(team.team(), BossBench.limit(arena, team.defence())))
-                    .max(Map.Entry.comparingByValue()).orElseThrow();
-            return new ArrayList<>(List.of(own, String.valueOf(best.getValue()), best.getKey()));
-        } catch (GameStartupException broken) {
-            // A part others lean on cannot always go alone: the row says so, and the run goes on.
-            return new ArrayList<>(List.of("-", "-", "needed by another part"));
+    private static String limitOf(BossDefence searched, BossArena arena) {
+        if (searched.posts().isEmpty()) {
+            return "-";
         }
+        return arena.left(searched).isPresent() ? PowerLimit.shown(arena.limit(searched)) : "not built";
+    }
+
+    /**
+     * What is wrong with the fight of {@code arena} with a part taken away: a part others lean on cannot always go alone.
+     * Only the load is tried, so a fault of the measuring itself still ends the run.
+     */
+    private static Optional<String> whyNotAlone(BossArena arena) {
+        try {
+            arena.survey(BossPower.standard().percent());
+            return Optional.empty();
+        } catch (GameStartupException broken) {
+            return Optional.of(broken.getMessage());
+        }
+    }
+
+    /** The searched limit, the panel's best and its team. */
+    private static List<String> weighed(BossArena arena, BossDefence searched, List<GeneralPanel.Placed> panel) {
+        GeneralPanel.Best best = GeneralPanel.best(arena, panel);
+        return List.of(limitOf(searched, arena), PowerLimit.shown(best.limit()), best.team());
     }
 
     /** The defence the benchmark stored for {@code id}; none if it has not been benched. */
-    private static BossDefence stored(String id) {
-        if (!Files.exists(ReportPage.FOLDER.resolve("boss-bench-defences.tsv"))) {
-            return BossDefence.none();
-        }
-        return new BossDefence(ReportPage.load("boss-bench-defences").stream().skip(1)
-                .filter(row -> row.getFirst().equals(id) && row.get(1).equals("searched")).map(row -> row.get(2).split(" "))
-                .map(words -> new BossDefence.Post(Type.valueOf(words[0]),
-                        new Point(Integer.parseInt(words[1]), Integer.parseInt(words[2])),
-                        new BossDefence.Loadout(Arrays.asList(words).subList(3, words.length), 0)))
-                .toList());
+    private static BossDefence stored(String id, Map<Type, List<BossDefence.Loadout>> loadouts) {
+        return new BossDefence(ReportPage.rows(BossBench.DEFENCES, BossBench.DEFENCE_HEADER).stream()
+                .filter(row -> row.getFirst().equals(id) && row.get(1).equals("searched"))
+                .map(row -> BossDefence.Post.parse(row.get(2), loadouts)).toList());
     }
 
     private static void store(String id, List<List<String>> rows) {
-        List<List<String>> all = new ArrayList<>();
-        if (Files.exists(ReportPage.FOLDER.resolve(SHEET + ".tsv"))) {
-            ReportPage.load(SHEET).stream().skip(1).filter(row -> !row.getFirst().equals(id)).forEach(all::add);
-        }
+        List<List<String>> all = new ArrayList<>(ReportPage.rows(SHEET, HEADER).stream()
+                .filter(row -> !row.getFirst().equals(id)).toList());
         all.addAll(rows);
         ReportPage.Table table = ReportPage.Table.of("What each part of a boss's fight is worth", HEADER, all)
                 .noted(NOTE);

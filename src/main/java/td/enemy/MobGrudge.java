@@ -18,8 +18,18 @@ public final class MobGrudge implements MobMechanic {
     /** In damage units, in the order each first hurt it: of two alike the first comes first. */
     private final Map<AttackOrigin, Integer> hurt = new LinkedHashMap<>();
 
-    MobGrudge(boolean settledByCast) {
+    private MobGrudge(boolean settledByCast) {
         this.settledByCast = settledByCast;
+    }
+
+    /** One that counts whatever hurts its mob. */
+    static MobGrudge countingAlways() {
+        return new MobGrudge(false);
+    }
+
+    /** One that is settled as its mob begins to cast: what hurts it while it winds up does not count. */
+    static MobGrudge settledAsItCasts() {
+        return new MobGrudge(true);
     }
 
     /** What no tower dealt counts for none. */

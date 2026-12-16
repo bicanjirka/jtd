@@ -468,7 +468,7 @@ class DefinedEnemyMobAbilityTest {
 
     @Test
     void anOnFreezeAbilityFiresOncePerFreezeThatLands() {
-        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, callingAnAlly("golem", new OnFreezeTrigger()));
+        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, callingAnAlly("caller", new OnFreezeTrigger()));
 
         mob.applyEffect(Effect.freeze(FREEZE_TICKS, DamageSink.none()));
         EnemyFixtures.tickEnemies(this.world, 1, 2);
@@ -484,7 +484,7 @@ class DefinedEnemyMobAbilityTest {
 
     @Test
     void anOnFreezeAbilityFiresWhileItsCasterIsFrozen() {
-        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, callingAnAlly("golem", new OnFreezeTrigger()));
+        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, callingAnAlly("caller", new OnFreezeTrigger()));
 
         mob.applyEffect(Effect.freeze(FREEZE_TICKS, DamageSink.none()));
         mob.doTick(1);
@@ -495,7 +495,7 @@ class DefinedEnemyMobAbilityTest {
 
     @Test
     void aFreezeKeptOutFiresNothing() {
-        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, callingAnAlly("golem", new OnFreezeTrigger())
+        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, callingAnAlly("caller", new OnFreezeTrigger())
                 .withTraits(List.of(new ImmunityTrait(EffectKind.FREEZE))));
 
         mob.applyEffect(Effect.freeze(FREEZE_TICKS, DamageSink.none()));
@@ -507,7 +507,7 @@ class DefinedEnemyMobAbilityTest {
     @Test
     void anAbilityFiresEachTimeItsEffectEnds() {
         DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world,
-                callingAnAlly("ghost", new EffectEndedTrigger(EffectKind.INVISIBLE)));
+                callingAnAlly("caller", new EffectEndedTrigger(EffectKind.INVISIBLE)));
 
         mob.applyEffect(Effect.invisible(FREEZE_TICKS, DamageSink.none()));
         EnemyFixtures.tickEnemies(this.world, 1, 2 * FREEZE_TICKS);

@@ -53,7 +53,7 @@ record CalderaCrust(Crust state, float open, float cold, float risen, boolean sh
 
     /** How many seconds ago it erupted; a negative number before it has, and once what it threw off has cooled. */
     static float sinceErupted(BossFight fight) {
-        if (fight.mob().appearance().phase().shown() == 0) {
+        if (!CalderaPoses.hasErupted(fight.mob())) {
             return -1f;
         }
         float broken = fight.broken();
@@ -70,6 +70,6 @@ record CalderaCrust(Crust state, float open, float cold, float risen, boolean sh
 
     CalderaCrustDraw draw(Layer layer, BossFight fight, EnemyStatusSpot at, float footY) {
         return new CalderaCrustDraw(layer, at.x(), footY, at.hull(), fight.mob().appearance().headingRadians(), this.open,
-                this.risen, this.cold, CalderaPoses.of(fight).erupted(), at.signAlpha());
+                this.risen, this.cold, CalderaPoses.hasErupted(fight.mob()), at.signAlpha());
     }
 }

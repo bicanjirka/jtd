@@ -16,7 +16,6 @@ import td.ui.render.CitadelTracksDraw.Print;
 import td.ui.render.CitadelWallDraw;
 import td.ui.render.CitadelWallDraw.Kind;
 import td.ui.render.EnemyLook;
-import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -81,7 +80,7 @@ final class CitadelFrameBuilder implements BossBody {
     }
 
     @Override
-    public List<BossDraw> fallen(BossFight fight, float x, float footY) {
+    public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float gone = fight.fallen(FALL_TICKS);
         if (gone < 0f) {
             return List.of();
@@ -91,7 +90,7 @@ final class CitadelFrameBuilder implements BossBody {
         float flown = Math.min(1f, gone * FALL_TICKS / COLLAPSE_TICKS);
         return List.of(new BossDebrisDraw(EnemyLook.CITADEL, x, y, WRECK_CELLS * cell, flown,
                         1f - (float) Easing.inOut(WRECK_LIES, 1, gone)),
-                new CitadelFallDraw(x, y, HEAP_CELLS * cell, gone, gone * FALL_TICKS / TickRate.TICKS_PER_SECOND));
+                new CitadelFallDraw(x, y, HEAP_CELLS * cell, gone, seconds));
     }
 
     /** The ground its last steps broke, each where it trod. */

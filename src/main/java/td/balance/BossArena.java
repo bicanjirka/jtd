@@ -3,7 +3,6 @@ package td.balance;
 import td.GameEngine;
 import td.enemy.BossPower;
 import td.enemy.RankedEnemy;
-import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.tower.Tower;
 import td.tower.mortar.MortarTower;
@@ -16,9 +15,7 @@ import td.world.GameHost;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
@@ -26,11 +23,15 @@ import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
 /**
- * The boss benchmark's board (the feature request's "Boss power"): the Amber Hive's lane, empty, a purse to spend before
+ * The boss benchmark's board (the feature request's "Boss power"): one lane, empty, a purse to spend before
  * one round that sends the boss alone, and every tower standing with the XP that opens its last tier, so it holds every
  * tier's own bonus and may buy any node. A seed is won only if no life is lost, whatever leaks, the boss or its company,
  * and a defence wins where it wins nearly every seed. A search tries defences on a few seeds; they are judged on others,
  * so a defence fitted to the rolls it was found on gains nothing.
+ * <p>
+ * The verdict is a share of seeds, and not a place on the Walker scale the rest of the pipeline measures on, because a
+ * boss's 100 is the owner's definition: the most health at which a general team still wins, losing no life. It holds for
+ * bosses alone (docs/features/FEATURE-champion-rank-and-type-bosses.md, "Boss power").
  */
 final class BossArena {
 
@@ -44,7 +45,7 @@ final class BossArena {
     private static final int WINS_PERCENT = 85;
     private static final String LEVEL = "hive";
 
-    private final LevelDefinition hive;
+    private final LevelDefinition lane;
     private final String bossId;
     private final int credits;
     private final List<RankedEnemy> natives;
@@ -52,21 +53,21 @@ final class BossArena {
     // Only looked up, never walked.
     private final Map<Integer, BoardSurvey> surveys = new ConcurrentHashMap<>();
 
-    BossArena(String bossId, int credits) {
-        this(bossId, credits, List.of(), JUDGED_FROM);
-    }
-
     /**
-     * One whose level also knows {@code natives}, such as a boss changed to be weighed, judging on the seeds from
-     * {@code judgedFrom}: another run on others is another sample of the same verdict.
+     * The boss on the empty board of {@code lane}, whose level also knows {@code natives}, such as a boss changed to be
+     * weighed, judging on the seeds from {@code judgedFrom}: another run on others is another sample of the same verdict.
      */
-    BossArena(String bossId, int credits, List<RankedEnemy> natives, long judgedFrom) {
+    BossArena(LevelDefinition lane, String bossId, int credits, List<RankedEnemy> natives, long judgedFrom) {
+        this.lane = lane;
         this.bossId = bossId;
         this.credits = credits;
         this.natives = List.copyOf(natives);
         this.judgedFrom = judgedFrom;
-        this.hive = new BuiltInLevelCatalog().levels().stream()
-                .filter(level -> level.name().toLowerCase(Locale.ROOT).contains(LEVEL)).findFirst().orElseThrow();
+    }
+
+    /** One on the lane every type boss is levelled on. */
+    static BossArena onTheBenchmark(String bossId, int credits, List<RankedEnemy> natives, long judgedFrom) {
+        return new BossArena(BuiltInLevels.named(LEVEL), bossId, credits, natives, judgedFrom);
     }
 
     /**
@@ -82,11 +83,6 @@ final class BossArena {
         private static final Comparator<Trial> BETTER_FIRST = Comparator.comparingInt(Trial::won).reversed()
                 .thenComparingDouble(Trial::reach);
 
-        /** A defence the purse does not cover. */
-        static Trial unbuilt() {
-            return new Trial(0, (int) SEEDS, Double.MAX_VALUE);
-        }
-
         boolean wins() {
             return this.won * 100 >= this.seeds * WINS_PERCENT;
         }
@@ -94,10 +90,6 @@ final class BossArena {
         boolean beats(Trial other) {
             return BETTER_FIRST.compare(this, other) < 0;
         }
-    }
-
-    String bossId() {
-        return this.bossId;
     }
 
     /** What a defence may spend. */
@@ -111,8 +103,8 @@ final class BossArena {
     }
 
     private LevelDefinition level(int power) {
-        return this.hive.withStartingCredits(this.credits)
-                .withCustomRankedEnemies(Stream.concat(this.hive.customRankedEnemies().stream(), this.natives.stream())
+        return this.lane.withStartingCredits(this.credits)
+                .withCustomRankedEnemies(Stream.concat(this.lane.customRankedEnemies().stream(), this.natives.stream())
                         .toList())
                 .withRounds(List.of(RoundDefinition.of("boss" + power + " " + this.bossId)));
     }
@@ -122,8 +114,8 @@ final class BossArena {
         GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(0));
         engine.loadLevel(this.level(BossPower.standard().percent()));
         for (BossDefence.Post post : defence.posts()) {
-            Optional<Tower> built = Turn.place(engine, post.type(), post.cell());
-            if (built.isEmpty() || !stand(built.get(), post.loadout(), built.get()::buyUpgrade)) {
+            if (Turn.place(engine, post.type(), post.cell())
+                    .filter(tower -> stand(tower, post.loadout(), tower::buyUpgrade)).isEmpty()) {
                 return OptionalInt.empty();
             }
         }
@@ -140,9 +132,15 @@ final class BossArena {
         return this.played(defence, power, LongStream.range(this.judgedFrom, this.judgedFrom + JUDGED));
     }
 
+    /** The most power at which {@code defence} wins. */
+    OptionalInt limit(BossDefence defence) {
+        return PowerLimit.of(power -> this.judge(defence, power).wins());
+    }
+
     private Trial played(BossDefence defence, int power, LongStream seeds) {
         if (this.left(defence).isEmpty()) {
-            return Trial.unbuilt();
+            throw new IllegalArgumentException(this.credits + " credits do not build " + defence.kinds()
+                    + " with their nodes: its trial would say nothing of it");
         }
         BoardSurvey survey = this.survey(power);
         List<PlayRecord> plays = seeds.parallel()
@@ -192,8 +190,8 @@ final class BossArena {
             }
             this.built = true;
             for (BossDefence.Post post : this.defence.posts()) {
-                Optional<Tower> tower = turn.build(post.type(), post.cell());
-                if (tower.isEmpty() || !stand(tower.get(), post.loadout(), node -> turn.upgrade(tower.get(), node))) {
+                if (turn.build(post.type(), post.cell())
+                        .filter(tower -> stand(tower, post.loadout(), node -> turn.upgrade(tower, node))).isEmpty()) {
                     return;
                 }
             }

@@ -306,12 +306,18 @@ public final class ArcLengthPath {
         return new PathPose(new Vec2(x, y), this.facingOf(segment));
     }
 
+    /** The first segment that ends past {@code distance}, so never one of no length but at the path's end; the last if none does. */
     private int segmentAt(double distance) {
-        for (int i = 0; i < this.cumulative.length - 1; i++) {
-            if (distance < this.cumulative[i + 1]) {
-                return i;
+        int first = 0;
+        int last = this.cumulative.length - 2;
+        while (first < last) {
+            int middle = (first + last) >>> 1;
+            if (distance < this.cumulative[middle + 1]) {
+                last = middle;
+            } else {
+                first = middle + 1;
             }
         }
-        return this.cumulative.length - 2;
+        return first;
     }
 }

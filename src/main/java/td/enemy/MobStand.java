@@ -72,6 +72,12 @@ public final class MobStand implements MobMechanic {
         };
     }
 
+    /** How its fight is fed while it stands. */
+    @Override
+    public boolean letsOthersRestore() {
+        return this.isStanding();
+    }
+
     /** The cells it may stand at, the nearest its lane's start first. */
     public List<Point> places() {
         return this.cells;

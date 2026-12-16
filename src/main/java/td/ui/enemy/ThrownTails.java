@@ -1,6 +1,5 @@
 package td.ui.enemy;
 
-import td.enemy.BodyArchetype;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobMoments.Moment;
 import td.enemy.PhaseTurn;
@@ -15,13 +14,13 @@ final class ThrownTails {
     private ThrownTails() {
     }
 
-    /** Whether {@code mob} is a tail still on its boss. */
+    /** Whether the tail {@code mob} is still on its boss. */
     static boolean isHeld(DefinedEnemyMob mob, int gameTime) {
         Optional<DefinedEnemyMob> thrower = thrower(mob, gameTime);
         return thrower.isPresent() && BossFight.gathered(thrower.get()) < 1f;
     }
 
-    /** How far aside of where it stands {@code mob} is, as it flies there; none once it has landed, and for anything else. */
+    /** How far aside of where it stands the tail {@code mob} is, as it flies there; none once it has landed. */
     static Optional<Vec2> flight(DefinedEnemyMob mob, float x, float y, int gameTime, float into) {
         Optional<DefinedEnemyMob> thrower = thrower(mob, gameTime);
         if (thrower.isEmpty()) {
@@ -33,9 +32,6 @@ final class ThrownTails {
     }
 
     private static Optional<DefinedEnemyMob> thrower(DefinedEnemyMob mob, int gameTime) {
-        if (mob.definition().archetype() != BodyArchetype.REGROWTH_TAIL) {
-            return Optional.empty();
-        }
         int since = sinceThrown(mob, gameTime);
         Optional<DefinedEnemyMob> thrower = mob.callerMob();
         boolean flies = thrower.isPresent()

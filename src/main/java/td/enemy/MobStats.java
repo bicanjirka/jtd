@@ -14,6 +14,7 @@ import td.util.ThreadConfined;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.Set;
 
 /**
@@ -27,8 +28,6 @@ import java.util.Set;
 public final class MobStats implements StatView {
 
     private static final StatModifier STANDING_STILL = StatModifier.setTo(0f);
-    /** The cap of one no rule of a fight paces. */
-    static final float NO_PACE = Float.MAX_VALUE;
 
     private final BaseStats<EnemyStat> base;
     private final List<Trait> traits;
@@ -45,7 +44,7 @@ public final class MobStats implements StatView {
     private int calledFallen;
     private int spurredTicks;
     private boolean held;
-    private float pace = NO_PACE;
+    private OptionalDouble pace = OptionalDouble.empty();
     private float lift = 1f;
     private float taking = 1f;
     private Farmed farmed = Farmed.nothing();
@@ -104,16 +103,6 @@ public final class MobStats implements StatView {
         return false;
     }
 
-    /** How much of the ward its {@link HivemindTrait} lends it it has now, 0 to 1; 0 for one without that trait. */
-    public float packShare() {
-        for (Trait trait : this.traits) {
-            if (HivemindTrait.class.isInstance(trait)) {
-                return HivemindTrait.class.cast(trait).share(this.traitContext());
-            }
-        }
-        return 0f;
-    }
-
     /** What its traits read of it now. */
     TraitContext traitContext() {
         return this.traitContext(this.effects.activeKinds());
@@ -150,10 +139,10 @@ public final class MobStats implements StatView {
     }
 
     /**
-     * A rule of its fight lets it walk no faster than {@code cap} now; {@link #NO_PACE} for none. Its own speed
+     * A rule of its fight lets it walk no faster than {@code cap} now, or at its own pace for none. Its own speed
      * stays its stat: whatever slows or stops it still does, under the cap.
      */
-    void paced(float cap) {
+    void paced(OptionalDouble cap) {
         this.pace = cap;
     }
 
@@ -249,7 +238,8 @@ public final class MobStats implements StatView {
     }
 
     float speed() {
-        return Math.min(this.sheet.value(EnemyStat.MOVE_SPEED) * this.lift, this.pace);
+        float walk = this.sheet.value(EnemyStat.MOVE_SPEED) * this.lift;
+        return (float) Math.min(walk, this.pace.orElse(walk));
     }
 
     /**

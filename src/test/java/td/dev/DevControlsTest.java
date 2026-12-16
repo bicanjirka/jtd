@@ -28,6 +28,7 @@ import td.tower.TowerTerm;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
+import td.wave.PathDefinition;
 import td.wave.RoundDefinition;
 import td.world.GameWorld;
 
@@ -202,9 +203,9 @@ class DevControlsTest {
 
     @Test
     void aSpawnedScriptWalksItsLaneAtTheLanesPace() {
-        LevelDefinition level = LevelFixtures.levelWith(List.of(), 100)
-                .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("strider").withBaseSpeed(1f)));
-        this.engine.loadLevel(level.withPaths(List.of(level.paths().getFirst().withSpeed(0.5f))));
+        this.engine.loadLevel(LevelDefinition.of("Slow lane", 5, 5,
+                        List.of(PathDefinition.of(LevelFixtures.STRAIGHT_PATH).withSpeed(0.5f)), List.of())
+                .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("strider").withBaseSpeed(1f))));
 
         this.dev.spawnWave("strider", Rank.GRUNT, 0);
         this.dev.runPending();

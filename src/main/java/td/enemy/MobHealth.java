@@ -12,12 +12,8 @@ import td.util.TickRate;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class MobHealth {
 
-    /** How often health is written down for a rewind to look back on. */
-    static final int SAMPLE_TICKS = 5;
-
     private final int max;
-    // A ring of past health, one entry every SAMPLE_TICKS, reaching as far back as the longest rewind.
-    private final int[] history = new int[RewindAction.LONGEST_TICKS / SAMPLE_TICKS + 1];
+    private final TickSamples past = new TickSamples();
 
     private int current;
     private int lowest;
@@ -29,7 +25,6 @@ final class MobHealth {
     private long magicTaken;
     // The part of a heal too small to land as a whole unit this tick; paid out once it adds up.
     private float regenCarry;
-    private int samples;
 
     MobHealth(int units) {
         this.max = units;
@@ -137,20 +132,14 @@ final class MobHealth {
         this.current = Math.max(this.current, Math.min(this.ceiling, this.current + units));
     }
 
-    /** Writes down health as it is now; called every {@link #SAMPLE_TICKS} live ticks. */
+    /** Writes down health as it is now; called every {@link TickSamples#EVERY_TICKS} live ticks. */
     void record() {
-        this.history[this.samples % this.history.length] = this.current;
-        this.samples++;
+        this.past.add(this.current);
     }
 
     /** What health was about {@code ticks} ago, or the oldest written down if that is further back; now if nothing is. */
     int ticksAgo(int ticks) {
-        if (this.samples == 0) {
-            return this.current;
-        }
-        int oldest = Math.max(0, this.samples - this.history.length);
-        int index = Math.max(oldest, this.samples - 1 - Math.round((float) ticks / SAMPLE_TICKS));
-        return this.history[index % this.history.length];
+        return this.past.isEmpty() ? this.current : (int) this.past.ago(ticks);
     }
 
     /** Takes {@code units} off health with no hit behind it, never below nothing or its floor. */

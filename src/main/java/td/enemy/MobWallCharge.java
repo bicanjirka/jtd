@@ -139,11 +139,9 @@ public final class MobWallCharge implements MobMechanic {
             this.buildingSince = gameTime;
             this.hideBroke = OptionalInt.of(gameTime);
         }
-        // While it is still driven on, its own rule lets the Daze it gives itself in.
         if (mob.hasEffect(EffectKind.DAZED)) {
             this.spent.set(run.shortcut().wall());
             this.shed(mob);
-            dazeFor(mob, this.rule.stoppedTicks());
             this.end(mob, run, false, gameTime);
             LaneBreaks.report(mob, "stopped", run.shortcut());
             return Optional.empty();
@@ -151,7 +149,9 @@ public final class MobWallCharge implements MobMechanic {
         if (at >= run.wall()) {
             this.shed(mob);
             mob.life().phase().holdsStill(world.phaseTurn(), PhaseTurn.Occasion.WALL_BROKEN, gameTime);
-            dazeFor(mob, this.rule.impactTicks());
+            // While it is still driven on, its own rule lets the Daze it gives itself in.
+            mob.applyOwnEffect(new DazeTemplate(this.rule.impactTicks()).toEffect(_ -> {
+            }));
             this.end(mob, run, true, gameTime);
             LaneBreaks.open(world, mob, run.shortcut());
             return Optional.empty();
@@ -166,13 +166,6 @@ public final class MobWallCharge implements MobMechanic {
             this.hidden = false;
         }
         this.hideBroke = OptionalInt.empty();
-    }
-
-    /** A Daze that holds it {@code ticks} whatever its tenacity, at least as long as one already on it. */
-    private static void dazeFor(DefinedEnemyMob mob, int ticks) {
-        float tenacity = EffectAdmission.tenacityFactor(EffectKind.DAZED, mob.stats());
-        mob.applyEffect(new DazeTemplate(Math.round(ticks / tenacity)).toEffect(_ -> {
-        }));
     }
 
     private void end(DefinedEnemyMob mob, Run run, boolean through, int gameTime) {

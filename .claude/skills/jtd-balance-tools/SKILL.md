@@ -1,6 +1,6 @@
 ---
 name: jtd-balance-tools
-description: Run jTD's measured balance pipeline - EnemyPowerReport (every enemy and rank against the Walker), TowerBench (every build of every tower), TowerReport (prices and verdicts), TowerPriceWriter (writes the prices into the towers), WavePowerReport (every round of every level), PlayCheck (a level played by players), BossCheck (the power a placed boss can take) and BossBench (every type boss levelled on one benchmark) - and read what each stores in target/balance/. Use when judging or tuning numbers of towers, enemies, levels, waves or upgrade nodes.
+description: Run jTD's measured balance pipeline - EnemyPowerReport (every enemy and rank against the Walker), TowerBench (every build of every tower), TowerReport (prices and verdicts), TowerPriceWriter (writes the prices into the towers), WavePowerReport (every round of every level), PlayCheck (a level played by players), BossCheck (the power a placed boss can take), BossBench (every type boss levelled on one benchmark) and BossMechanicWeigher (what each part of a boss's fight is worth) - and read what each stores in target/balance/. Use when judging or tuning numbers of towers, enemies, levels, waves or upgrade nodes.
 ---
 
 `docs/BALANCE.md` is the manual: the pipeline's order, what each stage stores and reads, the probe rig, the scales and
@@ -13,10 +13,9 @@ mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerReport        # --towe
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerPriceWriter   # writes the report's prices into the towers' sources
 mvn -q compile exec:java -Dexec.mainClass=td.balance.WavePowerReport    # --levels rift,hive; two minutes
 mvn -q compile exec:java -Dexec.mainClass=td.balance.PlayCheck          # --level rift --seed 7 --players best,mortar --ahead 1 --verbose; twenty minutes and more
-mvn -q compile exec:java -Dexec.mainClass=td.balance.BossCheck          # --boss yeti --level rift --round 8 --lane 2; one placement's power limit, from the level's stored play-script-<level>.tsv
-mvn -q compile exec:java -Dexec.mainClass=td.balance.BossBench          # --boss yeti,golem --credits 1000 --ceiling; a guess of every type boss's health at 100 against a general panel
-mvn -q compile exec:java -Dexec.mainClass=td.balance.BossMechanicWeigher -Dexec.args="--boss knight"   # a boss's limit whole and without each part, against its benched defence and a general panel
-mvn -q compile exec:java -Dexec.mainClass=td.balance.BossHealthWriter   # writes boss-bench.tsv's health at 100 into each boss step
+mvn -q compile exec:java -Dexec.mainClass=td.balance.BossCheck          # --boss yeti --level rift --round 8 --lane 2; one placement's power limit, from the level's stored play-script-<level>.tsv; minutes
+mvn -q compile exec:java -Dexec.mainClass=td.balance.BossBench          # --boss yeti,golem --credits 1000 --ceiling --trials 800 --judged-from 201; a guess of every type boss's health at 100 against a general panel; minutes a boss, far longer with --ceiling
+mvn -q compile exec:java -Dexec.mainClass=td.balance.BossMechanicWeigher -Dexec.args="--boss knight"   # a boss's limit whole and without each part, against a general panel and the defence a BossBench --ceiling run stored for it (- without one); minutes a boss
 ```
 
 - Run only what `docs/BALANCE.md` "Which run a change needs" names for the change: narrow runs while trying values, the
@@ -28,7 +27,7 @@ mvn -q compile exec:java -Dexec.mainClass=td.balance.BossHealthWriter   # writes
 
 ## The balance book
 
-`target/balance/book.html` is one page of every stored sheet and the content as defined: scaling curves, towers with
+`target/balance/book.html` is one page of the stages' stored sheets and the content as defined: scaling curves, towers with
 tiers, nodes and prices, teams and team strategies, enemies with their pictures, affixes, levels and the last play.
 It measures nothing; rerun it after any stage and open the file.
 

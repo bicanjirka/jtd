@@ -6,7 +6,6 @@ import org.slf4j.LoggerFactory;
 import td.balance.BenchScenarios.Scenario;
 import td.tower.TowerFactory;
 
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -111,7 +110,7 @@ public final class TowerBench {
         List<List<String>> pairs = BenchPage.pairRows(meter.paired(options.towers()));
         ReportPage.say(String.format(Locale.ROOT, "%n== Pairs%n%s", String.join(" ", page.pairHeader())));
         pairs.forEach(row -> ReportPage.say(String.join(" ", row)));
-        List<List<String>> keptTeams = options.teams() ? List.of() : stored(TEAM_SHEET, page.teamHeader());
+        List<List<String>> keptTeams = options.teams() ? List.of() : ReportPage.rows(TEAM_SHEET, page.teamHeader());
         boolean measuresTeams = options.teams() || options.stores() && keptTeams.isEmpty();
         List<List<String>> teams = measuresTeams
                 ? BenchPage.teamRows(new TeamMeter(options.search(), options.scenarios(), weights).teams()) : keptTeams;
@@ -148,19 +147,10 @@ public final class TowerBench {
     /** The stored rows of {@code sheet} that are not {@code replaced}, then {@code fresh}; only {@code fresh} when the sheet's columns changed. */
     private static List<List<String>> merged(String sheet, List<String> header, List<List<String>> fresh,
                                              Predicate<List<String>> replaced) {
-        List<List<String>> rows = new ArrayList<>(stored(sheet, header).stream().filter(row -> !replaced.test(row)).toList());
+        List<List<String>> rows = new ArrayList<>(ReportPage.rows(sheet, header).stream().filter(row -> !replaced.test(row)).toList());
         rows.addAll(fresh);
         List<String> order = Arrays.stream(TowerFactory.Type.values()).map(Enum::name).toList();
         rows.sort(Comparator.comparingInt(row -> order.indexOf(row.getFirst())));
         return rows;
-    }
-
-    /** The rows stored in {@code sheet} under this {@code header}; none when it is missing or its columns changed. */
-    private static List<List<String>> stored(String sheet, List<String> header) {
-        if (!Files.exists(ReportPage.FOLDER.resolve(sheet + ".tsv"))) {
-            return List.of();
-        }
-        List<List<String>> stored = ReportPage.load(sheet);
-        return !stored.isEmpty() && stored.getFirst().equals(header) ? stored.subList(1, stored.size()) : List.of();
     }
 }

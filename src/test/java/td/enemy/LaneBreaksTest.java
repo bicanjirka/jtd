@@ -2,6 +2,7 @@ package td.enemy;
 
 import org.junit.jupiter.api.Test;
 import td.damage.Damage;
+import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Lane;
@@ -25,8 +26,8 @@ class LaneBreaksTest {
     private static final int OPENED_LENGTH = WALL + 100 + (LENGTH - BEYOND);
 
     private final GameWorld world = onWalledLane();
+    private final EnemyClock clock = EnemyClock.over(this.world);
     private final Map<DefinedEnemyMob, Integer> leaks = new HashMap<>();
-    private int time;
 
     @Test
     void onlyOneThatHasYetToComeToTheWallWalksTheShorterWay() {
@@ -91,8 +92,7 @@ class LaneBreaksTest {
         parent.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
         parent.doTick(1);
 
-        DefinedEnemyMob child = this.world.enemies().allOnBoard().stream().filter(mob -> mob.definition().id().equals("child"))
-                .findFirst().orElseThrow();
+        DefinedEnemyMob child = EnemyFixtures.bodiesOf(this.world, "child").getFirst();
         assertThat(new Vec2(child.getX(), child.getY())).isEqualTo(new Vec2(parent.getX(), parent.getY()));
         assertThat(child.distanceToExit()).isEqualTo(parent.distanceToExit());
     }
@@ -118,11 +118,10 @@ class LaneBreaksTest {
 
     private void tickUntilAllLeaked() {
         for (int t = 0; t < LENGTH && this.world.enemies().aliveCount() > 0; t++) {
-            this.time++;
+            this.clock.tick(1);
             for (EnemyMob enemy : this.world.enemies().getEnemies()) {
-                enemy.doTick(this.time);
                 if (enemy.isDead()) {
-                    this.leaks.putIfAbsent(enemy.accept(mob -> mob), this.time);
+                    this.leaks.putIfAbsent(enemy.accept(mob -> mob), this.clock.now());
                 }
             }
         }

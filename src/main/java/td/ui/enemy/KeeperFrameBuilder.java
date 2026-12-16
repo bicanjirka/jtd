@@ -1,7 +1,6 @@
 package td.ui.enemy;
 
 import td.enemy.AbilityCast;
-import td.enemy.BodyArchetype;
 import td.enemy.CastFamily;
 import td.enemy.CastWindUp;
 import td.enemy.DefinedEnemyMob;
@@ -34,9 +33,10 @@ import java.util.Optional;
  * toward where it was, and the thread runs in after it, and those that fell gather up out of the sand. Every turn runs
  * by its standstill's share. The far turn at its stand first shows it winding itself forward: the board stands frozen,
  * a clock face spins on over its glass and sand climbs round it, then it runs along its lane in gold to where it stands,
- * lands in a flash, and the pane closes round it facet by facet as its sand stops; only then does the board run back. The far turn into its last phase runs in three beats of its standstill:
- * the board slides back into the glass, the glass hangs full and bright over it, then swings end over end while a
- * thread of sand curls round every enemy that turned about. While it stands it is held in a still pane, faintly grey.
+ * lands in a flash, and the pane closes round it facet by facet as its sand stops; only then does the board run back.
+ * The far turn into its last phase runs in beats of its standstill: the board slides back into the glass, the glass
+ * hangs full and bright over it, then swings end over end while a thread of sand curls round every enemy that turned
+ * about. While it stands it is held in a still pane, faintly grey.
  * Where it calls a pack in, sand bursts up out of the ground. Its stand is {@link KeeperStandFrameBuilder}'s.
  */
 final class KeeperFrameBuilder implements BossBody {
@@ -98,12 +98,9 @@ final class KeeperFrameBuilder implements BossBody {
 
     /**
      * How far aside of where it stands the Keeper is drawn, at ({@code x}, {@code y}), as it winds itself forward to its
-     * stand; none outside that, or for any other body.
+     * stand; none outside that.
      */
     static Optional<Vec2> flight(DefinedEnemyMob mob, float x, float y) {
-        if (mob.definition().archetype() != BodyArchetype.KEEPER) {
-            return Optional.empty();
-        }
         float wind = windShare(mob);
         MobStand.Stand.Standing standing = standing(mob);
         if (wind < 0f || wind >= LANDS || standing == null) {
@@ -205,7 +202,7 @@ final class KeeperFrameBuilder implements BossBody {
     }
 
     @Override
-    public List<BossDraw> fallen(BossFight fight, float x, float footY) {
+    public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         return KeeperStandFrameBuilder.fallen(fight, x, footY);
     }
 

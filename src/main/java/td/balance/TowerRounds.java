@@ -4,7 +4,6 @@ import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
 
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -91,10 +90,11 @@ final class TowerRounds {
 
     /** The judged towers of {@code sheet} on the stored rounds of the reference level, or nothing before a wave run. */
     static Optional<TowerRounds> stored(TowerSheet sheet) {
-        if (!Files.exists(ReportPage.FOLDER.resolve(WavePowerReport.SHEET + ".tsv"))) {
+        List<List<String>> stored = ReportPage.stored(WavePowerReport.SHEET);
+        if (stored.isEmpty()) {
             return Optional.empty();
         }
-        List<Round> rounds = roundsOf(ReportPage.load(WavePowerReport.SHEET), LEVEL);
+        List<Round> rounds = roundsOf(stored, LEVEL);
         if (rounds.isEmpty()) {
             return Optional.empty();
         }

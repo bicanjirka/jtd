@@ -19,7 +19,6 @@ import td.ui.render.ImmaculateBossDraw;
 import td.ui.render.LandslideBossDraw;
 import td.ui.render.LastLapBossDraw;
 import td.ui.render.LongWinterBossDraw;
-import td.ui.render.MonolithBossDraw;
 import td.ui.render.PilgrimageBossDraw;
 import td.ui.render.RegrowthBossDraw;
 import td.ui.render.UntouchableBossDraw;
@@ -53,21 +52,20 @@ final class BossArt {
             case BossLightDraw pool -> paintLight(g2, pool);
             case BossWaveDraw wave -> paintWave(g2, wave, scale);
             case BossDebrisDraw debris -> BossDebrisArt.paint(g2, debris);
-            case MonolithBossDraw monolith -> MonolithArt.paintOf(g2, monolith, scale, light);
-            case CalderaBossDraw caldera -> CalderaArt.paintOf(g2, caldera, scale, light);
-            case CitadelBossDraw citadel -> CitadelArt.paintOf(g2, citadel, scale, light);
-            case LongWinterBossDraw longWinter -> LongWinterArt.paintOf(g2, longWinter, scale, light);
+            case CalderaBossDraw caldera -> CalderaArt.paintOf(g2, caldera);
+            case CitadelBossDraw citadel -> CitadelArt.paintOf(g2, citadel, scale);
+            case LongWinterBossDraw longWinter -> LongWinterArt.paintOf(g2, longWinter, scale);
             case UntouchableBossDraw untouchable -> UntouchableArt.paintOf(g2, untouchable, scale, light);
-            case PilgrimageBossDraw pilgrimage -> PilgrimageArt.paintOf(g2, pilgrimage, scale, light);
-            case VigilBossDraw vigil -> VigilArt.paintOf(g2, vigil, scale, light);
-            case GrandmasterBossDraw grandmaster -> GrandmasterArt.paintOf(g2, grandmaster, scale, light);
-            case RegrowthBossDraw regrowth -> RegrowthArt.paintOf(g2, regrowth, scale, light);
+            case PilgrimageBossDraw pilgrimage -> PilgrimageArt.paintOf(g2, pilgrimage, scale);
+            case VigilBossDraw vigil -> VigilArt.paintOf(g2, vigil, scale);
+            case GrandmasterBossDraw grandmaster -> GrandmasterArt.paintOf(g2, grandmaster);
+            case RegrowthBossDraw regrowth -> RegrowthArt.paintOf(g2, regrowth, scale);
             case LastLapBossDraw lastLap -> LastLapArt.paintOf(g2, lastLap, scale, light);
-            case HauntingBossDraw haunting -> HauntingArt.paintOf(g2, haunting, scale, light);
-            case BlackoutBossDraw blackout -> BlackoutArt.paintOf(g2, blackout, scale, light);
-            case ImmaculateBossDraw immaculate -> ImmaculateArt.paintOf(g2, immaculate, scale, light);
-            case LandslideBossDraw landslide -> LandslideArt.paintOf(g2, landslide, scale, light);
-            case FinaleBossDraw finale -> FinaleArt.paint(g2, finale, scale, light);
+            case HauntingBossDraw haunting -> HauntingArt.paintOf(g2, haunting, scale);
+            case BlackoutBossDraw blackout -> BlackoutArt.paintOf(g2, blackout, scale);
+            case ImmaculateBossDraw immaculate -> ImmaculateArt.paintOf(g2, immaculate, scale);
+            case LandslideBossDraw landslide -> LandslideArt.paintOf(g2, landslide, scale);
+            case FinaleBossDraw finale -> FinaleArt.paint(g2, finale, scale);
         }
     }
 

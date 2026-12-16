@@ -27,6 +27,9 @@ final class TemplarEnemy {
 
     private static final CandleRule CANDLES = new CandleRule(6, 40, 120, 2);
 
+    /** How long the night it fell in holds before the dawn. */
+    private static final int DAWN_TICKS = 14;
+
     private static final KneelRule LAST_PRAYER = new KneelRule(new KneelTemplate(60), 1f / 3f);
 
     private TemplarEnemy() {
@@ -80,7 +83,8 @@ final class TemplarEnemy {
                                         new MechanicAction(LAST_PRAYER))))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.666f, BoardMood.dark(Darkness.DARK))
-                                .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))))
+                                .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK)))
+                        .withMoodHeld(DAWN_TICKS))
                 .build());
     }
 

@@ -51,20 +51,13 @@ record MobRestores(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         }
     }
 
-    /**
-     * Whether what {@code caster} restores reaches {@code other}: no Boss's health or steps are turned back by another,
-     * but the health of one that stands at its stand is by a rewind, which is how its fight is fed while it stands.
-     */
+    /** Whether what {@code caster} restores reaches {@code other}, which may keep out what others would turn back. */
     private static boolean reaches(RestoringAction restoring, DefinedEnemyMob caster, DefinedEnemyMob other) {
         return switch (restoring) {
-            case RewindAction _ -> other == caster || other.getRank() != Rank.BOSS || standing(other);
-            case TurnBackTimeAction _ -> other == caster || other.getRank() != Rank.BOSS;
+            case RewindAction _ -> other == caster || other.letsOthersRestoreIt();
+            case TurnBackTimeAction _ -> other == caster || other.getRank().swayedByOthers();
             case CleanseAction _ -> true;
         };
-    }
-
-    private static boolean standing(DefinedEnemyMob boss) {
-        return boss.mechanics().find(MobStand.class).filter(MobStand::isStanding).isPresent();
     }
 
     /** Every enemy but {@code caster} that {@code turning} takes back if {@code caster} casts it now. */
@@ -90,7 +83,7 @@ record MobRestores(DefinedEnemyMob caster, GameWorld world, int gameTime) {
             DefinedEnemyMob fallen = listed.accept(EnemyMobVisitor.AS_DEFINED);
             // A death not yet stamped happened on this tick or the one before.
             int deadFor = fallen.moments().ticksSince(MobMoments.Moment.DEATH, this.gameTime).orElse(0);
-            if (fallen.isDead() && fallen.getRank() != Rank.BOSS && deadFor < turning.windowTicks() && fallen.life().rises()) {
+            if (fallen.isDead() && fallen.getRank().swayedByOthers() && deadFor < turning.windowTicks() && fallen.life().rises()) {
                 MobBirths.raise(this.caster, fallen, turning.windowTicks() - deadFor, this.world, this.gameTime);
             }
         }

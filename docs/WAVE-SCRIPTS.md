@@ -43,7 +43,7 @@ as its definition gives it. The power scales its health, and with it all its fig
 (shields, heals, what it sends or breaks into); its bounty and score grow with the square root of it, so `boss400` pays
 and scores twice what `boss` does. The Pilgrimage's march moves up or down the Walker's ladder instead, every rank
 of it by as many steps as bring its top rank's health nearest the power's share of an Elite's: Elite at 100, Champion
-from about 150. Times, stats and counts don't change. A bracket's power goes with its rank: every Boss inside takes it,
+from about 175. Times, stats and counts don't change. A bracket's power goes with its rank: every Boss inside takes it,
 unless it or an inner bracket names a rank of its own (`boss150 (yeti boss magma)` sends the Long Winter at 150 and
 the Caldera at 100). The player sees the health, bounty and score, never the number.
 

@@ -6,7 +6,6 @@ import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.Noise;
-import td.ui.paint.SceneLight;
 import td.ui.render.EnemyLook;
 import td.ui.render.PilgrimageBossDraw;
 import td.ui.render.PilgrimageDraw;
@@ -14,6 +13,7 @@ import td.ui.render.PilgrimageLanternsDraw;
 import td.ui.render.PilgrimageLightsDraw;
 import td.ui.render.PilgrimageLightsDraw.Light;
 import td.ui.render.PilgrimageRoadDraw;
+import td.ui.render.PilgrimageThreadDraw;
 import td.ui.render.PilgrimageTollDraw;
 import td.ui.render.PilgrimageTrainDraw;
 import td.util.ThreadConfined;
@@ -56,17 +56,17 @@ final class PilgrimageArt {
     private PilgrimageArt() {
     }
 
-    static void paintOf(Graphics2D g2, PilgrimageBossDraw draw, int scale, SceneLight light) {
+    static void paintOf(Graphics2D g2, PilgrimageBossDraw draw, int scale) {
         switch (draw) {
             case PilgrimageTrainDraw train -> PilgrimageTrainArt.paint(g2, train, scale);
             case PilgrimageLightsDraw lights -> lights(g2, lights);
             case PilgrimageRoadDraw road -> road(g2, road);
             case PilgrimageLanternsDraw lanterns -> lanterns(g2, lanterns, scale);
             case PilgrimageTollDraw toll -> toll(g2, toll, scale);
+            case PilgrimageThreadDraw thread -> thread(g2, thread);
             case PilgrimageDraw piece -> {
                 switch (piece.piece()) {
                     case GATE -> gate(g2, piece);
-                    case THREAD -> thread(g2, piece);
                     case BARE -> bare(g2, piece);
                     case EMPTIES -> empties(g2, piece);
                 }
@@ -197,7 +197,7 @@ final class PilgrimageArt {
     }
 
     /** It draws tight, snaps in its middle and whips back to both ends. */
-    private static void thread(Graphics2D g2, PilgrimageDraw thread) {
+    private static void thread(Graphics2D g2, PilgrimageThreadDraw thread) {
         double t = thread.share();
         double back = Easing.out(t) / 2;
         double x = thread.x();

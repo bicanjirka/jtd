@@ -7,11 +7,11 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.HealTemplate;
 import td.fixtures.BoardFixtures;
+import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.world.GameWorld;
 
-import java.util.Arrays;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -30,9 +30,9 @@ class AttendRuleTest {
     private static final float REACH_CELLS = 50f;
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
+    private final EnemyClock clock = EnemyClock.over(this.world);
     private final AttendRule rule = new AttendRule("kin", new RetinuePlaces.File(FIRST_CELLS, 0.5f));
     private final DefinedEnemyMob caller;
-    private int time;
 
     AttendRuleTest() {
         this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("kin").withBaseSpeed(KIN_SPEED)
@@ -48,10 +48,10 @@ class AttendRuleTest {
     @Test
     void aFasterBodyComesUpToItsSlotAndThenStaysThereBehindItsCaller() {
         DefinedEnemyMob kin = this.marched();
-        this.tick(CAUGHT_UP);
+        this.clock.tick(CAUGHT_UP);
         double gap = this.gap(kin);
 
-        this.tick(LATER);
+        this.clock.tick(LATER);
 
         assertThat(gap).isCloseTo(FIRST_CELLS * BoardFixtures.SCALE, within((double) KIN_SPEED));
         assertThat(this.gap(kin)).isCloseTo(gap, within((double) CALLER_SPEED));
@@ -60,12 +60,12 @@ class AttendRuleTest {
     @Test
     void itStandsWhenItsCallerStands() {
         DefinedEnemyMob kin = this.marched();
-        this.tick(CAUGHT_UP);
+        this.clock.tick(CAUGHT_UP);
         this.caller.applyEffect(Effect.freeze(100, DamageSink.none()));
-        this.tick(1);
+        this.clock.tick(1);
         double at = kin.motion().distance();
 
-        this.tick(TICKS);
+        this.clock.tick(TICKS);
 
         assertThat(kin.motion().distance()).isEqualTo(at);
     }
@@ -73,12 +73,12 @@ class AttendRuleTest {
     @Test
     void onceItsCallerLiesDeadItWalksAtItsOwnPaceAgain() {
         DefinedEnemyMob kin = this.marched();
-        this.tick(CAUGHT_UP);
+        this.clock.tick(CAUGHT_UP);
         this.caller.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
-        this.tick(1);
+        this.clock.tick(1);
         double at = kin.motion().distance();
 
-        this.tick(TICKS);
+        this.clock.tick(TICKS);
 
         assertThat(kin.motion().distance() - at).isCloseTo(KIN_SPEED * TICKS, within(1e-3));
     }
@@ -89,24 +89,18 @@ class AttendRuleTest {
         other.jumpToDistance(AHEAD);
         this.marched();
 
-        this.tick(CAUGHT_UP);
+        this.clock.tick(CAUGHT_UP);
 
         assertThat(other.hasEffect(EffectKind.HEAL)).isTrue();
         assertThat(this.caller.hasEffect(EffectKind.HEAL)).isFalse();
     }
 
     private DefinedEnemyMob marched() {
-        this.tick(1);
-        return Arrays.stream(this.world.enemies().getEnemies()).map(mob -> mob.accept(EnemyMobVisitor.AS_DEFINED))
-                .filter(mob -> mob.definition().id().equals("kin")).findFirst().orElseThrow();
+        this.clock.tick(1);
+        return EnemyFixtures.bodiesOf(this.world, "kin").getFirst();
     }
 
     private double gap(DefinedEnemyMob kin) {
         return this.caller.motion().distance() - kin.motion().distance();
-    }
-
-    private void tick(int ticks) {
-        EnemyFixtures.tickEnemies(this.world, this.time + 1, this.time + ticks);
-        this.time += ticks;
     }
 }

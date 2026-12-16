@@ -11,7 +11,7 @@ public sealed interface GroundSignDraw {
     /** A hairline crack along {@code course}, which zigzags through a point every {@link #STEP_CELLS} of a cell. */
     record Seam(ArcLengthPath course, float cell) implements GroundSignDraw {
 
-        /** How far apart the points of a seam are, in cells: the Monolith's torn seam goes through the same ones. */
+        /** How far apart the points of a seam are, in cells: a torn one goes through the same ones. */
         public static final float STEP_CELLS = 0.25f;
     }
 

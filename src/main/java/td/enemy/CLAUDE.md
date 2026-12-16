@@ -65,7 +65,8 @@ The steps above, then:
    id it names is registered; what it calls or leaves is unpaid.
 2. Each body says what its leak costs: one the level is lost by stays under the Boss's rules, any other body takes
    `withLeakCost`.
-3. The mood its fall leaves the board in, if not the level's own: `withMoodLeft`.
+3. The mood its fall leaves the board in, if not the level's own: `withMoodLeft`; how
+   long the mood it fell in holds before that: `withMoodHeld`.
 4. The level's sign from round one: a `GroundSign` on its ground (`withSign`).
 5. Its drawing as a level's own: `FinaleArt`, its draw extending `FinaleBossDraw` (`td.ui.enemy`'s `CLAUDE.md`).
 

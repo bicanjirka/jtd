@@ -176,7 +176,7 @@ final class TalosArt {
         if (statue.vein() > 0f) {
             Glows.paint(g2, s * (hipX + 0.1), s * (hipY - 0.1), s * 0.35, LOOK.light(true), 0.5 * statue.vein());
         }
-        paintNail(g2, s, upX, statue.nail());
+        paintNail(g2, s, upX, k);
         g2.setStroke(stroke);
         g2.setTransform(board);
     }

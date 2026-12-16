@@ -92,12 +92,6 @@ public record LevelDefinition(
                 this.customEnemies, customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor);
     }
 
-    /** Other lanes for the same rounds. */
-    public LevelDefinition withPaths(List<PathDefinition> paths) {
-        return new LevelDefinition(this.name, this.description, this.width, this.height, paths, this.rounds,
-                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor);
-    }
-
     /** Other rounds down the same lanes. */
     public LevelDefinition withRounds(List<RoundDefinition> rounds) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.paths, rounds,

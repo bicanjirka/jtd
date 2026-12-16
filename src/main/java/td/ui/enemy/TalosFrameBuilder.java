@@ -54,7 +54,7 @@ final class TalosFrameBuilder implements BossBody, BossRemains {
     }
 
     @Override
-    public List<BossDraw> fallen(BossFight fight, float x, float footY) {
+    public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         DefinedEnemyMob mob = fight.mob();
         OptionalInt ticks = mob.moments().ticksSince(Moment.DEATH, fight.gameTime());
         if (ticks.isEmpty()) {
@@ -79,7 +79,7 @@ final class TalosFrameBuilder implements BossBody, BossRemains {
             }
         }
         float heat = 1f - (float) Math.min(COOL_STEPS, (int) (since / COOL_STEP_TICKS)) / COOL_STEPS;
-        draws.add(new TalosDraw(x, footY, STATUE_CELLS * cell, facing, Math.min(1f, share / KNELT), Math.min(1f, share / KNELT),
+        draws.add(new TalosDraw(x, footY, STATUE_CELLS * cell, facing, Math.min(1f, share / KNELT),
                 1f - Math.clamp((share - KNELT) / (DRAINED - KNELT), 0f, 1f), heat));
         return draws;
     }
@@ -92,7 +92,7 @@ final class TalosFrameBuilder implements BossBody, BossRemains {
         if (left.broke().isPresent()) {
             draws.add(shell(x, y, left.broke().get(), 1f, cell));
         }
-        draws.add(new TalosDraw(x, y, STATUE_CELLS * cell, (float) left.facingRadians(), 1f, 1f, 0f, 0f));
+        draws.add(new TalosDraw(x, y, STATUE_CELLS * cell, (float) left.facingRadians(), 1f, 0f, 0f));
         return draws;
     }
 

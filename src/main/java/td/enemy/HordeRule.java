@@ -10,10 +10,10 @@ import java.util.Optional;
 
 /**
  * Brings forth, while its mob stands at its {@link StandRule}'s stand, the next of its {@code waves} every
- * {@code everyTicks}, the first the tick after it stands and the last again once past the end; the count waits while its
- * mob winds up a turn of time. As the stand ends, a tick on, the wave then due pours out once more, on the lanes as they
- * run then. It comes with the stand, not as a cast, so nothing that holds or silences its mob stops it. Each wave is shared out evenly over every lane that runs
- * through the place it stands, each part born where that lane passes, walking on with it; they pay nothing.
+ * {@code everyTicks}, the first the tick after it stands and the last again once past the end. As the stand ends, a tick
+ * on, the wave then due pours out once more, on the lanes as they run then. It comes with the stand, not as a cast, so
+ * nothing that holds or silences its mob stops it. Each wave is shared out evenly over every lane that runs through the
+ * place it stands, each part born where that lane passes, walking on with it; they pay nothing.
  *
  * @param waves each wave's squads, the first first
  */

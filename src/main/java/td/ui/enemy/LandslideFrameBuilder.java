@@ -34,8 +34,6 @@ final class LandslideFrameBuilder implements BossBody {
     private static final float[] LAND_CELLS = {4f, 3f, 2.2f, 1.6f};
     private static final float[] LAND_HIGH = {1.2f, 0.85f, 0.72f, 0.62f};
     private static final float[] BURST_CELLS = {5f, 1.9f, 1.4f, 1f};
-    /** How many rocks come down over the board as the whole breaks. */
-    private static final int ROCKS = 30;
     private static final float COMES_UP_CELLS = 3f;
     private static final float SWELLS = 0.35f;
     /** How far round it, in cells, it raises the land as it comes to its end, and for how long after. */
@@ -84,7 +82,7 @@ final class LandslideFrameBuilder implements BossBody {
 
     @Override
     public List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {
-        return fight.mob() == carrier(fight) ? List.of(land(fight)) : List.of();
+        return isFirstStanding(fight) ? List.of(land(fight)) : List.of();
     }
 
     @Override
@@ -112,11 +110,11 @@ final class LandslideFrameBuilder implements BossBody {
     }
 
     @Override
-    public List<BossDraw> fallen(BossFight fight, float x, float footY) {
+    public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         DefinedEnemyMob mob = fight.mob();
         List<BossDraw> draws = new ArrayList<>();
-        DefinedEnemyMob carrier = carrier(fight);
-        if (carrier == null && mob.appearance().fight().bodies().getLast() == mob) {
+        boolean isOver = !anyStands(fight);
+        if (isOver && mob.appearance().fight().bodies().getLast() == mob) {
             draws.add(land(fight));
         }
         this.addLink(draws, fight, x, footY);
@@ -129,34 +127,33 @@ final class LandslideFrameBuilder implements BossBody {
         draws.add(new LandslideDraw(Piece.CAIRN, x, footY, CAIRN_CELLS * cell, 0.0, set, seed(mob)));
         List<DefinedEnemyMob> dead = cairns(fight);
         if (dead.getLast() == mob) {
-            float seconds = (fight.gameTime() + fight.into()) / TickRate.TICKS_PER_SECOND;
             List<Vec2> lamps = positions(dead);
             draws.add(new LandslideLampsDraw(lamps, Math.max(0f, set * 2f - 1f), seconds));
-            if (carrier == null && !mob.appearance().fight().goesOn()) {
-                this.addEnd(draws, fight, x, footY, lamps);
+            if (isOver && !mob.appearance().fight().goesOn()) {
+                this.addEnd(draws, fight, x, footY, lamps, seconds);
             }
         }
         return draws;
     }
 
     /** What its last body leaves over the whole board: the mountain flying apart, a wood, and the lamps gone up to be stars. */
-    private void addEnd(List<BossDraw> draws, BossFight fight, float x, float footY, List<Vec2> lamps) {
+    private void addEnd(List<BossDraw> draws, BossFight fight, float x, float footY, List<Vec2> lamps, float seconds) {
         BoardGeometry board = fight.mob().appearance().board();
         float cell = fight.mob().cellSize();
-        float seconds = SplitBodies.secondsSinceFall(fight.mob(), fight.gameTime(), fight.into());
-        if (seconds < MOUNTAIN_BURSTS_SECONDS) {
-            draws.add(mountain(fight, x, footY, 1f, seconds / MOUNTAIN_BURSTS_SECONDS));
+        float since = SplitBodies.secondsSinceFall(fight.mob(), fight.gameTime(), fight.into());
+        if (since < MOUNTAIN_BURSTS_SECONDS) {
+            draws.add(mountain(fight, x, footY, 1f, since / MOUNTAIN_BURSTS_SECONDS));
         }
-        if (seconds < BURST_SECONDS) {
-            draws.add(new LandslideDraw(Piece.DUST, x, footY, BURST_CELLS[0] * cell * DUST_REACH, 0.0, Math.min(1f, seconds / DUST_SECONDS), seed(fight.mob())));
-            draws.add(new LandslideDraw(Piece.BURST, x, footY, BURST_CELLS[0] * cell, 0.0, seconds / BURST_SECONDS, seed(fight.mob())));
+        if (since < BURST_SECONDS) {
+            draws.add(new LandslideDraw(Piece.DUST, x, footY, BURST_CELLS[0] * cell * DUST_REACH, 0.0, Math.min(1f, since / DUST_SECONDS), seed(fight.mob())));
+            draws.add(new LandslideDraw(Piece.BURST, x, footY, BURST_CELLS[0] * cell, 0.0, since / BURST_SECONDS, seed(fight.mob())));
         }
-        if (seconds < WOOD_SECONDS) {
-            draws.add(new LandslideForestDraw(x, footY, board.pixelWidth(), board.pixelHeight(), seconds,
-                    Math.min(1f, (WOOD_SECONDS - seconds) / WOOD_GOES_SECONDS)));
+        if (since < WOOD_SECONDS) {
+            draws.add(new LandslideForestDraw(x, footY, board.pixelWidth(), board.pixelHeight(), since,
+                    Math.min(1f, (WOOD_SECONDS - since) / WOOD_GOES_SECONDS)));
         }
-        if (seconds < STARS_SECONDS) {
-            draws.add(new LandslideStarsDraw(lamps, board.pixelWidth(), board.pixelHeight(), seconds / STARS_SECONDS, seconds));
+        if (since < STARS_SECONDS) {
+            draws.add(new LandslideStarsDraw(lamps, board.pixelWidth(), board.pixelHeight(), since / STARS_SECONDS, seconds));
         }
     }
 
@@ -246,19 +243,32 @@ final class LandslideFrameBuilder implements BossBody {
         float share = seconds / ROCKS_SECONDS;
         float left = 1f - (float) Easing.inOut(0.8, 1, seconds / ROCKS_LIE_SECONDS);
         for (int air = share < 1f ? 1 : 0; air >= 0; air--) {
-            draws.add(new LandslideRocksDraw(air == 1, board.pixelWidth(), board.pixelHeight(), x, footY, ROCKS, share, left,
+            draws.add(new LandslideRocksDraw(air == 1, board.pixelWidth(), board.pixelHeight(), x, footY, share, left,
                     seed(mob)));
         }
     }
 
-    /** The first of the fight's bodies that stands; {@code null} once none does. */
-    private static DefinedEnemyMob carrier(BossFight fight) {
+    /** Whether it is the first of its fight's bodies that stands, the one the land is drawn with. */
+    private static boolean isFirstStanding(BossFight fight) {
         for (DefinedEnemyMob body : fight.mob().appearance().fight().bodies()) {
-            if (SplitBodies.isParting(body, fight.gameTime()) || isSeen(body)) {
-                return body;
+            if (stands(body, fight)) {
+                return body == fight.mob();
             }
         }
-        return null;
+        return false;
+    }
+
+    private static boolean anyStands(BossFight fight) {
+        for (DefinedEnemyMob body : fight.mob().appearance().fight().bodies()) {
+            if (stands(body, fight)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean stands(DefinedEnemyMob body, BossFight fight) {
+        return SplitBodies.isParting(body, fight.gameTime()) || isSeen(body);
     }
 
     private static boolean isSeen(DefinedEnemyMob body) {

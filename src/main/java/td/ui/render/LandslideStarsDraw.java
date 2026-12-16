@@ -11,6 +11,11 @@ import java.util.List;
  * @param share from 0 as they rise to 1 as they have faded
  */
 public record LandslideStarsDraw(List<Vec2> lamps, float width, float height, float share, float seconds) implements LandslideBossDraw {
+
+    public LandslideStarsDraw {
+        lamps = List.copyOf(lamps);
+    }
+
     @Override
     public DrawHeight drawHeight() {
         return DrawHeight.HIGH_AIR;

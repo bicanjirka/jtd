@@ -1,7 +1,6 @@
 package td.enemy;
 
 import org.junit.jupiter.api.Test;
-import td.damage.Damage;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.world.GameWorld;
@@ -38,21 +37,5 @@ class BossRulesTest {
 
         assertThat(boss.getX()).isEqualTo(before);
         assertThat(soldier.getX()).isNotEqualTo(before);
-    }
-
-    @Test
-    void aRewindPassesOverABossAndHealsAnotherBesideIt() {
-        DefinedEnemyMob boss = this.bossBeside(new RewindAction(CAST / 2, new RadiusTarget(2.5f)));
-        DefinedEnemyMob soldier = this.soldierBeside();
-        EnemyFixtures.tickEnemies(this.world, 1, CAST / 2);
-        boss.doDamage(Damage.physical(boss.getHealth() / 2));
-        soldier.doDamage(Damage.physical(soldier.getHealth() / 2));
-        int wounded = boss.getHealth();
-        int soldierWounded = soldier.getHealth();
-
-        EnemyFixtures.tickEnemies(this.world, CAST / 2 + 1, CAST);
-
-        assertThat(boss.getHealth()).isEqualTo(wounded);
-        assertThat(soldier.getHealth()).isGreaterThan(soldierWounded);
     }
 }

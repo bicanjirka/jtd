@@ -6,6 +6,7 @@ import td.term.Side;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -20,14 +21,18 @@ public record ShieldedImmunityTrait(TraitTerm term, Set<EffectKind> kinds) imple
 
     /** Neither slowed nor stopped while its shield holds. */
     public static ShieldedImmunityTrait unstoppable() {
-        return new ShieldedImmunityTrait(TraitTerm.UNSTOPPABLE, Set.of(EffectKind.CHILL, EffectKind.FREEZE,
-                EffectKind.DAZED, EffectKind.ANCHORED, EffectKind.DRAGGED, EffectKind.TARRED));
+        return new ShieldedImmunityTrait(TraitTerm.UNSTOPPABLE,
+                debuffs(kind -> kind.slowsEnemy() || kind.stopsEnemy()));
     }
 
     /** No debuff and no hex takes hold while its shield does. */
     public static ShieldedImmunityTrait consecrated() {
-        return new ShieldedImmunityTrait(TraitTerm.CONSECRATED, Arrays.stream(EffectKind.values())
-                .filter(kind -> kind.side() == Side.DEBUFF).collect(Collectors.toUnmodifiableSet()));
+        return new ShieldedImmunityTrait(TraitTerm.CONSECRATED, debuffs(_ -> true));
+    }
+
+    private static Set<EffectKind> debuffs(Predicate<EffectKind> kept) {
+        return Arrays.stream(EffectKind.values()).filter(kind -> kind.side() == Side.DEBUFF).filter(kept)
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     @Override

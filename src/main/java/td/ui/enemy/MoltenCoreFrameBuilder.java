@@ -91,7 +91,7 @@ final class MoltenCoreFrameBuilder implements BossBody {
     }
 
     @Override
-    public List<BossDraw> fallen(BossFight fight, float x, float footY) {
+    public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         List<BossDraw> draws = new ArrayList<>(this.shell(fight, false));
         DefinedEnemyMob mob = fight.mob();
         OptionalInt died = mob.moments().ticksSince(Moment.DEATH, fight.gameTime());

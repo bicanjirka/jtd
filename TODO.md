@@ -23,6 +23,10 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **Casts that shorten with rank**: a Boss winds up faster than a Grunt. Idea only.
 - **The host's eyes** (`docs/features/FEATURE-champion-rank-and-type-bosses.md`, "The board's mood"): the eyes of the
   host whose hood the dark of a boss's phase is, waiting for how the bosses look. Idea only.
+- **An outline on a hidden enemy**: while another body or a tower covers most of an enemy, its outline shows through, so
+  the player still sees that it is there and can count a tight formation (the Knights under the Grandmaster's cloak). It
+  has to look unlike the rim a boon gives, stay quiet in an ordinary crowd, and never show an enemy that is invisible.
+  Idea only.
 - **Call-to-arms banner**: wherever an enemy will call reinforcements (a Relay, a Knight boss, a Keeper), a banner on
   the board, clickable for what will come and when, with a bar to the next call and a count of the calls left.
   Idea only.
@@ -56,6 +60,21 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 
 The structural entries below are scheduled in `docs/quality/`, one document per module; an entry here says what
 is wrong, the document says in which order it is paid.
+
+### The game freezes in the moment it ends
+
+The tick that ends the level, won or lost, is the last one. Whatever runs on ticks stops in that frame: the fall of the
+boss whose kill won the level stands at its first moment while the light returns over it, shots hang in the air, and
+the end screen comes over a still board. What runs on the wall clock goes on, so the two drift apart. The last boss's
+kill, the moment a level builds up to, reads worst. Seen on the Vigil; every fall drawn by ticks has it.
+
+- **Where:** `GameEngine.doTick` does nothing once `outcome().isOver()`; `LoopDriver` tells the end at once, or after a
+  boss's standstill (`reportEnd`); `TowerDefense.showOutcome` puts the end screen up; a fall's progress is ticks since
+  the death (`BossFight.fallen`), the board's light is on the wall clock (`BoardDarkClock`).
+- **Approach:** a feature request of its own, after the type bosses have landed: how a won and a lost game each end,
+  from the last kill or leak to the end screen, what moves meanwhile, when the screen comes and how it looks. Keep the
+  result settled at the deciding tick: what plays on changes no life, credit, score or save. Then check the fall of
+  every boss as the kill that wins, a loss with a boss on the board, and a restart from the end screen.
 
 ### Four files still owe a Checkstyle rule
 
@@ -466,28 +485,25 @@ Its sheet lists who its packs bring, but not each pack, nor the ranks and counts
 - **Where:** `PackCallRule.says`, `AbilityText` (`MechanicAction`).
 - **Approach:** hand `says` the sentence's `Words`, so `PackCallRule` words each pack as `BirthText` words a squad.
 
-### No level sends a type boss
+### Only one level sends a type boss
 
-All thirteen type bosses are built and reachable only from the dev panel. So none of the rules that meet a round has
-been met in play: a boss with an escort, one that gets through with lives to spare, two at once.
+The Ghost's boss ends the Rift's last round. The other twelve are reachable only from the dev panel, so how they meet a
+round has not been played: one with an escort, one whose company gets through with lives to spare, two at once.
 
 - **Where:** the wave scripts of the levels under `td.level`; the feature request's "Still open"
   (`docs/features/FEATURE-champion-rank-and-type-bosses.md`).
-- **Approach:** the Ghost ends the Rift's last round and the Relay's boss goes only to levels whose defences use
-  Beacons; the owner picks the rest. Each placement gets a boss power of its own (`boss140 walker`, as
+- **Approach:** the Relay's boss goes only to levels whose defences use Beacons; the owner picks the rest. Each placement gets a boss power of its own (`boss140 walker`, as
   `docs/WAVE-SCRIPTS.md` says), and its level is played again with `PlayCheck`.
 
-### The type bosses' health is a guess
+### The type bosses' bounty, score and shares are guesses
 
-Each boss's health, bounty, score and the shares its abilities give are first guesses. Only the Yeti, the Magma and the
-Juggernaut have been played. The Skirmisher's shield for each point of agility waits for its health.
+Each boss's health at 100 is set from `BossBench` (`docs/BALANCE.md`), but its bounty, its score and the shares its
+abilities give (the Skirmisher's shield for each point of agility too) are first guesses, and most of the thirteen
+have not been played at that health.
 
-- **Where:** each type's boss step in the `td.enemy` type (`withHealthAndPrice`); `BossBench`, `BossTrial`, `BossCheck`.
-- **Approach:** the feature request's "Boss power" (2026-12-12): `BossBench` sets each boss's health at 100 to the most
-  with which the best defence it finds on the boss benchmark (the Hive's lane, 800 credits) still wins without losing
-  a life, and the owner's play sets each placement's power in its wave script. Four defences of one cost (all six
-  towers, no Obelisk, aimed, area) that do far worse than the best point at a mechanic that is wrong, not at its
-  health.
+- **Where:** each type's boss step in the `td.enemy` type (`thenBoss`, `withHealthAndPrice`).
+- **Approach:** the owner plays each where a level sends it, or from the dev panel, and sets them by hand; a placement's
+  power goes into its wave script (`BossCheck` gives its limit), never into the health at 100.
 
 ### No tool finds a boss's credit boundary
 
@@ -496,7 +512,7 @@ reads to know what the level must pay out before it. `BossCheck` reports the cre
 none.
 
 - **Where:** `BossTrial`, `BossCheck`.
-- **Approach:** the search `BossTrial.healthFor` does over the health, over the credits instead, with the boss at its own
+- **Approach:** the search `PowerLimit.of` does over the power, over the credits instead, with the boss at its own
   health.
 
 ### Affix numbers are unbalanced placeholders

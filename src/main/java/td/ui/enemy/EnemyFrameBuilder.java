@@ -79,7 +79,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     /** Read last, so every enemy's badge, runes, belt and bars stay readable over every enemy's effects. */
     private final List<EnemyOverlayDraw> markDraws = new ArrayList<>();
     private final List<EnemyOverlayDraw> badgeDraws = new ArrayList<>();
-    /** Everything above, in the order it was added, each at the foot of the enemy it belongs to. */
+    /** Everything above, in the order it was added, each at the row of the enemy it belongs to. */
     private final List<PlacedDraw> placed = new ArrayList<>();
     private final int gameTime;
     private final double interpolationAlpha;
@@ -91,8 +91,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private final AuraBreaths breaths;
     private final EggCovers covers;
     private final BoardReadouts readouts;
-    /** The foot of the enemy being visited. */
-    private float foot;
+    /** The row the enemy being visited is painted at, with all that belongs to it. */
+    private float row;
 
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha) {
         this(gameTime, interpolationAlpha, Optional.empty(), Set.of(), 0.0, new HeatSources(), AuraBreaths.none(),
@@ -343,7 +343,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private void addBoss(List<BossDraw> draws) {
         for (BossDraw draw : draws) {
             this.overlayDraws.add(draw);
-            this.placed.add(PlacedDraw.of(draw, draw.floatsBefore() ? this.foot + BEFORE_BODY : this.foot));
+            this.placed.add(PlacedDraw.of(draw, draw.floatsBefore() ? this.row + BEFORE_BODY : this.row));
         }
     }
 
@@ -353,9 +353,9 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         }
     }
 
-    /** Places {@code draw} at the foot of the enemy being visited. */
+    /** Places {@code draw} with the enemy being visited. */
     private void place(BoardDraw draw) {
-        this.placed.add(PlacedDraw.of(draw, this.foot));
+        this.placed.add(PlacedDraw.of(draw, this.row));
     }
 
     public List<EnemyDraw> build() {
@@ -376,8 +376,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     }
 
     private Void body(EnemyLook look, DefinedEnemyMob mob, float scale, Optional<SupportAura> supportAura) {
+        this.row = PlacedDraw.rowOf((float) mob.getY(), scale);
         if (mob.isDead()) {
-            this.foot = (float) mob.getY();
             int age = mob.moments().ticksSince(Moment.DEATH, this.gameTime).orElse(0);
             if (SplitBodies.isParting(mob, this.gameTime)) {
                 this.parting(look, mob, scale);
@@ -394,10 +394,9 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, (float) mob.getX(), middle, scale,
                     this.gameTime, 1f));
             if (mob.appearance().phase().isFight()) {
-                this.addBoss(new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha).fallen());
+                this.addBoss(new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha).fallen(this.animationSeconds));
             }
         } else if (mob.appearance().errand().isAway()) {
-            this.foot = (float) mob.getY();
             if (mob.appearance().phase().isFight()) {
                 this.addBoss(new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha).away(this.animationSeconds));
             }
@@ -410,11 +409,12 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     /** Adds a body that was killed and still stands as it breaks apart. */
     private void parting(EnemyLook look, DefinedEnemyMob mob, float scale) {
         float x = (float) mob.getX() + BossFrameBuilder.shake(mob, scale, this.animationSeconds);
-        EnemyStatusSpot at = EnemyStatusSpot.of(x, this.foot, scale, 1f).seenAt(this.animationSeconds, 1f);
+        float y = (float) mob.getY();
+        EnemyStatusSpot at = EnemyStatusSpot.of(x, y, scale, 1f).seenAt(this.animationSeconds, 1f);
         BossFrameBuilder boss = new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha);
-        this.addBoss(boss.under(at, this.foot));
-        this.add(this.draws, EnemyBodyFrameBuilder.drawn(look, mob, x, this.foot, mob.appearance().headingRadians(), scale, 0f, 1.0));
-        this.addBoss(boss.before(at, this.foot));
+        this.addBoss(boss.under(at, y));
+        this.add(this.draws, EnemyBodyFrameBuilder.drawn(look, mob, x, y, mob.appearance().headingRadians(), scale, 0f, 1.0));
+        this.addBoss(boss.before(at, y));
     }
 
     /** Adds what is drawn on a live enemy, back to front; a later layer never hides what an earlier one reports. */
@@ -422,7 +422,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         float x = lerp(mob.appearance().prevX(), mob.getX(), this.interpolationAlpha)
                 + BossFrameBuilder.shake(mob, scale, this.animationSeconds);
         float y = lerp(mob.appearance().prevY(), mob.getY(), this.interpolationAlpha);
-        this.foot = y;
+        this.row = PlacedDraw.rowOf(y, scale);
         Optional<Vec2> flight = BossFrameBuilder.flight(mob, x, y, this.gameTime, (float) this.interpolationAlpha);
         if (flight.isPresent()) {
             x += (float) flight.get().x();

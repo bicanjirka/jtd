@@ -6,6 +6,7 @@ import td.tower.TowerFactory;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -32,6 +33,19 @@ record BossDefence(List<BossDefence.Post> posts) {
 
         String line() {
             return this.type + " " + this.cell.x() + " " + this.cell.y() + " " + String.join(" ", this.loadout.owned());
+        }
+
+        /**
+         * The tower {@link #line} wrote, with that one of its type's {@code loadouts} that owns the nodes it names; refused
+         * when none does, since a tree changed after the line was stored.
+         */
+        static Post parse(String line, Map<TowerFactory.Type, List<Loadout>> loadouts) {
+            List<String> words = List.of(line.split(" "));
+            TowerFactory.Type type = TowerFactory.Type.valueOf(words.get(0));
+            List<String> owned = words.subList(3, words.size());
+            Loadout loadout = loadouts.getOrDefault(type, List.of()).stream().filter(one -> one.owned().equals(owned)).findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("No loadout is '" + line + "' any more: store it again"));
+            return new Post(type, new Point(Integer.parseInt(words.get(1)), Integer.parseInt(words.get(2))), loadout);
         }
     }
 

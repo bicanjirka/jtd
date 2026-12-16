@@ -45,10 +45,6 @@ final class UntouchableFrameBuilder implements BossBody {
     private static final float SCATTER_CELLS = 2.4f;
     private static final int FALL_TICKS = 2 * MomentLength.LINGER.ticks();
     private static final float FALL_CELLS = 1.25f;
-    /** The doubles fall into it, then it is cut through, by the share of its fall. */
-    private static final float JOINED = 0.15f;
-    private static final float CLEFT = 0.28f;
-    private static final double CLEAVE_ANGLE = -0.42;
 
     @Override
     public int wears(DefinedEnemyMob mob) {
@@ -76,8 +72,8 @@ final class UntouchableFrameBuilder implements BossBody {
             draws.add(board(Piece.LINE, fight, at.x(), footY, heading, 1f));
             // Its last turn cuts the towers instead.
             if (phase == 1 && BossFight.gathered(mob) >= 1f && broken < 1f) {
-                draws.add(board(Piece.CLEAVE, fight, at.x(), footY, heading + CLEAVE_ANGLE, broken));
-                draws.add(board(Piece.CLEAVE, fight, at.x(), footY, heading - CLEAVE_ANGLE, broken));
+                draws.add(board(Piece.CLEAVE, fight, at.x(), footY, heading + UntouchableFallDraw.CUT_ANGLE, broken));
+                draws.add(board(Piece.CLEAVE, fight, at.x(), footY, heading - UntouchableFallDraw.CUT_ANGLE, broken));
             }
         }
         EnemyBodyDraw itself = EnemyBodyFrameBuilder.drawn(EnemyLook.UNTOUCHABLE, mob, at.x(), footY, heading,
@@ -115,7 +111,7 @@ final class UntouchableFrameBuilder implements BossBody {
     }
 
     @Override
-    public List<BossDraw> fallen(BossFight fight, float x, float footY) {
+    public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float share = fight.fallen(FALL_TICKS);
         if (share < 0f) {
             return List.of();
@@ -126,11 +122,11 @@ final class UntouchableFrameBuilder implements BossBody {
                 mob.getBodyScale(), 0f, 1.0);
         List<BossDraw> draws = new ArrayList<>();
         draws.add(new UntouchableFallDraw(stood, FALL_CELLS * cell, share));
-        if (share < JOINED) {
-            draws.add(new UntouchableSecondsDraw(new UntouchableSeconds(fight, stood).joining(share / JOINED), true, 1f));
-        } else if (share < CLEFT) {
+        if (share < UntouchableFallDraw.JOINED) {
+            draws.add(new UntouchableSecondsDraw(new UntouchableSeconds(fight, stood).joining(share / UntouchableFallDraw.JOINED), true, 1f));
+        } else if (share < UntouchableFallDraw.CLEFT) {
             float middle = footY - stood.scale() * EnemyExtents.of(stood.look(), stood.rank()).centre();
-            draws.add(board(Piece.CLEAVE, fight, x, middle, CLEAVE_ANGLE, (share - JOINED) / (CLEFT - JOINED)));
+            draws.add(board(Piece.CLEAVE, fight, x, middle, UntouchableFallDraw.CUT_ANGLE, (share - UntouchableFallDraw.JOINED) / (UntouchableFallDraw.CLEFT - UntouchableFallDraw.JOINED)));
         }
         return draws;
     }

@@ -6,7 +6,6 @@ import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.Noise;
-import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.EnemyLook;
 import td.ui.render.LongWinterBossDraw;
@@ -67,7 +66,7 @@ final class LongWinterArt {
     private LongWinterArt() {
     }
 
-    static void paintOf(Graphics2D g2, LongWinterBossDraw draw, int scale, SceneLight light) {
+    static void paintOf(Graphics2D g2, LongWinterBossDraw draw, int scale) {
         switch (draw) {
             case WinterDraw winter -> paint(g2, winter);
             case WinterBoardDraw board -> paint(g2, board, scale);

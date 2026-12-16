@@ -6,7 +6,6 @@ import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
-import td.ui.paint.SceneLight;
 import td.ui.render.EnemyLook;
 import td.ui.render.MinotaurBossDraw;
 import td.ui.render.MinotaurChargeDraw;
@@ -36,6 +35,8 @@ final class MinotaurArt {
     /** The thread's glow and its line, as shares of a cell. */
     private static final float GLOW_WIDTH = 0.22f;
     private static final float LINE_WIDTH = 0.05f;
+    /** How bright the thread is. */
+    private static final float THREAD_SHOWS = 0.5f;
     /** As shares of a cell: the trace along the straight, the crack's glow at its first step and what each step adds. */
     private static final float TRACE_WIDTH = 0.07f;
     private static final double GLOW_FIRST = 0.34;
@@ -49,7 +50,7 @@ final class MinotaurArt {
     private MinotaurArt() {
     }
 
-    static void paintOf(Graphics2D g2, MinotaurBossDraw draw, int scale, SceneLight light) {
+    static void paintOf(Graphics2D g2, MinotaurBossDraw draw, int scale) {
         switch (draw) {
             case MinotaurThreadDraw thread -> paintThread(g2, thread, scale);
             case MinotaurHornDraw horn -> paintHorn(g2, horn);
@@ -128,44 +129,28 @@ final class MinotaurArt {
         for (int i = 1; i < line.size(); i++) {
             length += distance(line.get(i - 1), line.get(i));
         }
-        double gap = Easing.out(thread.snapped());
-        double shown = length * thread.drawn();
-        // Snapped, it whips back from its middle towards both ends.
-        double opensFrom = length * 0.5 * (1 - gap);
         Path2D.Float path = new Path2D.Float();
-        stretch(path, line, 0, Math.min(shown, gap > 0 ? opensFrom : shown));
-        if (gap > 0) {
-            stretch(path, line, length - opensFrom, shown);
-        }
-        float alpha = thread.strength() * (float) (1 - gap);
+        trace(path, line, length * thread.drawn());
         Stroke stroke = g2.getStroke();
         g2.setStroke(new BasicStroke(GLOW_WIDTH * scale, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(EnemyEffects.faded(LOOK.light(false), 0.3f * alpha));
+        g2.setColor(EnemyEffects.faded(LOOK.light(false), 0.3f * THREAD_SHOWS));
         g2.draw(path);
         g2.setStroke(new BasicStroke(BossShapes.stroke(g2, LINE_WIDTH * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(EnemyEffects.faded(LOOK.light(false), alpha));
+        g2.setColor(EnemyEffects.faded(LOOK.light(false), THREAD_SHOWS));
         g2.draw(path);
         g2.setStroke(stroke);
     }
 
-    /** Adds to {@code path} the stretch of {@code line} from {@code from} to {@code to} along it. */
-    private static void stretch(Path2D.Float path, List<Vec2> line, double from, double to) {
-        if (to <= from) {
-            return;
-        }
+    /** Lays {@code path} along {@code line}, {@code far} of the way from its first point. */
+    private static void trace(Path2D.Float path, List<Vec2> line, double far) {
         double walked = 0;
-        boolean begun = false;
-        for (int i = 1; i < line.size() && walked < to; i++) {
-            Vec2 a = line.get(i - 1);
-            Vec2 b = line.get(i);
-            double piece = distance(a, b);
-            if (walked + piece > from && piece > 0) {
-                Vec2 start = along(a, b, Math.max(0, (from - walked) / piece));
-                Vec2 end = along(a, b, Math.min(1, (to - walked) / piece));
-                if (!begun) {
-                    path.moveTo(start.x(), start.y());
-                    begun = true;
-                }
+        path.moveTo(line.getFirst().x(), line.getFirst().y());
+        for (int i = 1; i < line.size() && walked < far; i++) {
+            Vec2 from = line.get(i - 1);
+            Vec2 to = line.get(i);
+            double piece = distance(from, to);
+            if (piece > 0) {
+                Vec2 end = along(from, to, Math.min(1, (far - walked) / piece));
                 path.lineTo(end.x(), end.y());
             }
             walked += piece;

@@ -1,6 +1,10 @@
 package td.ui.render;
 
-/** A moment of the Regrowth's, {@code share} of the way through, {@code reach} board pixels round ({@code x, y}). */
+/**
+ * A moment of the Regrowth's, {@code share} of the way through, {@code reach} board pixels round ({@code x, y}).
+ *
+ * @param seed what scatters what it throws up, another for another throw
+ */
 public record RegrowthDraw(Piece piece, float x, float y, float reach, float share, int seed) implements RegrowthBossDraw {
 
     public enum Piece {

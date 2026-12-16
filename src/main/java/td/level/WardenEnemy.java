@@ -58,7 +58,7 @@ final class WardenEnemy {
                 .withStats(100f, 100f, 8f, 0f, -30f, 0f, 40f, 0f)
                 .withTraits(Stream.concat(Stream.of(HivemindTrait.onTheBoard(5f, 10), new ImmunityTrait(EffectKind.DAZED),
                                 new PhasedTrait(PhaseSpan.from(FRENZY), new RecklessTrait(TraitTerm.FRENZY, 75f, 75f, 2f))),
-                        Stream.of(EffectKind.CHILL, EffectKind.FREEZE, EffectKind.TARRED, EffectKind.DRAGGED, EffectKind.ANCHORED)
+                        Stream.concat(EffectKind.slowing().stream(), Stream.of(EffectKind.FREEZE))
                                 .map(kind -> (Trait) new PhasedTrait(PhaseSpan.from(FRENZY), new ImmunityTrait(kind)))).toList())
                 .withMechanics(List.of(SEAL, new AttendRule("wardenNurse", new RetinuePlaces.File(1.0f, 0.45f))))
                 .withAbilities(List.of(

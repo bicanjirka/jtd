@@ -67,7 +67,7 @@ final class WardenArt {
         }
     }
 
-    /** The cells of the two rings round the middle one, ordered clockwise from straight up. */
+    /** The cells of the rings round the middle one, ordered clockwise from straight up. */
     private static double[][] ring() {
         return IntStream.rangeClosed(-2, 2).boxed()
                 .flatMap(q -> IntStream.rangeClosed(-2, 2).mapToObj(r -> new int[] {q, r}))
@@ -128,8 +128,8 @@ final class WardenArt {
     }
 
     /**
-     * A cord sagging from the Nurse to the shell with its beads running down it to her; a cut one gone dark, its free end
-     * whipping back towards the Nurse.
+     * A cord sagging from the feeder to the shell with its beads running down it to her; a cut one gone dark, its free end
+     * whipping back towards the feeder.
      */
     private static void paintCord(Graphics2D g2, WardenCordDraw cord, int scale) {
         double dx = cord.toX() - cord.fromX();
@@ -204,7 +204,7 @@ final class WardenArt {
     }
 
     /**
-     * A tapering streak of wax from the tail to the flying Nurse, its brighter core shorter, and two wing blades over its
+     * A tapering streak of wax from the tail to the flying attendant, its brighter core shorter, and two wing blades over its
      * back, beating as it goes.
      */
     private static void paintFlight(Graphics2D g2, WardenFlightDraw flight) {

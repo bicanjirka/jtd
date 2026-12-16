@@ -84,13 +84,7 @@ final class PowerBench {
     }
 
     private static LevelDefinition rebuilt(LevelDefinition level, List<RoundDefinition> rounds) {
-        return LevelDefinition.of(level.name(), level.width(), level.height(), level.paths(), rounds)
-                .withCustomEnemies(level.customEnemies())
-                .withCustomRankedEnemies(level.customRankedEnemies())
-                .withCardColor(level.cardColor())
-                .withGround(level.ground())
-                .withStartingCredits(0)
-                .withStartingLives(UNLIMITED_LIVES);
+        return level.withRounds(rounds).withStartingCredits(0).withStartingLives(UNLIMITED_LIVES);
     }
 
     /** Lets {@code level}'s first round walk through with nothing in its way. */

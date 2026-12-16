@@ -89,7 +89,7 @@ final class LastLapFrameBuilder implements BossBody {
     }
 
     @Override
-    public List<BossDraw> fallen(BossFight fight, float x, float footY) {
+    public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float share = fight.fallen(FALL_TICKS);
         Optional<ArcLengthPath> course = fight.mob().appearance().course();
         return share < 0f || course.isEmpty() ? List.of() : fallen(fight, course.get(), share, x, footY);
@@ -119,15 +119,15 @@ final class LastLapFrameBuilder implements BossBody {
 
     /** The whole of its line; as it breaks into a phase, the line catches from the entrance on. */
     private static void addLine(List<BossDraw> draws, BossFight fight) {
+        Optional<ArcLengthPath> course = fight.mob().appearance().course();
+        double lap = course.isPresent() ? lapOf(course.get(), fight.mob().appearance().piece()) : 0.0;
         double caught = Easing.inOut(fight.turned());
         int heat = heat(fight);
         if (heat == 0 || caught >= 1) {
-            add(draws, line(fight, 0, Double.MAX_VALUE), heat, true);
+            add(draws, line(fight, 0, lap), heat, true);
             return;
         }
-        Optional<ArcLengthPath> course = fight.mob().appearance().course();
-        double lap = course.isPresent() ? lapOf(course.get(), 0) : 0.0;
-        add(draws, line(fight, caught * lap, Double.MAX_VALUE), heat - 1, true);
+        add(draws, line(fight, caught * lap, lap), heat - 1, true);
         add(draws, line(fight, 0, caught * lap), heat, true);
         add(draws, line(fight, caught * lap - fight.mob().cellSize(), caught * lap), heat + 1, false);
     }
@@ -248,7 +248,7 @@ final class LastLapFrameBuilder implements BossBody {
     }
 
     private static void addLost(List<BossDraw> draws, BossFight fight, ArcLengthPath course) {
-        addBurst(draws, Piece.LOST, fight, Moment.SHADOW_LOST, shadowAt(fight, course, Double.MAX_VALUE, 0));
+        addBurst(draws, Piece.LOST, fight, Moment.SHADOW_LOST, shadowAt(fight, course, lapOf(course, fight.mob().appearance().piece()), 0));
     }
 
     private static void addBurst(List<BossDraw> draws, Piece piece, BossFight fight, Moment moment, EnemyBodyDraw body) {

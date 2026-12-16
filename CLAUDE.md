@@ -10,7 +10,7 @@ maps the packages.
 
 ```bash
 mvn verify                # Spotless + Checkstyle + tests + the skills' Java tools compile - run before every commit
-mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness   # performance budget; add -Dexec.args=zones for the ground-zone loadout, `beacons` for Beacons among the towers they light (every Beacon with every node), `hexes` for Hexers casting every hex among towers that burn and shoot, `only=<TYPE>` for one tower type with every node, `boss=<id>` for one boss's round on the first built-in level that sends it, among one of every tower (an enemy id, e.g. `keeperOfHours`; a boss no level sends comes alone, as the dev panel's `boss <id>`), `nukes` for Mortars that fuse Nukes, `numbers=auto` or `numbers=all` to load it with damage numbers, --shares to time the paint by family against its shares, --gate-shares to also fail on a family over its share, --jfr to profile it (target/perf.jfr; top CPU and allocation per phase)
+mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness   # performance budget; loadouts (zones, beacons, hexes, nukes, only=<TYPE>, boss=<id>) and flags (--shares, --gate-shares, --jfr, numbers=, observe=) go in -Dexec.args, listed in docs/TOOLING.md
 mvn test-compile pitest:mutationCoverage -Dpit.targetClasses='td.tower.*' -Dpit.targetTests='td.tower.*'   # mutation testing on demand, never in verify: narrow both to the package you changed; report in target/pit-reports/index.html
 python .claude/skills/dead-code-sweep/sweep.py   # production code only tests call, on demand after `mvn -q test-compile`; kept.txt holds what stays
 ```
@@ -134,8 +134,8 @@ frame build reads them.
   fresh copy.
 - Never an unchecked exception as control flow (a `NumberFormatException` around a parse is
   fine). Log or rethrow; never swallow.
-  Unloadable content throws `GameStartupException`, which only `Main` catches, except the dev
-  panel's wave-script check, whose input is typed.
+  Unloadable content throws `GameStartupException`, which only `Main` catches, except two tools that probe content on
+  purpose: the dev panel's wave-script check and `BossMechanicWeigher`, which loads a fight with one part taken away.
 
 ## Tests
 

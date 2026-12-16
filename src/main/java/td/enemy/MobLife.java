@@ -216,7 +216,7 @@ final class MobLife {
         this.ticksLived++;
         this.ticksSinceLastHit = Math.min(this.ticksSinceLastHit, Integer.MAX_VALUE - 1) + 1;
         this.ticksOnBoard += nowOnBoard ? 1 : 0;
-        if (this.ticksLived % MobHealth.SAMPLE_TICKS == 0) {
+        if (this.ticksLived % TickSamples.EVERY_TICKS == 0) {
             this.health.record();
             return true;
         }

@@ -92,6 +92,27 @@ public final class Lane {
         return this.course;
     }
 
+    /**
+     * A straight cut across part of a lane.
+     *
+     * @param course the lane with the cut in place of what it skips
+     * @param near   where the cut begins, in board pixels
+     * @param step   how long it is
+     */
+    public record Cut(ArcLengthPath course, Vec2 near, double step) {
+    }
+
+    /**
+     * The path as it runs now with a straight line in place of what lies between {@code from} and {@code to} along it;
+     * empty unless that is a part of it that takes in neither end.
+     */
+    public Optional<Cut> cut(double from, double to) {
+        return this.course.filter(whole -> 0 < from && from < to && to < whole.totalLength()).flatMap(whole -> {
+            Shortcut across = Shortcut.along(whole, 0, from, to);
+            return ArcLengthPath.of(cut(whole, List.of(across))).map(course -> new Cut(course, across.near(), across.step()));
+        });
+    }
+
     /** Each that a wall bars or barred, by its wall's number. */
     public List<Shortcut> shortcuts() {
         return this.shortcuts;

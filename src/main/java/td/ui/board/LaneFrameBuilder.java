@@ -32,7 +32,7 @@ final class LaneFrameBuilder {
         int scale = level.board().scale();
         SignalLaneFrameBuilder signals = new SignalLaneFrameBuilder(this.sketch, enemies, gameTime, interpolationAlpha);
         return new Lanes(signals.lit(PathMarkerFrameBuilder.build(this.sketch, scale, animationSeconds)),
-                placed(signals.signals(), RemainsFrameBuilder.build(level, enemies, sent, this.sketch.atLaneEnds())),
+                placed(signals.signals(), RemainsFrameBuilder.build(this.sketch.remains(), enemies, sent)),
                 new GroundPlanDraw(this.sketch.walls(), this.sketch.signs(sent),
                         WallFrameBuilder.build(this.sketch, enemies, gameTime, interpolationAlpha, animationSeconds)));
     }

@@ -1,6 +1,7 @@
 package td.ui.enemy;
 
 import td.enemy.DefinedEnemyMob;
+import td.enemy.HivemindTrait;
 import td.enemy.MobSeal;
 
 import java.util.Optional;
@@ -53,7 +54,9 @@ record WardenPoses(Form form, int marks) {
 
     /** Her plates are the ward her pack lends her made visible: as many of those her back holds as it is full. */
     private static int plates(DefinedEnemyMob mob) {
-        return (int) Math.ceil(mob.stats().packShare() * (PLATES - 1));
+        Optional<HivemindTrait> pack = mob.definition().trait(HivemindTrait.class);
+        float lent = pack.isPresent() ? pack.get().shareOf(mob.stats()) : 0f;
+        return (int) Math.ceil(lent * (PLATES - 1));
     }
 
     /** A crack for the first damage the shell takes, and one more each step of it lost. */

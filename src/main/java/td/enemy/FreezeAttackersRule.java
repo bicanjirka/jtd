@@ -14,7 +14,7 @@ public record FreezeAttackersRule(int ticks) implements CastMechanic {
 
     @Override
     public MobMechanic begin(EnemyDefinition definition, LoadedLevel level, int pathIndex) {
-        return new MobGrudge(true);
+        return MobGrudge.settledAsItCasts();
     }
 
     @Override

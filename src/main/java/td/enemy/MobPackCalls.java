@@ -11,7 +11,7 @@ import java.util.Optional;
 
 /** Which of its {@link PackCallRule packs} one mob calls next, and where and when it called the last. */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class MobPackCalls implements SquadLane {
+public final class MobPackCalls implements MobMechanic {
 
     private final PackCallRule rule;
     private final int ownLane;
@@ -33,12 +33,6 @@ public final class MobPackCalls implements SquadLane {
     public record PackCall(int lane, Vec2 at, int tick) {
     }
 
-    /** The lane of the pack it calls or called last; its own before it has. */
-    @Override
-    public int squadLane() {
-        return this.last.map(PackCall::lane).orElse(this.ownLane);
-    }
-
     /** The last pack it called, if it has. */
     public Optional<PackCall> last() {
         return this.last;
@@ -53,7 +47,7 @@ public final class MobPackCalls implements SquadLane {
         this.last = Optional.of(new PackCall(lane, at, cast.gameTime()));
         List<SquadAction> pack = this.rule.packs().get(this.called % this.rule.packs().size());
         this.called++;
-        pack.forEach(cast::bringForth);
+        pack.forEach(squad -> MobBirths.squad(cast.caster(), squad, SquadPlace.along(lane, 0), world));
     }
 
     /** Half a cell past where {@code course} first comes onto {@code board}, or its end if it never does. */

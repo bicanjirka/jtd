@@ -9,6 +9,10 @@ import java.util.List;
  */
 public record UntouchableScoresDraw(List<Score> scores, boolean last, float alpha) implements UntouchableBossDraw {
 
+    public UntouchableScoresDraw {
+        scores = List.copyOf(scores);
+    }
+
     /**
      * One cut, through ({@code x, y}) at {@code angle}.
      *

@@ -46,11 +46,6 @@ public record CrossingStopRule(Stops stops, int emptiedIn, Plating plating, floa
             squads = List.copyOf(squads);
         }
 
-        /** Stops that bring no squad. */
-        public Stops(int first, int standTicks) {
-            this(first, standTicks, List.of());
-        }
-
         /** What the stop at crossing {@code station} brings; empty for one before the first stop or past the plan. */
         public Optional<StopSquad> planAt(int station) {
             int stop = station - this.first;

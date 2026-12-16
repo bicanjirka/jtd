@@ -133,7 +133,7 @@ final class BeaconEffectFrameBuilder {
                 this.frame.addAt(new LitEnemyDraw((float) enemy.getX(), (float) enemy.getY(), this.scale,
                         light * light * (3f - 2f * light), (float) this.animationSeconds, index * LIT_ENEMY_PHASE, fringe,
                         this.litDrawn.size() > LIT_ENEMY_DETAIL_LIMIT),
-                        EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha).y());
+                        EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha).row());
             }
             index++;
         }

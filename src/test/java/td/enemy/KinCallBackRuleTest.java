@@ -17,6 +17,7 @@ import td.world.GameWorld;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -83,6 +84,21 @@ class KinCallBackRuleTest {
     }
 
     @Test
+    void aKinCalledBackThatFallsAgainIsNotCalledBackASecondTime() {
+        this.lay(FIRST);
+        DefinedEnemyMob survivor = this.survivor(Phases.none(), new KinCallBackRule("kin", "kin"));
+        this.killAt(this.kin(), 600);
+        this.clock.tick(BOND_TICKS);
+        DefinedEnemyMob risen = this.bodies("kin").filter(body -> !body.isDead()).findFirst().orElseThrow();
+
+        this.killAt(risen, 600);
+        this.clock.tick(3 * BOND_TICKS);
+
+        assertThat(this.bodies("kin").filter(body -> !body.isDead())).isEmpty();
+        assertThat(survivor.life().called().called()).isEqualTo(1);
+    }
+
+    @Test
     void ofTwoCrossingsAsNearTheOneBehindIsTaken() {
         assertThat(MobKinCallBack.nearest(List.of(200.0, 700.0), 450)).isEqualTo(200);
         assertThat(MobKinCallBack.nearest(List.of(200.0, 700.0), 460)).isEqualTo(700);
@@ -110,12 +126,17 @@ class KinCallBackRuleTest {
     private void lay(Path... lanes) {
         this.world.installLevel(LevelFixtures.lanes(10, lanes));
         this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("reborn"));
+        this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("kin"));
     }
 
     private DefinedEnemyMob survivor(Phases phases) {
+        return this.survivor(phases, RULE);
+    }
+
+    private DefinedEnemyMob survivor(Phases phases, KinCallBackRule rule) {
         EnemyDefinition definition = EnemyFixtures.simpleDefinition("survivor")
-                .withAbilities(List.of(new Ability(AbilityTerm.BOND, new KinFallenTrigger("kin", BOND_TICKS), new MechanicAction(RULE))))
-                .withMechanics(List.of(RULE))
+                .withAbilities(List.of(new Ability(AbilityTerm.BOND, new KinFallenTrigger("kin", BOND_TICKS), new MechanicAction(rule))))
+                .withMechanics(List.of(rule))
                 .withPhases(phases);
         int lane = this.world.level().pathCount() - 1;
         DefinedEnemyMob survivor = new DefinedEnemyMob(definition, this.world,
@@ -137,14 +158,17 @@ class KinCallBackRuleTest {
     }
 
     private long rebornCount() {
-        return Arrays.stream(this.world.enemies().getEnemies()).map(mob -> mob.accept(body -> body))
-                .filter(body -> body.definition().id().equals("reborn")).count();
+        return this.bodies("reborn").count();
+    }
+
+    private Stream<DefinedEnemyMob> bodies(String id) {
+        return Arrays.stream(this.world.enemies().getEnemies()).map(mob -> mob.accept(EnemyMobVisitor.AS_DEFINED))
+                .filter(body -> body.definition().id().equals(id));
     }
 
     /** How far from {@code place} the reborn stands, the tick it is called back. */
     private double rebornOffFrom(Vec2 place) {
-        return Arrays.stream(this.world.enemies().getEnemies()).map(mob -> mob.accept(body -> body))
-                .filter(body -> body.definition().id().equals("reborn")).findFirst()
+        return this.bodies("reborn").findFirst()
                 .map(body -> Math.hypot(body.getX() - place.x(), body.getY() - place.y())).orElseThrow();
     }
 }

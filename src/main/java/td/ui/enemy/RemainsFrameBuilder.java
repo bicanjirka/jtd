@@ -37,12 +37,41 @@ public final class RemainsFrameBuilder {
     private RemainsFrameBuilder() {
     }
 
+    /** What a level's bosses left or will leave on it. */
+    public record OnLevel(List<LeftWhereItFell> whereTheyFell, List<LeftAtLaneEnd> atLaneEnds) {
+    }
+
+    /** What the boss of id {@code by} left where it fell, laid once its body is gone from the board. */
+    public record LeftWhereItFell(String by, List<PlacedDraw> placed) {
+    }
+
     /** What a boss leaves where its lane ends, laid once the round after {@code round}, its own, is sent. */
     public record LeftAtLaneEnd(int round, List<PlacedDraw> placed) {
     }
 
-    /** What {@code level}'s bosses leave where their lanes end, round by round: it follows from its script alone, so it is worked out once a level. */
-    public static List<LeftAtLaneEnd> atLaneEnds(LoadedLevel level) {
+    /** What {@code level} keeps of its bosses and what its script has them leave: neither changes while it is the same level. */
+    public static OnLevel of(LoadedLevel level) {
+        return new OnLevel(whereTheyFell(level), atLaneEnds(level));
+    }
+
+    private static List<LeftWhereItFell> whereTheyFell(LoadedLevel level) {
+        List<LeftWhereItFell> left = new ArrayList<>();
+        float cell = level.board().scale();
+        for (PathRuntime path : level.paths()) {
+            Lane lane = path.lane();
+            for (Breach breach : lane.breaches()) {
+                Optional<BossRemains> remains = remainsOf(level, breach.by());
+                if (remains.isPresent()) {
+                    Vec2 at = new Vec2(breach.at().x() * cell, breach.at().y() * cell);
+                    left.add(new LeftWhereItFell(breach.by(), placed(remains.get(),
+                            new BossRemains.Left(at, breach.facingRadians(), Optional.of(lane.shortcuts().get(breach.wall()))), cell)));
+                }
+            }
+        }
+        return List.copyOf(left);
+    }
+
+    private static List<LeftAtLaneEnd> atLaneEnds(LoadedLevel level) {
         List<LeftAtLaneEnd> left = new ArrayList<>();
         float cell = level.board().scale();
         for (int round = 0; round < level.waveCount(); round++) {
@@ -57,33 +86,32 @@ public final class RemainsFrameBuilder {
     }
 
     /**
-     * What lies on {@code level} with {@code enemies} listed and {@code sent} rounds sent, of what its bosses left where
-     * they fell and {@code atLaneEnds}: none of a boss whose body is still listed among them.
+     * What lies on the board of {@code remains} with {@code enemies} listed and {@code sent} rounds sent: none of a boss
+     * whose body is still listed among them.
      */
-    public static List<PlacedDraw> build(LoadedLevel level, EnemyMob[] enemies, int sent, List<LeftAtLaneEnd> atLaneEnds) {
-        List<PlacedDraw> placed = List.of();
-        float cell = level.board().scale();
-        for (PathRuntime path : level.paths()) {
-            Lane lane = path.lane();
-            for (Breach breach : lane.breaches()) {
-                Optional<BossRemains> remains = remainsOf(level, breach.by());
-                if (remains.isPresent() && !isListed(breach.by(), enemies)) {
-                    Vec2 at = new Vec2(breach.at().x() * cell, breach.at().y() * cell);
-                    BossRemains.Left left = new BossRemains.Left(at, breach.facingRadians(), Optional.of(lane.shortcuts().get(breach.wall())));
-                    placed = placed.isEmpty() ? new ArrayList<>() : placed;
-                    for (BossDraw draw : remains.get().remains(left, cell)) {
-                        placed.add(PlacedDraw.of(draw, (float) at.y()));
-                    }
-                }
+    public static List<PlacedDraw> build(OnLevel remains, EnemyMob[] enemies, int sent) {
+        List<PlacedDraw> placed = new ArrayList<>();
+        for (LeftWhereItFell left : remains.whereTheyFell()) {
+            if (!isListed(left.by(), enemies)) {
+                placed.addAll(left.placed());
             }
         }
-        for (LeftAtLaneEnd left : atLaneEnds) {
+        for (LeftAtLaneEnd left : remains.atLaneEnds()) {
             if (left.round() + 1 < sent) {
-                placed = placed.isEmpty() ? new ArrayList<>() : placed;
                 placed.addAll(left.placed());
             }
         }
         return placed;
+    }
+
+    private static List<PlacedDraw> placed(BossRemains remains, BossRemains.Left left, float cell) {
+        List<PlacedDraw> placed = new ArrayList<>();
+        // It lies on a lane, and as large as a body a cell in radius it still covers who walks by on its row.
+        float row = PlacedDraw.rowOf((float) left.at().y(), cell);
+        for (BossDraw draw : remains.remains(left, cell)) {
+            placed.add(PlacedDraw.of(draw, row));
+        }
+        return List.copyOf(placed);
     }
 
     /** What the boss {@code wave} sends down {@code path} leaves where it ends, if it leaves any there. */
@@ -97,9 +125,7 @@ public final class RemainsFrameBuilder {
             BossRemains remains = AT_LANE_END.get(EnemyFrameBuilder.lookFor(definition.archetype()));
             if (remains != null && wave.rankFor(definition) == Rank.BOSS) {
                 PathPose end = course.get().poseAt(course.get().totalLength());
-                for (BossDraw draw : remains.remains(new BossRemains.Left(end.position(), end.facingRadians(), Optional.empty()), cell)) {
-                    placed.add(PlacedDraw.of(draw, (float) end.position().y()));
-                }
+                placed.addAll(placed(remains, new BossRemains.Left(end.position(), end.facingRadians(), Optional.empty()), cell));
             }
         }
         return List.copyOf(placed);

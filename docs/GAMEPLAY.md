@@ -219,7 +219,7 @@ of its own:
 - **Phases:** it may fight in several. A row of dots past its health bar counts them, filled for those it has come to
   and hollow for those ahead, whatever begins them. Gold notches on its health bar mark the health at which the ones ahead begin, and
   healing undoes none; a gold lock marks one no heal takes it back past. Each phase may darken the board's ground, whose
-  light returns when the boss falls. What it does only in some of its phases it never does in another: a cast it was
+  light returns when the boss falls, or a moment after. What it does only in some of its phases it never does in another: a cast it was
   winding up as such a phase ended is lost.
 - **The standstill:** as its last phase begins the game stands still for 2.4 seconds, or once it is out of the ice if it
   is frozen then; the phases before begin while the game plays on. A fight may stand still at another phase instead, and
@@ -239,7 +239,7 @@ of its own:
 - **A stand:** a boss may wind itself forward, as a phase begins, to the next of the places marked along its lane, and
   stand there at once, free of whatever stopped it, until its next phase; until it has stood, its health stops short
   of that phase's end. What comes with the stand, a horde, comes from the tick after it stands, whatever holds or
-  silences it, waits while its boss winds up a turn of time, and as the stand ends pours out the wave then due once more.
+  silences it, and as the stand ends pours out the wave then due once more.
 - **The lanes turned over:** every lane runs from its exit to its entrance over the same ground, until the next round
   is sent, though the boss that turned them falls first. Every enemy on the board but a boss turns about where it stands and walks
   back the way it came, to leak where it came in; one within three cells of where it came in walks out there, which costs
@@ -302,7 +302,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Daze | Control | Debuff | Stops it, keeps its abilities from firing and breaks what it is casting, like Freeze; it can't dodge: its Agility counts as none unless it is lower still. |
 | Doom | Hex | Debuff | When it ends, it takes a share of all the damage it took while it lasted, as shadow damage. |
 | Blight | Hex | Debuff | It has Poison for as long as this lasts, and a slow that grows to its strongest as it ends. |
-| Backlash | Hex | Debuff | What would heal or shield it, up to the points the hex holds, strikes it as magic damage instead: its Regeneration and Rewinds as they come, a Heal or a Shield at once (a Heal it already had too); a renewed Heal strikes only what it adds. What is left of one past those points lands, a Shield thinner and a Heal shorter, and once they are spent the hex ends. Tenacity shrinks the points, not its time. |
+| Backlash | Hex | Debuff | What would heal or shield it, up to the points the hex holds, strikes it as magic damage instead: its Regeneration and Rewinds as they come, a Heal or a Shield at once, and what is left of a Heal it already had as the hex lands; a renewed Heal strikes only what it adds. What is left of one past those points lands, a Shield thinner and a Heal shorter, and once they are spent the hex ends. Tenacity shrinks the points, not its time. |
 | Silence | Control | Debuff | Its abilities don't fire and what it is casting breaks; abilities on death and auras still do. |
 | Anchor | Control | Debuff | Holds Move speed to at most 75% of its base, whatever raises it, and it comes back over its last 0.5 s. |
 | Unravel | Weakness | Debuff | Each stack: Magic resist -5, up to 20 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
@@ -401,12 +401,12 @@ burning through a freeze. Selling a tower fades out every zone it left, as a wav
 | Frost ground   | Mortar's Cryo              | Chills them, and freezes one that stays inside a while; a frozen one's wait pauses |
 | Fallout        | Mortar's Nuke              | Drains their spirit and leaves them in a Dead Zone |
 | Flare          | Mortar's Flare             | Reveals them for 3 s; it lasts until the wave is over, and a Mortar keeps only its newest three |
-| Healing ground | Mender, from Soldier       | Heals them; it lasts 5 s |
+| Healing ground | Magma, from Veteran; an Elite Raincloud; the Molten Core | Heals them; it lasts 4 to 6 s |
 | Haste ground   | Runner, from Veteran       | Hastens them (twice the speed) for a second after each pulse; it lasts until the wave is over |
 | Ward mine      | Knight, from Elite         | Armed a second after it is laid; the first enemy to step on it gets a Shield, and it is gone; it lasts 8 s |
 | Blinding field | Juggernaut, from Veteran   | Works on towers, not enemies: every tower inside misses 75% of its hits, whatever hits them again; fields never stack, the strongest counts; it lasts until the wave is over |
 | Hardening ground | Magma, from Champion     | Heals them, and gives them Spellproof while they stand on it |
-| Rain           | Raincloud                  | Heals them and puts out their Burn |
+| Rain           | Raincloud, at Champion     | Heals them and puts out every Burn and Soulfire on them |
 | Parcel         | Courier, from Champion, and Herald | Armed a second after it is dropped; the first enemy to step on it gets Sprinting, and it is gone |
 | Jamming field  | Hornet, from Champion      | Works on towers, not enemies: every tower inside fires slower and reaches less far; two jamming fields never stack, the strongest counts, but a jamming and a blinding field add up; it lasts until the wave is over |
 

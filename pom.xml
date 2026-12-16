@@ -115,7 +115,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.6</version>
                 <configuration>
-                    <!-- Test budget: the whole suite measured at about 13 s. -->
+                    <!-- The budget of the whole suite: a hung one fails instead of waiting. -->
                     <forkedProcessTimeoutInSeconds>60</forkedProcessTimeoutInSeconds>
                 </configuration>
             </plugin>

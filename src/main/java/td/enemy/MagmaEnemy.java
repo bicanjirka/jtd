@@ -26,7 +26,7 @@ final class MagmaEnemy {
     private static final float POOL_INTERVAL_SECONDS = 1.5f;
     private static final float POOL_LIFETIME_SECONDS = 5f;
     private static final float LAST_STAND_SECONDS = 10f;
-    /** Its boss stands Dazed for a quarter longer, at its tenacity. */
+    /** Its boss stands Dazed for longer, at its tenacity. */
     private static final float ERUPTION_DAZE_SECONDS = 7.2f;
     private static final float SPELL_WARD_RADIUS_CELLS = 3.75f;
 

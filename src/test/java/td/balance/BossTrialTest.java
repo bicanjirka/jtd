@@ -10,7 +10,7 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** How far a boss got, which the health it is given is searched by. */
+/** Which of the defences tried against a placed boss is taken, and what it came to. */
 class BossTrialTest {
 
     private static final int LIVES = 3;

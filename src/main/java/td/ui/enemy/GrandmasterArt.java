@@ -6,7 +6,6 @@ import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
 import td.ui.paint.Noise;
 import td.ui.paint.RoleColors;
-import td.ui.paint.SceneLight;
 import td.ui.render.EnemyLook;
 import td.ui.render.GrandmasterBoardDraw;
 import td.ui.render.GrandmasterBossDraw;
@@ -38,7 +37,7 @@ final class GrandmasterArt {
     private GrandmasterArt() {
     }
 
-    static void paintOf(Graphics2D g2, GrandmasterBossDraw draw, int scale, SceneLight light) {
+    static void paintOf(Graphics2D g2, GrandmasterBossDraw draw) {
         switch (draw) {
             case GrandmasterBoardDraw board -> paintBoard(g2, board);
             case GrandmasterFieldDraw field -> paintField(g2, field);

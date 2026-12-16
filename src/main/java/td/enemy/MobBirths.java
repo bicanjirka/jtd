@@ -21,7 +21,7 @@ final class MobBirths {
                 spawn(caster, spawn, world, gameTime);
             }
             case MarchAction march -> march(caster, march, world, onCast);
-            case SquadAction squad -> squad(caster, squad, world);
+            case SquadAction squad -> squad(caster, squad, SquadPlace.along(caster.pathIndex(), 0), world);
             case SplitAction split -> split(caster, split, world, gameTime);
             case SendInPlaceAction sending -> sendInPlace(caster, sending, world, gameTime);
             case HauntAction haunt -> haunt(caster, haunt, world, gameTime);
@@ -66,10 +66,6 @@ final class MobBirths {
         });
     }
 
-    private static void squad(DefinedEnemyMob caster, SquadAction squad, GameWorld world) {
-        welcome(caster, AbilitySpawnFactory.squad(world, caster, squad), world);
-    }
-
     /**
      * {@code spawn} laid along {@code caster}'s course, each as far ahead of it as {@code cellsAhead} says by its number,
      * negative behind, as a rule of its fight brings it.
@@ -81,7 +77,7 @@ final class MobBirths {
         return bodies;
     }
 
-    /** {@code squad} called by {@code caster} at {@code place}, as a rule of its fight calls it. */
+    /** {@code squad} called by {@code caster} at {@code place}. */
     static void squad(DefinedEnemyMob caster, SquadAction squad, SquadPlace place, GameWorld world) {
         welcome(caster, AbilitySpawnFactory.squad(world, caster, squad, place), world);
     }

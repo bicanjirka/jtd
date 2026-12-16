@@ -15,7 +15,7 @@ public record CutAttackersRule(float agilityPerTower, int most, int ticks) imple
 
     @Override
     public MobMechanic begin(EnemyDefinition definition, LoadedLevel level, int pathIndex) {
-        return new MobGrudge(false);
+        return MobGrudge.countingAlways();
     }
 
     @Override

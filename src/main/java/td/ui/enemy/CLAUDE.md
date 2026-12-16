@@ -17,8 +17,8 @@
   drawing. A boss may fall in its frame builder's `fallen` draws instead, its being drawing nothing once it dies.
 - What an effect draws on an enemy is built by the frame builder of its place (`SignPlace.of`) and painted by that
   place's art, one draw record per effect.
-- A bar under an enemy is a row in `EnemyBarsFrameBuilder.bars` and a colour in `EnemyLooks.barColor`, with no
-  drawing of its own beyond the `BarMark` past its end.
+- A bar is a row in `EnemyBarsFrameBuilder.bars` and a colour in `EnemyLooks.barColor`; what may be drawn on it is its
+  `BarMark`, its notches, its seal and the phase dots beside a boss's health bar, each a component of `EnemyBarsDraw`.
 - An effect kind's look: its place in `SignPlace.of`, its case in `EnemyFrameBuilder.markerLookFor`, its row in
   `td.ui.paint.MarkerLooks` and its icon a row in `td.ui.paint.EffectPictograms`. A kind on the belt also takes its
   place in `SignBelt`'s order and its silhouette in `td.ui.paint.SignShapes`; which signs show, in what order, dimmed or
@@ -40,5 +40,7 @@
    `Stamps` whatever covers much of the board and does not change each frame.
 6. Fire, a shield's egg and status signs cover a boss's body, so a phase shows round it too: in the ground, its light
    and its bar, not on the body alone.
-7. Nothing blends the whole board each frame: that alone is past the paint budget at 2x. A board-wide change of light
-   goes in steps, and brightens at most once a second, so it never flashes.
+7. In a phase of its own a boss may lay a flat fill over the board, if its fight alone keeps the gate
+   (`td.PerformanceHarness boss=<id> --shares`). Never a kept picture as large as the board, and never a dark of its
+   own: the board's mood is the only one (ADR 0042). A board-wide light brightens at most once a second, so it never
+   flashes.

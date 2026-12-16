@@ -124,12 +124,12 @@ class EnemyCatalogTest {
     @Test
     void aRankThatMarchesItsOwnRankIsRejectedAndOneThatMarchesALowerIsNot() {
         Ability marchesSoldiers = new Ability(AbilityTerm.GUARD, new PeriodicTrigger(1),
-                MarchAction.of("walker", List.of(Rank.SOLDIER), 1, 1));
+                MarchAction.of("marcher", List.of(Rank.SOLDIER), 1, 1));
 
-        assertThatCode(() -> new EnemyCatalog().register(RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("walker"))
+        assertThatCode(() -> new EnemyCatalog().register(RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("marcher"))
                 .thenAt(Rank.SOLDIER, d -> d).thenAt(Rank.VETERAN, d -> d.withAbilities(List.of(marchesSoldiers))).build()))
                 .doesNotThrowAnyException();
-        assertThatThrownBy(() -> new EnemyCatalog().register(RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("walker"))
+        assertThatThrownBy(() -> new EnemyCatalog().register(RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("marcher"))
                 .thenAt(Rank.SOLDIER, d -> d.withAbilities(List.of(marchesSoldiers))).build()))
                 .isInstanceOf(GameStartupException.class);
     }

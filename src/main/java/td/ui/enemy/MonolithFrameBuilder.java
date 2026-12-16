@@ -92,7 +92,7 @@ final class MonolithFrameBuilder implements BossBody, BossRemains {
      * its stones come out of it as a few masses, dragged on down its course into the mouth, which closes on them.
      */
     @Override
-    public List<BossDraw> fallen(BossFight fight, float x, float footY) {
+    public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float since = fight.since(Moment.DEATH, FOREVER);
         DefinedEnemyMob mob = fight.mob();
         Optional<ArcLengthPath> course = mob.appearance().course();

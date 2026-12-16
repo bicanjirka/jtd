@@ -26,7 +26,7 @@ import java.util.OptionalInt;
 
 /**
  * Describes the Keeper's stand: while it stands a dial of hours round it that lights toward the next wave of its horde,
- * sand bursting up where each wave comes in, and a thread from every Timekeeper near it that winds up a rewind on it;
+ * sand bursting up where each wave comes in, and a thread from every enemy near it that winds up a rewind on it;
  * the place scorched pale once it walks on or falls, sand bursting up once more where the wave that parts as it walks
  * again comes in; and as it falls, its sand running out of it into the nearest place it might have stood.
  */
@@ -105,7 +105,7 @@ final class KeeperStandFrameBuilder {
         }
     }
 
-    /** A thread from each Timekeeper within reach of it that winds up a rewind, which would turn its health back. */
+    /** A thread from each enemy within reach of it that winds up a rewind, which would turn its health back. */
     private static void addThreads(DefinedEnemyMob keeper, EnemyStatusSpot at, List<BossDraw> under) {
         int threads = 0;
         for (DefinedEnemyMob other : keeper.appearance().allOnBoard()) {

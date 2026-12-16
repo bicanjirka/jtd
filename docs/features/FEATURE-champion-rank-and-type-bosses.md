@@ -1,8 +1,8 @@
 # Feature Request: Champion Rank and Type Bosses
 
 **Status:** built: the Champion rank (2026-12-09, its balance run accepted) and all thirteen type bosses (2026-12-11).
-The finales of the level bosses are built too (2026-12-12); five of them are lifted in "The finales lifted" (built 2026-12-12) and tuned again in "The finales played", not yet built. Open: no level sends a type boss, and most bosses are not
-yet played or measured (`TODO.md`, "Enemy features"). What each boss does now is in `docs/CONTENT.md`; this holds what was asked for and decided. Where the two
+The finales of the level bosses are built too (2026-12-12); five of them are lifted in "The finales lifted" (built 2026-12-12) and tuned again in "The finales played" (built 2026-12-13). Open: only the Ghost's boss is sent by a level, and most type bosses are not
+yet played (`TODO.md`, "Enemy features"). What each boss does now is in `docs/CONTENT.md`; this holds what was asked for and decided. Where the two
 differ, the ✅ here is what the owner wants.
 
 ## Summary
@@ -846,7 +846,7 @@ that feels good, phases and the kill.
 - **Its Oxhide** is a shield of 4% of its health at the start of **every charge**, 6% after the first Bloodlust and 8%
   after the second. While it holds, nothing dazes the Minotaur.
 - **It can't be dazed unless it charges.** The stop by damage is gone. Break the hide, then a Daze mid-charge stops the
-  charge for a full 3 s whatever its tenacity; after that it can't be dazed again.
+  charge, and holds it as long as its tenacity lets it (2026-12-16; it was a full 3 s); after that it can't be dazed again.
 - **Breaking the hide makes it stumble:** the charge drops back to its walk and builds again. Damage buys time; only a
   Daze saves the wall.
 - **The charge grows with time:** about its walking speed again every second, up to four times its walk. A 5-cell run
@@ -960,7 +960,8 @@ The requester's: each phase lifts the mood of the whole game. Once the game has 
 then the board itself changes.
 
 - ✅ **The board goes dark, to start with.** Each phase names a darkness: 0 (the level's own light), 1, 2 or 3 (black).
-  Towers, enemies and lanes keep their colours; the light returns when the boss dies.
+  Towers, enemies and lanes keep their colours; the light returns when the boss dies, after the Vigil a moment later
+  (2026-12-16).
 - **Edges closing in and a colour wash** were tried in renders beside it and not taken; the requester has ruled neither
   out. Claude advises against both: the first hides where enemies enter, the second fades every tower and enemy.
 - ✅ **The phases belong to the boss.** Any boss may be put in any level, and every level answers its phases the same
@@ -991,7 +992,8 @@ then the board itself changes.
 ### Setting the numbers
 
 ✅ The method (2026-12-10). It holds after the Monolith, whose one round on one level could be tuned by play alone: a type
-boss may come in any level, and is in none yet.
+boss may come in any level. Steps 2 to 4 are replaced by the general panel (2026-12-12, "Boss power"): it sets the health
+at 100; the credit boundary is not built (`TODO.md`), and the four defences are dropped (2026-12-16).
 
 1. Estimate each boss's health: what the defence deals in a second × the seconds the boss walks.
 2. One new tool (`BossBench`): it sends the boss alone down the boss benchmark against the best defence it can find, and
@@ -1023,7 +1025,7 @@ one is where it stands, in the wave script alone, never in the boss's definition
   life, so that 100 means the same on a level of three lives as on one of five. Above 100 that team loses; a player may
   find more.
 - **The boss benchmark** (2026-12-12; it replaces measuring on every level's last round): the Amber Hive's lane, an
-  empty board, 800 credits to spend, and one round with the boss alone. Every tower stands with every tier open, so the
+  empty board, 800 credits to spend (1,600 since: see "The healths at 100 as set"), and one round with the boss alone. Every tower stands with every tier open, so the
   search may upgrade it fully if it needs to (2026-12-12; it replaces Tier III open, as at a level's end). ✅ 800, by the
   requester's choice (2026-12-12; it replaces 2500, about what the Hive has paid before its last round): 2500 buys some
   eleven towers with Tier III bought whole, all placed for the one boss, and that defence beat the Landslide at ten
@@ -1066,8 +1068,8 @@ one is where it stands, in the wave script alone, never in the boss's definition
   The limits are the boss's at its run's health against the panel with half and twice the purse (1000% is the cap).
   Every boss turns from beaten to unbeatable within a small step of power ("fades by" near 1), the Walker and the
   Skirmisher least so. The Juggernaut, Magma and the Templar keep most of their threat against a larger defence.
-- **A writer can put each health at 100 into its definition,** as the price writer does for towers, once rounded; the
-  owner reads the change and plays before it is kept.
+- **The owner types each health at 100 into its definition,** once rounded, and plays before it is kept (2026-12-16; it
+  replaces a writer, since the healths are set once).
 - **Who wins is the game's own verdict.** Whatever leaks, the boss or its company (an eighth of the Landslide, a Walker
   of the stream), a life lost is a loss; no boss is measured by rules of its own. How far each boss
   got (laps, stretches, pieces) is worked out per boss, for the report only.
@@ -1075,14 +1077,14 @@ one is where it stands, in the wave script alone, never in the boss's definition
   heals, tails, Shades, squads, the Landslide's pieces. Times do not scale: at every power the fight lasts about as
   long.
 - **The Walker's stream climbs the ladder with it:** its top rank is the one whose health, by the ladder's own steps,
-  is nearest the power's share of an Elite's: Elite at 100, Champion near 150, Veteran below. Every Walker of it is
+  is nearest the power's share of an Elite's: Elite at 100, Champion from about 175 (2026-12-16; it said 150, before the
+  Champion's health was set), Veteran below. Every Walker of it is
   that rank in full, so its badge stays true (Q2).
 - **Bounty and score grow with the square root of the power,** as a rank's bounty grows with its health: `boss400`
   pays and scores twice what `boss` does. At 100 each boss keeps the bounty and score it has today.
 - **The lane's length is not scaled for.** How long a boss stands in range follows the towers, not the lane; the
   bench's measure of each place carries it.
-- **Two measures:** the benchmark, once per boss, which levels the bosses with each other and gives how far the four
-  defences of one cost get each; and a placement, run only for the level being tuned, the boss in its round as
+- **Two measures:** the benchmark, once per boss, which levels the bosses with each other; and a placement, run only for the level being tuned, the boss in its round as
   written, with its company, the other lanes and the level's state at that round, which gives the credits paid before
   it, the lives lost and the power at which that defence only just wins: the power the narrator reads.
 - **A boss is levelled again only when its mechanics change, or the search does,** and the levels that send it are

@@ -38,6 +38,14 @@ public enum Rank implements Term {
         return Math.round(bounty * this.scoreMultiplier);
     }
 
+    /**
+     * Whether what another enemy does moves it or turns back its steps or its health: a shove, a rewind, a turn of time,
+     * a lane turned over. Nothing does to a Boss.
+     */
+    public boolean swayedByOthers() {
+        return this != BOSS;
+    }
+
     @Override
     public String key() {
         return "rank." + this.name().toLowerCase(Locale.ROOT);
@@ -61,8 +69,9 @@ public enum Rank implements Term {
 
     private TermText paysAndScores() {
         if (this == BOSS) {
-            return TermText.of("it takes every life if it gets through and takes no affix, and its kill pays its bounty"
-                    + " but scores a score of its own: twice that score where it enters, once at the exit");
+            return TermText.of("it takes every life if it gets through, unless its sheet gives a number, and takes no affix,"
+                    + " and its kill pays its bounty but scores a score of its own: twice that score where it enters, once"
+                    + " at the exit");
         }
         return TermText.of(this.scoreMultiplier == 1f ? "a kill scores its bounty"
                 : "a kill scores " + TermNumbers.number(this.scoreMultiplier) + " times its bounty");

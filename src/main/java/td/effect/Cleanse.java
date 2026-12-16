@@ -36,7 +36,7 @@ public record Cleanse(Scope scope, Amount amount) {
         INVISIBILITY(kind -> kind == EffectKind.INVISIBLE),
         /** Whatever stops an enemy where it stands. */
         STOPPING(EffectKind::stopsEnemy),
-        SLOWS(kind -> kind.side() == Side.DEBUFF && tier(kind) == Tier.SLOW);
+        SLOWS(EffectKind::slowsEnemy);
 
         private final List<EffectKind> kinds;
 
@@ -164,12 +164,14 @@ public record Cleanse(Scope scope, Amount amount) {
         if (kind.rule().tags().contains(EffectTag.STOPS_CASTS)) {
             return Tier.STOP;
         }
+        if (kind.slowsEnemy()) {
+            return Tier.SLOW;
+        }
         return switch (kind.category()) {
             case HEX -> Tier.HEX;
             case HARD_CC -> Tier.STOP;
             case DAMAGE_OVER_TIME -> Tier.DAMAGE;
-            case SOFT_CC -> Tier.SLOW;
-            case DEBUFF, SPOTTED, STEALTH, RESTORATIVE, BUFF -> Tier.MARK;
+            case SOFT_CC, DEBUFF, SPOTTED, STEALTH, RESTORATIVE, BUFF -> Tier.MARK;
         };
     }
 

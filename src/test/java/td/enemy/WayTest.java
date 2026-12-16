@@ -69,8 +69,7 @@ class WayTest {
         parent.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
         parent.doTick(1);
 
-        DefinedEnemyMob child = this.world.enemies().allOnBoard().stream()
-                .filter(mob -> mob.definition().id().equals("child")).findFirst().orElseThrow();
+        DefinedEnemyMob child = EnemyFixtures.bodiesOf(this.world, "child").getFirst();
         assertThat(child.getX()).isEqualTo(parent.getX());
         assertThat(child.distanceToExit()).isEqualTo(700);
     }

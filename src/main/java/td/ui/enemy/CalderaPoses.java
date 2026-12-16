@@ -34,18 +34,12 @@ record CalderaPoses(boolean erupted, Crust crust) {
 
     private static final PoseNumber NUMBER = new PoseNumber(2, Crust.values().length);
 
-    /** The same as {@link #of(DefinedEnemyMob)}, read off the swing its crust replays in that frame. */
-    static CalderaPoses of(BossFight fight) {
-        return new CalderaPoses(fight.mob().appearance().phase().shown() > 0, CalderaSwing.of(fight.mob()).worn());
+    static CalderaPoses of(DefinedEnemyMob mob) {
+        return new CalderaPoses(hasErupted(mob), CalderaSwing.of(mob).worn());
     }
 
-    static CalderaPoses of(DefinedEnemyMob mob) {
-        Crust coldest = Crust.WARM;
-        for (int back = 0; back < CALM_TICKS; back++) {
-            Crust crust = crustBefore(mob.appearance(), back);
-            coldest = crust.compareTo(coldest) > 0 ? crust : coldest;
-        }
-        return new CalderaPoses(mob.appearance().phase().shown() > 0, coldest);
+    static boolean hasErupted(DefinedEnemyMob mob) {
+        return mob.appearance().phase().shown() > 0;
     }
 
     /** What the cold made of its crust {@code ticks} ticks before the last. */

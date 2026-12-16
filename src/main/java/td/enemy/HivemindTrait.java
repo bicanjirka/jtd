@@ -48,9 +48,9 @@ public record HivemindTrait(float resistPerAlly, Reach reach, OptionalInt mostAl
         return StatModifiers.of(EnemyStat.ARMOR, bonus).and(EnemyStat.MAGIC_RESIST, bonus);
     }
 
-    /** How much of its most it lends in {@code context}, 0 to 1; with no most, all of it once any ally counts. */
-    float share(TraitContext context) {
-        int allies = this.allies(context);
+    /** How much of its most it lends the mob of {@code stats} now, 0 to 1; with no most, all of it once any ally counts. */
+    public float shareOf(MobStats stats) {
+        int allies = this.allies(stats.traitContext());
         return this.mostAllies.isEmpty() ? Math.min(1, allies) : (float) allies / this.mostAllies.getAsInt();
     }
 

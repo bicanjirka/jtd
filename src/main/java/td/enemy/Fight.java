@@ -13,10 +13,11 @@ import java.util.Optional;
  * @param way       the course it walks from its lane to its exit
  * @param mechanics the rules of its fight that remember, in the order they follow it each tick, no two of a kind
  * @param left      the mood it leaves the board in once it has fallen, for as long as it lies there
+ * @param moodHeld  for how many ticks after its fall the mood it fell in holds, before the one it leaves
  */
-public record Fight(Optional<BossScore> score, Phases phases, Way way, List<EnemyMechanic> mechanics, BoardMood left) {
+public record Fight(Optional<BossScore> score, Phases phases, Way way, List<EnemyMechanic> mechanics, BoardMood left, int moodHeld) {
 
-    private static final Fight NONE = new Fight(Optional.empty(), Phases.none(), Way.lane(), List.of(), BoardMood.calm());
+    private static final Fight NONE = new Fight(Optional.empty(), Phases.none(), Way.lane(), List.of(), BoardMood.calm(), 0);
 
     public Fight {
         mechanics = List.copyOf(mechanics);
@@ -41,22 +42,26 @@ public record Fight(Optional<BossScore> score, Phases phases, Way way, List<Enem
     }
 
     Fight withScore(BossScore score) {
-        return new Fight(Optional.of(score), this.phases, this.way, this.mechanics, this.left);
+        return new Fight(Optional.of(score), this.phases, this.way, this.mechanics, this.left, this.moodHeld);
     }
 
     Fight withPhases(Phases phases) {
-        return new Fight(this.score, phases, this.way, this.mechanics, this.left);
+        return new Fight(this.score, phases, this.way, this.mechanics, this.left, this.moodHeld);
     }
 
     Fight withWay(Way way) {
-        return new Fight(this.score, this.phases, way, this.mechanics, this.left);
+        return new Fight(this.score, this.phases, way, this.mechanics, this.left, this.moodHeld);
     }
 
     Fight withMechanics(List<EnemyMechanic> mechanics) {
-        return new Fight(this.score, this.phases, this.way, mechanics, this.left);
+        return new Fight(this.score, this.phases, this.way, mechanics, this.left, this.moodHeld);
     }
 
     Fight withMoodLeft(BoardMood left) {
-        return new Fight(this.score, this.phases, this.way, this.mechanics, left);
+        return new Fight(this.score, this.phases, this.way, this.mechanics, left, this.moodHeld);
+    }
+
+    Fight withMoodHeld(int ticks) {
+        return new Fight(this.score, this.phases, this.way, this.mechanics, this.left, ticks);
     }
 }

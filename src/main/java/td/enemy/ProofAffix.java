@@ -28,7 +28,7 @@ public enum ProofAffix implements Affix {
     POISONPROOF("Poisonproof", EffectKind.POISON, EffectKind.BLIGHT),
     BLEEDPROOF("Bleedproof", EffectKind.BLEEDING),
     HEXPROOF("Hexproof", EffectKind.DOOM, EffectKind.BLIGHT, EffectKind.BACKLASH),
-    UNSTOPPABLE("Unstoppable", EffectKind.CHILL, EffectKind.TARRED, EffectKind.DRAGGED, EffectKind.ANCHORED) {
+    UNSTOPPABLE("Unstoppable", EffectKind.slowing().toArray(EffectKind[]::new)) {
         @Override
         public boolean excludes(Affix other) {
             return other == FROSTPROOF || other == DAZEPROOF;

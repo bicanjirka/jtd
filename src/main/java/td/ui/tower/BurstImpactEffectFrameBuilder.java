@@ -91,7 +91,7 @@ final class BurstImpactEffectFrameBuilder {
             bolt.shocked().ifPresent(enemy -> {
                 EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
                 this.frame.addAt(new ShockDraw(body, bolt.critical() || bolt.kind() == BoltKind.THUNDERSTRIKE, shocked,
-                        bolt.tick() * 7 + order, EnemyFrameBuilder.standsOverShock(body)), body.y());
+                        bolt.tick() * 7 + order, EnemyFrameBuilder.standsOverShock(body)), body.row());
             });
         }
     }

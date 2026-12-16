@@ -14,8 +14,8 @@ import java.util.List;
  * Soldier it heals itself when left alone; from Veteran it leaves a last blessing of healing and a shield on the allies
  * around it when it dies; from Elite its robe adapts to whichever damage type the level deals most; as a Champion the blessing
  * is a heal alone, and a far greater one, it shakes off what holds it sooner, and every few seconds it casts on the move
- * to lift a stack of its strongest debuff. Its boss is the Immaculate: each tenth of its health
- * lost hardens it, and over and over it washes its strongest debuffs off, healed for each it can't find.
+ * to lift a stack of its strongest debuff. Its boss is the Immaculate: over and over it washes its strongest debuffs
+ * off, healed for each it can't find.
  */
 final class MenderEnemy {
 

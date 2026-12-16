@@ -143,28 +143,24 @@ final class ColossusFrameBuilder implements BossBody {
     }
 
     /**
-     * The heat along {@code course} from {@code start} toward {@code end}, sampled every half cell, ending where the lane
-     * leaves the board, where its exit glows; without a lambda.
+     * The heat along {@code course} from {@code start} toward {@code end}, ending where the lane leaves the board, where
+     * its exit glows.
      */
     private static ColossusHeatDraw line(ArcLengthPath course, double start, double end, float reach, float heat, float cell,
                                          BoardGeometry board) {
         double step = HEAT_STEP_CELLS * cell;
         int most = (int) Math.ceil(Math.abs(end - start) / step) + 1;
-        float[] xs = new float[most];
-        float[] ys = new float[most];
+        List<Vec2> line = new ArrayList<>(most);
         double sign = Math.signum(end - start);
-        int count = 0;
-        while (count < most) {
-            double along = count == most - 1 ? end : start + sign * count * step;
+        while (line.size() < most) {
+            double along = line.size() == most - 1 ? end : start + sign * line.size() * step;
             Vec2 point = course.poseAt(along).position();
-            if (count > 0 && (point.x() < 0 || point.y() < 0 || point.x() > board.maxX() || point.y() > board.maxY())) {
+            if (!line.isEmpty() && (point.x() < 0 || point.y() < 0 || point.x() > board.maxX() || point.y() > board.maxY())) {
                 break;
             }
-            xs[count] = (float) point.x();
-            ys[count] = (float) point.y();
-            count++;
+            line.add(point);
         }
-        return new ColossusHeatDraw(xs, ys, count, reach, heat, GLOW_CELLS * cell);
+        return new ColossusHeatDraw(line, reach, heat, GLOW_CELLS * cell);
     }
 
     /** The tick its door last opened on, while it stands open; far in the past once it is shut. */

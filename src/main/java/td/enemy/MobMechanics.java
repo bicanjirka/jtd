@@ -45,6 +45,15 @@ final class MobMechanics {
         }
     }
 
+    boolean letOthersRestore() {
+        for (MobMechanic mechanic : this.all) {
+            if (mechanic.letsOthersRestore()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The one kept as {@code type}, if the mob has it. */
     <T extends MobMechanic> Optional<T> find(Class<T> type) {
         for (MobMechanic mechanic : this.all) {

@@ -19,4 +19,9 @@ public record EnemyBodyDraw(EnemyLook look, float x, float y, double headingRadi
     public static EnemyBodyDraw standing(EnemyLook look, float x, float y, double headingRadians, float scale) {
         return new EnemyBodyDraw(look, x, y, headingRadians, scale, 0f, RankLook.GRUNT, 0f, 0f, 0);
     }
+
+    /** The row it is painted at, where all that is laid on it goes too. */
+    public float row() {
+        return PlacedDraw.rowOf(this.y, this.scale);
+    }
 }

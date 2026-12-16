@@ -1,8 +1,6 @@
 package td.ui.enemy;
 
-import td.board.BoardGeometry;
 import td.effect.EffectKind;
-import td.enemy.CandleRule;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobCandles;
 import td.enemy.MobCandles.Candle;
@@ -17,10 +15,8 @@ import td.ui.render.VigilCandlesDraw;
 import td.ui.render.VigilDraw;
 import td.ui.render.VigilDraw.Piece;
 import td.ui.render.VigilFlame;
-import td.ui.render.VigilNightDraw;
 import td.ui.render.VigilPanesDraw;
 import td.ui.render.VigilWindowDraw;
-import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +27,7 @@ import java.util.OptionalInt;
  * Describes the vigil the Templar's boss keeps: the candles in a ring over it, each burning in the colour of what lit
  * it; the window of light they throw on the ground, a petal for each; the light that runs out as it absolves itself;
  * and the tall panes of its Divine Shield. As a martyr it carries one flame through a cross of light laid over the
- * board, and its candles come back only to count out its kneel. Where it falls the night holds, then the window opens.
+ * board, and its candles come back only to count out its kneel. Where it falls the window opens for good.
  */
 final class VigilFrameBuilder implements BossBody {
 
@@ -61,11 +57,10 @@ final class VigilFrameBuilder implements BossBody {
     private static final int FLASH_TICKS = MomentLength.BLINK.ticks();
     private static final float STUB = 0.25f;
     private static final float RISE_SHARE = 0.8f;
-    /** Its fall: how long it takes, and how much of it the night holds, one that died kneeling longer. */
+    /** How long its fall takes. The window opens as the dark its fight holds over the board lifts. */
     private static final int FALL_TICKS = 2 * MomentLength.LINGER.ticks();
-    private static final float NIGHT = 0.18f;
-    private static final float KNEELING_NIGHT = 0.28f;
-    private static final float NIGHT_ALPHA = 0.88f;
+    /** How far its candles have gone out as the window opens. */
+    private static final float SNUFFED_AT_DAWN = 0.8f;
 
     @Override
     public int wears(DefinedEnemyMob mob) {
@@ -118,7 +113,7 @@ final class VigilFrameBuilder implements BossBody {
     }
 
     @Override
-    public List<BossDraw> fallen(BossFight fight, float x, float footY) {
+    public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float gone = fight.fallen(FALL_TICKS);
         if (gone < 0f) {
             return List.of();
@@ -126,30 +121,25 @@ final class VigilFrameBuilder implements BossBody {
         DefinedEnemyMob mob = fight.mob();
         boolean kneeling = mob.hasEffect(EffectKind.KNEELING);
         float cell = mob.cellSize();
-        float night = kneeling ? KNEELING_NIGHT : NIGHT;
-        float seconds = gone * FALL_TICKS / TickRate.TICKS_PER_SECOND;
+        float night = (float) mob.definition().fight().moodHeld() / FALL_TICKS;
+        float snuffed = gone / night * SNUFFED_AT_DAWN;
         List<BossDraw> draws = new ArrayList<>();
-        if (gone < night) {
-            BoardGeometry board = mob.appearance().board();
-            float dark = 1f - (float) Easing.inOut(0.75, 1, gone / night);
-            draws.add(new VigilNightDraw(board.pixelWidth(), board.pixelHeight(), NIGHT_ALPHA * dark));
-        }
-        float dawn = (gone - night * 0.8f) / (1f - night * 0.8f);
+        float dawn = (gone - night) / (1f - night);
         if (dawn > 0f) {
             draws.add(new VigilDraw(Piece.DAWN, x, footY, DAWN_CELLS * cell, 0, dawn, seconds, 1f, fight.isLast()));
         }
         draws.add(new BossDebrisDraw(EnemyLook.VIGIL, x, footY, WRECK_CELLS * cell, Math.min(1f, gone * 6f),
                 1f - (float) Easing.inOut(0.5, 0.9, gone)));
-        if (kneeling && gone < night) {
-            List<VigilFlame> snuffed = new ArrayList<>();
-            int candles = Ring.candles(mob);
+        if (kneeling && snuffed < 1f) {
+            List<VigilFlame> flames = new ArrayList<>();
+            int candles = VigilPoses.candles(mob);
             for (int i = 0; i < candles; i++) {
-                snuffed.add(VigilFlame.snuffed(gone / night));
+                flames.add(VigilFlame.snuffed(snuffed));
             }
-            float alpha = 1f - (float) Easing.inOut(0.6, 1, gone / night);
+            float alpha = 1f - (float) Easing.inOut(0.6, 1, snuffed);
             for (boolean behind : new boolean[] {true, false}) {
                 draws.add(new VigilCandlesDraw(x, footY - UP_CELLS * cell, RING_CELLS * cell, CANDLE_CELLS * cell, 1f, 0f,
-                        snuffed, seconds, alpha, behind));
+                        flames, seconds, alpha, behind));
             }
         }
         draws.add(new VigilDraw(Piece.SWORD, x, footY, SWORD_CELLS * cell, 0, gone, seconds, 1f, fight.isLast()));
@@ -208,17 +198,11 @@ final class VigilFrameBuilder implements BossBody {
      */
     private record Ring(BossFight fight, EnemyStatusSpot at, float footY, List<VigilFlame> flames, float tall, float drawn) {
 
-        /** How many candles its rule sets round it; none for a mob with no such rule. */
-        static int candles(DefinedEnemyMob mob) {
-            Optional<CandleRule> rule = mob.definition().fight().mechanic(CandleRule.class);
-            return rule.isPresent() ? rule.get().count() : 0;
-        }
-
         static Ring of(BossFight fight, EnemyStatusSpot at, float footY) {
             DefinedEnemyMob mob = fight.mob();
             double now = fight.gameTime() + fight.into();
             if (mob.hasEffect(EffectKind.KNEELING)) {
-                return new Ring(fight, at, footY, counting(1f - mob.appearance().timeLeftShare(EffectKind.KNEELING), candles(mob)),
+                return new Ring(fight, at, footY, counting(1f - mob.appearance().timeLeftShare(EffectKind.KNEELING), VigilPoses.candles(mob)),
                         1f, 0f);
             }
             Optional<MobCandles> kept = mob.appearance().mechanic(MobCandles.class);

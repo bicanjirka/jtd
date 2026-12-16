@@ -21,7 +21,7 @@ final class CitadelBeing {
     private static final double SIDE_RADIANS = 2 * Math.PI / SIDES;
     /** The battlements' merlons in the order they break off. */
     private static final int[] BREAKING = {7, 4, 2, 5, 0, 1, 3, 6};
-    /** A turret: where it stands, how tall, and after how much damage its roof comes off. */
+    /** A turret: where it stands, how tall, and after how much wear, counted over all phases, its roof comes off. */
     private record Turret(double x, double y, double tall, int openAt) {
     }
 
@@ -32,7 +32,7 @@ final class CitadelBeing {
     private static final List<Turret> TURRETS = List.of(new Turret(-0.66, -0.7, 1.75, 6), new Turret(-0.66, 0.7, 1.75, 13),
             new Turret(0.6, -0.78, 1.4, 10), new Turret(0.6, 0.78, 1.4, 2));
     private static final double ROOF_HEIGHT = 0.85;
-    /** After how much damage its banner is down. */
+    /** After how much wear, counted over all phases, its banner is down. */
     private static final int BANNER_DOWN = 8;
     private static final int FLAMES = 7;
     private static final Color FLAME = new Color(255, 112, 40);
@@ -55,7 +55,7 @@ final class CitadelBeing {
         double step = pose.step();
         BossPoses worn = BossPoses.numbered(pose.body());
         int phase = Math.min(worn.phase(), STEEL.length - 1);
-        int damage = worn.number();
+        int damage = worn.phase() * BossPoses.WEARS + worn.wear();
         Color steel = STEEL[phase];
         Color dark = BeingPainter.mix(steel, new Color(22, 26, 44), 0.5);
         Color pale = BeingPainter.mix(steel, Color.WHITE, 0.3);

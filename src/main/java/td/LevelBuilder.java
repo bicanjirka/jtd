@@ -3,6 +3,8 @@ package td;
 import td.board.BoardGeometry;
 import td.cell.CellGrid;
 import td.enemy.EnemyCatalog;
+import td.enemy.EnemyDefinition;
+import td.enemy.StandRule;
 import td.level.LevelDefinition;
 import td.path.ArcLengthPath;
 import td.path.Lane;
@@ -39,7 +41,8 @@ final class LevelBuilder {
     }
 
     /**
-     * @throws GameStartupException when a wave's script does not parse, naming the level, round and lane
+     * @throws GameStartupException when a wave's script does not parse, naming the level, round and lane, or an enemy is
+     *     to stand where its lane does not run
      */
     static LoadedLevel build(LevelDefinition level, GameWorld world) {
         int width = level.width();
@@ -80,6 +83,7 @@ final class LevelBuilder {
                 pathWaves.add(round == lastRound ? wave.withPay(0f) : wave);
             }
             Lane lane = withShortcuts(Lane.of(path), pathDefinition.shortcuts(), scale, pathName(level, pathIndex));
+            checkStands(lane, pathWaves, scale, pathName(level, pathIndex));
             pathRuntimes.add(new PathRuntime(lane, pathWaves, pathDefinition.color(), pathDefinition.speedMultiplier()));
         }
         markUnbuildableCells(grid, pathRuntimes, scale);
@@ -88,6 +92,19 @@ final class LevelBuilder {
 
     private static String pathName(LevelDefinition level, int pathIndex) {
         return "Level '" + level.name() + "', path " + (pathIndex + 1);
+    }
+
+    /** An enemy sent down {@code lane} that stands somewhere on it has to come through there. */
+    private static void checkStands(Lane lane, List<Wave> waves, int scale, String name) {
+        for (Wave wave : waves) {
+            for (EnemyDefinition enemy : wave.enemySet()) {
+                enemy.fight().mechanic(StandRule.class)
+                        .flatMap(stand -> lane.course().flatMap(course -> stand.placeOff(course, scale)))
+                        .ifPresent(place -> {
+                            throw new GameStartupException(name + ": " + enemy.id() + " is to stand at " + place + ", which is not on it");
+                        });
+            }
+        }
     }
 
     /** {@code lane} with {@code shortcuts} barred, each from the middle of one cell to the middle of the other. */

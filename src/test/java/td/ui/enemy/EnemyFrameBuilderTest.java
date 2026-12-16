@@ -1,6 +1,7 @@
 package td.ui.enemy;
 
 import org.junit.jupiter.api.Test;
+import td.board.BoardMood;
 import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.damage.DamageUnits;
@@ -8,10 +9,12 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.enemy.AffixContext;
 import td.enemy.AffixTier;
+import td.enemy.BodyArchetype;
 import td.enemy.CarriedAffix;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
+import td.enemy.Phases;
 import td.enemy.Rank;
 import td.enemy.StatAffix;
 import td.enemy.TrickAffix;
@@ -40,6 +43,9 @@ import static td.ui.enemy.EnemyFrameBuilds.contextWithStraightPath;
 import static td.ui.enemy.EnemyFrameBuilds.overlaysOf;
 
 class EnemyFrameBuilderTest {
+
+    private static final float SECOND_PHASE_AT = 0.5f;
+    private static final int LONG_AFTER = 200;
 
     private static EnemyBodyDraw bodyDrawAt(EnemyMob enemy, int gameTime, double alpha) {
         EnemyFrameBuilder builder = new EnemyFrameBuilder(gameTime, alpha);
@@ -241,5 +247,50 @@ class EnemyFrameBuilderTest {
                 .filter(bar -> bar.look() == EnemyBarLook.SHIELD).findFirst().orElseThrow();
 
         assertThat(EnemyBarArt.filledSteps(shield.fill())).isPositive();
+    }
+
+    private static DefinedEnemyMob bossOfTwoPhases(GameWorld world) {
+        return EnemyFixtures.liveMob(world, EnemyDefinition.of("boss", "Boss", 1_000, 1, 0f, BodyArchetype.CIRCLE).withPhases(
+                Phases.startingIn(BoardMood.calm()).thenAtHealth(SECOND_PHASE_AT, BoardMood.calm()).holdingItDown()));
+    }
+
+    private static DefinedEnemyMob bossHurtIntoItsLastPhase() {
+        GameWorld world = contextWithStraightPath();
+        DefinedEnemyMob boss = bossOfTwoPhases(world);
+        boss.doDamage(Damage.physical(boss.getHealth() * 3 / 4));
+        EnemyFixtures.tickEnemies(world, 1, LONG_AFTER);
+        return boss;
+    }
+
+    @Test
+    void aBossInItsFirstPhaseShowsANotchWhereItsNextPhaseBeginsAndOneOfTwoDotsReached() {
+        EnemyMob boss = bossOfTwoPhases(contextWithStraightPath());
+
+        EnemyBarsDraw bars = barsOf(boss, 0).getFirst();
+
+        assertThat(bars.bars()).singleElement().satisfies(health -> {
+            assertThat(health.notches()).containsExactly(SECOND_PHASE_AT);
+            assertThat(health.seal()).isEmpty();
+        });
+        assertThat(bars.dots()).isEqualTo(new EnemyBarsDraw.PhaseDots(2, 1));
+    }
+
+    @Test
+    void aBossHurtIntoItsLastPhaseShowsNoNotchAndBothDotsReached() {
+        EnemyMob boss = bossHurtIntoItsLastPhase();
+
+        EnemyBarsDraw bars = barsOf(boss, LONG_AFTER).getFirst();
+
+        assertThat(bars.bars()).singleElement().satisfies(health -> assertThat(health.notches()).isEmpty());
+        assertThat(bars.dots()).isEqualTo(new EnemyBarsDraw.PhaseDots(2, 2));
+    }
+
+    @Test
+    void aBossHeldDownInItsPhaseShowsTheSealWhereNoHealTakesItPast() {
+        EnemyMob boss = bossHurtIntoItsLastPhase();
+
+        EnemyBarsDraw.Bar health = barsOf(boss, LONG_AFTER).getFirst().bars().getFirst();
+
+        assertThat(health.seal()).map(EnemyBarsDraw.Seal::at).contains(SECOND_PHASE_AT);
     }
 }

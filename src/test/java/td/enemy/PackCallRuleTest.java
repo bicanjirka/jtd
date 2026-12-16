@@ -3,6 +3,8 @@ package td.enemy;
 import org.junit.jupiter.api.Test;
 import td.board.BoardMood;
 import td.damage.Damage;
+import td.damage.DamageUnits;
+import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.LevelFixtures;
 import td.fixtures.WorldFixtures;
@@ -28,14 +30,14 @@ class PackCallRuleTest {
     private static final int KIND_BOUNTY = 7;
 
     private final GameWorld world = threeLanes();
-    private int time;
+    private final EnemyClock clock = EnemyClock.over(this.world);
 
     @Test
     void itCallsTheNextPackEachTimeWhereTheNextLaneBeginsAndTheFirstAgainAfterTheLast() {
         DefinedEnemyMob caller = this.caller();
         this.intoItsLastPhase(caller);
 
-        this.tickAll(3 * PERIOD);
+        this.clock.tick(3 * PERIOD);
 
         assertThat(this.called()).extracting(mob -> mob.definition().id(), DefinedEnemyMob::pathIndex)
                 .containsExactly(tuple("lone", 1), tuple("pair", 2), tuple("pair", 2), tuple("lone", 0));
@@ -44,14 +46,14 @@ class PackCallRuleTest {
     @Test
     void itCallsNoneBeforeItsPhaseNorOnceItIsDead() {
         DefinedEnemyMob caller = this.caller();
-        this.tickAll(2 * PERIOD);
+        this.clock.tick(2 * PERIOD);
         int beforeItsPhase = this.called().size();
         this.intoItsLastPhase(caller);
-        this.tickAll(PERIOD);
+        this.clock.tick(PERIOD);
         int inIt = this.called().size();
 
         caller.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
-        this.tickAll(3 * PERIOD);
+        this.clock.tick(3 * PERIOD);
 
         assertThat(beforeItsPhase).isZero();
         assertThat(this.called()).hasSize(inIt);
@@ -63,9 +65,9 @@ class PackCallRuleTest {
         this.intoItsLastPhase(caller);
         this.world.changeEveryLane(Lane::turned);
 
-        this.tickAll(PERIOD);
+        this.clock.tick(PERIOD);
         DefinedEnemyMob first = this.called().getFirst();
-        this.tickAll(SquadAction.ofTheirKind("lone", Rank.GRUNT, 1).warnedTicks() + 1);
+        this.clock.tick(SquadAction.ofTheirKind("lone", Rank.GRUNT, 1).warnedTicks() + 1);
 
         assertThat(first.getX()).isGreaterThan(LENGTH - CELL);
         assertThat(first.distanceToExit()).isGreaterThan(LENGTH - CELL);
@@ -75,12 +77,12 @@ class PackCallRuleTest {
     void whatItCallsHasTheHealthOfItsKindAndPaysNothing() {
         DefinedEnemyMob caller = this.caller();
         this.intoItsLastPhase(caller);
-        this.tickAll(PERIOD + SquadAction.ofTheirKind("lone", Rank.GRUNT, 1).warnedTicks() + 1);
+        this.clock.tick(PERIOD + SquadAction.ofTheirKind("lone", Rank.GRUNT, 1).warnedTicks() + 1);
         DefinedEnemyMob lone = this.called().getFirst();
         int before = this.world.economy().getCredits();
 
         lone.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
-        this.tickAll(1);
+        this.clock.tick(1);
 
         assertThat(lone.getMaxHealthPoints()).isEqualTo(KIND_HEALTH);
         assertThat(lone.wasKilled()).isTrue();
@@ -113,20 +115,13 @@ class PackCallRuleTest {
     }
 
     private void intoItsLastPhase(DefinedEnemyMob caller) {
-        caller.doDamage(Damage.physical(Math.round(HEALTH * 0.6f * 100)));
-        this.tickAll(1);
+        caller.doDamage(Damage.physical(DamageUnits.ofPoints(HEALTH * 0.6f)));
+        this.clock.tick(1);
     }
 
     /** Those the caller called, as they came. */
     private List<DefinedEnemyMob> called() {
         return Arrays.stream(this.world.enemies().getEnemies()).map(mob -> mob.accept(EnemyMobVisitor.AS_DEFINED))
                 .filter(body -> !body.definition().id().equals("caller")).toList();
-    }
-
-    private void tickAll(int ticks) {
-        for (int i = 0; i < ticks; i++) {
-            this.time++;
-            EnemyFixtures.tickEnemies(this.world, this.time, this.time);
-        }
     }
 }

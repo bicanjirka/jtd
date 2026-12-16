@@ -6,6 +6,10 @@ import java.util.Optional;
 /** Petals the Immaculate's lotus has shed: flying over the board, or lying on it. */
 public record ImmaculatePetalsDraw(List<Loose> petals, boolean inAir) implements ImmaculateBossDraw {
 
+    public ImmaculatePetalsDraw {
+        petals = List.copyOf(petals);
+    }
+
     /**
      * One of them.
      *

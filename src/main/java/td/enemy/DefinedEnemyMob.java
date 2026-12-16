@@ -250,6 +250,11 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.motion;
     }
 
+    /** Whether a rewind another enemy casts turns its health back: as its rank says, unless a rule of its fight lets it. */
+    boolean letsOthersRestoreIt() {
+        return this.rank.swayedByOthers() || this.mechanics.letOthersRestore();
+    }
+
     /** Turns health back towards what it was {@code windowTicks} ago, as {@link MobRecovery#rewind} says. */
     void rewind(int windowTicks) {
         if (!this.isDead()) {
@@ -319,6 +324,14 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
     }
 
+    /**
+     * Lays {@code own}, a debuff a rule of its fight gives it, at its full length whatever its tenacity; what its traits
+     * keep out they keep out of this too.
+     */
+    void applyOwnEffect(Effect own) {
+        this.effects.applyOwn(own, this.trace.observer());
+    }
+
     /** Ends every effect at once, a lasting mark included. */
     public void clearEffects() {
         this.effects.clear(this.gameWorld.enemyObservation().causeOr("cleared"), this.trace.observer());
@@ -360,7 +373,7 @@ public final class DefinedEnemyMob implements EnemyMob {
      */
     void flyTo(double distance, float speed) {
         float walk = this.definition.baseSpeed() * this.birth.speedMultiplier();
-        if (walk > 0f && this.motion.flyTo(distance, this.definition.id())) {
+        if (walk > 0f && this.motion.flyTo(distance)) {
             this.stats.lifted(speed / walk);
         }
     }

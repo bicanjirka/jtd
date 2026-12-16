@@ -33,7 +33,6 @@ td/tower/mortar/MortarTower.shellProfiles
 td/tower/mortar/ShellKind.extraPoints
 td/tower/obelisk/SonarSweep.radiansPerTick
 td/tower/TowerUse.allUnused
-td/balance/PlayRecord$Result.livesLost
 td/balance/PlayRecord$Result.won
 td/tower/ComposedTower.isDisrupted
 td/tower/TowerAppearance.isDisrupted
@@ -84,7 +83,6 @@ td/tower/upgrade/UpgradeTree.withCluster
 td/tower/upgrade/UpgradeTree.withFork
 td/tower/upgrade/UpgradeTree.withTiers
 td/tower/TowerHits.deal
-td/balance/LevelPlay.play
 td/enemy/TraitContext.<init>
 td/enemy/HitResolution.resolve
 td/projectile/CannonballProjectile.<init>

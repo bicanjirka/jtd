@@ -94,7 +94,7 @@ final class KeeperArt {
     }
 
     /**
-     * A tall flat pane of six sides round it, barely filled: its left facets in the sand's pale tone, its right in the
+     * A tall flat many-sided pane round it, barely filled: its left facets in the sand's pale tone, its right in the
      * grain's, its upper left edge bright where the one light catches it, and the prism's front edge down its middle.
      * As it closes its edges rise one after another round from its top, and its fill and front edge come with the last.
      */

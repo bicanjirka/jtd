@@ -179,12 +179,14 @@ A builder and the painter of what it describes sit in one package and meet only 
   shows, never by how strongly it shows: a fade is the composite's. What a painter keeps is its own: `Java2DFrameRenderer` owns one `KeptPictures`,
   which the art reaches only inside the paint it opens, on the one thread that paints with it (ADR 0038); every first
   drawing in a paint of the board takes from its one allowance.
-- **Light.** Each level has its own light (`SceneLight`); one of the two values the frame build keeps from frame to
+- **Light.** Each level has its own light (`SceneLight`); one of the three values the frame build keeps from frame to
   frame is `BoardLightClock`, a Nuke's brightening on the wall clock, at most one beginning a second.
-- **Damage numbers.** The other is `DamageNumbers`: the numbers in the air and the counters of damage over time, on
+- **Dark.** Another is `BoardDarkClock`, the dark a boss's fight sweeps over the ground, on the wall clock (ADR 0042).
+- **Damage numbers.** The third is `DamageNumbers`: the numbers in the air and the counters of damage over time, on
   the wall clock, fed by the world's `HitFeed` while their mode is not Off. A number is a draw of its own at the top
   height, `NUMBER`, over everything else on the board (ADR 0040).
-- **Order and families.** `DrawHeight.of` places every board draw in the paint order (height by height, far edge to near)
+- **Order and families.** `DrawHeight.of` places every board draw in the paint order (height by height, far edge to near, the larger of two
+  enemies on one row over the smaller)
   and `PaintFamily.of` charges it to one family, both exhaustive over the sealed draws; the performance harness times
   the paint by family against each family's share.
 - Positions interpolate between the last two ticks. Cosmetics and damage numbers run on the wall clock.
@@ -213,7 +215,7 @@ A builder and the painter of what it describes sit in one package and meet only 
   play: the world republishes the level with the lane as it now runs, for the frame and the next arrivals, and each
   enemy yet to come to the wall is handed the new course. A lane may also be turned over to run backwards (`LaneTurns`):
   every lane at once in one publish, each enemy but a boss turned about on a course of its own; a wave sent and a game
-  restored run forward again. One enemy may fly a straight cut of its lane, the cut a fallen wall makes, on a course of
+  restored run forward again. One enemy may fly a straight cut of its lane (`Lane.cut`), on a course of
   its own, Airborne, and land back on its lane's course where the cut ends (`PathMotion.flyTo`).
 - **Rounds.** Every path has the same wave count, and round *N* spawns every path's wave *N*.
 - Records: [0005](adr/0005-level-load-tears-down-first.md),

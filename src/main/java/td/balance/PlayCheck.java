@@ -3,10 +3,8 @@ package td.balance;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import org.slf4j.LoggerFactory;
-import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -14,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The play check: one level played headlessly by players that try before they buy, each allowed a different part of
@@ -48,18 +47,9 @@ public final class PlayCheck {
     record Options(String level, long seed, int ahead, Optional<String> players, boolean verbose) {
 
         static Options of(String[] args) {
-            return new Options(option(args, "--level").orElse("iron"), Long.parseLong(option(args, "--seed").orElse("1")),
-                    Integer.parseInt(option(args, "--ahead").orElse("0")), option(args, "--players"),
-                    Arrays.asList(args).contains("--verbose"));
-        }
-
-        static Optional<String> option(String[] args, String name) {
-            for (int i = 0; i < args.length - 1; i++) {
-                if (args[i].equals(name)) {
-                    return Optional.of(args[i + 1]);
-                }
-            }
-            return Optional.empty();
+            ToolArguments given = ToolArguments.of(args, Set.of("--level", "--seed", "--ahead", "--players"), Set.of("--verbose"));
+            return new Options(given.value("--level").orElse("iron"), Long.parseLong(given.value("--seed").orElse("1")),
+                    Integer.parseInt(given.value("--ahead").orElse("0")), given.value("--players"), given.has("--verbose"));
         }
 
         /** The players asked for, of {@code field}. */
@@ -78,9 +68,7 @@ public final class PlayCheck {
         if (options.verbose()) {
             ((Logger) LoggerFactory.getLogger(SearchingPlayer.class)).setLevel(Level.INFO);
         }
-        LevelDefinition level = new BuiltInLevelCatalog().levels().stream()
-                .filter(one -> one.name().toLowerCase(Locale.ROOT).contains(options.level().toLowerCase(Locale.ROOT)))
-                .findFirst().orElseThrow(() -> new IllegalArgumentException("No level named like " + options.level()));
+        LevelDefinition level = BuiltInLevels.named(options.level());
         BoardSurvey survey = BoardSurvey.of(level);
         List<Contestant> contestants = options.playing(Contestant.field(options.ahead()));
         Map<String, String> rooms = rooms(level.name());
@@ -137,12 +125,12 @@ public final class PlayCheck {
     /** The wave stage's room per round of {@code level}, when its sheet is stored. */
     private static Map<String, String> rooms(String level) {
         Map<String, String> rooms = new LinkedHashMap<>();
-        if (!Files.exists(ReportPage.FOLDER.resolve(WavePowerReport.SHEET + ".tsv"))) {
+        List<List<String>> sheet = ReportPage.stored(WavePowerReport.SHEET);
+        if (sheet.isEmpty()) {
             return rooms;
         }
         ReportPage.sayIfOlder(WavePowerReport.SHEET, TowerBench.TEAM_SHEET, "the rounds' room is from before the teams were"
                 + " measured again; WavePowerReport weighs it again");
-        List<List<String>> sheet = ReportPage.load(WavePowerReport.SHEET);
         int round = sheet.getFirst().indexOf("round");
         int room = sheet.getFirst().indexOf("room");
         sheet.stream().skip(1).filter(row -> row.getFirst().equals(level))

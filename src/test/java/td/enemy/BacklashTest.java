@@ -132,6 +132,24 @@ class BacklashTest {
     }
 
     @Test
+    void aHealThatLandedPastASpentPoolStrikesForWhatItHasLeftWhenBacklashLandsAgain() {
+        DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 4);
+        enemy.doDamage(Damage.physical(enemy.getHealth() / 2));
+        List<Damage> credited = new ArrayList<>();
+        int perTick = 20;
+        int ticks = 100;
+        float worth = StatCurves.restoreFactor(0f);
+        backlash(enemy, perTick * ticks * worth / 4, credited);
+        enemy.applyEffect(Effect.heal(perTick, ticks, DamageSink.none()));
+        credited.clear();
+
+        backlash(enemy, credited);
+
+        assertThat(credited).containsExactly(Damage.magic(Math.round(perTick * ticks * worth * 3 / 4)));
+        assertThat(enemy.hasEffect(EffectKind.HEAL)).isFalse();
+    }
+
+    @Test
     void regenerationPastWhatThePoolHasLeftHealsAgainOnceItIsSpent() {
         float pointsPerSecond = 20f;
         DefinedEnemyMob enemy = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("mending")

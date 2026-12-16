@@ -1,6 +1,5 @@
 package td.enemy;
 
-import td.path.ArcLengthPath;
 import td.path.Point;
 import td.path.Vec2;
 import td.util.ThreadConfined;
@@ -9,7 +8,7 @@ import td.world.LoadedLevel;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 
 /**
@@ -18,9 +17,6 @@ import java.util.OptionalInt;
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class MobHorde implements MobMechanic {
-
-    /** How near a place a lane must pass, in cells, to run through it. */
-    private static final double THROUGH_CELLS = 0.75;
 
     private final HordeRule rule;
 
@@ -49,13 +45,10 @@ public final class MobHorde implements MobMechanic {
         });
     }
 
-    /** While it stands: the next wave once its count is down, which does not run while it winds up a turn of time. */
+    /** While it stands: the next wave once its count is down. */
     private void pour(DefinedEnemyMob mob, OptionalInt place, MobStand stand, GameWorld world, int gameTime) {
         if (this.comeIn.isEmpty()) {
             this.comeInAt(mob, place, stand, world.level());
-        }
-        if (mob.moments().casting().windUp().filter(cast -> cast.family() == CastFamily.REWIND).isPresent()) {
-            return;
         }
         if (this.untilNext == 0) {
             this.bring(mob, world);
@@ -138,16 +131,11 @@ public final class MobHorde implements MobMechanic {
         }
         int scale = level.board().scale();
         Point cell = places.get(place.getAsInt());
-        Vec2 centre = cell.centre(scale);
         List<SquadPlace> through = new ArrayList<>();
         for (int lane = 0; lane < level.pathCount(); lane++) {
-            Optional<ArcLengthPath> course = level.laneAt(lane).course();
-            if (course.isPresent()) {
-                ArcLengthPath.Nearest nearest = course.get().nearest(centre.x(), centre.y());
-                if (nearest.distance() <= THROUGH_CELLS * scale) {
-                    through.add(SquadPlace.along(lane, nearest.along()));
-                }
-            }
+            int passing = lane;
+            level.laneAt(lane).course().map(course -> StandRule.passing(course, cell, scale)).orElse(OptionalDouble.empty())
+                    .ifPresent(along -> through.add(SquadPlace.along(passing, along)));
         }
         return through.isEmpty() ? List.of(SquadPlace.along(mob.pathIndex(), mob.motion().distance())) : List.copyOf(through);
     }

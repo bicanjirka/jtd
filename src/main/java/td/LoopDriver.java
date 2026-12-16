@@ -160,7 +160,7 @@ final class LoopDriver<F> {
 
     /** Has the EDT show how the level ended, once a boss whose fall ended it has fallen. */
     private void reportEnd() {
-        if (!this.standstill.isOn()) {
+        if (this.untold.isPresent() && !this.standstill.isOn()) {
             this.untold.filter(this.engine.outcome()::equals).ifPresent(outcome -> this.eventDispatch.execute(() -> this.reactions.levelEnded().accept(outcome)));
             this.untold = Optional.empty();
         }

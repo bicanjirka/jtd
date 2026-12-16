@@ -11,6 +11,10 @@ import java.util.List;
  */
 public record GrandmasterFieldDraw(BoardGeometry board, List<Foot> feet, Ledger ledger, float clock, float alpha) implements GrandmasterBossDraw {
 
+    public GrandmasterFieldDraw {
+        feet = List.copyOf(feet);
+    }
+
     /** Where one stands, how far its squares reach, and how bright a hit on it flares in them, 0 to 1. */
     public record Foot(float x, float y, float reach, float flare) {
     }

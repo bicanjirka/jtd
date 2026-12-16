@@ -143,16 +143,6 @@ final class AbilitySpawnFactory {
     }
 
     /**
-     * The bodies of {@code squad}, one behind another from where its caster's lane begins, or from where on the lane its
-     * mechanic names it says.
-     */
-    static List<DefinedEnemyMob> squad(GameWorld world, DefinedEnemyMob caster, SquadAction squad) {
-        Optional<SquadLane> named = caster.mechanics().find(SquadLane.class);
-        return squad(world, caster, squad, SquadPlace.along(named.map(SquadLane::squadLane).orElse(caster.pathIndex()),
-                named.map(SquadLane::squadFrom).orElse(0.0)));
-    }
-
-    /**
      * The bodies of {@code squad}, one behind another from {@code place}, with its lane or against it; a body that takes
      * no share of its caster's health has its kind's, as a wave's would.
      */

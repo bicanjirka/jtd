@@ -22,8 +22,8 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * Describes what the Warden brings with her: a thread of wax to each Nurse that walks in step behind her; round each seal
- * a ring of comb that fills with amber as its clock, a cord of beads from each Nurse tied to it and red cells for what
+ * Describes what the Warden brings with her: a thread of wax to each attendant that walks in step behind her; round each seal
+ * a ring of comb that fills with amber as its clock, a cord of beads from each feeder tied to it and red cells for what
  * they fed, and the shards of its shell as it breaks; husks where she lay once she is
  * out; drops of amber behind her frenzy; and, as she is killed, amber closing over her for good.
  */
@@ -51,9 +51,9 @@ final class WardenFrameBuilder implements BossBody {
     private static final int DROPS = 9;
     private static final float DROP_EVERY_CELLS = 0.6f;
     private static final float DROP_CELLS = 0.22f;
-    /** How far behind a flying Nurse its streak shows at most. */
+    /** How far behind a flying attendant its streak shows at most. */
     private static final float STREAK_CELLS = 2.5f;
-    /** How far a flying Nurse goes for one beat of its wings. */
+    /** How far a flying attendant goes for one beat of its wings. */
     private static final float BEAT_CELLS = 0.5f;
 
     @Override
@@ -80,7 +80,7 @@ final class WardenFrameBuilder implements BossBody {
         return draws;
     }
 
-    /** A thread of wax from her to each of her Nurses that has come up to its slot and walks in step. */
+    /** A thread of wax from her to each of her attendants that has come up to its slot and walks in step. */
     private static void addThreads(List<BossDraw> draws, BossFight fight, float alpha) {
         DefinedEnemyMob mob = fight.mob();
         Optional<MobAttendance> attendance = mob.appearance().mechanic(MobAttendance.class);
@@ -98,7 +98,7 @@ final class WardenFrameBuilder implements BossBody {
         }
     }
 
-    /** A streak behind each of her Nurses flying to her, back towards where it took off, and its wings. */
+    /** A streak behind each of her attendants flying to her, back towards where it took off, and its wings. */
     private static void addFlights(List<BossDraw> draws, BossFight fight, float alpha) {
         DefinedEnemyMob mob = fight.mob();
         float cell = mob.cellSize();
@@ -124,7 +124,7 @@ final class WardenFrameBuilder implements BossBody {
     }
 
     /**
-     * The ring round one seal, the cords of the Nurses tied to it and the shards of its shell as it broke; drained at
+     * The ring round one seal, the cords of the feeders tied to it and the shards of its shell as it broke; drained at
      * least {@code drained} of the way to husks.
      */
     private void addEgg(List<BossDraw> draws, BossFight fight, MobSeal seal, MobSeal.Egg egg, float alpha, float drained) {
@@ -154,7 +154,7 @@ final class WardenFrameBuilder implements BossBody {
         }
     }
 
-    /** A tied Nurse's cord, its beads running to the shell; a cut one whipping back, for a moment, then gone. */
+    /** A tied feeder's cord, its beads running to the shell; a cut one whipping back, for a moment, then gone. */
     private static void addCord(List<BossDraw> draws, MobSeal.Tie tie, float x, float y, float bow, float now, float alpha) {
         float cut = 0f;
         if (tie.cutAt().isPresent()) {
@@ -194,7 +194,7 @@ final class WardenFrameBuilder implements BossBody {
     }
 
     @Override
-    public List<BossDraw> fallen(BossFight fight, float x, float footY) {
+    public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         DefinedEnemyMob mob = fight.mob();
         List<BossDraw> draws = new ArrayList<>();
         OptionalInt since = mob.moments().ticksSince(Moment.DEATH, fight.gameTime());

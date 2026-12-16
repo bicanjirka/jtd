@@ -11,9 +11,12 @@ mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench         # every 
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerReport        # prices and verdicts from the bench's sheets; seconds
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerPriceWriter   # writes the prices the report calls off into the towers' sources
 mvn -q compile exec:java -Dexec.mainClass=td.balance.PlayCheck          # one level played by players that try before they buy; twenty minutes
+mvn -q compile exec:java -Dexec.mainClass=td.balance.BossCheck          # the power a boss may take in one round of a level; needs the level's stored play
+mvn -q compile exec:java -Dexec.mainClass=td.balance.BossBench          # every type boss's health at 100 against a general panel; minutes a boss
+mvn -q compile exec:java -Dexec.mainClass=td.balance.BossMechanicWeigher   # what each part of a type boss's fight is worth; minutes a boss
 ```
 
-The balance book, one page of every sheet and the content with charts and pictures, is written by a script beside
+The balance book, one page of the stages' sheets and the content with charts and pictures, is written by a script beside
 the balance skill (seconds; `target/runtime-classpath.txt` comes from `mvn -q dependency:build-classpath
 -Dmdep.outputFile=target/runtime-classpath.txt`):
 
@@ -26,9 +29,15 @@ java -cp "target/classes;target/balance-book;$(cat target/runtime-classpath.txt)
 `WavePowerReport` takes `--levels rift,hive`; `TowerBench` takes `--towers sniper,burst`, `--scenarios stream,group`,
 `--teams` and `--quick`; `TowerReport` reads what the bench stored, and with `--tower <it>` prints only that tower's rows
 (it still stores and publishes every tower); `PlayCheck` takes `--level rift`
-(Iron Crossing without it), `--seed 7`, `--players best,mortar`, `--ahead 1` and `--verbose`. All store their rows in
+(Iron Crossing without it), `--seed 7`, `--players best,mortar`, `--ahead 1` and `--verbose`. `BossCheck` takes
+`--boss yeti` and `--level rift`, and, each counted from 1, `--round 8` and `--lane 2` (without them the place the level
+last writes the boss, else the last round's longest lane); `BossBench` takes `--boss yeti,golem` (every type boss
+without it), `--credits 1600`, `--ceiling`, `--trials 800` (how many changes each climb to the ceiling may try) and
+`--judged-from 201` (other seeds, for another sample); `BossMechanicWeigher` takes `--boss knight,yeti` and
+`--credits 1600`. All store their rows in
 `target/balance/`. `WavePowerReport` reads the bench's sheets, so it runs after `TowerBench`; with `--levels` it
-prints and stores nothing, as `PlayCheck` does with `--players`.
+prints and stores nothing. `PlayCheck` with `--players` stores only the level's play script, and that only when the best
+effort plays.
 
 ## Which run a change needs
 
@@ -65,7 +74,7 @@ person (`ReportPage` writes both).
 | 5 Play | `PlayCheck` (a full run; reads `wave-power.tsv` only to show each round's room beside the play) | `play.tsv`: one row per player, its leaks, spending and verdict; `play-rounds.tsv`: every round of every player; `play-script-<level>.tsv`: every purchase, in the words a play script replays, and the play's seed, stored whenever the best effort plays | `play.html` |
 
 The balance book is no stage: it measures and judges nothing. `BookPage` writes `book.html`, one page for a person, from
-whatever sheets are stored and from the content as defined: the scaling curves, every tower with its tiers, nodes
+whatever of the stages' sheets are stored and from the content as defined: the scaling curves, every tower with its tiers, nodes
 and prices, the teams and team strategies, every enemy at every rank with its picture, every affix, every level's
 rounds and the last play. It embeds its data, so it opens from disk. Rerun it after any stage. The pictures are
 drawn with the board's painters, which the balance tools may not know, so a script outside the sources draws them
@@ -92,7 +101,7 @@ The measure is always a threshold: the weakest rig that lets nothing through, fo
 
 ## An enemy's power
 
-Every figure is a multiple of the Walker of the same rank, which is 1.0 on every axis. Enemies walk in groups (six
+Every figure is a multiple of the Walker of the same rank (the Champion Walker for a Boss), which is 1.0 on every axis. Enemies walk in groups (six
 at Grunt, Soldier and Veteran, three at Elite, one at Champion and Boss), and the rig's hits grow with rank as an upgraded
 defence's do.
 
@@ -225,8 +234,8 @@ Each level's `ROUNDS` table notes its gates and boss rounds above them; a change
 
 The Labyrinth is three long rounds that pay while they run; the report counts a round's pay only once it is over, so
 its rooms there mean little and its waves are proved in play, not by the report. Its middle round is Elite: that is what
-Boss weighed before the rank ladder was steepened. For the same reason the Warden calls two Elite Drones at a time, not
-three, and its round's escort is Elite.
+Boss weighed before the rank ladder was steepened. For the same reason what the Warden calls is
+Elite, and so is its round's escort.
 
 The Warden's round stands far under its level's line (room about 0.3), and the players in code lose it every time.
 It is the one round the method flags and does not fix: the Warden stays as authored and is played by hand. Its script
@@ -451,23 +460,28 @@ last tier, so any node may be bought, and one round with the boss alone. A boss 
 (`GeneralPanel`): five teams of a few kinds, each placed where its kinds cover most lane with the purse split evenly,
 none searched for the boss, so a boss with one hard counter is not levelled against that counter. A defence is judged
 on twelve seeds and wins where it loses no life on at least 85% of them; the boss's power is doubled or halved, and
-halved apart to within a twentieth, to the most at which the panel's best team still wins (its limit). The health at
+halved apart to within a twentieth, to the most at which the panel's best team still wins (its limit; `none` when it
+loses even at the least power a script may write). The health at
 100 is found as a fixed point: the boss's health is scaled by its limit and measured again until the limit is 100
-within a twentieth, the rest of its fight as written. Beside it: how much more power that team still wins half its
+within a twentieth, the rest of its fight as written; `limit there` holds the panel's limit at that health, and where it
+is further off than that the search did not settle and the health is not to be used. Beside it: how much more power that team still wins half its
 seeds at (near 1, a cliff), and the boss's limit at that health against the panel with half and with twice the
 purse. `--ceiling` also searches a defence for the boss (one change at a time, tried on four seeds, judged on the
 twelve) and reports its limit, the most a player who knows the boss may reach. `boss-bench.tsv` holds a row per boss
 (a run of some bosses replaces only theirs), `boss-bench-defences.tsv` each boss's best panel team and its searched
-defence, and `boss-bench.html` the page. `BossHealthWriter` writes the health at 100 column into the boss step of
-each type's source; the owner rounds it first, and reads the change and plays before it is kept. The healths at 100 in the game were set once this way (three runs
-at 1,600 credits, rounded); how, and each run's numbers, are in the champion-rank feature request, so the bench need
-not be run again to know where they came from.
+defence, and `boss-bench.html` the page. No tool writes a health into the sources: the owner rounds the figure, types it
+into the boss step of a new boss and plays it. The healths at 100 in the game were set once this way (three runs at
+1,600 credits, rounded); how, and each run's numbers, are in the champion-rank feature request, so the bench need not be
+run again to know where they came from.
 
 **What a boss's parts are worth.** `BossMechanicWeigher` (`--boss knight`) measures a boss's limit on the same arena
 whole and with one part of its fight taken away: a trait, an ability term or a mechanic. It measures against the defence
 `BossBench` stored for it and against the best of a panel of general teams placed where their kinds cover most lane,
 with no search for the boss. A part whose loss lifts neither limit asks nothing of a defence; one that lifts only the
-panel's is a check the boss's own counter sidesteps. It stores `boss-mechanics.tsv` and `boss-mechanics.html`.
+panel's is a check the boss's own counter sidesteps. A part others lean on cannot be taken away alone: its row gives the
+load's own message for it. The searched defence is there only after a `BossBench --ceiling` run for that boss (`-`
+without one), and reads `not built` where this run's `--credits` do not cover it. A stored tower whose nodes no loadout
+has any more stops the run: search the defence again. It stores `boss-mechanics.tsv` and `boss-mechanics.html`.
 
 **Slack.** A level is meant to be barely won by spending all it pays. What the last round pays buys nothing, so
 the measure is what the best effort has unspent as the last round starts, as a share of everything paid before it:
@@ -493,6 +507,7 @@ level it clears with nothing to spare is one a person loses.
 - **How hard the game is for a person.** The play check shows that a level can be held and what cannot hold it;
   how much of the best effort's play a person finds is not measured.
 - **Bosses.** Their rows are estimates. A type boss's health at 100 comes from `BossBench`, and each placement's power
-  from the owner's play, with `BossCheck` reporting where a placed boss only just costs no life.
+  from the owner's play, with `BossCheck` reporting where a placed boss only just costs no life. A boss's power is a
+  percent of its own health and is not on the Walker scale, so it compares with no enemy's or tower's number here.
 - **Lives.** A leak is a loss to the rig; how many leaks a level forgives is not measured.
 - **One seed.** A play is one roll of the game's dice; `--seed` plays another.

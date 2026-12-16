@@ -2,11 +2,12 @@ package td.enemy;
 
 import org.junit.jupiter.api.Test;
 import td.damage.Damage;
+import td.damage.DamageUnits;
+import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.world.GameWorld;
 
-import java.util.Arrays;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -22,8 +23,8 @@ class ShedRuleTest {
     private static final int AT = 500;
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
+    private final EnemyClock clock = EnemyClock.over(this.world);
     private final DefinedEnemyMob shedder;
-    private int time;
 
     ShedRuleTest() {
         this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("kin").withBaseSpeed(0f));
@@ -37,29 +38,29 @@ class ShedRuleTest {
 
     @Test
     void itHasShedASwarmForEachPartOfItsHealthItLost() {
-        this.shedder.doDamage(Damage.physical(points(3 * HEALTH / PARTS + 1)));
+        this.shedder.doDamage(Damage.physical(DamageUnits.ofPoints(3 * HEALTH / PARTS + 1)));
 
-        this.tickAll(2);
+        this.clock.tick(2);
 
         assertThat(this.kin()).hasSize(3 * MEMBERS);
     }
 
     @Test
     void killedFromAboveEveryMarkItShedsEverySwarmItHeld() {
-        this.shedder.doDamage(Damage.physical(points(HEALTH / PARTS + 1)));
-        this.tickAll(1);
+        this.shedder.doDamage(Damage.physical(DamageUnits.ofPoints(HEALTH / PARTS + 1)));
+        this.clock.tick(1);
 
-        this.shedder.doDamage(Damage.physical(points(2 * HEALTH)));
-        this.tickAll(1);
+        this.shedder.doDamage(Damage.physical(DamageUnits.ofPoints(2 * HEALTH)));
+        this.clock.tick(1);
 
         assertThat(this.kin()).hasSize(PARTS * MEMBERS);
     }
 
     @Test
     void aSwarmLiesBehindItACellApartAndNoneAhead() {
-        this.shedder.doDamage(Damage.physical(points(HEALTH / PARTS + 1)));
+        this.shedder.doDamage(Damage.physical(DamageUnits.ofPoints(HEALTH / PARTS + 1)));
 
-        this.tickAll(1);
+        this.clock.tick(1);
 
         double cell = this.shedder.cellSize();
         assertThat(this.kin()).extracting(DefinedEnemyMob::getX).map(x -> (AT - x) / cell)
@@ -69,18 +70,6 @@ class ShedRuleTest {
     }
 
     private List<DefinedEnemyMob> kin() {
-        return Arrays.stream(this.world.enemies().getEnemies()).map(mob -> mob.accept(EnemyMobVisitor.AS_DEFINED))
-                .filter(body -> body.definition().id().equals("kin")).toList();
-    }
-
-    private static int points(int points) {
-        return points * 100;
-    }
-
-    private void tickAll(int ticks) {
-        for (int i = 0; i < ticks; i++) {
-            this.time++;
-            EnemyFixtures.tickEnemies(this.world, this.time, this.time);
-        }
+        return EnemyFixtures.bodiesOf(this.world, "kin");
     }
 }

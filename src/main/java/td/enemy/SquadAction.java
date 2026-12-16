@@ -5,8 +5,8 @@ import td.util.TickRate;
 import java.util.Optional;
 
 /**
- * Calls {@code members} of {@code definitionId} at {@code rank}, one behind another, to where the caster's lane begins,
- * or the lane its {@link SquadLane} names; they pay nothing.
+ * Calls {@code members} of {@code definitionId} at {@code rank}, one behind another, to where the caster's lane begins;
+ * a rule of its fight may call them elsewhere ({@link SquadPlace}). They pay nothing.
  *
  * @param healthShare how much of the caster's full health each has; empty for the health of its own kind at its rank
  * @param warnedTicks how long after the call the first of them steps on

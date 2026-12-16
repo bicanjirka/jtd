@@ -97,6 +97,21 @@ final class ReportPage {
         }
     }
 
+    /** {@code name}'s sheet, its header first; empty when none is stored. */
+    static List<List<String>> stored(String name) {
+        return Files.exists(FOLDER.resolve(name + ".tsv")) ? load(name) : List.of();
+    }
+
+    /** The rows of {@code name}'s sheet stored under {@code header}; none when there is no sheet or its columns have changed. */
+    static List<List<String>> rows(String name, List<String> header) {
+        List<List<String>> sheet = stored(name);
+        if (sheet.isEmpty() || sheet.getFirst().equals(header)) {
+            return sheet.stream().skip(1).toList();
+        }
+        say(name + ".tsv has other columns than now: its rows are left out");
+        return List.of();
+    }
+
     /**
      * Says so when the stored {@code sheet} is older than {@code source}, which it should follow, and {@code what} that
      * means; nothing when either is missing. Two sheets stored or copied together count as of one age.

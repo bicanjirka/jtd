@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.effect.Cleanse;
 import td.effect.EffectKind;
 import td.stat.DisruptionAura;
 import td.term.TermNumbers;
@@ -19,18 +20,8 @@ final class AbilityText {
 
     static final String ICED_OVER = "; a tower in ice neither turns nor acts";
 
-    /**
-     * What a sentence needs from the world: enemy names by id, and where the squads its enemy calls come in, as its
-     * mechanics say.
-     */
-    record Words(Function<String, String> enemyName, String squadsCome) {
-
-        /** Where a squad comes in unless a mechanic of its caller says otherwise. */
-        static final String LANE_START = "to where its lane begins";
-
-        Words(Function<String, String> enemyName) {
-            this(enemyName, LANE_START);
-        }
+    /** What a sentence needs from the world: enemy names by id. */
+    record Words(Function<String, String> enemyName) {
     }
 
     private AbilityText() {
@@ -87,7 +78,7 @@ final class AbilityText {
             case MechanicAction set -> set.mechanic().says().plus(brought(set.mechanic().brings(), words));
             case FreezeNearAction freeze -> TermText.of("ices over every tower within " + TermNumbers.cells(freeze.radiusCells())
                     + " for " + seconds(freeze.ticks()) + ICED_OVER);
-            case BirthAction birth -> BirthText.of(birth, words.enemyName().apply(birth.definitionId()), words.squadsCome());
+            case BirthAction birth -> BirthText.of(birth, words.enemyName().apply(birth.definitionId()));
             case FellCalledAction _ -> TermText.of("everything it called dies with it");
         };
     }
@@ -128,7 +119,7 @@ final class AbilityText {
                             + " a second and ").plus(EffectKind.SPELLPROOF).plus(", " + lasts);
             case RAIN -> TermText.of("leaves rain " + reach + " wide that gives enemies in it ")
                     .plus(EffectKind.HEAL).plus(" of " + TermNumbers.number(zone.power() * TickRate.TICKS_PER_SECOND)
-                            + " a second and puts out their ").plus(EffectKind.BURN).plus(", " + lasts);
+                            + " a second and lifts ").plus(Cleanse.burns().describe()).plus(" off them, " + lasts);
             case PARCEL -> TermText.of("drops a parcel " + reach + " wide that gives the first enemy to step on it ")
                     .plus(EffectKind.SPRINTING).plus(" for " + seconds(Math.round(zone.power())) + ", " + lasts);
         };

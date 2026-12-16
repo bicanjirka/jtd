@@ -93,20 +93,24 @@ final class DefenceSearch {
             defence = this.dearestThatFits(before.without(index), post.type(), post.cell(), Integer.MAX_VALUE)
                     .map(fitted -> before.replacing(index, fitted.posts().getLast())).orElse(before);
         }
-        boolean grew = true;
-        while (grew) {
-            grew = false;
-            for (TowerFactory.Type kind : team) {
-                BossDefence before = defence;
-                Optional<BossDefence> more = this.freeCell(kind, before)
-                        .flatMap(cell -> this.dearestThatFits(before, kind, cell, Integer.MAX_VALUE));
-                if (more.isPresent()) {
-                    defence = more.get();
-                    grew = true;
-                }
-            }
+        BossDefence filled = defence;
+        BossDefence grown = this.withOneMoreOfEach(team, filled);
+        while (grown.posts().size() > filled.posts().size()) {
+            filled = grown;
+            grown = this.withOneMoreOfEach(team, filled);
         }
-        return defence;
+        return filled;
+    }
+
+    /** {@code defence} with one more tower of each kind of {@code team} the purse and the cells still take. */
+    private BossDefence withOneMoreOfEach(List<TowerFactory.Type> team, BossDefence defence) {
+        BossDefence grown = defence;
+        for (TowerFactory.Type kind : team) {
+            BossDefence before = grown;
+            grown = this.freeCell(kind, before).flatMap(cell -> this.dearestThatFits(before, kind, cell, Integer.MAX_VALUE))
+                    .orElse(before);
+        }
+        return grown;
     }
 
     /** {@code defence} with {@code kind} on {@code cell}, owning the dearest loadout under {@code most} the purse covers. */
@@ -138,12 +142,11 @@ final class DefenceSearch {
                         .filter(move -> this.arena.left(move).isPresent()).toList();
                 played += batch.size();
                 Found current = at;
-                Optional<Found> best = batch.stream().map(move -> new Found(move, this.arena.trial(move, power)))
+                at = batch.stream().map(move -> new Found(move, this.arena.trial(move, power)))
                         .filter(found -> found.trial().beats(current.trial()))
-                        .reduce((a, b) -> b.trial().beats(a.trial()) ? b : a);
-                if (best.isPresent()) {
-                    at = best.get();
-                    better = true;
+                        .reduce((a, b) -> b.trial().beats(a.trial()) ? b : a).orElse(current);
+                better = at != current;
+                if (better) {
                     ReportPage.say("  " + power + "%: " + at.trial() + " with " + at.defence().kinds());
                 }
             }

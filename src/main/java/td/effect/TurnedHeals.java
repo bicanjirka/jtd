@@ -25,6 +25,11 @@ public final class TurnedHeals {
         return left(heal.healShares());
     }
 
+    /** Forgets every heal turned so far: a hex that lands anew strikes for all a heal has left. */
+    public void forget() {
+        this.shares = List.of();
+    }
+
     /** One tick of every turned heal's clock. */
     public void tick() {
         if (!this.shares.isEmpty()) {

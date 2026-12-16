@@ -77,7 +77,7 @@ final class GroundSignPainter {
         }
     }
 
-    /** Unlit, through the same points the Monolith's seam tears along, so it lies where the torn one will. */
+    /** Unlit, through the same points a torn seam goes through, so it lies where that one will. */
     private static void paintSeam(Graphics2D g2, GroundSignDraw.Seam seam, Tones tones) {
         ArcLengthPath course = seam.course();
         double step = GroundSignDraw.Seam.STEP_CELLS * seam.cell();
@@ -221,7 +221,7 @@ final class GroundSignPainter {
         g2.draw(new Line2D.Double(sand.x(), sand.y() - scale * 1.1, sand.x(), foot - high));
     }
 
-    /** A sunk disc rimmed in the sand's tone, with the four hour marks of a dial set in its rim. */
+    /** A sunk disc rimmed in the sand's tone, with the hour marks of a dial set in its rim. */
     private static void paintStandMark(Graphics2D g2, GroundSignDraw.StandMark mark, Tones tones, int scale) {
         double r = mark.reach() / 2;
         g2.setColor(faded(tones.deep(), 0.45));

@@ -18,10 +18,9 @@ import java.awt.geom.Path2D;
 final class CalderaCrustArt {
 
     private static final Color ROCK_DARK = new Color(0x1E171C);
-    private static final Color ROCK_LIT = new Color(0x75646A);
+    private static final Color PLATE_LIT = new Color(0x75646A);
     private static final Color ICE_DARK = new Color(0x47627F);
     private static final Color ICE_LIT = new Color(0xD2E8F6);
-    private static final Color EMBER = CalderaArt.EMBER;
     private static final Color FIRE = CalderaArt.FIRE;
     private static final Color GOLD = CalderaArt.GOLD;
 
@@ -86,25 +85,25 @@ final class CalderaCrustArt {
             plate.to(path, 0.06, plate.mirrored ? -0.56 : 0.56);
         }
         path.closePath();
-        fill(g2, EnemyEffects.faded(BeingPainter.mix(EMBER, FIRE, open), (BANKED + (1 - BANKED) * open) * crust.risen() * crust.alpha()), path);
+        fill(g2, EnemyEffects.faded(BeingPainter.mix(CalderaArt.EMBER, FIRE, open), (BANKED + (1 - BANKED) * open) * crust.risen() * crust.alpha()), path);
     }
 
     private static void paintPlate(Graphics2D g2, Plate plate) {
         CalderaCrustDraw crust = plate.crust;
         double open = Easing.clamp01(crust.open());
         Color dark = BeingPainter.mix(ROCK_DARK, ICE_DARK, crust.cold() * 0.7);
-        Color lit = BeingPainter.mix(ROCK_LIT, ICE_LIT, crust.cold() * 0.7);
+        Color lit = BeingPainter.mix(PLATE_LIT, ICE_LIT, crust.cold() * 0.7);
         boolean isMolten = plate.showsInside();
         if (!isMolten) {
-            fill(g2, BeingPainter.mix(EMBER, FIRE, crust.erupted() ? 0.8 : 0.1 + 0.5 * open), plate.whole(1.1));
+            fill(g2, BeingPainter.mix(CalderaArt.EMBER, FIRE, crust.erupted() ? 0.8 : 0.1 + 0.5 * open), plate.whole(1.1));
         }
         for (int half = 0; half < 2; half++) {
             fill(g2, BeingPainter.mix(dark, lit, plate.light(half, isMolten)), plate.half(half, 1, 1));
             if (isMolten) {
                 boolean away = half == 0 == Math.cos(plate.angle) > 0;
-                fill(g2, away ? BeingPainter.mix(EMBER, FIRE, 0.3 + 0.7 * open) : BeingPainter.mix(FIRE, GOLD, 0.8 * open), plate.half(half, MOLTEN, 0.84));
+                fill(g2, away ? BeingPainter.mix(CalderaArt.EMBER, FIRE, 0.3 + 0.7 * open) : BeingPainter.mix(FIRE, GOLD, 0.8 * open), plate.half(half, MOLTEN, 0.84));
             } else {
-                fill(g2, half == 0 ? EMBER : crust.erupted() ? FIRE : dark, plate.half(half, VEIN, VEIN_WIDTH));
+                fill(g2, half == 0 ? CalderaArt.EMBER : crust.erupted() ? FIRE : dark, plate.half(half, VEIN, VEIN_WIDTH));
             }
         }
     }

@@ -18,7 +18,7 @@ import java.util.List;
 final class CalderaTrailArt {
 
     private static final Color CINDER = BossLooks.of(EnemyLook.CALDERA).dark();
-    private static final Color EMBER = new Color(0xC24A1C);
+    private static final Color TRAIL_EMBER = new Color(0xC24A1C);
     private static final Color HOT = new Color(0xFF9A3C);
     private static final int GLOW_EVERY = 9;
 
@@ -36,7 +36,7 @@ final class CalderaTrailArt {
         }
         g2.setColor(EnemyEffects.faded(CINDER, 0.6 * trail.alpha()));
         g2.fill(band(trail, 1, 1));
-        bank(g2, trail, EMBER, 1, 0.62);
+        bank(g2, trail, TRAIL_EMBER, 1, 0.62);
         bank(g2, trail, HOT, 0.6, 0.78);
     }
 

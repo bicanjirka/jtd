@@ -7,7 +7,6 @@ import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.Noise;
-import td.ui.paint.SceneLight;
 import td.ui.render.EnemyLook;
 import td.ui.render.ImmaculateBossDraw;
 import td.ui.render.ImmaculateDraw;
@@ -55,7 +54,7 @@ final class ImmaculateArt {
     private ImmaculateArt() {
     }
 
-    static void paintOf(Graphics2D g2, ImmaculateBossDraw draw, int scale, SceneLight light) {
+    static void paintOf(Graphics2D g2, ImmaculateBossDraw draw, int scale) {
         switch (draw) {
             case ImmaculateLotusDraw lotus -> lotus(g2, lotus, scale);
             case ImmaculatePetalsDraw petals -> petals.petals().forEach(petal -> loose(g2, petal, scale));

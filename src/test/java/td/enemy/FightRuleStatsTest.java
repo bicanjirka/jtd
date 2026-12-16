@@ -9,6 +9,8 @@ import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.world.GameWorld;
 
+import java.util.OptionalDouble;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
@@ -40,7 +42,7 @@ class FightRuleStatsTest {
         DefinedEnemyMob mob = EnemyFixtures.plainMob(this.world, 100, 0);
         float pace = mob.getSpeed() / 2;
         double start = mob.distanceToExit();
-        mob.stats().paced(pace);
+        mob.stats().paced(OptionalDouble.of(pace));
 
         EnemyFixtures.tickEnemies(this.world, 1, TICKS);
 
@@ -50,7 +52,7 @@ class FightRuleStatsTest {
     @Test
     void aMobFrozenAndPacedDoesNotWalk() {
         DefinedEnemyMob mob = EnemyFixtures.plainMob(this.world, 100, 0);
-        mob.stats().paced(mob.getSpeed() / 2);
+        mob.stats().paced(OptionalDouble.of(mob.getSpeed() / 2));
         mob.applyEffect(Effect.freeze(100, DamageSink.none()));
         double start = mob.distanceToExit();
 

@@ -33,14 +33,12 @@ final class MinotaurFrameBuilder implements BossBody {
     private static final int BURST_TICKS = MomentLength.LONG.ticks();
     private static final int DRAWN_TICKS = MomentLength.LONG.ticks();
     private static final int HIDE_TICKS = MomentLength.SLOW.ticks();
-    /** A burst's stones land in this share of it, and lie till its end; three bursts as wide as these. */
+    /** How wide each burst of a wall is, one over another. */
     private static final float[] BURST_CELLS = {2.6f, 1.9f, 3.3f};
     private static final float HIDE_CELLS = 1.3f;
     private static final float HORN_CELLS = 0.3f;
     /** How strong the trace along the straight is. */
     private static final float TRACE = 1f;
-    /** How bright the thread it leaves along its lane stays. */
-    private static final float THREAD_LEFT = 0.5f;
     /** How many motes each step of glow sheds. */
     private static final int MOTES_A_STEP = 3;
     /** How finely the thread follows the lane, in cells. */
@@ -86,7 +84,7 @@ final class MinotaurFrameBuilder implements BossBody {
     }
 
     @Override
-    public List<BossDraw> fallen(BossFight fight, float x, float footY) {
+    public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         DefinedEnemyMob mob = fight.mob();
         List<BossDraw> draws = new ArrayList<>();
         OptionalInt since = mob.moments().ticksSince(Moment.DEATH, fight.gameTime());
@@ -94,8 +92,8 @@ final class MinotaurFrameBuilder implements BossBody {
         if (since.isPresent() && course.isPresent()) {
             float drawn = Math.max(mob.appearance().phase().turnShare(), Math.min(1f, (since.getAsInt() + fight.into()) / DRAWN_TICKS));
             double fell = course.get().totalLength() - mob.distanceToExit();
-            draws.add(new MinotaurThreadDraw(along(course.get(), x, footY, fell, 0, mob), THREAD_LEFT, 0f, drawn));
-            draws.add(new MinotaurThreadDraw(along(course.get(), x, footY, fell, course.get().totalLength(), mob), THREAD_LEFT, 0f, drawn));
+            draws.add(new MinotaurThreadDraw(along(course.get(), x, footY, fell, 0, mob), drawn));
+            draws.add(new MinotaurThreadDraw(along(course.get(), x, footY, fell, course.get().totalLength(), mob), drawn));
         }
         Optional<MobWallCharge> charge = mob.appearance().mechanic(MobWallCharge.class);
         if (charge.isPresent()) {

@@ -74,6 +74,19 @@ class ArcLengthPathTest {
     }
 
     @Test
+    void aSegmentOfNoLengthIsPassedOverBetweenTwoOthers() {
+        ArcLengthPath path = line(new Vec2(0, 0), new Vec2(0, 0), new Vec2(10, 0), new Vec2(10, 0), new Vec2(10, 0),
+                new Vec2(10, 20), new Vec2(40, 20));
+
+        assertThat(path.poseAt(0)).isEqualTo(new PathPose(new Vec2(0, 0), 0));
+        assertThat(path.poseAt(9.5)).isEqualTo(new PathPose(new Vec2(9.5, 0), 0));
+        assertThat(path.poseAt(10)).isEqualTo(new PathPose(new Vec2(10, 0), Math.PI / 2));
+        assertThat(path.poseAt(10.5)).isEqualTo(new PathPose(new Vec2(10, 0.5), Math.PI / 2));
+        assertThat(path.poseAt(30)).isEqualTo(new PathPose(new Vec2(10, 20), 0));
+        assertThat(path.poseAt(60)).isEqualTo(new PathPose(new Vec2(40, 20), 0));
+    }
+
+    @Test
     void theStepBetweenTwoStitchedStretchesIsNoPartOfThePath() {
         ArcLengthPath upper = ArcLengthPath.of(new Path(List.of(new Vec2(0, 0), new Vec2(100, 0)))).orElseThrow();
         ArcLengthPath lower = ArcLengthPath.of(new Path(List.of(new Vec2(0, 200), new Vec2(100, 200)))).orElseThrow();

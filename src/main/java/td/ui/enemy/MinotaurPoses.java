@@ -10,15 +10,14 @@ import java.util.Optional;
 
 /**
  * Which of its bodies the Minotaur wears: the phase it shows, whose Bloodlust lights its horns and reddens its eyes, how
- * many of its horns a stopped charge broke, whether its hide is on, and its stance: walking, charging in one of three
+ * many of its horns a stopped charge broke, whether its hide is on, and its stance: walking, charging in one of a few
  * steps of speed, or stumbling as its hide breaks. Both its frame builder and its being read it, one by the number the
  * other is handed.
  */
 record MinotaurPoses(int phase, int broken, boolean hide, int stance) {
 
-    /** It has two horns, and three phases. */
     static final int HORNS = 2;
-    /** Walking, three steps of a charge, and the stumble. */
+    /** The steps of speed a charge shows; they follow the walk, the first stance, and the stumble follows them. */
     static final int CHARGING = 3;
     static final int STUMBLING = CHARGING + 1;
     private static final int PHASES = 3;

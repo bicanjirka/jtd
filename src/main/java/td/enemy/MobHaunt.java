@@ -1,9 +1,11 @@
 package td.enemy;
 
 import td.enemy.MobMoments.Moment;
+import td.path.Vec2;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.OptionalInt;
@@ -27,27 +29,80 @@ public final class MobHaunt implements MobMechanic {
         RISEN
     }
 
+    /**
+     * Where a stretch begins or ends.
+     *
+     * @param across the way across the lane there, one long
+     */
+    public record Edge(Vec2 at, Vec2 across) {
+
+        private static Edge of(HauntedStretch stretch, double along) {
+            Vec2 from = stretch.at(Math.max(0, along - 1));
+            Vec2 to = stretch.at(Math.min(stretch.length(), along + 1));
+            double far = Math.max(1e-6, Math.hypot(to.x() - from.x(), to.y() - from.y()));
+            return new Edge(stretch.at(along), new Vec2(-(to.y() - from.y()) / far, (to.x() - from.x()) / far));
+        }
+    }
+
+    /** A stretch's lane as points {@code step} apart. */
+    private record Course(double step, List<Vec2> points) {
+
+        static Course of(HauntedStretch stretch, double step) {
+            int steps = Math.max(1, (int) Math.round(stretch.length() / step));
+            List<Vec2> points = new ArrayList<>(steps + 1);
+            for (int i = 0; i <= steps; i++) {
+                points.add(stretch.at(stretch.length() * i / steps));
+            }
+            return new Course(step, List.copyOf(points));
+        }
+    }
+
     private final List<HauntedStretch> stretches;
+    private final List<Edge> starts;
+    private final List<Edge> ends;
     /** The share of its full health it must lose on a stretch, or leave it misty. */
     private final float enough;
     private final Mark[] marks;
     private final int[] markedAt;
+    /** Each stretch's as it was last asked for: what shows it asks every frame, and it never changes. */
+    private final Course[] courses;
 
     private long takenBefore;
     /** The tick it had been hurt enough on the stretch it is on. */
     private OptionalInt coveredAt = OptionalInt.empty();
 
     MobHaunt(List<HauntedStretch> stretches, float enough) {
-        this.stretches = stretches;
+        this.stretches = List.copyOf(stretches);
+        this.starts = stretches.stream().map(stretch -> Edge.of(stretch, 0)).toList();
+        this.ends = stretches.stream().map(stretch -> Edge.of(stretch, stretch.length())).toList();
         this.enough = enough;
         this.marks = new Mark[stretches.size()];
         Arrays.fill(this.marks, Mark.AHEAD);
         this.markedAt = new int[stretches.size()];
+        this.courses = new Course[stretches.size()];
     }
 
     /** In the order it walks them. */
     public List<HauntedStretch> stretches() {
         return this.stretches;
+    }
+
+    /** Where stretch {@code number} begins. */
+    public Edge start(int number) {
+        return this.starts.get(number);
+    }
+
+    /** Where stretch {@code number} ends. */
+    public Edge end(int number) {
+        return this.ends.get(number);
+    }
+
+    /** The lane along stretch {@code number}, its two ends among its points, which lie about {@code step} apart. */
+    public List<Vec2> course(int number, double step) {
+        if (this.courses[number] == null || this.courses[number].step() != step) {
+            this.courses[number] = Course.of(this.stretches.get(number), step);
+        }
+        return this.courses[number].points();
     }
 
     /** What became of the stretch it walks as number {@code number}, the first being 0. */

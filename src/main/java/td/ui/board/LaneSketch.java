@@ -16,7 +16,7 @@ import java.util.Optional;
 /**
  * What the frame build draws of a level's lanes that nothing but the lanes change: each lane's course, the plan of its
  * walls, the walls that still stand, what its ground's sign lays after each count of rounds sent and what its bosses
- * leave where their lanes end. A change of lane publishes a new {@link LoadedLevel}, so one sketch serves
+ * leave on it. A change of lane publishes a new {@link LoadedLevel}, so one sketch serves
  * every frame of the level it was made of; it is a pure function of that level, not state kept between frames.
  */
 final class LaneSketch {
@@ -26,20 +26,20 @@ final class LaneSketch {
     private final WallPlan walls;
     private final List<Shortcut> standing;
     private final List<List<GroundSignDraw>> signs;
-    private final List<RemainsFrameBuilder.LeftAtLaneEnd> atLaneEnds;
+    private final RemainsFrameBuilder.OnLevel remains;
 
     /** A lane's course as it runs now, and its colour. */
     record Course(ArcLengthPath line, PathColor color) {
     }
 
     private LaneSketch(LoadedLevel level, List<Course> courses, WallPlan walls, List<Shortcut> standing,
-            List<List<GroundSignDraw>> signs, List<RemainsFrameBuilder.LeftAtLaneEnd> atLaneEnds) {
+            List<List<GroundSignDraw>> signs, RemainsFrameBuilder.OnLevel remains) {
         this.level = level;
         this.courses = courses;
         this.walls = walls;
         this.standing = standing;
         this.signs = signs;
-        this.atLaneEnds = atLaneEnds;
+        this.remains = remains;
     }
 
     /** The sketch of {@code level}. */
@@ -54,7 +54,7 @@ final class LaneSketch {
             standing.addAll(lane.lane().standing());
         }
         return new LaneSketch(level, List.copyOf(courses), WallFrameBuilder.plan(level), List.copyOf(standing),
-                SignFrameBuilder.byRoundsSent(level), RemainsFrameBuilder.atLaneEnds(level));
+                SignFrameBuilder.byRoundsSent(level), RemainsFrameBuilder.of(level));
     }
 
     /** Whether it was made of {@code now}. */
@@ -86,8 +86,8 @@ final class LaneSketch {
         return this.signs.get(Math.clamp(sent, 0, this.signs.size() - 1));
     }
 
-    /** What its bosses leave where their lanes end, each from the round after its own. */
-    List<RemainsFrameBuilder.LeftAtLaneEnd> atLaneEnds() {
-        return this.atLaneEnds;
+    /** What its bosses leave on it. */
+    RemainsFrameBuilder.OnLevel remains() {
+        return this.remains;
     }
 }

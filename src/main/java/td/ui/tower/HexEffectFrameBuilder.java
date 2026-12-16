@@ -37,7 +37,7 @@ final class HexEffectFrameBuilder {
     private static final float FLARE_LEAST = 0.25f;
     /** Lifts a head over a shock and the ice at the same spot. */
     private static final float OVER_SHOCK = 0.01f;
-    /** Sinks an aura under the ice round its enemy, which stands at the enemy's own foot, so the ice keeps its facets. */
+    /** Sinks an aura under the ice round its enemy, which stands at the enemy's own row, so the ice keeps its facets. */
     private static final float UNDER_ICE = 0.001f;
 
     private final SharedEffectFrameBuilder frame;
@@ -59,7 +59,7 @@ final class HexEffectFrameBuilder {
         this.auras.forEach((enemy, glows) -> {
             EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
             this.frame.addAt(new HexAuraDraw(body, glows.stream()
-                    .sorted(Comparator.comparing(HexAuraDraw.Glow::glyph)).toList()), body.y() - UNDER_ICE);
+                    .sorted(Comparator.comparing(HexAuraDraw.Glow::glyph)).toList()), body.row() - UNDER_ICE);
         });
     }
 
@@ -136,7 +136,7 @@ final class HexEffectFrameBuilder {
     private void head(EnemyMob enemy, float strength, double progress, boolean quick) {
         EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
         float p = (float) Math.clamp(progress, 0, 1);
-        this.frame.addAt(new DoomHeadDraw(body, strength, p, quick), body.y() + OVER_SHOCK * 2);
+        this.frame.addAt(new DoomHeadDraw(body, strength, p, quick), body.row() + OVER_SHOCK * 2);
         this.covers.cover(enemy, eggCovered(p, quick));
     }
 

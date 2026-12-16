@@ -26,12 +26,10 @@ final class UntouchableFallArt {
     private static final Color PIT = BossLooks.of(EnemyLook.UNTOUCHABLE).dark();
     private static final Color FELT = UntouchableBeing.HAT;
     private static final Color STEEL = BossLooks.BLADE;
-    /** By the share of its fall: it is whole, its halves slide, they are gone, its blade goes too. */
-    private static final double JOINED = 0.15;
+    /** By the share of its fall: its halves slide, they are gone, its blade goes too. */
     private static final double SLIDES = 0.19;
     private static final double SLID = 0.48;
     private static final double GOES = 0.88;
-    private static final double CUT = -0.42;
 
     private UntouchableFallArt() {
     }
@@ -41,7 +39,7 @@ final class UntouchableFallArt {
         EnemyBodyDraw body = draw.body();
         if (t < SLIDES) {
             EnemySprites.paint(g2, body, light);
-            g2.setColor(EnemyEffects.faded(Color.WHITE, Easing.clamp01(t / JOINED) * 0.9));
+            g2.setColor(EnemyEffects.faded(Color.WHITE, Easing.clamp01(t / UntouchableFallDraw.JOINED) * 0.9));
             g2.fill(EnemySprites.silhouette(body));
             return;
         }
@@ -63,10 +61,10 @@ final class UntouchableFallArt {
         AffineTransform board = g2.getTransform();
         double far = draw.reach() * 4;
         double along = side * draw.reach() * 0.55 * slid;
-        g2.translate(Math.cos(CUT) * along, Math.sin(CUT) * along + side * draw.reach() * 0.06 * slid);
-        g2.rotate(CUT, x, y);
+        g2.translate(Math.cos(UntouchableFallDraw.CUT_ANGLE) * along, Math.sin(UntouchableFallDraw.CUT_ANGLE) * along + side * draw.reach() * 0.06 * slid);
+        g2.rotate(UntouchableFallDraw.CUT_ANGLE, x, y);
         g2.clip(new Rectangle2D.Double(x - far, y - (side > 0 ? 0 : far), far * 2, far));
-        g2.rotate(-CUT, x, y);
+        g2.rotate(-UntouchableFallDraw.CUT_ANGLE, x, y);
         g2.setComposite(AlphaComposite.SrcOver.derive((float) (1 - Easing.inOut(0.55, 1, slid))));
         EnemySprites.paint(g2, body, light);
         g2.setColor(EnemyEffects.faded(Color.WHITE, 0.9 * (1 - Easing.out(slid * 2.5))));

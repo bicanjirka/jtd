@@ -6,7 +6,6 @@ import org.slf4j.LoggerFactory;
 import td.GameEngine;
 import td.enemy.EnemyCatalog;
 import td.enemy.Rank;
-import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.path.ArcLengthPath;
 import td.save.GameSave;
@@ -14,12 +13,12 @@ import td.util.RandomSource;
 import td.world.GameHost;
 import td.world.PathRuntime;
 
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 /**
@@ -52,20 +51,17 @@ public final class BossCheck {
     /** Measures the place asked for, prints and stores it. */
     public static void main(String[] args) {
         ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.ERROR);
-        String id = PlayCheck.Options.option(args, "--boss")
+        ToolArguments given = ToolArguments.of(args, Set.of("--boss", "--level", "--round", "--lane"), Set.of());
+        String id = given.value("--boss")
                 .orElseThrow(() -> new IllegalArgumentException("Which boss? --boss yeti"));
-        String named = PlayCheck.Options.option(args, "--level")
-                .orElseThrow(() -> new IllegalArgumentException("Which level? --level hive")).toLowerCase(Locale.ROOT);
-        LevelDefinition level = new BuiltInLevelCatalog().levels().stream()
-                .filter(one -> one.name().toLowerCase(Locale.ROOT).contains(named)).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No level is called " + named));
+        LevelDefinition level = BuiltInLevels.named(given.value("--level")
+                .orElseThrow(() -> new IllegalArgumentException("Which level? --level hive")));
         EnemyCatalog catalog = loaded(level).getGameWorld().getEnemyCatalog();
         if (!catalog.contains(id) || catalog.ranked(id).effectiveRank(Rank.BOSS) != Rank.BOSS) {
             throw new IllegalArgumentException(id + " has no Boss on " + level.name());
         }
-        BossTrial.Place place = place(level, id, catalog,
-                PlayCheck.Options.option(args, "--round").map(Integer::parseInt),
-                PlayCheck.Options.option(args, "--lane").map(number -> Integer.parseInt(number) - 1));
+        BossTrial.Place place = place(level, id, catalog, given.value("--round").map(Integer::parseInt),
+                given.value("--lane").map(number -> Integer.parseInt(number) - 1));
         Optional<BossTrial.Start> reached = start(place);
         if (reached.isEmpty()) {
             ReportPage.say(level.name() + ": no stored play reaches round " + place.round()
@@ -75,13 +71,12 @@ public final class BossCheck {
         BossTrial.Start start = reached.get();
         BossTrial trial = new BossTrial(place, id, catalog, start);
         BossTrial.Outcome written = trial.at(trial.writtenPower());
-        int most = PowerLimit.of(power -> trial.at(power).wins());
-        String limit = trial.at(most).wins() ? String.valueOf(most) : "none";
+        OptionalInt limit = PowerLimit.of(power -> trial.at(power).wins());
         List<String> row = List.of(id, level.name(), String.valueOf(place.round()), String.valueOf(place.lane() + 1),
                 String.valueOf(start.game().map(save -> save.economy().credits()).orElse(level.startingCredits())),
                 String.valueOf(start.lives()),
                 String.valueOf(trial.writtenPower()), String.valueOf(written.lost()), ReportPage.number(written.reach()),
-                limit);
+                PowerLimit.shown(limit));
         List<List<String>> rows = new ArrayList<>(earlier(row));
         rows.add(row);
         ReportPage.Table table = ReportPage.Table.of("Boss placements", HEADER, rows).noted(NOTE);
@@ -115,11 +110,8 @@ public final class BossCheck {
 
     /** The stored rows but any of the same boss, level, round and lane as {@code row}. */
     private static List<List<String>> earlier(List<String> row) {
-        if (!Files.exists(ReportPage.FOLDER.resolve(SHEET + ".tsv"))) {
-            return List.of();
-        }
-        return ReportPage.load(SHEET).stream().skip(1).filter(stored -> !stored.subList(0, 4).equals(row.subList(0, 4)))
-                .toList();
+        return ReportPage.rows(SHEET, HEADER).stream()
+                .filter(stored -> !stored.subList(0, 4).equals(row.subList(0, 4))).toList();
     }
 
     private static GameEngine loaded(LevelDefinition level) {
@@ -141,11 +133,11 @@ public final class BossCheck {
     private static Optional<BossTrial.Start> start(BossTrial.Place place) {
         LevelDefinition level = place.level();
         String sheet = PlayCheck.scriptSheet(level);
-        if (!Files.exists(ReportPage.FOLDER.resolve(sheet + ".tsv"))) {
+        List<List<String>> stored = ReportPage.stored(sheet);
+        if (stored.isEmpty()) {
             return place.round() > 1 ? Optional.empty()
                     : Optional.of(new BossTrial.Start(Optional.empty(), level.startingLives(), List.of()));
         }
-        List<List<String>> stored = ReportPage.load(sheet);
         if (!stored.getFirst().equals(PlayPage.SCRIPT_HEADER)) {
             ReportPage.say(sheet + ".tsv is from before it kept the seed of its play");
             return Optional.empty();

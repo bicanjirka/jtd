@@ -2,18 +2,15 @@ package td.ui.enemy;
 
 import td.ui.being.BeingPainter;
 import td.ui.enemy.VigilWindowArt.Petal;
-import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.MarkerLooks;
-import td.ui.paint.SceneLight;
 import td.ui.render.EnemyLook;
 import td.ui.render.VigilBossDraw;
 import td.ui.render.VigilCandlesDraw;
 import td.ui.render.VigilDraw;
 import td.ui.render.VigilFlame;
-import td.ui.render.VigilNightDraw;
 import td.ui.render.VigilPanesDraw;
 import td.ui.render.VigilWindowDraw;
 import td.util.ThreadConfined;
@@ -36,7 +33,6 @@ final class VigilArt {
     /** The colours of its window as it opens for good, petal by petal. */
     private static final Color[] JEWELS = {new Color(0xE8546A), new Color(0xF2A64B), new Color(0xF4E27A), new Color(0x6CCB8E),
         new Color(0x5FA8F0), new Color(0xA878EC)};
-    private static final Color NIGHT = BossLooks.of(EnemyLook.VIGIL).dark();
     private static final Color STEEL = new Color(0xD8DCE8);
     private static final Color STEEL_SHADE = new Color(0x8A90A8);
     private static final Color HILT = new Color(0x5A5470);
@@ -50,13 +46,12 @@ final class VigilArt {
     private VigilArt() {
     }
 
-    static void paintOf(Graphics2D g2, VigilBossDraw draw, int scale, SceneLight light) {
+    static void paintOf(Graphics2D g2, VigilBossDraw draw, int scale) {
         switch (draw) {
             case VigilWindowDraw window -> VigilWindowArt.paint(g2, window);
             case VigilCandlesDraw candles -> VigilCandlesArt.paint(g2, candles);
             case VigilPanesDraw panes -> VigilPanesArt.paint(g2, panes);
             case VigilDraw vigil -> paint(g2, vigil, scale);
-            case VigilNightDraw night -> paintNight(g2, night);
         }
     }
 
@@ -79,11 +74,6 @@ final class VigilArt {
             case DAWN -> dawn(g2, draw);
             case SWORD -> sword(g2, draw);
         }
-    }
-
-    static void paintNight(Graphics2D g2, VigilNightDraw night) {
-        g2.setColor(EnemyEffects.faded(NIGHT, night.alpha()));
-        g2.fill(new Rectangle2D.Float(0, 0, night.width(), night.height()));
     }
 
     /** Two six-sided fronts run out, the petals of the window thrown out with the first. */

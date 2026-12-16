@@ -5,27 +5,25 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import td.enemy.Ability;
 import td.enemy.ApplyEffectAction;
+import td.enemy.BirthAction;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.FellCalledAction;
 import td.enemy.FreezeNearAction;
-import td.enemy.HauntAction;
 import td.enemy.LeaveZoneAction;
-import td.enemy.MarchAction;
 import td.enemy.MechanicAction;
 import td.enemy.Rank;
 import td.enemy.RestoringAction;
-import td.enemy.SendInPlaceAction;
 import td.enemy.ShoveAlliesAction;
 import td.enemy.SpawnEnemiesAction;
-import td.enemy.SplitAction;
-import td.enemy.SquadAction;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.wave.RoundDefinition;
 import td.wave.WaveScript;
 
 import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -92,43 +90,11 @@ class RandomPlayInvariantTest {
         while (!open.isEmpty()) {
             for (Ability ability : open.pop().abilities()) {
                 switch (ability.action()) {
-                    case SpawnEnemiesAction spawn -> {
-                        if (spawn.consumesSelf()) {
-                            return true;
-                        }
-                        if (seen.add(spawn.definitionId())) {
-                            for (Rank rank : Rank.values()) {
-                                open.add(catalog.get(spawn.definitionId(), rank));
-                            }
-                        }
+                    case SpawnEnemiesAction spawn when spawn.consumesSelf() -> {
+                        return true;
                     }
-                    case MarchAction march -> {
-                        if (seen.add(march.definitionId())) {
-                            march.ranks().forEach(rank -> open.add(catalog.get(march.definitionId(), rank)));
-                        }
-                    }
-                    case SplitAction split -> {
-                        if (seen.add(split.definitionId())) {
-                            open.add(catalog.get(split.definitionId(), Rank.BOSS));
-                        }
-                    }
-                    case SendInPlaceAction sending -> {
-                        if (seen.add(sending.definitionId())) {
-                            open.add(catalog.get(sending.definitionId(), Rank.CHAMPION));
-                        }
-                    }
-                    case HauntAction haunt -> {
-                        if (seen.add(haunt.definitionId())) {
-                            open.add(catalog.get(haunt.definitionId(), haunt.rank()));
-                        }
-                    }
-                    case SquadAction squad -> {
-                        if (seen.add(squad.definitionId())) {
-                            open.add(catalog.get(squad.definitionId(), squad.rank()));
-                        }
-                    }
-                    case MechanicAction ignored -> {
-                    }
+                    case BirthAction birth -> openAll(List.of(birth.definitionId()), catalog, seen, open);
+                    case MechanicAction cast -> openAll(cast.mechanic().brings(), catalog, seen, open);
                     case ApplyEffectAction ignored -> {
                     }
                     case LeaveZoneAction ignored -> {
@@ -145,5 +111,10 @@ class RandomPlayInvariantTest {
             }
         }
         return false;
+    }
+
+    private static void openAll(Collection<String> ids, EnemyCatalog catalog, Set<String> seen, Deque<EnemyDefinition> open) {
+        ids.stream().filter(seen::add)
+                .forEach(id -> Arrays.stream(Rank.values()).forEach(rank -> open.add(catalog.get(id, rank))));
     }
 }

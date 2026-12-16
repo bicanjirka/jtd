@@ -44,6 +44,11 @@ public record MobErrand(List<DefinedEnemyMob> sent, Optional<Absence> absence) {
         return this.absence.isPresent();
     }
 
+    /** Whether it is off the board until those it sent have ended, not crossing to the next piece of its course alone. */
+    public boolean waitsForSent() {
+        return this.absence.isPresent() && this.absence.get().homecoming().isPresent();
+    }
+
     /** The damage that reached the health of those it sent last. */
     public DamageMix taken() {
         return this.sent.stream().map(other -> other.life().taken()).reduce(DamageMix.none(), DamageMix::plus);

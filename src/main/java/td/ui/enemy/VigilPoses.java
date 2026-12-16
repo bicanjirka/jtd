@@ -1,7 +1,10 @@
 package td.ui.enemy;
 
 import td.effect.EffectKind;
+import td.enemy.CandleRule;
 import td.enemy.DefinedEnemyMob;
+
+import java.util.Optional;
 
 /**
  * Which of its bodies the Vigil wears: how far its fight has got and hits have worn it, or that it kneels. Both its
@@ -30,5 +33,11 @@ record VigilPoses(BossPoses worn, boolean kneels) {
 
     boolean isMartyr() {
         return this.worn.phase() >= MARTYR;
+    }
+
+    /** How many candles its rule sets round it; none for a mob with no such rule. */
+    static int candles(DefinedEnemyMob mob) {
+        Optional<CandleRule> rule = mob.definition().fight().mechanic(CandleRule.class);
+        return rule.isPresent() ? rule.get().count() : 0;
     }
 }

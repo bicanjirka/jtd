@@ -1508,17 +1508,42 @@ class GameEngineTest {
     void reloadingALevelEndsABossStandstill() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
-        DefinedEnemyMob boss = EnemyFixtures.liveMob(engine.getGameWorld(), EnemyFixtures.simpleDefinition("boss")
-                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm())));
-        engine.doTick(1);
-        boss.doDamage(Damage.physical(boss.getHealth() / 2));
-        engine.doTick(2);
-        boolean before = engine.getGameWorld().phaseTurn().isOn();
+        boolean before = standsStillForABoss(engine);
 
         engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
 
         assertThat(before).isTrue();
         assertThat(engine.getGameWorld().phaseTurn().isOn()).isFalse();
+    }
+
+    @Test
+    void aRoundSkippedOrJumpedFromEndsABossStandstill() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker"),
+                RoundDefinition.of("walker"), RoundDefinition.of("walker")), 100));
+        boolean beforeTheSkip = standsStillForABoss(engine);
+
+        engine.requestSkipWave();
+        engine.applyRequests();
+        boolean skipped = engine.getGameWorld().phaseTurn().isOn();
+        boolean beforeTheJump = standsStillForABoss(engine);
+        engine.requestJumpToWave(3);
+        engine.applyRequests();
+
+        assertThat(beforeTheSkip).isTrue();
+        assertThat(skipped).isFalse();
+        assertThat(beforeTheJump).isTrue();
+        assertThat(engine.getGameWorld().phaseTurn().isOn()).isFalse();
+    }
+
+    /** Brings a boss on and hurts it into its next phase; whether the game stands still for that. */
+    private static boolean standsStillForABoss(GameEngine engine) {
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(engine.getGameWorld(), EnemyFixtures.simpleDefinition("boss")
+                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm())));
+        engine.doTick(1);
+        boss.doDamage(Damage.physical(boss.getHealth() / 2));
+        engine.doTick(2);
+        return engine.getGameWorld().phaseTurn().isOn();
     }
 
     @Test

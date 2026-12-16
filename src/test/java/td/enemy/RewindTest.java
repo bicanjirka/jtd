@@ -27,7 +27,7 @@ class RewindTest {
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
 
     private DefinedEnemyMob rewinding(EffectTarget target) {
-        return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("keeper").withAbilities(List.of(
+        return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("caster").withAbilities(List.of(
                 new Ability(AbilityTerm.REWIND, new PeriodicTrigger(CAST), new RewindAction(WINDOW, target)))));
     }
 
@@ -40,94 +40,94 @@ class RewindTest {
 
     @Test
     void aRewindTurnsHealthBackToWhatItWasBeforeTheWindow() {
-        DefinedEnemyMob keeper = this.rewinding(new SelfTarget());
-        int full = keeper.getHealth();
+        DefinedEnemyMob caster = this.rewinding(new SelfTarget());
+        int full = caster.getHealth();
 
-        this.hurtBeforeTheWindowThenCast(keeper, full / 2);
+        this.hurtBeforeTheWindowThenCast(caster, full / 2);
 
-        assertThat(keeper.getHealth()).isEqualTo(full);
+        assertThat(caster.getHealth()).isEqualTo(full);
     }
 
     @Test
     void damageFromBeforeTheWindowStays() {
-        DefinedEnemyMob keeper = this.rewinding(new SelfTarget());
-        int full = keeper.getHealth();
+        DefinedEnemyMob caster = this.rewinding(new SelfTarget());
+        int full = caster.getHealth();
         EnemyFixtures.tickEnemies(this.world, 1, WINDOW / 2);
-        keeper.doDamage(Damage.physical(full / 2));
+        caster.doDamage(Damage.physical(full / 2));
 
         EnemyFixtures.tickEnemies(this.world, WINDOW / 2 + 1, CAST);
 
-        assertThat(keeper.getHealth()).isEqualTo(full - full / 2);
+        assertThat(caster.getHealth()).isEqualTo(full - full / 2);
     }
 
     @Test
     void aRewindAtARadiusReachesTheAlliesNearItAndNotItself() {
-        DefinedEnemyMob keeper = this.rewinding(new RadiusTarget(2.5f));
+        DefinedEnemyMob caster = this.rewinding(new RadiusTarget(2.5f));
         DefinedEnemyMob ally = EnemyFixtures.plainMob(this.world, 100, 1);
         int allyFull = ally.getHealth();
-        int keeperFull = keeper.getHealth();
+        int casterFull = caster.getHealth();
         EnemyFixtures.tickEnemies(this.world, 1, CAST - WINDOW);
         ally.doDamage(Damage.physical(allyFull / 2));
-        keeper.doDamage(Damage.physical(keeperFull / 2));
+        caster.doDamage(Damage.physical(casterFull / 2));
 
         EnemyFixtures.tickEnemies(this.world, CAST - WINDOW + 1, CAST);
 
         assertThat(ally.getHealth()).isEqualTo(allyFull);
-        assertThat(keeper.getHealth()).isEqualTo(keeperFull - keeperFull / 2);
+        assertThat(caster.getHealth()).isEqualTo(casterFull - casterFull / 2);
     }
 
     @Test
     void aRewindIsWorthNothingAtTheLowestSpirit() {
-        DefinedEnemyMob keeper = this.rewinding(new SelfTarget());
-        int full = keeper.getHealth();
-        keeper.applyEffect(Effect.deadZone(LONG, DamageSink.none()));
+        DefinedEnemyMob caster = this.rewinding(new SelfTarget());
+        int full = caster.getHealth();
+        caster.applyEffect(Effect.deadZone(LONG, DamageSink.none()));
 
-        this.hurtBeforeTheWindowThenCast(keeper, full / 2);
+        this.hurtBeforeTheWindowThenCast(caster, full / 2);
 
-        assertThat(keeper.getHealth()).isEqualTo(full - full / 2);
+        assertThat(caster.getHealth()).isEqualTo(full - full / 2);
     }
 
     @Test
     void aRewindGivesBackWhatSpiritMakesItWorth() {
-        DefinedEnemyMob keeper = this.rewinding(new SelfTarget());
-        int full = keeper.getHealth();
+        DefinedEnemyMob caster = this.rewinding(new SelfTarget());
+        int full = caster.getHealth();
         int lost = full / 2;
-        keeper.applyEffect(Effect.sickened(50));
+        caster.applyEffect(Effect.sickened(50));
 
-        this.hurtBeforeTheWindowThenCast(keeper, lost);
+        this.hurtBeforeTheWindowThenCast(caster, lost);
 
-        float worth = StatCurves.restoreFactor(keeper.stats().value(EnemyStat.SPIRIT));
+        float worth = StatCurves.restoreFactor(caster.stats().value(EnemyStat.SPIRIT));
         assertThat(worth).isBetween(0f, 1f);
-        assertThat(keeper.getHealth()).isEqualTo(full - lost + Math.round(lost * worth));
+        assertThat(caster.getHealth()).isEqualTo(full - lost + Math.round(lost * worth));
     }
 
     @Test
     void underBacklashWhatARewindWouldGiveBackIsDealtAsMagic() {
-        DefinedEnemyMob keeper = this.rewinding(new SelfTarget());
-        int full = keeper.getHealth();
+        DefinedEnemyMob caster = this.rewinding(new SelfTarget());
+        int full = caster.getHealth();
         List<Damage> credited = new ArrayList<>();
-        keeper.applyEffect(Effect.backlash(LONG, Float.MAX_VALUE, damage -> credited.add(damage)));
+        caster.applyEffect(Effect.backlash(LONG, Float.MAX_VALUE, damage -> credited.add(damage)));
 
-        this.hurtBeforeTheWindowThenCast(keeper, full / 4);
+        this.hurtBeforeTheWindowThenCast(caster, full / 4);
 
         assertThat(credited).containsExactly(Damage.magic(full / 4));
     }
 
     @Test
     void aBossRewindingTheWholeBoardTurnsBackItsOwnHealthButNoOtherBosses() {
-        EnemyDefinition rewindingAll = EnemyFixtures.simpleDefinition("keeper").withAbilities(List.of(
+        EnemyDefinition rewindingAll = EnemyFixtures.simpleDefinition("caster").withAbilities(List.of(
                 new Ability(AbilityTerm.REWIND, new PeriodicTrigger(CAST), new RewindAction(WINDOW, BoardTarget.unlessInDaylight()))));
-        DefinedEnemyMob keeper = EnemyFixtures.liveMob(this.world, rewindingAll, Rank.BOSS);
+        DefinedEnemyMob caster = EnemyFixtures.liveMob(this.world, rewindingAll, Rank.BOSS);
         DefinedEnemyMob otherBoss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("other"), Rank.BOSS);
-        int keeperFull = keeper.getHealth();
+        int casterFull = caster.getHealth();
         int otherFull = otherBoss.getHealth();
         EnemyFixtures.tickEnemies(this.world, 1, CAST - WINDOW);
-        keeper.doDamage(Damage.physical(keeperFull / 2));
+        caster.doDamage(Damage.physical(casterFull / 2));
         otherBoss.doDamage(Damage.physical(otherFull / 2));
 
         EnemyFixtures.tickEnemies(this.world, CAST - WINDOW + 1, CAST);
 
-        assertThat(keeper.getHealth()).isEqualTo(keeperFull);
+        assertThat(caster.getHealth()).isEqualTo(casterFull);
         assertThat(otherBoss.getHealth()).isEqualTo(otherFull - otherFull / 2);
     }
 
@@ -138,7 +138,7 @@ class RewindTest {
                 .withMechanics(List.of(new StandRule(1, List.of(new Point(3, 0)), 0.25f)))
                 .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm())
                         .thenAtHealth(0.25f, BoardMood.calm()).holdingItDown()), Rank.BOSS);
-        DefinedEnemyMob walking = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("walker"), Rank.BOSS);
+        DefinedEnemyMob walking = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("marcher"), Rank.BOSS);
         EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("rewinder").withBaseSpeed(0f).withAbilities(List.of(
                 new Ability(AbilityTerm.REWIND, new PeriodicTrigger(CAST), new RewindAction(CAST - 2, new RadiusTarget(100f))))));
         int full = standing.getHealth();

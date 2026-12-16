@@ -35,8 +35,12 @@ interface BossBody {
         return fight.shed(at.x(), footY);
     }
 
-    /** What it leaves where it was killed, over and above the light any boss falls in. */
-    default List<BossDraw> fallen(BossFight fight, float x, float footY) {
+    /**
+     * What it leaves where it was killed, over and above the light any boss falls in.
+     *
+     * @param seconds the wall clock, for idle life alone: how far its fall is goes by the fight's ticks
+     */
+    default List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         return List.of();
     }
 }

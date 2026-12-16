@@ -280,6 +280,11 @@ public record EnemyDefinition(
         return this.withFight(this.fight.withMoodLeft(mood));
     }
 
+    /** For how many ticks after its fall the mood it fell in holds, before the one it leaves: for none, unless set. */
+    public EnemyDefinition withMoodHeld(int ticks) {
+        return this.withFight(this.fight.withMoodHeld(ticks));
+    }
+
     /** The mechanics of its fight, in the order they follow it each tick, in place of any it had. */
     public EnemyDefinition withMechanics(List<EnemyMechanic> mechanics) {
         return this.withFight(this.fight.withMechanics(mechanics));

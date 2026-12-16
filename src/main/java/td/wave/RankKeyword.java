@@ -2,6 +2,7 @@ package td.wave;
 
 import td.enemy.Rank;
 
+import java.math.BigInteger;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -30,22 +31,13 @@ enum RankKeyword {
         return Stream.of(values()).filter(keyword -> keyword.token.equals(token)).findFirst();
     }
 
-    /** A rank word, bare or with a number written on it; the number is whatever it says, checked by the reader. */
+    /** A rank word, bare or with digits written on it, whatever they say: the reader checks them. */
     static Optional<Written> read(String token) {
         Matcher numbered = NUMBERED.matcher(token);
         if (!numbered.matches()) {
             return of(token).map(keyword -> new Written(keyword, Optional.empty()));
         }
-        return of(numbered.group(1)).map(keyword -> new Written(keyword, Optional.of(number(numbered.group(2)))));
-    }
-
-    private static int number(String digits) {
-        try {
-            return Integer.parseInt(digits);
-        } catch (NumberFormatException ex) {
-            // Too many digits for an int: as a power it is over any limit.
-            return Integer.MAX_VALUE;
-        }
+        return of(numbered.group(1)).map(keyword -> new Written(keyword, Optional.of(numbered.group(2))));
     }
 
     /** How a script writes {@code rank}. */
@@ -61,7 +53,13 @@ enum RankKeyword {
         return this.rank;
     }
 
-    /** A rank word as written: the keyword, and the number after it, if any. */
-    record Written(RankKeyword keyword, Optional<Integer> number) {
+    /** A rank word as written: the keyword, and the digits after it, if any. */
+    record Written(RankKeyword keyword, Optional<String> digits) {
+
+        /** The number its digits write; empty without any, or where they are too many for a number. */
+        Optional<Integer> number() {
+            return this.digits.map(BigInteger::new).filter(number -> number.bitLength() < Integer.SIZE)
+                    .map(BigInteger::intValue);
+        }
     }
 }

@@ -127,7 +127,7 @@ final class EnemyPage {
     /** The table of every enemy at every rank, over {@code rows}. */
     static ReportPage.Table matrix(List<List<String>> rows) {
         return ReportPage.Table.of("Every enemy at every rank", HEADER, rows).noted("""
-                Each number is a multiple of the Walker of the same rank. shot, bolt, blast, burn: what it takes of one
+                Each number is a multiple of the Walker of the same rank (the Champion Walker for a Boss). shot, bolt, blast, burn: what it takes of one
                 answer alone (a heavy physical hit, a heavy magic hit, small area hits, damage over time). seen: the shot
                 while it is kept revealed. blind: what it takes of a balanced mix, its power when the player has not
                 prepared. countered: its best answer. hardness: blind per health and walking time. company: what it adds

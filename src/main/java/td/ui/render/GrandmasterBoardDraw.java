@@ -15,6 +15,10 @@ import java.util.List;
 public record GrandmasterBoardDraw(BoardGeometry board, float x, float y, float reach, float shown, float gone,
                                    List<Front> fronts) implements GrandmasterBossDraw {
 
+    public GrandmasterBoardDraw {
+        fronts = List.copyOf(fronts);
+    }
+
     /** A front lighting the squares {@code radius} out from a point as it passes, {@code strength} bright. */
     public record Front(float x, float y, float radius, float strength) {
     }

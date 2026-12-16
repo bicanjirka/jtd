@@ -65,6 +65,19 @@ class CleanseTest {
     }
 
     @Test
+    void liftingTheSlowsTakesOneThatIsAWeaknessTooAndLeavesASilence() {
+        ActiveEffects effects = new ActiveEffects();
+        effects.apply(Effect.chill(0.3f, TICKS, DamageSink.none()));
+        effects.apply(Effect.tarred(0.4f, TICKS, DamageSink.none()));
+        effects.apply(Effect.silenced(TICKS, DamageSink.none()));
+        effects.apply(Effect.sundered(2));
+
+        effects.lift(Cleanse.slows());
+
+        assertThat(effects.activeKinds()).containsExactlyInAnyOrder(EffectKind.SILENCED, EffectKind.SUNDERED);
+    }
+
+    @Test
     void liftingFromACleanCarrierChangesNothing() {
         ActiveEffects effects = new ActiveEffects();
         effects.apply(Effect.sprinting(TICKS, DamageSink.none()));

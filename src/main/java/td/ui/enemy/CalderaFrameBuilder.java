@@ -44,7 +44,7 @@ final class CalderaFrameBuilder implements BossBody {
     @Override
     public List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {
         List<BossDraw> draws = new ArrayList<>();
-        boolean isErupted = CalderaPoses.of(fight).erupted();
+        boolean isErupted = CalderaPoses.hasErupted(fight.mob());
         draws.add(trail(fight, at, footY, isErupted));
         float gathered = BossFight.gathered(fight.mob());
         float since = CalderaCrust.sinceErupted(fight);
@@ -71,17 +71,16 @@ final class CalderaFrameBuilder implements BossBody {
     @Override
     public List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
         float craterY = footY - fight.mob().getBodyScale() * CalderaPoses.CRATER_UP;
-        CalderaPoses worn = CalderaPoses.of(fight);
-        boolean isWarm = worn.crust() == Crust.WARM;
+        CalderaCrust crust = CalderaCrust.of(fight, at);
+        boolean isWarm = crust.state() == Crust.WARM;
         List<BossDraw> draws = new ArrayList<>();
-        if (worn.crust() == Crust.FROZEN) {
+        if (crust.state() == Crust.FROZEN) {
             draws.add(piece(Piece.CORE, fight, at, craterY, CORE_CELLS, 1f));
-        } else if (worn.erupted()) {
+        } else if (CalderaPoses.hasErupted(fight.mob())) {
             draws.add(piece(Piece.FIRE, fight, at, craterY, FIRE_CELLS, isWarm ? 1f : COLD_FIRE));
         } else {
             draws.add(piece(Piece.SMOKE, fight, at, craterY, SMOKE_CELLS, isWarm ? 1f : 0f));
         }
-        CalderaCrust crust = CalderaCrust.of(fight, at);
         if (!crust.lies()) {
             draws.add(crust.draw(Layer.BEFORE, fight, at, footY));
         }

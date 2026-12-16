@@ -68,7 +68,7 @@ final class LongWinterFrameBuilder implements BossBody {
     }
 
     @Override
-    public List<BossDraw> fallen(BossFight fight, float x, float footY) {
+    public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float cell = fight.mob().cellSize();
         float frozen = fight.fallen(FROZEN_TICKS);
         if (frozen >= 0f) {

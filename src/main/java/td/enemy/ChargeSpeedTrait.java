@@ -9,16 +9,12 @@ import td.term.TermText;
 import td.util.TickRate;
 
 import java.util.Optional;
-import java.util.Set;
 
 /**
  * While it charges a wall ({@link WallChargeRule}) it runs faster the longer it has run: {@code perSecond} of its speed
  * more each second, up to {@code most} times it; no slow takes hold meanwhile.
  */
 public record ChargeSpeedTrait(float perSecond, float most) implements Trait {
-
-    private static final Set<EffectKind> SLOWS = Set.of(EffectKind.CHILL, EffectKind.TARRED, EffectKind.DRAGGED,
-            EffectKind.ANCHORED);
 
     public ChargeSpeedTrait {
         if (perSecond <= 0f || most < 1f) {
@@ -39,7 +35,7 @@ public record ChargeSpeedTrait(float perSecond, float most) implements Trait {
 
     @Override
     public Optional<ImmunityScope> immunityTo(EffectKind kind) {
-        return SLOWS.contains(kind) ? Optional.of(ImmunityScope.WHILE_SPURRED) : Optional.empty();
+        return kind.slowsEnemy() ? Optional.of(ImmunityScope.WHILE_SPURRED) : Optional.empty();
     }
 
     @Override

@@ -21,11 +21,6 @@ public interface EnemyMechanic {
         return List.of();
     }
 
-    /** Where the squads a mob that keeps it calls come in, said on its sheet, if not where its lane begins. */
-    default Optional<String> squadsCome() {
-        return Optional.empty();
-    }
-
     /** What the sheet of a mob that keeps it says among its abilities, if what it does reads as one. */
     default Optional<AbilityEntry> entry() {
         return Optional.empty();

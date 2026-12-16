@@ -11,6 +11,10 @@ import java.util.Optional;
 public record ImmaculateLotusDraw(float x, float y, List<Petal> petals, float alpha, boolean behind)
         implements ImmaculateBossDraw {
 
+    public ImmaculateLotusDraw {
+        petals = List.copyOf(petals);
+    }
+
     /**
      * One petal.
      *

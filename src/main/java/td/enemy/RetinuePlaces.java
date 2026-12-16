@@ -4,6 +4,7 @@ import td.term.TermNumbers;
 import td.term.TermText;
 
 import java.util.List;
+import java.util.OptionalDouble;
 
 /** Where each body of a retinue walks along its caller's course, and how it keeps there: the law of an {@link AttendRule}. */
 public sealed interface RetinuePlaces {
@@ -29,11 +30,11 @@ public sealed interface RetinuePlaces {
     TraitEntry told(int living);
 
     /**
-     * How fast a body walks: {@code lift} times its own speed, under {@code cap}.
+     * How fast a body walks: {@code lift} times its own speed, and no faster than {@code cap} if it has one.
      *
      * @param keeps whether it has come up to its place
      */
-    record Step(float cap, float lift, boolean keeps) {
+    record Step(OptionalDouble cap, float lift, boolean keeps) {
     }
 
     /**
@@ -50,7 +51,7 @@ public sealed interface RetinuePlaces {
         @Override
         public Step step(double missing, float callers, boolean slowed) {
             boolean keeps = missing <= 0;
-            return new Step(keeps ? callers : MobStats.NO_PACE, 1f, keeps);
+            return new Step(keeps ? OptionalDouble.of(callers) : OptionalDouble.empty(), 1f, keeps);
         }
 
         @Override
@@ -83,7 +84,7 @@ public sealed interface RetinuePlaces {
 
         @Override
         public Step step(double missing, float callers, boolean slowed) {
-            return new Step((float) Math.max(0, callers + missing), missing > 0 && !slowed ? this.catchUp : 1f, missing <= callers);
+            return new Step(OptionalDouble.of(Math.max(0, callers + missing)), missing > 0 && !slowed ? this.catchUp : 1f, missing <= callers);
         }
 
         @Override

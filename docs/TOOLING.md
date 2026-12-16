@@ -16,10 +16,11 @@ control has an `Alt` shortcut.
 
 ## Performance harness
 
-`td.PerformanceHarness` fills the level that has the most buildable cells with towers, plays it to the end several
-times with the same seed, and exits with an error when the 99th-percentile tick or frame build goes over budget, a
-frame build allocates too much, or headless painting is too slow at 1x or 2x; the budget is in `CLAUDE.md`. Each
-figure is the median of the measured passes' p99, printed with their spread.
+`td.PerformanceHarness` fills a level with towers (the one that has the most buildable cells, or a level boss's own),
+plays it several times with the same seed, and exits with an error when the 99th-percentile tick or frame build goes
+over budget, a frame build allocates too much, or headless painting is too slow at 1x or 2x; the budget is in
+`CLAUDE.md`. Each figure is the median of the measured passes' p99, printed with their spread. The frames a boss's turn
+holds still have rows of their own (Held build, alloc, 1x, 2x), against the same budget.
 
 ```bash
 mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness                           # the budget check
@@ -32,9 +33,10 @@ What fills the board (one loadout a run; none is every tower type):
 |---|---|
 | `zones` | only the towers that leave ground zones, each with the upgrades that make the most of them |
 | `beacons` | Beacons among the towers they light, each Beacon with every node |
-| `hexes` | Hexers casting every hex among towers that burn and shoot |
+| `hexes` | Hexers casting Doom and Backlash among towers that burn and shoot |
 | `nukes` | Mortars that fire Barrages and fuse Heavies into Nukes |
 | `only=<TYPE>` | one tower type (a `TowerFactory.Type` name), each with every node |
+| `boss=<id>` | a boss's whole fight in the first round that sends it, or the boss alone where no level does, against every tower bought whole up to the lowest tier that lets nothing by; played again while another fits in the pass (the Loadout line's `plays`) |
 
 Flags, with any loadout:
 

@@ -6,7 +6,6 @@ import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.Noise;
-import td.ui.paint.SceneLight;
 import td.ui.render.EnemyLook;
 import td.ui.render.HauntingBossDraw;
 import td.ui.render.HauntingDraw;
@@ -45,7 +44,7 @@ final class HauntingArt {
     private HauntingArt() {
     }
 
-    static void paintOf(Graphics2D g2, HauntingBossDraw draw, int scale, SceneLight light) {
+    static void paintOf(Graphics2D g2, HauntingBossDraw draw, int scale) {
         switch (draw) {
             case HauntingSeamsDraw seams -> seams(g2, seams);
             case HauntingMistDraw mist -> HauntingMistArt.paint(g2, mist, scale);
@@ -289,6 +288,4 @@ final class HauntingArt {
         g2.setColor(EnemyEffects.faded(PALE, 0.65 * draw.share()));
         g2.fill(wisps);
     }
-
-    /** {@code corners} placed where {@code draw} is, {@code r} big and {@code down} of its reach nearer. */
 }

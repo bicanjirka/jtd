@@ -2,11 +2,13 @@ package td.balance;
 
 import td.tower.TowerFactory.Type;
 
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
+import java.util.stream.Stream;
 
 /**
  * The general teams a boss of {@link BossArena} is measured against: each placed as a player places it, where its kinds
@@ -15,39 +17,42 @@ import java.util.Map;
  */
 final class GeneralPanel {
 
-    private static final Map<String, List<Type>> TEAMS = teams();
+    /** The named strategies, by name, and one of every judged tower. A team's first member gets the best cell. */
+    private static final List<Team> TEAMS = Stream.concat(
+            StrategyTeams.all().stream().sorted(Comparator.comparing(StrategyTeams.Strategy::name))
+                    .map(strategy -> new Team(strategy.name(), strategy.members())),
+            Stream.of(new Team("six", Arrays.stream(Type.values()).filter(type -> TowerSheet.isRival(type.name())).toList())))
+            .toList();
 
     private GeneralPanel() {
     }
 
-    private static Map<String, List<Type>> teams() {
-        Map<String, List<Type>> teams = new LinkedHashMap<>();
-        teams.put("burn", List.of(Type.SCORCHER, Type.MORTAR, Type.AERIE));
-        teams.put("control", List.of(Type.OBELISK, Type.AERIE, Type.MORTAR, Type.SNIPER));
-        teams.put("hex", List.of(Type.BURST, Type.SNIPER, Type.OBELISK));
-        teams.put("shred", List.of(Type.SNIPER, Type.MORTAR, Type.SCORCHER, Type.BURST));
-        teams.put("six", List.of(Type.SNIPER, Type.BURST, Type.MORTAR, Type.SCORCHER, Type.AERIE, Type.OBELISK));
-        return teams;
+    private record Team(String name, List<Type> members) {
     }
 
     /** A team of the panel as placed on one arena. */
     record Placed(String team, BossDefence defence) {
     }
 
-    /** A placed team and its limit. */
-    record Best(String team, BossDefence defence, int limit) {
+    /** A placed team and its limit; none if it loses even to the weakest boss a script may send. */
+    record Best(String team, BossDefence defence, OptionalInt limit) {
     }
 
     /** Every team of the panel, placed on {@code arena}, in a fixed order. */
     static List<Placed> placed(BossArena arena, Map<Type, List<BossDefence.Loadout>> loadouts) {
         DefenceSearch placer = new DefenceSearch(arena, EnumSet.allOf(Type.class), loadouts);
-        return TEAMS.entrySet().stream().map(team -> new Placed(team.getKey(), placer.placed(team.getValue()))).toList();
+        return TEAMS.stream().map(team -> new Placed(team.name(), placer.placed(team.members()))).toList();
     }
 
     /** The team with the highest limit on {@code arena}; of two as high, the first. */
     static Best best(BossArena arena, Map<Type, List<BossDefence.Loadout>> loadouts) {
-        return placed(arena, loadouts).stream()
-                .map(team -> new Best(team.team(), team.defence(), BossBench.limit(arena, team.defence())))
-                .max(Comparator.comparingInt(Best::limit)).orElseThrow();
+        return best(arena, placed(arena, loadouts));
+    }
+
+    /** The one of {@code placed} with the highest limit on {@code arena}; of two as high, the first. */
+    static Best best(BossArena arena, List<Placed> placed) {
+        return placed.stream()
+                .map(team -> new Best(team.team(), team.defence(), arena.limit(team.defence())))
+                .max(Comparator.comparingInt(one -> one.limit().orElse(0))).orElseThrow();
     }
 }

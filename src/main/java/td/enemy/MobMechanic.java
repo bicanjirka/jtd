@@ -23,6 +23,11 @@ public interface MobMechanic {
     default void hurtBy(DefinedEnemyMob mob, AttackOrigin attacker, int units) {
     }
 
+    /** Whether a rewind another enemy casts turns back the health of its mob now, though the mob's rank keeps that out. */
+    default boolean letsOthersRestore() {
+        return false;
+    }
+
     /** What the sheet of {@code mob} says of it among its traits. */
     default Optional<TraitEntry> traitEntry(DefinedEnemyMob mob) {
         return Optional.empty();

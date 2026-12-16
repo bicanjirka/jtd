@@ -5,7 +5,6 @@ import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.Noise;
-import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.EnemyLook;
 import td.ui.render.MonolithBossDraw;
@@ -70,7 +69,7 @@ final class MonolithArt {
     private MonolithArt() {
     }
 
-    static void paintOf(Graphics2D g2, MonolithBossDraw draw, int scale, SceneLight light) {
+    static void paintOf(Graphics2D g2, MonolithBossDraw draw, int scale) {
         switch (draw) {
             case MonolithStonesDraw stones -> paintStones(g2, stones, scale);
             case MonolithDraw monolith -> paint(g2, monolith, scale);

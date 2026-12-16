@@ -1,5 +1,6 @@
 package td.ui.enemy;
 
+import td.path.Vec2;
 import td.ui.being.BeingPainter;
 import td.ui.paint.BossLook;
 import td.ui.paint.BossLooks;
@@ -19,6 +20,7 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
+import java.util.List;
 
 /**
  * Paints the Iron Colossus's fight: the rim on the plate of the crossing ahead, flat and of one weight; the heat run
@@ -57,17 +59,19 @@ final class ColossusArt {
      * line with a white-hot thread in it, and once it reaches the exit, the exit glowing.
      */
     private static void paintHeat(Graphics2D g2, ColossusHeatDraw heat, int scale) {
-        double reach = heat.reach() * (heat.count() - 1);
+        List<Vec2> points = heat.line();
+        double reach = heat.reach() * (points.size() - 1);
         int whole = (int) reach;
         Path2D.Float line = new Path2D.Float();
-        line.moveTo(heat.xs()[0], heat.ys()[0]);
-        for (int i = 1; i <= whole && i < heat.count(); i++) {
-            line.lineTo(heat.xs()[i], heat.ys()[i]);
+        line.moveTo(points.getFirst().x(), points.getFirst().y());
+        for (int i = 1; i <= whole && i < points.size(); i++) {
+            line.lineTo(points.get(i).x(), points.get(i).y());
         }
         double part = reach - whole;
-        if (whole + 1 < heat.count() && part > 0) {
-            line.lineTo(heat.xs()[whole] + (heat.xs()[whole + 1] - heat.xs()[whole]) * part,
-                    heat.ys()[whole] + (heat.ys()[whole + 1] - heat.ys()[whole]) * part);
+        if (whole + 1 < points.size() && part > 0) {
+            Vec2 from = points.get(whole);
+            Vec2 to = points.get(whole + 1);
+            line.lineTo(from.x() + (to.x() - from.x()) * part, from.y() + (to.y() - from.y()) * part);
         }
         Stroke stroke = g2.getStroke();
         g2.setStroke(new BasicStroke(BossShapes.stroke(g2, HEAT_WIDTH * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
@@ -78,8 +82,8 @@ final class ColossusArt {
         g2.draw(line);
         g2.setStroke(stroke);
         if (heat.reach() >= 1f) {
-            int last = heat.count() - 1;
-            Glows.paint(g2, heat.xs()[last], heat.ys()[last], heat.glow() / 2, LOOK.light(false), 0.7 * heat.heat());
+            Vec2 exit = points.getLast();
+            Glows.paint(g2, exit.x(), exit.y(), heat.glow() / 2, LOOK.light(false), 0.7 * heat.heat());
         }
     }
 

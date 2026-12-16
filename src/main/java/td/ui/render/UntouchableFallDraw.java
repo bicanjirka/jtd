@@ -8,6 +8,13 @@ package td.ui.render;
  * @param share how far its fall has run, 0 to 1
  */
 public record UntouchableFallDraw(EnemyBodyDraw body, float reach, float share) implements UntouchableBossDraw {
+
+    /** By the share of its fall: its doubles have joined it, and the cut is through. */
+    public static final float JOINED = 0.15f;
+    public static final float CLEFT = 0.28f;
+    /** The angle of the cut its halves slide along. */
+    public static final double CUT_ANGLE = -0.42;
+
     @Override
     public DrawHeight drawHeight() {
         return DrawHeight.STANDING;

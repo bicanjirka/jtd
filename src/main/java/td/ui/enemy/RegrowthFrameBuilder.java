@@ -9,7 +9,6 @@ import td.ui.render.BossDraw;
 import td.ui.render.RegrowthDraw;
 import td.ui.render.RegrowthDraw.Piece;
 import td.ui.render.RegrowthTailsDraw;
-import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +29,8 @@ final class RegrowthFrameBuilder implements BossBody {
     private static final int HIDE_TICKS = MomentLength.SHORT.ticks();
     private static final float[] OUTBREAK_CELLS = {2.2f, 2.8f, 3.4f, 4.2f};
     private static final float FALL_CELLS = 5f;
+    /** As it falls they come up elsewhere than in any outbreak, which its phase scatters. */
+    private static final int THROES_SEED = 9;
     private static final float FED_CELLS = 1.1f;
     private static final float SNAP_CELLS = 1.8f;
     private static final float BUD_CELLS = 0.42f;
@@ -47,7 +48,7 @@ final class RegrowthFrameBuilder implements BossBody {
         List<BossDraw> draws = new ArrayList<>();
         draws.add(RegrowthLaneFrameBuilder.lane(fight, cords, at.seconds(), 0f));
         for (RegrowthCord cord : cords) {
-            draws.add(cord.drawn(mob.cellSize(), at.seconds(), at.signAlpha()));
+            draws.add(cord.drawn(at.seconds(), at.signAlpha()));
         }
         float gathered = BossFight.gathered(mob);
         float left = 1f - fight.broken();
@@ -68,7 +69,7 @@ final class RegrowthFrameBuilder implements BossBody {
             draws.add(new RegrowthDraw(Piece.HIDE, at.x(), at.middle(), HIDE_CELLS * cell,
                     (fight.gameTime() % HIDE_TICKS + fight.into()) / HIDE_TICKS, fight.gameTime() / HIDE_TICKS));
         }
-        for (RegrowthCord cord : RegrowthCord.allOf(fight)) {
+        for (RegrowthCord cord : RegrowthCord.endsOf(fight)) {
             float fed = cord.fed();
             if (cord.left() < 1f) {
                 Vec2 tail = cord.course().getFirst();
@@ -82,19 +83,18 @@ final class RegrowthFrameBuilder implements BossBody {
     }
 
     @Override
-    public List<BossDraw> fallen(BossFight fight, float x, float footY) {
+    public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float cell = fight.mob().cellSize();
-        float seconds = (fight.gameTime() + fight.into()) / TickRate.TICKS_PER_SECOND;
         float gone = fight.fallen(FALL_TICKS);
         List<BossDraw> draws = new ArrayList<>();
         if (gone >= 0f) {
             List<RegrowthCord> cords = RegrowthCord.allOf(fight);
             draws.add(RegrowthLaneFrameBuilder.lane(fight, cords, seconds, gone));
             for (RegrowthCord cord : cords) {
-                draws.add(cord.drawn(cell, seconds, 1f));
+                draws.add(cord.drawn(seconds, 1f));
             }
             draws.add(tails(fight, x, footY, Math.max(0f, 1f - gone * 3f), gone, seconds, 1f));
-            draws.add(new RegrowthDraw(Piece.THROES, x, footY, FALL_CELLS * cell, Math.min(1f, gone * 2.2f), 9));
+            draws.add(new RegrowthDraw(Piece.THROES, x, footY, FALL_CELLS * cell, Math.min(1f, gone * 2.2f), THROES_SEED));
         }
         float bud = gone < 0f ? 1f : (gone - 0.7f) / 0.3f;
         if (bud > 0f) {

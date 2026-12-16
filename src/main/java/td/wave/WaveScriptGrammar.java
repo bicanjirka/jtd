@@ -144,13 +144,14 @@ final class WaveScriptGrammar {
     /** What is wrong with the number written on a rank word, if anything: only a Boss takes one, its power. */
     private static Optional<String> numberProblem(RankKeyword.Written written) {
         String token = written.keyword().token();
-        return written.number().flatMap(number -> {
+        return written.digits().flatMap(digits -> {
             if (written.keyword().rank() != Rank.BOSS) {
-                return Optional.of("Rank token '" + token + number + "' takes no number: only 'boss' does, for its"
+                return Optional.of("Rank token '" + token + digits + "' takes no number: only 'boss' does, for its"
                         + " power, e.g. 'boss140 walker'");
             }
-            return BossPower.allows(number) ? Optional.empty() : Optional.of("Boss power " + number + " is not from "
-                    + BossPower.LEAST + " to " + BossPower.MOST + "; 'boss' alone is " + BossPower.standard().percent());
+            return written.number().filter(BossPower::allows).isPresent() ? Optional.empty()
+                    : Optional.of("Boss power " + digits + " is not from " + BossPower.LEAST + " to " + BossPower.MOST
+                            + "; 'boss' alone is " + BossPower.standard().percent());
         });
     }
 

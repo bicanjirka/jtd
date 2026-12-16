@@ -9,6 +9,10 @@ import java.util.List;
  */
 public record UntouchableSecondsDraw(List<Second> seconds, boolean last, float alpha) implements UntouchableBossDraw {
 
+    public UntouchableSecondsDraw {
+        seconds = List.copyOf(seconds);
+    }
+
     /**
      * One of them.
      *

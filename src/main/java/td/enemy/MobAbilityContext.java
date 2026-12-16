@@ -209,7 +209,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         double selfY = this.caster.getY();
         int reached = 0;
         for (EnemyMob other : this.world.enemies().getEnemies()) {
-            if (other == this.caster || !other.validTarget() || other.getRank() == Rank.BOSS) {
+            if (other == this.caster || !other.validTarget() || !other.getRank().swayedByOthers()) {
                 continue;
             }
             double dx = other.getX() - selfX;

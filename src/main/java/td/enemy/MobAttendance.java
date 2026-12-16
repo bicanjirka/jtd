@@ -7,6 +7,7 @@ import td.world.GameWorld;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 /**
  * Which of the bodies one mob called walk with it now, by its {@link AttendRule}. A body that ticks before its caller
@@ -87,11 +88,11 @@ public final class MobAttendance implements MobMechanic {
     }
 
     private static void walksFree(DefinedEnemyMob body) {
-        walks(body, MobStats.NO_PACE, 1f);
+        walks(body, OptionalDouble.empty(), 1f);
     }
 
     /** One in flight keeps the speed it flies at until it lands. */
-    private static void walks(DefinedEnemyMob body, float cap, float lift) {
+    private static void walks(DefinedEnemyMob body, OptionalDouble cap, float lift) {
         body.stats().paced(cap);
         if (!body.motion().isFlying()) {
             body.stats().lifted(lift);

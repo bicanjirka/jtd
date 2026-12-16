@@ -1,5 +1,6 @@
 package td.ui.enemy;
 
+import td.enemy.BodyArchetype;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyInspection;
 import td.enemy.MobMoments.Moment;
@@ -12,6 +13,7 @@ import td.ui.render.BossWaveDraw;
 import td.ui.render.EnemyLook;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +52,16 @@ final class BossFrameBuilder {
             Map.entry(EnemyLook.COLOSSUS, new ColossusFrameBuilder()),
             Map.entry(EnemyLook.MOLTEN_CORE, new MoltenCoreFrameBuilder()));
 
+    /** Whose bodies a fight keeps unseen a while after they came. */
+    private static final Map<BodyArchetype, HeldBack> HELD_BACK = new EnumMap<>(Map.of(
+            BodyArchetype.REGROWTH_TAIL, ThrownTails::isHeld,
+            BodyArchetype.SHADE, HauntingFrameBuilder::hasYetToRise));
+
+    /** Whose bodies are drawn on their way to where they stand. */
+    private static final Map<BodyArchetype, BossFlight> FLIGHTS = new EnumMap<>(Map.of(
+            BodyArchetype.REGROWTH_TAIL, ThrownTails::flight,
+            BodyArchetype.KEEPER, (mob, x, y, _, _) -> KeeperFrameBuilder.flight(mob, x, y)));
+
     /** The bosses of whose own things some stand before them, over the shock on their bodies. */
     private static final Set<EnemyLook> STAND_OVER_SHOCK = EnumSet.of(EnemyLook.VIGIL, EnemyLook.IMMACULATE);
 
@@ -80,6 +92,16 @@ final class BossFrameBuilder {
     private static final float SHAKE_RATE = 52f;
     private static final float SHAKE_SHARE = 0.14f;
 
+    /** Whether a body that came is not to be seen yet. */
+    private interface HeldBack {
+        boolean isHeldBack(DefinedEnemyMob mob, int gameTime);
+    }
+
+    /** How far aside of where it stands at ({@code x}, {@code y}) a body is drawn; none once it is there. */
+    private interface BossFlight {
+        Optional<Vec2> flight(DefinedEnemyMob mob, float x, float y, int gameTime, float into);
+    }
+
     private final DefinedEnemyMob mob;
     private final EnemyLook look;
     private final BossFight fight;
@@ -92,7 +114,8 @@ final class BossFrameBuilder {
 
     /** Whether {@code mob} is not to be seen yet: born of a turn that has yet to break, held by the boss that throws it, or last to rise of many. */
     static boolean isUnseen(DefinedEnemyMob mob, int gameTime) {
-        return mob.appearance().phase().isUnborn() || ThrownTails.isHeld(mob, gameTime) || HauntingFrameBuilder.hasYetToRise(mob, gameTime);
+        HeldBack held = HELD_BACK.get(mob.definition().archetype());
+        return mob.appearance().phase().isUnborn() || held != null && held.isHeldBack(mob, gameTime);
     }
 
     /**
@@ -100,12 +123,9 @@ final class BossFrameBuilder {
      * somewhere through a standstill; none once it has landed.
      */
     static Optional<Vec2> flight(DefinedEnemyMob mob, float x, float y, int gameTime, float into) {
-        Optional<Vec2> thrown = ThrownTails.flight(mob, x, y, gameTime, into);
-        if (thrown.isPresent()) {
-            return thrown;
-        }
         Optional<Vec2> split = SplitBodies.flight(mob, x, y, gameTime, into);
-        return split.isPresent() || !mob.appearance().phase().isFight() ? split : KeeperFrameBuilder.flight(mob, x, y);
+        BossFlight own = FLIGHTS.get(mob.definition().archetype());
+        return split.isPresent() || own == null ? split : own.flight(mob, x, y, gameTime, into);
     }
 
     /** How far aside a boss {@code scale} big shakes at {@code seconds}, harder and harder until it breaks into its phase. */
@@ -206,8 +226,8 @@ final class BossFrameBuilder {
         return BODIES.getOrDefault(look, BossBody.BARE);
     }
 
-    /** What a boss that was killed leaves where it fell: its light flaring up and out over the whole board. */
-    List<BossDraw> fallen() {
+    /** What a boss that was killed leaves where it fell: its light flaring up and out over the whole board. {@code seconds} is the wall clock. */
+    List<BossDraw> fallen(float seconds) {
         if (!this.mob.appearance().phase().isFight() || this.mob.fate() != EnemyInspection.Fate.KILLED) {
             return List.of();
         }
@@ -218,12 +238,12 @@ final class BossFrameBuilder {
             if (SplitBodies.breaksApart(this.mob)) {
                 this.addTurn(draws, x, y);
             }
-            draws.addAll(this.body().fallen(this.fight, x, y));
+            draws.addAll(this.body().fallen(this.fight, x, y, seconds));
             return draws;
         }
         if (this.mob.appearance().phase().fellStill()) {
             this.addTurn(draws, x, y);
-            draws.addAll(this.body().fallen(this.fight, x, y));
+            draws.addAll(this.body().fallen(this.fight, x, y, seconds));
             return draws;
         }
         float gone = this.fight.since(Moment.DEATH, WAVE_TICKS) / WAVE_TICKS;
@@ -232,7 +252,7 @@ final class BossFrameBuilder {
                     * (0.4f + 0.6f * (float) Easing.out(gone)), true, (1f - gone) * (1f - gone)));
         }
         this.addWaves(draws, x, y, Moment.DEATH, PHASE_CELLS);
-        draws.addAll(this.body().fallen(this.fight, x, y));
+        draws.addAll(this.body().fallen(this.fight, x, y, seconds));
         return draws;
     }
 

@@ -24,7 +24,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -86,8 +85,9 @@ public final class BookPage {
     public static void publish(Map<String, String> pictures) {
         Map<String, String> sheets = new LinkedHashMap<>();
         for (String sheet : SHEETS) {
-            if (Files.exists(ReportPage.FOLDER.resolve(sheet + ".tsv"))) {
-                sheets.put(sheet, Json.table(ReportPage.load(sheet)));
+            List<List<String>> stored = ReportPage.stored(sheet);
+            if (!stored.isEmpty()) {
+                sheets.put(sheet, Json.table(stored));
             }
         }
         Map<String, String> data = new LinkedHashMap<>();

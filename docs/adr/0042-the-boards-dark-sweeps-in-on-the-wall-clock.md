@@ -16,10 +16,13 @@ light has to come back.
   `BoardMood`; `MobPhase` follows how one mob's fight stands (its health, its ticks, what it called, where it is) and
   never goes back. The frame build folds the moods of the live
   mobs to the darkest, of two as dark the one that opens the ground; a fallen boss, while it lies listed, adds the mood
-  its fight leaves (`Fight.left`, the level's own unless set).
+  its fight leaves (`Fight.left`, the level's own unless set). A fight may hold the mood its boss fell in for some ticks
+  first (`Fight.moodHeld`), which its fall reads too, so the light comes with a moment of the fall; once the ticks have
+  stopped it lifts after as long on the wall clock.
 - **The change is kept by the frame build.** `BoardDarkClock`, owned by `BoardRenderer` on the game loop, sweeps a new
   mood out over the old one from where the boss stands, on `animationSeconds`. A sweep begun runs to its end before the
-  next begins; a phase that comes quietly (the Landslide's later splits) has no sweep and is dark at once. It remembers the ground it is over: another level's starts in its mood at once.
+  next begins; a phase that comes quietly (the Landslide's later splits) has no sweep and is dark at once. It remembers the ground it is over
+  and the last tick: another level's starts in its mood at once, and so does a game begun again.
 - **The dark is laid into the ground's kept picture**, whose key the mood joins, so a board at rest in any darkness costs
   what a lit one does. A sweep lays the new mood's picture once and shows it inside a widening circle: only the circle's
   soft edge is blended. `SceneLight` stays the level's: it keys every kept picture of a tower and an enemy.
