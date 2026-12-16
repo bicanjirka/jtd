@@ -25,8 +25,6 @@ import java.awt.geom.Rectangle2D;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class GrandmasterArt {
 
-    static final Color IVORY = new Color(0xF6ECF4);
-    static final Color PLUM = new Color(0x4A1A50);
     private static final Color NIGHT = BossLooks.of(EnemyLook.GRANDMASTER).dark();
     /** Steps that spread whatever share of the squares evenly over them. */
     private static final double SPREAD_ACROSS = 0.7549;
@@ -37,10 +35,10 @@ final class GrandmasterArt {
     private GrandmasterArt() {
     }
 
-    static void paintOf(Graphics2D g2, GrandmasterBossDraw draw) {
+    static void paintOf(Graphics2D g2, GrandmasterBossDraw draw, int scale) {
         switch (draw) {
             case GrandmasterBoardDraw board -> paintBoard(g2, board);
-            case GrandmasterFieldDraw field -> paintField(g2, field);
+            case GrandmasterFieldDraw field -> paintField(g2, field, scale);
             case GrandmasterPlatesDraw plates -> GrandmasterPieceArt.paint(g2, plates);
             case GrandmasterPieceDraw piece -> GrandmasterPieceArt.paint(g2, piece);
             case GrandmasterShieldDraw shield -> GrandmasterShield.paintPieces(g2, shield);
@@ -92,14 +90,14 @@ final class GrandmasterArt {
                 double alpha = isPale ? Math.max(draw.shown() * size, 0.6 * front) : 0.5 * grown;
                 double half = cell * grown / 2;
                 square.setRect(cx - half, cy - half, half * 2, half * 2);
-                g2.setColor(EnemyEffects.faded(isPale ? IVORY : NIGHT, alpha));
+                g2.setColor(EnemyEffects.faded(isPale ? GrandmasterBeing.IVORY : NIGHT, alpha));
                 g2.fill(square);
             }
         }
     }
 
-    private static void paintField(Graphics2D g2, GrandmasterFieldDraw draw) {
-        double side = draw.board().scale() / 2.0;
+    private static void paintField(Graphics2D g2, GrandmasterFieldDraw draw, int scale) {
+        double side = scale / 2.0;
         Rectangle2D.Double square = new Rectangle2D.Double();
         for (int f = 0; f < draw.feet().size(); f++) {
             GrandmasterFieldDraw.Foot foot = draw.feet().get(f);
@@ -118,7 +116,7 @@ final class GrandmasterArt {
                     double half = side * (0.25 + 0.75 * size) / 2;
                     square.setRect(cx - half, cy - half, half * 2, half * 2);
                     boolean isTaken = isTaken(draw.ledger(), i, j);
-                    Color tone = isPale ? IVORY : NIGHT;
+                    Color tone = isPale ? GrandmasterBeing.IVORY : NIGHT;
                     double shows = isPale ? 0.62 + 0.35 * foot.flare() : 0.72;
                     if (isTaken) {
                         tone = isPale ? taken(draw.ledger(), i, j) : BeingPainter.mix(NIGHT, taken(draw.ledger(), i, j), 0.4);

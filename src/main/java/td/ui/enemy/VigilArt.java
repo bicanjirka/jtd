@@ -92,17 +92,9 @@ final class VigilArt {
             double r = draw.reach() * Easing.out(t - late);
             g2.setStroke(new BasicStroke((float) (draw.reach() * 0.012 * (1 - t) + 0.03125 * scale)));
             g2.setColor(EnemyEffects.faded(Color.WHITE, 0.9 * (1 - t) * draw.alpha()));
-            g2.draw(FlatShapes.polygon(hexagon(draw.x(), draw.y(), r)));
+            g2.draw(FlatShapes.polygon(FlatShapes.hexagon(draw.x(), draw.y(), r, 0, TILT)));
         }
         g2.setStroke(stroke);
-    }
-
-    static double[][] hexagon(double x, double y, double r) {
-        double[][] corners = new double[SIX][];
-        for (int i = 0; i < SIX; i++) {
-            corners[i] = new double[] {x + Math.cos(i * SIXTH) * r, y + Math.sin(i * SIXTH) * r * TILT};
-        }
-        return corners;
     }
 
     /** A blade of light over every candle. */

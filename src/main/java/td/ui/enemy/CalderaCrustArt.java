@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import td.ui.being.BeingPainter;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
 import td.ui.render.CalderaCrustDraw;
 import td.ui.render.CalderaCrustDraw.Layer;
 import td.util.ThreadConfined;
@@ -183,7 +184,7 @@ final class CalderaCrustArt {
             double out = this.hinge + along * this.length * Math.cos(this.lean);
             double up = along * this.length * Math.sin(this.lean);
             double aside = (this.mirrored ? -across : across) * this.crust.radius() * this.crust.risen();
-            CalderaArt.to(path, this.crust.x() + Math.cos(this.angle) * out - Math.sin(this.angle) * aside,
+            FlatShapes.to(path, this.crust.x() + Math.cos(this.angle) * out - Math.sin(this.angle) * aside,
                     this.crust.y() + (Math.sin(this.angle) * out + Math.cos(this.angle) * aside) * TILT - up * LIFT);
         }
     }

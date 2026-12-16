@@ -46,7 +46,7 @@ public final class TowerEffectPainter {
             case TracerDraw tracer -> this.strokes.paintTracer(g2, tracer);
             case CannonballDraw stone -> this.projectiles.paintShell(g2, stone, scale, light);
             case ShadowDraw shadow -> ObeliskGroundArt.sundial(g2, shadow);
-            case WardOutlineDraw ward -> ObeliskGroundArt.wardOutline(g2, ward);
+            case WardOutlineDraw ward -> WardLineArt.paint(g2, ward);
             case RingDraw ring -> this.strokes.paintRing(g2, ring, scale);
             case TowerLifeDraw life -> TowerLifePainter.paint(g2, life, scale, light);
             case TowerMomentDraw moment -> this.moments.paint(g2, moment, scale, light);

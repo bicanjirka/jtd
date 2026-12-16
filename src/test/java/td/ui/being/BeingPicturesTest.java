@@ -84,7 +84,7 @@ class BeingPicturesTest {
         allowance.open(Long.MAX_VALUE);
         paintedAt(pictures, art, 3);
         for (int facing = 0; facing < FACINGS; facing++) {
-            paintedAt(pictures, art, facing, new Rimmed(0xFFD040));
+            paintedAt(pictures, art, facing, new Flat(0xFFD040));
             paintedAt(pictures, art, facing, new Halo(0x40D0FF, 2));
         }
         allowance.open(0L);

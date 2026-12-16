@@ -39,16 +39,19 @@ final class ImmaculateFrameBuilder implements BossBody {
     private static final float SHED_TO = 1.35f;
     private static final float HOP_CELLS = 1.1f;
     private static final int RIPPLE_TICKS = MomentLength.LONG.ticks();
-    private static final int RIPPLES_APART = 3;
+    private static final int RIPPLES_APART = MomentLength.FLICKER.ticks();
     private static final int CHIPS_TICKS = MomentLength.BEAT.ticks();
     private static final int FLIES_TICKS = MomentLength.LONG.ticks();
     private static final int FLARE_TICKS = MomentLength.BEAT.ticks();
     /** Its fall, in ticks: its petals come back to it, then it bursts and they come down. */
-    private static final float HOME_TICKS = 18f;
-    private static final float BURST_TICKS = 44f;
+    private static final float HOME_TICKS = 3 * MomentLength.QUICK.ticks();
+    private static final float BURST_TICKS = MomentLength.SLOW.ticks() + 2 * MomentLength.BEAT.ticks();
     private static final int BURSTS = 72;
     private static final float FAR_CELLS = 9.5f;
     private static final float LIES_ALPHA = 0.8f;
+    /** How long the petals it bursts into lie all over the board, and over how much of that, at its end, they fade. */
+    private static final int LIES_TICKS = 4 * MomentLength.LINGER.ticks();
+    private static final int FADES_TICKS = MomentLength.LINGER.ticks();
     /** The turn, as a share of a circle, from each petal it bursts into to the next, which spreads them evenly. */
     private static final double SPIRAL = 0.381966;
 
@@ -71,7 +74,9 @@ final class ImmaculateFrameBuilder implements BossBody {
                     at.signAlpha() * lotus.shine()));
             draws.add(new ImmaculateDraw(Piece.SHINE, at.x(), footY, SHINE_CELLS * cell, lotus.shine(), Optional.empty(), at.signAlpha()));
         }
-        draws.add(lotus.draw(footY, true));
+        ImmaculateLotusDraw petals = lotus.back(footY);
+        draws.add(petals);
+        draws.add(petals.front());
         return draws;
     }
 
@@ -96,7 +101,6 @@ final class ImmaculateFrameBuilder implements BossBody {
     public List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
         float cell = fight.mob().cellSize();
         List<BossDraw> draws = new ArrayList<>();
-        draws.add(ImmaculateLotus.of(fight, at).draw(footY, false));
         draws.add(new ImmaculatePetalsDraw(shed(fight, true), true));
         float chipped = fight.since(Moment.TENTH_LOST, CHIPS_TICKS) / CHIPS_TICKS;
         if (chipped >= 0f && chipped < 1f && fight.mob().appearance().phase().turnShare() >= 1f) {
@@ -135,7 +139,7 @@ final class ImmaculateFrameBuilder implements BossBody {
 
     @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
-        float since = fight.since(Moment.DEATH, Integer.MAX_VALUE);
+        float since = fight.since(Moment.DEATH, (int) (HOME_TICKS + BURST_TICKS) + LIES_TICKS);
         if (since < 0f) {
             return List.of();
         }
@@ -145,16 +149,18 @@ final class ImmaculateFrameBuilder implements BossBody {
         if (since < HOME_TICKS) {
             float home = since / HOME_TICKS;
             draws.add(new ImmaculateDraw(Piece.SHINE, x, footY, SHINE_CELLS * cell, home, Optional.empty(), 1f));
-            draws.add(dying(fight, x, footY, home, colors, true));
-            draws.add(dying(fight, x, footY, home, colors, false));
+            ImmaculateLotusDraw lotus = dying(fight, x, footY, home, colors);
+            draws.add(lotus);
+            draws.add(lotus.front());
             draws.add(new ImmaculatePetalsDraw(comingHome(fight, x, footY, home), true));
             return draws;
         }
         float burst = Math.min(1f, (since - HOME_TICKS) / BURST_TICKS);
+        float left = Math.clamp((HOME_TICKS + BURST_TICKS + LIES_TICKS - since) / FADES_TICKS, 0f, 1f);
         if (burst < 1f) {
             draws.add(new ImmaculateDraw(Piece.SHINE, x, footY, SHINE_CELLS * 2 * cell, (1f - burst) * (1f - burst), Optional.empty(), 1f));
         }
-        draws.add(new ImmaculatePetalsDraw(strewn(cell, x, footY, burst, colors), burst < 1f));
+        draws.add(new ImmaculatePetalsDraw(strewn(cell, x, footY, burst, left, colors), burst < 1f));
         return draws;
     }
 
@@ -174,11 +180,10 @@ final class ImmaculateFrameBuilder implements BossBody {
         return loose;
     }
 
-    /** Its lotus closing for the last time, stained all over with what it ever washed off. */
-    private static ImmaculateLotusDraw dying(BossFight fight, float x, float footY, float home, List<Optional<MarkerLook>> colors,
-            boolean behind) {
+    /** The half behind it of its lotus closing for the last time, stained all over with what it ever washed off. */
+    private static ImmaculateLotusDraw dying(BossFight fight, float x, float footY, float home, List<Optional<MarkerLook>> colors) {
         ImmaculateLotusDraw white = new ImmaculateLotus(fight, EnemyStatusSpot.of(x, footY, 0f, 1f), ImmaculateStains.none(),
-                (float) Easing.inOut(home * 1.2f), 0f).draw(footY, behind);
+                (float) Easing.inOut(home * 1.2f), 0f).back(footY);
         if (colors.isEmpty()) {
             return white;
         }
@@ -187,11 +192,11 @@ final class ImmaculateFrameBuilder implements BossBody {
         for (int i = 0; i < white.petals().size(); i++) {
             dyed.add(white.petals().get(i).stainedWith(colors.get(i % colors.size()), depth));
         }
-        return new ImmaculateLotusDraw(x, footY, dyed, white.alpha(), behind);
+        return new ImmaculateLotusDraw(x, footY, dyed, white.alpha(), true);
     }
 
-    /** The petals it bursts into, {@code burst} of the way to where they come down all over the board. */
-    private static List<Loose> strewn(float cell, float x, float footY, float burst, List<Optional<MarkerLook>> colors) {
+    /** The petals it bursts into, {@code burst} of the way to where they come down all over the board, {@code left} of them to fade. */
+    private static List<Loose> strewn(float cell, float x, float footY, float burst, float left, List<Optional<MarkerLook>> colors) {
         double out = Easing.out(burst * 1.15);
         double up = Math.sin(Math.PI * Math.pow(burst, 0.6));
         List<Loose> loose = new ArrayList<>(BURSTS);
@@ -204,7 +209,7 @@ final class ImmaculateFrameBuilder implements BossBody {
             Optional<MarkerLook> color = colors.isEmpty() || i % 4 == 3 ? Optional.empty() : colors.get(i % colors.size());
             loose.add(new Loose((float) (x + Math.cos(angle) * far + drift), (float) (footY + Math.sin(angle) * far), (float) high,
                     (float) (Noise.of(i + 41) * Math.TAU + (1 - burst) * 8),
-                    LOOSE_CELLS * (0.8f + 0.4f * (float) Noise.of(i + 5)), color, burst < 1f ? 1f : LIES_ALPHA));
+                    LOOSE_CELLS * (0.8f + 0.4f * (float) Noise.of(i + 5)), color, burst < 1f ? 1f : LIES_ALPHA * left));
         }
         return loose;
     }

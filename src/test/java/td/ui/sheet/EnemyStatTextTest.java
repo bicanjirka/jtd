@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import td.damage.AttackOrigin;
 import td.damage.AttackProfile;
 import td.damage.Damage;
+import td.damage.DamageUnits;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
@@ -13,6 +14,7 @@ import td.enemy.AbilityTerm;
 import td.enemy.ApplyEffectAction;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyDefinition;
+import td.enemy.EnemyInspection;
 import td.enemy.HurtAgilityTrait;
 import td.enemy.LeakCost;
 import td.enemy.OnceTrigger;
@@ -72,6 +74,28 @@ class EnemyStatTextTest {
     private static SheetIcon iconOf(InfoSheet sheet, String label, String pictogram) {
         return icons(sheet, label).stream().filter(icon -> icon.face().pictogram().equals(pictogram)).findFirst()
                 .orElseThrow();
+    }
+
+    private static int healthOn(InfoSheet sheet) {
+        return sheet.lines().stream().filter(SheetLine.HealthBar.class::isInstance).map(SheetLine.HealthBar.class::cast)
+                .findFirst().orElseThrow().health();
+    }
+
+    @Test
+    void theSheetFollowsTheEnemyItIsAskedFor() {
+        DefinedEnemyMob mob = this.anEnemy();
+        EnemyInspection whole = mob.inspect();
+        mob.doDamage(Damage.physical(DamageUnits.ofPoints(30)));
+        EnemyInspection hurt = mob.inspect();
+        EnemyStatText.LiveCache cache = new EnemyStatText.LiveCache();
+
+        InfoSheet first = cache.live(whole, WORDING);
+        InfoSheet second = cache.live(hurt, WORDING);
+        InfoSheet again = cache.live(whole, WORDING);
+
+        assertThat(healthOn(first)).isEqualTo(100);
+        assertThat(healthOn(second)).isEqualTo(70);
+        assertThat(healthOn(again)).isEqualTo(100);
     }
 
     @Test

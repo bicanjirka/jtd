@@ -75,11 +75,7 @@ final class VigilPanesArt {
             double u = k / (double) BENDS;
             double v = from + (to - from) * u + (k % BENDS == 0 ? 0 : (Noise.of(seed + k * 13) - 0.5) * 0.25);
             double[] p = pane.at(u, v);
-            if (k == 0) {
-                line.moveTo(p[0], p[1]);
-            } else {
-                line.lineTo(p[0], p[1]);
-            }
+            FlatShapes.to(line, p[0], p[1]);
         }
         return line;
     }

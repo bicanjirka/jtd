@@ -295,20 +295,23 @@ final class KeeperArt {
         Stroke stroke = g2.getStroke();
         int segments = line.size() - 1;
         int steps = Math.min(TAIL_STEPS, segments);
+        Color band = EnemyEffects.faded(SAND, 0.1 * tail.alpha());
+        Color thread = EnemyEffects.faded(SAND, 0.7 * tail.alpha());
+        Path2D.Double piece = new Path2D.Double();
         for (int step = 0; step < steps; step++) {
             int from = segments * step / steps;
             int to = segments * (step + 1) / steps;
             float thin = 1f - (from + to) / (2f * segments);
-            Path2D.Double piece = new Path2D.Double();
+            piece.reset();
             piece.moveTo(line.get(from).x(), line.get(from).y());
             for (int i = from + 1; i <= to; i++) {
                 piece.lineTo(line.get(i).x(), line.get(i).y());
             }
             g2.setStroke(new BasicStroke(tail.width() * BAND * thin, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g2.setColor(EnemyEffects.faded(SAND, 0.1 * tail.alpha()));
+            g2.setColor(band);
             g2.draw(piece);
             g2.setStroke(new BasicStroke(BossShapes.stroke(g2, tail.width() * thin), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g2.setColor(EnemyEffects.faded(SAND, 0.7 * tail.alpha()));
+            g2.setColor(thread);
             g2.draw(piece);
         }
         g2.setStroke(stroke);

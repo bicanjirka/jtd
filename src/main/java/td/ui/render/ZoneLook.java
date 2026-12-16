@@ -22,5 +22,13 @@ public enum ZoneLook implements ColorRole {
     FIELD,
     FIELD_BURDEN,
     FIELD_GRAVITY,
-    FIELD_UMBRA
+    FIELD_UMBRA;
+
+    /** Whether a patch of it stays as long as a tower does: a tower's field, not a zone that runs out. */
+    public boolean lasts() {
+        return switch (this) {
+            case FIELD, FIELD_BURDEN, FIELD_GRAVITY, FIELD_UMBRA -> true;
+            case BURNING, TAR, FROST, FALLOUT, FLARE, HEALING, HARDENING, RAIN, HASTE, WARD, PARCEL, BLINDING, JAMMING -> false;
+        };
+    }
 }

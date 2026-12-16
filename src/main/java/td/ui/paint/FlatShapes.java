@@ -10,12 +10,35 @@ public final class FlatShapes {
 
     public static Path2D.Double polygon(double[]... corners) {
         Path2D.Double path = new Path2D.Double();
-        path.moveTo(corners[0][0], corners[0][1]);
-        for (int i = 1; i < corners.length; i++) {
-            path.lineTo(corners[i][0], corners[i][1]);
+        for (double[] corner : corners) {
+            to(path, corner[0], corner[1]);
         }
         path.closePath();
         return path;
+    }
+
+    /** Goes on to {@code (x, y)} in a straight line, or begins {@code path} there if it has not begun. */
+    public static void to(Path2D path, double x, double y) {
+        if (path.getCurrentPoint() == null) {
+            path.moveTo(x, y);
+        } else {
+            path.lineTo(x, y);
+        }
+    }
+
+    /** A diamond round {@code (x, y)}, {@code wide} out to its sides and {@code tall} to its tips. */
+    public static Path2D.Double diamond(double x, double y, double wide, double tall) {
+        return polygon(new double[] {x, y - tall}, new double[] {x + wide, y}, new double[] {x, y + tall}, new double[] {x - wide, y});
+    }
+
+    /** The corners of a hexagon round {@code (x, y)}, the first {@code turn} radians round from its right, {@code tall} times as high as it is wide. */
+    public static double[][] hexagon(double x, double y, double r, double turn, double tall) {
+        double[][] corners = new double[6][];
+        for (int i = 0; i < corners.length; i++) {
+            double angle = Math.PI / 3 * i + turn;
+            corners[i] = new double[] {x + Math.cos(angle) * r, y + Math.sin(angle) * r * tall};
+        }
+        return corners;
     }
 
     /** The polygon through {@code corners} laid out round {@code x, y}, {@code r} to a unit, what is above it {@code tall} times as high. */

@@ -92,7 +92,7 @@ final class WardenArt {
         for (int i = 0; i < CELLS.length; i++) {
             double cx = comb.x() + CELLS[i][0] * comb.cell();
             double cy = comb.y() + CELLS[i][1] * comb.cell();
-            Shape hex = hexagon(cx, cy, comb.cell() / SQRT3 * 0.9);
+            Shape hex = FlatShapes.polygon(FlatShapes.hexagon(cx, cy, comb.cell() / SQRT3 * 0.9, Math.PI / 6, 1));
             float red = Math.clamp(comb.fed() - (CELLS.length - 1 - i), 0f, 1f);
             boolean fed = red > 0f;
             float full = fed ? red : Math.clamp(filledCells - i, 0f, 1f);
@@ -108,15 +108,6 @@ final class WardenArt {
             g2.draw(hex);
         }
         g2.setStroke(stroke);
-    }
-
-    private static Path2D.Double hexagon(double x, double y, double r) {
-        double[][] corners = new double[6][];
-        for (int i = 0; i < 6; i++) {
-            double a = Math.PI / 3 * i + Math.PI / 6;
-            corners[i] = new double[] {x + r * Math.cos(a), y + r * Math.sin(a)};
-        }
-        return FlatShapes.polygon(corners);
     }
 
     private static void paintThread(Graphics2D g2, WardenThreadDraw thread, int scale) {

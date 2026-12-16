@@ -165,30 +165,24 @@ final class HauntingArt {
         Path2D.Double path = new Path2D.Double();
         for (int i = 0; i < course.size(); i++) {
             Vec2 off = normal(course, i);
-            goOn(path, new Vec2(course.get(i).x() + off.x() * out, course.get(i).y() + off.y() * out));
+            FlatShapes.to(path, course.get(i).x() + off.x() * out, course.get(i).y() + off.y() * out);
         }
         return path;
     }
 
     private static Path2D.Double part(List<Vec2> course, double from, double to) {
         Path2D.Double path = new Path2D.Double();
-        goOn(path, at(course, from));
+        Vec2 start = at(course, from);
+        path.moveTo(start.x(), start.y());
         for (int i = 0; i < course.size(); i++) {
             double share = i / (double) (course.size() - 1);
             if (share > from && share < to) {
-                goOn(path, course.get(i));
+                path.lineTo(course.get(i).x(), course.get(i).y());
             }
         }
-        goOn(path, at(course, to));
+        Vec2 end = at(course, to);
+        path.lineTo(end.x(), end.y());
         return path;
-    }
-
-    private static void goOn(Path2D.Double path, Vec2 to) {
-        if (path.getCurrentPoint() == null) {
-            path.moveTo(to.x(), to.y());
-        } else {
-            path.lineTo(to.x(), to.y());
-        }
     }
 
     private static void next(Graphics2D g2, HauntingDraw draw) {

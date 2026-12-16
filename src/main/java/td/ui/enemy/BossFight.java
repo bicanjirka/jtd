@@ -24,6 +24,8 @@ import java.util.OptionalInt;
  */
 record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) {
 
+    /** As the window of a question of what happened: however long ago. */
+    static final int ANY_TIME = Integer.MAX_VALUE;
     /** What a turn sheds: how far it flies, in cells, and when it lands and when it crumbles, as shares of the turn left. */
     private static final float SHED_CELLS = 3.2f;
     private static final float SHED_LANDS = 0.6f;

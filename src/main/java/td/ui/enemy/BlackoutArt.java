@@ -181,10 +181,6 @@ final class BlackoutArt {
         return FlatShapes.polygon(corners);
     }
 
-    private static Path2D.Double diamond(double x, double y, double r) {
-        return FlatShapes.polygon(new double[] {x, y - r}, new double[] {x + r, y}, new double[] {x, y + r}, new double[] {x - r, y});
-    }
-
     private static void sparks(Graphics2D g2, double x, double y, double cell, double share, Color light) {
         for (int i = 0; i < 9; i++) {
             double angle = -Math.PI / 2 + (Noise.of(i) - 0.5) * 3.6;
@@ -192,7 +188,8 @@ final class BlackoutArt {
             double sx = x + Math.cos(angle) * out;
             double sy = y + Math.sin(angle) * out + cell * 1.1 * share * share;
             g2.setColor(EnemyEffects.faded(i % 2 == 0 ? Color.WHITE : light, 1 - share));
-            g2.fill(diamond(sx, sy, cell * 0.06 * (1 - share * 0.6)));
+            double r = cell * 0.06 * (1 - share * 0.6);
+            g2.fill(FlatShapes.diamond(sx, sy, r, r));
         }
     }
 
@@ -230,7 +227,7 @@ final class BlackoutArt {
         g2.setStroke(stroke);
     }
 
-    /** The shield on it, a pane of its third lamp's light standing behind it. */
+    /** The shield on it, a pane of one lamp's light standing behind it. */
     private static void paint(Graphics2D g2, BlackoutShieldDraw shield, int scale) {
         double h = shield.height();
         double w = h * 0.42;
@@ -239,7 +236,7 @@ final class BlackoutArt {
                 new double[] {shield.x(), shield.y() + h * 0.08}, new double[] {shield.x() - w, shield.y() - h * 0.4});
         Path2D.Double half = FlatShapes.polygon(new double[] {shield.x() - w, shield.y() - h * 0.86}, new double[] {shield.x(), shield.y() - h},
                 new double[] {shield.x(), shield.y() + h * 0.08}, new double[] {shield.x() - w, shield.y() - h * 0.4});
-        Color light = BossLooks.lamp(2);
+        Color light = BossLooks.lamp(BlackoutBossDraw.SHIELD_LAMP);
         g2.setColor(EnemyEffects.faded(light, (0.1 + 0.4 * shield.flash()) * shield.strength()));
         g2.fill(pane);
         g2.fill(half);

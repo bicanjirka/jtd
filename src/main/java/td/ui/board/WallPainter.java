@@ -196,14 +196,14 @@ final class WallPainter {
     private static Area stone(WallPlan.Gap gap, int i, int scale) {
         double far = (i + 0.5) / STONES;
         double side = i % 2 == 0 ? 1 : -1;
-        double out = 0.12 + 1.05 * far * far + 0.1 * GroundPainter.jitter(i, 3);
-        double along = side * (0.24 + 0.14 * GroundPainter.jitter(i, 7)) * (0.95 + 0.3 * far);
-        double size = 0.125 - 0.09 * far + 0.02 * GroundPainter.jitter(i, 11);
-        double turn = GroundPainter.jitter(i, 5) * Math.PI;
+        double out = 0.12 + 1.05 * far * far + 0.1 * GroundMotifs.jitter(i, 3);
+        double along = side * (0.24 + 0.14 * GroundMotifs.jitter(i, 7)) * (0.95 + 0.3 * far);
+        double size = 0.125 - 0.09 * far + 0.02 * GroundMotifs.jitter(i, 11);
+        double turn = GroundMotifs.jitter(i, 5) * Math.PI;
         double[][] corners = new double[4 + i % 2][];
         for (int c = 0; c < corners.length; c++) {
             double angle = turn + 2 * Math.PI * c / corners.length;
-            double r = size * (0.85 + 0.2 * GroundPainter.jitter(i, c + 20));
+            double r = size * (0.85 + 0.2 * GroundMotifs.jitter(i, c + 20));
             corners[c] = new double[] {out + Math.cos(angle) * r, along + Math.sin(angle) * r};
         }
         return new Area(placed(gap, scale, corners));

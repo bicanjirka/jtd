@@ -1,6 +1,7 @@
 package td.ui.enemy;
 
 import td.ui.paint.Easing;
+import td.ui.paint.HeightField;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.Noise;
 import td.ui.paint.StillPicture;
@@ -14,7 +15,6 @@ import java.awt.Graphics2D;
 import java.awt.Stroke;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
-import java.util.Arrays;
 
 /**
  * Paints the land the Landslide raises as a map shows land: a flat step of it for each height it passes. The hills are
@@ -50,12 +50,11 @@ final class LandslideLandArt {
         if (land.rises().isEmpty()) {
             return;
         }
-        Rectangle2D board = new Rectangle2D.Double(0, 0, land.width(), land.height());
-        KeptPictures.current().part(KEPT).paint(g2, land, board, g -> draw(g, land, scale));
+        KeptPictures.current().part(KEPT).paint(g2, land, reach(land, scale), g -> draw(g, land, scale));
     }
 
     private static void draw(Graphics2D g2, LandslideLandDraw land, int scale) {
-        Heights heights = Heights.of(land, scale);
+        HeightField heights = heights(land, scale);
         Stroke before = g2.getStroke();
         g2.setStroke(new BasicStroke(EDGE_CELLS * scale, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL));
         Path2D.Double lines = new Path2D.Double();
@@ -70,141 +69,81 @@ final class LandslideLandArt {
         g2.setStroke(before);
     }
 
-    /**
-     * How high the land is at even points {@code apart} from one another, the first at ({@code x, y}), row by row of
-     * {@code across}. Nothing is raised at its rim.
-     */
-    private record Heights(double x, double y, double apart, int across, double[] high) {
-
-        static Heights of(LandslideLandDraw land, int scale) {
-            double apart = APART_CELLS * scale;
-            double spills = HILL_WIDE[1] * scale;
-            double left = Double.MAX_VALUE;
-            double top = Double.MAX_VALUE;
-            double right = -Double.MAX_VALUE;
-            double bottom = -Double.MAX_VALUE;
-            for (Rise rise : land.rises()) {
-                left = Math.min(left, rise.x() - rise.reach() - spills);
-                top = Math.min(top, rise.y() - rise.reach() - spills);
-                right = Math.max(right, rise.x() + rise.reach() + spills);
-                bottom = Math.max(bottom, rise.y() + rise.reach() + spills);
-            }
-            left = Math.max(left, 0);
-            top = Math.max(top, 0);
-            right = Math.min(right, land.width());
-            bottom = Math.min(bottom, land.height());
-            // The points stay where they are on the board as the land moves, or its edges would shimmer.
-            double x = (Math.floor(left / apart) - 1) * apart;
-            double y = (Math.floor(top / apart) - 1) * apart;
-            int across = (int) Math.ceil((right - x) / apart) + 3;
-            int down = (int) Math.ceil((bottom - y) / apart) + 3;
-            Heights heights = new Heights(x, y, apart, across, new double[across * down]);
-            double hills = HILLS_CELLS * scale;
-            for (int j = (int) Math.floor((y - spills) / hills); j * hills < y + down * apart + spills; j++) {
-                for (int i = (int) Math.floor((x - spills) / hills); i * hills < x + across * apart + spills; i++) {
-                    heights.raise(land, i, j, scale);
-                }
-            }
-            for (int i = 0; i < heights.high.length; i++) {
-                if (heights.high[i] > 0) {
-                    heights.high[i] *= ground((x + i % across * apart) / scale, (y + i / across * apart) / scale);
-                }
-            }
-            return heights;
+    /** The part of the board any of the land may lie on. */
+    private static Rectangle2D reach(LandslideLandDraw land, int scale) {
+        double spills = HILL_WIDE[1] * scale;
+        double left = Double.MAX_VALUE;
+        double top = Double.MAX_VALUE;
+        double right = -Double.MAX_VALUE;
+        double bottom = -Double.MAX_VALUE;
+        for (Rise rise : land.rises()) {
+            left = Math.min(left, rise.x() - rise.reach() - spills);
+            top = Math.min(top, rise.y() - rise.reach() - spills);
+            right = Math.max(right, rise.x() + rise.reach() + spills);
+            bottom = Math.max(bottom, rise.y() + rise.reach() + spills);
         }
+        left = Math.max(left, 0);
+        top = Math.max(top, 0);
+        return new Rectangle2D.Double(left, top, Math.min(right, land.width()) - left, Math.min(bottom, land.height()) - top);
+    }
 
-        /** Adds the board's hill number {@code i, j}, as high as the bodies near it raise it. */
-        private void raise(LandslideLandDraw land, int i, int j, int cell) {
-            int seed = i * 53 + j * 197;
-            double hx = (i * HILLS_CELLS + (Noise.of(seed) - 0.5) * 2 * ASTRAY_CELLS) * cell;
-            double hy = (j * HILLS_CELLS + (Noise.of(seed + 1) - 0.5) * 2 * ASTRAY_CELLS) * cell;
-            double raised = 0;
-            for (Rise rise : land.rises()) {
-                raised += rise.height() * (1 - Easing.inOut(WHOLE, 1, Math.hypot(hx - rise.x(), hy - rise.y()) / rise.reach()));
+    /** How high the land is, at points that lie {@link #APART_CELLS} apart. Nothing is raised at the field's rim. */
+    private static HeightField heights(LandslideLandDraw land, int scale) {
+        double apart = APART_CELLS * scale;
+        double spills = HILL_WIDE[1] * scale;
+        Rectangle2D reach = reach(land, scale);
+        // The points stay where they are on the board as the land moves, or its edges would shimmer.
+        double x = (Math.floor(reach.getMinX() / apart) - 1) * apart;
+        double y = (Math.floor(reach.getMinY() / apart) - 1) * apart;
+        int across = (int) Math.ceil((reach.getMaxX() - x) / apart) + 3;
+        int down = (int) Math.ceil((reach.getMaxY() - y) / apart) + 3;
+        HeightField heights = new HeightField(x, y, apart, across, down);
+        double hills = HILLS_CELLS * scale;
+        for (int j = (int) Math.floor((y - spills) / hills); j * hills < y + down * apart + spills; j++) {
+            for (int i = (int) Math.floor((x - spills) / hills); i * hills < x + across * apart + spills; i++) {
+                raise(heights, x, y, land, i, j, scale);
             }
-            if (raised <= 0) {
-                return;
-            }
-            double wide = cell * (HILL_WIDE[0] + (HILL_WIDE[1] - HILL_WIDE[0]) * Noise.of(seed + 2));
-            double tall = Math.min(HIGHEST, raised) * (HILL_HIGH[0] + (HILL_HIGH[1] - HILL_HIGH[0]) * Noise.of(seed + 3));
-            int down = this.high.length / this.across;
-            for (int row = Math.max(1, (int) ((hy - wide - this.y) / this.apart)); row < Math.min(down - 1, (hy + wide - this.y) / this.apart + 1); row++) {
-                for (int at = Math.max(1, (int) ((hx - wide - this.x) / this.apart)); at < Math.min(this.across - 1, (hx + wide - this.x) / this.apart + 1); at++) {
-                    double px = this.x + at * this.apart;
-                    double py = this.y + row * this.apart;
-                    double in = 1 - ((px - hx) * (px - hx) + (py - hy) * (py - hy)) / (wide * wide);
-                    if (in > 0) {
-                        this.high[row * this.across + at] += in * in * tall;
-                    }
+        }
+        for (int row = 0; row < down; row++) {
+            for (int at = 0; at < across; at++) {
+                float high = heights.height(at, row);
+                if (high > 0) {
+                    heights.set(at, row, (float) (high * ground((x + at * apart) / scale, (y + row * apart) / scale)));
                 }
             }
         }
+        return heights;
+    }
 
-        /** How readily the ground itself rises at a place on the board. */
-        private static double ground(double x, double y) {
-            return 1 + 0.2 * Math.sin(x * 1.9 + 1.6 * Math.sin(y * 1.3)) + 0.14 * Math.sin(y * 2.7 - x * 1.1);
+    /** Adds the board's hill number {@code i, j} to {@code heights} from {@code (x, y)}, as high as the bodies near it raise it. */
+    private static void raise(HeightField heights, double x, double y, LandslideLandDraw land, int i, int j, int cell) {
+        int seed = i * 53 + j * 197;
+        double hx = (i * HILLS_CELLS + (Noise.of(seed) - 0.5) * 2 * ASTRAY_CELLS) * cell;
+        double hy = (j * HILLS_CELLS + (Noise.of(seed + 1) - 0.5) * 2 * ASTRAY_CELLS) * cell;
+        double raised = 0;
+        for (Rise rise : land.rises()) {
+            raised += rise.height() * (1 - Easing.inOut(WHOLE, 1, Math.hypot(hx - rise.x(), hy - rise.y()) / rise.reach()));
         }
-
-        /** Everything higher than {@code level}, as closed outlines. */
-        Path2D.Double above(double level) {
-            int[] next = new int[this.high.length * 2];
-            Arrays.fill(next, -1);
-            int[] corners = {0, 1, this.across + 1, this.across};
-            int[] sides = new int[corners.length];
-            for (int at = 0; at + this.across + 1 < this.high.length; at++) {
-                if (at % this.across == this.across - 1) {
-                    continue;
-                }
-                sides[0] = 2 * at;
-                sides[1] = 2 * (at + 1) + 1;
-                sides[2] = 2 * (at + this.across);
-                sides[3] = 2 * at + 1;
-                for (int k = 0; k < corners.length; k++) {
-                    if (this.high[at + corners[k]] > level && this.high[at + corners[(k + 1) % 4]] <= level) {
-                        next[sides[k]] = sides[comesBack(at, corners, k, level)];
-                    }
-                }
-            }
-            Path2D.Double outlines = new Path2D.Double(Path2D.WIND_EVEN_ODD);
-            for (int i = 0; i < next.length; i++) {
-                for (int side = i; next[side] >= 0;) {
-                    if (side == i) {
-                        outlines.moveTo(this.crossingX(side, level), this.crossingY(side, level));
-                    } else {
-                        outlines.lineTo(this.crossingX(side, level), this.crossingY(side, level));
-                    }
-                    int to = next[side];
-                    next[side] = -1;
-                    side = to;
-                    if (next[side] < 0) {
-                        outlines.closePath();
-                    }
+        if (raised <= 0) {
+            return;
+        }
+        double apart = APART_CELLS * cell;
+        double wide = cell * (HILL_WIDE[0] + (HILL_WIDE[1] - HILL_WIDE[0]) * Noise.of(seed + 2));
+        double tall = Math.min(HIGHEST, raised) * (HILL_HIGH[0] + (HILL_HIGH[1] - HILL_HIGH[0]) * Noise.of(seed + 3));
+        for (int row = Math.max(1, (int) ((hy - wide - y) / apart)); row < Math.min(heights.down() - 1, (hy + wide - y) / apart + 1); row++) {
+            for (int at = Math.max(1, (int) ((hx - wide - x) / apart)); at < Math.min(heights.across() - 1, (hx + wide - x) / apart + 1); at++) {
+                double px = x + at * apart;
+                double py = y + row * apart;
+                double in = 1 - ((px - hx) * (px - hx) + (py - hy) * (py - hy)) / (wide * wide);
+                if (in > 0) {
+                    heights.set(at, row, (float) (heights.height(at, row) + in * in * tall));
                 }
             }
-            return outlines;
         }
+    }
 
-        /** Going round the square at {@code at} from its side {@code from}, the first side the land rises over again. */
-        private int comesBack(int at, int[] corners, int from, double level) {
-            int k = (from + 1) % corners.length;
-            while (this.high[at + corners[k]] > level || this.high[at + corners[(k + 1) % 4]] <= level) {
-                k = (k + 1) % corners.length;
-            }
-            return k;
-        }
-
-        private double crossingX(int side, double level) {
-            int from = side / 2;
-            return this.x + (from % this.across + (side % 2 == 0 ? this.part(from, from + 1, level) : 0)) * this.apart;
-        }
-
-        private double crossingY(int side, double level) {
-            int from = side / 2;
-            return this.y + (from / this.across + (side % 2 == 0 ? 0 : this.part(from, from + this.across, level))) * this.apart;
-        }
-
-        private double part(int from, int to, double level) {
-            return (level - this.high[from]) / (this.high[to] - this.high[from]);
-        }
+    /** How readily the ground itself rises at a place on the board. */
+    private static double ground(double x, double y) {
+        return 1 + 0.2 * Math.sin(x * 1.9 + 1.6 * Math.sin(y * 1.3)) + 0.14 * Math.sin(y * 2.7 - x * 1.1);
     }
 }

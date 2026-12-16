@@ -26,8 +26,9 @@
 
 ## Adding a boss's drawing
 
-1. Its look: a constant in `EnemyLook`, its body's row in `EnemyBodyLooks` and its place in its `bosses()`, its colours in `td.ui.paint.BossLooks`
-   (a boss's without a row throws at start-up).
+1. Its look: a constant in `EnemyLook`, its body's row in `EnemyBodyLooks` and its place in its `bosses()`, its
+   lights, its dark and what breaks off it in `td.ui.paint.BossLooks` (a boss's without a row throws at start-up). A
+   tone its art alone paints stays in that art; one its being wears too is the being's, read from there.
 2. Its being: `<Name>Being`, entered in `EnemyBeings`. The body it wears is a number: `BossPoses` where phase and
    wear say it, else a `<Name>Poses` packed by `PoseNumber`, which `<Name>FrameBuilder.wears` sends and the being
    reads back. A limb's bones are placed by the method that draws it, from the same numbers.

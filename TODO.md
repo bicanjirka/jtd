@@ -113,55 +113,71 @@ share a row where two families already paint the same tone; render the art sheet
 ### Paint families over their share at 2x
 
 **Where:** `td.PerformanceHarness --shares` times the 2x paint by family against shares that add up to the 16 ms gate.
-Every gate holds on every loadout but the boss fights (the next entry), yet some families take more than their share
+Every gate holds on every loadout but three boss fights (the next entry), yet some families take more than their share
 (figures from `docs/plans/shipped/visual-revamp-perf-log.md`, B4): the Nuke's fire (9.6 of 3.5 on `nukes`), the Stormcaller's shock with its three live arcs a
 shocked enemy (shots 6.8 on `only=BURST`), the Mortar's shells and blasts (5.5), heat coats and crowds on the
 Scorcher's and Aerie's boards and the full board (enemies 4.9, 5.7 and 4.4 of 4.0), the Beacon's works on its board
-(towers 4.9 of 4.0), and ground and fields about 0.5 ms over wherever zones or a crowded floor lie, the Obelisk's
-board most (5.0 of 2.0: `GroundPainter`, path marks, zone patches). Since B4 the family-timed painter pays its own
+(towers 4.9 of 4.0), and the Obelisk's board, where ground and fields take 4.4 of 2.0 though the fields lie in the
+ground's kept picture (2026-12-16; `--draws` says which draw). Since B4 the family-timed painter pays its own
 first sight, so the figures read stricter than B3's.
 **Approach:** keep what does not change from frame to frame as a picture: the shock's arcs as pictures per still-pose
 body outline in a few sets (about a third off the Burst's shots), the path marks into the ground's kept picture.
 Profile each with `--jfr` first. Once every family is within its share, make `--gate-shares` the default.
-**The full board passes the 2x gate narrowly** (2026-12-16: 14.6 ms, its passes 14.4 to 16.5). The default run is the
-Amber Hive, whose Warden walks with four Elite Brood Nurses: they live through the fight and keep casting Mend and
-Ward, so heal glows, shield bubbles and cast rings are drawn on every drone around her, about 2.5 ms of enemies. Make
-a restoring effect's look cheap per body (a kept picture per glow, bubble and ring size) before anything else here.
+**The full board paints in 12 ms of the 16** (2026-12-16). The default run is the Amber Hive, whose Warden walks with
+four Elite Brood Nurses: they live through the fight and keep casting Mend and Ward, so heal glows, shield bubbles and
+cast rings are drawn on every drone around her, about 2.5 ms of enemies. Make a restoring effect's look cheap per body
+(a kept picture per glow, bubble and ring size) before anything else here.
 
-### Every boss fight measured is over the paint budget at 2x
+### Three boss fights are over the paint budget at 2x
 
-**Where:** `td.PerformanceHarness boss=<id> --shares`, one seeded fight against upgraded towers, 2026-12-16. The 2x
-paint's p99 against 16 ms, in play and while a boss's turn holds the game still:
+**Where:** `td.PerformanceHarness boss=<id> --draws`, one seeded fight against a board of upgraded towers, 2026-12-16,
+the 2x paint's p99 against 16 ms. The other seven bosses measured, and the same board without a boss, are within it.
+- The Warden (`warden`) in play, 17.3: up to 40 enemies glow and burn at once (`EnemyHeatDraw`, `LitEnemyDraw`,
+  `FlameDraw`), over 186 towers.
+- The Landslide (`golem`) while its turn holds the game, 21.7: the moving land (`LandslideLandArt.draw`) takes 7 to 9.
+- The Long Winter (`yeti`) while its turn holds the game, 19.0: `BlizzardDraw` takes 3, the ice on the towers up to 2.6.
 
-| Boss | Towers | In play | Held |
-| --- | --- | --- | --- |
-| Monolith | Tier II | 39.0 | 32.5 |
-| Pilgrimage (`walker`) | Tier I | 32.0 | 37.7 |
-| Landslide (`golem`) | Tier II | 31.6 | 52.7 |
-| Untouchable (`skirmisher`) | Tier II | 29.5 | 34.5 |
-| Grandmaster (`knight`) | Tier II | 28.4 | 32.9 |
-| Blackout (`relay`) | Tier II | 26.2 | 21.6 |
-| Long Winter (`yeti`) | Tier I | 24.1 | 25.6 |
-| Warden | Tier I | 22.9 | 21.2 |
-| Keeper of Hours | Tier I | 20.8 | 26.1 |
-| Immaculate (`mender`) | Tier II | 18.8 | 20.4 |
-| none: up to 81 ordinary enemies | Tier II | 22.1 | 20.3 |
+The last two were taken before the ground of a coming mood was laid over several paints, so they read a little high.
+Not measured: the type bosses of the Talos, Minotaur, Colossus, Ghost, Salamander, Templar, Juggernaut, Magma and Runner.
+**Approach:** the land's cost is the rasteriser along its contours and the blend of its pixels, not overdraw, so filling
+each band once saves 4 %: fill it opaque into a picture and blend that once (about a fifth in a scratch measurement),
+or write an own row filler. The blizzard: look for what can be a kept picture that moves. The Warden: a kept picture per
+glow's size, as the entry above asks for the Brood Nurses.
 
-The last row, from a scratch loadout the harness does not have, shows that Tier II towers are over with no boss on the
-board: ground and fields, towers, enemies and signals all exceed their shares there. Also over: the Warden's tick
-(1.4 ms against 1.0; 1.3 to 1.9 over three runs, three quarters of it the towers') and the tick of the last row (1.1);
-the 1x paint of the Monolith, the Pilgrimage and the Landslide in play, and of those three, the Untouchable and the
-Grandmaster held; the held frame build of the Landslide, the Pilgrimage, the Grandmaster and the Untouchable (2.3 to
-2.4 ms against 2.0). Not measured: the type bosses of the Talos, Minotaur, Colossus, Ghost, Salamander, Templar,
-Juggernaut, Magma and Runner.
-One cause is known: the first sight of a boss's heat or rimmed coat takes 10 to 17 ms in one frame, 6 to 11 of them in
-`BeingPainter.contour`, which unites the outlines of its parts one by one (62 for the Pilgrimage, 149 for the
-Blackout), and `FirstSightAllowance.affords` lets one first sight of any size through. The Untouchable's is not found.
-**Approach:** give the harness a loadout of upgraded towers without a boss and profile it first (`--shares --jfr`),
-since what the towers cost there every boss fight pays; then the Untouchable against it. Make a boss's coats when its
-round is sent, through the same `BeingPictures`, so that no frame of the fight pays for them. For the tick, start at
-`InRangeTargetQuery.matching` and `StatSheet.resolve`, a fifth of it each. Only the Ghost's, the Warden's, the
-Keeper's and the Monolith's fights are in a level yet.
+### A boss's body costs 4 to 10 ms in the frame it first shows a heading
+
+**Where:** `td.ui.being.BeingPictures`, `FirstSightAllowance.affords` (a paint that has spent nothing affords one first
+sight of any size), `BeingPainter.paint`. At 2x, 2026-12-16: the Landslide 3.8 ms, the Pilgrimage 4.9, the Long Winter
+5.3, the Gale 5.4, the Blackout 9.5, the Citadel 9.7.
+**Approach:** paint a body's masses into its picture over several paints, as the ground of a coming mood is laid; until
+it is whole, the nearest heading stands in.
+
+### Towers take 3 to 4 ms of the 2x paint on a full board
+
+**Where:** `td.ui.tower.WorkSprites.paint`: per frame for 186 towers, bodies 1.55 ms, heads 0.95, lamps up to 0.95,
+marks 0.3 (`board=2 --draws`, 2026-12-16). Every one is already a plain blit of a kept picture.
+**Approach:** none found that keeps the look. One picture per tower fails since the head turns, one layer for all towers
+since enemies walk between them.
+
+### Path marks and the ward line are blended every frame
+
+**Where:** `td.ui.board.GroundMarkPainter.paintPathMarkers` (0.6 to 1.2 ms at 2x on a full board: a glow, a wake and a
+stamp per mark) and `td.ui.tower.WardLineArt` (0.5 to 0.7 ms: the tiles the line crosses).
+**Approach:** the marks' still part into the ground's kept picture, as the fields are. The ward line can't lie there:
+tar would nearly hide it.
+
+### A boss's wave costs 1 to 2 ms
+
+**Where:** `td.ui.enemy.BossArt.paintWave`: four antialiased strokes, two to four waves at a turn. Without antialiasing,
+as ring fills and as row fills it was at most 15 % cheaper.
+**Approach:** a kept ring while its radius stands; fewer strokes are a change of look.
+
+### A target query copies the roster
+
+**Where:** `td.enemy.EnemyRoster.getEnemies` returns a fresh array to every `InRangeTargetQuery`: 11 % of what a tick
+allocates on a full board.
+**Approach:** the roster as one immutable list behind its `volatile`, replaced whole when a mob comes or goes, as
+`TowerRoster.all` is; only if the tick's time needs it, since the tick has no allocation budget.
 
 ### Damage number density is on dev knobs until the live review
 

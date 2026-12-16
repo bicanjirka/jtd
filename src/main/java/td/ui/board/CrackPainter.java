@@ -153,11 +153,11 @@ final class CrackPainter {
     /** What a blow shakes out of the crack, sliding down off it. */
     private static void dust(Graphics2D g2, CrackDraw crack, int scale) {
         for (int i = 0; i < GRAINS; i++) {
-            double begins = 0.08 + 0.12 * (1 + GroundPainter.jitter(i, 41));
+            double begins = 0.08 + 0.12 * (1 + GroundMotifs.jitter(i, 41));
             double fallen = (crack.blow() - begins) / (1 - begins);
             if (fallen > 0 && fallen < 1) {
                 double along = 0.8 * ((i + 0.5) / GRAINS - 0.5);
-                double out = 0.1 + (0.2 + 0.16 * GroundPainter.jitter(i, 47)) * Easing.out(fallen);
+                double out = 0.1 + (0.2 + 0.16 * GroundMotifs.jitter(i, 47)) * Easing.out(fallen);
                 double x = crack.x() + (crack.towardX() * out - crack.towardY() * along) * scale;
                 double y = crack.y() + (crack.towardY() * out + crack.towardX() * along + 0.1 * fallen) * scale;
                 Glows.paint(g2, x, y, scale * (0.05 + 0.06 * fallen), DUST, 0.6 * (1 - fallen));

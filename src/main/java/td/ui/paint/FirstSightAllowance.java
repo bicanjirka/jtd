@@ -35,6 +35,14 @@ public final class FirstSightAllowance {
         return !this.open || this.leftNanos > 0 && (nanos <= this.leftNanos || this.leftNanos == this.openedNanos);
     }
 
+    /**
+     * Whether a first sight that has waited through many paints may be painted now although the rest of the allowance is
+     * too little for it: yes until the paint has spent as much again as it was given.
+     */
+    public boolean affordsLate() {
+        return !this.open || this.leftNanos > -this.openedNanos;
+    }
+
     /** Counts {@code nanos} spent on a first sight, whether or not it was afforded. */
     public void spend(long nanos) {
         if (this.open) {

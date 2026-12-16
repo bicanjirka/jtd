@@ -3,7 +3,6 @@ package td.ui.being;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.Picture;
-import td.ui.paint.SceneLight;
 import td.ui.render.EffectLook;
 
 import java.awt.AlphaComposite;
@@ -19,7 +18,11 @@ import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.Raster;
 
-/** Paints one picture of a being, in its coat, at the size and zoom its key names, cropped to what it painted. */
+/**
+ * Paints the pictures of a being: its plain body, and each coat from that body's kept picture and the being's kept
+ * outline, so a coat costs none of the being's own painting. An outline is in board pixels round the ground centre, at a
+ * body radius of {@code scale}; a picture is at a zoom of {@code device}.
+ */
 final class PicturePainter {
 
     private static final int PADDING = 2;
@@ -58,47 +61,59 @@ final class PicturePainter {
     private PicturePainter() {
     }
 
-    static Picture painted(Being being, PictureKey key, float device, long seed) {
+    /**
+     * An empty picture at a zoom of {@code device}, its ground centre at {@code centreX, centreY} of it: what is drawn in
+     * it is drawn in board pixels round that centre.
+     */
+    private record Canvas(BufferedImage image, Graphics2D g, int centreX, int centreY) {
+
+        /** One with room for what lies within {@code reach}, in board pixels round the ground centre. */
+        static Canvas over(Rectangle2D reach, float device) {
+            int centreX = (int) Math.ceil(-reach.getMinX() * device) + PADDING;
+            int centreY = (int) Math.ceil(-reach.getMinY() * device) + PADDING;
+            int width = centreX + (int) Math.ceil(reach.getMaxX() * device) + PADDING;
+            int height = centreY + (int) Math.ceil(reach.getMaxY() * device) + PADDING;
+            BufferedImage image = new BufferedImage(Math.max(1, width), Math.max(1, height), BufferedImage.TYPE_INT_ARGB_PRE);
+            Graphics2D g = image.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+            g.translate(centreX, centreY);
+            g.scale(device, device);
+            return new Canvas(image, g, centreX, centreY);
+        }
+
+        /** One that holds {@code body}, pixel for pixel, and room for {@code outline}, both {@code out} board pixels further. */
+        static Canvas holding(Picture body, Shape outline, double out, float device) {
+            Rectangle2D reach = outline.getBounds2D();
+            reach.add(new Rectangle2D.Double(-body.centreX() / (double) device, -body.centreY() / (double) device,
+                    body.image().getWidth() / (double) device, body.image().getHeight() / (double) device));
+            Canvas canvas = over(grown(reach, out), device);
+            AffineTransform board = canvas.g.getTransform();
+            canvas.g.setTransform(new AffineTransform());
+            canvas.g.drawImage(body.image(), canvas.centreX - body.centreX(), canvas.centreY - body.centreY(), null);
+            canvas.g.setTransform(board);
+            return canvas;
+        }
+
+        Picture done() {
+            this.g.dispose();
+            return new Picture(this.image, this.centreX, this.centreY);
+        }
+    }
+
+    private static Rectangle2D grown(Rectangle2D reach, double out) {
+        return new Rectangle2D.Double(reach.getX() - out, reach.getY() - out, reach.getWidth() + out * 2,
+                reach.getHeight() + out * 2);
+    }
+
+    /** The plain {@code being} itself, as {@code key} says. */
+    static Picture body(Being being, PictureKey key, float device, long seed) {
         float scale = BeingPictures.keptScale(key.scaleSteps());
         double facing = BeingPictures.facingRadians(key.facing(), key.facings());
         Shape silhouette = BeingPainter.silhouette(being, facing, scale, seed);
-        Rectangle2D reach = BeingPainter.bounds(being, silhouette, facing, scale);
-        if (key.coat().reach() > 0f) {
-            double out = key.coat().reach() * scale / 2 + 1;
-            reach = new Rectangle2D.Double(reach.getX() - out, reach.getY() - out, reach.getWidth() + out * 2,
-                    reach.getHeight() + out * 2);
-        }
-        int centreX = (int) Math.ceil(-reach.getMinX() * device) + PADDING;
-        int centreY = (int) Math.ceil(-reach.getMinY() * device) + PADDING;
-        int width = centreX + (int) Math.ceil(reach.getMaxX() * device) + PADDING;
-        int height = centreY + (int) Math.ceil(reach.getMaxY() * device) + PADDING;
-        BufferedImage image = new BufferedImage(Math.max(1, width), Math.max(1, height), BufferedImage.TYPE_INT_ARGB_PRE);
-        Graphics2D g = image.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
-        g.translate(centreX, centreY);
-        g.scale(device, device);
-        switch (key.coat()) {
-            case Skin.SOLID -> BeingPainter.paint(g, being, facing, scale, key.light(), seed);
-            case Skin.GHOST -> ghost(g, BeingPainter.contour(being, facing, scale, seed),
-                    Math.max(1f / device, scale * GHOST_RIM_SHARE));
-            case Halo halo -> halo(g, BeingPainter.contour(being, facing, scale, seed), new Color(halo.rgb()),
-                    halo.reach() * scale);
-            case Heat heat -> heat(g, being, facing, scale, key.light(), seed, heat);
-            case Rimmed rimmed -> {
-                BeingPainter.paint(g, being, facing, scale, key.light(), seed);
-                crest(g, BeingPainter.contour(being, facing, scale, seed), new Color(rimmed.rgb()),
-                        Math.max(RIM_LEAST / device, scale * RIM_SHARE));
-            }
-            case Flat flat -> {
-                g.setColor(new Color(flat.rgb()));
-                g.fill(BeingPainter.contour(being, facing, scale, seed));
-            }
-            case Lit lit -> litSide(g, BeingPainter.contour(being, facing, scale, seed), lit.towardRadians(),
-                    Math.max(RIM_LEAST / device, scale * LIT_RIM_SHARE));
-        }
-        g.dispose();
-        return cropped(image, centreX, centreY);
+        Canvas canvas = Canvas.over(BeingPainter.bounds(being, silhouette, facing, scale), device);
+        BeingPainter.paint(canvas.g(), being, facing, scale, key.light(), seed);
+        return cropped(canvas.done());
     }
 
     /**
@@ -106,44 +121,24 @@ final class PicturePainter {
      * radius of {@code scale}: laid over the being's own picture, it needs none of the being's painting.
      */
     static Picture lit(Shape outline, Lit lit, float scale, float device) {
-        Rectangle2D reach = outline.getBounds2D();
-        int centreX = (int) Math.ceil(-reach.getMinX() * device) + PADDING;
-        int centreY = (int) Math.ceil(-reach.getMinY() * device) + PADDING;
-        int width = centreX + (int) Math.ceil(reach.getMaxX() * device) + PADDING;
-        int height = centreY + (int) Math.ceil(reach.getMaxY() * device) + PADDING;
-        BufferedImage image = new BufferedImage(Math.max(1, width), Math.max(1, height), BufferedImage.TYPE_INT_ARGB_PRE);
-        Graphics2D g = image.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.translate(centreX, centreY);
-        g.scale(device, device);
-        litSide(g, new Area(outline), lit.towardRadians(), Math.max(RIM_LEAST / device, scale * LIT_RIM_SHARE));
-        g.dispose();
-        return new Picture(image, centreX, centreY);
+        Canvas canvas = Canvas.over(outline.getBounds2D(), device);
+        litSide(canvas.g(), new Area(outline), lit.towardRadians(), Math.max(RIM_LEAST / device, scale * LIT_RIM_SHARE));
+        return canvas.done();
     }
 
     /** A being whose kept {@code outline} is in board pixels round its ground centre, filled in {@code color}. */
     static Picture flat(Shape outline, Color color, float device) {
-        Rectangle2D reach = outline.getBounds2D();
-        int centreX = (int) Math.ceil(-reach.getMinX() * device) + PADDING;
-        int centreY = (int) Math.ceil(-reach.getMinY() * device) + PADDING;
-        int width = centreX + (int) Math.ceil(reach.getMaxX() * device) + PADDING;
-        int height = centreY + (int) Math.ceil(reach.getMaxY() * device) + PADDING;
-        BufferedImage image = new BufferedImage(Math.max(1, width), Math.max(1, height), BufferedImage.TYPE_INT_ARGB_PRE);
-        Graphics2D g = image.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.translate(centreX, centreY);
-        g.scale(device, device);
-        g.setColor(color);
-        g.fill(outline);
-        g.dispose();
-        return new Picture(image, centreX, centreY);
+        Canvas canvas = Canvas.over(outline.getBounds2D(), device);
+        canvas.g().setColor(color);
+        canvas.g().fill(outline);
+        return canvas.done();
     }
 
-    /** {@code image} without the clear rows and columns round what was painted in it. */
-    private static Picture cropped(BufferedImage image, int centreX, int centreY) {
-        Raster raster = image.getRaster();
-        int width = image.getWidth();
-        int height = image.getHeight();
+    /** {@code picture} without the clear rows and columns round what was painted in it. */
+    private static Picture cropped(Picture picture) {
+        Raster raster = picture.image().getRaster();
+        int width = raster.getWidth();
+        int height = raster.getHeight();
         int[] row = new int[width];
         int left = width;
         int right = -1;
@@ -161,73 +156,85 @@ final class PicturePainter {
             }
         }
         if (right < 0) {
-            return new Picture(image, centreX, centreY);
+            return picture;
         }
         left = Math.max(0, left - CROP_MARGIN);
         top = Math.max(0, top - CROP_MARGIN);
         int keptWidth = Math.min(width - 1, right + CROP_MARGIN) - left + 1;
         int keptHeight = Math.min(height - 1, bottom + CROP_MARGIN) - top + 1;
         if (keptWidth == width && keptHeight == height) {
-            return new Picture(image, centreX, centreY);
+            return picture;
         }
         BufferedImage kept = new BufferedImage(keptWidth, keptHeight, BufferedImage.TYPE_INT_ARGB_PRE);
         kept.getRaster().setDataElements(0, 0, raster.createChild(left, top, keptWidth, keptHeight, 0, 0, null));
-        return new Picture(kept, centreX - left, centreY - top);
+        return new Picture(kept, picture.centreX() - left, picture.centreY() - top);
     }
 
-    /** Soft strokes of {@code whole}'s edge, widest faintest, {@code reach} pixels out, then its inside cut away. */
-    private static void halo(Graphics2D g, Area whole, Color color, float reach) {
+    /**
+     * A glow alone round {@code outline}: soft strokes of its edge, widest faintest, {@code halo}'s reach out, then its
+     * inside cut away.
+     */
+    static Picture halo(Shape outline, Halo halo, float scale, float device) {
+        float reach = halo.reach() * scale;
+        Color color = new Color(halo.rgb());
+        Canvas canvas = Canvas.over(grown(outline.getBounds2D(), reach / 2 + 1), device);
+        Graphics2D g = canvas.g();
         for (float[] layer : HALO_LAYERS) {
             g.setStroke(new BasicStroke(reach * layer[0], BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), Math.round(layer[1] * 255)));
-            g.draw(whole);
+            g.draw(outline);
         }
         g.setComposite(AlphaComposite.DstOut);
         g.setColor(Color.BLACK);
-        g.fill(whole);
+        g.fill(outline);
+        return canvas.done();
     }
 
     /**
-     * A burning being: the being darkened by char, the hotter the darker, and ringed by its heat's rim, a soft wide
-     * stroke under a crisp one that thickens as it heats.
+     * A burning being: its plain picture {@code body} darkened by char, the hotter the darker, and ringed by its heat's
+     * rim, a soft wide stroke under a crisp one that thickens as it heats.
      */
-    private static void heat(Graphics2D g, Being being, double facing, float scale, SceneLight light, long seed, Heat heat) {
-        BeingPainter.paint(g, being, facing, scale, light, seed);
-        Area whole = BeingPainter.contour(being, facing, scale, seed);
+    static Picture heat(Picture body, Shape outline, Heat heat, float scale, float device) {
+        Canvas canvas = Canvas.holding(body, outline, heat.reach() * scale / 2 + 1, device);
+        Graphics2D g = canvas.g();
         float share = heat.share();
         g.setColor(ColorAlpha.withAlpha(EffectLooks.color(EffectLook.CHAR),
                 Math.round((CHAR_COOL + (CHAR_HOT - CHAR_COOL) * share) * 255)));
-        g.fill(whole);
+        g.fill(outline);
         Color rim = heat.rim();
         g.setStroke(new BasicStroke(Heat.SOFT_RIM * scale, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.setColor(ColorAlpha.withAlpha(rim, SOFT_RIM_ALPHA));
-        g.draw(whole);
+        g.draw(outline);
         g.setStroke(new BasicStroke(Math.max(1f, HEAT_RIM * scale * (1 + share)), BasicStroke.CAP_ROUND,
                 BasicStroke.JOIN_ROUND));
         g.setColor(ColorAlpha.withAlpha(rim, HEAT_RIM_ALPHA));
-        g.draw(whole);
+        g.draw(outline);
+        return canvas.done();
     }
 
     /**
-     * A crisp line of {@code color} on the lit top of {@code whole}, on the inner edge of its outline so a glow round the
-     * outline never covers it: strongest at its top, gone before the flanks turn down, so it reads as a lit edge, never
-     * a ring.
+     * A being's plain picture {@code body} with a crisp line of colour on the lit top of its {@code outline}, on the inner
+     * edge so a glow round the outline never covers it: strongest at its top, gone before the flanks turn down, so it
+     * reads as a lit edge, never a ring.
      */
-    private static void crest(Graphics2D g, Area whole, Color color, float width) {
-        Rectangle2D box = whole.getBounds2D();
+    static Picture rimmed(Picture body, Shape outline, Rimmed rimmed, float scale, float device) {
+        Canvas canvas = Canvas.holding(body, outline, 0, device);
+        Graphics2D g = canvas.g();
+        Color color = new Color(rimmed.rgb());
+        Rectangle2D box = outline.getBounds2D();
         double up = 255.0 / Math.max(1, Math.max(color.getRed(), Math.max(color.getGreen(), color.getBlue())));
         Color full = new Color((int) Math.min(255, color.getRed() * up), (int) Math.min(255, color.getGreen() * up),
                 (int) Math.min(255, color.getBlue() * up));
         Color lit = BeingPainter.mix(full, Color.WHITE, RIM_LIFT);
-        Shape clip = g.getClip();
-        g.clip(whole);
-        g.setStroke(new BasicStroke(width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.clip(outline);
+        g.setStroke(new BasicStroke(Math.max(RIM_LEAST / device, scale * RIM_SHARE), BasicStroke.CAP_ROUND,
+                BasicStroke.JOIN_ROUND));
         g.setPaint(new LinearGradientPaint((float) (box.getMinX() + box.getWidth() * RIM_FROM_ACROSS), (float) box.getMinY(),
                 (float) (box.getMinX() + box.getWidth() * RIM_TO_ACROSS),
                 (float) (box.getMinY() + box.getHeight() * RIM_TO_DOWN), RIM_STOPS,
                 new Color[] {lit, lit, new Color(lit.getRed(), lit.getGreen(), lit.getBlue(), 0)}));
-        g.draw(whole);
-        g.setClip(clip);
+        g.draw(outline);
+        return canvas.done();
     }
 
     /**
@@ -242,12 +249,16 @@ final class PicturePainter {
         g.fill(crescent);
     }
 
-    /** A hidden being: its silhouette in one pale tone, no light or shadow, its edge drawn whole. */
-    private static void ghost(Graphics2D g, Area whole, float rim) {
+    /** A hidden being: its {@code outline} filled in one pale tone, no light or shadow, its edge drawn whole. */
+    static Picture ghost(Shape outline, float scale, float device) {
+        float rim = Math.max(1f / device, scale * GHOST_RIM_SHARE);
+        Canvas canvas = Canvas.over(grown(outline.getBounds2D(), rim / 2), device);
+        Graphics2D g = canvas.g();
         g.setColor(new Color(GHOST_TONE.getRed(), GHOST_TONE.getGreen(), GHOST_TONE.getBlue(), GHOST_FILL_ALPHA));
-        g.fill(whole);
+        g.fill(outline);
         g.setColor(GHOST_TONE);
         g.setStroke(new BasicStroke(rim, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.draw(whole);
+        g.draw(outline);
+        return canvas.done();
     }
 }

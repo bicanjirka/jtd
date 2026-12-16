@@ -53,7 +53,7 @@ public final class InRangeTargetQuery implements TargetQuery {
     public boolean anyIn(EnemyRegistry enemyRegistry) {
         float range2 = this.range * this.range;
         for (EnemyMob e : enemyRegistry.getEnemies()) {
-            if (this.isLegal.test(e) && WithinRange.of(e, this.x, this.y, range2)) {
+            if (this.matches(e, range2)) {
                 return true;
             }
         }
@@ -65,10 +65,15 @@ public final class InRangeTargetQuery implements TargetQuery {
         float range2 = this.range * this.range;
         List<EnemyMob> matches = new ArrayList<>();
         for (EnemyMob e : enemyRegistry.getEnemies()) {
-            if (this.isLegal.test(e) && WithinRange.of(e, this.x, this.y, range2)) {
+            if (this.matches(e, range2)) {
                 matches.add(e);
             }
         }
         return matches;
+    }
+
+    /** Where it stands first: whether it is hidden may have to resolve its whole stat sheet, and most stand out of range. */
+    private boolean matches(EnemyMob e, float range2) {
+        return WithinRange.of(e, this.x, this.y, range2) && this.isLegal.test(e);
     }
 }

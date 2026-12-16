@@ -153,6 +153,18 @@ public class TowerRoster {
         }
     }
 
+    /**
+     * Game loop, once {@code opener} opened a tier: its own stats, and every tower's if it gives others anything, since
+     * only what a tower gives carries from one tower to another.
+     */
+    void recalculateAfterTierOf(Tower opener) {
+        if (opener.emitsBuffs()) {
+            this.recalculateAllStats();
+        } else {
+            opener.recalculateStats();
+        }
+    }
+
     /** Game loop, when the wave's last enemy is gone: {@link TowerLifecycle#endWave} for every tower. */
     public void endWave() {
         this.settle(Tower::endWave);

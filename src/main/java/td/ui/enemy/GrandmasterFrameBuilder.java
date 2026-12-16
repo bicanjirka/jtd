@@ -105,7 +105,7 @@ final class GrandmasterFrameBuilder implements BossBody {
                 feet.add(new Foot((float) knight.getX(), (float) knight.getY(), knightReach(mob, KNIGHT_FIELD_TAKEN) * (1f - back), 0f));
             }
         }
-        draws.add(new GrandmasterFieldDraw(mob.appearance().board(), feet, shownLedger(fight, back), comes < 1f ? 0f : leaving(mob), at.signAlpha()));
+        draws.add(new GrandmasterFieldDraw(feet, shownLedger(fight, back), comes < 1f ? 0f : leaving(mob), at.signAlpha()));
         this.addPlates(draws, fight, at, footY, true);
         return draws;
     }
@@ -147,7 +147,7 @@ final class GrandmasterFrameBuilder implements BossBody {
                 feet.add(new Foot(x(fight, knight), y(fight, knight), knightReach(mob, risen), flare(fight, knight)));
             }
         }
-        draws.add(new GrandmasterFieldDraw(mob.appearance().board(), feet, ledger(mob), 0f, 1f));
+        draws.add(new GrandmasterFieldDraw(feet, ledger(mob), 0f, 1f));
         if (!sent.isEmpty()) {
             addCut(draws, sinceSent(fight, sent.getFirst()), x, y, mob.cellSize());
         }

@@ -13,6 +13,11 @@ public final class ColorAlpha {
         return new Color(base.getRed(), base.getGreen(), base.getBlue(), Math.clamp(alpha, 0, 255));
     }
 
+    /** {@code base} at the share {@code alpha} of what is opaque, clamped to 0 to 1. */
+    public static Color faded(Color base, double alpha) {
+        return withAlpha(base, (int) Math.round(Math.clamp(alpha, 0.0, 1.0) * 255));
+    }
+
     /** Multiplies {@code base}'s alpha by {@code factor}, clamped, so fades compose. */
     public static Color scaleAlpha(Color base, float factor) {
         return withAlpha(base, Math.round(base.getAlpha() * factor));

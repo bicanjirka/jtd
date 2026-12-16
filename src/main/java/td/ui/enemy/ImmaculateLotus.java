@@ -37,8 +37,8 @@ record ImmaculateLotus(BossFight fight, EnemyStatusSpot at, ImmaculateStains sta
     private static final float BREATH_RATE = 1.5f;
     private static final int OPENS_TICKS = MomentLength.SHORT.ticks();
     /** How long after it fell a petal starts to grow back, and how long it takes. */
-    private static final int GROWS_FROM = 5;
-    private static final int GROWS_TICKS = 11;
+    private static final int GROWS_FROM = MomentLength.BEAT.ticks() / 2;
+    private static final int GROWS_TICKS = MomentLength.SHORT.ticks() + MomentLength.FLICKER.ticks();
     /** Petals are mended this far round from one another. */
     private static final int MENDED_APART = 5;
 
@@ -77,7 +77,8 @@ record ImmaculateLotus(BossFight fight, EnemyStatusSpot at, ImmaculateStains sta
         return (rings - 1 - place / RING) * RING + place % RING;
     }
 
-    ImmaculateLotusDraw draw(float footY, boolean behind) {
+    /** The half behind it, the one before it drawn from the same petals. */
+    ImmaculateLotusDraw back(float footY) {
         DefinedEnemyMob mob = this.fight.mob();
         int phase = mob.appearance().phase().shown();
         int rings = Math.min(RINGS, phase + 1);
@@ -104,7 +105,7 @@ record ImmaculateLotus(BossFight fight, EnemyStatusSpot at, ImmaculateStains sta
                         ring == 0 && i * MENDED_APART % RING < BossFight.tenthsLost(mob)));
             }
         }
-        return new ImmaculateLotusDraw(this.at.x(), footY, petals, this.at.signAlpha(), behind);
+        return new ImmaculateLotusDraw(this.at.x(), footY, petals, this.at.signAlpha(), true);
     }
 
     private float angle(int ring, int i) {

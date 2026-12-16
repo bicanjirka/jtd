@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import td.board.BoardGround;
 import td.board.BoardLight;
-import td.board.BoardMood;
 import td.board.GroundMotif;
 import td.cell.CellHighlight;
 import td.fixtures.BoardFixtures;
@@ -15,15 +14,16 @@ import td.tower.ComposedTower;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.sniper.SniperTower;
+import td.ui.paint.KeptPatches;
 import td.ui.paint.SceneLight;
 import td.ui.render.BoardDark;
 import td.ui.render.RenderFrame;
 import td.ui.render.TowerGroundDraw;
 import td.ui.render.TowerShadowDraw;
+import td.ui.tower.ZonePainter;
 import td.world.GameWorld;
 
 import java.awt.Graphics2D;
-import java.awt.GraphicsConfiguration;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
@@ -36,19 +36,14 @@ class GroundPainterTest {
     private static final BoardGround PALE = BoardGround.floor(0xC0C0C0);
     private static final BoardGround COMB = BoardGround.of(FLOOR, GroundMotif.COMB, 0xA0B0C0);
 
-    private final GroundPainter painter = new GroundPainter();
+    private final GroundPainter painter = newPainter();
+
+    private static GroundPainter newPainter() {
+        return new GroundPainter(new ZonePainter(new KeptPatches()));
+    }
 
     private static BufferedImage canvas(int width, int height) {
         return new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-    }
-
-    private static GraphicsConfiguration configurationOf(BufferedImage canvas) {
-        Graphics2D g2 = canvas.createGraphics();
-        try {
-            return g2.getDeviceConfiguration();
-        } finally {
-            g2.dispose();
-        }
     }
 
     private static int rgb(BufferedImage image, int x, int y) {
@@ -61,33 +56,10 @@ class GroundPainterTest {
         try {
             g2.translate(shift, shift);
             g2.scale(zoom, zoom);
-            this.painter.paint(g2, GroundPainter.Layout.of(ground, 32, 64, 64), List.of(), BoardDark.none(), SceneLight.none());
+            this.painter.paint(g2, GroundPainter.Layout.of(ground, 32, 64, 64), cover(List.of()), BoardDark.none(), SceneLight.none());
         } finally {
             g2.dispose();
         }
-    }
-
-    @Test
-    void theSameLayoutKeepsItsImage() {
-        GraphicsConfiguration configuration = configurationOf(canvas(1, 1));
-        BufferedImage first = this.painter.imageFor(GroundPainter.Layout.of(COMB, 32, 64, 64), configuration);
-
-        assertThat(this.painter.imageFor(GroundPainter.Layout.of(COMB, 32, 64, 64), configuration)).isSameAs(first);
-    }
-
-    @Test
-    void anotherZoomOrGroundBuildsANewImage() {
-        GraphicsConfiguration configuration = configurationOf(canvas(1, 1));
-        GroundPainter.Layout unzoomed = GroundPainter.Layout.of(COMB, 32, 64, 64);
-        BufferedImage first = this.painter.imageFor(unzoomed, configuration);
-
-        BufferedImage zoomed = this.painter.imageFor(unzoomed.withZoom(1.5, 1.5), configuration);
-        BufferedImage plain = this.painter.imageFor(GroundPainter.Layout.of(BoardGround.floor(FLOOR), 32, 64, 64).withZoom(1.5, 1.5),
-                configuration);
-
-        assertThat(zoomed).isNotSameAs(first);
-        assertThat(zoomed.getWidth()).isEqualTo(96);
-        assertThat(plain).isNotSameAs(zoomed);
     }
 
     @Test
@@ -109,7 +81,7 @@ class GroundPainterTest {
         g2.scale(1.5, 1.5);
         var before = g2.getTransform();
 
-        this.painter.paint(g2, GroundPainter.Layout.of(COMB, 32, 64, 64), List.of(), BoardDark.none(), SceneLight.none());
+        this.painter.paint(g2, GroundPainter.Layout.of(COMB, 32, 64, 64), cover(List.of()), BoardDark.none(), SceneLight.none());
 
         assertThat(g2.getTransform()).isEqualTo(before);
         g2.dispose();
@@ -136,7 +108,7 @@ class GroundPainterTest {
         Graphics2D g2 = canvas.createGraphics();
         try {
             this.painter.paint(g2, GroundPainter.Layout.of(PALE, frame.scale(), frame.maxX(), frame.maxY()),
-                    frame.shadows(), BoardDark.none(), SceneLight.of(PALE.light()));
+                    GroundCover.of(frame), BoardDark.none(), SceneLight.of(PALE.light()));
         } finally {
             g2.dispose();
         }
@@ -192,12 +164,10 @@ class GroundPainterTest {
         world.towers().add(TowerFixtures.tower(TowerFactory.Type.SNIPER, world, 2, 2));
         TowerShadowDraw shadow = new BoardRenderer(world, CellHighlight::none, List::of, () -> 0).buildFrame(0, 0.0, 0.0).shadows()
                 .getFirst();
-        GraphicsConfiguration configuration = configurationOf(canvas(1, 1));
         GroundPainter.Layout layout = GroundPainter.Layout.of(BoardGround.floor(FLOOR), BoardFixtures.SCALE, 192, 192);
         GroundPainter.Layout otherLight = GroundPainter.Layout.of(BoardGround.floor(FLOOR)
                 .withLight(BoardLight.of(0xffffff, 0x400000, 0)), BoardFixtures.SCALE, 192, 192);
-        SceneLight light = SceneLight.of(layout.ground().light());
-        int[] first = pixelsOf(this.painter.imageFor(layout, laying(List.of(shadow)), light, configuration));
+        int[] first = pixelsOf(painted(this.painter, layout, List.of(shadow), 1));
         List<List<TowerShadowDraw>> changes = List.of(
                 List.of(new TowerShadowDraw(shadow.tier() + 1, shadow.centerX(), shadow.centerY(), false)),
                 List.of(new TowerShadowDraw(shadow.tier(), shadow.centerX(), shadow.centerY(), true)),
@@ -205,10 +175,9 @@ class GroundPainterTest {
                 List.of(shadow, new TowerShadowDraw(shadow.tier(), 144, 144, false)));
 
         List<int[]> changed = changes.stream()
-                .map(shadows -> pixelsOf(this.painter.imageFor(layout, laying(shadows), light, configuration))).toList();
-        int[] relit = pixelsOf(this.painter.imageFor(otherLight, laying(List.of(shadow)),
-                SceneLight.of(otherLight.ground().light()), configuration));
-        int[] back = pixelsOf(this.painter.imageFor(layout, laying(List.of(shadow)), light, configuration));
+                .map(shadows -> pixelsOf(painted(this.painter, layout, shadows, 1))).toList();
+        int[] relit = pixelsOf(painted(this.painter, otherLight, List.of(shadow), 1));
+        int[] back = pixelsOf(painted(this.painter, layout, List.of(shadow), 1));
 
         assertThat(changed).allSatisfy(pixels -> assertThat(pixels).isNotEqualTo(first));
         assertThat(relit).isNotEqualTo(first);
@@ -221,22 +190,33 @@ class GroundPainterTest {
         world.towers().add(TowerFixtures.tower(TowerFactory.Type.SNIPER, world, 2, 2));
         TowerShadowDraw shadow = new BoardRenderer(world, CellHighlight::none, List::of, () -> 0).buildFrame(0, 0.0, 0.0).shadows()
                 .getFirst();
-        GraphicsConfiguration configuration = configurationOf(canvas(1, 1));
-        GroundPainter.Layout layout = GroundPainter.Layout.of(PALE, BoardFixtures.SCALE, 192, 192).withZoom(2.5, 2.5);
-        SceneLight light = SceneLight.of(PALE.light());
+        GroundPainter.Layout layout = GroundPainter.Layout.of(PALE, BoardFixtures.SCALE, 192, 192);
         List<TowerShadowDraw> row = List.of(at(shadow, 48, false), at(shadow, 80, false), at(shadow, 112, true),
                 at(shadow, 144, false));
         List<TowerShadowDraw> changed = List.of(at(shadow, 48, false), at(shadow, 80, true), at(shadow, 144, false));
-        this.painter.imageFor(layout, laying(row), light, configuration);
+        painted(this.painter, layout, row, 2.5);
 
-        int[] inPart = pixelsOf(this.painter.imageFor(layout, laying(changed), light, configuration));
-        int[] whole = pixelsOf(new GroundPainter().imageFor(layout, laying(changed), light, configuration));
+        int[] inPart = pixelsOf(painted(this.painter, layout, changed, 2.5));
+        int[] whole = pixelsOf(painted(newPainter(), layout, changed, 2.5));
 
         assertThat(inPart).isEqualTo(whole);
     }
 
-    private static GroundPainter.Laying laying(List<TowerShadowDraw> shadows) {
-        return new GroundPainter.Laying(shadows, BoardMood.calm());
+    /** {@code layout} with {@code shadows} on it, as {@code painter} paints it at {@code zoom}. */
+    private static BufferedImage painted(GroundPainter painter, GroundPainter.Layout layout, List<TowerShadowDraw> shadows, double zoom) {
+        BufferedImage canvas = canvas((int) (layout.width() * zoom), (int) (layout.height() * zoom));
+        Graphics2D g2 = canvas.createGraphics();
+        try {
+            g2.scale(zoom, zoom);
+            painter.paint(g2, layout, cover(shadows), BoardDark.none(), SceneLight.of(layout.ground().light()));
+        } finally {
+            g2.dispose();
+        }
+        return canvas;
+    }
+
+    private static GroundCover cover(List<TowerShadowDraw> shadows) {
+        return new GroundCover(shadows, List.of());
     }
 
     private static TowerShadowDraw at(TowerShadowDraw shadow, float x, boolean sanctuary) {

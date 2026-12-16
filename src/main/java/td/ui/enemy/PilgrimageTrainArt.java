@@ -110,21 +110,15 @@ final class PilgrimageTrainArt {
         g2.setColor(EnemyEffects.faded(TRIM, (0.35 + 0.6 * train.lit()) * train.alpha()));
         Path2D.Double edge = new Path2D.Double();
         for (int i = 0; i <= last; i++) {
-            to(edge, ribs[i].at(-0.94), i == 0);
+            double[] at = ribs[i].at(-0.94);
+            FlatShapes.to(edge, at[0], at[1]);
         }
         for (int i = last; i >= 0; i--) {
-            to(edge, ribs[i].at(0.94), false);
+            double[] at = ribs[i].at(0.94);
+            FlatShapes.to(edge, at[0], at[1]);
         }
         g2.draw(edge);
         g2.setStroke(stroke);
-    }
-
-    private static void to(Path2D.Double path, double[] at, boolean first) {
-        if (first) {
-            path.moveTo(at[0], at[1]);
-        } else {
-            path.lineTo(at[0], at[1]);
-        }
     }
 
     /** Its lamps: all of one state are one fill. */
@@ -194,17 +188,14 @@ final class PilgrimageTrainArt {
         Path2D.Double rip = new Path2D.Double();
         for (int i = 0; i <= 6; i++) {
             double[] p = ribs[from].at(-1.2 + 2.4 * i / 6);
-            to(rip, new double[] {p[0] + (i % 2 == 0 ? 0.09375 : -0.09375) * scale, p[1]}, i == 0);
+            FlatShapes.to(rip, p[0] + (i % 2 == 0 ? 0.09375 : -0.09375) * scale, p[1]);
         }
         g2.draw(rip);
         g2.setStroke(stroke);
     }
 
+    /** Adds a flame to {@code path}. */
     static void diamond(Path2D.Double path, double x, double y, double r) {
-        path.moveTo(x, y - r);
-        path.lineTo(x + r * 0.8, y);
-        path.lineTo(x, y + r);
-        path.lineTo(x - r * 0.8, y);
-        path.closePath();
+        path.append(FlatShapes.diamond(x, y, r * 0.8, r), false);
     }
 }

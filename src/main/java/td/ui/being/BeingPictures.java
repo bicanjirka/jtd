@@ -15,9 +15,6 @@ import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
-import java.awt.geom.Area;
-import java.awt.geom.Path2D;
-import java.awt.geom.PathIterator;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -26,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SequencedSet;
+import java.util.function.Supplier;
 
 /**
  * Keeps the pictures of painted beings. A being is many fills, so each pose of it is painted once per size, zoom,
@@ -59,12 +57,10 @@ public final class BeingPictures {
     private static final int OUTLINE_BUDGET = 4096;
     /** Past this many wanted pictures the one wanted first is forgotten: what was wanted lately matters more. */
     private static final int WANTED_BUDGET = 1024;
-    /**
-     * A kept outline is a polygon this close to its curves, its corners at least {@link #OUTLINE_STEP} apart, in board
-     * pixels: a rim stroked round a being every frame costs its corners, and finer than this it looks no different.
-     */
-    private static final double OUTLINE_FLATNESS = 0.2;
-    private static final double OUTLINE_STEP = 0.5;
+    /** A coat refused this many times is painted late, whatever else the paints were spent on. */
+    private static final int MOST_REFUSALS = 4;
+    /** Past this many refused coats the one refused first is forgotten: it is no longer asked for. */
+    private static final int REFUSED_BUDGET = 256;
 
     /** Each art's id; asked by the art, never walked. */
     private final Map<Art, Integer> artIds = new HashMap<>();
@@ -84,8 +80,16 @@ public final class BeingPictures {
     };
     /** Pictures to paint when a frame has time to spare, the first wanted first. */
     private final SequencedSet<PictureKey> wanted = new LinkedHashSet<>();
-    /** What the last picture painted took per pixel of its {@link #area}: what the next one is expected to take. */
-    private double nanosPerPixel;
+    /** How often each coat that waits was refused, the one refused first first. */
+    private final Map<PictureKey, Integer> refusals = new LinkedHashMap<>() {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<PictureKey, Integer> eldest) {
+            return this.size() > REFUSED_BUDGET;
+        }
+    };
+    private final Pace bodyPace = new Pace();
+    private final Pace coatPace = new Pace();
+    private final Pace outlinePace = new Pace();
     /** The zoom of the last picture placed, in steps: what wanted pictures are painted at. */
     private int lastDeviceSteps = Math.round(DEVICE_STEPS_PER_UNIT);
     /** The id of the first art kept since the ids were last forgotten. */
@@ -113,6 +117,24 @@ public final class BeingPictures {
     }
 
     private record OutlineKey(int art, int scaleSteps, int facing, int facings) {
+
+        static OutlineKey of(PictureKey key) {
+            return new OutlineKey(key.art(), key.scaleSteps(), key.facing(), key.facings());
+        }
+    }
+
+    /** What the last first sight of one kind took per pixel of its area: what the next is expected to take. */
+    private static final class Pace {
+
+        private double nanosPerPixel;
+
+        long expected(double area) {
+            return Math.round(this.nanosPerPixel * area);
+        }
+
+        void took(long nanos, double area) {
+            this.nanosPerPixel = nanos / area;
+        }
     }
 
     /** A body radius of {@code scale} board pixels in the steps a picture is kept at. */
@@ -158,6 +180,7 @@ public final class BeingPictures {
         this.arts.clear();
         this.artIds.clear();
         this.wanted.clear();
+        this.refusals.clear();
         this.idsForgotten++;
     }
 
@@ -209,15 +232,24 @@ public final class BeingPictures {
      * as a kept polygon in board pixels round its ground centre.
      */
     public Shape outline(int art, int scaleSteps, int facing, int facings) {
-        OutlineKey key = new OutlineKey(art, scaleSteps, facing, facings);
-        Shape outline = this.outlines.get(key);
-        if (outline == null) {
-            Art drawn = this.artAt(art);
-            // One contour, not its parts: what strokes it rims the outside only, and it is merged once, not every frame.
-            outline = traced(BeingPainter.contour(drawn.being(), facingRadians(facing, facings), keptScale(scaleSteps),
-                    drawn.seed()));
-            this.outlines.put(key, outline);
-        }
+        return this.outline(new OutlineKey(art, scaleSteps, facing, facings));
+    }
+
+    private Shape outline(OutlineKey key) {
+        Shape kept = this.outlines.get(key);
+        return kept == null ? this.traced(key) : kept;
+    }
+
+    /** Traces and keeps the outline of {@code key}: a first sight of its own. */
+    private Shape traced(OutlineKey key) {
+        long start = System.nanoTime();
+        Art art = this.artAt(key.art());
+        Shape outline = OutlineTracer.outline(art.being(), facingRadians(key.facing(), key.facings()), keptScale(key.scaleSteps()),
+                art.seed());
+        long took = System.nanoTime() - start;
+        this.allowance.spend(took);
+        this.outlinePace.took(took, this.area(key));
+        this.outlines.put(key, outline);
         return outline;
     }
 
@@ -230,10 +262,51 @@ public final class BeingPictures {
      * allows.
      */
     private Optional<Picture> unkept(PictureKey key, float device) {
-        if (this.allowance.affords(Math.round(this.nanosPerPixel * this.area(key, device)))) {
+        Optional<Picture> near = this.nearestFacing(key);
+        // A coat nothing stands in for would go and come again as its being steps, so it doesn't wait its turn either.
+        boolean late = near.isEmpty() || this.refusals.getOrDefault(key, 0) >= MOST_REFUSALS;
+        if (this.madeReady(key, device, late) && this.affords(this.paceOf(key.coat()).expected(this.area(key, device)), late)) {
             return Optional.of(this.drawn(key, device));
         }
-        return this.nearestFacing(key).or(() -> this.waiting(key, device));
+        if (key.coat() != Skin.SOLID) {
+            this.refusals.merge(key, 1, Integer::sum);
+        }
+        return near.or(() -> this.waiting(key, device));
+    }
+
+    /**
+     * Whether all that the picture of {@code key} is made from is kept. What is not is painted now where the paint can
+     * afford it: a body, its outline and its coat may come in three paints, none of them long.
+     */
+    private boolean madeReady(PictureKey key, float device, boolean late) {
+        PictureKey plain = key.coated(Skin.SOLID);
+        if (liesOnBody(key.coat()) && this.kept(plain).isEmpty()) {
+            if (!this.affords(this.bodyPace.expected(this.area(plain, device)), late)) {
+                return false;
+            }
+            this.drawn(plain, device);
+        }
+        OutlineKey outline = OutlineKey.of(key);
+        if (key.coat() != Skin.SOLID && !this.outlines.containsKey(outline)) {
+            if (!this.affords(this.outlinePace.expected(this.area(outline)), late)) {
+                return false;
+            }
+            this.traced(outline);
+        }
+        return true;
+    }
+
+    /** Whether the paint may take {@code nanos} more; for what comes {@code late}, also a little past what it was given. */
+    private boolean affords(long nanos, boolean late) {
+        return this.allowance.affords(nanos) || late && this.allowance.affordsLate();
+    }
+
+    /** Whether the picture of a being in {@code coat} holds the being's own. */
+    private static boolean liesOnBody(Coat coat) {
+        return switch (coat) {
+            case Rimmed _, Heat _ -> true;
+            case Skin _, Halo _, Lit _, Flat _ -> false;
+        };
     }
 
     /**
@@ -275,23 +348,64 @@ public final class BeingPictures {
         };
     }
 
-    /**
-     * Paints and keeps the picture of {@code key}, counting what it took against the paint's allowance, and per pixel of
-     * its area as what the next is expected to take.
-     */
+    /** Paints and keeps the picture of {@code key}, its coat over what is kept of the plain being, painted first if it isn't. */
     private Picture drawn(PictureKey key, float device) {
-        long start = System.nanoTime();
-        Art art = this.artAt(key.art());
-        Picture drawn = switch (key.coat()) {
-            case Lit lit -> PicturePainter.lit(this.outline(key.art(), key.scaleSteps(), key.facing(), key.facings()),
-                    lit, keptScale(key.scaleSteps()), device);
-            case Flat flat -> PicturePainter.flat(this.outline(key.art(), key.scaleSteps(), key.facing(), key.facings()),
-                    new Color(flat.rgb()), device);
-            case Skin _, Halo _, Rimmed _, Heat _ -> PicturePainter.painted(art.being(), key, device, art.seed());
+        float scale = keptScale(key.scaleSteps());
+        return switch (key.coat()) {
+            case Skin.SOLID -> {
+                Art art = this.artAt(key.art());
+                yield this.timed(key, device, () -> PicturePainter.body(art.being(), key, device, art.seed()));
+            }
+            case Skin.GHOST -> {
+                Shape outline = this.outline(OutlineKey.of(key));
+                yield this.timed(key, device, () -> PicturePainter.ghost(outline, scale, device));
+            }
+            case Halo halo -> {
+                Shape outline = this.outline(OutlineKey.of(key));
+                yield this.timed(key, device, () -> PicturePainter.halo(outline, halo, scale, device));
+            }
+            case Lit lit -> {
+                Shape outline = this.outline(OutlineKey.of(key));
+                yield this.timed(key, device, () -> PicturePainter.lit(outline, lit, scale, device));
+            }
+            case Flat flat -> {
+                Shape outline = this.outline(OutlineKey.of(key));
+                yield this.timed(key, device, () -> PicturePainter.flat(outline, new Color(flat.rgb()), device));
+            }
+            case Heat heat -> {
+                Shape outline = this.outline(OutlineKey.of(key));
+                Picture body = this.bodyOf(key, device);
+                yield this.timed(key, device, () -> PicturePainter.heat(body, outline, heat, scale, device));
+            }
+            case Rimmed rimmed -> {
+                Shape outline = this.outline(OutlineKey.of(key));
+                Picture body = this.bodyOf(key, device);
+                yield this.timed(key, device, () -> PicturePainter.rimmed(body, outline, rimmed, scale, device));
+            }
         };
+    }
+
+    /** The plain picture {@code key}'s coat lies on: a first sight of its own when it is not kept. */
+    private Picture bodyOf(PictureKey key, float device) {
+        PictureKey plain = key.coated(Skin.SOLID);
+        return this.kept(plain).orElseGet(() -> this.drawn(plain, device));
+    }
+
+    private Pace paceOf(Coat coat) {
+        return coat == Skin.SOLID ? this.bodyPace : this.coatPace;
+    }
+
+    /**
+     * Keeps what {@code painting} paints as the picture of {@code key}, counting what it took against the paint's
+     * allowance, and per pixel of its area as what the next is expected to take.
+     */
+    private Picture timed(PictureKey key, float device, Supplier<Picture> painting) {
+        long start = System.nanoTime();
+        Picture drawn = painting.get();
         long took = System.nanoTime() - start;
         this.allowance.spend(took);
-        this.nanosPerPixel = took / this.area(key, device);
+        this.paceOf(key.coat()).took(took, this.area(key, device));
+        this.refusals.remove(key);
         this.shelfOf(key.coat()).keep(key, drawn);
         return drawn;
     }
@@ -306,38 +420,16 @@ public final class BeingPictures {
         return side * side;
     }
 
-    /** {@code contour} as a polygon of corners no closer than {@link #OUTLINE_STEP}. */
-    private static Shape traced(Area contour) {
-        PathIterator path = contour.getPathIterator(null, OUTLINE_FLATNESS);
-        Path2D.Float traced = new Path2D.Float(path.getWindingRule());
-        float[] point = new float[6];
-        float lastX = 0f;
-        float lastY = 0f;
-        for (; !path.isDone(); path.next()) {
-            switch (path.currentSegment(point)) {
-                case PathIterator.SEG_MOVETO -> traced.moveTo(point[0], point[1]);
-                case PathIterator.SEG_LINETO -> {
-                    if (Math.hypot(point[0] - lastX, point[1] - lastY) < OUTLINE_STEP) {
-                        continue;
-                    }
-                    traced.lineTo(point[0], point[1]);
-                }
-                default -> {
-                    traced.closePath();
-                    continue;
-                }
-            }
-            lastX = point[0];
-            lastY = point[1];
-        }
-        return traced;
+    /** The square of board pixels round all that the being of {@code key} reaches, whichever way it faces. */
+    private double area(OutlineKey key) {
+        double side = 2 * this.being(key.art()).extent().reach() * keptScale(key.scaleSteps()) + 1;
+        return side * side;
     }
 
     static double facingRadians(int facing, int facings) {
         return facing * 2 * Math.PI / facings;
     }
 
-    /** Whether the board's transform is a plain zoom and shift, so a kept picture can be placed pixel for pixel. */
     /** The zoom a kept picture is drawn at for this board, in steps. */
     private static float keptDevice(AffineTransform board, boolean plain) {
         float device = plain ? Math.round((float) board.getScaleX() * DEVICE_STEPS_PER_UNIT) / DEVICE_STEPS_PER_UNIT : 1f;

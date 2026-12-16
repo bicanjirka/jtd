@@ -7,6 +7,7 @@ import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.Noise;
+import td.ui.paint.Stamps;
 import td.ui.paint.StillPicture;
 import td.ui.render.EnemyLook;
 import td.ui.render.LandslideForestDraw;
@@ -31,6 +32,8 @@ final class LandslideEndArt {
     private static final double RISEN = 0.2;
     private static final double JOINED = 0.4;
     private static final double GO_OUT = 0.88;
+    /** How wide the soft line between two lamps is, in cells. */
+    private static final float SOFT_LINE = 0.21875f;
     /** The mountain's stones, the farthest first: how far aside and how far up the board each stands, how wide and how high, in cells. */
     private static final double[][] STONES = {{-0.1, 0.5, 1.5, 3.9}, {-1.05, 0.35, 1.2, 2.7}, {1.0, 0.35, 1.25, 2.9}, {-1.85, 0.1, 1.0, 1.5},
             {1.8, 0.05, 1.05, 1.35}, {0.15, -0.05, 1.3, 2.1}, {-0.8, -0.3, 1.05, 1.2}, {0.95, -0.35, 1.1, 1.0}};
@@ -48,11 +51,17 @@ final class LandslideEndArt {
     private static final double TREES_CELLS = 0.95;
     private static final double SPREADS_CELLS = 11;
     private static final double GROWS_SECONDS = 0.45;
+    /** A tree is kept at sizes this fine a share of a cell apart. */
+    private static final double PINE_STEPS_PER_CELL = 64;
 
     private static final KeptPictures.Part<StillPicture> LINES = KeptPictures.Part.of(_ -> new StillPicture());
 
     /** What the lines between the lamps are drawn by, once the lamps are up. */
     private record Lines(List<Vec2> lamps, double joined, double left) {
+    }
+
+    /** One kept tree: its size in steps and the board's scale. */
+    private record PineLook(int sizeStep, int scale) {
     }
 
     private LandslideEndArt() {
@@ -133,9 +142,6 @@ final class LandslideEndArt {
     static void paintForest(Graphics2D g2, LandslideForestDraw forest, int scale) {
         double apart = TREES_CELLS * scale;
         for (int row = 0; row * apart < forest.height() + apart; row++) {
-            // A row is two shapes, since a fill for each side of each tree costs many times what one for all does.
-            Path2D.Double lit = new Path2D.Double(Path2D.WIND_NON_ZERO);
-            Path2D.Double shaded = new Path2D.Double(Path2D.WIND_NON_ZERO);
             for (int i = 0; i * apart < forest.width() + apart; i++) {
                 int seed = i * 61 + row * 173;
                 double x = (i + 0.9 * (Noise.of(seed) - 0.5) + (row % 2) * 0.5) * apart;
@@ -143,24 +149,35 @@ final class LandslideEndArt {
                 double far = Math.hypot(x - forest.fromX(), y - forest.fromY()) / scale;
                 double grown = Easing.out((forest.seconds() - far / SPREADS_CELLS) / GROWS_SECONDS) * Easing.inOut(forest.left() * 1.6 - 0.6 * Noise.of(seed + 2));
                 if (grown > 0 && Noise.of(seed + 3) > 0.22) {
-                    pine(lit, shaded, x, y, scale * (0.3 + 0.28 * Noise.of(seed + 4)) * grown);
+                    pine(g2, x, y, (0.3 + 0.28 * Noise.of(seed + 4)) * grown, scale);
                 }
             }
-            g2.setColor(PINE_LIT);
-            g2.fill(lit);
-            g2.setColor(PINE);
-            g2.fill(shaded);
         }
     }
 
-    private static void pine(Path2D.Double lit, Path2D.Double shaded, double x, double y, double r) {
+    /** A tree whose foot is at {@code x, y}, of {@code cells} of a cell to a unit of it. */
+    private static void pine(Graphics2D g2, double x, double y, double cells, int scale) {
+        int sizeStep = (int) Math.round(cells * PINE_STEPS_PER_CELL);
+        if (sizeStep > 0) {
+            double r = sizeStep / PINE_STEPS_PER_CELL * scale;
+            Stamps.paint(g2, new PineLook(sizeStep, scale), (float) x, (float) y, -0.62 * r, -2.3 * r, 0.62 * r, 0.16 * r, g -> paintPine(g, r));
+        }
+    }
+
+    private static void paintPine(Graphics2D g, double r) {
+        Path2D.Double lit = new Path2D.Double(Path2D.WIND_NON_ZERO);
+        Path2D.Double shaded = new Path2D.Double(Path2D.WIND_NON_ZERO);
         for (int tier = 0; tier < 2; tier++) {
-            double foot = y - tier * r * 0.8;
+            double foot = -tier * r * 0.8;
             double half = r * (tier == 0 ? 0.62 : 0.46);
             double top = foot - r * 1.5;
-            lit.append(FlatShapes.polygon(new double[] {x - half, foot}, new double[] {x, top}, new double[] {x + half * 0.2, foot + half * 0.25}), false);
-            shaded.append(FlatShapes.polygon(new double[] {x + half * 0.2, foot + half * 0.25}, new double[] {x, top}, new double[] {x + half, foot}), false);
+            lit.append(FlatShapes.polygon(new double[] {-half, foot}, new double[] {0, top}, new double[] {half * 0.2, foot + half * 0.25}), false);
+            shaded.append(FlatShapes.polygon(new double[] {half * 0.2, foot + half * 0.25}, new double[] {0, top}, new double[] {half, foot}), false);
         }
+        g.setColor(PINE_LIT);
+        g.fill(lit);
+        g.setColor(PINE);
+        g.fill(shaded);
     }
 
     /** The lamps fly up into the shape of a mountain, a line runs from each to the next, and they go out. */
@@ -176,8 +193,7 @@ final class LandslideEndArt {
         }
         double joined = Easing.clamp01((stars.share() - RISEN) / (JOINED - RISEN)) * count;
         if (joined > 0) {
-            Rectangle2D board = new Rectangle2D.Double(0, 0, stars.width(), stars.height());
-            KeptPictures.current().part(LINES).paint(g2, new Lines(stars.lamps(), joined, left), board, g -> paintLines(g, at, joined, left, scale));
+            KeptPictures.current().part(LINES).paint(g2, new Lines(stars.lamps(), joined, left), round(at, SOFT_LINE * scale), g -> paintLines(g, at, joined, left, scale));
         }
         for (int i = 0; i < count; i++) {
             double twinkle = 1 + 0.12 * Math.sin(stars.seconds() * 4 + i * 2.3);
@@ -196,6 +212,12 @@ final class LandslideEndArt {
         }
     }
 
+    /** The box round {@code points}, {@code out} further each way. */
+    private static Rectangle2D round(double[][] points, double out) {
+        Rectangle2D box = FlatShapes.polygon(points).getBounds2D();
+        return new Rectangle2D.Double(box.getX() - out, box.getY() - out, box.getWidth() + out * 2, box.getHeight() + out * 2);
+    }
+
     /** The lines between the lamps, the first {@code joined} of them, each as strong as is {@code left}. */
     private static void paintLines(Graphics2D g2, double[][] at, double joined, double left, int scale) {
         Stroke stroke = g2.getStroke();
@@ -205,7 +227,7 @@ final class LandslideEndArt {
             Path2D.Double line = new Path2D.Double();
             line.moveTo(at[i][0], at[i][1]);
             line.lineTo(at[i][0] + (to[0] - at[i][0]) * got, at[i][1] + (to[1] - at[i][1]) * got);
-            g2.setStroke(new BasicStroke(0.21875f * scale));
+            g2.setStroke(new BasicStroke(SOFT_LINE * scale));
             g2.setColor(EnemyEffects.faded(LandslideArt.LAMP, 0.2 * left));
             g2.draw(line);
             g2.setStroke(new BasicStroke(0.05625f * scale));

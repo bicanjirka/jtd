@@ -7,24 +7,30 @@ import java.awt.Rectangle;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
+import java.awt.image.Raster;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
  * The picture of one large thing on the board that stands still for long at a time. It is painted live while it changes
- * from paint to paint; once it is asked for again as it was, it is kept, and placed whole for as long as it stays so.
+ * from paint to paint; once it is asked for again as it was, it is kept, and placed for as long as it stays so, without
+ * the empty parts of it: a few lines right across the board cost what they cover, not the box round them.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 public final class StillPicture {
 
     private static final int PADDING = 2;
+    /** A kept picture is placed in pieces this many pixels wide and high, the empty ones left out. */
+    private static final int PIECE = 64;
 
     private Object shown = new Object();
     private Kept kept = Kept.NONE;
 
-    /** A picture and the device pixel its corner lies on. */
-    private record Kept(BufferedImage image, int left, int top) {
+    /** A picture, the device pixel its corner lies on, and the parts of it that hold something. */
+    private record Kept(BufferedImage image, int left, int top, List<Rectangle> filled) {
 
-        private static final Kept NONE = new Kept(new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB_PRE), 0, 0);
+        private static final Kept NONE = new Kept(new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB_PRE), 0, 0, List.of());
     }
 
     /** What is drawn, and where the board is on the screen as it is. */
@@ -45,7 +51,12 @@ public final class StillPicture {
             this.kept = drawn(g2, board, bounds, drawing);
         }
         g2.setTransform(new AffineTransform());
-        g2.drawImage(this.kept.image(), this.kept.left(), this.kept.top(), null);
+        for (Rectangle part : this.kept.filled()) {
+            int left = this.kept.left() + part.x;
+            int top = this.kept.top() + part.y;
+            g2.drawImage(this.kept.image(), left, top, left + part.width, top + part.height, part.x, part.y, part.x + part.width,
+                    part.y + part.height, null);
+        }
         g2.setTransform(board);
     }
 
@@ -59,6 +70,41 @@ public final class StillPicture {
         g.transform(board);
         drawing.accept(g);
         g.dispose();
-        return new Kept(image, device.x, device.y);
+        return new Kept(image, device.x, device.y, filled(image));
+    }
+
+    /** The pieces of {@code image} that hold anything, those side by side as one. */
+    private static List<Rectangle> filled(BufferedImage image) {
+        List<Rectangle> filled = new ArrayList<>();
+        for (int y = 0; y < image.getHeight(); y += PIECE) {
+            int high = Math.min(PIECE, image.getHeight() - y);
+            int from = -1;
+            for (int x = 0; x < image.getWidth(); x += PIECE) {
+                boolean holds = holdsAnything(image.getRaster(), new Rectangle(x, y, Math.min(PIECE, image.getWidth() - x), high));
+                if (holds && from < 0) {
+                    from = x;
+                } else if (!holds && from >= 0) {
+                    filled.add(new Rectangle(from, y, x - from, high));
+                    from = -1;
+                }
+            }
+            if (from >= 0) {
+                filled.add(new Rectangle(from, y, image.getWidth() - from, high));
+            }
+        }
+        return List.copyOf(filled);
+    }
+
+    private static boolean holdsAnything(Raster raster, Rectangle piece) {
+        int[] row = new int[piece.width];
+        for (int y = piece.y; y < piece.y + piece.height; y++) {
+            raster.getDataElements(piece.x, y, piece.width, 1, row);
+            for (int pixel : row) {
+                if (pixel != 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }

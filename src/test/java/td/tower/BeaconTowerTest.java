@@ -157,6 +157,20 @@ class BeaconTowerTest {
     }
 
     @Test
+    void anEmitterThatOpensATierByXpReachesTheTowersItBuffsAtOnce() {
+        UpgradeTree tree = UpgradeTree.of(List.of(UpgradeTier.open(), UpgradeTier.gated(60).withBonus(TowerModifiers.range(1f))),
+                List.of(LANTERN), List.of());
+        ComposedTower<BeaconTower> beacon = this.place(TowerFixtures.beaconOwning(this.context, 0, 0, tree, MECHANICS));
+        ComposedTower<SniperTower> beyond = this.place(TowerFixtures.sniper(this.context, 3, 0));
+        StatModifiers<TowerStat> before = beyond.parts().published().stats().received();
+
+        beacon.earnXp(60);
+
+        assertThat(before).isEqualTo(StatModifiers.none());
+        assertThat(beyond.parts().published().stats().received()).isEqualTo(beacon.kind().light());
+    }
+
+    @Test
     void sellingTheBeaconTakesItsLightAway() {
         this.context.economy().startEconomy(100, 5);
         ComposedTower<SniperTower> lit = this.place(TowerFixtures.sniper(this.context, 0, 0));

@@ -17,7 +17,7 @@ import java.util.Optional;
  * The tie of one tail to the Regrowth that shed it, along the lane: from where the tail is to where the boss is, both
  * as far as the boss walks to come there.
  *
- * @param sinceCast the ticks since the tail last fed the boss
+ * @param sinceCast the ticks since the tail last fed the boss; negative if it never did
  * @param left      how much of it holds
  */
 record RegrowthCord(List<Vec2> course, double from, double to, float sinceCast, float left, boolean held) {
@@ -59,7 +59,7 @@ record RegrowthCord(List<Vec2> course, double from, double to, float sinceCast, 
             course.add(mob.appearance().stoodBack(walked - from - (to - from) * i / steps));
         }
         Optional<AbilityCast> cast = tail.moments().lastAbilityCast();
-        float since = cast.isPresent() ? fight.gameTime() - cast.get().tick() + fight.into() : Float.MAX_VALUE;
+        float since = cast.isPresent() ? fight.gameTime() - cast.get().tick() + fight.into() : -1f;
         return new RegrowthCord(course, from, to, since, left, tail.hasEffect(EffectKind.FREEZE) || tail.inDaylight());
     }
 
@@ -74,7 +74,7 @@ record RegrowthCord(List<Vec2> course, double from, double to, float sinceCast, 
 
     /** Whether what it carries is within {@code near} of {@code distance} along the lane. */
     boolean runsPast(double distance, double near) {
-        return this.pulse() <= 1f && Math.abs(this.from + (this.to - this.from) * this.pulse() - distance) < near;
+        return this.pulse() >= 0f && this.pulse() <= 1f && Math.abs(this.from + (this.to - this.from) * this.pulse() - distance) < near;
     }
 
     private float pulse() {

@@ -258,6 +258,8 @@ final class FrostArt {
 
     /** The ground under it: a sheet of ice in flat planes, its rim broken. */
     private static void ground(Graphics2D g, float r, int scale) {
+        // Smoothed edges would let the ground show between two planes.
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
         for (int i = 0; i < PLANES; i++) {
             double[] here = bend(i, r);
             double[] next = bend(i + 1, r);
@@ -266,6 +268,7 @@ final class FrostArt {
             plane(g, i + 2 * PLANES, 0.5, here, corner(2 * i + 1, r), next);
             plane(g, i + 3 * PLANES, 0.56, next, corner(2 * i + 1, r), corner(2 * i + 2, r));
         }
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setStroke(new BasicStroke(0.07f * scale, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.setColor(ColorAlpha.withAlpha(Color.WHITE, 230));
         g.draw(sheet(r));
@@ -274,9 +277,7 @@ final class FrostArt {
     /** One flat plane of the sheet, {@code lit} on the whole. */
     private static void plane(Graphics2D g, int index, double lit, double[]... corners) {
         double tone = Math.clamp(lit + 0.5 * (Noise.of(3, index) - 0.5), 0.0, 1.0);
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
         fill(g, ColorAlpha.withAlpha(BeingPainter.mix(DEEP, PALE, tone), 165), corners);
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     }
 
     /** Where the sheet's {@code i}th plane bends between its middle and its rim. */

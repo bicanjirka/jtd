@@ -89,11 +89,7 @@ final class VigilCandlesArt {
         for (int k = 0; k <= SMOKE_BENDS; k++) {
             double up = from + (to - from) * k / SMOKE_BENDS;
             double bent = x + Math.sin(up * 7 + x) * ring.size() * 0.14 * up;
-            if (k == 0) {
-                line.moveTo(bent, y - up * tall);
-            } else {
-                line.lineTo(bent, y - up * tall);
-            }
+            FlatShapes.to(line, bent, y - up * tall);
         }
         g2.setStroke(new BasicStroke((float) (ring.size() * 0.07), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(SMOKE, 0.85 * (1 - gone) * ring.alpha()));

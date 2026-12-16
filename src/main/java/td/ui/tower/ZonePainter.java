@@ -53,7 +53,12 @@ public final class ZonePainter {
         this.keptPatches.paint(g2, patch, scale, ZoneDetails.of(patch.look()));
     }
 
-    /** Forgets the kept pictures this frame didn't paint. Call once a frame is painted. */
+    /** Keeps the picture of a patch another frame though it isn't painted: one laid in a picture of the board at {@code zoom}. */
+    public void keepPatch(ZonePatchDraw patch, int scale, double zoom) {
+        this.keptPatches.keep(patch, scale, zoom);
+    }
+
+    /** Forgets the kept pictures this frame neither painted nor kept. Call once a frame is painted. */
     public void endFrame() {
         this.keptPatches.endFrame();
     }

@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.Stamps;
 import td.ui.render.CalderaBossDraw;
@@ -106,16 +107,8 @@ final class CalderaArt {
 
     /** On to the point {@code along} and {@code aside} of {@code angle} from the draw's own, flattened onto the ground. */
     private static void to(Path2D path, CalderaDraw draw, double angle, double along, double aside) {
-        to(path, draw.x() + Math.cos(angle) * along - Math.sin(angle) * aside,
+        FlatShapes.to(path, draw.x() + Math.cos(angle) * along - Math.sin(angle) * aside,
                 draw.y() + (Math.sin(angle) * along + Math.cos(angle) * aside) * 0.8);
-    }
-
-    static void to(Path2D path, double x, double y) {
-        if (path.getCurrentPoint() == null) {
-            path.moveTo(x, y);
-        } else {
-            path.lineTo(x, y);
-        }
     }
 
     /** A pool of lava, spreading as it erupts, plates of cooled crust adrift round its rim. */
@@ -146,7 +139,7 @@ final class CalderaArt {
         for (int k = 0; k < POOL_CORNERS; k++) {
             double angle = (k + 0.2 * turn) * EnemyEffects.TAU / POOL_CORNERS;
             double out = r * (0.88 + 0.12 * Math.sin(k * 2.2));
-            to(path, Math.cos(angle) * out, Math.sin(angle) * out * 0.8);
+            FlatShapes.to(path, Math.cos(angle) * out, Math.sin(angle) * out * 0.8);
         }
         path.closePath();
         return path;
@@ -162,7 +155,7 @@ final class CalderaArt {
         double[][] corners = {{-1, in}, {0.1, in * 0.93}, {0.95, in * 1.08}, {1, out * 0.97}, {-0.1, out * 1.04}, {-0.95, out}};
         for (double[] corner : corners) {
             double angle = middle + corner[0] * wide;
-            to(path, Math.cos(angle) * corner[1], Math.sin(angle) * corner[1] * 0.8);
+            FlatShapes.to(path, Math.cos(angle) * corner[1], Math.sin(angle) * corner[1] * 0.8);
         }
         path.closePath();
         return path;
@@ -227,17 +220,12 @@ final class CalderaArt {
     private static Path2D ring(CalderaDraw draw, double outer, double inner) {
         Path2D.Double path = new Path2D.Double(Path2D.WIND_EVEN_ODD);
         for (double r : new double[] {outer, inner}) {
-            for (int k = 0; k <= 7; k++) {
-                double angle = draw.heading() + (k + 0.5) * EnemyEffects.TAU / 7;
-                double x = draw.x() + Math.cos(angle) * r;
-                double y = draw.y() + Math.sin(angle) * r * 0.82;
-                if (k == 0) {
-                    path.moveTo(x, y);
-                } else {
-                    path.lineTo(x, y);
-                }
+            double[][] corners = new double[7][];
+            for (int k = 0; k < corners.length; k++) {
+                double angle = draw.heading() + (k + 0.5) * EnemyEffects.TAU / corners.length;
+                corners[k] = new double[] {draw.x() + Math.cos(angle) * r, draw.y() + Math.sin(angle) * r * 0.82};
             }
-            path.closePath();
+            path.append(FlatShapes.polygon(corners), false);
         }
         return path;
     }
@@ -284,7 +272,7 @@ final class CalderaArt {
             double up = draw.reach() * (1 - 0.17 * tone) * beat;
             Path2D.Double path = new Path2D.Double();
             for (double[] corner : SPIRE) {
-                to(path, draw.x() + corner[0] * wide, y - corner[1] * (corner[1] < 0 ? wide : up));
+                FlatShapes.to(path, draw.x() + corner[0] * wide, y - corner[1] * (corner[1] < 0 ? wide : up));
             }
             path.closePath();
             g2.setColor(EnemyEffects.faded(CORE_TONES[tone], draw.alpha()));
@@ -346,7 +334,7 @@ final class CalderaArt {
             {0.3, 0.82}, {0.66, 0.98}, {0.72, 0.7}, {1, 0.76}, {0.5, 0.35}, {0.55, 0.04}};
         Path2D.Double path = new Path2D.Double();
         for (double[] point : outline) {
-            to(path, draw.x() + point[0] * w + sway * point[1], draw.y() - point[1] * h);
+            FlatShapes.to(path, draw.x() + point[0] * w + sway * point[1], draw.y() - point[1] * h);
         }
         path.closePath();
         g2.setColor(color);
@@ -393,16 +381,16 @@ final class CalderaArt {
             double dy = spine[k][1] - spine[k + 1][1];
             double length = Math.max(0.01, Math.hypot(dx, dy));
             if (k == 0) {
-                to(path, spine[0][0] + dx / length * lead, spine[0][1] + dy / length * lead);
+                FlatShapes.to(path, spine[0][0] + dx / length * lead, spine[0][1] + dy / length * lead);
             }
             double acrossX = -dy / length * width * (last - k) / last;
             double acrossY = dx / length * width * (last - k) / last;
-            to(path, spine[k][0] + acrossX, spine[k][1] + acrossY);
+            FlatShapes.to(path, spine[k][0] + acrossX, spine[k][1] + acrossY);
             far[k] = new double[] {spine[k][0] - acrossX, spine[k][1] - acrossY};
         }
-        to(path, spine[last][0], spine[last][1]);
+        FlatShapes.to(path, spine[last][0], spine[last][1]);
         for (int k = last - 1; k >= 0; k--) {
-            to(path, far[k][0], far[k][1]);
+            FlatShapes.to(path, far[k][0], far[k][1]);
         }
         path.closePath();
         return path;
@@ -421,7 +409,7 @@ final class CalderaArt {
         for (int k = 0; k < 7; k++) {
             double angle = turn + k * EnemyEffects.TAU / 7;
             double out = r * (0.8 + 0.25 * Math.sin(k * 2.2 + turn));
-            to(path, x + Math.cos(angle) * out, y + Math.sin(angle) * out * 0.6);
+            FlatShapes.to(path, x + Math.cos(angle) * out, y + Math.sin(angle) * out * 0.6);
         }
         path.closePath();
         return path;
@@ -445,9 +433,9 @@ final class CalderaArt {
             double py = outline[k][1] * r * tip;
             double sx = at[0] + px * cos - py * sin;
             double sy = at[1] + px * sin + py * cos;
-            to(whole, sx, sy);
+            FlatShapes.to(whole, sx, sy);
             if (k < 3) {
-                to(lit, sx, sy);
+                FlatShapes.to(lit, sx, sy);
             }
         }
         whole.closePath();

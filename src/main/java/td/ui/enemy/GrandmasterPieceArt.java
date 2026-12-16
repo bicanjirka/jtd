@@ -55,21 +55,21 @@ final class GrandmasterPieceArt {
 
     private static void knight(Graphics2D g2, GrandmasterPieceDraw draw, double over, double alpha, double grown) {
         stand(g2, draw, over, grown, () -> {
-            part(g2, KNIGHT, GrandmasterArt.IVORY, alpha);
-            part(g2, KNIGHT_MANE, BeingPainter.mix(GrandmasterArt.IVORY, GrandmasterArt.PLUM, 0.45), alpha);
+            part(g2, KNIGHT, GrandmasterBeing.IVORY, alpha);
+            part(g2, KNIGHT_MANE, BeingPainter.mix(GrandmasterBeing.IVORY, GrandmasterBeing.PLUM, 0.45), alpha);
         });
     }
 
     private static void king(Graphics2D g2, GrandmasterPieceDraw draw) {
         double alpha = 1 - Easing.inOut(4.2, 4.9, draw.share());
         stand(g2, draw, toppled(draw.share()), 1, () -> {
-            part(g2, ROBE, GrandmasterArt.PLUM, alpha);
-            part(g2, FOOT, GrandmasterArt.IVORY, alpha);
-            part(g2, COLLAR, GrandmasterArt.IVORY, alpha);
-            part(g2, HELM, GrandmasterArt.IVORY, alpha);
-            part(g2, VISOR, GrandmasterArt.PLUM, alpha);
+            part(g2, ROBE, GrandmasterBeing.PLUM, alpha);
+            part(g2, FOOT, GrandmasterBeing.IVORY, alpha);
+            part(g2, COLLAR, GrandmasterBeing.IVORY, alpha);
+            part(g2, HELM, GrandmasterBeing.IVORY, alpha);
+            part(g2, VISOR, GrandmasterBeing.PLUM, alpha);
             part(g2, CROWN, GrandmasterArt.light(false), alpha);
-            part(g2, SHADE, GrandmasterArt.PLUM, 0.4 * alpha);
+            part(g2, SHADE, GrandmasterBeing.PLUM, 0.4 * alpha);
         });
     }
 
@@ -103,7 +103,7 @@ final class GrandmasterPieceArt {
         Color color = switch (plates.against()) {
             case PHYSICAL -> GrandmasterArt.tincture(true);
             case MAGIC -> GrandmasterArt.tincture(false);
-            case ALL -> GrandmasterArt.IVORY;
+            case ALL -> GrandmasterBeing.IVORY;
         };
         // One that keeps out either kind stands lower: it is no answer to what hurt the order.
         int rows = plates.against() == GrandmasterPlatesDraw.Against.ALL ? 1 : ROWS;

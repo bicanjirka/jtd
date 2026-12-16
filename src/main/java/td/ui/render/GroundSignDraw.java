@@ -8,11 +8,8 @@ import td.path.ArcLengthPath;
  */
 public sealed interface GroundSignDraw {
 
-    /** A hairline crack along {@code course}, which zigzags through a point every {@link #STEP_CELLS} of a cell. */
+    /** A hairline crack that zigzags along {@code course}, where a torn one will. */
     record Seam(ArcLengthPath course, float cell) implements GroundSignDraw {
-
-        /** How far apart the points of a seam are, in cells: a torn one goes through the same ones. */
-        public static final float STEP_CELLS = 0.25f;
     }
 
     /** A pale star burnt into the ground round ({@code x}, {@code y}), its rays {@code reach} long at most. */

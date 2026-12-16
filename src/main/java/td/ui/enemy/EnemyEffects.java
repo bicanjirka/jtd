@@ -1,5 +1,6 @@
 package td.ui.enemy;
 
+import td.ui.paint.ColorAlpha;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -18,7 +19,7 @@ final class EnemyEffects {
     }
 
     static Color faded(Color color, double alpha) {
-        return new Color(color.getRed(), color.getGreen(), color.getBlue(), (int) Math.round(Math.clamp(alpha, 0.0, 1.0) * 255));
+        return ColorAlpha.faded(color, alpha);
     }
 
     static float toScreen(float boardPixels) {

@@ -25,10 +25,14 @@ light has to come back.
   and the last tick: another level's starts in its mood at once, and so does a game begun again.
 - **The dark is laid into the ground's kept picture**, whose key the mood joins, so a board at rest in any darkness costs
   what a lit one does. A sweep lays the new mood's picture once and shows it inside a widening circle: only the circle's
-  soft edge is blended. `SceneLight` stays the level's: it keys every kept picture of a tower and an enemy.
+  soft edge is blended. The picture is laid over some paints, the old one shown until it is whole; the circle then starts from
+  nothing and runs out in the time the sweep has left. What lies on the ground as long as its tower stands, its shadow and its field, is laid over the dark
+  in both pictures, since blending the fields of a full board costs a frame as much as the dark would. `SceneLight` stays the level's: it keys every kept picture of a tower and an enemy.
 
 ## Consequences
-- A change of mood lays the ground once, and holds two pictures of it from then on.
+- A change of mood lays the ground once, and holds a picture of each of the last few moods from then on, so one that comes
+  back costs nothing. A mood new to the ground shows a few paints late, one without a sweep too. How a mood tears the ground is worked
+  out the first time it comes, and kept while the ground keeps its layout.
 - The game at any speed sweeps alike, and a paused one finishes its sweep.
 
 ## Rejected

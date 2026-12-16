@@ -5,7 +5,7 @@ import td.path.ArcLengthPath;
 /**
  * The seam the Monolith tears along its course: lit cell by cell behind it, a hairline ahead.
  *
- * @param course  what it walks, its seam drawn through a point every {@link #STEP_CELLS} of a cell
+ * @param course  what it walks, which its seam zigzags along
  * @param cell    a cell, in board pixels
  * @param litFrom how far along the course the lit part begins, in board pixels
  * @param litTo   how far along it ends: the end of the cell it stands on
@@ -16,9 +16,6 @@ import td.path.ArcLengthPath;
  */
 public record MonolithSeamDraw(ArcLengthPath course, float cell, float litFrom, float litTo, float width, float head, float flare,
                                float hair, boolean last, float alpha) implements MonolithBossDraw {
-
-    /** How far apart the points of its seam are, in cells. */
-    public static final float STEP_CELLS = 0.25f;
 
     @Override
     public DrawHeight drawHeight() {

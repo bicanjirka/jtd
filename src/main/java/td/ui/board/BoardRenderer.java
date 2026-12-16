@@ -53,6 +53,7 @@ public final class BoardRenderer {
     private final Supplier<CellHighlight> highlight;
     private final Supplier<List<HexHold>> towerlessHexes;
     private final IntSupplier roundsSent;
+    private final EnemyStatText.LiveCache enemySheetCache = new EnemyStatText.LiveCache();
     private final TowerSheetCache sheetCache = new TowerSheetCache();
     private final BoardLightClock lightClock = new BoardLightClock();
     private final BoardDarkClock darkClock = new BoardDarkClock();
@@ -145,7 +146,7 @@ public final class BoardRenderer {
         LaneFrameBuilder.Lanes lanes = this.lanes.build(level, enemies, this.roundsSent.getAsInt(), gameTime, interpolationAlpha, animationSeconds);
 
         Optional<InfoSheet> enemySheet = inspection
-                .map(found -> EnemyStatText.live(found, new StatWording(board.scale())));
+                .map(found -> this.enemySheetCache.live(found, new StatWording(board.scale())));
 
         Optional<TowerSheet> towerSheet = selection.among(towers)
                 .map(tower -> new TowerSheet(tower.getX(), tower.getY(), TowerSheetText.status(TowerSheetText.liveInspection(tower),

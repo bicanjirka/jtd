@@ -58,7 +58,7 @@ final class BossArt {
             case UntouchableBossDraw untouchable -> UntouchableArt.paintOf(g2, untouchable, scale, light);
             case PilgrimageBossDraw pilgrimage -> PilgrimageArt.paintOf(g2, pilgrimage, scale);
             case VigilBossDraw vigil -> VigilArt.paintOf(g2, vigil, scale);
-            case GrandmasterBossDraw grandmaster -> GrandmasterArt.paintOf(g2, grandmaster);
+            case GrandmasterBossDraw grandmaster -> GrandmasterArt.paintOf(g2, grandmaster, scale);
             case RegrowthBossDraw regrowth -> RegrowthArt.paintOf(g2, regrowth, scale);
             case LastLapBossDraw lastLap -> LastLapArt.paintOf(g2, lastLap, scale, light);
             case HauntingBossDraw haunting -> HauntingArt.paintOf(g2, haunting, scale);

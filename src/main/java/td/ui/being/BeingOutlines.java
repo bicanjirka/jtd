@@ -4,6 +4,7 @@ import java.awt.Shape;
 import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
+import java.awt.geom.PathIterator;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -11,7 +12,8 @@ import java.util.List;
 
 /**
  * The outlines of a being's masses on the screen, in board pixels round its ground centre: a ball's lumpy round, a
- * limb's rounded hull, a plate's or a wing's oval. Each is a smoothed ring of points, all wound one way.
+ * limb's rounded hull, a plate's or a wing's oval. Each is a smoothed ring of points, wound one way but for the few
+ * {@link #runsOneWay} names.
  */
 final class BeingOutlines {
 
@@ -34,6 +36,35 @@ final class BeingOutlines {
             case BeingPart.Facet facet -> facetOutline(facet, radius);
             case BeingPart.Halo _, BeingPart.Mark _ -> null;
         };
+    }
+
+    /** Whether {@code outline}, the one of {@code part}, runs the way round most do, all along it. */
+    static boolean runsOneWay(BeingPart part, Shape outline) {
+        return switch (part) {
+            // Cut out of its ball, what a bite leaves runs the other way.
+            case BeingPart.Ball ball -> ball.bite().isEmpty();
+            // Seen nearly edge-on, a facet may cross itself.
+            case BeingPart.Facet _ -> !turnsBothWays(outline);
+            case BeingPart.Limb _, BeingPart.Plate _, BeingPart.Veil _, BeingPart.Halo _, BeingPart.Mark _ -> true;
+        };
+    }
+
+    private static boolean turnsBothWays(Shape polygon) {
+        List<double[]> corners = new ArrayList<>();
+        for (PathIterator path = polygon.getPathIterator(null); !path.isDone(); path.next()) {
+            double[] corner = new double[6];
+            if (path.currentSegment(corner) != PathIterator.SEG_CLOSE) {
+                corners.add(corner);
+            }
+        }
+        boolean left = false;
+        boolean right = false;
+        for (int i = 0; i < corners.size(); i++) {
+            double turn = turn(corners.get(i), corners.get((i + 1) % corners.size()), corners.get((i + 2) % corners.size()));
+            left |= turn < 0;
+            right |= turn > 0;
+        }
+        return left && right;
     }
 
     private static Shape ballOutline(BeingPart.Ball ball, double radius, double facing, long seed) {

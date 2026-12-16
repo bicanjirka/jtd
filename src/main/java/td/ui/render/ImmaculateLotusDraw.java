@@ -39,6 +39,11 @@ public record ImmaculateLotusDraw(float x, float y, List<Petal> petals, float al
         }
     }
 
+    /** The half before it, of the same petals. */
+    public ImmaculateLotusDraw front() {
+        return new ImmaculateLotusDraw(this.x, this.y, this.petals, this.alpha, false);
+    }
+
     @Override
     public boolean floatsBefore() {
         return !this.behind;

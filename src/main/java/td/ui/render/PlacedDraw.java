@@ -2,7 +2,7 @@ package td.ui.render;
 
 
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -16,10 +16,9 @@ public record PlacedDraw(DrawHeight height, float foot, BoardDraw draw) {
      * nearer, with all that is laid on it, and too little to bring it before one that stands visibly nearer.
      */
     private static final float FOOTING_SHARE = 0.03f;
-    private static final Comparator<PlacedDraw> ORDER = (a, b) -> {
-        int byHeight = a.height.compareTo(b.height);
-        return byHeight != 0 ? byHeight : Float.compare(a.foot, b.foot);
-    };
+    /** The low bits of a draw's number hold its place in the list. */
+    private static final int PLACE_BITS = 28;
+    private static final long PLACE_MASK = (1L << PLACE_BITS) - 1;
 
     public static PlacedDraw of(BoardDraw draw, float foot) {
         DrawHeight height = DrawHeight.of(draw);
@@ -31,13 +30,28 @@ public record PlacedDraw(DrawHeight height, float foot, BoardDraw draw) {
         return foot + FOOTING_SHARE * size;
     }
 
-    /** {@code placed} in paint order; a stable sort, so ties keep the order they were built in. */
+    /**
+     * {@code placed} in paint order, ties in the order they were built in. Sorted as plain numbers, each the draw's
+     * height, its foot and its place in the list: a frame holds too many draws to compare them as objects.
+     */
     public static List<BoardDraw> inOrder(List<PlacedDraw> placed) {
-        placed.sort(ORDER);
-        List<BoardDraw> draws = new ArrayList<>(placed.size());
-        for (PlacedDraw draw : placed) {
-            draws.add(draw.draw);
+        long[] order = new long[placed.size()];
+        for (int i = 0; i < order.length; i++) {
+            order[i] = placed.get(i).rank() << PLACE_BITS | i;
+        }
+        Arrays.sort(order);
+        List<BoardDraw> draws = new ArrayList<>(order.length);
+        for (long number : order) {
+            draws.add(placed.get((int) (number & PLACE_MASK)).draw);
         }
         return draws;
+    }
+
+    /** Its height, then its foot: a number that grows as {@link Float#compare} orders feet. */
+    private long rank() {
+        int bits = Float.floatToIntBits(this.foot);
+        // A negative float's bits grow as it falls, so they are turned round and put below the positive ones.
+        int ordered = bits < 0 ? ~bits : bits ^ Integer.MIN_VALUE;
+        return (long) this.height.ordinal() << Integer.SIZE | Integer.toUnsignedLong(ordered);
     }
 }

@@ -1,7 +1,5 @@
 package td.ui.render;
 
-import td.board.BoardGeometry;
-
 import java.util.List;
 
 /**
@@ -9,7 +7,7 @@ import java.util.List;
  *
  * @param clock how far round the first foot's squares a hand of light has come, 0 to 1
  */
-public record GrandmasterFieldDraw(BoardGeometry board, List<Foot> feet, Ledger ledger, float clock, float alpha) implements GrandmasterBossDraw {
+public record GrandmasterFieldDraw(List<Foot> feet, Ledger ledger, float clock, float alpha) implements GrandmasterBossDraw {
 
     public GrandmasterFieldDraw {
         feet = List.copyOf(feet);

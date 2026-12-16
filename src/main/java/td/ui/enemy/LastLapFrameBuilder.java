@@ -39,7 +39,7 @@ final class LastLapFrameBuilder implements BossBody {
     private static final double NECK = 0.95;
     private static final double TRAILS = 0.4;
     private static final int ECHOES = 2;
-    private static final double ECHO_TICKS = 2.5;
+    private static final double ECHO_TICKS = MomentLength.BEAT.ticks() / 4.0;
     private static final double NEAR_CELLS = 3;
     private static final int BURST_TICKS = MomentLength.LONG.ticks();
     private static final float BURST_CELLS = 1.8f;

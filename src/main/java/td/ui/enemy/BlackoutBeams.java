@@ -21,13 +21,12 @@ import java.util.Optional;
  */
 final class BlackoutBeams {
 
-    private static final int FOREVER = 1 << 20;
     private static final double SLOW = 0.42;
     private static final double FAST = 1.9;
     private static final float REACH_CELLS = 9f;
     private static final int OPENS_TICKS = MomentLength.BEAT.ticks();
     private static final int SPUTTERS_TICKS = MomentLength.LONG.ticks();
-    private static final int LAST_TICKS = 36;
+    private static final int LAST_TICKS = 3 * MomentLength.SLOW.ticks() / 2;
 
     private BlackoutBeams() {
     }
@@ -54,7 +53,7 @@ final class BlackoutBeams {
         if (cast.isPresent()) {
             return 1f - (float) Easing.inOut(cast.get().fill());
         }
-        Optional<CastEnd> ended = fight.mob().moments().casting().endedWithin(fight.gameTime(), FOREVER);
+        Optional<CastEnd> ended = fight.mob().moments().casting().endedWithin(fight.gameTime(), BossFight.ANY_TIME);
         if (ended.isEmpty()) {
             return 1f;
         }

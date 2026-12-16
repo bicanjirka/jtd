@@ -170,10 +170,11 @@ A builder and the painter of what it describes sit in one package and meet only 
   its life in the frame build: awake by the wave clock, drained, lit.
 - **Kept pictures.** What is drawn alike again and again is drawn once into an image and placed whole: beings and the
   effects' motifs per pose, tone and light (`BeingStamps`), shared small pictures and symbols (`Stamps`), still ground
-  patches (`KeptPatches`), and the floor with the settled towers' shadows laid on it (`GroundPainter`,
-  `GroundShadowLayer`): a settled tower's shadow travels as one of the frame's `shadows`, and the ground is laid anew
-  only where a shadow came or went, or whole when the ground changes; a tower landing or rising casts its shadow live,
-  with its ground draw. A maze's walls and the marks of the level's sign lie in the same picture: the frame's `plan`
+  patches (`KeptPatches`), and the floor with the settled towers' shadows and the Obelisks' fields laid on it
+  (`GroundPainter`, `GroundCoverLayer`): a settled tower's shadow travels as one of the frame's `shadows`, a field as
+  one of its `zones`, and the ground is laid anew only where one came, went or changed, or whole when the ground changes; a tower landing or rising casts its shadow live,
+  with its ground draw. The moods a fight puts the ground in lately are a picture each (`GroundMoods`); one that comes is
+  laid over a few paints, outside the allowance, while the ground shows the one before. A maze's walls and the marks of the level's sign lie in the same picture: the frame's `plan`
   holds the walls' plan, worked out from the lanes, what the sign (`GroundSign`, the level's ground declares it) lays
   after the rounds sent, and the cracks in the walls that may still fall, whose light is painted live. A picture is keyed by what it
   shows, never by how strongly it shows: a fade is the composite's. What a painter keeps is its own: `Java2DFrameRenderer` owns one `KeptPictures`,

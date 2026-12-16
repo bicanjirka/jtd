@@ -9,6 +9,7 @@ import td.enemy.MobSignals;
 import td.path.PathPose;
 import td.path.Vec2;
 import td.ui.paint.Easing;
+import td.ui.paint.LampColors;
 import td.ui.paint.MomentLength;
 import td.ui.render.BlackoutBossDraw;
 import td.ui.render.BlackoutPulseDraw;
@@ -98,7 +99,7 @@ final class SignalLaneFrameBuilder {
         for (Front front : fronts) {
             float passing = front.lights(marker.x(), marker.y(), this.cell());
             if (passing > LEAST_FLARE) {
-                return marker.flaring(BlackoutBossDraw.colorOf(front.lamp()), marker.size() * FLARE_SIZE, Math.min(1f, passing * 1.5f));
+                return marker.flaring(LampColors.of(front.lamp()), marker.size() * FLARE_SIZE, Math.min(1f, passing * 1.5f));
             }
         }
         return marker.withStrength(marker.strength() * (1f - out));

@@ -111,9 +111,10 @@ final class WaveScriptGrammar {
 
     /** What an item says before the token it spawns or the bracket it opens; it stops there or at the end. */
     private static Parsed<Words> words(Cursor at, Defaults defaults) throws ScriptFault {
-        Parsed<Optional<Integer>> repeat = count(at);
-        at.refuse(repeat.value().filter(times -> times > WaveScript.MAX_REPEAT)
-                .map(times -> "Repeat count " + times + " is more than the most a slot may repeat, "
+        Parsed<Optional<String>> count = count(at);
+        Parsed<Optional<Integer>> repeat = new Parsed<>(count.value().flatMap(NumberedWord::numberOf), count.rest());
+        at.refuse(count.value().filter(_ -> repeat.value().filter(times -> times <= WaveScript.MAX_REPEAT).isEmpty())
+                .map(digits -> "Repeat count " + digits + " is more than the most a slot may repeat, "
                         + WaveScript.MAX_REPEAT));
         Parsed<Optional<RankKeyword.Written>> rank = rank(repeat.rest());
         repeat.rest().refuse(rank.value().flatMap(WaveScriptGrammar::numberProblem));
@@ -121,7 +122,7 @@ final class WaveScriptGrammar {
         afterRank.refuse(rank.value().filter(_ -> isRank(afterRank))
                 .map(_ -> "Rank token '" + afterRank.peek() + "' follows another rank token with no id between them"));
         Parsed<Optional<ShapeKeyword>> shape = shape(afterRank);
-        Parsed<Optional<Integer>> memberCount = shape.value().map(_ -> count(shape.rest()))
+        Parsed<Optional<String>> memberCount = shape.value().map(_ -> count(shape.rest()))
                 .orElseGet(() -> Parsed.nothing(shape.rest()));
         Cursor afterShape = memberCount.rest();
         afterShape.refuse(shape.value().filter(_ -> isRank(afterShape))
@@ -137,19 +138,19 @@ final class WaveScriptGrammar {
                     + " bracket, after the rank and spawn type");
         }
         return new Parsed<>(new Words(repeat.value(), rank.value().map(written -> written.keyword().rank()),
-                rank.value().flatMap(RankKeyword.Written::number).map(BossPower::new),
+                rank.value().flatMap(written -> written.word().number()).map(BossPower::new),
                 shape.value().map(keyword -> new ShapeWords(keyword, memberCount.value())), affixes.value()), target);
     }
 
     /** What is wrong with the number written on a rank word, if anything: only a Boss takes one, its power. */
     private static Optional<String> numberProblem(RankKeyword.Written written) {
         String token = written.keyword().token();
-        return written.digits().flatMap(digits -> {
+        return written.word().digits().flatMap(digits -> {
             if (written.keyword().rank() != Rank.BOSS) {
                 return Optional.of("Rank token '" + token + digits + "' takes no number: only 'boss' does, for its"
                         + " power, e.g. 'boss140 walker'");
             }
-            return written.number().filter(BossPower::allows).isPresent() ? Optional.empty()
+            return written.word().number().filter(BossPower::allows).isPresent() ? Optional.empty()
                     : Optional.of("Boss power " + digits + " is not from " + BossPower.LEAST + " to " + BossPower.MOST
                             + "; 'boss' alone is " + BossPower.standard().percent());
         });
@@ -205,7 +206,7 @@ final class WaveScriptGrammar {
             throw at.fail("Spacing token '" + token + "' times the whole wave, so it is the script's first word, e.g. '"
                     + token + " 3 walker'");
         }
-        if (asCount(token).isPresent()) {
+        if (WaveScript.isCountToken(token)) {
             throw at.fail("A count goes first in its slot, to repeat it, or right after a spawn type, for its members:"
                     + " e.g. '2 elite swarm 4 walker'");
         }
@@ -304,20 +305,9 @@ final class WaveScriptGrammar {
         return at.optional(ShapeKeyword::of);
     }
 
-    private static Parsed<Optional<Integer>> count(Cursor at) {
-        return at.optional(WaveScriptGrammar::asCount);
-    }
-
-    private static Optional<Integer> asCount(String token) {
-        if (!WaveScript.isCountToken(token)) {
-            return Optional.empty();
-        }
-        try {
-            return Optional.of(Integer.parseInt(token));
-        } catch (NumberFormatException ex) {
-            // Too many digits for an int: as a count it is over any limit.
-            return Optional.of(Integer.MAX_VALUE);
-        }
+    /** The digits of a count, as written. */
+    private static Parsed<Optional<String>> count(Cursor at) {
+        return at.optional(token -> Optional.of(token).filter(WaveScript::isCountToken));
     }
 
     private static boolean isRank(Cursor at) {
@@ -462,8 +452,8 @@ final class WaveScriptGrammar {
         }
     }
 
-    /** A spawn-type keyword and the member count written after it, if any. */
-    private record ShapeWords(ShapeKeyword keyword, Optional<Integer> members) {
+    /** A spawn-type keyword and the digits of the member count written after it, if any. */
+    private record ShapeWords(ShapeKeyword keyword, Optional<String> members) {
 
         boolean awaitsMembers() {
             return this.keyword.takesMemberCount() && this.members.isEmpty();
@@ -476,14 +466,18 @@ final class WaveScriptGrammar {
                 return this.members.map(_ -> "Spawn type '" + token + "' has a fixed member count and cannot take"
                         + " one; to repeat it, put the count before the keyword, e.g. '3 " + token + " walker'");
             }
-            return this.members.isEmpty()
-                    ? Optional.of("Spawn type '" + token + "' needs a member count, e.g. '" + token + " 3 walker'")
-                    : Optional.empty();
+            if (this.members.isEmpty()) {
+                return Optional.of("Spawn type '" + token + "' needs a member count, e.g. '" + token + " 3 walker'");
+            }
+            return this.members.filter(digits -> NumberedWord.numberOf(digits)
+                            .filter(count -> count >= 1 && count <= SpawnShape.MAX_MEMBERS).isEmpty())
+                    .map(digits -> "Spawn type '" + token + "' takes from 1 to " + SpawnShape.MAX_MEMBERS + " members, not "
+                            + digits);
         }
 
         /** The shape, once {@link #countProblem} has found nothing; a fixed-count shape is built from one member. */
         SpawnShape shape() {
-            return this.keyword.shape(this.members.orElse(1));
+            return this.keyword.shape(this.members.flatMap(NumberedWord::numberOf).orElse(1));
         }
     }
 

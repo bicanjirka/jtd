@@ -52,13 +52,13 @@ public final class Java2DFrameRenderer {
 
     private final PaintClock clock;
     private final KeptPictures pictures = new KeptPictures();
-    private final GroundPainter groundPainter = new GroundPainter();
     private final EnemyPainter enemies = new EnemyPainter();
     private final GroundMarkPainter groundMarks = new GroundMarkPainter();
     private final ProjectilePainter projectiles = new ProjectilePainter();
     private final TowerEffectPainter towerEffects = new TowerEffectPainter(this.projectiles);
     private final TowerGroundPainter towerGround = new TowerGroundPainter();
     private final ZonePainter zones = new ZonePainter(new KeptPatches());
+    private final GroundPainter groundPainter = new GroundPainter(this.zones);
     private SceneLight light = SceneLight.none();
     /** Empty until the first frame, so that frame's light is made whatever it is. */
     private Optional<BoardLight> lightFor = Optional.empty();
@@ -96,7 +96,7 @@ public final class Java2DFrameRenderer {
         this.clock.enter(BoardStage.GROUND);
         this.light = this.lightOf(frame.ground().light());
         this.groundPainter.paint(g2, GroundPainter.Layout.of(frame.ground(), frame.scale(), frame.maxX(), frame.maxY())
-                .withWalls(frame.plan().walls()).withSigns(frame.plan().signs()), frame.shadows(), frame.dark(), this.light);
+                .withWalls(frame.plan().walls()).withSigns(frame.plan().signs()), GroundCover.of(frame), frame.dark(), this.light);
         frame.plan().cracks().forEach(crack -> CrackPainter.paint(g2, crack, frame.scale()));
         frame.cellGrid().ifPresent(grid -> this.groundMarks.paintCellGrid(g2, grid, frame));
         this.clock.leave();
@@ -110,7 +110,10 @@ public final class Java2DFrameRenderer {
 
         this.clock.enter(BoardStage.ZONE_PATCHES);
         for (ZonePatchDraw patch : frame.zones()) {
-            this.zones.paintPatch(g2, patch, frame.scale());
+            // One that lasts lies in the ground's picture.
+            if (!patch.look().lasts()) {
+                this.zones.paintPatch(g2, patch, frame.scale());
+            }
         }
         this.clock.leave();
 

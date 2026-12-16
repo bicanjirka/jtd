@@ -99,12 +99,12 @@ final class WallFrameBuilder {
 
     /** How near to falling each wall some enemy now threatens is, 0 to 1: the wall nearest one whose fall brings one down, by a share of its own, and all the way once it is thrown at; a charge glows in its charger's own light. */
     private static Map<Shortcut, Float> charges(LoadedLevel level, EnemyMob[] enemies) {
-        Map<Shortcut, Float> charged = new HashMap<>();
+        Map<Shortcut, Float> charged = Map.of();
         for (EnemyMob enemy : enemies) {
             DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
             Optional<MobWallBreak> breaks = mob.appearance().mechanic(MobWallBreak.class);
             if (breaks.isPresent() && breaks.get().broke().isEmpty() && breaks.get().aimed().isPresent()) {
-                charge(charged, breaks.get().aimed().get(), 1f);
+                charged = charge(charged, breaks.get().aimed().get(), 1f);
             }
             if (mob.isDead()) {
                 continue;
@@ -112,16 +112,19 @@ final class WallFrameBuilder {
             if (breaks.isPresent()) {
                 Optional<Shortcut> nearest = NearestWallBreakRule.wallOf(mob, level);
                 if (nearest.isPresent()) {
-                    charge(charged, nearest.get(), NEAREST_CHARGED);
+                    charged = charge(charged, nearest.get(), NEAREST_CHARGED);
                 }
             }
         }
         return charged;
     }
 
-    private static void charge(Map<Shortcut, Float> charged, Shortcut wall, float share) {
-        Float before = charged.get(wall);
-        charged.put(wall, before == null ? share : Math.max(before, share));
+    /** {@code charged} with {@code wall} as near to falling as {@code share} at the least; a map is made for the first one only. */
+    private static Map<Shortcut, Float> charge(Map<Shortcut, Float> charged, Shortcut wall, float share) {
+        Map<Shortcut, Float> into = charged.isEmpty() ? new HashMap<>() : charged;
+        Float before = into.get(wall);
+        into.put(wall, before == null ? share : Math.max(before, share));
+        return into;
     }
 
     /** What of {@code level}'s walls lies in the ground's kept picture; none where its lanes have no walls. */

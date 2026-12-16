@@ -38,6 +38,9 @@ final class PilgrimageArt {
     private static final Color GOLD = PilgrimageBeing.BELL;
     private static final Color ROAD = new Color(0xB5622E);
     private static final Color LANTERN = new Color(0xFF9E45);
+    /** How far a lantern's pool on the ground reaches, as a share of its light, and how flat it lies. */
+    private static final double POOL_WIDE = 1.2;
+    private static final double POOL_FLAT = 0.625;
     private static final int TOLL_RINGS = 3;
     /** Spreads what it steps evenly between 0 and 1. */
     private static final double EVEN_STEP = 0.618;
@@ -81,27 +84,13 @@ final class PilgrimageArt {
             if (!draw.onGround()) {
                 PilgrimageTrainArt.diamond(shapes, light.x() + light.size(), light.y() - light.size() * CARRIED_UP, light.size() * 0.3);
             } else if (light.streakX() == light.x() && light.streakY() == light.y()) {
-                pool(shapes, light);
+                shapes.append(FlatShapes.polygon(FlatShapes.hexagon(light.x(), light.y(), light.size() * POOL_WIDE, 0, POOL_FLAT)), false);
             } else {
                 shapes.append(FlatShapes.sliver(light.x(), light.y(), light.streakX(), light.streakY(), light.size() * 0.6), false);
             }
         }
         g2.setColor(EnemyEffects.faded(draw.onGround() ? WARM : PALE, draw.onGround() ? 0.3 : 1));
         g2.fill(shapes);
-    }
-
-    private static void pool(Path2D.Double shapes, Light light) {
-        for (int i = 0; i < 6; i++) {
-            double a = EnemyEffects.TAU * i / 6;
-            double x = light.x() + Math.cos(a) * light.size() * 1.2;
-            double y = light.y() + Math.sin(a) * light.size() * 0.75;
-            if (i == 0) {
-                shapes.moveTo(x, y);
-            } else {
-                shapes.lineTo(x, y);
-            }
-        }
-        shapes.closePath();
     }
 
     /** Rings of light run along the road, the first the widest. */
@@ -128,11 +117,7 @@ final class PilgrimageArt {
         }
         Path2D.Double road = new Path2D.Double();
         for (Vec2 at : draw.course()) {
-            if (road.getCurrentPoint() == null) {
-                road.moveTo(at.x(), at.y());
-            } else {
-                road.lineTo(at.x(), at.y());
-            }
+            FlatShapes.to(road, at.x(), at.y());
         }
         Stroke stroke = g2.getStroke();
         g2.setStroke(new BasicStroke(draw.width(), BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));

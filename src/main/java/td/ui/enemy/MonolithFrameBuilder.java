@@ -49,7 +49,6 @@ final class MonolithFrameBuilder implements BossBody, BossRemains {
     private static final float TAKEN_CELLS = 3f;
     /** By phase, in cells: how wide the lit part of its seam is torn. */
     private static final float[] SEAM_WIDTHS = {0.08f, 0.16f, 0.26f};
-    private static final int FOREVER = 1 << 20;
     /** After it is taken: how long its seam takes to go out, and when, as the rift shuts, its stones are dragged on. */
     private static final int UNBURN_TICKS = MomentLength.SLOW.ticks();
     private static final int DRAGGED_AFTER_TICKS = FALL_TICKS * 9 / 10;
@@ -93,7 +92,7 @@ final class MonolithFrameBuilder implements BossBody, BossRemains {
      */
     @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
-        float since = fight.since(Moment.DEATH, FOREVER);
+        float since = fight.since(Moment.DEATH, BossFight.ANY_TIME);
         DefinedEnemyMob mob = fight.mob();
         Optional<ArcLengthPath> course = mob.appearance().course();
         if (since < 0f || course.isEmpty()) {

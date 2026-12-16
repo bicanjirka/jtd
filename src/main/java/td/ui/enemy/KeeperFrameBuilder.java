@@ -24,6 +24,7 @@ import td.ui.render.TurnedBodyDraw;
 import td.ui.render.WindDialDraw;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -92,8 +93,7 @@ final class KeeperFrameBuilder implements BossBody {
     @Override
     public int wears(DefinedEnemyMob mob) {
         KeeperPoses poses = KeeperPoses.of(mob);
-        float wind = windShare(mob);
-        return wind >= 0f && wind < LANDS ? new KeeperPoses(poses.glass(), poses.fallen(), false).number() : poses.number();
+        return Stance.of(mob).isAfield() ? new KeeperPoses(poses.glass(), poses.fallen(), false).number() : poses.number();
     }
 
     /**
@@ -101,52 +101,82 @@ final class KeeperFrameBuilder implements BossBody {
      * stand; none outside that.
      */
     static Optional<Vec2> flight(DefinedEnemyMob mob, float x, float y) {
-        float wind = windShare(mob);
-        MobStand.Stand.Standing standing = standing(mob);
-        if (wind < 0f || wind >= LANDS || standing == null) {
+        Stance stance = Stance.of(mob);
+        if (!stance.isAfield()) {
             return Optional.empty();
         }
-        Vec2 from = mob.appearance().stoodBack(woundLeft(standing.wound().orElse(0), wind));
+        Vec2 from = mob.appearance().stoodBack(stance.woundLeft());
         return Optional.of(new Vec2(from.x() - x, from.y() - y));
     }
 
-    /** Whether it is winding itself forward to its stand, and the pane has yet to close round it. */
-    static boolean isWinding(DefinedEnemyMob keeper) {
-        float wind = windShare(keeper);
-        return wind >= 0f && wind < CLOSED;
-    }
-
     /**
-     * How far through the far turn at its stand it is, which first shows it winding itself forward, 0 to 1; negative
-     * outside that turn.
+     * How the Keeper stands in one frame.
+     *
+     * @param stands whether it has come to its stand
+     * @param wound  how far along its lane it wound itself forward to it
+     * @param wind   how far through the far turn at its stand it is, which first shows it winding itself forward, 0 to
+     *               1; negative outside that turn
      */
-    private static float windShare(DefinedEnemyMob keeper) {
-        MobStand.Stand.Standing standing = standing(keeper);
-        if (standing == null || standing.wound().isEmpty()) {
-            return -1f;
-        }
-        Optional<AbilityCast> cast = keeper.moments().lastAbilityCast();
-        if (cast.isEmpty() || cast.get().family() != CastFamily.REWIND || cast.get().tick() != standing.since()) {
-            return -1f;
-        }
-        Optional<Float> still = keeper.appearance().phase().stillFor(cast.get().tick());
-        return still.isEmpty() || still.get() >= 1f ? -1f : still.get();
-    }
+    private record Stance(boolean stands, double wound, float wind) {
 
-    /** How far back along its lane from where it stands it is drawn {@code wind} of the way through, of {@code wound}. */
-    private static double woundLeft(double wound, float wind) {
-        return wind < RUNS ? wound : wound * (1 - Easing.inOut(Math.min(1f, (wind - RUNS) / (LANDS - RUNS))));
+        static Stance of(DefinedEnemyMob keeper) {
+            Optional<MobStand.Stand.Standing> standing = standing(keeper);
+            return standing.isEmpty() ? new Stance(false, 0, -1f)
+                    : new Stance(true, standing.get().wound().orElse(0), windShare(keeper, standing.get()));
+        }
+
+        /** Where it stands in its stand, if it does. */
+        private static Optional<MobStand.Stand.Standing> standing(DefinedEnemyMob keeper) {
+            Optional<MobStand> found = keeper.appearance().mechanic(MobStand.class);
+            if (keeper.isDead() || found.isEmpty()) {
+                return Optional.empty();
+            }
+            return switch (found.get().stand()) {
+                case MobStand.Stand.Standing standing -> Optional.of(standing);
+                case MobStand.Stand.Walking _, MobStand.Stand.Done _ -> Optional.empty();
+            };
+        }
+
+        private static float windShare(DefinedEnemyMob keeper, MobStand.Stand.Standing standing) {
+            Optional<AbilityCast> cast = keeper.moments().lastAbilityCast();
+            if (standing.wound().isEmpty() || cast.isEmpty() || cast.get().family() != CastFamily.REWIND
+                    || cast.get().tick() != standing.since()) {
+                return -1f;
+            }
+            return turning(keeper, cast.get());
+        }
+
+        /** Whether it has yet to land from winding itself forward. */
+        boolean isAfield() {
+            return this.wind >= 0f && this.wind < LANDS;
+        }
+
+        /** Whether it is winding itself forward, and the pane has yet to close round it. */
+        boolean isWinding() {
+            return this.wind >= 0f && this.wind < CLOSED;
+        }
+
+        /** How far back along its lane from where it stands it is drawn. */
+        double woundLeft() {
+            return this.wind < RUNS ? this.wound
+                    : this.wound * (1 - Easing.inOut(Math.min(1f, (this.wind - RUNS) / (LANDS - RUNS))));
+        }
+
+        /** How far the pane has closed round it, 0 to 1. */
+        float closed() {
+            return !this.stands ? 0f : this.wind < 0f ? 1f : Math.clamp((this.wind - LANDS) / (CLOSED - LANDS), 0f, 1f);
+        }
     }
 
     /** The glass over it through the far turn: gathering as the board slides in, hanging full, then tipping. */
     @Override
     public List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
         List<BossDraw> before = new ArrayList<>(1);
-        float wind = windShare(fight.mob());
-        float closed = wind < 0f ? 1f : Math.clamp((wind - LANDS) / (CLOSED - LANDS), 0f, 1f);
-        if (standing(fight.mob()) != null && closed > 0f) {
+        Stance stance = Stance.of(fight.mob());
+        float wind = stance.wind();
+        if (stance.closed() > 0f) {
             before.add(new StasisPaneDraw(at.x(), footY + 0.2f * at.hull(), footY - PANE_TALL * (footY - at.middle()),
-                    PANE_REACH * at.hull(), (float) Easing.out(closed), at.signAlpha()));
+                    PANE_REACH * at.hull(), (float) Easing.out(stance.closed()), at.signAlpha()));
         }
         if (wind >= 0f && wind < LANDS + FLASH) {
             float shown = Math.min(1f, wind / FLASH) * Math.clamp((LANDS + FLASH - wind) / FLASH, 0f, 1f);
@@ -163,41 +193,30 @@ final class KeeperFrameBuilder implements BossBody {
         return before;
     }
 
-    /** Where it stands in its stand; null while it does not. */
-    private static MobStand.Stand.Standing standing(DefinedEnemyMob keeper) {
-        Optional<MobStand> found = keeper.appearance().mechanic(MobStand.class);
-        if (keeper.isDead() || found.isEmpty()) {
-            return null;
-        }
-        return switch (found.get().stand()) {
-            case MobStand.Stand.Standing standing -> standing;
-            case MobStand.Stand.Walking _, MobStand.Stand.Done _ -> null;
-        };
-    }
-
     @Override
     public List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {
         float glass = glassTurning(fight);
+        Stance stance = Stance.of(fight.mob());
+        List<DefinedEnemyMob> onBoard = fight.mob().appearance().allOnBoard();
         List<BossDraw> under = new ArrayList<>();
         if (glass < 0f) {
-            under.addAll(timeUnder(fight, at, footY));
+            addTime(under, fight, stance, onBoard, at, footY);
         } else if (glass < SLID) {
-            under.addAll(turned(fight, glass / SLID, at));
+            addTurned(under, fight, onBoard, glass / SLID, at);
         } else if (glass >= TIPS) {
-            under.addAll(turnedAbout(fight, (glass - TIPS) / (1f - TIPS), at));
+            addTurnedAbout(under, fight, onBoard, (glass - TIPS) / (1f - TIPS), at);
         }
         BossDraw burst = packCalled(fight, at);
         if (burst != null) {
             under.add(burst);
         }
-        float wind = windShare(fight.mob());
-        if (standing(fight.mob()) != null && wind < CLOSED) {
-            float held = wind < 0f ? 1f : Math.max(0f, (wind - LANDS) / (CLOSED - LANDS));
-            if (held > 0f) {
-                under.add(new TurnedBodyDraw(EnemyFrameBuilder.bodyOf(fight.mob(), fight.into()), List.of(), HELD_VEIL * held * at.signAlpha(), false));
-            }
+        if (stance.closed() > 0f && stance.wind() < CLOSED) {
+            under.add(new TurnedBodyDraw(EnemyFrameBuilder.bodyOf(fight.mob(), fight.into()), List.of(),
+                    HELD_VEIL * stance.closed() * at.signAlpha(), false));
         }
-        KeeperStandFrameBuilder.addUnder(fight, at, footY, under);
+        if (!stance.isWinding()) {
+            KeeperStandFrameBuilder.addUnder(fight, onBoard, at, footY, under);
+        }
         return under;
     }
 
@@ -221,41 +240,44 @@ final class KeeperFrameBuilder implements BossBody {
                 Math.max(0f, (fight.gameTime() - call.tick() + fight.into()) / BURST_TICKS), at.signAlpha());
     }
 
-    /** What lies under it, whose foot is at {@code footY}, as it turns time back. */
-    private static List<BossDraw> timeUnder(BossFight fight, EnemyStatusSpot at, float footY) {
+    /** Adds what lies under it, whose foot is at {@code footY}, as it turns time back. */
+    private static void addTime(List<BossDraw> draws, BossFight fight, Stance stance, List<DefinedEnemyMob> onBoard,
+            EnemyStatusSpot at, float footY) {
         DefinedEnemyMob keeper = fight.mob();
         Optional<TurnBackTimeAction> turn = keeper.definition().action(TurnBackTimeAction.class);
         if (turn.isEmpty()) {
-            return List.of();
+            return;
         }
         Optional<CastWindUp> windUp = keeper.moments().casting().windUp();
         if (windUp.isPresent() && windUp.get().family() == CastFamily.REWIND) {
-            return windingUp(keeper, turn.get(), (float) Easing.inOut(windUp.get().fill()), at);
+            addWindingUp(draws, keeper, turn.get(), (float) Easing.inOut(windUp.get().fill()), at);
+            return;
         }
-        float wind = windShare(keeper);
-        if (wind >= 0f && wind < CLOSED) {
-            List<BossDraw> draws = turned(fight, 0f, at);
-            draws.addAll(woundForward(fight, wind, at, footY));
-            return draws;
+        if (stance.isWinding()) {
+            addTurned(draws, fight, onBoard, 0f, at);
+            addWoundForward(draws, fight, stance, at, footY);
+            return;
         }
-        float turning = wind >= 0f ? (wind - CLOSED) / (1f - CLOSED) : turning(fight);
-        return turning < 0f ? List.of() : turned(fight, turning, at);
+        float turning = stance.wind() >= 0f ? (stance.wind() - CLOSED) / (1f - CLOSED) : turning(fight);
+        if (turning >= 0f) {
+            addTurned(draws, fight, onBoard, turning, at);
+        }
     }
 
     /**
-     * {@code wind} of the way through the far turn at its stand, with the board held as time turned it: sand climbs round
-     * it where it was; it runs in gold along its lane, its fainter outlines and a thread of sand trailing it, to where it
-     * stands; and it lands there in a flash, sand thrown up round it.
+     * It winds itself forward at its stand, with the board held as time turned it: sand climbs round it where it was; it
+     * runs in gold along its lane, its fainter outlines and a thread of sand trailing it, to where it stands; and it lands
+     * there in a flash, sand thrown up round it.
      */
-    private static List<BossDraw> woundForward(BossFight fight, float wind, EnemyStatusSpot at, float footY) {
+    private static void addWoundForward(List<BossDraw> draws, BossFight fight, Stance stance, EnemyStatusSpot at, float footY) {
         DefinedEnemyMob keeper = fight.mob();
-        double wound = standing(keeper).wound().orElse(0);
+        double wound = stance.wound();
+        float wind = stance.wind();
         EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(keeper, fight.into());
-        List<BossDraw> draws = new ArrayList<>(4);
-        if (wind < LANDS) {
+        if (stance.isAfield()) {
             draws.add(new SandRiseDraw(at.x(), footY, CLIMB * (footY - at.middle()), Math.min(1f, wind / LANDS), at.seconds(),
                     at.signAlpha()));
-            double head = woundLeft(wound, wind);
+            double head = stance.woundLeft();
             float run = Math.max(0f, (wind - RUNS) / (LANDS - RUNS));
             double trail = TRAIL_CELLS * keeper.cellSize() * Math.sin(Math.PI * run);
             List<EnemyBodyDraw> echoes = new ArrayList<>(WIND_ECHOES - 1);
@@ -263,29 +285,18 @@ final class KeeperFrameBuilder implements BossBody {
                 echoes.add(placed(body, keeper.appearance().stoodBack(Math.min(wound, head + i * trail))));
             }
             if (head < wound) {
-                draws.add(tailBetween(keeper, head, wound, 1f - run, at));
+                draws.add(new TimeTailDraw(stretch(keeper, head, wound), 1.5f * TAIL_WIDTH_CELLS * keeper.cellSize(), 0f,
+                        (1f - run) * at.signAlpha()));
             }
             float gold = wind < RUNS ? GOLD * wind / RUNS : GOLD;
             draws.add(new TurnedBodyDraw(placed(body, keeper.appearance().stoodBack(head)), echoes, gold * at.signAlpha(), true));
-            return draws;
+            return;
         }
         float landed = (wind - LANDS) / FLASH;
         if (landed < 1f) {
             draws.add(new TurnedBodyDraw(body, List.of(), (1f - landed) * (1f - landed) * at.signAlpha(), true));
         }
         draws.add(new SandBurstDraw(body.x(), body.y(), LANDING_CELLS * keeper.cellSize(), (wind - LANDS) / (CLOSED - LANDS), at.signAlpha()));
-        return draws;
-    }
-
-    /** A thread of sand along {@code keeper}'s lane from {@code near} back from where it stands to {@code far}. */
-    private static TimeTailDraw tailBetween(DefinedEnemyMob keeper, double near, double far, float alpha, EnemyStatusSpot at) {
-        double step = TAIL_STEP_CELLS * keeper.cellSize();
-        int points = Math.max(2, (int) Math.ceil((far - near) / step) + 1);
-        List<Vec2> line = new ArrayList<>(points);
-        for (int i = 0; i < points; i++) {
-            line.add(keeper.appearance().stoodBack(near + (far - near) * i / (points - 1)));
-        }
-        return new TimeTailDraw(line, 1.5f * TAIL_WIDTH_CELLS * keeper.cellSize(), 0f, alpha * at.signAlpha());
     }
 
     /** {@code body} as it is drawn now, standing at {@code at}. */
@@ -294,59 +305,57 @@ final class KeeperFrameBuilder implements BossBody {
                 body.rank(), body.walked(), body.cast(), body.body());
     }
 
-    /** The threads that lie back from every other enemy it would turn if it cast now, as far as {@code fill} of the way. */
-    private static List<BossDraw> windingUp(DefinedEnemyMob keeper, TurnBackTimeAction turn, float fill, EnemyStatusSpot at) {
-        List<BossDraw> draws = new ArrayList<>();
-        for (DefinedEnemyMob mob : turn.othersTakenBack(keeper)) {
+    /**
+     * The threads that lie back from the others it would turn if it cast now, those nearest it, as far as {@code fill} of
+     * the way.
+     */
+    private static void addWindingUp(List<BossDraw> draws, DefinedEnemyMob keeper, TurnBackTimeAction turn, float fill,
+            EnemyStatusSpot at) {
+        for (DefinedEnemyMob mob : nearest(keeper, turn.othersTakenBack(keeper))) {
             double back = mob.appearance().stepsBack(turn.windowTicks());
             if (back > 0) {
-                draws.add(tail(mob, back * fill, 1, fill, at));
+                draws.add(tail(mob, back * fill, fill, at));
             }
         }
-        return draws;
     }
 
     /**
      * {@code share} of the way through the turn: each thread runs in after its enemy, those nearest it first, and the
      * fallen gather.
      */
-    private static List<BossDraw> turned(BossFight fight, float share, EnemyStatusSpot at) {
-        DefinedEnemyMob keeper = fight.mob();
-        float since = fight.since(Moment.TURNED_BACK, Integer.MAX_VALUE);
+    private static void addTurned(List<BossDraw> draws, BossFight fight, List<DefinedEnemyMob> onBoard, float share,
+            EnemyStatusSpot at) {
+        float since = fight.since(Moment.TURNED_BACK, BossFight.ANY_TIME);
         float left = 1f - (float) Easing.inOut(share);
-        DefinedEnemyMob[] nearest = new DefinedEnemyMob[MOST_TAILS];
-        double[] apart = new double[MOST_TAILS];
-        int tails = 0;
-        int risen = 0;
-        List<BossDraw> draws = new ArrayList<>();
-        for (DefinedEnemyMob mob : keeper.appearance().allOnBoard()) {
-            if (fight.since(mob, Moment.TURNED_BACK, Integer.MAX_VALUE) == since && mob.appearance().turnedBackBy() > 0) {
-                tails = keepNearest(nearest, apart, tails, mob, Math.hypot(mob.getX() - keeper.getX(), mob.getY() - keeper.getY()));
+        List<DefinedEnemyMob> taken = new ArrayList<>();
+        List<DefinedEnemyMob> rose = new ArrayList<>();
+        for (DefinedEnemyMob mob : onBoard) {
+            if (fight.since(mob, Moment.TURNED_BACK, BossFight.ANY_TIME) == since && mob.appearance().turnedBackBy() > 0) {
+                taken.add(mob);
             }
-            if (risen < MOST_TAILS && fight.since(mob, Moment.ROSE, Integer.MAX_VALUE) == since) {
-                draws.add(new SandRiseDraw((float) mob.getX(), (float) mob.getY(), RISE_CELLS * mob.cellSize(), share,
-                        at.seconds(), at.signAlpha()));
-                risen++;
+            if (fight.since(mob, Moment.ROSE, BossFight.ANY_TIME) == since) {
+                rose.add(mob);
             }
+        }
+        for (DefinedEnemyMob mob : rose.subList(0, Math.min(rose.size(), MOST_TAILS))) {
+            draws.add(new SandRiseDraw((float) mob.getX(), (float) mob.getY(), RISE_CELLS * mob.cellSize(), share,
+                    at.seconds(), at.signAlpha()));
         }
         float veil = VEIL * at.signAlpha() * (share < VEIL_FADES ? 1f : (1f - share) / (1f - VEIL_FADES));
-        for (int i = 0; i < tails; i++) {
-            draws.add(tail(nearest[i], nearest[i].appearance().turnedBackBy() * left, -1, left, at));
-            if (!nearest[i].isHidden()) {
-                draws.add(smeared(nearest[i], fight.into(), veil));
+        List<DefinedEnemyMob> nearest = nearest(fight.mob(), taken);
+        for (DefinedEnemyMob mob : nearest) {
+            draws.add(tail(mob, -mob.appearance().turnedBackBy() * left, left, at));
+            if (!mob.isHidden()) {
+                draws.add(smeared(mob, fight.into(), veil));
             }
         }
-        int veiled = tails;
-        for (DefinedEnemyMob mob : keeper.appearance().allOnBoard()) {
-            if (veiled >= MOST_TAILS) {
-                break;
-            }
-            if (fight.since(mob, Moment.ROSE, Integer.MAX_VALUE) == since && !mob.isHidden()) {
+        int veiled = nearest.size();
+        for (DefinedEnemyMob mob : rose) {
+            if (veiled < MOST_TAILS && !mob.isHidden()) {
                 draws.add(new TurnedBodyDraw(EnemyFrameBuilder.bodyOf(mob, fight.into()), List.of(), veil, false));
                 veiled++;
             }
         }
-        return draws;
     }
 
     /** {@code mob} veiled grey, smeared ahead along its lane toward where it stood before time turned it back. */
@@ -355,6 +364,17 @@ final class KeeperFrameBuilder implements BossBody {
         double smear = Math.min(SMEAR_CELLS * mob.cellSize(), mob.appearance().turnedBackBy() / 2);
         return new TurnedBodyDraw(body, List.of(placed(body, mob.appearance().stoodBack(-smear)),
                 placed(body, mob.appearance().stoodBack(-2 * smear))), veil, false);
+    }
+
+    /** Those of {@code mobs} nearest {@code keeper}, as many as threads are drawn for, nearest first. */
+    private static List<DefinedEnemyMob> nearest(DefinedEnemyMob keeper, List<DefinedEnemyMob> mobs) {
+        DefinedEnemyMob[] nearest = new DefinedEnemyMob[Math.min(mobs.size(), MOST_TAILS)];
+        double[] apart = new double[nearest.length];
+        int kept = 0;
+        for (DefinedEnemyMob mob : mobs) {
+            kept = keepNearest(nearest, apart, kept, mob, Math.hypot(mob.getX() - keeper.getX(), mob.getY() - keeper.getY()));
+        }
+        return Arrays.asList(nearest);
     }
 
     /** Puts {@code mob}, {@code far} from it, among the {@code kept} nearest so far, nearest first; how many are kept then. */
@@ -375,23 +395,21 @@ final class KeeperFrameBuilder implements BossBody {
     }
 
     /** A curl of sand round every enemy that turned about with the lanes, {@code share} of the way round. */
-    private static List<BossDraw> turnedAbout(BossFight fight, float share, EnemyStatusSpot at) {
-        DefinedEnemyMob keeper = fight.mob();
-        float since = fight.since(Moment.TURNED_ABOUT, Integer.MAX_VALUE);
-        List<BossDraw> draws = new ArrayList<>();
-        for (DefinedEnemyMob mob : keeper.appearance().allOnBoard()) {
-            if (mob != keeper && fight.since(mob, Moment.TURNED_ABOUT, Integer.MAX_VALUE) == since) {
+    private static void addTurnedAbout(List<BossDraw> draws, BossFight fight, List<DefinedEnemyMob> onBoard, float share,
+            EnemyStatusSpot at) {
+        float since = fight.since(Moment.TURNED_ABOUT, BossFight.ANY_TIME);
+        for (DefinedEnemyMob mob : onBoard) {
+            if (mob != fight.mob() && fight.since(mob, Moment.TURNED_ABOUT, BossFight.ANY_TIME) == since) {
                 draws.add(new TurnAboutDraw((float) mob.getX(), (float) mob.getY(), (float) mob.appearance().headingRadians(),
                         CURL_CELLS * mob.cellSize(), share, at.signAlpha()));
             }
         }
-        return draws;
     }
 
     /** How far through the turn into the phase its lanes turned over in it is, 0 to 1; negative outside that turn. */
     private static float glassTurning(BossFight fight) {
         DefinedEnemyMob keeper = fight.mob();
-        if (keeper.isDead() || fight.since(Moment.TURNED_ABOUT, Integer.MAX_VALUE) < 0f) {
+        if (keeper.isDead() || fight.since(Moment.TURNED_ABOUT, BossFight.ANY_TIME) < 0f) {
             return -1f;
         }
         float share = keeper.appearance().phase().turnShare();
@@ -401,22 +419,30 @@ final class KeeperFrameBuilder implements BossBody {
     /** How far through its last turn of time it is, by the standstill's share, 0 to 1; negative once it is over, or with none. */
     private static float turning(BossFight fight) {
         Optional<AbilityCast> cast = fight.mob().moments().lastAbilityCast();
-        if (fight.since(Moment.TURNED_BACK, Integer.MAX_VALUE) < 0f || cast.isEmpty() || cast.get().family() != CastFamily.REWIND) {
+        if (fight.since(Moment.TURNED_BACK, BossFight.ANY_TIME) < 0f || cast.isEmpty() || cast.get().family() != CastFamily.REWIND) {
             return -1f;
         }
-        Optional<Float> still = fight.mob().appearance().phase().stillFor(cast.get().tick());
+        return turning(fight.mob(), cast.get());
+    }
+
+    /** The same of {@code cast}, its last. */
+    private static float turning(DefinedEnemyMob keeper, AbilityCast cast) {
+        Optional<Float> still = keeper.appearance().phase().stillFor(cast.tick());
         return still.isEmpty() || still.get() >= 1f ? -1f : still.get();
     }
 
-    /** A thread from {@code mob}, {@code length} along its lane behind it ({@code way} 1) or ahead of it (-1). */
-    private static TimeTailDraw tail(DefinedEnemyMob mob, double length, int way, float grain, EnemyStatusSpot at) {
-        double step = TAIL_STEP_CELLS * mob.cellSize();
-        int points = Math.max(2, (int) Math.ceil(length / step) + 1);
-        List<Vec2> line = new ArrayList<>(points);
-        for (int i = 0; i < points; i++) {
-            line.add(mob.appearance().stoodBack(way * length * i / (points - 1)));
-        }
-        return new TimeTailDraw(line, TAIL_WIDTH_CELLS * mob.cellSize(), grain, at.signAlpha());
+    /** A thread from {@code mob} to {@code back} along its lane behind it, or ahead of it if negative. */
+    private static TimeTailDraw tail(DefinedEnemyMob mob, double back, float grain, EnemyStatusSpot at) {
+        return new TimeTailDraw(stretch(mob, 0, back), TAIL_WIDTH_CELLS * mob.cellSize(), grain, at.signAlpha());
     }
 
+    /** {@code mob}'s lane from {@code from} back from where it stands to {@code to}, in points. */
+    private static List<Vec2> stretch(DefinedEnemyMob mob, double from, double to) {
+        int points = Math.max(2, (int) Math.ceil(Math.abs(to - from) / (TAIL_STEP_CELLS * mob.cellSize())) + 1);
+        List<Vec2> line = new ArrayList<>(points);
+        for (int i = 0; i < points; i++) {
+            line.add(mob.appearance().stoodBack(from + (to - from) * i / (points - 1)));
+        }
+        return line;
+    }
 }

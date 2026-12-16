@@ -192,7 +192,19 @@ public final class KeptPatches {
         g2.setTransform(board);
     }
 
-    /** Forgets the pictures this frame didn't draw, keeping their images to draw changed patches into. */
+    /**
+     * Keeps the picture of {@code patch} another frame without painting it: for a patch laid in a larger picture the size
+     * of the board at {@code zoom}, so a disc that comes or goes there is all that is filled again.
+     */
+    public void keep(ZonePatchDraw patch, int unit, double zoom) {
+        Key key = Key.of(patch, new View(unit, zoom, 0, 0));
+        Kept picture = this.kept.get(key);
+        if (picture != null) {
+            this.drawn.put(key, picture);
+        }
+    }
+
+    /** Forgets the pictures this frame didn't draw or keep, keeping their images to draw changed patches into. */
     public void endFrame() {
         List<Spare> aged = new ArrayList<>(this.spares.size());
         for (Spare spare : this.spares) {

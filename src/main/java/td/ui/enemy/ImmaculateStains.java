@@ -23,10 +23,10 @@ import java.util.OptionalInt;
 record ImmaculateStains(Map<EffectKind, Float> depths, List<Purge> lastPurge) {
 
     private static final float SOAKS_TICKS = MomentLength.BLINK.ticks();
-    private static final float HOLDS_TICKS = 7f;
-    private static final float DRY_TICKS = 18f;
+    private static final float HOLDS_TICKS = MomentLength.BLINK.ticks() + MomentLength.FLICKER.ticks();
+    private static final float DRY_TICKS = 3 * MomentLength.QUICK.ticks();
     /** After a purge, when what it washed off may stain again, and when that shows in full. */
-    private static final float CLEAN_TICKS = 13f;
+    private static final float CLEAN_TICKS = MomentLength.BEAT.ticks() + MomentLength.FLICKER.ticks();
     private static final float SOAKED_AGAIN_TICKS = 2 * MomentLength.BEAT.ticks();
     /** The kinds in the order they take their petals; those a ring apart may share one, so they seldom meet. */
     private static final List<EffectKind> PLACES = places();
@@ -60,11 +60,12 @@ record ImmaculateStains(Map<EffectKind, Float> depths, List<Purge> lastPurge) {
         if (gained.isEmpty()) {
             return 0f;
         }
-        OptionalInt lost = moments.effectLostWithin(kind, fight.gameTime(), Integer.MAX_VALUE);
+        OptionalInt lost = moments.effectLostWithin(kind, fight.gameTime(), BossFight.ANY_TIME);
         float on = gained.getAsInt() + fight.into();
-        float off = lost.isPresent() ? lost.getAsInt() + fight.into() : Float.MAX_VALUE;
-        boolean isOn = off > on;
-        float depth = isOn ? Math.max(dried(off - on), soaked(on)) : soaked(on - off) * dried(off);
+        float off = lost.isPresent() ? lost.getAsInt() + fight.into() : -1f;
+        boolean cameBack = off > on;
+        boolean isOn = off < 0f || cameBack;
+        float depth = cameBack ? Math.max(dried(off - on), soaked(on)) : isOn ? soaked(on) : soaked(on - off) * dried(off);
         for (Purge purge : last) {
             if (purge.lifted().contains(kind)) {
                 float since = fight.gameTime() - purge.tick() + fight.into();

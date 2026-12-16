@@ -65,8 +65,10 @@ final class WardenFrameBuilder implements BossBody {
     public List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {
         DefinedEnemyMob mob = fight.mob();
         List<BossDraw> draws = new ArrayList<>();
-        addThreads(draws, fight, at.signAlpha());
-        addFlights(draws, fight, at.signAlpha());
+        // Read once: each read goes through every enemy on the board.
+        List<DefinedEnemyMob> called = mob.appearance().calledBodies();
+        addThreads(draws, fight, called, at.signAlpha());
+        addFlights(draws, fight, called, at.signAlpha());
         Optional<MobSeal> seal = mob.appearance().mechanic(MobSeal.class);
         if (seal.isEmpty()) {
             return draws;
@@ -81,7 +83,7 @@ final class WardenFrameBuilder implements BossBody {
     }
 
     /** A thread of wax from her to each of her attendants that has come up to its slot and walks in step. */
-    private static void addThreads(List<BossDraw> draws, BossFight fight, float alpha) {
+    private static void addThreads(List<BossDraw> draws, BossFight fight, List<DefinedEnemyMob> called, float alpha) {
         DefinedEnemyMob mob = fight.mob();
         Optional<MobAttendance> attendance = mob.appearance().mechanic(MobAttendance.class);
         if (attendance.isEmpty() || attendance.get().inStep().isEmpty()) {
@@ -90,19 +92,28 @@ final class WardenFrameBuilder implements BossBody {
         List<Long> inStep = attendance.get().inStep();
         float x = between(mob.appearance().prevX(), mob.getX(), fight.into());
         float y = between(mob.appearance().prevY(), mob.getY(), fight.into());
-        for (DefinedEnemyMob body : mob.appearance().calledBodies()) {
-            if (body.validTarget() && inStep.contains(body.id())) {
+        for (DefinedEnemyMob body : called) {
+            if (body.validTarget() && holds(inStep, body.id())) {
                 draws.add(new WardenThreadDraw(x, y, between(body.appearance().prevX(), body.getX(), fight.into()),
                         between(body.appearance().prevY(), body.getY(), fight.into()), THREAD_ALPHA * alpha));
             }
         }
     }
 
+    /** Whether {@code ids} holds {@code id}, which {@link List#contains} would box for every body on every frame. */
+    private static boolean holds(List<Long> ids, long id) {
+        for (int i = 0; i < ids.size(); i++) {
+            if (ids.get(i) == id) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** A streak behind each of her attendants flying to her, back towards where it took off, and its wings. */
-    private static void addFlights(List<BossDraw> draws, BossFight fight, float alpha) {
-        DefinedEnemyMob mob = fight.mob();
-        float cell = mob.cellSize();
-        for (DefinedEnemyMob body : mob.appearance().calledBodies()) {
+    private static void addFlights(List<BossDraw> draws, BossFight fight, List<DefinedEnemyMob> called, float alpha) {
+        float cell = fight.mob().cellSize();
+        for (DefinedEnemyMob body : called) {
             Optional<Vec2> tookOff = body.isDead() ? Optional.empty() : body.appearance().tookOffAt();
             if (tookOff.isEmpty()) {
                 continue;

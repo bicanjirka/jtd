@@ -236,6 +236,14 @@ class WaveScriptTest {
     }
 
     @Test
+    void aCountOfTooManyDigitsIsRefusedWithTheNumberAsWritten() {
+        assertThatThrownBy(() -> WaveScript.parse("99999999999 walker", Rank.GRUNT, this.catalog))
+                .isInstanceOf(GameStartupException.class).hasMessageContaining("Repeat count 99999999999 ");
+        assertThatThrownBy(() -> WaveScript.parse("swarm 99999999999 walker", Rank.GRUNT, this.catalog))
+                .isInstanceOf(GameStartupException.class).hasMessageContaining("members, not 99999999999");
+    }
+
+    @Test
     void aSpacingOfZeroIsRejected() {
         assertThatThrownBy(() -> WaveScript.parse("w0 walker", Rank.GRUNT, this.catalog))
                 .isInstanceOf(GameStartupException.class)
@@ -349,12 +357,18 @@ class WaveScriptTest {
 
     @Test
     void anAffixPowerOutOfRangeFails() {
-        for (String word : new String[] {"armored0", "armored9", "armored301", "armored99999999999", "resilient101"}) {
+        for (String word : new String[] {"armored0", "armored9", "armored301", "resilient101"}) {
             assertThatThrownBy(() -> WaveScript.parse(word + " walker", Rank.GRUNT, this.catalog))
                     .isInstanceOf(GameStartupException.class)
                     .hasMessageContaining("»" + word + "«")
                     .hasMessageContaining("Affix power");
         }
+    }
+
+    @Test
+    void anAffixPowerOfTooManyDigitsIsRefusedWithTheNumberAsWritten() {
+        assertThatThrownBy(() -> WaveScript.parse("armored99999999999 walker", Rank.GRUNT, this.catalog))
+                .isInstanceOf(GameStartupException.class).hasMessageContaining("Affix power 99999999999 ");
     }
 
     @Test

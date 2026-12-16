@@ -36,7 +36,6 @@ import java.util.Optional;
  */
 final class BlackoutFrameBuilder implements BossBody {
 
-    private static final int FOREVER = 1 << 20;
     private static final int SENT_TICKS = MomentLength.BEAT.ticks();
     private static final int BROKEN_TICKS = MomentLength.LONG.ticks();
     private static final int TEARS_TICKS = MomentLength.BEAT.ticks();
@@ -69,14 +68,14 @@ final class BlackoutFrameBuilder implements BossBody {
 
     @Override
     public List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {
-        List<BossDraw> draws = new ArrayList<>();
-        this.addLost(draws, fight, at.seconds());
-        this.addCall(draws, fight);
         Optional<MobSignals> kept = fight.mob().appearance().mechanic(MobSignals.class);
         if (kept.isEmpty()) {
-            return draws;
+            return List.of();
         }
         MobSignals signals = kept.get();
+        List<BossDraw> draws = new ArrayList<>();
+        this.addLost(draws, fight, signals, at.seconds());
+        this.addCall(draws, fight);
         Optional<CastWindUp> cast = fight.mob().moments().casting().windUp();
         int lamp = cast.isPresent() ? signals.turn().orElse(0) : signals.next();
         float strength = cast.isPresent() ? 0.35f + 0.5f * cast.get().fill() : 0.14f + 0.24f * blink(at.seconds());
@@ -107,13 +106,15 @@ final class BlackoutFrameBuilder implements BossBody {
 
     @Override
     public List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
+        Optional<MobSignals> kept = fight.mob().appearance().mechanic(MobSignals.class);
+        if (kept.isEmpty()) {
+            return List.of();
+        }
+        MobSignals signals = kept.get();
+        int lost = signals.lost().size();
         List<BossDraw> draws = new ArrayList<>();
-        Optional<MobSignals> signals = fight.mob().appearance().mechanic(MobSignals.class);
-        if (signals.isPresent()) {
-            int lost = signals.get().lost().size();
-            for (int arm = lost; arm < lost + signals.get().left(); arm++) {
-                draws.add(arm(fight, signals.get(), at, footY, arm));
-            }
+        for (int arm = lost; arm < lost + signals.left(); arm++) {
+            draws.add(arm(fight, signals, at, footY, arm));
         }
         return draws;
     }
@@ -126,7 +127,7 @@ final class BlackoutFrameBuilder implements BossBody {
         float flare = 0f;
         float sparks = 1f;
         Optional<CastWindUp> cast = mob.moments().casting().windUp();
-        Optional<CastEnd> ended = mob.moments().casting().endedWithin(fight.gameTime(), FOREVER);
+        Optional<CastEnd> ended = mob.moments().casting().endedWithin(fight.gameTime(), BossFight.ANY_TIME);
         if (cast.isPresent() && itsTurn) {
             raised = (float) Easing.inOut(cast.get().fill() * 1.4);
             lit = STEADY + (1f - STEADY) * cast.get().fill();
@@ -161,10 +162,9 @@ final class BlackoutFrameBuilder implements BossBody {
         return footY - (float) (z * BoardProjection.LIFT * mob.getBodyScale());
     }
 
-    private void addLost(List<BossDraw> draws, BossFight fight, float seconds) {
+    private void addLost(List<BossDraw> draws, BossFight fight, MobSignals signals, float seconds) {
         DefinedEnemyMob mob = fight.mob();
-        Optional<MobSignals> signals = mob.appearance().mechanic(MobSignals.class);
-        List<MobSignals.LostArm> lost = signals.isPresent() ? signals.get().lost() : List.of();
+        List<MobSignals.LostArm> lost = signals.lost();
         float cell = mob.cellSize();
         for (int arm = 0; arm < lost.size(); arm++) {
             MobSignals.LostArm from = lost.get(arm);
@@ -208,12 +208,13 @@ final class BlackoutFrameBuilder implements BossBody {
 
     @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
-        float since = fight.since(Moment.DEATH, FOREVER);
-        if (since < 0f) {
+        float since = fight.since(Moment.DEATH, BossFight.ANY_TIME);
+        Optional<MobSignals> signals = fight.mob().appearance().mechanic(MobSignals.class);
+        if (since < 0f || signals.isEmpty()) {
             return List.of();
         }
         List<BossDraw> draws = new ArrayList<>();
-        this.addLost(draws, fight, since / TickRate.TICKS_PER_SECOND);
+        this.addLost(draws, fight, signals.get(), since / TickRate.TICKS_PER_SECOND);
         float cell = fight.mob().cellSize();
         int side = Math.cos(fight.mob().appearance().headingRadians()) < 0 ? -1 : 1;
         float burst = Math.clamp((since - FOLDS_TICKS) / BURST_TICKS, 0f, 1f);

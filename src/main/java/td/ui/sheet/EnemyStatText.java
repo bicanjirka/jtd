@@ -24,6 +24,7 @@ import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
 import td.ui.render.TooltipKey;
+import td.util.ThreadConfined;
 import td.util.TickRate;
 
 import java.util.ArrayList;
@@ -62,7 +63,7 @@ public final class EnemyStatText {
      * sentence. Its lines are the same whatever acts on the enemy, a stat that does nothing dimmed and an empty row kept,
      * so nothing moves while the player reads it.
      */
-    public static InfoSheet live(EnemyInspection inspection, StatWording wording) {
+    static InfoSheet live(EnemyInspection inspection, StatWording wording) {
         List<SheetLine> lines = new ArrayList<>();
         lines.add(header(inspection));
         lines.add(new SheetLine.HealthBar(inspection.health(), inspection.maxHealth(), tallies(inspection),
@@ -321,5 +322,25 @@ public final class EnemyStatText {
 
     private static List<SheetIcon> debuffIcons(EnemyInspection inspection) {
         return effectIcons(inspection, Side.DEBUFF);
+    }
+
+    /**
+     * The last live sheet, built again only once the enemy reads differently: while the game stands still it is the same
+     * frame after frame.
+     */
+    @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
+    public static final class LiveCache {
+
+        private final LastBuiltMemo<Basis, InfoSheet> sheet = new LastBuiltMemo<>();
+
+        /** The live sheet of {@code inspection}. */
+        public InfoSheet live(EnemyInspection inspection, StatWording wording) {
+            return this.sheet.of(new Basis(inspection, wording),
+                    basis -> EnemyStatText.live(basis.inspection(), basis.wording()));
+        }
+
+        /** All that a live sheet is built from. */
+        private record Basis(EnemyInspection inspection, StatWording wording) {
+        }
     }
 }

@@ -1,6 +1,7 @@
 package td.ui.being;
 
 import td.ui.paint.BoardProjection;
+import td.ui.paint.ColorAlpha;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Tones;
 
@@ -13,7 +14,6 @@ import java.awt.RadialGradientPaint;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Arc2D;
-import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
@@ -111,7 +111,7 @@ public final class BeingPainter {
         }
     }
 
-    /** Everything {@code being} covers facing {@code facing}, as one outline filled by the non-zero rule. */
+    /** Everything {@code being} covers facing {@code facing}, as one path through all its masses: to be measured. */
     public static Shape silhouette(Being being, double facing, double radius, long seed) {
         Path2D.Double all = new Path2D.Double(Path2D.WIND_NON_ZERO);
         for (Placed mass : placed(being, facing, radius, seed)) {
@@ -123,17 +123,26 @@ public final class BeingPainter {
     }
 
     /**
-     * Everything {@code being} covers facing {@code facing}, as one contour merged a mass at a time: merged all at once,
-     * curves that run together leave seams inside it that a stroke round it would draw.
+     * What {@code being} covers facing {@code facing}, in as few shapes as can be filled one after another: one of all the
+     * masses that run the same way round, and each other mass alone, since in one fill it would be cut out of the rest.
      */
-    public static Area contour(Being being, double facing, double radius, long seed) {
-        Area whole = new Area();
+    static List<Shape> fills(Being being, double facing, double radius, long seed) {
+        Path2D.Double together = new Path2D.Double(Path2D.WIND_NON_ZERO);
+        List<Shape> fills = new ArrayList<>();
         for (Placed mass : placed(being, facing, radius, seed)) {
-            if (mass.outline() != null) {
-                whole.add(new Area(mass.outline()));
+            if (mass.outline() == null) {
+                continue;
+            }
+            if (BeingOutlines.runsOneWay(mass.part(), mass.outline())) {
+                together.append(mass.outline(), false);
+            } else {
+                fills.add(mass.outline());
             }
         }
-        return whole;
+        if (together.getCurrentPoint() != null) {
+            fills.add(together);
+        }
+        return fills;
     }
 
     /** What a picture of {@code being} must hold: its silhouette, its shadow and its halos. */
@@ -512,6 +521,6 @@ public final class BeingPainter {
     }
 
     static Color alpha(Color color, double alpha) {
-        return new Color(color.getRed(), color.getGreen(), color.getBlue(), (int) Math.round(Math.clamp(alpha, 0, 1) * 255));
+        return ColorAlpha.faded(color, alpha);
     }
 }

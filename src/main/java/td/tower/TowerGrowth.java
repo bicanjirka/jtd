@@ -22,7 +22,7 @@ import java.util.function.Supplier;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class TowerGrowth {
 
-    private final UpgradeHolder owner;
+    private final Tower owner;
     private final GameWorld world;
     private final TowerExperience experience;
     private final Supplier<OwnedMechanics<? extends Mechanic>> mechanics;
@@ -41,7 +41,7 @@ final class TowerGrowth {
     private int grantedTiers;
     private float xpRemainder;
 
-    TowerGrowth(UpgradeHolder owner, GameWorld world, TowerExperience experience,
+    TowerGrowth(Tower owner, GameWorld world, TowerExperience experience,
                 Supplier<OwnedMechanics<? extends Mechanic>> mechanics, long entriesBeforeBuilt) {
         this.entriesBeforeBuilt = entriesBeforeBuilt;
         this.owner = owner;
@@ -101,7 +101,7 @@ final class TowerGrowth {
 
     /**
      * Adds {@code bounty} plus {@code bonus} of it to its XP; a tier that opens and gives brings its mechanics at once
-     * and lets every tower recompute.
+     * and lets every tower it reaches recompute.
      */
     void earn(int bounty, float bonus) {
         float exact = bounty * (1f + bonus) + this.xpRemainder;
@@ -111,7 +111,7 @@ final class TowerGrowth {
         this.experience.earn(whole);
         if (this.tiersHeld() != heldBefore) {
             this.grantEarnedTiers();
-            this.world.towers().recalculateAllStats();
+            this.world.towers().recalculateAfterTierOf(this.owner);
         }
     }
 

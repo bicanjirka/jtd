@@ -3,6 +3,7 @@ package td.ui.enemy;
 import td.path.Vec2;
 import td.ui.enemy.RegrowthTailShape.Build;
 import td.ui.enemy.RegrowthTailShape.Way;
+import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.Stamps;
 import td.ui.render.RegrowthCordDraw;
@@ -97,11 +98,7 @@ final class RegrowthLaneArt {
         Path2D.Double line = new Path2D.Double();
         for (int i = first; i < course.size(); i++) {
             double[] at = at(cord, i, scale);
-            if (i == first) {
-                line.moveTo(at[0], at[1]);
-            } else {
-                line.lineTo(at[0], at[1]);
-            }
+            FlatShapes.to(line, at[0], at[1]);
         }
         Stroke stroke = g2.getStroke();
         g2.setStroke(new BasicStroke(scale * 0.11f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));

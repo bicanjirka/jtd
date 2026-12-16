@@ -47,8 +47,8 @@ final class KeeperStandFrameBuilder {
     private KeeperStandFrameBuilder() {
     }
 
-    /** Adds to {@code under} what of its stand lies under the Keeper, whose foot is at {@code footY}. */
-    static void addUnder(BossFight fight, EnemyStatusSpot at, float footY, List<BossDraw> under) {
+    /** Adds to {@code under} what of its stand lies under the Keeper, whose foot is at {@code footY}, among those {@code onBoard}. */
+    static void addUnder(BossFight fight, List<DefinedEnemyMob> onBoard, EnemyStatusSpot at, float footY, List<BossDraw> under) {
         DefinedEnemyMob keeper = fight.mob();
         Optional<MobStand> found = keeper.appearance().mechanic(MobStand.class);
         if (found.isEmpty()) {
@@ -60,10 +60,8 @@ final class KeeperStandFrameBuilder {
             case MobStand.Stand.Walking _ -> {
             }
             case MobStand.Stand.Standing _ -> {
-                if (!KeeperFrameBuilder.isWinding(keeper)) {
-                    addHorde(fight, at, footY, under);
-                    addThreads(keeper, at, under);
-                }
+                addHorde(fight, at, footY, under);
+                addThreads(keeper, onBoard, at, under);
             }
             case MobStand.Stand.Done done -> {
                 addScorch(stand, done.stood(), cell, at.signAlpha(), under);
@@ -106,9 +104,9 @@ final class KeeperStandFrameBuilder {
     }
 
     /** A thread from each enemy within reach of it that winds up a rewind, which would turn its health back. */
-    private static void addThreads(DefinedEnemyMob keeper, EnemyStatusSpot at, List<BossDraw> under) {
+    private static void addThreads(DefinedEnemyMob keeper, List<DefinedEnemyMob> onBoard, EnemyStatusSpot at, List<BossDraw> under) {
         int threads = 0;
-        for (DefinedEnemyMob other : keeper.appearance().allOnBoard()) {
+        for (DefinedEnemyMob other : onBoard) {
             if (threads >= MOST_THREADS) {
                 return;
             }

@@ -176,8 +176,8 @@ final class LandslideFrameBuilder implements BossBody {
 
     /** How far a body that broke off another has risen since. */
     private static float risen(DefinedEnemyMob body, BossFight fight) {
-        Optional<Float> born = SplitBodies.secondsSinceBorn(body, fight.gameTime(), fight.into());
-        return born.isPresent() ? (float) Easing.inOut(LANDS_SECONDS, RAISES_SECONDS, born.get()) : 1f;
+        float born = SplitBodies.secondsSinceBorn(body, fight.gameTime(), fight.into());
+        return born < 0f ? 1f : (float) Easing.inOut(LANDS_SECONDS, RAISES_SECONDS, born);
     }
 
     private static List<Vec2> positions(List<DefinedEnemyMob> mobs) {

@@ -99,10 +99,10 @@ final class SplitBodies {
         return flown >= 1f ? Optional.empty() : Optional.of(off(body, mob, x, y, flown));
     }
 
-    /** The seconds since {@code mob} broke off another body; none once that one is gone. */
-    static Optional<Float> secondsSinceBorn(DefinedEnemyMob mob, int gameTime, float into) {
+    /** The seconds since {@code mob} broke off another body; negative once that one is gone. */
+    static float secondsSinceBorn(DefinedEnemyMob mob, int gameTime, float into) {
         Optional<DefinedEnemyMob> body = bodyOf(mob);
-        return body.isPresent() ? Optional.of(secondsSince(body.get(), gameTime, into)) : Optional.empty();
+        return body.isPresent() ? secondsSince(body.get(), gameTime, into) : -1f;
     }
 
     /** The body {@code mob} broke off. */

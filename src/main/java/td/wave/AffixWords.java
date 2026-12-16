@@ -5,8 +5,6 @@ import td.enemy.AffixPower;
 import td.enemy.CarriedAffix;
 
 import java.util.Optional;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
@@ -15,18 +13,13 @@ import java.util.stream.Stream;
  */
 final class AffixWords {
 
-    private static final Pattern NUMBERED = Pattern.compile("([a-z]+)([0-9]+)");
-
     private AffixWords() {
     }
 
     /** The affix {@code token} names, with the number written after it, if it names one; checked by {@link Written}. */
     static Optional<Written> read(String token) {
-        Matcher numbered = NUMBERED.matcher(token);
-        if (!numbered.matches()) {
-            return Affix.of(token).map(affix -> new Written(affix, Optional.empty()));
-        }
-        return Affix.of(numbered.group(1)).map(affix -> new Written(affix, Optional.of(number(numbered.group(2)))));
+        NumberedWord word = NumberedWord.read(token);
+        return Affix.of(word.stem()).map(affix -> new Written(affix, word));
     }
 
     /** How a script writes {@code carried}: {@code "armored40"}, {@code "armored"}, {@code "fireproof"}. */
@@ -40,36 +33,25 @@ final class AffixWords {
         return Affix.all().stream().map(Affix::word);
     }
 
-    private static int number(String digits) {
-        try {
-            return Integer.parseInt(digits);
-        } catch (NumberFormatException ex) {
-            // Too many digits for an int: as a power it is over any limit.
-            return Integer.MAX_VALUE;
-        }
-    }
-
-    /**
-     * An affix word as written, before it is checked.
-     *
-     * @param affix  the affix its stem names
-     * @param number the number after the stem, if one was written
-     */
-    record Written(Affix affix, Optional<Integer> number) {
+    /** An affix word as written, before it is checked: the affix its stem names, and the word itself. */
+    record Written(Affix affix, NumberedWord word) {
 
         /** What is wrong with the number written on it, if anything: out of range, or on an affix that takes none. */
         Optional<String> problem() {
             int most = CarriedAffix.mostPercent(this.affix);
-            String word = this.affix.word();
-            return this.number.filter(percent -> percent < AffixPower.LEAST || percent > most).map(percent -> most == 0
-                    ? "Affix '" + word + "' takes no number: write '" + word + "'"
-                    : "Affix power " + percent + " is not from " + AffixPower.LEAST + " to " + most + "; '" + word
+            if (this.word.number().filter(percent -> percent >= AffixPower.LEAST && percent <= most).isPresent()) {
+                return Optional.empty();
+            }
+            String stem = this.word.stem();
+            return this.word.digits().map(digits -> most == 0
+                    ? "Affix '" + stem + "' takes no number: write '" + stem + "'"
+                    : "Affix power " + digits + " is not from " + AffixPower.LEAST + " to " + most + "; '" + stem
                             + "' alone is " + AffixPower.standard().percent());
         }
 
         /** The affix as carried, once {@link #problem} has found nothing. */
         CarriedAffix carried() {
-            return this.number.map(percent -> new CarriedAffix(this.affix, Optional.of(new AffixPower(percent))))
+            return this.word.number().map(percent -> new CarriedAffix(this.affix, Optional.of(new AffixPower(percent))))
                     .orElseGet(this.affix::plain);
         }
     }
