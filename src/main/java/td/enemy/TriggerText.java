@@ -40,8 +40,8 @@ final class TriggerText {
                     + " falls within " + TermNumbers.cells(kin.radiusCells()));
             case PhaseBeganTrigger began -> TermText.of(began.phase() == 0 ? "as it enters"
                     : "as phase " + TermNumbers.number(began.phase() + 1) + " begins");
-            case ShieldBrokenTrigger broken -> TermText.format("each time hits, or {} as it goes up, break a {} raised in phase "
-                    + TermNumbers.number(broken.phase() + 1), EffectKind.BACKLASH, EffectKind.SHIELD);
+            case ShieldBrokenTrigger broken -> TermText.format("each time hits break a {} raised in phase "
+                    + TermNumbers.number(broken.phase() + 1), EffectKind.SHIELD);
             case MomentTrigger moment -> TermText.of(moment.told());
             case MomentCameTrigger came -> TermText.of(came.told());
         };

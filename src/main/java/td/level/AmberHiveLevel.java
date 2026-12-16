@@ -95,6 +95,9 @@ final class AmberHiveLevel {
                 };
             });
 
+    /** The Nurses the Warden calls to walk behind her: the hive's own, at twice their pace, so they catch her up. */
+    static final RankedEnemy WARDEN_NURSE = NURSE.cloneAs("wardenNurse", (_, nurse) -> nurse.withBaseSpeed(2 * nurse.baseSpeed()));
+
     /**
      * What a cocoon breaks open into: quick and nimble, faster still once it is hurt; as a Champion its sting stays in the
      * ground where it falls.
@@ -209,7 +212,7 @@ final class AmberHiveLevel {
                     .withLight(BoardLight.of(0xFFE0A0, 0x1E1430, 0x8A7450)).withHaze(0.3f)
                     .withSign(GroundSign.HUSKS))
             // The drone first, so the Warden's reinforcements name a registered id.
-            .withCustomRankedEnemies(List.of(DRONE, HIVE_GUARD, NURSE, HORNET, COCOON, LARVA, WardenEnemy.warden()));
+            .withCustomRankedEnemies(List.of(DRONE, HIVE_GUARD, NURSE, WARDEN_NURSE, HORNET, COCOON, LARVA, WardenEnemy.warden()));
 
     private AmberHiveLevel() {
     }

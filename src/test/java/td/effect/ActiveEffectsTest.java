@@ -1004,7 +1004,7 @@ class ActiveEffectsTest {
         ActiveEffects effects = new ActiveEffects();
         effects.apply(Effect.invisible(20, DamageSink.none()));
 
-        effects.apply(Effect.hex(EffectKind.BACKLASH, 20, DamageSink.none()));
+        effects.apply(Effect.backlash(20, 1f, DamageSink.none()));
 
         assertThat(effects.activeKinds()).contains(EffectKind.INVISIBLE, EffectKind.BACKLASH);
     }

@@ -124,7 +124,10 @@ public final class MobSeal implements MobMechanic {
         }
     }
 
-    /** It lies sealed from {@code gameTime}, if the seal lands: in a whole shell that nothing is tied to. */
+    /**
+     * It lies sealed from {@code gameTime}, if the seal lands: in a whole shell that nothing is tied to, and those of its
+     * retinue out of feeding reach fly in.
+     */
     private void seal(DefinedEnemyMob mob, int gameTime) {
         mob.applyEffect(this.rule.seal().toEffect(DamageSink.none()).from(this.source));
         if (!mob.hasEffect(EffectKind.SEALED)) {
@@ -136,6 +139,8 @@ public final class MobSeal implements MobMechanic {
         this.whole = true;
         mob.stats().taking(this.rule.shell().taken());
         this.eggs = Stream.concat(this.eggs.stream(), Stream.of(Egg.laid(new Vec2(mob.getX(), mob.getY()), gameTime))).toList();
+        double reach = this.rule.feeding().reachCells() * mob.cellSize();
+        mob.mechanics().find(MobAttendance.class).ifPresent(retinue -> retinue.callIn(mob, reach));
     }
 
     /**

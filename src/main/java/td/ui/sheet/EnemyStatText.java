@@ -248,12 +248,13 @@ public final class EnemyStatText {
         if (effect.sources() > 0) {
             rows.add(Row.plain(Glyph.DOT, "From", effect.sources() + (effect.sources() == 1 ? " tower" : " towers")));
         }
-        effect.fuel().ifPresent(fuel -> rows.add(Row.plain(Glyph.DOT, "Fuel", TermNumbers.whole((float) Math.floor(fuel)))));
+        effect.fuel().ifPresent(fuel -> rows.add(Row.plain(Glyph.DOT, kind.isFuelPool() ? "Fuel" : "Turns",
+                TermNumbers.whole((float) Math.floor(fuel)))));
         String timeLabel = effect.phase().map(phase -> switch (phase) {
             case HELD -> "Held";
             case HOLDING -> "Held for";
             case FADING -> "Next stack lost in";
-        }).orElse(effect.fuel().isPresent() ? "Burns out in"
+        }).orElse(kind.isFuelPool() ? "Burns out in"
                 : effect.sources() > 0 ? "Next share ends in" : "Time left");
         if (effect.phase().equals(Optional.of(EnemyInspection.CountPhase.HELD))) {
             rows.add(Row.plain(Glyph.DOT, timeLabel, "while its source lasts"));

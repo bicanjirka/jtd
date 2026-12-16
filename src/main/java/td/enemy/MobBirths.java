@@ -2,6 +2,7 @@ package td.enemy;
 
 import td.world.GameWorld;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -109,13 +110,18 @@ final class MobBirths {
                 alive += body.isDead() ? 0 : 1;
             }
         }
-        if (alive >= march.most()) {
+        int calling = march.toCall(alive);
+        if (calling == 0) {
             return;
         }
         onCast.run();
-        DefinedEnemyMob body = AbilitySpawnFactory.march(world, caster, march, called);
-        world.enemies().addBorn(body);
-        passObservationOn(caster, List.of(body), false, world);
+        List<DefinedEnemyMob> bodies = new ArrayList<>();
+        for (int i = 0; i < calling; i++) {
+            DefinedEnemyMob body = AbilitySpawnFactory.march(world, caster, march, called + i, i);
+            world.enemies().addBorn(body);
+            bodies.add(body);
+        }
+        passObservationOn(caster, bodies, false, world);
     }
 
     /** What an observed enemy spawns is observed too; one that hatches ends its own trace in its hatchling. */

@@ -63,8 +63,7 @@ final class MenderEnemy {
                         .withoutAbility("cleanse")
                         .withMechanics(List.of(PURGES, new WoundRule()))
                         .withMoreAbilities(List.of(ablution()))
-                        .withMoreTraits(List.of(new ImmunityTrait(EffectKind.SILENCED),
-                                new PhasedTrait(PhaseSpan.from(1), new ImmunityTrait(EffectKind.BACKLASH))))
+                        .withMoreTraits(List.of(new ImmunityTrait(EffectKind.SILENCED)))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.666f, BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))

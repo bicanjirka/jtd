@@ -214,8 +214,8 @@ of its own:
   other, and scores a score set by hand: twice that where it enters, once at the exit, more the earlier on its path it
   falls.
 - **What does not work on it:** it takes no affix, no Gust shoves it and no Rewind but its own turns it back, except
-  while it stands at its stand, when the Rewinds of those near it turn its health back too. Backlash
-  leaves its Heals and Regeneration alone, and denies it a Shield for damage of at most 5% of its full health.
+  while it stands at its stand, when the Rewinds of those near it turn its health back too. Backlash turns its
+  restores as any enemy's: no more than the hex's points, so one cast never takes more than that off it.
 - **Phases:** it may fight in several. A row of dots past its health bar counts them, filled for those it has come to
   and hollow for those ahead, whatever begins them. Gold notches on its health bar mark the health at which the ones ahead begin, and
   healing undoes none; a gold lock marks one no heal takes it back past. Each phase may darken the board's ground, whose
@@ -252,9 +252,11 @@ of its own:
   never off the board, and it pays and scores once, as the last of them is killed, or not at all if that one gets
   through.
 - **What gets through is the boss or its company.** The boss loses the level, and so does a body it fights on in where
-  its entry says so. Its company, whatever it brings, calls, sheds or leaves, costs the lives of any other enemy, and
-  pays nothing when killed; nor does what an unpaid body it called brings in turn. What falls with the one that called
-  it leaves nothing behind: no split, no brood. An enemy's sheet tells which by the lives a leak costs: *all*, or a number.
+  its entry says so. Its company, whatever it brings, calls, sheds or leaves, costs the lives of any other enemy, but for
+  the Haunting's Shades and the Regrowth's tails, which cost none: the healing they give their boss is their price. Its
+  company pays nothing when killed; nor does what an unpaid body it called brings in turn. What falls with the one that
+  called it leaves nothing behind: no split, no brood. An enemy's sheet tells which by the lives a leak costs: *all*, or
+  a number.
 - One that others run in place of is off the board meanwhile: out of every reach, with nothing on it running, but still
   of its round.
 
@@ -300,7 +302,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Daze | Control | Debuff | Stops it, keeps its abilities from firing and breaks what it is casting, like Freeze; it can't dodge: its Agility counts as none unless it is lower still. |
 | Doom | Hex | Debuff | When it ends, it takes a share of all the damage it took while it lasted, as shadow damage. |
 | Blight | Hex | Debuff | It has Poison for as long as this lasts, and a slow that grows to its strongest as it ends. |
-| Backlash | Hex | Debuff | Its Regeneration deals it damage instead of restoring health, and a Heal or a Shield strikes it at once with all it would give instead (a Heal it already had too); a renewed Heal strikes only what it adds. On a Boss a Shield strikes for at most 3% of its full health, and its own healing and Regeneration are left alone. |
+| Backlash | Hex | Debuff | What would heal or shield it, up to the points the hex holds, strikes it as magic damage instead: its Regeneration and Rewinds as they come, a Heal or a Shield at once (a Heal it already had too); a renewed Heal strikes only what it adds. What is left of one past those points lands, a Shield thinner and a Heal shorter, and once they are spent the hex ends. Tenacity shrinks the points, not its time. |
 | Silence | Control | Debuff | Its abilities don't fire and what it is casting breaks; abilities on death and auras still do. |
 | Anchor | Control | Debuff | Holds Move speed to at most 75% of its base, whatever raises it, and it comes back over its last 0.5 s. |
 | Unravel | Weakness | Debuff | Each stack: Magic resist -5, up to 20 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
@@ -409,7 +411,7 @@ burning through a freeze. Selling a tower fades out every zone it left, as a wav
 | Jamming field  | Hornet, from Champion      | Works on towers, not enemies: every tower inside fires slower and reaches less far; two jamming fields never stack, the strongest counts, but a jamming and a blinding field add up; it lasts until the wave is over |
 
 An Airborne enemy is not reached by burning ground, tar, frost ground or fallout; every other zone, shot and effect
-still reaches it. A Sure-footed one takes tar's and frost ground's damage but is neither slowed nor frozen by them.
+still reaches it. One flying is Airborne until it lands: the Warden's Nurses fly straight to her as she seals. A Sure-footed one takes tar's and frost ground's damage but is neither slowed nor frozen by them.
 
 ## Damage numbers
 

@@ -63,11 +63,10 @@ final class EffectSentences {
             case DOOM -> TermText.of("when it ends, it takes a share of all the damage it took while it lasted, as shadow damage");
             case BLIGHT -> TermText.of("it has ").plus(EffectKind.POISON)
                     .plus(" for as long as this lasts, and a slow that grows to its strongest as it ends");
-            case BACKLASH -> TermText.of("its ").plus(EnemyStat.REGENERATION)
-                    .plus(" deals it damage instead of restoring health, and a ").plus(EffectKind.HEAL)
-                    .plus(" or a ").plus(EffectKind.SHIELD).plus(" strikes it at once with all it would give instead; a Boss's ")
-                    .plus(EnemyStat.REGENERATION).plus(" and heals it leaves alone, and a ").plus(EffectKind.SHIELD)
-                    .plus(" strikes a Boss for at most " + TermNumbers.percent(EffectKind.BOSS_SHIELD_STRIKE_SHARE) + " of its full health");
+            case BACKLASH -> TermText.of("what would heal or shield it, up to the points the hex holds, strikes it as magic damage"
+                    + " instead: its ").plus(EnemyStat.REGENERATION).plus(" as it comes, a ").plus(EffectKind.HEAL)
+                    .plus(" or a ").plus(EffectKind.SHIELD).plus(" at once; what is left of one past those points lands, and"
+                    + " once they are spent the hex ends");
             case SILENCED -> TermText.of("its abilities don't fire and what it is casting breaks; abilities on death and auras still do");
             case ANCHORED -> TermText.of("holds ").plus(EnemyStat.MOVE_SPEED)
                     .plus(" to at most " + TermNumbers.percent(1f - kind.rule().slowPerStack())

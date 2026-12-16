@@ -14,6 +14,7 @@ import td.ui.render.WardenBossDraw;
 import td.ui.render.WardenCombDraw;
 import td.ui.render.WardenCordDraw;
 import td.ui.render.WardenDropDraw;
+import td.ui.render.WardenFlightDraw;
 import td.ui.render.WardenThreadDraw;
 import td.util.ThreadConfined;
 
@@ -62,6 +63,7 @@ final class WardenArt {
             case WardenCordDraw cord -> paintCord(g2, cord, scale);
             case WardenAmberDraw block -> paintBlock(g2, block);
             case WardenDropDraw drop -> paintDrop(g2, drop);
+            case WardenFlightDraw flight -> paintFlight(g2, flight);
         }
     }
 
@@ -199,6 +201,44 @@ final class WardenArt {
         g2.setColor(EnemyEffects.faded(AMBER_EDGE, block.alpha()));
         g2.draw(front);
         g2.setStroke(stroke);
+    }
+
+    /**
+     * A tapering streak of wax from the tail to the flying Nurse, its brighter core shorter, and two wing blades over its
+     * back, beating as it goes.
+     */
+    private static void paintFlight(Graphics2D g2, WardenFlightDraw flight) {
+        double dx = flight.toX() - flight.fromX();
+        double dy = flight.toY() - flight.fromY();
+        double length = Math.hypot(dx, dy);
+        double cell = flight.cell();
+        if (length >= 1) {
+            double sideX = -dy / length;
+            double sideY = dx / length;
+            double wide = 0.17 * cell;
+            g2.setColor(EnemyEffects.faded(WAX, 0.4 * flight.alpha()));
+            g2.fill(FlatShapes.polygon(new double[] {flight.fromX(), flight.fromY()},
+                    new double[] {flight.toX() + sideX * wide, flight.toY() + sideY * wide},
+                    new double[] {flight.toX() - sideX * wide, flight.toY() - sideY * wide}));
+            double coreX = flight.toX() - dx * 0.55;
+            double coreY = flight.toY() - dy * 0.55;
+            g2.setColor(EnemyEffects.faded(SHINE, 0.55 * flight.alpha()));
+            g2.fill(FlatShapes.polygon(new double[] {coreX, coreY},
+                    new double[] {flight.toX() + sideX * wide * 0.4, flight.toY() + sideY * wide * 0.4},
+                    new double[] {flight.toX() - sideX * wide * 0.4, flight.toY() - sideY * wide * 0.4}));
+        }
+        double flap = Math.sin(2 * Math.PI * flight.beat()) * 0.6;
+        double rootX = flight.toX();
+        double rootY = flight.toY() - 0.38 * cell;
+        double span = 0.42 * cell;
+        double root = 0.08 * cell;
+        g2.setColor(EnemyEffects.faded(SHINE, 0.85 * flight.alpha()));
+        for (int side = -1; side <= 1; side += 2) {
+            double tipX = rootX + side * span * Math.cos(flap);
+            double tipY = rootY - span * Math.sin(flap) * 0.7;
+            g2.fill(FlatShapes.polygon(new double[] {rootX, rootY - root}, new double[] {tipX, tipY - root * 0.5},
+                    new double[] {tipX - side * root, tipY + root}, new double[] {rootX, rootY + root}));
+        }
     }
 
     private static void paintDrop(Graphics2D g2, WardenDropDraw drop) {

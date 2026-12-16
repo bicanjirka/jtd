@@ -190,10 +190,15 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
 
     /** A hex of {@code kind} for {@code durationTicks}; what it pays out goes through {@code sink}. */
     public static Effect hex(EffectKind kind, int durationTicks, DamageSink sink) {
-        if (kind.category() != EffectCategory.HEX) {
-            throw new IllegalArgumentException(kind + " is not a hex");
+        if (kind.category() != EffectCategory.HEX || kind == EffectKind.BACKLASH) {
+            throw new IllegalArgumentException(kind + " is not a hex without a pool");
         }
         return timed(kind, durationTicks, sink);
+    }
+
+    /** Backlash for {@code durationTicks}: the next {@code units} that would heal or shield it strike it through {@code sink}. */
+    public static Effect backlash(int durationTicks, float units, DamageSink sink) {
+        return of(EffectKind.BACKLASH, durationTicks, sink, new EffectDynamics.TurnPool(units));
     }
 
     /**
@@ -460,8 +465,7 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
     EffectDynamics.ShieldPool shieldPool() {
         return switch (this.dynamics) {
             case EffectDynamics.ShieldPool shield -> shield;
-            case EffectDynamics.HealOverTime _, EffectDynamics.StackShares _, EffectDynamics.OneClock _ ->
-                    throw this.wrongFamily("a shield");
+            case EffectDynamics.Shares _, EffectDynamics.OneClock _ -> throw this.wrongFamily("a shield");
         };
     }
 
@@ -484,7 +488,8 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
                     this.scaledBy(length, stacks.withFadeTicks(length.applyAsInt(stacks.fadeTicks())));
             case EffectDynamics.Shares shares -> this.scaledBy(length, shares.retimed(length));
             case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Slow _, EffectDynamics.FuelPool _,
-                 EffectDynamics.Distance _, EffectDynamics.GrowingSlow _ -> this.scaledBy(length, this.dynamics);
+                 EffectDynamics.Distance _, EffectDynamics.GrowingSlow _, EffectDynamics.TurnPool _ ->
+                    this.scaledBy(length, this.dynamics);
         };
     }
 
@@ -538,10 +543,11 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
 
     /**
      * This effect at {@code factor}, as tenacity makes it come in: a pool's fuel, so the time it burns and what it
-     * deals both shrink; any other kind's time.
+     * deals both shrink, and what a Backlash turns; any other kind's time.
      */
     public Effect retimedBy(float factor) {
         return this.kind.isFuelPool() ? this.withDynamics(this.poolFamily().scaledBy(factor))
+                : this.kind == EffectKind.BACKLASH ? this.withDynamics(new EffectDynamics.TurnPool(BacklashTurn.left(this) * factor))
                 : this.withDurationScaledBy(factor);
     }
 
@@ -569,27 +575,21 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
     private EffectDynamics.Dose doseFamily() {
         return switch (this.dynamics) {
             case EffectDynamics.Dose dose -> dose;
-            case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Stacks _, EffectDynamics.Slow _,
-                 EffectDynamics.FuelPool _, EffectDynamics.Distance _, EffectDynamics.GrowingSlow _,
-                 EffectDynamics.Shares _ -> throw this.wrongFamily("a dose");
+            case EffectDynamics.OneClock _, EffectDynamics.Shares _ -> throw this.wrongFamily("a dose");
         };
     }
 
     private EffectDynamics.Stacks stacksFamily() {
         return switch (this.dynamics) {
             case EffectDynamics.Stacks stacks -> stacks;
-            case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Slow _, EffectDynamics.FuelPool _,
-                 EffectDynamics.Distance _, EffectDynamics.Dose _, EffectDynamics.GrowingSlow _,
-                 EffectDynamics.Shares _ -> throw this.wrongFamily("a stack count");
+            case EffectDynamics.OneClock _, EffectDynamics.Shares _ -> throw this.wrongFamily("a stack count");
         };
     }
 
     private EffectDynamics.FuelPool poolFamily() {
         return switch (this.dynamics) {
             case EffectDynamics.FuelPool pool -> pool;
-            case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Stacks _, EffectDynamics.Slow _,
-                 EffectDynamics.Distance _, EffectDynamics.Dose _, EffectDynamics.GrowingSlow _,
-                 EffectDynamics.Shares _ -> throw this.wrongFamily("a pool");
+            case EffectDynamics.OneClock _, EffectDynamics.Shares _ -> throw this.wrongFamily("a pool");
         };
     }
 

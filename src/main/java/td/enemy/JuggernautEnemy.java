@@ -79,7 +79,7 @@ final class JuggernautEnemy {
     /** The Bulwark the Citadel raises as {@code phase} begins, of {@code healthShare} of its full health. */
     private static Ability raised(int phase, float healthShare) {
         return new Ability(AbilityTerm.BULWARK, new PhaseBeganTrigger(phase),
-                new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(healthShare).breakingUnderBacklash(), new SelfTarget()));
+                new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(healthShare), new SelfTarget()));
     }
 
     /** What breaking the Bulwark of {@code phase} does to the Citadel: it is Dazed, and gets back a share of its health. */

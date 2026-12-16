@@ -5,9 +5,11 @@ import td.path.ArcLengthPath;
 import td.path.Breach;
 import td.path.Lane;
 import td.path.PathPose;
+import td.path.Shortcut;
 import td.path.Vec2;
 import td.util.ThreadConfined;
 import td.world.LoadedLevel;
+import td.zone.ZoneKind;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +29,8 @@ final class PathMotion {
      */
     private static final int PROGRESSION_SCALE = 1_000_000;
     private static final double THROW_STEP = 1;
+    /** What one in flight floats over. */
+    private static final GroundTrait IN_FLIGHT = GroundTrait.airborne();
 
     private final Supplier<BoardGeometry> board;
     /**
@@ -58,6 +62,31 @@ final class PathMotion {
     private final double[] past = new double[RewindAction.LONGEST_TICKS / MobHealth.SAMPLE_TICKS + 1];
     private int samples;
     private double turnedBackBy;
+    /** The cut of its lane it flies now; empty while it walks. */
+    private Optional<Flight> flight = Optional.empty();
+
+    /**
+     * A straight cut of its lane it flies, which its course takes in place of the lane between where it took off and
+     * where it lands.
+     *
+     * @param from    where it took off, along its course and its lane alike
+     * @param to      where it lands, along its lane
+     * @param landing where it lands, along its course as it flies
+     * @param near    where it took off, in board pixels
+     */
+    private record Flight(double from, double to, double landing, Vec2 near) {
+
+        /** Where along its lane a place {@code along} its course as it flies is: on the cut, as far through it. */
+        double onLane(double along) {
+            if (along <= this.from) {
+                return along;
+            }
+            if (along >= this.landing) {
+                return along - this.landing + this.to;
+            }
+            return this.from + (along - this.from) / (this.landing - this.from) * (this.to - this.from);
+        }
+    }
 
     /** @param localOffset relative to the spawn-point facing: {@code x} forward, {@code y} lateral */
     PathMotion(Way way, LoadedLevel level, int pathIndex, Vec2 localOffset, Supplier<BoardGeometry> board) {
@@ -216,9 +245,65 @@ final class PathMotion {
         return this.lane;
     }
 
-    /** Whether its course is its lane, once. */
+    /** Whether its course is its lane, once; not while it flies a cut of it. */
     private boolean walksItsLane() {
-        return this.course().filter(path -> path.pieces() == 1).isPresent();
+        return this.flight.isEmpty() && this.course().filter(path -> path.pieces() == 1).isPresent();
+    }
+
+    /** Whether it flies a cut of its lane now. */
+    boolean isFlying() {
+        return this.flight.isPresent();
+    }
+
+    /** How far a ground zone of {@code kind} reaches it, {@code own} by its traits: in flight no more than one Airborne. */
+    GroundReach groundReach(ZoneKind kind, GroundReach own) {
+        if (this.flight.isEmpty()) {
+            return own;
+        }
+        GroundReach flying = IN_FLIGHT.groundReach(kind);
+        return flying.compareTo(own) > 0 ? flying : own;
+    }
+
+    /** Where it took off, in board pixels, while it flies; empty while it walks. */
+    Optional<Vec2> tookOffAt() {
+        return this.flight.map(Flight::near);
+    }
+
+    /**
+     * It flies from where it stands straight to {@code to}, further along its lane, by the same cut a fallen wall makes,
+     * so how far it has to go stays defined all the way; it walks on along its lane from there. Only one that walks its
+     * lane once flies; {@code by} is its id, as it would be of one that brought a wall down.
+     *
+     * @return whether it took off
+     */
+    boolean flyTo(double to, String by) {
+        Optional<ArcLengthPath> path = this.course();
+        if (!this.walksItsLane() || this.distanceAlong <= 0 || path.map(ArcLengthPath::totalLength).orElse(0.0) <= to
+                || to <= this.distanceAlong) {
+            return false;
+        }
+        Lane own = Lane.of(this.lane.path()).withShortcut(this.distanceAlong, to);
+        Shortcut cut = own.shortcuts().getFirst();
+        BoardGeometry geometry = this.board.get();
+        Lane flown = own.opened(new Breach(cut.wall(), by, new Vec2(this.x / geometry.scale(), this.y / geometry.scale()),
+                this.facingRadians));
+        double step = Math.hypot(cut.far().x() - cut.near().x(), cut.far().y() - cut.near().y());
+        this.flight = Optional.of(new Flight(this.distanceAlong, to, this.distanceAlong + step, cut.near()));
+        this.course = Course.of(flown.course(), flown.path().points());
+        this.updatePosition();
+        return true;
+    }
+
+    /** It lands: back on its lane's course where the cut ends, and so is every place it was written down at. */
+    private void land(Flight flown) {
+        this.flight = Optional.empty();
+        this.course = Course.of(this.lane.course(), this.lane.path().points());
+        for (int i = 0; i < Math.min(this.samples, this.past.length); i++) {
+            this.past[i] = flown.onLane(this.past[i]);
+        }
+        this.distanceAlong = flown.onLane(this.distanceAlong);
+        this.advancedFrom = this.distanceAlong;
+        this.updatePosition();
     }
 
     /**
@@ -409,7 +494,9 @@ final class PathMotion {
         /** To the joint between two pieces of it. */
         CROSSED,
         /** To the path's end; the position then stays where it was. */
-        ENDED
+        ENDED,
+        /** To the end of the cut it flew: it walks its lane again. */
+        LANDED
     }
 
     /**
@@ -432,10 +519,14 @@ final class PathMotion {
             this.prevX = this.x;
             this.prevY = this.y;
         }
-        return step;
+        Optional<Flight> landed = this.flight.filter(flown -> this.distanceAlong >= flown.landing());
+        landed.ifPresent(this::land);
+        return landed.isPresent() ? Step.LANDED : step;
     }
 
-    private Step advance(ArcLengthPath path, double distance) {
+    private Step advance(ArcLengthPath path, double asked) {
+        // A flight ends where its cut does, never past it.
+        double distance = this.flight.map(flown -> Math.max(0.0, Math.min(flown.landing() - this.distanceAlong, asked))).orElse(asked);
         int piece = path.pieceAt(this.distanceAlong);
         double before = this.distanceAlong;
         this.advancedFrom = before;

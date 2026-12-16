@@ -402,9 +402,9 @@ The requester's (2026-12-10), for whoever plans, builds or reviews a boss:
   undoes a phase. A notch stands on its health bar at each health mark still ahead, and by the bar every boss shows its
   phases as dots, those done and those to come, whatever they start at (2026-12-11).
 - ✅ **What leaks is either the boss or its company** (2026-12-11). The boss loses the level; its company, whatever it
-  calls, sheds or leaves, costs the lives of any other enemy, so Shades and tails cost lives too. A leaked type boss
-  keeps losing the level, and the bodies a boss goes on in (the Knight's Order, the Golem's pieces) keep what their
-  entries say.
+  calls, sheds or leaves, costs the lives of any other enemy. ✅ But for two (2026-12-16, after play): a Shade and a tail
+  that leak cost no life, since the healing they give their boss is their price. A leaked type boss keeps losing the
+  level, and the bodies a boss goes on in (the Knight's Order, the Golem's pieces) keep what their entries say.
 - ✅ **A light of its own** (2026-12-11): each boss has a distinct light colour.
 - ✅ **No reworks before they are played** (2026-12-11): the Long Winter, the Citadel, the Last Lap and the Untouchable
   stay as they are until then.
@@ -414,8 +414,8 @@ The requester's (2026-12-10), for whoever plans, builds or reviews a boss:
   long it stands Dazed; what its ability applies is longer or shorter: for the Juggernaut's 100 tenacity 10, 14 and 18 s,
   for the Magma's -25 about 7 s.
 - ✅ **Shields:** damage over time and Shadow damage pass a boss's shield as any other's. The Templar's Divine Shield
-  alone stops all damage. Backlash denies a boss its shield, and the damage it deals instead is at most 3% of the boss's
-  full health; a boss's healing and regeneration it does not touch at all.
+  alone stops all damage. ✅ Backlash meets a boss as any enemy (2026-12-13, replacing a 3% cap on what it turned and
+  leaving a boss's healing alone): it turns the next points that would heal or shield it, its hex's pool, and no more.
 - ✅ **Shares, not points:** what can be a share of the boss's full health is one, so that refitting a boss changes one
   number.
 - ✅ **Other enemies:** a boss is neither shoved by a Gust nor turned back by a Rewind, the Keeper's own aside.
@@ -521,7 +521,7 @@ save that of its own: that one comes last, once no other is left, and escaping t
 - **I:** as above. **II:** it also blinds the towers wherever it reappears.
 - **III:** it disappears, and a Soldier Ghost rises on every cell of its misty segments, about 4 each, taking the mist with it,
   and one where it stands (2026-12-11). One that
-  leaks costs a life, as any company does, and heals the boss 2%. Each has a share of the boss's full health, 1% to start with.
+  leaks costs no life (✅ 2026-12-16; before, one) and heals the boss 2%. Each has a share of the boss's full health, 1% to start with.
 - **IV:** once all of them are killed or leaked, it returns where it left and walks its remaining segments.
 - ✅ No more than 48 rise out of the mist, the oldest mist first.
 - ✅ Those that rise are Shades, Soldier Ghosts but for one thing: they don't fade out as they are first hurt, or most
@@ -536,7 +536,8 @@ no longer grows as it is hurt (2026-12-11); its other stats stay.
 
 Keeping it debuffed is the point: with towers well placed it never heals.
 
-- **I:** as above. **II:** immune to Backlash. **III:** nothing more (its growth per cleanse dropped 2026-12-11).
+- **I:** as above. **II:** nothing more (its immunity to Backlash dropped 2026-12-13). **III:** nothing more (its growth
+  per cleanse dropped 2026-12-11).
 
 ✅ **It lifts more each phase** (2026-12-11): a cast lifts one debuff in the first phase, two in the second and three in
 the third, and heals a share of the 10% for each it did not find.
@@ -569,14 +570,15 @@ and 18% of full health). Nothing holds the boss while one stands. Hits wear it d
 Shadow pass it, as any shield. When hits break it, the boss is Dazed 5, 7, then 9 s and heals half that Bulwark's size
 over 5 s. A mark reached while a Bulwark still stands adds the new one on top and earns no Daze of its own: what breaks them all
 earns the first one's, once. Raising one ends a hold already on the boss. It has +25 plating and
-insulation while neither frozen nor Dazed. ✅ Backlash breaks a Bulwark as it goes up (2026-12-11), Daze and heal
-included. It is not immune to Daze as its Champion is: anything may
+insulation while neither frozen nor Dazed. ✅ Backlash takes its pool off a Bulwark as off any shield: the Bulwark goes
+up thinner, and only hits break it (2026-12-13; replaces "Backlash breaks a Bulwark as it goes up", 2026-12-11). It is
+not immune to Daze as its Champion is: anything may
 Daze it while no Bulwark stands.
 
 #### Salamander
 
 ✅ At each quarter of health it drops a tail that heals it until the tail is killed. The tail crawls on slowly, so a
-round always ends; it costs lives if it leaks, as any company does, and dies with the boss. Each 10% of health it is
+round always ends; it costs no life if it leaks (✅ 2026-12-16; before, one), and dies with the boss. Each 10% of health it is
 missing gives the boss regeneration, a share of its full health (0.1% a second to start with); its Torpor still stops regeneration while it is
 frozen.
 
@@ -889,8 +891,10 @@ Where this section and those above differ, this section holds.
 
 **Every Boss**
 
-- **Backlash is capped on a Boss:** one restore it turns into damage deals at most 3% of the Boss's full health. A
-  Boss's own shells, hides, Rewinds and regeneration were being turned into hits of up to half its health.
+- ✅ **Backlash is a pool** (2026-12-13, after the review; it replaces a cap of 3% of a Boss's health on one restore it
+  turned): for every enemy, rank never read, the next 400 points that would heal or shield it strike it as magic damage
+  instead; spent, the hex ends. What is left of a restore past them lands, a shield thinner, a heal shorter. Tenacity
+  shrinks the pool, not its time. No enemy or boss is immune to Backlash; a general immunity to hexes still keeps it out.
 - **Tenacity:** the Minotaur's daze at a wall stays the one effect that ignores tenacity, being its own. No other may
   without a strong reason.
 - **Marks on the ground for a boss's stands** (the Keeper's crossroads, the Colossus's crossings) appear when the boss
@@ -898,9 +902,10 @@ Where this section and those above differ, this section holds.
 
 **The Keeper of Hours**
 
-- **Immune to Backlash and to Silence.** In its stasis it is immune to Freeze, Daze and Silence as well.
+- **Immune to Silence.** In its stasis it is immune to Freeze, Daze and Silence as well. (Its immunity to Backlash was
+  dropped unbuilt, 2026-12-13: a Rewind under Backlash gives back the hex's pool less, no more.)
 - **The stasis keeps 50% off** damage, hits and over time alike (75% would need about 68% of its full health dealt to
-  cross that slice; Backlash, now gone, was what skipped it), said once, as "takes 50% less damage". In the stasis its
+  cross that slice; Backlash, held now to its pool, was what skipped it), said once, as "takes 50% less damage". In the stasis its
   armor and magic resist rise to 100 (from 50), so it takes a quarter of each hit while it stands. It looks like a
   stasis: held, still, out of time.
 - **No regular Rewinds in the stasis;** the two long Rewinds stay. Phase 3's regular Rewinds reach 6 s back, not 3,
@@ -918,6 +923,14 @@ Where this section and those above differ, this section holds.
 
 - **Her Nurses are Elite,** not Veteran, and their feed reaches further. They feed her only in a seal, by the cords;
   outside a seal they heal and ward the brood and each other, never her.
+- **Her Nurse call refills** (2026-12-13): every 5 s it brings as many Elite Nurses as it takes to have four alive, all
+  born at the entrance at once; phases as before. Her Nurses walk at twice the Mender's pace (2.56, four times hers);
+  the Mender and the hive's other Brood Nurses keep theirs. No haste on the seal.
+- **Her Nurses fly in** (2026-12-13): the tick she seals, each living Nurse not already within feeding reach flies in a
+  straight line to its place behind her, over a straight cut of the lane they share (the cut a broken wall makes), so
+  its progress stays defined and targeting, leaks, Drag and Gust work as ever. It is Airborne while it flies; every
+  tower can still hit it. It flies at 10 (about 6 cells a second): even one at the entrance lands within the first few
+  seconds of the 10 s seal.
 - **Her drone call** takes 1 s, not 1.5, and calls 2 before her first seal and 4 between her seals. None in her frenzy.
 - **The Seal effect says what the shell lets through,** as the Amber Shell trait does.
 - **At her death** what she called is dazed, shortened by tenacity like any daze, and her text says so plainly.
@@ -1041,8 +1054,8 @@ one is where it stands, in the wave script alone, never in the boss's definition
   Skirmisher least so. The Juggernaut, Magma and the Templar keep most of their threat against a larger defence.
 - **A writer can put each health at 100 into its definition,** as the price writer does for towers, once rounded; the
   owner reads the change and plays before it is kept.
-- **Who wins is the game's own verdict.** Whatever leaks, the boss or its company (an eighth of the Landslide, a Shade,
-  a tail, a Walker of the stream), a life lost is a loss; no boss is measured by rules of its own. How far each boss
+- **Who wins is the game's own verdict.** Whatever leaks, the boss or its company (an eighth of the Landslide, a Walker
+  of the stream), a life lost is a loss; no boss is measured by rules of its own. How far each boss
   got (laps, stretches, pieces) is worked out per boss, for the report only.
 - **The power scales the boss's health, and with it all that is a share of it:** the Knights of the Order, shields,
   heals, tails, Shades, squads, the Landslide's pieces. Times do not scale: at every power the fight lasts about as

@@ -197,8 +197,13 @@ final class BurstHexes {
 
         @Override
         public void curse(EnemyMob target, EffectKind kind, int ticks) {
-            BurstHexes.this.hits.apply(target, sink -> Effect.hex(kind, ticks,
-                    kind == EffectKind.BACKLASH ? this.striking(target, sink) : sink));
+            BurstHexes.this.hits.apply(target, sink -> Effect.hex(kind, ticks, sink));
+        }
+
+        @Override
+        public void backlash(EnemyMob target, int ticks, float points) {
+            float units = DamageUnits.ofPoints(points);
+            BurstHexes.this.hits.apply(target, sink -> Effect.backlash(ticks, units, this.striking(target, sink)));
         }
 
         /** {@code sink}, telling each strike it deals to {@code target}. */

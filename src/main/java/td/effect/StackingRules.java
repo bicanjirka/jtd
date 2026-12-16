@@ -81,6 +81,7 @@ final class StackingRules {
             case EffectDynamics.Distance distance -> distance.perCell().amount();
             case EffectDynamics.GrowingSlow _ -> effect.grownSlow();
             case EffectDynamics.Dose dose -> dose.perTick();
+            case EffectDynamics.TurnPool pool -> pool.left();
         };
     }
 

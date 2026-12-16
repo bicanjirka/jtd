@@ -9,6 +9,9 @@ interface HexHand {
     /** The hex {@code kind} for {@code ticks}. */
     void curse(EnemyMob target, EffectKind kind, int ticks);
 
+    /** Backlash for {@code ticks}, turning the next {@code points} that would heal or shield it. */
+    void backlash(EnemyMob target, int ticks, float points);
+
     /** Blight for {@code ticks}: a slow growing by {@code slowPerTick} from {@code start}. */
     void blight(EnemyMob target, int ticks, float slowPerTick, float start);
 

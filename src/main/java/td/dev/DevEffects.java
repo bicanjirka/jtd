@@ -35,6 +35,7 @@ public final class DevEffects {
     private static final DevField SLOW = new DevField("Slow %", 40f, 1f, 80f);
     private static final DevField FUEL = new DevField("Fuel", 100f, 1f, 100_000f);
     private static final DevField SHIELD_POINTS = new DevField("Points", 50f, 1f, 100_000f);
+    private static final DevField TURNED_POINTS = new DevField("Turns", 400f, 1f, 100_000f);
     private static final DevField HEAL_PER_SECOND = new DevField("Heal/s", 10f, 0.1f, 100_000f);
     private static final DevField DAMAGE_PER_CELL = new DevField("Dmg/cell", 5f, 0.1f, 100_000f);
     private static final DevField DAMAGE_PER_SECOND = new DevField("Dmg/s", 8f, 0.1f, 100_000f);
@@ -142,7 +143,9 @@ public final class DevEffects {
             case SICKENED -> counting(kind, Effect::sickened);
             case IRRADIATED -> one(List.of(DAMAGE_PER_SECOND, HALF_LIFE),
                     in -> Effect.irradiated(in.value(0), in.ticks(1), in.sink()));
-            case BACKLASH, DOOM -> timed((ticks, sink) -> Effect.hex(kind, ticks, sink));
+            case DOOM -> timed((ticks, sink) -> Effect.hex(kind, ticks, sink));
+            case BACKLASH -> one(List.of(SECONDS, TURNED_POINTS),
+                    in -> Effect.backlash(in.ticks(0), DamageUnits.ofPoints(in.value(1)), in.sink()));
             case BLIGHT -> new Builds<>(List.of(SECONDS, FUEL), in -> List.of(
                     Effect.blight(in.ticks(0), BlightHex.SLOW_PER_TICK, 0f, 0f, in.sink()),
                     Effect.poison(in.magic(1), in.sink())));

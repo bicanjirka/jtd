@@ -59,6 +59,6 @@ final class WalkerEnemy {
     /** Ten each of the ranks below Elite, then Elites. */
     private static Ability march(int everyTicks, PhaseSpan phases) {
         return new Ability(AbilityTerm.MARCH, new PeriodicTrigger(everyTicks),
-                new MarchAction("walker", List.of(Rank.GRUNT, Rank.SOLDIER, Rank.VETERAN, Rank.ELITE), 10, 60)).inPhases(phases);
+                MarchAction.of("walker", List.of(Rank.GRUNT, Rank.SOLDIER, Rank.VETERAN, Rank.ELITE), 10, 60)).inPhases(phases);
     }
 }

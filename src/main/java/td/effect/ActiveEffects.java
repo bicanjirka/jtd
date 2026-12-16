@@ -75,9 +75,7 @@ public final class ActiveEffects {
     private static float slowNow(Effect effect) {
         return switch (effect.dynamics()) {
             case EffectDynamics.GrowingSlow _ -> effect.grownSlow();
-            case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Stacks _, EffectDynamics.Slow _,
-                 EffectDynamics.FuelPool _, EffectDynamics.Distance _, EffectDynamics.Dose _, EffectDynamics.Shares _ ->
-                    fadingSlowNow(effect);
+            case EffectDynamics.OneClock _, EffectDynamics.Shares _ -> fadingSlowNow(effect);
         };
     }
 
@@ -338,8 +336,7 @@ public final class ActiveEffects {
             case POOL -> OptionalDouble.of(PoolBurner.fullnessOf(effect.fuelLevel()));
             case TIMED -> switch (effect.dynamics()) {
                 case EffectDynamics.Slow _, EffectDynamics.GrowingSlow _ -> OptionalDouble.of(slowNow(effect));
-                case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Stacks _, EffectDynamics.FuelPool _,
-                     EffectDynamics.Distance _, EffectDynamics.Dose _, EffectDynamics.Shares _ -> OptionalDouble.empty();
+                case EffectDynamics.OneClock _, EffectDynamics.Shares _ -> OptionalDouble.empty();
             };
             case COUNT, SHARES, DOSE -> OptionalDouble.empty();
         };
@@ -524,7 +521,7 @@ public final class ActiveEffects {
                 }
                 case EffectDynamics.Shares _ -> effect.afterTicks(1);
                 case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Slow _,
-                     EffectDynamics.GrowingSlow _ -> countDown(effect);
+                     EffectDynamics.GrowingSlow _, EffectDynamics.TurnPool _ -> countDown(effect);
             };
             // What runs out keeps its last state until it is removed below.
             entry.setValue(next.orElse(effect));

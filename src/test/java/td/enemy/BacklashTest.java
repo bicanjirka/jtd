@@ -18,17 +18,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /** What Backlash does to a live mob's heals and shields, and which mobs it is worth casting on. */
 class BacklashTest {
 
     private static final int LONG = 1000;
+    private static final float POOL = 1000f;
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
 
-    /** Hexes {@code mob} with Backlash, crediting what it deals to {@code credited}. */
+    /** Hexes {@code mob} with a Backlash whose pool outlasts every restore, crediting what it deals to {@code credited}. */
     private static void backlash(DefinedEnemyMob mob, List<Damage> credited) {
-        mob.applyEffect(Effect.hex(EffectKind.BACKLASH, LONG, damage -> {
+        backlash(mob, Float.MAX_VALUE, credited);
+    }
+
+    /** Hexes {@code mob} with a Backlash that turns {@code pool} units, crediting what it deals to {@code credited}. */
+    private static void backlash(DefinedEnemyMob mob, float pool, List<Damage> credited) {
+        mob.applyEffect(Effect.backlash(LONG, pool, damage -> {
             credited.add(damage);
             mob.doDamage(damage);
         }));
@@ -63,33 +70,100 @@ class BacklashTest {
     }
 
     @Test
-    void aShieldOnABacklashedBossStrikesForNoMoreThanItsCappedShareOfFullHealth() {
-        DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("boss"), Rank.BOSS);
+    void aBossIsStruckLikeAnyEnemyForAllItsPoolTurns() {
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("boss")
+                .withTraits(List.of(new RegenerationTrait(20f))), Rank.BOSS);
+        boss.doDamage(Damage.physical(boss.getHealth() / 2));
         List<Damage> credited = new ArrayList<>();
         backlash(boss, credited);
+        int wounded = boss.getHealth();
 
-        int threePercent = Math.round(boss.getHealth() * 0.03f);
-        boss.applyEffect(Effect.shield(threePercent * 10, 100, DamageSink.none()));
+        boss.applyEffect(Effect.shield(1500f, 100, DamageSink.none()));
+        boss.doTick(1);
 
-        assertThat(credited).containsExactly(Damage.magic(threePercent));
-        assertThat(boss.hasEffect(EffectKind.SHIELD)).isFalse();
+        assertThat(credited).first().isEqualTo(Damage.magic(1500));
+        assertThat(credited).hasSize(2);
+        assertThat(boss.getHealth()).isLessThan(wounded);
     }
 
     @Test
-    void backlashLeavesABossItsHealing() {
-        DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("boss")
-                .withTraits(List.of(new RegenerationTrait(20f))), Rank.BOSS);
-        boss.applyEffect(Effect.heal(30, 50, DamageSink.none()));
+    void aPoolIsSpentAcrossRestoresAndTheHexEndsOnceNothingIsLeftOfIt() {
+        DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 4);
         List<Damage> credited = new ArrayList<>();
-        backlash(boss, credited);
-        boss.applyEffect(Effect.heal(30, 50, DamageSink.none()));
-        boss.doDamage(Damage.physical(boss.getHealth() / 2));
-        int wounded = boss.getHealth();
+        backlash(enemy, POOL, credited);
 
-        boss.doTick(1);
+        enemy.applyEffect(Effect.shield(POOL / 2, 100, DamageSink.none()));
+        boolean hexedAfterTheFirst = enemy.hasEffect(EffectKind.BACKLASH);
+        enemy.applyEffect(Effect.shield(POOL / 2, 100, DamageSink.none()));
 
-        assertThat(credited).isEmpty();
-        assertThat(boss.getHealth()).isGreaterThan(wounded);
+        assertThat(credited).containsExactly(Damage.magic(Math.round(POOL / 2)), Damage.magic(Math.round(POOL / 2)));
+        assertThat(hexedAfterTheFirst).isTrue();
+        assertThat(enemy.hasEffect(EffectKind.BACKLASH)).isFalse();
+        assertThat(enemy.hasEffect(EffectKind.SHIELD)).isFalse();
+    }
+
+    @Test
+    void aShieldLargerThanWhatThePoolHasLeftStrikesForThatAndGoesOnThinnerByIt() {
+        DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 4);
+        List<Damage> credited = new ArrayList<>();
+        backlash(enemy, POOL, credited);
+
+        enemy.applyEffect(Effect.shield(POOL * 3, 100, DamageSink.none()));
+
+        assertThat(credited).containsExactly(Damage.magic(Math.round(POOL)));
+        assertThat(enemy.activeEffect(EffectKind.SHIELD).map(Effect::shieldRemaining).orElseThrow()).isCloseTo(POOL * 2, within(1f));
+        assertThat(enemy.hasEffect(EffectKind.BACKLASH)).isFalse();
+    }
+
+    @Test
+    void aHealLargerThanWhatThePoolHasLeftStrikesForThatAndGoesOnShorterInProportion() {
+        DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 4);
+        List<Damage> credited = new ArrayList<>();
+        int perTick = 20;
+        int ticks = 100;
+        float worth = StatCurves.restoreFactor(0f);
+        float pool = perTick * ticks * worth / 4;
+        backlash(enemy, pool, credited);
+
+        enemy.applyEffect(Effect.heal(perTick, ticks, DamageSink.none()));
+
+        assertThat(credited).containsExactly(Damage.magic((int) pool));
+        assertThat(enemy.activeEffect(EffectKind.HEAL).map(Effect::remainingTicks)).hasValue(ticks * 3 / 4);
+    }
+
+    @Test
+    void regenerationPastWhatThePoolHasLeftHealsAgainOnceItIsSpent() {
+        float pointsPerSecond = 20f;
+        DefinedEnemyMob enemy = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("mending")
+                .withTraits(List.of(new RegenerationTrait(pointsPerSecond))));
+        enemy.doDamage(Damage.physical(enemy.getHealth() / 2));
+        List<Damage> credited = new ArrayList<>();
+        float perTick = DamageUnits.ofPoints(pointsPerSecond) / TickRate.TICKS_PER_SECOND;
+        backlash(enemy, perTick * 2, credited);
+        int wounded = enemy.getHealth();
+
+        for (int tick = 1; tick <= 3; tick++) {
+            enemy.doTick(tick);
+        }
+
+        assertThat(credited).containsExactly(Damage.magic(Math.round(perTick)), Damage.magic(Math.round(perTick)));
+        assertThat(enemy.hasEffect(EffectKind.BACKLASH)).isFalse();
+        assertThat(enemy.getHealth()).isEqualTo(wounded - Math.round(perTick));
+    }
+
+    @Test
+    void tenacityShrinksWhatABacklashTurnsAndLeavesItsTimeAlone() {
+        float tenacity = 100f;
+        DefinedEnemyMob enemy = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("stubborn")
+                .withTenacity(tenacity));
+        List<Damage> credited = new ArrayList<>();
+        backlash(enemy, POOL, credited);
+        int ticksLeft = enemy.activeEffect(EffectKind.BACKLASH).map(Effect::remainingTicks).orElseThrow();
+
+        enemy.applyEffect(Effect.shield(POOL, 100, DamageSink.none()));
+
+        assertThat(ticksLeft).isEqualTo(LONG);
+        assertThat(credited).containsExactly(Damage.magic(Math.round(POOL * StatCurves.durationFactor(tenacity))));
     }
 
     @Test

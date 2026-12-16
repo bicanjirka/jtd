@@ -3,6 +3,7 @@ package td.enemy;
 import td.damage.AttackOrigin;
 import td.damage.Damage;
 import td.effect.ActiveEffects;
+import td.effect.BacklashTurn;
 import td.effect.Cleanse;
 import td.effect.Effect;
 import td.effect.EffectKind;
@@ -31,7 +32,6 @@ final class MobEffects {
     private final EffectAdmission admission;
     private final FreezeMeter freezeMeter;
     private final MobStats stats;
-    private final MobHealth health;
 
     private IceKind lastIce = IceKind.FROST;
 
@@ -39,10 +39,9 @@ final class MobEffects {
      * @param live  the set these effects are kept in, empty and shared with {@code stats}
      * @param stats the mob's stats, which read {@code live} and are marked stale by each change
      */
-    MobEffects(ActiveEffects live, MobStats stats, MobHealth health, Rank rank) {
+    MobEffects(ActiveEffects live, MobStats stats, Rank rank) {
         this.live = live;
-        this.admission = new EffectAdmission(stats.traits(), rank);
-        this.health = health;
+        this.admission = new EffectAdmission(stats.traits());
         this.freezeMeter = new FreezeMeter(rank.freezeDrain());
         this.stats = stats;
     }
@@ -57,9 +56,8 @@ final class MobEffects {
         observer.effectRequested(effect, from);
         switch (this.admission.verdict(effect, this.live.has(EffectKind.BACKLASH),
                 this.live.has(EffectKind.SHIELD), this.stats.isSpurred(), this.stats.phase())) {
-            case STRUCK_SHIELD -> this.strikeInsteadOfShielding(effect, observer);
-            case STRUCK_HEAL -> this.live.find(EffectKind.BACKLASH).ifPresent(backlash ->
-                    this.strikeInsteadOfHealing(EffectAdmission.keyed(effect, from), backlash, observer));
+            case STRUCK_SHIELD -> this.turnShield(EffectAdmission.keyed(effect, from), from, observer);
+            case STRUCK_HEAL -> this.turnHeal(EffectAdmission.keyed(effect, from), from, observer);
             case NOTHING -> {
             }
             case IMMUNE -> observer.effectBlocked(effect.kind(), "immune");
@@ -79,13 +77,12 @@ final class MobEffects {
             observer.effectsNow(this.live, from);
         }
         if (incoming.kind() == EffectKind.BACKLASH && this.turnsHeals()) {
-            this.live.find(EffectKind.BACKLASH).ifPresent(landed ->
-                    this.live.find(EffectKind.HEAL).ifPresent(heal -> {
-                        this.live.consume(EffectKind.HEAL);
-                        this.stats.invalidate();
-                        this.strikeInsteadOfHealing(heal, landed, observer);
-                        observer.effectsNow(this.live, from);
-                    }));
+            this.live.find(EffectKind.HEAL).ifPresent(heal -> {
+                this.live.consume(EffectKind.HEAL);
+                this.stats.invalidate();
+                this.turnHeal(heal, from, observer);
+                observer.effectsNow(this.live, from);
+            });
         }
     }
 
@@ -107,35 +104,58 @@ final class MobEffects {
         observer.effectApplied(this.live, effect.kind());
     }
 
-    /** Strikes it through {@code backlash} for what {@code heal} adds to the heals turned before; the heal never goes on. */
-    private void strikeInsteadOfHealing(Effect heal, Effect backlash, MobObserver observer) {
+    /**
+     * Strikes it through its Backlash for what {@code heal} adds to the heals turned before, as far as the hex's pool
+     * turns it; what the pool could not take lands, as a heal shorter in proportion.
+     */
+    private void turnHeal(Effect heal, AttackOrigin from, MobObserver observer) {
         float worth = StatCurves.restoreFactor(this.stats.value(EnemyStat.SPIRIT));
-        int units = EffectAdmission.healStrike(this.turnedHeals.turn(heal), worth);
-        observer.effectTurned(EffectKind.HEAL, units);
-        if (units > 0) {
-            dealBacklash(backlash, units, observer);
+        long adds = this.turnedHeals.turn(heal);
+        int units = EffectAdmission.healStrike(adds, worth);
+        int struck = this.backlashTakes(units, observer);
+        observer.effectTurned(EffectKind.HEAL, struck);
+        if (struck < units) {
+            float landing = (units - struck) / (float) units * adds / TurnedHeals.worthOf(heal);
+            this.apply(heal.withDurationScaledBy(landing), from, observer);
         }
     }
 
-    /** Strikes it through its Backlash for {@code shield}'s pool; the shield never goes on. */
-    private void strikeInsteadOfShielding(Effect shield, MobObserver observer) {
-        int units = this.admission.shieldStrike(shield, this.health.max());
-        observer.effectTurned(EffectKind.SHIELD, units);
-        this.live.find(EffectKind.BACKLASH).ifPresent(backlash -> backlash.sink().apply(Damage.magic(units)));
+    /** Strikes it through its Backlash for {@code shield}'s pool, as far as the hex's pool turns it; the rest goes on. */
+    private void turnShield(Effect shield, AttackOrigin from, MobObserver observer) {
+        int units = Math.round(shield.shieldRemaining());
+        int struck = this.backlashTakes(units, observer);
+        observer.effectTurned(EffectKind.SHIELD, struck);
+        if (struck < units) {
+            this.apply(BacklashTurn.thinned(shield, struck / (float) units), from, observer);
+        }
     }
 
     /** Whether a Backlash on it turns what would restore it. */
     boolean turnsHeals() {
-        return this.live.has(EffectKind.BACKLASH) && this.admission.turnsHeals();
+        return this.live.has(EffectKind.BACKLASH);
     }
 
-    /** @return whether a Backlash on it took {@code units} it would have restored, dealt to it as magic instead */
-    boolean backlashTakes(int units, MobObserver observer) {
-        if (!this.turnsHeals()) {
-            return false;
+    /**
+     * Strikes it through a Backlash on it for as much of {@code units}, that would have restored it, as the hex's pool
+     * still turns, and spends that much of it: a pool spent ends the hex.
+     *
+     * @return the units struck, none without a Backlash
+     */
+    int backlashTakes(int units, MobObserver observer) {
+        if (units <= 0) {
+            return 0;
         }
-        this.live.find(EffectKind.BACKLASH).ifPresent(backlash -> dealBacklash(backlash, units, observer));
-        return true;
+        return this.live.find(EffectKind.BACKLASH).map(backlash -> {
+            BacklashTurn turn = BacklashTurn.of(backlash, units);
+            this.live.consume(EffectKind.BACKLASH);
+            turn.after().ifPresent(this.live::apply);
+            this.stats.invalidate();
+            if (turn.after().isEmpty()) {
+                observer.effectsNow(this.live, "spent");
+            }
+            dealBacklash(backlash, turn.struck(), observer);
+            return turn.struck();
+        }).orElse(0);
     }
 
     /** {@code units} of magic dealt to it through {@code backlash}'s sink, which credits whoever cast the hex. */

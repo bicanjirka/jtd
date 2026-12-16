@@ -63,6 +63,9 @@ record MobTick(DefinedEnemyMob mob, GameWorld world) {
             this.mob.life().leaked(this.mob);
             return;
         }
+        if (step == PathMotion.Step.LANDED) {
+            this.mob.stats().lifted(1f);
+        }
         if (this.mob.life().liveTick(this.mob.motion().isOnBoard())) {
             this.mob.motion().record();
         }

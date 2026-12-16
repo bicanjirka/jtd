@@ -13,6 +13,7 @@ import td.ui.render.WardenAmberDraw;
 import td.ui.render.WardenCombDraw;
 import td.ui.render.WardenCordDraw;
 import td.ui.render.WardenDropDraw;
+import td.ui.render.WardenFlightDraw;
 import td.ui.render.WardenThreadDraw;
 
 import java.util.ArrayList;
@@ -50,6 +51,10 @@ final class WardenFrameBuilder implements BossBody {
     private static final int DROPS = 9;
     private static final float DROP_EVERY_CELLS = 0.6f;
     private static final float DROP_CELLS = 0.22f;
+    /** How far behind a flying Nurse its streak shows at most. */
+    private static final float STREAK_CELLS = 2.5f;
+    /** How far a flying Nurse goes for one beat of its wings. */
+    private static final float BEAT_CELLS = 0.5f;
 
     @Override
     public int wears(DefinedEnemyMob mob) {
@@ -61,6 +66,7 @@ final class WardenFrameBuilder implements BossBody {
         DefinedEnemyMob mob = fight.mob();
         List<BossDraw> draws = new ArrayList<>();
         addThreads(draws, fight, at.signAlpha());
+        addFlights(draws, fight, at.signAlpha());
         Optional<MobSeal> seal = mob.appearance().mechanic(MobSeal.class);
         if (seal.isEmpty()) {
             return draws;
@@ -89,6 +95,27 @@ final class WardenFrameBuilder implements BossBody {
                 draws.add(new WardenThreadDraw(x, y, between(body.appearance().prevX(), body.getX(), fight.into()),
                         between(body.appearance().prevY(), body.getY(), fight.into()), THREAD_ALPHA * alpha));
             }
+        }
+    }
+
+    /** A streak behind each of her Nurses flying to her, back towards where it took off, and its wings. */
+    private static void addFlights(List<BossDraw> draws, BossFight fight, float alpha) {
+        DefinedEnemyMob mob = fight.mob();
+        float cell = mob.cellSize();
+        for (DefinedEnemyMob body : mob.appearance().calledBodies()) {
+            Optional<Vec2> tookOff = body.isDead() ? Optional.empty() : body.appearance().tookOffAt();
+            if (tookOff.isEmpty()) {
+                continue;
+            }
+            float x = between(body.appearance().prevX(), body.getX(), fight.into());
+            float y = between(body.appearance().prevY(), body.getY(), fight.into());
+            double dx = tookOff.get().x() - x;
+            double dy = tookOff.get().y() - y;
+            double flown = Math.hypot(dx, dy);
+            double shown = Math.min(1.0, STREAK_CELLS * cell / Math.max(flown, 1.0));
+            double beats = flown / (BEAT_CELLS * cell);
+            draws.add(new WardenFlightDraw((float) (x + dx * shown), (float) (y + dy * shown), x, y, cell,
+                    (float) (beats - Math.floor(beats)), alpha));
         }
     }
 

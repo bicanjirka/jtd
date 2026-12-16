@@ -522,4 +522,18 @@ public sealed interface EffectDynamics {
             return Math.max(this.floor, this.start + this.perTick * elapsedTicks);
         }
     }
+
+    /** What a Backlash still turns, in damage units: each point that would heal or shield its carrier spends one. */
+    record TurnPool(float left) implements OneClock {
+
+        @Override
+        public TurnPool from(AttackOrigin origin) {
+            return this;
+        }
+
+        @Override
+        public float slowStrength(float slowPerStack) {
+            return slowPerStack;
+        }
+    }
 }

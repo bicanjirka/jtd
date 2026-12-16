@@ -26,8 +26,8 @@ final class BirthText {
                             + (spawn.aheadCells() == 0f ? "" : ", " + TermNumbers.cells(Math.abs(spawn.aheadCells()))
                             + (spawn.aheadCells() > 0f ? " ahead" : " behind"))
                             + (spawn.shape().bountyMultiplier() == 0f ? "; they pay nothing" : ""));
-            case MarchAction march -> TermText.of("calls one " + name + " to where its lane begins, " + march.ofEach()
-                    + " each of " + ranks(march) + ", and no more than " + march.most() + " alive at once; they pay nothing");
+            case MarchAction march -> TermText.of((march.refills() ? "calls as many " + name + " as bring those alive to "
+                    + march.most() + ", all at once," : "calls one " + name) + " to where its lane begins, " + ranks(march) + ", and no more than " + march.most() + " alive at once; they pay nothing");
             case HauntAction haunt -> TermText.of("leaves the board, and a " + haunt.rank().title() + " " + name
                     + " rises on every cell of the stretches it left in mist, " + haunt.most() + " at most, and one where it"
                     + " stands, each with " + TermNumbers.percent(haunt.healthShare()) + " of its full health; they pay nothing,"
@@ -64,6 +64,10 @@ final class BirthText {
     /** The ranks of a march, the last of which never ends. */
     private static String ranks(MarchAction march) {
         List<String> titles = march.ranks().stream().map(Rank::title).toList();
-        return String.join(", ", titles.subList(0, titles.size() - 1)) + " and from then on " + titles.getLast();
+        if (titles.size() == 1) {
+            return "each of " + titles.getFirst();
+        }
+        return march.ofEach() + " each of " + String.join(", ", titles.subList(0, titles.size() - 1)) + " and from then on "
+                + titles.getLast();
     }
 }

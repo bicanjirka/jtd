@@ -33,7 +33,6 @@ class PurgeTest {
     private final DefinedEnemyMob boss = EnemyFixtures.liveMob(WorldFixtures.newWorldOnStraightPath(),
             EnemyFixtures.simpleDefinition("boss").withHealthAndPrice(1000, 1).withBaseSpeed(0f)
                     .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(MARK, BoardMood.calm()).holdingItDown())
-                    .withTraits(List.of(new PhasedTrait(PhaseSpan.from(1), new ImmunityTrait(EffectKind.BACKLASH))))
                     .withMechanics(List.of(ONE_THEN_THREE))
                     .withAbilities(List.of(new Ability(AbilityTerm.CLEANSE, PeriodicTrigger.whileBelow(EVERY, 0.99f),
                             new MechanicAction(ONE_THEN_THREE)))));
@@ -53,10 +52,6 @@ class PurgeTest {
 
     private void hex() {
         this.boss.applyEffect(Effect.hex(EffectKind.DOOM, LONG, DamageSink.none()));
-    }
-
-    private void backlash() {
-        this.boss.applyEffect(Effect.hex(EffectKind.BACKLASH, LONG, DamageSink.none()));
     }
 
     @Test
@@ -110,17 +105,5 @@ class PurgeTest {
         this.clock.tick(3 * EVERY);
 
         assertThat(this.boss.getHealthFraction()).isEqualTo(MARK);
-    }
-
-    @Test
-    void aBacklashLandsOnItInItsFirstPhaseAndInNoneAfter() {
-        this.backlash();
-        boolean first = this.boss.hasEffect(EffectKind.BACKLASH);
-
-        this.hurtTo(0.4f);
-        this.backlash();
-
-        assertThat(first).isTrue();
-        assertThat(this.boss.hasEffect(EffectKind.BACKLASH)).isFalse();
     }
 }

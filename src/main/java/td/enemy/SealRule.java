@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
  * Its enemy lies sealed as its fight comes to each phase of {@code sealsIn}: it comes with the phase, not as a cast, so
  * nothing that holds or silences it keeps the seal off. While the shell is whole it lets only part of each hit through,
  * grows back a share of its full health over the seal, and its kin that come near are tied to it and feed it for what is
- * left of the seal; once enough of its full health is lost in it, the shell breaks and gives it nothing more, and it lies
+ * left of the seal (those of its retinue further off fly in as it seals: {@link AttendRule}); once enough of its full health is lost in it, the shell breaks and gives it nothing more, and it lies
  * sealed and bare to the end all the same.
  *
  * @param sealsIn the phases, the first being 0, as each of which begins it seals itself
@@ -80,7 +80,9 @@ public record SealRule(SealTemplate seal, List<Integer> sealsIn, Shell shell, Fe
                         + " of each hit through, grows back " + TermNumbers.percent(this.shell.regrows()) + " of its full health as a ")
                 .plus(EffectKind.HEAL).plus(", and each " + this.feeding.kin().name() + " within " + TermNumbers.cells(this.feeding.reachCells())
                         + " of it is tied to it and feeds it " + TermNumbers.percent(this.feeding.share()) + " more as a ").plus(EffectKind.HEAL)
-                .plus(" over the seal, " + TermNumbers.number(this.feeding.most()) + " at most, until it is killed or walks off; once it has lost "
+                .plus(" over the seal, " + TermNumbers.number(this.feeding.most()) + " at most, until it is killed or walks off; as it seals,"
+                        + " each of its retinue further off flies straight to its place behind it, ").plus(TraitTerm.AIRBORNE)
+                .plus(" until it lands; once it has lost "
                         + TermNumbers.percent(this.shell.worth()) + " of its full health sealed, the shell breaks, and it is given nothing more"
                         + " and takes every hit whole")));
     }

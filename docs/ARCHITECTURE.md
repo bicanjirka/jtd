@@ -213,7 +213,8 @@ A builder and the painter of what it describes sit in one package and meet only 
   play: the world republishes the level with the lane as it now runs, for the frame and the next arrivals, and each
   enemy yet to come to the wall is handed the new course. A lane may also be turned over to run backwards (`LaneTurns`):
   every lane at once in one publish, each enemy but a boss turned about on a course of its own; a wave sent and a game
-  restored run forward again.
+  restored run forward again. One enemy may fly a straight cut of its lane, the cut a fallen wall makes, on a course of
+  its own, Airborne, and land back on its lane's course where the cut ends (`PathMotion.flyTo`).
 - **Rounds.** Every path has the same wave count, and round *N* spawns every path's wave *N*.
 - Records: [0005](adr/0005-level-load-tears-down-first.md),
   [0006](adr/0006-paths-are-pixel-geometry.md),

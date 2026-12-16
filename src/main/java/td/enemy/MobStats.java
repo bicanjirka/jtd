@@ -45,6 +45,7 @@ public final class MobStats implements StatView {
     private int spurredTicks;
     private boolean held;
     private float pace = NO_PACE;
+    private float lift = 1f;
     private float taking = 1f;
     private Farmed farmed = Farmed.nothing();
     /** The tick of its life from which a crit counts towards what it farmed again. */
@@ -156,6 +157,14 @@ public final class MobStats implements StatView {
     }
 
     /**
+     * Its speed is {@code times} what its stat makes it now, 1 for its walk: whatever slows or stops it still does, in
+     * proportion.
+     */
+    void lifted(float times) {
+        this.lift = times;
+    }
+
+    /**
      * A rule of its fight lets only {@code share} of every hit through now, 1 for none: of damage over time as much as
      * of a hit, since that is taken by its type before it is taken as periodic.
      */
@@ -234,7 +243,7 @@ public final class MobStats implements StatView {
     }
 
     float speed() {
-        return Math.min(this.sheet.value(EnemyStat.MOVE_SPEED), this.pace);
+        return Math.min(this.sheet.value(EnemyStat.MOVE_SPEED) * this.lift, this.pace);
     }
 
     /**

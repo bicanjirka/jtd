@@ -68,6 +68,7 @@ final class SalamanderEnemy {
         catalog.register(RankedEnemy.bossBody(EnemyDefinition
                 .of("regrowthTail", "Regrowth's Tail", 360, 0, 0.16f, BodyArchetype.REGROWTH_TAIL)
                 .withDescription("What the Regrowth shed still feeds it, until it is killed.")
+                .withLeakCost(LeakCost.NOTHING)
                 .withTraits(List.of(new ImmunityTrait(EffectKind.BURN)))
                 .withAbilities(List.of(new Ability(AbilityTerm.LIFELINE, new PeriodicTrigger(20),
                         new ApplyEffectAction(HealTemplate.ofHealth(0.14f, 21), new CallerTarget()))))));

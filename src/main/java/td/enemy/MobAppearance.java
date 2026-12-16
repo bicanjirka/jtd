@@ -116,6 +116,11 @@ public final class MobAppearance {
         return this.motion.prevY();
     }
 
+    /** Where it took off, in board pixels, while it flies a cut of its lane; empty while it walks. */
+    public Optional<Vec2> tookOffAt() {
+        return this.motion.tookOffAt();
+    }
+
     /** The way its path runs where it stands. */
     public double headingRadians() {
         return this.motion.facingRadians();

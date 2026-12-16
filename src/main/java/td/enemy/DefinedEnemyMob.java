@@ -73,7 +73,7 @@ public final class DefinedEnemyMob implements EnemyMob {
                 definition.baseStats().with(EnemyStat.MOVE_SPEED, definition.baseSpeed() * spawnParameters.speedMultiplier()),
                 definition.traitsFor(gameWorld.damageTally().mix(), this.getMaxHealthPoints()), this.life.health(), this.moments.casting(),
                 this.life.phase());
-        this.effects = new MobEffects(this.stats.live(), this.stats, this.life.health(), rank);
+        this.effects = new MobEffects(this.stats.live(), this.stats, rank);
         this.landing = new HitLanding(this.life.health(), this.stats.live(), this.moments, this.stats, gameWorld.random(),
                 gameWorld.damageTally());
         this.recovery = new MobRecovery(this.life.health(), this.effects, this.moments, this.stats, this::kill);
@@ -346,12 +346,23 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public boolean standsOn(ZoneKind kind) {
-        return this.effects.groundReach(kind) != GroundReach.NONE;
+        return this.motion.groundReach(kind, this.effects.groundReach(kind)) != GroundReach.NONE;
     }
 
     @Override
     public boolean heldBy(ZoneKind kind) {
-        return this.effects.groundReach(kind) == GroundReach.FULL;
+        return this.motion.groundReach(kind, this.effects.groundReach(kind)) == GroundReach.FULL;
+    }
+
+    /**
+     * It flies straight to {@code distance} further along its lane at {@code speed} pixels a tick, or what its own speed's
+     * share now makes of that, Airborne until it lands; it walks on from there. Only one that walks its lane once flies.
+     */
+    void flyTo(double distance, float speed) {
+        float walk = this.definition.baseSpeed() * this.birth.speedMultiplier();
+        if (walk > 0f && this.motion.flyTo(distance, this.definition.id())) {
+            this.stats.lifted(speed / walk);
+        }
     }
 
     @Override

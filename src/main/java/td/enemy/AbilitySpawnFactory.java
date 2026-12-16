@@ -23,6 +23,8 @@ final class AbilitySpawnFactory {
 
     /** How far behind another each body of a squad comes, in slots. */
     private static final float SQUAD_SLOTS = 1.6f;
+    /** How far behind another each body one march call brings comes, in slots: close, as of one birth. */
+    private static final float MARCH_SLOTS = 0.5f;
 
     private AbilitySpawnFactory() {
     }
@@ -130,10 +132,14 @@ final class AbilitySpawnFactory {
         return spawn.consumesSelf() || caster.isDead() && spawn.shape().members() == 1;
     }
 
-    /** The next body of {@code march}, where its caster's lane begins. */
-    static DefinedEnemyMob march(GameWorld world, DefinedEnemyMob caster, MarchAction march, int called) {
+    /**
+     * The next body of {@code march}, where its caster's lane begins, {@code inCall} places behind the first that one
+     * call brings, so those of one call never stand on one pixel.
+     */
+    static DefinedEnemyMob march(GameWorld world, DefinedEnemyMob caster, MarchAction march, int called, int inCall) {
         Breed breed = Breed.of(world, caster, march.definitionId(), march.rankAfter(called));
-        return breed.born(world, breed.onItsOwn(caster.pathIndex()).calledBy(caster.id()));
+        return breed.born(world, SpawnParameters.atSlot(inCall * MARCH_SLOTS, breed.definition().baseSpeed(),
+                breed.definition().baseHealth(), 0, caster.pathIndex()).calledBy(caster.id()));
     }
 
     /**

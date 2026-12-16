@@ -22,7 +22,7 @@ import java.util.Set;
  * The rules by which one mob admits an effect: what its traits keep out, what Backlash turns into a hit, and how
  * long what lands lasts. It decides from values and changes nothing; the mob applies its answer.
  * <p>
- * The order is fixed: under Backlash a shield or a heal (a Boss's shield alone) is struck before anything else, then an immunity keeps out
+ * The order is fixed: under Backlash a shield or a heal is struck before anything else, then an immunity keeps out
  * what it names (some only while a shield holds, while a rule of its fight drives it on or while none does, or in some
  * phases of its fight), then what lands is timed. What does not help the enemy
  * ({@link Side#DEBUFF}) lasts what tenacity makes it and a freeze also what the meter leaves; a pool's fuel is scaled
@@ -30,13 +30,11 @@ import java.util.Set;
  */
 final class EffectAdmission {
 
-    private final boolean boss;
     private final Map<ImmunityScope, Set<EffectKind>> immunities = new LinkedHashMap<>();
     // Only the ground kinds some trait keeps from reaching in full.
     private final Map<ZoneKind, GroundReach> ground;
 
-    EffectAdmission(List<Trait> traits, Rank rank) {
-        this.boss = rank == Rank.BOSS;
+    EffectAdmission(List<Trait> traits) {
         for (Trait trait : traits) {
             for (EffectKind kind : EffectKind.values()) {
                 trait.immunityTo(kind).ifPresent(scope ->
@@ -70,9 +68,9 @@ final class EffectAdmission {
     enum Verdict {
         /** It lands, once {@link #factor timed}. */
         TIMED,
-        /** Under Backlash a shield comes in as one hit of its pool, and never goes on. */
+        /** Under Backlash a shield strikes for as much of its pool as the hex still turns; only the rest goes on. */
         STRUCK_SHIELD,
-        /** Under Backlash a heal comes in as one hit of what it has left to give, and never goes on. */
+        /** Under Backlash a heal strikes for as much of what it has left to give as the hex still turns; only the rest goes on. */
         STRUCK_HEAL,
         /** Under Backlash a heal its traits keep out does nothing at all. */
         NOTHING,
@@ -90,7 +88,7 @@ final class EffectAdmission {
             return Verdict.STRUCK_SHIELD;
         }
         boolean keptOut = this.isKeptOut(effect, shielded, spurred, phase);
-        if (underBacklash && this.turnsHeals() && effect.kind() == EffectKind.HEAL) {
+        if (underBacklash && effect.kind() == EffectKind.HEAL) {
             return keptOut ? Verdict.NOTHING : Verdict.STRUCK_HEAL;
         }
         return keptOut ? Verdict.IMMUNE : Verdict.TIMED;
@@ -133,9 +131,9 @@ final class EffectAdmission {
         return effect.retimedBy(factor);
     }
 
-    /** Whether a retiming is one the trace reports: a pool's fuel changes, not its time. */
+    /** Whether a retiming is one the trace reports: a pool's fuel, or what a Backlash turns, changes, not its time. */
     static boolean reportsRetiming(Effect effect, float factor) {
-        return factor != 1f && !effect.kind().isFuelPool();
+        return factor != 1f && !effect.kind().isFuelPool() && effect.kind() != EffectKind.BACKLASH;
     }
 
     /**
@@ -147,17 +145,6 @@ final class EffectAdmission {
      */
     static int healStrike(long turnedUnits, float worth) {
         return Math.round(turnedUnits * worth);
-    }
-
-    /** Whether Backlash turns what heals it: a Boss's heals and regeneration it leaves alone. */
-    boolean turnsHeals() {
-        return !this.boss;
-    }
-
-    /** The magic a shield turned under Backlash strikes a mob of {@code fullHealth} for: its authored pool. */
-    int shieldStrike(Effect shield, int fullHealth) {
-        int pool = Math.round(shield.shieldRemaining());
-        return this.boss ? Math.min(pool, Math.round(fullHealth * EffectKind.BOSS_SHIELD_STRIKE_SHARE)) : pool;
     }
 
     boolean keepsOut(EffectKind kind) {

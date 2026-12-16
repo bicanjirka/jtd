@@ -46,7 +46,7 @@ final class WardenEnemy {
     // Called drones come one after another, never on one pixel.
     private static final double DRONE_SPACING = 0.5;
     private static final SealRule SEAL = new SealRule(new SealTemplate(200), List.of(1, 3), new SealRule.Shell(0.06f, 0.25f, 0.06f),
-            new SealRule.Feeding(new SealRule.Kin("broodNurse", "Brood Nurse"), 3.0f, 4, 0.04f));
+            new SealRule.Feeding(new SealRule.Kin("wardenNurse", "Brood Nurse"), 3.0f, 4, 0.04f));
 
     private WardenEnemy() {
     }
@@ -59,11 +59,11 @@ final class WardenEnemy {
                                 new PhasedTrait(PhaseSpan.from(FRENZY), new RecklessTrait(TraitTerm.FRENZY, 75f, 75f, 2f))),
                         Stream.of(EffectKind.CHILL, EffectKind.FREEZE, EffectKind.TARRED, EffectKind.DRAGGED, EffectKind.ANCHORED)
                                 .map(kind -> (Trait) new PhasedTrait(PhaseSpan.from(FRENZY), new ImmunityTrait(kind)))).toList())
-                .withMechanics(List.of(SEAL, new AttendRule("broodNurse", 1.0f, 0.45f)))
+                .withMechanics(List.of(SEAL, new AttendRule("wardenNurse", 1.0f, 0.45f, 10f)))
                 .withAbilities(List.of(
                         droneCall(2, PhaseSpan.between(0, 0)),
                         droneCall(4, PhaseSpan.between(2, 2)),
-                        new Ability(AbilityTerm.RETINUE, new PeriodicTrigger(100), new MarchAction("broodNurse", List.of(Rank.ELITE), 1, 4))
+                        new Ability(AbilityTerm.RETINUE, new PeriodicTrigger(100), MarchAction.of("wardenNurse", List.of(Rank.ELITE), 1, 4).refilling())
                                 .inPhases(PhaseSpan.between(0, FRENZY - 1)),
                         new Ability(AbilityTerm.BEREFT, new OnDeathTrigger(), new ApplyEffectAction(new DazeTemplate(180), new CalledTarget()))))
                 .withPhases(Phases.startingIn(BoardMood.dark(Darkness.DARK))

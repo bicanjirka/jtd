@@ -11,17 +11,16 @@ import java.util.Optional;
  *
  * @param healthShare the share of its caster's full health it absorbs, worth nothing until {@link #sizedFor} sizes it
  * @param holdsAll    whether nothing goes past it, neither damage over time nor a hit that pierces shields
- * @param breaksUnderBacklash whether a Backlash that keeps it off the mob raising it breaks it, as hits do
  */
 public record ShieldTemplate(float points, float healthShare, int durationTicks, Optional<DamageType> restrictedTo,
-                             boolean holdsAll, boolean breaksUnderBacklash) implements EffectTemplate {
+                             boolean holdsAll) implements EffectTemplate {
 
     public ShieldTemplate(float points, int durationTicks) {
         this(points, durationTicks, Optional.empty());
     }
 
     private ShieldTemplate(float points, int durationTicks, Optional<DamageType> restrictedTo) {
-        this(points, 0f, durationTicks, restrictedTo, false, false);
+        this(points, 0f, durationTicks, restrictedTo, false);
     }
 
     /** A shield that holds until its points are spent. */
@@ -31,17 +30,17 @@ public record ShieldTemplate(float points, float healthShare, int durationTicks,
 
     /** A shield of {@code share} of its caster's full health that holds until broken. */
     public static ShieldTemplate ofHealthUntilBroken(float share) {
-        return new ShieldTemplate(0f, share, Effect.LASTING_TICKS, Optional.empty(), false, false);
+        return new ShieldTemplate(0f, share, Effect.LASTING_TICKS, Optional.empty(), false);
     }
 
     /** A shield of {@code share} of its caster's full health against {@code only} damage, that holds until broken. */
     public static ShieldTemplate ofHealthUntilBroken(float share, DamageType only) {
-        return new ShieldTemplate(0f, share, Effect.LASTING_TICKS, Optional.of(only), false, false);
+        return new ShieldTemplate(0f, share, Effect.LASTING_TICKS, Optional.of(only), false);
     }
 
     /** A shield of {@code share} of its caster's full health that nothing goes past until it is broken. */
     public static ShieldTemplate ofHealthAgainstAll(float share) {
-        return new ShieldTemplate(0f, share, Effect.LASTING_TICKS, Optional.empty(), true, false);
+        return new ShieldTemplate(0f, share, Effect.LASTING_TICKS, Optional.empty(), true);
     }
 
     public static ShieldTemplate physicalOnly(float points, int durationTicks) {
@@ -50,11 +49,6 @@ public record ShieldTemplate(float points, float healthShare, int durationTicks,
 
     public static ShieldTemplate magicOnlyUntilBroken(float points) {
         return new ShieldTemplate(points, Effect.LASTING_TICKS, Optional.of(DamageType.MAGIC));
-    }
-
-    /** The same, broken as it goes up by a Backlash on the mob raising it. */
-    public ShieldTemplate breakingUnderBacklash() {
-        return new ShieldTemplate(this.points, this.healthShare, this.durationTicks, this.restrictedTo, this.holdsAll, true);
     }
 
     @Override
@@ -67,7 +61,7 @@ public record ShieldTemplate(float points, float healthShare, int durationTicks,
     @Override
     public ShieldTemplate sizedFor(int healthPoints, float agility) {
         return new ShieldTemplate(this.points + this.healthShare * healthPoints, 0f, this.durationTicks, this.restrictedTo,
-                this.holdsAll, this.breaksUnderBacklash);
+                this.holdsAll);
     }
 
     @Override

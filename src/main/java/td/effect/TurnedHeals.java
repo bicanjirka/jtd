@@ -20,6 +20,11 @@ public final class TurnedHeals {
         return left(this.shares) - before;
     }
 
+    /** What {@code heal} has left to give, in damage units, as a turned heal is counted. */
+    public static long worthOf(Effect heal) {
+        return left(heal.healShares());
+    }
+
     /** One tick of every turned heal's clock. */
     public void tick() {
         if (!this.shares.isEmpty()) {

@@ -362,6 +362,20 @@ hit-by-hit (EMP, Nullifier), and raw damage beat a heal-heavy wave sooner than a
   has to pressure the best player, or the answer has nothing to improve. Iron Crossing and The Last Hour's Rewind are
   not measured.
 
+### Backlash's pool runs out on a steady healer
+
+Backlash turns only the next 400 points that would heal or shield its enemy, then ends. On an ordinary enemy that
+keeps healing (a Mender, a regenerator) it may now end before its time, which may weaken the Burst's Backlash in
+normal play; it is left for after the boss work. TowerBench, before and after the pool (Dec 13 2026): Hex of Backlash
+worth 6.36 then 7.36 (price 30, the report suggests 5); the full Hexer's regen score 12.48 both times (9.31 without
+the node), resist 21.92 then 22.16. On the bench's regen scenario the pool does not run out within the hex's time.
+
+- **Where:** `BacklashHex` (`td.tower.burst`, its pool), the Burst's Hex of Backlash node, and the pool in `td.enemy`
+  (`MobEffects.backlashTakes`, `td.effect.BacklashTurn`).
+- **Approach:** measure the Burst's Backlash builds before and after any change with `TowerBench`, on a scenario whose
+  healers outlast 400 points in a hex's time. Options: a pool that refills per cast, the pool lasting its time as
+  well, or a pool grown with the tier.
+
 ### Upgrade-tree node numbers are unbalanced placeholders
 
 Every tower's `UpgradeNode`s carry real prices and stat bonuses, but none of them have been played

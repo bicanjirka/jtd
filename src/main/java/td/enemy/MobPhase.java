@@ -188,11 +188,6 @@ public final class MobPhase {
         this.shielded = now;
     }
 
-    /** A shield it raised now, with none on it, broke before it held. */
-    void brokeGoingUp() {
-        this.shieldedSince = this.reached;
-    }
-
     /** The phase whose shields a hit broke now, the first time one did; empty if it broke some of that phase's before. */
     OptionalInt firstBrokenOfPhase() {
         return this.shieldedSince > this.brokenSince ? OptionalInt.of(this.shieldedSince) : OptionalInt.empty();

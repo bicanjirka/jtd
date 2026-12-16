@@ -3,6 +3,7 @@ package td.enemy;
 import td.damage.DamageType;
 import td.damage.DamageUnits;
 import td.effect.ActiveEffects;
+import td.effect.BacklashTurn;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.HealShare;
@@ -166,10 +167,16 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
                 .withLevel(live.slowNow(kind))
                 .withClockTicks(live.clockTicks(kind))
                 .withFullness(live.fullness(kind))
-                .withFuel(live.fuelPointsLeft(kind))
+                .withFuel(kind == EffectKind.BACKLASH ? turnsLeft(live) : live.fuelPointsLeft(kind))
                 .withShares(live.find(kind).map(EnemyInspection::sharesOf).orElse(List.of()))
                 .withPhase(phaseOf(live, kind))
                 .withSources(live.sources(kind));
+    }
+
+    /** The points an active Backlash still turns. */
+    private static OptionalDouble turnsLeft(ActiveEffects live) {
+        return live.find(EffectKind.BACKLASH).map(backlash -> OptionalDouble.of(DamageUnits.inPoints(BacklashTurn.left(backlash))))
+                .orElse(OptionalDouble.empty());
     }
 
     private static Optional<CountPhase> phaseOf(ActiveEffects live, EffectKind kind) {
@@ -227,7 +234,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
      *                       feeds it; empty for a held count
      * @param stacks         a stacking kind's stack count; {@code 0} for other kinds
      * @param level          how much speed a chill takes away, from {@code 0} to {@code 1}; {@code 0} for other kinds
-     * @param fuel           the points a fuel pool has left to deal; empty for other kinds
+     * @param fuel           the points a fuel pool has left to deal, or a Backlash to turn; empty for other kinds
      * @param shares         each source's heal or shield; empty for other kinds
      * @param phase          where a count stands: held by its source, holding after an application, or fading; empty
      *                       for every other kind

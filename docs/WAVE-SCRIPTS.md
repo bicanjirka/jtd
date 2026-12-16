@@ -211,7 +211,7 @@ of the script, look like a spacing (`w30`) or be all digits: the catalog refuses
 | `relay`   | Relay (calls Walkers when hurt)                          |
 | `e`       | spacer: takes a spawn slot, spawns nothing               |
 | `warden`  | the Warden, its boss (The Amber Hive only)               |
-| `drone`, `hiveGuard`, `broodNurse`, `larva`, `cocoon`, `hornet` | The Amber Hive's own enemies (The Amber Hive only) |
+| `drone`, `hiveGuard`, `broodNurse`, `wardenNurse`, `larva`, `cocoon`, `hornet` | The Amber Hive's own enemies (The Amber Hive only); `wardenNurse` is the Brood Nurse the Warden calls, at twice the pace |
 | `raincloud`, `raindrop`, `gale`, `thunder`, `lightning` | The Storm Ridge's own enemies (The Storm Ridge only) |
 | `sandling`, `timekeeper`, `glassSentinel`, `sandReaver`, `keeperOfHours` | The Last Hour's own enemies (The Last Hour only) |
 | `ironColossus` | the Iron Colossus boss (Iron Crossing only)         |
@@ -221,12 +221,12 @@ of the script, look like a spacing (`w30`) or be all digits: the catalog refuses
 | `mite`    | Mite (tiny; send in a `swarm`; Veteran+ broods on death) |
 | `courier` | Courier (very fast, fragile, high bounty)                |
 | `salamander` | Salamander (burn-immune)                              |
-| `regrowthTail` | What the Regrowth sheds; always a Boss, healing nothing by itself and paying nothing |
+| `regrowthTail` | What the Regrowth sheds; always a Boss, healing nothing by itself, paying nothing and costing no life |
 | `yeti`    | Yeti (immune to freeze and chill)                        |
 | `magma`   | Magma (slow, burn-proof; its trail heals)                |
 | `golem`   | Golem (slow, heavily armored; shields itself when hurt)  |
 | `landslideHalf`, `landslideQuarter`, `landslideEighth` | What the Landslide breaks into; each always a Boss, and paying nothing by itself |
-| `shade`   | Shade, what rises out of the Haunting's mist; a leak costs lives as any enemy's does, and it pays nothing when it rises |
+| `shade`   | Shade, what rises out of the Haunting's mist; a leak costs no life, and it pays nothing when it rises |
 | `orderKnight` | What the Grandmaster sends in its place; a leak loses the level, and it pays nothing when called |
 | `skirmisher` | Skirmisher (nimble: dodges aimed shots)               |
 | `templar` | Templar (magic barely touches it; physical does)         |

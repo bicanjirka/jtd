@@ -124,7 +124,7 @@ class EnemyCatalogTest {
     @Test
     void aRankThatMarchesItsOwnRankIsRejectedAndOneThatMarchesALowerIsNot() {
         Ability marchesSoldiers = new Ability(AbilityTerm.GUARD, new PeriodicTrigger(1),
-                new MarchAction("walker", List.of(Rank.SOLDIER), 1, 1));
+                MarchAction.of("walker", List.of(Rank.SOLDIER), 1, 1));
 
         assertThatCode(() -> new EnemyCatalog().register(RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("walker"))
                 .thenAt(Rank.SOLDIER, d -> d).thenAt(Rank.VETERAN, d -> d.withAbilities(List.of(marchesSoldiers))).build()))

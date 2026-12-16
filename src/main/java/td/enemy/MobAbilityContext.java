@@ -128,12 +128,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
                 this.caster.stats().value(EnemyStat.AGILITY));
         int targets = switch (target) {
             case SelfTarget ignored -> {
-                boolean breaks = this.breaksGoingUp(template);
                 this.caster.applyEffect(template.toEffect(MobAbilityContext::creditNoOne).from(this.source));
-                if (breaks && !this.caster.isDead()) {
-                    this.caster.life().phase().brokeGoingUp();
-                    this.caster.moments().record(Moment.SHIELD_BROKEN, this.gameTime);
-                }
                 yield 1;
             }
             case RadiusTarget radiusTarget -> this.applyToOthersInRadius(template, this.pixels(radiusTarget));
@@ -148,12 +143,6 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         if (observer.isOn()) {
             observer.report(new MobEvent.Cast(template.kind(), castCells, targets));
         }
-    }
-
-    /** Whether {@code template} is a shield a Backlash on the caster breaks as it goes up; not where others still stand. */
-    private boolean breaksGoingUp(EffectTemplate template) {
-        return template.breaksUnderBacklash()
-                && this.caster.hasEffect(EffectKind.BACKLASH) && !this.caster.hasEffect(EffectKind.SHIELD);
     }
 
     /** @return how many it reached: none once they are dead or gone */

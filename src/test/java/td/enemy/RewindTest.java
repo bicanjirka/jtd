@@ -5,7 +5,6 @@ import td.board.BoardMood;
 import td.damage.Damage;
 import td.effect.DamageSink;
 import td.effect.Effect;
-import td.effect.EffectKind;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Point;
@@ -107,7 +106,7 @@ class RewindTest {
         DefinedEnemyMob keeper = this.rewinding(new SelfTarget());
         int full = keeper.getHealth();
         List<Damage> credited = new ArrayList<>();
-        keeper.applyEffect(Effect.hex(EffectKind.BACKLASH, LONG, damage -> credited.add(damage)));
+        keeper.applyEffect(Effect.backlash(LONG, Float.MAX_VALUE, damage -> credited.add(damage)));
 
         this.hurtBeforeTheWindowThenCast(keeper, full / 4);
 

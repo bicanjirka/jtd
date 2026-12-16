@@ -8,7 +8,7 @@ import td.util.ThreadConfined;
 /**
  * What one live mob gets back on its own: a tick of regeneration, worth what spirit makes it, or a crumble when the
  * stat is below zero, and a rewind towards health it had before. Under Backlash what it would restore is dealt to it
- * as magic instead, credited to whoever cast the hex.
+ * as magic instead, credited to whoever cast the hex, as far as the hex's pool turns it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class MobRecovery {
@@ -53,15 +53,15 @@ final class MobRecovery {
             return false;
         }
         int healthBefore = this.health.current();
-        if (this.effects.backlashTakes(units, observer)) {
-            return this.health.current() != healthBefore;
+        int rest = units - this.effects.backlashTakes(units, observer);
+        int struckTo = this.health.current();
+        if (rest > 0 && !this.health.depleted()) {
+            this.health.heal(rest);
         }
-        this.health.heal(units);
-        boolean changed = this.health.current() != healthBefore;
-        if (changed) {
-            observer.healthChanged("regen", healthBefore, this.health.current());
+        if (this.health.current() != struckTo) {
+            observer.healthChanged("regen", struckTo, this.health.current());
         }
-        return changed;
+        return this.health.current() != healthBefore;
     }
 
     /**
@@ -90,13 +90,14 @@ final class MobRecovery {
         }
     }
 
-    /** Whether {@code gain} units came back at once, rather than none or a strike of Backlash. */
+    /** Whether any of {@code gain} units came back at once, rather than none or all of it a strike of Backlash. */
     private boolean restore(int gain, String cause, MobObserver observer) {
-        if (gain <= 0 || this.effects.backlashTakes(gain, observer)) {
+        int rest = gain - this.effects.backlashTakes(gain, observer);
+        if (rest <= 0 || this.health.depleted()) {
             return false;
         }
         int before = this.health.current();
-        this.health.heal(gain);
+        this.health.heal(rest);
         this.stats.invalidate();
         observer.healthChanged(cause, before, this.health.current());
         return true;

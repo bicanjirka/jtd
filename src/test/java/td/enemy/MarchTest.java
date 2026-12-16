@@ -72,7 +72,7 @@ class MarchTest {
 
     @Test
     void theRankOfACallClimbsWithTheCallsMadeAndStaysAtTheLast() {
-        MarchAction march = new MarchAction("marcher", List.of(Rank.GRUNT, Rank.ELITE), OF_EACH, MOST);
+        MarchAction march = MarchAction.of("marcher", List.of(Rank.GRUNT, Rank.ELITE), OF_EACH, MOST);
 
         assertThat(List.of(0, 1, 2, 9)).extracting(march::rankAfter)
                 .containsExactly(Rank.GRUNT, Rank.GRUNT, Rank.ELITE, Rank.ELITE);
@@ -102,6 +102,23 @@ class MarchTest {
 
         assertThat(marchersOf(boss)).filteredOn(body -> body.definition().id().equals("marcher")).hasSize(MOST);
         assertThat(marchersOf(boss)).filteredOn(body -> body.definition().id().equals("other")).hasSize(MOST);
+    }
+
+    @Test
+    void aRefillingCallBringsAsManyAsMakeItsMostAliveAllAtOnceAndNoneOnOnePixel() {
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("boss").withAbilities(List.of(
+                new Ability(AbilityTerm.MARCH, new PeriodicTrigger(EVERY), MarchAction.of("marcher", List.of(Rank.GRUNT), 1, MOST)
+                        .refilling()))));
+        this.clock.tick(EVERY);
+        int first = marchersOf(boss).size();
+        marchersOf(boss).getFirst().doDamage(Damage.physical(LETHAL));
+
+        this.clock.tick(10 * EVERY);
+
+        assertThat(first).isEqualTo(MOST);
+        List<DefinedEnemyMob> alive = marchersOf(boss).stream().filter(body -> !body.isDead()).toList();
+        assertThat(alive).hasSize(MOST);
+        assertThat(alive).extracting(DefinedEnemyMob::pathShare).doesNotHaveDuplicates();
     }
 
     @Test
@@ -176,7 +193,7 @@ class MarchTest {
         return EnemyFixtures.simpleDefinition("boss").withHealthAndPrice(1000, 1).withArmor(ARMOR).withMagicResist(ARMOR)
                 .withTraits(List.of(new SharedFaithTrait(PER_FALLEN, ARMOR)))
                 .withAbilities(List.of(new Ability(AbilityTerm.MARCH, new PeriodicTrigger(EVERY),
-                        new MarchAction("marcher", List.of(Rank.GRUNT), OF_EACH, MOST))));
+                        MarchAction.of("marcher", List.of(Rank.GRUNT), OF_EACH, MOST))));
     }
 
     private static List<DefinedEnemyMob> marchersOf(DefinedEnemyMob boss) {
@@ -195,7 +212,7 @@ class MarchTest {
         catalog.register(RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("stepper"),
                 RankGrowth.stepped(200, 400, 800, 1600).paying(1, 1, 1, 1)).build());
         EnemyDefinition caller = EnemyFixtures.simpleDefinition("caller").withAbilities(List.of(new Ability(AbilityTerm.MARCH,
-                new PeriodicTrigger(EVERY), new MarchAction("stepper", List.of(Rank.GRUNT, Rank.SOLDIER), OF_EACH, MOST))));
+                new PeriodicTrigger(EVERY), MarchAction.of("stepper", List.of(Rank.GRUNT, Rank.SOLDIER), OF_EACH, MOST))));
 
         assertThat(marchedRanks(caller.atPower(new BossPower(400), catalog))).containsExactly(Rank.VETERAN, Rank.ELITE);
         assertThat(marchedRanks(caller.atPower(new BossPower(1000), catalog))).containsExactly(Rank.ELITE, Rank.CHAMPION);

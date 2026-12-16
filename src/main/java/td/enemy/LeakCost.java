@@ -2,11 +2,12 @@ package td.enemy;
 
 /**
  * What letting an enemy through costs. A boss is the one thing a leak loses the level to: the boss itself and the bodies
- * it fights on in; whatever company it brings, calls, sheds or leaves costs the lives of any other enemy.
+ * it fights on in. Whatever company it brings, calls, sheds or leaves costs the lives of any other enemy, or none where
+ * it has a price of its own for the player.
  */
 public enum LeakCost {
 
-    /** No lives: what a playtest sends. */
+    /** No lives: what a playtest sends, and company whose healing of its boss is price enough. */
     NOTHING(0),
     /** The lives any enemy takes. */
     LIVES(1),

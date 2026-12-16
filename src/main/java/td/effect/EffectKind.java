@@ -125,8 +125,6 @@ public enum EffectKind implements Term {
 
     /** How long a crack lasts, whoever applies it. */
     public static final int CRACKED_TICKS = 100;
-    /** The most of a Boss's full health that a Backlash strikes it for in place of one shield. */
-    public static final float BOSS_SHIELD_STRIKE_SHARE = 0.03f;
 
     private static final List<EffectKind> STOPPING = Arrays.stream(values()).filter(EffectKind::stopsEnemy).toList();
 

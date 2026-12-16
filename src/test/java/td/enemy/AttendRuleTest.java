@@ -30,7 +30,7 @@ class AttendRuleTest {
     private static final float REACH_CELLS = 50f;
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
-    private final AttendRule rule = new AttendRule("kin", FIRST_CELLS, 0.5f);
+    private final AttendRule rule = new AttendRule("kin", FIRST_CELLS, 0.5f, KIN_SPEED);
     private final DefinedEnemyMob caller;
     private int time;
 
@@ -41,7 +41,7 @@ class AttendRuleTest {
         this.caller = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("caller").withBaseSpeed(CALLER_SPEED)
                 .withMechanics(List.of(this.rule))
                 .withAbilities(List.of(
-                        new Ability(AbilityTerm.GUARD, new OnceTrigger(1), new MarchAction("kin", List.of(Rank.GRUNT), 1, 1)))));
+                        new Ability(AbilityTerm.GUARD, new OnceTrigger(1), MarchAction.of("kin", List.of(Rank.GRUNT), 1, 1)))));
         this.caller.jumpToDistance(AHEAD);
     }
 
