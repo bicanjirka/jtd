@@ -141,6 +141,22 @@ class BeaconTowerTest {
     }
 
     @Test
+    void afterAWaveEndsATowerHasWhatTheLightGivesItThoughTheBeaconWasJammed() {
+        ComposedTower<SniperTower> builtFirst = this.place(TowerFixtures.sniper(this.context, 2, 0));
+        ComposedTower<BeaconTower> beacon = this.beaconWith();
+        this.context.disruptions().add(beacon.getX(), beacon.getY(), new DisruptionAura(0.5f, 0f, 1f),
+                this.context.getBoard().scale());
+        beacon.beginTick(1);
+        this.context.towers().recalculateAllStats();
+        StatModifiers<TowerStat> whileJammed = builtFirst.parts().published().stats().received();
+
+        this.context.towers().endWave();
+
+        assertThat(whileJammed).isEqualTo(StatModifiers.none());
+        assertThat(builtFirst.parts().published().stats().received()).isEqualTo(beacon.kind().light());
+    }
+
+    @Test
     void sellingTheBeaconTakesItsLightAway() {
         this.context.economy().startEconomy(100, 5);
         ComposedTower<SniperTower> lit = this.place(TowerFixtures.sniper(this.context, 0, 0));

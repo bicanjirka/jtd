@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -150,6 +151,25 @@ public class TowerRoster {
         for (Tower t : this.towers) {
             t.recalculateStats();
         }
+    }
+
+    /** Game loop, when the wave's last enemy is gone: {@link TowerLifecycle#endWave} for every tower. */
+    public void endWave() {
+        this.settle(Tower::endWave);
+    }
+
+    /** Game loop, as a wave starts: {@link TowerLifecycle#readyForWave} for every tower. */
+    public void readyForWave() {
+        this.settle(Tower::readyForWave);
+    }
+
+    /**
+     * Every tower by {@code turn}, then every tower's stats: one settled early asked what the others give it while they
+     * still held the wave's jam.
+     */
+    private void settle(Consumer<Tower> turn) {
+        this.towers.forEach(turn);
+        this.recalculateAllStats();
     }
 
     /** Keeps {@code t} as a departure before it leaves the board, so a frame finds it in one list or both, never none. */
