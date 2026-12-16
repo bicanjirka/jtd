@@ -34,8 +34,13 @@ public final class BossHealthWriter {
         List<List<String>> sheet = ReportPage.load(BossBench.SHEET);
         int id = sheet.getFirst().indexOf("boss");
         int health = sheet.getFirst().indexOf("health at 100");
+        int there = sheet.getFirst().indexOf("limit there");
         int changed = 0;
         for (List<String> row : sheet.subList(1, sheet.size())) {
+            if (!BossBench.settled(Integer.parseInt(row.get(there)))) {
+                ReportPage.say(row.get(id) + ": its search did not settle; left as it is");
+                continue;
+            }
             Path file = ENEMIES.resolve(Character.toUpperCase(row.get(id).charAt(0)) + row.get(id).substring(1)
                     + "Enemy.java");
             long rounded = Math.round(Double.parseDouble(row.get(health)) / ROUNDED_TO) * ROUNDED_TO;

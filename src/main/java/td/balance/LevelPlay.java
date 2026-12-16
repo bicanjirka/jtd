@@ -54,6 +54,11 @@ public final class LevelPlay {
      * the level is over.
      */
     record Segment(PlayRecord record, Optional<GameSave> after) {
+
+        /** Whether the round ended before the play's time ran out: one that did not has no record to judge. */
+        boolean isFinished() {
+            return !this.record.rounds().isEmpty();
+        }
     }
 
     /**
@@ -90,7 +95,6 @@ public final class LevelPlay {
      */
     private static Played play(BoardSurvey survey, Player player, String name, long seed, Pacing pacing, Span span) {
         LevelDefinition level = survey.level();
-        int lives = span.from().map(save -> save.economy().lives()).orElse(level.startingLives());
         GameEngine[] holder = new GameEngine[1];
         GameHost host = (x, y) -> holder[0].clearCell(x, y);
         GameEngine engine = new GameEngine(host, RandomSource.seeded(span.from()
@@ -103,7 +107,7 @@ public final class LevelPlay {
         span.from().flatMap(save -> engine.restore(withLives(save, UNLIMITED_LIVES))).ifPresent(problem -> {
             throw new IllegalStateException("The save does not fit the game any more: " + problem);
         });
-        RunRecorder recorder = new RunRecorder(engine, lives);
+        RunRecorder recorder = new RunRecorder(engine, level.startingLives());
         Turn.Rehearsal rehearsal = (alternative, through) -> play(survey, alternative, name, seed, pacing,
                 new Span(span.from(), through)).record();
         Turn turn = new Turn(engine, recorder, survey, RandomSource.seeded(seed ^ PLAYER_SEED_SALT), rehearsal);

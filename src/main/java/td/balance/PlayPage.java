@@ -23,7 +23,7 @@ final class PlayPage {
             "on towers", "on upgrades", "upgrade share", "unspent", "verdict");
     static final List<String> ROUND_HEADER = List.of("player", "round", "unspent", "idle", "paid", "on towers",
             "on upgrades", "leaks", "leaked", "closest", "room", "bought");
-    static final List<String> SCRIPT_HEADER = List.of("player", "round", "offset", "action");
+    static final List<String> SCRIPT_HEADER = List.of("player", "seed", "round", "offset", "action");
     private static final List<String> TOWER_HEADER = List.of("player", "tower", "cell", "damage", "kills", "xp",
             "nodes");
     private static final List<String> NODE_HEADER = List.of("tower", "node", "name", "tier", "price", "bought",
@@ -82,10 +82,10 @@ final class PlayPage {
                 .collect(Collectors.joining(", "));
     }
 
-    /** One row an action of {@code player}'s {@code play}: the script that replays it. */
+    /** One row an action of {@code player}'s {@code play}: the script that replays it, on the seed it was played on. */
     static List<List<String>> scriptRows(String player, PlayRecord play) {
-        return play.actions().stream().map(action -> List.of(player, String.valueOf(action.round()),
-                String.valueOf(action.offset()), action.action().toLine())).toList();
+        return play.actions().stream().map(action -> List.of(player, String.valueOf(play.play().seed()),
+                String.valueOf(action.round()), String.valueOf(action.offset()), action.action().toLine())).toList();
     }
 
     /** One row a tower {@code player}'s {@code play} ended with. */

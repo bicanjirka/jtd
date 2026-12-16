@@ -43,7 +43,7 @@ person (`ReportPage` writes both).
 | 2 Towers, measured | `TowerBench` (reads `enemy-power.tsv`; with `--towers` it replaces only those towers' rows) | `towers.tsv`: one row per build of each tower, what it holds of each scenario in Walkers; `tower-pairs.tsv`: every two towers side by side; `tower-teams.tsv`: one of every tower together, bought whole to each tier; `tower-scenarios.tsv`: the scenarios and what a point of health is worth in each | `tower-bench.html` |
 | 3 Towers, judged | `TowerReport` (reads the bench's three sheets; rerun it after every bench run) | `tower-prices.tsv`: one row per tower and node, its price, worth, fair and suggested price and verdict; `tower-stages.tsv`: each tower bought whole to each tier, its cost, power, worth and value; `tower-rounds.tsv`: each tower against the median before each round of Iron Crossing (reads `wave-power.tsv` when it exists) | `towers.html` |
 | 4 Waves | `WavePowerReport` (a full run; reads `towers.tsv` and `tower-scenarios.tsv`) | `wave-power.tsv`: one row per level and round, its strength, pay, bank, need, room, the experience a tower has by then, what it asks for and its verdict | `waves.html` |
-| 5 Play | `PlayCheck` (a full run; reads `wave-power.tsv` only to show each round's room beside the play) | `play.tsv`: one row per player, its leaks, spending and verdict; `play-rounds.tsv`: every round of every player; `play-script-<level>.tsv`: every purchase, in the words a play script replays, stored whenever the best effort plays | `play.html` |
+| 5 Play | `PlayCheck` (a full run; reads `wave-power.tsv` only to show each round's room beside the play) | `play.tsv`: one row per player, its leaks, spending and verdict; `play-rounds.tsv`: every round of every player; `play-script-<level>.tsv`: every purchase, in the words a play script replays, and the play's seed, stored whenever the best effort plays | `play.html` |
 
 The balance book is no stage: it measures and judges nothing. `BookPage` writes `book.html`, one page for a person, from
 whatever sheets are stored and from the content as defined: the scaling curves, every tower with its tiers, nodes
@@ -201,7 +201,7 @@ Each level's `ROUNDS` table notes its gates and boss rounds above them; a change
 | Iron Crossing | 5: the first Veteran on the long lane · 10: armor and plating · 13: an Elite Magma under a commander, with Templars: magic resist · 15: the Colossus |
 | The Storm Ridge | 6: the first jamming Raincloud · 8: a healing cloud over a column · 10: an Elite cloud and Gale-pushed Knights · 12: the twins |
 | The Amber Hive | 5: a Veteran larva rush · 9: swarms round an Elite Brood Nurse · 12: Elite Hive Guards and Elite drones · 16: the Warden |
-| The Rift | 5: the third lane opens · 9: jamming Ghosts behind a Juggernaut · 12: all three lanes at once |
+| The Rift | 5: the third lane opens · 6: an Elite Ghost behind an Eclipse, so something must see the hidden · 7: a dark, shielded Elite Juggernaut: damage that outpaces its sustain · 8: the Monolith · 9: jamming Ghosts behind a Juggernaut · 12: a Boss Ghost behind two Elite lanes |
 | The Last Hour | 4: Soldiers on three lanes · 8: Timekeepers on every lane · 11: an Elite on every lane · 12: the Keeper |
 
 The Labyrinth is three long rounds that pay while they run; the report counts a round's pay only once it is over, so
@@ -416,12 +416,13 @@ The players differ only in what they may buy:
 `ok`, `FAIL` (the best effort leaks), `BREACH` (a player that must lose clears with no leak) and `WARN` (it leaks
 but keeps a life).
 
-**Boss placements.** `BossCheck` measures a type boss in one round of one level, as a narrator tunes its power. It
-replays the level's stored best effort up to that round, spends every credit left there (forty spending sprees, and
-the one that stops the boss soonest), and plays the round as written, the boss where its lane's script writes it or
-added at the end of the longest lane's. It reports the lives the round costs at the power written and the most power
-at which it costs none on any of four seeds: the power the narrator reads. `boss-placement.tsv` and
-`boss-placement.html` hold a row per place.
+**Boss placements.** `BossCheck` measures a boss, a type's or a level's own, in one round of one level, as a narrator
+tunes its power. It replays the level's stored best effort up to that round, on the seed it was played on, and spends
+every credit left there: the play's own purchases or one of forty spending sprees, whichever loses the fewest lives
+there, then stops the boss soonest. It plays the round as written, the boss where its lane's script writes it or added
+at the end of the longest lane's. It reports the lives the round costs at the power written and the most power at which
+it costs none on any of four seeds: the power the narrator reads. A round still running when the play's time ends is
+lost. `boss-placement.tsv` and `boss-placement.html` hold a row per place.
 
 **The boss benchmark.** `BossBench` guesses each type boss's health at 100, a starting point the owner rounds and
 sets by hand; a boss changed later keeps it, and a narrator moves the power written in a script instead. The board is

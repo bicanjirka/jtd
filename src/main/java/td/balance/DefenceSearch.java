@@ -11,6 +11,7 @@ import td.util.RandomSource;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -40,7 +41,7 @@ final class DefenceSearch {
     /** @param loadouts each kind's whole loadouts, the cheapest first */
     DefenceSearch(BossArena arena, Set<TowerFactory.Type> kinds, Map<TowerFactory.Type, List<Loadout>> loadouts) {
         this.arena = arena;
-        this.kinds = Set.copyOf(kinds);
+        this.kinds = EnumSet.copyOf(kinds);
         this.loadouts = loadouts;
         BoardSurvey survey = arena.survey(BossPower.standard().percent());
         Map<TowerFactory.Type, List<Point>> best = new EnumMap<>(TowerFactory.Type.class);

@@ -4,11 +4,16 @@ import org.junit.jupiter.api.Test;
 import td.enemy.Rank;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** How far a boss got, which the health it is given is searched by. */
 class BossTrialTest {
+
+    private static final int LIVES = 3;
 
     @Test
     void aFightOfSeveralBodiesGetsAsFarAsTheFurthestOfThem() {
@@ -36,6 +41,44 @@ class BossTrialTest {
         double reach = BossTrial.reach(ends);
 
         assertThat(reach).isEqualTo(0.4);
+    }
+
+    @Test
+    void aSpreeThatLosesNoLifeIsTakenBeforeOneThatStopsTheBossSoonerAndLetsItsCompanyBy() {
+        LevelPlay.Segment holds = play(0, killed(boss(), 0.9));
+        LevelPlay.Segment leaks = play(1, killed(boss(), 0.2));
+
+        LevelPlay.Segment taken = Stream.of(leaks, holds).min(BossTrial.HOLDS_THEN_STOPS_SOONEST).orElseThrow();
+
+        assertThat(taken).isSameAs(holds);
+    }
+
+    @Test
+    void aFightStillRunningWhenThePlayEndsCountsAsALeakAtFullHealth() {
+        assertThat(BossTrial.reach(List.of())).isEqualTo(BossTrial.reach(List.of(leaked(boss(), 1))));
+    }
+
+    @Test
+    void aRoundStillRunningWhenThePlayEndsIsNotHeldThoughNothingLeaked() {
+        LevelPlay.Segment unfinished = played(0, List.of());
+
+        BossTrial.Outcome outcome = BossTrial.Outcome.of(List.of(play(0, killed(boss(), 0.5)), unfinished));
+
+        assertThat(outcome.wins()).isFalse();
+        assertThat(outcome.lost()).isEqualTo(LIVES);
+    }
+
+    private static LevelPlay.Segment play(int leaks, PlayRecord.EnemyEnd... ends) {
+        PlayRecord.Round round = new PlayRecord.Round(1, 1,
+                new PlayRecord.RoundEconomy(0, new PlayRecord.Income(0, 0), new PlayRecord.Spending(0, 0, 0), leaks),
+                new PlayRecord.RoundPressure(0, leaks, 0, Map.of()));
+        return played(leaks, List.of(round), ends);
+    }
+
+    private static LevelPlay.Segment played(int leaks, List<PlayRecord.Round> rounds, PlayRecord.EnemyEnd... ends) {
+        return new LevelPlay.Segment(new PlayRecord(new PlayRecord.Play("level", 1, "player"),
+                new PlayRecord.Result(LIVES, leaks, rounds.size(), 1), rounds,
+                new PlayRecord.Log(List.of(ends), List.of(), List.of())), Optional.empty());
     }
 
     private static PlayRecord.Foe boss() {

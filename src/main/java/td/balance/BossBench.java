@@ -44,7 +44,7 @@ public final class BossBench {
     /** How often the health is scaled by its limit before the run takes what it has. */
     private static final int ROUNDS = 4;
     static final List<String> HEADER = List.of("boss", "credits", "own health", "health at 100", "limit at own health",
-            "team", "fades by", "half purse", "double purse", "ceiling", "searched towers");
+            "team", "fades by", "half purse", "double purse", "ceiling", "searched towers", "limit there");
     private static final List<String> DEFENCE_HEADER = List.of("boss", "defence", "tower");
     private static final String NOTE = "<b>health at 100</b>: the health at which the best team of the general panel"
             + " still just wins, losing no life on at least 85% of twelve seeds. <b>limit at own health</b>: that team's"
@@ -52,7 +52,8 @@ public final class BossBench {
             + " team still wins half its seeds at: near 1, the boss turns from beaten to unbeatable within a small step."
             + " <b>half purse</b>, <b>double purse</b>: the boss's limit at its health at 100 against the panel with half"
             + " and twice the purse. <b>ceiling</b>: the limit of a defence searched for the boss, at its health at 100;"
-            + " its cells and nodes are in boss-bench-defences.tsv.";
+            + " its cells and nodes are in boss-bench-defences.tsv. <b>limit there</b>: the panel's limit at the health at"
+            + " 100; more than a twentieth off 100, the search did not settle and that health is not to be used.";
 
     private BossBench() {
     }
@@ -108,10 +109,13 @@ public final class BossBench {
         GeneralPanel.Best atOwn = GeneralPanel.best(board.at(own, credits), loadouts);
         int health = own;
         GeneralPanel.Best best = atOwn;
-        for (int round = 0; round < ROUNDS && Math.abs(best.limit() - standard) * 20 > standard; round++) {
+        for (int round = 0; round < ROUNDS && !settled(best.limit()); round++) {
             health = (int) Math.round((double) health * best.limit() / standard);
             best = GeneralPanel.best(board.at(health, credits), loadouts);
             ReportPage.say("  at " + health + " health: " + best.limit() + "% with " + best.team());
+        }
+        if (!settled(best.limit())) {
+            ReportPage.say("  NOT SETTLED: still " + best.limit() + "% at " + health + " health");
         }
         BossArena arena = board.at(health, credits);
         BossDefence team = best.defence();
@@ -127,9 +131,16 @@ public final class BossBench {
         String ceiling = searched.posts().isEmpty() ? "-" : String.valueOf(limit(arena, searched));
         List<String> row = List.of(id, String.valueOf(credits), String.valueOf(own), String.valueOf(health),
                 String.valueOf(atOwn.limit()), best.team(), fades, String.valueOf(halfPurse), String.valueOf(doublePurse),
-                ceiling, searched.posts().isEmpty() ? "-" : searched.kinds());
+                ceiling, searched.posts().isEmpty() ? "-" : searched.kinds(),
+                String.valueOf(best.limit()));
         ReportPage.say(String.join(" | ", row));
         return new Measured(id, row, team, searched);
+    }
+
+    /** Whether {@code limit}, the panel's at a health, is the standard power within a twentieth. */
+    static boolean settled(int limit) {
+        int standard = BossPower.standard().percent();
+        return Math.abs(limit - standard) * 20 <= standard;
     }
 
     /** The best defence a search finds for the boss of {@code arena}, climbed at the standard power and at its limit. */
@@ -151,9 +162,9 @@ public final class BossBench {
 
     /** Puts {@code measured} in the stored sheets in place of any earlier row of its boss, and publishes the page. */
     private static void store(Measured measured, int credits) {
-        List<List<String>> rows = new ArrayList<>(earlier(SHEET, measured.id()));
+        List<List<String>> rows = new ArrayList<>(earlier(SHEET, HEADER, measured.id()));
         rows.add(measured.row());
-        List<List<String>> defences = new ArrayList<>(earlier(DEFENCES, measured.id()));
+        List<List<String>> defences = new ArrayList<>(earlier(DEFENCES, DEFENCE_HEADER, measured.id()));
         measured.team().posts().forEach(post -> defences.add(List.of(measured.id(), "panel", post.line())));
         measured.searched().posts().forEach(post -> defences.add(List.of(measured.id(), "searched", post.line())));
         ReportPage.Table table = ReportPage.Table.of("Boss benchmark", HEADER, rows).noted(NOTE);
@@ -163,11 +174,16 @@ public final class BossBench {
                 + " teams of " + credits + " credits, every tier open.", List.of(table));
     }
 
-    /** The stored rows of {@code sheet} but those of {@code id}; none if nothing is stored. */
-    private static List<List<String>> earlier(String sheet, String id) {
+    /** The stored rows of {@code sheet} but those of {@code id}; none if nothing is stored under {@code header}. */
+    private static List<List<String>> earlier(String sheet, List<String> header, String id) {
         if (!Files.exists(ReportPage.FOLDER.resolve(sheet + ".tsv"))) {
             return List.of();
         }
-        return ReportPage.load(sheet).stream().skip(1).filter(row -> !row.getFirst().equals(id)).toList();
+        List<List<String>> stored = ReportPage.load(sheet);
+        if (!stored.getFirst().equals(header)) {
+            ReportPage.say(sheet + ".tsv has other columns than now: its rows are dropped");
+            return List.of();
+        }
+        return stored.stream().skip(1).filter(row -> !row.getFirst().equals(id)).toList();
     }
 }

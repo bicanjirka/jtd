@@ -45,7 +45,7 @@ final class RiftLevel {
     private static final String LEVEL_NAME = "The Rift";
     private static final String LEVEL_DESCRIPTION = "Something has torn the board open. Nothing comes from where you "
             + "expect it to.";
-    private static final int STARTING_CREDITS = 155;
+    private static final int STARTING_CREDITS = 150;
     private static final int STARTING_LIVES = 3;
 
     /** What a Mirage leaves where a shot missed it: no bounty, and stronger behind a stronger Mirage. */
@@ -131,60 +131,63 @@ final class RiftLevel {
                     "e"),
             // 2
             RoundDefinition.of(
-                    "4 walker eclipse 4 walker e 2 knight",
+                    "2 e 2 walker eclipse 4 walker 2 e 2 column 2 knight",
                     "herald e 3 runner",
                     "e"),
             // 3
             RoundDefinition.of(
-                    "column 4 knight e 2 golem e 6 walker",
-                    "swarm 8 mite e 2 herald e 2 runner",
+                    "column 4 knight 4 e 2 soldier golem",
+                    "swarm 5 mite 4 e herald e 2 runner",
                     "e"),
             // 4
             RoundDefinition.of(
-                    "mirage e relay 4 walker e mirage e 3 knight",
-                    "2 herald e 5 runner e courier",
+                    "herald mirage e relay 8 e mirage e veteran knight knight",
+                    "herald e 5 runner e soldier courier",
                     "e"),
             // 5 - gate: the return lane opens
             RoundDefinition.of(
                     "soldier (eclipse column 6 walker e golem e 2 yeti)",
                     "soldier (drip 3 herald e 3 runner)",
-                    "drip 6 walker e 2 knight"),
-            // 6
+                    "3 column 3 walker e 2 soldier knight"),
+            // 6 - gate: anti invisibility check - first path elite ghost
             RoundDefinition.of(
-                    "soldier (warding armored1 knight column 4 knight e eclipse ghost e 4 walker)",
-                    "soldier (mirage e swarm 12 mite)",
-                    "soldier (eclipse 3 knight e 2 templar)"),
-            // 7
+                    "soldier (warding armored3 knight e column 2 plated2 knight 8 e eclipse elite ghost)",
+                    "soldier (mirage 2 e 3 swarm 4 mite)",
+                    "soldier (eclipse 3 knight e 2 armored1 templar)"),
+            // 7 - gate: anti sustain check - first path elite juggernaut
             RoundDefinition.of(
-                    "soldier (2 mirage e magma e eclipse column 6 walker e juggernaut)",
-                    "soldier (drip 4 herald e 3 runner e mirage)",
-                    "soldier (2 yeti e golem)").withClearBonus(10),
+                    "soldier (2 mirage 2 e huge magma 2 e eclipse elite dark shielded juggernaut)",
+                    "soldier (2 drip 2 herald 2 (2 runner e) veteran tough3 rotting blinding mirage)",
+                    "soldier huge (2 yeti e golem)")
+                    .withClearBonus(90),
             // 8 - boss: the Monolith walks the return lane alone, back into the tear, while the other lanes send
             //     nothing; letting it through ends the level. Its health stays: the fight is the strategy's to win
             RoundDefinition.of(
                     "e",
                     "e",
-                    "boss (monolith)"),
+                    "boss monolith"),
             // 9 - gate: jamming Ghosts behind a Juggernaut
             RoundDefinition.of(
-                    "veteran (eclipse 2 ghost e juggernaut warding armored1 knight e golem e jamming ghost)",
-                    "veteran (swarm 12 mite e drip 2 herald)",
-                    "soldier (2 salamander e magma)").withClearBonus(60),
+                    "elite (jamming eclipse 2 ghost e juggernaut soldier warding armored3 knight e golem 2 e unstoppable unbreakable tough1 ghost)",
+                    "veteran (herald 3 (swarm 12 mite e) drip 2 herald) 3 e elite agile3 mirage",
+                    "e"),
             // 10
             RoundDefinition.of(
-                    "veteran (line 3 agile1 mirage e eclipse column 4 knight e magma e relay)",
-                    "veteran (mirage e eclipse 3 runner)",
-                    "soldier (juggernaut warding armored1 knight e mender 2 knight)"),
+                    "veteran agile2 (line 3 mirage e eclipse column 4 knight e magma e relay)",
+                    "veteran slippery (mirage e eclipse 3 runner)",
+                    "veteran (juggernaut e warding stone templar 3 e invisible mender)")
+                    .withClearBonus(120),
             // 11
             RoundDefinition.of(
-                    "soldier (eclipse column 4 ghost e 2 juggernaut warding armored1 knight e veteran exalted golem e column 10 walker)",
-                    "soldier (drip 5 herald e veteran runner e swarm 12 mite)",
-                    "veteran (eclipse 2 ghost e 2 regenerating2 yeti)").withClearBonus(95),
-            // 12 - gate: all three lanes at once
+                    "w30 champion (2 dark poor (eclipse ghost 2 yeti 2 e) 2 e holy golem e huge taunting juggernaut)",
+                    "2 e veteran agile3 (screaming (drip 5 herald e runner) e 2 swarm 6 mite)",
+                    "veteran (eclipse column 2 ghost e 2 warding juggernaut commanding armored3 knight 6 e huge exalted golem 6 e 3 elite invisible (column 3 walker 2 e))")
+                    .withClearBonus(120),
+            // 12 - gate: a Boss Ghost behind two Elite lanes
             RoundDefinition.of(
-                    "veteran (eclipse column 4 knight e warding armored1 knight e 2 mirage e jamming ghost e column 8 walker)",
-                    "veteran (2 herald e elite runner e mirage)",
-                    "veteran (eclipse column 4 knight e templar)"));
+                    "w1000 e boss120 ghost",
+                    "w120 elite (agile3 herald 3 runner 3 eclipse 3 skirmisher)",
+                    "w120 elite (huge resistant1 ghost 3 knight 3 juggernaut 3 golem)"));
 
     static final LevelDefinition DEFINITION = LevelDefinition
             .of(LEVEL_NAME, 17, 15, List.of(SPIRAL_PATH, DASH_PATH, RETURN_PATH), ROUNDS)

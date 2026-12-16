@@ -116,6 +116,19 @@ class LevelPlayTest {
     }
 
     @Test
+    void aRoundPlayedFromASaveCountsItsLeaksAgainstTheLevelsLives() {
+        BoardSurvey survey = twoLanes();
+        PlayerSpec idle = ScriptedPlayer.spec("idle", List.of());
+        Optional<GameSave> after = LevelPlay.playRound(survey, idle, SEED, LevelPlay.Pacing.standard(),
+                Optional.empty(), 1).after();
+
+        PlayRecord second = LevelPlay.playRound(survey, idle, SEED, LevelPlay.Pacing.standard(), after, 2).record();
+
+        assertThat(second.result().leaks()).isGreaterThan(survey.level().startingLives());
+        assertThat(second.result().livesLost()).isEqualTo(survey.level().startingLives());
+    }
+
+    @Test
     void theDamageItsRoundsRecordAddsUpToWhatItsTowersDealt() {
         PlayRecord played = LevelPlay.play(twoLanes(), NaivePlayer.spec(), SEED, LevelPlay.Pacing.standard());
 
