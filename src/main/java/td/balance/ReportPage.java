@@ -6,6 +6,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -67,6 +69,11 @@ final class ReportPage {
     /** Prints {@code line} on the console: the one way a balance tool's text gets there. */
     static void say(String line) {
         System.out.println(line);
+    }
+
+    /** Says with the time of day how far a long run is; on the error stream, so a result sent to a file stays clean. */
+    static void progress(String line) {
+        System.err.println(LocalTime.now().truncatedTo(ChronoUnit.SECONDS) + " " + line);
     }
 
     /** Prints {@code table} on the console under its title, its cells parted by bars, and a blank line; nothing when it has no row. */

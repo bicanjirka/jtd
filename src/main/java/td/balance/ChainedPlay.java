@@ -4,6 +4,7 @@ import td.save.GameSave;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -58,8 +59,15 @@ final class ChainedPlay {
                                                 Optional<GameSave> from, int round) {
         List<LevelPlay.Segment> ways = new ArrayList<>();
         for (SearchingPlayer.Policy policy : SearchingPlayer.Policy.values()) {
-            ways.add(LevelPlay.playRound(survey, SearchingPlayer.spec(contestant.name(), contestant.limits(), policy),
-                    seed, LevelPlay.Pacing.standard(), from, round));
+            long started = System.nanoTime();
+            LevelPlay.Segment way = LevelPlay.playRound(survey,
+                    SearchingPlayer.spec(contestant.name(), contestant.limits(), policy),
+                    seed, LevelPlay.Pacing.standard(), from, round);
+            ways.add(way);
+            ReportPage.progress(String.format(Locale.ROOT, "%s, round %d of %d, %s: %s (%.0f s)", contestant.name(), round,
+                    survey.level().rounds().size(), policy.name().toLowerCase(Locale.ROOT).replace('_', ' '),
+                    way.isFinished() ? way.record().result().leaks() + " leaks" : "given up, lost or out of time",
+                    (System.nanoTime() - started) / 1e9));
         }
         ways.sort((one, other) -> isBetter(one, other) ? -1 : isBetter(other, one) ? 1 : 0);
         return ways;
@@ -75,6 +83,8 @@ final class ChainedPlay {
         if (budget[0]-- <= 0) {
             return Optional.empty();
         }
+        ReportPage.progress(contestant.name() + " looks for a play with no leak from round " + round + " on, "
+                + budget[0] + " more rounds to try after it");
         for (LevelPlay.Segment way : ways(survey, contestant, seed, from, round)) {
             if (!way.isFinished() || way.record().result().leaks() > 0) {
                 continue;

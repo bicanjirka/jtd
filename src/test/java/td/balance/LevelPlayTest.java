@@ -129,6 +129,21 @@ class LevelPlayTest {
     }
 
     @Test
+    void aRoundThatRunsTooLongIsGivenUpOnlyOnceNoLifeIsLeft() {
+        LevelPlay.Pacing impatient = new LevelPlay.Pacing(60, 20, 200_000, 1);
+        BoardSurvey losing = twoLanes();
+        BoardSurvey holding = BoardSurvey.of(losing.level().withStartingLives(1_000));
+        PlayerSpec idle = ScriptedPlayer.spec("idle", List.of());
+
+        LevelPlay.Segment lost = LevelPlay.playRound(losing, idle, SEED, impatient, Optional.empty(), 1);
+        LevelPlay.Segment held = LevelPlay.playRound(holding, idle, SEED, impatient, Optional.empty(), 1);
+
+        assertThat(lost.isFinished()).isFalse();
+        assertThat(lost.record().result().leaks()).isEqualTo(losing.level().startingLives());
+        assertThat(held.isFinished()).isTrue();
+    }
+
+    @Test
     void theDamageItsRoundsRecordAddsUpToWhatItsTowersDealt() {
         PlayRecord played = LevelPlay.play(twoLanes(), NaivePlayer.spec(), SEED, LevelPlay.Pacing.standard());
 

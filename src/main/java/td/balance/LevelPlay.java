@@ -27,11 +27,17 @@ public final class LevelPlay {
      *                      preview, and what a tower that charges between rounds gets
      * @param decisionTicks how often the player may act during a round
      * @param tickBudget    a play still running after this many ticks ends as it stands
+     * @param lostTicks     a play also ends as it stands once a round has run this long and no life is left: a boss
+     *                      the defence can never kill calls its company for ever
      */
-    public record Pacing(int pauseTicks, int decisionTicks, int tickBudget) {
+    public record Pacing(int pauseTicks, int decisionTicks, int tickBudget, int lostTicks) {
 
         public static Pacing standard() {
-            return new Pacing(60, 20, 200_000);
+            return new Pacing(60, 20, 200_000, 12_000);
+        }
+
+        boolean givesUp(int roundTicks, int livesLeft) {
+            return livesLeft <= 0 && roundTicks >= this.lostTicks;
         }
     }
 
@@ -137,6 +143,9 @@ public final class LevelPlay {
                 recorder.roundStarted(t);
             }
             recorder.afterTick(t);
+            if (!paused && pacing.givesUp(t - roundStart, level.startingLives() - recorder.leaks())) {
+                break;
+            }
         }
         return new Played(recorder.finish(new PlayRecord.Play(level.name(), seed, name)), engine);
     }

@@ -29,7 +29,8 @@ java -cp "target/classes;target/balance-book;$(cat target/runtime-classpath.txt)
 `WavePowerReport` takes `--levels rift,hive`; `TowerBench` takes `--towers sniper,burst`, `--scenarios stream,group`,
 `--teams` and `--quick`; `TowerReport` reads what the bench stored, and with `--tower <it>` prints only that tower's rows
 (it still stores and publishes every tower); `PlayCheck` takes `--level rift`
-(Iron Crossing without it), `--seed 7`, `--players best,mortar`, `--ahead 1` and `--verbose`. `BossCheck` takes
+(Iron Crossing without it), `--seed 7`, `--players best,mortar`, `--ahead 1` and `--verbose`; it and `BossCheck` say on
+the error stream, with the time, each round or power they have played, so send that to a file to follow a long run. `BossCheck` takes
 `--boss yeti` and `--level rift`, and, each counted from 1, `--round 8` and `--lane 2` (without them the place the level
 last writes the boss, else the last round's longest lane); `BossBench` takes `--boss yeti,golem` (every type boss
 without it), `--credits 1600`, `--ceiling`, `--trials 800` (how many changes each climb to the ceiling may try) and

@@ -69,9 +69,10 @@ public final class BossCheck {
             return;
         }
         BossTrial.Start start = reached.get();
+        ReportPage.progress("looks for the best defence against " + id + " in round " + place.round());
         BossTrial trial = new BossTrial(place, id, catalog, start);
-        BossTrial.Outcome written = trial.at(trial.writtenPower());
-        OptionalInt limit = PowerLimit.of(power -> trial.at(power).wins());
+        BossTrial.Outcome written = tried(trial, trial.writtenPower());
+        OptionalInt limit = PowerLimit.of(power -> tried(trial, power).wins());
         List<String> row = List.of(id, level.name(), String.valueOf(place.round()), String.valueOf(place.lane() + 1),
                 String.valueOf(start.game().map(save -> save.economy().credits()).orElse(level.startingCredits())),
                 String.valueOf(start.lives()),
@@ -106,6 +107,12 @@ public final class BossCheck {
                     + " down another lane already: a second would be measured with it");
         }
         return place;
+    }
+
+    private static BossTrial.Outcome tried(BossTrial trial, int power) {
+        BossTrial.Outcome outcome = trial.at(power);
+        ReportPage.progress("power " + power + ": held on " + outcome.won() + " of " + outcome.seeds() + " seeds");
+        return outcome;
     }
 
     /** The stored rows but any of the same boss, level, round and lane as {@code row}. */
