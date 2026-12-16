@@ -117,7 +117,6 @@ public final class EffectLooks {
         colors.put(EffectLook.NUKE_MOUND_COOLED, new Color(0x4a2420));
         colors.put(EffectLook.NUKE_MOUND_MID_COOLED, new Color(0x8a3020));
         colors.put(EffectLook.NUKE_MOUND_FRONT, new Color(0x1a1214));
-        colors.put(EffectLook.NUKE_DEBRIS, new Color(0x3a2a24));
         colors.put(EffectLook.NUKE_SCORCH, new Color(0x1c1a14));
         colors.put(EffectLook.NUKE_LIGHT, new Color(0xfff0c0));
         colors.put(EffectLook.NUKE_THROWN_SHADOW, new Color(0x0a0c14));

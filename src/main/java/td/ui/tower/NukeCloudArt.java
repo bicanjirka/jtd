@@ -18,7 +18,8 @@ import java.awt.geom.Path2D;
 /**
  * The rolling puffs of a Nuke's mushroom, each in three flat tones. One of the cap's is born in the cloud's middle, comes
  * up hot at its crown, goes out and down over the dome, cooling, and curls in under the rim, where it is gone; the next is
- * already on its way. At the end they drift apart and thin out, the outer ones first.
+ * already on its way. At the end they part, drift and shrink away, the outer ones first; they never turn see-through, which
+ * would show one through the next.
  */
 final class NukeCloudArt {
 
@@ -36,9 +37,10 @@ final class NukeCloudArt {
     private static final double TURNS = 1.25;
     /** How deep the cloud is against how far its puffs go out: the board is seen from above. */
     private static final double DEPTH = 0.63;
-    /** When the first puff lets go, and how long one takes to thin out, as shares of the blast. */
-    private static final double LETS_GO = 0.58;
-    private static final double THINS_FOR = 0.31;
+    /** When the first puff lets go, when the last is gone, and how long one takes to shrink away, as shares of the blast. */
+    private static final double LETS_GO = 0.57;
+    private static final double ALL_GONE = 0.91;
+    private static final double SHRINKS_FOR = 0.2;
     /** The puffs the stem's fire climbs in, and how many times one goes up it in one blast. */
     private static final int CLIMBING = 10;
     private static final double CLIMBS = 1.6;
@@ -83,16 +85,16 @@ final class NukeCloudArt {
         double out = along(share, 0);
         double x = Math.cos(angle) * out;
         double y = -along(share, 2) + Math.sin(angle) * out * DEPTH;
-        double gone = Easing.inOut((w.f() - LETS_GO - (1 - LETS_GO - THINS_FOR) * (1 - share)) / THINS_FOR);
+        double gone = Easing.inOut((w.f() - LETS_GO - (ALL_GONE - LETS_GO - SHRINKS_FOR) * (1 - share)) / SHRINKS_FOR);
         double drift = Math.pow(Easing.clamp01((w.f() - LETS_GO) / (1 - LETS_GO)), 1.6);
         x += (Math.cos(angle) * (0.15 + out) * 0.75 + 0.1) * drift;
         y += (Math.sin(angle) * out * 0.35 - 0.25 - 0.3 * Noise.of(this.seed, number + 60)) * drift;
-        this.puff(w.lean() + x * w.capWidth(), -w.capHeight() + y * w.capThickness(), size * w.capWidth() * (1 - 0.6 * gone),
-                along(share, 3), 1 - share, 1 - gone * gone);
+        this.puff(w.lean() + x * w.capWidth(), -w.capHeight() + y * w.capThickness(), size * w.capWidth() * (1 - gone * gone),
+                along(share, 3), 1 - share, 1);
     }
 
-    /** The puffs going up the stem, seen at its sides: from {@code foot} above the ground, {@code wide}, to the cap. */
-    void climbing(double foot, double wide, double alpha) {
+    /** The puffs going up the stem, seen at its sides: from {@code foot} above the ground, {@code wide}, to the cap, {@code left} of their size. */
+    void climbing(double foot, double wide, double left, double alpha) {
         NukeGrowth w = this.growth;
         double top = w.capHeight() - w.capThickness() * 0.3;
         for (int i = 0; i < CLIMBING; i++) {
@@ -101,7 +103,7 @@ final class NukeCloudArt {
             int side = i % 2 == 0 ? -1 : 1;
             double half = wide * (0.62 - 0.36 * Math.sin(Math.PI * Math.min(1, share * 1.25)));
             double r = wide * (0.5 - 0.14 * share) * Math.min(1, Math.min(share, 1 - share) * 5);
-            this.puff(w.lean() * share * share + side * half, -foot - (top - foot) * share, r * 1.25, 0.05 + 0.1 * share, 0.6, alpha);
+            this.puff(w.lean() * share * share + side * half, -foot - (top - foot) * share, r * 1.25 * left, 0.05 + 0.1 * share, 0.6, alpha);
         }
     }
 

@@ -10,9 +10,8 @@ import java.awt.Color;
 
 /**
  * How far a Nuke has come at {@code f} of its life: its measures round its ground point, in pixels, and how hot it is.
- * Its fire runs out over the ground to the blast's true edge and stops there, so the player sees what was hit; then it is
- * drawn back in, tears itself off the ground and climbs, heavily and ever more slowly, to the end. The cloud is as high
- * whatever the blast.
+ * Its fire runs out over the ground to the blast's true edge and stops there, so the player sees what was hit; the cloud
+ * tears itself off the ground and climbs, heavily and ever more slowly, to the end. It is as high whatever the blast.
  */
 record NukeGrowth(double f, double edge, double cell) {
 
@@ -35,7 +34,7 @@ record NukeGrowth(double f, double edge, double cell) {
 
     /** How far out the blast has run, all the way being its edge. */
     double front() {
-        return this.edge * (0.25 + 0.75 * Easing.out(this.f / STOPS));
+        return this.edge * (0.15 + 0.85 * Easing.out(this.f / STOPS));
     }
 
     /** How far the cloud has climbed, from 0 to 1. */

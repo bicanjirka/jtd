@@ -24,9 +24,9 @@ import java.util.function.Consumer;
 
 /**
  * A Nuke going off, first force, then weight: an instant of white heat whose fire runs out over the ground and stops at
- * the blast's edge ({@link NukeGroundArt}); the fire is drawn back in, tears itself off the ground and climbs on a stem of
- * flame into a cap of large rolling puffs ({@link NukeCloudArt}), lit from inside; then it cools, darkens and drifts
- * apart, and the burnt ground goes last. All in flat tones from a deep red foot to a white-hot core.
+ * the blast's edge ({@link NukeGroundArt}); the ball tears itself off the ground and climbs on a stem of flame into a cap
+ * of large rolling puffs ({@link NukeCloudArt}), lit from inside; then it cools, darkens and drifts apart, and the burnt
+ * ground goes last. All in flat tones from a deep red foot to a white-hot core.
  * <p>
  * Every part is filled anew each frame from where the blast's progress puts it ({@link NukeGrowth}), so it moves by less
  * than a pixel and cools without a step, as no kept picture could; only its glows are kept. A Nuke is rare, so it may
@@ -78,19 +78,19 @@ final class NukeBlastArt {
         NukeGroundArt ground = new NukeGroundArt(this.g, w, this.seed);
         NukeCloudArt cloud = new NukeCloudArt(this.g, w, this.seed);
         double top = -w.capHeight();
-        Glows.paint(this.g, w.lean(), top, w.capWidth() * 2, color(EffectLook.NUKE_FIRE),
+        Glows.paint(this.g, w.lean(), top, w.capWidth() * 1.9, color(EffectLook.NUKE_FIRE),
                 0.6 * Easing.inOut(0, 0.1, w.f()) * (1 - w.cool() * 0.8) * (1 - Easing.inOut(0.6, 0.95, w.f())));
         this.rays(top);
         ground.mound();
         this.pillar();
         this.stem(cloud);
         this.heart();
-        double disc = Easing.inOut(0.4, 0.7, w.rise()) * (1 - Easing.inOut(0.5, 0.82, w.f()));
+        double disc = Easing.inOut(0.4, 0.7, w.rise()) * (1 - Easing.inOut(0.48, 0.74, w.f()));
         this.disc(0, 0.4, 0.55 * disc);
         cloud.cap();
         this.collar(cloud);
         Glows.paint(this.g, w.lean(), top + w.capThickness() * 0.55, w.capWidth() * 1.2, color(EffectLook.NUKE_FIRE_HOT),
-                0.6 * Easing.inOut(0.06, 0.16, w.f()) * (1 - Easing.inOut(0.25, 0.7, w.f())));
+                0.45 * Easing.inOut(0.06, 0.16, w.f()) * (1 - Easing.inOut(0.25, 0.7, w.f())));
         this.disc(180, 0.25, 0.8 * disc);
         ground.nearMound();
         this.embers();
@@ -100,11 +100,11 @@ final class NukeBlastArt {
     /** The first instant: a ball of white heat, there at once, which clears to show the fire gathering in it. */
     private void ball(double top) {
         double f = this.growth.f();
-        double left = 1 - Easing.inOut(0.035, 0.13, f);
-        double r = this.growth.grownCap() * (0.75 + 0.35 * Easing.out(f / 0.06));
-        double y = -r * 0.2 - this.growth.cell() * this.growth.rise();
-        Glows.paint(this.g, 0, y, r * 2, color(EffectLook.NUKE_FIRE_CORE), 1 - Easing.inOut(0.02, 0.2, f));
-        this.layer(y, r, color(EffectLook.NUKE_FIRE_HOT), left * 0.9);
+        double left = 1 - Easing.inOut(0.045, 0.14, f);
+        double r = this.growth.grownCap() * (0.75 + 0.35 * Easing.out(f / 0.06)) * (0.7 + 0.3 * left);
+        double y = top * (1 - 0.35 * left);
+        Glows.paint(this.g, 0, y, this.growth.grownCap() * 1.9, color(EffectLook.NUKE_FIRE_CORE), 1 - Easing.inOut(0.02, 0.2, f));
+        this.layer(y, r, color(EffectLook.NUKE_FIRE_HOT), left);
         this.layer(y, r * 0.9, color(EffectLook.NUKE_FIRE_CORE), left);
         this.layer(y, r * 0.74, Color.WHITE, left);
     }
@@ -120,22 +120,21 @@ final class NukeBlastArt {
             return;
         }
         double cap = this.growth.grownCap();
-        double far = 0.8 + 1.7 * Easing.out(k);
         for (int i = 0; i < RAYS; i++) {
             double a = Math.PI * (1.02 + 0.96 * ((i * 0.618) % 1));
-            double from = far * cap * (0.8 + 0.4 * ((i * 0.37) % 1));
-            double to = from + 0.8 * cap * (1 - k);
+            double from = (0.8 * cap + (this.growth.edge() - 0.8 * cap) * 0.85 * Easing.out(k)) * (0.75 + 0.25 * ((i * 0.37) % 1));
+            double to = from + 0.85 * cap * (1 - k);
             double x = Math.cos(a);
             double y = Math.sin(a) * 0.8;
-            this.fill(FlatShapes.sliver(x * from, top + y * from, x * to, top + y * to, 0.09 * cap * (1 - 0.5 * k)),
-                    color(EffectLook.NUKE_FIRE_CORE), 0.9 * (1 - k));
+            this.fill(FlatShapes.sliver(x * from, top + y * from, x * to, top + y * to, 0.1 * cap * (1 - k)),
+                    BeingPainter.mix(Color.WHITE, color(EffectLook.NUKE_FIRE_HOT), k), 1);
         }
     }
 
     /** Burning pieces thrown out of the ball, up and back down inside the edge in an arc, each cooling as it flies. */
     private void embers() {
         for (int i = 0; i < EMBERS; i++) {
-            double flight = 0.28 + 0.34 * Noise.of(this.seed, i + 100);
+            double flight = 0.24 + 0.24 * Noise.of(this.seed, i + 100);
             double k = (this.growth.f() - 0.015) / flight;
             if (k <= 0 || k >= 1) {
                 continue;
@@ -146,8 +145,8 @@ final class NukeBlastArt {
             double[] head = thrown(angle, far, high, k);
             double[] tail = thrown(angle, far, high, Math.max(0, k - TAIL));
             Color hot = BeingPainter.mix(color(EffectLook.NUKE_FIRE_CORE), color(EffectLook.NUKE_FIRE), k * 2);
-            this.fill(FlatShapes.sliver(tail[0], tail[1], head[0], head[1], this.growth.cell() * 0.13 * (1 - 0.5 * k)),
-                    BeingPainter.mix(hot, color(EffectLook.NUKE_COOLED_FOOT), k * 2 - 1), Math.min(1, (1 - k) * 4));
+            this.fill(FlatShapes.sliver(tail[0], tail[1], head[0], head[1], this.growth.cell() * 0.14 * (1 - k * k)),
+                    BeingPainter.mix(hot, color(EffectLook.NUKE_COOLED_FOOT), k * 2 - 1), 1);
         }
     }
 
@@ -174,14 +173,14 @@ final class NukeBlastArt {
         }
     }
 
-    /** How much of the stem there is: it comes out of the ball and goes before the last of the cap. */
+    /** How much of the stem is to be seen yet: it comes out of the ball. */
     private double stemmed() {
-        return Easing.inOut(0.04, 0.18, this.growth.rise()) * (1 - Easing.inOut(0.7, 0.92, this.growth.f()));
+        return Easing.inOut(0.04, 0.18, this.growth.rise());
     }
 
-    /** How much of its width the stem still has: at the end it thins out from its foot up. */
+    /** How much of its width the stem still has: at the end it thins to nothing, from its foot up. */
     private double thinned() {
-        return 1 - 0.75 * Easing.inOut(0.58, 0.92, this.growth.f());
+        return 1 - Easing.inOut(0.55, 0.74, this.growth.f());
     }
 
     /** The stem: a column of flame in layers from a wide foot to a narrow neck, flaring into the cap, fire climbing it. */
@@ -189,13 +188,16 @@ final class NukeBlastArt {
         NukeGrowth w = this.growth;
         double alpha = this.stemmed();
         double thin = this.thinned();
+        if (thin <= 0.02) {
+            return;
+        }
         double foot = w.stem() * thin;
         double neck = foot * 0.5;
         double flare = w.capWidth() * 0.45 * thin;
         double off = w.capHeight() * 0.6 * (1 - thin);
         double high = w.capHeight() - w.capThickness() * 0.2 - off;
         Color outer = w.tone(0.05, 0.6);
-        cloud.climbing(off, foot * 0.85, alpha * (1 - Easing.inOut(0.5, 0.64, w.f())));
+        cloud.climbing(off, w.stem() * 0.85, 1 - Easing.inOut(0.48, 0.64, w.f()), alpha);
         this.fill(this.column(-off, high, foot, neck, flare), w.shade(outer), alpha);
         this.fill(this.column(-off - foot * 0.1, high * 0.98, foot * 0.62, neck * 0.62, flare * 0.6), outer, alpha);
         this.fill(this.column(-off - foot * 0.2, high * 0.96, foot * 0.25, neck * 0.3, flare * 0.3),
@@ -233,11 +235,11 @@ final class NukeBlastArt {
     /** The fire inside the cap, seen between its puffs. */
     private void heart() {
         NukeGrowth w = this.growth;
-        double left = 1 - Easing.inOut(0.6, 0.8, w.f());
-        double wide = w.capWidth() * (0.6 + 0.4 * left);
-        double high = w.capThickness() * (0.6 + 0.4 * left);
+        double left = 1 - Easing.inOut(0.48, 0.7, w.f());
+        double wide = w.capWidth() * left;
+        double high = w.capThickness() * left;
         this.fill(new Ellipse2D.Double(w.lean() - wide * 0.74, -w.capHeight() - high * 0.6, wide * 1.48, high * 1.25),
-                BeingPainter.mix(color(EffectLook.NUKE_FIRE_HOT), w.tone(0.3, 1), w.cool()), left);
+                BeingPainter.mix(color(EffectLook.NUKE_FIRE_HOT), w.tone(0.3, 1), w.cool()), 1);
         this.fill(new Ellipse2D.Double(w.lean() - wide * 0.45, -w.capHeight() - high * 0.4, wide * 0.9, high * 0.75),
                 color(EffectLook.NUKE_FIRE_CORE), 0.9 * (1 - w.cool() * 1.4));
     }

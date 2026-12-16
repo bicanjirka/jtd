@@ -139,8 +139,7 @@ public enum EffectLook implements ColorRole {
     NUKE_MOUND_COOLED,
     NUKE_MOUND_MID_COOLED,
     NUKE_MOUND_FRONT,
-    /** What a Nuke throws out, and the scorch it leaves. */
-    NUKE_DEBRIS,
+    /** The scorch a Nuke leaves. */
     NUKE_SCORCH,
     /** A Nuke's light over the board, and the shadows it throws. */
     NUKE_LIGHT,
