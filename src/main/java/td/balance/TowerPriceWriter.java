@@ -46,6 +46,8 @@ public final class TowerPriceWriter {
 
     /** Applies the stored price sheet. */
     public static void main(String[] args) {
+        ReportPage.sayIfOlder(TowerReport.PRICE_SHEET, TowerBench.SHEET, "these prices are from before the last tower was"
+                + " measured; run TowerReport, then this again");
         List<List<String>> prices = ReportPage.load(TowerReport.PRICE_SHEET);
         int changed = 0;
         for (TowerFactory.Type type : TowerFactory.Type.values()) {

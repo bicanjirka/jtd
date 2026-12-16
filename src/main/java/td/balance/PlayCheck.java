@@ -140,6 +140,8 @@ public final class PlayCheck {
         if (!Files.exists(ReportPage.FOLDER.resolve(WavePowerReport.SHEET + ".tsv"))) {
             return rooms;
         }
+        ReportPage.sayIfOlder(WavePowerReport.SHEET, TowerBench.TEAM_SHEET, "the rounds' room is from before the teams were"
+                + " measured again; WavePowerReport weighs it again");
         List<List<String>> sheet = ReportPage.load(WavePowerReport.SHEET);
         int round = sheet.getFirst().indexOf("round");
         int room = sheet.getFirst().indexOf("room");
