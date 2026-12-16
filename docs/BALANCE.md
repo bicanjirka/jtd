@@ -53,6 +53,8 @@ Run the narrowest one that can answer the question, and the long ones once, when
 
 - `PlayCheck` with every player, or on several levels or seeds, runs only when the user asks for it.
 - A run of several minutes goes to the background, one at a time, and the work goes on beside it.
+- The results never depend on the PC, only the time a run takes. One that takes far longer than written here may be on
+  the slow cores of a PC that has both kinds: check before starting a long one (`TOOLING.md`, "Performance harness").
 - `--quick` shows whether a build works at all, never how strong it is: on its one seed one figure in ten is off by a
   fifth to a half.
 - Don't repeat a run whose inputs have not changed: read the stored sheet. A tool prints `OLD SHEET` when one it reads
@@ -164,7 +166,7 @@ Regenerate it with the first command above; these are the lines under the floor.
 | Enemy | Blind | Why it stands |
 | --- | --- | --- |
 | Sandling | 0.0 to 0.67 | it crumbles before a blind rig's lane is over: being held back is its whole answer |
-| Raindrop | 0.04 to 0.98 | measured before its ladder: rerun the report |
+| Raindrop | 0.06 to 0.30 | one drop of a burst cloud, weak alone: it comes in swarms and pays 1 at every rank |
 
 Each damage type has a classic that blunts it and is ordinary to the other: the Juggernaut's plating against
 physical, the Relay's insulation and the Templar's magic resist against magic. Plating and insulation take a flat

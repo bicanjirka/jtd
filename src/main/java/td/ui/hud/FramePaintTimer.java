@@ -2,7 +2,6 @@ package td.ui.hud;
 
 import td.ui.board.Java2DFrameRenderer;
 import td.ui.board.PaintClock;
-import td.ui.render.PaintFamily;
 import td.ui.render.RenderFrame;
 import td.util.ThreadConfined;
 
@@ -26,14 +25,12 @@ public final class FramePaintTimer {
     private static final int KEEP_ALIVE_MILLIS = 250;
 
     private final BoardZoom zoom;
-    private final CountingPaintClock families;
     private final Java2DFrameRenderer painter;
     private final long[] lastNanos = new long[1];
     private BufferedImage canvas = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);
 
-    private FramePaintTimer(BoardZoom zoom, CountingPaintClock families, PaintClock told) {
+    private FramePaintTimer(BoardZoom zoom, PaintClock told) {
         this.zoom = zoom;
-        this.families = families;
         this.painter = new Java2DFrameRenderer(told);
     }
 
@@ -54,13 +51,12 @@ public final class FramePaintTimer {
 
     /** Times the whole paint only, painting as the game does. */
     public static FramePaintTimer whole(BoardZoom zoom) {
-        return new FramePaintTimer(zoom, new CountingPaintClock(), PaintClock.none());
+        return new FramePaintTimer(zoom, PaintClock.none());
     }
 
-    /** Times the paint family by family as well; reading the clock around every draw adds to the whole. */
-    public static FramePaintTimer byFamily(BoardZoom zoom) {
-        CountingPaintClock families = new CountingPaintClock();
-        return new FramePaintTimer(zoom, families, families);
+    /** Tells {@code clock} what each paint paints as well; reading a clock around every draw adds to the whole. */
+    public static FramePaintTimer telling(BoardZoom zoom, PaintClock clock) {
+        return new FramePaintTimer(zoom, clock);
     }
 
     /** Paints {@code frame} and returns the nanoseconds the paint alone took. */
@@ -74,7 +70,6 @@ public final class FramePaintTimer {
                 }
                 Graphics2D g2 = this.canvas.createGraphics();
                 g2.scale(this.zoom.factor(), this.zoom.factor());
-                this.families.reset();
                 long start = System.nanoTime();
                 this.painter.paintBoard(g2, frame);
                 this.lastNanos[0] = System.nanoTime() - start;
@@ -89,8 +84,8 @@ public final class FramePaintTimer {
         return this.lastNanos[0];
     }
 
-    /** The nanoseconds the last {@link #paint} spent on {@code family}; none from a timer of the whole paint only. */
-    public long lastNanos(PaintFamily family) {
-        return this.families.nanos(family);
+    /** What of the last {@link #paint} went to pictures seen for the first time. */
+    public long lastFirstSightNanos() {
+        return this.painter.firstSightNanos();
     }
 }

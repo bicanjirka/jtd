@@ -10,7 +10,7 @@ maps the packages.
 
 ```bash
 mvn verify                # Spotless + Checkstyle + tests + the skills' Java tools compile - run before every commit
-mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness   # performance budget; loadouts (zones, beacons, hexes, nukes, only=<TYPE>, boss=<id>) and flags (--shares, --gate-shares, --jfr, numbers=, observe=) go in -Dexec.args, listed in docs/TOOLING.md
+mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness   # performance budget; loadouts (zones, beacons, hexes, nukes, only=<TYPE>, board=<tier>, boss=<id>) and flags (--shares, --gate-shares, --draws, --jfr, numbers=, observe=) go in -Dexec.args, listed in docs/TOOLING.md
 mvn test-compile pitest:mutationCoverage -Dpit.targetClasses='td.tower.*' -Dpit.targetTests='td.tower.*'   # mutation testing on demand, never in verify: narrow both to the package you changed; report in target/pit-reports/index.html
 python .claude/skills/dead-code-sweep/sweep.py   # production code only tests call, on demand after `mvn -q test-compile`; kept.txt holds what stays
 ```

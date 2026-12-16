@@ -20,6 +20,8 @@ mvn -q compile exec:java -Dexec.mainClass=td.balance.BossMechanicWeigher -Dexec.
 
 - Run only what `docs/BALANCE.md` "Which run a change needs" names for the change: narrow runs while trying values, the
   long one once when they are settled, a full `PlayCheck` only when the user asks.
+- Before a long run check the hardware (`docs/TOOLING.md`, "Performance harness"): on a PC with fast and slow cores a
+  background run may sit on the slow ones.
 - In a whole rebalance the stages run in order: each reads what the one before stored in `target/balance/`.
 - A run narrowed by `--kinds`, `--levels` or `--players` stores nothing for the next stage; a full run does. Only
   a level's script is stored whenever the best player plays (`--players best`), which is all `BossCheck` needs.

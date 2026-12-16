@@ -32,7 +32,7 @@ interface HarnessPlay {
     /** Only the round {@code round}, the first being 0. */
     static HarnessPlay round(GameEngine engine, int round) {
         engine.requestJumpToWave(round + 1);
-        engine.doTick(0);
+        engine.doTick(HarnessLoadout.LANDED_AT);
         return new HarnessPlay() {
             private boolean sent;
 

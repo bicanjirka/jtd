@@ -268,8 +268,8 @@ flowchart LR
   `NodePricer` prices the bench's rows and `TowerJudge` gives their verdicts; neither prints or reads a file.
 - **Harnesses.** `td.PerformanceHarness` times ticks, frame builds and paints against the budget in root `CLAUDE.md`, after timing a fixed CPU loop against the fastest this checkout has seen (`td.MachineSpeedProbe`), so a slow machine gets no verdict.
   On `--shares` it paints each sampled frame a third time at 2x, through a `PaintClock` that `Java2DFrameRenderer`
-  tells what it paints, and reports each `PaintFamily`'s p99 against its share of the 2x budget; the game paints with
-  `PaintClock.none()`.
+  tells what it paints, and reports each `PaintFamily`'s p99 against its share of the 2x budget; on `--draws` it does so
+  by the kind of draw (`DrawKindReport`). The game paints with `PaintClock.none()`.
 - **The dev panel.** `td.dev` holds the playtesting cheats: `DevControls` behind `PanelDev` queues every one for
   the game-loop thread. The wave and save commands, which drive the engine, are the frame's `DevSession`.
 - **Saves.** `td.save` writes a game between waves as text, complete enough to replay the next

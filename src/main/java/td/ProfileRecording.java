@@ -128,6 +128,9 @@ final class ProfileRecording {
         for (Phase phase : List.of(Phase.TICK, Phase.FRAME_BUILD, Phase.PAINT)) {
             long all = totals.getOrDefault(phase, 0L);
             System.out.println("   " + phase + ", with all it calls (share of the " + phase + ")");
+            if (all == 0) {
+                System.out.println("      NOTHING: every run does it, so " + phase.entryPoint() + " is no longer how it is entered, or its stacks were cut short");
+            }
             inclusive.getOrDefault(phase, Map.of()).entrySet().stream()
                     .sorted(Map.Entry.<String, Long>comparingByValue().reversed()).limit(ROWS)
                     .forEach(entry -> System.out.printf(Locale.ROOT, "%8d  %5.1f%%  %s%n", entry.getValue(),
@@ -135,10 +138,10 @@ final class ProfileRecording {
         }
     }
 
-    /** What a sample was doing, told by the entry point on its stack. */
+    /** What a sample was doing, told by the entry point on its stack, which must name what the harness calls. */
     private enum Phase {
         TICK(GameEngine.class.getName(), "doTick"), FRAME_BUILD(BoardRenderer.class.getName(), "buildFrame"),
-        PAINT(Java2DFrameRenderer.class.getName(), "paint"), OTHER("", "");
+        PAINT(Java2DFrameRenderer.class.getName(), "paintBoard"), OTHER("", "");
 
         private final String type;
         private final String method;
@@ -156,6 +159,10 @@ final class ProfileRecording {
                 }
             }
             return OTHER;
+        }
+
+        private String entryPoint() {
+            return this.type + "." + this.method;
         }
 
         @Override

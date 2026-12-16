@@ -41,4 +41,9 @@ public final class FirstSightAllowance {
             this.leftNanos -= nanos;
         }
     }
+
+    /** What the paint opened last has spent on first sights. */
+    public long spentNanos() {
+        return this.openedNanos - this.leftNanos;
+    }
 }

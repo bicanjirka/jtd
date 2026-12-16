@@ -13,7 +13,6 @@ import td.ui.render.CritSparkDraw;
 import td.ui.render.DamageNumberDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyOverlayDraw;
-import td.ui.render.PaintFamily;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.RenderFrame;
 import td.ui.render.TowerEffectDraw;
@@ -43,8 +42,7 @@ import java.util.Optional;
  * {@code Panel*} components use AWT for layout and previews but never paint board content; they paint through the same
  * painters ({@link EnemyPainter}, {@code GlyphPainter}, {@link GroundMarkPainter}).
  * <p>
- * It tells its {@link PaintClock} what it paints, family by family: what comes ahead of the scene as one block each,
- * the scene draw by draw.
+ * It tells its {@link PaintClock} what it paints: what is no part of the scene stage by stage, the scene draw by draw.
  * <p>
  * It owns the pictures it keeps from frame to frame ({@link KeptPictures}), with their budgets and the allowance a
  * paint of the board spends on pictures first seen: two renderers share none of them.
@@ -82,6 +80,11 @@ public final class Java2DFrameRenderer {
         this.pictures.paintBoard(() -> this.paintFrame(g2, frame));
     }
 
+    /** What the last {@link #paintBoard} spent on pictures it had not kept yet. */
+    public long firstSightNanos() {
+        return this.pictures.allowance().spentNanos();
+    }
+
     private void paintFrame(Graphics2D g2, RenderFrame frame) {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION, RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
@@ -90,7 +93,7 @@ public final class Java2DFrameRenderer {
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER));
         // paint() skips super.paint(), so the ground's fill is what clears the previous frame.
-        this.clock.enter(PaintFamily.GROUND_AND_FIELDS);
+        this.clock.enter(BoardStage.GROUND);
         this.light = this.lightOf(frame.ground().light());
         this.groundPainter.paint(g2, GroundPainter.Layout.of(frame.ground(), frame.scale(), frame.maxX(), frame.maxY())
                 .withWalls(frame.plan().walls()).withSigns(frame.plan().signs()), frame.shadows(), frame.dark(), this.light);
@@ -98,32 +101,32 @@ public final class Java2DFrameRenderer {
         frame.cellGrid().ifPresent(grid -> this.groundMarks.paintCellGrid(g2, grid, frame));
         this.clock.leave();
 
-        this.clock.enter(PaintFamily.SIGNALS);
+        this.clock.enter(BoardStage.PATH_MARKS);
         this.groundMarks.paintPathMarkers(g2, frame.pathMarkers(), frame.dark().share());
         for (CellDraw cell : frame.cells()) {
             this.groundMarks.paintCell(g2, cell, frame);
         }
         this.clock.leave();
 
-        this.clock.enter(PaintFamily.GROUND_AND_FIELDS);
+        this.clock.enter(BoardStage.ZONE_PATCHES);
         for (ZonePatchDraw patch : frame.zones()) {
             this.zones.paintPatch(g2, patch, frame.scale());
         }
         this.clock.leave();
 
         if (frame.boardFlash().isPresent()) {
-            this.clock.enter(PaintFamily.SHOTS_IMPACTS_FIRE);
+            this.clock.enter(BoardStage.BOARD_FLASH);
             BoardLightPainter.paintShadows(g2, frame);
             this.clock.leave();
         }
 
         for (BoardDraw draw : frame.scene()) {
-            this.clock.enter(PaintFamily.of(draw));
+            this.clock.enter(draw);
             this.paintDraw(g2, draw, frame.scale());
             this.clock.leave();
         }
         if (frame.boardFlash().isPresent()) {
-            this.clock.enter(PaintFamily.SHOTS_IMPACTS_FIRE);
+            this.clock.enter(BoardStage.BOARD_FLASH);
             BoardLightPainter.paintLight(g2, frame);
             this.clock.leave();
         }

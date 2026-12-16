@@ -1,24 +1,32 @@
 package td.ui.board;
 
-import td.ui.render.PaintFamily;
+import td.ui.render.BoardDraw;
 
 /**
- * Told when the board painter starts and ends painting what a {@link PaintFamily} is charged for, so the performance
- * harness can time the paint by family. The game paints with {@link #none()}.
+ * Told when the board painter starts and ends painting each stage and each draw, so the performance harness can time
+ * the paint by what it paints. The game paints with {@link #none()}.
  */
 public interface PaintClock {
 
-    /** Painting what {@code family} is charged for starts. */
-    void enter(PaintFamily family);
+    /** Painting {@code stage} starts. */
+    void enter(BoardStage stage);
 
-    /** What the last {@link #enter} named is painted. */
+    /** Painting {@code draw} starts. */
+    void enter(BoardDraw draw);
+
+    /** What was entered last is painted. */
     void leave();
 
     /** A clock that keeps no time. */
     static PaintClock none() {
         return new PaintClock() {
             @Override
-            public void enter(PaintFamily family) {
+            public void enter(BoardStage stage) {
+                // Nothing is timed.
+            }
+
+            @Override
+            public void enter(BoardDraw draw) {
                 // Nothing is timed.
             }
 

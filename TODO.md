@@ -113,8 +113,8 @@ share a row where two families already paint the same tone; render the art sheet
 ### Paint families over their share at 2x
 
 **Where:** `td.PerformanceHarness --shares` times the 2x paint by family against shares that add up to the 16 ms gate.
-Every gate holds on every loadout (`docs/plans/shipped/visual-revamp-perf-log.md`, B4), but some families take
-more than their share: the Nuke's fire (9.6 of 3.5 on `nukes`), the Stormcaller's shock with its three live arcs a
+Every gate holds on every loadout but the boss fights (the next entry), yet some families take more than their share
+(figures from `docs/plans/shipped/visual-revamp-perf-log.md`, B4): the Nuke's fire (9.6 of 3.5 on `nukes`), the Stormcaller's shock with its three live arcs a
 shocked enemy (shots 6.8 on `only=BURST`), the Mortar's shells and blasts (5.5), heat coats and crowds on the
 Scorcher's and Aerie's boards and the full board (enemies 4.9, 5.7 and 4.4 of 4.0), the Beacon's works on its board
 (towers 4.9 of 4.0), and ground and fields about 0.5 ms over wherever zones or a crowded floor lie, the Obelisk's
@@ -123,14 +123,45 @@ first sight, so the figures read stricter than B3's.
 **Approach:** keep what does not change from frame to frame as a picture: the shock's arcs as pictures per still-pose
 body outline in a few sets (about a third off the Burst's shots), the path marks into the ground's kept picture.
 Profile each with `--jfr` first. Once every family is within its share, make `--gate-shares` the default.
-**Since the finales played (2026-12-13), the full board fails the 2x gate.** The default run is the Amber Hive, whose
-Warden now walks with four Elite Brood Nurses: they live through the fight and keep casting Mend and Ward, so heal
-glows, shield bubbles and cast rings are drawn on every drone around her. Enemies at 2x rose by about 2.5 ms
-(8.3 against 10.9, alternating pairs against Veteran Nurses at 0.84 of the towers family), which takes the run past
-16 ms on a quiet machine; the owner accepted it until this entry is done. Make a restoring effect's look cheap per
-body (a kept picture per glow, bubble and ring size) before anything else here. The Keeper's fight
-(`boss=keeperOfHours`) reads about 0.85 ms more in enemies since its stasis looks, cause not found, and sits on the
-16 ms line.
+**The full board passes the 2x gate narrowly** (2026-12-16: 14.6 ms, its passes 14.4 to 16.5). The default run is the
+Amber Hive, whose Warden walks with four Elite Brood Nurses: they live through the fight and keep casting Mend and
+Ward, so heal glows, shield bubbles and cast rings are drawn on every drone around her, about 2.5 ms of enemies. Make
+a restoring effect's look cheap per body (a kept picture per glow, bubble and ring size) before anything else here.
+
+### Every boss fight measured is over the paint budget at 2x
+
+**Where:** `td.PerformanceHarness boss=<id> --shares`, one seeded fight against upgraded towers, 2026-12-16. The 2x
+paint's p99 against 16 ms, in play and while a boss's turn holds the game still:
+
+| Boss | Towers | In play | Held |
+| --- | --- | --- | --- |
+| Monolith | Tier II | 39.0 | 32.5 |
+| Pilgrimage (`walker`) | Tier I | 32.0 | 37.7 |
+| Landslide (`golem`) | Tier II | 31.6 | 52.7 |
+| Untouchable (`skirmisher`) | Tier II | 29.5 | 34.5 |
+| Grandmaster (`knight`) | Tier II | 28.4 | 32.9 |
+| Blackout (`relay`) | Tier II | 26.2 | 21.6 |
+| Long Winter (`yeti`) | Tier I | 24.1 | 25.6 |
+| Warden | Tier I | 22.9 | 21.2 |
+| Keeper of Hours | Tier I | 20.8 | 26.1 |
+| Immaculate (`mender`) | Tier II | 18.8 | 20.4 |
+| none: up to 81 ordinary enemies | Tier II | 22.1 | 20.3 |
+
+The last row, from a scratch loadout the harness does not have, shows that Tier II towers are over with no boss on the
+board: ground and fields, towers, enemies and signals all exceed their shares there. Also over: the Warden's tick
+(1.4 ms against 1.0; 1.3 to 1.9 over three runs, three quarters of it the towers') and the tick of the last row (1.1);
+the 1x paint of the Monolith, the Pilgrimage and the Landslide in play, and of those three, the Untouchable and the
+Grandmaster held; the held frame build of the Landslide, the Pilgrimage, the Grandmaster and the Untouchable (2.3 to
+2.4 ms against 2.0). Not measured: the type bosses of the Talos, Minotaur, Colossus, Ghost, Salamander, Templar,
+Juggernaut, Magma and Runner.
+One cause is known: the first sight of a boss's heat or rimmed coat takes 10 to 17 ms in one frame, 6 to 11 of them in
+`BeingPainter.contour`, which unites the outlines of its parts one by one (62 for the Pilgrimage, 149 for the
+Blackout), and `FirstSightAllowance.affords` lets one first sight of any size through. The Untouchable's is not found.
+**Approach:** give the harness a loadout of upgraded towers without a boss and profile it first (`--shares --jfr`),
+since what the towers cost there every boss fight pays; then the Untouchable against it. Make a boss's coats when its
+round is sent, through the same `BeingPictures`, so that no frame of the fight pays for them. For the tick, start at
+`InRangeTargetQuery.matching` and `StatSheet.resolve`, a fifth of it each. Only the Ghost's, the Warden's, the
+Keeper's and the Monolith's fights are in a level yet.
 
 ### Damage number density is on dev knobs until the live review
 
