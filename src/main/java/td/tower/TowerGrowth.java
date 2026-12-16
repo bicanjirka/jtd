@@ -17,7 +17,7 @@ import java.util.function.Supplier;
  * How a tower grows: the XP it earns, with the fraction XP cannot hold carried to the next earning, the mechanics
  * its earned tiers bring, the tick its highest open tier last rose and the last node it bought. The highest open tier
  * and the owned nodes are watched each turn, since playtesting's waiver opens tiers and purchases come from the EDT;
- * the earned tiers move only with XP.
+ * the tiers held move only with XP and with playtesting's grant of them all.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class TowerGrowth {
@@ -55,7 +55,7 @@ final class TowerGrowth {
         return walk.entryOrdinal() > this.entriesBeforeBuilt;
     }
 
-    /** The start of the tower's turn at {@code gameTime}: notes a risen tier, and holds what its earned tiers bring. */
+    /** The start of the tower's turn at {@code gameTime}: notes a risen tier, and holds what its tiers bring. */
     void beginTurn(int gameTime) {
         int open = this.owner.upgradeTree().highestOpenTier(this.owner, this.world);
         if (this.seenTier >= 0 && open > this.seenTier) {
@@ -67,7 +67,7 @@ final class TowerGrowth {
         }
         this.seenTier = open;
         this.noteBought(gameTime, firstTurn && this.restored);
-        this.grantEarnedTiers();
+        this.syncHeldTiers();
     }
 
     /**
@@ -101,18 +101,14 @@ final class TowerGrowth {
 
     /**
      * Adds {@code bounty} plus {@code bonus} of it to its XP; a tier that opens and gives brings its mechanics at once
-     * and lets every tower it reaches recompute.
+     * and lets every tower it reaches recompute. Earning nothing takes up the tiers playtesting just granted or took back.
      */
     void earn(int bounty, float bonus) {
         float exact = bounty * (1f + bonus) + this.xpRemainder;
         int whole = (int) Math.floor(exact + 1e-4f);
         this.xpRemainder = Math.max(0f, exact - whole);
-        int heldBefore = this.tiersHeld();
         this.experience.earn(whole);
-        if (this.tiersHeld() != heldBefore) {
-            this.grantEarnedTiers();
-            this.world.towers().recalculateAfterTierOf(this.owner);
-        }
+        this.syncHeldTiers();
     }
 
     /** Takes up a saved game's {@code xp} and the fraction it {@code carried}: a tower brought back was not placed now. */
@@ -120,7 +116,7 @@ final class TowerGrowth {
         this.experience.restore(xp);
         this.xpRemainder = carried;
         this.restored = true;
-        this.grantEarnedTiers();
+        this.grantHeldTiers();
         this.world.towers().recalculateAllStats();
     }
 
@@ -144,18 +140,30 @@ final class TowerGrowth {
         return MomentMemory.ticksSince(this.placedAtTick, gameTime, window);
     }
 
-    private int tiersHeld() {
-        return this.owner.upgradeTree().tiersHeld(this.experience.xp());
+    /** {@link #grantHeldTiers}, and lets every tower it reaches recompute when the tiers it holds moved. */
+    private void syncHeldTiers() {
+        int before = this.grantedTiers;
+        if (!this.grantHeldTiers()) {
+            return;
+        }
+        if (this.grantedTiers < before) {
+            // What a tier taken back gave to others shows only on them.
+            this.world.towers().recalculateAllStats();
+        } else {
+            this.world.towers().recalculateAfterTierOf(this.owner);
+        }
     }
 
-    /** Holds what the own nodes of the tiers it has earned bring, whenever the count of tiers it holds moved. */
-    private void grantEarnedTiers() {
+    /** Holds what the own nodes of the tiers it holds bring; whether the count of those tiers moved. */
+    private boolean grantHeldTiers() {
         UpgradeTree tree = this.owner.upgradeTree();
-        int xp = this.experience.xp();
+        int xp = this.experience.tierXp();
         int held = tree.tiersHeld(xp);
-        if (held != this.grantedTiers) {
-            this.grantedTiers = held;
-            this.mechanics.get().grant(tree.earnedTierNodes(xp));
+        if (held == this.grantedTiers) {
+            return false;
         }
+        this.grantedTiers = held;
+        this.mechanics.get().grant(tree.earnedTierNodes(xp));
+        return true;
     }
 }

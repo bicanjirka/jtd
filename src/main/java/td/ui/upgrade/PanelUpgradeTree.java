@@ -5,6 +5,7 @@ import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
 import td.ui.control.HudControls;
 import td.ui.paint.Hud;
+import td.ui.paint.KeptPictures;
 import td.ui.sheet.ConfirmPopup;
 import td.ui.sheet.TooltipLayer;
 import td.ui.sheet.TooltipSpot;
@@ -51,6 +52,7 @@ public class PanelUpgradeTree extends JPanel {
     /** Where the title line's XP ends, about as far in from the right as the title starts from the left. */
     private static final int TITLE_RIGHT = 10;
 
+    private final transient KeptPictures pictures = new KeptPictures();
     private transient GameWorld context;
     private transient Tower tower;
     private boolean levelEnded = false;
@@ -213,7 +215,7 @@ public class PanelUpgradeTree extends JPanel {
         Graphics2D g2 = (Graphics2D) g.create();
         try {
             g2.translate(this.originX(), this.getInsets().top);
-            now.paint(g2, laid);
+            this.pictures.paint(() -> now.paint(g2, laid));
         } finally {
             g2.dispose();
         }
@@ -235,11 +237,9 @@ public class PanelUpgradeTree extends JPanel {
 
     /** Shows the selected tower's tree as it is now. */
     private void showNow() {
-        UpgradeTreeSnapshot.Tiers tiers = new UpgradeTreeSnapshot.Tiers(this.tower.experience().xp(),
-                this.tower.upgradeTree().highestOpenTier(this.tower, this.context),
-                this.floors().all(this.states, this.hoveredTier));
         this.show(Optional.of(new UpgradeTreeSnapshot(this.tower, this.states,
-                new UpgradeTreeSnapshot.Pointed(this.highlight(), this.showing()), tiers)));
+                new UpgradeTreeSnapshot.Pointed(this.highlight(), this.showing()),
+                UpgradeTreeSnapshot.Tiers.of(this.tower, this.context, this.floors().all(this.states, this.hoveredTier)))));
     }
 
     private void show(Optional<UpgradeTreeSnapshot> now) {

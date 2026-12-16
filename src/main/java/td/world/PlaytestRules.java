@@ -9,6 +9,7 @@ public final class PlaytestRules {
     private static final float PERCENT = 100f;
 
     private volatile boolean upgradeGatesIgnored;
+    private volatile boolean tiersGranted;
     private volatile boolean livesUnlimited;
     private volatile int enemyHealthPercent = 100;
 
@@ -19,6 +20,19 @@ public final class PlaytestRules {
 
     public void setUpgradeGatesIgnored(boolean ignored) {
         this.upgradeGatesIgnored = ignored;
+    }
+
+    /**
+     * Whether every tower holds what its tiers give for free, whatever its XP. Apart from {@link #upgradeGatesIgnored}:
+     * the balance tools waive the gates to buy any node, and measure a tower with only the tiers its XP opens.
+     */
+    public boolean tiersGranted() {
+        return this.tiersGranted;
+    }
+
+    /** A tower takes the change up the next time it earns, or on its next turn. */
+    public void setTiersGranted(boolean granted) {
+        this.tiersGranted = granted;
     }
 
     /** Whether a leak takes no lives. It still costs its score. */

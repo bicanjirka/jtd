@@ -181,9 +181,9 @@ public final class TowerStatPublisher implements InspectedStats {
         return TowerStats.of(this.base, own, received, this.disruption, this.cellPixels, capabilities);
     }
 
-    /** What {@code upgrades} add, with the own node of every tier its XP has opened. */
+    /** What {@code upgrades} add, with the own node of every tier it holds. */
     private StatModifiers<TowerStat> lastingModifiers(UpgradeState upgrades) {
-        return this.owner.upgradeTree().heldModifiers(this.experience.xp(), upgrades);
+        return this.owner.upgradeTree().heldModifiers(this.experience.tierXp(), upgrades);
     }
 
     /** What the standing hit bonuses among {@code upgrades} add at {@code focus}. */

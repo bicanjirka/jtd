@@ -4,6 +4,7 @@ import td.tower.Tower;
 import td.tower.upgrade.UpgradeNode;
 import td.ui.tower.TowerBodyLooks;
 import td.ui.upgrade.UpgradeTreeLayout.Showing;
+import td.world.GameWorld;
 
 import java.awt.Graphics2D;
 import java.util.List;
@@ -18,6 +19,11 @@ record UpgradeTreeSnapshot(Tower tower, Map<UpgradeNode, UpgradeNodeState> state
 
     /** The tower's XP, the highest tier it opens and what each tier's floor shows. */
     record Tiers(int xp, int open, List<TierFloor> floors) {
+
+        /** {@code tower}'s as they stand now, over {@code floors}. */
+        static Tiers of(Tower tower, GameWorld world, List<TierFloor> floors) {
+            return new Tiers(tower.experience().xp(), tower.upgradeTree().highestOpenTier(tower, world), floors);
+        }
     }
 
     void paint(Graphics2D g, UpgradeTreeLayout layout) {

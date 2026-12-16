@@ -5,9 +5,11 @@ import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
 import td.ui.control.BuyTileLook;
-import td.ui.paint.CashMark;
+import td.ui.paint.EffectLooks;
 import td.ui.paint.Hud;
+import td.ui.paint.Symbols;
 import td.ui.paint.TermIconPainter;
+import td.ui.render.EffectLook;
 import td.ui.render.IconFace;
 import td.ui.sheet.TermLooks;
 import td.ui.upgrade.UpgradeHighlight.Mark;
@@ -47,7 +49,7 @@ final class TreeNodePainter {
     private static final Color HATCH_FILL = new Color(22, 22, 23);
     private static final float HOVER_BORDER = 0.35f;
     private static final Font LINE_NUMERAL_FONT = Hud.font(Font.BOLD, Hud.MICRO);
-    private static final float CASH_BADGE = 13f;
+    private static final float REFUND_COIN = 13f;
 
     private final UpgradeTree tree;
     private final TowerFactory.Type type;
@@ -108,7 +110,8 @@ final class TreeNodePainter {
             paintCracks(g, spot);
         }
         if (state.unused()) {
-            CashMark.paint(g, spot.x() + spot.size() / 2 - 1f, spot.y() - spot.size() / 2 + 1f, CASH_BADGE);
+            Symbols.coin(g, EffectLooks.color(EffectLook.REFUND_COIN), spot.x() + spot.size() / 2 - 1f,
+                    spot.y() - spot.size() / 2 + 1f, REFUND_COIN, 0f);
         }
         if (look == Look.OWNED || node.price() > 0) {
             this.paintTag(node, g, spot, look);

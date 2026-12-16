@@ -14,7 +14,7 @@ final class TowerAssembly<K extends TowerKind> {
 
     private final TowerParts parts;
     private final K kind;
-    private final TowerExperience experience = new TowerExperience();
+    private final TowerExperience experience;
     private final TowerAccounting accounting;
     private final TowerPurchases purchases;
     private final TowerUpgrades upgrades;
@@ -23,6 +23,7 @@ final class TowerAssembly<K extends TowerKind> {
     private final TowerRecords records;
 
     TowerAssembly(Tower owner, TowerBlueprint<K> blueprint, GameWorld context, int cellX, int cellY, int paid) {
+        this.experience = new TowerExperience(context.playtestRules());
         long entriesBeforeBuilt = context.enemies().entries();
         int scale = context.getBoard().scale();
         TowerSite site = new TowerSite(cellX, cellY, scale, context.level().paths(), context.waves());

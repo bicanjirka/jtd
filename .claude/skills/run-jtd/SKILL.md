@@ -70,7 +70,7 @@ into another window; `place` presses its shop key the same way, and `click` and 
 | `type <text>` | Replaces the focused text field's content, such as a dev panel field after `key alt+s`; `key enter` then applies it. |
 | `devlabels` | Prints the dev panel's labels: its status line, the script problem and the pointer and clicked cells. |
 | `place <type> [x y]` | Builds a tower (`TowerFactory.Type` name, any case) through its shop key and a board click, waits until it stands and selects it. Without a cell it takes the free buildable cell nearest the first path a few cells after it enters the board. Prints `ERROR` when the cell is taken or nothing was built. |
-| `gates off`, `gates on` | The dev panel's Ignore gates, so every tier's nodes can be bought at once. |
+| `gates off`, `gates on` | The dev panel's Ignore gates, so every tier's nodes can be bought at once and its free node is held. |
 | `node <id>` | Robot-clicks the selected tower's upgrade node with that id (`aerie.release`), buying it as a player does. Tiers are not nodes: open them with `gates off`. The pointer stays on the node, so its popup covers the board until a `pointer` moves it off. |
 | `boardclick <x> <y>` | Clicks board cell (x, y): places the tower chosen with `key`, or selects a tower. A placement lands a moment later; `place` waits for it. |
 | `clickenemy [n]` | Clicks where the `n`-th alive enemy is now and prints its effects. |

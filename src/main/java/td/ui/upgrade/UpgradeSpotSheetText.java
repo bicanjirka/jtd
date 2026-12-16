@@ -59,7 +59,7 @@ final class UpgradeSpotSheetText {
         UpgradeOffer offer = UpgradeOffer.of(node, this.tower, this.world);
         UpgradeTree tree = this.tower.upgradeTree();
         if (tree.isGranted(node)) {
-            return UpgradeSheetText.granted(offer, tree.isHeld(node, this.tower.experience().xp(),
+            return UpgradeSheetText.granted(offer, tree.isHeld(node, this.tower.experience().tierXp(),
                     this.tower.upgrades()));
         }
         if (this.levelEnded) {

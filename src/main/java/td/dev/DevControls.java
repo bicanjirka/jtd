@@ -91,8 +91,17 @@ public final class DevControls {
         this.world.economy().setFreeBuild(on);
     }
 
+    /**
+     * Opens every tier for buying and has every tower hold what its tiers give for free. Turned off, a tower keeps the
+     * nodes it bought and only the tiers its XP has opened; it earns XP all the while.
+     */
     public void setUpgradeGatesIgnored(boolean ignored) {
         this.world.playtestRules().setUpgradeGatesIgnored(ignored);
+        this.pending.add(() -> {
+            this.world.playtestRules().setTiersGranted(ignored);
+            // Earning nothing has each tower take the change up now: no turn comes while the game is paused.
+            this.world.towers().all().forEach(tower -> tower.earnXp(0));
+        });
     }
 
     /**

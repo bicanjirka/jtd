@@ -61,7 +61,7 @@ final class TowerUpgrades implements InspectedUpgrades {
 
     @Override
     public List<UpgradeNode> heldNodes() {
-        return this.upgradeTree().heldNodes(this.experience.xp(), this.upgrades());
+        return this.upgradeTree().heldNodes(this.experience.tierXp(), this.upgrades());
     }
 
     @Override
@@ -74,9 +74,9 @@ final class TowerUpgrades implements InspectedUpgrades {
         return this.owner.wordsOf(node);
     }
 
-    /** The tiers its XP opens, up to the last that gives: what it holds by its tiers moves only with this. */
+    /** The tiers it holds, up to the last that gives: what it holds by its tiers moves only with this. */
     int tiersHeld() {
-        return this.upgradeTree().tiersHeld(this.experience.xp());
+        return this.upgradeTree().tiersHeld(this.experience.tierXp());
     }
 
     /** What is offered reads only the owned nodes (a gate is what reads the board), so it is kept until they change. */

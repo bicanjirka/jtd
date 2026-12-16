@@ -1,6 +1,7 @@
 package td.tower;
 
 import org.junit.jupiter.api.Test;
+import td.world.PlaytestRules;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -8,7 +9,7 @@ class TowerExperienceTest {
 
     @Test
     void xpAddsUpAndARestoreReplacesIt() {
-        TowerExperience experience = new TowerExperience();
+        TowerExperience experience = new TowerExperience(new PlaytestRules());
 
         experience.earn(30);
         experience.earn(30);

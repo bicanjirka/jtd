@@ -24,6 +24,7 @@ import td.term.Term;
 import td.tower.Tower;
 import td.tower.TowerBuffState;
 import td.tower.TowerFactory;
+import td.tower.TowerModifiers;
 import td.tower.TowerTerm;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
@@ -283,6 +284,32 @@ class DevControlsTest {
 
         assertThat(gated).isFalse();
         assertThat(ignored).isTrue();
+    }
+
+    @Test
+    void ignoringGatesGrantsWhatTheTiersGiveAndTurnedOffLeavesOnlyWhatTheXpOpensAndWhatWasBought() {
+        this.engine.loadLevel(LevelFixtures.levelWith(List.of(), 1000));
+        UpgradeNode paid = UpgradeNode.of("gated", "Gated", 10).inTier(2);
+        UpgradeTree tree = UpgradeTree.of(paid).withTiers(List.of(UpgradeTier.open(),
+                UpgradeTier.gated(50).withBonus(TowerModifiers.range(1f)),
+                UpgradeTier.gated(100).withBonus(TowerModifiers.range(2f))));
+        Tower tower = FakeTower.offering(this.world, 1, 1, tree);
+        this.world.towers().add(tower);
+        float bare = tower.getRangeReal();
+
+        this.dev.setUpgradeGatesIgnored(true);
+        this.dev.runPending();
+        float granted = tower.getRangeReal();
+        tower.buyUpgrade(paid);
+        tower.earnXp(60);
+        this.dev.setUpgradeGatesIgnored(false);
+        this.dev.runPending();
+
+        int cell = this.world.getBoard().scale();
+        assertThat(granted).isEqualTo(bare + 3 * cell);
+        assertThat(tower.getRangeReal()).isEqualTo(bare + cell);
+        assertThat(tower.experience().xp()).isEqualTo(60);
+        assertThat(tower.upgrades().owned()).containsExactly(paid);
     }
 
     @Test

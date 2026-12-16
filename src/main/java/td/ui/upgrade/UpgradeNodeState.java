@@ -44,7 +44,7 @@ record UpgradeNodeState(UpgradeNode node, Look look, boolean ability, boolean un
         boolean ability = tree.tierNodeOf(node.tier()).filter(node::equals).isEmpty()
                 && tower.addsAbility(node);
         Look look = tree.isGranted(node)
-                ? tree.isHeld(node, tower.experience().xp(), owned) ? Look.OWNED : Look.TIER_LOCKED
+                ? tree.isHeld(node, tower.experience().tierXp(), owned) ? Look.OWNED : Look.TIER_LOCKED
                 : lookOf(node, tower, world, tree, owned);
         return new UpgradeNodeState(node, look, ability,
                 look == Look.OWNED && !tree.isGranted(node) && tower.use().isUnused(node));
