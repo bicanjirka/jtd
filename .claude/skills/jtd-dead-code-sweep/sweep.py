@@ -1,6 +1,6 @@
 """Finds production code that only tests call, or nothing calls, in a compiled jTD checkout.
 
-Run from the repository root after `mvn -q test-compile`:  python .claude/skills/dead-code-sweep/sweep.py
+Run from the repository root after `mvn -q test-compile`:  python .claude/skills/jtd-dead-code-sweep/sweep.py
 Flags: --all also lists what kept.txt keeps; --records also lists record accessors only tests read.
 A kept.txt entry that matches no candidate is printed as `stale`: what it kept is now used or gone.
 

@@ -1,6 +1,6 @@
 ---
-name: tower-retune
-description: Retune one jTD tower step by step (base, tier0, tier1, tier2, tier3) against the measured balance pipeline - base stats, per-tier stat growth, prices, node and ability parameters, node reworks - in the tower nerf or after it, which keeps each tower's power ratio to the Sniper from before the nerf, prices nodes by their worth, and touches only the knobs the user names. Use at the start of every per-tower retune or rebalance task ("/tower-retune sniper base").
+name: jtd-tower-retune
+description: Retune one jTD tower step by step (base, tier0, tier1, tier2, tier3) against the measured balance pipeline - base stats, per-tier stat growth, prices, node and ability parameters, node reworks - in the tower nerf or after it, which keeps each tower's power ratio to the Sniper from before the nerf, prices nodes by their worth, and touches only the knobs the user names. Use at the start of every per-tower retune or rebalance task ("/jtd-tower-retune sniper base").
 ---
 
 # Retune one tower, step by step
@@ -96,7 +96,7 @@ state reaches are in, free.
 3. **Each tier whole**, each cluster member, and **each named strategy** (only its nodes) at its own total.
 4. **Fully upgraded:** the strongest in one scenario is weak in another.
 
-**The baseline** is the full set of tables from before the nerf, stored in `.claude/skills/tower-retune/baseline/`
+**The baseline** is the full set of tables from before the nerf, stored in `.claude/skills/jtd-tower-retune/baseline/`
 (`tower-stages.tsv`, `tower-prices.tsv`, `towers.tsv`, `tower-scenarios.tsv`). If that folder is missing, the
 Sniper's first step builds it before any change: a full `TowerBench` (every tower) and `TowerReport` on the commit
 before the nerf, copy the tables in, and commit them alone. Never re-measure it after a change.
@@ -180,7 +180,7 @@ Each of these fails `mvn verify` or misleads a player when forgotten:
 
 ## Live check, once per tower
 
-After the tower's last step, one look at its Upgrades panel: `td.ui.upgrade.PreviewUpgrades` (headless, `run-jtd`) for the
+After the tower's last step, one look at its Upgrades panel: `td.ui.upgrade.PreviewUpgrades` (headless, `jtd-run`) for the
 layout of every tier and each changed node's sheet; the `Driver` only for what that can't show. Never per step.
 
 The shop button's mark (`TowerMarks`) is drawn apart from the board art and may still show a tower's earlier design:
@@ -190,7 +190,7 @@ three tones of the tower's colour).
 ## Info texts, once per tower
 
 After the tower's last step, review everything the player reads about it, in pictures (`td.ui.upgrade.PreviewUpgrades`,
-`run-jtd` shots): the tower info panel, the shop button's buy hover popup and every upgrade node's hover sheet. Then
+`jtd-run` shots): the tower info panel, the shop button's buy hover popup and every upgrade node's hover sheet. Then
 suggest changes and wait.
 - **A node's text describes it accurately and names its key terms first.** The hover sheet lists the terms a text
   mentions in their order of appearance, not by importance, and shows only the first few: a text that opens with
@@ -207,7 +207,7 @@ stat between the panel and a popup (code).
 
 After the tower's last step, review every node's name and glyph against the tower's look on the board and its lore,
 then suggest changes and wait. Judge from pictures, not path strings: `PreviewIcons` (each face at 40 and 20 px) and
-`td.ui.upgrade.PreviewUpgrades` (the panel and every node's sheet), both from `run-jtd`. Look for:
+`td.ui.upgrade.PreviewUpgrades` (the panel and every node's sheet), both from `jtd-run`. Look for:
 - a name that fights the look or lore, or that another term already uses (enemy abilities in `AbilityTerm`, other
   towers' nodes and `TowerTerm`s): one name for two things misleads the player;
 - one face on two nodes of the tree (a fork node reusing its passive's face, a tier 0 and a tier III node alike);

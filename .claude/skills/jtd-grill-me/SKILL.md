@@ -1,5 +1,5 @@
 ---
-name: grill-me
+name: jtd-grill-me
 description: Interview the user relentlessly about a plan or design until reaching shared understanding, resolving each branch of the decision tree one at a time. Use when the user wants to stress-test a plan, feature request or design, asks to be grilled, or says "grill me".
 ---
 

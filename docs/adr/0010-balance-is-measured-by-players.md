@@ -35,7 +35,7 @@ a burn doubled, and purchase rankings flipped with the budget. The full design i
   lives. Its resolution is limited: at its default seeds it takes about fifteen seconds per tower
   type, and an effect worth less than about a life is lost in its noise.
 
-The dev panel is the in-game counterpart of the `run-jtd` Driver: one control, with one shortcut,
+The dev panel is the in-game counterpart of the `jtd-run` Driver: one control, with one shortcut,
 per thing a playtester would otherwise script.
 - Its cheats live in the headless `td.DevControls`, which queues every change to enemies and towers
   for the game-loop thread. So they work while paused, and there is no second writer.

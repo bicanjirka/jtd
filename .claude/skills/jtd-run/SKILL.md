@@ -1,5 +1,5 @@
 ---
-name: run-jtd
+name: jtd-run
 description: Build, run and drive jTD (the Swing tower-defense app) to check what tests can't - Swing wiring (clicks, hover, panel text and layout) in the live window, and board visuals rendered headless - and trace what happens to an enemy tick by tick (every hit and its reduction steps, effect, heal, cast and its end) in a live game, or attach the IDE debugger to one. Use when asked to start jTD, screenshot it, click something in it, visually verify a UI or board-rendering change, or find out why an enemy or tower behaved as it did in play.
 ---
 
@@ -21,12 +21,12 @@ seen, and prefer `ssboard` crops. When a step misbehaves, read `GOTCHAS.md` in t
 ```bash
 mvn -q package -DskipTests
 mvn -q dependency:build-classpath -Dmdep.outputFile=target/runtime-classpath.txt
-javac -cp target/classes -d .claude/skills/run-jtd .claude/skills/run-jtd/*.java .claude/skills/run-jtd/td/ui/*.java .claude/skills/run-jtd/td/ui/*/*.java
-CP="target/classes;.claude/skills/run-jtd;$(cat target/runtime-classpath.txt)"
+javac -cp target/classes -d .claude/skills/jtd-run .claude/skills/jtd-run/*.java .claude/skills/jtd-run/td/ui/*.java .claude/skills/jtd-run/td/ui/*/*.java
+CP="target/classes;.claude/skills/jtd-run;$(cat target/runtime-classpath.txt)"
 ```
 
 `Driver` needs a real display; the previews don't. Put screenshots under
-`.claude/skills/run-jtd/shots/` (gitignored).
+`.claude/skills/jtd-run/shots/` (gitignored).
 
 ## Driver - the live window
 
@@ -103,7 +103,7 @@ waitfor ticks 40
 clickenemy 0
 list SheetPane   # the Info pane's index, which moves whenever a panel is added
 text 62
-ssboard .claude/skills/run-jtd/shots/selected.png 0 9 4 4
+ssboard .claude/skills/jtd-run/shots/selected.png 0 9 4 4
 quit
 EOF
 ```
@@ -199,7 +199,7 @@ credits 5000
 place sniper 6 11
 spawn walker elite
 tick 60
-render .claude/skills/run-jtd/shots/scene.png
+render .claude/skills/jtd-run/shots/scene.png
 quit
 EOF
 ```

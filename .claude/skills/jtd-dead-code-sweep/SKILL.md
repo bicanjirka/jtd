@@ -1,5 +1,5 @@
 ---
-name: dead-code-sweep
+name: jtd-dead-code-sweep
 description: Find jTD production code that only tests call, or nothing calls - methods, constructors, fields, classes and inlined constants - from the compiled classes, past what kept.txt keeps on purpose. Use when asked for a dead-code sweep or check, or to find unused or test-only code in src/main/java.
 ---
 
@@ -8,9 +8,9 @@ use. `sweep.py` reads the bytecode instead (`javap`), so it needs no IDE.
 
 ```bash
 mvn -q test-compile
-python .claude/skills/dead-code-sweep/sweep.py            # new candidates only
-python .claude/skills/dead-code-sweep/sweep.py --all      # with what kept.txt keeps
-python .claude/skills/dead-code-sweep/sweep.py --records  # with record accessors only tests read
+python .claude/skills/jtd-dead-code-sweep/sweep.py            # new candidates only
+python .claude/skills/jtd-dead-code-sweep/sweep.py --all      # with what kept.txt keeps
+python .claude/skills/jtd-dead-code-sweep/sweep.py --records  # with record accessors only tests read
 ```
 
 Each line is `kind`, the member (`td/pkg/Class.name` and its JVM descriptor) and what calls it: `nothing` or `tests
@@ -36,6 +36,6 @@ The checks and what each cannot see (the docstring of `sweep.py` has the detail)
    through, a catalogue walk, vocabulary a planned node needs (`TODO.md`) or a fixture many tests build on. Before
    deleting a test, make sure the harm it guarded has a test of its own (root `CLAUDE.md`, "Tests").
 3. Keeping one: add it to `kept.txt` under the reason that fits, in the commit that decides it.
-4. Afterwards, `mvn verify`, then compile the skill tools as `run-jtd` builds them, plus
-   `.claude/skills/jtd-balance-tools/td/ui/tower/BalanceBook.java` and `.claude/skills/tower-retune/DpsProbe.java`:
+4. Afterwards, `mvn verify`, then compile the skill tools as `jtd-run` builds them, plus
+   `.claude/skills/jtd-balance-tools/td/ui/tower/BalanceBook.java` and `.claude/skills/jtd-tower-retune/DpsProbe.java`:
    a name grep misses the overload one of them calls.

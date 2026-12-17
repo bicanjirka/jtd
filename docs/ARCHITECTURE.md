@@ -276,7 +276,7 @@ flowchart LR
 - **Saves.** `td.save` writes a game between waves as text, complete enough to replay the next
   wave tick for tick. The engine keeps one as each wave is sent, the checkpoint a restart puts
   back, and the balance tools start plays from saves.
-- **Previews.** The `run-jtd` skill's `PreviewBoard` and `PreviewEnemy` render a board or an enemy
+- **Previews.** The `jtd-run` skill's `PreviewBoard` and `PreviewEnemy` render a board or an enemy
   to PNG, headless.
 - Logs: one file per run under `logs/`. Tests log quietly.
 - Records: [0039](adr/0039-balance-is-measured-in-stages-on-one-scale.md),

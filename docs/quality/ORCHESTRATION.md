@@ -19,7 +19,7 @@ order, and how the results come back onto `main`.
    - `td.PerformanceHarness` in its three loadouts (default, `zones`, `beacons`): keep the four p99 lines of each.
    - The balance pipeline (`jtd-balance-tools` skill, every stage in order): copy `target/balance/` outside the
      repository; it is the reference for packages marked **B**.
-   - The art sheets and one `PreviewBoard` scene (`run-jtd` skill): copy the PNGs outside the repository; they
+   - The art sheets and one `PreviewBoard` scene (`jtd-run` skill): copy the PNGs outside the repository; they
      are the reference for packages marked **P**.
 3. **Spawn** each delegate with the Agent tool: the model in the table, `effort: medium`, worktree isolation,
    and the prompt template below filled in. At most **three** delegates run at once: each runs `mvn verify`
@@ -156,7 +156,7 @@ Package 29 (the rename) runs after 28, so the UI moves and the rename do not cro
   `dfc68758` did for `td.world`.
 - `GameSaveText.FORMAT` is raised once, in the first tower's commit. Saves made before it stop loading
   (ADR 0023): say so in the final report.
-- The `tower-retune` skill's baseline files and every doc that keys on an old id are regenerated or edited in
+- The `jtd-tower-retune` skill's baseline files and every doc that keys on an old id are regenerated or edited in
   the same package.
 
 ## Your two decisions
@@ -224,7 +224,7 @@ REPORT, when everything is committed. Be exact; the orchestrator verifies each c
 
 Collect these in `PROGRESS.md` as they come up and put them at the top of the final report:
 
-- One live pass of the game (`run-jtd`): keys, the dev panel and its shortcuts, level start, restart and
+- One live pass of the game (`jtd-run`): keys, the dev panel and its shortcuts, level start, restart and
   return to menu, the Upgrades panel. Launching waits for a confirmation click in the IDE.
 - IntelliJ's *Unused declaration* inspection (`tests.md` phase 4.1), if the IDE was not reachable.
 - Saves made before package 29 no longer load.

@@ -44,7 +44,7 @@ public class PreviewIcons {
     }
 
     public static void main(String[] args) throws Exception {
-        String out = args.length > 0 ? args[0] : ".claude/skills/run-jtd/shots/icons.png";
+        String out = args.length > 0 ? args[0] : ".claude/skills/jtd-run/shots/icons.png";
         List<Section> sections = new ArrayList<>();
         sections.add(terms("Effects", Arrays.asList(EffectKind.values())));
         sections.add(terms("Tower terms", Arrays.asList(TowerTerm.values())));

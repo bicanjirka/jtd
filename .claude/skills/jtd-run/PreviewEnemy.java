@@ -54,7 +54,7 @@ public class PreviewEnemy {
         int scale = args.length > 3 ? Integer.parseInt(args[3]) : 64;
         String outputPath = args.length > 2
                 ? args[2]
-                : ".claude/skills/run-jtd/shots/preview_" + id + "_" + rank.name().toLowerCase() + ".png";
+                : ".claude/skills/jtd-run/shots/preview_" + id + "_" + rank.name().toLowerCase() + ".png";
 
         EnemyCatalog catalog = EnemyCatalog.builtIn();
         EnemyDefinition definition = catalog.get(id, rank);

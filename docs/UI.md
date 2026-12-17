@@ -173,7 +173,7 @@ their name and lane shape. Honey and stone share a hue and differ by strength (1
 | Distance from its nearest sibling | at least 10 (CIEDE2000) | Under that, two towers or two effects look like one at a glance |
 | Primaries | no channel at 0 paired with one at 255 | Rule 4 |
 
-Then look at it in the game, beside the things it will appear with: `PreviewBoard` for the board, one `run-jtd` screenshot
+Then look at it in the game, beside the things it will appear with: `PreviewBoard` for the board, one `jtd-run` screenshot
 for a panel. Numbers rule colours out; they don't choose one.
 
 ## 8. The board's look
@@ -230,7 +230,7 @@ one size on every enemy.
 
 **The flat style.** Everything on the board moves, piece by piece, to one style: clean, clear and flat, few large
 masses with much care in them. The Mortar's blasts are its benchmark (`docs/art/benchmark-blasts.png`): whatever is
-drawn or redrawn is put beside them, and the `visual-polish` skill is how it gets there.
+drawn or redrawn is put beside them, and the `jtd-visual-polish` skill is how it gets there.
 
 1. **Few large masses, each in two or three flat tones** with a crisp edge: shade, body, light. No texture, no grey
    see-through smoke, no scatter of specks. A puff may be round; a soft glow is for light alone, under or round a

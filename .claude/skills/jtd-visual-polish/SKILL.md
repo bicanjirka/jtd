@@ -1,5 +1,5 @@
 ---
-name: visual-polish
+name: jtd-visual-polish
 description: How jTD's visuals are redrawn and polished - brief, flat style, films, in-play pictures, strict review rounds, speed check - with the Mortar's blasts as the benchmark. Use whenever asked to improve, redraw, polish, uplift or design how anything on the board looks (a shot, trail, blast, effect, ground, tower, enemy, sign), or to review such work.
 ---
 
@@ -32,12 +32,12 @@ hold up.
 - **Old beside new**, at the same scale and radii. "Before" is built from the commit before the work; check it is.
 - Judge stills from PNG frames; a GIF's palette adds bands the game does not have.
 
-`PreviewBoard` (`run-jtd`) records in play. For a look alone, write a small scratch film tool that paints one draw
+`PreviewBoard` (`jtd-run`) records in play. For a look alone, write a small scratch film tool that paints one draw
 record per frame into `<dir>/<KIND>/000.png`, and lay the films out with `films.py` here:
 
 ```bash
-python .claude/skills/visual-polish/films.py sheet <films> <out.png> [moments=10] [tile=190]        # a row a kind
-python .claude/skills/visual-polish/films.py compare <old films> <new films> <out.gif> [speed=1]    # old above new, real time
+python .claude/skills/jtd-visual-polish/films.py sheet <films> <out.png> [moments=10] [tile=190]        # a row a kind
+python .claude/skills/jtd-visual-polish/films.py compare <old films> <new films> <out.gif> [speed=1]    # old above new, real time
 ```
 
 A painter that keeps pictures must run inside `KeptPictures`; scratch tools reach it by reflection, and nothing scratch
@@ -47,6 +47,7 @@ is committed.
 
 - What else does this look like? A face (two dots over a curve), a badge, a plate, a flower, a starfish, a football, a
   target, a string of beads, an insect were all found in drafts. Redraw it.
+- Can one thing be counted as two? A puff the size and tone of the shell before it reads as a second shell.
 - Is it told by its silhouette alone, without colour?
 - Does every part move, with no step, pop, swap or sudden end? Does anything show before its cause?
 - Does its reach show at the true radius?
@@ -63,4 +64,5 @@ over. What is alike in many frames is a kept picture; what must move smoothly is
 ## Report
 
 Films of old beside new, a sheet of seeds, one clip in play; what each kind says now; times before and after; what is
-weakest; what was not checked; weak neighbours seen on the way.
+weakest; what was not checked; weak neighbours seen on the way. `docs/features/FEATURE-board-clarity.md`, "Redrawn one family at a
+time", takes the family's new state and those neighbours.

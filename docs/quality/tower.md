@@ -371,7 +371,7 @@ After phases 3 to 5 the base holds identity, position, the tick's order, the wav
 3. Rename (D1, decided), one tower per commit, with the IDE's rename refactoring where the IDE has this
    checkout open, otherwise by moving the files and letting the compiler find the rest:
    class, package, `TowerFactory.Type` constant, node id prefix, the look and pictogram keys that carry the old
-   word. Raise `GameSaveText.FORMAT` in the first of them (ADR 0023) and regenerate the `tower-retune`
+   word. Raise `GameSaveText.FORMAT` in the first of them (ADR 0023) and regenerate the `jtd-tower-retune`
    baseline files that key on the old ids. Update `docs/CONTENT.md`, the skills and `td/tower/CLAUDE.md`'s naming
    rule, which then reads the other way round.
 

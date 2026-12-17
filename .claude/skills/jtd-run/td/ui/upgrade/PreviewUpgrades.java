@@ -80,7 +80,7 @@ public final class PreviewUpgrades {
     private static final int SHEET_COLUMN = 2600;
     private static final int GLYPH = 40;
     private static final Path FEATURES = Path.of("docs", "features");
-    private static final Path TEMPLATE = Path.of(".claude", "skills", "run-jtd", "upgrade-board.html");
+    private static final Path TEMPLATE = Path.of(".claude", "skills", "jtd-run", "upgrade-board.html");
 
     private final GameWorld world;
     private final Map<TowerFactory.Type, Tower> towers = new LinkedHashMap<>();

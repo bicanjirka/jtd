@@ -2,7 +2,7 @@
 
 ## Open (2026-11-29, after the run)
 
-Every phase was carried out; phase 6 made nine packages, not the six of "Target shape" below, and allows Swing file by file in `sheet` and `upgrade` (the import map is the truth; the reasons are in `PROGRESS.md`, package 28). Seven lines its "Done" asks for are still in `checkstyle-debts.xml` (`TODO.md` says what pays each): `EnemyFrameBuilder` (`fileLength` 684, `fanOut` 37), `InfoSheetDocument` (`fileLength` 640, `fanOut` 53), `fanOut` of `TowerSheetText` (45), `PanelUpgradeTree` (38), `UpgradeTreePainter` (36) and `DrawHeight` (58: one switch over every draw record). Each needs a split by family that no phase scheduled. The zones loadout's paint is still over its budget (a look decision, `TODO.md`). The live `run-jtd` pass is the user's.
+Every phase was carried out; phase 6 made nine packages, not the six of "Target shape" below, and allows Swing file by file in `sheet` and `upgrade` (the import map is the truth; the reasons are in `PROGRESS.md`, package 28). Seven lines its "Done" asks for are still in `checkstyle-debts.xml` (`TODO.md` says what pays each): `EnemyFrameBuilder` (`fileLength` 684, `fanOut` 37), `InfoSheetDocument` (`fileLength` 640, `fanOut` 53), `fanOut` of `TowerSheetText` (45), `PanelUpgradeTree` (38), `UpgradeTreePainter` (36) and `DrawHeight` (58: one switch over every draw record). Each needs a split by family that no phase scheduled. The zones loadout's paint is still over its budget (a look decision, `TODO.md`). The live `jtd-run` pass is the user's.
 
 For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applies to every phase here.
 
@@ -10,7 +10,7 @@ For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applie
 lines.
 **Starts after:** [`tower.md`](tower.md), [`enemy.md`](enemy.md) and [`engine.md`](engine.md). They change what
 the frame builders visit and remove the UI's imports of `td`; starting earlier means doing the moves twice.
-**Read first:** `td/ui/CLAUDE.md`, `docs/UI.md`, ADRs 0003, 0018, 0025, 0026, 0027, 0029, and the `run-jtd`
+**Read first:** `td/ui/CLAUDE.md`, `docs/UI.md`, ADRs 0003, 0018, 0025, 0026, 0027, 0029, and the `jtd-run`
 skill (`PreviewBoard`, `TowerArtSheets`, the look report).
 **Harness:** every phase. Frame allocation is at 489 KB of a 512 KB budget, and paint at 7.0 ms of 10; a
 refactor that adds one record per draw goes over. Measure before phase 1 and after each phase, with the `zones`
@@ -220,12 +220,12 @@ EDT, one frame builder per domain type, exhaustive switches, the two clocks.
 
 - `engine.md`: `TowerDefense` passes the setters phase 1.2 introduces.
 - `tower.md`, `enemy.md`: if a builder needs a query a narrowed interface no longer has, ask for it there.
-- The `run-jtd` skill's Java files (`PreviewBoard`, `TowerArt*`, `td/ui/*`) import `td.ui` types: update their
+- The `jtd-run` skill's Java files (`PreviewBoard`, `TowerArt*`, `td/ui/*`) import `td.ui` types: update their
   imports with each move and run one preview to prove they still compile.
 
 ## Done
 
 All of `td.ui`'s lines gone from `checkstyle-debts.xml` (length, fan-out, the sealed default, the frame
 builder's AWT import); six subject packages with their blocks in the import map; `Palette` only interface tones; the art sheets and one `PreviewBoard` scene byte-identical to before; the
-harness within budget in all three loadouts, numbers in the last commit; one live `run-jtd` pass at the end
+harness within budget in all three loadouts, numbers in the last commit; one live `jtd-run` pass at the end
 for the Swing wiring (the panels' setters, the dev panel's sections).

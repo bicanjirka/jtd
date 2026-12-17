@@ -13,7 +13,7 @@ lines, 121 of them in `GameEngineTest`.
 `TODO.md` "A command queue would make the simulation a true single writer" (a decision not to act, with its
 trigger: leave it).
 **Harness:** phases 3 and 4 touch the tick and the frame hand-off.
-**Live check:** phases 1, 2 and 5 move Swing wiring. One `run-jtd` pass after the last of them: keys, the dev
+**Live check:** phases 1, 2 and 5 move Swing wiring. One `jtd-run` pass after the last of them: keys, the dev
 panel's shortcuts, level start, restart and return to menu.
 
 ## What is wrong

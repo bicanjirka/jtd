@@ -12,7 +12,7 @@ maps the packages.
 mvn verify                # Spotless + Checkstyle + tests + the skills' Java tools compile - run before every commit
 mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness   # performance budget; loadouts (zones, beacons, hexes, nukes, few-mortars, only=<TYPE>, board=<tier>, boss=<id>) and flags (--shares, --gate-shares, --draws, --jfr, numbers=, observe=) go in -Dexec.args, listed in docs/TOOLING.md
 mvn test-compile pitest:mutationCoverage -Dpit.targetClasses='td.tower.*' -Dpit.targetTests='td.tower.*'   # mutation testing on demand, never in verify: narrow both to the package you changed; report in target/pit-reports/index.html
-python .claude/skills/dead-code-sweep/sweep.py   # production code only tests call, on demand after `mvn -q test-compile`; kept.txt holds what stays
+python .claude/skills/jtd-dead-code-sweep/sweep.py   # production code only tests call, on demand after `mvn -q test-compile`; kept.txt holds what stays
 ```
 
 Mechanical rules live in `checkstyle.xml` / `checkstyle-imports.xml`; `mvn verify` names any
@@ -27,13 +27,13 @@ Checkstyle, not into a `CLAUDE.md` (`docs/DESIGN.md` §15).
   the end of the feature, each naming what no test can assert.
 - Verify with the cheapest thing that can prove it: a test (`GameEngineTest` for rules) →
   `PreviewBoard`/`PreviewEnemy` render for how the board looks → the balance pipeline (`docs/BALANCE.md`)
-  for numbers, by the narrowest run its "Which run a change needs" names → the live game (`run-jtd` Driver)
+  for numbers, by the narrowest run its "Which run a change needs" names → the live game (`jtd-run` Driver)
   only for Swing wiring: input routing, panel text and layout. Never re-check live what a test already asserts. A check that proves a change is
   not a test to keep: keep it only if "Tests" below asks for it.
-- One live `run-jtd` pass per feature, after its last phase, in the same session.
+- One live `jtd-run` pass per feature, after its last phase, in the same session.
 - To find out why something happens at runtime, when the IDE is open: the debugger (`idea` MCP server; the
   `ij-debugger` skill when the session lists it), not debug code added and reverted. In a live game, a logpoint that suspends nothing;
-  `run-jtd` has the attach recipe. Enemies have Observe traces first.
+  `jtd-run` has the attach recipe. Enemies have Observe traces first.
 - A test of a figure a panel shows builds its input the way the panel does, not through a
   convenient factory.
 - Performance budget (p99, the built-in level with the most buildable cells, every one a tower): tick ≤ 1 ms,
@@ -145,7 +145,7 @@ What gets a test (ADR 0025):
   saves, balance numbers, thread hand-offs, a tick that throws) or what the player may know
   (hidden information, a figure the player decides on). Test it however visible it is.
 - **Don't test what decides nothing:** looks, wording, draw order, a paint or frame-build crash.
-  Check it once (`PreviewBoard`, a `run-jtd` shot) and keep no test.
+  Check it once (`PreviewBoard`, a `jtd-run` shot) and keep no test.
 - UI behaviour that decides nothing (hover, tooltips, keys) gets a test only when it is rare or
   fiddly enough that normal play would miss it. Layout, hit-test and wrapping math is tested on
   plain values.

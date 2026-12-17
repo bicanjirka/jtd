@@ -144,7 +144,7 @@ public final class GameScreen {
         gridBagConstraints.anchor = GridBagConstraints.PAGE_END;
         gamePanel.add(this.shop, gridBagConstraints);
 
-        // Between the board and the tower buttons, but added last, so the run-jtd Driver's
+        // Between the board and the tower buttons, but added last, so the jtd-run Driver's
         // component indices for everything else stay as they were.
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;

@@ -21,16 +21,16 @@ The sheets hold no tower drawing of their own, so a sheet cannot show a tower th
 | `benchmark-blasts.png` | The Mortar's seven blasts over their lives, a row each: the bar every new look is held to (`docs/UI.md`, "The flat style"). Not written by the tool |
 | `numbers.png` | The damage numbers' digits in every tint and size, at 1x, 2x and 3.5x, over the darkest and the lightest floor |
 
-Motion is judged from a recording, not a sheet: `PreviewBoard`'s `record` (run-jtd `SKILL.md`).
+Motion is judged from a recording, not a sheet: `PreviewBoard`'s `record` (jtd-run `SKILL.md`).
 
 ## Rendering them again
 
-From the repository root, after `mvn -q compile` and with `target/runtime-classpath.txt` in place (run-jtd's
+From the repository root, after `mvn -q compile` and with `target/runtime-classpath.txt` in place (jtd-run's
 `SKILL.md`):
 
 ```bash
-CP="target/classes;.claude/skills/run-jtd;$(cat target/runtime-classpath.txt)"
-javac -cp "$CP" -d .claude/skills/run-jtd .claude/skills/run-jtd/td/ui/tower/TowerArtGame.java .claude/skills/run-jtd/td/ui/LookChecks.java .claude/skills/run-jtd/TowerArt*.java
+CP="target/classes;.claude/skills/jtd-run;$(cat target/runtime-classpath.txt)"
+javac -cp "$CP" -d .claude/skills/jtd-run .claude/skills/jtd-run/td/ui/tower/TowerArtGame.java .claude/skills/jtd-run/td/ui/LookChecks.java .claude/skills/jtd-run/TowerArt*.java
 java -Djava.awt.headless=true -cp "$CP" TowerArtSheets docs/art            # every sheet
 java -Djava.awt.headless=true -cp "$CP" TowerArtSheets docs/art heads shots # some of them
 java -Djava.awt.headless=true -cp "$CP" TowerArtSheets docs/art looks       # the look checks only

@@ -1,4 +1,4 @@
-# run-jtd gotchas
+# jtd-run gotchas
 
 Read when a Driver or preview step misbehaves. Each item cost a past session a rerun.
 

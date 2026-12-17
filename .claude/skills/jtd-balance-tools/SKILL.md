@@ -4,7 +4,7 @@ description: Run jTD's measured balance pipeline - EnemyPowerReport (every enemy
 ---
 
 `docs/BALANCE.md` is the manual: the pipeline's order, what each stage stores and reads, the probe rig, the scales and
-the targets a verdict checks. Read it before judging a number. For a per-tower retune, the `tower-retune` skill leads.
+the targets a verdict checks. Read it before judging a number. For a per-tower retune, the `jtd-tower-retune` skill leads.
 
 ```bash
 mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport   # --kinds golem,yeti --ranks grunt,elite --fit golem=1.7; seconds

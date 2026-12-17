@@ -181,7 +181,7 @@ deliberate. It is a translation every reader makes on every search. Decision D1 
 
 ### F8. Small things
 
-- `docs/BALANCE.md` and the `tower-retune` skill name `TowerSheet.NOT_JUDGED` and `TowerSheet.isJudged`; the
+- `docs/BALANCE.md` and the `jtd-tower-retune` skill name `TowerSheet.NOT_JUDGED` and `TowerSheet.isJudged`; the
   constant is in `TowerReport` and the method is gone. `TODO.md` names `MortarTower.carriedPayload`,
   `TowerEffectFrameBuilder.streamTongues`, `CauterizeMechanic` and `EmpPayload`, none of which exist;
   `td/ui/CLAUDE.md` names `TowerDefense.requestRender`. Each is in its module's document.
