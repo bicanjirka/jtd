@@ -2,7 +2,6 @@ package td.ui.tower;
 
 import td.ui.being.BeingPainter;
 import td.ui.paint.ColorAlpha;
-import td.ui.paint.Easing;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.Noise;
 import td.ui.render.EffectLook;
@@ -30,6 +29,8 @@ final class NukeGroundArt {
     /** How far the wall's fire reaches of the way to the edge, its lobes filling the rest, and how high they are. */
     private static final double WALL = 0.93;
     private static final double WALL_LOBES = 0.045;
+    /** A tone of the wall narrower than this share of the way out fades. */
+    private static final double BAND_LEAST = 0.01;
     /** How far out two lobes meet, against how high a lobe is. */
     private static final double VALLEY = 0.35;
     /** How much the mound's lobes are spread toward its sides, where a ring seen from above would crowd them. */
@@ -55,43 +56,29 @@ final class NukeGroundArt {
     /** What lies on the ground, under everything that stands. */
     void lying() {
         NukeGrowth w = this.growth;
-        double f = w.f();
         double front = w.front();
         Ellipse2D.Double hit = new Ellipse2D.Double(-front, -front, front * 2, front * 2);
-        double lasts = 1 - Easing.inOut(0.9, 1, f);
-        this.fill(hit, BeingPainter.mix(color(EffectLook.NUKE_UNDERSIDE), color(EffectLook.NUKE_SCORCH), 0.75 * Easing.inOut(0.2, 0.7, f)),
-                0.66 * lasts);
+        this.fill(hit, w.burntGround(), 0.66 * w.ground());
         this.coals();
         this.wall();
-        double young = 1 - Easing.inOut(0, 0.2, f);
-        Color ring = BeingPainter.mix(BeingPainter.mix(Color.WHITE, color(EffectLook.NUKE_FIRE_HOT), f / 0.25),
-                color(EffectLook.NUKE_FIRE_DEEP), (f - 0.25) / 0.6);
+        double young = w.ringYoung();
         this.line(hit, RING_HALO + SHOCK_WIDE * young, RING_HALO_LEAST, color(EffectLook.NUKE_FIRE), 0.45 * young);
-        this.line(hit, RING_LINE + SHOCK_WIDE * 0.35 * young, 1, ring, 0.9 * lasts);
-    }
-
-    /** How much of the wall has burnt out from within, as a share of the way to its front. */
-    private double burnt() {
-        return 0.98 * Easing.out((this.growth.f() - 0.03) / 0.42);
+        this.line(hit, RING_LINE + SHOCK_WIDE * 0.35 * young, 1, w.ring(), 0.9 * w.ground());
     }
 
     /** The wall of fire: white-hot at its front, which the red behind it eats up until only burnt ground is left. */
     private void wall() {
-        double f = this.growth.f();
-        double reach = this.growth.front() * WALL;
-        double fire = 0.82 + 0.18 * Easing.out((f - 0.1) / 0.26);
-        double deep = 0.56 + 0.44 * Easing.out((f - 0.03) / 0.36);
-        double there = 1 - Easing.inOut(0.38, 0.56, f);
-        Color front = BeingPainter.mix(BeingPainter.mix(color(EffectLook.NUKE_FIRE_CORE), color(EffectLook.NUKE_FIRE_HOT), f / 0.16),
-                color(EffectLook.NUKE_FIRE), (f - 0.2) / 0.2);
-        this.band(reach, 1, fire, 0, front, there);
-        this.band(reach, fire, deep, 2, color(EffectLook.NUKE_FIRE), there);
-        this.band(reach, deep, this.burnt(), 4, color(EffectLook.NUKE_FIRE_DEEP), there);
+        NukeGrowth w = this.growth;
+        double reach = w.front() * WALL;
+        this.band(reach, 1, w.wallFire(), 0, w.wallFront());
+        this.band(reach, w.wallFire(), w.wallDeep(), 2, color(EffectLook.NUKE_FIRE));
+        this.band(reach, w.wallDeep(), w.wallBurnt(), 4, color(EffectLook.NUKE_FIRE_DEEP));
     }
 
-    /** One tone of the wall, from {@code outer} of the way out in to {@code inner} of it. */
-    private void band(double reach, double outer, double inner, int kind, Color tone, double there) {
-        if (inner < outer && there > 0.01) {
+    /** One tone of the wall, from {@code outer} of the way out in to {@code inner} of it, gone as the two meet. */
+    private void band(double reach, double outer, double inner, int kind, Color tone) {
+        double there = this.growth.wall() * Math.min(1, (outer - inner) / BAND_LEAST);
+        if (there > 0.01) {
             Path2D.Double band = this.heap(reach * outer, reach * WALL_LOBES, 1, kind);
             band.setWindingRule(Path2D.WIND_EVEN_ODD);
             // A little under the next tone in, so no ground shows between the two.
@@ -106,9 +93,10 @@ final class NukeGroundArt {
         for (int i = 0; i < COALS; i++) {
             double angle = i * 2.39996 + Noise.of(this.seed, 7) * 6;
             double far = w.edge() * 0.85 * Math.sqrt((i + 0.6) / COALS);
-            double dies = Easing.inOut(0.45 + 0.25 * Noise.of(this.seed, i + 330), 0.98, w.f());
+            double dies = w.coalDead(Noise.of(this.seed, i + 330));
             double r = w.cell() * (0.06 + 0.09 * Noise.of(this.seed, i + 300)) * (1 - 0.6 * dies);
-            if (far > w.front() * this.burnt()) {
+            // The wall's fire lies over the rest of one it has not left yet.
+            if (far - r * 4 > w.front() * WALL * w.wallBurnt()) {
                 continue;
             }
             Path2D.Double patch = new Path2D.Double(Path2D.WIND_NON_ZERO);
@@ -118,21 +106,16 @@ final class NukeGroundArt {
                 double size = r * (0.6 + 0.8 * Noise.of(this.seed, i * 3 + part + 500));
                 patch.append(new Ellipse2D.Double(x - size * 1.4, y - size * 0.7, size * 2.8, size * 1.4), false);
             }
-            this.fill(patch, BeingPainter.mix(color(EffectLook.NUKE_FIRE), color(EffectLook.NUKE_FIRE_DEEP), (w.f() - 0.3) * 2.5), 0.85 * (1 - dies));
+            this.fill(patch, w.coal(), 0.85 * (1 - dies));
         }
     }
 
-    /** How much of the standing mound there is: it comes out of the flash and goes before the stem thins out. */
-    private double mounded() {
-        return Easing.inOut(0.02, 0.08, this.growth.f()) * (1 - Easing.inOut(0.55, 0.66, this.growth.f()));
-    }
-
     private double moundWidth() {
-        return MOUND * this.growth.cell() * Easing.out(this.growth.f() / 0.2) * (1 - 0.75 * Easing.inOut(0.3, 0.74, this.growth.f()));
+        return MOUND * this.growth.cell() * this.growth.moundSpread();
     }
 
     private double moundLobe() {
-        return 0.07 * this.growth.cell() + 0.12 * this.moundWidth();
+        return 0.17 * this.moundWidth();
     }
 
     private Color moundRim() {
@@ -145,7 +128,7 @@ final class NukeGroundArt {
         double cool = this.growth.cool();
         double wide = this.moundWidth();
         double lobe = this.moundLobe();
-        double there = this.mounded();
+        double there = this.growth.mounded();
         double heart = wide * 0.34;
         this.fill(this.heap(wide, lobe, FLAT, 0), this.moundRim(), there);
         this.fill(this.heap(wide * 0.64, lobe * 0.8, FLAT, 2),
@@ -165,7 +148,7 @@ final class NukeGroundArt {
             near.append(new Ellipse2D.Double(Math.cos(a) * wide * 0.9 - r * 1.4, Math.sin(a) * wide * 0.46 - r * 0.7, r * 2.8, r * 1.4),
                     false);
         }
-        this.fill(near, BeingPainter.mix(this.moundRim(), color(EffectLook.NUKE_MOUND_FRONT), 0.35 * (1 - Math.pow(this.growth.heat(), 3))), this.mounded());
+        this.fill(near, BeingPainter.mix(this.moundRim(), color(EffectLook.NUKE_MOUND_FRONT), 0.35 * Math.pow(1 - this.growth.heat(), 2)), this.growth.mounded());
     }
 
     /**
