@@ -73,14 +73,6 @@ final class ImpactSite {
         this.scorch(radius, EffectLooks.color(look), alpha);
     }
 
-    /** A field {@code radius} pixels round the ground point: faint in its middle, a hairline at its edge. */
-    void field(double radius, EffectLook look, double alpha) {
-        if (alpha > 0) {
-            GroundMarks.field(this.g2, (float) this.x, (float) this.y, (float) (radius / this.cell), this.scale,
-                    EffectLooks.color(look), (float) Math.min(1, alpha));
-        }
-    }
-
     double cell() {
         return this.cell;
     }

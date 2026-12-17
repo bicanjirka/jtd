@@ -1,24 +1,11 @@
 package td.ui.tower;
 
 import td.path.Vec2;
-import td.ui.paint.ColorAlpha;
-import td.ui.paint.KeptPictures;
 import td.ui.paint.Noise;
-import td.util.ThreadConfined;
 
-import java.awt.AlphaComposite;
 import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.Rectangle;
-import java.awt.Shape;
-import java.awt.geom.AffineTransform;
-import java.awt.geom.Area;
-import java.awt.geom.Ellipse2D;
-import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
-import java.awt.image.BufferedImage;
 import java.util.List;
-import java.util.function.Consumer;
 
 /**
  * The rolling puffs of a Nuke's mushroom, each in three flat tones. One of the cap's is born in the cloud's middle, comes
@@ -55,26 +42,16 @@ final class NukeCloudArt {
     private static final double SHRINKS = 0.32;
     /** How far the cloud with its drifting pieces reaches from the cap's middle, in cap widths. */
     private static final double REACH = 2.3;
-    private static final KeptPictures.Part<Layer> KEPT = KeptPictures.Part.of(_ -> new Layer());
     /** The puffs the stem's fire climbs in, and how many times one goes up it in one blast. */
     private static final int CLIMBING = 10;
     private static final double CLIMBS = 1.6;
 
-    /** One puff of radius 1, up and down flattened: all of it, its body lit up and to the left, the light on its top. */
-    private static final Area WHOLE = new Area(new Ellipse2D.Double(-1, -0.9, 2, 1.8));
-    private static final Area BODY = cut(WHOLE, new Ellipse2D.Double(-1.18, -1.2, 2.1, 1.85), true);
-    private static final Area CREST = cut(WHOLE, new Ellipse2D.Double(-1.05, -1.25, 1.7, 1.25), true);
-    /** What of each tone the next leaves to be seen, and a little under it: filling less than all of it costs less. */
-    private static final Shape SHADED = new Path2D.Double(cut(WHOLE, new Ellipse2D.Double(-1.14, -1.16, 2.02, 1.77), false));
-    private static final Shape LIT = new Path2D.Double(cut(BODY, new Ellipse2D.Double(-1.01, -1.21, 1.62, 1.17), false));
-    private static final Shape TOP = new Path2D.Double(CREST);
-
-    private final Graphics2D g;
+    private final BlastPen pen;
     private final NukeGrowth growth;
     private final int seed;
 
-    NukeCloudArt(Graphics2D g, NukeGrowth growth, int seed) {
-        this.g = g;
+    NukeCloudArt(BlastPen pen, NukeGrowth growth, int seed) {
+        this.pen = pen;
         this.growth = growth;
         this.seed = seed;
     }
@@ -89,8 +66,8 @@ final class NukeCloudArt {
             return;
         }
         double reach = this.growth.capWidth() * REACH;
-        KeptPictures.current().part(KEPT).paint(this.g, new Rectangle2D.Double(this.growth.lean() - reach,
-                -this.growth.capHeight() - reach * 0.8, reach * 2, reach * 1.6), layer -> new NukeCloudArt(layer, this.growth, this.seed).puffs());
+        ThinningLayer.paint(this.pen.g(), new Rectangle2D.Double(this.growth.lean() - reach,
+                -this.growth.capHeight() - reach * 0.8, reach * 2, reach * 1.6), layer -> new NukeCloudArt(new BlastPen(layer), this.growth, this.seed).puffs());
     }
 
     /** The cap's puffs round its middle: the youngest, at its crown, before those lower on the dome. */
@@ -172,18 +149,7 @@ final class NukeCloudArt {
             return;
         }
         Color body = this.growth.tone(height, fresh);
-        AffineTransform cloud = this.g.getTransform();
-        this.g.translate(x, y);
-        this.g.scale(r, r);
-        this.fill(SHADED, this.growth.shade(body), alpha);
-        this.fill(LIT, body, alpha);
-        this.fill(TOP, this.growth.light(body, height), alpha);
-        this.g.setTransform(cloud);
-    }
-
-    private void fill(Shape shape, Color color, double alpha) {
-        this.g.setColor(ColorAlpha.faded(color, alpha));
-        this.g.fill(shape);
+        FlatPuff.paint(this.pen.g(), x, y, r, this.growth.shade(body), body, this.growth.light(body, height), alpha);
     }
 
     /** What {@link #WAY} says in {@code column} at {@code share} of it, on a smooth curve through its rows. */
@@ -198,17 +164,6 @@ final class NukeCloudArt {
         return a + 0.5 * t * (b - before + t * (2 * before - 5 * a + 4 * b - after + t * (3 * (a - b) + after - before)));
     }
 
-    /** What of {@code shape} lies within {@code light}, or without it. */
-    private static Area cut(Area shape, Ellipse2D light, boolean within) {
-        Area left = new Area(shape);
-        if (within) {
-            left.intersect(new Area(light));
-        } else {
-            left.subtract(new Area(light));
-        }
-        return left;
-    }
-
     /**
      * One of the pieces the cap comes apart in: its middle from the cap's and how far it drifts, in cap widths and
      * thicknesses, and how late it thins out.
@@ -220,35 +175,6 @@ final class NukeCloudArt {
             double dx = atX - this.middle.x();
             double dy = (atY - this.middle.y()) * 0.7;
             return Math.exp(-(dx * dx + dy * dy) / TOGETHER);
-        }
-    }
-
-    /** One painter's empty picture to paint a cloud on before it goes on the board; as large as the largest so far. */
-    @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
-    private static final class Layer {
-
-        private BufferedImage picture = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB_PRE);
-
-        /** Runs {@code painting}, which stays in {@code reach} of {@code g2}'s own space, on this layer, then lays it on {@code g2}. */
-        void paint(Graphics2D g2, Rectangle2D reach, Consumer<Graphics2D> painting) {
-            AffineTransform board = g2.getTransform();
-            Rectangle held = board.createTransformedShape(reach).getBounds();
-            if (held.width > this.picture.getWidth() || held.height > this.picture.getHeight()) {
-                this.picture = new BufferedImage(Math.max(held.width, this.picture.getWidth()),
-                        Math.max(held.height, this.picture.getHeight()), BufferedImage.TYPE_INT_ARGB_PRE);
-            }
-            Graphics2D layer = this.picture.createGraphics();
-            layer.setComposite(AlphaComposite.Clear);
-            layer.fillRect(0, 0, held.width, held.height);
-            layer.setComposite(AlphaComposite.Src);
-            layer.setRenderingHints(g2.getRenderingHints());
-            layer.translate(-held.x, -held.y);
-            layer.transform(board);
-            painting.accept(layer);
-            layer.dispose();
-            g2.setTransform(new AffineTransform());
-            g2.drawImage(this.picture, held.x, held.y, held.x + held.width, held.y + held.height, 0, 0, held.width, held.height, null);
-            g2.setTransform(board);
         }
     }
 }

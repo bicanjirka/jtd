@@ -120,9 +120,10 @@ share a row where two families already paint the same tone; render the art sheet
 ### Paint families over their share at 2x
 
 **Where:** `td.PerformanceHarness --shares` times the 2x paint by family against shares that add up to the 16 ms gate.
-Every gate holds on every loadout but three boss fights (the next entry) and `nukes`, yet some families take more than their share
+Every gate holds on every loadout but three boss fights (the next entry), `nukes`, `only=MORTAR`, `zones` and the held
+frames of `few-mortars`, yet some families take more than their share
 (figures from `docs/plans/shipped/visual-revamp-perf-log.md`, B4): the Stormcaller's shock with its three live arcs a
-shocked enemy (shots 6.8 on `only=BURST`), the Mortar's shells and blasts (5.5), heat coats and crowds on the
+shocked enemy (shots 6.8 on `only=BURST`), heat coats and crowds on the
 Scorcher's and Aerie's boards and the full board (enemies 4.9, 5.7 and 4.4 of 4.0), the Beacon's works on its board
 (towers 4.9 of 4.0), and the Obelisk's board, where ground and fields take 4.4 of 2.0 though the fields lie in the
 ground's kept picture (2026-12-16; `--draws` says which draw). Since B4 the family-timed painter pays its own
@@ -130,6 +131,15 @@ first sight, so the figures read stricter than B3's.
 The Nuke is over on purpose: each is painted anew in every frame for 3 ms, 5 at worst, so `nukes`, where up to 25 burn at once,
 takes 42.7 ms at 2x and 19.1 at 1x (held 34.4 and 14.8) and its shots 37.4 of 3.5 (2026-12-17). Nukes are rare in play, and
 one in every frame of the full board fits the gate (14.7 to 15.3).
+The Mortar's other blasts are filled anew in every frame too. They are judged by `few-mortars`, the five a player builds at
+most, each with every node, among 181 other towers: 13.6 ms at 2x and 6.4 at 1x in play, its shots 4.3 (13.2, 5.6 and 4.0
+before the blasts were redrawn). That run exits 1, for the held frames of the Warden's turn: 16.2 ms at 2x, 15.8 before.
+The board holds them at the gate by itself (the slowest: the floor under her light 3.6 ms, her wave 2.9, the towers 2.7);
+the blast that burns through her turn takes 0.6 more than the old one and tips them over. The way back under is her
+turn's floor and wave, not the blast.
+A board of 50 Mortars with every node (`only=MORTAR`) takes 31.9 ms at 2x and 15.8 at 1x, its shots 26.4, and `zones`, 50
+towers that leave grounds, 25.5 and 11.7, its shots 20.4 (11.2 at 2x before); accepted, since nobody plays so many. The
+full board's shots take 4.4 of 3.5 (all 2026-12-17).
 **Approach:** keep what does not change from frame to frame as a picture: the shock's arcs as pictures per still-pose
 body outline in a few sets (about a third off the Burst's shots), the path marks into the ground's kept picture.
 Profile each with `--jfr` first. If play ever brings several Nukes at once, let all but the newest few leave out their glows,
@@ -155,18 +165,6 @@ Not measured: the type bosses of the Talos, Minotaur, Colossus, Ghost, Salamande
 each band once saves 4 %: fill it opaque into a picture and blend that once (about a fifth in a scratch measurement),
 or write an own row filler. The blizzard: look for what can be a kept picture that moves. The Warden: a kept picture per
 glow's size, as the entry above asks for the Brood Nurses.
-
-### The Nuke moves as a row of still pictures
-
-Its explosion is kept as one picture per step of growth, so it changes only three to ten times a second, its cap never
-rolls, and after the first half it only fades. The owner likes the look and misses the smoothness of the version before
-(`NukeBlastArt` in the parent of `2d6d69897`). The first two pictures also cut their glow off at the lower edge.
-
-**Where:** `td.ui.tower.NukeBlastArt` (`GROWTH_STEPS`, `Look`, `extent`).
-**Approach:** keep the look and the parts as pictures (a puff, the stem, the glows, the mound), and work out where each
-stands and how large it is in every frame, as the bosses' art does. Placed as whole pictures one Nuke costs 0.2 to 0.5 ms
-at 2x, drawn anew 2 to 4; aim for about 1, and simplify the older Nukes where many burn at once.
-The brief for the agent that does it is `docs/features/nuke-moving-parts/brief.md`.
 
 ### A boss's body costs 4 to 10 ms in the frame it first shows a heading
 

@@ -26,8 +26,6 @@ public enum EffectLook implements ColorRole {
     /** An Obelisk's sundial shadow, and its shadow in an Umbra field. */
     SUNDIAL,
     SUNDIAL_UMBRA,
-    /** The ring round a blast's full-damage core, and fainter round its edge. */
-    BLAST_RING,
     /** Mortar shells by what they carry; a Heavy's streak ends in its band. */
     CANNONBALL,
     HEAVY,
@@ -44,23 +42,48 @@ public enum EffectLook implements ColorRole {
     RUBY,
     SHADE,
     SMOKE,
-    /** A shell's fireball, hot as it bursts and cooling to smoke as it rises; the clods it throws; its scorch. */
+    /**
+     * The fire of every Mortar blast and of the ground it leaves, from its deep red to its white-hot core, the dull red it
+     * cools to, and the dark it ends in.
+     */
+    BLAST_FIRE_DEEP,
     BLAST_FIRE,
-    BLAST_CLOD,
+    BLAST_FIRE_HOT,
+    BLAST_FIRE_CORE,
+    BLAST_COOLED,
+    BLAST_SPENT,
+    /** The ground a shell's blast hits, under its fire, and where its fire has burnt it. */
+    BLAST_REACH,
     BLAST_SCORCH,
-    /** Iron a shrapnel shell throws wide. */
+    /** Iron a shrapnel shell throws wide: its lit side and its dark one. */
     SHRAPNEL_IRON,
-    /** A concussion's wall of dust, its lumps pale and its band dark. */
+    SHRAPNEL_IRON_DARK,
+    /**
+     * A concussion's wave: its crest, its body, its shadowed back, the ground it has pressed down, that under the full blow,
+     * and the cracks in it.
+     */
+    CONCUSSION_CREST,
     CONCUSSION_DUST,
-    /** Napalm's smoke rolling up from deep fire to black, and the hot rings of its reach. */
-    NAPALM_SMOKE,
-    NAPALM_RING,
-    /** A tar shell's pool, the gloss on it and the rings of its reach. */
-    TAR_POOL,
+    CONCUSSION_BACK,
+    CONCUSSION_GROUND,
+    CONCUSSION_PIT,
+    CONCUSSION_CRACK,
+    /** A tar shell's pool and the ground it leaves, the thick of it and its lit side, its shadow, and the gloss on it. */
+    TAR_FIELD,
+    TAR_THICK,
+    TAR_LIT,
+    TAR_DEEP,
     TAR_GLOSS,
+    /** The dark pool of tar an enemy drags along, and the light on its rim. */
+    TAR_POOL,
     TAR_RING,
-    /** A cryo shell's frost on the ground. */
+    /** A cryo shell's ice, from the sheet at its edge to its brightest faces, and its shadowed ones. */
     CRYO_FIELD,
+    CRYO_EDGE,
+    CRYO_SHEET,
+    CRYO_ICE,
+    CRYO_BRIGHT,
+    CRYO_SHADE,
     /** The hairline ring of a stone's reach. */
     STONE_RING,
     /** The Stormcaller's blast. */
@@ -72,8 +95,6 @@ public enum EffectLook implements ColorRole {
     /** An execution's blade: its glow and its edge. */
     EXECUTION_GLOW,
     EXECUTION_EDGE,
-    /** A Heavy's shock rings and a cryo shell's rings: white, where a fire shell's rings are warm. */
-    BLAST_SHOCK_RING,
     /** A curse in flight and the beads of its tail, in its hex's colour. */
     CURSE_DOOM,
     CURSE_BLIGHT,
@@ -126,17 +147,11 @@ public enum EffectLook implements ColorRole {
     SPOTLIGHT_GOLD,
     /** The bolt a caster's strike at the towers sends to each tower it blinds. */
     HEX_BOLT,
-    /** A Nuke's fire, from its deep red foot to its white-hot core, and the dull reds it cools to, foot and crown. */
-    NUKE_FIRE_DEEP,
-    NUKE_FIRE,
-    NUKE_FIRE_HOT,
-    NUKE_FIRE_CORE,
-    NUKE_COOLED_FOOT,
+    /** The dull red a Nuke's crown cools to. */
     NUKE_COOLED_CROWN,
     /** The shadowed underside of a Nuke's puffs, the disc that rings it, and the dark lobes before its mound. */
     NUKE_UNDERSIDE,
     NUKE_DISC,
-    NUKE_MOUND_COOLED,
     NUKE_MOUND_MID_COOLED,
     NUKE_MOUND_FRONT,
     /** The scorch a Nuke leaves. */

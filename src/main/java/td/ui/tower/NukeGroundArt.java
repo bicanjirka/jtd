@@ -3,13 +3,11 @@ package td.ui.tower;
 import td.ui.being.BeingPainter;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.Easing;
-import td.ui.paint.EffectLooks;
 import td.ui.paint.Noise;
 import td.ui.render.EffectLook;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
-import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
@@ -32,10 +30,6 @@ final class NukeGroundArt {
     private static final double WALL_LOBES = 0.045;
     /** A tone of the wall narrower than this share of the way out fades. */
     private static final double BAND_LEAST = 0.025;
-    /** How far out two lobes meet, against how high a lobe is. */
-    private static final double VALLEY = 0.35;
-    /** How much the mound's lobes are spread toward its sides, where a ring seen from above would crowd them. */
-    private static final double SPREAD = 0.14;
     /** How far the lobes' swelling runs on over the blast, in radians. */
     private static final double BOILS = 10;
     /** The ring at the edge, in cells and at least in device pixels: a line, and while the shock is young a halo, both wider. */
@@ -44,12 +38,12 @@ final class NukeGroundArt {
     private static final double RING_LINE = 0.045;
     private static final double SHOCK_WIDE = 0.3;
 
-    private final Graphics2D g;
+    private final BlastPen pen;
     private final NukeGrowth growth;
     private final int seed;
 
-    NukeGroundArt(Graphics2D g, NukeGrowth growth, int seed) {
-        this.g = g;
+    NukeGroundArt(BlastPen pen, NukeGrowth growth, int seed) {
+        this.pen = pen;
         this.growth = growth;
         this.seed = seed;
     }
@@ -59,11 +53,11 @@ final class NukeGroundArt {
         NukeGrowth w = this.growth;
         double front = w.front();
         Ellipse2D.Double hit = new Ellipse2D.Double(-front, -front, front * 2, front * 2);
-        this.fill(hit, w.burntGround(), 0.66 * w.ground());
+        this.pen.fill(hit, w.burntGround(), 0.66 * w.ground());
         this.coals();
         this.wall();
         double young = w.ringYoung();
-        this.line(hit, RING_HALO + SHOCK_WIDE * young, RING_HALO_LEAST, color(EffectLook.NUKE_FIRE), 0.45 * young);
+        this.line(hit, RING_HALO + SHOCK_WIDE * young, RING_HALO_LEAST, BlastPen.color(EffectLook.BLAST_FIRE), 0.45 * young);
         this.line(hit, RING_LINE + SHOCK_WIDE * 0.35 * young, 1, w.ring(), 0.9 * w.ground());
     }
 
@@ -72,19 +66,17 @@ final class NukeGroundArt {
         NukeGrowth w = this.growth;
         double reach = w.front() * WALL;
         this.band(reach, 1, w.wallFire(), 0, w.wallFront());
-        this.band(reach, w.wallFire(), w.wallDeep(), 2, color(EffectLook.NUKE_FIRE));
-        this.band(reach, w.wallDeep(), w.wallBurnt(), 4, color(EffectLook.NUKE_FIRE_DEEP));
+        this.band(reach, w.wallFire(), w.wallDeep(), 2, BlastPen.color(EffectLook.BLAST_FIRE));
+        this.band(reach, w.wallDeep(), w.wallBurnt(), 4, BlastPen.color(EffectLook.BLAST_FIRE_DEEP));
     }
 
     /** One tone of the wall, from {@code outer} of the way out in to {@code inner} of it, gone as the two meet. */
     private void band(double reach, double outer, double inner, int kind, Color tone) {
         double there = this.growth.wall() * Easing.inOut((outer - inner) / BAND_LEAST);
         if (there > 0.01) {
-            Path2D.Double band = this.heap(reach * outer, reach * WALL_LOBES, 1, kind);
-            band.setWindingRule(Path2D.WIND_EVEN_ODD);
             // A little under the next tone in, so no ground shows between the two.
-            band.append(this.heap(reach * inner * 0.97, reach * WALL_LOBES * inner, 1, kind + 2), false);
-            this.fill(band, tone, there);
+            this.pen.fill(BlastShapes.ring(this.heap(reach * outer, reach * WALL_LOBES, 1, kind),
+                    this.heap(reach * inner * 0.97, reach * WALL_LOBES * inner, 1, kind + 2)), tone, there);
         }
     }
 
@@ -107,7 +99,7 @@ final class NukeGroundArt {
                 double size = r * (0.6 + 0.8 * Noise.of(this.seed, i * 3 + part + 500));
                 patch.append(new Ellipse2D.Double(x - size * 1.4, y - size * 0.7, size * 2.8, size * 1.4), false);
             }
-            this.fill(patch, w.coal(), 0.85 * (1 - dies));
+            this.pen.fill(patch, w.coal(), 0.85 * (1 - dies));
         }
     }
 
@@ -120,8 +112,8 @@ final class NukeGroundArt {
     }
 
     private Color moundRim() {
-        return BeingPainter.mix(BeingPainter.mix(color(EffectLook.NUKE_FIRE_DEEP), color(EffectLook.NUKE_FIRE_HOT), Math.pow(this.growth.heat(), 3)),
-                color(EffectLook.NUKE_MOUND_COOLED), this.growth.cool());
+        return BeingPainter.mix(BeingPainter.mix(BlastPen.color(EffectLook.BLAST_FIRE_DEEP), BlastPen.color(EffectLook.BLAST_FIRE_HOT), Math.pow(this.growth.heat(), 3)),
+                BlastPen.color(EffectLook.BLAST_SPENT), this.growth.cool());
     }
 
     /** The mound behind the stem: a deep red rim, a brighter middle, a hot heart. */
@@ -131,11 +123,11 @@ final class NukeGroundArt {
         double lobe = this.moundLobe();
         double there = this.growth.mounded();
         double heart = wide * 0.34;
-        this.fill(this.heap(wide, lobe, FLAT, 0), this.moundRim(), there);
-        this.fill(this.heap(wide * 0.64, lobe * 0.8, FLAT, 2),
-                BeingPainter.mix(color(EffectLook.NUKE_FIRE), color(EffectLook.NUKE_MOUND_MID_COOLED), cool), there);
-        this.fill(new Ellipse2D.Double(-heart, -heart * 0.6 - lobe * 0.5, heart * 2, heart * 1.2),
-                color(EffectLook.NUKE_FIRE_HOT), 0.95 * (1 - cool) * there);
+        this.pen.fill(this.heap(wide, lobe, FLAT, 0), this.moundRim(), there);
+        this.pen.fill(this.heap(wide * 0.64, lobe * 0.8, FLAT, 2),
+                BeingPainter.mix(BlastPen.color(EffectLook.BLAST_FIRE), BlastPen.color(EffectLook.NUKE_MOUND_MID_COOLED), cool), there);
+        this.pen.fill(new Ellipse2D.Double(-heart, -heart * 0.6 - lobe * 0.5, heart * 2, heart * 1.2),
+                BlastPen.color(EffectLook.BLAST_FIRE_HOT), 0.95 * (1 - cool) * there);
     }
 
     /** The mound's near lobes, over the foot of the stem. */
@@ -149,59 +141,18 @@ final class NukeGroundArt {
             near.append(new Ellipse2D.Double(Math.cos(a) * wide * 0.9 - r * 1.4, Math.sin(a) * wide * 0.46 - r * 0.7, r * 2.8, r * 1.4),
                     false);
         }
-        this.fill(near, BeingPainter.mix(this.moundRim(), color(EffectLook.NUKE_MOUND_FRONT), 0.35 * Math.pow(1 - this.growth.heat(), 2)), this.growth.mounded());
+        this.pen.fill(near, BeingPainter.mix(this.moundRim(), BlastPen.color(EffectLook.NUKE_MOUND_FRONT), 0.35 * Math.pow(1 - this.growth.heat(), 2)), this.growth.mounded());
     }
 
-    /**
-     * A heap {@code radius} wide and {@code flat} times as deep, its edge all lobes about {@code high}, wide ones standing
-     * further out than narrow ones, that swell and sink in turn.
-     */
     private Path2D.Double heap(double radius, double high, double flat, int kind) {
-        double boil = this.growth.rolled() * BOILS + kind;
-        double[] wide = new double[LOBES];
-        double all = 0;
-        for (int i = 0; i < LOBES; i++) {
-            wide[i] = 0.5 + Noise.of(kind, i);
-            all += wide[i];
-        }
-        Path2D.Double p = new Path2D.Double();
-        double from = kind;
-        double[] start = onEdge(radius, high * VALLEY, from, flat);
-        p.moveTo(start[0], start[1]);
-        for (int i = 0; i < LOBES; i++) {
-            double across = wide[i] / all * Math.PI * 2;
-            double swell = high * (0.3 + wide[i] + 0.2 * Math.sin(boil + i * 2.3));
-            double[] out = onEdge(radius, swell, from + across * 0.2, flat);
-            double[] back = onEdge(radius, swell, from + across * 0.8, flat);
-            from += across;
-            double[] valley = onEdge(radius, high * VALLEY, from, flat);
-            p.curveTo(out[0], out[1], back[0], back[1], valley[0], valley[1]);
-        }
-        p.closePath();
-        return p;
-    }
-
-    private static double[] onEdge(double radius, double out, double round, double flat) {
-        double angle = round + SPREAD * 2 * (1 - flat) * Math.sin(2 * round);
-        return new double[] {Math.cos(angle) * (radius + out), Math.sin(angle) * (radius * flat + out * (0.5 + 0.5 * flat))};
+        return BlastShapes.heap(radius, high, flat, LOBES, this.growth.rolled() * BOILS, kind);
     }
 
     private void line(Shape shape, double cells, double least, Color color, double alpha) {
         if (alpha > 0.01) {
-            this.g.setStroke(new BasicStroke((float) Math.max(least / this.g.getTransform().getScaleX(), cells * this.growth.cell())));
-            this.g.setColor(ColorAlpha.faded(color, alpha));
-            this.g.draw(shape);
+            this.pen.g().setStroke(new BasicStroke((float) Math.max(least / this.pen.g().getTransform().getScaleX(), cells * this.growth.cell())));
+            this.pen.g().setColor(ColorAlpha.faded(color, alpha));
+            this.pen.g().draw(shape);
         }
-    }
-
-    private void fill(Shape shape, Color color, double alpha) {
-        if (alpha > 0.01) {
-            this.g.setColor(ColorAlpha.faded(color, alpha));
-            this.g.fill(shape);
-        }
-    }
-
-    private static Color color(EffectLook look) {
-        return EffectLooks.color(look);
     }
 }

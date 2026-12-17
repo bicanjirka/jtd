@@ -256,8 +256,8 @@ record NukeGrowth(double f, double edge, double cell) {
     }
 
     Color wallFront() {
-        return BeingPainter.mix(BeingPainter.mix(color(EffectLook.NUKE_FIRE_CORE), color(EffectLook.NUKE_FIRE_HOT),
-                WALL_FRONT_COOLS.even(this.f)), color(EffectLook.NUKE_FIRE), WALL_FRONT_REDDENS.even(this.f));
+        return BeingPainter.mix(BeingPainter.mix(color(EffectLook.BLAST_FIRE_CORE), color(EffectLook.BLAST_FIRE_HOT),
+                WALL_FRONT_COOLS.even(this.f)), color(EffectLook.BLAST_FIRE), WALL_FRONT_REDDENS.even(this.f));
     }
 
     /** How much wider and brighter the ring at the edge still is than it ends. */
@@ -266,8 +266,8 @@ record NukeGrowth(double f, double edge, double cell) {
     }
 
     Color ring() {
-        return BeingPainter.mix(BeingPainter.mix(Color.WHITE, color(EffectLook.NUKE_FIRE_HOT), this.f / 0.25),
-                color(EffectLook.NUKE_FIRE_DEEP), (this.f - 0.25) / 0.6);
+        return BeingPainter.mix(BeingPainter.mix(Color.WHITE, color(EffectLook.BLAST_FIRE_HOT), this.f / 0.25),
+                color(EffectLook.BLAST_FIRE_DEEP), (this.f - 0.25) / 0.6);
     }
 
     Color burntGround() {
@@ -280,7 +280,7 @@ record NukeGrowth(double f, double edge, double cell) {
     }
 
     Color coal() {
-        return BeingPainter.mix(color(EffectLook.NUKE_FIRE), color(EffectLook.NUKE_FIRE_DEEP), COALS_REDDEN.even(this.f));
+        return BeingPainter.mix(color(EffectLook.BLAST_FIRE), color(EffectLook.BLAST_FIRE_DEEP), COALS_REDDEN.even(this.f));
     }
 
     /** How far a coal has died; {@code late}, from 0 to 1, sets when it begins to. */
@@ -290,7 +290,7 @@ record NukeGrowth(double f, double edge, double cell) {
 
     /** The white heat of the ball, yellowing as it ends. */
     Color flash() {
-        return BeingPainter.mix(Color.WHITE, color(EffectLook.NUKE_FIRE_CORE), BALL_SHRINKS.gone(this.f));
+        return BeingPainter.mix(Color.WHITE, color(EffectLook.BLAST_FIRE_CORE), BALL_SHRINKS.gone(this.f));
     }
 
     /**
@@ -298,28 +298,28 @@ record NukeGrowth(double f, double edge, double cell) {
      * at the end. {@code fresh}, from 0 to 1, is how lately it came out of the fire's heart: the freshest cools last.
      */
     Color tone(double height, double fresh) {
-        Color deep = color(EffectLook.NUKE_FIRE_DEEP);
-        Color mid = color(EffectLook.NUKE_FIRE);
+        Color deep = color(EffectLook.BLAST_FIRE_DEEP);
+        Color mid = color(EffectLook.BLAST_FIRE);
         Color fire = height < 0.4 ? BeingPainter.mix(deep, mid, height / 0.4)
-                : BeingPainter.mix(mid, color(EffectLook.NUKE_FIRE_HOT), (height - 0.4) / 0.5);
-        Color dull = BeingPainter.mix(color(EffectLook.NUKE_COOLED_FOOT), color(EffectLook.NUKE_COOLED_CROWN), height);
-        Color smoke = BeingPainter.mix(color(EffectLook.NUKE_MOUND_COOLED), color(EffectLook.NUKE_COOLED_FOOT), height);
+                : BeingPainter.mix(mid, color(EffectLook.BLAST_FIRE_HOT), (height - 0.4) / 0.5);
+        Color dull = BeingPainter.mix(color(EffectLook.BLAST_COOLED), color(EffectLook.NUKE_COOLED_CROWN), height);
+        Color smoke = BeingPainter.mix(color(EffectLook.BLAST_SPENT), color(EffectLook.BLAST_COOLED), height);
         double cooled = Easing.clamp01(this.cool() * (1.35 - 0.6 * fresh));
-        Color burning = BeingPainter.mix(BeingPainter.mix(fire, color(EffectLook.NUKE_FIRE_CORE), this.heat() * 0.85), dull, cooled);
+        Color burning = BeingPainter.mix(BeingPainter.mix(fire, color(EffectLook.BLAST_FIRE_CORE), this.heat() * 0.85), dull, cooled);
         return this.blanked(BeingPainter.mix(burning, smoke, this.dark()));
     }
 
     /** The light on top of what is {@code body} and stands at {@code height}: the first to go as the cloud dies. */
     Color light(Color body, double height) {
         double gone = LIGHT_GOES.gone(this.f);
-        Color light = BeingPainter.mix(color(EffectLook.NUKE_FIRE_HOT), color(EffectLook.NUKE_FIRE_CORE), (height - 0.5) / 0.25);
+        Color light = BeingPainter.mix(color(EffectLook.BLAST_FIRE_HOT), color(EffectLook.BLAST_FIRE_CORE), (height - 0.5) / 0.25);
         Color lit = BeingPainter.mix(body, light, (0.6 - 0.25 * this.cool()) * (1 - gone));
         return this.blanked(BeingPainter.mix(lit, color(EffectLook.NUKE_COOLED_CROWN), 0.3 * gone));
     }
 
     /** The shadowed underside of what is {@code body}: deep red, or still fire while the blast is white. */
     Color shade(Color body) {
-        return this.blanked(BeingPainter.mix(body, BeingPainter.mix(color(EffectLook.NUKE_UNDERSIDE), color(EffectLook.NUKE_FIRE),
+        return this.blanked(BeingPainter.mix(body, BeingPainter.mix(color(EffectLook.NUKE_UNDERSIDE), color(EffectLook.BLAST_FIRE),
                 this.heat() * 1.5), 0.45 + 0.2 * this.heat()));
     }
 
@@ -329,27 +329,5 @@ record NukeGrowth(double f, double edge, double cell) {
 
     private static Color color(EffectLook look) {
         return EffectLooks.color(look);
-    }
-
-    /** A stretch of the blast's life, as shares of it, in which something comes or goes. */
-    private record Beat(double from, double to) {
-
-        /** How much of it has gone, starting and ending slowly. */
-        double gone(double f) {
-            return Easing.inOut(this.from, this.to, f);
-        }
-
-        double left(double f) {
-            return 1 - this.gone(f);
-        }
-
-        /** How much of it has gone, for what is thrown: fast first. */
-        double thrown(double f) {
-            return Easing.out((f - this.from) / (this.to - this.from));
-        }
-
-        double even(double f) {
-            return Easing.clamp01((f - this.from) / (this.to - this.from));
-        }
     }
 }

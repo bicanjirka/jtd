@@ -11,15 +11,12 @@ import td.ui.paint.MomentLength;
 import td.ui.render.BlastDraw;
 import td.ui.render.BlastGroundDraw;
 import td.ui.render.BlastLook;
-import td.ui.render.EffectLook;
 import td.ui.render.FootDustDraw;
 import td.ui.render.MuzzleBlastDraw;
 import td.ui.render.PumpSteamDraw;
-import td.ui.render.RingDraw;
 import td.ui.render.ShellCarryDraw;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerPose;
-import td.ui.render.TracerDraw;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 import td.world.GameWorld;
@@ -35,19 +32,15 @@ import java.util.OptionalInt;
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class MortarEffectFrameBuilder {
 
-    private static final float BLAST_CORE_RING_ALPHA = 0.7f;
-    private static final float BLAST_EDGE_RING_ALPHA = 0.3f;
-    /** A Heavy's fragments: how many fly out, how long each streak is as a share of the edge, and how thick. */
-    private static final int BLAST_FRAGMENTS = 8;
-    private static final float FRAGMENT_SHARE = 0.25f;
-    private static final float FRAGMENT_STROKE_CELLS = 0.05f;
     /**
-     * How long each blast is drawn, in ticks: a Normal's burst or a flare's flash, a Heavy's brief fireball, a payload's burst,
-     * a nuke's mushroom cloud for as long as its mark stays.
+     * How long each blast is drawn, in ticks: a Normal's burst or a flare's flash, quickly gone; a Heavy's fireball; a
+     * concussion's one hard wave; a payload's burst, settling into the ground it leaves; a nuke's mushroom cloud for as long
+     * as its mark stays.
      */
-    private static final int FLASH_BLAST_TICKS = MomentLength.QUICK.ticks();
-    private static final int HEAVY_BLAST_TICKS = MomentLength.SHORT.ticks();
-    private static final int PAYLOAD_BLAST_TICKS = MomentLength.LONG.ticks();
+    private static final int NORMAL_BLAST_TICKS = MomentLength.SHORT.ticks();
+    private static final int HEAVY_BLAST_TICKS = MomentLength.LONG.ticks();
+    private static final int CONCUSSION_BLAST_TICKS = MomentLength.BEAT.ticks();
+    private static final int PAYLOAD_BLAST_TICKS = MomentLength.SLOW.ticks();
     private static final int NUKE_BLAST_TICKS = MomentLength.LINGER.ticks();
     /** The dust at a Strider's feet from the slam, and a puff of steam off its pump, in ticks. */
     private static final int FOOT_DUST_TICKS = MomentLength.BLINK.ticks();
@@ -59,7 +52,7 @@ final class MortarEffectFrameBuilder {
      * hotter its rim flashes at most (white, never the blue past it: a Napalm is fire, not a soul's), and how strong a
      * flash still licks flames round it.
      */
-    private static final float NAPALM_FLASH_SHARE = 0.45f;
+    private static final float NAPALM_FLASH_SHARE = 0.3f;
     private static final float NAPALM_SETTLED_HEAT = 0.1f;
     private static final float NAPALM_FLASH_HEAT = 2f / 3f - NAPALM_SETTLED_HEAT;
     private static final float NAPALM_LICKING_FLASH = 0.3f;
@@ -179,29 +172,21 @@ final class MortarEffectFrameBuilder {
 
     private static int blastTicks(BlastLook look) {
         return switch (look) {
-            case NORMAL -> FLASH_BLAST_TICKS;
-            case HEAVY, SHRAPNEL, CONCUSSION -> HEAVY_BLAST_TICKS;
+            case NORMAL -> NORMAL_BLAST_TICKS;
+            case HEAVY, SHRAPNEL -> HEAVY_BLAST_TICKS;
+            case CONCUSSION -> CONCUSSION_BLAST_TICKS;
             case NAPALM, TAR, CRYO -> PAYLOAD_BLAST_TICKS;
             case NUKE -> NUKE_BLAST_TICKS;
         };
     }
 
-    /**
-     * A shell's own detonation; a Normal's keeps the rings of its reach round it, and a Heavy with shrapnel throws
-     * fragments out over it.
-     */
+    /** A shell's own detonation: what it lays on the ground and what it throws up. */
     private void detonation(BlastMark mark, BlastLook look, float progress) {
         int seed = mark.startedAtTick() * 31 + (int) mark.at().x() * 7 + (int) mark.at().y() * 13;
-        if (look == BlastLook.NORMAL) {
-            this.blastRings(mark, progress);
-        }
         BlastDraw blast = new BlastDraw(look, (float) mark.at().x(), (float) mark.at().y(), mark.core(), mark.edge(),
                 progress, this.scale, seed);
         this.frame.addAt(new BlastGroundDraw(blast), blast.y());
         this.frame.addAt(blast, blast.y());
-        if (look == BlastLook.SHRAPNEL) {
-            this.fragments(mark, progress * blastTicks(look) / FLASH_BLAST_TICKS);
-        }
     }
 
     /**
@@ -230,34 +215,5 @@ final class MortarEffectFrameBuilder {
     /** The Nukes showing this frame. */
     List<NukeFlash> nukeFlashes() {
         return this.flashes;
-    }
-
-    /** A white ring round a blast's full-damage core, a fainter one round its edge. */
-    private void blastRings(BlastMark mark, float progress) {
-        float fade = 1f - progress;
-        float x = (float) mark.at().x();
-        float y = (float) mark.at().y();
-        this.frame.add(new RingDraw(EffectLook.BLAST_RING, x, y, mark.core(), fade * BLAST_CORE_RING_ALPHA));
-        if (mark.edge() > mark.core()) {
-            this.frame.add(new RingDraw(EffectLook.BLAST_RING, x, y, mark.edge(), fade * BLAST_EDGE_RING_ALPHA));
-        }
-    }
-
-    /** The fragments a Heavy with shrapnel throws out over its blast, {@code progress} through their flight. */
-    private void fragments(BlastMark mark, float progress) {
-        if (progress < 1f) {
-            float fade = 1f - progress;
-            float x = (float) mark.at().x();
-            float y = (float) mark.at().y();
-            float head = mark.edge() * progress;
-            float tail = Math.max(0f, head - mark.edge() * FRAGMENT_SHARE);
-            for (int i = 0; i < BLAST_FRAGMENTS; i++) {
-                double angle = i * 2 * Math.PI / BLAST_FRAGMENTS + mark.startedAtTick();
-                float cos = (float) Math.cos(angle);
-                float sin = (float) Math.sin(angle);
-                this.frame.add(new TracerDraw(EffectLook.CANNONBALL, EffectLook.HEAVY, x + cos * tail,
-                        y + sin * tail, x + cos * head, y + sin * head, this.scale * FRAGMENT_STROKE_CELLS, fade));
-            }
-        }
     }
 }

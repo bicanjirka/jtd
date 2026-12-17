@@ -7,14 +7,12 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
-import java.awt.MultipleGradientPaint;
 import java.awt.RadialGradientPaint;
 import java.awt.geom.Ellipse2D;
 
 /**
- * What lies flat on the ground, the board's plane, never tilted: a ring (a hairline over a faint halo of its colour), a
- * field (fainter in its middle, stronger toward its soft edge, a hairline round it) and a scorch (darkest in its
- * middle, soft at its edge). Each is a kept picture per colour, radius step and zoom; how strong it shows is the
+ * What lies flat on the ground, the board's plane, never tilted: a ring (a hairline over a faint halo of its colour)
+ * and a scorch (darkest in its middle, soft at its edge). Each is a kept picture per colour, radius step and zoom; how strong it shows is the
  * composite's, never part of the picture, so a mark that fades walks no new pictures.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
@@ -33,18 +31,12 @@ public final class GroundMarks {
     /** Room round a mark's radius for its halo at any zoom, in cells. */
     private static final float HALO_PAD = 0.1f;
     private static final float HAIRLINE_ALPHA = 0.85f;
-    private static final float FIELD_RIM = 0.96f;
-    private static final float FIELD_RIM_ALPHA = 0.7f;
-    private static final float FIELD_RIM_PALE = 0.25f;
-    private static final float[] FIELD_STOPS = {0f, 0.7f, 0.93f, 1f};
-    private static final float[] FIELD_ALPHAS = {0.3f, 0.55f, 0.8f, 0f};
     private static final float[] SCORCH_STOPS = {0f, 0.55f, 1f};
     private static final float[] SCORCH_ALPHAS = {1f, 0.7f, 0f};
 
     private enum Kind {
         RING,
         REACH,
-        FIELD,
         SCORCH
     }
 
@@ -85,11 +77,6 @@ public final class GroundMarks {
                 });
     }
 
-    /** A field of {@code color} {@code radiusCells} round {@code x, y}: faint in its middle, a hairline at its edge. */
-    public static void field(Graphics2D g2, float x, float y, float radiusCells, int scale, Color color, float alpha) {
-        place(g2, Kind.FIELD, x, y, radiusCells, scale, color, alpha);
-    }
-
     /** A scorch of {@code color} {@code radiusCells} round {@code x, y}: darkest in its middle, soft at its edge. */
     public static void scorch(Graphics2D g2, float x, float y, float radiusCells, int scale, Color color, float alpha) {
         place(g2, Kind.SCORCH, x, y, radiusCells, scale, color, alpha);
@@ -115,12 +102,6 @@ public final class GroundMarks {
     private static void draw(Graphics2D g, Kind kind, float radius, int scale, Color color) {
         switch (kind) {
             case RING, REACH -> hairline(g, radius, scale, color, 1f);
-            case FIELD -> {
-                g.setPaint(new RadialGradientPaint(0f, 0f, radius, FIELD_STOPS, tones(color, FIELD_ALPHAS),
-                        MultipleGradientPaint.CycleMethod.NO_CYCLE));
-                g.fill(disc(radius));
-                hairline(g, radius * FIELD_RIM, scale, Tones.toward(color, Color.WHITE, FIELD_RIM_PALE), FIELD_RIM_ALPHA);
-            }
             case SCORCH -> {
                 g.setPaint(new RadialGradientPaint(0f, 0f, radius, SCORCH_STOPS, tones(color, SCORCH_ALPHAS)));
                 g.fill(disc(radius));
