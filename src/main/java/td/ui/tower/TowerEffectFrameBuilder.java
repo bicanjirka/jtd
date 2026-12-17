@@ -16,7 +16,6 @@ import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.TowerGaugeDraw;
-import td.ui.render.ZonePatchDraw;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
@@ -133,13 +132,13 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     /**
-     * The enemies set burning this frame: in a stream, in a blast, or standing on burning ground in {@code zones}. Read
+     * The enemies set burning this frame: in a stream, in a blast, or standing on burning ground. Read
      * once every tower is added, before the enemies are visited.
      */
-    public EnemyFrameBuilder.HeatSources heat(List<ZonePatchDraw> zones) {
+    public EnemyFrameBuilder.HeatSources heat() {
         this.scorcher.feed();
         for (EnemyMob enemy : this.world.enemies().getEnemies()) {
-            if (ZoneFrameBuilder.burningAt(zones, (float) enemy.getX(), (float) enemy.getY())) {
+            if (ZoneFrameBuilder.burningAt(this.world.zones(), enemy.getX(), enemy.getY())) {
                 this.heat.onBurningGround(enemy);
             }
         }

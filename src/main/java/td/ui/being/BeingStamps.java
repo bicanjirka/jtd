@@ -130,7 +130,6 @@ public final class BeingStamps {
         switch (motif) {
             case PUFF -> puff(parts, pose % 2 == 0 ? 1 : -1, color);
             case TONGUE -> tongue(parts, 0, 0, 1, 0.32, lean, deeper, color, BeingPainter.mix(color, Color.WHITE, 0.75));
-            case FIRE -> fire(parts, lean / 2, pose, deeper, color);
             case FLASH -> {
                 parts.add(ball(0, 0, 0, 0.4, BeingPainter.mix(color, Color.WHITE, 0.7), BeingPart.Material.LAMP));
                 parts.add(new BeingPart.Halo(at(0, 0, 0), 1.6, color, 0.8));
@@ -167,19 +166,6 @@ public final class BeingStamps {
         parts.add(flow(x, y, r * 0.4, r, x + reach, y, h, r * 0.06, outer));
         parts.add(flow(x + reach * 0.08, y + TONGUE_LAYER, r * 0.35, r * 0.66, x + reach * 0.72, y + TONGUE_LAYER, h * 0.72, r * 0.05, mid));
         parts.add(flow(x + reach * 0.1, y + TONGUE_LAYER * 2, r * 0.3, r * 0.36, x + reach * 0.42, y + TONGUE_LAYER * 2, h * 0.42, r * 0.05, core));
-    }
-
-    /** A few tongues of different heights round a hot core, flickered by {@code pose}, and a soft halo. */
-    private static void fire(List<BeingPart> parts, double wind, int pose, Color outer, Color mid) {
-        double[][] tongues = {{0, 0, 1}, {-0.38, 0.05, 0.62}, {0.36, 0.04, 0.7}, {-0.12, 0.1, 0.5}};
-        Color core = BeingPainter.mix(mid, Color.WHITE, 0.75);
-        for (int i = 0; i < tongues.length; i++) {
-            double sway = 0.12 * Math.sin(pose * 5 + i * 1.7);
-            double h = tongues[i][2] * (0.9 + 0.1 * Math.sin(pose * 7 + i));
-            tongue(parts, tongues[i][0] * 0.42, tongues[i][1], h, 0.22 * (0.7 + 0.3 * tongues[i][2]), wind + sway, outer, mid,
-                    core);
-        }
-        parts.add(new BeingPart.Halo(at(0, 0, 0.35), 0.9, mid, 0.35));
     }
 
     /**

@@ -25,12 +25,12 @@ class ZoneFrameBuilderTest {
 
     @Test
     void aZoneIsADiscInItsKindsPatchAtItsPlaceAndRadius() {
-        this.addZone(ZoneKind.TAR, 40, 60, 30, 100);
+        this.addZone(ZoneKind.HASTE_GROUND, 40, 60, 30, 100);
         this.world.zones().doTick(1);
 
         List<ZonePatchDraw> patches = ZoneFrameBuilder.build(this.world.zones(), List.of(), 2.0);
 
-        assertThat(patches).extracting(ZonePatchDraw::look).containsExactly(ZoneLook.TAR);
+        assertThat(patches).extracting(ZonePatchDraw::look).containsExactly(ZoneLook.HASTE);
         ZoneDraw disc = patches.getFirst().discs().getFirst();
         assertThat(disc.centerX()).isEqualTo(40f);
         assertThat(disc.centerY()).isEqualTo(60f);
@@ -43,7 +43,7 @@ class ZoneFrameBuilderTest {
     void aZoneIsDrawnAtItsWholeReachForAsLongAsItWorks() {
         int[] lifetimes = {7, 13, 100, 333};
         for (int i = 0; i < lifetimes.length; i++) {
-            this.addZone(ZoneKind.FROST_GROUND, 100 * i, 0, 20 + i, lifetimes[i]);
+            this.addZone(ZoneKind.HEALING_GROUND, 100 * i, 0, 20 + i, lifetimes[i]);
         }
 
         for (int tick = 1; tick <= 333; tick++) {
@@ -59,10 +59,10 @@ class ZoneFrameBuilderTest {
 
     @Test
     void touchingDiscsAreOneCluster() {
-        this.addZone(ZoneKind.TAR, 0, 0, 10, 100);
-        this.addZone(ZoneKind.TAR, 20, 0, 10, 100);
-        this.addZone(ZoneKind.TAR, 38, 0, 10, 100);
-        this.addZone(ZoneKind.TAR, 200, 0, 10, 100);
+        this.addZone(ZoneKind.HASTE_GROUND, 0, 0, 10, 100);
+        this.addZone(ZoneKind.HASTE_GROUND, 20, 0, 10, 100);
+        this.addZone(ZoneKind.HASTE_GROUND, 38, 0, 10, 100);
+        this.addZone(ZoneKind.HASTE_GROUND, 200, 0, 10, 100);
         this.world.zones().doTick(1);
 
         List<ZonePatchDraw> patches = ZoneFrameBuilder.build(this.world.zones(), List.of(), 2.0);

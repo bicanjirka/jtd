@@ -2,7 +2,9 @@ package td.ui.tower;
 
 import td.ui.paint.Noise;
 import td.ui.render.EffectLook;
+import td.ui.render.FlatPiece;
 import td.ui.render.StandingMotif;
+import td.ui.render.StandingPiece;
 import td.ui.render.ZoneDraw;
 import td.ui.render.ZoneLook;
 import td.ui.render.ZonePatchDraw;
@@ -14,6 +16,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * What stands on the discs of a zone patch, placed where it stands this frame: a few pieces scattered over each disc,
@@ -31,6 +34,10 @@ final class ZonePieces {
     private static final double TURN = 2.4;
     /** How far a piece's size wanders round its row's, either way. */
     private static final float SIZE_SPREAD = 0.2f;
+    /** How far a flat piece strays off its place in the turn, and its size beside its row's, the first one's and the last one's. */
+    private static final double FLAT_STRAYS = 0.5;
+    private static final float FIRST_FLAT = 1.25f;
+    private static final float LAST_FLAT = 0.55f;
     /** How far a wind streak runs across, and how far a drawn-in mote starts and ends, in shares of the radius. */
     private static final float RUN_SHARE = 0.8f;
     private static final float INWARD_FROM = 0.95f;
@@ -40,7 +47,7 @@ final class ZonePieces {
     private static final int KIND_SEED = 31;
 
     private static final Map<ZoneLook, Row> ROWS = checkedComplete(rows());
-    private static final Map<ZoneLook, Map<StandingMotif, Piece>> BY_MOTIF = byMotif();
+    private static final Map<ZoneLook, Map<StandingMotif, Stamp>> STAMPS = stamps();
 
     private ZonePieces() {
     }
@@ -48,10 +55,6 @@ final class ZonePieces {
     /** How a piece moves, read from its phase when it is painted; where a moving piece stands is already its place. */
     enum Motion {
         STILL,
-        /** It flickers through its poses. */
-        FLICKER,
-        /** It swells, then pops. */
-        SWELL,
         /** It rises off the ground and fades. */
         RISE,
         /** It brightens and dims. */
@@ -64,26 +67,37 @@ final class ZonePieces {
         PULSE
     }
 
-    /**
-     * One kind of piece: its motif in step {@code toneStep} of {@code tone}'s ramp, {@code sizeCells} as the motif
-     * measures it, how it moves, and how strongly it shows at its fullest.
-     */
-    record Piece(StandingMotif motif, EffectLook tone, int toneStep, float sizeCells, Moving moving, float strength) {
+    /** One kind of piece standing on a look's ground. */
+    sealed interface Piece permits Stamp, Flat {
 
-        private static Piece of(StandingMotif motif, EffectLook tone, float sizeCells, Moving moving) {
-            return new Piece(motif, tone, 0, sizeCells, moving, 1f);
+        /** Its size in cells, as its motif or flat piece measures it. */
+        float sizeCells();
+
+        /** How it goes and how often, and how high it stands or rises. */
+        Moving moving();
+
+        /** What it is drawn as. */
+        StandingPiece drawn();
+    }
+
+    /** A motif in {@code tone}, how it moves, and how strongly it shows at its fullest. */
+    record Stamp(StandingMotif drawn, EffectLook tone, float sizeCells, Moving moving, float strength) implements Piece {
+
+        private static Stamp of(StandingMotif motif, EffectLook tone, float sizeCells, Moving moving) {
+            return new Stamp(motif, tone, sizeCells, moving, 1f);
         }
 
-        private Piece faint(float share) {
-            return new Piece(this.motif, this.tone, this.toneStep, this.sizeCells, this.moving, share);
+        private Stamp faint(float share) {
+            return new Stamp(this.drawn, this.tone, this.sizeCells, this.moving, share);
         }
+    }
 
-        private Piece deeper(int steps) {
-            return new Piece(this.motif, this.tone, this.toneStep + steps, this.sizeCells, this.moving, this.strength);
-        }
+    /** A flat piece, whose own picture moves as it goes round {@code cyclesPerSecond} times a second where it stands. */
+    record Flat(FlatPiece drawn, float sizeCells, float cyclesPerSecond) implements Piece {
 
-        Motion motion() {
-            return this.moving.motion();
+        @Override
+        public Moving moving() {
+            return new Moving(Motion.STILL, this.cyclesPerSecond, 0f);
         }
     }
 
@@ -126,7 +140,7 @@ final class ZonePieces {
         for (int i = 0; i < discs.size(); i++) {
             ZoneDraw disc = discs.get(i);
             for (Piece piece : row.centre()) {
-                standing.add(new ZoneStandingDraw(patch.look(), piece.motif(), disc.centerX(), disc.centerY(),
+                standing.add(new ZoneStandingDraw(patch.look(), piece.drawn(), disc.centerX(), disc.centerY(),
                         piece.sizeCells(), 0, disc.fade(), phaseOf(piece, disc, 0)));
             }
             for (int kind = 0; kind < row.scattered().size(); kind++) {
@@ -142,25 +156,30 @@ final class ZonePieces {
         return Math.clamp((int) (Math.PI * cells * cells / SQUARE_CELLS_A_PIECE), FEWEST, MOST);
     }
 
-    /** The piece of {@code look} drawn as {@code motif}. */
-    static Piece pieceOf(ZoneLook look, StandingMotif motif) {
-        Piece piece = BY_MOTIF.get(look).get(motif);
-        if (piece == null) {
+    /** The stamp of {@code look} drawn as {@code motif}. */
+    static Stamp stampOf(ZoneLook look, StandingMotif motif) {
+        Stamp stamp = STAMPS.get(look).get(motif);
+        if (stamp == null) {
             throw new IllegalArgumentException("No " + motif + " stands on " + look);
         }
-        return piece;
+        return stamp;
     }
 
-    /** Each look's pieces by motif: no two pieces of a look share one, so a draw's motif names its piece. */
-    private static Map<ZoneLook, Map<StandingMotif, Piece>> byMotif() {
-        Map<ZoneLook, Map<StandingMotif, Piece>> byMotif = new EnumMap<>(ZoneLook.class);
+    /** Each look's stamps by motif: no two of a look share one, so a draw's motif names its stamp. */
+    private static Map<ZoneLook, Map<StandingMotif, Stamp>> stamps() {
+        Map<ZoneLook, Map<StandingMotif, Stamp>> byLook = new EnumMap<>(ZoneLook.class);
         ROWS.forEach((look, row) -> {
-            Map<StandingMotif, Piece> pieces = new EnumMap<>(StandingMotif.class);
-            row.scattered().forEach(scattered -> pieces.put(scattered.piece().motif(), scattered.piece()));
-            row.centre().forEach(piece -> pieces.put(piece.motif(), piece));
-            byMotif.put(look, pieces);
+            Map<StandingMotif, Stamp> stamps = new EnumMap<>(StandingMotif.class);
+            Stream.concat(row.scattered().stream().map(Scattered::piece), row.centre().stream()).forEach(piece -> {
+                switch (piece) {
+                    case Stamp stamp -> stamps.put(stamp.drawn(), stamp);
+                    case Flat _ -> {
+                    }
+                }
+            });
+            byLook.put(look, stamps);
         });
-        return byMotif;
+        return byLook;
     }
 
     /** Scatters a look's {@code kind}-th scattered piece over disc {@code index}, each kind in places of its own. */
@@ -170,17 +189,22 @@ final class ZonePieces {
         ZoneDraw disc = discs.get(index);
         int count = Math.min(scattered.most(), capOf(disc, scale));
         int seed = seedOf(disc) + kind * KIND_SEED;
+        boolean flat = switch (piece) {
+            case Flat _ -> true;
+            case Stamp _ -> false;
+        };
         for (int k = 0; k < count; k++) {
             float phase = phaseOf(piece, disc, k);
             double x;
             double y;
-            if (piece.motion() == Motion.RUN) {
+            if (piece.moving().motion() == Motion.RUN) {
                 x = disc.centerX() + (phase - 0.5f) * RUN_SHARE * disc.radius();
                 y = disc.centerY() + (2 * (k + 0.5) / count - 1) * scattered.spread() * disc.radius();
             } else {
-                double angle = k * TURN + Noise.of(seed, k) * Math.TAU;
+                double angle = k * TURN + (flat ? Noise.of(seed, 0) * Math.TAU + FLAT_STRAYS * (Noise.of(seed, k) * 2 - 1)
+                        : Noise.of(seed, k) * Math.TAU);
                 double out = disc.radius() * scattered.spread() * Math.sqrt((k + 0.5) / count);
-                if (piece.motion() == Motion.INWARD) {
+                if (piece.moving().motion() == Motion.INWARD) {
                     out = disc.radius() * scattered.spread() * (INWARD_FROM - (INWARD_FROM - INWARD_TO) * phase);
                     angle += phase * INWARD_TURN;
                 }
@@ -189,7 +213,10 @@ final class ZonePieces {
             }
             if (!coveredEarlier(discs, index, x, y)) {
                 float size = piece.sizeCells() * (1f + SIZE_SPREAD * (2f * (float) Noise.of(seed, k + MOST) - 1f));
-                standing.add(new ZoneStandingDraw(look, piece.motif(), (float) x, (float) y, size, k, disc.fade(), phase));
+                if (flat) {
+                    size *= FIRST_FLAT - (FIRST_FLAT - LAST_FLAT) * k / (count - 1);
+                }
+                standing.add(new ZoneStandingDraw(look, piece.drawn(), (float) x, (float) y, size, k, disc.fade(), phase));
             }
         }
     }
@@ -227,47 +254,42 @@ final class ZonePieces {
 
     private static Map<ZoneLook, Row> rows() {
         Map<ZoneLook, Row> rows = new EnumMap<>(ZoneLook.class);
-        rows.put(ZoneLook.BURNING, Row.scattered(
-                Piece.of(StandingMotif.FIRE, EffectLook.NAPALM, 0.5f, new Moving(Motion.FLICKER, 1.3f, 0f)), 0.72f, MOST));
-        rows.put(ZoneLook.TAR, Row.scattered(
-                Piece.of(StandingMotif.CHIP, EffectLook.TAR, 0.15f, new Moving(Motion.SWELL, 0.4f, 0f)), 0.55f, 1));
-        rows.put(ZoneLook.FROST, new Row(List.of(
-                new Scattered(Piece.of(StandingMotif.SHARD, EffectLook.FROST, 0.38f, Moving.still()).deeper(7), 0.62f, 5),
-                new Scattered(Piece.of(StandingMotif.PUFF, EffectLook.FROST, 0.13f, new Moving(Motion.PULSE, 0.12f, 0f))
-                        .faint(0.6f), 0.5f, 2)), List.of()));
+        rows.put(ZoneLook.BURNING, Row.scattered(new Flat(FlatPiece.FLAME, 0.5f, 0.13f), 0.68f, MOST));
+        rows.put(ZoneLook.TAR, Row.scattered(new Flat(FlatPiece.BUBBLE, 0.14f, 0.35f), 0.6f, 2));
+        rows.put(ZoneLook.FROST, Row.scattered(new Flat(FlatPiece.CRYSTAL, 0.5f, 0.2f), 0.68f, 5));
         rows.put(ZoneLook.FALLOUT, Row.scattered(
-                Piece.of(StandingMotif.BEAD, EffectLook.FALLOUT_MOTE, 0.04f, new Moving(Motion.RISE, 0.25f, 0.7f)), 0.8f, MOST));
+                Stamp.of(StandingMotif.BEAD, EffectLook.FALLOUT_MOTE, 0.04f, new Moving(Motion.RISE, 0.25f, 0.7f)), 0.8f, MOST));
         rows.put(ZoneLook.FLARE, new Row(
                 List.of(new Scattered(
-                        Piece.of(StandingMotif.BEAD, EffectLook.FLARE, 0.03f, new Moving(Motion.TWINKLE, 0.5f, 0.3f)), 0.7f, 3)),
-                List.of(Piece.of(StandingMotif.FLASH, EffectLook.FLARE, 0.16f, new Moving(Motion.PULSE, 0.4f, 0.25f)))));
+                        Stamp.of(StandingMotif.BEAD, EffectLook.FLARE, 0.03f, new Moving(Motion.TWINKLE, 0.5f, 0.3f)), 0.7f, 3)),
+                List.of(Stamp.of(StandingMotif.FLASH, EffectLook.FLARE, 0.16f, new Moving(Motion.PULSE, 0.4f, 0.25f)))));
         rows.put(ZoneLook.HEALING, Row.scattered(
-                Piece.of(StandingMotif.TONGUE, EffectLook.HEALING_LIGHT, 0.34f, new Moving(Motion.RISE, 0.35f, 0.45f)), 0.7f, 6));
+                Stamp.of(StandingMotif.TONGUE, EffectLook.HEALING_LIGHT, 0.34f, new Moving(Motion.RISE, 0.35f, 0.45f)), 0.7f, 6));
         rows.put(ZoneLook.HARDENING, new Row(List.of(
-                new Scattered(Piece.of(StandingMotif.TONGUE, EffectLook.HEALING_LIGHT, 0.3f, new Moving(Motion.RISE, 0.3f, 0.45f)),
+                new Scattered(Stamp.of(StandingMotif.TONGUE, EffectLook.HEALING_LIGHT, 0.3f, new Moving(Motion.RISE, 0.3f, 0.45f)),
                         0.7f, 4),
-                new Scattered(Piece.of(StandingMotif.CHIP, EffectLook.STONE, 0.08f, Moving.still()), 0.6f, 3)), List.of()));
+                new Scattered(Stamp.of(StandingMotif.CHIP, EffectLook.STONE, 0.08f, Moving.still()), 0.6f, 3)), List.of()));
         rows.put(ZoneLook.RAIN, Row.scattered(
-                Piece.of(StandingMotif.BEAD, EffectLook.WARD_RUNE, 0.03f, new Moving(Motion.TWINKLE, 0.7f, 0.5f)), 0.8f, MOST));
+                Stamp.of(StandingMotif.BEAD, EffectLook.WARD_RUNE, 0.03f, new Moving(Motion.TWINKLE, 0.7f, 0.5f)), 0.8f, MOST));
         rows.put(ZoneLook.HASTE, Row.scattered(
-                Piece.of(StandingMotif.SLIVER, EffectLook.HASTE_WIND, 0.55f, new Moving(Motion.RUN, 0.8f, 0f)).faint(0.7f),
+                Stamp.of(StandingMotif.SLIVER, EffectLook.HASTE_WIND, 0.55f, new Moving(Motion.RUN, 0.8f, 0f)).faint(0.7f),
                 0.64f, 4));
         rows.put(ZoneLook.WARD, Row.centred(
-                Piece.of(StandingMotif.CHIP, EffectLook.RUNE_STONE, 0.17f, Moving.still()),
-                Piece.of(StandingMotif.BEAD, EffectLook.WARD_RUNE, 0.05f, new Moving(Motion.PULSE, 0.25f, 0.2f))));
+                Stamp.of(StandingMotif.CHIP, EffectLook.RUNE_STONE, 0.17f, Moving.still()),
+                Stamp.of(StandingMotif.BEAD, EffectLook.WARD_RUNE, 0.05f, new Moving(Motion.PULSE, 0.25f, 0.2f))));
         rows.put(ZoneLook.PARCEL, Row.centred(
-                Piece.of(StandingMotif.CHIP, EffectLook.STONE, 0.15f, Moving.still()),
-                Piece.of(StandingMotif.BEAD, EffectLook.HASTE_WIND, 0.05f, new Moving(Motion.PULSE, 0.35f, 0.2f))));
+                Stamp.of(StandingMotif.CHIP, EffectLook.STONE, 0.15f, Moving.still()),
+                Stamp.of(StandingMotif.BEAD, EffectLook.HASTE_WIND, 0.05f, new Moving(Motion.PULSE, 0.35f, 0.2f))));
         rows.put(ZoneLook.BLINDING, Row.scattered(
-                Piece.of(StandingMotif.FLASH, EffectLook.BLINDING_GLINT, 0.13f, new Moving(Motion.TWINKLE, 0.35f, 0.25f)), 0.78f, 4));
+                Stamp.of(StandingMotif.FLASH, EffectLook.BLINDING_GLINT, 0.13f, new Moving(Motion.TWINKLE, 0.35f, 0.25f)), 0.78f, 4));
         rows.put(ZoneLook.JAMMING, Row.scattered(
-                Piece.of(StandingMotif.SHARD, EffectLook.BLINDING_GLINT, 0.2f, new Moving(Motion.PULSE, 0.3f, 0.2f)),
+                Stamp.of(StandingMotif.SHARD, EffectLook.BLINDING_GLINT, 0.2f, new Moving(Motion.PULSE, 0.3f, 0.2f)),
                 0.72f, 3));
         rows.put(ZoneLook.FIELD, Row.none());
         rows.put(ZoneLook.FIELD_BURDEN, Row.scattered(
-                Piece.of(StandingMotif.CHIP, EffectLook.STONE, 0.07f, Moving.still()), 0.6f, 3));
+                Stamp.of(StandingMotif.CHIP, EffectLook.STONE, 0.07f, Moving.still()), 0.6f, 3));
         rows.put(ZoneLook.FIELD_GRAVITY, Row.scattered(
-                Piece.of(StandingMotif.BEAD, EffectLook.GRAVITY_MOTE, 0.03f, new Moving(Motion.INWARD, 0.3f, 0.05f)), 1f, 6));
+                Stamp.of(StandingMotif.BEAD, EffectLook.GRAVITY_MOTE, 0.03f, new Moving(Motion.INWARD, 0.3f, 0.05f)), 1f, 6));
         rows.put(ZoneLook.FIELD_UMBRA, Row.none());
         return rows;
     }

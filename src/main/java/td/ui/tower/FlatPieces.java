@@ -5,7 +5,7 @@ import td.ui.render.EffectLook;
 
 import java.util.List;
 
-/** The flat pieces of the payloads' blasts: a flame, a crystal of ice, a bubble in tar, the light on tar. In cells. */
+/** What a payload's blast shares with the ground it leaves: a flame, a crystal of ice, a bubble in tar, the light on tar. In cells. */
 final class FlatPieces {
 
     /** A flame's tones, from its outside in, and how large each is against the whole of it. */

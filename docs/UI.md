@@ -234,7 +234,8 @@ from `Symbols`, flat and in their own fixed light, a damage number among them, b
 skeletons (`DigitShapes`), never a font; what streams leans with `Wind`. A family never paints its own puff.
 The Mortar's blasts are a family of their own, the Nuke at its head: few, large, each in two or three flat tones and
 filled anew every frame, so they swell and cool without a step. They share `BlastPen`, `BlastShapes`, `FlatPuff` and
-`Beat`. What a blast lays on the ground shows its full-damage core and its edge at their true radii, and goes as one picture; what stands
+`Beat`, and `FlatPieces` with the ground a payload leaves, which comes up as the blast over it dies down. What a blast
+lays on the ground shows its full-damage core and its edge at their true radii, and goes as one picture; what stands
 sinks, shrinks or falls apart whole, since two flat tones half gone show through each other.
 
 What a tool can measure is measured, not tested (ADR 0025): `TowerArtSheets docs/art looks` prints `LookChecks`'

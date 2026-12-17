@@ -21,9 +21,11 @@ import td.zone.ZoneRoster;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Describes the zones on the board as patches, one per cluster of touching discs of a kind, and every Obelisk field
@@ -36,8 +38,12 @@ public final class ZoneFrameBuilder {
 
     /** The last share of a zone's life, over which what stands on it dies down. */
     private static final float ENDING_SHARE = 0.25f;
-    /** How long after a fallout is laid the blast that leaves it has run out over it. */
-    private static final int FALLOUT_HIDDEN_TICKS = 6;
+    private static final Set<ZoneKind> PAYLOAD_GROUNDS = EnumSet.of(ZoneKind.BURNING_GROUND, ZoneKind.TAR, ZoneKind.FROST_GROUND);
+    /** How long after a Mortar's ground is laid the blast that leaves it has run out over it. */
+    private static final int HIDDEN_TICKS = 6;
+    /** From when and for how long what stands on a payload's ground grows, as the blast over it dies down. */
+    private static final int GROWS_AFTER_TICKS = 8;
+    private static final float GROWS_FOR_TICKS = 12f;
 
     private static final TowerVisitor<Optional<Field>> FIELD = new TowerVisitor<>() {
         public Optional<Field> visitSniperTower(Tower tower, SniperTower sniper) {
@@ -103,15 +109,11 @@ public final class ZoneFrameBuilder {
         }
     }
 
-    /** Whether {@code x, y} lies on burning ground as {@code zones} draw it. */
-    public static boolean burningAt(List<ZonePatchDraw> zones, float x, float y) {
-        for (ZonePatchDraw patch : zones) {
-            if (patch.look() == ZoneLook.BURNING) {
-                for (ZoneDraw disc : patch.discs()) {
-                    if (Math.hypot(x - disc.centerX(), y - disc.centerY()) <= disc.radius()) {
-                        return true;
-                    }
-                }
+    /** Whether {@code x, y} lies on burning ground, from the tick it is laid. */
+    static boolean burningAt(ZoneRoster roster, double x, double y) {
+        for (Zone zone : roster.zones()) {
+            if (zone.kind() == ZoneKind.BURNING_GROUND && Math.hypot(x - zone.x(), y - zone.y()) <= zone.radius()) {
+                return true;
             }
         }
         return false;
@@ -122,13 +124,14 @@ public final class ZoneFrameBuilder {
      * ground that pulses. Its end is told by what stands on it dying down.
      */
     private static ZoneDraw discOf(Zone zone, double animationSeconds) {
-        float fade = Math.min(1f, zone.lifeLeft() / ENDING_SHARE);
+        float grown = PAYLOAD_GROUNDS.contains(zone.kind()) ? Math.clamp((zone.ageTicks() - GROWS_AFTER_TICKS) / GROWS_FOR_TICKS, 0f, 1f) : 1f;
+        float fade = Math.min(grown, zone.lifeLeft() / ENDING_SHARE);
         return new ZoneDraw((float) zone.x(), (float) zone.y(), zone.radius(), fade, (float) animationSeconds);
     }
 
-    /** Whether {@code zone} would still lie round the white ball that leaves it: it is shown once that fire covers it. */
+    /** Whether {@code zone} would still lie round the blast that leaves it, which shows its ground until then. */
     private static boolean hiddenByItsBlast(Zone zone) {
-        return zone.kind() == ZoneKind.FALLOUT && zone.ageTicks() < FALLOUT_HIDDEN_TICKS;
+        return (zone.kind() == ZoneKind.FALLOUT || PAYLOAD_GROUNDS.contains(zone.kind())) && zone.ageTicks() < HIDDEN_TICKS;
     }
 
     /** The ground an Obelisk's field lies on: each stone its own patch. */

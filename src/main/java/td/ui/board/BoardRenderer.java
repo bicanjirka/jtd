@@ -124,12 +124,12 @@ public final class BoardRenderer {
         }
         effectFrameBuilder.addTowerlessHexes(this.towerlessHexes.get());
 
-        // What burns is known only once every tower and zone is: the enemies are visited after them.
+        // What burns is known only once every tower is: the enemies are visited after them.
         List<ZonePatchDraw> zones = ZoneFrameBuilder.build(this.world.zones(), towers, animationSeconds);
         Optional<EnemyMob> selected = inspection.isPresent() ? this.world.enemySelection().selectedAlive() : Optional.empty();
         EnemyMob[] enemies = this.world.enemies().getEnemies();
         EnemyFrameBuilder enemyFrameBuilder = new EnemyFrameBuilder(gameTime, interpolationAlpha, selected,
-                selection.focusAmong(towers), animationSeconds, effectFrameBuilder.heat(zones),
+                selection.focusAmong(towers), animationSeconds, effectFrameBuilder.heat(),
                 EnemyFrameBuilder.AuraBreaths.of(enemies, selected, gameTime, interpolationAlpha, animationSeconds),
                 effectFrameBuilder.eggCovers(), shown);
         for (EnemyMob enemy : enemies) {
