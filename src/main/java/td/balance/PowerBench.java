@@ -3,7 +3,10 @@ package td.balance;
 import td.GameEngine;
 import td.cell.CellGrid;
 import td.damage.DamageMix;
+import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
+import td.enemy.Rank;
+import td.enemy.StandRule;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
 import td.path.ArcLengthPath;
@@ -47,16 +50,30 @@ final class PowerBench {
 
     /**
      * A board that is one straight lane with one round, {@code script}, of {@code content}'s enemies: its own and
-     * the built-in ones. An empty round follows it, so its kills pay as they would before a level's last round.
+     * the built-in ones. An empty round follows it, so its kills pay as they would before a level's last round. None of
+     * {@code content}'s own enemies stands on it, whatever its fight.
      */
     static LevelDefinition lane(LevelDefinition content, String script) {
         PathDefinition path = PathDefinition.of(List.of(new Point(-1, 1), new Point(LANE_CELLS, 1)));
         return LevelDefinition.of("Power lane", LANE_CELLS, LANE_HEIGHT, List.of(path),
                         List.of(RoundDefinition.of(script), RoundDefinition.of(NOTHING)))
-                .withCustomEnemies(content.customEnemies())
-                .withCustomRankedEnemies(content.customRankedEnemies())
+                .withCustomEnemies(content.customEnemies().stream().map(PowerBench::neverStanding).toList())
+                .withCustomRankedEnemies(content.customRankedEnemies().stream()
+                        .map(enemy -> enemy.cloneAs(enemy.definitionFor(Rank.BOSS).id(), PowerBench::neverStanding))
+                        .toList())
                 .withStartingCredits(0)
                 .withStartingLives(UNLIMITED_LIVES);
+    }
+
+    /**
+     * {@code enemy} without its stand and what answers one: the lane has no place of its level's to stand at, and one
+     * that stood where a probe cannot hurt it would neither fall nor leak.
+     */
+    private static EnemyDefinition neverStanding(EnemyDefinition enemy) {
+        EnemyDefinition walking = enemy.withMechanics(enemy.fight().mechanics().stream()
+                .filter(mechanic -> enemy.fight().mechanic(StandRule.class).stream().noneMatch(mechanic::equals)).toList());
+        return walking.withMechanics(walking.fight().mechanics().stream()
+                .filter(mechanic -> mechanic.fits(walking)).toList());
     }
 
     /** {@code level} with only its round {@code round}, on every lane it has. */

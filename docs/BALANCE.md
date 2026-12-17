@@ -127,8 +127,9 @@ Mite may: the Courier is fragile on purpose and paid as a prize, and the Mite is
 kills whatever its numbers, so the report cannot see what its rank adds. There is no ceiling: the higher ranks are meant to ask for
 upgraded towers, which strip more of their stats, rather than for more of the same tower. The report's verdict column
 says `ok`, `ok: under the floor by design` (the Courier, the Mite) or `BREACH: under the Walker`. A Boss and a unique enemy are
-marked `estimate`: one enemy alone on a test lane says little about a boss fight. A Boss's bounty is set by hand; its
-kill pays it and the towers' XP like any other, and only its score is its own.
+marked `estimate`: one enemy alone on a test lane says little about a boss fight, and one that stands at a place of
+its level's lanes (the Keeper) walks the test lane without its stand or the horde that comes with it. A Boss's bounty is
+set by hand; its kill pays it and the towers' XP like any other, and only its score is its own.
 
 ### What each rank is for
 

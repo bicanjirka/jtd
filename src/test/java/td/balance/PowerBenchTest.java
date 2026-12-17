@@ -12,6 +12,7 @@ import td.enemy.EnemyDefinition;
 import td.enemy.ImmunityTrait;
 import td.enemy.OnFirstDamageTakenTrigger;
 import td.enemy.SelfTarget;
+import td.enemy.StandRule;
 import td.fixtures.EnemyFixtures;
 import td.level.LevelDefinition;
 import td.path.Point;
@@ -45,6 +46,17 @@ class PowerBenchTest {
                 DamageMix.none(), 1L);
 
         assertThat(outcome.leaked()).isTrue();
+    }
+
+    @Test
+    void anEnemyThatStandsAtAPlaceOfItsOwnLevelWalksTheLaneToo() {
+        EnemyDefinition stander = EnemyFixtures.simpleDefinition("stander")
+                .withMechanics(List.of(new StandRule(1, List.of(new Point(7, 9)), 0.5f)));
+        LevelDefinition content = CONTENT.withCustomEnemies(List.of(stander));
+
+        PowerBench.Passage passage = PowerBench.passage(PowerBench.lane(content, "stander"));
+
+        assertThat(passage.empty()).isFalse();
     }
 
     @Test
