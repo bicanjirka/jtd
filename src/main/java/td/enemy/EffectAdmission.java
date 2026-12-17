@@ -80,6 +80,12 @@ final class EffectAdmission {
         return false;
     }
 
+    /** Whether its traits keep out every effect of {@code kind} as {@link #keepsOut(Effect, boolean, boolean, int)} says. */
+    boolean keepsOut(EffectKind kind, boolean shielded, boolean spurred, int phase) {
+        return this.immunities.entrySet().stream()
+                .anyMatch(kept -> kept.getKey().holds(shielded, spurred, phase) && kept.getValue().contains(kind));
+    }
+
     /**
      * The effect as it is kept here. A pool and a kind in shares keep one share per source, so whoever renews it
      * every tick stays one share: one that names no source of its own counts as coming {@code from} its sender.

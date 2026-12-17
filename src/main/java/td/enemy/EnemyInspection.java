@@ -44,6 +44,7 @@ import java.util.stream.Stream;
  * @param affixes      the affixes its script gave it, in the order written, each with what it added
  * @param traitEntries every trait of its own as a term, with its sentence; an affix's is under its affix
  * @param abilityEntries every ability of its own as a term, with its sentence; an affix's is under its affix
+ * @param casts        every ability that takes time to cast, an affix's too, as it stands now
  * @param breakdowns   what each shown stat is made of
  * @param leakCost     what it costs if it leaks
  */
@@ -52,7 +53,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
                               Fate fate,
                               int dodges, Map<EnemyStat, Float> baseStats, List<Immunity> immunities,
                               List<AffixEntry> affixes, List<TraitEntry> traitEntries, List<AbilityEntry> abilityEntries,
-                              Map<EnemyStat, StatBreakdown> breakdowns, LeakCost leakCost) {
+                              List<CastState> casts, Map<EnemyStat, StatBreakdown> breakdowns, LeakCost leakCost) {
 
     public EnemyInspection {
         stats = Collections.unmodifiableMap(new EnumMap<>(stats));
@@ -62,6 +63,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         affixes = List.copyOf(affixes);
         traitEntries = List.copyOf(traitEntries);
         abilityEntries = List.copyOf(abilityEntries);
+        casts = List.copyOf(casts);
         breakdowns = breakdowns.isEmpty() ? Map.of() : Collections.unmodifiableMap(new EnumMap<>(breakdowns));
     }
 
@@ -110,10 +112,13 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         List<AffixEntry> affixes = definition.affixes().stream()
                 .map(carried -> new AffixEntry(carried, traitEntries(mob, TraitId.of(carried.affix())::equals),
                         abilityEntries(definition, TraitId.of(carried.affix())::equals, words))).toList();
+        List<EffectKind> castBreakers = mob.effects().castBreakers();
+        List<CastState> casts = mob.abilities().casts(mob.life().phase().reached(), mob.getHealthFraction(), words)
+                .stream().map(cast -> cast.withBrokenBy(castBreakers)).toList();
         return new EnemyInspection(definition.title(), definition.description(), mob.getRank(), definition.archetype(),
                 (mob.getHealth() + DamageUnits.PER_POINT - 1) / DamageUnits.PER_POINT, mob.getMaxHealthPoints(), mob.credits(), stats, effects,
                 mob.fate(), mob.dodges(), baseStats, immunities, affixes, traitEntries,
-                abilityEntries, breakdowns, definition.leakCost());
+                abilityEntries, casts, breakdowns, definition.leakCost());
     }
 
     /**

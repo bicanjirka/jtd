@@ -4,6 +4,8 @@ import td.damage.AttackOrigin;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
 
+import java.util.OptionalInt;
+
 /**
  * A live mob's mutable bookkeeping for one {@link Ability}: periodic countdowns, fire-once flags
  * and re-arm state. The {@link Ability} itself stays immutable and shared.
@@ -55,9 +57,24 @@ public final class AbilityState {
         return wait == 0 ? 0f : 1f - (float) this.ticksRemaining / wait;
     }
 
+    /**
+     * How many ticks until {@code trigger} fires again by time alone, its mob at {@code healthFraction} of its health;
+     * empty for one that waits on anything else. One drawn for this mob alone is no one's to know, so it is empty too.
+     */
+    OptionalInt dueIn(AbilityTrigger trigger, float healthFraction) {
+        return switch (trigger) {
+            case PeriodicTrigger periodic when periodic.countsAt(healthFraction) ->
+                    OptionalInt.of(Math.max(0, this.ticksRemaining));
+            case PeriodicTrigger _, OnceTrigger _, HealthThresholdTrigger _, OnDeathTrigger _, TimeSinceLastHitTrigger _,
+                 OnFirstDamageTakenTrigger _, KinFallenTrigger _, OnFreezeTrigger _, EffectEndedTrigger _,
+                 KinFallenNearbyTrigger _, PhaseBeganTrigger _, ShieldBrokenTrigger _, MomentTrigger _,
+                 MomentCameTrigger _ -> OptionalInt.empty();
+        };
+    }
+
     /** The cast of {@code ability} was broken: whether it starts over before any other, or else waits for its trigger again. */
     boolean castsAgainFirst(Ability ability) {
-        if (ability.waitsOutHolds() || ability.trigger().occasion() == AbilityTrigger.Occasion.ONCE) {
+        if (ability.startsOverWhenBroken()) {
             return true;
         }
         this.resetTicks(ability.trigger().firstWaitTicks());

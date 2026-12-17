@@ -52,6 +52,35 @@ final class MobAbilities {
         return false;
     }
 
+    /**
+     * Every ability that winds up and counts in phase {@code reached}, in the definition's order, as it stands for a
+     * caster at {@code healthFraction} of its health.
+     */
+    List<CastState> casts(int reached, float healthFraction, AbilityText.Words words) {
+        List<CastState> casts = new ArrayList<>();
+        for (int i = 0; i < this.abilities.size(); i++) {
+            Ability ability = this.abilities.get(i);
+            if (!ability.cast().isInstant() && ability.phases().holds(reached)) {
+                casts.add(CastState.idle(ability.term(), AbilityText.of(ability, words), ability.cast(),
+                                ability.startsOverWhenBroken())
+                        .withStage(this.stageOf(i), (float) this.casting.woundTicks(i).orElse(0))
+                        .withNextTicks(this.states.get(i).dueIn(ability.trigger(), healthFraction)));
+            }
+        }
+        return casts;
+    }
+
+    private CastState.Stage stageOf(int index) {
+        if (this.casting.woundTicks(index).isPresent()) {
+            return CastState.Stage.CASTING;
+        }
+        if (this.casting.holds(index)) {
+            return CastState.Stage.WAITING;
+        }
+        boolean once = this.abilities.get(index).trigger().occasion() == AbilityTrigger.Occasion.ONCE;
+        return once && this.states.get(index).isFired() ? CastState.Stage.SPENT : CastState.Stage.IDLE;
+    }
+
     /** Whether it stands still to cast. */
     boolean isFocused() {
         return this.casting.isFocused();

@@ -26,8 +26,8 @@ import java.util.OptionalInt;
 import java.util.function.Consumer;
 
 /**
- * Writes a tower's gauges, each one line: its face and name, then in the {@link GaugeColumn} an ability's bar, what it
- * uses up as a bar, a count's places as cells, or a magazine's shells in their slots.
+ * Writes gauges, each one line: its face and name, then in the {@link GaugeColumn} a tower's ability's bar, what it
+ * uses up as a bar, a count's places as cells, or a magazine's shells in their slots, or the bar of an enemy's cast.
  */
 final class AbilityRows {
 
@@ -94,12 +94,19 @@ final class AbilityRows {
             paintFilled(g2, fill.face(), Math.max(held, nextSecond), barWidth);
             paintShare(g2, held, nextSecond, barWidth);
             paintBorder(g2, barWidth);
-            String text = TermNumbers.whole(fill.held()) + " / " + TermNumbers.whole(fill.capacity());
-            g2.setFont(HealthRows.BAR_FONT);
-            FontMetrics metrics = g2.getFontMetrics();
-            g2.setColor(Hud.FOREGROUND);
-            g2.drawString(text, (barWidth - metrics.stringWidth(text)) / 2f,
-                    (BAR_HEIGHT + metrics.getAscent() - metrics.getDescent()) / 2f);
+            paintText(g2, TermNumbers.whole(fill.held()) + " / " + TermNumbers.whole(fill.capacity()), barWidth);
+        });
+    }
+
+    /** One embedded icon as wide as the pane: the face and name, then the wind-up's bar, the column's whole width. */
+    void cast(SheetLine.CastRow cast) {
+        this.writer.hovering(new HoverRun.RowRun(cast.tooltip()));
+        GaugeColumn column = GaugeColumn.of(this.writer.width());
+        int barWidth = column.width();
+        this.gaugeLine(cast.face(), cast.name(), column, g2 -> {
+            paintFilled(g2, cast.face(), cast.fill(), barWidth);
+            paintBorder(g2, barWidth);
+            paintText(g2, cast.says(), barWidth);
         });
     }
 
@@ -320,6 +327,15 @@ final class AbilityRows {
         Color tone = TermIconPainter.ink(face.tone());
         g2.setColor(new Color(tone.getRed(), tone.getGreen(), tone.getBlue(), FILL_ALPHA));
         g2.fill(new Rectangle2D.Float(0, 0, barWidth * Math.clamp(share, 0f, 1f), BAR_HEIGHT));
+    }
+
+    /** {@code text} in the middle of a bar whose top-left corner is the origin. */
+    private static void paintText(Graphics2D g2, String text, int barWidth) {
+        g2.setFont(HealthRows.BAR_FONT);
+        FontMetrics metrics = g2.getFontMetrics();
+        g2.setColor(Hud.FOREGROUND);
+        g2.drawString(text, (barWidth - metrics.stringWidth(text)) / 2f,
+                (BAR_HEIGHT + metrics.getAscent() - metrics.getDescent()) / 2f);
     }
 
     private static void paintBorder(Graphics2D g2, int barWidth) {

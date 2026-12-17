@@ -30,6 +30,11 @@ public record PeriodicTrigger(int intervalTicks, float minHealthFraction, float 
         return new PeriodicTrigger(intervalTicks, 0f, maxHealthFraction);
     }
 
+    /** Whether it counts and fires at {@code healthFraction} of its mob's health. */
+    boolean countsAt(float healthFraction) {
+        return healthFraction >= this.minHealthFraction && healthFraction <= this.maxHealthFraction;
+    }
+
     @Override
     public Occasion occasion() {
         return Occasion.RECURS;

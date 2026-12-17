@@ -12,12 +12,14 @@ import td.effect.ShieldTemplate;
 import td.enemy.Ability;
 import td.enemy.AbilityTerm;
 import td.enemy.ApplyEffectAction;
+import td.enemy.CastTime;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyDefinition;
 import td.enemy.EnemyInspection;
 import td.enemy.HurtAgilityTrait;
 import td.enemy.LeakCost;
 import td.enemy.OnceTrigger;
+import td.enemy.PeriodicTrigger;
 import td.enemy.Rank;
 import td.enemy.SelfTarget;
 import td.fixtures.EnemyFixtures;
@@ -290,6 +292,29 @@ class EnemyStatTextTest {
 
         assertThat(row(hurt, "Agility").orElseThrow().value()).isNotEqualTo(row(dazed, "Agility").orElseThrow().value());
         assertThat(shape(dazed)).isEqualTo(shape(hurt));
+    }
+
+    @Test
+    void aCastThatStartsFillsItsBarAndMovesNoLine() {
+        Ability guard = new Ability(AbilityTerm.GUARD, new PeriodicTrigger(5),
+                new ApplyEffectAction(ShieldTemplate.untilBroken(1f), new SelfTarget())).withCast(CastTime.walking(10));
+        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world,
+                EnemyFixtures.simpleDefinition("caster").withAbilities(List.of(guard)));
+        InfoSheet idle = EnemyStatText.live(mob.inspect(), WORDING);
+        for (int tick = 1; tick <= 9; tick++) {
+            mob.doTick(tick);
+        }
+
+        InfoSheet casting = EnemyStatText.live(mob.inspect(), WORDING);
+
+        assertThat(castRow(idle).fill()).isZero();
+        assertThat(castRow(casting).fill()).isEqualTo(0.5f);
+        assertThat(shape(casting)).isEqualTo(shape(idle));
+    }
+
+    private static SheetLine.CastRow castRow(InfoSheet sheet) {
+        return sheet.lines().stream().filter(SheetLine.CastRow.class::isInstance).map(SheetLine.CastRow.class::cast)
+                .findFirst().orElseThrow();
     }
 
     @Test

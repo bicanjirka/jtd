@@ -255,7 +255,8 @@ public final class SheetPane extends JTextPane {
         }
         try {
             Rectangle2D first = this.modelToView2D(start);
-            Rectangle2D last = this.modelToView2D(Math.min(end, this.getDocument().getLength()));
+            // The place after the paragraph's last character is already on the next line.
+            Rectangle2D last = this.modelToView2D(Math.min(end, paragraph.getEndOffset() - 1));
             Rectangle bounds = first.createUnion(last).getBounds();
             if (end >= paragraph.getEndOffset() - 1) {
                 bounds.width = Math.max(bounds.width, this.getWidth() - bounds.x);

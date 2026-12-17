@@ -7,6 +7,7 @@ import java.util.Deque;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 
 /**
@@ -32,6 +33,13 @@ public final class MobCasting {
     /** Whether ability {@code index} is being cast or waits its turn. */
     boolean holds(int index) {
         return this.running != null && this.running.index == index || this.waiting.contains(index);
+    }
+
+    /** How many ticks of ability {@code index}'s wind-up are done; empty while it isn't being cast. */
+    OptionalDouble woundTicks(int index) {
+        return this.running != null && this.running.index == index
+                ? OptionalDouble.of(Math.min(this.running.progressTicks, this.running.ability.cast().windUpTicks()))
+                : OptionalDouble.empty();
     }
 
     /** Ability {@code index} casts once those that held before it have. */

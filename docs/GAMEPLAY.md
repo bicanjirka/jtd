@@ -47,7 +47,7 @@ needs first, in one payment or not at all, and a right-click on an owned node do
 confirmation, unless all of it refunds in full) with every node that depends on it. Between waves, a click on a
 cluster's other member switches to it. A click on an open tier's numeral strip, whose foot shows its digit key, does
 what that key does: it buys, left to right, each of the tier's nodes in no cluster that is on offer and affordable. Click a moving enemy, invisible ones too (when not placing a
-tower), to inspect it: the side panel shows its live health, stats, effects and traits, updating even while paused,
+tower), to inspect it: the side panel shows its live health, stats, effects, traits and casts, updating even while paused,
 and keeps a "Killed" or "Leaked" line after it's gone until your next click. Hovering an enemy in
 the wave preview opens a tooltip of the stats that enemy type spawns with.
 
@@ -170,7 +170,10 @@ An enemy is made of four kinds of thing, and each belongs to exactly one:
   a moment after a shield, and answers nothing meanwhile; its sheet says "at most once every" so long. A Freeze, a Daze or a Silence breaks a cast, and the cast
   is lost: a timed one waits its full time again, one that comes only once starts its wind-up over when the enemy is
   free. Dying mid-cast loses it too. The Obelisk's Drag stretches a wind-up as it slows the walk, and Hasten hurries
-  it. Every ability, instant or cast, shows the moment it takes effect.
+  it. Every ability, instant or cast, shows the moment it takes effect. An inspected enemy's side panel has a line for
+  each spell it takes time to cast in the phase it is in: its icon, its name and a bar that fills as it winds up, empty
+  between casts. Its hover says what the spell does, its cast time, the enemy's cast speed, whether it stands still,
+  how long until it is done or due again, and what breaks it.
 - **Effects** are timed statuses on an enemy, from a tower or an ability. Each shows in a fixed place on the enemy (below).
 
 From Elite every enemy carries some of each stat, small where it is off its identity; the exceptions are

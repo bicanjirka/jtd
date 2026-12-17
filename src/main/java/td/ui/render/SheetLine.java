@@ -195,6 +195,21 @@ public sealed interface SheetLine {
     }
 
     /**
+     * A spell an enemy takes time to cast: its face and name, and beside them a bar that fills as it winds up.
+     *
+     * @param fill    how far it is wound up, 0 to 1
+     * @param says    what is written across the bar; empty for nothing
+     * @param tooltip what hovering it opens: its numbers
+     */
+    record CastRow(IconFace face, String name, float fill, String says, SheetTooltip tooltip) implements SheetLine {
+
+        @Override
+        public Optional<InfoSheet> tooltipFor(TooltipKey key) {
+            return this.tooltip.key().equals(key) ? Optional.of(this.tooltip.sheet()) : Optional.empty();
+        }
+    }
+
+    /**
      * A count a tower holds in places: its face and name, and a cell per place, each it holds in its unit's face.
      *
      * @param units   the face of each unit it holds, front first

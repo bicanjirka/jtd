@@ -66,6 +66,11 @@ public record Ability(AbilityTerm term, AbilityTrigger trigger, AbilityAction ac
         return Math.max(this.phases.latestNamed(), this.trigger.namedPhase());
     }
 
+    /** Whether a cast of it that is broken starts over before any other, rather than waiting for its trigger again. */
+    boolean startsOverWhenBroken() {
+        return this.waitsOutHolds || this.trigger.occasion() == AbilityTrigger.Occasion.ONCE;
+    }
+
     /** Whether it fires even while what stops or silences its caster holds. */
     boolean neverHeldBack() {
         return this.trigger.evenWhileHeld() && !this.waitsOutHolds;

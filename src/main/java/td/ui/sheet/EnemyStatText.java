@@ -6,6 +6,8 @@ import td.effect.EffectKind;
 import td.enemy.AbilityEntry;
 import td.enemy.AbilityTerm;
 import td.enemy.Affix;
+import td.enemy.CastStance;
+import td.enemy.CastState;
 import td.enemy.EnemyInspection;
 import td.enemy.StatRows;
 import td.enemy.TraitEntry;
@@ -23,6 +25,7 @@ import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
+import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.util.ThreadConfined;
 import td.util.TickRate;
@@ -35,8 +38,8 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * Turns an {@link EnemyInspection} into the enemy pane: stat rows, then the Traits, Buffs and Debuffs icon rows,
- * then its role sentence. Pure: no Swing, no live mob.
+ * Turns an {@link EnemyInspection} into the enemy pane: stat rows, then a bar per spell it takes time to cast,
+ * the Traits, Buffs and Debuffs icon rows and its role sentence. Pure: no Swing, no live mob.
  */
 public final class EnemyStatText {
 
@@ -59,8 +62,8 @@ public final class EnemyStatText {
     }
 
     /**
-     * The live inspector: health and fate, every stat with its breakdown, the dodges, the three icon rows and the role
-     * sentence. Its lines are the same whatever acts on the enemy, a stat that does nothing dimmed and an empty row kept,
+     * The live inspector: health and fate, every stat with its breakdown, the dodges, its casts, the three icon rows and
+     * the role sentence. Its lines are the same whatever acts on the enemy, a stat that does nothing dimmed and an empty row kept,
      * so nothing moves while the player reads it.
      */
     static InfoSheet live(EnemyInspection inspection, StatWording wording) {
@@ -79,6 +82,11 @@ public final class EnemyStatText {
         Row dodged = Row.plain(Glyph.DOT, "Dodged", TermNumbers.number(inspection.dodges()))
                 .withGloss(inspection.dodges() == 1 ? "hit" : "hits", "");
         lines.add(inspection.dodges() > 0 ? dodged : dodged.withTrend(SheetLine.Trend.IDLE));
+        List<SheetLine> casts = castRows(inspection);
+        if (!casts.isEmpty()) {
+            lines.add(new SheetLine.Gap());
+            lines.addAll(casts);
+        }
         lines.add(new SheetLine.IconRow("Traits", traitIcons(inspection)));
         lines.add(new SheetLine.IconRow("Buffs", effectIcons(inspection, Side.BUFF)));
         lines.add(new SheetLine.IconRow("Debuffs", debuffIcons(inspection)));
@@ -201,6 +209,61 @@ public final class EnemyStatText {
                     TermSheets.of(term, sentences.getFirst(), List.copyOf(more))));
         }
         return icons;
+    }
+
+    /** A bar per spell it takes time to cast, kept while it casts nothing, so a cast that starts moves nothing. */
+    private static List<SheetLine> castRows(EnemyInspection inspection) {
+        List<SheetLine> rows = new ArrayList<>();
+        for (int i = 0; i < inspection.casts().size(); i++) {
+            CastState cast = inspection.casts().get(i);
+            IconFace face = TermLooks.faceOf(cast.term());
+            rows.add(new SheetLine.CastRow(cast.stage() == CastState.Stage.SPENT ? face.asFaded() : face,
+                    cast.term().title(), cast.fill(), switch (cast.stage()) {
+                        case IDLE -> "";
+                        case WAITING -> "waiting";
+                        case CASTING -> tenths(cast.woundTicks()) + " / " + tenths(cast.cast().windUpTicks()) + " s";
+                        case SPENT -> "spent";
+                    }, new SheetTooltip(TooltipKey.ofTerm("cast", i, cast.term()), castSheet(cast,
+                            inspection.stat(EnemyStat.CAST_SPEED)))));
+        }
+        return rows;
+    }
+
+    /** What a spell does, how long it takes at {@code castSpeed}, where it stands now and what breaks it. */
+    private static InfoSheet castSheet(CastState cast, float castSpeed) {
+        List<SheetLine> rows = new ArrayList<>();
+        rows.add(Row.plain(Glyph.DOT, "Cast time", tenths(cast.cast().windUpTicks())).withGloss("s", ""));
+        rows.add(Row.plain(Glyph.DOT, "Cast speed", TermNumbers.percent(castSpeed)));
+        rows.add(Row.plain(Glyph.DOT, "While casting",
+                cast.cast().stance() == CastStance.FOCUSED ? "stands still" : "keeps walking"));
+        switch (cast.stage()) {
+            case CASTING -> rows.add(castSpeed > 0f ? Row.plain(Glyph.DOT, "Done in",
+                    tenths((cast.cast().windUpTicks() - cast.woundTicks()) / castSpeed)).withGloss("s", "")
+                    : Row.plain(Glyph.DOT, "Now", "held up"));
+            case WAITING -> rows.add(Row.plain(Glyph.DOT, "Now", "waits to be cast"));
+            case SPENT -> rows.add(Row.plain(Glyph.DOT, "Now", "spent"));
+            case IDLE -> cast.nextTicks().ifPresent(ticks ->
+                    rows.add(Row.plain(Glyph.DOT, "Next in", tenths(ticks)).withGloss("s", "")));
+        }
+        rows.add(SheetLine.Sentence.of(breaking(cast).asSentence()));
+        return TermSheets.of(cast.term(), cast.text(), rows);
+    }
+
+    /** What breaks a cast now, and what becomes of it then. */
+    private static TermText breaking(CastState cast) {
+        List<TermText> breakers = cast.brokenBy().stream().map(TermText::of).toList();
+        if (breakers.isEmpty()) {
+            return TermText.of("nothing that holds or silences breaks it now");
+        }
+        TermText first = TermText.join(", ", breakers.subList(0, breakers.size() - 1));
+        return TermText.join(" or ", List.of(first, breakers.getLast()))
+                .plus(cast.startsOver() ? " breaks it, and it starts over once the enemy is free"
+                        : " breaks it, and it waits until it is due again");
+    }
+
+    /** {@code ticks} in seconds, to a tenth, so a running time changes no more often than it can be read. */
+    private static String tenths(float ticks) {
+        return TermNumbers.number(Math.round(ticks * 10 / TickRate.TICKS_PER_SECOND) / 10f);
     }
 
     private static List<SheetIcon> effectIcons(EnemyInspection inspection, Side side) {

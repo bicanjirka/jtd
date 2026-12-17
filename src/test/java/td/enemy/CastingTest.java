@@ -60,6 +60,45 @@ class CastingTest {
         assertThat(mob.moments().casting().endedWithin(RELEASE_TICK, RELEASE_TICK)).map(CastEnd::outcome).contains(CastOutcome.RELEASED);
     }
 
+    private static CastState onlyCast(DefinedEnemyMob mob) {
+        return mob.inspect().casts().getFirst();
+    }
+
+    @Test
+    void anInspectedCastSaysHowLongUntilItIsDueAndThenHowFarItIsWoundUp() {
+        DefinedEnemyMob mob = this.periodicShielder(CastTime.walking(WIND_UP));
+
+        EnemyFixtures.tickEnemies(this.world, 1, 2);
+        CastState due = onlyCast(mob);
+        EnemyFixtures.tickEnemies(this.world, 3, PERIOD + 2);
+        CastState casting = onlyCast(mob);
+
+        assertThat(due.stage()).isEqualTo(CastState.Stage.IDLE);
+        assertThat(due.nextTicks()).hasValue(PERIOD - 2);
+        assertThat(casting.stage()).isEqualTo(CastState.Stage.CASTING);
+        assertThat(casting.woundTicks()).isEqualTo(3f);
+    }
+
+    @Test
+    void anInspectedCastNamesOnlyTheBreakersItsCasterCanTake() {
+        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("caster")
+                .withTraits(List.of(new ImmunityTrait(EffectKind.SILENCED)))
+                .withAbilities(List.of(shielding(new PeriodicTrigger(PERIOD), CastTime.walking(WIND_UP)))));
+
+        assertThat(onlyCast(mob).brokenBy()).containsExactlyInAnyOrder(EffectKind.FREEZE, EffectKind.DAZED);
+    }
+
+    @Test
+    void aCastThatComesOnceNeverTellsItsMomentAndIsSpentOnceReleased() {
+        DefinedEnemyMob mob = this.caster(shielding(OnceTrigger.within(PERIOD, PERIOD), CastTime.walking(WIND_UP)));
+
+        CastState before = onlyCast(mob);
+        EnemyFixtures.tickEnemies(this.world, 1, RELEASE_TICK + PERIOD);
+
+        assertThat(before.nextTicks()).isEmpty();
+        assertThat(onlyCast(mob).stage()).isEqualTo(CastState.Stage.SPENT);
+    }
+
     @Test
     void aFocusedCasterStandsStillUntilItsCastIsReleased() {
         DefinedEnemyMob mob = this.periodicShielder(CastTime.focused(WIND_UP));

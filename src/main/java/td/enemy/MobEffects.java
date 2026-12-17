@@ -10,11 +10,13 @@ import td.effect.IceKind;
 import td.effect.RestoreGate;
 import td.stat.EnemyStat;
 import td.stat.StatCurves;
+import td.term.Side;
 import td.util.ThreadConfined;
 import td.zone.ZoneKind;
 
 import java.util.List;
 import java.util.OptionalDouble;
+import java.util.stream.Stream;
 
 /**
  * One mob's effects and how they change: what arrives is kept out or timed as {@link EffectAdmission} rules and, if it
@@ -48,6 +50,15 @@ final class MobEffects {
     /** The effects on it now: the set the mob, its sheet and its inspection read. */
     ActiveEffects live() {
         return this.live;
+    }
+
+    /** Every debuff that breaks what it casts and that neither its traits nor what is on it keeps out now. */
+    List<EffectKind> castBreakers() {
+        boolean shielded = this.live.has(EffectKind.SHIELD);
+        return Stream.concat(EffectKind.stopping().stream(), Stream.of(EffectKind.SILENCED))
+                .filter(kind -> kind.side() == Side.DEBUFF && this.live.keptOutBy(kind).isEmpty()
+                        && !this.admission.keepsOut(kind, shielded, this.stats.isSpurred(), this.stats.phase()))
+                .toList();
     }
 
     /** Applies the effect unless its traits keep it out, or what the {@link RestoreGate} leaves of it. */
