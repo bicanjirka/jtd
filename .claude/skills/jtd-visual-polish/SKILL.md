@@ -9,36 +9,58 @@ The bar is the Mortar's blasts: `docs/art/benchmark-blasts.png`, and `td.ui.towe
 `CryoBlastArt`. The style is in `docs/UI.md`, section 8, "The flat style". New work is put beside that picture and must
 hold up.
 
+## Two sizes
+
+- **A single look** (one shot, one sign, one small effect): the order below without the reviewer of step 5; the builder looks
+  frame by frame, records one in-play clip and shows the owner a GIF of old beside new. The owner's eye is the bar.
+- **A family** (several kinds judged side by side, such as a tower's blasts): the whole order.
+
 ## The order
 
-1. **See today's.** Film it frame by frame, enlarged and at true size, and in play among enemies. Write down what is
-   wrong with each kind in one line. Look at its neighbours too: redraw
-   small ones that clash with the new look and name them in the commit and the report; only point out larger ones.
+1. **See today's.** Build "before" once: `git worktree add <job>/before <commit>` of the commit before the work, compile it
+   once, film it once into `<job>/old/`, and take the speed baseline from it. Its hash is the first line of
+   `<job>/journal.md`. There are only two builds, `before` and the work's own. Write down what is wrong with each kind in
+   one line. Look at its neighbours too: redraw small ones that clash with the new look and name them in the commit and
+   the report; only point out larger ones.
 2. **Write the brief**: what each thing must *say* (what it is, how strong, where it reaches), what stays (rules, radii, timing the
    game decides), what it is judged by. Give the aim, not the shapes: whoever draws it invents the look.
 3. **Draft every kind quickly**, in one sheet, before polishing any. A family is judged side by side. Show the owner a
    moving draft before turning a look down or polishing far in a new direction.
-4. **Rounds.** Render, look at every frame, list faults by kind and moment, redraw. Expect three or more. A fault is
-   fixed at its cause and looked for in its siblings.
-5. **A strict reviewer who did not draw it** sees films and in-play pictures, the brief and the owner's decisions,
-   never the drawer's opinion. Its findings name kind, seed and moment.
+4. **Rounds.** Render into `<job>/new/`, look (budget below), list faults by kind and moment, redraw. Expect three or
+   more. A fault is fixed at its cause and looked for in its siblings. Each round overwrites `<job>/new/`, `draft.gif`
+   and `final.gif`; a variant dropped is kept on a side branch, not as a copy of files.
+5. **A strict reviewer who did not draw it** reads the builder's worktree and `<job>/old/` and `<job>/new/`, never a copy
+   of the repo; it sees the films, the in-play records, the brief and the owner's decisions, never the drawer's opinion.
+   Its findings name kind, seed and moment and go to the builder; whoever runs the work looks only at the final sheet
+   and GIF.
 6. **Speed last** (below), then `mvn verify`, art sheets, one live pass.
+7. **Clear up after the owner's yes.** Ask the owner at the end whether the films can go; on yes run
+   `films.py clean <job>` and `git worktree remove <job>/before`. The journal and measurements stay; a picture goes into
+   `docs/art/` only when it becomes the new bar. A later polish builds its own "before" from git.
 
 ## What to look at
 
-- **Frame by frame** at 30 a second and 3x size, not only ten moments: flickers and faces last two frames.
-- **Several seeds.** One good seed hides a bad one, and siblings must not look copied.
-- **True size, in play**, in a crowd, on the darkest and the lightest level, several at once, at 1x and 2x zoom.
-- **Real speed and fast speed** (3.3x), where a short moment has only a few frames.
-- **Old beside new**, at the same scale and radii. "Before" is built from the commit before the work; check it is.
+A picture read stays in context for every later turn, so looking has a budget. Read sheets, never numbered frames one
+by one.
+
+- **Every round, about ten pictures:** the kinds that changed, one seed, every frame at 3x (`films.py frames`):
+  flickers and faces last two frames. Then one seeds sheet (`films.py sheet` over `<KIND>-s<seed>` folders) at the two or
+  three risky moments (`at=`): one good seed hides a bad one, and siblings must not look copied.
+- **At the draft and at the end only:** the family sheet; in play; old beside new (`compare`), at real speed and at
+  fast speed (`speed=3.3`), where a short moment has only a few frames.
+- **In play** is `PreviewBoard record` (`jtd-run`) with `crop` on the moment, in a crowd, on the darkest and the lightest
+  level, several at once, at 1x and 2x zoom. True size is judged there. Never a loop of `tick` and `render`.
+- **Old beside new** at the same scale and radii, from `<job>/old/`.
 - Judge stills from PNG frames; a GIF's palette adds bands the game does not have.
 
-`PreviewBoard` (`jtd-run`) records in play. For a look alone, write a small scratch film tool that paints one draw
-record per frame into `<dir>/<KIND>/000.png`, and lay the films out with `films.py` here:
+For a look alone, write a small scratch film tool that paints one draw record per frame into `<dir>/<KIND>/000.png`
+(`<KIND>-s<seed>` for several seeds), and lay the films out with `films.py` here:
 
 ```bash
-python .claude/skills/jtd-visual-polish/films.py sheet <films> <out.png> [moments=10] [tile=190]        # a row a kind
-python .claude/skills/jtd-visual-polish/films.py compare <old films> <new films> <out.gif> [speed=1]    # old above new, real time
+python .claude/skills/jtd-visual-polish/films.py frames <films> <out.png> [kinds=A,B] [from=0] [to=end]   # consecutive frames
+python .claude/skills/jtd-visual-polish/films.py sheet <films> <out.png> [kinds=A,B] [moments=8] [at=0.1,0.3]
+python .claude/skills/jtd-visual-polish/films.py compare <old films> <new films> <out.gif> [kinds=A,B] [speed=1]
+python .claude/skills/jtd-visual-polish/films.py clean <job>                                         # step 7 only
 ```
 
 A painter that keeps pictures must run inside `KeptPictures`; scratch tools reach it by reflection, and nothing scratch
