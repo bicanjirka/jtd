@@ -16,6 +16,7 @@ import td.ui.render.ZoneLook;
 import td.ui.render.ZonePatchDraw;
 import td.ui.render.ZoneStandingDraw;
 import td.zone.Zone;
+import td.zone.ZoneKind;
 import td.zone.ZoneRoster;
 
 import java.util.ArrayList;
@@ -35,6 +36,8 @@ public final class ZoneFrameBuilder {
 
     /** The last share of a zone's life, over which what stands on it dies down. */
     private static final float ENDING_SHARE = 0.25f;
+    /** The first share of a fallout's life, in which the blast that leaves it has not yet run out over it. */
+    private static final float FALLOUT_HIDDEN_SHARE = 0.04f;
 
     private static final TowerVisitor<Optional<Field>> FIELD = new TowerVisitor<>() {
         public Optional<Field> visitSniperTower(Tower tower, SniperTower sniper) {
@@ -73,6 +76,9 @@ public final class ZoneFrameBuilder {
     public static List<ZonePatchDraw> build(ZoneRoster roster, List<Tower> towers, double animationSeconds) {
         Map<ZoneLook, List<ZoneDraw>> discsByLook = new EnumMap<>(ZoneLook.class);
         for (Zone zone : roster.zones()) {
+            if (hiddenByItsBlast(zone)) {
+                continue;
+            }
             discsByLook.computeIfAbsent(lookFor(zone), _ -> new ArrayList<>()).add(discOf(zone, animationSeconds));
         }
         for (Tower tower : towers) {
@@ -118,6 +124,11 @@ public final class ZoneFrameBuilder {
     private static ZoneDraw discOf(Zone zone, double animationSeconds) {
         float fade = Math.min(1f, zone.lifeLeft() / ENDING_SHARE);
         return new ZoneDraw((float) zone.x(), (float) zone.y(), zone.radius(), fade, (float) animationSeconds);
+    }
+
+    /** Whether {@code zone} would still lie round the white ball that leaves it: it is shown once that fire covers it. */
+    private static boolean hiddenByItsBlast(Zone zone) {
+        return zone.kind() == ZoneKind.FALLOUT && zone.lifeLeft() > 1 - FALLOUT_HIDDEN_SHARE;
     }
 
     /** The ground an Obelisk's field lies on: each stone its own patch. */
