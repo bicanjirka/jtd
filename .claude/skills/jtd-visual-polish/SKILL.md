@@ -12,7 +12,8 @@ hold up.
 ## The order
 
 1. **See today's.** Film it frame by frame, enlarged and at true size, and in play among enemies. Write down what is
-   wrong with each kind in one line. Look at its neighbours too, and report weak ones; don't widen the work to them.
+   wrong with each kind in one line. Look at its neighbours too: redraw
+   small ones that clash with the new look and name them in the commit and the report; only point out larger ones.
 2. **Write the brief**: what each thing must *say* (what it is, how strong, where it reaches), what stays (rules, radii, timing the
    game decides), what it is judged by. Give the aim, not the shapes: whoever draws it invents the look.
 3. **Draft every kind quickly**, in one sheet, before polishing any. A family is judged side by side. Show the owner a
