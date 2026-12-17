@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * The towers that fill the harness's board: one of each, or a set that stresses one kind of visual.
@@ -23,6 +24,8 @@ import java.util.stream.Collectors;
 record HarnessTowers(List<Type> types, Map<Type, Integer> whole, Set<String> nodes) {
 
     private static final int EVERY_TIER = Integer.MAX_VALUE;
+    /** One tower in this many is a Mortar where a board holds the few a player builds: five on the largest. */
+    private static final int ONE_MORTAR_IN = 37;
 
     static HarnessTowers everyType() {
         return new HarnessTowers(List.of(Type.values()), Map.of(), Set.of());
@@ -56,6 +59,14 @@ record HarnessTowers(List<Type> types, Map<Type, Integer> whole, Set<String> nod
     static HarnessTowers nukes() {
         return new HarnessTowers(List.of(Type.MORTAR), Map.of(),
                 Set.of("mortar.barrage", "mortar.big_bore", "mortar.heavy_rack", "mortar.fusion"));
+    }
+
+    /** The few Mortars a player builds, each with every node, among the other towers. */
+    static HarnessTowers fewMortars() {
+        List<Type> others = Arrays.stream(Type.values()).filter(type -> type != Type.MORTAR).toList();
+        List<Type> types = IntStream.range(0, ONE_MORTAR_IN)
+                .mapToObj(i -> i == ONE_MORTAR_IN / 2 ? Type.MORTAR : others.get(i % others.size())).toList();
+        return new HarnessTowers(types, Map.of(Type.MORTAR, EVERY_TIER), Set.of());
     }
 
     /** One type alone, every one with every node. */

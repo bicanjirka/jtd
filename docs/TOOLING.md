@@ -55,6 +55,7 @@ What fills the board (one loadout a run; none is every tower type):
 | `beacons` | Beacons among the towers they light, each Beacon with every node |
 | `hexes` | Hexers casting Doom and Backlash among towers that burn and shoot |
 | `nukes` | Mortars that fire Barrages and fuse Heavies into Nukes |
+| `few-mortars` | the five Mortars a player builds at most, each with every node, among every other tower type: what the Mortar's shots are judged by |
 | `only=<TYPE>` | one tower type (a `TowerFactory.Type` name), each with every node |
 | `board=<tier>` | every tower type, each with every node up to that tier (1 to 4), against the whole level: what an upgraded board costs apart from one boss's fight |
 | `boss=<id>` | a boss's whole fight in the first round that sends it, or the boss alone where no level does, against every tower bought whole up to the lowest tier that lets nothing by; played again while another fits in the pass (the Loadout line's `plays`) |

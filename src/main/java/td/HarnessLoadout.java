@@ -24,7 +24,7 @@ import java.util.stream.IntStream;
  * What the performance harness plays, by its one argument that is no flag:
  * <ul>
  * <li>none: one of every tower;
- * <li>{@code zones}, {@code beacons}, {@code hexes}, {@code nukes}: the towers of that name in {@link HarnessTowers};
+ * <li>{@code zones}, {@code beacons}, {@code hexes}, {@code nukes}, {@code few-mortars}: the towers of that name in {@link HarnessTowers};
  * <li>{@code only=<TYPE>}: one tower type, each with every node;
  * <li>{@code board=<tier>}: one of every tower, each with every node up to that tier: the towers a boss's fight meets,
  * against the whole level;
@@ -48,8 +48,8 @@ record HarnessLoadout(String name, LevelDefinition level, HarnessTowers towers, 
     private static final String BOSS = "boss=";
     private static final int TOP_TIER = UpgradeTier.standard().size() - 1;
     private static final String EVERY_TOWER = "every tower";
-    private static final String USAGE = "; give at most one of zones, beacons, hexes, nukes, only=<TYPE>, board=<tier> and"
-            + " boss=<id>, and any of the flags --shares, --gate-shares, --draws, --jfr, numbers=auto, numbers=all, observe=one and observe=all";
+    private static final String USAGE = "; give at most one of zones, beacons, hexes, nukes, few-mortars, only=<TYPE>,"
+            + " board=<tier> and boss=<id>, and any of the flags --shares, --gate-shares, --draws, --jfr, numbers=auto, numbers=all, observe=one and observe=all";
 
     /** The loadout {@code asked} names: every argument of the run but its flags. */
     static HarnessLoadout of(List<String> asked) {
@@ -96,6 +96,7 @@ record HarnessLoadout(String name, LevelDefinition level, HarnessTowers towers, 
             case "beacons" -> HarnessTowers.beacons();
             case "hexes" -> HarnessTowers.hexes();
             case "nukes" -> HarnessTowers.nukes();
+            case "few-mortars" -> HarnessTowers.fewMortars();
             default -> throw new IllegalArgumentException("Nothing is called " + asked + USAGE);
         });
     }
