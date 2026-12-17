@@ -200,7 +200,7 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
    first.
 8. **Shapes separate by value, not outlines. A round mark lying on the ground means an area that acts**, so the path
    trail is dashes and its moving marks chevrons; what stands may be round.
-9. **Fields get gradients, objects stay flat.** A zone or a field is fainter in its middle and soft along its thin,
+9. **Fields get gradients, objects stay flat.** A lasting zone or a field is fainter in its middle and soft along its thin,
    quiet edge. Every line on the ground (an edge, a range, a ring) is a hairline over a faint halo of its colour,
    never a heavy stroke. Rasters generated in code are fine (the ground, a kept
    picture); image files and grain are not.
@@ -228,15 +228,32 @@ and steps as it walks, holding still when it stands. An Aerie's
 nest lies at its foot; its birds and the missiles in flight are in the high air, so no missile is drawn behind a tower. A rank badge is painted upright, not turned with its enemy, and is
 one size on every enemy.
 
-**One vocabulary for effects.** What stands is built from `BeingStamps`' motifs (puff, tongue, flash, bead,
+**The flat style.** Everything on the board moves, piece by piece, to one style: clean, clear and flat, few large
+masses with much care in them. The Mortar's blasts are its benchmark (`docs/art/benchmark-blasts.png`): whatever is
+drawn or redrawn is put beside them, and the `visual-polish` skill is how it gets there.
+
+1. **Few large masses, each in two or three flat tones** with a crisp edge: shade, body, light. No texture, no grey
+   see-through smoke, no scatter of specks. A puff may be round; a soft glow is for light alone, under or round a
+   shape, never its body.
+2. **One silhouette a kind**, told from its siblings without colour, and never like something else: a face, a badge, a
+   plate, a string of beads.
+3. **It means something.** Reach is drawn as area at its true radius. The rarer and stronger, the larger, taller and
+   longer; what lands many a second is small, calm and soon gone.
+4. **Motion has weight**: light first, then the body, a fast throw, a slow settling, the ground last. Every part moves
+   in every frame, by less than a pixel where it is slow; nothing steps, pops, swaps or ends at once, and nothing shows before its cause.
+5. **It ends whole**: it sinks, shrinks, burns out or falls apart. Two flat tones half gone show through each other, so
+   what must thin goes as one picture (`ThinningLayer`).
+6. **No two alike**: shapes vary with the seed, the meaning never.
+
+**One vocabulary for effects.** What is drawn flat is filled through `BlastPen` from `BlastShapes`, `FlatPuff`,
+`FlatPieces` and `Beat`; a mass one of them has is not drawn again. What is not yet redrawn uses the older, painted set,
+and a new look does not join it: what stands is built from `BeingStamps`' motifs (puff, tongue, flash, bead,
 chip, sliver, shard) in a tone of an `EffectLooks` ramp; what lies from `GroundMarks` (ring, scorch); a signal
 from `Symbols`, flat and in their own fixed light, a damage number among them, built from the game's own digit
 skeletons (`DigitShapes`), never a font; what streams leans with `Wind`. A family never paints its own puff.
-The Mortar's blasts are a family of their own, the Nuke at its head: few, large, each in two or three flat tones and
-filled anew every frame, so they swell and cool without a step. They share `BlastPen`, `BlastShapes`, `FlatPuff` and
-`Beat`, and `FlatPieces` with the ground a payload leaves, which comes up as the blast over it dies down. What a blast
-lays on the ground shows its full-damage core and its edge at their true radii, and goes as one picture; what stands
-sinks, shrinks or falls apart whole, since two flat tones half gone show through each other.
+The Mortar's blasts are one family with the Nuke at its head, and share `FlatPieces` with the ground a payload leaves,
+which comes up as the blast over it dies down. What a blast lays on the ground shows its full-damage core and its edge
+at their true radii.
 
 What a tool can measure is measured, not tested (ADR 0025): `TowerArtSheets docs/art looks` prints `LookChecks`'
 report: rule 6 for towers, enemies (each by its being's base coat) and lane chevrons on every level, rule 5 for enemy bodies and zone colours, and

@@ -4,6 +4,10 @@
 > 2026-12-08. The direction is settled, but many details are still proposals, and the request will be iterated further
 > before anyone plans or builds it. Nothing here is built.
 
+> **Since 2026-12-17** the Nuke, the Mortar's blasts and their payload grounds are redrawn and shipped, and are the
+> benchmark for every other look (`docs/UI.md`, "The flat style"). Where this request differs, they win: round puffs in
+> flat tones and a warm glow are in, so "no puffs" and "Mortar blasts" below no longer hold as written.
+
 ## Where we are
 
 - ✅ Settled: everything under "Decisions made", each with what was picked and what was turned down.
