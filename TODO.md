@@ -118,6 +118,37 @@ its role's table (`td.ui` `CLAUDE.md`). Only the wood and iron every family buil
 its tones into rows of `TowerLooks` or `EffectLooks` by role (a lamp's colour, a cue's mark, a shot's core), and
 share a row where two families already paint the same tone; render the art sheets after, which must not change.
 
+### Dark things get lost on dark ground
+
+What is black, dark or a shadow has no look of its own that holds on every ground. The floors are dark, a boss's phase
+darkens them further, and dark bodies, plumes, veils and shadows sink into them. Each was lifted by itself, each in
+another way. The darker floor that `docs/features/FEATURE-board-clarity.md` plans ("Board") makes it worse, so this is
+best settled before that floor or with it.
+
+**Seen in the redraw of shells and missiles (2026-12-17):** a black see-through shadow was a hole on light floors and
+nearly invisible on the Rift; the Shade missile's veil vanished on The Last Hour; the Nuke's plume was murky, and the
+purple Tar cask sank into the Rift's purple.
+
+**What worked there:**
+- A shadow that tells the player something (where a shot lands) is a veil lighter than every floor, one for all
+  (`LobShadow`). Black at some alpha has no setting that suits both the lightest floor and the darkest.
+- A thin pale rim in the thing's own hue, on its lit side (`SHADE_RIM`), keeps it dark and still shows it.
+- A dark mass needs a mid tone as its body, the darkest tone only as its edge, and one bright accent (the Nuke).
+- A hue too near a level's floor needs lighter parts (the Tar cask's hoops), not more of its colour.
+- Judged on all six floors side by side, at 1x and squinted; one floor hid every one of these faults.
+
+**Where:** `docs/UI.md` section 8, rules 4, 6 and 12: rule 6 asks for 3:1 of what stands, and nothing asks it of an effect,
+a shot or a shadow. `LookChecks` reports no effect's contrast, nor any contrast on the ground of a boss's phase (`GroundMoods`).
+The colours are in `EffectLooks`, `SceneLight` and the levels' `BoardGround`.
+**Approach:** one rule for the dark, chosen by the owner from renders on all six floors and in a boss's darkest phase:
+- ⭐ a pale rim in the thing's own hue, with the mid-tone body;
+- "dark" drawn as a deep colour of its own (violet or teal, say) instead of black;
+- a faint light pool under dark things.
+
+First list what fails today (Dark and Shade enemies, the burnt and the ash, scorches, tower shadows, the Shade tower,
+the bosses' phases). A full outline round everything goes against rule 8 (shapes separate by value, not outlines), so
+it would mean changing that rule. Then write the rule into section 8 and let `LookChecks` report effects and phase grounds.
+
 ### Paint families over their share at 2x
 
 **Where:** `td.PerformanceHarness --shares` times the 2x paint by family against shares that add up to the 16 ms gate.
