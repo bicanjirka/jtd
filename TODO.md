@@ -121,17 +121,20 @@ share a row where two families already paint the same tone; render the art sheet
 
 **Where:** `td.PerformanceHarness --shares` times the 2x paint by family against shares that add up to the 16 ms gate.
 Every gate holds on every loadout but three boss fights (the next entry) and `nukes`, yet some families take more than their share
-(figures from `docs/plans/shipped/visual-revamp-perf-log.md`, B4): the Nuke's fire (37.6 of 3.5 on `nukes`, where up to 25 burn
-at once and the whole paint takes 42.9 ms at 2x; accepted, as a Nuke is rare in play and one on the full board fits the
-gate, 15.2), the Stormcaller's shock with its three live arcs a
+(figures from `docs/plans/shipped/visual-revamp-perf-log.md`, B4): the Stormcaller's shock with its three live arcs a
 shocked enemy (shots 6.8 on `only=BURST`), the Mortar's shells and blasts (5.5), heat coats and crowds on the
 Scorcher's and Aerie's boards and the full board (enemies 4.9, 5.7 and 4.4 of 4.0), the Beacon's works on its board
 (towers 4.9 of 4.0), and the Obelisk's board, where ground and fields take 4.4 of 2.0 though the fields lie in the
 ground's kept picture (2026-12-16; `--draws` says which draw). Since B4 the family-timed painter pays its own
 first sight, so the figures read stricter than B3's.
+The Nuke is over on purpose: each is painted anew in every frame for 3 ms, 5 at worst, so `nukes`, where up to 25 burn at once,
+takes 42.7 ms at 2x and 19.1 at 1x (held 34.4 and 14.8) and its shots 37.4 of 3.5 (2026-12-17). Nukes are rare in play, and
+one in every frame of the full board fits the gate (14.7 to 15.3).
 **Approach:** keep what does not change from frame to frame as a picture: the shock's arcs as pictures per still-pose
 body outline in a few sets (about a third off the Burst's shots), the path marks into the ground's kept picture.
-Profile each with `--jfr` first. Once every family is within its share, make `--gate-shares` the default.
+Profile each with `--jfr` first. If play ever brings several Nukes at once, let all but the newest few leave out their glows,
+coals and climbing puffs and paint the burnt disc alone once their wall has gone; until then, judge the Nuke by one on
+the full board, and `nukes` by its other families. Once every family is within its share, make `--gate-shares` the default.
 **The full board paints in 12 ms of the 16** (2026-12-16). The default run is the Amber Hive, whose Warden walks with
 four Elite Brood Nurses: they live through the fight and keep casting Mend and Ward, so heal glows, shield bubbles and
 cast rings are drawn on every drone around her, about 2.5 ms of enemies. Make a restoring effect's look cheap per body
