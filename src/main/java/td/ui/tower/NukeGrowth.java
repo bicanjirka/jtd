@@ -199,6 +199,11 @@ record NukeGrowth(double f, double edge, double cell) {
         return STEM_FOLLOWS.gone(this.f);
     }
 
+    /** How much of the stem there is: in the cap it is gone before the cap's pieces part and would show it. */
+    double stemLeft() {
+        return this.stemmed() * (1 - Easing.inOut(0.62, 0.82, this.swallowed()));
+    }
+
     /** How strong the pale disc round the stem is: it comes as the cloud climbs through it. */
     double disc() {
         return Easing.inOut(0.4, 0.7, this.rise()) * DISC_GOES.left(this.f);

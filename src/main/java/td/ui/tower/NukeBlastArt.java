@@ -178,9 +178,9 @@ final class NukeBlastArt {
      */
     private void stem(NukeCloudArt cloud) {
         NukeGrowth w = this.growth;
-        double alpha = w.stemmed();
+        double alpha = w.stemLeft();
         double gone = w.swallowed();
-        if (gone >= 1) {
+        if (alpha <= 0) {
             return;
         }
         double foot = w.stem() * (1 - 0.7 * gone);

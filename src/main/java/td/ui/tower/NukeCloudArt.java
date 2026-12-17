@@ -159,7 +159,7 @@ final class NukeCloudArt {
             int side = i % 2 == 0 ? -1 : 1;
             double half = wide * (0.62 - 0.36 * Math.sin(Math.PI * Math.min(1, share * 1.25)));
             double r = wide * (0.5 - 0.14 * share) * Math.min(1, Math.min(share, 1 - share) * 5);
-            this.puff(w.lean() * share * share + side * half, -foot - (top - foot) * share, r * 1.25 * left, 0.05 + 0.1 * share, 0.6, w.stemmed());
+            this.puff(w.lean() * share * share + side * half, -foot - (top - foot) * share, r * 1.25 * left, 0.05 + 0.1 * share, 0.6, w.stemLeft());
         }
     }
 
