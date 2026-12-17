@@ -2,6 +2,7 @@ package td.ui.tower;
 
 import td.ui.being.BeingPainter;
 import td.ui.paint.ColorAlpha;
+import td.ui.paint.Easing;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.Noise;
 import td.ui.render.EffectLook;
@@ -30,7 +31,7 @@ final class NukeGroundArt {
     private static final double WALL = 0.93;
     private static final double WALL_LOBES = 0.045;
     /** A tone of the wall narrower than this share of the way out fades. */
-    private static final double BAND_LEAST = 0.01;
+    private static final double BAND_LEAST = 0.025;
     /** How far out two lobes meet, against how high a lobe is. */
     private static final double VALLEY = 0.35;
     /** How much the mound's lobes are spread toward its sides, where a ring seen from above would crowd them. */
@@ -77,7 +78,7 @@ final class NukeGroundArt {
 
     /** One tone of the wall, from {@code outer} of the way out in to {@code inner} of it, gone as the two meet. */
     private void band(double reach, double outer, double inner, int kind, Color tone) {
-        double there = this.growth.wall() * Math.min(1, (outer - inner) / BAND_LEAST);
+        double there = this.growth.wall() * Easing.inOut((outer - inner) / BAND_LEAST);
         if (there > 0.01) {
             Path2D.Double band = this.heap(reach * outer, reach * WALL_LOBES, 1, kind);
             band.setWindingRule(Path2D.WIND_EVEN_ODD);

@@ -58,12 +58,12 @@ record NukeGrowth(double f, double edge, double cell) {
     private static final Beat COALS_REDDEN = new Beat(0.3, 0.7);
     private static final Beat WALL_GOES = new Beat(0.38, 0.56);
     // What stands under the cap goes first, then the cap darkens, parts and thins, and the burnt ground goes last.
+    private static final Beat STEM_FOLLOWS = new Beat(0.41, 0.75);
     private static final double COALS_DIE = 0.45;
     private static final double COALS_DEAD = 0.98;
     private static final Beat HEART_GOES = new Beat(0.48, 0.64);
     private static final Beat DISC_GOES = new Beat(0.48, 0.74);
     private static final Beat MOUND_GOES = new Beat(0.5, 0.63);
-    private static final Beat STEM_FOLLOWS = new Beat(0.5, 0.68);
     private static final Beat LIGHT_GOES = new Beat(0.55, 0.74);
     private static final Beat CLOUD_DARKENS = new Beat(0.56, 0.8);
     private static final Beat CLOUD_GLOW_GOES = new Beat(0.6, 0.95);

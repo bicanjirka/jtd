@@ -187,7 +187,8 @@ public final class Zone {
         return dx * dx + dy * dy <= (double) this.radius * this.radius;
     }
 
-    int ageTicks() {
+    /** How long it has been on the board. */
+    public int ageTicks() {
         return this.ageTicks;
     }
 
