@@ -2,11 +2,37 @@
 
 > **Status: brainstorm, not ready for planning and not done.** This records seven rounds of review held on
 > 2026-12-08. The direction is settled, but many details are still proposals, and the request will be iterated further
-> before anyone plans or builds it. Nothing here is built.
+> before anyone plans or builds it as a whole. Its effects are being redrawn one family at a time; "Redrawn one family at
+> a time" says what is done.
 
 > **Since 2026-12-17** the Nuke, the Mortar's blasts and their payload grounds are redrawn and shipped, and are the
 > benchmark for every other look (`docs/UI.md`, "The flat style"). Where this request differs, they win: round puffs in
 > flat tones and a warm glow are in, so "no puffs" and "Mortar blasts" below no longer hold as written.
+
+## Redrawn one family at a time
+
+The effects of this feature ship family by family, each to the bar of the Mortar's blasts, by the `jtd-visual-polish`
+skill. Each family's row moves up as it ships.
+
+| Family | State |
+|---|---|
+| The Nuke, the Mortar's seven blasts, the burning, tar and frost ground | Shipped 2026-12-17 |
+| The Mortar's shells and the Aerie's missiles in flight, with their trails | In work |
+| The weak spots below | Not started; which, and in what order, is the owner's call |
+
+**Shells in flight, the requester's main objection (2026-12-17):** the puffs after a Mortar fires look so like the shell
+that it seems to have shot three shells, two of them puffs. One shot must read as one shell in every frame. So no
+trail, and no smoke at the muzzle, has a separate lump of the shell's size, shape or tone.
+
+**Weak spots seen on the way (2026-12-17):**
+
+1. **The puff beside an enemy that dodges** is the same grey pebbles the shells trailed. "Effects" below drops it, and
+   the external review asks for a crisp mark of its own instead, since it alone says "missed".
+2. **The Stormcaller's and the Hexer's hits** are faint thin circles, weak beside the Mortar's blasts. ⭐ Next.
+3. **The Stormcaller's and the Hexer's shots** are small glowing dots whose trails can hardly be seen.
+4. **An empty place in the Aerie's nest** looks like a lump of coal. "Towers" below already drops the eggs for a gauge
+   at its foot, which would end this too.
+5. **The Ruby tower's birds** look like stray sparks, not birds.
 
 ## Where we are
 
@@ -275,7 +301,8 @@ maximized 1080p window draws at (2.16x).
 - **Kept:** the hex aura, the ice hexagon, the softened Nuke light, the lightning.
 
 ### Mortar blasts
-No mock exists yet; this is the rule the first blast render is drawn from.
+The blasts have shipped since, in another shape than this rule: what is said here of the reach, the thrown pieces, the
+scorch and the Nuke is a record. "In flight" still holds.
 - **In flight:** the shell and one tapered tail, in place of the trail of puffs.
   - ❔ The tail's colour: ⭐ the shell kind's, so what is coming reads before it lands; or the Mortar's own, as the
     rule for shots says.
