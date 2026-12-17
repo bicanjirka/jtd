@@ -58,6 +58,23 @@ public final class CannonballProjectile implements Projectile {
         return this.carried;
     }
 
+    /** Where it was fired from, on the ground: its tower's centre. */
+    public double startX() {
+        return this.startX;
+    }
+
+    public double startY() {
+        return this.startY;
+    }
+
+    public double destinationX() {
+        return this.destinationX;
+    }
+
+    public double destinationY() {
+        return this.destinationY;
+    }
+
     /** How far it flies over the ground, from the muzzle to where it lands, in pixels. */
     public double distance() {
         return Math.hypot(this.destinationX - this.startX, this.destinationY - this.startY);

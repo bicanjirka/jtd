@@ -6,21 +6,19 @@ import td.projectile.MissileLook;
 import td.projectile.MissileProjectile;
 import td.projectile.Projectile;
 import td.projectile.ShellLook;
-import td.ui.render.CannonballDraw;
-import td.ui.render.EffectLook;
+import td.ui.paint.Easing;
+import td.ui.render.FlightTrail;
 import td.ui.render.LoadedMissile;
 import td.ui.render.LoadedShell;
 import td.ui.render.MissileDraw;
 import td.ui.render.PlacedDraw;
 import td.ui.render.ProjectileDraw;
-import td.ui.render.ShellTrail;
-import td.ui.render.SmokeDraw;
-import td.ui.render.TrailLook;
+import td.ui.render.ShellAim;
+import td.ui.render.ShellDraw;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Describes each projectile, interpolated between ticks. A lobbed shot's position is its point on the ground; how high
@@ -29,13 +27,8 @@ import java.util.Optional;
  */
 public final class ProjectileFrameBuilder {
 
-    /** A puff's radius in pixels when fresh, and how opaque it starts. */
-    private static final float SMOKE_RADIUS = 2f;
-    private static final float SMOKE_ALPHA = 0.5f;
-    /** A missile trails a puff at every this many of the points it has passed, so its trail is a few puffs. */
-    private static final int MISSILE_PUFF_STRIDE = 2;
     /** How long a missile of the standard size is drawn, in cells: the same in the nest as in flight. */
-    static final float MISSILE_LENGTH_CELLS = 0.22f;
+    static final float MISSILE_LENGTH_CELLS = 0.36f;
     /**
      * The one steep arc of every lobbed shot, in cells: it climbs this high over its launch, and this much more for
      * every cell it flies on the ground, so even a short lob goes up high and drops almost straight down.
@@ -45,17 +38,36 @@ public final class ProjectileFrameBuilder {
     /** No lob climbs higher than this, in cells, so a long one stays on the board. */
     private static final float LOB_TOP_CELLS = 2.6f;
     /**
-     * A Mortar's shell leaves from its muzzle, this high over the tower's centre on screen, in cells: the muzzle's
-     * height whatever the tier, its flash and smoke hiding the difference, so the shell keeps no link to its tower.
+     * A Mortar's shell starts its arc this high over the tower's centre on screen, in cells, whatever the tier; it is
+     * drawn out of the muzzle as that tower has it.
      */
     static final float SHELL_LAUNCH_CELLS = 0.55f;
     /** At its peak the shadow is this much smaller than on the ground. */
     private static final float SHADOW_SHRINK = 0.45f;
-    /** A shell's tail runs back over the ground it flew in this many ticks, a point for its head and each piece. */
-    private static final float TRAIL_TICKS = 7f;
-    private static final int TRAIL_POINTS = ShellTrail.MOST_PIECES + 1;
-    /** A Normal carrying a share of a payload draws a thinner tail than the payload shell itself. */
-    private static final float CARRIED_TRAIL_WIDTH = 0.6f;
+    private static final int TRAIL_POINTS = 12;
+    /**
+     * A shell coming down burns this much of its tail off from this share of its way on, so little is left as it
+     * lands.
+     */
+    private static final double TAIL_BURNS_OFF = 0.55;
+    private static final double TAIL_BURNS_OFF_FROM = 0.7;
+    /**
+     * A shell whose length shows no less than the first of these at the narrowest keeps its tail as it turns over the
+     * top of its arc; at the second and under, the tail draws in, from where the shell shows this much of its length.
+     */
+    private static final double OPEN_TURN = 0.75;
+    private static final double TIGHT_TURN = 0.3;
+    private static final double DRAWS_IN = 0.9;
+    private static final int SEEDS = 1000;
+    /**
+     * A shell comes out of the bore at this share of its size, whole this far on, and is on its arc alone this far
+     * on, in cells.
+     */
+    private static final double IN_BORE = 0.45;
+    private static final double LEAVES_BORE_CELLS = 0.3;
+    private static final double MUZZLE_CELLS = 1;
+    /** A shell's shadow comes in once it is this far out, in cells: clear of its own tower. */
+    private static final double SHADOW_LEAVES_CELLS = 0.5;
 
     /** A missile leaves its nest for its flight, and comes back into it, over this many cells round its tower. */
     private static final float NEST_DROP_CELLS = 1f;
@@ -65,22 +77,26 @@ public final class ProjectileFrameBuilder {
     private final int scale;
     private final int tick;
     private final Map<Vec2, Vec2> nestLaunches;
+    private final Map<Vec2, Vec2> muzzles;
 
     /**
-     * A builder for the frame at {@code tick}, which a tail's flicker follows. {@code nestLaunches} says where each
-     * Aerie's missiles leave its nest, in board pixels, by the centre they fly from.
+     * A builder for the frame at {@code tick}, which the tails of missiles move with. Both maps are by the centre of
+     * the tower a shot left, in board pixels: {@code nestLaunches} says where an Aerie's missiles leave its nest,
+     * {@code muzzles} how far ahead of its centre and how high over it a Mortar's muzzle lies.
      */
-    public ProjectileFrameBuilder(int tick, double interpolationAlpha, int scale, Map<Vec2, Vec2> nestLaunches) {
+    public ProjectileFrameBuilder(int tick, double interpolationAlpha, int scale, Map<Vec2, Vec2> nestLaunches,
+                                  Map<Vec2, Vec2> muzzles) {
         this.tick = tick;
         this.interpolationAlpha = interpolationAlpha;
         this.scale = scale;
         this.nestLaunches = Map.copyOf(nestLaunches);
+        this.muzzles = Map.copyOf(muzzles);
     }
 
     /** Describes {@code projectile} as it is drawn this frame. */
     public void add(Projectile projectile) {
         switch (projectile) {
-            case CannonballProjectile cannonball -> this.addCannonball(cannonball);
+            case CannonballProjectile shell -> this.addShell(shell);
             case MissileProjectile missile -> this.addMissile(missile);
         }
     }
@@ -98,17 +114,6 @@ public final class ProjectileFrameBuilder {
         };
     }
 
-    static EffectLook lookFor(ShellLook look) {
-        return switch (look) {
-            case NORMAL, HEAVY -> EffectLook.CANNONBALL;
-            case FLARE -> EffectLook.FLARE;
-            case NAPALM -> EffectLook.NAPALM;
-            case TAR -> EffectLook.TAR;
-            case CRYO -> EffectLook.FROST;
-            case NUKE -> EffectLook.NUKE;
-        };
-    }
-
     /** The drawing of a shell of {@code look}: the same in flight as in the bore and in the pane. */
     public static LoadedShell loadedShellOf(ShellLook look) {
         return switch (look) {
@@ -119,21 +124,6 @@ public final class ProjectileFrameBuilder {
             case TAR -> LoadedShell.TAR;
             case CRYO -> LoadedShell.CRYO;
             case FLARE -> LoadedShell.FLARE;
-        };
-    }
-
-    /**
-     * The tail a shell of {@code look} draws in flight: every payload's, a flare's and a nuke's glow. A plain shell's
-     * faint smoke is drawn only when it carries no payload and does not streak.
-     */
-    private static Optional<TrailLook> trailOf(ShellLook look) {
-        return switch (look) {
-            case NAPALM -> Optional.of(TrailLook.NAPALM);
-            case TAR -> Optional.of(TrailLook.TAR);
-            case CRYO -> Optional.of(TrailLook.CRYO);
-            case FLARE -> Optional.of(TrailLook.FLARE);
-            case NUKE -> Optional.of(TrailLook.NUKE);
-            case NORMAL, HEAVY -> Optional.empty();
         };
     }
 
@@ -152,15 +142,9 @@ public final class ProjectileFrameBuilder {
 
     private static float footOf(ProjectileDraw projectile) {
         return switch (projectile) {
-            case CannonballDraw shell -> shell.y();
+            case ShellDraw shell -> shell.y();
             case MissileDraw missile -> missile.y();
-            case SmokeDraw smoke -> smoke.y();
         };
-    }
-
-    /** The peak of a shell's arc, from its flight's length on the ground. */
-    private float peakOf(CannonballProjectile projectile) {
-        return lobPeak(projectile.distance() / this.scale, this.scale);
     }
 
     /** How high a lob that flies {@code groundCells} on the ground climbs over its launch at its peak, in pixels. */
@@ -183,56 +167,127 @@ public final class ProjectileFrameBuilder {
         return (float) (1 - SHADOW_SHRINK * 4 * share * (1 - share));
     }
 
-    /** How far a shell has flown of its way at its ground point {@code x, y}, 0..1. */
-    private static double flownShare(CannonballProjectile projectile, double x, double y) {
-        double distance = projectile.distance();
-        return distance > 0 ? projectile.flownAt(x, y) / distance : 1;
-    }
+    /**
+     * The way of one shell over the board, in pixels: from over its tower's centre along the unit step of its way, up
+     * its lob, and drawn out of its tower's muzzle, as far ahead of the centre and as high as that lies.
+     */
+    private final class Arc {
 
-    /** How high a shell under this {@code peak} is over its ground point at {@code x, y}. */
-    private float liftAt(CannonballProjectile projectile, float peak, double x, double y) {
-        return lobLift(SHELL_LAUNCH_CELLS * this.scale, peak, flownShare(projectile, x, y));
-    }
+        private final int scale = ProjectileFrameBuilder.this.scale;
+        private final Vec2 start;
+        private final double wayX;
+        private final double wayY;
+        private final double distance;
+        private final double launch;
+        private final double peak;
+        private final Vec2 muzzle;
 
-    private void addCannonball(CannonballProjectile projectile) {
-        float x = lerp(projectile.getPrevX(), projectile.getX(), this.interpolationAlpha);
-        float y = lerp(projectile.getPrevY(), projectile.getY(), this.interpolationAlpha);
-        float peak = this.peakOf(projectile);
-        float lift = this.liftAt(projectile, peak, x, y);
-        float shadowScale = lobShadowScale(flownShare(projectile, x, y));
-        LoadedShell kind = loadedShellOf(projectile.look());
-        Optional<ShellTrail> trail = trailOf(projectile.look()).map(look -> this.trail(projectile, peak, x, y, look, 1f))
-                .or(() -> projectile.carried().flatMap(ProjectileFrameBuilder::trailOf)
-                        .map(look -> this.trail(projectile, peak, x, y, look, CARRIED_TRAIL_WIDTH)));
-        boolean streak = projectile.stats().streak() && trail.isEmpty();
-        if (!streak && trail.isEmpty()) {
-            trail = Optional.of(this.trail(projectile, peak, x, y, TrailLook.SMOKE, 1f));
+        Arc(CannonballProjectile shell) {
+            this.start = new Vec2(shell.startX(), shell.startY());
+            this.distance = Math.max(1, shell.distance());
+            this.wayX = (shell.destinationX() - shell.startX()) / this.distance;
+            this.wayY = (shell.destinationY() - shell.startY()) / this.distance;
+            this.launch = SHELL_LAUNCH_CELLS * this.scale;
+            this.peak = lobPeak(this.distance / this.scale, this.scale);
+            this.muzzle = ProjectileFrameBuilder.this.muzzleAt(this.start);
         }
-        float tailX = streak ? (float) projectile.getPrevX() : x;
-        float tailY = streak ? (float) projectile.getPrevY()
-                - this.liftAt(projectile, peak, projectile.getPrevX(), projectile.getPrevY()) : y - lift;
-        this.draws.add(new CannonballDraw(lookFor(projectile.look()), x, y, lift, shadowScale,
-                projectile.stats().size(), tailX, tailY, Optional.of(kind), trail));
+
+        /** Where the shell is drawn once it has flown {@code flown}. */
+        Vec2 at(double flown) {
+            double leaving = Math.max(0, 1 - flown / (MUZZLE_CELLS * this.scale));
+            double ahead = flown + this.muzzle.x() * leaving;
+            return new Vec2(this.start.x() + this.wayX * ahead, this.start.y() + this.wayY * ahead - this.lift(flown)
+                    - (this.muzzle.y() - this.launch) * leaving);
+        }
+
+        double lift(double flown) {
+            return lobLift((float) this.launch, (float) this.peak, flown / this.distance);
+        }
+
+        /** How the shell stands to the eye, which looks down the board from the south. */
+        ShellAim aim(double flown) {
+            double from = Math.clamp(flown, 1, Math.max(1, this.distance - 1));
+            Vec2 before = this.at(from - 1);
+            Vec2 after = this.at(from + 1);
+            double x = (after.x() - before.x()) / 2;
+            double y = (after.y() - before.y()) / 2;
+            double rise = (this.lift(from + 1) - this.lift(from - 1)) / 2;
+            double seen = Math.min(1, Math.hypot(x, y) / Math.hypot(1, rise));
+            return new ShellAim(Math.atan2(y, x), seen, Math.copySign(Math.sqrt(1 - seen * seen), this.wayY + rise));
+        }
+
+        /**
+         * How much of a tail of {@code tail} pixels that is {@code reach} long shows. A shell lobbed up or down the
+         * screen comes to fly along the eye's line near the top of its arc and then turns back over its own way: its
+         * tail draws in behind it as it does and is laid anew from there, so it never comes out of its nose.
+         */
+        double shown(double reach, double flown, double tail, double seen) {
+            double turnsAt = this.distance * (1 - (this.wayY * this.distance + this.launch) / (4 * this.peak)) / 2;
+            double narrowest = Math.sqrt(2) * Math.abs(this.wayX) / Math.hypot(1, this.wayY);
+            double tight = Easing.inOut(OPEN_TURN, TIGHT_TURN, narrowest);
+            double drawnIn = flown < turnsAt ? reach * Easing.inOut(0, DRAWS_IN, seen) : Math.min(reach, (flown - turnsAt) / tail);
+            return reach + (drawnIn - reach) * tight;
+        }
+
+        /** Tells this shell's tail from another's by where it flies from and to. */
+        int seed() {
+            double to = (this.start.x() + this.wayX * this.distance) * 13 + (this.start.y() + this.wayY * this.distance) * 17;
+            return Math.floorMod((int) (this.start.x() * 31 + this.start.y() * 7 + to), SEEDS);
+        }
     }
 
     /**
-     * The tail of a shell now over {@code x, y}: back along the ground it came over, each point lifted to where the arc
-     * had it, so the tail bends with the arc. It is no longer than the way flown so far.
+     * How far ahead of its centre and how high over it the muzzle of the Mortar at {@code centre} lies. A shell
+     * outlives a Mortar that is sold; it keeps to the arc every tier shares, which only its first cell can tell apart.
      */
-    private ShellTrail trail(CannonballProjectile projectile, float peak, float x, float y, TrailLook look,
-                             float width) {
-        double dx = projectile.getX() - projectile.getPrevX();
-        double dy = projectile.getY() - projectile.getPrevY();
-        double step = Math.hypot(dx, dy);
-        double length = step > 0 ? Math.min(projectile.flownAt(x, y), TRAIL_TICKS * projectile.stats().speed()) : 0;
-        List<ShellTrail.Point> points = new ArrayList<>(TRAIL_POINTS);
+    private Vec2 muzzleAt(Vec2 centre) {
+        Vec2 muzzle = this.muzzles.get(centre);
+        return muzzle != null ? muzzle : new Vec2(0, SHELL_LAUNCH_CELLS * this.scale);
+    }
+
+    private void addShell(CannonballProjectile projectile) {
+        float x = lerp(projectile.getPrevX(), projectile.getX(), this.interpolationAlpha);
+        float y = lerp(projectile.getPrevY(), projectile.getY(), this.interpolationAlpha);
+        double flown = projectile.flownAt(x, y);
+        Arc arc = new Arc(projectile);
+        LoadedShell kind = loadedShellOf(projectile.look());
+        double tail = tailTicks(kind) * projectile.stats().speed();
+        double share = Math.min(1, flown / arc.distance);
+        ShellAim aim = arc.aim(flown);
+        double burnt = Math.min(flown / tail, 1 - TAIL_BURNS_OFF * Easing.inOut(TAIL_BURNS_OFF_FROM, 1, share));
+        double reach = arc.shown(burnt, flown, tail, aim.seen());
+        List<FlightTrail.Point> points = new ArrayList<>(TRAIL_POINTS);
         for (int i = 0; i < TRAIL_POINTS; i++) {
-            double back = length * i / (TRAIL_POINTS - 1);
-            double px = x - (step > 0 ? dx / step * back : 0);
-            double py = y - (step > 0 ? dy / step * back : 0);
-            points.add(new ShellTrail.Point((float) px, (float) py - this.liftAt(projectile, peak, px, py)));
+            double back = reach * i / (TRAIL_POINTS - 1);
+            Vec2 at = arc.at(flown - back * tail);
+            points.add(new FlightTrail.Point(at.x(), at.y(), back));
         }
-        return new ShellTrail(look, width * projectile.stats().size(), List.copyOf(points), this.tick);
+        float size = (float) (projectile.stats().size() * (IN_BORE + (1 - IN_BORE) * Easing.out(flown / (LEAVES_BORE_CELLS * this.scale))));
+        this.draws.add(new ShellDraw(kind, projectile.carried().map(ProjectileFrameBuilder::loadedShellOf), x, y,
+                (float) arc.lift(flown), aim, lobShadowScale(share),
+                (float) Easing.inOut(SHADOW_LEAVES_CELLS, SHADOW_LEAVES_CELLS * 2, flown / this.scale), size,
+                new FlightTrail(List.copyOf(points), flown / tail, reach, arc.seed())));
+    }
+
+    /** How long a whole tail of {@code kind} is, in the ticks it flies it. */
+    private static double tailTicks(LoadedShell kind) {
+        return switch (kind) {
+            case NORMAL -> 3;
+            case HEAVY -> 8;
+            case NUKE -> 13;
+            case NAPALM, TAR, CRYO -> 7;
+            case FLARE -> 4.5;
+        };
+    }
+
+    /** How long a whole tail of {@code kind} is, in the ticks it flies it. */
+    private static double tailTicks(LoadedMissile kind) {
+        return switch (kind) {
+            case FROST -> 4;
+            case RUBY -> 3.7;
+            case SHADE -> 5.5;
+            case WHITE -> 6;
+        };
     }
 
     /** How far from its home a missile's nest sends it off, in board pixels: none for a missile with no nest. */
@@ -249,23 +304,45 @@ public final class ProjectileFrameBuilder {
     }
 
     private void addMissile(MissileProjectile projectile) {
-        float x = lerp(projectile.getPrevX(), projectile.getX(), this.interpolationAlpha);
-        float y = lerp(projectile.getPrevY(), projectile.getY(), this.interpolationAlpha);
-        List<MissileProjectile.TrailPoint> trail = projectile.trail();
-        Vec2 launch = this.launchOffset(projectile);
-        for (int i = Math.floorMod(trail.size() - 1, MISSILE_PUFF_STRIDE); i < trail.size(); i += MISSILE_PUFF_STRIDE) {
-            // The oldest puff is the faintest and the widest, as it has had longest to spread.
-            float age = (trail.size() - i) / (float) (trail.size() + 1);
-            double px = trail.get(i).x();
-            double py = trail.get(i).y();
-            float share = this.nestShareAt(projectile, px, py);
-            this.draws.add(new SmokeDraw(EffectLook.SMOKE, (float) (px + launch.x() * share),
-                    (float) (py + launch.y() * share),
-                    SMOKE_RADIUS * (1f + age) * projectile.stats().size(), SMOKE_ALPHA * (1f - age)));
+        double x = lerp(projectile.getPrevX(), projectile.getX(), this.interpolationAlpha);
+        double y = lerp(projectile.getPrevY(), projectile.getY(), this.interpolationAlpha);
+        List<MissileProjectile.TrailPoint> passed = projectile.trail();
+        LoadedMissile kind = loadedMissileOf(projectile.stats().look());
+        double tail = tailTicks(kind);
+        List<FlightTrail.Point> points = new ArrayList<>(passed.size() + 1);
+        points.add(this.onScreen(projectile, x, y, 0));
+        double age = 0;
+        for (int i = passed.size() - 1; i >= 0 && age < tail; i--) {
+            age = passed.size() - 1 - i + this.interpolationAlpha;
+            if (age > 0) {
+                points.add(this.onScreen(projectile, passed.get(i).x(), passed.get(i).y(), age / tail));
+            }
         }
+        FlightTrail.Point head = points.getFirst();
+        int seed = Math.floorMod(Double.hashCode(projectile.launchHeadingRadians() + projectile.homeX() * 31 + projectile.homeY()), SEEDS);
+        // Each of a volley moves in its own time, so their tails don't beat as one.
+        double laid = (this.tick + this.interpolationAlpha) / tail + seed * 0.37;
+        this.draws.add(new MissileDraw(kind, (float) head.x(), (float) head.y(), this.headingOf(projectile, passed),
+                MISSILE_LENGTH_CELLS * this.scale * projectile.stats().size(),
+                new FlightTrail(List.copyOf(points), laid, Math.min(1, age / tail), seed)));
+    }
+
+    /** A missile's heading between the last two ticks: from the way it flew the tick before to the way it flies now. */
+    private double headingOf(MissileProjectile projectile, List<MissileProjectile.TrailPoint> passed) {
+        double now = projectile.headingRadians();
+        if (passed.size() < 2) {
+            return now;
+        }
+        MissileProjectile.TrailPoint last = passed.getLast();
+        MissileProjectile.TrailPoint before = passed.get(passed.size() - 2);
+        double then = Math.atan2(last.y() - before.y(), last.x() - before.x());
+        return then + Math.IEEEremainder(now - then, 2 * Math.PI) * this.interpolationAlpha;
+    }
+
+    /** A point a missile passed, drawn with as much of its nest's height as it has there. */
+    private FlightTrail.Point onScreen(MissileProjectile projectile, double x, double y, double age) {
+        Vec2 launch = this.launchOffset(projectile);
         float share = this.nestShareAt(projectile, x, y);
-        this.draws.add(new MissileDraw(loadedMissileOf(projectile.stats().look()), (float) (x + launch.x() * share),
-                (float) (y + launch.y() * share), projectile.headingRadians(),
-                MISSILE_LENGTH_CELLS * this.scale * projectile.stats().size()));
+        return new FlightTrail.Point(x + launch.x() * share, y + launch.y() * share, age);
     }
 }

@@ -37,12 +37,12 @@ enum DrawHeight {
                  FootDustDraw _, PumpSteamDraw _, EmbersDraw _, TowerDepartDraw _, TowerGlowDraw _, NestDraw _,
                  ZoneStandingDraw _, EnemyHoldDraw _, EnemyHeatDraw _, EnemyRimDraw _, CastGatherDraw _,
                  FlameDraw _, ShovedDraw _ -> STANDING;
-            case BeamDraw _, TracerDraw _, BulletDraw _, LaserDraw _, CannonballDraw _,
+            case BeamDraw _, TracerDraw _, BulletDraw _, LaserDraw _, StoneDraw _, ShellDraw _,
                  SpellOrbDraw _, CurseDraw _, HexAuraDraw _, EnemyIceDraw _, EnemyEggDraw _,
                  DoomHeadDraw _ -> LOW_AIR;
             case ShockDraw shock -> shock.belowWhatStands() ? STANDING : LOW_AIR;
             case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
-            case FlockDraw _, MissileDraw _, SmokeDraw _, ThunderboltDraw _ -> HIGH_AIR;
+            case FlockDraw _, MissileDraw _, ThunderboltDraw _ -> HIGH_AIR;
             case TowerIceDraw _ -> LOW_AIR;
             case FrostTrailDraw _ -> GROUND;
             case BlizzardDraw blizzard -> blizzard.layer() == BlizzardDraw.Layer.SNOW ? GROUND : HIGH_AIR;

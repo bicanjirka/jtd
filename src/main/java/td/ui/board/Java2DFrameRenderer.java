@@ -54,8 +54,7 @@ public final class Java2DFrameRenderer {
     private final KeptPictures pictures = new KeptPictures();
     private final EnemyPainter enemies = new EnemyPainter();
     private final GroundMarkPainter groundMarks = new GroundMarkPainter();
-    private final ProjectilePainter projectiles = new ProjectilePainter();
-    private final TowerEffectPainter towerEffects = new TowerEffectPainter(this.projectiles);
+    private final TowerEffectPainter towerEffects = new TowerEffectPainter();
     private final TowerGroundPainter towerGround = new TowerGroundPainter();
     private final ZonePainter zones = new ZonePainter(new KeptPatches());
     private final GroundPainter groundPainter = new GroundPainter(this.zones);
@@ -147,7 +146,7 @@ public final class Java2DFrameRenderer {
             case TowerSpriteDraw sprite -> TowerSprites.paint(g2, sprite, scale, this.light);
             case UpgradeArrowDraw arrow -> this.towerGround.paintUpgradeArrow(g2, arrow.sprite(), scale);
             case TowerEffectDraw effect -> this.towerEffects.paint(g2, effect, scale, this.light);
-            case ProjectileDraw projectile -> this.projectiles.paint(g2, projectile, scale, this.light);
+            case ProjectileDraw projectile -> ProjectilePainter.paint(g2, projectile, scale);
             case DamageNumberDraw number -> DamageNumberPainter.paint(g2, number, scale);
         }
     }

@@ -5,7 +5,7 @@ package td.ui.render;
  * a tower that is not its kept picture.
  */
 public sealed interface TowerEffectDraw extends BoardDraw permits TowerLifeDraw, BeamDraw, RingDraw,
-        ShadowDraw, WardOutlineDraw, IceWakeDraw, RefundMarkDraw, TracerDraw, CannonballDraw,
+        ShadowDraw, WardOutlineDraw, IceWakeDraw, RefundMarkDraw, TracerDraw, StoneDraw,
         TowerMomentDraw, BulletDraw, LaserDraw, ExecutionDraw, FlameDraw, BlastDraw, SpellDraw, LightEdgeDraw,
         LitEnemyDraw, TowerGaugeDraw, FrostDraw {
 }

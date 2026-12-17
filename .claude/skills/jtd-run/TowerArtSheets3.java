@@ -5,6 +5,8 @@ import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
@@ -273,27 +275,6 @@ final class TowerArtSheets3 {
         }
     }
 
-    static Flyer shellFlyer(String kind) {
-        return (g, x, y, heading) -> {
-            Color trail = switch (kind) {
-                case "napalm" -> new Color(0xff8a2a);
-                case "cryo" -> new Color(0xd6f1ff);
-                case "flare" -> new Color(0xfff2a8);
-                default -> null;
-            };
-            if (trail != null) {
-                for (int i = 1; i <= 4; i++) {
-                    g.setColor(TowerArt.alpha(trail, 0.6 - i * 0.12));
-                    g.fill(TowerArt.circ(x - TowerArt.cos(heading) * i * 0.055, y - TowerArt.sin(heading) * i * 0.055, 0.034 - i * 0.005));
-                }
-            }
-            AffineTransform save = g.getTransform();
-            g.translate(x, y);
-            td.ui.tower.TowerArtGame.paintShell(g, td.ui.render.LoadedShell.valueOf(kind.toUpperCase()), 0.06, 64);
-            g.setTransform(save);
-        };
-    }
-
     static Flyer stone(int rgb, boolean charged) {
         return (g, x, y, heading) -> {
             if (charged) {
@@ -479,18 +460,20 @@ final class TowerArtSheets3 {
         });
         y += h + 44;
         // Mortar
-        TowerArtSheets.text(g, "Mortar: every shell kind in flight, the same drawing as in the barrel and the pane", 20, y + 14, TowerArtSheets.TEXT, 13, true);
+        TowerArtSheets.text(g, "Mortar: every shell kind as the game draws it, on the way up and coming down, with its tail and shadow", 20, y + 14, TowerArtSheets.TEXT, 13, true);
         String[] kinds = {"normal", "heavy", "nuke", "napalm", "tar", "cryo", "flare"};
-        String[] names = {"Normal|dark iron ball", "Heavy|larger, bright band", "Nuke|hazard glow; a 75% ring", "Napalm|flame trail", "Tar|black, glossy",
-            "Cryo|frost trail", "Flare|a spark, short trail"};
+        String[] names = {"Normal|iron, muted embers", "Heavy|finned bomb, a fire tail", "Nuke|heavy dark plume; a 75% ring", "Napalm|canister, torn flame",
+            "Tar|cask, a rope of tar", "Cryo|cut ice, frost needles", "Flare|star shell, gold tail"};
         for (int i = 0; i < kinds.length; i++) {
             String kind = kinds[i];
-            tile(g, 20 + i * 184, y + 22, 174, h, px, names[i], gg -> {
-                lob(gg, -1.1, 0.75, 0.7, 0.6, 0.9, 2, shellFlyer(kind));
-                if (kind.equals("flare")) {
-                    return;
+            tile(g, 20 + i * 184, y + 22, 174, h, 44, names[i], gg -> {
+                if (!kind.equals("flare")) {
+                    blast(gg, 1.2, 1.2, kind.equals("nuke") ? 0.3 : 0.25, kind.equals("nuke") ? 0.62 : 0.5, kind.equals("nuke") ? 0.46 : 0);
                 }
-                blast(gg, 0.7, 0.6, kind.equals("nuke") ? 0.3 : 0.25, kind.equals("nuke") ? 0.62 : 0.5, kind.equals("nuke") ? 0.46 : 0);
+                for (double share : new double[] {0.35, 0.8}) {
+                    td.ui.tower.TowerArtGame.paintFlyingShell(gg, td.tower.mortar.ShellKind.valueOf(kind.toUpperCase()),
+                            new double[] {-1.7, 1.3}, new double[] {1.2, 1.2}, share);
+                }
             });
         }
         y += h + 22 + 44;
@@ -503,26 +486,24 @@ final class TowerArtSheets3 {
             TowerArt.nest(gg, b.look(), b.tier(), 1, "frost", false);
             gg.translate(1.5, -0.3);
             dummy(gg, 1.8, -0.5);
-            flight(gg, "frost", new double[] {-1.5, -0.12, -0.6, -0.75, 0.8, -0.2, 1.8, -0.5}, 4);
+            flight(gg, "frost", new double[] {-1.5, -0.12, -0.6, -0.75, 0.8, -0.2, 1.8, -0.5}, 3);
         });
-        tile(g, 340, y + 22, w, h, px, "Swarm: seven peel off in a fan|Ruby shards, Shade wisps", gg -> {
+        tile(g, 340, y + 22, w, h, px, "Ruby peels off in a fan; Shade and, below it,|the White one no tower fires yet", gg -> {
             gg.translate(-1.7, 0.2);
             TowerArt.Build b = TowerArt.build("ruby", 3, st());
             TowerArt.paintCell(gg, b, px);
             gg.translate(1.7, -0.2);
             for (int i = 0; i < 5; i++) {
-                double a = -50 + i * 25;
+                double a = -60 + i * 20;
                 AffineTransform save = gg.getTransform();
                 gg.translate(-1.7 + TowerArt.cos(a) * (0.7 + i * 0.22), 0.2 + TowerArt.sin(a) * (0.7 + i * 0.22));
-                gg.rotate(Math.toRadians(a));
-                TowerArt.missile(gg, "ruby", false);
+                TowerArt.missile(gg, "ruby", Math.toRadians(a));
                 gg.setTransform(save);
             }
             for (int i = 0; i < 3; i++) {
                 AffineTransform save = gg.getTransform();
                 gg.translate(1.0 + i * 0.4, -0.6 + i * 0.5);
-                gg.rotate(Math.toRadians(20 + i * 15));
-                TowerArt.missile(gg, "shade", false);
+                TowerArt.missile(gg, i == 2 ? "white" : "shade", Math.toRadians(20 + i * 15));
                 gg.setTransform(save);
             }
         });
@@ -580,17 +561,23 @@ final class TowerArtSheets3 {
         g.draw(path);
         for (int i = 1; i <= ghosts; i++) {
             double t = Math.pow((double) i / (ghosts + 1), 0.7);
-            double u = 1 - t;
-            double x = u * u * u * xy[0] + 3 * u * u * t * xy[2] + 3 * u * t * t * xy[4] + t * t * t * xy[6];
-            double y = u * u * u * xy[1] + 3 * u * u * t * xy[3] + 3 * u * t * t * xy[5] + t * t * t * xy[7];
-            double dx = 3 * u * u * (xy[2] - xy[0]) + 6 * u * t * (xy[4] - xy[2]) + 3 * t * t * (xy[6] - xy[4]);
-            double dy = 3 * u * u * (xy[3] - xy[1]) + 6 * u * t * (xy[5] - xy[3]) + 3 * t * t * (xy[7] - xy[5]);
-            AffineTransform save = g.getTransform();
-            g.translate(x, y);
-            g.rotate(Math.atan2(dy, dx));
-            TowerArt.missile(g, kind, false);
-            g.setTransform(save);
+            List<double[]> way = new ArrayList<>(List.of(on(xy, t)));
+            // Back along the path in short steps, a tail's length in all or to where the missile left.
+            double tail = 0;
+            for (double back = t - 0.01; back > 0 && tail < TowerArt.MISSILE_TAIL; back -= 0.01) {
+                double[] at = on(xy, back);
+                tail += Math.hypot(at[0] - way.getLast()[0], at[1] - way.getLast()[1]);
+                way.add(at);
+            }
+            td.ui.tower.TowerArtGame.paintMissile(g, kind, way);
         }
+    }
+
+    /** The point {@code t} of the way along the curve through {@code xy}. */
+    private static double[] on(double[] xy, double t) {
+        double u = 1 - t;
+        return new double[] {u * u * u * xy[0] + 3 * u * u * t * xy[2] + 3 * u * t * t * xy[4] + t * t * t * xy[6],
+            u * u * u * xy[1] + 3 * u * u * t * xy[3] + 3 * u * t * t * xy[5] + t * t * t * xy[7]};
     }
 
     /** The Sundial's shade from a stone at 0,0. The floors are near-black, so it is a cool veil, not a dark shadow. */

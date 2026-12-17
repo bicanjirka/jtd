@@ -5,6 +5,6 @@ package td.ui.render;
  * lies, drawn {@code lift} pixels above it, {@code radius} pixels across its head, with its tail behind it.
  * {@code seconds} is the wall clock its crackle and swirl run on.
  */
-public record SpellOrbDraw(SpellOrbLook look, float x, float y, float lift, float radius, ShellTrail trail,
+public record SpellOrbDraw(SpellOrbLook look, float x, float y, float lift, float radius, SpellTrail trail,
                            float seconds) implements SpellDraw {
 }

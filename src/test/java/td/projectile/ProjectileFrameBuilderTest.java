@@ -2,8 +2,8 @@ package td.projectile;
 
 import org.junit.jupiter.api.Test;
 import td.fixtures.BoardFixtures;
-import td.ui.render.CannonballDraw;
 import td.ui.render.ProjectileDraw;
+import td.ui.render.ShellDraw;
 import td.ui.tower.ProjectileFrameBuilder;
 
 import java.util.List;
@@ -20,12 +20,12 @@ class ProjectileFrameBuilderTest {
         });
         shell.doTick(1); // prevX/Y = (0,0), x/y = (10,0)
 
-        ProjectileFrameBuilder builder = new ProjectileFrameBuilder(0, 0.5, BoardFixtures.SCALE, Map.of());
+        ProjectileFrameBuilder builder = new ProjectileFrameBuilder(0, 0.5, BoardFixtures.SCALE, Map.of(), Map.of());
         builder.add(shell);
         List<ProjectileDraw> draws = builder.build();
 
         assertThat(draws).hasSize(1);
-        CannonballDraw draw = (CannonballDraw) draws.getFirst();
+        ShellDraw draw = (ShellDraw) draws.getFirst();
         assertThat(draw.x()).isCloseTo(5f, within(0.01f));
         assertThat(draw.y()).isEqualTo(0f);
     }

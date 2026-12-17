@@ -20,9 +20,9 @@ final class TowerMomentPainter {
             case CasingDraw casing -> TowerMomentArt.casing(g2, casing, scale, light);
             case SteamDraw steam -> TowerMomentArt.steam(g2, steam, scale, light);
             case ShellCarryDraw carry -> TowerMomentArt.shellCarry(g2, carry, scale);
-            case MuzzleBlastDraw blast -> TowerMomentArt.muzzleBlast(g2, blast, scale, light);
-            case FootDustDraw dust -> TowerMomentArt.footDust(g2, dust, scale, light);
-            case PumpSteamDraw steam -> TowerMomentArt.pumpSteam(g2, steam, scale, light);
+            case MuzzleBlastDraw blast -> TowerMomentArt.muzzleBlast(g2, blast, scale);
+            case FootDustDraw dust -> TowerMomentArt.footDust(g2, dust, scale);
+            case PumpSteamDraw steam -> TowerMomentArt.pumpSteam(g2, steam, scale);
             case EmbersDraw embers -> TowerMomentArt.embers(g2, embers, scale, light);
         }
     }

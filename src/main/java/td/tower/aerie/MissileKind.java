@@ -71,9 +71,8 @@ public enum MissileKind {
         return this.shadow ? profile.asShadow() : profile;
     }
 
-    /** How it flies at {@code stats} from {@code site}: a missile faster than the base streaks. */
+    /** How it flies at {@code stats} from {@code site}. */
     ProjectileStats flight(TowerStats stats, TowerSite site) {
-        float speed = stats.value(TowerStat.PROJECTILE_SPEED);
-        return ProjectileStats.of(site.pixelsPerTick(speed)).withLook(this.look).withStreak(speed > AerieTower.MISSILE_SPEED);
+        return ProjectileStats.of(site.pixelsPerTick(stats.value(TowerStat.PROJECTILE_SPEED))).withLook(this.look);
     }
 }

@@ -361,14 +361,19 @@ final class TowerArt {
         return switch (kind) {
             case "ruby" -> col(RUBY);
             case "shade" -> col(SHADE);
+            case "white" -> Color.WHITE;
             default -> col(AERIE);
         };
     }
 
-    /** One missile heading +x, as the game draws it. */
-    static void missile(Graphics2D g, String kind, boolean bright) {
-        td.ui.tower.TowerArtGame.paintMissile(g, kind, 0.12, bright);
+    /** One missile flying straight at {@code heading} from the pen's origin, as the game draws it. */
+    static void missile(Graphics2D g, String kind, double heading) {
+        td.ui.tower.TowerArtGame.paintMissile(g, kind, java.util.stream.IntStream.rangeClosed(0, 8).mapToObj(i -> new double[] {
+            -Math.cos(heading) * MISSILE_TAIL * i / 8, -Math.sin(heading) * MISSILE_TAIL * i / 8}).toList());
     }
+
+    /** How long a missile's tail is at its full speed, in cells. */
+    static final double MISSILE_TAIL = 0.75;
 
     // ---- shared marks ----------------------------------------------------------------------------------------
 

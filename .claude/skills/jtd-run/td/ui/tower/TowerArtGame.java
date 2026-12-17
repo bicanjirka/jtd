@@ -1,6 +1,8 @@
 package td.ui.tower;
 
-
+import td.projectile.CannonballProjectile;
+import td.projectile.ProjectileStats;
+import td.tower.mortar.ShellKind;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
@@ -9,7 +11,8 @@ import td.ui.paint.TowerLooks;
 import td.ui.paint.TowerMarks;
 
 import td.ui.render.EffectLook;
-import td.ui.render.LoadedShell;
+import td.ui.render.FlightTrail;
+import td.ui.render.MissileDraw;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 import td.ui.render.TowerSpriteDraw;
@@ -19,6 +22,8 @@ import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.IntStream;
 
 /**
  * The art sheets' way into the game's own tower art (TowerWorks, TowerSprites, TowerLooks), which is
@@ -30,12 +35,43 @@ public final class TowerArtGame {
     /** What the sheets' paints keep, as a renderer keeps its own: the game's art is painted only inside one. */
     private static final KeptPictures PICTURES = new KeptPictures();
 
+    /** Shots fly on a board of this many pixels to a cell, a Normal shell this many cells a tick. */
+    private static final int CELL = 40;
+    private static final float SHELL_STEP = 0.2f;
+
     private TowerArtGame() {
     }
 
-    /** The missile of {@code kind} ("frost", "ruby", "shade") heading +x, {@code length} cells long. */
-    public static void paintMissile(Graphics2D g, String kind, double length, boolean bright) {
-        PICTURES.paint(() -> MissileArt.paint(g, missile(kind), (float) length, bright));
+    /**
+     * The missile of {@code kind} ("frost", "ruby", "shade", "white") as large as the game draws it, at the head of
+     * {@code way} and pointing along it: points in cells from the head back to its tail's end, evenly apart.
+     */
+    public static void paintMissile(Graphics2D g, String kind, List<double[]> way) {
+        double[] head = way.getFirst();
+        double heading = Math.atan2(head[1] - way.get(1)[1], head[0] - way.get(1)[0]);
+        List<FlightTrail.Point> points = IntStream.range(0, way.size()).mapToObj(i -> new FlightTrail.Point(way.get(i)[0],
+                way.get(i)[1], i / (way.size() - 1.0))).toList();
+        PICTURES.paint(() -> MissileArt.paint(g, new MissileDraw(missile(kind), (float) head[0], (float) head[1], heading,
+                ProjectileFrameBuilder.MISSILE_LENGTH_CELLS, new FlightTrail(points, 1, 1, 3)), 1));
+    }
+
+    /**
+     * A Mortar's shell of {@code kind} as the game draws it, shadow and all, on its way from {@code x0, y0} to
+     * {@code x1, y1}, once it has flown {@code share} of it.
+     */
+    public static void paintFlyingShell(Graphics2D g, ShellKind kind, double[] from, double[] to, double share) {
+        CannonballProjectile shell = new CannonballProjectile(from[0] * CELL, from[1] * CELL, to[0] * CELL, to[1] * CELL,
+                ProjectileStats.of(SHELL_STEP * CELL * kind.speedFactor()), kind.look(), (_, _, _) -> { });
+        int tick = 0;
+        while (shell.flownAt(shell.getX(), shell.getY()) < share * shell.distance()) {
+            shell.doTick(++tick);
+        }
+        ProjectileFrameBuilder flying = new ProjectileFrameBuilder(tick, 1, CELL, Map.of(), Map.of());
+        flying.add(shell);
+        AffineTransform save = g.getTransform();
+        g.scale(1.0 / CELL, 1.0 / CELL);
+        PICTURES.paint(() -> flying.build().forEach(draw -> ProjectilePainter.paint(g, draw, CELL)));
+        g.setTransform(save);
     }
 
     /** The nest at the foot of {@code look} at {@code tier} on the pen's origin, {@code count} places each holding one. */
@@ -80,6 +116,7 @@ public final class TowerArtGame {
         return switch (kind) {
             case "ruby" -> td.ui.render.LoadedMissile.RUBY;
             case "shade" -> td.ui.render.LoadedMissile.SHADE;
+            case "white" -> td.ui.render.LoadedMissile.WHITE;
             default -> td.ui.render.LoadedMissile.FROST;
         };
     }
@@ -117,11 +154,6 @@ public final class TowerArtGame {
     /** The Upgrades panel's thumbnail of a tier: the tower at rest, {@code cell} pixels to a cell, grey when locked. */
     public static void paintThumbnail(Graphics2D g, TowerLook look, int tier, double cell, boolean locked) {
         PICTURES.paint(() -> TowerSprites.paintStill(g, look, tier, cell, locked));
-    }
-
-    /** A shell of {@code kind} on its own, {@code r} across, at the pen's origin. */
-    public static void paintShell(Graphics2D g, LoadedShell kind, double r, double pixels) {
-        PICTURES.paint(() -> ShellTops.paint(g, kind, r, pixels));
     }
 
     /**

@@ -22,7 +22,9 @@ import td.util.TickRate;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalInt;
 
 /**
@@ -64,6 +66,7 @@ final class MortarEffectFrameBuilder {
     private final int gameTime;
     private final double interpolationAlpha;
     private final List<NukeFlash> flashes = new ArrayList<>();
+    private final Map<Vec2, Vec2> muzzles = new LinkedHashMap<>();
 
     MortarEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world, EnemyFrameBuilder.HeatSources heat) {
         this.frame = frame;
@@ -91,6 +94,7 @@ final class MortarEffectFrameBuilder {
                 this.whiteOut(mark);
             }
         }
+        this.muzzle(tower, mortar);
         this.shellCarry(tower, mortar);
         this.stride(tower, mortar);
     }
@@ -138,6 +142,20 @@ final class MortarEffectFrameBuilder {
         }
         int beat = Math.floorMod(this.gameTime + TowerSpriteFrameBuilder.seedOf(tower), HISS_TICKS);
         return beat < PUMP_STEAM_TICKS ? this.frame.progressOf(beat, PUMP_STEAM_TICKS) : -1f;
+    }
+
+    /**
+     * Where {@code mortar}'s muzzle lies whichever way it points: how far ahead of its centre and how high, in board
+     * pixels.
+     */
+    private void muzzle(Tower tower, MortarTower mortar) {
+        int tier = Math.clamp(tower.upgradeTree().highestOpenTier(tower, this.world), 0, WorkPose.TIERS - 1);
+        Vec2 mouth = MortarPoses.anchorsOf(mortar, tier).muzzleAt(0, 0, this.scale, 0);
+        this.muzzles.put(new Vec2(tower.getX(), tower.getY()), new Vec2(mouth.x(), -mouth.y()));
+    }
+
+    Map<Vec2, Vec2> muzzles() {
+        return this.muzzles;
     }
 
     /** The shell being carried from the rack into the muzzle while it reloads, once the shot's frames are over. */

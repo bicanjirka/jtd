@@ -160,6 +160,14 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         return this.aerie.nestLaunches();
     }
 
+    /**
+     * How far ahead of its centre and how high over it each Mortar's muzzle lies, in board pixels, by the Mortar's
+     * centre.
+     */
+    public Map<Vec2, Vec2> muzzles() {
+        return this.mortar.muzzles();
+    }
+
     public Void visitAerieTower(Tower tower, AerieTower aerie) {
         this.aerie.add(tower, aerie);
         return null;

@@ -11,14 +11,13 @@ import td.tower.burst.Passive;
 import td.tower.burst.Stone;
 import td.tower.burst.Wisp;
 import td.ui.enemy.EnemyFrameBuilder;
-import td.ui.render.CannonballDraw;
 import td.ui.render.CurseDraw;
 import td.ui.render.EffectLook;
-import td.ui.render.ShellTrail;
 import td.ui.render.SpellOrbDraw;
 import td.ui.render.SpellOrbLook;
+import td.ui.render.SpellTrail;
+import td.ui.render.StoneDraw;
 import td.ui.render.TracerDraw;
-import td.ui.render.TrailLook;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
@@ -30,7 +29,7 @@ import java.util.function.DoubleFunction;
 /**
  * Builds what a Burst shows: its stones and a fork's spells in flight, its curses, sparks and souls, then what landed
  * through its impacts. A fork's spell is no lob: it leaves its tower's crown ({@link TowerAnchors}) on a near-flat line,
- * and a curse floats over the heads it passes; both trail a {@code ShellTrail} and are painted by {@link SpellArt}.
+ * and a curse floats over the heads it passes; both trail a {@code SpellTrail} and are painted by {@link SpellArt}.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class BurstEffectFrameBuilder {
@@ -45,7 +44,6 @@ final class BurstEffectFrameBuilder {
     /** A spell's or a curse's tail: how long it is in cells, how many points it bends at, and its width at the head. */
     private static final float SPELL_TRAIL_CELLS = 1.1f;
     private static final int SPELL_TRAIL_POINTS = 8;
-    private static final float SPELL_TRAIL_WIDTH = 0.55f;
     /** How much of its way a spark or soul in flight trails behind it. */
     private static final float STREAK_SHARE = 0.25f;
     /** The Burst's thrown stone is drawn at this share of a lobbed shot's size, its shadow with it. */
@@ -138,13 +136,13 @@ final class BurstEffectFrameBuilder {
         float launch = this.crownHeight(tower, burst, tier);
         Vec2 at = along(from, stone.to(), flown);
         double length = Math.hypot(stone.to().x() - from.x(), stone.to().y() - from.y());
-        List<ShellTrail.Point> points = this.tail(length, flown, share -> {
+        List<SpellTrail.Point> points = this.tail(length, flown, share -> {
             Vec2 point = along(from, stone.to(), share);
-            return new ShellTrail.Point((float) point.x(), (float) (point.y() - this.orbLift(launch, share)));
+            return new SpellTrail.Point((float) point.x(), (float) (point.y() - this.orbLift(launch, share)));
         });
-        TrailLook trail = look == SpellOrbLook.BALL_LIGHTNING ? TrailLook.STORM : TrailLook.ARCANE;
+        EffectLook trail = look == SpellOrbLook.BALL_LIGHTNING ? EffectLook.ARC : EffectLook.CAST;
         this.frame.addAt(new SpellOrbDraw(look, (float) at.x(), (float) at.y(), this.orbLift(launch, flown),
-                ORB_CELLS * this.scale, new ShellTrail(trail, SPELL_TRAIL_WIDTH, points, this.gameTime),
+                ORB_CELLS * this.scale, new SpellTrail(trail, points),
                 (float) this.animationSeconds), (float) at.y());
     }
 
@@ -158,9 +156,9 @@ final class BurstEffectFrameBuilder {
      * The points of a tail behind a shot {@code flown} of a way {@code length} pixels long, from its head back, each
      * where {@code at} puts that share of the way; never longer than the way flown.
      */
-    private List<ShellTrail.Point> tail(double length, double flown, DoubleFunction<ShellTrail.Point> at) {
+    private List<SpellTrail.Point> tail(double length, double flown, DoubleFunction<SpellTrail.Point> at) {
         double reach = length > 0 ? Math.min(flown, SPELL_TRAIL_CELLS * this.scale / length) : 0;
-        List<ShellTrail.Point> points = new ArrayList<>(SPELL_TRAIL_POINTS);
+        List<SpellTrail.Point> points = new ArrayList<>(SPELL_TRAIL_POINTS);
         for (int i = 0; i < SPELL_TRAIL_POINTS; i++) {
             points.add(at.apply(flown - reach * i / (SPELL_TRAIL_POINTS - 1)));
         }
@@ -179,20 +177,20 @@ final class BurstEffectFrameBuilder {
             float hover = CURSE_HOVER_CELLS * this.scale;
             boolean cast = Math.hypot(from.x() - tower.getX(), from.y() - tower.getY()) < 1;
             float launch = cast ? this.crownHeight(tower, burst, tier) : hover;
-            DoubleFunction<ShellTrail.Point> at = share -> {
+            DoubleFunction<SpellTrail.Point> at = share -> {
                 Vec2 point = along(from, to, share);
-                return new ShellTrail.Point((float) point.x(),
+                return new SpellTrail.Point((float) point.x(),
                         (float) (point.y() - (launch * (1 - share) + hover * share)));
             };
-            ShellTrail.Point head = at.apply(flown);
-            List<ShellTrail.Point> points = this.tail(Math.hypot(to.x() - from.x(), to.y() - from.y()), flown, at);
-            TrailLook trail = switch (glyph) {
-                case DOOM -> TrailLook.DOOM;
-                case BLIGHT -> TrailLook.BLIGHT;
-                case BACKLASH -> TrailLook.BACKLASH;
+            SpellTrail.Point head = at.apply(flown);
+            List<SpellTrail.Point> points = this.tail(Math.hypot(to.x() - from.x(), to.y() - from.y()), flown, at);
+            EffectLook trail = switch (glyph) {
+                case DOOM -> EffectLook.CURSE_DOOM;
+                case BLIGHT -> EffectLook.CURSE_BLIGHT;
+                case BACKLASH -> EffectLook.CURSE_BACKLASH;
             };
             this.frame.addAt(new CurseDraw(glyph, head.x(), head.y(), CURSE_CELLS * this.scale,
-                    new ShellTrail(trail, SPELL_TRAIL_WIDTH, points, this.gameTime), (float) this.animationSeconds),
+                    new SpellTrail(trail, points), (float) this.animationSeconds),
                     head.y());
         });
     }
@@ -220,8 +218,7 @@ final class BurstEffectFrameBuilder {
         float lift = ProjectileFrameBuilder.lobLift(launch, peak, flown);
         // A charged stone shows its charge over its kind: the Arc it carries is what the player must see.
         EffectLook tone = stone.charged() ? EffectLook.ARC : BurstPoses.stoneLookOf(burst);
-        this.frame.addAt(new CannonballDraw(tone, x, y, lift, ProjectileFrameBuilder.lobShadowScale(flown), STONE_SIZE, x,
-                y - lift, Optional.empty(), Optional.empty()), y);
+        this.frame.addAt(new StoneDraw(tone, x, y, lift, ProjectileFrameBuilder.lobShadowScale(flown), STONE_SIZE), y);
     }
 
     /** Something flying straight to where it lands, its streak trailing behind its head. */

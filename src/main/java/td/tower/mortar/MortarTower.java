@@ -61,7 +61,7 @@ public final class MortarTower implements TowerKind {
     public static final float RANGE = 4.5f;
     public static final float CORE_CELLS = 1f;
     public static final float EDGE_CELLS = 1.75f;
-    /** Cells a second: slow enough to watch a shell fly and for a fast enemy to dodge it; a faster one streaks. */
+    /** Cells a second: slow enough to watch a shell fly and for a fast enemy to dodge it. */
     public static final float SHELL_SPEED = 4f;
 
     private static final float MINIMUM_RANGE_CELLS = 1.5f;

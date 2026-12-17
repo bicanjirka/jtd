@@ -17,7 +17,7 @@ skill. Each family's row moves up as it ships.
 | Family | State |
 |---|---|
 | The Nuke, the Mortar's seven blasts, the burning, tar and frost ground | Shipped 2026-12-17 |
-| The Mortar's shells and the Aerie's missiles in flight, with their trails | In work |
+| The Mortar's shells and the Aerie's missiles in flight, with their trails | Shipped 2026-12-17 |
 | The weak spots below | Not started; which, and in what order, is the owner's call |
 
 **Shells in flight, the requester's main objection (2026-12-17):** the puffs after a Mortar fires look so like the shell
@@ -26,7 +26,7 @@ trail, and no smoke at the muzzle, has a separate lump of the shell's size, shap
 
 **Weak spots seen on the way (2026-12-17):**
 
-1. **The puff beside an enemy that dodges** is the same grey pebbles the shells trailed. "Effects" below drops it, and
+1. **The puff beside an enemy that dodges** is the grey pebbles the shells used to trail. "Effects" below drops it, and
    the external review asks for a crisp mark of its own instead, since it alone says "missed".
 2. **The Stormcaller's and the Hexer's hits** are faint thin circles, weak beside the Mortar's blasts. ⭐ Next.
 3. **The Stormcaller's and the Hexer's shots** are small glowing dots whose trails can hardly be seen.
@@ -128,13 +128,14 @@ maximized 1080p window draws at (2.16x).
 
 ### Effects
 - **A soft glow is every effect's shape,** so only colour tells effects apart, and the colours cluster:
-  - eight grey or beige puffs: shell, missile and muzzle smoke, steam, and four kinds of dust;
+  - grey or beige puffs: the miss, reload steam and dust. Those of shells, missiles, the muzzle, the foot dust and the
+    pump steam are gone since (2026-12-17);
   - warm pale dots: lamps, the shot flash, the flare and the crit flash;
   - one white ring recipe with about ten meanings;
   - fallout and irradiated in the same yellow-green;
   - the Sniper's wake in cream, close to the stone colour.
-- **The tails broke.** They became strings of stamps that slide along with the shot. Missile puffs step at 20 Hz
-  while the missile moves smoothly, and rings grow in 8 visible steps.
+- **The tails broke.** They became strings of stamps that slide along with the shot; those of shells and missiles have
+  been one drawn shape each since 2026-12-17. Rings grow in 8 visible steps.
 - **Rising signs draw all at once, each with halos** (`EnemyRisingArt`):
 
   | Status | Drawn as |
@@ -277,7 +278,8 @@ maximized 1080p window draws at (2.16x).
 
 ### Effects: one shape per category, no puffs
 - **Shots:** a head and one tapered tail in the tower's own colour, so the old tails come back. Smooth between ticks,
-  with no head glow except on crits.
+  with no head glow except on crits. ✅ Shipped for the Mortar and the Aerie, each kind in its own colours; with them
+  the muzzle's smoke, the foot dust and the pump steam became thin wisps.
 - **Impacts:** one crisp polygon flash (at most about 0.15 s) and the marks of its reach in the payload's colour,
   growing smoothly. The fireball lumps, dust walls, smoke and vapour, the miss puff and the cast bloom go. The
   Mortar's blasts are spelled out below.
@@ -304,8 +306,8 @@ maximized 1080p window draws at (2.16x).
 The blasts have shipped since, in another shape than this rule: what is said here of the reach, the thrown pieces, the
 scorch and the Nuke is a record. "In flight" still holds.
 - **In flight:** the shell and one tapered tail, in place of the trail of puffs.
-  - ❔ The tail's colour: ⭐ the shell kind's, so what is coming reads before it lands; or the Mortar's own, as the
-    rule for shots says.
+  - ✅ The tail's colour is the shell kind's, so what is coming reads before it lands. Turned down: the Mortar's own,
+    as the rule for shots says.
 - **The reach: a filled core and a hairline edge.**
   - The full-damage core flashes for a moment as a flat see-through disc in the payload's colour, on the ground under
     whatever stands.
@@ -585,8 +587,8 @@ Round six, decided in words and from sketches; each is still to be seen on a ren
 - ❔ **Per-look designs.** Each enemy's and tower's faceted design: the body plans above and the tower silhouettes
   are starting proposals, to be judged on rendered pilots.
 - ❔ **The details marked ❔ above,** each with its proposed pick: the Aerie's launch point and release cue, the
-  shell's tail colour, the scorch, the Doom's strength and the other hexes' sectors, Soulfire's front, sparks, the
-  smeared rim's keyline and tongue, and the zoom rule for beads.
+  scorch, the Doom's strength and the other hexes' sectors, Soulfire's front, sparks, the smeared rim's keyline and
+  tongue, and the zoom rule for beads.
 - ❔ **Flame cone colour.** F1b's cone read rust-red on the dark floor. The new flame starts from `look-flat`'s
   colours: ⭐ those, lifted until the cone reads as fire at floor lightness 0.19; or F2's orange, kept see-through.
 - ❔ **A burning enemy that no stream touches** (its Scorcher reloads, or it has walked out) still burns from its
@@ -714,8 +716,8 @@ is the effects revamp's (`shipped/FEATURE-effects-visual-revamp.md`) unless the 
   edge, the shadow strike. The Flare shell is missing from the Mortar's table.
 - **Zones other than fallout:** healing, haste, the ward mine, blinding, the Flare's light, the Obelisk's fields, the
   Sundial's shadow, Ice Wake, and overlapping fields of different kinds.
-- **Tower moments:** the casing, the carried shell, frenzy embers, the muzzle blast, reload steam and pump steam, the
-  sold tower's puff. The Aerie's birds are not mentioned, though their eggs go.
+- **Tower moments:** the casing, the carried shell, frenzy embers, the muzzle blast, reload steam, the sold tower's
+  puff. The Aerie's birds are not mentioned, though their eggs go.
 - **Tower cues, per tower.** Every `TowerCue`, every field of `TowerLife` and every pick's look needs a row. The
   plinth inlays name seven towers for 17 looks, and give the Sniper and the Aerie the same hexagon and the Mortar and
   the Beacon an octagon inside an octagon.

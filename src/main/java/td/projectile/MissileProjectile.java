@@ -15,14 +15,14 @@ import java.util.Optional;
  * turn to; with no one to hunt it flies back to where it was launched.
  * <p>
  * Gives up after a maximum lifetime in case it can never catch one. It remembers where it has been lately, for the
- * smoke it draws.
+ * tail it is drawn with.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class MissileProjectile implements Projectile {
 
     private static final int MAX_LIFETIME_TICKS = 400;
     /** How many past positions a missile remembers. */
-    private static final int TRAIL_LENGTH = 6;
+    private static final int TRAIL_LENGTH = 7;
     /** The share of its top speed it leaves with. */
     private static final double LAUNCH_SPEED_SHARE = 0.35;
     /** The share of its top speed it gains each tick until it flies at it. */
@@ -38,6 +38,7 @@ public final class MissileProjectile implements Projectile {
     private final Flight flight;
     private final double homeX;
     private final double homeY;
+    private final double launchHeading;
     private final ProjectileStats stats;
     private final MissileGuide guide;
     private final Deque<TrailPoint> trail = new ArrayDeque<>();
@@ -52,6 +53,7 @@ public final class MissileProjectile implements Projectile {
         this.flight = new Flight(startX, startY);
         this.homeX = startX;
         this.homeY = startY;
+        this.launchHeading = headingRadians;
         this.heading = headingRadians;
         this.target = Optional.of(target);
         this.stats = stats;
@@ -115,6 +117,11 @@ public final class MissileProjectile implements Projectile {
 
     public ProjectileStats stats() {
         return this.stats;
+    }
+
+    /** The heading it was launched on, in radians: each of a volley has its own. */
+    public double launchHeadingRadians() {
+        return this.launchHeading;
     }
 
     /** Where it is heading, in radians. */

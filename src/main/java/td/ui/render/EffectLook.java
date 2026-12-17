@@ -26,22 +26,59 @@ public enum EffectLook implements ColorRole {
     /** An Obelisk's sundial shadow, and its shadow in an Umbra field. */
     SUNDIAL,
     SUNDIAL_UMBRA,
-    /** Mortar shells by what they carry; a Heavy's streak ends in its band. */
-    CANNONBALL,
+    /** A Heavy, a Napalm and a frost, as the panel and what they leave on an enemy show them. */
     HEAVY,
     NAPALM,
-    TAR,
     FROST,
-    NUKE,
-    /** A Flare shell, in its ground's colour. */
+    /** A flare, in its ground's colour. */
     FLARE,
-    /** The veil a lobbed shot casts on the ground: lighter than the floors, which are near black. */
-    SHELL_SHADOW,
-    /** Missiles by kind, and their smoke. */
+    /** The veil a lobbed shot casts on the ground: lighter than the floors, so it shows on the darkest of them. */
+    LOB_SHADOW,
+    /** Missiles by kind. */
     MISSILE,
     RUBY,
     SHADE,
-    SMOKE,
+    PEARL,
+    /** A missile's stone: its dark facets, its own tone and its brightest; a Ruby's, a Shade's and the White's gold. */
+    RUBY_DARK,
+    RUBY_STONE,
+    RUBY_LIT,
+    SHADE_DARK,
+    SHADE_STONE,
+    SHADE_LIT,
+    PEARL_DARK,
+    PEARL_LIT,
+    PEARL_GOLD,
+    /** The veil a Shade missile trails, and its lit edge. */
+    SHADE_VEIL,
+    SHADE_RIM,
+    /** Iron a plain shell and a Heavy are cast in, the band round each, and the embers a plain one trails, cooling. */
+    SHELL_IRON,
+    SHELL_SHADE,
+    SHELL_SHINE,
+    HEAVY_IRON,
+    SHELL_BAND,
+    HEAVY_BAND,
+    SHELL_EMBER,
+    SHELL_EMBER_COLD,
+    /** A Nuke's casing, its band, the heavy plume behind it and the light in that. */
+    NUKE_CASE,
+    NUKE_CASE_DARK,
+    NUKE_CASE_LIT,
+    NUKE_BAND,
+    NUKE_PLUME,
+    NUKE_PLUME_DARK,
+    NUKE_GLOW,
+    /** A Napalm's can, a tar cask's staves, and a Flare's burning gold. */
+    NAPALM_CASE,
+    TAR_CASK,
+    TAR_HOOP,
+    FLARE_CASE,
+    FLARE_GOLD,
+    FLARE_GOLD_DEEP,
+    /** The smoke rolled out round a Mortar's mouth, and its dark side. */
+    MUZZLE_SMOKE,
+    MUZZLE_SMOKE_DARK,
     /**
      * The fire of every Mortar blast and of the ground it leaves, from its deep red to its white-hot core, the dull red it
      * cools to, and the dark it ends in.
@@ -99,8 +136,6 @@ public enum EffectLook implements ColorRole {
     CURSE_DOOM,
     CURSE_BLIGHT,
     CURSE_BACKLASH,
-    /** The puffs a Nuke shell trails. */
-    NUKE_TRAIL,
     /** The small storm a Thunderstrike falls from. */
     STORM_CLOUD,
     /** What stands on a zone: fallout's motes, healing ground's threads of light, haste ground's wind... */

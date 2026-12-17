@@ -36,10 +36,8 @@ final class MortarShells {
     /** The shell as it flies: its speed, its kind's share of it, and its size are stats. */
     ProjectileStats flight(FiredShell shell) {
         TowerStats shot = shell.stats();
-        float speed = shot.value(TowerStat.PROJECTILE_SPEED);
-        return ProjectileStats.of(this.site.pixelsPerTick(speed) * shell.kind().speedFactor())
-                .withSize(shot.value(TowerStat.PROJECTILE_SIZE))
-                .withStreak(speed > MortarTower.SHELL_SPEED);
+        return ProjectileStats.of(this.site.pixelsPerTick(shot.value(TowerStat.PROJECTILE_SPEED)) * shell.kind().speedFactor())
+                .withSize(shot.value(TowerStat.PROJECTILE_SIZE));
     }
 
     BlastRadii blastOf(FiredShell shell, MortarSpec spec) {

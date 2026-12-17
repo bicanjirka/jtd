@@ -87,7 +87,7 @@ final class SpellShotArt {
     static void curse(Graphics2D g2, CurseDraw curse, int scale, SceneLight light) {
         Color color = SpellArt.hexColor(curse.glyph());
         double r = curse.radius();
-        ShellTrailArt.trail(g2, curse.trail(), r, scale, light);
+        SpellTrailArt.paint(g2, curse.trail(), r, scale, light);
         TowerLifeArt.glow(g2, curse.x(), curse.y(), r * CURSE_HALO, color, CURSE_HALO_ALPHA);
         boolean ringed = g2.getTransform().getScaleX() >= RING_FROM_ZOOM;
         double sixth = Math.PI / 3;
@@ -154,7 +154,7 @@ final class SpellShotArt {
         int shadow = Math.max(1, (int) Math.round(r * 0.9 * SHADOW_STEPS));
         Stamps.paint(g2, new OrbShadow(shadow), orb.x(), orb.y(), (double) shadow / SHADOW_STEPS,
                 g -> ParticleArt.flat(g, 0, 0, (double) shadow / SHADOW_STEPS, SpellArt.SHOCK_BLACK, 0.28));
-        ShellTrailArt.trail(g2, orb.trail(), r, scale, light);
+        SpellTrailArt.paint(g2, orb.trail(), r, scale, light);
         boolean lightning = orb.look() == SpellOrbLook.BALL_LIGHTNING;
         EffectLook tone = lightning ? EffectLook.ARC : EffectLook.CAST;
         TowerLifeArt.glow(g2, x, y, r * ORB_HALO, lightning ? SpellArt.STORM_GLOW : SpellArt.ARCANE_GLOW,

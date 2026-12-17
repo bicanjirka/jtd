@@ -11,6 +11,7 @@ import td.ui.render.TowerLook;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.util.List;
 
 /**
  * The nest of an Aerie: one clutch of crystal eggs heaped in one bowl at the front right of its foot, the bowl in its
@@ -26,6 +27,7 @@ final class NestArt {
     private static final Color FROST_EGG = new Color(0xa6dcf6);
     private static final Color RUBY_EGG = new Color(0xe24a62);
     private static final Color SHADE_EGG = new Color(0x86c4ac);
+    private static final Color WHITE_EGG = new Color(0xfff6dc);
     private static final Color SPENT = new Color(0x080a10);
     private static final Color SEAM = new Color(0x07080c);
     private static final Color UNDERSIDE = new Color(0x10141c);
@@ -71,9 +73,13 @@ final class NestArt {
             });
     private static final Color MARBLE_SHADOW = BeingPainter.mix(AerieWorks.MARBLE, AerieWorks.MARBLE_SHADOW, 0.35);
     private static final Color MARBLE_BAND = BeingPainter.mix(MARBLE_SHADOW, WorkMaterials.IRON_DARK, 0.3);
-    private static final Cradle MARBLE_BAND_BOWL = new Cradle(BeingPainter.mix(MARBLE_SHADOW, WorkMaterials.IRON_DARK, 0.55),
-            WorkFooting.GOLD, (w, x0, y0, x1, y1, e, i) -> w.limb(x0, y0, 0.02, e * 0.5, x1, y1, 0.02, e * 0.5,
-                    i % 2 == 0 ? MARBLE_BAND : BeingPainter.mix(MARBLE_BAND, AerieWorks.MARBLE, 0.2)));
+    private static final Color MARBLE_LINING = BeingPainter.mix(BeingPainter.mix(MARBLE_SHADOW, WorkMaterials.IRON_DARK, 0.55),
+            WorkFooting.GOLD, 0.35);
+    private static final List<Color> MARBLE_RIM = List.of(WorkFooting.GOLD, MARBLE_BAND,
+            BeingPainter.mix(MARBLE_BAND, AerieWorks.MARBLE, 0.2));
+    private static final Cradle MARBLE_BAND_BOWL = new Cradle(MARBLE_LINING, WorkFooting.GOLD,
+            (w, x0, y0, x1, y1, e, i) -> w.limb(x0, y0, 0.02, e * 0.5, x1, y1, 0.02, e * 0.5,
+                    MARBLE_RIM.get(i % MARBLE_RIM.size())));
 
     private NestArt() {
     }
@@ -237,6 +243,7 @@ final class NestArt {
             case FROST -> FROST_EGG;
             case RUBY -> RUBY_EGG;
             case SHADE -> SHADE_EGG;
+            case WHITE -> WHITE_EGG;
         };
     }
 
@@ -264,12 +271,14 @@ final class NestArt {
     }
 
     private static void held(BeingSketch w, Color kind, Shown shown, double s, int place) {
+        // White turned to a dark underside is grey: it turns to gold instead.
+        Color under = kind.equals(WHITE_EGG) ? WorkFooting.GOLD : UNDERSIDE;
         boolean ready = shown == Shown.READY;
         Color shell = ready ? BeingPainter.mix(kind, Color.WHITE, 0.35) : kind;
         double lean = Math.toRadians(LEAN[place % LEAN.length]);
         double lx = Math.cos(lean) * s * 0.4;
         double ly = Math.sin(lean) * s * 0.4;
-        w.ball(s * 0.18, s * 0.22, s * 0.62, s * 0.98, BeingPainter.mix(shell, UNDERSIDE, 0.55));
+        w.ball(s * 0.18, s * 0.22, s * 0.62, s * 0.98, BeingPainter.mix(shell, under, 0.55));
         w.limb(-lx * 0.3, -ly * 0.3, s * 0.68, s * 0.9, lx, ly, s * 1.45, s * 0.6, shell);
         sunk(w, lx - s * 0.3, ly - s * 0.12, s * 1.5, s * 1.02, s * 0.24, BeingPainter.mix(shell, Color.WHITE, 0.8));
         if (ready) {

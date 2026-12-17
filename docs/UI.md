@@ -254,6 +254,10 @@ skeletons (`DigitShapes`), never a font; what streams leans with `Wind`. A famil
 The Mortar's blasts are one family with the Nuke at its head, and share `FlatPieces` with the ground a payload leaves,
 which comes up as the blast over it dies down. What a blast lays on the ground shows its full-damage core and its edge
 at their true radii.
+A Mortar's shell and an Aerie's missile trail one tail each, a `TrailShape` along the way they came that closes to a
+point. No tail and no smoke at a muzzle has a lump of the shot's own size, shape or tone, so one shot always reads as
+one. A shell foreshortens as it turns over the top of its arc, down to a disc where it flies
+along the eye's line (`ShellBody`), so it never flips. Whatever is lobbed casts the one veil of `LobShadow` on the ground.
 
 What a tool can measure is measured, not tested (ADR 0025): `TowerArtSheets docs/art looks` prints `LookChecks`'
 report: rule 6 for towers, enemies (each by its being's base coat) and lane chevrons on every level, rule 5 for enemy bodies and zone colours, and

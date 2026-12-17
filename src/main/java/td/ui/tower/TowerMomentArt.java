@@ -4,6 +4,7 @@ import td.ui.being.BeingPoint;
 import td.ui.being.BeingStamps;
 import td.ui.paint.Easing;
 import td.ui.paint.EffectLooks;
+import td.ui.paint.FlatShapes;
 import td.ui.paint.SceneLight;
 import td.ui.render.CasingDraw;
 import td.ui.render.EffectLook;
@@ -22,6 +23,7 @@ import java.awt.Graphics2D;
 import java.awt.Stroke;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
+import java.awt.geom.Path2D;
 
 /**
  * A tower's moments on the tick clock, in the beings' hand: a brass casing tumbling from a rifle, steam off a nozzle, a
@@ -55,7 +57,10 @@ final class TowerMomentArt {
     private static final double LOADER_ARM_CELLS = 0.025;
     private static final Color LOADER_ARM = new Color(0x5a5048);
 
-    private static final int MUZZLE_PUFFS = 3;
+    private static final Beat FIRE_LEAPS = new Beat(-0.12, 0.12);
+    private static final Beat FIRE_DROPS = new Beat(0.1, 0.42);
+    private static final int WISPS = 3;
+    private static final int WISP_STEPS = 14;
     private static final Color SHADOW = Color.BLACK;
 
     private static final int FRENZY_EMBERS = 5;
@@ -153,58 +158,96 @@ final class TowerMomentArt {
     }
 
     /**
-     * A mortar's spit: a warm flash over the mouth on the shot's first tick, then three puffs of smoke leaving it, fresh,
-     * rising and thinning.
+     * A mortar's spit, all of it at its mouth so the shell leaves it alone: a crown of fire that leaps and drops
+     * back, and a few wisps of smoke that roll out round the mouth and thin to nothing.
      */
-    static void muzzleBlast(Graphics2D g2, MuzzleBlastDraw blast, int scale, SceneLight light) {
-        double age = blast.progress();
-        if (age < 0 || age >= 1) {
+    static void muzzleBlast(Graphics2D g2, MuzzleBlastDraw blast, int scale) {
+        double f = blast.progress();
+        if (f < 0 || f >= 1) {
             return;
         }
-        float x = blast.x();
-        float y = blast.y();
-        double lift = TowerAnchors.LIFT * scale;
-        if (age < 1.0 / MortarPoses.MUZZLE_SMOKE_TICKS) {
-            BeingStamps.paint(g2, StandingMotif.FLASH, EffectLook.EMBER, 0, x, (float) (y - lift * 0.04), 0.12f,
-                    scale, light, 0.95f);
-        }
-        for (int i = 0; i < MUZZLE_PUFFS; i++) {
-            double own = Math.clamp(age * (1 + 0.25 * i) - 0.08 * i, 0, 1);
-            if (own <= 0 || own >= 1) {
-                continue;
+        int kind = Math.floorMod(Float.hashCode(blast.x()) + Float.hashCode(blast.y()) * 3, 11);
+        BlastPen.round(g2, blast.x(), blast.y(), scale, pen -> {
+            collar(pen, f, blast.wind(), kind, 0.018, 1, EffectLook.MUZZLE_SMOKE_DARK);
+            collar(pen, f, blast.wind(), kind, -0.01, 0.62, EffectLook.MUZZLE_SMOKE);
+            double fire = FIRE_LEAPS.thrown(f) * FIRE_DROPS.left(f);
+            pen.glow(0, -0.1, 0.5 * fire, EffectLook.BLAST_FIRE_HOT, 0.55);
+            if (fire > 0) {
+                FlatPieces.flame(pen, 0, 0.02, 0.15 * Math.sqrt(fire), 0.42 * fire, 0, f * 9 + kind, 0.6);
             }
-            double px = x + scale * (0.04 * (i - 1) + 0.05 * own * (i - 1));
-            double py = y - lift * (0.03 * i + 0.45 * Math.sqrt(own));
-            puff(g2, EffectLook.SMOKE, own, px, py, 0.05 + 0.035 * i + 0.05 * own, scale, light,
-                    0.8 * (1 - own) * Math.min(1, own * 8), i, blast.wind());
-        }
+        });
     }
 
-    /** Dust kicked up at every foot of a Strider as it slams down, spreading outward and settling. */
-    static void footDust(Graphics2D g2, FootDustDraw dust, int scale, SceneLight light) {
+    /**
+     * One tone of the smoke at a mouth: wisps of uneven length lying round it, open between them, each rolling
+     * outward and carried off by the wind as it thins to nothing, {@code thick} of their whole thickness.
+     */
+    private static void collar(BlastPen pen, double f, float wind, int kind, double down, double thick, EffectLook tone) {
+        Path2D.Double wisps = new Path2D.Double(Path2D.WIND_NON_ZERO);
+        for (int i = 0; i < WISPS; i++) {
+            double late = 0.12 * TowerLifeArt.hash(kind, i + 20);
+            double g = Math.clamp((f - late) / (0.7 + 0.3 * TowerLifeArt.hash(kind, i + 40)), 0, 1);
+            double out = 0.15 + 0.13 * Easing.out(g);
+            double from = 2 * Math.PI * (i + 0.5 * TowerLifeArt.hash(kind, i)) / WISPS;
+            double span = (0.9 + 0.8 * TowerLifeArt.hash(kind, i + 60)) * (1 - 0.75 * g);
+            double full = 0.13 * thick * (0.6 + 0.6 * TowerLifeArt.hash(kind, i + 80)) * Easing.out(g * 5) * Math.pow(1 - g, 0.8);
+            double x = (wind * 0.12 + 0.03) * g;
+            double y = down - 0.05 * g;
+            for (int step = 0; step <= WISP_STEPS * 2; step++) {
+                int at = step <= WISP_STEPS ? step : WISP_STEPS * 2 - step;
+                double u = (double) at / WISP_STEPS;
+                double swell = full * Math.sqrt(Math.sin(Math.PI * u)) * (1 - 0.45 * u) * (0.7 + 0.45 * Math.abs(Math.sin(2.5 * Math.PI * u + 0.4)));
+                double r = out + (step <= WISP_STEPS ? swell : -swell * 0.5);
+                double angle = from + span * u;
+                if (step == 0) {
+                    wisps.moveTo(x + Math.cos(angle) * r, y + Math.sin(angle) * r * 0.5);
+                } else {
+                    wisps.lineTo(x + Math.cos(angle) * r, y + Math.sin(angle) * r * 0.5);
+                }
+            }
+            wisps.closePath();
+        }
+        pen.fill(wisps, tone, 1);
+    }
+
+    /**
+     * Dust kicked up at every foot of a Strider that shows before it as it slams down, spreading outward and
+     * settling.
+     */
+    static void footDust(Graphics2D g2, FootDustDraw dust, int scale) {
         double age = dust.progress();
         if (age < 0 || age >= 1) {
             return;
         }
         for (int i = 0; i < MortarWorks.FEET; i++) {
             BeingPoint foot = MortarWorks.footAt(dust.tier(), i);
+            if (foot.y() < 0) {
+                continue;
+            }
             double bearing = MortarWorks.footBearing(i);
-            double x = foot.x() + Math.cos(bearing) * 0.06 * age;
+            double x = foot.x() + Math.cos(bearing) * 0.06 * age + dust.wind() * 0.05 * age;
             double y = foot.y() + Math.sin(bearing) * 0.05 * age - TowerAnchors.LIFT * foot.z();
-            puff(g2, EffectLook.TOWER_DUST, age, dust.centerX() + x * scale, dust.centerY() + y * scale,
-                    0.04 + 0.05 * age, scale, light, 0.7 * (1 - age), i, dust.wind());
+            double wide = (0.05 + 0.09 * Easing.out(age)) * Math.sqrt(1 - age);
+            int kind = i;
+            BlastPen.round(g2, dust.centerX() + x * scale, dust.centerY() + y * scale, scale, pen ->
+                    pen.fill(BlastShapes.heap(wide * 0.8, wide * 0.25, 0.4, 6, age * 2, kind), EffectLook.TOWER_DUST, 1));
         }
     }
 
-    /** One puff of steam drifting up and away east from the foot of a pump, swelling, greying and fading. */
-    static void pumpSteam(Graphics2D g2, PumpSteamDraw steam, int scale, SceneLight light) {
+    /**
+     * One puff of steam hissing up and away east from the foot of a pump: a thin blade that shoots out and is gone
+     * after its tip.
+     */
+    static void pumpSteam(Graphics2D g2, PumpSteamDraw steam, int scale) {
         double age = steam.progress();
         if (age < 0 || age >= 1) {
             return;
         }
-        puff(g2, EffectLook.STEAM, age, steam.x() + scale * (0.03 + 0.04 * age),
-                steam.y() - scale * TowerAnchors.LIFT * (0.03 + 0.12 * age), 0.04 + 0.04 * age, scale, light,
-                0.8 * (1 - age), 0, steam.wind());
+        double out = Easing.out(age);
+        double back = Easing.inOut(0.2, 1, age);
+        double east = 0.24 + 0.08 * steam.wind();
+        BlastPen.round(g2, steam.x(), steam.y(), scale, pen -> pen.fill(FlatShapes.sliver(east * 0.85 * back, -0.14 * back, east * out, -0.17 * out,
+                0.05 * (1 - age)), EffectLook.STEAM, 1));
     }
 
     /** A few ember flecks that leave the turret one after another, rise, cool and go out. */

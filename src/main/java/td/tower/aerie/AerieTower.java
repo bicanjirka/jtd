@@ -52,7 +52,7 @@ public final class AerieTower implements TowerKind {
     public static final int PRICE = 20;
     public static final float DAMAGE_POINTS = 7f;
     public static final float RANGE = 4f;
-    /** Cells a second at its top speed: slow enough to see a missile hunt; a faster one streaks. */
+    /** Cells a second at its top speed: slow enough to see a missile hunt. */
     public static final float MISSILE_SPEED = 3.75f;
     /** The ring the nest's missiles sit on turns this far a tick while the tower fights. */
     public static final double RING_RADIANS_PER_TICK = 0.08;

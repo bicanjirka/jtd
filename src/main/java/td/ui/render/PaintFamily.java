@@ -69,7 +69,7 @@ public enum PaintFamily {
                 case HexAuraDraw _, DoomHeadDraw _ -> ENEMIES;
                 case FrostDraw _ -> SHOTS_IMPACTS_FIRE;
                 case RefundMarkDraw _, TowerGaugeDraw _ -> SIGNALS;
-                case BulletDraw _, TracerDraw _, LaserDraw _, BeamDraw _, CannonballDraw _, SpellDraw _, BlastDraw _,
+                case BulletDraw _, TracerDraw _, LaserDraw _, BeamDraw _, StoneDraw _, SpellDraw _, BlastDraw _,
                      RingDraw _, ExecutionDraw _, FlameDraw _ -> SHOTS_IMPACTS_FIRE;
             };
         }

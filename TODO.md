@@ -17,7 +17,8 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **The White tower and Bloodstone** (`docs/features/shipped/FEATURE-tower-visual-revamp.md`): two Aerie identities that are
   drawn but no node buys yet: the White tower, pure and white, with eagles for birds and four more places in its nest,
   and Bloodstone, a blend of Ruby and Shade (`TowerLook.WHITE`, `TowerLook.BLOODSTONE`). Each will be a Tier IV node
-  and needs its node and a missile of its own, and the White tower a name. Idea only.
+  and needs its node, Bloodstone a missile of its own (the White missile and its eggs are drawn,
+  `LoadedMissile.WHITE`), and the White tower a name. Idea only.
 - **A tower node that breaks casts by hitting**: the hit interrupt from enemy casting, adopted by an upgrade node.
   Idea only.
 - **Casts that shorten with rank**: a Boss winds up faster than a Grunt. Idea only.
@@ -140,6 +141,10 @@ turn's floor and wave, not the blast.
 A board of 50 Mortars with every node (`only=MORTAR`) takes 31.9 ms at 2x and 15.8 at 1x, its shots 26.4, and `zones`, 50
 towers that leave grounds, 25.5 and 11.7, its shots 20.4 (11.2 at 2x before); accepted, since nobody plays so many. The
 full board's shots take 4.4 of 3.5 (all 2026-12-17).
+Shells and missiles are filled anew each frame with their tails, which adds 0.1 to 0.3 ms to the shots of `few-mortars`
+and the full board. On 52 Aeries (`only=AERIE`) the shots went from 0.4 to 5.7 ms, the whole paint from 11.8 to 15.9 at
+2x (2026-12-17, one run each, the new one before the two-part tails were filled as one shape): at the edge of the gate,
+accepted since no game has that many.
 **Approach:** keep what does not change from frame to frame as a picture: the shock's arcs as pictures per still-pose
 body outline in a few sets (about a third off the Burst's shots), the path marks into the ground's kept picture.
 Profile each with `--jfr` first. If play ever brings several Nukes at once, let all but the newest few leave out their glows,
