@@ -33,7 +33,8 @@ java -cp "target/classes;target/balance-book;$(cat target/runtime-classpath.txt)
 the error stream, with the time, each round or power they have played, so send that to a file to follow a long run. `BossCheck` takes
 `--boss yeti` and `--level rift`, and, each counted from 1, `--round 8` and `--lane 2` (without them the place the level
 last writes the boss, else the last round's longest lane); `BossBench` takes `--boss yeti,golem` (every type boss
-without it), `--credits 1600`, `--ceiling`, `--trials 800` (how many changes each climb to the ceiling may try) and
+without it), `--credits 1600`, `--ceiling`, `--trials 800` (how many changes each climb to the ceiling may try),
+`--boundary` (the credit boundary too) and
 `--judged-from 201` (other seeds, for another sample); `BossMechanicWeigher` takes `--boss knight,yeti` and
 `--credits 1600`. All store their rows in
 `target/balance/`. `WavePowerReport` reads the bench's sheets, so it runs after `TowerBench`; with `--levels` it
@@ -471,7 +472,11 @@ within a twentieth, the rest of its fight as written; `limit there` holds the pa
 is further off than that the search did not settle and the health is not to be used. Beside it: how much more power that team still wins half its
 seeds at (near 1, a cliff), and the boss's limit at that health against the panel with half and with twice the
 purse. `--ceiling` also searches a defence for the boss (one change at a time, tried on four seeds, judged on the
-twelve) and reports its limit, the most a player who knows the boss may reach. `boss-bench.tsv` holds a row per boss
+twelve) and reports its limit, the most a player who knows the boss may reach. `--boundary` also searches the boss's
+credit boundary: the least purse, doubled or halved from the run's and halved apart to within a twentieth, with which a
+team of the panel still beats the boss at its own health and the standard power (`none` within four times the purse).
+A level's author reads from it what the level must pay out before the boss; a level's bank also pays for what it
+fights before the boss, so it is a floor, not a target. `boss-bench.tsv` holds a row per boss
 (a run of some bosses replaces only theirs), `boss-bench-defences.tsv` each boss's best panel team and its searched
 defence, and `boss-bench.html` the page. No tool writes a health into the sources: the owner rounds the figure, types it
 into the boss step of a new boss and plays it. The healths at 100 in the game were set once this way (three runs at

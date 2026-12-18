@@ -607,16 +607,6 @@ have not been played at that health.
 - **Approach:** the owner plays each where a level sends it, or from the dev panel, and sets them by hand; a placement's
   power goes into its wave script (`BossCheck` gives its limit), never into the health at 100.
 
-### No tool finds a boss's credit boundary
-
-A boss was to have a credit boundary: the least credits that can kill it with the best build, which a level's author
-reads to know what the level must pay out before it. `BossCheck` reports the credits the stored play had and searches
-none.
-
-- **Where:** `BossTrial`, `BossCheck`.
-- **Approach:** the search `PowerLimit.of` does over the power, over the credits instead, with the boss at its own
-  health.
-
 ### Affix numbers are unbalanced placeholders
 
 Every affix number (each stat affix's strongest value and how its tiers and the rank ladder share it, Huge's

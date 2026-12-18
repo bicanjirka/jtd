@@ -14,7 +14,7 @@ mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerPriceWriter   # writes
 mvn -q compile exec:java -Dexec.mainClass=td.balance.WavePowerReport    # --levels rift,hive; two minutes
 mvn -q compile exec:java -Dexec.mainClass=td.balance.PlayCheck          # --level rift --seed 7 --players best,mortar --ahead 1 --verbose; twenty minutes and more
 mvn -q compile exec:java -Dexec.mainClass=td.balance.BossCheck          # --boss yeti --level rift --round 8 --lane 2; one placement's power limit, from the level's stored play-script-<level>.tsv; minutes
-mvn -q compile exec:java -Dexec.mainClass=td.balance.BossBench          # --boss yeti,golem --credits 1000 --ceiling --trials 800 --judged-from 201; a guess of every type boss's health at 100 against a general panel; minutes a boss, far longer with --ceiling
+mvn -q compile exec:java -Dexec.mainClass=td.balance.BossBench          # --boss yeti,golem --credits 1000 --ceiling --trials 800 --boundary --judged-from 201; a guess of every type boss's health at 100 against a general panel, and with --boundary the least purse that beats it; minutes a boss, far longer with --ceiling or --boundary
 mvn -q compile exec:java -Dexec.mainClass=td.balance.BossMechanicWeigher -Dexec.args="--boss knight"   # a boss's limit whole and without each part, against a general panel and the defence a BossBench --ceiling run stored for it (- without one); minutes a boss
 ```
 

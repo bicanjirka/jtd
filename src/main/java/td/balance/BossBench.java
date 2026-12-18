@@ -26,11 +26,13 @@ import java.util.Set;
  * power within a twentieth. A boss's fight is measured as written, so a power that would move what it calls (a march's
  * ranks) does not bend the answer. Beside it: how fast the panel's best team fades past the limit, the boss's limit at that
  * health against the panel with half and with twice the purse, and, if asked, the limit of a defence searched for that
- * boss: a ceiling a player who knows the boss may reach.
+ * boss: a ceiling a player who knows the boss may reach, and its credit boundary: the least purse with which the panel's
+ * best team still beats it at its own health.
  * <p>
  * {@code mvn -q compile exec:java -Dexec.mainClass=td.balance.BossBench -Dexec.args="--boss yeti"}; with no
  * {@code --boss} it measures every type boss, {@code --boss yeti,magma} some; {@code --credits 1500} sets another purse,
- * {@code --ceiling} also searches the ceiling, {@code --trials 800} capping each climb of it, and
+ * {@code --ceiling} also searches the ceiling, {@code --trials 800} capping each climb of it, {@code --boundary} also
+ * searches the credit boundary, and
  * {@code --judged-from 201} judges on other seeds, for another sample. It stores
  * {@code boss-bench.tsv} (a run of some bosses replaces only their rows), {@code boss-bench-defences.tsv} (each boss's
  * best panel team, and its searched defence) and {@code boss-bench.html}.
@@ -44,14 +46,16 @@ public final class BossBench {
     /** How often the health is scaled by its limit before the run takes what it has. */
     private static final int ROUNDS = 4;
     static final List<String> HEADER = List.of("boss", "credits", "own health", "health at 100", "limit at own health",
-            "team", "fades by", "half purse", "double purse", "ceiling", "searched towers", "limit there");
+            "team", "fades by", "half purse", "double purse", "credit boundary", "ceiling", "searched towers", "limit there");
     static final List<String> DEFENCE_HEADER = List.of("boss", "defence", "tower");
     private static final String NOTE = "<b>health at 100</b>: the health at which the best team of the general panel"
             + " still just wins, losing no life on at least 85% of twelve seeds. <b>limit at own health</b>: that team's"
             + " limit, in percent, against the boss as written. <b>team</b>: which. <b>fades by</b>: how much more power that"
             + " team still wins half its seeds at: near 1, the boss turns from beaten to unbeatable within a small step."
             + " <b>half purse</b>, <b>double purse</b>: the boss's limit at its health at 100 against the panel with half"
-            + " and twice the purse. <b>ceiling</b>: the limit of a defence searched for the boss, at its health at 100;"
+            + " and twice the purse. <b>credit boundary</b>: the least purse, within a twentieth, with which the best"
+            + " team of the panel still beats the boss at its own health and the standard power; none within four times"
+            + " the purse; - unless asked. <b>ceiling</b>: the limit of a defence searched for the boss, at its health at 100;"
             + " its cells and nodes are in boss-bench-defences.tsv. <b>limit there</b>: the panel's limit at the health at"
             + " 100; more than a twentieth off 100, the search did not settle and that health is not to be used."
             + " A limit of <b>none</b>: lost even at the least power a script may write.";
@@ -64,19 +68,20 @@ public final class BossBench {
         ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.ERROR);
         EnemyCatalog catalog = EnemyCatalog.builtIn();
         ToolArguments given = ToolArguments.of(args, Set.of("--boss", "--trials", "--credits", "--judged-from"),
-                Set.of("--ceiling"));
+                Set.of("--ceiling", "--boundary"));
         List<String> asked = given.value("--boss").map(ids -> Arrays.asList(ids.split(",")))
                 .orElseGet(() -> catalog.ids().stream().filter(id -> isTypeBoss(catalog.ranked(id))).toList());
         int trials = given.value("--trials").map(Integer::parseInt).orElse(TRIALS);
         int credits = given.value("--credits").map(Integer::parseInt).orElse(BossArena.CREDITS);
         OptionalInt ceilingTrials = given.has("--ceiling") ? OptionalInt.of(trials) : OptionalInt.empty();
+        boolean boundary = given.has("--boundary");
         long judgedFrom = given.value("--judged-from").map(Long::parseLong).orElse(BossArena.JUDGED_FROM);
         Map<Type, List<BossDefence.Loadout>> loadouts = DefenceSearch.loadoutsOf(EnumSet.allOf(Type.class));
         for (String id : asked) {
             if (!catalog.contains(id) || !isTypeBoss(catalog.ranked(id))) {
                 throw new IllegalArgumentException(id + " is no type boss");
             }
-            Measured measured = measure(new Board(catalog.ranked(id), judgedFrom), credits, loadouts, ceilingTrials);
+            Measured measured = measure(new Board(catalog.ranked(id), judgedFrom), credits, loadouts, ceilingTrials, boundary);
             store(measured, credits);
         }
     }
@@ -103,7 +108,7 @@ public final class BossBench {
     }
 
     private static Measured measure(Board board, int credits, Map<Type, List<BossDefence.Loadout>> loadouts,
-            OptionalInt ceilingTrials) {
+            OptionalInt ceilingTrials, boolean boundary) {
         String id = board.ladder().definitionFor(Rank.BOSS).id();
         int own = board.ladder().definitionFor(Rank.BOSS).baseHealth();
         ReportPage.say("== " + id + " with " + credits + " credits");
@@ -128,12 +133,14 @@ public final class BossBench {
         });
         OptionalInt halfPurse = GeneralPanel.best(board.at(health, credits / 2), loadouts).limit();
         OptionalInt doublePurse = GeneralPanel.best(board.at(health, credits * 2), loadouts).limit();
+        String creditBoundary = boundary ? PowerLimit.shown(CreditBoundary.of(purse -> panelWins(board.at(own, purse), loadouts),
+                credits)) : "-";
         BossDefence searched = ceilingTrials.stream().mapToObj(trials -> searched(arena, loadouts, trials)).findFirst()
                 .orElse(BossDefence.none());
         String ceiling = searched.posts().isEmpty() ? "-" : PowerLimit.shown(arena.limit(searched));
         List<String> row = List.of(id, String.valueOf(credits), String.valueOf(own), String.valueOf(health),
                 PowerLimit.shown(atOwn.limit()), best.team(), fadesBy(half, best.limit()), PowerLimit.shown(halfPurse),
-                PowerLimit.shown(doublePurse),
+                PowerLimit.shown(doublePurse), creditBoundary,
                 ceiling, searched.posts().isEmpty() ? "-" : searched.kinds(),
                 PowerLimit.shown(best.limit()));
         ReportPage.say(String.join(" | ", row));
@@ -144,6 +151,15 @@ public final class BossBench {
     private static String fadesBy(OptionalInt half, OptionalInt limit) {
         // Whoever wins nearly every seed wins half of them, so where there is a limit there is the other power too.
         return limit.stream().mapToObj(most -> ReportPage.number((double) half.orElseThrow() / most)).findFirst().orElse("-");
+    }
+
+    /** Whether a team of the panel that {@code arena}'s purse builds beats its boss at the standard power. */
+    private static boolean panelWins(BossArena arena, Map<Type, List<BossDefence.Loadout>> loadouts) {
+        int standard = BossPower.standard().percent();
+        boolean wins = GeneralPanel.placed(arena, loadouts).stream().map(GeneralPanel.Placed::defence)
+                .anyMatch(team -> arena.left(team).isPresent() && arena.judge(team, standard).wins());
+        ReportPage.progress("  with " + arena.credits() + " credits: " + (wins ? "beaten" : "not beaten"));
+        return wins;
     }
 
     /** Whether {@code limit}, the panel's at a health, is the standard power within a twentieth. */
