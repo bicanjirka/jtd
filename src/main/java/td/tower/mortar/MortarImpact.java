@@ -8,6 +8,7 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.enemy.HitResult;
 import td.path.Vec2;
+import td.tower.Arrivals;
 import td.tower.MomentMemory;
 import td.tower.ShotArming;
 import td.tower.TowerHits;
@@ -25,8 +26,9 @@ import java.util.List;
 
 /**
  * Where a Mortar's shell lands: a hit on everyone within its edge, the core in full, with Crack, a carried payload's
- * share and a Heavy's pick; a Nuke's flash; the ground its kind leaves; and the mark the board draws of the blast. The
- * flares it keeps burning are fight state, which {@link #endFight()} replaces whole; the marks outlast a wave's end.
+ * share and a Heavy's pick; a Nuke's flash; the ground its kind leaves; the aftershock that follows; the call a Flare
+ * makes; and the mark the board draws of each blast. The flares it keeps burning, the aftershocks to come and the calls
+ * not yet made are fight state, which {@link #endFight()} replaces whole; the marks outlast a wave's end.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class MortarImpact {
@@ -39,6 +41,8 @@ final class MortarImpact {
     private final MortarRules rules;
     private final List<BlastMark> blastMarks = new ArrayList<>();
     private List<Zone> flares = new ArrayList<>();
+    private List<Aftershock> aftershocks = new ArrayList<>();
+    private List<Vec2> calls = new ArrayList<>();
 
     MortarImpact(EnemyRegistry enemies, ShotArming arming, TowerHits hits, ZoneRoster zones, MortarShells shells,
                  MortarRules rules) {
@@ -50,46 +54,89 @@ final class MortarImpact {
         this.rules = rules;
     }
 
-    /** Lets go of the blasts the board no longer draws at {@code gameTime}. */
-    void forget(int gameTime) {
+    /** Lands each aftershock due by {@code gameTime}, and lets go of the blasts the board no longer draws then. */
+    void settle(int gameTime) {
+        for (Aftershock shock : Arrivals.takeDue(this.aftershocks, Aftershock::landsAt, gameTime)) {
+            this.shake(shock, gameTime);
+        }
         this.blastMarks.removeIf(mark -> MomentMemory.forgets(mark.startedAtTick(), gameTime));
     }
 
     /**
      * A shell lands at {@code x, y} with the stats it was fired with: everything within its edge takes a hit, the core
-     * at full damage, and carries Crack, and a Heavy's pick; it leaves its kind's ground.
+     * at full damage, and carries Crack, and a Heavy's pick; it leaves its kind's ground, the aftershock to come, and a
+     * Flare's call.
      */
     void land(double x, double y, FiredShell shell, int gameTime) {
         MortarSpec spec = this.rules.now();
         ShellKind kind = shell.kind();
         TowerStats stats = shell.stats();
+        Vec2 at = new Vec2(x, y);
         MortarShells.BlastRadii blast = this.shells.blastOf(shell);
-        int damage = kind.damage(stats);
-        float core2 = blast.core() * blast.core();
-        for (EnemyMob enemy : InRangeTargetQuery.everyone(x, y, blast.edge())
-                .matching(this.enemies)) {
-            double dx = enemy.getX() - x;
-            double dy = enemy.getY() - y;
-            boolean inCore = dx * dx + dy * dy <= core2;
-            HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.BLAST, stats);
-            int amount = Math.round(damage * (inCore ? 1f : blast.edgeShare()) * adjustment.damageFactor());
-            HitResult hit = this.hits.land(enemy, Damage.of(kind.damageType(), amount), adjustment.applyTo(stats.attack()));
-            if (hit.dodged()) {
-                continue;
-            }
+        this.burst(at, shell, blast, 1f, (enemy, inCore, hit) -> {
             this.arming.report(enemy, HitKind.BLAST, enemy.isDead());
             this.crack(enemy, spec);
             this.carryPayload(enemy, shell, spec);
             if (kind == ShellKind.HEAVY) {
                 this.rideHeavy(enemy, spec.heavy(), inCore, stats, hit.credited());
             }
-        }
+        });
         if (kind.irradiatesTheBoard()) {
             this.irradiateTheBoard();
         }
-        this.blastMarks.add(BlastMark.of(new Vec2(x, y), blast.core(), blast.edge(), gameTime, shell.blastLook())
+        this.blastMarks.add(BlastMark.of(at, blast.core(), blast.edge(), gameTime, shell.blastLook())
                 .withRider(kind == ShellKind.HEAVY ? spec.heavy() : HeavyRider.NONE));
         this.leaveGround(x, y, shell, blast, spec);
+        LandingSpec landing = spec.landing();
+        if (kind.shakesTheGround() && landing.shakesAfter()) {
+            this.aftershocks.add(new Aftershock(at, shell, landing.aftershockShare(),
+                    gameTime + landing.aftershockTicks()));
+        }
+        if (shell.calls() && kind.callsFire() && landing.calledShells() > 0) {
+            this.calls.add(at);
+        }
+    }
+
+    /**
+     * Everything within {@code blast}'s edge around {@code at} takes {@code share} of {@code shell}'s hit, the core in
+     * full and the edge its share of that; {@code then} follows each hit that was not dodged.
+     */
+    private void burst(Vec2 at, FiredShell shell, MortarShells.BlastRadii blast, float share, AfterHit then) {
+        ShellKind kind = shell.kind();
+        TowerStats stats = shell.stats();
+        float damage = kind.damage(stats) * share;
+        float core2 = blast.core() * blast.core();
+        for (EnemyMob enemy : InRangeTargetQuery.everyone(at.x(), at.y(), blast.edge())
+                .matching(this.enemies)) {
+            double dx = enemy.getX() - at.x();
+            double dy = enemy.getY() - at.y();
+            boolean inCore = dx * dx + dy * dy <= core2;
+            HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.BLAST, stats);
+            int amount = Math.round(damage * (inCore ? 1f : blast.edgeShare()) * adjustment.damageFactor());
+            HitResult hit = this.hits.land(enemy, Damage.of(kind.damageType(), amount), adjustment.applyTo(stats.attack()));
+            if (!hit.dodged()) {
+                then.follow(enemy, inCore, hit);
+            }
+        }
+    }
+
+    /** The ground bursts again where a shell landed: damage only, no Crack, rider, ground or call. */
+    private void shake(Aftershock shock, int gameTime) {
+        MortarShells.BlastRadii blast = this.shells.blastOf(shock.shell());
+        this.burst(shock.at(), shock.shell(), blast, shock.share(), (_, _, _) -> {
+        });
+        this.blastMarks.add(BlastMark.of(shock.at(), blast.core(), blast.edge(), gameTime, shock.shell().kind().look())
+                .asAftershock());
+    }
+
+    /** The points where Flares landed and called shells since it last took them, oldest first. */
+    List<Vec2> takeCalls() {
+        if (this.calls.isEmpty()) {
+            return List.of();
+        }
+        List<Vec2> taken = List.copyOf(this.calls);
+        this.calls.clear();
+        return taken;
     }
 
     /** A Nuke's flash: every enemy on the board, hidden or not, takes a dose of Radiation. */
@@ -161,8 +208,20 @@ final class MortarImpact {
         return List.copyOf(this.blastMarks);
     }
 
-    /** A wave's end: it keeps no flare of the wave before. */
+    /** A wave's end: it keeps no flare, aftershock or call of the wave before. */
     void endFight() {
         this.flares = new ArrayList<>();
+        this.aftershocks = new ArrayList<>();
+        this.calls = new ArrayList<>();
+    }
+
+    /** What follows a blast's hit on an enemy that did not dodge it. */
+    @FunctionalInterface
+    private interface AfterHit {
+        void follow(EnemyMob enemy, boolean inCore, HitResult hit);
+    }
+
+    /** The ground bursting again {@code share} of {@code shell}'s hit at {@code at}, at {@code landsAt}. */
+    private record Aftershock(Vec2 at, FiredShell shell, float share, int landsAt) {
     }
 }

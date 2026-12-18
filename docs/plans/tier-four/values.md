@@ -117,12 +117,12 @@ more); a cluster's members share one price; the later price run (`TowerPriceWrit
 | V-MO-CRYO-FROZEN | frost on a frozen enemy | 3 times (18) | M | `td.tower.mortar.ShellKind.CRYO`, `withFrozenTimes(3f)` (`ZonePulse.frozenTimes`) |
 | V-MO-CRYO-EVERY | counted pulses per freeze | 4 | T | `td.tower.mortar.ShellKind.CRYO`, `withFreeze(4, ...)`; the count is the enemy's tally toward `FREEZE` (`td.effect.Tallies`) |
 | V-MO-CRYO-FREEZE | the freeze lasts | 1.5 s | D | `td.tower.mortar.ShellKind.CRYO`, `withFreeze(..., 1.5f)` |
-| V-MO-AFTER | an aftershock's share of the shell's damage | 75% | M (payload road 2349 in a team, 31 alone) | |
-| V-MO-AFTER-DELAY | it comes after | 1 s | M | |
-| V-MO-FFE | shells a Flare calls | 3 | M (3 held 2602, 5 held 2808) | |
-| V-MO-NUKE | a Nuke's weight, in Heavies | 1.7 | T | |
-| V-MO-RADIATION | Radiation, a second, on every enemy | 50 (8 today) | the owner, 2026-12-18; M (holds what 2.5 Heavies with 24 does) | |
-| V-MO-CRACK | Double Crack's factor | 2 | D; M (payload road +12% alone) | |
+| V-MO-AFTER | an aftershock's share of the shell's damage | 75% | M (payload road 2349 in a team, 31 alone) | `td.tower.mortar.AftershockMechanic.SHARE` |
+| V-MO-AFTER-DELAY | it comes after | 1 s | M | `td.tower.mortar.AftershockMechanic.DELAY_TICKS` |
+| V-MO-FFE | shells a Flare calls | 3 | M (3 held 2602, 5 held 2808) | `td.tower.mortar.FireForEffectMechanic.CALLED_SHELLS` |
+| V-MO-NUKE | a Nuke's weight, in Heavies | 1.7 | T | `td.tower.mortar.ShellKind.NUKE_HEAVIES` |
+| V-MO-RADIATION | Radiation, a second, on every enemy | 50 (8 today) | the owner, 2026-12-18; M (holds what 2.5 Heavies with 24 does) | `td.tower.mortar.ShellKind.RADIATION_POINTS_PER_SECOND` |
+| V-MO-CRACK | Double Crack's factor | 2 | D; M (payload road +12% alone) | `td.tower.mortar.DoubleCrackMechanic.FACTOR` |
 
 ## Scorcher
 

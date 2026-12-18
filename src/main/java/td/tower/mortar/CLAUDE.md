@@ -6,6 +6,9 @@
   that row and its ground's `ZoneKind` row. The tower never compares kinds but for a Heavy's pick, a Nuke's flash and
   the Flares it keeps. A pick a node makes between kinds is a value in the spec (`HeavyRider`), not a branch per
   mechanic.
+- What a landing sets off past its hit is fight state of `MortarImpact`: an aftershock lands in `settle`, frozen or
+  not, and deals damage only; a Flare's call is made on the tower's next `act`, never inside the landing, and a called
+  shell (`FiredShell.called`) calls nothing.
 - What the pane says of a kind is a `ShellProfile` the tower works out from what it would fire now, and its chances
   come from `MagazineSpec.chances()`: never the kind's constants or the weights read in the UI.
 - A shell's ground's pulse is flat points, never a share of the damage; a payload's blast is the Mortar's damage as

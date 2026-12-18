@@ -57,6 +57,10 @@ final class PerkPictograms {
             Map.entry("sniper.tier.0", "=tower.steady_aim"),
             Map.entry("burst.tier.0", "=tower.splash"),
             Map.entry("mortar.tier.0", "=tower.heavy_shell"),
+            Map.entry("mortar.tier.1", "=effect.cracked"),
+            Map.entry("mortar.tier.2", "=base.range"),
+            Map.entry("mortar.tier.3", "S O12 13.6 7.6 ; F M10.4 2.4H13.6V4.8H10.4Z ; S M12 13.6L15.8 9.8"),
+            Map.entry("mortar.tier.4", "F M2.6 4.6H10.8V19.4H2.6Z M13.2 4.6H21.4V19.4H13.2Z ; X M7.2 4.6L5.6 9.2L8.2 12.4L6 16.2L6.8 19.4 M17.8 4.6L16.2 9.2L18.8 12.4L16.6 16.2L17.4 19.4"),
             Map.entry("scorcher.tier.0", "=tower.oil"),
             Map.entry("aerie.tier.0", "=effect.freeze"),
             Map.entry("obelisk.tier.0", "=effect.dragged"),
@@ -104,7 +108,6 @@ final class PerkPictograms {
             // Feedback
             Map.entry("burst.feedback", "S M17.4 7.6A7.4 7.4 0 1 0 19.4 13.4 ; F M21.6 3.8L21 9.6L15.6 7.4Z ; F M13.4 7.6L9.6 12.6H12.2L11 17.2L15.2 11.6H12.6Z"),
             // Packed Charge
-            Map.entry("mortar.hard_casings", "F M12 2.8C14.8 5 17.4 7.4 17.4 11V21H6.6V11C6.6 7.4 9.2 5 12 2.8Z ; X M9.2 18L12 15.2L14.8 18 M9.2 13.6L12 10.8L14.8 13.6"),
             Map.entry("mortar.packed_charge", "F M6 21.6H18C19.6 21.6 20.4 20.4 20 18.8L17.6 9.6H6.4L4 18.8C3.6 20.4 4.4 21.6 6 21.6Z ; F M8.4 6.6H15.6V9H8.4Z ; F M9.4 6.6L8 2.8L12 4.6L16 2.8L14.6 6.6Z ; X M12 12.6V19 M8.8 15.8H15.2"),
             // Heavy Charge
             // Wide Crater
@@ -112,6 +115,8 @@ final class PerkPictograms {
             // Big Bore
             Map.entry("mortar.big_bore", "F M8 20.4H16L18 7H6Z ; F M4.4 7A7.6 2.8 0 0 1 19.6 7A7.6 2.8 0 0 1 4.4 7Z ; K M7.4 7A4.6 1.4 0 0 1 16.6 7A4.6 1.4 0 0 1 7.4 7Z ; F M5.6 20.4H18.4V22.6H5.6Z"),
             Map.entry("mortar.heavy_rack", "F M3.6 19.4V11C3.6 8.8 4.6 6.8 5.4 5.4C6.2 6.8 7.2 8.8 7.2 11V19.4Z M10.2 19.4V11C10.2 8.8 11.2 6.8 12 5.4C12.8 6.8 13.8 8.8 13.8 11V19.4Z M16.8 19.4V11C16.8 8.8 17.8 6.8 18.6 5.4C19.4 6.8 20.4 8.8 20.4 11V19.4Z ; F M2.4 19.8H21.6V22H2.4Z"),
+            // Aftershock
+            Map.entry("mortar.aftershock", "F O12 17.4 2.4 ; S M5.6 17.4A6.4 6.4 0 0 1 18.4 17.4 ; T M2 17.4A10 10 0 0 1 22 17.4 ; S M1.6 21.4H22.4"),
             // Predictive Fire
             Map.entry("mortar.predictive_fire", "S M3.2 19.6C5.4 7 14.6 5 19.4 14.8 ; S O19.4 16.4 3 ; T M19.4 11.4V13 M19.4 19.8V21.4 M14.4 16.4H16 M22.8 16.4H24"),
             // Concussion
@@ -125,6 +130,8 @@ final class PerkPictograms {
             Map.entry("mortar.cryo", "=tower.cryo_shell"),
             // Flare
             Map.entry("mortar.flare", "=effect.revealed"),
+            // Fire for Effect
+            Map.entry("mortar.fire_for_effect", "F O12 18.4 2.4 ; T O12 18.4 5 ; F M4.8 3H7.6L6.2 8.4Z M10.6 1.6H13.4L12 7Z M16.4 3H19.2L17.8 8.4Z"),
             // Barrage
             Map.entry("mortar.barrage", "=tower.barrage"),
             // Carpet Bombing

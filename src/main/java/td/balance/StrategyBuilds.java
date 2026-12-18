@@ -100,13 +100,13 @@ final class StrategyBuilds {
                 "mortar.heavy_rack");
         Set<String> heavy = Set.of(WIDE_CRATER, "mortar.big_bore", "mortar.heavy_rack", CONCUSSION, OVERCHARGE, "mortar.barrage",
                 "mortar.rich_mix", "mortar.deep_crack");
-        Set<String> normal = Set.of(PREDICTIVE, "mortar.flare", "mortar.packed_charge", "mortar.hard_casings",
+        Set<String> normal = Set.of(PREDICTIVE, "mortar.flare", "mortar.packed_charge", "mortar.aftershock",
                 "mortar.quick_load");
         List<Strategy> strategies = new ArrayList<>(List.of(new Strategy("nuke", nuke), bled("nuke", nuke),
                 new Strategy("heavy-bores", bores), bled("heavy-bores", bores),
                 new Strategy("heavy", heavy), bled("heavy", heavy), new Strategy("normal", normal)));
         for (String payload : List.of("napalm", "tar_shell", "cryo")) {
-            Set<String> nodes = Set.of("mortar.packed_charge", "mortar.hard_casings", CONCUSSION, "mortar." + payload, OVERCHARGE,
+            Set<String> nodes = Set.of("mortar.packed_charge", "mortar.aftershock", CONCUSSION, "mortar." + payload, OVERCHARGE,
                     "mortar.carpet_bombing", "mortar.coated_shells", "mortar.rich_mix", "mortar.deep_crack",
                     "mortar.lasting_mix");
             strategies.addAll(List.of(new Strategy(payload, nodes), bled(payload, nodes),

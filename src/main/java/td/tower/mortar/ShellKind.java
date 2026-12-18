@@ -64,7 +64,7 @@ public enum ShellKind {
     public static final float NUKE_HEAVIES = 1.7f;
 
     /** The magic damage a second of the Radiation a Nuke's flash gives, as it starts. */
-    public static final float RADIATION_POINTS_PER_SECOND = 8f;
+    public static final float RADIATION_POINTS_PER_SECOND = 50f;
     /** How long that Radiation takes to fall to half. */
     public static final int RADIATION_HALF_LIFE_TICKS = Math.round(2 * TickRate.TICKS_PER_SECOND);
 
@@ -126,6 +126,16 @@ public enum ShellKind {
     /** Whether it flashes as it lands, giving every enemy on the board Radiation: a Nuke. */
     public boolean irradiatesTheBoard() {
         return this == NUKE;
+    }
+
+    /** Whether the ground bursts again after it lands, with Aftershock: a light shell, a Normal or a Flare. */
+    public boolean shakesTheGround() {
+        return this.isLight();
+    }
+
+    /** Whether, landing, it calls shells onto itself with Fire for Effect: a Flare, the mark it leaves. */
+    public boolean callsFire() {
+        return this == FLARE;
     }
 
     /** What its flash gives every enemy on the board, said after "its flash gives every enemy on the board". */

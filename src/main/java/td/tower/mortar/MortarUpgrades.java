@@ -50,8 +50,7 @@ public final class MortarUpgrades {
     private static final UpgradeNode OVERCHARGE = UpgradeNode.of("mortar.overcharge", "Overcharge", 20)
             .withModifiers(TowerModifiers.heavyDamage(50f))
             .inTier(2);
-    private static final UpgradeNode HARD_CASINGS = UpgradeNode.of("mortar.hard_casings", "Hard Casings", 15)
-            .withModifiers(TowerModifiers.normalDamage(18f))
+    private static final UpgradeNode AFTERSHOCK = UpgradeNode.of("mortar.aftershock", "Aftershock", 15)
             .inTier(2);
     private static final UpgradeNode HEAVY_RACK = UpgradeNode.of("mortar.heavy_rack", "Heavy Rack", 15)
             .inTier(2);
@@ -59,10 +58,13 @@ public final class MortarUpgrades {
             .withRequires(A_PAYLOAD)
             .inTier(2);
 
-    private static final UpgradeNode FUSION = UpgradeNode.of("mortar.fusion", "Fusion", 60)
-            .inTier(3);
-    private static final UpgradeNode RICH_MIX = UpgradeNode.of("mortar.rich_mix", "Rich Mix", 60)
-            .inTier(3);
+    private static final UpgradeNode FUSION = UpgradeNode.of("mortar.fusion", "Fusion", 40)
+            .inTier(4);
+    private static final UpgradeNode RICH_MIX = UpgradeNode.of("mortar.rich_mix", "Rich Mix", 40)
+            .inTier(4);
+    private static final UpgradeNode FIRE_FOR_EFFECT = UpgradeNode.of("mortar.fire_for_effect", "Fire for Effect", 20)
+            .after(FLARE)
+            .inTier(4);
     private static final UpgradeNode LASTING_MIX = UpgradeNode.of("mortar.lasting_mix", "Lasting Mix", 15)
             .after(COATED_SHELLS)
             .withOwnArt()
@@ -76,16 +78,16 @@ public final class MortarUpgrades {
                     UpgradeTier.gated(60).withMechanics(),
                     UpgradeTier.gated(120).withBonus(TowerModifiers.range(1.6f)),
                     UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.15f)),
-                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP)),
+                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP).withMechanics()),
             List.of(BIG_BORE, PREDICTIVE_FIRE,
                     PACKED_CHARGE, WIDE_CRATER,
                     CONCUSSION, SHRAPNEL, NAPALM, TAR_SHELL, CRYO, FLARE,
-                    BARRAGE, CARPET_BOMBING, QUICK_LOAD, OVERCHARGE, HARD_CASINGS, HEAVY_RACK, COATED_SHELLS,
-                    FUSION, RICH_MIX, LASTING_MIX, DEEP_CRACK),
-            List.of(UpgradeCluster.of("Shell charge", PACKED_CHARGE, WIDE_CRATER),
+                    BARRAGE, CARPET_BOMBING, QUICK_LOAD, OVERCHARGE, AFTERSHOCK, HEAVY_RACK, COATED_SHELLS,
+                    FUSION, RICH_MIX, LASTING_MIX, DEEP_CRACK, FIRE_FOR_EFFECT),
+            List.of(UpgradeCluster.of("Shell charge", WIDE_CRATER, PACKED_CHARGE),
                     UpgradeCluster.of("Heavy shell", CONCUSSION, SHRAPNEL),
                     UpgradeCluster.of("Payload", NAPALM, TAR_SHELL, CRYO),
-                    UpgradeCluster.of("Heavy or Normal", HEAVY_RACK, HARD_CASINGS),
+                    UpgradeCluster.of("Heavy or Normal", HEAVY_RACK, AFTERSHOCK),
                     UpgradeCluster.of("Loading", BARRAGE, CARPET_BOMBING, QUICK_LOAD),
                     UpgradeCluster.of("Order", FUSION, RICH_MIX)));
 
@@ -93,6 +95,7 @@ public final class MortarUpgrades {
             entry(BIG_BORE.id(), () -> new BigBoreMechanic(1)),
             entry(PREDICTIVE_FIRE.id(), PredictiveFireMechanic::new),
             entry(UpgradeTree.tierNodeId(0), HeavyShellsMechanic::new),
+            entry(UpgradeTree.tierNodeId(0), ShellSplashMechanic::new),
             entry(UpgradeTree.tierNodeId(1), CrackingShellsMechanic::new),
             entry(CONCUSSION.id(), ConcussionMechanic::new),
             entry(SHRAPNEL.id(), ShrapnelMechanic::new),
@@ -103,11 +106,14 @@ public final class MortarUpgrades {
             entry(BARRAGE.id(), BarrageMechanic::new),
             entry(CARPET_BOMBING.id(), CarpetBombingMechanic::new),
             entry(HEAVY_RACK.id(), () -> new BigBoreMechanic(2)),
+            entry(AFTERSHOCK.id(), AftershockMechanic::new),
             entry(COATED_SHELLS.id(), CoatedShellsMechanic::new),
             entry(FUSION.id(), FusionMechanic::new),
             entry(RICH_MIX.id(), RichMixMechanic::new),
             entry(LASTING_MIX.id(), LastingMixMechanic::new),
-            entry(DEEP_CRACK.id(), DeepCrackMechanic::new));
+            entry(DEEP_CRACK.id(), DeepCrackMechanic::new),
+            entry(UpgradeTree.tierNodeId(4), DoubleCrackMechanic::new),
+            entry(FIRE_FOR_EFFECT.id(), FireForEffectMechanic::new));
 
     private MortarUpgrades() {
     }

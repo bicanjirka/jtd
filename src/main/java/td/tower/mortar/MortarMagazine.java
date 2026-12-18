@@ -51,6 +51,19 @@ final class MortarMagazine {
         return volley.reloadFactor() * loadTime(front.getLast().kind(), left.front(volley.shells()), stats);
     }
 
+    /**
+     * Takes the {@code count} front shells off, as many as it holds, for a call that needs no reload, and draws behind
+     * them; answers the shells taken, front first.
+     */
+    List<HeldShell> call(int count, MortarSpec spec) {
+        Sent now = this.sent;
+        List<HeldShell> held = now.magazine().held();
+        List<HeldShell> called = List.copyOf(held.subList(0, Math.min(count, held.size())));
+        Magazine left = now.magazine().fired(called.size(), spec.magazine(), capacityOf(spec), this.random);
+        this.sent = new Sent(left, now.count() + called.size());
+        return called;
+    }
+
     /** The shells it has ready, front first. Any thread. */
     Magazine magazine() {
         return this.sent.magazine();

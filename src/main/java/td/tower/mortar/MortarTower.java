@@ -167,7 +167,7 @@ public final class MortarTower implements TowerKind {
 
     @Override
     public void settle(int gameTime) {
-        this.impact.forget(gameTime);
+        this.impact.settle(gameTime);
     }
 
     @Override
@@ -179,11 +179,13 @@ public final class MortarTower implements TowerKind {
     public void act(int gameTime) {
         MortarSpec spec = this.rules.now();
         this.magazine.keepTo(spec);
+        this.callFire(spec);
         boolean ready = this.fight.clock.isReady() && this.fight.volleyLeft.isEmpty();
         Optional<EnemyMob> found = ready || this.livingTarget().isEmpty() ? this.aim.findTarget(spec) : Optional.empty();
         this.fight.target = found.or(() -> this.fight.target);
         this.site.turn(this.turretAim, this.fight.target);
         this.fireVolleyLeft(spec);
+        this.fireCalledLeft();
         if (ready) {
             found.filter(target -> this.site.faces(this.turretAim, target)).ifPresent(target -> {
                 this.load(target, spec);
@@ -247,16 +249,45 @@ public final class MortarTower implements TowerKind {
         }
     }
 
-    /** A shell of a volley still to fire: the shell, where it is laid with Carpet Bombing, and the tick it fires. */
+    /**
+     * Answers each Flare that landed since its last turn, never from inside the landing: the front shells of the
+     * magazine, called onto the flare one after another, at no reload.
+     */
+    private void callFire(MortarSpec spec) {
+        for (Vec2 flare : this.impact.takeCalls()) {
+            int gap = spec.landing().callGapTicks();
+            int first = this.fight.calledLeft.isEmpty() ? this.clock.now()
+                    : Math.max(this.clock.now(), this.fight.calledLeft.getLast().firesAt() + gap);
+            List<HeldShell> called = this.magazine.call(spec.landing().calledShells(), spec);
+            for (int i = 0; i < called.size(); i++) {
+                this.fight.calledLeft.add(new VolleyShell(MortarShells.asFired(called.get(i), spec), Optional.of(flare),
+                        first + i * gap));
+            }
+        }
+    }
+
+    /** Fires the called shells whose turn has come, each where its flare lies. */
+    private void fireCalledLeft() {
+        while (!this.fight.calledLeft.isEmpty() && this.fight.calledLeft.getFirst().firesAt() <= this.clock.now()) {
+            VolleyShell next = this.fight.calledLeft.removeFirst();
+            next.laidAt().ifPresent(flare -> this.launch(FiredShell.called(next.shell(), this.arming.beginShot()), flare));
+        }
+    }
+
+    /** A shell of a volley or a call still to fire: the shell, where it is laid, and the tick it fires. */
     private record VolleyShell(HeldShell shell, Optional<Vec2> laidAt, int firesAt) {
     }
 
-    /** Fires {@code held} at {@code aim}; a Normal that carries a payload shows it. */
+    /** Fires {@code held} at {@code aim}, at its own aim. */
     private void fireAt(HeldShell held, Vec2 aim) {
-        FiredShell shell = new FiredShell(held.kind(), held.carried(), this.arming.beginShot());
+        this.launch(FiredShell.aimed(held, this.arming.beginShot()), aim);
+    }
+
+    /** Sends {@code shell} off to {@code aim}; a Normal that carries a payload shows it. */
+    private void launch(FiredShell shell, Vec2 aim) {
         this.firedAt = OptionalInt.of(this.clock.now());
         this.projectiles.add(new CannonballProjectile(this.site.centerX(), this.site.centerY(), aim.x(), aim.y(),
-                this.shells.flight(shell), held.kind().look(), held.carried().map(ShellKind::look),
+                this.shells.flight(shell), shell.kind().look(), shell.carried().map(ShellKind::look),
                 (x, y, gameTime) -> this.impact.land(x, y, shell, gameTime)));
     }
 
@@ -406,6 +437,8 @@ public final class MortarTower implements TowerKind {
     @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
     private static final class MortarFight {
         private final List<VolleyShell> volleyLeft = new ArrayList<>();
+        /** Shells called onto a flare, still to fire, in the order they fire. */
+        private final List<VolleyShell> calledLeft = new ArrayList<>();
         private final FireClock clock = new FireClock(COOLDOWN_MAX);
         /** How many periods the reload under way takes: the volley's factor times the load time of what it loads. */
         private double reloadPeriods = 1.0;

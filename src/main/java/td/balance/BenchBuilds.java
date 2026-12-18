@@ -42,7 +42,7 @@ final class BenchBuilds {
     static final String AT = "@";
     static final String STRATEGY = "strategy";
     /** Nodes only a strategy buys: a situational node no tier, cluster or whole-tree build owns, so it never drags them. */
-    static final Set<String> STRATEGY_ONLY = Set.of("mortar.flare");
+    static final Set<String> STRATEGY_ONLY = Set.of("mortar.flare", "mortar.fire_for_effect");
     private static final String SEPARATOR = ":";
 
     private BenchBuilds() {

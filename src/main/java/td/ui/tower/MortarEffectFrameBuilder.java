@@ -44,6 +44,8 @@ final class MortarEffectFrameBuilder {
     private static final int CONCUSSION_BLAST_TICKS = MomentLength.BEAT.ticks();
     private static final int PAYLOAD_BLAST_TICKS = MomentLength.SLOW.ticks();
     private static final int NUKE_BLAST_TICKS = MomentLength.LINGER.ticks();
+    /** An aftershock is drawn smaller than the shell's blast it follows, so the two read as one shell and its echo. */
+    private static final float AFTERSHOCK_DRAWN_SHARE = 0.5f;
     /** The dust at a Strider's feet from the slam, and a puff of steam off its pump, in ticks. */
     private static final int FOOT_DUST_TICKS = MomentLength.BLINK.ticks();
     private static final int PUMP_STEAM_TICKS = MomentLength.BLINK.ticks();
@@ -198,11 +200,12 @@ final class MortarEffectFrameBuilder {
         };
     }
 
-    /** A shell's own detonation: what it lays on the ground and what it throws up. */
+    /** A shell's own detonation, or its aftershock's, smaller: what it lays on the ground and what it throws up. */
     private void detonation(BlastMark mark, BlastLook look, float progress) {
         int seed = mark.startedAtTick() * 31 + (int) mark.at().x() * 7 + (int) mark.at().y() * 13;
-        BlastDraw blast = new BlastDraw(look, (float) mark.at().x(), (float) mark.at().y(), mark.core(), mark.edge(),
-                progress, this.scale, seed);
+        float drawn = mark.aftershock() ? AFTERSHOCK_DRAWN_SHARE : 1f;
+        BlastDraw blast = new BlastDraw(look, (float) mark.at().x(), (float) mark.at().y(), mark.core() * drawn,
+                mark.edge() * drawn, progress, this.scale, seed);
         this.frame.addAt(new BlastGroundDraw(blast), blast.y());
         this.frame.addAt(blast, blast.y());
     }
