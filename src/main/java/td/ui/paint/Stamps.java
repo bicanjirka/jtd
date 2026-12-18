@@ -5,6 +5,8 @@ import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -27,6 +29,8 @@ public final class Stamps {
 
     private static final KeptPictures.Part<PictureShelf<Key>> KEPT = KeptPictures.Part.of(
             _ -> PictureShelf.of(MOST_KEPT, PIXEL_BUDGET));
+    /** Each stamp's copy turned to the heading it was last placed at; asked for by its key, never walked. */
+    private static final KeptPictures.Part<Map<Key, TurnedCopy>> TURNED = KeptPictures.Part.of(_ -> new HashMap<>());
 
     private record Key(Object look, int deviceSteps) {
     }
@@ -120,6 +124,36 @@ public final class Stamps {
         if (interpolation != null) {
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, interpolation);
         }
+        g2.setTransform(board);
+    }
+
+    /**
+     * Paints {@code drawing} turned as {@link #paintTurned} does, for what many things draw at one heading in one paint:
+     * the stamp is turned once for all of them and placed by each unturned, to the nearest device pixel.
+     */
+    public static void paintTurnedAlike(Graphics2D g2, Object look, float x, float y, double radians, double left,
+            double top, double right, double bottom, Consumer<Graphics2D> drawing) {
+        AffineTransform board = g2.getTransform();
+        if (!KeptPictures.plain(board)) {
+            paintTurned(g2, look, x, y, radians, left, top, right, bottom, drawing);
+            return;
+        }
+        Key key = new Key(look, deviceStepsOf(board));
+        KeptPictures kept = KeptPictures.current();
+        Picture stamp = kept.part(KEPT).shown(key)
+                .orElseGet(() -> firstSight(kept, key, left, top, right, bottom, drawing));
+        Map<Key, TurnedCopy> copies = kept.part(TURNED);
+        TurnedCopy copy = copies.get(key);
+        if (copy == null) {
+            copy = new TurnedCopy(stamp, radians);
+            copies.put(key, copy);
+        } else {
+            copy.turn(stamp, radians);
+        }
+        long deviceX = Math.round(board.getTranslateX() + board.getScaleX() * x);
+        long deviceY = Math.round(board.getTranslateY() + board.getScaleY() * y);
+        g2.setTransform(new AffineTransform());
+        copy.place(g2, (int) deviceX, (int) deviceY);
         g2.setTransform(board);
     }
 

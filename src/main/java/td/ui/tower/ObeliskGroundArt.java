@@ -46,7 +46,8 @@ final class ObeliskGroundArt {
      * distance. The leading side, where the hit lands, carries a faint lit line.
      * <p>
      * It is one kept picture per reach, turned to its heading: its soft layers filled anew for every shadow
-     * every frame cost more than the rest of the board together.
+     * every frame cost more than the rest of the board together. Every stone's shadow points the same way, so the
+     * picture is turned once a paint for them all.
      */
     static void sundial(Graphics2D g2, ShadowDraw shadow) {
         float strength = strengthAt(shadow.alpha());
@@ -60,7 +61,7 @@ final class ObeliskGroundArt {
         if (strength < 1f) {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, strength));
         }
-        Stamps.paintTurned(g2, new SundialLook(shadow.reach(), shadow.cellPixels()), shadow.originX(),
+        Stamps.paintTurnedAlike(g2, new SundialLook(shadow.reach(), shadow.cellPixels()), shadow.originX(),
                 shadow.originY(), shadow.headingRadians(), -scale * SUNDIAL_LIGHT_ROOT, -half, reach + half, half,
                 g -> cast(g, reach, scale));
         g2.setComposite(composite);
