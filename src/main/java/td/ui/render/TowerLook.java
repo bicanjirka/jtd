@@ -23,9 +23,9 @@ public enum TowerLook {
     RUBY,
     /** An Aerie of smoky dark crystal with a pale green light. */
     SHADE,
-    /** An Aerie as a white marble tower: a look kept for an identity not made yet. */
-    WHITE,
-    /** An Aerie of dark red stone: a look kept for an identity not made yet. */
+    /** An Aerie cleansed by its Moonstone: a white marble tower. */
+    MOONSTONE,
+    /** An Aerie the dark took through its Bloodstone: dark red stone. */
     BLOODSTONE,
     SCORCHER,
     /** A Scorcher of dark metal burning violet. */

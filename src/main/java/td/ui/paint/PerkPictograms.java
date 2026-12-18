@@ -67,6 +67,11 @@ final class PerkPictograms {
             Map.entry("scorcher.tier.3", "F M6.6 8.4H17.4L20.4 11.4V20.4A1.2 1.2 0 0 1 19.2 21.6H4.8A1.2 1.2 0 0 1 3.6 20.4V11.4Z ; K M12 11.6C12 11.6 15 14.8 15 16.6A3 3 0 0 1 9 16.6C9 14.8 12 11.6 12 11.6Z ; S M12 1.8V5.4 M9.6 3.6L12 1.4L14.4 3.6"),
             Map.entry("scorcher.tier.4", "S M5 4H19A1.5 1.5 0 0 1 20.5 5.5V18.5A1.5 1.5 0 0 1 19 20H5A1.5 1.5 0 0 1 3.5 18.5V5.5A1.5 1.5 0 0 1 5 4Z ; F M8.6 11.51C8.6 11.51 11.48 13.82 11.48 16.2A2.88 2.88 0 0 1 5.72 16.2C5.72 14.9 6.52 14.05 7.14 13.51C7.29 14.43 7.76 14.97 8.22 15.13C7.99 13.89 8.18 12.59 8.6 11.51Z M15.4 11.51C15.4 11.51 18.28 13.82 18.28 16.2A2.88 2.88 0 0 1 12.52 16.2C12.52 14.9 13.32 14.05 13.94 13.51C14.09 14.43 14.56 14.97 15.02 15.13C14.79 13.89 14.98 12.59 15.4 11.51Z"),
             Map.entry("aerie.tier.0", "=effect.freeze"),
+            // The Aerie's free Tiers I to IV: a missile's wider hunt, Unravel on every hit, accuracy, the Alarm
+            Map.entry("aerie.tier.1", "T O12 12 9.4 ; F@-40 M6.4 10.6H15.2L19 12L15.2 13.4H6.4Z ; T M2.2 15.2H5.8 M3 18.2H6.6"),
+            Map.entry("aerie.tier.2", "=effect.unraveled"),
+            Map.entry("aerie.tier.3", "S O12 12 7.4 ; F O12 12 2.2 ; T M12 1.6V5.6 M12 18.4V22.4 M1.6 12H5.6 M18.4 12H22.4"),
+            Map.entry("aerie.tier.4", "=tower.alarm"),
             Map.entry("obelisk.tier.0", "=effect.dragged"),
             Map.entry("beacon.tier.0", "F M12 10.4L15.6 21.4H13.4L12 16.8L10.6 21.4H8.4Z ; F O12 8.4 2 ; S M7.6 4.6A6.2 6.2 0 0 0 7.6 12.2 M16.4 4.6A6.2 6.2 0 0 1 16.4 12.2 ; T M4.2 2A10.2 10.2 0 0 0 4.2 14.8 M19.8 2A10.2 10.2 0 0 1 19.8 14.8"),
             Map.entry("burst.flint_stones", "F M3.4 17.6L7.6 6.4L13.6 2.8L20.6 9.4L18.4 18.8L10.4 21.4Z ; X M7.6 6.4L11.6 12.2L20.6 9.4 M11.6 12.2L10.4 21.4"),
@@ -257,7 +262,11 @@ final class PerkPictograms {
             // Quick Brood: an egg with its speed streaks
             Map.entry("aerie.quick_brood", "F M15 3.6C19 3.6 22 9 22 14C22 18.6 19 21.4 15 21.4C11 21.4 8 18.6 8 14C8 9 11 3.6 15 3.6Z ; T M2.4 10H6 M1.6 13H5.4 M2.4 16H6"),
             // Sharp Sting II
-            Map.entry("aerie.sharp_sting_2", "F M8 2.6L10.8 13.4H5.2Z M16 2.6L18.8 13.4H13.2Z ; F O8 18 2.6 ; F O16 18 2.6"));
+            Map.entry("aerie.sharp_sting_2", "F M8 2.6L10.8 13.4H5.2Z M16 2.6L18.8 13.4H13.2Z ; F O8 18 2.6 ; F O16 18 2.6"),
+            // Moonstone
+            Map.entry("aerie.moonstone", "=tower.moonstone"),
+            // Bloodstone: a cut stone with a drop of blood at its heart
+            Map.entry("aerie.bloodstone", "F M6.4 3.4H17.6L21.6 9L12 21.4L2.4 9Z ; X M2.4 9H21.6 M8.6 9L12 3.6L15.4 9 ; K M12 11.2C13.6 13.2 14.2 14.4 14.2 15.4A2.2 2.2 0 0 1 9.8 15.4C9.8 14.4 10.4 13.2 12 11.2Z"));
 
     private PerkPictograms() {
     }

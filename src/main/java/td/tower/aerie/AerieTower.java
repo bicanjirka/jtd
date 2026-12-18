@@ -10,6 +10,7 @@ import td.projectile.ProjectileRoster;
 import td.tower.BuffEmitter;
 import td.tower.MomentMemory;
 import td.tower.PrismMark;
+import td.tower.ShatterMark;
 import td.tower.ShotArming;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
@@ -25,9 +26,6 @@ import td.tower.TowerStats;
 import td.tower.TowerVisitor;
 import td.tower.TurnClock;
 import td.tower.targeting.InRangeTargetQuery;
-import td.tower.targeting.PreferringSelector;
-import td.tower.targeting.SoonestOutSelector;
-import td.tower.targeting.TargetSelector;
 import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
 
@@ -63,7 +61,6 @@ public final class AerieTower implements TowerKind {
     private static final float NEST_SIZE = 3f;
     /** How far around itself a missile that lost its enemy looks for another. */
     private static final float HUNT_CELLS = 1f;
-    private static final TargetSelector SOONEST_OUT = PreferringSelector.priority(new SoonestOutSelector());
 
     public static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
             .with(TowerStat.FREEZE_DURATION, FREEZE_TICKS).with(TowerStat.NEST_CAPACITY, NEST_SIZE)
@@ -94,7 +91,7 @@ public final class AerieTower implements TowerKind {
         this.arming = arming;
         this.enemies = enemies;
         this.projectiles = projectiles;
-        this.brood = new AerieBrood(published, COOLDOWN_MAX);
+        this.brood = new AerieBrood(published, COOLDOWN_MAX, enemies, site.cellPixels());
         this.ice = new AerieIce(site, clock, enemies, hits);
         this.impact = new AerieImpact(arming, hits, this.ice, this.brood, this::spec);
         this.sheet = new AerieSheet(site, published, this.brood, this::spec,
@@ -173,11 +170,11 @@ public final class AerieTower implements TowerKind {
         if (!inReach.isEmpty()) {
             double ringRadians = this.brood.turnRing();
             if (this.brood.readyToLaunch()) {
-                EnemyMob target = SOONEST_OUT.selectFrom(inReach).orElseThrow();
+                EnemyMob target = MissileAim.soonestOut(inReach).orElseThrow();
                 this.launch(this.brood.launch(), target, ringRadians);
             }
         }
-        this.brood.advance();
+        this.brood.advance(spec);
     }
 
     /** A nest that waited with nothing in reach is full, so every wave starts with it full and the count at none. */
@@ -198,7 +195,7 @@ public final class AerieTower implements TowerKind {
             if (left.isEmpty()) {
                 left.addAll(inReach);
             }
-            EnemyMob target = SOONEST_OUT.selectFrom(left).orElseThrow();
+            EnemyMob target = MissileAim.soonestOut(left).orElseThrow();
             left.remove(target);
             this.launch(this.brood.next(spec), target, this.brood.ringRadians() + 2 * Math.PI * i / missiles);
         }
@@ -267,9 +264,9 @@ public final class AerieTower implements TowerKind {
         return this.spec().releases() ? ReleaseMechanic.EVERY : 0;
     }
 
-    /** The second kind of missile its nest draws, its identity, once it took one. */
-    public Optional<MissileKind> secondMissile() {
-        return this.spec().brood().second();
+    /** The look its stones give it: the last one it took. */
+    public AerieLook look() {
+        return this.spec().look();
     }
 
     @Override
@@ -306,7 +303,7 @@ public final class AerieTower implements TowerKind {
                     .matching(AerieTower.this.enemies).stream()
                     .filter(enemy -> !enemy.hasEffect(EffectKind.FREEZE))
                     .toList();
-            Optional<EnemyMob> next = SOONEST_OUT.selectFrom(near)
+            Optional<EnemyMob> next = MissileAim.soonestOut(near)
                     .or(() -> Optional.of(this.pick).filter(EnemyMob::validTarget));
             next.ifPresent(enemy -> {
                 this.pick = enemy;

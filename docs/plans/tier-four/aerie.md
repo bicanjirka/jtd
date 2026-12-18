@@ -38,7 +38,7 @@ Whole: 195, as today.
 |---|---|
 | Unravel | every hit of a missile leaves a stack, frozen or not |
 | Quick Brood / Sharp Sting II | `V-AE-QUICK` faster loads / `V-AE-STING` damage |
-| Alarm | while any enemy is within `V-AE-ALARM-REACH` of an exit along its lane, the nest loads `V-AE-ALARM` faster. (It also charges the spells: AE2) |
+| Alarm | while any enemy, hidden ones too, is past the finish line or within `V-AE-ALARM-REACH` of an exit along its lane (R25), the nest loads `V-AE-ALARM` faster. (It also charges the spells: AE2) |
 | Moonstone | every special place of the nest holds a Moonstone missile: the second missile's damage and no special power. The nest has `V-AE-MOON-PLACES` more places, so a Release is bigger |
 | Bloodstone | Ruby and Shade each have a place: the nest loads Frost, Ruby, Shade in turn; with Rich Brood Ruby and Shade and no Frost. A freeze takes the stronger ice, so Ruby's stays |
 

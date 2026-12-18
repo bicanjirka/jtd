@@ -5,8 +5,8 @@ public enum LoadedMissile {
     FROST,
     RUBY,
     SHADE,
-    /** The White tower's, which nothing flies yet. */
-    WHITE;
+    /** The Moonstone's. */
+    MOONSTONE;
 
     /** The tone it is drawn in, and the frost it leaves round what it holds. */
     public EffectLook look() {
@@ -14,7 +14,7 @@ public enum LoadedMissile {
             case FROST -> EffectLook.MISSILE;
             case RUBY -> EffectLook.RUBY;
             case SHADE -> EffectLook.SHADE;
-            case WHITE -> EffectLook.PEARL;
+            case MOONSTONE -> EffectLook.PEARL;
         };
     }
 }

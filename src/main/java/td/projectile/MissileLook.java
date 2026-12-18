@@ -4,5 +4,6 @@ package td.projectile;
 public enum MissileLook {
     STANDARD,
     RUBY,
-    SHADE
+    SHADE,
+    MOONSTONE
 }

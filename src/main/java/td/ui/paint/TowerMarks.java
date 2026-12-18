@@ -82,7 +82,7 @@ public final class TowerMarks {
             case SNIPER, BURST, OBELISK, BEACON, MORTAR, AERIE, SCORCHER -> look;
             case STORMCALLER, HEXER -> TowerLook.BURST;
             case RUNE_OF_STILLNESS, RUNE_OF_AGES, RUNE_OF_SHADOW -> TowerLook.OBELISK;
-            case RUBY, SHADE, WHITE, BLOODSTONE -> TowerLook.AERIE;
+            case RUBY, SHADE, MOONSTONE, BLOODSTONE -> TowerLook.AERIE;
             case SOULFIRE -> TowerLook.SCORCHER;
         };
     }

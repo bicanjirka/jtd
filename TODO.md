@@ -17,11 +17,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **Balance after the next-gen towers** (`docs/features/FEATURE-balance-after-next-gen-towers.md`): the second pass,
   played by the built towers: the game's absolute difficulty, the floor and ceiling in play, lives, the bosses.
   Request written; the towers are built.
-- **The White tower and Bloodstone** (`docs/features/shipped/FEATURE-tower-visual-revamp.md`): two Aerie identities that are
-  drawn but no node buys yet: the White tower, pure and white, with eagles for birds and four more places in its nest,
-  and Bloodstone, a blend of Ruby and Shade (`TowerLook.WHITE`, `TowerLook.BLOODSTONE`). Each will be a Tier IV node
-  and needs its node, Bloodstone a missile of its own (the White missile and its eggs are drawn,
-  `LoadedMissile.WHITE`), and the White tower a name. Idea only.
 - **A tower node that breaks casts by hitting**: the hit interrupt from enemy casting, adopted by an upgrade node.
   Idea only.
 - **Casts that shorten with rank**: a Boss winds up faster than a Grunt. Idea only.

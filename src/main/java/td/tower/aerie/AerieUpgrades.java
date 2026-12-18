@@ -1,10 +1,8 @@
 package td.tower.aerie;
 
-import td.effect.EffectKind;
 import td.effect.StackingDebuff;
 import td.tower.TowerModifiers;
 import td.tower.proc.Proc;
-import td.tower.proc.ProcCondition;
 import td.tower.proc.ProcPayload;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.RangeNodes;
@@ -15,7 +13,6 @@ import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
 
 import java.util.List;
-import java.util.Set;
 
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
@@ -44,9 +41,7 @@ public final class AerieUpgrades {
             .inTier(2);
     private static final UpgradeNode FEEDING = UpgradeNode.of("aerie.feeding", "Feeding", 10)
             .inTier(2);
-    // Unravel comes with a freeze that took hold, never with every hit: the hit freezes before it is reported.
-    private static final Proc RIME = Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.UNRAVELED, 1))
-            .when(new ProcCondition.TargetHasAnyOf(Set.of(EffectKind.FREEZE)));
+    private static final Proc RIME = Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.UNRAVELED, 1));
     private static final UpgradeNode HIGH_PERCH = UpgradeNode.of(RangeNodes.RANGE_2_ID, "High Perch", 5)
             .withModifiers(TowerModifiers.range(1f).plus(TowerModifiers.huntRadius(1f)))
             .inTier(2);
@@ -62,36 +57,49 @@ public final class AerieUpgrades {
     private static final UpgradeNode DEEP_FREEZE_2 = UpgradeNode.of("aerie.deep_freeze_2", "Deep Freeze II", 5)
             .withModifiers(TowerModifiers.freezeDuration(40))
             .inTier(2);
-    private static final UpgradeNode QUICK_BROOD = UpgradeNode.of("aerie.quick_brood", "Quick Brood", 65)
-            .withModifiers(TowerModifiers.attackSpeed(0.55f))
+    private static final UpgradeNode QUICK_BROOD = UpgradeNode.of("aerie.quick_brood", "Quick Brood", 30)
+            .withModifiers(TowerModifiers.attackSpeed(0.25f))
             .inTier(3);
-    private static final UpgradeNode SHARP_STING_2 = UpgradeNode.of("aerie.sharp_sting_2", "Sharp Sting II", 65)
-            .withModifiers(TowerModifiers.damage(30f))
+    private static final UpgradeNode SHARP_STING_2 = UpgradeNode.of("aerie.sharp_sting_2", "Sharp Sting II", 30)
+            .withModifiers(TowerModifiers.damage(12f))
             .inTier(3);
+
+    private static final UpgradeNode MOONSTONE = UpgradeNode.of("aerie.moonstone", "Moonstone", 35)
+            .withModifiers(TowerModifiers.nestCapacity(4))
+            .withRequires(UpgradeCondition.owns(RUBY.id()).or(UpgradeCondition.owns(SHADE.id())))
+            .inTier(4);
+    private static final UpgradeNode BLOODSTONE = UpgradeNode.of("aerie.bloodstone", "Bloodstone", 35)
+            .withRequires(UpgradeCondition.owns(RUBY.id()).or(UpgradeCondition.owns(SHADE.id())))
+            .inTier(4);
 
     public static final UpgradeTree TREE = UpgradeTree.of(
             List.of(UpgradeTier.open().withMechanics(),
                     UpgradeTier.gated(60).withBonus(TowerModifiers.huntRadius(2f).plus(TowerModifiers.projectileSpeed(3.75f))),
                     UpgradeTier.gated(120).withPerk("Rime", RIME),
                     UpgradeTier.gated(200).withBonus(TowerModifiers.accuracy(100f)),
-                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP)),
+                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP).withMechanics()),
             List.of(DEEP_FREEZE, WIDE_COMB,
                     RELEASE, SHARP_STING, WIDE_COMB_2,
                     RUBY, SHADE, HIGH_PERCH, FEEDING,
-                    ICE_WAKE, SHATTER, RICH_BROOD, DEEP_FREEZE_2, QUICK_BROOD, SHARP_STING_2),
+                    ICE_WAKE, SHATTER, RICH_BROOD, DEEP_FREEZE_2, QUICK_BROOD, SHARP_STING_2,
+                    MOONSTONE, BLOODSTONE),
             List.of(UpgradeCluster.of("Second missile", RUBY, SHADE),
                     UpgradeCluster.of("Around the ice", ICE_WAKE, SHATTER),
-                    UpgradeCluster.of("Apex", QUICK_BROOD, SHARP_STING_2)));
+                    UpgradeCluster.of("Apex", QUICK_BROOD, SHARP_STING_2),
+                    UpgradeCluster.of("Gem", MOONSTONE, BLOODSTONE)));
 
     public static final MechanicCatalogue<AerieMechanic> MECHANICS = MechanicCatalogue.of(
             entry(UpgradeTree.tierNodeId(0), FreezeMechanic::new),
             entry(RELEASE.id(), ReleaseMechanic::new),
             entry(FEEDING.id(), FeedingMechanic::new),
-            entry(RUBY.id(), () -> new SecondMissileMechanic(MissileKind.RUBY)),
-            entry(SHADE.id(), () -> new SecondMissileMechanic(MissileKind.SHADE)),
+            entry(RUBY.id(), () -> new SecondMissileMechanic(MissileKind.RUBY, AerieLook.RUBY)),
+            entry(SHADE.id(), () -> new SecondMissileMechanic(MissileKind.SHADE, AerieLook.SHADE)),
             entry(RICH_BROOD.id(), RichBroodMechanic::new),
             entry(ICE_WAKE.id(), IceWakeMechanic::new),
-            entry(SHATTER.id(), ShatterMechanic::new));
+            entry(SHATTER.id(), ShatterMechanic::new),
+            entry(UpgradeTree.tierNodeId(4), AlarmMechanic::new),
+            entry(MOONSTONE.id(), MoonstoneMechanic::new),
+            entry(BLOODSTONE.id(), BloodstoneMechanic::new));
 
     private AerieUpgrades() {
     }

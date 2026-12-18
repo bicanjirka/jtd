@@ -93,11 +93,11 @@ more); a cluster's members share one price; the later price run (`TowerPriceWrit
 
 | Name | What | Start | Source | Where |
 |---|---|---|---|---|
-| V-AE-QUICK | Quick Brood's faster loads | +25% (+55% today) | D; M (alone 15 at Tier III, budget 17) | |
-| V-AE-STING | Sharp Sting II's damage | +12 (+30 today) | D; M (alone 19) | |
-| V-AE-ALARM-REACH | how near an exit an enemy sounds the Alarm | 8 cells | D | |
-| V-AE-ALARM | the Alarm's faster loads | +50% | D; M (alone +18 to 20%, team +4%) | |
-| V-AE-MOON-PLACES | Moonstone's extra places | 4 | D | |
+| V-AE-QUICK | Quick Brood's faster loads | +25% (+55% today) | D; M (alone 15 at Tier III, budget 17) | `td.tower.aerie.AerieUpgrades.QUICK_BROOD` |
+| V-AE-STING | Sharp Sting II's damage | +12 (+30 today) | D; M (alone 19) | `td.tower.aerie.AerieUpgrades.SHARP_STING_2` |
+| V-AE-ALARM-REACH | how near an exit an enemy sounds the Alarm | past the finish line, or 4 cells, whichever is further from the exit | the owner, 2026-12-18 (R25): a fixed 8 cells makes no sense on some levels | `td.path.FinishLine`, `td.tower.aerie.AlarmMechanic.REACH_CELLS` |
+| V-AE-ALARM | the Alarm's faster loads | +50% | D; M (alone +18 to 20%, team +4%) | `td.tower.aerie.AlarmMechanic.FASTER` |
+| V-AE-MOON-PLACES | Moonstone's extra places | 4 | D | `td.tower.aerie.AerieUpgrades.MOONSTONE` |
 | V-AE-MOON-UNIT | freezes per bar unit, Moonstone | 16 (80 a cast) | D; M (60 a cast held 2411, 100 held 2229) | |
 | V-AE-BLOOD-UNIT | freezes per bar unit, Bloodstone | 8 (40 a cast) | D | |
 | V-AE-ALARM-CHARGE | a second of Alarm charges as | 1 freeze | P: the design says the Alarm charges the spells and gives no figure | |

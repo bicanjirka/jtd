@@ -200,7 +200,7 @@ final class TowerArt {
             case "aerie" -> TowerLook.AERIE;
             case "ruby" -> TowerLook.RUBY;
             case "shade" -> TowerLook.SHADE;
-            case "white" -> TowerLook.WHITE;
+            case "white" -> TowerLook.MOONSTONE;
             case "beacon" -> TowerLook.BEACON;
             case "obelisk" -> switch (s.look) {
                 case "ages" -> TowerLook.RUNE_OF_AGES;

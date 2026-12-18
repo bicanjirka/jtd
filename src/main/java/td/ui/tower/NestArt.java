@@ -27,7 +27,7 @@ final class NestArt {
     private static final Color FROST_EGG = new Color(0xa6dcf6);
     private static final Color RUBY_EGG = new Color(0xe24a62);
     private static final Color SHADE_EGG = new Color(0x86c4ac);
-    private static final Color WHITE_EGG = new Color(0xfff6dc);
+    private static final Color MOONSTONE_EGG = new Color(0xfff6dc);
     private static final Color SPENT = new Color(0x080a10);
     private static final Color SEAM = new Color(0x07080c);
     private static final Color UNDERSIDE = new Color(0x10141c);
@@ -160,7 +160,7 @@ final class NestArt {
         return switch (look) {
             case RUBY, BLOODSTONE -> RUBBLE;
             case SHADE -> IRON;
-            case WHITE -> MARBLE_BAND_BOWL;
+            case MOONSTONE -> MARBLE_BAND_BOWL;
             case AERIE, SNIPER, BURST, STORMCALLER, HEXER, OBELISK, RUNE_OF_STILLNESS, RUNE_OF_AGES, RUNE_OF_SHADOW, BEACON, MORTAR, SCORCHER,
                  SOULFIRE -> TWIGS;
         };
@@ -243,7 +243,7 @@ final class NestArt {
             case FROST -> FROST_EGG;
             case RUBY -> RUBY_EGG;
             case SHADE -> SHADE_EGG;
-            case WHITE -> WHITE_EGG;
+            case MOONSTONE -> MOONSTONE_EGG;
         };
     }
 
@@ -271,8 +271,8 @@ final class NestArt {
     }
 
     private static void held(BeingSketch w, Color kind, Shown shown, double s, int place) {
-        // White turned to a dark underside is grey: it turns to gold instead.
-        Color under = kind.equals(WHITE_EGG) ? WorkFooting.GOLD : UNDERSIDE;
+        // A white egg turned to a dark underside is grey: it turns to gold instead.
+        Color under = kind.equals(MOONSTONE_EGG) ? WorkFooting.GOLD : UNDERSIDE;
         boolean ready = shown == Shown.READY;
         Color shell = ready ? BeingPainter.mix(kind, Color.WHITE, 0.35) : kind;
         double lean = Math.toRadians(LEAN[place % LEAN.length]);

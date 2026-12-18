@@ -13,15 +13,21 @@ import td.fixtures.BoardFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.path.FinishLine;
 import td.path.Vec2;
 import td.stat.DisruptionPenalty;
 import td.term.Term;
+import td.tower.aerie.AerieLook;
 import td.tower.aerie.AerieMechanic;
 import td.tower.aerie.AerieTower;
+import td.tower.aerie.AlarmMechanic;
+import td.tower.aerie.BloodstoneMechanic;
 import td.tower.aerie.FeedingMechanic;
 import td.tower.aerie.IceWakeMechanic;
 import td.tower.aerie.MissileKind;
+import td.tower.aerie.MoonstoneMechanic;
 import td.tower.aerie.ReleaseMechanic;
+import td.tower.aerie.RichBroodMechanic;
 import td.tower.aerie.SecondMissileMechanic;
 import td.tower.aerie.ShatterMechanic;
 import td.tower.proc.Proc;
@@ -36,6 +42,7 @@ import td.zone.ZoneOwner;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
 class AerieTowerTest {
@@ -58,13 +65,21 @@ class AerieTowerTest {
     private static final UpgradeNode ICE_WAKE = UpgradeNode.of("test.ice_wake", "Ice Wake", 1);
     private static final UpgradeNode SHATTER = UpgradeNode.of("test.shatter", "Shatter", 1)
             .withModifiers(TowerModifiers.shatterDamage(8f));
+    private static final UpgradeNode RICH = UpgradeNode.of("test.rich", "Rich", 1);
+    private static final UpgradeNode MOONSTONE = UpgradeNode.of("test.moonstone", "Moonstone", 1);
+    private static final UpgradeNode BLOODSTONE = UpgradeNode.of("test.bloodstone", "Bloodstone", 1);
+    private static final UpgradeNode ALARM = UpgradeNode.of("test.alarm", "Alarm", 1);
     private static final MechanicCatalogue<AerieMechanic> MECHANICS = MechanicCatalogue.of(
             entry(RELEASE.id(), ReleaseMechanic::new),
             entry(FEEDING.id(), FeedingMechanic::new),
-            entry(RUBY.id(), () -> new SecondMissileMechanic(MissileKind.RUBY)),
-            entry(SHADE.id(), () -> new SecondMissileMechanic(MissileKind.SHADE)),
+            entry(RUBY.id(), () -> new SecondMissileMechanic(MissileKind.RUBY, AerieLook.RUBY)),
+            entry(SHADE.id(), () -> new SecondMissileMechanic(MissileKind.SHADE, AerieLook.SHADE)),
             entry(ICE_WAKE.id(), IceWakeMechanic::new),
-            entry(SHATTER.id(), ShatterMechanic::new));
+            entry(SHATTER.id(), ShatterMechanic::new),
+            entry(RICH.id(), RichBroodMechanic::new),
+            entry(MOONSTONE.id(), MoonstoneMechanic::new),
+            entry(BLOODSTONE.id(), BloodstoneMechanic::new),
+            entry(ALARM.id(), AlarmMechanic::new));
 
     private ComposedTower<AerieTower> towerWith(UpgradeNode... nodes) {
         return TowerFixtures.aerieOwning(this.context, 3, 3, UpgradeTree.of(nodes), MECHANICS);
@@ -644,5 +659,114 @@ class AerieTowerTest {
 
         assertThat(enemy.hits()).isEmpty();
         assertThat(enemy.effectStacks(EffectKind.UNRAVELED)).isZero();
+    }
+
+    @Test
+    void eachStoneFillsTheNestsPlacesByItsOwnRoundWhicheverNodeCameFirst() {
+        ComposedTower<AerieTower> moon = this.towerWith(MOONSTONE, RUBY);
+        ComposedTower<AerieTower> blood = this.towerWith(BLOODSTONE, SHADE);
+        ComposedTower<AerieTower> richBlood = this.towerWith(BLOODSTONE, RICH, SHADE);
+
+        moon.readyForWave();
+        blood.readyForWave();
+        richBlood.readyForWave();
+
+        assertThat(moon.kind().nestMissiles()).containsExactly(MissileKind.FROST, MissileKind.FROST,
+                MissileKind.MOONSTONE);
+        assertThat(blood.kind().nestMissiles()).containsExactly(MissileKind.FROST, MissileKind.RUBY,
+                MissileKind.SHADE);
+        assertThat(richBlood.kind().nestMissiles()).containsExactly(MissileKind.RUBY, MissileKind.SHADE,
+                MissileKind.RUBY);
+    }
+
+    @Test
+    void aMoonstoneMissileDealsTheSecondMissilesDamageAndNothingMore() {
+        ComposedTower<AerieTower> tower = this.towerWith(RUBY, MOONSTONE);
+        tower.readyForWave();
+        this.spendTheFrostAhead(tower);
+        FakeEnemyMob immune = this.enemyAt(tower, OUT, 0).immuneTo(EffectKind.FREEZE);
+        this.enemies(immune);
+
+        this.landOne(tower);
+
+        TowerStats stats = tower.parts().published().stats();
+        assertThat(immune.onlyHitAmount()).isEqualTo(
+                Math.round(stats.damage() + stats.value(TowerStat.SECOND_MISSILE_DAMAGE)));
+        assertThat(immune.attackers()).singleElement()
+                .satisfies(hit -> assertThat(hit.piercesShields()).isFalse());
+        assertThat(immune.hasEffect(EffectKind.FREEZE)).isFalse();
+        assertThat(immune.hasEffect(EffectKind.WITHERED)).isFalse();
+    }
+
+    @Test
+    void aMissilesOnHitProcLandsOnAnEnemyItCouldNotFreeze() {
+        ComposedTower<AerieTower> tower = this.towerWith(UpgradeNode.of("test.unravel", "Unravel", 1)
+                .withProc(Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.UNRAVELED, 1))));
+        FakeEnemyMob immune = this.enemyAt(tower, OUT, 0).immuneTo(EffectKind.FREEZE);
+        this.enemies(immune);
+
+        this.landOne(tower);
+
+        assertThat(immune.hasEffect(EffectKind.FREEZE)).isFalse();
+        assertThat(immune.effectStacks(EffectKind.UNRAVELED)).isEqualTo(1);
+    }
+
+    /**
+     * The ticks a slow tower owning {@code nodes} takes to load one missile from the start of a load, while
+     * {@code elsewhere}, out of its range, is the only enemy on the board.
+     */
+    private int loadTicksWhile(FakeEnemyMob elsewhere, UpgradeNode... nodes) {
+        ComposedTower<AerieTower> tower = this.slowTower(0, nodes);
+        this.landFreezes(tower, 1);
+        this.ticksToTheNextLoad(tower);
+        this.landFreezes(tower, 1);
+        this.enemies(elsewhere);
+        int before = tower.kind().nestMissiles().size();
+        int ticks = 0;
+        while (tower.kind().nestMissiles().size() == before && ticks < 400) {
+            tower.doTick(this.tick++);
+            ticks++;
+        }
+        return ticks;
+    }
+
+    /** An enemy well out of range of a tower at the fixtures' cell, {@code cells} from its exit. */
+    private FakeEnemyMob outOfRangeAt(float cells) {
+        return FakeEnemyMob.at(17 * SCALE, 17 * SCALE).withDistanceToExit(cells * SCALE);
+    }
+
+    @Test
+    void theAlarmSpeedsLoadingOnlyWhileAnEnemyIsAboutToLeakOrWithinItsReachOfAnExit() {
+        float slowRate = 1f - 0.75f;
+        double faster = slowRate / (slowRate + AlarmMechanic.FASTER);
+        int plain = this.loadTicksWhile(this.outOfRangeAt(AlarmMechanic.REACH_CELLS / 2));
+
+        int far = this.loadTicksWhile(this.outOfRangeAt(AlarmMechanic.REACH_CELLS + 1).atPathShare(0.5f), ALARM);
+        int near = this.loadTicksWhile(this.outOfRangeAt(AlarmMechanic.REACH_CELLS / 2).atPathShare(0.5f), ALARM);
+        int aboutToLeak = this.loadTicksWhile(this.outOfRangeAt(AlarmMechanic.REACH_CELLS * 5)
+                .atPathShare(FinishLine.SHARE), ALARM);
+
+        assertThat(far).isEqualTo(plain);
+        assertThat((double) near).isCloseTo(plain * faster, within(2.0));
+        assertThat((double) aboutToLeak).isCloseTo(plain * faster, within(2.0));
+    }
+
+    @Test
+    void aFreezeEndingBurstsOnlyForTheTowerWhoseIceItWas() {
+        ComposedTower<AerieTower> tower = this.towerWith(SHATTER);
+        ComposedTower<AerieTower> other = TowerFixtures.aerieOwning(this.context, 15, 15, UpgradeTree.of(SHATTER),
+                MECHANICS);
+        FakeEnemyMob frozen = this.enemyAt(tower, OUT, 0);
+        FakeEnemyMob close = this.enemyAt(tower, OUT, SCALE * 0.5).movingAt(0f);
+        this.enemies(frozen);
+        this.landOne(tower);
+        this.enemies(frozen, close);
+
+        frozen.expire(EffectKind.FREEZE);
+        tower.doTick(this.tick);
+        other.doTick(this.tick++);
+
+        assertThat(close.hits()).hasSize(1);
+        assertThat(other.kind().shatterMarks()).isEmpty();
     }
 }

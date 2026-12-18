@@ -33,11 +33,11 @@ final class MissileTails {
     }
 
     /**
-     * The tail of a missile of {@code kind}, {@code r} to each side, and the light round a white one, which it leaves
+     * The tail of a missile of {@code kind}, {@code r} to each side, and the light round a Moonstone, which it leaves
      * its nest with.
      */
     static void paint(BlastPen pen, LoadedMissile kind, TrailShape way, double r) {
-        if (kind == LoadedMissile.WHITE) {
+        if (kind == LoadedMissile.MOONSTONE) {
             pen.glow(0, 0, r * 4, EffectLook.PEARL_GOLD, 0.2);
             pen.glow(0, 0, r * 2.2, EffectLook.PEARL, 0.4);
         }
@@ -49,7 +49,7 @@ final class MissileTails {
             case FROST -> tail.frost();
             case RUBY -> tail.ruby();
             case SHADE -> tail.shade();
-            case WHITE -> tail.white();
+            case MOONSTONE -> tail.moonstone();
         }
     }
 
@@ -145,7 +145,7 @@ final class MissileTails {
     }
 
     /** A blade of white edged in gold, the two closing to one thread. */
-    private void white() {
+    private void moonstone() {
         this.whole(this.r * 0.8, EffectLook.PEARL_GOLD);
         this.pen.fill(this.way.band(FULL * 1.1, taper(this.r * 0.5)), EffectLook.PEARL, 1);
     }

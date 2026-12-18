@@ -43,8 +43,11 @@ public enum TowerTerm implements Term {
             EffectKind.FREEZE),
     SHADE("Shade", Side.BUFF, "a missile that deals {} damage and more of it, applies {} for as long as its {}",
             SHADOW, EffectKind.WITHERED, EffectKind.FREEZE),
+    MOONSTONE("Moonstone", Side.BUFF, "a missile that deals more damage and applies {} of plain ice, with no power of "
+            + "its own", EffectKind.FREEZE),
     RELEASE("Release", Side.BUFF, "as many missiles as the {} holds, at once, one at each enemy in range, soonest out "
             + "first, and round again while missiles are left", NEST),
+    ALARM("Alarm", Side.BUFF, "an enemy is close to its exit: the {} loads faster", NEST),
     ICE_WAKE("Ice Wake", Side.BUFF, "while a {} the tower landed holds, every enemy walking close past the ice gains {}",
             EffectKind.FREEZE, EffectKind.CHILL),
     LIGHT("Light", Side.BUFF, "a Beacon's circle: every enemy in it gains {}, while inside and a moment after, and "

@@ -58,6 +58,10 @@ final class TowerTermPictograms {
             Map.entry("tower.shade", "F@-40 M3 10.4H15L19.8 12L15 13.6H3Z M3.6 10.4L2 7.6H5.6L7.4 10.4Z M3.6 13.6L2 16.4H5.6L7.4 13.6Z ; F M18.6 13.4A4 4 0 1 0 21.6 20.4A3.2 3.2 0 1 1 18.6 13.4Z"),
             // Release
             Map.entry("tower.release", "F O6 16.4 2.2 O12 8.6 2.2 O18 16.4 2.2 ; T M6 16.4L12 8.6L18 16.4 ; S M12 21.4V18.2"),
+            // Moonstone: a missile and a round pale stone
+            Map.entry("tower.moonstone", "F@-40 M3 10.4H15L19.8 12L15 13.6H3Z M3.6 10.4L2 7.6H5.6L7.4 10.4Z M3.6 13.6L2 16.4H5.6L7.4 13.6Z ; S O17.8 17.4 3.6 ; F O17.8 17.4 1.4"),
+            // Alarm: a bell ringing
+            Map.entry("tower.alarm", "F M12 3.4C8.8 3.4 6.8 6 6.8 9.4V14L4.8 17.2H19.2L17.2 14V9.4C17.2 6 15.2 3.4 12 3.4Z ; F O12 19.4 1.9 ; T M2.6 5.4C2 7.6 2 9.8 2.6 12 M21.4 5.4C22 7.6 22 9.8 21.4 12"),
             // Ice Wake
             Map.entry("tower.ice_wake", "=effect.chill"),
             // Flame

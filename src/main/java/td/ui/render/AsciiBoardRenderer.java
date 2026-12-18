@@ -32,7 +32,7 @@ public final class AsciiBoardRenderer {
             case OBELISK, RUNE_OF_STILLNESS, RUNE_OF_AGES, RUNE_OF_SHADOW -> '4';
             case BEACON -> 'A';
             case MORTAR -> 'M';
-            case AERIE, RUBY, SHADE, WHITE, BLOODSTONE -> 'K';
+            case AERIE, RUBY, SHADE, MOONSTONE, BLOODSTONE -> 'K';
             case SCORCHER, SOULFIRE -> 'N';
         };
     }

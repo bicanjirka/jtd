@@ -35,11 +35,39 @@ class BroodSpecTest {
     }
 
     @Test
-    void onlyFrostAndTheSecondKindOwnedMayStayInTheNest() {
-        BroodSpec brood = BroodSpec.frostOnly().withSecond(MissileKind.SHADE);
+    void aStoneThatFillsTheSpecialPlacesPutsItsMissileWhereTheSecondKindStoodRichOrNot() {
+        BroodSpec filled = BroodSpec.frostOnly().withSecond(MissileKind.SHADE)
+                .fillingEverySpecialPlace(MissileKind.MOONSTONE);
 
-        assertThat(brood.owns(MissileKind.FROST)).isTrue();
-        assertThat(brood.owns(MissileKind.SHADE)).isTrue();
-        assertThat(brood.owns(MissileKind.RUBY)).isFalse();
+        assertThat(filled.places()).containsExactly(MissileKind.FROST, MissileKind.FROST, MissileKind.MOONSTONE);
+        assertThat(filled.richer().places()).containsExactly(MissileKind.FROST, MissileKind.MOONSTONE);
+    }
+
+    @Test
+    void twoKindsBesideFrostEachTakeAPlaceOfTheRoundAndARichOneLeavesNoFrost() {
+        BroodSpec both = BroodSpec.frostOnly().withSecond(MissileKind.RUBY).withSecond(MissileKind.SHADE);
+
+        assertThat(firstSix(both)).containsExactly(MissileKind.FROST, MissileKind.RUBY, MissileKind.SHADE,
+                MissileKind.FROST, MissileKind.RUBY, MissileKind.SHADE);
+        assertThat(both.richer().places()).containsExactly(MissileKind.RUBY, MissileKind.SHADE);
+    }
+
+    @Test
+    void thePlacesAreTheSameWhicheverOwnedNodeShapedTheSpecFirst() {
+        BroodSpec secondFirst = BroodSpec.frostOnly().withSecond(MissileKind.SHADE).withSecond(MissileKind.RUBY)
+                .fillingEverySpecialPlace(MissileKind.MOONSTONE).richer();
+        BroodSpec stoneFirst = BroodSpec.frostOnly().richer().fillingEverySpecialPlace(MissileKind.MOONSTONE)
+                .withSecond(MissileKind.RUBY).withSecond(MissileKind.SHADE);
+
+        assertThat(stoneFirst).isEqualTo(secondFirst);
+    }
+
+    @Test
+    void onlyFrostAndTheKindsAPlaceHoldsMayStayInTheNest() {
+        BroodSpec brood = BroodSpec.frostOnly().withSecond(MissileKind.SHADE)
+                .fillingEverySpecialPlace(MissileKind.MOONSTONE);
+
+        assertThat(brood.owned()).accepts(MissileKind.FROST, MissileKind.MOONSTONE)
+                .rejects(MissileKind.SHADE, MissileKind.RUBY);
     }
 }

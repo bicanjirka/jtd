@@ -207,7 +207,7 @@ public final class TowerArtSheets {
     static final String[][] ROWS = {
         {"sniper", "Sniper"}, {"burst", "Burst: the onager, no fork"}, {"stormcaller", "Burst: Stormcaller"},
         {"hexer", "Burst: Hexer"}, {"mortar", "Mortar"}, {"scorcher", "Scorcher"}, {"soulfire", "Scorcher: Soulfire"},
-        {"aerie", "Aerie"}, {"ruby", "Aerie: Ruby"}, {"shade", "Aerie: Shade"}, {"white", "Aerie: White (unused)"},
+        {"aerie", "Aerie"}, {"ruby", "Aerie: Ruby"}, {"shade", "Aerie: Shade"}, {"white", "Aerie: Moonstone"},
         {"obelisk", "Obelisk"}, {"beacon", "Beacon"},
     };
 

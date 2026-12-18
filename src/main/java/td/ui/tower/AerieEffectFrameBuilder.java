@@ -1,10 +1,11 @@
 package td.ui.tower;
 
+import td.effect.IceKind;
 import td.path.Vec2;
+import td.tower.ShatterMark;
 import td.tower.Tower;
 import td.tower.aerie.AerieTower;
 import td.tower.aerie.MissileKind;
-import td.tower.aerie.ShatterMark;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.EffectLook;
@@ -147,11 +148,12 @@ final class AerieEffectFrameBuilder {
     private void flock(Tower tower, AerieTower aerie, int tier, Vec2 top, float lifeSeconds) {
         FlockPresence presence = FlockPresence.of(tower.ticksSincePlaced(this.gameTime, FlockPresence.ARRIVE_TICKS),
                 this.interpolationAlpha);
-        FlockLook look = aerie.secondMissile().map(kind -> switch (kind) {
-            case FROST -> FlockLook.TERNS;
+        FlockLook look = switch (aerie.look()) {
+            case PLAIN -> FlockLook.TERNS;
             case RUBY -> FlockLook.EMBERS;
-            case SHADE -> FlockLook.CROWS;
-        }).orElse(FlockLook.TERNS);
+            case SHADE, BLOODSTONE -> FlockLook.CROWS;
+            case MOONSTONE -> FlockLook.EAGLES;
+        };
         this.frame.add(new FlockDraw(look, birdCount(look, tier), (float) top.x(), (float) top.y(), this.scale,
                 lifeSeconds, TowerSpriteFrameBuilder.seedOf(tower), (float) presence.arrived(),
                 this.frame.windOver(tower)));
@@ -173,7 +175,7 @@ final class AerieEffectFrameBuilder {
     private void shatter(ShatterMark mark, float progress) {
         float x = (float) mark.at().x();
         float y = (float) mark.at().y();
-        EffectLook ice = ProjectileFrameBuilder.loadedMissileOf(mark.kind().look()).look();
+        EffectLook ice = iceLookOf(mark.ice());
         float head = mark.radius() * (float) Easing.out(progress);
         float tail = Math.max(0f, head - this.scale * SHATTER_SHARD_CELLS);
         for (int i = 0; i < SHATTER_SHARDS; i++) {
@@ -183,6 +185,15 @@ final class AerieEffectFrameBuilder {
             this.frame.add(new TracerDraw(ice, EffectLook.FROST, x + cos * tail, y + sin * tail,
                     x + cos * head, y + sin * head, this.scale * SHATTER_STROKE_CELLS, 1f - progress));
         }
+    }
+
+    /** The tone of {@code ice}'s shards: the tone of the missile whose freeze is of that ice. */
+    private static EffectLook iceLookOf(IceKind ice) {
+        return switch (ice) {
+            case FROST -> LoadedMissile.FROST.look();
+            case RUBY -> LoadedMissile.RUBY.look();
+            case SHADE -> LoadedMissile.SHADE.look();
+        };
     }
 
     /** Where each Aerie's missiles leave its nest, in board pixels, keyed by the Aerie's centre. */

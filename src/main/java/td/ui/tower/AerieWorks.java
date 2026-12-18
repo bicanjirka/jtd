@@ -16,7 +16,7 @@ import java.util.function.Function;
 
 /**
  * The works of the Aerie and its crystals: the plain Aerie's faceted spire out of a dark socket, the Ruby's geode
- * broken open round its ember, the Shade's dark stepped tower, and two looks of Tier IV nodes still to come, the White
+ * broken open round its ember, the Shade's dark stepped tower, and the two stones of Tier IV, the Moonstone's white
  * tower and Bloodstone, the Shade's tower grown out of the Ruby's geode. Nothing of theirs aims. Their nest is not part
  * of the work: it lies at the foot as eggs of its own. Each lamp flashes white as a missile leaves and while a Release
  * waits; the plain Aerie's socket counts the freezes toward a Release in notches.
@@ -39,8 +39,8 @@ final class AerieWorks implements WorkDesign {
     static final Color SHADE_TOP = new Color(0x5e6479);
     static final Color SHADE_LIGHT = new Color(0xc8fadf);
     static final Color MARBLE_SHADOW = new Color(0x5a6480);
-    private static final Color WHITE_ROOF = new Color(0x8fa9d6);
-    private static final Color WHITE_LIGHT = new Color(0xfff4d6);
+    private static final Color MOONSTONE_ROOF = new Color(0x8fa9d6);
+    private static final Color MOONSTONE_LIGHT = new Color(0xfff4d6);
     private static final Color WINDOW = new Color(0x4a5a80);
     private static final Color TIP = new Color(0xeaffff);
     private static final Color RUBY_DEEP = new Color(0x3a0818);
@@ -89,7 +89,7 @@ final class AerieWorks implements WorkDesign {
         return Map.of(TowerLook.AERIE, new AerieWorks(AerieWorks::aerie, true),
                 TowerLook.RUBY, new AerieWorks(AerieWorks::ruby, false),
                 TowerLook.SHADE, new AerieWorks(AerieWorks::shade, false),
-                TowerLook.WHITE, new AerieWorks(AerieWorks::white, false),
+                TowerLook.MOONSTONE, new AerieWorks(AerieWorks::moonstone, false),
                 TowerLook.BLOODSTONE, new AerieWorks(AerieWorks::bloodstone, false));
     }
 
@@ -332,11 +332,11 @@ final class AerieWorks implements WorkDesign {
     }
 
     /**
-     * The White tower: a slender marble shaft over a ring of small pointed turrets, a balcony banded in gold, a lit
+     * The Moonstone's white tower: a slender marble shaft over a ring of small pointed turrets, a balcony banded in gold, a lit
      * lantern room under a tall silver-blue roof drawn to a gold needle with a pennant. Its base keeps the shaft's
      * slender width, leaving the footing room for the clutch.
      */
-    private static Work white(WorkPose p) {
+    private static Work moonstone(WorkPose p) {
         BeingSketch w = new BeingSketch();
         double z = WorkFooting.lay(w, p.tier(), MARBLE, MARBLE);
         double k = WorkFooting.thick(p.tier());
@@ -348,7 +348,7 @@ final class AerieWorks implements WorkDesign {
             double x = 0.205 * Math.cos(a);
             double y = 0.205 * Math.sin(a);
             w.limb(x, y, z, 0.036, x, y, z + 0.34, 0.032, MARBLE);
-            w.limb(x, y, z + 0.33, 0.044, x, y, z + 0.52, 0.003, WHITE_ROOF);
+            w.limb(x, y, z + 0.33, 0.044, x, y, z + 0.52, 0.003, MOONSTONE_ROOF);
         }
         w.limb(0, 0, z, 0.085 * k, 0, 0, z + 1.3, 0.07 * k, MARBLE);
         double[] normal = {0, 1, 0.1};
@@ -361,14 +361,14 @@ final class AerieWorks implements WorkDesign {
         w.limb(0, 0, z + 0.026, 0.117 * k, 0, 0, z + 0.04, 0.117 * k, WorkFooting.GOLD);
         z += 0.04;
         w.limb(0, 0, z, 0.058 * k, 0, 0, z + 0.24, 0.056 * k, MARBLE);
-        w.flow(0, 0.056 * k, z + 0.05, 0.026, 0, 0.056 * k, z + 0.18, 0.026, WHITE_LIGHT);
+        w.flow(0, 0.056 * k, z + 0.05, 0.026, 0, 0.056 * k, z + 0.18, 0.026, MOONSTONE_LIGHT);
         double lantern = z + 0.12;
         z += 0.24;
-        w.limb(0, 0, z - 0.02, 0.085 * k, 0, 0, z + 0.5, 0.005, WHITE_ROOF);
+        w.limb(0, 0, z - 0.02, 0.085 * k, 0, 0, z + 0.5, 0.005, MOONSTONE_ROOF);
         w.limb(0, 0, z + 0.46, 0.011, 0, 0, z + 0.66, 0.005, WorkFooting.GOLD);
         w.plate(0.055, 0, z + 0.62, new double[] {0.05, 0, 0}, new double[] {0, 0, 0.022}, 1.6, WorkFooting.GOLD,
                 mix(WorkFooting.GOLD, Color.BLACK, 0.3));
-        return finished(w, p.tier(), Lamp.glow(0, 0.056 * k, lantern, 0.2, WHITE_LIGHT));
+        return finished(w, p.tier(), Lamp.glow(0, 0.056 * k, lantern, 0.2, MOONSTONE_LIGHT));
     }
 
     /**

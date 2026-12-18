@@ -38,7 +38,7 @@ public enum EffectLook implements ColorRole {
     RUBY,
     SHADE,
     PEARL,
-    /** A missile's stone: its dark facets, its own tone and its brightest; a Ruby's, a Shade's and the White's gold. */
+    /** A missile's stone: its dark facets, its own tone and its brightest; a Ruby's, a Shade's and the Moonstone's gold. */
     RUBY_DARK,
     RUBY_STONE,
     RUBY_LIT,

@@ -116,7 +116,7 @@ public final class TowerArtGame {
         return switch (kind) {
             case "ruby" -> td.ui.render.LoadedMissile.RUBY;
             case "shade" -> td.ui.render.LoadedMissile.SHADE;
-            case "white" -> td.ui.render.LoadedMissile.WHITE;
+            case "white" -> td.ui.render.LoadedMissile.MOONSTONE;
             default -> td.ui.render.LoadedMissile.FROST;
         };
     }

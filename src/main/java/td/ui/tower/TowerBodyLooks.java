@@ -74,13 +74,15 @@ public final class TowerBodyLooks {
         return tower.accept(BODY_LOOK);
     }
 
-    /** The crystal its second missile made it. */
+    /** The last stone it took: the crystal of its second missile, then the stone of Tier IV. */
     static TowerLook kindLookOf(AerieTower tower) {
-        return tower.secondMissile().map(kind -> switch (kind) {
-            case FROST -> TowerLook.AERIE;
+        return switch (tower.look()) {
+            case PLAIN -> TowerLook.AERIE;
             case RUBY -> TowerLook.RUBY;
             case SHADE -> TowerLook.SHADE;
-        }).orElse(TowerLook.AERIE);
+            case MOONSTONE -> TowerLook.MOONSTONE;
+            case BLOODSTONE -> TowerLook.BLOODSTONE;
+        };
     }
 
     /** The stone its rune made it. */

@@ -36,14 +36,14 @@ final class MissileArt {
                 case FROST -> FROST;
                 case RUBY -> RUBY;
                 case SHADE -> SHADE;
-                case WHITE -> WHITE;
+                case MOONSTONE -> MOONSTONE;
             };
         }
 
         private static final Stone FROST = cut(EffectLook.CRYO_SHADE, EffectLook.MISSILE, EffectLook.CRYO_BRIGHT);
         private static final Stone RUBY = cut(EffectLook.RUBY_DARK, EffectLook.RUBY_STONE, EffectLook.RUBY_LIT);
         private static final Stone SHADE = cut(EffectLook.SHADE_DARK, EffectLook.SHADE_STONE, EffectLook.SHADE_LIT);
-        private static final Stone WHITE = cut(EffectLook.PEARL_DARK, EffectLook.PEARL, EffectLook.PEARL_LIT);
+        private static final Stone MOONSTONE = cut(EffectLook.PEARL_DARK, EffectLook.PEARL, EffectLook.PEARL_LIT);
 
         private static Stone cut(EffectLook shade, EffectLook body, EffectLook light) {
             return new Stone(BlastPen.color(shade), BlastPen.color(body), BlastPen.color(light));

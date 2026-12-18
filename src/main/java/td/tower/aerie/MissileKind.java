@@ -20,7 +20,9 @@ public enum MissileKind {
     /** More damage, and a freeze in ruby that holds the freeze-immune. */
     RUBY(TowerTerm.RUBY, true, IceKind.RUBY, MissileLook.RUBY, false, false),
     /** More damage, as Shadow, past every Shield; and no regeneration for as long as its freeze. */
-    SHADE(TowerTerm.SHADE, true, IceKind.SHADE, MissileLook.SHADE, true, true);
+    SHADE(TowerTerm.SHADE, true, IceKind.SHADE, MissileLook.SHADE, true, true),
+    /** A second missile's damage, and no power of its own: its freeze is ice. */
+    MOONSTONE(TowerTerm.MOONSTONE, true, IceKind.FROST, MissileLook.MOONSTONE, false, false);
 
     private final TowerTerm term;
     private final boolean second;

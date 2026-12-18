@@ -111,6 +111,7 @@ public final class ProjectileFrameBuilder {
             case STANDARD -> LoadedMissile.FROST;
             case RUBY -> LoadedMissile.RUBY;
             case SHADE -> LoadedMissile.SHADE;
+            case MOONSTONE -> LoadedMissile.MOONSTONE;
         };
     }
 
@@ -286,7 +287,7 @@ public final class ProjectileFrameBuilder {
             case FROST -> 4;
             case RUBY -> 3.7;
             case SHADE -> 5.5;
-            case WHITE -> 6;
+            case MOONSTONE -> 6;
         };
     }
 

@@ -1,5 +1,6 @@
 package td.tower.aerie;
 
+import td.enemy.EnemyRegistry;
 import td.tower.FireClock;
 import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
@@ -18,12 +19,19 @@ final class AerieBrood {
 
     private final TowerStatPublisher published;
     private final int coolDownMax;
+    private final EnemyRegistry enemies;
+    private final NearExitTargetQuery alarmReach;
     private Brood brood;
 
-    /** The brood of an Aerie whose loads wait {@code coolDownMax} ticks at its base rate. */
-    AerieBrood(TowerStatPublisher published, int coolDownMax) {
+    /**
+     * The brood of an Aerie whose loads wait {@code coolDownMax} ticks at its base rate, and whose Alarm sounds while an
+     * enemy of {@code enemies} is within its reach of its exit, on a board of {@code cellPixels} to a cell.
+     */
+    AerieBrood(TowerStatPublisher published, int coolDownMax, EnemyRegistry enemies, int cellPixels) {
         this.published = published;
         this.coolDownMax = coolDownMax;
+        this.enemies = enemies;
+        this.alarmReach = new NearExitTargetQuery(AlarmMechanic.REACH_CELLS * cellPixels);
         this.brood = new Brood(coolDownMax);
     }
 
@@ -34,7 +42,7 @@ final class AerieBrood {
 
     /** Lets go every missile of a kind {@code spec} no longer draws. */
     void keepOnly(AerieSpec spec) {
-        this.brood.nest.keepOnly(spec.brood()::owns);
+        this.brood.nest.keepOnly(spec.brood().owned());
     }
 
     /** Whether a Release is due; taking it starts the count toward the next at none. */
@@ -75,9 +83,23 @@ final class AerieBrood {
         return this.brood.nest.launch(LAUNCH_GAP_TICKS);
     }
 
-    /** One tick closer to its next load, at the rate it attacks now. */
-    void advance() {
-        this.brood.clock.advance(this.published.stats().attackRate());
+    /**
+     * One tick closer to its next load, at the pace it loads at now: its attack rate, and faster while {@code spec}'s
+     * Alarm sounds.
+     */
+    void advance(AerieSpec spec) {
+        this.brood.alarm = spec.alarm() && this.alarmReach.anyIn(this.enemies);
+        this.brood.clock.advance(this.pace());
+    }
+
+    /** The pace it loads at: its attack rate, with the Alarm's on top while it sounded on the tower's last turn. */
+    private double pace() {
+        return this.published.stats().attackRate() + (this.brood.alarm ? AlarmMechanic.FASTER : 0);
+    }
+
+    /** Whether the Alarm sounded on the tower's last turn of this fight. */
+    boolean alarmSounds() {
+        return this.brood.alarm;
     }
 
     /** The kind of the next missile it makes, in the order {@code spec}'s brood makes them. */
@@ -94,7 +116,7 @@ final class AerieBrood {
             this.brood.freezes++;
         }
         if (spec.feeds()) {
-            this.brood.clock.hasten(FeedingMechanic.feedFor(this.published.stats().attackRate()));
+            this.brood.clock.hasten(FeedingMechanic.feedFor(this.pace()));
         }
     }
 
@@ -148,6 +170,8 @@ final class AerieBrood {
         /** Freezes toward the next Release, all it needs while one waits. */
         private int freezes;
         private double ringRadians;
+        /** Whether the Alarm sounded on the tower's last turn. */
+        private boolean alarm;
 
         Brood(int coolDownMax) {
             this.clock = new FireClock(coolDownMax);

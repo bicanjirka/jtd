@@ -66,7 +66,7 @@ final class UpgradeTreePlans {
                     node("aerie.deep_freeze_2", 3.6f), cluster("Second missile", 4.7f))),
             tier(row(node("tier.3", 0f), cluster("Around the ice", 1.5f), cluster("Apex", 3.8f),
                     node("aerie.rich_brood", 6.047f))),
-            tier(row()));
+            tier(row(node("tier.4", 0f), cluster("Gem", 1.5f))));
 
     private static final UpgradeTreePlan OBELISK = UpgradeTreePlan.of(
             tier(row(node("tier.0", 0f), node("base.range", 1.8f), node("obelisk.hum", 3.3f))),
