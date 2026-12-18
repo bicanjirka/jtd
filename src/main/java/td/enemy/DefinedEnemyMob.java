@@ -43,15 +43,13 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final MobMoments moments;
     private final MobLife life;
     private final MobTrace trace;
-    private final HitLanding landing;
+    private final MobHitTaker hits;
     private final MobRecovery recovery;
     private final MobAppearance appearance;
     private final MobStats stats;
     private final long id;
     private final OptionalLong caller;
     private final SpawnParameters birth;
-
-    private int dodges;
 
     public DefinedEnemyMob(EnemyDefinition definition, GameWorld gameWorld, SpawnParameters spawnParameters, Rank rank) {
         this.gameWorld = gameWorld;
@@ -73,8 +71,7 @@ public final class DefinedEnemyMob implements EnemyMob {
                 definition.traitsFor(gameWorld.damageTally().mix(), this.getMaxHealthPoints()), this.life.health(), this.moments.casting(),
                 this.life.phase());
         this.effects = new MobEffects(this.stats.live(), this.stats, rank);
-        this.landing = new HitLanding(this.life.health(), this.stats.live(), this.moments, this.stats, gameWorld.random(),
-                gameWorld.damageTally());
+        this.hits = new MobHitTaker(this, gameWorld.random(), gameWorld.damageTally(), gameWorld.hitFeed(), this::kill);
         this.recovery = new MobRecovery(this.life.health(), this.effects, this.moments, this.stats, this::kill);
         this.bodyScale = definition.archetype().radiusOn(gameWorld.getBoard().scale(), rank) * spawnParameters.sizeMultiplier();
         this.motion = new PathMotion(definition.fight().way(), gameWorld.level(), this.pathIndex, spawnParameters.localOffset(),
@@ -508,51 +505,10 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.gameWorld.daylight().covers(this.getX(), this.getY());
     }
 
-    /**
-     * Applies a hit through {@link HitResolution}, paying the bounty if it kills. A no-op on a dead
-     * mob, so only the first of several same-tick hits counts as the kill. A dodged hit changes nothing
-     * but the dodge count: it is not even a hit for the idle timer.
-     *
-     * @return what reached health, capped at remaining health so overkill is not credited, and what a
-     * shield absorbed; {@link HitResult#none()} if the mob is dead, away or untargetable
-     */
+    /** Applies a hit through {@link HitResolution}, as {@link MobHitTaker#take} says. */
     @Override
     public HitResult takeHit(Damage damage, AttackProfile attacker) {
-        if (this.life.errand().isAway()) {
-            return HitResult.none();
-        }
-        if (this.validTarget() && this.landing.dodges(damage, attacker, this.trace.observer())) {
-            this.dodges++;
-            return HitResult.dodge();
-        }
-        this.life.hit();
-        HitResult result = this.land(damage, attacker);
-        if (attacker.interrupts()) {
-            this.abilities.requestBreak();
-        }
-        // Health-dependent traits re-derive from the new health.
-        this.stats.invalidate();
-        return result;
-    }
-
-    /** Lands it through {@link HitLanding} while it is a valid target; a hit that empties its health kills it. */
-    private HitResult land(Damage damage, AttackProfile attacker) {
-        if (this.isDead()) {
-            return HitResult.none();
-        }
-        HitResult result = HitResult.none();
-        if (this.validTarget()) {
-            result = this.landing.land(damage, attacker, this.trace.observer());
-            this.mechanics.hurtBy(this, attacker.origin(), result.credited());
-            this.gameWorld.hitFeed().landed(this, result, attacker.delivery(), this.life.health().depleted());
-        }
-        if (this.life.health().depleted()) {
-            this.trace.observer().killed(attacker.origin(), result.overkill());
-            this.kill();
-        } else if (result.critical()) {
-            this.stats.critSurvived(this.life.ticksLived());
-        }
-        return result;
+        return this.hits.take(damage, attacker);
     }
 
     MobLife life() {
@@ -597,7 +553,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     /** How many hits it has dodged. */
     int dodges() {
-        return this.dodges;
+        return this.hits.dodges();
     }
 
     int ticksSinceLastHit() {
