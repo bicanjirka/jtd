@@ -11,6 +11,9 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **Player spells**: spells beside the tower buy buttons, as in Treasure Hunt TD, so that the player takes part while a
   wave walks. One of them could be the focus mark: click an enemy and every tower that picks one target takes it first.
   Idea only.
+- **Statistics per tower per node**: what each ability or node of a tower did over the level, in the tower panel and
+  the end sheet of `docs/features/FEATURE-level-end.md`, so a player sees what a node is worth in their play. Needs a
+  rule for who is credited with damage a node only raises (a crit, a debuff). Idea only.
 - **Balance after the next-gen towers** (`docs/features/FEATURE-balance-after-next-gen-towers.md`): the second pass,
   played by the built towers: the game's absolute difficulty, the floor and ceiling in play, lives, the bosses.
   Request written; the towers are built.
@@ -72,10 +75,10 @@ kill, the moment a level builds up to, reads worst. Seen on the Vigil; every fal
 - **Where:** `GameEngine.doTick` does nothing once `outcome().isOver()`; `LoopDriver` tells the end at once, or after a
   boss's standstill (`reportEnd`); `TowerDefense.showOutcome` puts the end screen up; a fall's progress is ticks since
   the death (`BossFight.fallen`), the board's light is on the wall clock (`BoardDarkClock`).
-- **Approach:** a feature request of its own, after the type bosses have landed: how a won and a lost game each end,
-  from the last kill or leak to the end screen, what moves meanwhile, when the screen comes and how it looks. Keep the
-  result settled at the deciding tick: what plays on changes no life, credit, score or save. Then check the fall of
-  every boss as the kill that wins, a loss with a boss on the board, and a restart from the end screen.
+- **Approach:** build `docs/features/FEATURE-level-end.md`: ticks run on after the outcome in an epilogue that counts
+  nothing, a win waits for the deciding death to read, a loss pauses itself, and a results sheet comes over a dimmed
+  board. Then check the fall of every boss as the kill that wins, a loss with a boss on the board, and a restart from
+  the end screen.
 
 ### Four files still owe a Checkstyle rule
 
