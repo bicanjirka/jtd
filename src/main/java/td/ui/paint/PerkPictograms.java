@@ -62,6 +62,10 @@ final class PerkPictograms {
             Map.entry("mortar.tier.3", "S O12 13.6 7.6 ; F M10.4 2.4H13.6V4.8H10.4Z ; S M12 13.6L15.8 9.8"),
             Map.entry("mortar.tier.4", "F M2.6 4.6H10.8V19.4H2.6Z M13.2 4.6H21.4V19.4H13.2Z ; X M7.2 4.6L5.6 9.2L8.2 12.4L6 16.2L6.8 19.4 M17.8 4.6L16.2 9.2L18.8 12.4L16.6 16.2L17.4 19.4"),
             Map.entry("scorcher.tier.0", "=tower.oil"),
+            Map.entry("scorcher.tier.1", "=effect.singed"),
+            Map.entry("scorcher.tier.2", "F M8.6 8.6H18.4L21.2 11.4V20.4A1.2 1.2 0 0 1 20 21.6H9.8A1.2 1.2 0 0 1 8.6 20.4Z ; S M4.4 21.6V4.4 M1.4 7.4L4.4 4.4L7.4 7.4"),
+            Map.entry("scorcher.tier.3", "F M6.6 8.4H17.4L20.4 11.4V20.4A1.2 1.2 0 0 1 19.2 21.6H4.8A1.2 1.2 0 0 1 3.6 20.4V11.4Z ; K M12 11.6C12 11.6 15 14.8 15 16.6A3 3 0 0 1 9 16.6C9 14.8 12 11.6 12 11.6Z ; S M12 1.8V5.4 M9.6 3.6L12 1.4L14.4 3.6"),
+            Map.entry("scorcher.tier.4", "S M5 4H19A1.5 1.5 0 0 1 20.5 5.5V18.5A1.5 1.5 0 0 1 19 20H5A1.5 1.5 0 0 1 3.5 18.5V5.5A1.5 1.5 0 0 1 5 4Z ; F M8.6 11.51C8.6 11.51 11.48 13.82 11.48 16.2A2.88 2.88 0 0 1 5.72 16.2C5.72 14.9 6.52 14.05 7.14 13.51C7.29 14.43 7.76 14.97 8.22 15.13C7.99 13.89 8.18 12.59 8.6 11.51Z M15.4 11.51C15.4 11.51 18.28 13.82 18.28 16.2A2.88 2.88 0 0 1 12.52 16.2C12.52 14.9 13.32 14.05 13.94 13.51C14.09 14.43 14.56 14.97 15.02 15.13C14.79 13.89 14.98 12.59 15.4 11.51Z"),
             Map.entry("aerie.tier.0", "=effect.freeze"),
             Map.entry("obelisk.tier.0", "=effect.dragged"),
             Map.entry("beacon.tier.0", "F M12 10.4L15.6 21.4H13.4L12 16.8L10.6 21.4H8.4Z ; F O12 8.4 2 ; S M7.6 4.6A6.2 6.2 0 0 0 7.6 12.2 M16.4 4.6A6.2 6.2 0 0 1 16.4 12.2 ; T M4.2 2A10.2 10.2 0 0 0 4.2 14.8 M19.8 2A10.2 10.2 0 0 1 19.8 14.8"),
@@ -157,18 +161,22 @@ final class PerkPictograms {
             // Core
             Map.entry("scorcher.core", "=tower.core"),
             // Fan
-            // Soulfire
-            Map.entry("scorcher.soulfire", "=effect.soulfire"),
+            // Daemon's Blood
+            Map.entry("scorcher.daemons_blood", "=tower.daemons_blood"),
             // Dragon's Breath
             Map.entry("scorcher.dragons_breath", "=tower.dragons_breath"),
+            // Yeti's Breath
+            Map.entry("scorcher.yetis_breath", "=tower.yetis_breath"),
             // Blue Flame
             Map.entry("scorcher.blue_flame", "F M12 2C12 2 19.5 8 19.5 14.2A7.5 7.5 0 0 1 4.5 14.2C4.5 10.8 6.6 8.6 8.2 7.2C8.6 9.6 9.8 11 11 11.4C10.4 8.2 10.9 4.8 12 2Z ; K M12 5C12 5 15.4 10.6 15.4 15.4A3.4 3.4 0 0 1 8.6 15.4C8.6 10.6 12 5 12 5Z"),
-            // Heatstroke
-            Map.entry("scorcher.heatstroke", "=tower.heatstroke"),
-            // Meltdown
-            Map.entry("scorcher.meltdown", "=tower.meltdown"),
-            // Thermal Shock
-            Map.entry("scorcher.thermal_shock", "=tower.thermal_shock"),
+            // Blue Flame II
+            Map.entry("scorcher.blue_flame_2", "=scorcher.blue_flame"),
+            // Torment
+            Map.entry("scorcher.torment", "=tower.torment"),
+            // Terror
+            Map.entry("scorcher.terror", "=tower.terror"),
+            // Cold Snap
+            Map.entry("scorcher.cold_snap", "=tower.cold_snap"),
             // Hot Flame II
             Map.entry("scorcher.hot_flame_2", "=tower.flame"),
             // Long Stream II

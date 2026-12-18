@@ -239,7 +239,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         StreamLook look = scorcher.streamLook();
         double heading = scorcher.getTurretAim().radiansAt(this.turned(tower));
         this.sprite(tower, TowerBodyLooks.kindLookOf(look), ScorcherPoses.poseOf(scorcher, look, heading),
-                ScorcherPoses.drawnHeading(heading, look.dragonsBreath()));
+                ScorcherPoses.drawnHeading(heading, ScorcherPoses.dragon(look)));
         return null;
     }
 }

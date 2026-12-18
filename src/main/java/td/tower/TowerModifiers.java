@@ -101,16 +101,16 @@ public final class TowerModifiers {
         return flat(TowerStat.CONE_WIDTH, (float) Math.toRadians(degrees));
     }
 
-    public static StatModifiers<TowerStat> oilTank(float oil) {
-        return flat(TowerStat.OIL_TANK, oil);
+    public static StatModifiers<TowerStat> tank(float held) {
+        return flat(TowerStat.TANK, held);
     }
 
-    public static StatModifiers<TowerStat> oilUse(float perSecond) {
-        return flat(TowerStat.OIL_USE, perSecond);
+    public static StatModifiers<TowerStat> flow(float perSecond) {
+        return flat(TowerStat.FLOW, perSecond);
     }
 
-    public static StatModifiers<TowerStat> oilRefill(float perSecond) {
-        return flat(TowerStat.OIL_REFILL, perSecond);
+    public static StatModifiers<TowerStat> refill(float perSecond) {
+        return flat(TowerStat.REFILL, perSecond);
     }
 
     public static StatModifiers<TowerStat> revealTime(int ticks) {

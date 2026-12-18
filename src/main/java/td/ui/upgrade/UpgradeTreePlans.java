@@ -54,9 +54,10 @@ final class UpgradeTreePlans {
             tier(row(node("tier.0", 0f), node("scorcher.hot_flame", 1.8f), node("scorcher.long_stream", 3.4f))),
             tier(row(node("tier.1", 0f), node("scorcher.core", 1.8f), node("scorcher.wide_nozzle", 3.4f),
                     node("base.range", 4.6f))),
-            tier(row(node("tier.2", 0f), cluster("Flame", 1.8f), node("scorcher.hot_flame_2", 4.6f))),
-            tier(row(node("tier.3", 0f), cluster("Burning", 1.8f), node("scorcher.blue_flame", 5.4f))),
-            tier(row()));
+            tier(row(node("tier.2", 0f), cluster("Captive", 1.8f), node("scorcher.hot_flame_2", 5.6f))),
+            tier(row(node("tier.3", 0f), node("scorcher.torment", 2.8f), node("scorcher.terror", 2.8f),
+                    node("scorcher.cold_snap", 2.8f), node("scorcher.blue_flame", 5.4f))),
+            tier(row(node("tier.4", 0f), node("scorcher.blue_flame_2", 5.4f))));
 
     private static final UpgradeTreePlan AERIE = UpgradeTreePlan.of(
             tier(row(node("tier.0", 0f), node("aerie.deep_freeze", 1.8f), node("aerie.wide_comb", 3.2f))),

@@ -127,11 +127,13 @@ final class BenchBuilds {
             List<Map<UpgradeCluster, String>> pickings = new ArrayList<>();
             pickings.add(Map.of());
             for (UpgradeCluster cluster : tree.clusters()) {
-                cluster.memberIds().stream().skip(1).forEach(member -> pickings.add(Map.of(cluster, member)));
+                cluster.memberIds().stream().skip(1).filter(member -> !comesWithAnother(tree, member))
+                        .forEach(member -> pickings.add(Map.of(cluster, member)));
             }
             for (Map<UpgradeCluster, String> picking : pickings) {
-                Map<UpgradeCluster, String> picks = new LinkedHashMap<>(picking);
-                fork.ifPresent(sides -> picks.put(sides, family));
+                Map<UpgradeCluster, String> chosen = new LinkedHashMap<>(picking);
+                fork.ifPresent(sides -> chosen.put(sides, family));
+                Map<UpgradeCluster, String> picks = followed(tree, chosen);
                 String other = picking.values().stream().findFirst().orElse("");
                 int from = picking.keySet().stream().mapToInt(cluster -> tierOf(tree, cluster)).findFirst().orElse(0);
                 for (int tier = from; tier <= top; tier++) {
@@ -237,6 +239,36 @@ final class BenchBuilds {
 
     private static int tierOf(UpgradeTree tree, UpgradeCluster cluster) {
         return tree.node(cluster.memberIds().getFirst()).orElseThrow().tier();
+    }
+
+    /**
+     * {@code picks} with each cluster they leave out taking its first member that comes after what is picked, so a
+     * build that takes a member also takes the follow-ups behind it.
+     */
+    private static Map<UpgradeCluster, String> followed(UpgradeTree tree, Map<UpgradeCluster, String> picks) {
+        Map<UpgradeCluster, String> all = new LinkedHashMap<>(picks);
+        for (UpgradeCluster cluster : tree.clusters()) {
+            if (!all.containsKey(cluster)) {
+                cluster.memberIds().stream().filter(id -> tree.node(id).flatMap(tree::branchOf)
+                                .map(branch -> isPicked(tree, all, branch)).orElse(true))
+                        .findFirst().ifPresent(id -> all.put(cluster, id));
+            }
+        }
+        return all;
+    }
+
+    /**
+     * Whether {@code member} comes after a member of another cluster, not of the fork: a build takes it with that member,
+     * never on its own.
+     */
+    private static boolean comesWithAnother(UpgradeTree tree, String member) {
+        return tree.node(member).flatMap(tree::branchOf).filter(branch -> !tree.isForkSide(branch)).isPresent();
+    }
+
+    /** Whether {@code member} is the member {@code picks} give its cluster, its first where they name none. */
+    private static boolean isPicked(UpgradeTree tree, Map<UpgradeCluster, String> picks, UpgradeNode member) {
+        return tree.clusterOf(member).map(cluster -> picks.getOrDefault(cluster, cluster.memberIds().getFirst()))
+                .filter(member.id()::equals).isPresent();
     }
 
     /**

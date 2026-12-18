@@ -17,8 +17,8 @@ import td.tower.ability.AbilityBar;
 import td.tower.ability.AbilityState;
 import td.tower.beacon.BeaconTower;
 import td.tower.mortar.MortarTower;
-import td.tower.scorcher.OilLevel;
 import td.tower.scorcher.ScorcherTower;
+import td.tower.scorcher.TankLevel;
 import td.ui.render.IconFace;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetIcon;
@@ -83,19 +83,19 @@ public final class TowerSheetText {
 
     /**
      * {@code tower} as it stands this frame: what it carries (and what its light carries), how far its nodes count, what
-     * it holds in places, its bars, its magazine, its oil.
+     * it holds in places, its bars, its magazine, its tank.
      */
     public static TowerInspection liveInspection(Tower tower) {
         FightReadout live = tower.liveReadout();
         TowerInspection found = tower.inspect().withConditions(live.conditions()).withProgress(live.progress())
                 .withCounts(live.counts()).withAbilities(tower.abilities()).withCarries(BeaconTower.carriedBy(tower));
         TowerInspection loaded = MortarTower.magazineViewOf(tower).map(found::withMagazine).orElse(found);
-        return ScorcherTower.oilOf(tower).map(loaded::withOil).orElse(loaded);
+        return ScorcherTower.tankOf(tower).map(loaded::withTank).orElse(loaded);
     }
 
     /**
      * A placed tower: current stats, whom it targets, its perks and its gauges (what it holds in places, its abilities
-     * with their bars, its oil, its magazine), buffs, debuffs and applies, then its record.
+     * with their bars, its tank, its magazine), buffs, debuffs and applies, then its record.
      */
     public static InfoSheet status(TowerInspection tower) {
         return status(tower, new TowerSheetCache());
@@ -113,7 +113,7 @@ public final class TowerSheetText {
         iconRow("Perks", cache.perks().of(PerkIconText.PerkBasis.of(tower), PerkIconText::icons)).ifPresent(loaded::add);
         tower.counts().forEach(count -> loaded.add(countRow(count)));
         tower.abilities().forEach(ability -> loaded.add(abilityRow(ability)));
-        tower.oil().ifPresent(oil -> loaded.add(oilRow(oil)));
+        tower.tank().ifPresent(tank -> loaded.add(tankRow(tank)));
         tower.magazine().ifPresent(magazine -> loaded.add(MagazineText.row(magazine)));
         section(lines, loaded);
         List<SheetLine> held = new ArrayList<>();
@@ -191,11 +191,12 @@ public final class TowerSheetText {
                 new SheetTooltip(TooltipKey.ofTerm("count", term), TermSheets.of(term, state.detail(), rows)));
     }
 
-    private static SheetLine.FillRow oilRow(OilLevel oil) {
-        return new SheetLine.FillRow(TermLooks.faceOf(TowerTerm.OIL), TowerTerm.OIL.title(), oil.held(), oil.capacity(),
-                oil.most(), oil.perSecond(),
-                new SheetTooltip(TooltipKey.ofTerm("oil", TowerTerm.OIL),
-                        TermSheets.of(TowerTerm.OIL, TowerTerm.OIL.describe(), List.of())));
+    private static SheetLine.FillRow tankRow(TankLevel tank) {
+        TowerTerm fuel = tank.fuel();
+        return new SheetLine.FillRow(TermLooks.faceOf(fuel), fuel.title(), tank.held(), tank.capacity(),
+                tank.most(), tank.perSecond(),
+                new SheetTooltip(TooltipKey.ofTerm("tank", fuel),
+                        TermSheets.of(fuel, fuel.describe(), List.of())));
     }
 
     private static List<SheetIcon> appliesIcons(List<AppliedEffect> applies) {

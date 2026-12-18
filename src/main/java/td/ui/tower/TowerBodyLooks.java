@@ -101,9 +101,12 @@ public final class TowerBodyLooks {
         };
     }
 
-    /** A Scorcher's look: the Soulfire's dark tank once its stream burns as Soulfire. */
+    /** A Scorcher's look: the dark tank of the daemon's blood once it holds it. */
     static TowerLook kindLookOf(StreamLook look) {
-        return look.soulfire() ? TowerLook.SOULFIRE : TowerLook.SCORCHER;
+        return switch (look.fuel()) {
+            case DAEMONS_BLOOD -> TowerLook.SOULFIRE;
+            case OIL, DRAGONS_BREATH, YETIS_BREATH -> TowerLook.SCORCHER;
+        };
     }
 
     /** A tower type's tone in text and icons, the colour of its look. */

@@ -55,16 +55,20 @@ public enum TowerTerm implements Term {
             EffectKind.PRIORITY),
     JAMMED("Jammed", Side.DEBUFF, "an enemy nearby slows its attacks and shortens its range, or its blast makes the tower miss"),
     FLAME("Flame", Side.BUFF, "fuel a second the stream pours into the {} of each enemy in the cone", EffectKind.BURN),
-    OIL("Oil", Side.BUFF, "what the stream runs on; it lights on a full tank, streams until the tank is empty or no enemy it "
-            + "sees is left in range, and refills while it doesn't stream"),
+    OIL("Oil", Side.BUFF, "the fuel every Scorcher starts on; it lights on a full tank, streams until the tank is empty or "
+            + "no enemy it sees is left in range, and refills while it doesn't stream"),
     CORE("Core", Side.BUFF, "the middle of the cone's width, where its target always stands; it pours more"),
-    DRAGONS_BREATH("Dragon's Breath", Side.BUFF, "a long stream that uses little oil from a tank that refills fast, at a weaker flame"),
-    HEATSTROKE("Heatstroke", Side.BUFF, "each second of the stream, an enemy whose {} holds enough fuel gets {}",
-            EffectKind.BURN, EffectKind.DAZED),
-    THERMAL_SHOCK("Thermal Shock", Side.BUFF, "more flame into an enemy another tower holds with {} or {}",
-            EffectKind.CHILL, EffectKind.FREEZE),
-    MELTDOWN("Meltdown", Side.BUFF, "an enemy's armor and plating add to the {} it takes, a share for each point up to a limit",
-            EffectKind.BURN),
+    DAEMONS_BLOOD("Daemon's Blood", Side.BUFF, "a captive daemon's blood for a fuel: a hot stream of {} that is slow to refill",
+            EffectKind.SOULFIRE),
+    DRAGONS_BREATH("Dragon's Breath", Side.BUFF, "a captive dragon's fire for a fuel: a weak stream that almost never stops"),
+    YETIS_BREATH("Yeti's Breath", Side.BUFF, "a captive yeti's breath for a fuel: it feeds no pool, but pulses cold, "
+            + "magic damage and {}", EffectKind.CHILL),
+    TORMENT("Torment", Side.BUFF, "each second of the stream, an enemy whose {} holds enough fuel gets {}",
+            EffectKind.SOULFIRE, EffectKind.DAZED),
+    TERROR("Terror", Side.BUFF, "each second of the stream, an enemy whose {} holds enough fuel gets {}; its armor and "
+            + "plating add to the {} it takes", EffectKind.BURN, EffectKind.DAZED, EffectKind.BURN),
+    COLD_SNAP("Cold Snap", Side.BUFF, "the cold pulses count toward a {}, with every other frost the enemy takes",
+            EffectKind.FREEZE),
     SUNDIAL("Sundial", Side.BUFF, "the stone's shadow, turning around it all the time, past the field; every enemy it "
             + "passes, hidden ones too, takes a hit it cannot dodge, and one stack of {} a turn from every stone together",
             EffectKind.TOLL),

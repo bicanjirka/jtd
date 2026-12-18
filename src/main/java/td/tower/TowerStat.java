@@ -69,13 +69,14 @@ public enum TowerStat implements StatKey, StatTerm {
     /** What a Shatter deals each enemy it reaches, in hundredths of a point. */
     SHATTER_DAMAGE(0f, 0f, Float.MAX_VALUE, StatUnit.DAMAGE_PER_HIT, "Shatter dmg", "Shatter damage",
             StatDirection.HIGHER, StatGroup.DAMAGE, Shows.OFF_DEFAULT, false),
-    OIL_TANK(0f, 0f, Float.MAX_VALUE, StatUnit.POINTS, "Oil tank", "Oil tank", StatDirection.HIGHER, StatGroup.DAMAGE,
+    /** What a Scorcher's tank holds when full. */
+    TANK(0f, 0f, Float.MAX_VALUE, StatUnit.POINTS, "Tank", "Tank", StatDirection.HIGHER, StatGroup.DAMAGE,
             Shows.OFF_DEFAULT, false),
-    /** Oil a second, while it streams. */
-    OIL_USE(0f, 1f, Float.MAX_VALUE, StatUnit.PER_SECOND, "Oil use", "Oil use", StatDirection.LOWER, StatGroup.DAMAGE,
+    /** What its stream takes from the tank a second. */
+    FLOW(0f, 1f, Float.MAX_VALUE, StatUnit.PER_SECOND, "Flow", "Flow", StatDirection.LOWER, StatGroup.DAMAGE,
             Shows.OFF_DEFAULT, false),
-    /** Oil a second while it doesn't stream, before attack speed. */
-    OIL_REFILL(0f, 0f, Float.MAX_VALUE, StatUnit.PER_SECOND, "Oil refill", "Oil refill", StatDirection.HIGHER,
+    /** What its tank takes in a second while it doesn't stream, before attack speed. */
+    REFILL(0f, 0f, Float.MAX_VALUE, StatUnit.PER_SECOND, "Refill", "Refill", StatDirection.HIGHER,
             StatGroup.DAMAGE, Shows.OFF_DEFAULT, false),
     CRIT_CHANCE(0f, 0f, 1f, StatUnit.PERCENT, "Crit chance", "Crit chance", StatDirection.HIGHER, StatGroup.CRIT,
             Shows.OFF_DEFAULT, true),
@@ -234,10 +235,9 @@ public enum TowerStat implements StatKey, StatTerm {
                     TowerTerm.HEAVY_SHELL);
             case NUKE_LOAD -> TermText.format("how long loading a {} takes, as a share of the reload",
                     TowerTerm.NUKE_SHELL);
-            case OIL_TANK -> TermText.format("how much {} it holds; it lights on a full tank", TowerTerm.OIL);
-            case OIL_USE -> TermText.format("the {} its stream uses each second", TowerTerm.OIL);
-            case OIL_REFILL -> TermText.format("the {} its tank takes in each second while it doesn't stream",
-                    TowerTerm.OIL);
+            case TANK -> TermText.of("how much its tank holds; it lights on a full tank");
+            case FLOW -> TermText.of("what its stream takes from the tank each second");
+            case REFILL -> TermText.of("what its tank takes in each second while it doesn't stream");
             case NORMAL_DAMAGE -> TermText.format("what a Normal shell or a {} deals past the Mortar's damage",
                     TowerTerm.FLARE);
             case HEAVY_DAMAGE -> TermText.format("what a {} deals past the Mortar's damage", TowerTerm.HEAVY_SHELL);

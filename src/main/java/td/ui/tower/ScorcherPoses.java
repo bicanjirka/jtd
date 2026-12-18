@@ -1,8 +1,10 @@
 package td.ui.tower;
 
-import td.tower.scorcher.OilLevel;
+import td.tower.scorcher.CaptiveFollowUp;
+import td.tower.scorcher.ScorcherFuel;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.StreamLook;
+import td.tower.scorcher.TankLevel;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerPose;
 
@@ -26,33 +28,35 @@ final class ScorcherPoses {
     /**
      * The pose a Scorcher's nozzle is in, its stream looking as {@code look} and aimed at {@code heading}: the refill
      * it cools over, with no throw and no flash; its beat how far a nozzle aimed up the screen is turned aside; its
-     * nozzle, fire and Burning pick.
+     * nozzle, fire and its captive's follow-up.
      */
     static TowerPose poseOf(ScorcherTower tower, StreamLook look, double heading) {
         List<TowerCue> held = new ArrayList<>(SCORCHER_CUES);
         TowerPoses.hold(held, TowerCue.STREAMING, tower.isStreaming());
-        TowerPoses.hold(held, TowerCue.DRAGONS_BREATH, look.dragonsBreath());
+        TowerPoses.hold(held, TowerCue.DRAGONS_BREATH, dragon(look));
         TowerPoses.hold(held, TowerCue.BLUE_FLAME, look.blueFlame());
         TowerPoses.hold(held, TowerCue.LONG_BARREL, tower.reachesPastItsBase());
         TowerPoses.hold(held, TowerCue.WIDE_NOZZLE, tower.wideNozzle());
-        switch (tower.burningPick()) {
-            case HEATSTROKE -> held.add(TowerCue.HEATSTROKE);
-            case MELTDOWN -> held.add(TowerCue.MELTDOWN);
-            case THERMAL_SHOCK -> held.add(TowerCue.THERMAL_SHOCK);
-            case NONE -> {
-            }
-        }
-        TowerPose pose = TowerPose.holding(held).withBeat(northStep(heading, look.dragonsBreath()));
-        OilLevel oil = tower.oil();
-        return tower.isStreaming() || oil.isFull() ? pose : pose.refilling(oil.share());
+        CaptiveFollowUp followUp = tower.followUp();
+        TowerPoses.hold(held, TowerCue.HOT_POOL, followUp.dazes());
+        TowerPoses.hold(held, TowerCue.MELT, followUp.meltPer() != 0f);
+        TowerPoses.hold(held, TowerCue.COLD_SNAP, followUp.snap().freezes());
+        TowerPose pose = TowerPose.holding(held).withBeat(northStep(heading, dragon(look)));
+        TankLevel tank = tower.tank();
+        return tower.isStreaming() || tank.isFull() ? pose : pose.refilling(tank.share());
     }
 
     /** The anchors of a Scorcher's nozzle aimed at {@code heading}, which move with its tier, reach and head. */
     static TowerAnchors anchorsOf(ScorcherTower tower, StreamLook look, int tier, double heading) {
-        TowerPose nozzle = TowerPose.idle().withBeat(northStep(heading, look.dragonsBreath()))
-                .with(TowerCue.DRAGONS_BREATH, look.dragonsBreath())
+        TowerPose nozzle = TowerPose.idle().withBeat(northStep(heading, dragon(look)))
+                .with(TowerCue.DRAGONS_BREATH, dragon(look))
                 .with(TowerCue.LONG_BARREL, tower.reachesPastItsBase());
         return TowerAnchors.of(TowerBodyLooks.kindLookOf(look), tier, nozzle);
+    }
+
+    /** Whether its nozzle is a dragon's head: it breathes the fire of the dragon it holds. */
+    static boolean dragon(StreamLook look) {
+        return look.fuel() == ScorcherFuel.DRAGONS_BREATH;
     }
 
     /** How far up the screen {@code heading} aims, 0 level or down to 1 straight up; a dragon's head never turns aside. */

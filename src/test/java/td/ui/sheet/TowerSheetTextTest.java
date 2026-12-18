@@ -252,7 +252,7 @@ class TowerSheetTextTest {
     }
 
     @Test
-    void aScorchersBarShowsTheOilItsTankHoldsNow() {
+    void aScorchersBarShowsWhatItsTankHoldsNow() {
         ComposedTower<ScorcherTower> scorcher = this.place(TowerFixtures.scorcher(this.world, 3, 3));
         this.world.enemies().setEnemies(new FakeEnemyMob[]{FakeEnemyMob.at(scorcher.getX() + 10, scorcher.getY())});
         for (int tick = 1; tick <= 5; tick++) {
@@ -261,10 +261,10 @@ class TowerSheetTextTest {
 
         InfoSheet sheet = TowerSheetText.status(TowerSheetText.liveInspection(scorcher));
 
-        SheetLine.FillRow oil = sheet.lines().stream().filter(SheetLine.FillRow.class::isInstance)
+        SheetLine.FillRow bar = sheet.lines().stream().filter(SheetLine.FillRow.class::isInstance)
                 .map(SheetLine.FillRow.class::cast).findFirst().orElseThrow();
-        assertThat(oil.capacity()).isEqualTo(scorcher.kind().oil().capacity());
-        assertThat(oil.held()).isEqualTo(scorcher.kind().oil().held()).isBetween(1f, oil.capacity() - 1f);
+        assertThat(bar.capacity()).isEqualTo(scorcher.kind().tank().capacity());
+        assertThat(bar.held()).isEqualTo(scorcher.kind().tank().held()).isBetween(1f, bar.capacity() - 1f);
     }
 
     @Test

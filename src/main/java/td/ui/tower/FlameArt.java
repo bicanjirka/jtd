@@ -67,12 +67,14 @@ final class FlameArt {
     private FlameArt() {
     }
 
-    /** The three fires a stream can be: its own, Dragon's Breath and Soulfire. */
+    /** The fires a stream can be: its own, Dragon's Breath, Soulfire and a cold breath. */
     private enum Fire {
         FLAME(EffectLook.FIRE, EffectLook.FIRE_CORE, EffectLook.FIRE_WHITE, EffectLook.EMBER, EffectLook.FIRE_SMOKE),
         DRAGON(EffectLook.DRAGON_FIRE, EffectLook.FIRE_CORE, EffectLook.FIRE_WHITE, EffectLook.EMBER, EffectLook.FIRE_SMOKE),
         SOUL(EffectLook.SOUL_FIRE, EffectLook.SOUL_FIRE_CORE, EffectLook.SOUL_FIRE_WHITE, EffectLook.SOUL_EMBER,
-                EffectLook.SOUL_SMOKE);
+                EffectLook.SOUL_SMOKE),
+        COLD(EffectLook.COLD_BREATH, EffectLook.COLD_BREATH_CORE, EffectLook.CRYO_BRIGHT, EffectLook.FROST,
+                EffectLook.STEAM);
 
         private final EffectLook flame;
         private final EffectLook core;
@@ -90,7 +92,12 @@ final class FlameArt {
     }
 
     private static Fire fireOf(FlameDraw.Stream s) {
-        return s.soulfire() ? Fire.SOUL : s.dragon() ? Fire.DRAGON : Fire.FLAME;
+        return switch (s.fire()) {
+            case FLAME -> Fire.FLAME;
+            case DRAGON -> Fire.DRAGON;
+            case SOUL -> Fire.SOUL;
+            case COLD -> Fire.COLD;
+        };
     }
 
     /** The core's tone: warm to white as it heats, light blue once strong, wholly blue under a white middle. */

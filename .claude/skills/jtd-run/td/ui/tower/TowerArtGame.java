@@ -165,8 +165,8 @@ public final class TowerArtGame {
         float half = (float) Math.toRadians(halfDegrees);
         float heat = white ? 1f : 0f;
         PICTURES.paint(() -> FlameArt.paint(g, new td.ui.render.FlameDraw(List.of(new td.ui.render.FlameDraw.Stream(0f,
-                0f, 0f, 0f, (float) range, half, heat, white ? half * 0.6f : 0f, coreHalfWidth, heat, soulfire, false,
-                flicker)), 1f, 0f), SceneLight.none()));
+                0f, 0f, 0f, (float) range, half, heat, white ? half * 0.6f : 0f, coreHalfWidth, heat,
+                soulfire ? td.ui.render.FlameDraw.Fire.SOUL : td.ui.render.FlameDraw.Fire.FLAME, flicker)), 1f, 0f), SceneLight.none()));
     }
 
     /** One lit part: {@code shape} standing {@code height} tall in the three tones of {@code body}. */

@@ -151,6 +151,9 @@ public enum EffectLook implements ColorRole {
     FIRE,
     DRAGON_FIRE,
     SOUL_FIRE,
+    /** A cold breath's stream, from its outer tongues to its middle, and its core. */
+    COLD_BREATH,
+    COLD_BREATH_CORE,
     /** A stream's core as it heats, from warm to white to blue, and its middle under Blue Flame; Soulfire's apart. */
     FIRE_CORE,
     SOUL_FIRE_CORE,

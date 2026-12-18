@@ -57,6 +57,8 @@ public final class EffectLooks {
         ramps.put(EffectLook.FIRE, ramp(color(EffectLook.FIRE), new Color(0xffa23a)));
         ramps.put(EffectLook.DRAGON_FIRE, ramp(color(EffectLook.DRAGON_FIRE), new Color(0xff7a28)));
         ramps.put(EffectLook.SOUL_FIRE, ramp(color(EffectLook.SOUL_FIRE), new Color(0x8ab0ff)));
+        ramps.put(EffectLook.COLD_BREATH, ramp(color(EffectLook.COLD_BREATH), new Color(0xb8e6f8)));
+        ramps.put(EffectLook.COLD_BREATH_CORE, ramp(color(EffectLook.COLD_BREATH_CORE), Color.WHITE));
         ramps.put(EffectLook.FIRE_CORE, ramp(color(EffectLook.FIRE_CORE), new Color(0xfff6d8), new Color(0xfffcf4),
                 new Color(0x62b2f5)));
         ramps.put(EffectLook.SOUL_FIRE_CORE, ramp(color(EffectLook.SOUL_FIRE_CORE), new Color(0xfff6d8),
@@ -211,6 +213,8 @@ public final class EffectLooks {
         colors.put(EffectLook.FIRE, new Color(0xe0521e));
         colors.put(EffectLook.DRAGON_FIRE, new Color(0xb8281a));
         colors.put(EffectLook.SOUL_FIRE, new Color(0x4a5ae0));
+        colors.put(EffectLook.COLD_BREATH, new Color(0x5aa8d8));
+        colors.put(EffectLook.COLD_BREATH_CORE, new Color(0xd8f4ff));
         colors.put(EffectLook.FIRE_CORE, new Color(0xffe27a));
         colors.put(EffectLook.SOUL_FIRE_CORE, new Color(0xc8d6ff));
         colors.put(EffectLook.FIRE_WHITE, new Color(0xfff6e6));

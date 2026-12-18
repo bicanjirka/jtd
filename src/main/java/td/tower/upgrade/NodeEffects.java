@@ -1,5 +1,6 @@
 package td.tower.upgrade;
 
+import td.stat.StatModifier;
 import td.stat.StatModifiers;
 import td.term.TermText;
 import td.tower.TowerCapability;
@@ -87,14 +88,18 @@ public record NodeEffects(StatModifiers<TowerStat> modifiers, StatModifiers<Towe
                 this.procs, note);
     }
 
-    /** The value rows: one per stat changed, then one per stat emitted. */
+    /** The value rows: one per stat changed, then one per stat emitted; a knob left at nothing shows none. */
     public List<UpgradeBonus> statRows() {
         List<UpgradeBonus> bonuses = new ArrayList<>();
         for (TowerStat stat : this.modifiers.stats()) {
-            bonuses.add(UpgradeBonus.of(stat, this.modifiers.get(stat), false));
+            if (!this.modifiers.get(stat).equals(StatModifier.none())) {
+                bonuses.add(UpgradeBonus.of(stat, this.modifiers.get(stat), false));
+            }
         }
         for (TowerStat stat : this.emission.stats()) {
-            bonuses.add(UpgradeBonus.of(stat, this.emission.get(stat), true));
+            if (!this.emission.get(stat).equals(StatModifier.none())) {
+                bonuses.add(UpgradeBonus.of(stat, this.emission.get(stat), true));
+            }
         }
         return bonuses;
     }

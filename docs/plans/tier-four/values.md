@@ -128,21 +128,22 @@ more); a cluster's members share one price; the later price run (`TowerPriceWrit
 
 | Name | What | Start | Source | Where |
 |---|---|---|---|---|
-| V-SC-OIL-* | Oil: Flame, tank, flow, refill | 14, 60, 40, 40 | T | |
-| V-SC-DAEMON-* | Daemon's Blood: Flame, flow, refill | +13, +3, -11 (27, 43, 29) | D: computed to keep today's stream and refill times once the tank bonus is gone | |
-| V-SC-DRAGON-* | Dragon's Breath: Flame, flow, refill | x0.8, -28, +140 (12 and 180) | T (R14) | |
-| V-SC-HOLD-REACH | the stretched reach | 2 times | D; M (+9% on one enemy) | |
-| V-SC-HOLD-TIME | time to the full stretch | 2 s | D | |
-| V-SC-HOLD-WIDTH | the stretched width | a third | D; M (width did not matter) | |
-| V-SC-YETI-PULSE | a cold pulse every | 0.5 s | D | |
-| V-SC-YETI-CHILL | its Chill | 40% for 2 s | D | |
-| V-SC-HOT-POOL | fuel a pool must hold to Daze | 80 | T (Heatstroke) | |
-| V-SC-HOT-DAZE | that Daze, once a second | 0.35 s | T | |
-| V-SC-MELT-* | Terror's feed from armor and plating | 0.006 a point, at most 2 times | T (Meltdown) | |
-| V-SC-SNAP-EVERY | counted pulses per freeze | 4 | D | |
-| V-SC-SNAP-FREEZE | Cold Snap's freeze | 1 s | D; M (764 in a team, 34 alone at Tier III) | |
-| V-SC-BLUE | Blue Flame, and Blue Flame II, in the middle band | +25% each | T, split in two | |
-| V-SC-DEEP-SINGE | Singe stacks a stream leaves | 2 (1 without) | D; M (4 held the same as 2) | |
+| V-SC-OIL-* | Oil: Flame, tank, flow, refill | 14, 60, 40, 40 | T | `td.tower.scorcher.ScorcherTower.FLAME_POINTS`, `TANK`, `FLOW_PER_SECOND`, `REFILL_PER_SECOND` |
+| V-SC-DAEMON-* | Daemon's Blood: Flame, flow, refill | +13, +3, -11 (27, 43, 29) | D: computed to keep today's stream and refill times once the tank bonus is gone | `td.tower.scorcher.ScorcherUpgrades.DAEMONS_BLOOD` |
+| V-SC-DRAGON-* | Dragon's Breath: Flame, flow, refill | x0.8, -28, +140 (12 and 180) | T (R14) | `td.tower.scorcher.ScorcherUpgrades.DRAGONS_BREATH` |
+| V-SC-HOLD-REACH | the stretched reach | 2 times | D; M (+9% on one enemy) | `td.tower.scorcher.PreyHold.REACH_TIMES` |
+| V-SC-HOLD-TIME | time to the full stretch | 2 s | D | `td.tower.scorcher.PreyHold.SECONDS` |
+| V-SC-HOLD-WIDTH | the stretched width | a third | D; M (width did not matter) | `td.tower.scorcher.PreyHold.WIDTH_TIMES` |
+| V-SC-YETI-* | Yeti's Breath: Flame, flow, refill | +0, +0, +0 (14, 40, 40: Oil's) | the owner, 2026-12-18 (R23): starts on Oil's numbers, tuned on its own | `td.tower.scorcher.ScorcherUpgrades.YETIS_BREATH` |
+| V-SC-YETI-PULSE | a cold pulse every | 0.5 s | D | `td.tower.scorcher.ScorcherFuel.PULSE_SECONDS` |
+| V-SC-YETI-CHILL | its Chill | 40% for 2 s | D | `td.tower.scorcher.ScorcherFuel.CHILL`, `CHILL_SECONDS` |
+| V-SC-HOT-POOL | fuel a pool must hold to Daze | 80 | T (Heatstroke) | `td.tower.scorcher.CaptiveFollowUp.HOT_POOL_POINTS` |
+| V-SC-HOT-DAZE | that Daze, once a second | 0.35 s | T | `td.tower.scorcher.CaptiveFollowUp.HOT_DAZE_SECONDS` |
+| V-SC-MELT-* | Terror's feed from armor and plating | 0.006 a point, at most 2 times | T (Meltdown) | `td.tower.scorcher.CaptiveFollowUp.MELT_PER_POINT`, `MELT_MOST` |
+| V-SC-SNAP-EVERY | counted pulses per freeze | 4 | D | `td.tower.scorcher.CaptiveFollowUp.SNAP_EVERY` |
+| V-SC-SNAP-FREEZE | Cold Snap's freeze | 1 s | D; M (764 in a team, 34 alone at Tier III) | `td.tower.scorcher.CaptiveFollowUp.SNAP_FREEZE_SECONDS` |
+| V-SC-BLUE | Blue Flame, and Blue Flame II, in the middle band | +25% each | T, split in two | `td.tower.scorcher.BlueFlameMechanic.MORE` |
+| V-SC-DEEP-SINGE | Singe stacks a stream leaves | 2 (1 without) | D; M (4 held the same as 2) | `td.tower.scorcher.ScorcherUpgrades.MECHANICS`, the `SingeMechanic` of `tier.4` (of `tier.1` for the 1) |
 | V-SC-POSSESS-REACH | how far Soulfire passes on | 2 cells | D | |
 | V-SC-EARTH | the burning line, a pulse | 10 | D; M (921 in a team, 21 alone at Tier III) | |
 | V-SC-EARTH-TIME | it burns | 3 s | D | |

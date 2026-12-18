@@ -15,7 +15,7 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
 - What a tower has in flight lands through `Arrivals.takeDue`, never by popping the head of its list.
 - What the renderer reads of a tower's shots, traces and marks is a record in the kind's package, never one nested in
   the tower class, and a point in it is a `Vec2`.
-- Every tower's cadence is its `FireClock` (the Scorcher's its `OilTank`) run at `attackRate()`: no counter that carries an attack rate rounds to a
+- Every tower's cadence is its `FireClock` (the Scorcher's its `Tank`) run at `attackRate()`: no counter that carries an attack rate rounds to a
   tick.
 - Every wave starts with every tower ready (ADR 0021): a kind's fight state (its `FireClock`, targets, counters,
   stores) is one `*Fight` holder that `endFight()` replaces whole, and a part of the kind with fight state of its own

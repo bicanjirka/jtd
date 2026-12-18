@@ -1,5 +1,6 @@
 package td.tower.scorcher;
 
+import td.effect.EffectKind;
 import td.tower.TowerModifiers;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.RangeNodes;
@@ -16,62 +17,74 @@ import static td.tower.upgrade.MechanicCatalogue.entry;
 public final class ScorcherUpgrades {
 
     private static final UpgradeNode HOT_FLAME = UpgradeNode.of("scorcher.hot_flame", "Hot Flame", 10)
-            .withModifiers(TowerModifiers.damage(7f).plus(TowerModifiers.oilUse(4f)));
+            .withModifiers(TowerModifiers.damage(7f).plus(TowerModifiers.flow(4f)));
     private static final UpgradeNode LONG_STREAM = UpgradeNode.of("scorcher.long_stream", "Long Stream", 5)
-            .withModifiers(TowerModifiers.oilTank(20f).plus(TowerModifiers.oilRefill(10f)));
+            .withModifiers(TowerModifiers.tank(20f).plus(TowerModifiers.refill(10f)));
     private static final UpgradeNode WIDE_NOZZLE = UpgradeNode.of("scorcher.wide_nozzle", "Wide Nozzle", 5)
-            .withModifiers(TowerModifiers.coneWidth(60f).plus(TowerModifiers.oilUse(3f)))
+            .withModifiers(TowerModifiers.coneWidth(60f).plus(TowerModifiers.flow(3f)))
             .inTier(1);
     private static final UpgradeNode LONG_NOZZLE = UpgradeNode.of(RangeNodes.RANGE_ID, "Long Nozzle", 5)
-            .withModifiers(TowerModifiers.range(1f).plus(TowerModifiers.oilUse(3f)))
+            .withModifiers(TowerModifiers.range(1f).plus(TowerModifiers.flow(3f)))
             .inTier(1);
 
     private static final UpgradeNode CORE = UpgradeNode.of("scorcher.core", "Core", 10)
             .inTier(1);
 
-    private static final UpgradeNode SOULFIRE = UpgradeNode.of("scorcher.soulfire", "Soulfire", 15)
-            .withModifiers(TowerModifiers.damage(13f).plus(TowerModifiers.oilUse(12f)).plus(TowerModifiers.oilTank(20f)))
+    private static final UpgradeNode DAEMONS_BLOOD = UpgradeNode.of("scorcher.daemons_blood", "Daemon's Blood", 15)
+            .withModifiers(TowerModifiers.damage(13f).plus(TowerModifiers.flow(3f)).plus(TowerModifiers.refill(-11f)))
             .inTier(2);
     private static final UpgradeNode DRAGONS_BREATH = UpgradeNode.of("scorcher.dragons_breath", "Dragon's Breath", 15)
-            .withModifiers(TowerModifiers.damageTimes(0.8f).plus(TowerModifiers.oilUse(-28f))
-                    .plus(TowerModifiers.oilRefill(140f)))
+            .withModifiers(TowerModifiers.damageTimes(0.8f).plus(TowerModifiers.flow(-28f))
+                    .plus(TowerModifiers.refill(140f)))
             .inTier(2);
-    private static final UpgradeNode BLUE_FLAME = UpgradeNode.of("scorcher.blue_flame", "Blue Flame", 45)
+    private static final UpgradeNode YETIS_BREATH = UpgradeNode.of("scorcher.yetis_breath", "Yeti's Breath", 15)
+            .withModifiers(TowerModifiers.damage(0f).plus(TowerModifiers.flow(0f)).plus(TowerModifiers.refill(0f)))
+            .inTier(2);
+    private static final UpgradeNode BLUE_FLAME = UpgradeNode.of("scorcher.blue_flame", "Blue Flame", 20)
             .inTier(3);
+    private static final UpgradeNode BLUE_FLAME_2 = UpgradeNode.of("scorcher.blue_flame_2", "Blue Flame II", 20)
+            .after(BLUE_FLAME)
+            .inTier(4);
 
-    private static final UpgradeNode HEATSTROKE = UpgradeNode.of("scorcher.heatstroke", "Heatstroke", 25)
+    private static final UpgradeNode TORMENT = UpgradeNode.of("scorcher.torment", "Torment", 15)
+            .after(DAEMONS_BLOOD)
             .inTier(3);
-    private static final UpgradeNode MELTDOWN = UpgradeNode.of("scorcher.meltdown", "Meltdown", 25)
+    private static final UpgradeNode TERROR = UpgradeNode.of("scorcher.terror", "Terror", 15)
+            .after(DRAGONS_BREATH)
             .inTier(3);
-    private static final UpgradeNode THERMAL_SHOCK = UpgradeNode.of("scorcher.thermal_shock", "Thermal Shock", 25)
+    private static final UpgradeNode COLD_SNAP = UpgradeNode.of("scorcher.cold_snap", "Cold Snap", 15)
+            .after(YETIS_BREATH)
             .inTier(3);
     private static final UpgradeNode HOT_FLAME_2 = UpgradeNode.of("scorcher.hot_flame_2", "Hot Flame II", 20)
-            .withModifiers(TowerModifiers.damage(16f).plus(TowerModifiers.oilUse(8f)))
+            .withModifiers(TowerModifiers.damage(16f).plus(TowerModifiers.flow(8f)))
             .inTier(2);
 
     public static final UpgradeTree TREE = UpgradeTree.of(
             List.of(UpgradeTier.open().withMechanics(),
                     UpgradeTier.gated(60).withMechanics(),
-                    UpgradeTier.gated(120).withBonus(TowerModifiers.oilRefill(20f)),
-                    UpgradeTier.gated(200).withBonus(TowerModifiers.oilTank(60f).plus(TowerModifiers.oilRefill(20f)).plus(TowerModifiers.damage(8f))),
-                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP)),
+                    UpgradeTier.gated(120).withBonus(TowerModifiers.refill(20f)),
+                    UpgradeTier.gated(200).withBonus(TowerModifiers.tank(60f).plus(TowerModifiers.refill(20f)).plus(TowerModifiers.damage(8f))),
+                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP).withMechanics()),
             List.of(HOT_FLAME, LONG_STREAM,
                     WIDE_NOZZLE, LONG_NOZZLE, CORE,
-                    SOULFIRE, DRAGONS_BREATH, BLUE_FLAME,
-                    HEATSTROKE, MELTDOWN, THERMAL_SHOCK, HOT_FLAME_2),
-            List.of(UpgradeCluster.of("Flame", SOULFIRE, DRAGONS_BREATH),
-                    UpgradeCluster.of("Burning", HEATSTROKE, MELTDOWN, THERMAL_SHOCK)));
+                    DAEMONS_BLOOD, DRAGONS_BREATH, YETIS_BREATH, BLUE_FLAME,
+                    TORMENT, TERROR, COLD_SNAP, HOT_FLAME_2, BLUE_FLAME_2),
+            List.of(UpgradeCluster.of("Captive", DAEMONS_BLOOD, DRAGONS_BREATH, YETIS_BREATH),
+                    UpgradeCluster.of("Captive's Power", TORMENT, TERROR, COLD_SNAP)));
 
     public static final MechanicCatalogue<ScorcherMechanic> MECHANICS = MechanicCatalogue.of(
-            entry(UpgradeTree.tierNodeId(0), OilMechanic::new),
+            entry(UpgradeTree.tierNodeId(0), () -> new FuelMechanic(ScorcherFuel.OIL)),
             entry(CORE.id(), CoreMechanic::new),
-            entry(UpgradeTree.tierNodeId(1), SingeMechanic::new),
-            entry(SOULFIRE.id(), SoulfireMechanic::new),
-            entry(DRAGONS_BREATH.id(), DragonsBreathMechanic::new),
+            entry(UpgradeTree.tierNodeId(1), () -> new SingeMechanic(1)),
+            entry(DAEMONS_BLOOD.id(), () -> new FuelMechanic(ScorcherFuel.DAEMONS_BLOOD)),
+            entry(DRAGONS_BREATH.id(), () -> new FuelMechanic(ScorcherFuel.DRAGONS_BREATH)),
+            entry(YETIS_BREATH.id(), () -> new FuelMechanic(ScorcherFuel.YETIS_BREATH)),
             entry(BLUE_FLAME.id(), BlueFlameMechanic::new),
-            entry(HEATSTROKE.id(), HeatstrokeMechanic::new),
-            entry(MELTDOWN.id(), MeltdownMechanic::new),
-            entry(THERMAL_SHOCK.id(), ThermalShockMechanic::new));
+            entry(BLUE_FLAME_2.id(), BlueFlameMechanic::new),
+            entry(TORMENT.id(), () -> new FollowUpMechanic(CaptiveFollowUp.torment(), EffectKind.SOULFIRE)),
+            entry(TERROR.id(), () -> new FollowUpMechanic(CaptiveFollowUp.terror(), EffectKind.BURN)),
+            entry(COLD_SNAP.id(), () -> new FollowUpMechanic(CaptiveFollowUp.coldSnap(), EffectKind.CHILL)),
+            entry(UpgradeTree.tierNodeId(4), () -> new SingeMechanic(2)));
 
     private ScorcherUpgrades() {
     }

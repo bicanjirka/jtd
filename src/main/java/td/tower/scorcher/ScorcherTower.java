@@ -35,10 +35,10 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * The Scorcher: a flamethrower that burns oil from a tank. It lights on a full tank with a visible enemy in its cone, streams
+ * The Scorcher: a flamethrower that burns the fuel in its tank. It lights on a full tank with a visible enemy in its cone, streams
  * until the tank is empty or no visible enemy is left in range, and refills whenever it isn't streaming. While it
  * streams, every enemy in its cone takes Flame every tick as fuel for its own burn, hidden ones included; the burn knows
- * nothing of the tower and deals all its fuel. It turns slowly toward the nearest visible enemy and keeps it the whole
+ * nothing of the tower and deals all its fuel; a fuel that feeds no burn gives a cold pulse instead. It turns slowly toward the nearest visible enemy and keeps it the whole
  * stream while it lives and stays in range, pouring on as it turns to the next. It never deals a hit: its burns credit it as periodic damage, and nothing it pours crits.
  * <p>
  * What each owned node does lives in its data or in a {@link ScorcherMechanic}: the tower reads one spec from them every
@@ -53,14 +53,15 @@ public final class ScorcherTower implements TowerKind {
     public static final float RANGE = 2.2f;
 
     private static final float CONE_DEGREES = 60f;
-    private static final float OIL_TANK = 60f;
-    private static final float OIL_USE_PER_SECOND = 40f;
-    private static final float OIL_REFILL_PER_SECOND = 40f;
+    /** The tank is the tower's; its flow and refill are the starting fuel's, which a captive's node changes. */
+    private static final float TANK = 60f;
+    private static final float FLOW_PER_SECOND = 40f;
+    private static final float REFILL_PER_SECOND = 40f;
     private static final double MAX_TURN_RADIANS_PER_TICK = 2.0 / TickRate.TICKS_PER_SECOND;
     public static final TowerBaseStats BASE = new TowerBaseStats(FLAME_POINTS, RANGE, 0)
             .with(TowerStat.CONE_WIDTH, (float) Math.toRadians(CONE_DEGREES))
-            .with(TowerStat.OIL_TANK, OIL_TANK).with(TowerStat.OIL_USE, OIL_USE_PER_SECOND)
-            .with(TowerStat.OIL_REFILL, OIL_REFILL_PER_SECOND);
+            .with(TowerStat.TANK, TANK).with(TowerStat.FLOW, FLOW_PER_SECOND)
+            .with(TowerStat.REFILL, REFILL_PER_SECOND);
 
     private final TowerSite site;
     private final TowerStatPublisher published;
@@ -72,14 +73,14 @@ public final class ScorcherTower implements TowerKind {
     private final ScorcherSheet sheet = new ScorcherSheet();
     private final TargetSelector nearest;
     /** The most its tank can hold with every upgrade. */
-    private final float mostOil;
+    private final float mostTank;
     private ScorcherFight fight = ScorcherFight.ready();
     // What the last stream was, kept past a wave's end: the look reads it until the next stream.
     private TowerStats streamStats;
     private OptionalInt streamEndedAt = OptionalInt.empty();
 
     ScorcherTower(TowerSite site, TowerStatPublisher published, ShotArming arming, TowerHits hits, EnemyRegistry enemies,
-                  float mostOil, OwnedMechanics<ScorcherMechanic> mechanics) {
+                  float mostTank, OwnedMechanics<ScorcherMechanic> mechanics) {
         this.mechanics = mechanics;
         this.site = site;
         this.published = published;
@@ -89,14 +90,14 @@ public final class ScorcherTower implements TowerKind {
         this.turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, site.restHeading());
         this.nearest = PreferringSelector.priority(new NearestSelector(site.centerX(), site.centerY()));
         this.streamStats = published.stats();
-        this.mostOil = mostOil;
+        this.mostTank = mostTank;
     }
 
     /** Its behaviour from {@code parts}, holding {@code mechanics}: it pours into {@code enemies}. */
     public static ScorcherTower of(TowerParts parts, OwnedMechanics<ScorcherMechanic> mechanics,
                                    EnemyRegistry enemies) {
         return new ScorcherTower(parts.site(), parts.published(), parts.arming(), parts.hits(), enemies,
-                OIL_TANK + parts.mostUpgrades(TowerStat.OIL_TANK), mechanics);
+                TANK + parts.mostUpgrades(TowerStat.TANK), mechanics);
     }
 
     @Override
@@ -139,9 +140,9 @@ public final class ScorcherTower implements TowerKind {
         return this.published.stats().value(TowerStat.CONE_WIDTH) > BASE.value(TowerStat.CONE_WIDTH);
     }
 
-    /** Which Burning pick it owns, or none. */
-    public BurningPick burningPick() {
-        return this.spec(this.mechanics.all()).burningPick();
+    /** What its captive's follow-up adds to its stream, or none. */
+    public CaptiveFollowUp followUp() {
+        return this.spec(this.mechanics.all()).followUp();
     }
 
     /** Whom it aims at and what it pours, as the mechanics in {@code owned} make it. */
@@ -171,58 +172,91 @@ public final class ScorcherTower implements TowerKind {
         ScorcherSpec spec = this.spec(this.mechanics.all());
         List<EnemyMob> inRange = spec.reach().matching(this.enemies);
         this.fight.caught.clear();
-        if (this.fight.streaming && inRange.isEmpty()) {
+        boolean holding = this.fight.streaming
+                && this.fight.stretch.follow(spec.fuel().hold(), this.fight.target, spec.reach(), inRange,
+                        this.enemies);
+        if (this.fight.streaming && inRange.isEmpty() && !holding) {
             this.endStream(gameTime);
         }
-        if (this.fight.streaming && this.fight.target.filter(inRange::contains).isEmpty()) {
+        if (this.fight.streaming && !holding && this.fight.target.filter(inRange::contains).isEmpty()) {
             this.fight.target = this.nearest.selectFrom(inRange);
         }
         this.site.turn(this.turretAim, this.fight.streaming ? this.fight.target : this.nearest.selectFrom(inRange));
-        if (!this.fight.streaming && this.fight.oil.isFull() && this.anyInCone(inRange)) {
+        if (!this.fight.streaming && this.fight.tank.isFull() && this.anyInCone(inRange)) {
             this.streamStats = this.arming.beginShot();
             this.fight.streaming = true;
             this.fight.streamTicks = 0;
+            this.fight.pulseFuel = 0f;
             this.fight.target = this.nearest.selectFrom(inRange);
         }
         TowerStats stats = this.published.stats();
-        float capacity = stats.value(TowerStat.OIL_TANK);
+        float capacity = stats.value(TowerStat.TANK);
         if (this.fight.streaming) {
-            double wanted = this.streamStats.value(TowerStat.OIL_USE) / TickRate.TICKS_PER_SECOND;
-            this.pour(spec, this.fight.oil.draw(wanted, capacity));
+            double wanted = this.streamStats.value(TowerStat.FLOW) / TickRate.TICKS_PER_SECOND;
+            this.pour(spec, this.fight.tank.draw(wanted, capacity));
             this.fight.streamTicks++;
-            if (this.fight.oil.isEmpty()) {
+            if (spec.fuel().pulsesCold()
+                    && (this.fight.streamTicks % ScorcherFuel.PULSE_TICKS == 0 || this.fight.tank.isEmpty())) {
+                this.pulse(spec);
+            }
+            if (this.fight.tank.isEmpty()) {
                 this.endStream(gameTime);
             }
         } else {
-            this.fight.oil.refill(this.refillPerSecond(stats) / TickRate.TICKS_PER_SECOND, capacity);
+            this.fight.tank.refill(this.refillPerSecond(stats) / TickRate.TICKS_PER_SECOND, capacity);
         }
     }
 
     private void endStream(int gameTime) {
         this.fight.streaming = false;
         this.fight.target = Optional.empty();
+        this.fight.stretch.snapBack();
         this.streamEndedAt = OptionalInt.of(gameTime);
     }
 
     /**
-     * One tick of the stream, {@code share} of it left in the tank: Flame into every enemy in the cone, this Scorcher's share of Singe with it once it has the
-     * Singe, more Flame in each band that holds it, and on each whole second of the stream a hot burn's Heatstroke.
+     * One tick of the stream, {@code share} of it left in the tank: this Scorcher's share of Singe on every enemy in the
+     * cone once it has the Singe, and a fuel that feeds a pool pours Flame into each, more in each band that holds it,
+     * with on each whole second of the stream a hot pool's Daze. A fuel that feeds none keeps what it poured for its
+     * next cold pulse.
      */
     private void pour(ScorcherSpec spec, float share) {
         double heading = this.turretAim.currentRadians();
         double halfWidth = this.halfWidthRadians();
+        float reach = this.streamReach();
         float perTick = share * this.streamStats.damage() / TickRate.TICKS_PER_SECOND;
-        boolean checksHeat = spec.heatstroke() && this.fight.streamTicks % Math.round(TickRate.TICKS_PER_SECOND) == 0;
-        int x = this.site.centerX();
-        int y = this.site.centerY();
-        for (EnemyMob enemy : new InWedgeTargetQuery(x, y, heading, halfWidth)
-                .and(InRangeTargetQuery.everyone(x, y, this.published.stats().rangeReal()))
-                .matching(this.enemies)) {
+        if (spec.fuel().pulsesCold()) {
+            this.fight.pulseFuel += perTick;
+            this.inCone(heading, halfWidth, reach).forEach(enemy -> this.touch.singe(enemy, spec));
+            return;
+        }
+        boolean checksHeat = this.fight.streamTicks % Math.round(TickRate.TICKS_PER_SECOND) == 0;
+        for (EnemyMob enemy : this.inCone(heading, halfWidth, reach)) {
             double off = this.offAxis(enemy, heading);
             boolean inCore = spec.core().moreAt(off, halfWidth) > 0f;
             float fed = this.touch.on(enemy, perTick * spec.flameAt(off, halfWidth), spec, checksHeat);
             this.fight.caught.add(new Caught(enemy, DamageUnits.inPoints(fed) * TickRate.TICKS_PER_SECOND, inCore));
         }
+    }
+
+    /** A cold pulse on every enemy in the cone: what the stream poured since the last, more in each band that holds it. */
+    private void pulse(ScorcherSpec spec) {
+        double heading = this.turretAim.currentRadians();
+        double halfWidth = this.halfWidthRadians();
+        float fuel = this.fight.pulseFuel;
+        this.fight.pulseFuel = 0f;
+        for (EnemyMob enemy : this.inCone(heading, halfWidth, this.streamReach())) {
+            this.touch.pulse(enemy, fuel * spec.flameAt(this.offAxis(enemy, heading), halfWidth), spec);
+        }
+    }
+
+    /** Every enemy in its cone now, out to {@code reach}, hidden ones too. */
+    private List<EnemyMob> inCone(double heading, double halfWidth, float reach) {
+        int x = this.site.centerX();
+        int y = this.site.centerY();
+        return new InWedgeTargetQuery(x, y, heading, halfWidth)
+                .and(InRangeTargetQuery.everyone(x, y, reach))
+                .matching(this.enemies);
     }
 
     private boolean anyInCone(List<EnemyMob> enemies) {
@@ -251,8 +285,14 @@ public final class ScorcherTower implements TowerKind {
         return this.turretAim;
     }
 
+    /** Half its cone's width now, narrower while its breath stretches after its prey. */
     public double halfWidthRadians() {
-        return this.published.stats().value(TowerStat.CONE_WIDTH) / 2;
+        return this.published.stats().value(TowerStat.CONE_WIDTH) / 2 * this.fight.stretch.widthTimes();
+    }
+
+    /** How far its stream reaches now, in pixels: its range, further while its breath stretches after its prey. */
+    public float streamReach() {
+        return this.published.stats().rangeReal() * this.fight.stretch.reachTimes();
     }
 
     /** Whether it is streaming now. */
@@ -275,26 +315,27 @@ public final class ScorcherTower implements TowerKind {
         return MomentMemory.ticksSince(this.streamEndedAt, gameTime, window);
     }
 
-    /** How full its tank is now. Game loop only. */
-    public OilLevel oil() {
+    /** How full its tank is now, and with what. Game loop only. */
+    public TankLevel tank() {
         TowerStats stats = this.published.stats();
-        float capacity = stats.value(TowerStat.OIL_TANK);
+        float capacity = stats.value(TowerStat.TANK);
         float perSecond = 0f;
         if (this.fight.streaming) {
-            perSecond = -this.streamStats.value(TowerStat.OIL_USE);
-        } else if (!this.fight.oil.isFull()) {
+            perSecond = -this.streamStats.value(TowerStat.FLOW);
+        } else if (!this.fight.tank.isFull()) {
             perSecond = this.refillPerSecond(stats);
         }
-        return new OilLevel(this.fight.oil.held(capacity), capacity, Math.max(capacity, this.mostOil), perSecond);
+        return TankLevel.of(this.fight.tank.held(capacity), capacity, Math.max(capacity, this.mostTank), perSecond)
+                .withFuel(this.spec(this.mechanics.all()).fuel().term());
     }
 
     private float refillPerSecond(TowerStats stats) {
-        return (float) (stats.value(TowerStat.OIL_REFILL) * stats.attackRate());
+        return (float) (stats.value(TowerStat.REFILL) * stats.attackRate());
     }
 
     /** How full {@code tower}'s tank is now, when it is a Scorcher. Game loop only. */
-    public static Optional<OilLevel> oilOf(Tower tower) {
-        return TowerVisitor.scorcherOf(tower).map(ScorcherTower::oil);
+    public static Optional<TankLevel> tankOf(Tower tower) {
+        return TowerVisitor.scorcherOf(tower).map(ScorcherTower::tank);
     }
 
     /** Whether an enemy it may aim at stands in its range. Game loop only. */
@@ -306,7 +347,7 @@ public final class ScorcherTower implements TowerKind {
     /** What its stream looks like now, as its nodes shape it. */
     public StreamLook streamLook() {
         ScorcherSpec spec = this.spec(this.mechanics.all());
-        return new StreamLook(spec.soulfire(), spec.dragonsBreath(), spec.core(), spec.middle());
+        return new StreamLook(spec.fuel(), spec.core(), spec.middle());
     }
 
     @Override
@@ -319,10 +360,14 @@ public final class ScorcherTower implements TowerKind {
     private static final class ScorcherFight {
         /** Each enemy the cone fed this tick and what it was fed, for the look. */
         private final List<Caught> caught = new ArrayList<>();
-        private final OilTank oil = OilTank.full();
+        private final Tank tank = Tank.full();
         private boolean streaming;
         /** How many ticks the stream has poured. */
         private int streamTicks;
+        /** What a cold stream has poured since its last pulse, in damage units. */
+        private float pulseFuel;
+        /** How far its breath has stretched after the enemy it holds. */
+        private final PreyStretch stretch = new PreyStretch();
         private Optional<EnemyMob> target = Optional.empty();
 
         static ScorcherFight ready() {

@@ -34,7 +34,6 @@ public final class FakeEnemyMob implements EnemyMob {
 
     private final int progression;
     private final int health;
-    private final boolean hidden;
     private final List<Damage> hits = new ArrayList<>();
     private final List<Effect> appliedEffects = new ArrayList<>();
     private final ActiveEffects live = new ActiveEffects();
@@ -56,6 +55,7 @@ public final class FakeEnemyMob implements EnemyMob {
     private double velocityX;
     private double velocityY;
     private boolean valid = true;
+    private boolean hidden;
     private final Set<EffectKind> immunities = EnumSet.noneOf(EffectKind.class);
     private Rank rank = Rank.GRUNT;
     private float healthFraction = 1f;
@@ -186,6 +186,11 @@ public final class FakeEnemyMob implements EnemyMob {
     public void moveTo(double x, double y) {
         this.x = x;
         this.y = y;
+    }
+
+    /** Makes it hidden where it stands, as stealth that comes over it. */
+    public void hide() {
+        this.hidden = true;
     }
 
     /** Makes it dead and no longer targetable. */

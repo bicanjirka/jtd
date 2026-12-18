@@ -16,9 +16,9 @@ final class StrategyTeams {
             new Strategy("control", List.of(TowerFactory.Type.OBELISK, TowerFactory.Type.AERIE, TowerFactory.Type.MORTAR,
                     TowerFactory.Type.SNIPER), Set.of("mortar.cryo")),
             new Strategy("shred", List.of(TowerFactory.Type.SNIPER, TowerFactory.Type.MORTAR, TowerFactory.Type.SCORCHER,
-                    TowerFactory.Type.BURST), Set.of("scorcher.meltdown", "burst.flint_stones")),
+                    TowerFactory.Type.BURST), Set.of("scorcher.terror", "burst.flint_stones")),
             new Strategy("burn", List.of(TowerFactory.Type.SCORCHER, TowerFactory.Type.MORTAR, TowerFactory.Type.AERIE),
-                    Set.of("mortar.napalm", "scorcher.thermal_shock")),
+                    Set.of("mortar.napalm", "scorcher.torment")),
             new Strategy("hex", List.of(TowerFactory.Type.BURST, TowerFactory.Type.SNIPER, TowerFactory.Type.OBELISK),
                     Set.of("burst.hexer")));
 

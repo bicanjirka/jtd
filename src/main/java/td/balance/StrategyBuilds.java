@@ -46,11 +46,11 @@ final class StrategyBuilds {
             TowerFactory.Type.OBELISK, obelisk(),
             TowerFactory.Type.MORTAR, mortar()));
 
-    /** Both nozzles and everything that feeds the Flame, with Soulfire (more Flame) or Dragon's Breath (longer streams). */
+    /** Both nozzles and everything that feeds the Flame, with Daemon's Blood (more Flame) or Dragon's Breath (longer streams). */
     private static List<Strategy> scorcher() {
         Set<String> flame = Set.of("base.range", "scorcher.wide_nozzle", "scorcher.hot_flame", "scorcher.long_stream",
                 "scorcher.core", "scorcher.hot_flame_2");
-        return List.of(new Strategy("soulfire", with(flame, "scorcher.soulfire")),
+        return List.of(new Strategy("soulfire", with(flame, "scorcher.daemons_blood")),
                 new Strategy("dragon", with(flame, "scorcher.dragons_breath")));
     }
 

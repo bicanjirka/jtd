@@ -3,23 +3,23 @@ package td.tower.scorcher;
 import td.util.ThreadConfined;
 
 /**
- * The oil a Scorcher's flame burns. Its capacity is its owner's stat, so every call is handed the one that holds now: a
+ * The tank of fuel a Scorcher's stream burns. Its capacity is its owner's stat, so every call is handed the one that holds now: a
  * full tank stays full at any capacity, and one that isn't keeps what it holds, as far as that fits.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
-final class OilTank {
+final class Tank {
 
-    /** Oil within this of full or empty counts as it, which absorbs float error in a rate. */
+    /** Fuel within this of full or empty counts as it, which absorbs float error in a rate. */
     private static final double EPSILON = 1e-6;
 
     private double held;
     private boolean full = true;
 
-    private OilTank() {
+    private Tank() {
     }
 
-    static OilTank full() {
-        return new OilTank();
+    static Tank full() {
+        return new Tank();
     }
 
     boolean isFull() {
@@ -43,9 +43,9 @@ final class OilTank {
         return !this.full && this.held <= 0;
     }
 
-    /** {@code oil} more; what does not fit is lost. */
-    void refill(double oil, double capacity) {
-        this.held = this.heldOf(capacity) + oil;
+    /** {@code more} fuel; what does not fit is lost. */
+    void refill(double more, double capacity) {
+        this.held = this.heldOf(capacity) + more;
         this.full |= this.held >= capacity - EPSILON;
     }
 

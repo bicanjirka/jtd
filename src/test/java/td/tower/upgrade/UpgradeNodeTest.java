@@ -80,6 +80,14 @@ class UpgradeNodeTest {
         });
     }
 
+    @Test
+    void aStatTheNodeLeavesAtNothingShowsNoRow() {
+        UpgradeNode node = UpgradeNode.of("id", "Knobs", 10)
+                .withModifiers(TowerModifiers.damage(0f).plus(TowerModifiers.flow(5f)).plus(TowerModifiers.refill(0f)));
+
+        assertThat(node.effects().statRows()).extracting(UpgradeBonus::stat).containsExactly(TowerStat.FLOW);
+    }
+
     /** Each stat row as its short name and change: "Damage +30%". */
     private static List<String> words(UpgradeNode node) {
         return node.effects().statRows().stream()

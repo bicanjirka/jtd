@@ -4,6 +4,7 @@ import td.enemy.EnemyMob;
 import td.path.Vec2;
 import td.tower.Tower;
 import td.tower.scorcher.Caught;
+import td.tower.scorcher.ScorcherFuel;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.StreamLook;
 import td.ui.enemy.EnemyFrameBuilder;
@@ -60,7 +61,7 @@ final class ScorcherEffectFrameBuilder {
     }
 
     /**
-     * While it streams, its cone from the nozzle to its range, which the frame's flame paints with every other, and each
+     * While it streams, its cone from the nozzle to its reach, stretched while it holds its prey, which the frame's flame paints with every other, and each
      * enemy it fed.
      */
     void add(Tower tower, ScorcherTower scorcher) {
@@ -78,13 +79,24 @@ final class ScorcherEffectFrameBuilder {
         float inner = (float) Math.max(0, ((float) muzzle.x() - tower.getX()) * Math.cos(heading)
                 + ((float) muzzle.y() - tower.getY()) * Math.sin(heading));
         float half = (float) scorcher.halfWidthRadians();
-        this.streams.add(new FlameDraw.Stream(tower.getX(), tower.getY(), (float) heading, inner, tower.getRangeReal(),
+        this.streams.add(new FlameDraw.Stream(tower.getX(), tower.getY(), (float) heading, inner, scorcher.streamReach(),
                 half, heatOf(scorcher.fuelPerSecond()), look.middle().halfWidthIn(half), look.core().halfWidthIn(half),
-                heatOf(scorcher.fuelPerSecond() * look.coreFactor()), look.soulfire(), look.dragonsBreath(), flicker));
+                heatOf(scorcher.fuelPerSecond() * look.coreFactor()), fireOf(look.fuel()), flicker));
+        boolean soulfire = look.fuel() == ScorcherFuel.DAEMONS_BLOOD;
         for (Caught fed : scorcher.caught()) {
-            this.burning.merge(fed.enemy(), new Burning(new Cone(fed.fuelPerSecond(), muzzle, look.soulfire()),
+            this.burning.merge(fed.enemy(), new Burning(new Cone(fed.fuelPerSecond(), muzzle, soulfire),
                     fed.inCore(), 1), Burning::with);
         }
+    }
+
+    /** The fire a stream of {@code fuel} is drawn in. */
+    private static FlameDraw.Fire fireOf(ScorcherFuel fuel) {
+        return switch (fuel) {
+            case OIL -> FlameDraw.Fire.FLAME;
+            case DAEMONS_BLOOD -> FlameDraw.Fire.SOUL;
+            case DRAGONS_BREATH -> FlameDraw.Fire.DRAGON;
+            case YETIS_BREATH -> FlameDraw.Fire.COLD;
+        };
     }
 
     /**

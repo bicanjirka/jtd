@@ -36,9 +36,9 @@ final class ScorcherWorks implements WorkDesign {
     private static final Color FROST = new Color(0x9fdcf2);
     private static final Color FLAME = new Color(0xffc860);
     private static final Color SOUL_FLAME = new Color(0xece2ff);
-    private static final Color HEATSTROKE_FLAME = new Color(0xfff6b8);
-    private static final Color MELTDOWN_FLAME = new Color(0xff9a48);
-    private static final Color THERMAL_FLAME = new Color(0xd8f0ff);
+    private static final Color HOT_POOL_FLAME = new Color(0xfff6b8);
+    private static final Color MELT_FLAME = new Color(0xff9a48);
+    private static final Color COLD_SNAP_FLAME = new Color(0xd8f0ff);
     private static final Color BLUE_FLAME = new Color(0x78b4ff);
     private static final Color SLEEPING_PILOT = new Color(0x5a8cff);
     private static final Color VENT = new Color(0xffb050);
@@ -177,7 +177,7 @@ final class ScorcherWorks implements WorkDesign {
         return Math.abs(0.58 * Math.sin(s * 9) + 0.42 * Math.sin(s * 14.3));
     }
 
-    /** The colour its flame burns: blue with Blue Flame, violet-white in Soulfire, else as its Burning pick tints it. */
+    /** The colour its flame burns: blue with Blue Flame, violet-white in Soulfire, else as its captive's follow-up tints it. */
     private Color flameOf(WorkPose pose) {
         if (pose.has(TowerCue.BLUE_FLAME)) {
             return BLUE_FLAME;
@@ -185,13 +185,13 @@ final class ScorcherWorks implements WorkDesign {
         if (this.soul) {
             return SOUL_FLAME;
         }
-        if (pose.has(TowerCue.HEATSTROKE)) {
-            return HEATSTROKE_FLAME;
+        if (pose.has(TowerCue.MELT)) {
+            return MELT_FLAME;
         }
-        if (pose.has(TowerCue.THERMAL_SHOCK)) {
-            return THERMAL_FLAME;
+        if (pose.has(TowerCue.HOT_POOL)) {
+            return HOT_POOL_FLAME;
         }
-        return pose.has(TowerCue.MELTDOWN) ? MELTDOWN_FLAME : FLAME;
+        return pose.has(TowerCue.COLD_SNAP) ? COLD_SNAP_FLAME : FLAME;
     }
 
     private Color tankOf() {
@@ -202,7 +202,7 @@ final class ScorcherWorks implements WorkDesign {
         return this.soul ? WorkMaterials.IRON : WorkFooting.BRASS;
     }
 
-    /** The tank on its footing, swollen with its vents lit while it pours, and the sign of its Burning pick. */
+    /** The tank on its footing, swollen with its vents lit while it pours, and the sign of its captive's follow-up. */
     private Being body(WorkPose pose, Tank t) {
         BeingSketch body = new BeingSketch();
         Color tank = this.tankOf();
@@ -227,9 +227,9 @@ final class ScorcherWorks implements WorkDesign {
             body.halo(0, belly, z + belly, 0.25 * k, VENT_GLOW, 0.4);
         }
         double cap = t.cap;
-        boolean thermal = pose.has(TowerCue.THERMAL_SHOCK);
+        boolean thermal = pose.has(TowerCue.COLD_SNAP);
         body.limb(0, 0, cap, 0.1 * k, 0, 0, cap + 0.03, 0.1 * k, thermal ? FROST : metal);
-        if (pose.has(TowerCue.HEATSTROKE)) {
+        if (pose.has(TowerCue.HOT_POOL) && !pose.has(TowerCue.MELT)) {
             for (int i = 0; i < 8; i++) {
                 double a = Math.toRadians(45 * i + 10);
                 body.limb(0.11 * k * Math.cos(a), 0.11 * k * Math.sin(a), cap + 0.01, 0.034 * k, 0.24 * k * Math.cos(a),
@@ -237,7 +237,7 @@ final class ScorcherWorks implements WorkDesign {
             }
             body.halo(0, 0, cap, Math.min(0.3 * k, LampArt.MOST_REACH / 2), CROWN_GLOW, halo);
         }
-        if (pose.has(TowerCue.MELTDOWN)) {
+        if (pose.has(TowerCue.MELT)) {
             body.flow(0, 0, z + t.belly * 0.8, t.belly * 1.02, 0, 0, z + t.belly * 0.93, t.belly * 1.01, MOLTEN);
             body.lamp(0.1, 0.3, z + 0.004, 0.1 * k, SLAG);
             body.lamp(0.1, 0.3, z + 0.006, 0.055 * k, SLAG_HOT);

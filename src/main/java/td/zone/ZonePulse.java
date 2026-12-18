@@ -44,7 +44,7 @@ public record ZonePulse(int strength, Slow slow, Freeze freeze, float frozenTime
 
     /**
      * {@code share} of this pulse, put on an enemy by something that is not the zone: its strength scaled, its slow
-     * whole, and no freeze: only a ground's own pulses count toward one.
+     * whole, and no freeze: only a ground's own pulses, or one that stands for it, count toward one.
      */
     public ZonePulse shareOf(float share) {
         return new ZonePulse(Math.round(this.strength * share), this.slow, Freeze.none(), this.frozenTimes);

@@ -1,6 +1,9 @@
 package td.tower;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import td.damage.Damage;
 import td.damage.DamageUnits;
 import td.effect.DamageSink;
@@ -11,24 +14,31 @@ import td.fixtures.BoardFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.tower.scorcher.CaptiveFollowUp;
 import td.tower.scorcher.CoreMechanic;
-import td.tower.scorcher.HeatstrokeMechanic;
-import td.tower.scorcher.MeltdownMechanic;
-import td.tower.scorcher.OilLevel;
-import td.tower.scorcher.OilMechanic;
+import td.tower.scorcher.FollowUpMechanic;
+import td.tower.scorcher.FuelMechanic;
+import td.tower.scorcher.PreyHold;
+import td.tower.scorcher.ScorcherFuel;
 import td.tower.scorcher.ScorcherMechanic;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.SingeMechanic;
-import td.tower.scorcher.SoulfireMechanic;
-import td.tower.scorcher.ThermalShockMechanic;
+import td.tower.scorcher.TankLevel;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
 import td.util.TickRate;
 import td.world.GameWorld;
+import td.zone.ZoneEffects;
+import td.zone.ZoneKind;
+import td.zone.ZoneOwner;
+import td.zone.ZonePulse;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -38,22 +48,40 @@ import static td.tower.upgrade.MechanicCatalogue.entry;
 class ScorcherTowerTest {
 
     private static final UpgradeNode CORE = UpgradeNode.of("test.core", "Core", 1);
-    private static final UpgradeNode SOULFIRE = UpgradeNode.of("test.soulfire", "Soulfire", 1);
-    private static final UpgradeNode THERMAL_SHOCK = UpgradeNode.of("test.thermal_shock", "Thermal Shock", 1);
-    private static final UpgradeNode MELTDOWN = UpgradeNode.of("test.meltdown", "Meltdown", 1);
-    private static final UpgradeNode HEATSTROKE = UpgradeNode.of("test.heatstroke", "Heatstroke", 1);
+    /** A fuel's node, whose numbers the test sets: more flow and more refill. */
+    private static final float NODE_FLOW = 20f;
+    private static final float NODE_REFILL = 40f;
+    private static final UpgradeNode FUEL = UpgradeNode.of("test.fuel", "Fuel", 1)
+            .withModifiers(TowerModifiers.flow(NODE_FLOW).plus(TowerModifiers.refill(NODE_REFILL)));
+    private static final UpgradeNode DAEMON = UpgradeNode.of("test.daemon", "Daemon", 1);
+    private static final UpgradeNode DRAGON = UpgradeNode.of("test.dragon", "Dragon", 1);
+    private static final UpgradeNode YETI = UpgradeNode.of("test.yeti", "Yeti", 1);
+    private static final UpgradeNode HOT_POOL = UpgradeNode.of("test.hot_pool", "Hot pool", 1);
+    private static final UpgradeNode MELT = UpgradeNode.of("test.melt", "Melt", 1);
+    private static final UpgradeNode SNAP = UpgradeNode.of("test.snap", "Snap", 1);
+    /** A Singe whose share is worth more stacks than the first tier's. */
+    private static final int DEEP_STACKS = 3;
+    private static final UpgradeNode DEEP_SINGE = UpgradeNode.of("test.deep_singe", "Deep Singe", 1);
+    /** The test's Cold Snap: every third counted pulse freezes for a second. */
+    private static final ZonePulse.Freeze EVERY_THIRD = new ZonePulse.Freeze(3, Math.round(TickRate.TICKS_PER_SECOND));
     /** Tier 0 and Tier I each bring a mechanic of their own, as a Scorcher's do; no tier gives a bonus. */
     private static final List<UpgradeTier> TIERS = List.of(UpgradeTier.open().withMechanics(),
             UpgradeTier.gated(60).withMechanics(),
             UpgradeTier.gated(120), UpgradeTier.gated(200), UpgradeTier.gated(500));
     private static final MechanicCatalogue<ScorcherMechanic> MECHANICS = MechanicCatalogue.of(
-            entry(UpgradeTree.tierNodeId(0), OilMechanic::new),
-            entry(UpgradeTree.tierNodeId(1), SingeMechanic::new),
+            entry(UpgradeTree.tierNodeId(0), () -> new FuelMechanic(ScorcherFuel.OIL)),
+            entry(UpgradeTree.tierNodeId(1), () -> new SingeMechanic(1)),
+            entry(DEEP_SINGE.id(), () -> new SingeMechanic(DEEP_STACKS)),
             entry(CORE.id(), CoreMechanic::new),
-            entry(SOULFIRE.id(), SoulfireMechanic::new),
-            entry(THERMAL_SHOCK.id(), ThermalShockMechanic::new),
-            entry(MELTDOWN.id(), MeltdownMechanic::new),
-            entry(HEATSTROKE.id(), HeatstrokeMechanic::new));
+            entry(DAEMON.id(), () -> new FuelMechanic(ScorcherFuel.DAEMONS_BLOOD)),
+            entry(DRAGON.id(), () -> new FuelMechanic(ScorcherFuel.DRAGONS_BREATH)),
+            entry(YETI.id(), () -> new FuelMechanic(ScorcherFuel.YETIS_BREATH)),
+            entry(HOT_POOL.id(), () -> new FollowUpMechanic(new CaptiveFollowUp(true, 0f, 0f, ZonePulse.Freeze.none()),
+                    EffectKind.BURN)),
+            entry(MELT.id(), () -> new FollowUpMechanic(new CaptiveFollowUp(false, 0.01f, 5f, ZonePulse.Freeze.none()),
+                    EffectKind.BURN)),
+            entry(SNAP.id(), () -> new FollowUpMechanic(new CaptiveFollowUp(false, 0f, 0f, EVERY_THIRD),
+                    EffectKind.CHILL)));
 
     private final GameWorld context = WorldFixtures.newWorldOnBoard(() -> 0.5, BoardFixtures.SCALE, 20, 20);
 
@@ -85,12 +113,12 @@ class ScorcherTowerTest {
 
     /** How many ticks a full tank streams. */
     private static int streamTicks(ComposedTower<ScorcherTower> tower) {
-        return (int) Math.ceil(ticks(tower.parts().published().stats(), TowerStat.OIL_TANK, TowerStat.OIL_USE));
+        return (int) Math.ceil(ticks(tower.parts().published().stats(), TowerStat.TANK, TowerStat.FLOW));
     }
 
     /** How many ticks an empty tank takes to fill at no attack speed. */
     private static int refillTicks(ComposedTower<ScorcherTower> tower) {
-        return (int) Math.ceil(ticks(tower.parts().published().stats(), TowerStat.OIL_TANK, TowerStat.OIL_REFILL));
+        return (int) Math.ceil(ticks(tower.parts().published().stats(), TowerStat.TANK, TowerStat.REFILL));
     }
 
     private static List<Effect> poured(FakeEnemyMob enemy, EffectKind fire) {
@@ -128,7 +156,7 @@ class ScorcherTowerTest {
     @Test
     void aStreamBurnsItsTankEmptyAtItsUseThenWaitsForItToRefill() {
         ComposedTower<ScorcherTower> tower = TowerFixtures.buffed(this.tower(), this.context,
-                TowerModifiers.oilTank(20f).plus(TowerModifiers.oilUse(10f)).plus(TowerModifiers.oilRefill(40f)));
+                TowerModifiers.tank(20f).plus(TowerModifiers.flow(10f)).plus(TowerModifiers.refill(40f)));
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         this.enemies(ahead);
         int stream = streamTicks(tower);
@@ -144,11 +172,11 @@ class ScorcherTowerTest {
 
     @Test
     void aTankPoursTheSameFlameForItsOilThoughTheLastTickFindsTooLittle() {
-        ComposedTower<ScorcherTower> tower = TowerFixtures.buffed(this.tower(), this.context, TowerModifiers.oilTank(1f));
+        ComposedTower<ScorcherTower> tower = TowerFixtures.buffed(this.tower(), this.context, TowerModifiers.tank(1f));
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         this.enemies(ahead);
         TowerStats stats = tower.parts().published().stats();
-        float ticksOfOil = ticks(stats, TowerStat.OIL_TANK, TowerStat.OIL_USE);
+        float ticksOfOil = ticks(stats, TowerStat.TANK, TowerStat.FLOW);
         assertThat(ticksOfOil).isNotEqualTo((float) streamTicks(tower));
 
         tickThrough(tower, 1, streamTicks(tower));
@@ -175,21 +203,21 @@ class ScorcherTowerTest {
         this.enemies(FakeEnemyMob.at(150, 112));
         int stream = streamTicks(tower);
         int refill = refillTicks(tower);
-        OilLevel atFirst = tower.kind().oil();
+        TankLevel atFirst = tower.kind().tank();
 
         tickThrough(tower, 1, stream / 2);
-        float midStream = tower.kind().oil().share();
+        float midStream = tower.kind().tank().share();
         tickThrough(tower, stream / 2 + 1, stream);
-        float justEnded = tower.kind().oil().share();
+        float justEnded = tower.kind().tank().share();
         tickThrough(tower, stream + 1, stream + refill / 2);
-        float midRefill = tower.kind().oil().share();
+        float midRefill = tower.kind().tank().share();
         tickThrough(tower, stream + refill / 2 + 1, stream + refill);
 
         assertThat(atFirst.isFull()).isTrue();
         assertThat(midStream).isCloseTo(1f - (float) (stream / 2) / stream, within(1e-3f));
         assertThat(justEnded).isZero();
         assertThat(midRefill).isCloseTo((float) (refill / 2) / refill, within(1e-3f));
-        assertThat(tower.kind().oil().isFull()).isTrue();
+        assertThat(tower.kind().tank().isFull()).isTrue();
     }
 
     @Test
@@ -299,7 +327,7 @@ class ScorcherTowerTest {
 
         assertThat(tower.kind().isStreaming()).isFalse();
         assertThat(ghost.appliedEffects()).isEmpty();
-        assertThat(tower.kind().oil().share()).isBetween(0.5f, 0.99f);
+        assertThat(tower.kind().tank().share()).isBetween(0.5f, 0.99f);
     }
 
     @Test
@@ -315,7 +343,7 @@ class ScorcherTowerTest {
 
         tower.doTick(pouring + 2);
         int beforeFull = poured(next, EffectKind.BURN).size();
-        boolean full = tower.kind().oil().isFull();
+        boolean full = tower.kind().tank().isFull();
         tickThrough(tower, pouring + 3, pouring + 2 + refillTicks(tower));
 
         assertThat(full).isFalse();
@@ -349,78 +377,10 @@ class ScorcherTowerTest {
     }
 
     @Test
-    void soulfirePoursSoulfireInPlaceOfBurn() {
-        ComposedTower<ScorcherTower> tower = this.tower(SOULFIRE);
-        FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
-        this.enemies(ahead);
-
-        tower.doTick(1);
-
-        assertThat(poured(ahead, EffectKind.SOULFIRE)).hasSize(1);
-        assertThat(poured(ahead, EffectKind.BURN)).isEmpty();
-    }
-
-    @Test
-    void thermalShockPoursMoreIntoAHeldEnemy() {
-        ComposedTower<ScorcherTower> tower = this.tower(THERMAL_SHOCK);
-        FakeEnemyMob held = FakeEnemyMob.at(150, 112);
-        held.applyEffect(Effect.freeze(100, DamageSink.none()));
-        FakeEnemyMob free = FakeEnemyMob.at(160, 114);
-        this.enemies(held, free);
-
-        tower.doTick(1);
-
-        assertThat(fuelPoured(free, EffectKind.BURN)).isCloseTo(perTick(tower), within(1f));
-        assertThat(fuelPoured(held, EffectKind.BURN)).isGreaterThan(fuelPoured(free, EffectKind.BURN) * 1.1f);
-    }
-
-    @Test
-    void meltdownAddsAShareOfTheFuelForEachPointOfArmorAndPlating() {
-        ComposedTower<ScorcherTower> tower = this.tower(MELTDOWN);
-        FakeEnemyMob light = FakeEnemyMob.at(150, 112);
-        FakeEnemyMob armored = FakeEnemyMob.at(160, 114);
-        FakeEnemyMob heavier = FakeEnemyMob.at(165, 110);
-        armored.reportArmorAndPlating(50f);
-        heavier.reportArmorAndPlating(100f);
-        this.enemies(light, armored, heavier);
-
-        tower.doTick(1);
-
-        float base = fuelPoured(light, EffectKind.BURN);
-        float firstFifty = fuelPoured(armored, EffectKind.BURN) - base;
-        assertThat(firstFifty).isPositive();
-        assertThat(fuelPoured(heavier, EffectKind.BURN) - base).isCloseTo(2 * firstFifty, within(2f));
-    }
-
-    @Test
-    void heatstrokeDazesAnEnemyWhoseBurnIsHotOnTheStreamsFirstTick() {
-        ComposedTower<ScorcherTower> tower = this.tower(HEATSTROKE);
-        FakeEnemyMob hot = FakeEnemyMob.at(150, 112);
-        hot.applyEffect(Effect.burn(Damage.magic(DamageUnits.ofPoints(2 * HeatstrokeMechanic.HOT_FUEL_POINTS)),
-                DamageSink.none()));
-        this.enemies(hot);
-
-        tower.doTick(1);
-
-        assertThat(hot.hasEffect(EffectKind.DAZED)).isTrue();
-    }
-
-    @Test
-    void aCoolBurnIsNotDazed() {
-        ComposedTower<ScorcherTower> tower = this.tower(HEATSTROKE);
-        FakeEnemyMob cool = FakeEnemyMob.at(150, 112);
-        this.enemies(cool);
-
-        tower.doTick(1);
-
-        assertThat(cool.hasEffect(EffectKind.DAZED)).isFalse();
-    }
-
-    @Test
     void itsSheetShowsItsFlameAndWhatAWholeStreamGivesAnEnemy() {
         ComposedTower<ScorcherTower> tower = this.tower();
         float flame = DamageUnits.inPoints(tower.parts().published().stats().damage());
-        float seconds = ticks(tower.parts().published().stats(), TowerStat.OIL_TANK, TowerStat.OIL_USE)
+        float seconds = ticks(tower.parts().published().stats(), TowerStat.TANK, TowerStat.FLOW)
                 / TickRate.TICKS_PER_SECOND;
 
         assertThat(rowValue(tower, TowerStatRow.FLAME)).isCloseTo(flame, within(1e-3f));
@@ -442,5 +402,197 @@ class ScorcherTowerTest {
         assertThat(tower.applies()).extracting(AppliedEffect::term).containsExactly(EffectKind.BURN, EffectKind.SINGED);
         assertThat(tower.applies().getFirst().sources()).hasSize(1);
         assertThat(tower.inspect().targeting()).isEqualTo("nearest");
+    }
+
+    static Stream<Arguments> fuelsAndTheirPools() {
+        return Stream.of(Arguments.of(Optional.empty(), Optional.of(EffectKind.BURN)),
+                Arguments.of(Optional.of(DAEMON), Optional.of(EffectKind.SOULFIRE)),
+                Arguments.of(Optional.of(DRAGON), Optional.of(EffectKind.BURN)),
+                Arguments.of(Optional.of(YETI), Optional.empty()));
+    }
+
+    @ParameterizedTest
+    @MethodSource("fuelsAndTheirPools")
+    void eachFuelPoursIntoItsOwnPoolOrNoneAtItsNodesFlowAndRefill(Optional<UpgradeNode> fuel,
+                                                                  Optional<EffectKind> pool) {
+        ComposedTower<ScorcherTower> tower = this.tower(fuel.map(node -> new UpgradeNode[]{FUEL, node})
+                .orElse(new UpgradeNode[]{FUEL}));
+        FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
+        this.enemies(ahead);
+        TowerStats stats = tower.parts().published().stats();
+        int stream = streamTicks(tower);
+        int refill = refillTicks(tower);
+
+        tickThrough(tower, 1, stream);
+        boolean streamingAtItsEnd = tower.kind().isStreaming();
+        tickThrough(tower, stream + 1, stream + refill);
+        boolean litBeforeFull = tower.kind().isStreaming();
+        tower.doTick(stream + refill + 1);
+
+        assertThat(stats.value(TowerStat.FLOW)).isEqualTo(ScorcherTower.BASE.value(TowerStat.FLOW) + NODE_FLOW);
+        assertThat(stats.value(TowerStat.REFILL)).isEqualTo(ScorcherTower.BASE.value(TowerStat.REFILL) + NODE_REFILL);
+        assertThat(streamingAtItsEnd).isFalse();
+        assertThat(litBeforeFull).isFalse();
+        assertThat(tower.kind().isStreaming()).isTrue();
+        for (EffectKind kind : List.of(EffectKind.BURN, EffectKind.SOULFIRE)) {
+            assertThat(poured(ahead, kind)).hasSize(pool.filter(kind::equals).map(_ -> stream + 1).orElse(0));
+        }
+    }
+
+    @Test
+    void aColdPulseDealsWhatTheStreamPouredInItsTimeAsMagicAndChillsBuildingNoPoolAndRevealingNobody() {
+        ComposedTower<ScorcherTower> tower = TowerFixtures.buffed(this.tower(YETI), this.context,
+                TowerModifiers.damage(20f));
+        FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
+        FakeEnemyMob ghost = FakeEnemyMob.ghostAt(160, 114);
+        this.enemies(ahead, ghost);
+        float flamePoints = DamageUnits.inPoints(tower.parts().published().stats().damage());
+
+        tickThrough(tower, 1, ScorcherFuel.PULSE_TICKS - 1);
+        boolean hitEarly = !ahead.hits().isEmpty();
+        tower.doTick(ScorcherFuel.PULSE_TICKS);
+
+        assertThat(hitEarly).isFalse();
+        for (FakeEnemyMob enemy : List.of(ahead, ghost)) {
+            assertThat(enemy.hits()).singleElement().satisfies(hit -> {
+                assertThat(hit.type()).isEqualTo(Damage.magic(1).type());
+                assertThat(DamageUnits.inPoints(hit.amount())).isCloseTo(flamePoints * ScorcherFuel.PULSE_SECONDS,
+                        within(0.05f));
+            });
+            assertThat(enemy.hasEffect(EffectKind.CHILL)).isTrue();
+            assertThat(enemy.appliedEffects()).extracting(Effect::kind)
+                    .doesNotContain(EffectKind.BURN, EffectKind.SOULFIRE, EffectKind.REVEALED);
+        }
+    }
+
+    static Stream<Arguments> poolFuels() {
+        return Stream.of(Arguments.of(Optional.<UpgradeNode>empty(), EffectKind.BURN),
+                Arguments.of(Optional.of(DAEMON), EffectKind.SOULFIRE));
+    }
+
+    @ParameterizedTest
+    @MethodSource("poolFuels")
+    void aPoolThatHoldsEnoughDazesOnceASecondAndOneBelowItDoesNot(Optional<UpgradeNode> fuel, EffectKind pool) {
+        ComposedTower<ScorcherTower> tower = this.tower(fuel.map(node -> new UpgradeNode[]{HOT_POOL, node})
+                .orElse(new UpgradeNode[]{HOT_POOL}));
+        FakeEnemyMob hot = FakeEnemyMob.at(150, 112);
+        FakeEnemyMob cool = FakeEnemyMob.at(160, 114);
+        hot.applyEffect(poolOf(pool, CaptiveFollowUp.HOT_POOL_POINTS));
+        cool.applyEffect(poolOf(pool, CaptiveFollowUp.HOT_POOL_POINTS / 2));
+        this.enemies(hot, cool);
+        int second = Math.round(TickRate.TICKS_PER_SECOND);
+
+        tickThrough(tower, 1, second + 1);
+
+        assertThat(poured(hot, EffectKind.DAZED)).hasSize(2);
+        assertThat(poured(cool, EffectKind.DAZED)).isEmpty();
+    }
+
+    private static Effect poolOf(EffectKind pool, float points) {
+        Damage fuel = Damage.magic(DamageUnits.ofPoints(points));
+        return pool == EffectKind.SOULFIRE ? Effect.soulfire(fuel, DamageSink.none()) : Effect.burn(fuel, DamageSink.none());
+    }
+
+    @Test
+    void armorAndPlatingFeedThePoolAShareForEachPoint() {
+        ComposedTower<ScorcherTower> tower = this.tower(MELT);
+        FakeEnemyMob light = FakeEnemyMob.at(150, 112);
+        FakeEnemyMob armored = FakeEnemyMob.at(160, 114);
+        armored.reportArmorAndPlating(50f);
+        this.enemies(light, armored);
+
+        tower.doTick(1);
+
+        assertThat(fuelPoured(armored, EffectKind.BURN)).isCloseTo(fuelPoured(light, EffectKind.BURN) * 1.5f, within(1f));
+    }
+
+    @Test
+    void coldSnapFreezesOnTheCountedPulseAndSharesTheCountWithAFrostGround() {
+        ComposedTower<ScorcherTower> tower = this.tower(YETI, SNAP);
+        FakeEnemyMob grounded = FakeEnemyMob.at(150, 112);
+        FakeEnemyMob fresh = FakeEnemyMob.at(160, 114);
+        ZonePulse ground = ZonePulse.of(0).withFreeze(EVERY_THIRD);
+        for (int i = 0; i < EVERY_THIRD.pulses() - 1; i++) {
+            ZoneEffects.touch(ZoneKind.FROST_GROUND, ground, ZoneOwner.nobody(), grounded);
+        }
+        this.enemies(grounded, fresh);
+
+        tickThrough(tower, 1, ScorcherFuel.PULSE_TICKS);
+        boolean grounderFrozen = grounded.hasEffect(EffectKind.FREEZE);
+        boolean freshFrozenAtFirst = fresh.hasEffect(EffectKind.FREEZE);
+        tickThrough(tower, ScorcherFuel.PULSE_TICKS + 1, EVERY_THIRD.pulses() * ScorcherFuel.PULSE_TICKS);
+
+        assertThat(grounderFrozen).isTrue();
+        assertThat(freshFrozenAtFirst).isFalse();
+        assertThat(fresh.hasEffect(EffectKind.FREEZE)).isTrue();
+    }
+
+    @Test
+    void aDeeperSingeLeavesItsStacksInsteadOfOne() {
+        ComposedTower<ScorcherTower> tower = this.tower(DEEP_SINGE);
+        tower.earnXp(60);
+        FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
+        this.enemies(ahead);
+
+        tickThrough(tower, 1, 3);
+
+        assertThat(ahead.effectStacks(EffectKind.SINGED)).isEqualTo(DEEP_STACKS);
+    }
+
+    /** A Dragon with a tank that outlasts every stretch. */
+    private ComposedTower<ScorcherTower> dragon() {
+        return TowerFixtures.buffed(this.tower(DRAGON), this.context, TowerModifiers.tank(1000f));
+    }
+
+    @Test
+    void aHeldEnemyIsFedWhileTheStretchReachesItAndNoLongerOncePastTheLongestStretch() {
+        ComposedTower<ScorcherTower> tower = this.dragon();
+        float range = tower.getRangeReal();
+        int stretch = PreyHold.stretching().ticks();
+        FakeEnemyMob prey = FakeEnemyMob.at(150, 112);
+        this.enemies(prey);
+        tickThrough(tower, 1, 2);
+        prey.moveTo(112 + range * (1 + PreyHold.REACH_TIMES) / 2, 112);
+
+        tickThrough(tower, 3, 2 + stretch);
+        int fedWhileHeld = poured(prey, EffectKind.BURN).size();
+        boolean streamingWhileHeld = tower.kind().isStreaming();
+        prey.moveTo(112 + range * PreyHold.REACH_TIMES + 10, 112);
+        tickThrough(tower, 3 + stretch, 4 + stretch);
+
+        assertThat(fedWhileHeld).isGreaterThan(2);
+        assertThat(streamingWhileHeld).isTrue();
+        assertThat(poured(prey, EffectKind.BURN)).hasSize(fedWhileHeld);
+        assertThat(tower.kind().isStreaming()).isFalse();
+    }
+
+    static Stream<Arguments> waysToLoseThePrey() {
+        return Stream.of(Arguments.of("dies", (Consumer<FakeEnemyMob>) FakeEnemyMob::invalidate),
+                Arguments.of("hides", (Consumer<FakeEnemyMob>) FakeEnemyMob::hide));
+    }
+
+    @ParameterizedTest(name = "when its prey {0}")
+    @MethodSource("waysToLoseThePrey")
+    void theStretchedBreathSnapsBackAndTurnsToAnEnemyInReach(String way, Consumer<FakeEnemyMob> lose) {
+        ComposedTower<ScorcherTower> tower = this.dragon();
+        float range = tower.getRangeReal();
+        int stretch = PreyHold.stretching().ticks();
+        FakeEnemyMob prey = FakeEnemyMob.at(150, 112);
+        FakeEnemyMob below = FakeEnemyMob.at(112, 112 + range * 0.8);
+        this.enemies(prey, below);
+        tickThrough(tower, 1, 2);
+        prey.moveTo(112 + range * (1 + PreyHold.REACH_TIMES) / 2, 112);
+        tickThrough(tower, 3, 2 + stretch);
+        float stretched = tower.kind().streamReach();
+        int fedBefore = poured(prey, EffectKind.BURN).size();
+
+        lose.accept(prey);
+        tickThrough(tower, 3 + stretch, 2 + 2 * stretch);
+
+        assertThat(stretched).isGreaterThan(range);
+        assertThat(tower.kind().streamReach()).isEqualTo(range);
+        assertThat(tower.kind().isStreaming()).isTrue();
+        assertThat(poured(prey, EffectKind.BURN)).hasSize(fedBefore);
+        assertThat(poured(below, EffectKind.BURN)).isNotEmpty();
     }
 }
