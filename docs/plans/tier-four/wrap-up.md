@@ -90,6 +90,58 @@ The orchestrator starts **one** Fable subagent with this brief and nothing else,
 >
 > Do not judge balance or how good the art is: both come later. Do not fix anything. Say what you did not check.
 
+## Carried from the build
+
+What Phases 1 and 2 left for this file's packages, written down by the orchestrator on 2026-12-18. Each is a fact of
+the code as built, not a decision; a rule of play among them goes to the owner before it changes.
+
+**For W1 (buy popup)**
+- No Mortar or Burst mechanic's `applies()` lists Heavy or Splash: W1 chooses whether the "Free" row reads the terms
+  the free nodes' texts name or `applies()`.
+- A free tier node is named after its tier: its hover title reads "Tier IV" and so on, and the plan's names (Longer
+  Afterglow, Deep Singe, Slow Fade, Double Crack, the Alarm) appear nowhere but in a mechanic's own words.
+
+**For W2 (docs)**
+- `docs/features/FEATURE-tier-four.md` and one shipped doc still name Hard Casings. `docs/CONTENT.md` and
+  `docs/GAMEPLAY.md` still describe the old Scorcher (oil, Heatstroke) and the old Sniper nodes.
+- The Mortar's Cryo text says "from any ground", though the Yeti's cold pulses count toward the freeze too.
+- Balance tooling, not docs, but stale all the same: `.claude/skills/jtd-tower-retune/baseline/towers.tsv` and
+  `tower-prices.tsv` hold node ids that are gone (`burden`, `gravity`, `umbra` and others).
+
+**For W3 (the live pass)**
+- A cluster switch that only carries follow-ups runs without a confirmation: check the dialog.
+- The dev panel's "Fill bars" button and `PreviewBoard bars` were never exercised live.
+- The rune sign over an enemy sits where the Silence mark does, far above the enemy, and is small at 1x.
+- Bloodstone flies crows; a Moonstone missile's Shatter throws Frost-blue shards, not pearl ones.
+- The Mortar's aftershock is drawn at half radii but hurts the full area.
+- A Doom's part of the health bar, and its skull, can overstate on an enemy held above a floor (a boss at a phase
+  lock): nothing exposes that floor, and the enemy's interface was not widened for it.
+- The Dragon's bare tank is short for the whole stretch (it runs dry about 2 s in); the full reach shows with a
+  bigger tank.
+
+**For W4 (the final review) and the maintainer**
+- Readings the builders made and the orchestrator accepted without asking, each following the plan's words: the
+  Dragon's stretch starts over when its prey walks back into reach, and holds its prey while another enemy stands in
+  reach; Ages is Tenacity -15 points, exactly 15% only on an enemy with no Tenacity; a rune's strike lands on the tick
+  after the Toll that completes its step; the rune's Shadow hit arms as a field hit; Contagion's "no hex" is no hex
+  of any kind from any Hexer.
+- R22's rule holds for every count: a Tenacity rise partway no longer shortens a fade, and Ages' longer fade step
+  stays on a count after Ages ends.
+- Cold Snap's step equals Cryo's on the count they share: if either changes, the shared count reads two ways.
+- A Fire for Effect shell can be a Nuke; an aftershock reports no procs; nothing ties down that a Doom's payout
+  cannot be dodged (the Burst's attack is not aimed today).
+- `ScorcherFuel.describe()` is a switch over fuels; `ScorcherTower.tank()` and the Obelisk's `castsShadow()` build
+  their spec on every frame call.
+- `BenchBuildsTest` and `RandomPlayInvariantTest` sit near their 5 s limit on a loaded machine (one time-limit
+  failure in Phase 2, green on the rerun).
+- The dead-code sweep has leftovers no package claimed (`tally`, `extraPoints`, `withFreeze`, `withSlow`).
+- The lit enemy's picture is now placed through a box round what it paints; nobody measured what that saves.
+
+**For the balance iteration**
+- `BenchBuilds` now takes a cluster's follow-up with the one member it sits behind, so build labels changed: stored
+  runs keyed by label from before 2026-12-18 do not line up.
+- The Yeti's Breath has knobs of its own (`V-SC-YETI-*`), starting on Oil's numbers.
+
 ## What the balance iteration needs
 
 This feature leaves the game unbalanced on purpose. The next iteration needs, in this order:

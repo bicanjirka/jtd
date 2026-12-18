@@ -148,6 +148,13 @@ Short records. Each says what it replaces. Only R4 and R1 change a record in `do
 | R17 | **Grudge counts every hit of its Sniper on an Elite, Champion or Boss**, a ricochet's hop too. | No exception to explain. | - |
 | R18 | **Frost hurts a frozen enemy more wherever it comes from**: the share of a frost pulse a Coated shell carries takes the frozen bonus (`V-MO-CRYO-FROZEN`) as the ground's own pulse does. It still counts nothing toward the freeze. | Owner, 2026-12-18. One rule for the player. | The plan was silent. |
 | R19 | **Splash is one term and one rule for the Burst and the Mortar**: a shot that lands hits everyone in its core in full and everyone out to its edge for a share. The term's text speaks of a shot, not a stone; the Mortar's shell texts name it, and its buy popup lists Splash beside Heavy. The Burst's Tier 0 node keeps the name. Built in `MO1`. | Owner, 2026-12-18. The two towers land by the same rule (`BurstBlasts`, `MortarImpact`); one word for it, as with Shatter (R13). | Splash as the Burst's word alone (built in T3). |
+| R20 | **Soul Harvest doubles everything that earns Souls**: with it a Soul comes for half the damage, whether a stone or a Soulbrand burst dealt it. One rate for the whole tower. | Owner, 2026-12-18. One rate for the player to keep in mind. | Souls flying home at the plain rate, so that Soul Harvest doubles the stones alone, as its text said before. |
+| R21 | **A Flare's called shells leave one after another, at a Barrage's gap, and wait for nothing**: they fly while a volley is still leaving the barrel, and the reload under way goes on. A call is pure extra. | Owner, 2026-12-18. It reads as a called barrage and each blast is seen on its own. | All three at once; a call that waits for the volley's last shell. |
+| R22 | **The slow fade wins**: once a stone with Slow Fade has given an enemy Toll, that enemy's Toll fades at Slow Fade's step, whatever adds Toll afterwards (a stone without it, a Prism). It goes back to the plain step only once the Toll is gone. Built in `OB1`. | Owner, 2026-12-18. The player's own towers never make Toll fade faster. | The last Toll taken sets the step (built in OB1's first half). |
+| R23 | **The Yeti's Breath starts on Oil's numbers and has knobs of its own**: its node holds its own Flame, flow and refill, as the Daemon's and the Dragon's do (`V-SC-YETI-*`), so the balance iteration can move them apart from Oil's. **A cold pulse lands after its half second of stream** and deals what was poured in it; the tick the tank runs dry gives a last one, and a stream that stops early loses what it poured since the last pulse. **The cluster of Torment, Terror and Cold Snap is named Captive's Power.** | Owner, 2026-12-18. | The Yeti on Oil's numbers with no knobs of its own; a pulse at the start of each half second; other names. |
+| R24 | **The Hexer's two new clusters are named Hex's End** (Reckoning / Blight Cloud) **and Hex's Grip** (Choking Hexes / Hex of Backlash). **Under Backlash regeneration strikes even at full health**, where it would have restored nothing. **A Doom's payout is true damage** (the owner's name): damage that no reduction changes again, a measure of damage beside reduced and lethal and not a damage type, so a shield and the counts by type treat it as its type. The Effigy uses it too. | Owner, 2026-12-18 (names, Backlash); the orchestrator (exact damage: the plan's rule had no path in the code). | Regeneration striking only for what it would have restored; a payout scaled up inside the Burst by the target's reductions. |
+| R25 | **A rune's shadow reaches everywhere within the Sundial's reach**, not only where the shadow lies. **A Knell strikes an enemy once for each rune**, however many knelling stones' fields hold it. **The Alarm sounds while any enemy, hidden ones too, is past the finish line or within 4 cells of its exit**, whichever is further out. | Owner, 2026-12-18: a fixed 8 cells makes no sense on some levels; one rule for a rune, counted or knelled. | A rune striking outside the field only under the shadow itself; each knelling stone striking; an Alarm at a fixed 8 cells; an Alarm deaf to hidden enemies. |
+| R26 | **The Grudge raises every shot of its Sniper, and the first crit of a shot it aimed, at any enemy, spends it**; a hop adds a stack on a high rank (R17) and never spends. **A hop of a Hollow Point round Bleeds its enemy too.** **A dodged shot does not hop.** **The Beacon in its own light counts for Kinship and may be Mentor's apprentice.** | Owner, 2026-12-18: a crit on anyone spends the Grudge; the orchestrator's catch, accepted: a hop's crit on a bystander would throw away what was built for the prey. | A Grudge only against high ranks that waits for the next one; a hop that carries the stats and no Bleed; a missed shot that flies on; a Beacon left out of its own Kinship or Mentor. |
 
 ## Rules for every builder
 
@@ -229,6 +236,30 @@ verdict if run; the picture's path; the values whose "Where" you filled; anythin
 - **Progress:** a short line to the owner at least every 15 minutes, with the health of every running builder.
 - **Stop and ask the owner** when a builder's question is about a rule of play, a name or a value; when a phase cannot
   go green without changing the design; when the paint budget cannot be met by a simpler look.
+
+## Where the build stands
+
+Written by the orchestrator on 2026-12-18 in the evening, for the session that takes over. Git shows the commits;
+this says what is owed. W2 removes this section when the plan moves to `shipped/`.
+
+- **Phase 1** is built, accepted by the owner and one commit ("Build the shared parts of Tier IV").
+- **Phase 2** is built and accepted by the owner (2026-12-18), one commit per tower at the owner's wish. `mvn verify`
+  is green on its tip (2716 tests) and the save format is 21. Decisions R18 to R26 came out of it.
+- **Owed from Phase 2: the performance verdict.** All that day the laptop ran at about a third of its speed (Windows was
+  set right; the processor would not go past its base speed), so `td.PerformanceHarness` gave no verdict. The owner
+  restarted it afterwards. First job of the next session, before any builder runs: the harness, pinned, on `main`'s
+  tip, in a worktree that holds a copy of the main checkout's `perf/machine-speed.txt`: the default loadout with
+  `--draws`, then `beacons`, `hexes`, `zones`, `nukes`, `few-mortars` and `only=` OBELISK, SCORCHER, AERIE, SNIPER,
+  BURST, MORTAR. What is over budget gets a fix in a commit of its own, or goes to the owner if only a design change
+  can meet it.
+- What is known of speed, from runs at the slow speed that compare only with each other (p99, default loadout): before
+  Phase 1 tick 1.81 ms, frame build 1.90 ms, 644 KB, paint 19.9 ms at 1x and 43.5 ms at 2x; after Phase 1 tick 2.03 to
+  2.12 ms and paint 48.3 to 48.7 ms at 2x. The cause was the drawing of lit enemies (`LitEnemyDraw`), since every
+  Beacon's free Lantern lights them; Phase 2 made that drawing cheaper and nobody has measured it since.
+- **Next is Phase 3:** SN2, OB2, BU2, AE2, SC2. SC2 needs the shared ice ledger (`td.tower.IceLedger`,
+  `td.tower.ShatterBurst`) and SC1, both on `main`. Free-node glyph rows still owed: `burst.tier.4` (BU2) and the
+  Sniper's Tier IV free node (SN2).
+- **Then Phase 4.** `tier-four/wrap-up.md` § "Carried from the build" holds what Phases 1 and 2 left for it.
 
 ## Done
 
