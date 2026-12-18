@@ -11,6 +11,7 @@ import td.tower.proc.HitBonus;
 import td.tower.proc.HitScaling;
 import td.tower.proc.Proc;
 import td.tower.proc.ProcPayload;
+import td.tower.targeting.ExecuteThreshold;
 import td.tower.targeting.TargetPriority;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeCluster;
@@ -27,6 +28,17 @@ public final class SniperUpgrades {
 
     /** The shot every Fourth Shot node primes. */
     private static final int FOURTH = 4;
+    /** How far a ricochet hops, in cells. */
+    private static final float HOP_REACH_CELLS = 3f;
+    /** What a hop deals, a share of the shot or hop before it. */
+    private static final float HOP_SHARE = 0.75f;
+    /** The most hops a chain of crits makes. */
+    private static final int MOST_CRIT_HOPS = 3;
+    /** Hollow Point's Bleed, a share of what its hit dealt, for each cell walked. */
+    private static final float BLEED_SHARE_PER_CELL = 0.10f;
+    /** Grudge a hit that does not crit adds, as a share of the damage. */
+    private static final float GRUDGE_STEP = 0.20f;
+    private static final float GRUDGE_MOST = 1.00f;
 
     /** Reads the same whichever node grants it. */
     private static final ProcPayload GRANTS_FRENZY = new ProcPayload.GrantStatus(TowerStatus.nextShots(TowerTerm.FRENZY, 3,
@@ -53,8 +65,8 @@ public final class SniperUpgrades {
             .withModifiers(TowerModifiers.critMultiplier(1.0f))
             .inTier(1);
 
-    private static final UpgradeNode HEMORRHAGE = UpgradeNode.of("sniper.hemorrhage", "Hemorrhage", 5);
-    private static final UpgradeNode RICOCHET = UpgradeNode.of("sniper.ricochet", "Ricochet", 5);
+    private static final UpgradeNode RICOCHET_ALWAYS = UpgradeNode.of("sniper.ricochet_always", "Ricochet: Always", 10);
+    private static final UpgradeNode RICOCHET_ON_CRIT = UpgradeNode.of("sniper.ricochet_on_crit", "Ricochet: On Crit", 10);
     private static final UpgradeNode EXPOSING_CRITS = UpgradeNode.of("sniper.exposing_crits", "Exposing Crits", 5)
             .inTier(2);
     private static final UpgradeNode SILVER_ROUND = UpgradeNode.of("sniper.silver_round", "Silver Round", 25)
@@ -71,25 +83,21 @@ public final class SniperUpgrades {
             .withModifiers(TowerModifiers.damage(12f))
             .inTier(2);
 
-    private static final UpgradeNode EXECUTIONER = UpgradeNode.of("sniper.executioner", "Executioner", 20)
-            .withTargeting(TargetPriority.EXECUTABLE_FIRST)
-            .inTier(3);
-    private static final UpgradeNode HEADHUNTER = UpgradeNode.of("sniper.headhunter", "Headhunter", 20)
-            .withTargeting(TargetPriority.HUNTED_FIRST)
-            .inTier(3);
-    private static final UpgradeNode HEAVY_ROUNDS = UpgradeNode.of("sniper.heavy_rounds", "Heavy Rounds", 45)
+    private static final UpgradeNode HEAVY_ROUNDS = UpgradeNode.of("sniper.heavy_rounds", "Heavy Rounds", 40)
             .withModifiers(TowerModifiers.damage(14f))
-            .after(HEADHUNTER)
-            .inTier(3);
-    private static final UpgradeNode UNBROKEN_AIM = UpgradeNode.of("sniper.unbroken_aim", "Unbroken Aim", 35)
-            .withModifiers(TowerModifiers.aimStacks(5))
-            .after(DEEP_BREATH)
             .inTier(3);
     private static final UpgradeNode KILLING_SPREE = UpgradeNode.of("sniper.killing_spree", "Killing Spree", 40)
             .withProc(Proc.onKill(GRANTS_FRENZY))
-            .after(EXECUTIONER)
-            .withOwnArt()
             .inTier(3);
+
+    private static final UpgradeNode HEADHUNTER = UpgradeNode.of("sniper.headhunter", "Headhunter", 20)
+            .withTargeting(TargetPriority.HUNTED_FIRST)
+            .after(HEAVY_ROUNDS)
+            .inTier(4);
+    private static final UpgradeNode EXECUTIONER = UpgradeNode.of("sniper.executioner", "Executioner", 20)
+            .withTargeting(TargetPriority.EXECUTABLE_FIRST)
+            .after(KILLING_SPREE)
+            .inTier(4);
 
     public static final UpgradeTree TREE = UpgradeTree.of(
             List.of(UpgradeTier.open()
@@ -100,21 +108,25 @@ public final class SniperUpgrades {
                             Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.SUNDERED, 1))),
                     UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.15f)),
                     UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP)),
-            List.of(RIFLING, HEMORRHAGE, RICOCHET,
+            List.of(RIFLING, RICOCHET_ALWAYS, RICOCHET_ON_CRIT,
                     FOURTH_SHOT, DEEP_BREATH, KEEN_EYE, DEADEYE,
                     EXPOSING_CRITS, SILVER_ROUND, HOLLOW_POINT, HARD_ROUNDS,
-                    HEAVY_ROUNDS, EXECUTIONER, HEADHUNTER, UNBROKEN_AIM, KILLING_SPREE),
-            List.of(UpgradeCluster.of("Aim", DEEP_BREATH, KEEN_EYE),
-                    UpgradeCluster.of("On crit", HEMORRHAGE, RICOCHET),
+                    HEAVY_ROUNDS, KILLING_SPREE,
+                    HEADHUNTER, EXECUTIONER),
+            List.of(UpgradeCluster.of("Ricochet", RICOCHET_ALWAYS, RICOCHET_ON_CRIT),
+                    UpgradeCluster.of("Aim", DEEP_BREATH, KEEN_EYE),
                     UpgradeCluster.of("Ammo", SILVER_ROUND, HOLLOW_POINT),
+                    UpgradeCluster.of("Rounds", HEAVY_ROUNDS, KILLING_SPREE),
                     UpgradeCluster.of("Finisher", HEADHUNTER, EXECUTIONER)));
 
     public static final MechanicCatalogue<SniperMechanic> MECHANICS = MechanicCatalogue.of(
-            entry(HEMORRHAGE.id(), HemorrhageMechanic::new),
-            entry(RICOCHET.id(), RicochetMechanic::new),
+            entry(RICOCHET_ALWAYS.id(), () -> new RicochetMechanic(Ricochet.always(HOP_REACH_CELLS, HOP_SHARE))),
+            entry(RICOCHET_ON_CRIT.id(), () -> new RicochetMechanic(
+                    Ricochet.onCrit(HOP_REACH_CELLS, HOP_SHARE, MOST_CRIT_HOPS))),
+            entry(HOLLOW_POINT.id(), () -> new HollowPointMechanic(BLEED_SHARE_PER_CELL)),
             entry(EXPOSING_CRITS.id(), ExposingMechanic::new),
-            entry(EXECUTIONER.id(), ExecutionerMechanic::new),
-            entry(HEADHUNTER.id(), HeadhunterMechanic::new));
+            entry(EXECUTIONER.id(), () -> new ExecutionerMechanic(ExecuteThreshold.EXECUTIONER)),
+            entry(HEADHUNTER.id(), () -> new HeadhunterMechanic(GRUDGE_STEP, GRUDGE_MOST)));
 
     private SniperUpgrades() {
     }

@@ -91,7 +91,8 @@ final class SniperFlights {
         if (hit.dodged()) {
             return this.traceOf(bullet, false);
         }
-        boolean critical = this.settle(new ShotResult(target, hit.critical(), target.isDead()),
+        ShotResult landed = ShotResult.of(target, hit.critical(), target.isDead(), bullet.shot().rounds());
+        boolean critical = this.settle(chain.isHopping() ? landed.asHop() : landed,
                 new Actions(bullet, hit, chain.landedOn(target)), this.mechanics.all());
         return this.traceOf(bullet, critical);
     }
@@ -194,18 +195,18 @@ final class SniperFlights {
         }
 
         @Override
-        public void ricochet(EnemyMob from, float reachCells, int maxHops) {
-            float reach = reachCells * SniperFlights.this.site.cellPixels();
+        public void ricochet(EnemyMob from, Ricochet ricochet) {
+            float reach = ricochet.reachCells() * SniperFlights.this.site.cellPixels();
             List<EnemyMob> others = this.chain.hopTargets(InRangeTargetQuery.visible(from.position(), reach)
-                    .matching(SniperFlights.this.enemies), maxHops);
+                    .matching(SniperFlights.this.enemies), ricochet.mostHops());
             if (others.isEmpty()) {
                 return;
             }
             EnemyMob next = others.get(SniperFlights.this.random.nextIndex(others.size()));
-            SniperShot hop = this.chain.shapedFor(next, SniperFlights.this.mechanics.all()).asRounds(List.of());
+            ShotChain hopped = this.chain.hoppedOn(ricochet.share());
+            SniperShot hop = hopped.shapedFor(next, SniperFlights.this.mechanics.all());
             SniperFlights.this.inFlight.hops.add(new Hopping(new Hop(from.position(), new Bullet(hop,
-                    this.landed.stats(), next, SniperFlights.this.flightFrom(from.getX(), from.getY(), next)),
-                    this.chain.unshaped().rounds()), this.chain));
+                    this.landed.stats(), next, SniperFlights.this.flightFrom(from.getX(), from.getY(), next))), hopped));
         }
     }
 

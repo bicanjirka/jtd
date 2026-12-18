@@ -29,13 +29,13 @@ class HuntedFirstSelectorTest {
     }
 
     @Test
-    void aBossIsNotHuntedFirst() {
-        EnemyMob boss = FakeEnemyMob.at(0, 0).ranked(Rank.BOSS).withProgression(900);
-        EnemyMob elite = FakeEnemyMob.at(0, 0).ranked(Rank.ELITE).withProgression(100);
-        EnemyMob grunt = FakeEnemyMob.at(0, 0).withProgression(100);
+    void aBossIsHuntedFirstAsAnEliteIs() {
+        EnemyMob boss = FakeEnemyMob.at(0, 0).ranked(Rank.BOSS).withProgression(100);
+        EnemyMob elite = FakeEnemyMob.at(0, 0).ranked(Rank.ELITE).withProgression(900);
+        EnemyMob grunt = FakeEnemyMob.at(0, 0).withProgression(900);
 
-        assertThat(new HuntedFirstSelector().selectFrom(List.of(boss, elite))).contains(elite);
         assertThat(new HuntedFirstSelector().selectFrom(List.of(grunt, boss))).contains(boss);
+        assertThat(new HuntedFirstSelector().selectFrom(List.of(boss, elite))).contains(elite);
     }
 
     @Test

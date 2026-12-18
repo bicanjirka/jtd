@@ -21,10 +21,10 @@ interface ShotActions {
     void expose(EnemyMob target, int ticks);
 
     /**
-     * Sends the shot that just landed on from {@code from} to another enemy within {@code reachCells} of it, picked at
-     * random, if there is one its shot has not struck yet and it has hopped fewer than {@code maxHops} times. The hop
-     * is a shot of its own, with the stats the shot was fired with: shaped for the enemy it flies to, and settled and
-     * reported when it lands.
+     * Sends the leg that just landed on from {@code from} to another enemy as {@code ricochet} allows, picked at random,
+     * if there is one its shot has not struck yet and it has hopped fewer times than the most. The hop is a shot of its
+     * own, with the stats the shot was fired with, for the ricochet's share of the leg before it: shaped for the enemy
+     * it flies to, and settled and reported when it lands.
      */
-    void ricochet(EnemyMob from, float reachCells, int maxHops);
+    void ricochet(EnemyMob from, Ricochet ricochet);
 }

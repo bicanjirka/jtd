@@ -11,6 +11,7 @@ final class RecordingShotActions implements ShotActions {
     final List<EnemyMob> executed = new ArrayList<>();
     final List<EnemyMob> ricochets = new ArrayList<>();
     final List<EnemyMob> bled = new ArrayList<>();
+    final List<Float> bleedShares = new ArrayList<>();
     final List<EnemyMob> exposed = new ArrayList<>();
     boolean executionKills = true;
 
@@ -23,6 +24,7 @@ final class RecordingShotActions implements ShotActions {
     @Override
     public void bleed(EnemyMob target, float sharePerCell, int ticks) {
         this.bled.add(target);
+        this.bleedShares.add(sharePerCell);
     }
 
     @Override
@@ -31,7 +33,7 @@ final class RecordingShotActions implements ShotActions {
     }
 
     @Override
-    public void ricochet(EnemyMob from, float reachCells, int maxHops) {
+    public void ricochet(EnemyMob from, Ricochet ricochet) {
         this.ricochets.add(from);
     }
 }

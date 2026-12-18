@@ -22,6 +22,8 @@ public enum TowerTerm implements Term {
     FOURTH_SHOT("Fourth Shot", Side.BUFF, "a shot that is sure to crit"),
     SILVER_ROUND("Silver Round", Side.BUFF, "a shot of magic damage that ignores some magic resist"),
     HOLLOW_POINT("Hollow Point", Side.BUFF, "a shot that hits harder"),
+    GRUDGE("Grudge", Side.BUFF, "more damage against Elites, Champions and Bosses: each hit on one that does not crit "
+            + "adds to it, whichever it hits, and a crit on one spends it all; it lasts until the wave ends"),
     SPLASH("Splash", Side.BUFF, "where a shot lands it bursts: every enemy within the blast's edge takes a share of its hit, every enemy within its radius all of it"),
     HEAVY_SHELL("Heavy", Side.BUFF, "a shell that hits harder than a Normal one and flies slower"),
     NUKE_SHELL("Nuke", Side.BUFF, "two {} shells fused: a harder hit in a wider {} that leaves fallout applying {} and {}, and a flash that gives every enemy on the board {}", HEAVY_SHELL, SPLASH, EffectKind.DEAD_ZONE, EffectKind.SICKENED, EffectKind.IRRADIATED),

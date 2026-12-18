@@ -146,7 +146,7 @@ final class SniperEffectFrameBuilder {
      * shot it hopped from; a ricochet follows a crit, so a plain shot hops as one.
      */
     private void hop(Hop hop, float flown) {
-        this.frame.add(new BulletDraw(roundOf(hop.rounds(), true), (float) hop.from().x(), (float) hop.from().y(),
+        this.frame.add(new BulletDraw(roundOf(hop.bullet().shot().rounds(), true), (float) hop.from().x(), (float) hop.from().y(),
                 (float) hop.bullet().target().getX(), (float) hop.bullet().target().getY(), HOP_BOW, flown, 1f,
                 this.scale, this.frame.tickSeconds()));
     }

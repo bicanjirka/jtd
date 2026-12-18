@@ -18,14 +18,13 @@ import static td.ui.upgrade.UpgradeTreePlan.tier;
 final class UpgradeTreePlans {
 
     private static final UpgradeTreePlan SNIPER = UpgradeTreePlan.of(
-            tier(row(node("tier.0", 0f), cluster("On crit", 1.3f), node("sniper.rifling", 3.4f))),
+            tier(row(node("tier.0", 0f), cluster("Ricochet", 1.3f), node("sniper.rifling", 3.4f))),
             tier(row(node("tier.1", 0f), node("sniper.fourth_shot", 1.8f), node("sniper.deadeye", 2.9f),
                     cluster("Aim", 3.9f))),
             tier(row(node("tier.2", 0f), cluster("Ammo", 1.3f), node("sniper.exposing_crits", 4f),
                     node("sniper.hard_rounds", 5.2f))),
-            tier(row(node("tier.3", 0f), node("sniper.heavy_rounds", 1.3f), cluster("Finisher", 2.4f),
-                    node("sniper.killing_spree", 4.5f), node("sniper.unbroken_aim", 5.6f))),
-            tier(row()));
+            tier(row(node("tier.3", 0f), cluster("Rounds", 1.3f))),
+            tier(row(node("tier.4", 0f), cluster("Finisher", 1.3f))));
 
     private static final UpgradeTreePlan BURST = UpgradeTreePlan.of(
             tier(row(node("tier.0", 0f), node("base.range", 1.3f), node("burst.flint_stones", 2.7f))),

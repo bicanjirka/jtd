@@ -10,7 +10,7 @@ import td.enemy.Rank;
 public record ExecuteThreshold(float below, Rank sparedFrom) {
 
     /** The Executioner's line. */
-    public static final ExecuteThreshold EXECUTIONER = new ExecuteThreshold(0.15f, Rank.ELITE);
+    public static final ExecuteThreshold EXECUTIONER = new ExecuteThreshold(0.10f, Rank.CHAMPION);
 
     /** Whether {@code enemy} is under the line now. */
     public boolean executes(EnemyMob enemy) {

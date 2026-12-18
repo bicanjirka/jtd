@@ -6,7 +6,6 @@ import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.tower.mortar.ShellKind;
 import td.tower.mortar.ShrapnelMechanic;
-import td.tower.sniper.HemorrhageMechanic;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
@@ -29,17 +28,6 @@ class ShareOfHitWordsTest {
 
     private final GameWorld world = WorldFixtures.newWorld();
     private final UpgradeNode node = UpgradeNode.of("words", "Words", 10);
-
-    @Test
-    void aCritsBleedFigureFollowsTheTowersDamageAndItsCritMultiplier() {
-        ComposedTower<FakeTower> tower = this.towerWith(HemorrhageMechanic::new);
-        float before = this.figures(tower).getFirst();
-        float multiplier = tower.parts().published().stats().attack().critMultiplier();
-
-        TowerFixtures.buffed(tower, this.world, TowerModifiers.damageTimes(2f).plus(TowerModifiers.critMultiplier(1f)));
-
-        assertThat(this.figures(tower).getFirst()).isCloseTo(before * 2f * (multiplier + 1f) / multiplier, within(0.05f));
-    }
 
     @Test
     void aHeavysBleedFigureFollowsTheTowersDamageAtFullDamageAndAtTheEdge() {

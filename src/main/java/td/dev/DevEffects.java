@@ -167,7 +167,7 @@ public final class DevEffects {
                     TowerModifiers.damagePercent(in.value(1) / 100f)));
             case JAMMED -> new Builds<>(List.of(SECONDS, ATTACK_SPEED_LOST, RANGE_LOST), in -> new TowerGrant.Jam(in.ticks(0),
                     new DisruptionAura(JAM_REACH_CELLS, in.value(1) / 100f, in.value(2))));
-            case STEADY_AIM, NEST -> new Refuses<>(KEPT_BY_THE_TOWER);
+            case STEADY_AIM, NEST, GRUDGE -> new Refuses<>(KEPT_BY_THE_TOWER);
             case FLAME, OIL, CORE, DAEMONS_BLOOD, DRAGONS_BREATH, YETIS_BREATH, TORMENT, TERROR, COLD_SNAP,
                  HEAVY_SHELL, NUKE_SHELL, PAYLOAD, NAPALM_SHELL, TAR_SHELL, CRYO_SHELL, FLARE, MAGAZINE, BARRAGE, CARPET_BOMBING,
                  FROST_MISSILE, RUBY, SHADE, MOONSTONE, RELEASE, ALARM, ICE_WAKE,

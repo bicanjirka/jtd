@@ -24,13 +24,13 @@ more); a cluster's members share one price; the later price run (`TowerPriceWrit
 
 | Name | What | Start | Source | Where |
 |---|---|---|---|---|
-| V-SN-HOP-REACH | how far a ricochet hops | 3 cells | T | |
-| V-SN-HOP-SHARE | a hop's damage, of the hit before | 75% | D; M (Always holds 1.4 / 3.8 / 6.4 of a column at Tiers 0 / II / III) | |
-| V-SN-HOP-MOST | most hops of a crit chain | 3 | D; M (uncapped held twice what Always did) | |
-| V-SN-BLEED | Hollow Point's Bleed, of the damage dealt, per cell walked | 10% | T; M (evens it with Silver Round, 24.8 against 24.6) | |
-| V-SN-GRUDGE-STEP | Grudge added by a hit that does not crit | +20% damage | D; M (lone Sniper on an Elite Knight 0 to 12) | |
-| V-SN-GRUDGE-MOST | most Grudge | +100% | D | |
-| V-SN-EXECUTE | health line of an execution, ranks up to Elite | 10% | D (15% and below Elite today) | |
+| V-SN-HOP-REACH | how far a ricochet hops | 3 cells | T | `td.tower.sniper.SniperUpgrades.HOP_REACH_CELLS` |
+| V-SN-HOP-SHARE | a hop's damage, of the hit before | 75% | D; M (Always holds 1.4 / 3.8 / 6.4 of a column at Tiers 0 / II / III) | `td.tower.sniper.SniperUpgrades.HOP_SHARE` |
+| V-SN-HOP-MOST | most hops of a crit chain | 3 | D; M (uncapped held twice what Always did) | `td.tower.sniper.SniperUpgrades.MOST_CRIT_HOPS` |
+| V-SN-BLEED | Hollow Point's Bleed, of the damage dealt, per cell walked | 10% | T; M (evens it with Silver Round, 24.8 against 24.6) | `td.tower.sniper.SniperUpgrades.BLEED_SHARE_PER_CELL` |
+| V-SN-GRUDGE-STEP | Grudge added by a hit that does not crit | +20% damage | D; M (lone Sniper on an Elite Knight 0 to 12) | `td.tower.sniper.SniperUpgrades.GRUDGE_STEP` |
+| V-SN-GRUDGE-MOST | most Grudge | +100% | D | `td.tower.sniper.SniperUpgrades.GRUDGE_MOST` |
+| V-SN-EXECUTE | health line of an execution, ranks up to Elite | 10% | D (15% and below Elite today) | `td.tower.targeting.ExecuteThreshold.EXECUTIONER` |
 | V-SN-HIT-UNITS | bar units a landed hit earns | 0.2 | P: makes the design's 10 and 25 hits on the 5-unit bar | |
 | V-SN-SNAP-COST | Snap Shot's cost | 2 units (10 hits) | D | |
 | V-SN-LONG-COST | Long Shot's cost | 5 units (25 hits) | D | |

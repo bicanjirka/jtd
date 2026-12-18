@@ -3,19 +3,35 @@ package td.tower.sniper;
 import td.enemy.EnemyMob;
 import td.term.TermNumbers;
 import td.term.TermText;
-import td.tower.TowerStat;
+import td.tower.TowerBuffState;
+import td.tower.TowerTerm;
 import td.tower.targeting.HuntedFirstSelector;
+import td.util.ThreadConfined;
 
-/** Headhunter: a shot at an Elite or a Champion is likelier to crit. */
+import java.util.Optional;
+
+/**
+ * Headhunter's Grudge: each hit of its Sniper on a hunted enemy that does not crit, a hop's too, adds to the damage its
+ * shots deal, up to a most; the first crit of a shot it aimed, at anyone, carries it and spends it all. A hop never
+ * spends it: the enemy it lands on is not one the Sniper chose. A new wave renews the mechanic, which ends it.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class HeadhunterMechanic implements SniperMechanic {
 
-    private static final float BONUS_CRIT_CHANCE = 0.50f;
+    private final float step;
+    private final float most;
+    // The damage it adds now, a share of the shot's.
+    private float grudge;
+
+    /** Adds {@code step} of a shot's damage a hit, up to {@code most}. */
+    HeadhunterMechanic(float step, float most) {
+        this.step = step;
+        this.most = most;
+    }
 
     @Override
     public SniperShot shape(SniperShot shot, EnemyMob target) {
-        return this.hunts(target)
-                ? shot.withAttack(attack -> attack.withCritChance(Math.min(1f, attack.critChance() + BONUS_CRIT_CHANCE)))
-                : shot;
+        return this.grudge > 0f ? shot.scaledBy(1f + this.grudge) : shot;
     }
 
     @Override
@@ -24,8 +40,28 @@ final class HeadhunterMechanic implements SniperMechanic {
     }
 
     @Override
+    public void react(ShotResult result, ShotActions actions) {
+        if (result.critical()) {
+            this.grudge = result.hop() ? this.grudge : 0f;
+        } else if (this.hunts(result.target())) {
+            this.grudge = Math.min(this.most, this.grudge + this.step);
+        }
+    }
+
+    @Override
+    public Optional<TowerBuffState> condition() {
+        if (this.grudge <= 0f) {
+            return Optional.empty();
+        }
+        return Optional.of(TowerBuffState.of(TowerTerm.GRUDGE, TermText.of(TermNumbers.signedPercent(this.grudge)
+                + " damage, up to " + TermNumbers.signedPercent(this.most) + ", until a shot it aimed crits")));
+    }
+
+    @Override
     public TermText describe() {
-        return TermText.of(TowerStat.CRIT_CHANCE).plus(" " + TermNumbers.signedPercent(BONUS_CRIT_CHANCE)
-                + " against Elites and Champions");
+        return TermText.of("each hit on an Elite, a Champion or a Boss that does not crit adds "
+                + TermNumbers.signedPercent(this.step) + " damage to its ").plus(TowerTerm.GRUDGE)
+                .plus(", up to " + TermNumbers.signedPercent(this.most)
+                        + "; the first crit of a shot it aimed, at any enemy, spends it all");
     }
 }

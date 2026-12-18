@@ -157,6 +157,16 @@ public final class TowerFixtures {
                 ScorcherTower.BASE, parts -> ScorcherTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies())));
     }
 
+    /**
+     * A Sniper of {@code tree} with every node bought, a node or open tier bringing what {@code mechanics} holds for
+     * its id: nodes and mechanics tested apart from the built-in tree.
+     */
+    public static ComposedTower<SniperTower> sniperOwning(GameWorld world, int x, int y, UpgradeTree tree,
+                                                          MechanicCatalogue<SniperMechanic> mechanics) {
+        return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.SNIPER, tree, SniperTower.BASE,
+                parts -> SniperTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies(), world.random())));
+    }
+
     /** A Sniper whose tree is {@code nodes}, every one bought: what a node's data does, apart from the built-in tree. */
     public static ComposedTower<SniperTower> sniperBuying(GameWorld world, int x, int y, UpgradeNode... nodes) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.SNIPER, UpgradeTree.of(nodes),

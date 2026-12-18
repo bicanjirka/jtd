@@ -4,27 +4,35 @@ import td.term.TermNumbers;
 import td.term.TermText;
 
 /**
- * Ricochet: a crit hops on to an enemy beside its target, picked at random, as a shot of its own; a hop that crits hops
- * on again, up to a cap, never back to an enemy the shot already struck.
+ * Ricochet: a shot hops on to an enemy beside its target, picked at random, as a shot of its own for a share of the
+ * leg before it; never back to an enemy the shot already struck.
  */
 final class RicochetMechanic implements SniperMechanic {
 
-    private static final float HOP_REACH_CELLS = 3f;
-    private static final int MAX_HOPS = 1;
+    private final Ricochet ricochet;
+
+    RicochetMechanic(Ricochet ricochet) {
+        this.ricochet = ricochet;
+    }
 
     @Override
     public void react(ShotResult result, ShotActions actions) {
-        if (result.critical()) {
-            actions.ricochet(result.target(), HOP_REACH_CELLS, MAX_HOPS);
+        if (this.ricochet.hopsAfter(result)) {
+            actions.ricochet(result.target(), this.ricochet);
         }
     }
 
     @Override
     public TermText describe() {
-        String hop = "a crit also hits another enemy within " + TermNumbers.cells(HOP_REACH_CELLS)
-                + ", as a shot of its own at full damage that can crit too";
-        return TermText.of(MAX_HOPS > 1
-                ? hop + "; a hop that crits hops on, up to " + MAX_HOPS + " hops, never back to an enemy already hit"
-                : hop);
+        String reach = "within " + TermNumbers.cells(this.ricochet.reachCells());
+        String share = TermNumbers.percent(this.ricochet.share());
+        if (!this.ricochet.critsOnly()) {
+            return TermText.of("every shot also hits another enemy " + reach + ", as a shot of its own for " + share
+                    + " of its damage that can crit");
+        }
+        return TermText.of("a crit also hits another enemy " + reach + ", as a shot of its own for " + share
+                + " of its damage that can crit; a hop that crits hops on, each for " + share
+                + " of the one before, up to " + this.ricochet.mostHops()
+                + " hops, never back to an enemy already hit");
     }
 }

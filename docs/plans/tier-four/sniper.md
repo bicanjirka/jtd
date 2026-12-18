@@ -40,8 +40,8 @@ Executioner, free (T1).
 |---|---|
 | Ricochet: Always | every shot hops once to another enemy within `V-SN-HOP-REACH`; the hop deals `V-SN-HOP-SHARE` of the shot, carries its stats and can crit |
 | Ricochet: On Crit | a crit hops; a hop that crits hops on; each hop deals `V-SN-HOP-SHARE` of the one before; never back to an enemy this shot already hit; at most `V-SN-HOP-MOST` hops |
-| Hollow Point | as today, and its hit Bleeds: `V-SN-BLEED` of the damage dealt for each cell the enemy walks. Hemorrhage's rule moves here |
-| Headhunter: Grudge | aims at Elites, Champions and **Bosses** first. Each hit of this Sniper on one of them that does not crit adds `V-SN-GRUDGE-STEP` damage, up to `V-SN-GRUDGE-MOST`; a crit on one of them uses it all up. Kept when the target changes, ends with the wave. A hop counts (R17). The +50% crit chance goes |
+| Hollow Point | as today, and its hit Bleeds: `V-SN-BLEED` of the damage dealt for each cell the enemy walks. A hop of the round Bleeds its enemy too, for the hop's own damage (R26). Hemorrhage's rule moves here |
+| Headhunter: Grudge | aims at Elites, Champions and **Bosses** first. Each hit of this Sniper on one of them that does not crit adds `V-SN-GRUDGE-STEP` damage to its shots at any enemy, up to `V-SN-GRUDGE-MOST`; the first crit of a shot it aimed, at any enemy, uses it all up (R26). Kept when the target changes, ends with the wave. A hop counts for adding (R17) and never spends. A dodged shot does not hop. The +50% crit chance goes |
 | Executioner | a crit that leaves an enemy of rank up to Elite under `V-SN-EXECUTE` of its health kills it outright. Champions and Bosses are spared. No damage "past armor" any more (`SniperFlights.execute`, 174-182) |
 
 **Owns:** `S/`, the Sniper's rows in the shared tables, `HuntedFirstSelector`, `ExecuteThreshold` and their tests.

@@ -6,10 +6,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One shot and the hops it led to. Every leg is the same shot as fired, before any mechanic shaped it, shaped anew for
- * the enemy that leg flies to, so a mechanic that singles out its target judges each one on its own.
+ * One shot and the hops it led to. Every leg is the leg before it, before any mechanic shaped it, shaped anew for the
+ * enemy that leg flies to, so a mechanic that singles out its target judges each one on its own.
  *
- * @param unshaped the shot as fired, before the owned mechanics shaped it
+ * @param unshaped the leg about to fly, before the owned mechanics shaped it
  * @param struck   the enemies its legs have landed on so far, in order
  */
 record ShotChain(SniperShot unshaped, List<EnemyMob> struck) {
@@ -23,7 +23,7 @@ record ShotChain(SniperShot unshaped, List<EnemyMob> struck) {
         return new ShotChain(unshaped, List.of());
     }
 
-    /** The shot shaped for {@code target} by each of {@code owned}, in order. */
+    /** The leg shaped for {@code target} by each of {@code owned}, in order. */
     public SniperShot shapedFor(EnemyMob target, List<SniperMechanic> owned) {
         SniperShot shot = this.unshaped;
         for (SniperMechanic mechanic : owned) {
@@ -37,6 +37,16 @@ record ShotChain(SniperShot unshaped, List<EnemyMob> struck) {
         List<EnemyMob> after = new ArrayList<>(this.struck);
         after.add(target);
         return new ShotChain(this.unshaped, after);
+    }
+
+    /** The chain of the next hop, which deals {@code share} of the leg before it. */
+    public ShotChain hoppedOn(float share) {
+        return new ShotChain(this.unshaped.scaledBy(share), this.struck);
+    }
+
+    /** Whether the leg about to land is a hop: one that follows a leg that struck someone. */
+    public boolean isHopping() {
+        return !this.struck.isEmpty();
     }
 
     /** How many times it has hopped on from the enemy it was fired at. */

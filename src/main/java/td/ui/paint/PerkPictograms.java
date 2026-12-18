@@ -21,16 +21,16 @@ final class PerkPictograms {
             Map.entry("sniper.executioner", "S M3.6 20.6L14 8.2 ; F M10.8 2.8C15.6 3 19.8 6.6 20.8 11.4L13.8 12.6L10.6 9.6Z"),
             // Keen Eye
             Map.entry("sniper.keen_eye", "S M2.4 12C6 6.2 18 6.2 21.6 12C18 17.8 6 17.8 2.4 12Z ; S O12 12 3.4 ; T M12 6.4V17.6 M6.4 12H17.6"),
-            // Unbroken Aim
-            Map.entry("sniper.unbroken_aim", "S M3.6 12C3.6 9.4 5.4 7.8 7.6 7.8C11.4 7.8 12.6 16.2 16.4 16.2C18.6 16.2 20.4 14.6 20.4 12C20.4 9.4 18.6 7.8 16.4 7.8C12.6 7.8 11.4 16.2 7.6 16.2C5.4 16.2 3.6 14.6 3.6 12Z"),
             // Exposing Crits
             Map.entry("sniper.exposing_crits", "=effect.exposed"),
             // Hard Rounds
             Map.entry("sniper.hard_rounds", "F M8.4 21.6V10.4C8.4 6.6 10 3.6 12 2.2C14 3.6 15.6 6.6 15.6 10.4V21.6Z ; X M8.4 13.6H15.6 ; F M6.6 16.4H17.4V18.6H6.6Z"),
             // Killing Spree
             Map.entry("sniper.killing_spree", "F O15.4 12 5.4 ; T M1.8 8.6H8 M3.4 12H8.6 M1.8 15.4H8 ; K M13.4 9.4A3 3 0 0 1 17.8 9.6"),
-            // Ricochet
-            Map.entry("sniper.ricochet", "T M2.6 20.6H21.4 ; S M3.4 4.6L10.4 18.4L16.6 8.2 ; F M19.2 4.2L14.6 6.6L18.6 10.2Z ; F O10.4 18.4 1.6"),
+            // Ricochet: Always, one hop off every shot
+            Map.entry("sniper.ricochet_always", "T M2.6 20.6H21.4 ; S M3.4 4.6L10.4 18.4L16.6 8.2 ; F M19.2 4.2L14.6 6.6L18.6 10.2Z ; F O10.4 18.4 1.6"),
+            // Ricochet: On Crit, a crit's chain of hops
+            Map.entry("sniper.ricochet_on_crit", "S M1.8 4.4L6.2 17.6L11 8.4L15.4 17.6L19.6 10.6 ; F O6.2 17.6 1.5 O11 8.4 1.5 O15.4 17.6 1.5 ; F M20.6 3.4L21.4 6.2L24 7L21.4 7.8L20.6 10.6L19.8 7.8L17.2 7L19.8 6.2Z"),
             // Headhunter
             Map.entry("sniper.headhunter", "F M4.4 17.6L3.4 7.6L8.4 11.6L12 4.8L15.6 11.6L20.6 7.6L19.6 17.6Z ; F M4.4 19.2H19.6V21.4H4.4Z ; K O12 13.2 1.8"),
             // Hollow Point
@@ -43,8 +43,6 @@ final class PerkPictograms {
             Map.entry("sniper.rifling", "S O12 12 8.8 ; F O12 12 2.4 ; T M12 3.2C15.8 5.4 16.4 8.4 14 10.2 M20.8 12C18.6 15.8 15.6 16.4 13.8 14 M12 20.8C8.2 18.6 7.6 15.6 10 13.8 M3.2 12C5.4 8.2 8.4 7.6 10.2 10"),
             // Deep Breath
             Map.entry("sniper.deep_breath", "=tower.steady_aim"),
-            // Hemorrhage
-            Map.entry("sniper.hemorrhage", "=effect.bleeding"),
             // Silver Round
             Map.entry("sniper.silver_round", "=tower.silver_round"),
             // Long Barrel II
@@ -55,6 +53,9 @@ final class PerkPictograms {
             Map.entry("tier.3", "S M5 8L12 3L19 8 ; S M5 14L12 9L19 14 ; S M5 20L12 15L19 20"),
             // Steady Aim, Splash, Heavy shells, Oil, Freeze, Drag, Lantern: each tower's own Tier 0
             Map.entry("sniper.tier.0", "=tower.steady_aim"),
+            Map.entry("sniper.tier.1", "=base.range"),
+            Map.entry("sniper.tier.2", "=effect.sundered"),
+            Map.entry("sniper.tier.3", "=tower.haste"),
             Map.entry("burst.tier.0", "=tower.splash"),
             Map.entry("mortar.tier.0", "=tower.heavy_shell"),
             Map.entry("mortar.tier.1", "=effect.cracked"),
