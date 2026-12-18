@@ -1,0 +1,237 @@
+# Plan: Tier IV
+
+> Implements `docs/features/FEATURE-tier-four.md` (the design, approved whole by the owner on 2026-12-18).
+> Written for a cluster: one orchestrator, up to six builders in their own worktrees, one reviewer at the end.
+> **This file and the files in `docs/plans/tier-four/` are all a reader needs.** No memory file is required.
+
+## How to read this plan
+
+| You are | Read |
+|---|---|
+| The orchestrator | this file whole; `tier-four/wrap-up.md`; a package's file when you brief or accept it |
+| A builder | "Rules for every builder" below, your package's section in its file, your tower's section of `tier-four/values.md` |
+| The final reviewer | only what the brief in `tier-four/wrap-up.md` names |
+
+| File | Holds |
+|---|---|
+| `tier-four/shared.md` | Phase 1: tree, free nodes, clean-up, enemy tallies, payload rows |
+| `tier-four/sniper.md` ... `beacon.md` | one tower each: card, tree, rules, its packages of Phases 2 and 3 |
+| `tier-four/values.md` | **every number the balance will move**, with its source and where it lives in code |
+| `tier-four/wrap-up.md` | Phase 4, the live pass, the final review brief, what the balance iteration needs, postponed ideas |
+
+## Goal
+
+Tier IV spreads the power the game has over one more tier and adds none. Tier III gets weaker; each tower's dearest
+Tier III power moves to Tier IV, reworked into nodes and spells that make the tower more itself.
+
+**The result of this plan is every mechanic, built, with documented starting values. It is not a balanced game.**
+The balance and the visual polish are later iterations. Nobody in this plan runs a balance tool or changes a value to
+make something stronger or weaker.
+
+## Fixed for the whole feature
+
+- **Gate:** Tier IV opens at 350 XP on every tower and level (`V-GATE`). Tiers I to III keep 60, 120, 200.
+- **Power budget** (alone, in Walkers; targets for the balance iteration, not for builders):
+
+  | | III today | III new | IV new |
+  |---|---|---|---|
+  | Sniper | 35 | 25 | 36 |
+  | Burst | 25 | 18 | 31 |
+  | Mortar | 32 | 19 | 29 |
+  | Scorcher | 25 | 20 | 29 |
+  | Aerie | 31 | 17 | 27 |
+  | Obelisk | 53 | 36 | 50 |
+  | Team of six | 2337 | 930 | 2300 |
+
+- **Prices:** each tower bought whole costs about what it costs today, so the full Tier IV team costs about 1280
+  credits, as the full Tier III team does now. The budget's value per credit rests on that. Each tower's file holds
+  its price table.
+- **Identity cards:** each tower's file starts with its card. A node never repairs a card's weakness.
+- **Node shapes:** round changes a number, square adds an ability, a rhombus is a tier's free node.
+- **Node ids follow names** (`sniper.long_shot`). A node whose name stays keeps its id.
+
+## Phases
+
+Each phase ends green on `mvn verify`, is accepted by the owner, and is then squashed to one commit.
+
+```mermaid
+flowchart LR
+    P1[Phase 1<br/>shared parts] --> P2[Phase 2<br/>trees re-cut,<br/>reworked rules]
+    P2 --> P3[Phase 3<br/>spells and<br/>large new nodes]
+    P3 --> P4[Phase 4<br/>popup, docs,<br/>live pass, review]
+```
+
+| Phase | What the player has after it | Save format |
+|---|---|---|
+| 1 | Every tower has a free Tier 0 node drawn as a rhombus; a cluster switch carries its follow-up; payloads play by the new rules | raised once |
+| 2 | All seven new trees through Tier IV, without the spells; Tier III is weaker, so **the game is harder than today until Phase 3** | raised once |
+| 3 | Every spell and large new node | raised once (the Aerie's kept charge) |
+| 4 | Buy popup rows, docs, one live pass, the final review's fixes | no |
+
+### Phase 1 packages (`tier-four/shared.md`)
+
+```mermaid
+flowchart LR
+    T1[T1 tree rules] --> T2[T2 tree look]
+    T1 --> T3[T3 Tier 0 nodes]
+    S1[S1 clean-up]
+    Z1[Z1 tallies and payload rows]
+```
+
+### Phase 2 and 3 packages (one file per tower)
+
+```mermaid
+flowchart LR
+    subgraph Phase2[Phase 2]
+        SN1[SN1 Sniper tree]
+        OB1[OB1 Obelisk runes]
+        BU1[BU1 Burst rework]
+        AE1[AE1 Aerie tree and stones]
+        MO1[MO1 Mortar tree]
+        SC1[SC1 Scorcher captives]
+        BE1[BE1 Beacon]
+    end
+    subgraph Phase3[Phase 3]
+        SN2[SN2 Sniper spells]
+        OB2[OB2 Moon and Yesterday]
+        BU2[BU2 Burst Tier IV]
+        AE2[AE2 Aerie spells]
+        SC2[SC2 Unchained]
+    end
+    SN1 --> SN2
+    OB1 --> OB2
+    BU1 --> BU2
+    AE1 --> AE2
+    AE1 --> SC2
+    SC1 --> SC2
+```
+
+Phase 2 has seven packages and six builders: start `BE1` when the first builder is free. The Mortar and the Beacon
+are whole after Phase 2. A package depends on nothing outside its arrows and Phase 1.
+
+| Package | Size | Package | Size |
+|---|---|---|---|
+| T1 tree rules | M | MO1 Mortar tree | M |
+| T2 tree look | M | SC1 Scorcher captives | L |
+| T3 Tier 0 nodes | M | BE1 Beacon | M |
+| S1 clean-up | S | SN2 Sniper spells | L |
+| Z1 tallies and payload rows | M | OB2 Moon and Yesterday | M |
+| SN1 Sniper tree | M | BU2 Burst Tier IV | L |
+| OB1 Obelisk runes | L | AE2 Aerie spells | L |
+| BU1 Burst rework | L | SC2 Unchained | L |
+| AE1 Aerie tree and stones | M | W1 to W4 wrap-up | S each |
+
+S: a few files, under a day of an agent's work. M: one package, several classes. L: new rules, new state, new visuals.
+
+## Decisions
+
+Short records. Each says what it replaces. Only R4 and R1 change a record in `docs/adr/`.
+
+| # | Decision | Why | Replaces or rejects |
+|---|---|---|---|
+| R1 | **A Tier 0 free node is a real tier node** (`tier.0`), granted like every other tier's. A tower whose signature is its basic attack gets a mechanic that names and describes it, and its `baseApplies()` empties into that node. There is no code path for a tower without its signature. | One rule for every tier; the panel and the popup read the same source. | The tree's ban on a giving Tier 0; `tower/CLAUDE.md` "a tier 0 node" as a bought node. Amend ADR 0028 by one sentence. |
+| R2 | **Follow-ups of a cluster form their own cluster. Switching a member switches every owned follow-up with it, free, along the whole chain.** | The player picked a road, not three nodes. | "A cluster pick sells back what came after the old one." |
+| R3 | **A cluster's members keep one tier and one price** (the tree enforces it). A cluster is evened by power, never by price. | The switch is free only if both sides cost the same. | The notes "lower Knell's price" and "Fusion priced by worth". |
+| R4 | **The Aerie's spell charge is build state: it is kept between waves and written into the save.** | A charge that survives a wave and is not saved makes a loaded game differ from the played one (ADR 0021). The Mortar's magazine is the precedent (ADR 0024). | Ability charge as fight state for this one bar. Needs a record in `docs/adr/` (new, or 0024 widened). |
+| R5 | **Counts that an enemy carries live on the enemy** (frost pulses taken, Tolls taken): one small part, `Z1`. What Obelisks share (one sky, a rune once, Yesterday once) is one collaborator of the world, handed to each stone. | A tower remembers nothing about whom it touched (`tower/scorcher/CLAUDE.md`); two towers must agree. | Per-patch pulse counts; a static map in the stone. |
+| R6 | **Every chain that could feed itself stops in code, with a test** (`docs/DESIGN.md` §10): a shell called by Fire for Effect calls nothing; damage an Effigy passes on is never passed on again and an enemy carries one Effigy; Possession takes the dead enemy's pool once and passes it whole; a burning line is not laid where its own ground lies. | Each was found to loop or double in review. | - |
+| R7 | **A spell already cast goes on while its tower is frozen. A spell's own hits charge no bar of its tower.** One rule for every tower. | The Burst's hexes already work so. | Per-spell exceptions. |
+| R8 | **Every stack of Toll that lands counts toward the rune**, whatever its source. | One rule; Prism lands its stacks on entry or when they have worn off, never each tick. | "Prism's held Toll counts as one Toll taken." |
+| R9 | **Unchained pours the tower's own fire over another shape.** Every node the tower owns applies; nothing it has not bought. | One rule, no copy of the node rules in the spell. | "Carries both of its captive's nodes", read as always both. |
+| R10 | **Watchman holds its tower** while an enemy that hides stands in that tower's range, as the Spotlight holds its enemy. The Beacon asks the tower whether it aims single shots; it never tests a type. | Without the hold it would switch off the moment it worked. | "Nothing hidden: it does nothing", read each tick; "a Lit Sniper or Aerie" as a type list. |
+| R11 | **Nobody pays for the free Steady Aim and Lantern.** Prices and stats stay. | Owner, 2026-12-18. | "The Sniper's base drops a little." |
+| R12 | **Names:** Storm Cloud, Effigy, Charged Stones (was "Stacks up to 10"), Cold Snap (the Yeti's Tier III node, was "Deep Freeze"). | The Aerie owns "Deep Freeze". | Working names. |
+| R13 | **Accepted name neighbours:** the Scorcher's Shatter is the Aerie's Shatter, one term and one rule. The enemy Yeti's Frozen Breath beside the captive's Yeti's Breath is wanted: the captive behaves like its kind. | Owner, 2026-12-18. | - |
+| R14 | **The Dragon's Flame stays a share of the tower's (x0.8), not a flat 6.** | Every stored run used the share. | The feature doc's "Flame 6". |
+| R15 | **Only a pulse that can freeze counts toward the freeze.** Cryo ground and a Yeti stream with Cold Snap share the enemy's count; the pulse that completes it freezes for its own time. | One sentence for the player: "every 4th pulse of frost". | A count per source. |
+| R16 | **Every free node has its own glyph.** Static and Arc, Kinship and Prism stop sharing one. | A rhombus shows what it gives. | The feature doc's open question. |
+| R17 | **Grudge counts every hit of its Sniper on an Elite, Champion or Boss**, a ricochet's hop too. | No exception to explain. | - |
+
+## Rules for every builder
+
+You own the code you write and keep building on it: what you leave is what the next package starts from.
+
+**Read first:** `CLAUDE.md`, the `CLAUDE.md` of every package you touch, and `docs/DESIGN.md` before a structural
+choice (a new type, interface, switch, state field). Then your package's section and your tower's values.
+
+**Values**
+- Every number in `tier-four/values.md` goes into the code exactly as written, as a named constant or a number in the
+  tower's `*Upgrades` content. Write where it lives into the "Where" column in the same commit.
+- **Change no value to balance anything.** If a value looks wrong or breaks the game, build it as written and report it.
+- Run no balance tool: no `TowerBench`, `TowerReport`, `EnemyPowerReport`, `TowerPriceWriter`, `PlayCheck`, `BossCheck`,
+  `/jtd-tower-retune`. Run `td.PerformanceHarness` after you change per-tick, per-frame or painting code.
+- A number you need that the plan does not give: stop and ask.
+
+**Code**
+- One mechanic in as few classes as possible, with no check for one kind or one tower. A field of a row beats a
+  `this == KIND` test. Ask a tower, never test its type.
+- `checkstyle-debts.xml` only shrinks. Never add a line, raise a limit or widen the import map.
+- A constraint in a `CLAUDE.md` that your change makes false is fixed in the same commit.
+- Shared tables (`EffectKind`, `TowerTerm`, pictogram, marker and look tables, `TowerEffectDraw` permits and the
+  painter's switch, `UpgradeTreePlans`, `balance/StrategyBuilds`, `StrategyTeams`, `HarnessTowers`): add or change only
+  your tower's rows. Do not reorder or reformat.
+- Node ids named by the balance code (`StrategyBuilds`, `StrategyTeams`, `HarnessTowers`) must keep compiling and
+  `BenchBuildsTest` must pass: move your tower's ids there to the nearest new build. Do not run the bench.
+- Do not touch `GameSaveText.FORMAT`: the orchestrator raises it once per phase.
+
+**Tests** (the repo's "Tests" rules decide; this is the short form)
+- Test what does harm: a rule, money, a save, a figure the player decides on, a tick that throws. Test a mechanic on a
+  fixture built in the test. Never name a built-in node, enemy or level in a new test.
+- No test for looks, wording or draw order. A content change adds no test.
+- A test that a content change breaks is rewritten on a fixture or deleted, never given a new expected number. Before
+  deleting, make sure the harm it guarded has a test.
+- Each package section lists the harms that need a test. More is fine if it meets the rules.
+
+**Visuals**
+- The simplest look that reads: flat, few masses, the tower's own colours. No polish.
+- Board content goes through the frame pipeline: a draw record, a painter case, never AWT in a builder.
+- A sign over an enemy is a flat symbol with one fixed light, not an in-world thing.
+- One `PreviewBoard` render or one `jtd-run` shot per new visual, saved and named in your hand-back. No more live work:
+  the feature has one live pass, in Phase 4.
+
+**Verify, in this order:** a test; a `PreviewBoard` render for a look; `mvn verify` before every commit;
+`td.PerformanceHarness` when tick, frame or paint code changed (exit 2 means the machine was slow: run it again).
+
+**Commits:** in your worktree, on your branch. Subject in imperative mood, capitalized, no period, no footer. Stage
+files by name.
+
+**Stop and ask the orchestrator when**
+- a rule in the plan contradicts the code, a `CLAUDE.md` or another rule of the plan;
+- you need to change a file another package owns, beyond adding your row to a shared table;
+- a value is missing, or a rule can be read two ways that play differently;
+- a Checkstyle rule can only pass with a new debt, or the performance harness stays over budget;
+- a decision would pass the test in `docs/adr/README.md`;
+- a permission prompt or a blocked command stops you. Do not work around it.
+
+**Hand back:** what you built; commits; each test and the harm it guards; the last lines of `mvn verify`; the harness
+verdict if run; the picture's path; the values whose "Where" you filled; anything open.
+
+## Rules for the orchestrator
+
+- **Briefs.** A builder knows only its brief. Each brief: the ownership sentence above; effort set explicitly to high;
+  "read `docs/plans/tier-four.md` § Rules for every builder, then `<file>` § `<package>`, then your tower in
+  `values.md`"; the base commit; what the package may not touch; the stop list. Give a rule with its scope and its
+  reason, not as a bare order.
+- **Worktrees.** One per builder, branched from `main`'s tip when the phase starts. Other sessions use the main
+  checkout: never build or measure there, and stage only your own files, by name.
+- **Integration.** Rebase each finished branch onto `main` in the order of the arrows, never merge. Resolve the shared
+  tables yourself. `mvn verify` on `main` after each. Raise `GameSaveText.FORMAT` once, in the phase's last commit.
+  Never push.
+- **Acceptance of a package:** its tests guard the listed harms, the values are as written, no debt grew, no
+  type test or kind check slipped in, the picture reads.
+- **End of a phase:** `mvn verify` and `td.PerformanceHarness` on `main`; tell the owner what the phase added and how
+  to see it; after the owner's yes, squash the phase to one commit (keep apart a tooling fix or a bug of `main`),
+  write its message fresh.
+- **One reviewer at a time.** At most one Fable subagent; use it for the final review (`wrap-up.md`). Do not give
+  it your conclusions.
+- **Progress:** a short line to the owner at least every 15 minutes, with the health of every running builder.
+- **Stop and ask the owner** when a builder's question is about a rule of play, a name or a value; when a phase cannot
+  go green without changing the design; when the paint budget cannot be met by a simpler look.
+
+## Done
+
+- All four phases accepted and squashed; `mvn verify` green; `td.PerformanceHarness` in budget.
+- Every row of `values.md` has its "Where"; every rule of the feature request is built or listed in
+  `wrap-up.md` as postponed, with the owner's yes.
+- The final review's findings are fixed or answered.
+- `TODO.md` holds the postponed ideas and no entry this feature closed.

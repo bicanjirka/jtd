@@ -1,0 +1,170 @@
+# Tier IV: starting values
+
+Every number the balance iteration will move, in one place. **These are starting values, not balanced ones.** A
+builder puts each into the code exactly as written, as a named constant or a number in the tower's `*Upgrades`, and
+writes the class and name into **Where** in the same commit. Nobody changes a value to balance anything.
+
+**Source:** **T** today's value in the code. **D** the design's figure, a guess the owner has seen. **M** measured in
+the design sessions' stored runs (2026-12-17 and 18, on `7b4f470ad`); the figure in brackets is what the run showed.
+**P** the planner's guess where the design left the value open, with its reason.
+
+A number of a node this plan does not change stays as it is in the code and is not listed. Prices stand in each
+tower's tree table. Their rule: each tower bought whole costs what it costs today (the Scorcher 15 more, the Beacon 5
+more); a cluster's members share one price; the later price run (`TowerPriceWriter`) reprices by worth.
+
+## Common
+
+| Name | What | Start | Source | Where |
+|---|---|---|---|---|
+| V-GATE | XP that opens Tier IV | 350 | D; M: blocks none of the 18 dearest purchases of the 2026-12-16 plays | |
+| V-STACK-CAP | most stacks of Crack, Singe, Sunder, Unravel | 20 | D | |
+| - | the house ability bar | 5 units, 1 at a wave's start | T | `td.tower.ability.AbilityBar` |
+
+## Sniper
+
+| Name | What | Start | Source | Where |
+|---|---|---|---|---|
+| V-SN-HOP-REACH | how far a ricochet hops | 3 cells | T | |
+| V-SN-HOP-SHARE | a hop's damage, of the hit before | 75% | D; M (Always holds 1.4 / 3.8 / 6.4 of a column at Tiers 0 / II / III) | |
+| V-SN-HOP-MOST | most hops of a crit chain | 3 | D; M (uncapped held twice what Always did) | |
+| V-SN-BLEED | Hollow Point's Bleed, of the damage dealt, per cell walked | 10% | T; M (evens it with Silver Round, 24.8 against 24.6) | |
+| V-SN-GRUDGE-STEP | Grudge added by a hit that does not crit | +20% damage | D; M (lone Sniper on an Elite Knight 0 to 12) | |
+| V-SN-GRUDGE-MOST | most Grudge | +100% | D | |
+| V-SN-EXECUTE | health line of an execution, ranks up to Elite | 10% | D (15% and below Elite today) | |
+| V-SN-HIT-UNITS | bar units a landed hit earns | 0.2 | P: makes the design's 10 and 25 hits on the 5-unit bar | |
+| V-SN-SNAP-COST | Snap Shot's cost | 2 units (10 hits) | D | |
+| V-SN-LONG-COST | Long Shot's cost | 5 units (25 hits) | D | |
+| V-SN-LONG-AIM | Long Shot's time of aim | 2 s | D | |
+| V-SN-LONG-DAMAGE | Long Shot's damage, in shots | 6 | P: Unbroken Aim, which it replaces, adds about a quarter more shots; over the 25 hits of a charge that is about 6 | |
+| V-SN-LONG-LINE | share for the others on the line | 50% | P | |
+| V-SN-LONG-WIDTH | how near the line an enemy must be | 0.3 cells | P: one enemy wide | |
+| V-SN-PURSUIT | shots after a target that left | 2 | D; M (a third adds nothing) | |
+
+## Obelisk
+
+| Name | What | Start | Source | Where |
+|---|---|---|---|---|
+| V-OB-DAY | one turn of the shadow | 5 s | D | |
+| V-OB-TOLL-PACE | the field builds a stack every | 2 s (1 s today) | D | |
+| V-OB-QUICK-TOLL | Quick Toll takes off | 0.5 s | D | |
+| V-OB-SHADOW-REACH | the shadow's length | 4 cells | T | |
+| V-OB-SHADOW-DAMAGE | the shadow's Shadow damage | 33 | D (20 today; Deep Shadow is folded in) | |
+| V-OB-RUNE-EVERY | Tolls taken per strike | 5 | D | |
+| V-OB-STILL-DAZE | Stillness's Daze | 1 s | D | |
+| V-OB-AGES | Ages: longer and stronger by | 15% | D; M (25% held 2109 at Tier III, too strong) | |
+| V-OB-AGES-TIME | Ages lasts | 5 s | D | |
+| V-OB-AGES-LINGER | Drag stays after leaving, with Ages | 2 s | D | |
+| V-OB-RUNE-SHADOW | Rune of Shadow's damage | 40 | D | |
+| V-OB-RUNE-STACKS | its Crack and its Singe | 3 each | D; M (2 did nothing) | |
+| V-OB-RUNE-STACK-TIME | they last | 5 s | D | |
+| V-OB-DRAG-CAP | the Drag limit of every build | 50% | T | |
+| V-OB-DEEP-TOLL | Toll's limit with Deep Toll | 10 (5 without) | T | |
+| V-OB-FADE | Slow Fade: a stack fades every | 3 s (1 s without) | D; M (+3%) | |
+| V-OB-MOON-TOLL | the moon's Toll on a Revealed enemy | 5 | D; M (1, 3, 5 hold 1981, 2017, 2026) | |
+| V-OB-YESTERDAY-EVERY | a backward day every | 7 days | D | |
+| V-OB-YESTERDAY-STEP | put back per Toll carried | 1 s | D | |
+| V-OB-YESTERDAY-MOST | put back at most | 5 s | D; M (without a limit four stones held 5015) | |
+| V-OB-YESTERDAY-START | notches full when a wave starts | 3 | D | |
+
+## Burst
+
+| Name | What | Start | Source | Where |
+|---|---|---|---|---|
+| V-BU-UNIT | passive damage per bar unit | 100 | T | |
+| V-BU-STATIC-LINE | health line where Static goes off | 10% | T; the owner chose it over 50% | |
+| V-BU-STATIC | damage of a Static stack | 15 | T; the owner chose it over 45 | |
+| V-BU-HARD | Hard Stones' damage | +3 (+7 today) | D | |
+| V-BU-DOOM | Doom's share of its record | 50% (30% today) | D, not measured | |
+| V-BU-RECKONING | the share with Reckoning | 100% | T | |
+| V-BU-CONTAGION | how far a hex jumps | 1.5 cells | D | |
+| V-BU-BACKLASH | Backlash's pool | 400 | T | |
+| V-BU-STACKS | most stacks with Charged Stones | 10 (1 without) | D; M (worth 3% in a team, 6% alone) | |
+| V-BU-CLOUD-COST | Storm Cloud's cost | 5 Sparks | D | |
+| V-BU-CLOUD-TIME | it lasts | 6 s | D | |
+| V-BU-CLOUD-PACE | a bolt every | 1 s | D | |
+| V-BU-CLOUD-BOLT | a bolt's damage | 20 | D | |
+| V-BU-CLOUD-RADIUS | the cloud's radius | 1.25 cells | D | |
+| V-BU-EFFIGY-COST | Effigy's cost | 5 Souls | D | |
+| V-BU-EFFIGY-TIME | it lasts | 6 s | D | |
+| V-BU-EFFIGY-SHARE | share of what the others lose | 25% | D; M (15% held 2044) | |
+| V-BU-EFFIGY-RADIUS | the area round the bound enemy | 2 cells | D; M (the whole board held the same) | |
+
+## Aerie
+
+| Name | What | Start | Source | Where |
+|---|---|---|---|---|
+| V-AE-QUICK | Quick Brood's faster loads | +25% (+55% today) | D; M (alone 15 at Tier III, budget 17) | |
+| V-AE-STING | Sharp Sting II's damage | +12 (+30 today) | D; M (alone 19) | |
+| V-AE-ALARM-REACH | how near an exit an enemy sounds the Alarm | 8 cells | D | |
+| V-AE-ALARM | the Alarm's faster loads | +50% | D; M (alone +18 to 20%, team +4%) | |
+| V-AE-MOON-PLACES | Moonstone's extra places | 4 | D | |
+| V-AE-MOON-UNIT | freezes per bar unit, Moonstone | 16 (80 a cast) | D; M (60 a cast held 2411, 100 held 2229) | |
+| V-AE-BLOOD-UNIT | freezes per bar unit, Bloodstone | 8 (40 a cast) | D | |
+| V-AE-ALARM-CHARGE | a second of Alarm charges as | 1 freeze | P: the design says the Alarm charges the spells and gives no figure | |
+| V-AE-EAGLE-SPEED | the eagles' flight to their enemy | 12 cells a second | P: "fast"; four times the carry | |
+| V-AE-EAGLE-BACK | how far back they carry | 8 cells | D | |
+| V-AE-EAGLE-CARRY | the carry's speed | 3 cells a second | D | |
+| V-AE-WAVE-SPEED | the ring's speed | 2.5 cells a second | D (2 to 3) | |
+| V-AE-WAVE-DAMAGE | the ring's damage | 50 | D | |
+
+## Mortar
+
+| Name | What | Start | Source | Where |
+|---|---|---|---|---|
+| V-MO-NAPALM | burning ground, a pulse | 26 (35 today) | M (30 led every stage) | |
+| V-MO-TAR | poison ground, a pulse; holds Wither | 22 (18 today) | M | |
+| V-MO-CRYO | frost, a pulse | 6 (2.5 today) | M (leads early: 6.5 alone at Tier I) | |
+| V-MO-CRYO-FROZEN | frost on a frozen enemy | 3 times (18) | M | |
+| V-MO-CRYO-EVERY | counted pulses per freeze | 4 | T | |
+| V-MO-CRYO-FREEZE | the freeze lasts | 1.5 s | D | |
+| V-MO-AFTER | an aftershock's share of the shell's damage | 75% | M (payload road 2349 in a team, 31 alone) | |
+| V-MO-AFTER-DELAY | it comes after | 1 s | M | |
+| V-MO-FFE | shells a Flare calls | 3 | M (3 held 2602, 5 held 2808) | |
+| V-MO-NUKE | a Nuke's weight, in Heavies | 1.7 | T | |
+| V-MO-RADIATION | Radiation, a second, on every enemy | 50 (8 today) | the owner, 2026-12-18; M (holds what 2.5 Heavies with 24 does) | |
+| V-MO-CRACK | Double Crack's factor | 2 | D; M (payload road +12% alone) | |
+
+## Scorcher
+
+| Name | What | Start | Source | Where |
+|---|---|---|---|---|
+| V-SC-OIL-* | Oil: Flame, tank, flow, refill | 14, 60, 40, 40 | T | |
+| V-SC-DAEMON-* | Daemon's Blood: Flame, flow, refill | +13, +3, -11 (27, 43, 29) | D: computed to keep today's stream and refill times once the tank bonus is gone | |
+| V-SC-DRAGON-* | Dragon's Breath: Flame, flow, refill | x0.8, -28, +140 (12 and 180) | T (R14) | |
+| V-SC-HOLD-REACH | the stretched reach | 2 times | D; M (+9% on one enemy) | |
+| V-SC-HOLD-TIME | time to the full stretch | 2 s | D | |
+| V-SC-HOLD-WIDTH | the stretched width | a third | D; M (width did not matter) | |
+| V-SC-YETI-PULSE | a cold pulse every | 0.5 s | D | |
+| V-SC-YETI-CHILL | its Chill | 40% for 2 s | D | |
+| V-SC-HOT-POOL | fuel a pool must hold to Daze | 80 | T (Heatstroke) | |
+| V-SC-HOT-DAZE | that Daze, once a second | 0.35 s | T | |
+| V-SC-MELT-* | Terror's feed from armor and plating | 0.006 a point, at most 2 times | T (Meltdown) | |
+| V-SC-SNAP-EVERY | counted pulses per freeze | 4 | D | |
+| V-SC-SNAP-FREEZE | Cold Snap's freeze | 1 s | D; M (764 in a team, 34 alone at Tier III) | |
+| V-SC-BLUE | Blue Flame, and Blue Flame II, in the middle band | +25% each | T, split in two | |
+| V-SC-DEEP-SINGE | Singe stacks a stream leaves | 2 (1 without) | D; M (4 held the same as 2) | |
+| V-SC-POSSESS-REACH | how far Soulfire passes on | 2 cells | D | |
+| V-SC-EARTH | the burning line, a pulse | 10 | D; M (921 in a team, 21 alone at Tier III) | |
+| V-SC-EARTH-TIME | it burns | 3 s | D | |
+| V-SC-EARTH-RADIUS | a patch's radius | 0.5 cells | M (the run's value) | |
+| V-SC-EARTH-STEP | patches are laid every | 1 cell | P: twice the radius, so patches touch and never overlap (the run used 0.75) | |
+| V-SC-SHATTER | Shatter's burst | 8 within 1 cell | T (the Aerie's) | |
+| V-SC-UNIT | fuel burned per bar unit | 160 (800 for 5 units) | D; M (emptied tanks were no fair charge) | |
+| V-SC-COST-DAEMON | Unchained's cost with the Daemon | 5 units | D | |
+| V-SC-COST-DRAGON | with the Dragon | 3 units | P: by fuel burned the Dragon charged about a third slower | |
+| V-SC-COST-YETI | with the Yeti | 5 units | D | |
+| V-SC-LOOSE-RADIUS | the Daemon's and the Yeti's area | 1.5 cells | P | |
+| V-SC-LOOSE-TIME | they stay | 3 s | P | |
+| V-SC-LOOSE-HEAT | a loose captive pours, in Flames | 2 | P | |
+| V-SC-LOOSE-STOP | the Daze or freeze on arrival | 2 s | M (the stop was what helped a team: 2131 to 2334) | |
+| V-SC-DRAGON-SPEED | the Dragon's flight | 6 cells a second | P | |
+| V-SC-DRAGON-WIDTH | how near its path it burns | 0.75 cells | P | |
+| V-SC-DRAGON-POUR | Flame it pours on each enemy at once | 5 s worth | P: the runs used 100 to 200 points a pass | |
+
+## Beacon
+
+| Name | What | Start | Source | Where |
+|---|---|---|---|---|
+| V-BE-AFTERGLOW | Longer Afterglow adds | 3 s | D | |
+| V-BE-PRISM | Prism's stacks a mark | 2 | D | |
+| V-BE-PRISM-VULNERABLE | Prism's Vulnerable | 1 | D (its 15% a source is large) | |

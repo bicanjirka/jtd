@@ -1,9 +1,10 @@
 # Feature Request: Tier IV
 
-> **Status: designed, not planned.** The owner settled this design over sessions held 2026-12-17 and 2026-12-18. The
-> Mortar, Scorcher and Beacon were settled without the final review the other towers had: the planning session reviews
-> them first. Every number marked *guess* is a starting value, not a decision. This feature builds the mechanics; the
-> balance comes in a later iteration (see "Decisions made").
+> **Status: planned.** The owner settled this design over sessions held 2026-12-17 and 2026-12-18 and approved it
+> whole on 2026-12-18, after the planning session's review. The plan is `docs/plans/tier-four.md`; its decision table
+> lists what the review added. Every number marked *guess* is a starting value, not a decision: the plan's
+> `tier-four/values.md` holds them all. This feature builds the mechanics; the balance comes in a later iteration (see
+> "Decisions made").
 
 ## Summary
 
@@ -80,7 +81,8 @@ holds. The "team" is six towers (all but the Beacon), each bought whole to the t
 - **Every tier has a free node, Tier 0 too**, for the tower's signature behaviour, so everything a tower has beyond
   plain stats is a node. Free nodes are drawn as a rhombus with a glyph of what they give; the numerals I to IV appear
   only in the tier row header, and IV lines up with I to III. Tier 0 free nodes: Sniper Steady Aim, Burst Splash,
-  Mortar Heavy shells, Scorcher Oil, Aerie Freeze, Obelisk Drag, Beacon Lantern. The paid Steady Aim and Lantern go.
+  Mortar Heavy shells, Scorcher Oil, Aerie Freeze, Obelisk Drag, Beacon Lantern. The paid Steady Aim and Lantern go;
+  prices and stats stay as they are.
 - **A switch carries the follow-up:** follow-ups of a cluster form a cluster of their own, and switching a member
   switches the owned follow-up with it, free. One rule for every tower.
 - **Damage clean-up, no new damage type:** the three rules above stay (only the Templar's Divine Shield stops what
@@ -188,7 +190,7 @@ stone; Ages needs a new rune.
 | I | Spells leave Vulnerable (was II) | | Stormcaller; Arc | Hexer; Doom / Blight |
 | II | Wider blast (was I) | Long Throw II | Chain Lightning / Wild Arc; Conductor | Reckoning / Blight Cloud (follow-up cluster); Contagion |
 | III | Attack speed | Hard Stones, weaker | Shockwave / Thunderstrike; High Voltage; Feedback | Twin Hex; Soul Harvest; Choking Hexes / Backlash (a cluster) |
-| IV | Spell bars start full | Stacks up to 10 | Storm Cloud | Effigy |
+| IV | Spell bars start full | Charged Stones | Storm Cloud | Effigy |
 
 Gone: Sharp Stones.
 
@@ -196,15 +198,15 @@ Gone: Sharp Stones.
 |---|---|---|
 | Charging | the spell bars get the damage the passive dealt, as its spark or soul lands at the tower; the table of four enemy sizes goes | 100 damage a unit |
 | Static | stones and the Arc leave a stack; stacks go off as the enemy falls under the line, below it every hit discharges at once | 10% health, 15 points |
-| Stacks up to 10 | each hit adds a stack, for Static and Soulbrand | 10 (1 without the node) |
+| Charged Stones | each hit adds a stack, for Static and Soulbrand | 10 (1 without the node) |
 | Doom | a Hexer holds one at a time, two with Twin Hex; pays exactly its share of what it recorded, nothing raises or lowers it again. The health bar shows the part it will take, all of it with a skull when it will kill | 50%, Reckoning 100% |
 | Contagion | the only way a hex jumps: whole, a Doom with its record, to the nearest enemy without one | 1.5 cells |
 | Backlash | whatever would restore the enemy strikes for what it would have given, when it would have given it; the pool stays | 400 points |
 | Hard Stones | plain damage | +3, about 25 credits |
 | Storm Cloud | forms over the thickest crowd in range, drifts with it, also out of range; each bolt strikes the healthiest enemy under it, leaves Static and starts the tower's Arc. Goes on while the tower is frozen | 5 Sparks, 6 s, a bolt a second, 20 points, 1.25 cells |
-| Effigy | binds the highest rank in range; it also takes a share of the health every other enemy round it loses, whoever dealt it; the area moves with it; casts only when others are near; one Effigy per enemy | 5 Souls, 6 s, 25%, 2 cells |
+| Effigy | binds the highest rank in range; it also takes a share of the health every other enemy round it loses, whoever dealt it; the area moves with it; casts only when others are near; one Effigy per enemy, and what it passes on is never passed on again | 5 Souls, 6 s, 25%, 2 cells |
 
-The names Storm Cloud, Effigy and "Stacks up to 10" are working names.
+The names Storm Cloud, Effigy and Charged Stones are settled.
 
 ### Aerie
 
@@ -246,7 +248,7 @@ bloodstone and raises damage taken; each wave opening with a Release; a Moonston
 | Part | Rule | Knobs (*guesses*) |
 |---|---|---|
 | Aftershock | a Normal or Flare shell's ground bursts again a moment later for part of its damage; damage only | 1 s, 75% |
-| Fire for Effect | a landing Flare calls the next shells of the magazine onto it, at no reload; its text says so | 3 shells |
+| Fire for Effect | a landing Flare calls the next shells of the magazine onto it, at no reload; its text says so. A called shell calls nothing | 3 shells |
 | Nuke | stays at today's weight; Radiation deals damage every second to every enemy on the board. It must not kill in one shot, and Nukes stay rare. The Nuke road is judged on real levels | 1.7 Heavies, Radiation 50 a second |
 | Fusion | no new rule | |
 | Napalm | burning ground | 26 a pulse |
@@ -279,12 +281,12 @@ Gone: Heatstroke, Thermal Shock, the Tier III cluster they formed.
 | Part | Rule | Knobs (*guesses*) |
 |---|---|---|
 | Daemon's Blood | Soulfire, hot, slow refill | Flame 27, flow 43, refill 29 |
-| Dragon's Breath | Burn, weak, almost never stops. Never lets go: it turns as normal; when the enemy it holds walks out of reach, the breath stretches after it, narrower and longer while the breath lasts, and snaps back when the enemy dies, hides, gets past the longest stretch, or the breath ends. Texts say "holds its prey", never "escaping" | Flame 6, flow 12, refill 180; 2x reach over 2 s, a third of the width |
+| Dragon's Breath | Burn, weak, almost never stops (its Flame a share of the tower's, as today). Never lets go: it turns as normal; when the enemy it holds walks out of reach, the breath stretches after it, narrower and longer while the breath lasts, and snaps back when the enemy dies, hides, gets past the longest stretch, or the breath ends. Texts say "holds its prey", never "escaping" | Flame x0.8, flow 12, refill 180; 2x reach over 2 s, a third of the width |
 | Yeti's Breath | every half second in the stream its Flame as magic damage at once, and Chill; no pool, so it reveals no Ghost (accepted) | Flame as Oil's, Chill 40% for 2 s |
-| Daemon: Torment (III) / Possession (IV) | Torment: Daze each second on an enemy whose Soulfire holds enough. Possession: a burning enemy that dies passes its own share of Soulfire to the nearest enemy | 80, Daze 0.35 s; 2 cells |
-| Yeti: Deep Freeze (III) / Shatter (IV) | Deep Freeze: freeze after staying in the stream. Shatter: the Aerie's rule, ice that ends bursts on enemies close by | 4 pulses, 1 s; 8 points within 1 cell |
-| Dragon: Terror (III) / Scorched Earth (IV) | Terror, merged with today's Meltdown: armor and plating feed the dragon's Burn, and a Burn that holds enough Dazes, so plated enemies are dazed more. Scorched Earth: the line a breath lay on burns on | Meltdown as today; 3 s, 10 a pulse |
-| Unchained | on the house ability bar: the captive breaks loose and carries both of its captive's nodes where the tower cannot reach; only how and when differ. Daemon's head: Soulfire, Torment and Possession on an area. Dragon: flies a straight line over the tower across the map with Burn, Terror and the burning line. Yeti: area cold, Deep Freeze, Shatter. It should stop enemies; damage alone did nothing in a team | charge by fuel burned, 800 |
+| Daemon: Torment (III) / Possession (IV) | Torment: Daze each second on an enemy whose Soulfire holds enough. Possession: a burning enemy that dies passes the Soulfire it still holds, once, to the nearest enemy | 80, Daze 0.35 s; 2 cells |
+| Yeti: Cold Snap (III) / Shatter (IV) | Cold Snap: freeze after staying in the stream. Shatter: the Aerie's rule, ice that ends bursts on enemies close by | 4 pulses, 1 s; 8 points within 1 cell |
+| Dragon: Terror (III) / Scorched Earth (IV) | Terror, merged with today's Meltdown: armor and plating feed the dragon's Burn, and a Burn that holds enough Dazes, so plated enemies are dazed more. Scorched Earth: the line a breath lay on burns on, never laid twice on the same ground | Meltdown as today; 3 s, 10 a pulse |
+| Unchained | on the house ability bar: the captive breaks loose and pours the tower's own fire, with the nodes the tower owns, where the tower cannot reach; only how and when differ. Daemon's head: Soulfire, Torment and Possession on an area. Dragon: flies a straight line over the tower across the map with Burn, Terror and the burning line. Yeti: area cold, Cold Snap, Shatter. It should stop enemies; damage alone did nothing in a team | charge by fuel burned, 800 |
 
 Refused: the locked jet; a cold pool (Frostbite); Wrath; Brittle.
 
@@ -302,8 +304,8 @@ Refused: the locked jet; a cold pool (Frostbite); Wrath; Brittle.
 |---|---|---|
 | Self Light | no node any more: the Beacon always stands in its own light | |
 | Longer Afterglow | Revealed lasts longer after leaving the light, on top of Afterglow | +3 s |
-| Watchman | the light rests on one Lit Sniper or Aerie, the one with a hidden enemy in its range, longest range first; every enemy within that tower's range is Revealed. Nothing hidden: it does nothing. A beam shows which tower. Only aiming towers, because hiding keeps every tower from aiming while area damage still reaches the hidden, and the Mortar's range would light half the map | |
-| Prism | at IV; all six marks stay (Sunder, Crack, Unravel, Singe, Vulnerable, Toll). Prism's held Toll counts as one Toll taken when it lands, never each tick | 2 stacks a mark, Vulnerable 1 |
+| Watchman | the light rests on one Lit tower that aims single shots (today the Sniper and the Aerie), the one with an enemy that hides in its range, longest range first; every enemy within that tower's range is Revealed. It holds that tower while such an enemy stands in its range; with none, it does nothing. A beam shows which tower. Only aiming towers, because hiding keeps every tower from aiming while area damage still reaches the hidden, and the Mortar's range would light half the map | |
+| Prism | at IV; all six marks stay (Sunder, Crack, Unravel, Singe, Vulnerable, Toll). Its Toll lands on entry or once it has worn off, never each tick; every stack that lands counts toward a rune, as from any source | 2 stacks a mark, Vulnerable 1 |
 
 Dropped: a damaging lens, the Lighthouse Lens beam, Signal Fire, Long Watch.
 
@@ -368,9 +370,6 @@ Every rule, tree and refusal above is the owner's decision. Numbers marked *gues
 
 ## Open questions
 
-- The Mortar, Scorcher and Beacon have not had their independent review; the planning session reviews them and
-  brings the owner what it finds.
 - Reveal in play: one live check on the Rift (round 6).
 - Agility after Tier IV: with the Sundial's shadow undodgeable, only the Sniper and the Aerie can be dodged. Not now.
-- Static and Arc share one icon, so do Kinship and Prism: give each its own, or show one.
-- The buy popup's "To buy" row per tower, once the trees are built.
+- The buy popup's "To buy" row per tower: the plan holds a draft, read by the owner when Phase 4 is accepted.
