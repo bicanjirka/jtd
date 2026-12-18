@@ -36,6 +36,7 @@ Whole: as today (the Order cluster and Fire for Effect together cost what the cl
 | Aftershock | where a Normal or a Flare shell landed, the ground bursts again `V-MO-AFTER-DELAY` later for `V-MO-AFTER` of the shell's damage. Damage only: no Crack, no rider, no ground, no call. A burst already due lands while the tower is frozen |
 | Fire for Effect | a landing Flare calls the next `V-MO-FFE` shells of the magazine onto it, at no reload; the node's text says so. The Mortar makes the call on its next turn, never from inside the landing, so a frozen Mortar calls when it thaws. **A called shell calls nothing** (R6). A landing Nuke calls nothing |
 | Nuke | its weight stays (`V-MO-NUKE`); its Radiation deals `V-MO-RADIATION` to every enemy on the board, as it does today with a smaller number. It must not kill in one shot |
+| Splash | the Mortar's blast is the Burst's Splash (R19): the term's text speaks of a shot; the shell texts name Splash where they describe the blast; the Mortar lists Splash among what it applies from the start, beside Heavy. No rule of the blast changes: each shell keeps its own edge share |
 | Double Crack | a shell's Crack is doubled: 2 shares, 4 with Deep Crack. The result does not depend on which was owned first (`DeepCrackMechanic` sets an absolute number today) |
 | Fusion, Rich Mix | no new rule; they move to Tier IV |
 | Lasting Mix | as today |

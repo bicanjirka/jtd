@@ -18,7 +18,7 @@ flowchart LR
   |---|---|---|
   | Sniper | Steady Aim, Sunder, Pursuit | Ricochet, Bleed, Snap Shot, Grudge, Execute, Long Shot |
   | Burst | Splash | Static, Arc, Doom, Blight, Storm Cloud, Effigy |
-  | Mortar | Heavy, Crack | Burn, Poison, Frost, Flare, Aftershock, Radiation |
+  | Mortar | Heavy, Splash, Crack | Burn, Poison, Frost, Flare, Aftershock, Radiation |
   | Scorcher | Oil, Singe | Soulfire, Chill, Daze, Freeze, Burning ground, Unchained |
   | Aerie | Freeze, Unravel, Alarm | Release, Ruby, Shade, Shatter, Eagles, Shockwave |
   | Obelisk | Drag, Toll | Shadow, Daze, Ages, Knell, Moon Shadow, Yesterday |

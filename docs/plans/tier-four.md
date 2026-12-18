@@ -147,6 +147,7 @@ Short records. Each says what it replaces. Only R4 and R1 change a record in `do
 | R16 | **Every free node has its own glyph.** Static and Arc, Kinship and Prism stop sharing one. | A rhombus shows what it gives. | The feature doc's open question. |
 | R17 | **Grudge counts every hit of its Sniper on an Elite, Champion or Boss**, a ricochet's hop too. | No exception to explain. | - |
 | R18 | **Frost hurts a frozen enemy more wherever it comes from**: the share of a frost pulse a Coated shell carries takes the frozen bonus (`V-MO-CRYO-FROZEN`) as the ground's own pulse does. It still counts nothing toward the freeze. | Owner, 2026-12-18. One rule for the player. | The plan was silent. |
+| R19 | **Splash is one term and one rule for the Burst and the Mortar**: a shot that lands hits everyone in its core in full and everyone out to its edge for a share. The term's text speaks of a shot, not a stone; the Mortar's shell texts name it, and its buy popup lists Splash beside Heavy. The Burst's Tier 0 node keeps the name. Built in `MO1`. | Owner, 2026-12-18. The two towers land by the same rule (`BurstBlasts`, `MortarImpact`); one word for it, as with Shatter (R13). | Splash as the Burst's word alone (built in T3). |
 
 ## Rules for every builder
 
