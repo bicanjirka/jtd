@@ -45,7 +45,9 @@ flowchart LR
 
 ## W3: the one live pass
 
-One `jtd-run` session, after Phase 3, for what no test can assert. Each check names what to look at.
+One `jtd-run` session, after Phase 3, for what no test can assert. Each check names what to look at. An Opus agent
+runs it, saves a shot per check, and reports in text with the shots' paths: the owner looks at the pictures, the
+orchestrator does not open them.
 
 | Check | Looks at |
 |---|---|
@@ -66,17 +68,27 @@ half a minute and judge whether it is fun. The owner judges; nobody tunes.
 
 ## W4: the final review
 
-The orchestrator starts **one** Fable subagent with this brief and nothing else, then fixes or answers what it finds
-(through builders), and reports the findings and their outcome to the owner.
+The review is split by what each model is best at (owner, 2026-12-18). Every reviewer gets the brief below and
+nothing else, with its own lines filled in. The orchestrator then fixes or answers what they find (through
+builders), and reports the findings and their outcome to the owner. `<base>` is the commit before Phase 1.
+
+| Reviewer | Points | Reads of the change |
+|---|---|---|
+| **One Fable subagent** | 1, 2, 5 | `git diff <base>..HEAD -- src/main/java ':!src/main/java/td/ui' ':!src/main/java/td/balance'`: the rules, without tests, painting and balance tooling |
+| An Opus reviewer per tower (seven) | 3, 4, 6, 7 | its tower's package, that package's tests, its tower's section of the feature request and of `values.md` |
+| An Opus reviewer for the shared parts | 3, 4, 6 | what no tower's package holds outside `td/ui`, with its tests |
+| An Opus reviewer for `td/ui` | 3, 5, 7 | `src/main/java/td/ui` and its tests; for 5: what the EDT reads that was not published to it |
+
+The Fable part is last and nothing is built on it: if the usage limit is short, it waits for the reset.
 
 > You review a finished feature of jTD, a Swing tower-defense game, before its owner accepts it. You have not seen
 > how it was built; judge what is there. Effort: high.
 >
 > Read `CLAUDE.md`, `docs/DESIGN.md`, `docs/features/FEATURE-tier-four.md` (what was asked) and
-> `docs/plans/tier-four/values.md` (the numbers that were asked). Then read the change: `git diff <base>..HEAD`, where
-> `<base>` is the commit before Phase 1.
+> `docs/plans/tier-four/values.md` (the numbers that were asked). Then read your part of the change: `<the reviewer's
+> row of the table>`.
 >
-> Report, each finding with file and line and a way to see it:
+> Report only the points `<the reviewer's points>` of this list, each finding with file and line and a way to see it:
 > 1. A rule of the feature request the code does not follow, or follows only in some cases. Read both sides of a
 >    rule in the code: the tower's and the enemy's.
 > 2. A chain that can feed itself and has no stop in code with a test.

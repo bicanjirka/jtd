@@ -61,7 +61,32 @@ tower can use them, without changing how the Aerie plays. Its second user is pla
 
 **Verify:** `td.PerformanceHarness only=AERIE`; one `PreviewBoard` render of each stone's tower with a full nest.
 
+## AE0: the exit watch and the Alarm's signs (Phase 3, before AE2)
+
+Owner, 2026-12-18 (R27): what asks about the end of a lane asks one shared part, and the player sees the Alarm.
+
+| Part | Rule |
+|---|---|
+| The exit watch | one collaborator of the world answers which enemies stand in the stretch where the Alarm listens (R25), lane by lane, hidden ones too. It reads the enemies once a tick, on the first question, not once for each asker. Every answer checks its few members again (alive, still in the stretch), so an enemy that died or was put back earlier in the tick is not counted; an enemy that appears during the tick makes it read again. Handed to each Aerie as `StoneSky` is to stones. `NearExitTargetQuery`'s scan for each Aerie goes |
+| The stretch | its length stays `V-AE-ALARM-REACH`, one number, where the watch can read it without knowing a tower (beside `FinishLine`); update its "Where". Targeting's preference (`PreferringSelector`) keeps its rule and its code |
+| The lane's end lights | while an Aerie's Alarm sounds, the stretch of every lane that holds an enemy in it is lit: one flat band along the path. A lane whose only enemy there is hidden lights too; no enemy is marked |
+| The bell | every Aerie whose Alarm sounds carries the Alarm's bell as a flat sign |
+
+**Owns:** the watch and its hand-out in the world, `A/` (the Alarm's question), the band's and the bell's frame builders
+and draw records. **May not touch:** `td/enemy/PathMotion` (OB2 and AE2 change it), `PreferringSelector`.
+**Base:** `main` after Phase 2's performance fixes. **Size:** M.
+
+**Tests (harm)**
+- The watch counts an enemy in the stretch, a hidden one too, and neither one that died nor one put back out of the
+  stretch earlier in the same tick; an enemy that appears in the stretch during the tick counts.
+- Two Aeries asking in one tick get one answer, and the Alarm speeds loading as before (AE1's test still holds).
+
+**Verify:** one `PreviewBoard` render of a lit lane's end and a ringing Aerie. The orchestrator measures `only=AERIE`.
+**Stop and ask** if the answer cannot be exact without a hook in how enemies move.
+
 ## AE2: the two spells and the kept charge (Phase 3)
+
+The eagles' pick and the Alarm's charge ask the exit watch (AE0); they scan no enemies of their own for it.
 
 Both spells use the house bar and cost a full bar, so one is held at most. A freeze this tower lands earns
 `V-AE-MOON-UNIT` (Moonstone) or `V-AE-BLOOD-UNIT` (Bloodstone); each second the Alarm sounds earns as one freeze.
@@ -80,7 +105,7 @@ slows it: carrying back is a new move, and it never moves an enemy forward. Read
 touching lanes.
 
 **Owns:** `A/`, the carry-back in `td/enemy/PathMotion`, the tower's line in `td/save/GameSaveText` (the charge
-only), the Aerie's frame builder and draw records. **Base:** AE1, S1. **Size:** L.
+only), the Aerie's frame builder and draw records. **Base:** AE1, AE0, S1. **Size:** L.
 
 **Tests (harm)**
 - The charge survives the end of a wave and a save and load; a tower without the stone saves and loads as before.

@@ -95,13 +95,15 @@ flowchart LR
         SN2[SN2 Sniper spells]
         OB2[OB2 Moon and Yesterday]
         BU2[BU2 Burst Tier IV]
+        AE0[AE0 exit watch, Alarm signs]
         AE2[AE2 Aerie spells]
         SC2[SC2 Unchained]
     end
     SN1 --> SN2
     OB1 --> OB2
     BU1 --> BU2
-    AE1 --> AE2
+    AE1 --> AE0
+    AE0 --> AE2
     AE1 --> SC2
     SC1 --> SC2
 ```
@@ -155,6 +157,7 @@ Short records. Each says what it replaces. Only R4 and R1 change a record in `do
 | R24 | **The Hexer's two new clusters are named Hex's End** (Reckoning / Blight Cloud) **and Hex's Grip** (Choking Hexes / Hex of Backlash). **Under Backlash regeneration strikes even at full health**, where it would have restored nothing. **A Doom's payout is true damage** (the owner's name): damage that no reduction changes again, a measure of damage beside reduced and lethal and not a damage type, so a shield and the counts by type treat it as its type. The Effigy uses it too. | Owner, 2026-12-18 (names, Backlash); the orchestrator (exact damage: the plan's rule had no path in the code). | Regeneration striking only for what it would have restored; a payout scaled up inside the Burst by the target's reductions. |
 | R25 | **A rune's shadow reaches everywhere within the Sundial's reach**, not only where the shadow lies. **A Knell strikes an enemy once for each rune**, however many knelling stones' fields hold it. **The Alarm sounds while any enemy, hidden ones too, is past the finish line or within 4 cells of its exit**, whichever is further out. | Owner, 2026-12-18: a fixed 8 cells makes no sense on some levels; one rule for a rune, counted or knelled. | A rune striking outside the field only under the shadow itself; each knelling stone striking; an Alarm at a fixed 8 cells; an Alarm deaf to hidden enemies. |
 | R26 | **The Grudge raises every shot of its Sniper, and the first crit of a shot it aimed, at any enemy, spends it**; a hop adds a stack on a high rank (R17) and never spends. **A hop of a Hollow Point round Bleeds its enemy too.** **A dodged shot does not hop.** **The Beacon in its own light counts for Kinship and may be Mentor's apprentice.** | Owner, 2026-12-18: a crit on anyone spends the Grudge; the orchestrator's catch, accepted: a hop's crit on a bystander would throw away what was built for the prey. | A Grudge only against high ranks that waits for the next one; a hop that carries the stats and no Bleed; a missed shot that flies on; a Beacon left out of its own Kinship or Mentor. |
+| R27 | **What asks about the end of a lane asks one shared part, the exit watch**, which reads the enemies once a tick. **While an Aerie's Alarm sounds, the end of each lane that holds an enemy lights up and every ringing Aerie carries a bell**; no enemy is marked, so a hidden one is not pointed at. Built in `AE0`, before `AE2`. | Owner, 2026-12-18: no mechanic scans every enemy for itself, and the player has to know the Alarm is sounding and where. | A scan for each Aerie on each turn; an Alarm shown only in the tower's info pane; a sign over the enemies. |
 
 ## Rules for every builder
 
@@ -223,17 +226,31 @@ verdict if run; the picture's path; the values whose "Where" you filled; anythin
   reason, not as a bare order.
 - **Worktrees.** One per builder, branched from `main`'s tip when the phase starts. Other sessions use the main
   checkout: never build or measure there, and stage only your own files, by name.
-- **Integration.** Rebase each finished branch onto `main` in the order of the arrows, never merge. Resolve the shared
-  tables yourself. `mvn verify` on `main` after each. Raise `GameSaveText.FORMAT` once, in the phase's last commit.
-  Never push.
+- **Integration.** Rebase each finished branch onto `main` in the order of the arrows, never merge. `mvn verify` on
+  `main` after each. Raise `GameSaveText.FORMAT` once, in the phase's last commit. Never push.
 - **Acceptance of a package:** its tests guard the listed harms, the values are as written, no debt grew, no
   type test or kind check slipped in, the picture reads.
 - **End of a phase:** `mvn verify` and `td.PerformanceHarness` on `main`; tell the owner what the phase added and how
   to see it; after the owner's yes, squash the phase to one commit (keep apart a tooling fix or a bug of `main`),
   write its message fresh.
-- **One reviewer at a time.** At most one Fable subagent; use it for the final review (`wrap-up.md`). Do not give
-  it your conclusions.
-- **Progress:** a short line to the owner at least every 15 minutes, with the health of every running builder.
+- **One reviewer at a time.** At most one Fable subagent; use it for the Fable part of the final review
+  (`wrap-up.md`). Do not give it your conclusions.
+- **Fable is spent on three things only** (owner, 2026-12-18, to finish inside the usage limit): a question about a
+  rule, the risky code of a package at its acceptance, the final review. The rest is Opus's:
+  - *First review.* An Opus reviewer that did not build the package checks the acceptance list and reports in at most
+    30 lines. The orchestrator reads that report, the hand-back and the risky code only. Phase 3's risky code: SN2 the
+    claim that keeps two Snipers off one cast, the charge spent only when the shot fires; OB2 the backward step that
+    never moves an enemy forward, once a day across stones; BU2 the Effigy's chain stop, the cloud while its tower is
+    frozen; AE2 the saved charge and its record, the carry-back along lanes, the eagles' claim, the Boss freeze limit;
+    SC2 Possession passing once, Scorched Earth not laid twice, one piece of code for three captives, the Dragon's
+    path against the paint budget.
+  - *Integration.* An Opus integrator rebases, resolves the shared tables, runs `mvn verify` and raises the save
+    format. It brings the orchestrator only a conflict that is not a row beside a row.
+  - *Hand-backs* are at most 40 lines and point to files. Logs go to files; the orchestrator reads their last lines.
+  - *Waiting costs.* Every notice wakes the orchestrator and makes it read its whole session again: one notice per
+    run, at its end, never one per step.
+  - *Phase 4 starts in a fresh session*, from "Where the build stands".
+- **Progress:** a short line to the owner when a builder hands back, asks or is stuck; none by the clock.
 - **Stop and ask the owner** when a builder's question is about a rule of play, a name or a value; when a phase cannot
   go green without changing the design; when the paint budget cannot be met by a simpler look.
 
@@ -245,18 +262,25 @@ this says what is owed. W2 removes this section when the plan moves to `shipped/
 - **Phase 1** is built, accepted by the owner and one commit ("Build the shared parts of Tier IV").
 - **Phase 2** is built and accepted by the owner (2026-12-18), one commit per tower at the owner's wish. `mvn verify`
   is green on its tip (2716 tests) and the save format is 21. Decisions R18 to R26 came out of it.
-- **Owed from Phase 2: the performance verdict.** All that day the laptop ran at about a third of its speed (Windows was
-  set right; the processor would not go past its base speed), so `td.PerformanceHarness` gave no verdict. The owner
-  restarted it afterwards. First job of the next session, before any builder runs: the harness, pinned, on `main`'s
-  tip, in a worktree that holds a copy of the main checkout's `perf/machine-speed.txt`: the default loadout with
-  `--draws`, then `beacons`, `hexes`, `zones`, `nukes`, `few-mortars` and `only=` OBELISK, SCORCHER, AERIE, SNIPER,
-  BURST, MORTAR. What is over budget gets a fix in a commit of its own, or goes to the owner if only a design change
-  can meet it.
-- What is known of speed, from runs at the slow speed that compare only with each other (p99, default loadout): before
-  Phase 1 tick 1.81 ms, frame build 1.90 ms, 644 KB, paint 19.9 ms at 1x and 43.5 ms at 2x; after Phase 1 tick 2.03 to
-  2.12 ms and paint 48.3 to 48.7 ms at 2x. The cause was the drawing of lit enemies (`LitEnemyDraw`), since every
-  Beacon's free Lantern lights them; Phase 2 made that drawing cheaper and nobody has measured it since.
-- **Next is Phase 3:** SN2, OB2, BU2, AE2, SC2. SC2 needs the shared ice ledger (`td.tower.IceLedger`,
+- **Phase 2's performance verdict** (measured after the restart, at full speed, pinned, on `bf6dd1b42`; p99). In
+  budget: the default loadout (tick 0.76 ms, frame build 0.87 ms, 721 KB, paint 8.0 ms at 1x and 15.97 ms at 2x, so
+  the 2x paint has no room left), `beacons`, `hexes`, `few-mortars`, and Scorcher (tick 0.98 ms), Sniper and Burst
+  alone. Over, and over the same before the feature, known gaps of `TODO.md`: `zones`, `nukes`, Mortar alone. Over
+  since the feature and fixed in three commits of their own: Aerie alone (tick 1.105 ms and 1051 KB a frame build;
+  0.72 ms and 557 KB with the fix; 0.937 ms and 668 KB before the feature), Obelisk alone (held frames 18.0 ms at 2x;
+  11.3 ms with the fix; 8.7 ms before). With the fixes the default loadout reads tick 0.62 ms and paint 13.7 ms at 2x.
+- **Owed at Phase 3's end, before its acceptance: one look at the ticks that are in budget but slower than before
+  the feature** (`29363b3f6`, p99, same machine and day): `beacons` 0.78 to 0.90 ms, `few-mortars` 0.57 to 0.68 ms,
+  Obelisk alone 0.35 to 0.46 ms (its board holds 92 enemies at the peak against 80, and a profile put the feature's
+  own Obelisk code at 9% of its tick), default 0.585 to 0.62 ms. Profile each against the base (`--jfr`), fix what
+  the rules do not need, and report to the owner what remains and why. Faster than before: Aerie, Sniper and Burst
+  alone, `zones`; the same: `hexes`, `nukes`, Scorcher and Mortar alone.
+- At a phase's end run the harness the same way: pinned, on `main`'s tip, in a worktree that holds a copy of the main
+  checkout's `perf/machine-speed.txt`: the default loadout, `beacons`, `hexes`, `zones`, `nukes`, `few-mortars` and
+  `only=` each of the six towers, and the same run on the phase's base to compare with. **The owner's measure
+  (2026-12-18): a slower engine (tick, frame build) is not accepted and gets a fix; a small slowdown in painting is
+  accepted, since `/jtd-visual-polish` redoes the towers' looks later; a large one in painting is not.**
+- **Next is Phase 3:** AE0 (then AE2 on it), SN2, OB2, BU2, SC2. SC2 needs the shared ice ledger (`td.tower.IceLedger`,
   `td.tower.ShatterBurst`) and SC1, both on `main`. Free-node glyph rows still owed: `burst.tier.4` (BU2) and the
   Sniper's Tier IV free node (SN2).
 - **Then Phase 4.** `tier-four/wrap-up.md` § "Carried from the build" holds what Phases 1 and 2 left for it.
