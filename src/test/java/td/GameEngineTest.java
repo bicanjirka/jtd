@@ -269,7 +269,9 @@ class GameEngineTest {
                 .withCustomEnemies(List.of(jammer)));
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
-        Tower tower = engine.getGameWorld().towers().all().getFirst();
+        // without Steady Aim, whose stacks speed each shot beyond the rate
+        Tower tower = TowerFixtures.buffed(engine.getGameWorld().towers().all().getFirst(), engine.getGameWorld(),
+                TowerModifiers.aimStacks(-100));
         engine.nextWave();
 
         engine.doTick(1);

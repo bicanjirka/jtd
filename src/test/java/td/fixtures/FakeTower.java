@@ -4,7 +4,6 @@ import td.damage.DamageType;
 import td.stat.StatBreakdown;
 import td.stat.StatModifiers;
 import td.stat.StatPart;
-import td.tower.AppliedEffect;
 import td.tower.AttackRows;
 import td.tower.BuffEmitter;
 import td.tower.ComposedTower;
@@ -162,11 +161,6 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
     @Override
     public SheetHeading heading() {
         return SheetHeading.of("", "");
-    }
-
-    @Override
-    public List<AppliedEffect> baseApplies() {
-        return List.of();
     }
 
     @Override

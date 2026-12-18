@@ -1,11 +1,8 @@
 package td.tower.scorcher;
 
 import td.damage.DamageUnits;
-import td.effect.EffectKind;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
-import td.term.TermText;
-import td.tower.AppliedEffect;
 import td.tower.AttackRows;
 import td.tower.FightReadout;
 import td.tower.SheetHeading;
@@ -14,24 +11,16 @@ import td.tower.TowerStat;
 import td.tower.TowerStatLine;
 import td.tower.TowerStatRow;
 import td.tower.TowerStats;
-import td.tower.TowerTerm;
 
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 
-/** What a Scorcher's sheet says of it: its flame, what a whole stream gives an enemy, and the burn it pours. */
+/** What a Scorcher's sheet says of it: its flame, and what a whole stream gives an enemy. */
 final class ScorcherSheet implements TowerSheetContent {
 
     private static final SheetHeading HEADING = SheetHeading.of(
             "Streams flame into everything in its cone until its oil runs out, then refills; what it pours goes on hurting.", "nearest");
-
-    private final String name;
-
-    /** The sheet of the Scorcher called {@code name}. */
-    public ScorcherSheet(String name) {
-        this.name = name;
-    }
 
     /** Flame, then what one stream gives an enemy; its oil has rows of its own. */
     @Override
@@ -55,12 +44,6 @@ final class ScorcherSheet implements TowerSheetContent {
     @Override
     public FightReadout readout(Function<TowerStat, StatBreakdown> live) {
         return FightReadout.none();
-    }
-
-    @Override
-    public List<AppliedEffect> baseApplies() {
-        return List.of(new AppliedEffect(EffectKind.BURN, List.of(new AppliedEffect.Source(this.name,
-                TermText.of("its stream pours ").plus(TowerTerm.FLAME).plus(" into ").plus(EffectKind.BURN)))));
     }
 
     /** What a full tank's stream at {@code stats} gives one enemy outside its bands, in points. */

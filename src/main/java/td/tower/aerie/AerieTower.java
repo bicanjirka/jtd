@@ -97,7 +97,7 @@ public final class AerieTower implements TowerKind {
         this.brood = new AerieBrood(published, COOLDOWN_MAX);
         this.ice = new AerieIce(site, clock, enemies, hits);
         this.impact = new AerieImpact(arming, hits, this.ice, this.brood, this::spec);
-        this.sheet = new AerieSheet(this.displayName(), site, published, this.brood, this::spec,
+        this.sheet = new AerieSheet(site, published, this.brood, this::spec,
                 () -> mechanics.nodeBringing(ReleaseMechanic.class::isInstance));
     }
 

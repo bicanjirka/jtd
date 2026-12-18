@@ -108,11 +108,11 @@ public final class BurstUpgrades {
             .inTier(3);
 
     public static final UpgradeTree TREE = UpgradeTree.forked(
-            List.of(UpgradeTier.open(),
+            List.of(UpgradeTier.open().withMechanics(),
                     UpgradeTier.gated(60).withBonus(TowerModifiers.areaRadius(0.3f).plus(TowerModifiers.blastEdge(0.6f))),
                     UpgradeTier.gated(120).withMechanics(),
                     UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.25f)),
-                    UpgradeTier.gated(500)),
+                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP)),
             List.of(LONG_THROW, FLINT_STONES, SHARP_STONES,
                     STORMCALLER, HEXER, ARC, HEX_OF_DOOM, HEX_OF_BLIGHT,
                     RECKONING, BLIGHT_CLOUD, CONTAGION, CHAIN_LIGHTNING, WILD_ARC, CONDUCTOR,
@@ -126,6 +126,7 @@ public final class BurstUpgrades {
                     UpgradeCluster.of("Storm", SHOCKWAVE, THUNDERSTRIKE)));
 
     public static final MechanicCatalogue<BurstMechanic> MECHANICS = MechanicCatalogue.of(
+            entry(UpgradeTree.tierNodeId(0), SplashMechanic::new),
             entry(STORMCALLER.id(), StaticMechanic::new),
             entry(HEXER.id(), SoulbrandMechanic::new),
             entry(ARC.id(), ArcMechanic::new),

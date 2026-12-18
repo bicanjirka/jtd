@@ -37,7 +37,7 @@ public enum EffectKind implements Term {
     SICKENED("Sicken", EffectRule.of(EffectCategory.DEBUFF).countingUpTo(200)
             .perStack(EnemyStat.SPIRIT, -1f)),
     /** Each stack lowers armor by five. */
-    SUNDERED("Sunder", EffectRule.of(EffectCategory.DEBUFF).countingUpTo(20)
+    SUNDERED("Sunder", EffectRule.of(EffectCategory.DEBUFF).countingUpTo(EffectKind.MOST_DEFENCE_STACKS)
             .perStack(EnemyStat.ARMOR, -5f)),
     /** Each stack, one per source, takes agility and resilience: it dodges less, and crits come more often and hit harder. */
     EXPOSED("Expose", EffectRule.of(EffectCategory.SPOTTED).inSharesUpTo(3)
@@ -60,24 +60,25 @@ public enum EffectKind implements Term {
     ANCHORED("Anchor", EffectRule.of(EffectCategory.SOFT_CC)
             .slowingBy(0.25f).tagged(EffectTag.SPEED_CEILING)),
     /** Each stack lowers magic resist by five. */
-    UNRAVELED("Unravel", EffectRule.of(EffectCategory.DEBUFF).countingUpTo(20)
+    UNRAVELED("Unravel", EffectRule.of(EffectCategory.DEBUFF).countingUpTo(EffectKind.MOST_DEFENCE_STACKS)
             .perStack(EnemyStat.MAGIC_RESIST, -5f)),
     /**
      * Time spent in a field, held by the fields it stands in and lost a stack at a time outside every one; each stack
      * is Frailty, more damage taken from every source.
      */
     TOLL("Toll", EffectRule.of(EffectCategory.DEBUFF).countingUpTo(10)
-            .perStack(EnemyStat.PHYSICAL_DAMAGE_TAKEN, 0.04f).perStack(EnemyStat.MAGIC_DAMAGE_TAKEN, 0.04f)),
+            .perStack(EnemyStat.PHYSICAL_DAMAGE_TAKEN, 0.04f).perStack(EnemyStat.MAGIC_DAMAGE_TAKEN, 0.04f)
+            .tagged(EffectTag.TALLIED)),
     /** The field's slow, as strong as the field that gives it; of two fields the deeper holds. */
     DRAGGED("Drag", EffectRule.of(EffectCategory.SOFT_CC).tagged(EffectTag.SLOWS_CASTS)),
     /** Spirit at its lowest while it lasts, so heals, shields and rewinds are worth nothing. */
     DEAD_ZONE("Dead Zone", EffectRule.of(EffectCategory.DEBUFF)
             .perStack(EnemyStat.SPIRIT, StatModifier.setTo(-100f))),
     /** Each stack takes five points of plating; each source keeps its own share. */
-    CRACKED("Crack", EffectRule.of(EffectCategory.DEBUFF).inSharesUpTo(10)
+    CRACKED("Crack", EffectRule.of(EffectCategory.DEBUFF).inSharesUpTo(EffectKind.MOST_DEFENCE_STACKS)
             .perStack(EnemyStat.PLATING, -DamageUnits.ofPoints(5f))),
     /** Each stack takes five points of insulation; each source keeps its own share. */
-    SINGED("Singe", EffectRule.of(EffectCategory.DEBUFF).inSharesUpTo(10)
+    SINGED("Singe", EffectRule.of(EffectCategory.DEBUFF).inSharesUpTo(EffectKind.MOST_DEFENCE_STACKS)
             .perStack(EnemyStat.INSULATION, -DamageUnits.ofPoints(5f))),
     /** Stuck in tar: a plain slow, as strong as its source gives. */
     TARRED("Tar", EffectRule.of(EffectCategory.DEBUFF).tagged(EffectTag.ONLY_SLOWS)),
@@ -122,6 +123,9 @@ public enum EffectKind implements Term {
      */
     SEALED("Seal", EffectRule.of(EffectCategory.BUFF).perStack(EnemyStat.MOVE_SPEED, StatModifier.setTo(0f))
             .tagged(EffectTag.STOPS, EffectTag.NOT_RENEWED).helpsCarrier());
+
+    /** The most stacks of a debuff that takes armor, magic resist, plating or insulation. */
+    private static final int MOST_DEFENCE_STACKS = 20;
 
     /** How long a crack lasts, whoever applies it. */
     public static final int CRACKED_TICKS = 100;

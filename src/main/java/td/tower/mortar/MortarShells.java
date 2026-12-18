@@ -40,19 +40,18 @@ final class MortarShells {
                 .withSize(shot.value(TowerStat.PROJECTILE_SIZE));
     }
 
-    BlastRadii blastOf(FiredShell shell, MortarSpec spec) {
+    BlastRadii blastOf(FiredShell shell) {
         TowerStats stats = shell.stats();
         ShellKind kind = shell.kind();
-        float extra = kind.wideningCells(stats.value(TowerStat.HEAVY_BLAST), spec.payload().extraCells());
+        float extra = kind.blast().wideningCells(stats);
         float core = (stats.value(TowerStat.AREA_RADIUS) + kind.blast().extraCoreCells() + extra) * this.site.cellPixels();
         float edge = (stats.value(TowerStat.BLAST_EDGE) + kind.blast().extraEdgeCells() + extra) * this.site.cellPixels();
         return new BlastRadii(core, Math.max(core, edge), kind.blast().edgeShare());
     }
 
-    /** How wide, in pixels, the ground a {@code kind} leaves is: a payload's widened by its Payload spec. */
-    float groundRadius(ShellKind kind, ShellKind.Ground ground, BlastRadii blast, MortarSpec spec) {
-        return ground.blastShare() > 0f ? ground.blastShare() * blast.edge()
-                : (ground.radiusCells() + (kind.isPayload() ? spec.payload().extraCells() : 0f)) * this.site.cellPixels();
+    /** How wide, in pixels, the ground a shell leaves is: its own cells, or a share of its blast's edge. */
+    float groundRadius(ShellKind.Ground ground, BlastRadii blast) {
+        return ground.blastShare() > 0f ? ground.blastShare() * blast.edge() : ground.radiusCells() * this.site.cellPixels();
     }
 
     /** How long the ground a {@code kind} leaves lasts: a payload's lengthened by its Payload spec. */

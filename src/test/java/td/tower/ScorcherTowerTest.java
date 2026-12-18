@@ -15,6 +15,7 @@ import td.tower.scorcher.CoreMechanic;
 import td.tower.scorcher.HeatstrokeMechanic;
 import td.tower.scorcher.MeltdownMechanic;
 import td.tower.scorcher.OilLevel;
+import td.tower.scorcher.OilMechanic;
 import td.tower.scorcher.ScorcherMechanic;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.SingeMechanic;
@@ -41,10 +42,12 @@ class ScorcherTowerTest {
     private static final UpgradeNode THERMAL_SHOCK = UpgradeNode.of("test.thermal_shock", "Thermal Shock", 1);
     private static final UpgradeNode MELTDOWN = UpgradeNode.of("test.meltdown", "Meltdown", 1);
     private static final UpgradeNode HEATSTROKE = UpgradeNode.of("test.heatstroke", "Heatstroke", 1);
-    /** Tier I opens a mechanic of its own, as a Scorcher's does; no tier gives a bonus. */
-    private static final List<UpgradeTier> TIERS = List.of(UpgradeTier.open(), UpgradeTier.gated(60).withMechanics(),
+    /** Tier 0 and Tier I each bring a mechanic of their own, as a Scorcher's do; no tier gives a bonus. */
+    private static final List<UpgradeTier> TIERS = List.of(UpgradeTier.open().withMechanics(),
+            UpgradeTier.gated(60).withMechanics(),
             UpgradeTier.gated(120), UpgradeTier.gated(200), UpgradeTier.gated(500));
     private static final MechanicCatalogue<ScorcherMechanic> MECHANICS = MechanicCatalogue.of(
+            entry(UpgradeTree.tierNodeId(0), OilMechanic::new),
             entry(UpgradeTree.tierNodeId(1), SingeMechanic::new),
             entry(CORE.id(), CoreMechanic::new),
             entry(SOULFIRE.id(), SoulfireMechanic::new),

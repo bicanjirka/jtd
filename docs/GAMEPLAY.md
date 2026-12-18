@@ -100,16 +100,17 @@ and its upgrades cost.
 
 Every tower, the Beacon included, has its own upgrade tree of five tiers, shown in place of the
 wave preview once the tower is selected. A tier opens with XP alone (Tier I at 60, Tier II at 120, Tier III at 200,
-Tier IV at 500); Tier IV has no upgrades yet and gives nothing as it opens, though the tower still rises to it;
+Tier IV at 350); Tier IV has no upgrades yet and gives nothing as it opens, though the tower still rises to it;
 every tower an enemy reached earns its bounty as XP when its walk ends,
 killed or leaked (a Beacon earns with the towers it lights). Once a tier is open its upgrades cost only credits, and
 a tier may give the tower stats or a perk of its own, free from the moment its XP opens it and never refunded: its tier node,
-first in the tier's row and marked with its numeral, which no click buys or sells. In a
+first in the tier's row and drawn as a rhombus marked with what it gives, which no click buys or sells. In a
 tier an upgrade stands alone, follows one it needs (in the same tier or the one below), or belongs to a cluster:
-one framed set of which a tower keeps one active, switched for free between waves, which sells back what came
-after the old one. Attune, in Tier 0, gives each tower its own mechanic. The Burst's Stormcaller or Hexer is a
+one framed set of which a tower keeps one active, switched for free between waves. A switch carries each owned
+follow-up of the old one to its counterpart behind the new one, a member of the follow-up's own cluster, for free
+along the whole chain, and sells back the rest of what came after the old one. Attune, in Tier 0, gives each tower its own mechanic. The Burst's Stormcaller or Hexer is a
 Tier I cluster like any other, and its pick makes it a Stormcaller or a Hexer; switching sides later works only
-between waves and sells the old side's upgrades. A downgrade takes a node back with everything that needs it, refunds three quarters of what
+between waves and sells those of the old side's upgrades it does not carry. A downgrade takes a node back with everything that needs it, refunds three quarters of what
 they cost (selling afterwards pays what selling would have) and reopens the choices they made. Upgrade
 prices are multiples of the tower's price. A tower stands taller on a wider, richer footing with each tier it has open,
 and Tier IV, no taller, thicker, with a lit ring in its footing; when a tier opens, the tower dips squat, rises past
@@ -118,7 +119,7 @@ its title line, each tier as a band with its numeral, and under a locked tier's 
 toward its gate. The Info pane shows a tier's free stats apart from the tower's base, as it shows an upgrade's.
 A tower that picks one target takes, in order: an enemy with Priority, one about to leak (most of the way along its
 path), one that taunts, then its own choice.
-A round node changes a number and a square one adds an ability; where a tree holds two builds, one leans left and
+A round node changes a number, a square one adds an ability and a rhombus is a tier's free node; where a tree holds two builds, one leans left and
 the other right. Where the builds are the two members of a cluster (the Burst's Stormcaller and Hexer), their
 nodes share slots: a slot shows the picked side's node, the hovered side's while you hover one, and a dashed `?`
 before either is picked. A tower in the Towers bar is drawn as a node is, its price on the tag at its foot. A small badge on a node's corner stands for a need more than a tier below. Selecting a Beacon marks every
@@ -129,7 +130,7 @@ flowchart BT
     t0[Tier 0<br/>Attune, Range, the tower's own] -->|XP 60| t1[Tier I]
     t1 -->|XP 120| t2[Tier II]
     t2 -->|XP 200| t3[Tier III]
-    t3 -->|XP 500| t4[Tier IV<br/>empty for now]
+    t3 -->|XP 350| t4[Tier IV<br/>empty for now]
 ```
 
 ### Towers in ice
@@ -313,8 +314,8 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Drag | Control | Debuff | Slows by as much as the field gives, deeper with every stack of Toll, and stretches what it casts as much; only the strongest slow counts, and speed comes back over its last 0.5 s. |
 | Wither | Weakness | Debuff | While it lasts its Regeneration can't rise above 0, so a Heal restores nothing. |
 | Dead Zone | Weakness | Debuff | Spirit -100, so Heal and Shield are worth nothing. |
-| Crack | Weakness | Debuff | Each stack: Plating -5, up to 10 stacks; each tower keeps its own share for as long as it keeps it up. |
-| Singe | Weakness | Debuff | Each stack: Insulation -5, up to 10 stacks; each tower keeps its own share for as long as it keeps it up. |
+| Crack | Weakness | Debuff | Each stack: Plating -5, up to 20 stacks; each tower keeps its own share for as long as it keeps it up. |
+| Singe | Weakness | Debuff | Each stack: Insulation -5, up to 20 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Tar | Weakness | Debuff | Slows by 40%; only the strongest slow counts, and speed comes back over its last 0.5 s. |
 | Bleed | Affliction | Debuff | Physical damage for every cell it travels, ignoring Armor and Plating; standing still, it takes none. |
 | Soulfire | Affliction | Debuff | A pool of fuel that it deals in full, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in, its own beside Burn and Poison; it adds a stack of Scorch and Sicken every 0.5 s while it lasts, and every tower can see and aim at it. |
@@ -372,6 +373,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Daylight | Buff | An enemy in a Beacon's light gives its allies no aura: no shroud, command, mending, ward or jam reaches out of it. |
 | Prism | Buff | A Beacon's light carries the mark of every kind of tower it lights; the mark fades by its own rule once the enemy leaves. |
 | Shatter | Buff | As a Freeze the tower landed ends, the ice bursts on the enemies around it. |
+| Splash | Buff | Where a stone lands it bursts: every enemy within the blast's edge takes a share of its hit, every enemy within its radius all of it. |
 | Arc | Buff | Lightning a primed stone carries from where it lands, jumping from enemy to enemy as magic. |
 | Hex | Buff | A curse a Hexer casts with its Soul; each kind does its own thing. |
 | Static | Buff | Every enemy its stones or their lightning damage carries a stack, one per Stormcaller; badly hurt, the enemy discharges into itself for each stack and pays each Stormcaller that tagged it in Spark. |

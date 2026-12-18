@@ -4,7 +4,6 @@ import td.damage.DamageUnits;
 import td.term.Term;
 import td.term.TermNumbers;
 import td.term.TermText;
-import td.tower.TowerStat;
 import td.tower.TowerStats;
 import td.tower.TowerTerm;
 
@@ -30,8 +29,7 @@ public final class FusionMechanic implements MortarMechanic {
 
     @Override
     public TermText describe(TowerStats stats) {
-        int nuke = ShellKind.NUKE.damage(stats.damage(), stats.value(TowerStat.NORMAL_DAMAGE),
-                stats.value(TowerStat.HEAVY_DAMAGE));
+        int nuke = ShellKind.NUKE.damage(stats);
         return this.fuses(" that hits for " + TermNumbers.number(DamageUnits.inPoints(nuke)) + " damage");
     }
 

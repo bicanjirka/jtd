@@ -136,7 +136,7 @@ The player never sees the percent. The name stays the plain word; the board's pi
 |---|---|---|---|
 | Armored | `armored` | +400 armor at Champion, climbing with rank | magic, Sunder, armor penetration, Bleed, Meltdown |
 | Resistant | `resistant` | +400 magic resist at Champion, climbing with rank | physical, Unravel, magic penetration |
-| Plated | `plated` | +40 plating at Champion (points off every physical hit), climbing with rank | big hits, Crack, flat penetration, magic, Bleed |
+| Plated | `plated` | +40 plating at Champion (points off every physical hit), climbing with rank | big hits, Crack, Shadow, magic, Bleed |
 | Insulated | `insulated` | +40 insulation at Champion (points off every magic hit), climbing with rank | physical, Singe, Shadow damage, big magic hits |
 | Resilient | `resilient` | +100 resilience (immune to crits) | Scorch, Expose, damage that doesn't lean on crits |
 | Agile | `agile` | +100 agility: dodges aimed shots | area damage, damage over time, Freeze and Daze, Expose, accuracy |

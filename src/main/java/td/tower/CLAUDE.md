@@ -82,12 +82,16 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
    (`TowerSheetContent`). `TowerFactory` builds its `TowerBlueprint` from the tree and hands `of` an `OwnedMechanics`
    on the catalogue: the kind reads its mechanics only from what it is handed, never from `*Upgrades.MECHANICS`, so a
    test hands it fixture nodes and mechanics.
-   Anything the tower does beyond its basic attack is a tier 0 node, never built into the bare tower.
+   Its signature is its Tier 0's own node, held from the start: a tier like the others, listed under
+   `UpgradeTree.tierNodeId(0)`. Where the signature is the basic attack itself, that node's mechanic names and describes
+   it, and the sheet says what the tower applies only through its nodes. Anything else the tower does is a node, never
+   built into the bare tower.
 2. A `TowerFactory.Type` constant, its typed factory and `createTower` case; its factory in `TowerFixtures`; the
    package in the tower lists of `checkstyle.xml` and `checkstyle-imports.xml`.
 3. A `TowerVisitor` method; the compiler leads to every visitor.
 4. In `td.ui.tower` a `*Works` family with its designs, listed in `TowerWorks`, and a `*EffectFrameBuilder` that
    `TowerEffectFrameBuilder` hands it to; a `td.ui.render.TowerLook` constant and its row in
    `td.ui.paint.TowerLooks`; a `Palette` tone read by `RoleColors.colorFor`; a `td.ui.paint.TowerTermPictograms` row
-   per new `TowerTerm`; its `td.ui.upgrade.UpgradeTreePlans` row. The switches with no `default` name the rest.
+   per new `TowerTerm`; a `td.ui.paint.PerkPictograms` row `<name>.tier.0`, the glyph of its Tier 0 node; its
+   `td.ui.upgrade.UpgradeTreePlans` row. The switches with no `default` name the rest.
 5. `docs/CONTENT.md`'s tower table, and a `CLAUDE.md` in its package.

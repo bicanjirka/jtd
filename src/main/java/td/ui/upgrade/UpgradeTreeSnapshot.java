@@ -28,7 +28,7 @@ record UpgradeTreeSnapshot(Tower tower, Map<UpgradeNode, UpgradeNodeState> state
 
     void paint(Graphics2D g, UpgradeTreeLayout layout) {
         new UpgradeTreePainter(layout, this.tower.upgradeTree(), TowerBodyLooks.bodyLookOf(this.tower),
-                this.tower.getType()).paint(g, this.states, this.pointed.highlight(), this.pointed.showing(),
+                this.tower.getType(), this.tower).paint(g, this.states, this.pointed.highlight(), this.pointed.showing(),
                 this.tiers.open(), this.tiers.floors());
     }
 }

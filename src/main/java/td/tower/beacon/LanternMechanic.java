@@ -2,12 +2,16 @@ package td.tower.beacon;
 
 import td.effect.EffectKind;
 import td.term.Term;
+import td.term.TermNumbers;
 import td.term.TermText;
+import td.tower.TowerStat;
+import td.tower.TowerStats;
 import td.tower.TowerTerm;
+import td.util.TickRate;
 
 import java.util.Set;
 
-/** Lantern: the light reveals and shields. Without it a Lit tower gains nothing and nothing is Revealed. */
+/** Lantern: the light reveals the enemies in it and shields the towers it lights. */
 public final class LanternMechanic implements BeaconMechanic {
 
     /** The share of the jam and the blinding a Lit tower takes. */
@@ -25,9 +29,18 @@ public final class LanternMechanic implements BeaconMechanic {
 
     @Override
     public TermText describe() {
+        return this.words(TermText.empty());
+    }
+
+    @Override
+    public TermText describe(TowerStats stats) {
+        float seconds = stats.value(TowerStat.REVEAL_TIME) / TickRate.TICKS_PER_SECOND;
+        return this.words(TermText.of(", while inside and " + TermNumbers.seconds(seconds) + " after,"));
+    }
+
+    private TermText words(TermText reveal) {
         return TermText.of("Lantern: the ").plus(TowerTerm.LIGHT).plus(" gives every enemy inside ")
-                .plus(EffectKind.REVEALED).plus(" and makes every other tower in it ").plus(TowerTerm.LIT).plus(": it takes "
-                        + JAM_TAKEN + " of the jam and the blinding. Without the Lantern ").plus(TowerTerm.LIT)
-                .plus(" towers gain nothing and no enemy gets ").plus(EffectKind.REVEALED);
+                .plus(EffectKind.REVEALED).plus(reveal).plus(" and makes every other tower in it ").plus(TowerTerm.LIT)
+                .plus(": it takes " + JAM_TAKEN + " of the jam and the blinding");
     }
 }

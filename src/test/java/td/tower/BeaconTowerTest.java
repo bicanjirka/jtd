@@ -428,20 +428,6 @@ class BeaconTowerTest {
     }
 
     @Test
-    void aBeaconWithoutItsLanternLightsTowersButGivesThemNothingAndRevealsNothing() {
-        ComposedTower<BeaconTower> beacon = this.place(TowerFixtures.beacon(this.context, 0, 0));
-        ComposedTower<SniperTower> near = this.place(TowerFixtures.sniper(this.context, 0, 0));
-        FakeEnemyMob inside = FakeEnemyMob.ghostAt(0, 0);
-        this.enemies(inside);
-
-        beacon.doTick(1);
-
-        assertThat(beacon.kind().litTowers()).containsExactly(near);
-        assertThat(near.parts().published().stats().value(TowerStat.DISRUPTION_TAKEN)).isEqualTo(1f);
-        assertThat(inside.appliedEffects()).isEmpty();
-    }
-
-    @Test
     void theBeaconLightsItselfOnlyOnceItsOwnTierIIOpens() {
         ComposedTower<BeaconTower> beacon = this.beaconWith();
         int tierII = beacon.upgradeTree().tiers().get(2).xp();

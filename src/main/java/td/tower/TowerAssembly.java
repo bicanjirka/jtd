@@ -28,7 +28,7 @@ final class TowerAssembly<K extends TowerKind> {
         int scale = context.getBoard().scale();
         TowerSite site = new TowerSite(cellX, cellY, scale, context.level().paths(), context.waves());
         TurnClock clock = new TurnClock();
-        // Read only once the tower acts, earns or is bought for, by when the kind below is built.
+        // Read only once the kind below is built: first to hold what its tiers give from the start.
         Supplier<OwnedMechanics<? extends Mechanic>> mechanics = this::mechanicsOfKind;
         TowerStatPublisher published = new TowerStatPublisher(owner, blueprint.base(), this.experience, context.towers(), scale);
         this.accounting = new TowerAccounting(context.waves(), clock::now);
@@ -41,6 +41,7 @@ final class TowerAssembly<K extends TowerKind> {
         this.parts = new TowerParts(site, clock, published, hits, statuses, arming, new AbilityBars(mechanics),
                 blueprint.tree());
         this.kind = blueprint.kind().apply(this.parts);
+        this.growth.holdStartingTiers();
         this.sheets = new TowerSheets(blueprint, context, this.kind, this.parts, owner, this.upgrades, this.experience,
                 this.accounting, paid);
         this.records = new TowerRecords(this.accounting, this.experience, this.growth, this.purchases, published);

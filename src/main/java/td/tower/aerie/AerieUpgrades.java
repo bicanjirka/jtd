@@ -70,11 +70,11 @@ public final class AerieUpgrades {
             .inTier(3);
 
     public static final UpgradeTree TREE = UpgradeTree.of(
-            List.of(UpgradeTier.open(),
+            List.of(UpgradeTier.open().withMechanics(),
                     UpgradeTier.gated(60).withBonus(TowerModifiers.huntRadius(2f).plus(TowerModifiers.projectileSpeed(3.75f))),
                     UpgradeTier.gated(120).withPerk("Rime", RIME),
                     UpgradeTier.gated(200).withBonus(TowerModifiers.accuracy(100f)),
-                    UpgradeTier.gated(500)),
+                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP)),
             List.of(DEEP_FREEZE, WIDE_COMB,
                     RELEASE, SHARP_STING, WIDE_COMB_2,
                     RUBY, SHADE, HIGH_PERCH, FEEDING,
@@ -84,6 +84,7 @@ public final class AerieUpgrades {
                     UpgradeCluster.of("Apex", QUICK_BROOD, SHARP_STING_2)));
 
     public static final MechanicCatalogue<AerieMechanic> MECHANICS = MechanicCatalogue.of(
+            entry(UpgradeTree.tierNodeId(0), FreezeMechanic::new),
             entry(RELEASE.id(), ReleaseMechanic::new),
             entry(FEEDING.id(), FeedingMechanic::new),
             entry(RUBY.id(), () -> new SecondMissileMechanic(MissileKind.RUBY)),

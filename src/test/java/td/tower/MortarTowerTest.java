@@ -577,7 +577,7 @@ class MortarTowerTest {
 
         assertThat(target.hits().getFirst().type()).isEqualTo(DamageType.MAGIC);
         assertThat(target.hits().getFirst().amount())
-                .isEqualTo(Math.round(tower.parts().published().stats().damage() + DamageUnits.ofPoints(ShellKind.NAPALM.extraPoints())));
+                .isEqualTo(Math.round(tower.parts().published().stats().damage()));
         assertThat(this.zoneKinds()).containsExactly(ZoneKind.BURNING_GROUND);
         assertThat(target.activeEffectKinds()).contains(EffectKind.BURN);
     }
@@ -647,8 +647,7 @@ class MortarTowerTest {
 
         assertThat(carry.share().strength()).isPositive();
         assertThat(target.hits()).containsExactly(
-                Damage.physical(ShellKind.NORMAL.damage(stats.damage(), stats.value(TowerStat.NORMAL_DAMAGE),
-                        stats.value(TowerStat.HEAVY_DAMAGE))),
+                Damage.physical(ShellKind.NORMAL.damage(stats)),
                 Damage.magic(carry.share().strength()));
         assertThat(target.hasEffect(EffectKind.FREEZE)).isFalse();
         assertThat(tower.kind().getBlastMarks().getFirst().look()).isEqualTo(ShellKind.CRYO.look());

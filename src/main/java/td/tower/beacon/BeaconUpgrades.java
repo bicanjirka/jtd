@@ -17,7 +17,6 @@ public final class BeaconUpgrades {
 
     private static final int AFTERGLOW_TICKS = Math.round(2f * TickRate.TICKS_PER_SECOND);
 
-    private static final UpgradeNode LANTERN = UpgradeNode.of("beacon.lantern", "Lantern", 10);
     private static final UpgradeNode AFTERGLOW = UpgradeNode.of("beacon.afterglow", "Afterglow", 5)
             .withModifiers(TowerModifiers.revealTime(AFTERGLOW_TICKS));
 
@@ -37,12 +36,12 @@ public final class BeaconUpgrades {
     private static final UpgradeNode PRISM = UpgradeNode.of("beacon.prism", "Prism", 20).inTier(3);
 
     public static final UpgradeTree TREE = UpgradeTree.of(
-            List.of(UpgradeTier.open(),
+            List.of(UpgradeTier.open().withMechanics(),
                     UpgradeTier.gated(60).withMechanics(),
                     UpgradeTier.gated(120).withMechanics(),
                     UpgradeTier.gated(200).withMechanics(),
-                    UpgradeTier.gated(500)),
-            List.of(LANTERN, AFTERGLOW,
+                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP)),
+            List.of(AFTERGLOW,
                     SEARCHLIGHT, LAST_LIGHT, RINGLEADER, KINSHIP, MENTOR, BREAKTHROUGH,
                     DAYLIGHT, GLARE,
                     SANCTUARY, PRISM),
@@ -51,7 +50,7 @@ public final class BeaconUpgrades {
                     UpgradeCluster.of("Edge of light", DAYLIGHT, GLARE)));
 
     public static final MechanicCatalogue<BeaconMechanic> MECHANICS = MechanicCatalogue.of(
-            entry(LANTERN.id(), LanternMechanic::new),
+            entry(UpgradeTree.tierNodeId(0), LanternMechanic::new),
             entry(UpgradeTree.tierNodeId(1), SteadyLightMechanic::new),
             entry(UpgradeTree.tierNodeId(2), SelfLightMechanic::new),
             entry(UpgradeTree.tierNodeId(3), HeadStartMechanic::new),

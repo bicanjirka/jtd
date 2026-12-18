@@ -69,8 +69,6 @@ td/tower/upgrade/UpgradeNode.withNote
 td/zone/ZonePulse.withFreeze
 td/zone/ZonePulse.withSlow
 td/tower/ShotArming.bornWith
-td/tower/TowerModifiers.armorPenetration
-td/tower/TowerModifiers.flatPenetration
 td/tower/TowerModifiers.bounty
 
 # The hit that breaks a cast, until a tower node lands it (TODO.md, "A tower node that breaks casts by hitting").

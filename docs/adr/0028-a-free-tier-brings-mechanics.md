@@ -19,6 +19,7 @@ Mechanics carry state, so they cannot be derived afresh on each read the way sta
   `beginTick`, which catches a paid unlock bought on the EDT. A paid tier's unlock brings its mechanics this way too,
   never at purchase, so it acts when its stats do.
 - Nothing is saved: a loaded game's XP grants the mechanics again.
+- Tier 0 is a tier like the others: its node carries the tower's signature, granted from the moment it is built.
 
 ## Consequences
 - A tier node may be made of a mechanic alone; the tree makes it a node because the tier says so.

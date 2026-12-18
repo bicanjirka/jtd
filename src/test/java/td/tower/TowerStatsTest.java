@@ -20,13 +20,11 @@ class TowerStatsTest {
 
     @Test
     void aTowersPenetrationStatsShowOnItsAttack() {
-        TowerStats stats = of(TowerModifiers.magicPenetration(0.25f)
-                .plus(TowerModifiers.armorPenetration(0.5f)).plus(TowerModifiers.flatPenetration(1f)),
+        TowerStats stats = of(TowerModifiers.magicPenetration(0.25f).plus(TowerModifiers.armorPenetrationFlat(30f)),
                 DisruptionPenalty.none());
 
         assertThat(stats.attack().magicPenetration()).isEqualTo(0.25f);
-        assertThat(stats.attack().armorPenetration()).isEqualTo(0.5f);
-        assertThat(stats.attack().flatPenetration()).isEqualTo(1f);
+        assertThat(stats.attack().armorPenetrationFlat()).isEqualTo(30f);
     }
 
     @Test

@@ -86,6 +86,8 @@ final class TowerTermPictograms {
             Map.entry("tower.prism", "=tower.kinship"),
             // Shatter
             Map.entry("tower.shatter", "F O12 12 1.8 ; F M12 9L10.4 2.2L14.2 3.2Z M14.8 11L21.6 8.2L20.8 12.4Z M14.2 14.4L18 20.8L13.8 20.4Z M9.8 14.6L6.2 21.2L4.4 17.6Z M9.2 10.8L2.6 8.4L4.2 4.8Z"),
+            // Splash
+            Map.entry("tower.splash", "F O12 13 3.4 ; T O12 13 7.2 ; F O12 3 1.5 O4 8 1.3 O20 8 1.3 O5.4 19.6 1.3 O18.6 19.6 1.3"),
             // Arc
             Map.entry("tower.arc", "F O4.6 18.6 2.6 O19.4 5.4 2.6 ; S M6.6 16.8L10.2 15.4L9 11.6L14 10.8L12.8 7.2L17.4 6.8"),
             // Hex

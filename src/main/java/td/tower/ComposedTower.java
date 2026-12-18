@@ -4,7 +4,9 @@ import td.damage.AttackOrigin;
 import td.economy.Refund;
 import td.enemy.WalkReach;
 import td.stat.StatModifiers;
+import td.tower.ability.AbilityBar;
 import td.tower.ability.AbilityState;
+import td.tower.ability.AbilityUnits;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeRemoval;
 import td.tower.upgrade.UpgradeState;
@@ -319,6 +321,11 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     @Override
     public void receiveStatus(TowerStatus status) {
         this.made.parts().statuses().grant(status);
+    }
+
+    @Override
+    public void fillAbilityBars() {
+        this.made.parts().abilityBars().earn(AbilityUnits.whole(AbilityBar.CAPACITY));
     }
 
     @Override

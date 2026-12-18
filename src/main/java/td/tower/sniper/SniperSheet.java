@@ -3,7 +3,6 @@ package td.tower.sniper;
 import td.damage.DamageType;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
-import td.tower.AppliedEffect;
 import td.tower.AttackRows;
 import td.tower.FightReadout;
 import td.tower.SheetHeading;
@@ -48,11 +47,6 @@ final class SniperSheet implements TowerSheetContent {
     public SheetHeading heading() {
         return SheetHeading.of("Fires one tracer at a time; it lands a moment after it leaves, and a shot at an enemy "
                 + "that dies in flight is lost.", this.spec.get().aim().label());
-    }
-
-    @Override
-    public List<AppliedEffect> baseApplies() {
-        return List.of();
     }
 
     @Override

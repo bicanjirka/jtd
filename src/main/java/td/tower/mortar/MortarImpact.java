@@ -11,7 +11,6 @@ import td.path.Vec2;
 import td.tower.MomentMemory;
 import td.tower.ShotArming;
 import td.tower.TowerHits;
-import td.tower.TowerStat;
 import td.tower.TowerStats;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitKind;
@@ -64,9 +63,8 @@ final class MortarImpact {
         MortarSpec spec = this.rules.now();
         ShellKind kind = shell.kind();
         TowerStats stats = shell.stats();
-        MortarShells.BlastRadii blast = this.shells.blastOf(shell, spec);
-        int damage = kind.damage(stats.damage(), stats.value(TowerStat.NORMAL_DAMAGE),
-                stats.value(TowerStat.HEAVY_DAMAGE));
+        MortarShells.BlastRadii blast = this.shells.blastOf(shell);
+        int damage = kind.damage(stats);
         float core2 = blast.core() * blast.core();
         for (EnemyMob enemy : InRangeTargetQuery.everyone(x, y, blast.edge())
                 .matching(this.enemies)) {
@@ -141,7 +139,7 @@ final class MortarImpact {
     private void leaveGround(double x, double y, FiredShell shell, MortarShells.BlastRadii blast, MortarSpec spec) {
         ShellKind kind = shell.kind();
         kind.ground().ifPresent(ground -> {
-            Zone zone = new Zone(ground.kind(), x, y, this.shells.groundRadius(kind, ground, blast, spec),
+            Zone zone = new Zone(ground.kind(), x, y, this.shells.groundRadius(ground, blast),
                     MortarShells.groundLifetime(kind, ground, spec), ground.pulse(), this.hits.zoneOwner());
             this.zones.add(zone);
             if (kind == ShellKind.FLARE) {

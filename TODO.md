@@ -450,8 +450,6 @@ sweep finds them again; they stay until the node lands or the plan is dropped.
   - `TowerStat.BUFF_DURATION` (read through `TowerStats.timedBuffLength`, by a status built with
     `TowerStatus.lengthenedByBuffs`): nothing changes it. Meant for a Beacon node that lengthens the timed buffs of
     the towers it lights, or a tower's own node.
-  - `TowerModifiers.armorPenetration` and `flatPenetration`: only a test calls them. Meant for a share of armor
-    ignored against heavily armored ranks, and for a node against plating on a tower of many small hits.
   - `TowerStat.CHAIN_LOAD`, `PAYLOAD_LOAD`, `HEAVY_LOAD`, `NUKE_LOAD` and `PROJECTILE_SIZE`: the Mortar reads and
     shows them, and no node changes them. Meant for Mortar nodes that speed one kind of shell.
   - `ShieldPiercing` holds two values, so it is a yes or no: fold it into `AttackProfile` when that record next

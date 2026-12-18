@@ -27,7 +27,7 @@ sealed interface UpgradeHover {
         }
     }
 
-    /** What a left click on a cluster's other member does: the member it replaces, and what is sold back with it. */
+    /** What a left click on a cluster's other member does: what it replaces, the follow-ups it carries, what it sells. */
     record Switching(UpgradeSwitch change, Refund refund, boolean allowed) implements UpgradeHover {
     }
 

@@ -33,11 +33,11 @@ final class StrategyBuilds {
                             "burst.thunderstrike", "burst.high_voltage",
                             "burst.hard_stones"))),
             TowerFactory.Type.SNIPER, List.of(
-                    new Strategy("crit", Set.of("sniper.steady_aim", "sniper.rifling",
+                    new Strategy("crit", Set.of("sniper.rifling",
                             "sniper.fourth_shot", "sniper.keen_eye", "sniper.deadeye", "sniper.hollow_point",
                             "sniper.ricochet", "sniper.headhunter",
                             "sniper.heavy_rounds", "sniper.hard_rounds")),
-                    new Strategy("speed", Set.of("sniper.steady_aim", "sniper.rifling",
+                    new Strategy("speed", Set.of("sniper.rifling",
                             "sniper.fourth_shot", "sniper.deadeye", "sniper.deep_breath",
                             "sniper.silver_round", "sniper.ricochet", "sniper.executioner",
                             "sniper.killing_spree", "sniper.unbroken_aim", "sniper.hard_rounds"))),

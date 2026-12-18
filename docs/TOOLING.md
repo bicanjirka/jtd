@@ -9,7 +9,7 @@ make manual playtesting cheap. It sets credits and lives, keeps them topped up, 
 script on any path with a live preview (enemies spawned between waves hold the next wave back until
 they are gone), skips, jumps to or restarts waves, steps one tick, shows
 the live speed in ticks per second and nudges it by 1 or 5 (0 pauses), kills
-or clears the board, saves the game between waves and loads it back (one save per level, in `saves/`), grants XP to or resets the selected tower, lets upgrades ignore their gates,
+or clears the board, saves the game between waves and loads it back (one save per level, in `saves/`), grants XP to, fills the ability bars of or resets the selected tower, lets upgrades ignore their gates,
 draws the cell grid with the path's cells shaded and the pointed-at cell's coordinates, and sets the damage
 numbers' density and look as typed knobs for the run (`enemy=2 region=5`; `Show` lists them all). Every
 control has an `Alt` shortcut.

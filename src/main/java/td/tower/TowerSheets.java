@@ -27,7 +27,7 @@ final class TowerSheets {
         Supplier<OwnedMechanics<? extends Mechanic>> mechanics = kind::ownedMechanics;
         SheetRows rows = new SheetRows(base, new AttackRows(base, published.authored(), parts.site()::cellPixels), content);
         TowerStatParts statParts = new TowerStatParts(published, upgrades, context.towers());
-        this.applied = new AppliedEffects(published, upgrades, content);
+        this.applied = new AppliedEffects(published, upgrades);
         this.inspector = new TowerInspector(blueprint.type(), published, upgrades, content, this.applied, rows, statParts,
                 experience, accounting, context.waves());
         this.liveSheet = new LiveSheet(published, upgrades, content, rows, statParts);

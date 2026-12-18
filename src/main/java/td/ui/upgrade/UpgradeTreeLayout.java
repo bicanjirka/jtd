@@ -26,7 +26,9 @@ import java.util.function.Supplier;
  * runs in the channel above that row and climbs into the node's bottom; a cluster's frame stands in for its members where the rule names the cluster or
  * all of them share one need. A need more than a tier below is a badge on a top corner instead. Nodes that come after
  * different members of one cluster may share a slot, since only one of them can ever be bought: the slot shows the
- * node of the member picked, or hovered, and stands empty before either. Pure.
+ * node of the member picked, or hovered, and stands empty before either. The members of a cluster that follows another
+ * may stand so, one slot each, unframed: a hidden follow-up shows only once its parent is picked. A tier's own node
+ * the tree does not give leaves its place empty. Pure.
  *
  * @param bands  every tier's band, tier 0 first
  * @param spots  each node's place
@@ -199,7 +201,8 @@ public record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, 
 
     /**
      * {@code tree} laid out by {@code plan}. Throws when the plan names a node or cluster the tree lacks, places one
-     * twice or in another tier, places a cluster's member alone, leaves one out, or has another number of tiers.
+     * twice or in another tier, places a cluster's member apart but in no shared slot, leaves one out, or has another
+     * number of tiers.
      */
     static UpgradeTreeLayout of(UpgradeTree tree, UpgradeTreePlan plan) {
         return new Builder(tree, plan).build();
@@ -258,6 +261,8 @@ public record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, 
         private final Map<UpgradeNode, Spot> spots = new LinkedHashMap<>();
         private final Map<UpgradeCluster, Frame> frames = new LinkedHashMap<>();
         private final List<Band> bands = new ArrayList<>();
+        /** The cluster members the plan places one by one rather than as their cluster. */
+        private final List<UpgradeNode> apart = new ArrayList<>();
 
         Builder(UpgradeTree tree, UpgradeTreePlan plan) {
             this.tree = tree;
@@ -288,6 +293,11 @@ public record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, 
                 }
             }
             List<Shared> shared = this.shared();
+            for (UpgradeNode member : this.apart) {
+                if (shared.stream().noneMatch(slot -> slot.bySide().containsValue(member))) {
+                    throw new IllegalArgumentException(member.id() + " is placed apart from its cluster");
+                }
+            }
             List<Link> links = new ArrayList<>();
             List<Badge> badges = new ArrayList<>();
             for (Need need : this.needs()) {
@@ -355,11 +365,12 @@ public record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, 
             for (UpgradeTreePlan.Slot slot : row.slots()) {
                 float x = Math.round(FIRST_SLOT + slot.at() * PITCH);
                 if (!slot.cluster()) {
-                    UpgradeNode node = this.nodeOf(slot.key(), tier);
-                    if (this.tree.clusterOf(node).isPresent()) {
-                        throw new IllegalArgumentException(node.id() + " is placed apart from its cluster");
-                    }
-                    this.put(node, x, centre, rowTop);
+                    this.nodeOf(slot.key(), tier).ifPresent(node -> {
+                        if (this.tree.clusterOf(node).isPresent()) {
+                            this.apart.add(node);
+                        }
+                        this.put(node, x, centre, rowTop);
+                    });
                     continue;
                 }
                 UpgradeCluster cluster = this.tree.clusters().stream().filter(c -> c.name().equals(slot.key()))
@@ -367,7 +378,7 @@ public record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, 
                         .orElseThrow(() -> new IllegalArgumentException("No cluster " + slot.key()));
                 List<String> members = cluster.memberIds();
                 for (int i = 0; i < members.size(); i++) {
-                    this.put(this.nodeOf(members.get(i), tier), x + i * PITCH, centre, rowTop);
+                    this.put(this.memberOf(members.get(i), tier), x + i * PITCH, centre, rowTop);
                 }
                 float half = NODE / 2 + FRAME_PAD;
                 this.frames.put(cluster, new Frame(cluster, new Box(x - half, centre - half,
@@ -375,10 +386,15 @@ public record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, 
             }
         }
 
-        private UpgradeNode nodeOf(String id, int tier) {
-            UpgradeNode node = this.tree.tierNodeOf(tier).filter(own -> own.id().equals(id))
-                    .or(() -> this.tree.node(id))
-                    .orElseThrow(() -> new IllegalArgumentException("No node " + id));
+        /** The node {@code id} placed in {@code tier}; empty for the tier's own node where the tree gives none. */
+        private Optional<UpgradeNode> nodeOf(String id, int tier) {
+            return id.equals(UpgradeTree.tierNodeId(tier)) ? this.tree.tierNodeOf(tier)
+                    : Optional.of(this.memberOf(id, tier));
+        }
+
+        /** The upgrade {@code id}, which the plan places in {@code tier}. */
+        private UpgradeNode memberOf(String id, int tier) {
+            UpgradeNode node = this.tree.node(id).orElseThrow(() -> new IllegalArgumentException("No node " + id));
             if (node.tier() != tier) {
                 throw new IllegalArgumentException(id + " is placed in tier " + tier + " but sits in " + node.tier());
             }
@@ -406,7 +422,8 @@ public record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, 
                 if (mentioned.isEmpty()) {
                     continue;
                 }
-                End to = this.tree.clusterOf(node).filter(cluster -> this.allShare(cluster, mentioned))
+                End to = this.tree.clusterOf(node).filter(this.frames::containsKey)
+                        .filter(cluster -> this.allShare(cluster, mentioned))
                         .map(this::endOf).orElseGet(() -> this.endOf(node));
                 boolean either = node.requires().requiredNodes().size() < mentioned.size();
                 Optional<UpgradeCluster> named = either ? this.clusterOfAll(mentioned) : Optional.empty();

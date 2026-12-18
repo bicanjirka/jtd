@@ -43,9 +43,10 @@ public interface UpgradeBuyer {
     boolean downgrade(UpgradeNode node);
 
     /**
-     * Makes {@code member} its cluster's or fork's active one in place of the member owned now, for nothing, and sells
-     * what came after the old member ({@link UpgradeTree#switchFor}). Returns {@code false} with no effect unless
-     * another member is owned, and while a wave is out.
+     * Makes {@code member} its cluster's or fork's active one in place of the member owned now, for nothing, carries
+     * each follow-up of the old member to its counterpart, for nothing, and sells the rest of what came after the old
+     * member ({@link UpgradeTree#switchFor}). Returns {@code false} with no effect unless another member is owned, and
+     * while a wave is out.
      */
     boolean switchTo(UpgradeNode member);
 }

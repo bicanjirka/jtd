@@ -6,7 +6,6 @@ import td.effect.EffectKind;
 import td.term.Term;
 import td.term.TermNumbers;
 import td.term.TermText;
-import td.tower.TowerStat;
 import td.tower.TowerStats;
 import td.tower.TowerTerm;
 import td.util.TickRate;
@@ -46,8 +45,7 @@ public final class ShrapnelMechanic implements MortarMechanic {
     /** The figures are the blast before any enemy's defences, which the words leave unsaid, as every damage figure does. */
     @Override
     public TermText describe(TowerStats stats) {
-        int heavy = ShellKind.HEAVY.damage(stats.damage(), stats.value(TowerStat.NORMAL_DAMAGE),
-                stats.value(TowerStat.HEAVY_DAMAGE));
+        int heavy = ShellKind.HEAVY.damage(stats);
         return this.bleeds(SHARE + " (about " + points(bleedPerCell(heavy)) + " at full damage, "
                 + points(bleedPerCell(heavy * ShellKind.HEAVY.blast().edgeShare())) + " at its edge) a cell");
     }

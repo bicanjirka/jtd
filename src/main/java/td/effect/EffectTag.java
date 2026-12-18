@@ -15,5 +15,7 @@ public enum EffectTag {
     /** Its slow stretches the wind-up of a cast as well as the walk. */
     SLOWS_CASTS,
     /** A fire: a pool that reveals its carrier. */
-    BURNING
+    BURNING,
+    /** Every stack that reaches an enemy raises its tally of the kind, also one a full count has no room for. */
+    TALLIED
 }

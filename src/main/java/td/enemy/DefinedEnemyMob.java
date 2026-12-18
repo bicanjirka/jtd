@@ -416,6 +416,16 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     @Override
+    public int tally(EffectKind kind) {
+        return this.stats.live().tallies().count(kind);
+    }
+
+    @Override
+    public int raiseTally(EffectKind kind, int by) {
+        return this.stats.live().tallies().raise(kind, by);
+    }
+
+    @Override
     public EnemyInspection.Fate fate() {
         return this.life.fate();
     }

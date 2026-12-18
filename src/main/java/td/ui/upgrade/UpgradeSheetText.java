@@ -123,7 +123,7 @@ final class UpgradeSheetText {
         return new InfoSheet(lines);
     }
 
-    /** What the switch confirmation lists: the member it replaces, what is sold back and the refund. */
+    /** What the switch confirmation lists: the member it replaces, what it carries, what is sold back and the refund. */
     static InfoSheet switchConfirmation(UpgradeHover.Switching switching) {
         List<SheetLine> lines = new ArrayList<>();
         lines.add(new SheetLine.Title(Glyph.CHEVRON, Palette.UPGRADE_GATE_MET,
@@ -142,10 +142,15 @@ final class UpgradeSheetText {
         return "Downgrade ( +$" + downgrading.refund().total() + " )";
     }
 
-    /** What a switch sells back, and the refund. */
+    /** What a switch replaces, the follow-ups it carries to their counterparts for free, what it sells back, the refund. */
     private static List<SheetLine> switchLines(UpgradeHover.Switching switching) {
         List<SheetLine> lines = new ArrayList<>();
         lines.add(Row.plain(Glyph.CHEVRON, "Replaces", switching.change().from().displayName()));
+        if (!switching.change().carried().isEmpty()) {
+            lines.add(Row.plain(Glyph.CHEVRON, "Carries free", ""));
+            switching.change().carried().forEach(swap -> lines.add(Row.plain(Glyph.DOT,
+                    swap.from().displayName() + " → " + swap.to().displayName(), "")));
+        }
         if (switching.change().sold().isEmpty()) {
             return lines;
         }

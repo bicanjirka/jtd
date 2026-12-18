@@ -7,7 +7,6 @@ import td.ui.upgrade.UpgradeTreeLayout.Band;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.geom.Line2D;
@@ -26,7 +25,6 @@ final class TierBandPainter {
     private static final Color BAND_LINE = new Color(42, 42, 44);
     private static final Color LOCKED_STRIP = new Color(21, 21, 23);
     private static final Color TRACK = new Color(42, 42, 44);
-    private static final Font SMALL_NUMERAL_FONT = Hud.font(Font.BOLD, Hud.CAPTION);
     /** The key chip at the foot of a numeral strip: its height, and its gap to the strip's bottom. */
     private static final float CHIP_HEIGHT = Hud.CHIP_SIZE;
     private static final float CHIP_BOTTOM = 5f;
@@ -75,8 +73,8 @@ final class TierBandPainter {
         String numeral = UpgradeTier.numeralOf(band.tier());
         float centre = left + UpgradeTreeLayout.NUMERAL_WIDTH / 2;
         g.setColor(open ? this.tower : UpgradeTreeInk.GLOSS);
-        UpgradeTreeInk.centred(g, numeral, numeral.length() > 2 ? SMALL_NUMERAL_FONT : UpgradeTreeInk.NUMERAL_FONT,
-                centre, band.top() + (height - CHIP_HEIGHT - CHIP_BOTTOM) / 2 + 5.5f);
+        UpgradeTreeInk.centred(g, numeral, UpgradeTreeInk.NUMERAL_FONT, centre,
+                band.top() + (height - CHIP_HEIGHT - CHIP_BOTTOM) / 2 + 5.5f);
         this.paintKeyChip(g, band, floor, centre, hovered);
     }
 

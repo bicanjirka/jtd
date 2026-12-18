@@ -333,6 +333,16 @@ public final class FakeEnemyMob implements EnemyMob {
     }
 
     @Override
+    public int tally(EffectKind kind) {
+        return this.live.tallies().count(kind);
+    }
+
+    @Override
+    public int raiseTally(EffectKind kind, int by) {
+        return this.live.tallies().raise(kind, by);
+    }
+
+    @Override
     public Set<EffectKind> activeEffectKinds() {
         return this.live.activeKinds();
     }

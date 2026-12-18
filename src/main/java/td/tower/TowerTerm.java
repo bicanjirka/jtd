@@ -26,8 +26,8 @@ public enum TowerTerm implements Term {
     NUKE_SHELL("Nuke", Side.BUFF, "two {} shells fused: a harder hit in a wider blast that leaves fallout applying {} and {}, and a flash that gives every enemy on the board {}", HEAVY_SHELL, EffectKind.DEAD_ZONE, EffectKind.SICKENED, EffectKind.IRRADIATED),
     PAYLOAD("Payload", Side.BUFF, "a special shell: the Mortar's damage as magic, and ground it leaves where it lands"),
     NAPALM_SHELL("Napalm", Side.BUFF, "a {} that leaves flames that apply {}", PAYLOAD, EffectKind.BURN),
-    TAR_SHELL("Tar Shell", Side.BUFF, "a {} that leaves tar applying {} and {}", PAYLOAD, EffectKind.TARRED, EffectKind.POISON),
-    CRYO_SHELL("Cryo", Side.BUFF, "a {} that leaves frost dealing magic damage and applying {}, and {} to an enemy that stays", PAYLOAD, EffectKind.CHILL, EffectKind.FREEZE),
+    TAR_SHELL("Tar Shell", Side.BUFF, "a {} that leaves tar applying {} and {}, and holding {} on whatever stands in it", PAYLOAD, EffectKind.TARRED, EffectKind.POISON, EffectKind.WITHERED),
+    CRYO_SHELL("Cryo", Side.BUFF, "a {} that leaves frost dealing magic damage, more to an enemy under {}, and applying {}, and {} to an enemy once it has taken enough pulses of frost", PAYLOAD, EffectKind.FREEZE, EffectKind.CHILL, EffectKind.FREEZE),
     FLARE("Flare", Side.BUFF, "a Normal shell that also leaves a flare lasting until the wave ends; every enemy that enters it gains {}", EffectKind.REVEALED),
     MAGAZINE("Magazine", Side.BUFF, "the shells it holds, front first: each firing loads the front ones, and new ones "
             + "drawn by lot join behind; a kind's share is how many of the shots it is over a long run"),
@@ -77,6 +77,7 @@ public enum TowerTerm implements Term {
             + "that tower's debuff, which fades by its own rule once it leaves"),
     SHATTER("Shatter", Side.BUFF, "as a {} the tower landed ends, the ice bursts on the enemies around it",
             EffectKind.FREEZE),
+    SPLASH("Splash", Side.BUFF, "where a stone lands it bursts: every enemy within the blast's edge takes a share of its hit, every enemy within its radius all of it"),
     ARC("Arc", Side.BUFF, "lightning a primed stone carries from where it lands, jumping from enemy to enemy as magic"),
     SPARK("Spark", Side.BUFF, "the Stormcaller's currency: its stones earn it by the damage they deal, its passive by the enemies that discharge; all of it goes into each of its abilities at once"),
     SOUL("Soul", Side.BUFF, "the Hexer's currency: its stones earn it by the damage they deal, its passive by the enemies that die; all of it goes into each of its abilities at once"),

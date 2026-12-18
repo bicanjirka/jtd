@@ -687,6 +687,107 @@ class ComposedTowerTest {
         assertThat(words.sentences()).extracting(TermText::plain).containsExactly("gives Bolt");
     }
 
+    /** A tower whose tier 0 brings a Bolt ability through its mechanic catalogue, with a node in tier I at 150 XP. */
+    private ComposedTower<FakeTower> withBoltOnTierZero(int x) {
+        UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);
+        UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open().withMechanics(),
+                UpgradeTier.gated(150)));
+        MechanicCatalogue<Mechanic> mechanics = MechanicCatalogue.of(
+                entry(UpgradeTree.tierNodeId(0), () -> FakeAbilityMechanic.costing("Bolt", 2)));
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, x, 0, tree, mechanics);
+        this.context.towers().add(tower);
+        return tower;
+    }
+
+    @Test
+    void aTowerHoldsItsTierZerosMechanicFromTheMomentItIsBuiltWithoutOwningIt() {
+        ComposedTower<FakeTower> tower = this.withBoltOnTierZero(0);
+
+        List<AbilityState> held = tower.abilities();
+
+        assertThat(held).extracting(state -> state.ability().term().title()).containsExactly("Bolt");
+        assertThat(tower.upgrades().owned()).isEmpty();
+    }
+
+    @Test
+    void aLoadedTowerHoldsItsTierZerosMechanicBesideTheTiersItsXpOpened() {
+        ComposedTower<FakeTower> built = this.withBoltOnTierZero(0);
+        built.earnXp(150);
+        ComposedTower<FakeTower> loaded = this.withBoltOnTierZero(1);
+
+        loaded.restore(built.record().tally(), built.record().use());
+
+        assertThat(loaded.abilities()).extracting(state -> state.ability().term().title()).containsExactly("Bolt");
+    }
+
+    /** A tower on {@code tiers}, with one node in tier I so that tier counts. */
+    private ComposedTower<FakeTower> onTiers(int x, List<UpgradeTier> tiers) {
+        UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, x, 0, UpgradeTree.of(node).withTiers(tiers));
+        this.context.towers().add(tower);
+        return tower;
+    }
+
+    private HitAdjustment onAHit(ComposedTower<FakeTower> tower) {
+        return tower.parts().arming().adjustment(EnemyFixtures.plainMob(this.context, 50, 3), HitKind.DIRECT,
+                tower.parts().published().stats());
+    }
+
+    @Test
+    void aTierZerosHitBonusReachesTheShotOfATowerJustBuilt() {
+        HitAdjustment bonus = HitAdjustment.damage(0.5f);
+        ComposedTower<FakeTower> tower = this.onTiers(0, List.of(
+                UpgradeTier.open().withHitBonus(HitBonus.per(new HitScaling.Once(), bonus)), UpgradeTier.gated(150)));
+
+        HitAdjustment adjustment = this.onAHit(tower);
+
+        assertThat(adjustment).isEqualTo(bonus);
+        assertThat(tower.upgrades().owned()).isEmpty();
+    }
+
+    @Test
+    void aTiersHitBonusReachesTheShotOnlyFromTheXpThatOpensIt() {
+        HitAdjustment bonus = HitAdjustment.damage(0.5f);
+        ComposedTower<FakeTower> tower = this.onTiers(0, List.of(UpgradeTier.open(),
+                UpgradeTier.gated(150).withHitBonus(HitBonus.per(new HitScaling.Once(), bonus))));
+        tower.earnXp(149);
+        HitAdjustment oneShort = this.onAHit(tower);
+
+        tower.earnXp(1);
+
+        assertThat(oneShort).isEqualTo(HitAdjustment.none());
+        assertThat(this.onAHit(tower)).isEqualTo(bonus);
+    }
+
+    @Test
+    void aLoadedTowerHoldsTheHitBonusOfTheTiersItsXpOpened() {
+        HitAdjustment bonus = HitAdjustment.damage(0.5f);
+        List<UpgradeTier> tiers = List.of(UpgradeTier.open(),
+                UpgradeTier.gated(150).withHitBonus(HitBonus.per(new HitScaling.Once(), bonus)));
+        ComposedTower<FakeTower> built = this.onTiers(0, tiers);
+        built.earnXp(150);
+        ComposedTower<FakeTower> loaded = this.onTiers(1, tiers);
+
+        loaded.restore(built.record().tally(), built.record().use());
+
+        assertThat(this.onAHit(loaded)).isEqualTo(bonus);
+    }
+
+    @Test
+    void aTierZerosHitBonusThatGrowsWithFocusIsInThePublishedStatsAsTheFocusStands() {
+        ComposedTower<FakeTower> tower = this.onTiers(0, List.of(UpgradeTier.open().withHitBonus(HitBonus.per(
+                new HitScaling.PerFocus(TowerTerm.STEADY_AIM, 0), HitAdjustment.critChance(0.1f))),
+                UpgradeTier.gated(150)));
+        TowerStats unfocused = tower.parts().published().stats();
+
+        tower.parts().published().holdFocus(3);
+
+        assertThat(tower.parts().published().stats().critChance())
+                .isCloseTo(unfocused.critChance() + 0.3f, within(1e-6f));
+        assertThat(tower.parts().arming().adjustment(EnemyFixtures.plainMob(this.context, 50, 3), HitKind.DIRECT,
+                tower.parts().published().stats(), 3)).isEqualTo(HitAdjustment.none());
+    }
+
     @Test
     void theInfoPanelShowsATiersBonusApartFromTheStatsBase() {
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);

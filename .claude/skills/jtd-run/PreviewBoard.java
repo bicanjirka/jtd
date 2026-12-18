@@ -96,6 +96,7 @@ public class PreviewBoard {
             case "lives" -> setLives(rest.trim());
             case "place" -> placeTower(rest.trim());
             case "upgrade" -> upgradeTower(rest.trim());
+            case "bars" -> fillBars(rest.trim());
             case "spawn" -> spawnEnemy(rest.trim());
             case "script" -> spawnScript(rest.trim());
             case "effect" -> applyEffect(rest.trim());
@@ -284,6 +285,14 @@ public class PreviewBoard {
             System.out.println("FAILED upgrade " + name + ": " + path.block().map(block -> block.at().displayName()
                     + " " + block.reason()).orElse("credits " + engine.getGameWorld().economy().getCredits()));
         }
+    }
+
+    /** {@code bars <x> <y>}: fills the ability bars of the tower at a cell, as the dev panel does, so its spells cast on its next turn. */
+    private static void fillBars(String args) {
+        String[] parts = args.split("\\s+");
+        Tower tower = engine.cells().at(Integer.parseInt(parts[0]), Integer.parseInt(parts[1])).tower().orElseThrow();
+        tower.fillAbilityBars();
+        System.out.println("OK bars " + tower.abilities().size() + " abilities filled");
     }
 
     // Starts placing a tower and points at a cell, so the render shows the placement highlight.

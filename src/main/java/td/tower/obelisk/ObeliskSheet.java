@@ -1,11 +1,8 @@
 package td.tower.obelisk;
 
 import td.damage.DamageType;
-import td.effect.EffectKind;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
-import td.term.TermText;
-import td.tower.AppliedEffect;
 import td.tower.AttackRows;
 import td.tower.FightReadout;
 import td.tower.SheetHeading;
@@ -18,18 +15,11 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 
-/** What an Obelisk's sheet says of it: its field's damage, and the drag it holds enemies under. */
+/** What an Obelisk's sheet says of it: its field's damage. */
 final class ObeliskSheet implements TowerSheetContent {
 
     private static final SheetHeading HEADING = SheetHeading.of("Hurts and slows every enemy in its field, hidden "
             + "ones included.", "all in range");
-
-    private final String name;
-
-    /** The sheet of the Obelisk called {@code name}. */
-    public ObeliskSheet(String name) {
-        this.name = name;
-    }
 
     @Override
     public List<TowerStatLine> attackRows(AttackRows rows, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
@@ -50,12 +40,5 @@ final class ObeliskSheet implements TowerSheetContent {
     @Override
     public FightReadout readout(Function<TowerStat, StatBreakdown> live) {
         return FightReadout.none();
-    }
-
-    @Override
-    public List<AppliedEffect> baseApplies() {
-        return List.of(new AppliedEffect(EffectKind.DRAGGED, List.of(new AppliedEffect.Source(this.name,
-                TermText.of("enemies inside gain ").plus(EffectKind.DRAGGED)
-                        .plus(", deeper with every stack of ").plus(EffectKind.TOLL)))));
     }
 }

@@ -116,7 +116,7 @@ public final class MortarTower implements TowerKind {
         this.aim = new MortarAim(site, published, enemies, paths);
         this.impact = new MortarImpact(enemies, arming, hits, zones, this.shells, this.rules);
         this.profiles = new MortarProfiles(site, published, this.mechanics, this.rules, this.magazine, this.shells);
-        this.sheet = new MortarSheet(this.displayName(), COOLDOWN_MAX, published, this.rules, this.magazine);
+        this.sheet = new MortarSheet(COOLDOWN_MAX, published, this.rules, this.magazine);
     }
 
     /** Whether a range upgrade carries it past its base range, which a longer barrel shows. */

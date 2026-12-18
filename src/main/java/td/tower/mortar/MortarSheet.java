@@ -1,12 +1,8 @@
 package td.tower.mortar;
 
 import td.damage.DamageType;
-import td.effect.EffectKind;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
-import td.term.TermNumbers;
-import td.term.TermText;
-import td.tower.AppliedEffect;
 import td.tower.AttackRows;
 import td.tower.FightReadout;
 import td.tower.SheetHeading;
@@ -24,7 +20,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 
-/** What a Mortar's sheet says of it: its hit and fire rate over its magazine, the shell loading, and the Crack it gives. */
+/** What a Mortar's sheet says of it: its hit and fire rate over its magazine, and the shell loading. */
 final class MortarSheet implements TowerSheetContent {
 
     private static final Set<TowerStat> SHELL_ROWS = Set.of(TowerStat.AREA_RADIUS, TowerStat.BLAST_EDGE, TowerStat.HEAVY_BLAST,
@@ -32,15 +28,13 @@ final class MortarSheet implements TowerSheetContent {
             TowerStat.PAYLOAD_LOAD, TowerStat.HEAVY_LOAD, TowerStat.NUKE_LOAD, TowerStat.PROJECTILE_SPEED,
             TowerStat.PROJECTILE_SIZE);
 
-    private final String name;
     private final int coolDownMax;
     private final TowerStatPublisher published;
     private final MortarRules rules;
     private final MortarMagazine magazine;
 
-    /** The sheet of the Mortar called {@code name}, whose reload at its base rate is {@code coolDownMax} ticks. */
-    MortarSheet(String name, int coolDownMax, TowerStatPublisher published, MortarRules rules, MortarMagazine magazine) {
-        this.name = name;
+    /** The sheet of the Mortar whose reload at its base rate is {@code coolDownMax} ticks. */
+    MortarSheet(int coolDownMax, TowerStatPublisher published, MortarRules rules, MortarMagazine magazine) {
         this.coolDownMax = coolDownMax;
         this.published = published;
         this.rules = rules;
@@ -77,17 +71,5 @@ final class MortarSheet implements TowerSheetContent {
     public SheetHeading heading() {
         return SheetHeading.of("Lobs a slow, unguided shell from its magazine, which draws each new shell by lot.",
                 this.published.upgrades().targeting().map(TargetPriority::label).orElse("first"));
-    }
-
-    @Override
-    public List<AppliedEffect> baseApplies() {
-        int stacks = this.rules.now().crackStacks();
-        if (stacks == 0) {
-            return List.of();
-        }
-        return List.of(new AppliedEffect(EffectKind.CRACKED, List.of(new AppliedEffect.Source(this.name,
-                TermText.of("every shell gives a share of " + (stacks == 1 ? "a stack" : stacks + " stacks") + " of ")
-                        .plus(EffectKind.CRACKED)
-                        .plus(" for " + TermNumbers.seconds(EffectKind.CRACKED_TICKS / TickRate.TICKS_PER_SECOND))))));
     }
 }

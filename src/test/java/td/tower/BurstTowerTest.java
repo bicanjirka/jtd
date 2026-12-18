@@ -32,6 +32,7 @@ import td.tower.burst.HexSpec;
 import td.tower.burst.ShockwaveMechanic;
 import td.tower.burst.SoulbrandMechanic;
 import td.tower.burst.SpellMarkMechanic;
+import td.tower.burst.SplashMechanic;
 import td.tower.burst.StaticMechanic;
 import td.tower.burst.ThunderstrikeMechanic;
 import td.tower.burst.TwinHexMechanic;
@@ -245,7 +246,7 @@ class BurstTowerTest {
         this.landFirstStone(tower);
 
         assertThat(target.onlyHitAmount()).isEqualTo(full);
-        assertThat(inEdge.onlyHitAmount()).isEqualTo(Math.round(full * BurstTower.EDGE_SHARE));
+        assertThat(inEdge.onlyHitAmount()).isEqualTo(Math.round(full * SplashMechanic.EDGE_SHARE));
         assertThat(beyond.hits()).isEmpty();
     }
 

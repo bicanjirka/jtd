@@ -149,6 +149,5 @@ public final class ZoneRoster {
                 zone.touch(enemy);
             }
         }
-        zone.keepOnly(inside);
     }
 }

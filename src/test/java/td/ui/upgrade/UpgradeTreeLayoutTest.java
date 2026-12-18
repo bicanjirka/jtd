@@ -60,7 +60,7 @@ class UpgradeTreeLayoutTest {
             UpgradeTreeLayout layout = UpgradeTreeLayout.of(tree, UpgradeTreePlans.of(type));
 
             List<UpgradeNode> placed = new ArrayList<>(tree.nodes());
-            for (int tier = 1; tier <= tree.tiers().size() - 1; tier++) {
+            for (int tier = 0; tier < tree.tiers().size(); tier++) {
                 tree.tierNodeOf(tier).filter(layout.spots()::containsKey).ifPresent(placed::add);
             }
             assertThat(layout.spots().keySet()).as(type.name()).containsExactlyInAnyOrderElementsOf(placed);
@@ -155,6 +155,20 @@ class UpgradeTreeLayoutTest {
         assertThat(picked.hidden()).containsExactly(BY_LEFT);
         assertThat(picked.empty()).isEmpty();
         assertThat(previewed.hidden()).containsExactly(BY_RIGHT);
+    }
+
+    @Test
+    void theMembersOfAFollowUpClusterMayStandApartInOneSlotThatShowsOnlyThePickedSidesMember() {
+        UpgradeTree tree = SIDES.withCluster(UpgradeCluster.of("Follow", BY_LEFT, BY_RIGHT));
+        UpgradeTreeLayout layout = UpgradeTreeLayout.of(tree, UpgradeTreePlan.of(
+                tier(row(cluster("Pair", 0f), node("solo", 3f))),
+                tier(row(node("by.left", 1f), node("by.right", 1f))), tier(), tier(), tier()));
+
+        UpgradeTreeLayout.Showing picked = layout.showing(LEFT::equals, Optional.empty());
+
+        assertThat(layout.frames()).noneMatch(frame -> frame.cluster().name().equals("Follow"));
+        assertThat(layout.shared()).singleElement().satisfies(slot -> assertThat(slot.cluster()).isEqualTo(PAIR));
+        assertThat(picked.hidden()).containsExactly(BY_RIGHT);
     }
 
     @Test

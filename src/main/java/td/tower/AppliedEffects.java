@@ -18,20 +18,15 @@ final class AppliedEffects {
 
     private final InspectedStats stats;
     private final InspectedUpgrades upgrades;
-    private final TowerSheetContent content;
 
-    AppliedEffects(InspectedStats stats, InspectedUpgrades upgrades, TowerSheetContent content) {
+    AppliedEffects(InspectedStats stats, InspectedUpgrades upgrades) {
         this.stats = stats;
         this.upgrades = upgrades;
-        this.content = content;
     }
 
-    /** First the tower's own, then each held node's procs and mechanics in purchase order. */
+    /** Each held node's procs and mechanics: its tiers' own nodes first, then the bought ones in purchase order. */
     List<AppliedEffect> now() {
         Map<Term, List<AppliedEffect.Source>> byTerm = new LinkedHashMap<>();
-        for (AppliedEffect own : this.content.baseApplies()) {
-            byTerm.computeIfAbsent(own.term(), _ -> new ArrayList<>()).addAll(own.sources());
-        }
         TowerStats now = this.stats.stats();
         for (UpgradeNode node : this.upgrades.heldNodes()) {
             for (Proc proc : node.effects().procs()) {

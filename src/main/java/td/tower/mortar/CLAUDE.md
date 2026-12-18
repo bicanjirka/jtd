@@ -2,9 +2,10 @@
 
 - The magazine is build state (ADR 0024): no wave clear resets it and the save keeps it shell by shell. It changes only
   on the game loop, at a firing and each tick through `keptTo`; never draw at purchase, on the EDT.
-- Everything a shell kind does differently is on its `ShellKind`: the tower never compares kinds but for a Heavy's
-  pick, a Nuke's flash and the Flares it keeps. A pick a node makes between kinds is a value in the spec
-  (`HeavyRider`), not a branch per mechanic.
+- Everything a shell kind does differently is a field of its `ShellKind` row, never a switch over kinds: a payload is
+  that row and its ground's `ZoneKind` row. The tower never compares kinds but for a Heavy's pick, a Nuke's flash and
+  the Flares it keeps. A pick a node makes between kinds is a value in the spec (`HeavyRider`), not a branch per
+  mechanic.
 - What the pane says of a kind is a `ShellProfile` the tower works out from what it would fire now, and its chances
   come from `MagazineSpec.chances()`: never the kind's constants or the weights read in the UI.
 - A shell's ground's pulse is flat points, never a share of the damage; a payload's blast is the Mortar's damage as

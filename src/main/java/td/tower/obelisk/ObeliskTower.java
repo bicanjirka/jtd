@@ -84,7 +84,7 @@ public final class ObeliskTower implements TowerKind {
     private final ShotArming arming;
     private final TowerHits hits;
     private final OwnedMechanics<ObeliskMechanic> mechanics;
-    private final ObeliskSheet sheet = new ObeliskSheet(TowerFactory.Type.OBELISK.displayName());
+    private final ObeliskSheet sheet = new ObeliskSheet();
     private ObeliskFight fight = ObeliskFight.ready();
     // Built anew as each turn starts, so a wave's end leaves it where it stopped: the look draws it there.
     private SonarSweep shadow = SonarSweep.perRevolution(1, TickRate.TICKS_PER_SECOND);

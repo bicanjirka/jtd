@@ -14,6 +14,7 @@ import td.util.TickRate;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,9 +34,13 @@ class ZoneRosterTest {
         return new Zone(kind, 100, 100, RADIUS, LIFETIME, ZonePulse.of(STRENGTH).withSlow(SLOW), this.owner);
     }
 
-    /** Frost ground that freezes an enemy that stays {@link #FREEZE_PULSES} pulses. */
+    /** Frost ground whose every {@link #FREEZE_PULSES}th counted pulse freezes. */
     private Zone frost() {
-        return new Zone(ZoneKind.FROST_GROUND, 100, 100, RADIUS, LIFETIME, ZonePulse.of(STRENGTH).withSlow(SLOW)
+        return this.frostAt(100);
+    }
+
+    private Zone frostAt(double x) {
+        return new Zone(ZoneKind.FROST_GROUND, x, 100, RADIUS, LIFETIME, ZonePulse.of(STRENGTH).withSlow(SLOW)
                 .withFreeze(new ZonePulse.Freeze(FREEZE_PULSES, 30)), this.owner);
     }
 
@@ -169,16 +174,26 @@ class ZoneRosterTest {
     }
 
     @Test
-    void aFrozenEnemyCountsNoPulsesTowardItsNextFreeze() {
+    void aFrozenEnemyCountsNoPulsesSoTheFreezeAfterItThawsTakesTheFullCount() {
         FakeEnemyMob enemy = FakeEnemyMob.at(100, 100);
         this.world.enemies().setEnemies(new EnemyMob[]{enemy});
         this.world.zones().add(this.frost());
-        int firstFreeze = (FREEZE_PULSES - 1) * ZoneEffects.PULSE_TICKS + 1;
-        this.tick(0, firstFreeze);
+        int frozen = (FREEZE_PULSES - 1) * ZoneEffects.PULSE_TICKS + 1;
+        this.tick(0, frozen);
+        int countAsItFreezes = enemy.tally(EffectKind.FREEZE);
+        int thawed = frozen + FREEZE_PULSES * ZoneEffects.PULSE_TICKS;
+        this.tick(frozen, thawed);
+        enemy.expire(EffectKind.FREEZE);
+        int countAsItThaws = enemy.tally(EffectKind.FREEZE);
+        int allButLast = thawed + (FREEZE_PULSES - 1) * ZoneEffects.PULSE_TICKS;
 
-        this.tick(firstFreeze, firstFreeze + FREEZE_PULSES * ZoneEffects.PULSE_TICKS);
+        this.tick(thawed, allButLast);
+        boolean frozenTooSoon = enemy.hasEffect(EffectKind.FREEZE);
+        this.tick(allButLast, allButLast + ZoneEffects.PULSE_TICKS);
 
-        assertThat(this.applied(enemy, EffectKind.FREEZE)).isEqualTo(1);
+        assertThat(countAsItThaws).isEqualTo(countAsItFreezes);
+        assertThat(frozenTooSoon).isFalse();
+        assertThat(this.applied(enemy, EffectKind.FREEZE)).isEqualTo(2);
     }
 
     @Test
@@ -199,20 +214,92 @@ class ZoneRosterTest {
     }
 
     @Test
-    void anEnemyThatLeavesAFrostGroundStartsItsTimeInsideOver() {
+    void thePulseThatCompletesTheCountFreezesWhicheverGroundItComesFromAndThoughTheEnemyLeftOne() {
         FakeEnemyMob enemy = FakeEnemyMob.at(100, 100);
         this.world.enemies().setEnemies(new EnemyMob[]{enemy});
         this.world.zones().add(this.frost());
+        this.world.zones().add(this.frostAt(400));
         int allButLast = (FREEZE_PULSES - 1) * ZoneEffects.PULSE_TICKS;
         this.tick(0, allButLast);
+        enemy.moveTo(250, 100);
+        this.tick(allButLast, allButLast + ZoneEffects.PULSE_TICKS);
+        int onTheOther = allButLast + ZoneEffects.PULSE_TICKS;
+        boolean frozenBefore = enemy.hasEffect(EffectKind.FREEZE);
+
+        enemy.moveTo(400, 100);
+        this.tick(onTheOther, onTheOther + 1);
+
+        assertThat(frozenBefore).isFalse();
+        assertThat(this.applied(enemy, EffectKind.FREEZE)).isEqualTo(1);
+    }
+
+    @Test
+    void aPulseThatCannotFreezeCountsNothingTowardAFreeze() {
+        FakeEnemyMob enemy = FakeEnemyMob.at(100, 100);
+        this.world.enemies().setEnemies(new EnemyMob[]{enemy});
+        this.world.zones().add(this.zone(ZoneKind.FROST_GROUND));
+
+        this.tick(0, FREEZE_PULSES * ZoneEffects.PULSE_TICKS);
+
+        assertThat(enemy.tally(EffectKind.FREEZE)).isZero();
+    }
+
+    @Test
+    void aGroundHitsAFrozenEnemyItsFrozenTimesItsStrengthAndAnyOtherItsStrength() {
+        FakeEnemyMob frozen = FakeEnemyMob.at(100, 100);
+        FakeEnemyMob free = FakeEnemyMob.at(110, 100);
+        frozen.applyEffect(Effect.freeze(LIFETIME, DamageSink.none()));
+        this.world.enemies().setEnemies(new EnemyMob[]{frozen, free});
+        float times = 3f;
+        this.world.zones().add(new Zone(ZoneKind.FROST_GROUND, 100, 100, RADIUS, LIFETIME,
+                ZonePulse.of(STRENGTH).withFrozenTimes(times), this.owner));
+
+        this.tick(0, 1);
+
+        assertThat(frozen.hits()).containsExactly(Damage.magic(Math.round(STRENGTH * times)));
+        assertThat(free.hits()).containsExactly(Damage.magic(STRENGTH));
+    }
+
+    @Test
+    void aShareOfAPulseHitsAFrozenEnemyTheShareOfItsFrozenStrengthAndAnyOtherTheShareOfItsStrength() {
+        FakeEnemyMob frozen = FakeEnemyMob.at(100, 100);
+        FakeEnemyMob free = FakeEnemyMob.at(110, 100);
+        frozen.applyEffect(Effect.freeze(LIFETIME, DamageSink.none()));
+        float times = 3f;
+        float share = 0.5f;
+        ZonePulse carried = ZonePulse.of(STRENGTH).withFrozenTimes(times).shareOf(share);
+
+        ZoneEffects.touch(ZoneKind.FROST_GROUND, carried, this.owner, frozen);
+        ZoneEffects.touch(ZoneKind.FROST_GROUND, carried, this.owner, free);
+
+        assertThat(frozen.hits()).containsExactly(Damage.magic(Math.round(STRENGTH * share * times)));
+        assertThat(free.hits()).containsExactly(Damage.magic(Math.round(STRENGTH * share)));
+    }
+
+    @Test
+    void aGroundHoldsItsMarkOnAnEnemyWhileItStandsThereAndLetsItGoOnceItStepsOff() {
+        ZoneKind marking = Arrays.stream(ZoneKind.values()).filter(kind -> kind.marks().isPresent()).findFirst()
+                .orElseThrow();
+        EffectKind mark = marking.marks().orElseThrow();
+        FakeEnemyMob enemy = FakeEnemyMob.at(100, 100);
+        this.world.enemies().setEnemies(new EnemyMob[]{enemy});
+        this.world.zones().add(new Zone(marking, 100, 100, RADIUS, 10 * LIFETIME, ZonePulse.of(0), this.owner));
+        int standing = 3 * ZoneEffects.PULSE_TICKS;
+        boolean heldThroughout = true;
+        for (int t = 0; t < standing; t++) {
+            this.world.zones().doTick(t);
+            enemy.tickEffects();
+            heldThroughout &= enemy.hasEffect(mark);
+        }
 
         enemy.moveTo(100 + 2 * RADIUS, 100);
-        this.tick(allButLast, allButLast + ZoneEffects.PULSE_TICKS);
-        enemy.moveTo(100, 100);
-        int back = allButLast + ZoneEffects.PULSE_TICKS;
-        this.tick(back, back + allButLast);
+        for (int t = standing; t < standing + 2 * ZoneEffects.PULSE_TICKS; t++) {
+            this.world.zones().doTick(t);
+            enemy.tickEffects();
+        }
 
-        assertThat(this.applied(enemy, EffectKind.FREEZE)).isZero();
+        assertThat(heldThroughout).isTrue();
+        assertThat(enemy.hasEffect(mark)).isFalse();
     }
 
     @Test

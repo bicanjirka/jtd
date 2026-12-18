@@ -1,6 +1,7 @@
 package td.ui.upgrade;
 
 import td.tower.TowerFactory;
+import td.tower.UpgradeOffers;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
 import td.ui.paint.Hud;
@@ -36,12 +37,14 @@ final class UpgradeTreePainter {
     private final TierBandPainter bands;
     private final TreeNodePainter nodes;
 
-    UpgradeTreePainter(UpgradeTreeLayout layout, UpgradeTree tree, TowerLook look, TowerFactory.Type type) {
+    /** {@code offers} says what each tier's free node gives, which its glyph shows. */
+    UpgradeTreePainter(UpgradeTreeLayout layout, UpgradeTree tree, TowerLook look, TowerFactory.Type type,
+                       UpgradeOffers offers) {
         Color tower = TowerLooks.color(look);
         this.layout = layout;
         this.tree = tree;
         this.bands = new TierBandPainter(tower);
-        this.nodes = new TreeNodePainter(tree, type, tower);
+        this.nodes = new TreeNodePainter(tree, type, tower, offers);
     }
 
     /**

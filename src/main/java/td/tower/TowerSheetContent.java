@@ -25,9 +25,6 @@ public interface TowerSheetContent {
     /** What its sheet says of it besides its rows. */
     SheetHeading heading();
 
-    /** What it applies on its own, before any upgrade. */
-    List<AppliedEffect> baseApplies();
-
     /** What its own fight holds now, a stat read as its row would read now through {@code live}. Game loop only. */
     FightReadout readout(Function<TowerStat, StatBreakdown> live);
 }

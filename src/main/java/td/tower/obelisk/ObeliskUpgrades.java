@@ -60,11 +60,11 @@ public final class ObeliskUpgrades {
             .inTier(3);
 
     public static final UpgradeTree TREE = UpgradeTree.of(
-            List.of(UpgradeTier.open(),
+            List.of(UpgradeTier.open().withMechanics(),
                     UpgradeTier.gated(60).withMechanics(),
                     UpgradeTier.gated(120).withBonus(TowerModifiers.damage(HUM_POINTS)),
                     UpgradeTier.gated(200).withBonus(TowerModifiers.drag(0.1f)),
-                    UpgradeTier.gated(500)),
+                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP)),
             List.of(WIDE_FIELD, HUM,
                     SUNDIAL, HUSH, QUICK_TOLL, DEEP_PULL,
                     BURDEN, GRAVITY, UMBRA, DEEP_SHADOW, WIDE_FIELD_2,
@@ -73,6 +73,7 @@ public final class ObeliskUpgrades {
                     UpgradeCluster.of("Payoff", KNELL, DEEP_TOLL)));
 
     public static final MechanicCatalogue<ObeliskMechanic> MECHANICS = MechanicCatalogue.of(
+            entry(UpgradeTree.tierNodeId(0), DragMechanic::new),
             entry(UpgradeTree.tierNodeId(1), TollMechanic::new),
             entry(SUNDIAL.id(), SundialMechanic::new),
             entry(HUSH.id(), HushMechanic::new),

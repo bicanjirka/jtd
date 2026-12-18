@@ -50,11 +50,11 @@ public final class ScorcherUpgrades {
             .inTier(2);
 
     public static final UpgradeTree TREE = UpgradeTree.of(
-            List.of(UpgradeTier.open(),
+            List.of(UpgradeTier.open().withMechanics(),
                     UpgradeTier.gated(60).withMechanics(),
                     UpgradeTier.gated(120).withBonus(TowerModifiers.oilRefill(20f)),
                     UpgradeTier.gated(200).withBonus(TowerModifiers.oilTank(60f).plus(TowerModifiers.oilRefill(20f)).plus(TowerModifiers.damage(8f))),
-                    UpgradeTier.gated(500)),
+                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP)),
             List.of(HOT_FLAME, LONG_STREAM,
                     WIDE_NOZZLE, LONG_NOZZLE, CORE,
                     SOULFIRE, DRAGONS_BREATH, BLUE_FLAME,
@@ -63,6 +63,7 @@ public final class ScorcherUpgrades {
                     UpgradeCluster.of("Burning", HEATSTROKE, MELTDOWN, THERMAL_SHOCK)));
 
     public static final MechanicCatalogue<ScorcherMechanic> MECHANICS = MechanicCatalogue.of(
+            entry(UpgradeTree.tierNodeId(0), OilMechanic::new),
             entry(CORE.id(), CoreMechanic::new),
             entry(UpgradeTree.tierNodeId(1), SingeMechanic::new),
             entry(SOULFIRE.id(), SoulfireMechanic::new),

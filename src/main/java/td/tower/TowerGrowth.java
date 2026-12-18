@@ -154,16 +154,27 @@ final class TowerGrowth {
         }
     }
 
+    /**
+     * Holds what the own nodes of the tiers it holds from the start bring: tier 0's gives from the moment it is built,
+     * before its first turn. Call it once, when its kind's mechanics exist.
+     */
+    void holdStartingTiers() {
+        this.grant();
+    }
+
     /** Holds what the own nodes of the tiers it holds bring; whether the count of those tiers moved. */
     private boolean grantHeldTiers() {
-        UpgradeTree tree = this.owner.upgradeTree();
-        int xp = this.experience.tierXp();
-        int held = tree.tiersHeld(xp);
-        if (held == this.grantedTiers) {
+        if (this.owner.upgradeTree().tiersHeld(this.experience.tierXp()) == this.grantedTiers) {
             return false;
         }
-        this.grantedTiers = held;
-        this.mechanics.get().grant(tree.earnedTierNodes(xp));
+        this.grant();
         return true;
+    }
+
+    private void grant() {
+        UpgradeTree tree = this.owner.upgradeTree();
+        int xp = this.experience.tierXp();
+        this.grantedTiers = tree.tiersHeld(xp);
+        this.mechanics.get().grant(tree.earnedTierNodes(xp));
     }
 }

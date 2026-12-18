@@ -138,13 +138,14 @@ public final class ShotArming {
         if (owned == last.from() && tiers == last.tiers()) {
             return last;
         }
-        // A standing bonus is in the stats already.
-        List<HitBonus> bonuses = owned.hitBonuses().stream().filter(bonus -> !bonus.standing()).toList();
+        List<HitBonus> bonuses = new ArrayList<>();
         List<Proc> procs = new ArrayList<>(this.bornWith);
         for (UpgradeNode node : this.upgrades.heldNodes()) {
             procs.addAll(node.effects().procs());
+            // A standing bonus is in the stats already.
+            node.effects().hitBonuses().stream().filter(bonus -> !bonus.standing()).forEach(bonuses::add);
         }
-        Armed fresh = new Armed(owned, tiers, bonuses, List.copyOf(procs));
+        Armed fresh = new Armed(owned, tiers, List.copyOf(bonuses), List.copyOf(procs));
         this.armed = fresh;
         return fresh;
     }

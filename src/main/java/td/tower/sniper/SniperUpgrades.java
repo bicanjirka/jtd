@@ -36,9 +36,6 @@ public final class SniperUpgrades {
             HitAdjustment.attackSpeed(0.05f).plus(HitAdjustment.critChance(0.02f)).plus(HitAdjustment.accuracy(2f))
                     .plus(HitAdjustment.range(0.1f)));
 
-    private static final UpgradeNode STEADY_AIM = UpgradeNode.of("sniper.steady_aim", "Steady Aim", 5)
-            .withModifiers(TowerModifiers.aimStacks(5).plus(TowerModifiers.aimStacksPerShot(1)))
-            .withHitBonus(STEADY_AIM_BONUS);
     private static final UpgradeNode RIFLING = UpgradeNode.of("sniper.rifling", "Rifling", 5)
             .withModifiers(TowerModifiers.critChance(0.10f));
 
@@ -48,11 +45,9 @@ public final class SniperUpgrades {
             .inTier(1);
     private static final UpgradeNode DEEP_BREATH = UpgradeNode.of("sniper.deep_breath", "Deep Breath", 10)
             .withModifiers(TowerModifiers.aimStacks(5))
-            .after(STEADY_AIM)
             .inTier(1);
     private static final UpgradeNode KEEN_EYE = UpgradeNode.of("sniper.keen_eye", "Keen Eye", 10)
             .withHitBonus(perSteadyAimStack(HitAdjustment.critChance(0.03f).plus(HitAdjustment.range(0.1f))))
-            .after(STEADY_AIM)
             .inTier(1);
     private static final UpgradeNode DEADEYE = UpgradeNode.of("sniper.deadeye", "Deadeye", 10)
             .withModifiers(TowerModifiers.critMultiplier(1.0f))
@@ -97,13 +92,15 @@ public final class SniperUpgrades {
             .inTier(3);
 
     public static final UpgradeTree TREE = UpgradeTree.of(
-            List.of(UpgradeTier.open(),
+            List.of(UpgradeTier.open()
+                            .withBonus(TowerModifiers.aimStacks(5).plus(TowerModifiers.aimStacksPerShot(1)))
+                            .withHitBonus(STEADY_AIM_BONUS),
                     UpgradeTier.gated(60).withBonus(TowerModifiers.range(1f)),
                     UpgradeTier.gated(120).withPerk("Sundering Rounds",
                             Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.SUNDERED, 1))),
                     UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.15f)),
-                    UpgradeTier.gated(500)),
-            List.of(STEADY_AIM, RIFLING, HEMORRHAGE, RICOCHET,
+                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP)),
+            List.of(RIFLING, HEMORRHAGE, RICOCHET,
                     FOURTH_SHOT, DEEP_BREATH, KEEN_EYE, DEADEYE,
                     EXPOSING_CRITS, SILVER_ROUND, HOLLOW_POINT, HARD_ROUNDS,
                     HEAVY_ROUNDS, EXECUTIONER, HEADHUNTER, UNBROKEN_AIM, KILLING_SPREE),

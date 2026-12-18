@@ -128,6 +128,8 @@ final class MagazineText {
                     .withGloss(ground.radiusCells() == 1f ? "cell" : "cells", ground.lifetimeTicks() == Zone.UNTIL_WAVE_END
                             ? "until the wave ends" : seconds(ground.lifetimeTicks())));
             pulseRows(rows, ground.kind(), ground.pulse(), "/pulse");
+            ground.kind().marks().ifPresent(mark -> rows.add(Row.faced(TermLooks.faceOf(mark), mark.title(), "")
+                    .withGloss("", "while on it")));
         });
         share.ifPresent(drawn -> rows.add(Row.toned(Glyph.DOT, shareTone(kind), "Share", TermNumbers.percent(drawn))));
         profile.carry().ifPresent(carry -> {
@@ -153,7 +155,7 @@ final class MagazineText {
 
     /**
      * What {@code pulse} of {@code ground} does, a row each: its fuel for a pool or its magic hit, {@code per} pulse or
-     * hit, the slow it holds and the freeze it gives an enemy that stays.
+     * hit, and what it is on a frozen enemy, the slow it holds and the freeze its pulses count toward.
      */
     private static void pulseRows(List<SheetLine> rows, ZoneKind ground, ZonePulse pulse, String per) {
         String points = TermNumbers.number(DamageUnits.inPoints(pulse.strength()));
@@ -162,6 +164,10 @@ final class MagazineText {
                     .withGloss(per, "")));
             if (ground.hitsDirectly()) {
                 rows.add(Row.plain(Glyph.DOT, damageLabel(DamageType.MAGIC), points).withGloss(per, ""));
+            }
+            if (pulse.strengthOnFrozen() != pulse.strength()) {
+                rows.add(Row.faced(TermLooks.faceOf(EffectKind.FREEZE), "On frozen",
+                        TermNumbers.number(DamageUnits.inPoints(pulse.strengthOnFrozen()))).withGloss(per, ""));
             }
         }
         ZonePulse.Slow slow = pulse.slow();
@@ -172,7 +178,7 @@ final class MagazineText {
         ZonePulse.Freeze freeze = pulse.freeze();
         if (freeze.freezes()) {
             rows.add(Row.faced(TermLooks.faceOf(EffectKind.FREEZE), EffectKind.FREEZE.title(), seconds(freeze.ticks()))
-                    .withGloss("", "after " + seconds(freeze.ticksInside()) + " inside"));
+                    .withGloss("", "every " + freeze.pulses() + " pulses"));
         }
     }
 

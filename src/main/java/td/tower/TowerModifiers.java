@@ -39,24 +39,12 @@ public final class TowerModifiers {
         return flat(TowerStat.CRIT_MULTIPLIER, bonus);
     }
 
-    public static StatModifiers<TowerStat> armorPenetration(float fraction) {
-        return flat(TowerStat.ARMOR_PENETRATION, fraction);
-    }
-
     public static StatModifiers<TowerStat> armorPenetrationFlat(float points) {
         return flat(TowerStat.ARMOR_PENETRATION_FLAT, points);
     }
 
     public static StatModifiers<TowerStat> magicPenetration(float fraction) {
         return flat(TowerStat.MAGIC_PENETRATION, fraction);
-    }
-
-    public static StatModifiers<TowerStat> magicPenetrationFlat(float points) {
-        return flat(TowerStat.MAGIC_PENETRATION_FLAT, points);
-    }
-
-    public static StatModifiers<TowerStat> flatPenetration(float fraction) {
-        return flat(TowerStat.FLAT_PENETRATION, fraction);
     }
 
     public static StatModifiers<TowerStat> bounty(float fraction) {

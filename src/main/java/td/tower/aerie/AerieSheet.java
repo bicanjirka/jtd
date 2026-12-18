@@ -5,9 +5,7 @@ import td.effect.EffectKind;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
 import td.term.Term;
-import td.term.TermNumbers;
 import td.term.TermText;
-import td.tower.AppliedEffect;
 import td.tower.AttackRows;
 import td.tower.FightReadout;
 import td.tower.HeldCount;
@@ -23,7 +21,6 @@ import td.tower.TowerStatRow;
 import td.tower.TowerStats;
 import td.tower.TowerTerm;
 import td.tower.upgrade.UpgradeNode;
-import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,7 +29,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-/** What an Aerie's sheet says of it: its missiles' hit and freeze, and what its nest holds toward the next Release. */
+/** What an Aerie's sheet says of it: its missiles' hit, and what its nest holds toward the next Release. */
 final class AerieSheet implements TowerSheetContent {
 
     private static final SheetHeading HEADING = SheetHeading.of("Loads homing missiles into a nest that is full at "
@@ -40,7 +37,6 @@ final class AerieSheet implements TowerSheetContent {
     private static final Set<TowerStat> MISSILE_ROWS = Set.of(TowerStat.PROJECTILE_SPEED, TowerStat.PROJECTILE_SIZE,
             TowerStat.HUNT_RADIUS);
 
-    private final String name;
     private final TowerSite site;
     private final TowerStatPublisher published;
     private final AerieBrood brood;
@@ -48,12 +44,11 @@ final class AerieSheet implements TowerSheetContent {
     private final Supplier<Optional<UpgradeNode>> releaseNode;
 
     /**
-     * The sheet of the Aerie called {@code name} at {@code site}, whose nest is {@code brood}, whose owned mechanics
+     * The sheet of the Aerie at {@code site}, whose nest is {@code brood}, whose owned mechanics
      * make {@code spec} now and whose Release, if it has one, {@code releaseNode} brought.
      */
-    AerieSheet(String name, TowerSite site, TowerStatPublisher published, AerieBrood brood,
+    AerieSheet(TowerSite site, TowerStatPublisher published, AerieBrood brood,
                Supplier<AerieSpec> spec, Supplier<Optional<UpgradeNode>> releaseNode) {
-        this.name = name;
         this.site = site;
         this.published = published;
         this.brood = brood;
@@ -100,15 +95,6 @@ final class AerieSheet implements TowerSheetContent {
         return FightReadout.of(states).withProgress(this.releaseNode.get()
                 .map(node -> new NodeProgress(node.id(), this.brood.freezes(), ReleaseMechanic.EVERY)).stream()
                 .toList()).withCounts(List.of(nest));
-    }
-
-    @Override
-    public List<AppliedEffect> baseApplies() {
-        float seconds = this.published.stats().value(TowerStat.FREEZE_DURATION) / TickRate.TICKS_PER_SECOND;
-        return List.of(new AppliedEffect(EffectKind.FREEZE, List.of(new AppliedEffect.Source(this.name,
-                TermText.of("every missile that hits applies ").plus(EffectKind.FREEZE)
-                        .plus(" for " + TermNumbers.seconds(seconds) + ", unless a ").plus(EffectKind.SHIELD)
-                        .plus(" takes the whole hit")))));
     }
 
     @Override

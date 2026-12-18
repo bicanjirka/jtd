@@ -1,16 +1,10 @@
 package td.zone;
 
-import td.effect.Effect;
-import td.effect.EffectKind;
 import td.enemy.EffectTaker;
 import td.enemy.EnemyMob;
 import td.stat.DisruptionPenalty;
 import td.util.ThreadConfined;
 import td.util.TickRate;
-
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * A disc on the board that keeps working after the shot that made it: every pulse it puts its
@@ -35,7 +29,6 @@ public final class Zone {
     private final ZoneOwner owner;
     private final ZoneTrigger trigger;
     private final DisruptionPenalty penalty;
-    private final Map<EnemyMob, Integer> pulsesInside = new IdentityHashMap<>();
     /** How long the ground takes to clear once a wave is over. */
     static final int SETTLE_TICKS = Math.round(TickRate.TICKS_PER_SECOND / 2f);
 
@@ -210,23 +203,11 @@ public final class Zone {
     }
 
     /**
-     * Puts this pulse's effects on {@code enemy}, which stands inside; on one the ground can't hold, only what is not a
-     * slow or a freeze.
+     * Puts this pulse's effects on {@code enemy}, which stands inside, and the mark its kind holds; on one the ground
+     * can't hold, only what is not a slow or a freeze.
      */
     void touch(EnemyMob enemy) {
-        boolean held = enemy.heldBy(this.kind);
-        boolean frozen = enemy.activeEffectKinds().contains(EffectKind.FREEZE);
-        int pulses = frozen || !held ? 0 : this.pulsesInside.merge(enemy, 1, Integer::sum);
-        ZoneEffects.touch(this.kind, held ? this.pulse : this.pulse.damageOnly(), this.owner, enemy);
-        ZonePulse.Freeze freeze = this.pulse.freeze();
-        if (held && freeze.freezes() && pulses >= freeze.pulses()) {
-            this.pulsesInside.put(enemy, 0);
-            this.owner.applyEffect(enemy, sink -> Effect.freeze(freeze.ticks(), sink));
-        }
-    }
-
-    /** Whoever was inside before and is not among {@code inside} now starts over. */
-    void keepOnly(List<EnemyMob> inside) {
-        this.pulsesInside.keySet().removeIf(enemy -> !inside.contains(enemy));
+        ZoneEffects.touch(this.kind, enemy.heldBy(this.kind) ? this.pulse : this.pulse.damageOnly(), this.owner, enemy);
+        this.kind.mark().ifPresent(mark -> this.owner.applyEffect(enemy, mark::heldOn));
     }
 }

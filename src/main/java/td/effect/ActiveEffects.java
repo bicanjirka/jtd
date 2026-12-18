@@ -32,6 +32,7 @@ public final class ActiveEffects {
     private static final List<EffectKind> POOLS = Arrays.stream(EffectKind.values()).filter(EffectKind::isFuelPool).toList();
 
     private final Map<EffectKind, Effect> active = new EnumMap<>(EffectKind.class);
+    private final Tallies tallies = new Tallies();
     /** Per kind, progress that is not yet a whole step: towards a shared count's next lost stack, or a bleed's next unit. */
     private final float[] progress = new float[EffectKind.values().length];
     /**
@@ -57,6 +58,7 @@ public final class ActiveEffects {
         if (holdsNothing || EffectInteractions.blocks(this.active.keySet(), effect.kind())) {
             return;
         }
+        this.tallies.arrived(effect.kind(), effect.stacks());
         // Each rule joins the effect there with the one coming in; with none there, what comes in holds.
         switch (effect.kind().rule().stacking()) {
             case POOL -> this.applyPool(effect);
@@ -115,6 +117,7 @@ public final class ActiveEffects {
 
     /** One more stack of the shared count {@code kind}, with no hold of its own, losing a stack every {@code fadeTicks}. */
     private void addHeldStack(EffectKind kind, int fadeTicks) {
+        this.tallies.arrived(kind, 1);
         this.active.put(kind, this.countAt(kind, Math.min(kind.maxStacks(), this.stacks(kind) + 1)).withFadeTicks(fadeTicks));
     }
 
@@ -192,6 +195,11 @@ public final class ActiveEffects {
         return ShieldGauge.of(this.active.get(EffectKind.SHIELD));
     }
 
+    /** The counts the enemy keeps of what it has taken: every stack of a tallied kind that reaches it raises one. */
+    public Tallies tallies() {
+        return this.tallies;
+    }
+
     public boolean has(EffectKind kind) {
         return this.active.containsKey(kind);
     }
@@ -233,7 +241,10 @@ public final class ActiveEffects {
         }
     }
 
-    /** One tick of every hold: progress toward the next stack, which lands while under the level. */
+    /**
+     * One tick of every hold: progress toward the next stack, which arrives at the hold's pace and lands while under the
+     * level.
+     */
     private void buildHeld() {
         for (EffectKind kind : EffectKind.values()) {
             int slot = kind.ordinal();
@@ -242,13 +253,11 @@ public final class ActiveEffects {
                 this.holdProgress[slot] = 0f;
                 continue;
             }
-            int stacks = this.stacks(kind);
             float gathered = this.holdProgress[slot] + 1f / this.holdTicks[slot];
-            while (gathered >= 1f && stacks < this.holdCap[slot]) {
-                gathered -= 1f;
-                stacks++;
-            }
-            this.holdProgress[slot] = stacks < this.holdCap[slot] ? gathered : 0f;
+            int arrived = (int) gathered;
+            this.holdProgress[slot] = gathered - arrived;
+            this.tallies.arrived(kind, arrived);
+            int stacks = Math.max(this.stacks(kind), Math.min(this.holdCap[slot], this.stacks(kind) + arrived));
             if (stacks > 0) {
                 this.active.put(kind, this.countAt(kind, stacks).withFadeTicks(this.holdFade[slot]));
             }

@@ -38,6 +38,9 @@ public final class TowerStatPublisher implements InspectedStats {
     private volatile StatusLayer statuses = StatusLayer.NONE;
     private volatile int focus;
     private volatile DisruptionPenalty disruption = DisruptionPenalty.none();
+    // The hit bonuses last read, kept until the owned nodes or the tiers held move: a frame asks them of every tower,
+    // and a focus that moves republishes each tick.
+    private volatile HeldBonuses heldBonuses = HeldBonuses.NONE;
 
     TowerStatPublisher(Tower owner, TowerBaseStats base, TowerExperience experience, TowerRoster towers,
                        int cellPixels) {
@@ -149,11 +152,11 @@ public final class TowerStatPublisher implements InspectedStats {
     public Optional<StatPart> focusPart(TowerStat stat) {
         int now = this.focus;
         UpgradeState upgrades = this.upgrades();
-        StatModifier modifier = focusModifiers(upgrades, now).get(stat);
+        StatModifier modifier = this.focusModifiers(upgrades, now).get(stat);
         if (modifier.equals(StatModifier.none())) {
             return Optional.empty();
         }
-        return upgrades.hitBonuses().stream().filter(HitBonus::standing)
+        return this.heldBonuses(upgrades).stream().filter(HitBonus::standing)
                 .flatMap(bonus -> bonus.scaling().focusCounter().stream()).findFirst()
                 .map(counter -> new StatPart(TermText.of(counter), now, stat, modifier));
     }
@@ -174,7 +177,7 @@ public final class TowerStatPublisher implements InspectedStats {
         }
         StatusLayer layer = this.statuses;
         StatModifiers<TowerStat> own = this.lastingModifiers(upgrades).plus(layer.modifiers())
-                .plus(focusModifiers(upgrades, this.focus));
+                .plus(this.focusModifiers(upgrades, this.focus));
         Set<TowerCapability> capabilities = EnumSet.noneOf(TowerCapability.class);
         capabilities.addAll(upgrades.capabilities());
         capabilities.addAll(layer.capabilities());
@@ -186,15 +189,43 @@ public final class TowerStatPublisher implements InspectedStats {
         return this.owner.upgradeTree().heldModifiers(this.experience.tierXp(), upgrades);
     }
 
-    /** What the standing hit bonuses among {@code upgrades} add at {@code focus}. */
-    private static StatModifiers<TowerStat> focusModifiers(UpgradeState upgrades, int focus) {
+    /** The hit bonuses it holds: those of the tiers its XP opened, then those of the nodes it owns. */
+    public List<HitBonus> hitBonuses() {
+        return this.heldBonuses(this.upgrades());
+    }
+
+    /** {@link #hitBonusesAt}, kept while {@code upgrades} and the tiers held stay as they were last read. */
+    private List<HitBonus> heldBonuses(UpgradeState upgrades) {
+        int tiers = this.owner.upgradeTree().tiersHeld(this.experience.tierXp());
+        HeldBonuses last = this.heldBonuses;
+        if (last.from() == upgrades && last.tiers() == tiers) {
+            return last.bonuses();
+        }
+        HeldBonuses fresh = new HeldBonuses(upgrades, tiers, List.copyOf(this.hitBonusesAt(upgrades)));
+        this.heldBonuses = fresh;
+        return fresh.bonuses();
+    }
+
+    /** The hit bonuses it would hold owning {@code upgrades}, with those of the tiers its XP opened. */
+    public List<HitBonus> hitBonusesAt(UpgradeState upgrades) {
+        return this.owner.upgradeTree().heldHitBonuses(this.experience.tierXp(), upgrades);
+    }
+
+    /** What the standing hit bonuses it would hold owning {@code upgrades} add at {@code focus}. */
+    private StatModifiers<TowerStat> focusModifiers(UpgradeState upgrades, int focus) {
         if (focus == 0) {
             return StatModifiers.none();
         }
-        return upgrades.hitBonuses().stream().filter(HitBonus::standing)
+        return this.heldBonuses(upgrades).stream().filter(HitBonus::standing)
                 .map(bonus -> bonus.standingAt(focus)).reduce(StatModifiers.none(), StatModifiers::plus);
     }
 
     private record Published(UpgradeState upgrades, TowerStats stats) {
+    }
+
+    /** The hit bonuses held, with the owned nodes and the count of tiers held they were read off. */
+    private record HeldBonuses(UpgradeState from, int tiers, List<HitBonus> bonuses) {
+
+        private static final HeldBonuses NONE = new HeldBonuses(UpgradeState.none(), -1, List.of());
     }
 }

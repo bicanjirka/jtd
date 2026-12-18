@@ -3,6 +3,7 @@ package td.zone;
 import td.damage.Damage;
 import td.effect.Cleanse;
 import td.effect.Effect;
+import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.util.TickRate;
 
@@ -19,7 +20,6 @@ public final class ZoneEffects {
     private static final int FLARE_REVEAL_TICKS = Math.round(3 * TickRate.TICKS_PER_SECOND);
     /** Sickened stacks fallout adds each pulse: more than spirit wears off in half a second. */
     private static final int FALLOUT_SICKENED_STACKS = 4;
-    private static final int FALLOUT_HOLD_TICKS = 2 * PULSE_TICKS;
     /** The Spellproof hardening ground holds on what stands on it, gone soon after it steps off. */
     private static final int HARDENING_SPELLPROOF_STACKS = 30;
     /** Healing and haste hold this long after a pulse, so the next one lands before they lapse. */
@@ -30,11 +30,12 @@ public final class ZoneEffects {
 
     /**
      * One {@code pulse} of {@code kind} on {@code enemy}, credited to {@code owner}: its strength as the kind takes it
-     * (a pool's fuel, a direct hit of magic, a heal) and the slow it holds. A freeze is a matter of how long an enemy
-     * stays, so it is the zone's own to add.
+     * (a pool's fuel, a direct hit of magic, a heal), more on a frozen enemy, the slow it holds, and its count toward
+     * a freeze. The mark a ground holds is a matter of standing on it, so it is the zone's own to add.
      */
     public static void touch(ZoneKind kind, ZonePulse pulse, ZoneOwner owner, EnemyMob enemy) {
-        int strength = pulse.strength();
+        boolean frozen = enemy.hasEffect(EffectKind.FREEZE);
+        int strength = frozen ? pulse.strengthOnFrozen() : pulse.strength();
         if (strength > 0) {
             Damage magic = Damage.magic(strength);
             kind.pool().ifPresent(pool -> owner.applyEffect(enemy, sink -> pool.fedWith(magic, sink)));
@@ -61,11 +62,18 @@ public final class ZoneEffects {
             case HASTE_GROUND -> owner.applyEffect(enemy, sink -> Effect.hastened(BOON_TICKS, sink));
             case WARD_MINE, PARCEL, BLINDING_FIELD, JAMMING_FIELD -> {
             }
-            case FALLOUT -> {
-                owner.applyEffect(enemy, _ -> Effect.sickened(FALLOUT_SICKENED_STACKS));
-                owner.applyEffect(enemy, sink -> Effect.deadZone(FALLOUT_HOLD_TICKS, sink));
-            }
+            case FALLOUT -> owner.applyEffect(enemy, _ -> Effect.sickened(FALLOUT_SICKENED_STACKS));
             case FLARE -> owner.applyEffect(enemy, sink -> Effect.revealed(FLARE_REVEAL_TICKS, sink));
+        }
+        if (!frozen) {
+            countTowardFreeze(pulse.freeze(), owner, enemy);
+        }
+    }
+
+    /** A pulse that can freeze counts on the enemy, whatever ground it comes from; the one that completes it freezes. */
+    private static void countTowardFreeze(ZonePulse.Freeze freeze, ZoneOwner owner, EnemyMob enemy) {
+        if (freeze.freezes() && enemy.raiseTally(EffectKind.FREEZE, 1) % freeze.pulses() == 0) {
+            owner.applyEffect(enemy, sink -> Effect.freeze(freeze.ticks(), sink));
         }
     }
 }

@@ -74,7 +74,7 @@ final class SteadyAim {
      */
     boolean keenAtFullFocus() {
         return this.focus.stacks() >= this.cap()
-                && this.published.upgrades().hitBonuses().stream().filter(SteadyAim::growsWith).count() > 1;
+                && this.published.hitBonuses().stream().filter(SteadyAim::growsWith).count() > 1;
     }
 
     /**
@@ -87,7 +87,7 @@ final class SteadyAim {
             return Optional.empty();
         }
         int stacks = this.stacks();
-        List<TermText> parts = new ArrayList<>(this.published.upgrades().hitBonuses().stream()
+        List<TermText> parts = new ArrayList<>(this.published.hitBonuses().stream()
                 .filter(SteadyAim::growsWith)
                 .map(bonus -> bonus.adjustment().describe())
                 .toList());
@@ -113,7 +113,7 @@ final class SteadyAim {
         for (UpgradeNode added : with) {
             owned = owned.owned().contains(added) ? owned : owned.with(added);
         }
-        HitAdjustment perStack = owned.hitBonuses().stream()
+        HitAdjustment perStack = this.published.hitBonusesAt(owned).stream()
                 .filter(SteadyAim::growsWith).map(HitBonus::adjustment)
                 .reduce(HitAdjustment.none(), HitAdjustment::plus);
         int cap = Math.round(this.published.lasting(with).value(TowerStat.AIM_STACKS));

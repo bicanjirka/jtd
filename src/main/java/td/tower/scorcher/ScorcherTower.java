@@ -69,7 +69,7 @@ public final class ScorcherTower implements TowerKind {
     private final EnemyRegistry enemies;
     private final TurretAim turretAim;
     private final OwnedMechanics<ScorcherMechanic> mechanics;
-    private final ScorcherSheet sheet = new ScorcherSheet(TowerFactory.Type.SCORCHER.displayName());
+    private final ScorcherSheet sheet = new ScorcherSheet();
     private final TargetSelector nearest;
     /** The most its tank can hold with every upgrade. */
     private final float mostOil;

@@ -344,6 +344,19 @@ public final class DevControls {
         return "+" + xp + " XP to " + this.selection.description();
     }
 
+    /**
+     * Fills the bars of the selected tower's abilities, so each casts on the tower's next turn that finds its target.
+     *
+     * @return what happened, or why nothing did
+     */
+    public String fillSelectedTowerBars() {
+        if (this.selection.kind() != DevSelection.Kind.TOWER) {
+            return "Select a tower first";
+        }
+        this.pending.add(() -> this.selectedTower().ifPresent(Tower::fillAbilityBars));
+        return "Filled the ability bars of " + this.selection.description();
+    }
+
     /** What the last queued change turned out to do, once the game-loop thread ran it. */
     public Report report() {
         return this.report;

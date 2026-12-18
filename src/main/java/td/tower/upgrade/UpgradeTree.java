@@ -3,6 +3,7 @@ package td.tower.upgrade;
 import td.stat.StatModifiers;
 import td.tower.TowerStat;
 import td.tower.UpgradeHolder;
+import td.tower.proc.HitBonus;
 import td.tower.proc.Proc;
 import td.world.GameWorld;
 
@@ -22,9 +23,9 @@ import java.util.stream.IntStream;
  * {@link #offered(UpgradeHolder, GameWorld)} is the query every caller shares.
  * <p>
  * A node needs its tier open and the nodes it comes after owned. A cluster's members exclude each other; what comes
- * after a member hides while another member is the active one. A tier above tier 0 that has a bonus, a perk or
- * mechanics has a node of its own ({@link #tierNodeOf(int)}) that carries them. It is granted: the tower holds it once
- * its XP opens the tier, and it is never bought, sold or saved.
+ * after a member hides while another member is the active one. A tier that has a bonus, a perk or mechanics has a
+ * node of its own ({@link #tierNodeOf(int)}) that carries them, tier 0 as any other. It is granted: the tower holds it
+ * once its XP opens the tier, tier 0's from the start, and it is never bought, sold or saved.
  */
 public final class UpgradeTree {
 
@@ -44,7 +45,7 @@ public final class UpgradeTree {
     private final Map<String, Set<String>> mentionedBefore;
 
     /**
-     * Rejects a bonus on tier 0, duplicate node ids, a node outside the tiers or before a node it comes after, a cluster member missing
+     * Rejects a tier 0 that is not open from the start, duplicate node ids, a node outside the tiers or before a node it comes after, a cluster member missing
      * or in two clusters, a cluster whose members differ in tier or price, and a node that comes
      * after itself through other nodes, on which every walk back along prerequisites would never end.
      */
@@ -53,10 +54,6 @@ public final class UpgradeTree {
         if (tiers.isEmpty() || tiers.getFirst().xp() != 0) {
             throw new IllegalArgumentException("Tier 0 is open from the start: " + tiers);
         }
-        if (tiers.getFirst().gives()) {
-            throw new IllegalArgumentException("Tier 0 is the tower's base and gives no bonus, perk or mechanic: "
-                    + tiers.getFirst());
-        }
         this.tiers = List.copyOf(tiers);
         this.nodes = List.copyOf(nodes);
         this.clusters = List.copyOf(clusters);
@@ -64,8 +61,7 @@ public final class UpgradeTree {
         List<Optional<UpgradeNode>> own = new ArrayList<>();
         for (int tier = 0; tier < tiers.size(); tier++) {
             UpgradeTier gate = tiers.get(tier);
-            boolean hasNode = tier > 0 && gate.gives();
-            own.add(hasNode ? Optional.of(tierNode(tier, gate)) : Optional.empty());
+            own.add(gate.gives() ? Optional.of(tierNode(tier, gate)) : Optional.empty());
         }
         this.tierNodes = List.copyOf(own);
         Map<String, UpgradeNode> ids = new LinkedHashMap<>();
@@ -107,12 +103,15 @@ public final class UpgradeTree {
         return TIER_PREFIX + tier;
     }
 
-    /** {@code gate}'s own node at {@code tier}, carrying its bonus and its perks. */
+    /** {@code gate}'s own node at {@code tier}, carrying its bonus, its perks and its hit bonuses. */
     private static UpgradeNode tierNode(int tier, UpgradeTier gate) {
         UpgradeNode node = UpgradeNode.of(tierNodeId(tier), UpgradeTier.nameOf(tier), 0).inTier(tier)
                 .withModifiers(gate.bonus());
         for (Proc perk : gate.perks()) {
             node = node.withProc(perk);
+        }
+        for (HitBonus bonus : gate.hitBonuses()) {
+            node = node.withHitBonus(bonus);
         }
         return node;
     }
@@ -177,8 +176,8 @@ public final class UpgradeTree {
     }
 
     /**
-     * {@code tier}'s own node, which carries what the tier gives, granted with its XP. Empty for tier 0, for a tier
-     * that gives nothing and outside the tiers.
+     * {@code tier}'s own node, which carries what the tier gives, granted with its XP. Empty for a tier that gives
+     * nothing and outside the tiers.
      */
     public Optional<UpgradeNode> tierNodeOf(int tier) {
         return tier < 0 || tier >= this.tierNodes.size() ? Optional.empty() : this.tierNodes.get(tier);
@@ -297,14 +296,26 @@ public final class UpgradeTree {
         return held;
     }
 
-    /** The own node of every tier a tower with {@code xp} has earned, lowest first. */
+    /** The own node of every tier a tower with {@code xp} has earned, tier 0's first: it holds that one from 0 XP. */
     public List<UpgradeNode> earnedTierNodes(int xp) {
         List<UpgradeNode> earned = new ArrayList<>();
         int top = this.tiersEarned(xp);
-        for (int tier = 1; tier <= top; tier++) {
+        for (int tier = 0; tier <= top; tier++) {
             this.tierNodes.get(tier).ifPresent(earned::add);
         }
         return earned;
+    }
+
+    /**
+     * Every hit bonus of {@link #heldNodes}, in their order: the earned tiers' own nodes' first, then the owned nodes'.
+     * Every reader of a tower's hit bonuses takes them here, so a tier's reach the shot as a bought node's do.
+     */
+    public List<HitBonus> heldHitBonuses(int xp, UpgradeState owned) {
+        List<HitBonus> held = new ArrayList<>();
+        for (UpgradeNode node : this.heldNodes(xp, owned)) {
+            held.addAll(node.effects().hitBonuses());
+        }
+        return held;
     }
 
     /** What {@link #heldNodes} add to the tower's own stats. */
@@ -386,7 +397,9 @@ public final class UpgradeTree {
 
     /**
      * What switching {@code to}'s cluster or fork to it takes: the member {@code tower} owns now gives its place to
-     * {@code to}, and every owned node that no longer holds without it is sold. Empty unless another member is owned.
+     * {@code to}, each owned follow-up that no longer holds gives its place to its counterpart, and every other owned
+     * node that no longer holds is sold. Empty unless another member is owned, and when {@code to} would not hold
+     * where that member stands.
      */
     public Optional<UpgradeSwitch> switchFor(UpgradeNode to, UpgradeHolder tower, GameWorld context) {
         UpgradeState owned = tower.upgrades();
@@ -395,27 +408,11 @@ public final class UpgradeTree {
         }
         return this.clusterOf(to)
                 .flatMap(cluster -> owned.owned().stream().filter(node -> cluster.contains(node.id())).findFirst())
-                .map(from -> this.switching(from, to, tower, context));
-    }
-
-    /** What {@code tower}'s owned nodes come to when {@code to} takes the place of {@code from}. */
-    private UpgradeSwitch switching(UpgradeNode from, UpgradeNode to, UpgradeHolder tower, GameWorld context) {
-        UpgradeState kept = UpgradeState.none();
-        List<UpgradeNode> sold = new ArrayList<>();
-        for (UpgradeNode next : tower.upgrades().owned()) {
-            if (next.equals(from)) {
-                kept = kept.with(to);
-            } else if (this.holds(next, tower, kept, context)) {
-                kept = kept.with(next);
-            } else {
-                sold.add(next);
-            }
-        }
-        return new UpgradeSwitch(from, to, sold, kept);
+                .flatMap(from -> SwitchPlanner.plan(this, from, to, tower, context));
     }
 
     /** Whether {@code node}, owned, still holds on top of {@code kept}; XP never drops, so it is not asked. */
-    private boolean holds(UpgradeNode node, UpgradeHolder tower, UpgradeState kept, GameWorld context) {
+    boolean holds(UpgradeNode node, UpgradeHolder tower, UpgradeState kept, GameWorld context) {
         return node.requires().isSatisfied(tower, kept, context) && !this.isClusterTaken(node, kept);
     }
 

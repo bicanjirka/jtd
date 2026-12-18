@@ -13,7 +13,9 @@ import td.tower.TowerFactory;
 import td.tower.TowerTerm;
 import td.tower.burst.BurstUpgrades;
 import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeTree;
 import td.ui.enemy.EnemyFrameBuilder;
+import td.ui.paint.PictogramCatalogue;
 import td.ui.render.EffectLook;
 import td.ui.render.IconFace;
 import td.ui.render.MarkerLook;
@@ -24,6 +26,7 @@ import td.wave.ShapeKeyword;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -46,9 +49,23 @@ public final class TermLooks {
 
     /** The face of a perk line of {@code type} whose art is {@code artNode}'s, at {@code level}; 0 shows no numeral. */
     public static IconFace faceOfLine(TowerFactory.Type type, UpgradeNode artNode, int level) {
-        IconFace face = IconFace.of(artNode.id(), monogram(artNode.displayName()), perkTone(type, artNode),
+        String art = hasOwnTierArt(type, artNode) ? ownTierArt(type, artNode) : artNode.id();
+        IconFace face = IconFace.of(art, monogram(artNode.displayName()), perkTone(type, artNode),
                 TowerBodyLooks.tierPaletteFor(artNode.tier()));
         return level > 0 ? face.withNumeral(NUMERALS[level]) : face;
+    }
+
+    /**
+     * Whether {@code node} is a tier's own node with art of its own on {@code type}'s tree ({@code sniper.tier.0}),
+     * in place of the art every tree's tier shares.
+     */
+    public static boolean hasOwnTierArt(TowerFactory.Type type, UpgradeNode node) {
+        return node.id().equals(UpgradeTree.tierNodeId(node.tier()))
+                && PictogramCatalogue.of(ownTierArt(type, node)).isPresent();
+    }
+
+    private static String ownTierArt(TowerFactory.Type type, UpgradeNode node) {
+        return type.name().toLowerCase(Locale.ROOT) + "." + node.id();
     }
 
     /** The frame a label naming {@code category} is written in, so every kind of it reads as one group. */
@@ -115,6 +132,7 @@ public final class TermLooks {
             case SUNDIAL, FRAILTY, SHADOW -> new TermLook(Palette.TOWER_OBELISK_BODY, Palette.TERM_FRAME_MECHANIC);
             case KINSHIP, MENTOR, BREAKTHROUGH -> new TermLook(Palette.TERM_BEACON, Palette.TERM_FRAME_MECHANIC);
             case SHATTER -> new TermLook(Palette.FREEZE_CRYSTAL, Palette.TERM_FRAME_MECHANIC);
+            case SPLASH -> new TermLook(Palette.TOWER_BURST_BODY, Palette.TERM_FRAME_MECHANIC);
             case ARC -> new TermLook(EffectLook.ARC, Palette.TERM_FRAME_MECHANIC);
             case HEX -> new TermLook(Palette.HEX_RUNE, Palette.TERM_FRAME_MECHANIC);
             case STATIC, SPARK, SHOCKWAVE, THUNDERSTRIKE -> new TermLook(EffectLook.ARC, Palette.TERM_FRAME_MECHANIC);

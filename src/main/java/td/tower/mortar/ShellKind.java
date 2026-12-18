@@ -7,6 +7,7 @@ import td.projectile.ShellLook;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerStat;
+import td.tower.TowerStats;
 import td.tower.TowerTerm;
 import td.util.TickRate;
 import td.zone.Zone;
@@ -19,31 +20,45 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * One kind of shell in the Mortar's magazine: how it looks, how hard and how wide it hits against a Normal shell, how
- * fast it flies, and the ground it leaves where it lands. Every kind hits for the Mortar's damage plus points of its
- * own, so whatever raises the Mortar's damage raises every kind alike; a Normal's and a Heavy's own are stats.
+ * One kind of shell in the Mortar's magazine, one row each: how it looks, loads and is named, how hard and how wide it
+ * hits against a Normal shell, how fast it flies, the ground it leaves where it lands and what that applies. Every kind
+ * hits for the Mortar's damage plus a stat's points (a Normal's and a Heavy's own) or none, so whatever raises the
+ * Mortar's damage raises every kind alike. A payload is its row here and its ground's {@link ZoneKind} row.
  */
 public enum ShellKind {
     /** What it deals past the Mortar's damage is its Normal damage, a stat. */
-    NORMAL(ShellLook.NORMAL, DamageType.PHYSICAL, 0f, Blast.NORMAL, 1f, Optional.empty()),
+    NORMAL(ShellLook.NORMAL, TowerStat.NORMAL_LOAD, Optional.empty(), DamageType.PHYSICAL,
+            Optional.of(TowerStat.NORMAL_DAMAGE), 1f, Blast.NORMAL, 1f, Optional.empty(), Set.of()),
     /** What it deals past the Mortar's damage is its Heavy damage, a stat, and its blast widens by its Heavy blast. */
-    HEAVY(ShellLook.HEAVY, DamageType.PHYSICAL, 0f, Blast.NORMAL, 0.75f, Optional.empty()),
+    HEAVY(ShellLook.HEAVY, TowerStat.HEAVY_LOAD, Optional.of(TowerTerm.HEAVY_SHELL), DamageType.PHYSICAL,
+            Optional.of(TowerStat.HEAVY_DAMAGE), 1f, Blast.NORMAL.widenedBy(TowerStat.HEAVY_BLAST), 0.75f,
+            Optional.empty(), Set.of()),
     /**
      * Two Heavies fused: a harder hit than a Heavy, a blast of its own, fallout over most of it, and a flash that gives
      * every enemy on the board Radiation.
      */
-    NUKE(ShellLook.NUKE, DamageType.PHYSICAL, 0f, new Blast(1.6f, 1.6f, 0.75f), 0.75f,
-            Optional.of(Ground.ofBlast(ZoneKind.FALLOUT, 0.8f, 140, 0f))),
+    NUKE(ShellLook.NUKE, TowerStat.NUKE_LOAD, Optional.of(TowerTerm.NUKE_SHELL), DamageType.PHYSICAL,
+            Optional.of(TowerStat.HEAVY_DAMAGE), ShellKind.NUKE_HEAVIES, Blast.of(1.6f, 1.6f, 0.75f), 0.75f,
+            Optional.of(Ground.ofBlast(ZoneKind.FALLOUT, "fallout", 0.8f, 140, 0f)),
+            Set.of(EffectKind.DEAD_ZONE, EffectKind.SICKENED, EffectKind.IRRADIATED)),
     /** A payload deals magic: its blast burns, and the ground where it lands too. */
-    NAPALM(ShellLook.NAPALM, DamageType.MAGIC, 0f, Blast.NORMAL, 1.25f,
-            Optional.of(Ground.fixed(ZoneKind.BURNING_GROUND, 1f, 60, 35f))),
-    TAR(ShellLook.TAR, DamageType.MAGIC, 0f, Blast.NORMAL, 1.25f,
-            Optional.of(Ground.fixed(ZoneKind.TAR, 1.2f, 60, 18f).withSlow(0.4f, 1f))),
-    CRYO(ShellLook.CRYO, DamageType.MAGIC, 0f, Blast.NORMAL, 1.25f,
-            Optional.of(Ground.fixed(ZoneKind.FROST_GROUND, 1.6f, 100, 2.5f).withSlow(0.4f, 2f).withFreeze(4, 1.5f))),
+    NAPALM(ShellLook.NAPALM, TowerStat.PAYLOAD_LOAD, Optional.of(TowerTerm.NAPALM_SHELL), DamageType.MAGIC,
+            Optional.empty(), 1f, Blast.NORMAL, 1.25f,
+            Optional.of(Ground.fixed(ZoneKind.BURNING_GROUND, "flames", 1f, 60, 26f)), Set.of(EffectKind.BURN)),
+    TAR(ShellLook.TAR, TowerStat.PAYLOAD_LOAD, Optional.of(TowerTerm.TAR_SHELL), DamageType.MAGIC,
+            Optional.empty(), 1f, Blast.NORMAL, 1.25f,
+            Optional.of(Ground.fixed(ZoneKind.TAR, "tar", 1.2f, 60, 22f).withSlow(0.4f, 1f)),
+            Set.of(EffectKind.TARRED, EffectKind.POISON, EffectKind.WITHERED)),
+    CRYO(ShellLook.CRYO, TowerStat.PAYLOAD_LOAD, Optional.of(TowerTerm.CRYO_SHELL), DamageType.MAGIC,
+            Optional.empty(), 1f, Blast.NORMAL, 1.25f,
+            Optional.of(Ground.fixed(ZoneKind.FROST_GROUND, "frost", 1.6f, 100, 6f).withSlow(0.4f, 2f)
+                    .withFreeze(4, 1.5f).withFrozenTimes(3f)),
+            Set.of(EffectKind.CHILL, EffectKind.FREEZE)),
     /** A Normal shell in all but the flare it leaves, which burns until the wave is over. */
-    FLARE(ShellLook.FLARE, DamageType.PHYSICAL, 0f, Blast.NORMAL, 1f,
-            Optional.of(Ground.fixed(ZoneKind.FLARE, 1.5f, Zone.UNTIL_WAVE_END, 0f)));
+    FLARE(ShellLook.FLARE, TowerStat.NORMAL_LOAD, Optional.of(TowerTerm.FLARE), DamageType.PHYSICAL,
+            Optional.of(TowerStat.NORMAL_DAMAGE), 1f, Blast.NORMAL, 1f,
+            Optional.of(Ground.fixed(ZoneKind.FLARE, "a flare", 1.5f, Zone.UNTIL_WAVE_END, 0f)),
+            Set.of(EffectKind.REVEALED));
 
     /** How many Heavies' damage a Nuke deals: less than the two it is made of. */
     public static final float NUKE_HEAVIES = 1.7f;
@@ -54,20 +69,36 @@ public enum ShellKind {
     public static final int RADIATION_HALF_LIFE_TICKS = Math.round(2 * TickRate.TICKS_PER_SECOND);
 
     private final ShellLook look;
+    private final TowerStat loadStat;
+    private final Optional<TowerTerm> term;
     private final DamageType damageType;
-    private final float extraPoints;
+    private final Optional<TowerStat> bonus;
+    private final float times;
     private final Blast blast;
     private final float speedFactor;
     private final Optional<Ground> ground;
+    private final Set<EffectKind> applies;
 
-    ShellKind(ShellLook look, DamageType damageType, float extraPoints, Blast blast, float speedFactor,
-            Optional<Ground> ground) {
+    /**
+     * @param loadStat the stat that says how long loading it takes
+     * @param term     the term that names it; none for a Normal
+     * @param bonus    the stat whose points it deals past the Mortar's damage; none for a payload, which deals none
+     * @param times    how many times that sum it deals
+     * @param applies  the effects its blast and ground put on enemies, past the Crack every shell leaves
+     */
+    ShellKind(ShellLook look, TowerStat loadStat, Optional<TowerTerm> term, DamageType damageType,
+            Optional<TowerStat> bonus, float times, Blast blast, float speedFactor, Optional<Ground> ground,
+            Set<EffectKind> applies) {
         this.look = look;
+        this.loadStat = loadStat;
+        this.term = term;
         this.damageType = damageType;
-        this.extraPoints = extraPoints;
+        this.bonus = bonus;
+        this.times = times;
         this.blast = blast;
         this.speedFactor = speedFactor;
         this.ground = ground;
+        this.applies = applies;
     }
 
     public ShellLook look() {
@@ -106,63 +137,31 @@ public enum ShellKind {
 
     /** The stat that says how long loading it takes: a Flare loads as a Normal, Napalm, Tar and Cryo as Payloads. */
     public TowerStat loadStat() {
-        return switch (this) {
-            case NORMAL, FLARE -> TowerStat.NORMAL_LOAD;
-            case NAPALM, TAR, CRYO -> TowerStat.PAYLOAD_LOAD;
-            case HEAVY -> TowerStat.HEAVY_LOAD;
-            case NUKE -> TowerStat.NUKE_LOAD;
-        };
+        return this.loadStat;
     }
 
-    /** A Normal or a Flare: a shell that loads as a Normal, and chains when loaded right after another. */
+    /** A shell that loads as a Normal, a Normal or a Flare: it chains when loaded right after another. */
     public boolean isLight() {
-        return this == NORMAL || this == FLARE;
+        return this.loadStat == TowerStat.NORMAL_LOAD;
     }
 
-    /** Napalm, Tar or Cryo: the kinds a Payload node adds. */
+    /** A shell that loads as a Payload, Napalm, Tar or Cryo: the kinds a Payload node adds. */
     public boolean isPayload() {
-        return this == NAPALM || this == TAR || this == CRYO;
+        return this.loadStat == TowerStat.PAYLOAD_LOAD;
     }
 
     /**
-     * The points it deals past the Mortar's damage; a Normal's and a Flare's are the Mortar's Normal damage, a Heavy's
-     * its Heavy damage, a Nuke's {@link #NUKE_HEAVIES} Heavies'.
+     * What it deals, in hundredths of a point, for a Mortar at {@code stats}: the Mortar's damage and its bonus stat's
+     * points, so many times; a Normal's and a Flare's bonus is the Mortar's Normal damage, a Heavy's its Heavy damage, a
+     * Nuke's {@link #NUKE_HEAVIES} Heavies'.
      */
-    public float extraPoints() {
-        return this.extraPoints;
+    public int damage(TowerStats stats) {
+        return Math.round(this.times * (stats.damage() + this.bonus.map(stats::value).orElse(0f)));
     }
 
-    /**
-     * What it deals, in hundredths of a point, for a Mortar that deals {@code base}, whose Normal deals
-     * {@code normalExtra} more and whose Heavy deals {@code heavyExtra} more: a Flare deals as a Normal, a Nuke as
-     * {@link #NUKE_HEAVIES} Heavies, any other kind its own points more.
-     */
-    public int damage(float base, float normalExtra, float heavyExtra) {
-        float heavy = base + heavyExtra;
-        return Math.round(switch (this) {
-            case NORMAL, FLARE -> base + normalExtra;
-            case HEAVY -> heavy;
-            case NUKE -> NUKE_HEAVIES * heavy;
-            case NAPALM, TAR, CRYO -> base + DamageUnits.ofPoints(this.extraPoints);
-        });
-    }
-
-    /**
-     * The cells its core and edge each reach past its blast's, for a Mortar whose Heavy blasts {@code heavyCells} wider
-     * and whose payloads {@code payloadCells} wider.
-     */
-    public float wideningCells(float heavyCells, float payloadCells) {
-        return switch (this) {
-            case HEAVY -> heavyCells;
-            case NAPALM, TAR, CRYO -> payloadCells;
-            case NORMAL, NUKE, FLARE -> 0f;
-        };
-    }
-
-    /** What it hits for, said after "each deals": "the Mortar's damage", "the Mortar's damage +4 as magic". */
+    /** What it hits for, said after "each deals": "the Mortar's damage", "the Mortar's damage as magic". */
     public String damageText() {
-        return "the Mortar's damage" + (this.extraPoints == 0f ? "" : " " + TermNumbers.signed(this.extraPoints))
-                + (this.damageType == DamageType.MAGIC ? " as magic" : "")
+        return "the Mortar's damage" + (this.damageType == DamageType.MAGIC ? " as magic" : "")
                 + (this.isPayload() ? " (no Normal bonus)" : "");
     }
 
@@ -178,45 +177,26 @@ public enum ShellKind {
 
     /** The term that names it; a Normal shell has none. */
     public Optional<TowerTerm> term() {
-        return switch (this) {
-            case NORMAL -> Optional.empty();
-            case HEAVY -> Optional.of(TowerTerm.HEAVY_SHELL);
-            case NUKE -> Optional.of(TowerTerm.NUKE_SHELL);
-            case NAPALM -> Optional.of(TowerTerm.NAPALM_SHELL);
-            case TAR -> Optional.of(TowerTerm.TAR_SHELL);
-            case CRYO -> Optional.of(TowerTerm.CRYO_SHELL);
-            case FLARE -> Optional.of(TowerTerm.FLARE);
-        };
+        return this.term;
     }
 
     /** The effects its blast and ground put on enemies, past the Crack every shell leaves. */
     public Set<EffectKind> applies() {
-        return switch (this) {
-            case NORMAL, HEAVY -> Set.of();
-            case NUKE -> Set.of(EffectKind.DEAD_ZONE, EffectKind.SICKENED, EffectKind.IRRADIATED);
-            case NAPALM -> Set.of(EffectKind.BURN);
-            case TAR -> Set.of(EffectKind.TARRED, EffectKind.POISON);
-            case CRYO -> Set.of(EffectKind.CHILL, EffectKind.FREEZE);
-            case FLARE -> Set.of(EffectKind.REVEALED);
-        };
+        return this.applies;
     }
 
     /**
-     * Where it lands, said after "each": "leaves tar 1.2 cells wide for 3 s that, every 0.5 s, adds 15.5 to Poison and
-     * slows by 40% for 1 s".
+     * Where it lands, said after "each": "leaves tar ... wide for ... that, every ..., adds ... to Poison and slows by
+     * ... (Tar) for ..., holding Wither on whatever stands in it".
      */
     public TermText groundText() {
-        Ground left = this.ground.orElseThrow();
-        String wide = TermNumbers.cells(left.radiusCells()) + " wide";
-        return switch (this) {
-            case NAPALM -> TermText.of("leaves flames " + wide + " for " + seconds(left)).plus(pulseText(left));
-            case TAR -> TermText.of("leaves tar " + wide + " for " + seconds(left)).plus(pulseText(left));
-            case CRYO -> TermText.of("leaves frost " + wide + " for " + seconds(left)).plus(pulseText(left));
-            case FLARE -> TermText.of("leaves a flare " + wide + " that lasts until the wave ends");
-            case NUKE -> TermText.of("leaves fallout over " + TermNumbers.percent(left.blastShare()) + " of its blast for "
-                    + seconds(left));
-            case NORMAL, HEAVY -> throw new IllegalStateException(this + " leaves no ground");
-        };
+        Ground left = this.ground.orElseThrow(() -> new IllegalStateException(this + " leaves no ground"));
+        String extent = left.blastShare() > 0f ? "over " + TermNumbers.percent(left.blastShare()) + " of its blast"
+                : TermNumbers.cells(left.radiusCells()) + " wide";
+        String lasting = left.lastsTheWave() ? "that lasts until the wave ends" : "for " + seconds(left);
+        TermText text = TermText.of("leaves " + left.noun() + " " + extent + " " + lasting).plus(pulseText(left));
+        return left.kind().marks().map(mark -> text.plus(", holding ").plus(mark).plus(" on whatever stands in it"))
+                .orElse(text);
     }
 
     private static String seconds(Ground ground) {
@@ -231,7 +211,7 @@ public enum ShellKind {
     private static TermText pulseText(Ground ground) {
         ZonePulse pulse = ground.pulse();
         List<TermText> parts = new ArrayList<>();
-        String points = TermNumbers.number(ground.pulsePoints());
+        String points = TermNumbers.number(DamageUnits.inPoints(pulse.strength()));
         if (pulse.strength() > 0) {
             ground.kind().fuels().ifPresent(pool -> parts.add(TermText.of("adds " + points + " to ").plus(pool)));
             if (ground.kind().hitsDirectly()) {
@@ -250,56 +230,94 @@ public enum ShellKind {
         for (int i = 0; i < parts.size(); i++) {
             text = text.plus(i == 0 ? "" : i == parts.size() - 1 ? " and " : ", ").plus(parts.get(i));
         }
+        if (pulse.frozenTimes() != 1f && pulse.strength() > 0) {
+            text = text.plus(", " + TermNumbers.number(pulse.frozenTimes()) + " times as much on an enemy under ")
+                    .plus(EffectKind.FREEZE);
+        }
         ZonePulse.Freeze freeze = pulse.freeze();
-        return freeze.freezes() ? text.plus(", and an enemy that stays " + seconds(freeze.ticksInside()) + " gets ")
-                .plus(EffectKind.FREEZE).plus(" for " + seconds(freeze.ticks())) : text;
+        return freeze.freezes() ? text.plus("; every " + ordinal(freeze.pulses())
+                + " pulse of frost an enemy takes from any ground while it has no ").plus(EffectKind.FREEZE)
+                .plus(" gives it ").plus(EffectKind.FREEZE).plus(" for " + seconds(freeze.ticks())) : text;
+    }
+
+    /** "4th", for every so many pulses. */
+    private static String ordinal(int n) {
+        String suffix = n % 100 >= 11 && n % 100 <= 13 ? "th" : switch (n % 10) {
+            case 1 -> "st";
+            case 2 -> "nd";
+            case 3 -> "rd";
+            default -> "th";
+        };
+        return n + suffix;
     }
 
     /**
      * A blast against a Normal shell's: its full-damage zone and its edge are each wider by so many cells (narrower when
-     * negative), and its edge deals {@code edgeShare} of the shell's damage; an edge no wider than the zone is none.
+     * negative) and by the cells of a stat it widens by, and its edge deals {@code edgeShare} of the shell's damage; an
+     * edge no wider than the zone is none.
+     *
+     * @param widenedBy the stat whose cells widen both; none for a blast no stat widens
      */
-    public record Blast(float extraCoreCells, float extraEdgeCells, float edgeShare) {
+    public record Blast(float extraCoreCells, float extraEdgeCells, float edgeShare, Optional<TowerStat> widenedBy) {
 
-        static final Blast NORMAL = new Blast(0f, 0f, 0.5f);
+        static final Blast NORMAL = Blast.of(0f, 0f, 0.5f);
+
+        static Blast of(float extraCoreCells, float extraEdgeCells, float edgeShare) {
+            return new Blast(extraCoreCells, extraEdgeCells, edgeShare, Optional.empty());
+        }
+
+        /** The same blast, its core and edge each wider by the cells {@code stat} holds. */
+        Blast widenedBy(TowerStat stat) {
+            return new Blast(this.extraCoreCells, this.extraEdgeCells, this.edgeShare, Optional.of(stat));
+        }
+
+        /** The cells its core and edge each reach further for a Mortar at {@code stats}. */
+        public float wideningCells(TowerStats stats) {
+            return this.widenedBy.map(stats::value).orElse(0f);
+        }
     }
 
     /**
      * The ground a shell leaves where it lands: {@code radiusCells} wide, or {@code blastShare} of its blast's edge when
      * that is above zero. Each pulse puts its points on what stands in it as its kind takes them (a pool's fuel, or
-     * magic damage at once), holds its slow on, and freezes what stays.
+     * magic damage at once), holds its slow on, and counts toward a freeze.
      *
+     * @param noun          what the player calls it: "tar", "a flare"
      * @param lifetimeTicks how long it lasts
-     * @param pulsePoints   what each pulse deals, in points of magic damage; 0 for none
+     * @param pulse         what each of its pulses does to an enemy inside
      */
-    public record Ground(ZoneKind kind, float radiusCells, float blastShare, int lifetimeTicks, float pulsePoints,
-                         ZonePulse.Slow slow, ZonePulse.Freeze freeze) {
+    public record Ground(ZoneKind kind, String noun, float radiusCells, float blastShare, int lifetimeTicks,
+                         ZonePulse pulse) {
 
-        static Ground fixed(ZoneKind kind, float radiusCells, int lifetimeTicks, float pulsePoints) {
-            return new Ground(kind, radiusCells, 0f, lifetimeTicks, pulsePoints, ZonePulse.Slow.none(),
-                    ZonePulse.Freeze.none());
+        /** Ground {@code radiusCells} wide whose pulses deal {@code pulsePoints} points of magic damage; 0 for none. */
+        static Ground fixed(ZoneKind kind, String noun, float radiusCells, int lifetimeTicks, float pulsePoints) {
+            return new Ground(kind, noun, radiusCells, 0f, lifetimeTicks, ZonePulse.of(DamageUnits.ofPoints(pulsePoints)));
         }
 
-        static Ground ofBlast(ZoneKind kind, float blastShare, int lifetimeTicks, float pulsePoints) {
-            return new Ground(kind, 0f, blastShare, lifetimeTicks, pulsePoints, ZonePulse.Slow.none(),
-                    ZonePulse.Freeze.none());
+        /** Ground over {@code blastShare} of the blast whose pulses deal {@code pulsePoints}; 0 for none. */
+        static Ground ofBlast(ZoneKind kind, String noun, float blastShare, int lifetimeTicks, float pulsePoints) {
+            return new Ground(kind, noun, 0f, blastShare, lifetimeTicks, ZonePulse.of(DamageUnits.ofPoints(pulsePoints)));
         }
 
         /** The same ground, each pulse holding a slow of {@code strength} on for {@code seconds}. */
         Ground withSlow(float strength, float seconds) {
-            return new Ground(this.kind, this.radiusCells, this.blastShare, this.lifetimeTicks, this.pulsePoints,
-                    new ZonePulse.Slow(strength, Math.round(seconds * TickRate.TICKS_PER_SECOND)), this.freeze);
+            return this.withPulse(this.pulse.withSlow(
+                    new ZonePulse.Slow(strength, Math.round(seconds * TickRate.TICKS_PER_SECOND))));
         }
 
-        /** The same ground, freezing for {@code seconds} an enemy that stays {@code pulses} pulses in a row. */
+        /** The same ground, every {@code pulses}th of its pulses an enemy counts freezing it for {@code seconds}. */
         Ground withFreeze(int pulses, float seconds) {
-            return new Ground(this.kind, this.radiusCells, this.blastShare, this.lifetimeTicks, this.pulsePoints,
-                    this.slow, new ZonePulse.Freeze(pulses, Math.round(seconds * TickRate.TICKS_PER_SECOND)));
+            return this.withPulse(this.pulse.withFreeze(
+                    new ZonePulse.Freeze(pulses, Math.round(seconds * TickRate.TICKS_PER_SECOND))));
         }
 
-        /** What each of its pulses does to an enemy inside. */
-        public ZonePulse pulse() {
-            return new ZonePulse(DamageUnits.ofPoints(this.pulsePoints), this.slow, this.freeze);
+        /** The same ground, its pulses {@code times} as strong on a frozen enemy. */
+        Ground withFrozenTimes(float times) {
+            return this.withPulse(this.pulse.withFrozenTimes(times));
+        }
+
+        private Ground withPulse(ZonePulse changed) {
+            return new Ground(this.kind, this.noun, this.radiusCells, this.blastShare, this.lifetimeTicks, changed);
         }
 
         /** Whether it lasts until the wave is over rather than for a time. */

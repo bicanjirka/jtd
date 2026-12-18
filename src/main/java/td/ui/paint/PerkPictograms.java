@@ -41,8 +41,6 @@ final class PerkPictograms {
             Map.entry("sniper.deadeye", "F M1.6 9.4H8.6C11 9.4 12.8 10.6 13.8 12C12.8 13.4 11 14.6 8.6 14.6H1.6Z ; X M5 9.4V14.6 ; F M18.4 2.8L19.9 10.3L22.8 12L19.9 13.7L18.4 21.2L16.9 13.7L14 12L16.9 10.3Z"),
             // Rifling
             Map.entry("sniper.rifling", "S O12 12 8.8 ; F O12 12 2.4 ; T M12 3.2C15.8 5.4 16.4 8.4 14 10.2 M20.8 12C18.6 15.8 15.6 16.4 13.8 14 M12 20.8C8.2 18.6 7.6 15.6 10 13.8 M3.2 12C5.4 8.2 8.4 7.6 10.2 10"),
-            // Steady Aim
-            Map.entry("sniper.steady_aim", "=tower.steady_aim"),
             // Deep Breath
             Map.entry("sniper.deep_breath", "=tower.steady_aim"),
             // Hemorrhage
@@ -55,6 +53,14 @@ final class PerkPictograms {
             Map.entry("tier.1", "S M5 15L12 8L19 15"),
             Map.entry("tier.2", "S M5 11L12 4L19 11 ; S M5 19L12 12L19 19"),
             Map.entry("tier.3", "S M5 8L12 3L19 8 ; S M5 14L12 9L19 14 ; S M5 20L12 15L19 20"),
+            // Steady Aim, Splash, Heavy shells, Oil, Freeze, Drag, Lantern: each tower's own Tier 0
+            Map.entry("sniper.tier.0", "=tower.steady_aim"),
+            Map.entry("burst.tier.0", "=tower.splash"),
+            Map.entry("mortar.tier.0", "=tower.heavy_shell"),
+            Map.entry("scorcher.tier.0", "=tower.oil"),
+            Map.entry("aerie.tier.0", "=effect.freeze"),
+            Map.entry("obelisk.tier.0", "=effect.dragged"),
+            Map.entry("beacon.tier.0", "F M12 10.4L15.6 21.4H13.4L12 16.8L10.6 21.4H8.4Z ; F O12 8.4 2 ; S M7.6 4.6A6.2 6.2 0 0 0 7.6 12.2 M16.4 4.6A6.2 6.2 0 0 1 16.4 12.2 ; T M4.2 2A10.2 10.2 0 0 0 4.2 14.8 M19.8 2A10.2 10.2 0 0 1 19.8 14.8"),
             Map.entry("burst.sharp_stones", "F M12 2.4L19.6 12L12 21.6L4.4 12Z ; X M12 6.4V17.6 M8.2 12H15.8"),
             Map.entry("burst.flint_stones", "F M3.4 17.6L7.6 6.4L13.6 2.8L20.6 9.4L18.4 18.8L10.4 21.4Z ; X M7.6 6.4L11.6 12.2L20.6 9.4 M11.6 12.2L10.4 21.4"),
             // Stormcaller
@@ -183,8 +189,6 @@ final class PerkPictograms {
             Map.entry("obelisk.deep_toll", "F M12 1.5C9.4 1.5 7.9 3.7 7.9 6.1V9.3L6.3 11.3V11.9H17.8V11.3L16.2 9.3V6.1C16.2 3.7 14.6 1.5 12 1.5Z ; F O12 13.3 1.6 ; F M5 17.4H19V19H5Z M3 20.4H21V22H3Z"),
             // Swift Shadow
             Map.entry("obelisk.swift_shadow", "S O14.8 12 7.2 ; F M14.8 12L19.9 6.9A7.2 7.2 0 0 1 22 12Z ; F O14.8 12 1.5 ; T M1.4 8H6 M1.4 12H4.8 M1.4 16H6"),
-            // Lantern
-            Map.entry("beacon.lantern", "F M12 10.4L15.6 21.4H13.4L12 16.8L10.6 21.4H8.4Z ; F O12 8.4 2 ; S M7.6 4.6A6.2 6.2 0 0 0 7.6 12.2 M16.4 4.6A6.2 6.2 0 0 1 16.4 12.2 ; T M4.2 2A10.2 10.2 0 0 0 4.2 14.8 M19.8 2A10.2 10.2 0 0 1 19.8 14.8"),
             // Afterglow
             Map.entry("beacon.afterglow", "F M12 20.4L2.8 9.4A13 13 0 0 1 21.2 9.4Z ; X M7.2 14.6A7 7 0 0 1 16.8 14.6 M4.6 11.6A10.6 10.6 0 0 1 19.4 11.6"),
             // Searchlight

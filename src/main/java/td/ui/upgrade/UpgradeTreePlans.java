@@ -10,13 +10,15 @@ import static td.ui.upgrade.UpgradeTreePlan.tier;
 /**
  * Every tower's hand-placed Upgrades panel. Where a tree holds two builds, one build's nodes lean left, the other's
  * right, and what serves both sits between; the lean wins over a straight link. Where the builds are the two members
- * of a cluster, their nodes may share slots instead, so each tier keeps to one row. A tier's own node comes first in
- * its tier's bottom row. A slot runs from 0 to a little over 6. A tier with no node yet has an empty row.
+ * of a cluster, their nodes may share slots instead, so each tier keeps to one row; so may the members of a cluster
+ * that follows one, each placed on its own. A tier's own node comes first in its tier's bottom row, Tier 0's too, and
+ * stays empty where the tree gives none. A slot runs from 0 to a little over 6. A tier with no node yet has an empty
+ * row.
  */
 final class UpgradeTreePlans {
 
     private static final UpgradeTreePlan SNIPER = UpgradeTreePlan.of(
-            tier(row(cluster("On crit", 1.3f), node("sniper.rifling", 3.4f), node("sniper.steady_aim", 4.4f))),
+            tier(row(node("tier.0", 0f), cluster("On crit", 1.3f), node("sniper.rifling", 3.4f))),
             tier(row(node("tier.1", 0f), node("sniper.fourth_shot", 1.8f), node("sniper.deadeye", 2.9f),
                     cluster("Aim", 3.9f))),
             tier(row(node("tier.2", 0f), cluster("Ammo", 1.3f), node("sniper.exposing_crits", 4f),
@@ -26,7 +28,7 @@ final class UpgradeTreePlans {
             tier(row()));
 
     private static final UpgradeTreePlan BURST = UpgradeTreePlan.of(
-            tier(row(node("base.range", 1.3f), cluster("Stones", 2.7f))),
+            tier(row(node("tier.0", 0f), node("base.range", 1.3f), cluster("Stones", 2.7f))),
             tier(row(node("tier.1", 0f), node("burst.arc", 1.3f), cluster("Stormcaller or Hexer", 2.7f),
                     cluster("Hex", 4.9f))),
             tier(row(node("tier.2", 0f), node("base.range.2", 1.3f), node("burst.conductor", 3.7f),
@@ -39,7 +41,7 @@ final class UpgradeTreePlans {
             tier(row()));
 
     private static final UpgradeTreePlan MORTAR = UpgradeTreePlan.of(
-            tier(row(node("mortar.big_bore", 1.3f), node("mortar.predictive_fire", 2.4f),
+            tier(row(node("tier.0", 0f), node("mortar.big_bore", 1.3f), node("mortar.predictive_fire", 2.4f),
                     cluster("Shell charge", 3.5f))),
             tier(row(node("tier.1", 0f), cluster("Heavy shell", 1.3f), node("mortar.flare", 3.35f),
                     cluster("Payload", 4.35f))),
@@ -50,7 +52,7 @@ final class UpgradeTreePlans {
             tier(row()));
 
     private static final UpgradeTreePlan SCORCHER = UpgradeTreePlan.of(
-            tier(row(node("scorcher.hot_flame", 1.8f), node("scorcher.long_stream", 3.4f))),
+            tier(row(node("tier.0", 0f), node("scorcher.hot_flame", 1.8f), node("scorcher.long_stream", 3.4f))),
             tier(row(node("tier.1", 0f), node("scorcher.core", 1.8f), node("scorcher.wide_nozzle", 3.4f),
                     node("base.range", 4.6f))),
             tier(row(node("tier.2", 0f), cluster("Flame", 1.8f), node("scorcher.hot_flame_2", 4.6f))),
@@ -58,7 +60,7 @@ final class UpgradeTreePlans {
             tier(row()));
 
     private static final UpgradeTreePlan AERIE = UpgradeTreePlan.of(
-            tier(row(node("aerie.deep_freeze", 1.8f), node("aerie.wide_comb", 3.2f))),
+            tier(row(node("tier.0", 0f), node("aerie.deep_freeze", 1.8f), node("aerie.wide_comb", 3.2f))),
             tier(row(node("tier.1", 0f), node("aerie.release", 1.3f), node("aerie.sharp_sting", 2.4f),
                     node("aerie.wide_comb_2", 3.5f))),
             tier(row(node("tier.2", 0f), node("aerie.feeding", 1.3f), node("base.range.2", 2.5f),
@@ -68,7 +70,7 @@ final class UpgradeTreePlans {
             tier(row()));
 
     private static final UpgradeTreePlan OBELISK = UpgradeTreePlan.of(
-            tier(row(node("base.range", 1.8f), node("obelisk.hum", 3.3f))),
+            tier(row(node("tier.0", 0f), node("base.range", 1.8f), node("obelisk.hum", 3.3f))),
             tier(row(node("tier.1", 0f), node("obelisk.sundial", 1.3f), node("obelisk.hush", 3.3f), node("obelisk.quick_toll", 4.5f),
                     node("obelisk.deep_pull", 5.7f))),
             tier(row(node("tier.2", 0f), node("obelisk.deep_shadow", 1.3f), cluster("The stone", 2.4f),
@@ -77,7 +79,7 @@ final class UpgradeTreePlans {
             tier(row()));
 
     private static final UpgradeTreePlan BEACON = UpgradeTreePlan.of(
-            tier(row(node("beacon.lantern", 2.5f), node("beacon.afterglow", 3.5f))),
+            tier(row(node("tier.0", 0f), node("beacon.afterglow", 3.5f))),
             tier(row(node("tier.1", 0f), cluster("Spotlight", 1.2f), cluster("Lessons", 4.35f))),
             tier(row(node("tier.2", 0f), cluster("Edge of light", 1.2f))),
             tier(row(node("tier.3", 0f), node("beacon.sanctuary", 2.5f), node("beacon.prism", 3.5f))),

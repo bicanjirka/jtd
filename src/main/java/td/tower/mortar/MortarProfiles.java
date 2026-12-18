@@ -3,7 +3,6 @@ package td.tower.mortar;
 import td.damage.Damage;
 import td.effect.EffectKind;
 import td.tower.TowerSite;
-import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerStats;
 import td.tower.upgrade.OwnedMechanics;
@@ -85,10 +84,9 @@ final class MortarProfiles {
     private ShellProfile profileOf(HeldShell held, TowerStats stats, MortarSpec spec) {
         ShellKind kind = held.kind();
         FiredShell shell = new FiredShell(kind, held.carried(), stats);
-        MortarShells.BlastRadii radii = this.shells.blastOf(shell, spec);
+        MortarShells.BlastRadii radii = this.shells.blastOf(shell);
         float cell = this.site.cellPixels();
-        int damage = kind.damage(stats.damage(), stats.value(TowerStat.NORMAL_DAMAGE),
-                stats.value(TowerStat.HEAVY_DAMAGE));
+        int damage = kind.damage(stats);
         Set<EffectKind> applies = EnumSet.noneOf(EffectKind.class);
         if (spec.crackStacks() > 0) {
             applies.add(EffectKind.CRACKED);
@@ -108,7 +106,7 @@ final class MortarProfiles {
                 new ShellProfile.Carry(payload, ground.kind(), MortarShells.carriedShare(ground, spec)))))
                 .orElse(profile);
         return kind.ground().map(ground -> carrying.withGround(new ShellProfile.Ground(ground.kind(),
-                        this.shells.groundRadius(kind, ground, radii, spec) / cell,
+                        this.shells.groundRadius(ground, radii) / cell,
                         MortarShells.groundLifetime(kind, ground, spec), ground.pulse())))
                 .orElse(carrying);
     }

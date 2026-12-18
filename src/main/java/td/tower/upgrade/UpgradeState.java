@@ -3,7 +3,6 @@ package td.tower.upgrade;
 import td.stat.StatModifiers;
 import td.tower.TowerCapability;
 import td.tower.TowerStat;
-import td.tower.proc.HitBonus;
 import td.tower.targeting.TargetPriority;
 
 import java.util.ArrayList;
@@ -58,15 +57,6 @@ public record UpgradeState(List<UpgradeNode> owned) {
             }
         }
         return Optional.empty();
-    }
-
-    /** Every owned node's hit bonuses, in purchase order. */
-    public List<HitBonus> hitBonuses() {
-        List<HitBonus> all = new ArrayList<>();
-        for (UpgradeNode node : this.owned) {
-            all.addAll(node.effects().hitBonuses());
-        }
-        return all;
     }
 
     /** Every owned node's emission, combined. */

@@ -72,11 +72,11 @@ public final class MortarUpgrades {
             .inTier(2);
 
     public static final UpgradeTree TREE = UpgradeTree.of(
-            List.of(UpgradeTier.open(),
+            List.of(UpgradeTier.open().withMechanics(),
                     UpgradeTier.gated(60).withMechanics(),
                     UpgradeTier.gated(120).withBonus(TowerModifiers.range(1.6f)),
                     UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.15f)),
-                    UpgradeTier.gated(500)),
+                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP)),
             List.of(BIG_BORE, PREDICTIVE_FIRE,
                     PACKED_CHARGE, WIDE_CRATER,
                     CONCUSSION, SHRAPNEL, NAPALM, TAR_SHELL, CRYO, FLARE,
@@ -92,6 +92,7 @@ public final class MortarUpgrades {
     public static final MechanicCatalogue<MortarMechanic> MECHANICS = MechanicCatalogue.of(
             entry(BIG_BORE.id(), () -> new BigBoreMechanic(1)),
             entry(PREDICTIVE_FIRE.id(), PredictiveFireMechanic::new),
+            entry(UpgradeTree.tierNodeId(0), HeavyShellsMechanic::new),
             entry(UpgradeTree.tierNodeId(1), CrackingShellsMechanic::new),
             entry(CONCUSSION.id(), ConcussionMechanic::new),
             entry(SHRAPNEL.id(), ShrapnelMechanic::new),

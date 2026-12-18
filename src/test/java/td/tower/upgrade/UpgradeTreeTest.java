@@ -105,11 +105,15 @@ class UpgradeTreeTest {
     }
 
     @Test
-    void aBonusOnTierZeroIsRejected() {
+    void aTierZeroThatGivesHasANodeOfItsOwnHeldFromNoXp() {
         UpgradeTier based = UpgradeTier.open().withBonus(TowerModifiers.damage(1f));
+        UpgradeTree tree = UpgradeTree.of(A1).withTiers(List.of(based, UpgradeTier.gated(60)));
 
-        assertThatThrownBy(() -> UpgradeTree.of(A1).withTiers(List.of(based, UpgradeTier.gated(60))))
-                .isInstanceOf(IllegalArgumentException.class);
+        UpgradeNode own = tree.tierNodeOf(0).orElseThrow();
+
+        assertThat(tree.isGranted(own)).isTrue();
+        assertThat(tree.earnedTierNodes(0)).containsExactly(own);
+        assertThat(tree.heldModifiers(0, UpgradeState.none())).isEqualTo(based.bonus());
     }
 
     @Test

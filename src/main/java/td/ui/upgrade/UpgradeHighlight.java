@@ -14,7 +14,7 @@ record UpgradeHighlight(Optional<UpgradeNode> hovered, Map<UpgradeNode, Mark> ma
 
     /** What the hovered node marks on other nodes. */
     enum Mark {
-        /** A step of the path a click buys, or the member a switch takes. */
+        /** A step of the path a click buys, or a member a switch takes. */
         PATH,
         /** A node a downgrade or a switch takes away. */
         DROP,
@@ -47,9 +47,11 @@ record UpgradeHighlight(Optional<UpgradeNode> hovered, Map<UpgradeNode, Mark> ma
                 buying.path().steps().forEach(step -> marks.put(step, Mark.PATH));
             }
             case UpgradeHover.Switching switching -> {
-                marks.put(switching.change().from(), Mark.DROP);
                 switching.change().sold().forEach(sold -> marks.put(sold, Mark.DROP));
-                marks.put(switching.change().to(), Mark.PATH);
+                switching.change().swaps().forEach(swap -> {
+                    marks.put(swap.from(), Mark.DROP);
+                    marks.put(swap.to(), Mark.PATH);
+                });
             }
             case UpgradeHover.Downgrading downgrading ->
                     downgrading.removal().removed().forEach(removed -> marks.put(removed, Mark.DROP));

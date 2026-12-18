@@ -92,7 +92,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         this.enemies = enemies;
         this.light = new BeaconLight(this.mechanics, published);
         this.prism = new BeaconPrism(site, hits);
-        this.sheet = new BeaconSheet(this.displayName(), published, this.light);
+        this.sheet = new BeaconSheet(this.light);
     }
 
     /**

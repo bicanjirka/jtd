@@ -75,7 +75,12 @@ public final class GlyphPainter {
      * diamonds, crit spark, slot pip), or a neutral mark for a stat nothing on the board marks.
      */
     void paintRowGlyph(Graphics2D g2, SheetLine.Glyph glyph, Optional<ColorRole> tone, float size) {
-        g2.setColor(tone.map(RoleColors::colorFor).orElse(UNMARKED_GLYPH));
+        paintGlyph(g2, glyph, tone.map(RoleColors::colorFor).orElse(UNMARKED_GLYPH), size);
+    }
+
+    /** A row's glyph centred on the origin in {@code ink}, at a stroke and shape that hold at {@code size}. */
+    public static void paintGlyph(Graphics2D g2, SheetLine.Glyph glyph, Color ink, float size) {
+        g2.setColor(ink);
         Stroke defaultStroke = g2.getStroke();
         g2.setStroke(new BasicStroke(HOLLOW_GLYPH_STROKE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         switch (glyph) {

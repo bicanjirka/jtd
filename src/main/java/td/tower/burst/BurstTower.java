@@ -57,8 +57,6 @@ public final class BurstTower implements TowerKind {
     public static final float RANGE = 2.5f;
     public static final float CORE_CELLS = 0.75f;
     public static final float EDGE_CELLS = 1.25f;
-    /** What the edge of a blast deals, a share of its core's damage. */
-    public static final float EDGE_SHARE = 0.5f;
 
     /** A throw a second. */
     private static final int COOLDOWN_MAX = 19;

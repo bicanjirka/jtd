@@ -69,7 +69,7 @@ final class BurstBlasts {
         for (EnemyMob enemy : caught) {
             double dx = enemy.getX() - at.x();
             double dy = enemy.getY() - at.y();
-            float share = dx * dx + dy * dy <= core2 ? 1f : BurstTower.EDGE_SHARE;
+            float share = dx * dx + dy * dy <= core2 ? 1f : SplashMechanic.EDGE_SHARE;
             HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.BLAST, stats);
             int amount = Math.round(stats.damage() * share * adjustment.damageFactor());
             HitResult hit = this.hits.land(enemy, Damage.physical(amount), adjustment.applyTo(stats.attack()));

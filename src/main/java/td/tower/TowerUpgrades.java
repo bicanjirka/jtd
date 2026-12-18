@@ -151,7 +151,10 @@ final class TowerUpgrades implements InspectedUpgrades {
         return true;
     }
 
-    /** Makes {@code member} its cluster's active one and sells what followed the old one; {@code false} with no effect otherwise. */
+    /**
+     * Makes {@code member} its cluster's active one, carries the follow-ups that have a counterpart and sells the rest of
+     * what followed the old one; {@code false} with no effect otherwise.
+     */
     boolean switchTo(UpgradeNode member) {
         Optional<UpgradeSwitch> change = this.upgradeTree().switchFor(member, this.owner, this.world)
                 .filter(_ -> UpgradeTree.changesAllowed(this.world));
@@ -161,13 +164,14 @@ final class TowerUpgrades implements InspectedUpgrades {
 
     private void apply(UpgradeSwitch switched) {
         int refund = this.refundFor(switched).total();
-        List<UpgradeNode> gone = concatenated(List.of(switched.from()), switched.sold());
+        List<UpgradeSwitch.Swap> swaps = switched.swaps();
+        List<UpgradeNode> gone = concatenated(swaps.stream().map(UpgradeSwitch.Swap::from).toList(), switched.sold());
         this.mechanics.get().remove(gone);
-        this.mechanics.get().add(switched.to());
+        swaps.forEach(swap -> this.mechanics.get().add(swap.to()));
         this.published.adopt(switched.kept());
         this.removedSinceTick.accumulateAndGet(gone, TowerUpgrades::concatenated);
         switched.sold().forEach(this.purchases::removed);
-        this.purchases.switched(switched.from(), switched.to());
+        swaps.forEach(swap -> this.purchases.switched(swap.from(), swap.to()));
         this.world.towers().recalculateAllStats();
         this.world.economy().apply(EconomyDelta.credits(refund));
     }

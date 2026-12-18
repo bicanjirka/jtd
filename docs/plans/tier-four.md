@@ -146,6 +146,7 @@ Short records. Each says what it replaces. Only R4 and R1 change a record in `do
 | R15 | **Only a pulse that can freeze counts toward the freeze.** Cryo ground and a Yeti stream with Cold Snap share the enemy's count; the pulse that completes it freezes for its own time. | One sentence for the player: "every 4th pulse of frost". | A count per source. |
 | R16 | **Every free node has its own glyph.** Static and Arc, Kinship and Prism stop sharing one. | A rhombus shows what it gives. | The feature doc's open question. |
 | R17 | **Grudge counts every hit of its Sniper on an Elite, Champion or Boss**, a ricochet's hop too. | No exception to explain. | - |
+| R18 | **Frost hurts a frozen enemy more wherever it comes from**: the share of a frost pulse a Coated shell carries takes the frozen bonus (`V-MO-CRYO-FROZEN`) as the ground's own pulse does. It still counts nothing toward the freeze. | Owner, 2026-12-18. One rule for the player. | The plan was silent. |
 
 ## Rules for every builder
 

@@ -3,6 +3,7 @@ package td.effect;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import td.damage.AttackOrigin;
 import td.damage.Damage;
 import td.damage.DamageType;
@@ -14,8 +15,10 @@ import td.stat.StatSheet;
 import td.util.TickRate;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -1217,5 +1220,50 @@ class ActiveEffectsTest {
         effects.tick(0f, kind -> heard.add(kind.title()));
 
         assertThat(heard).containsExactly(EffectKind.BURN.title(), "damage");
+    }
+
+    /** Every kind whose row says each of its stacks that arrives is counted. */
+    private static Stream<EffectKind> talliedKinds() {
+        return Arrays.stream(EffectKind.values()).filter(kind -> kind.rule().tags().contains(EffectTag.TALLIED));
+    }
+
+    @ParameterizedTest
+    @MethodSource("talliedKinds")
+    void everyStackOfATalliedKindThatIsAppliedRaisesItsTallyAlsoWhenTheKindIsFull(EffectKind kind) {
+        ActiveEffects effects = new ActiveEffects();
+
+        effects.apply(Effect.counting(kind, kind.maxStacks()));
+        effects.apply(Effect.counting(kind, kind.maxStacks()));
+
+        assertThat(effects.stacks(kind)).isEqualTo(kind.maxStacks());
+        assertThat(effects.tallies().count(kind)).isEqualTo(2 * kind.maxStacks());
+    }
+
+    @ParameterizedTest
+    @MethodSource("talliedKinds")
+    void aHoldOfATalliedKindRaisesItsTallyAtItsPaceAlsoOnceTheHoldsLevelIsReached(EffectKind kind) {
+        ActiveEffects effects = new ActiveEffects();
+        int pace = 3;
+        int paces = 4;
+
+        for (int t = 0; t < pace * paces; t++) {
+            effects.hold(kind, pace, 1, Effect.FADE_STEP_TICKS);
+            effects.tick();
+        }
+
+        assertThat(effects.stacks(kind)).isEqualTo(1);
+        assertThat(effects.tallies().count(kind)).isEqualTo(paces);
+    }
+
+    @Test
+    void aStackOfAKindThatIsNotTalliedRaisesNoTally() {
+        ActiveEffects effects = new ActiveEffects();
+        EffectKind untallied = Arrays.stream(EffectKind.values())
+                .filter(kind -> kind.isCount() && !kind.rule().tags().contains(EffectTag.TALLIED)).findFirst()
+                .orElseThrow();
+
+        effects.apply(Effect.counting(untallied, 1));
+
+        assertThat(effects.tallies().count(untallied)).isZero();
     }
 }

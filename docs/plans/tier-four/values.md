@@ -16,8 +16,8 @@ more); a cluster's members share one price; the later price run (`TowerPriceWrit
 
 | Name | What | Start | Source | Where |
 |---|---|---|---|---|
-| V-GATE | XP that opens Tier IV | 350 | D; M: blocks none of the 18 dearest purchases of the 2026-12-16 plays | |
-| V-STACK-CAP | most stacks of Crack, Singe, Sunder, Unravel | 20 | D | |
+| V-GATE | XP that opens Tier IV | 350 | D; M: blocks none of the 18 dearest purchases of the 2026-12-16 plays | `td.tower.upgrade.UpgradeTier.TIER_FOUR_XP` |
+| V-STACK-CAP | most stacks of Crack, Singe, Sunder, Unravel | 20 | D | `td.effect.EffectKind.MOST_DEFENCE_STACKS` |
 | - | the house ability bar | 5 units, 1 at a wave's start | T | `td.tower.ability.AbilityBar` |
 
 ## Sniper
@@ -111,12 +111,12 @@ more); a cluster's members share one price; the later price run (`TowerPriceWrit
 
 | Name | What | Start | Source | Where |
 |---|---|---|---|---|
-| V-MO-NAPALM | burning ground, a pulse | 26 (35 today) | M (30 led every stage) | |
-| V-MO-TAR | poison ground, a pulse; holds Wither | 22 (18 today) | M | |
-| V-MO-CRYO | frost, a pulse | 6 (2.5 today) | M (leads early: 6.5 alone at Tier I) | |
-| V-MO-CRYO-FROZEN | frost on a frozen enemy | 3 times (18) | M | |
-| V-MO-CRYO-EVERY | counted pulses per freeze | 4 | T | |
-| V-MO-CRYO-FREEZE | the freeze lasts | 1.5 s | D | |
+| V-MO-NAPALM | burning ground, a pulse | 26 (35 today) | M (30 led every stage) | `td.tower.mortar.ShellKind.NAPALM`, its ground's pulse points |
+| V-MO-TAR | poison ground, a pulse; holds Wither | 22 (18 today) | M | `td.tower.mortar.ShellKind.TAR`, its ground's pulse points; Wither: `td.zone.ZoneKind.TAR` (`HeldMark.WITHER`) |
+| V-MO-CRYO | frost, a pulse | 6 (2.5 today) | M (leads early: 6.5 alone at Tier I) | `td.tower.mortar.ShellKind.CRYO`, its ground's pulse points |
+| V-MO-CRYO-FROZEN | frost on a frozen enemy | 3 times (18) | M | `td.tower.mortar.ShellKind.CRYO`, `withFrozenTimes(3f)` (`ZonePulse.frozenTimes`) |
+| V-MO-CRYO-EVERY | counted pulses per freeze | 4 | T | `td.tower.mortar.ShellKind.CRYO`, `withFreeze(4, ...)`; the count is the enemy's tally toward `FREEZE` (`td.effect.Tallies`) |
+| V-MO-CRYO-FREEZE | the freeze lasts | 1.5 s | D | `td.tower.mortar.ShellKind.CRYO`, `withFreeze(..., 1.5f)` |
 | V-MO-AFTER | an aftershock's share of the shell's damage | 75% | M (payload road 2349 in a team, 31 alone) | |
 | V-MO-AFTER-DELAY | it comes after | 1 s | M | |
 | V-MO-FFE | shells a Flare calls | 3 | M (3 held 2602, 5 held 2808) | |

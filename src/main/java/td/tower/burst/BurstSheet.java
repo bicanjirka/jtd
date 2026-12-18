@@ -3,7 +3,6 @@ package td.tower.burst;
 import td.damage.DamageType;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
-import td.tower.AppliedEffect;
 import td.tower.AttackRows;
 import td.tower.FightReadout;
 import td.tower.SheetHeading;
@@ -35,11 +34,6 @@ final class BurstSheet implements TowerSheetContent {
     @Override
     public SheetHeading heading() {
         return HEADING;
-    }
-
-    @Override
-    public List<AppliedEffect> baseApplies() {
-        return List.of();
     }
 
     @Override

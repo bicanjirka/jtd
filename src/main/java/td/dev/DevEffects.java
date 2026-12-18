@@ -41,7 +41,7 @@ public final class DevEffects {
     private static final DevField DAMAGE_PER_SECOND = new DevField("Dmg/s", 8f, 0.1f, 100_000f);
     private static final DevField HALF_LIFE = new DevField("Half-life", 2f, 0.05f, 600f);
     private static final DevField ATTACK_SPEED = new DevField("Speed %", 50f, 1f, 900f);
-    private static final DevField MAGIC_IGNORED = new DevField("Ignored", 50f, 1f, 500f);
+    private static final DevField MAGIC_PENETRATION = new DevField("Pen %", 100f, 1f, 100f);
     private static final DevField DAMAGE_PERCENT = new DevField("Damage +%", 33f, 1f, 1000f);
     private static final DevField ATTACK_SPEED_LOST = new DevField("Slow %", 30f, 1f, 75f);
     private static final DevField RANGE_LOST = new DevField("Range -", 1f, 0f, 20f);
@@ -160,8 +160,8 @@ public final class DevEffects {
                     in -> TowerStatus.nextShots(term, in.whole(0), TowerModifiers.attackSpeed(in.value(1) / 100f)));
             case FOURTH_SHOT -> status(List.of(SHOTS), in -> TowerStatus.nextShots(term, in.whole(0),
                     StatModifiers.<TowerStat>none()).withCapability(TowerCapability.GUARANTEED_CRIT));
-            case SILVER_ROUND -> status(List.of(SHOTS, MAGIC_IGNORED), in -> TowerStatus.nextShots(term, in.whole(0),
-                    TowerModifiers.magicPenetrationFlat(in.value(1))).withCapability(TowerCapability.MAGIC_DAMAGE));
+            case SILVER_ROUND -> status(List.of(SHOTS, MAGIC_PENETRATION), in -> TowerStatus.nextShots(term, in.whole(0),
+                    TowerModifiers.magicPenetration(in.value(1) / 100f)).withCapability(TowerCapability.MAGIC_DAMAGE));
             case HOLLOW_POINT -> status(List.of(SHOTS, DAMAGE_PERCENT), in -> TowerStatus.nextShots(term, in.whole(0),
                     TowerModifiers.damagePercent(in.value(1) / 100f)));
             case JAMMED -> new Builds<>(List.of(SECONDS, ATTACK_SPEED_LOST, RANGE_LOST), in -> new TowerGrant.Jam(in.ticks(0),
@@ -170,7 +170,7 @@ public final class DevEffects {
             case FLAME, OIL, CORE, DRAGONS_BREATH, HEATSTROKE, THERMAL_SHOCK, MELTDOWN,
                  HEAVY_SHELL, NUKE_SHELL, PAYLOAD, NAPALM_SHELL, TAR_SHELL, CRYO_SHELL, FLARE, MAGAZINE, BARRAGE, CARPET_BOMBING,
                  FROST_MISSILE, RUBY, SHADE, RELEASE, ICE_WAKE,
-                 SHATTER, ARC, HEX, STATIC, SOULBRAND, SPARK, SOUL, SHOCKWAVE,
+                 SHATTER, SPLASH, ARC, HEX, STATIC, SOULBRAND, SPARK, SOUL, SHOCKWAVE,
                  THUNDERSTRIKE, SUNDIAL, FRAILTY, SHADOW -> new Refuses<>(FROM_AN_UPGRADE);
             case LIGHT, LIT, SPOTLIGHT, KINSHIP, MENTOR, BREAKTHROUGH, DAYLIGHT, PRISM -> new Refuses<>("comes from a Beacon");
         };
