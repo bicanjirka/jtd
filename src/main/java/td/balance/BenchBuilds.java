@@ -249,8 +249,8 @@ final class BenchBuilds {
         Map<UpgradeCluster, String> all = new LinkedHashMap<>(picks);
         for (UpgradeCluster cluster : tree.clusters()) {
             if (!all.containsKey(cluster)) {
-                cluster.memberIds().stream().filter(id -> tree.node(id).flatMap(tree::branchOf)
-                                .map(branch -> isPicked(tree, all, branch)).orElse(true))
+                cluster.memberIds().stream().filter(id -> tree.node(id).flatMap(node -> comesAfter(tree, node))
+                                .map(before -> isPicked(tree, all, before)).orElse(true))
                         .findFirst().ifPresent(id -> all.put(cluster, id));
             }
         }
@@ -262,7 +262,19 @@ final class BenchBuilds {
      * never on its own.
      */
     private static boolean comesWithAnother(UpgradeTree tree, String member) {
-        return tree.node(member).flatMap(tree::branchOf).filter(branch -> !tree.isForkSide(branch)).isPresent();
+        return tree.node(member).flatMap(node -> comesAfter(tree, node)).isPresent();
+    }
+
+    /**
+     * The member of another cluster, not of the fork, that {@code node} comes after, the nearest on its way: the fork
+     * side it may also sit behind is a family of its own, and a node that any member of a cluster leads to comes after
+     * none of them.
+     */
+    private static Optional<UpgradeNode> comesAfter(UpgradeTree tree, UpgradeNode node) {
+        return tree.pathTo(node).reversed().stream()
+                .filter(before -> tree.clusters().stream()
+                        .anyMatch(cluster -> tree.memberBehind(node, cluster).filter(before.id()::equals).isPresent()))
+                .findFirst();
     }
 
     /** Whether {@code member} is the member {@code picks} give its cluster, its first where they name none. */

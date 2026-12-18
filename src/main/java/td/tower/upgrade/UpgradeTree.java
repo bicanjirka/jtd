@@ -579,8 +579,11 @@ public final class UpgradeTree {
         return Map.copyOf(members);
     }
 
-    /** The one member of {@code cluster} {@code node} comes after; empty for a member, or for none or several. */
-    private Optional<String> memberBehind(UpgradeNode node, UpgradeCluster cluster) {
+    /**
+     * The one member of {@code cluster} {@code node} comes after; empty for a member, or for none or several: a node
+     * that either of two members leads to comes after neither.
+     */
+    public Optional<String> memberBehind(UpgradeNode node, UpgradeCluster cluster) {
         if (cluster.contains(node.id())) {
             return Optional.empty();
         }
