@@ -148,7 +148,7 @@ public final class BoardRenderer {
 
         BoardGeometry board = level.board();
         LaneFrameBuilder.Lanes lanes = this.lanes.build(level, enemies, this.roundsSent.getAsInt(),
-                effectFrameBuilder.alarmSounds() ? this.world.exitWatch()::lastHeld : NO_LANE, gameTime,
+                effectFrameBuilder.alarmSounds() ? this.world.watches().exits()::lastHeld : NO_LANE, gameTime,
                 interpolationAlpha, animationSeconds);
 
         Optional<InfoSheet> enemySheet = inspection

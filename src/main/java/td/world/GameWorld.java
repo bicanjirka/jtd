@@ -4,12 +4,11 @@ import td.board.BoardGeometry;
 import td.cell.CellGrid;
 import td.damage.DamageTally;
 import td.economy.EconomyLedger;
-import td.enemy.CastWatch;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyObservation;
 import td.enemy.EnemyRoster;
 import td.enemy.EnemySelection;
-import td.enemy.ExitWatch;
+import td.enemy.EnemyWatches;
 import td.enemy.HitFeed;
 import td.enemy.ObserveLog;
 import td.enemy.PhaseTurn;
@@ -49,7 +48,6 @@ public class GameWorld {
     private final RandomSource random = () -> this.wave.nextDouble();
     private final EconomyLedger economy = new EconomyLedger();
     private final EnemyRoster enemies;
-    private final CastWatch casts;
     private final TowerRoster towers;
     private final ProjectileRoster projectiles = new ProjectileRoster();
     private final ZoneRoster zones;
@@ -65,7 +63,7 @@ public class GameWorld {
     private final StoneSky stoneSky = new StoneSky();
     private final EnemySelection enemySelection = new EnemySelection();
     private final EnemyObservation enemyObservation;
-    private final ExitWatch exitWatch;
+    private final EnemyWatches watches;
     private volatile LoadedLevel level = LoadedLevel.none();
 
     public GameWorld(GameHost mainApp) {
@@ -77,9 +75,8 @@ public class GameWorld {
         this.injected = random;
         this.wave = random;
         this.enemies = new EnemyRoster();
-        this.casts = new CastWatch(this.enemies);
         this.zones = new ZoneRoster(this.enemies);
-        this.exitWatch = new ExitWatch(this.enemies, () -> this.getBoard().scale());
+        this.watches = new EnemyWatches(this.enemies, () -> this.getBoard().scale());
         this.towers = new TowerRoster(mainApp, this.economy, this::getBoard);
         this.enemyObservation = new EnemyObservation(ObserveLog.toSessionLog(), this.towers::attackerName);
         this.enemies.addWalkEndListener(new WalkSettlement(this.economy, this.playtestRules));
@@ -160,19 +157,14 @@ public class GameWorld {
         return this.daylight;
     }
 
-    /** The casts a shot could still break, which every tower that breaks casts asks. */
-    public CastWatch casts() {
-        return this.casts;
-    }
-
     /** What every Obelisk shares: the one sun and what it gave today. */
     public StoneSky stoneSky() {
         return this.stoneSky;
     }
 
-    /** Who stands at the end of a lane, which everything that listens there asks. */
-    public ExitWatch exitWatch() {
-        return this.exitWatch;
+    /** Who stands at a lane's end and who winds up a cast, each read once a tick however many towers ask. */
+    public EnemyWatches watches() {
+        return this.watches;
     }
 
     /** The only source of randomness in the simulation; the same handle whatever wave draws from it. */

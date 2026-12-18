@@ -15,7 +15,7 @@ class ExitWatchTest {
     private static final int TICK = 7;
 
     private final GameWorld world = WorldFixtures.newWorldOnBoard(SCALE, 20, 20);
-    private final ExitWatch watch = this.world.exitWatch();
+    private final ExitWatch watch = this.world.watches().exits();
 
     /** An enemy halfway along its lane, {@code cells} from its exit. */
     private static FakeEnemyMob cellsFromItsExit(float cells) {

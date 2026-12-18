@@ -44,13 +44,13 @@ public class TowerFactory {
     public static ComposedTower<SniperTower> sniper(GameWorld c, int x, int y, int paid) {
         return new ComposedTower<>(new TowerBlueprint<>(Type.SNIPER, SniperUpgrades.TREE, SniperTower.BASE,
                 parts -> SniperTower.of(parts, new OwnedMechanics<>(SniperUpgrades.MECHANICS),
-                        c.enemies(), c.casts(), c.random())), c, x, y, paid);
+                        c.enemies(), c.watches().casts(), c.random())), c, x, y, paid);
     }
 
     public static ComposedTower<AerieTower> aerie(GameWorld c, int x, int y, int paid) {
         return new ComposedTower<>(new TowerBlueprint<>(Type.AERIE, AerieUpgrades.TREE, AerieTower.BASE,
                 parts -> AerieTower.of(parts, new OwnedMechanics<>(AerieUpgrades.MECHANICS),
-                        c.enemies(), c.exitWatch(), c.projectiles(), c.getBoard())), c, x, y, paid);
+                        c.enemies(), c.watches().exits(), c.projectiles(), c.getBoard())), c, x, y, paid);
     }
 
     public static ComposedTower<BeaconTower> beacon(GameWorld c, int x, int y, int paid) {
