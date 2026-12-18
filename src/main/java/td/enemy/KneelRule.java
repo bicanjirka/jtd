@@ -41,7 +41,7 @@ public record KneelRule(KneelTemplate kneel, float share) implements CastMechani
     }
 
     @Override
-    public TermText says() {
+    public TermText says(AbilityText.Words words) {
         return TermText.of("gains ").plus(GivenEffectText.of(this.kneel)).plus(", and as that ends is restored to "
                 + TermNumbers.percent(this.share) + " of its full health");
     }

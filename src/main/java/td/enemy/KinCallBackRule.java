@@ -40,7 +40,8 @@ public record KinCallBackRule(String kinId, String rebornId) implements CastMech
     }
 
     @Override
-    public TermText says() {
-        return TermText.of("calls it back, reborn, on its own lane where the lanes cross nearest the place it fell");
+    public TermText says(AbilityText.Words words) {
+        return TermText.of("calls it back, reborn, on its own lane where the lanes cross nearest the place it fell")
+                .plus(AbilityText.brought(this.brings(), words));
     }
 }

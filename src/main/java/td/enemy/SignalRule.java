@@ -59,7 +59,7 @@ public record SignalRule(List<SignalArm> arms) implements CastMechanic {
     }
 
     @Override
-    public TermText says() {
+    public TermText says(AbilityText.Words words) {
         return this.arms.stream().map(AbilityText::of).reduce(TermText.of("signals with one of its lamps after another, the first of"
                 + " which it loses as phase 2 begins and one more as each later phase does"), (said, arm) -> said.plus("; ").plus(arm));
     }

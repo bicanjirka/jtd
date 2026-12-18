@@ -595,14 +595,6 @@ Its health is the sum of the three bodies it replaced, and its price a first gue
 - **Where:** `WardenEnemy.warden`.
 - **Approach:** the owner sets both from play of The Amber Hive's last round, as for every boss's health.
 
-### The Keeper's packs name their members without rank or count
-
-Its sheet lists who its packs bring, but not each pack, nor the ranks and counts, which the squads hold:
-`CastMechanic.says` has no enemy names to word them with.
-
-- **Where:** `PackCallRule.says`, `AbilityText` (`MechanicAction`).
-- **Approach:** hand `says` the sentence's `Words`, so `PackCallRule` words each pack as `BirthText` words a squad.
-
 ### Only one level sends a type boss
 
 The Ghost's boss ends the Rift's last round. The other twelve are reachable only from the dev panel, so how they meet a

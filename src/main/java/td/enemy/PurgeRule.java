@@ -55,7 +55,7 @@ public record PurgeRule(List<Integer> byPhase, HealTemplate heal) implements Cas
     }
 
     @Override
-    public TermText says() {
+    public TermText says(AbilityText.Words words) {
         StringBuilder later = new StringBuilder();
         for (int phase = 1; phase < this.byPhase.size(); phase++) {
             later.append(", ").append(TermNumbers.number(this.byPhase.get(phase))).append(" ").append(PhaseSpan.from(phase).told());

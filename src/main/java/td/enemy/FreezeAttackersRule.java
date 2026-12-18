@@ -36,7 +36,7 @@ public record FreezeAttackersRule(int ticks) implements CastMechanic {
     }
 
     @Override
-    public TermText says() {
+    public TermText says(AbilityText.Words words) {
         return TermText.of("ices over the tower that hurt it most since the last time, and one more for each phase after the first,"
                 + " for " + TermNumbers.seconds(this.ticks / TickRate.TICKS_PER_SECOND) + AbilityText.ICED_OVER);
     }

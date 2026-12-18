@@ -63,7 +63,7 @@ public record NearestWallBreakRule() implements CastMechanic, MobMechanic {
     }
 
     @Override
-    public TermText says() {
+    public TermText says(AbilityText.Words words) {
         return TermText.of("brings down the wall nearest it whose fall would still shorten the way");
     }
 }

@@ -42,7 +42,7 @@ public record ShadowRule(float aheadCells, float most) implements CastMechanic {
     }
 
     @Override
-    public TermText says() {
+    public TermText says(AbilityText.Words words) {
         return TermText.of("heals by up to " + TermNumbers.percent(this.most)
                 + " of its full health, less the further its shadow had run");
     }

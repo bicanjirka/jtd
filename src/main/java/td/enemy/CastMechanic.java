@@ -21,6 +21,6 @@ public interface CastMechanic extends EnemyMechanic {
     /** Whether it puts an effect on the caster or on others. */
     boolean appliesEffects();
 
-    /** What it does, as the player reads it. */
-    TermText says();
+    /** What it does, as the player reads it, naming in {@code words} the enemies it brings. */
+    TermText says(AbilityText.Words words);
 }

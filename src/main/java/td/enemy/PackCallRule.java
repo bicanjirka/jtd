@@ -4,6 +4,7 @@ import td.term.TermText;
 import td.world.LoadedLevel;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Calls, each time it is set off, the next of its {@code packs}, the first again after the last, where the next lane
@@ -46,8 +47,14 @@ public record PackCallRule(List<List<SquadAction>> packs) implements CastMechani
     }
 
     @Override
-    public TermText says() {
+    public TermText says(AbilityText.Words words) {
         return TermText.of("calls the next of its " + this.packs.size() + " packs, the first again after the last, where"
-                + " one lane after another begins as it runs now; they pay nothing");
+                + " one lane after another begins as it runs now: " + this.packs.stream().map(pack -> worded(pack, words))
+                .collect(Collectors.joining("; then ")) + "; they pay nothing");
+    }
+
+    private static String worded(List<SquadAction> pack, AbilityText.Words words) {
+        return pack.stream().map(squad -> BirthText.squad(squad, words.enemyName().apply(squad.definitionId())))
+                .collect(Collectors.joining(" and "));
     }
 }

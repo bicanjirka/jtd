@@ -47,7 +47,7 @@ public record CutAttackersRule(float agilityPerTower, int most, int ticks) imple
     }
 
     @Override
-    public TermText says() {
+    public TermText says(AbilityText.Words words) {
         return TermText.of("cuts off the towers that hurt it most, one for each " + TermNumbers.number(this.agilityPerTower) + " ")
                 .plus(EnemyStat.AGILITY).plus(" it has, up to " + this.most + ", for "
                         + TermNumbers.seconds(this.ticks / TickRate.TICKS_PER_SECOND) + "; a tower cut off neither turns nor acts");

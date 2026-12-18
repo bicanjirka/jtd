@@ -36,8 +36,7 @@ final class BirthText {
                     + " and it is back only once all of them are gone, healed "
                     + TermNumbers.percent(haunt.healPerLeak()) + " for each that got through");
             case SquadAction squad -> TermText.of("calls " + squad.members() + " " + name + " of " + squad.rank().title()
-                    + LANE_START + squad.healthShare().map(share -> ", each with " + TermNumbers.percent(share)
-                    + " of its full health").orElse("") + "; they pay nothing");
+                    + LANE_START + healthOf(squad) + "; they pay nothing");
             case SendInPlaceAction sending -> TermText.of("leaves the board and sends " + sending.sent().shape().members()
                     + " " + name + " in its place" + (sending.behindCells() == 0f ? ""
                     : ", from " + TermNumbers.cells(sending.behindCells()) + " behind where it stands") + ", each with " + TermNumbers.percent(sending.sent().shape().healthMultiplier())
@@ -46,6 +45,15 @@ final class BirthText {
                     .plus(" until broken against the damage type that hurt them more: "
                             + TermNumbers.percent(sending.shieldShare()) + " of its full health, none if both did as much");
         };
+    }
+
+    /** How many {@code name} a squad brings, at which rank and how healthy. */
+    static String squad(SquadAction squad, String name) {
+        return squad.members() + " " + name + " of " + squad.rank().title() + healthOf(squad);
+    }
+
+    private static String healthOf(SquadAction squad) {
+        return squad.healthShare().map(share -> ", each with " + TermNumbers.percent(share) + " of its full health").orElse("");
     }
 
     /** What each earlier sending adds to those sent, if anything. */

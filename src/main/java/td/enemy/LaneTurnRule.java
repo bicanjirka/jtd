@@ -34,7 +34,7 @@ public record LaneTurnRule(float graceCells) implements CastMechanic, MobMechani
     }
 
     @Override
-    public TermText says() {
+    public TermText says(AbilityText.Words words) {
         return TermText.of("turns every lane over, to run from its exit to its entrance: every other enemy turns about, and one within "
                 + TermNumbers.cells(this.graceCells) + " of where it came in walks out there and round the whole lane again");
     }

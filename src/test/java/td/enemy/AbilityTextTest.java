@@ -6,6 +6,8 @@ import td.effect.HealTemplate;
 import td.effect.ShieldTemplate;
 import td.zone.Zone;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class AbilityTextTest {
@@ -63,6 +65,19 @@ class AbilityTextTest {
         Ability brood = new Ability(AbilityTerm.BROOD, new OnDeathTrigger(), new SpawnEnemiesAction("broodling", 3, false));
 
         assertThat(this.plain(brood)).isEqualTo("when it dies: calls 3 Broodling");
+    }
+
+    @Test
+    void aPackCallNamesEveryPackInTheOrderItCallsThemWithCountsAndRanks() {
+        AbilityText.Words named = new AbilityText.Words(id -> id.equals("a") ? "Alpha" : "Beta");
+        Ability call = new Ability(AbilityTerm.BROOD, new PeriodicTrigger(40), new MechanicAction(new PackCallRule(List.of(
+                List.of(SquadAction.ofTheirKind("a", Rank.ELITE, 2)),
+                List.of(SquadAction.ofTheirKind("b", Rank.VETERAN, 1), SquadAction.ofElites("a", 6, 0.5f))))));
+
+        String said = AbilityText.of(call, named).plain();
+
+        assertThat(said).contains(": 2 Alpha of Elite; then 1 Beta of Veteran and 6 Alpha of Elite, each with 50% of its"
+                + " full health; they pay nothing");
     }
 
     @Test

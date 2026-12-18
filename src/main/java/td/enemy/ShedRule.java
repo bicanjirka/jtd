@@ -54,8 +54,8 @@ public record ShedRule(String kinId, int members, float apartCells, int parts) i
 
     /** Not on the sheet: its entry says it. */
     @Override
-    public TermText says() {
-        return TermText.of("sheds every swarm it still holds");
+    public TermText says(AbilityText.Words words) {
+        return TermText.of("sheds every swarm it still holds").plus(AbilityText.brought(this.brings(), words));
     }
 
     @Override

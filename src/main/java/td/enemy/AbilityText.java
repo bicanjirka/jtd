@@ -75,7 +75,7 @@ final class AbilityText {
             }
             case CleanseAction cleanse -> TermText.of("lifts ").plus(cleanse.lifts().describe())
                     .plus(" from " + TargetText.of(cleanse.target()));
-            case MechanicAction set -> set.mechanic().says().plus(brought(set.mechanic().brings(), words));
+            case MechanicAction set -> set.mechanic().says(words);
             case FreezeNearAction freeze -> TermText.of("ices over every tower within " + TermNumbers.cells(freeze.radiusCells())
                     + " for " + seconds(freeze.ticks()) + ICED_OVER);
             case BirthAction birth -> BirthText.of(birth, words.enemyName().apply(birth.definitionId()));
