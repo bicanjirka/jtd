@@ -132,12 +132,12 @@ final class TowerArtSheets3 {
                 tower("aerie", 1, st()), tower("aerie", 2, st().stacks(2)), tower("aerie", 2, st().stacks(2).cue("release")),
                 tower("aerie", 3, st().cue("swarm")), tower("ruby", 3, st().stacks(3).cue("release")));
         y = row(g, y, "Aerie: Shade; Obelisk: the rune (the only part that glows)", null,
-                new String[] {"Shade|wisps, green crown", "Plain rune|in its tier colour", "Burden|a bar over a chevron", "Gravity|a spiral drawn inward",
-                    "Umbra|an eclipsed disc", "Full Toll inside|brighter, not bigger", "Knell|the stone is thrown, runes white", "Beacon: steady glow",
+                new String[] {"Shade|wisps, green crown", "Plain rune|in its tier colour", "Ages|rings within rings", "Stillness|four marks round a still point",
+                    "Shadow|an eclipsed disc", "Full Toll inside|brighter, not bigger", "Knell|the stone is thrown, runes white", "Beacon: steady glow",
                     "Kinship or Prism|a pane per Lit type", "Daylight|a whiter glow"},
-                tower("shade", 3, st().stacks(3)), tower("obelisk", 1, st()), tower("obelisk", 1, st().look("burden")),
-                tower("obelisk", 1, st().look("gravity")), tower("obelisk", 1, st().look("umbra")),
-                tower("obelisk", 1, st().look("gravity").cue("full")), tower("obelisk", 1, st().look("burden").fire(1)),
+                tower("shade", 3, st().stacks(3)), tower("obelisk", 1, st()), tower("obelisk", 1, st().look("ages")),
+                tower("obelisk", 1, st().look("stillness")), tower("obelisk", 1, st().look("shadow")),
+                tower("obelisk", 1, st().look("stillness").cue("full")), tower("obelisk", 1, st().look("ages").fire(1)),
                 tower("beacon", 2, st()), tower("beacon", 2, st().panes(TowerArt.SNIPER, TowerArt.MORTAR, TowerArt.SCORCHER, TowerArt.AERIE,
                         TowerArt.OBELISK, TowerArt.BURST)), tower("beacon", 2, st().cue("daylight")));
         y = unlock(g, y);
@@ -536,7 +536,7 @@ final class TowerArtSheets3 {
             gg.setColor(TowerArt.alpha(0xc9a56c, 0.8));
             stroke(gg, 0.03);
             gg.draw(TowerArt.circ(0, 0, 0.7));
-            TowerArt.paintCell(gg, TowerArt.build("obelisk", 1, st().look("burden").fire(1)), px);
+            TowerArt.paintCell(gg, TowerArt.build("obelisk", 1, st().look("ages").fire(1)), px);
         });
         y += h + 40;
         g.dispose();

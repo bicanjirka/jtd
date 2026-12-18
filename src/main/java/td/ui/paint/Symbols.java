@@ -12,6 +12,7 @@ import java.awt.Graphics2D;
 import java.awt.RadialGradientPaint;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Arc2D;
 import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
@@ -73,6 +74,7 @@ public final class Symbols {
         RANK,
         BEAD,
         SILENCED,
+        RUNE_COUNT,
         PLUS,
         ARROW,
         COIN,
@@ -181,6 +183,30 @@ public final class Symbols {
             Line2D strike = new Line2D.Double(-0.55, 0.38, 0.55, -0.5);
             line(u, strike, EDGE, 0.2f);
             line(u, strike, STRIKE, 0.1f);
+        });
+    }
+
+    /**
+     * A rune's count in {@code color}, {@code h} pixels tall: a ring cut into {@code parts} segments round a rune's
+     * stroke, the first {@code filled} of them solid from the top clockwise, the rest a faint outline.
+     */
+    public static void runeCount(Graphics2D g2, Color color, int parts, int filled, float x, float y, float h,
+            float alpha) {
+        paintKept(g2, new Look(Kind.RUNE_COUNT, color.getRGB(), parts * 64 + filled, steps(h)), x, y, h, alpha, u -> {
+            double gap = 360.0 / parts * 0.22;
+            for (int i = 0; i < parts; i++) {
+                Area part = new Area(new Arc2D.Double(-0.5, -0.5, 1, 1, 90 - i * 360.0 / parts - gap / 2,
+                        -(360.0 / parts - gap), Arc2D.PIE));
+                part.subtract(new Area(disc(0, 0, 0.3)));
+                if (i < filled) {
+                    solid(u, part, color);
+                } else {
+                    u.setColor(ColorAlpha.withAlpha(Tones.toward(color, EDGE, 0.4f), 150));
+                    u.setStroke(new BasicStroke(EDGE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                    u.draw(part);
+                }
+            }
+            line(u, new Line2D.Double(0, -0.16, 0, 0.16), Tones.toward(color, Color.WHITE, 0.45f), 0.1f);
         });
     }
 

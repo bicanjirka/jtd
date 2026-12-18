@@ -29,7 +29,8 @@ record SignBelt(List<BeltSign> signs, int piled) {
     /** Fixed, so each sign is found in the same place on every enemy. */
     private static final List<EffectKind> ORDER = List.of(EffectKind.TOLL, EffectKind.EXPOSED, EffectKind.VULNERABLE,
             EffectKind.PRIORITY, EffectKind.SUNDERED, EffectKind.CRACKED, EffectKind.UNRAVELED, EffectKind.SINGED,
-            EffectKind.SCORCHED, EffectKind.SICKENED, EffectKind.WITHERED, EffectKind.DEAD_ZONE, EffectKind.REVEALED);
+            EffectKind.SCORCHED, EffectKind.SICKENED, EffectKind.WITHERED, EffectKind.AGES, EffectKind.DEAD_ZONE,
+            EffectKind.REVEALED);
 
     static {
         Set<EffectKind> belted = EnumSet.noneOf(EffectKind.class);

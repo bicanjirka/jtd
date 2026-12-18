@@ -65,8 +65,9 @@ public enum TowerTerm implements Term {
             EffectKind.CHILL, EffectKind.FREEZE),
     MELTDOWN("Meltdown", Side.BUFF, "an enemy's armor and plating add to the {} it takes, a share for each point up to a limit",
             EffectKind.BURN),
-    SUNDIAL("Sundial", Side.BUFF, "the stone's shadow, turning once around it every few seconds, past the field; every "
-            + "enemy it passes takes an aimed hit and a stack of {}", EffectKind.TOLL),
+    SUNDIAL("Sundial", Side.BUFF, "the stone's shadow, turning around it all the time, past the field; every enemy it "
+            + "passes, hidden ones too, takes a hit it cannot dodge, and one stack of {} a turn from every stone together",
+            EffectKind.TOLL),
     FRAILTY("Frailty", Side.BUFF, "each stack of {} makes the enemy take more damage from every source", EffectKind.TOLL),
     KINSHIP("Kinship", Side.BUFF, "towers in a Beacon's {} learn faster for every other kind of tower in the same light",
             LIGHT),

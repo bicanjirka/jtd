@@ -262,8 +262,8 @@ public final class FakeEnemyMob implements EnemyMob {
     }
 
     @Override
-    public void holdStacks(EffectKind kind, int ticksPerStack, int cap) {
-        this.live.hold(kind, ticksPerStack, cap, Effect.FADE_STEP_TICKS);
+    public void holdStacks(EffectKind kind, int ticksPerStack, int cap, int fadeTicks) {
+        this.live.hold(kind, ticksPerStack, cap, fadeTicks);
     }
 
     @Override

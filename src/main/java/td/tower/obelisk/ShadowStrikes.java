@@ -18,8 +18,8 @@ public final class ShadowStrikes {
         this.hits.removeIf(hit -> MomentMemory.forgets(hit.atTick(), gameTime));
     }
 
-    void struck(Vec2 at, float factor, int gameTime) {
-        this.hits.add(new ShadowHit(at, factor, gameTime));
+    void struck(Vec2 at, int gameTime) {
+        this.hits.add(new ShadowHit(at, gameTime));
     }
 
     /** The strikes kept, oldest first. */

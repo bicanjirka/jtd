@@ -91,10 +91,7 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
                 FADE_STEP_TICKS));
     }
 
-    /**
-     * Absorbs up to {@code units} of damage while active, then breaks. Shields from different sources ({@link #from})
-     * stack.
-     */
+    /** Absorbs up to {@code units} of damage while active, then breaks. Shields of two sources ({@link #from}) stack. */
     public static Effect shield(float units, int durationTicks, DamageSink sink) {
         return of(EffectKind.SHIELD, durationTicks, sink, new EffectDynamics.ShieldPool(
                 List.of(ShieldShare.cast(units, durationTicks))));
@@ -242,6 +239,11 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
     /** Heals, shields and rewinds are worth nothing for {@code durationTicks}. */
     public static Effect deadZone(int durationTicks, DamageSink sink) {
         return timed(EffectKind.DEAD_ZONE, durationTicks, sink);
+    }
+
+    /** For {@code durationTicks}, what is put on it lasts longer and its fuel comes in stronger. */
+    public static Effect aged(int durationTicks, DamageSink sink) {
+        return timed(EffectKind.AGES, durationTicks, sink);
     }
 
     /**
@@ -560,7 +562,7 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
     }
 
     /** The same count losing a stack every {@code fadeTicks} once nothing holds it. */
-    Effect withFadeTicks(int fadeTicks) {
+    public Effect withFadeTicks(int fadeTicks) {
         return this.withDynamics(this.stacksFamily().withFadeTicks(fadeTicks));
     }
 

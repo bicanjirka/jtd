@@ -26,6 +26,7 @@ import td.ui.render.EnemyRingDraw;
 import td.ui.render.HexGlyph;
 import td.ui.render.MarkerLook;
 import td.ui.render.PlacedDraw;
+import td.ui.render.RuneMark;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
@@ -91,22 +92,24 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private final AuraBreaths breaths;
     private final EggCovers covers;
     private final BoardReadouts readouts;
+    private final Map<EnemyMob, RuneMark> runes;
     /** The row the enemy being visited is painted at, with all that belongs to it. */
     private float row;
 
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha) {
         this(gameTime, interpolationAlpha, Optional.empty(), Set.of(), 0.0, new HeatSources(), AuraBreaths.none(),
-                new EggCovers(), BoardReadouts.ON);
+                new EggCovers(), BoardReadouts.ON, Map.of());
     }
 
     /**
      * Also rings {@code selected}, the enemy the player is inspecting, brings {@code focus}, what the selected tower
      * applies, forward on every belt, burns each enemy {@code heat} names, lights the allies {@code breaths} names and fades
      * the shield's egg {@code covers} names; emissions run on {@code animationSeconds}; a belt shows as
-     * {@code readouts} has it.
+     * {@code readouts} has it; a rune's count shows over each enemy {@code runes} names.
      */
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha, Optional<EnemyMob> selected, Set<EffectKind> focus,
-            double animationSeconds, HeatSources heat, AuraBreaths breaths, EggCovers covers, BoardReadouts readouts) {
+            double animationSeconds, HeatSources heat, AuraBreaths breaths, EggCovers covers, BoardReadouts readouts,
+            Map<EnemyMob, RuneMark> runes) {
         this.gameTime = gameTime;
         this.interpolationAlpha = interpolationAlpha;
         this.selected = selected;
@@ -116,6 +119,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.breaths = breaths;
         this.covers = covers;
         this.readouts = readouts;
+        this.runes = runes;
     }
 
     /**
@@ -298,6 +302,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             case DRAGGED -> MarkerLook.DRAGGED;
             case DEAD_ZONE -> MarkerLook.DEAD_ZONE;
             case WITHERED -> MarkerLook.WITHERED;
+            case AGES -> MarkerLook.AGES;
             case CRACKED -> MarkerLook.CRACKED;
             case SINGED -> MarkerLook.SINGED;
             case TARRED -> MarkerLook.TARRED;
@@ -485,6 +490,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.placeIfAny(EnemyMomentFrameBuilder.critSpark(mob, x, middle, this.gameTime));
         this.overlays(mob, x, y, ringRadius, supportAura, at.signAlpha());
         this.addIfAny(this.markDraws, EnemySignFrameBuilder.silence(mob, active, x, y, above, visibility, this.gameTime));
+        this.addIfAny(this.markDraws, EnemySignFrameBuilder.rune(mob, this.runes.get(mob), active, x, y, above, visibility));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.shoved(mob, x, middle, scale, body.headingRadians(),
                 this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.gather(mob, at));

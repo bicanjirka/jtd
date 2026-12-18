@@ -92,7 +92,8 @@ public final class TowerFixtures {
     public static ComposedTower<ObeliskTower> obeliskBringing(GameWorld world, int x, int y,
                                                               Supplier<? extends ObeliskMechanic> mechanic) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.OBELISK, ONE_NODE_TREE, ObeliskTower.BASE,
-                parts -> ObeliskTower.of(parts, oneNode(mechanic), world.enemies(), world.waves())));
+                parts -> ObeliskTower.of(parts, oneNode(mechanic), world.enemies(), world.waves(),
+                        world.stoneSky())));
     }
 
     /**

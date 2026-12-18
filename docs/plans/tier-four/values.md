@@ -44,22 +44,22 @@ more); a cluster's members share one price; the later price run (`TowerPriceWrit
 
 | Name | What | Start | Source | Where |
 |---|---|---|---|---|
-| V-OB-DAY | one turn of the shadow | 5 s | D | |
-| V-OB-TOLL-PACE | the field builds a stack every | 2 s (1 s today) | D | |
-| V-OB-QUICK-TOLL | Quick Toll takes off | 0.5 s | D | |
-| V-OB-SHADOW-REACH | the shadow's length | 4 cells | T | |
-| V-OB-SHADOW-DAMAGE | the shadow's Shadow damage | 33 | D (20 today; Deep Shadow is folded in) | |
-| V-OB-RUNE-EVERY | Tolls taken per strike | 5 | D | |
-| V-OB-STILL-DAZE | Stillness's Daze | 1 s | D | |
-| V-OB-AGES | Ages: longer and stronger by | 15% | D; M (25% held 2109 at Tier III, too strong) | |
-| V-OB-AGES-TIME | Ages lasts | 5 s | D | |
-| V-OB-AGES-LINGER | Drag stays after leaving, with Ages | 2 s | D | |
-| V-OB-RUNE-SHADOW | Rune of Shadow's damage | 40 | D | |
-| V-OB-RUNE-STACKS | its Crack and its Singe | 3 each | D; M (2 did nothing) | |
-| V-OB-RUNE-STACK-TIME | they last | 5 s | D | |
-| V-OB-DRAG-CAP | the Drag limit of every build | 50% | T | |
-| V-OB-DEEP-TOLL | Toll's limit with Deep Toll | 10 (5 without) | T | |
-| V-OB-FADE | Slow Fade: a stack fades every | 3 s (1 s without) | D; M (+3%) | |
+| V-OB-DAY | one turn of the shadow | 5 s | D | `td.tower.obelisk.SunClock.DAY_TICKS` |
+| V-OB-TOLL-PACE | the field builds a stack every | 2 s (1 s today) | D | `td.tower.obelisk.ObeliskTower.TOLL_PACE_TICKS` |
+| V-OB-QUICK-TOLL | Quick Toll takes off | 0.5 s | D | `td.tower.obelisk.ObeliskUpgrades.QUICK_TOLL` |
+| V-OB-SHADOW-REACH | the shadow's length | 4 cells | T | `td.tower.obelisk.SundialMechanic.REACH_CELLS` |
+| V-OB-SHADOW-DAMAGE | the shadow's Shadow damage | 33 | D (20 today; Deep Shadow is folded in) | `td.tower.obelisk.SundialMechanic.DAMAGE_POINTS` |
+| V-OB-RUNE-EVERY | Tolls taken per strike | 5 | D || `td.tower.obelisk.StoneSky.TOLLS_PER_STRIKE` |
+| V-OB-STILL-DAZE | Stillness's Daze | 1 s | D || `td.tower.obelisk.RuneMechanic.STILL_DAZE_TICKS` |
+| V-OB-AGES | Ages: longer and stronger by | 15% | D; M (25% held 2109 at Tier III, too strong) || `td.effect.EffectKind.AGES` (Tenacity -15) |
+| V-OB-AGES-TIME | Ages lasts | 5 s | D || `td.tower.obelisk.RuneMechanic.AGES_TICKS` |
+| V-OB-AGES-LINGER | Drag stays after leaving, with Ages | 2 s | D || `td.tower.obelisk.RuneMechanic.AGES_LINGER_TICKS` |
+| V-OB-RUNE-SHADOW | Rune of Shadow's damage | 40 | D || `td.tower.obelisk.RuneMechanic.SHADOW_POINTS` |
+| V-OB-RUNE-STACKS | its Crack and its Singe | 3 each | D; M (2 did nothing) || `td.tower.obelisk.RuneMechanic.SHADOW_STACKS` |
+| V-OB-RUNE-STACK-TIME | they last | 5 s | D || `td.tower.obelisk.RuneMechanic.SHADOW_STACK_TICKS` |
+| V-OB-DRAG-CAP | the Drag limit of every build | 50% | T | `td.tower.obelisk.ObeliskSpec.DRAG_CAP` |
+| V-OB-DEEP-TOLL | Toll's limit with Deep Toll | 10 (5 without) | T || `td.effect.EffectKind.TOLL` (`countingUpTo`, read by `ObeliskSpec.deepestToll`) |
+| V-OB-FADE | Slow Fade: a stack fades every | 3 s (1 s without) | D; M (+3%) | `td.tower.obelisk.SlowFadeMechanic.FADE_TICKS` |
 | V-OB-MOON-TOLL | the moon's Toll on a Revealed enemy | 5 | D; M (1, 3, 5 hold 1981, 2017, 2026) | |
 | V-OB-YESTERDAY-EVERY | a backward day every | 7 days | D | |
 | V-OB-YESTERDAY-STEP | put back per Toll carried | 1 s | D | |

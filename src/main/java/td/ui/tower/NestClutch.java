@@ -70,7 +70,7 @@ record NestClutch(double z, double unit, double centerX, double centerY, List<Eg
             case SHADE -> 2;
             case WHITE -> 3;
             case BLOODSTONE -> 4;
-            case AERIE, SNIPER, BURST, STORMCALLER, HEXER, OBELISK, BURDEN, GRAVITY, UMBRA, BEACON, MORTAR, SCORCHER,
+            case AERIE, SNIPER, BURST, STORMCALLER, HEXER, OBELISK, RUNE_OF_STILLNESS, RUNE_OF_AGES, RUNE_OF_SHADOW, BEACON, MORTAR, SCORCHER,
                  SOULFIRE -> 0;
         };
     }

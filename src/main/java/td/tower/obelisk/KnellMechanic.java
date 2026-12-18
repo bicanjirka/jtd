@@ -3,21 +3,20 @@ package td.tower.obelisk;
 import td.effect.EffectKind;
 import td.term.TermNumbers;
 import td.term.TermText;
+import td.util.TickRate;
 
-/** Knell: while anyone at full Toll is inside, the stone rings once a second and hits everyone in the field. */
+/** Knell: at every noon of the {@link SunClock} the stone's rune strikes every enemy in the field. */
 final class KnellMechanic implements ObeliskMechanic {
-
-    private static final float DAMAGE_POINTS = 20f;
 
     @Override
     public ObeliskSpec refineSpec(ObeliskSpec spec) {
-        return spec.withKnell(DAMAGE_POINTS);
+        return spec.withKnell();
     }
 
     @Override
     public TermText describe() {
-        return TermText.of("while an enemy with " + ObeliskSpec.TOLL_CAP + " or more stacks of ").plus(EffectKind.TOLL)
-                .plus(" is inside, the stone rings once a second: every enemy in the field takes "
-                        + TermNumbers.whole(DAMAGE_POINTS) + " magic damage");
+        return TermText.of("every " + TermNumbers.seconds(SunClock.DAY_TICKS / TickRate.TICKS_PER_SECOND)
+                + " the stone rings: its rune strikes every enemy in the field, besides "
+                + "the strikes its ").plus(EffectKind.TOLL).plus(" brings and counting toward none of them");
     }
 }

@@ -29,7 +29,7 @@ public final class AsciiBoardRenderer {
         return switch (look) {
             case SNIPER -> '1';
             case BURST, STORMCALLER, HEXER -> '2';
-            case OBELISK, BURDEN, GRAVITY, UMBRA -> '4';
+            case OBELISK, RUNE_OF_STILLNESS, RUNE_OF_AGES, RUNE_OF_SHADOW -> '4';
             case BEACON -> 'A';
             case MORTAR -> 'M';
             case AERIE, RUBY, SHADE, WHITE, BLOODSTONE -> 'K';

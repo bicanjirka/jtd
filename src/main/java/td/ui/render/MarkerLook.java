@@ -19,6 +19,7 @@ public enum MarkerLook implements ColorRole {
     DRAGGED,
     DEAD_ZONE,
     WITHERED,
+    AGES,
     CRACKED,
     SINGED,
     TARRED,

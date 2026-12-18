@@ -12,7 +12,6 @@ import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.LinearGradientPaint;
 import java.awt.Shape;
-import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 
@@ -46,7 +45,7 @@ final class ObeliskGroundArt {
      * wide as the stone at its foot, narrowing toward the stone's top while its blurred edge widens and pales with
      * distance. The leading side, where the hit lands, carries a faint lit line.
      * <p>
-     * It is one kept picture per reach and field, turned to its heading: its soft layers filled anew for every shadow
+     * It is one kept picture per reach, turned to its heading: its soft layers filled anew for every shadow
      * every frame cost more than the rest of the board together.
      */
     static void sundial(Graphics2D g2, ShadowDraw shadow) {
@@ -56,20 +55,19 @@ final class ObeliskGroundArt {
         }
         double scale = shadow.cellPixels();
         double reach = shadow.reach();
-        float umbra = shadow.inFieldUmbra() ? shadow.fieldRadius() : 0f;
         double half = scale * SUNDIAL_LIGHT_TIP;
         Composite composite = g2.getComposite();
         if (strength < 1f) {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, strength));
         }
-        Stamps.paintTurned(g2, new SundialLook(shadow.reach(), shadow.cellPixels(), umbra), shadow.originX(),
+        Stamps.paintTurned(g2, new SundialLook(shadow.reach(), shadow.cellPixels()), shadow.originX(),
                 shadow.originY(), shadow.headingRadians(), -scale * SUNDIAL_LIGHT_ROOT, -half, reach + half, half,
-                g -> cast(g, reach, scale, umbra));
+                g -> cast(g, reach, scale));
         g2.setComposite(composite);
     }
 
-    /** What names a kept shadow: how far it reaches, a cell's pixels, and the field it darkens its band in, if any. */
-    private record SundialLook(float reach, float cellPixels, float umbraRadius) {
+    /** What names a kept shadow: how far it reaches and a cell's pixels. */
+    private record SundialLook(float reach, float cellPixels) {
     }
 
     /**
@@ -82,16 +80,10 @@ final class ObeliskGroundArt {
                 / (1 - Math.pow(1 - layer, SUNDIAL_SOFT_STEPS)), 0, 1);
     }
 
-    /** The shadow at its full strength, cast along +x from the pen's origin; darker lit inside {@code umbraRadius}. */
-    private static void cast(Graphics2D g2, double reach, double scale, float umbraRadius) {
+    /** The shadow at its full strength, cast along +x from the pen's origin. */
+    private static void cast(Graphics2D g2, double reach, double scale) {
         Color veil = EffectLooks.color(EffectLook.SUNDIAL);
         lightBand(g2, reach, scale, veil);
-        if (umbraRadius > 0f) {
-            Shape clip = g2.getClip();
-            g2.clip(new Ellipse2D.Float(-umbraRadius, -umbraRadius, umbraRadius * 2, umbraRadius * 2));
-            lightBand(g2, reach, scale, EffectLooks.color(EffectLook.SUNDIAL_UMBRA));
-            g2.setClip(clip);
-        }
         float end = (float) Math.max(1, reach);
         double layer = 2.0 / SUNDIAL_SOFT_STEPS;
         for (int i = 0; i < SUNDIAL_SOFT_STEPS; i++) {

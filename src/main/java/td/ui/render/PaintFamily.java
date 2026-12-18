@@ -43,7 +43,7 @@ public enum PaintFamily {
 
         static PaintFamily of(EnemyOverlayDraw overlay) {
             return switch (overlay) {
-                case EnemyBarsDraw _, RankBadgeDraw _, AffixPipsDraw _, SilenceMarkDraw _ -> SIGNALS;
+                case EnemyBarsDraw _, RankBadgeDraw _, AffixPipsDraw _, SilenceMarkDraw _, RuneSignDraw _ -> SIGNALS;
                 case EnemyRingDraw ring -> ring.look() == MarkerLook.SELECTION ? SIGNALS : ENEMIES;
                 case EnemyEmissionDraw _, EnemyTintDraw _, EnemyIceDraw _, EnemyEggDraw _, EnemyBurstDraw _,
                      EffectPulseDraw _, CastReleaseDraw _, EnemyBeltDraw _,

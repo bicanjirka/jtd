@@ -118,21 +118,26 @@ public final class ActiveEffects {
     /** One more stack of the shared count {@code kind}, with no hold of its own, losing a stack every {@code fadeTicks}. */
     private void addHeldStack(EffectKind kind, int fadeTicks) {
         this.tallies.arrived(kind, 1);
-        this.active.put(kind, this.countAt(kind, Math.min(kind.maxStacks(), this.stacks(kind) + 1)).withFadeTicks(fadeTicks));
+        this.active.put(kind, this.countAt(kind, Math.min(kind.maxStacks(), this.stacks(kind) + 1), fadeTicks));
     }
 
-    /** The shared count {@code kind} at {@code stacks}: the active one with its hold, or a new one holding nothing. */
-    private Effect countAt(EffectKind kind, int stacks) {
-        if (!this.has(kind)) {
-            return Effect.counting(kind, stacks).withStacks(stacks, 0);
-        }
-        Effect count = this.active.get(kind);
-        return count.withStacks(stacks, count.remainingTicks());
+    /**
+     * The shared count {@code kind} at {@code stacks}: the active one with its hold, or a new one holding nothing, fading
+     * at the {@link #slowestFade} of its step and {@code fadeTicks}.
+     */
+    private Effect countAt(EffectKind kind, int stacks, int fadeTicks) {
+        Effect count = this.has(kind) ? this.active.get(kind) : Effect.counting(kind, stacks).withStacks(stacks, 0);
+        return count.withStacks(stacks, count.remainingTicks()).withFadeTicks(this.slowestFade(kind, fadeTicks));
+    }
+
+    /** Of a count's fade steps the slowest holds until the count is gone: nothing that adds to it quickens its fade. */
+    private int slowestFade(EffectKind kind, int fadeTicks) {
+        return this.has(kind) ? Math.max(this.active.get(kind).fadeTicks(), fadeTicks) : fadeTicks;
     }
 
     /**
      * A shared count, whichever tower applied it, at the stacks {@link StackingRules#countedStacks} gives, held for the
-     * application's own time, never shortening a hold already running; the fade step is the last application's.
+     * application's own time, never shortening a hold already running, and fading at the {@link #slowestFade}.
      */
     private void applyCount(Effect incoming) {
         EffectKind kind = incoming.kind();
@@ -143,7 +148,7 @@ public final class ActiveEffects {
         int held = this.has(kind) ? this.active.get(kind).remainingTicks() : 0;
         int remaining = Math.max(held, incoming.remainingTicks());
         this.progress[kind.ordinal()] = 0f;
-        this.active.put(kind, incoming.withStacks(stacks, remaining));
+        this.active.put(kind, incoming.withStacks(stacks, remaining).withFadeTicks(this.slowestFade(kind, incoming.fadeTicks())));
     }
 
     /** Takes {@code fraction} of what every shield has left; a shield that is gone stays gone. */
@@ -217,8 +222,8 @@ public final class ActiveEffects {
     /**
      * Holds the shared count {@code kind} through the next tick: it builds a stack every {@code ticksPerStack} up to
      * {@code level}, never past the kind's cap, and loses none; once nothing holds it, it loses a stack every
-     * {@code fadeTicks}. Of several holds in one tick the quickest pace, the highest level and the longest fade step
-     * count, so holds never add up; stacks past the level are kept, not built.
+     * {@code fadeTicks}, or slower if it already fades slower. Of several holds in one tick the quickest pace, the
+     * highest level and the longest fade step count, so holds never add up; stacks past the level are kept, not built.
      */
     public void hold(EffectKind kind, int ticksPerStack, int level, int fadeTicks) {
         int slot = kind.ordinal();
@@ -241,10 +246,7 @@ public final class ActiveEffects {
         }
     }
 
-    /**
-     * One tick of every hold: progress toward the next stack, which arrives at the hold's pace and lands while under the
-     * level.
-     */
+    /** One tick of every hold: progress toward the next stack, which arrives at the hold's pace and lands under the level. */
     private void buildHeld() {
         for (EffectKind kind : EffectKind.values()) {
             int slot = kind.ordinal();
@@ -254,12 +256,13 @@ public final class ActiveEffects {
                 continue;
             }
             float gathered = this.holdProgress[slot] + 1f / this.holdTicks[slot];
-            int arrived = (int) gathered;
+            // A pace's steps summed in floats can fall a rounding error short of the whole stack they make.
+            int arrived = (int) (gathered + 1e-4f);
             this.holdProgress[slot] = gathered - arrived;
             this.tallies.arrived(kind, arrived);
             int stacks = Math.max(this.stacks(kind), Math.min(this.holdCap[slot], this.stacks(kind) + arrived));
             if (stacks > 0) {
-                this.active.put(kind, this.countAt(kind, stacks).withFadeTicks(this.holdFade[slot]));
+                this.active.put(kind, this.countAt(kind, stacks, this.holdFade[slot]));
             }
             this.progress[slot] = 0f;
         }
@@ -410,10 +413,9 @@ public final class ActiveEffects {
     }
 
     /**
-     * Adds every active effect's stat modifiers: each kind's {@link EffectKind#modifiersAt} for its
-     * stacks, a ceiling on speed, the strongest slow's share of speed (and of cast speed, of a kind that slows
-     * casts) and a heal's regeneration. Nothing here
-     * allocates.
+     * Adds every active effect's stat modifiers: each kind's {@link EffectKind#modifiersAt} for its stacks, a ceiling
+     * on speed, the strongest slow's share of speed (and of cast speed, of a kind that slows casts) and a heal's
+     * regeneration. Nothing here allocates.
      * <p>
      * A slow takes a share of the speed its carrier has, gains included, and only the strongest counts, across kinds
      * too. A speed ceiling is no such share: it holds speed to a share of base, the one answer to a speed gain.
@@ -463,10 +465,7 @@ public final class ActiveEffects {
                 .reduce((a, b) -> slowNow(b) > slowNow(a) ? b : a);
     }
 
-    /**
-     * What the active {@code kind} alone adds to the stats now, for a breakdown: its own modifiers and its slow if that
-     * is the one that counts.
-     */
+    /** What the active {@code kind} alone adds to the stats now, for a breakdown: its modifiers, its slow if that counts. */
     public void contributionOf(EffectKind kind, StatAccumulator<EnemyStat> accumulator) {
         if (!this.has(kind)) {
             return;
@@ -486,8 +485,7 @@ public final class ActiveEffects {
     }
 
     /**
-     * Applies one tick of damage-over-time, then counts every duration down and removes what
-     * expired.
+     * Applies one tick of damage-over-time, then counts every duration down and removes what expired.
      * {@code cellsMoved} is how far the enemy walked this tick, which a bleed turns into damage.
      */
     public void tick(float cellsMoved) {

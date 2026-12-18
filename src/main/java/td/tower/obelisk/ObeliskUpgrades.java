@@ -4,6 +4,7 @@ import td.tower.TowerModifiers;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.RangeNodes;
 import td.tower.upgrade.UpgradeCluster;
+import td.tower.upgrade.UpgradeCondition;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
@@ -28,48 +29,43 @@ public final class ObeliskUpgrades {
     private static final UpgradeNode HUSH = UpgradeNode.of("obelisk.hush", "Hush", 5)
             .inTier(1);
     private static final UpgradeNode QUICK_TOLL = UpgradeNode.of("obelisk.quick_toll", "Quick Toll", 5)
-            .withModifiers(TowerModifiers.tollPace(-Math.round(0.25f * TickRate.TICKS_PER_SECOND)))
+            .withModifiers(TowerModifiers.tollPace(-Math.round(0.5f * TickRate.TICKS_PER_SECOND)))
             .inTier(1);
     private static final UpgradeNode DEEP_PULL = UpgradeNode.of("obelisk.deep_pull", "Deep Pull", 20)
             .withModifiers(TowerModifiers.dragPerToll(0.02f))
             .inTier(1);
 
-    private static final UpgradeNode BURDEN = UpgradeNode.of("obelisk.burden", "Burden", 25)
-            .withModifiers(TowerModifiers.dragPerToll(0.01f))
+    private static final UpgradeNode RUNE_OF_STILLNESS = UpgradeNode.of("obelisk.rune_of_stillness", "Rune of Stillness", 25)
             .inTier(2);
-    private static final UpgradeNode GRAVITY = UpgradeNode.of("obelisk.gravity", "Gravity", 25)
+    private static final UpgradeNode RUNE_OF_AGES = UpgradeNode.of("obelisk.rune_of_ages", "Rune of Ages", 25)
             .inTier(2);
-    private static final UpgradeNode UMBRA = UpgradeNode.of("obelisk.umbra", "Umbra", 25)
-            .after(SUNDIAL)
+    private static final UpgradeNode RUNE_OF_SHADOW = UpgradeNode.of("obelisk.rune_of_shadow", "Rune of Shadow", 25)
             .inTier(2);
-    private static final UpgradeNode DEEP_SHADOW = UpgradeNode.of("obelisk.deep_shadow", "Deep Shadow", 5)
-            .withOwnArt()
-            .after(SUNDIAL)
-            .inTier(2);
+    private static final UpgradeCondition A_RUNE = UpgradeCondition.owns(RUNE_OF_STILLNESS.id())
+            .or(UpgradeCondition.owns(RUNE_OF_AGES.id()))
+            .or(UpgradeCondition.owns(RUNE_OF_SHADOW.id()));
     private static final UpgradeNode WIDE_FIELD_2 = UpgradeNode.of(RangeNodes.RANGE_2_ID, "Wide Field II", 30)
             .withModifiers(TowerModifiers.range(0.3f))
-            .inTier(2);
+            .inTier(3);
 
-    private static final UpgradeNode KNELL = UpgradeNode.of("obelisk.knell", "Knell", 65)
-            .inTier(3);
-    private static final UpgradeNode DEEP_TOLL = UpgradeNode.of("obelisk.deep_toll", "Deep Toll", 65)
-            .inTier(3);
-    private static final UpgradeNode SWIFT_SHADOW = UpgradeNode.of("obelisk.swift_shadow", "Swift Shadow", 15)
-            .withOwnArt()
-            .after(SUNDIAL)
-            .inTier(3);
+    private static final UpgradeNode KNELL = UpgradeNode.of("obelisk.knell", "Knell", 35)
+            .withRequires(A_RUNE)
+            .inTier(4);
+    private static final UpgradeNode DEEP_TOLL = UpgradeNode.of("obelisk.deep_toll", "Deep Toll", 35)
+            .withRequires(A_RUNE)
+            .inTier(4);
 
     public static final UpgradeTree TREE = UpgradeTree.of(
             List.of(UpgradeTier.open().withMechanics(),
                     UpgradeTier.gated(60).withMechanics(),
                     UpgradeTier.gated(120).withBonus(TowerModifiers.damage(HUM_POINTS)),
                     UpgradeTier.gated(200).withBonus(TowerModifiers.drag(0.1f)),
-                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP)),
+                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP).withMechanics()),
             List.of(WIDE_FIELD, HUM,
                     SUNDIAL, HUSH, QUICK_TOLL, DEEP_PULL,
-                    BURDEN, GRAVITY, UMBRA, DEEP_SHADOW, WIDE_FIELD_2,
-                    KNELL, DEEP_TOLL, SWIFT_SHADOW),
-            List.of(UpgradeCluster.of("The stone", BURDEN, GRAVITY, UMBRA),
+                    RUNE_OF_STILLNESS, RUNE_OF_AGES, RUNE_OF_SHADOW,
+                    WIDE_FIELD_2, KNELL, DEEP_TOLL),
+            List.of(UpgradeCluster.of("Runestone", RUNE_OF_STILLNESS, RUNE_OF_AGES, RUNE_OF_SHADOW),
                     UpgradeCluster.of("Payoff", KNELL, DEEP_TOLL)));
 
     public static final MechanicCatalogue<ObeliskMechanic> MECHANICS = MechanicCatalogue.of(
@@ -77,13 +73,12 @@ public final class ObeliskUpgrades {
             entry(UpgradeTree.tierNodeId(1), TollMechanic::new),
             entry(SUNDIAL.id(), SundialMechanic::new),
             entry(HUSH.id(), HushMechanic::new),
-            entry(BURDEN.id(), BurdenMechanic::new),
-            entry(GRAVITY.id(), GravityMechanic::new),
-            entry(UMBRA.id(), UmbraMechanic::new),
-            entry(DEEP_SHADOW.id(), DeepShadowMechanic::new),
+            entry(RUNE_OF_STILLNESS.id(), RuneMechanic::stillness),
+            entry(RUNE_OF_AGES.id(), RuneMechanic::ages),
+            entry(RUNE_OF_SHADOW.id(), RuneMechanic::shadow),
             entry(KNELL.id(), KnellMechanic::new),
             entry(DEEP_TOLL.id(), DeepTollMechanic::new),
-            entry(SWIFT_SHADOW.id(), SwiftShadowMechanic::new));
+            entry(UpgradeTree.tierNodeId(4), SlowFadeMechanic::new));
 
     private ObeliskUpgrades() {
     }

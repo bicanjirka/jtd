@@ -1,9 +1,9 @@
 package td.tower.obelisk;
 
-/** Which stone the Obelisk became, which its rune and its field show. */
+/** Which rune the Obelisk bears, which its stone and its field show, and which a strike answers once. */
 public enum StoneLook {
     PLAIN,
-    BURDEN,
-    GRAVITY,
-    UMBRA
+    STILLNESS,
+    AGES,
+    SHADOW
 }

@@ -23,9 +23,8 @@ public enum EffectLook implements ColorRole {
     STONE,
     /** A Hexer's cast, from the tower to each enemy it curses. */
     CAST,
-    /** An Obelisk's sundial shadow, and its shadow in an Umbra field. */
+    /** An Obelisk's sundial shadow. */
     SUNDIAL,
-    SUNDIAL_UMBRA,
     /** A Heavy, a Napalm and a frost, as the panel and what they leave on an enemy show them. */
     HEAVY,
     NAPALM,
@@ -145,9 +144,9 @@ public enum EffectLook implements ColorRole {
     /** ...a ward mine's rune stone and its rune... */
     RUNE_STONE,
     WARD_RUNE,
-    /** ...a blinding field's glints, and the motes a Gravity field draws in. */
+    /** ...a blinding field's glints, and the motes a Stillness field draws in. */
     BLINDING_GLINT,
-    GRAVITY_MOTE,
+    STILLNESS_MOTE,
     /** A stream's fire by kind, from its outer tongues to its middle: the Scorcher's, Dragon's Breath and Soulfire. */
     FIRE,
     DRAGON_FIRE,
@@ -170,9 +169,8 @@ public enum EffectLook implements ColorRole {
     FLINT_STONE,
     SHARP_STONE,
     HARD_STONE,
-    /** Where the Sundial's shadow strikes an enemy, and where a field deepens the strike. */
+    /** Where the Sundial's shadow strikes an enemy. */
     SHADOW_STRIKE,
-    SHADOW_STRIKE_DEEP,
     /** A dodged shot whipping past, and the dust it raises where it lands. */
     MISS_DUST,
     /** The coin on a tower or a node that still sells back in full. */

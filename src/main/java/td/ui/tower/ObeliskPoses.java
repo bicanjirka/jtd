@@ -21,7 +21,7 @@ final class ObeliskPoses {
     static TowerPose poseOf(ObeliskTower tower, int gameTime) {
         TowerPose pose = TowerPose.idle().with(TowerCue.CHARGED, tower.holdsFullToll())
                 .with(TowerCue.DEEP_TOLL, tower.holdsPastPlainToll());
-        if (tower.isCastingShadow()) {
+        if (tower.castsShadow()) {
             pose = pose.withBeat(ObeliskWorks.SHADOW_BEAT);
         }
         int since = tower.ticksSinceKnell(gameTime);

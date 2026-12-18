@@ -74,7 +74,7 @@ public class TowerFactory {
     public static ComposedTower<ObeliskTower> obelisk(GameWorld c, int x, int y, int paid) {
         return new ComposedTower<>(new TowerBlueprint<>(Type.OBELISK, ObeliskUpgrades.TREE, ObeliskTower.BASE,
                 parts -> ObeliskTower.of(parts, new OwnedMechanics<>(ObeliskUpgrades.MECHANICS),
-                        c.enemies(), c.waves())), c, x, y, paid);
+                        c.enemies(), c.waves(), c.stoneSky())), c, x, y, paid);
     }
 
     public static ComposedTower<ScorcherTower> scorcher(GameWorld c, int x, int y, int paid) {

@@ -138,9 +138,9 @@ public final class ZoneFrameBuilder {
     static ZoneLook fieldLookFor(StoneLook look) {
         return switch (look) {
             case PLAIN -> ZoneLook.FIELD;
-            case BURDEN -> ZoneLook.FIELD_BURDEN;
-            case GRAVITY -> ZoneLook.FIELD_GRAVITY;
-            case UMBRA -> ZoneLook.FIELD_UMBRA;
+            case STILLNESS -> ZoneLook.FIELD_STILLNESS;
+            case AGES -> ZoneLook.FIELD_AGES;
+            case SHADOW -> ZoneLook.FIELD_SHADOW;
         };
     }
 

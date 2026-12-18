@@ -1,9 +1,14 @@
 # `td.tower.obelisk`
 
-- The field touches `Reach.everyone`; the shadow hits only what can be seen. Toll, which the free Tier I node builds, is held through
+- The field and the shadow touch `Reach.everyone`. Toll, which the free Tier I node builds, is held through
   `EffectTaker.holdStacks` every tick an enemy is inside, never counted by the tower, and adds no damage of its own:
-  what it scales reads the enemy's stacks.
-- A rule the field holds inside it (drag, Silence, Daze) is an effect refreshed every tick the enemy is inside, never a
-  flag on the enemy. What a visit remembers lives in the tower, keyed by the enemy in a fixed-order map, and is dropped
-  when the enemy leaves or the wave ends.
+  what it scales reads the enemy's stacks. Toll that reaches an enemy past what a stone builds raises its tally all
+  the same.
+- The shadow's heading is `SunClock`'s, from the wave's tick alone: no stone keeps a turn of its own. What stones must
+  agree on lives in the world's `StoneSky`, never in a stone: the sun's Toll a day, and which rune answered a strike.
+- A rune strikes on the enemy's Toll tally, never on a count the stone keeps: the strikes due are what `StoneSky` read of
+  the tally, once a tick, and a strike takes no Toll away. What a strike does is its `RuneStrike`, data the rune's
+  mechanic sets, never a check for which rune it is.
+- A rule the field holds inside it (drag, Silence) is an effect refreshed every tick the enemy is inside, never a flag
+  on the enemy.
 - A beam is pure geometry (bearings, never enemies), and the head is drawn from the angle that decides hits.

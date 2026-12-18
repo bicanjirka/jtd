@@ -202,14 +202,14 @@ final class TowerArtSheets4 {
             area.add(new Area(TowerArt.circ(s[0], s[1], r)));
         }
         Color c = switch (look) {
-            case "burden" -> new Color(0x7a6a52);
-            case "gravity" -> new Color(0x4d6fb8);
-            case "umbra" -> new Color(0x5a4f8a);
+            case "ages" -> new Color(0x7a6a52);
+            case "stillness" -> new Color(0x4d6fb8);
+            case "shadow" -> new Color(0x5a4f8a);
             default -> TowerArt.col(TowerArt.OBELISK);
         };
-        g.setColor(TowerArt.alpha(c, look.equals("burden") ? 0.34 : 0.16));
+        g.setColor(TowerArt.alpha(c, look.equals("ages") ? 0.34 : 0.16));
         g.fill(area);
-        if (look.equals("gravity")) {
+        if (look.equals("stillness")) {
             Shape clip = g.getClip();
             g.clip(area);
             for (double[] s : stones) {
@@ -248,7 +248,7 @@ final class TowerArtSheets4 {
         BufferedImage img = TowerArtSheets2.ground(zoom);
         Graphics2D g = TowerArtSheets.pen(img);
         double px = 32 * zoom;
-        String[] looks = {"plain", "ward", "burden", "gravity", "umbra"};
+        String[] looks = {"plain", "ward", "ages", "stillness", "shadow"};
         String[] captions = {"Plain field: one patch for both stones", "Ward: a rune circle inside the outline", "Burden: a denser, heavier fill",
             "Gravity: darker toward each stone", "Umbra: the Sundial is darker inside the patch"};
         double[] xs = {2.0, 5.3, 8.6, 11.9, 15.2};
@@ -258,7 +258,7 @@ final class TowerArtSheets4 {
             double[][] stones = {{-0.55, 0}, {0.55, 0.3}};
             TowerArtSheets.cell(g, x * px, 3.6 * px, px, () -> {
                 patch(g, look, stones, 1.0);
-                if (look.equals("umbra")) {
+                if (look.equals("shadow")) {
                     AffineTransform save = g.getTransform();
                     Shape clip = g.getClip();
                     g.translate(stones[1][0], stones[1][1]);

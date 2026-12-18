@@ -66,14 +66,14 @@ final class StrategyBuilds {
                 new Strategy("wither", with(wither, "aerie.sharp_sting_2")));
     }
 
-    /** Hold (a deep, long drag for the towers around), Stop (a Daze and the Knell) and Shadow (the Sundial's hits). */
+    /** Hold (a deep, long drag for the towers around), Stop (Stillness's Daze and the Knell) and Shadow (its strikes). */
     private static List<Strategy> obelisk() {
         Set<String> field = Set.of("base.range", "obelisk.hum", "base.range.2");
         Set<String> hold = with(with(field, "obelisk.quick_toll"), "obelisk.deep_pull");
-        return List.of(new Strategy("hold", with(with(hold, "obelisk.burden"), "obelisk.deep_toll")),
-                new Strategy("stop", with(with(hold, "obelisk.gravity"), "obelisk.knell")),
+        return List.of(new Strategy("hold", with(with(hold, "obelisk.rune_of_ages"), "obelisk.deep_toll")),
+                new Strategy("stop", with(with(hold, "obelisk.rune_of_stillness"), "obelisk.knell")),
                 new Strategy("shadow", Set.of("base.range", "obelisk.hum", "base.range.2", "obelisk.sundial",
-                        "obelisk.umbra", "obelisk.deep_shadow", "obelisk.swift_shadow", "obelisk.knell")));
+                        "obelisk.rune_of_shadow", "obelisk.knell")));
     }
 
     private static Set<String> with(Set<String> nodes, String added) {

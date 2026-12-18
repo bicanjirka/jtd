@@ -64,9 +64,9 @@ public final class TowerLooks {
         Row obelisk = new Row(new Color(0x8f86b8), ramp(0x8f86b8, 0xa89fd2, 0xc6c0e1, 0xe2dad8));
         rows.put(TowerLook.OBELISK, obelisk);
         // A rune changes the stone's mark, never its colour.
-        rows.put(TowerLook.BURDEN, obelisk);
-        rows.put(TowerLook.GRAVITY, obelisk);
-        rows.put(TowerLook.UMBRA, obelisk);
+        rows.put(TowerLook.RUNE_OF_AGES, obelisk);
+        rows.put(TowerLook.RUNE_OF_STILLNESS, obelisk);
+        rows.put(TowerLook.RUNE_OF_SHADOW, obelisk);
         rows.put(TowerLook.BEACON, new Row(new Color(0xd8b866), ramp(0xd8b866, 0xecd48c, 0xf2e3b3, 0xf8ecc2)));
         rows.put(TowerLook.MORTAR, new Row(new Color(0xc39062), ramp(0xc39062, 0xe0b070, 0xebcba1, 0xf5e0b8)));
         List<Color> aerie = ramp(0x5cc4e2, 0x8fd0f2, 0xb5e0f6, 0xdaeae3);

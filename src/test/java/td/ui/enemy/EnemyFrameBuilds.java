@@ -9,6 +9,7 @@ import td.ui.render.EnemyOverlayDraw;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -31,7 +32,8 @@ final class EnemyFrameBuilds {
     static EnemyFrameBuilder builtAt(EnemyMob enemy, int gameTime, double seconds) {
         EnemyFrameBuilder builder = new EnemyFrameBuilder(gameTime, 0.0, Optional.empty(), Set.of(), seconds,
                 new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
-                new EnemyFrameBuilder.EggCovers(), BoardReadouts.ON);
+                new EnemyFrameBuilder.EggCovers(), BoardReadouts.ON,
+                Map.of());
         enemy.accept(builder);
         return builder;
     }

@@ -155,7 +155,7 @@ class EnemyStatTextTest {
     @Test
     void aCountASourceHoldsShowsItIsHeldWithNoTime() {
         DefinedEnemyMob mob = this.anEnemy();
-        mob.holdStacks(EffectKind.TOLL, 1, 3);
+        mob.holdStacks(EffectKind.TOLL, 1, 3, Effect.FADE_STEP_TICKS);
         mob.doTick(1);
 
         InfoSheet sheet = EnemyStatText.live(mob.inspect(), WORDING);

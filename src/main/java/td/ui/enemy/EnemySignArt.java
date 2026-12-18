@@ -7,12 +7,13 @@ import td.ui.paint.Symbols;
 import td.ui.render.BeltSign;
 import td.ui.render.EnemyBeltDraw;
 import td.ui.render.MarkerLook;
+import td.ui.render.RuneSignDraw;
 import td.ui.render.SilenceMarkDraw;
 
 import java.awt.Graphics2D;
 import java.util.List;
 
-/** Paints the signs of an enemy's statuses that are symbols: its belt and the Silence mark over its head. */
+/** Paints the signs of an enemy's statuses that are symbols: its belt, and the Silence mark and a rune's count over its head. */
 final class EnemySignArt {
 
     /** From one sign's centre to the next, in symbol heights. */
@@ -70,6 +71,13 @@ final class EnemySignArt {
 
     private static float strength(EnemyBeltDraw belt, BeltSign sign) {
         return belt.alpha() * (sign.dimmed() ? DIMMED_ALPHA : 1f) * (1f - sign.fade());
+    }
+
+    /** A rune's count over an enemy: a ring of its parts, those its Toll counted filled, raised to its least size. */
+    static void paintRuneSign(Graphics2D g2, RuneSignDraw rune) {
+        double zoom = Symbols.zoomOf(g2);
+        Symbols.runeCount(g2, MarkerLooks.color(MarkerLook.TOLL), rune.mark().parts(), rune.mark().filled(), rune.x(),
+                rune.y(), BeltDetail.onScreen(rune.size(), zoom), rune.alpha());
     }
 
     /** Silence's struck speech bubble, a symbol raised to its least size on screen. */

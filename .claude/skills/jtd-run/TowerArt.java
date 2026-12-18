@@ -203,9 +203,9 @@ final class TowerArt {
             case "white" -> TowerLook.WHITE;
             case "beacon" -> TowerLook.BEACON;
             case "obelisk" -> switch (s.look) {
-                case "burden" -> TowerLook.BURDEN;
-                case "gravity" -> TowerLook.GRAVITY;
-                case "umbra" -> TowerLook.UMBRA;
+                case "ages" -> TowerLook.RUNE_OF_AGES;
+                case "stillness" -> TowerLook.RUNE_OF_STILLNESS;
+                case "shadow" -> TowerLook.RUNE_OF_SHADOW;
                 default -> TowerLook.OBELISK;
             };
             default -> throw new IllegalArgumentException(id);

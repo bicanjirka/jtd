@@ -55,6 +55,14 @@ final class SignShapes {
             case SCORCHED -> splash();
             case SICKENED -> drop();
             case WITHERED -> leaf();
+            case AGES -> {
+                // rings within rings, as a tree's years
+                Area rings = new Area(disc(0, 0, 0.5));
+                rings.subtract(new Area(disc(0, 0, 0.36)));
+                rings.add(new Area(disc(0, 0, 0.22)));
+                rings.subtract(new Area(disc(0, 0, 0.1)));
+                yield rings;
+            }
             case DEAD_ZONE -> {
                 // a ring struck through: nothing here
                 Area ring = new Area(disc(0, 0, 0.48));

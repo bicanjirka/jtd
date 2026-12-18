@@ -72,10 +72,9 @@ final class UpgradeTreePlans {
             tier(row(node("tier.0", 0f), node("base.range", 1.8f), node("obelisk.hum", 3.3f))),
             tier(row(node("tier.1", 0f), node("obelisk.sundial", 1.3f), node("obelisk.hush", 3.3f), node("obelisk.quick_toll", 4.5f),
                     node("obelisk.deep_pull", 5.7f))),
-            tier(row(node("tier.2", 0f), node("obelisk.deep_shadow", 1.3f), cluster("The stone", 2.4f),
-                    node("base.range.2", 5.4f))),
-            tier(row(node("tier.3", 0f), node("obelisk.swift_shadow", 1.3f), cluster("Payoff", 2.6f))),
-            tier(row()));
+            tier(row(node("tier.2", 0f), cluster("Runestone", 1.8f))),
+            tier(row(node("tier.3", 0f), node("base.range.2", 1.3f))),
+            tier(row(node("tier.4", 0f), cluster("Payoff", 1.3f))));
 
     private static final UpgradeTreePlan BEACON = UpgradeTreePlan.of(
             tier(row(node("tier.0", 0f), node("beacon.afterglow", 3.5f))),

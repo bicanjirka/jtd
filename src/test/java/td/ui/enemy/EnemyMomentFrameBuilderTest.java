@@ -131,7 +131,8 @@ class EnemyMomentFrameBuilderTest {
     private boolean auraShownAtSomeMoment(DefinedEnemyMob caster) {
         EnemyFrameBuilder chosen = new EnemyFrameBuilder(0, 0.0, Optional.of(caster), Set.of(), 0.0,
                 new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
-                new EnemyFrameBuilder.EggCovers(), BoardReadouts.ON);
+                new EnemyFrameBuilder.EggCovers(), BoardReadouts.ON,
+                Map.of());
         caster.accept(chosen);
         boolean steady = chosen.buildOverlays().stream()
                 .anyMatch(draw -> draw instanceof EnemyRingDraw ring && ring.look() != MarkerLook.SELECTION);
@@ -230,7 +231,8 @@ class EnemyMomentFrameBuilderTest {
                         selected, t, 0.0, seconds);
                 for (DefinedEnemyMob drawn : List.of(caster, ally)) {
                     EnemyFrameBuilder frame = new EnemyFrameBuilder(t, 0.0, selected, Set.of(), seconds,
-                            new EnemyFrameBuilder.HeatSources(), breaths, new EnemyFrameBuilder.EggCovers(), BoardReadouts.ON);
+                            new EnemyFrameBuilder.HeatSources(), breaths, new EnemyFrameBuilder.EggCovers(), BoardReadouts.ON,
+                Map.of());
                     drawn.accept(frame);
                     frame.buildOverlays().forEach(draw -> record(strongest, draw, drawn == ally));
                 }

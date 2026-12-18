@@ -20,6 +20,7 @@ import td.stat.DisruptionField;
 import td.stat.TowerFreezes;
 import td.tower.ExperienceAwarder;
 import td.tower.TowerRoster;
+import td.tower.obelisk.StoneSky;
 import td.util.RandomSource;
 import td.util.Threads;
 import td.wave.Wave;
@@ -58,6 +59,7 @@ public class GameWorld {
     private final DisruptionField disruptions = new DisruptionField();
     private final TowerFreezes towerFreezes = new TowerFreezes();
     private final DaylightField daylight = new DaylightField();
+    private final StoneSky stoneSky = new StoneSky();
     private final EnemySelection enemySelection = new EnemySelection();
     private final EnemyObservation enemyObservation;
     private volatile LoadedLevel level = LoadedLevel.none();
@@ -150,6 +152,11 @@ public class GameWorld {
     /** Where an enemy gives its allies no aura. */
     public DaylightField daylight() {
         return this.daylight;
+    }
+
+    /** What every Obelisk shares: the one sun and what it gave today. */
+    public StoneSky stoneSky() {
+        return this.stoneSky;
     }
 
     /** The only source of randomness in the simulation; the same handle whatever wave draws from it. */

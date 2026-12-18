@@ -81,7 +81,7 @@ public final class TowerMarks {
         return switch (look) {
             case SNIPER, BURST, OBELISK, BEACON, MORTAR, AERIE, SCORCHER -> look;
             case STORMCALLER, HEXER -> TowerLook.BURST;
-            case BURDEN, GRAVITY, UMBRA -> TowerLook.OBELISK;
+            case RUNE_OF_STILLNESS, RUNE_OF_AGES, RUNE_OF_SHADOW -> TowerLook.OBELISK;
             case RUBY, SHADE, WHITE, BLOODSTONE -> TowerLook.AERIE;
             case SOULFIRE -> TowerLook.SCORCHER;
         };

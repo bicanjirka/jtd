@@ -1089,6 +1089,28 @@ class ActiveEffectsTest {
     }
 
     @Test
+    void whateverAddsToACountAfterwardsItKeepsItsSlowestFadeStepUntilItIsGone() {
+        int slow = 3 * Effect.FADE_STEP_TICKS;
+        ActiveEffects applied = new ActiveEffects();
+        ActiveEffects held = new ActiveEffects();
+        for (ActiveEffects effects : List.of(applied, held)) {
+            effects.apply(Effect.toll(2).withFadeTicks(slow));
+        }
+
+        applied.apply(Effect.toll(1));
+        held.hold(EffectKind.TOLL, 1, 3, Effect.FADE_STEP_TICKS);
+        held.tick();
+        tickTimes(applied, Effect.HOLD_TICKS + slow - 1);
+        tickTimes(held, Effect.HOLD_TICKS + slow - 2);
+
+        assertThat(List.of(applied, held)).allSatisfy(effects -> {
+            assertThat(effects.stacks(EffectKind.TOLL)).isEqualTo(3);
+            effects.tick();
+            assertThat(effects.stacks(EffectKind.TOLL)).isEqualTo(2);
+        });
+    }
+
+    @Test
     void whileHeldACountShowsNoTimeAndOnceFadingItShowsTheTimeToItsNextLoss() {
         ActiveEffects effects = new ActiveEffects();
         effects.hold(EffectKind.TOLL, 1, 2, Effect.FADE_STEP_TICKS);

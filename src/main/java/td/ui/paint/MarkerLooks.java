@@ -80,6 +80,7 @@ public final class MarkerLooks {
         colors.put(MarkerLook.DRAGGED, new Color(110, 120, 200));
         colors.put(MarkerLook.DEAD_ZONE, new Color(172, 172, 178));
         colors.put(MarkerLook.WITHERED, new Color(150, 120, 80));
+        colors.put(MarkerLook.AGES, new Color(196, 168, 112));
         colors.put(MarkerLook.CRACKED, new Color(210, 170, 120));
         colors.put(MarkerLook.SINGED, new Color(235, 120, 60));
         colors.put(MarkerLook.TARRED, new Color(70, 55, 45));

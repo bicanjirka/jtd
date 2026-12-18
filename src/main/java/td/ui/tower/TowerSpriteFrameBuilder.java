@@ -210,10 +210,10 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    /** While its shadow turns, the stone faces where the shadow falls. */
+    /** A stone with a shadow faces where the shadow falls. */
     public Void visitObeliskTower(Tower tower, ObeliskTower obelisk) {
         this.sprite(tower, TowerBodyLooks.kindLookOf(obelisk), ObeliskPoses.poseOf(obelisk, this.gameTime),
-                obelisk.isCastingShadow() ? obelisk.shadowRadians(this.turned(tower)) : 0.0);
+                obelisk.castsShadow() ? obelisk.shadowRadians(this.gameTime, this.interpolationAlpha) : 0.0);
         return null;
     }
 

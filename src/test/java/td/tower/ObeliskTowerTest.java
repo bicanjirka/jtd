@@ -4,20 +4,29 @@ import org.junit.jupiter.api.Test;
 import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.damage.Delivery;
+import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
+import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.fixtures.BoardFixtures;
+import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Vec2;
+import td.stat.EnemyStat;
+import td.stat.StatCurves;
+import td.stat.TowerFreeze;
 import td.term.TermText;
-import td.tower.obelisk.GravitySpec;
 import td.tower.obelisk.ObeliskMechanic;
 import td.tower.obelisk.ObeliskSpec;
 import td.tower.obelisk.ObeliskTower;
+import td.tower.obelisk.RuneStrike;
 import td.tower.obelisk.ShadowHit;
+import td.tower.obelisk.StoneLook;
+import td.tower.obelisk.StoneSky;
+import td.tower.obelisk.SunClock;
 import td.tower.obelisk.SundialSpec;
 import td.util.TickRate;
 import td.world.GameWorld;
@@ -34,10 +43,9 @@ class ObeliskTowerTest {
 
     private static final int SECOND = Math.round(TickRate.TICKS_PER_SECOND);
 
-    private static final int TURN = SECOND;
-    private static final int PERIOD = 3 * SECOND;
+    private static final int DAY = SunClock.DAY_TICKS;
     private static final float REACH_CELLS = 4f;
-    private static final SundialSpec SUNDIAL = SundialSpec.turning(PERIOD, TURN, REACH_CELLS, 20f);
+    private static final SundialSpec SUNDIAL = SundialSpec.turning(REACH_CELLS, 20f);
 
     private final GameWorld board = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 20, 20);
 
@@ -228,21 +236,21 @@ class ObeliskTowerTest {
     }
 
     @Test
-    void theDragStopsAtTheFieldsCapAndARaisedCapLetsItGoDeeper() {
-        ComposedTower<ObeliskTower> plain = TowerFixtures.buffed(this.obelisk(), this.board, TowerModifiers.dragPerToll(1f));
-        ComposedTower<ObeliskTower> raised = TowerFixtures.buffed(TowerFixtures.obeliskBringing(this.board, 12, 12,
-                () -> new SpecMechanic(spec -> spec.withDragCap(0.9f))), this.board, TowerModifiers.dragPerToll(1f));
-        FakeEnemyMob atPlain = FakeEnemyMob.at(plain.getX(), plain.getY());
-        FakeEnemyMob atRaised = FakeEnemyMob.at(raised.getX(), raised.getY());
-        atPlain.applyEffect(Effect.toll(ObeliskSpec.TOLL_CAP));
-        atRaised.applyEffect(Effect.toll(ObeliskSpec.TOLL_CAP));
-        this.spawn(atPlain, atRaised);
+    void theDragNeverPassesItsLimitAtAnyToll() {
+        ComposedTower<ObeliskTower> tower = TowerFixtures.buffed(this.obeliskThat(spec -> spec.withTollCap(
+                ObeliskSpec.deepestToll())), this.board, TowerModifiers.drag(1f).plus(TowerModifiers.dragPerToll(1f)));
+        List<FakeEnemyMob> enemies = IntStream.rangeClosed(0, ObeliskSpec.deepestToll()).mapToObj(stacks -> {
+            FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX(), tower.getY());
+            if (stacks > 0) {
+                enemy.applyEffect(Effect.toll(stacks));
+            }
+            return enemy;
+        }).toList();
+        this.spawn(enemies.toArray(EnemyMob[]::new));
 
-        plain.doTick(1);
-        raised.doTick(1);
+        tower.doTick(1);
 
-        assertThat(dragOn(atPlain)).isEqualTo(ObeliskSpec.DRAG_CAP);
-        assertThat(dragOn(atRaised)).isEqualTo(0.9f);
+        assertThat(enemies).allSatisfy(enemy -> assertThat(dragOn(enemy)).isEqualTo(ObeliskSpec.DRAG_CAP));
     }
 
     @Test
@@ -259,28 +267,7 @@ class ObeliskTowerTest {
     }
 
     @Test
-    void gravityDazesAnEnemyOnceAVisitABeatAfterItWalksIn() {
-        int beat = 20;
-        ComposedTower<ObeliskTower> tower = this.obeliskThat(spec -> spec.withGravity(new GravitySpec(beat, 5)));
-        FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX(), tower.getY());
-        this.spawn(enemy);
-
-        run(1, beat - 1, List.of(tower), enemy);
-        long early = applied(enemy, EffectKind.DAZED);
-        run(beat, 5 * beat, List.of(tower), enemy);
-        long oneVisit = applied(enemy, EffectKind.DAZED);
-        enemy.moveTo(tower.getX() + cells(3f), tower.getY());
-        tower.doTick(5 * beat + 1);
-        enemy.moveTo(tower.getX(), tower.getY());
-        run(5 * beat + 2, 7 * beat, List.of(tower), enemy);
-
-        assertThat(early).isZero();
-        assertThat(oneVisit).isEqualTo(1);
-        assertThat(applied(enemy, EffectKind.DAZED)).isEqualTo(2);
-    }
-
-    @Test
-    void theSundialTurnsOnceHittingEveryVisibleEnemyItPassesOnceWithAStackOfToll() {
+    void theShadowPassesEveryEnemyInItsReachOnceADayHiddenOnesTooWithAStackOfTollAndRevealsNobody() {
         ComposedTower<ObeliskTower> tower = this.obeliskWithSundial();
         List<FakeEnemyMob> around = IntStream.range(0, 4)
                 .mapToObj(i -> FakeEnemyMob.at(tower.getX() + cells(2.5f) * Math.cos(i * Math.PI / 2),
@@ -288,124 +275,265 @@ class ObeliskTowerTest {
                 .toList();
         FakeEnemyMob hidden = FakeEnemyMob.ghostAt(tower.getX() + cells(2f), tower.getY() + cells(1f));
         FakeEnemyMob far = FakeEnemyMob.at(tower.getX() + cells(REACH_CELLS + 2f), tower.getY());
-        List<EnemyMob> all = new ArrayList<>(around);
-        all.add(hidden);
+        List<FakeEnemyMob> struck = new ArrayList<>(around);
+        struck.add(hidden);
+        List<EnemyMob> all = new ArrayList<>(struck);
         all.add(far);
         this.spawn(all.toArray(EnemyMob[]::new));
 
-        run(1, PERIOD - 1, List.of(tower));
+        run(1, DAY, List.of(tower));
 
-        for (FakeEnemyMob enemy : around) {
+        assertThat(struck).allSatisfy(enemy -> {
             assertThat(hitsOf(enemy, Delivery.HIT)).hasSize(1);
             assertThat(enemy.effectStacks(EffectKind.TOLL)).isEqualTo(1);
-        }
-        assertThat(hidden.hits()).isEmpty();
+        });
+        assertThat(hidden.hasEffect(EffectKind.REVEALED)).isFalse();
         assertThat(far.hits()).isEmpty();
     }
 
     @Test
-    void theShadowTurnsAtOnceWhenAnEnemyComesInReachThenWaitsItsPeriod() {
-        ComposedTower<ObeliskTower> tower = this.obeliskWithSundial();
-        FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX() + cells(2.5f), tower.getY());
-        this.spawn();
-        run(1, 100, List.of(tower));
+    void theShadowCannotBeDodged() {
+        GameWorld everyRollSucceeds = WorldFixtures.newWorldOnStraightPath(() -> 0.0);
+        DefinedEnemyMob nimble = EnemyFixtures.liveMob(everyRollSucceeds,
+                EnemyFixtures.simpleDefinition("nimble").withAgility(1000f));
+        int health = nimble.getHealth();
+        ComposedTower<ObeliskTower> tower = TowerFixtures.obeliskBringing(everyRollSucceeds,
+                (int) (nimble.getX() / BoardFixtures.SCALE), (int) (nimble.getY() / BoardFixtures.SCALE) + 2,
+                () -> new SpecMechanic(spec -> spec.withSundial(SUNDIAL)));
+
+        for (int t = 1; t <= DAY; t++) {
+            tower.doTick(t);
+        }
+
+        assertThat(nimble.getHealth()).isLessThan(health);
+        assertThat(nimble.effectStacks(EffectKind.TOLL)).isEqualTo(1);
+    }
+
+    @Test
+    void twoStonesUnderOneSkyGiveAnEnemyOneTollADayAndBothDealTheirHit() {
+        ComposedTower<ObeliskTower> first = this.obeliskWithSundial();
+        ComposedTower<ObeliskTower> second = this.obeliskWithSundial();
+        FakeEnemyMob enemy = FakeEnemyMob.at(first.getX() + cells(2.5f), first.getY());
         this.spawn(enemy);
 
-        run(101, 100 + PERIOD - 1, List.of(tower));
-        boolean waiting = !tower.kind().isCastingShadow();
-        int firstTurn = hitsOf(enemy, Delivery.HIT).size();
-        run(100 + PERIOD, 101 + PERIOD + TURN, List.of(tower));
+        run(1, DAY, List.of(first, second));
+        int afterOneDay = enemy.tally(EffectKind.TOLL);
+        int hitsInOneDay = hitsOf(enemy, Delivery.HIT).size();
+        run(DAY + 1, 2 * DAY, List.of(first, second));
 
-        assertThat(firstTurn).isEqualTo(1);
-        assertThat(waiting).isTrue();
-        assertThat(hitsOf(enemy, Delivery.HIT)).hasSize(2);
+        assertThat(afterOneDay).isEqualTo(1);
+        assertThat(hitsInOneDay).isEqualTo(2);
+        assertThat(enemy.tally(EffectKind.TOLL)).isEqualTo(2);
+        assertThat(enemy.effectStacks(EffectKind.TOLL)).isEqualTo(2);
     }
 
     @Test
-    void aTurnOfTheShadowStartsAtTheSameHeadingThoughTheLastWaveEndedMidTurn() {
+    void theShadowsHeadingFollowsTheWavesTickAloneSoAFrozenOrQuickenedStoneStaysInStep() {
+        ComposedTower<ObeliskTower> quick = TowerFixtures.buffed(this.obeliskWithSundial(), this.board,
+                TowerModifiers.attackSpeed(1f));
+        ComposedTower<ObeliskTower> frozen = TowerFixtures.obeliskBringing(this.board, 12, 12,
+                () -> new SpecMechanic(spec -> spec.withSundial(SUNDIAL)));
+        FakeEnemyMob nearQuick = FakeEnemyMob.at(quick.getX() + cells(2.5f), quick.getY());
+        FakeEnemyMob nearFrozen = FakeEnemyMob.at(frozen.getX() + cells(2.5f), frozen.getY());
+        this.spawn(nearQuick, nearFrozen);
+        this.board.towerFreezes().freeze(frozen.origin(),
+                TowerFreeze.onPicked(frozen.getX(), frozen.getY(), 0, DAY / 2));
+        List<Integer> quickStruckOn = new ArrayList<>();
+        List<Integer> frozenStruckOn = new ArrayList<>();
+
+        for (int t = 1; t <= 2 * DAY; t++) {
+            int quickHits = nearQuick.hits().size();
+            int frozenHits = nearFrozen.hits().size();
+            for (ComposedTower<ObeliskTower> tower : List.of(quick, frozen)) {
+                tower.beginTick(t);
+                tower.doTick(t);
+            }
+            if (nearQuick.hits().size() > quickHits) {
+                quickStruckOn.add(t);
+            }
+            if (nearFrozen.hits().size() > frozenHits) {
+                frozenStruckOn.add(t);
+            }
+        }
+
+        assertThat(quickStruckOn).hasSize(2);
+        assertThat(quickStruckOn.getLast() - quickStruckOn.getFirst()).isEqualTo(DAY);
+        assertThat(quickStruckOn.getFirst()).isLessThan(DAY / 2);
+        assertThat(frozenStruckOn).containsExactly(quickStruckOn.getLast());
+        assertThat(frozen.kind().shadowRadians(2 * DAY, 0.5)).isEqualTo(quick.kind().shadowRadians(2 * DAY, 0.5));
+    }
+
+    @Test
+    void theSunsTollPastTheTollTheShadowBuildsIsCountedButAddsNoStack() {
         ComposedTower<ObeliskTower> tower = this.obeliskWithSundial();
-        this.spawn(FakeEnemyMob.at(tower.getX() + cells(2.5f), tower.getY()));
-        tower.doTick(1);
-        double first = tower.kind().shadowRadians(0);
-        run(2, TURN / 3, List.of(tower));
-        boolean cutMidTurn = tower.kind().isCastingShadow();
+        FakeEnemyMob full = FakeEnemyMob.at(tower.getX() + cells(2.5f), tower.getY());
+        full.applyEffect(Effect.toll(ObeliskSpec.TOLL_CAP));
+        int counted = full.tally(EffectKind.TOLL);
+        this.spawn(full);
 
-        tower.endWave();
-        tower.readyForWave();
-        tower.doTick(TURN);
+        run(1, DAY, List.of(tower));
 
-        assertThat(cutMidTurn).isTrue();
-        assertThat(tower.kind().isCastingShadow()).isTrue();
-        assertThat(tower.kind().shadowRadians(0)).isCloseTo(first, within(1e-9));
+        assertThat(full.effectStacks(EffectKind.TOLL)).isEqualTo(ObeliskSpec.TOLL_CAP);
+        assertThat(full.tally(EffectKind.TOLL)).isEqualTo(counted + 1);
     }
 
     @Test
-    void theShadowsHitOnAnEnemyInTheFieldIsMultipliedByItsInFieldFactor() {
-        ComposedTower<ObeliskTower> tower = this.obeliskThat(spec -> spec.withSundial(SUNDIAL.withInFieldFactor(3f)));
-        FakeEnemyMob inside = FakeEnemyMob.at(tower.getX() + cells(0.5f), tower.getY());
-        FakeEnemyMob outside = FakeEnemyMob.at(tower.getX() - cells(2.5f), tower.getY());
-        this.spawn(inside, outside);
+    void theTollAStoneHoldsFadesAtTheStonesStepOnceTheEnemyLeaves() {
+        int slow = 3 * Effect.FADE_STEP_TICKS;
+        ComposedTower<ObeliskTower> tower = this.obeliskThat(spec -> spec.withTollCap(ObeliskSpec.TOLL_CAP)
+                .withFadeTicks(slow));
+        FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX(), tower.getY());
+        this.spawn(enemy);
+        int pace = Math.round(tower.parts().published().stats().value(TowerStat.TOLL_PACE));
+        run(1, 2 * pace, List.of(tower), enemy);
+        int held = enemy.effectStacks(EffectKind.TOLL);
+        enemy.moveTo(tower.getX() + cells(3f), tower.getY());
 
-        run(1, TURN, List.of(tower));
+        run(2 * pace + 1, 2 * pace + slow - 1, List.of(tower), enemy);
+        int beforeAStep = enemy.effectStacks(EffectKind.TOLL);
+        run(2 * pace + slow, 2 * pace + slow, List.of(tower), enemy);
 
-        assertThat(hitsOf(inside, Delivery.HIT).getFirst().amount())
-                .isEqualTo(3 * hitsOf(outside, Delivery.HIT).getFirst().amount());
+        assertThat(held).isEqualTo(2);
+        assertThat(beforeAStep).isEqualTo(held);
+        assertThat(enemy.effectStacks(EffectKind.TOLL)).isEqualTo(held - 1);
     }
 
     @Test
-    void aSundialOfShadowDamageHitsPastShields() {
-        ComposedTower<ObeliskTower> tower = this.obeliskThat(spec -> spec.withSundial(SUNDIAL.asShadow()));
+    void theShadowsHitGoesPastShields() {
+        ComposedTower<ObeliskTower> tower = this.obeliskWithSundial();
         FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX() + cells(2.5f), tower.getY());
         this.spawn(enemy);
 
-        run(1, TURN, List.of(tower));
+        run(1, DAY, List.of(tower));
 
         assertThat(enemy.attackers()).filteredOn(attacker -> attacker.delivery() == Delivery.HIT)
                 .singleElement().satisfies(attacker -> assertThat(attacker.piercesShields()).isTrue());
     }
 
-    @Test
-    void theKnellRingsOnceASecondWhileAnEnemyAtFullTollIsInsideHittingEveryoneInside() {
-        ComposedTower<ObeliskTower> tower = this.obeliskThat(spec -> spec.withKnell(20f));
-        FakeEnemyMob full = FakeEnemyMob.at(tower.getX(), tower.getY());
-        full.applyEffect(Effect.toll(ObeliskSpec.TOLL_CAP));
-        FakeEnemyMob fresh = FakeEnemyMob.at(tower.getX(), tower.getY());
-        this.spawn(full, fresh);
+    /** Puts a stack of Toll on {@code enemy} after each tick of {@code towers}, from {@code from} to {@code to}: Toll from no stone. */
+    private static void tollEveryTick(int from, int to, List<ComposedTower<ObeliskTower>> towers, FakeEnemyMob enemy) {
+        for (int t = from; t <= to; t++) {
+            for (ComposedTower<ObeliskTower> tower : towers) {
+                tower.doTick(t);
+            }
+            enemy.applyEffect(Effect.toll(1));
+        }
+    }
 
-        run(1, 2 * SECOND, List.of(tower));
-
-        assertThat(hitsOf(fresh, Delivery.HIT)).hasSize(2);
-        assertThat(hitsOf(full, Delivery.HIT)).hasSize(2);
+    private ComposedTower<ObeliskTower> stoneBearing(int x, StoneLook rune, RuneStrike strike) {
+        return TowerFixtures.obeliskBringing(this.board, x, 5, () -> new SpecMechanic(spec -> spec.withRune(rune, strike)));
     }
 
     @Test
-    void theKnellStaysSilentWhileNobodyInsideHasFullToll() {
-        ComposedTower<ObeliskTower> tower = this.obeliskThat(spec -> spec.withKnell(20f));
-        FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX(), tower.getY());
-        enemy.applyEffect(Effect.toll(ObeliskSpec.TOLL_CAP - 1));
+    void theRuneStrikesOnEveryCountedTollOfItsStepFromAnySourceAlsoAtFullTollAndTakesNoTollAway() {
+        ComposedTower<ObeliskTower> stone = this.stoneBearing(5, StoneLook.STILLNESS, RuneStrike.dazing(3));
+        FakeEnemyMob full = FakeEnemyMob.at(stone.getX(), stone.getY());
+        full.applyEffect(Effect.toll(ObeliskSpec.deepestToll()));
+        this.spawn(full);
+
+        tollEveryTick(1, 2 * StoneSky.TOLLS_PER_STRIKE + 1, List.of(stone), full);
+
+        assertThat(applied(full, EffectKind.DAZED)).isEqualTo(2);
+        assertThat(full.effectStacks(EffectKind.TOLL)).isEqualTo(ObeliskSpec.deepestToll());
+    }
+
+    @Test
+    void twoStonesBearingOneRuneStrikeOnce() {
+        ComposedTower<ObeliskTower> first = this.stoneBearing(5, StoneLook.STILLNESS, RuneStrike.dazing(3));
+        ComposedTower<ObeliskTower> second = this.stoneBearing(6, StoneLook.STILLNESS, RuneStrike.dazing(3));
+        FakeEnemyMob enemy = FakeEnemyMob.at((first.getX() + second.getX()) / 2, first.getY());
         this.spawn(enemy);
 
-        run(1, 2 * SECOND, List.of(tower));
+        tollEveryTick(1, StoneSky.TOLLS_PER_STRIKE + 1, List.of(first, second), enemy);
 
+        assertThat(applied(enemy, EffectKind.DAZED)).isEqualTo(1);
+    }
+
+    @Test
+    void twoRunesThatReachTheEnemyBothStrikeAndOneThatDoesNotReachItDoesNot() {
+        ComposedTower<ObeliskTower> still = this.stoneBearing(5, StoneLook.STILLNESS, RuneStrike.dazing(3));
+        ComposedTower<ObeliskTower> ages = this.stoneBearing(6, StoneLook.AGES, RuneStrike.aging(3));
+        ComposedTower<ObeliskTower> far = this.stoneBearing(15, StoneLook.SHADOW, RuneStrike.shadowed(10f, 2, 3));
+        FakeEnemyMob enemy = FakeEnemyMob.at((still.getX() + ages.getX()) / 2, still.getY());
+        this.spawn(enemy);
+
+        tollEveryTick(1, StoneSky.TOLLS_PER_STRIKE + 1, List.of(still, ages, far), enemy);
+
+        assertThat(applied(enemy, EffectKind.DAZED)).isEqualTo(1);
+        assertThat(applied(enemy, EffectKind.AGES)).isEqualTo(1);
+        assertThat(applied(enemy, EffectKind.CRACKED)).isZero();
         assertThat(hitsOf(enemy, Delivery.HIT)).isEmpty();
+    }
+
+    @Test
+    void theKnellStrikesEveryoneInTheFieldAtNoonAndLeavesTheCountAsItWas() {
+        ComposedTower<ObeliskTower> stone = this.obeliskThat(spec -> spec.withRune(StoneLook.STILLNESS,
+                RuneStrike.dazing(3)).withKnell());
+        FakeEnemyMob first = FakeEnemyMob.at(stone.getX(), stone.getY());
+        FakeEnemyMob second = FakeEnemyMob.at(stone.getX() + cells(0.5f), stone.getY());
+        this.spawn(first, second);
+
+        run(1, DAY - 1, List.of(stone), first, second);
+        long beforeNoon = applied(first, EffectKind.DAZED);
+        run(DAY, DAY, List.of(stone), first, second);
+
+        assertThat(beforeNoon).isZero();
+        assertThat(List.of(first, second)).allSatisfy(enemy -> {
+            assertThat(applied(enemy, EffectKind.DAZED)).isEqualTo(1);
+            assertThat(enemy.tally(EffectKind.TOLL)).isZero();
+        });
+    }
+
+    @Test
+    void twoKnellingStonesBearingOneRuneStrikeAnEnemyInBothFieldsOnceAtNoon() {
+        UnaryOperator<ObeliskSpec> knelling = spec -> spec.withRune(StoneLook.STILLNESS, RuneStrike.dazing(3)).withKnell();
+        ComposedTower<ObeliskTower> first = TowerFixtures.obeliskBringing(this.board, 5, 5, () -> new SpecMechanic(knelling));
+        ComposedTower<ObeliskTower> second = TowerFixtures.obeliskBringing(this.board, 6, 5, () -> new SpecMechanic(knelling));
+        FakeEnemyMob enemy = FakeEnemyMob.at((first.getX() + second.getX()) / 2, first.getY());
+        this.spawn(enemy);
+
+        run(1, DAY, List.of(first, second), enemy);
+
+        assertThat(applied(enemy, EffectKind.DAZED)).isEqualTo(1);
+    }
+
+    @Test
+    void underAgesWhatIsPutOnTheEnemyLastsLongerByTheShareItsTenacityGives() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath(() -> 0.5);
+        DefinedEnemyMob mob = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("plain"));
+        ComposedTower<ObeliskTower> stone = TowerFixtures.obeliskBringing(world, (int) (mob.getX() / BoardFixtures.SCALE),
+                (int) (mob.getY() / BoardFixtures.SCALE), () -> new SpecMechanic(spec -> spec.withRune(StoneLook.AGES,
+                        RuneStrike.aging(DAY)).withKnell()));
+        for (int t = 1; t <= DAY; t++) {
+            stone.doTick(t);
+        }
+        int authored = 100;
+
+        mob.applyEffect(Effect.dazed(authored, DamageSink.none()));
+
+        float tenacity = EffectKind.AGES.rule().perStack().get(EnemyStat.TENACITY).flat();
+        assertThat(mob.hasEffect(EffectKind.AGES)).isTrue();
+        assertThat(mob.activeEffects()).filteredOn(effect -> effect.kind() == EffectKind.DAZED).singleElement()
+                .satisfies(daze -> assertThat(daze.remainingTicks())
+                        .isEqualTo(Math.round(authored * StatCurves.durationFactor(tenacity))));
     }
 
     @Test
     void aShadowHitIsRememberedWithItsPlace() {
         ComposedTower<ObeliskTower> tower = this.obeliskWithSundial();
         FakeEnemyMob east = FakeEnemyMob.at(tower.getX() + cells(2.5f), tower.getY());
-        FakeEnemyMob south = FakeEnemyMob.at(tower.getX(), tower.getY() + cells(2.5f));
-        this.spawn(east, south);
+        FakeEnemyMob northEast = FakeEnemyMob.at(tower.getX() + cells(2f), tower.getY() - cells(2f));
+        this.spawn(east, northEast);
 
-        run(1, TURN, List.of(tower));
+        run(1, DAY / 3, List.of(tower));
         List<ShadowHit> struck = tower.kind().shadowStrikes().recent();
         int lastStruck = struck.stream().mapToInt(ShadowHit::atTick).max().orElseThrow();
         this.spawn();
-        run(TURN + 1, lastStruck + MomentMemory.TICKS, List.of(tower));
+        run(DAY / 3 + 1, lastStruck + MomentMemory.TICKS, List.of(tower));
 
-        assertThat(struck).extracting(ShadowHit::at)
-                .containsExactlyInAnyOrder(new Vec2(east.getX(), east.getY()), new Vec2(south.getX(), south.getY()));
-        assertThat(struck).allSatisfy(hit -> assertThat(hit.atTick()).isBetween(1, TURN));
+        assertThat(struck).extracting(ShadowHit::at).containsExactlyInAnyOrder(new Vec2(east.getX(), east.getY()),
+                new Vec2(northEast.getX(), northEast.getY()));
+        assertThat(struck).allSatisfy(hit -> assertThat(hit.atTick()).isBetween(1, DAY / 3));
         assertThat(tower.kind().shadowStrikes().recent()).isEmpty();
     }
 

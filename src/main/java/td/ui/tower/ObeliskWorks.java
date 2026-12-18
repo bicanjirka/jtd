@@ -39,12 +39,12 @@ final class ObeliskWorks implements WorkDesign {
     /** Asleep, the rune is cut dark into the stone. */
     private static final Color RUNE_ASLEEP = BeingPainter.mix(RUNE, SLATE, 0.62);
     private static final Color RUNE_BOLD = Color.WHITE;
-    private static final Color UMBRA_CORE = new Color(0x1e2030);
-    private static final Color BURDEN_FIELD = new Color(0xa08a60);
-    private static final Color GRAVITY_FIELD = new Color(0x6a7ac0);
-    private static final Color UMBRA_FIELD = new Color(0x494366);
-    private static final Map<TowerLook, Color> INLAYS = Map.of(TowerLook.BURDEN, BURDEN_FIELD, TowerLook.GRAVITY,
-            GRAVITY_FIELD, TowerLook.UMBRA, UMBRA_FIELD);
+    private static final Color SHADOW_CORE = new Color(0x1e2030);
+    private static final Color AGES_FIELD = new Color(0xa08a60);
+    private static final Color STILLNESS_FIELD = new Color(0x6a7ac0);
+    private static final Color SHADOW_FIELD = new Color(0x494366);
+    private static final Map<TowerLook, Color> INLAYS = Map.of(TowerLook.RUNE_OF_AGES, AGES_FIELD, TowerLook.RUNE_OF_STILLNESS,
+            STILLNESS_FIELD, TowerLook.RUNE_OF_SHADOW, SHADOW_FIELD);
     private static final Color GLOW = new Color(0xb9a8ff);
     /** Held past a plain field's Toll the rune burns hotter: whiter, toward rose. */
     private static final Color GLOW_HOT = new Color(0xffc4ee);
@@ -81,7 +81,7 @@ final class ObeliskWorks implements WorkDesign {
     private static final double RING_DEPTH = 0.8;
     /** Asleep, the chips rest this far out on the footing. */
     private static final double RESTING = 0.22;
-    /** A Gravity stone's chips snap inward by this share of their ring once a beat, then drift out again. */
+    /** A Stillness stone's chips snap inward by this share of their ring once a beat, then drift out again. */
     private static final double SNAP = 0.45;
     private static final double SNAP_SECONDS = 1.2;
     private static final double SNAP_IN = 0.12;
@@ -103,7 +103,7 @@ final class ObeliskWorks implements WorkDesign {
     /** The Obelisk's and its runes' line in {@link TowerWorks}. */
     static Map<TowerLook, WorkDesign> designs() {
         ObeliskWorks works = new ObeliskWorks();
-        return Map.of(TowerLook.OBELISK, works, TowerLook.BURDEN, works, TowerLook.GRAVITY, works, TowerLook.UMBRA,
+        return Map.of(TowerLook.OBELISK, works, TowerLook.RUNE_OF_AGES, works, TowerLook.RUNE_OF_STILLNESS, works, TowerLook.RUNE_OF_SHADOW,
                 works);
     }
 
@@ -174,14 +174,14 @@ final class ObeliskWorks implements WorkDesign {
     }
 
     /**
-     * The chips afloat: turning round the shaft and bobbing, snapping inward on a Gravity stone's beat, lined up along a
+     * The chips afloat: turning round the shaft and bobbing, snapping inward on a Stillness stone's beat, lined up along a
      * turning shadow; a knell drops them and they rise again.
      */
     private static void floating(List<WorkMark> marks, WorkPose pose, Stone st, TowerSpriteDraw tower, float seconds) {
         TowerPose live = tower.pose();
         int count = chipsOf(pose);
         double ring = (pose.great() ? RING_GREAT : RING)
-                * (pose.look() == TowerLook.GRAVITY ? 1 - SNAP * snapped(seconds) : 1);
+                * (pose.look() == TowerLook.RUNE_OF_STILLNESS ? 1 - SNAP * snapped(seconds) : 1);
         double drop = KNELL_DROP * Math.sin(Math.PI * live.reload());
         boolean lined = live.beat() == SHADOW_BEAT;
         double heading = tower.headingRadians();
@@ -286,27 +286,18 @@ final class ObeliskWorks implements WorkDesign {
         double s = 0.82 * st.k();
         double mid = st.mid();
         TowerLook look = pose.look();
-        if (look == TowerLook.BURDEN) {
-            face.line(sketch, ink, w, -0.07 * s, mid + 0.12, 0.07 * s, mid + 0.12);
-            face.line(sketch, ink, w, -0.065 * s, mid + 0.04, 0, mid - 0.08, 0.065 * s, mid + 0.04);
-        } else if (look == TowerLook.GRAVITY) {
-            double[] spiral = new double[2 * 15];
-            for (int i = 0; i < 15; i++) {
-                double a = i * 0.62;
-                double out = (0.075 - 0.0045 * i) * s;
-                spiral[2 * i] = out * Math.cos(a);
-                spiral[2 * i + 1] = mid + 0.03 + out * 1.5 * Math.sin(a);
-            }
-            face.line(sketch, ink, w * 0.85, spiral);
-        } else if (look == TowerLook.UMBRA) {
-            double[] disc = new double[2 * 13];
-            for (int i = 0; i < 13; i++) {
-                double a = 2 * Math.PI * i / 12;
-                disc[2 * i] = 0.065 * s * Math.cos(a);
-                disc[2 * i + 1] = mid + 0.03 + 0.1 * s * Math.sin(a);
-            }
-            face.line(sketch, ink, w, disc);
-            face.line(sketch, UMBRA_CORE, STROKE * st.k() * 2.4, 0.012, mid + 0.05, 0.013, mid + 0.051);
+        if (look == TowerLook.RUNE_OF_AGES) {
+            face.line(sketch, ink, w, ring(0.075 * s, 0.11 * s, mid + 0.03));
+            face.line(sketch, ink, w * 0.85, ring(0.035 * s, 0.05 * s, mid + 0.03));
+        } else if (look == TowerLook.RUNE_OF_STILLNESS) {
+            face.line(sketch, ink, w, 0, mid + 0.14, 0, mid + 0.08);
+            face.line(sketch, ink, w, 0, mid - 0.02, 0, mid - 0.08);
+            face.line(sketch, ink, w, -0.075 * s, mid + 0.03, -0.035 * s, mid + 0.03);
+            face.line(sketch, ink, w, 0.035 * s, mid + 0.03, 0.075 * s, mid + 0.03);
+            face.line(sketch, ink, STROKE * st.k() * 1.6, 0, mid + 0.03, 0.001, mid + 0.031);
+        } else if (look == TowerLook.RUNE_OF_SHADOW) {
+            face.line(sketch, ink, w, ring(0.065 * s, 0.1 * s, mid + 0.03));
+            face.line(sketch, SHADOW_CORE, STROKE * st.k() * 2.4, 0.012, mid + 0.05, 0.013, mid + 0.051);
         } else {
             face.line(sketch, ink, w, 0, mid + 0.14, 0, mid - 0.1);
             face.line(sketch, ink, w, -0.06 * s, mid + 0.05, 0, mid + 0.12, 0.06 * s, mid + 0.05);
@@ -317,6 +308,17 @@ final class ObeliskWorks implements WorkDesign {
         if (pose.great()) {
             face.line(sketch, ink, w, -0.055 * s, mid - 0.25, 0, mid - 0.3, 0.055 * s, mid - 0.25);
         }
+    }
+
+    /** A closed ring on the face, {@code across} wide and {@code up} tall either side of its middle at {@code middle}. */
+    private static double[] ring(double across, double up, double middle) {
+        double[] ring = new double[2 * 13];
+        for (int i = 0; i < 13; i++) {
+            double a = 2 * Math.PI * i / 12;
+            ring[2 * i] = across * Math.cos(a);
+            ring[2 * i + 1] = middle + up * Math.sin(a);
+        }
+        return ring;
     }
 
     /** The broad face, to cut lines in: across it and up it, round its middle. */

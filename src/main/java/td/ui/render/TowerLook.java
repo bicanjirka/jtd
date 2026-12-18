@@ -10,12 +10,12 @@ public enum TowerLook {
     /** A Burst forked to Hex. */
     HEXER,
     OBELISK,
-    /** An Obelisk whose stone carries the rune of a bar over a chevron. */
-    BURDEN,
-    /** An Obelisk whose stone carries the rune of a spiral drawn inward. */
-    GRAVITY,
+    /** An Obelisk whose stone carries the rune of a still point held by four marks. */
+    RUNE_OF_STILLNESS,
+    /** An Obelisk whose stone carries the rune of rings within rings. */
+    RUNE_OF_AGES,
     /** An Obelisk whose stone carries the rune of an eclipsed disc. */
-    UMBRA,
+    RUNE_OF_SHADOW,
     BEACON,
     MORTAR,
     AERIE,

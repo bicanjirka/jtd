@@ -20,14 +20,14 @@ public enum ZoneLook implements ColorRole {
     JAMMING,
     /** An Obelisk's field, one per stone's rune. */
     FIELD,
-    FIELD_BURDEN,
-    FIELD_GRAVITY,
-    FIELD_UMBRA;
+    FIELD_AGES,
+    FIELD_STILLNESS,
+    FIELD_SHADOW;
 
     /** Whether a patch of it stays as long as a tower does: a tower's field, not a zone that runs out. */
     public boolean lasts() {
         return switch (this) {
-            case FIELD, FIELD_BURDEN, FIELD_GRAVITY, FIELD_UMBRA -> true;
+            case FIELD, FIELD_AGES, FIELD_STILLNESS, FIELD_SHADOW -> true;
             case BURNING, TAR, FROST, FALLOUT, FLARE, HEALING, HARDENING, RAIN, HASTE, WARD, PARCEL, BLINDING, JAMMING -> false;
         };
     }

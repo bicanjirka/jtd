@@ -15,6 +15,7 @@ import td.tower.sniper.SniperTower;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
+import td.ui.render.RuneMark;
 import td.ui.render.TowerGaugeDraw;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
@@ -53,7 +54,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         this.world = world;
         this.frame = new SharedEffectFrameBuilder(world.level().board().scale(), gameTime, interpolationAlpha,
                 animationSeconds);
-        this.obelisk = new ObeliskEffectFrameBuilder(this.frame);
+        this.obelisk = new ObeliskEffectFrameBuilder(this.frame, world.enemies());
         this.beacon = new BeaconEffectFrameBuilder(this.frame, world);
         this.scorcher = new ScorcherEffectFrameBuilder(this.frame, world, this.heat);
         this.aerie = new AerieEffectFrameBuilder(this.frame, world);
@@ -143,6 +144,11 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
             }
         }
         return this.heat;
+    }
+
+    /** How far each enemy a rune reaches has counted toward its next strike, known once every tower is added. */
+    public Map<EnemyMob, RuneMark> runeMarks() {
+        return this.obelisk.runeMarks();
     }
 
     /** Where a Doom's bite covers a shield's egg, known once every tower is added. */

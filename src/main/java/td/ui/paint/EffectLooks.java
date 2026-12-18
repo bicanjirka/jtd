@@ -123,7 +123,6 @@ public final class EffectLooks {
         colors.put(EffectLook.STONE, new Color(236, 214, 168));
         colors.put(EffectLook.CAST, new Color(200, 120, 255));
         colors.put(EffectLook.SUNDIAL, TowerLooks.color(TowerLook.OBELISK));
-        colors.put(EffectLook.SUNDIAL_UMBRA, new Color(0x6a58b0));
         colors.put(EffectLook.HEAVY, new Color(242, 210, 138));
         colors.put(EffectLook.NAPALM, new Color(255, 130, 30));
         colors.put(EffectLook.FROST, new Color(170, 225, 255));
@@ -208,7 +207,7 @@ public final class EffectLooks {
         colors.put(EffectLook.WARD_RUNE, Tones.toward(ZoneLooks.color(ZoneLook.WARD), Color.WHITE, 0.5f));
         colors.put(EffectLook.HEX_BOLT, Tones.toward(MarkerLooks.color(MarkerLook.DISRUPTION), Color.WHITE, 0.25f));
         colors.put(EffectLook.BLINDING_GLINT, Tones.toward(MarkerLooks.color(MarkerLook.DISRUPTION), Color.WHITE, 0.7f));
-        colors.put(EffectLook.GRAVITY_MOTE, Tones.toward(ZoneLooks.color(ZoneLook.FIELD_GRAVITY), Color.WHITE, 0.45f));
+        colors.put(EffectLook.STILLNESS_MOTE, Tones.toward(ZoneLooks.color(ZoneLook.FIELD_STILLNESS), Color.WHITE, 0.45f));
         colors.put(EffectLook.FIRE, new Color(0xe0521e));
         colors.put(EffectLook.DRAGON_FIRE, new Color(0xb8281a));
         colors.put(EffectLook.SOUL_FIRE, new Color(0x4a5ae0));
@@ -227,7 +226,6 @@ public final class EffectLooks {
         colors.put(EffectLook.SHARP_STONE, new Color(0xf0f0f4));
         colors.put(EffectLook.HARD_STONE, new Color(0x6a6e78));
         colors.put(EffectLook.SHADOW_STRIKE, new Color(0xd8ccff));
-        colors.put(EffectLook.SHADOW_STRIKE_DEEP, new Color(0xb79cff));
         colors.put(EffectLook.MISS_DUST, new Color(0xc8c2b4));
         colors.put(EffectLook.REFUND_COIN, new Color(0xf2c660));
         colors.put(EffectLook.CASING_BRASS, new Color(0xd8b05a));

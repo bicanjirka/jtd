@@ -210,11 +210,11 @@ final class MobEffects {
     }
 
     /** Holds its stack debuff {@code kind} through its next tick, unless its traits keep the kind out. */
-    void holdStacks(EffectKind kind, int ticksPerStack, int cap) {
+    void holdStacks(EffectKind kind, int ticksPerStack, int cap, int fadeTicks) {
         if (!this.admission.keepsOut(kind)) {
             // A holder's fade step is a length like any other: tenacity sets it on each tick it holds, never later.
             float tenacity = EffectAdmission.tenacityFactor(kind, this.stats);
-            this.live.hold(kind, ticksPerStack, cap, Math.round(Effect.FADE_STEP_TICKS * tenacity));
+            this.live.hold(kind, ticksPerStack, cap, Math.round(fadeTicks * tenacity));
         }
     }
 

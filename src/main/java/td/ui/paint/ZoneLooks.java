@@ -66,10 +66,10 @@ public final class ZoneLooks {
         rows.put(ZoneLook.JAMMING, new Row(Tones.toward(MarkerLooks.color(MarkerLook.DISRUPTION), new Color(0x5a7d9c), 0.65f),
                 QUIET_FILL_ALPHA));
         rows.put(ZoneLook.FIELD, new Row(TowerLooks.color(TowerLook.OBELISK), FIELD_FILL_ALPHA));
-        // A Burden field reads heavier than the others.
-        rows.put(ZoneLook.FIELD_BURDEN, new Row(new Color(0x7a6a52), 2 * FIELD_FILL_ALPHA));
-        rows.put(ZoneLook.FIELD_GRAVITY, new Row(new Color(0x4d6fb8), FIELD_FILL_ALPHA));
-        rows.put(ZoneLook.FIELD_UMBRA, new Row(new Color(0x5a4f8a), FIELD_FILL_ALPHA));
+        // An Ages field reads heavier than the others.
+        rows.put(ZoneLook.FIELD_AGES, new Row(new Color(0x7a6a52), 2 * FIELD_FILL_ALPHA));
+        rows.put(ZoneLook.FIELD_STILLNESS, new Row(new Color(0x4d6fb8), FIELD_FILL_ALPHA));
+        rows.put(ZoneLook.FIELD_SHADOW, new Row(new Color(0x5a4f8a), FIELD_FILL_ALPHA));
         return rows;
     }
 }

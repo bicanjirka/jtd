@@ -83,13 +83,13 @@ public final class TowerBodyLooks {
         }).orElse(TowerLook.AERIE);
     }
 
-    /** The stone the identity pick made it, which its rune shows. */
+    /** The stone its rune made it. */
     static TowerLook kindLookOf(ObeliskTower tower) {
         return switch (tower.stoneLook()) {
             case PLAIN -> TowerLook.OBELISK;
-            case BURDEN -> TowerLook.BURDEN;
-            case GRAVITY -> TowerLook.GRAVITY;
-            case UMBRA -> TowerLook.UMBRA;
+            case STILLNESS -> TowerLook.RUNE_OF_STILLNESS;
+            case AGES -> TowerLook.RUNE_OF_AGES;
+            case SHADOW -> TowerLook.RUNE_OF_SHADOW;
         };
     }
 

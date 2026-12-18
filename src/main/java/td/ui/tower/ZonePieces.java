@@ -286,11 +286,11 @@ final class ZonePieces {
                 Stamp.of(StandingMotif.SHARD, EffectLook.BLINDING_GLINT, 0.2f, new Moving(Motion.PULSE, 0.3f, 0.2f)),
                 0.72f, 3));
         rows.put(ZoneLook.FIELD, Row.none());
-        rows.put(ZoneLook.FIELD_BURDEN, Row.scattered(
+        rows.put(ZoneLook.FIELD_AGES, Row.scattered(
                 Stamp.of(StandingMotif.CHIP, EffectLook.STONE, 0.07f, Moving.still()), 0.6f, 3));
-        rows.put(ZoneLook.FIELD_GRAVITY, Row.scattered(
-                Stamp.of(StandingMotif.BEAD, EffectLook.GRAVITY_MOTE, 0.03f, new Moving(Motion.INWARD, 0.3f, 0.05f)), 1f, 6));
-        rows.put(ZoneLook.FIELD_UMBRA, Row.none());
+        rows.put(ZoneLook.FIELD_STILLNESS, Row.scattered(
+                Stamp.of(StandingMotif.BEAD, EffectLook.STILLNESS_MOTE, 0.03f, new Moving(Motion.INWARD, 0.3f, 0.05f)), 1f, 6));
+        rows.put(ZoneLook.FIELD_SHADOW, Row.none());
         return rows;
     }
 }

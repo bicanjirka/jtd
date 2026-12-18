@@ -6,5 +6,5 @@ package td.ui.render;
  */
 public sealed interface EnemyOverlayDraw extends BoardDraw permits EnemyRingDraw, EnemyPulseDraw, EnemyIceDraw,
         MissMarkDraw, EnemyBarsDraw, RankBadgeDraw, AffixPipsDraw, EnemyEggDraw, EnemyBurstDraw, EnemyEmissionDraw, EnemyTintDraw,
-        SilenceMarkDraw, EnemyBeltDraw, EnemyRimDraw, EnemyHoldDraw, EnemyHeatDraw, BossDraw {
+        SilenceMarkDraw, RuneSignDraw, EnemyBeltDraw, EnemyRimDraw, EnemyHoldDraw, EnemyHeatDraw, BossDraw {
 }

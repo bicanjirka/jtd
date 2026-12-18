@@ -18,6 +18,7 @@ import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
 import td.world.GameWorld;
 
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -55,7 +56,8 @@ class TowerEffectFrameBuilderTest {
                 ShellLook.NAPALM), 0f, context.enemies().getEnemies(), heat);
         EnemyFrameBuilder enemies = new EnemyFrameBuilder(0, 1.0, Optional.empty(), Set.of(), 0.0, heat,
                 EnemyFrameBuilder.AuraBreaths.none(),
-                new EnemyFrameBuilder.EggCovers(), BoardReadouts.ON);
+                new EnemyFrameBuilder.EggCovers(), BoardReadouts.ON,
+                Map.of());
         caught.accept(enemies);
         outside.accept(enemies);
 

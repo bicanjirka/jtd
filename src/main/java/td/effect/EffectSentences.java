@@ -23,6 +23,8 @@ final class EffectSentences {
                     + " a second; a second dose adds to what is left of the first; while it lasts its ")
                     .plus(EnemyStat.REGENERATION).plus(" can't rise above 0, so a ").plus(EffectKind.HEAL)
                     .plus(" restores nothing");
+            case AGES -> changes(TermNumbers.signed(perStack(kind, EnemyStat.TENACITY)), EnemyStat.TENACITY)
+                    .plus(": what is put on it while it lasts lasts longer, and its fuel comes in stronger");
             case WITHERED -> TermText.of("while it lasts its ").plus(EnemyStat.REGENERATION)
                     .plus(" can't rise above 0, so a ").plus(EffectKind.HEAL).plus(" restores nothing");
             case BURN -> pool().plus("; it adds a stack of ")
@@ -73,7 +75,7 @@ final class EffectSentences {
                             + " of its base, whatever raises it, and it comes back over its last "
                             + seconds(ActiveEffects.SLOW_FADE_TICKS));
             case UNRAVELED -> stacked(kind, EnemyStat.MAGIC_RESIST).plus(counted(kind));
-            case TOLL -> TermText.of("time spent in an Obelisk's field, a stack a second; each stack: ")
+            case TOLL -> TermText.of("time spent in an Obelisk's field, a stack at the field's pace, and a stack from its shadow; each stack: ")
                     .plus(changes(TermNumbers.signedPercent(perStack(kind, EnemyStat.PHYSICAL_DAMAGE_TAKEN)),
                             EnemyStat.PHYSICAL_DAMAGE_TAKEN, EnemyStat.MAGIC_DAMAGE_TAKEN))
                     .plus(counted(kind));

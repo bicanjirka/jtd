@@ -42,13 +42,13 @@ Gone: Burden, Gravity, Umbra, Deep Shadow, Swift Shadow, the 60% Drag limit. Who
 | Toll | the field builds a stack every `V-OB-TOLL-PACE`; Quick Toll takes `V-OB-QUICK-TOLL` off |
 | Sundial | turns all the time once bought. Every enemy its shadow passes within `V-OB-SHADOW-REACH`, **hidden ones too**, takes `V-OB-SHADOW-DAMAGE` Shadow damage and one Toll. It reveals nobody and **cannot be dodged**. A frozen stone's shadow hits nobody |
 | One sky | however many stones, an enemy takes at most one Toll from the sun and one from the moon in a day. Each stone's shadow still deals its damage |
-| Runestone | every `V-OB-RUNE-EVERY`th Toll an enemy takes (the enemy's tally from Z1; any source, any stone, also beyond full Toll) strikes the rune of every stone whose field or shadow reaches the enemy at that moment, **the same rune once**. A strike takes no Toll away. A sign over the enemy fills in that many parts |
+| Runestone | every `V-OB-RUNE-EVERY`th Toll an enemy takes (the enemy's tally from Z1; any source, any stone, also beyond full Toll) strikes the rune of every stone whose field or shadow reaches the enemy at that moment (the shadow reaches everywhere within `V-OB-SHADOW-REACH`, R25), **the same rune once**. A strike takes no Toll away. A sign over the enemy fills in that many parts |
 | Rune of Stillness | strike: Daze for `V-OB-STILL-DAZE` |
 | Rune of Ages | strike: for `V-OB-AGES-TIME` what is put on the enemy lasts `V-OB-AGES` longer, and fuel and poison come in that much stronger: one new timed effect that lowers Tenacity. **It is the only thing in the game that lowers Tenacity.** Besides, this stone's Drag stays `V-OB-AGES-LINGER` after an enemy leaves its field |
 | Rune of Shadow | strike: `V-OB-RUNE-SHADOW` Shadow damage, and `V-OB-RUNE-STACKS` Crack and as many Singe for `V-OB-RUNE-STACK-TIME` |
 | Drag | one limit for every build, `V-OB-DRAG-CAP` |
 | Deep Toll | Toll builds to `V-OB-DEEP-TOLL`. Past the Drag limit more stacks only weaken |
-| Knell | at every noon the rune strikes everyone in the field, outside the count; no damage of its own |
+| Knell | at every noon the rune strikes everyone in the field, outside the count, **the same rune once** however many knelling stones' fields hold the enemy (R25); no damage of its own |
 | Slow Fade | outside the field Toll loses a stack every `V-OB-FADE` instead of every second. The fade step is a constant in two paths today (`MobEffects.holdStacks`, `Effect.counting`): make it one |
 
 What stones share lives in one collaborator of the world, handed to each stone as `DaylightField` is to Beacons (R5):

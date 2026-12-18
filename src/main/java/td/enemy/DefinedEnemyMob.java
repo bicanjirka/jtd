@@ -379,9 +379,9 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     @Override
-    public void holdStacks(EffectKind kind, int ticksPerStack, int cap) {
+    public void holdStacks(EffectKind kind, int ticksPerStack, int cap, int fadeTicks) {
         if (!this.life.errand().isAway()) {
-            this.effects.holdStacks(kind, ticksPerStack, cap);
+            this.effects.holdStacks(kind, ticksPerStack, cap, fadeTicks);
         }
     }
 

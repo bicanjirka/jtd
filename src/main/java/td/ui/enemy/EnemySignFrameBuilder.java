@@ -3,6 +3,8 @@ package td.ui.enemy;
 import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
 import td.ui.render.EnemyBeltDraw;
+import td.ui.render.RuneMark;
+import td.ui.render.RuneSignDraw;
 import td.ui.render.SilenceMarkDraw;
 
 import java.util.ArrayList;
@@ -11,7 +13,7 @@ import java.util.Set;
 
 /**
  * Describes the signs of a live enemy's statuses that are symbols rather than art on its body: the belt before its
- * feet and the Silence mark over its head. Each returns {@code null} when there is nothing to draw.
+ * feet, and the Silence mark and a rune's count over its head. Each returns {@code null} when there is nothing to draw.
  */
 final class EnemySignFrameBuilder {
 
@@ -41,6 +43,22 @@ final class EnemySignFrameBuilder {
         return new SilenceMarkDraw(x, y - top - SILENCE_MARK_GAP - laidOut / 2f, BeltDetail.symbolHeightInCells(cell),
                 SignNews.swell(SignNews.landing(mob, EffectKind.SILENCED, gameTime)),
                 seen(visibility) * (1f - SignNews.ending(mob, EffectKind.SILENCED)));
+    }
+
+    /**
+     * Over the head, above Silence's mark when that shows: how far {@code mob}'s Toll has counted toward the next strike
+     * of a rune that reaches it, as {@code mark} says; {@code null} without one.
+     */
+    static RuneSignDraw rune(DefinedEnemyMob mob, RuneMark mark, Set<EffectKind> active, float x, float y, float above,
+            float visibility) {
+        if (mark == null) {
+            return null;
+        }
+        float cell = mob.cellSize();
+        float laidOut = BeltDetail.symbolHeight(cell, LAYOUT_ZOOM);
+        float top = above + EnemyBadgeFrameBuilder.rowHeight(cell) + SILENCE_MARK_GAP + laidOut / 2f
+                + (active.contains(EffectKind.SILENCED) ? laidOut + SILENCE_MARK_GAP : 0f);
+        return new RuneSignDraw(x, y - top, BeltDetail.symbolHeightInCells(cell), mark, seen(visibility));
     }
 
     /**

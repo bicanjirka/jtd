@@ -310,7 +310,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Silence | Control | Debuff | Its abilities don't fire and what it is casting breaks; abilities on death and auras still do. |
 | Anchor | Control | Debuff | Holds Move speed to at most 75% of its base, whatever raises it, and it comes back over its last 0.5 s. |
 | Unravel | Weakness | Debuff | Each stack: Magic resist -5, up to 20 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
-| Toll | Weakness | Debuff | Time spent in an Obelisk's field, a stack a second; each stack: Physical damage taken and Magic damage taken +4%, up to 10 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
+| Toll | Weakness | Debuff | Time spent in an Obelisk's field, a stack at the field's pace, and a stack from its shadow; each stack: Physical damage taken and Magic damage taken +4%, up to 10 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
 | Drag | Control | Debuff | Slows by as much as the field gives, deeper with every stack of Toll, and stretches what it casts as much; only the strongest slow counts, and speed comes back over its last 0.5 s. |
 | Wither | Weakness | Debuff | While it lasts its Regeneration can't rise above 0, so a Heal restores nothing. |
 | Dead Zone | Weakness | Debuff | Spirit -100, so Heal and Shield are worth nothing. |
@@ -319,6 +319,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Tar | Weakness | Debuff | Slows by 40%; only the strongest slow counts, and speed comes back over its last 0.5 s. |
 | Bleed | Affliction | Debuff | Physical damage for every cell it travels, ignoring Armor and Plating; standing still, it takes none. |
 | Soulfire | Affliction | Debuff | A pool of fuel that it deals in full, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in, its own beside Burn and Poison; it adds a stack of Scorch and Sicken every 0.5 s while it lasts, and every tower can see and aim at it. |
+| Ages | Weakness | Debuff | Tenacity -15: what is put on it while it lasts lasts longer, and its fuel comes in stronger. |
 | Sprint | Boon | Buff | Move speed +60%. |
 | Hasten | Boon | Buff | Move speed and Cast speed x2; Freeze and Daze still stop it. |
 | En Garde | Boon | Buff | Agility +100 for each stack until it dies. |
@@ -361,7 +362,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Oil | Buff | What the stream runs on; it lights on a full tank with an enemy it sees in its cone, streams until the tank is empty or no enemy it sees is left in range, and refills while it doesn't stream. |
 | Core | Buff | The middle of the cone's width, where its target always stands; it pours more. |
 | Dragon's Breath | Buff | A long stream that uses little oil from a tank that refills fast, at a weaker flame. |
-| Sundial | Buff | The stone's shadow, turning once around it every few seconds, past the field; every enemy it passes takes an aimed hit and a stack of Toll. |
+| Sundial | Buff | The stone's shadow, turning around it all the time, past the field; every enemy it passes, hidden ones too, takes a hit it cannot dodge, and one stack of Toll a turn from every stone together. |
 | Frailty | Buff | Each stack of Toll makes the enemy take more damage from every source. |
 | Shadow | Buff | Magic damage that goes past Shield and insulation; magic resist still holds. |
 | Heatstroke | Buff | Each second of the stream, an enemy whose Burn holds enough fuel is Dazed. |
@@ -447,9 +448,9 @@ resilience is below 100; at 100 nothing crits. Negative resilience makes crits h
 Each stack of Expose takes 25 agility and 25 resilience. Armor and magic resist never go below 0.
 
 An enemy with agility can dodge a hit aimed at it alone: the Sniper's shot and its Ricochet bounces, the Aerie's
-missiles and the Sundial's shadow.
+missiles.
 The chance is `agility / (agility + 100)` (25 dodges 20%, 100 dodges 50%),
 after the tower's accuracy, which cancels agility point for point. A dodged hit deals nothing, can't
 crit and sets off nothing a hit would. Area damage,
-damage over time, arcs and the Mortar's shells are never dodged, and neither is a
+damage over time, arcs, the Sundial's shadow and the Mortar's shells are never dodged, and neither is a
 guaranteed crit, so a Marked enemy can't dodge. A frozen or Dazed enemy can't dodge at all.

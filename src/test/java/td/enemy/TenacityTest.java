@@ -71,7 +71,7 @@ class TenacityTest {
     void aFieldsHoldLeavesTheFadeStepTenacitySetsWhileItHolds() {
         DefinedEnemyMob tough = mobWithTenacity(100f);
 
-        tough.holdStacks(EffectKind.TOLL, 1, 3);
+        tough.holdStacks(EffectKind.TOLL, 1, 3, Effect.FADE_STEP_TICKS);
         tough.doTick(1);
 
         assertThat(fadeStepOf(tough, EffectKind.TOLL)).isEqualTo(Effect.FADE_STEP_TICKS / 2);

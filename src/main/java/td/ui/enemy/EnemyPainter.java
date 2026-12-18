@@ -25,6 +25,7 @@ import td.ui.render.EnemyRingDraw;
 import td.ui.render.EnemyTintDraw;
 import td.ui.render.MissMarkDraw;
 import td.ui.render.RankBadgeDraw;
+import td.ui.render.RuneSignDraw;
 import td.ui.render.SilenceMarkDraw;
 
 import java.awt.Graphics2D;
@@ -71,6 +72,7 @@ public final class EnemyPainter {
             case EnemyEmissionDraw emission -> EnemyRisingArt.paintEmission(g2, emission, light);
             case EnemyTintDraw tint -> EnemyStateArt.paintTint(g2, tint);
             case SilenceMarkDraw silence -> EnemySignArt.paintSilenceMark(g2, silence);
+            case RuneSignDraw rune -> EnemySignArt.paintRuneSign(g2, rune);
             case EnemyBeltDraw belt -> EnemySignArt.paintBelt(g2, belt, scale, light);
             case EnemyRimDraw rim -> EnemyStateArt.paintRim(g2, rim, scale, light);
             case EnemyHoldDraw hold -> EnemyHoldArt.paint(g2, hold, scale, light);

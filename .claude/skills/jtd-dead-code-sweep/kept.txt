@@ -31,7 +31,6 @@ td/ui/hud/StatusIcon.readout
 td/ui/hud/DevFieldSlots.labels
 td/tower/mortar/MortarTower.shellProfiles
 td/tower/mortar/ShellKind.extraPoints
-td/tower/obelisk/SonarSweep.radiansPerTick
 td/tower/TowerUse.allUnused
 td/balance/PlayRecord$Result.won
 td/tower/ComposedTower.isDisrupted
