@@ -3,7 +3,6 @@ package td.tower.aerie;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
@@ -70,9 +69,17 @@ record BroodSpec(boolean rich, List<MissileKind> specials, Optional<MissileKind>
         return places.get((made - 1) % places.size());
     }
 
-    /** Which missiles may stay in the nest: Frost always, any other kind while a place holds it. */
-    public Predicate<MissileKind> owned() {
-        List<MissileKind> places = this.places();
-        return kind -> kind == MissileKind.FROST || places.contains(kind);
+    /** Whether a missile of {@code kind} may stay in the nest: Frost always, any other kind while a place holds it. */
+    public boolean owns(MissileKind kind) {
+        // Asked of every Aerie on every tick, so it reads the places off the specials rather than listing them.
+        if (kind == MissileKind.FROST) {
+            return true;
+        }
+        for (MissileKind special : this.specials) {
+            if (this.filling.orElse(special) == kind) {
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -81,6 +81,9 @@ public final class AerieTower implements TowerKind {
     /** The tick its last missile left, and the kind it was, for the nest the board draws. */
     private OptionalInt launchedAt = OptionalInt.empty();
     private Optional<MissileKind> launchedKind = Optional.empty();
+    // A frame asks the spec of every Aerie several times, and the tick asks it on every turn and landing; the sheet may
+    // ask it from the EDT, so it is one value replaced whole.
+    private volatile MadeSpec made;
 
     AerieTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
                EnemyRegistry enemies, ProjectileRoster projectiles, OwnedMechanics<AerieMechanic> mechanics) {
@@ -96,6 +99,7 @@ public final class AerieTower implements TowerKind {
         this.impact = new AerieImpact(arming, hits, this.ice, this.brood, this::spec);
         this.sheet = new AerieSheet(site, published, this.brood, this::spec,
                 () -> mechanics.nodeBringing(ReleaseMechanic.class::isInstance));
+        this.made = MadeSpec.of(site, mechanics.all(), published.stats().rangeReal());
     }
 
     /**
@@ -143,13 +147,20 @@ public final class AerieTower implements TowerKind {
         return TowerFactory.Type.AERIE.displayName();
     }
 
-    /** Whom it may hunt and what its freezes, nest and ice do, as its owned mechanics make them. */
+    /**
+     * Whom it may hunt and what its freezes, nest and ice do, as its owned mechanics make them; kept while the
+     * mechanics and the range it was made from stay as they were last read.
+     */
     private AerieSpec spec() {
-        AerieSpec spec = AerieSpec.from(this.site.viewpoint(this.published.stats().rangeReal()));
-        for (AerieMechanic mechanic : this.mechanics.all()) {
-            spec = mechanic.refineSpec(spec);
+        List<AerieMechanic> now = this.mechanics.all();
+        float range = this.published.stats().rangeReal();
+        MadeSpec last = this.made;
+        if (last.mechanics() == now && last.range() == range) {
+            return last.spec();
         }
-        return spec;
+        MadeSpec fresh = MadeSpec.of(this.site, now, range);
+        this.made = fresh;
+        return fresh.spec();
     }
 
     @Override
@@ -203,6 +214,19 @@ public final class AerieTower implements TowerKind {
             EnemyMob target = MissileAim.soonestOut(left).orElseThrow();
             left.remove(target);
             this.launch(this.brood.next(spec), target, this.brood.ringRadians() + 2 * Math.PI * i / missiles);
+        }
+    }
+
+    /** A spec, with the mechanics and the range in pixels it was made from. */
+    private record MadeSpec(List<AerieMechanic> mechanics, float range, AerieSpec spec) {
+
+        /** The spec of an Aerie at {@code site} holding {@code mechanics}, its range {@code range} pixels. */
+        static MadeSpec of(TowerSite site, List<AerieMechanic> mechanics, float range) {
+            AerieSpec spec = AerieSpec.from(site.viewpoint(range));
+            for (AerieMechanic mechanic : mechanics) {
+                spec = mechanic.refineSpec(spec);
+            }
+            return new MadeSpec(mechanics, range, spec);
         }
     }
 

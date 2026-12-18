@@ -18,6 +18,7 @@ import td.tower.proc.HitAdjustment;
 import td.tower.targeting.InRangeTargetQuery;
 import td.util.ThreadConfined;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -67,10 +68,16 @@ final class AerieIce {
         }
         if (spec.ice() == IceRider.ICE_WAKE) {
             float radius = this.wakeRadius();
+            // One in the wake of several freezes is chilled once a turn: the same chill again changes nothing, and
+            // each would work its stats out anew.
+            List<EnemyMob> chilled = new ArrayList<>();
             for (EnemyMob held : this.frozen.holding()) {
                 for (EnemyMob passing : InRangeTargetQuery.around(held, radius).matching(this.enemies)) {
-                    this.hits.apply(passing, sink -> Effect.chill(IceWakeMechanic.CHILL, IceWakeMechanic.CHILL_TICKS,
-                            sink));
+                    if (!chilled.contains(passing)) {
+                        chilled.add(passing);
+                        this.hits.apply(passing, sink -> Effect.chill(IceWakeMechanic.CHILL,
+                                IceWakeMechanic.CHILL_TICKS, sink));
+                    }
                 }
             }
         }

@@ -67,7 +67,7 @@ class BroodSpecTest {
         BroodSpec brood = BroodSpec.frostOnly().withSecond(MissileKind.SHADE)
                 .fillingEverySpecialPlace(MissileKind.MOONSTONE);
 
-        assertThat(brood.owned()).accepts(MissileKind.FROST, MissileKind.MOONSTONE)
-                .rejects(MissileKind.SHADE, MissileKind.RUBY);
+        assertThat(List.of(MissileKind.FROST, MissileKind.MOONSTONE)).allMatch(brood::owns);
+        assertThat(List.of(MissileKind.SHADE, MissileKind.RUBY)).noneMatch(brood::owns);
     }
 }

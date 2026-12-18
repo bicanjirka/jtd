@@ -42,7 +42,7 @@ final class AerieBrood {
 
     /** Lets go every missile of a kind {@code spec} no longer draws. */
     void keepOnly(AerieSpec spec) {
-        this.brood.nest.keepOnly(spec.brood().owned());
+        this.brood.nest.keepOnly(spec.brood()::owns);
     }
 
     /** Whether a Release is due; taking it starts the count toward the next at none. */
