@@ -98,7 +98,9 @@ public final class MobEventText {
             text.append(' ').append(step(type, step));
         }
         MobEvent.HitOutcome outcome = hit.outcome();
-        text.append(" resolved=").append(points(steps.result().amount()));
+        if (!steps.arrived().lethal()) {
+            text.append(" resolved=").append(points(steps.result().amount()));
+        }
         return text.append(" landed=").append(points(outcome.landed().amount())).append(" hp=")
                 .append(points(outcome.healthBefore())).append("->").append(points(outcome.healthAfter())).append('/')
                 .append(points(label.maxHealth())).toString();
@@ -123,7 +125,8 @@ public final class MobEventText {
     }
 
     private static String arrived(Damage damage) {
-        return damage.type().name().toLowerCase(Locale.ROOT) + " in=" + points(damage.amount());
+        String type = damage.type().name().toLowerCase(Locale.ROOT);
+        return damage.lethal() ? type + " lethal" : type + " in=" + points(damage.amount());
     }
 
     private static String change(MobEvent.EffectChanged changed) {

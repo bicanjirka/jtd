@@ -15,7 +15,7 @@ class DamageNumberPainterTest {
     private static final float LEAST = 10f;
 
     private static DamageNumberDraw number(NumberSize size) {
-        return new DamageNumberDraw(42, NumberTint.PHYSICAL, size, 0f, 0f, SHARE, LEAST, 1f);
+        return new DamageNumberDraw(42, false, NumberTint.PHYSICAL, size, 0f, 0f, SHARE, LEAST, 1f);
     }
 
     @Test

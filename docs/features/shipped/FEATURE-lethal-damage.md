@@ -1,5 +1,7 @@
 # Feature Request: Lethal damage
 
+**Status:** implemented (Dec 18 2026).
+
 ## Summary
 
 A hit that is meant to kill outright shows as an absurd figure today: about ten million points, on a Sniper execution

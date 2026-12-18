@@ -52,28 +52,18 @@ final class HitLanding {
 
     /**
      * @return what reached health, capped at what was left so overkill is not credited, what a shield absorbed, and the
-     * overkill
+     * overkill; a lethal hit takes every shield it meets and what was left above any floor, and has none
      */
     HitResult land(Damage damage, AttackProfile attacker, MobObserver observer) {
         int healthBefore = this.health.current();
-        Damage raw = HitResolution.raw(damage, attacker, this.stats, this.random);
-        boolean pierces = attacker.delivery() != Delivery.HIT || attacker.piercesShields();
-        boolean shielded = this.effects.has(EffectKind.SHIELD);
-        float shieldFull = shielded ? this.effects.shieldGauge().max() : 0f;
-        float worth = StatCurves.restoreFactor(this.stats.value(EnemyStat.SPIRIT));
-        int absorbed = pierces ? this.effects.absorbPiercing(raw.amount(), worth)
-                : this.effects.absorb(raw.type(), raw.amount(), worth);
-        if (absorbed > 0) {
-            this.moments.markPending(Moment.SHIELD_HIT);
-            this.moments.recordShieldHit(Math.min(1f, DamageUnits.inPoints(absorbed) / shieldFull));
-        }
-        if (shielded && !this.effects.has(EffectKind.SHIELD)) {
-            this.moments.markPending(Moment.SHIELD_BROKEN);
-        }
-        Damage mitigated = HitResolution.pastShields(new Damage(raw.amount() - absorbed, raw.type(), raw.critical()),
-                attacker, this.stats);
+        Damage raw = damage.lethal() ? damage : HitResolution.raw(damage, attacker, this.stats, this.random);
+        int absorbed = this.shieldsTake(raw, attacker);
+        Damage mitigated = damage.lethal() ? new Damage(healthBefore, raw.type(), raw.critical(), true)
+                : HitResolution.pastShields(new Damage(raw.amount() - absorbed, raw.type(), raw.critical()), attacker,
+                        this.stats);
         Damage landed = this.health.lose(mitigated);
-        HitResult result = new HitResult(landed, absorbed).withOverkill(mitigated.amount() - landed.amount());
+        int overkill = damage.lethal() ? 0 : mitigated.amount() - landed.amount();
+        HitResult result = new HitResult(landed, absorbed).withOverkill(overkill);
         observer.hit(damage, attacker, raw, this.stats, result, healthBefore, this.effects);
         this.tally.record(Damage.of(mitigated.type(), result.credited()));
         if (result.credited() > 0) {
@@ -83,5 +73,27 @@ final class HitLanding {
             this.moments.markPending(Moment.CRITICAL_HIT);
         }
         return result;
+    }
+
+    /** What the shields hold of {@code raw}, each worth what spirit makes it; all they can, of a lethal hit. */
+    private int shieldsTake(Damage raw, AttackProfile attacker) {
+        boolean pierces = attacker.delivery() != Delivery.HIT || attacker.piercesShields();
+        boolean shielded = this.effects.has(EffectKind.SHIELD);
+        float shieldFull = shielded ? this.effects.shieldGauge().max() : 0f;
+        float worth = StatCurves.restoreFactor(this.stats.value(EnemyStat.SPIRIT));
+        // A lethal hit meets the shields with more than all of them hold together, so every one it meets breaks.
+        int meeting = raw.lethal()
+                ? DamageUnits.ofPoints(this.effects.shieldGauge().remaining() * Math.max(1f, worth)) + 1
+                : raw.amount();
+        int absorbed = pierces ? this.effects.absorbPiercing(meeting, worth)
+                : this.effects.absorb(raw.type(), meeting, worth);
+        if (absorbed > 0) {
+            this.moments.markPending(Moment.SHIELD_HIT);
+            this.moments.recordShieldHit(Math.min(1f, DamageUnits.inPoints(absorbed) / shieldFull));
+        }
+        if (shielded && !this.effects.has(EffectKind.SHIELD)) {
+            this.moments.markPending(Moment.SHIELD_BROKEN);
+        }
+        return absorbed;
     }
 }

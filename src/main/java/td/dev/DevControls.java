@@ -4,6 +4,7 @@ import td.cell.CellHighlight;
 import td.damage.AttackOrigin;
 import td.damage.AttackProfile;
 import td.damage.Damage;
+import td.damage.DamageType;
 import td.economy.EconomyDelta;
 import td.effect.DamageSink;
 import td.effect.EffectCategory;
@@ -177,7 +178,7 @@ public final class DevControls {
         this.pending.add(() -> this.world.enemyObservation().during("dev:kill-all", () -> {
             for (EnemyMob mob : this.world.enemies().getEnemies()) {
                 if (!mob.isDead()) {
-                    mob.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+                    mob.doDamage(Damage.lethal(DamageType.PHYSICAL));
                 }
             }
         }));
@@ -261,7 +262,7 @@ public final class DevControls {
     /** Through the normal hit, so bounty and XP are paid. */
     public String killSelectedEnemy() {
         return this.onSelectedEnemy("Killed it",
-                this.as("dev:kill", mob -> mob.doDamage(Damage.physical(Integer.MAX_VALUE / 2))));
+                this.as("dev:kill", mob -> mob.doDamage(Damage.lethal(DamageType.PHYSICAL))));
     }
 
     public String healSelectedEnemy() {

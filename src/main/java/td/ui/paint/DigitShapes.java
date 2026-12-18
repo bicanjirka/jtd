@@ -7,7 +7,8 @@ import java.awt.geom.Path2D;
 
 /**
  * The game's own digits as plain strokes, the way a child writes them: a skeleton per digit that a pen of the digit's
- * weight draws. Every digit takes the same box, so a number of them stands still while it counts.
+ * weight draws. Every digit takes the same box, so a number of them stands still while it counts. The few capitals the
+ * board writes beside them take the same box and the same pen.
  */
 final class DigitShapes {
 
@@ -30,6 +31,53 @@ final class DigitShapes {
         nine()};
 
     private DigitShapes() {
+    }
+
+    /**
+     * Capital {@code letter}'s skeleton, in a digit's box.
+     *
+     * @throws IllegalArgumentException for a letter the board never writes
+     */
+    static Shape letter(char letter) {
+        Path2D.Double path = new Path2D.Double();
+        switch (letter) {
+            case 'A' -> {
+                path.moveTo(x(0), y(1));
+                path.lineTo(x(0.5), y(0));
+                path.lineTo(x(1), y(1));
+                path.moveTo(x(0.22), y(0.62));
+                path.lineTo(x(0.78), y(0.62));
+            }
+            case 'E' -> {
+                path.moveTo(x(1), y(0));
+                path.lineTo(x(0), y(0));
+                path.lineTo(x(0), y(1));
+                path.lineTo(x(1), y(1));
+                path.moveTo(x(0), y(0.5));
+                path.lineTo(x(0.8), y(0.5));
+            }
+            case 'H' -> {
+                path.moveTo(x(0), y(0));
+                path.lineTo(x(0), y(1));
+                path.moveTo(x(1), y(0));
+                path.lineTo(x(1), y(1));
+                path.moveTo(x(0), y(0.5));
+                path.lineTo(x(1), y(0.5));
+            }
+            case 'L' -> {
+                path.moveTo(x(0), y(0));
+                path.lineTo(x(0), y(1));
+                path.lineTo(x(1), y(1));
+            }
+            case 'T' -> {
+                path.moveTo(x(-0.04), y(0));
+                path.lineTo(x(1.04), y(0));
+                path.moveTo(x(0.5), y(0));
+                path.lineTo(x(0.5), y(1));
+            }
+            default -> throw new IllegalArgumentException("No shape for " + letter);
+        }
+        return path;
     }
 
     /** Digit {@code digit}'s skeleton, one high and {@link #DIGIT_WIDTH} wide once drawn, centred on the origin. */

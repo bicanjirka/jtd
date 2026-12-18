@@ -35,9 +35,16 @@ public final class DamageNumberPainter {
             case SHIELD -> SHIELD;
         };
         boolean heavy = number.size() == NumberSize.LARGE;
-        int count = DamageNumberDraw.digits(number.value());
+        int count = DamageNumberDraw.characters(number.value(), number.lethal());
         float advance = DamageNumberDraw.ADVANCE * height;
         float left = number.x() - count * advance / 2;
+        if (number.lethal()) {
+            for (int i = 0; i < count; i++) {
+                Symbols.letter(g2, DamageNumberDraw.LETHAL.charAt(i), color, heavy, left + (i + 0.5f) * advance,
+                        number.y(), height, number.alpha());
+            }
+            return;
+        }
         int rest = Math.abs(number.value());
         for (int i = count - 1; i >= 0; i--) {
             Symbols.digit(g2, rest % 10, color, heavy, left + (i + 0.5f) * advance, number.y(), height,

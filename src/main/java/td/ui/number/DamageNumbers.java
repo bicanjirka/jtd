@@ -168,7 +168,7 @@ public final class DamageNumbers {
             Counter counter = all.next();
             if (counter.mob.isDead() || this.last - counter.lastLanded > gap) {
                 if (counter.shown) {
-                    this.rising.add(new RisingNumber(counter.value(), counter.tint(), NumberSize.REGULAR, counter.x,
+                    this.rising.add(new RisingNumber(counter.value(), false, counter.tint(), NumberSize.REGULAR, counter.x,
                             counter.y, counter.alpha, life, counter.mob.id(),
                             NumberAdmission.regionOf(counter.x, counter.y, cellSize,
                                     knobs.value(DamageNumberKnob.REGION_CELLS))));
@@ -257,34 +257,39 @@ public final class DamageNumbers {
             float alpha = Math.max(1f - body.cloakProgress(), EnemyBodyDraw.HIDDEN_SIGN_ALPHA);
             DamageFigures.Shown shown = DamageFigures.of(result.worth(), result.absorbed());
             OptionalInt worth = shown.worth();
-            if (worth.isPresent()) {
+            boolean lethal = hit.killed() && result.lethal();
+            NumberTint tint = result.landed().type() == DamageType.MAGIC ? NumberTint.MAGIC : NumberTint.PHYSICAL;
+            if (lethal) {
+                takenCount = this.born(0, true, tint, NumberSize.LARGE, body.x(), top, regular, alpha, life, one,
+                        takenCount);
+            } else if (worth.isPresent()) {
                 NumberSize size = result.critical() ? NumberSize.LARGE : NumberSize.REGULAR;
-                NumberTint tint = result.landed().type() == DamageType.MAGIC ? NumberTint.MAGIC : NumberTint.PHYSICAL;
-                takenCount = this.born(worth.getAsInt(), tint, size, body.x(), top, regular, alpha, life, one,
+                takenCount = this.born(worth.getAsInt(), false, tint, size, body.x(), top, regular, alpha, life, one,
                         takenCount);
             }
             OptionalInt shield = shown.shield();
             if (shield.isPresent()) {
-                boolean counted = worth.isEmpty();
+                boolean counted = !lethal && worth.isEmpty();
                 if (!counted && this.air.onBoard() >= MOST_ON_SCREEN) {
                     continue;
                 }
                 if (!counted) {
                     this.air.rising(one.enemy(), one.region());
                 }
-                takenCount = this.born(shield.getAsInt(), NumberTint.SHIELD, NumberSize.SMALL, body.x(), top, regular,
-                        alpha, life, one, takenCount);
+                takenCount = this.born(shield.getAsInt(), false, NumberTint.SHIELD, NumberSize.SMALL, body.x(), top,
+                        regular, alpha, life, one, takenCount);
             }
         }
     }
 
-    private int born(int value, NumberTint tint, NumberSize size, float x, float top, float regular, float alpha,
-            float life, Asking one, int takenCount) {
+    private int born(int value, boolean lethal, NumberTint tint, NumberSize size, float x, float top, float regular,
+            float alpha, float life, Asking one, int takenCount) {
         float height = regular * size.scale();
-        float width = DamageNumberDraw.width(value, height);
+        float width = DamageNumberDraw.width(value, lethal, height);
         float y = top - height / 2;
         float placed = NumberSlots.clearOf(x, y, width, height, this.taken, takenCount);
-        this.rising.add(new RisingNumber(value, tint, size, placed, y, alpha, life, one.enemy(), one.region()));
+        this.rising.add(new RisingNumber(value, lethal, tint, size, placed, y, alpha, life, one.enemy(),
+                one.region()));
         return this.take(takenCount, placed, y, width, height);
     }
 
@@ -293,7 +298,7 @@ public final class DamageNumbers {
         int count = 0;
         for (RisingNumber number : this.rising) {
             float height = regular * number.size.scale();
-            count = this.take(count, number.x, number.yAt(cellSize), DamageNumberDraw.width(number.value, height),
+            count = this.take(count, number.x, number.yAt(cellSize), DamageNumberDraw.width(number.value, number.lethal, height),
                     height);
         }
         return count;
@@ -319,14 +324,14 @@ public final class DamageNumbers {
         for (RisingNumber number : this.rising) {
             float share = number.age / number.life;
             float fade = share < FADE_FROM ? 1f : 1f - (share - FADE_FROM) / (1f - FADE_FROM);
-            draws.add(new DamageNumberDraw(number.value, number.tint, number.size, number.x, number.yAt(cellSize),
+            draws.add(new DamageNumberDraw(number.value, number.lethal, number.tint, number.size, number.x, number.yAt(cellSize),
                     heightCells, least, number.alpha * fade));
         }
         float regular = heightCells * cellSize;
         for (Counter counter : this.counters.values()) {
             if (counter.shown) {
                 counter.place(EnemyFrameBuilder.bodyOf(counter.mob, interpolationAlpha), cellSize, regular, elapsed);
-                draws.add(new DamageNumberDraw(counter.value(), counter.tint(), NumberSize.REGULAR, counter.x,
+                draws.add(new DamageNumberDraw(counter.value(), false, counter.tint(), NumberSize.REGULAR, counter.x,
                         counter.y, heightCells, least, counter.alpha));
             }
         }
@@ -338,6 +343,7 @@ public final class DamageNumbers {
     private static final class RisingNumber {
 
         private final int value;
+        private final boolean lethal;
         private final NumberTint tint;
         private final NumberSize size;
         private final float x;
@@ -348,9 +354,10 @@ public final class DamageNumbers {
         private final int region;
         private float age;
 
-        RisingNumber(int value, NumberTint tint, NumberSize size, float x, float y, float alpha, float life,
-                long enemy, int region) {
+        RisingNumber(int value, boolean lethal, NumberTint tint, NumberSize size, float x, float y, float alpha,
+                float life, long enemy, int region) {
             this.value = value;
+            this.lethal = lethal;
             this.tint = tint;
             this.size = size;
             this.x = x;
@@ -412,7 +419,7 @@ public final class DamageNumbers {
                 float step = (float) (elapsed / SIDE_SECONDS);
                 this.side = wanted > this.side ? Math.min(wanted, this.side + step) : Math.max(wanted, this.side - step);
             }
-            float width = DamageNumberDraw.width(this.value(), height);
+            float width = DamageNumberDraw.width(this.value(), false, height);
             float underX = body.x();
             float underY = body.y() + body.scale() * extent.beneath() + COUNTER_BELOW_CELLS * cellSize + height / 2;
             float rightX = body.x() + body.scale() * extent.reach() + COUNTER_GAP_CELLS * cellSize + width / 2;

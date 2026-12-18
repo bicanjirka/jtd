@@ -44,4 +44,9 @@ public record HitResult(Damage landed, int absorbed, boolean dodged, int overkil
     public boolean critical() {
         return this.landed.critical();
     }
+
+    /** Whether it was a lethal hit, which took what was left whatever that was. */
+    public boolean lethal() {
+        return this.landed.lethal();
+    }
 }

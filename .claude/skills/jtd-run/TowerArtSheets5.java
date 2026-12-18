@@ -83,7 +83,8 @@ final class TowerArtSheets5 {
 
     /**
      * The damage numbers' digits as the game paints them: every digit and a few samples in each tint, regular, a crit's
-     * and a shield's, at 1x, 2x and 3.5x, over the darkest and the lightest level floor.
+     * and a shield's, with a crit row's lethal word after it, at 1x, 2x and 3.5x, over the darkest and the lightest
+     * level floor.
      */
     static void numbers() throws Exception {
         int cell = 32;
@@ -103,7 +104,7 @@ final class TowerArtSheets5 {
         };
         int[] values = {1234567890, 7, 48, 130, 2400};
         double[] zooms = {1, 2, 3.5};
-        int panelW = 190;
+        int panelW = 250;
         int panelH = 18 * rows.length + 6;
         td.ui.paint.KeptPictures pictures = new td.ui.paint.KeptPictures();
         List<BufferedImage> panels = new ArrayList<>();
@@ -122,11 +123,17 @@ final class TowerArtSheets5 {
                     float x = 6;
                     float y = 12 + r * 18;
                     for (int value : values) {
-                        float width = td.ui.render.DamageNumberDraw.width(value, height);
-                        td.ui.render.DamageNumberDraw draw = new td.ui.render.DamageNumberDraw(value, tint, size,
+                        float width = td.ui.render.DamageNumberDraw.width(value, false, height);
+                        td.ui.render.DamageNumberDraw draw = new td.ui.render.DamageNumberDraw(value, false, tint, size,
                                 x + width / 2, y, share, least, 1f);
                         pictures.paint(() -> td.ui.number.DamageNumberPainter.paint(g, draw, cell));
                         x += width + 8;
+                    }
+                    if (size == td.ui.render.NumberSize.LARGE) {
+                        float width = td.ui.render.DamageNumberDraw.width(0, true, height);
+                        td.ui.render.DamageNumberDraw word = new td.ui.render.DamageNumberDraw(0, true, tint, size,
+                                x + width / 2, y, share, least, 1f);
+                        pictures.paint(() -> td.ui.number.DamageNumberPainter.paint(g, word, cell));
                     }
                 }
                 g.dispose();

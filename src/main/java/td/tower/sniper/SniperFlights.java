@@ -2,6 +2,7 @@ package td.tower.sniper;
 
 import td.damage.AttackProfile;
 import td.damage.Damage;
+import td.damage.DamageType;
 import td.effect.Effect;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
@@ -31,8 +32,6 @@ import java.util.Optional;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class SniperFlights {
 
-    /** More damage than any enemy has health, so that no reduction leaves an executed enemy alive. */
-    private static final int EXECUTION_DAMAGE = 1_000_000_000;
     /** How far a bullet flies in a tick, in cells: fast, yet its travel is seen. */
     private static final float BULLET_CELLS_PER_TICK = 2f;
     private static final int MIN_FLIGHT_TICKS = 2;
@@ -172,8 +171,8 @@ final class SniperFlights {
 
         @Override
         public boolean execute(EnemyMob target) {
-            AttackProfile finisher = AttackProfile.none().pastArmorAndPlating().asPeriodic();
-            SniperFlights.this.hits.deal(target, Damage.physical(EXECUTION_DAMAGE), finisher);
+            AttackProfile finisher = AttackProfile.none().asPeriodic();
+            SniperFlights.this.hits.deal(target, Damage.lethal(DamageType.PHYSICAL), finisher);
             if (target.isDead()) {
                 SniperFlights.this.inFlight.lastExecution = Optional.of(new Execution(target.position(),
                         SniperFlights.this.clock.now(), target));

@@ -77,7 +77,8 @@ public final class Symbols {
         ARROW,
         COIN,
         SIGN,
-        DIGIT
+        DIGIT,
+        LETTER
     }
 
     /** {@code role} is the sign's look, or the colour's RGB where a symbol takes its colour from its caller. */
@@ -266,12 +267,18 @@ public final class Symbols {
     public static void digit(Graphics2D g2, int digit, Color color, boolean heavy, float x, float y, float h,
             float alpha) {
         paintKept(g2, new Look(Kind.DIGIT, color.getRGB(), digit * 2 + (heavy ? 1 : 0), steps(h)), x, y, h, alpha,
-                u -> drawDigit(u, digit, color, heavy));
+                u -> drawStrokes(u, DigitShapes.skeleton(digit), color, heavy));
     }
 
-    private static void drawDigit(Graphics2D u, int digit, Color color, boolean heavy) {
+    /** One of the game's own capitals, drawn as its digits are: {@link #digit} says how. */
+    public static void letter(Graphics2D g2, char letter, Color color, boolean heavy, float x, float y, float h,
+            float alpha) {
+        paintKept(g2, new Look(Kind.LETTER, color.getRGB(), letter * 2 + (heavy ? 1 : 0), steps(h)), x, y, h, alpha,
+                u -> drawStrokes(u, DigitShapes.letter(letter), color, heavy));
+    }
+
+    private static void drawStrokes(Graphics2D u, Shape skeleton, Color color, boolean heavy) {
         float weight = heavy ? DigitShapes.HEAVY_WEIGHT : DigitShapes.WEIGHT;
-        Shape skeleton = DigitShapes.skeleton(digit);
         u.setColor(EDGE);
         u.fill(new BasicStroke(weight + 2 * DIGIT_EDGE, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
                 .createStrokedShape(skeleton));

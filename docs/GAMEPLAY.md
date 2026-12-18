@@ -423,6 +423,8 @@ after shields, armor and resist, in whole points, overkill included. A hit that 
 a tower cannot scratch its target; a hit a shield soaked whole shows only the shield's own number, smaller and in
 the shield's colour. Damage over time (a burn, a poison, a field) is not a number per tick but one counter beside the
 enemy, clear of its lane, that adds up while it keeps burning and stays a moment after. A crit's number is larger.
+A hit that kills outright, whatever health is left (the Sniper's execution, a dev panel kill), shows the word `LETHAL`
+in its type's tint, as large as a crit's.
 
 The header's damage numbers button and `n` switch them between Off, Auto and All. All shows every hit up to a fixed
 ceiling on screen. Auto starts as All and shows fewer as the board fills, crits and kills first, the largest hits

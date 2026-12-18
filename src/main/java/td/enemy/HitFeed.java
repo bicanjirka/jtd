@@ -30,7 +30,8 @@ public final class HitFeed {
         if (!this.watched) {
             return;
         }
-        if (delivery == Delivery.HIT) {
+        // A lethal hit is shown as itself, never summed into damage over time.
+        if (delivery == Delivery.HIT || result.lethal()) {
             if (this.hits.size() < MOST_HITS) {
                 this.hits.add(new LandedHit(target, result, killed));
             } else {

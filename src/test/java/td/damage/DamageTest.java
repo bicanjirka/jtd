@@ -31,6 +31,16 @@ class DamageTest {
     }
 
     @Test
+    void aLethalDamageStaysLethalWhenAddedToScaledOrCapped() {
+        Damage lethal = Damage.lethal(DamageType.PHYSICAL);
+
+        assertThat(Damage.none().plus(lethal).lethal()).isTrue();
+        assertThat(lethal.plus(Damage.physical(500)).lethal()).isTrue();
+        assertThat(lethal.scaledBy(0.5f).lethal()).isTrue();
+        assertThat(lethal.cappedAt(100).lethal()).isTrue();
+    }
+
+    @Test
     void scaledByAppliesTheFactorAndRoundsToTheNearestInt() {
         assertThat(Damage.physical(1000).scaledBy(0.75f).amount()).isEqualTo(750);
     }
