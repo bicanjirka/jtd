@@ -416,6 +416,12 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.stats.live().effects();
     }
 
+    /** One kind found without copying every effect: what a tower watching its own freeze asks every tick. */
+    @Override
+    public Optional<Effect> activeEffect(EffectKind kind) {
+        return this.stats.live().find(kind);
+    }
+
     @Override
     public long damageTaken() {
         return this.life.health().damageTaken();
