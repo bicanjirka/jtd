@@ -103,8 +103,8 @@ public final class BurstTower implements TowerKind {
         this.abilityBars = abilityBars;
         this.enemies = enemies;
         this.randomAim = PreferringSelector.priority(new RandomSelector(random));
-        this.lightning = new BurstLightning(site, clock, enemies, arming, hits, abilityBars);
         this.passive = new BurstPassive(site, clock, enemies, published, hits, abilityBars);
+        this.lightning = new BurstLightning(site, clock, enemies, arming, hits, abilityBars, this.passive);
         this.blasts = new BurstBlasts(site, clock, enemies, arming, hits, this.passive, this.lightning);
         this.hexes = new BurstHexes(site, clock, enemies, published, hits, () -> this.spec(this.mechanics.all()));
         this.casts = new BurstCasts(published, statuses, abilityBars, this.lightning, this.hexes);
@@ -215,7 +215,7 @@ public final class BurstTower implements TowerKind {
         Arrivals.takeDue(this.fight.stones, stone -> stone.flight().landsAt(), now).forEach(stone -> this.blasts.land(stone, spec));
         this.lightning.landArrived(spec);
         this.hexes.landArrived(spec.hexes());
-        this.passive.landArrived();
+        this.passive.landArrived(spec);
     }
 
     /** What the fork has made it: the Stormcaller on Static, the Hexer on Soulbrand. */

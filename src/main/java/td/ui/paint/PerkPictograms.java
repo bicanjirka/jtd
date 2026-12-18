@@ -69,8 +69,11 @@ final class PerkPictograms {
             Map.entry("aerie.tier.0", "=effect.freeze"),
             Map.entry("obelisk.tier.0", "=effect.dragged"),
             Map.entry("beacon.tier.0", "F M12 10.4L15.6 21.4H13.4L12 16.8L10.6 21.4H8.4Z ; F O12 8.4 2 ; S M7.6 4.6A6.2 6.2 0 0 0 7.6 12.2 M16.4 4.6A6.2 6.2 0 0 1 16.4 12.2 ; T M4.2 2A10.2 10.2 0 0 0 4.2 14.8 M19.8 2A10.2 10.2 0 0 1 19.8 14.8"),
-            Map.entry("burst.sharp_stones", "F M12 2.4L19.6 12L12 21.6L4.4 12Z ; X M12 6.4V17.6 M8.2 12H15.8"),
             Map.entry("burst.flint_stones", "F M3.4 17.6L7.6 6.4L13.6 2.8L20.6 9.4L18.4 18.8L10.4 21.4Z ; X M7.6 6.4L11.6 12.2L20.6 9.4 M11.6 12.2L10.4 21.4"),
+            // The Burst's free Tiers I to III: spells leave Vulnerable, the wider blast, attack speed
+            Map.entry("burst.tier.1", "=effect.vulnerable"),
+            Map.entry("burst.tier.2", "F O12 12 3.2 ; T O12 12 6.6 ; S M9.6 3.6L12 1.4L14.4 3.6 M9.6 20.4L12 22.6L14.4 20.4 M3.6 9.6L1.4 12L3.6 14.4 M20.4 9.6L22.6 12L20.4 14.4"),
+            Map.entry("burst.tier.3", "=tower.haste"),
             // Stormcaller
             Map.entry("burst.stormcaller", "F M7 20.4H17V22.4H7Z ; F M9.8 10.4H14.2V20.4H9.8Z ; X M9.8 13.2H14.2 M9.8 15.8H14.2 M9.8 18.4H14.2 ; F O12 6.8 3.4 ; T M15.4 5.4L17.8 3.6L18.2 6L21.2 4.4 M8.6 5.4L6.2 3.6L5.8 6L2.8 4.4"),
             // Hexer

@@ -126,7 +126,11 @@ public final class MobEventText {
 
     private static String arrived(Damage damage) {
         String type = damage.type().name().toLowerCase(Locale.ROOT);
-        return damage.lethal() ? type + " lethal" : type + " in=" + points(damage.amount());
+        return switch (damage.measure()) {
+            case REDUCED -> type + " in=" + points(damage.amount());
+            case TRUE -> "true " + type + " in=" + points(damage.amount());
+            case LETHAL -> type + " lethal";
+        };
     }
 
     private static String change(MobEvent.EffectChanged changed) {

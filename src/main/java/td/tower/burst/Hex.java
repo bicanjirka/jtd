@@ -24,6 +24,11 @@ public interface Hex {
     /** Puts it on {@code target} for {@code ticks}; a hex that jumped brings the slow it had grown to. */
     void lay(EnemyMob target, int ticks, float grownSlow, HexHand hand);
 
+    /** Whether its Hexer holds no more of it at a time than one cast curses. */
+    default boolean heldOneACurse() {
+        return false;
+    }
+
     /** What it puts on an enemy. */
     default Set<Term> applies() {
         return Set.of(this.kind());

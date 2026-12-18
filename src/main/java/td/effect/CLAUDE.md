@@ -2,8 +2,8 @@
 
 - A timer counts down one tick per tick; nothing about the enemy paces it. Only admission (`td.enemy.EffectAdmission`)
   changes how long an effect lasts, as it lands: it scales the authored time (the amount it holds in its place), never a curve.
-- What an active effect takes of a restore before it lands is `RestoreGate`'s, a Heal it shortens included; `td.enemy`
-  passes every restore through it once.
+- What an active effect takes of a restore before it lands is `RestoreGate`'s, a shield as it goes on and health as it
+  comes back; `td.enemy` passes every restore through it once.
 - Effects change a mob's stats only through `ActiveEffects.contributeTo`.
 - Before an effect deals through its sink, `ActiveEffects` tells its `PeriodicDamageListener` which kind deals; a new
   sink call does too, so a trace can name the effect behind every periodic hit.

@@ -52,15 +52,19 @@ final class HitLanding {
 
     /**
      * @return what reached health, capped at what was left so overkill is not credited, what a shield absorbed, and the
-     * overkill; a lethal hit takes every shield it meets and what was left above any floor, and has none
+     * overkill; a lethal hit takes every shield it meets and what was left above any floor, and has none; a true hit
+     * lands as what the shields let through
      */
     HitResult land(Damage damage, AttackProfile attacker, MobObserver observer) {
         int healthBefore = this.health.current();
-        Damage raw = damage.lethal() ? damage : HitResolution.raw(damage, attacker, this.stats, this.random);
+        Damage raw = damage.reducible() ? HitResolution.raw(damage, attacker, this.stats, this.random) : damage;
         int absorbed = this.shieldsTake(raw, attacker);
-        Damage mitigated = damage.lethal() ? new Damage(healthBefore, raw.type(), raw.critical(), true)
-                : HitResolution.pastShields(new Damage(raw.amount() - absorbed, raw.type(), raw.critical()), attacker,
-                        this.stats);
+        Damage mitigated = switch (damage.measure()) {
+            case REDUCED -> HitResolution.pastShields(new Damage(raw.amount() - absorbed, raw.type(), raw.critical()),
+                    attacker, this.stats);
+            case TRUE -> new Damage(raw.amount() - absorbed, raw.type(), raw.critical(), Damage.Measure.TRUE);
+            case LETHAL -> new Damage(healthBefore, raw.type(), raw.critical(), Damage.Measure.LETHAL);
+        };
         Damage landed = this.health.lose(mitigated);
         int overkill = damage.lethal() ? 0 : mitigated.amount() - landed.amount();
         HitResult result = new HitResult(landed, absorbed).withOverkill(overkill);

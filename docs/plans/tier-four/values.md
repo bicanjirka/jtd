@@ -70,14 +70,14 @@ more); a cluster's members share one price; the later price run (`TowerPriceWrit
 
 | Name | What | Start | Source | Where |
 |---|---|---|---|---|
-| V-BU-UNIT | passive damage per bar unit | 100 | T | |
-| V-BU-STATIC-LINE | health line where Static goes off | 10% | T; the owner chose it over 50% | |
-| V-BU-STATIC | damage of a Static stack | 15 | T; the owner chose it over 45 | |
-| V-BU-HARD | Hard Stones' damage | +3 (+7 today) | D | |
-| V-BU-DOOM | Doom's share of its record | 50% (30% today) | D, not measured | |
-| V-BU-RECKONING | the share with Reckoning | 100% | T | |
-| V-BU-CONTAGION | how far a hex jumps | 1.5 cells | D | |
-| V-BU-BACKLASH | Backlash's pool | 400 | T | |
+| V-BU-UNIT | passive damage per bar unit | 100 | T | `td.tower.burst.ChargeRate.DAMAGE_PER_UNIT` |
+| V-BU-STATIC-LINE | health line where Static goes off | 10% | T; the owner chose it over 50% | `td.tower.burst.StaticMechanic.DISCHARGE_AT` |
+| V-BU-STATIC | damage of a Static stack | 15 | T; the owner chose it over 45 | `td.tower.burst.StaticMechanic.DISCHARGE_POINTS` |
+| V-BU-HARD | Hard Stones' damage | +3 (+7 today) | D | `td.tower.burst.BurstUpgrades.HARD_STONES` |
+| V-BU-DOOM | Doom's share of its record | 50% (30% today) | D, not measured | `td.tower.burst.HexSpec.DOOM_SHARE` |
+| V-BU-RECKONING | the share with Reckoning | 100% | T | `td.tower.burst.ReckoningMechanic.SHARE` |
+| V-BU-CONTAGION | how far a hex jumps | 1.5 cells | D | `td.tower.burst.HexSpec.SPREAD_CELLS` |
+| V-BU-BACKLASH | Backlash's pool | 400 | T | `td.tower.burst.BacklashHex.POOL_POINTS` |
 | V-BU-STACKS | most stacks with Charged Stones | 10 (1 without) | D; M (worth 3% in a team, 6% alone) | |
 | V-BU-CLOUD-COST | Storm Cloud's cost | 5 Sparks | D | |
 | V-BU-CLOUD-TIME | it lasts | 6 s | D | |

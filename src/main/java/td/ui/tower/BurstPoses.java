@@ -94,7 +94,6 @@ final class BurstPoses {
         return switch (kind) {
             case PLAIN -> Optional.empty();
             case FLINT -> Optional.of(TowerCue.FLINT_STONES);
-            case SHARP -> Optional.of(TowerCue.SHARP_STONES);
             case HARD -> Optional.of(TowerCue.HARD_STONES);
         };
     }
@@ -123,7 +122,6 @@ final class BurstPoses {
         return switch (tower.stoneKind()) {
             case PLAIN -> EffectLook.STONE;
             case FLINT -> EffectLook.FLINT_STONE;
-            case SHARP -> EffectLook.SHARP_STONE;
             case HARD -> EffectLook.HARD_STONE;
         };
     }

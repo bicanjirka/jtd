@@ -479,33 +479,6 @@ hit-by-hit (EMP, Nullifier), and raw damage beat a heal-heavy wave sooner than a
   has to pressure the best player, or the answer has nothing to improve. Iron Crossing and The Last Hour's Rewind are
   not measured.
 
-### Backlash's pool runs out on a steady healer
-
-Backlash turns only the next 400 points that would heal or shield its enemy, then ends. On an ordinary enemy that
-keeps healing (a Mender, a regenerator) it may now end before its time, which may weaken the Burst's Backlash in
-normal play; it is left for after the boss work. TowerBench, before and after the pool (Dec 13 2026): Hex of Backlash
-worth 6.36 then 7.36 (price 30, the report suggests 5); the full Hexer's regen score 12.48 both times (9.31 without
-the node), resist 21.92 then 22.16. On the bench's regen scenario the pool does not run out within the hex's time.
-
-- **Where:** `BacklashHex` (`td.tower.burst`, its pool), the Burst's Hex of Backlash node, and what spends the pool
-  (`td.effect.RestoreGate`).
-- **Approach:** measure the Burst's Backlash builds before and after any change with `TowerBench`, on a scenario whose
-  healers outlast 400 points in a hex's time. Options: a pool that refills per cast, the pool lasting its time as
-  well, or a pool grown with the tier.
-
-### Two rules of Backlash wait for the owner
-
-1. A Heal strikes at once for all it would give, up to the pool, and what is left lands shorter. The other way is to let
-   it land and turn each tick of it as it comes, like Regeneration. That takes about half of the code of Backlash away,
-   and a long Heal then strikes only for what falls inside the hex's time.
-2. A Shield strikes for its bare points, while a Heal strikes for what the enemy's spirit makes it worth. Under Dead Zone
-   a Heal therefore strikes for nothing and a Shield for all its points. One rule for both would be: a restore strikes
-   for what it would have given.
-
-- **Where:** the Heal and Shield cases of `td.effect.RestoreGate`.
-- **Approach:** the owner decides each, after `TowerBench` on the Hexer's Backlash builds before and after, on a scenario
-  with Heals. `docs/GAMEPLAY.md`'s row of Backlash follows the choice.
-
 ### Upgrade-tree node numbers are unbalanced placeholders
 
 Every tower's `UpgradeNode`s carry real prices and stat bonuses, but none of them have been played

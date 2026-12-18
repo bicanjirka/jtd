@@ -27,8 +27,6 @@ public final class BurstUpgrades {
             .withModifiers(TowerModifiers.range(0.5f));
     private static final UpgradeNode FLINT_STONES = UpgradeNode.of("burst.flint_stones", "Flint Stones", 5)
             .withModifiers(TowerModifiers.armorPenetrationFlat(70f));
-    private static final UpgradeNode SHARP_STONES = UpgradeNode.of("burst.sharp_stones", "Sharp Stones", 5)
-            .withModifiers(TowerModifiers.damage(1f));
 
     public static final UpgradeNode STORMCALLER = UpgradeNode.of("burst.stormcaller", "Stormcaller", 10)
             .inTier(1);
@@ -43,7 +41,7 @@ public final class BurstUpgrades {
     private static final UpgradeNode HEX_OF_BLIGHT = UpgradeNode.of("burst.hex_of_blight", "Hex of Blight", 5)
             .after(HEXER)
             .inTier(1);
-    private static final UpgradeNode HEX_OF_BACKLASH = UpgradeNode.of("burst.hex_of_backlash", "Hex of Backlash", 30)
+    private static final UpgradeNode HEX_OF_BACKLASH = UpgradeNode.of("burst.hex_of_backlash", "Hex of Backlash", 25)
             .after(HEXER)
             .withOwnArt()
             .inTier(3);
@@ -51,7 +49,7 @@ public final class BurstUpgrades {
             .or(UpgradeCondition.owns(HEX_OF_BLIGHT.id()))
             .or(UpgradeCondition.owns(HEX_OF_BACKLASH.id()));
 
-    private static final UpgradeNode RECKONING = UpgradeNode.of("burst.reckoning", "Reckoning", 20)
+    private static final UpgradeNode RECKONING = UpgradeNode.of("burst.reckoning", "Reckoning", 15)
             .after(HEX_OF_DOOM)
             .withOwnArt()
             .inTier(2);
@@ -73,8 +71,8 @@ public final class BurstUpgrades {
             .after(ARC)
             .withOwnArt()
             .inTier(2);
-    private static final UpgradeNode HARD_STONES = UpgradeNode.of("burst.hard_stones", "Hard Stones", 55)
-            .withModifiers(TowerModifiers.damage(7f))
+    private static final UpgradeNode HARD_STONES = UpgradeNode.of("burst.hard_stones", "Hard Stones", 25)
+            .withModifiers(TowerModifiers.damage(3f))
             .inTier(3);
     private static final UpgradeNode LONG_THROW_2 = UpgradeNode.of(RangeNodes.RANGE_2_ID, "Long Throw II", 15)
             .withModifiers(TowerModifiers.range(1.2f))
@@ -109,21 +107,22 @@ public final class BurstUpgrades {
 
     public static final UpgradeTree TREE = UpgradeTree.forked(
             List.of(UpgradeTier.open().withMechanics(),
-                    UpgradeTier.gated(60).withBonus(TowerModifiers.areaRadius(0.3f).plus(TowerModifiers.blastEdge(0.6f))),
-                    UpgradeTier.gated(120).withMechanics(),
+                    UpgradeTier.gated(60).withMechanics(),
+                    UpgradeTier.gated(120).withBonus(TowerModifiers.areaRadius(0.3f).plus(TowerModifiers.blastEdge(0.6f))),
                     UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.25f)),
                     UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP)),
-            List.of(LONG_THROW, FLINT_STONES, SHARP_STONES,
+            List.of(LONG_THROW, FLINT_STONES,
                     STORMCALLER, HEXER, ARC, HEX_OF_DOOM, HEX_OF_BLIGHT,
                     RECKONING, BLIGHT_CLOUD, CONTAGION, CHAIN_LIGHTNING, WILD_ARC, CONDUCTOR,
                     LONG_THROW_2, HARD_STONES,
                     SOUL_HARVEST, HEX_OF_BACKLASH, CHOKING_HEXES, TWIN_HEX, SHOCKWAVE, THUNDERSTRIKE, HIGH_VOLTAGE,
                     FEEDBACK),
             UpgradeCluster.of("Stormcaller or Hexer", STORMCALLER, HEXER),
-            List.of(UpgradeCluster.of("Stones", FLINT_STONES, SHARP_STONES),
-                    UpgradeCluster.of("Hex", HEX_OF_DOOM, HEX_OF_BLIGHT),
+            List.of(UpgradeCluster.of("Hex", HEX_OF_DOOM, HEX_OF_BLIGHT),
+                    UpgradeCluster.of("Hex's End", RECKONING, BLIGHT_CLOUD),
                     UpgradeCluster.of("Arc's path", CHAIN_LIGHTNING, WILD_ARC),
-                    UpgradeCluster.of("Storm", SHOCKWAVE, THUNDERSTRIKE)));
+                    UpgradeCluster.of("Storm", SHOCKWAVE, THUNDERSTRIKE),
+                    UpgradeCluster.of("Hex's Grip", CHOKING_HEXES, HEX_OF_BACKLASH)));
 
     public static final MechanicCatalogue<BurstMechanic> MECHANICS = MechanicCatalogue.of(
             entry(UpgradeTree.tierNodeId(0), SplashMechanic::new),
@@ -146,12 +145,11 @@ public final class BurstUpgrades {
             entry(THUNDERSTRIKE.id(), ThunderstrikeMechanic::new),
             entry(HIGH_VOLTAGE.id(), HighVoltageMechanic::new),
             entry(FEEDBACK.id(), FeedbackMechanic::new),
-            entry(UpgradeTree.tierNodeId(2), SpellMarkMechanic::new));
+            entry(UpgradeTree.tierNodeId(1), SpellMarkMechanic::new));
 
     /** The stone each stone node makes the Burst throw; the one bought last is the one it throws. */
     public static final Map<String, StoneKind> STONES = Map.of(
             FLINT_STONES.id(), StoneKind.FLINT,
-            SHARP_STONES.id(), StoneKind.SHARP,
             HARD_STONES.id(), StoneKind.HARD);
 
     private BurstUpgrades() {

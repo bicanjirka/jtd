@@ -81,12 +81,14 @@ final class BurstHexes {
 
     /**
      * A cast of {@code hex}: up to {@code hexes}' curses a cast, each at an enemy in {@code inReach} the hex picks, one
-     * pick per enemy; {@code marks} as a spell. Tells whether it found any.
+     * pick per enemy; {@code marks} as a spell. A hex it holds one a curse at a time sends only as many as it lacks of
+     * that, counting those on their way. Tells whether it found any.
      */
     boolean cast(Hex hex, List<EnemyMob> inReach, HexSpec hexes, boolean marks) {
+        int curses = hex.heldOneACurse() ? hexes.cursesPerCast() - this.holding(hex.kind()) : hexes.cursesPerCast();
         List<EnemyMob> left = new ArrayList<>(inReach);
         List<EnemyMob> cursed = new ArrayList<>();
-        for (int i = 0; i < hexes.cursesPerCast(); i++) {
+        for (int i = 0; i < curses; i++) {
             Optional<EnemyMob> target = hex.target(left);
             if (target.isEmpty()) {
                 break;
@@ -98,6 +100,12 @@ final class BurstHexes {
         int ticks = Math.round(hex.seconds() * TickRate.TICKS_PER_SECOND);
         cursed.forEach(target -> this.sendCurse(hex, from, target, Dose.cast(ticks, marks)));
         return !cursed.isEmpty();
+    }
+
+    /** How many hexes of {@code kind} it holds on living enemies or has on their way. */
+    private int holding(EffectKind kind) {
+        return this.cursing.hexKeeper.holding(kind)
+                + (int) this.cursing.curses.stream().filter(pending -> pending.curse().kind() == kind).count();
     }
 
     /** Sends {@code hex} from {@code from} to {@code target}; it takes hold when it arrives. */

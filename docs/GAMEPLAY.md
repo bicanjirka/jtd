@@ -304,9 +304,9 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Expose | Mark | Debuff | Each stack: Agility and Resilience -25, more and stronger crits on it, up to 3 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Priority | Mark | Debuff | Physical damage taken and Magic damage taken +15%, and a tower that picks one target picks it. |
 | Daze | Control | Debuff | Stops it, keeps its abilities from firing and breaks what it is casting, like Freeze; it can't dodge: its Agility counts as none unless it is lower still. |
-| Doom | Hex | Debuff | When it ends, it takes a share of all the damage it took while it lasted, as shadow damage. |
+| Doom | Hex | Debuff | When it ends, it takes a share of all the damage it took while it lasted, as true shadow damage: no resist or debuff changes it. A Hexer holds one at a time for each enemy a cast curses. |
 | Blight | Hex | Debuff | It has Poison for as long as this lasts, and a slow that grows to its strongest as it ends. |
-| Backlash | Hex | Debuff | What would heal or shield it, up to the points the hex holds, strikes it as magic damage instead: its Regeneration and Rewinds as they come, a Heal or a Shield at once, and what is left of a Heal it already had as the hex lands; a renewed Heal strikes only what it adds. What is left of one past those points lands, a Shield thinner and a Heal shorter, and once they are spent the hex ends. Tenacity shrinks the points, not its time. |
+| Backlash | Hex | Debuff | What would heal or shield it, up to the points the hex holds, strikes it as magic damage instead, for what it would have given and when it would have given it: its Regeneration, a Heal and Rewinds as they come, a Shield at once for what it would hold. What is left of one past those points lands, a Shield thinner, and once they are spent the hex ends. Tenacity shrinks the points, not its time. |
 | Silence | Control | Debuff | Its abilities don't fire and what it is casting breaks; abilities on death and auras still do. |
 | Anchor | Control | Debuff | Holds Move speed to at most 75% of its base, whatever raises it, and it comes back over its last 0.5 s. |
 | Unravel | Weakness | Debuff | Each stack: Magic resist -5, up to 20 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
@@ -377,10 +377,10 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Splash | Buff | Where a stone lands it bursts: every enemy within the blast's edge takes a share of its hit, every enemy within its radius all of it. |
 | Arc | Buff | Lightning a primed stone carries from where it lands, jumping from enemy to enemy as magic. |
 | Hex | Buff | A curse a Hexer casts with its Soul; each kind does its own thing. |
-| Static | Buff | Every enemy its stones or their lightning damage carries a stack, one per Stormcaller; badly hurt, the enemy discharges into itself for each stack and pays each Stormcaller that tagged it in Spark. |
-| Soulbrand | Buff | Every enemy its stones damage carries a stack, one per Hexer; when it dies it bursts for each stack, and pays each Hexer that tagged it in Soul. |
-| Spark | Buff | The Stormcaller's currency: its stones earn it by the damage they deal, its passive by the enemies that discharge; all of it goes into each of its abilities at once. |
-| Soul | Buff | The Hexer's currency: its stones earn it by the damage they deal, its passive by the enemies that die; all of it goes into each of its abilities at once. |
+| Static | Buff | Every enemy its stones or their lightning damage carries a stack, one per Stormcaller; badly hurt, the enemy discharges into itself for each stack, and every hit after that discharges at once; what it deals flies home to each Stormcaller that tagged it as Spark. |
+| Soulbrand | Buff | Every enemy its stones damage carries a stack, one per Hexer; when it dies it bursts for each stack, and what the burst deals flies home to each Hexer that tagged it as Soul. |
+| Spark | Buff | The Stormcaller's currency: its stones earn it by the damage they deal, its passive by the damage its discharges deal, as their spark lands at the tower; all of it goes into each of its abilities at once. |
+| Soul | Buff | The Hexer's currency: its stones earn it by the damage they deal, its passive by the damage its bursts deal, as their soul lands at the tower; all of it goes into each of its abilities at once. |
 | Shockwave | Buff | A discharge into every enemy in range, as magic. |
 | Thunderstrike | Buff | Lightning onto the healthiest enemy in range, as magic, and leaves it Dazed. |
 

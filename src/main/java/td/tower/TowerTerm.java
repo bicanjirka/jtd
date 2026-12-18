@@ -84,11 +84,11 @@ public enum TowerTerm implements Term {
     SHATTER("Shatter", Side.BUFF, "as a {} the tower landed ends, the ice bursts on the enemies around it",
             EffectKind.FREEZE),
     ARC("Arc", Side.BUFF, "lightning a primed stone carries from where it lands, jumping from enemy to enemy as magic"),
-    SPARK("Spark", Side.BUFF, "the Stormcaller's currency: its stones earn it by the damage they deal, its passive by the enemies that discharge; all of it goes into each of its abilities at once"),
-    SOUL("Soul", Side.BUFF, "the Hexer's currency: its stones earn it by the damage they deal, its passive by the enemies that die; all of it goes into each of its abilities at once"),
+    SPARK("Spark", Side.BUFF, "the Stormcaller's currency: its stones earn it by the damage they deal, its passive by the damage its discharges deal, as their spark lands at the tower; all of it goes into each of its abilities at once"),
+    SOUL("Soul", Side.BUFF, "the Hexer's currency: its stones earn it by the damage they deal, its passive by the damage its bursts deal, as their soul lands at the tower; all of it goes into each of its abilities at once"),
     HEX("Hex", Side.BUFF, "a curse a Hexer casts with its {}; each kind does its own thing", SOUL),
-    STATIC("Static", Side.BUFF, "every enemy its stones or their lightning damage carries a stack, one per Stormcaller; badly hurt, the enemy discharges into itself for each stack and pays each Stormcaller that tagged it in {}", SPARK),
-    SOULBRAND("Soulbrand", Side.BUFF, "every enemy its stones damage carries a stack, one per Hexer; when it dies it bursts for each stack, and pays each Hexer that tagged it in {}", SOUL),
+    STATIC("Static", Side.BUFF, "every enemy its stones or their lightning damage carries a stack, one per Stormcaller; badly hurt, the enemy discharges into itself for each stack, and every hit after that discharges at once; what it deals flies home to each Stormcaller that tagged it as {}", SPARK),
+    SOULBRAND("Soulbrand", Side.BUFF, "every enemy its stones damage carries a stack, one per Hexer; when it dies it bursts for each stack, and what the burst deals flies home to each Hexer that tagged it as {}", SOUL),
     SHOCKWAVE("Shockwave", Side.BUFF, "a discharge into every enemy in range, as magic"),
     THUNDERSTRIKE("Thunderstrike", Side.BUFF, "lightning onto the healthiest enemy in range, as magic");
 

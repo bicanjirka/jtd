@@ -9,7 +9,6 @@ import java.util.Map;
 public enum StoneKind {
     PLAIN,
     FLINT,
-    SHARP,
     HARD;
 
     /**

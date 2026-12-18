@@ -9,7 +9,10 @@ import td.tower.TowerTerm;
 
 import java.util.Set;
 
-/** Stormcaller: its stones and its Arc tag what they damage with Static, which discharges once the enemy is badly hurt. */
+/**
+ * Stormcaller: its stones and its Arc tag what they damage with Static, which discharges once the enemy is badly hurt;
+ * past that, every hit's stack discharges at once.
+ */
 public final class StaticMechanic implements BurstMechanic {
 
     /** A tagged enemy discharges at this share of its health or less. */
@@ -37,7 +40,7 @@ public final class StaticMechanic implements BurstMechanic {
         return TermText.of("passive ").plus(TowerTerm.STATIC).plus(": every enemy its stones or its ")
                 .plus(TowerTerm.ARC).plus(" damage carries a stack; at " + TermNumbers.percent(DISCHARGE_AT)
                         + " health or less it discharges " + TermNumbers.whole(DISCHARGE_POINTS)
-                        + " magic damage per stack into itself and gives ")
-                .plus(PassivePayout.describe(TowerTerm.SPARK));
+                        + " magic damage per stack into itself, and every hit after that discharges at once; ")
+                .plus(ChargeRate.describe("spark", TowerTerm.SPARK));
     }
 }

@@ -64,8 +64,10 @@ public final class HitResolution {
     public static HitSteps steps(Damage incoming, AttackProfile attacker, StatView stats, boolean rolledCrit,
                                  int absorbed) {
         HitSteps steps = HitSteps.arriving(incoming, attacker.delivery());
-        if (incoming.lethal()) {
-            return absorbed > 0 ? steps.then(HitStep.shield(absorbed, 0)) : steps;
+        if (!incoming.reducible()) {
+            Damage past = new Damage(incoming.amount() - absorbed, incoming.type(), incoming.critical(),
+                    incoming.measure());
+            return (absorbed > 0 ? steps.then(HitStep.shield(absorbed, past.amount())) : steps).resolvedTo(past);
         }
         boolean critical = incoming.critical() || rolledCrit;
         DamageType type = incoming.type();

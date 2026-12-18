@@ -1,7 +1,6 @@
 package td.effect;
 
 import org.junit.jupiter.api.Test;
-import td.damage.AttackOrigin;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -17,18 +16,13 @@ class RestoreGateTest {
     private final ActiveEffects live = new ActiveEffects();
     private final RestoreGate gate = new RestoreGate(this.live);
 
-    /** Puts a hex that turns {@code pool} units on; the answer is what it makes of a heal already there. */
-    private RestoreGate.Arrival hex(float pool) {
+    /** Puts a hex that turns {@code pool} units on. */
+    private void hex(float pool) {
         this.live.apply(Effect.backlash(LONG, pool, DamageSink.none()));
-        return this.gate.began(WORTH);
     }
 
     private static Effect shield(float units) {
         return Effect.shield(units, LONG, DamageSink.none());
-    }
-
-    private static Effect heal(int perTick, int ticks) {
-        return Effect.heal(perTick, ticks, DamageSink.none());
     }
 
     @Test
@@ -44,7 +38,7 @@ class RestoreGateTest {
 
         RestoreGate.Turn first = this.gate.health(POOL / 4);
         boolean hexedAfterTheFirst = this.gate.turns();
-        RestoreGate.Arrival second = this.gate.arriving(shield(POOL * 3 / 4f), WORTH);
+        RestoreGate.Arrival second = this.gate.arriving(shield(POOL * 3 / 4f / WORTH), WORTH);
 
         assertThat(first.struck()).isEqualTo(POOL / 4);
         assertThat(first.spent()).isFalse();
@@ -65,72 +59,35 @@ class RestoreGateTest {
     }
 
     @Test
-    void aShieldLargerThanWhatThePoolHasLeftStrikesForThatAndIsLeftThinnerByIt() {
+    void aShieldStrikesForWhatItWouldHoldAtWhatRecoveryIsWorthAndDoesNotGoOn() {
+        this.hex(ENDLESS);
+
+        RestoreGate.Arrival arrival = this.gate.arriving(shield(POOL), WORTH);
+
+        assertThat(arrival.turn().struck()).isEqualTo(Math.round(POOL * WORTH));
+        assertThat(arrival.left()).isEmpty();
+    }
+
+    @Test
+    void aShieldWorthMoreThanWhatThePoolHasLeftStrikesForThatAndIsLeftThinnerByIt() {
         this.hex(POOL);
 
         RestoreGate.Arrival arrival = this.gate.arriving(shield(POOL * 3), WORTH);
 
         assertThat(arrival.turn().struck()).isEqualTo(POOL);
-        assertThat(arrival.left().map(Effect::shieldRemaining).orElseThrow()).isCloseTo(POOL * 2, within(1f));
+        assertThat(arrival.left().map(Effect::shieldRemaining).orElseThrow())
+                .isCloseTo(POOL * 3 - POOL / WORTH, within(1f));
     }
 
     @Test
-    void aHealStrikesForAllItWouldGiveAtWhatRecoveryIsWorth() {
+    void aHealGoesOnWholeForItsTicksToBeTakenAsTheyCome() {
+        Effect heal = Effect.heal(30, 50, DamageSink.none());
         this.hex(ENDLESS);
 
-        RestoreGate.Arrival arrival = this.gate.arriving(heal(30, 50), WORTH);
+        RestoreGate.Arrival arrival = this.gate.arriving(heal, WORTH);
 
-        assertThat(arrival.turn().struck()).isEqualTo(30 * 50 * 2);
-        assertThat(arrival.left()).isEmpty();
-    }
-
-    @Test
-    void aHealLargerThanWhatThePoolHasLeftStrikesForThatAndIsLeftShorterInProportion() {
-        this.hex(POOL);
-
-        RestoreGate.Arrival arrival = this.gate.arriving(heal(20, 100), WORTH);
-
-        assertThat(arrival.turn().struck()).isEqualTo(POOL);
-        assertThat(arrival.left().map(Effect::remainingTicks)).hasValue(75);
-        assertThat(arrival.left().map(Effect::healPerTick)).hasValue(20);
-    }
-
-    @Test
-    void aHealRenewedBeforeItRanOutStrikesOnlyWhatTheRenewalAdds() {
-        AttackOrigin mender = AttackOrigin.fresh();
-        this.hex(ENDLESS);
-        this.gate.arriving(heal(30, 50).from(mender), WORTH);
-        for (int tick = 0; tick < 20; tick++) {
-            this.gate.tick();
-        }
-
-        RestoreGate.Arrival renewed = this.gate.arriving(heal(30, 50).from(mender), WORTH);
-
-        assertThat(renewed.turn().struck()).isEqualTo(30 * 20 * 2);
-        assertThat(renewed.left()).isEmpty();
-    }
-
-    @Test
-    void aHealAlreadyOnComesOffAndStrikesForWhatItHasLeftWhenTheHexGoesOn() {
-        this.live.apply(heal(30, 50));
-
-        RestoreGate.Arrival had = this.hex(ENDLESS);
-
-        assertThat(had.turn().struck()).isEqualTo(30 * 50 * 2);
-        assertThat(this.live.has(EffectKind.HEAL)).isFalse();
-    }
-
-    @Test
-    void aNewHexForgetsTheHealsTheLastOneTurned() {
-        AttackOrigin mender = AttackOrigin.fresh();
-        this.hex(ENDLESS);
-        this.gate.arriving(heal(30, 50).from(mender), WORTH);
-        this.live.consume(EffectKind.BACKLASH);
-        this.live.apply(heal(30, 50).from(mender));
-
-        RestoreGate.Arrival had = this.hex(ENDLESS);
-
-        assertThat(had.turn().struck()).isEqualTo(30 * 50 * 2);
+        assertThat(arrival.turn().isNone()).isTrue();
+        assertThat(arrival.left()).containsSame(heal);
     }
 
     @Test

@@ -131,7 +131,7 @@ public final class BoardRenderer {
         EnemyFrameBuilder enemyFrameBuilder = new EnemyFrameBuilder(gameTime, interpolationAlpha, selected,
                 selection.focusAmong(towers), animationSeconds, effectFrameBuilder.heat(),
                 EnemyFrameBuilder.AuraBreaths.of(enemies, selected, gameTime, interpolationAlpha, animationSeconds),
-                effectFrameBuilder.eggCovers(), shown, effectFrameBuilder.runeMarks());
+                effectFrameBuilder.hexMarks(), shown, effectFrameBuilder.runeMarks());
         for (EnemyMob enemy : enemies) {
             enemy.accept(enemyFrameBuilder);
         }

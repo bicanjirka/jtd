@@ -11,8 +11,8 @@ import java.util.Optional;
 
 /**
  * Hex of Doom: when it ends, a share of all the damage the enemy took meanwhile hits it again, through shields and
- * plating. Picks the highest rank, the closest to leaking among equals. When its carrier is killed it jumps on with
- * what it recorded.
+ * plating. Picks the highest rank, the closest to leaking among equals. Its Hexer holds one for each enemy a cast
+ * curses.
  */
 public final class DoomHex implements Hex {
 
@@ -36,6 +36,11 @@ public final class DoomHex implements Hex {
     }
 
     @Override
+    public boolean heldOneACurse() {
+        return true;
+    }
+
+    @Override
     public void lay(EnemyMob target, int ticks, float grownSlow, HexHand hand) {
         hand.curse(target, EffectKind.DOOM, ticks);
     }
@@ -44,6 +49,6 @@ public final class DoomHex implements Hex {
     public TermText describe() {
         return TermText.of(EffectKind.DOOM, TermText.of("for " + TermNumbers.seconds(SECONDS) + "; when it ends, "
                 + TermNumbers.percent(HexSpec.DOOM_SHARE) + " of all the damage the enemy took meanwhile hits it again"
-                + " as shadow damage; when its enemy is killed, it jumps on, recorded damage and all"));
+                + " as true shadow damage; its Hexer holds one at a time for each enemy a cast curses"));
     }
 }

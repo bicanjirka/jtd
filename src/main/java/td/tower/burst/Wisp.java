@@ -4,7 +4,7 @@ import td.path.Vec2;
 import td.tower.ShotFlight;
 
 /**
- * A soul or a spark flying home with what its passive pays.
+ * A soul or a spark flying home with the damage its passive dealt.
  *
  * @param passive Soulbrand for a soul, Static for a spark
  */

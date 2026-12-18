@@ -28,7 +28,7 @@ final class UpgradeTreePlans {
             tier(row()));
 
     private static final UpgradeTreePlan BURST = UpgradeTreePlan.of(
-            tier(row(node("tier.0", 0f), node("base.range", 1.3f), cluster("Stones", 2.7f))),
+            tier(row(node("tier.0", 0f), node("base.range", 1.3f), node("burst.flint_stones", 2.7f))),
             tier(row(node("tier.1", 0f), node("burst.arc", 1.3f), cluster("Stormcaller or Hexer", 2.7f),
                     cluster("Hex", 4.9f))),
             tier(row(node("tier.2", 0f), node("base.range.2", 1.3f), node("burst.conductor", 3.7f),
@@ -36,8 +36,7 @@ final class UpgradeTreePlans {
                     node("burst.blight_cloud", 5.9f))),
             tier(row(node("tier.3", 0f), node("burst.hard_stones", 1.3f),
                     node("burst.high_voltage", 2.7f), node("burst.soul_harvest", 2.7f), node("burst.feedback", 3.7f),
-                    node("burst.hex_of_backlash", 3.7f), cluster("Storm", 4.9f), node("burst.twin_hex", 4.9f),
-                    node("burst.choking_hexes", 5.9f))),
+                    node("burst.twin_hex", 3.7f), cluster("Storm", 4.9f), cluster("Hex's Grip", 4.9f))),
             tier(row()));
 
     private static final UpgradeTreePlan MORTAR = UpgradeTreePlan.of(

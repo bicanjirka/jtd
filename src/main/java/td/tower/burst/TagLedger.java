@@ -32,12 +32,26 @@ final class TagLedger {
 
     /** Static: untags every enemy dead or badly hurt, and {@code discharge}s each of them still alive, in tag order. */
     public void settleStatic(Consumer<EnemyMob> discharge) {
-        for (EnemyMob enemy : this.take(enemy -> enemy.isDead()
-                || enemy.getHealthFraction() <= StaticMechanic.DISCHARGE_AT)) {
+        for (EnemyMob enemy : this.take(enemy -> enemy.isDead() || badlyHurt(enemy))) {
             if (!enemy.isDead()) {
                 discharge.accept(enemy);
             }
         }
+    }
+
+    /**
+     * Static at the moment of a hit: untags each of {@code struck} it tagged that is alive and badly hurt, and hands
+     * them back in the order they were struck.
+     */
+    public List<EnemyMob> takeBadlyHurt(List<EnemyMob> struck) {
+        List<EnemyMob> taken = new ArrayList<>(1);
+        for (EnemyMob enemy : struck) {
+            if (!enemy.isDead() && badlyHurt(enemy) && this.members.remove(enemy)) {
+                this.tagged.removeIf(held -> held == enemy);
+                taken.add(enemy);
+            }
+        }
+        return taken;
     }
 
     /** Soulbrand: untags every dead enemy, and {@code burst}s each of them that was killed, in tag order. */
@@ -53,6 +67,10 @@ final class TagLedger {
     public void clear() {
         this.tagged.clear();
         this.members.clear();
+    }
+
+    private static boolean badlyHurt(EnemyMob enemy) {
+        return enemy.getHealthFraction() <= StaticMechanic.DISCHARGE_AT;
     }
 
     /** Untags every enemy that matches {@code which} and hands them back, in the order they were tagged. */

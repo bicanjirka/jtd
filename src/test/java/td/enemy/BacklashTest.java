@@ -1,7 +1,6 @@
 package td.enemy;
 
 import org.junit.jupiter.api.Test;
-import td.damage.AttackOrigin;
 import td.damage.Damage;
 import td.damage.DamageUnits;
 import td.effect.DamageSink;
@@ -69,7 +68,7 @@ class BacklashTest {
         boss.applyEffect(Effect.shield(1500f, 100, DamageSink.none()));
         boss.doTick(1);
 
-        assertThat(credited).first().isEqualTo(Damage.magic(1500));
+        assertThat(credited).first().isEqualTo(Damage.magic(Math.round(1500 * boss.restoreFactor())));
         assertThat(credited).hasSize(2);
         assertThat(boss.getHealth()).isLessThan(wounded);
     }
@@ -123,33 +122,50 @@ class BacklashTest {
     }
 
     @Test
-    void aTurnedHealRunsOutWithTheEnemysTicksAndIsRenewedByWhoSentIt() {
-        DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 4);
+    void aHealUnderBacklashStrikesEachTickForWhatItWouldHaveGivenAndHealsNothing() {
+        DefinedEnemyMob enemy = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("spirited")
+                .withSpirit(50f));
+        enemy.doDamage(Damage.physical(enemy.getHealth() / 2));
         List<Damage> credited = new ArrayList<>();
         backlash(enemy, credited);
-        AttackOrigin mender = AttackOrigin.fresh();
-        enemy.applyEffect(Effect.heal(30, 50, DamageSink.none()), mender);
-        for (int tick = 1; tick <= 20; tick++) {
+        enemy.applyEffect(Effect.heal(30, 50, DamageSink.none()));
+        int wounded = enemy.getHealth();
+
+        for (int tick = 1; tick <= 4; tick++) {
             enemy.doTick(tick);
         }
-        credited.clear();
 
-        enemy.applyEffect(Effect.heal(30, 50, DamageSink.none()), mender);
-
-        assertThat(credited).containsExactly(Damage.magic(Math.round(30 * 20 * StatCurves.restoreFactor(0f))));
+        assertThat(credited).hasSize(4).containsOnly(Damage.magic(Math.round(30 * enemy.restoreFactor())));
+        assertThat(enemy.getHealth()).isLessThan(wounded);
     }
 
     @Test
-    void aHealTheEnemyHadWhenBacklashLandedStrikesAtOnceWhatItHadLeft() {
+    void aShieldUnderBacklashStrikesForWhatItWouldHaveHeldAndNeverGoesOn() {
+        DefinedEnemyMob enemy = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("spirited")
+                .withSpirit(50f));
+        List<Damage> credited = new ArrayList<>();
+        backlash(enemy, credited);
+
+        enemy.applyEffect(Effect.shield(1500f, 100, DamageSink.none()));
+
+        assertThat(credited).containsExactly(Damage.magic(Math.round(1500 * enemy.restoreFactor())));
+        assertThat(enemy.hasEffect(EffectKind.SHIELD)).isFalse();
+    }
+
+    @Test
+    void aHealTheEnemyHadWhenBacklashLandedStrikesTickByTickAsItWouldHaveHealed() {
         DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 4);
         enemy.doDamage(Damage.physical(enemy.getHealth() / 2));
         enemy.applyEffect(Effect.heal(30, 50, DamageSink.none()));
         List<Damage> credited = new ArrayList<>();
 
         backlash(enemy, credited);
+        boolean struckAtOnce = !credited.isEmpty();
+        enemy.doTick(1);
 
-        assertThat(credited).containsExactly(Damage.magic(Math.round(30 * 50 * StatCurves.restoreFactor(0f))));
-        assertThat(enemy.hasEffect(EffectKind.HEAL)).isFalse();
+        assertThat(struckAtOnce).isFalse();
+        assertThat(credited).containsExactly(Damage.magic(Math.round(30 * enemy.restoreFactor())));
+        assertThat(enemy.hasEffect(EffectKind.HEAL)).isTrue();
     }
 
     @Test

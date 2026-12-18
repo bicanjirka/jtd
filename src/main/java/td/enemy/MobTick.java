@@ -84,7 +84,6 @@ record MobTick(DefinedEnemyMob mob, GameWorld world) {
         MobObserver observer = this.mob.trace().observer();
         effects.tickFreezeMeter();
         boolean healthChanged = this.mob.recovery().regenerate(observer);
-        effects.tickRestores();
         if (healthChanged || !this.mob.stats().live().isEmpty()) {
             effects.tick(speed, this.world.getBoard().scale(), observer);
         }

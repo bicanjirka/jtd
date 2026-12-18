@@ -5,7 +5,7 @@ import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
 
-/** Contagion: a hex of an enemy killed with it splits in two, each half jumping on. */
+/** Contagion: a hex of an enemy killed with it moves on whole. */
 public final class ContagionMechanic implements BurstMechanic {
 
     @Override
@@ -16,8 +16,8 @@ public final class ContagionMechanic implements BurstMechanic {
     @Override
     public TermText describe() {
         return TermText.of("when a hexed enemy is killed, its ").plus(TowerTerm.HEX)
-                .plus(" splits in two, each half jumping, with the time it had left, to the nearest enemy within "
+                .plus(" moves on whole, with the time it had left, to the nearest enemy within "
                 + TermNumbers.cells(HexSpec.SPREAD_CELLS) + " without one; ").plus(EffectKind.DOOM)
-                .plus(" shares what it recorded between them");
+                .plus(" takes what it recorded along");
     }
 }

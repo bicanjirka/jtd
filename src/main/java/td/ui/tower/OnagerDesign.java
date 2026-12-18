@@ -42,8 +42,6 @@ final class OnagerDesign implements WorkDesign {
     private static final Color STONE = new Color(0xeef0f4);
     private static final Color FLINT = new Color(0x4a4e5a);
     private static final Color HARD = new Color(0x6a6e78);
-    private static final Color SPIKE = new Color(0xf0f0f4);
-    private static final int SPIKES = 3;
 
     @Override
     public int stepOf(TowerPose pose) {
@@ -122,7 +120,7 @@ final class OnagerDesign implements WorkDesign {
         return half;
     }
 
-    /** The stone in the cup: a dark knapped shard, a larger darker stone, or a light stone, set with spikes or not. */
+    /** The stone in the cup: a dark knapped shard, a larger darker stone, or a light stone. */
     private static void stone(BeingSketch frame, WorkPose pose, double tipX, double tipZ, double r) {
         if (pose.has(TowerCue.FLINT_STONES)) {
             frame.shard(tipX, 0, tipZ + 0.02, r * 2.4, r * 0.9, 0.1, 0, FLINT, 2);
@@ -130,13 +128,6 @@ final class OnagerDesign implements WorkDesign {
             frame.stone(tipX, 0, tipZ + r * 1.25, r * 1.3, HARD);
         } else {
             frame.stone(tipX, 0, tipZ + r, r, STONE);
-            if (pose.has(TowerCue.SHARP_STONES)) {
-                for (int i = 0; i < SPIKES; i++) {
-                    double a = Math.toRadians(90 + 360.0 * i / SPIKES);
-                    frame.shard(tipX + r * 0.7 * Math.cos(a), r * 0.7 * Math.sin(a), tipZ + r * 1.4, r * 1.1,
-                            r * 0.35, 0.6, a, SPIKE, 1);
-                }
-            }
         }
     }
 }

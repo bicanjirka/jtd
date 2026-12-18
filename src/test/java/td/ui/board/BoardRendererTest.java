@@ -1,12 +1,16 @@
 package td.ui.board;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import td.GameEngine;
 import td.cell.CellHighlight;
 import td.damage.AttackOrigin;
+import td.damage.Damage;
 import td.damage.DamageUnits;
 import td.effect.DamageSink;
 import td.effect.Effect;
+import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
 import td.fixtures.BoardFixtures;
 import td.fixtures.EnemyFixtures;
@@ -20,11 +24,22 @@ import td.stat.StatModifiers;
 import td.tower.ComposedTower;
 import td.tower.Tower;
 import td.tower.TowerFactory;
+import td.tower.TowerModifiers;
 import td.tower.TowerStat;
+import td.tower.burst.BurstTower;
+import td.tower.burst.DoomHex;
+import td.tower.burst.HexMechanic;
+import td.tower.burst.SoulbrandMechanic;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
 import td.tower.scorcher.ScorcherTower;
+import td.tower.upgrade.MechanicCatalogue;
+import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeTier;
+import td.tower.upgrade.UpgradeTree;
 import td.ui.render.BoardReadouts;
+import td.ui.render.EnemyBarLook;
+import td.ui.render.EnemyBarsDraw;
 import td.ui.render.EnemyBeltDraw;
 import td.ui.render.EnemyHeatDraw;
 import td.ui.render.RenderFrame;
@@ -42,8 +57,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+import static td.tower.upgrade.MechanicCatalogue.entry;
 
 class BoardRendererTest {
+
+    /** Ticks to wait for something that must happen, so a test that never gets there fails fast. */
+    private static final int PATIENCE = 300;
 
     private static GameEngine newEngine() {
         GameEngine engine = new GameEngine(new RecordingGameHost());
@@ -213,5 +233,49 @@ class BoardRendererTest {
                 "other belt");
         assertThat(selectedOnly).containsExactlyInAnyOrder("gauge at " + selectedX, "inspected belt");
         assertThat(off).isEmpty();
+    }
+
+    /** A Hexer that knows only Hex of Doom, its damage so high that each stone it lands fills its bar. */
+    private static ComposedTower<BurstTower> doomCaster(GameWorld world) {
+        UpgradeNode hexer = UpgradeNode.of("test.hexer", "Hexer", 1).inTier(1);
+        UpgradeNode doom = UpgradeNode.of("test.hex_of_doom", "Hex of Doom", 1).after(hexer).inTier(1);
+        List<UpgradeTier> tiers = List.of(UpgradeTier.open(), UpgradeTier.gated(60));
+        ComposedTower<BurstTower> tower = TowerFixtures.burstOwning(world, 3, 3,
+                UpgradeTree.of(tiers, List.of(hexer, doom), List.of()), MechanicCatalogue.of(
+                        entry(hexer.id(), SoulbrandMechanic::new),
+                        entry(doom.id(), () -> new HexMechanic(new DoomHex(), 1))));
+        return TowerFixtures.buffed(tower, world, TowerModifiers.damageTimes(1000f));
+    }
+
+    private static EnemyBarsDraw.Bar healthBarOf(RenderFrame frame) {
+        return frame.scene().stream().filter(EnemyBarsDraw.class::isInstance).map(EnemyBarsDraw.class::cast)
+                .flatMap(bars -> bars.bars().stream()).filter(bar -> bar.look() == EnemyBarLook.HEALTH)
+                .findFirst().orElseThrow();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0.05, false", "0.999, true"})
+    void aDoomedEnemysHealthBarShowsWhatItsDoomThenTakes(float shareOfWhatIsLeft, boolean kills) {
+        GameWorld world = worldAheadOfAScorcherCell();
+        DefinedEnemyMob enemy = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("doomed")
+                .withHealthAndPrice(1_000_000, 0).withBaseSpeed(0f));
+        ComposedTower<BurstTower> hexer = doomCaster(world);
+        world.towers().add(hexer);
+        int t = 0;
+        for (; t < PATIENCE && !(enemy.hasEffect(EffectKind.DOOM) && hexer.kind().stonesInFlight().isEmpty()); t++) {
+            hexer.doTick(t);
+            enemy.doTick(t);
+        }
+        enemy.doDamage(Damage.physical(Math.round(enemy.getHealth() * shareOfWhatIsLeft)));
+        float health = enemy.getHealthFraction();
+
+        EnemyBarsDraw.Doom shown = healthBarOf(rendererFor(world).buildFrame(t, 0.0, 0.0)).doom();
+        for (; enemy.hasEffect(EffectKind.DOOM) && t < PATIENCE * 2; t++) {
+            enemy.doTick(t);
+        }
+        hexer.doTick(t);
+
+        assertThat(shown.share()).isPositive().isCloseTo(health - enemy.getHealthFraction(), within(1e-5f));
+        assertThat(shown.kills()).isEqualTo(enemy.isDead()).isEqualTo(kills);
     }
 }

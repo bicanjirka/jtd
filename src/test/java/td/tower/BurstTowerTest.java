@@ -8,12 +8,17 @@ import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.damage.DamageType;
 import td.damage.DamageUnits;
+import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
+import td.enemy.DefinedEnemyMob;
 import td.fixtures.BoardFixtures;
+import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.path.Path;
+import td.path.Vec2;
 import td.tower.burst.ArcMechanic;
 import td.tower.burst.ArcSpec;
 import td.tower.burst.BacklashHex;
@@ -22,6 +27,7 @@ import td.tower.burst.BlightCloudMechanic;
 import td.tower.burst.BlightHex;
 import td.tower.burst.BurstMechanic;
 import td.tower.burst.BurstTower;
+import td.tower.burst.ChargeRate;
 import td.tower.burst.ChokingHexesMechanic;
 import td.tower.burst.ContagionMechanic;
 import td.tower.burst.Curse;
@@ -49,6 +55,7 @@ import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
 /**
@@ -60,6 +67,7 @@ class BurstTowerTest {
     private static final int S = BoardFixtures.SCALE;
     /** Ticks to wait for something that must happen, so a test that never gets there fails fast. */
     private static final int PATIENCE = 200;
+    private static final Damage DISCHARGE = Damage.magic(DamageUnits.ofPoints(StaticMechanic.DISCHARGE_POINTS));
 
     private final GameWorld context = WorldFixtures.newWorldOnBoard(S, 20, 20);
     private int now;
@@ -190,6 +198,11 @@ class BurstTowerTest {
                 .toList();
     }
 
+    /** The fill of the bar of the one ability the tower owns, in units. */
+    private static float barFill(ComposedTower<BurstTower> tower) {
+        return tower.abilities().getFirst().bar().fill().inUnits();
+    }
+
     private static List<Damage> magicHits(FakeEnemyMob enemy) {
         return enemy.hits().stream().filter(hit -> hit.type() == DamageType.MAGIC).toList();
     }
@@ -265,30 +278,63 @@ class BurstTowerTest {
     }
 
     @Test
-    void staticDischargesIntoAnEnemyItDamagedOnceThatEnemyIsBadlyHurt() {
+    void staticGoesOffOnceItsEnemyIsBadlyHurtAndThenWithEveryHitAtOnce() {
         ComposedTower<BurstTower> tower = this.tower("Stormcaller");
-        FakeEnemyMob hurt = near(tower, 1, 0).atHealthFraction(StaticMechanic.DISCHARGE_AT / 2);
-        FakeEnemyMob whole = ghostBeside(hurt, 0f);
-        this.enemies(hurt, whole);
+        FakeEnemyMob target = near(tower, 1, 0);
+        this.enemies(target);
 
         this.landFirstStone(tower);
+        List<Damage> whileWhole = magicHits(target);
+        target.atHealthFraction(StaticMechanic.DISCHARGE_AT / 2);
         this.run(tower, 1);
+        List<Damage> onceHurt = magicHits(target);
+        this.runUntil(tower, () -> !tower.kind().stonesInFlight().isEmpty());
+        this.runUntil(tower, () -> tower.kind().stonesInFlight().isEmpty());
+        List<Damage> asTheNextStoneLands = magicHits(target);
 
-        assertThat(magicHits(hurt)).containsExactly(Damage.magic(DamageUnits.ofPoints(StaticMechanic.DISCHARGE_POINTS)));
-        assertThat(magicHits(whole)).isEmpty();
+        assertThat(whileWhole).isEmpty();
+        assertThat(onceHurt).containsExactly(DISCHARGE);
+        assertThat(asTheNextStoneLands).containsExactly(DISCHARGE, DISCHARGE);
     }
 
     @Test
-    void theSparkADischargeSendsHomeChargesTheNextStoneWithAnArc() {
-        ComposedTower<BurstTower> tower = this.tower("Arc");
-        FakeEnemyMob heavy = near(tower, 1, 0).atHealthFraction(StaticMechanic.DISCHARGE_AT / 2)
-                .withMaxHealthPoints(1_000_000);
-        this.enemies(heavy);
+    void aDischargeChargesTheBarsWithWhatItDealtOnlyOnceItsSparkLands() {
+        ComposedTower<BurstTower> tower = this.tower("Thunderstrike");
+        float share = 0.5f;
+        FakeEnemyMob hurt = near(tower, 1, 0).atHealthFraction(StaticMechanic.DISCHARGE_AT / 2)
+                .takingShareOfEveryHit(share);
+        this.enemies(hurt);
 
         this.landFirstStone(tower);
-        this.runUntil(tower, () -> !tower.kind().stonesInFlight().isEmpty());
+        int dischargesDealt = magicHits(hurt).size();
+        float whenDealt = barFill(tower);
+        this.runUntil(tower, () -> tower.kind().wispsInFlight().isEmpty());
+        float whenHome = barFill(tower);
 
-        assertThat(tower.kind().stonesInFlight().getFirst().charged()).isTrue();
+        assertThat(dischargesDealt).isEqualTo(1);
+        assertThat(whenHome - whenDealt)
+                .isCloseTo(StaticMechanic.DISCHARGE_POINTS * share / ChargeRate.DAMAGE_PER_UNIT, within(1e-4f));
+    }
+
+    @Test
+    void aSoulbrandBurstChargesTheBarsWithWhatItDealtOnlyOnceItsSoulLands() {
+        ComposedTower<BurstTower> tower = this.tower("Hex of Doom");
+        float share = 0.5f;
+        FakeEnemyMob victim = near(tower, 1, 0);
+        victim.dieOnAnyHit();
+        FakeEnemyMob close = ghostBeside(victim, SoulbrandMechanic.BURST_CELLS / 2).takingShareOfEveryHit(share);
+        this.enemies(victim, close);
+
+        this.landFirstStone(tower);
+        this.run(tower, 1);
+        int burstsDealt = magicHits(close).size();
+        float whenDealt = barFill(tower);
+        this.runUntil(tower, () -> tower.kind().wispsInFlight().isEmpty());
+        float whenHome = barFill(tower);
+
+        assertThat(burstsDealt).isEqualTo(1);
+        assertThat(whenHome - whenDealt)
+                .isCloseTo(SoulbrandMechanic.BURST_POINTS * share / ChargeRate.DAMAGE_PER_UNIT, within(1e-4f));
     }
 
     @Test
@@ -307,18 +353,16 @@ class BurstTowerTest {
     }
 
     @Test
-    void anArcJumpTagsNothingSoItsHitEarnsNoSpark() {
+    void anArcJumpLeavesStaticThatGoesOffAtOnceOnABadlyHurtEnemy() {
         ComposedTower<BurstTower> tower = this.casting("Arc");
         FakeEnemyMob target = near(tower, 1, 0);
         FakeEnemyMob next = ghostBeside(target, (BurstTower.EDGE_CELLS + ArcSpec.REACH_CELLS) / 2)
-                .atHealthFraction(StaticMechanic.DISCHARGE_AT / 2).withMaxHealthPoints(1_000_000);
+                .atHealthFraction(StaticMechanic.DISCHARGE_AT / 2);
         this.enemies(target, next);
 
         this.runUntil(tower, () -> !magicHits(next).isEmpty());
-        this.run(tower, 10);
 
-        assertThat(magicHits(next)).hasSize(1);
-        assertThat(tower.kind().wispsInFlight()).isEmpty();
+        assertThat(magicHits(next)).hasSize(2).last().isEqualTo(DISCHARGE);
     }
 
     @ParameterizedTest
@@ -458,9 +502,36 @@ class BurstTowerTest {
         enemy.expire(EffectKind.DOOM);
         this.run(tower, 1);
 
-        assertThat(enemy.hits().get(hitsBeforeEnd)).isEqualTo(Damage.magic(Math.round(10_000 * HexSpec.DOOM_SHARE)));
+        assertThat(enemy.hits().get(hitsBeforeEnd)).isEqualTo(Damage.trueDamage(DamageType.MAGIC, Math.round(10_000 * HexSpec.DOOM_SHARE)));
         assertThat(enemy.attackers().get(hitsBeforeEnd).piercesShields()).isTrue();
         assertThat(enemy.attackers().get(hitsBeforeEnd).delivery().name()).isEqualTo("HIT");
+    }
+
+    @Test
+    void aDoomPaysItsShareOfWhatItRecordedAsTrueDamageWhateverTheEnemysResistAndDebuffsWhenItEnds() {
+        GameWorld world = WorldFixtures.newWorldOnBoard(S, 20, 20);
+        world.setPath(new Path(List.of(new Vec2(150, 112), new Vec2(600, 112))));
+        DefinedEnemyMob enemy = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("warded")
+                .withHealthAndPrice(1_000_000, 0).withBaseSpeed(0f).withMagicResist(200f).withInsulation(30f));
+        ComposedTower<BurstTower> tower = TowerFixtures.buffed(burst(world, "Hex of Doom"), world,
+                TowerModifiers.damageTimes(1000f));
+        int t = 0;
+        for (; t < PATIENCE && !enemy.hasEffect(EffectKind.DOOM); t++) {
+            tower.doTick(t);
+            enemy.doTick(t);
+        }
+        int whenHexed = enemy.getHealth();
+        enemy.doDamage(Damage.physical(DamageUnits.ofPoints(5000)), AttackProfile.none());
+
+        enemy.applyEffect(Effect.vulnerable(5, PATIENCE * 2, DamageSink.none()));
+        enemy.applyEffect(Effect.sundered(5));
+        int beforePayout = enemy.getHealth();
+        for (; enemy.hasEffect(EffectKind.DOOM) && t < PATIENCE * 2; t++) {
+            enemy.doTick(t);
+        }
+        tower.doTick(t);
+
+        assertThat(beforePayout - enemy.getHealth()).isEqualTo(Math.round((whenHexed - beforePayout) * HexSpec.DOOM_SHARE));
     }
 
     @Test
@@ -599,33 +670,80 @@ class BurstTowerTest {
                 .isEqualTo(crowd.subList(0, HexSpec.CLOUD_TARGETS));
     }
 
+    @ParameterizedTest
+    @CsvSource({"Hex of Doom, 1", "Twin Hex, 2"})
+    void aHexerHoldsNoMoreDoomsThanOneCastCurses(String node, int most) {
+        ComposedTower<BurstTower> tower = this.casting("Hex of Doom", node);
+        FakeEnemyMob first = near(tower, 1, 0);
+        FakeEnemyMob second = near(tower, -1, 0);
+        FakeEnemyMob third = near(tower, 0, 1);
+        this.enemies(first, second, third);
+
+        this.run(tower, PATIENCE);
+
+        assertThat(Stream.of(first, second, third).filter(enemy -> enemy.hasEffect(EffectKind.DOOM))).hasSize(most);
+        assertThat(tower.kind().cursesInFlight()).isEmpty();
+    }
+
     @Test
-    void contagionSplitsTheBlightOfAnEnemyThatDiedBetweenTheTwoNearestEnemiesWithoutOne() {
+    void withoutContagionAHexEndsWithTheEnemyKilledWithIt() {
+        ComposedTower<BurstTower> tower = this.casting("Hex of Doom");
+        FakeEnemyMob carrier = near(tower, 1, 0);
+        FakeEnemyMob beside = ghostBeside(carrier, HexSpec.SPREAD_CELLS / 3);
+        this.enemies(carrier, beside);
+        this.runUntil(tower, () -> carrier.hasEffect(EffectKind.DOOM));
+
+        carrier.dieOnAnyHit();
+        carrier.doDamage(Damage.physical(1), AttackProfile.none());
+        this.run(tower, PATIENCE);
+
+        assertThat(beside.hasEffect(EffectKind.DOOM)).isFalse();
+    }
+
+    @Test
+    void contagionMovesAHexWholeToTheNearestEnemyWithinReachThatCarriesNoHex() {
         ComposedTower<BurstTower> tower = this.casting("Hex of Blight", "Contagion");
         FakeEnemyMob carrier = near(tower, 1, 0);
-        FakeEnemyMob nearest = ghostBeside(carrier, HexSpec.SPREAD_CELLS / 3);
-        FakeEnemyMob further = ghostBeside(carrier, HexSpec.SPREAD_CELLS * 2 / 3);
-        FakeEnemyMob farthest = ghostBeside(carrier, HexSpec.SPREAD_CELLS * 0.9f);
-        this.enemies(carrier, nearest, further, farthest);
+        FakeEnemyMob hexed = ghostBeside(carrier, HexSpec.SPREAD_CELLS / 4);
+        hexed.applyEffect(Effect.hex(EffectKind.DOOM, PATIENCE * 2, DamageSink.none()));
+        FakeEnemyMob free = ghostBeside(carrier, HexSpec.SPREAD_CELLS / 2);
+        FakeEnemyMob further = ghostBeside(carrier, HexSpec.SPREAD_CELLS * 3 / 4);
+        this.enemies(carrier, hexed, free, further);
         this.runUntil(tower, () -> carrier.hasEffect(EffectKind.BLIGHT));
 
         carrier.dieOnAnyHit();
         carrier.doDamage(Damage.physical(1), AttackProfile.none());
-        this.runUntil(tower, () -> nearest.hasEffect(EffectKind.BLIGHT) && further.hasEffect(EffectKind.BLIGHT));
+        this.runUntil(tower, () -> free.hasEffect(EffectKind.BLIGHT));
+        this.run(tower, PATIENCE);
 
-        assertThat(nearest.hasEffect(EffectKind.BLIGHT)).isTrue();
-        assertThat(further.hasEffect(EffectKind.BLIGHT)).isTrue();
-        assertThat(farthest.hasEffect(EffectKind.BLIGHT)).isFalse();
+        assertThat(free.hasEffect(EffectKind.BLIGHT)).isTrue();
+        assertThat(hexed.hasEffect(EffectKind.BLIGHT)).isFalse();
+        assertThat(further.hasEffect(EffectKind.BLIGHT)).isFalse();
     }
 
     @Test
-    void aDoomWhoseEnemyDiedJumpsToTheNearestEnemyWithoutOneCarryingWhatItRecorded() {
-        ComposedTower<BurstTower> tower = this.casting("Hex of Doom");
+    void contagionMovesAHexToNoEnemyBeyondItsReach() {
+        ComposedTower<BurstTower> tower = this.casting("Hex of Blight", "Contagion");
+        FakeEnemyMob carrier = near(tower, 1, 0);
+        FakeEnemyMob beyond = ghostBeside(carrier, HexSpec.SPREAD_CELLS * 1.2f);
+        this.enemies(carrier, beyond);
+        this.runUntil(tower, () -> carrier.hasEffect(EffectKind.BLIGHT));
+
+        carrier.dieOnAnyHit();
+        carrier.doDamage(Damage.physical(1), AttackProfile.none());
+        this.run(tower, PATIENCE);
+
+        assertThat(beyond.hasEffect(EffectKind.BLIGHT)).isFalse();
+    }
+
+    @Test
+    void contagionMovesADoomWithWhatItRecorded() {
+        ComposedTower<BurstTower> tower = this.casting("Hex of Doom", "Contagion");
         FakeEnemyMob carrier = near(tower, 1, 0);
         FakeEnemyMob nearest = ghostBeside(carrier, HexSpec.SPREAD_CELLS / 3);
-        FakeEnemyMob further = ghostBeside(carrier, HexSpec.SPREAD_CELLS * 2 / 3);
-        this.enemies(carrier, nearest, further);
+        this.enemies(carrier, nearest);
         this.runUntil(tower, () -> carrier.hasEffect(EffectKind.DOOM));
+        long takenBefore = carrier.damageTaken();
         carrier.doDamage(Damage.physical(10_000), AttackProfile.none());
 
         carrier.dieOnAnyHit();
@@ -635,32 +753,9 @@ class BurstTowerTest {
         nearest.expire(EffectKind.DOOM);
         this.run(tower, 1);
 
-        assertThat(further.hasEffect(EffectKind.DOOM)).isFalse();
         assertThat(nearest.hits().get(hitsBeforeEnd))
-                .isEqualTo(Damage.magic(Math.round(10_000 * HexSpec.DOOM_SHARE)));
-    }
-
-    @Test
-    void contagionSplitsADoomsRecordBetweenItsTwoHalves() {
-        ComposedTower<BurstTower> tower = this.casting("Hex of Doom", "Contagion");
-        FakeEnemyMob carrier = near(tower, 1, 0);
-        FakeEnemyMob first = ghostBeside(carrier, HexSpec.SPREAD_CELLS / 3);
-        FakeEnemyMob second = ghostBeside(carrier, HexSpec.SPREAD_CELLS * 2 / 3);
-        this.enemies(carrier, first, second);
-        this.runUntil(tower, () -> carrier.hasEffect(EffectKind.DOOM));
-        carrier.doDamage(Damage.physical(10_000), AttackProfile.none());
-
-        carrier.dieOnAnyHit();
-        carrier.doDamage(Damage.physical(1), AttackProfile.none());
-        this.runUntil(tower, () -> first.hasEffect(EffectKind.DOOM) && second.hasEffect(EffectKind.DOOM));
-        int firstHits = first.hits().size();
-        int secondHits = second.hits().size();
-        first.expire(EffectKind.DOOM);
-        second.expire(EffectKind.DOOM);
-        this.run(tower, 1);
-
-        assertThat(first.hits().get(firstHits)).isEqualTo(Damage.magic(Math.round(5_000 * HexSpec.DOOM_SHARE)));
-        assertThat(second.hits().get(secondHits)).isEqualTo(Damage.magic(Math.round(5_000 * HexSpec.DOOM_SHARE)));
+                .isEqualTo(Damage.trueDamage(DamageType.MAGIC,
+                        Math.round((carrier.damageTaken() - takenBefore) * HexSpec.DOOM_SHARE)));
     }
 
     @Test

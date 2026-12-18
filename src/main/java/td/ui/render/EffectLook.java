@@ -168,9 +168,8 @@ public enum EffectLook implements ColorRole {
     SOUL_EMBER,
     FIRE_SMOKE,
     SOUL_SMOKE,
-    /** A Burst's stone in flight as its stone nodes make it: a dark knapped shard, set with spikes, larger and darker. */
+    /** A Burst's stone in flight as its stone nodes make it: a dark knapped shard, larger and darker. */
     FLINT_STONE,
-    SHARP_STONE,
     HARD_STONE,
     /** Where the Sundial's shadow strikes an enemy. */
     SHADOW_STRIKE,

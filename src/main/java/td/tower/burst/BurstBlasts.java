@@ -21,9 +21,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Where a Burst's stone lands: a hit on everyone within its edge, the core in full, whose damage tags for the passive
- * and earns the currency; a charged stone's Arc starts there, and the blast is drawn a moment. The blasts drawn are
- * fight state, which {@link #endFight()} replaces whole.
+ * Where a Burst's stone lands: a hit on everyone within its edge, the core in full, whose damage tags for the passive,
+ * sets off the stacks it reaches under Static's line and earns the currency; a charged stone's Arc starts there, and
+ * the blast is drawn a moment. The blasts drawn are fight state, which {@link #endFight()} replaces whole.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BurstBlasts {
@@ -55,8 +55,8 @@ final class BurstBlasts {
 
     /**
      * {@code stone} lands with the stats it was thrown with: everything within its edge takes a hit, the core at full
-     * damage; what it damaged carries the passive's stack, and what it dealt earns the currency. A charged stone starts
-     * its Arc from there.
+     * damage; what it damaged carries the passive's stack, what it struck badly hurt discharges at once, and what it dealt
+     * earns the currency. A charged stone starts its Arc from there.
      */
     void land(Stone stone, BurstSpec spec) {
         TowerStats stats = stone.stats();
@@ -66,6 +66,7 @@ final class BurstBlasts {
         List<EnemyMob> caught = InRangeTargetQuery.everyone(at, edge).matching(this.enemies);
         float core2 = core * core;
         long credited = 0L;
+        List<EnemyMob> struck = new ArrayList<>(caught.size());
         for (EnemyMob enemy : caught) {
             double dx = enemy.getX() - at.x();
             double dy = enemy.getY() - at.y();
@@ -79,8 +80,10 @@ final class BurstBlasts {
             this.arming.report(enemy, HitKind.BLAST, enemy.isDead());
             credited += hit.credited();
             this.passive.tag(enemy, hit, spec);
+            struck.add(enemy);
         }
         this.passive.earnFor(credited, spec);
+        this.passive.struck(struck, at, spec);
         this.blasts.add(new Blast(at, core, edge, this.clock.now()));
         if (stone.charged()) {
             this.lightning.startArc(at, stats, spec.arc());

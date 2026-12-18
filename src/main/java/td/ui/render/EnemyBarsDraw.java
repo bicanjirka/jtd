@@ -37,9 +37,10 @@ public record EnemyBarsDraw(float x, float y, float width, float alpha, List<Bar
      *              that gives none
      * @param seal  the lock on it, if there is one
      * @param notches where along it something waits, as shares of its width: the phases still ahead of a boss
+     * @param doom    the part of it a Doom will take as it ends; none on every bar but health
      */
     public record Bar(EnemyBarLook look, float fill, BarMark mark, Optional<MarkerLook> gives, List<Float> notches,
-                      Optional<Seal> seal) {
+                      Optional<Seal> seal, Doom doom) {
 
         public Bar {
             notches = List.copyOf(notches);
@@ -57,15 +58,34 @@ public record EnemyBarsDraw(float x, float y, float width, float alpha, List<Bar
 
         /** A cast's bar. */
         public Bar(EnemyBarLook look, float fill, BarMark mark, Optional<MarkerLook> gives) {
-            this(look, fill, mark, gives, List.of(), Optional.empty());
+            this(look, fill, mark, gives, List.of(), Optional.empty(), Doom.none());
         }
 
         public Bar withNotches(List<Float> at) {
-            return new Bar(this.look, this.fill, this.mark, this.gives, at, this.seal);
+            return new Bar(this.look, this.fill, this.mark, this.gives, at, this.seal, this.doom);
         }
 
         public Bar withSeal(Seal on) {
-            return new Bar(this.look, this.fill, this.mark, this.gives, this.notches, Optional.of(on));
+            return new Bar(this.look, this.fill, this.mark, this.gives, this.notches, Optional.of(on), this.doom);
+        }
+
+        public Bar withDoom(Doom taken) {
+            return new Bar(this.look, this.fill, this.mark, this.gives, this.notches, this.seal, taken);
+        }
+    }
+
+    /**
+     * What the Dooms on an enemy will take of its health as they end, at the end of its health bar.
+     *
+     * @param share what they take, as a share of the bar's width, no more than it is filled
+     * @param kills whether that is all of its health
+     */
+    public record Doom(float share, boolean kills) {
+
+        private static final Doom NONE = new Doom(0f, false);
+
+        public static Doom none() {
+            return NONE;
         }
     }
 

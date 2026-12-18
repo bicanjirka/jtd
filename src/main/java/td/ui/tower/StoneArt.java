@@ -23,8 +23,6 @@ final class StoneArt {
     /** A flint shard, a hard stone and a stone's spikes, in a plain stone's radius. */
     private static final float FLINT_SIZE = 4.4f;
     private static final float HARD_SIZE = 1.3f;
-    private static final float SPIKE_SIZE = 2.2f;
-    private static final int SPIKES = 3;
     /** A stone's shadow is this many of its radius wide, to each side. */
     private static final float SHADOW_WIDTH = 1.4f;
 
@@ -40,7 +38,7 @@ final class StoneArt {
 
     /**
      * A thrown stone: a lit stone with a light top plane, so it reads on a grey floor, or the stone its node made it (a
-     * dark shard, a stone set with spikes, a larger darker one); a charged one wears a blue halo and two sparks.
+     * dark shard, a larger darker one); a charged one wears a blue halo and two sparks.
      */
     private static void stone(Graphics2D g2, EffectLook look, float x, float y, float radius, int scale,
                               SceneLight light) {
@@ -51,19 +49,11 @@ final class StoneArt {
         if (look == EffectLook.FLINT_STONE) {
             BeingStamps.paint(g2, StandingMotif.SHARD, look, 0, x, y, radius * FLINT_SIZE / scale,
                     scale, light, 1f);
-        } else if (look == EffectLook.HARD_STONE || look == EffectLook.SHARP_STONE) {
-            BeingStamps.paint(g2, StandingMotif.CHIP, look, 0, x, y,
-                    radius * (look == EffectLook.HARD_STONE ? HARD_SIZE : 1) / scale, scale, light, 1f);
+        } else if (look == EffectLook.HARD_STONE) {
+            BeingStamps.paint(g2, StandingMotif.CHIP, look, 0, x, y, radius * HARD_SIZE / scale, scale, light, 1f);
         } else {
             BeingStamps.paint(g2, StandingMotif.CHIP, EffectLook.STONE, TONE, x, y, radius / scale, scale,
                     light, 1f);
-        }
-        if (look == EffectLook.SHARP_STONE) {
-            for (int i = 0; i < SPIKES; i++) {
-                double a = Math.toRadians(-90 + 360.0 * i / SPIKES);
-                BeingStamps.paint(g2, StandingMotif.SHARD, look, 0, (float) (x + radius * 0.7 * Math.cos(a)),
-                        (float) (y + radius * 0.7 * Math.sin(a)), radius * SPIKE_SIZE / scale, scale, light, 1f, i);
-            }
         }
         if (charged) {
             BeingStamps.paint(g2, StandingMotif.BEAD, EffectLook.ARC, 0, x + radius * 0.7f, y - radius * 0.6f,

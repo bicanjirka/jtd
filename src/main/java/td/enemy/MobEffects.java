@@ -96,21 +96,14 @@ final class MobEffects {
     }
 
     /**
-     * Puts the effect on at the length this mob gives it; a hex landing turns a heal already on, and a shield landing
-     * lifts what its traits keep out while one holds.
+     * Puts the effect on at the length this mob gives it; a shield landing lifts what its traits keep out while one
+     * holds.
      */
     private void applyTimed(Effect incoming, AttackOrigin from, MobObserver observer) {
-        boolean hexed = this.restores.turns();
         this.applyRetimed(incoming, observer);
         if (incoming.kind() == EffectKind.SHIELD) {
             this.live.effects().stream().filter(this.admission::shieldKeepsOut).map(Effect::kind).forEach(this.live::consume);
             this.stats.invalidate();
-            observer.effectsNow(this.live, from);
-        }
-        if (!hexed && this.restores.turns()) {
-            RestoreGate.Arrival had = this.restores.began(this.restoreWorth());
-            this.stats.invalidate();
-            this.settle(had, from, observer);
             observer.effectsNow(this.live, from);
         }
     }
@@ -229,11 +222,6 @@ final class MobEffects {
     /** A live tick of the freeze meter: it fills while frozen and drains while the mob moves. */
     void tickFreezeMeter() {
         this.freezeMeter.tick(this.live.has(EffectKind.FREEZE), !this.live.isStopped());
-    }
-
-    /** A live tick of the {@link RestoreGate}. */
-    void tickRestores() {
-        this.restores.tick();
     }
 
     /** Whether the freeze meter still counts time spent frozen. */

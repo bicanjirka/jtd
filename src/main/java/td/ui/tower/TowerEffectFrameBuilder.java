@@ -47,7 +47,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private final BurstEffectFrameBuilder burst;
     private final TowerGaugeFrameBuilder gauges = new TowerGaugeFrameBuilder();
     private final EnemyFrameBuilder.HeatSources heat = new EnemyFrameBuilder.HeatSources();
-    private final EnemyFrameBuilder.EggCovers covers = new EnemyFrameBuilder.EggCovers();
+    private final EnemyFrameBuilder.HexMarks hexMarks = new EnemyFrameBuilder.HexMarks();
 
     public TowerEffectFrameBuilder(GameWorld world, int gameTime, double interpolationAlpha,
             double animationSeconds) {
@@ -60,7 +60,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         this.aerie = new AerieEffectFrameBuilder(this.frame, world);
         this.mortar = new MortarEffectFrameBuilder(this.frame, world, this.heat);
         this.sniper = new SniperEffectFrameBuilder(this.frame, world);
-        this.burst = new BurstEffectFrameBuilder(this.frame, world, this.covers);
+        this.burst = new BurstEffectFrameBuilder(this.frame, world, this.hexMarks);
     }
 
     /** The refund coin at the tower's foot while some of it still sells back in full; a jam shows as its glow. */
@@ -151,9 +151,9 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         return this.obelisk.runeMarks();
     }
 
-    /** Where a Doom's bite covers a shield's egg, known once every tower is added. */
-    public EnemyFrameBuilder.EggCovers eggCovers() {
-        return this.covers;
+    /** Where a Doom's bite covers a shield's egg and what each enemy's Dooms will take, known once every tower is added. */
+    public EnemyFrameBuilder.HexMarks hexMarks() {
+        return this.hexMarks;
     }
 
     /** The Nukes showing this frame, which may light the board. */

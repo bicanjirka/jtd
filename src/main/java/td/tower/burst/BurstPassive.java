@@ -10,7 +10,6 @@ import td.tower.TowerHits;
 import td.tower.TowerSite;
 import td.tower.TowerStatPublisher;
 import td.tower.TurnClock;
-import td.tower.ability.AbilityUnits;
 import td.tower.targeting.InRangeTargetQuery;
 import td.util.ThreadConfined;
 
@@ -18,10 +17,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The fork's passive and its currency: the stack a stone's hit leaves on its enemy, how each stack settles (Static's
- * discharge, Soulbrand's burst), the spark or soul that flies home with its pay, and what a stone's damage earns. What
- * it holds is fight state, which
- * {@link #endFight()} replaces whole.
+ * The fork's passive and its currency: the stack a stone's or an Arc's hit leaves on its enemy, how each stack settles
+ * (Static's discharge, Soulbrand's burst), the spark or soul that flies home with what it dealt, and what a stone's
+ * damage earns. What it holds is fight state, which {@link #endFight()} replaces whole.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BurstPassive {
@@ -56,8 +54,23 @@ final class BurstPassive {
     /** What a stone's hits credited, {@code credited} in damage units, earns of the fork's currency. */
     void earnFor(long credited, BurstSpec spec) {
         if (spec.passive() != Passive.NONE && credited > 0L) {
-            this.abilityBars.earn(AbilityUnits.forDamage((int) Math.min(Integer.MAX_VALUE, credited), spec.damagePerUnit()));
+            this.abilityBars.earn(ChargeRate.forDamage(credited, spec.damagePerUnit()));
         }
+    }
+
+    /**
+     * One blast or bolt struck {@code struck}: under Static, the stack of each that is now badly hurt discharges at
+     * once, and one spark flies home from {@code at} with all they dealt.
+     */
+    void struck(List<EnemyMob> struck, Vec2 at, BurstSpec spec) {
+        if (spec.passive() != Passive.STATIC) {
+            return;
+        }
+        long dealt = 0L;
+        for (EnemyMob enemy : this.stacks.tags.takeBadlyHurt(struck)) {
+            dealt += this.discharge(enemy);
+        }
+        this.sendHome(at, Passive.STATIC, dealt);
     }
 
     /** Static discharges what it tagged once badly hurt; Soulbrand bursts what it tagged once killed. */
@@ -66,38 +79,43 @@ final class BurstPassive {
             return;
         }
         switch (spec.passive()) {
-            case STATIC -> this.stacks.tags.settleStatic(this::discharge);
+            case STATIC -> this.stacks.tags.settleStatic(
+                    enemy -> this.sendHome(enemy.position(), Passive.STATIC, this.discharge(enemy)));
             case SOULBRAND -> this.stacks.tags.settleSoulbrand(this::burstSoul);
             case NONE -> this.stacks.tags.clear();
         }
     }
 
-    /** Static: this tower's stack discharges into the enemy alone, and a spark runs home with Sparks. */
-    private void discharge(EnemyMob enemy) {
-        this.hits.deal(enemy, StaticMechanic.discharge(), this.published.stats().attack().withoutCrits());
-        this.sendHome(enemy, Passive.STATIC);
+    /** Static: this tower's stack discharges into the enemy alone; what it credited. */
+    private long discharge(EnemyMob enemy) {
+        return this.hits.land(enemy, StaticMechanic.discharge(), this.published.stats().attack().withoutCrits())
+                .credited();
     }
 
     /** Soulbrand: this tower's stack bursts around where the enemy died, tagging nothing, and its soul flies home. */
     private void burstSoul(EnemyMob dead) {
-        InRangeTargetQuery.around(dead, SoulbrandMechanic.BURST_CELLS * this.site.cellPixels())
+        long dealt = InRangeTargetQuery.around(dead, SoulbrandMechanic.BURST_CELLS * this.site.cellPixels())
                 .matching(this.enemies).stream()
                 .filter(enemy -> !enemy.isDead())
-                .forEach(enemy -> this.hits.deal(enemy, SoulbrandMechanic.burst(), this.published.stats().attack().withoutCrits()));
-        this.sendHome(dead, Passive.SOULBRAND);
+                .mapToLong(enemy -> this.hits.land(enemy, SoulbrandMechanic.burst(),
+                        this.published.stats().attack().withoutCrits()).credited())
+                .sum();
+        this.sendHome(dead.position(), Passive.SOULBRAND, dealt);
     }
 
-    private void sendHome(EnemyMob enemy, Passive passive) {
-        Vec2 from = enemy.position();
+    /** A spark or soul flies home from {@code from} with {@code dealt}, in damage units; one with nothing stays. */
+    private void sendHome(Vec2 from, Passive passive, long dealt) {
+        if (dealt <= 0L) {
+            return;
+        }
         this.stacks.wisps.add(new PendingWisp(new Wisp(from, passive, BurstFlight.over(this.clock, this.site, from,
-                BurstFlight.centerOf(this.site), WISP_CELLS_PER_TICK)),
-                PassivePayout.forMaxHealth(enemy.getMaxHealthPoints())));
+                BurstFlight.centerOf(this.site), WISP_CELLS_PER_TICK)), dealt));
     }
 
-    /** Every soul or spark that reaches home now pays what it carries. */
-    void landArrived() {
+    /** Every soul or spark that reaches home now charges the bars with what it carries, at {@code spec}'s rate. */
+    void landArrived(BurstSpec spec) {
         Arrivals.takeDue(this.stacks.wisps, wisp -> wisp.wisp().flight().landsAt(), this.clock.now())
-                .forEach(wisp -> this.abilityBars.earn(wisp.pays()));
+                .forEach(wisp -> this.abilityBars.earn(ChargeRate.forDamage(wisp.dealt(), spec.damagePerUnit())));
     }
 
     /** The souls and sparks flying home. */
@@ -110,7 +128,8 @@ final class BurstPassive {
         this.stacks = new Stacks();
     }
 
-    private record PendingWisp(Wisp wisp, AbilityUnits pays) {
+    /** A soul or spark on its way, and the damage it carries, in damage units. */
+    private record PendingWisp(Wisp wisp, long dealt) {
     }
 
     /** The stacks it holds and what flies home; a wave's end replaces it whole. */

@@ -22,7 +22,8 @@ import java.util.Map;
 
 /**
  * Builds what a Hexer's hexes show on the enemies that carry them: each hexed enemy's aura, one for every Hexer on it,
- * and a Doom's head as it dives, bites and fades, which covers the shield's egg for the bite.
+ * and a Doom's head as it dives, bites and fades, which covers the shield's egg for the bite; and tells each enemy's
+ * health bar what its Dooms will take.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class HexEffectFrameBuilder {
@@ -41,15 +42,15 @@ final class HexEffectFrameBuilder {
     private static final float UNDER_ICE = 0.001f;
 
     private final SharedEffectFrameBuilder frame;
-    private final EnemyFrameBuilder.EggCovers covers;
+    private final EnemyFrameBuilder.HexMarks marks;
     private final int gameTime;
     private final double interpolationAlpha;
     /** Each hexed enemy's glows, from every Hexer, until the frame is finished. */
     private final Map<EnemyMob, List<HexAuraDraw.Glow>> auras = new LinkedHashMap<>();
 
-    HexEffectFrameBuilder(SharedEffectFrameBuilder frame, EnemyFrameBuilder.EggCovers covers) {
+    HexEffectFrameBuilder(SharedEffectFrameBuilder frame, EnemyFrameBuilder.HexMarks marks) {
         this.frame = frame;
-        this.covers = covers;
+        this.marks = marks;
         this.gameTime = frame.gameTime();
         this.interpolationAlpha = frame.interpolationAlpha();
     }
@@ -89,6 +90,9 @@ final class HexEffectFrameBuilder {
         for (HexHold hold : holds) {
             EnemyFrameBuilder.runeFor(hold.kind()).ifPresent(glyph -> this.glow(hold.enemy(), new HexAuraDraw.Glow(glyph,
                     hold.strength(), glyph == HexGlyph.BACKLASH ? flare(strikes, hold.enemy(), now) : 0f)));
+            if (hold.kind() == EffectKind.DOOM) {
+                this.marks.doom(hold.enemy(), hold.strength());
+            }
             double toBite = (hold.ticksLeft() - this.interpolationAlpha) / TickRate.TICKS_PER_SECOND;
             if (hold.kind() == EffectKind.DOOM && hold.strength() > 0 && toBite < DIVE_SECONDS) {
                 this.head(hold.enemy(), hold.strength(), (DIVE_SECONDS - Math.max(0, toBite)) / headLife(), false);
@@ -137,7 +141,7 @@ final class HexEffectFrameBuilder {
         EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
         float p = (float) Math.clamp(progress, 0, 1);
         this.frame.addAt(new DoomHeadDraw(body, strength, p, quick), body.row() + OVER_SHOCK * 2);
-        this.covers.cover(enemy, eggCovered(p, quick));
+        this.marks.cover(enemy, eggCovered(p, quick));
     }
 
     /**

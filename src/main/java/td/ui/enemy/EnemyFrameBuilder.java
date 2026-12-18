@@ -90,7 +90,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private final float animationSeconds;
     private final HeatSources heat;
     private final AuraBreaths breaths;
-    private final EggCovers covers;
+    private final HexMarks hexMarks;
     private final BoardReadouts readouts;
     private final Map<EnemyMob, RuneMark> runes;
     /** The row the enemy being visited is painted at, with all that belongs to it. */
@@ -98,17 +98,18 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha) {
         this(gameTime, interpolationAlpha, Optional.empty(), Set.of(), 0.0, new HeatSources(), AuraBreaths.none(),
-                new EggCovers(), BoardReadouts.ON, Map.of());
+                new HexMarks(), BoardReadouts.ON, Map.of());
     }
 
     /**
      * Also rings {@code selected}, the enemy the player is inspecting, brings {@code focus}, what the selected tower
      * applies, forward on every belt, burns each enemy {@code heat} names, lights the allies {@code breaths} names and fades
-     * the shield's egg {@code covers} names; emissions run on {@code animationSeconds}; a belt shows as
-     * {@code readouts} has it; a rune's count shows over each enemy {@code runes} names.
+     * the shield's egg and shows on each health bar what {@code hexMarks} name; emissions run on
+     * {@code animationSeconds}; a belt shows as {@code readouts} has it; a rune's count shows over each enemy
+     * {@code runes} names.
      */
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha, Optional<EnemyMob> selected, Set<EffectKind> focus,
-            double animationSeconds, HeatSources heat, AuraBreaths breaths, EggCovers covers, BoardReadouts readouts,
+            double animationSeconds, HeatSources heat, AuraBreaths breaths, HexMarks hexMarks, BoardReadouts readouts,
             Map<EnemyMob, RuneMark> runes) {
         this.gameTime = gameTime;
         this.interpolationAlpha = interpolationAlpha;
@@ -117,19 +118,21 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.animationSeconds = (float) animationSeconds;
         this.heat = heat;
         this.breaths = breaths;
-        this.covers = covers;
+        this.hexMarks = hexMarks;
         this.readouts = readouts;
         this.runes = runes;
     }
 
     /**
-     * Where something drawn over an enemy covers its shield's egg, gathered before the enemies are visited: the egg
-     * fades by the share covered, so no lip of it shows from under what covers it.
+     * What the Hexers' hexes tell the enemies of a frame, gathered before they are visited: where something drawn over
+     * one covers its shield's egg, which fades by the share covered so no lip of it shows from under the cover, and what
+     * its Dooms will take of its health, which its health bar shows.
      */
     @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
-    public static final class EggCovers {
+    public static final class HexMarks {
 
         private final Map<EnemyMob, Float> covered = new IdentityHashMap<>();
+        private final Map<EnemyMob, Float> doomed = new IdentityHashMap<>();
 
         /** {@code enemy}'s egg covered by {@code share}, 0 to 1; of several covers, the fullest counts. */
         public void cover(EnemyMob enemy, float share) {
@@ -138,8 +141,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             }
         }
 
-        private float of(EnemyMob enemy) {
-            return this.covered.getOrDefault(enemy, 0f);
+        /** {@code enemy} will lose {@code share} of its full health to a Doom; the Dooms of several Hexers add up. */
+        public void doom(EnemyMob enemy, float share) {
+            if (share > 0f) {
+                this.doomed.merge(enemy, share, Float::sum);
+            }
         }
     }
 
@@ -482,7 +488,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.healing(mob, at, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.daze(mob, active, at, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.egg(mob, active, at, eggWidth, eggHeight, this.gameTime,
-                this.covers.of(mob)));
+                this.hexMarks.covered.getOrDefault(mob, 0f)));
         this.addBoss(before);
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.shieldPop(mob, at, eggWidth, eggHeight, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.thaw(mob, active, at, eggWidth, eggHeight, this.gameTime));
@@ -509,7 +515,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.markDraws, belt);
         float below = belt != null ? Math.max(beneath, EnemySignFrameBuilder.beltBottom(mob)) : beneath;
         this.addIfAny(this.markDraws, EnemyBarsFrameBuilder.bars(mob, x, y + below + BAR_GAP, scale, visibility,
-                this.gameTime));
+                this.gameTime, this.hexMarks.doomed.getOrDefault(mob, 0f)));
     }
 
     /** {@code body} burning in the hottest fire that reaches {@code mob}, or {@code null} when none does. */

@@ -3,23 +3,18 @@ package td.effect;
 import td.damage.Damage;
 import td.util.ThreadConfined;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
- * What the effects on one enemy take of whatever would restore it, before it lands: a Backlash turns a heal, a shield
- * or health coming back into a strike, as far as its pool goes. It answers what is struck and what is left to land; the
- * enemy deals the one and lands the other, which never comes through here again.
+ * What the effects on one enemy take of whatever would restore it, before it lands: a Backlash turns health coming
+ * back, a heal's tick or regeneration's, and a shield as it goes on, into a strike for what it would have given, as
+ * far as its pool goes. It answers what is struck and what is left to land; the enemy deals the one and lands the
+ * other, which never comes through here again.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class RestoreGate {
 
     private final ActiveEffects live;
-    /**
-     * The heals the hex on it now turned, each struck whole as it came, one share per source on its own clock: a source
-     * renewing its heal before it ran out strikes only what the renewal adds.
-     */
-    private List<HealShare> turned = List.of();
 
     /** @param live the effects on the enemy, which a hex is read from and spent in */
     public RestoreGate(ActiveEffects live) {
@@ -41,64 +36,32 @@ public final class RestoreGate {
     }
 
     /**
-     * What is taken of {@code effect}, about to go on while a hex that turns restores is on.
+     * What is taken of {@code effect}, about to go on while a hex that turns restores is on: a shield, worth what it
+     * would hold; a heal goes on whole, each tick of it taken as it comes.
      *
      * @param worth what spirit makes recovery worth
      */
     public Arrival arriving(Effect effect, float worth) {
         return switch (effect.dynamics()) {
-            case EffectDynamics.ShieldPool _ -> this.shield(effect);
-            case EffectDynamics.HealOverTime _ -> this.heal(effect, worth);
-            case EffectDynamics.StackShares _, EffectDynamics.OneClock _ -> Arrival.untouched(effect);
+            case EffectDynamics.ShieldPool _ -> this.shield(effect, worth);
+            case EffectDynamics.HealOverTime _, EffectDynamics.StackShares _, EffectDynamics.OneClock _ ->
+                    Arrival.untouched(effect);
         };
     }
 
-    /**
-     * A hex just went on an enemy that carried none: it knows nothing of the heals the last one turned, and a heal
-     * already on comes off and is taken as if it arrived now.
-     *
-     * @param worth what spirit makes recovery worth
-     */
-    public Arrival began(float worth) {
-        this.turned = List.of();
-        Optional<Effect> had = this.live.find(EffectKind.HEAL);
-        this.live.consume(EffectKind.HEAL);
-        return had.map(heal -> this.heal(heal, worth)).orElseGet(Arrival::nothing);
-    }
-
-    /** One tick of every turned heal's clock. */
-    public void tick() {
-        if (!this.turned.isEmpty()) {
-            this.turned = List.copyOf(SourceShares.retimed(this.turned, ticks -> ticks - 1));
-        }
-    }
-
-    private Arrival shield(Effect shield) {
-        int units = Math.round(shield.shieldRemaining());
+    /** It strikes for what the shield would hold; what the pool could not take goes on thinner in proportion. */
+    private Arrival shield(Effect shield, float worth) {
+        int units = Math.round(shield.shieldRemaining() * worth);
         Turn turn = this.health(units);
         return new Arrival(Optional.of(shield.kind()), turn, turn.struck() < units
                 ? Optional.of(shield.withDynamics(shield.shieldPool().weakened(turn.struck() / (float) units))) : Optional.empty());
     }
 
-    /** It strikes for what it adds to the heals turned before; what the pool could not take is shorter in proportion. */
-    private Arrival heal(Effect heal, float worth) {
-        long before = left(this.turned);
-        this.turned = List.copyOf(SourceShares.joined(this.turned, heal.healShares()));
-        long adds = left(this.turned) - before;
-        int units = Math.round(adds * worth);
-        Turn turn = this.health(units);
-        if (turn.struck() >= units) {
-            return new Arrival(Optional.of(heal.kind()), turn, Optional.empty());
-        }
-        float landing = (units - turn.struck()) / (float) units * adds / left(heal.healShares());
-        return new Arrival(Optional.of(heal.kind()), turn, Optional.of(heal.withDurationScaledBy(landing)));
-    }
-
-    /** Spends {@code hex} on {@code units}; one with nothing left ends, and the heals it turned are forgotten with it. */
+    /** Spends {@code hex} on {@code units}; one with nothing left ends. */
     private Turn spent(Effect hex, int units) {
         EffectDynamics.Taking taking = poolOf(hex).taking(units);
         this.live.consume(hex.kind());
-        taking.after().map(hex::withDynamics).ifPresentOrElse(this.live::apply, () -> this.turned = List.of());
+        taking.after().map(hex::withDynamics).ifPresent(this.live::apply);
         return new Turn(hex.kind(), taking.struck(), hex.sink(), taking.after().isEmpty());
     }
 
@@ -108,16 +71,6 @@ public final class RestoreGate {
             case EffectDynamics.OneClock _, EffectDynamics.Shares _ ->
                     throw new IllegalStateException(hex.kind() + " holds no pool to turn a restore with");
         };
-    }
-
-    /** What {@code shares} have left to give, in damage units: one that lasts until ended has no whole, so its one tick. */
-    private static long left(List<HealShare> shares) {
-        long sum = 0L;
-        for (HealShare share : shares) {
-            long ticks = share.remainingTicks() == Effect.LASTING_TICKS ? 1L : share.remainingTicks();
-            sum += share.perTick() * ticks;
-        }
-        return sum;
     }
 
     /**
@@ -154,10 +107,6 @@ public final class RestoreGate {
      * @param left   what is left of it to go on; empty when nothing is
      */
     public record Arrival(Optional<EffectKind> turned, Turn turn, Optional<Effect> left) {
-
-        static Arrival nothing() {
-            return new Arrival(Optional.empty(), Turn.none(), Optional.empty());
-        }
 
         static Arrival untouched(Effect effect) {
             return new Arrival(Optional.empty(), Turn.none(), Optional.of(effect));

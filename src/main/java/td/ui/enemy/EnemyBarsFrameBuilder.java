@@ -43,13 +43,14 @@ final class EnemyBarsFrameBuilder {
     }
 
     /**
-     * The one place that decides which bars an enemy shows, at its still scale so they ignore a pulse; {@code null}
-     * when it shows none.
+     * The one place that decides which bars an enemy shows, at its still scale so they ignore a pulse, its health with
+     * the part {@code doomed}, a share of its full health, is to take; {@code null} when it shows none.
      */
-    static EnemyBarsDraw bars(DefinedEnemyMob mob, float x, float top, float scale, float visibility, int gameTime) {
+    static EnemyBarsDraw bars(DefinedEnemyMob mob, float x, float top, float scale, float visibility, int gameTime,
+                              float doomed) {
         float health = mob.getHealthFraction();
         // A boss shows its bar from the first, with the phases it has ahead.
-        boolean showsHealth = health < 1f || mob.appearance().phase().isFight();
+        boolean showsHealth = health < 1f || doomed > 0f || mob.appearance().phase().isFight();
         boolean shielded = mob.hasEffect(EffectKind.SHIELD);
         EnemyBarsDraw.Bar cast = castBar(mob, gameTime);
         if (!showsHealth && !shielded && cast == null) {
@@ -61,7 +62,8 @@ final class EnemyBarsFrameBuilder {
         }
         if (showsHealth || shielded) {
             // a shield's sheath lies along the health it guards
-            bars.add(healthBar(mob, health, gameTime));
+            EnemyBarsDraw.Bar bar = healthBar(mob, health, gameTime);
+            bars.add(doomed > 0f ? bar.withDoom(new EnemyBarsDraw.Doom(Math.min(doomed, health), doomed >= health)) : bar);
         }
         EnemyBarsDraw.Bar heir = heirBar(mob);
         if (heir != null) {

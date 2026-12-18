@@ -35,8 +35,9 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The Stormcaller's lightning: an Arc's jumps from where a charged stone landed, and a cast's bolts, each leaving the
- * bolt the board draws. What is on its way and drawn is fight state, which {@link #endFight()} replaces whole.
+ * The Stormcaller's lightning: an Arc's jumps from where a charged stone landed, each leaving the passive's stack, and a
+ * cast's bolts, each leaving the bolt the board draws. What is on its way and drawn is fight state, which
+ * {@link #endFight()} replaces whole.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BurstLightning {
@@ -53,16 +54,18 @@ final class BurstLightning {
     private final ShotArming arming;
     private final TowerHits hits;
     private final AbilityBars abilityBars;
+    private final BurstPassive passive;
     private Strikes strikes = new Strikes();
 
     BurstLightning(TowerSite site, TurnClock clock, EnemyRegistry enemies, ShotArming arming, TowerHits hits,
-                   AbilityBars abilityBars) {
+                   AbilityBars abilityBars, BurstPassive passive) {
         this.site = site;
         this.clock = clock;
         this.enemies = enemies;
         this.arming = arming;
         this.hits = hits;
         this.abilityBars = abilityBars;
+        this.passive = passive;
     }
 
     /** Lets go of the bolts the board no longer draws. */
@@ -101,7 +104,10 @@ final class BurstLightning {
                 ShotFlight.lasting(this.clock.now(), HOP_TICKS)), run)));
     }
 
-    /** One jump of an Arc lands as magic, unable to crit unless the Arc can, then the Arc jumps on. */
+    /**
+     * One jump of an Arc lands as magic, unable to crit unless the Arc can, and leaves the passive's stack, which goes
+     * off at once on an enemy badly hurt; then the Arc jumps on.
+     */
     private void landHop(PendingHop pending, BurstSpec spec) {
         Hop hop = pending.hop();
         EnemyMob target = hop.to();
@@ -123,6 +129,8 @@ final class BurstLightning {
             if (hit.critical()) {
                 this.abilityBars.earn(arc.critRefund());
             }
+            this.passive.tag(target, hit, spec);
+            this.passive.struck(List.of(target), at, spec);
             this.strikes.bolts.add(Bolt.jump(hop.from(), target, this.clock.now(), hit.critical()));
             if (arc.spell() && spec.spellsMark()) {
                 this.leaveJolted(target);

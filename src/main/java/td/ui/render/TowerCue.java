@@ -46,7 +46,6 @@ public enum TowerCue {
     EXECUTIONER,
     EXECUTABLE,
     FLINT_STONES,
-    SHARP_STONES,
     HARD_STONES,
     ARC_PRIMED,
     NUKE_LOADED,

@@ -212,7 +212,7 @@ class EnemyFrameBuilderTest {
                 EnemyFixtures.simpleDefinition("jammer").withDisruption(new DisruptionAura(3.125f, 0.3f, 0.6f)));
         EnemyFrameBuilder builder = new EnemyFrameBuilder(0, 0.0, Optional.of(jammer), Set.of(), 0.0,
                 new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
-                new EnemyFrameBuilder.EggCovers(), BoardReadouts.ON,
+                new EnemyFrameBuilder.HexMarks(), BoardReadouts.ON,
                 Map.of());
 
         jammer.accept(builder);

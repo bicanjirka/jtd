@@ -41,6 +41,17 @@ class DamageTest {
     }
 
     @Test
+    void trueDamageStaysTrueWhenAddedToScaledOrCappedAndWillNotMixWithAReducedOne() {
+        Damage exact = Damage.trueDamage(DamageType.MAGIC, 500);
+
+        assertThat(exact.plus(Damage.trueDamage(DamageType.MAGIC, 300))).isEqualTo(Damage.trueDamage(DamageType.MAGIC, 800));
+        assertThat(Damage.none().plus(exact)).isEqualTo(exact);
+        assertThat(exact.scaledBy(0.5f).reducible()).isFalse();
+        assertThat(exact.cappedAt(100).reducible()).isFalse();
+        assertThatThrownBy(() -> exact.plus(Damage.magic(300))).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void scaledByAppliesTheFactorAndRoundsToTheNearestInt() {
         assertThat(Damage.physical(1000).scaledBy(0.75f).amount()).isEqualTo(750);
     }

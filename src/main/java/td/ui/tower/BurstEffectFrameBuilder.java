@@ -57,7 +57,7 @@ final class BurstEffectFrameBuilder {
     private final BurstImpactEffectFrameBuilder impacts;
     private final HexEffectFrameBuilder hexes;
 
-    BurstEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world, EnemyFrameBuilder.EggCovers covers) {
+    BurstEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world, EnemyFrameBuilder.HexMarks hexMarks) {
         this.frame = frame;
         this.world = world;
         this.scale = frame.scale();
@@ -65,7 +65,7 @@ final class BurstEffectFrameBuilder {
         this.interpolationAlpha = frame.interpolationAlpha();
         this.animationSeconds = frame.animationSeconds();
         this.impacts = new BurstImpactEffectFrameBuilder(frame);
-        this.hexes = new HexEffectFrameBuilder(frame, covers);
+        this.hexes = new HexEffectFrameBuilder(frame, hexMarks);
     }
 
     /**

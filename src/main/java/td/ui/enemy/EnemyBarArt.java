@@ -3,9 +3,12 @@ package td.ui.enemy;
 import td.ui.being.BeingPainter;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.Glows;
+import td.ui.paint.GlyphShapes;
+import td.ui.paint.MarkerLooks;
 import td.ui.paint.Stamps;
 import td.ui.render.EnemyBarLook;
 import td.ui.render.EnemyBarsDraw;
+import td.ui.render.MarkerLook;
 import td.util.ThreadConfined;
 
 import java.awt.AlphaComposite;
@@ -13,6 +16,7 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
+import java.awt.Shape;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
@@ -21,7 +25,8 @@ import java.util.List;
 
 /**
  * Paints the bars under an enemy as symbols, flat and in their own light: health a slim capsule on a soft shadow whose
- * lost part is a faint groove, a shield a pale sheath laid along its top, a cast a thread in the cast's colour with a
+ * lost part is a faint groove and whose doomed part, at its end, is the Doom's colour, with the Doom's skull before it
+ * when that is all of it; a shield a pale sheath laid along its top, a cast a thread in the cast's colour with a
  * bead of light at its end. Each bar is a kept picture per look, width and fill, so a crowd of bars is placed, not
  * filled.
  */
@@ -63,16 +68,24 @@ final class EnemyBarArt {
     private static final float DOT_GAP = 1.1f;
     static final Color NOTCH = new Color(0xFFD468);
     static final Color EDGE = new Color(0x14161a);
+    private static final Color DOOM = MarkerLooks.color(MarkerLook.DOOM);
+    /** The skull before a health bar its Doom will empty, as tall as this many capsules. */
+    private static final float SKULL_CAPSULES = 2.2f;
 
     private record Look(EnemyBarLook look, int rgb, Steps steps, EnemyBarsDraw.BarMark mark) {
+    }
+
+    /** The kept picture of a Doom's skull before a bar. */
+    private enum Skull {
+        DOOM
     }
 
     /** The row of phase dots at a radius and stroke, in board pixels. */
     private record Dots(EnemyBarsDraw.PhaseDots phases, float radius, float stroke) {
     }
 
-    /** How wide a bar is and how much of it is filled, each in its own steps, and where it is notched. */
-    private record Steps(int width, int filled, List<Float> notches) {
+    /** How wide a bar is, how much of it is filled and how much of that is doomed, each in its own steps, and where it is notched. */
+    private record Steps(int width, int filled, int doomed, List<Float> notches) {
     }
 
     private EnemyBarArt() {
@@ -96,7 +109,9 @@ final class EnemyBarArt {
         float top = bars.y();
         for (EnemyBarsDraw.Bar bar : bars.bars()) {
             float height = heightOf(bar.look());
-            Look look = new Look(bar.look(), EnemyLooks.barColor(bar).getRGB(), new Steps(widthSteps, filledSteps(bar.fill()), bar.notches()),
+            int filled = filledSteps(bar.fill());
+            int doomed = bar.doom().kills() ? filled : Math.min(filled, filledSteps(bar.doom().share()));
+            Look look = new Look(bar.look(), EnemyLooks.barColor(bar).getRGB(), new Steps(widthSteps, filled, doomed, bar.notches()),
                     bar.mark());
             float reach = reachOf(bar.look(), half);
             float middle = top + height / 2f;
@@ -109,6 +124,10 @@ final class EnemyBarArt {
             }
             if (bar.look() == EnemyBarLook.HEALTH && bars.dots().count() > 0) {
                 dots(g2, bars.dots(), bars.x() + half, middle);
+            }
+            if (bar.doom().kills()) {
+                float r = CAPSULE_HEIGHT * SKULL_CAPSULES / 2;
+                Stamps.paint(g2, Skull.DOOM, bars.x() - half - MARK_GAP - r, middle, r * 1.5, EnemyBarArt::skull);
             }
         }
         g2.setComposite(composite);
@@ -170,6 +189,7 @@ final class EnemyBarArt {
         switch (look.look()) {
             case HEALTH -> {
                 capsule(g, half, fill, color);
+                doomed(g, half, fill, look.steps().doomed() / (float) FILL_STEPS);
                 look.steps().notches().forEach(at -> notch(g, -half + half * 2 * at, CAPSULE_HEIGHT));
             }
             case SHIELD -> sheath(g, half, fill, color);
@@ -193,6 +213,31 @@ final class EnemyBarArt {
         g.fill(pill(-half, -h / 2, half * 2 * fill, h));
         g.setColor(BeingPainter.mix(color, Color.WHITE, TOP_LIGHT));
         g.fill(pill(-half + h * 0.3f, -h / 2 + h * 0.1f, Math.max(0f, half * 2 * fill - h * 0.6f), h * 0.3f));
+    }
+
+    /** The Doom's skull, flat in its colour on a dark edge, centred on the origin. */
+    private static void skull(Graphics2D g) {
+        float r = CAPSULE_HEIGHT * SKULL_CAPSULES / 2;
+        Shape skull = GlyphShapes.skullShape(r);
+        g.setColor(EDGE);
+        g.setStroke(new BasicStroke(r * 0.3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(skull);
+        g.setColor(DOOM);
+        g.fill(skull);
+    }
+
+    /** The end of the capsule's fill a Doom will take, in the Doom's colour. */
+    private static void doomed(Graphics2D g, float half, float fill, float doomed) {
+        if (doomed <= 0f) {
+            return;
+        }
+        float h = CAPSULE_HEIGHT;
+        Shape filled = pill(-half, -h / 2, half * 2 * fill, h);
+        Shape clip = g.getClip();
+        g.clip(new Rectangle2D.Float(-half + half * 2 * (fill - doomed), -h, half * 2 * doomed, h * 2));
+        g.setColor(DOOM);
+        g.fill(filled);
+        g.setClip(clip);
     }
 
     /** A cut right through the capsule, its ends standing out of it, so it reads over the fill and the groove alike. */
