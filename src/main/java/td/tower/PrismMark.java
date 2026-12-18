@@ -4,16 +4,16 @@ import td.effect.EffectKind;
 import td.term.Term;
 
 /**
- * The mark a kind of tower leaves, as the light's Prism carries it: one stack, or what one stack is for that mark.
- * Declared in the order the Beacon's pane lists them.
+ * The mark a kind of tower leaves, as the light's Prism carries it, and the stacks of it the light adds. Vulnerable
+ * adds fewer: each of its stacks is a large share. Declared in the order the Beacon's pane lists them.
  */
 public enum PrismMark {
-    SUNDER(EffectKind.SUNDERED, 1),
-    CRACK(EffectKind.CRACKED, 1),
-    UNRAVEL(EffectKind.UNRAVELED, 1),
-    SINGE(EffectKind.SINGED, 1),
+    SUNDER(EffectKind.SUNDERED, 2),
+    CRACK(EffectKind.CRACKED, 2),
+    UNRAVEL(EffectKind.UNRAVELED, 2),
+    SINGE(EffectKind.SINGED, 2),
     VULNERABLE(EffectKind.VULNERABLE, 1),
-    TOLL(EffectKind.TOLL, 1);
+    TOLL(EffectKind.TOLL, 2);
 
     private final Term term;
     private final int stacks;

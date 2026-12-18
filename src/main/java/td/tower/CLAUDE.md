@@ -27,7 +27,7 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
 - A flat damage figure a shot or missile kind adds is a `TowerStat` in `StatUnit.DAMAGE_PER_HIT`, set through a
   `TowerModifiers` factory that takes points (as `HEAVY_DAMAGE`); never a field added to `stats.damage()`, which is in
   damage units.
-- Ask a tower (`buffFor`, `prismMark()`), never test its type: `BeaconTower.lights`' one check stays the only one. A
+- Ask a tower (`buffFor`, `prismMark()`, `aimsSingleShots()`), never test its type: `BeaconTower.lights`' one check stays the only one. A
   kind finds a tower of its own kind only through `TowerVisitor.beaconOf`/`mortarOf`, never a visitor of its own (it
   would name every kind).
 

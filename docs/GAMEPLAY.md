@@ -375,6 +375,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Breakthrough | Buff | A tower in a Beacon's light opening a tier teaches every other tower in it a little. |
 | Daylight | Buff | An enemy in a Beacon's light gives its allies no aura: no shroud, command, mending, ward or jam reaches out of it. |
 | Prism | Buff | A Beacon's light carries the mark of every kind of tower it lights; the mark fades by its own rule once the enemy leaves. |
+| Watchman | Buff | A Beacon's light also rests on one Lit tower that aims single shots and has an enemy that hides in its range; every enemy in that tower's range is Revealed while the light stays on it. |
 | Shatter | Buff | As a Freeze the tower landed ends, the ice bursts on the enemies around it. |
 | Splash | Buff | Where a stone lands it bursts: every enemy within the blast's edge takes a share of its hit, every enemy within its radius all of it. |
 | Arc | Buff | Lightning a primed stone carries from where it lands, jumping from enemy to enemy as magic. |

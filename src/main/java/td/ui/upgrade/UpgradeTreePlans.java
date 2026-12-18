@@ -79,8 +79,8 @@ final class UpgradeTreePlans {
             tier(row(node("tier.0", 0f), node("beacon.afterglow", 3.5f))),
             tier(row(node("tier.1", 0f), cluster("Spotlight", 1.2f), cluster("Lessons", 4.35f))),
             tier(row(node("tier.2", 0f), cluster("Edge of light", 1.2f))),
-            tier(row(node("tier.3", 0f), node("beacon.sanctuary", 2.5f), node("beacon.prism", 3.5f))),
-            tier(row()));
+            tier(row(node("tier.3", 0f), node("beacon.sanctuary", 2.5f))),
+            tier(row(node("tier.4", 0f), node("beacon.prism", 2.5f), node("beacon.watchman", 3.5f))));
 
     private UpgradeTreePlans() {
     }

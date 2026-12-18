@@ -38,6 +38,9 @@ public interface TowerKind {
     /** The mark it leaves, which a light that carries marks takes from the towers it lights; empty for none. */
     Optional<PrismMark> prismMark();
 
+    /** Whether it aims single shots at one enemy each, shots that enemy may dodge; an area or a field aims none. */
+    boolean aimsSingleShots();
+
     /**
      * The mechanics its earned tiers and owned nodes brought, which earning, buying and downgrading keep up to date.
      * The same instance every call.

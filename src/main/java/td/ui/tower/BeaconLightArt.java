@@ -59,6 +59,14 @@ final class BeaconLightArt {
     private static final int MOTES = 2;
     private static final float MOTE_SECONDS = 2.2f;
     private static final float FRINGE_SECONDS = 0.5f;
+    /**
+     * The box a lit enemy's picture fills round its feet, in cells (left, top, right, bottom): from the beam's top to the
+     * pool's far rim, with the fringe; a square round the beam's length would be mostly clear, and placing every clear
+     * pixel of it costs as much as a painted one.
+     */
+    private static final float[] LIT_BOX_CELLS = {-1.02f, -1.36f, 0.48f, 0.46f};
+    /** The same box for a crowded frame, which shows the pool and the rim alone. */
+    private static final float[] CROWDED_BOX_CELLS = {-0.38f, -0.28f, 0.48f, 0.36f};
 
     /** The edge's pool and rim are kept per radius step while it grows, so a stirring light walks few pictures. */
     private static final int GROW_STEPS = 8;
@@ -186,8 +194,9 @@ final class BeaconLightArt {
         int shift = fringe.isEmpty() ? 0 : (int) Math.floor(lit.seconds() / FRINGE_SECONDS) % fringe.size();
         Composite composite = g2.getComposite();
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, k));
-        Stamps.paint(g2, new LitLook(cell, detailed, fringe, shift), lit.x(), lit.y(), (BEAM_LENGTH_CELLS + 0.3f) * cell,
-                g -> litPicture(g, cell, detailed, fringe, shift));
+        float[] box = detailed ? LIT_BOX_CELLS : CROWDED_BOX_CELLS;
+        Stamps.paint(g2, new LitLook(cell, detailed, fringe, shift), lit.x(), lit.y(), box[0] * cell, box[1] * cell,
+                box[2] * cell, box[3] * cell, g -> litPicture(g, cell, detailed, fringe, shift));
         g2.setComposite(composite);
         if (detailed) {
             Color high = EffectLooks.color(EffectLook.LIGHT_HIGH);

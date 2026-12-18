@@ -356,6 +356,25 @@ class DefinedEnemyMobEffectTest {
     }
 
     @Test
+    void anEnemyHiddenOfItselfOrByACloakStillHidesWhileRevealedAndAPlainOneNeverHides() {
+        GameWorld context = newContext();
+        EnemyMob stealthy = EnemyFixtures.liveMob(context, EnemyFixtures.simpleDefinition("stealthy")
+                .withBase(EnemyStat.STEALTH, 1f));
+        EnemyMob cloaked = EnemyFixtures.plainMob(context, 100, 3);
+        EnemyMob plain = EnemyFixtures.plainMob(context, 100, 3);
+        cloaked.applyEffect(Effect.invisible(100, DamageSink.none()));
+
+        for (EnemyMob enemy : List.of(stealthy, cloaked, plain)) {
+            enemy.applyEffect(Effect.revealed(100, DamageSink.none()));
+        }
+
+        assertThat(List.of(stealthy, cloaked, plain)).noneMatch(EnemyMob::isHidden);
+        assertThat(stealthy.hides()).isTrue();
+        assertThat(cloaked.hides()).isTrue();
+        assertThat(plain.hides()).isFalse();
+    }
+
+    @Test
     void aRevealedEnemyStaysInSightOfACloakCastOnIt() {
         GameWorld context = newContext();
         EnemyMob enemy = EnemyFixtures.plainMob(context, 100000, 3);

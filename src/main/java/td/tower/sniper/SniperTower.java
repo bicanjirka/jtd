@@ -125,6 +125,11 @@ public final class SniperTower implements TowerKind {
     }
 
     @Override
+    public boolean aimsSingleShots() {
+        return true;
+    }
+
+    @Override
     public boolean isPassive() {
         return false;
     }

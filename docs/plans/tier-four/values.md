@@ -166,6 +166,6 @@ more); a cluster's members share one price; the later price run (`TowerPriceWrit
 
 | Name | What | Start | Source | Where |
 |---|---|---|---|---|
-| V-BE-AFTERGLOW | Longer Afterglow adds | 3 s | D | |
-| V-BE-PRISM | Prism's stacks a mark | 2 | D | |
-| V-BE-PRISM-VULNERABLE | Prism's Vulnerable | 1 | D (its 15% a source is large) | |
+| V-BE-AFTERGLOW | Longer Afterglow adds | 3 s | D | `td.tower.beacon.BeaconUpgrades.LONGER_AFTERGLOW_TICKS` (Tier IV's bonus to `REVEAL_TIME`) |
+| V-BE-PRISM | Prism's stacks a mark | 2 | D | `td.tower.PrismMark`, the stacks of `SUNDER`, `CRACK`, `UNRAVEL`, `SINGE`, `TOLL` |
+| V-BE-PRISM-VULNERABLE | Prism's Vulnerable | 1 | D (its 15% a source is large) | `td.tower.PrismMark.VULNERABLE`, its stacks |

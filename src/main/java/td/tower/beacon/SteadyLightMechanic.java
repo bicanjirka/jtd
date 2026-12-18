@@ -3,7 +3,7 @@ package td.tower.beacon;
 import td.term.TermText;
 import td.tower.TowerTerm;
 
-/** Steady Light: Tier I's own node. The light lets half of what it let through reach a Lit tower. */
+/** Steady Light: Tier II's own node. The light lets half of what it let through reach a Lit tower. */
 final class SteadyLightMechanic implements BeaconMechanic {
 
     private static final float FACTOR = 0.5f;

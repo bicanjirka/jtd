@@ -73,7 +73,7 @@ class ExperienceAwarderTest {
 
         this.awarder.walkEnded(FakeEnemyWalk.killed(100).reaching(sniper));
 
-        assertThat(sniper.experience().xp()).isEqualTo(Math.round(100 * (1f + KinshipMechanic.xpFor(2))));
+        assertThat(sniper.experience().xp()).isEqualTo(Math.round(100 * (1f + KinshipMechanic.xpFor(3))));
     }
 
     @Test
@@ -100,6 +100,6 @@ class ExperienceAwarderTest {
             this.awarder.walkEnded(walk);
         }
 
-        assertThat(sniper.experience().xp()).isEqualTo(21);
+        assertThat(sniper.experience().xp()).isEqualTo(22);
     }
 }

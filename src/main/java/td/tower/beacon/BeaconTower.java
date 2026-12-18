@@ -40,11 +40,11 @@ import java.util.Set;
 
 
 /**
- * The Beacon: a lantern that never attacks. Every other tower whose centre is in its light is Lit; the Lantern node
- * makes the light reveal every enemy in it and a Lit tower take less of the jam and the blinding, and without it Lit
- * gives nothing. It gives no damage, range or fire rate; what its nodes add is a counter (Daylight, Glare,
- * Sanctuary), a direction (the Spotlight), time (the Lessons) or every Lit type's mark (Prism). Lights that overlap
- * stack, each as if it stood alone.
+ * The Beacon: a lantern that never attacks. It and every other tower whose centre is in its light is Lit; the Lantern
+ * node makes the light reveal every enemy in it and a Lit tower take less of the jam and the blinding, and without it
+ * Lit gives nothing. It gives no damage, range or fire rate; what its nodes add is a counter (Daylight, Glare,
+ * Sanctuary), a direction (the Spotlight), time (Kinship, the Lessons), every Lit type's mark (Prism) or a watch over
+ * a Lit tower that aims (the Watchman). Lights that overlap stack, each as if it stood alone.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class BeaconTower implements TowerKind, BuffEmitter {
@@ -72,7 +72,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     private final BeaconPrism prism;
     private final BeaconSheet sheet;
     /** The Lit towers with what they were derived from; the roster is compared by identity, since it publishes anew. */
-    private volatile LitTowers lit = new LitTowers(List.of(), 0f, false, List.of());
+    private volatile LitTowers lit = new LitTowers(List.of(), 0f, List.of());
     private volatile BeaconFight fight = BeaconFight.ready();
     /** The tick the light last stirred: it was built, or the towers it lights or what its nodes make it do changed. */
     private volatile OptionalInt stirredAt = OptionalInt.empty();
@@ -135,6 +135,11 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     }
 
     @Override
+    public boolean aimsSingleShots() {
+        return false;
+    }
+
+    @Override
     public boolean isPassive() {
         return true;
     }
@@ -144,10 +149,10 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         return this.light.given();
     }
 
-    /** Another tower whose centre is in the light, and itself once Self Light lets it. Never another Beacon. */
+    /** Itself, and another tower whose centre is in the light. Never another Beacon. */
     private boolean lights(Tower other) {
         if (other.origin() == this.hits.origin()) {
-            return this.light.spec().litsSelf();
+            return true;
         }
         if (other.getType() == TowerFactory.Type.BEACON) {
             return false;
@@ -166,27 +171,28 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     public List<Tower> litTowers() {
         List<Tower> roster = this.towers.all();
         float reach2 = this.published.stats().rangeReal2();
-        boolean litsSelf = this.light.spec().litsSelf();
         LitTowers last = this.lit;
-        if (last.roster() == roster && Float.compare(last.reach2(), reach2) == 0 && last.litsSelf() == litsSelf) {
+        if (last.roster() == roster && Float.compare(last.reach2(), reach2) == 0) {
             return last.towers();
         }
         List<Tower> towers = roster.stream().filter(this::lights).toList();
-        this.lit = new LitTowers(roster, reach2, litsSelf, towers);
+        this.lit = new LitTowers(roster, reach2, towers);
         return towers;
     }
 
-    /** Kinship or Mentor, as the Lessons pick makes it; nothing for a tower out of the light. */
+    /** Kinship, and Mentor where the Lessons pick makes it; nothing for a tower out of the light. */
     @Override
     public float xpBonusFor(Tower earner) {
         if (!this.lights(earner)) {
             return 0f;
         }
-        return switch (this.light.spec().lesson()) {
-            case KINSHIP -> KinshipMechanic.xpFor(this.otherTypesFor(earner));
+        LightSpec spec = this.light.spec();
+        float kinship = spec.kinship() ? KinshipMechanic.xpFor(this.otherTypesFor(earner)) : 0f;
+        float lesson = switch (spec.lesson()) {
             case MENTOR -> this.apprentice().filter(apprentice -> apprentice == earner).isPresent() ? MentorMechanic.XP : 0f;
             case NONE, BREAKTHROUGH -> 0f;
         };
+        return kinship + lesson;
     }
 
     /** The tower types in the light other than {@code earner}'s. */
@@ -208,7 +214,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     /** Whether the light reads which tower types it holds (Kinship, Prism), so the lantern shows them. */
     public boolean readsTowerTypes() {
         LightSpec spec = this.light.spec();
-        return spec.lesson() == LightSpec.Lesson.KINSHIP || spec.prism();
+        return spec.kinship() || spec.prism();
     }
 
     /** Whether Mentor's lesson goes to its apprentice. */
@@ -239,6 +245,11 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     /** The ticks since its light last taught the towers it lights, while within {@code window}. */
     public OptionalInt ticksSincePulse(int gameTime, int window) {
         return MomentMemory.ticksSince(this.pulsedAt, gameTime, window);
+    }
+
+    /** The tower the Watchman's light rests on now, if any. */
+    public Optional<Tower> watchedTower() {
+        return this.fight.watched;
     }
 
     /** The enemy the Spotlight holds now, if any. */
@@ -278,8 +289,8 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     }
 
     /**
-     * The light's tick: Daylight's circle, the reveal and Glare on every enemy inside, the Spotlight's hold, Prism's
-     * marks and what its tags settle, and Breakthrough's lessons.
+     * The light's tick: Daylight's circle, the reveal and Glare on every enemy inside, the Spotlight's hold, the
+     * Watchman's watch, Prism's marks and what its tags settle, and Breakthrough's lessons.
      */
     @Override
     public void settle(int gameTime) {
@@ -322,6 +333,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         this.fight.inLight = this.touchesEnemies(spec) ? List.copyOf(inside) : List.of();
         this.fight.reveals = List.copyOf(revealed);
         this.hold(spec.spotlight(), inside);
+        this.watch(spec, lit, revealTicks);
         boolean taught = spec.lesson() == LightSpec.Lesson.BREAKTHROUGH && this.teachBreakthroughs(gameTime, lit);
         this.fight.arcs = this.prism.arcs(spec, lit);
         if ((spec.xpFloor() > 0 && this.liftToFloor(spec.xpFloor(), lit)) || taught) {
@@ -360,6 +372,31 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         Optional<EnemyMob> next = keep.or(() -> spotlight.selector(this.site.cellPixels()).selectFrom(inside));
         next.ifPresent(enemy -> this.hits.apply(enemy, sink -> Effect.priority(LINGER_TICKS, sink)));
         this.fight.held = next;
+    }
+
+    /**
+     * The Watchman: the light keeps the tower it rests on while an enemy that hides stands in that tower's range, else
+     * rests on the Lit tower that aims single shots and reaches furthest over one. Every enemy in its range is Revealed.
+     */
+    private void watch(LightSpec spec, List<Tower> lit, int revealTicks) {
+        if (!spec.watches()) {
+            this.fight.watched = Optional.empty();
+            return;
+        }
+        Optional<Tower> keep = this.fight.watched.filter(tower -> lit.contains(tower) && this.hidesNear(tower));
+        Optional<Tower> next = keep.or(() -> lit.stream().filter(Tower::aimsSingleShots).filter(this::hidesNear)
+                .max(Comparator.comparingDouble(Tower::getRangeReal)));
+        next.ifPresent(tower -> this.inRangeOf(tower).forEach(enemy -> this.hits.reveal(enemy, revealTicks)));
+        this.fight.watched = next;
+    }
+
+    /** Whether an enemy that hides, shown or not, stands in {@code tower}'s range. */
+    private boolean hidesNear(Tower tower) {
+        return this.inRangeOf(tower).stream().anyMatch(EnemyMob::hides);
+    }
+
+    private List<EnemyMob> inRangeOf(Tower tower) {
+        return InRangeTargetQuery.everyone(tower.getX(), tower.getY(), tower.getRangeReal()).matching(this.enemies);
     }
 
     /**
@@ -405,7 +442,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         return visitor.visitBeaconTower(tower, this);
     }
 
-    private record LitTowers(List<Tower> roster, float reach2, boolean litsSelf, List<Tower> towers) {
+    private record LitTowers(List<Tower> roster, float reach2, List<Tower> towers) {
     }
 
     /** What a fight changes, as {@link #ready()} builds it; a wave's end replaces it whole, through a volatile field. */
@@ -413,6 +450,8 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     private static final class BeaconFight {
         /** The enemy the Spotlight holds; seen by the frame build, so published. */
         private volatile Optional<EnemyMob> held = Optional.empty();
+        /** The tower the Watchman's light rests on; seen by the frame build, so published. */
+        private volatile Optional<Tower> watched = Optional.empty();
         /** The hidden enemies the light revealed in the last moment, for the reveal ray; published whole. */
         private volatile List<RevealedEnemy> reveals = List.of();
         /** The enemies in the light at the last tick, for the frame build to light; published whole. */

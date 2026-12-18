@@ -102,6 +102,12 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
         return TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 0, 0).prismMark();
     }
 
+    /** A fake fires nothing of its own, so it aims no shot. */
+    @Override
+    public boolean aimsSingleShots() {
+        return false;
+    }
+
     @Override
     public boolean isPassive() {
         return false;

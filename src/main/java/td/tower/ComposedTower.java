@@ -74,6 +74,11 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     }
 
     @Override
+    public boolean aimsSingleShots() {
+        return this.made.kind().aimsSingleShots();
+    }
+
+    @Override
     public int getX() {
         return this.made.parts().site().centerX();
     }

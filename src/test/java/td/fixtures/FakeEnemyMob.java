@@ -388,6 +388,12 @@ public final class FakeEnemyMob implements EnemyMob {
         return this.hidden;
     }
 
+    /** A hidden fake hides; a reveal it is given leaves that as it is. */
+    @Override
+    public boolean hides() {
+        return this.hidden;
+    }
+
     /** A fake that gives its allies an aura. */
     public FakeEnemyMob leading() {
         this.leading = true;

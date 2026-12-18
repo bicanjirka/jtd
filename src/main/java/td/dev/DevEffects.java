@@ -173,7 +173,7 @@ public final class DevEffects {
                  FROST_MISSILE, RUBY, SHADE, MOONSTONE, RELEASE, ALARM, ICE_WAKE,
                  SHATTER, SPLASH, ARC, HEX, STATIC, SOULBRAND, SPARK, SOUL, SHOCKWAVE,
                  THUNDERSTRIKE, SUNDIAL, FRAILTY, SHADOW -> new Refuses<>(FROM_AN_UPGRADE);
-            case LIGHT, LIT, SPOTLIGHT, KINSHIP, MENTOR, BREAKTHROUGH, DAYLIGHT, PRISM -> new Refuses<>("comes from a Beacon");
+            case LIGHT, LIT, SPOTLIGHT, KINSHIP, MENTOR, BREAKTHROUGH, DAYLIGHT, PRISM, WATCHMAN -> new Refuses<>("comes from a Beacon");
         };
     }
 

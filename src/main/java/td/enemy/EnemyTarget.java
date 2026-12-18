@@ -8,4 +8,7 @@ public interface EnemyTarget extends EnemyPosition, PathProgress, TargetEligibil
 
     /** Its rank, which a hunter aims by. Inherited by an ability spawn. */
     Rank getRank();
+
+    /** Whether it would be hidden if nothing revealed it: a reveal shows it, but it still hides. */
+    boolean hides();
 }

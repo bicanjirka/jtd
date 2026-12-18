@@ -75,6 +75,14 @@ final class PerkPictograms {
             Map.entry("aerie.tier.4", "=tower.alarm"),
             Map.entry("obelisk.tier.0", "=effect.dragged"),
             Map.entry("beacon.tier.0", "F M12 10.4L15.6 21.4H13.4L12 16.8L10.6 21.4H8.4Z ; F O12 8.4 2 ; S M7.6 4.6A6.2 6.2 0 0 0 7.6 12.2 M16.4 4.6A6.2 6.2 0 0 1 16.4 12.2 ; T M4.2 2A10.2 10.2 0 0 0 4.2 14.8 M19.8 2A10.2 10.2 0 0 1 19.8 14.8"),
+            // Kinship
+            Map.entry("beacon.tier.1", "F M12 7.4L16.6 12L12 16.6L7.4 12Z ; S M12 1.6L9.6 4 M12 1.6L14.4 4 M12 22.4L9.6 20 M12 22.4L14.4 20 M1.6 12L4 9.6 M1.6 12L4 14.4 M22.4 12L20 9.6 M22.4 12L20 14.4"),
+            // Steady Light
+            Map.entry("beacon.tier.2", "S M12 2.6L19.4 5.4V11.6C19.4 16.4 16.2 19.8 12 21.4C7.8 19.8 4.6 16.4 4.6 11.6V5.4Z ; F O12 11.4 3.2"),
+            // Head Start
+            Map.entry("beacon.tier.3", "F M3.4 20.6H20.6V22.4H3.4Z ; F M12 3L18.4 10.2H14.4V17.4H9.6V10.2H5.6Z"),
+            // Longer Afterglow
+            Map.entry("beacon.tier.4", "F M12 20.4L2.8 9.4A13 13 0 0 1 21.2 9.4Z ; X M8.6 16.2A5 5 0 0 1 15.4 16.2 M6.4 13.4A8.6 8.6 0 0 1 17.6 13.4 M4.4 10.8A11.8 11.8 0 0 1 19.6 10.8"),
             Map.entry("burst.flint_stones", "F M3.4 17.6L7.6 6.4L13.6 2.8L20.6 9.4L18.4 18.8L10.4 21.4Z ; X M7.6 6.4L11.6 12.2L20.6 9.4 M11.6 12.2L10.4 21.4"),
             // The Burst's free Tiers I to III: spells leave Vulnerable, the wider blast, attack speed
             Map.entry("burst.tier.1", "=effect.vulnerable"),
@@ -222,8 +230,6 @@ final class PerkPictograms {
             Map.entry("beacon.last_light", "S M3.2 8.4C4.8 15.2 10 19.6 17.2 20.4 ; S M3.2 8.4L17.2 20.4 ; T M10.2 14.4L16.6 8 ; F O17.4 7.2 2 ; F M9 20.6H14V22.4H9Z"),
             // Ringleader
             Map.entry("beacon.ringleader", "F O16.4 8.2 3.4 ; S O16.4 8.2 6.2 ; F O9.4 13 2.4 ; F O5.4 16.6 1.8 ; F O2.6 19.8 1.2"),
-            // Kinship
-            Map.entry("beacon.kinship", "F M12 7.4L16.6 12L12 16.6L7.4 12Z ; S M12 1.6L9.6 4 M12 1.6L14.4 4 M12 22.4L9.6 20 M12 22.4L14.4 20 M1.6 12L4 9.6 M1.6 12L4 14.4 M22.4 12L20 9.6 M22.4 12L20 14.4"),
             // Mentor
             Map.entry("beacon.mentor", "=tower.mentor"),
             // Breakthrough
@@ -236,6 +242,8 @@ final class PerkPictograms {
             Map.entry("beacon.sanctuary", "S M3.4 20.4A8.6 8.6 0 0 1 20.6 20.4 ; S M2 20.4H22 ; F M12 9.6C14.2 12 14.4 14.6 12 16.8C9.6 14.6 9.8 12 12 9.6Z ; T M12 2.6V5.4 M5.2 5.4L7 7.2 M18.8 5.4L17 7.2"),
             // Prism
             Map.entry("beacon.prism", "=tower.prism"),
+            // Watchman
+            Map.entry("beacon.watchman", "=tower.watchman"),
             // Deep Freeze
             Map.entry("aerie.deep_freeze", "=effect.freeze"),
             // Wide Comb

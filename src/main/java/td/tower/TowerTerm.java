@@ -53,7 +53,8 @@ public enum TowerTerm implements Term {
     ICE_WAKE("Ice Wake", Side.BUFF, "while a {} the tower landed holds, every enemy walking close past the ice gains {}",
             EffectKind.FREEZE, EffectKind.CHILL),
     LIGHT("Light", Side.BUFF, "a Beacon's circle: every enemy in it gains {}, while inside and a moment after, and "
-            + "every other tower whose centre is in it takes less of the jam; lights that overlap stack", EffectKind.REVEALED),
+            + "the Beacon and every tower but another Beacon whose centre is in it takes less of the jam; lights that "
+            + "overlap stack", EffectKind.REVEALED),
     LIT("Lit", Side.BUFF, "in a Beacon's {}: it takes less of the jam and the blinding enemies put on it", LIGHT),
     SPOTLIGHT("Spotlight", Side.BUFF, "the lantern's beam holds one enemy in the light until it dies or leaves, then "
             + "picks again; the held enemy has {}, so every tower that picks one target turns to it",
@@ -86,6 +87,9 @@ public enum TowerTerm implements Term {
             + "or jam reaches out of it"),
     PRISM("Prism", Side.BUFF, "the light carries the mark of every kind of tower it lights: every enemy inside holds "
             + "that tower's debuff, which fades by its own rule once it leaves"),
+    WATCHMAN("Watchman", Side.BUFF, "the light also rests on one {} tower that aims single shots and has an enemy that "
+            + "hides in its range, the one that reaches furthest: every enemy in that tower's range gains {}; the light "
+            + "stays on it while an enemy that hides stands there", LIT, EffectKind.REVEALED),
     SHATTER("Shatter", Side.BUFF, "as a {} the tower landed ends, the ice bursts on the enemies around it",
             EffectKind.FREEZE),
     ARC("Arc", Side.BUFF, "lightning a primed stone carries from where it lands, jumping from enemy to enemy as magic"),

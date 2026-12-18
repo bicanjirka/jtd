@@ -121,6 +121,11 @@ public final class ScorcherTower implements TowerKind {
     }
 
     @Override
+    public boolean aimsSingleShots() {
+        return false;
+    }
+
+    @Override
     public boolean isPassive() {
         return false;
     }

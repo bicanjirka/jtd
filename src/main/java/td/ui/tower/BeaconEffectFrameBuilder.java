@@ -32,7 +32,7 @@ import java.util.Set;
 
 /**
  * Builds what a Beacon shows: its reveal rays, its Spotlight's beam from the lantern's lit pane in the pick's colour,
- * the edge of its light as it stirs and the enemies standing in it.
+ * its Watchman's beam on the tower it watches over, the edge of its light as it stirs and the enemies standing in it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class BeaconEffectFrameBuilder {
@@ -40,6 +40,8 @@ final class BeaconEffectFrameBuilder {
     private static final int REVEAL_RAY_TICKS = MomentLength.LONG.ticks();
     private static final float REVEAL_RAY_WIDTH_CELLS = 0.04f;
     private static final float SPOTLIGHT_WIDTH_CELLS = 0.3f;
+    /** The Watchman's beam, wider at the tower than the Spotlight's at an enemy, as a tower is wider. */
+    private static final float WATCH_BEAM_WIDTH_CELLS = 0.55f;
     /** How long the light's edge shows when it stirs, and how far inside it an enemy is fully lit, in cells. */
     private static final float LIGHT_STIR_TICKS = Math.round(1.5f * TickRate.TICKS_PER_SECOND);
     private static final float LIT_ENEMY_EDGE_CELLS = 0.3f;
@@ -85,6 +87,14 @@ final class BeaconEffectFrameBuilder {
             this.frame.add(BeamDraw.solid(look, (float) pane.x(), (float) pane.y(), (float) enemy.getX(),
                     (float) enemy.getY(), this.scale * SPOTLIGHT_WIDTH_CELLS));
         }));
+        Optional<Tower> watched = beacon.watchedTower();
+        if (watched.isPresent()) {
+            Tower over = watched.get();
+            double heading = Math.atan2(over.getY() - tower.getY(), over.getX() - tower.getX());
+            Vec2 pane = anchors.muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
+            this.frame.add(BeamDraw.solid(EffectLook.WATCH_BEAM, (float) pane.x(), (float) pane.y(), over.getX(),
+                    over.getY(), this.scale * WATCH_BEAM_WIDTH_CELLS));
+        }
         this.lightEdge(tower, beacon);
         this.litEnemies(tower, beacon);
     }

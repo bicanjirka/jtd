@@ -9,6 +9,8 @@ public enum EffectLook implements ColorRole {
     REVEAL_RAY,
     /** A Beacon's beam on the enemy it holds. */
     SPOTLIGHT,
+    /** A Beacon's beam on the tower its Watchman keeps watch over. */
+    WATCH_BEAM,
     /** A Beacon's light, and its brightest part. */
     LIGHT,
     LIGHT_HIGH,

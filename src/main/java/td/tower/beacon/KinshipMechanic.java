@@ -4,7 +4,7 @@ import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
 
-/** Kinship: a mixed cluster learns faster. */
+/** Kinship: Tier I's own node. A mixed cluster learns faster, beside any lesson bought. */
 public final class KinshipMechanic implements BeaconMechanic {
 
     /** The XP share each other tower type in the light adds. */
@@ -14,7 +14,7 @@ public final class KinshipMechanic implements BeaconMechanic {
 
     @Override
     public LightSpec refineSpec(LightSpec spec) {
-        return spec.withLesson(LightSpec.Lesson.KINSHIP);
+        return spec.withKinship();
     }
 
     /** The XP share it adds for {@code otherTypes} other tower types in the light. */

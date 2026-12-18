@@ -93,7 +93,9 @@ final class TowerTermPictograms {
             // Kinship
             Map.entry("tower.kinship", "T M12 5.6L5.6 17.6H18.4Z ; F O12 5.4 3 ; F M2.6 15.2H8.6V21.2H2.6Z ; F M18.4 14.4L21.6 20.6H15.2Z"),
             // Prism
-            Map.entry("tower.prism", "=tower.kinship"),
+            Map.entry("tower.prism", "F M12 4L19 17H5Z ; S M1.6 13.6L7.7 12 ; T M15.8 11L22.4 7.8 M16.9 13L22.6 12.8 M18 15L22.4 17.8"),
+            // Watchman
+            Map.entry("tower.watchman", "F O3.6 3.6 2.2 ; T M5.2 5.2L13 11.4 M5.2 5.2L10.6 13.6 ; F M12.4 13H19.6V21.6H12.4Z ; F M11.4 10.6H20.6V12.8H11.4Z"),
             // Shatter
             Map.entry("tower.shatter", "F O12 12 1.8 ; F M12 9L10.4 2.2L14.2 3.2Z M14.8 11L21.6 8.2L20.8 12.4Z M14.2 14.4L18 20.8L13.8 20.4Z M9.8 14.6L6.2 21.2L4.4 17.6Z M9.2 10.8L2.6 8.4L4.2 4.8Z"),
             // Splash

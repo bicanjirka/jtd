@@ -117,6 +117,11 @@ public final class ObeliskTower implements TowerKind {
     }
 
     @Override
+    public boolean aimsSingleShots() {
+        return false;
+    }
+
+    @Override
     public boolean isPassive() {
         return false;
     }

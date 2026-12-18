@@ -19,7 +19,7 @@ final class BeaconSheet implements TowerSheetContent {
 
     /** What a Beacon is for; it aims at no one, and what it gives follows its light. */
     private static final SheetHeading HEADING = SheetHeading.of("Never attacks. Its light shows the hidden and shields the "
-            + "towers in it from jam; a Beacon never lights another Beacon, and lights that overlap stack.", "");
+            + "Beacon and the towers in it from jam; a Beacon never lights another Beacon, and lights that overlap stack.", "");
 
     private final BeaconLight light;
 

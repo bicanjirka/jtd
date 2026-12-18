@@ -460,6 +460,11 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     @Override
+    public boolean hides() {
+        return this.stats.hides();
+    }
+
+    @Override
     public boolean taunts() {
         return this.definition.taunts();
     }

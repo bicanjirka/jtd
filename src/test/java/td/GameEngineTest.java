@@ -196,7 +196,8 @@ class GameEngineTest {
         engine.doTick(2);
 
         assertThat(disruptedWhileAlive).isTrue();
-        assertThat(disruptedRange).isCloseTo(fullRange * (BeaconTower.RANGE - 0.2f) / BeaconTower.RANGE, within(0.01f));
+        assertThat(disruptedRange).isCloseTo(fullRange * (BeaconTower.RANGE - 0.2f * LanternMechanic.JAM_TAKEN)
+                / BeaconTower.RANGE, within(0.01f));
         assertThat(tower.isDisrupted()).isFalse();
         assertThat(tower.getRangeReal()).isEqualTo(fullRange);
     }
@@ -288,7 +289,7 @@ class GameEngineTest {
     void aJammedBeaconStopsLightingATowerItNoLongerReachesInTheSameTick() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         EnemyDefinition jammer = EnemyDefinition.of("jam", "Jam", 100, 1, 0f, BodyArchetype.SQUARE)
-                .withDisruption(new DisruptionAura(31.25f, 0.3f, 0.6f));
+                .withDisruption(new DisruptionAura(31.25f, 0.3f, 1f));
         engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(RoundDefinition.of("jam")), 1000)
                 .withCustomEnemies(List.of(jammer)));
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);

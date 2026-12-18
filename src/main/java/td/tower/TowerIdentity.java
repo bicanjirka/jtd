@@ -18,4 +18,7 @@ public interface TowerIdentity {
 
     /** The mark its kind leaves, as a light that carries marks takes it; empty for one that leaves none. */
     Optional<PrismMark> prismMark();
+
+    /** Whether it aims single shots at one enemy each, which an enemy that hides keeps it from: a watch may help it. */
+    boolean aimsSingleShots();
 }

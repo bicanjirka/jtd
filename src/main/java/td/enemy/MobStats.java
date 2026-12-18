@@ -250,6 +250,14 @@ public final class MobStats implements StatView {
         return this.sheet.value(EnemyStat.STEALTH) >= 1f;
     }
 
+    /**
+     * Whether it would be hidden if nothing showed it: stealth of its own, or an invisibility it carries. What shows it
+     * (a reveal, a burn) only sets stealth to none, so it is left out here.
+     */
+    boolean hides() {
+        return this.base.value(EnemyStat.STEALTH) >= 1f || this.effects.has(EffectKind.INVISIBLE);
+    }
+
     float armorAndPlating() {
         return this.sheet.value(EnemyStat.ARMOR) + DamageUnits.inPoints(this.sheet.value(EnemyStat.PLATING));
     }

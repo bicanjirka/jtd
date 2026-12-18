@@ -11,7 +11,7 @@ import td.util.TickRate;
 
 import java.util.Set;
 
-/** Lantern: the light reveals the enemies in it and shields the towers it lights. */
+/** Lantern: the light reveals the enemies in it and shields the towers it lights, its own Beacon among them. */
 public final class LanternMechanic implements BeaconMechanic {
 
     /** The share of the jam and the blinding a Lit tower takes. */
@@ -40,7 +40,7 @@ public final class LanternMechanic implements BeaconMechanic {
 
     private TermText words(TermText reveal) {
         return TermText.of("Lantern: the ").plus(TowerTerm.LIGHT).plus(" gives every enemy inside ")
-                .plus(EffectKind.REVEALED).plus(reveal).plus(" and makes every other tower in it ").plus(TowerTerm.LIT)
-                .plus(": it takes " + JAM_TAKEN + " of the jam and the blinding");
+                .plus(EffectKind.REVEALED).plus(reveal).plus(" and makes the Beacon and every other tower in it ")
+                .plus(TowerTerm.LIT).plus(": it takes " + JAM_TAKEN + " of the jam and the blinding");
     }
 }

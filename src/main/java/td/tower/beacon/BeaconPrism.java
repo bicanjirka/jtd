@@ -92,7 +92,7 @@ final class BeaconPrism {
                 }
             }
             case CRACK -> this.hits.apply(enemy, sink -> Effect.cracked(mark.stacks(), EffectKind.CRACKED_TICKS, sink));
-            case SINGE -> this.hits.apply(enemy, sink -> Effect.singed(lingerTicks, sink));
+            case SINGE -> this.hits.apply(enemy, sink -> Effect.shares(EffectKind.SINGED, mark.stacks(), lingerTicks, sink));
             case VULNERABLE -> this.hits.apply(enemy, sink -> Effect.vulnerable(mark.stacks(), lingerTicks, sink));
         }
     }
