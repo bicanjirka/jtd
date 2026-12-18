@@ -36,6 +36,8 @@ public final class StoneSky {
     private OptionalInt day = OptionalInt.empty();
     private OptionalInt lookedOn = OptionalInt.empty();
     private OptionalInt knelledOn = OptionalInt.empty();
+    /** Whether the last look found a strike due on anyone. */
+    private boolean anyDue;
 
     /**
      * Whether the sun's Toll for {@code enemy} on the day that began on game tick {@code dayBegan} is still to give,
@@ -60,9 +62,13 @@ public final class StoneSky {
             return;
         }
         EnemyMob[] all = enemies.getEnemies();
+        boolean due = false;
         for (EnemyMob enemy : all) {
-            this.counts.computeIfAbsent(enemy, RuneCount::of).see(enemy.tally(EffectKind.TOLL), gameTime);
+            RuneCount count = this.counts.computeIfAbsent(enemy, RuneCount::of);
+            count.see(enemy.tally(EffectKind.TOLL), gameTime);
+            due |= count.strikes > 0;
         }
+        this.anyDue = due;
         if (this.counts.size() > all.length) {
             this.counts.values().removeIf(count -> count.lookedOn != gameTime);
         }
@@ -80,6 +86,14 @@ public final class StoneSky {
             this.knelledOn = asked;
         }
         return this.knelled.computeIfAbsent(rune, _ -> new LinkedHashSet<>()).add(enemy);
+    }
+
+    /**
+     * Whether a strike is due on anyone now, as the last {@link #look} found: most ticks none is, and then no stone need
+     * ask of each enemy it reaches.
+     */
+    boolean anyStrikeDue() {
+        return this.anyDue;
     }
 
     /** How many times {@code rune} strikes {@code enemy} now: the strikes due on it, once for each rune. */

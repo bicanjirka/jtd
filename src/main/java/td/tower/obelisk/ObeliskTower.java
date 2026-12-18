@@ -24,7 +24,6 @@ import td.tower.TowerStats;
 import td.tower.TowerVisitor;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitKind;
-import td.tower.targeting.InRangeTargetQuery;
 import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
 import td.util.TickRate;
@@ -73,6 +72,7 @@ public final class ObeliskTower implements TowerKind {
     private final OwnedMechanics<ObeliskMechanic> mechanics;
     private final ObeliskSheet sheet = new ObeliskSheet();
     private ObeliskFight fight = ObeliskFight.ready();
+    private KeptSpec kept;
 
     ObeliskTower(TowerSite site, TowerStatPublisher published, ShotArming arming, TowerHits hits, EnemyRegistry enemies,
                  WaveAnnouncer waves, StoneSky sky, OwnedMechanics<ObeliskMechanic> mechanics) {
@@ -84,6 +84,7 @@ public final class ObeliskTower implements TowerKind {
         this.enemies = enemies;
         this.waves = waves;
         this.sky = sky;
+        this.kept = this.made(mechanics.all(), published.stats().rangeReal());
     }
 
     /**
@@ -131,13 +132,26 @@ public final class ObeliskTower implements TowerKind {
         return TowerFactory.Type.OBELISK.displayName();
     }
 
-    /** The field and the shadow, as the mechanics in {@code owned} make them. */
+    /**
+     * The field and the shadow, as the mechanics in {@code owned} make them. Every tick and every frame asks for it, so
+     * it is made again only when what it is made from changes.
+     */
     private ObeliskSpec spec(List<ObeliskMechanic> owned) {
-        ObeliskSpec spec = ObeliskSpec.from(this.site.viewpoint(this.published.stats().rangeReal()));
+        float range = this.published.stats().rangeReal();
+        KeptSpec kept = this.kept;
+        if (!kept.madeFrom(owned, range)) {
+            kept = this.made(owned, range);
+            this.kept = kept;
+        }
+        return kept.spec();
+    }
+
+    private KeptSpec made(List<ObeliskMechanic> owned, float range) {
+        ObeliskSpec spec = ObeliskSpec.from(this.site.viewpoint(range));
         for (ObeliskMechanic mechanic : owned) {
             spec = mechanic.refineSpec(spec);
         }
-        return spec;
+        return new KeptSpec(owned, range, spec);
     }
 
     @Override
@@ -220,13 +234,27 @@ public final class ObeliskTower implements TowerKind {
         }
     }
 
-    /** Everyone the shadow reaches, hidden ones included; nobody without the Sundial. */
+    /**
+     * Everyone the shadow reaches, hidden ones included; nobody without the Sundial. Refilled every tick, so a tick
+     * allocates nothing for it.
+     */
     private List<EnemyMob> underShadow(SundialSpec sundial) {
-        if (!sundial.isActive()) {
-            return List.of();
+        List<EnemyMob> under = this.fight.under;
+        under.clear();
+        if (sundial.isActive()) {
+            float reach = sundial.reachCells() * this.site.cellPixels();
+            float reach2 = reach * reach;
+            double x = this.site.centerX();
+            double y = this.site.centerY();
+            for (EnemyMob enemy : this.enemies.getEnemies()) {
+                double dx = enemy.getX() - x;
+                double dy = enemy.getY() - y;
+                if (dx * dx + dy * dy < reach2 && enemy.validTarget()) {
+                    under.add(enemy);
+                }
+            }
         }
-        float reach = sundial.reachCells() * this.site.cellPixels();
-        return InRangeTargetQuery.everyone(this.site.centerX(), this.site.centerY(), reach).matching(this.enemies);
+        return under;
     }
 
     /**
@@ -238,8 +266,9 @@ public final class ObeliskTower implements TowerKind {
     private void castShadow(ObeliskSpec spec, List<EnemyMob> under, int tick, int gameTime) {
         int dayBegan = gameTime - (tick - SunClock.dayOf(tick) * SunClock.DAY_TICKS);
         TowerStats shot = this.published.stats();
+        double stepStart = SunClock.stepStart(tick);
         for (EnemyMob enemy : under) {
-            if (!SunClock.sweptOn(this.site.bearingTo(enemy), tick)) {
+            if (!SunClock.sweptFrom(stepStart, this.site.bearingTo(enemy))) {
                 continue;
             }
             HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.BEAM, shot);
@@ -271,11 +300,13 @@ public final class ObeliskTower implements TowerKind {
      * as well.
      */
     private void strikeRunes(ObeliskSpec spec, List<EnemyMob> inside, List<EnemyMob> under, int tick, int gameTime) {
-        for (EnemyMob enemy : inside) {
-            this.strikeDue(enemy, spec);
-        }
-        for (EnemyMob enemy : under) {
-            this.strikeDue(enemy, spec);
+        if (this.sky.anyStrikeDue()) {
+            for (EnemyMob enemy : inside) {
+                this.strikeDue(enemy, spec);
+            }
+            for (EnemyMob enemy : under) {
+                this.strikeDue(enemy, spec);
+            }
         }
         if (spec.knells() && SunClock.isNoon(tick) && !inside.isEmpty()) {
             for (EnemyMob enemy : inside) {
@@ -388,6 +419,8 @@ public final class ObeliskTower implements TowerKind {
         private final FireClock clock = new FireClock(0);
         /** The stats each of this tick's shots began with; refilled every tick, so a tick allocates nothing for it. */
         private final List<TowerStats> shots = new ArrayList<>();
+        /** Whom the shadow reaches this tick; refilled every tick. */
+        private final List<EnemyMob> under = new ArrayList<>();
         private final ShadowStrikes strikes = new ShadowStrikes();
         private boolean fullTollInside;
         private boolean pastPlainTollInside;
@@ -395,6 +428,15 @@ public final class ObeliskTower implements TowerKind {
 
         static ObeliskFight ready() {
             return new ObeliskFight();
+        }
+    }
+
+    /** The spec made from {@code owned} at a field of {@code range}: made again once either is another. */
+    private record KeptSpec(List<ObeliskMechanic> owned, float range, ObeliskSpec spec) {
+
+        /** Whether it was made from these: the mechanics held are one list until they change. */
+        boolean madeFrom(List<ObeliskMechanic> now, float rangeNow) {
+            return now == this.owned && Float.compare(rangeNow, this.range) == 0;
         }
     }
 }

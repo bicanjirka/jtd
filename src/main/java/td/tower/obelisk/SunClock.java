@@ -38,11 +38,19 @@ public final class SunClock {
     }
 
     /**
-     * Whether the shadow crossed {@code bearing} in the step that ended {@code tickOfWave} ticks into the wave. Half-open,
-     * so a still bearing is crossed exactly once a day.
+     * The heading the shadow's step that ends {@code tickOfWave} ticks into the wave starts from: what
+     * {@link #sweptFrom} asks, worked out once for every bearing of the tick.
      */
-    public static boolean sweptOn(double bearing, int tickOfWave) {
-        double behind = (radiansAt(tickOfWave - 1) - bearing) % TWO_PI;
+    static double stepStart(int tickOfWave) {
+        return radiansAt(tickOfWave - 1);
+    }
+
+    /**
+     * Whether the shadow crossed {@code bearing} in the step that starts at {@code stepStart}. Half-open, so a still
+     * bearing is crossed exactly once a day.
+     */
+    static boolean sweptFrom(double stepStart, double bearing) {
+        double behind = (stepStart - bearing) % TWO_PI;
         return (behind < 0 ? behind + TWO_PI : behind) < RADIANS_PER_TICK;
     }
 }
