@@ -2,7 +2,6 @@ package td.ui.board;
 
 import td.board.GroundSign;
 import td.enemy.EnemyDefinition;
-import td.enemy.Rank;
 import td.enemy.StandRule;
 import td.path.ArcLengthPath;
 import td.path.PathPose;
@@ -104,25 +103,43 @@ final class SignFrameBuilder {
         return List.copyOf(plans);
     }
 
-    /** The first round that sends a boss, which is the level's own. */
+    /** The first round that sends the boss its sign is for. */
     private OptionalInt bossRound() {
         for (int round = 0; round < this.level.waveCount(); round++) {
-            if (this.level.highestRankAt(round) == Rank.BOSS) {
-                return OptionalInt.of(round);
+            for (Wave wave : this.level.wavesAt(round)) {
+                if (this.sendsTheBoss(wave)) {
+                    return OptionalInt.of(round);
+                }
             }
         }
         return OptionalInt.empty();
     }
 
-    /** The course of the lane its boss walks: the first that sends one in the boss's round, else the first lane. */
+    /** The course of the lane its boss walks in the boss's round, else the first lane. */
     private ArcLengthPath bossCourse() {
-        int round = this.bossRound().orElse(0);
-        for (int lane = 0; lane < this.courses.size() && round < this.level.waveCount(); lane++) {
-            if (this.level.paths().get(lane).waves().get(round).highestRank() == Rank.BOSS) {
-                return this.courses.get(lane);
+        OptionalInt round = this.bossRound();
+        if (round.isPresent()) {
+            for (int lane = 0; lane < this.courses.size(); lane++) {
+                if (this.sendsTheBoss(this.level.paths().get(lane).waves().get(round.getAsInt()))) {
+                    return this.courses.get(lane);
+                }
             }
         }
         return this.courses.getFirst();
+    }
+
+    private boolean sendsTheBoss(Wave wave) {
+        for (EnemyDefinition definition : wave.enemySet()) {
+            if (this.isTheBoss(definition)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isTheBoss(EnemyDefinition definition) {
+        Optional<String> boss = this.level.ground().boss();
+        return boss.isPresent() && boss.get().equals(definition.id());
     }
 
     private List<GroundSignDraw> stars() {
@@ -260,7 +277,7 @@ final class SignFrameBuilder {
         return List.copyOf(plans);
     }
 
-    /** An inlay at each place the boss of its round may come to stand, by the rule of its fight. */
+    /** An inlay at each place its boss may come to stand, by the rule of its fight. */
     private List<GroundSignDraw> standMarks() {
         List<GroundSignDraw> marks = new ArrayList<>();
         OptionalInt round = this.bossRound();
@@ -269,7 +286,7 @@ final class SignFrameBuilder {
         }
         for (Wave wave : this.level.wavesAt(round.getAsInt())) {
             for (EnemyDefinition definition : wave.enemySet()) {
-                if (wave.rankFor(definition) == Rank.BOSS) {
+                if (this.isTheBoss(definition)) {
                     this.markStands(definition, marks);
                 }
             }

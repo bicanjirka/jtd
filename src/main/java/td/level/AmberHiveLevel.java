@@ -210,7 +210,7 @@ final class AmberHiveLevel {
             .withStartingLives(STARTING_LIVES)
             .withGround(BoardGround.of(0x33251A, GroundMotif.COMB, 0x3F2E1F)
                     .withLight(BoardLight.of(0xFFE0A0, 0x1E1430, 0x8A7450)).withHaze(0.3f)
-                    .withSign(GroundSign.HUSKS))
+                    .withSign(GroundSign.HUSKS, "warden"))
             // The drone first, so the Warden's reinforcements name a registered id.
             .withCustomRankedEnemies(List.of(DRONE, HIVE_GUARD, NURSE, WARDEN_NURSE, HORNET, COCOON, LARVA, WardenEnemy.warden()));
 

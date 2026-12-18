@@ -260,7 +260,7 @@ final class LastHourLevel {
             .withCardColor(GLASS_COLOR)
             .withGround(BoardGround.of(0x1E2A2C, GroundMotif.DUNES, 0x283739)
                     .withLight(BoardLight.of(0xFFC890, 0x10203A, 0x4E6A70)).withHaze(0.3f)
-                    .withSign(GroundSign.SAND))
+                    .withSign(GroundSign.SAND, "keeperOfHours"))
             // What the Reaver and the Keeper call, before them.
             .withCustomRankedEnemies(List.of(SANDLING, TIMEKEEPER, GLASS_SENTINEL, REAVER, KeeperEnemy.keeper()));
 

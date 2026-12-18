@@ -110,7 +110,7 @@ final class IronCrossingLevel {
             .withCardColor(RUSH_COLOR)
             .withGround(BoardGround.of(0x24262A, GroundMotif.PLATES, 0x2F3237)
                     .withLight(BoardLight.of(0xFFD8B0, 0x101828, 0x5A5650)).withHaze(0.2f)
-                    .withSign(GroundSign.SOOT))
+                    .withSign(GroundSign.SOOT, "ironColossus"))
             .withCustomRankedEnemies(ColossusEnemy.chain());
 
     private IronCrossingLevel() {

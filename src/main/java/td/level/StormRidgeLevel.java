@@ -175,7 +175,7 @@ final class StormRidgeLevel {
             .withStartingLives(STARTING_LIVES)
             .withGround(BoardGround.of(0x1C2230, GroundMotif.RAIN, 0x252D3E)
                     .withLight(BoardLight.of(0xC8D8FF, 0x0A0E1C, 0x4A5670)).withHaze(0.35f)
-                    .withSign(GroundSign.STARS))
+                    .withSign(GroundSign.STARS, "thunder"))
             .withCustomRankedEnemies(Stream.concat(Stream.of(RAINDROP, RAINCLOUD, GALE), StormTwinsEnemy.pair().stream()).toList());
 
     private StormRidgeLevel() {

@@ -294,14 +294,6 @@ the EDT, beside the paint, against a budget of their own.
 **Where:** the `frameBuildLambda` lines in `checkstyle-debts.xml`.
 **Approach:** read each `Optional` with `isPresent()`/`get()` and each list in a loop, then delete the file's line.
 
-### The level's own boss is guessed where its sign and remains are drawn
-
-`SignFrameBuilder` and `RemainsFrameBuilder.atLaneEnd` take the level's own boss to be in its first Boss round, on the
-first lane that sends one.
-
-**Where:** `td.ui.board.SignFrameBuilder` (`bossRound`, `bossCourse`), `td.ui.enemy.RemainsFrameBuilder.atLaneEnd`.
-**Approach:** let `LevelDefinition` say its own boss's round and lane, and read that.
-
 ## Levels
 
 ### The Keeper's wind-up shows on its threads only
