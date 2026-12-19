@@ -79,6 +79,16 @@ final class BurstLightning {
         this.jumpOn(at, Optional.empty(), run);
     }
 
+    /**
+     * An Arc of {@code arc} starts from {@code struck}, which something else hit, thrown with {@code stats}: it jumps on
+     * from there and counts that enemy as one it hit.
+     */
+    private void startArcOff(EnemyMob struck, TowerStats stats, ArcSpec arc) {
+        ArcRun run = new ArcRun(stats, arc);
+        run.counts(struck);
+        this.jumpOn(struck.position(), Optional.of(struck), run);
+    }
+
     /** Lands every jump whose pause ends now. */
     void landArrived(BurstSpec spec) {
         Arrivals.takeDue(this.strikes.hops, hop -> hop.hop().flight().landsAt(), this.clock.now())
@@ -163,6 +173,24 @@ final class BurstLightning {
         }).orElse(false);
     }
 
+    /**
+     * A Storm Cloud's bolt from the cloud at {@code from}: {@code points} of magic onto {@code enemy}, which, as no other
+     * spell's hit does, leaves the passive's stack and sets off one that is due; the tower's Arc, if it owns one,
+     * starts from there. {@code marks} as a spell.
+     */
+    void cloudBolt(EnemyMob enemy, Vec2 from, float points, TowerStats stats, boolean marks, BurstSpec spec) {
+        HitResult hit = this.strike(enemy, from, DamageUnits.ofPoints(points), stats, BoltKind.CLOUD);
+        if (hit.dodged()) {
+            return;
+        }
+        this.marked(enemy, hit, marks);
+        this.passive.tag(enemy, hit, spec);
+        this.passive.struck(List.of(enemy), enemy.position(), spec);
+        if (spec.arc().owned()) {
+            this.startArcOff(enemy, stats, spec.arc());
+        }
+    }
+
     /** A spell's lightning struck {@code enemy} with {@code hit}: one that landed leaves it Vulnerable. */
     private void marked(EnemyMob enemy, HitResult hit, boolean marks) {
         if (marks && !hit.dodged()) {
@@ -231,6 +259,11 @@ final class BurstLightning {
         void spend(EnemyMob hit) {
             this.struck.add(hit);
             this.jumpsLeft--;
+        }
+
+        /** Counts {@code hit} as struck, though no jump of this Arc struck it. */
+        void counts(EnemyMob hit) {
+            this.struck.add(hit);
         }
     }
 

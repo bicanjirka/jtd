@@ -1,0 +1,26 @@
+package td.tower.burst;
+
+import td.term.TermText;
+import td.tower.TowerTerm;
+
+/** Charged Stones: every hit adds a stack of the passive, up to a most on one enemy, where without it one is all. */
+public final class ChargedStonesMechanic implements BurstMechanic {
+
+    private final int most;
+
+    /** One enemy carries up to {@code most} of this tower's stacks. */
+    public ChargedStonesMechanic(int most) {
+        this.most = most;
+    }
+
+    @Override
+    public BurstSpec refineSpec(BurstSpec spec) {
+        return spec.withMostStacksAtLeast(this.most);
+    }
+
+    @Override
+    public TermText describe() {
+        return TermText.of("every hit adds a stack of ").plus(TowerTerm.STATIC).plus(" or ").plus(TowerTerm.SOULBRAND)
+                .plus(", up to " + this.most + " on one enemy, where without it an enemy carries one");
+    }
+}

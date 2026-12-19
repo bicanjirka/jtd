@@ -1,6 +1,5 @@
 package td.ui.enemy;
 
-import td.effect.EffectCategory;
 import td.effect.EffectKind;
 import td.enemy.BodyArchetype;
 import td.enemy.DefinedEnemyMob;
@@ -23,7 +22,6 @@ import td.ui.render.EnemyLook;
 import td.ui.render.EnemyOverlayDraw;
 import td.ui.render.EnemyRimDraw;
 import td.ui.render.EnemyRingDraw;
-import td.ui.render.HexGlyph;
 import td.ui.render.MarkerLook;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RuneMark;
@@ -44,17 +42,6 @@ import java.util.Set;
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
-
-    private static final Map<EffectKind, HexGlyph> RUNES = Map.of(
-            EffectKind.DOOM, HexGlyph.DOOM, EffectKind.BLIGHT, HexGlyph.BLIGHT, EffectKind.BACKLASH, HexGlyph.BACKLASH);
-
-    static {
-        for (EffectKind kind : EffectKind.values()) {
-            if (kind.category() == EffectCategory.HEX && !RUNES.containsKey(kind)) {
-                throw new IllegalStateException("No glyph for the hex " + kind);
-            }
-        }
-    }
 
     /**
      * A body reaching further than this share of its scale is treated as larger by what must wrap around it; up to
@@ -301,6 +288,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             case DOOM -> MarkerLook.DOOM;
             case BLIGHT -> MarkerLook.BLIGHT;
             case BACKLASH -> MarkerLook.BACKLASH;
+            case EFFIGY -> MarkerLook.EFFIGY;
             case SILENCED -> MarkerLook.SILENCED;
             case ANCHORED -> MarkerLook.ANCHORED;
             case UNRAVELED -> MarkerLook.UNRAVELED;
@@ -561,11 +549,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.breath(MarkerLook.DISRUPTION, x, y,
                     disruption.get().radiusCells() * mob.cellSize(), mob.id(), this.animationSeconds, seen));
         }
-    }
-
-    /** The glyph a hex is drawn as, its curse's rune and its aura's colour; empty for every other kind. */
-    public static Optional<HexGlyph> runeFor(EffectKind kind) {
-        return Optional.ofNullable(RUNES.get(kind));
     }
 
     static int fadeDurationTicks(Rank rank) {

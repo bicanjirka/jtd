@@ -17,7 +17,7 @@
    `EffectDynamics.Shares` or `OneClock`, and the compiler asks it what its family decides. A `StackingDebuff` row if it
    is a count a proc adds to; an `EffectTemplate` if abilities author it.
 3. Outside the package, the cases the compiler forces: `td.ui.enemy.EnemyFrameBuilder.markerLookFor` and `SignPlace.of`, and
-   `td.dev.DevEffects.offer`; `EnemyFrameBuilder.runeFor` for a hex. Its mark is a `td.ui.render.MarkerLook`, an
+   `td.dev.DevEffects.offer`; `td.ui.tower.HexRunes` for a hex. Its mark is a `td.ui.render.MarkerLook`, an
    existing one or a new constant with its row in `td.ui.paint.MarkerLooks`, which fails at load without one.
 4. A `td.ui.paint.EffectPictograms` row (`PictogramCatalogueTest` fails without one).
 

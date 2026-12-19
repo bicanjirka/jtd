@@ -12,6 +12,7 @@ import td.ui.render.EnemyBodyDraw;
 import td.ui.render.ShockDraw;
 import td.ui.render.SpellBlastDraw;
 import td.ui.render.SpellBlastLook;
+import td.ui.render.StormCloudDraw;
 import td.ui.render.ThunderboltDraw;
 import td.util.ThreadConfined;
 
@@ -69,7 +70,7 @@ final class BurstImpactEffectFrameBuilder {
 
     /**
      * A bolt as jagged lightning, a Thunderstrike's from the sky, and the enemy it hit shocked; a Shockwave's leaves
-     * the tower's crown, {@code crownHeight} over its centre.
+     * the tower's crown, {@code crownHeight} over its centre, and a Storm Cloud's falls from its cloud.
      */
     void bolt(Bolt bolt, int order, float crownHeight) {
         if (bolt.kind() == BoltKind.THUNDERSTRIKE) {
@@ -81,7 +82,11 @@ final class BurstImpactEffectFrameBuilder {
         } else {
             float progress = (this.gameTime - bolt.tick()) / DETONATION_TICKS;
             if (progress < 1f) {
-                float lift = bolt.kind() == BoltKind.SHOCKWAVE ? crownHeight : 0f;
+                float lift = switch (bolt.kind()) {
+                    case SHOCKWAVE -> crownHeight;
+                    case CLOUD -> StormCloudDraw.HEIGHT_CELLS * this.scale;
+                    case ARC, THUNDERSTRIKE -> 0f;
+                };
                 lightning(this.frame, EffectLook.ARC, (float) bolt.from().x(), (float) bolt.from().y() - lift, (float) bolt.to().x(),
                         (float) bolt.to().y(), order, 1f - progress);
             }

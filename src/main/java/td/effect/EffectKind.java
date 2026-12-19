@@ -54,6 +54,8 @@ public enum EffectKind implements Term {
     BLIGHT("Blight", EffectRule.of(EffectCategory.HEX)),
     /** Heals and shields it receives are dealt to it as damage instead. */
     BACKLASH("Backlash", EffectRule.of(EffectCategory.HEX)),
+    /** It also loses a share of what the enemies round it lose. */
+    EFFIGY("Effigy", EffectRule.of(EffectCategory.HEX)),
     /** Its abilities don't fire; death abilities and auras still do. */
     SILENCED("Silence", EffectRule.of(EffectCategory.SOFT_CC).tagged(EffectTag.STOPS_CASTS)),
     /** Its speed is held to a share of its base, whatever raises it. */

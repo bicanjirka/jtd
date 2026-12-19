@@ -23,7 +23,7 @@ public final class ShockwaveMechanic implements BurstMechanic {
 
     @Override
     public boolean cast(CastActions actions) {
-        return actions.shockwave(POINTS);
+        return actions.storm().shockwave(POINTS);
     }
 
     @Override

@@ -26,6 +26,8 @@ import td.tower.TowerStatuses;
 import td.tower.TowerTerm;
 import td.tower.TowerVisitor;
 import td.tower.TurnClock;
+import td.tower.ability.AbilityBar;
+import td.tower.ability.AbilityUnits;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.targeting.PreferringSelector;
 import td.tower.targeting.RandomSelector;
@@ -81,6 +83,8 @@ public final class BurstTower implements TowerKind {
     private final BurstLightning lightning;
     private final BurstPassive passive;
     private final BurstHexes hexes;
+    private final BurstClouds clouds;
+    private final BurstEffigies effigies;
     private final BurstBlasts blasts;
     private final BurstCasts casts;
     private final BurstSheet sheet = new BurstSheet();
@@ -107,7 +111,10 @@ public final class BurstTower implements TowerKind {
         this.lightning = new BurstLightning(site, clock, enemies, arming, hits, abilityBars, this.passive);
         this.blasts = new BurstBlasts(site, clock, enemies, arming, hits, this.passive, this.lightning);
         this.hexes = new BurstHexes(site, clock, enemies, published, hits, () -> this.spec(this.mechanics.all()));
-        this.casts = new BurstCasts(published, statuses, abilityBars, this.lightning, this.hexes);
+        this.clouds = new BurstClouds(site, clock, enemies, published, this.lightning);
+        this.effigies = new BurstEffigies(site, enemies, published, hits);
+        this.casts = new BurstCasts(published, statuses, abilityBars, this.lightning, this.hexes, this.clouds,
+                this.effigies);
     }
 
     /**
@@ -169,6 +176,8 @@ public final class BurstTower implements TowerKind {
         this.hexes.keep(spec.hexes());
         this.hexes.forkClouds(spec.hexes());
         this.landArrived(spec);
+        this.clouds.drift(spec);
+        this.effigies.pass();
     }
 
     @Override
@@ -195,6 +204,7 @@ public final class BurstTower implements TowerKind {
         // It holds nothing: all it sends is on its own way.
     }
 
+    /** A wave's end: nothing of the fight is left, and with Full Bars every spell bar is full for the next wave. */
     @Override
     public void endFight() {
         this.fight = BurstFight.ready();
@@ -202,6 +212,11 @@ public final class BurstTower implements TowerKind {
         this.lightning.endFight();
         this.passive.endFight();
         this.hexes.endFight();
+        this.clouds.endFight();
+        this.effigies.endFight();
+        if (this.spec(this.mechanics.all()).barsStartFull()) {
+            this.abilityBars.earn(AbilityUnits.whole(AbilityBar.CAPACITY));
+        }
     }
 
     /** Throws a stone at where {@code target} stands: it flies with the stats it was thrown with, charged or not. */
@@ -271,6 +286,16 @@ public final class BurstTower implements TowerKind {
     /** The Backlash strikes of the last second. */
     public List<BacklashStrike> recentBacklashStrikes() {
         return this.hexes.recentStrikes();
+    }
+
+    /** The Storm Clouds overhead. */
+    public List<StormCloud> cloudsOverhead() {
+        return this.clouds.overhead();
+    }
+
+    /** The enemies it has bound in an Effigy. */
+    public List<EffigyHold> effigies() {
+        return this.effigies.held();
     }
 
     /** The souls and sparks flying home. */

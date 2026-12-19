@@ -9,6 +9,7 @@ import td.ui.render.HexGlyph;
 import td.ui.render.SpellOrbDraw;
 import td.ui.render.SpellOrbLook;
 import td.ui.render.StandingMotif;
+import td.ui.render.StormCloudDraw;
 import td.ui.render.ThunderboltDraw;
 
 import java.awt.BasicStroke;
@@ -38,6 +39,9 @@ final class SpellShotArt {
     private static final double STORM_DRIFT = 0.6;
     /** The storm's puffs round its middle, each its x, y and size in cells. */
     private static final double[][] STORM_PUFFS = {{-0.2, -0.03, 0.18}, {0.18, -0.02, 0.17}, {0, -0.12, 0.22}};
+    /** A Storm Cloud's puffs round its middle, each its x, y and size in cells. */
+    private static final double[][] CLOUD_PUFFS = {{-0.46, 0.04, 0.26}, {0.46, 0.05, 0.25}, {-0.2, -0.1, 0.34},
+            {0.22, -0.08, 0.32}, {0, 0.1, 0.3}};
     private static final int BOLT_JOINTS = 5;
     private static final Color KERNEL = new Color(0x140a1e);
     private static final Color DEMON = new Color(0x1a0d29);
@@ -223,6 +227,17 @@ final class SpellShotArt {
             BeingStamps.paint(g2, StandingMotif.PUFF, EffectLook.STORM_CLOUD, 0, (float) (stormX + STORM_PUFFS[k][0] * cell),
                     (float) (stormY + STORM_PUFFS[k][1] * cell), (float) STORM_PUFFS[k][2], scale,
                     light, storm, k);
+        }
+    }
+
+    /** A Storm Cloud: a few dark puffs, as the Thunderstrike's storm but wider, hanging over its ground point. */
+    static void stormCloud(Graphics2D g2, StormCloudDraw cloud, int scale, SceneLight light) {
+        double cell = cloud.scale();
+        double y = cloud.y() - cell * StormCloudDraw.HEIGHT_CELLS;
+        for (int k = 0; k < CLOUD_PUFFS.length; k++) {
+            BeingStamps.paint(g2, StandingMotif.PUFF, EffectLook.STORM_CLOUD, 0, (float) (cloud.x() + CLOUD_PUFFS[k][0] * cell),
+                    (float) (y + CLOUD_PUFFS[k][1] * cell), (float) CLOUD_PUFFS[k][2], scale, light, cloud.alpha(),
+                    Math.floorMod(cloud.seed() + k, BeingStamps.POSES));
         }
     }
 

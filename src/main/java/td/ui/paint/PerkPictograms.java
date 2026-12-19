@@ -93,6 +93,8 @@ final class PerkPictograms {
             Map.entry("burst.tier.1", "=effect.vulnerable"),
             Map.entry("burst.tier.2", "F O12 12 3.2 ; T O12 12 6.6 ; S M9.6 3.6L12 1.4L14.4 3.6 M9.6 20.4L12 22.6L14.4 20.4 M3.6 9.6L1.4 12L3.6 14.4 M20.4 9.6L22.6 12L20.4 14.4"),
             Map.entry("burst.tier.3", "=tower.haste"),
+            // The Burst's free Tier IV: every spell bar starts a wave full
+            Map.entry("burst.tier.4", "S M3 7.6H21V16.4H3Z ; F M5 9.6H19V14.4H5Z ; X M7.8 9.6V14.4 M10.6 9.6V14.4 M13.4 9.6V14.4 M16.2 9.6V14.4"),
             // Stormcaller
             Map.entry("burst.stormcaller", "F M7 20.4H17V22.4H7Z ; F M9.8 10.4H14.2V20.4H9.8Z ; X M9.8 13.2H14.2 M9.8 15.8H14.2 M9.8 18.4H14.2 ; F O12 6.8 3.4 ; T M15.4 5.4L17.8 3.6L18.2 6L21.2 4.4 M8.6 5.4L6.2 3.6L5.8 6L2.8 4.4"),
             // Hexer
@@ -133,6 +135,12 @@ final class PerkPictograms {
             Map.entry("burst.high_voltage", "F M9.2 2.6L3.4 12.6H7.6L6.4 21.4L12.4 10.6H8.2Z ; F M17.6 6L12.4 14.8H16L15 21.6L20.8 12.4H17Z"),
             // Feedback
             Map.entry("burst.feedback", "S M17.4 7.6A7.4 7.4 0 1 0 19.4 13.4 ; F M21.6 3.8L21 9.6L15.6 7.4Z ; F M13.4 7.6L9.6 12.6H12.2L11 17.2L15.2 11.6H12.6Z"),
+            // Charged Stones
+            Map.entry("burst.charged_stones", "F O7.4 16.6 3.8 ; F O16.6 16.6 3.8 ; F O12 8.6 3.8 ; K M12.9 5.8L10.6 9.4H12.5L11.2 12L13.8 8.2H11.8Z"),
+            // Storm Cloud
+            Map.entry("burst.storm_cloud", "=tower.storm_cloud"),
+            // Effigy
+            Map.entry("burst.effigy", "=effect.effigy"),
             // Packed Charge
             Map.entry("mortar.packed_charge", "F M6 21.6H18C19.6 21.6 20.4 20.4 20 18.8L17.6 9.6H6.4L4 18.8C3.6 20.4 4.4 21.6 6 21.6Z ; F M8.4 6.6H15.6V9H8.4Z ; F M9.4 6.6L8 2.8L12 4.6L16 2.8L14.6 6.6Z ; X M12 12.6V19 M8.8 15.8H15.2"),
             // Heavy Charge

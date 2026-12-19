@@ -5,12 +5,16 @@ import td.enemy.EnemyMob;
 import td.tower.burst.BacklashStrike;
 import td.tower.burst.BurstTower;
 import td.tower.burst.DoomBite;
+import td.tower.burst.EffigyHold;
 import td.tower.burst.HexHold;
 import td.ui.enemy.EnemyFrameBuilder;
+import td.ui.paint.MomentLength;
 import td.ui.render.DoomHeadDraw;
+import td.ui.render.EffectLook;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.HexAuraDraw;
 import td.ui.render.HexGlyph;
+import td.ui.render.RingDraw;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
@@ -36,6 +40,9 @@ final class HexEffectFrameBuilder {
     private static final float FLARE_FULL_SHARE = 0.1f;
     /** However small, a strike flares this much of the way. */
     private static final float FLARE_LEAST = 0.25f;
+    /** An Effigy's ring shows this strong, and fades over its last ticks. */
+    private static final float EFFIGY_RING_ALPHA = 0.6f;
+    private static final float EFFIGY_FADE_TICKS = MomentLength.BEAT.ticks();
     /** Lifts a head over a shock and the ice at the same spot. */
     private static final float OVER_SHOCK = 0.01f;
     /** Sinks an aura under the ice round its enemy, which stands at the enemy's own row, so the ice keeps its facets. */
@@ -64,10 +71,17 @@ final class HexEffectFrameBuilder {
         });
     }
 
-    /** The glow of each hex {@code burst} holds, and a Doom's head as it dives, bites and fades. */
+    /**
+     * The glow of each hex {@code burst} holds, and a Doom's head as it dives, bites and fades; each enemy it binds in an
+     * Effigy glows too, and the ground whose losses it shares is ringed round it.
+     */
     void add(BurstTower burst) {
         double now = this.gameTime + this.interpolationAlpha;
         this.hold(burst.heldHexes(), burst.recentBacklashStrikes(), now);
+        List<EffigyHold> effigies = burst.effigies();
+        for (int i = 0; i < effigies.size(); i++) {
+            this.effigy(effigies.get(i));
+        }
         for (DoomBite bite : burst.recentDoomBites()) {
             double since = (now - bite.tick()) / TickRate.TICKS_PER_SECOND;
             if (!bite.ranItsTime()) {
@@ -80,6 +94,15 @@ final class HexEffectFrameBuilder {
         }
     }
 
+    /** {@code hold}'s enemy glows as long as its Effigy has to run, and its area is ringed, fading as it ends. */
+    private void effigy(EffigyHold hold) {
+        float left = Math.min(1f, (float) hold.ticksLeft() / Math.max(1, hold.castTicks()));
+        this.glow(hold.enemy(), new HexAuraDraw.Glow(HexGlyph.EFFIGY, left, 0f));
+        EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(hold.enemy(), this.interpolationAlpha);
+        float fade = Math.min(1f, hold.ticksLeft() / EFFIGY_FADE_TICKS);
+        this.frame.add(new RingDraw(EffectLook.CAST, body.x(), body.y(), hold.radius(), EFFIGY_RING_ALPHA * fade));
+    }
+
     /** The glow of each hex laid with no Hexer behind it, and a Doom's head as it dives. */
     void addTowerless(List<HexHold> holds) {
         this.hold(holds, List.of(), this.gameTime + this.interpolationAlpha);
@@ -88,7 +111,7 @@ final class HexEffectFrameBuilder {
     /** The glow of each of {@code holds}, a Backlash's flared by {@code strikes}, and a Doom's head as it dives. */
     private void hold(List<HexHold> holds, List<BacklashStrike> strikes, double now) {
         for (HexHold hold : holds) {
-            EnemyFrameBuilder.runeFor(hold.kind()).ifPresent(glyph -> this.glow(hold.enemy(), new HexAuraDraw.Glow(glyph,
+            HexRunes.runeFor(hold.kind()).ifPresent(glyph -> this.glow(hold.enemy(), new HexAuraDraw.Glow(glyph,
                     hold.strength(), glyph == HexGlyph.BACKLASH ? flare(strikes, hold.enemy(), now) : 0f)));
             if (hold.kind() == EffectKind.DOOM) {
                 this.marks.doom(hold.enemy(), hold.strength());

@@ -12,6 +12,7 @@ public enum MarkerLook implements ColorRole {
     DOOM,
     BLIGHT,
     BACKLASH,
+    EFFIGY,
     SILENCED,
     ANCHORED,
     UNRAVELED,

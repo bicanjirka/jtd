@@ -1,0 +1,55 @@
+package td.tower.burst;
+
+import td.term.TermNumbers;
+import td.term.TermText;
+import td.tower.TowerTerm;
+import td.tower.ability.Ability;
+import td.tower.ability.AbilityCharge;
+
+import java.util.Optional;
+
+/**
+ * Storm Cloud: once its Sparks are in, the Stormcaller calls a cloud over the thickest crowd in range, which follows its
+ * enemy and strikes the healthiest enemy under it, again and again.
+ */
+public final class StormCloudMechanic implements BurstMechanic {
+
+    public static final int COST = 5;
+
+    private final AbilityCharge charge = new AbilityCharge(Ability.of(TowerTerm.STORM_CLOUD, TowerTerm.SPARK, COST));
+    private final float boltPoints;
+    private final float seconds;
+    private final float paceSeconds;
+    private final float radiusCells;
+
+    /**
+     * A cloud {@code radiusCells} wide that lasts {@code seconds} and strikes for {@code boltPoints} every
+     * {@code paceSeconds}.
+     */
+    public StormCloudMechanic(float boltPoints, float seconds, float paceSeconds, float radiusCells) {
+        this.boltPoints = boltPoints;
+        this.seconds = seconds;
+        this.paceSeconds = paceSeconds;
+        this.radiusCells = radiusCells;
+    }
+
+    @Override
+    public Optional<AbilityCharge> ability() {
+        return Optional.of(this.charge);
+    }
+
+    @Override
+    public boolean cast(CastActions actions) {
+        return actions.storm().stormCloud(this.boltPoints, this.seconds, this.paceSeconds, this.radiusCells);
+    }
+
+    @Override
+    public TermText describe() {
+        return TermText.of("costs " + COST + " ").plus(TowerTerm.SPARK).plus("s: a ").plus(TowerTerm.STORM_CLOUD)
+                .plus(" forms over the enemy in range with the most visible others within " + TermNumbers.cells(this.radiusCells)
+                        + " and follows it, out of range too, for " + TermNumbers.seconds(this.seconds) + "; every "
+                        + TermNumbers.seconds(this.paceSeconds) + " a bolt strikes the enemy under it with the most health"
+                        + " for " + TermNumbers.number(this.boltPoints) + " magic damage, leaving ")
+                .plus(TowerTerm.STATIC).plus(" and starting the tower's ").plus(TowerTerm.ARC);
+    }
+}

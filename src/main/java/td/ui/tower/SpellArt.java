@@ -45,6 +45,7 @@ final class SpellArt {
                 case DOOM -> skull();
                 case BLIGHT -> drop();
                 case BACKLASH -> brokenHeart();
+                case EFFIGY -> doll();
             });
         }
         return glyphs;
@@ -102,6 +103,34 @@ final class SpellArt {
         return area;
     }
 
+    private static Shape doll() {
+        Area doll = new Area(new Ellipse2D.Double(-0.34, -1, 0.68, 0.68));
+        Path2D.Double body = new Path2D.Double();
+        body.moveTo(-0.92, -0.3);
+        body.lineTo(0.92, -0.3);
+        body.lineTo(0.92, 0.0);
+        body.lineTo(0.36, 0.0);
+        body.lineTo(0.36, 0.34);
+        body.lineTo(0.52, 1);
+        body.lineTo(0.16, 1);
+        body.lineTo(0, 0.56);
+        body.lineTo(-0.16, 1);
+        body.lineTo(-0.52, 1);
+        body.lineTo(-0.36, 0.34);
+        body.lineTo(-0.36, 0.0);
+        body.lineTo(-0.92, 0.0);
+        body.closePath();
+        doll.add(new Area(body));
+        Path2D.Double stitch = new Path2D.Double();
+        stitch.moveTo(-0.18, 0.06);
+        stitch.lineTo(0.18, 0.3);
+        stitch.moveTo(0.18, 0.06);
+        stitch.lineTo(-0.18, 0.3);
+        doll.subtract(new Area(new BasicStroke(0.09f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER)
+                .createStrokedShape(stitch)));
+        return doll;
+    }
+
     /** {@code glyph} centred on {@code x, y}, {@code size} pixels from its centre to its edge. */
     static Shape glyph(HexGlyph glyph, double x, double y, double size) {
         AffineTransform place = AffineTransform.getTranslateInstance(x, y);
@@ -115,6 +144,7 @@ final class SpellArt {
             case DOOM -> MarkerLook.DOOM;
             case BLIGHT -> MarkerLook.BLIGHT;
             case BACKLASH -> MarkerLook.BACKLASH;
+            case EFFIGY -> MarkerLook.EFFIGY;
         });
     }
 

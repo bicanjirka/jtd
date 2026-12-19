@@ -78,16 +78,16 @@ more); a cluster's members share one price; the later price run (`TowerPriceWrit
 | V-BU-RECKONING | the share with Reckoning | 100% | T | `td.tower.burst.ReckoningMechanic.SHARE` |
 | V-BU-CONTAGION | how far a hex jumps | 1.5 cells | D | `td.tower.burst.HexSpec.SPREAD_CELLS` |
 | V-BU-BACKLASH | Backlash's pool | 400 | T | `td.tower.burst.BacklashHex.POOL_POINTS` |
-| V-BU-STACKS | most stacks with Charged Stones | 10 (1 without) | D; M (worth 3% in a team, 6% alone) | |
-| V-BU-CLOUD-COST | Storm Cloud's cost | 5 Sparks | D | |
-| V-BU-CLOUD-TIME | it lasts | 6 s | D | |
-| V-BU-CLOUD-PACE | a bolt every | 1 s | D | |
-| V-BU-CLOUD-BOLT | a bolt's damage | 20 | D | |
-| V-BU-CLOUD-RADIUS | the cloud's radius | 1.25 cells | D | |
-| V-BU-EFFIGY-COST | Effigy's cost | 5 Souls | D | |
-| V-BU-EFFIGY-TIME | it lasts | 6 s | D | |
-| V-BU-EFFIGY-SHARE | share of what the others lose | 25% | D; M (15% held 2044) | |
-| V-BU-EFFIGY-RADIUS | the area round the bound enemy | 2 cells | D; M (the whole board held the same) | |
+| V-BU-STACKS | most stacks with Charged Stones | 10 (1 without) | D; M (worth 3% in a team, 6% alone) | `td.tower.burst.BurstUpgrades.MOST_CHARGED_STACKS` (1 without: `BurstSpec.from`) |
+| V-BU-CLOUD-COST | Storm Cloud's cost | 5 Sparks | D | `td.tower.burst.StormCloudMechanic.COST` |
+| V-BU-CLOUD-TIME | it lasts | 6 s | D | `td.tower.burst.BurstUpgrades.CLOUD_SECONDS` |
+| V-BU-CLOUD-PACE | a bolt every | 1 s | D | `td.tower.burst.BurstUpgrades.CLOUD_PACE_SECONDS` |
+| V-BU-CLOUD-BOLT | a bolt's damage | 20 | D | `td.tower.burst.BurstUpgrades.CLOUD_BOLT_POINTS` |
+| V-BU-CLOUD-RADIUS | the cloud's radius | 1.25 cells | D | `td.tower.burst.BurstUpgrades.CLOUD_RADIUS_CELLS` |
+| V-BU-EFFIGY-COST | Effigy's cost | 5 Souls | D | `td.tower.burst.EffigyMechanic.COST` |
+| V-BU-EFFIGY-TIME | it lasts | 6 s | D | `td.tower.burst.BurstUpgrades.EFFIGY_SECONDS` |
+| V-BU-EFFIGY-SHARE | share of what the others lose | 25% | D; M (15% held 2044) | `td.tower.burst.BurstUpgrades.EFFIGY_SHARE` |
+| V-BU-EFFIGY-RADIUS | the area round the bound enemy | 2 cells | D; M (the whole board held the same) | `td.tower.burst.BurstUpgrades.EFFIGY_RADIUS_CELLS` |
 
 ## Aerie
 

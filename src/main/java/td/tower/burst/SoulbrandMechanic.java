@@ -17,9 +17,9 @@ public final class SoulbrandMechanic implements BurstMechanic {
     /** How far the burst reaches, in cells. */
     public static final float BURST_CELLS = 1f;
 
-    /** What one stack's burst deals each enemy it reaches. */
-    public static Damage burst() {
-        return Damage.magic(DamageUnits.ofPoints(BURST_POINTS));
+    /** What the burst of {@code stacks} deals each enemy it reaches. */
+    public static Damage burst(int stacks) {
+        return Damage.magic(DamageUnits.ofPoints(BURST_POINTS * stacks));
     }
 
     @Override

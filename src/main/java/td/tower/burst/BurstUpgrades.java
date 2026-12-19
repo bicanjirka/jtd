@@ -17,12 +17,6 @@ import static td.tower.upgrade.MechanicCatalogue.entry;
 /** The Burst's upgrade tree and the mechanics its nodes bring: content the tower reads. */
 public final class BurstUpgrades {
 
-    private static final Hex DOOM = new DoomHex();
-    private static final Hex BLIGHT = new BlightHex();
-    private static final Hex BACKLASH = new BacklashHex();
-    /** Every hex a Hexer can cast, each the one instance its mechanics hold. */
-    public static final List<Hex> HEXES = List.of(DOOM, BLIGHT, BACKLASH);
-
     private static final UpgradeNode LONG_THROW = UpgradeNode.of(RangeNodes.RANGE_ID, "Long Throw", 5)
             .withModifiers(TowerModifiers.range(0.5f));
     private static final UpgradeNode FLINT_STONES = UpgradeNode.of("burst.flint_stones", "Flint Stones", 5)
@@ -105,18 +99,39 @@ public final class BurstUpgrades {
             .withOwnArt()
             .inTier(3);
 
+    /** The most stacks of its passive one enemy carries with Charged Stones. */
+    private static final int MOST_CHARGED_STACKS = 10;
+    private static final UpgradeNode CHARGED_STONES = UpgradeNode.of("burst.charged_stones", "Charged Stones", 15)
+            .inTier(4);
+    private static final float CLOUD_BOLT_POINTS = 20f;
+    private static final float CLOUD_SECONDS = 6f;
+    private static final float CLOUD_PACE_SECONDS = 1f;
+    private static final float CLOUD_RADIUS_CELLS = 1.25f;
+    private static final UpgradeNode STORM_CLOUD = UpgradeNode.of("burst.storm_cloud", "Storm Cloud", 50)
+            .after(STORMCALLER)
+            .withOwnArt()
+            .inTier(4);
+    private static final float EFFIGY_SECONDS = 6f;
+    /** The share of what every other enemy round it loses that the bound enemy loses too. */
+    private static final float EFFIGY_SHARE = 0.25f;
+    private static final float EFFIGY_RADIUS_CELLS = 2f;
+    private static final UpgradeNode EFFIGY = UpgradeNode.of("burst.effigy", "Effigy", 50)
+            .after(HEXER)
+            .withOwnArt()
+            .inTier(4);
+
     public static final UpgradeTree TREE = UpgradeTree.forked(
             List.of(UpgradeTier.open().withMechanics(),
                     UpgradeTier.gated(60).withMechanics(),
                     UpgradeTier.gated(120).withBonus(TowerModifiers.areaRadius(0.3f).plus(TowerModifiers.blastEdge(0.6f))),
                     UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.25f)),
-                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP)),
+                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP).withMechanics()),
             List.of(LONG_THROW, FLINT_STONES,
                     STORMCALLER, HEXER, ARC, HEX_OF_DOOM, HEX_OF_BLIGHT,
                     RECKONING, BLIGHT_CLOUD, CONTAGION, CHAIN_LIGHTNING, WILD_ARC, CONDUCTOR,
                     LONG_THROW_2, HARD_STONES,
                     SOUL_HARVEST, HEX_OF_BACKLASH, CHOKING_HEXES, TWIN_HEX, SHOCKWAVE, THUNDERSTRIKE, HIGH_VOLTAGE,
-                    FEEDBACK),
+                    FEEDBACK, CHARGED_STONES, STORM_CLOUD, EFFIGY),
             UpgradeCluster.of("Stormcaller or Hexer", STORMCALLER, HEXER),
             List.of(UpgradeCluster.of("Hex", HEX_OF_DOOM, HEX_OF_BLIGHT),
                     UpgradeCluster.of("Hex's End", RECKONING, BLIGHT_CLOUD),
@@ -129,8 +144,8 @@ public final class BurstUpgrades {
             entry(STORMCALLER.id(), StaticMechanic::new),
             entry(HEXER.id(), SoulbrandMechanic::new),
             entry(ARC.id(), ArcMechanic::new),
-            entry(HEX_OF_DOOM.id(), () -> new HexMechanic(DOOM, 2)),
-            entry(HEX_OF_BLIGHT.id(), () -> new HexMechanic(BLIGHT, 2)),
+            entry(HEX_OF_DOOM.id(), () -> new HexMechanic(HexRoster.DOOM, 2)),
+            entry(HEX_OF_BLIGHT.id(), () -> new HexMechanic(HexRoster.BLIGHT, 2)),
             entry(RECKONING.id(), ReckoningMechanic::new),
             entry(BLIGHT_CLOUD.id(), BlightCloudMechanic::new),
             entry(CONTAGION.id(), ContagionMechanic::new),
@@ -138,14 +153,19 @@ public final class BurstUpgrades {
             entry(WILD_ARC.id(), WildArcMechanic::new),
             entry(CONDUCTOR.id(), ConductorMechanic::new),
             entry(SOUL_HARVEST.id(), SoulHarvestMechanic::new),
-            entry(HEX_OF_BACKLASH.id(), () -> new HexMechanic(BACKLASH, 3)),
+            entry(HEX_OF_BACKLASH.id(), () -> new HexMechanic(HexRoster.BACKLASH, 3)),
             entry(CHOKING_HEXES.id(), ChokingHexesMechanic::new),
             entry(TWIN_HEX.id(), TwinHexMechanic::new),
             entry(SHOCKWAVE.id(), ShockwaveMechanic::new),
             entry(THUNDERSTRIKE.id(), ThunderstrikeMechanic::new),
             entry(HIGH_VOLTAGE.id(), HighVoltageMechanic::new),
             entry(FEEDBACK.id(), FeedbackMechanic::new),
-            entry(UpgradeTree.tierNodeId(1), SpellMarkMechanic::new));
+            entry(UpgradeTree.tierNodeId(1), SpellMarkMechanic::new),
+            entry(UpgradeTree.tierNodeId(4), FullBarsMechanic::new),
+            entry(CHARGED_STONES.id(), () -> new ChargedStonesMechanic(MOST_CHARGED_STACKS)),
+            entry(STORM_CLOUD.id(), () -> new StormCloudMechanic(CLOUD_BOLT_POINTS, CLOUD_SECONDS, CLOUD_PACE_SECONDS,
+                    CLOUD_RADIUS_CELLS)),
+            entry(EFFIGY.id(), () -> new EffigyMechanic(EFFIGY_SECONDS, EFFIGY_SHARE, EFFIGY_RADIUS_CELLS)));
 
     /** The stone each stone node makes the Burst throw; the one bought last is the one it throws. */
     public static final Map<String, StoneKind> STONES = Map.of(

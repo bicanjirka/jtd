@@ -13,36 +13,54 @@ import td.tower.targeting.Viewpoint;
  * @param hexes         how its hexes bite
  * @param damagePerUnit the damage its stones and its passive deal for one unit of its currency, in points
  * @param spellsMark    whether what a spell hits or hexes is left Vulnerable
+ * @param mostStacks    the most of its passive's stacks one enemy carries
+ * @param barsStartFull whether its spell bars start a wave full
  */
 record BurstSpec(Reach reach, Passive passive, ArcSpec arc, HexSpec hexes, float damagePerUnit,
-                 boolean spellsMark) {
+                 boolean spellsMark, int mostStacks, boolean barsStartFull) {
 
-    /** The visible enemies in range, no passive, and the bare Arc and hexes. */
+    /** The visible enemies in range, no passive, the bare Arc and hexes, one stack an enemy and bars that start low. */
     public static BurstSpec from(Viewpoint view) {
         return new BurstSpec(Reach.visible(view), Passive.NONE, ArcSpec.bare(), HexSpec.bare(),
-                ChargeRate.DAMAGE_PER_UNIT, false);
+                ChargeRate.DAMAGE_PER_UNIT, false, 1, false);
     }
 
     public BurstSpec withPassive(Passive passive) {
-        return new BurstSpec(this.reach, passive, this.arc, this.hexes, this.damagePerUnit, this.spellsMark);
+        return new BurstSpec(this.reach, passive, this.arc, this.hexes, this.damagePerUnit, this.spellsMark,
+                this.mostStacks, this.barsStartFull);
     }
 
     public BurstSpec withArc(ArcSpec arc) {
-        return new BurstSpec(this.reach, this.passive, arc, this.hexes, this.damagePerUnit, this.spellsMark);
+        return new BurstSpec(this.reach, this.passive, arc, this.hexes, this.damagePerUnit, this.spellsMark,
+                this.mostStacks, this.barsStartFull);
     }
 
     public BurstSpec withHexes(HexSpec hexes) {
-        return new BurstSpec(this.reach, this.passive, this.arc, hexes, this.damagePerUnit, this.spellsMark);
+        return new BurstSpec(this.reach, this.passive, this.arc, hexes, this.damagePerUnit, this.spellsMark,
+                this.mostStacks, this.barsStartFull);
     }
 
     /** What a spell hits or hexes is left Vulnerable. */
     public BurstSpec withSpellsMarking() {
-        return new BurstSpec(this.reach, this.passive, this.arc, this.hexes, this.damagePerUnit, true);
+        return new BurstSpec(this.reach, this.passive, this.arc, this.hexes, this.damagePerUnit, true,
+                this.mostStacks, this.barsStartFull);
     }
 
     /** Earns a unit for {@code points} of damage, if that is faster than it earns now. */
     public BurstSpec withDamagePerUnitAtMost(float points) {
         return new BurstSpec(this.reach, this.passive, this.arc, this.hexes, Math.min(this.damagePerUnit, points),
-                this.spellsMark);
+                this.spellsMark, this.mostStacks, this.barsStartFull);
+    }
+
+    /** One enemy carries up to {@code most} of its passive's stacks, if that is more than it carries now. */
+    public BurstSpec withMostStacksAtLeast(int most) {
+        return new BurstSpec(this.reach, this.passive, this.arc, this.hexes, this.damagePerUnit, this.spellsMark,
+                Math.max(this.mostStacks, most), this.barsStartFull);
+    }
+
+    /** Its spell bars start a wave full. */
+    public BurstSpec withBarsStartingFull() {
+        return new BurstSpec(this.reach, this.passive, this.arc, this.hexes, this.damagePerUnit, this.spellsMark,
+                this.mostStacks, true);
     }
 }

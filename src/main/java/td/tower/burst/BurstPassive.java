@@ -44,10 +44,10 @@ final class BurstPassive {
         this.abilityBars = abilityBars;
     }
 
-    /** {@code enemy} carries the passive's stack once a hit reached its health. */
+    /** {@code enemy} carries one more of the passive's stacks, up to {@code spec}'s most, once a hit reached its health. */
     void tag(EnemyMob enemy, HitResult hit, BurstSpec spec) {
         if (spec.passive() != Passive.NONE && hit.landed().amount() > 0) {
-            this.stacks.tags.tag(enemy);
+            this.stacks.tags.tag(enemy, spec.mostStacks());
         }
     }
 
@@ -66,11 +66,7 @@ final class BurstPassive {
         if (spec.passive() != Passive.STATIC) {
             return;
         }
-        long dealt = 0L;
-        for (EnemyMob enemy : this.stacks.tags.takeBadlyHurt(struck)) {
-            dealt += this.discharge(enemy);
-        }
-        this.sendHome(at, Passive.STATIC, dealt);
+        this.sendHome(at, Passive.STATIC, this.stacks.tags.takeBadlyHurt(struck, this::discharge));
     }
 
     /** Static discharges what it tagged once badly hurt; Soulbrand bursts what it tagged once killed. */
@@ -79,28 +75,35 @@ final class BurstPassive {
             return;
         }
         switch (spec.passive()) {
-            case STATIC -> this.stacks.tags.settleStatic(
-                    enemy -> this.sendHome(enemy.position(), Passive.STATIC, this.discharge(enemy)));
+            case STATIC -> this.stacks.tags.settleStatic((enemy, stacks) -> {
+                long dealt = this.discharge(enemy, stacks);
+                this.sendHome(enemy.position(), Passive.STATIC, dealt);
+                return dealt;
+            });
             case SOULBRAND -> this.stacks.tags.settleSoulbrand(this::burstSoul);
             case NONE -> this.stacks.tags.clear();
         }
     }
 
-    /** Static: this tower's stack discharges into the enemy alone; what it credited. */
-    private long discharge(EnemyMob enemy) {
-        return this.hits.land(enemy, StaticMechanic.discharge(), this.published.stats().attack().withoutCrits())
+    /** Static: this tower's {@code stacks} discharge into the enemy alone, as one hit; what it credited. */
+    private long discharge(EnemyMob enemy, int stacks) {
+        return this.hits.land(enemy, StaticMechanic.discharge(stacks), this.published.stats().attack().withoutCrits())
                 .credited();
     }
 
-    /** Soulbrand: this tower's stack bursts around where the enemy died, tagging nothing, and its soul flies home. */
-    private void burstSoul(EnemyMob dead) {
+    /**
+     * Soulbrand: this tower's {@code stacks} burst around where the enemy died, one hit on each, tagging nothing, and
+     * their soul flies home; what they credited.
+     */
+    private long burstSoul(EnemyMob dead, int stacks) {
         long dealt = InRangeTargetQuery.around(dead, SoulbrandMechanic.BURST_CELLS * this.site.cellPixels())
                 .matching(this.enemies).stream()
                 .filter(enemy -> !enemy.isDead())
-                .mapToLong(enemy -> this.hits.land(enemy, SoulbrandMechanic.burst(),
+                .mapToLong(enemy -> this.hits.land(enemy, SoulbrandMechanic.burst(stacks),
                         this.published.stats().attack().withoutCrits()).credited())
                 .sum();
         this.sendHome(dead.position(), Passive.SOULBRAND, dealt);
+        return dealt;
     }
 
     /** A spark or soul flies home from {@code from} with {@code dealt}, in damage units; one with nothing stays. */

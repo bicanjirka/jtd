@@ -36,7 +36,8 @@ final class UpgradeTreePlans {
             tier(row(node("tier.3", 0f), node("burst.hard_stones", 1.3f),
                     node("burst.high_voltage", 2.7f), node("burst.soul_harvest", 2.7f), node("burst.feedback", 3.7f),
                     node("burst.twin_hex", 3.7f), cluster("Storm", 4.9f), cluster("Hex's Grip", 4.9f))),
-            tier(row()));
+            tier(row(node("tier.4", 0f), node("burst.charged_stones", 1.3f), node("burst.storm_cloud", 2.7f),
+                    node("burst.effigy", 2.7f))));
 
     private static final UpgradeTreePlan MORTAR = UpgradeTreePlan.of(
             tier(row(node("tier.0", 0f), node("mortar.big_bore", 1.3f), node("mortar.predictive_fire", 2.4f),

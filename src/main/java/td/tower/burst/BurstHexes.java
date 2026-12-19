@@ -259,7 +259,7 @@ final class BurstHexes {
         // A hex starts only from a cast that costs Souls, so one jumping on is still a spell's.
         @Override
         public void jump(HexJump jump) {
-            BurstUpgrades.HEXES.stream().filter(hex -> hex.kind() == jump.hex().kind()).findFirst().ifPresent(hex ->
+            HexRoster.ALL.stream().filter(hex -> hex.kind() == jump.hex().kind()).findFirst().ifPresent(hex ->
                     BurstHexes.this.sendCurse(hex, jump.from(), jump.to(), Dose.jumped(jump.hex().castTicks(),
                             jump.grownSlow(), jump.hex().stored(), BurstHexes.this.spec.get().spellsMark())));
         }

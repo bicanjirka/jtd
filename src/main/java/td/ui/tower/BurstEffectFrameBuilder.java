@@ -9,14 +9,19 @@ import td.tower.burst.Curse;
 import td.tower.burst.HexHold;
 import td.tower.burst.Passive;
 import td.tower.burst.Stone;
+import td.tower.burst.StormCloud;
 import td.tower.burst.Wisp;
 import td.ui.enemy.EnemyFrameBuilder;
+import td.ui.paint.MomentLength;
 import td.ui.render.CurseDraw;
 import td.ui.render.EffectLook;
+import td.ui.render.EnemyBodyDraw;
+import td.ui.render.RingDraw;
 import td.ui.render.SpellOrbDraw;
 import td.ui.render.SpellOrbLook;
 import td.ui.render.SpellTrail;
 import td.ui.render.StoneDraw;
+import td.ui.render.StormCloudDraw;
 import td.ui.render.TracerDraw;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
@@ -48,6 +53,9 @@ final class BurstEffectFrameBuilder {
     private static final float STREAK_SHARE = 0.25f;
     /** The Burst's thrown stone is drawn at this share of a lobbed shot's size, its shadow with it. */
     private static final float STONE_SIZE = 0.8f;
+    /** A Storm Cloud fades in and out over this many ticks; the ring of the ground it strikes shows this strong. */
+    private static final float CLOUD_FADE_TICKS = MomentLength.BEAT.ticks();
+    private static final float CLOUD_RING_ALPHA = 0.45f;
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
     private final int scale;
@@ -91,10 +99,33 @@ final class BurstEffectFrameBuilder {
         if (burst.fork() == BurstTower.Fork.HEXER) {
             this.hexes.add(burst);
         }
+        List<StormCloud> clouds = burst.cloudsOverhead();
+        for (int i = 0; i < clouds.size(); i++) {
+            this.cloud(clouds.get(i), i);
+        }
         List<Bolt> bolts = burst.recentBolts();
         for (int i = 0; i < bolts.size(); i++) {
             this.impacts.bolt(bolts.get(i), i, this.crownHeight(tower, burst, tier));
         }
+    }
+
+    /**
+     * A Storm Cloud over the enemy it follows, between the last two ticks, or where it stays, fading in as it forms and
+     * out as it goes, and the ground its bolts reach as a ring under it.
+     */
+    private void cloud(StormCloud cloud, int order) {
+        float x = (float) cloud.at().x();
+        float y = (float) cloud.at().y();
+        if (cloud.over().isPresent() && !cloud.over().get().isDead()) {
+            EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(cloud.over().get(), this.interpolationAlpha);
+            x = body.x();
+            y = body.y();
+        }
+        double now = this.gameTime + this.interpolationAlpha;
+        float alpha = (float) Math.clamp(Math.min((now - cloud.formedAt()) / CLOUD_FADE_TICKS,
+                (cloud.endsAt() - now) / CLOUD_FADE_TICKS), 0, 1);
+        this.frame.addAt(new StormCloudDraw(x, y, alpha, this.scale, cloud.formedAt() * 13 + order), y);
+        this.frame.add(new RingDraw(EffectLook.ARC, x, y, cloud.radius(), CLOUD_RING_ALPHA * alpha));
     }
 
     /** The hexes laid with no Hexer behind them, shown as a Hexer's are. */
@@ -170,7 +201,7 @@ final class BurstEffectFrameBuilder {
      * its tower, one that forked or jumped leaves from where it was.
      */
     private void curse(Tower tower, BurstTower burst, int tier, Curse curse) {
-        EnemyFrameBuilder.runeFor(curse.kind()).ifPresent(glyph -> {
+        HexRunes.runeFor(curse.kind()).ifPresent(glyph -> {
             double flown = this.flown(curse.flight());
             Vec2 from = curse.from();
             Vec2 to = curse.target().position();
@@ -188,6 +219,7 @@ final class BurstEffectFrameBuilder {
                 case DOOM -> EffectLook.CURSE_DOOM;
                 case BLIGHT -> EffectLook.CURSE_BLIGHT;
                 case BACKLASH -> EffectLook.CURSE_BACKLASH;
+                case EFFIGY -> EffectLook.CAST;
             };
             this.frame.addAt(new CurseDraw(glyph, head.x(), head.y(), CURSE_CELLS * this.scale,
                     new SpellTrail(trail, points), (float) this.animationSeconds),

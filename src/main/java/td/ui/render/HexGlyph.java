@@ -7,5 +7,7 @@ public enum HexGlyph {
     /** A poison drop: it poisons and slows. */
     BLIGHT,
     /** A broken heart: what would mend it hurts it. */
-    BACKLASH
+    BACKLASH,
+    /** A stitched doll: it suffers what is done to those round it. */
+    EFFIGY
 }

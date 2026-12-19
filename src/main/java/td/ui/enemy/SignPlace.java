@@ -29,7 +29,7 @@ enum SignPlace {
                  DEAD_ZONE, REVEALED, AGES -> BELT;
             case SPRINTING, HASTENED, SPELLPROOF, UNYIELDING, RESOLVE, EN_GARDE, KNEELING, SEALED -> RIM;
             case SILENCED -> OVER_HEAD;
-            case DOOM, BLIGHT, BACKLASH -> AURA;
+            case DOOM, BLIGHT, BACKLASH, EFFIGY -> AURA;
         };
     }
 }

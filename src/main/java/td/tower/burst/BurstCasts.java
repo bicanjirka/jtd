@@ -17,7 +17,8 @@ import java.util.Optional;
 
 /**
  * What a Burst's abilities do when their bars are full: prime the next stone with an Arc, strike with the
- * Stormcaller's lightning, or send the Hexer's hexes, on the enemies in reach; each casts only when it finds a target.
+ * Stormcaller's lightning or call its Storm Cloud, or send the Hexer's hexes or bind its Effigy, on the enemies in
+ * reach; each casts only when it finds a target.
  */
 final class BurstCasts {
 
@@ -26,14 +27,18 @@ final class BurstCasts {
     private final AbilityBars abilityBars;
     private final BurstLightning lightning;
     private final BurstHexes hexes;
+    private final BurstClouds clouds;
+    private final BurstEffigies effigies;
 
     BurstCasts(TowerStatPublisher published, TowerStatuses statuses, AbilityBars abilityBars,
-               BurstLightning lightning, BurstHexes hexes) {
+               BurstLightning lightning, BurstHexes hexes, BurstClouds clouds, BurstEffigies effigies) {
         this.published = published;
         this.statuses = statuses;
         this.abilityBars = abilityBars;
         this.lightning = lightning;
         this.hexes = hexes;
+        this.clouds = clouds;
+        this.effigies = effigies;
     }
 
     /** Whether an ability in {@code owned} is full and waits for a target. */
@@ -78,7 +83,10 @@ final class BurstCasts {
         return cast.isEmpty() ? Optional.empty() : Optional.of(cast.getLast());
     }
 
-    /** What one ability may make the tower do, on the enemies in range this tick. */
+    /**
+     * What one ability may make the tower do, on the enemies in range this tick: each side of the fork casts through its
+     * own part, so a mechanic reaches only its side's spells.
+     */
     private final class Casting implements CastActions {
 
         private final BurstSpec spec;
@@ -93,26 +101,58 @@ final class BurstCasts {
         }
 
         @Override
-        public boolean primeArc() {
-            BurstCasts.this.statuses.grant(TowerStatus.primedShot(TowerTerm.ARC, StatModifiers.none()));
-            return true;
+        public StormCasts storm() {
+            return new StormCasting();
         }
 
         @Override
-        public boolean shockwave(float points) {
-            BurstCasts.this.lightning.shockwave(this.inReach, points, BurstCasts.this.published.stats(), this.marks);
-            return true;
+        public HexCasts hexer() {
+            return new HexCasting();
         }
 
-        @Override
-        public boolean thunderstrike(float points, float dazeSeconds) {
-            return BurstCasts.this.lightning.thunderstrike(this.inReach, points, dazeSeconds,
-                    BurstCasts.this.published.stats(), this.marks);
+        /** The Stormcaller's spells, on the enemies in range this tick. */
+        private final class StormCasting implements StormCasts {
+
+            @Override
+            public boolean primeArc() {
+                BurstCasts.this.statuses.grant(TowerStatus.primedShot(TowerTerm.ARC, StatModifiers.none()));
+                return true;
+            }
+
+            @Override
+            public boolean shockwave(float points) {
+                BurstCasts.this.lightning.shockwave(Casting.this.inReach, points, BurstCasts.this.published.stats(),
+                        Casting.this.marks);
+                return true;
+            }
+
+            @Override
+            public boolean thunderstrike(float points, float dazeSeconds) {
+                return BurstCasts.this.lightning.thunderstrike(Casting.this.inReach, points, dazeSeconds,
+                        BurstCasts.this.published.stats(), Casting.this.marks);
+            }
+
+            @Override
+            public boolean stormCloud(float boltPoints, float seconds, float paceSeconds, float radiusCells) {
+                return BurstCasts.this.clouds.form(Casting.this.inReach, boltPoints, seconds, paceSeconds, radiusCells,
+                        Casting.this.marks);
+            }
         }
 
-        @Override
-        public boolean hex(Hex hex) {
-            return BurstCasts.this.hexes.cast(hex, this.inReach, this.spec.hexes(), this.marks);
+        /** The Hexer's spells, on the enemies in range this tick. */
+        private final class HexCasting implements HexCasts {
+
+            @Override
+            public boolean hex(Hex hex) {
+                return BurstCasts.this.hexes.cast(hex, Casting.this.inReach, Casting.this.spec.hexes(),
+                        Casting.this.marks);
+            }
+
+            @Override
+            public boolean effigy(float seconds, float share, float radiusCells) {
+                return BurstCasts.this.effigies.bind(Casting.this.inReach, seconds, share, radiusCells,
+                        Casting.this.marks);
+            }
         }
     }
 }

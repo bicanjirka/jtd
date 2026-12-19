@@ -20,9 +20,9 @@ public final class StaticMechanic implements BurstMechanic {
     /** What one stack discharges, in points of magic damage. */
     public static final float DISCHARGE_POINTS = 15f;
 
-    /** What one stack discharges into its enemy. */
-    public static Damage discharge() {
-        return Damage.magic(DamageUnits.ofPoints(DISCHARGE_POINTS));
+    /** What {@code stacks} discharge into their enemy, at once. */
+    public static Damage discharge(int stacks) {
+        return Damage.magic(DamageUnits.ofPoints(DISCHARGE_POINTS * stacks));
     }
 
     @Override

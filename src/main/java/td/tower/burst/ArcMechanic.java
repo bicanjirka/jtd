@@ -22,12 +22,13 @@ public final class ArcMechanic implements BurstMechanic {
 
     @Override
     public BurstSpec refineSpec(BurstSpec spec) {
-        return SpellMarkMechanic.isSpell(this.charge.ability()) ? spec.withArc(spec.arc().castAsSpell()) : spec;
+        ArcSpec arc = spec.arc().ownedByTheTower();
+        return spec.withArc(SpellMarkMechanic.isSpell(this.charge.ability()) ? arc.castAsSpell() : arc);
     }
 
     @Override
     public boolean cast(CastActions actions) {
-        return actions.primeArc();
+        return actions.storm().primeArc();
     }
 
     @Override

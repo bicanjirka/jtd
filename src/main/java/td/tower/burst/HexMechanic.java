@@ -27,7 +27,7 @@ public final class HexMechanic implements BurstMechanic {
 
     @Override
     public boolean cast(CastActions actions) {
-        return actions.hex(this.hex);
+        return actions.hexer().hex(this.hex);
     }
 
     @Override

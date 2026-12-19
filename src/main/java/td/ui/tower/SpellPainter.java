@@ -8,6 +8,7 @@ import td.ui.render.ShockDraw;
 import td.ui.render.SpellBlastDraw;
 import td.ui.render.SpellDraw;
 import td.ui.render.SpellOrbDraw;
+import td.ui.render.StormCloudDraw;
 import td.ui.render.ThunderboltDraw;
 
 import java.awt.Graphics2D;
@@ -21,6 +22,7 @@ public final class SpellPainter {
             case CurseDraw curse -> SpellShotArt.curse(g2, curse, scale, light);
             case ShockDraw shock -> SpellBlastArt.shock(g2, shock, scale);
             case ThunderboltDraw bolt -> SpellShotArt.thunderbolt(g2, bolt, scale, light);
+            case StormCloudDraw cloud -> SpellShotArt.stormCloud(g2, cloud, scale, light);
             case SpellBlastDraw blast -> SpellBlastArt.blast(g2, blast, light);
             case HexAuraDraw aura -> HexArt.aura(g2, aura);
             case DoomHeadDraw head -> HexArt.doomHead(g2, head);

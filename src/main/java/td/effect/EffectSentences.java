@@ -69,6 +69,8 @@ final class EffectSentences {
                     + " instead: its ").plus(EnemyStat.REGENERATION).plus(" as it comes, a ").plus(EffectKind.HEAL)
                     .plus(" or a ").plus(EffectKind.SHIELD).plus(" at once; what is left of one past those points lands, and"
                     + " once they are spent the hex ends");
+            case EFFIGY -> TermText.of("while it lasts it also loses a share of the health every other enemy round it loses,"
+                    + " as true damage; what it loses so is never passed on again");
             case SILENCED -> TermText.of("its abilities don't fire and what it is casting breaks; abilities on death and auras still do");
             case ANCHORED -> TermText.of("holds ").plus(EnemyStat.MOVE_SPEED)
                     .plus(" to at most " + TermNumbers.percent(1f - kind.rule().slowPerStack())

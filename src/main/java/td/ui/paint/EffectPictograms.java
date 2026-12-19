@@ -45,6 +45,8 @@ final class EffectPictograms {
             Map.entry("effect.blight", "F M4.5 19.5C4.5 10 10 4 20 3.5C20 13.5 14 19.5 4.5 19.5Z ; X M4.5 19.5L15.2 8.8 ; K O15.2 13.4 1.5 ; K O10.4 16.2 1.1 ; K O16.6 7.2 0.9"),
             // Backlash
             Map.entry("effect.backlash", "S M18.6 9.4A7.2 7.2 0 0 0 5.6 8.2 M5.4 14.6A7.2 7.2 0 0 0 18.4 15.8 ; F M3.4 5.4L5.2 11L9.6 7.4Z M20.6 18.6L18.8 13L14.4 16.6Z"),
+            // Effigy
+            Map.entry("effect.effigy", "F O12 5.2 3.2 ; F M3.8 9.2H20.2V12.6H15V15.4L16 21.2H13.2L12 17L10.8 21.2H8L9 15.4V12.6H3.8Z ; X M10.6 13L13.4 15.8 M13.4 13L10.6 15.8"),
             // Silence
             Map.entry("effect.silenced", "S M4.5 4.5H19.5A1.5 1.5 0 0 1 21 6V14.5A1.5 1.5 0 0 1 19.5 16H11.5L7 20V16H4.5A1.5 1.5 0 0 1 3 14.5V6A1.5 1.5 0 0 1 4.5 4.5Z ; F M7 9H17V11.6H7Z"),
             // Anchor

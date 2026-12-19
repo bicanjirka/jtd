@@ -25,7 +25,7 @@ public final class ThunderstrikeMechanic implements BurstMechanic {
 
     @Override
     public boolean cast(CastActions actions) {
-        return actions.thunderstrike(POINTS, DAZE_SECONDS);
+        return actions.storm().thunderstrike(POINTS, DAZE_SECONDS);
     }
 
     @Override
