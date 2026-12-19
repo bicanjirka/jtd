@@ -4,7 +4,6 @@ import td.path.FinishLine;
 import td.util.ThreadConfined;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -52,8 +51,17 @@ public final class ExitWatch {
     public Optional<EnemyMob> nearestItsExit(int gameTime, Predicate<? super EnemyMob> which) {
         this.read(gameTime);
         double cell = this.cellPixels.getAsInt();
-        return this.found.stream().filter(enemy -> isAtLanesEnd(enemy, cell)).filter(which)
-                .min(Comparator.comparingDouble(EnemyMob::distanceToExit));
+        // A loop, not a stream: a spell with a full bar asks this every tick until someone is there.
+        int nearest = -1;
+        double nearestDistance = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < this.found.size(); i++) {
+            EnemyMob enemy = this.found.get(i);
+            if (isAtLanesEnd(enemy, cell) && which.test(enemy) && enemy.distanceToExit() < nearestDistance) {
+                nearest = i;
+                nearestDistance = enemy.distanceToExit();
+            }
+        }
+        return nearest < 0 ? Optional.empty() : Optional.of(this.found.get(nearest));
     }
 
     /**

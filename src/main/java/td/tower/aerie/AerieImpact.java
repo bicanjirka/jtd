@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 
 /**
  * What an Aerie's missile does where it lands: its kind's hit, and a freeze unless a Shield took the whole of it, which
- * the ice watches and the brood counts.
+ * the ice watches, the brood counts and the spell is charged by.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class AerieImpact {
@@ -28,13 +28,16 @@ final class AerieImpact {
     private final TowerHits hits;
     private final AerieIce ice;
     private final AerieBrood brood;
+    private final AerieSpells spells;
     private final Supplier<AerieSpec> spec;
 
-    AerieImpact(ShotArming arming, TowerHits hits, AerieIce ice, AerieBrood brood, Supplier<AerieSpec> spec) {
+    AerieImpact(ShotArming arming, TowerHits hits, AerieIce ice, AerieBrood brood, AerieSpells spells,
+                Supplier<AerieSpec> spec) {
         this.arming = arming;
         this.hits = hits;
         this.ice = ice;
         this.brood = brood;
+        this.spells = spells;
         this.spec = spec;
     }
 
@@ -55,7 +58,9 @@ final class AerieImpact {
                 this.hits.apply(target, sink -> Effect.withered(ticks, sink));
             }
             if (this.ice.froze(target, kind, stats, iceBefore)) {
-                this.brood.countFreeze(this.spec.get());
+                AerieSpec now = this.spec.get();
+                this.brood.countFreeze(now);
+                this.spells.earnFreeze(now);
             }
         }
         this.arming.report(target, HitKind.MISSILE, target.isDead());

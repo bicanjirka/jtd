@@ -60,6 +60,11 @@ final class PathMotion {
     private double turnedBackBy;
     /** The cut of its lane it flies now; empty while it walks. */
     private Optional<Flight> flight = Optional.empty();
+    /** Ticks until it is taken up to be carried back, how much further back, how much a tick, whether it is held. */
+    private int carryIn;
+    private double carryLeft;
+    private double carryStep;
+    private boolean held;
 
     /** @param localOffset relative to the spawn-point facing: {@code x} forward, {@code y} lateral */
     PathMotion(Way way, LoadedLevel level, int pathIndex, Vec2 localOffset, Supplier<BoardGeometry> board) {
@@ -227,9 +232,48 @@ final class PathMotion {
         return this.flight.isPresent();
     }
 
-    /** How far a ground zone of {@code kind} reaches it, {@code own} by its traits: in flight no more than one Airborne. */
+    /**
+     * How far a ground zone of {@code kind} reaches it, {@code own} by its traits: in flight or carried no more than one
+     * Airborne.
+     */
     GroundReach groundReach(ZoneKind kind, GroundReach own) {
-        return this.flight.isEmpty() ? own : Flight.groundReach(kind, own);
+        return this.flight.isEmpty() && !this.isCarriedNow() ? own : Flight.groundReach(kind, own);
+    }
+
+    /**
+     * It is taken up after {@code afterTicks} more advances and carried back {@code distance} along its course at
+     * {@code perTick} however fast it walks, held on the piece of its course it is on, so it never moves forward and
+     * never back past where that piece begins. Nothing while it is to be carried or carried already.
+     */
+    void carryBack(int afterTicks, double distance, double perTick) {
+        if (!this.isCarried() && distance > 0 && perTick > 0) {
+            this.carryIn = Math.max(0, afterTicks);
+            this.carryLeft = distance;
+            this.carryStep = perTick;
+            this.held = true;
+        }
+    }
+
+    /** Its carrier still holds it: a carry not held since its last advance sets it down where it is. */
+    void holdUp() {
+        this.held = true;
+    }
+
+    /** Whether it is to be carried back, or carried now. */
+    boolean isCarried() {
+        return this.carryLeft > 0;
+    }
+
+    private boolean isCarriedNow() {
+        return this.carryLeft > 0 && this.carryIn == 0;
+    }
+
+    /** One step carried back; the carry ends once it is all done, or the piece's start holds it. */
+    private void carriedOn() {
+        double before = this.distanceAlong;
+        this.shove(-Math.min(this.carryStep, this.carryLeft));
+        double moved = before - this.distanceAlong;
+        this.carryLeft = moved > 0 ? Math.max(0.0, this.carryLeft - moved) : 0.0;
     }
 
     /** Where it took off, in board pixels, while it flies; empty while it walks. */
@@ -461,6 +505,15 @@ final class PathMotion {
         this.prevX = this.x;
         this.prevY = this.y;
         this.prevWalked = this.walked;
+        this.carryLeft = this.held ? this.carryLeft : 0.0;
+        this.held = false;
+        if (this.isCarriedNow()) {
+            this.carriedOn();
+            return Step.WALKED;
+        }
+        if (this.carryIn > 0) {
+            this.carryIn--;
+        }
         Step step = switch (this.course) {
             case Course.Along(ArcLengthPath path) -> this.advance(path, distance);
             case Course.Standing _ -> Step.WALKED;

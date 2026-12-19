@@ -1,6 +1,7 @@
 package td.tower;
 
 import td.effect.EffectKind;
+import td.enemy.TraitTerm;
 import td.term.Side;
 import td.term.Term;
 import td.term.TermNumbers;
@@ -52,6 +53,13 @@ public enum TowerTerm implements Term {
     ALARM("Alarm", Side.BUFF, "an enemy is close to its exit: the {} loads faster", NEST),
     ICE_WAKE("Ice Wake", Side.BUFF, "while a {} the tower landed holds, every enemy walking close past the ice gains {}",
             EffectKind.FREEZE, EffectKind.CHILL),
+    EAGLES("Eagles", Side.BUFF, "a {} Aerie's spell: eagles fly fast to the enemy nearest its exit, but a Boss, "
+            + "take it up and carry it back along its lane, {} and open to every tower meanwhile; two Aeries never "
+            + "send them for one enemy", MOONSTONE, TraitTerm.AIRBORNE),
+    ICE_SHOCKWAVE("Ice Shockwave", Side.BUFF, "a Bloodstone Aerie's spell: a ring grows slowly from the tower over the "
+            + "whole board, and each enemy it passes takes magic damage, one {} and a {} that holds the immune and "
+            + "passes a {}, with {} for as long", EffectKind.UNRAVELED, EffectKind.FREEZE, EffectKind.SHIELD,
+            EffectKind.WITHERED),
     LIGHT("Light", Side.BUFF, "a Beacon's circle: every enemy in it gains {}, while inside and a moment after, and "
             + "the Beacon and every tower but another Beacon whose centre is in it takes less of the jam; lights that "
             + "overlap stack", EffectKind.REVEALED),

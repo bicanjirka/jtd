@@ -8,8 +8,11 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.IceKind;
 import td.effect.StackingDebuff;
+import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
+import td.enemy.Rank;
 import td.fixtures.BoardFixtures;
+import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
@@ -17,6 +20,8 @@ import td.path.FinishLine;
 import td.path.Vec2;
 import td.stat.DisruptionPenalty;
 import td.term.Term;
+import td.tower.ability.AbilityBar;
+import td.tower.ability.AbilityUnits;
 import td.tower.aerie.AerieLook;
 import td.tower.aerie.AerieMechanic;
 import td.tower.aerie.AerieTower;
@@ -28,6 +33,7 @@ import td.tower.aerie.MissileKind;
 import td.tower.aerie.MoonstoneMechanic;
 import td.tower.aerie.ReleaseMechanic;
 import td.tower.aerie.RichBroodMechanic;
+import td.tower.aerie.RingMark;
 import td.tower.aerie.SecondMissileMechanic;
 import td.tower.aerie.ShatterMechanic;
 import td.tower.proc.Proc;
@@ -39,6 +45,7 @@ import td.world.GameWorld;
 import td.zone.Zone;
 import td.zone.ZoneOwner;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -782,5 +789,190 @@ class AerieTowerTest {
 
         assertThat(close.hits()).hasSize(1);
         assertThat(other.kind().shatterMarks()).isEmpty();
+    }
+
+    /** What the one ability of {@code tower} holds. */
+    private static AbilityUnits barOf(Tower tower) {
+        return tower.abilities().getFirst().bar().fill();
+    }
+
+    /** A Moonstone Aerie at {@code x}, {@code y}, its bar full. */
+    private ComposedTower<AerieTower> moonstoneAt(int x, int y) {
+        ComposedTower<AerieTower> tower = TowerFixtures.aerieOwning(this.context, x, y, UpgradeTree.of(MOONSTONE),
+                MECHANICS);
+        tower.fillAbilityBars();
+        return tower;
+    }
+
+    @Test
+    void theEaglesTakeTheVisibleEnemyNearestItsExitAtItsLanesEndThatIsNoBoss() {
+        ComposedTower<AerieTower> tower = this.moonstoneAt(3, 3);
+        FakeEnemyMob taken = this.outOfRangeAt(FinishLine.REACH_CELLS / 2);
+        FakeEnemyMob further = this.outOfRangeAt(FinishLine.REACH_CELLS - 0.5f);
+        FakeEnemyMob boss = this.outOfRangeAt(FinishLine.REACH_CELLS / 4).ranked(Rank.BOSS);
+        FakeEnemyMob hidden = this.outOfRangeAt(FinishLine.REACH_CELLS / 4).hidden();
+        FakeEnemyMob notThere = this.outOfRangeAt(FinishLine.REACH_CELLS + 1);
+        this.enemies(further, boss, hidden, taken, notThere);
+
+        tower.doTick(this.tick++);
+
+        assertThat(taken.isCarried()).isTrue();
+        assertThat(List.of(further, boss, hidden, notThere)).noneMatch(FakeEnemyMob::isCarried);
+        assertThat(barOf(tower)).isEqualTo(AbilityUnits.none());
+    }
+
+    @Test
+    void twoAeriesNeverSendEaglesForOneEnemy() {
+        ComposedTower<AerieTower> first = this.moonstoneAt(3, 3);
+        ComposedTower<AerieTower> second = this.moonstoneAt(15, 3);
+        FakeEnemyMob nearest = this.outOfRangeAt(FinishLine.REACH_CELLS / 4);
+        FakeEnemyMob next = this.outOfRangeAt(FinishLine.REACH_CELLS / 2);
+        this.enemies(nearest, next);
+
+        first.doTick(this.tick);
+        second.doTick(this.tick++);
+
+        assertThat(nearest.isCarried()).isTrue();
+        assertThat(next.isCarried()).isTrue();
+    }
+
+    @Test
+    void aSpellCastsOnlyWithAFullBarAndATargetAndPaysOnlyWhenItCasts() {
+        ComposedTower<AerieTower> tower = this.towerWith(BLOODSTONE);
+        FakeEnemyMob near = this.enemyAt(tower, OUT, 0);
+        tower.parts().abilityBars().earn(AbilityUnits.of(4.5f));
+        this.enemies(near);
+        tower.doTick(this.tick++);
+        List<RingMark> withPartOfABar = tower.kind().spellMarks().rings();
+        tower.fillAbilityBars();
+        this.enemies();
+        tower.doTick(this.tick++);
+        List<RingMark> noTarget = tower.kind().spellMarks().rings();
+        AbilityUnits waiting = barOf(tower);
+        this.enemies(near);
+
+        tower.doTick(this.tick++);
+
+        assertThat(withPartOfABar).isEmpty();
+        assertThat(noTarget).isEmpty();
+        assertThat(waiting).isEqualTo(AbilityUnits.whole(AbilityBar.CAPACITY));
+        assertThat(tower.kind().spellMarks().rings()).hasSize(1);
+        assertThat(barOf(tower)).isEqualTo(AbilityUnits.none());
+    }
+
+    @Test
+    void theEaglesKeepAFullBarWhileNobodyStandsAtALanesEnd() {
+        ComposedTower<AerieTower> tower = this.moonstoneAt(3, 3);
+        this.enemies(this.enemyAt(tower, OUT, 0), this.outOfRangeAt(FinishLine.REACH_CELLS + 1).atPathShare(0.5f));
+
+        for (int i = 0; i < 20; i++) {
+            tower.doTick(this.tick++);
+        }
+
+        assertThat(tower.kind().spellMarks().eagles()).isEmpty();
+        assertThat(barOf(tower)).isEqualTo(AbilityUnits.whole(AbilityBar.CAPACITY));
+    }
+
+    @Test
+    void anEnemyTheEaglesOfAnAerieSoldMeanwhileCarryIsSetDownWhereItIsAndWalksOn() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob runner = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("runner"));
+        int t = 1;
+        for (; t < 2000 && !FinishLine.isAtLanesEnd(runner.pathShare(), runner.distanceToExit(), SCALE); t++) {
+            EnemyFixtures.tickEnemies(world, t, t);
+        }
+        ComposedTower<AerieTower> tower = TowerFixtures.aerieOwning(world, 28, 1, UpgradeTree.of(MOONSTONE), MECHANICS);
+        tower.fillAbilityBars();
+        tower.doTick(t);
+        double taken = runner.distanceToExit();
+        for (int end = t + 100; t < end && runner.distanceToExit() <= taken; ) {
+            t++;
+            EnemyFixtures.tickEnemies(world, t, t);
+            tower.doTick(t);
+        }
+        double atSale = runner.distanceToExit();
+        boolean carriedAtSale = runner.isCarried();
+
+        world.towers().sell(tower);
+        List<Double> after = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            t++;
+            EnemyFixtures.tickEnemies(world, t, t);
+            after.add(runner.distanceToExit());
+        }
+
+        assertThat(carriedAtSale).isTrue();
+        assertThat(atSale).isGreaterThan(taken);
+        assertThat(runner.isCarried()).isFalse();
+        assertThat(after).isSortedAccordingTo((a, b) -> Double.compare(b, a));
+        assertThat(after.getLast()).isLessThan(atSale);
+    }
+
+    /**
+     * The ticks left of the load in progress once a ring cast with a full bar has frozen an enemy in range and
+     * {@code outOfRange} enemies beyond it.
+     */
+    private int ticksLeftAfterARing(int outOfRange, UpgradeNode... nodes) {
+        ComposedTower<AerieTower> tower = this.slowTower(0, nodes);
+        tower.fillAbilityBars();
+        List<FakeEnemyMob> ringed = new ArrayList<>();
+        ringed.add(this.enemyAt(tower, OUT, 0));
+        for (int i = 0; i < outOfRange; i++) {
+            ringed.add(this.enemyAt(tower, 6 * SCALE, i * SCALE));
+        }
+        this.enemies(ringed.toArray(EnemyMob[]::new));
+        for (int i = 0; i < 400 && !ringed.stream().allMatch(enemy -> enemy.hasEffect(EffectKind.FREEZE)); i++) {
+            tower.doTick(this.tick++);
+        }
+        return this.ticksToTheNextLoad(tower);
+    }
+
+    @Test
+    void theRingsFreezesFeedTheNest() {
+        int outOfRange = 2;
+        int plain = this.ticksLeftAfterARing(outOfRange, BLOODSTONE);
+
+        int fed = this.ticksLeftAfterARing(outOfRange, BLOODSTONE, FEEDING);
+
+        assertThat(plain - fed).isEqualTo((outOfRange + 1) * FeedingMechanic.FED_TICKS);
+    }
+
+    @Test
+    void theRingFreezesAnImmuneEnemyAndOneBehindAShieldCountingForReleaseAndChargingNothing() {
+        ComposedTower<AerieTower> tower = this.towerWith(BLOODSTONE, RELEASE);
+        tower.fillAbilityBars();
+        FakeEnemyMob immune = this.enemyAt(tower, OUT, 0).immuneTo(EffectKind.FREEZE);
+        FakeEnemyMob shielded = this.outOfRangeAt(FinishLine.REACH_CELLS * 5).shieldingEveryHit();
+        this.enemies(immune, shielded);
+
+        for (int i = 0; i < 1000 && !shielded.hasEffect(EffectKind.FREEZE); i++) {
+            tower.doTick(this.tick++);
+        }
+
+        assertThat(immune.hasEffect(EffectKind.FREEZE)).isTrue();
+        assertThat(shielded.hasEffect(EffectKind.FREEZE)).isTrue();
+        assertThat(tower.kind().freezesTowardRelease()).isEqualTo(2);
+        assertThat(barOf(tower)).isEqualTo(AbilityUnits.none());
+    }
+
+    @Test
+    void theRingHoldsABossFrozenNoLongerThanItsFreezeMeterLets() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("boss"), Rank.BOSS);
+        int held = 40;
+        boss.applyEffect(Effect.freeze(held, DamageSink.none()));
+        EnemyFixtures.tickEnemies(world, 1, held + 1);
+        int freezeTicks = 300;
+        ComposedTower<AerieTower> tower = TowerFixtures.buffed(TowerFixtures.aerieOwning(world, 1, 1,
+                UpgradeTree.of(BLOODSTONE), MECHANICS), world, TowerModifiers.freezeDuration(freezeTicks));
+        tower.fillAbilityBars();
+
+        for (int t = held + 2; t < held + 200 && !boss.hasEffect(EffectKind.FREEZE); t++) {
+            EnemyFixtures.tickEnemies(world, t, t);
+            tower.doTick(t);
+        }
+
+        assertThat(boss.activeEffect(EffectKind.FREEZE)).hasValueSatisfying(freeze ->
+                assertThat(freeze.remainingTicks()).isLessThan(freezeTicks));
     }
 }

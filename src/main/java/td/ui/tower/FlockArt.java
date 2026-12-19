@@ -51,6 +51,8 @@ final class FlockArt {
     private static final Color EMBER_HOT = new Color(0xffd07a);
     private static final Color EMBER_DEEP = new Color(0xc8401c);
     private static final Color EMBER_CORE = new Color(0xfff4d8);
+    /** A Moonstone eagle's trailing feathers and tail: the blue of its tower's roofs. */
+    private static final Color MOON_TRAILING = new Color(0x5f7fb8);
 
     /** Up, level, down, and gliding: seen from above a raised or lowered wing is shorter. */
     private enum Wing {
@@ -74,7 +76,8 @@ final class FlockArt {
         TERNS(new Color(0xe8f4f8), 0.24, 0.13, new Color(0x23272e), 3.2, 0.85, 1, false, false),
         EMBERS(new Color(0xff8a52), 0.19, 0.15, EMBER_CORE, 5.0, 1.35, 1, false, false),
         CROWS(new Color(0x7c8696), 0.26, 0.18, new Color(0x30343c), 2.4, 0.7, -1, true, false),
-        EAGLES(new Color(0xd8b878), 0.38, 0.24, new Color(0xf4f0e6), 1.1, 0.45, 1, true, true);
+        EAGLES(new Color(0xd8b878), 0.38, 0.24, new Color(0xf4f0e6), 1.1, 0.45, 1, true, true),
+        MOON_EAGLES(new Color(0xe6eaf2), 0.62, 0.26, new Color(0x8fa9d6), 1.1, 0.45, 1, true, true);
 
         private final Color color;
         private final double span;
@@ -116,6 +119,7 @@ final class FlockArt {
             case EMBERS -> Flock.EMBERS;
             case CROWS -> Flock.CROWS;
             case EAGLES -> Flock.EAGLES;
+            case MOON_EAGLES -> Flock.MOON_EAGLES;
         };
     }
 
@@ -254,7 +258,7 @@ final class FlockArt {
 
     /** One bird along {@code +x}, {@code s} pixels across, its wings at {@code beat} (1 up, 0 level, -1 down). */
     private static void draw(Graphics2D g, Flock flock, double beat, double s) {
-        Color dark = BeingPainter.mix(flock.color, DUSK, 0.42);
+        Color dark = flock == Flock.MOON_EAGLES ? MOON_TRAILING : BeingPainter.mix(flock.color, DUSK, 0.42);
         if (flock == Flock.EMBERS) {
             TowerLifeArt.glow(g, -0.1 * s, 0, 0.7 * s, EMBER_GLOW, 0.55);
             for (int i = 1; i <= 3; i++) {
@@ -306,7 +310,7 @@ final class FlockArt {
                 tail.lineTo(-0.4 * s, 0.1 * s);
                 tail.lineTo(-0.15 * s, 0.035 * s);
             }
-            case EAGLES -> {
+            case EAGLES, MOON_EAGLES -> {
                 tail.moveTo(-0.15 * s, -0.05 * s);
                 tail.lineTo(-0.34 * s, -0.1 * s);
                 tail.quadTo(-0.38 * s, 0, -0.34 * s, 0.1 * s);

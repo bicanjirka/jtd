@@ -87,7 +87,13 @@ final class AerieBrood {
      */
     void advance(AerieSpec spec, int gameTime) {
         this.brood.alarm = spec.alarm() && this.exitWatch.anyAtLanesEnd(gameTime);
+        this.brood.frozen = false;
         this.brood.clock.advance(this.pace());
+    }
+
+    /** The tower stands frozen this turn: its nest loads nothing, so its sheet shows no Alarm until it acts again. */
+    void standFrozen() {
+        this.brood.frozen = true;
     }
 
     /** The pace it loads at: its attack rate, with the Alarm's on top while it sounded on the tower's last turn. */
@@ -98,6 +104,11 @@ final class AerieBrood {
     /** Whether the Alarm sounded on the tower's last turn of this fight. */
     boolean alarmSounds() {
         return this.brood.alarm;
+    }
+
+    /** Whether the sheet shows the Alarm: it sounded on the tower's last turn, and the tower was not frozen since. */
+    boolean alarmShows() {
+        return this.brood.alarm && !this.brood.frozen;
     }
 
     /** The kind of the next missile it makes, in the order {@code spec}'s brood makes them. */
@@ -170,6 +181,8 @@ final class AerieBrood {
         private double ringRadians;
         /** Whether the Alarm sounded on the tower's last turn. */
         private boolean alarm;
+        /** Whether the tower stood frozen on its last turn. */
+        private boolean frozen;
 
         Brood(int coolDownMax) {
             this.clock = new FireClock(coolDownMax);

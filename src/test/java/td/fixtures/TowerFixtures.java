@@ -192,7 +192,7 @@ public final class TowerFixtures {
                                                         MechanicCatalogue<AerieMechanic> mechanics) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.AERIE, tree,
                 AerieTower.BASE, parts -> AerieTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies(),
-                world.exitWatch(), world.projectiles())));
+                world.exitWatch(), world.projectiles(), world.getBoard())));
     }
 
     /** Fresh mechanics for a tower of the one-node tree, its node bringing {@code mechanic}. */

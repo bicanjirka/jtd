@@ -44,7 +44,8 @@ final class TowerAssembly<K extends TowerKind> {
         this.growth.holdStartingTiers();
         this.sheets = new TowerSheets(blueprint, context, this.kind, this.parts, owner, this.upgrades, this.experience,
                 this.accounting, paid);
-        this.records = new TowerRecords(this.accounting, this.experience, this.growth, this.purchases, published);
+        this.records = new TowerRecords(this.accounting, this.experience, this.growth, this.purchases, published,
+                this.parts.abilityBars());
     }
 
     private OwnedMechanics<? extends Mechanic> mechanicsOfKind() {

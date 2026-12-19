@@ -17,7 +17,10 @@ public interface Mechanic {
         return Optional.empty();
     }
 
-    /** The ability this mechanic gives its tower, charging up; renewing the mechanic starts its bar over. */
+    /**
+     * The ability this mechanic gives its tower, charging up; renewing the mechanic starts its bar over, unless the
+     * ability keeps it.
+     */
     default Optional<AbilityCharge> ability() {
         return Optional.empty();
     }

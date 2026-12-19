@@ -355,6 +355,8 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Release | Buff | As many missiles as the Nest holds, at once, one at each enemy in range, soonest out first, and round again while missiles are left. |
 | Alarm | Buff | An enemy is close to its exit: the Nest loads faster. |
 | Ice Wake | Buff | While a Freeze the tower landed holds, every enemy walking close past the ice gains Chill. |
+| Eagles | Buff | A Moonstone Aerie's spell: eagles fly fast to the enemy nearest its exit, but a Boss, take it up and carry it back along its lane, Airborne and open to every tower meanwhile; two Aeries never send them for one enemy. |
+| Ice Shockwave | Buff | A Bloodstone Aerie's spell: a ring grows slowly from the tower over the whole board, and each enemy it passes takes magic damage, one Unravel and a Freeze that holds the immune and passes a Shield, with Wither for as long. |
 | Light | Buff | A Beacon's circle: every enemy in it gains Reveal, while inside and a moment after, and every other tower whose centre is in it is Lit; lights that overlap stack. |
 | Lit | Buff | In a Beacon's Light: it takes less of the jam and the blinding enemies put on it. |
 | Spotlight | Buff | The lantern's beam holds one enemy in the light until it dies or leaves, then picks again; the held enemy has Priority. |

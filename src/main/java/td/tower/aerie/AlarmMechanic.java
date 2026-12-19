@@ -10,6 +10,8 @@ public final class AlarmMechanic implements AerieMechanic {
 
     /** What the Alarm adds to the pace the nest loads at, beside its attack speed. */
     public static final float FASTER = 0.5f;
+    /** The freezes a second of it charges a stone's spell as. */
+    public static final float CHARGE_FREEZES = 1f;
 
     @Override
     public AerieSpec refineSpec(AerieSpec spec) {

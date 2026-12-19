@@ -66,6 +66,10 @@ final class TowerTermPictograms {
             Map.entry("tower.alarm", "F M12 3.4C8.8 3.4 6.8 6 6.8 9.4V14L4.8 17.2H19.2L17.2 14V9.4C17.2 6 15.2 3.4 12 3.4Z ; F O12 19.4 1.9 ; T M2.6 5.4C2 7.6 2 9.8 2.6 12 M21.4 5.4C22 7.6 22 9.8 21.4 12"),
             // Ice Wake
             Map.entry("tower.ice_wake", "=effect.chill"),
+            // Eagles: a bird on wide wings
+            Map.entry("tower.eagles", "F M2 8.6C5.4 7 9 7.8 12 11.6C15 7.8 18.6 7 22 8.6C18.4 9.4 15.2 12 13.4 15.8L12 18.6L10.6 15.8C8.8 12 5.6 9.4 2 8.6Z"),
+            // Ice Shockwave: a ring going out round a stone
+            Map.entry("tower.ice_shockwave", "F O12 12 2.6 ; S O12 12 6.2 ; T O12 12 9.6"),
             // Flame
             Map.entry("tower.flame", "F M12 2C12 2 19.5 8 19.5 14.2A7.5 7.5 0 0 1 4.5 14.2C4.5 10.8 6.6 8.6 8.2 7.2C8.6 9.6 9.8 11 11 11.4C10.4 8.2 10.9 4.8 12 2Z ; K M12 9.6C12 9.6 16.2 13 16.2 16A4.2 4.2 0 0 1 7.8 16C7.8 13 12 9.6 12 9.6Z ; D M12 11.4C12 11.4 14.8 13.8 14.8 16A2.8 2.8 0 0 1 9.2 16C9.2 13.8 12 11.4 12 11.4Z"),
             // Oil

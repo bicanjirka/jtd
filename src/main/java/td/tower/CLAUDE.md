@@ -52,7 +52,8 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
   `receiveStatus`); a cast that primes the next shot grants `TowerStatus.primedShot`. A named buff, debuff or mechanic
   is a `TowerTerm`.
 - An ability's bar fills only through `abilityBars.earn` and is spent only through `abilityBars.castReady`; a cast
-  never takes the place of the normal attack.
+  never takes the place of the normal attack. A bar is fight state unless its ability keeps it (ADR 0051): then the
+  save holds it as the tower's charge, never a save line of the kind's own.
 - XP comes only from `ExperienceAwarder`, once per finished walk, and from a Beacon's nodes (`beacon/`): never per
   hit, per kill or per tick. Whether a walk reached a tower is decided at walk end, never tracked per tick.
 

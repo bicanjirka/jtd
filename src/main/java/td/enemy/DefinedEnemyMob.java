@@ -20,9 +20,8 @@ import java.util.OptionalLong;
 import java.util.Set;
 
 /**
- * The one concrete {@link EnemyMob}: behaviour comes entirely from its {@link EnemyDefinition}'s
- * traits and abilities. Reaching the path's end charges a leak and kills the mob through the same
- * fade path as a combat kill.
+ * The one concrete {@link EnemyMob}: behaviour comes entirely from its {@link EnemyDefinition}'s traits and abilities.
+ * Reaching the path's end charges a leak and kills the mob through the same fade path as a combat kill.
  * <p>
  * Everything a mob is born with is {@code final} and set by the constructor; mutable state is
  * owned by the game-loop thread.
@@ -243,6 +242,21 @@ public final class DefinedEnemyMob implements EnemyMob {
     /** Moves it {@code pixels} further along its path at once, stopping short of either end: a shove, not a walk. */
     void shoveAlong(double pixels) {
         this.motion.shove(pixels);
+    }
+
+    @Override
+    public void carryBack(int afterTicks, double pixels, double pixelsPerTick) {
+        this.motion.carryBack(afterTicks, pixels, pixelsPerTick);
+    }
+
+    @Override
+    public void holdUp() {
+        this.motion.holdUp();
+    }
+
+    @Override
+    public boolean isCarried() {
+        return this.motion.isCarried();
     }
 
     /** Where it is on its course. */

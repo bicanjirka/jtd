@@ -9,8 +9,9 @@ import td.term.Term;
  * @param term     its name, picture and meaning
  * @param currency the tower's currency, named and pictured as the player reads it
  * @param cost     what one cast takes, in whole units
+ * @param kept     whether its bar is build state: empty when bought, carried from wave to wave and kept by a save
  */
-public record Ability(Term term, Term currency, int cost) {
+public record Ability(Term term, Term currency, int cost, boolean kept) {
 
     public Ability {
         if (cost < 1 || cost > AbilityBar.CAPACITY) {
@@ -18,7 +19,13 @@ public record Ability(Term term, Term currency, int cost) {
         }
     }
 
+    /** An ability whose bar is fight state: every wave starts it over. */
     public static Ability of(Term term, Term currency, int cost) {
-        return new Ability(term, currency, cost);
+        return new Ability(term, currency, cost, false);
+    }
+
+    /** This ability with its bar kept from wave to wave and by a save. */
+    public Ability keptBetweenWaves() {
+        return new Ability(this.term, this.currency, this.cost, true);
     }
 }

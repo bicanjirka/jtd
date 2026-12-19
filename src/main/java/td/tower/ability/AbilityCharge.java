@@ -1,20 +1,19 @@
 package td.tower.ability;
 
-import td.util.ThreadConfined;
-
 /**
  * One owned ability charging up. It lives with the mechanic that brought it, so a mechanic renewed for a new wave
- * starts its bar over.
+ * starts its bar over, unless the ability's bar is kept: then the renewed mechanic takes the bar over as it stands.
+ * Earned and spent on the game loop; a save may read it from any thread, and a load writes it while no tick runs.
  */
-@ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class AbilityCharge {
 
     private final Ability ability;
-    private AbilityBar bar;
+    // One immutable bar replaced whole: a save between rounds reads it off the game loop.
+    private volatile AbilityBar bar;
 
     public AbilityCharge(Ability ability) {
         this.ability = ability;
-        this.bar = AbilityBar.atWaveStart(ability.cost());
+        this.bar = ability.kept() ? AbilityBar.empty(ability.cost()) : AbilityBar.atWaveStart(ability.cost());
     }
 
     public Ability ability() {
@@ -34,6 +33,18 @@ public final class AbilityCharge {
     /** Pays one cast's cost; call it only for a cast that happened. */
     public void spend() {
         this.bar = this.bar.afterCast();
+    }
+
+    /** Takes over what {@code renewed}, the charge this one renews, holds, when the bar is kept; else nothing. */
+    public void keepFrom(AbilityCharge renewed) {
+        if (this.ability.kept()) {
+            this.bar = this.bar.holding(renewed.bar.fill());
+        }
+    }
+
+    /** Holds {@code fill}, as a save kept it, or as much of it as the bar holds. */
+    public void restore(AbilityUnits fill) {
+        this.bar = this.bar.holding(fill);
     }
 
     public AbilityState state() {

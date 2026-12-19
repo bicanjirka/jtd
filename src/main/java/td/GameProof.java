@@ -1,6 +1,7 @@
 package td;
 
 import td.tower.Tower;
+import td.tower.TowerTally;
 import td.util.ThreadConfined;
 
 import java.nio.charset.StandardCharsets;
@@ -25,8 +26,18 @@ final class GameProof {
                 + engine.getGameWorld().enemies().entries() + " entered, " + engine.getGameWorld().enemies().leaks() + " leaked");
         for (Tower tower : engine.getTowers()) {
             // Not the whole record: it holds a set, whose order is another in every run of Java.
-            this.add(tower.record().tally().toString());
+            this.add(factOf(tower.record().tally()));
         }
+    }
+
+    /**
+     * What {@code tally} says, in the words of the tallies from before any bar was kept, so a game without a kept bar
+     * proves the same as it did then; the kept charges after them.
+     */
+    private static String factOf(TowerTally tally) {
+        String fact = "TowerTally[xp=" + tally.xp() + ", damageDealt=" + tally.damageDealt() + ", kills="
+                + tally.kills() + ", xpCarried=" + tally.xpCarried() + "]";
+        return tally.charges().isEmpty() ? fact : fact + " charges=" + tally.charges();
     }
 
     void endPass() {

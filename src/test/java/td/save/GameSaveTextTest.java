@@ -5,6 +5,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import td.path.Breach;
 import td.path.Vec2;
+import td.tower.ability.AbilityUnits;
 import td.tower.mortar.ShellKind;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -68,7 +69,7 @@ class GameSaveTextTest {
                 bonus 0 40
                 bonus 2 55
                 damage 1250000 480000
-                tower OBELISK 4 7 400 123456 40 paid=97 xp+=0.25 base.attune +base.awaken
+                tower OBELISK 4 7 400 123456 40 paid=97 xp+=0.25 charge=3.0625,0.003125 base.attune +base.awaken
                 tower OBELISK 9 7 0 0 0 paid=112 unused=tower base.attune
                 magazine 2 2 fired=TAR NORMAL HEAVY NUKE NAPALM TAR CRYO FLARE NORMAL NORMAL HEAVY
                 breach 1 2 breaker 6.5 0.1 -1.5707963267948966
@@ -82,6 +83,9 @@ class GameSaveTextTest {
         assertThat(save.damage().magic()).isEqualTo(480000L);
         assertThat(save.towers().getFirst().paid()).hasValue(97);
         assertThat(save.towers().getFirst().tally().xpCarried()).isEqualTo(0.25f);
+        assertThat(save.towers().getFirst().tally().charges())
+                .containsExactly(AbilityUnits.of(3.0625f), new AbilityUnits(3125L));
+        assertThat(save.towers().getLast().tally().charges()).isEmpty();
         assertThat(save.towers().getFirst().nodes()).containsExactly("base.attune", "base.awaken");
         assertThat(save.towers().getFirst().use().unusedNodes()).containsExactly("base.awaken");
         assertThat(save.towers().getLast().use().allUnused()).isTrue();
@@ -235,6 +239,10 @@ class GameSaveTextTest {
         "tower SNIPER 6 11 400 123456 40 xp+=NaN",
         "tower SNIPER 6 11 400 123456 40 xp+=Infinity",
         "tower SNIPER 6 11 0 0 0 unused=tower unused=tower",
+        "tower SNIPER 6 11 400 123456 40 charge=1 charge=2",
+        "tower SNIPER 6 11 400 123456 40 charge=-1",
+        "tower SNIPER 6 11 400 123456 40 charge=NaN",
+        "tower SNIPER 6 11 400 123456 40 charge=1,",
         "magazine 2 2 fired=TAR fired=HEAVY NORMAL",
         "breach 0 1 breaker NaN 1 0",
         "breach 0 -1 breaker 1 1 0"

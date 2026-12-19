@@ -1,5 +1,6 @@
 package td.tower.aerie;
 
+import td.board.BoardGeometry;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
@@ -16,16 +17,13 @@ import td.tower.ShotArming;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
 import td.tower.TowerFactory;
-import td.tower.TowerHits;
 import td.tower.TowerKind;
 import td.tower.TowerParts;
 import td.tower.TowerSheetContent;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
-import td.tower.TowerStatPublisher;
 import td.tower.TowerStats;
 import td.tower.TowerVisitor;
-import td.tower.TurnClock;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
@@ -69,49 +67,52 @@ public final class AerieTower implements TowerKind {
             .with(TowerStat.SECOND_MISSILE_DAMAGE, 0f).with(TowerStat.SHATTER_DAMAGE, 0f);
 
     private final TowerSite site;
-    private final TurnClock clock;
     private final EnemyRegistry enemies;
     private final ProjectileRoster projectiles;
-    private final TowerStatPublisher published;
     private final ShotArming arming;
     private final OwnedMechanics<AerieMechanic> mechanics;
+    private final AerieSpecCache specs;
     private final AerieBrood brood;
     private final AerieIce ice;
     private final AerieImpact impact;
+    private final AerieSpells spells;
     private final AerieSheet sheet;
     /** The tick its last missile left, and the kind it was, for the nest the board draws. */
     private OptionalInt launchedAt = OptionalInt.empty();
     private Optional<MissileKind> launchedKind = Optional.empty();
-    // A frame asks the spec of every Aerie several times, and the tick asks it on every turn and landing; the sheet may
-    // ask it from the EDT, so it is one value replaced whole.
-    private volatile MadeSpec made;
 
-    AerieTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
-               EnemyRegistry enemies, ExitWatch exitWatch, ProjectileRoster projectiles,
-               OwnedMechanics<AerieMechanic> mechanics) {
-        this.mechanics = mechanics;
+    AerieTower(TowerSite site, EnemyRegistry enemies, ProjectileRoster projectiles, ShotArming arming,
+               OwnedMechanics<AerieMechanic> mechanics, AerieSpecCache specs, AerieBrood brood, AerieIce ice,
+               AerieImpact impact, AerieSpells spells, AerieSheet sheet) {
         this.site = site;
-        this.clock = clock;
-        this.published = published;
-        this.arming = arming;
         this.enemies = enemies;
         this.projectiles = projectiles;
-        this.brood = new AerieBrood(published, COOLDOWN_MAX, exitWatch);
-        this.ice = new AerieIce(site, clock, enemies, hits);
-        this.impact = new AerieImpact(arming, hits, this.ice, this.brood, this::spec);
-        this.sheet = new AerieSheet(site, published, this.brood, this::spec,
-                () -> mechanics.nodeBringing(ReleaseMechanic.class::isInstance));
-        this.made = MadeSpec.of(site, mechanics.all(), published.stats().rangeReal());
+        this.arming = arming;
+        this.mechanics = mechanics;
+        this.specs = specs;
+        this.brood = brood;
+        this.ice = ice;
+        this.impact = impact;
+        this.spells = spells;
+        this.sheet = sheet;
     }
 
     /**
      * Its behaviour from {@code parts}, holding {@code mechanics}: it hunts {@code enemies} with missiles it adds to
-     * {@code projectiles}, and its Alarm asks {@code exitWatch}.
+     * {@code projectiles}, its Alarm and its eagles ask {@code exitWatch}, and its ring of ice crosses {@code board}.
      */
     public static AerieTower of(TowerParts parts, OwnedMechanics<AerieMechanic> mechanics, EnemyRegistry enemies,
-                                ExitWatch exitWatch, ProjectileRoster projectiles) {
-        return new AerieTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(), enemies,
-                exitWatch, projectiles, mechanics);
+                                ExitWatch exitWatch, ProjectileRoster projectiles, BoardGeometry board) {
+        AerieSpecCache specs = new AerieSpecCache(parts.site(), parts.published(), mechanics);
+        AerieBrood brood = new AerieBrood(parts.published(), COOLDOWN_MAX, exitWatch);
+        AerieIce ice = new AerieIce(parts.site(), parts.clock(), enemies, parts.hits());
+        AerieSpells spells = new AerieSpells(parts.site(), parts.clock(), enemies, exitWatch, parts.hits(),
+                parts.published(), parts.abilityBars(), ice, brood, board, specs::now);
+        AerieImpact impact = new AerieImpact(parts.arming(), parts.hits(), ice, brood, spells, specs::now);
+        AerieSheet sheet = new AerieSheet(parts.site(), parts.published(), brood, specs::now,
+                () -> mechanics.nodeBringing(ReleaseMechanic.class::isInstance));
+        return new AerieTower(parts.site(), enemies, projectiles, parts.arming(), mechanics, specs, brood, ice, impact,
+                spells, sheet);
     }
 
     @Override
@@ -149,30 +150,20 @@ public final class AerieTower implements TowerKind {
         return TowerFactory.Type.AERIE.displayName();
     }
 
-    /**
-     * Whom it may hunt and what its freezes, nest and ice do, as its owned mechanics make them; kept while the
-     * mechanics and the range it was made from stay as they were last read.
-     */
     private AerieSpec spec() {
-        List<AerieMechanic> now = this.mechanics.all();
-        float range = this.published.stats().rangeReal();
-        MadeSpec last = this.made;
-        if (last.mechanics() == now && last.range() == range) {
-            return last.spec();
-        }
-        MadeSpec fresh = MadeSpec.of(this.site, now, range);
-        this.made = fresh;
-        return fresh.spec();
+        return this.specs.now();
     }
 
+    /** Its spell, once cast, goes on whether or not the tower is frozen. */
     @Override
     public void settle(int gameTime) {
         this.ice.forget(gameTime);
+        this.spells.settle();
     }
 
     @Override
     public void standFrozen(int gameTime) {
-        // It holds nothing: a missile is on its own way.
+        this.brood.standFrozen();
     }
 
     @Override
@@ -182,23 +173,28 @@ public final class AerieTower implements TowerKind {
         this.brood.keepOnly(spec);
         List<EnemyMob> inReach = spec.reach().matching(this.enemies);
         if (!inReach.isEmpty() && this.brood.takeReleaseDue()) {
-            this.release(spec, inReach);
+            this.release(spec, inReach, gameTime);
         }
         this.brood.load(spec);
         if (!inReach.isEmpty()) {
             double ringRadians = this.brood.turnRing();
             if (this.brood.readyToLaunch()) {
                 EnemyMob target = MissileAim.soonestOut(inReach).orElseThrow();
-                this.launch(this.brood.launch(), target, ringRadians);
+                this.launch(this.brood.launch(), target, ringRadians, gameTime);
             }
         }
         this.brood.advance(spec, gameTime);
+        if (this.brood.alarmSounds()) {
+            this.spells.earnAlarmTick(spec);
+        }
+        this.spells.castReady(this.mechanics.all(), spec, inReach);
     }
 
     /** A nest that waited with nothing in reach is full, so every wave starts with it full and the count at none. */
     @Override
     public void endFight() {
         this.ice.endFight();
+        this.spells.endFight();
         this.brood.endFight(this.spec());
     }
 
@@ -206,7 +202,7 @@ public final class AerieTower implements TowerKind {
      * As many missiles as the nest holds, at once and round the whole ring: one at each enemy in {@code inReach}, which
      * holds one at least, soonest out first, and round again while missiles are left.
      */
-    private void release(AerieSpec spec, List<EnemyMob> inReach) {
+    private void release(AerieSpec spec, List<EnemyMob> inReach, int gameTime) {
         int missiles = this.brood.capacity();
         List<EnemyMob> left = new ArrayList<>();
         for (int i = 0; i < missiles; i++) {
@@ -215,20 +211,8 @@ public final class AerieTower implements TowerKind {
             }
             EnemyMob target = MissileAim.soonestOut(left).orElseThrow();
             left.remove(target);
-            this.launch(this.brood.next(spec), target, this.brood.ringRadians() + 2 * Math.PI * i / missiles);
-        }
-    }
-
-    /** A spec, with the mechanics and the range in pixels it was made from. */
-    private record MadeSpec(List<AerieMechanic> mechanics, float range, AerieSpec spec) {
-
-        /** The spec of an Aerie at {@code site} holding {@code mechanics}, its range {@code range} pixels. */
-        static MadeSpec of(TowerSite site, List<AerieMechanic> mechanics, float range) {
-            AerieSpec spec = AerieSpec.from(site.viewpoint(range));
-            for (AerieMechanic mechanic : mechanics) {
-                spec = mechanic.refineSpec(spec);
-            }
-            return new MadeSpec(mechanics, range, spec);
+            this.launch(this.brood.next(spec), target, this.brood.ringRadians() + 2 * Math.PI * i / missiles,
+                    gameTime);
         }
     }
 
@@ -236,10 +220,10 @@ public final class AerieTower implements TowerKind {
     private record Shot(MissileKind kind, TowerStats stats) {
     }
 
-    /** A missile of {@code kind} at {@code target}, leaving the ring at {@code slotRadians} along its orbit. */
-    private void launch(MissileKind kind, EnemyMob target, double slotRadians) {
+    /** A missile of {@code kind} at {@code target} on {@code gameTime}, leaving the ring at {@code slotRadians} on its orbit. */
+    private void launch(MissileKind kind, EnemyMob target, double slotRadians, int gameTime) {
         Shot shot = new Shot(kind, this.arming.beginShot());
-        this.launchedAt = OptionalInt.of(this.clock.now());
+        this.launchedAt = OptionalInt.of(gameTime);
         this.launchedKind = Optional.of(kind);
         this.projectiles.add(new MissileProjectile(this.site.centerX(), this.site.centerY(), slotRadians + Math.PI / 2,
                 target, kind.flight(shot.stats(), this.site), new Guide(shot, target)));
@@ -258,6 +242,11 @@ public final class AerieTower implements TowerKind {
     /** How far an Ice Wake reaches round the ice, in pixels. */
     public float iceWakeRadius() {
         return this.ice.wakeRadius();
+    }
+
+    /** Where its eagles fly or carry and its rings of ice grow, for the board. */
+    public SpellMarks spellMarks() {
+        return this.spells;
     }
 
     /** The ice that burst lately, for the shards the board draws. */

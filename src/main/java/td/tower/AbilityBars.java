@@ -12,11 +12,15 @@ import java.util.function.Supplier;
 
 /**
  * The bars of the abilities a tower owns: they fill together from one currency, and only a cast that found its
- * target pays its cost. The bars live with the mechanics that bring them, so they start over when those are renewed.
+ * target pays its cost. The bars live with the mechanics that bring them, so they start over when those are renewed,
+ * but for the bars of abilities that keep them, which a save keeps too.
  */
 public final class AbilityBars {
 
     private final Supplier<OwnedMechanics<? extends Mechanic>> mechanics;
+    // A bar may earn on every tick: the charges are read again only when the mechanics change, and one value replaced
+    // whole holds them with the list they were read from.
+    private volatile Charges charges = new Charges(List.of(), List.of());
 
     AbilityBars(Supplier<OwnedMechanics<? extends Mechanic>> mechanics) {
         this.mechanics = mechanics;
@@ -27,9 +31,20 @@ public final class AbilityBars {
      * from a pool they share.
      */
     public void earn(AbilityUnits earned) {
-        for (Mechanic mechanic : this.mechanics.get().all()) {
-            mechanic.ability().ifPresent(charge -> charge.earn(earned));
+        for (AbilityCharge charge : this.charges()) {
+            charge.earn(earned);
         }
+    }
+
+    /** The charge of every owned ability, in the order bought. */
+    private List<AbilityCharge> charges() {
+        List<? extends Mechanic> now = this.mechanics.get().all();
+        Charges last = this.charges;
+        if (last.mechanics() != now) {
+            last = new Charges(now, now.stream().flatMap(mechanic -> mechanic.ability().stream()).toList());
+            this.charges = last;
+        }
+        return last.charges();
     }
 
     /**
@@ -45,11 +60,35 @@ public final class AbilityBars {
         }
     }
 
+    /** What each owned ability whose bar is kept holds now, in the order bought: what a save keeps of the bars. */
+    List<AbilityUnits> kept() {
+        return this.keptCharges().stream().map(charge -> charge.state().bar().fill()).toList();
+    }
+
+    /** Puts {@code saved}, what {@link #kept()} gave, back into the kept bars in the order bought; a bar past it stays. */
+    void restoreKept(List<AbilityUnits> saved) {
+        List<AbilityCharge> charges = this.keptCharges();
+        for (int i = 0; i < Math.min(charges.size(), saved.size()); i++) {
+            charges.get(i).restore(saved.get(i));
+        }
+    }
+
+    private List<AbilityCharge> keptCharges() {
+        return this.mechanics.get().all().stream()
+                .flatMap(mechanic -> mechanic.ability().stream())
+                .filter(charge -> charge.ability().kept())
+                .toList();
+    }
+
     /** Every owned ability, in the order bought, with its bar now. Game loop only. */
     List<AbilityState> states() {
         return this.mechanics.get().all().stream()
                 .flatMap(mechanic -> mechanic.ability().stream())
                 .map(AbilityCharge::state)
                 .toList();
+    }
+
+    /** The charges {@code mechanics} bring, in their order. */
+    private record Charges(List<? extends Mechanic> mechanics, List<AbilityCharge> charges) {
     }
 }

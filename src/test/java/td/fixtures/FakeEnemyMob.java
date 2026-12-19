@@ -60,6 +60,7 @@ public final class FakeEnemyMob implements EnemyMob {
     private Rank rank = Rank.GRUNT;
     private float healthFraction = 1f;
     private int maxHealthPoints = 100;
+    private boolean carried;
 
     private FakeEnemyMob(double x, double y, int progression, int health, boolean hidden) {
         this.x = x;
@@ -345,6 +346,23 @@ public final class FakeEnemyMob implements EnemyMob {
     @Override
     public int raiseTally(EffectKind kind, int by) {
         return this.live.tallies().raise(kind, by);
+    }
+
+    /** A carry is only noted: it stays where it stands, carried from then on. */
+    @Override
+    public void carryBack(int afterTicks, double pixels, double pixelsPerTick) {
+        this.carried = true;
+    }
+
+    /** A carry is only noted, so holding it up changes nothing. */
+    @Override
+    public void holdUp() {
+        // Nothing moves a fake.
+    }
+
+    @Override
+    public boolean isCarried() {
+        return this.carried;
     }
 
     @Override

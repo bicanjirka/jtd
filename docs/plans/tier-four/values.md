@@ -98,14 +98,14 @@ more); a cluster's members share one price; the later price run (`TowerPriceWrit
 | V-AE-ALARM-REACH | how near an exit an enemy sounds the Alarm | past the finish line, or 4 cells, whichever is further from the exit | the owner, 2026-12-18 (R25): a fixed 8 cells makes no sense on some levels | `td.path.FinishLine.SHARE`, `td.path.FinishLine.REACH_CELLS` |
 | V-AE-ALARM | the Alarm's faster loads | +50% | D; M (alone +18 to 20%, team +4%) | `td.tower.aerie.AlarmMechanic.FASTER` |
 | V-AE-MOON-PLACES | Moonstone's extra places | 4 | D | `td.tower.aerie.AerieUpgrades.MOONSTONE` |
-| V-AE-MOON-UNIT | freezes per bar unit, Moonstone | 16 (80 a cast) | D; M (60 a cast held 2411, 100 held 2229) | |
-| V-AE-BLOOD-UNIT | freezes per bar unit, Bloodstone | 8 (40 a cast) | D | |
-| V-AE-ALARM-CHARGE | a second of Alarm charges as | 1 freeze | P: the design says the Alarm charges the spells and gives no figure | |
-| V-AE-EAGLE-SPEED | the eagles' flight to their enemy | 12 cells a second | P: "fast"; four times the carry | |
-| V-AE-EAGLE-BACK | how far back they carry | 8 cells | D | |
-| V-AE-EAGLE-CARRY | the carry's speed | 3 cells a second | D | |
-| V-AE-WAVE-SPEED | the ring's speed | 2.5 cells a second | D (2 to 3) | |
-| V-AE-WAVE-DAMAGE | the ring's damage | 50 | D | |
+| V-AE-MOON-UNIT | freezes per bar unit, Moonstone | 16 (80 a cast) | D; M (60 a cast held 2411, 100 held 2229) | `td.tower.aerie.MoonstoneMechanic.FREEZES_PER_UNIT` |
+| V-AE-BLOOD-UNIT | freezes per bar unit, Bloodstone | 8 (40 a cast) | D | `td.tower.aerie.BloodstoneMechanic.FREEZES_PER_UNIT` |
+| V-AE-ALARM-CHARGE | a second of Alarm charges as | 1 freeze | P: the design says the Alarm charges the spells and gives no figure | `td.tower.aerie.AlarmMechanic.CHARGE_FREEZES` |
+| V-AE-EAGLE-SPEED | the eagles' flight to their enemy | 12 cells a second | P: "fast"; four times the carry | `td.tower.aerie.MoonstoneMechanic.EAGLE_CELLS_PER_SECOND` |
+| V-AE-EAGLE-BACK | how far back they carry | 8 cells | D | `td.tower.aerie.MoonstoneMechanic.EAGLE_BACK_CELLS` |
+| V-AE-EAGLE-CARRY | the carry's speed | 3 cells a second | D | `td.tower.aerie.MoonstoneMechanic.EAGLE_CARRY_CELLS_PER_SECOND` |
+| V-AE-WAVE-SPEED | the ring's speed | 2.5 cells a second | D (2 to 3) | `td.tower.aerie.BloodstoneMechanic.RING_CELLS_PER_SECOND` |
+| V-AE-WAVE-DAMAGE | the ring's damage | 50 | D | `td.tower.aerie.BloodstoneMechanic.RING_POINTS` |
 
 ## Mortar
 

@@ -5,7 +5,8 @@ package td.enemy;
  * of the whole mob. A consumer that uses one part takes that part (see {@link EnemyTarget}, {@link HitReceiver}).
  * Concrete types are reached only through {@link EnemyMobVisitor}.
  */
-public interface EnemyMob extends EnemyTarget, HitReceiver, EnemyWalk, SelfSupport, GroundContact, TallyKeeper {
+public interface EnemyMob extends EnemyTarget, HitReceiver, EnemyWalk, SelfSupport, GroundContact, TallyKeeper,
+        CarryTaker {
     void doTick(int gameTime);
 
     <R> R accept(EnemyMobVisitor<R> visitor);

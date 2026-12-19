@@ -112,6 +112,7 @@ Records in force (a record's own status line says whether a later one amends it)
 | [0048](0048-a-lane-turned-over-is-a-fights-and-never-saved.md) | A lane turned over belongs to a fight and is never saved |
 | [0049](0049-an-event-of-a-fight-may-hold-the-loop.md) | An event of a fight may hold the loop |
 | [0050](0050-turned-lanes-run-forward-only-with-a-new-round.md) | Turned lanes run forward only with a new round |
+| [0051](0051-a-kept-ability-bar-is-build-state.md) | A kept ability bar is build state a save keeps |
 
 Superseded and retired (history; these statuses never change again):
 

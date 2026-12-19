@@ -126,6 +126,8 @@ public final class TermLooks {
             case RELEASE -> new TermLook(Palette.TOWER_AERIE_BODY, Palette.TERM_FRAME_TOWER_BUFF);
             case ALARM -> new TermLook(Palette.TOWER_AERIE_BODY, Palette.TERM_FRAME_TOWER_BUFF);
             case ICE_WAKE -> new TermLook(Palette.FREEZE_CRYSTAL, Palette.TERM_FRAME_MECHANIC);
+            case EAGLES -> new TermLook(EffectLook.PEARL, Palette.TERM_FRAME_MECHANIC);
+            case ICE_SHOCKWAVE -> new TermLook(EffectLook.RUBY, Palette.TERM_FRAME_MECHANIC);
             case LIT -> new TermLook(Palette.TERM_BEACON, Palette.TERM_FRAME_TOWER_BUFF);
             case LIGHT, SPOTLIGHT, DAYLIGHT, PRISM, WATCHMAN -> new TermLook(Palette.TERM_BEACON, Palette.TERM_FRAME_MECHANIC);
             case NEST -> new TermLook(Palette.TOWER_AERIE_BODY, Palette.TERM_FRAME_TOWER_BUFF);

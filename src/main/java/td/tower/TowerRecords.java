@@ -8,20 +8,22 @@ final class TowerRecords {
     private final TowerGrowth growth;
     private final TowerPurchases purchases;
     private final TowerStatPublisher published;
+    private final AbilityBars abilityBars;
 
     TowerRecords(TowerAccounting accounting, TowerExperience experience, TowerGrowth growth, TowerPurchases purchases,
-                 TowerStatPublisher published) {
+                 TowerStatPublisher published, AbilityBars abilityBars) {
         this.accounting = accounting;
         this.experience = experience;
         this.growth = growth;
         this.purchases = purchases;
         this.published = published;
+        this.abilityBars = abilityBars;
     }
 
     TowerRecord record() {
         TowerAccount account = this.accounting.now();
         TowerTally tally = TowerTally.of(this.experience.xp(), account.damageDealt(), account.kills())
-                .withXpCarried(this.growth.xpCarried());
+                .withXpCarried(this.growth.xpCarried()).withCharges(this.abilityBars.kept());
         return new TowerRecord(tally, this.purchases.paid(), this.purchases.use());
     }
 
@@ -29,5 +31,6 @@ final class TowerRecords {
         this.purchases.restore(use, this.published.upgrades().owned());
         this.accounting.restore(tally.damageDealt(), tally.kills());
         this.growth.restore(tally.xp(), tally.xpCarried());
+        this.abilityBars.restoreKept(tally.charges());
     }
 }

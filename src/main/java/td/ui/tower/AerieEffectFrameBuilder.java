@@ -5,7 +5,10 @@ import td.path.Vec2;
 import td.tower.ShatterMark;
 import td.tower.Tower;
 import td.tower.aerie.AerieTower;
+import td.tower.aerie.EaglesMark;
 import td.tower.aerie.MissileKind;
+import td.tower.aerie.RingMark;
+import td.tower.aerie.SpellMarks;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.AlarmBellDraw;
@@ -16,6 +19,7 @@ import td.ui.render.IceWakeDraw;
 import td.ui.render.LoadedMissile;
 import td.ui.render.NestDraw;
 import td.ui.render.NestEgg;
+import td.ui.render.RingDraw;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 import td.ui.render.TracerDraw;
@@ -30,7 +34,7 @@ import java.util.OptionalInt;
 
 /**
  * Builds what an Aerie shows round itself: the frost an Ice Wake holds, the shards of a shatter, the nest of eggs at
- * its foot, and the birds over it.
+ * its foot, the birds over it, and its spell's eagles and rings of ice.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class AerieEffectFrameBuilder {
@@ -52,6 +56,9 @@ final class AerieEffectFrameBuilder {
     private static final float BELL_CELLS = 0.52f;
     private static final float BELL_X_CELLS = 0.44f;
     private static final float BELL_Y_CELLS = -0.3f;
+    /** How many eagles a Moonstone Aerie sends, and how strongly its ring of ice shows. */
+    private static final int EAGLES_SENT = 2;
+    private static final float RING_ALPHA = 0.85f;
 
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
@@ -95,10 +102,30 @@ final class AerieEffectFrameBuilder {
                 this.shatter(mark, progress);
             }
         }
+        this.spells(tower, aerie);
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
         this.nest(tower, aerie, look, tier);
         Vec2 top = TowerAnchors.of(look, tier, TowerPose.idle()).nestAt(tower.getX(), tower.getY(), this.scale);
         this.flock(tower, aerie, tier, top, TowerSpriteFrameBuilder.lifeSeconds(tower, this.animationSeconds));
+    }
+
+    /** Its eagles where they fly or carry, and its rings of ice as far as they have grown. */
+    private void spells(Tower tower, AerieTower aerie) {
+        SpellMarks marks = aerie.spellMarks();
+        for (EaglesMark eagles : marks.eagles()) {
+            int length = eagles.arrivesAt() - eagles.leftAt();
+            float progress = length <= 0 ? 1f
+                    : Math.clamp((this.gameTime - eagles.leftAt() + (float) this.interpolationAlpha) / length, 0f, 1f);
+            float x = (float) (eagles.from().x() + (eagles.to().x() - eagles.from().x()) * progress);
+            float y = (float) (eagles.from().y() + (eagles.to().y() - eagles.from().y()) * progress);
+            this.frame.add(new FlockDraw(FlockLook.MOON_EAGLES, EAGLES_SENT, x, y, this.scale,
+                    (float) this.animationSeconds, TowerSpriteFrameBuilder.seedOf(tower), 1f, this.frame.windOver(tower)));
+        }
+        for (RingMark ring : marks.rings()) {
+            float radius = (this.gameTime - ring.castAt() + (float) this.interpolationAlpha) * ring.pixelsPerTick();
+            this.frame.add(new RingDraw(EffectLook.RUBY, (float) ring.center().x(), (float) ring.center().y(),
+                    Math.max(0f, radius), RING_ALPHA));
+        }
     }
 
     /**
@@ -181,7 +208,7 @@ final class AerieEffectFrameBuilder {
      */
     static int birdCount(FlockLook look, int tier) {
         return switch (look) {
-            case EAGLES -> tier >= WorkPose.TIERS - 1 ? 2 : 1;
+            case EAGLES, MOON_EAGLES -> tier >= WorkPose.TIERS - 1 ? 2 : 1;
             case CROWS -> 2 + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0);
             case TERNS, EMBERS -> 1 + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0);
         };
