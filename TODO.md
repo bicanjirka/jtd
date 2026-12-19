@@ -66,21 +66,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 The structural entries below are scheduled in `docs/quality/`, one document per module; an entry here says what
 is wrong, the document says in which order it is paid.
 
-### The game freezes in the moment it ends
-
-The tick that ends the level, won or lost, is the last one. Whatever runs on ticks stops in that frame: the fall of the
-boss whose kill won the level stands at its first moment while the light returns over it, shots hang in the air, and
-the end screen comes over a still board. What runs on the wall clock goes on, so the two drift apart. The last boss's
-kill, the moment a level builds up to, reads worst. Seen on the Vigil; every fall drawn by ticks has it.
-
-- **Where:** `LoopDriver.tick` runs no tick once `outcome().isOver()`, though `GameEngine.doTick` would; it tells the
-  end at once, or after a boss's standstill (`reportEnd`); `TowerDefense.showOutcome` puts the end screen up; a fall's
-  progress is ticks since the death (`BossFight.fallen`), the board's light is on the wall clock (`BoardDarkClock`).
-- **Approach:** build `docs/features/FEATURE-level-end.md`: ticks run on after the outcome in an epilogue that counts
-  nothing, a win waits for the deciding death to read, a loss pauses itself, and a results sheet comes over a dimmed
-  board. Then check the fall of every boss as the kill that wins, a loss with a boss on the board, and a restart from
-  the end screen.
-
 ### Four files still owe a Checkstyle rule
 
 **Where:** `checkstyle-debts.xml`. No line may be added; each is paid by the change named here, when that code is next

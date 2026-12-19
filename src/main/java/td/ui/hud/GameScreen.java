@@ -216,19 +216,13 @@ public final class GameScreen {
         return this.tooltips;
     }
 
-    /** Shows a level's end, once, on the transition: the console's ended state and the won or lost overlay. */
-    public void showLevelEnded(LevelOutcome outcome, OptionalInt lastWaveSent) {
+    /** Shows how a level ended: the won or lost overlay. */
+    public void showResults(LevelOutcome outcome, OptionalInt lastWaveSent) {
         switch (outcome) {
             case PLAYING -> {
             }
-            case WON -> {
-                this.console.setLevelEnded(true);
-                this.overlays.showWon(lastWaveSent);
-            }
-            case LOST -> {
-                this.console.setLevelEnded(true);
-                this.overlays.showLost(lastWaveSent);
-            }
+            case WON -> this.overlays.showWon(lastWaveSent);
+            case LOST -> this.overlays.showLost(lastWaveSent);
         }
     }
 

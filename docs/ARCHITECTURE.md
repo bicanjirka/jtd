@@ -39,8 +39,14 @@ flowchart LR
 `GameLoop` runs on the `game-loop` thread with two cadences: ticks (none while paused, several in a
 row when fast) and frames (a steady rate, so the board redraws while paused). Falling behind runs
 one tick and resyncs. A boss's turn holds the ticks too: `LoopDriver` holds the loop after a tick that began the
-world's `PhaseTurn`, `Standstill` carries the turn on the wall clock at each frame, the same at every speed, and the
-end of a level is told only once it is through ([0045](adr/0045-a-bosss-turn-holds-the-loop.md)).
+world's `PhaseTurn`, `Standstill` carries the turn on the wall clock at each frame, the same at every speed
+([0045](adr/0045-a-bosss-turn-holds-the-loop.md)).
+
+The end of a level holds them once more. `LoopDriver` tells the EDT that the level is decided and runs no tick until the
+EDT has set the speed of what follows: a lost game pauses, a won one runs at normal speed. Then ticks run on. The EDT is
+told that the results are due as soon as no boss holds the game still, and in a won level once the last death has read
+(`EndingLengths`) and the light is at rest, or the player asks for them. What is told of an end does nothing once another
+game is in play.
 
 `GameEngine.doTick` runs in a fixed order: **enemies, projectiles, zones, playtest hooks, towers.**
 - Projectiles move after enemies, so a homing missile aims at this tick's positions. A projectile

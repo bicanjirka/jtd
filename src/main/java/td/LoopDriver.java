@@ -3,7 +3,6 @@ package td;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import td.enemy.EnemyInspection;
-import td.enemy.PhaseTurn;
 import td.level.LevelOutcome;
 
 import java.util.Optional;
@@ -11,12 +10,15 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
-import java.util.function.ToDoubleFunction;
 
 /**
  * Runs the game loop's two pulses: a tick runs the engine, a render pulse builds a frame of type {@code F} and
  * publishes it for the EDT to paint. Both tell the EDT what they changed in the round. The published frame is the
  * one snapshot the EDT reads, through {@link #frame()}.
+ * <p>
+ * The end of a level is told in two steps (ADR 0052): that it is decided, at once, and no tick runs until the EDT has
+ * taken that; and that its results are due, once no boss holds the game still and, in a won level, the last death has
+ * read and the light is at rest.
  */
 final class LoopDriver<F> {
 
@@ -30,6 +32,7 @@ final class LoopDriver<F> {
     private final IntFunction<String> tickDump;
     private final Executor eventDispatch;
     private final Reactions reactions;
+    private final ShowLengths<F> lengths;
     private final Runnable applyRequests;
     private final Runnable showFrame;
     /** Whether a published frame still waits for the EDT to show it. */
@@ -39,26 +42,35 @@ final class LoopDriver<F> {
     private volatile int gameTime;
     // The one snapshot the EDT reads. Null until the first frame of a level: an Optional would cost a wrapper a frame.
     private volatile F latestFrame;
-    /** The level ended, which the EDT is told only once the game no longer stands still. */
-    private volatile Optional<LevelOutcome> untold = Optional.empty();
+    /** The EDT has yet to take the level's end: set by the loop, cleared by the EDT. */
+    private volatile boolean endUntaken;
+    /** The EDT has yet to be told the results are due. */
+    private volatile boolean resultsOwed;
+    /** The player wants the results now: set by the EDT, read by the next render pulse. */
+    private volatile boolean resultsAsked;
+    /** The tick by which the last death has read. */
+    private volatile int readAt;
+    /** Counts the games the EDT put in play, so that what an earlier one ended with reaches no later one. */
+    private volatile int game;
 
     /**
      * @param devChanges runs the dev panel's queued changes, once a frame
      * @param tickDump   the board after the tick of that time, as text for the debug log
      * @param eventDispatch runs a task on the EDT, later
-     * @param standstillSeconds how long the game stands still for a boss's turn
+     * @param lengths how long a boss's turn and the last death take to show
      */
     LoopDriver(GameEngine engine, Runnable devChanges, FrameSource<F> frames, IntFunction<String> tickDump,
-            Executor eventDispatch, Reactions reactions, ToDoubleFunction<PhaseTurn.Occasion> standstillSeconds) {
+            Executor eventDispatch, Reactions reactions, ShowLengths<F> lengths) {
         this.engine = engine;
         this.devChanges = devChanges;
         this.frames = frames;
         this.tickDump = tickDump;
         this.eventDispatch = eventDispatch;
         this.reactions = reactions;
+        this.lengths = lengths;
         this.applyRequests = engine::applyRequests;
         this.showFrame = this::showFrame;
-        this.standstill = new Standstill(engine.getGameWorld().phaseTurn(), standstillSeconds);
+        this.standstill = new Standstill(engine.getGameWorld().phaseTurn(), lengths.standstillSeconds());
         this.loop = new GameLoop(this::tick, this::render);
     }
 
@@ -69,11 +81,19 @@ final class LoopDriver<F> {
     }
 
     /**
-     * What the EDT does about a change a pulse made: a new wave, any other change to the round, the level's end
-     * (once, after the transition), and a frame published.
+     * What the EDT does about a change a pulse made: a new wave, any other change to the round, the level's end, and a
+     * frame published.
      */
-    record Reactions(Runnable waveChanged, Runnable roundChanged, Consumer<LevelOutcome> levelEnded,
-            Runnable framePublished) {
+    record Reactions(Runnable waveChanged, Runnable roundChanged, EndReactions ended, Runnable framePublished) {
+    }
+
+    /**
+     * What the EDT does about the level's end, each once.
+     *
+     * @param decided    the level was won or lost; no tick runs until this has returned
+     * @param resultsDue the results may be shown
+     */
+    record EndReactions(Consumer<LevelOutcome> decided, Runnable resultsDue) {
     }
 
     GameLoop loop() {
@@ -90,22 +110,43 @@ final class LoopDriver<F> {
         return Optional.ofNullable(this.latestFrame);
     }
 
-    /** Forgets the time and the frame of the level before. EDT, while the loop is stopped. */
+    /** Forgets the time, the frame and the end of the level before. EDT, while the loop is stopped. */
     void reset() {
         this.latestFrame = null;
         this.gameTime = 0;
-        this.untold = Optional.empty();
+        this.forgetEnd();
+    }
+
+    /**
+     * Another game is in play: the end of the one before holds it no more, and what of that end is still on its way to
+     * the EDT does nothing. EDT, while the loop is stopped.
+     */
+    void forgetEnd() {
+        this.game++;
+        this.endUntaken = false;
+        this.resultsOwed = false;
+    }
+
+    /**
+     * Has the results come with the next render pulse, ending a boss's standstill and the wait together. EDT.
+     *
+     * @return whether the results were still to come; if not, nothing is skipped
+     */
+    boolean skipToResults() {
+        if (!this.resultsOwed) {
+            return false;
+        }
+        this.resultsAsked = true;
+        this.engine.getGameWorld().phaseTurn().skip();
+        return true;
     }
 
     private void tick() {
-        if (this.engine.outcome().isOver()) {
-            return;
-        }
         int time = ++this.gameTime;
         RoundState before = this.engine.round();
         this.engine.doTick(time);
-        this.loop.setHeld(this.standstill.isOn());
         this.reportRoundChange(before);
+        this.holdOrRelease();
         // Alpha 0: a tick-boundary dump wants the tick's result, not an interpolation.
         if (LOG.isDebugEnabled()) {
             LOG.debug("Board state after tick {}:\n{}", time, this.tickDump.apply(time));
@@ -116,26 +157,30 @@ final class LoopDriver<F> {
      * The render pulse, on the {@code game-loop} thread: builds an immutable frame, publishes it and asks the EDT to
      * paint it, so the EDT never reads live simulation state. Stamps the towers sold since on the wall clock first,
      * so a tower sold while paused sinks at once.
-     * <p>
-     * Keeps running after the game ends, so the final board can still be inspected.
      */
     private void render() {
         double animationSeconds = this.loop.animationSeconds();
         this.standstill.advance(animationSeconds);
-        this.loop.setHeld(this.standstill.isOn());
         this.devChanges.run();
         RoundState before = this.engine.round();
         this.applyRequests.run();
         this.reportRoundChange(before);
-        this.reportEnd();
+        // After the requests, since one of them may have decided the level.
+        this.holdOrRelease();
         int time = this.gameTime;
         this.engine.getGameWorld().towers().noteDepartures(animationSeconds);
         this.latestFrame = this.frames.build(time, this.loop.tickInterpolationAlpha(), animationSeconds,
                 this.engine.inspectSelectedEnemy());
+        this.reportResults();
         // At most one waits: an EDT slower than the pulse would fall ever further behind, and its input with it.
         if (this.frameWaiting.compareAndSet(false, true)) {
             this.eventDispatch.execute(this.showFrame);
         }
+    }
+
+    /** No tick runs while a boss holds the game still, nor before the EDT has taken the level's end. */
+    private void holdOrRelease() {
+        this.loop.setHeld(this.standstill.isOn() || this.endUntaken);
     }
 
     /** On the EDT. Cleared first, so a frame published while this one shows is shown after it. */
@@ -154,15 +199,46 @@ final class LoopDriver<F> {
         }
         LevelOutcome outcome = after.outcome();
         if (outcome.isOver() && !before.outcome().isOver()) {
-            this.untold = Optional.of(outcome);
+            this.reportDecided(outcome);
         }
     }
 
-    /** Has the EDT show how the level ended, once a boss whose fall ended it has fallen. */
-    private void reportEnd() {
-        if (this.untold.isPresent() && !this.standstill.isOn()) {
-            this.untold.filter(this.engine.outcome()::equals).ifPresent(outcome -> this.eventDispatch.execute(() -> this.reactions.levelEnded().accept(outcome)));
-            this.untold = Optional.empty();
+    /** Has the EDT take the end, and notes when the last death has read: with the standstill it makes, if it makes one. */
+    private void reportDecided(LevelOutcome outcome) {
+        boolean waits = outcome == LevelOutcome.WON && !this.standstill.isOn();
+        this.readAt = this.gameTime + (waits ? this.lengths.endingTicks().applyAsInt(this.gameTime) : 0);
+        this.resultsAsked = false;
+        this.endUntaken = true;
+        this.resultsOwed = true;
+        this.tellOfThisGame(() -> {
+            try {
+                this.reactions.ended().decided().accept(outcome);
+            } finally {
+                this.endUntaken = false;
+            }
+        });
+    }
+
+    /** Has the EDT show the results, once they are due. The frame just built is the one whose light counts. */
+    private void reportResults() {
+        if (this.resultsOwed && !this.standstill.isOn() && this.isEndRead()) {
+            this.resultsOwed = false;
+            this.tellOfThisGame(this.reactions.ended().resultsDue());
         }
+    }
+
+    private boolean isEndRead() {
+        return this.resultsAsked || this.engine.outcome() == LevelOutcome.LOST
+                || this.gameTime >= this.readAt && this.lengths.lightAtRest().test(this.latestFrame);
+    }
+
+    /** Runs {@code reaction} on the EDT, unless another game is in play by then. */
+    private void tellOfThisGame(Runnable reaction) {
+        int told = this.game;
+        this.eventDispatch.execute(() -> {
+            if (this.game == told) {
+                reaction.run();
+            }
+        });
     }
 }

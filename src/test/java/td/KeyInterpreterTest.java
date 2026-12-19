@@ -1,6 +1,8 @@
 package td;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import td.key.Key;
 import td.key.Modifiers;
 import td.key.Phase;
@@ -9,6 +11,7 @@ import td.tower.TowerFactory;
 import td.util.TickSpeed;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -20,8 +23,11 @@ class KeyInterpreterTest {
     private static final Modifiers BARE = new Modifiers(false, false, false);
     private static final KeyContext PLAYING = new KeyContext(false, KeyContext.Level.PLAYING, false, false);
     private static final KeyContext PLACING = new KeyContext(false, KeyContext.Level.PLAYING, false, true);
-    private static final KeyContext OVER_WHILE_PLACING = new KeyContext(false, KeyContext.Level.OVER, false, true);
     private static final KeyContext ASKING_WHILE_PLACING = new KeyContext(false, KeyContext.Level.PLAYING, true, true);
+
+    private static KeyContext at(KeyContext.Level level) {
+        return new KeyContext(false, level, false, false);
+    }
 
     private static Map<Key, KeyCommand> everyKeyPressedIn(KeyContext context) {
         return Arrays.stream(Key.values())
@@ -36,29 +42,41 @@ class KeyInterpreterTest {
     }
 
     @Test
-    void onceTheLevelIsOverOnlyTheMenuRestartEscapeNumbersAndReadoutsKeysStillWork() {
-        Map<Key, KeyCommand> pressed = everyKeyPressedIn(OVER_WHILE_PLACING);
+    void aWonLevelTakesNoSpeedAndPauseBringsItsResultsWhileTheyAreStillToCome() {
+        Map<Key, KeyCommand> ending = everyKeyPressedIn(at(KeyContext.Level.ENDING));
+        Map<Key, KeyCommand> won = everyKeyPressedIn(at(KeyContext.Level.WON));
 
-        assertThat(pressed).containsEntry(Key.MENU, KeyCommand.Act.RETURN_TO_MENU)
-                .containsEntry(Key.NUMBERS, KeyCommand.Act.CYCLE_DAMAGE_NUMBERS)
-                .containsEntry(Key.RESTART, KeyCommand.Act.RESTART_WAVE)
-                .containsEntry(Key.CANCEL, KeyCommand.Act.CANCEL_PLACING)
-                .containsEntry(Key.BOARD_READOUTS, KeyCommand.Act.CYCLE_READOUTS)
-                .containsEntry(Key.PAUSE, KeyCommand.Act.PASS)
+        assertThat(ending).containsEntry(Key.PAUSE, KeyCommand.Act.SKIP_ENDING);
+        assertThat(won).containsEntry(Key.PAUSE, KeyCommand.Act.PASS);
+        assertThat(List.of(ending, won)).allSatisfy(pressed -> assertThat(pressed)
                 .containsEntry(Key.PLAY, KeyCommand.Act.PASS)
                 .containsEntry(Key.FAST, KeyCommand.Act.PASS)
-                .containsEntry(Key.SUPER_FAST, KeyCommand.Act.PASS)
-                .containsEntry(Key.SELL, KeyCommand.Act.PASS)
-                .containsEntry(Key.CONFIRM, KeyCommand.Act.PASS);
+                .containsEntry(Key.SUPER_FAST, KeyCommand.Act.PASS));
     }
 
     @Test
-    void onceTheLevelIsOverNoTypedKeyBuysOrPlacesAnything() {
-        KeyContext over = new KeyContext(false, KeyContext.Level.OVER, false, false);
+    void aLostLevelIsPausedAndPlayedOnAsInPlay() {
+        Map<Key, KeyCommand> lost = everyKeyPressedIn(at(KeyContext.Level.LOST));
 
-        KeyCommand digit = KeyInterpreter.typed('1', BARE, over);
-        KeyCommand towerKey = KeyInterpreter.typed(TowerFactory.Type.values()[0].placementKey, BARE, over);
+        assertThat(lost).containsEntry(Key.PAUSE, KeyCommand.Act.PAUSE)
+                .containsEntry(Key.PLAY, new KeyCommand.Play(TickSpeed.NORMAL))
+                .containsEntry(Key.FAST, new KeyCommand.Play(TickSpeed.FAST))
+                .containsEntry(Key.SUPER_FAST, new KeyCommand.Play(TickSpeed.SUPER_FAST));
+    }
 
+    @ParameterizedTest
+    @EnumSource(names = {"ENDING", "WON", "LOST"})
+    void onceTheLevelIsOverTheMenuTheRetryAndTheViewKeysWorkAndNothingIsBoughtSoldOrPlaced(KeyContext.Level over) {
+        Map<Key, KeyCommand> pressed = everyKeyPressedIn(at(over));
+        KeyCommand digit = KeyInterpreter.typed('1', BARE, at(over));
+        KeyCommand towerKey = KeyInterpreter.typed(TowerFactory.Type.values()[0].placementKey, BARE, at(over));
+
+        assertThat(pressed).containsEntry(Key.MENU, KeyCommand.Act.RETURN_TO_MENU)
+                .containsEntry(Key.RESTART, KeyCommand.Act.RESTART_WAVE)
+                .containsEntry(Key.NUMBERS, KeyCommand.Act.CYCLE_DAMAGE_NUMBERS)
+                .containsEntry(Key.BOARD_READOUTS, KeyCommand.Act.CYCLE_READOUTS)
+                .containsEntry(Key.SELL, KeyCommand.Act.PASS)
+                .containsEntry(Key.CANCEL, KeyCommand.Act.PASS);
         assertThat(digit).isEqualTo(KeyCommand.Act.PASS);
         assertThat(towerKey).isEqualTo(KeyCommand.Act.PASS);
     }

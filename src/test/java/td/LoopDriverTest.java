@@ -6,6 +6,7 @@ import td.damage.Damage;
 import td.economy.EconomyDelta;
 import td.economy.EconomyLedger;
 import td.enemy.DefinedEnemyMob;
+import td.enemy.EnemyMob;
 import td.enemy.Phases;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeGameHost;
@@ -18,6 +19,7 @@ import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.TowerRoster;
 import td.util.TickSpeed;
+import td.wave.RoundDefinition;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -25,15 +27,19 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** The loop is driven with made-up time through {@code advance}, as {@code GameLoopTest} drives it. */
 class LoopDriverTest {
 
     private static final long HALF_A_SECOND = 500_000_000L;
+    private static final ShowLengths<Integer> LENGTHS = new ShowLengths<>(_ -> 1, _ -> 0, _ -> true);
+    private static final LoopDriver.EndReactions UNTOLD = new LoopDriver.EndReactions(_ -> noOp(), LoopDriverTest::noOp);
 
     private static void noOp() {
     }
@@ -47,8 +53,8 @@ class LoopDriverTest {
         roster.add(sold);
         LoopDriver<List<Departure>> driver = new LoopDriver<>(engine, LoopDriverTest::noOp,
                 (_, _, _, _) -> roster.departed(), _ -> "", Runnable::run,
-                new LoopDriver.Reactions(LoopDriverTest::noOp, LoopDriverTest::noOp, _ -> noOp(),
-                        LoopDriverTest::noOp), _ -> 1);
+                new LoopDriver.Reactions(LoopDriverTest::noOp, LoopDriverTest::noOp, UNTOLD,
+                        LoopDriverTest::noOp), new ShowLengths<>(_ -> 1, _ -> 0, _ -> true));
         driver.loop().setSpeed(TickSpeed.PAUSED);
         driver.loop().advance(HALF_A_SECOND);
         roster.sell(sold);
@@ -69,8 +75,8 @@ class LoopDriverTest {
         Deque<Runnable> waiting = new ArrayDeque<>();
         AtomicInteger shown = new AtomicInteger();
         LoopDriver<Integer> driver = new LoopDriver<>(engine, LoopDriverTest::noOp, (_, _, _, _) -> 0, _ -> "",
-                waiting::add, new LoopDriver.Reactions(LoopDriverTest::noOp, LoopDriverTest::noOp, _ -> noOp(),
-                        shown::incrementAndGet), _ -> 1);
+                waiting::add, new LoopDriver.Reactions(LoopDriverTest::noOp, LoopDriverTest::noOp, UNTOLD,
+                        shown::incrementAndGet), LENGTHS);
         driver.loop().setSpeed(TickSpeed.PAUSED);
 
         driver.loop().advance(HALF_A_SECOND);
@@ -88,7 +94,7 @@ class LoopDriverTest {
     void aBossStandstillHoldsTheTicksUntilItsTimeIsOverAndThenTheyRunAgain() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
-        LoopDriver<Integer> driver = standingStillForASecond(engine, _ -> noOp());
+        LoopDriver<Integer> driver = standingStillForASecond(engine);
         DefinedEnemyMob boss = bossWithALastPhase(engine);
         driver.loop().advance(HALF_A_SECOND);
         boss.doDamage(Damage.physical(boss.getHealth() / 2));
@@ -106,32 +112,193 @@ class LoopDriverTest {
     }
 
     @Test
-    void aLevelThatEndsInABossStandstillIsReportedOnceItIsOverAndOnlyOnce() {
+    void aLevelThatEndsInABossStandstillIsToldDecidedAtOnceAndItsResultsOnceThatIsOverEachOnlyOnce() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
-        List<LevelOutcome> reported = new ArrayList<>();
-        LoopDriver<Integer> driver = standingStillForASecond(engine, reported::add);
+        List<String> told = new ArrayList<>();
+        LoopDriver<Integer> driver = endingTo(engine, Runnable::run, told,
+                new ShowLengths<>(_ -> 1, _ -> 100, _ -> false));
         DefinedEnemyMob boss = bossWithALastPhase(engine);
         driver.loop().advance(HALF_A_SECOND);
         boss.doDamage(Damage.physical(boss.getHealth() / 2));
-        EconomyLedger economy = engine.getGameWorld().economy();
-        economy.apply(EconomyDelta.lives(-economy.state().lives()));
+        loseEveryLife(engine);
 
         driver.loop().advance(HALF_A_SECOND);
         driver.loop().advance(HALF_A_SECOND);
-        List<LevelOutcome> meanwhile = List.copyOf(reported);
+        List<String> meanwhile = List.copyOf(told);
         driver.loop().advance(HALF_A_SECOND);
         driver.loop().advance(HALF_A_SECOND);
 
-        assertThat(engine.outcome()).isEqualTo(LevelOutcome.LOST);
-        assertThat(meanwhile).isEmpty();
-        assertThat(reported).containsExactly(LevelOutcome.LOST);
+        assertThat(meanwhile).containsExactly("LOST");
+        assertThat(told).containsExactly("LOST", "results");
     }
 
-    private static LoopDriver<Integer> standingStillForASecond(GameEngine engine, Consumer<LevelOutcome> levelEnded) {
-        return new LoopDriver<>(engine, LoopDriverTest::noOp, (_, _, _, _) -> 0, _ -> "", Runnable::run,
-                new LoopDriver.Reactions(LoopDriverTest::noOp, LoopDriverTest::noOp, levelEnded, LoopDriverTest::noOp),
-                _ -> 1);
+    @Test
+    void noTickFollowsTheDecidingOneUntilTheEdtHasTakenTheEndAndThenTheyRunOn() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
+        Deque<Runnable> waiting = new ArrayDeque<>();
+        LoopDriver<Integer> driver = endingTo(engine, waiting::add, new ArrayList<>(), LENGTHS);
+        driver.loop().setSpeed(TickSpeed.SUPER_FAST);
+        loseEveryLife(engine);
+
+        advanceWithAStepAsked(driver);
+        advanceWithAStepAsked(driver);
+        int untaken = driver.time();
+        runAll(waiting);
+        driver.loop().advance(HALF_A_SECOND);
+        driver.loop().advance(HALF_A_SECOND);
+
+        assertThat(untaken).isEqualTo(1);
+        assertThat(driver.time()).isEqualTo(2);
+    }
+
+    @Test
+    void noTickFollowsAnEndDecidedBetweenTicksUntilTheEdtHasTakenIt() {
+        GameEngine engine = engineInItsLastWave();
+        Deque<Runnable> waiting = new ArrayDeque<>();
+        LoopDriver<Integer> driver = endingTo(engine, waiting::add, new ArrayList<>(), LENGTHS);
+        driver.loop().setSpeed(TickSpeed.PAUSED);
+        engine.requestSkipWave();
+        driver.loop().advance(HALF_A_SECOND);
+        driver.loop().setSpeed(TickSpeed.SUPER_FAST);
+
+        advanceWithAStepAsked(driver);
+
+        assertThat(engine.outcome()).isEqualTo(LevelOutcome.WON);
+        assertThat(driver.time()).isZero();
+    }
+
+    @Test
+    void anEndTheEdtFailsToShowStillLetsTheTicksRunOn() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
+        Deque<Runnable> waiting = new ArrayDeque<>();
+        IllegalStateException failure = new IllegalStateException("failed on purpose");
+        LoopDriver<Integer> driver = driver(engine, waiting::add, new LoopDriver.EndReactions(_ -> {
+            throw failure;
+        }, LoopDriverTest::noOp), LENGTHS);
+        loseEveryLife(engine);
+        driver.loop().advance(HALF_A_SECOND);
+
+        assertThatThrownBy(() -> runAll(waiting)).isSameAs(failure);
+        driver.loop().advance(HALF_A_SECOND);
+        driver.loop().advance(HALF_A_SECOND);
+
+        assertThat(driver.time()).isEqualTo(2);
+    }
+
+    @Test
+    void anEndStillOnItsWayToTheEdtReachesNoGamePutInPlaySinceAndHoldsNoneOfItsTicks() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
+        Deque<Runnable> waiting = new ArrayDeque<>();
+        List<String> told = new ArrayList<>();
+        LoopDriver<Integer> driver = endingTo(engine, waiting::add, told, LENGTHS);
+        loseEveryLife(engine);
+        driver.loop().advance(HALF_A_SECOND);
+        int decidedAt = driver.time();
+
+        engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
+        driver.forgetEnd();
+        runAll(waiting);
+        driver.loop().advance(HALF_A_SECOND);
+        driver.loop().advance(HALF_A_SECOND);
+        runAll(waiting);
+
+        assertThat(told).isEmpty();
+        assertThat(driver.time()).isEqualTo(decidedAt + 1);
+    }
+
+    @Test
+    void aWonLevelsResultsWaitUntilItsLastDeathHasReadAndThenForTheLight() {
+        GameEngine engine = engineInItsLastWave();
+        AtomicBoolean lightAtRest = new AtomicBoolean(true);
+        List<String> told = new ArrayList<>();
+        LoopDriver<Integer> driver = endingTo(engine, Runnable::run, told,
+                new ShowLengths<>(_ -> 1, _ -> 2, _ -> lightAtRest.get()));
+        engine.getGameWorld().enemies().clear();
+        driver.loop().advance(HALF_A_SECOND);
+
+        driver.loop().advance(HALF_A_SECOND);
+        List<String> beforeItHasRead = List.copyOf(told);
+        lightAtRest.set(false);
+        driver.loop().advance(HALF_A_SECOND);
+        List<String> beforeTheLightRests = List.copyOf(told);
+        lightAtRest.set(true);
+        driver.loop().advance(HALF_A_SECOND);
+
+        assertThat(beforeItHasRead).containsExactly("WON");
+        assertThat(beforeTheLightRests).containsExactly("WON");
+        assertThat(told).containsExactly("WON", "results");
+    }
+
+    @Test
+    void askingForTheResultsEndsTheStandstillAndTheWaitTogether() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("fighter")), 100)
+                .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("fighter")
+                        .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm())
+                                .pausingAtEnd()))));
+        engine.nextWave();
+        List<String> told = new ArrayList<>();
+        LoopDriver<Integer> driver = endingTo(engine, Runnable::run, told, new ShowLengths<>(_ -> 100, _ -> 100, _ -> false));
+        driver.loop().advance(HALF_A_SECOND);
+        EnemyMob boss = engine.getGameWorld().enemies().getEnemies()[0];
+        boss.doDamage(Damage.physical(2 * boss.getHealth()));
+        driver.loop().advance(HALF_A_SECOND);
+        boolean stoodStill = engine.getGameWorld().phaseTurn().isOn();
+
+        boolean skipped = driver.skipToResults();
+        driver.loop().advance(HALF_A_SECOND);
+
+        assertThat(stoodStill).isTrue();
+        assertThat(skipped).isTrue();
+        assertThat(engine.getGameWorld().phaseTurn().isOn()).isFalse();
+        assertThat(told).containsExactly("WON", "results");
+        assertThat(driver.skipToResults()).isFalse();
+    }
+
+    private static GameEngine engineInItsLastWave() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("plain")), 100)
+                .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("plain"))));
+        engine.nextWave();
+        return engine;
+    }
+
+    private static void loseEveryLife(GameEngine engine) {
+        EconomyLedger economy = engine.getGameWorld().economy();
+        economy.apply(EconomyDelta.lives(-economy.state().lives()));
+    }
+
+    private static void advanceWithAStepAsked(LoopDriver<?> driver) {
+        driver.loop().requestStep();
+        driver.loop().advance(HALF_A_SECOND);
+    }
+
+    /** The EDT's turn: runs all that waits for it. */
+    private static void runAll(Deque<Runnable> waiting) {
+        while (!waiting.isEmpty()) {
+            waiting.remove().run();
+        }
+    }
+
+    private static LoopDriver<Integer> standingStillForASecond(GameEngine engine) {
+        return driver(engine, Runnable::run, UNTOLD, LENGTHS);
+    }
+
+    /** A driver whose level's end is written down in {@code told}: the outcome, then the results. */
+    private static LoopDriver<Integer> endingTo(GameEngine engine, Executor eventDispatch, List<String> told,
+            ShowLengths<Integer> lengths) {
+        return driver(engine, eventDispatch, new LoopDriver.EndReactions(outcome -> told.add(outcome.name()),
+                () -> told.add("results")), lengths);
+    }
+
+    private static LoopDriver<Integer> driver(GameEngine engine, Executor eventDispatch, LoopDriver.EndReactions ended,
+            ShowLengths<Integer> lengths) {
+        return new LoopDriver<>(engine, LoopDriverTest::noOp, (_, _, _, _) -> 0, _ -> "", eventDispatch,
+                new LoopDriver.Reactions(LoopDriverTest::noOp, LoopDriverTest::noOp, ended, LoopDriverTest::noOp), lengths);
     }
 
     private static DefinedEnemyMob bossWithALastPhase(GameEngine engine) {

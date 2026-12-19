@@ -15,10 +15,12 @@ class TransportControlTest {
     private final List<TickSpeed> paced = new ArrayList<>();
     private final AtomicBoolean waveReady = new AtomicBoolean();
     private final AtomicBoolean standingStill = new AtomicBoolean();
+    private final AtomicBoolean resultsToCome = new AtomicBoolean();
     private final AtomicInteger wavesSent = new AtomicInteger();
     private final AtomicInteger steps = new AtomicInteger();
     private final TransportControl transport = new TransportControl(this.paced::add, this.steps::incrementAndGet,
-            this.waveReady::get, this.wavesSent::incrementAndGet, this.standingStill::get);
+            this.waveReady::get, this.wavesSent::incrementAndGet, this.standingStill::get,
+            this.resultsToCome::get);
 
     @Test
     void pausingDuringAWavePausesAndSendsNothing() {
@@ -79,6 +81,32 @@ class TransportControlTest {
 
         this.transport.resumeAt(TickSpeed.PAUSED);
 
+        assertThat(this.transport.speed()).isEqualTo(TickSpeed.FAST);
+    }
+
+    @Test
+    void theEndingOfAWonLevelRunsAtNormalSpeedAndPlayResumesAtItsOwn() {
+        this.transport.setSpeed(TickSpeed.SUPER_FAST);
+
+        this.transport.runEnding();
+
+        assertThat(this.paced).last().isEqualTo(TickSpeed.NORMAL);
+        assertThat(this.transport.speed()).isEqualTo(TickSpeed.NORMAL);
+        assertThat(this.transport.playSpeed()).isEqualTo(TickSpeed.SUPER_FAST);
+    }
+
+    @Test
+    void pausingInALostGameThatPausedItselfSkipsToItsResultsAndPlaysOnOnlyOnceTheyHaveCome() {
+        this.transport.setSpeed(TickSpeed.FAST);
+        this.transport.setSpeed(TickSpeed.PAUSED);
+        this.resultsToCome.set(true);
+
+        this.transport.pausePressed();
+        TickSpeed whileToCome = this.transport.speed();
+        this.resultsToCome.set(false);
+        this.transport.pausePressed();
+
+        assertThat(whileToCome).isEqualTo(TickSpeed.PAUSED);
         assertThat(this.transport.speed()).isEqualTo(TickSpeed.FAST);
     }
 

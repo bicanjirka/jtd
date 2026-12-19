@@ -12,6 +12,7 @@ import td.save.GameSave;
 import td.ui.board.BoardRenderer;
 import td.ui.board.Java2DFrameRenderer;
 import td.ui.board.PaintClock;
+import td.ui.enemy.EndingLengths;
 import td.ui.enemy.TurnLengths;
 import td.ui.hud.GameBoard;
 import td.ui.hud.GameScreen;
@@ -33,6 +34,7 @@ import javax.swing.SwingUtilities;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.io.Serial;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Consumer;
@@ -100,11 +102,15 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 this.engine::getCurrentWaveIndex);
         this.driver = new LoopDriver<>(this.engine, this.devControls::runPending, this.boardRenderer::buildFrame,
                 time -> asciiBoard.render(dumped.buildFrame(time, 0.0, 0.0)), SwingUtilities::invokeLater,
-                new LoopDriver.Reactions(this::showNewWave, this::showRoundChange, this::showOutcome,
-                        this::repaintPublishedFrame), TurnLengths::seconds);
+                new LoopDriver.Reactions(this::showNewWave, this::showRoundChange,
+                        new LoopDriver.EndReactions(this::showDecided, this::showResults), this::repaintPublishedFrame),
+                new ShowLengths<>(TurnLengths::seconds,
+                        time -> EndingLengths.readTicks(List.of(this.gameWorld.enemies().getEnemies()), time),
+                        frame -> frame.dark().isSettled()));
         this.lifecycle = new LevelLifecycle(this.driver.loop(), SwingUtilities::invokeLater);
         this.transport = new TransportControl(this::showPace, this.driver.loop()::requestStep,
-                this.engine::isWaveReady, this.engine::requestNextWave, this.gameWorld.phaseTurn()::skip);
+                this.engine::isWaveReady, this.engine::requestNextWave, this.gameWorld.phaseTurn()::skip,
+                this.driver::skipToResults);
         this.gameWorld.economy().addEconomyListener(this);
         this.gameWorld.playtestHooks().add(this.devControls::doTick);
         this.gameBoard = new GameBoard(this.gameWorld);
@@ -125,7 +131,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 new KeyCommandRunner.DevKeys(this::toggleDevPanel, this.screen.dev()::revealChips),
                 new KeyCommandRunner.ShopKeys(this.screen.console()::buySingles,
                         type -> this.screen.shop().doPlace(type.ordinal()), this::cancelPlacing,
-                        this.screen.console().getTowerInfo()::sellSelected));
+                        this.screen.console().getTowerInfo()::sellSelected),
+                new KeyCommandRunner.EndKeys(this.screen.overlays()::areShown, this.driver::skipToResults));
         this.screen.console().setGameWorld(this.gameWorld);
         this.screen.header().onPause(this.transport::pausePressed);
         this.screen.header().onPlay(() -> this.transport.playAt(TickSpeed.NORMAL));
@@ -276,10 +283,18 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.setLocationRelativeTo(null);
     }
 
-    /** Asks whether to put the last wave sent back as it was sent, if one was sent and nothing else is asking. */
+    /**
+     * Puts the last wave sent back as it was sent, if one was. Asks first while the level is still in progress, unless
+     * something else is asking.
+     */
     private void requestRestartWave() {
+        if (!this.lifecycle.isLevelLoaded()) {
+            return;
+        }
         OptionalInt sent = this.lastWaveSent();
-        if (this.lifecycle.isLevelLoaded() && !this.questions.isOpen()) {
+        if (this.engine.outcome().isOver()) {
+            sent.ifPresent(_ -> this.restartWave(this.transport.playSpeed()));
+        } else if (!this.questions.isOpen()) {
             sent.ifPresent(wave -> this.questions.askToRestartWave(wave, this::restartWave));
         }
     }
@@ -309,6 +324,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private void clearBoardUi() {
         this.screen.tooltips().closeAll();
         if (!this.engine.outcome().isOver()) {
+            this.driver.forgetEnd();
             this.screen.overlays().reset();
             this.screen.console().setLevelEnded(false);
         }
@@ -332,8 +348,18 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     }
 
     private void restoreGame(GameSave save) {
-        this.rebuildThen(() -> this.engine.restore(save),
+        this.rebuildThen(() -> this.restoreInPlay(save),
                 problem -> this.screen.dev().showMessage(problem.orElse("Loaded: wave " + save.nextWave() + " is next")));
+    }
+
+    /** Restores {@code save}; a game that is over plays on at the player's speed, not at the one its end set. */
+    private Optional<String> restoreInPlay(GameSave save) {
+        boolean wasOver = this.engine.outcome().isOver();
+        Optional<String> problem = this.engine.restore(save);
+        if (wasOver && !this.engine.outcome().isOver()) {
+            this.transport.setSpeed(this.transport.playSpeed());
+        }
+        return problem;
     }
 
     /** Opens or closes the dev panel. The cell grid shows only while the panel is open. */
@@ -373,11 +399,27 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         SwingUtilities.invokeLater(this.screen.header()::cashRefused);
     }
 
-    /** Callers pass an outcome only on the transition, so each overlay shows once. */
-    private void showOutcome(LevelOutcome outcome) {
-        this.syncTransportButtons();
+    /**
+     * The level was won or lost. The end sets the speed last, over the one a closing question puts back: a lost game
+     * pauses itself, a won one plays its ending.
+     */
+    private void showDecided(LevelOutcome outcome) {
+        this.questions.cancel();
+        if (outcome == LevelOutcome.LOST) {
+            this.transport.setSpeed(TickSpeed.PAUSED);
+        } else {
+            this.transport.runEnding();
+        }
+        if (this.engine.isPlacingTower()) {
+            this.engine.cancelPlacing();
+            this.cancelPlacing();
+        }
         this.setWavePreview();
-        this.screen.showLevelEnded(outcome, this.lastWaveSent());
+        this.screen.console().setLevelEnded(true);
+    }
+
+    private void showResults() {
+        this.screen.showResults(this.engine.outcome(), this.lastWaveSent());
     }
 
     /** The wave a restart puts back: the last one sent, if the checkpoint still holds it. */
@@ -405,10 +447,10 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.dev().showTicksPerSecond(speed.ticksPerSecond());
     }
 
-    /** The speed buttons show the speed, and go dim once the level is won or lost. */
+    /** The speed buttons show the speed, and go dim once the level is won. */
     private void syncTransportButtons() {
         this.screen.header().showSpeed(this.transport.speed());
-        this.screen.header().setSpeedEnabled(!this.lifecycle.isLevelLoaded() || !this.engine.outcome().isOver());
+        this.screen.header().setSpeedEnabled(!this.lifecycle.isLevelLoaded() || this.engine.outcome() != LevelOutcome.WON);
         this.screen.header().setRestartWave(this.lifecycle.isLevelLoaded() ? this.lastWaveSent() : OptionalInt.empty());
     }
 

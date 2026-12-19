@@ -43,9 +43,9 @@ final class KeyInterpreter {
     }
 
     /**
-     * One of the game's keys pressed in the window; the menu key, the restart key, Esc, the damage numbers' key and the
-     * readouts key still work once the level is over. None works behind an open question, which pauses the game for as
-     * long as it is open.
+     * One of the game's keys pressed in the window. Once the level is over nothing more is sold, and the keys of the
+     * game's speed work as its buttons do: on in a lost level, not in a won one, where Space brings the results. None
+     * works behind an open question, which pauses the game for as long as it is open.
      */
     static KeyCommand pressed(Key key, Modifiers modifiers, KeyContext context) {
         if (modifiers.alt() || modifiers.ctrl() || modifiers.meta() || context.level() == KeyContext.Level.NONE
@@ -59,8 +59,12 @@ final class KeyInterpreter {
             case CONFIRM -> KeyCommand.Act.PASS;
             case NUMBERS -> KeyCommand.Act.CYCLE_DAMAGE_NUMBERS;
             case BOARD_READOUTS -> KeyCommand.Act.CYCLE_READOUTS;
-            case PAUSE, PLAY, FAST, SUPER_FAST, SELL ->
-                    context.level() == KeyContext.Level.OVER ? KeyCommand.Act.PASS : playKey(key);
+            case SELL -> context.level() == KeyContext.Level.PLAYING ? KeyCommand.Act.SELL_SELECTED : KeyCommand.Act.PASS;
+            case PAUSE, PLAY, FAST, SUPER_FAST -> switch (context.level()) {
+                case PLAYING, LOST -> playKey(key);
+                case ENDING -> key == Key.PAUSE ? KeyCommand.Act.SKIP_ENDING : KeyCommand.Act.PASS;
+                case WON, NONE -> KeyCommand.Act.PASS;
+            };
         };
     }
 
@@ -70,8 +74,7 @@ final class KeyInterpreter {
             case PLAY -> new KeyCommand.Play(TickSpeed.NORMAL);
             case FAST -> new KeyCommand.Play(TickSpeed.FAST);
             case SUPER_FAST -> new KeyCommand.Play(TickSpeed.SUPER_FAST);
-            case SELL -> KeyCommand.Act.SELL_SELECTED;
-            case MENU, RESTART, CONFIRM, CANCEL, NUMBERS, BOARD_READOUTS -> KeyCommand.Act.PASS;
+            case SELL, MENU, RESTART, CONFIRM, CANCEL, NUMBERS, BOARD_READOUTS -> KeyCommand.Act.PASS;
         };
     }
 

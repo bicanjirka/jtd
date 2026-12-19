@@ -22,15 +22,17 @@ final class KeyCommandRunner {
     private final LevelKeys level;
     private final DevKeys dev;
     private final ShopKeys shop;
+    private final EndKeys end;
 
     KeyCommandRunner(GameEngine engine, LevelLifecycle lifecycle, TransportControl transport, LevelKeys level,
-            DevKeys dev, ShopKeys shop) {
+            DevKeys dev, ShopKeys shop, EndKeys end) {
         this.engine = engine;
         this.lifecycle = lifecycle;
         this.transport = transport;
         this.level = level;
         this.dev = dev;
         this.shop = shop;
+        this.end = end;
     }
 
     /**
@@ -52,6 +54,15 @@ final class KeyCommandRunner {
     record SwitchKeys(Runnable cycleDamageNumbers, Runnable cycleReadouts) {
     }
 
+    /**
+     * What a key asks of a level that is over.
+     *
+     * @param resultsShown  whether its results have come
+     * @param skipToResults has them come at once
+     */
+    record EndKeys(BooleanSupplier resultsShown, Runnable skipToResults) {
+    }
+
     /** What a key asks of the dev panel: opening or closing it, and showing its key chips or not. */
     record DevKeys(Runnable togglePanel, Consumer<Boolean> revealChips) {
     }
@@ -67,11 +78,18 @@ final class KeyCommandRunner {
 
     /** Where play stands, for what a key means. */
     KeyContext context(boolean levelSelectShowing, boolean questionOpen) {
-        KeyContext.Level now = KeyContext.Level.NONE;
-        if (this.lifecycle.isLevelLoaded()) {
-            now = this.engine.outcome().isOver() ? KeyContext.Level.OVER : KeyContext.Level.PLAYING;
+        return new KeyContext(levelSelectShowing, this.level(), questionOpen, this.engine.isPlacingTower());
+    }
+
+    private KeyContext.Level level() {
+        if (!this.lifecycle.isLevelLoaded()) {
+            return KeyContext.Level.NONE;
         }
-        return new KeyContext(levelSelectShowing, now, questionOpen, this.engine.isPlacingTower());
+        return switch (this.engine.outcome()) {
+            case PLAYING -> KeyContext.Level.PLAYING;
+            case WON -> this.end.resultsShown().getAsBoolean() ? KeyContext.Level.WON : KeyContext.Level.ENDING;
+            case LOST -> KeyContext.Level.LOST;
+        };
     }
 
     /**
@@ -116,6 +134,7 @@ final class KeyCommandRunner {
                 this.shop.placingCancelled().run();
             }
             case PAUSE -> this.transport.pausePressed();
+            case SKIP_ENDING -> this.end.skipToResults().run();
             case SELL_SELECTED -> this.shop.sellSelected().run();
             case TOGGLE_DEV_PANEL -> this.dev.togglePanel().run();
             case SHOW_DEV_CHIPS -> this.dev.revealChips().accept(true);

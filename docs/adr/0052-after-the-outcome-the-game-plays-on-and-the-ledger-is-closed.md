@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-19
+- Amends: [0045](0045-a-bosss-turn-holds-the-loop.md) (when the end of a level is told)
 
 ## Context
 The tick that decided a level used to be its last, so a boss's fall, shots in the air and enemies on the lane froze under
@@ -20,6 +21,11 @@ the result, and that must hold for mechanics not written yet. `td.economy` may i
   which was named `standFrozen` until now.
 - **Figures shown for the finished level are read on the deciding tick**, before the ledger closes; a statistic that
   only such a reading uses is not stopped itself.
+- **The end is told in two steps.** `LoopDriver` tells the EDT at once that the level is decided, and holds the loop until
+  the EDT, the one writer of the speed, has set what the rest runs at. That the results are due it tells later: once no
+  boss holds the game still (0045), and in a won level once the last death has read and the light is at rest.
+- **What is told of an end is for that game only.** The loop is stopped for a rebuild (0022), and what is still on its way
+  to the EDT by then does nothing.
 
 ## Consequences
 - One fact with one owner: a new source of money, score or lives is covered by going through the ledger.
@@ -33,4 +39,6 @@ the result, and that must hold for mechanics not written yet. `td.economy` may i
 - *A new type for the fact in `td.world`*: the ledger cannot import it, so the fact would be held twice.
 - *Stopping the sources*, such as the roster's word that an enemy ended: a new source would slip past.
 - *Skipping the towers' loop*: a Sniper's bullet and a Burst's cloud land on the tower's own turn.
+- *The loop setting the speed itself*: two writers, and the speed the player sees would lag.
+- *Pausing a lost game without holding the loop*: at high speed several ticks run before the EDT has paused it.
 - *Freezing every tower through `TowerFreezes`*: it shows ice, and it is the enemies' state.

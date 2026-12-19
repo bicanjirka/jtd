@@ -53,6 +53,11 @@ public final class LevelQuestions {
         return this.openQuestion.filter(ConfirmPopup::isOpen).isPresent();
     }
 
+    /** Closes the open question, if there is one, as its Cancel would: what it asked about is settled. */
+    public void cancel() {
+        this.openQuestion.ifPresent(ConfirmPopup::cancel);
+    }
+
     /** Pauses while the question is open, runs {@code abandon} on its confirming, and restores the speed on Cancel. */
     public void askToAbandonLevel(Runnable abandon) {
         this.ask(new InfoSheet(List.of(

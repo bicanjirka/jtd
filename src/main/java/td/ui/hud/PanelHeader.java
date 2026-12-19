@@ -312,7 +312,7 @@ public class PanelHeader extends JPanel {
         this.superFast.setSelected(speed.equals(TickSpeed.SUPER_FAST));
     }
 
-    /** Once a level is won or lost the speed buttons, and their chips, go dim. */
+    /** Whether the speed is the player's to choose; if not, the speed buttons and their chips are dim. */
     public void setSpeedEnabled(boolean enabled) {
         for (HudToggleButton button : List.of(this.pause, this.play, this.fast, this.superFast)) {
             button.setEnabled(enabled);

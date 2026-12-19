@@ -126,6 +126,11 @@ public class BoardOverlays {
         wave.ifPresent(number -> button.setText(words + number));
     }
 
+    /** Whether a banner is up. */
+    public boolean areShown() {
+        return this.lostPanel.isVisible() || this.wonPanel.isVisible();
+    }
+
     public void reset() {
         this.lostPanel.setVisible(false);
         this.wonPanel.setVisible(false);

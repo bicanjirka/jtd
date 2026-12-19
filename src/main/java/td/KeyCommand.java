@@ -17,6 +17,8 @@ sealed interface KeyCommand {
         CANCEL_PLACING,
         /** Pause, or play on if there is nothing to pause: the transport decides which. */
         PAUSE,
+        /** The results of a won level, without the rest of its ending. */
+        SKIP_ENDING,
         SELL_SELECTED,
         TOGGLE_DEV_PANEL,
         SHOW_DEV_CHIPS,

@@ -109,8 +109,8 @@ A standstill is not a state of its own: while one is on, the loop is held as in 
 | The outcome | game loop (`GameEngine.round`) | `engine.outcome()`, as today |
 | The ledger is closed | game loop closes; a load or restore reopens it with the loop stopped | one `volatile boolean` in `EconomyLedger` (an independent scalar) |
 | The result | game loop, written once on the deciding tick | one immutable `LevelResult` behind one `volatile`, read through `GameEngine.result()` |
-| The ending's progress (the tick the results are due, whether they were told) | game loop (`LoopDriver`) | does not cross; `LoopDriver.reset()` clears it on the EDT while the loop is stopped |
-| "The EDT has not taken the end yet" | the loop sets it on the deciding tick; the EDT clears it | one `volatile boolean`; `LoopDriver.endTaken()` |
+| The ending's progress (the tick the results are due, whether they were told) | game loop (`LoopDriver`) | does not cross; `LoopDriver.forgetEnd()`, also part of `reset()`, clears it on the EDT while the loop is stopped |
+| "The EDT has not taken the end yet" | the loop sets it on the deciding tick; the EDT clears it | one `volatile boolean`, cleared by `LoopDriver` itself once the EDT's `decided` reaction has returned or thrown |
 | "Results now" | the EDT asks; the next render pulse takes it | one `volatile boolean`, the request shape of ADR 0019; `LoopDriver.skipToResults()` |
 | The speed | EDT (`TransportControl`), the one writer as today | `GameLoop.setSpeed` |
 | The sheet shown, lifted, its fade | EDT (`ResultsOverlay`) | does not cross |
@@ -119,17 +119,18 @@ Each case:
 
 | Case | What happens |
 |---|---|
-| Win, no standstill | Deciding tick: the loop is held, the EDT is told `decided`, sets normal speed without touching the speed play resumes at, dims the speed buttons, calls `endTaken()`. Ticks run at 1x. The results are due at `decidedTick + EndingLengths.readTicks(...)`, and no sooner than the first frame whose light is at rest. |
+| Win, no standstill | Deciding tick: the loop is held, the EDT is told `decided`, sets normal speed without touching the speed play resumes at, dims the speed buttons. Ticks run at 1x. The results are due at `decidedTick + EndingLengths.readTicks(...)`, and no sooner than the first frame whose light is at rest. |
 | Win, the last death stands the game still | The standstill plays as today, the loop held. The death has read when it is over: no beat is added. The results come with the first frame after it whose light is at rest. |
 | Win, Space or P before the sheet | `KeyCommand.Act.SKIP_ENDING` → `LoopDriver.skipToResults()`: the standstill is skipped (`PhaseTurn.skip()`) and the next render pulse tells the results. One press. |
 | Win, after the sheet | The board plays on at 1x under it. Pause and the speed keys do nothing; the buttons stay dim. |
-| Loss | Deciding tick: the loop is held, the EDT is told `decided`, pauses through `TransportControl.setSpeed(PAUSED)`, calls `endTaken()`. The results are told in the same pulse, unless a standstill is on, then when it is over. Every speed button and key works. |
+| Loss | Deciding tick: the loop is held, the EDT is told `decided`, pauses through `TransportControl.setSpeed(PAUSED)`. The results are told with the next frame, unless a standstill is on, then when it is over; Space skips that one though the game is paused (`TransportControl.pausePressed` asks `skipToResults` first). Every speed button and key works. |
 | Loss, unpaused | Enemies tick in full. Towers stand down. A Boss killed by a shot in flight plays its fall, and its standstill holds the loop and is skipped with Space as in play. |
 | Click on the board | Selects, in every state. The veil has no mouse listener, so a click outside the card reaches the board. |
-| Retry (Z), restart level (X), menu (M) | Each goes through `LevelLifecycle.rebuildThen` or `stopLoopThen` as today. The loop is stopped, `LoopDriver.reset()` clears the ending, `startEconomy` reopens the ledger, `unloadCurrentLevel` clears the result and the counters, the overlay is reset. |
+| Retry (Z), restart level (X), menu (M) | Each goes through `LevelLifecycle.rebuildThen` or `stopLoopThen` as today. The loop is stopped, `LoopDriver.forgetEnd()` clears the ending, `startEconomy` reopens the ledger, `unloadCurrentLevel` clears the result and the counters, the overlay is reset. |
 | Dev panel save during the ending or the sheet | Unchanged: `DevSession.save` writes `engine.save().or(engine::checkpoint)`, so it writes the checkpoint, the game as the last wave was sent. Nothing of the epilogue is in it. |
-| Dev panel load during the ending or the sheet | `TowerDefense.restoreGame` rebuilds the level: the same teardown as a retry. |
-| A results report that arrives after a rebuild | The EDT handler shows the sheet from `engine.result()`. A rebuilt level has none, so a late report shows nothing. |
+| Dev panel load during the ending or the sheet | `TowerDefense.restoreGame` rebuilds the level: the same teardown as a retry. It plays on at the player's speed, not the one the end set. A load that is refused leaves the ended level, its ending included, as it was. |
+| A `decided` or `resultsDue` report that arrives after a rebuild | `LoopDriver` numbers the games: a report carries the number of its game, `forgetEnd()` moves to the next, and a report of another game does nothing. (The order of the event queue already runs every report before the rebuild, which then undoes what it set.) |
+| A question open as the level ends | `showDecided` cancels it (`LevelQuestions.cancel`) before it sets the speed: a later Cancel would put the old speed back. A placing begun before the end is cancelled too. |
 | Teardown in the ending (window closed, menu) | `LevelLifecycle.stopLoopThen`; a held loop still stops, since a hold only skips ticks. |
 | Headless | `doTick` runs past the outcome when called; every headless caller stops at the outcome, and none stands still (ADR 0045). `engine.result()` is there on the deciding tick. |
 
@@ -178,8 +179,8 @@ test, one live check.
 
 **D5. The EDT stays the one writer of the speed; the loop holds itself until the EDT has taken the end.**
 Decision: on the deciding tick `LoopDriver` sets `endUntaken` and holds the loop
-(`loop.setHeld(standstill.isOn() || endUntaken)`). The EDT's `decided` handler sets the speed and calls
-`endTaken()`.
+(`loop.setHeld(standstill.isOn() || endUntaken)`). The EDT's `decided` handler sets the speed; `LoopDriver` runs it and
+clears `endUntaken` after it, even if it throws, so no handler has to remember to.
 Rejected: the loop thread calling `GameLoop.setSpeed` (two writers; `TransportControl` and the header would lag);
 doing nothing (at super fast speed several ticks run before the EDT pauses a lost game).
 Consequences: "pauses on the deciding tick" is exact.
@@ -332,42 +333,50 @@ Each phase ends in one commit with `mvn verify` green and the game playable.
 - **Scope:** ticks run on in the live game; the win waits and runs at 1x, the loss pauses; Space skips; the keys of
   D9 except X and Esc's toggle. The old plate of `BoardOverlays` still shows, now when the results are due. This phase
   closes the TODO entry "The game freezes in the moment it ends".
-- **Files:** `td/LoopDriver.java`, new `td/ShowLengths.java` and `td/BoardShowLengths.java`, `td/TowerDefense.java`,
+- **Files:** `td/LoopDriver.java`, new `td/ShowLengths.java`, `td/TowerDefense.java`,
   `td/TransportControl.java`, `td/KeyContext.java`, `KeyInterpreter.java`, `KeyCommand.java`,
-  `KeyCommandRunner.java`, `TODO.md`, `docs/adr/0045` or `0049` where they state when the end is reported.
+  `KeyCommandRunner.java`, `td/ui/hud/GameScreen.java`, `BoardOverlays.java`, `LevelQuestions.java`, `TODO.md`,
+  `docs/adr/0045` and `0052`, which say when the end is told.
 - **Types and changes:**
-  - `interface ShowLengths<F>` in `td`, replacing the `ToDoubleFunction<PhaseTurn.Occasion>` parameter of
-    `LoopDriver` (the parameter count stays): `double standstillSeconds(PhaseTurn.Occasion occasion)`,
-    `int endingTicks(int gameTime)`, `boolean lightAtRest(F frame)`. `BoardShowLengths` implements it for
-    `RenderFrame` with `TurnLengths.seconds`, `EndingLengths.readTicks` and `frame.dark().isSettled()`.
+  - `record ShowLengths<F>` in `td`, replacing the `ToDoubleFunction<PhaseTurn.Occasion>` parameter of
+    `LoopDriver` (the parameter count stays): `ToDoubleFunction<PhaseTurn.Occasion> standstillSeconds`,
+    `IntUnaryOperator endingTicks`, `Predicate<F> lightAtRest`. `TowerDefense` builds it from `TurnLengths.seconds`,
+    `EndingLengths.readTicks` and `frame.dark().isSettled()`: in `td` only the window may import `td.ui`, so a class of
+    its own for that would need the import map widened.
   - `LoopDriver.Reactions`: `Consumer<LevelOutcome> levelEnded` becomes one nested record,
     `EndReactions(Consumer<LevelOutcome> decided, Runnable resultsDue)`, so the record stays at four components.
   - `LoopDriver.tick`: no early return. `reportRoundChange`, on the round becoming over: sets `endUntaken`, notes
     the tick the results are due (now after a loss or when a standstill is on; `gameTime + endingTicks(gameTime)`
     after a win), and posts `decided`. The hold is set before the tick returns, so no tick follows the deciding one
     until the EDT has answered. An end decided in the render pulse (the dev panel's skip of the last wave, through
-    `applyRequests`) holds the loop before that pulse returns too: `render` sets the hold before it applies requests, so
-    it has to set it again after.
-  - `LoopDriver.reportEnd` becomes: while results are owed, and no standstill is on, and (lost, or the due tick is
+    `applyRequests`) holds the loop before that pulse returns too: `render` sets the hold once, after the requests.
+  - `LoopDriver.reportResults` replaces `reportEnd`, after the frame is built, so the light it asks about is that of the
+    tick it counts: while results are owed, and no standstill is on, and (lost, or the due tick is
     reached and the last frame's light is at rest, or a skip was asked): post `resultsDue`, once.
-  - `void endTaken()` and `boolean skipToResults()` (any thread; the second also calls `PhaseTurn.skip()` and says
-    whether results were owed). `reset()` clears all of it.
+  - `boolean skipToResults()` (it also calls `PhaseTurn.skip()` and says whether results were owed). `forgetEnd()` clears
+    all of it; `reset()` calls it, and a rebuild that put a game in play.
   - `TowerDefense.showOutcome` splits into `showDecided(outcome)` (sets the speed, `syncTransportButtons`, the wave
-    preview, `console.setLevelEnded(true)`, then `driver.endTaken()`) and `showResults()` (the old plate for now).
+    preview, `console.setLevelEnded(true)`) and `showResults()` (the old plate for now).
     `syncTransportButtons` enables the speed buttons on a lost level.
-  - `TransportControl.runEnding()`: normal speed, shown, without becoming the speed play resumes at.
+  - `TransportControl.runEnding()`: normal speed, shown, without becoming the speed play resumes at;
+    `playSpeed()`: that speed, which a retry and a dev panel load of a level that is over play on at.
+  - `requestRestartWave` acts at once when the level is over: a question would pause the ending, and its Cancel would put
+    a speed back.
   - `KeyContext.Level`, `KeyInterpreter.pressed`, `KeyCommand.Act.SKIP_ENDING`, and in `KeyCommandRunner` a nested
     `EndKeys` record beside `SwitchKeys` (phase 5 adds to it). `KeyCommandRunner` tells `ENDING` from `WON` by a
-    `BooleanSupplier` in `EndKeys`: whether the results have come, a field of `TowerDefense` set in `showResults` and
-    cleared on every rebuild (in phase 5, the overlay's own state).
+    `BooleanSupplier` in `EndKeys`: whether the results have come, which is whether the overlay is up
+    (`BoardOverlays.areShown`; phase 5 asks `ResultsOverlay`, shown or lifted).
 - **Tests:**
   - `LoopDriverTest`, replacing `aLevelThatEndsInABossStandstillIsReportedOnceItIsOverAndOnlyOnce`: the level is
     told decided on the deciding tick and the results once the standstill is over, each once.
-  - `LoopDriverTest`: no tick runs between the deciding tick and `endTaken()`; a won level's results wait for the
-    ticks `ShowLengths` gives and for a frame at rest; a lost level's results come in the deciding pulse; asking for
-    the results ends a standstill and brings them in the next pulse; ticks run on after the outcome.
+  - `LoopDriverTest`: no tick runs between the deciding tick, or a win in the render pulse, and the EDT's answer, nor a
+    step asked for, and ticks run on after it, also when the answer fails; an end on its way to the EDT does nothing to a
+    game put in play since; a won level's results wait for the
+    ticks `ShowLengths` gives and for a frame at rest; asking for the results ends a
+    standstill and brings them in the next pulse.
   - `KeyInterpreterTest`, replacing its two "once the level is over" tests: the table of D9 for this phase.
-  - `TransportControlTest`: the ending's speed is not the speed a retry plays on at.
+  - `TransportControlTest`: the ending's speed is not the speed a retry plays on at; Space in a lost game whose
+    results wait for a standstill skips it and does not unpause.
 - **Verification:** the tests. No live pass here.
 
 ### Phase 3: count what is not counted, and save it
@@ -446,8 +455,7 @@ Each phase ends in one commit with `mvn verify` green and the game playable.
 
 ### Phase 5: the sheet
 
-- **Scope:** the sheet, the veil, Esc, the "Results" button, Restart level and its key, Z without a question once
-  over.
+- **Scope:** the sheet, the veil, Esc, the "Results" button, Restart level and its key.
 - **Files:** new `td/ui/hud/ResultsSheetText.java`, `ResultsOverlay.java`, `ResultsCard.java`; `BoardOverlays.java`
   deleted; `GameScreen.java`; `td/key/Key.java`, `td/ui/control/GameKey.java`; `KeyInterpreter.java`,
   `KeyCommand.java`, `KeyCommandRunner.java`; `TowerDefense.java`; `checkstyle-imports.xml` only if a rule rejects an
@@ -472,7 +480,7 @@ Each phase ends in one commit with `mvn verify` green and the game playable.
   - `Key.RESTART_LEVEL` (X), `GameKey.RESTART_LEVEL`; `KeyCommand.Act.RESTART_LEVEL` and `TOGGLE_RESULTS`;
     `TowerDefense.restartLevel()` already does the restart.
   - `TowerDefense.showResults()`: `engine.result().ifPresent(...)` builds the text and shows it.
-    `requestRestartWave` acts at once when the level is over. `installLevel`, `clearBoardUi` and `restoreGame` reset
+    `installLevel`, `clearBoardUi` and `restoreGame` reset
     the overlay.
 - **Tests:**
   - `KeyInterpreterTest`: Esc and X in each state of D9; X does nothing in play.
@@ -518,7 +526,7 @@ One `jtd-run` Driver pass; `text` and `state` before screenshots.
 | File | Change | Phase |
 |---|---|---|
 | `docs/adr/0052-...md` | New: after the outcome the game plays on and the ledger is closed | 1 |
-| `docs/adr/0045`, `0049` | Amend wherever they say the end is reported after the standstill or ticks stop at the outcome | 2 |
+| `docs/adr/0052`, `0045` | 0052 amends 0045: the end is told in two steps, and the loop is held between them | 2 |
 | `CLAUDE.md` | Under Threading, beside the tick order: after the outcome towers stand down and nothing counts; a figure for the sheet is read into `LevelResult` on the deciding tick | 1, 4 |
 | `td/economy/CLAUDE.md` | The closed ledger | 1 |
 | `docs/ARCHITECTURE.md` | The tick after the outcome; the ending in the loop; the result's hand-off in the threading table | 2, 4 |
