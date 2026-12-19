@@ -12,6 +12,7 @@ import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.stat.DisruptionPenalty;
 import td.term.TermText;
 import td.tower.ComposedTower;
 import td.tower.TowerModifiers;
@@ -24,6 +25,8 @@ import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
+import td.zone.Zone;
+import td.zone.ZoneOwner;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -251,6 +254,72 @@ class SniperFlightsTest {
         List<Integer> amounts = elite.hits().stream().map(Damage::amount).toList();
         assertThat((float) amounts.get(1)).isCloseTo(amounts.getFirst() * (1f + step), within(1f));
         assertThat(amounts.get(2)).isEqualTo(amounts.getFirst());
+    }
+
+    /**
+     * A Sniper that bought a node of Ricochet and one of a Grudge in the order {@code grudgeFirst} says, at an Elite
+     * near the edge of its range with a Grunt beside it; what both took once each holds two hits: the Elite's first
+     * hit does not crit and its second does.
+     */
+    private static List<List<Integer>> hitsWithGrudgeAndRicochetBoughtIn(boolean grudgeFirst, float step) {
+        GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 20, 20);
+        UpgradeNode grudge = UpgradeNode.of("test.grudge", "Grudge", 1);
+        UpgradeNode ricochet = UpgradeNode.of("test.ricochet", "Ricochet", 1);
+        UpgradeTree tree = grudgeFirst ? UpgradeTree.of(grudge, ricochet) : UpgradeTree.of(ricochet, grudge);
+        ComposedTower<SniperTower> tower = TowerFixtures.sniperOwning(world, 3, 3, tree, MechanicCatalogue.of(
+                MechanicCatalogue.entry(grudge.id(), () -> new HeadhunterMechanic(step, 1f)),
+                MechanicCatalogue.entry(ricochet.id(),
+                        () -> new RicochetMechanic(Ricochet.always(HOP_REACH_CELLS, 1f)))));
+        FakeEnemyMob elite = FakeEnemyMob.at(0, 0).withProgression(900).ranked(Rank.ELITE);
+        elite.moveTo(tower.getX() + tower.getRangeReal() * 0.85f, tower.getY());
+        FakeEnemyMob beside = FakeEnemyMob.at(elite.getX() - world.getBoard().scale(), elite.getY());
+        world.enemies().setEnemies(new EnemyMob[]{elite, beside});
+        int tick = ticksUntilHit(tower, elite, 1, 1);
+        elite.landEveryHitCritical();
+
+        ticksUntilHit(tower, beside, 2, ticksUntilHit(tower, elite, 2, tick));
+
+        return Stream.of(elite, beside).map(enemy -> enemy.hits().stream().map(Damage::amount).toList()).toList();
+    }
+
+    @Test
+    void aHopCarriesTheGrudgeItsShotWasFiredWithWhicheverWasBoughtFirst() {
+        float step = 0.5f;
+
+        List<List<Integer>> grudgeFirst = hitsWithGrudgeAndRicochetBoughtIn(true, step);
+        List<List<Integer>> ricochetFirst = hitsWithGrudgeAndRicochetBoughtIn(false, step);
+
+        assertThat(List.of(grudgeFirst, ricochetFirst)).allSatisfy(hits -> {
+            List<Integer> elite = hits.getFirst();
+            assertThat((float) elite.get(1)).isCloseTo(elite.getFirst() * (1f + step), within(1f));
+            assertThat(hits.getLast()).isEqualTo(elite);
+        });
+    }
+
+    @Test
+    void aDodgedShotDoesNotHop() {
+        GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 20, 20);
+        FakeEnemyMob aimed = FakeEnemyMob.at(0, 0).withProgression(900);
+        ComposedTower<SniperTower> tower = aimingAtTheEdge(world,
+                () -> new RicochetMechanic(Ricochet.always(HOP_REACH_CELLS, 1f)), aimed);
+        FakeEnemyMob beside = FakeEnemyMob.at(aimed.getX() - world.getBoard().scale(), aimed.getY());
+        world.enemies().setEnemies(new EnemyMob[]{aimed, beside});
+        // A blinded tower's miss lands as a dodge.
+        world.zones().add(Zone.blinding(tower.getX(), tower.getY(), BoardFixtures.SCALE / 2f, Zone.UNTIL_WAVE_END,
+                DisruptionPenalty.blinding(1f), ZoneOwner.nobody()));
+        int tick = 1;
+        while (tower.kind().lastShot().isEmpty()) {
+            tick = ticks(tower, tick);
+        }
+        boolean hopped = !tower.kind().hopsInFlight().isEmpty();
+
+        for (int i = 0; i < SETTLING_TICKS; i++) {
+            tick = ticks(tower, tick);
+            hopped |= !tower.kind().hopsInFlight().isEmpty();
+        }
+
+        assertThat(aimed.hits()).isEmpty();
+        assertThat(hopped).isFalse();
     }
 
     @Test

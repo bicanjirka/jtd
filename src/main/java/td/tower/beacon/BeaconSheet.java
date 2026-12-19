@@ -2,6 +2,7 @@ package td.tower.beacon;
 
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
+import td.term.TermText;
 import td.tower.AttackRows;
 import td.tower.FightReadout;
 import td.tower.SheetHeading;
@@ -9,6 +10,7 @@ import td.tower.TowerSheetContent;
 import td.tower.TowerStat;
 import td.tower.TowerStatLine;
 import td.tower.TowerStats;
+import td.tower.TowerTerm;
 
 import java.util.List;
 import java.util.Set;
@@ -18,8 +20,10 @@ import java.util.function.Function;
 final class BeaconSheet implements TowerSheetContent {
 
     /** What a Beacon is for; it aims at no one, and what it gives follows its light. */
-    private static final SheetHeading HEADING = SheetHeading.of("Never attacks. Its light shows the hidden and shields the "
-            + "Beacon and the towers in it from jam; a Beacon never lights another Beacon, and lights that overlap stack.", "");
+    private static final SheetHeading HEADING = SheetHeading.of("Never attacks; its light shows hidden enemies and "
+            + "shields towers from jams. Build it among your towers when enemies hide.", "")
+            .withToBuy(TermText.of("Afterglow"), TermText.of(TowerTerm.SPOTLIGHT), TermText.of(TowerTerm.DAYLIGHT),
+                    TermText.of("Sanctuary"), TermText.of(TowerTerm.PRISM), TermText.of(TowerTerm.WATCHMAN));
 
     private final BeaconLight light;
 

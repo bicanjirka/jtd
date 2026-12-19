@@ -1,8 +1,10 @@
 package td.tower.burst;
 
 import td.damage.DamageType;
+import td.effect.EffectKind;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
+import td.term.TermText;
 import td.tower.AttackRows;
 import td.tower.FightReadout;
 import td.tower.SheetHeading;
@@ -10,6 +12,7 @@ import td.tower.TowerSheetContent;
 import td.tower.TowerStat;
 import td.tower.TowerStatLine;
 import td.tower.TowerStats;
+import td.tower.TowerTerm;
 
 import java.util.List;
 import java.util.Set;
@@ -19,7 +22,9 @@ import java.util.function.Function;
 final class BurstSheet implements TowerSheetContent {
 
     private static final SheetHeading HEADING = SheetHeading.of(
-            "A stone lands where its target stood when it was thrown, and bursts there.", "random");
+            "Throws stones that burst among a crowd. Build it early, then teach it storms or curses.", "random")
+            .withToBuy(TermText.of(TowerTerm.STATIC), TermText.of(TowerTerm.ARC), TermText.of(EffectKind.DOOM),
+                    TermText.of(EffectKind.BLIGHT), TermText.of(TowerTerm.STORM_CLOUD), TermText.of(EffectKind.EFFIGY));
 
     @Override
     public List<TowerStatLine> attackRows(AttackRows rows, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {

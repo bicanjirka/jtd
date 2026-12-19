@@ -30,6 +30,7 @@ import td.util.TickRate;
 import td.wave.WaveAnnouncer;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -165,6 +166,8 @@ public final class ObeliskTower implements TowerKind {
     public void standFrozen(int gameTime) {
         this.fight.fullTollInside = false;
         this.fight.pastPlainTollInside = false;
+        this.fight.inside = List.of();
+        this.fight.under.clear();
     }
 
     @Override
@@ -194,6 +197,7 @@ public final class ObeliskTower implements TowerKind {
         }
         this.fight.fullTollInside = full;
         this.fight.pastPlainTollInside = past && spec.tollCap() > ObeliskSpec.TOLL_CAP;
+        this.fight.inside = inside;
         for (int hit = 0; hit < due; hit++) {
             this.fight.clock.spend();
         }
@@ -369,6 +373,24 @@ public final class ObeliskTower implements TowerKind {
         return this.spec(this.mechanics.all()).bearsRune();
     }
 
+    /**
+     * Adds to {@code reached} whom its rune reached at the last tick, as its strikes do: who stood in its field or
+     * in its shadow's reach then, one in both twice; nobody while it is frozen or bears no rune.
+     */
+    public void addRuneReached(Collection<EnemyMob> reached) {
+        if (!this.bearsRune()) {
+            return;
+        }
+        List<EnemyMob> inside = this.fight.inside;
+        for (int i = 0; i < inside.size(); i++) {
+            reached.add(inside.get(i));
+        }
+        List<EnemyMob> under = this.fight.under;
+        for (int i = 0; i < under.size(); i++) {
+            reached.add(under.get(i));
+        }
+    }
+
     /** Whether its field Silences what stands inside. */
     public boolean silences() {
         return this.spec(this.mechanics.all()).silences();
@@ -392,6 +414,8 @@ public final class ObeliskTower implements TowerKind {
         private final List<TowerStats> shots = new ArrayList<>();
         /** Whom the shadow reaches this tick; refilled every tick. */
         private final List<EnemyMob> under = new ArrayList<>();
+        /** Who stood in the field this tick; replaced every tick. */
+        private List<EnemyMob> inside = List.of();
         private boolean fullTollInside;
         private boolean pastPlainTollInside;
         private OptionalInt lastKnell = OptionalInt.empty();

@@ -11,8 +11,7 @@ import java.util.Optional;
 final class HexRunes {
 
     private static final Map<EffectKind, HexGlyph> RUNES = Map.of(
-            EffectKind.DOOM, HexGlyph.DOOM, EffectKind.BLIGHT, HexGlyph.BLIGHT, EffectKind.BACKLASH, HexGlyph.BACKLASH,
-            EffectKind.EFFIGY, HexGlyph.EFFIGY);
+            EffectKind.DOOM, HexGlyph.DOOM, EffectKind.BLIGHT, HexGlyph.BLIGHT, EffectKind.BACKLASH, HexGlyph.BACKLASH);
 
     static {
         for (EffectKind kind : EffectKind.values()) {

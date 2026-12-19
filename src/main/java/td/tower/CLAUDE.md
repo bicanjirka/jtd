@@ -43,7 +43,9 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
 ## Stats, buffs and abilities
 
 - Every attack starts with `arming.beginShot()` and uses the stats it returns, not the published ones; a hit that lands
-  ticks after its shot carries them to where it lands.
+  ticks after its shot carries them to where it lands. A spell that fires no shot of the tower's attack (a cloud, a
+  ring, a loose captive) is no shot: it uses the published stats, counts for no shot-counting proc and spends no
+  next-shot status.
 - A tower that gives other towers anything says so in `emitsBuffs()`: what a tower receives is derived from
   `buffFor`, never stored.
 - Author bonuses with `TowerModifiers`. How long a tower's timed buffs last is `BUFF_DURATION`: every effect goes
@@ -51,7 +53,9 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
 - A temporary or next-shot self-buff is a `TowerStatus` granted with `statuses.grant` (another tower's with
   `receiveStatus`); a cast that primes the next shot grants `TowerStatus.primedShot`. A named buff, debuff or mechanic
   is a `TowerTerm`.
-- An ability's bar fills only through `abilityBars.earn` and is spent only through `abilityBars.castReady`; a cast
+- An ability's bar fills only through `abilityBars.earn` and is spent only through `abilityBars.castReady`, but for a
+  bar its mechanic replaces as the tower changes (the Scorcher's Strain, renewed with each captive): that mechanic
+  earns into it itself, on the game loop, from what the tower reports. A cast
   never takes the place of the normal attack, but a spell that takes aim holds it silent while it aims. A bar is
   fight state unless its ability keeps it (ADR 0051): then the save holds it as the tower's charge, never a save line
   of the kind's own.
@@ -70,6 +74,8 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
   Mechanics are pure: no tower, no world.
 - Never hand-write a node's bonus into a tower's description (`UpgradeNode.bonuses()` derives it); a node carries no
   note. A number a mechanic's words quote lives in the mechanic, or in the rule it describes, never in the tower class.
+- The mechanic of a tier's own node leads its words with the term it is about, and lists in `applies()` every effect
+  it puts on enemies or towers: the shop's "Free" row names that first term, then what the mechanic applies.
 - Every attacking tower applies `arming.adjustment(...)` to each hit it computes and reports each landed attack with
   `arming.report(...)` after its mechanics settled it; a dodge is never reported. A hit aimed at one enemy is
   `asAimed()` and lands through `hits.land`.

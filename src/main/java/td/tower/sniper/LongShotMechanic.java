@@ -45,7 +45,9 @@ final class LongShotMechanic implements SniperMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("costs " + this.cost + " ").plus(TowerTerm.PATIENCE).plus(": a ").plus(TowerTerm.LONG_SHOT)
+        return TermText.of("costs " + this.cost + " ").plus(TowerTerm.PATIENCE)
+                .plus(", earned by " + this.cost * SniperFlights.HITS_PER_UNIT + " hits that land: a ")
+                .plus(TowerTerm.LONG_SHOT)
                 .plus(", aimed for " + TermNumbers.seconds(this.shot.aimTicks() / TickRate.TICKS_PER_SECOND)
                         + " at the healthiest enemy in sight anywhere: " + TermNumbers.times(this.shot.damageFactor())
                         + " the shot's damage to it, and " + TermNumbers.percent(this.shot.lineShare())

@@ -124,13 +124,7 @@ final class BenchBuilds {
         int forkTier = fork.map(sides -> tierOf(tree, sides)).orElse(Integer.MAX_VALUE);
         Set<String> weighed = new HashSet<>();
         for (String family : fork.map(UpgradeCluster::memberIds).orElse(List.of(""))) {
-            List<Map<UpgradeCluster, String>> pickings = new ArrayList<>();
-            pickings.add(Map.of());
-            for (UpgradeCluster cluster : tree.clusters()) {
-                cluster.memberIds().stream().skip(1).filter(member -> !comesWithAnother(tree, member))
-                        .forEach(member -> pickings.add(Map.of(cluster, member)));
-            }
-            for (Map<UpgradeCluster, String> picking : pickings) {
+            for (Map<UpgradeCluster, String> picking : pickings(tree)) {
                 Map<UpgradeCluster, String> chosen = new LinkedHashMap<>(picking);
                 fork.ifPresent(sides -> chosen.put(sides, family));
                 Map<UpgradeCluster, String> picks = followed(tree, chosen);
@@ -242,10 +236,24 @@ final class BenchBuilds {
     }
 
     /**
+     * The clusters' members a whole build takes in place of the first, one at a time, after a build that takes every
+     * first: a member that comes after another cluster's is no picking of its own, it comes with that one.
+     */
+    static List<Map<UpgradeCluster, String>> pickings(UpgradeTree tree) {
+        List<Map<UpgradeCluster, String>> pickings = new ArrayList<>();
+        pickings.add(Map.of());
+        for (UpgradeCluster cluster : tree.clusters()) {
+            cluster.memberIds().stream().skip(1).filter(member -> !comesWithAnother(tree, member))
+                    .forEach(member -> pickings.add(Map.of(cluster, member)));
+        }
+        return pickings;
+    }
+
+    /**
      * {@code picks} with each cluster they leave out taking its first member that comes after what is picked, so a
      * build that takes a member also takes the follow-ups behind it.
      */
-    private static Map<UpgradeCluster, String> followed(UpgradeTree tree, Map<UpgradeCluster, String> picks) {
+    static Map<UpgradeCluster, String> followed(UpgradeTree tree, Map<UpgradeCluster, String> picks) {
         Map<UpgradeCluster, String> all = new LinkedHashMap<>(picks);
         for (UpgradeCluster cluster : tree.clusters()) {
             if (!all.containsKey(cluster)) {

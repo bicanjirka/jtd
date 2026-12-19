@@ -10,8 +10,9 @@ with no image assets in the game. The sheet below is rendered by the game's own 
 
 ## Features
 
-- **7 towers**, each with its own four-tier upgrade tree: XP opens a tier, credits buy its nodes, and clusters and
-  forks let one tower grow into different builds
+- **7 towers**, each with its own upgrade tree of five tiers: XP opens a tier, every tier gives a free node, credits
+  buy the rest, clusters and forks let one tower grow into different builds, and four towers learn spells they
+  charge in play
 - **6 levels**, most with several lanes that run their rounds together
 - **Over 40 enemies** at six ranks, from Grunt to Champion and Boss, with stats, traits and abilities; 43 affixes in
   five families, the stat affixes in three tiers, and 6 spawn shapes vary them inside a wave

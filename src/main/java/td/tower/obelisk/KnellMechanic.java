@@ -16,7 +16,8 @@ final class KnellMechanic implements ObeliskMechanic {
     @Override
     public TermText describe() {
         return TermText.of("every " + TermNumbers.seconds(SunClock.DAY_TICKS / TickRate.TICKS_PER_SECOND)
-                + " the stone rings: its rune strikes every enemy in the field, besides "
-                + "the strikes its ").plus(EffectKind.TOLL).plus(" brings and counting toward none of them");
+                + " the stone rings: its rune strikes every enemy in the field, once however many ringing stones"
+                + " bearing it hold the enemy. A ring is extra to the strikes ").plus(EffectKind.TOLL)
+                .plus(" brings and brings none of them sooner");
     }
 }

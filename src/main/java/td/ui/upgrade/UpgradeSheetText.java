@@ -132,9 +132,10 @@ final class UpgradeSheetText {
         return new InfoSheet(lines);
     }
 
-    /** "Switch ( +$12 )", the confirmation's button. */
+    /** "Switch ( +$12 )", the confirmation's button; "Switch" when nothing is refunded. */
     static String switchButton(UpgradeHover.Switching switching) {
-        return "Switch ( +$" + switching.refund().total() + " )";
+        int refund = switching.refund().total();
+        return refund > 0 ? "Switch ( +$" + refund + " )" : "Switch";
     }
 
     /** "Downgrade ( +$29 )", the confirmation's button. */

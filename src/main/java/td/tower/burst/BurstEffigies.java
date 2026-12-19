@@ -48,18 +48,17 @@ final class BurstEffigies {
 
     /**
      * Binds the enemy of the highest rank in {@code inReach}, the healthiest among equals, that carries no Effigy and
-     * has another enemy within {@code radiusCells}, for {@code seconds}: it loses {@code share} of what they lose;
-     * {@code marks} as a spell. Tells whether it found one.
+     * has another enemy a tower may see within {@code radiusCells}, for {@code seconds}: it loses {@code share} of what
+     * they lose; {@code marks} as a spell. Tells whether it found one.
      */
     boolean bind(List<EnemyMob> inReach, float seconds, float share, float radiusCells, boolean marks) {
         float radius = radiusCells * this.site.cellPixels();
         Optional<EnemyMob> bound = inReach.stream()
-                .filter(enemy -> !enemy.hasEffect(EffectKind.EFFIGY)
-                        && InRangeTargetQuery.around(enemy, radius).anyIn(this.enemies))
+                .filter(enemy -> !enemy.hasEffect(EffectKind.EFFIGY) && this.anyVisibleAround(enemy, radius))
                 .max(HIGHEST_RANK_THEN_HEALTHIEST);
         bound.ifPresent(enemy -> {
             int ticks = Math.round(seconds * TickRate.TICKS_PER_SECOND);
-            this.hits.apply(enemy, sink -> Effect.hex(EffectKind.EFFIGY, ticks, sink));
+            this.hits.apply(enemy, sink -> Effect.timed(EffectKind.EFFIGY, ticks, sink));
             enemy.activeEffect(EffectKind.EFFIGY).ifPresent(effigy -> {
                 this.bindings.add(new Binding(enemy, effigy.sink(), share, radius, ticks));
                 if (marks) {
@@ -68,6 +67,13 @@ final class BurstEffigies {
             });
         });
         return bound.isPresent();
+    }
+
+    /** Whether an enemy other than {@code enemy} stands within {@code radius} of it where a tower may see it. */
+    private boolean anyVisibleAround(EnemyMob enemy, float radius) {
+        // A hidden enemy counts for nothing, so whom an Effigy binds gives none away.
+        return InRangeTargetQuery.visible(enemy.position(), radius).matching(this.enemies).stream()
+                .anyMatch(other -> other != enemy);
     }
 
     /**

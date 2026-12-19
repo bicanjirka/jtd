@@ -31,10 +31,15 @@ public final class SpellMarkMechanic implements BurstMechanic {
     }
 
     @Override
+    public Set<Term> applies() {
+        return Set.of(EffectKind.VULNERABLE);
+    }
+
+    @Override
     public TermText describe() {
-        return TermText.of("every enemy a spell (an ability that costs ").plus(TowerTerm.SPARK).plus("s or ")
-                .plus(TowerTerm.SOUL).plus("s) hits or hexes is ").plus(EffectKind.VULNERABLE)
-                .plus(": while its ").plus(TowerTerm.HEX).plus(" lasts, or for "
-                        + TermNumbers.seconds(JOLT_SECONDS) + " after its lightning");
+        return TermText.of(EffectKind.VULNERABLE).plus(" on every enemy a spell (an ability that costs ")
+                .plus(TowerTerm.SPARK).plus("s or ").plus(TowerTerm.SOUL).plus("s) hits, hexes or binds: while its ")
+                .plus(TowerTerm.HEX).plus(" or ").plus(EffectKind.EFFIGY).plus(" lasts, or for " + TermNumbers.seconds(JOLT_SECONDS)
+                        + " after its lightning");
     }
 }

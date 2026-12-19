@@ -1,8 +1,10 @@
 package td.tower.scorcher;
 
 import td.damage.DamageUnits;
+import td.effect.EffectKind;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
+import td.term.TermText;
 import td.tower.AttackRows;
 import td.tower.FightReadout;
 import td.tower.SheetHeading;
@@ -11,6 +13,7 @@ import td.tower.TowerStat;
 import td.tower.TowerStatLine;
 import td.tower.TowerStatRow;
 import td.tower.TowerStats;
+import td.tower.TowerTerm;
 
 import java.util.List;
 import java.util.Set;
@@ -20,7 +23,9 @@ import java.util.function.Function;
 final class ScorcherSheet implements TowerSheetContent {
 
     private static final SheetHeading HEADING = SheetHeading.of(
-            "Streams flame into everything in its cone until its tank runs dry, then refills; what it pours goes on hurting.", "nearest");
+            "Sets everything in front of it on fire until its oil runs out. Build it at a bend, against plated enemies.", "nearest")
+            .withToBuy(TermText.of(EffectKind.SOULFIRE), TermText.of(EffectKind.CHILL), TermText.of(EffectKind.DAZED),
+                    TermText.of(EffectKind.FREEZE), TermText.of("Scorched Earth"), TermText.of(TowerTerm.UNCHAINED));
 
     /** Flame, then what one stream gives an enemy; its tank has rows of its own. */
     @Override

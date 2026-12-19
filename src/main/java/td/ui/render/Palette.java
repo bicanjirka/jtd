@@ -118,7 +118,7 @@ public enum Palette implements ColorRole {
     /** Interference's tone. */
     /** The magazine's and the Volleys' tone. */
     TERM_MAGAZINE,
-    /** The tone of the Range and Attune lines. */
+    /** The tone of the Range lines. */
     TERM_BASE_PERK,
     /** Info-panel tones: a damage type, and an upgrade gate met or not. */
     DAMAGE_PHYSICAL,

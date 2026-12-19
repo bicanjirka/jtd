@@ -45,7 +45,7 @@ Mouse: move to preview placement, click to place or to select a placed tower. In
 hovering a node shows what it does and what a click would do; a click buys it with every node it
 needs first, in one payment or not at all, and a right-click on an owned node downgrades it (after a
 confirmation, unless all of it refunds in full) with every node that depends on it. Between waves, a click on a
-cluster's other member switches to it. A click on an open tier's numeral strip, whose foot shows its digit key, does
+cluster's other member switches to it, after a confirmation when the switch carries or sells anything. A click on an open tier's numeral strip, whose foot shows its digit key, does
 what that key does: it buys, left to right, each of the tier's nodes in no cluster that is on offer and affordable. Click a moving enemy, invisible ones too (when not placing a
 tower), to inspect it: the side panel shows its live health, stats, effects, traits and casts, updating even while paused,
 and keeps a "Killed" or "Leaked" line after it's gone until your next click. Hovering an enemy in
@@ -63,17 +63,20 @@ shows as mood, and only while it has something to tell:
   ready, empty again as it casts. Hidden while every ability is ready and no enemy is in range.
 - **Queue**, the Mortar's whole magazine in firing order, the shells the next firing loads first and larger, each in
   its kind's colour; shown while it holds any shell but a Normal. At low zoom the queued shells are dots.
-- **Fill**, the Scorcher's oil: a bar as full as its tank. Hidden while the tank is full and no enemy is in range. The
-  Info pane's bar is as long as the tank is large, the gauge column's width for the largest, and marks off what the
-  next second takes or brings.
+- **Fill**, the Scorcher's tank: a bar as full as its tank. Hidden while the tank is full and no enemy is in range. The
+  Info pane's bar, named for the fuel it burns, is as long as the tank is large, the gauge column's width for the
+  largest, and marks off what the next second takes or brings.
+- **Notches**, an Obelisk's days toward Yesterday: a notch a day, the full ones lit, every one lit while its sun runs
+  backward.
 
-The Aerie (its nest shows its missiles), the Beacon and the Obelisk wear none.
+The Aerie (its nest shows its missiles), the Beacon and an Obelisk without Yesterday wear none.
 
 In a selected tower's Info pane, what it holds is one line each, its face and name on the left and its gauge from the
 middle of the pane, where the right column of stats starts: Steady Aim's stacks and the Aerie's Nest as a cell per
-place (each missile in its kind's face, the stack that fades next dimming, the next missile filling its place), a Burst
-fork's abilities as their bars, the Scorcher's Oil, and the Mortar's Magazine as its shells, whose name opens each
-kind's share of the shots.
+place (each missile in its kind's face, the stack that fades next dimming, the next missile filling its place), every
+spell as its bar (the Sniper's Patience, a Burst fork's Sparks or Souls, the Scorcher's Strain, the bar of the
+Aerie's stone), the Scorcher's tank, and the Mortar's Magazine as its shells, whose name opens each kind's share of
+the shots.
 
 A tower's info pane shows Range, then how it deals damage: a hit tower its Physical or Magic damage (/hit), Fire
 rate (/s) and DPS (/target: damage times fire rate times the average crit, before the target's defences), the Scorcher its
@@ -100,15 +103,17 @@ and its upgrades cost.
 
 Every tower, the Beacon included, has its own upgrade tree of five tiers, shown in place of the
 wave preview once the tower is selected. A tier opens with XP alone (Tier I at 60, Tier II at 120, Tier III at 200,
-Tier IV at 350); Tier IV has no upgrades yet and gives nothing as it opens, though the tower still rises to it;
+Tier IV at 350), the same on every level;
 every tower an enemy reached earns its bounty as XP when its walk ends,
 killed or leaked (a Beacon earns with the towers it lights). Once a tier is open its upgrades cost only credits, and
-a tier may give the tower stats or a perk of its own, free from the moment its XP opens it and never refunded: its tier node,
-first in the tier's row and drawn as a rhombus marked with what it gives, which no click buys or sells. In a
+every tier gives the tower stats, a perk or a mechanic of its own, free from the moment its XP opens it and never
+refunded: its tier node, first in the tier's row and drawn as a rhombus marked with what it gives, which no click buys
+or sells. Tier 0's is the tower's signature, held from the moment it is built: the Sniper's Steady Aim, the Burst's
+Splash, the Mortar's Heavy shells, the Scorcher's Oil, the Aerie's Freeze, the Obelisk's Drag and the Beacon's Lantern. In a
 tier an upgrade stands alone, follows one it needs (in the same tier or the one below), or belongs to a cluster:
 one framed set of which a tower keeps one active, switched for free between waves. A switch carries each owned
 follow-up of the old one to its counterpart behind the new one, a member of the follow-up's own cluster, for free
-along the whole chain, and sells back the rest of what came after the old one. Attune, in Tier 0, gives each tower its own mechanic. The Burst's Stormcaller or Hexer is a
+along the whole chain, and sells back the rest of what came after the old one. The Burst's Stormcaller or Hexer is a
 Tier I cluster like any other, and its pick makes it a Stormcaller or a Hexer; switching sides later works only
 between waves and sells those of the old side's upgrades it does not carry. A downgrade takes a node back with everything that needs it, refunds three quarters of what
 they cost (selling afterwards pays what selling would have) and reopens the choices they made. Upgrade
@@ -122,16 +127,29 @@ path), one that taunts, then its own choice.
 A round node changes a number, a square one adds an ability and a rhombus is a tier's free node; where a tree holds two builds, one leans left and
 the other right. Where the builds are the two members of a cluster (the Burst's Stormcaller and Hexer), their
 nodes share slots: a slot shows the picked side's node, the hovered side's while you hover one, and a dashed `?`
-before either is picked. A tower in the Towers bar is drawn as a node is, its price on the tag at its foot. A small badge on a node's corner stands for a need more than a tier below. Selecting a Beacon marks every
+before either is picked. The members of a cluster that follows another may stand so too, one slot each: a follow-up
+shows only once the member it follows is picked (the Scorcher's captives' nodes). Every numeral, I to IV, stands in
+the tier band's strip, never in a node. A tower in the Towers bar is drawn as a node is, its price on the tag at its foot. A small badge on a node's corner stands for a need more than a tier below. Selecting a Beacon marks every
 tower in its light with a small gold diamond.
 
 ```mermaid
 flowchart BT
-    t0[Tier 0<br/>Attune, Range, the tower's own] -->|XP 60| t1[Tier I]
+    t0[Tier 0<br/>the tower's signature, free] -->|XP 60| t1[Tier I]
     t1 -->|XP 120| t2[Tier II]
     t2 -->|XP 200| t3[Tier III]
-    t3 -->|XP 350| t4[Tier IV<br/>empty for now]
+    t3 -->|XP 350| t4[Tier IV<br/>spells and finishers]
 ```
+
+### Spells
+
+Some nodes bring a spell: the Sniper's Snap Shot and Long Shot, a Burst fork's abilities, the Scorcher's Unchained and
+the bar of the Aerie's stone. Each spell has its own bar of five units, and the tower's own work fills all of them at
+once (the Sniper's hits as Patience, the Burst's damage as Sparks or Souls, the Scorcher's fuel as Strain, the Aerie's
+freezes and its Alarm); a spell casts once its bar holds its cost and it has a target, beside the tower's own attack,
+which only a spell that takes aim holds silent meanwhile. A bar starts every wave with one unit (a Burst's full, with
+Full Bars), but the Aerie's: that one is kept from wave to wave and in a save, and a switch of its stone empties it. A
+spell's own hits charge no bar, but for two of the Burst's: a crit of an Arc gives charge back, and the Static a Storm
+Cloud's bolts leave earns Sparks when it discharges. A spell already cast goes on while its tower is frozen.
 
 ### Towers in ice
 
@@ -147,8 +165,8 @@ A Beacon the Blackout keeps dark gives nothing, a thread across its lamp, until 
 An enemy is made of four kinds of thing, and each belongs to exactly one:
 
 - **Stats** are the numbers every enemy has, zero or not: Move speed (cells/s), Armor and Magic resist (a hit
-  keeps `100 / (100 + armor)` of itself), Plating and Insulation (dmg every physical or magic hit loses; Flat
-  penetration ignores them), Resilience (against crits; 100 is crit-immune, a negative value makes crits stronger), Agility
+  keeps `100 / (100 + armor)` of itself), Plating and Insulation (dmg every physical or magic hit loses;
+  Crack and Singe take them away, and Shadow damage passes insulation), Resilience (against crits; 100 is crit-immune, a negative value makes crits stronger), Agility
   (aimed shots miss; a negative value means no dodges and more crits), Physical, Magic and Damage over time taken (%), Spirit (what its regeneration restores and its shields hold),
   Regeneration (hp/s; at a negative value it crumbles, losing health on its own) and Tenacity (how long its debuffs last: `100 / (100 + t)` of their time at a positive
   value, `1 - t / 100` at a negative one; it cuts a pool's damage with its time). An immunity is a trait of its own: that effect never takes hold.
@@ -203,8 +221,8 @@ name in an enemy's sheet for its rules: what a kill scores, how each Freeze shor
 one can hold it.
 Every enemy gains traits or abilities as it climbs. What an ability calls in (Squires, Broodlings, Raindrops, Embers,
 Mirror Images, Knights of the Order) is a ladder of its own and comes at its caster's rank, held to its own top, unless the ability names a
-rank. The Sniper's Headhunter and its hunted-first aim reach Elites and Champions, never a Boss; its Executioner
-spares Elites and above. Elite and Champion Walkers and Menders and the Champion Knight carry adaptive armor: it resists
+rank. The Sniper's Headhunter and its hunted-first aim reach Elites, Champions and Bosses; its Executioner spares
+Champions and Bosses. Elite and Champion Walkers and Menders and the Champion Knight carry adaptive armor: it resists
 whichever damage type (physical or magic) has landed most this level, from not at all at an even split up to full
 strength against a one-type defence.
 
@@ -217,7 +235,8 @@ of its own:
 - **What it is worth:** it takes every life if it gets through. Its kill pays its bounty and the towers' XP like any
   other, and scores a score set by hand: twice that where it enters, once at the exit, more the earlier on its path it
   falls.
-- **What does not work on it:** it takes no affix, no Gust shoves it and no Rewind but its own turns it back, except
+- **What does not work on it:** it takes no affix, no Gust shoves it, no Executioner kills it outright, no Obelisk's
+  Yesterday puts it back, no Aerie's eagles carry it, and no Rewind but its own turns it back, except
   while it stands at its stand, when the Rewinds of those near it turn its health back too. Backlash turns its
   restores as any enemy's: no more than the hex's points, so one cast never takes more than that off it.
 - **Phases:** it may fight in several. A row of dots past its health bar counts them, filled for those it has come to
@@ -279,7 +298,9 @@ strikes. A demon's head dives onto an enemy as its Doom comes due and bites as i
   symbols in a fixed order, three in a row and the rest piled. A stacking mark fills from below as it stacks and is
   full, edged white, at its cap. At low zoom on a crowded lane the belt shows as coloured beads.
 - **A rim of light** on the outline: its strongest boon (sprinting, hastened, spellproof, unyielding, resolve).
-- **Over its head**: the rank badge, the affix pips, and Silenced's struck speech bubble.
+- **Over its head**: the rank badge, the affix pips, Silenced's struck speech bubble, and the rune sign of an
+  Obelisk's Runestone, which fills in five parts toward its next strike.
+- **On its health bar**: the part a Doom will take, all of it with a skull when the Doom will kill.
 
 A sign pops briefly as its status lands and fades as it runs out. Selecting a tower brings forward the statuses it
 puts on enemies: they come first on every belt, past its cap, and the other belt signs dim. Selecting an enemy shows
@@ -307,7 +328,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Doom | Hex | Debuff | When it ends, it takes a share of all the damage it took while it lasted, as true shadow damage: no resist or debuff changes it. A Hexer holds one at a time for each enemy a cast curses. |
 | Blight | Hex | Debuff | It has Poison for as long as this lasts, and a slow that grows to its strongest as it ends. |
 | Backlash | Hex | Debuff | What would heal or shield it, up to the points the hex holds, strikes it as magic damage instead, for what it would have given and when it would have given it: its Regeneration, a Heal and Rewinds as they come, a Shield at once for what it would hold. What is left of one past those points lands, a Shield thinner, and once they are spent the hex ends. Tenacity shrinks the points, not its time. |
-| Effigy | Hex | Debuff | While it lasts it also loses a share of the health every other enemy round it loses, whoever took it, as true damage; what it loses so is never passed on again. An enemy carries one Effigy. |
+| Effigy | Affliction | Debuff | While it lasts it also loses a share of the health every other enemy round it loses, whoever took it, as true damage; what it loses so is never passed on again. An enemy carries one Effigy. |
 | Silence | Control | Debuff | Its abilities don't fire and what it is casting breaks; abilities on death and auras still do. |
 | Anchor | Control | Debuff | Holds Move speed to at most 75% of its base, whatever raises it, and it comes back over its last 0.5 s. |
 | Unravel | Weakness | Debuff | Each stack: Magic resist -5, up to 20 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
@@ -336,19 +357,26 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Frenzy | Buff | Faster attacks for the next few shots; a second one starts them over. |
 | Haste | Buff | Faster attacks for a while. |
 | Fourth Shot | Buff | A shot that is sure to crit. |
-| Hollow Point | Buff | A shot that hits harder. |
 | Silver Round | Buff | A shot of magic damage that ignores some magic resist. |
-| Magazine | Buff | The shells it has ready, in the order it fires them; a new one at the back draws its kind by lot, each kind as likely as its weight among the kinds it owns. The pane shows the shells the next firing loads and five behind them, a pie past the last one for what the next draw may bring, and under them each kind's share of every shot over a long run. |
+| Hollow Point | Buff | A shot that hits harder. |
+| Grudge | Buff | More damage against Elites, Champions and Bosses: each hit on one that does not crit adds to it, and the first crit of a shot it aimed, at any enemy, spends it all; it raises every shot, whichever it hits, and lasts until the wave ends. |
+| Patience | Buff | The Sniper's currency: every hit of its shots that lands earns some, a spell's own hits none; all of it goes into each of its abilities at once. |
+| Snap Shot | Buff | A shot outside the reload at the first enemy in range that starts a cast: sure to crit, it breaks the cast, and no two Snipers spend one on the same cast. |
+| Long Shot | Buff | The rifle falls silent and aims at the healthiest enemy in sight anywhere, following it; then one shot hits it many times over, and every other enemy in sight near its line for a share. A Freeze, or the enemy dying or hiding, breaks the aim and keeps the cost. |
+| Pursuit | Buff | A target that walks out of range alive and in sight is shot at a few more times, at the normal reload, before any other target; it ends when the enemy dies or hides or the tower is stopped. |
+| Splash | Buff | Where a shot lands it bursts: every enemy within the blast's edge takes a share of its hit, every enemy within its radius all of it. |
 | Heavy | Buff | A shell that hits harder than a Normal one and flies slower. |
-| Nuke | Buff | Two Heavy shells fused: a harder hit in a wider blast that leaves fallout applying Dead Zone and Sicken, and a flash that gives every enemy on the board Radiation. |
+| Nuke | Buff | Two Heavy shells fused: a harder hit in a wider Splash that leaves fallout applying Dead Zone and Sicken, and a flash that gives every enemy on the board Radiation. |
 | Payload | Buff | A special shell: the Mortar's damage as magic, and ground it leaves where it lands. |
 | Napalm | Buff | A Payload that leaves flames that apply Burn. |
-| Tar Shell | Buff | A Payload that leaves tar applying Tar and Poison. |
-| Cryo | Buff | A Payload that leaves frost dealing magic damage and applying Chill, and Freeze to an enemy that stays. |
+| Tar Shell | Buff | A Payload that leaves tar applying Tar and Poison, and holding Wither on whatever stands in it. |
+| Cryo | Buff | A Payload that leaves frost dealing magic damage, more to an enemy under Freeze, and applying Chill, and Freeze to an enemy once it has taken enough pulses of frost. |
 | Flare | Buff | A Normal shell that also leaves a flare lasting until the wave ends; every enemy that enters it gains Reveal. |
 | Magazine | Buff | The shells it holds, front first: each firing loads the front ones, and new ones drawn by lot join behind; a kind's share is how many of the shots it is over a long run. |
 | Barrage | Buff | The front shells loaded together and fired one after another at one target. |
-| Carpet Bombing | Buff | The front shells loaded together, a Normal between each two, and laid along the path from the target back toward where the enemies come from. |
+| Carpet Bombing | Buff | The front shells loaded together, a Normal between each two, and laid along the path with the middle one on the target. |
+| Nest | Buff | The missiles it holds ready: it loads one whenever it has room, so it is full at every wave start, and with an enemy in range they launch one after another, each picking its own target. |
+| Shadow | Buff | Magic damage that goes past Shield and insulation; magic resist still holds. |
 | Frost | Buff | The plain missile: it applies Freeze to the enemy it hits. |
 | Ruby | Buff | A missile that deals more damage, and whose Freeze also holds an enemy immune to it. |
 | Shade | Buff | A missile that deals Shadow damage and more of it, applies Wither for as long as its Freeze. |
@@ -358,38 +386,39 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Ice Wake | Buff | While a Freeze the tower landed holds, every enemy walking close past the ice gains Chill. |
 | Eagles | Buff | A Moonstone Aerie's spell: eagles fly fast to the enemy nearest its exit, but a Boss, take it up and carry it back along its lane, Airborne and open to every tower meanwhile; two Aeries never send them for one enemy. |
 | Ice Shockwave | Buff | A Bloodstone Aerie's spell: a ring grows slowly from the tower over the whole board, and each enemy it passes takes magic damage, one Unravel and a Freeze that holds the immune and passes a Shield, with Wither for as long. |
-| Light | Buff | A Beacon's circle: every enemy in it gains Reveal, while inside and a moment after, and every other tower whose centre is in it is Lit; lights that overlap stack. |
+| Light | Buff | A Beacon's circle: every enemy in it gains Reveal, while inside and a moment after, and the Beacon and every tower but another Beacon whose centre is in it takes less of the jam; lights that overlap stack. |
 | Lit | Buff | In a Beacon's Light: it takes less of the jam and the blinding enemies put on it. |
-| Spotlight | Buff | The lantern's beam holds one enemy in the light until it dies or leaves, then picks again; the held enemy has Priority. |
-| Nest | Buff | The missiles it holds ready: it loads one whenever it has room, so it is full at every wave start, and with an enemy in range they launch one after another, each picking its own target. |
-| Jammed | Debuff | An enemy nearby slows its attacks and shortens its range. |
+| Spotlight | Buff | The lantern's beam holds one enemy in the light until it dies or leaves, then picks again; the held enemy has Priority, so every tower that picks one target turns to it. |
+| Jammed | Debuff | An enemy nearby slows its attacks and shortens its range, or its blast makes the tower miss. |
 | Flame | Buff | Fuel a second the stream pours into the Burn of each enemy in the cone. |
-| Oil | Buff | What the stream runs on; it lights on a full tank with an enemy it sees in its cone, streams until the tank is empty or no enemy it sees is left in range, and refills while it doesn't stream. |
+| Oil | Buff | The fuel every Scorcher starts on; it lights on a full tank, streams until the tank is empty or no enemy it sees is left in range, and refills while it doesn't stream. |
 | Core | Buff | The middle of the cone's width, where its target always stands; it pours more. |
-| Dragon's Breath | Buff | A long stream that uses little oil from a tank that refills fast, at a weaker flame. |
+| Daemon's Blood | Buff | A captive daemon's blood for a fuel: a hot stream of Soulfire that is slow to refill. |
+| Dragon's Breath | Buff | A captive dragon's fire for a fuel: a weak stream that almost never stops. |
+| Yeti's Breath | Buff | A captive yeti's breath for a fuel: it feeds no pool, but pulses cold, magic damage and Chill. |
+| Torment | Buff | Each second of the stream, an enemy whose Soulfire holds enough fuel gets Daze. |
+| Terror | Buff | Each second of the stream, an enemy whose Burn holds enough fuel gets Daze; its armor and plating add to the Burn it takes. |
+| Cold Snap | Buff | The cold pulses count toward a Freeze, with every other frost the enemy takes. |
+| Strain | Buff | The Scorcher's currency: its captive strains at its chains as the stream pours out the fuel drained from it. |
+| Unchained | Buff | A cast with the Strain the stream earned: the captive breaks loose and pours the tower's Flame, with what the tower's nodes put on an enemy but none of its stream's bands, where the tower cannot reach, and stops whom it reaches. |
 | Sundial | Buff | The stone's shadow, turning around it all the time, past the field; every enemy it passes, hidden ones too, takes a hit it cannot dodge, and one stack of Toll a turn from every stone together. |
 | Frailty | Buff | Each stack of Toll makes the enemy take more damage from every source. |
-| Shadow | Buff | Magic damage that goes past Shield and insulation; magic resist still holds. |
-| Heatstroke | Buff | Each second of the stream, an enemy whose Burn holds enough fuel is Dazed. |
-| Thermal Shock | Buff | More flame into an enemy another tower holds with Chill, Freeze or Daze. |
-| Meltdown | Buff | An enemy's armor and plating add to the Burn it takes, a share for each point up to a limit. |
 | Kinship | Buff | Towers in a Beacon's Light learn faster for every other kind of tower in the same light. |
-| Mentor | Buff | The tower in a Beacon's light that has learned least learns twice as fast. |
-| Breakthrough | Buff | A tower in a Beacon's light opening a tier teaches every other tower in it a little. |
-| Daylight | Buff | An enemy in a Beacon's light gives its allies no aura: no shroud, command, mending, ward or jam reaches out of it. |
-| Prism | Buff | A Beacon's light carries the mark of every kind of tower it lights; the mark fades by its own rule once the enemy leaves. |
-| Watchman | Buff | A Beacon's light also rests on one Lit tower that aims single shots and has an enemy that hides in its range; every enemy in that tower's range is Revealed while the light stays on it. |
+| Mentor | Buff | The tower in the light that has learned least learns twice as fast. |
+| Breakthrough | Buff | A tower in the light opening a tier teaches every other tower in it a little. |
+| Daylight | Buff | An enemy in the light gives its allies no aura: no shroud, command, mending, ward or jam reaches out of it. |
+| Prism | Buff | The light carries the mark of every kind of tower it lights: every enemy inside holds that tower's debuff, which fades by its own rule once it leaves. |
+| Watchman | Buff | The light also rests on one Lit tower that aims single shots and has an enemy that hides in its range, the one that reaches furthest: every enemy in that tower's range gains Reveal; the light stays on it while an enemy that hides stands there. |
 | Shatter | Buff | As a Freeze the tower landed ends, the ice bursts on the enemies around it. |
-| Splash | Buff | Where a stone lands it bursts: every enemy within the blast's edge takes a share of its hit, every enemy within its radius all of it. |
 | Arc | Buff | Lightning a primed stone carries from where it lands, jumping from enemy to enemy as magic. |
+| Spark | Buff | The Stormcaller's currency: its stones earn it by the damage they deal, its passive by the damage its discharges deal, as their spark lands at the tower; all of it goes into each of its abilities at once. |
+| Soul | Buff | The Hexer's currency: its stones earn it by the damage they deal, its passive by the damage its bursts deal, as their soul lands at the tower; all of it goes into each of its abilities at once. |
 | Hex | Buff | A curse a Hexer casts with its Soul; each kind does its own thing. |
 | Static | Buff | Every enemy its stones or their lightning damage carries a stack, one per Stormcaller unless a node lets each hit add more; badly hurt, the enemy discharges into itself for each stack, and every hit after that discharges at once; what it deals flies home to each Stormcaller that tagged it as Spark. |
 | Soulbrand | Buff | Every enemy its stones damage carries a stack, one per Hexer unless a node lets each hit add more; when it dies it bursts for each stack, and what the burst deals flies home to each Hexer that tagged it as Soul. |
-| Spark | Buff | The Stormcaller's currency: its stones earn it by the damage they deal, its passive by the damage its discharges deal, as their spark lands at the tower; all of it goes into each of its abilities at once. |
-| Soul | Buff | The Hexer's currency: its stones earn it by the damage they deal, its passive by the damage its bursts deal, as their soul lands at the tower; all of it goes into each of its abilities at once. |
 | Shockwave | Buff | A discharge into every enemy in range, as magic. |
 | Thunderstrike | Buff | Lightning onto the healthiest enemy in range, as magic, and leaves it Dazed. |
-| Storm Cloud | Buff | A cloud that follows an enemy and strikes the healthiest enemy under it again and again, as magic, leaving Static. |
+| Storm Cloud | Buff | A cloud that follows an enemy and strikes the healthiest enemy under it again and again, as magic, leaving Static. A Burst holds one at a time: its bar waits full until the cloud ends. |
 
 Stacks wear off one per second once nothing adds more, and every other debuff runs out on its own clock, whatever the enemy's spirit. Effects don't change one another, with two exceptions: a pool earns its marks while it lasts, and a Reveal keeps Invisibility out.
 
@@ -409,9 +438,9 @@ burning through a freeze. Selling a tower fades out every zone it left, as a wav
 
 | Zone           | Made by                    | What it does to enemies inside |
 |----------------|----------------------------|--------------------------------|
-| Burning ground | Mortar's Napalm            | Burns them |
-| Tar            | Mortar's Tar Shell         | Poisons them and leaves them Tarred (slowed 40%) |
-| Frost ground   | Mortar's Cryo              | Chills them, and freezes one that stays inside a while; a frozen one's wait pauses |
+| Burning ground | Mortar's Napalm; a Scorcher's Scorched Earth, along the line its breath lay on | Burns them |
+| Tar            | Mortar's Tar Shell         | Poisons them, leaves them Tarred (slowed 40%) and holds Wither on them while they stand in it |
+| Frost ground   | Mortar's Cryo              | Chills them and deals magic damage, three times as much to a frozen one; each pulse an unfrozen one takes counts toward its Freeze, with every other frost it takes, and the 4th freezes it |
 | Fallout        | Mortar's Nuke              | Drains their spirit and leaves them in a Dead Zone |
 | Flare          | Mortar's Flare             | Reveals them for 3 s; it lasts until the wave is over, and a Mortar keeps only its newest three |
 | Healing ground | Magma, from Veteran; an Elite Raincloud; the Molten Core | Heals them; it lasts 4 to 6 s |
@@ -450,12 +479,12 @@ the same in every mode, and the towers' own art is never hidden. The choice is k
 
 Only a hit can crit: a shot, a blast, a beam pass. Damage over time (a burn, a poison, a field)
 never does, and a stream is no hit. Each tower has its
-own Crit damage (150% unless an upgrade raises it). A guaranteed crit lands whenever the enemy's
+own Crit damage (200% unless an upgrade raises it). A guaranteed crit lands whenever the enemy's
 resilience is below 100; at 100 nothing crits. Negative resilience makes crits hit harder, and negative agility multiplies their chance (-50 turns 20% into 30%);
 Each stack of Expose takes 25 agility and 25 resilience. Armor and magic resist never go below 0.
 
 An enemy with agility can dodge a hit aimed at it alone: the Sniper's shot and its Ricochet bounces, the Aerie's
-missiles.
+missiles. A dodged shot does not bounce on, and the hits along a Long Shot's line are never dodged.
 The chance is `agility / (agility + 100)` (25 dodges 20%, 100 dodges 50%),
 after the tower's accuracy, which cancels agility point for point. A dodged hit deals nothing, can't
 crit and sets off nothing a hit would. Area damage,

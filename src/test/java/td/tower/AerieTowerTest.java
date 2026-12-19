@@ -19,6 +19,7 @@ import td.fixtures.WorldFixtures;
 import td.path.FinishLine;
 import td.path.Vec2;
 import td.stat.DisruptionPenalty;
+import td.stat.TowerFreeze;
 import td.term.Term;
 import td.tower.ability.AbilityBar;
 import td.tower.ability.AbilityUnits;
@@ -47,6 +48,7 @@ import td.zone.ZoneOwner;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -668,6 +670,11 @@ class AerieTowerTest {
         assertThat(enemy.effectStacks(EffectKind.UNRAVELED)).isZero();
     }
 
+    /** {@code round} over and over, from its start, through {@code tower}'s full nest. */
+    private static List<MissileKind> roundThrough(ComposedTower<AerieTower> tower, MissileKind... round) {
+        return IntStream.range(0, tower.kind().nestMissiles().size()).mapToObj(i -> round[i % round.length]).toList();
+    }
+
     @Test
     void eachStoneFillsTheNestsPlacesByItsOwnRoundWhicheverNodeCameFirst() {
         ComposedTower<AerieTower> moon = this.towerWith(MOONSTONE, RUBY);
@@ -678,12 +685,12 @@ class AerieTowerTest {
         blood.readyForWave();
         richBlood.readyForWave();
 
-        assertThat(moon.kind().nestMissiles()).containsExactly(MissileKind.FROST, MissileKind.FROST,
-                MissileKind.MOONSTONE);
-        assertThat(blood.kind().nestMissiles()).containsExactly(MissileKind.FROST, MissileKind.RUBY,
-                MissileKind.SHADE);
-        assertThat(richBlood.kind().nestMissiles()).containsExactly(MissileKind.RUBY, MissileKind.SHADE,
-                MissileKind.RUBY);
+        assertThat(moon.kind().nestMissiles()).isNotEmpty().containsExactlyElementsOf(
+                roundThrough(moon, MissileKind.FROST, MissileKind.FROST, MissileKind.MOONSTONE));
+        assertThat(blood.kind().nestMissiles()).isNotEmpty().containsExactlyElementsOf(
+                roundThrough(blood, MissileKind.FROST, MissileKind.RUBY, MissileKind.SHADE));
+        assertThat(richBlood.kind().nestMissiles()).isNotEmpty().containsExactlyElementsOf(
+                roundThrough(richBlood, MissileKind.RUBY, MissileKind.SHADE));
     }
 
     @Test
@@ -974,5 +981,60 @@ class AerieTowerTest {
 
         assertThat(boss.activeEffect(EffectKind.FREEZE)).hasValueSatisfying(freeze ->
                 assertThat(freeze.remainingTicks()).isLessThan(freezeTicks));
+    }
+
+    /** Freezes {@code tower} from now on, for longer than any test waits. */
+    private static void freeze(GameWorld world, ComposedTower<?> tower) {
+        world.towerFreezes().freeze(tower.origin(), TowerFreeze.onPicked(0, 0, 0, 100_000));
+    }
+
+    @Test
+    void aRingAlreadyCastGoesOnOverTheBoardWhileItsTowerIsFrozenAndChargesNothing() {
+        ComposedTower<AerieTower> tower = this.towerWith(BLOODSTONE);
+        tower.fillAbilityBars();
+        FakeEnemyMob near = this.enemyAt(tower, OUT, 0);
+        FakeEnemyMob far = this.enemyAt(tower, 10 * SCALE, 0).movingAt(0f);
+        this.enemies(near, far);
+        tower.doTick(this.tick++);
+        List<RingMark> cast = tower.kind().spellMarks().rings();
+        freeze(this.context, tower);
+
+        for (int i = 0; i < 1000 && !far.hasEffect(EffectKind.FREEZE); i++) {
+            tower.beginTick(this.tick);
+            tower.doTick(this.tick++);
+        }
+
+        assertThat(cast).hasSize(1);
+        assertThat(tower.isFrozen()).isTrue();
+        assertThat(far.hasEffect(EffectKind.FREEZE)).isTrue();
+        assertThat(barOf(tower)).isEqualTo(AbilityUnits.none());
+    }
+
+    @Test
+    void eaglesAlreadySentKeepCarryingTheirEnemyWhileTheirTowerIsFrozen() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob runner = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("runner"));
+        int t = 1;
+        for (; t < 2000 && !FinishLine.isAtLanesEnd(runner.pathShare(), runner.distanceToExit(), SCALE); t++) {
+            EnemyFixtures.tickEnemies(world, t, t);
+        }
+        ComposedTower<AerieTower> tower = TowerFixtures.aerieOwning(world, 28, 1, UpgradeTree.of(MOONSTONE), MECHANICS);
+        tower.fillAbilityBars();
+        tower.doTick(t);
+        double taken = runner.distanceToExit();
+        freeze(world, tower);
+        List<Double> carried = new ArrayList<>();
+
+        for (int end = t + 20; t < end; ) {
+            t++;
+            EnemyFixtures.tickEnemies(world, t, t);
+            tower.beginTick(t);
+            tower.doTick(t);
+            carried.add(runner.distanceToExit());
+        }
+
+        assertThat(tower.isFrozen()).isTrue();
+        assertThat(runner.isCarried()).isTrue();
+        assertThat(carried.getLast()).isGreaterThan(taken);
     }
 }

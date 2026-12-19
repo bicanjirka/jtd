@@ -4,6 +4,7 @@ import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.term.TermNumbers;
 import td.term.TermText;
+import td.tower.TowerTerm;
 import td.tower.targeting.HighestRankSelector;
 
 import java.util.List;
@@ -11,8 +12,8 @@ import java.util.Optional;
 
 /**
  * Hex of Doom: when it ends, a share of all the damage the enemy took meanwhile hits it again, through shields and
- * plating. Picks the highest rank, the closest to leaking among equals. Its Hexer holds one for each enemy a cast
- * curses.
+ * plating. Picks the highest rank, the closest to leaking among equals. Its Hexer has no more of them on at once than
+ * one cast curses.
  */
 public final class DoomHex implements Hex {
 
@@ -49,6 +50,7 @@ public final class DoomHex implements Hex {
     public TermText describe() {
         return TermText.of(EffectKind.DOOM, TermText.of("for " + TermNumbers.seconds(SECONDS) + "; when it ends, "
                 + TermNumbers.percent(HexSpec.DOOM_SHARE) + " of all the damage the enemy took meanwhile hits it again"
-                + " as true shadow damage; its Hexer holds one at a time for each enemy a cast curses"));
+                + " as magic ").plus(TowerTerm.TRUE_DAMAGE).plus(" that goes past ").plus(EffectKind.SHIELD)
+                .plus("; a Hexer has no more Dooms on enemies at once than one of its casts curses"));
     }
 }

@@ -102,12 +102,14 @@ public enum ScorcherFuel {
                     .plus(EffectKind.BURN).plus(". It holds its prey: once the enemy it streams at walks out of reach,"
                             + " the breath stretches after it over " + TermNumbers.seconds(PreyHold.SECONDS) + ", to "
                             + TermNumbers.times(PreyHold.REACH_TIMES) + " its reach and "
-                            + TermNumbers.percent(PreyHold.WIDTH_TIMES) + " of its width");
+                            + TermNumbers.percent(PreyHold.WIDTH_TIMES) + " of its width, until that enemy dies, hides"
+                            + " or walks past the longest stretch, or the stream ends: then the breath snaps back");
             case YETIS_BREATH -> TermText.of("its tank holds ").plus(TowerTerm.YETIS_BREATH).plus(": it feeds no ")
                     .plus(EffectKind.BURN).plus("; every " + TermNumbers.seconds(PULSE_SECONDS)
                             + " each enemy in the stream takes, as magic damage, the ").plus(TowerTerm.FLAME)
                     .plus(" the stream poured in that time, and ").plus(EffectKind.CHILL)
-                    .plus(" of " + TermNumbers.percent(CHILL) + " for " + TermNumbers.seconds(CHILL_SECONDS));
+                    .plus(" of " + TermNumbers.percent(CHILL) + " for " + TermNumbers.seconds(CHILL_SECONDS)
+                            + ": a pulse of frost. Feeding no fire, its stream gives no hidden enemy away");
         };
     }
 

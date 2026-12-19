@@ -33,8 +33,10 @@ import java.util.function.Supplier;
 /** What an Aerie's sheet says of it: its missiles' hit, and what its nest holds toward the next Release. */
 final class AerieSheet implements TowerSheetContent {
 
-    private static final SheetHeading HEADING = SheetHeading.of("Loads homing missiles into a nest that is full at "
-            + "every wave start, and launches them at the enemy that would leave soonest.", "soonest out");
+    private static final SheetHeading HEADING = SheetHeading.of("Catches whoever would escape first. Build it as your "
+            + "safety net, against fast enemies.", "soonest out")
+            .withToBuy(TermText.of(TowerTerm.RELEASE), TermText.of(TowerTerm.RUBY), TermText.of(TowerTerm.SHADE),
+                    TermText.of(TowerTerm.SHATTER), TermText.of(TowerTerm.EAGLES), TermText.of(TowerTerm.ICE_SHOCKWAVE));
     private static final Set<TowerStat> MISSILE_ROWS = Set.of(TowerStat.PROJECTILE_SPEED, TowerStat.PROJECTILE_SIZE,
             TowerStat.HUNT_RADIUS);
 

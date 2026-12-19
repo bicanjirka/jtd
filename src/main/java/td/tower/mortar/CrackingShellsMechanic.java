@@ -9,9 +9,12 @@ import java.util.Set;
 /** Every shell gives what its blast reaches a share of Crack. */
 public final class CrackingShellsMechanic implements MortarMechanic {
 
+    /** The stacks a shell's share of Crack is worth. */
+    static final int STACKS = 1;
+
     @Override
     public MortarSpec refineSpec(MortarSpec spec) {
-        return spec.withCrackStacks(1);
+        return spec.withCrackStacks(STACKS);
     }
 
     @Override

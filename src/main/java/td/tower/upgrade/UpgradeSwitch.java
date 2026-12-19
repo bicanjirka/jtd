@@ -26,6 +26,14 @@ public record UpgradeSwitch(Swap pick, List<Swap> carried, List<UpgradeNode> sol
         return this.pick.to();
     }
 
+    /**
+     * Whether the player confirms it before it happens: it sells something back or carries a follow-up. A misclick on
+     * the one would cost credits, on the other change more of the build than the node clicked.
+     */
+    public boolean asksFirst() {
+        return !this.carried.isEmpty() || !this.sold.isEmpty();
+    }
+
     /** Every place that changes hands: the pick's first, then the carried follow-ups'. */
     public List<Swap> swaps() {
         List<Swap> all = new ArrayList<>();

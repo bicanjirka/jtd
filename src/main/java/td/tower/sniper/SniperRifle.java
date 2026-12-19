@@ -71,9 +71,11 @@ final class SniperRifle {
         if (stats.has(TowerCapability.MAGIC_DAMAGE)) {
             unshaped = unshaped.withType(DamageType.MAGIC);
         }
-        ShotChain chain = ShotChain.of(change.apply(unshaped));
-        SniperShot shot = chain.shapedFor(target, owned);
-        this.flights.send(shot, stats, target, chain, claim);
+        SniperShot shot = change.apply(unshaped);
+        for (SniperMechanic mechanic : owned) {
+            shot = mechanic.shape(shot, target);
+        }
+        this.flights.send(ShotChain.of(shot), stats, target, claim);
         return firedRate + shot.attackSpeedBonus();
     }
 }

@@ -57,6 +57,21 @@ class BacklashTest {
     }
 
     @Test
+    void aBacklashedEnemysRegenerationStrikesItEvenAtFullHealth() {
+        float pointsPerSecond = 20f;
+        DefinedEnemyMob enemy = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("mending")
+                .withTraits(List.of(new RegenerationTrait(pointsPerSecond))));
+        List<Damage> credited = new ArrayList<>();
+        backlash(enemy, credited);
+        int full = enemy.getHealth();
+
+        enemy.doTick(1);
+
+        assertThat(credited).containsExactly(Damage.magic(Math.round(DamageUnits.ofPoints(pointsPerSecond) / TickRate.TICKS_PER_SECOND)));
+        assertThat(enemy.getHealth()).isLessThan(full);
+    }
+
+    @Test
     void aBossIsStruckLikeAnyEnemyForAllItsPoolTurns() {
         DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("boss")
                 .withTraits(List.of(new RegenerationTrait(20f))), Rank.BOSS);

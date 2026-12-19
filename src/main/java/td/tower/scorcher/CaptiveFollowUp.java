@@ -77,12 +77,13 @@ public record CaptiveFollowUp(boolean dazes, float meltPer, float meltMost, Zone
         }
         if (this.meltPer != 0f) {
             text = text.plus("; each point of an enemy's ").plus(EnemyStat.ARMOR).plus(" and ").plus(EnemyStat.PLATING)
-                    .plus(" adds " + TermNumbers.percent(this.meltPer) + " to the ").plus(pool)
-                    .plus(" it pours, up to " + TermNumbers.signedPercent(this.meltMost));
+                    .plus(" adds " + TermNumbers.percent(this.meltPer) + " to the fuel poured into its ")
+                    .plus(pool).plus(", up to " + TermNumbers.percent(this.meltMost) + " more");
         }
         if (this.snap.freezes()) {
             text = text.plus("every " + TermNumbers.ordinal(this.snap.pulses())
-                    + " pulse of frost an enemy takes from any source while it has no ").plus(EffectKind.FREEZE)
+                    + " pulse of frost an enemy takes, the stream's cold pulses and any other source's alike, while it"
+                    + " has no ").plus(EffectKind.FREEZE)
                     .plus(" gives it ").plus(EffectKind.FREEZE)
                     .plus(" for " + TermNumbers.seconds(this.snap.ticks() / TickRate.TICKS_PER_SECOND));
         }

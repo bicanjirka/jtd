@@ -2,7 +2,6 @@ package td.ui.tower;
 
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
-import td.enemy.EnemyRegistry;
 import td.path.Bearing;
 import td.tower.Tower;
 import td.tower.obelisk.ObeliskTower;
@@ -44,14 +43,12 @@ final class ObeliskEffectFrameBuilder {
     private final int scale;
     private final int gameTime;
     private final double interpolationAlpha;
-    private final EnemyRegistry enemies;
     private final List<ZoneDraw> wards = new ArrayList<>();
-    /** Each rune-bearing stone's reach this frame: its centre and how far its field or its shadow reaches. */
-    private final List<RuneReach> runeReaches = new ArrayList<>();
+    /** Whom the runes of this frame's stones reach, as each stone says; one that two reach is here twice. */
+    private final List<EnemyMob> runeReached = new ArrayList<>();
 
-    ObeliskEffectFrameBuilder(SharedEffectFrameBuilder frame, EnemyRegistry enemies) {
+    ObeliskEffectFrameBuilder(SharedEffectFrameBuilder frame) {
         this.frame = frame;
-        this.enemies = enemies;
         this.scale = frame.scale();
         this.gameTime = frame.gameTime();
         this.interpolationAlpha = frame.interpolationAlpha();
@@ -82,39 +79,26 @@ final class ObeliskEffectFrameBuilder {
             }
         }
         this.strikes(obelisk.shadowStrikes().recent());
-        if (obelisk.bearsRune()) {
-            this.runeReaches.add(new RuneReach(x, y, Math.max(field, shadowReach)));
-        }
+        obelisk.addRuneReached(this.runeReached);
     }
 
     /**
-     * How far each enemy a rune reaches has counted toward its next strike: every enemy with Toll taken in the field or
-     * the shadow's reach of a stone that bears a rune. Read once every tower is added.
+     * How far each enemy a rune reaches has counted toward its next strike: every enemy with Toll taken that a stone's
+     * rune reached, as the stone says. Read once every tower is added.
      */
     Map<EnemyMob, RuneMark> runeMarks() {
-        if (this.runeReaches.isEmpty()) {
+        if (this.runeReached.isEmpty()) {
             return Map.of();
         }
         Map<EnemyMob, RuneMark> marks = new IdentityHashMap<>();
-        for (EnemyMob enemy : this.enemies.getEnemies()) {
+        for (int i = 0; i < this.runeReached.size(); i++) {
+            EnemyMob enemy = this.runeReached.get(i);
             int taken = enemy.tally(EffectKind.TOLL);
-            if (taken > 0 && this.inRuneReach(enemy)) {
+            if (taken > 0 && !marks.containsKey(enemy)) {
                 marks.put(enemy, new RuneMark(StoneSky.TOLLS_PER_STRIKE, taken % StoneSky.TOLLS_PER_STRIKE));
             }
         }
         return marks;
-    }
-
-    private boolean inRuneReach(EnemyMob enemy) {
-        for (int i = 0; i < this.runeReaches.size(); i++) {
-            RuneReach reach = this.runeReaches.get(i);
-            double dx = enemy.getX() - reach.x();
-            double dy = enemy.getY() - reach.y();
-            if (dx * dx + dy * dy <= (double) reach.radius() * reach.radius()) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /** A flash round each enemy the shadow struck a moment ago, opening, holding its strength, then fading. */
@@ -138,9 +122,5 @@ final class ObeliskEffectFrameBuilder {
         if (!this.wards.isEmpty()) {
             this.frame.addAt(new WardOutlineDraw(this.wards, this.scale), 0f);
         }
-    }
-
-    /** A rune-bearing stone's centre and how far its field or its shadow reaches, in board pixels. */
-    private record RuneReach(float x, float y, float radius) {
     }
 }

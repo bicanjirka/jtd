@@ -11,11 +11,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The burning ground a Scorcher's fire leaves, and where that ground still burns, so none is laid twice on it: a line
- * that could feed itself stops here. What it keeps is fight state, which {@link #endFight()} replaces whole.
+ * The burning ground a Scorcher's fire leaves, and where that ground still burns, so no patch is laid over any of it: a
+ * line that could feed itself stops here. What it keeps is fight state, which {@link #endFight()} replaces whole.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class LaidGround {
+
+    private static final double TOUCH_SLACK_PIXELS = 0.5;
 
     private final ZoneRoster zones;
     private final ZoneOwner owner;
@@ -38,18 +40,21 @@ final class LaidGround {
         }
     }
 
-    /** One of {@code line}'s patches at {@code (x, y)}, unless ground this tower laid still burns there. */
+    /** One of {@code line}'s patches at {@code (x, y)}, unless it would overlap ground this tower laid that still burns. */
     void lay(double x, double y, BurningLine line) {
         this.laid.removeIf(zone -> !zone.isBurning());
+        float radius = line.radiusCells() * this.cellPixels;
         for (Zone zone : this.laid) {
             double dx = zone.x() - x;
             double dy = zone.y() - y;
-            if (dx * dx + dy * dy <= (double) zone.radius() * zone.radius()) {
+            // Patches a line lays side by side only touch; the slack keeps rounding from reading that as overlap.
+            double apart = (double) zone.radius() + radius - TOUCH_SLACK_PIXELS;
+            if (dx * dx + dy * dy < apart * apart) {
                 return;
             }
         }
-        Zone patch = new Zone(ZoneKind.BURNING_GROUND, x, y, line.radiusCells() * this.cellPixels,
-                line.lifetimeTicks(), ZonePulse.of(line.pulseUnits()), this.owner);
+        Zone patch = new Zone(ZoneKind.BURNING_GROUND, x, y, radius, line.lifetimeTicks(),
+                ZonePulse.of(line.pulseUnits()), this.owner);
         this.zones.add(patch);
         this.laid.add(patch);
     }

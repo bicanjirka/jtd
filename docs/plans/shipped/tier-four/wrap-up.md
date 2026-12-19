@@ -25,7 +25,7 @@ flowchart LR
   | Beacon | Lantern, Lit | Afterglow, Spotlight, Daylight, Sanctuary, Prism, Watchman |
 
 - The popup's text per tower is two short sentences, what it does and when to build it. Use the drafts in
-  `docs/features/FEATURE-tier-four.md` § Identity cards.
+  `docs/features/shipped/FEATURE-tier-four.md` § Identity cards.
 - **Where:** `td/ui/hud/PanelTowerSelector`, `td/ui/sheet/TowerSheetText` (`shop`), `td/tower/AppliedEffects`, each
   tower's `*Sheet`. **Size:** S.
 - **Test (harm, what the player may know):** on a tree built in the test, the Free row holds what the free nodes of
@@ -39,7 +39,7 @@ flowchart LR
   share, a kept charge).
 - `TODO.md`: delete the entries this feature closed (the White tower and Bloodstone, the node that breaks casts, both
   Backlash entries); add the lines under "Postponed" below to "Feature ideas".
-- `values.md`: every "Where" is filled. Move `docs/features/FEATURE-tier-four.md` to `docs/features/shipped/` and this
+- `values.md`: every "Where" is filled. Move `docs/features/shipped/FEATURE-tier-four.md` to `docs/features/shipped/` and this
   plan to `docs/plans/shipped/` after the owner's last yes.
 - **Size:** S. No test.
 
@@ -60,7 +60,7 @@ orchestrator does not open them.
 | The Rift, round 6, a Beacon with the Lantern | Ghosts are Revealed in the light and for a moment after it (open since the design) |
 | Save in a level with a charged Aerie, quit, load | the bar is as it was |
 
-**Moments of play.** Write `docs/plans/tier-four/moments.md`: for each "Moment of play" line of the tower files, the
+**Moments of play.** Write `docs/plans/shipped/tier-four/moments.md`: for each "Moment of play" line of the tower files, the
 exact `jtd-run` commands that set it up (level, towers, nodes, a full bar, the wave), so the owner can watch each for
 half a minute and judge whether it is fun. The owner judges; nobody tunes.
 
@@ -84,8 +84,8 @@ The Fable part is last and nothing is built on it: if the usage limit is short, 
 > You review a finished feature of jTD, a Swing tower-defense game, before its owner accepts it. You have not seen
 > how it was built; judge what is there. Effort: high.
 >
-> Read `CLAUDE.md`, `docs/DESIGN.md`, `docs/features/FEATURE-tier-four.md` (what was asked) and
-> `docs/plans/tier-four/values.md` (the numbers that were asked). Then read your part of the change: `<the reviewer's
+> Read `CLAUDE.md`, `docs/DESIGN.md`, `docs/features/shipped/FEATURE-tier-four.md` (what was asked) and
+> `docs/plans/shipped/tier-four/values.md` (the numbers that were asked). Then read your part of the change: `<the reviewer's
 > row of the table>`.
 >
 > Report only the points `<the reviewer's points>` of this list, each finding with file and line and a way to see it:
@@ -114,7 +114,7 @@ the code as built, not a decision; a rule of play among them goes to the owner b
   Afterglow, Deep Singe, Slow Fade, Double Crack, the Alarm) appear nowhere but in a mechanic's own words.
 
 **For W2 (docs)**
-- `docs/features/FEATURE-tier-four.md` and one shipped doc still name Hard Casings. `docs/CONTENT.md` and
+- `docs/features/shipped/FEATURE-tier-four.md` and one shipped doc still name Hard Casings. `docs/CONTENT.md` and
   `docs/GAMEPLAY.md` still describe the old Scorcher (oil, Heatstroke) and the old Sniper nodes.
 - The Mortar's Cryo text says "from any ground", though the Yeti's cold pulses count toward the freeze too.
 - Balance tooling, not docs, but stale all the same: `.claude/skills/jtd-tower-retune/baseline/towers.tsv` and
@@ -182,10 +182,32 @@ the code as built, not a decision; a rule of play among them goes to the owner b
 - The speed fix in `ActiveEffects.apply` skips resolving a mob's stats when an effect joins one of its kind and
   adds the same (`EffectContribution.same`): a new input of the stat sheet from an effect must enter that comparison.
 
+**Left by the final review** (2026-12-19; every other finding was fixed or answered)
+- Let stand, each a structure the review named and nobody changed: the Beacon's light holds Watchman and Kinship as
+  switches with the rule in the tower, and `BeaconPrism` has a case per mark; the Aerie's ice rider is chosen by
+  comparison; `HexKeeper` and `BurstHexes` switch over the kind of hex; `HexEffectFrameBuilder` reads a Doom's payout
+  by a kind test, and the Scorcher's frame builders compare with one fuel each; the Mortar's `shakesTheGround()` goes by
+  the load stat; `Effect.timed` and `SniperFlights` became public for one caller each.
+- Rules the review found and the owner did not change: on a backward day only stones that own Yesterday turn
+  backward, so a Sundial stone without it is out of step that day; a Storm Cloud keeps following its enemy after that
+  enemy hides (its bolts skip the hidden); a Sniper sold while its Snap Shot flies leaves that cast claimed.
+- No test: how long the Watchman's Revealed lasts. `PerkPictograms` still has rows for `base.awaken` and
+  `base.transcendent`, which look as dead as Attune's was.
+- The eagles ask an enemy `canBeTargeted()` themselves: `InRangeTargetQuery` has no question about one enemy.
+- A Doom's skull can still overstate against a shield that nothing goes past and on an enemy held above a floor; any
+  other shield lets the payout through, as a shadow hit.
+
 **For the balance iteration**
 - `BenchBuilds` now takes a cluster's follow-up with the one member it sits behind, so build labels changed: stored
   runs keyed by label from before 2026-12-18 do not line up.
 - The Yeti's Breath has knobs of its own (`V-SC-YETI-*`), starting on Oil's numbers.
+
+- The price tables as built sum to 215 for either side of the Burst and 225 for the Obelisk, where "as today" would
+  be 230 and 240.
+- A Burst holds one Storm Cloud at a time (R35): in a thick crowd, with Feedback, its bar is full again before the
+  cloud ends.
+- Fire for Effect's call is capped by the magazine: a count above the magazine's size calls fewer shells than the
+  text says.
 
 ## What the balance iteration needs
 

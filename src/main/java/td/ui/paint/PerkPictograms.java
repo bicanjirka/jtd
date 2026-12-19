@@ -9,8 +9,6 @@ final class PerkPictograms {
     static final List<Map.Entry<String, String>> SPECS = List.of(
             // Range
             Map.entry("base.range", "S O9.4 12 5.8 ; F O9.4 12 1.6 ; S M15.4 12H21.4 M18.4 8.8L21.6 12L18.4 15.2"),
-            // Attune
-            Map.entry("base.attune", "F M5.6 8.6L9 3.8H15L18.4 8.6L12 20.6Z ; X M5.6 8.6H18.4 M9 3.8L10.4 8.6L12 20.6 M15 3.8L13.6 8.6L12 20.6"),
             // Awaken
             Map.entry("base.awaken", "S M2.2 12C6 5.6 18 5.6 21.8 12C18 18.4 6 18.4 2.2 12Z ; F O12 12 3.4 ; T M12 2.4V4.6 M5.6 4.2L6.8 6 M18.4 4.2L17.2 6"),
             // Transcendent

@@ -1,9 +1,12 @@
 package td.tower;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import td.fixtures.FakeAbilityMechanic;
 import td.fixtures.FakeTower;
 import td.fixtures.WorldFixtures;
+import td.tower.ability.AbilityUnits;
 import td.tower.proc.Proc;
 import td.tower.proc.ProcPayload;
 import td.tower.upgrade.Mechanic;
@@ -14,6 +17,7 @@ import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static td.tower.upgrade.MechanicCatalogue.entry;
@@ -39,6 +43,14 @@ class UpgradeOwnershipTest {
     /** The roots, with a follow-up behind each, the two follow-ups a cluster of their own. */
     private static final UpgradeTree FOLLOWED = UpgradeTree.of(A1, B1, A_NEXT, B_NEXT)
             .withCluster(UpgradeCluster.of("Roots", A1, B1)).withCluster(UpgradeCluster.of("Next", A_NEXT, B_NEXT));
+
+    private static final UpgradeNode A_LAST = UpgradeNode.of("a.last", "A last", PRICE).inTier(2).after(A_NEXT);
+    private static final UpgradeNode B_LAST = UpgradeNode.of("b.last", "B last", PRICE).inTier(2).after(B_NEXT);
+    private static final UpgradeNode LONE = UpgradeNode.of("lone", "Lone", PRICE);
+    /** The roots with a chain of two follow-ups behind each, and a node in no cluster beside them. */
+    private static final UpgradeTree CHAINED = UpgradeTree.of(A1, B1, A_NEXT, B_NEXT, A_LAST, B_LAST, LONE)
+            .withCluster(UpgradeCluster.of("Roots", A1, B1)).withCluster(UpgradeCluster.of("Next", A_NEXT, B_NEXT))
+            .withCluster(UpgradeCluster.of("Last", A_LAST, B_LAST));
 
     private final GameWorld context = WorldFixtures.newWorld();
 
@@ -181,6 +193,49 @@ class UpgradeOwnershipTest {
         assertThat(tower.abilities()).extracting(state -> state.ability().term().title()).containsExactly("Zap");
     }
 
+    @ParameterizedTest(name = "{index}")
+    @MethodSource("purchasesBeforeTheSwitch")
+    void aSwitchedTowerHoldsItsMechanicsInTheOrderItsLoadedSaveHoldsThem(List<UpgradeNode> bought) {
+        ComposedTower<FakeTower> played = this.chainedTower(0);
+        bought.forEach(node -> assertThat(played.buyUpgrade(node)).as(node.displayName()).isTrue());
+        played.switchTo(B1);
+        ComposedTower<FakeTower> loaded = this.chainedTower(2);
+
+        played.upgrades().owned().forEach(loaded::buyUpgrade);
+
+        assertThat(loaded.upgrades().owned()).isEqualTo(played.upgrades().owned());
+        assertThat(played.abilities()).extracting(state -> state.ability().term().title())
+                .containsExactlyElementsOf(loaded.abilities().stream()
+                        .map(state -> state.ability().term().title()).toList());
+    }
+
+    /** A plain pick, and picks carrying a chain, each with a node bought after the pick and the chain. */
+    private static Stream<List<UpgradeNode>> purchasesBeforeTheSwitch() {
+        return Stream.of(
+                List.of(A1, LONE),
+                List.of(A1, A_NEXT, LONE),
+                List.of(A1, LONE, A_NEXT),
+                List.of(A1, A_NEXT, A_LAST, LONE),
+                List.of(LONE, A1, A_NEXT, A_LAST));
+    }
+
+    /** A tower on the chained tree at {@code cell}, every node bringing an ability of its own, gates waived. */
+    private ComposedTower<FakeTower> chainedTower(int cell) {
+        this.context.economy().startEconomy(10_000, 5);
+        this.context.playtestRules().setUpgradeGatesIgnored(true);
+        MechanicCatalogue<Mechanic> mechanics = MechanicCatalogue.of(
+                entry(A1.id(), () -> FakeAbilityMechanic.costing("A", 2)),
+                entry(B1.id(), () -> FakeAbilityMechanic.costing("B", 2)),
+                entry(A_NEXT.id(), () -> FakeAbilityMechanic.costing("A next", 2)),
+                entry(B_NEXT.id(), () -> FakeAbilityMechanic.costing("B next", 2)),
+                entry(A_LAST.id(), () -> FakeAbilityMechanic.costing("A last", 2)),
+                entry(B_LAST.id(), () -> FakeAbilityMechanic.costing("B last", 2)),
+                entry(LONE.id(), () -> FakeAbilityMechanic.costing("Lone", 2)));
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, cell, cell, CHAINED, mechanics);
+        this.context.towers().add(tower);
+        return tower;
+    }
+
     /** A tower on the tree with follow-ups, each follow-up bringing an ability, gates waived and money to spare. */
     private ComposedTower<FakeTower> followedTower() {
         this.context.economy().startEconomy(10_000, 5);
@@ -208,5 +263,26 @@ class UpgradeOwnershipTest {
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, TREE);
         this.context.towers().add(tower);
         return tower;
+    }
+
+    @Test
+    void switchingAPickEmptiesTheKeptBarItBroughtThoughTheOtherBringsTheSameAbility() {
+        this.context.economy().startEconomy(10_000, 5);
+        MechanicCatalogue<Mechanic> mechanics = MechanicCatalogue.of(
+                entry(A1.id(), () -> FakeAbilityMechanic.keptCosting("Gale", 5)),
+                entry(B1.id(), () -> FakeAbilityMechanic.keptCosting("Gale", 5)));
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, TREE, mechanics);
+        this.context.towers().add(tower);
+        tower.buyUpgrade(A1);
+        tower.kind().earn(AbilityUnits.of(3f));
+        tower.readyForWave();
+        AbilityUnits keptOverAWave = tower.abilities().getFirst().bar().fill();
+
+        tower.switchTo(B1);
+        tower.readyForWave();
+
+        assertThat(keptOverAWave).isEqualTo(AbilityUnits.of(3f));
+        assertThat(tower.abilities()).singleElement()
+                .satisfies(state -> assertThat(state.bar().fill()).isEqualTo(AbilityUnits.none()));
     }
 }

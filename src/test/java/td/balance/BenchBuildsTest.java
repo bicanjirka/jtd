@@ -4,10 +4,12 @@ import org.junit.jupiter.api.Test;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.tower.TowerFactory;
+import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -15,6 +17,31 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** Which builds the bench reads off a tower's tree. */
 class BenchBuildsTest {
+
+    private static final UpgradeNode A1 = UpgradeNode.of("a.1", "A", 10);
+    private static final UpgradeNode B1 = UpgradeNode.of("b.1", "B", 10);
+    private static final UpgradeNode A_NEXT = UpgradeNode.of("a.next", "A next", 15).inTier(1).after(A1);
+    private static final UpgradeNode B_NEXT = UpgradeNode.of("b.next", "B next", 15).inTier(1).after(B1);
+    private static final UpgradeNode A_LAST = UpgradeNode.of("a.last", "A last", 20).inTier(2).after(A_NEXT);
+    private static final UpgradeNode B_LAST = UpgradeNode.of("b.last", "B last", 20).inTier(2).after(B_NEXT);
+    private static final UpgradeCluster ROOTS = UpgradeCluster.of("Roots", A1, B1);
+    private static final UpgradeCluster NEXT = UpgradeCluster.of("Next", A_NEXT, B_NEXT);
+    private static final UpgradeCluster LAST = UpgradeCluster.of("Last", A_LAST, B_LAST);
+    /** The roots, and behind each a chain of two follow-ups whose steps form a cluster with the other chain's. */
+    private static final UpgradeTree FOLLOWED = UpgradeTree.of(A1, B1, A_NEXT, B_NEXT, A_LAST, B_LAST)
+            .withCluster(ROOTS).withCluster(NEXT).withCluster(LAST);
+
+    @Test
+    void aWholeBuildTakesEachFollowUpWithTheMemberItSitsBehindAndNeverOnItsOwn() {
+        List<Map<UpgradeCluster, String>> pickings = BenchBuilds.pickings(FOLLOWED);
+
+        List<List<String>> taken = pickings.stream().map(picking -> BenchBuilds.followed(FOLLOWED, picking))
+                .map(picks -> List.of(picks.get(ROOTS), picks.get(NEXT), picks.get(LAST))).toList();
+
+        assertThat(pickings).containsExactly(Map.of(), Map.of(ROOTS, B1.id()));
+        assertThat(taken).containsExactly(List.of(A1.id(), A_NEXT.id(), A_LAST.id()),
+                List.of(B1.id(), B_NEXT.id(), B_LAST.id()));
+    }
 
     @Test
     void everyNodeOfEveryTowerIsWeighedAloneInItsTierAndInTheWholeTree() {

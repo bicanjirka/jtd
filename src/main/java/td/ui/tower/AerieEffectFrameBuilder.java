@@ -82,12 +82,11 @@ final class AerieEffectFrameBuilder {
 
     /**
      * The frost round every enemy an Ice Wake holds, the shards of ice that just burst, the nest at its foot, the
-     * birds over it, and its bell while its Alarm sounds; the missile in flight is a projectile. A frozen nest loads
-     * nothing, so it carries no bell, whatever its Alarm said on its last turn.
+     * birds over it, and its bell while its Alarm sounds; the missile in flight is a projectile.
      */
     void add(Tower tower, AerieTower aerie) {
         TowerLook look = TowerBodyLooks.kindLookOf(aerie);
-        if (aerie.alarmSounds() && !tower.isFrozen()) {
+        if (aerie.alarmSounds()) {
             this.alarmSounds = true;
             this.frame.add(new AlarmBellDraw(look, (float) tower.getX() + BELL_X_CELLS * this.scale,
                     (float) tower.getY() + BELL_Y_CELLS * this.scale, BELL_CELLS * this.scale));

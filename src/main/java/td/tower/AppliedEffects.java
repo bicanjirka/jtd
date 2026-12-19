@@ -5,15 +5,18 @@ import td.tower.proc.Proc;
 import td.tower.proc.ProcPayload;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeTree;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
-/** Every effect a tower puts on enemies or gives towers, each with what applies it. */
+/** Every effect a tower puts on enemies or gives towers, each with what applies it; and what its tiers give free. */
 final class AppliedEffects {
 
     private final InspectedStats stats;
@@ -42,6 +45,31 @@ final class AppliedEffects {
             }
         }
         return byTerm.entrySet().stream().map(e -> new AppliedEffect(e.getKey(), e.getValue())).toList();
+    }
+
+    /**
+     * What the tree's own nodes of every tier give, earned or not, tier by tier and each term once: of each piece of a
+     * node, the term it is about (the counter a hit bonus reads, the first term a mechanic's words name), then what it
+     * applies.
+     */
+    List<Term> free() {
+        UpgradeTree tree = this.upgrades.upgradeTree();
+        Set<Term> given = new LinkedHashSet<>();
+        for (int tier = 0; tier < tree.tiers().size(); tier++) {
+            tree.tierNodeOf(tier).ifPresent(node -> given.addAll(this.givenBy(node)));
+        }
+        return List.copyOf(given);
+    }
+
+    private List<Term> givenBy(UpgradeNode node) {
+        List<Term> given = new ArrayList<>();
+        node.effects().hitBonuses().forEach(bonus -> bonus.scaling().focusCounter().ifPresent(given::add));
+        node.effects().procs().forEach(proc -> appliedBy(proc.payload()).ifPresent(given::add));
+        for (Mechanic mechanic : this.upgrades.mechanics().catalogue().mechanicsOf(node)) {
+            mechanic.describe().mentions().stream().findFirst().ifPresent(given::add);
+            given.addAll(mechanic.applies().stream().sorted(Comparator.comparing(Term::key)).toList());
+        }
+        return given;
     }
 
     private static Optional<Term> appliedBy(ProcPayload payload) {

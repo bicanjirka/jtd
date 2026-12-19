@@ -1,8 +1,8 @@
 # Plan: Tier IV
 
-> Implements `docs/features/FEATURE-tier-four.md` (the design, approved whole by the owner on 2026-12-18).
+> Implements `docs/features/shipped/FEATURE-tier-four.md` (the design, approved whole by the owner on 2026-12-18).
 > Written for a cluster: one orchestrator, up to six builders in their own worktrees, one reviewer at the end.
-> **This file and the files in `docs/plans/tier-four/` are all a reader needs.** No memory file is required.
+> **This file and the files in `docs/plans/shipped/tier-four/` are all a reader needs.** No memory file is required.
 
 ## How to read this plan
 
@@ -165,6 +165,10 @@ Short records. Each says what it replaces. Only R4 and R1 change a record in `do
 | R32 | **Switching the Aerie's stone empties its bar.** The bar is otherwise kept between waves and in the save (ADR 0051). | Owner, 2026-12-18: the Bloodstone's bar fills faster, and a kept charge would be filled with one stone and cast with the other. | A charge kept across a switch. |
 | R33 | **Names:** the Sniper's bar is Patience, the Scorcher's Unchained bar is Strain, the Scorcher's Tier IV cluster of Possession, Scorched Earth and Shatter is Captive's Legacy, the Aerie's spells are Eagles and Ice Shockwave, and the unit of the Aerie's bar is Freeze. | Owner, 2026-12-18: the builders' working names stay. | Nothing; the plan had no names. |
 | R34 | **A Long Shot's hits along its line add to the Grudge on a high rank and never spend it**, as a hop does (R17, R26). **Shatter bursts only ice its own tower made**, also when another freeze takes the enemy on the tick its own ends. | Orchestrator, 2026-12-18: R17 and the Shatter rule applied to cases the review found. | The first build, where line hits passed the Grudge by and a ledger entry outlived its freeze. |
+| R35 | **A Burst holds one Storm Cloud at a time**: while its cloud stands the bar waits full. | Owner, 2026-12-19: the final review found that a cloud's Arcs, with Feedback, pay for the next cloud, and nothing limited the clouds (R6). The Arc's refund and the Static a bolt leaves stay. | Clouds without a limit. |
+| R36 | **A cluster switch that carries follow-ups asks first**, in the dialog of a selling switch, naming what is carried. | Owner, 2026-12-19: a misclick changed the build at once, and a captive or stone switch starts its bar over. | The first build, where such a switch ran on one click. |
+| R37 | **The Effigy is not a hex**: no hex rule touches it, and Contagion may jump onto an enemy it binds. | Owner, 2026-12-19: one sentence for the player. | The first build, where an Effigy stopped Contagion's jump and no other hex rule reached it. |
+| R38 | **A loose captive goes to the biggest crowd its tower may see, anywhere on the board**, inside the tower's own reach too. **A crit's hop carries the Grudge its shot was fired with**, whatever the order the nodes were bought in. | Owner, 2026-12-19 (the captive: as built); the orchestrator (the hop: R26 applied to a case the final review found). | "Where the tower cannot reach" in R9's wording and the texts; a hop whose Grudge depended on the order of purchase. |
 
 ## Rules for every builder
 
@@ -228,7 +232,7 @@ verdict if run; the picture's path; the values whose "Where" you filled; anythin
 ## Rules for the orchestrator
 
 - **Briefs.** A builder knows only its brief. Each brief: the ownership sentence above; effort set explicitly to high;
-  "read `docs/plans/tier-four.md` § Rules for every builder, then `<file>` § `<package>`, then your tower in
+  "read `docs/plans/shipped/tier-four.md` § Rules for every builder, then `<file>` § `<package>`, then your tower in
   `values.md`"; the base commit; what the package may not touch; the stop list. Give a rule with its scope and its
   reason, not as a bare order.
 - **Worktrees.** One per builder, branched from `main`'s tip when the phase starts. Other sessions use the main
@@ -256,51 +260,15 @@ verdict if run; the picture's path; the values whose "Where" you filled; anythin
   - *Hand-backs* are at most 40 lines and point to files. Logs go to files; the orchestrator reads their last lines.
   - *Waiting costs.* Every notice wakes the orchestrator and makes it read its whole session again: one notice per
     run, at its end, never one per step.
-  - *Phase 4 starts in a fresh session*, from "Where the build stands".
+  - *Phase 4 starts in a fresh session.*
 - **Progress:** a short line to the owner when a builder hands back, asks or is stuck; none by the clock.
 - **Stop and ask the owner** when a builder's question is about a rule of play, a name or a value; when a phase cannot
   go green without changing the design; when the paint budget cannot be met by a simpler look.
 
-## Where the build stands
-
-Written by the orchestrator on 2026-12-18 in the evening, for the session that takes over. Git shows the commits;
-this says what is owed. W2 removes this section when the plan moves to `shipped/`.
-
-- **Phase 1** is built, accepted by the owner and one commit ("Build the shared parts of Tier IV").
-- **Phase 2** is built and accepted by the owner (2026-12-18), one commit per tower at the owner's wish. `mvn verify`
-  is green on its tip (2716 tests) and the save format is 21. Decisions R18 to R26 came out of it.
-- **Phase 2's performance verdict** (measured after the restart, at full speed, pinned, on `bf6dd1b42`; p99). In
-  budget: the default loadout (tick 0.76 ms, frame build 0.87 ms, 721 KB, paint 8.0 ms at 1x and 15.97 ms at 2x, so
-  the 2x paint has no room left), `beacons`, `hexes`, `few-mortars`, and Scorcher (tick 0.98 ms), Sniper and Burst
-  alone. Over, and over the same before the feature, known gaps of `TODO.md`: `zones`, `nukes`, Mortar alone. Over
-  since the feature and fixed in three commits of their own: Aerie alone (tick 1.105 ms and 1051 KB a frame build;
-  0.72 ms and 557 KB with the fix; 0.937 ms and 668 KB before the feature), Obelisk alone (held frames 18.0 ms at 2x;
-  11.3 ms with the fix; 8.7 ms before). With the fixes the default loadout reads tick 0.62 ms and paint 13.7 ms at 2x.
-- At a phase's end run the harness the same way: pinned, on `main`'s tip, in a worktree that holds a copy of the main
-  checkout's `perf/machine-speed.txt`: the default loadout, `beacons`, `hexes`, `zones`, `nukes`, `few-mortars` and
-  `only=` each of the six towers, and the same run on the phase's base to compare with. **The owner's measure
-  (2026-12-18): a slower engine (tick, frame build) is not accepted and gets a fix; a small slowdown in painting is
-  accepted, since `/jtd-visual-polish` redoes the towers' looks later; a large one in painting is not.**
-- **Phase 3** is built and accepted by the owner (2026-12-19), one commit per tower and one for the exit watch with
-  the Alarm's signs. Kept as commits of their own: the two that keep `DefinedEnemyMob` and `GameWorld` inside their
-  limits (`MobHitTaker`, `EnemyWatches`), the save format (22), the ice ledger's fix and the two speed fixes.
-  `mvn verify` is green on its tip (2797 tests). Decisions R28 to R34 came out of it.
-- **Phase 3's performance** (pinned, on the phase's tip; p99; base is `29363b3f6`, before the feature). The first run
-  put a board of Scorchers over the tick budget (1.195 ms); two commits of their own brought it back, with every
-  loadout's `Game:` fingerprint unchanged: a mob's stats are resolved again only when an arriving effect changes
-  them, and a Scorcher keeps its spec. Ticks now, base in brackets: default 0.57 (0.585), `beacons` 0.74 (0.78),
-  `hexes` 0.43 (0.45), Obelisk alone 0.24 (0.35), Scorcher alone 0.71 (0.96), Aerie alone 0.42 (0.94), Sniper alone
-  0.16 (0.18), Burst alone 0.21 (0.19, inside the noise of two runs). **Still slower: `few-mortars`, tick 0.63
-  (0.57) and frame build 0.63 (0.58).** Its average tick is cheaper than the base's; the heavy ticks hold new content
-  at work (the Beacon's node that reveals lays Reveal on every enemy in its light each tick; the Sniper's spells and
-  Pursuit), and the frame build draws the Beacon's lantern panes and the sheet's new ability rows. Told to the owner
-  at acceptance. Paint: all in budget that was; Burst alone at 2x 13.5 ms (11.2), Obelisk alone at 2x 8.3 ms (6.1).
-  Over as before the feature: `zones`, `nukes`, Mortar alone.
-- **Next is Phase 4, in a fresh session** (`tier-four/wrap-up.md`): W1 the buy popup, W2 the docs, W3 the one live
-  pass by an Opus agent, W4 the split final review. Its § "Carried from the build" holds what Phases 1 to 3 left for
-  each of them, with the readings the owner was told at Phase 3's acceptance.
-
 ## Done
+
+Built and accepted by the owner, phase by phase; the last on 2026-12-19. The figures each phase's end read are in
+its commits' messages.
 
 - All four phases accepted and squashed; `mvn verify` green; `td.PerformanceHarness` in budget.
 - Every row of `values.md` has its "Where"; every rule of the feature request is built or listed in

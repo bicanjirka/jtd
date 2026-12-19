@@ -122,6 +122,21 @@ class UpgradeTreeStateTest {
     }
 
     @Test
+    void aSwitchAsksFirstWhenItCarriesOrSellsAnythingButThePick() {
+        UpgradeHolder plain = towerOwning(this.context, ALL_XP, A1, LONE);
+        UpgradeHolder carrying = towerOwning(this.context, ALL_XP, A1, A_NEXT);
+        UpgradeHolder selling = towerOwning(this.context, ALL_XP, A1, A2, MID);
+
+        UpgradeSwitch plainSwitch = FOLLOWED.switchFor(B1, plain, this.context).orElseThrow();
+        UpgradeSwitch carryingSwitch = FOLLOWED.switchFor(B1, carrying, this.context).orElseThrow();
+        UpgradeSwitch sellingSwitch = TREE.switchFor(B1, selling, this.context).orElseThrow();
+
+        assertThat(plainSwitch.asksFirst()).isFalse();
+        assertThat(carryingSwitch.asksFirst()).isTrue();
+        assertThat(sellingSwitch.asksFirst()).isTrue();
+    }
+
+    @Test
     void thereIsNoSwitchToAMemberWhoseOwnPrerequisiteTheTowerLacks() {
         UpgradeHolder tower = towerOwning(this.context, ALL_XP, A1, A_NEXT);
 

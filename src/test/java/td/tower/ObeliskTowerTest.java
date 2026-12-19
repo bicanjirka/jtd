@@ -3,6 +3,7 @@ package td.tower;
 import org.junit.jupiter.api.Test;
 import td.damage.AttackProfile;
 import td.damage.Damage;
+import td.damage.DamageUnits;
 import td.damage.Delivery;
 import td.effect.DamageSink;
 import td.effect.Effect;
@@ -15,7 +16,6 @@ import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
-import td.path.Vec2;
 import td.stat.EnemyStat;
 import td.stat.StatCurves;
 import td.stat.TowerFreeze;
@@ -25,12 +25,13 @@ import td.tower.obelisk.ObeliskMechanic;
 import td.tower.obelisk.ObeliskSpec;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.obelisk.RuneStrike;
-import td.tower.obelisk.ShadowHit;
 import td.tower.obelisk.StoneLook;
 import td.tower.obelisk.StoneSky;
 import td.tower.obelisk.SunClock;
 import td.tower.obelisk.SundialSpec;
 import td.tower.obelisk.YesterdaySpec;
+import td.tower.proc.Proc;
+import td.tower.proc.ProcPayload;
 import td.util.TickRate;
 import td.world.GameWorld;
 
@@ -469,6 +470,69 @@ class ObeliskTowerTest {
     }
 
     @Test
+    void aShadowStrikeDealsItsShadowDamagePutsOnItsCrackAndAsMuchSingeAndReportsTheKill() {
+        float points = 12f;
+        int stacks = 2;
+        ComposedTower<ObeliskTower> stone = TowerFixtures.buffed(this.stoneBearing(5, StoneLook.SHADOW,
+                RuneStrike.shadowed(points, stacks, 3 * SECOND)), this.board, TowerModifiers.attackSpeed(-1f));
+        stone.parts().arming().bornWith(List.of(Proc.onKill(new ProcPayload.GrantStatus(
+                TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.critChance(0f), SECOND)))));
+        FakeEnemyMob enemy = FakeEnemyMob.at(stone.getX(), stone.getY());
+        this.spawn(enemy);
+        tollEveryTick(1, StoneSky.TOLLS_PER_STRIKE, List.of(stone), enemy);
+        enemy.dieOnAnyHit();
+
+        stone.doTick(StoneSky.TOLLS_PER_STRIKE + 1);
+
+        assertThat(hitsOf(enemy, Delivery.HIT)).containsExactly(Damage.magic(DamageUnits.ofPoints(points)));
+        assertThat(enemy.effectStacks(EffectKind.CRACKED)).isEqualTo(stacks);
+        assertThat(enemy.effectStacks(EffectKind.SINGED)).isEqualTo(stacks);
+        assertThat(stone.parts().statuses().holds(TowerTerm.HASTE)).isTrue();
+    }
+
+    @Test
+    void aStonesRuneReachesWhomItsStrikesWouldInItsFieldAndItsShadowsReachAndNobodyWhileItIsFrozen() {
+        ComposedTower<ObeliskTower> stone = this.obeliskThat(spec -> spec.withSundial(SUNDIAL)
+                .withRune(StoneLook.STILLNESS, RuneStrike.dazing(3)));
+        FakeEnemyMob inField = FakeEnemyMob.ghostAt(stone.getX(), stone.getY());
+        FakeEnemyMob inShadow = FakeEnemyMob.at(stone.getX() + cells(REACH_CELLS - 1f), stone.getY());
+        FakeEnemyMob gone = FakeEnemyMob.at(stone.getX() + cells(REACH_CELLS - 1f), stone.getY() + cells(1f));
+        gone.invalidate();
+        FakeEnemyMob far = FakeEnemyMob.at(stone.getX() + cells(REACH_CELLS + 1f), stone.getY());
+        this.spawn(inField, inShadow, gone, far);
+        stone.beginTick(1);
+        stone.doTick(1);
+        List<EnemyMob> reached = new ArrayList<>();
+        stone.kind().addRuneReached(reached);
+        this.board.towerFreezes().freeze(stone.origin(), TowerFreeze.onPicked(stone.getX(), stone.getY(), 2, 3));
+
+        stone.beginTick(2);
+        stone.doTick(2);
+
+        List<EnemyMob> reachedFrozen = new ArrayList<>();
+        stone.kind().addRuneReached(reachedFrozen);
+        assertThat(reached).containsOnly(inField, inShadow);
+        assertThat(reachedFrozen).isEmpty();
+    }
+
+    @Test
+    void theDragStaysOnAnEnemyThatLeftTheFieldForAsLongAsTheStoneSays() {
+        int linger = 2 * SECOND;
+        ComposedTower<ObeliskTower> stone = this.obeliskThat(spec -> spec.withDragLinger(linger));
+        FakeEnemyMob enemy = FakeEnemyMob.at(stone.getX(), stone.getY());
+        this.spawn(enemy);
+        run(1, 1, List.of(stone), enemy);
+        enemy.moveTo(stone.getX() + cells(3f), stone.getY());
+
+        run(2, linger - 1, List.of(stone), enemy);
+        float lingering = dragOn(enemy);
+        run(linger, linger, List.of(stone), enemy);
+
+        assertThat(lingering).isPositive();
+        assertThat(dragOn(enemy)).isZero();
+    }
+
+    @Test
     void theKnellStrikesEveryoneInTheFieldAtNoonAndLeavesTheCountAsItWas() {
         ComposedTower<ObeliskTower> stone = this.obeliskThat(spec -> spec.withRune(StoneLook.STILLNESS,
                 RuneStrike.dazing(3)).withKnell());
@@ -519,25 +583,6 @@ class ObeliskTowerTest {
         assertThat(mob.activeEffects()).filteredOn(effect -> effect.kind() == EffectKind.DAZED).singleElement()
                 .satisfies(daze -> assertThat(daze.remainingTicks())
                         .isEqualTo(Math.round(authored * StatCurves.durationFactor(tenacity))));
-    }
-
-    @Test
-    void aShadowHitIsRememberedWithItsPlace() {
-        ComposedTower<ObeliskTower> tower = this.obeliskWithSundial();
-        FakeEnemyMob east = FakeEnemyMob.at(tower.getX() + cells(2.5f), tower.getY());
-        FakeEnemyMob northEast = FakeEnemyMob.at(tower.getX() + cells(2f), tower.getY() - cells(2f));
-        this.spawn(east, northEast);
-
-        run(1, DAY / 3, List.of(tower));
-        List<ShadowHit> struck = tower.kind().shadowStrikes().recent();
-        int lastStruck = struck.stream().mapToInt(ShadowHit::atTick).max().orElseThrow();
-        this.spawn();
-        run(DAY / 3 + 1, lastStruck + MomentMemory.TICKS, List.of(tower));
-
-        assertThat(struck).extracting(ShadowHit::at).containsExactlyInAnyOrder(new Vec2(east.getX(), east.getY()),
-                new Vec2(northEast.getX(), northEast.getY()));
-        assertThat(struck).allSatisfy(hit -> assertThat(hit.atTick()).isBetween(1, DAY / 3));
-        assertThat(tower.kind().shadowStrikes().recent()).isEmpty();
     }
 
     @Test

@@ -50,8 +50,8 @@ public final class TowerSheetText {
     }
 
     /**
-     * The sheet while placing: price, authored stats, whom it targets, what it applies, what no row says, then how to
-     * place it and how to stop.
+     * The sheet while placing: price, authored stats, whom it targets, what its tiers give free and what it may buy,
+     * what it does and when to build it, then how to place it and how to stop.
      */
     public static InfoSheet shop(TowerInspection tower) {
         return shop(tower, Optional.of(new SheetLine.Prose(TermText.of(PLACING_HINT))));
@@ -69,7 +69,10 @@ public final class TowerSheetText {
         lines.addAll(TowerStatText.catalog(tower));
         lines.addAll(TowerStatText.gives(tower));
         targets(tower).ifPresent(lines::add);
-        section(lines, iconRow("Applies", appliesIcons(tower.applies())).stream().toList());
+        List<SheetLine> rows = new ArrayList<>();
+        namesRow("Free", tower.free().stream().map(TermText::of).toList()).ifPresent(rows::add);
+        namesRow("To buy", tower.toBuy()).ifPresent(rows::add);
+        section(lines, rows);
         if (!tower.description().isEmpty()) {
             lines.add(new SheetLine.Gap());
             lines.add(new SheetLine.Prose(TermText.of(tower.description())));
@@ -148,6 +151,12 @@ public final class TowerSheetText {
     private static Optional<SheetLine> targets(TowerInspection tower) {
         return tower.targeting().isEmpty() ? Optional.empty()
                 : Optional.of(Row.plain(Glyph.DOT, "Targets", tower.targeting()));
+    }
+
+    /** {@code label}, then {@code names} with a comma between each two; nothing when there are none. */
+    private static Optional<SheetLine> namesRow(String label, List<TermText> names) {
+        return names.isEmpty() ? Optional.empty()
+                : Optional.of(SheetLine.Sentence.of(TermText.of(label + ": ").plus(TermText.join(", ", names))));
     }
 
     private static Optional<SheetLine> iconRow(String label, List<SheetIcon> icons) {

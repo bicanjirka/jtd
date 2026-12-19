@@ -14,15 +14,15 @@ import td.tower.targeting.TargetSelector;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * The Stormcaller's Storm Clouds: each forms over the thickest crowd in reach and follows its enemy, in range or out of
+ * The Stormcaller's Storm Cloud: it forms over the thickest crowd in reach and follows its enemy, in range or out of
  * it, striking the healthiest enemy under it at its pace until its time is over; when its enemy dies it moves to the
- * nearest enemy under it, or stays where it is. A cloud cast goes on while its tower is frozen. What is overhead is
- * fight state, which {@link #endFight()} replaces whole.
+ * nearest enemy under it, or stays where it is. A tower has one cloud at a time, so the Sparks a cloud's bolts win back
+ * never pay for a second one beside it. A cloud cast goes on while its tower is frozen. What is overhead is fight
+ * state, which {@link #endFight()} replaces whole.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BurstClouds {
@@ -34,7 +34,7 @@ final class BurstClouds {
     private final EnemyRegistry enemies;
     private final TowerStatPublisher published;
     private final BurstLightning lightning;
-    private List<Cloud> clouds = new ArrayList<>();
+    private Optional<Cloud> cloud = Optional.empty();
 
     BurstClouds(TowerSite site, TurnClock clock, EnemyRegistry enemies, TowerStatPublisher published,
                 BurstLightning lightning) {
@@ -48,10 +48,13 @@ final class BurstClouds {
     /**
      * A cloud forms over the enemy in {@code inReach} with the most visible others within {@code radiusCells} of it, the
      * first such among equals; for {@code seconds} a bolt of {@code boltPoints} strikes every {@code paceSeconds}, its
-     * first one pace after it forms; {@code marks} as a spell. Tells whether it found an enemy.
+     * first one pace after it forms; {@code marks} as a spell. Tells whether it formed: none does while one stands.
      */
     boolean form(List<EnemyMob> inReach, float boltPoints, float seconds, float paceSeconds, float radiusCells,
                  boolean marks) {
+        if (this.cloud.isPresent()) {
+            return false;
+        }
         float radius = radiusCells * this.site.cellPixels();
         EnemyMob thickest = null;
         int most = -1;
@@ -67,7 +70,7 @@ final class BurstClouds {
         }
         int now = this.clock.now();
         int pace = Math.max(1, Math.round(paceSeconds * TickRate.TICKS_PER_SECOND));
-        this.clouds.add(new Cloud(thickest, radius, boltPoints, pace, marks, now,
+        this.cloud = Optional.of(new Cloud(thickest, radius, boltPoints, pace, marks, now,
                 now + Math.round(seconds * TickRate.TICKS_PER_SECOND)));
         return true;
     }
@@ -80,20 +83,21 @@ final class BurstClouds {
                 .count();
     }
 
-    /** Each cloud follows its enemy, strikes when its pace comes round and is gone once its time is over. */
+    /** The cloud follows its enemy, strikes when its pace comes round and is gone once its time is over. */
     void drift(BurstSpec spec) {
-        if (this.clouds.isEmpty()) {
-            return;
-        }
+        this.cloud.ifPresent(overhead -> this.drift(overhead, spec));
+    }
+
+    private void drift(Cloud overhead, BurstSpec spec) {
         int now = this.clock.now();
-        for (Cloud cloud : this.clouds) {
-            this.follow(cloud);
-            if (now >= cloud.nextBolt) {
-                cloud.nextBolt += cloud.pace;
-                this.strike(cloud, spec);
-            }
+        this.follow(overhead);
+        if (now >= overhead.nextBolt) {
+            overhead.nextBolt += overhead.pace;
+            this.strike(overhead, spec);
         }
-        this.clouds.removeIf(cloud -> now >= cloud.endsAt);
+        if (now >= overhead.endsAt) {
+            this.cloud = Optional.empty();
+        }
     }
 
     /** {@code cloud} moves with its enemy; when that enemy is gone it takes the nearest enemy under it, or stays. */
@@ -118,19 +122,17 @@ final class BurstClouds {
                         this.published.stats(), cloud.marks, spec));
     }
 
-    /** The clouds overhead now. */
+    /** The cloud overhead now, if one is: none or one. */
     List<StormCloud> overhead() {
-        if (this.clouds.isEmpty()) {
-            return List.of();
-        }
-        return this.clouds.stream()
-                .map(cloud -> StormCloud.staying(cloud.at, cloud.radius, cloud.formedAt, cloud.endsAt).withOver(cloud.over))
-                .toList();
+        return this.cloud
+                .map(overhead -> List.of(StormCloud.staying(overhead.at, overhead.radius, overhead.formedAt,
+                        overhead.endsAt).withOver(overhead.over)))
+                .orElse(List.of());
     }
 
     /** A wave's end: no cloud overhead. */
     void endFight() {
-        this.clouds = new ArrayList<>();
+        this.cloud = Optional.empty();
     }
 
     /** One cloud overhead, where it hangs, whom it follows and when it strikes next. */

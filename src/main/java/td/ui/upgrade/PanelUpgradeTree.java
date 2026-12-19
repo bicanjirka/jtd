@@ -327,10 +327,10 @@ public class PanelUpgradeTree extends JPanel {
         }
     }
 
-    /** A switch that sells nothing back is nothing to ask about; one that does names what it sells. */
+    /** A switch that only swaps the clicked pick is nothing to ask about; one that asks names what it carries and sells. */
     private void askToSwitch(UpgradeNode member) {
         switch (UpgradeHover.of(member, this.tower, this.context)) {
-            case UpgradeHover.Switching switching when switching.change().sold().isEmpty() -> {
+            case UpgradeHover.Switching switching when !switching.change().asksFirst() -> {
                 this.tower.switchTo(member);
                 this.refresh();
             }

@@ -166,8 +166,7 @@ final class TowerUpgrades implements InspectedUpgrades {
         int refund = this.refundFor(switched).total();
         List<UpgradeSwitch.Swap> swaps = switched.swaps();
         List<UpgradeNode> gone = concatenated(swaps.stream().map(UpgradeSwitch.Swap::from).toList(), switched.sold());
-        this.mechanics.get().remove(gone);
-        swaps.forEach(swap -> this.mechanics.get().add(swap.to()));
+        this.mechanics.get().hold(switched.kept().owned());
         this.published.adopt(switched.kept());
         this.removedSinceTick.accumulateAndGet(gone, TowerUpgrades::concatenated);
         switched.sold().forEach(this.purchases::removed);

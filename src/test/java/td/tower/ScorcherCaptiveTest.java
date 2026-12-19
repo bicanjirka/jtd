@@ -23,6 +23,7 @@ import td.tower.scorcher.Aftermath;
 import td.tower.scorcher.AftermathMechanic;
 import td.tower.scorcher.BurningLine;
 import td.tower.scorcher.CaptiveFollowUp;
+import td.tower.scorcher.CoreMechanic;
 import td.tower.scorcher.FollowUpMechanic;
 import td.tower.scorcher.FuelMechanic;
 import td.tower.scorcher.ScorcherFuel;
@@ -46,6 +47,7 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.assertj.core.api.Assertions.withinPercentage;
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
 /** What a Scorcher's fire leaves once it is over, and the captive Unchained breaks loose. */
@@ -61,6 +63,7 @@ class ScorcherCaptiveTest {
     private static final UpgradeNode BURST = UpgradeNode.of("test.burst", "Burst", 1)
             .withModifiers(TowerModifiers.shatterDamage(SHATTER_POINTS));
     private static final UpgradeNode LOOSE = UpgradeNode.of("test.loose", "Loose", 1);
+    private static final UpgradeNode BAND = UpgradeNode.of("test.band", "Band", 1);
     private static final float PASS_REACH_CELLS = 2f;
     private static final float PASS_REACH = PASS_REACH_CELLS * BoardFixtures.SCALE;
     /** Ground that outlasts every breath of a test. */
@@ -86,7 +89,8 @@ class ScorcherCaptiveTest {
             entry(BURN_ON.id(), () -> new AftermathMechanic(new Aftermath(0f, LASTING_LINE, 0f), EffectKind.BURN)),
             entry(BURST.id(), () -> new AftermathMechanic(new Aftermath(0f, BurningLine.none(), SHATTER_REACH_CELLS),
                     EffectKind.CHILL)),
-            entry(LOOSE.id(), () -> new UnchainedMechanic(FUEL_PER_UNIT)));
+            entry(LOOSE.id(), () -> new UnchainedMechanic(FUEL_PER_UNIT)),
+            entry(BAND.id(), CoreMechanic::new));
     private static final int THAWS = 400;
     /** More than any fire of a test takes to do what the test waits for. */
     private static final int AT_MOST = 60 * SECOND;
@@ -381,5 +385,92 @@ class ScorcherCaptiveTest {
 
         assertThat(away.appliedEffects().size()).isGreaterThan(pouredBefore);
         assertThat(strain(tower)).isEqualTo(strainBefore);
+    }
+
+    @Test
+    void aPoolPassedOnPassesWholeAgainWhenItsHeirDies() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        EnemyMob carrier = EnemyFixtures.plainMob(world, 1_000_000, 1);
+        EnemyMob heir = EnemyFixtures.plainMob(world, 1_000_000, 1);
+        FakeEnemyMob next = FakeEnemyMob.at(-PASS_REACH / 2, 0);
+        EnemyFixtures.spawn(world, carrier, heir, next);
+        ComposedTower<ScorcherTower> tower = tower(world, 0, 1, DAEMON, PASS_ON);
+        tickThrough(tower, 1, 10);
+        carrier.takeHit(Damage.lethal(DamageType.PHYSICAL), AttackProfile.none());
+        float heirBefore = held(heir, EffectKind.SOULFIRE);
+        carrier.doTick(11);
+        float heldByHeir = held(heir, EffectKind.SOULFIRE);
+        heir.takeHit(Damage.lethal(DamageType.PHYSICAL), AttackProfile.none());
+        int nextBefore = next.appliedEffects().size();
+
+        heir.doTick(12);
+
+        assertThat(heldByHeir).isGreaterThan(heirBefore);
+        assertThat(fuelApplied(appliedSince(next, nextBefore), EffectKind.SOULFIRE)).isCloseTo(heldByHeir, within(1f));
+    }
+
+    /** What a loose captive of {@code tower} pours into an enemy far out of its reach, the cast over. */
+    private static List<Effect> pouredByItsCaptive(GameWorld world, ComposedTower<ScorcherTower> tower) {
+        FakeEnemyMob away = FakeEnemyMob.at(400, 112);
+        EnemyFixtures.spawn(world, away);
+        tickThrough(tower, 1, 1);
+        tower.fillAbilityBars();
+        tickThrough(tower, 2, 2);
+        tickUntil(tower, 3, () -> tower.kind().looseCaptives().isEmpty());
+        return away.appliedEffects();
+    }
+
+    @Test
+    void aHoveringCaptivePoursItsTowersFlameWithNoneOfItsStreamsBands() {
+        float plain = fuelApplied(pouredByItsCaptive(this.board, this.tower(DAEMON, LOOSE)), EffectKind.SOULFIRE);
+        GameWorld other = WorldFixtures.newWorldOnBoard(() -> 0.5, BoardFixtures.SCALE, 20, 20);
+        ComposedTower<ScorcherTower> hotterAndBanded = TowerFixtures.buffed(tower(other, 3, 3, DAEMON, LOOSE, BAND),
+                other, TowerModifiers.damageTimes(2f));
+
+        float hotter = fuelApplied(pouredByItsCaptive(other, hotterAndBanded), EffectKind.SOULFIRE);
+
+        assertThat(plain).isPositive();
+        assertThat(hotter).isCloseTo(2 * plain, withinPercentage(2));
+    }
+
+    @Test
+    void aFlyingCaptivePoursItsTowersFlameIntoAnEnemyOnceHoweverLongItPassesIt() {
+        List<Effect> plain = pouredByItsCaptive(this.board, this.tower(DRAGON, LOOSE)).stream()
+                .filter(effect -> effect.kind() == EffectKind.BURN).toList();
+        GameWorld other = WorldFixtures.newWorldOnBoard(() -> 0.5, BoardFixtures.SCALE, 20, 20);
+        ComposedTower<ScorcherTower> hotter = TowerFixtures.buffed(tower(other, 3, 3, DRAGON, LOOSE), other,
+                TowerModifiers.damageTimes(2f));
+
+        float hotterPour = fuelApplied(pouredByItsCaptive(other, hotter), EffectKind.BURN);
+
+        assertThat(plain).singleElement().satisfies(pour -> assertThat(pour.fuelLevel()).isPositive());
+        assertThat(hotterPour).isCloseTo(2 * plain.getFirst().fuelLevel(), withinPercentage(1));
+    }
+
+    @Test
+    void aFlyingCaptiveLaysItsTowersBurningLineAlongItsFlightFarPastItsReach() {
+        ComposedTower<ScorcherTower> tower = this.tower(DRAGON, BURN_ON, LOOSE);
+        float reach = tower.parts().published().stats().rangeReal();
+
+        pouredByItsCaptive(this.board, tower);
+
+        assertThat(this.burningGround()).isNotEmpty().allSatisfy(zone -> assertThat(zone.y()).isEqualTo(112d));
+        assertThat(this.burningGround()).anySatisfy(zone -> assertThat(zone.x()).isGreaterThan(112 + 2 * reach));
+    }
+
+    @Test
+    void switchingItsCaptiveThrowsAwayTheStrainEarned() {
+        ComposedTower<ScorcherTower> tower = this.tower(DAEMON, DRAGON, LOOSE);
+        tickThrough(tower, 1, 1);
+        float atWaveStart = strain(tower);
+        tower.fillAbilityBars();
+        tickThrough(tower, 2, 2);
+        float full = strain(tower);
+
+        tower.downgrade(DRAGON);
+        tickThrough(tower, 3, 3);
+
+        assertThat(full).isGreaterThan(atWaveStart);
+        assertThat(strain(tower)).isEqualTo(atWaveStart);
     }
 }

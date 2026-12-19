@@ -289,7 +289,8 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
         return of(EffectKind.IRRADIATED, dose.ticksLeft(), sink, dose);
     }
 
-    static Effect timed(EffectKind kind, int durationTicks, DamageSink sink) {
+    /** {@code kind} for {@code durationTicks}, nothing to it but its time: only a kind with no factory of its own. */
+    public static Effect timed(EffectKind kind, int durationTicks, DamageSink sink) {
         return of(kind, durationTicks, sink, FLAG);
     }
 

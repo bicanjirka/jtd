@@ -12,7 +12,7 @@ import td.util.TickRate;
  *
  * @param reach           whom the field touches: everyone inside, hidden enemies included
  * @param tollCap         the Toll stacks the field builds an enemy to; 0 when it builds none
- * @param fadeTicks       how often the Toll this stone gives loses a stack once nothing holds it
+ * @param fadeTicks       how often an enemy's Toll loses a stack once nothing holds it, after this stone gave it Toll
  * @param silences        whether an enemy inside is Silenced
  * @param sundial         the shadow the stone casts
  * @param rune            the rune the stone bears; {@link StoneLook#PLAIN} for none

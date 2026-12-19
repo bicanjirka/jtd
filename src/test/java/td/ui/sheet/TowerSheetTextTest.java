@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import td.damage.Damage;
 import td.damage.DamageUnits;
 import td.effect.EffectKind;
+import td.effect.StackingDebuff;
 import td.fixtures.FakeAbilityMechanic;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.FakeTower;
@@ -12,6 +13,7 @@ import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.DisruptionAura;
 import td.stat.StatModifiers;
+import td.term.Term;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.ComposedTower;
@@ -37,11 +39,15 @@ import td.tower.mortar.MortarTower;
 import td.tower.mortar.PayloadMechanic;
 import td.tower.mortar.ShellKind;
 import td.tower.mortar.ShellProfile;
+import td.tower.proc.HitAdjustment;
+import td.tower.proc.HitBonus;
+import td.tower.proc.HitScaling;
 import td.tower.proc.Proc;
 import td.tower.proc.ProcPayload;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
 import td.ui.render.InfoSheet;
 import td.ui.render.LoadedShell;
@@ -55,6 +61,7 @@ import td.zone.ZoneKind;
 import td.zone.ZonePulse;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static td.tower.upgrade.MechanicCatalogue.entry;
@@ -112,6 +119,50 @@ class TowerSheetTextTest {
 
     private static Row row(InfoSheet sheet, String label) {
         return rows(sheet).stream().filter(row -> row.label().equals(label)).findFirst().orElseThrow();
+    }
+
+    @Test
+    void theShopsFreeRowNamesWhatTheTiersOwnNodesGiveAtEveryTierAndNothingAPaidNodeGives() {
+        UpgradeNode paid = UpgradeNode.of("test.paid", "Paid", 1)
+                .withProc(Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.UNRAVELED, 1))).inTier(1);
+        UpgradeTree tree = UpgradeTree.of(List.of(UpgradeTier.open().withMechanics(), UpgradeTier.gated(60),
+                        UpgradeTier.gated(120).withPerk("Perk",
+                                Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.SUNDERED, 1))),
+                        UpgradeTier.gated(200).withHitBonus(HitBonus.per(
+                                new HitScaling.PerFocus(TowerTerm.STEADY_AIM, 0), HitAdjustment.critChance(0.1f))),
+                        UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP).withMechanics()),
+                List.of(paid), List.of());
+        MechanicCatalogue<MortarMechanic> mechanics = MechanicCatalogue.of(
+                entry(UpgradeTree.tierNodeId(0), () -> new NamingMechanic(TowerTerm.SPLASH, Set.of(EffectKind.CRACKED))),
+                entry(UpgradeTree.tierNodeId(4), () -> new NamingMechanic(TowerTerm.FLARE, Set.of())),
+                entry(paid.id(), () -> new NamingMechanic(TowerTerm.BARRAGE, Set.of(EffectKind.BURN))));
+
+        InfoSheet sheet = TowerSheetText.shop(
+                TowerFixtures.mortarOn(new GameWorld(GameHost.noOp()), 0, 0, tree, mechanics).inspect());
+
+        assertThat(namedIn(sheet, "Free"))
+                .containsExactly(TowerTerm.SPLASH, EffectKind.CRACKED, EffectKind.SUNDERED, TowerTerm.STEADY_AIM,
+                        TowerTerm.FLARE);
+    }
+
+    /** A mechanic whose words name {@code named} first and that applies {@code applied}. */
+    private record NamingMechanic(Term named, Set<Term> applied) implements MortarMechanic {
+        @Override
+        public Set<Term> applies() {
+            return this.applied;
+        }
+
+        @Override
+        public TermText describe() {
+            return TermText.of(this.named).plus(" and more");
+        }
+    }
+
+    /** The terms the sheet's row called {@code label} names, in its order. */
+    private static List<Term> namedIn(InfoSheet sheet, String label) {
+        return sheet.lines().stream().filter(SheetLine.Sentence.class::isInstance).map(SheetLine.Sentence.class::cast)
+                .map(SheetLine.Sentence::text).filter(text -> text.plain().startsWith(label + ":")).findFirst()
+                .orElseThrow().mentions();
     }
 
     @Test

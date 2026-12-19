@@ -12,8 +12,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Effigy: once its Souls are in, the Hexer binds the highest rank in range that has others round it, which then loses a
- * share of all the health they lose.
+ * Effigy: once its Souls are in, the Hexer binds the highest rank in range that has others round it a tower may see,
+ * which then loses a share of all the health they lose. A spell of its own, no hex.
  */
 public final class EffigyMechanic implements BurstMechanic {
 
@@ -52,10 +52,12 @@ public final class EffigyMechanic implements BurstMechanic {
     @Override
     public TermText describe() {
         return TermText.of("costs " + COST + " ").plus(TowerTerm.SOUL).plus("s: binds the enemy in range of the highest"
-                + " rank, the healthiest among equals, with another enemy within " + TermNumbers.cells(this.radiusCells)
-                + " in an ").plus(EffectKind.EFFIGY).plus(" for " + TermNumbers.seconds(this.seconds) + ": it also loses "
-                + TermNumbers.percent(this.share) + " of the health every other enemy within "
-                + TermNumbers.cells(this.radiusCells) + " of it loses, as true damage; what an ").plus(EffectKind.EFFIGY)
-                .plus(" passes on is never passed on again, and an enemy carries one");
+                + " rank, the healthiest among equals, with another visible enemy within "
+                + TermNumbers.cells(this.radiusCells) + " in an ").plus(EffectKind.EFFIGY).plus(" for "
+                + TermNumbers.seconds(this.seconds) + ": it also loses " + TermNumbers.percent(this.share)
+                + " of the health every other enemy within " + TermNumbers.cells(this.radiusCells) + " of it loses, as magic ")
+                .plus(TowerTerm.TRUE_DAMAGE).plus(" that goes past ").plus(EffectKind.SHIELD).plus("; what an ")
+                .plus(EffectKind.EFFIGY).plus(" passes on is never passed on again, and an enemy carries one; it is no ")
+                .plus(TowerTerm.HEX).plus(": an enemy it binds is not hexed");
     }
 }

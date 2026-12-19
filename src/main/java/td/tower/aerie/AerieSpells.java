@@ -9,7 +9,6 @@ import td.effect.StackingDebuff;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.enemy.ExitWatch;
-import td.enemy.Rank;
 import td.path.Vec2;
 import td.tower.AbilityBars;
 import td.tower.IceLedger;
@@ -198,9 +197,12 @@ final class AerieSpells implements SpellMarks {
         this.flights = new Flights();
     }
 
-    /** May eagles take {@code enemy}: one the tower sees, no Boss, and none another tower's eagles fly for already. */
+    /**
+     * May eagles take {@code enemy}: one a tower may aim at, as a visible query asks, of a rank others may sway, and
+     * none another tower's eagles fly for already.
+     */
     private static boolean mayBeTaken(EnemyMob enemy) {
-        return !enemy.isHidden() && enemy.getRank() != Rank.BOSS && !enemy.isCarried();
+        return enemy.canBeTargeted() && enemy.getRank().swayedByOthers() && !enemy.isCarried();
     }
 
     /** Whether a spell would find its target on the enemies in range this tick; it does nothing. */

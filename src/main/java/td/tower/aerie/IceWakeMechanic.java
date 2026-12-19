@@ -8,7 +8,10 @@ import td.tower.TowerTerm;
 
 import java.util.Set;
 
-/** Ice Wake: an enemy the Aerie froze Chills the enemies walking close past it while the freeze lasts. */
+/**
+ * Ice Wake: an enemy the Aerie froze Chills the enemies walking close past it while the freeze lasts, and a moment
+ * after.
+ */
 public final class IceWakeMechanic implements AerieMechanic {
 
     public static final float RADIUS_CELLS = 1.0f;
@@ -30,6 +33,6 @@ public final class IceWakeMechanic implements AerieMechanic {
     public TermText describe() {
         return TermText.of("an enemy it froze leaves an ").plus(TowerTerm.ICE_WAKE).plus(": every enemy within "
                 + TermNumbers.cells(RADIUS_CELLS) + " of it is ").plus(EffectKind.CHILL)
-                .plus(" by " + TermNumbers.percent(CHILL) + " while the freeze lasts");
+                .plus(" by " + TermNumbers.percent(CHILL) + " while the freeze lasts, and a moment after");
     }
 }

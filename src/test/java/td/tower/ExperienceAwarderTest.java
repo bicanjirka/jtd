@@ -10,6 +10,8 @@ import td.tower.beacon.KinshipMechanic;
 import td.tower.beacon.MentorMechanic;
 import td.world.GameWorld;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ExperienceAwarderTest {
@@ -55,13 +57,13 @@ class ExperienceAwarderTest {
     }
 
     @Test
-    void aBeaconEarnsWhatTheTowersItLightsEarnWithoutAnyBonusOfItsOwn() {
-        Tower beacon = this.place(TowerFixtures.tower(TowerFactory.Type.BEACON, this.world, 3, 3));
+    void aBeaconEarnsWhatTheTowersItLightsEarnWithWhatItsOwnLightAddsToIt() {
+        Tower beacon = this.place(TowerFixtures.beaconBringing(this.world, 3, 3, KinshipMechanic::new));
         Tower near = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 3, 2));
 
         this.awarder.walkEnded(FakeEnemyWalk.killed(100).reaching(near));
 
-        assertThat(beacon.experience().xp()).isEqualTo(100);
+        assertThat(beacon.experience().xp()).isEqualTo(Math.round(100 * (1f + KinshipMechanic.xpFor(1))));
     }
 
     @Test
@@ -94,12 +96,16 @@ class ExperienceAwarderTest {
         this.place(TowerFixtures.beaconBringing(this.world, 3, 3, KinshipMechanic::new));
         Tower sniper = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 3, 2));
         this.place(TowerFixtures.tower(TowerFactory.Type.BURST, this.world, 3, 4));
-        EnemyWalk walk = FakeEnemyWalk.killed(5).reaching(sniper);
+        int bounty = 5;
+        int walks = 4;
+        int otherTypes = List.of(TowerFactory.Type.BEACON, TowerFactory.Type.BURST).size();
+        EnemyWalk walk = FakeEnemyWalk.killed(bounty).reaching(sniper);
 
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < walks; i++) {
             this.awarder.walkEnded(walk);
         }
 
-        assertThat(sniper.experience().xp()).isEqualTo(22);
+        assertThat(sniper.experience().xp())
+                .isEqualTo(Math.round(walks * bounty * (1f + KinshipMechanic.xpFor(otherTypes))));
     }
 }

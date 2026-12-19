@@ -144,7 +144,8 @@ public final class DevEffects {
             case SICKENED -> counting(kind, Effect::sickened);
             case IRRADIATED -> one(List.of(DAMAGE_PER_SECOND, HALF_LIFE),
                     in -> Effect.irradiated(in.value(0), in.ticks(1), in.sink()));
-            case DOOM, EFFIGY -> timed((ticks, sink) -> Effect.hex(kind, ticks, sink));
+            case DOOM -> timed((ticks, sink) -> Effect.hex(kind, ticks, sink));
+            case EFFIGY -> timed((ticks, sink) -> Effect.timed(kind, ticks, sink));
             case BACKLASH -> one(List.of(SECONDS, TURNED_POINTS),
                     in -> Effect.backlash(in.ticks(0), DamageUnits.ofPoints(in.value(1)), in.sink()));
             case BLIGHT -> new Builds<>(List.of(SECONDS, FUEL), in -> List.of(
@@ -172,7 +173,7 @@ public final class DevEffects {
                  HEAVY_SHELL, NUKE_SHELL, PAYLOAD, NAPALM_SHELL, TAR_SHELL, CRYO_SHELL, FLARE, MAGAZINE, BARRAGE, CARPET_BOMBING,
                  FROST_MISSILE, RUBY, SHADE, MOONSTONE, RELEASE, ALARM, ICE_WAKE, EAGLES, ICE_SHOCKWAVE,
                  SHATTER, SPLASH, ARC, HEX, STATIC, SOULBRAND, SPARK, SOUL, SHOCKWAVE,
-                 THUNDERSTRIKE, STORM_CLOUD, SUNDIAL, FRAILTY, SHADOW,
+                 THUNDERSTRIKE, STORM_CLOUD, TRUE_DAMAGE, SUNDIAL, FRAILTY, SHADOW,
                  PATIENCE, SNAP_SHOT, LONG_SHOT, PURSUIT -> new Refuses<>(FROM_AN_UPGRADE);
             case LIGHT, LIT, SPOTLIGHT, KINSHIP, MENTOR, BREAKTHROUGH, DAYLIGHT, PRISM, WATCHMAN -> new Refuses<>("comes from a Beacon");
         };

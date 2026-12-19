@@ -110,6 +110,8 @@ collaborators it hands out:
 | `WaveAnnouncer` | `wave` | where the game is in its waves (`WaveClock`) |
 | `DisruptionField` | `stat` | the enemies' disruption, which towers sample |
 | `TowerFreezes` | `stat` | where enemies have frozen towers, which towers ask (ADR 0043) |
+| `EnemyWatches` | `enemy` | who stands at a lane's end (`ExitWatch`) and who winds up a cast a shot may break and claim (`CastWatch`), each read from the roster once a tick however many towers ask |
+| `StoneSky` | `tower.obelisk` | what every Obelisk must agree on: the sun's and the moon's Toll a day, which rune answered a strike, whom Yesterday put back; it ends with the wave |
 
 `GameWorld`, `GameHost` and `LoadedLevel` live in `td.world`; `td.util` holds only thread, tick and
 chance primitives and the startup failure. The actor packages and the world depend on each other: one cycle, accepted by
@@ -241,10 +243,22 @@ mechanic is a rule that remembers how the fight goes: the definition lists it, e
 `MobTick` is the order in which a mob's parts run.
 
 Upgrade effects are data (procs, hit bonuses, statuses, targeting, capabilities). A mechanic with
-its own maths is a named class. Rules between effect kinds are rows of `EffectInteractions`.
+its own maths is a named class. Rules between effect kinds are rows of `EffectInteractions`. Every tier's free node,
+Tier 0's signature too, is a node of the tree, granted by XP.
+
+A count that several towers must agree on lives on the enemy, never in a tower: each enemy keeps its `Tallies`, one
+count per effect kind, which only rise (the stacks of Toll that reached it, the pulses of frost toward a Freeze), read
+and raised through `TallyKeeper`; whoever acts on a count acts on the multiples it passes.
+
+Each of a tower's spells has its own bar (`td.tower.ability`): what the tower earns goes into every bar at once
+through `AbilityBars.earn`, and a bar is spent only through `castReady`. A bar is fight state, replaced as a wave
+starts, unless its ability keeps it: then it is build state, kept between waves and written into the save as the
+tower's charge, as the Mortar's magazine is ([0024](adr/0024-the-mortars-magazine-is-build-state.md),
+[0051](adr/0051-a-kept-ability-bar-is-build-state.md)).
 
 Records: [0015](adr/0015-stats-drive-buffs-towers-stay-code.md),
-[0008](adr/0008-values-that-combine-have-an-algebra.md).
+[0008](adr/0008-values-that-combine-have-an-algebra.md),
+[0028](adr/0028-a-free-tier-brings-mechanics.md) (a free tier's node).
 
 ## 8. Tooling around the engine
 

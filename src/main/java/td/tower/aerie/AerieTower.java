@@ -109,8 +109,9 @@ public final class AerieTower implements TowerKind {
         AerieSpells spells = new AerieSpells(parts.site(), parts.clock(), enemies, exitWatch, parts.hits(),
                 parts.published(), parts.abilityBars(), ice, brood, board, specs::now);
         AerieImpact impact = new AerieImpact(parts.arming(), parts.hits(), ice, brood, spells, specs::now);
+        AerieSpec bare = AerieSpec.from(parts.site().viewpoint(0f));
         AerieSheet sheet = new AerieSheet(parts.site(), parts.published(), brood, specs::now,
-                () -> mechanics.nodeBringing(ReleaseMechanic.class::isInstance));
+                () -> mechanics.nodeBringing(mechanic -> mechanic.refineSpec(bare).releases()));
         return new AerieTower(parts.site(), enemies, projectiles, parts.arming(), mechanics, specs, brood, ice, impact,
                 spells, sheet);
     }
@@ -284,9 +285,12 @@ public final class AerieTower implements TowerKind {
         return this.spec().releases() ? ReleaseMechanic.EVERY : 0;
     }
 
-    /** Whether its Alarm sounded on its last turn of this fight. */
+    /**
+     * Whether its Alarm sounds now: it sounded on its last turn of this fight, and the tower has not stood frozen
+     * since, as a frozen nest loads nothing.
+     */
     public boolean alarmSounds() {
-        return this.brood.alarmSounds();
+        return this.brood.alarmShows();
     }
 
     /** The look its stones give it: the last one it took. */

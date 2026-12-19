@@ -7,7 +7,7 @@ import java.util.Locale;
 
 /**
  * One thing a player did, in the words a play script uses: {@code build SNIPER 4 10},
- * {@code upgrade 4 10 base.attune}, {@code sell 4 10}. A play is its seed and its actions, so a
+ * {@code upgrade 4 10 base.range}, {@code sell 4 10}. A play is its seed and its actions, so a
  * script replays it exactly.
  */
 public sealed interface PlayerAction permits PlayerAction.Build, PlayerAction.Upgrade, PlayerAction.Sell {

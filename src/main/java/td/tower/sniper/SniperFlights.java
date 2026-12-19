@@ -34,13 +34,15 @@ import java.util.Optional;
  * {@link #endFight()} replaces whole; the last shot that landed is kept past it for the look.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-final class SniperFlights {
+public final class SniperFlights {
 
     /** How far a bullet flies in a tick, in cells: fast, yet its travel is seen. */
     private static final float BULLET_CELLS_PER_TICK = 2f;
     private static final int MIN_FLIGHT_TICKS = 2;
     /** What each hit that lands puts into the bar of every ability the Sniper owns. */
     private static final AbilityUnits HIT_UNITS = AbilityUnits.of(0.2f);
+    /** How many hits that land earn one unit of the bar, as the texts say it. */
+    public static final int HITS_PER_UNIT = Math.toIntExact(AbilityUnits.whole(1).parts() / HIT_UNITS.parts());
 
     private final TowerSite site;
     private final TurnClock clock;
@@ -67,11 +69,11 @@ final class SniperFlights {
     }
 
     /**
-     * Sends {@code shot}, the start of {@code chain}, from the tower at {@code target} with the {@code stats} it was fired
+     * Sends the shot {@code chain} starts with from the tower at {@code target} with the {@code stats} it was fired
      * with, holding {@code claim} until it arrives.
      */
-    void send(SniperShot shot, TowerStats stats, EnemyMob target, ShotChain chain, CastClaim claim) {
-        this.inFlight.bullets.add(new Fired(new Bullet(shot, stats, target,
+    void send(ShotChain chain, TowerStats stats, EnemyMob target, CastClaim claim) {
+        this.inFlight.bullets.add(new Fired(new Bullet(chain.leg(), stats, target,
                 this.flightFrom(this.site.centerX(), this.site.centerY(), target)), chain, claim));
     }
 
@@ -226,8 +228,7 @@ final class SniperFlights {
             }
             EnemyMob next = others.get(SniperFlights.this.random.nextIndex(others.size()));
             ShotChain hopped = this.chain.hoppedOn(ricochet.share());
-            SniperShot hop = hopped.shapedFor(next, SniperFlights.this.mechanics.all());
-            SniperFlights.this.inFlight.hops.add(new Hopping(new Hop(from.position(), new Bullet(hop,
+            SniperFlights.this.inFlight.hops.add(new Hopping(new Hop(from.position(), new Bullet(hopped.leg(),
                     this.landed.stats(), next, SniperFlights.this.flightFrom(from.getX(), from.getY(), next))), hopped));
         }
 

@@ -17,8 +17,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **Balance after the next-gen towers** (`docs/features/FEATURE-balance-after-next-gen-towers.md`): the second pass,
   played by the built towers: the game's absolute difficulty, the floor and ceiling in play, lives, the bosses.
   Request written; the towers are built.
-- **A tower node that breaks casts by hitting**: the hit interrupt from enemy casting, adopted by an upgrade node.
-  Idea only.
 - **Casts that shorten with rank**: a Boss winds up faster than a Grunt. Idea only.
 - **The host's eyes** (`docs/features/shipped/FEATURE-champion-rank-and-type-bosses.md`, "The board's mood"): the eyes of the
   host whose hood the dark of a boss's phase is, waiting for how the bosses look. Idea only.
@@ -52,8 +50,16 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
   - The auras Hiding (allies near it are invisible) and Hurrying (allies near it Sprint).
 - **An affix sheet in the enemy power report**: each affix's power, unprepared and against its best answer. Idea only.
 - **A round's shared affix in the Waves panel**: the affix a round's enemies share, shown on its row. Idea only.
-- **A tenacity debuff**: a debuff that lowers tenacity; it lengthens every debuff applied afterwards and multiplies
-  pool damage, so it belongs on a crowd-control tower, with small per-stack values. Idea only.
+- **Agility after Tier IV**: only the Sniper's and the Aerie's shots can still be dodged. Idea only.
+- **A jammed Obelisk's shadow**: a jam does not touch the shadow, which follows the shared clock; decide whether it
+  should hit weaker. Idea only.
+- **Names for three free Tier IV nodes**: "Slow Fade", "Full Bars" and "Double Crack" are working names. Idea only.
+- **The Aerie's Alarm beside Alarm Pheromone**: the tower's Alarm and the Drone's ability share a word; rename one if
+  players mix them up. Idea only.
+- **The visual polish of Tier IV**: every Tier IV node, creature and spell has the simplest look that reads
+  (`/jtd-visual-polish`). Idea only.
+- **A frozen bonus for the Yeti's cold**: the Yeti's Breath hurts a frozen enemy no more, where the Mortar's frost
+  ground hurts it three times as hard. Idea only.
 
 ## Architecture and correctness
 
@@ -326,7 +332,7 @@ parts; this is their order, each step read in `book.html` (Overview and Teams) b
   in the Teams table under the judge's bound, by the picks named there and by Tier II and III prices, in that
   order, and only then write prices with `TowerPriceWriter`; (2) rerun `EnemyPowerReport` with every rank's freeze
   drain; (3) retune Iron Crossing's rounds 8 to 15 to the room line and the play check's `idle`; (4) the other five
-  levels; (5) only then a fifth tier, which the same tables judge with no change to the tools.
+  levels; (5) the Tier IV trees' numbers, which the same tables judge with no change to the tools.
 
 ### Tier III runs away in the team
 
@@ -436,6 +442,17 @@ implementation. There is no way to add or edit a level without a code change and
 
 ## Tower features
 
+### Tower tests read tuning constants
+
+**Where:** tests whose expected value is a constant of the mechanic under test, so a mistyped constant passes and a
+tuning edit moves the expectation with it: `BurstTowerTest` (`HexSpec.DOOM_SHARE`, `StaticMechanic.DISCHARGE_POINTS`,
+`ChargeRate.DAMAGE_PER_UNIT`, `SoulbrandMechanic.BURST_POINTS`), `MortarLandingTest` (`CALLED_SHELLS`, the
+aftershock's `SHARE`, `DEEP_CRACK_STACKS`), `ScorcherTowerTest` and `ScorcherCaptiveTest` (the built-in fuels,
+`PreyHold`, `ScorcherFuel.PULSE_TICKS`, `CaptiveFollowUp.HOT_POOL_POINTS`), `AerieTowerTest`
+(`AlarmMechanic.FASTER`), `ObeliskTowerTest` (`TOLL_CAP`, `DRAG_CAP`), `GameEngineTest` (`LanternMechanic.JAM_TAKEN`).
+**Approach:** let the mechanic take its number where its node is listed, as `BigBoreMechanic` does, and have the test
+hand in its own; a Scorcher fuel is an enum row with static numbers, so it first needs a fuel a test can build.
+
 ### Tower stats and modifiers wait for a node that uses them
 
 Kept on purpose when the unused mechanics were deleted: each is a small seam a planned node would need. A dead-code
@@ -530,6 +547,16 @@ under two minutes.
 - **Where:** the named constants in `td.effect.ActiveEffects`, `td.effect.PoolBurner` and each tower.
 - **Approach:** tune through play or the balance pipeline with the other placeholder entries; decide
   whether a long burn's resilience loss (crit damage up to double at the floor) is too strong.
+
+### A Ghost waiting in the tear stands in a Lantern's light unrevealed
+
+**Where:** seen once in the live pass of Tier IV: on The Rift's round 6, with a Beacon at (10,6), the Elite Ghost
+stood about 12 s in the tear, inside the light, with no effect listed, and was Revealed only once it walked. By the
+code the light reaches every enemy that is live, on the board and not away (`BeaconTower` through
+`InRangeTargetQuery.everyone` to `MobLife.isReachable`), and an enemy still waiting to spawn is not drawn at all, so
+reading does not explain it.
+**Approach:** an Observe trace of that Ghost (`jtd-run`) from its spawn to its first step says which state it was
+in; then either the light reaches that state too, or the enemy is not drawn in the light's reach while it waits.
 
 ## Enemy features
 

@@ -28,11 +28,11 @@ import java.util.Set;
 public enum ShellKind {
     /** What it deals past the Mortar's damage is its Normal damage, a stat. */
     NORMAL(ShellLook.NORMAL, TowerStat.NORMAL_LOAD, Optional.empty(), DamageType.PHYSICAL,
-            Optional.of(TowerStat.NORMAL_DAMAGE), 1f, Blast.NORMAL, 1f, Optional.empty(), Set.of()),
+            Optional.of(TowerStat.NORMAL_DAMAGE), 1f, Blast.NORMAL, 1f, Optional.empty(), Set.of(), false),
     /** What it deals past the Mortar's damage is its Heavy damage, a stat, and its blast widens by its Heavy blast. */
     HEAVY(ShellLook.HEAVY, TowerStat.HEAVY_LOAD, Optional.of(TowerTerm.HEAVY_SHELL), DamageType.PHYSICAL,
             Optional.of(TowerStat.HEAVY_DAMAGE), 1f, Blast.NORMAL.widenedBy(TowerStat.HEAVY_BLAST), 0.75f,
-            Optional.empty(), Set.of()),
+            Optional.empty(), Set.of(), false),
     /**
      * Two Heavies fused: a harder hit than a Heavy, a blast of its own, fallout over most of it, and a flash that gives
      * every enemy on the board Radiation.
@@ -40,25 +40,25 @@ public enum ShellKind {
     NUKE(ShellLook.NUKE, TowerStat.NUKE_LOAD, Optional.of(TowerTerm.NUKE_SHELL), DamageType.PHYSICAL,
             Optional.of(TowerStat.HEAVY_DAMAGE), ShellKind.NUKE_HEAVIES, Blast.of(1.6f, 1.6f, 0.75f), 0.75f,
             Optional.of(Ground.ofBlast(ZoneKind.FALLOUT, "fallout", 0.8f, 140, 0f)),
-            Set.of(EffectKind.DEAD_ZONE, EffectKind.SICKENED, EffectKind.IRRADIATED)),
+            Set.of(EffectKind.DEAD_ZONE, EffectKind.SICKENED, EffectKind.IRRADIATED), false),
     /** A payload deals magic: its blast burns, and the ground where it lands too. */
     NAPALM(ShellLook.NAPALM, TowerStat.PAYLOAD_LOAD, Optional.of(TowerTerm.NAPALM_SHELL), DamageType.MAGIC,
             Optional.empty(), 1f, Blast.NORMAL, 1.25f,
-            Optional.of(Ground.fixed(ZoneKind.BURNING_GROUND, "flames", 1f, 60, 26f)), Set.of(EffectKind.BURN)),
+            Optional.of(Ground.fixed(ZoneKind.BURNING_GROUND, "flames", 1f, 60, 26f)), Set.of(EffectKind.BURN), false),
     TAR(ShellLook.TAR, TowerStat.PAYLOAD_LOAD, Optional.of(TowerTerm.TAR_SHELL), DamageType.MAGIC,
             Optional.empty(), 1f, Blast.NORMAL, 1.25f,
             Optional.of(Ground.fixed(ZoneKind.TAR, "tar", 1.2f, 60, 22f).withSlow(0.4f, 1f)),
-            Set.of(EffectKind.TARRED, EffectKind.POISON, EffectKind.WITHERED)),
+            Set.of(EffectKind.TARRED, EffectKind.POISON, EffectKind.WITHERED), false),
     CRYO(ShellLook.CRYO, TowerStat.PAYLOAD_LOAD, Optional.of(TowerTerm.CRYO_SHELL), DamageType.MAGIC,
             Optional.empty(), 1f, Blast.NORMAL, 1.25f,
             Optional.of(Ground.fixed(ZoneKind.FROST_GROUND, "frost", 1.6f, 100, 6f).withSlow(0.4f, 2f)
                     .withFreeze(4, 1.5f).withFrozenTimes(3f)),
-            Set.of(EffectKind.CHILL, EffectKind.FREEZE)),
+            Set.of(EffectKind.CHILL, EffectKind.FREEZE), false),
     /** A Normal shell in all but the flare it leaves, which burns until the wave is over. */
     FLARE(ShellLook.FLARE, TowerStat.NORMAL_LOAD, Optional.of(TowerTerm.FLARE), DamageType.PHYSICAL,
             Optional.of(TowerStat.NORMAL_DAMAGE), 1f, Blast.NORMAL, 1f,
             Optional.of(Ground.fixed(ZoneKind.FLARE, "a flare", 1.5f, Zone.UNTIL_WAVE_END, 0f)),
-            Set.of(EffectKind.REVEALED));
+            Set.of(EffectKind.REVEALED), true);
 
     /** How many Heavies' damage a Nuke deals: less than the two it is made of. */
     public static final float NUKE_HEAVIES = 1.7f;
@@ -78,17 +78,19 @@ public enum ShellKind {
     private final float speedFactor;
     private final Optional<Ground> ground;
     private final Set<EffectKind> applies;
+    private final boolean callsFire;
 
     /**
      * @param loadStat the stat that says how long loading it takes
      * @param term     the term that names it; none for a Normal
      * @param bonus    the stat whose points it deals past the Mortar's damage; none for a payload, which deals none
      * @param times    how many times that sum it deals
-     * @param applies  the effects its blast and ground put on enemies, past the Crack every shell leaves
+     * @param applies   the effects its blast and ground put on enemies, past the Crack every shell leaves
+     * @param callsFire whether, landing, it calls shells onto the mark it leaves with Fire for Effect
      */
     ShellKind(ShellLook look, TowerStat loadStat, Optional<TowerTerm> term, DamageType damageType,
             Optional<TowerStat> bonus, float times, Blast blast, float speedFactor, Optional<Ground> ground,
-            Set<EffectKind> applies) {
+            Set<EffectKind> applies, boolean callsFire) {
         this.look = look;
         this.loadStat = loadStat;
         this.term = term;
@@ -99,6 +101,7 @@ public enum ShellKind {
         this.speedFactor = speedFactor;
         this.ground = ground;
         this.applies = applies;
+        this.callsFire = callsFire;
     }
 
     public ShellLook look() {
@@ -133,9 +136,9 @@ public enum ShellKind {
         return this.isLight();
     }
 
-    /** Whether, landing, it calls shells onto itself with Fire for Effect: a Flare, the mark it leaves. */
+    /** Whether, landing, it calls shells onto the mark it leaves with Fire for Effect. */
     public boolean callsFire() {
-        return this == FLARE;
+        return this.callsFire;
     }
 
     /** What its flash gives every enemy on the board, said after "its flash gives every enemy on the board". */
@@ -245,20 +248,9 @@ public enum ShellKind {
                     .plus(EffectKind.FREEZE);
         }
         ZonePulse.Freeze freeze = pulse.freeze();
-        return freeze.freezes() ? text.plus("; every " + ordinal(freeze.pulses())
-                + " pulse of frost an enemy takes from any ground while it has no ").plus(EffectKind.FREEZE)
+        return freeze.freezes() ? text.plus("; every " + TermNumbers.ordinal(freeze.pulses())
+                + " pulse of frost an enemy takes while it has no ").plus(EffectKind.FREEZE)
                 .plus(" gives it ").plus(EffectKind.FREEZE).plus(" for " + seconds(freeze.ticks())) : text;
-    }
-
-    /** "4th", for every so many pulses. */
-    private static String ordinal(int n) {
-        String suffix = n % 100 >= 11 && n % 100 <= 13 ? "th" : switch (n % 10) {
-            case 1 -> "st";
-            case 2 -> "nd";
-            case 3 -> "rd";
-            default -> "th";
-        };
-        return n + suffix;
     }
 
     /**

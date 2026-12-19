@@ -126,9 +126,9 @@ class BurstTowerTest {
     private static final int LOSS = 10_000;
     private static final Damage PASSED = Damage.trueDamage(DamageType.MAGIC, 4_000);
     private static final Damage CLOUD_BOLT = Damage.magic(DamageUnits.ofPoints(CLOUD_BOLT_POINTS));
-    /** Tier II opens a mechanic of its own, as a Burst's does; no tier gives a bonus. */
-    private static final List<UpgradeTier> TIERS = List.of(UpgradeTier.open(), UpgradeTier.gated(60),
-            UpgradeTier.gated(120).withMechanics(), UpgradeTier.gated(200), UpgradeTier.gated(500));
+    /** Tier I opens a mechanic of its own, as a Burst's does; no tier gives a bonus. */
+    private static final List<UpgradeTier> TIERS = List.of(UpgradeTier.open(), UpgradeTier.gated(60).withMechanics(),
+            UpgradeTier.gated(120), UpgradeTier.gated(200), UpgradeTier.gated(500));
     /** Every node a test may name, each with the nodes before it. */
     private static final UpgradeTree NODES = UpgradeTree.of(TIERS, List.of(STORMCALLER, HEXER, ARC, HEX_OF_DOOM,
             HEX_OF_BLIGHT, BLIGHT_CLOUD, CONTAGION, WILD_ARC, HEX_OF_BACKLASH, CHOKING_HEXES, TWIN_HEX, SHOCKWAVE,
@@ -152,7 +152,7 @@ class BurstTowerTest {
             entry(STORM_CLOUD.id(), () -> new StormCloudMechanic(CLOUD_BOLT_POINTS, CLOUD_SECONDS, CLOUD_PACE_SECONDS,
                     CLOUD_RADIUS_CELLS)),
             entry(EFFIGY.id(), () -> new EffigyMechanic(EFFIGY_SECONDS, EFFIGY_SHARE, EFFIGY_RADIUS_CELLS)),
-            entry(UpgradeTree.tierNodeId(2), SpellMarkMechanic::new));
+            entry(UpgradeTree.tierNodeId(1), SpellMarkMechanic::new));
 
     /** A Burst in {@code world} owning the nodes named, each with the nodes before it. */
     private static ComposedTower<BurstTower> burst(GameWorld world, String... nodes) {
@@ -177,9 +177,9 @@ class BurstTowerTest {
         return TowerFixtures.buffed(this.tower(nodes), this.context, TowerModifiers.damageTimes(1000f));
     }
 
-    /** {@code tower} with the XP that opens its tier II, which it holds free. */
-    private static ComposedTower<BurstTower> atTierTwo(ComposedTower<BurstTower> tower) {
-        tower.earnXp(tower.upgradeTree().tiers().get(2).xp());
+    /** {@code tower} with the XP that opens its tier I, whose own node it holds free. */
+    private static ComposedTower<BurstTower> atTierOne(ComposedTower<BurstTower> tower) {
+        tower.earnXp(tower.upgradeTree().tiers().get(1).xp());
         return tower;
     }
 
@@ -457,8 +457,8 @@ class BurstTowerTest {
     }
 
     @Test
-    void tierTwoMakesEachJumpOfASpellsArcLeaveItsEnemyVulnerable() {
-        ComposedTower<BurstTower> tower = atTierTwo(this.casting("Arc"));
+    void spellMarkMakesEachJumpOfASpellsArcLeaveItsEnemyVulnerable() {
+        ComposedTower<BurstTower> tower = atTierOne(this.casting("Arc"));
         FakeEnemyMob target = near(tower, 1, 0);
         FakeEnemyMob next = ghostBeside(target, (BurstTower.EDGE_CELLS + ArcSpec.REACH_CELLS) / 2);
         this.enemies(target, next);
@@ -651,22 +651,23 @@ class BurstTowerTest {
         assertThat(tower.kind().cursesInFlight()).extracting(Curse::target).containsExactlyInAnyOrder(first, second);
     }
 
-    @Test
-    void tierTwoMakesAHexLeaveItsEnemyVulnerableForAsLongAsTheHexLasts() {
-        ComposedTower<BurstTower> tower = atTierTwo(this.casting("Hex of Doom"));
-        FakeEnemyMob enemy = near(tower, 1, 0);
-        this.enemies(enemy);
+    @ParameterizedTest
+    @CsvSource({"Hex of Doom, DOOM", "Effigy, EFFIGY"})
+    void spellMarkMakesAHexOrAnEffigyLeaveItsEnemyVulnerableForAsLongAsItLasts(String spell, EffectKind lasting) {
+        ComposedTower<BurstTower> tower = atTierOne(this.casting(spell));
+        FakeEnemyMob enemy = near(tower, 1, 0).ranked(Rank.CHAMPION);
+        this.enemies(enemy, near(tower, 1, EFFIGY_RADIUS_CELLS / 2));
 
-        this.runUntil(tower, () -> enemy.hasEffect(EffectKind.DOOM));
+        this.runUntil(tower, () -> enemy.hasEffect(lasting));
 
         assertThat(remainingTicks(enemy, EffectKind.VULNERABLE)).isNotEmpty()
-                .isEqualTo(remainingTicks(enemy, EffectKind.DOOM));
+                .isEqualTo(remainingTicks(enemy, lasting));
     }
 
     @ParameterizedTest
     @CsvSource({"Shockwave", "Thunderstrike"})
-    void tierTwoMakesASpellsLightningLeaveTheEnemyItStrikesVulnerable(String spell) {
-        ComposedTower<BurstTower> tower = atTierTwo(this.casting(spell));
+    void spellMarkMakesASpellsLightningLeaveTheEnemyItStrikesVulnerable(String spell) {
+        ComposedTower<BurstTower> tower = atTierOne(this.casting(spell));
         FakeEnemyMob enemy = near(tower, 1, 0).withHealth(900);
         this.enemies(enemy);
 
@@ -677,7 +678,7 @@ class BurstTowerTest {
 
     @Test
     void aStoneIsNoSpellAndLeavesNothingVulnerable() {
-        ComposedTower<BurstTower> tower = atTierTwo(this.tower());
+        ComposedTower<BurstTower> tower = atTierOne(this.tower());
         FakeEnemyMob enemy = near(tower, 1, 0);
         this.enemies(enemy);
 
@@ -996,6 +997,53 @@ class BurstTowerTest {
         assertThat(magicHits(next)).isNotEmpty();
     }
 
+    @Test
+    void aStormCloudsBoltSkipsAHiddenEnemyUnderIt() {
+        ComposedTower<BurstTower> tower = this.casting("Storm Cloud");
+        FakeEnemyMob followed = near(tower, 1, 0).withHealth(100);
+        this.enemies(followed);
+        double x = pastRange(tower, 0);
+        FakeEnemyMob hidden = FakeEnemyMob.ghostAt(x + CLOUD_RADIUS_CELLS / 2 * S, followed.getY()).withHealth(900);
+        this.cloudOver(tower, followed, x, followed.getY());
+        int followedBefore = magicHits(followed).size();
+
+        this.enemies(followed, hidden);
+        this.run(tower, Math.round(2 * CLOUD_PACE_SECONDS * TickRate.TICKS_PER_SECOND));
+
+        assertThat(magicHits(hidden)).isEmpty();
+        assertThat(magicHits(followed)).hasSize(followedBefore + 2);
+    }
+
+    @Test
+    void aBurstCallsNoSecondStormCloudWhileOneStandsAndItsBarWaitsFull() {
+        ComposedTower<BurstTower> tower = this.casting("Storm Cloud");
+        this.enemies(near(tower, 1, 0), near(tower, -1, 0));
+        this.runUntil(tower, () -> !tower.kind().cloudsOverhead().isEmpty());
+        int formedAt = tower.kind().cloudsOverhead().getFirst().formedAt();
+
+        this.run(tower, Math.round(CLOUD_SECONDS * TickRate.TICKS_PER_SECOND) - 1);
+        List<StormCloud> standing = tower.kind().cloudsOverhead();
+        float barWhileItStands = barFill(tower);
+        this.runUntil(tower, () -> tower.kind().cloudsOverhead().stream().anyMatch(cloud -> cloud.formedAt() != formedAt));
+
+        assertThat(standing).singleElement().extracting(StormCloud::formedAt).isEqualTo(formedAt);
+        assertThat(barWhileItStands).isEqualTo(AbilityBar.CAPACITY);
+        assertThat(tower.kind().cloudsOverhead()).singleElement().extracting(StormCloud::formedAt)
+                .isNotEqualTo(formedAt);
+    }
+
+    @Test
+    void spellMarkMakesAStormCloudsBoltLeaveTheEnemyItStrikesVulnerable() {
+        ComposedTower<BurstTower> tower = atTierOne(this.casting("Storm Cloud"));
+        FakeEnemyMob followed = near(tower, 1, 0);
+        this.enemies(followed);
+        this.cloudOver(tower, followed, pastRange(tower, 0), followed.getY());
+
+        this.runUntil(tower, () -> magicHits(followed).contains(CLOUD_BOLT));
+
+        assertThat(followed.hasEffect(EffectKind.VULNERABLE)).isTrue();
+    }
+
     /** Hexers in columns 3 and 4 owning Effigy, and every enemy within the range of both. */
     private List<ComposedTower<BurstTower>> twoEffigyHexers() {
         return List.of(TowerFixtures.buffed(burstAt(this.context, 3, "Effigy"), this.context,
@@ -1105,5 +1153,69 @@ class BurstTowerTest {
 
         assertThat(second.kind().effigies()).extracting(EffigyHold::enemy).contains(champion);
         assertThat(champion.hits().subList(before, champion.hits().size())).containsExactly(PASSED);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void anEffigyBindsNobodyAndKeepsItsBarWhileNoOtherEnemyRoundItCanBeSeen(boolean hiddenBeside) {
+        ComposedTower<BurstTower> tower = this.casting("Effigy");
+        FakeEnemyMob champion = near(tower, 1, 0).ranked(Rank.CHAMPION);
+        this.enemies(hiddenBeside ? new FakeEnemyMob[] {champion, ghostBeside(champion, EFFIGY_RADIUS_CELLS / 2)}
+                : new FakeEnemyMob[] {champion});
+
+        this.landStones(tower, 2);
+
+        assertThat(champion.hits()).isNotEmpty();
+        assertThat(champion.hasEffect(EffectKind.EFFIGY)).isFalse();
+        assertThat(tower.kind().effigies()).isEmpty();
+        assertThat(barFill(tower)).isEqualTo(AbilityBar.CAPACITY);
+    }
+
+    @Test
+    void anEffigyBindsTheHealthiestOfTheHighestRank() {
+        ComposedTower<BurstTower> tower = this.casting("Effigy");
+        FakeEnemyMob weaker = near(tower, 1, 0).ranked(Rank.CHAMPION).withHealth(100);
+        FakeEnemyMob healthier = near(tower, 1, EFFIGY_RADIUS_CELLS / 2).ranked(Rank.CHAMPION).withHealth(900);
+        FakeEnemyMob grunt = near(tower, 1, -EFFIGY_RADIUS_CELLS / 2).withHealth(5_000);
+        this.enemies(weaker, healthier, grunt);
+
+        this.runUntil(tower, () -> !tower.kind().effigies().isEmpty());
+
+        assertThat(tower.kind().effigies()).extracting(EffigyHold::enemy).containsExactly(healthier);
+    }
+
+    @Test
+    void anEffigyPassesOnWhileItsTowerIsFrozen() {
+        ComposedTower<BurstTower> tower = this.casting("Effigy");
+        FakeEnemyMob bound = near(tower, 1, 0).ranked(Rank.CHAMPION);
+        FakeEnemyMob other = near(tower, 1, EFFIGY_RADIUS_CELLS / 2);
+        this.enemies(bound, other);
+        this.runUntil(tower, () -> bound.hasEffect(EffectKind.EFFIGY));
+        moveOutOfRange(tower, bound, other);
+        this.run(tower, SETTLE);
+        int before = bound.hits().size();
+
+        this.context.towerFreezes().freeze(tower.origin(), TowerFreeze.onPicked(0, 0, this.now, this.now + PATIENCE));
+        other.doDamage(Damage.physical(LOSS), AttackProfile.none());
+        this.runAll(SETTLE, List.of(tower));
+
+        assertThat(tower.isFrozen()).isTrue();
+        assertThat(bound.hits().subList(before, bound.hits().size())).containsExactly(PASSED);
+    }
+
+    @Test
+    void contagionMovesAHexOntoAnEnemyAnEffigyBinds() {
+        ComposedTower<BurstTower> tower = this.casting("Hex of Blight", "Contagion");
+        FakeEnemyMob carrier = near(tower, 1, 0);
+        FakeEnemyMob bound = ghostBeside(carrier, HexSpec.SPREAD_CELLS / 2);
+        bound.applyEffect(Effect.timed(EffectKind.EFFIGY, PATIENCE * 2, DamageSink.none()));
+        this.enemies(carrier, bound);
+        this.runUntil(tower, () -> carrier.hasEffect(EffectKind.BLIGHT));
+
+        carrier.dieOnAnyHit();
+        carrier.doDamage(Damage.physical(1), AttackProfile.none());
+        this.runUntil(tower, () -> bound.hasEffect(EffectKind.BLIGHT));
+
+        assertThat(bound.hasEffect(EffectKind.BLIGHT)).isTrue();
     }
 }

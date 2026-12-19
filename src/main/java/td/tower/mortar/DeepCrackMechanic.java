@@ -22,6 +22,7 @@ public final class DeepCrackMechanic implements MortarMechanic {
     @Override
     public TermText describe() {
         return TermText.of("every shell's share of ").plus(EffectKind.CRACKED)
-                .plus(" is worth " + MortarSpec.DEEP_CRACK_STACKS + " stacks");
+                .plus(" is worth " + MortarSpec.DEEP_CRACK_STACKS + " stacks, "
+                        + MortarSpec.DEEP_CRACK_STACKS * DoubleCrackMechanic.FACTOR + " from Tier IV");
     }
 }

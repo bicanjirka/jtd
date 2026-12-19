@@ -143,7 +143,7 @@ public final class TermLooks {
             case ARC -> new TermLook(EffectLook.ARC, Palette.TERM_FRAME_MECHANIC);
             case HEX -> new TermLook(Palette.HEX_RUNE, Palette.TERM_FRAME_MECHANIC);
             case STATIC, SPARK, SHOCKWAVE, THUNDERSTRIKE, STORM_CLOUD -> new TermLook(EffectLook.ARC, Palette.TERM_FRAME_MECHANIC);
-            case SOULBRAND, SOUL -> new TermLook(Palette.HEX_RUNE, Palette.TERM_FRAME_MECHANIC);
+            case SOULBRAND, SOUL, TRUE_DAMAGE -> new TermLook(Palette.HEX_RUNE, Palette.TERM_FRAME_MECHANIC);
             case MAGAZINE, BARRAGE, CARPET_BOMBING -> new TermLook(Palette.TERM_MAGAZINE, Palette.TERM_FRAME_MECHANIC);
         };
     }

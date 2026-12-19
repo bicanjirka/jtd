@@ -109,7 +109,7 @@ on the tick that decides it.
 - **Board clarity** (`docs/features/FEATURE-board-clarity.md`) darkens the floor to about OKLCH 0.19 and sets the flat
   style. The veil and the card are flat (no gradients, no texture: `docs/UI.md`, "The flat style"); the veil's
   strength is judged on the floor that request leaves, and must still let the board read.
-- **Tier IV** (`docs/features/FEATURE-tier-four.md`, being built) adds nodes and enemy tallies; the sheet counts per
+- **Tier IV** (`docs/features/shipped/FEATURE-tier-four.md`) adds nodes and enemy tallies; the sheet counts per
   tower type, so it needs nothing from it. A boss added later is covered by the rule, not by a case of its own.
 - **Type bosses and ADR 0045, 0047, 0049**: a standstill that begins in a lost game's epilogue holds the loop as in
   play.

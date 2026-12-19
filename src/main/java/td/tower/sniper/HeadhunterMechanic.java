@@ -13,8 +13,8 @@ import java.util.Optional;
 /**
  * Headhunter's Grudge: each hit of its Sniper on a hunted enemy that does not crit, a hop's or one in passing too, adds
  * to the damage its shots deal, up to a most; the first crit of a shot it aimed, at anyone, carries it and spends it
- * all. A hop never spends it: the enemy it lands on is not one the Sniper chose. A new wave renews the mechanic, which
- * ends it.
+ * all. A hop carries the Grudge its shot was fired with and never spends it: the enemy it lands on is not one the
+ * Sniper chose. A new wave renews the mechanic, which ends it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class HeadhunterMechanic implements SniperMechanic {

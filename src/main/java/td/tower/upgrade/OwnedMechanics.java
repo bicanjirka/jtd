@@ -58,11 +58,16 @@ public final class OwnedMechanics<P extends Mechanic> {
      * its mechanics and their state, a new one brings fresh ones, and one no longer among them takes its own away.
      */
     public synchronized void grant(List<UpgradeNode> tierNodes) {
-        List<Owned<P>> granted = tierNodes.stream().flatMap(node -> {
-            List<Owned<P>> kept = this.held.granted().stream().filter(owned -> owned.node().equals(node)).toList();
-            return kept.isEmpty() ? this.broughtBy(node).stream() : kept.stream();
-        }).toList();
-        this.held = new Held<>(granted, this.held.bought());
+        this.held = new Held<>(this.heldFor(tierNodes, this.held.granted()), this.held.bought());
+    }
+
+    /**
+     * Holds what {@code owned}, the nodes the tower owns in the order bought, bring, in that order: a node still among
+     * them keeps its mechanics and their state, a new one brings fresh ones, and one no longer among them takes its own
+     * away. A loaded game buys the owned nodes in that order, so a tower changed this way plays on as its save does.
+     */
+    public synchronized void hold(List<UpgradeNode> owned) {
+        this.held = new Held<>(this.held.granted(), this.heldFor(owned, this.held.bought()));
     }
 
     /**
@@ -86,6 +91,14 @@ public final class OwnedMechanics<P extends Mechanic> {
     /** The mechanics held now. Read it once per action, so every step of it sees the same mechanics. */
     public List<P> all() {
         return this.held.mechanics();
+    }
+
+    /** What {@code nodes} bring in their order, each node's mechanics kept from {@code now} where it has them there. */
+    private List<Owned<P>> heldFor(List<UpgradeNode> nodes, List<Owned<P>> now) {
+        return nodes.stream().flatMap(node -> {
+            List<Owned<P>> kept = now.stream().filter(owned -> owned.node().equals(node)).toList();
+            return kept.isEmpty() ? this.broughtBy(node).stream() : kept.stream();
+        }).toList();
     }
 
     private List<Owned<P>> renewed(List<Owned<P>> owned) {

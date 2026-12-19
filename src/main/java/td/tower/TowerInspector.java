@@ -1,6 +1,7 @@
 package td.tower;
 
 import td.stat.StatModifiers;
+import td.term.Term;
 import td.term.TermText;
 import td.tower.upgrade.UpgradeDecision;
 import td.tower.upgrade.UpgradeLine;
@@ -73,7 +74,9 @@ final class TowerInspector {
                 .withLines(cached.lines())
                 .withTargeting(heading.targeting())
                 .withApplies(cached.applies())
-                .withWords(cached.words());
+                .withWords(cached.words())
+                .withFree(cached.free())
+                .withToBuy(heading.toBuy());
     }
 
     /**
@@ -118,10 +121,12 @@ final class TowerInspector {
 
         private OwnedSheet(UpgradeState state) {
             this.build = _ -> new InspectionCache(TowerInspector.this.upgrades.upgradeTree().lines(state),
-                    TowerInspector.this.applied.now(), TowerInspector.this.wordsOfOwned());
+                    TowerInspector.this.applied.now(), TowerInspector.this.wordsOfOwned(),
+                    TowerInspector.this.applied.free());
         }
     }
 
-    private record InspectionCache(List<UpgradeLine> lines, List<AppliedEffect> applies, Map<String, NodeWords> words) {
+    private record InspectionCache(List<UpgradeLine> lines, List<AppliedEffect> applies, Map<String, NodeWords> words,
+                                   List<Term> free) {
     }
 }

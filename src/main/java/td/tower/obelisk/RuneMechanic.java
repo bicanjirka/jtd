@@ -63,10 +63,10 @@ final class RuneMechanic implements ObeliskMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("every " + TermNumbers.ordinal(StoneSky.TOLLS_PER_STRIKE) + " stack of ").plus(EffectKind.TOLL)
-                .plus(" an enemy in reach of the field or the ").plus(TowerTerm.SUNDIAL)
-                .plus(" takes, whatever gives it, the rune strikes it, once however many stones bear it: it ")
-                .plus(this.does);
+        return TermText.of("a strike: the enemy ").plus(this.does).plus(". The rune strikes an enemy in the field, or in the ")
+                .plus(TowerTerm.SUNDIAL).plus("'s reach, at every " + TermNumbers.ordinal(StoneSky.TOLLS_PER_STRIKE)
+                        + " stack of ").plus(EffectKind.TOLL)
+                .plus(" it takes, whatever gives it; once however many stones bear this rune");
     }
 
     private static String seconds(int ticks) {

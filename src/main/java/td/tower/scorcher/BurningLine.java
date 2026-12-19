@@ -41,7 +41,7 @@ public record BurningLine(int pulseUnits, int lifetimeTicks, float radiusCells, 
 
     /** What it says of the ground. */
     String describe() {
-        return "patches " + TermNumbers.cells(this.radiusCells) + " round, every " + TermNumbers.cells(this.stepCells)
+        return "patches of " + TermNumbers.cells(this.radiusCells) + " radius, one every " + TermNumbers.cells(this.stepCells)
                 + " out to its reach, stay alight for " + TermNumbers.seconds(this.lifetimeTicks / TickRate.TICKS_PER_SECOND)
                 + ", feeding " + TermNumbers.whole(DamageUnits.inPoints(this.pulseUnits)) + " fuel a pulse into ";
     }

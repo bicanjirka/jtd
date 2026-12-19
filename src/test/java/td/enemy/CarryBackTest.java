@@ -6,6 +6,7 @@ import td.effect.Effect;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.world.GameWorld;
+import td.zone.ZoneKind;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -72,5 +73,22 @@ class CarryBackTest {
 
         assertThat(carried).allSatisfy(toExit -> assertThat(toExit).isLessThanOrEqualTo(whole));
         assertThat(mob.isCarried()).isFalse();
+    }
+
+    @Test
+    void aCarriedEnemyIsAirborneSoGroundThatBurnsKeepsOffItUntilItIsSetDown() {
+        DefinedEnemyMob mob = this.walker();
+        this.walk(mob, 5);
+        boolean onGroundBefore = mob.standsOn(ZoneKind.BURNING_GROUND);
+        mob.carryBack(0, BACK, STEP);
+        this.walk(mob, 1);
+
+        boolean onGroundCarried = mob.standsOn(ZoneKind.BURNING_GROUND);
+        this.walk(mob, (int) Math.ceil(BACK / STEP) + 1);
+
+        assertThat(onGroundBefore).isTrue();
+        assertThat(onGroundCarried).isFalse();
+        assertThat(mob.isCarried()).isFalse();
+        assertThat(mob.standsOn(ZoneKind.BURNING_GROUND)).isTrue();
     }
 }

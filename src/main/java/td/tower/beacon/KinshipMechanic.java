@@ -24,7 +24,8 @@ public final class KinshipMechanic implements BeaconMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of(TowerTerm.KINSHIP).plus(": ").plus(TowerTerm.LIT).plus(" towers earn " + TermNumbers.signedPercent(XP_PER_TYPE)
-                + " XP for each other tower type in the light, up to " + TYPE_CAP);
+        return TermText.of(TowerTerm.KINSHIP).plus(": ").plus(TowerTerm.LIT).plus(" towers, the Beacon too, earn "
+                + TermNumbers.signedPercent(XP_PER_TYPE) + " XP for each other tower type in the light, the Beacon "
+                + "counted, up to " + TYPE_CAP);
     }
 }

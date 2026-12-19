@@ -71,11 +71,13 @@ public record Aftermath(float passReachCells, BurningLine line, float shatterRea
         TermText text = TermText.empty();
         if (this.passesOn()) {
             text = text.plus("when an enemy carrying its ").plus(pool).plus(" dies, the fuel it still holds passes on, "
-                    + "once and whole, to the nearest enemy within " + TermNumbers.cells(this.passReachCells));
+                    + "whole, to the nearest enemy within " + TermNumbers.cells(this.passReachCells) + " that can carry it, "
+                    + "and from that enemy on again as it dies; nothing is added on the way, so it only dwindles");
         }
         if (this.line.burns()) {
-            text = text.plus("when a breath ends, the line it lay on stays alight: " + this.line.describe())
-                    .plus(EffectKind.BURN).plus("; none is laid where its own ground is still alight");
+            text = text.plus("when a breath ends, the line it lay on stays alight, and a loose dragon's flight lays "
+                    + "the same along its way: " + this.line.describe()).plus(EffectKind.BURN)
+                    .plus("; no patch is laid over its own ground still alight");
         }
         if (this.shatters()) {
             text = text.plus("when a ").plus(EffectKind.FREEZE).plus(" its frost made ends, the ice bursts in a ")

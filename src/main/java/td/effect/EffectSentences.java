@@ -62,15 +62,17 @@ final class EffectSentences {
                     .plus(", and a tower that picks one target picks it");
             case DAZED -> TermText.of("stops it, keeps its abilities from firing and breaks what it is casting, like ").plus(EffectKind.FREEZE)
                     .plus("; ").plus(stoppedAgility());
-            case DOOM -> TermText.of("when it ends, it takes a share of all the damage it took while it lasted, as shadow damage");
+            case DOOM -> TermText.of("when it ends, it takes a share of all the damage it took while it lasted, as true magic"
+                    + " damage that goes past ").plus(EffectKind.SHIELD);
             case BLIGHT -> TermText.of("it has ").plus(EffectKind.POISON)
                     .plus(" for as long as this lasts, and a slow that grows to its strongest as it ends");
             case BACKLASH -> TermText.of("what would heal or shield it, up to the points the hex holds, strikes it as magic damage"
-                    + " instead: its ").plus(EnemyStat.REGENERATION).plus(" as it comes, a ").plus(EffectKind.HEAL)
-                    .plus(" or a ").plus(EffectKind.SHIELD).plus(" at once; what is left of one past those points lands, and"
+                    + " instead: its ").plus(EnemyStat.REGENERATION).plus(" and a ").plus(EffectKind.HEAL)
+                    .plus(" tick by tick as they come, a ").plus(EffectKind.SHIELD).plus(" at once; what is left of one past those points lands, and"
                     + " once they are spent the hex ends");
             case EFFIGY -> TermText.of("while it lasts it also loses a share of the health every other enemy round it loses,"
-                    + " as true damage; what it loses so is never passed on again");
+                    + " as true magic damage that goes past ").plus(EffectKind.SHIELD)
+                    .plus("; what it loses so is never passed on again; a spell, not a hex");
             case SILENCED -> TermText.of("its abilities don't fire and what it is casting breaks; abilities on death and auras still do");
             case ANCHORED -> TermText.of("holds ").plus(EnemyStat.MOVE_SPEED)
                     .plus(" to at most " + TermNumbers.percent(1f - kind.rule().slowPerStack())

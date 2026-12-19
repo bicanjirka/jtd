@@ -134,7 +134,7 @@ The player never sees the percent. The name stays the plain word; the board's pi
 
 | Affix | Keyword | What it does at 100 | What gets past it |
 |---|---|---|---|
-| Armored | `armored` | +400 armor at Champion, climbing with rank | magic, Sunder, armor penetration, Bleed, Meltdown |
+| Armored | `armored` | +400 armor at Champion, climbing with rank | magic, Sunder, armor penetration, Bleed, Terror |
 | Resistant | `resistant` | +400 magic resist at Champion, climbing with rank | physical, Unravel, magic penetration |
 | Plated | `plated` | +40 plating at Champion (points off every physical hit), climbing with rank | big hits, Crack, Shadow, magic, Bleed |
 | Insulated | `insulated` | +40 insulation at Champion (points off every magic hit), climbing with rank | physical, Singe, Shadow damage, big magic hits |
@@ -169,7 +169,7 @@ The player never sees the percent. The name stays the plain word; the board's pi
 | Bleedproof | `bleedproof` | Bleed | the hit itself |
 | Hexproof | `hexproof` | Doom, Blight and Backlash | the Stormcaller and other towers |
 | Unstoppable | `unstoppable` | Every slow: Chill, Tar, Drag and Anchor | Freeze and Daze still stop it |
-| Unbreakable | `unbreakable` | Sunder, Crack, Unravel and Singe | penetration, Vulnerable, Toll, Expose, Bleed, Meltdown |
+| Unbreakable | `unbreakable` | Sunder, Crack, Unravel and Singe | penetration, Vulnerable, Toll, Expose, Bleed, Terror |
 
 ### Auras
 

@@ -1,6 +1,7 @@
 package td.tower.aerie;
 
 import td.effect.EffectKind;
+import td.path.FinishLine;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
@@ -48,8 +49,10 @@ public final class MoonstoneMechanic implements AerieMechanic {
     public TermText describe() {
         return TermText.of("every place of the ").plus(TowerTerm.NEST).plus(" that held a ").plus(TowerTerm.RUBY)
                 .plus(" or ").plus(TowerTerm.SHADE).plus(" missile holds a ").plus(TowerTerm.MOONSTONE)
-                .plus(" missile instead; a full bar sends ").plus(TowerTerm.EAGLES).plus(" for the enemy nearest its "
-                        + "exit, but a Boss, to carry it " + TermNumbers.cells(EAGLE_BACK_CELLS) + " back; ")
+                .plus(" missile instead; a full bar waits for an enemy the tower may see, but a Boss, that has walked "
+                        + TermNumbers.percent(FinishLine.SHARE) + " of its lane or is within "
+                        + TermNumbers.cells(FinishLine.REACH_CELLS) + " of its exit, then sends ").plus(TowerTerm.EAGLES)
+                .plus(" for the one nearest its exit, to carry it " + TermNumbers.cells(EAGLE_BACK_CELLS) + " back; ")
                 .plus(AerieCharging.words(FREEZES_PER_UNIT));
     }
 }

@@ -1,8 +1,10 @@
 package td.tower.sniper;
 
 import td.damage.DamageType;
+import td.effect.EffectKind;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
+import td.term.TermText;
 import td.tower.AttackRows;
 import td.tower.FightReadout;
 import td.tower.SheetHeading;
@@ -11,6 +13,7 @@ import td.tower.TowerSheetContent;
 import td.tower.TowerStat;
 import td.tower.TowerStatLine;
 import td.tower.TowerStats;
+import td.tower.TowerTerm;
 import td.tower.upgrade.OwnedMechanics;
 
 import java.util.ArrayList;
@@ -45,8 +48,10 @@ final class SniperSheet implements TowerSheetContent {
 
     @Override
     public SheetHeading heading() {
-        return SheetHeading.of("Fires one tracer at a time; it lands a moment after it leaves, and a shot at an enemy "
-                + "that dies in flight is lost.", this.spec.get().aim().label());
+        return SheetHeading.of("Hits one enemy at a time, faster the longer it keeps firing. Build it with a long view "
+                + "of the path, against strong enemies.", this.spec.get().aim().label())
+                .withToBuy(TermText.of("Ricochet"), TermText.of(EffectKind.BLEEDING), TermText.of(TowerTerm.SNAP_SHOT),
+                        TermText.of(TowerTerm.GRUDGE), TermText.of("Executioner"), TermText.of(TowerTerm.LONG_SHOT));
     }
 
     @Override

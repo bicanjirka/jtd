@@ -18,7 +18,7 @@ more); a cluster's members share one price; the later price run (`TowerPriceWrit
 |---|---|---|---|---|
 | V-GATE | XP that opens Tier IV | 350 | D; M: blocks none of the 18 dearest purchases of the 2026-12-16 plays | `td.tower.upgrade.UpgradeTier.TIER_FOUR_XP` |
 | V-STACK-CAP | most stacks of Crack, Singe, Sunder, Unravel | 20 | D | `td.effect.EffectKind.MOST_DEFENCE_STACKS` |
-| - | the house ability bar | 5 units, 1 at a wave's start | T | `td.tower.ability.AbilityBar` |
+| - | the house ability bar | 5 units, 1 at a wave's start | T | `td.tower.ability.AbilityBar.CAPACITY`, `UNITS_AT_WAVE_START` |
 
 ## Sniper
 

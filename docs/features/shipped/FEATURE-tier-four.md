@@ -1,7 +1,8 @@
 # Feature Request: Tier IV
 
-> **Status: planned.** The owner settled this design over sessions held 2026-12-17 and 2026-12-18 and approved it
-> whole on 2026-12-18, after the planning session's review. The plan is `docs/plans/tier-four.md`; its decision table
+> **Status: implemented** (2026-12-19), its mechanics; its numbers wait for the balance iteration. The owner
+> settled this design over sessions held 2026-12-17 and 2026-12-18 and approved it
+> whole on 2026-12-18, after the planning session's review. The plan is `docs/plans/shipped/tier-four.md`; its decision table
 > lists what the review added. Every number marked *guess* is a starting value, not a decision: the plan's
 > `tier-four/values.md` holds them all. This feature builds the mechanics; the balance comes in a later iteration (see
 > "Decisions made").

@@ -32,7 +32,7 @@ public final class SingeMechanic implements ScorcherMechanic {
 
     @Override
     public TermText describe() {
-        String worth = this.stacks > 1 ? ", worth " + this.stacks + " stacks," : "";
+        String worth = this.stacks > 1 ? ", worth " + this.stacks + " stacks instead of one," : "";
         return TermText.of("its stream gives its own share of ").plus(EffectKind.SINGED)
                 .plus(worth + " while it touches, and "
                         + TermNumbers.seconds(LINGER_TICKS / TickRate.TICKS_PER_SECOND) + " after");

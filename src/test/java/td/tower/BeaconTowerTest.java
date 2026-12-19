@@ -31,7 +31,6 @@ import td.tower.beacon.RingleaderMechanic;
 import td.tower.beacon.SearchlightMechanic;
 import td.tower.beacon.SpotlightPick;
 import td.tower.beacon.WatchmanMechanic;
-import td.tower.mortar.MortarTower;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
@@ -343,6 +342,23 @@ class BeaconTowerTest {
     }
 
     @Test
+    void prismLeavesEachMarkItsOwnStacksAndATollOnlyAsTheEnemyEnters() {
+        ComposedTower<BeaconTower> beacon = this.beaconWith(PRISM);
+        Stream.of(TowerFactory.Type.values()).filter(type -> type != TowerFactory.Type.BEACON)
+                .forEach(type -> this.place(TowerFixtures.tower(type, this.context, 0, 0)));
+        FakeEnemyMob inside = FakeEnemyMob.at(0, 0);
+        this.enemies(inside);
+
+        for (int tick = 1; tick <= 3; tick++) {
+            beacon.doTick(tick);
+        }
+
+        assertThat(beacon.kind().prismMarks()).containsExactlyInAnyOrder(PrismMark.values());
+        assertThat(Stream.of(PrismMark.values())).allSatisfy(mark -> assertThat(inside.effectStacks(
+                (EffectKind) mark.term())).as(mark.name()).isEqualTo(mark.stacks()));
+    }
+
+    @Test
     void prismAddsItsStackOnTopOfWhatAnEnemyEnteringCarriesOnceAndNotEveryTick() {
         ComposedTower<BeaconTower> beacon = this.beaconWith(PRISM);
         this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
@@ -427,6 +443,23 @@ class BeaconTowerTest {
 
         assertThat(beacon.xpBonusFor(novice)).isEqualTo(MentorMechanic.XP);
         assertThat(beacon.xpBonusFor(veteran)).isZero();
+    }
+
+    @Test
+    void kinshipAndMentorAddUpForTheApprentice() {
+        UpgradeNode lessons = UpgradeNode.of("test.lessons", "Lessons", 1);
+        ComposedTower<BeaconTower> beacon = this.place(TowerFixtures.beaconOwning(this.context, 0, 0,
+                UpgradeTree.of(lessons), MechanicCatalogue.of(entry(lessons.id(), KinshipMechanic::new),
+                        entry(lessons.id(), MentorMechanic::new))));
+        Tower veteran = this.place(TowerFixtures.tower(TowerFactory.Type.BURST, this.context, 0, 0));
+        Tower novice = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
+        veteran.earnXp(50);
+        beacon.earnXp(50);
+        int otherTypes = List.of(TowerFactory.Type.BEACON, TowerFactory.Type.BURST).size();
+
+        float bonus = beacon.xpBonusFor(novice);
+
+        assertThat(bonus).isEqualTo(KinshipMechanic.xpFor(otherTypes) + MentorMechanic.XP);
     }
 
     @Test
@@ -557,10 +590,28 @@ class BeaconTowerTest {
     }
 
     @Test
+    void theWatchmanHoldsItsTowerAgainstOneThatReachesFurtherUntilItsTowerLeavesTheLight() {
+        ComposedTower<BeaconTower> beacon = this.beaconWith(WATCHMAN);
+        ComposedTower<SniperTower> first = this.place(TowerFixtures.sniperBuying(this.context, 1, 0, LONG_BARREL));
+        this.enemies(FakeEnemyMob.ghostAt(beacon.getX(), beacon.getY()));
+        beacon.doTick(1);
+        ComposedTower<SniperTower> further = this.place(TowerFixtures.sniperBuying(this.context, 1, 1,
+                LONGEST_BARREL));
+        beacon.doTick(2);
+        Optional<Tower> heldAgainstAFurtherOne = beacon.kind().watchedTower();
+        this.context.towers().sell(first);
+
+        beacon.doTick(3);
+
+        assertThat(heldAgainstAFurtherOne).containsSame(first);
+        assertThat(beacon.kind().watchedTower()).containsSame(further);
+    }
+
+    @Test
     void theWatchmanNeverRestsOnALitTowerThatDoesNotAim() {
         ComposedTower<BeaconTower> beacon = this.beaconWith(WATCHMAN);
-        ComposedTower<MortarTower> mortar = this.place(TowerFixtures.mortar(this.context, 1, 0));
-        this.enemies(FakeEnemyMob.ghostAt(mortar.getX(), mortar.getY()));
+        ComposedTower<FakeTower> idle = this.place(FakeTower.offering(this.context, 1, 0, UpgradeTree.none()));
+        this.enemies(FakeEnemyMob.ghostAt(idle.getX(), idle.getY()));
 
         beacon.doTick(1);
 

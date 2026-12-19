@@ -7,6 +7,7 @@ import td.term.Term;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.sniper.AimFocus;
+import td.tower.sniper.SniperFlights;
 
 import java.util.List;
 import java.util.Locale;
@@ -23,10 +24,11 @@ public enum TowerTerm implements Term {
     FOURTH_SHOT("Fourth Shot", Side.BUFF, "a shot that is sure to crit"),
     SILVER_ROUND("Silver Round", Side.BUFF, "a shot of magic damage that ignores some magic resist"),
     HOLLOW_POINT("Hollow Point", Side.BUFF, "a shot that hits harder"),
-    GRUDGE("Grudge", Side.BUFF, "more damage against Elites, Champions and Bosses: each hit on one that does not crit "
-            + "adds to it, whichever it hits, and a crit on one spends it all; it lasts until the wave ends"),
-    PATIENCE("Patience", Side.BUFF, "the Sniper's currency: every hit of its shots that lands earns some, a spell's own "
-            + "hits none; all of it goes into each of its abilities at once"),
+    GRUDGE("Grudge", Side.BUFF, "more damage on every shot, at any enemy: each hit on an Elite, a Champion or a Boss "
+            + "that does not crit adds to it, and the first crit of a shot the Sniper aimed spends it all; a hop "
+            + "carries what its shot was fired with and never spends it; it lasts until the wave ends"),
+    PATIENCE("Patience", Side.BUFF, "the Sniper's currency: every " + SniperFlights.HITS_PER_UNIT + " hits of its "
+            + "shots that land earn one, a spell's own hits none; all of it goes into each of its abilities at once"),
     SNAP_SHOT("Snap Shot", Side.BUFF, "a shot outside the reload at the first enemy in range that starts a cast: sure "
             + "to crit, it breaks the cast, and no two Snipers spend one on the same cast"),
     LONG_SHOT("Long Shot", Side.BUFF, "the rifle falls silent and aims at the healthiest enemy in sight anywhere, "
@@ -62,9 +64,9 @@ public enum TowerTerm implements Term {
     ALARM("Alarm", Side.BUFF, "an enemy is close to its exit: the {} loads faster", NEST),
     ICE_WAKE("Ice Wake", Side.BUFF, "while a {} the tower landed holds, every enemy walking close past the ice gains {}",
             EffectKind.FREEZE, EffectKind.CHILL),
-    EAGLES("Eagles", Side.BUFF, "a {} Aerie's spell: eagles fly fast to the enemy nearest its exit, but a Boss, "
-            + "take it up and carry it back along its lane, {} and open to every tower meanwhile; two Aeries never "
-            + "send them for one enemy", MOONSTONE, TraitTerm.AIRBORNE),
+    EAGLES("Eagles", Side.BUFF, "a {} Aerie's spell: once an enemy the tower may see stands near its exit, eagles fly "
+            + "fast to the one nearest its exit, but a Boss, take it up and carry it back along its lane, {} and open "
+            + "to every tower meanwhile; two Aeries never send them for one enemy", MOONSTONE, TraitTerm.AIRBORNE),
     ICE_SHOCKWAVE("Ice Shockwave", Side.BUFF, "a Bloodstone Aerie's spell: a ring grows slowly from the tower over the "
             + "whole board, and each enemy it passes takes magic damage, one {} and a {} that holds the immune and "
             + "passes a {}, with {} for as long", EffectKind.UNRAVELED, EffectKind.FREEZE, EffectKind.SHIELD,
@@ -85,7 +87,7 @@ public enum TowerTerm implements Term {
             EffectKind.SOULFIRE),
     DRAGONS_BREATH("Dragon's Breath", Side.BUFF, "a captive dragon's fire for a fuel: a weak stream that almost never stops"),
     YETIS_BREATH("Yeti's Breath", Side.BUFF, "a captive yeti's breath for a fuel: it feeds no pool, but pulses cold, "
-            + "magic damage and {}", EffectKind.CHILL),
+            + "magic damage and {}; feeding no fire, its stream gives no hidden enemy away", EffectKind.CHILL),
     TORMENT("Torment", Side.BUFF, "each second of the stream, an enemy whose {} holds enough fuel gets {}",
             EffectKind.SOULFIRE, EffectKind.DAZED),
     TERROR("Terror", Side.BUFF, "each second of the stream, an enemy whose {} holds enough fuel gets {}; its armor and "
@@ -94,36 +96,38 @@ public enum TowerTerm implements Term {
             EffectKind.FREEZE),
     STRAIN("Strain", Side.BUFF, "the Scorcher's currency: its captive strains at its chains as the stream pours out the "
             + "fuel drained from it"),
-    UNCHAINED("Unchained", Side.BUFF, "a cast with the {} the stream earned: the captive breaks loose and pours the "
-            + "tower's {}, with what the tower's nodes put on an enemy but none of its stream's bands, where the tower "
-            + "cannot reach, and stops whom it reaches",
+    UNCHAINED("Unchained", Side.BUFF, "a cast with the {} the stream earned: the captive breaks loose over the biggest "
+            + "crowd the tower may see, anywhere on the board, its own reach too, and for a few seconds pours the "
+            + "tower's {}, with what the tower's nodes put on an enemy but none of its stream's bands, and stops whom "
+            + "it reaches; the daemon's head and the yeti hover over the crowd, the dragon flies across the board",
             STRAIN, FLAME),
     SUNDIAL("Sundial", Side.BUFF, "the stone's shadow, turning around it all the time, past the field; every enemy it "
             + "passes, hidden ones too, takes a hit it cannot dodge, and one stack of {} a turn from every stone together",
             EffectKind.TOLL),
     FRAILTY("Frailty", Side.BUFF, "each stack of {} makes the enemy take more damage from every source", EffectKind.TOLL),
-    KINSHIP("Kinship", Side.BUFF, "towers in a Beacon's {} learn faster for every other kind of tower in the same light",
-            LIGHT),
+    KINSHIP("Kinship", Side.BUFF, "towers in a Beacon's {}, the Beacon too, learn faster for every other kind of tower "
+            + "in the same light, the Beacon counted", LIGHT),
     MENTOR("Mentor", Side.BUFF, "the tower in the light that has learned least learns twice as fast"),
     BREAKTHROUGH("Breakthrough", Side.BUFF, "a tower in the light opening a tier teaches every other tower in it a little"),
     DAYLIGHT("Daylight", Side.BUFF, "an enemy in the light gives its allies no aura: no shroud, command, mending, ward "
             + "or jam reaches out of it"),
     PRISM("Prism", Side.BUFF, "the light carries the mark of every kind of tower it lights: every enemy inside holds "
             + "that tower's debuff, which fades by its own rule once it leaves"),
-    WATCHMAN("Watchman", Side.BUFF, "the light also rests on one {} tower that aims single shots and has an enemy that "
-            + "hides in its range, the one that reaches furthest: every enemy in that tower's range gains {}; the light "
-            + "stays on it while an enemy that hides stands there", LIT, EffectKind.REVEALED),
+    WATCHMAN("Watchman", Side.BUFF, "the light also rests on one {} tower whose shots an enemy can dodge and that has "
+            + "an enemy that hides in its range, the one that reaches furthest: every enemy in that tower's range gains "
+            + "{}; the light stays on it while an enemy that hides stands there", LIT, EffectKind.REVEALED),
     SHATTER("Shatter", Side.BUFF, "as a {} the tower landed ends, the ice bursts on the enemies around it",
             EffectKind.FREEZE),
     ARC("Arc", Side.BUFF, "lightning a primed stone carries from where it lands, jumping from enemy to enemy as magic"),
     SPARK("Spark", Side.BUFF, "the Stormcaller's currency: its stones earn it by the damage they deal, its passive by the damage its discharges deal, as their spark lands at the tower; all of it goes into each of its abilities at once"),
     SOUL("Soul", Side.BUFF, "the Hexer's currency: its stones earn it by the damage they deal, its passive by the damage its bursts deal, as their soul lands at the tower; all of it goes into each of its abilities at once"),
     HEX("Hex", Side.BUFF, "a curse a Hexer casts with its {}; each kind does its own thing", SOUL),
-    STATIC("Static", Side.BUFF, "every enemy its stones or their lightning damage carries a stack, one per Stormcaller unless a node lets each hit add more; badly hurt, the enemy discharges into itself for each stack, and every hit after that discharges at once; what it deals flies home to each Stormcaller that tagged it as {}", SPARK),
+    STATIC("Static", Side.BUFF, "every enemy its stones or their lightning damage carries a stack, one per Stormcaller unless a node lets each hit add more; badly hurt, the enemy discharges into itself for each stack, and every hit of that Stormcaller's after that discharges at once; what it deals flies home to each Stormcaller that tagged it as {}", SPARK),
     SOULBRAND("Soulbrand", Side.BUFF, "every enemy its stones damage carries a stack, one per Hexer unless a node lets each hit add more; when it dies it bursts for each stack, and what the burst deals flies home to each Hexer that tagged it as {}", SOUL),
     SHOCKWAVE("Shockwave", Side.BUFF, "a discharge into every enemy in range, as magic"),
     THUNDERSTRIKE("Thunderstrike", Side.BUFF, "lightning onto the healthiest enemy in range, as magic"),
-    STORM_CLOUD("Storm Cloud", Side.BUFF, "a cloud that follows an enemy and strikes the healthiest enemy under it again and again, as magic, leaving {}", STATIC);
+    STORM_CLOUD("Storm Cloud", Side.BUFF, "a cloud that follows an enemy and strikes the healthiest enemy under it again and again, as magic, leaving {}", STATIC),
+    TRUE_DAMAGE("True Damage", Side.BUFF, "damage that no reduction changes: neither armor, magic resist, plating or insulation nor anything that makes the enemy take more or less damage; it keeps its type, which a {} and every count by type go by", EffectKind.SHIELD);
 
     private final String title;
     private final Side side;

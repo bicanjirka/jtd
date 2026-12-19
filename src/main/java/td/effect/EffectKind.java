@@ -54,8 +54,8 @@ public enum EffectKind implements Term {
     BLIGHT("Blight", EffectRule.of(EffectCategory.HEX)),
     /** Heals and shields it receives are dealt to it as damage instead. */
     BACKLASH("Backlash", EffectRule.of(EffectCategory.HEX)),
-    /** It also loses a share of what the enemies round it lose. */
-    EFFIGY("Effigy", EffectRule.of(EffectCategory.HEX)),
+    /** It also loses a share of what the enemies round it lose: a spell of its own, no hex. */
+    EFFIGY("Effigy", EffectRule.of(EffectCategory.DAMAGE_OVER_TIME)),
     /** Its abilities don't fire; death abilities and auras still do. */
     SILENCED("Silence", EffectRule.of(EffectCategory.SOFT_CC).tagged(EffectTag.STOPS_CASTS)),
     /** Its speed is held to a share of its base, whatever raises it. */
@@ -136,6 +136,7 @@ public enum EffectKind implements Term {
 
     private static final List<EffectKind> STOPPING = Arrays.stream(values()).filter(EffectKind::stopsEnemy).toList();
     private static final List<EffectKind> SLOWING = Arrays.stream(values()).filter(EffectKind::slowsEnemy).toList();
+    private static final List<EffectKind> HIDING = Arrays.stream(values()).filter(EffectKind::hidesCarrier).toList();
 
     private final String title;
     private final EffectRule rule;
@@ -190,6 +191,11 @@ public enum EffectKind implements Term {
         return SLOWING;
     }
 
+    /** Every kind that {@link #hidesCarrier() hides the enemy carrying it}. */
+    public static List<EffectKind> hiding() {
+        return HIDING;
+    }
+
     /** What {@code stacks} stacks of this kind do to the enemy's stats; precomputed, so nothing allocates. */
     public StatModifiers<EnemyStat> modifiersAt(int stacks) {
         return this.modifiersByStacks.get(Math.max(0, Math.min(this.modifiersByStacks.size() - 1, stacks)));
@@ -219,6 +225,11 @@ public enum EffectKind implements Term {
     /** Whether this kind's slow stretches the wind-up of a cast as well as the walk. */
     public boolean slowsCasts() {
         return this.rule.tags().contains(EffectTag.SLOWS_CASTS);
+    }
+
+    /** Whether a stack of this kind hides the enemy that carries it on its own: it raises its stealth to full. */
+    public boolean hidesCarrier() {
+        return this.rule.perStack().get(EnemyStat.STEALTH).applyTo(0f) >= 1f;
     }
 
     /** Whether this kind stops the enemy where it stands and keeps it from casting. */

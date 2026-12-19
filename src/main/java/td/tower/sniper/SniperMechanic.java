@@ -12,7 +12,7 @@ import td.tower.upgrade.Mechanic;
  */
 public interface SniperMechanic extends Mechanic, SniperSpellMechanic, SniperTellMechanic {
 
-    /** Reshapes the shot about to be fired at {@code target}. */
+    /** Reshapes the shot about to be fired at {@code target}; every hop of it carries its share of what this shaped. */
     default SniperShot shape(SniperShot shot, EnemyMob target) {
         return shot;
     }

@@ -2,6 +2,7 @@ package td.tower.obelisk;
 
 import td.effect.EffectKind;
 import td.term.Term;
+import td.term.TermNumbers;
 import td.term.TermText;
 
 import java.util.Set;
@@ -20,6 +21,7 @@ public final class DragMechanic implements ObeliskMechanic {
     @Override
     public TermText describe() {
         return TermText.of("enemies inside gain ").plus(EffectKind.DRAGGED).plus(", deeper with every stack of ")
-                .plus(EffectKind.TOLL);
+                .plus(EffectKind.TOLL).plus(", never past " + TermNumbers.percent(ObeliskSpec.DRAG_CAP)
+                        + " from any field: past it, ").plus(EffectKind.TOLL).plus(" still makes the enemy take more damage");
     }
 }

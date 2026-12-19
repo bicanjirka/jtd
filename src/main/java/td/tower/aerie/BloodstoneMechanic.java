@@ -49,7 +49,7 @@ public final class BloodstoneMechanic implements AerieMechanic {
     public TermText describe() {
         return TermText.of("the ").plus(TowerTerm.NEST).plus(" makes ").plus(TowerTerm.FROST_MISSILE).plus(", ")
                 .plus(TowerTerm.RUBY).plus(" and ").plus(TowerTerm.SHADE).plus(" missiles in turn, each one in "
-                        + BOTH.oneIn() + "; where they come one in " + BOTH.richer().oneIn() + ", ")
+                        + BOTH.oneIn() + "; with the node that makes them come one in " + BOTH.richer().oneIn() + ", ")
                 .plus(TowerTerm.RUBY).plus(" and ").plus(TowerTerm.SHADE).plus(" alone; with an enemy in range a full "
                         + "bar sends an ").plus(TowerTerm.ICE_SHOCKWAVE).plus(" over the board for "
                         + TermNumbers.number(RING_POINTS) + " magic damage; ")

@@ -10,7 +10,7 @@ import java.util.Optional;
 
 /**
  * Storm Cloud: once its Sparks are in, the Stormcaller calls a cloud over the thickest crowd in range, which follows its
- * enemy and strikes the healthiest enemy under it, again and again.
+ * enemy and strikes the healthiest enemy under it, again and again; one at a time.
  */
 public final class StormCloudMechanic implements BurstMechanic {
 
@@ -50,6 +50,8 @@ public final class StormCloudMechanic implements BurstMechanic {
                         + " and follows it, out of range too, for " + TermNumbers.seconds(this.seconds) + "; every "
                         + TermNumbers.seconds(this.paceSeconds) + " a bolt strikes the enemy under it with the most health"
                         + " for " + TermNumbers.number(this.boltPoints) + " magic damage, leaving ")
-                .plus(TowerTerm.STATIC).plus(" and starting the tower's ").plus(TowerTerm.ARC);
+                .plus(TowerTerm.STATIC).plus("; if the tower owns the ").plus(TowerTerm.ARC).plus(", each bolt also sends one on from its"
+                        + " enemy, for no ").plus(TowerTerm.SPARK).plus(" and leaving a primed stone primed; one cloud at a"
+                        + " time: while it stands, the bar waits full");
     }
 }

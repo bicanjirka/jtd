@@ -81,6 +81,13 @@ drawn over the control so nothing moves. A simple command takes a text glyph (`â
 vectors (a `Pictogram`, or a `PaintedIcon`) so it stays sharp at every HiDPI scale. A tower tile and the
 Info pane show the tower's flat mark (`TowerMarks`), in three tones of its colour: its board picture is too fine there.
 
+**Free nodes and the buy popup.** A tier's free node is a rhombus, not a tile, in every tier, Tier 0 too: it carries
+the glyph of what it gives (the pictogram of its mechanic or perk, the icon of its stat for a tier that gives only
+stats) and never a numeral. The numerals I to IV stand only in the tier band's strip, all one size and on one line. A
+tower tile's popup shows two rows: **Free**, what the tower applies from the free nodes of every tier, read from its
+tree, never written by hand; and **To buy**, a fixed list of at most six things its paid nodes add. Under them, two
+short sentences: what the tower does, then when to build it.
+
 | Signal | Value | Contrast | Means |
 |---|---|---|---|
 | Problem | `#FF6B6B` | 7.0:1 | Can't pay, or something is wrong. Unmet gates use its neighbour `#FF7878` |
