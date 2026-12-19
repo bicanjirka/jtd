@@ -163,7 +163,7 @@ public final class ObeliskTower implements TowerKind {
     }
 
     @Override
-    public void standFrozen(int gameTime) {
+    public void standDown(int gameTime) {
         this.fight.fullTollInside = false;
         this.fight.pastPlainTollInside = false;
         this.fight.inside = List.of();

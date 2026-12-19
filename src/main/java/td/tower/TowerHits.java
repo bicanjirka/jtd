@@ -22,7 +22,8 @@ import java.util.function.Function;
  * tower's {@link AttackOrigin}, is credited to its account and pays its bounty bonus.
  * <p>
  * A hit counts the damage that actually landed, and what a shield absorbed of it, not the damage fired. A hit on a mob
- * already dead is not a second kill. Nothing lands once the tower is retired, so a burn it left stops crediting it.
+ * already dead is not a second kill, and none counts once the level is over. Nothing lands once the
+ * tower is retired, so a burn it left stops crediting it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class TowerHits {
@@ -96,7 +97,7 @@ public final class TowerHits {
         if (result.dodged()) {
             return result;
         }
-        if (wasAlive) {
+        if (wasAlive && !this.economy.isClosed()) {
             boolean killed = enemy.isDead();
             this.accounting.credit(result.credited(), killed);
             if (killed) {

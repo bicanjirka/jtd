@@ -427,7 +427,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
 
     /** Its light is out, so it holds nothing that stood in it. */
     @Override
-    public void standFrozen(int gameTime) {
+    public void standDown(int gameTime) {
         this.endFight();
     }
 

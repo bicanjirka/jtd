@@ -163,8 +163,8 @@ public final class AerieTower implements TowerKind {
     }
 
     @Override
-    public void standFrozen(int gameTime) {
-        this.brood.standFrozen();
+    public void standDown(int gameTime) {
+        this.brood.standDown();
     }
 
     @Override

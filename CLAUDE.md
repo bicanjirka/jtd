@@ -106,6 +106,8 @@ frame build reads them.
   where readers take the whole list every tick (`TowerRoster.all`).
 - `GameEngine.doTick` order is fixed: enemies, projectiles, zones, playtest hooks, towers. The tick rate exists only
   in `TickRate`.
+- Ticks run on after the outcome, where towers stand down and nothing counts (ADR 0052): money, score and lives go
+  through `EconomyLedger`, which is closed then; any other figure a tower or the player gains asks its `isClosed()`.
 
 ## Code style
 

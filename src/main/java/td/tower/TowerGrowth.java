@@ -102,8 +102,12 @@ final class TowerGrowth {
     /**
      * Adds {@code bounty} plus {@code bonus} of it to its XP; a tier that opens and gives brings its mechanics at once
      * and lets every tower it reaches recompute. Earning nothing takes up the tiers playtesting just granted or took back.
+     * Once the level is over it earns nothing.
      */
     void earn(int bounty, float bonus) {
+        if (this.world.economy().isClosed()) {
+            return;
+        }
         float exact = bounty * (1f + bonus) + this.xpRemainder;
         int whole = (int) Math.floor(exact + 1e-4f);
         this.xpRemainder = Math.max(0f, exact - whole);

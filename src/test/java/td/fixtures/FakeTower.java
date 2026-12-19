@@ -143,7 +143,7 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
     }
 
     @Override
-    public void standFrozen(int gameTime) {
+    public void standDown(int gameTime) {
     }
 
     @Override

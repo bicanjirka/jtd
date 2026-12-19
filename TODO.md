@@ -73,9 +73,9 @@ boss whose kill won the level stands at its first moment while the light returns
 the end screen comes over a still board. What runs on the wall clock goes on, so the two drift apart. The last boss's
 kill, the moment a level builds up to, reads worst. Seen on the Vigil; every fall drawn by ticks has it.
 
-- **Where:** `GameEngine.doTick` does nothing once `outcome().isOver()`; `LoopDriver` tells the end at once, or after a
-  boss's standstill (`reportEnd`); `TowerDefense.showOutcome` puts the end screen up; a fall's progress is ticks since
-  the death (`BossFight.fallen`), the board's light is on the wall clock (`BoardDarkClock`).
+- **Where:** `LoopDriver.tick` runs no tick once `outcome().isOver()`, though `GameEngine.doTick` would; it tells the
+  end at once, or after a boss's standstill (`reportEnd`); `TowerDefense.showOutcome` puts the end screen up; a fall's
+  progress is ticks since the death (`BossFight.fallen`), the board's light is on the wall clock (`BoardDarkClock`).
 - **Approach:** build `docs/features/FEATURE-level-end.md`: ticks run on after the outcome in an epilogue that counts
   nothing, a win waits for the deciding death to read, a loss pauses itself, and a results sheet comes over a dimmed
   board. Then check the fall of every boss as the kill that wins, a loss with a boss on the board, and a restart from

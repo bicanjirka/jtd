@@ -234,9 +234,9 @@ public final class UpgradeTree {
         return this.clusterOf(node).filter(cluster -> cluster.isTaken(owned)).isPresent();
     }
 
-    /** Whether switching picks and downgrading are allowed now: only between waves, never while one is out. */
+    /** Whether switching picks and downgrading are allowed now: only between waves, and until the level is over. */
     public static boolean changesAllowed(GameWorld context) {
-        return !context.waves().clock().out();
+        return !context.waves().clock().out() && !context.economy().isClosed();
     }
 
     /** Whether {@code tower} has the XP of every tier up to {@code tier}, or playtesting waives it. */

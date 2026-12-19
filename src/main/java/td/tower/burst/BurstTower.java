@@ -200,7 +200,7 @@ public final class BurstTower implements TowerKind {
     }
 
     @Override
-    public void standFrozen(int gameTime) {
+    public void standDown(int gameTime) {
         // It holds nothing: all it sends is on its own way.
     }
 

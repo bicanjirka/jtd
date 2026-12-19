@@ -174,7 +174,7 @@ public final class SniperTower implements TowerKind {
     }
 
     @Override
-    public void standFrozen(int gameTime) {
+    public void standDown(int gameTime) {
         // A bullet is on its way, but an aim breaks and a pursuit ends.
         this.spells.breakAim();
         this.chase.letGo();

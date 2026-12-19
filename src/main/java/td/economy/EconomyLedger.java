@@ -10,6 +10,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * Credits, score and lives as one {@link EconomyState}, written from the EDT (buying, selling) and
  * the game-loop thread (kills, leaks). Each mutation fires exactly one notification, outside the
  * lock, since listeners re-enter.
+ * <p>
+ * It is the books of one level: closed as the level is decided, after which nothing pays, scores, costs a life or is
+ * bought. What else counts toward the level's result asks {@link #isClosed}.
  */
 public class EconomyLedger {
 
@@ -19,6 +22,7 @@ public class EconomyLedger {
 
     private volatile EconomyState economy = EconomyState.startingWith(0, 5);
     private volatile boolean freeBuild;
+    private volatile boolean closed;
 
     /**
      * While on, payments go through uncharged and refunds pay nothing, so the credits move only by what the game
@@ -40,7 +44,7 @@ public class EconomyLedger {
     }
 
     /**
-     * Seeds the level's starting credits and lives, notifying like any change. Assigns inside the
+     * Opens the books with the level's starting credits and lives, notifying like any change. Assigns inside the
      * lock so a concurrent kill's read-modify-write is not lost.
      */
     public void startEconomy(int startingCredits, int startingLives) {
@@ -48,15 +52,30 @@ public class EconomyLedger {
         synchronized (this) {
             seeded = EconomyState.startingWith(startingCredits, startingLives);
             this.economy = seeded;
+            this.closed = false;
         }
         LOG.debug("Economy seeded: {}", seeded);
         this.fireEconomyChangedEvent(seeded);
     }
 
-    /** Applies one event atomically, firing one notification. */
+    /** The level is decided: from now until {@link #startEconomy} no event counts and no payment goes through. */
+    public void close() {
+        synchronized (this) {
+            this.closed = true;
+        }
+    }
+
+    public boolean isClosed() {
+        return this.closed;
+    }
+
+    /** Applies one event atomically, firing one notification; with no effect and none fired once closed. */
     public void apply(EconomyDelta delta) {
         EconomyState updated;
         synchronized (this) {
+            if (this.closed) {
+                return;
+            }
             updated = this.economy.after(delta);
             this.economy = updated;
         }
@@ -95,25 +114,26 @@ public class EconomyLedger {
 
     /**
      * Pays {@code amount} if the credits cover it, or uncharged during free build; a refusal tells the listeners, since
-     * something went unbought. A free payment notifies like a charged one: buying moves what the next one costs.
+     * something went unbought. A free payment notifies like a charged one: buying moves what the next one costs. Once
+     * closed it refuses everything and tells no one, since no credits would help.
      */
     public boolean doPay(int amount) {
-        if (this.freeBuild) {
-            this.fireEconomyChangedEvent(this.economy);
-            return true;
-        }
         boolean paid;
         EconomyState updated;
         synchronized (this) {
-            paid = this.economy.canAfford(amount);
-            updated = paid ? this.economy.after(EconomyDelta.credits(-amount)) : this.economy;
+            if (this.closed) {
+                return false;
+            }
+            boolean free = this.freeBuild;
+            paid = free || this.economy.canAfford(amount);
+            updated = paid && !free ? this.economy.after(EconomyDelta.credits(-amount)) : this.economy;
             this.economy = updated;
         }
         if (!paid) {
             this.listeners.forEach(EconomyListener::paymentRefused);
             return false;
         }
-        LOG.debug("Credits -{} -> {}", amount, updated.credits());
+        LOG.debug("Paid {} -> {} credits", amount, updated.credits());
         this.fireEconomyChangedEvent(updated);
         return true;
     }

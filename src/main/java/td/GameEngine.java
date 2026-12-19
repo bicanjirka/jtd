@@ -227,15 +227,15 @@ public class GameEngine {
     }
 
     /**
-     * A no-op once the level is over, so nothing can change the outcome.
+     * One tick of the simulation. Once the level is over it runs on, so what was moving comes to its end, but changes no
+     * result: the enemies act in full, the towers stand down, no wave starts, and the closed
+     * {@link td.economy.EconomyLedger} counts nothing. The tick that decides the level still counts in full.
      *
      * @return whether this tick started a new wave
      */
     public boolean doTick(int time) {
         this.applyRequests();
-        if (this.outcome().isOver()) {
-            return false;
-        }
+        boolean over = this.outcome().isOver();
         LOG.debug("doTick t={}", time);
         this.tickTime = time;
         this.gameWorld.enemyObservation().beginTick(time);
@@ -261,7 +261,11 @@ public class GameEngine {
             towers.forEach(Tower::recalculateStats);
         }
         for (Tower tower : towers) {
-            tower.doTick(time);
+            if (over) {
+                tower.standDown(time);
+            } else {
+                tower.doTick(time);
+            }
         }
         this.settleDeaths(time);
         this.gameWorld.enemyObservation().sweep(this.gameWorld.enemies());
@@ -308,7 +312,7 @@ public class GameEngine {
                 LOG.info("Wave {} cleared, ready for the next one", after.wave());
             }
         }
-        this.logIfOver(before);
+        this.closeIfOver(before);
     }
 
     /** What the round that just ended earned for clearing: its bonus, or nothing if an enemy escaped it. */
@@ -321,9 +325,14 @@ public class GameEngine {
         return installed.clearBonusAt(round);
     }
 
-    private void logIfOver(RoundState before) {
+    /**
+     * Closes the books if the level was decided since {@code before}. Whatever decides a level calls this, once all that
+     * still counts is paid.
+     */
+    private void closeIfOver(RoundState before) {
         LevelOutcome reached = this.outcome();
         if (reached.isOver() && !before.outcome().isOver()) {
+            this.gameWorld.economy().close();
             LOG.info("Level over - {}, score={}", reached, this.gameWorld.economy().getScore());
         }
     }
@@ -485,7 +494,7 @@ public class GameEngine {
             this.round = before.skipped(this.gameWorld.enemies().leaks());
             if (!this.nextWave()) {
                 this.round = this.round.won();
-                this.logIfOver(before);
+                this.closeIfOver(before);
             }
         });
     }

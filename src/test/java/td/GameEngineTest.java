@@ -2005,24 +2005,77 @@ class GameEngineTest {
     }
 
     @Test
-    void anEndedLevelIgnoresTicksWavesPlacementAndUpgrades() {
+    void nothingThatHappensAfterALostLevelChangesItsResult() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(
-                List.of(RoundDefinition.of("walker"), RoundDefinition.of("walker")), 100)
-                .withStartingLives(1));
+        engine.loadLevel(LevelFixtures.twoPathLevelWith(List.of(RoundDefinition.of("weakling", "weakling"),
+                        RoundDefinition.of("weakling", "weakling")))
+                .withStartingCredits(100_000)
+                .withCustomEnemies(List.of(WEAKLING)));
+        Tower tower = placeTower(engine, TowerFactory.Type.MORTAR, 2, 1);
         engine.nextWave();
-        int lastTick = tickUntilOver(engine, 200);
-        int creditsAtEnd = engine.getGameWorld().economy().getCredits();
+        int tick = 0;
+        while (tick < 200 && engine.getGameWorld().projectiles().getProjectiles().isEmpty()) {
+            engine.doTick(++tick);
+        }
+        loseLevel(engine, ++tick);
+        EconomyState economyAtEnd = engine.getGameWorld().economy().state();
+        TowerTally tallyAtEnd = tower.record().tally();
+        Optional<GameSave> checkpointAtEnd = engine.checkpoint();
+        int aliveAtEnd = engine.getGameWorld().enemies().aliveCount();
+        long leaksAtEnd = engine.getGameWorld().enemies().leaks();
 
         engine.requestNextWave();
-        boolean waveStarted = engine.doTick(lastTick + 1) || engine.nextWave();
+        boolean waveStarted = false;
+        for (int until = tick + 400; tick < until;) {
+            waveStarted |= engine.doTick(++tick);
+        }
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
-        engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
+        engine.mouseClicked(BoardFixtures.cellCenter(3), BoardFixtures.cellCenter(1));
 
+        assertThat(aliveAtEnd).isEqualTo(2);
+        assertThat(engine.getGameWorld().enemies().aliveCount()).isZero();
+        assertThat(engine.getGameWorld().enemies().leaks() - leaksAtEnd).as("one shot, one escaped").isEqualTo(1);
+        assertThat(engine.getGameWorld().economy().state()).isEqualTo(economyAtEnd);
+        assertThat(tower.record().tally()).isEqualTo(tallyAtEnd);
+        assertThat(engine.outcome()).isEqualTo(LevelOutcome.LOST);
         assertThat(waveStarted).isFalse();
         assertThat(engine.getCurrentWaveIndex()).isEqualTo(1);
-        assertThat(engine.cells().at(2, 1).hasTower()).isFalse();
-        assertThat(engine.getGameWorld().economy().getCredits()).isEqualTo(creditsAtEnd);
+        assertThat(engine.checkpoint()).isEqualTo(checkpointAtEnd);
+        assertThat(engine.save()).isEmpty();
+        assertThat(engine.cells().at(3, 1).hasTower()).isFalse();
+    }
+
+    @Test
+    void aTowerStartsNoShotOnceTheLevelIsOver() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        EnemyMob target = spawnOnly(engine, EnemyDefinition.of("giant", "Giant", 1_000_000, 1, 0.3f, BodyArchetype.CIRCLE));
+        int fullHealth = target.getHealth();
+        placeSniper(engine, 1, 1);
+        int tick = 0;
+        while (tick < 200 && target.getHealth() == fullHealth) {
+            engine.doTick(++tick);
+        }
+        loseLevel(engine, ++tick);
+        for (int landed = tick + 20; tick < landed;) {
+            engine.doTick(++tick);
+        }
+        int healthOnceLanded = target.getHealth();
+
+        for (int until = tick + 100; tick < until;) {
+            engine.doTick(++tick);
+        }
+
+        assertThat(target.isDead()).isFalse();
+        assertThat(healthOnceLanded).isLessThan(fullHealth);
+        assertThat(target.getHealth()).isEqualTo(healthOnceLanded);
+    }
+
+    /** Takes every life left, so that {@code tick} decides the level. */
+    private static void loseLevel(GameEngine engine, int tick) {
+        EconomyLedger economy = engine.getGameWorld().economy();
+        economy.apply(EconomyDelta.leak(0, economy.getLives()));
+        engine.doTick(tick);
+        assertThat(engine.outcome()).isEqualTo(LevelOutcome.LOST);
     }
 
     @Test
@@ -2037,7 +2090,22 @@ class GameEngineTest {
         engine.loadLevel(level);
 
         assertThat(engine.outcome()).isEqualTo(LevelOutcome.PLAYING);
+        assertThat(engine.getGameWorld().economy().doPay(1)).isTrue();
         assertThat(engine.nextWave()).isTrue();
+    }
+
+    @Test
+    void retryingALostWavePutsBackItsTowersAndCountsAgain() {
+        GameEngine engine = engineAfterAWave(7);
+        GameSave beforeSending = engine.save().orElseThrow();
+        engine.nextWave();
+        loseLevel(engine, 3001);
+
+        Optional<String> problem = engine.restartWave();
+
+        assertThat(problem).isEmpty();
+        assertThat(engine.save()).contains(beforeSending);
+        assertThat(engine.getGameWorld().economy().doPay(1)).isTrue();
     }
 
     private static Tower placeSniper(GameEngine engine, int cellX, int cellY) {

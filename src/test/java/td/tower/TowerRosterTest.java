@@ -75,6 +75,19 @@ class TowerRosterTest {
     }
 
     @Test
+    void aTowerCannotBeSoldOnceTheLevelIsOver() {
+        Tower tower = aTower();
+        this.roster.add(tower);
+        this.economy.close();
+
+        this.roster.sell(tower);
+
+        assertThat(this.roster.all()).containsExactly(tower);
+        assertThat(this.roster.departed()).isEmpty();
+        assertThat(this.economy.getCredits()).isZero();
+    }
+
+    @Test
     void sellingATowerLetsGoOfTheZonesItLeft() {
         ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.context, 2, 3);
         this.roster.add(tower);

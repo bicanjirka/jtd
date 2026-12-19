@@ -267,13 +267,23 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     /** This tower's turn: it notes the tick, then its kind settles and acts, unless it is frozen. */
     @Override
     public void doTick(int gameTime) {
+        if (this.frozen) {
+            this.standDown(gameTime);
+            return;
+        }
+        this.settle(gameTime);
+        this.made.kind().act(gameTime);
+    }
+
+    @Override
+    public void standDown(int gameTime) {
+        this.settle(gameTime);
+        this.made.kind().standDown(gameTime);
+    }
+
+    private void settle(int gameTime) {
         this.made.parts().clock().start(gameTime);
         this.made.kind().settle(gameTime);
-        if (this.frozen) {
-            this.made.kind().standFrozen(gameTime);
-        } else {
-            this.made.kind().act(gameTime);
-        }
     }
 
     /**

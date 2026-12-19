@@ -69,7 +69,7 @@ Every path that pays, scores, costs a life, gives XP, moves a wave, saves or cou
 | Clear bonus | `GameEngine.settleWave` → `apply(EconomyDelta.clearBonus)` | Paid on the deciding tick, before the ledger closes; `RoundState.settled` returns `this` once over |
 | Purchases | `TowerPlacement.build`, `TowerUpgrades.buy`, `buyPath` → `doPay` | `doPay` refuses on a closed ledger, free build or not |
 | Sell refund | `TowerRoster.sell` | The sale is refused: it asks the ledger first |
-| Downgrade and switch refunds | `TowerUpgrades.downgrade`, `switchTo` | The change is refused: it asks the ledger first |
+| Downgrade and switch refunds | `TowerUpgrades.downgrade`, `switchTo` | The change is refused: `UpgradeTree.changesAllowed` asks the ledger |
 | Dev panel credits and lives | `DevControls` → the ledger | The closed ledger |
 | XP | `ExperienceAwarder`, `BeaconTower` (`liftToFloor`, `teachBreakthroughs`), the dev panel, all → `TowerGrowth.earn` | `TowerGrowth.earn` asks the ledger |
 | A tower's damage and kills | `TowerHits.land` → `TowerAccounting.credit` | `TowerHits.land` asks the ledger |
@@ -140,7 +140,8 @@ Context: the rule must hold for mechanics not written yet, and `td.economy` may 
 so the ledger cannot read a fact held in `td.world` or `td.level`.
 Decision: `EconomyLedger.close()` and `isClosed()`. Closed, `apply` changes nothing and fires no listener, and `doPay`
 returns `false`. `startEconomy` reopens it, which both a level load and `GameRestorer.restore` call. `TowerHits.land`,
-`TowerGrowth.earn`, `TowerRoster.sell`, `TowerUpgrades.downgrade` and `switchTo` ask `isClosed()`.
+`TowerGrowth.earn`, `TowerRoster.sell` and `UpgradeTree.changesAllowed` ask `isClosed()`; a downgrade, a switch and the
+upgrade panel all go by the last one, so the panel offers no change the tower would refuse.
 Rejected: a `BooleanSupplier` injected into every counter (a hidden dependency in five constructors); a new type in
 `td.world` (the ledger cannot import it, so the fact would be held twice); stopping the sources
 (`EnemyRoster.reportEnded` not telling its listeners), which a new source would slip past.
@@ -156,8 +157,10 @@ Consequences: a statistic added later is right by being read in `LevelResults.of
 
 **D3. Towers stand down after the outcome, won or lost.**
 Decision: `Tower.standDown(int gameTime)`; `ComposedTower` runs `kind.settle(gameTime)` then the method a frozen
-tower runs. `TowerKind.standFrozen` is renamed `standDown` with the IDE's rename, since it now has two callers and
-one is no freeze. `GameEngine.doTick` calls `standDown` in place of `doTick` once the outcome is over.
+tower runs. `TowerKind.standFrozen` is renamed `standDown`, since it now has two callers and one is no
+freeze. The engine's three calls on a tower (`beginTick`, `doTick`, `standDown`) become `TowerTurn`, split from
+`TowerLifecycle`, which keeps what the roster calls: a sixth method there would break the five-method limit.
+`GameEngine.doTick` calls `standDown` in place of `doTick` once the outcome is over.
 Rejected: skipping the towers' loop (a Sniper's bullet and a Mortar's shell land in `settle`); marking every tower
 frozen through `TowerFreezes` (shows ice, and is the enemies' state).
 Consequences: on a win no enemy is alive, so nothing changes there; one rule for both ends.
@@ -291,7 +294,8 @@ Each phase ends in one commit with `mvn verify` green and the game playable.
   refused in the domain. `LoopDriver.tick` keeps its early return, so the live game is unchanged.
 - **Files:** `td/economy/EconomyLedger.java`, `td/GameEngine.java`, `td/tower/Tower.java`, `ComposedTower.java`,
   `TowerKind.java` and the seven kinds (rename), `TowerHits.java`, `TowerGrowth.java`, `TowerRoster.java`,
-  `TowerUpgrades.java`, `FakeTower` (`src/test/java/td/fixtures`), `td/economy/CLAUDE.md`, root `CLAUDE.md`, new
+  `upgrade/UpgradeTree.java`, `TowerLifecycle.java`, new `TowerTurn.java`,
+  `HarnessPlay.java`, `FakeTower` (`src/test/java/td/fixtures`), `td/economy/CLAUDE.md`, root `CLAUDE.md`, new
   `docs/adr/0052-...md`.
 - **Types and changes:**
   - `EconomyLedger`: `public void close()`, `public boolean isClosed()`; `apply` and `doPay` as in D1;
@@ -302,9 +306,11 @@ Each phase ends in one commit with `mvn verify` green and the game playable.
   - `GameEngine`: one private method replaces `logIfOver(before)` and is called wherever the round can become over
     (`settleWave`, and `applyRequests` for the dev skip): when the round has just become over it closes the ledger.
     Phase 4 builds the result in the same method, before the close.
-  - `Tower.standDown(int gameTime)`; `TowerKind.standFrozen` → `standDown` (IDE rename).
+  - `TowerTurn.standDown(int gameTime)`, which `Tower` extends; `TowerKind.standFrozen` → `standDown`.
   - `TowerHits.land`: the block that credits the account and pays the bounty bonus runs only on an open ledger.
-  - `TowerGrowth.earn`, `TowerRoster.sell`, `TowerUpgrades.downgrade`, `switchTo`: return early on a closed ledger.
+  - `TowerGrowth.earn`, `TowerRoster.sell`: return early on a closed ledger. `UpgradeTree.changesAllowed`: false on one,
+    which refuses `TowerUpgrades.downgrade` and `switchTo`.
+  - `HarnessPlay.alone` ends at the outcome: it was the one headless play that did not ask.
 - **Tests:**
   - `EconomyLedgerTest`: a closed ledger takes no entry and refuses a payment, free build or not; `startEconomy`
     reopens it.
@@ -316,7 +322,8 @@ Each phase ends in one commit with `mvn verify` green and the game playable.
     flight has landed).
   - `TowerRosterTest`: a sale on a closed ledger leaves the tower and pays nothing. The upgrade tests' file: a
     downgrade and a switch on a closed ledger change nothing.
-  - `reloadingAnEndedLevelPlaysAgain` gains the assertion that a payment works again.
+  - `reloadingAnEndedLevelPlaysAgain` gains the assertion that a payment works again; a new test says the same of a
+    retried wave, and that its towers are back.
 - **Verification:** the tests; then `td.PerformanceHarness` against the base commit, since `TowerHits.land` is on
   the tick's hot path.
 

@@ -91,8 +91,8 @@ final class AerieBrood {
         this.brood.clock.advance(this.pace());
     }
 
-    /** The tower stands frozen this turn: its nest loads nothing, so its sheet shows no Alarm until it acts again. */
-    void standFrozen() {
+    /** The tower stands down this turn: its nest loads nothing, so its sheet shows no Alarm until it acts again. */
+    void standDown() {
         this.brood.frozen = true;
     }
 

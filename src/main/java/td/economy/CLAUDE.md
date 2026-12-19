@@ -4,3 +4,5 @@
   ledger. Free build is a mode, not an event, so its switch is a method here.
 - Game and UI code asks `canPay`, `shortOf` and `refundOf`, which answer for free build, and never compares a price
   to `credits()`. The balance tools' players never turn it on.
+- The level's outcome closes the ledger (ADR 0052), and only `startEconomy` reopens it: a load, a retry and a restore call
+  it before they rebuild or pay anything. Closed, it refuses in silence.

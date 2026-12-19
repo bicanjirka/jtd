@@ -196,7 +196,7 @@ public final class ScorcherTower implements TowerKind {
     }
 
     @Override
-    public void standFrozen(int gameTime) {
+    public void standDown(int gameTime) {
         this.fight.caught.clear();
         if (this.fight.streaming) {
             this.endStream(gameTime, this.turn);

@@ -440,6 +440,25 @@ class ComposedTowerTest {
     }
 
     @Test
+    void aSwitchAndADowngradeAreRefusedOnceTheLevelIsOver() {
+        this.context.economy().startEconomy(100, 5);
+        UpgradeNode old = UpgradeNode.of("old", "Old", 20);
+        UpgradeNode next = UpgradeNode.of("next", "Next", 20);
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0,
+                UpgradeTree.of(old, next).withCluster(UpgradeCluster.of("Pick", old, next)));
+        tower.buyUpgrade(old);
+        WorldFixtures.passAWave(this.context);
+        this.context.economy().close();
+
+        boolean switched = tower.switchTo(next);
+        boolean downgraded = tower.downgrade(old);
+
+        assertThat(switched).isFalse();
+        assertThat(downgraded).isFalse();
+        assertThat(tower.upgrades().owned()).containsExactly(old);
+    }
+
+    @Test
     void neitherAHitNorAnEffectLandsOnceTheTowerHasBeenCleanedUp() {
         ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.context, 0, 0);
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 3);

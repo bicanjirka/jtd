@@ -1,6 +1,8 @@
 package td.economy;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -213,6 +215,33 @@ class EconomyLedgerTest {
 
         assertThat(this.ledger.getScore()).isEqualTo(5);
         assertThat(economyChangedCalls).hasValue(1);
+    }
+
+    @ParameterizedTest(name = "free build: {0}")
+    @ValueSource(booleans = {false, true})
+    void aClosedLedgerTakesNoEventAndNoPayment(boolean freeBuild) {
+        this.ledger.startEconomy(100, 5);
+        this.ledger.setFreeBuild(freeBuild);
+
+        this.ledger.close();
+        this.ledger.apply(EconomyDelta.kill(7));
+        this.ledger.apply(EconomyDelta.leak(10));
+        boolean paid = this.ledger.doPay(40);
+
+        assertThat(paid).isFalse();
+        assertThat(this.ledger.state()).isEqualTo(EconomyState.startingWith(100, 5));
+    }
+
+    @Test
+    void startingALevelReopensAClosedLedger() {
+        this.ledger.close();
+
+        this.ledger.startEconomy(100, 5);
+        this.ledger.apply(EconomyDelta.credits(7));
+        boolean paid = this.ledger.doPay(40);
+
+        assertThat(paid).isTrue();
+        assertThat(this.ledger.getCredits()).isEqualTo(100 + 7 - 40);
     }
 
     @Test

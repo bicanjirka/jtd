@@ -113,6 +113,7 @@ Records in force (a record's own status line says whether a later one amends it)
 | [0049](0049-an-event-of-a-fight-may-hold-the-loop.md) | An event of a fight may hold the loop |
 | [0050](0050-turned-lanes-run-forward-only-with-a-new-round.md) | Turned lanes run forward only with a new round |
 | [0051](0051-a-kept-ability-bar-is-build-state.md) | A kept ability bar is build state a save keeps |
+| [0052](0052-after-the-outcome-the-game-plays-on-and-the-ledger-is-closed.md) | After the outcome the game plays on and the ledger is closed |
 
 Superseded and retired (history; these statuses never change again):
 

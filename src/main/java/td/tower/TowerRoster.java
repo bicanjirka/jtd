@@ -184,8 +184,14 @@ public class TowerRoster {
         this.recalculateAllStats();
     }
 
-    /** Keeps {@code t} as a departure before it leaves the board, so a frame finds it in one list or both, never none. */
+    /**
+     * Takes {@code t} off the board and pays its refund; with no effect once the level is over. Keeps it as a departure
+     * before it leaves the board, so a frame finds it in one list or both, never none.
+     */
     public void sell(Tower t) {
+        if (this.economy.isClosed()) {
+            return;
+        }
         this.departed.updateAndGet(list -> plus(list, Departure.unstamped(t)));
         BoardGeometry geometry = this.takeOffBoard(t);
         this.recalculateAllStats();

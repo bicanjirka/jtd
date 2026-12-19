@@ -61,7 +61,7 @@ interface HarnessPlay {
 
             @Override
             public boolean isOver() {
-                return engine.isWaveReady() && engine.getGameWorld().enemies().aliveCount() == 0;
+                return engine.outcome().isOver() || engine.isWaveReady() && engine.getGameWorld().enemies().aliveCount() == 0;
             }
         };
     }

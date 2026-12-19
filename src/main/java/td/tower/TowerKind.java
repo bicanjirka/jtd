@@ -11,14 +11,17 @@ import java.util.Optional;
  * handed the parts it uses when it is built and never knows the tower that holds it.
  */
 public interface TowerKind {
-    /** Each turn at {@code gameTime}, frozen or not: what it has sent or laid already lands and runs out. */
+    /** Each turn at {@code gameTime}, acting or standing down: what it has sent or laid already lands and runs out. */
     void settle(int gameTime);
 
-    /** The rest of its turn at {@code gameTime}, while it is not frozen. */
+    /** The rest of its turn at {@code gameTime}, unless it stands down. */
     void act(int gameTime);
 
-    /** The rest of its turn at {@code gameTime} while it is frozen: it lets go of all it does of itself. */
-    void standFrozen(int gameTime);
+    /**
+     * The rest of its turn at {@code gameTime} while it is frozen, or once the level is over: it lets go of all it does
+     * of itself and starts nothing.
+     */
+    void standDown(int gameTime);
 
     /** Drops its own fight state: its clock, targets, counters and stores. */
     void endFight();

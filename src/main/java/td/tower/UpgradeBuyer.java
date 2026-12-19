@@ -38,7 +38,7 @@ public interface UpgradeBuyer {
     /**
      * Removes {@code node} and every owned node that depends on it ({@link UpgradeTree#removalFor}), and
      * refunds {@link TowerRefunds#refundFor} them. Returns {@code false} with no effect for a node it doesn't own, and
-     * while a wave is out ({@link UpgradeTree#changesAllowed}).
+     * while a wave is out or once the level is over ({@link UpgradeTree#changesAllowed}).
      */
     boolean downgrade(UpgradeNode node);
 

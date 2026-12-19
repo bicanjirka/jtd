@@ -49,7 +49,9 @@ end of a level is told only once it is through ([0045](adr/0045-a-bosss-turn-hol
 - The playtest hooks (the dev panel's own work) act like a tower that ticks first. A jam they hold
   joins the enemies' disruption before the towers sample it.
 - At the end of the tick the engine settles the round: a loss before a clear, so a last enemy
-  leaking the last life loses.
+  leaking the last life loses. The tick that decides the level closes the `EconomyLedger`; a tick after it still moves
+  everything, with the towers standing down, and counts nothing
+  ([0052](adr/0052-after-the-outcome-the-game-plays-on-and-the-ledger-is-closed.md)).
 
 Records: [0007](adr/0007-owner-publishes-snapshots.md).
 
