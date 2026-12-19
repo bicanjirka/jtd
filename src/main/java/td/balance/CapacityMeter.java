@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Measures, in Walkers, what each build of a tower holds of every scenario, what two towers hold side by side, and
@@ -76,8 +77,9 @@ final class CapacityMeter {
      *
      * @param walkSeconds the seconds its first enemy takes to cross the lane
      * @param partners    what the partners hold of it with no subject, in Walkers, when it is fought beside them
+     * @param cost        how much less health that is than they hold of plain enemies, as a share, when its are not plain
      */
-    record ScenarioCapacity(Scenario scenario, double walkSeconds, Optional<Double> partners) {
+    record ScenarioCapacity(Scenario scenario, double walkSeconds, Optional<Double> partners, Optional<Double> cost) {
     }
 
     private record Job(Scenario scenario, List<Stand> stands, double guess) {
@@ -214,12 +216,17 @@ final class CapacityMeter {
     /** Each scenario's walk and what the partners hold of it by themselves. */
     List<ScenarioCapacity> described() {
         List<Scenario> beside = this.scenarios.stream().filter(Scenario::beside).toList();
-        List<Double> partners = this.thresholds(beside.stream()
+        List<Double> held = this.thresholds(Stream.concat(beside.stream(), beside.stream().map(Scenario::plain))
                 .map(scenario -> new Job(scenario, scenario.partners(), FIRST_GUESS)).toList());
-        return this.scenarios.stream().map(scenario -> new ScenarioCapacity(scenario,
-                PowerBench.passage(scenario.lane(1)).walkTicks() / (double) TickRate.TICKS_PER_SECOND,
-                scenario.beside() ? Optional.of(partners.get(beside.indexOf(scenario))
-                        * this.weights.walkersAPoint(scenario)) : Optional.empty())).toList();
+        return this.scenarios.stream().map(scenario -> {
+            double walk = PowerBench.passage(scenario.lane(1)).walkTicks() / (double) TickRate.TICKS_PER_SECOND;
+            if (!scenario.beside()) {
+                return new ScenarioCapacity(scenario, walk, Optional.empty(), Optional.empty());
+            }
+            int at = beside.indexOf(scenario);
+            return new ScenarioCapacity(scenario, walk, Optional.of(held.get(at) * this.weights.walkersAPoint(scenario)),
+                    Optional.of(1 - held.get(at) / held.get(beside.size() + at)).filter(_ -> scenario.enemy() != BenchEnemy.PLAIN));
+        }).toList();
     }
 
     private List<Double> thresholds(List<Job> jobs) {

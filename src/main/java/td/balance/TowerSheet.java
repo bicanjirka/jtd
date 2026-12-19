@@ -15,12 +15,16 @@ import java.util.Set;
  */
 final class TowerSheet {
 
-    /** How much of a mixed wave each scenario stands for: plain enemies one half, defences the other. */
+    /**
+     * How much of a mixed wave each scenario stands for: plain enemies one half, defences the other. One of nothing shows
+     * what a tower does about its enemies and sets no price: how often they come is each level's affair.
+     */
     private static final Map<String, Double> MIX = Map.ofEntries(Map.entry("single", 1.0), Map.entry("stream", 4.0),
             Map.entry("group", 4.0), Map.entry("boss", 2.0), Map.entry("armored", 2.5), Map.entry("plated", 2.5),
             Map.entry("resist", 1.5), Map.entry("hidden", 1.0), Map.entry("fast", 1.5), Map.entry("elusive", 1.0),
             Map.entry("regen", 1.0), Map.entry("tank", 2.0),
-            Map.entry("controlled", 1.5));
+            Map.entry("controlled", 1.5), Map.entry("mending", 0.0), Map.entry("shielding", 0.0), Map.entry("jamming", 0.0),
+            Map.entry("tenacious", 0.0));
     private static final double UNLISTED = 1.0;
     /** Two readings closer than this are one reading: what a rerun of the bench moves a cell by. */
     static final double NOISE = 0.05;

@@ -1,7 +1,5 @@
 package td.balance;
 
-import td.enemy.EnemyCatalog;
-import td.enemy.EnemyDefinition;
 import td.enemy.Rank;
 import td.enemy.RankedEnemy;
 import td.level.LevelDefinition;
@@ -11,9 +9,6 @@ import td.wave.WaveScript;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -26,7 +21,6 @@ final class BenchScenarios {
 
     /** What ends the name of a scenario fought beside the partners. */
     static final String BESIDE_MARK = "+";
-    private static final String PLAIN = "walker";
     /** The towers a subject's help is measured on: the two cheapest, one that picks a target and one that hits an area. */
     private static final List<BenchLane.Stand> PARTNERS = List.of(
             new BenchLane.Stand(TowerFactory.Type.SNIPER, BenchLane.THIRD, List.of()),
@@ -46,6 +40,14 @@ final class BenchScenarios {
             new BenchLane.Stand(TowerFactory.Type.OBELISK, new Point(2, 3), List.of()),
             new BenchLane.Stand(TowerFactory.Type.SNIPER, BenchLane.THIRD, List.of()),
             new BenchLane.Stand(TowerFactory.Type.AERIE, BenchLane.SECOND, List.of()));
+    /** Two towers that deal magic damage: the two cheapest deal none, and would hold a resistant enemy like a plain one. */
+    private static final List<BenchLane.Stand> MAGIC = List.of(
+            new BenchLane.Stand(TowerFactory.Type.OBELISK, BenchLane.THIRD, List.of()),
+            new BenchLane.Stand(TowerFactory.Type.SCORCHER, BenchLane.SECOND, List.of()));
+    /** Towers that hold mostly by effects that last, so that shortening them tells. */
+    private static final List<BenchLane.Stand> HOLDING = List.of(
+            new BenchLane.Stand(TowerFactory.Type.SCORCHER, BenchLane.SECOND, List.of()),
+            new BenchLane.Stand(TowerFactory.Type.AERIE, BenchLane.THIRD, List.of("aerie.deep_freeze")));
     private static final int GROUP = 12;
     private static final int GROUP_SPACING = 7;
     private static final List<Scenario> ALL = table();
@@ -56,6 +58,11 @@ final class BenchScenarios {
     /** The scenarios a full run fights: each one alone, then each beside its partners. */
     static List<Scenario> all() {
         return ALL;
+    }
+
+    /** The rank {@code enemy} is fought at one at a time, and so weighed at. */
+    static Rank rankOf(BenchEnemy enemy) {
+        return ALL.stream().filter(scenario -> scenario.enemy() == enemy && scenario.count() == Scenario.STREAM).findFirst().orElseThrow().rank();
     }
 
     /** Those of {@code scenarios} that pairs of towers fight. */
@@ -70,26 +77,33 @@ final class BenchScenarios {
 
     private static List<Scenario> table() {
         List<Scenario> alone = List.of(
-                Scenario.lone("single", PLAIN).testing("one plain enemy: damage on a single target over one pass"),
-                Scenario.stream("stream", PLAIN).testing("plain enemies one at a time: sustained single-target damage"),
-                Scenario.stream("group", PLAIN).ranked(Rank.SOLDIER).sending(GROUP, GROUP_SPACING)
+                Scenario.lone("single", BenchEnemy.PLAIN).testing("one plain enemy: damage on a single target over one pass"),
+                Scenario.stream("stream", BenchEnemy.PLAIN).testing("plain enemies one at a time: sustained single-target damage"),
+                Scenario.stream("group", BenchEnemy.PLAIN).ranked(Rank.SOLDIER).sending(GROUP, GROUP_SPACING)
                         .testing("a tight column of plain enemies: area damage"),
-                Scenario.lone("boss", PLAIN).ranked(Rank.CHAMPION)
+                Scenario.lone("boss", BenchEnemy.PLAIN).ranked(Rank.CHAMPION)
                         .testing("one Champion Walker: a single target at the top of the ladder"),
-                Scenario.stream("armored", "knight").testing("armor, magic resist and a little plating; no crits"),
-                Scenario.stream("plated", "juggernaut").testing("heavy plating: small hits bounce, and it is slow"),
-                Scenario.stream("resist", "templar").testing("magic resist"),
-                Scenario.stream("hidden", "ghost").testing("enemies that fade out of sight"),
-                Scenario.stream("fast", "runner").testing("enemies that run faster the more they are hurt"),
-                Scenario.stream("elusive", PLAIN).with("agile25").testing("plain enemies that dodge aimed hits"),
-                Scenario.stream("regen", PLAIN).with("regenerating50")
-                        .testing("plain enemies that heal themselves, for what turns a heal against them"),
-                Scenario.stream("tank", PLAIN).slowedTo(TANK_SPEED).besideTeam(FOCUS)
+                Scenario.stream("armored", BenchEnemy.ARMORED).testing("armor"),
+                Scenario.stream("plated", BenchEnemy.PLATED).testing("heavy plating: small hits bounce"),
+                Scenario.stream("resist", BenchEnemy.RESISTANT).besideTeam(MAGIC)
+                        .testing("magic resist"),
+                Scenario.stream("hidden", BenchEnemy.FADING).testing("enemies that fade out of sight once hit"),
+                Scenario.stream("fast", BenchEnemy.HURRYING).testing("enemies that run faster the more they are hurt"),
+                Scenario.stream("elusive", BenchEnemy.AGILE).testing("enemies that dodge aimed hits"),
+                Scenario.stream("regen", BenchEnemy.REGENERATING)
+                        .testing("enemies whose health comes back all the time, for what turns a heal against them"),
+                Scenario.stream("tank", BenchEnemy.PLAIN).slowedTo(TANK_SPEED).besideTeam(FOCUS)
                         .testing("slow plain enemies under focused fire, for the damage a hex or a mark adds to what "
                                 + "others deal"),
-                Scenario.stream("controlled", PLAIN).besideTeam(CONTROL)
+                Scenario.stream("controlled", BenchEnemy.PLAIN).besideTeam(CONTROL)
                         .testing("plain enemies slowed and frozen by the towers beside it, for what walking or stopping "
-                                + "changes: a bleed that runs on cells walked, a stop that adds to one already there"));
+                                + "changes: a bleed that runs on cells walked, a stop that adds to one already there"),
+                Scenario.stream("mending", BenchEnemy.MENDING)
+                        .testing("enemies that heal themselves by a long cast, for what turns the heal or breaks the cast"),
+                Scenario.stream("shielding", BenchEnemy.SHIELDING).testing("enemies that shield themselves again and again"),
+                Scenario.stream("jamming", BenchEnemy.JAMMING).testing("enemies that weaken the towers near them"),
+                Scenario.stream("tenacious", BenchEnemy.TENACIOUS).besideTeam(HOLDING)
+                        .testing("enemies that shake off a part of every effect"));
         List<Scenario> all = new ArrayList<>(alone);
         alone.stream().map(Scenario::withPartners).forEach(all::add);
         return List.copyOf(all);
@@ -100,66 +114,58 @@ final class BenchScenarios {
      * the health searched to half as much again, so that how many hits one takes is not the same for all of them and
      * a small gain in a tower shows as a small gain in what it holds.
      *
-     * @param kind    the enemy it is made of
+     * @param enemy   the enemy it is made of
      * @param spacing the ticks between two of them
      * @param count   how many it sends
      * @param beside  whether the partners stand beside the subject
      * @param tests   what it is there to show
-     * @param affix   the affix word each of its enemies carries, as a script writes it, if any
-     * @param speed   how fast they walk, a share of their kind's speed
+     * @param speed   how fast they walk, a share of a Walker's speed
      * @param team    who stands beside the subject when {@code beside}, the two partners if empty
      */
-    record Scenario(String name, String kind, Rank rank, int spacing, int count, boolean beside, String tests,
-                    Optional<String> affix, double speed, List<BenchLane.Stand> team) {
+    record Scenario(String name, BenchEnemy enemy, Rank rank, int spacing, int count, boolean beside, String tests,
+                    double speed, List<BenchLane.Stand> team) {
 
         private static final int STREAM = 8;
         private static final int STREAM_SPACING = 100;
         private static final double LEAST_SHARE = 0.5;
         private static final String MOB = "benchmob";
-        private static final Map<String, RankedEnemy> LADDERS = new ConcurrentHashMap<>();
 
         /** One Veteran. */
-        static Scenario lone(String name, String kind) {
-            return new Scenario(name, kind, Rank.VETERAN, STREAM_SPACING, 1, false, "", Optional.empty(), 1, List.of());
+        static Scenario lone(String name, BenchEnemy enemy) {
+            return new Scenario(name, enemy, Rank.VETERAN, STREAM_SPACING, 1, false, "", 1, List.of());
         }
 
         /** Veterans far enough apart that an area hit takes one. */
-        static Scenario stream(String name, String kind) {
-            return new Scenario(name, kind, Rank.VETERAN, STREAM_SPACING, STREAM, false, "", Optional.empty(), 1, List.of());
+        static Scenario stream(String name, BenchEnemy enemy) {
+            return new Scenario(name, enemy, Rank.VETERAN, STREAM_SPACING, STREAM, false, "", 1, List.of());
         }
 
         Scenario ranked(Rank next) {
-            return new Scenario(this.name, this.kind, next, this.spacing, this.count, this.beside, this.tests, this.affix,
+            return new Scenario(this.name, this.enemy, next, this.spacing, this.count, this.beside, this.tests,
                     this.speed, this.team);
         }
 
         /** {@code enemies} of them, {@code ticks} apart. */
         Scenario sending(int enemies, int ticks) {
-            return new Scenario(this.name, this.kind, this.rank, ticks, enemies, this.beside, this.tests, this.affix,
+            return new Scenario(this.name, this.enemy, this.rank, ticks, enemies, this.beside, this.tests,
                     this.speed, this.team);
         }
 
         Scenario testing(String what) {
-            return new Scenario(this.name, this.kind, this.rank, this.spacing, this.count, this.beside, what, this.affix,
+            return new Scenario(this.name, this.enemy, this.rank, this.spacing, this.count, this.beside, what,
                     this.speed, this.team);
         }
 
-        /** Each of its enemies carrying {@code added}. */
-        Scenario with(String added) {
-            return new Scenario(this.name, this.kind, this.rank, this.spacing, this.count, this.beside, this.tests,
-                    Optional.of(added), this.speed, this.team);
-        }
-
-        /** Walking at {@code share} of their kind's speed, so a tower has longer to work on each. */
+        /** Walking at {@code share} of a Walker's speed, so a tower has longer to work on each. */
         Scenario slowedTo(double share) {
-            return new Scenario(this.name, this.kind, this.rank, this.spacing, this.count, this.beside, this.tests,
-                    this.affix, share, this.team);
+            return new Scenario(this.name, this.enemy, this.rank, this.spacing, this.count, this.beside, this.tests,
+                    share, this.team);
         }
 
         /** Fought beside {@code stands} instead of the two partners. */
         Scenario besideTeam(List<BenchLane.Stand> stands) {
-            return new Scenario(this.name, this.kind, this.rank, this.spacing, this.count, this.beside, this.tests,
-                    this.affix, this.speed, stands);
+            return new Scenario(this.name, this.enemy, this.rank, this.spacing, this.count, this.beside, this.tests,
+                    this.speed, stands);
         }
 
         /** Who stands beside the subject here. */
@@ -169,12 +175,18 @@ final class BenchScenarios {
 
         /** What tells its wave from another's, whatever it is called and whoever meets it. */
         List<Object> wave() {
-            return List.of(this.kind, this.rank, this.spacing, this.count, this.affix, this.speed);
+            return List.of(this.enemy, this.rank, this.spacing, this.count, this.speed);
+        }
+
+        /** What it is set against to say what the enemy's property costs the partners: the same wave of plain enemies. */
+        Scenario plain() {
+            return new Scenario(this.name, BenchEnemy.PLAIN, this.rank, this.spacing, this.count, this.beside, this.tests,
+                    this.speed, this.team);
         }
 
         Scenario withPartners() {
-            return new Scenario(this.name + BESIDE_MARK, this.kind, this.rank, this.spacing, this.count, true,
-                    this.tests + this.besideWords(), this.affix, this.speed, this.team);
+            return new Scenario(this.name + BESIDE_MARK, this.enemy, this.rank, this.spacing, this.count, true,
+                    this.tests + this.besideWords(), this.speed, this.team);
         }
 
         private String besideWords() {
@@ -185,9 +197,8 @@ final class BenchScenarios {
 
         /** The wave as a script of {@code id}, numbered when its enemies differ. */
         String script(String id) {
-            String carried = this.affix.map(added -> added + " ").orElse("");
-            String slots = this.count == 1 ? carried + id
-                    : IntStream.range(0, this.count).mapToObj(i -> carried + id + i).collect(Collectors.joining(" "));
+            String slots = this.count == 1 ? id
+                    : IntStream.range(0, this.count).mapToObj(i -> id + i).collect(Collectors.joining(" "));
             return "w" + this.spacing + " " + WaveScript.underRank(this.rank, slots);
         }
 
@@ -208,25 +219,14 @@ final class BenchScenarios {
             return b == 0 ? a : gcd(b, a % b);
         }
 
-        /** The points of health an enemy of its kind and rank has in the game. */
-        double realHealth() {
-            EnemyDefinition real = this.ladder().definitionFor(this.rank);
-            return real.baseHealth() / (double) real.healthDivisor();
-        }
-
-        private RankedEnemy ladder() {
-            return LADDERS.computeIfAbsent(this.kind, id -> EnemyCatalog.builtIn().ranked(id));
-        }
-
         /** The lane with this wave, its enemies at their shares of {@code health} points. */
         LevelDefinition lane(double health) {
-            RankedEnemy ladder = this.ladder();
             List<RankedEnemy> mobs = new ArrayList<>();
             for (int slot = 0; slot < this.count; slot++) {
                 double points = health * this.share(slot);
-                mobs.add(ladder.cloneAs(this.count == 1 ? MOB : MOB + slot, definition -> definition.withHealthAndPrice(
-                        Math.max(1, (int) Math.round(points * definition.healthDivisor())), 0)
-                        .withBaseSpeed((float) (definition.baseSpeed() * this.speed))));
+                mobs.add(this.enemy.ladder(this.count == 1 ? MOB : MOB + slot, walker -> walker.withHealthAndPrice(
+                        Math.max(1, (int) Math.round(points * walker.healthDivisor())), 0)
+                        .withBaseSpeed((float) (walker.baseSpeed() * this.speed))));
             }
             return BenchLane.sending(mobs, this.script(MOB));
         }

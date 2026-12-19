@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * Stage 1 of the balance pipeline: weighs every enemy at every rank against the Walker of that rank, with no tower
@@ -29,6 +30,9 @@ public final class EnemyPowerReport {
 
     static final String SHEET = "enemy-power";
     private static final String BASELINE_SHEET = "enemy-baseline";
+    /** How tough the enemies only the tower bench fights are. */
+    static final String BENCH_SHEET = "bench-enemies";
+    static final List<String> BENCH_HEADER = List.of("enemy", "toughness");
     private static final String PAGE = "enemies";
 
     private EnemyPowerReport() {
@@ -108,7 +112,17 @@ public final class EnemyPowerReport {
             ReportPage.Table unit = EnemyPage.unit(walkers);
             ReportPage.store(SHEET, matrix);
             ReportPage.store(BASELINE_SHEET, unit);
+            ReportPage.store(BENCH_SHEET, ReportPage.Table.of("The tower bench's enemies", BENCH_HEADER, benchRows(baselines)));
             ReportPage.publish(PAGE, EnemyPage.TITLE, EnemyPage.INTRO, List.of(matrix, unit));
         }
+    }
+
+    /** One row for each enemy of the tower bench: how many Walkers of its rank and health it is as tough as. */
+    private static List<List<String>> benchRows(Map<Rank, Baseline> baselines) {
+        return Stream.of(BenchEnemy.values()).parallel().map(enemy -> {
+            Rank rank = BenchScenarios.rankOf(enemy);
+            Subject subject = new Subject(enemy.content(), enemy.id(), rank, false);
+            return List.of(enemy.id(), String.format(Locale.ROOT, "%.4f", subject.blind(baselines.get(rank))));
+        }).toList();
     }
 }

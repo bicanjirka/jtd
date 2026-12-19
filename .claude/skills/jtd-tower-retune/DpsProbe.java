@@ -9,7 +9,6 @@ import td.tower.TowerFactory;
 import td.tower.upgrade.*;
 import td.world.GameHost;
 import td.util.RandomSource;
-import td.path.Point;
 import java.util.*;
 
 /**
@@ -20,7 +19,6 @@ import java.util.*;
  * {@code java -cp "out;target/classes;$(cat target/runtime-classpath.txt)" td.balance.DpsProbe SNIPER AERIE SCORCHER}.
  */
 public class DpsProbe {
-    static final Point SUBJECT = new Point(6, 0);
     public static void main(String[] a) throws Exception {
         for (String t : a) {
             TowerFactory.Type type = TowerFactory.Type.valueOf(t);
@@ -53,27 +51,29 @@ public class DpsProbe {
         double sum = 0; int n = 0;
         for (long seed = 1; seed <= 3; seed++) {
             GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(seed));
-            BenchScenarios.Scenario sc = BenchScenarios.Scenario.lone("single", "walker").slowedTo(0.08);
+            BenchScenarios.Scenario sc = BenchScenarios.Scenario.lone("single", BenchEnemy.PLAIN).slowedTo(0.08);
             engine.loadLevel(sc.lane(300000));
             engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
             engine.getGameWorld().economy().apply(EconomyDelta.credits(10_000_000));
-            Tower tower = Turn.place(engine, type, SUBJECT).orElseThrow();
+            Tower tower = Turn.place(engine, type, BenchLane.SUBJECT).orElseThrow();
             boolean bought = true;
             while (bought) { bought = false;
                 for (UpgradeNode node : tower.offeredUpgrades()) if (wanted.contains(node.id()) && tower.buyUpgrade(node)) { bought = true; break; } }
             tower.earnXp(1_000_000);
             engine.requestNextWave();
             int tick = 1; engine.doTick(tick);
-            double range = 0; long start = -1, end = -1; int hp0 = -1, hpFirst = -1, hpLast = -1;
+            long inRange = 0; double lost = 0; int before = -1;
             while (tick < 12000 && !engine.outcome().isOver() && engine.getGameWorld().enemies().leaks() == 0 && !engine.isWaveReady()) {
                 tick++; engine.doTick(tick);
                 EnemyMob[] mobs = engine.getGameWorld().enemies().getEnemies();
                 if (mobs.length == 0 || mobs[0] == null) continue;
                 EnemyMob m = mobs[0];
                 double d = Math.hypot(m.getX() - tower.getX(), m.getY() - tower.getY());
-                if (d <= tower.getRangeReal()) { if (start < 0) { start = tick; hpFirst = m.getHealth(); } end = tick; hpLast = m.getHealth(); }
+                if (d > tower.getRangeReal()) { before = -1; continue; }
+                if (before >= 0) { inRange++; lost += before - m.getHealth(); }
+                before = m.getHealth();
             }
-            if (start >= 0 && end > start) { sum += DamageUnits.inPoints(hpFirst - hpLast) / ((end - start) / 20.0); n++; }
+            if (inRange > 0) { sum += DamageUnits.inPoints((float) lost) / (inRange / 20.0); n++; }
         }
         return n == 0 ? 0 : sum / n;
     }

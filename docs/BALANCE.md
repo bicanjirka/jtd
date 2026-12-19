@@ -78,8 +78,8 @@ person (`ReportPage` writes both).
 
 | Stage | Tool | Stores | Page |
 | --- | --- | --- | --- |
-| 1 Enemies | `EnemyPowerReport` (no `--kinds` or `--ranks`) | `enemy-power.tsv`: one row per enemy and rank, its power on every axis as a multiple of the Walker; `enemy-baseline.tsv`: what the Walker of each rank takes, which turns those multiples into damage a second | `enemies.html` |
-| 2 Towers, measured | `TowerBench` (reads `enemy-power.tsv`; with `--towers` it replaces only those towers' rows and keeps the stored pairs and teams, unless `--teams`) | `towers.tsv`: one row per build of each tower, what it holds of each scenario in Walkers; `tower-pairs.tsv`: every two towers side by side; `tower-teams.tsv`: one of every tower together, bought whole to each tier; `tower-scenarios.tsv`: the scenarios and what a point of health is worth in each | `tower-bench.html` |
+| 1 Enemies | `EnemyPowerReport` (no `--kinds` or `--ranks`) | `enemy-power.tsv`: one row per enemy and rank, its power on every axis as a multiple of the Walker; `enemy-baseline.tsv`: what the Walker of each rank takes, which turns those multiples into damage a second; `bench-enemies.tsv`: how tough the enemies only the bench fights are | `enemies.html` |
+| 2 Towers, measured | `TowerBench` (reads `bench-enemies.tsv`; with `--towers` it replaces only those towers' rows and keeps the stored pairs and teams, unless `--teams`) | `towers.tsv`: one row per build of each tower, what it holds of each scenario in Walkers; `tower-pairs.tsv`: every two towers side by side; `tower-teams.tsv`: one of every tower together, bought whole to each tier; `tower-scenarios.tsv`: the scenarios and what a point of health is worth in each | `tower-bench.html` |
 | 3 Towers, judged | `TowerReport` (reads the bench's three sheets; rerun it after every bench run) | `tower-prices.tsv`: one row per tower and node, its price, worth, fair and suggested price and verdict; `tower-stages.tsv`: each tower bought whole to each tier, its cost, power, worth and value; `tower-rounds.tsv`: each tower against the median before each round of Iron Crossing (reads `wave-power.tsv` when it exists) | `towers.html` |
 | 4 Waves | `WavePowerReport --full` (reads `tower-teams.tsv`) | `wave-power.tsv`: one row per level and round, its strength, pay, bank, need, room, the experience a tower has by then, what it asks for and its verdict | `waves.html` |
 | 5 Play | `PlayCheck --full` (reads `wave-power.tsv` only to show each round's room beside the play) | `play.tsv`: one row per player, its leaks, spending and verdict; `play-rounds.tsv`: every round of every player; `play-script-<level>.tsv`: every purchase, in the words a play script replays, and the play's seed, stored whenever the best effort plays | `play.html` |
@@ -282,7 +282,7 @@ time it buys, a kill for what it triggers, a miss for the leak it causes.
   above 1, the figure is of enemies no level sends.
 - **Capacity** is that health in **Walkers**: the health of a Grunt Walker, times how many enemies the wave has,
   times how much tougher than a Walker of its rank the enemy stage found the enemy per point of health
-  (`blind` × the Walker's health ÷ its own). A defence of plain mixed damage therefore holds about as many Walkers
+  (`bench-enemies.tsv`). A defence of plain mixed damage therefore holds about as many Walkers
   in every scenario, and a tower's row shows what it is an answer to and what it is not.
 - A wave's enemies have from half the health searched to half as much again, so they do not all take the same
   number of hits and a small gain in a tower shows as a small gain in capacity.
@@ -295,14 +295,28 @@ time it buys, a kill for what it triggers, a miss for the leak it causes.
 | stream | eight Veteran Walkers, five seconds apart | sustained single-target damage |
 | group | twelve Soldier Walkers in a tight column | area damage |
 | boss | one Champion Walker | one target at the top of the ladder |
-| armored, plated, resist, hidden, fast | a stream of Veteran Knights, Juggernauts, Templars, Ghosts, Runners | each defence and trick |
-| elusive | a stream of Veteran Walkers at a quarter of Agile | aimed hits that miss: the Agile affix dodges them |
-| regen | a stream of Regenerating Veteran Walkers | enemies that heal themselves: a Regenerating enemy restores a share of its health every second, which Backlash turns into damage |
+| armored, plated, resist | a stream of Walkers with armor, with plating, with magic resist | each defence; resist is fought beside a bare Obelisk and a bare Scorcher, since the two partners deal no magic |
+| hidden, fast, elusive | a stream of Walkers that fade out of sight once hit, that run faster the more they are hurt, that dodge | each trick |
+| regen | a stream of Walkers whose health comes back all the time | what turns a heal into damage |
 | tank | a stream of Veteran Walkers at a little over half their speed, fought beside five bare Snipers | what a hex or a mark adds to focused fire; the stream's kills feed what a tower earns by killing |
 | controlled | a stream of Veteran Walkers, fought beside a bare Obelisk, Sniper and Aerie | enemies slowed and frozen by other towers, as on most boards: a bleed that runs on cells walked is worth less, a stop that lengthens another is worth more |
+| mending | a stream of Walkers that heal themselves by a long cast | what turns the heal, or breaks or silences the cast |
+| shielding | a stream of Walkers that shield themselves again and again | what breaks or ignores a shield |
+| jamming | a stream of Walkers that weaken the towers near them | reach, and what protects a tower |
+| tenacious | a stream of Walkers with tenacity, fought beside a bare Scorcher and an Aerie with a longer freeze | what a tower is worth when its effects are cut short |
+
+**The enemies are the bench's own** (`BenchEnemy`): Walkers of the game, each with one property, so a scenario shows
+what a tower does about that property and nothing else, and tuning a Knight moves no tower's price. Their strengths
+are written by hand, near those of the game's enemies that carry the property, and a heal or a shield is a share of
+health, since health is what the bench searches. The `costs` column of the bench's scenarios says how much less of
+them the partners hold than of plain Walkers; a property that costs the partners next to nothing would show no tower's
+answer to it, so give such an enemy other partners or more of the property.
+
+**mending, shielding, jamming and tenacious set no price** (a weight of nothing in `TowerSheet`'s mix): how often
+such enemies come is each level's affair. They show what a counter does, in a tower's row and its profile.
 
 Every scenario is fought twice: alone, and beside two fixed partners, a bare Sniper and a bare Burst, or five bare
-Snipers for tank, or a bare Obelisk, Sniper and Aerie for controlled (the column ending in `+`, counting what all of them hold; `tower-scenarios.tsv` has what the partners hold by themselves). The
+Snipers for tank, or those the table names (the column ending in `+`, counting what all of them hold; `tower-scenarios.tsv` has what the partners hold by themselves). The
 second is where a tower that only helps others shows, and where a tower that holds nothing alone shows what it adds. A Mortar starts each fight with its magazine drawn from its build, as a wave long after the purchase finds it, not with the shells it held before its nodes.
 
 The builds are read off each tower's tree, so a new tier, node, cluster or tower needs no change to the tool. A node only a strategy buys (`BenchBuilds.STRATEGY_ONLY`, the Mortar's Flare) is in no tier, cluster or whole-tree build, only its own line and its strategy. The one exception is a `strategy`: a build a tower's retune names, listed by its nodes in `StrategyBuilds`:
