@@ -102,16 +102,12 @@ public final class TowerBench {
         long started = System.nanoTime();
 
         List<List<String>> rows = new ArrayList<>();
-        List<List<String>> fights = new ArrayList<>();
         for (TowerFactory.Type type : options.towers()) {
             List<List<String>> measured = page.rows(type, meter.measured(type, options::asks));
             ReportPage.say(String.format(Locale.ROOT, "%n== %s (%s), %d builds", type.displayName(), type, measured.size()));
             ReportPage.say(String.join(" ", BenchPage.printed(page.header())));
             measured.forEach(row -> ReportPage.say(String.join(" ", BenchPage.printed(row))));
             rows.addAll(measured);
-            if (options.stores()) {
-                fights.addAll(CounterMeter.rows(type, node -> options.nodes().isEmpty() || options.nodes().contains(node)));
-            }
         }
         List<List<String>> pairs = List.of();
         List<List<String>> teams = List.of();
@@ -134,6 +130,8 @@ public final class TowerBench {
             ReportPage.say("A run of some scenarios stores nothing.");
             return;
         }
+        ReportPage.Table fights = ReportPage.Table.of("What a node does to one enemy", CounterMeter.HEADER, CounterMeter.rows());
+        sayIfPartnersMoved(described);
         Set<String> replaced = options.towers().stream().map(Enum::name).collect(Collectors.toSet());
         Set<List<String>> builds = rows.stream().map(TowerBench::buildOf).collect(Collectors.toSet());
         ReportPage.Table towers = page.towers(merged(SHEET, page.header(), rows, row -> options.nodes().isEmpty()
@@ -143,9 +141,7 @@ public final class TowerBench {
         ReportPage.Table teamTable = page.teams(options.together() ? teams : ReportPage.rows(TEAM_SHEET, page.teamHeader()));
         ReportPage.Table scenarioTable = BenchPage.scenarios(described);
         ReportPage.store(SHEET, towers);
-        ReportPage.store(CounterMeter.SHEET, ReportPage.Table.of("What a node does to one enemy", CounterMeter.HEADER,
-                merged(CounterMeter.SHEET, CounterMeter.HEADER, fights, row -> options.nodes().isEmpty()
-                        ? replaced.contains(row.getFirst()) : options.nodes().contains(row.get(1)))));
+        ReportPage.store(CounterMeter.SHEET, fights);
         if (options.together()) {
             ReportPage.store(PAIR_SHEET, pairTable);
             ReportPage.store(TEAM_SHEET, teamTable);
@@ -158,6 +154,21 @@ public final class TowerBench {
                 .forEach(row -> ReportPage.say(String.join(" ", row)));
         ReportPage.publish(PAGE, BenchPage.TITLE, BenchPage.INTRO, List.of(scenarioTable, towers, pairTable, teamTable, against));
         ReportPage.say("Stored in " + ReportPage.FOLDER);
+    }
+
+    /**
+     * Says so when the partners hold other than they did at the stored rows: a build is worth what it adds to them, and the
+     * rows this run keeps were measured beside the old ones.
+     */
+    private static void sayIfPartnersMoved(List<List<String>> described) {
+        List<List<String>> stored = ReportPage.rows(SCENARIO_SHEET, BenchPage.SCENARIO_HEADER);
+        int partners = BenchPage.SCENARIO_HEADER.indexOf("partners");
+        boolean moved = described.stream().anyMatch(row -> stored.stream().anyMatch(before ->
+                before.getFirst().equals(row.getFirst()) && !before.get(partners).equals(row.get(partners))));
+        if (moved) {
+            ReportPage.say("OLD ROWS: the partners every tower is weighed beside hold more or less than they did, so every"
+                    + " row this run did not measure is off. Run TowerBench --full before reading a price.");
+        }
     }
 
     /** What tells a row of the build sheet from the others: the tower and the build's label. */

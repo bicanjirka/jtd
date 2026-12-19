@@ -27,7 +27,7 @@ final class BenchPage {
             Stage 3 of the balance pipeline, its raw measurements: every build of every tower in the real engine,
             against fixed waves whose enemies' health is searched for the most the build holds. Click a column to
             sort.""";
-    private static final List<String> SCENARIO_HEADER = List.of("scenario", "wave", "enemy", "rank", "enemies", "walk s",
+    static final List<String> SCENARIO_HEADER = List.of("scenario", "wave", "enemy", "rank", "enemies", "walk s",
             "toughness", "walkers a point", "real", "partners", "costs", "tests");
 
     private final List<Scenario> scenarios;

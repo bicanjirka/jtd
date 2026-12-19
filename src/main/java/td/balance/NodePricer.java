@@ -157,7 +157,8 @@ final class NodePricer {
         int now = line.cost() - this.versus(line).cost();
         Price measured = priced(worth.reading(), worth.worth(), now);
         return this.counters.answer(tower, line.node()).filter(_ -> measured.suggested() < now || measured.fair() == 0)
-                .map(answer -> new Price(0, now, answer)).orElse(measured);
+                .map(answer -> new Price(0, now, measured.verdict().startsWith("BREACH") ? measured.verdict() + "; " + answer : answer))
+                .orElse(measured);
     }
 
     /**

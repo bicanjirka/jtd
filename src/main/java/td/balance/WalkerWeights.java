@@ -3,6 +3,7 @@ package td.balance;
 import td.balance.BenchScenarios.Scenario;
 import td.enemy.Rank;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,11 +22,14 @@ record WalkerWeights(double walker, Map<String, Double> toughness) {
         return new WalkerWeights(BenchEnemy.healthAt(Rank.GRUNT), Map.of());
     }
 
-    /** Read from the enemy stage's stored sheet, which must have been run. */
+    /** Read from the enemy stage's stored sheet, which must have been run since the last enemy was added to the bench. */
     static WalkerWeights stored() {
         Map<String, Double> toughness = new LinkedHashMap<>();
         List<List<String>> sheet = ReportPage.load(EnemyPowerReport.BENCH_SHEET);
         sheet.stream().skip(1).forEach(row -> toughness.put(row.get(0), Double.parseDouble(row.get(1))));
+        Arrays.stream(BenchEnemy.values()).map(BenchEnemy::id).filter(id -> !toughness.containsKey(id)).findFirst().ifPresent(id -> {
+            throw new IllegalStateException("No stored toughness of " + id + ": run EnemyPowerReport first");
+        });
         return new WalkerWeights(plain().walker(), toughness);
     }
 

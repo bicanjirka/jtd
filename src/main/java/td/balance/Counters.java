@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -32,20 +33,21 @@ final class Counters {
     }
 
     /**
-     * What a node does to one kind of enemy.
+     * What a node does to one kind of enemy, in one whole build.
      *
+     * @param whole  that build
      * @param beyond how many times faster that enemy loses health for it, over how many times faster a plain one does
      * @param plain  the latter
      * @param turns  whether a boss's health of it got through without the node and dies with it
      */
-    private record Answer(String enemy, int health, double beyond, double plain, boolean turns) {
+    private record Answer(String whole, String enemy, int health, double beyond, double plain, boolean turns) {
 
         /** Read off {@code row} of the meter's sheet, a plain enemy losing health {@code onPlain} times as fast for the node. */
         static Answer of(List<String> row, double onPlain) {
-            int health = Integer.parseInt(row.get(3));
+            int health = Integer.parseInt(row.get(4));
             boolean turns = health == CounterMeter.BOSS_HEALTH
-                    && Double.parseDouble(row.get(5)) == 0 && Double.parseDouble(row.get(7)) > 0;
-            return new Answer(row.get(2), health, Double.parseDouble(row.get(8)) / onPlain, onPlain, turns);
+                    && Double.parseDouble(row.get(6)) == 0 && Double.parseDouble(row.get(8)) > 0;
+            return new Answer(row.get(2), row.get(3), health, Double.parseDouble(row.get(9)) / onPlain, onPlain, turns);
         }
 
         boolean tells() {
@@ -57,14 +59,9 @@ final class Counters {
         }
 
         String inWords() {
-            return String.format(Locale.ROOT, "a %s of %d health loses it %s as fast%s", this.enemy, this.health,
-                    ReportPage.times(this.beyond), this.turns ? ", which then no longer gets through" : "");
+            return String.format(Locale.ROOT, "a %s of %d health loses it %s as fast%s (in %s)", this.enemy, this.health,
+                    ReportPage.times(this.beyond), this.turns ? ", which then no longer gets through" : "", this.whole);
         }
-    }
-
-    /** For a run with no fights stored: no node answers anything. */
-    static Counters none() {
-        return new Counters(Map.of());
     }
 
     /** Those of the fights the last bench run stored; none when it stored none. */
@@ -75,20 +72,24 @@ final class Counters {
     /** Those of {@code rows} as the meter writes them. */
     static Counters of(List<List<String>> rows) {
         Map<List<String>, Double> plain = new LinkedHashMap<>();
-        rows.stream().filter(row -> row.get(2).equals(BenchEnemy.PLAIN.id()))
-                .forEach(row -> plain.put(List.of(row.get(0), row.get(1), row.get(3)), Double.parseDouble(row.get(8))));
-        return new Counters(rows.stream().filter(row -> !row.get(2).equals(BenchEnemy.PLAIN.id()))
+        rows.stream().filter(row -> row.get(3).equals(BenchEnemy.PLAIN.id()))
+                .forEach(row -> plain.put(fight(row), Double.parseDouble(row.get(9))));
+        return new Counters(rows.stream().filter(row -> !row.get(3).equals(BenchEnemy.PLAIN.id()))
                 .collect(Collectors.groupingBy(row -> row.get(0) + SEPARATOR + row.get(1), Collectors.mapping(row ->
-                        Answer.of(row, plain.getOrDefault(List.of(row.get(0), row.get(1), row.get(3)), 1.0)), Collectors.toList()))));
+                        Answer.of(row, plain.getOrDefault(fight(row), 1.0)), Collectors.toList()))));
+    }
+
+    /** What {@code row} shares with the fight of a plain enemy: the tower, the node, the build and the health. */
+    private static List<String> fight(List<String> row) {
+        return List.of(row.get(0), row.get(1), row.get(2), row.get(4));
     }
 
     /** What {@code node} of {@code tower} answers, when it does little to a plain enemy: then its price is set by hand. */
     Optional<String> answer(String tower, String node) {
         List<Answer> own = this.of(tower, node);
-        if (own.stream().anyMatch(answer -> Math.max(answer.plain(), 1 / answer.plain()) >= LITTLE)) {
-            return Optional.empty();
-        }
-        return most(own.stream().filter(Answer::tells).toList())
+        Set<String> loud = own.stream().filter(answer -> Math.max(answer.plain(), 1 / answer.plain()) >= LITTLE).map(Answer::whole)
+                .collect(Collectors.toSet());
+        return most(own.stream().filter(answer -> answer.tells() && !loud.contains(answer.whole())).toList())
                 .map(answer -> "COUNTER: " + answer.inWords() + "; its price is set by hand");
     }
 

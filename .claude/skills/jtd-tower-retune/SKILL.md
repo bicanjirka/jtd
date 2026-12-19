@@ -133,7 +133,7 @@ Targets:
 ## Tools (real game, real code)
 
 ```bash
-mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport                       # only if target/balance/bench-enemies.tsv is gone
+mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport                       # when target/balance/bench-enemies.tsv is gone or a BenchEnemy is new
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench -Dexec.args="--towers <t>"   # re-measures only this tower; --nodes <ids>: only the builds that own one of them; --teams: the pairs and the teams too
 mvn -q exec:java -Dexec.mainClass=td.balance.BuildBench -Dexec.args="--builds <t>=strategy:<name> --each-node"   # a build you name, alone, in the team and against a boss
 mvn -q exec:java -Dexec.mainClass=td.balance.TowerReport -Dexec.args="--tower <t>"           # that tower's rows of every table; stores all towers
@@ -150,6 +150,8 @@ far a figure may be off: `docs/BALANCE.md`, "Which run a change needs".
 - **Read a node in the right table.** A node that acts only on top of others (on crit, on kill, a debuff, against a
   rank) shows near nothing in the Nodes table's `alone` and is often `UNMEASURED`: judge it by "Clusters and forks"
   (the whole tree with that member) and by the strategy that owns it.
+- **`OLD ROWS`** from the bench: this tower stands beside the others as a partner and now holds more or less, so their rows
+  and every suggested price are off. Go on with this tower's own rows, and run `TowerBench --full` once at the end of the step.
 - **What the bench cannot see:** its partners are bare and never crit, so a per-source share or a stack several
   copies of the tower build together (cross-fire on a boss) is unmeasured; so are mixed waves,
   buying order and economy pace. Say so, reason it out on paper, and don't tune for it. A missing enemy behaviour that

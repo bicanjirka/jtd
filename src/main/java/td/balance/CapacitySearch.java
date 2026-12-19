@@ -55,11 +55,6 @@ record CapacitySearch(int seeds, double tolerance) {
         return sum / this.seeds;
     }
 
-    /** Where {@code holds} stops holding, searched from {@code guess}. */
-    double edge(DoublePredicate holds, double guess) {
-        return this.edge(holds, guess, STEP);
-    }
-
     private double edge(DoublePredicate holds, double guess, double step) {
         double health = Math.max(LEAST, guess);
         double low;

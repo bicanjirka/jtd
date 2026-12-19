@@ -13,7 +13,7 @@ class CapacitySearchTest {
     void aDefenceThatNoHealthGetsPastHoldsWithoutBound() {
         CapacitySearch search = new CapacitySearch(1, TOLERANCE);
 
-        double held = search.edge(_ -> true, 60);
+        double held = search.over(_ -> _ -> true, 60);
 
         assertThat(held).isInfinite();
     }

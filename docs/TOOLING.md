@@ -47,6 +47,9 @@ The last lines of a run say what it comes to:
 - `NO VERDICT`: the machine reads slow. Run it again; twice in a row, stop and say so.
 - `Not on this board`: the run says nothing about how those nodes look.
 
+To compare with another commit, store the base in a worktree of it and copy its `perf/` sheet into this checkout: a base
+belongs to the checkout that stored it.
+
 A short run shows a change of 15 % or more, and does not paint at 1x. Builders run short runs; whoever leads the work runs
 `--full`. It exits with 1 when over or slower than the base, and with 2 when there is no verdict.
 

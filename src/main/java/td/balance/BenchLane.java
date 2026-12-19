@@ -128,11 +128,22 @@ final class BenchLane {
         }
 
         /**
-         * The share of its health it lost a second, a loss below {@link #LEAST_LOSS} counted as that: near a standstill
-         * with its own healing any damage would read as many times as fast.
+         * How many times as fast as in {@code other} the enemy lost health. One that gets through is judged by what it lost,
+         * not by how long that took, since a defence that holds it under fire for longer is no slower; one that dies, by how
+         * soon as well.
          */
-        double pace() {
-            return Math.max(LEAST_LOSS, 1 - this.left) / this.seconds;
+        double timesAsFastAs(Duel other) {
+            double lost = this.lost() / other.lost();
+            double sooner = other.seconds / this.seconds;
+            if (this.left > 0) {
+                return other.left > 0 ? lost : lost * Math.min(1, sooner);
+            }
+            return other.left > 0 ? lost * Math.max(1, sooner) : sooner;
+        }
+
+        /** Near a standstill with its own healing any damage would read as many times as fast. */
+        private double lost() {
+            return Math.max(LEAST_LOSS, 1 - this.left);
         }
     }
 

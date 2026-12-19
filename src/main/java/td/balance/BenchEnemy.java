@@ -79,12 +79,12 @@ enum BenchEnemy {
             return walker.withMoreTraits(List.of(new RegenerationTrait(0.02f * walker.baseHealth() / walker.healthDivisor())));
         }
     },
-    /** Heals itself through a long cast: for a tower that turns the heal against it, and for one that breaks the cast. */
+    /** Heals itself through a cast short enough that a team seldom breaks it by chance: for a tower that turns or denies the heal. */
     MENDING("mendingDummy") {
         @Override
         EnemyDefinition given(EnemyDefinition walker) {
             return walker.withMoreAbilities(List.of(new Ability(AbilityTerm.RECOVER, new PeriodicTrigger(100),
-                    new ApplyEffectAction(HealTemplate.ofHealth(0.15f, 40), new SelfTarget())).withCast(CastTime.walking(40))));
+                    new ApplyEffectAction(HealTemplate.ofHealth(0.15f, 20), new SelfTarget())).withCast(CastTime.walking(20))));
         }
     },
     SHIELDING("shieldingDummy") {

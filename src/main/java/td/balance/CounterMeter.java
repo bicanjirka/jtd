@@ -3,14 +3,15 @@ package td.balance;
 import td.balance.BenchBuilds.Build;
 import td.balance.BenchLane.Duel;
 import td.balance.BenchTeam.Member;
+import td.enemy.Rank;
 import td.tower.TowerFactory;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -24,10 +25,9 @@ import java.util.stream.Stream;
 final class CounterMeter {
 
     static final String SHEET = "node-fights";
-    static final List<String> HEADER = List.of("tower", "node", "enemy", "health", "seconds with", "left with",
+    static final List<String> HEADER = List.of("tower", "node", "of", "enemy", "health", "seconds with", "left with",
             "seconds without", "left without", "faster");
-    /** The health of a Champion Walker. */
-    static final int CHAMPION_HEALTH = 3_600;
+    static final int CHAMPION_HEALTH = (int) BenchEnemy.healthAt(Rank.CHAMPION);
     /** The health of a type's boss, near the middle of what they have. */
     static final int BOSS_HEALTH = 60_000;
     /** The towers that stop enemies or draw them back, none of which stands beside the tower measured. */
@@ -46,12 +46,19 @@ final class CounterMeter {
                 .map(BenchScenarios.Scenario::enemy)).distinct().toList();
     }
 
-    /** One row for each node of {@code type} that {@code asked} wants, against each enemy at each health. */
-    static List<List<String>> rows(TowerFactory.Type type, Predicate<String> asked) {
+    /**
+     * One row for each node of every tower and each whole build it is taken from, against each enemy at each health. All of
+     * them at once: a tower stands beside the others, so a change to one moves the fights of all.
+     */
+    static List<List<String>> rows() {
+        return Arrays.stream(TowerFactory.Type.values()).flatMap(type -> rows(type).stream()).toList();
+    }
+
+    private static List<List<String>> rows(TowerFactory.Type type) {
         List<Build> builds = BenchBuilds.of(type);
         Map<String, Build> byLabel = builds.stream().collect(Collectors.toMap(Build::label, build -> build));
         List<Build> lesses = builds.stream()
-                .filter(build -> build.role().equals(BenchBuilds.WITHOUT_AT_TOP) && asked.test(build.node())).toList();
+                .filter(build -> build.role().equals(BenchBuilds.WITHOUT_AT_TOP)).toList();
         Set<Bout> bouts = new LinkedHashSet<>();
         for (BenchEnemy enemy : enemies()) {
             for (int health : List.of(CHAMPION_HEALTH, BOSS_HEALTH)) {
@@ -70,10 +77,10 @@ final class CounterMeter {
                 if (bout.build().equals(less)) {
                     Duel with = duels.get(new Bout(bout.enemy(), bout.health(), byLabel.get(less.versus())));
                     Duel without = duels.get(bout);
-                    rows.add(List.of(type.name(), less.node(), bout.enemy().id(), String.valueOf(bout.health()),
+                    rows.add(List.of(type.name(), less.node(), less.versus(), bout.enemy().id(), String.valueOf(bout.health()),
                             ReportPage.number(with.seconds()), ReportPage.number(with.left()),
                             ReportPage.number(without.seconds()), ReportPage.number(without.left()),
-                            ReportPage.number(with.pace() / without.pace())));
+                            ReportPage.number(with.timesAsFastAs(without))));
                 }
             }
         }

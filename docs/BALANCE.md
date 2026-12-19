@@ -51,16 +51,19 @@ Run the narrowest one that can answer the question, and the long ones once, when
 | --- | --- | --- |
 | Looks, texts, a refactor that moves no number | nothing | nothing |
 | A price only | nothing: a price moves no power, so the stored worth still holds | `TowerBench --towers <it>`, `TowerReport` |
-| A tower or a node | `TowerBench --towers <it> --nodes <ids>`, then `TowerReport --tower <it>`: under half a minute, stored; without `--nodes` when a base stat changed: under a minute | `TowerBench --towers <it> --teams`, `TowerReport`: four minutes |
+| A tower or a node | `TowerBench --towers <it> --nodes <ids>`, then `TowerReport --tower <it>`: under a minute, stored; without `--nodes` when a base stat changed: a minute | `TowerBench --towers <it> --teams`, `TowerReport`: four minutes |
 | Which of two builds, or what a node is worth to a team | `BuildBench --builds <tower>=<build>`, with `--each-node` for every node of it: half a minute a build | nothing more |
 | An enemy | `EnemyPowerReport --kinds <it>`: seconds | `EnemyPowerReport`; nothing after it unless the owner asks |
 | A wave or a level's pay | `WavePowerReport --levels <it>`: half a minute; then `PlayCheck --level <it> --replay`: seconds | `WavePowerReport --full`: two minutes; then `PlayCheck --level <it> --players best`: twenty minutes, more than an hour where the best player leaks and goes back for another way |
-| A boss | `BossBench --boss <it>`: a minute or two | nothing more |
+| A base stat, or the node Deep Freeze, of a tower the others are weighed beside (Sniper, Burst, Obelisk, Scorcher, Aerie) | the row above, reading only that tower's own rows | `TowerBench --full`, `TowerReport`: ten minutes; the bench says `OLD ROWS` until then |
+| A type's boss | `BossBench --boss <it>`: a minute or two | nothing more |
+| A level's own boss | `BossCheck --level <it> --boss <boss>` on the level's stored play: minutes | nothing more |
 
 - `TowerBench`, `WavePowerReport`, `PlayCheck` and `BossBench` must be told what they measure; told nothing, they stop and
   print this table. `--full` is the whole stage: in the background, once, by whoever leads the work, and the bench's only
   when something every tower shares has changed (six to eight minutes).
-- Reading a figure: three builds in four repeat within 3 %, one in ten is off by more than a tenth. A single build that
+- Reading a figure: against a search with four times the seeds, three figures in four are within 4 %, nine in ten within
+  6 %, and a rare one is far off. A single build that
   moves by less than 15 % has not been shown to move: judge a value on several builds or scenarios.
 - `PlayCheck --replay` plays the level's stored best play on the changed game. It shows a level that got harder. It
   cannot show one that got easier, and it says so when the game no longer sells what the play bought.
@@ -302,7 +305,7 @@ time it buys, a kill for what it triggers, a miss for the leak it causes.
 | regen | a stream of Walkers whose health comes back all the time | what turns a heal into damage |
 | tank | a stream of Veteran Walkers at a little over half their speed, fought beside five bare Snipers | what a hex or a mark adds to focused fire; the stream's kills feed what a tower earns by killing |
 | controlled | a stream of Veteran Walkers, fought beside a bare Obelisk, Sniper and Aerie | enemies slowed and frozen by other towers, as on most boards: a bleed that runs on cells walked is worth less, a stop that lengthens another is worth more |
-| mending | a stream of Walkers that heal themselves by a long cast | what turns the heal, or breaks or silences the cast |
+| mending | a stream of Walkers that heal themselves by a short cast | what turns the heal, or breaks or silences the cast |
 | shielding | a stream of Walkers that shield themselves again and again | what breaks or ignores a shield |
 | jamming | a stream of Walkers that weaken the towers near them | reach, and what protects a tower |
 | tenacious | a stream of Walkers with tenacity, fought beside a bare Scorcher and an Aerie with a longer freeze | what a tower is worth when its effects are cut short |
@@ -319,12 +322,14 @@ such enemies come is each level's affair. Builds don't fight them in a stored ru
 and any build does when `--scenarios` names them.
 
 **Counter fights.** The bench fights one enemy of each of those kinds, and a plain one, with the first whole build of the
-Sniper, the Burst, the Mortar and the Scorcher and of the tower measured, once with the node and once without (beside an
-Aerie and an Obelisk an enemy is stopped nearly all its way and never casts, so nothing would show): at a Champion's health and at a boss's, not searched, because
-what a counter does can grow with the enemy's health without bound. `node-fights.tsv` has the seconds from the first hit to
-the kill, or the share of health it got through with, and how many times faster it lost health with the node (a loss
-below a tenth of its health counts as a tenth, or near a standstill with its healing any damage would read as a many times
-faster kill). `TowerReport` reads from that:
+Sniper, the Burst, the Mortar and the Scorcher round the tower measured, once with the node and once without (beside an
+Aerie and an Obelisk an enemy is stopped nearly all its way and never casts, so nothing would show): at a Champion's
+health and at a boss's, not searched, because what a counter does can grow with the enemy's health without bound. Every
+run that stores fights them all again, since a change to one tower moves the fights of the others. `node-fights.tsv` has the whole build, the seconds
+from the first hit to the kill, or the share of health it got through with, and how many times as fast it lost health with
+the node. An enemy that gets through is judged by the health it lost, not by how long that took, and a loss below a tenth
+counts as a tenth: near a standstill with its healing any damage would read as a many times faster kill. `TowerReport`
+reads from that, in each whole build apart:
 
 - `COUNTER`: the node speeds that kill by a fifth or more and a plain one by less than a tenth, and the mix would lower its price or
   shows nothing of it. It keeps its price unless its cluster gives it one: the owner sets it. The mix may raise a

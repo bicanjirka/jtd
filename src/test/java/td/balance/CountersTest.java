@@ -52,8 +52,21 @@ class CountersTest {
         assertThat(counters.runaway("T", "node")).isPresent();
     }
 
+    @Test
+    void aNodeIsJudgedInEachWholeBuildAgainstAPlainEnemyFoughtByThatBuild() {
+        Counters counters = Counters.of(List.of(
+                fight("quiet", BenchEnemy.PLAIN.id(), CHAMPION, 0, 1), fight("quiet", HEALING, CHAMPION, 0, 1.4),
+                fight("loud", BenchEnemy.PLAIN.id(), CHAMPION, 0, 1.4), fight("loud", HEALING, CHAMPION, 0, 1.4)));
+
+        assertThat(counters.answer("T", "node")).hasValueSatisfying(verdict -> assertThat(verdict).contains("quiet"));
+    }
+
     private static List<String> fight(String enemy, int health, double leftWithout, double faster) {
-        return List.of("T", "node", enemy, String.valueOf(health), "10", "0", "10", String.valueOf(leftWithout),
+        return fight("whole", enemy, health, leftWithout, faster);
+    }
+
+    private static List<String> fight(String whole, String enemy, int health, double leftWithout, double faster) {
+        return List.of("T", "node", whole, enemy, String.valueOf(health), "10", "0", "10", String.valueOf(leftWithout),
                 String.valueOf(faster));
     }
 }
