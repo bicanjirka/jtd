@@ -2,6 +2,7 @@ package td.ui.hud;
 
 import td.level.LevelDefinition;
 import td.result.LevelResult;
+import td.ui.control.ClickListener;
 import td.ui.control.HudControls;
 import td.ui.paint.Hud;
 import td.ui.sheet.TooltipDelays;
@@ -91,11 +92,8 @@ public final class GameScreen {
 
         this.boardPanel.setBackground(Hud.BACKGROUND);
         this.boardPanel.setForeground(Hud.FOREGROUND);
+        this.boardPanel.addMouseListener(new ClickListener(press -> boardClicked.accept(board.boardPixelAt(press))));
         this.boardPanel.addMouseListener(new MouseAdapter() {
-            public void mouseClicked(MouseEvent evt) {
-                boardClicked.accept(board.boardPixelAt(evt));
-            }
-
             public void mouseExited(MouseEvent evt) {
                 GameScreen.this.dev.clearPointerCell();
             }

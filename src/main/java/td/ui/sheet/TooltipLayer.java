@@ -77,6 +77,17 @@ public final class TooltipLayer {
         return this.glyphs;
     }
 
+    /**
+     * Closes the tooltips and asks {@code question} beside {@code anchor}, in {@code source}'s coordinates: its button
+     * {@code confirm} runs {@code onConfirm}, which can't be undone.
+     */
+    public ConfirmPopup ask(Component source, Rectangle anchor, InfoSheet question, String confirm, Runnable onConfirm) {
+        this.closeAll();
+        return ConfirmPopup.open(this.layer, this.glyphs, SwingUtilities.convertRectangle(source, anchor, this.layer), question,
+                confirm, ConfirmPopup.IRREVERSIBLE, onConfirm, () -> {
+                });
+    }
+
     /** A pane whose sheet can change; it is the depth-0 source of the tooltips its targets open. */
     public void watch(SheetPane pane) {
         this.watch(pane, 0);

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import td.fixtures.EventDispatchThreadExtension;
 import td.fixtures.FakeTerm;
+import td.fixtures.PointerFixtures;
 import td.fixtures.TooltipFixtures;
 import td.term.TermText;
 import td.ui.control.PaintedIcon;
@@ -121,7 +122,7 @@ class ChoiceButtonTest {
         this.choice.toggle();
         Component list = this.openList().orElseThrow();
 
-        list.dispatchEvent(new MouseEvent(list, MouseEvent.MOUSE_CLICKED, 0, 0, 5, list.getHeight() - 2, 1, false));
+        PointerFixtures.click(list, 5, list.getHeight() - 2);
 
         assertThat(this.choice.chosen()).isEqualTo(BRAVO);
     }
@@ -188,7 +189,7 @@ class ChoiceButtonTest {
         this.choice.toggle();
         Component list = this.openList().orElseThrow();
 
-        list.dispatchEvent(new MouseEvent(list, MouseEvent.MOUSE_CLICKED, 0, 0, 5, 1 + ROW_HEIGHT + ROW_HEIGHT / 2, 1, false));
+        PointerFixtures.click(list, 5, 1 + ROW_HEIGHT + ROW_HEIGHT / 2);
 
         assertThat(this.choice.chosen()).isEqualTo(ALPHA);
         assertThat(this.openList()).isPresent();

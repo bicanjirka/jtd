@@ -4,6 +4,7 @@ import td.level.LevelDefinition;
 import td.path.PathBuilder;
 import td.path.Vec2;
 import td.ui.board.GroundPainter;
+import td.ui.control.ClickListener;
 import td.ui.paint.Hud;
 import td.ui.paint.TextTint;
 import td.wave.PathDefinition;
@@ -187,12 +188,7 @@ public class PanelLevelSelect extends JPanel {
         body.add(south, BorderLayout.SOUTH);
         card.add(body, BorderLayout.CENTER);
 
-        MouseListener interaction = new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                onLevelSelected.accept(level);
-            }
-
+        MouseListener hover = new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
                 card.setBackground(CARD_HOVER_BACKGROUND);
@@ -205,7 +201,8 @@ public class PanelLevelSelect extends JPanel {
                 card.setBorder(BorderFactory.createLineBorder(accent, CARD_BORDER));
             }
         };
-        attachToWholeCard(card, interaction);
+        attachToWholeCard(card, hover);
+        attachToWholeCard(card, new ClickListener(_ -> onLevelSelected.accept(level)));
 
         return card;
     }

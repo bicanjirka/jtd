@@ -3,10 +3,10 @@ package td.ui.upgrade;
 import td.tower.Tower;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
+import td.ui.control.ClickListener;
 import td.ui.control.HudControls;
 import td.ui.paint.Hud;
 import td.ui.paint.KeptPictures;
-import td.ui.sheet.ConfirmPopup;
 import td.ui.sheet.TooltipLayer;
 import td.ui.sheet.TooltipSpot;
 import td.ui.upgrade.UpgradeTreeLayout.Band;
@@ -63,7 +63,7 @@ public class PanelUpgradeTree extends JPanel {
     private OptionalInt hoveredTier = OptionalInt.empty();
     private transient Optional<Shared> hoveredSlot = Optional.empty();
     private transient Optional<UpgradeTreeSnapshot> shown = Optional.empty();
-    private transient Optional<ConfirmPopup> confirmation = Optional.empty();
+    private transient Optional<UpgradeChanges> changes = Optional.empty();
 
     public PanelUpgradeTree() {
         this.setBackground(Hud.BACKGROUND);
@@ -78,14 +78,10 @@ public class PanelUpgradeTree extends JPanel {
             public void mouseExited(MouseEvent event) {
                 PanelUpgradeTree.this.pointerAt(new Point(-1, -1));
             }
-
-            @Override
-            public void mouseClicked(MouseEvent event) {
-                PanelUpgradeTree.this.clicked(event);
-            }
         };
         this.addMouseListener(mouse);
         this.addMouseMotionListener(mouse);
+        this.addMouseListener(new ClickListener(this::clicked));
     }
 
     /** The selected tower's tree, so a short tree leaves the Info panel above the room it doesn't use. */
@@ -109,6 +105,7 @@ public class PanelUpgradeTree extends JPanel {
      */
     public void setTooltips(TooltipLayer tooltips) {
         this.tooltips = Optional.of(tooltips);
+        this.changes = Optional.of(new UpgradeChanges(tooltips, this, () -> this.levelEnded, this::refresh));
         tooltips.watchSpots(this, point -> this.tower == null ? Optional.empty() : this.nodeAt(point)
                 .map(node -> new TooltipSpot(this.sheets().node(node), this.anchorOf(node)))
                 .or(() -> this.stripSpot(point))
@@ -152,7 +149,7 @@ public class PanelUpgradeTree extends JPanel {
     }
 
     public void setTower(Tower tower) {
-        this.confirmation.ifPresent(ConfirmPopup::cancel);
+        this.changes.ifPresent(UpgradeChanges::cancelQuestion);
         this.tower = tower;
         this.hovered = Optional.empty();
         this.hoveredTier = OptionalInt.empty();
@@ -300,92 +297,13 @@ public class PanelUpgradeTree extends JPanel {
         boolean allowed = UpgradeTree.changesAllowed(this.context);
         boolean settled = look == UpgradeNodeState.Look.OWNED || look == UpgradeNodeState.Look.SWITCHABLE;
         if (SwingUtilities.isRightMouseButton(event) && look == UpgradeNodeState.Look.OWNED && allowed) {
-            this.askToDowngrade(node);
+            this.changes.ifPresent(made -> made.downgrade(node, this.tower, this.context, this.anchorOf(node)));
         } else if (SwingUtilities.isLeftMouseButton(event) && look == UpgradeNodeState.Look.SWITCHABLE && allowed) {
-            this.askToSwitch(node);
+            this.changes.ifPresent(made -> made.switchTo(node, this.tower, this.context, this.anchorOf(node)));
         } else if (SwingUtilities.isLeftMouseButton(event) && !settled) {
             this.tower.buyPath(node);
             this.refresh();
         }
-    }
-
-    /**
-     * The confirmation beside the node; the list and the refund are worked out again when it is confirmed. What all
-     * refunds in full is nothing to ask about.
-     */
-    private void askToDowngrade(UpgradeNode node) {
-        switch (UpgradeHover.of(node, this.tower, this.context)) {
-            case UpgradeHover.Downgrading downgrading when downgrading.refund().isFull() -> {
-                this.tower.downgrade(node);
-                this.refresh();
-            }
-            case UpgradeHover.Downgrading downgrading -> this.askToDowngrade(node, downgrading);
-            case UpgradeHover.Buying buying -> {
-            }
-            case UpgradeHover.Switching switching -> {
-            }
-        }
-    }
-
-    /** A switch that only swaps the clicked pick is nothing to ask about; one that asks names what it carries and sells. */
-    private void askToSwitch(UpgradeNode member) {
-        switch (UpgradeHover.of(member, this.tower, this.context)) {
-            case UpgradeHover.Switching switching when !switching.change().asksFirst() -> {
-                this.tower.switchTo(member);
-                this.refresh();
-            }
-            case UpgradeHover.Switching switching -> this.askToSwitch(member, switching);
-            case UpgradeHover.Buying buying -> {
-            }
-            case UpgradeHover.Downgrading downgrading -> {
-            }
-        }
-    }
-
-    private void askToSwitch(UpgradeNode member, UpgradeHover.Switching switching) {
-        this.tooltips.ifPresent(layer -> this.askToSwitch(layer, member, switching));
-    }
-
-    private void askToSwitch(TooltipLayer layer, UpgradeNode member, UpgradeHover.Switching switching) {
-        layer.closeAll();
-        this.confirmation.ifPresent(ConfirmPopup::cancel);
-        Tower switched = this.tower;
-        Rectangle anchor = SwingUtilities.convertRectangle(this, this.anchorOf(member),
-                SwingUtilities.getRootPane(this).getLayeredPane());
-        this.confirmation = Optional.of(ConfirmPopup.open(SwingUtilities.getRootPane(this).getLayeredPane(), layer.glyphs(), anchor,
-                UpgradeSheetText.switchConfirmation(switching), UpgradeSheetText.switchButton(switching),
-                ConfirmPopup.IRREVERSIBLE,
-                () -> {
-                    this.confirmation = Optional.empty();
-                    if (!this.levelEnded) {
-                        switched.switchTo(member);
-                    }
-                    this.refresh();
-                },
-                () -> this.confirmation = Optional.empty()));
-    }
-
-    private void askToDowngrade(UpgradeNode node, UpgradeHover.Downgrading downgrading) {
-        this.tooltips.ifPresent(layer -> this.askToDowngrade(layer, node, downgrading));
-    }
-
-    private void askToDowngrade(TooltipLayer layer, UpgradeNode node, UpgradeHover.Downgrading downgrading) {
-        layer.closeAll();
-        this.confirmation.ifPresent(ConfirmPopup::cancel);
-        Tower downgraded = this.tower;
-        Rectangle anchor = SwingUtilities.convertRectangle(this, this.anchorOf(node),
-                SwingUtilities.getRootPane(this).getLayeredPane());
-        this.confirmation = Optional.of(ConfirmPopup.open(SwingUtilities.getRootPane(this).getLayeredPane(), layer.glyphs(), anchor,
-                UpgradeSheetText.downgradeConfirmation(downgrading, downgraded.upgradeTree()),
-                UpgradeSheetText.downgradeButton(downgrading), ConfirmPopup.IRREVERSIBLE,
-                () -> {
-                    this.confirmation = Optional.empty();
-                    if (!this.levelEnded) {
-                        downgraded.downgrade(node);
-                    }
-                    this.refresh();
-                },
-                () -> this.confirmation = Optional.empty()));
     }
 
     private Optional<UpgradeNode> nodeAt(Point point) {

@@ -3,6 +3,7 @@ package td.ui.hud;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import td.fixtures.EventDispatchThreadExtension;
+import td.fixtures.PointerFixtures;
 import td.fixtures.TooltipFixtures;
 import td.ui.control.HudTextField;
 import td.ui.render.SheetLine;
@@ -139,7 +140,7 @@ class FieldCompleterTest {
         this.press(KeyEvent.VK_DOWN);
         Component list = this.root.getLayeredPane().getComponentsInLayer(JLayeredPane.POPUP_LAYER)[0];
 
-        list.dispatchEvent(new MouseEvent(list, MouseEvent.MOUSE_CLICKED, 0, 0, 5, list.getHeight() - 2, 1, false));
+        PointerFixtures.click(list, 5, list.getHeight() - 2);
 
         assertThat(this.field.getText()).isEqualTo("alder ");
         assertThat(this.entered).hasValue(0);

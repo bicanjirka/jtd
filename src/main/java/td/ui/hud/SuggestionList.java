@@ -1,5 +1,6 @@
 package td.ui.hud;
 
+import td.ui.control.ClickListener;
 import td.ui.paint.Hud;
 import td.util.ThreadConfined;
 import td.wave.WaveScriptSuggestions.Candidate;
@@ -71,18 +72,15 @@ final class SuggestionList extends JComponent {
             }
 
             @Override
-            public void mouseClicked(MouseEvent e) {
-                if (SuggestionList.this.highlightAt(e.getX(), e.getY())) {
-                    onTake.run();
-                }
-            }
-
-            @Override
             public void mouseWheelMoved(MouseWheelEvent e) {
                 SuggestionList.this.move(e.getWheelRotation());
             }
         };
-        addMouseListener(pointer);
+        addMouseListener(new ClickListener(press -> {
+            if (this.highlightAt(press.getX(), press.getY())) {
+                onTake.run();
+            }
+        }));
         addMouseMotionListener(pointer);
         addMouseWheelListener(pointer);
     }
