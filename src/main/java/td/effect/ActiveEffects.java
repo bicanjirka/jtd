@@ -51,42 +51,31 @@ public final class ActiveEffects {
 
     /**
      * Applies {@code effect} unless an active effect keeps its kind out (see {@link EffectInteractions}), or it is a
-     * shield that would hold nothing.
+     * shield that would hold nothing: whether what they add to the stats ({@link #contributeTo}) may have changed.
      */
-    public void apply(Effect effect) {
-        boolean holdsNothing = effect.kind() == EffectKind.SHIELD && effect.shieldRemaining() <= 0f;
-        if (holdsNothing || EffectInteractions.blocks(this.active.keySet(), effect.kind())) {
-            return;
+    public boolean apply(Effect effect) {
+        EffectKind kind = effect.kind();
+        boolean holdsNothing = kind == EffectKind.SHIELD && effect.shieldRemaining() <= 0f;
+        if (holdsNothing || EffectInteractions.blocks(this.active.keySet(), kind)) {
+            return false;
         }
-        this.tallies.arrived(effect.kind(), effect.stacks());
+        this.tallies.arrived(kind, effect.stacks());
+        boolean had = this.has(kind);
+        Effect before = this.active.get(kind);
         // Each rule joins the effect there with the one coming in; with none there, what comes in holds.
-        switch (effect.kind().rule().stacking()) {
+        switch (kind.rule().stacking()) {
             case POOL -> this.applyPool(effect);
             case COUNT -> this.applyCount(effect);
-            case SHARES -> this.active.merge(effect.kind(), effect, Effect::joinedBy);
-            case DOSE -> this.active.merge(effect.kind(), effect, Effect::dosedBy);
-            case TIMED -> this.active.merge(effect.kind(), effect, StackingRules::timed);
+            case SHARES -> this.active.merge(kind, effect, Effect::joinedBy);
+            case DOSE -> this.active.merge(kind, effect, Effect::dosedBy);
+            case TIMED -> this.active.merge(kind, effect, StackingRules::timed);
         }
+        // Only a kind that was on already leaves every other kind as it was.
+        return !had || !this.has(kind) || !EffectContribution.same(kind, before, this.active.get(kind));
     }
 
-    /**
-     * The share of speed {@code effect} takes away now: its strength, fading over the end of its own time, so one
-     * refreshed each pulse never fades. A growing slow does not fade: it ends at its strongest.
-     */
     private static float slowNow(Effect effect) {
-        return switch (effect.dynamics()) {
-            case EffectDynamics.GrowingSlow _ -> effect.grownSlow();
-            case EffectDynamics.OneClock _, EffectDynamics.Shares _ -> fadingSlowNow(effect);
-        };
-    }
-
-    private static float fadingSlowNow(Effect effect) {
-        float strength = effect.slowStrength();
-        if (strength <= 0f) {
-            return 0f;
-        }
-        int fadeTicks = Math.clamp(effect.authoredDurationTicks(), 1, SLOW_FADE_TICKS);
-        return strength * Math.min(1f, (float) effect.remainingTicks() / fadeTicks);
+        return EffectContribution.slowNow(effect);
     }
 
     /**
@@ -424,7 +413,7 @@ public final class ActiveEffects {
         float strongestSlow = 0f;
         float strongestCastSlow = 0f;
         for (Map.Entry<EffectKind, Effect> entry : this.active.entrySet()) {
-            this.contribute(entry.getKey(), entry.getValue(), accumulator);
+            EffectContribution.add(entry.getKey(), entry.getValue(), accumulator);
             if (!entry.getKey().isSpeedCeiling()) {
                 strongestSlow = Math.max(strongestSlow, slowNow(entry.getValue()));
             }
@@ -437,24 +426,6 @@ public final class ActiveEffects {
         }
         if (strongestCastSlow > 0f) {
             accumulator.multiply(EnemyStat.CAST_SPEED, 1f - strongestCastSlow);
-        }
-    }
-
-    private static void contribute(EffectKind kind, Effect effect, StatAccumulator<EnemyStat> accumulator) {
-        switch (kind.rule().stacking()) {
-            case COUNT -> kind.modifiersAt(effect.stacks()).applyTo(accumulator);
-            case TIMED, POOL, DOSE -> kind.modifiersAt(1).applyTo(accumulator);
-            // A heal's shares carry regeneration instead of stacks; a shield's carry neither.
-            case SHARES -> {
-                if (kind.maxStacks() > 0) {
-                    kind.modifiersAt(effect.stacks()).applyTo(accumulator);
-                } else {
-                    accumulator.addFlat(EnemyStat.REGENERATION, effect.healPerTick());
-                }
-            }
-        }
-        if (kind.isSpeedCeiling()) {
-            accumulator.capAtShareOfBase(EnemyStat.MOVE_SPEED, 1f - slowNow(effect));
         }
     }
 
@@ -471,7 +442,7 @@ public final class ActiveEffects {
             return;
         }
         Effect effect = this.active.get(kind);
-        contribute(kind, effect, accumulator);
+        EffectContribution.add(kind, effect, accumulator);
         this.strongestSlow().filter(effect::equals)
                 .ifPresent(slow -> accumulator.multiply(EnemyStat.MOVE_SPEED, 1f - slowNow(slow)));
         if (kind.slowsCasts()) {

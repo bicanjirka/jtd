@@ -21,8 +21,9 @@ import java.util.stream.Stream;
 /**
  * One mob's effects and how they change: what arrives is kept out or timed as {@link EffectAdmission} rules and, if it
  * would restore the mob, passes the {@link RestoreGate}; what strips or holds them; and what answers for them (the gate,
- * the freeze meter, the last ice). Every change marks the mob's stats stale and goes to the observer it is handed, which
- * reports only while on.
+ * the freeze meter, the last ice). Every change goes to the observer it is handed, which reports only while on, and
+ * marks the mob's stats stale, but for an effect joining one of its kind that leaves what the effects add to them as it
+ * was.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class MobEffects {
@@ -143,11 +144,13 @@ final class MobEffects {
     }
 
     private void land(Effect effect, MobObserver observer) {
-        this.live.apply(effect);
+        boolean changed = this.live.apply(effect);
         if (effect.kind() == EffectKind.FREEZE) {
             this.lastIce = this.live.find(EffectKind.FREEZE).map(Effect::ice).orElse(this.lastIce);
         }
-        this.stats.invalidate();
+        if (changed) {
+            this.stats.invalidate();
+        }
         observer.effectApplied(this.live, effect.kind());
     }
 

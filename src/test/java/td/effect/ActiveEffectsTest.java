@@ -1288,4 +1288,39 @@ class ActiveEffectsTest {
 
         assertThat(effects.tallies().count(untallied)).isZero();
     }
+
+    private static Stream<List<Effect>> reapplications() {
+        DamageSink none = DamageSink.none();
+        return Stream.of(
+                List.of(Effect.chill(0.3f, 10, none), Effect.chill(0.3f, 10, none)),
+                List.of(Effect.chill(0.3f, 10, none), Effect.chill(0.5f, 10, none)),
+                List.of(Effect.vulnerable(1, 100, none), Effect.vulnerable(1, 100, none)),
+                List.of(Effect.shares(EffectKind.SINGED, 2, 40, none), Effect.shares(EffectKind.SINGED, 2, 40, none)),
+                List.of(Effect.heal(3, 40, none), Effect.heal(5, 40, none)),
+                List.of(Effect.burn(Damage.magic(1_000), none), Effect.burn(Damage.magic(1_000), none)),
+                List.of(Effect.dazed(5, none), Effect.dazed(20, none)),
+                List.of(Effect.blight(40, 0.01f, 0.1f, 0.5f, none), Effect.blight(40, 0.01f, 0.1f, 0.5f, none)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("reapplications")
+    void anApplicationThatSaysTheStatsStandLeavesEveryStatAsItWas(List<Effect> applications) {
+        ActiveEffects effects = new ActiveEffects();
+        effects.apply(applications.get(0));
+        for (int tick = 0; tick < 8; tick++) {
+            effects.tick();
+        }
+        float[] before = new float[EnemyStat.values().length];
+        for (EnemyStat stat : EnemyStat.values()) {
+            before[stat.ordinal()] = resolved(effects, stat);
+        }
+
+        boolean changed = effects.apply(applications.get(1));
+
+        if (!changed) {
+            for (EnemyStat stat : EnemyStat.values()) {
+                assertThat(resolved(effects, stat)).as(stat.name()).isEqualTo(before[stat.ordinal()]);
+            }
+        }
+    }
 }
