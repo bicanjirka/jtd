@@ -51,7 +51,7 @@ Run the narrowest one that can answer the question, and the long ones once, when
 | --- | --- | --- |
 | Looks, texts, a refactor that moves no number | nothing | nothing |
 | A price only | nothing: a price moves no power, so the stored worth still holds | `TowerBench --towers <it>`, `TowerReport` |
-| A tower or a node | `TowerBench --towers <it> --nodes <ids>`, then `TowerReport --tower <it>`: under half a minute, stored; without `--nodes` when a base stat changed: under a minute | `TowerBench --towers <it> --teams`, `TowerReport`: minutes |
+| A tower or a node | `TowerBench --towers <it> --nodes <ids>`, then `TowerReport --tower <it>`: under half a minute, stored; without `--nodes` when a base stat changed: under a minute | `TowerBench --towers <it> --teams`, `TowerReport`: four minutes |
 | Which of two builds, or what a node is worth to a team | `BuildBench --builds <tower>=<build>`, with `--each-node` for every node of it: half a minute a build | nothing more |
 | An enemy | `EnemyPowerReport --kinds <it>`: seconds | `EnemyPowerReport`; nothing after it unless the owner asks |
 | A wave or a level's pay | `WavePowerReport --levels <it>`: half a minute; then `PlayCheck --level <it> --replay`: seconds | `WavePowerReport --full`: two minutes; then `PlayCheck --level <it> --players best`: twenty minutes, more than an hour where the best player leaks and goes back for another way |
@@ -59,7 +59,7 @@ Run the narrowest one that can answer the question, and the long ones once, when
 
 - `TowerBench`, `WavePowerReport`, `PlayCheck` and `BossBench` must be told what they measure; told nothing, they stop and
   print this table. `--full` is the whole stage: in the background, once, by whoever leads the work, and the bench's only
-  when something every tower shares has changed.
+  when something every tower shares has changed (six to eight minutes).
 - Reading a figure: three builds in four repeat within 3 %, one in ten is off by more than a tenth. A single build that
   moves by less than 15 % has not been shown to move: judge a value on several builds or scenarios.
 - `PlayCheck --replay` plays the level's stored best play on the changed game. It shows a level that got harder. It

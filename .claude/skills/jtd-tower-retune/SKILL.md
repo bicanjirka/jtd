@@ -1,28 +1,26 @@
 ---
 name: jtd-tower-retune
-description: Retune one jTD tower step by step (base, tier0, tier1, tier2, tier3) against the measured balance pipeline - base stats, per-tier stat growth, prices, node and ability parameters, node reworks - in the tower nerf or after it, which keeps each tower's power ratio to the Sniper from before the nerf, prices nodes by their worth, and touches only the knobs the user names. Use at the start of every per-tower retune or rebalance task ("/jtd-tower-retune sniper base").
+description: Retune one jTD tower step by step (base, tier0 to tier4) against the measured balance pipeline - base stats, free tier bonuses, prices, node and ability parameters, node reworks - to the power budget of its tiers, with nodes priced by their worth and only the knobs the user names touched. Use at the start of every per-tower retune or rebalance task ("/jtd-tower-retune sniper base").
 ---
 
 # Retune one tower, step by step
 
-Args: `<tower> [step]`, step = `base | tier0 | tier1 | tier2 | tier3` (default: the first not yet retuned). Steps go in
+Args: `<tower> [step]`, step = `base | tier0 | tier1 | tier2 | tier3 | tier4` (default: the first not yet retuned). Steps go in
 that order. Each step ends in a stop and a report; the next starts when the user says so, in the same session or a
 fresh one.
 
-## The direction: towers are nerfed, enemies are fixed
+## The direction: towers fit a budget, enemies are fixed
 
-The towers are too strong for the waves. The fix is in the towers alone: never change an enemy, a wave, a level or
-an XP gate to make a tower fit. The curve the nerf aims for is a tower that starts much weaker and gets strong faster:
-the bare tower and the early tiers end up much weaker than before the nerf, while the late tiers and the fully
-upgraded tower stay about where they were. A tower with all its tiers is meant to be strong. The growth comes from
-nodes that do more and from **per-tier stats**, which the tower gets free as each tier I, II and III opens.
+The fix is in the towers alone: never change an enemy, a wave, a level or an XP gate to make a tower fit. The curve is a
+tower that starts weak and gets strong fast: a bare tower and the early tiers are weak, and a tower with all its tiers is
+meant to be strong. The growth comes from nodes that do more and from each tier's **free bonus**. Tier IV took over what
+Tier III used to reach, so Tier III sits about halfway.
 
-Every tower has been retuned this way. A later change to a retuned tower (a node or mechanic
-reworked) skips the steps and follows "Reworking a retuned tower" below.
-
-- **The Sniper is nerfed by hand.** The user names its numbers; the skill builds them, measures them and reports
-  each state against the baseline. It proposes Sniper numbers only when asked.
-- **Every other tower keeps its ratio to the Sniper from the baseline**, at every state (see "What is judged").
+- **The budget** (`docs/plans/shipped/tier-four.md`, "Power budget") is the target of every tower at Tier III and Tier IV
+  and of the team of six. How to read it is under "What is judged".
+- **The Sniper first.** The user names its numbers; the skill builds them, measures them and reports each state against
+  the budget. It proposes Sniper numbers only when asked. The others are tuned to its retuned rows.
+- A change to a tower already retuned skips the steps and follows "Reworking a retuned tower" below.
 
 ## Each step: ask, rework, tune
 
@@ -30,7 +28,7 @@ reworked) skips the steps and follows "Reworking a retuned tower" below.
    `StrategyBuilds` entries and its rows from one `TowerReport --tower <it>`.
 2. **Ask for changes before knobs.** The user usually reshapes the tier first (moves, renames, new or replaced nodes,
    cluster changes) and only then names knobs. Ask: what changes in this tier's design, what is fixed, which knobs
-   you may tune, which strategies the tier serves. In `tier1` to `tier3`, ask too for the tier's per-tier stats:
+   you may tune, which strategies the tier serves. In `tier1` to `tier4`, ask too for the tier's per-tier stats:
    which stats grow, which are open to tuning. Never guess a knob. When the user asks for alternatives to a
    node, give two or three, each with a one-line measured or "paper" estimate, and recommend one.
 3. **Implement the asked changes, then measure, then tune** the named knobs. A mechanic the user did not ask for is
@@ -50,7 +48,8 @@ power) are answered with a bracket of two or three bench runs, never guessed: "b
   sets no price, there is no cap, and no factor raises a later tier: a later node costs more only because it does
   more. The members of a cluster and the sides of a fork share the price of the dearest. TowerReport's
   "suggested" price is exactly that and is where a price starts; set it by hand after the parameters are settled, and
-  stay one step of 5 off it only for a stated reason. Never `TowerPriceWriter`. Copy surcharge (x1.25) and
+  stay one step of 5 off it only for a stated reason. A `COUNTER` has no suggested price: show the user what it does and
+  ask for one. Never `TowerPriceWriter`. Copy surcharge (x1.25) and
   sell refund (0.75) stay fixed.
 - **Absolute stats.** Damage, range, area, durations, stacks, armor penetration and per-tier growth are flat
   amounts (`TowerModifiers.damage(8f)`, `range(0.5f)`), never percentages of base. These stay relative: attack
@@ -58,30 +57,28 @@ power) are answered with a bracket of two or three bench runs, never guessed: "b
   factors (jam, Vulnerable). A damage or range percent left in a tree (`damagePercent`, `rangePercent`, `*Times`)
   is converted to a flat amount in that tower's retune, unless the user names the factor (Dragon's Breath). Any other move between relative and absolute gets discussed
   with the user first.
-- **Per-tier stats** are a tower's own flat bonuses, one set for each tier I, II and III, authored as the tier's
+- **Per-tier stats** are a tower's own flat bonuses, one set for each tier from I on, authored as the tier's
   bonus (`UpgradeTier.gated(xp).withBonus(...)` in the tower's `withTiers`). The tree turns each into the tier's
   **stat node** (`tier.N`, named "Tier N", drawn with its numeral): it carries any number of stats with any values,
   has no price, and unlocks by itself when the tier opens by XP, so it counts in every state at and above that
   tier and is never bought, sold, refunded or saved. It replaces the tier's existing stat nodes: in that tier's step
   the tier's plain stat nodes leave the tree and their effect moves into the tier's bonus, so the node count stays
   about the same. The user names which stats grow and by how much. In the same step, place the stat node first in
-  the tier's bottom row of `UpgradeTreePlans` (`node("tier.N", 0f)`), shifting that row right; until a tower's tier
-  is retuned its plan leaves the node out and the panel doesn't show it.
+  the tier's bottom row of `UpgradeTreePlans` (`node("tier.N", 0f)`), shifting that row right.
 - **XP gates stay as they are.** The user set them and doesn't retune them per tower. TowerReport's Rounds tables are
   information; mention a `DOMINANT` or `weak` round only as an open item. Touch a gate (`UpgradeTree.withTiers`) only
   when the user asks, then state it as "XP n = round r" from one `WavePowerReport` run.
 - **No implicit passive.** A tower whose bare self does something beyond its basic attack (on-hit effect, trait,
   aura, hidden bonus) moves it into a tier0 node in the `base` step (a mechanics change).
 - **The Sniper is the yardstick.** Later towers are tuned to its retuned rows; it is not tuned to them. A tower not
-  yet retuned is a stale rival: stronger than intended in its early states. Its rows tell you nothing about the
-  nerfed scale, so compare only to the Sniper and to towers already retuned, and say which those are. A final
+  yet retuned is a stale rival, so compare only to the Sniper and to towers already retuned, and say which those are. A final
   cross-tower pass after the last tower settles any ratio that drifted.
 - **Prices move with the going rate; reprice once, at the end.** The going rate is the mean power a credit buys of a
-  bare tower over the judged towers, so every retuned (weaker) bare tower lowers it and every node's suggested price
-  rises. A full-tower bench after a retune can halve it. Keep each tower's node prices consistent with the towers
+  bare tower over the judged towers, so every bare tower made weaker lowers it and every node's suggested price
+  rises. Keep each tower's node prices consistent with the towers
   already retuned (same worth per credit as the Sniper's current prices) and report the rate shift; do not reprice
   earlier towers as you go. The final cross-tower pass reprices every node at the final rate, once, and re-checks each
-  tower's ratio to the Sniper. Re-run `EnemyPowerReport` first when `enemy-power.tsv` is gone.
+  tower's ratio to the Sniper. Re-run `EnemyPowerReport` first when `bench-enemies.tsv` is gone.
 - Memories that hold: bare Burst (base tree) is every tower's damage floor, Sniper the single-target ceiling, Aerie
   the top single-target vs armor/plating; report any breach. No tower allows for the Beacon; its combos are tuned in the Beacon's nodes. It holds nothing
   alone, so it is judged on the `+` (beside-partners) columns only, and TowerReport prints it "not judged"
@@ -96,20 +93,37 @@ state reaches are in, free.
 3. **Each tier whole**, each cluster member, and **each named strategy** (only its nodes) at its own total.
 4. **Fully upgraded:** the strongest in one scenario is weak in another.
 
-**The baseline** is the full set of tables from before the nerf, stored in `.claude/skills/jtd-tower-retune/baseline/`
-(`tower-stages.tsv`, `tower-prices.tsv`, `towers.tsv`, `tower-scenarios.tsv`). If that folder is missing, the
-Sniper's first step builds it before any change: `TowerBench --full` and `TowerReport` on the commit
-before the nerf, copy the tables in, and commit them alone. Never re-measure it after a change.
+**How the budget is read.** Its figures are Walkers of a mixed wave, the Stages table's `power` and the Teams table's
+`holds`, on the straight lane the bench had then. The bench's lane winds now and reads every tower higher, one that
+reaches far most. The same towers measured on both lanes on 2026-12-19 turn the budget into today's figures:
+
+| | Tier III | Tier IV |
+| --- | --- | --- |
+| Sniper | 59 | 100 |
+| Burst | 36 | 85 |
+| Mortar | 46 | 57 |
+| Scorcher | 36 | 54 |
+| Aerie | 31 | 48 |
+| Obelisk | 57 | 76 |
+| Team of six | 1700 | 3680 |
+
+That keeps what each tower was meant to change by; it also shows that the Sniper's budget stands further above the others'
+than the old lane let the owner see. Ask once, before the first tower, whether these figures hold.
+
+- **Between tiers:** a tower's Tier IV over its Tier III in the budget is what its own last tier should add.
 
 Targets:
-- **Ratio to the Sniper, kept.** For each state, `value(tower) / value(Sniper)` (Stages table, weighted power per
-  credit) is what it was in the baseline, within the bench's noise. Put the power ratio beside it. A baseline ratio
-  that was a breach (`DOMINANT`, `weak`) is not copied silently: name it and ask whether to keep it.
-- **The curve:** each state's power against the baseline, as a "vs before" share. The early states are expected to
-  drop a lot and the late ones to land near 1. A late state far under 1 is a finding.
+- **The tower** holds its budget at Tier III and Tier IV within a tenth, by its best whole build. Report each state's share
+  of the budget, and the tier's value against the Sniper beside it ("vs rivals" in the Stages table).
+- **The team** holds its budget at each, for what the whole team costs in that file. A tower on its budget that puts the
+  team far off it multiplies the others too much or too little: say which of the two you would move.
+- **Earlier states** have no budget. Each tier multiplies a tower by about as much as the one before, so no tier is a cliff:
+  report the factor from tier to tier, and the stages the report calls `DOMINANT` or `weak`.
 - Strategies lead in the scenarios the user assigned to each; none is the go-to (TowerReport's "Strategies").
 - Members of one cluster are as even as possible, each ahead somewhere ("Clusters and forks").
 - Later tiers give stronger nodes (worth climbs from tier to tier); their prices follow the worth, not the tier.
+- **A node's part in the team:** `BuildBench --builds <t>=<label> --each-node` takes each node out of the build, alone and in
+  the team, and fights a real boss. A node that gives a lot to one and nothing to the other is priced by what it is for.
 - **The team, read at every step.** A tower is worth more among the others than alone, so after each step read
   TowerReport's Teams, after one `TowerBench --towers <t> --teams` at the end of the step ("vs tier below": the judged team may not more than double what a credit holds from one tier
   to the next), Team shares (what the team of every tower holds without this one) and Climbs (this tower's value at
@@ -119,8 +133,9 @@ Targets:
 ## Tools (real game, real code)
 
 ```bash
-mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport                       # only if target/balance/enemy-power.tsv is gone
+mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport                       # only if target/balance/bench-enemies.tsv is gone
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench -Dexec.args="--towers <t>"   # re-measures only this tower; --nodes <ids>: only the builds that own one of them; --teams: the pairs and the teams too
+mvn -q exec:java -Dexec.mainClass=td.balance.BuildBench -Dexec.args="--builds <t>=strategy:<name> --each-node"   # a build you name, alone, in the team and against a boss
 mvn -q exec:java -Dexec.mainClass=td.balance.TowerReport -Dexec.args="--tower <t>"           # that tower's rows of every table; stores all towers
 ```
 Run the report after every bench run; `--tower` replaces any filter script. `docs/BALANCE.md` explains every column.
@@ -136,10 +151,10 @@ far a figure may be off: `docs/BALANCE.md`, "Which run a change needs".
   rank) shows near nothing in the Nodes table's `alone` and is often `UNMEASURED`: judge it by "Clusters and forks"
   (the whole tree with that member) and by the strategy that owns it.
 - **What the bench cannot see:** its partners are bare and never crit, so a per-source share or a stack several
-  copies of the tower build together (cross-fire on a boss) is unmeasured; so are corners and overlap, mixed waves,
+  copies of the tower build together (cross-fire on a boss) is unmeasured; so are mixed waves,
   buying order and economy pace. Say so, reason it out on paper, and don't tune for it. A missing enemy behaviour that
-  a node is for (enemies that dodge, before the `elusive` scenario) is a new bench scenario: tooling, commit 1, and a
-  `MIX` weight.
+  a node is for is a new `BenchEnemy` with that one property and its scenario: tooling, commit 1, and a `MIX` weight, or a
+  weight of nothing when only some levels send it.
 - For gates only, when the user asks: `WavePowerReport --full`. Never `PlayCheck` (unfinished waves). Labyrinth is not a yardstick: there the towers are built during the wave.
 - A prototype that is cheap goes in one scratch worktree for the whole session, with `target/balance/*.tsv` copied
   in. Windows may refuse to delete it: `git worktree remove --force`, then `git worktree prune`.
@@ -147,8 +162,7 @@ far a figure may be off: `docs/BALANCE.md`, "Which run a change needs".
 ## Reworking a retuned tower
 
 1. **Measure before on unchanged code**: `TowerBench --towers <t>` and `TowerReport`, unless the stored sheet is newer than
-   the last change to the tower. `baseline/` is from before the nerf, so it does not show what this change did.
-   Keep a copy of `target/balance`.
+   the last change to the tower. Keep a copy of `target/balance`.
 2. **Work the proposal out on paper first** (stream, refill and average a second, per tier and per fork side), name
    what it cannot do, then bracket it with two or three bench runs.
 3. **Judge a fork or cluster at every tier it stands in.** A later tier's free stat can favour one side: two sides even
@@ -171,11 +185,10 @@ Each of these fails `mvn verify` or misleads a player when forgotten:
 
 ## Output
 
-- Each suggestion is one line: `Class.FIELD old -> new  | scenario deltas, power/credit before -> after, ratio to
-  Sniper before -> after`. No prose.
-- The step's states as one compact table: state, cost, key scenarios, power/credit, power vs before (baseline),
-  ratio to the Sniper now and in the baseline. For the Sniper, the last two columns are the curve against its
-  baseline and the retuned rivals.
+- Each suggestion is one line: `Class.FIELD old -> new  | scenario deltas, power/credit before -> after, share of the
+  budget before -> after`. No prose.
+- The step's states as one compact table: state, cost, key scenarios, power/credit, share of the budget,
+  ratio to the Sniper.
 - Answer a design question ("does Unravel fit this tower?") in a few lines with a recommendation, then offer the run.
 
 ## Live check, once per tower
