@@ -44,21 +44,13 @@ public final class EnemyPowerReport {
     record Options(Set<String> kinds, Set<String> ranks, Map<String, Double> fit) {
 
         static Options of(String[] args) {
+            ToolArguments given = ToolArguments.of(args, Set.of("--kinds", "--ranks", "--fit"), Set.of());
             Map<String, Double> targets = new LinkedHashMap<>();
-            for (String target : option(args, "--fit")) {
+            for (String target : given.value("--fit").map(text -> text.split(",")).orElse(new String[0])) {
                 String[] parts = target.split("=");
                 targets.put(parts[0], Double.parseDouble(parts[1]));
             }
-            return new Options(option(args, "--kinds"), option(args, "--ranks"), targets);
-        }
-
-        private static Set<String> option(String[] args, String name) {
-            for (int i = 0; i + 1 < args.length; i++) {
-                if (args[i].equals(name)) {
-                    return Set.of(args[i + 1].split(","));
-                }
-            }
-            return Set.of();
+            return new Options(given.value("--kinds").map(text -> Set.of(text.split(","))).orElse(Set.of()), given.words("--ranks"), targets);
         }
 
         /** The ranks to weigh, in rank order. */

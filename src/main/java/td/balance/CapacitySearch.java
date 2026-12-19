@@ -5,8 +5,9 @@ import java.util.function.LongFunction;
 
 /**
  * The search for the most health per enemy a defence holds: out from a guess by a fixed step until one health holds
- * and the next leaks, then the gap between them halved in ratio until it is within the tolerance. Whether a health
- * holds is a predicate, so the rule is the same whatever plays the wave.
+ * and the next leaks, then the gap between them halved in ratio until it is within the tolerance. Each seed but the
+ * first starts where the one before ended and steps out from there by little, since the seeds' edges lie close
+ * together. Whether a health holds is a predicate, so the rule is the same whatever plays the wave.
  *
  * @param seeds     how many seeds, from the first, the edge is averaged over
  * @param tolerance how close in ratio the health that holds and the one that leaks end
@@ -16,22 +17,16 @@ record CapacitySearch(int seeds, double tolerance) {
     static final long FIRST_SEED = 1L;
     private static final int SEEDS = 5;
     private static final double TOLERANCE = 0.02;
-    private static final int QUICK_SEEDS = 1;
-    private static final double QUICK_TOLERANCE = 0.1;
     private static final int SCOUT_SEEDS = 2;
     private static final double SCOUT_TOLERANCE = 0.05;
     private static final double STEP = 1.5;
+    private static final double STEP_FROM_A_SEED = 1.12;
     private static final double LEAST = 1;
     private static final double MOST = 50_000_000;
 
-    /** A full run's search. */
-    static CapacitySearch full() {
+    /** The one whose figures may be stored and set against each other. */
+    static CapacitySearch standard() {
         return new CapacitySearch(SEEDS, TOLERANCE);
-    }
-
-    /** One seed and a coarse search, for a look at the numbers that is stored nowhere. */
-    static CapacitySearch quick() {
-        return new CapacitySearch(QUICK_SEEDS, QUICK_TOLERANCE);
     }
 
     /** This search with few seeds and a wide tolerance, for ranking candidates of which only the best is measured in full. */
@@ -47,21 +42,32 @@ record CapacitySearch(int seeds, double tolerance) {
      */
     double over(LongFunction<DoublePredicate> holdsAt, double guess) {
         double sum = 0;
+        double from = guess;
+        double step = STEP;
         for (long seed = FIRST_SEED; seed < FIRST_SEED + this.seeds; seed++) {
-            sum += this.edge(holdsAt.apply(seed), guess);
+            double edge = this.edge(holdsAt.apply(seed), from, step);
+            if (edge > 0 && !Double.isInfinite(edge)) {
+                from = edge;
+                step = STEP_FROM_A_SEED;
+            }
+            sum += edge;
         }
         return sum / this.seeds;
     }
 
     /** Where {@code holds} stops holding, searched from {@code guess}. */
     double edge(DoublePredicate holds, double guess) {
+        return this.edge(holds, guess, STEP);
+    }
+
+    private double edge(DoublePredicate holds, double guess, double step) {
         double health = Math.max(LEAST, guess);
         double low;
         double high;
         if (holds.test(health)) {
             do {
                 low = health;
-                health *= STEP;
+                health *= step;
                 if (health > MOST) {
                     return Double.POSITIVE_INFINITY;
                 }
@@ -73,7 +79,7 @@ record CapacitySearch(int seeds, double tolerance) {
                 if (health <= LEAST) {
                     return 0;
                 }
-                health = Math.max(LEAST, health / STEP);
+                health = Math.max(LEAST, health / step);
             } while (!holds.test(health));
             low = health;
         }

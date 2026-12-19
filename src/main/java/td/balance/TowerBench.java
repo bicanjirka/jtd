@@ -2,8 +2,10 @@ package td.balance;
 
 import ch.qos.logback.classic.Level;
 import td.MeasuringRun;
+import td.balance.BenchBuilds.Build;
 import td.balance.BenchScenarios.Scenario;
 import td.tower.TowerFactory;
+import td.tower.upgrade.UpgradeNode;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,15 +29,15 @@ import java.util.stream.Collectors;
  * one of every tower is measured as a team, bought whole to each tier, against the same.
  *
  * <pre>
- * mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench [-Dexec.args="--towers sniper,burst --quick"]
+ * mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench -Dexec.args="--towers sniper,burst"
  * </pre>
  *
- * A full run stores {@code towers.tsv}, {@code tower-pairs.tsv}, {@code tower-teams.tsv},
- * {@code tower-scenarios.tsv} and {@code tower-bench.html} in {@code target/balance/}; with {@code --towers} it
- * replaces only those towers' rows and keeps the stored teams, whose search takes most of a run; {@code --teams}
- * measures those too.
- * {@code --scenarios} and {@code --quick} (one seed, a coarse search) print and store nothing. It reads the enemy
- * stage's {@code enemy-power.tsv}.
+ * {@code --full} measures every tower, the pairs and the teams, and stores {@code towers.tsv},
+ * {@code tower-pairs.tsv}, {@code tower-teams.tsv}, {@code tower-scenarios.tsv} and {@code tower-bench.html} in
+ * {@code target/balance/}. {@code --towers} replaces only those towers' rows and keeps the stored pairs and teams, whose
+ * search takes most of a run; {@code --teams} measures those too. {@code --nodes} measures of those towers only the
+ * builds that own one of the nodes, which are all that a change to them can move. {@code --scenarios} prints and stores
+ * nothing. It reads the enemy stage's {@code enemy-power.tsv}.
  */
 public final class TowerBench {
 
@@ -52,36 +54,37 @@ public final class TowerBench {
      * What the command line asks.
      *
      * @param towers    the towers {@code --towers} names, by type or shop name, else every tower
+     * @param nodes     the nodes {@code --nodes} names; every build is measured without it
      * @param scenarios the scenarios {@code --scenarios} names, else every one
-     * @param teams     whether the teams are measured: for every tower, or when {@code --teams} asks
-     * @param search    the quick search {@code --quick} asks for, else a full run's
-     * @param stores    whether the run stores what it measures: neither quick nor of some scenarios only
+     * @param together  whether the pairs and the teams are measured: when {@code --full} or {@code --teams} asks
+     * @param stores    whether the run stores what it measures: not when it is of some scenarios only
      */
-    record Options(List<TowerFactory.Type> towers, List<Scenario> scenarios, boolean teams, CapacitySearch search,
+    record Options(List<TowerFactory.Type> towers, Set<String> nodes, List<Scenario> scenarios, boolean together,
                    boolean stores) {
 
         static Options of(String[] args) {
-            Set<String> onlyTowers = option(args, "--towers");
-            Set<String> onlyScenarios = option(args, "--scenarios");
-            boolean quick = Arrays.asList(args).contains("--quick");
+            ToolArguments given = ToolArguments.of(args, Set.of("--towers", "--nodes", "--scenarios"), Set.of("--full", "--teams"))
+                    .scopedBy("--towers");
+            Set<String> onlyTowers = given.words("--towers");
+            Set<String> onlyScenarios = given.words("--scenarios");
             List<TowerFactory.Type> types = Arrays.stream(TowerFactory.Type.values())
                     .filter(type -> onlyTowers.isEmpty() || onlyTowers.contains(type.name().toLowerCase(Locale.ROOT))
                             || onlyTowers.contains(type.displayName().toLowerCase(Locale.ROOT)))
                     .toList();
             List<Scenario> scenarios = BenchScenarios.all().stream()
                     .filter(scenario -> onlyScenarios.isEmpty() || onlyScenarios.contains(scenario.name())).toList();
-            boolean teams = onlyTowers.isEmpty() || Arrays.asList(args).contains("--teams");
-            return new Options(types, scenarios, teams, quick ? CapacitySearch.quick() : CapacitySearch.full(),
-                    !quick && onlyScenarios.isEmpty());
+            Set<String> nodes = given.words("--nodes");
+            Set<String> known = types.stream().flatMap(type -> BenchLane.treeOf(type).nodes().stream()).map(UpgradeNode::id)
+                    .collect(Collectors.toSet());
+            if (types.isEmpty() || scenarios.isEmpty() || !known.containsAll(nodes)) {
+                throw new IllegalArgumentException("No tower, scenario or node of those towers is called that: " + String.join(" ", args));
+            }
+            return new Options(types, nodes, scenarios, given.has("--full") || given.has("--teams"), onlyScenarios.isEmpty());
         }
 
-        private static Set<String> option(String[] args, String name) {
-            for (int i = 0; i + 1 < args.length; i++) {
-                if (args[i].equals(name)) {
-                    return Set.of(args[i + 1].toLowerCase(Locale.ROOT).split(","));
-                }
-            }
-            return Set.of();
+        /** Whether a run of these measures {@code build}. */
+        boolean asks(Build build) {
+            return this.nodes.isEmpty() || build.owned().stream().anyMatch(this.nodes::contains);
         }
     }
 
@@ -94,53 +97,59 @@ public final class TowerBench {
                     + " with the enemies as they were");
         }
         WalkerWeights weights = WalkerWeights.stored();
-        CapacityMeter meter = new CapacityMeter(options.search(), options.scenarios(), weights);
+        CapacityMeter meter = new CapacityMeter(CapacitySearch.standard(), options.scenarios(), weights);
         BenchPage page = new BenchPage(options.scenarios(), weights);
         long started = System.nanoTime();
 
         List<List<String>> rows = new ArrayList<>();
         for (TowerFactory.Type type : options.towers()) {
-            List<List<String>> measured = page.rows(type, meter.measured(type));
+            List<List<String>> measured = page.rows(type, meter.measured(type, options::asks));
             ReportPage.say(String.format(Locale.ROOT, "%n== %s (%s), %d builds", type.displayName(), type, measured.size()));
             ReportPage.say(String.join(" ", BenchPage.printed(page.header())));
             measured.forEach(row -> ReportPage.say(String.join(" ", BenchPage.printed(row))));
             rows.addAll(measured);
         }
-        List<List<String>> pairs = BenchPage.pairRows(meter.paired(options.towers()));
-        ReportPage.say(String.format(Locale.ROOT, "%n== Pairs%n%s", String.join(" ", page.pairHeader())));
-        pairs.forEach(row -> ReportPage.say(String.join(" ", row)));
-        List<List<String>> keptTeams = options.teams() ? List.of() : ReportPage.rows(TEAM_SHEET, page.teamHeader());
-        boolean measuresTeams = options.teams() || options.stores() && keptTeams.isEmpty();
-        List<List<String>> teams = measuresTeams
-                ? BenchPage.teamRows(new TeamMeter(options.search(), options.scenarios(), weights).teams()) : keptTeams;
-        if (measuresTeams) {
+        List<List<String>> pairs = List.of();
+        List<List<String>> teams = List.of();
+        if (options.together()) {
+            pairs = BenchPage.pairRows(meter.paired(options.towers()));
+            ReportPage.say(String.format(Locale.ROOT, "%n== Pairs%n%s", String.join(" ", page.pairHeader())));
+            pairs.forEach(row -> ReportPage.say(String.join(" ", row)));
+            teams = BenchPage.teamRows(new TeamMeter(CapacitySearch.standard(), options.scenarios(), weights).teams());
             ReportPage.say(String.format(Locale.ROOT, "%n== Teams%n%s", String.join(" ", page.teamHeader())));
             teams.forEach(row -> ReportPage.say(String.join(" ", row)));
         } else {
-            ReportPage.say(String.format(Locale.ROOT, "%nTeams not measured: --teams measures them"));
+            ReportPage.say(String.format(Locale.ROOT, "%nPairs and teams not measured: --teams measures them"));
         }
         List<List<String>> described = page.scenarioRows(meter.described());
         ReportPage.say(String.format(Locale.ROOT, "%n== Scenarios"));
         described.forEach(row -> ReportPage.say(String.join(" ", row)));
         ReportPage.say(String.format(Locale.ROOT, "%nMeasured in %d s", (System.nanoTime() - started) / 1_000_000_000L));
         if (!options.stores()) {
-            ReportPage.say("A partial or quick run stores nothing.");
+            ReportPage.say("A run of some scenarios stores nothing.");
             return;
         }
         Set<String> replaced = options.towers().stream().map(Enum::name).collect(Collectors.toSet());
-        ReportPage.Table towers = page.towers(merged(SHEET, page.header(), rows, row -> replaced.contains(row.getFirst())));
-        ReportPage.Table pairTable = page.pairs(merged(PAIR_SHEET, page.pairHeader(), pairs,
-                row -> replaced.contains(row.get(0)) || replaced.contains(row.get(2))));
-        ReportPage.Table teamTable = page.teams(teams);
+        Set<List<String>> builds = rows.stream().map(TowerBench::buildOf).collect(Collectors.toSet());
+        ReportPage.Table towers = page.towers(merged(SHEET, page.header(), rows, row -> options.nodes().isEmpty()
+                ? replaced.contains(row.getFirst()) : builds.contains(buildOf(row))));
+        ReportPage.Table pairTable = page.pairs(merged(PAIR_SHEET, page.pairHeader(), pairs, row -> options.together()
+                && (replaced.contains(row.get(0)) || replaced.contains(row.get(2)))));
+        ReportPage.Table teamTable = page.teams(options.together() ? teams : ReportPage.rows(TEAM_SHEET, page.teamHeader()));
         ReportPage.Table scenarioTable = BenchPage.scenarios(described);
         ReportPage.store(SHEET, towers);
-        ReportPage.store(PAIR_SHEET, pairTable);
-        if (measuresTeams) {
+        if (options.together()) {
+            ReportPage.store(PAIR_SHEET, pairTable);
             ReportPage.store(TEAM_SHEET, teamTable);
         }
         ReportPage.store(SCENARIO_SHEET, scenarioTable);
         ReportPage.publish(PAGE, BenchPage.TITLE, BenchPage.INTRO, List.of(scenarioTable, towers, pairTable, teamTable));
         ReportPage.say("Stored in " + ReportPage.FOLDER);
+    }
+
+    /** What tells a row of the build sheet from the others: the tower and the build's label. */
+    private static List<String> buildOf(List<String> row) {
+        return List.of(row.get(0), row.get(2));
     }
 
     /** The stored rows of {@code sheet} that are not {@code replaced}, then {@code fresh}; only {@code fresh} when the sheet's columns changed. */

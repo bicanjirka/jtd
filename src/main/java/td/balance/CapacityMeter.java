@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 /**
@@ -25,8 +26,11 @@ import java.util.stream.IntStream;
 final class CapacityMeter {
 
     private static final double FIRST_GUESS = 60;
-    /** How a build's capacity is guessed to grow with what it cost, to start its search near the answer. */
-    private static final double GUESS_GROWTH = 0.7;
+    /**
+     * How a build's capacity is guessed to grow with each node it owns, to start its search near the answer. Not with
+     * what it cost: where a search starts can move its figure, and a price must move none.
+     */
+    private static final double GUESS_GROWTH = 1.12;
     private static final String SEPARATOR = ":";
 
     private final CapacitySearch search;
@@ -83,9 +87,10 @@ final class CapacityMeter {
         return this.search.over(seed -> health -> BenchLane.holds(scenario, stands, health, seed), guess);
     }
 
-    /** What each build of {@code type} holds of every scenario, the bare tower first. */
-    List<BuildCapacity> measured(TowerFactory.Type type) {
-        List<Build> builds = BenchBuilds.of(type);
+    /** What the bare tower of {@code type} and each of its builds that is {@code asked} for holds of every scenario, the bare one first. */
+    List<BuildCapacity> measured(TowerFactory.Type type, Predicate<Build> asked) {
+        List<Build> builds = BenchBuilds.of(type).stream()
+                .filter(build -> build.role().equals(BenchBuilds.BARE) || asked.test(build)).toList();
         Build bare = builds.getFirst();
         List<Double> bareHealth = this.thresholds(this.scenarios.stream()
                 .map(scenario -> new Job(scenario, stands(type, bare, scenario), FIRST_GUESS)).toList());
@@ -94,7 +99,7 @@ final class CapacityMeter {
         distinct.remove(bare.key());
         List<Job> jobs = new ArrayList<>();
         for (Build build : distinct.values()) {
-            double growth = Math.pow((double) build.cost() / bare.cost(), GUESS_GROWTH);
+            double growth = Math.pow(GUESS_GROWTH, build.owned().size());
             for (int i = 0; i < this.scenarios.size(); i++) {
                 double guess = bareHealth.get(i) > 0 && !Double.isInfinite(bareHealth.get(i))
                         ? bareHealth.get(i) * growth : FIRST_GUESS;

@@ -1,5 +1,6 @@
 package td.balance;
 
+import td.level.LevelDefinition;
 import td.save.GameSave;
 
 import java.util.ArrayList;
@@ -39,6 +40,11 @@ final class ChainedPlay {
             }
             chain = played;
         }
+        return joined(survey.level(), contestant.name(), seed, chain);
+    }
+
+    /** {@code chain}, the rounds {@code player} played of {@code level} one after another, as one play. */
+    static PlayRecord joined(LevelDefinition level, String player, long seed, List<LevelPlay.Segment> chain) {
         List<PlayRecord.Round> rounds = new ArrayList<>();
         List<PlayRecord.EnemyEnd> ends = new ArrayList<>();
         List<PlayRecord.TimedAction> actions = new ArrayList<>();
@@ -49,8 +55,8 @@ final class ChainedPlay {
         }
         PlayRecord last = chain.getLast().record();
         int leaks = rounds.stream().mapToInt(round -> round.pressure().leaked()).sum();
-        return new PlayRecord(new PlayRecord.Play(survey.level().name(), seed, contestant.name()),
-                new PlayRecord.Result(survey.level().startingLives(), leaks, rounds.size(), count), rounds,
+        return new PlayRecord(new PlayRecord.Play(level.name(), seed, player),
+                new PlayRecord.Result(level.startingLives(), leaks, rounds.size(), level.rounds().size()), rounds,
                 new PlayRecord.Log(ends, actions, last.towers()));
     }
 

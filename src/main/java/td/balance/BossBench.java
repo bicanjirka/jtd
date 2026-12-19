@@ -67,7 +67,7 @@ public final class BossBench {
         MeasuringRun.begin(BossBench.class, Level.ERROR, ReportPage::say);
         EnemyCatalog catalog = EnemyCatalog.builtIn();
         ToolArguments given = ToolArguments.of(args, Set.of("--boss", "--trials", "--credits", "--judged-from"),
-                Set.of("--ceiling", "--boundary"));
+                Set.of("--ceiling", "--boundary", ToolArguments.FULL)).scopedBy("--boss");
         List<String> asked = given.value("--boss").map(ids -> Arrays.asList(ids.split(",")))
                 .orElseGet(() -> catalog.ids().stream().filter(id -> isTypeBoss(catalog.ranked(id))).toList());
         int trials = given.value("--trials").map(Integer::parseInt).orElse(TRIALS);

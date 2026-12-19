@@ -213,9 +213,8 @@ the code as built, not a decision; a rule of play among them goes to the owner b
 
 This feature leaves the game unbalanced on purpose. The next iteration needs, in this order:
 
-1. **The full `EnemyPowerReport` run fixed.** It fails with "keeperOfHours is to stand at Point[x=7, y=5], which is
-   not on it": the bench lane (`PowerBench`, 14 by 3) strips the stand rule only from custom enemies, and
-   `KeeperEnemy` stands outside it; thrown in `LevelBuilder.checkStands`.
+1. **The full `EnemyPowerReport` run fixed.** Done: the test lane weighs a boss that stands without its stand, and the
+   full run goes through.
 2. **A bench for named builds, alone and in a named team, in the repo.** The design sessions used scratch tools
    (`Vary`, `Ablate`) kept in the owner's archive of 2026-12-17; nothing like them is in the repo. It needs a
    scenario with hidden enemies for the Beacon and one with a real boss.

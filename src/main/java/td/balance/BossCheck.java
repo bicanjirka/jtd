@@ -7,7 +7,6 @@ import td.enemy.EnemyCatalog;
 import td.enemy.Rank;
 import td.level.LevelDefinition;
 import td.path.ArcLengthPath;
-import td.save.GameSave;
 import td.util.RandomSource;
 import td.world.GameHost;
 import td.world.PathRuntime;
@@ -138,42 +137,18 @@ public final class BossCheck {
      */
     private static Optional<BossTrial.Start> start(BossTrial.Place place) {
         LevelDefinition level = place.level();
-        String sheet = PlayCheck.scriptSheet(level);
-        List<List<String>> stored = ReportPage.stored(sheet);
-        if (stored.isEmpty()) {
-            return place.round() > 1 ? Optional.empty()
-                    : Optional.of(new BossTrial.Start(Optional.empty(), level.startingLives(), List.of()));
+        Optional<StoredPlay> stored = StoredPlay.of(level);
+        if (place.round() == 1) {
+            return Optional.of(new BossTrial.Start(Optional.empty(), level.startingLives(),
+                    stored.map(play -> play.in(1)).orElse(List.of())));
         }
-        if (!stored.getFirst().equals(PlayPage.SCRIPT_HEADER)) {
-            ReportPage.say(sheet + ".tsv is from before it kept the seed of its play");
-            return Optional.empty();
-        }
-        List<List<String>> rows = stored.stream().filter(row -> row.getFirst().equals(Contestant.BEST)).toList();
-        int actionFrom = PlayPage.SCRIPT_HEADER.indexOf("round");
-        List<PlayRecord.TimedAction> script = rows.stream()
-                .map(row -> PlayRecord.TimedAction.parse(String.join(" ", row.subList(actionFrom, row.size())))).toList();
-        // A play that bought nothing has no row to say its seed, and any seed replays its purchases.
-        long seed = rows.stream().mapToLong(row -> Long.parseLong(row.get(PlayPage.SCRIPT_HEADER.indexOf("seed"))))
-                .findFirst().orElse(1);
-        BoardSurvey survey = BoardSurvey.of(level);
-        Optional<GameSave> game = Optional.empty();
-        int leaks = 0;
-        for (int round = 1; round < place.round(); round++) {
-            int now = round;
-            LevelPlay.Segment played = LevelPlay.playRound(survey, ScriptedPlayer.spec(Contestant.BEST, in(script, now)), seed,
-                    LevelPlay.Pacing.standard(), game, now);
-            if (!played.isFinished()) {
-                return Optional.empty();
-            }
-            leaks += played.record().result().leaks();
-            game = played.after();
-        }
-        return leaks < level.startingLives()
-                ? Optional.of(new BossTrial.Start(game, level.startingLives() - leaks, in(script, place.round())))
-                : Optional.empty();
-    }
-
-    private static List<PlayRecord.TimedAction> in(List<PlayRecord.TimedAction> script, int round) {
-        return script.stream().filter(action -> action.round() == round).toList();
+        return stored.flatMap(play -> {
+            List<LevelPlay.Segment> before = play.replayedThrough(place.round() - 1);
+            int leaks = before.stream().mapToInt(round -> round.record().result().leaks()).sum();
+            boolean reached = before.size() == place.round() - 1 && before.stream().allMatch(LevelPlay.Segment::isFinished)
+                    && leaks < level.startingLives();
+            return reached ? Optional.of(new BossTrial.Start(before.getLast().after(), level.startingLives() - leaks,
+                    play.in(place.round()))) : Optional.empty();
+        });
     }
 }

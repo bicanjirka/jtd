@@ -7,24 +7,22 @@ description: Run jTD's measured balance pipeline - EnemyPowerReport (every enemy
 the targets a verdict checks. Read it before judging a number. For a per-tower retune, the `jtd-tower-retune` skill leads.
 
 ```bash
-mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport   # --kinds golem,yeti --ranks grunt,elite --fit golem=1.7; seconds
-mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench         # --towers sniper,burst --scenarios stream,group --quick; one tower 30 s, 10 s with --quick, too rough to tune by; every tower or --teams takes minutes
-mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerReport        # --tower sniper prints one tower's rows; seconds
+mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport   # --kinds golem,yeti --ranks grunt,elite --fit golem=1.7
+mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench -Dexec.args="--towers sniper"   # --nodes sniper.x,sniper.y --teams --scenarios stream,group; or --full
+mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerReport        # --tower sniper prints one tower's rows
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerPriceWriter   # writes the report's prices into the towers' sources
-mvn -q compile exec:java -Dexec.mainClass=td.balance.WavePowerReport    # --levels rift,hive; two minutes
-mvn -q compile exec:java -Dexec.mainClass=td.balance.PlayCheck          # --level rift --seed 7 --players best,mortar --ahead 1 --verbose; twenty minutes and more
-mvn -q compile exec:java -Dexec.mainClass=td.balance.BossCheck          # --boss yeti --level rift --round 8 --lane 2; one placement's power limit, from the level's stored play-script-<level>.tsv; minutes
-mvn -q compile exec:java -Dexec.mainClass=td.balance.BossBench          # --boss yeti,golem --credits 1000 --ceiling --trials 800 --boundary --judged-from 201; a guess of every type boss's health at 100 against a general panel, and with --boundary the least purse that beats it; minutes a boss, far longer with --ceiling or --boundary
-mvn -q compile exec:java -Dexec.mainClass=td.balance.BossMechanicWeigher -Dexec.args="--boss knight"   # a boss's limit whole and without each part, against a general panel and the defence a BossBench --ceiling run stored for it (- without one); minutes a boss
+mvn -q compile exec:java -Dexec.mainClass=td.balance.WavePowerReport -Dexec.args="--levels rift"   # or --full
+mvn -q compile exec:java -Dexec.mainClass=td.balance.PlayCheck -Dexec.args="--level rift --replay"   # or --players best, or --full; --seed 7 --ahead 1 --verbose
+mvn -q compile exec:java -Dexec.mainClass=td.balance.BossCheck -Dexec.args="--boss yeti --level rift"   # --round 8 --lane 2; one placement's power limit, from the level's stored play-script-<level>.tsv
+mvn -q compile exec:java -Dexec.mainClass=td.balance.BossBench -Dexec.args="--boss yeti"   # or --full; --credits 1000 --ceiling --trials 800 --boundary --judged-from 201; a guess of a type boss's health at 100 against a general panel, and with --boundary the least purse that beats it
+mvn -q compile exec:java -Dexec.mainClass=td.balance.BossMechanicWeigher -Dexec.args="--boss knight"   # a boss's limit whole and without each part, against a general panel and the defence a BossBench --ceiling run stored for it (- without one)
 ```
 
-- Run only what `docs/BALANCE.md` "Which run a change needs" names for the change: narrow runs while trying values, the
-  long one once when they are settled, a full `PlayCheck` only when the user asks.
-- Before a long run check the hardware (`docs/TOOLING.md`, "Performance harness"): on a PC with fast and slow cores a
-  background run may sit on the slow ones.
+- Run only what `docs/BALANCE.md` "Which run a change needs" names for the change: the table says which run, how long it
+  takes, and which ones wait until the owner asks. The same section says how far a figure may be off.
 - In a whole rebalance the stages run in order: each reads what the one before stored in `target/balance/`.
-- A run narrowed by `--kinds`, `--levels` or `--players` stores nothing for the next stage; a full run does. Only
-  a level's script is stored whenever the best player plays (`--players best`), which is all `BossCheck` needs.
+- A run narrowed by `--kinds`, `--levels`, `--scenarios` or `--players` stores nothing for the next stage; one by
+  `--towers` or `--nodes` replaces the rows it measured. A level's script is stored whenever the best player plays (`--players best`), which is all `BossCheck` needs.
 - Each stage writes a tab-separated sheet for the next and an HTML page for a person (`target/balance/*.html`).
 
 ## The balance book

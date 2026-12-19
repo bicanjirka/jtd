@@ -9,8 +9,6 @@ import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -24,11 +22,11 @@ import java.util.stream.IntStream;
  * {@link DefencePricer} and judged by {@link RoundJudge}. Run it after the tower bench:
  *
  * <pre>
- * mvn -q compile exec:java -Dexec.mainClass=td.balance.WavePowerReport [-Dexec.args="--levels rift,hive"]
+ * mvn -q compile exec:java -Dexec.mainClass=td.balance.WavePowerReport -Dexec.args="--levels rift,hive"
  * </pre>
  *
- * It prints one table per level, stores every row in {@code target/balance/wave-power.tsv} and publishes
- * {@code target/balance/waves.html}.
+ * It prints one table per level; {@code --full} weighs every level, stores every row in
+ * {@code target/balance/wave-power.tsv} and publishes {@code target/balance/waves.html}.
  */
 public final class WavePowerReport {
 
@@ -46,13 +44,8 @@ public final class WavePowerReport {
     record Options(Set<String> levels) {
 
         static Options of(String[] args) {
-            Set<String> only = new LinkedHashSet<>();
-            for (int i = 0; i < args.length - 1; i++) {
-                if (args[i].equals("--levels")) {
-                    only.addAll(Arrays.asList(args[i + 1].toLowerCase(Locale.ROOT).split(",")));
-                }
-            }
-            return new Options(only);
+            return new Options(ToolArguments.of(args, Set.of("--levels"), Set.of(ToolArguments.FULL)).scopedBy("--levels")
+                    .words("--levels"));
         }
 
         /** Whether {@code level} is one asked for. */

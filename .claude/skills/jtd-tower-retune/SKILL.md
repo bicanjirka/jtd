@@ -98,7 +98,7 @@ state reaches are in, free.
 
 **The baseline** is the full set of tables from before the nerf, stored in `.claude/skills/jtd-tower-retune/baseline/`
 (`tower-stages.tsv`, `tower-prices.tsv`, `towers.tsv`, `tower-scenarios.tsv`). If that folder is missing, the
-Sniper's first step builds it before any change: a full `TowerBench` (every tower) and `TowerReport` on the commit
+Sniper's first step builds it before any change: `TowerBench --full` and `TowerReport` on the commit
 before the nerf, copy the tables in, and commit them alone. Never re-measure it after a change.
 
 Targets:
@@ -120,13 +120,14 @@ Targets:
 
 ```bash
 mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport                       # only if target/balance/enemy-power.tsv is gone
-mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench -Dexec.args="--towers <t>"   # re-measures only this tower: 30 s; --scenarios <some> prints only, faster; --teams also measures the teams: minutes
+mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench -Dexec.args="--towers <t>"   # re-measures only this tower; --nodes <ids>: only the builds that own one of them; --teams: the pairs and the teams too
 mvn -q exec:java -Dexec.mainClass=td.balance.TowerReport -Dexec.args="--tower <t>"           # that tower's rows of every table; stores all towers
 ```
 Run the report after every bench run; `--tower` replaces any filter script. `docs/BALANCE.md` explains every column.
 Weighted power per credit is the Stages table's `value` and `vs rivals`; a stage is a tier bought whole by the build
 that pays best. Change one knob per bench run, so each delta has one cause:
-`--scenarios` with those the knob acts in while bracketing (`--quick` is too rough: one figure in ten is off by a fifth to a half), the stored run for the value kept.
+`--nodes` with the nodes you change while bracketing, the whole tower for the value kept. How long each run takes and how
+far a figure may be off: `docs/BALANCE.md`, "Which run a change needs".
 
 - **Strategies** are one entry each in `StrategyBuilds` (tower, name, the node ids it owns). The user may give them as
   node lists or screenshots of the Upgrades panel; write them down, and ask only for what the picture leaves open.
@@ -139,23 +140,22 @@ that pays best. Change one knob per bench run, so each delta has one cause:
   buying order and economy pace. Say so, reason it out on paper, and don't tune for it. A missing enemy behaviour that
   a node is for (enemies that dodge, before the `elusive` scenario) is a new bench scenario: tooling, commit 1, and a
   `MIX` weight.
-- For gates only, when the user asks: a full `WavePowerReport` run (two minutes). Never `PlayCheck` (twenty minutes,
-  unfinished waves). Labyrinth is not a yardstick: there the towers are built during the wave.
+- For gates only, when the user asks: `WavePowerReport --full`. Never `PlayCheck` (unfinished waves). Labyrinth is not a yardstick: there the towers are built during the wave.
 - A prototype that is cheap goes in one scratch worktree for the whole session, with `target/balance/*.tsv` copied
   in. Windows may refuse to delete it: `git worktree remove --force`, then `git worktree prune`.
 
 ## Reworking a retuned tower
 
-1. **Measure before on the commit before the change**, in a scratch worktree: `EnemyPowerReport`, one full `TowerBench`
-   and `TowerReport`. The stored sheets may be weeks old and `baseline/` is from before the nerf, so neither shows what
-   this change did. Keep a copy of `target/balance`; copy the final sheets back to the main checkout.
+1. **Measure before on unchanged code**: `TowerBench --towers <t>` and `TowerReport`, unless the stored sheet is newer than
+   the last change to the tower. `baseline/` is from before the nerf, so it does not show what this change did.
+   Keep a copy of `target/balance`.
 2. **Work the proposal out on paper first** (stream, refill and average a second, per tier and per fork side), name
    what it cannot do, then bracket it with two or three bench runs.
 3. **Judge a fork or cluster at every tier it stands in.** A later tier's free stat can favour one side: two sides even
    at Tier II drifted apart at Tier III because a free refill meant nothing to the side that never waits for one.
 4. **Find the cause of a team flag by switching one mechanic off a run.** Read Team shares against the other towers'
    shares, not against the threshold alone: towers multiply, so most of the team's towers sit near it.
-5. Settle parameters, then prices, then one `TowerBench --towers <t> --teams` and one `WavePowerReport`. Land it on main with `git merge --ff-only`.
+5. Settle parameters, then prices, then one `TowerBench --towers <t> --teams` and one `WavePowerReport --full`. Land it on main with `git merge --ff-only`.
 
 ## A new, renamed or moved node
 
@@ -250,7 +250,7 @@ the tower's `StrategyBuilds` names and `docs/CONTENT.md`; then
   (Thermal Shock, +100% for worth 1.7) needs a scenario, not a bigger number.
 - **A temporary scenario changes the stored tables.** Adding a scenario column to `towers.tsv` makes every other
   tower's row stale and `TowerReport`'s rivals vanish (every ratio reads 1.00 DOMINANT). Revert the scenario, then run
-  the full `TowerBench` (no `--towers`, about 4 minutes) before trusting a report again. Use team stands with owned node
+  `TowerBench --full` before trusting a report again. Use team stands with owned node
   ids (`Stand(type, cell, List.of("aerie.deep_freeze"))`) to put Chill or Freeze beside the subject.
 - **The bench cannot see a cone past 120 degrees, a tail after leaving range, mixed waves, or a node that only pays
   beside a partner (its alone column reads 0).** Say so, price a combo node by its best scenario, and judge width by a
