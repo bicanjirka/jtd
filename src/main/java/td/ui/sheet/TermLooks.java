@@ -133,7 +133,8 @@ public final class TermLooks {
             case LIGHT, SPOTLIGHT, DAYLIGHT, PRISM, WATCHMAN -> new TermLook(Palette.TERM_BEACON, Palette.TERM_FRAME_MECHANIC);
             case NEST -> new TermLook(Palette.TOWER_AERIE_BODY, Palette.TERM_FRAME_TOWER_BUFF);
             case JAMMED -> new TermLook(MarkerLook.DISRUPTION, Palette.TERM_FRAME_TOWER_DEBUFF);
-            case FLAME, OIL, CORE, DAEMONS_BLOOD, DRAGONS_BREATH, YETIS_BREATH, TORMENT, TERROR, COLD_SNAP ->
+            case FLAME, OIL, CORE, DAEMONS_BLOOD, DRAGONS_BREATH, YETIS_BREATH, TORMENT, TERROR, COLD_SNAP, STRAIN,
+                 UNCHAINED ->
                     new TermLook(Palette.TOWER_STREAM_MIDDLE, Palette.TERM_FRAME_MECHANIC);
             case SUNDIAL, FRAILTY, SHADOW -> new TermLook(Palette.TOWER_OBELISK_BODY, Palette.TERM_FRAME_MECHANIC);
             case KINSHIP, MENTOR, BREAKTHROUGH -> new TermLook(Palette.TERM_BEACON, Palette.TERM_FRAME_MECHANIC);

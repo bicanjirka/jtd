@@ -4,6 +4,7 @@ import td.damage.Damage;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
+import td.effect.FuelHeir;
 import td.term.Term;
 import td.term.TermNumbers;
 import td.term.TermText;
@@ -12,7 +13,6 @@ import td.util.TickRate;
 
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 
 /**
@@ -20,12 +20,12 @@ import java.util.function.Function;
  * A fuel that feeds a pool pours into it every tick; one that feeds none gives a cold pulse instead.
  */
 public enum ScorcherFuel {
-    OIL(TowerTerm.OIL, Optional.of(Pool.of(EffectKind.BURN, Effect::burn, false)), PreyHold.none()),
-    DAEMONS_BLOOD(TowerTerm.DAEMONS_BLOOD, Optional.of(Pool.of(EffectKind.SOULFIRE, Effect::soulfire, true)),
-            PreyHold.none()),
-    DRAGONS_BREATH(TowerTerm.DRAGONS_BREATH, Optional.of(Pool.of(EffectKind.BURN, Effect::burn, false)),
-            PreyHold.stretching()),
-    YETIS_BREATH(TowerTerm.YETIS_BREATH, Optional.empty(), PreyHold.none());
+    OIL(TowerTerm.OIL, Optional.of(Pool.of(EffectKind.BURN, false)), PreyHold.none(), Optional.empty()),
+    DAEMONS_BLOOD(TowerTerm.DAEMONS_BLOOD, Optional.of(Pool.of(EffectKind.SOULFIRE, true)),
+            PreyHold.none(), Optional.of(Breakout.HEAD)),
+    DRAGONS_BREATH(TowerTerm.DRAGONS_BREATH, Optional.of(Pool.of(EffectKind.BURN, false)),
+            PreyHold.stretching(), Optional.of(Breakout.DRAGON)),
+    YETIS_BREATH(TowerTerm.YETIS_BREATH, Optional.empty(), PreyHold.none(), Optional.of(Breakout.YETI));
 
     /** A cold stream gives its pulse this often, each what the stream poured since the last. */
     public static final float PULSE_SECONDS = 0.5f;
@@ -37,11 +37,13 @@ public enum ScorcherFuel {
     private final TowerTerm term;
     private final Optional<Pool> pool;
     private final PreyHold hold;
+    private final Optional<Breakout> breakout;
 
-    ScorcherFuel(TowerTerm term, Optional<Pool> pool, PreyHold hold) {
+    ScorcherFuel(TowerTerm term, Optional<Pool> pool, PreyHold hold, Optional<Breakout> breakout) {
         this.term = term;
         this.pool = pool;
         this.hold = hold;
+        this.breakout = breakout;
     }
 
     /** Its name, which the tank's bar shows. */
@@ -59,6 +61,11 @@ public enum ScorcherFuel {
         return this.hold;
     }
 
+    /** How the captive it is drained from breaks loose when Unchained; empty for a fuel no captive gives. */
+    public Optional<Breakout> breakout() {
+        return this.breakout;
+    }
+
     /** Whether its stream gives cold pulses in place of feeding a pool. */
     public boolean pulsesCold() {
         return this.pool.isEmpty();
@@ -69,9 +76,12 @@ public enum ScorcherFuel {
         return this.pool.map(Pool::shadow).orElse(false);
     }
 
-    /** {@code fuel} into its pool, as an effect on whom it lands; empty for a fuel that feeds none. */
-    Optional<Function<DamageSink, Effect>> feeding(Damage fuel) {
-        return this.pool.map(feeds -> sink -> feeds.feed().apply(fuel, sink));
+    /**
+     * {@code fuel} into its pool, passing to {@code heir} once its carrier dies, as an effect on whom it lands; empty for
+     * a fuel that feeds none.
+     */
+    Optional<Function<DamageSink, Effect>> feeding(Damage fuel, FuelHeir heir) {
+        return this.pool.map(feeds -> sink -> Effect.pool(feeds.kind(), fuel, sink, heir));
     }
 
     /** What its stream puts on an enemy. */
@@ -101,11 +111,11 @@ public enum ScorcherFuel {
         };
     }
 
-    /** A pool a fuel feeds, how it is fed and whether it deals Shadow damage. */
-    private record Pool(EffectKind kind, BiFunction<Damage, DamageSink, Effect> feed, boolean shadow) {
+    /** A pool a fuel feeds and whether it deals Shadow damage. */
+    private record Pool(EffectKind kind, boolean shadow) {
 
-        static Pool of(EffectKind kind, BiFunction<Damage, DamageSink, Effect> feed, boolean shadow) {
-            return new Pool(kind, feed, shadow);
+        static Pool of(EffectKind kind, boolean shadow) {
+            return new Pool(kind, shadow);
         }
     }
 }

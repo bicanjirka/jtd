@@ -6,11 +6,11 @@ import td.enemy.EnemyRegistry;
 import td.tower.BuffEmitter;
 import td.tower.MomentMemory;
 import td.tower.PrismMark;
+import td.tower.ShatterMark;
 import td.tower.ShotArming;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
 import td.tower.TowerFactory;
-import td.tower.TowerHits;
 import td.tower.TowerKind;
 import td.tower.TowerParts;
 import td.tower.TowerSheetContent;
@@ -42,7 +42,8 @@ import java.util.OptionalInt;
  * stream while it lives and stays in range, pouring on as it turns to the next. It never deals a hit: its burns credit it as periodic damage, and nothing it pours crits.
  * <p>
  * What each owned node does lives in its data or in a {@link ScorcherMechanic}: the tower reads one spec from them every
- * tick.
+ * tick. What its fire leaves once it is over (a pool that passes on, a burning line, ice that bursts) and the captives
+ * Unchained breaks loose go on while it is frozen.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class ScorcherTower implements TowerKind {
@@ -61,11 +62,12 @@ public final class ScorcherTower implements TowerKind {
     public static final TowerBaseStats BASE = new TowerBaseStats(FLAME_POINTS, RANGE, 0)
             .with(TowerStat.CONE_WIDTH, (float) Math.toRadians(CONE_DEGREES))
             .with(TowerStat.TANK, TANK).with(TowerStat.FLOW, FLOW_PER_SECOND)
-            .with(TowerStat.REFILL, REFILL_PER_SECOND);
+            .with(TowerStat.REFILL, REFILL_PER_SECOND).with(TowerStat.SHATTER_DAMAGE, 0f);
 
     private final TowerSite site;
     private final TowerStatPublisher published;
     private final ShotArming arming;
+    private final LingeringFire lingering;
     private final FlameTouch touch;
     private final EnemyRegistry enemies;
     private final TurretAim turretAim;
@@ -75,28 +77,34 @@ public final class ScorcherTower implements TowerKind {
     /** The most its tank can hold with every upgrade. */
     private final float mostTank;
     private ScorcherFight fight = ScorcherFight.ready();
+    /** What its nodes make it this turn, read once as the turn starts. */
+    private ScorcherSpec turn;
+    /** Whether it owns a captive that breaks loose, read with {@link #turn}. */
+    private boolean unchained;
     // What the last stream was, kept past a wave's end: the look reads it until the next stream.
     private TowerStats streamStats;
     private OptionalInt streamEndedAt = OptionalInt.empty();
 
-    ScorcherTower(TowerSite site, TowerStatPublisher published, ShotArming arming, TowerHits hits, EnemyRegistry enemies,
-                  float mostTank, OwnedMechanics<ScorcherMechanic> mechanics) {
+    ScorcherTower(TowerSite site, TowerStatPublisher published, ShotArming arming, LingeringFire lingering,
+                  EnemyRegistry enemies, float mostTank, OwnedMechanics<ScorcherMechanic> mechanics) {
         this.mechanics = mechanics;
         this.site = site;
         this.published = published;
         this.arming = arming;
-        this.touch = new FlameTouch(hits, published);
+        this.lingering = lingering;
+        this.touch = lingering.touch();
         this.enemies = enemies;
         this.turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, site.restHeading());
         this.nearest = PreferringSelector.priority(new NearestSelector(site.centerX(), site.centerY()));
         this.streamStats = published.stats();
         this.mostTank = mostTank;
+        this.turn = this.spec(mechanics.all());
     }
 
-    /** Its behaviour from {@code parts}, holding {@code mechanics}: it pours into {@code enemies}. */
+    /** Its behaviour from {@code parts}, holding {@code mechanics}: it pours into {@code enemies}, its fire lingering. */
     public static ScorcherTower of(TowerParts parts, OwnedMechanics<ScorcherMechanic> mechanics,
-                                   EnemyRegistry enemies) {
-        return new ScorcherTower(parts.site(), parts.published(), parts.arming(), parts.hits(), enemies,
+                                   EnemyRegistry enemies, LingeringFire lingering) {
+        return new ScorcherTower(parts.site(), parts.published(), parts.arming(), lingering, enemies,
                 TANK + parts.mostUpgrades(TowerStat.TANK), mechanics);
     }
 
@@ -159,29 +167,38 @@ public final class ScorcherTower implements TowerKind {
         return spec;
     }
 
+    /** Its stream lands as it pours; what its fire left and its loose captives go on, frozen or not. */
     @Override
     public void settle(int gameTime) {
-        // Its stream lands as it pours.
+        List<ScorcherMechanic> owned = this.mechanics.all();
+        this.turn = this.spec(owned);
+        boolean breaksLoose = false;
+        for (ScorcherMechanic mechanic : owned) {
+            mechanic.serve(this.turn.fuel());
+            breaksLoose |= mechanic.breaksLoose();
+        }
+        this.unchained = breaksLoose;
+        this.lingering.settle(this.turn, gameTime);
     }
 
     @Override
     public void standFrozen(int gameTime) {
         this.fight.caught.clear();
         if (this.fight.streaming) {
-            this.endStream(gameTime);
+            this.endStream(gameTime, this.turn);
         }
     }
 
     @Override
     public void act(int gameTime) {
-        ScorcherSpec spec = this.spec(this.mechanics.all());
+        ScorcherSpec spec = this.turn;
         List<EnemyMob> inRange = spec.reach().matching(this.enemies);
         this.fight.caught.clear();
         boolean holding = this.fight.streaming
                 && this.fight.stretch.follow(spec.fuel().hold(), this.fight.target, spec.reach(), inRange,
                         this.enemies);
         if (this.fight.streaming && inRange.isEmpty() && !holding) {
-            this.endStream(gameTime);
+            this.endStream(gameTime, spec);
         }
         if (this.fight.streaming && !holding && this.fight.target.filter(inRange::contains).isEmpty()) {
             this.fight.target = this.nearest.selectFrom(inRange);
@@ -198,21 +215,36 @@ public final class ScorcherTower implements TowerKind {
         float capacity = stats.value(TowerStat.TANK);
         if (this.fight.streaming) {
             double wanted = this.streamStats.value(TowerStat.FLOW) / TickRate.TICKS_PER_SECOND;
-            this.pour(spec, this.fight.tank.draw(wanted, capacity));
+            float share = this.fight.tank.draw(wanted, capacity);
+            this.pour(spec, share);
+            if (this.unchained) {
+                this.burned((float) (share * wanted));
+            }
             this.fight.streamTicks++;
-            if (spec.fuel().pulsesCold()
-                    && (this.fight.streamTicks % ScorcherFuel.PULSE_TICKS == 0 || this.fight.tank.isEmpty())) {
+            if (spec.fuel().pulsesCold() && FlameTouch.pulsesOn(this.fight.streamTicks, this.fight.tank.isEmpty())) {
                 this.pulse(spec);
             }
             if (this.fight.tank.isEmpty()) {
-                this.endStream(gameTime);
+                this.endStream(gameTime, spec);
             }
         } else {
             this.fight.tank.refill(this.refillPerSecond(stats) / TickRate.TICKS_PER_SECOND, capacity);
         }
+        if (this.unchained) {
+            this.lingering.castReady(this.mechanics.all(), spec, stats, gameTime);
+        }
     }
 
-    private void endStream(int gameTime) {
+    /** The stream drew {@code fuel} from the tank: what each ability it owns earns by it. */
+    private void burned(float fuel) {
+        for (ScorcherMechanic mechanic : this.mechanics.all()) {
+            mechanic.burned(fuel);
+        }
+    }
+
+    /** Its stream ends: with a burning line, the line it lay on, out to its reach now, burns on. */
+    private void endStream(int gameTime, ScorcherSpec spec) {
+        this.lingering.breathEnded(spec, this.turretAim.currentRadians(), this.streamReach());
         this.fight.streaming = false;
         this.fight.target = Optional.empty();
         this.fight.stretch.snapBack();
@@ -235,7 +267,7 @@ public final class ScorcherTower implements TowerKind {
             this.inCone(heading, halfWidth, reach).forEach(enemy -> this.touch.singe(enemy, spec));
             return;
         }
-        boolean checksHeat = this.fight.streamTicks % Math.round(TickRate.TICKS_PER_SECOND) == 0;
+        boolean checksHeat = FlameTouch.checksHeatOn(this.fight.streamTicks);
         for (EnemyMob enemy : this.inCone(heading, halfWidth, reach)) {
             double off = this.offAxis(enemy, heading);
             boolean inCore = spec.core().moreAt(off, halfWidth) > 0f;
@@ -251,7 +283,8 @@ public final class ScorcherTower implements TowerKind {
         float fuel = this.fight.pulseFuel;
         this.fight.pulseFuel = 0f;
         for (EnemyMob enemy : this.inCone(heading, halfWidth, this.streamReach())) {
-            this.touch.pulse(enemy, fuel * spec.flameAt(this.offAxis(enemy, heading), halfWidth), spec);
+            this.touch.pulse(enemy, fuel * spec.flameAt(this.offAxis(enemy, heading), halfWidth), spec,
+                    this.streamStats);
         }
     }
 
@@ -279,6 +312,7 @@ public final class ScorcherTower implements TowerKind {
     @Override
     public void endFight() {
         this.fight = ScorcherFight.ready();
+        this.lingering.endFight();
     }
 
     @Override
@@ -347,6 +381,16 @@ public final class ScorcherTower implements TowerKind {
     public boolean seesAnEnemy() {
         return InRangeTargetQuery.visible(this.site.centerX(), this.site.centerY(), this.published.stats().rangeReal())
                 .anyIn(this.enemies);
+    }
+
+    /** The ice its frost made that burst lately, for the shards the board draws. */
+    public List<ShatterMark> shatterMarks() {
+        return this.lingering.shatterMarks();
+    }
+
+    /** Every captive it has broken loose that is loose now. */
+    public List<LooseMark> looseCaptives() {
+        return this.lingering.looseCaptives();
     }
 
     /** What its stream looks like now, as its nodes shape it. */

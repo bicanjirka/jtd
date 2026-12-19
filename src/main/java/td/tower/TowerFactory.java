@@ -10,6 +10,7 @@ import td.tower.mortar.MortarTower;
 import td.tower.mortar.MortarUpgrades;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.obelisk.ObeliskUpgrades;
+import td.tower.scorcher.LingeringFire;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.ScorcherUpgrades;
 import td.tower.sniper.SniperTower;
@@ -80,7 +81,7 @@ public class TowerFactory {
     public static ComposedTower<ScorcherTower> scorcher(GameWorld c, int x, int y, int paid) {
         return new ComposedTower<>(new TowerBlueprint<>(Type.SCORCHER, ScorcherUpgrades.TREE, ScorcherTower.BASE,
                 parts -> ScorcherTower.of(parts, new OwnedMechanics<>(ScorcherUpgrades.MECHANICS),
-                        c.enemies())), c, x, y, paid);
+                        c.enemies(), new LingeringFire(parts, c.enemies(), c.zones(), c::getBoard))), c, x, y, paid);
     }
 
     /** The buildable towers, each with its placement key and name; its price is its tower class's. */

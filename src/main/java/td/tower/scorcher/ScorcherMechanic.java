@@ -13,4 +13,17 @@ public interface ScorcherMechanic extends Mechanic {
         return spec;
     }
 
+    /** The tower's tank holds {@code fuel} this turn: an ability its captive casts costs what that captive's does. */
+    default void serve(ScorcherFuel fuel) {
+    }
+
+    /** The stream drew {@code fuel} from the tank: what its ability earns by it. */
+    default void burned(float fuel) {
+    }
+
+    /** Whether its ability, once its cost is in, breaks the captive loose. */
+    default boolean breaksLoose() {
+        return false;
+    }
+
 }

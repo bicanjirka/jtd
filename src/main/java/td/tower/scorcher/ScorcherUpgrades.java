@@ -5,6 +5,7 @@ import td.tower.TowerModifiers;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.RangeNodes;
 import td.tower.upgrade.UpgradeCluster;
+import td.tower.upgrade.UpgradeCondition;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
@@ -55,6 +56,20 @@ public final class ScorcherUpgrades {
     private static final UpgradeNode COLD_SNAP = UpgradeNode.of("scorcher.cold_snap", "Cold Snap", 15)
             .after(YETIS_BREATH)
             .inTier(3);
+    private static final UpgradeNode POSSESSION = UpgradeNode.of("scorcher.possession", "Possession", 15)
+            .after(TORMENT)
+            .inTier(4);
+    private static final UpgradeNode SCORCHED_EARTH = UpgradeNode.of("scorcher.scorched_earth", "Scorched Earth", 15)
+            .after(TERROR)
+            .inTier(4);
+    private static final UpgradeNode SHATTER = UpgradeNode.of("scorcher.shatter", "Shatter", 15)
+            .withModifiers(TowerModifiers.shatterDamage(8f))
+            .after(COLD_SNAP)
+            .inTier(4);
+    private static final UpgradeNode UNCHAINED = UpgradeNode.of("scorcher.unchained", "Unchained", 15)
+            .withRequires(UpgradeCondition.owns(DAEMONS_BLOOD.id()).or(UpgradeCondition.owns(DRAGONS_BREATH.id()))
+                    .or(UpgradeCondition.owns(YETIS_BREATH.id())))
+            .inTier(4);
     private static final UpgradeNode HOT_FLAME_2 = UpgradeNode.of("scorcher.hot_flame_2", "Hot Flame II", 20)
             .withModifiers(TowerModifiers.damage(16f).plus(TowerModifiers.flow(8f)))
             .inTier(2);
@@ -68,9 +83,11 @@ public final class ScorcherUpgrades {
             List.of(HOT_FLAME, LONG_STREAM,
                     WIDE_NOZZLE, LONG_NOZZLE, CORE,
                     DAEMONS_BLOOD, DRAGONS_BREATH, YETIS_BREATH, BLUE_FLAME,
-                    TORMENT, TERROR, COLD_SNAP, HOT_FLAME_2, BLUE_FLAME_2),
+                    TORMENT, TERROR, COLD_SNAP, HOT_FLAME_2, BLUE_FLAME_2,
+                    POSSESSION, SCORCHED_EARTH, SHATTER, UNCHAINED),
             List.of(UpgradeCluster.of("Captive", DAEMONS_BLOOD, DRAGONS_BREATH, YETIS_BREATH),
-                    UpgradeCluster.of("Captive's Power", TORMENT, TERROR, COLD_SNAP)));
+                    UpgradeCluster.of("Captive's Power", TORMENT, TERROR, COLD_SNAP),
+                    UpgradeCluster.of("Captive's Legacy", POSSESSION, SCORCHED_EARTH, SHATTER)));
 
     public static final MechanicCatalogue<ScorcherMechanic> MECHANICS = MechanicCatalogue.of(
             entry(UpgradeTree.tierNodeId(0), () -> new FuelMechanic(ScorcherFuel.OIL)),
@@ -84,6 +101,10 @@ public final class ScorcherUpgrades {
             entry(TORMENT.id(), () -> new FollowUpMechanic(CaptiveFollowUp.torment(), EffectKind.SOULFIRE)),
             entry(TERROR.id(), () -> new FollowUpMechanic(CaptiveFollowUp.terror(), EffectKind.BURN)),
             entry(COLD_SNAP.id(), () -> new FollowUpMechanic(CaptiveFollowUp.coldSnap(), EffectKind.CHILL)),
+            entry(POSSESSION.id(), () -> new AftermathMechanic(Aftermath.possession(), EffectKind.SOULFIRE)),
+            entry(SCORCHED_EARTH.id(), () -> new AftermathMechanic(Aftermath.scorchedEarth(), EffectKind.BURN)),
+            entry(SHATTER.id(), () -> new AftermathMechanic(Aftermath.shatter(), EffectKind.CHILL)),
+            entry(UNCHAINED.id(), () -> new UnchainedMechanic(UnchainedMechanic.FUEL_PER_UNIT)),
             entry(UpgradeTree.tierNodeId(4), () -> new SingeMechanic(2)));
 
     private ScorcherUpgrades() {

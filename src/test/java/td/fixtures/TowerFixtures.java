@@ -21,6 +21,7 @@ import td.tower.mortar.MortarMechanic;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskMechanic;
 import td.tower.obelisk.ObeliskTower;
+import td.tower.scorcher.LingeringFire;
 import td.tower.scorcher.ScorcherMechanic;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperMechanic;
@@ -154,7 +155,8 @@ public final class TowerFixtures {
     public static ComposedTower<ScorcherTower> scorcherOwning(GameWorld world, int x, int y, UpgradeTree tree,
                                                               MechanicCatalogue<ScorcherMechanic> mechanics) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.SCORCHER, tree,
-                ScorcherTower.BASE, parts -> ScorcherTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies())));
+                ScorcherTower.BASE, parts -> ScorcherTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies(),
+                new LingeringFire(parts, world.enemies(), world.zones(), world::getBoard))));
     }
 
     /**

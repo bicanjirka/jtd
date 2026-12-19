@@ -5,6 +5,7 @@ import td.ui.render.AlarmBellDraw;
 import td.ui.render.BeamDraw;
 import td.ui.render.BlastDraw;
 import td.ui.render.BulletDraw;
+import td.ui.render.CaptiveDraw;
 import td.ui.render.ExecutionDraw;
 import td.ui.render.FlameDraw;
 import td.ui.render.FrostDraw;
@@ -58,6 +59,7 @@ public final class TowerEffectPainter {
             case FrostDraw frost -> FrostArt.paint(g2, frost, scale);
             case AlarmBellDraw bell -> AlarmArt.bell(g2, bell);
             case LaneEndDraw end -> AlarmArt.laneEnd(g2, end);
+            case CaptiveDraw captive -> CaptiveArt.paint(g2, captive);
         }
     }
 }

@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.effect.FuelHeir;
 import td.enemy.MobMoments.Moment;
 import td.world.GameWorld;
 
@@ -38,6 +39,11 @@ record MobTick(DefinedEnemyMob mob, GameWorld world) {
         boolean now = this.mob.moments().isNow(Moment.DEATH, gameTime);
         this.mob.life().followEnd(now, this.world.phaseTurn());
         if (now) {
+            if (this.mob.wasKilled()) {
+                double x = this.mob.getX();
+                double y = this.mob.getY();
+                this.mob.effects().live().effects().forEach(effect -> FuelHeir.passOn(effect, x, y));
+            }
             this.mob.abilities().evaluateDeath(this.mob, this.world, gameTime);
             this.mob.trace().end(this.mob.fate() == EnemyInspection.Fate.LEAKED ? "leaked" : "killed");
         } else {

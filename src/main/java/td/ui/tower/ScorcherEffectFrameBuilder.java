@@ -2,15 +2,21 @@ package td.ui.tower;
 
 import td.enemy.EnemyMob;
 import td.path.Vec2;
+import td.tower.ShatterMark;
 import td.tower.Tower;
 import td.tower.scorcher.Caught;
+import td.tower.scorcher.LooseMark;
 import td.tower.scorcher.ScorcherFuel;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.StreamLook;
 import td.ui.enemy.EnemyFrameBuilder;
+import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
+import td.ui.render.CaptiveDraw;
+import td.ui.render.EffectLook;
 import td.ui.render.FlameDraw;
 import td.ui.render.SteamDraw;
+import td.ui.render.TracerDraw;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
@@ -22,7 +28,7 @@ import java.util.OptionalInt;
 
 /**
  * Builds what a Scorcher shows: the cone of its stream, which one flame paints with every other, the fire on the enemies
- * it feeds, and the steam as it stops.
+ * it feeds, the steam as it stops, the captives it broke loose and the ice its frost made bursting.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class ScorcherEffectFrameBuilder {
@@ -35,6 +41,14 @@ final class ScorcherEffectFrameBuilder {
     private static final double CROSSFIRE_HEAT = 0.1;
     /** Steam is let off for this long once a reload starts. */
     private static final int STEAM_TICKS = MomentLength.LONG.ticks();
+    private static final int SHATTER_TICKS = MomentLength.BEAT.ticks();
+    /** A Shatter throws this many shards, each this long and this thick, in cells. */
+    private static final int SHATTER_SHARDS = 10;
+    private static final float SHATTER_SHARD_CELLS = 0.18f;
+    private static final float SHATTER_STROKE_CELLS = 0.06f;
+    /** A hovering captive fades in over this share of its stay, and out over this share at its end. */
+    private static final float LOOSE_FADE_IN = 0.1f;
+    private static final float LOOSE_FADE_OUT = 0.15f;
 
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
@@ -65,6 +79,8 @@ final class ScorcherEffectFrameBuilder {
      * enemy it fed.
      */
     void add(Tower tower, ScorcherTower scorcher) {
+        this.loose(scorcher);
+        this.shatters(scorcher);
         if (!scorcher.isStreaming()) {
             this.steam(tower, scorcher);
             return;
@@ -86,6 +102,55 @@ final class ScorcherEffectFrameBuilder {
         for (Caught fed : scorcher.caught()) {
             this.burning.merge(fed.enemy(), new Burning(new Cone(fed.fuelPerSecond(), muzzle, soulfire),
                     fed.inCore(), 1), Burning::with);
+        }
+    }
+
+    /** Every captive it broke loose, where it is between the last two ticks, fading in and out as it hovers. */
+    private void loose(ScorcherTower scorcher) {
+        List<LooseMark> marks = scorcher.looseCaptives();
+        for (int i = 0; i < marks.size(); i++) {
+            LooseMark mark = marks.get(i);
+            float x = (float) (mark.from().x() + (mark.at().x() - mark.from().x()) * this.interpolationAlpha);
+            float y = (float) (mark.from().y() + (mark.at().y() - mark.from().y()) * this.interpolationAlpha);
+            float alpha = 1f;
+            if (mark.staysTicks() > 0) {
+                float progress = (this.gameTime - mark.startedAtTick() + (float) this.interpolationAlpha)
+                        / mark.staysTicks();
+                alpha = Math.clamp(Math.min(progress / LOOSE_FADE_IN, (1f - progress) / LOOSE_FADE_OUT), 0f, 1f);
+            }
+            this.frame.add(new CaptiveDraw(creatureOf(mark), !mark.breakout().hovers(), x, y, (float) mark.heading(),
+                    mark.reach(), this.scale, alpha));
+        }
+    }
+
+    private static CaptiveDraw.Creature creatureOf(LooseMark mark) {
+        return switch (mark.breakout()) {
+            case HEAD -> CaptiveDraw.Creature.DAEMON_HEAD;
+            case DRAGON -> CaptiveDraw.Creature.DRAGON;
+            case YETI -> CaptiveDraw.Creature.YETI;
+        };
+    }
+
+    /** Shards of the ice its frost made, thrown out over every enemy the burst reaches. */
+    private void shatters(ScorcherTower scorcher) {
+        List<ShatterMark> marks = scorcher.shatterMarks();
+        for (int i = 0; i < marks.size(); i++) {
+            ShatterMark mark = marks.get(i);
+            float progress = (this.gameTime - mark.startedAtTick() + (float) this.interpolationAlpha) / SHATTER_TICKS;
+            if (progress < 0f || progress >= 1f) {
+                continue;
+            }
+            float x = (float) mark.at().x();
+            float y = (float) mark.at().y();
+            float head = mark.radius() * (float) Easing.out(progress);
+            float tail = Math.max(0f, head - this.scale * SHATTER_SHARD_CELLS);
+            for (int shard = 0; shard < SHATTER_SHARDS; shard++) {
+                double angle = shard * 2 * Math.PI / SHATTER_SHARDS + mark.startedAtTick();
+                float cos = (float) Math.cos(angle);
+                float sin = (float) Math.sin(angle);
+                this.frame.add(new TracerDraw(EffectLook.FROST, EffectLook.FROST, x + cos * tail, y + sin * tail,
+                        x + cos * head, y + sin * head, this.scale * SHATTER_STROKE_CELLS, 1f - progress));
+            }
         }
     }
 

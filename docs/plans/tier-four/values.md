@@ -144,23 +144,23 @@ more); a cluster's members share one price; the later price run (`TowerPriceWrit
 | V-SC-SNAP-FREEZE | Cold Snap's freeze | 1 s | D; M (764 in a team, 34 alone at Tier III) | `td.tower.scorcher.CaptiveFollowUp.SNAP_FREEZE_SECONDS` |
 | V-SC-BLUE | Blue Flame, and Blue Flame II, in the middle band | +25% each | T, split in two | `td.tower.scorcher.BlueFlameMechanic.MORE` |
 | V-SC-DEEP-SINGE | Singe stacks a stream leaves | 2 (1 without) | D; M (4 held the same as 2) | `td.tower.scorcher.ScorcherUpgrades.MECHANICS`, the `SingeMechanic` of `tier.4` (of `tier.1` for the 1) |
-| V-SC-POSSESS-REACH | how far Soulfire passes on | 2 cells | D | |
-| V-SC-EARTH | the burning line, a pulse | 10 | D; M (921 in a team, 21 alone at Tier III) | |
-| V-SC-EARTH-TIME | it burns | 3 s | D | |
-| V-SC-EARTH-RADIUS | a patch's radius | 0.5 cells | M (the run's value) | |
-| V-SC-EARTH-STEP | patches are laid every | 1 cell | P: twice the radius, so patches touch and never overlap (the run used 0.75) | |
-| V-SC-SHATTER | Shatter's burst | 8 within 1 cell | T (the Aerie's) | |
-| V-SC-UNIT | fuel burned per bar unit | 160 (800 for 5 units) | D; M (emptied tanks were no fair charge) | |
-| V-SC-COST-DAEMON | Unchained's cost with the Daemon | 5 units | D | |
-| V-SC-COST-DRAGON | with the Dragon | 3 units | P: by fuel burned the Dragon charged about a third slower | |
-| V-SC-COST-YETI | with the Yeti | 5 units | D | |
-| V-SC-LOOSE-RADIUS | the Daemon's and the Yeti's area | 1.5 cells | P | |
-| V-SC-LOOSE-TIME | they stay | 3 s | P | |
-| V-SC-LOOSE-HEAT | a loose captive pours, in Flames | 2 | P | |
-| V-SC-LOOSE-STOP | the Daze or freeze on arrival | 2 s | M (the stop was what helped a team: 2131 to 2334) | |
-| V-SC-DRAGON-SPEED | the Dragon's flight | 6 cells a second | P | |
-| V-SC-DRAGON-WIDTH | how near its path it burns | 0.75 cells | P | |
-| V-SC-DRAGON-POUR | Flame it pours on each enemy at once | 5 s worth | P: the runs used 100 to 200 points a pass | |
+| V-SC-POSSESS-REACH | how far Soulfire passes on | 2 cells | D | `td.tower.scorcher.Aftermath.POSSESS_REACH_CELLS` |
+| V-SC-EARTH | the burning line, a pulse | 10 | D; M (921 in a team, 21 alone at Tier III) | `td.tower.scorcher.BurningLine.EARTH_POINTS` |
+| V-SC-EARTH-TIME | it burns | 3 s | D | `td.tower.scorcher.BurningLine.EARTH_SECONDS` |
+| V-SC-EARTH-RADIUS | a patch's radius | 0.5 cells | M (the run's value) | `td.tower.scorcher.BurningLine.EARTH_RADIUS_CELLS` |
+| V-SC-EARTH-STEP | patches are laid every | 1 cell | P: twice the radius, so patches touch and never overlap (the run used 0.75) | `td.tower.scorcher.BurningLine.EARTH_STEP_CELLS` |
+| V-SC-SHATTER | Shatter's burst | 8 within 1 cell | T (the Aerie's) | `td.tower.scorcher.ScorcherUpgrades.SHATTER` (damage), `td.tower.scorcher.Aftermath.SHATTER_REACH_CELLS` |
+| V-SC-UNIT | fuel burned per bar unit | 160 (800 for 5 units) | D; M (emptied tanks were no fair charge) | `td.tower.scorcher.UnchainedMechanic.FUEL_PER_UNIT`, passed by `ScorcherUpgrades.MECHANICS` |
+| V-SC-COST-DAEMON | Unchained's cost with the Daemon | 5 units | D | `td.tower.scorcher.Breakout.DAEMON_COST` |
+| V-SC-COST-DRAGON | with the Dragon | 3 units | P: by fuel burned the Dragon charged about a third slower | `td.tower.scorcher.Breakout.DRAGON_COST` |
+| V-SC-COST-YETI | with the Yeti | 5 units | D | `td.tower.scorcher.Breakout.YETI_COST` |
+| V-SC-LOOSE-RADIUS | the Daemon's and the Yeti's area | 1.5 cells | P | `td.tower.scorcher.LooseCaptives.RADIUS_CELLS` |
+| V-SC-LOOSE-TIME | they stay | 3 s | P | `td.tower.scorcher.LooseCaptives.HOVER_SECONDS` |
+| V-SC-LOOSE-HEAT | a loose captive pours, in Flames | 2 | P | `td.tower.scorcher.LooseCaptives.HEAT` |
+| V-SC-LOOSE-STOP | the Daze or freeze on arrival | 2 s | M (the stop was what helped a team: 2131 to 2334) | `td.tower.scorcher.LooseCaptives.STOP_SECONDS` |
+| V-SC-DRAGON-SPEED | the Dragon's flight | 6 cells a second | P | `td.tower.scorcher.LooseCaptives.FLIGHT_CELLS_PER_SECOND` |
+| V-SC-DRAGON-WIDTH | how near its path it burns | 0.75 cells | P | `td.tower.scorcher.LooseCaptives.FLIGHT_WIDTH_CELLS` |
+| V-SC-DRAGON-POUR | Flame it pours on each enemy at once | 5 s worth | P: the runs used 100 to 200 points a pass | `td.tower.scorcher.LooseCaptives.FLIGHT_POUR_SECONDS` |
 
 ## Beacon
 

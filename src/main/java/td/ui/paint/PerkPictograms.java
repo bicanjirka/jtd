@@ -207,6 +207,14 @@ final class PerkPictograms {
             Map.entry("scorcher.terror", "=tower.terror"),
             // Cold Snap
             Map.entry("scorcher.cold_snap", "=tower.cold_snap"),
+            // Possession: a soul flame passing on to the next
+            Map.entry("scorcher.possession", "S M7.4 3C7.4 3 12.4 7.2 12.4 11.6A5 5 0 0 1 2.4 11.6C2.4 9.2 3.8 7.8 4.8 6.8C5.2 8.4 6 9.4 6.8 9.6C6.4 7.4 6.6 5 7.4 3Z ; F O7.4 12.6 1.8 ; T M11.6 17.4H19.6 M16.8 14.6L19.6 17.4L16.8 20.2 ; F O21 17.4 1.4"),
+            // Scorched Earth: a line of ground burning on
+            Map.entry("scorcher.scorched_earth", "T M1.6 20.6H22.4 ; F M6 19.6C4.4 18.6 4 16.4 6 13.6C8 16.4 7.6 18.6 6 19.6Z M12 19.6C10 18.4 9.6 15.6 12 12C14.4 15.6 14 18.4 12 19.6Z M18 19.6C16.4 18.6 16 16.4 18 13.6C20 16.4 19.6 18.6 18 19.6Z"),
+            // Shatter
+            Map.entry("scorcher.shatter", "=tower.shatter"),
+            // Unchained
+            Map.entry("scorcher.unchained", "=tower.unchained"),
             // Hot Flame II
             Map.entry("scorcher.hot_flame_2", "=tower.flame"),
             // Long Stream II

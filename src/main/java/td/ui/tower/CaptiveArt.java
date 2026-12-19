@@ -1,0 +1,133 @@
+package td.ui.tower;
+
+import td.ui.paint.ColorAlpha;
+import td.ui.paint.EffectLooks;
+import td.ui.render.CaptiveDraw;
+import td.ui.render.EffectLook;
+import td.util.ThreadConfined;
+
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.Path2D;
+
+/**
+ * A captive broken loose, flat and in its own fire: a daemon's or a yeti's head over the ground it reaches, drawn as a
+ * faint disc with a rim, or a dragon flying, a body between two wings and a tongue of fire behind it.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
+final class CaptiveArt {
+
+    private static final float GROUND_ALPHA = 0.16f;
+    private static final float RIM_ALPHA = 0.55f;
+    private static final float RIM_CELLS = 0.04f;
+    /** A hovering head's size, in cells. */
+    private static final float HEAD_CELLS = 0.42f;
+    /** A dragon's length and wingspan, in cells. */
+    private static final float DRAGON_CELLS = 0.7f;
+    private static final float WING_CELLS = 0.62f;
+
+    private CaptiveArt() {
+    }
+
+    static void paint(Graphics2D g2, CaptiveDraw captive) {
+        switch (captive.creature()) {
+            case DAEMON_HEAD -> hovering(g2, captive, EffectLook.SOUL_FIRE, EffectLook.SOUL_FIRE_CORE, true);
+            case YETI -> hovering(g2, captive, EffectLook.COLD_BREATH, EffectLook.CRYO_BRIGHT, false);
+            case DRAGON -> dragon(g2, captive);
+        }
+    }
+
+    /** The ground it reaches, then its head: horned and slit-eyed for a daemon, round and pale for a yeti. */
+    private static void hovering(Graphics2D g2, CaptiveDraw captive, EffectLook fire, EffectLook bright, boolean horned) {
+        float alpha = captive.alpha();
+        float unit = captive.unit();
+        Color tone = EffectLooks.color(fire);
+        Ellipse2D ground = new Ellipse2D.Float(captive.x() - captive.reach(), captive.y() - captive.reach(),
+                captive.reach() * 2, captive.reach() * 2);
+        g2.setColor(faded(tone, GROUND_ALPHA * alpha));
+        g2.fill(ground);
+        g2.setStroke(new BasicStroke(Math.max(1f, RIM_CELLS * unit)));
+        g2.setColor(faded(tone, RIM_ALPHA * alpha));
+        g2.draw(ground);
+        float r = HEAD_CELLS * unit;
+        float x = captive.x();
+        float y = captive.y();
+        if (horned) {
+            Path2D.Float horns = new Path2D.Float();
+            horns.moveTo(x - r * 0.75f, y - r * 0.35f);
+            horns.lineTo(x - r * 0.95f, y - r * 1.35f);
+            horns.lineTo(x - r * 0.25f, y - r * 0.7f);
+            horns.closePath();
+            horns.moveTo(x + r * 0.75f, y - r * 0.35f);
+            horns.lineTo(x + r * 0.95f, y - r * 1.35f);
+            horns.lineTo(x + r * 0.25f, y - r * 0.7f);
+            horns.closePath();
+            g2.setColor(faded(EffectLooks.color(bright), alpha));
+            g2.fill(horns);
+        }
+        g2.setColor(faded(horned ? tone : EffectLooks.color(bright), alpha));
+        g2.fill(new Ellipse2D.Float(x - r, y - r * 0.9f, r * 2, r * 1.8f));
+        Color eyes = horned ? EffectLooks.color(bright) : tone;
+        g2.setColor(faded(eyes, alpha));
+        float eyeY = y - r * 0.15f;
+        if (horned) {
+            Path2D.Float slits = new Path2D.Float();
+            slits.moveTo(x - r * 0.65f, eyeY - r * 0.2f);
+            slits.lineTo(x - r * 0.15f, eyeY + r * 0.05f);
+            slits.lineTo(x - r * 0.6f, eyeY + r * 0.15f);
+            slits.closePath();
+            slits.moveTo(x + r * 0.65f, eyeY - r * 0.2f);
+            slits.lineTo(x + r * 0.15f, eyeY + r * 0.05f);
+            slits.lineTo(x + r * 0.6f, eyeY + r * 0.15f);
+            slits.closePath();
+            g2.fill(slits);
+        } else {
+            g2.fill(new Ellipse2D.Float(x - r * 0.6f, y - r * 0.45f, r * 1.2f, r * 1.05f));
+            g2.setColor(faded(EffectLooks.color(EffectLook.COLD_BREATH_CORE), alpha));
+            float eye = r * 0.16f;
+            g2.fill(new Ellipse2D.Float(x - r * 0.32f - eye, eyeY - eye, eye * 2, eye * 2));
+            g2.fill(new Ellipse2D.Float(x + r * 0.32f - eye, eyeY - eye, eye * 2, eye * 2));
+        }
+    }
+
+    /** A dragon along its heading: fire behind it, two swept wings, and its body over them. */
+    private static void dragon(Graphics2D g2, CaptiveDraw captive) {
+        float unit = captive.unit();
+        float length = DRAGON_CELLS * unit;
+        float span = WING_CELLS * unit;
+        AffineTransform before = g2.getTransform();
+        g2.translate(captive.x(), captive.y());
+        g2.rotate(captive.heading());
+        Path2D.Float fire = new Path2D.Float();
+        fire.moveTo(-length * 0.4f, -length * 0.12f);
+        fire.lineTo(-length * 1.4f, 0f);
+        fire.lineTo(-length * 0.4f, length * 0.12f);
+        fire.closePath();
+        g2.setColor(faded(EffectLooks.color(EffectLook.EMBER), 0.8f * captive.alpha()));
+        g2.fill(fire);
+        Path2D.Float wings = new Path2D.Float();
+        wings.moveTo(length * 0.15f, 0f);
+        wings.lineTo(-length * 0.35f, -span);
+        wings.lineTo(-length * 0.15f, 0f);
+        wings.lineTo(-length * 0.35f, span);
+        wings.closePath();
+        g2.setColor(faded(EffectLooks.color(EffectLook.FIRE_CORE), captive.alpha()));
+        g2.fill(wings);
+        Path2D.Float body = new Path2D.Float();
+        body.moveTo(length * 0.5f, 0f);
+        body.lineTo(0f, -length * 0.14f);
+        body.lineTo(-length * 0.5f, 0f);
+        body.lineTo(0f, length * 0.14f);
+        body.closePath();
+        g2.setColor(faded(EffectLooks.color(EffectLook.DRAGON_FIRE), captive.alpha()));
+        g2.fill(body);
+        g2.setTransform(before);
+    }
+
+    private static Color faded(Color color, float alpha) {
+        return ColorAlpha.withAlpha(color, Math.round(255 * Math.clamp(alpha, 0f, 1f)));
+    }
+}

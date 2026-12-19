@@ -36,7 +36,7 @@ final class StackingRules {
         for (FuelContribution more : incoming.fuel()) {
             int own = more.origin() == AttackOrigin.none() ? -1 : indexOfOrigin(fuel, more.origin());
             if (own >= 0) {
-                fuel.set(own, fuel.get(own).fedBy(more.fuel()));
+                fuel.set(own, fuel.get(own).fedBy(more));
             } else {
                 fuel.add(more);
             }

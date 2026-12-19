@@ -92,6 +92,12 @@ public enum TowerTerm implements Term {
             + "plating add to the {} it takes", EffectKind.BURN, EffectKind.DAZED, EffectKind.BURN),
     COLD_SNAP("Cold Snap", Side.BUFF, "the cold pulses count toward a {}, with every other frost the enemy takes",
             EffectKind.FREEZE),
+    STRAIN("Strain", Side.BUFF, "the Scorcher's currency: its captive strains at its chains as the stream pours out the "
+            + "fuel drained from it"),
+    UNCHAINED("Unchained", Side.BUFF, "a cast with the {} the stream earned: the captive breaks loose and pours the "
+            + "tower's {}, with what the tower's nodes put on an enemy but none of its stream's bands, where the tower "
+            + "cannot reach, and stops whom it reaches",
+            STRAIN, FLAME),
     SUNDIAL("Sundial", Side.BUFF, "the stone's shadow, turning around it all the time, past the field; every enemy it "
             + "passes, hidden ones too, takes a hit it cannot dodge, and one stack of {} a turn from every stone together",
             EffectKind.TOLL),

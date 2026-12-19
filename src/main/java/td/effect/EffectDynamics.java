@@ -247,9 +247,11 @@ public sealed interface EffectDynamics {
 
     /**
      * A burn, poison or Soulfire pool: the type it deals, one contribution per source, the ticks to its next pulse,
-     * and the fade step its last application set for the marks it holds.
+     * and the fade step its last application set for the marks it holds. One {@code asHeld} is what a dead carrier
+     * still held, passed on: it was let in once, so whom it passes to takes its fuel as it was held.
      */
-    record FuelPool(DamageType type, List<FuelContribution> fuel, int stackClock, int fadeTicks) implements Amount {
+    record FuelPool(DamageType type, List<FuelContribution> fuel, int stackClock, int fadeTicks, boolean asHeld)
+            implements Amount {
 
         public FuelPool {
             fuel = List.copyOf(fuel);
@@ -260,37 +262,45 @@ public sealed interface EffectDynamics {
             return slowPerStack;
         }
 
-        /** A new pool of {@code fuel}, all of it fed through {@code sink}. */
-        public static FuelPool started(Damage fuel, DamageSink sink, int stackClock, int fadeTicks) {
-            return new FuelPool(fuel.type(), List.of(FuelContribution.of(sink, AttackOrigin.none(), fuel.amount())),
-                    stackClock, fadeTicks);
+        /** A new pool of {@code fuel}, all of it fed through {@code sink}, passing to {@code heir} once its carrier dies. */
+        public static FuelPool started(Damage fuel, DamageSink sink, FuelHeir heir, int stackClock, int fadeTicks) {
+            return new FuelPool(fuel.type(), List.of(FuelContribution.of(sink, AttackOrigin.none(), fuel.amount(), heir)),
+                    stackClock, fadeTicks, false);
+        }
+
+        /** {@code share}, what a dead carrier's pool of {@code type} still held of one source's, as a pool of its own. */
+        static FuelPool held(DamageType type, FuelContribution share, int stackClock, int fadeTicks) {
+            return new FuelPool(type, List.of(share), stackClock, fadeTicks, true);
         }
 
         public FuelPool withFuel(List<FuelContribution> fuel) {
-            return new FuelPool(this.type, fuel, this.stackClock, this.fadeTicks);
+            return new FuelPool(this.type, fuel, this.stackClock, this.fadeTicks, this.asHeld);
         }
 
         public FuelPool withStackClock(int stackClock) {
-            return new FuelPool(this.type, this.fuel, stackClock, this.fadeTicks);
+            return new FuelPool(this.type, this.fuel, stackClock, this.fadeTicks, this.asHeld);
         }
 
         public FuelPool withFadeTicks(int fadeTicks) {
-            return new FuelPool(this.type, this.fuel, this.stackClock, fadeTicks);
+            return new FuelPool(this.type, this.fuel, this.stackClock, fadeTicks, this.asHeld);
         }
 
         /** Every contribution put on by {@code origin}, so a source's later fuel joins its own. */
         @Override
         public FuelPool from(AttackOrigin origin) {
-            return this.withFuel(this.fuel.stream()
-                    .map(each -> new FuelContribution(each.sink(), origin, each.fuel(), each.owed())).toList());
+            return this.withFuel(this.fuel.stream().map(each -> each.withOrigin(origin)).toList());
         }
 
-        /** Every contribution's fuel times {@code factor}, and the fade step of the marks it holds with it. */
+        /**
+         * Every contribution's fuel times {@code factor}, but a pool passed on as it was held keeps its fuel, and the fade
+         * step of the marks it holds with it.
+         */
         @Override
         public FuelPool scaledBy(float factor) {
-            return new FuelPool(this.type, this.fuel.stream()
-                    .map(each -> new FuelContribution(each.sink(), each.origin(), each.fuel() * factor, each.owed())).toList(),
-                    this.stackClock, Math.max(1, Math.round(this.fadeTicks * factor)));
+            List<FuelContribution> scaled = this.asHeld ? this.fuel
+                    : this.fuel.stream().map(each -> each.withFuel(each.fuel() * factor)).toList();
+            return new FuelPool(this.type, scaled, this.stackClock, Math.max(1, Math.round(this.fadeTicks * factor)),
+                    this.asHeld);
         }
 
         @Override

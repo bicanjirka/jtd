@@ -66,7 +66,7 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
      * stack it earns lowers resilience by one for good.
      */
     public static Effect burn(Damage fuel, DamageSink sink) {
-        return pool(EffectKind.BURN, fuel, sink);
+        return pool(EffectKind.BURN, fuel, sink, FuelHeir.none());
     }
 
     /**
@@ -74,7 +74,7 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
      * spirit by one for good.
      */
     public static Effect poison(Damage fuel, DamageSink sink) {
-        return pool(EffectKind.POISON, fuel, sink);
+        return pool(EffectKind.POISON, fuel, sink, FuelHeir.none());
     }
 
     /**
@@ -82,12 +82,12 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
      * Sickened as well as Scorched.
      */
     public static Effect soulfire(Damage fuel, DamageSink sink) {
-        return pool(EffectKind.SOULFIRE, fuel, sink);
+        return pool(EffectKind.SOULFIRE, fuel, sink, FuelHeir.none());
     }
 
-    /** A pool has no clock: it lasts until its fuel is burned. */
-    private static Effect pool(EffectKind kind, Damage fuel, DamageSink sink) {
-        return of(kind, LASTING_TICKS, sink, EffectDynamics.FuelPool.started(fuel, sink, STACK_INTERVAL_TICKS,
+    /** {@code fuel} for the pool of {@code kind}, passing to {@code heir} once its carrier dies; it lasts until burned. */
+    public static Effect pool(EffectKind kind, Damage fuel, DamageSink sink, FuelHeir heir) {
+        return of(kind, LASTING_TICKS, sink, EffectDynamics.FuelPool.started(fuel, sink, heir, STACK_INTERVAL_TICKS,
                 FADE_STEP_TICKS));
     }
 

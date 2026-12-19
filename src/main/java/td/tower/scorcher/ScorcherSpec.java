@@ -7,41 +7,46 @@ import td.tower.targeting.Viewpoint;
  * Whom the Scorcher may aim at, which fuel it pours and what it pours more of: the base rules reshaped by each
  * mechanic it owns. Each {@code withX} is a copy.
  *
- * @param reach    the visible enemies it may aim at
- * @param fuel     what its tank holds and its stream puts on an enemy
- * @param followUp what its captive's follow-up adds to the stream
- * @param core     the band its Core pours more in, if it has one
- * @param middle   the band its middle pours more in, if it has one
- * @param singe    how many stacks its stream's share of Singe is worth; 0 for none
+ * @param reach     the visible enemies it may aim at
+ * @param fuel      what its tank holds and its stream puts on an enemy
+ * @param followUp  what its captive's follow-up adds to the stream
+ * @param aftermath what its captive's fire does once it is over
+ * @param core      the band its Core pours more in, if it has one
+ * @param middle    the band its middle pours more in, if it has one
+ * @param singe     how many stacks its stream's share of Singe is worth; 0 for none
  */
-record ScorcherSpec(Reach reach, ScorcherFuel fuel, CaptiveFollowUp followUp, FlameBand core, FlameBand middle,
-                    int singe) {
+record ScorcherSpec(Reach reach, ScorcherFuel fuel, CaptiveFollowUp followUp, Aftermath aftermath, FlameBand core,
+                    FlameBand middle, int singe) {
 
     /** The nearest visible enemy in range, on Oil, no follow-up, no bands and no Singe. */
     public static ScorcherSpec from(Viewpoint view) {
-        return new ScorcherSpec(Reach.visible(view), ScorcherFuel.OIL, CaptiveFollowUp.none(), FlameBand.none(),
-                FlameBand.none(), 0);
+        return new ScorcherSpec(Reach.visible(view), ScorcherFuel.OIL, CaptiveFollowUp.none(), Aftermath.none(),
+                FlameBand.none(), FlameBand.none(), 0);
     }
 
     public ScorcherSpec withFuel(ScorcherFuel fuel) {
-        return new ScorcherSpec(this.reach, fuel, this.followUp, this.core, this.middle, this.singe);
+        return new ScorcherSpec(this.reach, fuel, this.followUp, this.aftermath, this.core, this.middle, this.singe);
     }
 
     public ScorcherSpec withFollowUp(CaptiveFollowUp followUp) {
-        return new ScorcherSpec(this.reach, this.fuel, followUp, this.core, this.middle, this.singe);
+        return new ScorcherSpec(this.reach, this.fuel, followUp, this.aftermath, this.core, this.middle, this.singe);
+    }
+
+    public ScorcherSpec withAftermath(Aftermath aftermath) {
+        return new ScorcherSpec(this.reach, this.fuel, this.followUp, aftermath, this.core, this.middle, this.singe);
     }
 
     public ScorcherSpec withCore(FlameBand core) {
-        return new ScorcherSpec(this.reach, this.fuel, this.followUp, core, this.middle, this.singe);
+        return new ScorcherSpec(this.reach, this.fuel, this.followUp, this.aftermath, core, this.middle, this.singe);
     }
 
     public ScorcherSpec withMiddle(FlameBand middle) {
-        return new ScorcherSpec(this.reach, this.fuel, this.followUp, this.core, middle, this.singe);
+        return new ScorcherSpec(this.reach, this.fuel, this.followUp, this.aftermath, this.core, middle, this.singe);
     }
 
     /** Its stream's share of Singe worth {@code stacks}, or what it was worth if that is more. */
     public ScorcherSpec withSinge(int stacks) {
-        return new ScorcherSpec(this.reach, this.fuel, this.followUp, this.core, this.middle,
+        return new ScorcherSpec(this.reach, this.fuel, this.followUp, this.aftermath, this.core, this.middle,
                 Math.max(this.singe, stacks));
     }
 

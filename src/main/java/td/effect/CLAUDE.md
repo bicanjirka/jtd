@@ -5,6 +5,8 @@
 - What an active effect takes of a restore before it lands is `RestoreGate`'s, a shield as it goes on and health as it
   comes back; `td.enemy` passes every restore through it once.
 - Effects change a mob's stats only through `ActiveEffects.contributeTo`.
+- A pool's fuel passes to a contribution's `FuelHeir` only through `FuelHeir.passOn`, which `td.enemy` calls once,
+  as a killed mob's death is taken. What passes on was let in once: admission scales none of its fuel again.
 - Before an effect deals through its sink, `ActiveEffects` tells its `PeriodicDamageListener` which kind deals; a new
   sink call does too, so a trace can name the effect behind every periodic hit.
 
