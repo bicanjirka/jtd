@@ -16,7 +16,9 @@ import java.util.stream.Collectors;
 final class Counters {
 
     /** What a node must speed a kill up by, over what it does to a plain enemy, to count. */
-    private static final double TELLS = 1.1;
+    private static final double TELLS = 1.2;
+    /** What a node may change a plain enemy's kill by and still do little to it. */
+    private static final double LITTLE = 1.1;
     /** Past it a node does not answer an enemy but undoes it. */
     private static final double RUNAWAY = 2;
     /** With a gain of this much, a boss that got through and now dies is the node's doing and no hair's breadth. */
@@ -83,7 +85,7 @@ final class Counters {
     /** What {@code node} of {@code tower} answers, when it does little to a plain enemy: then its price is set by hand. */
     Optional<String> answer(String tower, String node) {
         List<Answer> own = this.of(tower, node);
-        if (own.stream().anyMatch(answer -> Math.max(answer.plain(), 1 / answer.plain()) >= TELLS)) {
+        if (own.stream().anyMatch(answer -> Math.max(answer.plain(), 1 / answer.plain()) >= LITTLE)) {
             return Optional.empty();
         }
         return most(own.stream().filter(Answer::tells).toList())

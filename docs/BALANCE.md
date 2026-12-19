@@ -322,10 +322,11 @@ and any build does when `--scenarios` names them.
 Sniper, the Burst, the Mortar and the Scorcher and of the tower measured, once with the node and once without (beside an
 Aerie and an Obelisk an enemy is stopped nearly all its way and never casts, so nothing would show): at a Champion's health and at a boss's, not searched, because
 what a counter does can grow with the enemy's health without bound. `node-fights.tsv` has the seconds from the first hit to
-the kill, or the share of health it got through with, and how many times faster it lost health with the node. `TowerReport`
-reads from that:
+the kill, or the share of health it got through with, and how many times faster it lost health with the node (a loss
+below a tenth of its health counts as a tenth, or near a standstill with its healing any damage would read as a many times
+faster kill). `TowerReport` reads from that:
 
-- `COUNTER`: the node speeds that kill by a tenth or more and a plain one by less, and the mix would lower its price or
+- `COUNTER`: the node speeds that kill by a fifth or more and a plain one by less than a tenth, and the mix would lower its price or
   shows nothing of it. It keeps its price unless its cluster gives it one: the owner sets it. The mix may raise a
   counter's price; many a plain damage node is one, since any damage counts for more against an enemy that heals.
 - `RUNAWAY counter`: it more than halves that kill, beyond what it does to a plain enemy, or turns a boss that got

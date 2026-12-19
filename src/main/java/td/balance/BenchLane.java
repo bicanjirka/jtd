@@ -118,6 +118,8 @@ final class BenchLane {
      */
     record Duel(boolean died, double seconds, double left) {
 
+        private static final double LEAST_LOSS = 0.1;
+
         /** {@code duels} on as many seeds as one: it died if it did on most of them. */
         static Duel mean(List<Duel> duels) {
             return new Duel(duels.stream().filter(Duel::died).count() * 2 > duels.size(),
@@ -125,9 +127,12 @@ final class BenchLane {
                     duels.stream().mapToDouble(Duel::left).average().orElseThrow());
         }
 
-        /** The share of its health it lost a second. */
+        /**
+         * The share of its health it lost a second, a loss below {@link #LEAST_LOSS} counted as that: near a standstill
+         * with its own healing any damage would read as many times as fast.
+         */
         double pace() {
-            return (1 - this.left) / this.seconds;
+            return Math.max(LEAST_LOSS, 1 - this.left) / this.seconds;
         }
     }
 

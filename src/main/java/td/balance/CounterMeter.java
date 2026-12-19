@@ -32,8 +32,6 @@ final class CounterMeter {
     static final int BOSS_HEALTH = 60_000;
     /** The towers that stop enemies or draw them back, none of which stands beside the tower measured. */
     private static final Set<TowerFactory.Type> HOLDERS = Set.of(TowerFactory.Type.AERIE, TowerFactory.Type.OBELISK);
-    /** The most a node is said to speed a kill up by: past it the team without the node does next to nothing. */
-    private static final double MOST = 99;
 
     private CounterMeter() {
     }
@@ -75,7 +73,7 @@ final class CounterMeter {
                     rows.add(List.of(type.name(), less.node(), bout.enemy().id(), String.valueOf(bout.health()),
                             ReportPage.number(with.seconds()), ReportPage.number(with.left()),
                             ReportPage.number(without.seconds()), ReportPage.number(without.left()),
-                            ReportPage.number(Math.min(MOST, with.pace() / without.pace()))));
+                            ReportPage.number(with.pace() / without.pace())));
                 }
             }
         }
