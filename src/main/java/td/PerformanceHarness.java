@@ -6,6 +6,7 @@ import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyObservation;
 import td.tower.Tower;
+import td.tower.TowerFactory;
 import td.ui.board.BoardRenderer;
 import td.ui.enemy.TurnLengths;
 import td.ui.hud.BoardZoom;
@@ -13,6 +14,7 @@ import td.ui.hud.DrawKindPaintClock;
 import td.ui.hud.DrawKindReport;
 import td.ui.hud.FamilyPaintClock;
 import td.ui.hud.FramePaintTimer;
+import td.ui.hud.PanelPulseTimer;
 import td.ui.number.DamageNumberMode;
 import td.ui.render.PaintFamily;
 import td.ui.render.RenderFrame;
@@ -24,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -39,6 +42,9 @@ import java.util.stream.Collectors;
  * the event dispatch thread, as the live board would, to time the paint. Each measured pass plays the same seeded game,
  * so its passes differ only by what else the machine does: a figure is judged by the median of the passes' p99, printed
  * with their spread. A tool run on demand, not a test.
+ * <p>
+ * With each painted frame it times a pulse of the side panels on the event dispatch thread and the paint of them
+ * ({@link PanelPulseTimer}), with a tower of each type and then an enemy selected in turn.
  * <p>
  * A plain run is brief: it paints at 2x only, and its {@link HarnessVerdict} sends what comes near a limit to
  * {@code --full}, which plays the same board and rounds for longer and paints at 1x too. {@code --store} keeps a run as
@@ -80,9 +86,14 @@ public final class PerformanceHarness {
     private static final BoardZoom LARGE_WINDOW_ZOOM = new BoardZoom(2);
     private static final double LARGE_WINDOW_PAINT_P50_BUDGET_MILLIS = 8.0;
     private static final double LARGE_WINDOW_PAINT_P99_BUDGET_MILLIS = 24.0;
+    // The event thread has both to do beside the board's paint, so together they fit in what a typical one leaves free.
+    private static final double PANEL_REFRESH_P99_BUDGET_MILLIS = 2.0;
+    private static final double PANEL_PAINT_P99_BUDGET_MILLIS = 6.0;
     // Painting is slower than building, and the run's length is the paint's; a pass's p99 still rests on several of its
     // slowest painted frames.
     private static final int PAINT_EVERY = 20;
+    // Each selection stays for several painted frames, and a play comes to every tower type and the enemy.
+    private static final int TICKS_PER_SELECTION = 10 * PAINT_EVERY;
     private static final double SECONDS_PER_HELD_FRAME = 1.0 / 60;
     // Every held frame is painted, for a turn shows each thing once; but a turn as long as a play is no turn.
     private static final int HELD_FRAMES_PER_PASS = HarnessSpan.TICKS_PER_PLAY / PAINT_EVERY;
@@ -98,6 +109,7 @@ public final class PerformanceHarness {
     private final FramePaintTimer familyPainter = FramePaintTimer.telling(LARGE_WINDOW_ZOOM, this.families);
     private final DrawKindPaintClock drawKinds = new DrawKindPaintClock();
     private final FramePaintTimer drawKindPainter = FramePaintTimer.telling(LARGE_WINDOW_ZOOM, this.drawKinds);
+    private final PanelPulseTimer panels = new PanelPulseTimer();
     private final HarnessLoadout loadout;
     private final Flags flags;
     private final Measured measured = new Measured();
@@ -160,8 +172,7 @@ public final class PerformanceHarness {
         BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, List::of, engine::getCurrentWaveIndex);
         renderer.damageNumbers().setMode(this.flags.numbers());
         HarnessPlay play = this.loadout.begin(engine);
-        Tower inspected = engine.getTowers().getFirst();
-        engine.mouseClicked(inspected.getX(), inspected.getY());
+        this.panels.begin(engine.getGameWorld());
         measured.towers = engine.getTowers().size();
         measured.lacking = HarnessBoard.nodesLacking(engine);
 
@@ -171,6 +182,8 @@ public final class PerformanceHarness {
         while (tick < HarnessSpan.TICKS_PER_PLAY && !play.isOver()) {
             play.send();
             this.watch(engine);
+            boolean another = tick % TICKS_PER_SELECTION == 0;
+            Optional<Tower> selected = another ? selectNext(engine, tick / TICKS_PER_SELECTION) : Optional.empty();
             tick++;
             int time = HarnessLoadout.LANDED_AT + tick;
             clock += 1.0 / TickRate.TICKS_PER_SECOND;
@@ -179,8 +192,14 @@ public final class PerformanceHarness {
             measured.ticks.add(System.nanoTime() - start);
             standstill.advance(clock);
             RenderFrame frame = this.build(renderer, engine, time, clock, measured.played);
+            if (another) {
+                this.panels.select(selected, frame);
+            }
             if ((before + tick) % PAINT_EVERY == 0) {
                 this.paint(frame, tick, measured.plays, measured.played);
+                PanelPulseTimer.Taken pulse = this.panels.pulse(frame);
+                measured.panelRefreshes.add(pulse.refresh());
+                measured.panelPaints.add(pulse.paint());
             }
             measured.notePeaks(engine, renderer);
             while (standstill.isOn() && measured.mayHoldMore()) {
@@ -191,6 +210,16 @@ public final class PerformanceHarness {
         }
         measured.game.endPlay(engine, tick);
         return tick;
+    }
+
+    /** Selects the first tower of each type in turn, then none, which leaves the info pane to the selected enemy. */
+    private static Optional<Tower> selectNext(GameEngine engine, int turn) {
+        Map<TowerFactory.Type, Tower> firsts = new LinkedHashMap<>();
+        engine.getTowers().forEach(tower -> firsts.putIfAbsent(tower.getType(), tower));
+        Optional<Tower> next = firsts.values().stream().skip(turn % (firsts.size() + 1)).findFirst();
+        engine.unSelectTower();
+        next.ifPresent(tower -> engine.mouseClicked(tower.getX(), tower.getY()));
+        return next;
     }
 
     private RenderFrame build(BoardRenderer renderer, GameEngine engine, int time, double clock, FrameSamples into) {
@@ -256,6 +285,10 @@ public final class PerformanceHarness {
                 base).ifPresent(figures::addAll);
         figures.addAll(this.rows(List.of("Frame build", "Frame alloc", "Paint (1x)", "Paint (2x)"), this.measured.played, base));
         figures.addAll(this.rows(List.of("Held build", "Held alloc", "Held (1x)", "Held (2x)"), this.measured.held, base));
+        this.row("Panel pulse", HarnessFigure.Kind.CODE, this.measured.panelRefreshes,
+                List.of(OptionalDouble.empty(), OptionalDouble.of(PANEL_REFRESH_P99_BUDGET_MILLIS)), base).ifPresent(figures::addAll);
+        this.row("Panel paint", HarnessFigure.Kind.PAINT, this.measured.panelPaints,
+                List.of(OptionalDouble.empty(), OptionalDouble.of(PANEL_PAINT_P99_BUDGET_MILLIS)), base).ifPresent(figures::addAll);
         this.measured.played.drawKinds.lines("Paint (2x)").forEach(System.out::println);
         this.measured.held.drawKinds.lines("Held (2x)").forEach(System.out::println);
         System.out.println(this.measured.game.describe() + base.map(earlier -> earlier.game().equals(this.measured.game.describe())
@@ -417,6 +450,8 @@ public final class PerformanceHarness {
         private final FrameSamples played = new FrameSamples();
         /** The frames of the game held still by a boss's turn. */
         private final FrameSamples held = new FrameSamples();
+        private final PassSamples panelRefreshes = new PassSamples();
+        private final PassSamples panelPaints = new PassSamples();
         private final GameProof game = new GameProof();
         private int heldBeforePass;
         private int plays;
@@ -443,6 +478,8 @@ public final class PerformanceHarness {
 
         private void endPass() {
             this.ticks.endPass();
+            this.panelRefreshes.endPass();
+            this.panelPaints.endPass();
             this.played.endPass();
             this.held.endPass();
             this.game.endPass();

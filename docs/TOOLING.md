@@ -21,7 +21,10 @@ the two can have between them, plays the last rounds of the level with the most 
 with the same seed, and judges ticks, frame builds and headless paints by the budget in `CLAUDE.md`. A play is measured
 from when its towers have landed: they are placed all at once, which no player can do. The figure beside a limit is the
 p50 of every sample or the median of the measured passes' p99, printed with their spread. The frames a boss's turn holds
-still have rows of their own (Held), against the same budget.
+still have rows of their own (Held), against the same budget. "Panel pulse" is what one render pulse has the EDT do for the
+side panels (the Upgrades panel's states, the Info pane's sheet and its layout), "Panel paint" the paint of both whole, which
+the game does only where something changed; a tower of each type and then an enemy is selected in turn. The click that
+selects is not timed.
 
 ### Which run when
 
@@ -30,7 +33,7 @@ Every run is `mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness -D
 | Arguments | What it plays | Time | When |
 |---|---|---|---|
 | `--store` | the short run, kept as the base of this checkout | 35 s | once, on unchanged code, before the first change |
-| none | the short run: 2x paint only, three passes; printed beside the base | 35 s | after every change to per-tick, per-frame or painting code |
+| none | the short run: 2x paint only, three passes; printed beside the base | 35 s | after every change to per-tick, per-frame, side-panel or painting code |
 | `pick=<node id>` | the same, the first tower of that type taking the node | 35 s | when the run names what you changed as "Not on this board"; store a base with the same `pick=` |
 | `boss=<id>` | that boss's fight, at the same length | 30 s to 2 min | when you changed that boss, its spells or what its fight paints |
 | `only=<TYPE>`, `zones`, `hexes`, `nukes`, `beacons` | a tower on every cell, most of one kind; never judged | 1 to 2 min | to learn what a look costs in a crowd: report it, don't tune to it |
