@@ -18,10 +18,19 @@ import java.util.Set;
  */
 public final class EnemyCatalog {
 
+    /** Kept from its first use on: a bench loads a level for every fight, and the ladders never change. */
+    private static final EnemyCatalog BUILT_IN = registered();
+
     private final Map<String, RankedEnemy> rankedEnemies = new LinkedHashMap<>();
 
     /** A fresh catalog, never shared, so one level's registrations never leak into the next. */
     public static EnemyCatalog builtIn() {
+        EnemyCatalog catalog = new EnemyCatalog();
+        catalog.rankedEnemies.putAll(BUILT_IN.rankedEnemies);
+        return catalog;
+    }
+
+    private static EnemyCatalog registered() {
         EnemyCatalog catalog = new EnemyCatalog();
         WalkerEnemy.registerIn(catalog);
         KnightEnemy.registerIn(catalog);

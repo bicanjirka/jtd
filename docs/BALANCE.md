@@ -268,11 +268,18 @@ stores the sheet and the page.
 ## What a tower holds
 
 `TowerBench` measures towers the way the rig measures enemies, turned round: the defence is fixed and the wave is
-searched. One build of one tower stands beside the middle of the straight test lane, in the real engine, with its
-upgrade gates waived. A scenario's wave has a fixed shape, and the health of its enemies is searched for the most the
+searched. One build of one tower stands on one cell of the bench's lane, in the real engine, with its upgrade gates
+waived. A scenario's wave has a fixed shape, and the health of its enemies is searched for the most the
 build lets nothing through of, over five seeds. So everything a tower does counts for what it does: a slow for the
 time it buys, a kill for what it triggers, a miss for the leak it causes.
 
+- **The lane** (`BenchLane`) winds: three passes, three and four cells apart, the tower between the first two. From its
+  cell a tower whose range is 2.2 to 6.1 cells sees nine tenths to all of the path it sees from a good cell of a level's
+  board (the mean of the twelve best cells of each level but the Labyrinth). One with a range of 1.5 sees under two
+  thirds, for on a board it stands in a bend: the Obelisk before its range grows holds more in play than the bench says.
+  Enemies are still weighed on a straight lane, since the rig has no range.
+- **Against real enemies**: the bench's last table says how many times a real enemy's health each figure ends at. Far
+  above 1, the figure is of enemies no level sends.
 - **Capacity** is that health in **Walkers**: the health of a Grunt Walker, times how many enemies the wave has,
   times how much tougher than a Walker of its rank the enemy stage found the enemy per point of health
   (`blind` × the Walker's health ÷ its own). A defence of plain mixed damage therefore holds about as many Walkers
@@ -291,7 +298,7 @@ time it buys, a kill for what it triggers, a miss for the leak it causes.
 | armored, plated, resist, hidden, fast | a stream of Veteran Knights, Juggernauts, Templars, Ghosts, Runners | each defence and trick |
 | elusive | a stream of Veteran Walkers at a quarter of Agile | aimed hits that miss: the Agile affix dodges them |
 | regen | a stream of Regenerating Veteran Walkers | enemies that heal themselves: a Regenerating enemy restores a share of its health every second, which Backlash turns into damage |
-| tank | a stream of Veteran Walkers at a third of their speed, fought beside five bare Snipers | what a hex or a mark adds to focused fire; the stream's kills feed what a tower earns by killing |
+| tank | a stream of Veteran Walkers at a little over half their speed, fought beside five bare Snipers | what a hex or a mark adds to focused fire; the stream's kills feed what a tower earns by killing |
 | controlled | a stream of Veteran Walkers, fought beside a bare Obelisk, Sniper and Aerie | enemies slowed and frozen by other towers, as on most boards: a bleed that runs on cells walked is worth less, a stop that lengthens another is worth more |
 
 Every scenario is fought twice: alone, and beside two fixed partners, a bare Sniper and a bare Burst, or five bare

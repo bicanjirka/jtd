@@ -143,7 +143,12 @@ public final class TowerBench {
             ReportPage.store(TEAM_SHEET, teamTable);
         }
         ReportPage.store(SCENARIO_SHEET, scenarioTable);
-        ReportPage.publish(PAGE, BenchPage.TITLE, BenchPage.INTRO, List.of(scenarioTable, towers, pairTable, teamTable));
+        ReportPage.Table against = page.against(towers.rows(), teamTable.rows());
+        ReportPage.say(String.format(Locale.ROOT, "%n== Against real enemies: health each figure ends at, in times the game's%n%s",
+                String.join(" ", against.header())));
+        against.rows().stream().filter(row -> options.towers().stream().anyMatch(type -> type.displayName().equals(row.getFirst())))
+                .forEach(row -> ReportPage.say(String.join(" ", row)));
+        ReportPage.publish(PAGE, BenchPage.TITLE, BenchPage.INTRO, List.of(scenarioTable, towers, pairTable, teamTable, against));
         ReportPage.say("Stored in " + ReportPage.FOLDER);
     }
 

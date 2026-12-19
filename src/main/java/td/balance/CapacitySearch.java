@@ -16,7 +16,7 @@ record CapacitySearch(int seeds, double tolerance) {
 
     static final long FIRST_SEED = 1L;
     private static final int SEEDS = 5;
-    private static final double TOLERANCE = 0.02;
+    private static final double TOLERANCE = 0.04;
     private static final int SCOUT_SEEDS = 2;
     private static final double SCOUT_TOLERANCE = 0.05;
     private static final double STEP = 1.5;

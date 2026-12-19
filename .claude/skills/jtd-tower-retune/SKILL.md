@@ -295,10 +295,8 @@ the tower's `StrategyBuilds` names and `docs/CONTENT.md`; then
 
 ## Lessons from the Obelisk's retune
 
-- **Allow for how much path a range covers.** The bench's lane is straight and passed once, so it overrates a short
-  range. A real level's path in reach against the lane's, over the five best cells of each level but Labyrinth: 2.35
-  times at 1.5 to 2 cells, 2.6 at 2.2, 2.95 at 3.2, 3.1 at 3.5, 3.5 at 4.5. Divide a tower's ratio to the Sniper by
-  the Sniper's figure over its own, each at its range in that tier: about 1.3 for the Obelisk (1.5 at Tier I) and 1.2
-  for the Scorcher.
+- **A range under two cells reads low on the bench.** Its lane shows every longer range about the path a real board
+  does, but a tower that reaches 1.5 cells stands in a bend there: allow the Obelisk up to half as much again until its
+  range grows.
 - **Judge a support pick among other towers, not by its alone columns.** Put the same team into `StrategyTeams` once
   for each member of the cluster (scratch, never committed) and compare what the teams hold.

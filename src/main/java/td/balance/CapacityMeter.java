@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
@@ -80,6 +81,11 @@ final class CapacityMeter {
     }
 
     private record Job(Scenario scenario, List<Stand> stands, double guess) {
+
+        /** The same for two jobs that are one fight: scenarios may differ only in who stands beside the subject. */
+        List<Object> fight() {
+            return List.of(this.scenario.wave(), this.stands);
+        }
     }
 
     /** The most health per enemy at which {@code stands} hold {@code scenario}, averaged over the search's seeds. */
@@ -217,7 +223,12 @@ final class CapacityMeter {
     }
 
     private List<Double> thresholds(List<Job> jobs) {
-        return jobs.parallelStream().map(job -> this.threshold(job.scenario(), job.stands(), job.guess())).toList();
+        Map<List<Object>, Job> distinct = new LinkedHashMap<>();
+        jobs.forEach(job -> distinct.putIfAbsent(job.fight(), job));
+        Map<List<Object>, Double> found = distinct.entrySet().parallelStream().collect(Collectors.toConcurrentMap(
+                Map.Entry::getKey, fight -> this.threshold(fight.getValue().scenario(), fight.getValue().stands(),
+                        fight.getValue().guess())));
+        return jobs.stream().map(job -> found.get(job.fight())).toList();
     }
 
     private static List<Stand> stands(TowerFactory.Type type, Build build, Scenario scenario) {

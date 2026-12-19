@@ -5,7 +5,6 @@ import td.balance.BenchLane.Stand;
 import td.balance.BenchScenarios.Scenario;
 import td.balance.CapacityMeter.PairHold;
 import td.balance.CapacityMeter.Side;
-import td.balance.StrategyTeams.Strategy;
 import td.path.Point;
 import td.tower.TowerFactory;
 
@@ -17,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
+import java.util.stream.IntStream;
 
 /**
  * Measures whole defences: one of every judged tower round one stretch of lane, the same with every support tower
@@ -45,7 +46,8 @@ final class TeamMeter {
     private final WalkerWeights weights;
     private final List<TowerFactory.Type> everyone;
     private final Map<TowerFactory.Type, List<Build>> builds = new LinkedHashMap<>();
-    private final Map<String, Double> alone = new ConcurrentHashMap<>();
+    /** The health a member holds of a scenario with no other tower, measured once however many teams it is in. */
+    private final Map<Alone, Double> alone = new ConcurrentHashMap<>();
 
     /** A meter of the scenarios teams fight among {@code scenarios}, searched as {@code search} says. */
     TeamMeter(CapacitySearch search, List<Scenario> scenarios, WalkerWeights weights) {
@@ -76,19 +78,23 @@ final class TeamMeter {
     List<TeamCapacity> teams() {
         List<TowerFactory.Type> judged = this.everyone.stream().filter(type -> TowerSheet.isRival(type.name())).toList();
         Map<TowerFactory.Type, Build> best = this.picked(judged, Map.of(), Set.of());
-        List<TeamCapacity> capacities = new ArrayList<>(this.measured(JUDGED, best));
+        List<Standing> standings = new ArrayList<>(this.climb(JUDGED, best));
         for (TowerFactory.Type left : judged) {
             Map<TowerFactory.Type, Build> rest = new LinkedHashMap<>(best);
             rest.remove(left);
-            capacities.add(this.boughtWhole(LESS + left.name(), rest));
+            standings.add(this.boughtWhole(LESS + left.name(), rest));
         }
+        List<Supplier<List<Standing>>> others = new ArrayList<>();
         if (!judged.equals(this.everyone)) {
-            capacities.addAll(this.measured(SUPPORTED, this.picked(this.everyone, best, Set.of())));
+            others.add(() -> this.climb(SUPPORTED, this.picked(this.everyone, best, Set.of())));
         }
-        for (Strategy strategy : StrategyTeams.all()) {
-            capacities.addAll(this.measured(strategy.name(), this.picked(strategy.members(), Map.of(), strategy.picks())));
-        }
-        return capacities;
+        StrategyTeams.all().forEach(strategy -> others.add(
+                () -> this.climb(strategy.name(), this.picked(strategy.members(), Map.of(), strategy.picks()))));
+        others.parallelStream().map(Supplier::get).toList().forEach(standings::addAll);
+        standings.stream().flatMap(standing -> this.standsOf(standing).stream())
+                .flatMap(stand -> this.fought.stream().map(scenario -> new Alone(scenario, stand))).distinct().toList()
+                .parallelStream().forEach(one -> this.alone.put(one, this.meter.threshold(one.scenario(), List.of(one.stand()), FIRST_GUESS)));
+        return standings.parallelStream().map(this::measured).toList();
     }
 
     /**
@@ -120,15 +126,17 @@ final class TeamMeter {
             open.put(type, ways);
             picks.put(type, ways.getFirst());
         }
-        double held = this.held(picks);
+        List<Double> edges = this.edges(picks, this.fought.stream().map(_ -> FIRST_GUESS).toList());
         for (int round = 0; round < ROUNDS; round++) {
             boolean moved = false;
             for (Map.Entry<TowerFactory.Type, List<Build>> tower : open.entrySet()) {
                 List<Build> others = tower.getValue().stream().filter(way -> way != picks.get(tower.getKey())).toList();
-                List<Double> each = others.parallelStream().map(way -> this.held(with(picks, tower.getKey(), way))).toList();
+                List<Double> near = edges;
+                List<List<Double>> each = others.parallelStream()
+                        .map(way -> this.edges(with(picks, tower.getKey(), way), near)).toList();
                 for (int i = 0; i < others.size(); i++) {
-                    if (each.get(i) > held * (1 + TowerSheet.NOISE)) {
-                        held = each.get(i);
+                    if (this.mixed(each.get(i)) > this.mixed(edges) * (1 + TowerSheet.NOISE)) {
+                        edges = each.get(i);
                         picks.put(tower.getKey(), others.get(i));
                         moved = true;
                     }
@@ -147,59 +155,64 @@ final class TeamMeter {
         return next;
     }
 
-    /** The Walkers of a mixed wave the team of {@code picks} holds, by the coarse search. */
-    private double held(Map<TowerFactory.Type, Build> picks) {
+    /** The health the team of {@code picks} holds of each scenario, by the coarse search, each started {@code near} one. */
+    private List<Double> edges(Map<TowerFactory.Type, Build> picks, List<Double> near) {
         List<Stand> stands = picks.entrySet().stream().map(pick -> pick.getValue().on(pick.getKey(), this.cellOf(pick.getKey())))
                 .toList();
-        List<Double> each = this.fought.parallelStream()
-                .map(scenario -> this.scout.threshold(scenario, stands, FIRST_GUESS) * this.weights.walkersAPoint(scenario))
-                .toList();
+        return IntStream.range(0, this.fought.size()).parallel().mapToObj(i -> this.scout.threshold(this.fought.get(i), stands,
+                near.get(i) > 0 && !Double.isInfinite(near.get(i)) ? near.get(i) : FIRST_GUESS)).toList();
+    }
+
+    /** The Walkers of a mixed wave that holding {@code edges} of each scenario is. */
+    private double mixed(List<Double> edges) {
         double total = 0;
         double weight = 0;
-        for (int i = 0; i < each.size(); i++) {
-            total += TowerSheet.weightOf(this.fought.get(i).name()) * each.get(i);
-            weight += TowerSheet.weightOf(this.fought.get(i).name());
+        for (int i = 0; i < edges.size(); i++) {
+            Scenario scenario = this.fought.get(i);
+            total += TowerSheet.weightOf(scenario.name()) * edges.get(i) * this.weights.walkersAPoint(scenario);
+            weight += TowerSheet.weightOf(scenario.name());
         }
         return weight == 0 ? 0 : total / weight;
     }
 
-    /** The team of {@code picks} at every stage of the climb to them: together, and each member alone on its cell. */
-    private List<TeamCapacity> measured(String team, Map<TowerFactory.Type, Build> picks) {
+    /** A team to measure, as it is bought at one stage. */
+    private record Standing(String team, int stage, List<Side> members) {
+    }
+
+    /** The team of {@code picks} at every stage of the climb to them. */
+    private List<Standing> climb(String team, Map<TowerFactory.Type, Build> picks) {
         Map<TowerFactory.Type, List<Build>> climbs = new LinkedHashMap<>();
         picks.forEach((type, top) -> climbs.put(type, BenchBuilds.climbTo(this.builds.get(type), top)));
         int stages = climbs.values().stream().mapToInt(List::size).min().orElse(0);
-        List<TeamCapacity> capacities = new ArrayList<>();
-        for (int stage = 0; stage < stages; stage++) {
-            int bought = stage;
-            capacities.add(this.standing(team, stage - 1, climbs.entrySet().stream()
-                    .map(climb -> new Side(climb.getKey(), climb.getValue().get(bought))).toList()));
-        }
-        return capacities;
+        return IntStream.range(0, stages).mapToObj(stage -> new Standing(team, stage - 1, climbs.entrySet().stream()
+                .map(climb -> new Side(climb.getKey(), climb.getValue().get(stage))).toList())).toList();
     }
 
-    /** The team of {@code picks} as they are, each bought whole: together, and each member alone on its cell. */
-    private TeamCapacity boughtWhole(String team, Map<TowerFactory.Type, Build> picks) {
+    /** The team of {@code picks} as they are, each bought whole. */
+    private Standing boughtWhole(String team, Map<TowerFactory.Type, Build> picks) {
         int stage = picks.entrySet().stream()
                 .mapToInt(pick -> BenchBuilds.climbTo(this.builds.get(pick.getKey()), pick.getValue()).size() - 2).min().orElse(-1);
-        return this.standing(team, stage, picks.entrySet().stream().map(pick -> new Side(pick.getKey(), pick.getValue())).toList());
+        return new Standing(team, stage, picks.entrySet().stream().map(pick -> new Side(pick.getKey(), pick.getValue())).toList());
     }
 
-    private TeamCapacity standing(String team, int stage, List<Side> members) {
-        List<Stand> stands = members.stream().map(member -> member.build().on(member.type(), this.cellOf(member.type())))
-                .toList();
+    /** What {@code standing} holds: together, and each member alone on its cell. */
+    private TeamCapacity measured(Standing standing) {
+        List<Stand> stands = this.standsOf(standing);
         List<PairHold> holds = this.fought.parallelStream().map(scenario -> {
-            double apart = stands.stream().mapToDouble(stand -> this.aloneOn(scenario, stand)).sum();
+            double apart = stands.stream().mapToDouble(stand -> this.alone.get(new Alone(scenario, stand))).sum();
             double together = this.meter.threshold(scenario, stands, Math.max(FIRST_GUESS, apart));
             double weight = this.weights.walkersAPoint(scenario);
             return new PairHold(together * weight, apart * weight, apart > 0 ? together / apart : Double.NaN);
         }).toList();
-        return new TeamCapacity(team, stage, members, holds);
+        return new TeamCapacity(standing.team(), standing.stage(), standing.members(), holds);
     }
 
-    /** The health {@code stand} holds of {@code scenario} with no other tower, measured once however many teams it is in. */
-    private double aloneOn(Scenario scenario, Stand stand) {
-        String key = scenario.name() + " " + stand.type() + " " + stand.xp() + " " + String.join(",", stand.owned());
-        return this.alone.computeIfAbsent(key, _ -> this.meter.threshold(scenario, List.of(stand), FIRST_GUESS));
+    private List<Stand> standsOf(Standing standing) {
+        return standing.members().stream().map(member -> member.build().on(member.type(), this.cellOf(member.type()))).toList();
+    }
+
+    /** One tower on its cell against one scenario. */
+    private record Alone(Scenario scenario, Stand stand) {
     }
 
     private Point cellOf(TowerFactory.Type type) {

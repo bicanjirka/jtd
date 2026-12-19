@@ -1,6 +1,7 @@
 package td.balance;
 
 import td.enemy.EnemyCatalog;
+import td.enemy.EnemyDefinition;
 import td.enemy.Rank;
 import td.enemy.RankedEnemy;
 import td.level.LevelDefinition;
@@ -28,7 +29,7 @@ final class BenchScenarios {
     private static final String PLAIN = "walker";
     /** The towers a subject's help is measured on: the two cheapest, one that picks a target and one that hits an area. */
     private static final List<BenchLane.Stand> PARTNERS = List.of(
-            new BenchLane.Stand(TowerFactory.Type.SNIPER, new Point(5, 0), List.of()),
+            new BenchLane.Stand(TowerFactory.Type.SNIPER, BenchLane.THIRD, List.of()),
             new BenchLane.Stand(TowerFactory.Type.BURST, BenchLane.SECOND, List.of()));
     /** The scenarios pairs of towers fight. */
     private static final List<String> PAIRED = List.of("stream", "group", "armored", "hidden");
@@ -36,14 +37,14 @@ final class BenchScenarios {
     private static final List<String> TEAMED = List.of("stream", "group", "boss", "armored", "plated", "resist", "hidden",
             "fast");
     /** Five Snipers beside the subject: the focused fire a support's payout is measured on. */
-    private static final List<BenchLane.Stand> FOCUS = Stream.of(new Point(3, 0), new Point(4, 0), new Point(5, 0),
-            new Point(7, 0), new Point(8, 0)).map(cell -> new BenchLane.Stand(TowerFactory.Type.SNIPER, cell, List.of()))
+    private static final List<BenchLane.Stand> FOCUS = Stream.of(new Point(2, 3), BenchLane.THIRD, new Point(4, 2),
+            BenchLane.SECOND, new Point(6, 3)).map(cell -> new BenchLane.Stand(TowerFactory.Type.SNIPER, cell, List.of()))
             .toList();
-    private static final double TANK_SPEED = 0.3;
+    private static final double TANK_SPEED = 0.6;
     /** A Sniper beside towers that slow and freeze, as most boards have: what a hit is worth on enemies held in place. */
     private static final List<BenchLane.Stand> CONTROL = List.of(
-            new BenchLane.Stand(TowerFactory.Type.OBELISK, new Point(4, 0), List.of()),
-            new BenchLane.Stand(TowerFactory.Type.SNIPER, new Point(5, 0), List.of()),
+            new BenchLane.Stand(TowerFactory.Type.OBELISK, new Point(2, 3), List.of()),
+            new BenchLane.Stand(TowerFactory.Type.SNIPER, BenchLane.THIRD, List.of()),
             new BenchLane.Stand(TowerFactory.Type.AERIE, BenchLane.SECOND, List.of()));
     private static final int GROUP = 12;
     private static final int GROUP_SPACING = 7;
@@ -166,6 +167,11 @@ final class BenchScenarios {
             return this.team.isEmpty() ? PARTNERS : this.team;
         }
 
+        /** What tells its wave from another's, whatever it is called and whoever meets it. */
+        List<Object> wave() {
+            return List.of(this.kind, this.rank, this.spacing, this.count, this.affix, this.speed);
+        }
+
         Scenario withPartners() {
             return new Scenario(this.name + BESIDE_MARK, this.kind, this.rank, this.spacing, this.count, true,
                     this.tests + this.besideWords(), this.affix, this.speed, this.team);
@@ -173,7 +179,8 @@ final class BenchScenarios {
 
         private String besideWords() {
             return this.team.isEmpty() ? ", beside a bare Sniper and a bare Burst"
-                    : ", beside " + this.team.size() + " bare " + this.team.getFirst().type().displayName() + "s";
+                    : ", beside a bare " + this.team.stream().map(stand -> stand.type().displayName())
+                            .collect(Collectors.joining(", "));
         }
 
         /** The wave as a script of {@code id}, numbered when its enemies differ. */
@@ -201,9 +208,19 @@ final class BenchScenarios {
             return b == 0 ? a : gcd(b, a % b);
         }
 
+        /** The points of health an enemy of its kind and rank has in the game. */
+        double realHealth() {
+            EnemyDefinition real = this.ladder().definitionFor(this.rank);
+            return real.baseHealth() / (double) real.healthDivisor();
+        }
+
+        private RankedEnemy ladder() {
+            return LADDERS.computeIfAbsent(this.kind, id -> EnemyCatalog.builtIn().ranked(id));
+        }
+
         /** The lane with this wave, its enemies at their shares of {@code health} points. */
         LevelDefinition lane(double health) {
-            RankedEnemy ladder = LADDERS.computeIfAbsent(this.kind, id -> EnemyCatalog.builtIn().ranked(id));
+            RankedEnemy ladder = this.ladder();
             List<RankedEnemy> mobs = new ArrayList<>();
             for (int slot = 0; slot < this.count; slot++) {
                 double points = health * this.share(slot);
@@ -211,7 +228,7 @@ final class BenchScenarios {
                         Math.max(1, (int) Math.round(points * definition.healthDivisor())), 0)
                         .withBaseSpeed((float) (definition.baseSpeed() * this.speed))));
             }
-            return PowerBench.lane(EnemyMeter.NO_CONTENT.withCustomRankedEnemies(mobs), this.script(MOB));
+            return BenchLane.sending(mobs, this.script(MOB));
         }
     }
 }

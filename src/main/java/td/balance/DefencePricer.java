@@ -78,7 +78,7 @@ final class DefencePricer {
 
         static Ground of(LevelDefinition level, Yardstick yardstick) {
             BoardSurvey survey = BoardSurvey.of(level);
-            BoardSurvey bench = BoardSurvey.of(PowerBench.lane(EnemyMeter.NO_CONTENT, "walker"));
+            BoardSurvey bench = BoardSurvey.of(BenchLane.sending(List.of(), "walker"));
             double cells = Arrays.stream(TowerFactory.Type.values())
                     .filter(type -> TowerSheet.isRival(type.name()))
                     .mapToDouble(type -> bench.reach(type) / bench.scale()).average().orElse(1);

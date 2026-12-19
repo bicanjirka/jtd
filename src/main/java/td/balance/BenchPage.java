@@ -13,6 +13,7 @@ import td.wave.WaveScript;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -27,7 +28,7 @@ final class BenchPage {
             against fixed waves whose enemies' health is searched for the most the build holds. Click a column to
             sort.""";
     private static final List<String> SCENARIO_HEADER = List.of("scenario", "wave", "enemy", "rank", "enemies", "walk s",
-            "toughness", "walkers a point", "partners", "tests");
+            "toughness", "walkers a point", "real", "partners", "tests");
 
     private final List<Scenario> scenarios;
     private final WalkerWeights weights;
@@ -142,8 +143,44 @@ final class BenchPage {
                     scenario.kind(), scenario.rank().name().toLowerCase(Locale.ROOT), String.valueOf(scenario.count()),
                     ReportPage.number(capacity.walkSeconds()), ReportPage.number(this.weights.toughnessOf(scenario)),
                     String.format(Locale.ROOT, "%.4f", this.weights.walkersAPoint(scenario)),
+                    ReportPage.number(this.realWave(scenario)),
                     capacity.partners().map(BenchPage::walkers).orElse("-"), scenario.tests());
         }).toList();
+    }
+
+    /** The Walkers {@code scenario}'s wave is worth at the health its enemies have in the game. */
+    private double realWave(Scenario scenario) {
+        return scenario.realHealth() * this.weights.walkersAPoint(scenario);
+    }
+
+    /**
+     * How tough the enemies were the figures of {@code towers} and {@code teams} end at, in times the health they have in
+     * the game: one row for each tower bare and bought whole to each tier, then one for each team at each stage.
+     */
+    ReportPage.Table against(List<List<String>> towers, List<List<String>> teams) {
+        List<Scenario> alone = this.scenarios.stream().filter(scenario -> !scenario.beside()).toList();
+        List<Scenario> teamed = BenchScenarios.teamed(this.scenarios);
+        List<String> header = new ArrayList<>(List.of("who", "build"));
+        alone.forEach(scenario -> header.add(scenario.name()));
+        List<List<String>> rows = new ArrayList<>();
+        towers.stream().filter(row -> Set.of(BenchBuilds.BARE, BenchBuilds.FULL).contains(row.get(this.header().indexOf("role"))))
+                .forEach(row -> rows.add(this.multiples(List.of(row.get(1), row.get(2)), alone, alone, row, this.header())));
+        teams.forEach(row -> rows.add(this.multiples(List.of(row.get(0), row.get(1)), alone, teamed, row, this.teamHeader())));
+        return ReportPage.Table.of("Against real enemies", header, rows).noted("""
+                The health each figure ends at, in times the health an enemy of that kind and rank has in the game. Around 1
+                the bench fights what a player meets; far above it, the figure is of enemies no level sends, and a
+                tower that counts on an enemy living long, or on its dying, is read for what it does to those.""");
+    }
+
+    private List<String> multiples(List<String> who, List<Scenario> columns, List<Scenario> fought, List<String> row,
+                                   List<String> header) {
+        List<String> cells = new ArrayList<>(who);
+        for (Scenario scenario : columns) {
+            String held = fought.contains(scenario) ? row.get(header.indexOf(scenario.name())) : "";
+            cells.add(held.isEmpty() || "inf".equals(held) ? held
+                    : ReportPage.number(Double.parseDouble(held) / this.realWave(scenario)));
+        }
+        return cells;
     }
 
     /** The build table over {@code rows}. */
@@ -184,6 +221,7 @@ final class BenchPage {
         return ReportPage.Table.of("The scenarios", SCENARIO_HEADER, rows).noted("""
                 walk s: the seconds its first enemy takes to cross the lane. toughness: how many times as tough as a Walker of its rank the enemy stage found the enemy, per point
                 of health. walkers a point: the Walkers one point of health on every enemy of the wave is worth.
+                real: the Walkers the wave is worth when its enemies have the health they have in the game.
                 partners: what the two partners hold with no subject, in Walkers.""");
     }
 

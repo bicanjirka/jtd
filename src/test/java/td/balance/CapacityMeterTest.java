@@ -1,7 +1,6 @@
 package td.balance;
 
 import org.junit.jupiter.api.Test;
-import td.path.Point;
 import td.tower.TowerFactory;
 
 import java.util.List;
@@ -18,7 +17,7 @@ class CapacityMeterTest {
     @Test
     void theHealthABuildHoldsLiesBetweenOneItHoldsAndOneThatLeaks() {
         CapacityMeter meter = new CapacityMeter(new CapacitySearch(1, 0.1), List.of(STREAM), WalkerWeights.plain());
-        List<BenchLane.Stand> stands = List.of(new BenchLane.Stand(TowerFactory.Type.SNIPER, new Point(6, 0), List.of()));
+        List<BenchLane.Stand> stands = List.of(new BenchLane.Stand(TowerFactory.Type.SNIPER, BenchLane.SUBJECT, List.of()));
 
         double held = meter.threshold(STREAM, stands, 60);
 
@@ -30,7 +29,7 @@ class CapacityMeterTest {
     @Test
     void theSearchFindsTheSameHealthFromAGuessFarBelowAndFarAbove() {
         CapacityMeter meter = new CapacityMeter(new CapacitySearch(1, 0.05), List.of(STREAM), WalkerWeights.plain());
-        List<BenchLane.Stand> stands = List.of(new BenchLane.Stand(TowerFactory.Type.SNIPER, new Point(6, 0), List.of()));
+        List<BenchLane.Stand> stands = List.of(new BenchLane.Stand(TowerFactory.Type.SNIPER, BenchLane.SUBJECT, List.of()));
 
         double fromBelow = meter.threshold(STREAM, stands, 1);
         double fromAbove = meter.threshold(STREAM, stands, 5_000);
@@ -43,7 +42,7 @@ class CapacityMeterTest {
         CapacityMeter meter = new CapacityMeter(new CapacitySearch(1, 0.1), List.of(STREAM), WalkerWeights.plain());
 
         double held = meter.threshold(STREAM,
-                List.of(new BenchLane.Stand(TowerFactory.Type.BEACON, new Point(6, 0), List.of())), 60);
+                List.of(new BenchLane.Stand(TowerFactory.Type.BEACON, BenchLane.SUBJECT, List.of())), 60);
 
         assertThat(held).isZero();
     }

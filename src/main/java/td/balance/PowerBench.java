@@ -32,7 +32,7 @@ import java.util.function.DoubleFunction;
 final class PowerBench {
 
     /** How long the straight lane of a {@link #lane} is. */
-    static final int LANE_CELLS = 14;
+    private static final int LANE_CELLS = 14;
     private static final int LANE_HEIGHT = 3;
     private static final int UNLIMITED_LIVES = 1_000_000;
     private static final int TICK_BUDGET = 40_000;
@@ -55,8 +55,13 @@ final class PowerBench {
      */
     static LevelDefinition lane(LevelDefinition content, String script) {
         PathDefinition path = PathDefinition.of(List.of(new Point(-1, 1), new Point(LANE_CELLS, 1)));
-        return LevelDefinition.of("Power lane", LANE_CELLS, LANE_HEIGHT, List.of(path),
-                        List.of(RoundDefinition.of(script), RoundDefinition.of(NOTHING)))
+        return sending(LevelDefinition.of("Power lane", LANE_CELLS, LANE_HEIGHT, List.of(path), List.of(RoundDefinition.of(NOTHING))),
+                content, script);
+    }
+
+    /** {@code board} with one round, {@code script}, of {@code content}'s enemies, as {@link #lane} sends it. */
+    static LevelDefinition sending(LevelDefinition board, LevelDefinition content, String script) {
+        return board.withRounds(List.of(RoundDefinition.of(script), RoundDefinition.of(NOTHING)))
                 .withCustomEnemies(content.customEnemies().stream().map(PowerBench::neverStanding).toList())
                 .withCustomRankedEnemies(content.customRankedEnemies().stream()
                         .map(enemy -> enemy.cloneAs(enemy.definitionFor(Rank.BOSS).id(), PowerBench::neverStanding))
