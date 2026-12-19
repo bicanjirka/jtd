@@ -1,6 +1,8 @@
 # Plan: the level's end
 
-Implements [`docs/features/FEATURE-level-end.md`](../features/FEATURE-level-end.md). Written against `59e8c80b2`.
+> **Built** on 2026-12-19, every phase.
+
+Implements [`docs/features/shipped/FEATURE-level-end.md`](../../features/shipped/FEATURE-level-end.md). Written against `59e8c80b2`.
 Mockups, 1:1 at 850 × 613: [`level-end/sheet-win.png`](level-end/sheet-win.png),
 [`level-end/sheet-loss.png`](level-end/sheet-loss.png), [`level-end/sheet-lifted.png`](level-end/sheet-lifted.png).
 

@@ -12,7 +12,7 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
   wave walks. One of them could be the focus mark: click an enemy and every tower that picks one target takes it first.
   Idea only.
 - **Statistics per tower per node**: what each ability or node of a tower did over the level, in the tower panel and
-  the end sheet of `docs/features/FEATURE-level-end.md`, so a player sees what a node is worth in their play. Needs a
+  the end sheet of `docs/features/shipped/FEATURE-level-end.md`, so a player sees what a node is worth in their play. Needs a
   rule for who is credited with damage a node only raises (a crit, a debuff). Idea only.
 - **Balance after the next-gen towers** (`docs/features/FEATURE-balance-after-next-gen-towers.md`): the second pass,
   played by the built towers: the game's absolute difficulty, the floor and ceiling in play, lives, the bosses.

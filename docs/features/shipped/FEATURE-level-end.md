@@ -1,7 +1,8 @@
 # Feature Request: The end of a level
 
-> **Status: requested.** Settled with the owner on 2026-12-18 in one grilling. Every decision is under "Decisions
-> made"; nothing is open for the owner. Planning does the design.
+> **Status: implemented** (2026-12-19), by `docs/plans/shipped/level-end.md`; the rule over both ends is ADR 0052.
+> Settled with the owner on 2026-12-18 in one grilling, four more answers on 2026-12-19. "Current state" below is
+> the state before the feature.
 
 ## Summary
 
@@ -151,13 +152,13 @@ on the tick that decides it.
 - **Headless play ends at once.**
 - **Esc hides and brings back the sheet.**
 - **Retries roll the statistics back** with the checkpoint.
+- **Restart level is X**, and works only once the level is over (2026-12-19).
+- **Once the level is over, Z, X and M act at once**, with no question, while a won ending still plays too (2026-12-19).
+- **The MVP's place is a small map**: the board's outline, the level's lanes and a dot in the tower's colour (2026-12-19).
 
-## Open questions
+## What was built otherwise than asked
 
-- Whether the biggest area hit can be counted as one event (planning; if not, a `TODO.md` entry).
-
----
-
-*After planning and implementation, update this document rather than deleting it: mark it implemented, prune
-resolved open questions, and either promote deferred scope to a new request or note it's still wanted for a later
-version.*
+- **The biggest area hit ships**: a blast adds up its own hits and reports them once. What a blast sets off counts as
+  its own.
+- **A Boss list longer than its room** shows the first two and how many more there were; no built-in level fills it.
+- **The card has one size.** In a window made smaller than 660 × 420 of board room its edges are cut; the keys still work.
