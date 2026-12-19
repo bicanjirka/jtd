@@ -220,6 +220,10 @@ final class PerkPictograms {
             Map.entry("obelisk.rune_of_shadow", "S O12 12 8.6 ; F O14.6 10.4 6.4"),
             // Knell
             Map.entry("obelisk.knell", "F M12 3.2C8.4 3.2 6.2 6.2 6.2 9.6V14L4 16.8V17.6H20V16.8L17.8 14V9.6C17.8 6.2 15.6 3.2 12 3.2Z ; F O12 19.6 2.2 ; S M12 3.2V1.8 ; S M2 6.4C2.8 4.6 3.8 3.4 5.2 2.6 M22 6.4C21.2 4.6 20.2 3.4 18.8 2.6"),
+            // Moon Shadow
+            Map.entry("obelisk.moon_shadow", "F M14.2 2.6A9.6 9.6 0 1 0 21.4 14.6A7.6 7.6 0 1 1 14.2 2.6Z ; T M3 21.4L8.4 16"),
+            // Yesterday
+            Map.entry("obelisk.yesterday", "S M5.2 8.2A8 8 0 1 1 4 12.6 ; F M2 4.6L7.8 4.2L6.6 9.6Z ; F O12 12 2.4"),
             // Deep Toll
             Map.entry("obelisk.deep_toll", "F M12 1.5C9.4 1.5 7.9 3.7 7.9 6.1V9.3L6.3 11.3V11.9H17.8V11.3L16.2 9.3V6.1C16.2 3.7 14.6 1.5 12 1.5Z ; F O12 13.3 1.6 ; F M5 17.4H19V19H5Z M3 20.4H21V22H3Z"),
             // Afterglow

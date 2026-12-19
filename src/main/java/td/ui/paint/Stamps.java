@@ -129,10 +129,12 @@ public final class Stamps {
 
     /**
      * Paints {@code drawing} turned as {@link #paintTurned} does, for what many things draw at one heading in one paint:
-     * the stamp is turned once for all of them and placed by each unturned, to the nearest device pixel.
+     * the stamp is turned once for all of them and placed by each unturned, to the nearest device pixel. {@code look}
+     * names the stamp and {@code heading} its turned copy, so that things that draw one stamp at two headings in a paint
+     * keep one stamp: those that pass an equal {@code heading} are turned alike.
      */
-    public static void paintTurnedAlike(Graphics2D g2, Object look, float x, float y, double radians, double left,
-            double top, double right, double bottom, Consumer<Graphics2D> drawing) {
+    public static void paintTurnedAlike(Graphics2D g2, Object look, Object heading, float x, float y, double radians,
+            double left, double top, double right, double bottom, Consumer<Graphics2D> drawing) {
         AffineTransform board = g2.getTransform();
         if (!KeptPictures.plain(board)) {
             paintTurned(g2, look, x, y, radians, left, top, right, bottom, drawing);
@@ -143,10 +145,11 @@ public final class Stamps {
         Picture stamp = kept.part(KEPT).shown(key)
                 .orElseGet(() -> firstSight(kept, key, left, top, right, bottom, drawing));
         Map<Key, TurnedCopy> copies = kept.part(TURNED);
-        TurnedCopy copy = copies.get(key);
+        Key turned = heading.equals(look) ? key : new Key(heading, key.deviceSteps());
+        TurnedCopy copy = copies.get(turned);
         if (copy == null) {
             copy = new TurnedCopy(stamp, radians);
-            copies.put(key, copy);
+            copies.put(turned, copy);
         } else {
             copy.turn(stamp, radians);
         }

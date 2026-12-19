@@ -31,26 +31,27 @@ public final class SunClock {
         return Math.floorMod(tickOfWave, DAY_TICKS) == 0;
     }
 
-    /** The shadow's heading {@code tickOfWave} ticks into the wave; a fraction of a tick turns it part of a step. */
-    public static double radiansAt(double tickOfWave) {
+    /**
+     * The shadow's heading {@code tickOfWave} ticks into the wave, on a day it runs {@code backward} or not; a fraction
+     * of a tick turns it part of a step. A day that runs backward turns the other way from the same noon to the next, so
+     * the shadow never jumps.
+     */
+    public static double radiansAt(double tickOfWave, boolean backward) {
         double intoDay = tickOfWave - Math.floor(tickOfWave / DAY_TICKS) * DAY_TICKS;
-        return Bearing.normalized(NOON_RADIANS - intoDay * RADIANS_PER_TICK);
+        return Bearing.normalized(NOON_RADIANS + (backward ? intoDay : -intoDay) * RADIANS_PER_TICK);
+    }
+
+    /** Which step of its day the shadow takes in the tick that ends {@code tickOfWave} ticks into the wave, from 0. */
+    static int stepOfDay(int tickOfWave) {
+        return Math.floorMod(tickOfWave - 1, DAY_TICKS);
     }
 
     /**
-     * The heading the shadow's step that ends {@code tickOfWave} ticks into the wave starts from: what
-     * {@link #sweptFrom} asks, worked out once for every bearing of the tick.
+     * Which step of a day the shadow crosses {@code bearing} in, turning {@code backward} or not: worked out from the
+     * bearing alone, so each bearing falls in exactly one step a day, however the steps' edges round.
      */
-    static double stepStart(int tickOfWave) {
-        return radiansAt(tickOfWave - 1);
-    }
-
-    /**
-     * Whether the shadow crossed {@code bearing} in the step that starts at {@code stepStart}. Half-open, so a still
-     * bearing is crossed exactly once a day.
-     */
-    static boolean sweptFrom(double stepStart, double bearing) {
-        double behind = (stepStart - bearing) % TWO_PI;
-        return (behind < 0 ? behind + TWO_PI : behind) < RADIANS_PER_TICK;
+    static int stepCrossing(double bearing, boolean backward) {
+        double turned = backward ? bearing - NOON_RADIANS : NOON_RADIANS - bearing;
+        return Math.floorMod((int) Math.floor(turned / RADIANS_PER_TICK), DAY_TICKS);
     }
 }

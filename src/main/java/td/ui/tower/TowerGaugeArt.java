@@ -79,6 +79,11 @@ final class TowerGaugeArt {
     private static final float BAR_GLINT = 0.35f;
     private static final int BAR_STEPS = 40;
     private static final Color OIL = RoleColors.colorFor(Palette.TOWER_STREAM_MIDDLE);
+    /** A day's notch in gauge heights: so tall, so far from the next; an empty one keeps this much of its strength. */
+    private static final float NOTCH_HEIGHT = 0.7f;
+    private static final float NOTCH_STEP = 0.36f;
+    private static final float NOTCH_EMPTY = 0.3f;
+    private static final Color BACKWARD = EffectLooks.color(EffectLook.SUNDIAL);
     /** Heights are kept in quarters of a board pixel. */
     private static final float HEIGHT_STEPS = 4f;
 
@@ -97,6 +102,9 @@ final class TowerGaugeArt {
     private record BarLook(int fillSteps, int heightSteps) {
     }
 
+    private record NotchLook(int days, int full, boolean backward, int heightSteps) {
+    }
+
     private TowerGaugeArt() {
     }
 
@@ -111,7 +119,31 @@ final class TowerGaugeArt {
             case TowerGaugeDraw.Charges charges -> paintCharges(g2, charges, draw.x(), middle, h, steps);
             case TowerGaugeDraw.Queue queue -> paintQueue(g2, queue, draw.x(), draw.y(), h, steps, full);
             case TowerGaugeDraw.Fill fill -> paintFill(g2, fill, draw.x(), middle, h, steps);
+            case TowerGaugeDraw.Notches notches -> paintNotches(g2, notches, draw.x(), middle, h, steps);
         }
+    }
+
+    /**
+     * A short stroke for each day, the full ones bright and the rest faint; on the day the sun runs backward all of
+     * them in the shadow's own colour.
+     */
+    private static void paintNotches(Graphics2D g2, TowerGaugeDraw.Notches notches, float x, float y, float h,
+            int steps) {
+        float reach = (notches.days() - 1) * NOTCH_STEP * h / 2f + h;
+        Stamps.paint(g2, new NotchLook(notches.days(), notches.full(), notches.backward(), steps), x, y, -reach, -h,
+                reach, h, g -> {
+                float left = -(notches.days() - 1) * NOTCH_STEP * h / 2f;
+                float half = NOTCH_HEIGHT * h / 2f;
+                for (int i = 0; i < notches.days(); i++) {
+                    float at = left + i * NOTCH_STEP * h;
+                    Line2D notch = new Line2D.Float(at, -half, at, half);
+                    if (notches.backward()) {
+                        edgedLine(g, notch, h, 1f, BACKWARD);
+                    } else {
+                        edgedLine(g, notch, h, i < notches.full() ? 1f : NOTCH_EMPTY, INK);
+                    }
+                }
+            });
     }
 
     private static void paintTally(Graphics2D g2, TowerGaugeDraw.Tally tally, float x, float y, float h, int steps,
@@ -197,11 +229,15 @@ final class TowerGaugeArt {
     }
 
     private static void edgedLine(Graphics2D g, Line2D line, float h, float strength) {
+        edgedLine(g, line, h, strength, INK);
+    }
+
+    private static void edgedLine(Graphics2D g, Line2D line, float h, float strength, Color ink) {
         g.setStroke(new BasicStroke((STROKE + 2 * STROKE_EDGE) * h, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.setColor(withStrength(Symbols.EDGE, strength));
         g.draw(line);
         g.setStroke(new BasicStroke(STROKE * h, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.setColor(withStrength(INK, strength));
+        g.setColor(withStrength(ink, strength));
         g.draw(line);
     }
 

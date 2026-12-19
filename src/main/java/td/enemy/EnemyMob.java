@@ -6,7 +6,7 @@ package td.enemy;
  * Concrete types are reached only through {@link EnemyMobVisitor}.
  */
 public interface EnemyMob extends EnemyTarget, HitReceiver, EnemyWalk, SelfSupport, GroundContact, TallyKeeper,
-        CarryTaker {
+        CarryTaker, LaneSetback {
     void doTick(int gameTime);
 
     <R> R accept(EnemyMobVisitor<R> visitor);

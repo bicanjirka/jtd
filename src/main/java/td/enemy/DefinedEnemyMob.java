@@ -440,6 +440,11 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     @Override
+    public void setBack(int ticks) {
+        this.motion.throwBy(-this.motion.stepsBack(ticks));
+    }
+
+    @Override
     public EnemyInspection.Fate fate() {
         return this.life.fate();
     }

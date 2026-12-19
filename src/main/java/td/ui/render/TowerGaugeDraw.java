@@ -12,7 +12,7 @@ public record TowerGaugeDraw(float x, float y, Gauge gauge) implements TowerEffe
     public static final float TOP_CELLS = 0.43f;
 
     /** What a gauge counts, and so the shape it is drawn in. */
-    public sealed interface Gauge permits Tally, Charges, Queue, Fill {
+    public sealed interface Gauge permits Tally, Charges, Queue, Fill, Notches {
     }
 
     /**
@@ -58,5 +58,9 @@ public record TowerGaugeDraw(float x, float y, Gauge gauge) implements TowerEffe
      * @param share how full it is, 0 to 1
      */
     public record Fill(float share) implements Gauge {
+    }
+
+    /** A notch for each of {@code days}, {@code full} of them full; all of them lit while the day runs {@code backward}. */
+    public record Notches(int days, int full, boolean backward) implements Gauge {
     }
 }

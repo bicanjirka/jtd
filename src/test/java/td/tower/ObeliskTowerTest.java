@@ -9,6 +9,7 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
+import td.enemy.Rank;
 import td.fixtures.BoardFixtures;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
@@ -19,6 +20,7 @@ import td.stat.EnemyStat;
 import td.stat.StatCurves;
 import td.stat.TowerFreeze;
 import td.term.TermText;
+import td.tower.obelisk.MoonSpec;
 import td.tower.obelisk.ObeliskMechanic;
 import td.tower.obelisk.ObeliskSpec;
 import td.tower.obelisk.ObeliskTower;
@@ -28,6 +30,7 @@ import td.tower.obelisk.StoneLook;
 import td.tower.obelisk.StoneSky;
 import td.tower.obelisk.SunClock;
 import td.tower.obelisk.SundialSpec;
+import td.tower.obelisk.YesterdaySpec;
 import td.util.TickRate;
 import td.world.GameWorld;
 
@@ -535,6 +538,120 @@ class ObeliskTowerTest {
                 new Vec2(northEast.getX(), northEast.getY()));
         assertThat(struck).allSatisfy(hit -> assertThat(hit.atTick()).isBetween(1, DAY / 3));
         assertThat(tower.kind().shadowStrikes().recent()).isEmpty();
+    }
+
+    @Test
+    void theMoonGivesItsLargerTollOnlyToAnEnemyThatCarriesRevealedAndTwoStonesGiveItOnceADay() {
+        int revealedToll = 3;
+        UnaryOperator<ObeliskSpec> moonlit = spec -> spec.withSundial(SUNDIAL).withMoon(MoonSpec.rising(revealedToll));
+        ComposedTower<ObeliskTower> first = TowerFixtures.obeliskBringing(this.board, 5, 5, () -> new SpecMechanic(moonlit));
+        ComposedTower<ObeliskTower> second = TowerFixtures.obeliskBringing(this.board, 5, 5, () -> new SpecMechanic(moonlit));
+        FakeEnemyMob plain = FakeEnemyMob.at(first.getX() + cells(2.5f), first.getY());
+        FakeEnemyMob revealed = FakeEnemyMob.at(first.getX(), first.getY() + cells(2.5f));
+        revealed.applyEffect(Effect.revealed(2 * DAY, DamageSink.none()));
+        this.spawn(plain, revealed);
+
+        run(1, DAY, List.of(first, second));
+
+        assertThat(plain.tally(EffectKind.TOLL)).isEqualTo(2);
+        assertThat(revealed.tally(EffectKind.TOLL)).isEqualTo(1 + revealedToll);
+        assertThat(List.of(plain, revealed)).allSatisfy(enemy -> assertThat(hitsOf(enemy, Delivery.HIT)).hasSize(4));
+    }
+
+    /** A stone with the Sundial whose sun runs backward on the first day of every {@code every}, as {@code yesterday} puts back. */
+    private ComposedTower<ObeliskTower> stoneTurningBack(int every, int stepTicks, int mostTicks) {
+        return this.obeliskThat(spec -> spec.withSundial(SUNDIAL)
+                .withYesterday(YesterdaySpec.every(every, every - 1, stepTicks, mostTicks)));
+    }
+
+    @Test
+    void onABackwardDayTheSunsShadowPutsEachEnemyItPassesBackByItsTollUpToTheMostAndOnNoOtherDay() {
+        int step = 10;
+        int most = 3 * step;
+        ComposedTower<ObeliskTower> tower = this.stoneTurningBack(3, step, most);
+        FakeEnemyMob light = FakeEnemyMob.at(tower.getX() + cells(2.5f), tower.getY());
+        light.applyEffect(Effect.toll(1));
+        FakeEnemyMob heavy = FakeEnemyMob.at(tower.getX(), tower.getY() - cells(2.5f));
+        heavy.applyEffect(Effect.toll(most / step + 1));
+        this.spawn(light, heavy);
+
+        run(1, 3 * DAY, List.of(tower));
+
+        assertThat(light.setBacks()).containsExactly(2 * step);
+        assertThat(heavy.setBacks()).containsExactly(most);
+        assertThat(List.of(light, heavy)).allSatisfy(enemy -> assertThat(hitsOf(enemy, Delivery.HIT)).hasSize(3));
+    }
+
+    @Test
+    void twoStonesPutAnEnemyBackOnceOnABackwardDayAndNeverABoss() {
+        ComposedTower<ObeliskTower> first = this.stoneTurningBack(3, 10, 100);
+        ComposedTower<ObeliskTower> second = this.stoneTurningBack(3, 10, 100);
+        FakeEnemyMob grunt = FakeEnemyMob.at(first.getX() + cells(2.5f), first.getY());
+        FakeEnemyMob boss = FakeEnemyMob.at(first.getX(), first.getY() + cells(2.5f)).ranked(Rank.BOSS);
+        this.spawn(grunt, boss);
+
+        run(1, DAY, List.of(first, second));
+
+        assertThat(grunt.setBacks()).hasSize(1);
+        assertThat(boss.setBacks()).isEmpty();
+    }
+
+    @Test
+    void theMoonsTollOnAnEnemyNearlyFullIsCountedWholeAndItsRuneStrikesAsTheCountSays() {
+        int cap = ObeliskSpec.deepestToll() - 1;
+        int moonToll = 2 * StoneSky.TOLLS_PER_STRIKE;
+        ComposedTower<ObeliskTower> stone = this.obeliskThat(spec -> spec.withTollCap(cap).withSundial(SUNDIAL)
+                .withMoon(MoonSpec.rising(moonToll)).withRune(StoneLook.STILLNESS, RuneStrike.dazing(3)));
+        FakeEnemyMob enemy = FakeEnemyMob.at(stone.getX() + cells(2.5f), stone.getY());
+        enemy.applyEffect(Effect.toll(cap - 1));
+        enemy.applyEffect(Effect.revealed(2 * DAY, DamageSink.none()));
+        int before = enemy.tally(EffectKind.TOLL);
+        this.spawn(enemy);
+
+        run(1, DAY, List.of(stone));
+
+        int after = enemy.tally(EffectKind.TOLL);
+        assertThat(after - before).isEqualTo(1 + moonToll);
+        assertThat(enemy.effectStacks(EffectKind.TOLL)).isEqualTo(cap);
+        assertThat(applied(enemy, EffectKind.DAZED))
+                .isEqualTo(after / StoneSky.TOLLS_PER_STRIKE - before / StoneSky.TOLLS_PER_STRIKE);
+    }
+
+    @Test
+    void acrossATurnIntoABackwardDayAndOutOfItEachShadowPassesAnEnemyNearItsNoonOnceADayWithOneTollADay() {
+        int moonToll = 3;
+        YesterdaySpec secondDayBack = YesterdaySpec.every(3, 1, 0, 0);
+        ComposedTower<ObeliskTower> stone = this.obeliskThat(spec -> spec.withSundial(SUNDIAL)
+                .withMoon(MoonSpec.rising(moonToll)).withYesterday(secondDayBack));
+        double noon = SunClock.radiansAt(0, false);
+        double step = 2 * Math.PI / DAY;
+        List<FakeEnemyMob> nearNoon = new ArrayList<>();
+        for (double shadowsNoon : List.of(noon, noon + Math.PI)) {
+            for (double steps : List.of(-1.0, -0.5, 0.0, 0.5, 1.0)) {
+                double bearing = shadowsNoon + steps * step;
+                FakeEnemyMob enemy = FakeEnemyMob.at(stone.getX() + cells(2.5f) * Math.cos(bearing),
+                        stone.getY() + cells(2.5f) * Math.sin(bearing));
+                enemy.applyEffect(Effect.revealed(4 * DAY, DamageSink.none()));
+                nearNoon.add(enemy);
+            }
+        }
+        this.spawn(nearNoon.toArray(EnemyMob[]::new));
+        List<List<Integer>> hitsByDay = new ArrayList<>();
+        List<List<Integer>> tollByDay = new ArrayList<>();
+
+        for (int day = 0; day < 3; day++) {
+            List<Integer> hitsBefore = nearNoon.stream().map(enemy -> hitsOf(enemy, Delivery.HIT).size()).toList();
+            List<Integer> tollBefore = nearNoon.stream().map(enemy -> enemy.tally(EffectKind.TOLL)).toList();
+            run(day * DAY + 1, (day + 1) * DAY, List.of(stone));
+            hitsByDay.add(IntStream.range(0, nearNoon.size())
+                    .mapToObj(i -> hitsOf(nearNoon.get(i), Delivery.HIT).size() - hitsBefore.get(i)).toList());
+            tollByDay.add(IntStream.range(0, nearNoon.size())
+                    .mapToObj(i -> nearNoon.get(i).tally(EffectKind.TOLL) - tollBefore.get(i)).toList());
+        }
+
+        assertThat(IntStream.range(0, 3).mapToObj(secondDayBack::runsBackward)).containsExactly(false, true, false);
+        assertThat(hitsByDay).allSatisfy(day -> assertThat(day).containsOnly(2));
+        assertThat(tollByDay).allSatisfy(day -> assertThat(day).containsOnly(1 + moonToll));
     }
 
     /** A mechanic that only reshapes the spec as the test says. */

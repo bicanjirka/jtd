@@ -38,6 +38,7 @@ public final class FakeEnemyMob implements EnemyMob {
     private final List<Effect> appliedEffects = new ArrayList<>();
     private final ActiveEffects live = new ActiveEffects();
     private final List<AttackProfile> attackers = new ArrayList<>();
+    private final List<Integer> setBacks = new ArrayList<>();
     private boolean hitsLandCritical;
     private boolean diesOnHit;
     private boolean shielded;
@@ -363,6 +364,16 @@ public final class FakeEnemyMob implements EnemyMob {
     @Override
     public boolean isCarried() {
         return this.carried;
+    }
+
+    @Override
+    public void setBack(int ticks) {
+        this.setBacks.add(ticks);
+    }
+
+    /** How far back it was put each time, in live ticks, in order. */
+    public List<Integer> setBacks() {
+        return List.copyOf(this.setBacks);
     }
 
     @Override

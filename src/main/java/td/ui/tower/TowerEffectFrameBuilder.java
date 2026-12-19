@@ -45,7 +45,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private final MortarEffectFrameBuilder mortar;
     private final SniperEffectFrameBuilder sniper;
     private final BurstEffectFrameBuilder burst;
-    private final TowerGaugeFrameBuilder gauges = new TowerGaugeFrameBuilder();
+    private final TowerGaugeFrameBuilder gauges;
     private final EnemyFrameBuilder.HeatSources heat = new EnemyFrameBuilder.HeatSources();
     private final EnemyFrameBuilder.HexMarks hexMarks = new EnemyFrameBuilder.HexMarks();
 
@@ -54,6 +54,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         this.world = world;
         this.frame = new SharedEffectFrameBuilder(world.level().board().scale(), gameTime, interpolationAlpha,
                 animationSeconds);
+        this.gauges = new TowerGaugeFrameBuilder(gameTime);
         this.obelisk = new ObeliskEffectFrameBuilder(this.frame, world.enemies());
         this.beacon = new BeaconEffectFrameBuilder(this.frame, world);
         this.scorcher = new ScorcherEffectFrameBuilder(this.frame, world, this.heat);

@@ -19,9 +19,12 @@ import td.util.TickRate;
  * @param strike          what the rune does to an enemy it strikes
  * @param knells          whether the rune strikes everyone in the field at every noon
  * @param dragLingerTicks how long the field's drag stays on an enemy once it leaves
+ * @param moon            the moon's shadow, opposite the Sundial's
+ * @param yesterday       the days the stone's sun runs backward, and how far back its shadow puts an enemy then
  */
 public record ObeliskSpec(Reach reach, int tollCap, int fadeTicks, boolean silences, SundialSpec sundial,
-                          StoneLook rune, RuneStrike strike, boolean knells, int dragLingerTicks) {
+                          StoneLook rune, RuneStrike strike, boolean knells, int dragLingerTicks, MoonSpec moon,
+                          YesterdaySpec yesterday) {
 
     /** The Toll a field that builds it builds an enemy to, and full Toll, which lights the stone whatever the cap. */
     public static final int TOLL_CAP = 5;
@@ -33,43 +36,53 @@ public record ObeliskSpec(Reach reach, int tollCap, int fadeTicks, boolean silen
     /** The plain stone's field around {@code view}: it builds no Toll and bears no rune. */
     public static ObeliskSpec from(Viewpoint view) {
         return new ObeliskSpec(Reach.everyone(view), 0, Effect.FADE_STEP_TICKS, false, SundialSpec.none(),
-                StoneLook.PLAIN, RuneStrike.none(), false, LINGER_TICKS);
+                StoneLook.PLAIN, RuneStrike.none(), false, LINGER_TICKS, MoonSpec.none(), YesterdaySpec.none());
     }
 
     public ObeliskSpec withTollCap(int stacks) {
         return new ObeliskSpec(this.reach, stacks, this.fadeTicks, this.silences, this.sundial, this.rune, this.strike,
-                this.knells, this.dragLingerTicks);
+                this.knells, this.dragLingerTicks, this.moon, this.yesterday);
     }
 
     public ObeliskSpec withFadeTicks(int ticks) {
         return new ObeliskSpec(this.reach, this.tollCap, ticks, this.silences, this.sundial, this.rune, this.strike,
-                this.knells, this.dragLingerTicks);
+                this.knells, this.dragLingerTicks, this.moon, this.yesterday);
     }
 
     public ObeliskSpec withSilence() {
         return new ObeliskSpec(this.reach, this.tollCap, this.fadeTicks, true, this.sundial, this.rune, this.strike,
-                this.knells, this.dragLingerTicks);
+                this.knells, this.dragLingerTicks, this.moon, this.yesterday);
     }
 
     public ObeliskSpec withSundial(SundialSpec next) {
         return new ObeliskSpec(this.reach, this.tollCap, this.fadeTicks, this.silences, next, this.rune, this.strike,
-                this.knells, this.dragLingerTicks);
+                this.knells, this.dragLingerTicks, this.moon, this.yesterday);
     }
 
     /** The stone bearing {@code bears}, whose strike does {@code does}. */
     public ObeliskSpec withRune(StoneLook bears, RuneStrike does) {
         return new ObeliskSpec(this.reach, this.tollCap, this.fadeTicks, this.silences, this.sundial, bears, does,
-                this.knells, this.dragLingerTicks);
+                this.knells, this.dragLingerTicks, this.moon, this.yesterday);
     }
 
     public ObeliskSpec withKnell() {
         return new ObeliskSpec(this.reach, this.tollCap, this.fadeTicks, this.silences, this.sundial, this.rune,
-                this.strike, true, this.dragLingerTicks);
+                this.strike, true, this.dragLingerTicks, this.moon, this.yesterday);
     }
 
     public ObeliskSpec withDragLinger(int ticks) {
         return new ObeliskSpec(this.reach, this.tollCap, this.fadeTicks, this.silences, this.sundial, this.rune,
-                this.strike, this.knells, ticks);
+                this.strike, this.knells, ticks, this.moon, this.yesterday);
+    }
+
+    public ObeliskSpec withMoon(MoonSpec next) {
+        return new ObeliskSpec(this.reach, this.tollCap, this.fadeTicks, this.silences, this.sundial, this.rune,
+                this.strike, this.knells, this.dragLingerTicks, next, this.yesterday);
+    }
+
+    public ObeliskSpec withYesterday(YesterdaySpec next) {
+        return new ObeliskSpec(this.reach, this.tollCap, this.fadeTicks, this.silences, this.sundial, this.rune,
+                this.strike, this.knells, this.dragLingerTicks, this.moon, next);
     }
 
     /** Whether the stone bears a rune, which strikes. */

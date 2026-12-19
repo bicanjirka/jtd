@@ -14,9 +14,9 @@ import java.util.OptionalInt;
 import java.util.Set;
 
 /**
- * The one sky every Obelisk stands under. However many stones there are, the sun gives an enemy one Toll a day, and
- * each rune answers a strike once. A day is known by the game tick it began on, so a new wave, whose noon starts a new
- * day, starts it over.
+ * The one sky every Obelisk stands under. However many stones there are, the sun gives an enemy one Toll a day and the
+ * moon one, each rune answers a strike once, and Yesterday puts an enemy back once on its backward day. A day is known by the
+ * game tick it began on, and what the sky remembers ends with the wave.
  * <p>
  * A strike falls on the tick a rune first looks after an enemy's tally passed a multiple of {@link #TOLLS_PER_STRIKE}:
  * every stone that reaches the enemy on that tick strikes it, each rune once.
@@ -27,13 +27,17 @@ public final class StoneSky {
     /** Every this many Tolls an enemy takes, whatever gives them, a rune strikes it. */
     public static final int TOLLS_PER_STRIKE = 5;
 
-    /** Who the sun gave its Toll on the day it is, in the order it gave it. */
+    /** Who the sun and who the moon gave its Toll on the day it is, in the order each gave it. */
     private final Set<EnemyMob> sunTolled = new LinkedHashSet<>();
+    private final Set<EnemyMob> moonTolled = new LinkedHashSet<>();
+    /** Whom Yesterday put back on the last backward day, in the order it did. */
+    private final Set<EnemyMob> putBack = new LinkedHashSet<>();
     /** What the runes last saw of each enemy's Toll, in the order they first saw it. */
     private final Map<EnemyMob, RuneCount> counts = new LinkedHashMap<>();
     /** Whom each rune struck at the noon it is, in the order it struck them. */
     private final Map<StoneLook, Set<EnemyMob>> knelled = new EnumMap<>(StoneLook.class);
     private OptionalInt day = OptionalInt.empty();
+    private OptionalInt backwardDay = OptionalInt.empty();
     private OptionalInt lookedOn = OptionalInt.empty();
     private OptionalInt knelledOn = OptionalInt.empty();
     /** Whether the last look found a strike due on anyone. */
@@ -44,12 +48,36 @@ public final class StoneSky {
      * taking it if it is: the first stone to ask gives it, every other that day does not.
      */
     boolean takeSunToll(EnemyMob enemy, int dayBegan) {
+        this.turnTo(dayBegan);
+        return this.sunTolled.add(enemy);
+    }
+
+    /** As {@link #takeSunToll}, for the moon's Toll, which the sun's leaves to give. */
+    boolean takeMoonToll(EnemyMob enemy, int dayBegan) {
+        this.turnTo(dayBegan);
+        return this.moonTolled.add(enemy);
+    }
+
+    private void turnTo(int dayBegan) {
         OptionalInt asked = OptionalInt.of(dayBegan);
         if (!asked.equals(this.day)) {
             this.sunTolled.clear();
+            this.moonTolled.clear();
             this.day = asked;
         }
-        return this.sunTolled.add(enemy);
+    }
+
+    /**
+     * Whether Yesterday is still to put {@code enemy} back on the backward day that began on game tick {@code dayBegan},
+     * taking it if it is: the first stone whose shadow passes it does, every other that day does not.
+     */
+    boolean takeYesterday(EnemyMob enemy, int dayBegan) {
+        OptionalInt asked = OptionalInt.of(dayBegan);
+        if (!asked.equals(this.backwardDay)) {
+            this.putBack.clear();
+            this.backwardDay = asked;
+        }
+        return this.putBack.add(enemy);
     }
 
     /**
@@ -94,6 +122,20 @@ public final class StoneSky {
      */
     boolean anyStrikeDue() {
         return this.anyDue;
+    }
+
+    /** The wave is over: the sky remembers nobody, and the next wave's first day starts it over. */
+    void endWave() {
+        this.sunTolled.clear();
+        this.moonTolled.clear();
+        this.putBack.clear();
+        this.counts.clear();
+        this.knelled.clear();
+        this.day = OptionalInt.empty();
+        this.backwardDay = OptionalInt.empty();
+        this.lookedOn = OptionalInt.empty();
+        this.knelledOn = OptionalInt.empty();
+        this.anyDue = false;
     }
 
     /** How many times {@code rune} strikes {@code enemy} now: the strikes due on it, once for each rune. */

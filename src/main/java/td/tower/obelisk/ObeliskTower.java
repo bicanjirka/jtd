@@ -70,6 +70,7 @@ public final class ObeliskTower implements TowerKind {
     private final ShotArming arming;
     private final TowerHits hits;
     private final OwnedMechanics<ObeliskMechanic> mechanics;
+    private final ShadowCaster shadow;
     private final ObeliskSheet sheet = new ObeliskSheet();
     private ObeliskFight fight = ObeliskFight.ready();
     private KeptSpec kept;
@@ -84,6 +85,7 @@ public final class ObeliskTower implements TowerKind {
         this.enemies = enemies;
         this.waves = waves;
         this.sky = sky;
+        this.shadow = new ShadowCaster(site, enemies, waves, sky, arming, hits);
         this.kept = this.made(mechanics.all(), published.stats().rangeReal());
     }
 
@@ -156,7 +158,7 @@ public final class ObeliskTower implements TowerKind {
 
     @Override
     public void settle(int gameTime) {
-        this.fight.strikes.forgetOld(gameTime);
+        this.shadow.forgetOld(gameTime);
     }
 
     @Override
@@ -197,8 +199,9 @@ public final class ObeliskTower implements TowerKind {
         }
         this.fight.clock.advance(this.published.stats().attackRate());
         int tick = this.waves.tickOfWave(gameTime);
-        List<EnemyMob> under = this.underShadow(spec.sundial());
-        this.castShadow(spec, under, tick, gameTime);
+        List<EnemyMob> under = this.fight.under;
+        this.shadow.gather(spec.sundial(), under);
+        this.shadow.cast(spec, under, this.published.stats(), tick, gameTime);
         if (spec.bearsRune()) {
             this.strikeRunes(spec, inside, under, tick, gameTime);
         }
@@ -231,66 +234,6 @@ public final class ObeliskTower implements TowerKind {
         this.hits.apply(enemy, sink -> Effect.dragged(drag, spec.dragLingerTicks(), sink));
         if (spec.silences()) {
             this.hits.apply(enemy, sink -> Effect.silenced(ObeliskSpec.LINGER_TICKS, sink));
-        }
-    }
-
-    /**
-     * Everyone the shadow reaches, hidden ones included; nobody without the Sundial. Refilled every tick, so a tick
-     * allocates nothing for it.
-     */
-    private List<EnemyMob> underShadow(SundialSpec sundial) {
-        List<EnemyMob> under = this.fight.under;
-        under.clear();
-        if (sundial.isActive()) {
-            float reach = sundial.reachCells() * this.site.cellPixels();
-            float reach2 = reach * reach;
-            double x = this.site.centerX();
-            double y = this.site.centerY();
-            for (EnemyMob enemy : this.enemies.getEnemies()) {
-                double dx = enemy.getX() - x;
-                double dy = enemy.getY() - y;
-                if (dx * dx + dy * dy < reach2 && enemy.validTarget()) {
-                    under.add(enemy);
-                }
-            }
-        }
-        return under;
-    }
-
-    /**
-     * The Sundial: the shadow turns by the {@link SunClock}, whatever the stone's attack speed, and every enemy in
-     * {@code under} whose bearing it swept this tick takes a hit no agility dodges and is kept for the board to draw.
-     * The sun gives each enemy one Toll a day, whichever stone's shadow passes it first; at the Toll the shadow builds
-     * to, the Toll still reaches it and counts, but adds no stack.
-     */
-    private void castShadow(ObeliskSpec spec, List<EnemyMob> under, int tick, int gameTime) {
-        int dayBegan = gameTime - (tick - SunClock.dayOf(tick) * SunClock.DAY_TICKS);
-        TowerStats shot = this.published.stats();
-        double stepStart = SunClock.stepStart(tick);
-        for (EnemyMob enemy : under) {
-            if (!SunClock.sweptFrom(stepStart, this.site.bearingTo(enemy))) {
-                continue;
-            }
-            HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.BEAM, shot);
-            Damage hit = Damage.magic(DamageUnits.ofPoints(spec.sundial().damagePoints()))
-                    .scaledBy(adjustment.damageFactor());
-            if (this.hits.land(enemy, hit, shot.attack().asShadow()).dodged()) {
-                continue;
-            }
-            this.fight.strikes.struck(enemy.position(), gameTime);
-            if (this.sky.takeSunToll(enemy, dayBegan)) {
-                this.toll(enemy, spec);
-            }
-            this.arming.report(enemy, HitKind.BEAM, enemy.isDead());
-        }
-    }
-
-    /** One stack of Toll from the sun, up to the Toll the shadow builds; past it the Toll is counted all the same. */
-    private void toll(EnemyMob enemy, ObeliskSpec spec) {
-        if (enemy.effectStacks(EffectKind.TOLL) < spec.sunTollCap()) {
-            this.hits.apply(enemy, _ -> Effect.toll(1).withFadeTicks(spec.fadeTicks()));
-        } else {
-            enemy.raiseTally(EffectKind.TOLL, 1);
         }
     }
 
@@ -350,6 +293,8 @@ public final class ObeliskTower implements TowerKind {
     @Override
     public void endFight() {
         this.fight = ObeliskFight.ready();
+        this.shadow.endFight();
+        this.sky.endWave();
     }
 
     /** Whether an enemy at full Toll stood in the field at the last tick, which lights the stone. */
@@ -367,7 +312,7 @@ public final class ObeliskTower implements TowerKind {
 
     /** Where the shadow struck a moment ago. */
     public ShadowStrikes shadowStrikes() {
-        return this.fight.strikes;
+        return this.shadow.strikes();
     }
 
     /** How many ticks ago the stone last rang its knell; a large number before the first. */
@@ -382,10 +327,36 @@ public final class ObeliskTower implements TowerKind {
 
     /**
      * The shadow's heading {@code interpolationAlpha} of the way from the tick before {@code gameTime} to it, in
-     * radians: the heading that decides hits at {@code gameTime}.
+     * radians: the heading that decides hits at {@code gameTime}. Between waves no day runs backward.
      */
     public double shadowRadians(int gameTime, double interpolationAlpha) {
-        return SunClock.radiansAt(this.waves.tickOfWave(gameTime) - 1 + interpolationAlpha);
+        return this.shadow.headingAt(this.spec(this.mechanics.all()).yesterday(), gameTime, interpolationAlpha);
+    }
+
+    /**
+     * Whether its shadow turns backward {@code interpolationAlpha} of the way from the tick before {@code gameTime} to
+     * it: on a day Yesterday turns its sun back, while a wave is out.
+     */
+    public boolean shadowRunsBackward(int gameTime, double interpolationAlpha) {
+        return this.shadow.runsBackward(this.spec(this.mechanics.all()).yesterday(), gameTime, interpolationAlpha);
+    }
+
+    /** Whether a moon's shadow turns opposite its sun's. */
+    public boolean raisesMoon() {
+        return this.spec(this.mechanics.all()).moon().rises();
+    }
+
+    /** How many notches it counts the days to its sun's next backward one in; none without Yesterday. */
+    public int dayNotches() {
+        return this.spec(this.mechanics.all()).yesterday().everyDays();
+    }
+
+    /**
+     * How many of its notches are full at {@code gameTime}: one filled at every noon, and while no wave is out as many
+     * as when one starts.
+     */
+    public int fullNotches(int gameTime) {
+        return this.shadow.fullNotches(this.spec(this.mechanics.all()).yesterday(), gameTime);
     }
 
     /** How far the shadow reaches, in board pixels; 0 without the Sundial. */
@@ -421,7 +392,6 @@ public final class ObeliskTower implements TowerKind {
         private final List<TowerStats> shots = new ArrayList<>();
         /** Whom the shadow reaches this tick; refilled every tick. */
         private final List<EnemyMob> under = new ArrayList<>();
-        private final ShadowStrikes strikes = new ShadowStrikes();
         private boolean fullTollInside;
         private boolean pastPlainTollInside;
         private OptionalInt lastKnell = OptionalInt.empty();

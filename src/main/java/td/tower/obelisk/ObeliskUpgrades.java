@@ -44,6 +44,9 @@ public final class ObeliskUpgrades {
     private static final UpgradeCondition A_RUNE = UpgradeCondition.owns(RUNE_OF_STILLNESS.id())
             .or(UpgradeCondition.owns(RUNE_OF_AGES.id()))
             .or(UpgradeCondition.owns(RUNE_OF_SHADOW.id()));
+    private static final UpgradeNode MOON_SHADOW = UpgradeNode.of("obelisk.moon_shadow", "Moon Shadow", 20)
+            .withRequires(UpgradeCondition.owns(SUNDIAL.id()))
+            .inTier(3);
     private static final UpgradeNode WIDE_FIELD_2 = UpgradeNode.of(RangeNodes.RANGE_2_ID, "Wide Field II", 30)
             .withModifiers(TowerModifiers.range(0.3f))
             .inTier(3);
@@ -53,6 +56,9 @@ public final class ObeliskUpgrades {
             .inTier(4);
     private static final UpgradeNode DEEP_TOLL = UpgradeNode.of("obelisk.deep_toll", "Deep Toll", 35)
             .withRequires(A_RUNE)
+            .inTier(4);
+    private static final UpgradeNode YESTERDAY = UpgradeNode.of("obelisk.yesterday", "Yesterday", 30)
+            .withRequires(UpgradeCondition.owns(SUNDIAL.id()))
             .inTier(4);
 
     public static final UpgradeTree TREE = UpgradeTree.of(
@@ -64,7 +70,7 @@ public final class ObeliskUpgrades {
             List.of(WIDE_FIELD, HUM,
                     SUNDIAL, HUSH, QUICK_TOLL, DEEP_PULL,
                     RUNE_OF_STILLNESS, RUNE_OF_AGES, RUNE_OF_SHADOW,
-                    WIDE_FIELD_2, KNELL, DEEP_TOLL),
+                    MOON_SHADOW, WIDE_FIELD_2, KNELL, DEEP_TOLL, YESTERDAY),
             List.of(UpgradeCluster.of("Runestone", RUNE_OF_STILLNESS, RUNE_OF_AGES, RUNE_OF_SHADOW),
                     UpgradeCluster.of("Payoff", KNELL, DEEP_TOLL)));
 
@@ -77,7 +83,9 @@ public final class ObeliskUpgrades {
             entry(RUNE_OF_AGES.id(), RuneMechanic::ages),
             entry(RUNE_OF_SHADOW.id(), RuneMechanic::shadow),
             entry(KNELL.id(), KnellMechanic::new),
+            entry(MOON_SHADOW.id(), MoonShadowMechanic::new),
             entry(DEEP_TOLL.id(), DeepTollMechanic::new),
+            entry(YESTERDAY.id(), YesterdayMechanic::new),
             entry(UpgradeTree.tierNodeId(4), SlowFadeMechanic::new));
 
     private ObeliskUpgrades() {

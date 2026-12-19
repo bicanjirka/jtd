@@ -24,6 +24,12 @@ import java.util.List;
  */
 final class TowerGaugeFrameBuilder implements TowerVisitor<TowerGaugeDraw.Gauge> {
 
+    private final int gameTime;
+
+    TowerGaugeFrameBuilder(int gameTime) {
+        this.gameTime = gameTime;
+    }
+
     /** Steady Aim's stacks; none while it holds none. */
     static TowerGaugeDraw.Gauge tally(int stacks, float fadeShare) {
         return stacks > 0 ? new TowerGaugeDraw.Tally(stacks, Math.clamp(fadeShare, 0f, 1f)) : null;
@@ -87,7 +93,9 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<TowerGaugeDraw.Gauge>
 
     @Override
     public TowerGaugeDraw.Gauge visitObeliskTower(Tower tower, ObeliskTower obelisk) {
-        return null;
+        int days = obelisk.dayNotches();
+        return days > 0 ? new TowerGaugeDraw.Notches(days, obelisk.fullNotches(this.gameTime),
+                obelisk.shadowRunsBackward(this.gameTime, 0.0)) : null;
     }
 
     @Override

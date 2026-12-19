@@ -3,6 +3,7 @@ package td.ui.tower;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
+import td.path.Bearing;
 import td.tower.Tower;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.obelisk.ShadowHit;
@@ -24,8 +25,8 @@ import java.util.Map;
 import java.util.OptionalInt;
 
 /**
- * Builds what an Obelisk shows over its field: a Hush's rune circle, the knell's ring, the Sundial's veil and a flash
- * where the shadow strikes.
+ * Builds what an Obelisk shows over its field: a Hush's rune circle, the knell's ring, the Sundial's veil, the moon's
+ * opposite it, and a flash where a shadow strikes.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class ObeliskEffectFrameBuilder {
@@ -72,8 +73,13 @@ final class ObeliskEffectFrameBuilder {
         }
         float shadowReach = obelisk.shadowReach();
         if (shadowReach > 0f) {
-            this.frame.add(new ShadowDraw(x, y, (float) obelisk.shadowRadians(this.gameTime, this.interpolationAlpha),
-                    shadowReach, this.scale, 1f));
+            double heading = obelisk.shadowRadians(this.gameTime, this.interpolationAlpha);
+            boolean backward = obelisk.shadowRunsBackward(this.gameTime, this.interpolationAlpha);
+            this.frame.add(new ShadowDraw(x, y, (float) heading, shadowReach, this.scale, 1f, false, backward));
+            if (obelisk.raisesMoon()) {
+                this.frame.add(new ShadowDraw(x, y, (float) Bearing.normalized(heading + Math.PI), shadowReach,
+                        this.scale, 1f, true, backward));
+            }
         }
         this.strikes(obelisk.shadowStrikes().recent());
         if (obelisk.bearsRune()) {
