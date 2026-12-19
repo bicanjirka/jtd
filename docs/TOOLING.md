@@ -35,15 +35,12 @@ background on the slow ones, where every figure reads far too high. So first fin
   faster; Linux: `lscpu -e`, the MAXMHZ column), and pin the run to them before it starts (PowerShell:
   `[Diagnostics.Process]::GetCurrentProcess().ProcessorAffinity`; Linux: `taskset`), which what it starts inherits;
 - that the PC is on mains power and nothing else heavy runs. A build that can't wait goes on the slow cores.
-- that the system does not hold the run back to save power. Windows can run one program and all it starts under power
-  throttling (the task manager's "efficiency mode") while the rest of the PC is at full speed: every run from that
-  shell then reads three to four times slow, pinned or not, on mains power, with nothing else running. To tell, time a
-  fixed loop in the shell, call `SetProcessInformation` with `ProcessPowerThrottling` (control mask 1, state mask 0) on
-  the shell's own process, and time it again. The setting is not inherited: to time a run from such a shell, start the
-  JVM as a process of its own and make that call on its handle as it starts.
 
-The harness times a fixed piece of work against the best this checkout has read (`perf/machine-speed.txt`) and gives no
-verdict on a slow machine. That finds a slow run; it doesn't say why, and a first run has nothing to compare with.
+Every tool that measures, this one and the balance tools, first takes Windows' power throttling ("efficiency mode") off its
+own process, waits while another measuring tool runs on this PC (it says which, and how long it waited), and times a
+fixed piece of work against the best this PC has read (`.jtd/machine-speed.txt` in the user's home): `td.MeasuringRun`.
+On a slow machine the harness gives no verdict, and a balance tool only takes longer: its figures do not depend on speed. That finds a
+slow run; it doesn't say why, and a PC's first run has nothing to compare with.
 
 The report ends with a `Game:` line, a short figure of how every play ended: ticks, economy, leaks, and each tower's
 XP, damage and kills. The same loadout on the same sources prints the same line in every run, so a change that claims

@@ -281,7 +281,7 @@ flowchart LR
 - **Balance.** `td.balance` measures enemies, towers and waves headless, each stage reading what the one before
   stored, and plays a level with players that try before they buy (`docs/BALANCE.md`). In the tower stage
   `NodePricer` prices the bench's rows and `TowerJudge` gives their verdicts; neither prints or reads a file.
-- **Harnesses.** `td.PerformanceHarness` times ticks, frame builds and paints against the budget in root `CLAUDE.md`, after timing a fixed CPU loop against the fastest this checkout has seen (`td.MachineSpeedProbe`), so a slow machine gets no verdict.
+- **Harnesses.** `td.PerformanceHarness` times ticks, frame builds and paints against the budget in root `CLAUDE.md`, after timing a fixed CPU loop against the fastest this PC has seen (`td.MachineSpeedProbe`), so a slow machine gets no verdict.
   On `--shares` it paints each sampled frame a third time at 2x, through a `PaintClock` that `Java2DFrameRenderer`
   tells what it paints, and reports each `PaintFamily`'s p99 against its share of the 2x budget; on `--draws` it does so
   by the kind of draw (`DrawKindReport`). The game paints with `PaintClock.none()`.

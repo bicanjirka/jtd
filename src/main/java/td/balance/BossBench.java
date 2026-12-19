@@ -1,8 +1,7 @@
 package td.balance;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.Logger;
-import org.slf4j.LoggerFactory;
+import td.MeasuringRun;
 import td.balance.DefenceSearch.Found;
 import td.enemy.BossPower;
 import td.enemy.EnemyCatalog;
@@ -65,7 +64,7 @@ public final class BossBench {
 
     /** Measures the bosses asked for, prints and stores each as it is done. */
     public static void main(String[] args) {
-        ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.ERROR);
+        MeasuringRun.begin(BossBench.class, Level.ERROR, ReportPage::say);
         EnemyCatalog catalog = EnemyCatalog.builtIn();
         ToolArguments given = ToolArguments.of(args, Set.of("--boss", "--trials", "--credits", "--judged-from"),
                 Set.of("--ceiling", "--boundary"));

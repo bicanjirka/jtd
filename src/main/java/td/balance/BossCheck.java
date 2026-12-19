@@ -1,9 +1,8 @@
 package td.balance;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.Logger;
-import org.slf4j.LoggerFactory;
 import td.GameEngine;
+import td.MeasuringRun;
 import td.enemy.EnemyCatalog;
 import td.enemy.Rank;
 import td.level.LevelDefinition;
@@ -50,7 +49,7 @@ public final class BossCheck {
 
     /** Measures the place asked for, prints and stores it. */
     public static void main(String[] args) {
-        ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.ERROR);
+        MeasuringRun.begin(BossCheck.class, Level.ERROR, ReportPage::say);
         ToolArguments given = ToolArguments.of(args, Set.of("--boss", "--level", "--round", "--lane"), Set.of());
         String id = given.value("--boss")
                 .orElseThrow(() -> new IllegalArgumentException("Which boss? --boss yeti"));

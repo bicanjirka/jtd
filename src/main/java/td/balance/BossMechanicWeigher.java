@@ -1,8 +1,7 @@
 package td.balance;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.Logger;
-import org.slf4j.LoggerFactory;
+import td.MeasuringRun;
 import td.enemy.BossPower;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
@@ -48,7 +47,7 @@ public final class BossMechanicWeigher {
 
     /** Weighs the parts of the bosses asked for, prints and stores each boss as it is done. */
     public static void main(String[] args) {
-        ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.ERROR);
+        MeasuringRun.begin(BossMechanicWeigher.class, Level.ERROR, ReportPage::say);
         EnemyCatalog catalog = EnemyCatalog.builtIn();
         ToolArguments given = ToolArguments.of(args, Set.of("--boss", "--credits"), Set.of());
         List<String> bosses = Arrays.asList(given.value("--boss")

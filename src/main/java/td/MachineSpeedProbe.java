@@ -9,14 +9,14 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Times a fixed single-threaded CPU loop and compares it with the fastest reading this checkout has seen, so the
- * performance harness can tell a machine running slow (throttled, or on its efficiency cores) from code running slow.
- * The fastest reading is kept in a file outside the build output and lowered whenever a run beats it, so it needs no
- * calibration step and follows the machine it runs on. Owns that file's one-number format.
+ * Times a fixed single-threaded CPU loop and compares it with the fastest reading this PC has seen, so a tool
+ * can tell a machine running slow (throttled, or on its efficiency cores) from code running slow.
+ * The fastest reading is kept in a file every checkout shares and lowered whenever a run beats it, so it needs no
+ * calibration step, and a fresh checkout is judged like an old one. Owns that file's one-number format.
  */
 public final class MachineSpeedProbe {
 
-    private static final Path BEST_FILE = Path.of("perf", "machine-speed.txt");
+    private static final Path BEST_FILE = MeasuringRun.SHARED.resolve("machine-speed.txt");
     // A reading slower than the best by more than this is no machine to judge a budget on. Boost clocks and
     // background work move a good day's readings well inside it; a throttled or efficiency-core day lands far past it.
     private static final double SLOW_MARGIN = 1.5;

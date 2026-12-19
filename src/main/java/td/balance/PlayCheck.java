@@ -3,6 +3,7 @@ package td.balance;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import org.slf4j.LoggerFactory;
+import td.MeasuringRun;
 import td.level.LevelDefinition;
 
 import java.util.ArrayList;
@@ -63,7 +64,7 @@ public final class PlayCheck {
 
     /** Plays the level asked for with every player asked for, prints the verdicts, and stores the sheets of a full run. */
     public static void main(String[] args) {
-        ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.WARN);
+        MeasuringRun.begin(PlayCheck.class, Level.WARN, ReportPage::say);
         Options options = Options.of(args);
         if (options.verbose()) {
             ((Logger) LoggerFactory.getLogger(SearchingPlayer.class)).setLevel(Level.INFO);

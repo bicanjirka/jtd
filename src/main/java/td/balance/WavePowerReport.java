@@ -1,8 +1,7 @@
 package td.balance;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.Logger;
-import org.slf4j.LoggerFactory;
+import td.MeasuringRun;
 import td.balance.DefencePricer.Ground;
 import td.balance.DefencePricer.Yardstick;
 import td.balance.RoundMeter.RoundPower;
@@ -65,7 +64,7 @@ public final class WavePowerReport {
 
     /** Weighs the rounds of the levels asked for, prints them level by level, and stores the sheet of a full run. */
     public static void main(String[] args) {
-        ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.WARN);
+        MeasuringRun.begin(WavePowerReport.class, Level.WARN, ReportPage::say);
         Options options = Options.of(args);
         RoundMeter.Bench bench = RoundMeter.Bench.measured();
         Yardstick yardstick = Yardstick.of(TeamSheet.stored());

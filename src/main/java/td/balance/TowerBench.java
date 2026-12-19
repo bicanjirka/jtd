@@ -1,8 +1,7 @@
 package td.balance;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.Logger;
-import org.slf4j.LoggerFactory;
+import td.MeasuringRun;
 import td.balance.BenchScenarios.Scenario;
 import td.tower.TowerFactory;
 
@@ -88,7 +87,7 @@ public final class TowerBench {
 
     /** Measures the towers asked for, prints what each holds, and stores the sheets and the page of a full run. */
     public static void main(String[] args) {
-        ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.WARN);
+        MeasuringRun.begin(TowerBench.class, Level.WARN, ReportPage::say);
         Options options = Options.of(args);
         if (options.towers().size() < TowerFactory.Type.values().length) {
             ReportPage.sayIfOlder(SHEET, EnemyPowerReport.SHEET, "the towers this run does not measure keep rows weighed"

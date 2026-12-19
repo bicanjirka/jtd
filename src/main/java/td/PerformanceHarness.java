@@ -1,5 +1,6 @@
 package td;
 
+import ch.qos.logback.classic.Level;
 import td.effect.EffectCategory;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
@@ -109,23 +110,16 @@ public final class PerformanceHarness {
             System.setProperty("jtd.logTimestamp", "harness");
         }
         HarnessLoadout loadout = HarnessLoadout.of(Arrays.stream(args).filter(arg -> !Flags.holds(arg)).toList());
-        if (machineReadsSlow("before")) {
+        if (MeasuringRun.begin(PerformanceHarness.class, Level.WARN, System.out::println).tooSlow()) {
             refuseVerdict();
         }
         boolean ok = new PerformanceHarness(loadout, flags).run();
-        if (machineReadsSlow("after")) {
+        if (MeasuringRun.readSpeed("after", System.out::println).tooSlow()) {
             refuseVerdict();
         }
         if (!ok) {
             System.exit(EXIT_OVER_BUDGET);
         }
-    }
-
-    /** Times the machine and prints the reading; whether it reads too slow to judge a budget on. */
-    private static boolean machineReadsSlow(String when) {
-        MachineSpeedProbe.Reading reading = MachineSpeedProbe.measure();
-        System.out.println("Machine speed " + when + ": " + reading.describe());
-        return reading.tooSlow();
     }
 
     private static void refuseVerdict() {

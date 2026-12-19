@@ -1,8 +1,7 @@
 package td.balance;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.Logger;
-import org.slf4j.LoggerFactory;
+import td.MeasuringRun;
 import td.balance.EnemyMeter.Baseline;
 import td.balance.EnemyMeter.EnemyPower;
 import td.balance.EnemyMeter.Subject;
@@ -77,7 +76,7 @@ public final class EnemyPowerReport {
 
     /** Weighs the enemies asked for, prints them rank by rank, and stores the sheets and the page of a whole run. */
     public static void main(String[] args) {
-        ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.WARN);
+        MeasuringRun.begin(EnemyPowerReport.class, Level.WARN, ReportPage::say);
         Options options = Options.of(args);
         List<Rank> ranks = options.measuredRanks();
         Map<Rank, Baseline> baselines = EnemyMeter.baselines(ranks);
