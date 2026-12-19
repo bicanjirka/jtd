@@ -22,9 +22,15 @@ cash icon flashes when the bonus pays. Hover that mark, or a round's skull in th
 A level's last round pays no credits for its kills, since nothing is left to buy; they still score.
 
 The kill or leak that ends a level settles its result; what moves on after it changes nothing, and nothing more is built,
-upgraded or sold. A won level plays its last death out at normal speed before the end screen comes; `Space` brings it at
-once. A lost level pauses itself under the end screen, and may be played on at any speed: the enemies act on, the towers
+upgraded or sold. A won level plays its last death out at normal speed before the results come; `Space` brings them at
+once. A lost level pauses itself under the results, and may be played on at any speed: the enemies act on, the towers
 are silent.
+
+The results sheet shows the level as it stood when it was decided: score, lives, credits, waves held and rounds with no
+leak; what the towers of each type did, sold ones included, and the standing tower that dealt the most, with a small map
+of where it stands; the Bosses met, how long each took to kill and what it scored; the physical, magic and true share of
+the damage; the biggest hit and the biggest blast. A retried wave counts once, from its last try. `Esc` lifts the sheet
+off the board and brings it back, as the Results button does; a click beside it selects a tower.
 
 ## Controls
 
@@ -33,13 +39,14 @@ Every button shows its key on a chip in its top-left corner.
 | Key                             | Action                                                                                               |
 |---------------------------------|------------------------------------------------------------------------------------------------------|
 | `q` `w` `e` `r` `t` `y` `u`     | Select tower 1–7 for placement                                                                       |
-| `Esc`                           | Cancel tower placement; cancel a question                                                            |
+| `Esc`                           | Cancel tower placement; cancel a question; lift the results sheet or bring it back                   |
 | `0`–`4`                         | Buy the selected tower's tier 0 to IV singles (nodes in no cluster) it can afford, left to right     |
-| `Space` or `P`                  | Pause; while paused or between waves, play on at the last speed and send the next wave; while a boss holds the game still, skip that; in a won level, skip to the end screen |
+| `Space` or `P`                  | Pause; while paused or between waves, play on at the last speed and send the next wave; while a boss holds the game still, skip that; in a won level, skip to the results |
 | `d` `f` `g`                     | Normal, fast, super fast speed; each also sends the next wave if it is waiting; not in a won level    |
 | `Delete`                        | Sell the selected tower                                                                              |
 | `m`                             | Back to the level-select menu (asks to confirm mid-level)                                            |
 | `z`                             | Restart the last wave sent, back to how it was sent (asks to confirm mid-level)                      |
+| `x`                             | Once the level is over: restart it from its first wave                                               |
 | `Enter`                         | Confirm a question                                                                                   |
 | `n`                             | Damage numbers: Off, Auto, All, and round again                                                      |
 | `b`                             | Board readouts: On, Selected only, Off (the belts at enemies' feet and the gauges at towers')        |

@@ -125,7 +125,7 @@ The technology boundary is still real, and it is kept inside each package rather
 1. `InfoSheetDocument`: the sealed switch lists its cases; `hover` becomes an `Optional`. Delete its two lines
    in `checkstyle-debts.xml`.
 2. `GameBoard` and `PanelTowerSelector` take what they call (`Runnable`/`Consumer` setters with no-op
-   defaults, as `BoardOverlays.onBackToMenu`), not `TowerDefense`. With `engine.md` done, delete
+   defaults, as `ResultsOverlay.onBackToMenu`), not `TowerDefense`. With `engine.md` done, delete
    `<allow pkg="td" exact-match="true"/>` under `ui` in `checkstyle-imports.xml` and the `TODO.md` entry "The
    outside layer is one cycle".
 3. The `isPresent`/`get` pairs, file by file, to `map`/`or`/`ifPresent`/`OptionalInt.stream()`.

@@ -57,10 +57,12 @@ final class KeyCommandRunner {
     /**
      * What a key asks of a level that is over.
      *
-     * @param resultsShown  whether its results have come
+     * @param resultsCame   whether its results have come, lifted off the board or not
      * @param skipToResults has them come at once
+     * @param toggleResults lifts them off the board, or brings them back
+     * @param restartLevel  plays it again from its first wave
      */
-    record EndKeys(BooleanSupplier resultsShown, Runnable skipToResults) {
+    record EndKeys(BooleanSupplier resultsCame, Runnable skipToResults, Runnable toggleResults, Runnable restartLevel) {
     }
 
     /** What a key asks of the dev panel: opening or closing it, and showing its key chips or not. */
@@ -87,7 +89,7 @@ final class KeyCommandRunner {
         }
         return switch (this.engine.outcome()) {
             case PLAYING -> KeyContext.Level.PLAYING;
-            case WON -> this.end.resultsShown().getAsBoolean() ? KeyContext.Level.WON : KeyContext.Level.ENDING;
+            case WON -> this.end.resultsCame().getAsBoolean() ? KeyContext.Level.WON : KeyContext.Level.ENDING;
             case LOST -> KeyContext.Level.LOST;
         };
     }
@@ -135,6 +137,8 @@ final class KeyCommandRunner {
             }
             case PAUSE -> this.transport.pausePressed();
             case SKIP_ENDING -> this.end.skipToResults().run();
+            case TOGGLE_RESULTS -> this.end.toggleResults().run();
+            case RESTART_LEVEL -> this.end.restartLevel().run();
             case SELL_SELECTED -> this.shop.sellSelected().run();
             case TOGGLE_DEV_PANEL -> this.dev.togglePanel().run();
             case SHOW_DEV_CHIPS -> this.dev.revealChips().accept(true);

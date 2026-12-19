@@ -1,12 +1,13 @@
 package td.ui.hud;
 
 import td.level.LevelDefinition;
-import td.level.LevelOutcome;
+import td.result.LevelResult;
 import td.ui.control.HudControls;
 import td.ui.paint.Hud;
 import td.ui.sheet.TooltipDelays;
 import td.ui.sheet.TooltipLayer;
 import td.util.ThreadConfined;
+import td.world.LoadedLevel;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -18,6 +19,7 @@ import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
@@ -46,10 +48,12 @@ public final class GameScreen {
 
     private final PanelHeader header = new PanelHeader();
     private final PanelGameConsole console = new PanelGameConsole();
-    private final BoardOverlays overlays = new BoardOverlays();
+    private final ResultsOverlay results = new ResultsOverlay();
     private final JFrame window;
     private final Container content;
     private final CardLayout cards = new CardLayout();
+    /** Where the board stands, and the results over it. */
+    private final JPanel boardRoom;
     private final JPanel boardPanel;
     private final PanelTowerSelector shop;
     private final PanelDev dev;
@@ -105,14 +109,6 @@ public final class GameScreen {
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = GridBagConstraints.BOTH;
-        gridBagConstraints.weightx = 0.1;
-        gridBagConstraints.weighty = 0.1;
-        this.overlays.addTo(this.boardPanel, gridBagConstraints);
-
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gamePanel.add(this.header, gridBagConstraints);
@@ -123,10 +119,12 @@ public final class GameScreen {
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 0.1;
         gridBagConstraints.weighty = 0.1;
-        JPanel boardRoom = new JPanel(new BoardFitLayout(this.boardPanel));
-        boardRoom.setBackground(Hud.BACKGROUND);
-        boardRoom.add(this.boardPanel);
-        gamePanel.add(boardRoom, gridBagConstraints);
+        this.boardRoom = new JPanel(new BoardFitLayout(this.boardPanel));
+        this.boardRoom.setBackground(Hud.BACKGROUND);
+        // Over the room, not the board: the card is wider than the narrowest levels.
+        this.boardRoom.add(this.results);
+        this.boardRoom.add(this.boardPanel);
+        gamePanel.add(this.boardRoom, gridBagConstraints);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
@@ -169,10 +167,7 @@ public final class GameScreen {
         });
     }
 
-    /**
-     * Puts the board on the board panel. Same cell as the win/lose overlays so they stack; in a cell of its own the
-     * board gets pushed out of view when an overlay appears.
-     */
+    /** Puts the board on the board panel, all of it. */
     public void placeBoard(GameBoard board) {
         GridBagConstraints boardConstraints = new GridBagConstraints();
         boardConstraints.gridx = 0;
@@ -191,8 +186,9 @@ public final class GameScreen {
         return this.console;
     }
 
-    public BoardOverlays overlays() {
-        return this.overlays;
+    /** The results of the level once it is over. */
+    public ResultsOverlay results() {
+        return this.results;
     }
 
     public PanelTowerSelector shop() {
@@ -216,14 +212,15 @@ public final class GameScreen {
         return this.tooltips;
     }
 
-    /** Shows how a level ended: the won or lost overlay. */
-    public void showResults(LevelOutcome outcome, OptionalInt lastWaveSent) {
-        switch (outcome) {
-            case PLAYING -> {
-            }
-            case WON -> this.overlays.showWon(lastWaveSent);
-            case LOST -> this.overlays.showLost(lastWaveSent);
-        }
+    /**
+     * Brings the results sheet.
+     *
+     * @param name         what the level is called
+     * @param level        the level as it runs now
+     * @param lastWaveSent the wave its first button puts back; empty when none can be
+     */
+    public void showResults(LevelResult result, String name, LoadedLevel level, OptionalInt lastWaveSent) {
+        this.results.show(ResultsSheetText.of(result, name, level, lastWaveSent));
     }
 
     public void showGameCard() {
@@ -246,9 +243,14 @@ public final class GameScreen {
         this.window.setSize(MENU_WIDTH, MENU_HEIGHT);
     }
 
-    /** The container, not the board: repainting the board alone paints over the stacked overlay without repainting it. */
+    /**
+     * The board's part of its room, not the board: repainting the board alone paints over the results without
+     * repainting them.
+     */
     public void repaintBoard() {
-        this.boardPanel.repaint();
+        Rectangle changing = this.boardPanel.getBounds();
+        this.results.nextFadeStep().ifPresent(changing::add);
+        this.boardRoom.repaint(changing);
     }
 
     /** Hands the level's voice to the panel titles, the selected speed button and the XP bar. */

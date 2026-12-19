@@ -9,6 +9,7 @@ public enum Key {
     SELL,
     MENU,
     RESTART,
+    RESTART_LEVEL,
     CONFIRM,
     CANCEL,
     NUMBERS,

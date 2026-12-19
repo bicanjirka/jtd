@@ -19,6 +19,7 @@ public enum GameKey {
     SELL("Del", KeyEvent.VK_DELETE),
     MENU("M", KeyEvent.VK_M),
     RESTART("Z", KeyEvent.VK_Z),
+    RESTART_LEVEL("X", KeyEvent.VK_X),
     CONFIRM("↵", KeyEvent.VK_ENTER),
     CANCEL("Esc", KeyEvent.VK_ESCAPE),
     NUMBERS("N", KeyEvent.VK_N),
@@ -61,6 +62,7 @@ public enum GameKey {
             case SELL -> Key.SELL;
             case MENU -> Key.MENU;
             case RESTART -> Key.RESTART;
+            case RESTART_LEVEL -> Key.RESTART_LEVEL;
             case CONFIRM -> Key.CONFIRM;
             case CANCEL -> Key.CANCEL;
             case NUMBERS -> Key.NUMBERS;

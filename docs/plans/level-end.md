@@ -233,9 +233,9 @@ Both points are the owner's (section 12).
 
 **D10. The sheet is text built from the result, painted on one card.**
 Decision: `ResultsSheetText` (no Swing, no AWT, by the import map's `.*Text` rule) turns a `LevelResult` into rows
-of strings. `ResultsOverlay` replaces `BoardOverlays`: a full-board layer that paints the veil around the card, the
-card (`ResultsCard`, one `paintComponent`, `HudButton` children for the three buttons) and the "Results" button. The
-fade runs on the wall clock from the moment it is shown, read at each repaint; the board's frames already repaint
+of strings. `ResultsOverlay` replaces `BoardOverlays`: a layer over the board's whole room that paints the veil around
+the card, the card (`ResultsCard`, one `paintComponent`, `HudButton` children for the three buttons) and the "Results"
+button. The fade runs on the wall clock from the moment it is shown, read at each repaint; the board's frames already repaint
 it. The veil is painted as the four rectangles around the opaque card, about half the board.
 Rejected: a `ConfirmPopup`-style popup (it pauses the game and takes the keys); the veil in the frame pipeline (the
 request keeps the board's frame free of UI).
@@ -479,27 +479,34 @@ Each phase ends in one commit with `mvn verify` green and the game playable.
   `KeyCommand.java`, `KeyCommandRunner.java`; `TowerDefense.java`; `checkstyle-imports.xml` only if a rule rejects an
   import, which is then a design question; `.claude/skills/jtd-run` where it names the overlay.
 - **Types and changes:**
-  - `ResultsSheetText.of(LevelResult result, OptionalInt retryWave, ...names)`: the title, five headline pairs, tower
-    rows (name, "×3 (1 sold)", damage in points, kills, share of all towers' damage), the MVP line and its cell as a
-    share of the board (the card draws the level's lanes around it, from plain points the sheet is given), boss rows ("killed in 1:42", "got through", "still standing"; the score or a dash), the three
-    damage shares (a share of zero is left out), the record lines. Kill time is `ticks / TickRate`, as m:ss. A Boss
-    list longer than the room folds its last line into "+N more"; the room is a parameter.
-  - `ResultsOverlay`: `show(ResultsSheetText)`, `toggle()`, `reset()`, `onRetry`, `onRestartLevel`, `onBackToMenu`.
-    Built once, toggled, per `td/ui/hud/CLAUDE.md`. It sits in the board's grid cell as `BoardOverlays` does.
-  - Layout at 1x, from the mock: card 660 × 420 centred, square, `Hud.RAISED` with a `Hud.BORDER_IDLE` line, inset
-    22. Title `Hud.HEADING` bold; headline values `Hud.TITLE` bold over `Hud.CAPTION` labels in five equal cells;
-    section captions `Hud.MICRO` bold in `Hud.TEXT_GLOSS`; rows `Hud.BODY` at a pitch of 19; towers in a left column
-    of 352 with the MVP under them, a rule, then bosses, damage and records in the right column; the buttons centred
-    in a bottom band of 62, with the hint "Esc see the board" at its right. A tower's bar is drawn against the largest
-    share, its percentage is of the whole. Tower swatches and bars take the towers' identity colours; physical and magic take theirs
-    from `docs/UI.md`; true damage takes the text colour.
+  - `ResultsSheetText.of(LevelResult result, String name, LoadedLevel level, OptionalInt lastWaveSent)`: the title, five
+    headline pairs, tower rows (name, "×3 (1 sold)", damage in points, kills, share of all towers' damage), the MVP line
+    and its place on the board (its cell and the level's lanes, in cells, which the card draws as a small map), boss
+    rows (the time and the score of a kill under captions of their own, else "got through" or "still standing" across
+    both; a Boss the catalogue does not know goes by its id), the three damage shares (a share of zero is left out), the
+    record lines. Kill time is `ticks / TickRate`, as m:ss. Numbers are written as the header (score, credits) and the
+    Info pane (damage, kills: `412.9k`) write them, not as the mock does. A Boss list longer than the room folds its
+    last line into "+N more"; the room is a parameter.
+  - `ResultsOverlay`: `show(ResultsSheetText)`, `toggle()`, `reset()`, `haveCome()`, `onPlayAgain`, `onRestartLevel`,
+    `onBackToMenu`. Built once, toggled, per `td/ui/hud/CLAUDE.md`. It covers the board's whole room (`BoardFitLayout`
+    lays whatever else the room holds over all of it), not the board's cell: the Labyrinth's and the Last Hour's boards
+    are narrower than the card. The board's pulse repaints the board's part of the room, and the card too while it fades
+    in.
+  - Layout at 1x, from the mock: card 660 × 420 centred, square, `Hud.RAISED` with a `Hud.BORDER_IDLE` line, inset 22.
+    Title `Hud.HEADING` bold; headline values `Hud.TITLE` bold over `Hud.CAPTION` labels in five equal cells; section
+    captions `Hud.MICRO` bold in `Hud.TEXT_GLOSS`; rows `Hud.BODY` at a pitch of 19; towers in a left column of 332, so
+    that the longest Boss name fits beside its time and score, with the MVP under them, a rule, then bosses, damage and
+    records in the right column; the buttons centred in a bottom band of 62, with the hint "Esc see the board" at its
+    right. A tower's bar is drawn against the largest share, its percentage is of the whole. Tower swatches and bars
+    take the towers' identity colours; physical and magic take theirs from `docs/UI.md`; true damage takes the text
+    colour.
   - The veil: `Hud.BACKGROUND` at half strength, one constant, flat. Veil and card fade in over `MomentLength.SHORT`.
-  - Lifted: no veil, no card, a "Results" `HudButton` with the Esc chip at the top centre of the board's cell.
+  - Lifted: no veil, no card, a "Results" `HudButton` with the Esc chip at the top centre of the board's room.
   - `Key.RESTART_LEVEL` (X), `GameKey.RESTART_LEVEL`; `KeyCommand.Act.RESTART_LEVEL` and `TOGGLE_RESULTS`;
-    `TowerDefense.restartLevel()` already does the restart.
-  - `TowerDefense.showResults()`: `engine.result().ifPresent(...)` builds the text and shows it.
-    `installLevel`, `clearBoardUi` and `restoreGame` reset
-    the overlay.
+    `TowerDefense.restartLevel()` does the restart, and no longer gives the window its opening size and place: the
+    player may have made it larger.
+  - `TowerDefense.showResults()` hands the result to `GameScreen.showResults`, which builds the text and shows it.
+    `installLevel`, `showMenu` and `clearBoardUi`, which every rebuild runs, reset the overlay.
 - **Tests:**
   - `KeyInterpreterTest`: Esc and X in each state of D9; X does nothing in play.
   - `ResultsSheetTextTest`: the Boss list folds to its room. Nothing on wording.
@@ -551,7 +558,7 @@ One `jtd-run` Driver pass; `text` and `state` before screenshots.
 | `docs/DESIGN.md` §2, `checkstyle-imports.xml` | The package `td.result` | 3 |
 | `docs/GAMEPLAY.md` | "A level": how it ends and the sheet. Controls: Space, Esc, `x`, `z`, `m` | 2, 5 |
 | `docs/UI.md` | The results sheet: veil, card, the "Results" button | 5 |
-| `TowerDefense.welcomeText()` | The new key | 5 |
+| `TowerDefense.welcomeText()` | Nothing: it names only the keys no button shows, and X is on the sheet's button | none |
 | `TODO.md` | Delete "The game freezes in the moment it ends" | 2 |
 | `.claude/skills/jtd-run` | Where the Driver or its notes name the end plate | 5 |
 

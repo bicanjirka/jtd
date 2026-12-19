@@ -66,19 +66,37 @@ class KeyInterpreterTest {
 
     @ParameterizedTest
     @EnumSource(names = {"ENDING", "WON", "LOST"})
-    void onceTheLevelIsOverTheMenuTheRetryAndTheViewKeysWorkAndNothingIsBoughtSoldOrPlaced(KeyContext.Level over) {
+    void onceTheLevelIsOverTheMenuTheRetryTheRestartAndTheViewKeysWorkAndNothingIsBoughtSoldOrPlaced(KeyContext.Level over) {
         Map<Key, KeyCommand> pressed = everyKeyPressedIn(at(over));
         KeyCommand digit = KeyInterpreter.typed('1', BARE, at(over));
         KeyCommand towerKey = KeyInterpreter.typed(TowerFactory.Type.values()[0].placementKey, BARE, at(over));
 
         assertThat(pressed).containsEntry(Key.MENU, KeyCommand.Act.RETURN_TO_MENU)
                 .containsEntry(Key.RESTART, KeyCommand.Act.RESTART_WAVE)
+                .containsEntry(Key.RESTART_LEVEL, KeyCommand.Act.RESTART_LEVEL)
                 .containsEntry(Key.NUMBERS, KeyCommand.Act.CYCLE_DAMAGE_NUMBERS)
                 .containsEntry(Key.BOARD_READOUTS, KeyCommand.Act.CYCLE_READOUTS)
-                .containsEntry(Key.SELL, KeyCommand.Act.PASS)
-                .containsEntry(Key.CANCEL, KeyCommand.Act.PASS);
+                .containsEntry(Key.SELL, KeyCommand.Act.PASS);
         assertThat(digit).isEqualTo(KeyCommand.Act.PASS);
         assertThat(towerKey).isEqualTo(KeyCommand.Act.PASS);
+    }
+
+    @Test
+    void aLevelInPlayIsNotRestartedByItsKey() {
+        KeyCommand pressed = KeyInterpreter.pressed(Key.RESTART_LEVEL, BARE, PLAYING);
+
+        assertThat(pressed).isEqualTo(KeyCommand.Act.PASS);
+    }
+
+    @Test
+    void escapeLiftsOrBringsBackTheResultsOnceTheyCanHaveCome() {
+        KeyCommand ending = KeyInterpreter.pressed(Key.CANCEL, BARE, at(KeyContext.Level.ENDING));
+        KeyCommand won = KeyInterpreter.pressed(Key.CANCEL, BARE, at(KeyContext.Level.WON));
+        KeyCommand lost = KeyInterpreter.pressed(Key.CANCEL, BARE, at(KeyContext.Level.LOST));
+
+        assertThat(ending).isEqualTo(KeyCommand.Act.PASS);
+        assertThat(won).isEqualTo(KeyCommand.Act.TOGGLE_RESULTS);
+        assertThat(lost).isEqualTo(KeyCommand.Act.TOGGLE_RESULTS);
     }
 
     @Test

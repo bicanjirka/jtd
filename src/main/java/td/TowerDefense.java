@@ -132,14 +132,14 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 new KeyCommandRunner.ShopKeys(this.screen.console()::buySingles,
                         type -> this.screen.shop().doPlace(type.ordinal()), this::cancelPlacing,
                         this.screen.console().getTowerInfo()::sellSelected),
-                new KeyCommandRunner.EndKeys(this.screen.overlays()::areShown, this.driver::skipToResults));
+                new KeyCommandRunner.EndKeys(this.screen.results()::haveCome, this.driver::skipToResults,
+                        this.screen.results()::toggle, this::restartLevel));
         this.screen.console().setGameWorld(this.gameWorld);
         this.screen.header().onPause(this.transport::pausePressed);
         this.screen.header().onPlay(() -> this.transport.playAt(TickSpeed.NORMAL));
         this.screen.header().onFast(() -> this.transport.playAt(TickSpeed.FAST));
         this.screen.header().onSuperFast(() -> this.transport.playAt(TickSpeed.SUPER_FAST));
         this.screen.header().onMenu(this::requestReturnToMenu);
-        this.screen.overlays().onBackToMenu(this::requestReturnToMenu);
         this.screen.header().onRestart(this::requestRestartWave);
         PlayerSettings settings = PlayerSettings.inSaveFolder();
         this.screen.header().switches().damageNumbers().onChoice(mode -> {
@@ -152,7 +152,9 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
             settings.keep(PlayerSettings.BOARD_READOUTS, readouts.word());
         });
         this.screen.header().switches().boardReadouts().restore(settings.kept(PlayerSettings.BOARD_READOUTS));
-        this.screen.overlays().onPlayAgain(this::requestRestartWave);
+        this.screen.results().onPlayAgain(this::requestRestartWave);
+        this.screen.results().onRestartLevel(this::restartLevel);
+        this.screen.results().onBackToMenu(this::requestReturnToMenu);
         this.screen.shop().doInit(this.gameWorld);
         this.screen.shop().onStartPlacing(this.engine::startPlacing);
         this.screen.shop().onShowSheet(this::showInfoSheet);
@@ -218,14 +220,25 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
      * a fast double-click.
      */
     private void startSelectedLevel(LevelDefinition level) {
-        this.lifecycle.stopLoopThen(() -> this.installLevel(level));
+        this.lifecycle.stopLoopThen(() -> {
+            this.installLevel(level);
+            this.openGameWindow();
+        });
+    }
+
+    /** Sizes the window for the level just installed, which {@link #restartLevel} leaves as the player has it. */
+    private void openGameWindow() {
+        this.screen.devPlacement().forgetSize();
+        this.screen.sizeForGame();
+        this.screen.devPlacement().fit();
+        this.setLocationRelativeTo(null);
     }
 
     private void installLevel(LevelDefinition level) {
         this.screen.tooltips().closeAll();
         this.currentLevel = Optional.of(level);
         this.screen.console().setLevelEnded(false);
-        this.screen.overlays().reset();
+        this.screen.results().reset();
         this.unSelectTower();
         this.screen.shop().stopPlacing();
         this.driver.reset();
@@ -234,11 +247,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.engine.loadLevel(level);
         this.screen.showGameCard();
         this.gameBoard.recalculateBoard(level.width(), level.height());
-        this.screen.devPlacement().forgetSize();
-        this.screen.sizeForGame();
         this.screen.dev().refresh();
-        this.screen.devPlacement().fit();
-        this.setLocationRelativeTo(null);
         this.setWavePreview();
         this.transport.setSpeed(TickSpeed.NORMAL);
         this.lifecycle.start();
@@ -270,7 +279,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.gameWorld.enemyObservation().endAll("level-ended");
         this.screen.tooltips().closeAll();
         this.transport.setSpeed(TickSpeed.PAUSED);
-        this.screen.overlays().reset();
+        this.screen.results().reset();
         this.unSelectTower();
         this.screen.console().getWaveInfo().clearWaves();
         this.screen.header().reset();
@@ -320,12 +329,12 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         });
     }
 
-    /** What a rebuilt game starts with on screen: no tooltip, no selection, no placing, and no overlay unless over. */
+    /** What a rebuilt game starts with on screen: no tooltip, no selection, no placing, and no results unless over. */
     private void clearBoardUi() {
         this.screen.tooltips().closeAll();
         if (!this.engine.outcome().isOver()) {
             this.driver.forgetEnd();
-            this.screen.overlays().reset();
+            this.screen.results().reset();
             this.screen.console().setLevelEnded(false);
         }
         this.unSelectTower();
@@ -378,8 +387,9 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.devPlacement().fit();
     }
 
+    /** Puts the level back to its first wave, in the window as it is. */
     private void restartLevel() {
-        this.currentLevel.ifPresent(this::startSelectedLevel);
+        this.currentLevel.ifPresent(level -> this.lifecycle.stopLoopThen(() -> this.installLevel(level)));
     }
 
     private void updateInfo() {
@@ -419,7 +429,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     }
 
     private void showResults() {
-        this.screen.showResults(this.engine.outcome(), this.lastWaveSent());
+        this.currentLevel.ifPresent(level -> this.engine.result().ifPresent(result ->
+                this.screen.showResults(result, level.name(), this.gameWorld.level(), this.lastWaveSent())));
     }
 
     /** The wave a restart puts back: the last one sent, if the checkpoint still holds it. */

@@ -88,6 +88,13 @@ tower tile's popup shows two rows: **Free**, what the tower applies from the fre
 tree, never written by hand; and **To buy**, a fixed list of at most six things its paid nodes add. Under them, two
 short sentences: what the tower does, then when to build it.
 
+**The results sheet.** A card of one size at every window, centred over the board's whole room (the narrowest boards
+are narrower than it), on a flat veil: Background at half strength, so the board still reads. The card is Raised with a
+Border outline, its text the ramp's. Colour on it is identity or signal alone: a tower type's on its swatch and bar, the
+damage types' on theirs (true damage has none and takes Text), and Problem on a Boss that got through. The small map of
+the best tower's place draws the lanes grey, so the tower is its one colour. Numbers are written as the header and the Info
+pane write them. Lifted, it leaves one button at the top of the board's room.
+
 | Signal | Value | Contrast | Means |
 |---|---|---|---|
 | Problem | `#FF6B6B` | 7.0:1 | Can't pay, or something is wrong. Unmet gates use its neighbour `#FF7878` |

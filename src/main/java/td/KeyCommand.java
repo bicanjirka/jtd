@@ -14,11 +14,14 @@ sealed interface KeyCommand {
         SWALLOW,
         RETURN_TO_MENU,
         RESTART_WAVE,
+        RESTART_LEVEL,
         CANCEL_PLACING,
         /** Pause, or play on if there is nothing to pause: the transport decides which. */
         PAUSE,
         /** The results of a won level, without the rest of its ending. */
         SKIP_ENDING,
+        /** Lifts the results sheet off the board, or brings it back. */
+        TOGGLE_RESULTS,
         SELL_SELECTED,
         TOGGLE_DEV_PANEL,
         SHOW_DEV_CHIPS,

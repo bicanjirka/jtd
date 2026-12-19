@@ -322,7 +322,8 @@ public final class HudControls {
         return ELLIPSIS + shortened.stripLeading();
     }
 
-    private static String fitted(String text, int available, FontMetrics metrics) {
+    /** {@code text}, or as much of its beginning as {@code available} pixels hold, an ellipsis after it. */
+    public static String fitted(String text, int available, FontMetrics metrics) {
         if (metrics.stringWidth(text) <= available) {
             return text;
         }

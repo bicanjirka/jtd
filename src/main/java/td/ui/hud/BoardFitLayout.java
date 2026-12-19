@@ -11,7 +11,8 @@ import java.awt.LayoutManager;
 
 /**
  * Sizes the board as large as its container allows at the board's own proportions, and centres it
- * both ways. The board's preferred size, less any insets, is the board at its natural zoom.
+ * both ways. The board's preferred size, less any insets, is the board at its natural zoom. Whatever else the container
+ * holds lies over all of it, at no say in its size.
  */
 public final class BoardFitLayout implements LayoutManager {
 
@@ -51,6 +52,11 @@ public final class BoardFitLayout implements LayoutManager {
         // Too small a room clips the board's far edges, never the corner its cells count from.
         int x = room.left + Math.max(0, (roomWidth - size.width) / 2);
         int y = room.top + Math.max(0, (roomHeight - size.height) / 2);
+        for (Component over : parent.getComponents()) {
+            if (over != this.board) {
+                over.setBounds(room.left, room.top, roomWidth, roomHeight);
+            }
+        }
         this.board.setBounds(x, y, size.width, size.height);
     }
 
