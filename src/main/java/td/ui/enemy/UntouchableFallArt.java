@@ -26,9 +26,8 @@ final class UntouchableFallArt {
     private static final Color PIT = BossLooks.of(EnemyLook.UNTOUCHABLE).dark();
     private static final Color FELT = UntouchableBeing.HAT;
     private static final Color STEEL = BossLooks.BLADE;
-    /** By the share of its fall: its halves slide, they are gone, its blade goes too. */
+    /** By the share of its fall: its halves slide, its blade goes too. */
     private static final double SLIDES = 0.19;
-    private static final double SLID = 0.48;
     private static final double GOES = 0.88;
 
     private UntouchableFallArt() {
@@ -44,8 +43,8 @@ final class UntouchableFallArt {
             return;
         }
         grave(g2, draw, Easing.out((t - SLIDES) / 0.08), 1 - Easing.inOut(GOES, 1, t));
-        if (t < SLID) {
-            double slid = Easing.inOut((t - SLIDES) / (SLID - SLIDES));
+        if (t < UntouchableFallDraw.SLID) {
+            double slid = Easing.inOut((t - SLIDES) / (UntouchableFallDraw.SLID - SLIDES));
             half(g2, draw, slid, 1, light);
             half(g2, draw, slid, -1, light);
         }

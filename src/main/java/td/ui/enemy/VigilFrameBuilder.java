@@ -59,6 +59,8 @@ final class VigilFrameBuilder implements BossBody {
     private static final float RISE_SHARE = 0.8f;
     /** How long its fall takes. The window opens as the dark its fight holds over the board lifts. */
     private static final int FALL_TICKS = 2 * MomentLength.LINGER.ticks();
+    /** The share of its fall by which its window stands open, and what broke off it begins to fade. */
+    private static final float WRECK_LIES = 0.5f;
     /** How far its candles have gone out as the window opens. */
     private static final float SNUFFED_AT_DAWN = 0.8f;
 
@@ -113,6 +115,11 @@ final class VigilFrameBuilder implements BossBody {
     }
 
     @Override
+    public int collapseTicks() {
+        return Math.round(WRECK_LIES * FALL_TICKS);
+    }
+
+    @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float gone = fight.fallen(FALL_TICKS);
         if (gone < 0f) {
@@ -129,7 +136,7 @@ final class VigilFrameBuilder implements BossBody {
             draws.add(new VigilDraw(Piece.DAWN, x, footY, DAWN_CELLS * cell, 0, dawn, seconds, 1f, fight.isLast()));
         }
         draws.add(new BossDebrisDraw(EnemyLook.VIGIL, x, footY, WRECK_CELLS * cell, Math.min(1f, gone * 6f),
-                1f - (float) Easing.inOut(0.5, 0.9, gone)));
+                1f - (float) Easing.inOut(WRECK_LIES, 0.9, gone)));
         if (kneeling && snuffed < 1f) {
             List<VigilFlame> flames = new ArrayList<>();
             int candles = VigilPoses.candles(mob);

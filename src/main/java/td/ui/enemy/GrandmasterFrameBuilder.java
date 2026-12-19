@@ -156,6 +156,11 @@ final class GrandmasterFrameBuilder implements BossBody {
     }
 
     @Override
+    public int collapseTicks() {
+        return Math.round(LANDS * FALL_TICKS) + MOVE_TICKS;
+    }
+
+    @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float gone = fight.fallen(FALL_TICKS);
         if (gone < 0f) {

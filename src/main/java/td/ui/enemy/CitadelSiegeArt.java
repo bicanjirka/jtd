@@ -44,7 +44,6 @@ final class CitadelSiegeArt {
     /** When in its fall, by its share: its stones are all down, the flag goes up, the flag is up, all of it goes. */
     private static final double DOWN = 0.1;
     private static final double FLAG_FROM = 0.2;
-    private static final double FLAG_UP = 0.32;
     private static final double GOES = 0.92;
     private static final int FOLDS = 6;
 
@@ -83,9 +82,9 @@ final class CitadelSiegeArt {
         double t = fall.share();
         double r = fall.reach();
         double left = 1 - Easing.inOut(GOES, 1, t);
-        double up = Easing.out((t - FLAG_FROM) / (FLAG_UP - FLAG_FROM));
+        double up = Easing.out((t - FLAG_FROM) / (CitadelFallDraw.FLAG_UP - FLAG_FROM));
         Glows.paint(g2, fall.x(), fall.y() - r * 0.15, r * 1.3, BossArt.lightOf(EnemyLook.CITADEL, true),
-                (0.75 * (1 - Easing.inOut(0, FLAG_UP, t)) + 0.4 * up) * left);
+                (0.75 * (1 - Easing.inOut(0, CitadelFallDraw.FLAG_UP, t)) + 0.4 * up) * left);
         double down = Easing.clamp01(t / DOWN);
         for (int i = 0; i < HEAP.size(); i++) {
             double landed = Math.pow(Easing.clamp01(down * 1.8 - Noise.of(i) * 0.8), 2);

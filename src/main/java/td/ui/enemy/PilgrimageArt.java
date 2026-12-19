@@ -134,7 +134,7 @@ final class PilgrimageArt {
         Path2D.Double paper = new Path2D.Double();
         Path2D.Double flames = new Path2D.Double();
         for (int i = 0; i < PilgrimagePoses.LAMPS; i++) {
-            double t = (draw.share() - 0.4 * (i * EVEN_STEP * EVEN_STEP % 1)) / 0.6;
+            double t = (draw.share() - PilgrimageLanternsDraw.ALL_RISEN * (i * EVEN_STEP * EVEN_STEP % 1)) / (1 - PilgrimageLanternsDraw.ALL_RISEN);
             if (t <= 0 || t >= 1) {
                 continue;
             }

@@ -9,9 +9,10 @@ package td.ui.render;
  */
 public record UntouchableFallDraw(EnemyBodyDraw body, float reach, float share) implements UntouchableBossDraw {
 
-    /** By the share of its fall: its doubles have joined it, and the cut is through. */
+    /** By the share of its fall: its doubles have joined it, the cut is through, and its halves have slid apart. */
     public static final float JOINED = 0.15f;
     public static final float CLEFT = 0.28f;
+    public static final float SLID = 0.48f;
     /** The angle of the cut its halves slide along. */
     public static final double CUT_ANGLE = -0.42;
 

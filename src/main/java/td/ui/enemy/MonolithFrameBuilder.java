@@ -91,6 +91,11 @@ final class MonolithFrameBuilder implements BossBody, BossRemains {
      * its stones come out of it as a few masses, dragged on down its course into the mouth, which closes on them.
      */
     @Override
+    public int collapseTicks() {
+        return FALL_TICKS;
+    }
+
+    @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float since = fight.since(Moment.DEATH, BossFight.ANY_TIME);
         DefinedEnemyMob mob = fight.mob();

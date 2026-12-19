@@ -267,13 +267,17 @@ Each phase ends in one commit with `mvn verify` green and the game playable.
 
 - **Scope:** `BossBody.collapseTicks()` and `EndingLengths`. Nothing calls them yet.
 - **Files:** `td/ui/enemy/BossBody.java`, `BossFrameBuilder.java`, the boss frame builders that override, new
-  `td/ui/enemy/EndingLengths.java`.
+  `td/ui/enemy/EndingLengths.java`; `checkstyle.xml` and `checkstyle-imports.xml`, which hold `EndingLengths` to the
+  rules of a frame builder as they do `TurnLengths`, and exempt `BossBody` from the five methods of a consumer's
+  interface as a contract one family fills in whole (`docs/DESIGN.md` §6).
 - **Types:**
   - `default int collapseTicks()` on `BossBody`: the length of `BossFrameBuilder`'s shared wave
     (`WAVE_TICKS + SECOND_WAVE_TICKS`), which every Boss gets.
   - A builder overrides it when its own fall still moves or breaks after that: the part before only remains lie and
-    fade. It names its own constants (the Citadel has `COLLAPSE_TICKS` beside the far longer `FALL_TICKS`; the Long
-    Winter has `FROZEN_TICKS` before `THAW_TICKS`). Read each builder's `fallen` before deciding.
+    fade. It names its own constants, or one of the draw record where the art knows the share. The end of a fall is
+    often more than the body breaking: the Citadel's flag goes up after its `COLLAPSE_TICKS`, the Long Winter's frost
+    leaves the board in the first half of its thaw. What a Boss leaves for the rounds after it (the Monolith's stones)
+    is remains, however it still moves. A Boss the game stands still for states none: it is never asked.
   - `public static int readTicks(Collection<? extends EnemyMob> listed, int gameTime)` in `EndingLengths`: over the
     dead mobs still listed that are a Boss's body, the longest `collapseTicks()` less the ticks since its death; a body
     that fell still (`MobPhase.fellStill`) or whose fight goes on counts nothing; a death not stamped yet died now. The

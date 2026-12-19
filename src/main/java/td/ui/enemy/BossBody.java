@@ -43,4 +43,12 @@ interface BossBody {
     default List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         return List.of();
     }
+
+    /**
+     * How many ticks after it was killed its own collapse still moves or breaks, before what is left only lies and
+     * fades. Never asked of one whose fall the game stands still for: that has read once the standstill is over.
+     */
+    default int collapseTicks() {
+        return BossFrameBuilder.FALL_WAVES_TICKS;
+    }
 }

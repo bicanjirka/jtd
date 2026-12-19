@@ -74,6 +74,8 @@ final class BossFrameBuilder {
     private static final int WAVE_TICKS = MomentLength.SLOW.ticks();
     /** A moment's second wave leaves this much later. */
     private static final int SECOND_WAVE_TICKS = MomentLength.BLINK.ticks();
+    /** How long the waves of light that any boss falls in run. */
+    static final int FALL_WAVES_TICKS = WAVE_TICKS + SECOND_WAVE_TICKS;
     /** How far each wave runs, in cells: a first phase's is a footfall, a later one's crosses the board. */
     private static final float ENTERS_CELLS = 3.5f;
     private static final float PHASE_CELLS = 13f;
@@ -213,6 +215,11 @@ final class BossFrameBuilder {
                 && bodyOf(EnemyBodyLooks.lookFor(mob.definition().archetype())).showsShield(mob);
     }
 
+    /** How many ticks after it was killed the collapse of a boss of {@code look} still moves. */
+    static int collapseTicks(EnemyLook look) {
+        return bodyOf(look).collapseTicks();
+    }
+
     private BossBody body() {
         return bodyOf(this.look);
     }
@@ -257,7 +264,7 @@ final class BossFrameBuilder {
     }
 
     private void addWaves(List<BossDraw> draws, float x, float y, Moment moment, float cells) {
-        float since = this.fight.since(moment, WAVE_TICKS + SECOND_WAVE_TICKS);
+        float since = this.fight.since(moment, FALL_WAVES_TICKS);
         this.addWave(draws, x, y, since / WAVE_TICKS, cells);
         this.addWave(draws, x, y, (since - SECOND_WAVE_TICKS) / WAVE_TICKS, cells * 0.8f);
     }

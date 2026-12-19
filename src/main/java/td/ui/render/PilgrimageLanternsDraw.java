@@ -12,6 +12,9 @@ import java.util.List;
  */
 public record PilgrimageLanternsDraw(List<Vec2> course, float share) implements PilgrimageBossDraw {
 
+    /** The share by which the last of them has been let go. */
+    public static final float ALL_RISEN = 0.4f;
+
     public PilgrimageLanternsDraw {
         course = List.copyOf(course);
     }

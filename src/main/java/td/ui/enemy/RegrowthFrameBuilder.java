@@ -35,6 +35,8 @@ final class RegrowthFrameBuilder implements BossBody {
     private static final float SNAP_CELLS = 1.8f;
     private static final float BUD_CELLS = 0.42f;
     private static final int FALL_TICKS = 2 * MomentLength.LINGER.ticks();
+    /** The share of its fall its throes last. */
+    private static final float THROES_SHARE = 0.4545f;
 
     @Override
     public int wears(DefinedEnemyMob mob) {
@@ -83,6 +85,11 @@ final class RegrowthFrameBuilder implements BossBody {
     }
 
     @Override
+    public int collapseTicks() {
+        return Math.round(THROES_SHARE * FALL_TICKS);
+    }
+
+    @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float cell = fight.mob().cellSize();
         float gone = fight.fallen(FALL_TICKS);
@@ -94,7 +101,7 @@ final class RegrowthFrameBuilder implements BossBody {
                 draws.add(cord.drawn(seconds, 1f));
             }
             draws.add(tails(fight, x, footY, Math.max(0f, 1f - gone * 3f), gone, seconds, 1f));
-            draws.add(new RegrowthDraw(Piece.THROES, x, footY, FALL_CELLS * cell, Math.min(1f, gone * 2.2f), THROES_SEED));
+            draws.add(new RegrowthDraw(Piece.THROES, x, footY, FALL_CELLS * cell, Math.min(1f, gone / THROES_SHARE), THROES_SEED));
         }
         float bud = gone < 0f ? 1f : (gone - 0.7f) / 0.3f;
         if (bud > 0f) {

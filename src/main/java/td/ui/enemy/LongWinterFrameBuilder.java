@@ -45,6 +45,8 @@ final class LongWinterFrameBuilder implements BossBody {
     private static final int THAW_TICKS = 2 * MomentLength.LINGER.ticks();
     private static final float FLY = 0.14f;
     private static final float LIE = 0.6f;
+    /** By what share of the thaw the frost is off the board. */
+    private static final float MELTED = 0.5f;
 
     @Override
     public int wears(DefinedEnemyMob mob) {
@@ -68,6 +70,11 @@ final class LongWinterFrameBuilder implements BossBody {
     }
 
     @Override
+    public int collapseTicks() {
+        return FROZEN_TICKS + Math.round(MELTED * THAW_TICKS);
+    }
+
+    @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float cell = fight.mob().cellSize();
         float frozen = fight.fallen(FROZEN_TICKS);
@@ -80,7 +87,7 @@ final class LongWinterFrameBuilder implements BossBody {
         if (gone < 0f) {
             return List.of();
         }
-        float melted = (float) Easing.inOut(0, 0.5, gone);
+        float melted = (float) Easing.inOut(0, MELTED, gone);
         return List.of(board(fight, WinterBoardDraw.Piece.FROST, grown(fight) * (1f - melted), 0f),
                 new WinterDraw(Piece.SPRING, x, footY, SPRING_CELLS * cell, gone, 1f),
                 new BossDebrisDraw(EnemyLook.LONG_WINTER, x, footY, SHARDS_CELLS * cell, Math.min(1f, gone / FLY),

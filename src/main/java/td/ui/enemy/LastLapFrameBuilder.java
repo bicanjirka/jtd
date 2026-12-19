@@ -89,6 +89,11 @@ final class LastLapFrameBuilder implements BossBody {
     }
 
     @Override
+    public int collapseTicks() {
+        return FALL_TICKS;
+    }
+
+    @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float share = fight.fallen(FALL_TICKS);
         Optional<ArcLengthPath> course = fight.mob().appearance().course();

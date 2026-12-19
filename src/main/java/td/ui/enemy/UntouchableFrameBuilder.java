@@ -111,6 +111,11 @@ final class UntouchableFrameBuilder implements BossBody {
     }
 
     @Override
+    public int collapseTicks() {
+        return Math.round(UntouchableFallDraw.SLID * FALL_TICKS);
+    }
+
+    @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float share = fight.fallen(FALL_TICKS);
         if (share < 0f) {

@@ -207,6 +207,11 @@ final class BlackoutFrameBuilder implements BossBody {
     }
 
     @Override
+    public int collapseTicks() {
+        return FOLDS_TICKS + BURST_TICKS;
+    }
+
+    @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float since = fight.since(Moment.DEATH, BossFight.ANY_TIME);
         Optional<MobSignals> signals = fight.mob().appearance().mechanic(MobSignals.class);

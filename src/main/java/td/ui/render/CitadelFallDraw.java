@@ -8,6 +8,10 @@ package td.ui.render;
  * @param seconds the wall clock, by which the flag waves
  */
 public record CitadelFallDraw(float x, float y, float reach, float share, float seconds) implements CitadelBossDraw {
+
+    /** By the share of its fall: its flag stands at the top of its pole. */
+    public static final float FLAG_UP = 0.32f;
+
     @Override
     public DrawHeight drawHeight() {
         return DrawHeight.STANDING;

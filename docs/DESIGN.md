@@ -248,7 +248,7 @@ implementation would have to carry arguments it never uses for the sake of one o
 
 The five-method limit is for an interface a consumer depends on: that many methods keep it to one use.
 A contract one family of implementers fills in whole (`TowerKind`, `TowerVisitor`, `UpgradeCondition`,
-`Hex`) is as wide as the family's job: splitting it only moves its methods into super-interfaces nobody
+`Hex`, `BossBody`) is as wide as the family's job: splitting it only moves its methods into super-interfaces nobody
 takes alone. Such a contract is exempted by name beside the rule in `checkstyle.xml`, with its reason;
 a wide interface that consumers take is a debt in `checkstyle-debts.xml`, not an exemption. A sealed
 interface over enums (`Affix`) is a row type, not a consumer port: nothing outside can implement or fake

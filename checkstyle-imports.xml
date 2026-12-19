@@ -214,7 +214,7 @@
             <disallow pkg="td.ui"/>
             <disallow pkg="td.dev"/>
             <disallow pkg="td.tower"/>
-            <file name=".*FrameBuilder|.*Poses|PoseNumber|Boss(Body|Fight|Wake|Remains)|SplitBodies|ThrownTails|UntouchableSeconds|RegrowthCord|Caldera(Crust|Swing)|Immaculate(Stains|Lotus)|BlackoutBeams|TurnLengths|EnemyBodyLooks"
+            <file name=".*FrameBuilder|.*Poses|PoseNumber|Boss(Body|Fight|Wake|Remains)|SplitBodies|ThrownTails|UntouchableSeconds|RegrowthCord|Caldera(Crust|Swing)|Immaculate(Stains|Lotus)|BlackoutBeams|(Turn|Ending)Lengths|EnemyBodyLooks"
                   regex="true">
                 <disallow pkg="javax.swing"/>
                 <disallow pkg="java.awt"/>

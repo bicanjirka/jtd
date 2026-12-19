@@ -80,6 +80,11 @@ final class CitadelFrameBuilder implements BossBody {
     }
 
     @Override
+    public int collapseTicks() {
+        return Math.round(CitadelFallDraw.FLAG_UP * FALL_TICKS);
+    }
+
+    @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float gone = fight.fallen(FALL_TICKS);
         if (gone < 0f) {

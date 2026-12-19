@@ -138,6 +138,11 @@ final class ImmaculateFrameBuilder implements BossBody {
     }
 
     @Override
+    public int collapseTicks() {
+        return Math.round(HOME_TICKS + BURST_TICKS);
+    }
+
+    @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
         float since = fight.since(Moment.DEATH, (int) (HOME_TICKS + BURST_TICKS) + LIES_TICKS);
         if (since < 0f) {
