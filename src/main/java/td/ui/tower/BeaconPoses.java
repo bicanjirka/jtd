@@ -1,5 +1,6 @@
 package td.ui.tower;
 
+import td.enemy.EnemyMob;
 import td.tower.Tower;
 import td.tower.TowerVisitor;
 import td.tower.beacon.BeaconTower;
@@ -111,8 +112,9 @@ final class BeaconPoses {
         if (tower.spotlightPick() == SpotlightPick.NONE) {
             return 0.0;
         }
-        return tower.heldEnemy().map(enemy -> Math.atan2(enemy.getY() - at.getY(), enemy.getX() - at.getX()))
-                .orElseGet(() -> sweepOf(lifeSeconds));
+        Optional<EnemyMob> held = tower.heldEnemy();
+        return held.isPresent() ? Math.atan2(held.get().getY() - at.getY(), held.get().getX() - at.getX())
+                : sweepOf(lifeSeconds);
     }
 
     /** Where the lantern's bright side turns while it holds no one: round, slowly, on the tower's own clock. */
@@ -131,7 +133,10 @@ final class BeaconPoses {
             if (source.isFrozen()) {
                 continue;
             }
-            TowerVisitor.beaconOf(source).ifPresent(beacon -> light(lit, source, beacon, gameTime, interpolationAlpha));
+            Optional<BeaconTower> beacon = TowerVisitor.beaconOf(source);
+            if (beacon.isPresent()) {
+                light(lit, source, beacon.get(), gameTime, interpolationAlpha);
+            }
         }
         return new BeaconPoses(lit);
     }
@@ -160,7 +165,7 @@ final class BeaconPoses {
                         - (float) (PULSE_TICKS * Math.min(1.0, out));
                 answer = since < 0f ? 1f : Math.min(1f, since / ANSWER_TICKS);
             }
-            boolean taught = apprentice.filter(one -> one == each).isPresent();
+            boolean taught = apprentice.isPresent() && apprentice.get() == each;
             LitBy by = answer >= 1f && !taught ? rest : new LitBy(answer, taught, rest.sanctuary());
             lit.merge(each, by, LitBy::and);
         }

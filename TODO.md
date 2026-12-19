@@ -245,11 +245,6 @@ the side panels (`TowerDefense.repaintPublishedFrame`) and their paint it never 
 **Approach:** with a tower of each type selected in turn, time `PanelUpgradeTree.refresh` and the Info pane's sheet on
 the EDT, beside the paint, against a budget of their own.
 
-### Twelve frame builders still owe the frame-build lambda rule
-
-**Where:** the `frameBuildLambda` lines in `checkstyle-debts.xml`.
-**Approach:** read each `Optional` with `isPresent()`/`get()` and each list in a loop, then delete the file's line.
-
 ## Levels
 
 ### The Keeper's wind-up shows on its threads only
@@ -499,16 +494,6 @@ under two minutes.
 - **Where:** the named constants in `td.effect.ActiveEffects`, `td.effect.PoolBurner` and each tower.
 - **Approach:** tune through play or the balance pipeline with the other placeholder entries; decide
   whether a long burn's resilience loss (crit damage up to double at the floor) is too strong.
-
-### A Ghost waiting in the tear stands in a Lantern's light unrevealed
-
-**Where:** seen once in the live pass of Tier IV: on The Rift's round 6, with a Beacon at (10,6), the Elite Ghost
-stood about 12 s in the tear, inside the light, with no effect listed, and was Revealed only once it walked. By the
-code the light reaches every enemy that is live, on the board and not away (`BeaconTower` through
-`InRangeTargetQuery.everyone` to `MobLife.isReachable`), and an enemy still waiting to spawn is not drawn at all, so
-reading does not explain it.
-**Approach:** an Observe trace of that Ghost (`jtd-run`) from its spawn to its first step says which state it was
-in; then either the light reaches that state too, or the enemy is not drawn in the light's reach while it waits.
 
 ## Enemy features
 

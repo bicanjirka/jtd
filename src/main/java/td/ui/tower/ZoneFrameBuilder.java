@@ -88,15 +88,19 @@ public final class ZoneFrameBuilder {
             discsByLook.computeIfAbsent(lookFor(zone), _ -> new ArrayList<>()).add(discOf(zone, animationSeconds));
         }
         for (Tower tower : towers) {
-            tower.accept(FIELD).ifPresent(field -> discsByLook.computeIfAbsent(field.look(), _ -> new ArrayList<>())
-                    .add(new ZoneDraw(field.x(), field.y(), field.radius(), 1f, (float) animationSeconds)));
+            Optional<Field> shown = tower.accept(FIELD);
+            if (shown.isPresent()) {
+                Field field = shown.get();
+                discsByLook.computeIfAbsent(field.look(), _ -> new ArrayList<>())
+                        .add(new ZoneDraw(field.x(), field.y(), field.radius(), 1f, (float) animationSeconds));
+            }
         }
         List<ZonePatchDraw> patches = new ArrayList<>();
-        discsByLook.forEach((look, discs) -> {
-            for (List<ZoneDraw> cluster : ZoneOutlineTracer.clusters(discs)) {
-                patches.add(new ZonePatchDraw(look, List.copyOf(cluster)));
+        for (Map.Entry<ZoneLook, List<ZoneDraw>> discs : discsByLook.entrySet()) {
+            for (List<ZoneDraw> cluster : ZoneOutlineTracer.clusters(discs.getValue())) {
+                patches.add(new ZonePatchDraw(discs.getKey(), List.copyOf(cluster)));
             }
-        });
+        }
         return List.copyOf(patches);
     }
 

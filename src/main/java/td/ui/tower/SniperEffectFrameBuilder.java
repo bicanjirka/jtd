@@ -89,7 +89,9 @@ final class SniperEffectFrameBuilder {
         for (Hop hop : sniper.hopsInFlight()) {
             this.hop(hop, this.flown(hop.bullet()));
         }
-        sniper.lastExecution().ifPresent(this::execution);
+        if (sniper.lastExecution().isPresent()) {
+            this.execution(sniper.lastExecution().get());
+        }
         this.laser(tower, sniper, anchors);
         this.casing(tower, sniper, anchors);
         if (sniper.tells().frenzied()) {

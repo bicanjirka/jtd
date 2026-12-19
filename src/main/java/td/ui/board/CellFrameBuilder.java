@@ -36,11 +36,14 @@ final class CellFrameBuilder {
             return Optional.empty();
         }
         List<CellGridDraw.BlockedCell> blocked = new ArrayList<>();
-        cells.forEach(cell -> {
-            if (!cell.buildable() && !cell.hasTower()) {
-                blocked.add(new CellGridDraw.BlockedCell(cell.getX(), cell.getY()));
+        for (int x = 0; x < cells.width(); x++) {
+            for (int y = 0; y < cells.height(); y++) {
+                Cell cell = cells.at(x, y);
+                if (!cell.buildable() && !cell.hasTower()) {
+                    blocked.add(new CellGridDraw.BlockedCell(cell.getX(), cell.getY()));
+                }
             }
-        });
+        }
         return Optional.of(new CellGridDraw(blocked));
     }
 }

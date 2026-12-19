@@ -50,7 +50,11 @@ final class BurstPoses {
         TowerPoses.hold(held, TowerCue.CHARGED, tower.holdsAFullAbility());
         TowerPoses.hold(held, TowerCue.ARC_PRIMED, tower.arcPrimed());
         TowerPoses.hold(held, TowerCue.LONG_BARREL, tower.reachesPastItsBase());
-        stoneCueOf(tower.stoneKind()).ifPresent(held::add);
+        Optional<TowerCue> stone = stoneCueOf(tower.stoneKind());
+        if (stone.isPresent()) {
+            held.add(stone.get());
+        }
+        Optional<Term> last = tower.lastCast();
         int beat = 0;
         int holds = 0;
         switch (fork) {
@@ -60,15 +64,14 @@ final class BurstPoses {
                 TowerPoses.hold(held, TowerCue.SHOCKWAVE, tower.casts(TowerTerm.SHOCKWAVE));
                 TowerPoses.hold(held, TowerCue.THUNDERSTRIKE, tower.casts(TowerTerm.THUNDERSTRIKE));
                 holds = tower.sparksHeld();
-                beat = tower.lastCast().filter(cast -> cast == TowerTerm.SHOCKWAVE || cast == TowerTerm.THUNDERSTRIKE)
-                        .map(_ -> 1).orElse(0);
+                beat = last.isPresent() && (last.get() == TowerTerm.SHOCKWAVE || last.get() == TowerTerm.THUNDERSTRIKE) ? 1 : 0;
             }
             case HEXER -> {
                 TowerPoses.hold(held, TowerCue.HEX_DOOM, tower.casts(EffectKind.DOOM));
                 TowerPoses.hold(held, TowerCue.HEX_BLIGHT, tower.casts(EffectKind.BLIGHT));
                 TowerPoses.hold(held, TowerCue.HEX_BACKLASH, tower.casts(EffectKind.BACKLASH));
                 holds = tower.soulsHeld();
-                beat = tower.lastCast().map(BurstPoses::hexCastOf).orElse(0);
+                beat = last.isPresent() ? hexCastOf(last.get()) : 0;
             }
         }
         OptionalInt cast = tower.ticksSinceCast(gameTime, CAST_TICKS);

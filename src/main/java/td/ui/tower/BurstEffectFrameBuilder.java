@@ -16,6 +16,7 @@ import td.ui.paint.MomentLength;
 import td.ui.render.CurseDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.EnemyBodyDraw;
+import td.ui.render.HexGlyph;
 import td.ui.render.RingDraw;
 import td.ui.render.SpellOrbDraw;
 import td.ui.render.SpellOrbLook;
@@ -86,7 +87,11 @@ final class BurstEffectFrameBuilder {
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
         Optional<SpellOrbLook> orb = orbOf(burst.fork());
         for (Stone stone : burst.stonesInFlight()) {
-            orb.ifPresentOrElse(look -> this.spellOrb(tower, burst, tier, stone, look), () -> this.stone(tower, burst, tier, stone));
+            if (orb.isPresent()) {
+                this.spellOrb(tower, burst, tier, stone, orb.get());
+            } else {
+                this.stone(tower, burst, tier, stone);
+            }
         }
         for (Curse curse : burst.cursesInFlight()) {
             this.curse(tower, burst, tier, curse);
@@ -201,30 +206,33 @@ final class BurstEffectFrameBuilder {
      * its tower, one that forked or jumped leaves from where it was.
      */
     private void curse(Tower tower, BurstTower burst, int tier, Curse curse) {
-        HexRunes.runeFor(curse.kind()).ifPresent(glyph -> {
-            double flown = this.flown(curse.flight());
-            Vec2 from = curse.from();
-            Vec2 to = curse.target().position();
-            float hover = CURSE_HOVER_CELLS * this.scale;
-            boolean cast = Math.hypot(from.x() - tower.getX(), from.y() - tower.getY()) < 1;
-            float launch = cast ? this.crownHeight(tower, burst, tier) : hover;
-            DoubleFunction<SpellTrail.Point> at = share -> {
-                Vec2 point = along(from, to, share);
-                return new SpellTrail.Point((float) point.x(),
-                        (float) (point.y() - (launch * (1 - share) + hover * share)));
-            };
-            SpellTrail.Point head = at.apply(flown);
-            List<SpellTrail.Point> points = this.tail(Math.hypot(to.x() - from.x(), to.y() - from.y()), flown, at);
-            EffectLook trail = switch (glyph) {
-                case DOOM -> EffectLook.CURSE_DOOM;
-                case BLIGHT -> EffectLook.CURSE_BLIGHT;
-                case BACKLASH -> EffectLook.CURSE_BACKLASH;
-                case EFFIGY -> EffectLook.CAST;
-            };
-            this.frame.addAt(new CurseDraw(glyph, head.x(), head.y(), CURSE_CELLS * this.scale,
-                    new SpellTrail(trail, points), (float) this.animationSeconds),
-                    head.y());
-        });
+        Optional<HexGlyph> rune = HexRunes.runeFor(curse.kind());
+        if (rune.isEmpty()) {
+            return;
+        }
+        HexGlyph glyph = rune.get();
+        double flown = this.flown(curse.flight());
+        Vec2 from = curse.from();
+        Vec2 to = curse.target().position();
+        float hover = CURSE_HOVER_CELLS * this.scale;
+        boolean cast = Math.hypot(from.x() - tower.getX(), from.y() - tower.getY()) < 1;
+        float launch = cast ? this.crownHeight(tower, burst, tier) : hover;
+        DoubleFunction<SpellTrail.Point> at = share -> {
+            Vec2 point = along(from, to, share);
+            return new SpellTrail.Point((float) point.x(),
+                    (float) (point.y() - (launch * (1 - share) + hover * share)));
+        };
+        SpellTrail.Point head = at.apply(flown);
+        List<SpellTrail.Point> points = this.tail(Math.hypot(to.x() - from.x(), to.y() - from.y()), flown, at);
+        EffectLook trail = switch (glyph) {
+            case DOOM -> EffectLook.CURSE_DOOM;
+            case BLIGHT -> EffectLook.CURSE_BLIGHT;
+            case BACKLASH -> EffectLook.CURSE_BACKLASH;
+            case EFFIGY -> EffectLook.CAST;
+        };
+        this.frame.addAt(new CurseDraw(glyph, head.x(), head.y(), CURSE_CELLS * this.scale,
+                new SpellTrail(trail, points), (float) this.animationSeconds),
+                head.y());
     }
 
     /** How far along its way something flying is now, between the last two ticks. */

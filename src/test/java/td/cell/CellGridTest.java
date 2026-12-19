@@ -2,9 +2,6 @@ package td.cell;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -54,25 +51,6 @@ class CellGridTest {
         assertThat(grid.contains(1, 2)).isTrue();
         assertThat(grid.contains(2, 0)).isFalse();
         assertThat(grid.contains(0, -1)).isFalse();
-    }
-
-    @Test
-    void everyCellIsVisitedOnce() {
-        CellGrid grid = CellGrid.of(3, 4, SCALE);
-        List<Cell> visited = new ArrayList<>();
-
-        grid.forEach(visited::add);
-
-        assertThat(visited).hasSize(12).doesNotHaveDuplicates();
-    }
-
-    @Test
-    void visitingAnEmptyGridDoesNothingRatherThanFailing() {
-        List<Cell> visited = new ArrayList<>();
-
-        CellGrid.empty().forEach(visited::add);
-
-        assertThat(visited).isEmpty();
     }
 
     @Test

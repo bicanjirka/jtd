@@ -23,6 +23,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Builds what a Hexer's hexes show on the enemies that carry them: each hexed enemy's aura, one for every Hexer on it,
@@ -47,6 +48,7 @@ final class HexEffectFrameBuilder {
     private static final float OVER_SHOCK = 0.01f;
     /** Sinks an aura under the ice round its enemy, which stands at the enemy's own row, so the ice keeps its facets. */
     private static final float UNDER_ICE = 0.001f;
+    private static final Comparator<HexAuraDraw.Glow> BY_GLYPH = Comparator.comparing(HexAuraDraw.Glow::glyph);
 
     private final SharedEffectFrameBuilder frame;
     private final EnemyFrameBuilder.HexMarks marks;
@@ -64,11 +66,12 @@ final class HexEffectFrameBuilder {
 
     /** Each hexed enemy's aura, one for all the Hexers holding hexes on it. */
     void finish() {
-        this.auras.forEach((enemy, glows) -> {
-            EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
-            this.frame.addAt(new HexAuraDraw(body, glows.stream()
-                    .sorted(Comparator.comparing(HexAuraDraw.Glow::glyph)).toList()), body.row() - UNDER_ICE);
-        });
+        for (Map.Entry<EnemyMob, List<HexAuraDraw.Glow>> aura : this.auras.entrySet()) {
+            EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(aura.getKey(), this.interpolationAlpha);
+            List<HexAuraDraw.Glow> glows = aura.getValue();
+            glows.sort(BY_GLYPH);
+            this.frame.addAt(new HexAuraDraw(body, List.copyOf(glows)), body.row() - UNDER_ICE);
+        }
     }
 
     /**
@@ -111,8 +114,11 @@ final class HexEffectFrameBuilder {
     /** The glow of each of {@code holds}, a Backlash's flared by {@code strikes}, and a Doom's head as it dives. */
     private void hold(List<HexHold> holds, List<BacklashStrike> strikes, double now) {
         for (HexHold hold : holds) {
-            HexRunes.runeFor(hold.kind()).ifPresent(glyph -> this.glow(hold.enemy(), new HexAuraDraw.Glow(glyph,
-                    hold.strength(), glyph == HexGlyph.BACKLASH ? flare(strikes, hold.enemy(), now) : 0f)));
+            Optional<HexGlyph> rune = HexRunes.runeFor(hold.kind());
+            if (rune.isPresent()) {
+                this.glow(hold.enemy(), new HexAuraDraw.Glow(rune.get(), hold.strength(),
+                        rune.get() == HexGlyph.BACKLASH ? flare(strikes, hold.enemy(), now) : 0f));
+            }
             if (hold.kind() == EffectKind.DOOM) {
                 this.marks.doom(hold.enemy(), hold.strength());
             }

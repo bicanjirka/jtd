@@ -19,6 +19,7 @@ import td.ui.render.ShellDraw;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Describes each projectile, interpolated between ticks. A lobbed shot's position is its point on the ground; how high
@@ -264,7 +265,9 @@ public final class ProjectileFrameBuilder {
             points.add(new FlightTrail.Point(at.x(), at.y(), back));
         }
         float size = (float) (projectile.stats().size() * (IN_BORE + (1 - IN_BORE) * Easing.out(flown / (LEAVES_BORE_CELLS * this.scale))));
-        this.draws.add(new ShellDraw(kind, projectile.carried().map(ProjectileFrameBuilder::loadedShellOf), x, y,
+        Optional<LoadedShell> carried = projectile.carried().isPresent()
+                ? Optional.of(loadedShellOf(projectile.carried().get())) : Optional.empty();
+        this.draws.add(new ShellDraw(kind, carried, x, y,
                 (float) arc.lift(flown), aim, lobShadowScale(share),
                 (float) Easing.inOut(SHADOW_LEAVES_CELLS, SHADOW_LEAVES_CELLS * 2, flown / this.scale), size,
                 new FlightTrail(List.copyOf(points), flown / tail, reach, arc.seed())));

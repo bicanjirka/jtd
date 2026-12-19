@@ -92,12 +92,10 @@ final class BurstImpactEffectFrameBuilder {
             }
         }
         float shocked = this.momentProgress(bolt.tick(), SHOCK_TICKS);
-        if (shocked < 1f) {
-            bolt.shocked().ifPresent(enemy -> {
-                EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
-                this.frame.addAt(new ShockDraw(body, bolt.critical() || bolt.kind() == BoltKind.THUNDERSTRIKE, shocked,
-                        bolt.tick() * 7 + order, EnemyFrameBuilder.standsOverShock(body)), body.row());
-            });
+        if (shocked < 1f && bolt.shocked().isPresent()) {
+            EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(bolt.shocked().get(), this.interpolationAlpha);
+            this.frame.addAt(new ShockDraw(body, bolt.critical() || bolt.kind() == BoltKind.THUNDERSTRIKE, shocked,
+                    bolt.tick() * 7 + order, EnemyFrameBuilder.standsOverShock(body)), body.row());
         }
     }
 

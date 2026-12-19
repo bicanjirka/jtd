@@ -1,7 +1,5 @@
 package td.cell;
 
-import java.util.function.Consumer;
-
 /**
  * A level's board of {@link Cell}s. Never hands out its backing array, only the queries callers
  * make. {@link #empty()} stands for "no level loaded".
@@ -63,14 +61,5 @@ public final class CellGrid {
                     "Cell (" + x + "," + y + ") is outside a " + this.width + "x" + this.height + " board");
         }
         return this.cells[x][y];
-    }
-
-    /** Visits every cell, column by column. */
-    public void forEach(Consumer<Cell> action) {
-        for (Cell[] column : this.cells) {
-            for (Cell cell : column) {
-                action.accept(cell);
-            }
-        }
     }
 }

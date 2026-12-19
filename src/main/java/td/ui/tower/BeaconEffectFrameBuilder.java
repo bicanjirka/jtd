@@ -22,8 +22,9 @@ import td.util.ThreadConfined;
 import td.util.TickRate;
 import td.world.GameWorld;
 
+import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Optional;
@@ -81,12 +82,15 @@ final class BeaconEffectFrameBuilder {
                         (float) enemy.getY(), this.scale * REVEAL_RAY_WIDTH_CELLS, 1f - progress));
             }
         }
-        spotlightOf(beacon.spotlightPick()).ifPresent(look -> beacon.heldEnemy().ifPresent(enemy -> {
+        Optional<EffectLook> spotlight = spotlightOf(beacon.spotlightPick());
+        Optional<EnemyMob> held = beacon.heldEnemy();
+        if (spotlight.isPresent() && held.isPresent()) {
+            EnemyMob enemy = held.get();
             double heading = Math.atan2(enemy.getY() - tower.getY(), enemy.getX() - tower.getX());
             Vec2 pane = anchors.muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
-            this.frame.add(BeamDraw.solid(look, (float) pane.x(), (float) pane.y(), (float) enemy.getX(),
+            this.frame.add(BeamDraw.solid(spotlight.get(), (float) pane.x(), (float) pane.y(), (float) enemy.getX(),
                     (float) enemy.getY(), this.scale * SPOTLIGHT_WIDTH_CELLS));
-        }));
+        }
         Optional<Tower> watched = beacon.watchedTower();
         if (watched.isPresent()) {
             Tower over = watched.get();
@@ -119,9 +123,11 @@ final class BeaconEffectFrameBuilder {
         if (progress < 0f || progress >= 1f) {
             return;
         }
-        List<LightArc> arcs = beacon.prismArcs().stream()
-                .map(arc -> new LightArc(arc.angleRadians(), markLook(arc.mark()))).toList();
-        this.frame.add(new LightEdgeDraw(tower.getX(), tower.getY(), tower.getRangeReal(), progress, arcs));
+        List<LightArc> arcs = new ArrayList<>();
+        for (PrismArc arc : beacon.prismArcs()) {
+            arcs.add(new LightArc(arc.angleRadians(), markLook(arc.mark())));
+        }
+        this.frame.add(new LightEdgeDraw(tower.getX(), tower.getY(), tower.getRangeReal(), progress, List.copyOf(arcs)));
     }
 
     /** Every enemy standing in the light, lit from the top left; with Prism the light splits into its marks. */
@@ -130,8 +136,7 @@ final class BeaconEffectFrameBuilder {
         if (inside.isEmpty()) {
             return;
         }
-        List<MarkerLook> fringe = beacon.prismArcs().stream().map(PrismArc::mark).distinct()
-                .sorted(Comparator.naturalOrder()).map(BeaconEffectFrameBuilder::markLook).toList();
+        List<MarkerLook> fringe = fringeOf(beacon.prismArcs());
         float edge = LIT_ENEMY_EDGE_CELLS * this.scale;
         int index = 0;
         for (EnemyMob enemy : inside) {
@@ -147,6 +152,22 @@ final class BeaconEffectFrameBuilder {
             }
             index++;
         }
+    }
+
+    /** The look of each mark among {@code arcs}, once, in the marks' own order. */
+    private static List<MarkerLook> fringeOf(List<PrismArc> arcs) {
+        if (arcs.isEmpty()) {
+            return List.of();
+        }
+        Set<PrismMark> marks = EnumSet.noneOf(PrismMark.class);
+        for (PrismArc arc : arcs) {
+            marks.add(arc.mark());
+        }
+        List<MarkerLook> fringe = new ArrayList<>(marks.size());
+        for (PrismMark mark : marks) {
+            fringe.add(markLook(mark));
+        }
+        return List.copyOf(fringe);
     }
 
     private static MarkerLook markLook(PrismMark mark) {
