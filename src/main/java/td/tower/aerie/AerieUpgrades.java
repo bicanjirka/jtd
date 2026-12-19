@@ -97,7 +97,7 @@ public final class AerieUpgrades {
             entry(RICH_BROOD.id(), RichBroodMechanic::new),
             entry(ICE_WAKE.id(), IceWakeMechanic::new),
             entry(SHATTER.id(), ShatterMechanic::new),
-            entry(UpgradeTree.tierNodeId(4), AlarmMechanic::new),
+            entry(UpgradeTree.tierNodeId(4), () -> new AlarmMechanic(0.5f)),
             entry(MOONSTONE.id(), MoonstoneMechanic::new),
             entry(BLOODSTONE.id(), BloodstoneMechanic::new));
 

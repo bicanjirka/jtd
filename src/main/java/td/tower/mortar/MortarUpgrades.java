@@ -8,6 +8,7 @@ import td.tower.upgrade.UpgradeCondition;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
+import td.util.TickRate;
 
 import java.util.List;
 
@@ -15,6 +16,9 @@ import static td.tower.upgrade.MechanicCatalogue.entry;
 
 /** The Mortar's upgrade tree and the mechanics its nodes bring: content the tower reads. */
 public final class MortarUpgrades {
+
+    private static final int DEEP_CRACK_STACKS = 2;
+    private static final int DOUBLE_CRACK_TIMES = 2;
 
     private static final UpgradeNode PACKED_CHARGE = UpgradeNode.of("mortar.packed_charge", "Packed Charge", 5)
             .withModifiers(TowerModifiers.normalDamage(8f));
@@ -106,14 +110,14 @@ public final class MortarUpgrades {
             entry(BARRAGE.id(), BarrageMechanic::new),
             entry(CARPET_BOMBING.id(), CarpetBombingMechanic::new),
             entry(HEAVY_RACK.id(), () -> new BigBoreMechanic(2)),
-            entry(AFTERSHOCK.id(), AftershockMechanic::new),
+            entry(AFTERSHOCK.id(), () -> new AftershockMechanic(0.75f, Math.round(TickRate.TICKS_PER_SECOND))),
             entry(COATED_SHELLS.id(), CoatedShellsMechanic::new),
             entry(FUSION.id(), FusionMechanic::new),
             entry(RICH_MIX.id(), RichMixMechanic::new),
             entry(LASTING_MIX.id(), LastingMixMechanic::new),
-            entry(DEEP_CRACK.id(), DeepCrackMechanic::new),
-            entry(UpgradeTree.tierNodeId(4), DoubleCrackMechanic::new),
-            entry(FIRE_FOR_EFFECT.id(), FireForEffectMechanic::new));
+            entry(DEEP_CRACK.id(), () -> new DeepCrackMechanic(DEEP_CRACK_STACKS, DOUBLE_CRACK_TIMES)),
+            entry(UpgradeTree.tierNodeId(4), () -> new DoubleCrackMechanic(DOUBLE_CRACK_TIMES, DEEP_CRACK_STACKS)),
+            entry(FIRE_FOR_EFFECT.id(), () -> new FireForEffectMechanic(3)));
 
     private MortarUpgrades() {
     }

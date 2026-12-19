@@ -14,16 +14,16 @@ import td.tower.targeting.Viewpoint;
  * @param brood    how the nest draws each new missile
  * @param ice      what its ice does to the enemies around it
  * @param look     the look its stones give it
- * @param alarm    whether an enemy close to its exit makes the nest load faster
+ * @param alarm    how much faster the nest loads while an enemy is close to its exit; 0 without an Alarm
  * @param charge   what a freeze it lands and its Alarm put into its spell's bar
  */
 record AerieSpec(Reach reach, boolean releases, boolean feeds, BroodSpec brood, IceRider ice, AerieLook look,
-                 boolean alarm, SpellCharge charge) {
+                 float alarm, SpellCharge charge) {
 
     /** The visible enemies in range, Frost missiles only and nothing more. */
     public static AerieSpec from(Viewpoint view) {
         return new AerieSpec(Reach.visible(view), false, false, BroodSpec.frostOnly(), IceRider.NONE, AerieLook.PLAIN,
-                false, SpellCharge.NONE);
+                0f, SpellCharge.NONE);
     }
 
     public AerieSpec releasing() {
@@ -48,8 +48,9 @@ record AerieSpec(Reach reach, boolean releases, boolean feeds, BroodSpec brood, 
                 this.alarm, this.charge);
     }
 
-    public AerieSpec withAlarm() {
-        return new AerieSpec(this.reach, this.releases, this.feeds, this.brood, this.ice, this.look, true, this.charge);
+    /** Its nest loading {@code faster} while an enemy is close to its exit. */
+    public AerieSpec withAlarm(float faster) {
+        return new AerieSpec(this.reach, this.releases, this.feeds, this.brood, this.ice, this.look, faster, this.charge);
     }
 
     /** Its spell charged by a unit for every {@code freezes} freezes it lands. */

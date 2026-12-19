@@ -98,7 +98,7 @@ final class AerieSheet implements TowerSheetContent {
         }
         if (this.brood.alarmShows()) {
             states.add(TowerBuffState.of(TowerTerm.ALARM, TermText.of("the ").plus(TowerTerm.NEST)
-                    .plus(" loads " + TermNumbers.percent(AlarmMechanic.FASTER) + " faster")));
+                    .plus(" loads " + TermNumbers.percent(this.brood.alarmFaster()) + " faster")));
         }
         return FightReadout.of(states).withProgress(this.releaseNode.get()
                 .map(node -> new NodeProgress(node.id(), this.brood.freezes(), ReleaseMechanic.EVERY)).stream()

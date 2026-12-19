@@ -36,7 +36,6 @@ import td.tower.mortar.FusionMechanic;
 import td.tower.mortar.LastingMixMechanic;
 import td.tower.mortar.Magazine;
 import td.tower.mortar.MortarMechanic;
-import td.tower.mortar.MortarSpec;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.PayloadMechanic;
 import td.tower.mortar.PredictiveFireMechanic;
@@ -89,6 +88,7 @@ class MortarTowerTest {
     private static final UpgradeNode CRYO = UpgradeNode.of("test.cryo", "Cryo", 1).inTier(1);
     private static final UpgradeNode FLARE = UpgradeNode.of("test.flare", "Flare", 1).inTier(1);
     private static final UpgradeNode COATED_SHELLS = UpgradeNode.of("test.coated_shells", "Coated Shells", 1).inTier(2);
+    private static final int DEEP_CRACK_STACKS = 3;
     private static final UpgradeNode DEEP_CRACK = UpgradeNode.of("test.deep_crack", "Deep Crack", 1).inTier(2);
     private static final UpgradeNode BARRAGE = UpgradeNode.of("test.barrage", "Barrage", 1).inTier(3);
     private static final UpgradeNode CARPET_BOMBING = UpgradeNode.of("test.carpet_bombing", "Carpet Bombing", 1)
@@ -112,7 +112,7 @@ class MortarTowerTest {
             entry(COATED_SHELLS.id(), CoatedShellsMechanic::new),
             entry(FUSION.id(), FusionMechanic::new),
             entry(LASTING_MIX.id(), LastingMixMechanic::new),
-            entry(DEEP_CRACK.id(), DeepCrackMechanic::new));
+            entry(DEEP_CRACK.id(), () -> new DeepCrackMechanic(DEEP_CRACK_STACKS, 1)));
 
     /** A Mortar in {@code world} at cell {@code x}, {@code y} whose tree is {@code nodes}, every one bought. */
     private static ComposedTower<MortarTower> mortar(GameWorld world, int x, int y, UpgradeNode... nodes) {
@@ -724,7 +724,7 @@ class MortarTowerTest {
 
         this.landAShell(tower);
 
-        assertThat(target.effectStacks(EffectKind.CRACKED)).isEqualTo(MortarSpec.DEEP_CRACK_STACKS);
+        assertThat(target.effectStacks(EffectKind.CRACKED)).isEqualTo(DEEP_CRACK_STACKS);
     }
 
     @Test

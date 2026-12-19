@@ -83,7 +83,6 @@ import td.tower.TowerStatus;
 import td.tower.TowerTally;
 import td.tower.TowerTerm;
 import td.tower.TowerTotals;
-import td.tower.beacon.BeaconTower;
 import td.tower.beacon.LanternMechanic;
 import td.tower.burst.BurstTower;
 import td.tower.mortar.Magazine;
@@ -190,9 +189,11 @@ class GameEngineTest {
                 .withDisruption(new DisruptionAura(31.25f, 0.3f, 0.2f));
         engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("jam")), 1000)
                 .withCustomEnemies(List.of(jammer)));
-        engine.startPlacing(TowerFactory.Type.BEACON, BeaconTower.RANGE);
+        engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
-        Tower tower = engine.getGameWorld().towers().all().getFirst();
+        // without Steady Aim, whose stacks lengthen its range
+        Tower tower = TowerFixtures.buffed(engine.getGameWorld().towers().all().getFirst(), engine.getGameWorld(),
+                TowerModifiers.aimStacks(-100));
         float fullRange = tower.getRangeReal();
         engine.nextWave();
 
@@ -203,8 +204,7 @@ class GameEngineTest {
         engine.doTick(2);
 
         assertThat(disruptedWhileAlive).isTrue();
-        assertThat(disruptedRange).isCloseTo(fullRange * (BeaconTower.RANGE - 0.2f * LanternMechanic.JAM_TAKEN)
-                / BeaconTower.RANGE, within(0.01f));
+        assertThat(disruptedRange).isCloseTo(fullRange * (SniperTower.RANGE - 0.2f) / SniperTower.RANGE, within(0.01f));
         assertThat(tower.isDisrupted()).isFalse();
         assertThat(tower.getRangeReal()).isEqualTo(fullRange);
     }

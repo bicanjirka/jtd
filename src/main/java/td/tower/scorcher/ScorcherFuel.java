@@ -20,12 +20,12 @@ import java.util.function.Function;
  * A fuel that feeds a pool pours into it every tick; one that feeds none gives a cold pulse instead.
  */
 public enum ScorcherFuel {
-    OIL(TowerTerm.OIL, Optional.of(Pool.of(EffectKind.BURN, false)), PreyHold.none(), Optional.empty()),
+    OIL(TowerTerm.OIL, Optional.of(Pool.of(EffectKind.BURN, false)), Optional.empty()),
     DAEMONS_BLOOD(TowerTerm.DAEMONS_BLOOD, Optional.of(Pool.of(EffectKind.SOULFIRE, true)),
-            PreyHold.none(), Optional.of(Breakout.HEAD)),
+            Optional.of(Breakout.HEAD)),
     DRAGONS_BREATH(TowerTerm.DRAGONS_BREATH, Optional.of(Pool.of(EffectKind.BURN, false)),
-            PreyHold.stretching(), Optional.of(Breakout.DRAGON)),
-    YETIS_BREATH(TowerTerm.YETIS_BREATH, Optional.empty(), PreyHold.none(), Optional.of(Breakout.YETI));
+            Optional.of(Breakout.DRAGON)),
+    YETIS_BREATH(TowerTerm.YETIS_BREATH, Optional.empty(), Optional.of(Breakout.YETI));
 
     /** A cold stream gives its pulse this often, each what the stream poured since the last. */
     public static final float PULSE_SECONDS = 0.5f;
@@ -36,13 +36,11 @@ public enum ScorcherFuel {
 
     private final TowerTerm term;
     private final Optional<Pool> pool;
-    private final PreyHold hold;
     private final Optional<Breakout> breakout;
 
-    ScorcherFuel(TowerTerm term, Optional<Pool> pool, PreyHold hold, Optional<Breakout> breakout) {
+    ScorcherFuel(TowerTerm term, Optional<Pool> pool, Optional<Breakout> breakout) {
         this.term = term;
         this.pool = pool;
-        this.hold = hold;
         this.breakout = breakout;
     }
 
@@ -54,11 +52,6 @@ public enum ScorcherFuel {
     /** The pool its stream feeds; empty for a fuel that pulses cold. */
     public Optional<EffectKind> pool() {
         return this.pool.map(Pool::kind);
-    }
-
-    /** How its breath holds the enemy it streams at once that walks out of reach. */
-    public PreyHold hold() {
-        return this.hold;
     }
 
     /** How the captive it is drained from breaks loose when Unchained; empty for a fuel no captive gives. */
@@ -89,8 +82,8 @@ public enum ScorcherFuel {
         return this.pool.<Set<Term>>map(feeds -> Set.of(feeds.kind())).orElse(Set.of(EffectKind.CHILL));
     }
 
-    /** What the node that brings it says. */
-    TermText describe() {
+    /** What the node that brings it says, its breath holding its prey as {@code hold} does. */
+    TermText describe(PreyHold hold) {
         return switch (this) {
             case OIL -> TermText.of("its tank holds ").plus(TowerTerm.OIL).plus(", whose stream pours ")
                     .plus(TowerTerm.FLAME).plus(" into ").plus(EffectKind.BURN);
@@ -100,9 +93,9 @@ public enum ScorcherFuel {
             case DRAGONS_BREATH -> TermText.of("its tank holds ").plus(TowerTerm.DRAGONS_BREATH)
                     .plus(": a weak stream that almost never stops, pouring ").plus(TowerTerm.FLAME).plus(" into ")
                     .plus(EffectKind.BURN).plus(". It holds its prey: once the enemy it streams at walks out of reach,"
-                            + " the breath stretches after it over " + TermNumbers.seconds(PreyHold.SECONDS) + ", to "
-                            + TermNumbers.times(PreyHold.REACH_TIMES) + " its reach and "
-                            + TermNumbers.percent(PreyHold.WIDTH_TIMES) + " of its width, until that enemy dies, hides"
+                            + " the breath stretches after it over " + TermNumbers.seconds(hold.ticks() / TickRate.TICKS_PER_SECOND) + ", to "
+                            + TermNumbers.times(hold.reachTimes()) + " its reach and "
+                            + TermNumbers.percent(hold.widthTimes()) + " of its width, until that enemy dies, hides"
                             + " or walks past the longest stretch, or the stream ends: then the breath snaps back");
             case YETIS_BREATH -> TermText.of("its tank holds ").plus(TowerTerm.YETIS_BREATH).plus(": it feeds no ")
                     .plus(EffectKind.BURN).plus("; every " + TermNumbers.seconds(PULSE_SECONDS)

@@ -142,7 +142,7 @@ class AerieSpellChargeTest {
         @Override
         public AerieSpec refineSpec(AerieSpec spec) {
             AerieSpec charged = spec.chargedPer(FREEZES_PER_UNIT);
-            return this.listens ? charged.withAlarm() : charged;
+            return this.listens ? charged.withAlarm(1f) : charged;
         }
 
         @Override

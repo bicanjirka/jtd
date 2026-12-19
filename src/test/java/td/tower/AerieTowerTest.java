@@ -77,6 +77,7 @@ class AerieTowerTest {
     private static final UpgradeNode RICH = UpgradeNode.of("test.rich", "Rich", 1);
     private static final UpgradeNode MOONSTONE = UpgradeNode.of("test.moonstone", "Moonstone", 1);
     private static final UpgradeNode BLOODSTONE = UpgradeNode.of("test.bloodstone", "Bloodstone", 1);
+    private static final float ALARM_FASTER = 0.75f;
     private static final UpgradeNode ALARM = UpgradeNode.of("test.alarm", "Alarm", 1);
     private static final MechanicCatalogue<AerieMechanic> MECHANICS = MechanicCatalogue.of(
             entry(RELEASE.id(), ReleaseMechanic::new),
@@ -88,7 +89,7 @@ class AerieTowerTest {
             entry(RICH.id(), RichBroodMechanic::new),
             entry(MOONSTONE.id(), MoonstoneMechanic::new),
             entry(BLOODSTONE.id(), BloodstoneMechanic::new),
-            entry(ALARM.id(), AlarmMechanic::new));
+            entry(ALARM.id(), () -> new AlarmMechanic(ALARM_FASTER)));
 
     private ComposedTower<AerieTower> towerWith(UpgradeNode... nodes) {
         return TowerFixtures.aerieOwning(this.context, 3, 3, UpgradeTree.of(nodes), MECHANICS);
@@ -752,7 +753,7 @@ class AerieTowerTest {
     @Test
     void theAlarmSpeedsLoadingOnlyWhileAnEnemyIsAboutToLeakOrWithinItsReachOfAnExit() {
         float slowRate = 1f - 0.75f;
-        double faster = slowRate / (slowRate + AlarmMechanic.FASTER);
+        double faster = slowRate / (slowRate + ALARM_FASTER);
         int plain = this.loadTicksWhile(this.outOfRangeAt(FinishLine.REACH_CELLS / 2));
 
         int far = this.loadTicksWhile(this.outOfRangeAt(FinishLine.REACH_CELLS + 1).atPathShare(0.5f), ALARM);

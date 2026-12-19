@@ -19,9 +19,6 @@ import td.tower.targeting.Viewpoint;
 public record MortarSpec(Reach reach, MagazineSpec magazine, HeavyRider heavy, PayloadSpec payload, VolleySpec volley,
                          boolean leadsTarget, LandingSpec landing) {
 
-    /** The stacks a Deep Crack shell's share of Crack is worth. */
-    public static final int DEEP_CRACK_STACKS = 2;
-
     /** The visible enemies in range, a magazine of Normals and Heavies, one shell a firing, no Crack. */
     public static MortarSpec from(Viewpoint view) {
         return new MortarSpec(Reach.visible(view), MagazineSpec.standard(), HeavyRider.NONE, PayloadSpec.none(),

@@ -30,7 +30,6 @@ import td.tower.burst.BlightCloudMechanic;
 import td.tower.burst.BlightHex;
 import td.tower.burst.BurstMechanic;
 import td.tower.burst.BurstTower;
-import td.tower.burst.ChargeRate;
 import td.tower.burst.ChargedStonesMechanic;
 import td.tower.burst.ChokingHexesMechanic;
 import td.tower.burst.ContagionMechanic;
@@ -42,7 +41,9 @@ import td.tower.burst.EffigyMechanic;
 import td.tower.burst.FullBarsMechanic;
 import td.tower.burst.HexMechanic;
 import td.tower.burst.HexSpec;
+import td.tower.burst.ReckoningMechanic;
 import td.tower.burst.ShockwaveMechanic;
+import td.tower.burst.SoulHarvestMechanic;
 import td.tower.burst.SoulbrandMechanic;
 import td.tower.burst.SpellMarkMechanic;
 import td.tower.burst.SplashMechanic;
@@ -80,7 +81,12 @@ class BurstTowerTest {
     private static final int PATIENCE = 200;
     /** Ticks for what is in flight to land, well inside the time an Effigy lasts. */
     private static final int SETTLE = 20;
-    private static final Damage DISCHARGE = Damage.magic(DamageUnits.ofPoints(StaticMechanic.DISCHARGE_POINTS));
+    private static final float DISCHARGE_POINTS = 11f;
+    private static final float BURST_POINTS = 9f;
+    /** What a test's Soul Harvest earns a unit for and its Reckoning pays out: each past what a Burst has without it. */
+    private static final float DAMAGE_PER_UNIT = 40f;
+    private static final float DOOM_SHARE = 1.5f;
+    private static final Damage DISCHARGE = Damage.magic(DamageUnits.ofPoints(DISCHARGE_POINTS));
 
     private final GameWorld context = WorldFixtures.newWorldOnBoard(S, 20, 20);
     private int now;
@@ -92,6 +98,9 @@ class BurstTowerTest {
             .inTier(1);
     private static final UpgradeNode HEX_OF_BLIGHT = UpgradeNode.of("test.hex_of_blight", "Hex of Blight", 1)
             .after(HEXER).inTier(1);
+    private static final UpgradeNode RECKONING = UpgradeNode.of("test.reckoning", "Reckoning", 1).after(HEX_OF_DOOM)
+            .inTier(2);
+    private static final UpgradeNode SOUL_HARVEST = UpgradeNode.of("test.soul_harvest", "Soul Harvest", 1).inTier(3);
     private static final UpgradeNode BLIGHT_CLOUD = UpgradeNode.of("test.blight_cloud", "Blight Cloud", 1)
             .after(HEX_OF_BLIGHT).inTier(2);
     private static final UpgradeNode CONTAGION = UpgradeNode.of("test.contagion", "Contagion", 1).after(HEXER)
@@ -131,14 +140,16 @@ class BurstTowerTest {
             UpgradeTier.gated(120), UpgradeTier.gated(200), UpgradeTier.gated(500));
     /** Every node a test may name, each with the nodes before it. */
     private static final UpgradeTree NODES = UpgradeTree.of(TIERS, List.of(STORMCALLER, HEXER, ARC, HEX_OF_DOOM,
-            HEX_OF_BLIGHT, BLIGHT_CLOUD, CONTAGION, WILD_ARC, HEX_OF_BACKLASH, CHOKING_HEXES, TWIN_HEX, SHOCKWAVE,
+            HEX_OF_BLIGHT, RECKONING, SOUL_HARVEST, BLIGHT_CLOUD, CONTAGION, WILD_ARC, HEX_OF_BACKLASH, CHOKING_HEXES, TWIN_HEX, SHOCKWAVE,
             THUNDERSTRIKE, FULL_BARS, CHARGED_STONES, STORM_CLOUD, EFFIGY), List.of());
     private static final MechanicCatalogue<BurstMechanic> MECHANICS = MechanicCatalogue.of(
-            entry(STORMCALLER.id(), StaticMechanic::new),
-            entry(HEXER.id(), SoulbrandMechanic::new),
+            entry(STORMCALLER.id(), () -> new StaticMechanic(DISCHARGE_POINTS)),
+            entry(HEXER.id(), () -> new SoulbrandMechanic(BURST_POINTS)),
             entry(ARC.id(), ArcMechanic::new),
             entry(HEX_OF_DOOM.id(), () -> new HexMechanic(new DoomHex(), 2)),
             entry(HEX_OF_BLIGHT.id(), () -> new HexMechanic(new BlightHex(), 2)),
+            entry(RECKONING.id(), () -> new ReckoningMechanic(DOOM_SHARE)),
+            entry(SOUL_HARVEST.id(), () -> new SoulHarvestMechanic(DAMAGE_PER_UNIT)),
             entry(BLIGHT_CLOUD.id(), BlightCloudMechanic::new),
             entry(CONTAGION.id(), ContagionMechanic::new),
             entry(WILD_ARC.id(), WildArcMechanic::new),
@@ -390,7 +401,7 @@ class BurstTowerTest {
 
     @Test
     void aDischargeChargesTheBarsWithWhatItDealtOnlyOnceItsSparkLands() {
-        ComposedTower<BurstTower> tower = this.tower("Thunderstrike");
+        ComposedTower<BurstTower> tower = this.tower("Thunderstrike", "Soul Harvest");
         float share = 0.5f;
         FakeEnemyMob hurt = near(tower, 1, 0).atHealthFraction(StaticMechanic.DISCHARGE_AT / 2)
                 .takingShareOfEveryHit(share);
@@ -404,12 +415,12 @@ class BurstTowerTest {
 
         assertThat(dischargesDealt).isEqualTo(1);
         assertThat(whenHome - whenDealt)
-                .isCloseTo(StaticMechanic.DISCHARGE_POINTS * share / ChargeRate.DAMAGE_PER_UNIT, within(1e-4f));
+                .isCloseTo(DISCHARGE_POINTS * share / DAMAGE_PER_UNIT, within(1e-4f));
     }
 
     @Test
     void aSoulbrandBurstChargesTheBarsWithWhatItDealtOnlyOnceItsSoulLands() {
-        ComposedTower<BurstTower> tower = this.tower("Hex of Doom");
+        ComposedTower<BurstTower> tower = this.tower("Hex of Doom", "Soul Harvest");
         float share = 0.5f;
         FakeEnemyMob victim = near(tower, 1, 0);
         victim.dieOnAnyHit();
@@ -425,7 +436,7 @@ class BurstTowerTest {
 
         assertThat(burstsDealt).isEqualTo(1);
         assertThat(whenHome - whenDealt)
-                .isCloseTo(SoulbrandMechanic.BURST_POINTS * share / ChargeRate.DAMAGE_PER_UNIT, within(1e-4f));
+                .isCloseTo(BURST_POINTS * share / DAMAGE_PER_UNIT, within(1e-4f));
     }
 
     @Test
@@ -548,7 +559,7 @@ class BurstTowerTest {
         this.landFirstStone(tower);
         this.run(tower, 1);
 
-        assertThat(magicHits(close)).containsExactly(Damage.magic(DamageUnits.ofPoints(SoulbrandMechanic.BURST_POINTS)));
+        assertThat(magicHits(close)).containsExactly(Damage.magic(DamageUnits.ofPoints(BURST_POINTS)));
         assertThat(magicHits(apart)).isEmpty();
     }
 
@@ -583,7 +594,7 @@ class BurstTowerTest {
 
     @Test
     void whenDoomEndsItsEnemyTakesItsShareOfWhatItTookMeanwhileAsAShadowHit() {
-        ComposedTower<BurstTower> tower = this.casting("Hex of Doom");
+        ComposedTower<BurstTower> tower = this.casting("Reckoning");
         FakeEnemyMob enemy = near(tower, 1, 0);
         this.enemies(enemy);
         this.runUntil(tower, () -> enemy.hasEffect(EffectKind.DOOM));
@@ -593,7 +604,7 @@ class BurstTowerTest {
         enemy.expire(EffectKind.DOOM);
         this.run(tower, 1);
 
-        assertThat(enemy.hits().get(hitsBeforeEnd)).isEqualTo(Damage.trueDamage(DamageType.MAGIC, Math.round(10_000 * HexSpec.DOOM_SHARE)));
+        assertThat(enemy.hits().get(hitsBeforeEnd)).isEqualTo(Damage.trueDamage(DamageType.MAGIC, Math.round(10_000 * DOOM_SHARE)));
         assertThat(enemy.attackers().get(hitsBeforeEnd).piercesShields()).isTrue();
         assertThat(enemy.attackers().get(hitsBeforeEnd).delivery().name()).isEqualTo("HIT");
     }
@@ -604,7 +615,7 @@ class BurstTowerTest {
         world.setPath(new Path(List.of(new Vec2(150, 112), new Vec2(600, 112))));
         DefinedEnemyMob enemy = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("warded")
                 .withHealthAndPrice(1_000_000, 0).withBaseSpeed(0f).withMagicResist(200f).withInsulation(30f));
-        ComposedTower<BurstTower> tower = TowerFixtures.buffed(burst(world, "Hex of Doom"), world,
+        ComposedTower<BurstTower> tower = TowerFixtures.buffed(burst(world, "Reckoning"), world,
                 TowerModifiers.damageTimes(1000f));
         int t = 0;
         for (; t < PATIENCE && !enemy.hasEffect(EffectKind.DOOM); t++) {
@@ -622,17 +633,17 @@ class BurstTowerTest {
         }
         tower.doTick(t);
 
-        assertThat(beforePayout - enemy.getHealth()).isEqualTo(Math.round((whenHexed - beforePayout) * HexSpec.DOOM_SHARE));
+        assertThat(beforePayout - enemy.getHealth()).isEqualTo(Math.round((whenHexed - beforePayout) * DOOM_SHARE));
     }
 
     @Test
     void aDoomIsAsStrongAsItsPayoutAgainstTheEnemysMaximumHealthAndBitesForThat() {
-        ComposedTower<BurstTower> tower = this.casting("Hex of Doom");
+        ComposedTower<BurstTower> tower = this.casting("Reckoning");
         FakeEnemyMob enemy = near(tower, 1, 0).withMaxHealthPoints(1000);
         this.enemies(enemy);
         this.runUntil(tower, () -> enemy.hasEffect(EffectKind.DOOM));
         enemy.doDamage(Damage.physical(10_000), AttackProfile.none());
-        float share = Math.round(10_000 * HexSpec.DOOM_SHARE) / 100_000f;
+        float share = Math.round(10_000 * DOOM_SHARE) / 100_000f;
 
         float held = tower.kind().heldHexes().getFirst().strength();
         enemy.expire(EffectKind.DOOM);
@@ -830,7 +841,7 @@ class BurstTowerTest {
 
     @Test
     void contagionMovesADoomWithWhatItRecorded() {
-        ComposedTower<BurstTower> tower = this.casting("Hex of Doom", "Contagion");
+        ComposedTower<BurstTower> tower = this.casting("Reckoning", "Contagion");
         FakeEnemyMob carrier = near(tower, 1, 0);
         FakeEnemyMob nearest = ghostBeside(carrier, HexSpec.SPREAD_CELLS / 3);
         this.enemies(carrier, nearest);
@@ -847,7 +858,7 @@ class BurstTowerTest {
 
         assertThat(nearest.hits().get(hitsBeforeEnd))
                 .isEqualTo(Damage.trueDamage(DamageType.MAGIC,
-                        Math.round((carrier.damageTaken() - takenBefore) * HexSpec.DOOM_SHARE)));
+                        Math.round((carrier.damageTaken() - takenBefore) * DOOM_SHARE)));
     }
 
     @Test
@@ -872,7 +883,7 @@ class BurstTowerTest {
         this.run(tower, 1);
 
         assertThat(magicHits(target)).containsExactly(
-                Damage.magic(DamageUnits.ofPoints(StaticMechanic.DISCHARGE_POINTS * stacks)));
+                Damage.magic(DamageUnits.ofPoints(DISCHARGE_POINTS * stacks)));
     }
 
     @ParameterizedTest
@@ -889,7 +900,7 @@ class BurstTowerTest {
         this.run(tower, 1);
 
         assertThat(magicHits(close)).containsExactly(
-                Damage.magic(DamageUnits.ofPoints(SoulbrandMechanic.BURST_POINTS * stacks)));
+                Damage.magic(DamageUnits.ofPoints(BURST_POINTS * stacks)));
     }
 
     @Test

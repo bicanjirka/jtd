@@ -48,6 +48,7 @@ class ObeliskTowerTest {
     private static final int SECOND = Math.round(TickRate.TICKS_PER_SECOND);
 
     private static final int DAY = SunClock.DAY_TICKS;
+    private static final int TOLL_CAP = 3;
     private static final float REACH_CELLS = 4f;
     private static final SundialSpec SUNDIAL = SundialSpec.turning(REACH_CELLS, 20f);
 
@@ -64,7 +65,7 @@ class ObeliskTowerTest {
 
     /** An Obelisk whose field builds Toll. */
     private ComposedTower<ObeliskTower> obeliskThatTolls() {
-        return this.obeliskThat(spec -> spec.withTollCap(ObeliskSpec.TOLL_CAP));
+        return this.obeliskThat(spec -> spec.withTollCap(TOLL_CAP));
     }
 
     private ComposedTower<ObeliskTower> obeliskWithSundial() {
@@ -157,10 +158,10 @@ class ObeliskTowerTest {
 
         run(1, pace, List.of(tower), enemy);
         int afterOnePace = enemy.effectStacks(EffectKind.TOLL);
-        run(pace + 1, pace * (ObeliskSpec.TOLL_CAP + 3), List.of(tower), enemy);
+        run(pace + 1, pace * (TOLL_CAP + 3), List.of(tower), enemy);
 
         assertThat(afterOnePace).isEqualTo(1);
-        assertThat(enemy.effectStacks(EffectKind.TOLL)).isEqualTo(ObeliskSpec.TOLL_CAP);
+        assertThat(enemy.effectStacks(EffectKind.TOLL)).isEqualTo(TOLL_CAP);
     }
 
     @Test
@@ -240,7 +241,7 @@ class ObeliskTowerTest {
     }
 
     @Test
-    void theDragNeverPassesItsLimitAtAnyToll() {
+    void theDragStopsAtOneLimitShortOfAStandstillWhateverTheToll() {
         ComposedTower<ObeliskTower> tower = TowerFixtures.buffed(this.obeliskThat(spec -> spec.withTollCap(
                 ObeliskSpec.deepestToll())), this.board, TowerModifiers.drag(1f).plus(TowerModifiers.dragPerToll(1f)));
         List<FakeEnemyMob> enemies = IntStream.rangeClosed(0, ObeliskSpec.deepestToll()).mapToObj(stacks -> {
@@ -254,7 +255,9 @@ class ObeliskTowerTest {
 
         tower.doTick(1);
 
-        assertThat(enemies).allSatisfy(enemy -> assertThat(dragOn(enemy)).isEqualTo(ObeliskSpec.DRAG_CAP));
+        float limit = dragOn(enemies.getFirst());
+        assertThat(limit).isBetween(0.01f, 0.99f);
+        assertThat(enemies).allSatisfy(enemy -> assertThat(dragOn(enemy)).isEqualTo(limit));
     }
 
     @Test
@@ -369,22 +372,23 @@ class ObeliskTowerTest {
 
     @Test
     void theSunsTollPastTheTollTheShadowBuildsIsCountedButAddsNoStack() {
-        ComposedTower<ObeliskTower> tower = this.obeliskWithSundial();
+        int deepest = ObeliskSpec.deepestToll();
+        ComposedTower<ObeliskTower> tower = this.obeliskThat(spec -> spec.withSundial(SUNDIAL).withTollCap(deepest));
         FakeEnemyMob full = FakeEnemyMob.at(tower.getX() + cells(2.5f), tower.getY());
-        full.applyEffect(Effect.toll(ObeliskSpec.TOLL_CAP));
+        full.applyEffect(Effect.toll(deepest));
         int counted = full.tally(EffectKind.TOLL);
         this.spawn(full);
 
         run(1, DAY, List.of(tower));
 
-        assertThat(full.effectStacks(EffectKind.TOLL)).isEqualTo(ObeliskSpec.TOLL_CAP);
+        assertThat(full.effectStacks(EffectKind.TOLL)).isEqualTo(deepest);
         assertThat(full.tally(EffectKind.TOLL)).isEqualTo(counted + 1);
     }
 
     @Test
     void theTollAStoneHoldsFadesAtTheStonesStepOnceTheEnemyLeaves() {
         int slow = 3 * Effect.FADE_STEP_TICKS;
-        ComposedTower<ObeliskTower> tower = this.obeliskThat(spec -> spec.withTollCap(ObeliskSpec.TOLL_CAP)
+        ComposedTower<ObeliskTower> tower = this.obeliskThat(spec -> spec.withTollCap(TOLL_CAP)
                 .withFadeTicks(slow));
         FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX(), tower.getY());
         this.spawn(enemy);

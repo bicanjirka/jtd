@@ -9,7 +9,7 @@ class CaptiveFollowUpTest {
 
     @Test
     void armorAndPlatingAddForEachPointUpToTheMost() {
-        CaptiveFollowUp melting = new CaptiveFollowUp(true, 0.01f, 0.5f, ZonePulse.Freeze.none());
+        CaptiveFollowUp melting = new CaptiveFollowUp(1f, 0.01f, 0.5f, ZonePulse.Freeze.none());
 
         assertThat(CaptiveFollowUp.none().meltAt(100f)).isEqualTo(1f);
         assertThat(melting.meltAt(20f)).isEqualTo(1.2f);

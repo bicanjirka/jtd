@@ -15,7 +15,7 @@ import java.util.Set;
 public final class LanternMechanic implements BeaconMechanic {
 
     /** The share of the jam and the blinding a Lit tower takes. */
-    public static final float JAM_TAKEN = 0.66f;
+    static final float JAM_TAKEN = 0.66f;
 
     @Override
     public LightSpec refineSpec(LightSpec spec) {

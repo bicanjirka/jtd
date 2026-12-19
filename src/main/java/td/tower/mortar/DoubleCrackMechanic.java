@@ -10,11 +10,18 @@ import java.util.Set;
 /** Double Crack: every shell's share of Crack is worth so many times the stacks it was, whatever made them. */
 public final class DoubleCrackMechanic implements MortarMechanic {
 
-    public static final int FACTOR = 2;
+    private final int times;
+    private final int deepStacks;
+
+    /** Every share worth {@code times} its stacks; its text names what that makes of Deep Crack's {@code deepStacks}. */
+    public DoubleCrackMechanic(int times, int deepStacks) {
+        this.times = times;
+        this.deepStacks = deepStacks;
+    }
 
     @Override
     public MortarSpec refineSpec(MortarSpec spec) {
-        return spec.withLanding(spec.landing().withCrackTimes(FACTOR));
+        return spec.withLanding(spec.landing().withCrackTimes(this.times));
     }
 
     @Override
@@ -25,7 +32,7 @@ public final class DoubleCrackMechanic implements MortarMechanic {
     @Override
     public TermText describe() {
         return TermText.of("every shell's share of ").plus(EffectKind.CRACKED)
-                .plus(" is worth " + TermNumbers.times(FACTOR) + " the stacks: " + CrackingShellsMechanic.STACKS * FACTOR
-                        + " stacks, " + MortarSpec.DEEP_CRACK_STACKS * FACTOR + " with Deep Crack");
+                .plus(" is worth " + TermNumbers.times(this.times) + " the stacks: " + CrackingShellsMechanic.STACKS * this.times
+                        + " stacks, " + this.deepStacks * this.times + " with Deep Crack");
     }
 }

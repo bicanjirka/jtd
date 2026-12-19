@@ -26,6 +26,7 @@ import td.tower.scorcher.CaptiveFollowUp;
 import td.tower.scorcher.CoreMechanic;
 import td.tower.scorcher.FollowUpMechanic;
 import td.tower.scorcher.FuelMechanic;
+import td.tower.scorcher.PreyHold;
 import td.tower.scorcher.ScorcherFuel;
 import td.tower.scorcher.ScorcherMechanic;
 import td.tower.scorcher.ScorcherTower;
@@ -77,12 +78,12 @@ class ScorcherCaptiveTest {
             UpgradeTier.gated(60).withMechanics(),
             UpgradeTier.gated(120), UpgradeTier.gated(200), UpgradeTier.gated(500));
     private static final MechanicCatalogue<ScorcherMechanic> MECHANICS = MechanicCatalogue.of(
-            entry(UpgradeTree.tierNodeId(0), () -> new FuelMechanic(ScorcherFuel.OIL)),
+            entry(UpgradeTree.tierNodeId(0), () -> new FuelMechanic(ScorcherFuel.OIL, PreyHold.none())),
             entry(UpgradeTree.tierNodeId(1), () -> new SingeMechanic(1)),
-            entry(DAEMON.id(), () -> new FuelMechanic(ScorcherFuel.DAEMONS_BLOOD)),
-            entry(DRAGON.id(), () -> new FuelMechanic(ScorcherFuel.DRAGONS_BREATH)),
-            entry(YETI.id(), () -> new FuelMechanic(ScorcherFuel.YETIS_BREATH)),
-            entry(SNAP.id(), () -> new FollowUpMechanic(new CaptiveFollowUp(false, 0f, 0f, EVERY_PULSE),
+            entry(DAEMON.id(), () -> new FuelMechanic(ScorcherFuel.DAEMONS_BLOOD, PreyHold.none())),
+            entry(DRAGON.id(), () -> new FuelMechanic(ScorcherFuel.DRAGONS_BREATH, PreyHold.none())),
+            entry(YETI.id(), () -> new FuelMechanic(ScorcherFuel.YETIS_BREATH, PreyHold.none())),
+            entry(SNAP.id(), () -> new FollowUpMechanic(new CaptiveFollowUp(0f, 0f, 0f, EVERY_PULSE),
                     EffectKind.CHILL)),
             entry(PASS_ON.id(), () -> new AftermathMechanic(new Aftermath(PASS_REACH_CELLS, BurningLine.none(), 0f),
                     EffectKind.SOULFIRE)),

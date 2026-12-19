@@ -242,7 +242,7 @@ class BoardRendererTest {
         List<UpgradeTier> tiers = List.of(UpgradeTier.open(), UpgradeTier.gated(60));
         ComposedTower<BurstTower> tower = TowerFixtures.burstOwning(world, 3, 3,
                 UpgradeTree.of(tiers, List.of(hexer, doom), List.of()), MechanicCatalogue.of(
-                        entry(hexer.id(), SoulbrandMechanic::new),
+                        entry(hexer.id(), () -> new SoulbrandMechanic(1f)),
                         entry(doom.id(), () -> new HexMechanic(new DoomHex(), 1))));
         return TowerFixtures.buffed(tower, world, TowerModifiers.damageTimes(1000f));
     }

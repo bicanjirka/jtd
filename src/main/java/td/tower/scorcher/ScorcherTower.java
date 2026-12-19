@@ -209,7 +209,7 @@ public final class ScorcherTower implements TowerKind {
         List<EnemyMob> inRange = spec.reach().matching(this.enemies);
         this.fight.caught.clear();
         boolean holding = this.fight.streaming
-                && this.fight.stretch.follow(spec.fuel().hold(), this.fight.target, spec.reach(), inRange,
+                && this.fight.stretch.follow(spec.hold(), this.fight.target, spec.reach(), inRange,
                         this.enemies);
         if (this.fight.streaming && inRange.isEmpty() && !holding) {
             this.endStream(gameTime, spec);

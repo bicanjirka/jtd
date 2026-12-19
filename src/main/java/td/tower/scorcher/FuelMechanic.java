@@ -12,14 +12,17 @@ import java.util.Set;
 public final class FuelMechanic implements ScorcherMechanic {
 
     private final ScorcherFuel fuel;
+    private final PreyHold hold;
 
-    public FuelMechanic(ScorcherFuel fuel) {
+    /** A fuel whose breath holds its prey as {@code hold} does: {@link PreyHold#none()} for one that lets it go. */
+    public FuelMechanic(ScorcherFuel fuel, PreyHold hold) {
         this.fuel = fuel;
+        this.hold = hold;
     }
 
     @Override
     public ScorcherSpec refineSpec(ScorcherSpec spec) {
-        return spec.withFuel(this.fuel);
+        return spec.withFuel(this.fuel, this.hold);
     }
 
     @Override
@@ -29,6 +32,6 @@ public final class FuelMechanic implements ScorcherMechanic {
 
     @Override
     public TermText describe() {
-        return this.fuel.describe();
+        return this.fuel.describe(this.hold);
     }
 }

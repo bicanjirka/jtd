@@ -364,17 +364,6 @@ implementation. There is no way to add or edit a level without a code change and
 
 ## Tower features
 
-### Tower tests read tuning constants
-
-**Where:** tests whose expected value is a constant of the mechanic under test, so a mistyped constant passes and a
-tuning edit moves the expectation with it: `BurstTowerTest` (`HexSpec.DOOM_SHARE`, `StaticMechanic.DISCHARGE_POINTS`,
-`ChargeRate.DAMAGE_PER_UNIT`, `SoulbrandMechanic.BURST_POINTS`), `MortarLandingTest` (`CALLED_SHELLS`, the
-aftershock's `SHARE`, `DEEP_CRACK_STACKS`), `ScorcherTowerTest` and `ScorcherCaptiveTest` (the built-in fuels,
-`PreyHold`, `ScorcherFuel.PULSE_TICKS`, `CaptiveFollowUp.HOT_POOL_POINTS`), `AerieTowerTest`
-(`AlarmMechanic.FASTER`), `ObeliskTowerTest` (`TOLL_CAP`, `DRAG_CAP`), `GameEngineTest` (`LanternMechanic.JAM_TAKEN`).
-**Approach:** let the mechanic take its number where its node is listed, as `BigBoreMechanic` does, and have the test
-hand in its own; a Scorcher fuel is an enum row with static numbers, so it first needs a fuel a test can build.
-
 ### Tower stats and modifiers wait for a node that uses them
 
 Kept on purpose when the unused mechanics were deleted: each is a small seam a planned node would need. A dead-code

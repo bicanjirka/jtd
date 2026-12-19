@@ -66,7 +66,8 @@ final class BurstPassive {
         if (spec.passive() != Passive.STATIC) {
             return;
         }
-        this.sendHome(at, Passive.STATIC, this.stacks.tags.takeBadlyHurt(struck, this::discharge));
+        this.sendHome(at, Passive.STATIC, this.stacks.tags.takeBadlyHurt(struck,
+                (enemy, stacks) -> this.discharge(enemy, stacks, spec)));
     }
 
     /** Static discharges what it tagged once badly hurt; Soulbrand bursts what it tagged once killed. */
@@ -76,18 +77,18 @@ final class BurstPassive {
         }
         switch (spec.passive()) {
             case STATIC -> this.stacks.tags.settleStatic((enemy, stacks) -> {
-                long dealt = this.discharge(enemy, stacks);
+                long dealt = this.discharge(enemy, stacks, spec);
                 this.sendHome(enemy.position(), Passive.STATIC, dealt);
                 return dealt;
             });
-            case SOULBRAND -> this.stacks.tags.settleSoulbrand(this::burstSoul);
+            case SOULBRAND -> this.stacks.tags.settleSoulbrand((dead, stacks) -> this.burstSoul(dead, stacks, spec));
             case NONE -> this.stacks.tags.clear();
         }
     }
 
     /** Static: this tower's {@code stacks} discharge into the enemy alone, as one hit; what it credited. */
-    private long discharge(EnemyMob enemy, int stacks) {
-        return this.hits.land(enemy, StaticMechanic.discharge(stacks), this.published.stats().attack().withoutCrits())
+    private long discharge(EnemyMob enemy, int stacks, BurstSpec spec) {
+        return this.hits.land(enemy, spec.settling(stacks), this.published.stats().attack().withoutCrits())
                 .credited();
     }
 
@@ -95,11 +96,11 @@ final class BurstPassive {
      * Soulbrand: this tower's {@code stacks} burst around where the enemy died, one hit on each, tagging nothing, and
      * their soul flies home; what they credited.
      */
-    private long burstSoul(EnemyMob dead, int stacks) {
+    private long burstSoul(EnemyMob dead, int stacks, BurstSpec spec) {
         long dealt = InRangeTargetQuery.around(dead, SoulbrandMechanic.BURST_CELLS * this.site.cellPixels())
                 .matching(this.enemies).stream()
                 .filter(enemy -> !enemy.isDead())
-                .mapToLong(enemy -> this.hits.land(enemy, SoulbrandMechanic.burst(stacks),
+                .mapToLong(enemy -> this.hits.land(enemy, spec.settling(stacks),
                         this.published.stats().attack().withoutCrits()).credited())
                 .sum();
         this.sendHome(dead.position(), Passive.SOULBRAND, dealt);

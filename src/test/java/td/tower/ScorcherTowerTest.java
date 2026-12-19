@@ -59,6 +59,8 @@ class ScorcherTowerTest {
     private static final UpgradeNode HOT_POOL = UpgradeNode.of("test.hot_pool", "Hot pool", 1);
     private static final UpgradeNode MELT = UpgradeNode.of("test.melt", "Melt", 1);
     private static final UpgradeNode SNAP = UpgradeNode.of("test.snap", "Snap", 1);
+    private static final float HOT_POOL_POINTS = 50f;
+    private static final PreyHold STRETCH = new PreyHold(3f, 0.5f, 20);
     /** A Singe whose share is worth more stacks than the first tier's. */
     private static final int DEEP_STACKS = 3;
     private static final UpgradeNode DEEP_SINGE = UpgradeNode.of("test.deep_singe", "Deep Singe", 1);
@@ -69,18 +71,18 @@ class ScorcherTowerTest {
             UpgradeTier.gated(60).withMechanics(),
             UpgradeTier.gated(120), UpgradeTier.gated(200), UpgradeTier.gated(500));
     private static final MechanicCatalogue<ScorcherMechanic> MECHANICS = MechanicCatalogue.of(
-            entry(UpgradeTree.tierNodeId(0), () -> new FuelMechanic(ScorcherFuel.OIL)),
+            entry(UpgradeTree.tierNodeId(0), () -> new FuelMechanic(ScorcherFuel.OIL, PreyHold.none())),
             entry(UpgradeTree.tierNodeId(1), () -> new SingeMechanic(1)),
             entry(DEEP_SINGE.id(), () -> new SingeMechanic(DEEP_STACKS)),
             entry(CORE.id(), CoreMechanic::new),
-            entry(DAEMON.id(), () -> new FuelMechanic(ScorcherFuel.DAEMONS_BLOOD)),
-            entry(DRAGON.id(), () -> new FuelMechanic(ScorcherFuel.DRAGONS_BREATH)),
-            entry(YETI.id(), () -> new FuelMechanic(ScorcherFuel.YETIS_BREATH)),
-            entry(HOT_POOL.id(), () -> new FollowUpMechanic(new CaptiveFollowUp(true, 0f, 0f, ZonePulse.Freeze.none()),
+            entry(DAEMON.id(), () -> new FuelMechanic(ScorcherFuel.DAEMONS_BLOOD, PreyHold.none())),
+            entry(DRAGON.id(), () -> new FuelMechanic(ScorcherFuel.DRAGONS_BREATH, STRETCH)),
+            entry(YETI.id(), () -> new FuelMechanic(ScorcherFuel.YETIS_BREATH, PreyHold.none())),
+            entry(HOT_POOL.id(), () -> new FollowUpMechanic(new CaptiveFollowUp(HOT_POOL_POINTS, 0f, 0f, ZonePulse.Freeze.none()),
                     EffectKind.BURN)),
-            entry(MELT.id(), () -> new FollowUpMechanic(new CaptiveFollowUp(false, 0.01f, 5f, ZonePulse.Freeze.none()),
+            entry(MELT.id(), () -> new FollowUpMechanic(new CaptiveFollowUp(0f, 0.01f, 5f, ZonePulse.Freeze.none()),
                     EffectKind.BURN)),
-            entry(SNAP.id(), () -> new FollowUpMechanic(new CaptiveFollowUp(false, 0f, 0f, EVERY_THIRD),
+            entry(SNAP.id(), () -> new FollowUpMechanic(new CaptiveFollowUp(0f, 0f, 0f, EVERY_THIRD),
                     EffectKind.CHILL)));
 
     private final GameWorld context = WorldFixtures.newWorldOnBoard(() -> 0.5, BoardFixtures.SCALE, 20, 20);
@@ -99,6 +101,16 @@ class ScorcherTowerTest {
         for (int t = fromInclusive; t <= toInclusive; t++) {
             tower.doTick(t);
         }
+    }
+
+    /** Ticks {@code tower} on from {@code from} until {@code enemy} has taken {@code hits} hits; the last tick it took. */
+    private static int tickUntilHits(ComposedTower<ScorcherTower> tower, int from, FakeEnemyMob enemy, int hits) {
+        int t = from;
+        while (enemy.hits().size() < hits) {
+            assertThat(t - from).as("ticks waited").isLessThan(1000);
+            tower.doTick(++t);
+        }
+        return t;
     }
 
     /** The fuel one tick of its stream pours into an enemy outside the Core, in damage units. */
@@ -448,15 +460,13 @@ class ScorcherTowerTest {
         this.enemies(ahead, ghost);
         float flamePoints = DamageUnits.inPoints(tower.parts().published().stats().damage());
 
-        tickThrough(tower, 1, ScorcherFuel.PULSE_TICKS - 1);
-        boolean hitEarly = !ahead.hits().isEmpty();
-        tower.doTick(ScorcherFuel.PULSE_TICKS);
+        int poured = tickUntilHits(tower, 0, ahead, 1);
 
-        assertThat(hitEarly).isFalse();
+        assertThat(poured).as("ticks one pulse gathers").isGreaterThan(1);
         for (FakeEnemyMob enemy : List.of(ahead, ghost)) {
             assertThat(enemy.hits()).singleElement().satisfies(hit -> {
                 assertThat(hit.type()).isEqualTo(Damage.magic(1).type());
-                assertThat(DamageUnits.inPoints(hit.amount())).isCloseTo(flamePoints * ScorcherFuel.PULSE_SECONDS,
+                assertThat(DamageUnits.inPoints(hit.amount())).isCloseTo(flamePoints * poured / TickRate.TICKS_PER_SECOND,
                         within(0.05f));
             });
             assertThat(enemy.hasEffect(EffectKind.CHILL)).isTrue();
@@ -477,8 +487,8 @@ class ScorcherTowerTest {
                 .orElse(new UpgradeNode[]{HOT_POOL}));
         FakeEnemyMob hot = FakeEnemyMob.at(150, 112);
         FakeEnemyMob cool = FakeEnemyMob.at(160, 114);
-        hot.applyEffect(poolOf(pool, CaptiveFollowUp.HOT_POOL_POINTS));
-        cool.applyEffect(poolOf(pool, CaptiveFollowUp.HOT_POOL_POINTS / 2));
+        hot.applyEffect(poolOf(pool, HOT_POOL_POINTS));
+        cool.applyEffect(poolOf(pool, HOT_POOL_POINTS / 2));
         this.enemies(hot, cool);
         int second = Math.round(TickRate.TICKS_PER_SECOND);
 
@@ -517,10 +527,10 @@ class ScorcherTowerTest {
         }
         this.enemies(grounded, fresh);
 
-        tickThrough(tower, 1, ScorcherFuel.PULSE_TICKS);
+        int firstPulse = tickUntilHits(tower, 0, fresh, 1);
         boolean grounderFrozen = grounded.hasEffect(EffectKind.FREEZE);
         boolean freshFrozenAtFirst = fresh.hasEffect(EffectKind.FREEZE);
-        tickThrough(tower, ScorcherFuel.PULSE_TICKS + 1, EVERY_THIRD.pulses() * ScorcherFuel.PULSE_TICKS);
+        tickUntilHits(tower, firstPulse, fresh, EVERY_THIRD.pulses());
 
         assertThat(grounderFrozen).isTrue();
         assertThat(freshFrozenAtFirst).isFalse();
@@ -548,16 +558,16 @@ class ScorcherTowerTest {
     void aHeldEnemyIsFedWhileTheStretchReachesItAndNoLongerOncePastTheLongestStretch() {
         ComposedTower<ScorcherTower> tower = this.dragon();
         float range = tower.getRangeReal();
-        int stretch = PreyHold.stretching().ticks();
+        int stretch = STRETCH.ticks();
         FakeEnemyMob prey = FakeEnemyMob.at(150, 112);
         this.enemies(prey);
         tickThrough(tower, 1, 2);
-        prey.moveTo(112 + range * (1 + PreyHold.REACH_TIMES) / 2, 112);
+        prey.moveTo(112 + range * (1 + STRETCH.reachTimes()) / 2, 112);
 
         tickThrough(tower, 3, 2 + stretch);
         int fedWhileHeld = poured(prey, EffectKind.BURN).size();
         boolean streamingWhileHeld = tower.kind().isStreaming();
-        prey.moveTo(112 + range * PreyHold.REACH_TIMES + 10, 112);
+        prey.moveTo(112 + range * STRETCH.reachTimes() + 10, 112);
         tickThrough(tower, 3 + stretch, 4 + stretch);
 
         assertThat(fedWhileHeld).isGreaterThan(2);
@@ -576,12 +586,12 @@ class ScorcherTowerTest {
     void theStretchedBreathSnapsBackAndTurnsToAnEnemyInReach(String way, Consumer<FakeEnemyMob> lose) {
         ComposedTower<ScorcherTower> tower = this.dragon();
         float range = tower.getRangeReal();
-        int stretch = PreyHold.stretching().ticks();
+        int stretch = STRETCH.ticks();
         FakeEnemyMob prey = FakeEnemyMob.at(150, 112);
         FakeEnemyMob below = FakeEnemyMob.at(112, 112 + range * 0.8);
         this.enemies(prey, below);
         tickThrough(tower, 1, 2);
-        prey.moveTo(112 + range * (1 + PreyHold.REACH_TIMES) / 2, 112);
+        prey.moveTo(112 + range * (1 + STRETCH.reachTimes()) / 2, 112);
         tickThrough(tower, 3, 2 + stretch);
         float stretched = tower.kind().streamReach();
         int fedBefore = poured(prey, EffectKind.BURN).size();

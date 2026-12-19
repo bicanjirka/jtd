@@ -1,7 +1,5 @@
 package td.tower.burst;
 
-import td.damage.Damage;
-import td.damage.DamageUnits;
 import td.term.Term;
 import td.term.TermNumbers;
 import td.term.TermText;
@@ -17,17 +15,17 @@ public final class StaticMechanic implements BurstMechanic {
 
     /** A tagged enemy discharges at this share of its health or less. */
     public static final float DISCHARGE_AT = 0.1f;
-    /** What one stack discharges, in points of magic damage. */
-    public static final float DISCHARGE_POINTS = 15f;
 
-    /** What {@code stacks} discharge into their enemy, at once. */
-    public static Damage discharge(int stacks) {
-        return Damage.magic(DamageUnits.ofPoints(DISCHARGE_POINTS * stacks));
+    private final float dischargePoints;
+
+    /** One stack discharges {@code dischargePoints} points of magic damage. */
+    public StaticMechanic(float dischargePoints) {
+        this.dischargePoints = dischargePoints;
     }
 
     @Override
     public BurstSpec refineSpec(BurstSpec spec) {
-        return spec.withPassive(Passive.STATIC);
+        return spec.withPassive(Passive.STATIC, this.dischargePoints);
     }
 
     @Override
@@ -39,7 +37,7 @@ public final class StaticMechanic implements BurstMechanic {
     public TermText describe() {
         return TermText.of("passive ").plus(TowerTerm.STATIC).plus(": every enemy its stones or its ")
                 .plus(TowerTerm.ARC).plus(" damage carries a stack; at " + TermNumbers.percent(DISCHARGE_AT)
-                        + " health or less it discharges " + TermNumbers.whole(DISCHARGE_POINTS)
+                        + " health or less it discharges " + TermNumbers.whole(this.dischargePoints)
                         + " magic damage per stack into itself, and after that every hit of this tower's on it discharges"
                         + " at once; ")
                 .plus(ChargeRate.describe("spark", TowerTerm.SPARK));

@@ -11,20 +11,25 @@ import td.util.TickRate;
  */
 public final class AftershockMechanic implements MortarMechanic {
 
-    /** What the aftershock deals, a share of the shell's damage. */
-    public static final float SHARE = 0.75f;
-    public static final int DELAY_TICKS = Math.round(TickRate.TICKS_PER_SECOND * 1f);
+    private final float share;
+    private final int delayTicks;
+
+    /** An aftershock of {@code share} of the shell's damage, {@code delayTicks} after the shell lands. */
+    public AftershockMechanic(float share, int delayTicks) {
+        this.share = share;
+        this.delayTicks = delayTicks;
+    }
 
     @Override
     public MortarSpec refineSpec(MortarSpec spec) {
-        return spec.withLanding(spec.landing().withAftershock(SHARE, DELAY_TICKS));
+        return spec.withLanding(spec.landing().withAftershock(this.share, this.delayTicks));
     }
 
     @Override
     public TermText describe() {
         return TermText.of("where a Normal or a ").plus(TowerTerm.FLARE).plus(" shell lands, the ground bursts again "
-                + TermNumbers.seconds(DELAY_TICKS / TickRate.TICKS_PER_SECOND) + " later in the same ")
-                .plus(TowerTerm.SPLASH).plus(" for " + TermNumbers.percent(SHARE)
+                + TermNumbers.seconds(this.delayTicks / TickRate.TICKS_PER_SECOND) + " later in the same ")
+                .plus(TowerTerm.SPLASH).plus(" for " + TermNumbers.percent(this.share)
                         + " of the shell's damage; it deals damage only");
     }
 }

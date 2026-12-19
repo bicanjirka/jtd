@@ -5,18 +5,23 @@ import td.term.TermNumbers;
 import td.term.TermText;
 
 /** Reckoning: Doom returns more of the damage. */
-final class ReckoningMechanic implements BurstMechanic {
+public final class ReckoningMechanic implements BurstMechanic {
 
-    private static final float SHARE = 1.0f;
+    private final float share;
+
+    /** Doom returns {@code share} of the damage. */
+    public ReckoningMechanic(float share) {
+        this.share = share;
+    }
 
     @Override
     public BurstSpec refineSpec(BurstSpec spec) {
-        return spec.withHexes(spec.hexes().withDoomShareAtLeast(SHARE));
+        return spec.withHexes(spec.hexes().withDoomShareAtLeast(this.share));
     }
 
     @Override
     public TermText describe() {
-        return TermText.of(EffectKind.DOOM).plus(" returns " + TermNumbers.percent(SHARE) + " of the damage, up from "
+        return TermText.of(EffectKind.DOOM).plus(" returns " + TermNumbers.percent(this.share) + " of the damage, up from "
                 + TermNumbers.percent(HexSpec.DOOM_SHARE));
     }
 }

@@ -193,6 +193,6 @@ final class FlameTouch {
 
     private boolean isHot(EnemyMob enemy, ScorcherSpec spec) {
         float held = spec.fuel().pool().flatMap(enemy::activeEffect).map(Effect::fuelLevel).orElse(0f);
-        return held >= DamageUnits.ofPoints(CaptiveFollowUp.HOT_POOL_POINTS);
+        return held >= DamageUnits.ofPoints(spec.followUp().hotPoolPoints());
     }
 }

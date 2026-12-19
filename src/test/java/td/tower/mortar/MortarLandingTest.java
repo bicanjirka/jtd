@@ -53,14 +53,19 @@ class MortarLandingTest {
     private static final UpgradeNode DEEP_CRACK = UpgradeNode.of("test.deep_crack", "Deep Crack", 1).inTier(1);
     private static final UpgradeNode DOUBLE_CRACK = UpgradeNode.of("test.double_crack", "Double Crack", 1).inTier(1);
     private static final UpgradeNode BARRAGE = UpgradeNode.of("test.barrage", "Barrage", 1).inTier(1);
+    private static final int CALLED_SHELLS = 2;
+    private static final float AFTERSHOCK_SHARE = 0.4f;
+    private static final int AFTERSHOCK_TICKS = 18;
+    private static final int DEEP_CRACK_STACKS = 3;
+    private static final int CRACK_TIMES = 2;
     private static final List<UpgradeTier> TIERS = List.of(UpgradeTier.open(), UpgradeTier.gated(60));
     private static final MechanicCatalogue<MortarMechanic> MECHANICS = MechanicCatalogue.of(
             entry(FLARE.id(), FlareMechanic::new),
             entry(NAPALM.id(), () -> new PayloadMechanic(ShellKind.NAPALM)),
-            entry(FIRE_FOR_EFFECT.id(), FireForEffectMechanic::new),
-            entry(AFTERSHOCK.id(), AftershockMechanic::new),
-            entry(DEEP_CRACK.id(), DeepCrackMechanic::new),
-            entry(DOUBLE_CRACK.id(), DoubleCrackMechanic::new),
+            entry(FIRE_FOR_EFFECT.id(), () -> new FireForEffectMechanic(CALLED_SHELLS)),
+            entry(AFTERSHOCK.id(), () -> new AftershockMechanic(AFTERSHOCK_SHARE, AFTERSHOCK_TICKS)),
+            entry(DEEP_CRACK.id(), () -> new DeepCrackMechanic(DEEP_CRACK_STACKS, CRACK_TIMES)),
+            entry(DOUBLE_CRACK.id(), () -> new DoubleCrackMechanic(CRACK_TIMES, DEEP_CRACK_STACKS)),
             entry(BARRAGE.id(), BarrageMechanic::new));
     /** A Flare at the front, then shells a call would take, then the Flare behind them. */
     private static final ShellKind[] FLARE_FIRST = {ShellKind.FLARE, ShellKind.HEAVY, ShellKind.NORMAL, ShellKind.HEAVY,
@@ -141,7 +146,7 @@ class MortarLandingTest {
         this.fireOnceAndClearTheBoard(tower);
         this.play(tower, 3 * WATCH_TICKS);
 
-        assertThat(this.launches).isEqualTo(1 + FireForEffectMechanic.CALLED_SHELLS);
+        assertThat(this.launches).isEqualTo(1 + CALLED_SHELLS);
     }
 
     @Test
@@ -156,7 +161,7 @@ class MortarLandingTest {
         this.play(tower, WATCH_TICKS);
 
         assertThat(launchedFrozen).isEqualTo(1);
-        assertThat(this.launches).isEqualTo(1 + FireForEffectMechanic.CALLED_SHELLS);
+        assertThat(this.launches).isEqualTo(1 + CALLED_SHELLS);
     }
 
     @Test
@@ -172,7 +177,7 @@ class MortarLandingTest {
         List<ShellLook> called = this.launchLooks.subList(1, this.launchLooks.size());
         List<ShellKind> leftBehind = held.stream().skip(called.size()).toList();
 
-        assertThat(this.launches).isEqualTo(1 + FireForEffectMechanic.CALLED_SHELLS);
+        assertThat(this.launches).isEqualTo(1 + CALLED_SHELLS);
         assertThat(called).isEqualTo(held.stream().limit(called.size()).map(ShellKind::look).toList());
         assertThat(calling.kind().magazine().front(leftBehind.size())).isEqualTo(leftBehind);
         assertThat(calling.kind().getCoolDownFraction()).isPositive()
@@ -199,7 +204,7 @@ class MortarLandingTest {
         this.play(calling, 3 * WATCH_TICKS);
 
         List<Integer> called = this.launchTicks.subList(2, this.launchTicks.size());
-        assertThat(called).hasSize(2 * FireForEffectMechanic.CALLED_SHELLS);
+        assertThat(called).hasSize(2 * CALLED_SHELLS);
         for (int i = 1; i < called.size(); i++) {
             assertThat(called.get(i) - called.get(i - 1)).isEqualTo(barrageGap);
         }
@@ -215,11 +220,11 @@ class MortarLandingTest {
         int cracked = target.effectStacks(EffectKind.CRACKED);
         List<Zone> ground = List.copyOf(this.world.zones().zones());
 
-        this.play(tower, AftershockMechanic.DELAY_TICKS);
+        this.play(tower, AFTERSHOCK_TICKS);
 
         assertThat(target.hits()).hasSize(2);
         assertThat(target.hits().get(1).amount())
-                .isEqualTo(Math.round(target.hits().getFirst().amount() * AftershockMechanic.SHARE));
+                .isEqualTo(Math.round(target.hits().getFirst().amount() * AFTERSHOCK_SHARE));
         assertThat(target.effectStacks(EffectKind.CRACKED)).isEqualTo(cracked);
         assertThat(this.world.zones().zones()).isEqualTo(ground);
     }
@@ -235,7 +240,7 @@ class MortarLandingTest {
         }
         long byTheShell = tower.getDamageDealt();
 
-        this.play(tower, AftershockMechanic.DELAY_TICKS);
+        this.play(tower, AFTERSHOCK_TICKS);
 
         TowerTally tally = tower.record().tally();
         assertThat(target.hits()).hasSize(2);
@@ -251,9 +256,9 @@ class MortarLandingTest {
         while (target.hits().isEmpty() && this.tick < 200) {
             this.play(tower, 1);
         }
-        this.freeze(tower, this.tick + 2 * AftershockMechanic.DELAY_TICKS);
+        this.freeze(tower, this.tick + 2 * AFTERSHOCK_TICKS);
 
-        this.play(tower, AftershockMechanic.DELAY_TICKS);
+        this.play(tower, AFTERSHOCK_TICKS);
 
         assertThat(target.hits()).hasSize(2);
     }
@@ -265,10 +270,10 @@ class MortarLandingTest {
         while (target.hits().isEmpty() && this.tick < 200) {
             this.play(tower, 1);
         }
-        this.freeze(tower, this.tick + 2 * AftershockMechanic.DELAY_TICKS);
+        this.freeze(tower, this.tick + 2 * AFTERSHOCK_TICKS);
 
         tower.endWave();
-        this.play(tower, 2 * AftershockMechanic.DELAY_TICKS);
+        this.play(tower, 2 * AFTERSHOCK_TICKS);
 
         assertThat(target.hits()).hasSize(1);
     }
@@ -310,7 +315,7 @@ class MortarLandingTest {
             this.play(tower, 1);
         }
 
-        this.play(tower, 2 * AftershockMechanic.DELAY_TICKS);
+        this.play(tower, 2 * AFTERSHOCK_TICKS);
 
         assertThat(target.hits()).hasSize(1);
     }
@@ -321,7 +326,7 @@ class MortarLandingTest {
         int doubleFirst = new MortarLandingTest().cracksLandedBy(DOUBLE_CRACK, DEEP_CRACK);
 
         assertThat(deepFirst).isEqualTo(doubleFirst)
-                .isEqualTo(MortarSpec.DEEP_CRACK_STACKS * DoubleCrackMechanic.FACTOR);
+                .isEqualTo(DEEP_CRACK_STACKS * CRACK_TIMES);
     }
 
     /** The stacks of Crack one Normal shell of a Mortar owning {@code nodes}, in that order, leaves on its target. */

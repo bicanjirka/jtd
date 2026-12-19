@@ -9,6 +9,7 @@ import td.tower.upgrade.UpgradeCondition;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
+import td.util.TickRate;
 
 import java.util.List;
 
@@ -90,12 +91,13 @@ public final class ScorcherUpgrades {
                     UpgradeCluster.of("Captive's Legacy", POSSESSION, SCORCHED_EARTH, SHATTER)));
 
     public static final MechanicCatalogue<ScorcherMechanic> MECHANICS = MechanicCatalogue.of(
-            entry(UpgradeTree.tierNodeId(0), () -> new FuelMechanic(ScorcherFuel.OIL)),
+            entry(UpgradeTree.tierNodeId(0), () -> new FuelMechanic(ScorcherFuel.OIL, PreyHold.none())),
             entry(CORE.id(), CoreMechanic::new),
             entry(UpgradeTree.tierNodeId(1), () -> new SingeMechanic(1)),
-            entry(DAEMONS_BLOOD.id(), () -> new FuelMechanic(ScorcherFuel.DAEMONS_BLOOD)),
-            entry(DRAGONS_BREATH.id(), () -> new FuelMechanic(ScorcherFuel.DRAGONS_BREATH)),
-            entry(YETIS_BREATH.id(), () -> new FuelMechanic(ScorcherFuel.YETIS_BREATH)),
+            entry(DAEMONS_BLOOD.id(), () -> new FuelMechanic(ScorcherFuel.DAEMONS_BLOOD, PreyHold.none())),
+            entry(DRAGONS_BREATH.id(), () -> new FuelMechanic(ScorcherFuel.DRAGONS_BREATH,
+                    new PreyHold(2f, 1f / 3f, Math.round(2f * TickRate.TICKS_PER_SECOND)))),
+            entry(YETIS_BREATH.id(), () -> new FuelMechanic(ScorcherFuel.YETIS_BREATH, PreyHold.none())),
             entry(BLUE_FLAME.id(), BlueFlameMechanic::new),
             entry(BLUE_FLAME_2.id(), BlueFlameMechanic::new),
             entry(TORMENT.id(), () -> new FollowUpMechanic(CaptiveFollowUp.torment(), EffectKind.SOULFIRE)),
