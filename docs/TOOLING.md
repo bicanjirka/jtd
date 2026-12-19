@@ -106,6 +106,15 @@ default — raise the root level in `src/main/resources/logback.xml` for a deep-
 Old run logs are pruned on startup. Tests use `src/test/resources/logback-test.xml` and stay
 quiet.
 
+## Mutation testing
+
+On demand, never in `verify`. Narrow both patterns to the package you changed; the report is
+`target/pit-reports/index.html`.
+
+```bash
+mvn test-compile pitest:mutationCoverage -Dpit.targetClasses='td.tower.*' -Dpit.targetTests='td.tower.*'
+```
+
 ## Version and releases
 
 `pom.xml`'s `<version>` is the single source of truth. It is filtered into

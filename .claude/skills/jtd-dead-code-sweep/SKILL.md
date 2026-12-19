@@ -34,7 +34,7 @@ The checks and what each cannot see (the docstring of `sweep.py` has the detail)
 1. `nothing`: delete it, then run the sweep again, since a deletion can orphan what only it called.
 2. `tests only`: delete it with the test that alone calls it, unless it is a read-only seam a test watches the game
    through, a catalogue walk, vocabulary a planned node needs (`TODO.md`) or a fixture many tests build on. Before
-   deleting a test, make sure the harm it guarded has a test of its own (root `CLAUDE.md`, "Tests").
+   deleting a test, make sure the harm it guarded has a test of its own (`src/test/java/td/CLAUDE.md`).
 3. Keeping one: add it to `kept.txt` under the reason that fits, in the commit that decides it.
 4. Afterwards, `mvn verify`, then compile the skill tools as `jtd-run` builds them, plus
    `.claude/skills/jtd-balance-tools/td/ui/tower/BalanceBook.java` and `.claude/skills/jtd-tower-retune/DpsProbe.java`:

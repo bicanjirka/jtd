@@ -9,7 +9,7 @@ For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applie
 **Scope:** `src/test/java`: 256 test classes, 2,018 tests, 31,800 lines; `td.fixtures` (12 files, 1,200 lines).
 **Starts:** phase 1 at once and **before [`tower.md`](tower.md)**. Phases 2 to 5 run beside or after the module
 documents, as each says.
-**Read first:** root `CLAUDE.md` "Tests", ADR 0014 (narrow factories and shared fixtures), ADR 0025 (tests guard
+**Read first:** root `CLAUDE.md` "Tests", `src/test/java/td/CLAUDE.md`, ADR 0014 (narrow factories and shared fixtures), ADR 0025 (tests guard
 harm, not looks), `DESIGN.md` §12.
 
 The test tree follows its rules closely. No test names a built-in node, enemy or level (0 of 2,018); none uses

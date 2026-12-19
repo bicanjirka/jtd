@@ -10,9 +10,7 @@ maps the packages.
 
 ```bash
 mvn verify                # Spotless + Checkstyle + tests + the skills' Java tools compile - run before every commit
-mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness   # performance check, half a minute; its last lines say what to do next; --full, loadouts and flags in docs/TOOLING.md
-mvn test-compile pitest:mutationCoverage -Dpit.targetClasses='td.tower.*' -Dpit.targetTests='td.tower.*'   # mutation testing on demand, never in verify: narrow both to the package you changed; report in target/pit-reports/index.html
-python .claude/skills/jtd-dead-code-sweep/sweep.py   # production code only tests call, on demand after `mvn -q test-compile`; kept.txt holds what stays
+mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness   # performance check, half a minute; its last lines say what to do next
 ```
 
 Mechanical rules live in `checkstyle.xml` / `checkstyle-imports.xml`; `mvn verify` names any
@@ -31,16 +29,12 @@ Checkstyle, not into a `CLAUDE.md` (`docs/DESIGN.md` §15).
   only for Swing wiring: input routing, panel text and layout. Never re-check live what a test already asserts. A check that proves a change is
   not a test to keep: keep it only if "Tests" below asks for it.
 - One live `jtd-run` pass per feature, after its last phase, in the same session.
-- To find out why something happens at runtime, when the IDE is open: the debugger (`idea` MCP server; the
-  `ij-debugger` skill when the session lists it), not debug code added and reverted. In a live game, a logpoint that suspends nothing;
-  `jtd-run` has the attach recipe. Enemies have Observe traces first.
-- A test of a figure a panel shows builds its input the way the panel does, not through a
-  convenient factory.
-- Performance budget, on the board and rounds `td.PerformanceHarness` plays: tick ≤ 1 ms, frame build ≤ 2 ms and ≤ 1 MB
-  allocated (p99); paint at 2x ≤ 8 ms for a typical frame and ≤ 24 ms at p99; paint at 1x ≤ 12 ms at p99. Before
-  changing per-tick, per-frame or painting code run it once with `--store`; after the change run it with no flag and do
-  what its last lines say. A tick or frame build it calls slower than the base gets a fix. `--full` once a feature,
-  before its last commit. Which run when: `docs/TOOLING.md`. Tests: 5 s each, 60 s per fork.
+- To find out why something happens at runtime: the Observe traces and the debugger (`jtd-run` has both), not debug code
+  added and reverted.
+- Performance budget of `td.PerformanceHarness`: tick ≤ 1 ms, frame build ≤ 2 ms and ≤ 1 MB allocated (p99); paint at 2x ≤ 8 ms
+  for a typical frame and ≤ 24 ms at p99, at 1x ≤ 12 ms at p99. Run it with `--store` before changing per-tick, per-frame or
+  painting code and with no flag after; a tick or frame build slower than the base gets a fix. The rest:
+  `docs/TOOLING.md`, "Which run when".
 - Feature requests live in `docs/features/`, one doc per feature. Content tables (towers,
   enemies, levels) live in `docs/CONTENT.md`, the rules and controls in `docs/GAMEPLAY.md`, the
   wave-script tables in `docs/WAVE-SCRIPTS.md`; `README.md` is the landing page.
@@ -100,8 +94,7 @@ frame build reads them.
   entry points.
 - `GameLoop.stop()` joins without bound: never call it on the EDT. Level teardown goes through
   `LevelLifecycle.stopLoopThen`.
-- `EconomyLedger` computes inside `synchronized (this)` and fires listeners outside it. `doPay`
-  is the atomic check-and-charge; never `if (canPay(n)) doPay(n)`.
+- `doPay` is the atomic check-and-charge; never `if (canPay(n)) doPay(n)`.
 - Listener and live-entity lists are `CopyOnWriteArrayList`, or one immutable list behind one `volatile`, replaced whole,
   where readers take the whole list every tick (`TowerRoster.all`).
 - `GameEngine.doTick` order is fixed: enemies, projectiles, zones, playtest hooks, towers. The tick rate exists only
@@ -116,7 +109,7 @@ frame build reads them.
   `EconomyDelta.kill(bounty)`). Absence is a value (`none()`, `empty()`) or `Optional`, never
   `null` or a sentinel number. The one exception: `td.ui` frame builders return `null` for "no draw command".
   An `Optional` is read through `map`, `or`, `filter` and `ifPresent`, never `isPresent()` then `get()`, except
-  where `td/ui/CLAUDE.md` keeps the pair in a frame build.
+  in a frame build (`td/ui/CLAUDE.md`).
 - A record with 5+ components has a narrow factory and grows by fluent `withX` copies, never a
   wider constructor (`PathDefinition`, `EnemyDefinition`). `td.ui.render` draw records are
   exempt.
@@ -139,8 +132,7 @@ frame build reads them.
   fresh copy.
 - Never an unchecked exception as control flow (a `NumberFormatException` around a parse is
   fine). Log or rethrow; never swallow.
-  Unloadable content throws `GameStartupException`, which only `Main` catches, except two tools that probe content on
-  purpose: the dev panel's wave-script check and `BossMechanicWeigher`, which loads a fight with one part taken away.
+  Unloadable content throws `GameStartupException`, which only `Main` catches (exceptions: `docs/DESIGN.md` §11).
 
 ## Tests
 
@@ -161,33 +153,5 @@ What gets a test (ADR 0025):
 - Delete a test when a legitimate change would rewrite its expected value, when a content
   rename breaks it, or when another test proves the same.
 
-How a test is written:
-
-- Method names are behaviour sentences (`placingOnAPathCellIsRejectedAndCostsNothing`).
-- Name fakes by role (`FakeGameHost`, `FakeEnemyMob`), one per role: beside its tests, or in `td.fixtures` once a second package needs it. The same for
-  helpers. Reuse, never copy.
-- Headless and clock-free: drive the public API and call `doTick(t)` with explicit ticks.
-- A test that builds a Swing component runs on the EDT (`@ExtendWith(EventDispatchThreadExtension.class)`):
-  Swing's own work on the EDT races a test that builds or drives components on its thread.
-- Arrange / act / assert separated by blank lines, no `// given` comments.
-- Build wide records through their factory or `td.fixtures`, not a full positional literal
-  (except in that record's own test).
-- `GameEngineTest` is the integration surface: a gameplay rule must be reachable there, and gets
-  a test there only for wiring its unit test cannot see.
-- **Test mechanics, never content.** Content is data: an enemy's rank ladder, a tower's base
-  stats, an upgrade node made only of `NodeEffects`, an `EffectKind`'s rule, a level's waves. A
-  mechanic is code: a trigger, action or trait, a node's `Mechanic`, a `HitBonus` or `Proc`
-  piece, targeting, how a tower fires. Test a mechanic on a definition built in the test
-  (`EnemyFixtures.liveMob`, `FakeTower`); never assert a built-in entry's stats, abilities,
-  numbers or wording. A new test never names a built-in node, enemy or level.
-- Built-in content is tested only by rules every entry keeps (`BuiltInEnemiesTest`,
-  `TowerStatCatalogueTest`, `TermWordingTest`); the balance pipeline judges its numbers. A content
-  change adds no test. When one breaks a test, rewrite that test on a fixture or delete it; never
-  edit its expected value. Before deleting a test, make sure the harm it guarded in passing (a
-  stat a tower reads, a capability, a proc payload) has a test of its own: a stat a tower reads
-  is tested by changing it with `TowerFixtures.buffed`. What decides nothing needs no replacement.
-- Expected numbers come from the test's own input or a game rule's formula, never from content
-  or from cosmetic constants.
-- A damage figure is expected in points, from a bonus or base the test set itself (`TowerFixtures.buffed`), never by
-  repeating the code's sum, conversion included: a test that copies the code passes with its bug.
-- Each test proves one behaviour no other test proves.
+How a test is written is in `src/test/java/td/CLAUDE.md`: read it before writing or changing one. Above all:
+test mechanics on a definition built in the test, never content; no test names a built-in node, enemy or level.

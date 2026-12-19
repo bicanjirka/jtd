@@ -8,6 +8,7 @@ for edits that keep the existing structure.
 | Document | Holds | Loaded |
 |---|---|---|
 | `CLAUDE.md` (root) | Rules for every edit: style, threading, tests, boundaries | every session |
+| `src/test/java/td/CLAUDE.md` | How a test is written | when a test is touched |
 | `src/main/java/td/<pkg>/CLAUDE.md` | That package's constraints and "Adding a …" checklists | when the package is touched |
 | `docs/DESIGN.md` (this file) | How to choose a design, and why | read before a structural choice |
 | `docs/adr/` | One record per decision: what was decided, why, what was rejected | before reversing a structure |
@@ -399,7 +400,8 @@ parses it a second time.
 
 - Validate where data enters (parsing, loading, construction). Invariants go in constructors.
 - Bad built-in content fails at start-up with `GameStartupException`, which names what is wrong and
-  where. It never fails mid-game.
+  where. It never fails mid-game. Only `Main` catches it, except two tools that probe content on purpose: the dev
+  panel's wave-script check and `BossMechanicWeigher`, which loads a fight with one part taken away.
 - Prefer a check the compiler or class loading makes (an exhaustive switch, a table checked complete
   when built) to one that throws in play.
 - Fail loudly: log or rethrow, never swallow.
@@ -420,7 +422,7 @@ property.
   `td.fixtures` survives a new component without test edits. A test that needs editing for a change
   it isn't about is a design leak.
 - **Content is data and isn't tested.** Mechanics are tested on definitions built in the test
-  (root `CLAUDE.md`, "Tests").
+  (`src/test/java/td/CLAUDE.md`).
 - **Looks aren't tested.** A test guards what a defect would decide or hide, not how the game
   looks or words it (record 0025). Keep a rule a look depends on (what is hidden, which random
   it draws from) apart from the look, so it can be tested alone.
