@@ -16,7 +16,7 @@ class EffectTest {
     void aBurnIsAFuelPool() {
         Effect burn = Effect.burn(Damage.magic(40), DamageSink.none());
 
-        assertThat(burn.dynamics()).isInstanceOf(EffectDynamics.FuelPool.class);
+        assertThat(burn.dynamics()).isInstanceOf(FuelPool.class);
         assertThat(burn.fuelLevel()).isEqualTo(40f);
         assertThat(burn.stacks()).isZero();
     }
@@ -49,7 +49,7 @@ class EffectTest {
     void aShieldIsAPoolWithItsLimit() {
         Effect shield = Effect.shield(500f, 100, DamageSink.none()).withShieldRestrictedTo(DamageType.MAGIC);
 
-        assertThat(shield.dynamics()).isInstanceOf(EffectDynamics.ShieldPool.class);
+        assertThat(shield.dynamics()).isInstanceOf(ShieldPool.class);
         assertThat(shield.shieldRemaining()).isEqualTo(500f);
         assertThat(shield.shieldMax()).isEqualTo(500f);
         assertThat(shield.shieldShares()).singleElement().satisfies(share -> assertThat(share.restrictedTo()).contains(DamageType.MAGIC));
@@ -59,9 +59,9 @@ class EffectTest {
     @Test
     void scalingAHealsTimeScalesEachSourcesShareAndTheEffectReadsTheLastOne() {
         Effect heal = Effect.heal(10, 40, DamageSink.none()).from(AttackOrigin.fresh());
-        Effect both = heal.joinedBy(Effect.heal(20, 10, DamageSink.none()).from(AttackOrigin.fresh()));
+        Effect both = StackingRules.joined(heal, Effect.heal(20, 10, DamageSink.none()).from(AttackOrigin.fresh()));
 
-        Effect halved = both.withDurationScaledBy(0.5f);
+        Effect halved = both.retimedBy(0.5f);
 
         assertThat(halved.healShares()).extracting(HealShare::remainingTicks).containsExactly(20, 5);
         assertThat(halved.remainingTicks()).isEqualTo(20);
@@ -70,9 +70,9 @@ class EffectTest {
     @Test
     void timePassingOnAShieldEndsTheShareThatRanOutAndKeepsTheOneThatLasts() {
         Effect lasting = Effect.shield(100f, Effect.LASTING_TICKS, DamageSink.none()).from(AttackOrigin.fresh());
-        Effect both = lasting.joinedBy(Effect.shield(100f, 10, DamageSink.none()).from(AttackOrigin.fresh()));
+        Effect both = StackingRules.joined(lasting, Effect.shield(100f, 10, DamageSink.none()).from(AttackOrigin.fresh()));
 
-        Effect later = both.afterTicks(10).orElseThrow();
+        Effect later = EffectTimes.after(both, 10).orElseThrow();
 
         assertThat(later.shieldShares()).singleElement()
                 .satisfies(share -> assertThat(share.remainingTicks()).isEqualTo(Effect.LASTING_TICKS));

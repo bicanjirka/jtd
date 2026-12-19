@@ -24,7 +24,7 @@ public interface FuelHeir {
      */
     static void passOn(Effect effect, double x, double y) {
         switch (effect.dynamics()) {
-            case EffectDynamics.FuelPool pool -> {
+            case FuelPool pool -> {
                 for (FuelContribution contribution : pool.fuel()) {
                     if (contribution.fuel() > 0f) {
                         contribution.heir().inherit(sink -> held(effect.kind(), pool.type(), contribution, sink), x, y);
@@ -42,7 +42,7 @@ public interface FuelHeir {
      */
     private static Effect held(EffectKind kind, DamageType type, FuelContribution share, DamageSink sink) {
         return new Effect(kind, Effect.LASTING_TICKS, Effect.LASTING_TICKS, sink, AttackOrigin.none(),
-                EffectDynamics.FuelPool.held(type, FuelContribution.of(sink, AttackOrigin.none(), share.fuel(),
+                FuelPool.held(type, FuelContribution.of(sink, AttackOrigin.none(), share.fuel(),
                         share.heir()), Effect.STACK_INTERVAL_TICKS, Effect.FADE_STEP_TICKS));
     }
 

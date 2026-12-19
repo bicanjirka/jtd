@@ -35,19 +35,7 @@ public final class ActiveEffects {
     private final Tallies tallies = new Tallies();
     /** Per kind, progress that is not yet a whole step: towards a shared count's next lost stack, or a bleed's next unit. */
     private final float[] progress = new float[EffectKind.values().length];
-    /**
-     * Per kind, the hold given since the last tick: the ticks a stack takes, 0 for none, the stacks it builds to, and the
-     * fade step it leaves the count with.
-     */
-    private final int[] holdTicks = new int[EffectKind.values().length];
-    private final int[] holdCap = new int[EffectKind.values().length];
-    private final int[] holdFade = new int[EffectKind.values().length];
-    /** Per kind, whether a holder held it on the last tick, so it loses nothing. */
-    private final boolean[] heldNow = new boolean[EffectKind.values().length];
-    /** Per kind, progress toward the next stack a hold builds. */
-    private final float[] holdProgress = new float[EffectKind.values().length];
-    private boolean held;
-    private boolean heldBefore;
+    private final CountHolds holds = new CountHolds();
 
     /**
      * Applies {@code effect} unless an active effect keeps its kind out (see {@link EffectInteractions}), or it is a
@@ -66,16 +54,12 @@ public final class ActiveEffects {
         switch (kind.rule().stacking()) {
             case POOL -> this.applyPool(effect);
             case COUNT -> this.applyCount(effect);
-            case SHARES -> this.active.merge(kind, effect, Effect::joinedBy);
-            case DOSE -> this.active.merge(kind, effect, Effect::dosedBy);
+            case SHARES -> this.active.merge(kind, effect, StackingRules::joined);
+            case DOSE -> this.active.merge(kind, effect, StackingRules::dosed);
             case TIMED -> this.active.merge(kind, effect, StackingRules::timed);
         }
         // Only a kind that was on already leaves every other kind as it was.
         return !had || !this.has(kind) || !EffectContribution.same(kind, before, this.active.get(kind));
-    }
-
-    private static float slowNow(Effect effect) {
-        return EffectContribution.slowNow(effect);
     }
 
     /**
@@ -167,13 +151,13 @@ public final class ActiveEffects {
             return 0;
         }
         Effect shield = this.active.get(EffectKind.SHIELD);
-        EffectDynamics.ShieldHit hit = shield.shieldPool().hitBy(meet, raw, worth);
+        ShieldPool.Hit hit = shield.shieldPool().hitBy(meet, raw, worth);
         this.putShield(shield, hit.left());
         return hit.absorbed();
     }
 
     /** Holds the shares of {@code shield} still standing; with none standing, the shield is gone. */
-    private void putShield(Effect shield, EffectDynamics.ShieldPool left) {
+    private void putShield(Effect shield, ShieldPool left) {
         if (left.shares().isEmpty()) {
             this.active.remove(EffectKind.SHIELD);
         } else {
@@ -215,12 +199,7 @@ public final class ActiveEffects {
      * highest level and the longest fade step count, so holds never add up; stacks past the level are kept, not built.
      */
     public void hold(EffectKind kind, int ticksPerStack, int level, int fadeTicks) {
-        int slot = kind.ordinal();
-        int pace = Math.max(1, ticksPerStack);
-        this.holdTicks[slot] = this.holdTicks[slot] == 0 ? pace : Math.min(this.holdTicks[slot], pace);
-        this.holdCap[slot] = Math.max(this.holdCap[slot], Math.min(kind.maxStacks(), level));
-        this.holdFade[slot] = Math.max(this.holdFade[slot], Math.max(1, fadeTicks));
-        this.held = true;
+        this.holds.give(kind, ticksPerStack, level, fadeTicks);
     }
 
     /** Every active pool holds the marks it earns, at one pace whichever pools there are. */
@@ -238,22 +217,16 @@ public final class ActiveEffects {
     /** One tick of every hold: progress toward the next stack, which arrives at the hold's pace and lands under the level. */
     private void buildHeld() {
         for (EffectKind kind : EffectKind.values()) {
-            int slot = kind.ordinal();
-            this.heldNow[slot] = this.holdTicks[slot] > 0;
-            if (this.holdTicks[slot] == 0) {
-                this.holdProgress[slot] = 0f;
+            int arrived = this.holds.built(kind);
+            if (!this.holds.holds(kind)) {
                 continue;
             }
-            float gathered = this.holdProgress[slot] + 1f / this.holdTicks[slot];
-            // A pace's steps summed in floats can fall a rounding error short of the whole stack they make.
-            int arrived = (int) (gathered + 1e-4f);
-            this.holdProgress[slot] = gathered - arrived;
             this.tallies.arrived(kind, arrived);
-            int stacks = Math.max(this.stacks(kind), Math.min(this.holdCap[slot], this.stacks(kind) + arrived));
+            int stacks = Math.max(this.stacks(kind), Math.min(this.holds.levelOf(kind), this.stacks(kind) + arrived));
             if (stacks > 0) {
-                this.active.put(kind, this.countAt(kind, stacks, this.holdFade[slot]));
+                this.active.put(kind, this.countAt(kind, stacks, this.holds.fadeTicksOf(kind)));
             }
-            this.progress[slot] = 0f;
+            this.progress[kind.ordinal()] = 0f;
         }
     }
 
@@ -266,7 +239,7 @@ public final class ActiveEffects {
             return false;
         }
         Effect count = this.active.get(kind);
-        return this.heldNow[kind.ordinal()] || count.isHolder() && count.remainingTicks() > 0;
+        return this.holds.holds(kind) || count.isHolder() && count.remainingTicks() > 0;
     }
 
     /** How many sources keep a share of the active {@code kind}; {@code 0} when inactive or not kept in shares of stacks. */
@@ -335,7 +308,7 @@ public final class ActiveEffects {
         return switch (kind.rule().stacking()) {
             case POOL -> OptionalDouble.of(PoolBurner.fullnessOf(effect.fuelLevel()));
             case TIMED -> switch (effect.dynamics()) {
-                case EffectDynamics.Slow _, EffectDynamics.GrowingSlow _ -> OptionalDouble.of(slowNow(effect));
+                case EffectDynamics.Slow _, EffectDynamics.GrowingSlow _ -> OptionalDouble.of(EffectContribution.slowNow(effect));
                 case EffectDynamics.OneClock _, EffectDynamics.Shares _ -> OptionalDouble.empty();
             };
             case COUNT, SHARES, DOSE -> OptionalDouble.empty();
@@ -370,7 +343,7 @@ public final class ActiveEffects {
 
     /** The share of speed the active {@code kind} takes away now; {@code 0f} if it isn't active or doesn't slow. */
     public float slowNow(EffectKind kind) {
-        return this.has(kind) ? slowNow(this.active.get(kind)) : 0f;
+        return this.has(kind) ? EffectContribution.slowNow(this.active.get(kind)) : 0f;
     }
 
     /** Whether a kind that stops the enemy is active. */
@@ -389,7 +362,7 @@ public final class ActiveEffects {
             return true;
         }
         for (Effect effect : this.active.values()) {
-            if (slowNow(effect) > 0f) {
+            if (EffectContribution.slowNow(effect) > 0f) {
                 return true;
             }
         }
@@ -398,7 +371,7 @@ public final class ActiveEffects {
 
     /** Whether no effect is active and nothing holds one, so the stats this object contributes cannot change on a tick. */
     public boolean isEmpty() {
-        return this.active.isEmpty() && !this.held && !this.heldBefore;
+        return this.active.isEmpty() && this.holds.isIdle();
     }
 
     /**
@@ -410,43 +383,13 @@ public final class ActiveEffects {
      * too. A speed ceiling is no such share: it holds speed to a share of base, the one answer to a speed gain.
      */
     public void contributeTo(StatAccumulator<EnemyStat> accumulator) {
-        float strongestSlow = 0f;
-        float strongestCastSlow = 0f;
-        for (Map.Entry<EffectKind, Effect> entry : this.active.entrySet()) {
-            EffectContribution.add(entry.getKey(), entry.getValue(), accumulator);
-            if (!entry.getKey().isSpeedCeiling()) {
-                strongestSlow = Math.max(strongestSlow, slowNow(entry.getValue()));
-            }
-            if (entry.getKey().slowsCasts()) {
-                strongestCastSlow = Math.max(strongestCastSlow, slowNow(entry.getValue()));
-            }
-        }
-        if (strongestSlow > 0f) {
-            accumulator.multiply(EnemyStat.MOVE_SPEED, 1f - strongestSlow);
-        }
-        if (strongestCastSlow > 0f) {
-            accumulator.multiply(EnemyStat.CAST_SPEED, 1f - strongestCastSlow);
-        }
-    }
-
-    /** The slow that counts now: of equals, the first in kind order. */
-    private Optional<Effect> strongestSlow() {
-        return this.active.values().stream()
-                .filter(effect -> !effect.kind().isSpeedCeiling() && slowNow(effect) > 0f)
-                .reduce((a, b) -> slowNow(b) > slowNow(a) ? b : a);
+        EffectContribution.addAll(this.active, accumulator);
     }
 
     /** What the active {@code kind} alone adds to the stats now, for a breakdown: its modifiers, its slow if that counts. */
     public void contributionOf(EffectKind kind, StatAccumulator<EnemyStat> accumulator) {
-        if (!this.has(kind)) {
-            return;
-        }
-        Effect effect = this.active.get(kind);
-        EffectContribution.add(kind, effect, accumulator);
-        this.strongestSlow().filter(effect::equals)
-                .ifPresent(slow -> accumulator.multiply(EnemyStat.MOVE_SPEED, 1f - slowNow(slow)));
-        if (kind.slowsCasts()) {
-            accumulator.multiply(EnemyStat.CAST_SPEED, 1f - slowNow(effect));
+        if (this.has(kind)) {
+            EffectContribution.addAlone(this.active.get(kind), this.active.values(), accumulator);
         }
     }
 
@@ -466,33 +409,32 @@ public final class ActiveEffects {
     /** {@link #tick(float)}, telling {@code listener} which effect deals each part of the tick's damage. */
     public void tick(float cellsMoved, PeriodicDamageListener listener) {
         this.holdByPools();
-        if (this.held || this.heldBefore) {
+        if (!this.holds.isIdle()) {
             this.buildHeld();
         }
-        this.heldBefore = this.held;
+        this.holds.remember();
         List<EffectKind> expired = new ArrayList<>();
         for (Map.Entry<EffectKind, Effect> entry : this.active.entrySet()) {
             EffectKind kind = entry.getKey();
             Effect effect = entry.getValue();
             Optional<Effect> next = switch (effect.dynamics()) {
                 case EffectDynamics.Stacks _ -> this.tickCount(effect);
-                case EffectDynamics.FuelPool pool -> {
+                case FuelPool pool -> {
                     listener.dealing(kind);
                     yield PoolBurner.burned(effect, pool);
                 }
                 case EffectDynamics.Distance distance -> {
                     listener.dealing(kind);
                     this.bleed(effect, distance, cellsMoved);
-                    yield countDown(effect);
+                    yield EffectTimes.after(effect, 1);
                 }
                 case EffectDynamics.Dose dose -> {
                     listener.dealing(kind);
                     this.irradiate(effect, dose);
-                    yield countDown(effect.withDynamics(dose.decayed()));
+                    yield EffectTimes.after(effect.withDynamics(dose.decayed()), 1);
                 }
-                case EffectDynamics.Shares _ -> effect.afterTicks(1);
-                case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Slow _,
-                     EffectDynamics.GrowingSlow _, EffectDynamics.TurnPool _ -> countDown(effect);
+                case EffectDynamics.Shares _, EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Slow _,
+                     EffectDynamics.GrowingSlow _, EffectDynamics.TurnPool _ -> EffectTimes.after(effect, 1);
             };
             // What runs out keeps its last state until it is removed below.
             entry.setValue(next.orElse(effect));
@@ -501,21 +443,7 @@ public final class ActiveEffects {
             }
         }
         expired.forEach(this.active::remove);
-        if (this.held) {
-            Arrays.fill(this.holdTicks, 0);
-            Arrays.fill(this.holdCap, 0);
-            Arrays.fill(this.holdFade, 0);
-            this.held = false;
-        }
-    }
-
-    /** Runs a timer down by a tick; empty once it runs out. */
-    private static Optional<Effect> countDown(Effect effect) {
-        if (effect.isLasting()) {
-            return Optional.of(effect);
-        }
-        int remaining = effect.remainingTicks() - 1;
-        return remaining <= 0 ? Optional.empty() : Optional.of(effect.withRemainingTicks(remaining));
+        this.holds.clear();
     }
 
     /** Deals the damage owed for {@code cellsMoved}, keeping the part of a unit that is not yet whole. */
@@ -546,7 +474,7 @@ public final class ActiveEffects {
      */
     private Optional<Effect> tickCount(Effect count) {
         int slot = count.kind().ordinal();
-        if (this.heldNow[slot] || count.remainingTicks() > 0) {
+        if (this.holds.holds(count.kind()) || count.remainingTicks() > 0) {
             this.progress[slot] = 0f;
             return Optional.of(count.remainingTicks() > 0 && !count.isLasting() ? count.withRemainingTicks(count.remainingTicks() - 1) : count);
         }

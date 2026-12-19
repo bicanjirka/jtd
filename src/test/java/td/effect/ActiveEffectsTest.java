@@ -902,7 +902,7 @@ class ActiveEffectsTest {
         ActiveEffects slow = new ActiveEffects();
         ActiveEffects quick = new ActiveEffects();
         slow.apply(Effect.sundered(4));
-        quick.apply(Effect.sundered(4).withDurationScaledBy(0.5f));
+        quick.apply(Effect.sundered(4).retimedBy(0.5f));
 
         tickTimes(slow, Effect.HOLD_TICKS / 2 + 2 * (Effect.FADE_STEP_TICKS / 2));
         tickTimes(quick, Effect.HOLD_TICKS / 2 + 2 * (Effect.FADE_STEP_TICKS / 2));

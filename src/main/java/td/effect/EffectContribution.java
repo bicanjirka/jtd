@@ -3,14 +3,56 @@ package td.effect;
 import td.stat.EnemyStat;
 import td.stat.StatAccumulator;
 
-/** What one active effect adds to its carrier's stats, its slow apart, which only the strongest of all adds. */
+import java.util.Collection;
+import java.util.Map;
+import java.util.Optional;
+
+/** What active effects add to their carrier's stats: each its own modifiers, and only the strongest slow of them all. */
 final class EffectContribution {
 
     private EffectContribution() {
     }
 
+    /** What every one of {@code active} adds together, as {@link ActiveEffects#contributeTo} says. Nothing here allocates. */
+    static void addAll(Map<EffectKind, Effect> active, StatAccumulator<EnemyStat> accumulator) {
+        float strongestSlow = 0f;
+        float strongestCastSlow = 0f;
+        for (Map.Entry<EffectKind, Effect> entry : active.entrySet()) {
+            add(entry.getKey(), entry.getValue(), accumulator);
+            if (!entry.getKey().isSpeedCeiling()) {
+                strongestSlow = Math.max(strongestSlow, slowNow(entry.getValue()));
+            }
+            if (entry.getKey().slowsCasts()) {
+                strongestCastSlow = Math.max(strongestCastSlow, slowNow(entry.getValue()));
+            }
+        }
+        if (strongestSlow > 0f) {
+            accumulator.multiply(EnemyStat.MOVE_SPEED, 1f - strongestSlow);
+        }
+        if (strongestCastSlow > 0f) {
+            accumulator.multiply(EnemyStat.CAST_SPEED, 1f - strongestCastSlow);
+        }
+    }
+
+    /** What {@code effect}, one of {@code active}, adds alone: its modifiers, and its slow if that is the one that counts. */
+    static void addAlone(Effect effect, Collection<Effect> active, StatAccumulator<EnemyStat> accumulator) {
+        add(effect.kind(), effect, accumulator);
+        strongestSlow(active).filter(effect::equals)
+                .ifPresent(slow -> accumulator.multiply(EnemyStat.MOVE_SPEED, 1f - slowNow(slow)));
+        if (effect.kind().slowsCasts()) {
+            accumulator.multiply(EnemyStat.CAST_SPEED, 1f - slowNow(effect));
+        }
+    }
+
+    /** The slow that counts now: of equals, the first in kind order. */
+    private static Optional<Effect> strongestSlow(Collection<Effect> active) {
+        return active.stream()
+                .filter(effect -> !effect.kind().isSpeedCeiling() && slowNow(effect) > 0f)
+                .reduce((a, b) -> slowNow(b) > slowNow(a) ? b : a);
+    }
+
     /** {@code effect}'s own modifiers, the active one of {@code kind}, and the ceiling it holds speed to if it is one. */
-    static void add(EffectKind kind, Effect effect, StatAccumulator<EnemyStat> accumulator) {
+    private static void add(EffectKind kind, Effect effect, StatAccumulator<EnemyStat> accumulator) {
         switch (kind.rule().stacking()) {
             case COUNT -> kind.modifiersAt(effect.stacks()).applyTo(accumulator);
             case TIMED, POOL, DOSE -> kind.modifiersAt(1).applyTo(accumulator);

@@ -43,7 +43,7 @@ public final class RestoreGate {
      */
     public Arrival arriving(Effect effect, float worth) {
         return switch (effect.dynamics()) {
-            case EffectDynamics.ShieldPool _ -> this.shield(effect, worth);
+            case ShieldPool _ -> this.shield(effect, worth);
             case EffectDynamics.HealOverTime _, EffectDynamics.StackShares _, EffectDynamics.OneClock _ ->
                     Arrival.untouched(effect);
         };

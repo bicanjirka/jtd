@@ -68,7 +68,7 @@ public final class PoolBurner {
      * part of a unit left over stays owed. Pulses ride the stack clock, which is a multiple of the pulse interval, so a
      * pool always pulses on its first tick. Empty once it is out.
      */
-    static Optional<Effect> burned(Effect effect, EffectDynamics.FuelPool pool) {
+    static Optional<Effect> burned(Effect effect, FuelPool pool) {
         float total = effect.fuelLevel();
         float burned = total < LAST_UNIT ? total : Math.min(total, BURN_RATE * (float) Math.sqrt(total));
         float share = total > 0f ? burned / total : 0f;

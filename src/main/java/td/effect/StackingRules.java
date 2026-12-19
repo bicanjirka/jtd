@@ -1,14 +1,8 @@
 package td.effect;
 
-import td.damage.AttackOrigin;
-
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * How an effect applied again joins the one of its kind already active: each rule takes the effect there and the one
- * coming in, and gives the effect to hold. With none there, what comes in holds; heals, shields, stat debuffs in shares
- * and doses join by their own rules ({@link Effect#joinedBy}, {@link Effect#dosedBy}).
+ * coming in, and gives the effect to hold. With none there, what comes in holds.
  */
 final class StackingRules {
 
@@ -21,27 +15,41 @@ final class StackingRules {
      */
     static Effect timed(Effect held, Effect incoming) {
         if (incoming.kind().isNotRenewed()) {
-            return held.encasedAlsoBy(incoming);
+            return encased(held, incoming);
         }
         return incoming.slowStrength() > 0f ? strongerSlowOf(held, incoming) : strongerOf(held, incoming);
     }
 
-    /**
-     * A pool fed {@code incoming}'s fuel, with no cap: fuel from a source already feeding it joins that source's share,
-     * so every source is credited for its own and a stream fed every tick stays one share. The fade step of the marks it
-     * holds is the last application's.
-     */
-    static Effect fed(Effect pool, Effect incoming) {
-        List<FuelContribution> fuel = new ArrayList<>(pool.fuel());
-        for (FuelContribution more : incoming.fuel()) {
-            int own = more.origin() == AttackOrigin.none() ? -1 : indexOfOrigin(fuel, more.origin());
-            if (own >= 0) {
-                fuel.set(own, fuel.get(own).fedBy(more));
-            } else {
-                fuel.add(more);
-            }
-        }
-        return pool.withFuel(fuel).withFuelFade(incoming.fadeTicks());
+    /** This freeze, held as it is, but made of the stronger of its ice and {@code incoming}'s; any other effect as it is. */
+    private static Effect encased(Effect held, Effect incoming) {
+        return switch (held.dynamics()) {
+            case EffectDynamics.OneClock one -> held.withDynamics(one.encasedAlsoBy(incoming.ice()));
+            case EffectDynamics.Shares _ -> held;
+        };
+    }
+
+    /** An effect kept in shares with {@code incoming}'s joined in: each refreshes its source's share or adds its own. */
+    static Effect joined(Effect held, Effect incoming) {
+        EffectDynamics joined = switch (incoming.dynamics()) {
+            case EffectDynamics.HealOverTime more -> held.heals().with(more);
+            case ShieldPool more -> held.shields().with(more);
+            case EffectDynamics.StackShares more -> held.shareOfStacks().with(more);
+            case EffectDynamics.OneClock _ -> throw incoming.wrongFamily("kept in shares");
+        };
+        return new Effect(held.kind(), held.remainingTicks(), Math.max(held.authoredDurationTicks(),
+                incoming.authoredDurationTicks()), held.sink(), held.origin(), joined);
+    }
+
+    /** A dose with {@code incoming}'s added, lasting as long as both together run. */
+    static Effect dosed(Effect held, Effect incoming) {
+        EffectDynamics.Dose dose = doseOf(held).plus(doseOf(incoming));
+        int ticks = dose.ticksLeft();
+        return new Effect(held.kind(), ticks, Math.max(held.authoredDurationTicks(), ticks), held.sink(), held.origin(), dose);
+    }
+
+    /** A pool fed {@code incoming}'s fuel. */
+    static Effect fed(Effect held, Effect incoming) {
+        return held.withDynamics(poolOf(held).fedBy(poolOf(incoming)));
     }
 
     /**
@@ -75,9 +83,9 @@ final class StackingRules {
             case EffectDynamics.Stacks stacks -> stacks.stacks();
             case EffectDynamics.StackShares shares -> shares.stacks();
             case EffectDynamics.Slow slow -> slow.strength();
-            case EffectDynamics.FuelPool _ -> effect.fuelLevel();
+            case FuelPool _ -> effect.fuelLevel();
             case EffectDynamics.HealOverTime heal -> heal.perTick();
-            case EffectDynamics.ShieldPool shield -> shield.remaining();
+            case ShieldPool shield -> shield.remaining();
             case EffectDynamics.Distance distance -> distance.perCell().amount();
             case EffectDynamics.GrowingSlow _ -> effect.grownSlow();
             case EffectDynamics.Dose dose -> dose.perTick();
@@ -85,12 +93,17 @@ final class StackingRules {
         };
     }
 
-    private static int indexOfOrigin(List<FuelContribution> fuel, AttackOrigin origin) {
-        for (int i = 0; i < fuel.size(); i++) {
-            if (fuel.get(i).origin().equals(origin)) {
-                return i;
-            }
-        }
-        return -1;
+    private static EffectDynamics.Dose doseOf(Effect effect) {
+        return switch (effect.dynamics()) {
+            case EffectDynamics.Dose dose -> dose;
+            case EffectDynamics.OneClock _, EffectDynamics.Shares _ -> throw effect.wrongFamily("a dose");
+        };
+    }
+
+    private static FuelPool poolOf(Effect effect) {
+        return switch (effect.dynamics()) {
+            case FuelPool pool -> pool;
+            case EffectDynamics.OneClock _, EffectDynamics.Shares _ -> throw effect.wrongFamily("a pool");
+        };
     }
 }

@@ -79,13 +79,6 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
   is left is wiring. `td.ui.render.DrawHeight` (`fanOut` 59): one exhaustive switch over every draw record is its
   job. Their lines stay as the record of the exception; do not add to either.
 
-### Two effect classes stand at the limit of 600 lines
-
-**Where:** `td.effect.Effect` and `td.effect.ActiveEffects`, kept under the limit by squeezing cases together, so the next
-change to effects has to split one under pressure.
-**Approach:** with that next change, move what belongs to one family of effects (the fuel pools, the shield's gauge) behind
-methods of `EffectDynamics`, until both are well under the limit. Never raise it.
-
 ### `FakeEnemyMob` is one fake for every role
 
 **Where:** `td.fixtures.FakeEnemyMob` (462 lines) implements all of `EnemyMob`. The seven tower tests, `ZoneRosterTest`
