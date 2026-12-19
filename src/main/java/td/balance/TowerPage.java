@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.OptionalDouble;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The tower report's tables: the judge's and the pricer's values in words and columns, each table with a note of
@@ -332,15 +333,17 @@ final class TowerPage {
                 rows.add(List.of(tower, this.sheet.bare(tower).name(), String.valueOf(whole.cost() - less.cost()),
                         ReportPage.number((double) (whole.cost() - less.cost()) / whole.cost()),
                         ReportPage.number(less.holds()), ReportPage.number(left),
-                        String.format(Locale.ROOT, "%.3f", less.aCredit()), TowerJudge.shareVerdict(left)));
+                        String.format(Locale.ROOT, "%.3f", less.aCredit()), this.teams.plus(tower)
+                                .map(plus -> ReportPage.number(plus.holds() / whole.holds())).orElse(NONE), TowerJudge.shareVerdict(left)));
             });
         }
         return ReportPage.Table.of("Team shares", List.of("tower", "name", "cost", "of the team's cost", "holds without",
-                "of what the team holds", "a credit holds without", "verdict"), rows).noted(String.format(Locale.ROOT, """
+                "of what the team holds", "a credit holds without", "with a second one", "verdict"), rows).noted(String.format(Locale.ROOT, """
                 The team of every judged tower bought whole (%d credits, %s Walkers of a mixed wave, %.3f a credit),
                 and the same team with one tower taken out. A tower the team holds little without is one whose
                 slows, stops or marks every other tower's damage runs on: tune it against this row, not only
-                against its own.""", whole.cost(), ReportPage.number(whole.holds()), whole.aCredit()))
+                against its own. with a second one: what the team holds with two of it, over what it holds; what a
+                second tower adds is the most it can be worth to build two of a kind.""", whole.cost(), ReportPage.number(whole.holds()), whole.aCredit()))
                 .heating("of what the team holds");
     }
 
@@ -380,13 +383,14 @@ final class TowerPage {
         for (ReportPage.Table table : tables) {
             for (List<String> row : table.rows()) {
                 String verdict = row.getLast();
-                if (verdict.startsWith("BREACH") || verdict.startsWith("DOMINANT")) {
+                if (Stream.of("BREACH", "DOMINANT", "RUNAWAY").anyMatch(verdict::startsWith)) {
                     rows.add(List.of(table.title(), String.join(" / ", row.subList(0, Math.min(4, row.size() - 1))), verdict));
                 }
             }
         }
         return ReportPage.Table.of("Breaches and dominant picks", List.of("table", "what", "verdict"), rows).noted("""
-                Every row of the tables below that breaks a role, lowers a build or outclasses its rivals. Warnings
+                Every row of the tables below that breaks a role, lowers a build, outclasses its rivals or undoes what an
+                enemy does. Warnings
                 (prices off, nodes weak or strong for their tier, unmeasured nodes) stay in their own tables.""");
     }
 

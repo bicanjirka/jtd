@@ -65,6 +65,14 @@ final class BenchScenarios {
         return ALL.stream().filter(scenario -> scenario.enemy() == enemy && scenario.count() == Scenario.STREAM).findFirst().orElseThrow().rank();
     }
 
+    /**
+     * Those with a weight in the mix, which every build fights. The others are of enemies only a counter answers, and cost a
+     * run a third more: they are fought by what may be one ({@link CounterMeter}) and where they are asked for.
+     */
+    static List<Scenario> weighted() {
+        return ALL.stream().filter(scenario -> TowerSheet.weightOf(scenario.name().replace(BESIDE_MARK, "")) > 0).toList();
+    }
+
     /** Those of {@code scenarios} that pairs of towers fight. */
     static List<Scenario> paired(List<Scenario> scenarios) {
         return scenarios.stream().filter(scenario -> !scenario.beside() && PAIRED.contains(scenario.name())).toList();

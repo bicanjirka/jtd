@@ -166,6 +166,36 @@ final class BenchBuilds {
         return List.copyOf(builds.values());
     }
 
+    /**
+     * The build {@code words} name: the label of one the bench measures, or nodes joined by {@code +}, each bought with
+     * the nodes it needs and standing at the XP of the highest tier among them.
+     */
+    static Build named(TowerFactory.Type type, String words) {
+        UpgradeTree tree = BenchLane.treeOf(type);
+        return of(type).stream().filter(build -> build.label().equals(words)).findFirst().orElseGet(() -> {
+            Set<String> wanted = new LinkedHashSet<>();
+            int tier = 0;
+            for (String id : words.split("\\+")) {
+                UpgradeNode node = tree.node(id).orElseThrow(() -> new IllegalArgumentException(type + " has no build and no node '"
+                        + id + "'. Its whole builds: " + of(type).stream().filter(build -> Set.of(FULL, STRATEGY).contains(build.role()))
+                        .map(Build::label).collect(Collectors.joining(" "))));
+                tree.pathTo(node).forEach(needed -> wanted.add(needed.id()));
+                tier = Math.max(tier, node.tier());
+            }
+            return Build.of(words, STRATEGY, resolve(type, wanted)).inTier(tree, tier);
+        });
+    }
+
+    /** {@code whole} once for each node it owns, without that node and the ones that need it, at the same XP. */
+    static List<Build> lessEach(TowerFactory.Type type, Build whole) {
+        return whole.owned().stream().map(node -> {
+            Set<String> rest = new LinkedHashSet<>(whole.owned());
+            rest.remove(node);
+            Resolved left = resolve(type, rest);
+            return new Build(whole.label(), WITHOUT, node, whole.label(), left.owned(), left.cost(), whole.xp());
+        }).toList();
+    }
+
     /** {@code build}, which stands in {@code tier}, again in each tier above it up to {@code lastTier}. */
     private static void raise(Map<String, Build> builds, UpgradeTree tree, Build build, int tier, int lastTier) {
         for (int higher = tier + 1; higher <= lastTier; higher++) {

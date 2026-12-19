@@ -18,6 +18,7 @@ import td.enemy.RegenerationTrait;
 import td.enemy.SelfTarget;
 import td.level.LevelDefinition;
 import td.stat.DisruptionAura;
+import td.wave.WaveScript;
 
 import java.util.List;
 import java.util.function.UnaryOperator;
@@ -106,6 +107,7 @@ enum BenchEnemy {
         }
     };
 
+    private static final String ALONE = "benchmob";
     private static final RankedEnemy WALKER = EnemyCatalog.builtIn().ranked("walker");
 
     private final String id;
@@ -131,6 +133,12 @@ enum BenchEnemy {
     /** It as a ladder of its own called {@code called}, each rank of the Walker changed by {@code change} before it gets its property. */
     RankedEnemy ladder(String called, UnaryOperator<EnemyDefinition> change) {
         return WALKER.cloneAs(called, walker -> this.given(change.apply(walker)));
+    }
+
+    /** The tower bench's lane with one of it, of {@code health} points and a Veteran Walker in everything else. */
+    LevelDefinition alone(int health) {
+        return BenchLane.sending(List.of(this.ladder(ALONE, walker -> walker
+                .withHealthAndPrice(Math.round(health * walker.healthDivisor()), 0))), WaveScript.underRank(Rank.VETERAN, ALONE));
     }
 
     /** It with a Walker's health, on a lane's content: what the enemy stage weighs. */

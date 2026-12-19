@@ -19,6 +19,7 @@ import java.util.Locale;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * Writes the prices the tower report suggests into the towers' sources: each judged tower's list price and the price
@@ -107,7 +108,7 @@ public final class TowerPriceWriter {
             return true;
         }
         String suggested = row.get(SUGGESTED);
-        if (!(verdict.contains("BREACH") || verdict.contains("UNMEASURED")) || suggested.isEmpty()
+        if (Stream.of("BREACH", "UNMEASURED", "COUNTER").noneMatch(verdict::contains) || suggested.isEmpty()
                 || !suggested.chars().allMatch(Character::isDigit)) {
             return false;
         }

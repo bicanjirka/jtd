@@ -1,6 +1,6 @@
 ---
 name: jtd-balance-tools
-description: Run jTD's measured balance pipeline - EnemyPowerReport (every enemy and rank against the Walker), TowerBench (every build of every tower), TowerReport (prices and verdicts), TowerPriceWriter (writes the prices into the towers), WavePowerReport (every round of every level), PlayCheck (a level played by players), BossCheck (the power a placed boss can take), BossBench (every type boss levelled on one benchmark) and BossMechanicWeigher (what each part of a boss's fight is worth) - and read what each stores in target/balance/. Use when judging or tuning numbers of towers, enemies, levels, waves or upgrade nodes.
+description: Run jTD's measured balance pipeline - EnemyPowerReport (every enemy and rank against the Walker), TowerBench (every build of every tower), BuildBench (builds you name, alone and in a team), TowerReport (prices and verdicts), TowerPriceWriter (writes the prices into the towers), WavePowerReport (every round of every level), PlayCheck (a level played by players), BossCheck (the power a placed boss can take), BossBench (every type boss levelled on one benchmark) and BossMechanicWeigher (what each part of a boss's fight is worth) - and read what each stores in target/balance/. Use when judging or tuning numbers of towers, enemies, levels, waves or upgrade nodes.
 ---
 
 `docs/BALANCE.md` is the manual: the pipeline's order, what each stage stores and reads, the probe rig, the scales and
@@ -9,6 +9,7 @@ the targets a verdict checks. Read it before judging a number. For a per-tower r
 ```bash
 mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport   # --kinds golem,yeti --ranks grunt,elite --fit golem=1.7
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench -Dexec.args="--towers sniper"   # --nodes sniper.x,sniper.y --teams --scenarios stream,group; or --full
+mvn -q compile exec:java -Dexec.mainClass=td.balance.BuildBench -Dexec.args="--builds sniper=strategy:crit --each-node"   # named builds, alone and in a team, with a real boss; --team burst=full:4,... --scenarios hidden,mending --bosses knight,ghost
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerReport        # --tower sniper prints one tower's rows
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerPriceWriter   # writes the report's prices into the towers' sources
 mvn -q compile exec:java -Dexec.mainClass=td.balance.WavePowerReport -Dexec.args="--levels rift"   # or --full

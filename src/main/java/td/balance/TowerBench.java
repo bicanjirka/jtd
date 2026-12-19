@@ -17,7 +17,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
- * Measures the towers themselves: each build of each tower stands alone beside a straight lane, in the real engine,
+ * Measures the towers themselves: each build of each tower stands alone on a winding lane, in the real engine,
  * and the measure is its <em>capacity</em>, the toughest wave of a scenario it lets nothing through of. The wave's
  * shape is fixed and the health of its enemies is searched, so a capacity is health destroyed before anything
  * leaks. It is counted in Walkers: the health of a Walker of the lowest rank, times how much tougher than a Walker
@@ -33,11 +33,11 @@ import java.util.stream.Collectors;
  * </pre>
  *
  * {@code --full} measures every tower, the pairs and the teams, and stores {@code towers.tsv},
- * {@code tower-pairs.tsv}, {@code tower-teams.tsv}, {@code tower-scenarios.tsv} and {@code tower-bench.html} in
+ * {@code node-fights.tsv} ({@link CounterMeter}), {@code tower-pairs.tsv}, {@code tower-teams.tsv}, {@code tower-scenarios.tsv} and {@code tower-bench.html} in
  * {@code target/balance/}. {@code --towers} replaces only those towers' rows and keeps the stored pairs and teams, whose
  * search takes most of a run; {@code --teams} measures those too. {@code --nodes} measures of those towers only the
  * builds that own one of the nodes, which are all that a change to them can move. {@code --scenarios} prints and stores
- * nothing. It reads the enemy stage's {@code enemy-power.tsv}.
+ * nothing. It reads the enemy stage's {@code bench-enemies.tsv}.
  */
 public final class TowerBench {
 
@@ -55,7 +55,7 @@ public final class TowerBench {
      *
      * @param towers    the towers {@code --towers} names, by type or shop name, else every tower
      * @param nodes     the nodes {@code --nodes} names; every build is measured without it
-     * @param scenarios the scenarios {@code --scenarios} names, else every one
+     * @param scenarios the scenarios {@code --scenarios} names, else every one that has a weight in the mix
      * @param together  whether the pairs and the teams are measured: when {@code --full} or {@code --teams} asks
      * @param stores    whether the run stores what it measures: not when it is of some scenarios only
      */
@@ -71,8 +71,8 @@ public final class TowerBench {
                     .filter(type -> onlyTowers.isEmpty() || onlyTowers.contains(type.name().toLowerCase(Locale.ROOT))
                             || onlyTowers.contains(type.displayName().toLowerCase(Locale.ROOT)))
                     .toList();
-            List<Scenario> scenarios = BenchScenarios.all().stream()
-                    .filter(scenario -> onlyScenarios.isEmpty() || onlyScenarios.contains(scenario.name())).toList();
+            List<Scenario> scenarios = onlyScenarios.isEmpty() ? BenchScenarios.weighted() : BenchScenarios.all().stream()
+                    .filter(scenario -> onlyScenarios.contains(scenario.name())).toList();
             Set<String> nodes = given.words("--nodes");
             Set<String> known = types.stream().flatMap(type -> BenchLane.treeOf(type).nodes().stream()).map(UpgradeNode::id)
                     .collect(Collectors.toSet());
@@ -102,12 +102,16 @@ public final class TowerBench {
         long started = System.nanoTime();
 
         List<List<String>> rows = new ArrayList<>();
+        List<List<String>> fights = new ArrayList<>();
         for (TowerFactory.Type type : options.towers()) {
             List<List<String>> measured = page.rows(type, meter.measured(type, options::asks));
             ReportPage.say(String.format(Locale.ROOT, "%n== %s (%s), %d builds", type.displayName(), type, measured.size()));
             ReportPage.say(String.join(" ", BenchPage.printed(page.header())));
             measured.forEach(row -> ReportPage.say(String.join(" ", BenchPage.printed(row))));
             rows.addAll(measured);
+            if (options.stores()) {
+                fights.addAll(CounterMeter.rows(type, node -> options.nodes().isEmpty() || options.nodes().contains(node)));
+            }
         }
         List<List<String>> pairs = List.of();
         List<List<String>> teams = List.of();
@@ -121,7 +125,8 @@ public final class TowerBench {
         } else {
             ReportPage.say(String.format(Locale.ROOT, "%nPairs and teams not measured: --teams measures them"));
         }
-        List<List<String>> described = page.scenarioRows(meter.described());
+        List<List<String>> described = page.scenarioRows(new CapacityMeter(CapacitySearch.standard(),
+                options.stores() ? BenchScenarios.all() : options.scenarios(), weights).described());
         ReportPage.say(String.format(Locale.ROOT, "%n== Scenarios"));
         described.forEach(row -> ReportPage.say(String.join(" ", row)));
         ReportPage.say(String.format(Locale.ROOT, "%nMeasured in %d s", (System.nanoTime() - started) / 1_000_000_000L));
@@ -138,6 +143,9 @@ public final class TowerBench {
         ReportPage.Table teamTable = page.teams(options.together() ? teams : ReportPage.rows(TEAM_SHEET, page.teamHeader()));
         ReportPage.Table scenarioTable = BenchPage.scenarios(described);
         ReportPage.store(SHEET, towers);
+        ReportPage.store(CounterMeter.SHEET, ReportPage.Table.of("What a node does to one enemy", CounterMeter.HEADER,
+                merged(CounterMeter.SHEET, CounterMeter.HEADER, fights, row -> options.nodes().isEmpty()
+                        ? replaced.contains(row.getFirst()) : options.nodes().contains(row.get(1)))));
         if (options.together()) {
             ReportPage.store(PAIR_SHEET, pairTable);
             ReportPage.store(TEAM_SHEET, teamTable);

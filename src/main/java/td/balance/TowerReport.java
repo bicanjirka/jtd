@@ -66,7 +66,7 @@ public final class TowerReport {
         ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.WARN);
         Options options = Options.of(args);
         TowerSheet sheet = TowerSheet.stored();
-        NodePricer pricer = new NodePricer(sheet, clustersOf(sheet));
+        NodePricer pricer = new NodePricer(sheet, clustersOf(sheet), Counters.stored());
         TowerPage report = new TowerPage(sheet, pricer, new TowerJudge(sheet, pricer), ReportPage.load(TowerBench.PAIR_SHEET),
                 TeamSheet.stored());
         List<ReportPage.Table> tables = new ArrayList<>(report.tables());
@@ -129,7 +129,7 @@ public final class TowerReport {
     }
 
     private static String kindOf(String verdict) {
-        return Stream.of("BREACH", "DOMINANT", "WARN", "UNMEASURED", ReportPage.OK, TowerJudge.NOT_JUDGED)
+        return Stream.of("BREACH", "DOMINANT", "RUNAWAY", "WARN", "COUNTER", "UNMEASURED", ReportPage.OK, TowerJudge.NOT_JUDGED)
                 .filter(verdict::startsWith).findFirst().orElse(verdict);
     }
 }

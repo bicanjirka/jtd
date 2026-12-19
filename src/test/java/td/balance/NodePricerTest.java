@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -15,7 +16,7 @@ import static td.balance.TowerSheetTest.weighing;
 class NodePricerTest {
 
     private static NodePricer pricer(List<List<String>> builds) {
-        return new NodePricer(sheet(builds), Map.of());
+        return new NodePricer(sheet(builds), Map.of(), Counters.none());
     }
 
     private static double worthOf(NodePricer pricer, int line) {
@@ -173,8 +174,8 @@ class NodePricerTest {
                 weighing(build("T", "without:weak", BenchBuilds.WITHOUT, 10, bare), "weak", "full:0:weak"),
                 weighing(build("T", "line:solo", BenchBuilds.LINE, 15, bare * 2, "solo"), "solo", BenchBuilds.BARE)));
         NodePricer clustered = new NodePricer(sheet,
-                Map.of("T", List.of(new NodePricer.Cluster("pick one", List.of("strong", "weak"), false))));
-        NodePricer apart = new NodePricer(sheet, Map.of());
+                Map.of("T", List.of(new NodePricer.Cluster("pick one", List.of("strong", "weak"), false))), Counters.none());
+        NodePricer apart = new NodePricer(sheet, Map.of(), Counters.none());
         List<TowerSheet.Held> lines = clustered.lines("T");
 
         int strong = clustered.price("T", lines.get(0)).suggested();
@@ -194,8 +195,8 @@ class NodePricerTest {
                 weighing(build("T", "line:shown", BenchBuilds.LINE, 15, bare * 2, "shown"), "shown", BenchBuilds.BARE),
                 weighing(build("T", "line:quiet", BenchBuilds.LINE, 60, bare, "quiet"), "quiet", BenchBuilds.BARE)));
         NodePricer clustered = new NodePricer(sheet,
-                Map.of("T", List.of(new NodePricer.Cluster("pick one", List.of("shown", "quiet"), false))));
-        NodePricer apart = new NodePricer(sheet, Map.of());
+                Map.of("T", List.of(new NodePricer.Cluster("pick one", List.of("shown", "quiet"), false))), Counters.none());
+        NodePricer apart = new NodePricer(sheet, Map.of(), Counters.none());
         List<TowerSheet.Held> lines = clustered.lines("T");
 
         int quiet = clustered.price("T", lines.get(1)).suggested();
@@ -236,5 +237,26 @@ class NodePricerTest {
         String verdict = pricer.price("T", pricer.lines("T").getFirst()).verdict();
 
         assertThat(verdict).startsWith("BREACH");
+    }
+
+    @Test
+    void aMixedWaveMayRaiseACountersPriceAndNeverLowersIt() {
+        double bare = 2;
+        Counters counters = Counters.of(Stream.of("dear", "cheap").flatMap(node -> Stream.of(
+                List.of("T", node, BenchEnemy.PLAIN.id(), "3600", "10", "0", "10", "0", "1"),
+                List.of("T", node, BenchEnemy.MENDING.id(), "3600", "10", "0", "13", "0", "1.3"))).toList());
+        NodePricer pricer = new NodePricer(sheet(List.of(
+                build("T", BenchBuilds.BARE, BenchBuilds.BARE, 10, bare),
+                weighing(build("T", "line:dear", BenchBuilds.LINE, 70, bare * 3, "dear"), "dear", BenchBuilds.BARE),
+                weighing(build("T", "line:cheap", BenchBuilds.LINE, 15, bare * 3, "cheap"), "cheap", BenchBuilds.BARE))),
+                Map.of(), counters);
+
+        NodePricer.NodePrice dear = pricer.price("T", pricer.lines("T").get(0));
+        NodePricer.NodePrice cheap = pricer.price("T", pricer.lines("T").get(1));
+
+        assertThat(dear.suggested()).isEqualTo(dear.now());
+        assertThat(dear.verdict()).startsWith("COUNTER");
+        assertThat(cheap.suggested()).isGreaterThan(cheap.now());
+        assertThat(cheap.verdict()).startsWith("WARN price");
     }
 }

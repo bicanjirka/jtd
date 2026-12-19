@@ -3,6 +3,7 @@ package td.balance;
 import td.GameEngine;
 import td.balance.BenchScenarios.Scenario;
 import td.economy.EconomyDelta;
+import td.enemy.EnemyMob;
 import td.enemy.RankedEnemy;
 import td.level.LevelDefinition;
 import td.path.Point;
@@ -11,11 +12,16 @@ import td.tower.TowerFactory;
 import td.tower.mortar.MortarTower;
 import td.tower.upgrade.UpgradeTree;
 import td.util.RandomSource;
+import td.util.TickRate;
 import td.wave.PathDefinition;
 import td.wave.RoundDefinition;
 import td.world.GameHost;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.IntConsumer;
+import java.util.stream.LongStream;
 
 /**
  * The tower bench's test lane in the real engine: towers standing on it with credits to spare and every gate waived, and
@@ -37,6 +43,9 @@ final class BenchLane {
      */
     static final List<Point> TEAM = List.of(SUBJECT, THIRD, SECOND, new Point(4, 2), new Point(3, 2), new Point(5, 2),
             new Point(2, 3));
+    /** The cells the second tower of each kind stands on when a team has two, in the order of {@link #TEAM}. */
+    static final List<Point> TWINS = List.of(new Point(1, 2), new Point(2, 2), new Point(6, 3), new Point(6, 2), new Point(1, 3),
+            new Point(7, 2), new Point(7, 3));
     private static final int SIDE_CELLS = 10;
     private static final int TURN = SIDE_CELLS - 2;
     private static final LevelDefinition BOARD = LevelDefinition.of("Bench lane", SIDE_CELLS, SIDE_CELLS,
@@ -44,6 +53,7 @@ final class BenchLane {
                     new Point(1, 8), new Point(SIDE_CELLS, 8)))), List.of(RoundDefinition.of("e")));
     private static final int GRANTED_CREDITS = 10_000_000;
     private static final int TICK_BUDGET = 27_000;
+    private static final int DUEL_SEEDS = 5;
 
     private BenchLane() {
     }
@@ -67,7 +77,63 @@ final class BenchLane {
 
     /** Whether {@code stands} let nothing of {@code scenario} through when each enemy has {@code health} points. */
     static boolean holds(Scenario scenario, List<Stand> stands, double health, long seed) {
-        GameEngine engine = engine(scenario.lane(health), seed);
+        GameEngine engine = defended(scenario.lane(health), stands, seed);
+        int ticks = run(engine, _ -> {
+        });
+        return ticks < TICK_BUDGET && !leaked(engine);
+    }
+
+    /** How {@code stands} do against the wave of {@code lane}, whose first enemy is the one the fight is about. */
+    static Duel duel(LevelDefinition lane, List<Stand> stands) {
+        return Duel.mean(LongStream.range(CapacitySearch.FIRST_SEED, CapacitySearch.FIRST_SEED + DUEL_SEEDS)
+                .mapToObj(seed -> duel(lane, stands, seed)).toList());
+    }
+
+    private static Duel duel(LevelDefinition lane, List<Stand> stands, long seed) {
+        GameEngine engine = defended(lane, stands, seed);
+        AtomicReference<EnemyMob> subject = new AtomicReference<>();
+        AtomicInteger born = new AtomicInteger();
+        AtomicInteger unhurt = new AtomicInteger();
+        int ticks = run(engine, tick -> {
+            EnemyMob[] there = engine.getGameWorld().enemies().getEnemies();
+            if (subject.get() == null && there.length > 0) {
+                subject.set(there[0]);
+                born.set(there[0].getHealth());
+            }
+            if (subject.get() == null || subject.get().getHealth() == born.get() && unhurt.get() == tick - 1) {
+                unhurt.set(tick);
+            }
+        });
+        boolean died = ticks < TICK_BUDGET && !leaked(engine);
+        double left = died || born.get() == 0 ? 0 : Math.clamp(subject.get().getHealth() / (double) born.get(), 0, 1);
+        return new Duel(died, Math.max(1, ticks - unhurt.get()) / (double) TickRate.TICKS_PER_SECOND, left);
+    }
+
+    /**
+     * How a defence did against one enemy of a health it has, not one searched.
+     *
+     * @param died    whether it and all it called died on the lane
+     * @param seconds from the first hurt it takes until that, or until something got through
+     * @param left    the share of its health it got through with; nothing when it died
+     */
+    record Duel(boolean died, double seconds, double left) {
+
+        /** {@code duels} on as many seeds as one: it died if it did on most of them. */
+        static Duel mean(List<Duel> duels) {
+            return new Duel(duels.stream().filter(Duel::died).count() * 2 > duels.size(),
+                    duels.stream().mapToDouble(Duel::seconds).average().orElseThrow(),
+                    duels.stream().mapToDouble(Duel::left).average().orElseThrow());
+        }
+
+        /** The share of its health it lost a second. */
+        double pace() {
+            return (1 - this.left) / this.seconds;
+        }
+    }
+
+    /** {@code lane} with {@code stands} on it from before its first tick. */
+    private static GameEngine defended(LevelDefinition lane, List<Stand> stands, long seed) {
+        GameEngine engine = engine(lane, seed);
         for (Stand stand : stands) {
             Tower tower = Turn.place(engine, stand.type(), stand.cell()).orElseThrow();
             for (String id : stand.owned()) {
@@ -78,15 +144,23 @@ final class BenchLane {
             tower.earnXp(stand.xp());
             MortarTower.drawMagazineAfresh(tower);
         }
+        return engine;
+    }
+
+    /** Runs the first wave of {@code engine} until it is over, something gets through or the time is up; the ticks it took. */
+    private static int run(GameEngine engine, IntConsumer afterEachTick) {
         engine.requestNextWave();
-        int tick = 1;
-        engine.doTick(tick);
-        while (tick < TICK_BUDGET && !engine.isWaveReady() && !engine.outcome().isOver()
-                && engine.getGameWorld().enemies().leaks() == 0) {
+        int tick = 0;
+        do {
             tick++;
             engine.doTick(tick);
-        }
-        return tick < TICK_BUDGET && engine.getGameWorld().enemies().leaks() == 0;
+            afterEachTick.accept(tick);
+        } while (tick < TICK_BUDGET && !engine.isWaveReady() && !engine.outcome().isOver() && !leaked(engine));
+        return tick;
+    }
+
+    private static boolean leaked(GameEngine engine) {
+        return engine.getGameWorld().enemies().leaks() > 0;
     }
 
     /** The class a tower of {@code type} is an instance of, which names the source its prices are written in. */

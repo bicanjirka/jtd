@@ -97,14 +97,20 @@ final class TeamSheet {
         return this.scenarios;
     }
 
-    /** The names of the teams that climb every stage, in the order stored: not the judged team less a tower. */
+    /** The names of the teams that climb every stage, in the order stored: not the judged team with a tower more or less. */
     List<String> names() {
-        return this.teams.stream().map(Team::name).filter(name -> !name.startsWith(TeamMeter.LESS)).distinct().toList();
+        return this.teams.stream().map(Team::name)
+                .filter(name -> !name.startsWith(TeamMeter.LESS) && !name.startsWith(TeamMeter.PLUS) && !name.equals(TeamMeter.TWICE)).distinct().toList();
     }
 
     /** The judged team bought whole less {@code tower}, when the bench measured it. */
     Optional<Team> less(String tower) {
         return this.teams.stream().filter(team -> team.name().equals(TeamMeter.LESS + tower)).findFirst();
+    }
+
+    /** The judged team bought whole with a second {@code tower}, when the bench measured it. */
+    Optional<Team> plus(String tower) {
+        return this.teams.stream().filter(team -> team.name().equals(TeamMeter.PLUS + tower)).findFirst();
     }
 
     /** {@code name} at every stage, the bare team first. */

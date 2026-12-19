@@ -28,7 +28,8 @@ java -cp "target/classes;target/balance-book;$(cat target/runtime-classpath.txt)
 `EnemyPowerReport` takes `--kinds golem,yeti`, `--ranks grunt,elite` and `--fit golem=1.7,yeti=1.7`;
 `WavePowerReport` takes `--levels rift,hive` or `--full`; `TowerBench` takes `--towers sniper,burst` or `--full`, with the
 first `--nodes burst.arc` (only the builds that own one of them) and `--teams` (the pairs and the teams too), and
-`--scenarios stream,group`, which prints and stores nothing; `TowerReport` reads what the bench stored, and with `--tower <it>` prints only that tower's rows
+`--scenarios stream,group`, which prints and stores nothing; `BuildBench` takes `--builds sniper=strategy:crit,beacon=full:4`
+(below, "Named builds"); `TowerReport` reads what the bench stored, and with `--tower <it>` prints only that tower's rows
 (it still stores and publishes every tower); `PlayCheck` takes `--level rift` and one of `--replay`,
 `--players best,mortar` or `--full` (every player), and `--seed 7`, `--ahead 1` and `--verbose`; it and `BossCheck` say on
 the error stream, with the time, each round or power they have played, so send that to a file to follow a long run. `BossCheck` takes
@@ -51,6 +52,7 @@ Run the narrowest one that can answer the question, and the long ones once, when
 | Looks, texts, a refactor that moves no number | nothing | nothing |
 | A price only | nothing: a price moves no power, so the stored worth still holds | `TowerBench --towers <it>`, `TowerReport` |
 | A tower or a node | `TowerBench --towers <it> --nodes <ids>`, then `TowerReport --tower <it>`: under half a minute, stored; without `--nodes` when a base stat changed: under a minute | `TowerBench --towers <it> --teams`, `TowerReport`: minutes |
+| Which of two builds, or what a node is worth to a team | `BuildBench --builds <tower>=<build>`, with `--each-node` for every node of it: half a minute a build | nothing more |
 | An enemy | `EnemyPowerReport --kinds <it>`: seconds | `EnemyPowerReport`; nothing after it unless the owner asks |
 | A wave or a level's pay | `WavePowerReport --levels <it>`: half a minute; then `PlayCheck --level <it> --replay`: seconds | `WavePowerReport --full`: two minutes; then `PlayCheck --level <it> --players best`: twenty minutes, more than an hour where the best player leaks and goes back for another way |
 | A boss | `BossBench --boss <it>`: a minute or two | nothing more |
@@ -79,7 +81,7 @@ person (`ReportPage` writes both).
 | Stage | Tool | Stores | Page |
 | --- | --- | --- | --- |
 | 1 Enemies | `EnemyPowerReport` (no `--kinds` or `--ranks`) | `enemy-power.tsv`: one row per enemy and rank, its power on every axis as a multiple of the Walker; `enemy-baseline.tsv`: what the Walker of each rank takes, which turns those multiples into damage a second; `bench-enemies.tsv`: how tough the enemies only the bench fights are | `enemies.html` |
-| 2 Towers, measured | `TowerBench` (reads `bench-enemies.tsv`; with `--towers` it replaces only those towers' rows and keeps the stored pairs and teams, unless `--teams`) | `towers.tsv`: one row per build of each tower, what it holds of each scenario in Walkers; `tower-pairs.tsv`: every two towers side by side; `tower-teams.tsv`: one of every tower together, bought whole to each tier; `tower-scenarios.tsv`: the scenarios and what a point of health is worth in each | `tower-bench.html` |
+| 2 Towers, measured | `TowerBench` (reads `bench-enemies.tsv`; with `--towers` it replaces only those towers' rows and keeps the stored pairs and teams, unless `--teams`) | `towers.tsv`: one row per build of each tower, what it holds of each scenario in Walkers; `node-fights.tsv`: each node against one enemy of a fixed health, with and without it; `tower-pairs.tsv`: every two towers side by side; `tower-teams.tsv`: one of every tower together, bought whole to each tier, and that team less one tower, with a second one, and with two of each; `tower-scenarios.tsv`: the scenarios and what a point of health is worth in each | `tower-bench.html` |
 | 3 Towers, judged | `TowerReport` (reads the bench's three sheets; rerun it after every bench run) | `tower-prices.tsv`: one row per tower and node, its price, worth, fair and suggested price and verdict; `tower-stages.tsv`: each tower bought whole to each tier, its cost, power, worth and value; `tower-rounds.tsv`: each tower against the median before each round of Iron Crossing (reads `wave-power.tsv` when it exists) | `towers.html` |
 | 4 Waves | `WavePowerReport --full` (reads `tower-teams.tsv`) | `wave-power.tsv`: one row per level and round, its strength, pay, bank, need, room, the experience a tower has by then, what it asks for and its verdict | `waves.html` |
 | 5 Play | `PlayCheck --full` (reads `wave-power.tsv` only to show each round's room beside the play) | `play.tsv`: one row per player, its leaks, spending and verdict; `play-rounds.tsv`: every round of every player; `play-script-<level>.tsv`: every purchase, in the words a play script replays, and the play's seed, stored whenever the best effort plays | `play.html` |
@@ -312,8 +314,22 @@ health, since health is what the bench searches. The `costs` column of the bench
 them the partners hold than of plain Walkers; a property that costs the partners next to nothing would show no tower's
 answer to it, so give such an enemy other partners or more of the property.
 
-**mending, shielding, jamming and tenacious set no price** (a weight of nothing in `TowerSheet`'s mix): how often
-such enemies come is each level's affair. They show what a counter does, in a tower's row and its profile.
+**regen, mending, shielding, jamming and tenacious set no price** (a weight of nothing in `TowerSheet`'s mix): how often
+such enemies come is each level's affair. Builds don't fight them in a stored run; nodes do, in the counter fights below,
+and any build does when `--scenarios` names them.
+
+**Counter fights.** The bench fights one enemy of each of those kinds, and a plain one, with the first whole build of the
+Sniper, the Burst, the Mortar and the Scorcher and of the tower measured, once with the node and once without (beside an
+Aerie and an Obelisk an enemy is stopped nearly all its way and never casts, so nothing would show): at a Champion's health and at a boss's, not searched, because
+what a counter does can grow with the enemy's health without bound. `node-fights.tsv` has the seconds from the first hit to
+the kill, or the share of health it got through with, and how many times faster it lost health with the node. `TowerReport`
+reads from that:
+
+- `COUNTER`: the node speeds that kill by a tenth or more and a plain one by less, and the mix would lower its price or
+  shows nothing of it. It keeps its price unless its cluster gives it one: the owner sets it. The mix may raise a
+  counter's price; many a plain damage node is one, since any damage counts for more against an enemy that heals.
+- `RUNAWAY counter`: it more than halves that kill, beyond what it does to a plain enemy, or turns a boss that got
+  through into one that dies.
 
 Every scenario is fought twice: alone, and beside two fixed partners, a bare Sniper and a bare Burst, or five bare
 Snipers for tank, or those the table names (the column ending in `+`, counting what all of them hold; `tower-scenarios.tsv` has what the partners hold by themselves). The
@@ -353,6 +369,18 @@ first. The judged team is also measured bought whole less each of its towers in 
 the stack stands on one tower. A strategy team is a few towers and the nodes that make them that team: each member is bought in a way that
 owns those of its own tree, and its other choices are searched the same way.
 
+**Named builds.** `BuildBench` measures what the bench does not read off the trees: any build, alone and in a team, against
+the scenarios teams fight and against a real boss at its own health.
+
+- `--builds` names them, comma between: `sniper=full:4` by a label of `towers.tsv`, or `sniper=sniper.rifling+sniper.deadeye`
+  by nodes, with the nodes those need.
+- `--team` names the towers round it in the same words, two of a kind at most; without it they are the judged team the bench
+  stored at the build's own tier.
+- `--each-node` measures the build again less each of its nodes, alone and in the team: what a node is worth to a team.
+- `--scenarios hidden,mending` and `--bosses ghost,yeti` choose other fights (a Knight without it).
+
+It stores `named-builds.tsv`, each run anew, and the report does not read it.
+
 ## What a tower is worth
 
 `TowerReport` turns the bench's sheets into prices and verdicts. It measures nothing itself, so it runs in seconds
@@ -386,7 +414,7 @@ A tower's node worths add up to its tree, and a node others need is not credited
 - A price within a quarter of the suggestion, or two credits of it, is right.
 - A node that moves no build's power by a fortieth is **unmeasured**: a utility the bench's scenarios do not show
   (a reveal with nothing hidden left to find, a counter to an ability no scenario enemy has). It is listed and
-  keeps the price it has, unless its cluster gives it one. A node that adds to one build and takes from another is
+  keeps the price it has, unless its cluster gives it one; so does a `COUNTER` (above). A node that adds to one build and takes from another is
   unmeasured too, says so, and is priced at five.
 - A node every build holds less with is a **breach**, as is one the whole tree holds a tenth more without.
 
@@ -413,7 +441,7 @@ for.
 | Synergies | the bench's pairs, by the geometric mean over the paired scenarios | `WARN strong pair` from 2, `WARN clash` to 0.7 |
 | Climbs | each tier of a tower by its best build: what a credit buys there over what it buys bought whole to the tier below | `WARN cheap tier`: over 1.25 |
 | Teams | the bench's teams at each tier: what the team holds over its towers apart, and what a credit holds in it (the Walkers of a mixed wave the team holds over its cost) against the bare team and the tier below | `WARN runaway`: a credit holds over twice what it holds a tier below. The team with support towers is not judged |
-| Team shares | the team of every judged tower, bought whole, less each tower in turn: what it still holds | `WARN keystone`: the team holds under half without the tower |
+| Team shares | the team of every judged tower, bought whole, less each tower in turn: what it still holds, and what it holds with a second one of that tower | `WARN keystone`: the team holds under half without the tower |
 | Team strategies | the team of every judged tower and each named team, bought whole, by what a credit holds, against each other | `DOMINANT go-to`: a credit holds the most in it against 60% of a mixed wave. `WARN weak`: under 0.8 of the best other team |
 | Rounds | each tower's best defence before each round of the reference level against the median of the round (below) | `DOMINANT` over 1.25, `WARN weak` under 0.8, naming the rounds |
 

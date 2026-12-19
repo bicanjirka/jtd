@@ -14,7 +14,8 @@ import java.util.stream.Stream;
 /**
  * What each node of a tower's tree is worth, as the bench measured it, and the price that follows. A node's worth is
  * its share of what its tree adds to the bare tower, and its price is that worth, rounded, at the same rate in every
- * tier: a later node costs more only by doing more. A node that moves nothing measured keeps its price.
+ * tier: a later node costs more only by doing more. A node that moves nothing measured keeps its price, and so does one
+ * that only answers what some enemies do ({@link Counters}).
  */
 final class NodePricer {
 
@@ -35,9 +36,11 @@ final class NodePricer {
 
     private final TowerSheet sheet;
     private final Map<String, List<Cluster>> clusters;
+    private final Counters counters;
 
-    NodePricer(TowerSheet sheet, Map<String, List<Cluster>> clusters) {
+    NodePricer(TowerSheet sheet, Map<String, List<Cluster>> clusters, Counters counters) {
         this.sheet = sheet;
+        this.counters = counters;
         this.clusters = Map.copyOf(clusters);
     }
 
@@ -140,13 +143,21 @@ final class NodePricer {
         } else if (worth.share() >= KEYSTONE && !verdict.startsWith("BREACH")) {
             verdict = String.format(Locale.ROOT, "DOMINANT node: %.0f%% of the whole tree's power; %s", worth.share() * 100, verdict);
         }
-        return new NodePrice(now, own.fair(), suggested, verdict);
+        String rest = verdict;
+        return new NodePrice(now, own.fair(), suggested, this.counters.runaway(tower, line.node())
+                .map(runs -> runs + "; " + rest).orElse(verdict));
     }
 
-    /** The price the node {@code line} weighs comes to by itself. */
+    /**
+     * The price the node {@code line} weighs comes to by itself. What a mixed wave shows may raise a counter's price and
+     * never lowers it, since that leaves out what the node is for.
+     */
     private Price ownPrice(String tower, Held line) {
         NodeWorth worth = this.worth(tower, line);
-        return priced(worth.reading(), worth.worth(), line.cost() - this.versus(line).cost());
+        int now = line.cost() - this.versus(line).cost();
+        Price measured = priced(worth.reading(), worth.worth(), now);
+        return this.counters.answer(tower, line.node()).filter(_ -> measured.suggested() < now || measured.fair() == 0)
+                .map(answer -> new Price(0, now, answer)).orElse(measured);
     }
 
     /**

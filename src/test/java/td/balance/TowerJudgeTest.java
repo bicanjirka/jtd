@@ -23,7 +23,7 @@ class TowerJudgeTest {
 
     private static TowerJudge judge(List<List<String>> builds) {
         TowerSheet sheet = sheet(builds);
-        return new TowerJudge(sheet, new NodePricer(sheet, Map.of()));
+        return new TowerJudge(sheet, new NodePricer(sheet, Map.of(), Counters.none()));
     }
 
     @Test

@@ -3,6 +3,7 @@ package td.balance;
 import td.balance.BenchBuilds.Build;
 import td.balance.BenchLane.Stand;
 import td.balance.BenchScenarios.Scenario;
+import td.balance.BenchTeam.Member;
 import td.path.Point;
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeNode;
@@ -54,10 +55,6 @@ final class CapacityMeter {
     record BuildCapacity(Build build, Optional<UpgradeNode> node, List<Double> walkers) {
     }
 
-    /** One tower of a pair, as it was bought. */
-    record Side(TowerFactory.Type type, Build build) {
-    }
-
     /**
      * What two towers on neighbouring cells hold of a scenario.
      *
@@ -69,7 +66,7 @@ final class CapacityMeter {
     }
 
     /** Two towers side by side: what they hold of each scenario pairs fight, in their order. */
-    record PairCapacity(Side first, Side second, List<PairHold> holds) {
+    record PairCapacity(Member first, Member second, List<PairHold> holds) {
     }
 
     /**
@@ -164,8 +161,8 @@ final class CapacityMeter {
         IntStream.range(0, aloneKeys.size()).forEach(i -> alone.put(aloneKeys.get(i), aloneHealth.get(i)));
 
         List<Job> jobs = new ArrayList<>();
-        List<Side> firsts = new ArrayList<>();
-        List<Side> seconds = new ArrayList<>();
+        List<Member> firsts = new ArrayList<>();
+        List<Member> seconds = new ArrayList<>();
         List<double[]> apart = new ArrayList<>();
         for (int a = 0; a < all.size(); a++) {
             for (int b = a; b < all.size(); b++) {
@@ -192,8 +189,8 @@ final class CapacityMeter {
                                     right.on(second, BenchLane.SECOND)), Math.max(FIRST_GUESS, sums[s])));
                         }
                         apart.add(sums);
-                        firsts.add(new Side(first, left));
-                        seconds.add(new Side(second, right));
+                        firsts.add(new Member(first, left));
+                        seconds.add(new Member(second, right));
                     }
                 }
             }
