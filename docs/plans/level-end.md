@@ -187,24 +187,31 @@ Consequences: "pauses on the deciding tick" is exact.
 
 **D6. Statistics live with what they describe, and in the save.**
 Decision: `TowerAccount` gains `TowerBests` (biggest hit; biggest blast and how many it caught). `TowerRoster` keeps
-`SoldTowers`: per type, how many were sold, their damage, kills and bests, added in `sell`. `BossLog` in `td.enemy`,
-handed out by `GameWorld`, keeps one `BossRow` per Boss fight. `GameSave` carries all of it; `GameSaveText.FORMAT`
+its towers as one snapshot, `BuiltTowers`: those standing, those sold, and what those sold before the save it was
+restored from did. A sold tower is kept and its account read when the totals (`TowerTotals`, per type: how many, damage,
+kills and bests) are asked for. The EDT sells while the loop may be landing that tower's hit, so a total added up in
+`sell` could miss it; read late it cannot, and a tower is in one of the two lists, so it counts once. `BossLog` in `td.enemy`,
+handed out by `EnemyRoster` (`GameWorld` knows as many types as it may), keeps one `BossRow` per Boss fight. `GameSave` carries all of it; `GameSaveText.FORMAT`
 becomes 23, because a format 22 save restored and played to its end would show a part of the level as the whole.
 Rejected: one "level statistics" object written from everywhere (a second home for a tower's totals, which the tower
-panel would then have to match by care, not by construction).
+panel would then have to match by care, not by construction); totals frozen in `sell` behind a lock the hit path
+would have to take.
 Consequences: the sheet's tower figures are sums of the `TowerAccount`s the tower panel shows.
 
 **D7. True damage is counted beside the mix.**
-Decision: `DamageTally` holds a second `DamageMix` of true damage by type, published with the first as one snapshot.
+Decision: `DamageTally` holds one `DamageCount`: the damage by type and the true part of each, one snapshot and one
+allocation a hit, as before.
 `HitLanding` tells `record` whether the landed damage was true. The sheet takes true damage out of its type, so the
 three shares sum to the whole. The adaptive traits read the first mix, unchanged.
 Rejected: a third `DamageType` (true damage keeps its type by design, see `Damage`); taking true damage out of the
 mix the enemies read (a balance change).
 
 **D8. A blast is one event where it is one loop.**
-Decision: `TowerHits.asOneBlast(Runnable blast)`: the hits landed inside it are summed and counted, and recorded as
-one area hit when it returns. A nested call keeps its own sum. The two places that arm hits as `HitKind.BLAST`
-(`MortarImpact.burst`, `BurstBlasts`) use it. So the sheet ships with the biggest area hit.
+Decision: the two loops that land hits as `HitKind.BLAST` (`MortarImpact.burst`, `BurstBlasts.land`) add up what their
+own hits were credited and how many enemies those hurt, and tell `TowerHits.noteBlast(credited, caught)` once they are
+through. So the sheet ships with the biggest area hit.
+Rejected: `TowerHits.asOneBlast(Runnable)`, a counter open while the blast runs. It would count the procs and discharges a
+hit sets off as part of the blast, needs a stack for a blast inside a blast, and stays open when one throws.
 
 **D9. Keys once the level is over.**
 Decision: `KeyContext.Level` becomes `NONE, PLAYING, ENDING, WON, LOST` (`ENDING`: won, results not yet told).
@@ -383,43 +390,48 @@ Each phase ends in one commit with `mvn verify` green and the game playable.
 
 - **Scope:** the counters of D6, D7 and D8, their place in `GameSave` and the text format. Nothing reads them yet.
 - **Files:** `td/tower/TowerAccount.java`, `TowerAccounting.java`, `TowerTally.java`, `TowerHits.java`,
-  `TowerRoster.java`, new `td/tower/TowerBests.java` and `SoldTowers.java`, `td/tower/mortar/MortarImpact.java`,
-  `td/tower/burst/BurstBlasts.java`, `td/damage/DamageTally.java`, `td/enemy/HitLanding.java`, new
-  `td/enemy/BossLog.java`, `td/enemy/MobFight.java` and the mob code that ends a fight, `td/world/GameWorld.java`,
+  `TowerRoster.java`, new `td/tower/TowerBests.java`, `TowerTotals.java` and `BuiltTowers.java`, `td/tower/mortar/MortarImpact.java`,
+  `td/tower/burst/BurstBlasts.java`, `td/damage/DamageTally.java`, new `td/damage/DamageCount.java`, `td/enemy/HitLanding.java`, new
+  `td/enemy/BossLog.java`, `td/enemy/EnemyRoster.java`, `td/enemy/MobFight.java` and `MobTick.java`,
   new `td/result/BossRow.java`, `checkstyle-imports.xml` (the `result` block), `td/save/GameSave.java`,
   `GameSaveText.java`, `td/GameRestorer.java`, `GameEngine.unloadCurrentLevel`, `docs/DESIGN.md` §2.
 - **Types:**
   - `record TowerBests(long hit, long blast, int blastCaught)` with `none()`, in damage units. `TowerAccount` and
     `TowerTally` carry one (`TowerTally.withBests`).
   - `TowerHits.land`: a landed `Delivery.HIT` raises the account's biggest hit by `result.credited()`; periodic
-    damage never does. `public void asOneBlast(Runnable blast)` as in D8.
-  - `record SoldTowers(Map<TowerFactory.Type, Sold> byType)`, an `EnumMap` copy, with `none()` and
-    `plus(Type, TowerTally)`; `Sold(int count, long damage, int kills, TowerBests bests)`. `TowerRoster.sold()`,
-    `restoreSold(SoldTowers)`; `clear()` empties it. It is replaced whole behind one `volatile`: the EDT sells, the
-    game loop reads.
+    damage never does. `public void noteBlast(long credited, int caught)` as in D8.
+  - `record TowerTotals(Map<TowerFactory.Type, Total> byType)`, an `EnumMap` copy, with `none()`, `of(Type)` and
+    `plus(Type, TowerTally)`; `Total(int count, long damage, int kills, TowerBests bests)`.
+  - `record BuiltTowers(List<Tower> standing, List<Tower> gone, TowerTotals before)` with `TowerTotals sold()` and
+    `TowerTotals all()`. `TowerRoster.built()`, `restoreSold(TowerTotals)`; `clear()` empties it. It is replaced whole
+    behind one `volatile`: the EDT sells, the game loop reads.
   - `record BossRow(String enemy, End end, int ticks, int score)` in `td.result`, `End { KILLED, GOT_THROUGH,
-    STANDING }`. `BossLog`: `void note(BossRow row)`, `List<BossRow> rows()`, `restore(List<BossRow>)`, `clear()`.
+    STANDING }`. `enemy` is the id the fight began with. `BossLog`: `void note(BossRow row)`,
+    `List<BossRow> rows()`, `restore(List<BossRow>)`, `clear()`. `EnemyRoster.bossLog()`, and
+    `bossRows(int gameTime)`: the log's rows, then a `STANDING` row for each Boss fight alive on the board.
   - A Boss fight tells the log once (`MobFight` remembers that it has): when the first of its bodies leaks, or when
     the kill that ends it is settled. `ticks` runs from the first body going live to that moment, in game ticks, time
     away from the board included. A hit has no game time, so the kill's row is written where the death is stamped
     with its tick; `GameEngine.settleDeaths(time)` runs before `settleWave`, so the deciding kill's row is in the log
     before the result is built. `score` is what the kill scored (`EnemyWalk.score()`).
-  - `DamageTally.record(Damage landed, boolean pure)` and `DamageMix pure()`, one snapshot with `mix()`.
-  - `GameSave`: `withSold`, `withBosses`, `withPureDamage`. Text, each line optional:
-    `sold <TYPE> <count> <damage> <kills>` with the suffixes below, `boss <enemy> <ticks> <killed|through> <score>`,
+  - A Boss another Boss calls with a score of its own is a fight of its own, with its own row.
+  - `DamageTally.record(Damage landed, boolean pure)` and `DamageCount count()`, with `mix()` and `pure()`.
+  - `GameSave`: `withSold`, `withBosses`; its damage is a `DamageCount`. Text, each line optional:
+    `sold <TYPE> <count> <damage> <kills>` with the suffixes below, `boss <enemy> <ticks> <KILLED|GOT_THROUGH> <score>`,
     `truedamage <physical> <magic>`; a `tower` or `sold` line takes the optional words `best=<n>` and
     `blast=<amount>x<caught>`, as `xp+=` is taken today. `FORMAT = 23`.
 - **Tests:**
-  - The towers' hit tests: the biggest hit is the largest single landed hit and no periodic tick; hits landed
-    inside one blast count as one area hit with its catch, and a blast inside a blast keeps its own.
-  - `TowerRosterTest`: a sold tower's damage, kills and bests are kept under its type.
-  - `DamageTallyTest`: true damage is in its type's total and in the true count.
+  - The towers' hit tests: the biggest hit is the largest single landed hit and no periodic tick; the hits of
+    one blast count as one area hit with its catch, without what they set off; an aftershock is a blast of its own.
+  - `TowerRosterTest`: a sold tower's damage, kills and bests are kept under its type, a hit landing as it is sold
+    included.
+  - `TrueDamageTest`: true damage is in its type's total and in the true count.
   - A `BossLogTest` on mobs built in the test: a Boss killed is one row with its time and score, written as its
     last body dies; one that leaks is one "got through" row though a later body is killed; an ordinary enemy leaves
     none.
   - `GameSaveTextTest`: a save with sold towers, boss rows, bests and true damage reads back equal.
-  - `GameEngineTest`: a wave in which a tower is sold and a Boss dies, then `restartWave()`: the sold totals and the
-    boss rows are those of the checkpoint.
+  - `GameEngineTest`: a wave in which a tower is sold and a Boss dies, then `restartWave()`: the whole save is that of
+    the checkpoint; a loaded level counts none.
 - **Verification:** the tests; `td.PerformanceHarness` against the base commit (`land` again, and `HitLanding`).
 
 ### Phase 4: the result

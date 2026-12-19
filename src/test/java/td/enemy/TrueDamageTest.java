@@ -4,6 +4,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import td.damage.AttackProfile;
 import td.damage.Damage;
+import td.damage.DamageMix;
 import td.damage.DamageType;
 import td.damage.DamageUnits;
 import td.effect.DamageSink;
@@ -11,12 +12,17 @@ import td.effect.Effect;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.EnemyStat;
+import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class TrueDamageTest {
 
     private static final int POINTS = 120;
+
+    private static DamageMix only(DamageType type, long units) {
+        return type == DamageType.PHYSICAL ? new DamageMix(units, 0L) : new DamageMix(0L, units);
+    }
 
     private static DefinedEnemyMob hardened() {
         return EnemyFixtures.liveMob(WorldFixtures.newWorldOnStraightPath(),
@@ -40,6 +46,19 @@ class TrueDamageTest {
         assertThat(before - afterHit).isEqualTo(DamageUnits.ofPoints(POINTS));
         assertThat(hit.critical()).isFalse();
         assertThat(afterHit - mob.getHealth()).isEqualTo(DamageUnits.ofPoints(POINTS));
+    }
+
+    @ParameterizedTest
+    @EnumSource(DamageType.class)
+    void theLevelCountsATrueHitUnderItsTypeAndOnlyThatHitAsTrue(DamageType type) {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob mob = EnemyFixtures.plainMob(world, 100_000, 1);
+
+        mob.takeHit(new Damage(300, type), AttackProfile.none());
+        mob.takeHit(Damage.trueDamage(type, 500), AttackProfile.none());
+
+        assertThat(world.damageTally().count().mix()).isEqualTo(only(type, 800L));
+        assertThat(world.damageTally().count().pure()).isEqualTo(only(type, 500L));
     }
 
     @ParameterizedTest

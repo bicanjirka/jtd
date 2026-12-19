@@ -40,6 +40,7 @@ record MobTick(DefinedEnemyMob mob, GameWorld world) {
         this.mob.life().followEnd(now, this.world.phaseTurn());
         if (now) {
             if (this.mob.wasKilled()) {
+                this.mob.life().fight().fell(this.mob, gameTime, this.world.enemies().bossLog());
                 double x = this.mob.getX();
                 double y = this.mob.getY();
                 this.mob.effects().live().effects().forEach(effect -> FuelHeir.passOn(effect, x, y));
@@ -53,6 +54,7 @@ record MobTick(DefinedEnemyMob mob, GameWorld world) {
     }
 
     private void runLive(int gameTime) {
+        this.mob.life().fight().fightsOn(gameTime);
         // Read before its effects tick: one in its last tick must still slow this tick's movement.
         float speed = this.mob.stats().speed();
         this.tickEffects(speed, gameTime);
@@ -67,6 +69,7 @@ record MobTick(DefinedEnemyMob mob, GameWorld world) {
         if (step == PathMotion.Step.ENDED) {
             this.mob.life().fight().reached(this.mob.pathShare());
             this.mob.life().leaked(this.mob);
+            this.mob.life().fight().gotThrough(gameTime, this.world.enemies().bossLog());
             return;
         }
         if (step == PathMotion.Step.LANDED) {

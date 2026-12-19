@@ -3,10 +3,17 @@ package td.save;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import td.damage.DamageCount;
 import td.path.Breach;
 import td.path.Vec2;
+import td.result.BossRow;
+import td.tower.TowerBests;
+import td.tower.TowerFactory;
+import td.tower.TowerTotals;
 import td.tower.ability.AbilityUnits;
 import td.tower.mortar.ShellKind;
+
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -69,10 +76,15 @@ class GameSaveTextTest {
                 bonus 0 40
                 bonus 2 55
                 damage 1250000 480000
-                tower OBELISK 4 7 400 123456 40 paid=97 xp+=0.25 charge=3.0625,0.003125 base.attune +base.awaken
+                truedamage 0 36000
+                tower OBELISK 4 7 400 123456 40 paid=97 xp+=0.25 charge=3.0625,0.003125 best=5400 blast=14000x6 base.attune +base.awaken
                 tower OBELISK 9 7 0 0 0 paid=112 unused=tower base.attune
                 magazine 2 2 fired=TAR NORMAL HEAVY NUKE NAPALM TAR CRYO FLARE NORMAL NORMAL HEAVY
                 breach 1 2 breaker 6.5 0.1 -1.5707963267948966
+                sold SNIPER 2 61000 12 best=3000
+                sold MORTAR 1 90 0 best=30 blast=90x3
+                boss first 1320 KILLED 412
+                boss second 77 GOT_THROUGH 0
                 """;
 
         GameSave save = GameSaveText.read(text).save().orElseThrow();
@@ -80,7 +92,13 @@ class GameSaveTextTest {
         assertThat(save.seed()).isEqualTo(-4116902350129335519L);
         assertThat(save.history().leaked()).containsExactlyInAnyOrder(3, 7);
         assertThat(save.history().bonusesPaid()).containsEntry(0, 40).containsEntry(2, 55);
-        assertThat(save.damage().magic()).isEqualTo(480000L);
+        assertThat(save.damage()).isEqualTo(new DamageCount(1250000L, 480000L, 0L, 36000L));
+        assertThat(save.towers().getFirst().tally().bests()).isEqualTo(new TowerBests(5400L, 14000L, 6));
+        assertThat(save.sold().byType()).isEqualTo(Map.of(
+                TowerFactory.Type.SNIPER, new TowerTotals.Total(2, 61000L, 12, new TowerBests(3000L, 0L, 0)),
+                TowerFactory.Type.MORTAR, new TowerTotals.Total(1, 90L, 0, new TowerBests(30L, 90L, 3))));
+        assertThat(save.bosses()).containsExactly(new BossRow("first", BossRow.End.KILLED, 1320, 412),
+                new BossRow("second", BossRow.End.GOT_THROUGH, 77, 0));
         assertThat(save.towers().getFirst().paid()).hasValue(97);
         assertThat(save.towers().getFirst().tally().xpCarried()).isEqualTo(0.25f);
         assertThat(save.towers().getFirst().tally().charges())
@@ -154,6 +172,9 @@ class GameSaveTextTest {
         "tower SNIPER 6 eleven 400 123456 40",
         "tower SNIPER 6 11 400 123456 40 paid=lots",
         "tower SNIPER 6 11 400 123456 40 xp+=half",
+        "sold SNIPER two 100 1",
+        "boss first soon KILLED 412",
+        "tower SNIPER 6 11 400 123456 40 blast=90xmany",
         "magazine 2 b NORMAL"
     })
     void aNumberThatIsNotOneIsAProblemNotASave(String line) {
@@ -206,6 +227,8 @@ class GameSaveTextTest {
         "leaked 1\nleaked 2",
         "damage 1 2\ndamage 3 4",
         "bonus 2 45\nbonus 2 60",
+        "truedamage 1 2\ntruedamage 3 4",
+        "sold SNIPER 1 2 3\nsold sniper 4 5 6",
         "magazine 2 2 NORMAL\nmagazine 2 2 HEAVY",
         "breach 0 1 breaker 1 1 0\nbreach 0 1 other 2 2 0"
     })
@@ -243,6 +266,12 @@ class GameSaveTextTest {
         "tower SNIPER 6 11 400 123456 40 charge=-1",
         "tower SNIPER 6 11 400 123456 40 charge=NaN",
         "tower SNIPER 6 11 400 123456 40 charge=1,",
+        "tower SNIPER 6 11 400 123456 40 best=1 best=2",
+        "tower SNIPER 6 11 400 123456 40 blast=90",
+        "sold SNIPER 1 2 3 blast=90x1 blast=90x2",
+        "sold SNIPER 1 2 3 paid=4",
+        "sold CATAPULT 1 2 3",
+        "boss first 1320 FLED 412",
         "magazine 2 2 fired=TAR fired=HEAVY NORMAL",
         "breach 0 1 breaker NaN 1 0",
         "breach 0 -1 breaker 1 1 0"

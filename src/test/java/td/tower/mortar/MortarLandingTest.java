@@ -16,6 +16,7 @@ import td.projectile.ShellLook;
 import td.stat.TowerFreeze;
 import td.tower.ComposedTower;
 import td.tower.TowerModifiers;
+import td.tower.TowerTally;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
@@ -221,6 +222,26 @@ class MortarLandingTest {
                 .isEqualTo(Math.round(target.hits().getFirst().amount() * AftershockMechanic.SHARE));
         assertThat(target.effectStacks(EffectKind.CRACKED)).isEqualTo(cracked);
         assertThat(this.world.zones().zones()).isEqualTo(ground);
+    }
+
+    @Test
+    void everyHitOfOneShellIsOneBlastAndItsAftershockIsAnother() {
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NORMAL), AFTERSHOCK);
+        FakeEnemyMob target = this.enemyBeside(tower);
+        FakeEnemyMob beside = FakeEnemyMob.at(target.getX() + 1, target.getY());
+        this.world.enemies().setEnemies(new EnemyMob[]{target, beside});
+        while (target.hits().isEmpty() && this.tick < 200) {
+            this.play(tower, 1);
+        }
+        long byTheShell = tower.getDamageDealt();
+
+        this.play(tower, AftershockMechanic.DELAY_TICKS);
+
+        TowerTally tally = tower.record().tally();
+        assertThat(target.hits()).hasSize(2);
+        assertThat(tally.damageDealt()).isGreaterThan(byTheShell);
+        assertThat(tally.bests().blast()).isEqualTo(byTheShell);
+        assertThat(tally.bests().blastCaught()).isEqualTo(2);
     }
 
     @Test

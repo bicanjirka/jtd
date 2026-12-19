@@ -10,6 +10,7 @@ import td.save.GameSave;
 import td.save.MagazineLoad;
 import td.save.RoundHistory;
 import td.save.TowerSave;
+import td.tower.BuiltTowers;
 import td.tower.Tower;
 import td.tower.TowerRecord;
 import td.tower.mortar.Magazine;
@@ -45,7 +46,8 @@ final class GameRestorer {
     /** The board's game as {@code round} and {@code seed} stand, on level {@code levelName}. */
     GameSave save(String levelName, RoundState round, long seed) {
         BoardGeometry board = this.gameWorld.getBoard();
-        List<Tower> built = this.gameWorld.towers().all();
+        BuiltTowers everBuilt = this.gameWorld.towers().built();
+        List<Tower> built = everBuilt.standing();
         List<TowerSave> towers = built.stream()
                 .map(tower -> saveOf(board, tower))
                 .toList();
@@ -56,7 +58,9 @@ final class GameRestorer {
         return GameSave.of(levelName, round.wave() + 1, this.gameWorld.economy().state(), towers)
                 .withSeed(seed)
                 .withHistory(new RoundHistory(round.leaked(), round.bonusesPaid()))
-                .withDamage(this.gameWorld.damageTally().mix())
+                .withDamage(this.gameWorld.damageTally().count())
+                .withSold(everBuilt.sold())
+                .withBosses(this.gameWorld.enemies().bossLog().rows())
                 .withMagazines(magazines)
                 .withBreaches(breachesOf(this.gameWorld.level()));
     }
@@ -79,14 +83,16 @@ final class GameRestorer {
     }
 
     /**
-     * Puts {@code save}'s walls, towers, economy and damage tally on a board emptied for it. The towers are rebuilt in the
-     * order they were built, own their upgrades whatever the gates, and record what the save says they were bought
-     * for.
+     * Puts {@code save}'s walls, towers, economy and what was counted so far on a board emptied for it. The towers are
+     * rebuilt in the order they were built, own their upgrades whatever the gates, and record what the save says they were
+     * bought for.
      *
      * @return what could not be rebuilt, in the save's order; empty once all of it is back
      */
     List<RestoreProblem> restore(GameSave save) {
         this.gameWorld.damageTally().restore(save.damage());
+        this.gameWorld.towers().restoreSold(save.sold());
+        this.gameWorld.enemies().bossLog().restore(save.bosses());
         PlaytestRules rules = this.gameWorld.playtestRules();
         boolean gatesIgnored = rules.upgradeGatesIgnored();
         rules.setUpgradeGatesIgnored(true);

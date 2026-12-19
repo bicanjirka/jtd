@@ -2,6 +2,7 @@ package td.balance;
 
 import td.GameEngine;
 import td.cell.CellGrid;
+import td.damage.DamageCount;
 import td.damage.DamageMix;
 import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
@@ -171,7 +172,7 @@ final class PowerBench {
     static Outcome run(LevelDefinition level, ProbeRig.Loadout loadout, DamageMix before, long seed) {
         GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(seed));
         engine.loadLevel(level);
-        engine.getGameWorld().damageTally().restore(before);
+        engine.getGameWorld().damageTally().restore(DamageCount.of(before, DamageMix.none()));
         engine.getGameWorld().playtestHooks().add(new ProbeRig(engine.getGameWorld(), loadout, emplacements(engine)));
         engine.requestNextWave();
         int tick = 1;

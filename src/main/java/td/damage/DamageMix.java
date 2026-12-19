@@ -12,13 +12,6 @@ public record DamageMix(long physical, long magic) {
         return NONE;
     }
 
-    public static DamageMix of(Damage damage) {
-        return switch (damage.type()) {
-            case PHYSICAL -> new DamageMix(damage.amount(), 0);
-            case MAGIC -> new DamageMix(0, damage.amount());
-        };
-    }
-
     public DamageMix plus(DamageMix other) {
         return new DamageMix(this.physical + other.physical, this.magic + other.magic);
     }

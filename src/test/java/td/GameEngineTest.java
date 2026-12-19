@@ -76,6 +76,7 @@ import td.tower.TowerStatRow;
 import td.tower.TowerStatus;
 import td.tower.TowerTally;
 import td.tower.TowerTerm;
+import td.tower.TowerTotals;
 import td.tower.beacon.BeaconTower;
 import td.tower.beacon.LanternMechanic;
 import td.tower.burst.BurstTower;
@@ -1256,6 +1257,49 @@ class GameEngineTest {
         assertThat(engine.getTowers()).doesNotContain(bought);
         assertThat(again).containsExactlyElementsOf(first);
         assertThat(engine.checkpoint()).isPresent();
+    }
+
+    @Test
+    void aRestartedWaveCountsTowersSoldAndBossesMetAsItWasSentAndALoadedLevelCountsNone() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        LevelDefinition level = LevelFixtures.levelWith(List.of(RoundDefinition.of("warlord"), RoundDefinition.of("warlord"),
+                        RoundDefinition.of("warlord")), 100_000)
+                .withCustomRankedEnemies(List.of(RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord"), 10)));
+        engine.loadLevel(level);
+        Tower first = placeSniper(engine, 1, 1);
+        Tower second = placeSniper(engine, 2, 1);
+        sellAndKillInTheNextWave(engine, first, 1);
+        GameSave beforeSending = engine.save().orElseThrow();
+        sellAndKillInTheNextWave(engine, second, 1001);
+        GameSave played = engine.save().orElseThrow();
+
+        engine.restartWave();
+        GameSave restarted = engine.save().orElseThrow();
+        engine.loadLevel(level);
+        GameSave loaded = engine.save().orElseThrow();
+
+        assertThat(beforeSending.sold().of(TowerFactory.Type.SNIPER).count()).isEqualTo(1);
+        assertThat(beforeSending.bosses()).hasSize(1);
+        assertThat(played.sold().of(TowerFactory.Type.SNIPER).count()).isEqualTo(2);
+        assertThat(played.bosses()).hasSize(2);
+        assertThat(restarted).isEqualTo(beforeSending);
+        assertThat(loaded.sold()).isEqualTo(TowerTotals.none());
+        assertThat(loaded.bosses()).isEmpty();
+    }
+
+    /** Sends the next wave from tick {@code from}, sells {@code tower} once it has dealt damage and kills what is left. */
+    private static void sellAndKillInTheNextWave(GameEngine engine, Tower tower, int from) {
+        long dealtBefore = tower.getDamageDealt();
+        engine.nextWave();
+        int tick = from;
+        while (tick < from + 500 && tower.getDamageDealt() == dealtBefore) {
+            engine.doTick(tick++);
+        }
+        assertThat(tower.getDamageDealt()).isGreaterThan(dealtBefore);
+        engine.getGameWorld().towers().sell(tower);
+        engine.getGameWorld().enemies().getEnemies()[0].doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+        engine.doTick(tick);
+        assertThat(engine.isWaveReady()).isTrue();
     }
 
     @Test

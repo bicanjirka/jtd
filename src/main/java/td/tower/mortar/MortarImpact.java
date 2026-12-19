@@ -106,6 +106,8 @@ final class MortarImpact {
         TowerStats stats = shell.stats();
         float damage = kind.damage(stats) * share;
         float core2 = blast.core() * blast.core();
+        long credited = 0L;
+        int caught = 0;
         for (EnemyMob enemy : InRangeTargetQuery.everyone(at.x(), at.y(), blast.edge())
                 .matching(this.enemies)) {
             double dx = enemy.getX() - at.x();
@@ -114,10 +116,13 @@ final class MortarImpact {
             HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.BLAST, stats);
             int amount = Math.round(damage * (inCore ? 1f : blast.edgeShare()) * adjustment.damageFactor());
             HitResult hit = this.hits.land(enemy, Damage.of(kind.damageType(), amount), adjustment.applyTo(stats.attack()));
+            credited += hit.credited();
+            caught += hit.credited() > 0 ? 1 : 0;
             if (!hit.dodged()) {
                 then.follow(enemy, inCore, hit);
             }
         }
+        this.hits.noteBlast(credited, caught);
     }
 
     /** The ground bursts again where a shell landed: damage only, no Crack, rider, ground or call. */

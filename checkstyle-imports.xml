@@ -140,6 +140,11 @@
         </subpackage>
     </subpackage>
 
+    <!-- How a level went, as values the log, the save and the sheet share. -->
+    <subpackage name="result">
+        <disallow pkg="td"/>
+    </subpackage>
+
     <!-- Content and saves: what they are made of, never who runs them. -->
     <subpackage name="level">
         <disallow pkg="td.tower"/>

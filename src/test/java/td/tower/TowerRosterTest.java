@@ -3,8 +3,12 @@ package td.tower;
 import org.junit.jupiter.api.Test;
 import td.board.BoardGeometry;
 import td.damage.AttackOrigin;
+import td.damage.AttackProfile;
+import td.damage.Damage;
 import td.economy.EconomyLedger;
+import td.enemy.EnemyMob;
 import td.fixtures.BoardFixtures;
+import td.fixtures.EnemyFixtures;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.tower.sniper.SniperTower;
@@ -13,6 +17,7 @@ import td.world.RecordingGameHost;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -24,7 +29,7 @@ class TowerRosterTest {
     private final RecordingGameHost host = new RecordingGameHost();
     private final EconomyLedger economy = new EconomyLedger();
     private final TowerRoster roster = new TowerRoster(this.host, this.economy, () -> BoardGeometry.of(BoardFixtures.SCALE, 10, 10));
-    private final GameWorld context = WorldFixtures.newWorld(this.host);
+    private final GameWorld context = WorldFixtures.newWorldOnBoard(this.host, BoardFixtures.SCALE, 10, 10);
 
     private Tower aTower() {
         return TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 2, 3);
@@ -85,6 +90,24 @@ class TowerRosterTest {
         assertThat(this.roster.all()).containsExactly(tower);
         assertThat(this.roster.departed()).isEmpty();
         assertThat(this.economy.getCredits()).isZero();
+    }
+
+    @Test
+    void whatASoldTowerDidIsCountedOnceUnderItsTypeWithTheHitThatWasLandingAsItWasSold() {
+        ComposedTower<SniperTower> sold = TowerFixtures.sniper(this.context, 2, 3);
+        this.roster.add(sold);
+        this.roster.add(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 4, 3));
+        this.context.enemies().addWalkEndListener(_ -> this.roster.sell(sold));
+        EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 5);
+
+        sold.parts().hits().land(enemy, Damage.physical(400), AttackProfile.none());
+        sold.parts().hits().land(enemy, Damage.physical(5000), AttackProfile.none());
+
+        BuiltTowers built = this.roster.built();
+        TowerTotals.Total total = new TowerTotals.Total(1, 1000, 1, new TowerBests(600, 0, 0));
+        assertThat(built.standing()).doesNotContain(sold);
+        assertThat(built.sold().byType()).isEqualTo(Map.of(TowerFactory.Type.SNIPER, total));
+        assertThat(built.all().of(TowerFactory.Type.SNIPER)).isEqualTo(new TowerTotals.Total(2, 1000, 1, total.bests()));
     }
 
     @Test

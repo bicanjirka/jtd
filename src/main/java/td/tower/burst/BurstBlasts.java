@@ -66,6 +66,7 @@ final class BurstBlasts {
         List<EnemyMob> caught = InRangeTargetQuery.everyone(at, edge).matching(this.enemies);
         float core2 = core * core;
         long credited = 0L;
+        int hurt = 0;
         List<EnemyMob> struck = new ArrayList<>(caught.size());
         for (EnemyMob enemy : caught) {
             double dx = enemy.getX() - at.x();
@@ -79,9 +80,11 @@ final class BurstBlasts {
             }
             this.arming.report(enemy, HitKind.BLAST, enemy.isDead());
             credited += hit.credited();
+            hurt += hit.credited() > 0 ? 1 : 0;
             this.passive.tag(enemy, hit, spec);
             struck.add(enemy);
         }
+        this.hits.noteBlast(credited, hurt);
         this.passive.earnFor(credited, spec);
         this.passive.struck(struck, at, spec);
         this.blasts.add(new Blast(at, core, edge, this.clock.now()));

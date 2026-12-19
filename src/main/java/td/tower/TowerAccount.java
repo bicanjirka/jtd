@@ -6,7 +6,7 @@ import td.util.TickRate;
 import java.util.OptionalDouble;
 
 /**
- * What a tower has dealt and killed, in all and in one wave, as one value a hit replaces whole: a reader on another
+ * What a tower has dealt and killed, in all, in one wave and at once, as one value a hit replaces whole: a reader on another
  * thread never sees the kills of one hit beside the damage of another.
  * <p>
  * The wave's part spans from the tower's first damage of that wave to its last. What lands on the first tick opens the
@@ -19,13 +19,15 @@ import java.util.OptionalDouble;
  * @param waveDealt   damage credited in that wave after the span's first tick, in hundredths
  * @param firstTick   the tick of the first damage of that wave
  * @param lastTick    the tick of the last of it
+ * @param bests       the most it dealt in one hit and in one blast
  */
-record TowerAccount(long damageDealt, int kills, long wave, long waveDealt, int firstTick, int lastTick) {
+record TowerAccount(long damageDealt, int kills, long wave, long waveDealt, int firstTick, int lastTick,
+                    TowerBests bests) {
 
     /** Under this span a few hits read as a rate far above what the tower keeps up. */
     private static final int SHORTEST_SPAN_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
 
-    private static final TowerAccount NONE = new TowerAccount(0, 0, -1, 0, 0, 0);
+    private static final TowerAccount NONE = new TowerAccount(0, 0, -1, 0, 0, 0, TowerBests.none());
 
     /** Nothing dealt and nothing killed, in no wave. */
     static TowerAccount none() {
@@ -33,8 +35,13 @@ record TowerAccount(long damageDealt, int kills, long wave, long waveDealt, int 
     }
 
     /** This account with a saved game's totals in place of its own. */
-    TowerAccount withTotals(long dealt, int killed) {
-        return new TowerAccount(dealt, killed, this.wave, this.waveDealt, this.firstTick, this.lastTick);
+    TowerAccount withTotals(long dealt, int killed, TowerBests most) {
+        return new TowerAccount(dealt, killed, this.wave, this.waveDealt, this.firstTick, this.lastTick, most);
+    }
+
+    /** This account with {@code most} as its bests; this same one if they already are. */
+    TowerAccount withBests(TowerBests most) {
+        return most == this.bests ? this : this.withTotals(this.damageDealt, this.kills, most);
     }
 
     /**
@@ -48,12 +55,13 @@ record TowerAccount(long damageDealt, int kills, long wave, long waveDealt, int 
         long dealt = this.damageDealt + credited;
         int killsNow = killed ? this.kills + 1 : this.kills;
         if (credited <= 0 || wave == this.wave && tick == this.firstTick) {
-            return new TowerAccount(dealt, killsNow, this.wave, this.waveDealt, this.firstTick, this.lastTick);
+            return new TowerAccount(dealt, killsNow, this.wave, this.waveDealt, this.firstTick, this.lastTick,
+                    this.bests);
         }
         if (wave != this.wave) {
-            return new TowerAccount(dealt, killsNow, wave, 0, tick, tick);
+            return new TowerAccount(dealt, killsNow, wave, 0, tick, tick, this.bests);
         }
-        return new TowerAccount(dealt, killsNow, wave, this.waveDealt + credited, this.firstTick, tick);
+        return new TowerAccount(dealt, killsNow, wave, this.waveDealt + credited, this.firstTick, tick, this.bests);
     }
 
     /** Points a second over the span of {@code wave}; empty for another wave or before the span means anything. */

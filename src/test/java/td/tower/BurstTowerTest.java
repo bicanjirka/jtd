@@ -282,6 +282,23 @@ class BurstTowerTest {
     }
 
     @Test
+    void theHitsOfOneStoneAreOneBlastWithoutWhatTheySetOff() {
+        ComposedTower<BurstTower> tower = this.tower(STORMCALLER.displayName());
+        FakeEnemyMob target = near(tower, 1f, 0f);
+        FakeEnemyMob beside = FakeEnemyMob.at(target.getX() + 1, target.getY());
+        target.atHealthFraction(0.01f);
+        this.enemies(target, beside);
+
+        this.landFirstStone(tower);
+
+        TowerTally tally = tower.record().tally();
+        long byTheStone = target.hits().getFirst().amount() + beside.hits().getFirst().amount();
+        assertThat(tally.damageDealt()).as("the stack it set off as well").isGreaterThan(byTheStone);
+        assertThat(tally.bests().blast()).isEqualTo(byTheStone);
+        assertThat(tally.bests().blastCaught()).isEqualTo(2);
+    }
+
+    @Test
     void aWaveStartsWithAStoneReadyAndNoneOfTheLastWaveInFlight() {
         ComposedTower<BurstTower> tower = this.tower();
         this.enemies(near(tower, 2, 0));

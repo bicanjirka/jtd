@@ -69,7 +69,7 @@ final class HitLanding {
         int overkill = damage.lethal() ? 0 : mitigated.amount() - landed.amount();
         HitResult result = new HitResult(landed, absorbed).withOverkill(overkill);
         observer.hit(damage, attacker, raw, this.stats, result, healthBefore, this.effects);
-        this.tally.record(Damage.of(mitigated.type(), result.credited()));
+        this.tally.record(Damage.of(mitigated.type(), result.credited()), damage.measure() == Damage.Measure.TRUE);
         if (result.credited() > 0) {
             this.moments.markPending(Moment.DAMAGE_TAKEN);
         }

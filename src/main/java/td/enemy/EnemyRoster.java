@@ -1,13 +1,17 @@
 package td.enemy;
 
+import td.result.BossRow;
+
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Stream;
 
 /**
  * The current wave's live enemies and how many are still alive, which is how a cleared wave is
@@ -24,6 +28,7 @@ public class EnemyRoster implements EnemyRegistry {
     private final Map<Long, CalledTally> called = new HashMap<>();
     private final List<WalkEndListener> walkEndListeners = new CopyOnWriteArrayList<>();
     private final TurnOfTimeMark turnOfTime = new TurnOfTimeMark();
+    private final BossLog bossLog = new BossLog();
     // Swapped whole in one write, so a reader never sees a half-filled roster.
     private volatile List<EnemyMob> enemies = new CopyOnWriteArrayList<>();
 
@@ -104,6 +109,27 @@ public class EnemyRoster implements EnemyRegistry {
             }
         }
         return bodies;
+    }
+
+    /** How the level's Boss fights ended. */
+    public BossLog bossLog() {
+        return this.bossLog;
+    }
+
+    /**
+     * How the level's Boss fights went as of {@code gameTime}: those that ended, then each one a live body still fights, in
+     * the order the bodies came. Game loop only.
+     */
+    public List<BossRow> bossRows(int gameTime) {
+        Map<Long, MobFight> fights = new LinkedHashMap<>();
+        for (EnemyMob mob : this.enemies) {
+            MobFight fight = mob.accept(EnemyMobVisitor.AS_DEFINED).life().fight();
+            if (fight.isABoss() && !mob.isDead() && !mob.isInactive()) {
+                fights.putIfAbsent(fight.id(), fight);
+            }
+        }
+        return Stream.concat(this.bossLog.rows().stream(),
+                fights.values().stream().map(fight -> fight.standingAt(gameTime)).flatMap(Optional::stream)).toList();
     }
 
     /** Every body the mob {@code caller} called that is still listed, dead ones too, in the order they came. */

@@ -27,11 +27,11 @@ public class TowerRoster {
     private final EconomyLedger economy;
     private final Supplier<BoardGeometry> board;
     /**
-     * Replaced whole on every build and sale, so the game loop reads one list each tick without copying it. Written
-     * under this roster's lock, since a build and a sale each read it and replace it, and they need not come from one
-     * thread; readers take it without the lock.
+     * Replaced whole on every build and sale, so the game loop reads one list each tick without copying it, and whoever
+     * adds up what the towers did meets each once, on the board or sold. Written under this roster's lock, since a build
+     * and a sale each read it and replace it, and they need not come from one thread; readers take it without the lock.
      */
-    private volatile List<Tower> towers = List.of();
+    private volatile BuiltTowers built = BuiltTowers.none();
     /**
      * Towers sold while their moment lasts, replaced whole: a sale appends one, on whichever thread sells, and the render
      * pulse stamps and forgets, so both swap it by compare-and-set and neither loses the other's change.
@@ -51,7 +51,17 @@ public class TowerRoster {
 
     /** A snapshot; later additions and removals don't show in it. */
     public List<Tower> all() {
-        return this.towers;
+        return this.built.standing();
+    }
+
+    /** The towers on the board and those sold off it, as one snapshot. */
+    public BuiltTowers built() {
+        return this.built;
+    }
+
+    /** Takes up what a saved game's sold towers did, on a board none was sold from yet. */
+    public synchronized void restoreSold(TowerTotals sold) {
+        this.built = this.built.withSoldBefore(sold);
     }
 
     /** The towers sold whose moment is not yet forgotten, oldest first, as one snapshot. */
@@ -112,14 +122,14 @@ public class TowerRoster {
     /** The tower whose hits and effects come from {@code origin}, as its name and cell: {@code Sniper@7,4}. */
     public Optional<String> attackerName(AttackOrigin origin) {
         BoardGeometry geometry = this.board.get();
-        return this.towers.stream().filter(t -> t.origin() == origin).findFirst()
+        return this.all().stream().filter(t -> t.origin() == origin).findFirst()
                 .map(t -> t.displayName() + "@" + geometry.cellX(t.getX()) + "," + geometry.cellY(t.getY()));
     }
 
     /** What the next tower of {@code type} costs, given the copies already on the board. */
     public int priceOf(TowerFactory.Type type) {
         int copies = 0;
-        for (Tower t : this.towers) {
+        for (Tower t : this.all()) {
             if (t.getType() == type) {
                 copies++;
             }
@@ -133,13 +143,15 @@ public class TowerRoster {
     }
 
     private synchronized void join(Tower t) {
-        List<Tower> grown = new ArrayList<>(this.towers);
-        grown.add(t);
-        this.towers = List.copyOf(grown);
+        this.built = this.built.with(t);
     }
 
     private synchronized void leave(Tower t) {
-        this.towers = this.towers.stream().filter(other -> other != t).toList();
+        this.built = this.built.withSold(t);
+    }
+
+    private synchronized void forgetBuilt() {
+        this.built = BuiltTowers.none();
     }
 
     /**
@@ -148,7 +160,7 @@ public class TowerRoster {
      * measure before adding an index.
      */
     void recalculateAllStats() {
-        for (Tower t : this.towers) {
+        for (Tower t : this.all()) {
             t.recalculateStats();
         }
     }
@@ -180,7 +192,7 @@ public class TowerRoster {
      * still held the wave's jam.
      */
     private void settle(Consumer<Tower> turn) {
-        this.towers.forEach(turn);
+        this.all().forEach(turn);
         this.recalculateAllStats();
     }
 
@@ -200,11 +212,12 @@ public class TowerRoster {
                 t.getSellPrice());
     }
 
-    /** Takes every tower off the board, and forgets the sold ones: nothing of the level stays to be drawn. */
+    /** Takes every tower off the board, and forgets the sold ones: nothing of the level stays to be drawn or counted. */
     public void clear() {
-        for (Tower t : this.towers) {
+        for (Tower t : this.all()) {
             this.takeOffBoard(t);
         }
+        this.forgetBuilt();
         this.departed.set(List.of());
     }
 

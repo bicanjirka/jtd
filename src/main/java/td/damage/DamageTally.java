@@ -1,29 +1,35 @@
 package td.damage;
 
 /**
- * The running {@link DamageMix} of every hit that landed this level. The game loop records; any
- * thread may read the published mix.
+ * The running {@link DamageCount} of every hit that landed this level. The game loop records; any
+ * thread may read the published count.
  */
 public final class DamageTally {
 
-    private volatile DamageMix mix = DamageMix.none();
+    private volatile DamageCount count = DamageCount.none();
 
-    public void record(Damage landed) {
+    /** @param pure whether it was true damage */
+    public void record(Damage landed, boolean pure) {
         if (landed.amount() > 0) {
-            this.mix = this.mix.plus(DamageMix.of(landed));
+            this.count = this.count.plus(landed.type(), landed.amount(), pure);
         }
     }
 
-    public DamageMix mix() {
-        return this.mix;
+    public DamageCount count() {
+        return this.count;
     }
 
-    /** Takes up a saved game's mix in place of this one. */
-    public void restore(DamageMix saved) {
-        this.mix = saved;
+    /** The count by type, true damage under its own. */
+    public DamageMix mix() {
+        return this.count.mix();
+    }
+
+    /** Takes up a saved game's count in place of this one. */
+    public void restore(DamageCount saved) {
+        this.count = saved;
     }
 
     public void clear() {
-        this.mix = DamageMix.none();
+        this.count = DamageCount.none();
     }
 }

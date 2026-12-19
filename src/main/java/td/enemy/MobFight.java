@@ -2,10 +2,12 @@ package td.enemy;
 
 import td.enemy.MobMoments.Moment;
 import td.path.Vec2;
+import td.result.BossRow;
 import td.util.ThreadConfined;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
  * The fight a mob is a body of. Most are a fight of their own. One that breaks apart fights on in the bodies born of it,
@@ -21,13 +23,28 @@ public final class MobFight {
     private final boolean splits;
     private final int credits;
     private final Optional<BossScore> score;
-    private final Furthest furthest;
+    private final Course course;
 
     private boolean goesOn;
 
-    /** How far along its path any body of one fight had come as it ended, which all of them share. */
-    private static final class Furthest {
-        private float share;
+    /** What all bodies of one fight share of how it goes. */
+    private static final class Course {
+        /** The enemy it began with. */
+        private final String enemy;
+        /** How far along its path any body of it had come as that ended. */
+        private float furthest;
+        /** The tick its first body was first live. */
+        private OptionalInt beganAt = OptionalInt.empty();
+        /** Whether the log was told how it ended. */
+        private boolean told;
+
+        private Course(String enemy) {
+            this.enemy = enemy;
+        }
+
+        private BossRow row(BossRow.End end, int score, int gameTime) {
+            return new BossRow(this.enemy, end, gameTime - this.beganAt.orElse(gameTime), score);
+        }
     }
 
     /** The body it broke off, and where that stood. */
@@ -35,14 +52,14 @@ public final class MobFight {
     }
 
     private MobFight(EnemyRoster roster, long id, Optional<Origin> origin, boolean splits, int credits, Optional<BossScore> score,
-                     Furthest furthest) {
+                     Course course) {
         this.roster = roster;
         this.id = id;
         this.origin = origin;
         this.splits = splits;
         this.credits = credits;
         this.score = score;
-        this.furthest = furthest;
+        this.course = course;
     }
 
     /** The fight of the mob {@code id}, whose kill alone would pay what {@code spawn} says. */
@@ -50,12 +67,12 @@ public final class MobFight {
         boolean splits = definition.abilities().stream().anyMatch(ability -> ability.action().breaksApart());
         return spawn.split().map(birth -> birth.parent().life().fight().goingOnIn(birth.parent(), splits))
                 .orElseGet(() -> new MobFight(roster, id, Optional.empty(), splits, Math.round(spawn.price() * spawn.pay()),
-                        definition.fight().score(), new Furthest()));
+                        definition.fight().score(), new Course(definition.id())));
     }
 
     private MobFight goingOnIn(DefinedEnemyMob parent, boolean piecesSplit) {
         return new MobFight(this.roster, this.id, Optional.of(new Origin(parent.id(), parent.position())), piecesSplit, this.credits,
-                this.score, this.furthest);
+                this.score, this.course);
     }
 
     /** The same for every body of one fight. */
@@ -106,12 +123,44 @@ public final class MobFight {
 
     /** A Boss's own score for its fight, the last of it at {@code share} of its path; empty for any other. */
     Optional<Integer> scoreAt(float share) {
-        return this.score.map(boss -> boss.at(Math.max(share, this.furthest.share)));
+        return this.score.map(boss -> boss.at(Math.max(share, this.course.furthest)));
     }
 
     /** A body of it ended at {@code share} of its path. */
     void reached(float share) {
-        this.furthest.share = Math.max(share, this.furthest.share);
+        this.course.furthest = Math.max(share, this.course.furthest);
+    }
+
+    /** A body of it is live at {@code gameTime}; the first such tick is the one it began on. */
+    void fightsOn(int gameTime) {
+        if (this.course.beganAt.isEmpty()) {
+            this.course.beganAt = OptionalInt.of(gameTime);
+        }
+    }
+
+    /** A body of it reached the end of its path at {@code gameTime}: tells {@code log} that the fight got through. */
+    void gotThrough(int gameTime, BossLog log) {
+        this.tell(log, BossRow.End.GOT_THROUGH, 0, gameTime);
+    }
+
+    /** {@code self}, a body of it, was killed at {@code gameTime}: tells {@code log} of the fight if that ended it. */
+    void fell(DefinedEnemyMob self, int gameTime, BossLog log) {
+        if (!this.goesOn) {
+            this.tell(log, BossRow.End.KILLED, self.score(), gameTime);
+        }
+    }
+
+    /** Once a fight, and only of a Boss's. */
+    private void tell(BossLog log, BossRow.End end, int scored, int gameTime) {
+        if (this.isABoss() && !this.course.told) {
+            this.course.told = true;
+            log.note(this.course.row(end, scored, gameTime));
+        }
+    }
+
+    /** Its row while it goes on at {@code gameTime}; empty once the log was told how it ended. */
+    Optional<BossRow> standingAt(int gameTime) {
+        return this.course.told ? Optional.empty() : Optional.of(this.course.row(BossRow.End.STANDING, 0, gameTime));
     }
 
     /** {@code self} was killed: whether the fight is over with it. */

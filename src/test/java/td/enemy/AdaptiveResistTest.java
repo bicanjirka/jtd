@@ -15,7 +15,7 @@ class AdaptiveResistTest {
     @Test
     void againstDominantResolvesToNoResistAtAnEvenOrEmptyMix() {
         AdaptiveResist adaptive = AdaptiveResist.againstDominant(25f);
-        DamageMix even = DamageMix.of(Damage.physical(10)).plus(DamageMix.of(Damage.magic(10)));
+        DamageMix even = new DamageMix(10, 10);
 
         assertThat(adaptive.resolvedFor(DamageMix.none())).isEmpty();
         assertThat(adaptive.resolvedFor(even)).isEmpty();
@@ -23,7 +23,7 @@ class AdaptiveResistTest {
 
     @Test
     void againstDominantResolvesToTheFullResistAgainstAOneSidedMixsTypeOnly() {
-        Trait resist = AdaptiveResist.againstDominant(25f).resolvedFor(DamageMix.of(Damage.magic(10))).orElseThrow();
+        Trait resist = AdaptiveResist.againstDominant(25f).resolvedFor(new DamageMix(0, 10)).orElseThrow();
 
         assertThat(EnemyFixtures.landedThrough(resist, Damage.magic(100))).isEqualTo(Damage.magic(80));
         assertThat(EnemyFixtures.landedThrough(resist, Damage.physical(100))).isEqualTo(Damage.physical(100));
@@ -31,7 +31,7 @@ class AdaptiveResistTest {
 
     @Test
     void againstDominantResolvesToAProportionallyWeakerResistAtAPartlyOneSidedMix() {
-        DamageMix threeToOne = DamageMix.of(Damage.physical(75)).plus(DamageMix.of(Damage.magic(25)));
+        DamageMix threeToOne = new DamageMix(75, 25);
 
         Trait resist = AdaptiveResist.againstDominant(25f).resolvedFor(threeToOne).orElseThrow();
 
@@ -40,8 +40,8 @@ class AdaptiveResistTest {
 
     @Test
     void aFixedTypeResistKeepsItsEvenStrengthWithNoDamageAnEvenSplitOrAMagicHeavyMix() {
-        DamageMix even = DamageMix.of(Damage.physical(10)).plus(DamageMix.of(Damage.magic(10)));
-        DamageMix allMagic = DamageMix.of(Damage.magic(10));
+        DamageMix even = new DamageMix(10, 10);
+        DamageMix allMagic = new DamageMix(0, 10);
 
         for (DamageMix mix : new DamageMix[] {DamageMix.none(), even, allMagic}) {
             Trait resist = PLATING.resolvedFor(mix).orElseThrow();
@@ -63,10 +63,10 @@ class AdaptiveResistTest {
 
     @Test
     void aFixedTypeResistHardensLinearlyToItsFullStrengthAsTheMixLeansTowardItsType() {
-        DamageMix threeToOne = DamageMix.of(Damage.physical(75)).plus(DamageMix.of(Damage.magic(25)));
+        DamageMix threeToOne = new DamageMix(75, 25);
 
         Trait halfway = PLATING.resolvedFor(threeToOne).orElseThrow();
-        Trait full = PLATING.resolvedFor(DamageMix.of(Damage.physical(10))).orElseThrow();
+        Trait full = PLATING.resolvedFor(new DamageMix(10, 0)).orElseThrow();
 
         assertThat(EnemyFixtures.landedThrough(halfway, Damage.physical(100))).isEqualTo(Damage.physical(32));
         assertThat(EnemyFixtures.landedThrough(full, Damage.physical(100))).isEqualTo(Damage.physical(20));
@@ -76,9 +76,9 @@ class AdaptiveResistTest {
     @Test
     void aPerHitResistAgainstTheDominantTypeTakesItsPointsOffThatTypesHitsOnlyAndNothingAtAnEvenMix() {
         AdaptiveResist adaptive = AdaptiveResist.perHitAgainstDominant(5f);
-        DamageMix even = DamageMix.of(Damage.magic(10)).plus(DamageMix.of(Damage.physical(10)));
+        DamageMix even = new DamageMix(10, 10);
 
-        Trait resist = adaptive.resolvedFor(DamageMix.of(Damage.magic(10))).orElseThrow();
+        Trait resist = adaptive.resolvedFor(new DamageMix(0, 10)).orElseThrow();
 
         assertThat(EnemyFixtures.landedThrough(resist, Damage.magic(DamageUnits.ofPoints(100))))
                 .isEqualTo(Damage.magic(DamageUnits.ofPoints(95)));

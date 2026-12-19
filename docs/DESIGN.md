@@ -88,6 +88,7 @@ What each package hides today:
 | `wave` | the wave-script language, and what a round sends |
 | `level` | each built-in level's content |
 | `save` | the save text |
+| `result` | what is told of a level once it is over |
 | `term` | the game's vocabulary and the text that mentions it |
 | `ui.render` | what a frame contains (AWT-free) |
 | `ui.paint` | what every painter shares: role colours, tones and type, light, kept pictures, pictograms |
@@ -129,7 +130,7 @@ Dependencies point down this list. A lower layer never imports a higher one.
 flowchart BT
     leaves["leaves: util, term, damage, board, path, key"]
     values["values and rules: stat, economy, effect, tower.ability"]
-    actors["actors and the world: enemy, tower, projectile, zone, cell, wave, world"]
+    actors["actors and the world: enemy, tower, projectile, zone, cell, wave, result, world"]
     content["content and saves: level, save"]
     outside["outside: td (engine, loop), dev, ui, balance"]
     values --> leaves

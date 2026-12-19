@@ -172,6 +172,7 @@ public class GameEngine {
         this.gameWorld.towers().clear();
         this.gameWorld.enemies().clear();
         this.gameWorld.damageTally().clear();
+        this.gameWorld.enemies().bossLog().clear();
         this.gameWorld.hitFeed().clear();
         this.gameWorld.phaseTurn().end();
         this.gameWorld.towerFreezes().clear();

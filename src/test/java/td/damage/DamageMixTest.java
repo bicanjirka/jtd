@@ -8,7 +8,7 @@ class DamageMixTest {
 
     @Test
     void noDamageAndAnEvenSplitLeanTowardNeitherType() {
-        DamageMix even = DamageMix.of(Damage.physical(50)).plus(DamageMix.of(Damage.magic(50)));
+        DamageMix even = new DamageMix(50L, 50L);
 
         assertThat(DamageMix.none().lean(DamageType.PHYSICAL)).isZero();
         assertThat(even.lean(DamageType.PHYSICAL)).isZero();
@@ -17,7 +17,7 @@ class DamageMixTest {
 
     @Test
     void aOneSidedMixLeansFullyTowardThatType() {
-        DamageMix mix = DamageMix.of(Damage.magic(30));
+        DamageMix mix = new DamageMix(0L, 30L);
 
         assertThat(mix.dominant()).isEqualTo(DamageType.MAGIC);
         assertThat(mix.lean(DamageType.MAGIC)).isEqualTo(1f);
@@ -25,7 +25,7 @@ class DamageMixTest {
 
     @Test
     void aThreeToOneMixLeansHalfwayTowardTheLargerTypeAndNotAtAllTowardTheOther() {
-        DamageMix mix = DamageMix.of(Damage.physical(75)).plus(DamageMix.of(Damage.magic(25)));
+        DamageMix mix = new DamageMix(75L, 25L);
 
         assertThat(mix.dominant()).isEqualTo(DamageType.PHYSICAL);
         assertThat(mix.lean(DamageType.PHYSICAL)).isEqualTo(0.5f);
@@ -34,7 +34,7 @@ class DamageMixTest {
 
     @Test
     void noneIsTheIdentityOfPlus() {
-        DamageMix mix = DamageMix.of(Damage.physical(7));
+        DamageMix mix = new DamageMix(7L, 0L);
 
         assertThat(mix.plus(DamageMix.none())).isEqualTo(mix);
         assertThat(DamageMix.none().plus(mix)).isEqualTo(mix);

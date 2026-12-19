@@ -1,18 +1,23 @@
 package td.save;
 
+import td.damage.DamageCount;
 import td.damage.DamageMix;
 import td.economy.EconomyState;
 import td.path.Breach;
 import td.path.Point;
 import td.path.Vec2;
+import td.result.BossRow;
+import td.tower.TowerBests;
 import td.tower.TowerFactory;
 import td.tower.TowerTally;
+import td.tower.TowerTotals;
 import td.tower.TowerUse;
 import td.tower.ability.AbilityUnits;
 import td.tower.mortar.ShellKind;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -32,28 +37,39 @@ import java.util.Set;
  * leaked 3 9
  * bonus 0 40
  * damage 1250000 480000
- * tower SNIPER 6 11 400 123456 40 paid=120 xp+=0.25 sniper.head.x.1 sniper.head.x.2
+ * truedamage 0 36000
+ * tower SNIPER 6 11 400 123456 40 paid=120 xp+=0.25 best=5400 sniper.head.x.1 sniper.head.x.2
  * tower AERIE 8 4 420 98000 31 paid=20 charge=2.5625 aerie.ruby aerie.moonstone
  * magazine 3 5 fired=TAR NORMAL HEAVY NORMAL NAPALM NORMAL NORMAL
  * breach 0 1 minotaur 6.5 6.48 1.5707963267948966
+ * sold MORTAR 2 61000 12 best=3000 blast=14000x6
+ * boss yeti 1320 KILLED 412
  * </pre>
  * The format line names the text's version: a save of another version is refused rather than read wrong, since the
- * upgrades a tower owns are kept by id and ids change between versions. The economy line is credits, score and lives. {@code leaked} lists the 0-based rounds an enemy escaped, and a
- * {@code bonus} line is a round and the clear bonus it paid. {@code damage} is the physical and magic damage landed. A
- * tower line is its type, cell, XP, damage dealt, kills, then {@code key=value} facts (what it was bought for,
- * {@code unused=tower} for a tower no wave has run with, the fraction of XP carried, what each ability whose bar is kept
- * holds, in units, in the order bought), then the upgrades it owns in the
- * order bought, a {@code +} before each one bought since the last wave ran. A {@code magazine} line is the cell of a Mortar,
- * the shell it fired last when it has fired one, and the shells it had ready, front first. A {@code breach} line is a wall
- * down: its lane, its number on it, the enemy that brought it down, and where that one was, in cells, and faced. Every line but format, level, wave and economy may
- * be left out, and none may state again what another line, or a word of its own line, has stated.
+ * upgrades a tower owns are kept by id and ids change between versions. The economy line is credits, score and
+ * lives. {@code leaked} lists the 0-based rounds an enemy escaped, and a {@code bonus} line is a round and the clear
+ * bonus it paid. {@code damage} is the physical and magic damage landed, {@code truedamage} how much of each was
+ * true damage. A tower line is its type, cell, XP, damage dealt, kills, then {@code key=value} facts (what it was
+ * bought for, {@code unused=tower} for a tower no wave has run with, the fraction of XP carried, what each ability
+ * whose bar is kept holds, in units, in the order bought, its biggest hit and its biggest blast with how many
+ * enemies that caught), then the upgrades it owns in the order bought, a {@code +} before each one bought since the
+ * last wave ran. A {@code magazine} line is the cell of a Mortar, the shell it fired last when it has fired one, and
+ * the shells it had ready, front first. A {@code breach} line is a wall down: its lane, its number on it, the enemy
+ * that brought it down, and where that one was, in cells, and faced. A {@code sold} line is what the towers of one
+ * type sold so far did: how many, damage dealt, kills, and the best of them as on a tower line. A {@code boss} line
+ * is a Boss fight that ended: the enemy, the game ticks it took, how it ended and what it scored. Every line but
+ * format, level, wave and economy may be left out, and none may state again what another line, or a word of its own
+ * line, has stated.
  */
 public final class GameSaveText {
 
     /** The version this game writes and reads. */
-    static final int FORMAT = 22;
+    static final int FORMAT = 23;
     private static final int TOWER_FIELDS = 7;
     private static final int BREACH_FIELDS = 7;
+    private static final int SOLD_FIELDS = 5;
+    private static final String BEST_HIT = "best=";
+    private static final String BEST_BLAST = "blast=";
 
     private GameSaveText() {
     }
@@ -75,10 +91,8 @@ public final class GameSaveText {
         }
         save.history().bonusesPaid().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(paid ->
                 text.append("bonus ").append(paid.getKey()).append(' ').append(paid.getValue()).append('\n'));
-        if (!save.damage().equals(DamageMix.none())) {
-            text.append("damage ").append(save.damage().physical()).append(' ').append(save.damage().magic())
-                    .append('\n');
-        }
+        appendMix(text, "damage", save.damage().mix());
+        appendMix(text, "truedamage", save.damage().pure());
         for (TowerSave tower : save.towers()) {
             TowerTally tally = tower.tally();
             text.append("tower ").append(tower.type().name()).append(' ').append(tower.cell().x()).append(' ')
@@ -95,6 +109,7 @@ public final class GameSaveText {
                 text.append(" charge=").append(String.join(",",
                         tally.charges().stream().map(AbilityUnits::inText).toList()));
             }
+            appendBests(text, tally.bests());
             tower.nodes().forEach(node -> text.append(' ')
                     .append(tower.use().towerUsed() && tower.use().unusedNodes().contains(node) ? "+" : "")
                     .append(node));
@@ -112,7 +127,32 @@ public final class GameSaveText {
                     .append(' ').append(breach.at().x()).append(' ').append(breach.at().y())
                     .append(' ').append(breach.facingRadians()).append('\n');
         }
+        save.sold().byType().forEach((type, total) -> {
+            text.append("sold ").append(type.name()).append(' ').append(total.count()).append(' ').append(total.damage())
+                    .append(' ').append(total.kills());
+            appendBests(text, total.bests());
+            text.append('\n');
+        });
+        for (BossRow boss : save.bosses()) {
+            text.append("boss ").append(boss.enemy()).append(' ').append(boss.ticks()).append(' ').append(boss.end().name())
+                    .append(' ').append(boss.score()).append('\n');
+        }
         return text.toString();
+    }
+
+    private static void appendMix(StringBuilder text, String key, DamageMix mix) {
+        if (!mix.equals(DamageMix.none())) {
+            text.append(key).append(' ').append(mix.physical()).append(' ').append(mix.magic()).append('\n');
+        }
+    }
+
+    private static void appendBests(StringBuilder text, TowerBests bests) {
+        if (bests.hit() > 0) {
+            text.append(' ').append(BEST_HIT).append(bests.hit());
+        }
+        if (bests.blast() > 0) {
+            text.append(' ').append(BEST_BLAST).append(bests.blast()).append('x').append(bests.blastCaught());
+        }
     }
 
     /** The save {@code text} describes, or what is wrong with it. */
@@ -125,6 +165,9 @@ public final class GameSaveText {
         Set<Integer> leaked = new HashSet<>();
         Map<Integer, Integer> bonuses = new HashMap<>();
         DamageMix damage = DamageMix.none();
+        DamageMix pure = DamageMix.none();
+        Map<TowerFactory.Type, TowerTotals.Total> sold = new EnumMap<>(TowerFactory.Type.class);
+        List<BossRow> bosses = new ArrayList<>();
         List<TowerSave> towers = new ArrayList<>();
         List<MagazineLoad> magazines = new ArrayList<>();
         List<BreachSave> breaches = new ArrayList<>();
@@ -157,6 +200,23 @@ public final class GameSaveText {
                     case "leaked" -> Arrays.stream(words).skip(1).map(Integer::parseInt).forEach(leaked::add);
                     case "bonus" -> bonuses.put(Integer.parseInt(words[1]), Integer.parseInt(words[2]));
                     case "damage" -> damage = new DamageMix(Long.parseLong(words[1]), Long.parseLong(words[2]));
+                    case "truedamage" -> pure = new DamageMix(Long.parseLong(words[1]), Long.parseLong(words[2]));
+                    case "sold" -> {
+                        Optional<TowerFactory.Type> type = type(words[1]);
+                        Optional<TowerBests> bests = bests(List.of(words).subList(SOLD_FIELDS, words.length));
+                        if (type.isEmpty() || bests.isEmpty()) {
+                            return Read.problem("Not towers sold: " + line);
+                        }
+                        sold.put(type.get(), new TowerTotals.Total(Integer.parseInt(words[2]), Long.parseLong(words[3]),
+                                Integer.parseInt(words[4]), bests.get()));
+                    }
+                    case "boss" -> {
+                        Optional<BossRow> boss = boss(words);
+                        if (boss.isEmpty()) {
+                            return Read.problem("Not a Boss fight: " + line);
+                        }
+                        bosses.add(boss.get());
+                    }
                     case "magazine" -> {
                         Optional<MagazineLoad> magazine = magazine(words);
                         if (magazine.isEmpty()) {
@@ -195,19 +255,20 @@ public final class GameSaveText {
             return Read.problem("A save needs a level, a wave and an economy line");
         }
         return Read.of(GameSave.of(level, wave, economy.get(), towers).withSeed(seed)
-                .withHistory(new RoundHistory(leaked, bonuses)).withDamage(damage).withMagazines(magazines)
-                .withBreaches(breaches));
+                .withHistory(new RoundHistory(leaked, bonuses)).withDamage(DamageCount.of(damage, pure)).withMagazines(magazines)
+                .withBreaches(breaches).withSold(new TowerTotals(sold)).withBosses(bosses));
     }
 
     /** How many words a line starting with {@code key} has at least, the key included. */
     private static int fieldsOf(String key) {
         return switch (key) {
             case "format", "wave", "seed" -> 2;
-            case "bonus", "damage" -> 3;
+            case "bonus", "damage", "truedamage" -> 3;
             case "economy" -> 4;
             case "magazine" -> 4;
             case "tower" -> TOWER_FIELDS;
             case "breach" -> BREACH_FIELDS;
+            case "sold", "boss" -> SOLD_FIELDS;
             default -> 1;
         };
     }
@@ -215,7 +276,7 @@ public final class GameSaveText {
     /** Whether a line starting with {@code key} may hold more words than {@link #fieldsOf} it. */
     private static boolean takesMore(String key) {
         return switch (key) {
-            case "format", "wave", "seed", "bonus", "damage", "economy", "breach" -> false;
+            case "format", "wave", "seed", "bonus", "damage", "truedamage", "economy", "breach", "boss" -> false;
             default -> true;
         };
     }
@@ -229,7 +290,8 @@ public final class GameSaveText {
             case "bonus" -> Optional.of("bonus " + Integer.parseInt(words[1]));
             case "magazine" -> Optional.of("magazine " + Integer.parseInt(words[1]) + " " + Integer.parseInt(words[2]));
             case "breach" -> Optional.of("breach " + Integer.parseInt(words[1]) + " " + Integer.parseInt(words[2]));
-            case "tower" -> Optional.empty();
+            case "sold" -> Optional.of("sold " + words[1].toUpperCase(Locale.ROOT));
+            case "tower", "boss" -> Optional.empty();
             default -> Optional.of(words[0]);
         };
     }
@@ -267,10 +329,48 @@ public final class GameSaveText {
         return known ? Optional.of(new BreachSave(lane, new Breach(wall, words[3], at, facing))) : Optional.empty();
     }
 
+    private static Optional<TowerFactory.Type> type(String name) {
+        return Arrays.stream(TowerFactory.Type.values())
+                .filter(candidate -> candidate.name().equals(name.toUpperCase(Locale.ROOT))).findFirst();
+    }
+
+    private static Optional<BossRow> boss(String[] words) {
+        int ticks = Integer.parseInt(words[2]);
+        int score = Integer.parseInt(words[4]);
+        return Arrays.stream(BossRow.End.values()).filter(end -> end.name().equals(words[3])).findFirst()
+                .map(end -> new BossRow(words[1], end, ticks, score));
+    }
+
+    private static boolean isBest(String word) {
+        return word.startsWith(BEST_HIT) || word.startsWith(BEST_BLAST);
+    }
+
+    /** The bests {@code words} state; empty when one states anything else, or a best again. */
+    private static Optional<TowerBests> bests(List<String> words) {
+        TowerBests bests = TowerBests.none();
+        Set<String> stated = new HashSet<>();
+        for (String word : words) {
+            if (!isBest(word) || !stated.add(word.startsWith(BEST_HIT) ? BEST_HIT : BEST_BLAST)) {
+                return Optional.empty();
+            }
+            if (word.startsWith(BEST_HIT)) {
+                bests = bests.afterHit(Long.parseLong(word.substring(BEST_HIT.length())));
+            } else {
+                String[] blast = word.substring(BEST_BLAST.length()).split("x", -1);
+                if (blast.length != 2) {
+                    return Optional.empty();
+                }
+                bests = bests.afterBlast(Long.parseLong(blast[0]), Integer.parseInt(blast[1]));
+            }
+        }
+        return Optional.of(bests);
+    }
+
     private static Optional<TowerSave> tower(String[] words) {
-        Optional<TowerFactory.Type> type = Arrays.stream(TowerFactory.Type.values())
-                .filter(candidate -> candidate.name().equals(words[1].toUpperCase(Locale.ROOT))).findFirst();
-        if (type.isEmpty()) {
+        Optional<TowerFactory.Type> type = type(words[1]);
+        List<String> facts = List.of(words).subList(TOWER_FIELDS, words.length);
+        Optional<TowerBests> bests = bests(facts.stream().filter(GameSaveText::isBest).toList());
+        if (type.isEmpty() || bests.isEmpty()) {
             return Optional.empty();
         }
         Optional<Integer> paid = Optional.empty();
@@ -279,7 +379,7 @@ public final class GameSaveText {
         boolean towerUsed = true;
         List<String> nodes = new ArrayList<>();
         Set<String> unused = new HashSet<>();
-        for (String word : List.of(words).subList(TOWER_FIELDS, words.length)) {
+        for (String word : facts.stream().filter(word -> !isBest(word)).toList()) {
             if (word.startsWith("paid=")) {
                 if (paid.isPresent()) {
                     return Optional.empty();
@@ -310,7 +410,8 @@ public final class GameSaveText {
             }
         }
         TowerTally tally = TowerTally.of(Integer.parseInt(words[4]), Long.parseLong(words[5]),
-                Integer.parseInt(words[6])).withXpCarried(carried.orElse(0f)).withCharges(charges.orElse(List.of()));
+                Integer.parseInt(words[6])).withXpCarried(carried.orElse(0f)).withCharges(charges.orElse(List.of()))
+                .withBests(bests.get());
         TowerSave tower = TowerSave.of(type.get(),
                 new Point(Integer.parseInt(words[2]), Integer.parseInt(words[3])), nodes, tally)
                 .withUse(new TowerUse(towerUsed, unused));

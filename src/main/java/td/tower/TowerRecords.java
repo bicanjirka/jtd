@@ -23,13 +23,14 @@ final class TowerRecords {
     TowerRecord record() {
         TowerAccount account = this.accounting.now();
         TowerTally tally = TowerTally.of(this.experience.xp(), account.damageDealt(), account.kills())
-                .withXpCarried(this.growth.xpCarried()).withCharges(this.abilityBars.kept());
+                .withXpCarried(this.growth.xpCarried()).withCharges(this.abilityBars.kept())
+                .withBests(account.bests());
         return new TowerRecord(tally, this.purchases.paid(), this.purchases.use());
     }
 
     void restore(TowerTally tally, TowerUse use) {
         this.purchases.restore(use, this.published.upgrades().owned());
-        this.accounting.restore(tally.damageDealt(), tally.kills());
+        this.accounting.restore(tally.damageDealt(), tally.kills(), tally.bests());
         this.growth.restore(tally.xp(), tally.xpCarried());
         this.abilityBars.restoreKept(tally.charges());
     }

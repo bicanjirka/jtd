@@ -99,7 +99,7 @@ public final class TowerHits {
         }
         if (wasAlive && !this.economy.isClosed()) {
             boolean killed = enemy.isDead();
-            this.accounting.credit(result.credited(), killed);
+            this.accounting.credit(result.credited(), killed, attacker.delivery());
             if (killed) {
                 float bountyBonus = this.published.stats().bountyBonus();
                 if (bountyBonus != 0f) {
@@ -108,6 +108,16 @@ public final class TowerHits {
             }
         }
         return result;
+    }
+
+    /**
+     * One blast is through, its every hit landed: it dealt {@code credited} across the {@code caught} enemies it hurt.
+     * Nothing it set off on the way is part of it. The hits are credited as they land; this only says they were one.
+     */
+    public void noteBlast(long credited, int caught) {
+        if (!this.economy.isClosed()) {
+            this.accounting.noteBlast(credited, caught);
+        }
     }
 
     /**
