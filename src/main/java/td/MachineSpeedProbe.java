@@ -20,6 +20,8 @@ public final class MachineSpeedProbe {
     // A reading slower than the best by more than this is no machine to judge a budget on. Boost clocks and
     // background work move a good day's readings well inside it; a throttled or efficiency-core day lands far past it.
     private static final double SLOW_MARGIN = 1.5;
+    // Within this the machine adds less to a figure than two runs of one code lie apart by themselves.
+    private static final double STEADY_MARGIN = 1.1;
     private static final int WARM_UP_RUNS = 3;
     private static final int TIMED_RUNS = 7;
     // A table about the size of a core's private cache, so the loop exercises the memory path the game leans on.
@@ -62,6 +64,11 @@ public final class MachineSpeedProbe {
         /** Whether it ran too slow to judge a budget on. */
         public boolean tooSlow() {
             return this.ratio().map(slower -> slower > SLOW_MARGIN).orElse(false);
+        }
+
+        /** Whether it ran near enough to its best to hold a figure against the code, or against another run. */
+        public boolean steady() {
+            return this.ratio().map(slower -> slower <= STEADY_MARGIN).orElse(true);
         }
 
         /** The reading and how it compares, for the harness's report. */

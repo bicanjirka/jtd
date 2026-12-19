@@ -27,6 +27,8 @@ public final class MeasuringRun {
     private static final Path TURN_FILE = SHARED.resolve("measuring.txt");
     /** Far past what the file holds, so a tool that waits can still read whom it waits for. */
     private static final long LOCKED_BYTE = Long.MAX_VALUE - 1;
+    private static final int SETTLING_READINGS = 12;
+    private static final long BETWEEN_READINGS_MILLIS = 4_000;
     private static final double NANOS_PER_SECOND = 1_000_000_000.0;
 
     private MeasuringRun() {
@@ -43,6 +45,24 @@ public final class MeasuringRun {
         }
         takeTurn(tool.getSimpleName(), say);
         return readSpeed("before", say);
+    }
+
+    /**
+     * Reads the speed again, with pauses, until the machine runs steadily or will not: a build just ended, and whatever
+     * it set off elsewhere, slow it for some seconds.
+     */
+    static MachineSpeedProbe.Reading settled(MachineSpeedProbe.Reading first, Consumer<String> say) {
+        MachineSpeedProbe.Reading reading = first;
+        for (int again = 0; again < SETTLING_READINGS && !reading.steady(); again++) {
+            try {
+                Thread.sleep(BETWEEN_READINGS_MILLIS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return reading;
+            }
+            reading = readSpeed("settling", say);
+        }
+        return reading;
     }
 
     /** Times the machine and says the reading. */

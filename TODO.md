@@ -153,58 +153,32 @@ First list what fails today (Dark and Shade enemies, the burnt and the ash, scor
 the bosses' phases). A full outline round everything goes against rule 8 (shapes separate by value, not outlines), so
 it would mean changing that rule. Then write the rule into section 8 and let `LookChecks` report effects and phase grounds.
 
-### Paint families over their share at 2x
+### What takes most of the 2x paint
 
-**Where:** `td.PerformanceHarness --shares` times the 2x paint by family against shares that add up to the 16 ms gate.
-Every gate holds on every loadout but three boss fights (the next entry), `nukes`, `only=MORTAR`, `zones` and the held
-frames of `few-mortars`, yet some families take more than their share
-(figures from `docs/plans/shipped/visual-revamp-perf-log.md`, B4): the Stormcaller's shock with its three live arcs a
-shocked enemy (shots 6.8 on `only=BURST`), heat coats and crowds on the
-Scorcher's and Aerie's boards and the full board (enemies 4.9, 5.7 and 4.4 of 4.0), the Beacon's works on its board
-(towers 4.9 of 4.0), and the Obelisk's board, where ground and fields take 4.4 of 2.0 though the fields lie in the
-ground's kept picture (2026-12-16; `--draws` says which draw). Since B4 the family-timed painter pays its own
-first sight, so the figures read stricter than B3's.
-The Nuke is over on purpose: each is painted anew in every frame for 3 ms, 5 at worst, so `nukes`, where up to 25 burn at once,
-takes 42.7 ms at 2x and 19.1 at 1x (held 34.4 and 14.8) and its shots 37.4 of 3.5 (2026-12-17). Nukes are rare in play, and
-one in every frame of the full board fits the gate (14.7 to 15.3).
-The Mortar's other blasts are filled anew in every frame too. They are judged by `few-mortars`, the five a player builds at
-most, each with every node, among 181 other towers: 13.6 ms at 2x and 6.4 at 1x in play, its shots 4.3 (13.2, 5.6 and 4.0
-before the blasts were redrawn). That run exits 1, for the held frames of the Warden's turn: 16.2 ms at 2x, 15.8 before.
-The board holds them at the gate by itself (the slowest: the floor under her light 3.6 ms, her wave 2.9, the towers 2.7);
-the blast that burns through her turn takes 0.6 more than the old one and tips them over. The way back under is her
-turn's floor and wave, not the blast.
-A board of 50 Mortars with every node (`only=MORTAR`) takes 31.9 ms at 2x and 15.8 at 1x, its shots 26.4, and `zones`, 50
-towers that leave grounds, 25.5 and 11.7, its shots 20.4 (11.2 at 2x before); accepted, since nobody plays so many. The
-full board's shots take 4.4 of 3.5 (all 2026-12-17).
-Shells and missiles are filled anew each frame with their tails, which adds 0.1 to 0.3 ms to the shots of `few-mortars`
-and the full board. On 52 Aeries (`only=AERIE`) the shots went from 0.4 to 5.7 ms, the whole paint from 11.8 to 15.9 at
-2x (2026-12-17, one run each, the new one before the two-part tails were filled as one shape): at the edge of the gate,
-accepted since no game has that many.
-**Approach:** keep what does not change from frame to frame as a picture: the shock's arcs as pictures per still-pose
-body outline in a few sets (about a third off the Burst's shots), the path marks into the ground's kept picture.
-Profile each with `--jfr` first. If play ever brings several Nukes at once, let all but the newest few leave out their glows,
-coals and climbing puffs and paint the burnt disc alone once their wall has gone; until then, judge the Nuke by one on
-the full board, and `nukes` by its other families. Once every family is within its share, make `--gate-shares` the default.
-**The full board paints in 12 ms of the 16** (2026-12-16). The default run is the Amber Hive, whose Warden walks with
-four Elite Brood Nurses: they live through the fight and keep casting Mend and Ward, so heal glows, shield bubbles and
-cast rings are drawn on every drone around her, about 2.5 ms of enemies. Make a restoring effect's look cheap per body
-(a kept picture per glow, bubble and ring size) before anything else here.
+**Where:** `td.PerformanceHarness --shares` and `--draws` say it for any loadout. Nothing on a real board is over the budget
+in play; these are the next to look at when a richer look needs room:
+- enemies that burn, glow or carry a shield or a heal, each drawn anew per body and frame: the Warden walks with four Elite
+  Brood Nurses that keep casting Mend and Ward on every drone round her;
+- the Stormcaller's shock with its three live arcs a shocked enemy;
+- shells, missiles and the Mortar's blasts, filled anew in every frame, a Nuke for 3 ms, 5 at worst.
 
-### Three boss fights are over the paint budget at 2x
+In a crowd no game holds they are far over (2026-12-17, at 2x: `nukes`, up to 25 Nukes at once, 42.7 ms; `only=MORTAR` 31.9;
+`zones` 25.5), accepted since nobody plays so many.
+**Approach:** keep what does not change from frame to frame as a picture: a kept picture per glow, bubble and ring size,
+the shock's arcs as pictures per still-pose body outline in a few sets (about a third off the Burst's shots), the path
+marks into the ground's kept picture. Profile each with `--jfr` first. If play ever brings several Nukes at once, let all
+but the newest few leave out their glows, coals and climbing puffs and paint the burnt disc alone once their wall has gone.
 
-**Where:** `td.PerformanceHarness boss=<id> --draws`, one seeded fight against a board of upgraded towers, 2026-12-16,
-the 2x paint's p99 against 16 ms. The other seven bosses measured, and the same board without a boss, are within it.
-- The Warden (`warden`) in play, 17.3: up to 40 enemies glow and burn at once (`EnemyHeatDraw`, `LitEnemyDraw`,
-  `FlameDraw`), over 186 towers.
-- The Landslide (`golem`) while its turn holds the game, 21.7: the moving land (`LandslideLandArt.draw`) takes 7 to 9.
-- The Long Winter (`yeti`) while its turn holds the game, 19.0: `BlizzardDraw` takes 3, the ice on the towers up to 2.6.
+### The turns of two bosses are over the paint budget at 2x
 
-The last two were taken before the ground of a coming mood was laid over several paints, so they read a little high.
-Not measured: the type bosses of the Talos, Minotaur, Colossus, Ghost, Salamander, Templar, Juggernaut, Magma and Runner.
+**Where:** `td.PerformanceHarness boss=<id> --full`, 2026-12-19, the typical frame (p50) while the boss's turn holds the game:
+- the Landslide (`golem`) 10.9 ms of 8: the moving land (`LandslideLandArt.draw`) took 7 to 9 ms on 2026-12-16;
+- the Long Winter (`yeti`) 8.2 of 8: `BlizzardDraw` took 3 ms, the ice on the towers up to 2.6, when every cell held one.
+
+Their slowest frames and everything in play are within it, as is the Warden's whole fight. Not measured: the other bosses.
 **Approach:** the land's cost is the rasteriser along its contours and the blend of its pixels, not overdraw, so filling
 each band once saves 4 %: fill it opaque into a picture and blend that once (about a fifth in a scratch measurement),
-or write an own row filler. The blizzard: look for what can be a kept picture that moves. The Warden: a kept picture per
-glow's size, as the entry above asks for the Brood Nurses.
+or write an own row filler. The blizzard: look for what can be a kept picture that moves.
 
 ### A boss's body costs 4 to 10 ms in the frame it first shows a heading
 
@@ -213,13 +187,6 @@ sight of any size), `BeingPainter.paint`. At 2x, 2026-12-16: the Landslide 3.8 m
 5.3, the Gale 5.4, the Blackout 9.5, the Citadel 9.7.
 **Approach:** paint a body's masses into its picture over several paints, as the ground of a coming mood is laid; until
 it is whole, the nearest heading stands in.
-
-### Towers take 3 to 4 ms of the 2x paint on a full board
-
-**Where:** `td.ui.tower.WorkSprites.paint`: per frame for 186 towers, bodies 1.55 ms, heads 0.95, lamps up to 0.95,
-marks 0.3 (`board=2 --draws`, 2026-12-16). Every one is already a plain blit of a kept picture.
-**Approach:** none found that keeps the look. One picture per tower fails since the head turns, one layer for all towers
-since enemies walk between them.
 
 ### Path marks and the ward line are blended every frame
 

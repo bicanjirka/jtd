@@ -288,8 +288,8 @@ the tower's `StrategyBuilds` names and `docs/CONTENT.md`; then
   itself opened), not with state.
 - **A visual is designed before it is built.** Render a real `PreviewBoard` scene, paint competing looks over it in a
   scratch Graphics2D class (stills, then animated GIF loops sent with `SendUserFile`), and wait for approval. Judge the
-  paint cost with a harness loadout of the tower (`PerformanceHarness` `beacons`) against a worktree of the commit
-  before it; a look that draws for every enemy dedupes across lights and drops detail when a frame is crowded.
+  paint cost with `PerformanceHarness pick=<node id>` against a base stored before the change
+  (`docs/TOOLING.md`, "Which run when"); a look that draws for every enemy dedupes across lights and drops detail when a frame is crowded.
 - **Shell.** A large Python heredoc with quotes can break the Bash tool: write the script to a file in the scratchpad
   with the Write tool and run it. Files are CRLF: normalise before matching and write back with CRLF.
 

@@ -10,7 +10,7 @@ maps the packages.
 
 ```bash
 mvn verify                # Spotless + Checkstyle + tests + the skills' Java tools compile - run before every commit
-mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness   # performance budget; loadouts (zones, beacons, hexes, nukes, few-mortars, only=<TYPE>, board=<tier>, boss=<id>) and flags (--shares, --gate-shares, --draws, --jfr, numbers=, observe=) go in -Dexec.args, listed in docs/TOOLING.md
+mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness   # performance check, half a minute; its last lines say what to do next; --full, loadouts and flags in docs/TOOLING.md
 mvn test-compile pitest:mutationCoverage -Dpit.targetClasses='td.tower.*' -Dpit.targetTests='td.tower.*'   # mutation testing on demand, never in verify: narrow both to the package you changed; report in target/pit-reports/index.html
 python .claude/skills/jtd-dead-code-sweep/sweep.py   # production code only tests call, on demand after `mvn -q test-compile`; kept.txt holds what stays
 ```
@@ -36,9 +36,11 @@ Checkstyle, not into a `CLAUDE.md` (`docs/DESIGN.md` §15).
   `jtd-run` has the attach recipe. Enemies have Observe traces first.
 - A test of a figure a panel shows builds its input the way the panel does, not through a
   convenient factory.
-- Performance budget (p99, the built-in level with the most buildable cells, every one a tower): tick ≤ 1 ms,
-  frame build ≤ 2 ms, ≤ 1 MB allocated per frame build, paint ≤ 12 ms headless at 1x and ≤ 16 ms at 2x.
-  `td.PerformanceHarness` exits 1 when over, and 2 with no verdict when the machine reads slow (run it again then); run it after changing per-tick, per-frame or painting code. Tests: 5 s each, 60 s per fork.
+- Performance budget, on the board and rounds `td.PerformanceHarness` plays: tick ≤ 1 ms, frame build ≤ 2 ms and ≤ 1 MB
+  allocated (p99); paint at 2x ≤ 8 ms for a typical frame and ≤ 24 ms at p99; paint at 1x ≤ 12 ms at p99. Before
+  changing per-tick, per-frame or painting code run it once with `--store`; after the change run it with no flag and do
+  what its last lines say. A tick or frame build it calls slower than the base gets a fix. `--full` once a feature,
+  before its last commit. Which run when: `docs/TOOLING.md`. Tests: 5 s each, 60 s per fork.
 - Feature requests live in `docs/features/`, one doc per feature. Content tables (towers,
   enemies, levels) live in `docs/CONTENT.md`, the rules and controls in `docs/GAMEPLAY.md`, the
   wave-script tables in `docs/WAVE-SCRIPTS.md`; `README.md` is the landing page.

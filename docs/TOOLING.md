@@ -16,17 +16,39 @@ control has an `Alt` shortcut.
 
 ## Performance harness
 
-`td.PerformanceHarness` fills a level with towers (the one that has the most buildable cells, or a level boss's own),
-plays it several times with the same seed, and exits with an error when the 99th-percentile tick or frame build goes
-over budget, a frame build allocates too much, or headless painting is too slow at 1x or 2x; the budget is in
-`CLAUDE.md`. A play is measured from when its towers have landed: they are placed all at once, which no player can do.
-Each figure is the median of the measured passes' p99, printed with their spread. The frames a boss's turn
-holds still have rows of their own (Held build, alloc, 1x, 2x), against the same budget.
+`td.PerformanceHarness` builds the board a strong player ends a level with, two towers of every type with every node
+the two can have between them, plays the last rounds of the level with the most buildable cells against it several times
+with the same seed, and judges ticks, frame builds and headless paints by the budget in `CLAUDE.md`. A play is measured
+from when its towers have landed: they are placed all at once, which no player can do. The figure beside a limit is the
+p50 of every sample or the median of the measured passes' p99, printed with their spread. The frames a boss's turn holds
+still have rows of their own (Held), against the same budget.
 
-```bash
-mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness                           # the budget check
-mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness -Dexec.args="zones --shares"  # a loadout, with flags
-```
+### Which run when
+
+Every run is `mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness -Dexec.args="..."` with:
+
+| Arguments | What it plays | Time | When |
+|---|---|---|---|
+| `--store` | the short run, kept as the base of this checkout | 35 s | once, on unchanged code, before the first change |
+| none | the short run: 2x paint only, three passes; printed beside the base | 35 s | after every change to per-tick, per-frame or painting code |
+| `pick=<node id>` | the same, the first tower of that type taking the node | 35 s | when the run names what you changed as "Not on this board"; store a base with the same `pick=` |
+| `boss=<id>` | that boss's fight, at the same length | 30 s to 2 min | when you changed that boss, its spells or what its fight paints |
+| `only=<TYPE>`, `zones`, `hexes`, `nukes`, `beacons` | a tower on every cell, most of one kind; never judged | 1 to 2 min | to learn what a look costs in a crowd: report it, don't tune to it |
+| `--full` | the same board and rounds at 1x and 2x, five long passes | 2.5 min | once a feature, in the background, before its last commit; and when a short run says `CLOSE` |
+| `rounds=all` | the whole level, judged on p99 only | 35 s | when you changed an enemy the last rounds do not send |
+| `--draws`, `--shares`, `--jfr` | any of them, and where the time went | adds to it | only after a run said `SLOWER`, `CLOSE` or `OVER` |
+
+The last lines of a run say what it comes to:
+
+- `WITHIN`: every figure is well inside its limit. Go on.
+- `CLOSE`: run it again with `--full`; that run decides. If it is within, judge later short runs by the base.
+- `OVER`: fix it, or report it if the cause is not yours.
+- `SLOWER THAN THE BASE`: a tick or a frame build gets a fix; a paint is reported with its size.
+- `NO VERDICT`: the machine reads slow. Run it again; twice in a row, stop and say so.
+- `Not on this board`: the run says nothing about how those nodes look.
+
+A short run shows a change of 15 % or more, and does not paint at 1x. Builders run short runs; whoever leads the work runs
+`--full`. It exits with 1 when over or slower than the base, and with 2 when there is no verdict.
 
 **Check the hardware before a run you judge.** Many PCs have fast and slow cores, and the system may put a run in the
 background on the slow ones, where every figure reads far too high. So first find out:
@@ -39,7 +61,7 @@ background on the slow ones, where every figure reads far too high. So first fin
 Every tool that measures, this one and the balance tools, first takes Windows' power throttling ("efficiency mode") off its
 own process, waits while another measuring tool runs on this PC (it says which, and how long it waited), and times a
 fixed piece of work against the best this PC has read (`.jtd/machine-speed.txt` in the user's home): `td.MeasuringRun`.
-On a slow machine the harness gives no verdict, and a balance tool only takes longer: its figures do not depend on speed. That finds a
+On a slow machine the harness waits up to a minute for it to settle, then gives no verdict and stores no base, and a balance tool only takes longer: its figures do not depend on speed. That finds a
 slow run; it doesn't say why, and a PC's first run has nothing to compare with.
 
 The report ends with a `Game:` line, a short figure of how every play ended: ticks, economy, leaks, and each tower's
@@ -50,29 +72,28 @@ to leave the game alone (a faster tick) proves it by leaving the line as it was.
 normal speed, so work done once (a picture first seen, a ground laid again) falls on many times as large a share of its
 frames. For that kind of cost the figure is stricter than play.
 
-What fills the board (one loadout a run; none is every tower type):
+The crowds (with `pick=<node id>` every tower of that type takes the node):
 
-| Argument | Loadout |
+| Argument | Towers |
 |---|---|
 | `zones` | only the towers that leave ground zones, each with the upgrades that make the most of them |
 | `beacons` | Beacons among the towers they light, each Beacon with every node |
 | `hexes` | Hexers casting Doom and Backlash among towers that burn and shoot |
 | `nukes` | Mortars that fire Barrages and fuse Heavies into Nukes |
-| `few-mortars` | the five Mortars a player builds at most, each with every node, among every other tower type: what the Mortar's shots are judged by |
 | `only=<TYPE>` | one tower type (a `TowerFactory.Type` name), each with every node |
-| `board=<tier>` | every tower type, each with every node up to that tier (1 to 4), against the whole level: what an upgraded board costs apart from one boss's fight |
-| `boss=<id>` | a boss's whole fight in the first round that sends it, or the boss alone where no level does, against every tower bought whole up to the lowest tier that lets nothing by; played again while another fits in the pass (the Loadout line's `plays`) |
 
-Flags, with any loadout:
+`boss=<id>` plays a boss's whole fight in the first round that sends it, or the boss alone where no level does, against the
+default board bought up to the lowest tier that lets nothing by.
+
+Further flags, with any loadout:
 
 | Flag | What it adds |
 |---|---|
-| `--shares` | paints each painted frame a third time at 2x, timed family by family (`td.ui.render.PaintFamily`: ground and fields, what stands on zones, towers, enemies, shots with impacts and fire, signals), and reports each family's p99 against its share of the 2x budget (`PerformanceHarness.shareMillis`); the gated paints stay untimed inside |
-| `--gate-shares` | as `--shares`, and fails the run on a family over its share |
+| `--shares` | paints each painted frame once more at 2x, timed family by family (`td.ui.render.PaintFamily`: ground and fields, what stands on zones, towers, enemies, shots with impacts and fire, signals), and reports each family's p50 and p99; the judged paints stay untimed inside |
 | `--draws` | paints each painted frame once more at 2x, timed by the kind of draw (a draw record's class, or one of `td.ui.board.BoardStage`), and prints a table for the frames in play and one for the held: each kind's mean over all frames, over the middle fifth and over the slowest 2 %, its own p99, and what filled the twelve slowest frames. `(first sights)` is what pictures painted for the first time took, counted in their kinds too; `(outside the kinds)` is mostly pictures painted ahead in the time a cheap frame leaves |
 | `--jfr` | records the measured passes with Flight Recorder to `target/perf.jfr` and prints the top CPU and allocation per phase; for the EDT's stacks, `jfr print --stack-depth 300` |
-| `numbers=auto`, `numbers=all` | loads the board with damage numbers in that mode (they are Off otherwise); the report's Loadout line gives the most on screen at once |
-| `observe=one`, `observe=all` | keeps one enemy, or every enemy, observed as the dev panel's Observe does, each writing its trace to the log: what a trace costs, never held to the budget |
+| `numbers=auto`, `numbers=all` | loads the board with damage numbers in that mode (they are Off otherwise); the report gives the most on screen at once |
+| `observe=one`, `observe=all` | keeps one enemy, or every enemy, observed as the dev panel's Observe does, each writing its trace to the log: what a trace costs, not what the budget is for |
 
 ## Logging
 

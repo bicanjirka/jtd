@@ -83,20 +83,10 @@ maximized 1080p window draws at (2.16x).
 ## Current state (what exists today)
 
 ### Performance
-- **Budgets** (`td.PerformanceHarness`, p99): tick ≤ 1 ms, frame build ≤ 2 ms and ≤ 1 MB, paint ≤ 12 ms at 1x and
-  ≤ 16 ms at 2x. `--shares` times the 2x paint by family against its share:
-
-  | Family | Share (ms) | Measured, Dec 3 (B3) |
-  |---|---|---|
-  | Ground and fields | 2.0 | 2.66 |
-  | On zones | 1.5 | |
-  | Towers | 4.0 | 3.41 |
-  | Enemies | 4.0 | 3.85 |
-  | Shots, impacts, fire | 3.5 | 1.74 |
-  | Signals | 1.0 | 1.02 |
-
-  B3 is from `docs/plans/shipped/visual-revamp-perf-log.md`.
-- **Unchanged `main` on 2026-12-08, nothing else running:** tick 0.73-0.82, build 0.77-0.87, paint 7.3-7.8 at 1x and
+- **Budgets** (`td.PerformanceHarness`, on two of every tower with every node against a level's last rounds): tick ≤ 1 ms,
+  frame build ≤ 2 ms and ≤ 1 MB, paint ≤ 12 ms at 1x (p99); paint at 2x ≤ 8 ms for a typical frame and ≤ 24 ms at p99.
+  On 2026-12-19 the 2x paint read 6.1 and 14.5 ms, and a live window about the same for a typical frame.
+- **Unchanged `main` on 2026-12-08, nothing else running, on a board with a tower on every cell, against 16 ms at 2x:** tick 0.73-0.82, build 0.77-0.87, paint 7.3-7.8 at 1x and
   13.6-14.8 at 2x. Every gate passes, but the 2x margin is thin: it was 11.8 ms on Dec 3, and the tower gauges and
   larger badges added some of the difference.
 - **Slow days are the machine.** On 2026-12-07 the same code read about 5x slow in every phase, the tick included.

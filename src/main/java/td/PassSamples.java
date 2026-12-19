@@ -25,11 +25,13 @@ final class PassSamples {
      *
      * @param p50      of every sample
      * @param max      of every sample
-     * @param passP99s the p99 of each pass that has a sample, lowest first
+     * @param passP50s the p50 of each pass that has a sample, lowest first
+     * @param passP99s the p99 of each, lowest first
      */
-    record Summary(long p50, long max, List<Long> passP99s) {
+    record Summary(long p50, long max, List<Long> passP50s, List<Long> passP99s) {
 
         Summary {
+            passP50s = List.copyOf(passP50s);
             passP99s = List.copyOf(passP99s);
         }
 
@@ -59,18 +61,21 @@ final class PassSamples {
     Summary summary() {
         long[] all = Arrays.copyOf(this.samples, this.ends.getLast());
         Arrays.sort(all);
+        List<Long> p50s = new ArrayList<>();
         List<Long> p99s = new ArrayList<>();
         int start = 0;
         for (int end : this.ends) {
             if (end > start) {
                 long[] pass = Arrays.copyOfRange(this.samples, start, end);
                 Arrays.sort(pass);
+                p50s.add(percentile(pass, 0.50));
                 p99s.add(percentile(pass, 0.99));
             }
             start = end;
         }
+        p50s.sort(null);
         p99s.sort(null);
-        return new Summary(percentile(all, 0.50), all[all.length - 1], p99s);
+        return new Summary(percentile(all, 0.50), all[all.length - 1], p50s, p99s);
     }
 
     private static long percentile(long[] sorted, double p) {

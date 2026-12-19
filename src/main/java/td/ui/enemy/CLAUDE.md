@@ -41,7 +41,7 @@
    `Stamps` whatever covers much of the board and does not change each frame.
 6. Fire, a shield's egg and status signs cover a boss's body, so a phase shows round it too: in the ground, its light
    and its bar, not on the body alone.
-7. In a phase of its own a boss may lay a flat fill over the board, if its fight alone keeps the gate
-   (`td.PerformanceHarness boss=<id> --shares`). Never a kept picture as large as the board, and never a dark of its
+7. In a phase of its own a boss may lay a flat fill over the board, if its fight alone keeps the budget
+   (`td.PerformanceHarness boss=<id>`). Never a kept picture as large as the board, and never a dark of its
    own: the board's mood is the only one (ADR 0042). A board-wide light brightens at most once a second, so it never
    flashes.

@@ -4,9 +4,8 @@ import td.GameEngine;
 import td.cell.CellGrid;
 import td.economy.EconomyDelta;
 import td.level.LevelDefinition;
-import td.path.ArcLengthPath;
+import td.path.PathSamples;
 import td.path.Point;
-import td.path.Vec2;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.util.RandomSource;
@@ -27,28 +26,25 @@ import java.util.Map;
  */
 public final class BoardSurvey {
 
-    /** Path samples this many pixels apart. */
-    private static final double SAMPLE_PIXELS = 4.0;
-
     private final LevelDefinition level;
     private final int scale;
     private final List<Point> buildable;
-    private final List<List<Vec2>> samples;
+    private final PathSamples samples;
     private final Map<TowerFactory.Type, Float> reach;
     private final Map<TowerFactory.Type, Map<Point, Double>> coverage;
 
-    private BoardSurvey(LevelDefinition level, int scale, List<Point> buildable, List<List<Vec2>> samples,
+    private BoardSurvey(LevelDefinition level, int scale, List<Point> buildable, PathSamples samples,
                         Map<TowerFactory.Type, Float> reach) {
         this.level = level;
         this.scale = scale;
         this.buildable = List.copyOf(buildable);
-        this.samples = samples.stream().map(List::copyOf).toList();
+        this.samples = samples;
         this.reach = Collections.unmodifiableMap(new EnumMap<>(reach));
         Map<TowerFactory.Type, Map<Point, Double>> byType = new EnumMap<>(TowerFactory.Type.class);
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
             Map<Point, Double> cells = new LinkedHashMap<>();
             for (Point cell : this.buildable) {
-                cells.put(cell, this.pathWithin(cell, this.reach.get(type)));
+                cells.put(cell, samples.within(cell.centre(scale), this.reach.get(type)));
             }
             byType.put(type, Collections.unmodifiableMap(cells));
         }
@@ -69,11 +65,8 @@ public final class BoardSurvey {
                 }
             }
         }
-        List<List<Vec2>> samples = new ArrayList<>();
-        for (PathRuntime runtime : engine.getGameWorld().level().paths()) {
-            samples.add(sample(runtime, engine.getGameWorld().getBoard().pixelWidth(),
-                    engine.getGameWorld().getBoard().pixelHeight()));
-        }
+        PathSamples samples = PathSamples.of(engine.getGameWorld().level().paths().stream().map(PathRuntime::path).toList(),
+                engine.getGameWorld().getBoard().pixelWidth(), engine.getGameWorld().getBoard().pixelHeight());
         engine.getGameWorld().economy().apply(EconomyDelta.credits(1_000_000));
         Map<TowerFactory.Type, Float> reach = new EnumMap<>(TowerFactory.Type.class);
         int next = 0;
@@ -83,19 +76,6 @@ public final class BoardSurvey {
             reach.put(type, tower.getRangeReal());
         }
         return new BoardSurvey(level, scale, buildable, samples, reach);
-    }
-
-    private static List<Vec2> sample(PathRuntime runtime, int width, int height) {
-        List<Vec2> points = new ArrayList<>();
-        ArcLengthPath.of(runtime.path()).ifPresent(path -> {
-            for (double d = 0; d <= path.totalLength(); d += SAMPLE_PIXELS) {
-                Vec2 at = path.poseAt(d).position();
-                if (at.x() >= 0 && at.y() >= 0 && at.x() < width && at.y() < height) {
-                    points.add(at);
-                }
-            }
-        });
-        return points;
     }
 
     public LevelDefinition level() {
@@ -114,7 +94,7 @@ public final class BoardSurvey {
 
     /** How many paths the level has. */
     public int pathCount() {
-        return this.samples.size();
+        return this.samples.pathCount();
     }
 
     /** {@code type}'s reach in pixels, unbuffed. */
@@ -129,22 +109,6 @@ public final class BoardSurvey {
 
     /** Pixels of path {@code pathIndex} within {@code radius} pixels of {@code cell}'s centre. */
     public double pathWithin(Point cell, double radius, int pathIndex) {
-        Vec2 centre = cell.centre(this.scale);
-        double r2 = radius * radius;
-        long near = this.samples.get(pathIndex).stream()
-                .filter(p -> square(p.x() - centre.x()) + square(p.y() - centre.y()) <= r2).count();
-        return near * SAMPLE_PIXELS;
-    }
-
-    private double pathWithin(Point cell, double radius) {
-        double total = 0;
-        for (int i = 0; i < this.samples.size(); i++) {
-            total += this.pathWithin(cell, radius, i);
-        }
-        return total;
-    }
-
-    private static double square(double v) {
-        return v * v;
+        return this.samples.within(cell.centre(this.scale), radius, pathIndex);
     }
 }

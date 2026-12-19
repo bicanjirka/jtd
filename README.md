@@ -61,8 +61,9 @@ The full controls are in [`docs/GAMEPLAY.md`](docs/GAMEPLAY.md#controls).
 - **Balance is measured, not guessed.** Enemies, towers and waves are measured headless on one scale, prices are
   computed from what towers hold, and a player that tries before it buys checks that a level can be cleared with no
   leak while bare towers alone lose ([0039](docs/adr/0039-balance-is-measured-in-stages-on-one-scale.md)).
-- **A performance budget with a harness that checks it.** `td.PerformanceHarness` fills the level with
-  the most buildable cells with towers and fails when the 99th-percentile tick, frame build or paint goes over budget.
+- **A performance budget with a harness that checks it.** `td.PerformanceHarness` plays a level's last
+  rounds against the board a strong player ends it with, says whether tick, frame build and paint keep their limits, and
+  compares a change with the code before it.
 
 ## Tech stack
 

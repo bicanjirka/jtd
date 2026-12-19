@@ -1,8 +1,8 @@
 package td.ui.render;
 
 /**
- * Which share of the paint a board visual is charged to: the performance harness times the paint by family and holds
- * each to a share of the budget, so one family cannot eat another's room. What the frame paints ahead of its scene (the
+ * Which part of the paint a board visual is charged to: the performance harness times the paint by family, so a slow
+ * paint says whose it is. What the frame paints ahead of its scene (the
  * ground, the path marks, the cell highlight, the zone patches) and the board's flash are charged by the painter.
  */
 public enum PaintFamily {

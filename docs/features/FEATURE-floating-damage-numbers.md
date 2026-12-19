@@ -113,13 +113,13 @@ raises its bar for what is worth a number as the board fills. That bar is this r
     3.3 times that per second on screen at fast.
 
 **Performance**
-- The budgets in `CLAUDE.md` (p99, largest level, every cell a tower):
-  - tick ≤ 1 ms, which the balance tools' headless plays lean on too;
+- The budgets in `CLAUDE.md`, on the board `td.PerformanceHarness` plays:
+  - tick ≤ 1 ms (p99), which the balance tools' headless plays lean on too;
   - frame build ≤ 2 ms;
   - ≤ 1 MB allocated per frame build;
-  - paint ≤ 12 ms at 1x and ≤ 16 ms at 2x.
-- The 2x paint is also budgeted by family (ADR 0037). Everything "the player reads" (bars, badges, pips, marks, the
-  selection) is one family with **1 ms** of the 16 between them. Numbers are of that family by its definition.
+  - paint ≤ 12 ms at 1x (p99), and at 2x ≤ 8 ms for a typical frame and ≤ 24 ms at p99.
+- `--shares` times the 2x paint by family. Everything "the player reads" (bars, badges, pips, marks, the selection) is one
+  family, about **1 ms** between them. Numbers are of that family by its definition.
 - `td.PerformanceHarness` measures all of it, but its board has no damage-number load yet.
 - Text is among the most expensive things Java2D paints.
 

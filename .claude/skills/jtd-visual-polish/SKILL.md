@@ -79,10 +79,11 @@ is committed.
 
 ## Speed
 
-Look first, then speed. Judge on the board a real game has, never on a board full of one thing: the Mortar's art on
-`few-mortars`, five of them. Ask what a real game holds before a stress loadout limits a look, and report those that are
-over. What is alike in many frames is a kept picture; what must move smoothly is filled live; decide by measuring
-(`td.PerformanceHarness`, `docs/TOOLING.md`), with the baseline from the commit before.
+Look first, then speed. Run `td.PerformanceHarness --store` before the first change, with `pick=<node id>` for a node the
+default board lacks; after each round the same run without `--store`, and do what its last lines say; `--full` once at the
+end (`docs/TOOLING.md`, "Which run when"). A crowd loadout (`only=`, `nukes`) tells what a look costs among many of its
+kind: report it, don't limit a look by it. What is alike in many frames is a kept picture; what must move smoothly is
+filled live; decide by measuring.
 
 ## Report
 

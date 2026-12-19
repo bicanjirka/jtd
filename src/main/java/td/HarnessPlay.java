@@ -14,8 +14,9 @@ interface HarnessPlay {
     /** Whether nothing is left to play. */
     boolean isOver();
 
-    /** Every round of {@code engine}'s level, the next sent as soon as one is cleared. */
-    static HarnessPlay wholeLevel(GameEngine engine) {
+    /** The rounds of {@code engine}'s level from {@code first} on, the first being 0, the next sent as soon as one is cleared. */
+    static HarnessPlay from(GameEngine engine, int first) {
+        jump(engine, first);
         return new HarnessPlay() {
             @Override
             public void send() {
@@ -31,8 +32,7 @@ interface HarnessPlay {
 
     /** Only the round {@code round}, the first being 0. */
     static HarnessPlay round(GameEngine engine, int round) {
-        engine.requestJumpToWave(round + 1);
-        engine.doTick(HarnessLoadout.LANDED_AT);
+        jump(engine, round);
         return new HarnessPlay() {
             private boolean sent;
 
@@ -64,5 +64,10 @@ interface HarnessPlay {
                 return engine.isWaveReady() && engine.getGameWorld().enemies().aliveCount() == 0;
             }
         };
+    }
+
+    private static void jump(GameEngine engine, int round) {
+        engine.requestJumpToWave(round + 1);
+        engine.doTick(HarnessLoadout.LANDED_AT);
     }
 }
