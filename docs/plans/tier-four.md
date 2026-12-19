@@ -276,23 +276,17 @@ this says what is owed. W2 removes this section when the plan moves to `shipped/
   since the feature and fixed in three commits of their own: Aerie alone (tick 1.105 ms and 1051 KB a frame build;
   0.72 ms and 557 KB with the fix; 0.937 ms and 668 KB before the feature), Obelisk alone (held frames 18.0 ms at 2x;
   11.3 ms with the fix; 8.7 ms before). With the fixes the default loadout reads tick 0.62 ms and paint 13.7 ms at 2x.
-- **Owed at Phase 3's end, before its acceptance: one look at the ticks that are in budget but slower than before
-  the feature** (`29363b3f6`, p99, same machine and day): `beacons` 0.78 to 0.90 ms, `few-mortars` 0.57 to 0.68 ms,
-  Obelisk alone 0.35 to 0.46 ms (its board holds 92 enemies at the peak against 80, and a profile put the feature's
-  own Obelisk code at 9% of its tick), default 0.585 to 0.62 ms. Profile each against the base (`--jfr`), fix what
-  the rules do not need, and report to the owner what remains and why. Faster than before: Aerie, Sniper and Burst
-  alone, `zones`; the same: `hexes`, `nukes`, Scorcher and Mortar alone.
 - At a phase's end run the harness the same way: pinned, on `main`'s tip, in a worktree that holds a copy of the main
   checkout's `perf/machine-speed.txt`: the default loadout, `beacons`, `hexes`, `zones`, `nukes`, `few-mortars` and
   `only=` each of the six towers, and the same run on the phase's base to compare with. **The owner's measure
   (2026-12-18): a slower engine (tick, frame build) is not accepted and gets a fix; a small slowdown in painting is
   accepted, since `/jtd-visual-polish` redoes the towers' looks later; a large one in painting is not.**
-- **Phase 3 is built, reviewed and on `main`** (2026-12-18, night): AE0, the bell follow-ups, AE2, OB2, SN2, BU2, SC2,
-  each with its review fixes, then two commits that keep `DefinedEnemyMob` and `GameWorld` inside their limits
-  (`MobHitTaker`, `EnemyWatches`), the save format (22) and the ice ledger's fix. `mvn verify` is green on the stack
-  (2789 tests). Decisions R28 to R34 came out of it. **Not yet accepted by the owner and not yet squashed.**
-- **Phase 3's performance** (pinned, on `f28becd6d`; p99; base is `29363b3f6`, before the feature). The first run put
-  a board of Scorchers over the tick budget (1.195 ms); two commits of their own brought it back, with every
+- **Phase 3** is built and accepted by the owner (2026-12-19), one commit per tower and one for the exit watch with
+  the Alarm's signs. Kept as commits of their own: the two that keep `DefinedEnemyMob` and `GameWorld` inside their
+  limits (`MobHitTaker`, `EnemyWatches`), the save format (22), the ice ledger's fix and the two speed fixes.
+  `mvn verify` is green on its tip (2797 tests). Decisions R28 to R34 came out of it.
+- **Phase 3's performance** (pinned, on the phase's tip; p99; base is `29363b3f6`, before the feature). The first run
+  put a board of Scorchers over the tick budget (1.195 ms); two commits of their own brought it back, with every
   loadout's `Game:` fingerprint unchanged: a mob's stats are resolved again only when an arriving effect changes
   them, and a Scorcher keeps its spec. Ticks now, base in brackets: default 0.57 (0.585), `beacons` 0.74 (0.78),
   `hexes` 0.43 (0.45), Obelisk alone 0.24 (0.35), Scorcher alone 0.71 (0.96), Aerie alone 0.42 (0.94), Sniper alone
@@ -302,9 +296,9 @@ this says what is owed. W2 removes this section when the plan moves to `shipped/
   Pursuit), and the frame build draws the Beacon's lantern panes and the sheet's new ability rows. Told to the owner
   at acceptance. Paint: all in budget that was; Burst alone at 2x 13.5 ms (11.2), Obelisk alone at 2x 8.3 ms (6.1).
   Over as before the feature: `zones`, `nukes`, Mortar alone.
-- **Then:** the owner's acceptance of Phase 3 (what it added, how to see it, the readings in `wrap-up.md` § "Carried
-  from the build"), and the squash, one commit per tower as for Phase 2, the performance and tooling fixes apart.
-- **Then Phase 4.** `tier-four/wrap-up.md` § "Carried from the build" holds what Phases 1 and 2 left for it.
+- **Next is Phase 4, in a fresh session** (`tier-four/wrap-up.md`): W1 the buy popup, W2 the docs, W3 the one live
+  pass by an Opus agent, W4 the split final review. Its § "Carried from the build" holds what Phases 1 to 3 left for
+  each of them, with the readings the owner was told at Phase 3's acceptance.
 
 ## Done
 
