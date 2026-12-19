@@ -171,7 +171,7 @@ final class EnemyMeter {
             return new Subject(this.content.withCustomRankedEnemies(ladders), id, this.rank, this.unique);
         }
 
-        /** Whether what it does is done to the allies around it, so that a group of its own kind says little. */
+        /** Whether any of what it does is done to the allies around it, so that a group of its own kind may say little. */
         boolean supports() {
             EnemyDefinition definition = this.definition();
             return definition.supportAura().isPresent() || definition.abilities().stream()
@@ -191,14 +191,18 @@ final class EnemyMeter {
 
         /**
          * What it takes of the mix as a multiple of the Walker: a group of its own kind, or for an enemy that
-         * {@link #supports} the Walkers it walks among, counted as if it alone made the whole difference to them.
+         * {@link #supports} the Walkers it walks among, counted as if it alone made the whole difference to them, when
+         * that is more: one that also stands for itself is weighed by what it does best.
          */
         double blind(Baseline baseline) {
-            if (this.supports()) {
-                return ESCORT_SLOTS * this.company(baseline) - (ESCORT_SLOTS - 1);
-            }
             LevelDefinition lane = PowerBench.lane(this.content, group(this.kind, this.rank));
-            return PowerBench.threshold(lane, baseline.mixAt(), 1, DamageMix.none()) / baseline.mix();
+            double group = PowerBench.threshold(lane, baseline.mixAt(), 1, DamageMix.none()) / baseline.mix();
+            return this.blind(group, this.company(baseline));
+        }
+
+        /** {@link #blind(Baseline)} of one whose own group takes {@code group}, and that in company makes {@code company}. */
+        private double blind(double group, double company) {
+            return this.supports() ? Math.max(group, ESCORT_SLOTS * company - (ESCORT_SLOTS - 1)) : group;
         }
 
         /** What five Walkers and it take of the mix, against six Walkers. */
@@ -304,7 +308,7 @@ final class EnemyMeter {
                     / baseline.pure().get(PowerProbe.SHOT);
             double mix = PowerBench.threshold(lane, baseline.mixAt(), 1, DamageMix.none());
             double company = subject.company(baseline);
-            double blind = subject.supports() ? ESCORT_SLOTS * company - (ESCORT_SLOTS - 1) : mix / baseline.mix();
+            double blind = subject.blind(mix / baseline.mix(), company);
             double oneType = 1;
             EnemyDefinition definition = subject.definition();
             if (!definition.traitsFor(ALL_PHYSICAL).equals(definition.traitsFor(DamageMix.none()))

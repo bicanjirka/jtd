@@ -90,7 +90,7 @@ final class EnemyPage {
         List<String> notes = new ArrayList<>();
         EnemyDefinition definition = power.subject().definition();
         if (power.subject().supports()) {
-            notes.add("supports: weighed among Walkers");
+            notes.add("supports: weighed among Walkers too");
         }
         if (definition.disruption().isPresent()) {
             notes.add("weakens towers");

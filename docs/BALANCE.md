@@ -125,7 +125,8 @@ defence's do.
 - **seen**: the shot while something keeps the enemy revealed.
 - **blind**: what it takes of a balanced mix, a quarter of what the Walker takes of each probe, with a chill. This is
   the enemy's power when the player has not prepared for it. An enemy whose strength is what it does for the enemies
-  around it (an aura, a shove) is weighed among Walkers instead, as if it alone made the whole difference to them.
+  around it (an aura, a shove) is weighed among Walkers too, as if it alone made the whole difference to them, and the
+  larger of the two figures counts.
 - **countered**: the least of its axes: what it takes of its best answer.
 - **unheld**: how much less a chill and a freeze hold it back.
 - **oneType**: for an enemy that adapts to the damage a level deals, how much more a defence of one damage type takes.

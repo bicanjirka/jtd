@@ -356,16 +356,6 @@ wave sends one as a Champion, so the play check has not met them.
 - **Approach:** before a wave sends one, play that level with `PlayCheck` and trim the ability if the best effort
   leaks on it, the Glass Sentinel's first.
 
-### The enemy report weighs every ally-shielding enemy as a pure support
-
-Any ability that puts an effect on the allies in a radius makes `EnemyPowerReport` weigh its caster only by what it
-adds to five Walkers around it. That fits a Mender, but not a slow tank with a side ward: the Champion Golem, its
-Stone Ward on, reads 0.70 Walkers and `BREACH: under the Walker`, while without the ward it reads 1.87.
-
-- **Where:** `td.balance.EnemyMeter.Subject.supports` and `blind`, `EnemyDefinition.supportAura`.
-- **Approach:** weigh a support at least as a group of its own kind would weigh (`max` of both), or count as support
-  only an aura that keeps working (a periodic cast), not a one-off at a health threshold; reread every support row.
-
 ### The level-select screen fits six levels
 
 Every card sits in one row, because a second row leaves a card too little height at the menu's size for its preview,
