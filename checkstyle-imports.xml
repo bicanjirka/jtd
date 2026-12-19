@@ -142,6 +142,9 @@
 
     <!-- How a level went, as values the log, the save and the sheet share. -->
     <subpackage name="result">
+        <allow pkg="td.damage"/>
+        <allow pkg="td.economy"/>
+        <allow pkg="td.tower"/>
         <disallow pkg="td"/>
     </subpackage>
 

@@ -241,7 +241,8 @@ Rejected: a `ConfirmPopup`-style popup (it pauses the game and takes the keys); 
 request keeps the board's frame free of UI).
 
 **D11. `LevelResult` is values in a new package, built in the engine's package.**
-Decision: `td.result` holds the records, with no import of `td.world`, `td.enemy` or `td.save`, so `td.enemy.BossLog`,
+Decision: `td.result` holds the records, with no import of `td.world`, `td.enemy` or `td.save` (it names a tower's
+type and reads its bests from `td.tower`), so `td.enemy.BossLog`,
 `td.save.GameSave` and `td.ui.hud` may all use them. `td.LevelResults` builds one from `GameWorld` and `RoundState`.
 Rejected: `td.world` (`td.save` may not import it); `td.save` (a result is not a save).
 
@@ -437,7 +438,9 @@ Each phase ends in one commit with `mvn verify` green and the game playable.
 ### Phase 4: the result
 
 - **Scope:** `LevelResult` and its building on the deciding tick.
-- **Files:** new `td/result/*.java`, new `td/LevelResults.java`, `td/GameEngine.java`.
+- **Files:** new `td/result/*.java`, new `td/LevelResults.java`, `td/GameEngine.java`,
+  `td/world/LoadedLevel.java` and `td/LevelBuilder.java` (the starting lives, which nothing kept past the load),
+  `checkstyle-imports.xml` (what `result` may import: `td.damage`, `td.economy`, `td.tower`).
 - **Types** (wide records get a narrow factory and `withX`, per the code style):
   - `LevelResult`: `won`, `Headline headline`, `List<TypeTotals> towers`, `Optional<BestTower> mvp`,
     `List<BossRow> bosses`, `DamageShares damage`, `HitRecords records`.
@@ -447,14 +450,17 @@ Each phase ends in one commit with `mvn verify` green and the game playable.
   - `TypeTotals(TowerFactory.Type type, int built, int sold, long damage, int kills)`: `built` counts standing and
     sold towers, the totals are theirs together. Types with none built are left out; the order is by damage, most
     first.
-  - `BestTower(TowerFactory.Type type, Point cell, int tier, long damage, int kills)`: the standing tower with the
-    most damage, the first built on a tie; none when no standing tower dealt any. The tier is the one the tower panel
-    shows.
-  - `bosses`: the log's rows, then a `STANDING` row for each Boss fight alive on the board.
+  - `BestTower(TowerFactory.Type type, int cellX, int cellY, int tier, long damage, int kills)` (no `Point`: AWT is the
+    UI's alone): the standing tower with the most damage, the first built on a tie; none when no standing tower dealt any. The tier is its highest open
+    one, which its sprite shows; the tower panel names none.
+  - `bosses`: `EnemyRoster.bossRows`, the log's rows, then a `STANDING` row for each Boss fight alive on the board.
+  - `HitRecords` names its parts `BestHit(long damage, Type by)` and `BestBlast(long damage, int caught, Type by)`.
+  - Every damage figure is in hundredths, as the tower accounts hold it; the sheet shows points.
   - `DamageShares(long physical, long magic, long pure)`, true damage taken out of its type.
   - `HitRecords(Optional<BestHit> hit, Optional<BestBlast> blast)`, each with its amount and tower type, the best
     over standing and sold towers.
-  - `static LevelResult of(GameWorld world, RoundState round)` in `td.LevelResults`.
+  - `static LevelResult of(GameWorld world, RoundState round, int gameTime)` in `td.LevelResults`; a standing Boss's
+    time runs to `gameTime`.
   - `GameEngine.result()`: `Optional<LevelResult>` behind one `volatile`, set in phase 1's method before the ledger
     closes, emptied in `unloadCurrentLevel`.
 - **Tests:**

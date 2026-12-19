@@ -11,6 +11,7 @@ import td.enemy.EnemyMob;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
 import td.path.Lane;
+import td.result.LevelResult;
 import td.save.GameSave;
 import td.tower.Tower;
 import td.tower.TowerFactory;
@@ -60,6 +61,8 @@ public class GameEngine {
     private volatile long gameSeed = 0L;
     // The game as the last wave was sent, published whole as it is sent.
     private volatile Optional<GameSave> checkpoint = Optional.empty();
+    // Written once, on the tick that decides the level.
+    private volatile Optional<LevelResult> result = Optional.empty();
 
     public GameEngine(GameHost host) {
         this(new GameWorld(host));
@@ -131,6 +134,11 @@ public class GameEngine {
         return this.round.outcome();
     }
 
+    /** How the level ended, every figure as of the tick that decided it; empty until then. The outcome is told first. */
+    public Optional<LevelResult> result() {
+        return this.result;
+    }
+
     /** The round as one value, for a reader that needs more than one part of it to agree. */
     RoundState round() {
         return this.round;
@@ -181,6 +189,7 @@ public class GameEngine {
         this.round = RoundState.before(0);
         this.gameWorld.waves().reset();
         this.checkpoint = Optional.empty();
+        this.result = Optional.empty();
     }
 
     /**
@@ -327,12 +336,13 @@ public class GameEngine {
     }
 
     /**
-     * Closes the books if the level was decided since {@code before}. Whatever decides a level calls this, once all that
-     * still counts is paid.
+     * Reads the level's result and closes the books if it was decided since {@code before}. Whatever decides a level calls
+     * this, once all that still counts is paid.
      */
     private void closeIfOver(RoundState before) {
         LevelOutcome reached = this.outcome();
         if (reached.isOver() && !before.outcome().isOver()) {
+            this.result = Optional.of(LevelResults.of(this.gameWorld, this.round, this.tickTime));
             this.gameWorld.economy().close();
             LOG.info("Level over - {}, score={}", reached, this.gameWorld.economy().getScore());
         }

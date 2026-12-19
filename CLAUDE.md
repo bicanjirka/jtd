@@ -108,6 +108,7 @@ frame build reads them.
   in `TickRate`.
 - Ticks run on after the outcome, where towers stand down and nothing counts (ADR 0052): money, score and lives go
   through `EconomyLedger`, which is closed then; any other figure a tower or the player gains asks its `isClosed()`.
+  A figure for the results sheet is read into `LevelResult` on the deciding tick, in `LevelResults.of`.
 
 ## Code style
 

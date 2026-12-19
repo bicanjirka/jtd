@@ -87,7 +87,8 @@ final class LevelBuilder {
             pathRuntimes.add(new PathRuntime(lane, pathWaves, pathDefinition.color(), pathDefinition.speedMultiplier()));
         }
         markUnbuildableCells(grid, pathRuntimes, scale);
-        return new LoadedLevel(grid, BoardGeometry.of(scale, width, height), pathRuntimes, catalog, level.ground());
+        return new LoadedLevel(grid, BoardGeometry.of(scale, width, height), pathRuntimes, catalog)
+                .withGround(level.ground()).withStartingLives(level.startingLives());
     }
 
     private static String pathName(LevelDefinition level, int pathIndex) {

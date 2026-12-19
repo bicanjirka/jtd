@@ -22,6 +22,7 @@ import td.enemy.AbilitySpawnShape;
 import td.enemy.AbilityTerm;
 import td.enemy.AdaptiveResist;
 import td.enemy.BodyArchetype;
+import td.enemy.BossScore;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
@@ -60,6 +61,10 @@ import td.path.Point;
 import td.path.Vec2;
 import td.path.smoothing.CornerSmoothing;
 import td.projectile.CannonballProjectile;
+import td.result.BestTower;
+import td.result.BossRow;
+import td.result.LevelResult;
+import td.result.TypeTotals;
 import td.save.BreachSave;
 import td.save.GameSave;
 import td.save.GameSaveText;
@@ -70,6 +75,7 @@ import td.stat.TowerFreezes;
 import td.tower.Tower;
 import td.tower.TowerBuffState;
 import td.tower.TowerFactory;
+import td.tower.TowerInspection;
 import td.tower.TowerModifiers;
 import td.tower.TowerStatLine;
 import td.tower.TowerStatRow;
@@ -2061,7 +2067,9 @@ class GameEngineTest {
         while (tick < 200 && engine.getGameWorld().projectiles().getProjectiles().isEmpty()) {
             engine.doTick(++tick);
         }
+        Optional<LevelResult> resultInPlay = engine.result();
         loseLevel(engine, ++tick);
+        LevelResult resultAtEnd = engine.result().orElseThrow();
         EconomyState economyAtEnd = engine.getGameWorld().economy().state();
         TowerTally tallyAtEnd = tower.record().tally();
         Optional<GameSave> checkpointAtEnd = engine.checkpoint();
@@ -2079,6 +2087,9 @@ class GameEngineTest {
         assertThat(aliveAtEnd).isEqualTo(2);
         assertThat(engine.getGameWorld().enemies().aliveCount()).isZero();
         assertThat(engine.getGameWorld().enemies().leaks() - leaksAtEnd).as("one shot, one escaped").isEqualTo(1);
+        assertThat(resultInPlay).isEmpty();
+        assertThat(engine.result()).contains(resultAtEnd);
+        assertThat(resultAtEnd.headline().left()).isEqualTo(economyAtEnd);
         assertThat(engine.getGameWorld().economy().state()).isEqualTo(economyAtEnd);
         assertThat(tower.record().tally()).isEqualTo(tallyAtEnd);
         assertThat(engine.outcome()).isEqualTo(LevelOutcome.LOST);
@@ -2087,6 +2098,35 @@ class GameEngineTest {
         assertThat(engine.checkpoint()).isEqualTo(checkpointAtEnd);
         assertThat(engine.save()).isEmpty();
         assertThat(engine.cells().at(3, 1).hasTower()).isFalse();
+    }
+
+    @Test
+    void theLastKillsTowerAndBossAreInTheResultAsTheTowersPanelShowsThem() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("warlord")), 100_000)
+                .withCustomRankedEnemies(List.of(RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord")
+                        .withHealthAndPrice(1, 5).withBossScore(new BossScore(100)), 10))));
+        Tower tower = placeSniper(engine, 1, 1);
+        engine.nextWave();
+        int scoreBefore = engine.getGameWorld().economy().getScore();
+        int tick = 0;
+
+        while (tick < 500 && !engine.outcome().isOver()) {
+            engine.doTick(++tick);
+        }
+
+        LevelResult result = engine.result().orElseThrow();
+        TowerInspection panel = tower.inspect();
+        int scored = engine.getGameWorld().economy().getScore() - scoreBefore;
+        assertThat(result.won()).isTrue();
+        assertThat(panel.kills()).isEqualTo(1);
+        assertThat(panel.damageDealt()).isPositive();
+        assertThat(result.towers()).singleElement()
+                .returns(panel.damageDealt(), TypeTotals::damage).returns(panel.kills(), TypeTotals::kills);
+        assertThat(result.mvp()).get()
+                .returns(panel.damageDealt(), BestTower::damage).returns(panel.kills(), BestTower::kills);
+        assertThat(result.bosses()).singleElement()
+                .returns(BossRow.End.KILLED, BossRow::end).returns(scored, BossRow::score);
     }
 
     @Test
@@ -2134,6 +2174,7 @@ class GameEngineTest {
         engine.loadLevel(level);
 
         assertThat(engine.outcome()).isEqualTo(LevelOutcome.PLAYING);
+        assertThat(engine.result()).isEmpty();
         assertThat(engine.getGameWorld().economy().doPay(1)).isTrue();
         assertThat(engine.nextWave()).isTrue();
     }
@@ -2148,6 +2189,7 @@ class GameEngineTest {
         Optional<String> problem = engine.restartWave();
 
         assertThat(problem).isEmpty();
+        assertThat(engine.result()).isEmpty();
         assertThat(engine.save()).contains(beforeSending);
         assertThat(engine.getGameWorld().economy().doPay(1)).isTrue();
     }
