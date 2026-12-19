@@ -158,6 +158,13 @@ Short records. Each says what it replaces. Only R4 and R1 change a record in `do
 | R25 | **A rune's shadow reaches everywhere within the Sundial's reach**, not only where the shadow lies. **A Knell strikes an enemy once for each rune**, however many knelling stones' fields hold it. **The Alarm sounds while any enemy, hidden ones too, is past the finish line or within 4 cells of its exit**, whichever is further out. | Owner, 2026-12-18: a fixed 8 cells makes no sense on some levels; one rule for a rune, counted or knelled. | A rune striking outside the field only under the shadow itself; each knelling stone striking; an Alarm at a fixed 8 cells; an Alarm deaf to hidden enemies. |
 | R26 | **The Grudge raises every shot of its Sniper, and the first crit of a shot it aimed, at any enemy, spends it**; a hop adds a stack on a high rank (R17) and never spends. **A hop of a Hollow Point round Bleeds its enemy too.** **A dodged shot does not hop.** **The Beacon in its own light counts for Kinship and may be Mentor's apprentice.** | Owner, 2026-12-18: a crit on anyone spends the Grudge; the orchestrator's catch, accepted: a hop's crit on a bystander would throw away what was built for the prey. | A Grudge only against high ranks that waits for the next one; a hop that carries the stats and no Bleed; a missed shot that flies on; a Beacon left out of its own Kinship or Mentor. |
 | R27 | **What asks about the end of a lane asks one shared part, the exit watch**, which reads the enemies once a tick. **While an Aerie's Alarm sounds, the end of each lane that holds an enemy lights up and every ringing Aerie carries a bell**; no enemy is marked, so a hidden one is not pointed at. Built in `AE0`, before `AE2`. | Owner, 2026-12-18: no mechanic scans every enemy for itself, and the player has to know the Alarm is sounding and where. | A scan for each Aerie on each turn; an Alarm shown only in the tower's info pane; a sign over the enemies. |
+| R28 | **A Static discharge is one magic hit for all its stacks.** | Owner, 2026-12-18: static, arc and electricity are magic. As built. | Nothing; it settles a question of the review. |
+| R29 | **A spell that picks a crowd counts only enemies its tower may see**: the Storm Cloud's place and the crowd a loose captive hovers over. | Owner, 2026-12-18: a spell must not point at a hidden enemy. | The first build, which counted every enemy. |
+| R30 | **A Snap Shot that does not break its cast frees the cast when it arrives**, so another charged Sniper may try; its own charge stays spent. A Snap Shot always crits, so only a blinded tower's miss or a target that is gone can fail it. | Owner, 2026-12-18. | The first build, where a missed shot kept the cast claimed to its end. |
+| R31 | **A loose captive pours its tower's Flame with what the nodes put on an enemy, and none of the stream's bands**: Core and Blue Flame do not reach it. | Owner, 2026-12-18: as built; the texts say so. | A loose captive that takes the stream's bands. |
+| R32 | **Switching the Aerie's stone empties its bar.** The bar is otherwise kept between waves and in the save (ADR 0051). | Owner, 2026-12-18: the Bloodstone's bar fills faster, and a kept charge would be filled with one stone and cast with the other. | A charge kept across a switch. |
+| R33 | **Names:** the Sniper's bar is Patience, the Scorcher's Unchained bar is Strain, the Scorcher's Tier IV cluster of Possession, Scorched Earth and Shatter is Captive's Legacy, the Aerie's spells are Eagles and Ice Shockwave, and the unit of the Aerie's bar is Freeze. | Owner, 2026-12-18: the builders' working names stay. | Nothing; the plan had no names. |
+| R34 | **A Long Shot's hits along its line add to the Grudge on a high rank and never spend it**, as a hop does (R17, R26). **Shatter bursts only ice its own tower made**, also when another freeze takes the enemy on the tick its own ends. | Orchestrator, 2026-12-18: R17 and the Shatter rule applied to cases the review found. | The first build, where line hits passed the Grudge by and a ledger entry outlived its freeze. |
 
 ## Rules for every builder
 
@@ -280,9 +287,23 @@ this says what is owed. W2 removes this section when the plan moves to `shipped/
   `only=` each of the six towers, and the same run on the phase's base to compare with. **The owner's measure
   (2026-12-18): a slower engine (tick, frame build) is not accepted and gets a fix; a small slowdown in painting is
   accepted, since `/jtd-visual-polish` redoes the towers' looks later; a large one in painting is not.**
-- **Next is Phase 3:** AE0 (then AE2 on it), SN2, OB2, BU2, SC2. SC2 needs the shared ice ledger (`td.tower.IceLedger`,
-  `td.tower.ShatterBurst`) and SC1, both on `main`. Free-node glyph rows still owed: `burst.tier.4` (BU2) and the
-  Sniper's Tier IV free node (SN2).
+- **Phase 3 is built, reviewed and on `main`** (2026-12-18, night): AE0, the bell follow-ups, AE2, OB2, SN2, BU2, SC2,
+  each with its review fixes, then two commits that keep `DefinedEnemyMob` and `GameWorld` inside their limits
+  (`MobHitTaker`, `EnemyWatches`), the save format (22) and the ice ledger's fix. `mvn verify` is green on the stack
+  (2789 tests). Decisions R28 to R34 came out of it. **Not yet accepted by the owner and not yet squashed.**
+- **Phase 3's performance** (pinned, on `f28becd6d`; p99; base is `29363b3f6`, before the feature). The first run put
+  a board of Scorchers over the tick budget (1.195 ms); two commits of their own brought it back, with every
+  loadout's `Game:` fingerprint unchanged: a mob's stats are resolved again only when an arriving effect changes
+  them, and a Scorcher keeps its spec. Ticks now, base in brackets: default 0.57 (0.585), `beacons` 0.74 (0.78),
+  `hexes` 0.43 (0.45), Obelisk alone 0.24 (0.35), Scorcher alone 0.71 (0.96), Aerie alone 0.42 (0.94), Sniper alone
+  0.16 (0.18), Burst alone 0.21 (0.19, inside the noise of two runs). **Still slower: `few-mortars`, tick 0.63
+  (0.57) and frame build 0.63 (0.58).** Its average tick is cheaper than the base's; the heavy ticks hold new content
+  at work (the Beacon's node that reveals lays Reveal on every enemy in its light each tick; the Sniper's spells and
+  Pursuit), and the frame build draws the Beacon's lantern panes and the sheet's new ability rows. Told to the owner
+  at acceptance. Paint: all in budget that was; Burst alone at 2x 13.5 ms (11.2), Obelisk alone at 2x 8.3 ms (6.1).
+  Over as before the feature: `zones`, `nukes`, Mortar alone.
+- **Then:** the owner's acceptance of Phase 3 (what it added, how to see it, the readings in `wrap-up.md` § "Carried
+  from the build"), and the squash, one commit per tower as for Phase 2, the performance and tooling fixes apart.
 - **Then Phase 4.** `tier-four/wrap-up.md` § "Carried from the build" holds what Phases 1 and 2 left for it.
 
 ## Done

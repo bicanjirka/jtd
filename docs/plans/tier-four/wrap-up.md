@@ -104,7 +104,7 @@ The Fable part is last and nothing is built on it: if the usage limit is short, 
 
 ## Carried from the build
 
-What Phases 1 and 2 left for this file's packages, written down by the orchestrator on 2026-12-18. Each is a fact of
+What Phases 1 to 3 left for this file's packages, written down by the orchestrator on 2026-12-18. Each is a fact of
 the code as built, not a decision; a rule of play among them goes to the owner before it changes.
 
 **For W1 (buy popup)**
@@ -130,6 +130,15 @@ the code as built, not a decision; a rule of play among them goes to the owner b
   lock): nothing exposes that floor, and the enemy's interface was not widened for it.
 - The Dragon's bare tank is short for the whole stretch (it runs dry about 2 s in); the full reach shows with a
   bigger tank.
+- Phase 3's looks, none judged live: Pursuit's amber hairline sits close to the path's arrows and the Long Shot's
+  line is faint; the Storm Cloud's struck-area ring is thin; the Effigy's doll is hard to read; the Yeti's head is
+  close to cyan enemies and the Dragon reads as a star; the moon's shadow is hard to tell from the sun's and the
+  day's notches are tiny at 1x; the eagles were redrawn larger in white and blue and not looked at in play; a
+  backward day's shadow now shares the forward one's kept picture and was not rendered since.
+- The Alarm's signs: the band on a lane's end pulses on the wall clock; a frozen Aerie shows no bell and lights no
+  lane. The art sheets in `docs/art` were not rendered again for the bell.
+- If an Aerie's eagles set an enemy down and another Aerie takes it on that tick, two flocks show over one enemy
+  until the second carry ends.
 
 **For W4 (the final review) and the maintainer**
 - Readings the builders made and the orchestrator accepted without asking, each following the plan's words: the
@@ -148,6 +157,30 @@ the code as built, not a decision; a rule of play among them goes to the owner b
   failure in Phase 2, green on the rerun).
 - The dead-code sweep has leftovers no package claimed (`tally`, `extraPoints`, `withFreeze`, `withSlow`).
 - The lit enemy's picture is now placed through a box round what it paints; nobody measured what that saves.
+- Phase 3's readings, accepted by the orchestrator and told to the owner at the phase's acceptance: a spell's shot
+  never ricochets, and a Long Shot counts for Steady Aim and the Fourth Shot; its line hits cannot be dodged, do not
+  crit and land only if the main shot does; passed Soulfire passes on again at its heir's death, and goes to hidden
+  enemies too; a captive switch in a wave starts the Unchained bar again; the Storm Cloud's first bolt falls one
+  pace after it forms, several clouds may stand at once, and Static its bolts lay earns charge when it discharges;
+  an Effigy cast on an immune enemy is spent; a notch fills at every noon and only the sun's shadow puts enemies
+  back; the Alarm charges only on its tower's own turns and the ring sets off no procs; the ring's ice counts for
+  Shatter and Ice Wake.
+- Let stand: an enemy that walks into an Effigy's area and dies on that tick passes nothing; a Sniper sold while its
+  Snap Shot flies leaves that one cast claimed; when a stronger ice takes over another tower's freeze, the other
+  tower's ledger still holds it, so both Shatters may burst at its end (a guess from the code, not tested).
+- `StoneSky` is reset when a stone ends a wave: with every stone sold in a wave it keeps stale entries until then.
+- `DefinedEnemyMob.carryBack` lost its dead-enemy guard to a length limit (the eagles take live targets only); the
+  integration then moved the mob's side of a hit into `MobHitTaker`, so the guard has room again. `PathMotion` sits
+  at its length limit. `ExitWatch.lastHeld(lane)` reads the lane an enemy entered by.
+- `EnemyRoster.getEnemies()` copies the roster on every call, and `CastWatch.unclaimedOn` allocates while a cast
+  runs and a Snap Shot is charged. A Possession heir lands its share past `TowerHits.apply`, so a sold tower's
+  pool still passes; the commit says why. `TowerGaugeDraw.Notches` is built per Yesterday stone per frame.
+- A Keeper's `turnBack` can move an enemy forward after Yesterday put it back (a flaw from before the feature).
+- `ScorcherTower` keeps its spec in three plain fields and is declared confined to the game loop; the Aerie keeps
+  its own as one volatile value because its sheet may ask from the EDT. One record put the Scorcher over its limit of
+  types. W4 settles which thread asks a tower's sheet and gives both the same shape.
+- The speed fix in `ActiveEffects.apply` skips resolving a mob's stats when an effect joins one of its kind and
+  adds the same (`EffectContribution.same`): a new input of the stat sheet from an effect must enter that comparison.
 
 **For the balance iteration**
 - `BenchBuilds` now takes a cluster's follow-up with the one member it sits behind, so build labels changed: stored
