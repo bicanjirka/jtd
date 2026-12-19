@@ -77,6 +77,10 @@ public final class ScorcherTower implements TowerKind {
     /** The most its tank can hold with every upgrade. */
     private final float mostTank;
     private ScorcherFight fight = ScorcherFight.ready();
+    /** The spec its nodes made last, with the mechanics and the range it was made from. */
+    private ScorcherSpec built;
+    private List<ScorcherMechanic> builtFrom = List.of();
+    private float builtOn = Float.NaN;
     /** What its nodes make it this turn, read once as the turn starts. */
     private ScorcherSpec turn;
     /** Whether it owns a captive that breaks loose, read with {@link #turn}. */
@@ -158,12 +162,22 @@ public final class ScorcherTower implements TowerKind {
         return this.spec(this.mechanics.all()).followUp();
     }
 
-    /** Whom it aims at and what it pours, as the mechanics in {@code owned} make it. */
+    /**
+     * Whom it aims at and what it pours, as the mechanics in {@code owned} make it: built again only once they or its
+     * range change, since a spec is only its nodes' data on its range.
+     */
     private ScorcherSpec spec(List<ScorcherMechanic> owned) {
-        ScorcherSpec spec = ScorcherSpec.from(this.site.viewpoint(this.published.stats().rangeReal()));
+        float range = this.published.stats().rangeReal();
+        if (owned == this.builtFrom && range == this.builtOn) {
+            return this.built;
+        }
+        ScorcherSpec spec = ScorcherSpec.from(this.site.viewpoint(range));
         for (ScorcherMechanic mechanic : owned) {
             spec = mechanic.refineSpec(spec);
         }
+        this.builtFrom = owned;
+        this.builtOn = range;
+        this.built = spec;
         return spec;
     }
 
