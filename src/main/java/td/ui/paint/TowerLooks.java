@@ -71,13 +71,13 @@ public final class TowerLooks {
         rows.put(TowerLook.MORTAR, new Row(new Color(0xc39062), ramp(0xc39062, 0xe0b070, 0xebcba1, 0xf5e0b8)));
         List<Color> aerie = ramp(0x5cc4e2, 0x8fd0f2, 0xb5e0f6, 0xdaeae3);
         rows.put(TowerLook.AERIE, new Row(new Color(0x5cc4e2), aerie));
-        rows.put(TowerLook.RUBY, new Row(new Color(0xd0405a), aerie));
+        rows.put(TowerLook.RUBY, new Row(new Color(0xd06a84), aerie));
         rows.put(TowerLook.SHADE, new Row(new Color(0xa6e8c8), aerie));
-        rows.put(TowerLook.MOONSTONE, new Row(new Color(0xe6eaf2), aerie));
-        rows.put(TowerLook.BLOODSTONE, new Row(new Color(0xd0405a), aerie));
+        rows.put(TowerLook.MOONSTONE, new Row(new Color(0xc8d4ea), aerie));
+        rows.put(TowerLook.BLOODSTONE, new Row(new Color(0xb4707c), aerie));
         List<Color> scorcher = ramp(0xea862a, 0xf0a040, 0xf5c081, 0xfadaa8);
         rows.put(TowerLook.SCORCHER, new Row(new Color(0xea862a), scorcher));
-        rows.put(TowerLook.SOULFIRE, new Row(new Color(0xb9a0ff), scorcher));
+        rows.put(TowerLook.SOULFIRE, new Row(new Color(0xc8b4ff), scorcher));
         return rows;
     }
 

@@ -128,6 +128,19 @@ The weakest bodies (Obelisk, Burst) also read by their lit rim; section 8's repo
 level's light. The three misses against text colours (Burst, Mortar, Scorcher) are accepted: a tower's art and a line
 of text are never read against each other.
 
+A pick that remakes a tower gives it a look and a colour of its own, in its panel, its mark and its selection. Nearest
+here is among towers and these looks together.
+
+| Look | Value | On the lightest floor stop | Nearest | Note |
+|---|---|---|---|---|
+| Ruby (Aerie) | `#D06A84` | 3.0:1 | Bloodstone, 6.2; Burst, 12.0 | For the panel, mark and selection, where its gem's red glares. On the board the gem keeps its missile's `#D0405A`. 13.5 from Problem red |
+| Shade (Aerie) | `#A6E8C8` | 7.4:1 | Sniper, 16.1 | Its light, not its dark stone, which no panel could show |
+| Moonstone (Aerie) | `#C8D4EA` | 7.0:1 | Soulfire, 12.8 | 9.1 from Text: any whiter and its panel reads as uncoloured |
+| Bloodstone (Aerie) | `#B4707C` | 2.8:1 | Ruby, 6.2; Burst, 12.6 | Close to Ruby on purpose: it grows out of it. On the board its heart is the Ruby's gem red |
+| Soulfire (Scorcher) | `#C8B4FF` | 5.7:1 | Hexer, 10.9 | |
+
+The Obelisk's runes keep the Obelisk's colour.
+
 **Casts.** An enemy's ability shows its family by shape (seven ring shapes, one per family) and what it does by colour:
 the wind-up's gathering and the release take the colour of the status the ability gives (its sign's colour), and an
 ability that gives none takes its family's: a heal the healing green, a ward the shield's yellow, a boon Sprinting's

@@ -2,7 +2,9 @@ package td.ui.tower;
 
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingSketch;
+import td.ui.paint.EffectLooks;
 import td.ui.paint.TowerLooks;
+import td.ui.render.EffectLook;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
@@ -24,7 +26,8 @@ import java.util.function.Function;
 final class AerieWorks implements WorkDesign {
 
     static final Color AERIE = TowerLooks.color(TowerLook.AERIE);
-    static final Color RUBY = TowerLooks.color(TowerLook.RUBY);
+    /** The gem on the board, its missile's red: the look's own colour is softer, as it fills a panel. */
+    static final Color RUBY = EffectLooks.color(EffectLook.RUBY);
     /** The Shade's dark stone: its biggest mass, under the pale green of its lights. */
     static final Color SHADE_STONE = new Color(0x5a5e70);
     static final Color MARBLE = new Color(0xd8d6cc);
