@@ -66,6 +66,7 @@ public final class TowerReport {
         ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.WARN);
         Options options = Options.of(args);
         TowerSheet sheet = TowerSheet.stored();
+        TowerBench.sayIfPartnersMoved(ReportPage.rows(TowerBench.SCENARIO_SHEET, BenchPage.SCENARIO_HEADER));
         NodePricer pricer = new NodePricer(sheet, clustersOf(sheet), Counters.stored());
         TowerPage report = new TowerPage(sheet, pricer, new TowerJudge(sheet, pricer), ReportPage.load(TowerBench.PAIR_SHEET),
                 TeamSheet.stored());

@@ -133,7 +133,7 @@ Targets:
 ## Tools (real game, real code)
 
 ```bash
-mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport                       # when target/balance/bench-enemies.tsv is gone or a BenchEnemy is new
+mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport                       # when target/balance/bench-enemies.tsv is gone or a BenchEnemy is new or changed
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench -Dexec.args="--towers <t>"   # re-measures only this tower; --nodes <ids>: only the builds that own one of them; --teams: the pairs and the teams too
 mvn -q exec:java -Dexec.mainClass=td.balance.BuildBench -Dexec.args="--builds <t>=strategy:<name> --each-node"   # a build you name, alone, in the team and against a boss
 mvn -q exec:java -Dexec.mainClass=td.balance.TowerReport -Dexec.args="--tower <t>"           # that tower's rows of every table; stores all towers

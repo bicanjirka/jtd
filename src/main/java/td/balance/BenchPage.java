@@ -13,6 +13,7 @@ import td.wave.WaveScript;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -28,7 +29,7 @@ final class BenchPage {
             against fixed waves whose enemies' health is searched for the most the build holds. Click a column to
             sort.""";
     static final List<String> SCENARIO_HEADER = List.of("scenario", "wave", "enemy", "rank", "enemies", "walk s",
-            "toughness", "walkers a point", "real", "partners", "costs", "tests");
+            "toughness", "walkers a point", "real", "partners", "at the full run", "costs", "tests");
 
     private final List<Scenario> scenarios;
     private final WalkerWeights weights;
@@ -133,9 +134,13 @@ final class BenchPage {
         return rows;
     }
 
-    /** One row for each scenario: its wave, what its enemy weighs, and what the partners hold of it by themselves. */
-    List<List<String>> scenarioRows(List<ScenarioCapacity> described) {
+    /**
+     * One row for each scenario: its wave, what its enemy weighs, and what the partners hold of it by themselves, now and,
+     * by {@code atFullRun}, when every tower was last measured beside them.
+     */
+    List<List<String>> scenarioRows(List<ScenarioCapacity> described, Map<String, String> atFullRun) {
         return described.stream().map(capacity -> {
+            String partners = capacity.partners().map(BenchPage::walkers).orElse("-");
             Scenario scenario = capacity.scenario();
             return List.of(scenario.name(),
                     "w" + scenario.spacing() + " " + WaveScript.underRank(scenario.rank(), scenario.count() + " " + scenario.enemy().id()),
@@ -143,7 +148,7 @@ final class BenchPage {
                     ReportPage.number(capacity.walkSeconds()), ReportPage.number(this.weights.toughnessOf(scenario)),
                     String.format(Locale.ROOT, "%.4f", this.weights.walkersAPoint(scenario)),
                     ReportPage.number(this.realWave(scenario)),
-                    capacity.partners().map(BenchPage::walkers).orElse("-"),
+                    partners, atFullRun.getOrDefault(capacity.scenario().name(), partners),
                     capacity.cost().map(share -> String.format(Locale.ROOT, "%.0f%%", share * 100)).orElse("-"), scenario.tests());
         }).toList();
     }
@@ -222,7 +227,7 @@ final class BenchPage {
                 walk s: the seconds its first enemy takes to cross the lane. toughness: how many times as tough as a Walker of its rank the enemy stage found the enemy, per point
                 of health. walkers a point: the Walkers one point of health on every enemy of the wave is worth.
                 real: the Walkers the wave is worth when its enemies have the health they have in the game.
-                partners: what the partners hold with no subject, in Walkers. costs: how much less health they hold of it than
+                partners: what the partners hold with no subject, in Walkers; at the full run: the same when every tower was last measured. costs: how much less health they hold of it than
                 of plain enemies, for what its enemies can do; one that costs them nothing would show no tower's answer to it.""");
     }
 

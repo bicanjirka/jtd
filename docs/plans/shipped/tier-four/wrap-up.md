@@ -215,11 +215,11 @@ This feature leaves the game unbalanced on purpose. The next iteration needs, in
 
 1. **The full `EnemyPowerReport` run fixed.** Done: the test lane weighs a boss that stands without its stand, and the
    full run goes through.
-2. **A bench for named builds, alone and in a named team, in the repo.** The design sessions used scratch tools
+2. **A bench for named builds, alone and in a named team, in the repo.** Done: `BuildBench`. The design sessions used scratch tools
    (`Vary`, `Ablate`) kept in the owner's archive of 2026-12-17; nothing like them is in the repo. It needs a
    scenario with hidden enemies for the Beacon and one with a real boss.
 3. **`/jtd-tower-retune` reaching Tier IV and tuning to the budget** in `../tier-four.md`, not to each tower's old
-   ratio to the Sniper. `TowerReport` gets a factor per range taken from the real boards, and every target is judged
+   ratio to the Sniper. Done: the bench stands on a winding lane in place of a factor per range. `TowerReport` gets a factor per range taken from the real boards, and every target is judged
    on the corrected value. Its baseline sheet and the stored plays name old node ids.
 4. **Prices by worth** (`TowerPriceWriter`), a cluster at one price; clusters judged in the builds that would pick
    them and in a team; the bench run again after any commit that touches several towers.

@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -122,7 +123,7 @@ public final class TowerBench {
             ReportPage.say(String.format(Locale.ROOT, "%nPairs and teams not measured: --teams measures them"));
         }
         List<List<String>> described = page.scenarioRows(new CapacityMeter(CapacitySearch.standard(),
-                options.stores() ? BenchScenarios.all() : options.scenarios(), weights).described());
+                options.stores() ? BenchScenarios.all() : options.scenarios(), weights).described(), atFullRun(options));
         ReportPage.say(String.format(Locale.ROOT, "%n== Scenarios"));
         described.forEach(row -> ReportPage.say(String.join(" ", row)));
         ReportPage.say(String.format(Locale.ROOT, "%nMeasured in %d s", (System.nanoTime() - started) / 1_000_000_000L));
@@ -156,18 +157,26 @@ public final class TowerBench {
         ReportPage.say("Stored in " + ReportPage.FOLDER);
     }
 
+    /** What the partners held of each scenario when every tower was last measured; none when that is this run. */
+    private static Map<String, String> atFullRun(Options options) {
+        if (options.nodes().isEmpty() && options.towers().size() == TowerFactory.Type.values().length) {
+            return Map.of();
+        }
+        int then = BenchPage.SCENARIO_HEADER.indexOf("at the full run");
+        return ReportPage.rows(SCENARIO_SHEET, BenchPage.SCENARIO_HEADER).stream()
+                .collect(Collectors.toMap(List::getFirst, row -> row.get(then)));
+    }
+
     /**
-     * Says so when the partners hold other than they did at the stored rows: a build is worth what it adds to them, and the
-     * rows this run keeps were measured beside the old ones.
+     * Says so when the partners hold other than they did when every tower was last measured: a build is worth what it adds
+     * to them, and the rows of the towers not measured since were measured beside the old ones.
      */
-    private static void sayIfPartnersMoved(List<List<String>> described) {
-        List<List<String>> stored = ReportPage.rows(SCENARIO_SHEET, BenchPage.SCENARIO_HEADER);
-        int partners = BenchPage.SCENARIO_HEADER.indexOf("partners");
-        boolean moved = described.stream().anyMatch(row -> stored.stream().anyMatch(before ->
-                before.getFirst().equals(row.getFirst()) && !before.get(partners).equals(row.get(partners))));
-        if (moved) {
-            ReportPage.say("OLD ROWS: the partners every tower is weighed beside hold more or less than they did, so every"
-                    + " row this run did not measure is off. Run TowerBench --full before reading a price.");
+    static void sayIfPartnersMoved(List<List<String>> scenarioRows) {
+        int now = BenchPage.SCENARIO_HEADER.indexOf("partners");
+        if (scenarioRows.stream().anyMatch(row -> TowerSheet.weightOf(row.getFirst().replace(BenchScenarios.BESIDE_MARK, "")) > 0
+                && !row.get(now).equals(row.get(now + 1)))) {
+            ReportPage.say("OLD ROWS: the partners every tower is weighed beside hold more or less than they did, so the rows of"
+                    + " every tower not measured since are off. Run TowerBench --full before reading a price.");
         }
     }
 

@@ -54,14 +54,14 @@ Run the narrowest one that can answer the question, and the long ones once, when
 | A tower or a node | `TowerBench --towers <it> --nodes <ids>`, then `TowerReport --tower <it>`: under a minute, stored; without `--nodes` when a base stat changed: a minute | `TowerBench --towers <it> --teams`, `TowerReport`: four minutes |
 | Which of two builds, or what a node is worth to a team | `BuildBench --builds <tower>=<build>`, with `--each-node` for every node of it: half a minute a build | nothing more |
 | An enemy | `EnemyPowerReport --kinds <it>`: seconds | `EnemyPowerReport`; nothing after it unless the owner asks |
-| A wave or a level's pay | `WavePowerReport --levels <it>`: half a minute; then `PlayCheck --level <it> --replay`: seconds | `WavePowerReport --full`: two minutes; then `PlayCheck --level <it> --players best`: twenty minutes, more than an hour where the best player leaks and goes back for another way |
-| A base stat, or the node Deep Freeze, of a tower the others are weighed beside (Sniper, Burst, Obelisk, Scorcher, Aerie) | the row above, reading only that tower's own rows | `TowerBench --full`, `TowerReport`: ten minutes; the bench says `OLD ROWS` until then |
+| A wave or a level's pay | `WavePowerReport --levels <it>`: half a minute; then `PlayCheck --level <it> --replay`: seconds | `WavePowerReport --full`: six minutes; then `PlayCheck --level <it> --players best`: twenty minutes, more than an hour where the best player leaks and goes back for another way |
+| A base stat, or the node Deep Freeze, of a tower the others are weighed beside (Sniper, Burst, Obelisk, Scorcher, Aerie) | as for a tower, reading only its own rows | `TowerBench --full`, `TowerReport`: eight minutes; both say `OLD ROWS` until then |
 | A type's boss | `BossBench --boss <it>`: a minute or two | nothing more |
 | A level's own boss | `BossCheck --level <it> --boss <boss>` on the level's stored play: minutes | nothing more |
 
 - `TowerBench`, `WavePowerReport`, `PlayCheck` and `BossBench` must be told what they measure; told nothing, they stop and
   print this table. `--full` is the whole stage: in the background, once, by whoever leads the work, and the bench's only
-  when something every tower shares has changed (six to eight minutes).
+  when something every tower shares has changed (eight minutes).
 - Reading a figure: against a search with four times the seeds, three figures in four are within 4 %, nine in ten within
   6 %, and a rare one is far off. A single build that
   moves by less than 15 % has not been shown to move: judge a value on several builds or scenarios.
