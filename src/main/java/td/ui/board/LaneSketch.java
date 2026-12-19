@@ -1,8 +1,10 @@
 package td.ui.board;
 
 import td.path.ArcLengthPath;
+import td.path.FinishLine;
 import td.path.PathColor;
 import td.path.Shortcut;
+import td.path.Vec2;
 import td.ui.enemy.RemainsFrameBuilder;
 import td.ui.render.GroundSignDraw;
 import td.ui.render.WallPlan;
@@ -14,15 +16,17 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * What the frame build draws of a level's lanes that nothing but the lanes change: each lane's course, the plan of its
- * walls, the walls that still stand, what its ground's sign lays after each count of rounds sent and what its bosses
- * leave on it. A change of lane publishes a new {@link LoadedLevel}, so one sketch serves
+ * What the frame build draws of a level's lanes that nothing but the lanes change: each lane's course and its end, the
+ * plan of its walls, the walls that still stand, what its ground's sign lays after each count of rounds sent and what
+ * its bosses leave on it. A change of lane publishes a new {@link LoadedLevel}, so one sketch serves
  * every frame of the level it was made of; it is a pure function of that level, not state kept between frames.
  */
 final class LaneSketch {
 
     private final LoadedLevel level;
     private final List<Course> courses;
+    /** The corners of each lane's end, lane by lane; none for a lane too short to have a course. */
+    private final List<List<Vec2>> ends;
     private final WallPlan walls;
     private final List<Shortcut> standing;
     private final List<List<GroundSignDraw>> signs;
@@ -32,10 +36,11 @@ final class LaneSketch {
     record Course(ArcLengthPath line, PathColor color) {
     }
 
-    private LaneSketch(LoadedLevel level, List<Course> courses, WallPlan walls, List<Shortcut> standing,
-            List<List<GroundSignDraw>> signs, RemainsFrameBuilder.OnLevel remains) {
+    private LaneSketch(LoadedLevel level, List<Course> courses, List<List<Vec2>> ends, WallPlan walls,
+            List<Shortcut> standing, List<List<GroundSignDraw>> signs, RemainsFrameBuilder.OnLevel remains) {
         this.level = level;
         this.courses = courses;
+        this.ends = ends;
         this.walls = walls;
         this.standing = standing;
         this.signs = signs;
@@ -45,16 +50,22 @@ final class LaneSketch {
     /** The sketch of {@code level}. */
     static LaneSketch of(LoadedLevel level) {
         List<Course> courses = new ArrayList<>();
+        List<List<Vec2>> ends = new ArrayList<>();
         List<Shortcut> standing = new ArrayList<>();
         for (PathRuntime lane : level.paths()) {
             Optional<ArcLengthPath> line = ArcLengthPath.of(lane.path());
             if (line.isPresent()) {
                 courses.add(new Course(line.get(), lane.color()));
+                double length = line.get().totalLength();
+                ends.add(List.copyOf(new ArcLengthPath.Stretch(line.get(),
+                        FinishLine.lanesEndFrom(length, level.board().scale()), length).points()));
+            } else {
+                ends.add(List.of());
             }
             standing.addAll(lane.lane().standing());
         }
-        return new LaneSketch(level, List.copyOf(courses), WallFrameBuilder.plan(level), List.copyOf(standing),
-                SignFrameBuilder.byRoundsSent(level), RemainsFrameBuilder.of(level));
+        return new LaneSketch(level, List.copyOf(courses), List.copyOf(ends), WallFrameBuilder.plan(level),
+                List.copyOf(standing), SignFrameBuilder.byRoundsSent(level), RemainsFrameBuilder.of(level));
     }
 
     /** Whether it was made of {@code now}. */
@@ -79,6 +90,16 @@ final class LaneSketch {
     /** The walls that stand, lane by lane. */
     List<Shortcut> standing() {
         return this.standing;
+    }
+
+    /** How many lanes it has, those too short to have a course among them. */
+    int laneCount() {
+        return this.ends.size();
+    }
+
+    /** The corners of lane {@code lane}'s end, its exit last; none for a lane too short to have a course. */
+    List<Vec2> endOf(int lane) {
+        return this.ends.get(lane);
     }
 
     /** What its ground's sign lays with {@code sent} rounds sent: the same list for the same count, so the kept picture holds. */

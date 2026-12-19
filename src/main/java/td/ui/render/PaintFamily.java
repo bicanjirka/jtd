@@ -64,11 +64,11 @@ public enum PaintFamily {
         static PaintFamily of(TowerEffectDraw effect) {
             return switch (effect) {
                 case TowerMomentDraw _, TowerLifeDraw _ -> TOWERS;
-                case ShadowDraw _, WardOutlineDraw _, IceWakeDraw _, LightEdgeDraw _, LitEnemyDraw _ ->
+                case ShadowDraw _, WardOutlineDraw _, IceWakeDraw _, LightEdgeDraw _, LitEnemyDraw _, LaneEndDraw _ ->
                         GROUND_AND_FIELDS;
                 case HexAuraDraw _, DoomHeadDraw _ -> ENEMIES;
                 case FrostDraw _ -> SHOTS_IMPACTS_FIRE;
-                case RefundMarkDraw _, TowerGaugeDraw _ -> SIGNALS;
+                case RefundMarkDraw _, TowerGaugeDraw _, AlarmBellDraw _ -> SIGNALS;
                 case BulletDraw _, TracerDraw _, LaserDraw _, BeamDraw _, StoneDraw _, SpellDraw _, BlastDraw _,
                      RingDraw _, ExecutionDraw _, FlameDraw _ -> SHOTS_IMPACTS_FIRE;
             };

@@ -8,6 +8,7 @@ import td.tower.aerie.AerieTower;
 import td.tower.aerie.MissileKind;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
+import td.ui.render.AlarmBellDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.FlockDraw;
 import td.ui.render.FlockLook;
@@ -44,6 +45,13 @@ final class AerieEffectFrameBuilder {
     private static final int SHATTER_SHARDS = 10;
     private static final float SHATTER_SHARD_CELLS = 0.18f;
     private static final float SHATTER_STROKE_CELLS = 0.06f;
+    /**
+     * The Alarm's bell: its height, and its centre from the tower's, in cells; at the tower's right shoulder, clear of
+     * the upgrade arrow over it and the nest at its foot.
+     */
+    private static final float BELL_CELLS = 0.52f;
+    private static final float BELL_X_CELLS = 0.44f;
+    private static final float BELL_Y_CELLS = -0.3f;
 
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
@@ -53,6 +61,8 @@ final class AerieEffectFrameBuilder {
     private final double animationSeconds;
     /** Where each Aerie's missiles leave its nest and come home to it, in board pixels, by the Aerie's centre. */
     private final Map<Vec2, Vec2> nestLaunches = new LinkedHashMap<>();
+    /** Whether any Aerie's Alarm sounds in this frame. */
+    private boolean alarmSounds;
 
     AerieEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world) {
         this.frame = frame;
@@ -64,10 +74,17 @@ final class AerieEffectFrameBuilder {
     }
 
     /**
-     * The frost round every enemy an Ice Wake holds, the shards of ice that just burst, the nest at its foot, and the
-     * birds over it; the missile in flight is a projectile.
+     * The frost round every enemy an Ice Wake holds, the shards of ice that just burst, the nest at its foot, the
+     * birds over it, and its bell while its Alarm sounds; the missile in flight is a projectile. A frozen nest loads
+     * nothing, so it carries no bell, whatever its Alarm said on its last turn.
      */
     void add(Tower tower, AerieTower aerie) {
+        TowerLook look = TowerBodyLooks.kindLookOf(aerie);
+        if (aerie.alarmSounds() && !tower.isFrozen()) {
+            this.alarmSounds = true;
+            this.frame.add(new AlarmBellDraw(look, (float) tower.getX() + BELL_X_CELLS * this.scale,
+                    (float) tower.getY() + BELL_Y_CELLS * this.scale, BELL_CELLS * this.scale));
+        }
         for (Vec2 held : aerie.iceWakes()) {
             this.frame.add(new IceWakeDraw((float) held.x(), (float) held.y(), aerie.iceWakeRadius(), this.scale));
         }
@@ -79,7 +96,6 @@ final class AerieEffectFrameBuilder {
             }
         }
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        TowerLook look = TowerBodyLooks.kindLookOf(aerie);
         this.nest(tower, aerie, look, tier);
         Vec2 top = TowerAnchors.of(look, tier, TowerPose.idle()).nestAt(tower.getX(), tower.getY(), this.scale);
         this.flock(tower, aerie, tier, top, TowerSpriteFrameBuilder.lifeSeconds(tower, this.animationSeconds));
@@ -194,6 +210,11 @@ final class AerieEffectFrameBuilder {
             case RUBY -> LoadedMissile.RUBY.look();
             case SHADE -> LoadedMissile.SHADE.look();
         };
+    }
+
+    /** Whether any Aerie's Alarm sounds in this frame, known once every tower is added. */
+    boolean alarmSounds() {
+        return this.alarmSounds;
     }
 
     /** Where each Aerie's missiles leave its nest, in board pixels, keyed by the Aerie's centre. */

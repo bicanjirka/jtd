@@ -37,6 +37,7 @@ import td.world.LoadedLevel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.IntPredicate;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
@@ -48,6 +49,9 @@ import java.util.function.Supplier;
  * Reads {@link GameWorld#level()} once per frame, so a frame cannot mix two levels.
  */
 public final class BoardRenderer {
+
+    /** No lane's end is lit while no Alarm sounds. */
+    private static final IntPredicate NO_LANE = _ -> false;
 
     private final GameWorld world;
     private final Supplier<CellHighlight> highlight;
@@ -143,7 +147,9 @@ public final class BoardRenderer {
         }
 
         BoardGeometry board = level.board();
-        LaneFrameBuilder.Lanes lanes = this.lanes.build(level, enemies, this.roundsSent.getAsInt(), gameTime, interpolationAlpha, animationSeconds);
+        LaneFrameBuilder.Lanes lanes = this.lanes.build(level, enemies, this.roundsSent.getAsInt(),
+                effectFrameBuilder.alarmSounds() ? this.world.exitWatch()::lastHeld : NO_LANE, gameTime,
+                interpolationAlpha, animationSeconds);
 
         Optional<InfoSheet> enemySheet = inspection
                 .map(found -> this.enemySheetCache.live(found, new StatWording(board.scale())));

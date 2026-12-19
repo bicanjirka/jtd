@@ -1,6 +1,7 @@
 package td.ui.tower;
 
 import td.ui.paint.SceneLight;
+import td.ui.render.AlarmBellDraw;
 import td.ui.render.BeamDraw;
 import td.ui.render.BlastDraw;
 import td.ui.render.BulletDraw;
@@ -8,6 +9,7 @@ import td.ui.render.ExecutionDraw;
 import td.ui.render.FlameDraw;
 import td.ui.render.FrostDraw;
 import td.ui.render.IceWakeDraw;
+import td.ui.render.LaneEndDraw;
 import td.ui.render.LaserDraw;
 import td.ui.render.LightEdgeDraw;
 import td.ui.render.LitEnemyDraw;
@@ -54,6 +56,8 @@ public final class TowerEffectPainter {
             case RefundMarkDraw mark -> TowerGroundPainter.paintRefundCoin(g2, mark);
             case TowerGaugeDraw gauge -> TowerGaugeArt.paint(g2, gauge, scale);
             case FrostDraw frost -> FrostArt.paint(g2, frost, scale);
+            case AlarmBellDraw bell -> AlarmArt.bell(g2, bell);
+            case LaneEndDraw end -> AlarmArt.laneEnd(g2, end);
         }
     }
 }

@@ -92,7 +92,7 @@ final class SignShapes {
     }
 
     /** A bell and its clapper. */
-    private static Shape bell() {
+    static Shape bell() {
         Path2D.Double bell = new Path2D.Double();
         bell.moveTo(-0.46, 0.28);
         bell.curveTo(-0.3, 0.16, -0.36, -0.46, 0, -0.46);

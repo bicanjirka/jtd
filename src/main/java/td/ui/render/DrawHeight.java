@@ -25,7 +25,7 @@ enum DrawHeight {
             case TowerSpriteDraw _, EnemyBodyDraw _ -> STANDING;
             case EnemyBarsDraw _, RankBadgeDraw _, AffixPipsDraw _, MissMarkDraw _,
                  SilenceMarkDraw _, RuneSignDraw _, RefundMarkDraw _, TowerGaugeDraw _, UpgradeArrowDraw _,
-                 EnemyBeltDraw _ -> SIGNAL;
+                 EnemyBeltDraw _, AlarmBellDraw _ -> SIGNAL;
             case EnemyRingDraw ring -> ring.look() == MarkerLook.SELECTION ? SIGNAL : GROUND;
             case BlastGroundDraw _, RingDraw _, ShadowDraw _, WardOutlineDraw _, IceWakeDraw _,
                  SpellBlastDraw _, LightEdgeDraw _, AuraBreathDraw _ -> GROUND;
@@ -44,7 +44,7 @@ enum DrawHeight {
             case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
             case FlockDraw _, MissileDraw _, ThunderboltDraw _ -> HIGH_AIR;
             case TowerIceDraw _ -> LOW_AIR;
-            case FrostTrailDraw _ -> GROUND;
+            case FrostTrailDraw _, LaneEndDraw _ -> GROUND;
             case BlizzardDraw blizzard -> blizzard.layer() == BlizzardDraw.Layer.SNOW ? GROUND : HIGH_AIR;
             case BossDraw boss -> boss.drawHeight();
             case DamageNumberDraw _ -> NUMBER;

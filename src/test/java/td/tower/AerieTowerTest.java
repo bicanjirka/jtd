@@ -739,16 +739,30 @@ class AerieTowerTest {
     void theAlarmSpeedsLoadingOnlyWhileAnEnemyIsAboutToLeakOrWithinItsReachOfAnExit() {
         float slowRate = 1f - 0.75f;
         double faster = slowRate / (slowRate + AlarmMechanic.FASTER);
-        int plain = this.loadTicksWhile(this.outOfRangeAt(AlarmMechanic.REACH_CELLS / 2));
+        int plain = this.loadTicksWhile(this.outOfRangeAt(FinishLine.REACH_CELLS / 2));
 
-        int far = this.loadTicksWhile(this.outOfRangeAt(AlarmMechanic.REACH_CELLS + 1).atPathShare(0.5f), ALARM);
-        int near = this.loadTicksWhile(this.outOfRangeAt(AlarmMechanic.REACH_CELLS / 2).atPathShare(0.5f), ALARM);
-        int aboutToLeak = this.loadTicksWhile(this.outOfRangeAt(AlarmMechanic.REACH_CELLS * 5)
+        int far = this.loadTicksWhile(this.outOfRangeAt(FinishLine.REACH_CELLS + 1).atPathShare(0.5f), ALARM);
+        int near = this.loadTicksWhile(this.outOfRangeAt(FinishLine.REACH_CELLS / 2).atPathShare(0.5f), ALARM);
+        int aboutToLeak = this.loadTicksWhile(this.outOfRangeAt(FinishLine.REACH_CELLS * 5)
                 .atPathShare(FinishLine.SHARE), ALARM);
 
         assertThat(far).isEqualTo(plain);
         assertThat((double) near).isCloseTo(plain * faster, within(2.0));
         assertThat((double) aboutToLeak).isCloseTo(plain * faster, within(2.0));
+    }
+
+    @Test
+    void twoAeriesAskingOnOneTickBothHearTheAlarm() {
+        ComposedTower<AerieTower> first = this.towerWith(ALARM);
+        ComposedTower<AerieTower> second = TowerFixtures.aerieOwning(this.context, 15, 3, UpgradeTree.of(ALARM),
+                MECHANICS);
+        this.enemies(this.outOfRangeAt(FinishLine.REACH_CELLS / 2).atPathShare(0.5f));
+
+        first.doTick(this.tick);
+        second.doTick(this.tick);
+
+        assertThat(first.kind().alarmSounds()).isTrue();
+        assertThat(second.kind().alarmSounds()).isTrue();
     }
 
     @Test

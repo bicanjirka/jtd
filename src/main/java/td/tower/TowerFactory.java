@@ -49,7 +49,7 @@ public class TowerFactory {
     public static ComposedTower<AerieTower> aerie(GameWorld c, int x, int y, int paid) {
         return new ComposedTower<>(new TowerBlueprint<>(Type.AERIE, AerieUpgrades.TREE, AerieTower.BASE,
                 parts -> AerieTower.of(parts, new OwnedMechanics<>(AerieUpgrades.MECHANICS),
-                        c.enemies(), c.projectiles())), c, x, y, paid);
+                        c.enemies(), c.exitWatch(), c.projectiles())), c, x, y, paid);
     }
 
     public static ComposedTower<BeaconTower> beacon(GameWorld c, int x, int y, int paid) {

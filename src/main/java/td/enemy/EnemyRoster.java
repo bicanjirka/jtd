@@ -20,6 +20,7 @@ public class EnemyRoster implements EnemyRegistry {
     private final AtomicLong entries = new AtomicLong();
     private final AtomicLong births = new AtomicLong();
     private final AtomicLong leaks = new AtomicLong();
+    private final AtomicLong intakes = new AtomicLong();
     private final Map<Long, CalledTally> called = new HashMap<>();
     private final List<WalkEndListener> walkEndListeners = new CopyOnWriteArrayList<>();
     private final TurnOfTimeMark turnOfTime = new TurnOfTimeMark();
@@ -37,6 +38,7 @@ public class EnemyRoster implements EnemyRegistry {
      */
     public void setEnemies(EnemyMob[] enemies) {
         this.enemies = new CopyOnWriteArrayList<>(List.of(enemies));
+        this.intakes.incrementAndGet();
         this.called.clear();
         this.turnOfTime.clear();
     }
@@ -208,10 +210,19 @@ public class EnemyRoster implements EnemyRegistry {
         return this.entries.get();
     }
 
+    /**
+     * How many times it has taken a mob in, been replaced whole or emptied: who it lists is as a reading found them
+     * while this stays the same, but for mobs taken off since, which a reader checks for itself.
+     */
+    long intakes() {
+        return this.intakes.get();
+    }
+
     public void clear() {
         this.turnOfTime.clear();
         this.count.set(0);
         this.enemies.clear();
+        this.intakes.incrementAndGet();
         this.called.clear();
     }
 
@@ -225,6 +236,7 @@ public class EnemyRoster implements EnemyRegistry {
 
     public void add(EnemyMob mob) {
         this.enemies.add(mob);
+        this.intakes.incrementAndGet();
         this.count.incrementAndGet();
     }
 
@@ -235,5 +247,6 @@ public class EnemyRoster implements EnemyRegistry {
     public void replace(EnemyMob outgoing, EnemyMob incoming) {
         this.enemies.remove(outgoing);
         this.enemies.add(incoming);
+        this.intakes.incrementAndGet();
     }
 }

@@ -3,6 +3,7 @@ package td.tower.aerie;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
+import td.enemy.ExitWatch;
 import td.path.Vec2;
 import td.projectile.MissileGuide;
 import td.projectile.MissileProjectile;
@@ -86,7 +87,8 @@ public final class AerieTower implements TowerKind {
     private volatile MadeSpec made;
 
     AerieTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
-               EnemyRegistry enemies, ProjectileRoster projectiles, OwnedMechanics<AerieMechanic> mechanics) {
+               EnemyRegistry enemies, ExitWatch exitWatch, ProjectileRoster projectiles,
+               OwnedMechanics<AerieMechanic> mechanics) {
         this.mechanics = mechanics;
         this.site = site;
         this.clock = clock;
@@ -94,7 +96,7 @@ public final class AerieTower implements TowerKind {
         this.arming = arming;
         this.enemies = enemies;
         this.projectiles = projectiles;
-        this.brood = new AerieBrood(published, COOLDOWN_MAX, enemies, site.cellPixels());
+        this.brood = new AerieBrood(published, COOLDOWN_MAX, exitWatch);
         this.ice = new AerieIce(site, clock, enemies, hits);
         this.impact = new AerieImpact(arming, hits, this.ice, this.brood, this::spec);
         this.sheet = new AerieSheet(site, published, this.brood, this::spec,
@@ -104,12 +106,12 @@ public final class AerieTower implements TowerKind {
 
     /**
      * Its behaviour from {@code parts}, holding {@code mechanics}: it hunts {@code enemies} with missiles it adds to
-     * {@code projectiles}.
+     * {@code projectiles}, and its Alarm asks {@code exitWatch}.
      */
     public static AerieTower of(TowerParts parts, OwnedMechanics<AerieMechanic> mechanics, EnemyRegistry enemies,
-                                ProjectileRoster projectiles) {
+                                ExitWatch exitWatch, ProjectileRoster projectiles) {
         return new AerieTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(), enemies,
-                projectiles, mechanics);
+                exitWatch, projectiles, mechanics);
     }
 
     @Override
@@ -190,7 +192,7 @@ public final class AerieTower implements TowerKind {
                 this.launch(this.brood.launch(), target, ringRadians);
             }
         }
-        this.brood.advance(spec);
+        this.brood.advance(spec, gameTime);
     }
 
     /** A nest that waited with nothing in reach is full, so every wave starts with it full and the count at none. */
@@ -291,6 +293,11 @@ public final class AerieTower implements TowerKind {
     /** How many freezes set off a Release; none while it owns no Release. */
     public int releaseNeeds() {
         return this.spec().releases() ? ReleaseMechanic.EVERY : 0;
+    }
+
+    /** Whether its Alarm sounded on its last turn of this fight. */
+    public boolean alarmSounds() {
+        return this.brood.alarmSounds();
     }
 
     /** The look its stones give it: the last one it took. */

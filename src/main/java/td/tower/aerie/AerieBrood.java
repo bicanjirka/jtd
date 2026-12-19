@@ -1,6 +1,6 @@
 package td.tower.aerie;
 
-import td.enemy.EnemyRegistry;
+import td.enemy.ExitWatch;
 import td.tower.FireClock;
 import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
@@ -19,19 +19,17 @@ final class AerieBrood {
 
     private final TowerStatPublisher published;
     private final int coolDownMax;
-    private final EnemyRegistry enemies;
-    private final NearExitTargetQuery alarmReach;
+    private final ExitWatch exitWatch;
     private Brood brood;
 
     /**
-     * The brood of an Aerie whose loads wait {@code coolDownMax} ticks at its base rate, and whose Alarm sounds while an
-     * enemy of {@code enemies} is within its reach of its exit, on a board of {@code cellPixels} to a cell.
+     * The brood of an Aerie whose loads wait {@code coolDownMax} ticks at its base rate, and whose Alarm sounds while
+     * {@code exitWatch} sees an enemy at its lane's end.
      */
-    AerieBrood(TowerStatPublisher published, int coolDownMax, EnemyRegistry enemies, int cellPixels) {
+    AerieBrood(TowerStatPublisher published, int coolDownMax, ExitWatch exitWatch) {
         this.published = published;
         this.coolDownMax = coolDownMax;
-        this.enemies = enemies;
-        this.alarmReach = new NearExitTargetQuery(AlarmMechanic.REACH_CELLS * cellPixels);
+        this.exitWatch = exitWatch;
         this.brood = new Brood(coolDownMax);
     }
 
@@ -85,10 +83,10 @@ final class AerieBrood {
 
     /**
      * One tick closer to its next load, at the pace it loads at now: its attack rate, and faster while {@code spec}'s
-     * Alarm sounds.
+     * Alarm sounds on game tick {@code gameTime}.
      */
-    void advance(AerieSpec spec) {
-        this.brood.alarm = spec.alarm() && this.alarmReach.anyIn(this.enemies);
+    void advance(AerieSpec spec, int gameTime) {
+        this.brood.alarm = spec.alarm() && this.exitWatch.anyAtLanesEnd(gameTime);
         this.brood.clock.advance(this.pace());
     }
 

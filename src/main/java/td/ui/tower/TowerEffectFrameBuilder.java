@@ -161,6 +161,11 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         return this.mortar.nukeFlashes();
     }
 
+    /** Whether any Aerie's Alarm sounds in this frame, known once every tower is added. */
+    public boolean alarmSounds() {
+        return this.aerie.alarmSounds();
+    }
+
     /** Where each Aerie's missiles leave its nest, in board pixels, keyed by the Aerie's centre. */
     public Map<Vec2, Vec2> nestLaunches() {
         return this.aerie.nestLaunches();
