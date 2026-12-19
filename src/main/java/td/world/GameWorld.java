@@ -4,6 +4,7 @@ import td.board.BoardGeometry;
 import td.cell.CellGrid;
 import td.damage.DamageTally;
 import td.economy.EconomyLedger;
+import td.enemy.CastWatch;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyObservation;
 import td.enemy.EnemyRoster;
@@ -48,6 +49,7 @@ public class GameWorld {
     private final RandomSource random = () -> this.wave.nextDouble();
     private final EconomyLedger economy = new EconomyLedger();
     private final EnemyRoster enemies;
+    private final CastWatch casts;
     private final TowerRoster towers;
     private final ProjectileRoster projectiles = new ProjectileRoster();
     private final ZoneRoster zones;
@@ -75,6 +77,7 @@ public class GameWorld {
         this.injected = random;
         this.wave = random;
         this.enemies = new EnemyRoster();
+        this.casts = new CastWatch(this.enemies);
         this.zones = new ZoneRoster(this.enemies);
         this.exitWatch = new ExitWatch(this.enemies, () -> this.getBoard().scale());
         this.towers = new TowerRoster(mainApp, this.economy, this::getBoard);
@@ -155,6 +158,11 @@ public class GameWorld {
     /** Where an enemy gives its allies no aura. */
     public DaylightField daylight() {
         return this.daylight;
+    }
+
+    /** The casts a shot could still break, which every tower that breaks casts asks. */
+    public CastWatch casts() {
+        return this.casts;
     }
 
     /** What every Obelisk shares: the one sun and what it gave today. */

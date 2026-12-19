@@ -29,8 +29,8 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * Builds what a Sniper shows: its bullets and their last streak, ricochets, an execution, the hunting laser, the spent
- * casing and Frenzy's embers.
+ * Builds what a Sniper shows: its bullets and their last streak, ricochets, an execution, the scope's line where it
+ * hunts, pursues or aims a Long Shot, the spent casing and Frenzy's embers.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class SniperEffectFrameBuilder {
@@ -117,8 +117,17 @@ final class SniperEffectFrameBuilder {
                 / (bullet.landsAt() - bullet.firedAt()));
     }
 
-    /** What a bullet is drawn as: its round, else a crit (one known in flight, or a trace that landed), else plain. */
+    /**
+     * What a bullet is drawn as: the spell that cast it, else its round, else a crit (one known in flight, or a trace
+     * that landed), else plain.
+     */
     static BulletRound roundOf(List<TowerTerm> rounds, boolean critical) {
+        if (rounds.contains(TowerTerm.LONG_SHOT)) {
+            return BulletRound.LONG_SHOT;
+        }
+        if (rounds.contains(TowerTerm.SNAP_SHOT)) {
+            return BulletRound.SNAP_SHOT;
+        }
         if (rounds.contains(TowerTerm.FOURTH_SHOT)) {
             return BulletRound.FOURTH_SHOT;
         }
@@ -175,14 +184,30 @@ final class SniperEffectFrameBuilder {
                 body.lift(), this.scale, progress, execution.tick()), PlacedDraw.rowOf((float) execution.enemy().getY(), execution.enemy().getBodyScale()));
     }
 
-    /** The hunting scope's laser from its lens to the enemy it singles out, while it does. */
+    /**
+     * The scope's line from its lens: on the enemy a Long Shot aims at while it does, else on the enemy it pursues
+     * while it does, else on the enemy it singles out while it does.
+     */
     private void laser(Tower tower, SniperTower sniper, TowerAnchors anchors) {
+        Optional<EnemyMob> aimed = sniper.longShotAim();
+        if (aimed.isPresent()) {
+            this.laser(tower, sniper, anchors, aimed.get(), LaserDraw.Sight.LONG_SHOT);
+            return;
+        }
+        Optional<EnemyMob> pursued = sniper.pursued();
+        if (pursued.isPresent()) {
+            this.laser(tower, sniper, anchors, pursued.get(), LaserDraw.Sight.PURSUIT);
+            return;
+        }
         if (sniper.tells().huntsItsTarget()) {
-            sniper.getCurrentTarget().ifPresent(target -> this.laser(tower, sniper, anchors, target));
+            Optional<EnemyMob> target = sniper.getCurrentTarget();
+            if (target.isPresent()) {
+                this.laser(tower, sniper, anchors, target.get(), LaserDraw.Sight.HUNT);
+            }
         }
     }
 
-    private void laser(Tower tower, SniperTower sniper, TowerAnchors anchors, EnemyMob target) {
+    private void laser(Tower tower, SniperTower sniper, TowerAnchors anchors, EnemyMob target, LaserDraw.Sight sight) {
         double aim = sniper.getTurretAim().radiansAt(this.interpolationAlpha);
         float lensX = (float) (tower.getX()
                 + (Math.cos(aim) * LENS_ALONG_CELLS - Math.sin(aim) * LENS_ACROSS_CELLS) * this.scale);
@@ -194,6 +219,6 @@ final class SniperEffectFrameBuilder {
         float atY = this.frame.lerp(mob.appearance().prevY(), mob.getY());
         Body body = Body.of(target);
         this.frame.add(new LaserDraw(lensX, lensY, atX, atY + body.feet() - body.lift(), this.scale,
-                (float) this.animationSeconds));
+                (float) this.animationSeconds, sight));
     }
 }

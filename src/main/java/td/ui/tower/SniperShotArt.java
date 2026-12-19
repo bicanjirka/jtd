@@ -52,6 +52,8 @@ final class SniperShotArt {
     private static final double LASER_ALPHA = 0.75;
     private static final double LASER_SHIMMER_HZ = 7;
     private static final Color LASER = new Color(255, 60, 60);
+    private static final Color PURSUIT_LINE = new Color(255, 176, 48);
+    private static final Color LONG_SHOT_LINE = new Color(170, 215, 255);
     private static final Color LASER_DOT = new Color(0xffd0c8);
 
     private SniperShotArt() {
@@ -63,7 +65,9 @@ final class SniperShotArt {
         CRIT(Color.WHITE, Color.WHITE, new Color(0xc8a050), false, true),
         FOURTH_SHOT(new Color(0xff5a4a), Color.WHITE, new Color(0xc8a050), true, true),
         HOLLOW_POINT(new Color(0xff8a3a), new Color(0xffc890), new Color(0xc8a050), false, false),
-        SILVER_ROUND(new Color(0xc8d0dc), new Color(0xf4f8ff), new Color(0xc8d0dc), false, false);
+        SILVER_ROUND(new Color(0xc8d0dc), new Color(0xf4f8ff), new Color(0xc8d0dc), false, false),
+        SNAP_SHOT(new Color(0x5ae0ff), new Color(0xe8fcff), new Color(0xc8a050), false, true),
+        LONG_SHOT(new Color(0x9ccaff), Color.WHITE, new Color(0xc8d0dc), true, true);
 
         private final Color wake;
         private final Color tip;
@@ -87,6 +91,8 @@ final class SniperShotArt {
             case FOURTH_SHOT -> Look.FOURTH_SHOT;
             case HOLLOW_POINT -> Look.HOLLOW_POINT;
             case SILVER_ROUND -> Look.SILVER_ROUND;
+            case SNAP_SHOT -> Look.SNAP_SHOT;
+            case LONG_SHOT -> Look.LONG_SHOT;
         };
     }
 
@@ -221,18 +227,26 @@ final class SniperShotArt {
             rest * rest * fromY + 2 * rest * t * bowY + t * t * toY};
     }
 
-    /** A red hairline from the lens to the enemy over a faint halo that shimmers, and a dot where it lands. */
+    /**
+     * A hairline from the lens to the enemy over a faint halo that shimmers, and a dot where it lands: red where it
+     * hunts, amber where it pursues, pale blue where a Long Shot aims.
+     */
     static void laser(Graphics2D g2, LaserDraw laser) {
+        Color tone = switch (laser.sight()) {
+            case HUNT -> LASER;
+            case PURSUIT -> PURSUIT_LINE;
+            case LONG_SHOT -> LONG_SHOT_LINE;
+        };
         double scale = laser.cellPixels();
         double shimmer = 0.85 + 0.15 * Math.sin(2 * Math.PI * LASER_SHIMMER_HZ * laser.seconds());
         Line2D.Double line = new Line2D.Double(laser.fromX(), laser.fromY(), laser.toX(), laser.toY());
         g2.setStroke(round(LASER_CELLS * scale * 4));
-        g2.setColor(TowerLifeArt.faded(LASER, 0.14 * shimmer));
+        g2.setColor(TowerLifeArt.faded(tone, 0.14 * shimmer));
         g2.draw(line);
         g2.setStroke(round(Math.max(0.6, LASER_CELLS * scale)));
-        g2.setColor(TowerLifeArt.faded(mixed(LASER, Color.WHITE, 0.3), LASER_ALPHA * shimmer));
+        g2.setColor(TowerLifeArt.faded(mixed(tone, Color.WHITE, 0.3), LASER_ALPHA * shimmer));
         g2.draw(line);
-        TowerLifeArt.glow(g2, laser.toX(), laser.toY(), scale * 0.09, LASER, 0.7 * shimmer);
+        TowerLifeArt.glow(g2, laser.toX(), laser.toY(), scale * 0.09, tone, 0.7 * shimmer);
         double dot = scale * 0.018;
         g2.setColor(TowerLifeArt.faded(LASER_DOT, 0.95));
         g2.fill(new Ellipse2D.Double(laser.toX() - dot, laser.toY() - dot, dot * 2, dot * 2));

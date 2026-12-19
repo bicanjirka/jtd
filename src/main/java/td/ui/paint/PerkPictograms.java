@@ -45,6 +45,10 @@ final class PerkPictograms {
             Map.entry("sniper.deep_breath", "=tower.steady_aim"),
             // Silver Round
             Map.entry("sniper.silver_round", "=tower.silver_round"),
+            // Snap Shot
+            Map.entry("sniper.snap_shot", "=tower.snap_shot"),
+            // Long Shot
+            Map.entry("sniper.long_shot", "=tower.long_shot"),
             // Long Barrel II
             Map.entry("base.range.2", "=base.range"),
             // Flint Stones
@@ -56,6 +60,7 @@ final class PerkPictograms {
             Map.entry("sniper.tier.1", "=base.range"),
             Map.entry("sniper.tier.2", "=effect.sundered"),
             Map.entry("sniper.tier.3", "=tower.haste"),
+            Map.entry("sniper.tier.4", "=tower.pursuit"),
             Map.entry("burst.tier.0", "=tower.splash"),
             Map.entry("mortar.tier.0", "=tower.heavy_shell"),
             Map.entry("mortar.tier.1", "=effect.cracked"),

@@ -43,7 +43,7 @@ public class TowerFactory {
     public static ComposedTower<SniperTower> sniper(GameWorld c, int x, int y, int paid) {
         return new ComposedTower<>(new TowerBlueprint<>(Type.SNIPER, SniperUpgrades.TREE, SniperTower.BASE,
                 parts -> SniperTower.of(parts, new OwnedMechanics<>(SniperUpgrades.MECHANICS),
-                        c.enemies(), c.random())), c, x, y, paid);
+                        c.enemies(), c.casts(), c.random())), c, x, y, paid);
     }
 
     public static ComposedTower<AerieTower> aerie(GameWorld c, int x, int y, int paid) {

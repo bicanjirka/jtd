@@ -23,8 +23,8 @@ final class UpgradeTreePlans {
                     cluster("Aim", 3.9f))),
             tier(row(node("tier.2", 0f), cluster("Ammo", 1.3f), node("sniper.exposing_crits", 4f),
                     node("sniper.hard_rounds", 5.2f))),
-            tier(row(node("tier.3", 0f), cluster("Rounds", 1.3f))),
-            tier(row(node("tier.4", 0f), cluster("Finisher", 1.3f))));
+            tier(row(node("tier.3", 0f), cluster("Rounds", 1.3f), node("sniper.snap_shot", 3.4f))),
+            tier(row(node("tier.4", 0f), cluster("Finisher", 1.3f), node("sniper.long_shot", 3.4f))));
 
     private static final UpgradeTreePlan BURST = UpgradeTreePlan.of(
             tier(row(node("tier.0", 0f), node("base.range", 1.3f), node("burst.flint_stones", 2.7f))),

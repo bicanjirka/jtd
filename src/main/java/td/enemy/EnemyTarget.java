@@ -11,4 +11,7 @@ public interface EnemyTarget extends EnemyPosition, PathProgress, TargetEligibil
 
     /** Whether it would be hidden if nothing revealed it: a reveal shows it, but it still hides. */
     boolean hides();
+
+    /** Whether it winds up a cast that a hit could break, which no hit is breaking yet and no shot has claimed. */
+    boolean castsUnclaimed();
 }

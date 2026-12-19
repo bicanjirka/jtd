@@ -20,10 +20,10 @@ public final class SniperTells {
 
     private final ShotArming arming;
     private final TowerStatuses statuses;
-    private final OwnedMechanics<SniperMechanic> mechanics;
+    private final OwnedMechanics<? extends SniperTellMechanic> mechanics;
     private final Supplier<Optional<EnemyMob>> target;
 
-    SniperTells(ShotArming arming, TowerStatuses statuses, OwnedMechanics<SniperMechanic> mechanics,
+    SniperTells(ShotArming arming, TowerStatuses statuses, OwnedMechanics<? extends SniperTellMechanic> mechanics,
                 Supplier<Optional<EnemyMob>> target) {
         this.arming = arming;
         this.statuses = statuses;
@@ -70,7 +70,7 @@ public final class SniperTells {
 
     /** The tally of the mechanic it executes by, if it owns one; asked every frame, so walked without a stream. */
     private Optional<ExecutionTally> executionTally() {
-        for (SniperMechanic mechanic : this.mechanics.all()) {
+        for (SniperTellMechanic mechanic : this.mechanics.all()) {
             Optional<ExecutionTally> tally = mechanic.executions();
             if (tally.isPresent()) {
                 return tally;

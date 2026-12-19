@@ -116,6 +116,24 @@ public final class MobCasting {
         return this.breakPending;
     }
 
+    /** Whether it winds up a cast that no hit is breaking yet and no shot has claimed to break. */
+    boolean castsUnclaimed() {
+        return this.running != null && !this.running.claimed && !this.breakPending;
+    }
+
+    /**
+     * Claims the cast it winds up for the one shot that will break it; empty when it could not. Letting go frees that
+     * cast only, never one begun since.
+     */
+    Optional<CastClaim> claim() {
+        if (!this.castsUnclaimed()) {
+            return Optional.empty();
+        }
+        Running claimed = this.running;
+        claimed.claimed = true;
+        return Optional.of(() -> claimed.claimed = false);
+    }
+
     /** Forgets every cast, as a mob that died does; nothing is said to have ended. */
     void drop() {
         this.running = null;
@@ -145,6 +163,8 @@ public final class MobCasting {
         private final int index;
         private final Ability ability;
         private float progressTicks;
+        // A shot that may break it is on its way: no other is spent on it until that one arrives.
+        private boolean claimed;
 
         private Running(int index, Ability ability) {
             this.index = index;

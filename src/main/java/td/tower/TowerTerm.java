@@ -25,6 +25,15 @@ public enum TowerTerm implements Term {
     HOLLOW_POINT("Hollow Point", Side.BUFF, "a shot that hits harder"),
     GRUDGE("Grudge", Side.BUFF, "more damage against Elites, Champions and Bosses: each hit on one that does not crit "
             + "adds to it, whichever it hits, and a crit on one spends it all; it lasts until the wave ends"),
+    PATIENCE("Patience", Side.BUFF, "the Sniper's currency: every hit of its shots that lands earns some, a spell's own "
+            + "hits none; all of it goes into each of its abilities at once"),
+    SNAP_SHOT("Snap Shot", Side.BUFF, "a shot outside the reload at the first enemy in range that starts a cast: sure "
+            + "to crit, it breaks the cast, and no two Snipers spend one on the same cast"),
+    LONG_SHOT("Long Shot", Side.BUFF, "the rifle falls silent and aims at the healthiest enemy in sight anywhere, "
+            + "following it; then one shot hits it many times over, and every other enemy in sight near its line for a "
+            + "share. A {}, or the enemy dying or hiding, breaks the aim and keeps the cost", EffectKind.FREEZE),
+    PURSUIT("Pursuit", Side.BUFF, "a target that walks out of range alive and in sight is shot at a few more times, at "
+            + "the normal reload, before any other target; it ends when the enemy dies or hides or the tower is stopped"),
     SPLASH("Splash", Side.BUFF, "where a shot lands it bursts: every enemy within the blast's edge takes a share of its hit, every enemy within its radius all of it"),
     HEAVY_SHELL("Heavy", Side.BUFF, "a shell that hits harder than a Normal one and flies slower"),
     NUKE_SHELL("Nuke", Side.BUFF, "two {} shells fused: a harder hit in a wider {} that leaves fallout applying {} and {}, and a flash that gives every enemy on the board {}", HEAVY_SHELL, SPLASH, EffectKind.DEAD_ZONE, EffectKind.SICKENED, EffectKind.IRRADIATED),

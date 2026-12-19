@@ -1,6 +1,7 @@
 package td.tower.sniper;
 
 import td.damage.DamageType;
+import td.enemy.CastClaim;
 import td.enemy.EnemyMob;
 import td.tower.ShotArming;
 import td.tower.TowerCapability;
@@ -12,6 +13,7 @@ import td.tower.proc.HitKind;
 import td.tower.upgrade.OwnedMechanics;
 
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 /**
  * Makes the Sniper's one shot at a target and sends it on its way: armed, adjusted for the focus it is fired under and
@@ -44,6 +46,19 @@ final class SniperRifle {
      * bonus added.
      */
     double fire(EnemyMob target) {
+        return this.shoot(target, UnaryOperator.identity(), CastClaim.none());
+    }
+
+    /**
+     * Fires a spell's shot at {@code target}, outside the reload: the shot {@link #fire} would make, as {@code spell}
+     * changes it before the owned mechanics shape it. It counts toward the rifle's rhythm as any shot does, and holds
+     * {@code claim} until it arrives.
+     */
+    void cast(EnemyMob target, UnaryOperator<SniperShot> spell, CastClaim claim) {
+        this.shoot(target, spell, claim);
+    }
+
+    private double shoot(EnemyMob target, UnaryOperator<SniperShot> change, CastClaim claim) {
         List<SniperMechanic> owned = this.mechanics.all();
         List<TowerTerm> rounds = ROUNDS.stream().filter(this.arming::primes).toList();
         TowerStats stats = this.arming.beginShot();
@@ -56,9 +71,9 @@ final class SniperRifle {
         if (stats.has(TowerCapability.MAGIC_DAMAGE)) {
             unshaped = unshaped.withType(DamageType.MAGIC);
         }
-        ShotChain chain = ShotChain.of(unshaped);
+        ShotChain chain = ShotChain.of(change.apply(unshaped));
         SniperShot shot = chain.shapedFor(target, owned);
-        this.flights.send(shot, stats, target, chain);
+        this.flights.send(shot, stats, target, chain, claim);
         return firedRate + shot.attackSpeedBonus();
     }
 }

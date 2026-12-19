@@ -31,14 +31,14 @@ more); a cluster's members share one price; the later price run (`TowerPriceWrit
 | V-SN-GRUDGE-STEP | Grudge added by a hit that does not crit | +20% damage | D; M (lone Sniper on an Elite Knight 0 to 12) | `td.tower.sniper.SniperUpgrades.GRUDGE_STEP` |
 | V-SN-GRUDGE-MOST | most Grudge | +100% | D | `td.tower.sniper.SniperUpgrades.GRUDGE_MOST` |
 | V-SN-EXECUTE | health line of an execution, ranks up to Elite | 10% | D (15% and below Elite today) | `td.tower.targeting.ExecuteThreshold.EXECUTIONER` |
-| V-SN-HIT-UNITS | bar units a landed hit earns | 0.2 | P: makes the design's 10 and 25 hits on the 5-unit bar | |
-| V-SN-SNAP-COST | Snap Shot's cost | 2 units (10 hits) | D | |
-| V-SN-LONG-COST | Long Shot's cost | 5 units (25 hits) | D | |
-| V-SN-LONG-AIM | Long Shot's time of aim | 2 s | D | |
-| V-SN-LONG-DAMAGE | Long Shot's damage, in shots | 6 | P: Unbroken Aim, which it replaces, adds about a quarter more shots; over the 25 hits of a charge that is about 6 | |
-| V-SN-LONG-LINE | share for the others on the line | 50% | P | |
-| V-SN-LONG-WIDTH | how near the line an enemy must be | 0.3 cells | P: one enemy wide | |
-| V-SN-PURSUIT | shots after a target that left | 2 | D; M (a third adds nothing) | |
+| V-SN-HIT-UNITS | bar units a landed hit earns | 0.2 | P: makes the design's 10 and 25 hits on the 5-unit bar | `td.tower.sniper.SniperFlights.HIT_UNITS` |
+| V-SN-SNAP-COST | Snap Shot's cost | 2 units (10 hits) | D | `td.tower.sniper.SniperUpgrades.SNAP_SHOT_COST` |
+| V-SN-LONG-COST | Long Shot's cost | 5 units (25 hits) | D | `td.tower.sniper.SniperUpgrades.LONG_SHOT_COST` |
+| V-SN-LONG-AIM | Long Shot's time of aim | 2 s | D | `td.tower.sniper.SniperUpgrades.LONG_SHOT_AIM_SECONDS` |
+| V-SN-LONG-DAMAGE | Long Shot's damage, in shots | 6 | P: Unbroken Aim, which it replaces, adds about a quarter more shots; over the 25 hits of a charge that is about 6 | `td.tower.sniper.SniperUpgrades.LONG_SHOT_DAMAGE` |
+| V-SN-LONG-LINE | share for the others on the line | 50% | P | `td.tower.sniper.SniperUpgrades.LONG_SHOT_LINE_SHARE` |
+| V-SN-LONG-WIDTH | how near the line an enemy must be | 0.3 cells | P: one enemy wide | `td.tower.sniper.SniperUpgrades.LONG_SHOT_WIDTH_CELLS` |
+| V-SN-PURSUIT | shots after a target that left | 2 | D; M (a third adds nothing) | `td.tower.sniper.SniperUpgrades.PURSUIT_SHOTS` |
 
 ## Obelisk
 

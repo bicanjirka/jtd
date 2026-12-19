@@ -23,6 +23,14 @@ final class TowerTermPictograms {
             Map.entry("tower.hollow_point", "F M8.6 21.2V10.2C8.6 6.6 10.2 4 12 2.6C13.8 4 15.4 6.6 15.4 10.2V21.2Z ; K O12 6.6 1.7 ; X M8.6 13.6H15.4"),
             // Grudge: a crown, marked
             Map.entry("tower.grudge", "F M4.4 17.6L3.4 7.6L8.4 11.6L12 4.8L15.6 11.6L20.6 7.6L19.6 17.6Z ; X M8.6 13.4L15.4 13.4 ; T M3.4 21H20.6"),
+            // Patience: an hourglass, its sand nearly run
+            Map.entry("tower.patience", "F M7 3H17V4.6H7Z M7 19.4H17V21H7Z ; S M8 4.6C8 9 11.2 10.6 11.2 12C11.2 13.4 8 15 8 19.4 M16 4.6C16 9 12.8 10.6 12.8 12C12.8 13.4 16 15 16 19.4 ; F M9.4 19.2C9.4 17.2 12 16.4 12 15.2C12 16.4 14.6 17.2 14.6 19.2Z"),
+            // Snap Shot: a bullet through a broken ring
+            Map.entry("tower.snap_shot", "S M9.2 4.2A8.2 8.2 0 0 0 4.6 16.6 M14.8 19.8A8.2 8.2 0 0 0 19.4 7.4 ; F M3 19.6L16.8 7.2L19.4 9.6L5.4 21.4Z"),
+            // Long Shot: a long line to a reticle far off
+            Map.entry("tower.long_shot", "T M3.4 20.6L14.6 9.4 ; S O17.4 6.6 4.2 ; F O17.4 6.6 1.3 ; F M1.8 22.2L3.2 17.4L6.6 20.8Z"),
+            // Pursuit: a reticle on a target running off
+            Map.entry("tower.pursuit", "S O14.4 12 6 ; T M14.4 3.6V7 M14.4 17V20.4 M20.4 12H22.6 ; F O14.4 12 1.6 ; T M1.4 9.2H5.8 M1.4 14.8H5.8 M3 12H7.4"),
             Map.entry("tower.silver_round", "F M5.8 21V10C5.8 6.6 7.3 4.2 8.3 2.6C9.3 4.2 10.8 6.6 10.8 10V21Z ; X M5.8 13.4H10.8 ; F M17 3.4L18.2 7.3L22.1 8.5L18.2 9.7L17 13.6L15.8 9.7L11.9 8.5L15.8 7.3Z ; F M18.2 15.6L18.8 17.4L20.6 18L18.8 18.6L18.2 20.4L17.6 18.6L15.8 18L17.6 17.4Z"),
             // Napalm Shell
             Map.entry("tower.napalm_shell", "F M8 20.4H16V11C16 7 14.2 4.2 12 2.6C9.8 4.2 8 7 8 11Z M8 20.4L5.4 22V17.4L8 15.4Z M16 20.4L18.6 22V17.4L16 15.4Z ; K M12 10.4C12 10.4 14.4 12.6 14.4 14.8A2.4 2.4 0 0 1 9.6 14.8C9.6 13.4 10.6 12.2 11.2 11.8C11.4 12.8 12 13.2 12 13.2C12 12.2 11.8 11.2 12 10.4Z"),

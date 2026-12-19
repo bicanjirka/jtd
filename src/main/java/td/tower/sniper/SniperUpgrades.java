@@ -18,6 +18,7 @@ import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
+import td.util.TickRate;
 
 import java.util.List;
 
@@ -39,6 +40,17 @@ public final class SniperUpgrades {
     /** Grudge a hit that does not crit adds, as a share of the damage. */
     private static final float GRUDGE_STEP = 0.20f;
     private static final float GRUDGE_MOST = 1.00f;
+    /** What each spell costs, in whole units of its bar. */
+    private static final int SNAP_SHOT_COST = 2;
+    private static final int LONG_SHOT_COST = 5;
+    private static final float LONG_SHOT_AIM_SECONDS = 2f;
+    /** What a Long Shot deals, in shots. */
+    private static final float LONG_SHOT_DAMAGE = 6f;
+    /** What every other enemy near a Long Shot's line takes, a share of the shot. */
+    private static final float LONG_SHOT_LINE_SHARE = 0.5f;
+    private static final float LONG_SHOT_WIDTH_CELLS = 0.3f;
+    /** How many more shots Pursuit fires after a target that walked out of range. */
+    private static final int PURSUIT_SHOTS = 2;
 
     /** Reads the same whichever node grants it. */
     private static final ProcPayload GRANTS_FRENZY = new ProcPayload.GrantStatus(TowerStatus.nextShots(TowerTerm.FRENZY, 3,
@@ -89,6 +101,8 @@ public final class SniperUpgrades {
     private static final UpgradeNode KILLING_SPREE = UpgradeNode.of("sniper.killing_spree", "Killing Spree", 40)
             .withProc(Proc.onKill(GRANTS_FRENZY))
             .inTier(3);
+    private static final UpgradeNode SNAP_SHOT = UpgradeNode.of("sniper.snap_shot", "Snap Shot", 15)
+            .inTier(3);
 
     private static final UpgradeNode HEADHUNTER = UpgradeNode.of("sniper.headhunter", "Headhunter", 20)
             .withTargeting(TargetPriority.HUNTED_FIRST)
@@ -97,6 +111,8 @@ public final class SniperUpgrades {
     private static final UpgradeNode EXECUTIONER = UpgradeNode.of("sniper.executioner", "Executioner", 20)
             .withTargeting(TargetPriority.EXECUTABLE_FIRST)
             .after(KILLING_SPREE)
+            .inTier(4);
+    private static final UpgradeNode LONG_SHOT = UpgradeNode.of("sniper.long_shot", "Long Shot", 25)
             .inTier(4);
 
     public static final UpgradeTree TREE = UpgradeTree.of(
@@ -107,12 +123,12 @@ public final class SniperUpgrades {
                     UpgradeTier.gated(120).withPerk("Sundering Rounds",
                             Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.SUNDERED, 1))),
                     UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.15f)),
-                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP)),
+                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP).withMechanics()),
             List.of(RIFLING, RICOCHET_ALWAYS, RICOCHET_ON_CRIT,
                     FOURTH_SHOT, DEEP_BREATH, KEEN_EYE, DEADEYE,
                     EXPOSING_CRITS, SILVER_ROUND, HOLLOW_POINT, HARD_ROUNDS,
-                    HEAVY_ROUNDS, KILLING_SPREE,
-                    HEADHUNTER, EXECUTIONER),
+                    HEAVY_ROUNDS, KILLING_SPREE, SNAP_SHOT,
+                    HEADHUNTER, EXECUTIONER, LONG_SHOT),
             List.of(UpgradeCluster.of("Ricochet", RICOCHET_ALWAYS, RICOCHET_ON_CRIT),
                     UpgradeCluster.of("Aim", DEEP_BREATH, KEEN_EYE),
                     UpgradeCluster.of("Ammo", SILVER_ROUND, HOLLOW_POINT),
@@ -126,7 +142,12 @@ public final class SniperUpgrades {
             entry(HOLLOW_POINT.id(), () -> new HollowPointMechanic(BLEED_SHARE_PER_CELL)),
             entry(EXPOSING_CRITS.id(), ExposingMechanic::new),
             entry(EXECUTIONER.id(), () -> new ExecutionerMechanic(ExecuteThreshold.EXECUTIONER)),
-            entry(HEADHUNTER.id(), () -> new HeadhunterMechanic(GRUDGE_STEP, GRUDGE_MOST)));
+            entry(HEADHUNTER.id(), () -> new HeadhunterMechanic(GRUDGE_STEP, GRUDGE_MOST)),
+            entry(SNAP_SHOT.id(), () -> new SnapShotMechanic(SNAP_SHOT_COST)),
+            entry(LONG_SHOT.id(), () -> new LongShotMechanic(LONG_SHOT_COST, new LongShot(
+                    Math.round(LONG_SHOT_AIM_SECONDS * TickRate.TICKS_PER_SECOND), LONG_SHOT_DAMAGE,
+                    LONG_SHOT_LINE_SHARE, LONG_SHOT_WIDTH_CELLS))),
+            entry(UpgradeTree.tierNodeId(4), () -> new PursuitMechanic(PURSUIT_SHOTS)));
 
     private SniperUpgrades() {
     }

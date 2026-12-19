@@ -112,6 +112,7 @@ public final class TermLooks {
             case SILVER_ROUND -> new TermLook(Palette.TOWER_SNIPER_SILVER, Palette.TERM_FRAME_TOWER_BUFF);
             case HOLLOW_POINT -> new TermLook(Palette.DAMAGE_PHYSICAL, Palette.TERM_FRAME_TOWER_BUFF);
             case GRUDGE -> new TermLook(Palette.TOWER_SNIPER_LASER, Palette.TERM_FRAME_TOWER_BUFF);
+            case PATIENCE, SNAP_SHOT, LONG_SHOT, PURSUIT -> new TermLook(Palette.TOWER_SNIPER_LASER, Palette.TERM_FRAME_MECHANIC);
             case HEAVY_SHELL -> new TermLook(EffectLook.HEAVY, Palette.TERM_FRAME_TOWER_BUFF);
             case PAYLOAD -> new TermLook(EffectLook.NAPALM, Palette.TERM_FRAME_TOWER_BUFF);
             case FLARE -> new TermLook(ZoneLook.FLARE, Palette.TERM_FRAME_TOWER_BUFF);

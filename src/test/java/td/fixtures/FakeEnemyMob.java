@@ -6,6 +6,7 @@ import td.effect.ActiveEffects;
 import td.effect.Cleanse;
 import td.effect.Effect;
 import td.effect.EffectKind;
+import td.enemy.CastClaim;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
@@ -17,6 +18,7 @@ import td.zone.ZoneKind;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -421,6 +423,17 @@ public final class FakeEnemyMob implements EnemyMob {
     @Override
     public boolean hides() {
         return this.hidden;
+    }
+
+    /** A fake casts nothing. */
+    @Override
+    public boolean castsUnclaimed() {
+        return false;
+    }
+
+    @Override
+    public Optional<CastClaim> claimCast() {
+        return Optional.empty();
     }
 
     /** A fake that gives its allies an aura. */

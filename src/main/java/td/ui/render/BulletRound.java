@@ -11,5 +11,9 @@ public enum BulletRound {
     /** Hollow Point: bold copper with a hot head, a warm glow. */
     HOLLOW_POINT,
     /** Silver Round: bold silver-blue round a white core, a cold glow and glitter left behind. */
-    SILVER_ROUND
+    SILVER_ROUND,
+    /** Snap Shot, a sure crit cast outside the reload: a bright cyan streak. */
+    SNAP_SHOT,
+    /** Long Shot: heavy, white-hot round a pale blue, with a wide glow. */
+    LONG_SHOT
 }

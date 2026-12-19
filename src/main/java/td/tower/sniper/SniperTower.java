@@ -1,5 +1,6 @@
 package td.tower.sniper;
 
+import td.enemy.CastWatch;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.tower.BuffEmitter;
@@ -7,18 +8,15 @@ import td.tower.FireClock;
 import td.tower.MomentMemory;
 import td.tower.NodeWords;
 import td.tower.PrismMark;
-import td.tower.ShotArming;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
 import td.tower.TowerFactory;
-import td.tower.TowerHits;
 import td.tower.TowerKind;
 import td.tower.TowerParts;
 import td.tower.TowerSheetContent;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
-import td.tower.TowerStatuses;
 import td.tower.TowerVisitor;
 import td.tower.TurnClock;
 import td.tower.TurretAim;
@@ -66,27 +64,29 @@ public final class SniperTower implements TowerKind {
     private final SteadyAim aim;
     private final SniperFlights flights;
     private final SniperRifle rifle;
-    private final SniperSights sights;
+    private final SniperSpells spells;
+    private final SniperChase chase;
     private final SniperSheet sheet;
     private final SniperTells tells;
-    private SniperFight fight = SniperFight.ready();
+    private FireClock fireClock = new FireClock(COOLDOWN_MAX);
     // When the last shot was fired, kept past a wave's end for the look.
     private OptionalInt firedAt = OptionalInt.empty();
 
-    SniperTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
-                TowerStatuses statuses, EnemyRegistry enemies, RandomSource random, SteadyAim aim,
-                OwnedMechanics<SniperMechanic> mechanics) {
+    SniperTower(TowerSite site, TurnClock clock, TowerStatPublisher published, OwnedMechanics<SniperMechanic> mechanics,
+                SteadyAim aim, SniperFlights flights, SniperRifle rifle, SniperSpells spells, SniperChase chase,
+                SniperSheet sheet, SniperTells tells) {
         this.mechanics = mechanics;
         this.site = site;
         this.clock = clock;
         this.published = published;
         this.turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.site.restHeading());
         this.aim = aim;
-        this.flights = new SniperFlights(site, clock, enemies, random, arming, hits, this.mechanics);
-        this.rifle = new SniperRifle(published, arming, this.aim, this.flights, this.mechanics);
-        this.sights = new SniperSights(site, published, enemies);
-        this.sheet = new SniperSheet(this.aim, this.mechanics, this.sights::spec);
-        this.tells = new SniperTells(arming, statuses, this.mechanics, () -> this.fight.target);
+        this.flights = flights;
+        this.rifle = rifle;
+        this.spells = spells;
+        this.chase = chase;
+        this.sheet = sheet;
+        this.tells = tells;
     }
 
     /** Whether a range upgrade carries it past its base range, which a longer barrel shows. */
@@ -95,13 +95,21 @@ public final class SniperTower implements TowerKind {
     }
 
     /**
-     * Its behaviour from {@code parts}, holding {@code mechanics}: it shoots at {@code enemies} and rolls on
-     * {@code random}.
+     * Its behaviour from {@code parts}, holding {@code mechanics}: it shoots at {@code enemies}, breaks what
+     * {@code casts} watches, and rolls on {@code random}.
      */
     public static SniperTower of(TowerParts parts, OwnedMechanics<SniperMechanic> mechanics, EnemyRegistry enemies,
-                                 RandomSource random) {
-        return new SniperTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(),
-                parts.statuses(), enemies, random, new SteadyAim(parts.published(), parts.tree()), mechanics);
+                                 CastWatch casts, RandomSource random) {
+        SteadyAim aim = new SteadyAim(parts.published(), parts.tree());
+        SniperFlights flights = new SniperFlights(parts.site(), parts.clock(), enemies, random, parts.arming(),
+                parts.hits(), mechanics, parts.abilityBars());
+        SniperRifle rifle = new SniperRifle(parts.published(), parts.arming(), aim, flights, mechanics);
+        SniperSights sights = new SniperSights(parts.site(), parts.published(), enemies);
+        SniperSpells spells = new SniperSpells(parts.abilityBars(), parts.clock(), casts, sights, rifle);
+        SniperChase chase = new SniperChase(sights, mechanics);
+        return new SniperTower(parts.site(), parts.clock(), parts.published(), mechanics, aim, flights, rifle, spells,
+                chase, new SniperSheet(aim, mechanics, sights::spec),
+                new SniperTells(parts.arming(), parts.statuses(), mechanics, chase::target));
     }
 
     @Override
@@ -147,27 +155,38 @@ public final class SniperTower implements TowerKind {
     @Override
     public void act(int gameTime) {
         this.aim.advance();
-        boolean ready = this.fight.clock.isReady();
-        if (ready || this.fight.target.filter(EnemyMob::validTarget).isEmpty()) {
-            this.fight.target = this.sights.findEnemy();
+        this.spells.castReady(this.mechanics.all());
+        Optional<EnemyMob> aimed = this.spells.aimedAt();
+        if (aimed.isPresent()) {
+            // The rifle falls silent while a spell takes aim; its reload goes on.
+            this.site.turn(this.turretAim, aimed);
+            this.fireClock.advance(this.published.stats().attackRate());
+            return;
         }
-        this.site.turn(this.turretAim, this.fight.target);
+        this.chase.loseOutOfSight();
+        boolean ready = this.fireClock.isReady();
+        Optional<EnemyMob> target = this.chase.aim(ready);
+        this.site.turn(this.turretAim, target);
         if (ready) {
-            this.fight.target.filter(enemy -> this.site.faces(this.turretAim, enemy)).ifPresent(this::fire);
+            target.filter(enemy -> this.site.faces(this.turretAim, enemy)).ifPresent(this::fire);
         }
-        this.fight.clock.advance(this.published.stats().attackRate());
+        this.fireClock.advance(this.published.stats().attackRate());
     }
 
     @Override
     public void standFrozen(int gameTime) {
-        // It holds nothing: a bullet is on its own way.
+        // A bullet is on its way, but an aim breaks and a pursuit ends.
+        this.spells.breakAim();
+        this.chase.letGo();
     }
 
     @Override
     public void endFight() {
-        this.fight = SniperFight.ready();
+        this.fireClock = new FireClock(COOLDOWN_MAX);
+        this.chase.endFight();
         this.flights.endFight();
         this.aim.endFight();
+        this.spells.breakAim();
     }
 
     @Override
@@ -175,17 +194,28 @@ public final class SniperTower implements TowerKind {
         this.turretAim.rest();
     }
 
-    /** One shot at {@code target}, and the wait that follows. */
+    /** One shot at {@code target}, and the wait that follows; the last shot of a pursuit ends it. */
     private void fire(EnemyMob target) {
         double waitRate = this.rifle.fire(target);
+        this.chase.fired();
         this.firedAt = OptionalInt.of(this.clock.now());
         // The wait after a shot is the period at the rate it was fired with, its own bonus added; the clock counts it
         // at the rate the stacks it built give, so it is paid as a share of the period at that rate.
-        this.fight.clock.spend(this.published.stats().attackRate() / waitRate);
+        this.fireClock.spend(this.published.stats().attackRate() / waitRate);
     }
 
     public Optional<EnemyMob> getCurrentTarget() {
-        return this.fight.target;
+        return this.chase.target();
+    }
+
+    /** The enemy it pursues past its range, while it does. */
+    public Optional<EnemyMob> pursued() {
+        return this.chase.pursued();
+    }
+
+    /** The enemy a Long Shot aims at, while one does. */
+    public Optional<EnemyMob> longShotAim() {
+        return this.spells.aimedAt();
     }
 
     /** The last shot that arrived, for drawing its trace; empty before the first. */
@@ -247,22 +277,11 @@ public final class SniperTower implements TowerKind {
     }
 
     public float getCoolDownFraction() {
-        return this.fight.clock.remaining();
+        return this.fireClock.remaining();
     }
 
     @Override
     public <R> R accept(Tower tower, TowerVisitor<R> visitor) {
         return visitor.visitSniperTower(tower, this);
-    }
-
-    /** What a fight changes, as {@link #ready()} builds it; a wave's end replaces it whole. */
-    @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-    private static final class SniperFight {
-        private final FireClock clock = new FireClock(COOLDOWN_MAX);
-        private Optional<EnemyMob> target = Optional.empty();
-
-        static SniperFight ready() {
-            return new SniperFight();
-        }
     }
 }

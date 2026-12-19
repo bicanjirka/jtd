@@ -164,14 +164,15 @@ public final class TowerFixtures {
     public static ComposedTower<SniperTower> sniperOwning(GameWorld world, int x, int y, UpgradeTree tree,
                                                           MechanicCatalogue<SniperMechanic> mechanics) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.SNIPER, tree, SniperTower.BASE,
-                parts -> SniperTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies(), world.random())));
+                parts -> SniperTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies(), world.casts(),
+                        world.random())));
     }
 
     /** A Sniper whose tree is {@code nodes}, every one bought: what a node's data does, apart from the built-in tree. */
     public static ComposedTower<SniperTower> sniperBuying(GameWorld world, int x, int y, UpgradeNode... nodes) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.SNIPER, UpgradeTree.of(nodes),
                 SniperTower.BASE, parts -> SniperTower.of(parts, new OwnedMechanics<>(MechanicCatalogue.empty()),
-                world.enemies(), world.random())));
+                world.enemies(), world.casts(), world.random())));
     }
 
     /**
@@ -181,7 +182,8 @@ public final class TowerFixtures {
     public static ComposedTower<SniperTower> sniperBringing(GameWorld world, int x, int y,
                                                             Supplier<? extends SniperMechanic> mechanic) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.SNIPER, ONE_NODE_TREE, SniperTower.BASE,
-                parts -> SniperTower.of(parts, oneNode(mechanic), world.enemies(), world.random())));
+                parts -> SniperTower.of(parts, oneNode(mechanic), world.enemies(), world.casts(),
+                        world.random())));
     }
 
     /**

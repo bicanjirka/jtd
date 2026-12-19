@@ -40,8 +40,49 @@ final class SniperSights {
 
     /** The enemy it would shoot now, if any is in its reach. */
     Optional<EnemyMob> findEnemy() {
+        return this.pickAmong(this.enemies);
+    }
+
+    /** Of {@code candidates}, the one in its reach it would shoot first, if any is. */
+    Optional<EnemyMob> pickAmong(EnemyRegistry candidates) {
         SniperSpec spec = this.spec();
         TargetSelector selector = PreferringSelector.priority(spec.aim().selector());
-        return selector.selectFrom(spec.reach().matching(this.enemies));
+        return selector.selectFrom(spec.reach().matching(candidates));
+    }
+
+    /** Whether {@code enemy} is in its reach now: in range and in sight. */
+    boolean reaches(EnemyMob enemy) {
+        return !this.spec().reach().matching(only(enemy)).isEmpty();
+    }
+
+    /** Whether it may aim at {@code enemy} wherever on the board it is: alive and in sight. */
+    boolean sees(EnemyMob enemy) {
+        return enemy.canBeTargeted();
+    }
+
+    /**
+     * The enemy in sight with the most health left, wherever on the board it is; the first of those tied. Asked every
+     * tick while a charged aim finds none, so it walks the roster once and builds no list.
+     */
+    Optional<EnemyMob> healthiestInSight() {
+        EnemyMob[] all = this.enemies.getEnemies();
+        int first = 0;
+        while (first < all.length && !this.sees(all[first])) {
+            first++;
+        }
+        if (first == all.length) {
+            return Optional.empty();
+        }
+        EnemyMob healthiest = all[first];
+        for (int i = first + 1; i < all.length; i++) {
+            if (all[i].getHealth() > healthiest.getHealth() && this.sees(all[i])) {
+                healthiest = all[i];
+            }
+        }
+        return Optional.of(healthiest);
+    }
+
+    private static EnemyRegistry only(EnemyMob enemy) {
+        return () -> new EnemyMob[]{enemy};
     }
 }

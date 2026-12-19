@@ -36,4 +36,9 @@ final class RecordingShotActions implements ShotActions {
     public void ricochet(EnemyMob from, Ricochet ricochet) {
         this.ricochets.add(from);
     }
+
+    @Override
+    public void strikeAlong(float share, float widthCells) {
+        throw new UnsupportedOperationException("no mechanic tested here strikes along a line");
+    }
 }

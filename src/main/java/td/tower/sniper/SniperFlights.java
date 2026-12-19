@@ -4,9 +4,12 @@ import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.damage.DamageType;
 import td.effect.Effect;
+import td.enemy.CastClaim;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.enemy.HitResult;
+import td.path.Vec2;
+import td.tower.AbilityBars;
 import td.tower.Arrivals;
 import td.tower.ShotArming;
 import td.tower.ShotFlight;
@@ -14,6 +17,7 @@ import td.tower.TowerHits;
 import td.tower.TowerSite;
 import td.tower.TowerStats;
 import td.tower.TurnClock;
+import td.tower.ability.AbilityUnits;
 import td.tower.proc.HitKind;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.upgrade.OwnedMechanics;
@@ -35,6 +39,8 @@ final class SniperFlights {
     /** How far a bullet flies in a tick, in cells: fast, yet its travel is seen. */
     private static final float BULLET_CELLS_PER_TICK = 2f;
     private static final int MIN_FLIGHT_TICKS = 2;
+    /** What each hit that lands puts into the bar of every ability the Sniper owns. */
+    private static final AbilityUnits HIT_UNITS = AbilityUnits.of(0.2f);
 
     private final TowerSite site;
     private final TurnClock clock;
@@ -43,12 +49,13 @@ final class SniperFlights {
     private final ShotArming arming;
     private final TowerHits hits;
     private final OwnedMechanics<SniperMechanic> mechanics;
+    private final AbilityBars bars;
     private InFlight inFlight = new InFlight();
     // The last shot as it landed, kept past a wave's end for the look.
     private Optional<ShotTrace> lastShot = Optional.empty();
 
     SniperFlights(TowerSite site, TurnClock clock, EnemyRegistry enemies, RandomSource random, ShotArming arming,
-                  TowerHits hits, OwnedMechanics<SniperMechanic> mechanics) {
+                  TowerHits hits, OwnedMechanics<SniperMechanic> mechanics, AbilityBars bars) {
         this.site = site;
         this.clock = clock;
         this.enemies = enemies;
@@ -56,12 +63,16 @@ final class SniperFlights {
         this.arming = arming;
         this.hits = hits;
         this.mechanics = mechanics;
+        this.bars = bars;
     }
 
-    /** Sends {@code shot}, the start of {@code chain}, from the tower at {@code target} with the {@code stats} it was fired with. */
-    void send(SniperShot shot, TowerStats stats, EnemyMob target, ShotChain chain) {
+    /**
+     * Sends {@code shot}, the start of {@code chain}, from the tower at {@code target} with the {@code stats} it was fired
+     * with, holding {@code claim} until it arrives.
+     */
+    void send(SniperShot shot, TowerStats stats, EnemyMob target, ShotChain chain, CastClaim claim) {
         this.inFlight.bullets.add(new Fired(new Bullet(shot, stats, target,
-                this.flightFrom(this.site.centerX(), this.site.centerY(), target)), chain));
+                this.flightFrom(this.site.centerX(), this.site.centerY(), target)), chain, claim));
     }
 
     /** A flight from {@code x, y} to {@code target}, starting now. */
@@ -75,12 +86,16 @@ final class SniperFlights {
         Arrivals.takeDue(this.inFlight.hops, hopping -> hopping.hop().bullet().landsAt(), this.clock.now())
                 .forEach(hopping -> this.land(hopping.hop().bullet(), hopping.chain()));
         Arrivals.takeDue(this.inFlight.bullets, fired -> fired.bullet().landsAt(), this.clock.now())
-                .forEach(fired -> this.lastShot = Optional.of(this.land(fired.bullet(), fired.chain())));
+                .forEach(fired -> {
+                    this.lastShot = Optional.of(this.land(fired.bullet(), fired.chain()));
+                    fired.claim().release();
+                });
     }
 
     /**
      * A bullet or a hop arrives with the stats it was fired with: it hits its target, or is lost when the target is
-     * gone; then what landed is settled and reacted to. Tells how it went, for drawing its trace.
+     * gone; then what landed earns the bars, unless a spell cast it, and is settled and reacted to. Tells how it went,
+     * for drawing its trace.
      */
     private ShotTrace land(Bullet bullet, ShotChain chain) {
         EnemyMob target = bullet.target();
@@ -90,6 +105,9 @@ final class SniperFlights {
         HitResult hit = this.strike(bullet);
         if (hit.dodged()) {
             return this.traceOf(bullet, false);
+        }
+        if (!bullet.shot().cast()) {
+            this.bars.earn(HIT_UNITS);
         }
         ShotResult landed = ShotResult.of(target, hit.critical(), target.isDead(), bullet.shot().rounds());
         boolean critical = this.settle(chain.isHopping() ? landed.asHop() : landed,
@@ -149,8 +167,8 @@ final class SniperFlights {
         this.inFlight = new InFlight();
     }
 
-    /** A bullet on its way, with the shot it starts. */
-    private record Fired(Bullet bullet, ShotChain chain) {
+    /** A bullet on its way, with the shot it starts and the cast it holds for itself to break. */
+    private record Fired(Bullet bullet, ShotChain chain, CastClaim claim) {
     }
 
     /** A hop on its way, with the shot it belongs to. */
@@ -196,6 +214,10 @@ final class SniperFlights {
 
         @Override
         public void ricochet(EnemyMob from, Ricochet ricochet) {
+            // A spell's shot is whole in itself: what it deals beyond its target is the spell's own rule.
+            if (this.landed.shot().cast()) {
+                return;
+            }
             float reach = ricochet.reachCells() * SniperFlights.this.site.cellPixels();
             List<EnemyMob> others = this.chain.hopTargets(InRangeTargetQuery.visible(from.position(), reach)
                     .matching(SniperFlights.this.enemies), ricochet.mostHops());
@@ -207,6 +229,23 @@ final class SniperFlights {
             SniperShot hop = hopped.shapedFor(next, SniperFlights.this.mechanics.all());
             SniperFlights.this.inFlight.hops.add(new Hopping(new Hop(from.position(), new Bullet(hop,
                     this.landed.stats(), next, SniperFlights.this.flightFrom(from.getX(), from.getY(), next))), hopped));
+        }
+
+        @Override
+        public void strikeAlong(float share, float widthCells) {
+            SniperShot shot = this.landed.shot();
+            EnemyMob target = this.landed.target();
+            Damage damage = Damage.of(shot.type(), Math.round(shot.amountOn(this.landed.stats().damage()) * share));
+            AttackProfile attack = shot.attack().withoutCrits();
+            TowerSite site = SniperFlights.this.site;
+            LineReach line = new LineReach(new Vec2(site.centerX(), site.centerY()), target.position(),
+                    widthCells * site.cellPixels());
+            List<SniperMechanic> owned = SniperFlights.this.mechanics.all();
+            for (EnemyMob other : line.matching(SniperFlights.this.enemies)) {
+                if (other != target && !SniperFlights.this.hits.land(other, damage, attack).dodged()) {
+                    SniperFlights.this.settle(ShotResult.inPassing(other, other.isDead()), this, owned);
+                }
+            }
         }
     }
 

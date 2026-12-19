@@ -27,4 +27,12 @@ interface ShotActions {
      * it flies to, and settled and reported when it lands.
      */
     void ricochet(EnemyMob from, Ricochet ricochet);
+
+    /**
+     * Hits every other enemy in sight within {@code widthCells} of the line from the tower to the enemy the shot just
+     * landed on, each for {@code share} of what the shot deals before any defence, by a hit that never crits. No
+     * agility dodges it, as it is aimed at none of them, but a blinded tower's may miss; each that lands is settled
+     * as a hit the tower did not aim, as a hop's is.
+     */
+    void strikeAlong(float share, float widthCells);
 }

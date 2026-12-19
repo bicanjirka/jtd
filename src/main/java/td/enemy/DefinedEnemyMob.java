@@ -484,6 +484,16 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     @Override
+    public boolean castsUnclaimed() {
+        return this.moments.casting().castsUnclaimed();
+    }
+
+    @Override
+    public Optional<CastClaim> claimCast() {
+        return this.moments.casting().claim();
+    }
+
+    @Override
     public boolean taunts() {
         return this.definition.taunts();
     }
