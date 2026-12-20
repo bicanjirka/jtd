@@ -2,6 +2,7 @@ package td.ui.tower;
 
 import td.ui.being.BeingPainter;
 import td.ui.paint.FlatShapes;
+import td.ui.paint.StillPictures;
 import td.ui.render.EffectLook;
 import td.ui.render.LoadedMissile;
 import td.ui.render.MissileDraw;
@@ -9,6 +10,7 @@ import td.ui.render.MissileDraw;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
 
 /**
  * An Aerie's missile in flight: one faceted diamond for every kind, in its kind's stone, each facet as light as it
@@ -24,6 +26,8 @@ final class MissileArt {
     private static final double WAIST = 0.23;
     /** How steeply a front and a back facet's light changes from one end to the other. */
     private static final double FRONT_TILT = 0.5;
+    /** How far from its way its tail and its light reach, in its length. */
+    private static final double ROOM = 1.5;
 
     private MissileArt() {
     }
@@ -55,6 +59,19 @@ final class MissileArt {
     }
 
     static void paint(Graphics2D g2, MissileDraw missile, int scale) {
+        StillPictures.paint(g2, missile, () -> reach(missile), g -> draw(g, missile, scale));
+    }
+
+    /** The box round {@code missile} and the way behind it, with room for what its tail grows to either side. */
+    private static Rectangle2D reach(MissileDraw missile) {
+        Rectangle2D.Double reach = new Rectangle2D.Double(missile.x(), missile.y(), 0, 0);
+        missile.trail().points().forEach(point -> reach.add(point.x(), point.y()));
+        double room = missile.length() * ROOM;
+        reach.setRect(reach.x - room, reach.y - room, reach.width + room * 2, reach.height + room * 2);
+        return reach;
+    }
+
+    private static void draw(Graphics2D g2, MissileDraw missile, int scale) {
         BlastPen.round(g2, missile.x(), missile.y(), scale, pen -> {
             double length = missile.length() / scale;
             MissileTails.paint(pen, missile.kind(), new TrailShape(missile.trail(), scale, length * BACK * 0.5), length * WAIST);
