@@ -34,6 +34,15 @@ record CaptiveCut(ScorcherCut c, double fx, double fy, double span, double rise,
                     this.middle.y() + this.along[1] * a + this.across[1] * s + this.up[1] * u,
                     this.middle.z() + this.along[2] * a + this.across[2] * s + this.up[2] * u);
         }
+
+        /** A mass {@code a} ahead, {@code s} aside and {@code u} up in this one, turned as it is, as much of its reach each way. */
+        Mass part(double a, double s, double u, double ra, double rs, double ru) {
+            return new Mass(point(a, s, u), scaled(this.along, ra), scaled(this.across, rs), scaled(this.up, ru));
+        }
+
+        private static double[] scaled(double[] way, double by) {
+            return new double[] {way[0] * by, way[1] * by, way[2] * by};
+        }
     }
 
     /** The frame of a creature facing {@code degrees} from down the screen toward its left, its back at {@code top}. */

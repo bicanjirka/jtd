@@ -77,17 +77,19 @@ Every body puts the gun at the same height at a tier, so the stream's anchors do
 - **The gun:** a dark pipe to a steel mouth, a fan flaring from the pipe for Wide Nozzle. Tiers: a copper collar, a hose thin
   until it turns fat, a bigger body, a second collar apart from the first. Aimed up the screen it turns aside and shortens,
   the Dragon's too now; straight up it still stands (`TODO.md`).
-- **The drum** is orange with dark hoops, three from Tier III. **The Daemon** kneels turned toward the viewer's left
-  (`CaptiveCut`), so its face stays clear of the gun: violet, its head turned back up at the viewer with pale eyes,
-  horns sweeping up and out, folded wings rising to a claw on either side of the mount; at Tier III a second pair of
-  horns, wider wings and a tail. **The Dragon** lies in two turns rising to a saddle, three spikes on its back, its head in
-  profile at the front; at Tier III its tail hangs out behind. **The Yeti** stands on its fists, squatting, belted, one
-  strap over its shoulder, dark eyes in white fur over a blue snout and two fangs.
-- The Daemon was drawn by a second hand that saw none of the first set, and chosen by the owner over the first one's;
-  the first's Dragon and Yeti stayed. The second's Dragon and Yeti are on the branch `scorcher-alt`.
-- No captive's eye is warm or bright: a lit eye is kept for Unchained ready (C4).
-- The Dragon's and the Yeti's faces are turned up toward the viewer: one square to it shows at less than half its height.
-  Each captive is chained by its wrists, the Dragon by a collar, to rings on the footing; spans stay inside the footing, so a block keeps gaps.
+- **One kit for all four.** Bodies of rounded faceted lumps, limbs and sheets (`CaptiveCut`), each creature turned toward the
+  viewer's left so its face stays clear of the gun as it aims down the screen; one eye, pale and cold with a dark pupil
+  (a lit eye is kept for Unchained ready, C4); one horn colour; one leather; one chain to a ring on the footing.
+- **The drum** is orange with dark hoops, chained to the footing; at Tier III a third hoop and a spare can in front.
+  **The Daemon** kneels, horns sweeping up and out, folded wings rising to a claw either side of the mount; at Tier III a
+  second pair of horns, wider wings and a tail. **The Dragon** lies in two turns, the lower one darker, rising to a saddle,
+  three spikes on its back, its head in profile toward the viewer's left with a long snout and swept horns, chained by a
+  collar; at Tier III a crest of six spikes and longer horns. **The Yeti** is the Yeti enemy's kin, pale blue with a dark
+  blue face and two fangs, squatting on its fists, belted, a strap over its shoulder to the gun on its back; at Tier III a
+  shaggy mane.
+- Drawn by three hands: the owner chose the style of an agent's second set, then had a third agent redraw the Dragon, the
+  Yeti and the drum in it after the first hand's designs (C9, C10). The sets set aside are the branches `scorcher-alt`
+  and `scorcher-unify`.
 - The drum and the captives stand still for now: the drained look, the breathing between waves, the lit eyes and the
   empty stand are left to `cues` and `abilities`, the pilot to `cues`.
 - The Power picks' crown, slag and canister and their cues are gone; so are the dragon's head of a nozzle and the balls.
@@ -107,6 +109,7 @@ By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's
 - **C7** A smaller glow at the nozzle. Changes a shipped look.
 - **C8** The body's moving draft, as `Done with the body` describes it (2026-12-20).
 - **C9** Of two sets of captives, the second hand's Daemon and the first's Dragon and Yeti (2026-12-20).
+- **C10** The second hand's style for all four fuels; a third hand redraws the Dragon, the Yeti and the drum in it (2026-12-21).
 
 ## Lore
 
