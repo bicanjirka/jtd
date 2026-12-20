@@ -170,14 +170,23 @@ public final class BeingSketch {
      * from {@code (fromX, fromY, fromZ)}; one that {@code shines} is a light.
      */
     public BeingSketch facet(Color color, boolean shines, double fromX, double fromY, double fromZ, List<double[]> corners) {
+        return this.facet(color, shines ? BeingPart.Facet.Finish.SHINING : BeingPart.Facet.Finish.CUT, at(fromX, fromY, fromZ),
+                corners);
+    }
+
+    /** A flat face through {@code corners}, its outer side turned away from {@code from}, in one of three flat tones. */
+    public BeingSketch flatFacet(Color color, BeingPoint from, List<double[]> corners) {
+        return this.facet(color, BeingPart.Facet.Finish.FLAT, at(from.x(), from.y(), from.z()), corners);
+    }
+
+    private BeingSketch facet(Color color, BeingPart.Facet.Finish finish, BeingPoint from, List<double[]> corners) {
         List<BeingPoint> points = new ArrayList<>(corners.stream().map(corner -> at(corner[0], corner[1], corner[2])).toList());
-        BeingPart.Facet facet = new BeingPart.Facet(points, color, shines);
-        BeingPoint from = at(fromX, fromY, fromZ);
+        BeingPart.Facet facet = new BeingPart.Facet(points, color, finish);
         BeingPoint middle = facet.middle();
         BeingPoint normal = facet.normal();
         if (normal.x() * (middle.x() - from.x()) + normal.y() * (middle.y() - from.y()) + normal.z() * (middle.z() - from.z()) < 0) {
             Collections.reverse(points);
-            return this.add(new BeingPart.Facet(points, color, shines));
+            return this.add(new BeingPart.Facet(points, color, finish));
         }
         return this.add(facet);
     }
@@ -360,7 +369,7 @@ public final class BeingSketch {
             case BeingPart.Mark m -> new BeingPart.Mark(m.path().stream().map(point -> grown(point, by, base)).toList(),
                     m.normal(), m.width() * by, m.color());
             case BeingPart.Facet f -> new BeingPart.Facet(f.corners().stream().map(point -> grown(point, by, base)).toList(),
-                    f.color(), f.shines());
+                    f.color(), f.finish());
         };
     }
 

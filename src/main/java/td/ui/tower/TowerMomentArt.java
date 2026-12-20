@@ -16,6 +16,8 @@ import td.ui.render.PumpSteamDraw;
 import td.ui.render.ShellCarryDraw;
 import td.ui.render.StandingMotif;
 import td.ui.render.SteamDraw;
+import td.ui.render.TowerCue;
+import td.ui.render.TowerPose;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -24,6 +26,7 @@ import java.awt.Stroke;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
+import java.util.List;
 
 /**
  * A tower's moments on the tick clock, in the beings' hand: a brass casing tumbling from a rifle, steam off a nozzle, a
@@ -50,10 +53,8 @@ final class TowerMomentArt {
 
     /** A carried shell rises this far (cells) above the higher of its two ends. */
     private static final double MORTAR_ARC_PEAK = 0.26;
-    /** A volley's shells each fly a quarter of the reload, a single load its middle half. */
-    private static final double VOLLEY_SHARE = 0.25;
     /** The loader's shoulder on the Strider's near flank, in cells round its ground centre over the footing. */
-    private static final BeingPoint LOADER_SHOULDER = new BeingPoint(0.2, 0.14, 0.2);
+    private static final BeingPoint LOADER_SHOULDER = new BeingPoint(0.06, 0.2, 0.06);
     private static final double LOADER_ARM_CELLS = 0.025;
     private static final Color LOADER_ARM = new Color(0x5a5048);
 
@@ -114,33 +115,37 @@ final class TowerMomentArt {
     /**
      * A shell lifted off its kind's place on the rack, or out of the hopper, and swung in the loader's arm on a smooth
      * arc into the turned mouth, its small shadow running under it. A volley's shells go in back to front, so the one
-     * fired first goes in last.
+     * fired first goes in last, each in the later half of its turn, once the volley before it is out.
      */
     static void shellCarry(Graphics2D g2, ShellCarryDraw carry, int scale) {
-        double reload = carry.reload();
-        boolean volley = carry.volley();
-        double length = volley ? VOLLEY_SHARE : 2 * VOLLEY_SHARE;
-        double from = volley ? Math.floor(reload / VOLLEY_SHARE) * VOLLEY_SHARE : VOLLEY_SHARE;
-        int slot = (int) Math.floor(reload / VOLLEY_SHARE);
-        if (carry.load().isEmpty() || reload < from || reload >= from + length
-                || (volley && slot >= carry.load().size())) {
+        TowerPose pose = carry.pose();
+        MortarBattery battery = MortarBattery.of(pose);
+        List<LoadedShell> load = pose.load();
+        double reload = pose.reload();
+        boolean volley = battery != MortarBattery.SINGLE;
+        double length = volley ? MortarPump.VOLLEY_SHARE - MortarPump.VOLLEY_LIFT : 2 * MortarPump.VOLLEY_SHARE;
+        int slot = volley ? (int) Math.floor(reload / MortarPump.VOLLEY_SHARE) : 0;
+        double from = volley ? slot * MortarPump.VOLLEY_SHARE + MortarPump.VOLLEY_LIFT : MortarPump.VOLLEY_SHARE;
+        if (slot >= load.size() || reload < from || reload >= from + length) {
             return;
         }
-        LoadedShell kind = volley ? carry.load().get(carry.load().size() - 1 - slot) : carry.load().getFirst();
+        LoadedShell kind = load.get(load.size() - 1 - slot);
         int tier = carry.tier();
         double s = Easing.inOut((reload - from) / length);
-        BeingPoint a = carry.quickLoads() ? MortarWorks.hopperAt(tier)
-                : MortarWorks.rackAt(tier, Math.max(0, carry.stock().indexOf(kind)), carry.stock().size());
-        double reach = MortarWorks.mouthReach(tier, carry.longBarrel());
-        double endX = Math.cos(carry.headingRadians()) * reach;
-        double endY = Math.sin(carry.headingRadians()) * reach;
-        double endZ = MortarWorks.mouthHeight(tier, carry.longBarrel()) + MortarWorks.RACK_SHELL * 0.4;
+        BeingPoint a = MortarBody.storeAt(tier, pose.has(TowerCue.QUICK_LOAD));
+        List<MortarBattery.Barrel> barrels = battery.barrels(MortarStrider.of(tier, pose.has(TowerCue.LONG_BARREL)));
+        BeingPoint mouth = barrels.get(Math.min(slot, barrels.size() - 1)).mouth();
+        double cos = Math.cos(carry.headingRadians());
+        double sin = Math.sin(carry.headingRadians());
+        double endX = mouth.x() * cos - mouth.y() * sin;
+        double endY = mouth.x() * sin + mouth.y() * cos;
+        double endZ = mouth.z() + MortarShells.WIDE * 0.4;
         double x = a.x() + (endX - a.x()) * s;
         double y = a.y() + (endY - a.y()) * s;
         double peak = Math.max(a.z(), endZ) + MORTAR_ARC_PEAK;
         double z = (1 - s) * (1 - s) * a.z() + 2 * (1 - s) * s * (2 * peak - (a.z() + endZ) / 2) + s * s * endZ;
-        double radius = MortarWorks.RACK_SHELL * scale;
-        double floor = MortarWorks.floor(tier);
+        double radius = MortarShells.WIDE * scale;
+        double floor = WorkFooting.top(tier);
         double cx = carry.centerX();
         double cy = carry.centerY();
         g2.setColor(TowerLifeArt.faded(SHADOW, 0.30 * (1 - 0.5 * Math.sin(Math.PI * s))));
@@ -219,12 +224,12 @@ final class TowerMomentArt {
         if (age < 0 || age >= 1) {
             return;
         }
-        for (int i = 0; i < MortarWorks.FEET; i++) {
-            BeingPoint foot = MortarWorks.footAt(dust.tier(), i);
+        for (int i = 0; i < MortarBody.FEET; i++) {
+            BeingPoint foot = MortarBody.footAt(dust.tier(), i);
             if (foot.y() < 0) {
                 continue;
             }
-            double bearing = MortarWorks.footBearing(i);
+            double bearing = MortarBody.bearing(i);
             double x = foot.x() + Math.cos(bearing) * 0.06 * age + dust.wind() * 0.05 * age;
             double y = foot.y() + Math.sin(bearing) * 0.05 * age - TowerAnchors.LIFT * foot.z();
             double wide = (0.05 + 0.09 * Easing.out(age)) * Math.sqrt(1 - age);

@@ -32,8 +32,10 @@
 
 1. Fill its family's `*Works.designs()` with one `WorkDesign` per look. `built(pose)` lays `WorkFooting.lay` first, then the
    work; it returns `Work.of(body, anchors, WorkFooting.footprint(tier))`, `withHead` for what aims (its facings),
-   `withFront`, `withLamps`. Grow Tiers I-III taller and Tier IV thicker (`pose.tall()`, `pose.great()`).
+   `withFront`, `withLamps`. Grow Tiers I-III taller and Tier IV thicker (`pose.tall()`, `pose.great()`). A flat body is
+   cut with `WorkCut`; a face that points down the aim keeps one tone (`cap`), or it flickers as the head turns.
 2. Override `stepOf` for a motion drawn in a few kept steps, and `dressed` for the marks and lamps of its toggling
-   cues; keep each mark one stable instance per kind and variant in a `WorkMarks`. Wood and iron are `WorkMaterials`.
+   cues; keep each mark one stable instance per kind and variant in a `WorkMarks`. A body with no light of its own takes
+   `Lamp.call`, dark until a tier waits to be bought. Wood and iron are `WorkMaterials`.
 3. In its family's `*Poses`, `poseOf` sets the cues, beat, stacks, tally; its `*EffectFrameBuilder` places by
    `TowerAnchors`.

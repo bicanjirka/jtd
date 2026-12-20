@@ -19,6 +19,7 @@ The sheets hold no tower drawing of their own, so a sheet cannot show a tower th
 | `icons.png` | Toolbar icons, the upgrade arrow, the panel's tier thumbnails, the tier colours |
 | `theme.png` | What the game itself paints in the same look: every enemy look, every ground zone, the towers at Tier I |
 | `benchmark-blasts.png` | The Mortar's seven blasts over their lives, a row each: the bar every new look is held to (`docs/UI.md`, "The flat style"). Not written by the tool |
+| `benchmark-tower.png` | The Mortar at every tier, its three Loading picks, at 5x and at true size: the bar for a tower's body. Not written by the tool |
 | `numbers.png` | The damage numbers' digits in every tint and size, at 1x, 2x and 3.5x, over the darkest and the lightest floor |
 
 Motion is judged from a recording, not a sheet: `PreviewBoard`'s `record` (jtd-run `SKILL.md`).

@@ -78,17 +78,21 @@ A verdict of keep with nothing shown means it stays without a visual. Adds and r
 - **Quick Load hid the rack,** and with it the payload, the Flare and the Nuke. The approved colour in the hopper covers
   the payload only. The body part should try the bought kinds' rack beside the hopper: that treats all five alike.
 
-## For the body part
+## Done with the body
 
-- The muzzle now carries Crack's teeth, the Loading pick and the loaded shells' tops. They are drafted together: teeth
-  round one barrel, round three bound and round three in a row, at Tiers III and IV.
-- With three barrels, each can show the top of its own shell, which is what the yellow bar stood for.
-- A drum and a flared mouth were drawn for these picks once and dropped. Three barrels must read at true size before
-  they are polished.
-- With no bought kind the rack is empty. Whether it stands there empty is for the draft, with where the carried shell
-  comes from.
-- The hopper's shells, and three bores side by side, must not read as a face.
-- The old bore glow lifted the dark barrel off the dark floor. Without it the barrel's own tones must.
+Every row marked body, and these marked cues, which the new body could not stand without: the crate at its feet with the
+bought kinds only, Quick Load's case with their colours on top, the bore's glow, the dial and the waiting steam gone, the
+carried shell. The lamp that calls for a waiting tier moved from the bore to the hip, where it cannot tint a shell.
+
+Each shell of a volley now leaves its own barrel, which empties as it goes: the shells' start, fire and smoke moved, their
+drawing did not.
+
+## Left for later parts
+
+- **Cues:** the carried shell is still the old round bead, and for a Nuke a white disc with a sign, beside cut noses in
+  the crate and the bore. Carpet Bombing hides part of the crate when it aims down the screen; the gauge still tells.
+- **Shots:** the fire at the mouth was drawn for one wide barrel and is large on a slim one. Its smoke is the old set.
+- **Wrap-up:** the panels' mark (`TowerMarks`) against the new body.
 
 ## Lore
 

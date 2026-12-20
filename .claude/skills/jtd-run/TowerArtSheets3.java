@@ -110,15 +110,15 @@ final class TowerArtSheets3 {
                 tower("stormcaller", 2, st().fire(1)), tower("stormcaller", 2, st().cue("full")), tower("hexer", 2, st()),
                 tower("hexer", 2, st().fire(1)));
         y = row(g, y, "Hexer, continued; Mortar: the barrel and the shell in it", null,
-                new String[] {"Hexer: ability full|the brew glows", "Mortar: cocked|pumped, needle in the red", "Spit|stretched up, bore empty", "Slam|squashed onto its knees",
-                    "Heavy|larger, bright band", "Nuke|pale, hazard glow", "Napalm", "Tar|black, glossy", "Cryo", "Flare"},
+                new String[] {"Hexer: ability full|the brew glows", "Mortar: cocked|the pump is down", "Spit|stretched up, bore empty", "Slam|squashed onto its knees",
+                    "Heavy|larger, bright band", "Nuke|the widest, in its glow", "Napalm", "Tar", "Cryo", "Flare"},
                 tower("hexer", 2, st().cue("full")), tower("mortar", 2, st().beat(10)), tower("mortar", 2, st().fire(1).beat(1)),
                 tower("mortar", 2, st().reload(0.05).beat(2)), tower("mortar", 2, st().shell("heavy")), tower("mortar", 2, st().shell("nuke")),
                 tower("mortar", 2, st().shell("napalm")), tower("mortar", 2, st().shell("tar")), tower("mortar", 2, st().shell("cryo")),
                 tower("mortar", 2, st().shell("flare")));
         double[] wide = {TILE, TILE, TILE, 250, 250, 250, 250};
         y = row(g, y, "Mortar, continued; Scorcher: the nozzle", wide,
-                new String[] {"Volley|three shells on the tray", "Scorcher: idle|pilot flame, cold nozzle", "Just stopped|red nozzle, cooling",
+                new String[] {"Barrage|three barrels, one loaded", "Scorcher: idle|pilot flame, cold nozzle", "Just stopped|red nozzle, cooling",
                     "Streaming|cone 60 degrees, hottest at the nozzle", "Core|a brighter band down the middle", "White Flame",
                     "Dragon's Breath|thin and long"},
                 tower("mortar", 2, st().cue("volley")), tower("scorcher", 2, st()), tower("scorcher", 2, st().reload(0.0)),
@@ -172,7 +172,7 @@ final class TowerArtSheets3 {
             };
         }
         y = row(g, y, "A tower placed, on the tick clock: it settles onto its cell", null, captions(settling), placed);
-        Object[][] alive = {{"sniper", 2, 0.22, "Sniper|the lens glints"}, {"mortar", 2, 0.22, "Mortar|the shell glints"},
+        Object[][] alive = {{"sniper", 2, 0.22, "Sniper|the lens glints"}, {"mortar", 2, 0.22, "Mortar|nothing moves"},
             {"scorcher", 2, 0.3, "Scorcher|a flickering pilot"}, {"stormcaller", 2, 0.85, "Stormcaller|the ball breathes"},
             {"hexer", 2, 0.85, "Hexer|the brew breathes"}, {"aerie", 2, 0.85, "Aerie|its tip breathes"},
             {"obelisk", 1, 0.85, "Obelisk|the rune breathes"}, {"beacon", 2, 0.5, "Beacon|a turning ray"},

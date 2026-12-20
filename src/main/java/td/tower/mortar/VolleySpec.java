@@ -52,6 +52,11 @@ record VolleySpec(int shells, int gapTicks, float reloadFactor, float spacingCel
                 .toList();
     }
 
+    /** Which of the barrels it loads, in the order they fire, its shell {@code place} in its sequence leaves. */
+    public int barrelOf(int place) {
+        return place * this.shells / this.fired();
+    }
+
     public boolean alongPath() {
         return this.spacingCells > 0f;
     }

@@ -22,17 +22,13 @@ record MortarStrider(double z, double k, double grown, double hip, double wide, 
         double grown = 1 + 0.06 * tall;
         double hip = z + 0.22 * grown;
         double rise = (0.4 + (longBarrel ? 0.12 : 0)) * grown;
-        return new MortarStrider(z, k, grown, hip, 0.13 * grown * k, 0.1 * grown, rise, hip + 0.05);
+        return new MortarStrider(z, k, grown, hip, 0.15 * grown * k, 0.1 * grown, rise, hip + 0.05);
     }
 
-    /** The top of the pump's rod, {@code cocked} of the way down, on a hip at {@code hip}. */
-    static BeingPoint rodAt(double hip, double cocked) {
-        return new BeingPoint(0.22, -0.05, hip + 0.06 + 0.12 * (1 - cocked));
-    }
-
-    /** The top of the pump's rod of a Mortar of {@code tier}, cocked, standing: where its steam is let off. */
-    static BeingPoint rodTopAt(int tier) {
-        return rodAt(of(tier, false).hip(), 1);
+    /** The top of the pump of a Mortar of {@code tier}, cocked: where its steam is let off. */
+    static BeingPoint pumpTopAt(int tier) {
+        MortarStrider s = of(tier, false);
+        return new BeingPoint(0.26 * s.k(), 0.14 * s.k(), s.z() + 0.24);
     }
 
     double mouthX() {

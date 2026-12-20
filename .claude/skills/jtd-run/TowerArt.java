@@ -328,7 +328,7 @@ final class TowerArt {
                     case "frenzy" -> pose = pose.with(TowerCue.FRENZY);
                     case "headhunter" -> pose = pose.with(TowerCue.HEADHUNTER);
                     case "full" -> pose = pose.with(TowerCue.CHARGED);
-                    case "volley" -> pose = pose.with(TowerCue.VOLLEY);
+                    case "volley" -> pose = pose.with(TowerCue.BOUND_BARRELS);
                     case "stream" -> pose = pose.with(TowerCue.STREAMING);
                     case "dragon" -> pose = pose.with(TowerCue.DRAGONS_BREATH);
                     case "release" -> pose = pose.with(TowerCue.RELEASE_READY);

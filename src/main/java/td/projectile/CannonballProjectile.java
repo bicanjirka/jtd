@@ -17,6 +17,7 @@ public final class CannonballProjectile implements Projectile {
     private final ProjectileStats stats;
     private final ShellLook look;
     private final Optional<ShellLook> carried;
+    private final int barrel;
     private final PointImpact impact;
 
     public CannonballProjectile(double startX, double startY, double destinationX, double destinationY,
@@ -26,13 +27,16 @@ public final class CannonballProjectile implements Projectile {
 
     public CannonballProjectile(double startX, double startY, double destinationX, double destinationY,
                                 ProjectileStats stats, ShellLook look, PointImpact impact) {
-        this(startX, startY, destinationX, destinationY, stats, look, Optional.empty(), impact);
+        this(startX, startY, destinationX, destinationY, stats, look, Optional.empty(), 0, impact);
     }
 
-    /** A shell of {@code look} that also carries a share of a {@code carried} payload, drawn as that payload's tail. */
+    /**
+     * A shell of {@code look} out of its tower's {@code barrel}, counted in the order they fire, that also carries a share
+     * of a {@code carried} payload, drawn as that payload's tail.
+     */
     public CannonballProjectile(double startX, double startY, double destinationX, double destinationY,
                                 ProjectileStats stats, ShellLook look, Optional<ShellLook> carried,
-                                PointImpact impact) {
+                                int barrel, PointImpact impact) {
         this.flight = new Flight(startX, startY);
         this.startX = startX;
         this.startY = startY;
@@ -41,6 +45,7 @@ public final class CannonballProjectile implements Projectile {
         this.stats = stats;
         this.look = look;
         this.carried = carried;
+        this.barrel = barrel;
         this.impact = impact;
     }
 
@@ -56,6 +61,11 @@ public final class CannonballProjectile implements Projectile {
     /** The payload it carries a share of besides its own kind, if any. */
     public Optional<ShellLook> carried() {
         return this.carried;
+    }
+
+    /** Which of its tower's barrels it left, counted in the order they fire: only its drawing starts there. */
+    public int barrel() {
+        return this.barrel;
     }
 
     /** Where it was fired from, on the ground: its tower's centre. */

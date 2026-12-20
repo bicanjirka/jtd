@@ -6,6 +6,7 @@ import td.projectile.MissileLook;
 import td.projectile.MissileProjectile;
 import td.projectile.Projectile;
 import td.projectile.ShellLook;
+import td.ui.being.BeingPoint;
 import td.ui.paint.Easing;
 import td.ui.render.FlightTrail;
 import td.ui.render.LoadedMissile;
@@ -78,20 +79,20 @@ public final class ProjectileFrameBuilder {
     private final int scale;
     private final int tick;
     private final Map<Vec2, Vec2> nestLaunches;
-    private final Map<Vec2, Vec2> muzzles;
+    private final Map<Vec2, List<BeingPoint>> mouths;
 
     /**
      * A builder for the frame at {@code tick}, which the tails of missiles move with. Both maps are by the centre of
      * the tower a shot left, in board pixels: {@code nestLaunches} says where an Aerie's missiles leave its nest,
-     * {@code muzzles} how far ahead of its centre and how high over it a Mortar's muzzle lies.
+     * {@code mouths} how far ahead of its centre, aside and up a Mortar's mouths lie, in the order they fire.
      */
     public ProjectileFrameBuilder(int tick, double interpolationAlpha, int scale, Map<Vec2, Vec2> nestLaunches,
-                                  Map<Vec2, Vec2> muzzles) {
+                                  Map<Vec2, List<BeingPoint>> mouths) {
         this.tick = tick;
         this.interpolationAlpha = interpolationAlpha;
         this.scale = scale;
         this.nestLaunches = Map.copyOf(nestLaunches);
-        this.muzzles = Map.copyOf(muzzles);
+        this.mouths = Map.copyOf(mouths);
     }
 
     /** Describes {@code projectile} as it is drawn this frame. */
@@ -171,7 +172,7 @@ public final class ProjectileFrameBuilder {
 
     /**
      * The way of one shell over the board, in pixels: from over its tower's centre along the unit step of its way, up
-     * its lob, and drawn out of its tower's muzzle, as far ahead of the centre and as high as that lies.
+     * its lob, and drawn out of its barrel's mouth, as far ahead of the centre, aside and up as that lies.
      */
     private final class Arc {
 
@@ -182,7 +183,7 @@ public final class ProjectileFrameBuilder {
         private final double distance;
         private final double launch;
         private final double peak;
-        private final Vec2 muzzle;
+        private final BeingPoint mouth;
 
         Arc(CannonballProjectile shell) {
             this.start = new Vec2(shell.startX(), shell.startY());
@@ -191,15 +192,17 @@ public final class ProjectileFrameBuilder {
             this.wayY = (shell.destinationY() - shell.startY()) / this.distance;
             this.launch = SHELL_LAUNCH_CELLS * this.scale;
             this.peak = lobPeak(this.distance / this.scale, this.scale);
-            this.muzzle = ProjectileFrameBuilder.this.muzzleAt(this.start);
+            this.mouth = ProjectileFrameBuilder.this.mouthAt(this.start, shell.barrel());
         }
 
         /** Where the shell is drawn once it has flown {@code flown}. */
         Vec2 at(double flown) {
             double leaving = Math.max(0, 1 - flown / (MUZZLE_CELLS * this.scale));
-            double ahead = flown + this.muzzle.x() * leaving;
-            return new Vec2(this.start.x() + this.wayX * ahead, this.start.y() + this.wayY * ahead - this.lift(flown)
-                    - (this.muzzle.y() - this.launch) * leaving);
+            double ahead = flown + this.mouth.x() * leaving;
+            double aside = this.mouth.y() * Math.max(0, 1 - flown / this.distance);
+            return new Vec2(this.start.x() + this.wayX * ahead - this.wayY * aside,
+                    this.start.y() + this.wayY * ahead + this.wayX * aside - this.lift(flown)
+                            - (this.mouth.z() - this.launch) * leaving);
         }
 
         double lift(double flown) {
@@ -239,12 +242,12 @@ public final class ProjectileFrameBuilder {
     }
 
     /**
-     * How far ahead of its centre and how high over it the muzzle of the Mortar at {@code centre} lies. A shell
+     * How far ahead of its centre, aside and up {@code barrel}'s mouth of the Mortar at {@code centre} lies. A shell
      * outlives a Mortar that is sold; it keeps to the arc every tier shares, which only its first cell can tell apart.
      */
-    private Vec2 muzzleAt(Vec2 centre) {
-        Vec2 muzzle = this.muzzles.get(centre);
-        return muzzle != null ? muzzle : new Vec2(0, SHELL_LAUNCH_CELLS * this.scale);
+    private BeingPoint mouthAt(Vec2 centre, int barrel) {
+        List<BeingPoint> mouths = this.mouths.getOrDefault(centre, List.of());
+        return barrel < mouths.size() ? mouths.get(barrel) : new BeingPoint(0, 0, SHELL_LAUNCH_CELLS * this.scale);
     }
 
     private void addShell(CannonballProjectile projectile) {

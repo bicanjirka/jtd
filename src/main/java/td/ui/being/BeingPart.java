@@ -203,10 +203,20 @@ public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingP
     }
 
     /**
-     * A flat face of cut stone round {@code corners}, all of one tone by how it faces the light, or of one bright tone if
-     * it {@code shines}. It shows only its outer side, which its corners turn round as the first three do.
+     * A flat face of cut stone round {@code corners}, all of one tone, which its {@code finish} chooses. It shows only its
+     * outer side, which its corners turn round as the first three do.
      */
-    record Facet(List<BeingPoint> corners, Color color, boolean shines) implements BeingPart {
+    record Facet(List<BeingPoint> corners, Color color, Finish finish) implements BeingPart {
+
+        /** How a face takes its tone from the light. */
+        public enum Finish {
+            /** Any tone from shade to light, by how it faces the light. */
+            CUT,
+            /** One of three tones: shade, its own colour, light. */
+            FLAT,
+            /** Its own colour whatever the light. */
+            SHINING
+        }
 
         public Facet {
             corners = List.copyOf(corners);
@@ -214,13 +224,13 @@ public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingP
 
         @Override
         public Facet turned(double cos, double sin, double by) {
-            return new Facet(this.corners.stream().map(point -> point.turned(cos, sin, by)).toList(), this.color, this.shines);
+            return new Facet(this.corners.stream().map(point -> point.turned(cos, sin, by)).toList(), this.color, this.finish);
         }
 
         @Override
         public Facet squashed(double height, double width) {
             return new Facet(this.corners.stream().map(point -> point.squashed(height, width)).toList(), this.color,
-                    this.shines);
+                    this.finish);
         }
 
         public BeingPoint middle() {

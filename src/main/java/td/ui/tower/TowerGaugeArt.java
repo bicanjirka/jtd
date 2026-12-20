@@ -300,7 +300,7 @@ final class TowerGaugeArt {
         float tall = (front ? 1f : QUEUED_HEIGHT) * h;
         float e = SHELL_EDGE * h;
         float bottom = h / 2f;
-        Color color = MortarWorks.shellColour(kind);
+        Color color = MortarShells.colourOf(kind);
         Stamps.paint(g2, new ShellLook(kind, front, steps), x, y, h, g -> {
             g.setColor(Symbols.EDGE);
             g.fill(capsule(-w / 2f - e, bottom - tall - e, w + 2 * e, tall + 2 * e));
@@ -314,7 +314,7 @@ final class TowerGaugeArt {
 
     private static void paintDot(Graphics2D g2, LoadedShell kind, float x, float y, float h, int steps) {
         float r = DOT * h;
-        Color color = MortarWorks.shellColour(kind);
+        Color color = MortarShells.colourOf(kind);
         Stamps.paint(g2, new DotLook(kind, steps), x, y, h, g -> {
             g.setColor(Symbols.EDGE);
             g.fill(disc(0, 0, r + SHELL_EDGE * h));

@@ -251,14 +251,16 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
 
 **Fixed looks.** What stands on the board is lit from the top left and shows its side down the screen; what lies on
 the ground (zone patches, path marks, range circles, a tower's shadow) stays flat. A tower's footing and body never turn:
-only a head aims, and the Mortar has none, its barrel part of its posed body. A painted being faces along its path
+only a head aims. A painted being faces along its path
 and steps as it walks, holding still when it stands. An Aerie's
 nest lies at its foot; its birds and the missiles in flight are in the high air, so no missile is drawn behind a tower. A rank badge is painted upright, not turned with its enemy, and is
 one size on every enemy, but for the chevrons, which shrink with a small body.
 
 **The flat style.** Everything on the board moves, piece by piece, to one style: clean, clear and flat, few large
 masses with much care in them. The Mortar's blasts are its benchmark (`docs/art/benchmark-blasts.png`): whatever is
-drawn or redrawn is put beside them, and the `jtd-visual-polish` skill is how it gets there.
+drawn or redrawn is put beside them, and the `jtd-visual-polish` skill is how it gets there. The Mortar's body is the
+benchmark for a tower (`docs/art/benchmark-tower.png`): cut from eight-sided masses with straight edges (`WorkCut`), its
+own colour at the part the eye goes to, dark where a mass must part from its neighbour.
 
 1. **Few large masses, each in two or three flat tones** with a crisp edge: shade, body, light. No texture, no grey
    see-through smoke, no scatter of specks. A puff may be round; a soft glow is for light alone, under or round a
@@ -272,6 +274,10 @@ drawn or redrawn is put beside them, and the `jtd-visual-polish` skill is how it
 5. **It ends whole**: it sinks, shrinks, burns out or falls apart. Two flat tones half gone show through each other, so
    what must thin goes as one picture (`ThinningLayer`).
 6. **No two alike**: shapes vary with the seed, the meaning never.
+
+**A tower's tier stands in its footing**, the same ladder under every tower (`WorkFooting`): a bare slab, one step, two
+steps, a step in the tower's colour, and at Tier IV a gold step on the widest foot. Above it each tier changes one part of
+the body toward what the tier gave.
 
 **One vocabulary for effects.** What is drawn flat is filled through `BlastPen` from `BlastShapes`, `FlatPuff`,
 `FlatPieces` and `Beat`; a mass one of them has is not drawn again. What is not yet redrawn uses the older, painted set,

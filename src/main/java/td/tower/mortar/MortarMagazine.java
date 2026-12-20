@@ -25,7 +25,7 @@ final class MortarMagazine {
     private final KeptAnswer<List<MortarMechanic>, List<ShellKind>> loadable = KeptAnswer.byEquality();
     private final Function<List<MortarMechanic>, List<ShellKind>> loadableWith = this::kindsLoadedWith;
     private volatile Sent sent = new Sent(Magazine.opener(), 0);
-    private volatile int loading = 1;
+    private volatile VolleySpec volley = VolleySpec.single();
 
     MortarMagazine(MortarRules rules, RandomSource random) {
         this.rules = rules;
@@ -36,7 +36,7 @@ final class MortarMagazine {
     void keepTo(MortarSpec spec) {
         Sent now = this.sent;
         this.sent = new Sent(now.magazine().keptTo(spec.magazine(), capacityOf(spec), this.random), now.count());
-        this.loading = spec.volley().shells();
+        this.volley = spec.volley();
     }
 
     /**
@@ -91,7 +91,12 @@ final class MortarMagazine {
 
     /** How many front shells one firing loads: one, or a volley's. Any thread. */
     int loadingCount() {
-        return this.loading;
+        return this.volley.shells();
+    }
+
+    /** Whether a volley is laid along the path rather than at one target. Any thread. */
+    boolean laysAlongPath() {
+        return this.volley.alongPath();
     }
 
     /** Every kind of shell it can load, in the kinds' order: each kind it draws, and the Nuke while Heavies fuse. */

@@ -14,7 +14,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 
 | Tower | Inventory | Body | Cues | Shots | Grounds | Abilities | Wrap-up |
 |---|---|---|---|---|---|---|---|
-| Mortar | ✅ | | | | | | |
+| Mortar | ✅ | ✅ | | | | | |
 | Sniper | | | | | | | |
 | Burst, Stormcaller, Hexer | | | | | | | |
 | Scorcher | | | | | | | |
@@ -33,9 +33,8 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 
 ## Current state (what exists today)
 
-- Tower bodies are the painted set of the tower revamp. They stand beside flat blasts, fire and shots.
-- Every tower shows its tier by one rule: taller at Tiers I to III, thicker at IV. It says which tier, not what the tier
-  gave.
+- The Mortar's body is flat; the other towers' are the painted set of the tower revamp, on the new footing.
+- Every tower shows its tier by the shared ladder in its footing. What a tier gave shows only on the Mortar.
 - A node shows on a tower as a cue on one of its parts, or, where a fork or a pick remakes the tower, as a look of its
   own. No list says which node shows what, or why one shows and its sibling does not.
 - A tower's lore was one line in a shipped request; it is in `docs/CONTENT.md`, "Tower lore", since this request.
@@ -94,13 +93,17 @@ By the requester on 2026-12-20.
   Loading pick; no Loading pick shown.
 - ✅ **The Mortar's lamp burns only for what the player acts on:** a loaded Nuke, a tier waiting. Awake, asleep and
   jammed no longer show in it; the glow round the whole tower says jammed.
+- ✅ **A body is cut eight-sided,** in two or three flat tones a mass. Turned down: the same tones on round masses.
+- ✅ **The shared ladder:** a bare slab, one step, two steps, a step in the tower's colour, a gold step; under all seven
+  towers at once, the old bodies standing on it until their turn. Turned down: each tower as its turn comes.
+- ✅ **The Mortar's barrel takes after the flat set of before the revamp:** stout, with a copper hoop and a wide copper
+  mouth. Turned down: a slim barrel with a steel mouth.
 - ✅ **Off the board the tower follows and is not redesigned.** A pictogram changes only with its node's board visual;
   whatever else is seen off the board goes to `TODO.md` for the requester.
 
 ## Open questions
 
 - ❔ The order after the Mortar: ⭐ the Sniper, the simplest tower with a head.
-- ❔ The shared ladder's shape, and how flat or faceted a body is: from the Mortar's drafts.
 - ❔ **The Scorcher's captive beside it** (the requester's idea, 2026-12-20): an oil tank stands by the Scorcher, and the
   captive creature takes its place once its fuel is bought. It fits the lore, treats the three captives alike, where
   today the Daemon remakes the whole tower, the Dragon is a nozzle and the Yeti shows least, and gives Unchained a place

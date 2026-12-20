@@ -15,6 +15,9 @@ record MortarPump(float squat, float cocked) {
 
     /** The share of a reload at which the shell of a single load drops into the barrel, and the rod is down. */
     static final float LOADED_AT = 0.75f;
+    /** Each shell of a volley takes this share of the reload, and is lifted this far into it; a single load takes two. */
+    static final double VOLLEY_SHARE = 0.25;
+    static final double VOLLEY_LIFT = VOLLEY_SHARE / 2;
     /** A shot's squat holds for this many ticks, then it stands, all within this many. */
     static final int HOLD_TICKS = 1;
     static final int SQUAT_TICKS = 6;

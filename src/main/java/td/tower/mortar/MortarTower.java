@@ -37,6 +37,7 @@ import td.util.ThreadConfined;
 import td.zone.ZoneRoster;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -98,6 +99,7 @@ public final class MortarTower implements TowerKind {
     private final MortarSheet sheet;
     private MortarFight fight = MortarFight.ready();
     private OptionalInt firedAt = OptionalInt.empty();
+    private int firedFrom;
 
     MortarTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
                 EnemyRegistry enemies, RandomSource random, ProjectileRoster projectiles, ZoneRoster zones,
@@ -224,9 +226,10 @@ public final class MortarTower implements TowerKind {
                 .map(shell -> MortarShells.asFired(shell.shell(), spec)).toList();
         List<Optional<Vec2>> laid = this.aim.laidAlongThePath(target, volley, loaded.size());
         HeldShell first = loaded.getFirst();
-        this.fireAt(first, laid.getFirst().orElseGet(() -> this.aim.aimPoint(target, spec, first.kind())));
+        this.fireAt(first, laid.getFirst().orElseGet(() -> this.aim.aimPoint(target, spec, first.kind())), 0);
         for (int i = 1; i < loaded.size(); i++) {
-            this.fight.volleyLeft.add(new VolleyShell(loaded.get(i), laid.get(i), this.clock.now() + i * volley.gapTicks()));
+            this.fight.volleyLeft.add(new VolleyShell(loaded.get(i), volley.barrelOf(i), laid.get(i),
+                    this.clock.now() + i * volley.gapTicks()));
         }
     }
 
@@ -248,8 +251,9 @@ public final class MortarTower implements TowerKind {
                 }
             }
             this.fight.volleyLeft.removeFirst();
-            next.laidAt().ifPresentOrElse(laid -> this.fireAt(next.shell(), laid), () -> {
-                this.fight.target.ifPresent(enemy -> this.fireAt(next.shell(), this.aim.aimPoint(enemy, spec, next.shell().kind())));
+            next.laidAt().ifPresentOrElse(laid -> this.fireAt(next.shell(), laid, next.barrel()), () -> {
+                this.fight.target.ifPresent(enemy -> this.fireAt(next.shell(), this.aim.aimPoint(enemy, spec, next.shell().kind()),
+                        next.barrel()));
             });
         }
     }
@@ -265,7 +269,7 @@ public final class MortarTower implements TowerKind {
                     : Math.max(this.clock.now(), this.fight.calledLeft.getLast().firesAt() + gap);
             List<HeldShell> called = this.magazine.call(spec.landing().calledShells(), spec);
             for (int i = 0; i < called.size(); i++) {
-                this.fight.calledLeft.add(new VolleyShell(MortarShells.asFired(called.get(i), spec), Optional.of(flare),
+                this.fight.calledLeft.add(new VolleyShell(MortarShells.asFired(called.get(i), spec), 0, Optional.of(flare),
                         first + i * gap));
             }
         }
@@ -275,24 +279,25 @@ public final class MortarTower implements TowerKind {
     private void fireCalledLeft() {
         while (!this.fight.calledLeft.isEmpty() && this.fight.calledLeft.getFirst().firesAt() <= this.clock.now()) {
             VolleyShell next = this.fight.calledLeft.removeFirst();
-            next.laidAt().ifPresent(flare -> this.launch(FiredShell.called(next.shell(), this.arming.beginShot()), flare));
+            next.laidAt().ifPresent(flare -> this.launch(FiredShell.called(next.shell(), this.arming.beginShot()), flare, next.barrel()));
         }
     }
 
-    /** A shell of a volley or a call still to fire: the shell, where it is laid, and the tick it fires. */
-    private record VolleyShell(HeldShell shell, Optional<Vec2> laidAt, int firesAt) {
+    /** A shell of a volley or a call still to fire: the shell, the barrel it is in, where it is laid, the tick it fires. */
+    private record VolleyShell(HeldShell shell, int barrel, Optional<Vec2> laidAt, int firesAt) {
     }
 
-    /** Fires {@code held} at {@code aim}, at its own aim. */
-    private void fireAt(HeldShell held, Vec2 aim) {
-        this.launch(FiredShell.aimed(held, this.arming.beginShot()), aim);
+    /** Fires {@code held} out of {@code barrel} at {@code aim}, at its own aim. */
+    private void fireAt(HeldShell held, Vec2 aim, int barrel) {
+        this.launch(FiredShell.aimed(held, this.arming.beginShot()), aim, barrel);
     }
 
     /** Sends {@code shell} off to {@code aim}; a Normal that carries a payload shows it. */
-    private void launch(FiredShell shell, Vec2 aim) {
+    private void launch(FiredShell shell, Vec2 aim, int barrel) {
         this.firedAt = OptionalInt.of(this.clock.now());
+        this.firedFrom = barrel;
         this.projectiles.add(new CannonballProjectile(this.site.centerX(), this.site.centerY(), aim.x(), aim.y(),
-                this.shells.flight(shell), shell.kind().look(), shell.carried().map(ShellKind::look),
+                this.shells.flight(shell), shell.kind().look(), shell.carried().map(ShellKind::look), barrel,
                 (x, y, gameTime) -> this.impact.land(x, y, shell, gameTime)));
     }
 
@@ -304,6 +309,11 @@ public final class MortarTower implements TowerKind {
     /** How many front shells one firing loads: one, or a volley's. Any thread. */
     public int loadingCount() {
         return this.magazine.loadingCount();
+    }
+
+    /** Whether the shells one firing loads are laid along the path rather than at one target. Any thread. */
+    public boolean laysAlongPath() {
+        return this.magazine.laysAlongPath();
     }
 
     /** Whether a Nuke is among the shells its next firing loads. Any thread. */
@@ -412,6 +422,21 @@ public final class MortarTower implements TowerKind {
     /** How much of the reload under way is still to run, however long: 1 as a shell leaves, 0 once the next is ready. */
     public float getCoolDownFraction() {
         return this.fight.clock.remaining(this.fight.reloadPeriods);
+    }
+
+    /**
+     * The shells of a volley under way that are still to leave, the next one of each barrel, the barrel that fires first
+     * in front; empty between volleys. Only on the game loop.
+     */
+    public List<ShellKind> stillInTheBarrels() {
+        Map<Integer, ShellKind> next = new LinkedHashMap<>();
+        this.fight.volleyLeft.forEach(shell -> next.putIfAbsent(shell.barrel(), shell.shell().kind()));
+        return List.copyOf(next.values());
+    }
+
+    /** Which of its barrels its last shell left, counted in the order they fire. Only on the game loop. */
+    public int firedFrom() {
+        return this.firedFrom;
     }
 
     /** The ticks since its last shell left, a volley's included, while they are within {@code window}. */

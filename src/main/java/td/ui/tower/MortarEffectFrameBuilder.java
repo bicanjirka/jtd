@@ -15,10 +15,8 @@ import td.ui.render.FootDustDraw;
 import td.ui.render.MuzzleBlastDraw;
 import td.ui.render.PumpSteamDraw;
 import td.ui.render.ShellCarryDraw;
-import td.ui.render.TowerCue;
 import td.ui.render.TowerPose;
 import td.util.ThreadConfined;
-import td.util.TickRate;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
@@ -48,8 +46,6 @@ final class MortarEffectFrameBuilder {
     /** The dust at a Strider's feet from the slam, and a puff of steam off its pump, in ticks. */
     private static final int FOOT_DUST_TICKS = MomentLength.BLINK.ticks();
     private static final int PUMP_STEAM_TICKS = MomentLength.BLINK.ticks();
-    /** A cocked mortar waiting for a target hisses about this often. */
-    private static final int HISS_TICKS = Math.round(1.5f * TickRate.TICKS_PER_SECOND);
     /**
      * A Napalm blast's heat on what it catches: the share of the blast its flash lasts, how hot it settles and how much
      * hotter its rim flashes at most (white, never the blue past it: a Napalm is fire, not a soul's), and how strong a
@@ -67,7 +63,7 @@ final class MortarEffectFrameBuilder {
     private final int gameTime;
     private final double interpolationAlpha;
     private final List<NukeFlash> flashes = new ArrayList<>();
-    private final Map<Vec2, Vec2> muzzles = new LinkedHashMap<>();
+    private final Map<Vec2, List<BeingPoint>> mouths = new LinkedHashMap<>();
 
     MortarEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world, EnemyFrameBuilder.HeatSources heat) {
         this.frame = frame;
@@ -87,7 +83,7 @@ final class MortarEffectFrameBuilder {
             BlastLook look = blastLookOf(mark);
             this.show(mark, look, blastTicks(look));
         }
-        this.muzzle(tower, mortar);
+        this.mouths(tower, mortar);
         this.shellCarry(tower, mortar);
         this.stride(tower, mortar);
     }
@@ -114,11 +110,11 @@ final class MortarEffectFrameBuilder {
 
     /**
      * The Strider's moments round its body: the spit at its mouth and the dust at its feet as each shell leaves, and
-     * the steam off its pump as the pump ends and, now and then, while it waits cocked.
+     * the steam off its pump as the pump ends.
      */
     private void stride(Tower tower, MortarTower mortar) {
         OptionalInt shot = mortar.ticksSinceFired(this.gameTime, MortarPoses.MUZZLE_SMOKE_TICKS - 1);
-        float steam = this.pumpSteam(tower, mortar);
+        float steam = this.pumpSteam(mortar);
         if (shot.isEmpty() && steam < 0f) {
             return;
         }
@@ -126,9 +122,10 @@ final class MortarEffectFrameBuilder {
         float wind = this.frame.windOver(tower);
         if (shot.isPresent()) {
             int since = shot.getAsInt();
-            Vec2 mouth = MortarPoses.anchorsOf(mortar, tier).muzzleAt((float) tower.getX(),
-                    (float) tower.getY(), this.scale, mortar.getTurretAim().radiansAt(this.interpolationAlpha));
-            this.frame.add(new MuzzleBlastDraw((float) mouth.x(), (float) mouth.y(), this.scale,
+            BeingPoint mouth = MortarPoses.mouthOf(mortar, tier, mortar.firedFrom(),
+                    mortar.getTurretAim().radiansAt(this.interpolationAlpha));
+            this.frame.add(new MuzzleBlastDraw((float) (tower.getX() + mouth.x() * this.scale),
+                    (float) (tower.getY() + (mouth.y() - TowerAnchors.LIFT * mouth.z()) * this.scale), this.scale,
                     this.frame.progressOf(since, MortarPoses.MUZZLE_SMOKE_TICKS), wind));
             if (since >= 1 && since <= FOOT_DUST_TICKS) {
                 this.frame.add(new FootDustDraw(tier, tower.getX(), tower.getY(), this.scale,
@@ -136,53 +133,51 @@ final class MortarEffectFrameBuilder {
             }
         }
         if (steam >= 0f) {
-            BeingPoint rod = MortarStrider.rodTopAt(tier);
+            BeingPoint rod = MortarStrider.pumpTopAt(tier);
             this.frame.add(new PumpSteamDraw((float) (tower.getX() + rod.x() * this.scale),
                     (float) (tower.getY() + (rod.y() - TowerAnchors.LIFT * rod.z()) * this.scale), this.scale, steam, wind));
         }
     }
 
-    /**
-     * How far through a puff of steam a Mortar's pump is, or below zero for none: one as the pump ends, and while it
-     * stands ready a hiss every so often, its own beat from its seed.
-     */
-    private float pumpSteam(Tower tower, MortarTower mortar) {
-        double loaded = MortarPoses.ticksSinceLoaded(mortar);
-        if (Double.isFinite(loaded)) {
-            double since = loaded + this.interpolationAlpha;
-            return since >= 0 && since < PUMP_STEAM_TICKS
-                    ? (float) (since / PUMP_STEAM_TICKS) : -1f;
-        }
-        int beat = Math.floorMod(this.gameTime + TowerSpriteFrameBuilder.seedOf(tower), HISS_TICKS);
-        return beat < PUMP_STEAM_TICKS ? this.frame.progressOf(beat, PUMP_STEAM_TICKS) : -1f;
+    /** How far through the puff of steam as the pump ends a Mortar is, or below zero for none. */
+    private float pumpSteam(MortarTower mortar) {
+        double since = MortarPoses.ticksSinceLoaded(mortar) + this.interpolationAlpha;
+        return since >= 0 && since < PUMP_STEAM_TICKS ? (float) (since / PUMP_STEAM_TICKS) : -1f;
     }
 
-    /**
-     * Where {@code mortar}'s muzzle lies whichever way it points: how far ahead of its centre and how high, in board
-     * pixels.
-     */
-    private void muzzle(Tower tower, MortarTower mortar) {
+    /** Where {@code mortar}'s mouths lie whichever way it points, in the order they fire, in board pixels. */
+    private void mouths(Tower tower, MortarTower mortar) {
         int tier = Math.clamp(tower.upgradeTree().highestOpenTier(tower, this.world), 0, WorkPose.TIERS - 1);
-        Vec2 mouth = MortarPoses.anchorsOf(mortar, tier).muzzleAt(0, 0, this.scale, 0);
-        this.muzzles.put(new Vec2(tower.getX(), tower.getY()), new Vec2(mouth.x(), -mouth.y()));
+        List<BeingPoint> mouths = new ArrayList<>(mortar.loadingCount());
+        for (int i = 0; i < mortar.loadingCount(); i++) {
+            BeingPoint mouth = MortarPoses.mouthOf(mortar, tier, i, 0);
+            mouths.add(new BeingPoint(mouth.x() * this.scale, mouth.y() * this.scale,
+                    TowerAnchors.LIFT * mouth.z() * this.scale));
+        }
+        this.mouths.put(new Vec2(tower.getX(), tower.getY()), List.copyOf(mouths));
     }
 
-    Map<Vec2, Vec2> muzzles() {
-        return this.muzzles;
+    Map<Vec2, List<BeingPoint>> mouths() {
+        return this.mouths;
     }
 
-    /** The shell being carried from the rack into the muzzle while it reloads, once the shot's frames are over. */
+    /** Whether a volley's last shell left only after the first of the next would have been lifted, so it is never seen half way. */
+    private boolean volleyOutran(MortarTower mortar, float reload) {
+        double lifted = (reload - MortarPump.VOLLEY_LIFT) * mortar.reloadTicks();
+        return mortar.loadingCount() > 1 && reload < MortarPump.VOLLEY_SHARE && lifted > 0
+                && mortar.ticksSinceFired(this.gameTime, (int) Math.ceil(lifted)).isPresent();
+    }
+
+    /** The shell being carried from the rack into the muzzle while it reloads, once its volley is out. */
     private void shellCarry(Tower tower, MortarTower mortar) {
         float coolDown = mortar.getCoolDownFraction();
-        if (coolDown <= 0f
-                || mortar.ticksSinceFired(this.gameTime, MortarPump.SQUAT_TICKS - 1).isPresent()) {
+        if (coolDown <= 0f || !mortar.stillInTheBarrels().isEmpty() || this.volleyOutran(mortar, 1f - coolDown)) {
             return;
         }
         TowerPose pose = MortarPoses.poseOf(mortar, this.gameTime);
         int tier = Math.clamp(tower.upgradeTree().highestOpenTier(tower, this.world), 0, WorkPose.TIERS - 1);
-        this.frame.add(new ShellCarryDraw(tier, pose.has(TowerCue.LONG_BARREL), tower.getX(), tower.getY(), this.scale,
-                1f - coolDown, pose.has(TowerCue.VOLLEY), pose.stock(), pose.load(),
-                (float) mortar.getTurretAim().radiansAt(this.interpolationAlpha), pose.has(TowerCue.QUICK_LOAD)));
+        this.frame.add(new ShellCarryDraw(tier, tower.getX(), tower.getY(), this.scale, pose,
+                (float) mortar.getTurretAim().radiansAt(this.interpolationAlpha)));
     }
 
     /** The detonation a blast goes off in, a Heavy's as its pick marks it; a flare goes off as a Normal shell. */

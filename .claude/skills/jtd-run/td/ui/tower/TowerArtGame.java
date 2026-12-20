@@ -125,10 +125,7 @@ public final class TowerArtGame {
     public static void paint(Graphics2D g, TowerLook look, int tier, TowerPose pose, double aimDegrees) {
         TowerSpriteDraw draw = new TowerSpriteDraw(look, tier, pose, 0, 0, false, 0f, 0f, 0f, 0f,
                 (float) Math.toRadians(aimDegrees), false, 1f, 1f, 0f, td.ui.render.TowerLife.awake());
-        PICTURES.paint(() -> {
-            TowerSprites.paintShadow(g, draw, 1, SceneLight.none());
-            TowerSprites.paint(g, draw, 1, SceneLight.none());
-        });
+        paintAtCell(g, draw);
     }
 
     /**
@@ -140,10 +137,18 @@ public final class TowerArtGame {
         TowerSpriteDraw draw = new TowerSpriteDraw(look, tier, pose, 0, 0, false, 0f, 0f, 0f, 0f,
                 (float) Math.toRadians(aimDegrees), false, (float) rise, (float) build, (float) seconds,
                 td.ui.render.TowerLife.awake());
+        paintAtCell(g, draw);
+    }
+
+    /** Paints in the game's pixels, not in cells: an outline has a least width in pixels, which a cell would blow up. */
+    private static void paintAtCell(Graphics2D g, TowerSpriteDraw draw) {
+        AffineTransform save = g.getTransform();
+        g.scale(1.0 / CELL, 1.0 / CELL);
         PICTURES.paint(() -> {
-            TowerSprites.paintShadow(g, draw, 1, SceneLight.none());
-            TowerSprites.paint(g, draw, 1, SceneLight.none());
+            TowerSprites.paintShadow(g, draw, CELL, SceneLight.none());
+            TowerSprites.paint(g, draw, CELL, SceneLight.none());
         });
+        g.setTransform(save);
     }
 
     /** The tower's mark, a cell wide, at the pen's origin. */

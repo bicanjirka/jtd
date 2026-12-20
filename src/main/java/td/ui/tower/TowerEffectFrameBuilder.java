@@ -12,6 +12,7 @@ import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperTower;
+import td.ui.being.BeingPoint;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
@@ -173,11 +174,11 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     /**
-     * How far ahead of its centre and how high over it each Mortar's muzzle lies, in board pixels, by the Mortar's
-     * centre.
+     * How far ahead of its centre, aside and up each Mortar's mouths lie, in board pixels and the order they fire, by the
+     * Mortar's centre.
      */
-    public Map<Vec2, Vec2> muzzles() {
-        return this.mortar.muzzles();
+    public Map<Vec2, List<BeingPoint>> mouths() {
+        return this.mortar.mouths();
     }
 
     public Void visitAerieTower(Tower tower, AerieTower aerie) {

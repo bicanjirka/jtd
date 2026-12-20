@@ -21,8 +21,10 @@ public enum TowerCue {
     HEADHUNTER,
     /** A store that is full: the part that holds it glows steadily and turns pale. */
     CHARGED,
-    /** Three shells loaded for one firing, one at each quarter of the reload. */
-    VOLLEY,
+    /** Three barrels bound together, for a volley at one target. */
+    BOUND_BARRELS,
+    /** Three barrels side by side, for a volley laid along the path. */
+    BARREL_ROW,
     /** A stream pouring: a white-hot tip, no pilot flame, glowing vents. */
     STREAMING,
     /** A dragon's head for a nozzle. */

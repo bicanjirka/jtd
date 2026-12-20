@@ -52,6 +52,8 @@ final class WorkLifeArt {
     private static final double OPEN_BEAT_SECONDS = 0.6;
     private static final double OPEN_SECOND_BEAT_AT = 0.8;
     private static final double OPEN_BEAT = 0.25;
+    /** How strong the same beat is on a lamp that is dark between. */
+    private static final double CALL = 0.75;
     /** A jammed lamp burns this much lower, short of out; now and then it flares back up by this share of its loss. */
     private static final double GUTTER = 0.7;
     private static final double GUTTER_FLARE = 0.7;
@@ -106,13 +108,18 @@ final class WorkLifeArt {
         double breathing = glow(tower);
         double held = WorkPose.stanceOf(tower) == WorkPose.Stance.ASLEEP ? asleepGlow(tower.tier()) : 0;
         double steady = tower.life().wake() * guttered(tower, 1);
+        double calling = CALL * openBeat(tower);
         double heading = tower.headingRadians();
         double cos = Math.cos(heading);
         double sin = Math.sin(heading);
         for (int i = 0; i < lamps.size(); i++) {
             Lamp lamp = lamps.get(i);
             boolean glows = lamp.flame() == Lamp.Flame.GLOW;
-            double strength = glows ? breathing - (work.lamps().contains(lamp) ? held : 0) : steady;
+            double strength = switch (lamp.flame()) {
+                case GLOW -> breathing - (work.lamps().contains(lamp) ? held : 0);
+                case STEADY -> steady;
+                case CALL -> calling;
+            };
             LampArt.glow(g2, glows && tower.pose().flash() ? whitened(lamp.color()) : lamp.color(),
                     lampX(tower, lamp, head, cos, sin, scale),
                     lampY(tower, lamp, head, cos, sin, scale), lamp.radius(), scale, strength);
@@ -168,19 +175,22 @@ final class WorkLifeArt {
     }
 
     /**
-     * The warm rim on the lamp of a tower a Beacon lights, at all times, on its first lamp or else its top; as the
-     * tower answers a pulse, the rim brightens and the lamp blinks once.
+     * The warm rim on the lamp of a tower a Beacon lights, at all times, on its first lamp (or its muzzle where that lamp
+     * only calls), or else its top; as the tower answers a pulse, the rim brightens and the lamp blinks once.
      */
     private static void lit(Graphics2D g2, TowerSpriteDraw tower, Work work, List<Lamp> lamps, Placement head,
                             int scale) {
         float x;
         float y;
+        double heading = tower.headingRadians();
         if (lamps.isEmpty()) {
             x = tower.centerX();
             y = (float) (tower.centerY() - LIFT * work.anchors().top() * scale);
         } else {
-            double heading = tower.headingRadians();
-            Lamp lamp = lamps.getFirst();
+            WorkAnchors anchors = work.anchors();
+            Lamp lamp = lamps.getFirst().flame() == Lamp.Flame.CALL
+                    ? Lamp.glow(anchors.muzzle(), 0, anchors.muzzleHeight(), LIT_RIM_REACH, LIT_RIM).carried()
+                    : lamps.getFirst();
             x = lampX(tower, lamp, head, Math.cos(heading), Math.sin(heading), scale);
             y = lampY(tower, lamp, head, Math.cos(heading), Math.sin(heading), scale);
         }
@@ -263,14 +273,18 @@ final class WorkLifeArt {
             glow += ACT;
         }
         glow += RISE_FLARE * (1 - tower.riseProgress());
-        if (life.tierWaiting()) {
-            double phase = s % OPEN_CYCLE_SECONDS;
-            double beat = phase < OPEN_BEAT_SECONDS ? phase : phase - OPEN_SECOND_BEAT_AT;
-            if (beat >= 0 && beat < OPEN_BEAT_SECONDS) {
-                glow += OPEN_BEAT * Math.sin(Math.PI * beat / OPEN_BEAT_SECONDS);
-            }
-        }
+        glow += OPEN_BEAT * openBeat(tower);
         return Math.clamp(guttered(tower, glow), 0, 1);
+    }
+
+    /** How far into a beat a lamp is that calls for a tier open and unbought, 0 to 1; 0 while none waits. */
+    private static double openBeat(TowerSpriteDraw tower) {
+        if (!tower.life().tierWaiting()) {
+            return 0;
+        }
+        double phase = tower.lifeSeconds() % OPEN_CYCLE_SECONDS;
+        double beat = phase < OPEN_BEAT_SECONDS ? phase : phase - OPEN_SECOND_BEAT_AT;
+        return beat >= 0 && beat < OPEN_BEAT_SECONDS ? Math.sin(Math.PI * beat / OPEN_BEAT_SECONDS) : 0;
     }
 
     /** {@code strength} as a jam or blinding leaves it: low, flaring back up now and then. */
@@ -292,7 +306,7 @@ final class WorkLifeArt {
     private static void ringRound(Graphics2D g2, TowerSpriteDraw tower, int scale) {
         float risen = tower.riseProgress();
         double reach = WorkFooting.ringReach();
-        double y = tower.centerY() - LIFT * WorkFooting.top(tower.tier()) * scale;
+        double y = tower.centerY() - LIFT * WorkFooting.ringTop() * scale;
         for (int i = 0; i < RING_TRAIL; i++) {
             double a = -Math.PI / 2 + 2 * Math.PI * risen - i * RING_TRAIL_STEP;
             LampArt.glow(g2, RING, (float) (tower.centerX() + Math.cos(a) * reach * scale),

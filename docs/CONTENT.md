@@ -24,7 +24,8 @@ Every tower climbs the same tiers, each opened by its XP alone:
 | III  | 200 XP   | The same                                                         |
 | IV   | 350 XP   | The same, and each tower's dearest powers: spells, finishers     |
 
-A tower shows its tier in its body: each of Tiers I to III stands taller on a wider footing, and Tier IV, no taller,
+A tower shows its tier in its footing, alike under every tower: a bare slab at tier 0, one step, two steps, a step in the
+tower's colour, a gold step at Tier IV. Its body stands taller with each of Tiers I to III, and at Tier IV, no taller,
 thicker.
 
 ### Tower lore

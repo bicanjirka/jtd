@@ -59,6 +59,11 @@ public final class BeingPainter {
     private static final BeingPoint FACET_LIGHT = new BeingPoint(-0.6, -0.1, 0.75);
     private static final double FACET_BODY = 0.45;
     private static final float FACET_EDGE = 0.5f;
+    /** A face in three flat tones: how squarely it faces the light to be lit or short of shaded, and how far each tone goes. */
+    private static final double FLAT_LIT = 0.7;
+    private static final double FLAT_SHADED = 0.12;
+    private static final double FLAT_LIGHT = 0.62;
+    private static final double FLAT_SHADE = 0.8;
 
     private BeingPainter() {
     }
@@ -378,20 +383,30 @@ public final class BeingPainter {
         g.draw(line);
     }
 
+    /** The tone {@code facet} shows, its outer side facing {@code normal}. */
+    private static Color toneOf(BeingPart.Facet facet, BeingPoint normal, SceneLight light) {
+        Color tone = facet.color();
+        if (facet.finish() == BeingPart.Facet.Finish.SHINING) {
+            return tone;
+        }
+        double lit = (normal.x() * FACET_LIGHT.x() + normal.y() * FACET_LIGHT.y() + normal.z() * FACET_LIGHT.z())
+                / (normal.length() * FACET_LIGHT.length());
+        Tones tones = light.on(Tones.of(tone));
+        if (facet.finish() == BeingPart.Facet.Finish.FLAT) {
+            return lit > FLAT_LIT ? mix(tone, tones.highlight(), FLAT_LIGHT)
+                    : lit > FLAT_SHADED ? tone : mix(tone, tones.shade(), FLAT_SHADE);
+        }
+        return lit > FACET_BODY ? mix(tone, tones.highlight(), (lit - FACET_BODY) / (1 - FACET_BODY))
+                : mix(tone, tones.shade(), FACET_BODY - lit);
+    }
+
     /** A flat face in one tone, the lighter the squarer it faces the light, while it is turned to the eye. */
     private static void facet(Graphics2D g, BeingPart.Facet facet, Shape outline, SceneLight light) {
         BeingPoint normal = facet.normal();
         if (normal.y() * LIFT + normal.z() <= 0) {
             return;
         }
-        Color tone = facet.color();
-        if (!facet.shines()) {
-            double lit = (normal.x() * FACET_LIGHT.x() + normal.y() * FACET_LIGHT.y() + normal.z() * FACET_LIGHT.z())
-                    / (normal.length() * FACET_LIGHT.length());
-            Tones tones = light.on(Tones.of(tone));
-            tone = lit > FACET_BODY ? mix(tone, tones.highlight(), (lit - FACET_BODY) / (1 - FACET_BODY))
-                    : mix(tone, tones.shade(), FACET_BODY - lit);
-        }
+        Color tone = toneOf(facet, normal, light);
         g.setColor(tone);
         g.fill(outline);
         // Closes the hairline two faces that meet would leave between them.
