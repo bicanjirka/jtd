@@ -21,7 +21,7 @@ under "Decided".
 | II | Glare | pick | Nothing (its enemies wear Exposed) | apart | **add** a lantern of its own, N3 | cues |
 | III | Head Start | free | A pulse from the lantern that each tower in the light answers (`BeaconPoses:83`, `WorkLifeArt:197`) | tier | keep the pulse; **add** the part it comes from, N6 | body |
 | III | Sanctuary | ability | A ring on the ground round every tower in the light (`WorkLifeArt:154`) | acts | redraw on the footing, A3: done | |
-| IV | Prism | ability | A crystal on the roof with motes round it, six beads on the footing, lit for each kind in the light (`BeaconWorks:140`, `254`); coloured fringes on enemies | acts | keep the crystal and the fringes; **remove** motes and beads: the panes say it, N1 | cues |
+| IV | Prism | ability | A crystal on the roof with motes round it, six beads on the footing, lit for each kind in the light (`BeaconWorks:140`, `254`); coloured fringes on enemies | acts | keep the crystal; **remove** motes and beads: the panes say it, N1; **remove** the fringes, N5 | cues |
 | IV | Watchman | ability | A wide band to the tower it helps while it does (`BeaconEffectFrameBuilder:94`) | explains | redraw | abilities |
 
 ## Not a node
@@ -86,6 +86,22 @@ On branch `polish-beacon`, worktree `C:/Users/juras/AppData/Local/Temp/claude/be
 - **Left to the abilities:** the Spotlight's beam to its enemy and the Watchman's band. Not measured: what the cues add
   is kept pictures and one small fill; the tower's speed run after its last drawing part.
 
+## Done with the grounds
+
+- **N5:** an enemy in the light stands in a pool of lamplight round its feet, sized to its body, leaning toward the
+  Beacon and brightest on that side (`BeaconLightArt.litEnemy`). It fades in over the light's last stretch at its edge and
+  is still: no breathing, no beam from the sky, no motes, no rim on the body. Kept as a picture for each of many
+  directions, so it turns with no step as an enemy walks round.
+- **Prism** leaves the pool as it is (the owner's call, under N5).
+- **Shots:** the Beacon has none but the reveal ray, which stays; that part was skipped. The Opus review of the cues was
+  held with this one. From it: the light seen through the glass from a lit side turned away is much darker now, so it no
+  longer reads as facing the viewer.
+- **Weakest:** the lean toward the Beacon is gentle, so which Beacon lights an enemy reads from its bright side more
+  than from its shape. From the cues' review, left as they are: Mentor's star stands over the footing of the tower
+  behind it in a dense block, and a beam starts just behind it; at 1x the three Spotlights of a Prism Beacon look alike.
+- **Left to the abilities:** the Spotlight's beam and the Watchman's band. Not measured: the pool is one kept picture
+  where three were filled before; the tower's speed run comes after its last drawing part.
+
 ## Decided
 
 By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".
@@ -95,9 +111,10 @@ By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's
 - **N2** Each Spotlight pick has a lamp of its own shape beside its colour. The gold ball goes.
 - **N3** Daylight and Glare each give the lantern a glass of its own: clear white, and hard slits. No larger glow.
 - **N4** The moths and the lamp posts go. The Spotlight looks round between waves only, unlit and without a pool.
-- **N5** An enemy in the light stands in a flat pool that points to the lantern and is bright on that side; with Prism the
-  pool's edge carries the marks' colours. The beam from the sky and the motes go. Rough sketch: `beacon-sketch.png`. Turned
-  down: a beam from the lantern to each enemy, which makes many lines.
+- **N5** An enemy in the light stands in a flat pool that points to the lantern and is bright on that side. The beam from
+  the sky and the motes go. Rough sketch: `beacon-sketch.png`. Turned down: a beam from the lantern to each enemy, which
+  makes many lines. In the grounds part the owner also turned down Prism's colours on the pool, at its far end or along
+  its sides: grey and tan marks lay there as a hoop or as planks, and the marks' signs over each enemy already say it.
 - **N6** Tiers: the panes, shutters, a horn the pulse comes from, a bigger lantern room.
 
 ## Lore

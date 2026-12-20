@@ -63,7 +63,7 @@ final class BeaconWorks implements WorkDesign {
     /** Asleep, a lit side burns this much darker. */
     private static final double ASLEEP = 0.3;
     /** The light seen through the lantern is this much darker than the side it turns to. */
-    private static final double THROUGH = 0.12;
+    private static final double THROUGH = 0.5;
 
     private BeaconWorks() {
     }

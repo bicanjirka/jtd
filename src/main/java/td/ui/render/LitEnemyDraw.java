@@ -1,17 +1,9 @@
 package td.ui.render;
 
-import java.util.List;
-
 /**
- * An enemy in a Beacon's light, lit from the top left as the board is: {@code light} (0..1) is how far inside the
- * edge it stands, {@code seconds} the animation clock and {@code phase} what keeps neighbours out of step.
- * {@code fringe} (Prism) is the marks the light carries, as the colours its light is split into. In a
- * {@code crowded} frame only the pool and the rim are drawn.
+ * An enemy in a Beacon's light, standing at {@code x, y} with a body of {@code radius} board pixels: {@code light}
+ * (0..1) is how far inside the edge it stands, {@code toward} the direction on the ground from the enemy to the Beacon,
+ * in radians.
  */
-public record LitEnemyDraw(float x, float y, float cellPixels, float light, float seconds, float phase,
-                           List<MarkerLook> fringe, boolean crowded) implements TowerEffectDraw {
-
-    public LitEnemyDraw {
-        fringe = List.copyOf(fringe);
-    }
+public record LitEnemyDraw(float x, float y, float radius, float light, float toward) implements TowerEffectDraw {
 }

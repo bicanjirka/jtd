@@ -1,34 +1,31 @@
 package td.ui.tower;
 
 import td.ui.paint.EffectLooks;
+import td.ui.paint.Hud;
 import td.ui.paint.MarkerLooks;
-import td.ui.paint.RoleColors;
 import td.ui.paint.Stamps;
 import td.ui.render.EffectLook;
 import td.ui.render.LightArc;
 import td.ui.render.LightEdgeDraw;
 import td.ui.render.LitEnemyDraw;
-import td.ui.render.MarkerLook;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
-import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.RadialGradientPaint;
 import java.awt.Stroke;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
-import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
 import java.util.List;
 
 /**
- * The Beacon's light in board pixels: its edge as it stirs, and an enemy standing in it, lit from the top left as the
- * board is. What each shows at full strength is a kept picture placed at its strength; only what travels (the
- * highlight round the rim, the motes in a beam) is drawn live.
+ * The Beacon's light in board pixels: its edge as it stirs, and an enemy standing in it, lit from the Beacon. What each
+ * shows at full strength is a kept picture placed at its strength; only the highlight travelling round the rim is drawn
+ * live.
  */
 final class BeaconLightArt {
 
@@ -48,25 +45,24 @@ final class BeaconLightArt {
     /** How wide a Lit tower's colour spreads round the rim, in radians. */
     private static final float PRISM_SPREAD = 0.62f;
 
-    /** The direction shadows fall, down and to the right, so the light comes the other way. */
-    private static final float[] DOWN = {0.57f, 0.82f};
-    private static final float BEAM_LENGTH_CELLS = 1.56f;
-    private static final float BEAM_ALPHA = 0.12f;
-    private static final float POOL_ALPHA = 0.34f;
-    private static final float RIM_LIGHT_ALPHA = 0.6f;
-    private static final float BREATH_SECONDS = 2f;
-    private static final int POOL_LAYERS = 3;
-    private static final int MOTES = 2;
-    private static final float MOTE_SECONDS = 2.2f;
-    private static final float FRINGE_SECONDS = 0.5f;
     /**
-     * The box a lit enemy's picture fills round its feet, in cells (left, top, right, bottom): from the beam's top to the
-     * pool's far rim, with the fringe; a square round the beam's length would be mostly clear, and placing every clear
-     * pixel of it costs as much as a painted one.
+     * A lit enemy's pool, in its body's radius: where the feet stand below its middle, the pool's radius on the ground,
+     * how far it leans toward the Beacon, and how far toward it its glow is brightest and reaches from there.
      */
-    private static final float[] LIT_BOX_CELLS = {-1.02f, -1.36f, 0.48f, 0.46f};
-    /** The same box for a crowded frame, which shows the pool and the rim alone. */
-    private static final float[] CROWDED_BOX_CELLS = {-0.38f, -0.28f, 0.48f, 0.36f};
+    private static final float FEET = 0.6f;
+    private static final float POOL_RADIUS = 1.25f;
+    private static final float POOL_LEAN = 0.45f;
+    private static final float GLOW_FROM = 0.95f;
+    private static final float GLOW_REACH = 1.9f;
+    /** How the ground is foreshortened under an enemy: its height over its width. */
+    private static final float POOL_TILT = 0.45f;
+    private static final float POOL_ALPHA = 0.62f;
+    /** How far the pool's light leans from pale toward the lamp's warm colour. */
+    private static final float POOL_WARMTH = 0.45f;
+    /** Body radii a kept pool is drawn at are this many board pixels apart. */
+    private static final float RADIUS_STEP = 0.5f;
+    /** A lit enemy's picture is kept for this many directions to the Beacon. */
+    private static final int POOL_DIRECTIONS = 96;
 
     /** The edge's pool and rim are kept per radius step while it grows, so a stirring light walks few pictures. */
     private static final int GROW_STEPS = 8;
@@ -75,8 +71,8 @@ final class BeaconLightArt {
     private record EdgeLook(float radius, int grown, List<LightArc> arcs) {
     }
 
-    /** A kept lit enemy's picture: its cell, whether it shows its beam, and its fringe turned by {@code shift}. */
-    private record LitLook(float cell, boolean detailed, List<MarkerLook> fringe, int shift) {
+    /** A kept lit enemy's picture: its body's radius in steps and its direction step toward the Beacon. */
+    private record LitLook(int size, int step) {
     }
 
     private BeaconLightArt() {
@@ -179,107 +175,41 @@ final class BeaconLightArt {
     }
 
     /**
-     * An enemy in the light: its beam, pool, rim and fringe are one kept picture round its feet, placed at the light's
-     * strength there; only the motes drifting down the beam are drawn live.
+     * An enemy in the light: a pool of lamplight round its feet that leans toward the Beacon and is brightest on that
+     * side. One kept picture a direction and body size, placed at the light's strength there.
      */
     static void litEnemy(Graphics2D g2, LitEnemyDraw lit) {
-        float cell = lit.cellPixels();
-        float breath = 0.85f + 0.15f * (float) Math.sin(2 * Math.PI * lit.seconds() / BREATH_SECONDS + lit.phase());
-        float k = Math.min(1f, lit.light() * breath);
-        if (k <= 0f) {
+        float k = Math.min(1f, lit.light());
+        if (k <= 0f || lit.radius() <= 0f) {
             return;
         }
-        boolean detailed = !lit.crowded();
-        List<MarkerLook> fringe = detailed ? lit.fringe() : List.of();
-        int shift = fringe.isEmpty() ? 0 : (int) Math.floor(lit.seconds() / FRINGE_SECONDS) % fringe.size();
+        int step = Math.floorMod(Math.round(lit.toward() / (float) (2 * Math.PI) * POOL_DIRECTIONS), POOL_DIRECTIONS);
+        int size = Math.max(1, Math.round(lit.radius() / RADIUS_STEP));
+        float radius = size * RADIUS_STEP;
+        double toward = 2 * Math.PI * step / POOL_DIRECTIONS;
         Composite composite = g2.getComposite();
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, k));
-        float[] box = detailed ? LIT_BOX_CELLS : CROWDED_BOX_CELLS;
-        Stamps.paint(g2, new LitLook(cell, detailed, fringe, shift), lit.x(), lit.y(), box[0] * cell, box[1] * cell,
-                box[2] * cell, box[3] * cell, g -> litPicture(g, cell, detailed, fringe, shift));
+        float reach = (POOL_RADIUS + POOL_LEAN) * radius + 1f;
+        Stamps.paint(g2, new LitLook(size, step), lit.x(), lit.y(), -reach, FEET * radius - reach * POOL_TILT, reach,
+                FEET * radius + reach * POOL_TILT, g -> litPicture(g, radius, toward));
         g2.setComposite(composite);
-        if (detailed) {
-            Color high = EffectLooks.color(EffectLook.LIGHT_HIGH);
-            float length = BEAM_LENGTH_CELLS * cell;
-            float ox = -DOWN[0] * length;
-            float oy = -DOWN[1] * length;
-            for (int m = 0; m < MOTES; m++) {
-                float u = (lit.seconds() / MOTE_SECONDS + m / (float) MOTES + lit.phase() * 0.16f) % 1f;
-                float sway = (float) Math.sin(u * 9 + m * 2 + lit.phase()) * 0.09f * cell;
-                float px = lit.x() + ox * (1 - u) - DOWN[1] * sway;
-                float py = lit.y() + oy * (1 - u) + DOWN[0] * sway;
-                float a = (float) Math.sin(Math.PI * u) * 0.8f * k;
-                g2.setColor(alpha(high, 0.9f * a));
-                g2.fill(new Ellipse2D.Float(px - 0.02f * cell, py - 0.02f * cell, 0.04f * cell, 0.04f * cell));
-            }
-        }
     }
 
-    /** The lit enemy's picture round its feet at full strength: the beam, the pool, the rim and the fringe. */
-    private static void litPicture(Graphics2D g2, float cell, boolean detailed, List<MarkerLook> marks, int shift) {
-        Color warm = EffectLooks.color(EffectLook.LIGHT);
-        Color high = EffectLooks.color(EffectLook.LIGHT_HIGH);
-        float length = BEAM_LENGTH_CELLS * cell;
-        float ox = -DOWN[0] * length;
-        float oy = -DOWN[1] * length;
-        float nx = -DOWN[1];
-        float ny = DOWN[0];
-        float footX = 0.05f * cell;
-        float footY = 0.18f * cell;
-        if (detailed) {
-            float top = 0.07f * cell;
-            float bottom = 0.25f * cell;
-            Path2D beam = new Path2D.Float();
-            beam.moveTo(ox + nx * top, oy + ny * top);
-            beam.lineTo(ox - nx * top, oy - ny * top);
-            beam.lineTo(footX - nx * bottom, footY - ny * bottom);
-            beam.lineTo(footX + nx * bottom, footY + ny * bottom);
-            beam.closePath();
-            g2.setPaint(new GradientPaint(ox, oy, alpha(high, 0f), 0f, 0f, alpha(high, BEAM_ALPHA)));
-            g2.fill(beam);
-        }
-        float poolX = 0.375f * cell;
-        float poolY = 0.135f * cell;
-        for (int layer = 0; layer < POOL_LAYERS; layer++) {
-            float share = 1f - layer / (float) POOL_LAYERS;
-            g2.setColor(alpha(layer == POOL_LAYERS - 1 ? high : warm, POOL_ALPHA * 0.45f));
-            g2.fill(new Ellipse2D.Float(footX - poolX * share, footY - poolY * share, 2 * poolX * share, 2 * poolY * share));
-        }
-        float body = 0.22f * cell;
-        g2.setStroke(new BasicStroke(0.06f * cell, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(alpha(warm, 0.12f));
-        g2.draw(new Arc2D.Float(-body, -body, 2 * body, 2 * body, 98, 84, Arc2D.OPEN));
-        g2.setStroke(new BasicStroke(0.02f * cell, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(alpha(high, RIM_LIGHT_ALPHA));
-        g2.draw(new Arc2D.Float(-body, -body, 2 * body, 2 * body, 98, 84, Arc2D.OPEN));
-        if (!marks.isEmpty()) {
-            fringe(g2, cell, marks, shift, ox, oy, footX, footY);
-        }
-    }
-
-    /** Prism: the beam's lower edge and the pool's far side split into the marks the light carries. */
-    private static void fringe(Graphics2D g2, float cell, List<MarkerLook> marks, int shift, float ox, float oy,
-            float footX, float footY) {
-        float nx = -DOWN[1];
-        float ny = DOWN[0];
-        g2.setStroke(new BasicStroke(0.018f * cell));
-        for (int i = 0; i < marks.size(); i++) {
-            Color mark = RoleColors.colorFor(marks.get((i + shift) % marks.size()));
-            float off = (0.25f + i * 0.027f) * cell;
-            float topOff = (0.07f + i * 0.007f) * cell;
-            g2.setColor(alpha(mark, 0.22f));
-            g2.draw(new Line2D.Float(ox + nx * topOff, oy + ny * topOff, footX + nx * off, footY + ny * off));
-        }
-        float poolX = 0.35f * cell;
-        float poolY = 0.125f * cell;
-        float span = 360f / (marks.size() * 3f);
-        g2.setStroke(new BasicStroke(0.028f * cell));
-        for (int i = 0; i < marks.size(); i++) {
-            Color mark = RoleColors.colorFor(marks.get((i + shift) % marks.size()));
-            float start = -62 + i * (span + 2f);
-            g2.setColor(alpha(mark, 0.9f));
-            g2.draw(new Arc2D.Float(footX - poolX, footY - poolY, 2 * poolX, 2 * poolY, start, span, Arc2D.OPEN));
-        }
+    /** The lit enemy's pool at full strength, round feet {@code radius} below the body's middle. */
+    private static void litPicture(Graphics2D g2, float radius, double toward) {
+        Color light = Hud.mix(EffectLooks.color(EffectLook.LIGHT_HIGH), EffectLooks.color(EffectLook.LIGHT), POOL_WARMTH);
+        double cos = Math.cos(toward);
+        double sin = Math.sin(toward);
+        AffineTransform board = g2.getTransform();
+        g2.translate(0, FEET * radius);
+        g2.scale(radius, radius * POOL_TILT);
+        Point2D.Float glow = new Point2D.Float((float) cos * GLOW_FROM, (float) sin * GLOW_FROM);
+        g2.setPaint(new RadialGradientPaint(glow, GLOW_REACH, new float[]{0f, 0.5f, 1f},
+                new Color[]{alpha(light, POOL_ALPHA), alpha(light, POOL_ALPHA * 0.4f), alpha(light, 0f)}));
+        float cx = (float) cos * POOL_LEAN;
+        float cy = (float) sin * POOL_LEAN;
+        g2.fill(new Ellipse2D.Float(cx - POOL_RADIUS, cy - POOL_RADIUS, 2 * POOL_RADIUS, 2 * POOL_RADIUS));
+        g2.setTransform(board);
     }
 
     private static float easeOut(float x) {

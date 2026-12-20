@@ -12,6 +12,7 @@ import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.MomentLength;
 import td.ui.render.BeamDraw;
 import td.ui.render.EffectLook;
+import td.ui.render.EnemyBodyDraw;
 import td.ui.render.LightArc;
 import td.ui.render.LightEdgeDraw;
 import td.ui.render.LitEnemyDraw;
@@ -24,7 +25,6 @@ import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Optional;
@@ -46,16 +46,12 @@ final class BeaconEffectFrameBuilder {
     /** How long the light's edge shows when it stirs, and how far inside it an enemy is fully lit, in cells. */
     private static final float LIGHT_STIR_TICKS = Math.round(1.5f * TickRate.TICKS_PER_SECOND);
     private static final float LIT_ENEMY_EDGE_CELLS = 0.3f;
-    private static final float LIT_ENEMY_PHASE = 1.3f;
-    /** Past this many lit enemies in a frame, each is drawn with its pool and rim alone. */
-    private static final int LIT_ENEMY_DETAIL_LIMIT = 24;
 
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
     private final int scale;
     private final int gameTime;
     private final double interpolationAlpha;
-    private final double animationSeconds;
     /** The enemies a light has lit this frame, so overlapping lights light one once; membership only. */
     private final Set<EnemyMob> litDrawn = Collections.newSetFromMap(new IdentityHashMap<>());
 
@@ -65,7 +61,6 @@ final class BeaconEffectFrameBuilder {
         this.scale = frame.scale();
         this.gameTime = frame.gameTime();
         this.interpolationAlpha = frame.interpolationAlpha();
-        this.animationSeconds = frame.animationSeconds();
     }
 
     void add(Tower tower, BeaconTower beacon) {
@@ -130,44 +125,24 @@ final class BeaconEffectFrameBuilder {
         this.frame.add(new LightEdgeDraw(tower.getX(), tower.getY(), tower.getRangeReal(), progress, List.copyOf(arcs)));
     }
 
-    /** Every enemy standing in the light, lit from the top left; with Prism the light splits into its marks. */
+    /** Every enemy standing in the light, in a pool that points to the Beacon. */
     private void litEnemies(Tower tower, BeaconTower beacon) {
         List<EnemyMob> inside = beacon.enemiesInLight();
         if (inside.isEmpty()) {
             return;
         }
-        List<MarkerLook> fringe = fringeOf(beacon.prismArcs());
         float edge = LIT_ENEMY_EDGE_CELLS * this.scale;
-        int index = 0;
         for (EnemyMob enemy : inside) {
             double dx = enemy.getX() - tower.getX();
             double dy = enemy.getY() - tower.getY();
             float depth = (tower.getRangeReal() - (float) Math.sqrt(dx * dx + dy * dy)) / edge;
             float light = Math.clamp(depth, 0f, 1f);
             if (light > 0f && !enemy.isDead() && !enemy.isHidden() && this.litDrawn.add(enemy)) {
-                this.frame.addAt(new LitEnemyDraw((float) enemy.getX(), (float) enemy.getY(), this.scale,
-                        light * light * (3f - 2f * light), (float) this.animationSeconds, index * LIT_ENEMY_PHASE, fringe,
-                        this.litDrawn.size() > LIT_ENEMY_DETAIL_LIMIT),
-                        EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha).row());
+                EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
+                this.frame.addAt(new LitEnemyDraw(body.x(), body.y(), body.scale(), light * light * (3f - 2f * light),
+                        (float) Math.atan2(-dy, -dx)), body.row());
             }
-            index++;
         }
-    }
-
-    /** The look of each mark among {@code arcs}, once, in the marks' own order. */
-    private static List<MarkerLook> fringeOf(List<PrismArc> arcs) {
-        if (arcs.isEmpty()) {
-            return List.of();
-        }
-        Set<PrismMark> marks = EnumSet.noneOf(PrismMark.class);
-        for (PrismArc arc : arcs) {
-            marks.add(arc.mark());
-        }
-        List<MarkerLook> fringe = new ArrayList<>(marks.size());
-        for (PrismMark mark : marks) {
-            fringe.add(markLook(mark));
-        }
-        return List.copyOf(fringe);
     }
 
     /** The look of the mark a Prism carries. */
