@@ -260,7 +260,8 @@ the ground (zone patches, path marks, range circles, a tower's shadow) stays fla
 only a head aims. A painted being faces along its path
 and steps as it walks, holding still when it stands. An Aerie's
 nest lies at its foot; its birds and the missiles in flight are in the high air, so no missile is drawn behind a tower. A rank badge is painted upright, not turned with its enemy, and is
-one size on every enemy, but for the chevrons, which shrink with a small body.
+one size on every enemy, but for the chevrons, which shrink with a small body and go
+where they would lie on a neighbour's. In a crowd a health bar that would touch the one beside it steps down a row.
 
 **The flat style.** Everything on the board moves, piece by piece, to one style: clean, clear and flat, few large
 masses with much care in them. The Mortar's blasts are its benchmark (`docs/art/benchmark-blasts.png`): whatever is

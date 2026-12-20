@@ -25,6 +25,7 @@ import td.ui.render.EnemyRimDraw;
 import td.ui.render.EnemyRingDraw;
 import td.ui.render.MarkerLook;
 import td.ui.render.PlacedDraw;
+import td.ui.render.RankBadgeDraw;
 import td.ui.render.RuneMark;
 import td.ui.render.TowerSpriteDraw;
 import td.util.ThreadConfined;
@@ -65,14 +66,13 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private static final float BEFORE_BODY = 0.015f;
 
     private final List<EnemyDraw> draws = new ArrayList<>();
-    private final List<EnemyHiddenFrameBuilder.Living> living = new ArrayList<>();
     private final List<EnemyOverlayDraw> overlayDraws = new ArrayList<>();
     /** Read last, so every enemy's badge, runes, belt and bars stay readable over every enemy's effects. */
     private final List<EnemyOverlayDraw> markDraws = new ArrayList<>();
-    /** Each waits for the others: how it shows hangs on the room they leave it. */
-    private final List<EnemySignFrameBuilder.Placed> belts = new ArrayList<>();
+    /** What waits for the other enemies: how it shows hangs on the room they leave it. */
+    private final EnemyCrowdFrameBuilder crowd = new EnemyCrowdFrameBuilder();
     private final List<EnemyOverlayDraw> badgeDraws = new ArrayList<>();
-    /** Everything above, in the order it was added, each at the row of the enemy it belongs to. */
+    /** Everything above but what the crowd parts, in the order it was added, each at the row of the enemy it belongs to. */
     private final List<PlacedDraw> placed = new ArrayList<>();
     private final int gameTime;
     private final double interpolationAlpha;
@@ -332,10 +332,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
      * others or {@code towers}, on cells of {@code scale}, hide.
      */
     public List<PlacedDraw> placed(List<TowerSpriteDraw> towers, int scale) {
-        List<PlacedDraw> all = new ArrayList<>(this.placed.size() + this.belts.size());
-        all.addAll(this.placed);
-        EnemySignFrameBuilder.place(this.belts, all);
-        EnemyHiddenFrameBuilder.add(this.living, towers, scale, all);
+        List<PlacedDraw> all = new ArrayList<>(this.placed);
+        this.crowd.place(towers, scale, all);
         return all;
     }
 
@@ -376,9 +374,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     public List<EnemyOverlayDraw> buildOverlays() {
         List<EnemyOverlayDraw> all = new ArrayList<>(this.overlayDraws);
         all.addAll(this.badgeDraws);
-        for (EnemySignFrameBuilder.Placed placed : this.belts) {
-            all.add(placed.belt());
-        }
+        this.crowd.addUnparted(all);
         all.addAll(this.markDraws);
         return all;
     }
@@ -476,7 +472,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.hold(active, EnemyHoldFrameBuilder.HOLDS.get(i), body, at));
         }
         this.add(this.draws, body);
-        this.living.add(new EnemyHiddenFrameBuilder.Living(body, this.row));
+        this.crowd.addBody(body, this.row);
         this.addIfAny(this.overlayDraws, EnemyRimFrameBuilder.rim(mob, active, body, at));
         this.addIfAny(this.overlayDraws, this.breaths.rimOn(mob, body, at.signAlpha()));
         this.addIfAny(this.overlayDraws, this.burning(mob, body));
@@ -506,9 +502,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, x, middle, scale, this.gameTime,
                 at.signAlpha()));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.spawnBurst(mob, x, middle, scale, this.gameTime));
-        int badged = EnemyBadgeFrameBuilder.addRow(mob, scale, x, y - above - EnemyBadgeFrameBuilder.RANK_BADGE_GAP,
-                visibility, this.badgeDraws);
-        for (int i = this.badgeDraws.size() - badged; i < this.badgeDraws.size(); i++) {
+        int badged = this.badgeDraws.size();
+        RankBadgeDraw badge = EnemyBadgeFrameBuilder.addRow(mob, scale, x,
+                y - above - EnemyBadgeFrameBuilder.RANK_BADGE_GAP, visibility, this.badgeDraws);
+        this.crowd.addBadge(badge, this.row);
+        for (int i = badge != null ? badged + 1 : badged; i < this.badgeDraws.size(); i++) {
             this.place(this.badgeDraws.get(i));
         }
         this.addIfAny(this.markDraws, EnemyMomentFrameBuilder.missMark(mob, x, middle, scale, this.gameTime,
@@ -516,12 +514,10 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         boolean inspected = this.selected.isPresent() && this.selected.get() == mob;
         EnemyBeltDraw belt = this.readouts.shows(inspected) ? EnemySignFrameBuilder.belt(mob, active, this.focus,
                 inspected, x, y, visibility, this.gameTime) : null;
-        if (belt != null) {
-            this.belts.add(new EnemySignFrameBuilder.Placed(belt, this.row, y - above));
-        }
+        this.crowd.addBelt(belt, this.row, y - above);
         float below = belt != null ? Math.max(beneath, EnemySignFrameBuilder.beltBottom(mob)) : beneath;
-        this.addIfAny(this.markDraws, EnemyBarsFrameBuilder.bars(mob, x, y + below + BAR_GAP, scale, visibility,
-                this.gameTime, this.hexMarks.doomed.getOrDefault(mob, 0f)));
+        this.crowd.addBars(EnemyBarsFrameBuilder.bars(mob, x, y + below + BAR_GAP, scale, visibility, this.gameTime,
+                this.hexMarks.doomed.getOrDefault(mob, 0f)), this.row);
     }
 
     /** {@code body} burning in the hottest fire that reaches {@code mob}, or {@code null} when none does. */

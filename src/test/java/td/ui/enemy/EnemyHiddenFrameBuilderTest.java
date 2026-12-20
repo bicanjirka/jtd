@@ -20,7 +20,8 @@ class EnemyHiddenFrameBuilderTest {
 
     private static List<PlacedDraw> outlines(EnemyHiddenFrameBuilder.Living behind, EnemyHiddenFrameBuilder.Living before) {
         List<PlacedDraw> outlines = new ArrayList<>();
-        EnemyHiddenFrameBuilder.add(List.of(behind, before), List.of(), 32, outlines);
+        List<EnemyHiddenFrameBuilder.Living> both = List.of(behind, before);
+        EnemyHiddenFrameBuilder.add(both, EnemyHiddenFrameBuilder.covers(both, List.of(), 32), outlines);
         return outlines;
     }
 

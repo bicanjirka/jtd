@@ -15,6 +15,22 @@ import java.util.Optional;
 public record EnemyBarsDraw(float x, float y, float width, float alpha, List<Bar> bars, PhaseDots dots)
         implements EnemyOverlayDraw {
 
+    /** In board pixels: how tall a health bar is, and how far the plate stands out round its rows. */
+    public static final float HEALTH_HEIGHT = 2.2f;
+    public static final float RIM = 0.9f;
+    /** About what each bar under the first takes. */
+    private static final float LOWER_ROW = 1.8f;
+
+    /** About how tall the plate is, one rim of it counted: what another must lie lower by to be clear of it. */
+    public float height() {
+        return HEALTH_HEIGHT + RIM + (this.bars.size() - 1) * LOWER_ROW;
+    }
+
+    /** The same stack, {@code by} lower. */
+    public EnemyBarsDraw lowered(float by) {
+        return new EnemyBarsDraw(this.x, this.y + by, this.width, this.alpha, this.bars, this.dots);
+    }
+
     /**
      * One dot for each phase of a fight, filled for those it has come to.
      *

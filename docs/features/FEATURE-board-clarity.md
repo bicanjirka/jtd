@@ -34,6 +34,7 @@ Shipped; what the requester settled, all on 2026-12-20:
 
 - ✅ **Smaller bodies:** 0.85x the old radius, not 0.75x. A boss keeps its size.
 - ✅ **One health bar per enemy, never merged,** narrower than its body, on a dark plate (`bars-options.png`, A).
+  One that would touch its neighbour steps down a row, and a chevron that would lie on a neighbour's body goes (2026-12-20).
 - ✅ **Belts that fit:** symbols where they clear the neighbours' belts, else beads, at every zoom. Beads differ by shape
   as well as by colour.
 - ✅ **Badges always show.** Chevrons shrink with their body; a star, a crown and a skull keep their size.

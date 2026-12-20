@@ -83,10 +83,10 @@ public final class EnemyBadgeFrameBuilder {
 
     /**
      * The rank badge and the affix pips as one row centred over the body, its bottom at {@code bottom}, added to
-     * {@code into}; how many draws it added. A chevron and the pips shrink with a small body, every other badge keeps its size.
+     * {@code into}; its badge, {@code null} for one without. A chevron and the pips shrink with a small body, every other badge keeps its size.
      * Both are belt symbols in size: the row is laid out for them at 1x, and the painter draws it at their size on screen.
      */
-    static int addRow(DefinedEnemyMob mob, float scale, float x, float bottom, float visibility,
+    static RankBadgeDraw addRow(DefinedEnemyMob mob, float scale, float x, float bottom, float visibility,
             List<EnemyOverlayDraw> into) {
         RankBadge badge = badgeFor(mob.getRank());
         List<CarriedAffix> affixes = mob.definition().affixes();
@@ -101,17 +101,15 @@ public final class EnemyBadgeFrameBuilder {
         float left = x - width / 2f;
         float y = bottom - laidOut / 2f;
         float height = BeltDetail.symbolHeightInCells(mob.cellSize());
-        int added = 0;
-        if (ranked) {
-            into.add(new RankBadgeDraw(badge, left, y, x, height, badgeShare(badge, scale), alpha));
-            added++;
+        RankBadgeDraw shown = ranked ? new RankBadgeDraw(badge, left, y, x, height, badgeShare(badge, scale), alpha) : null;
+        if (shown != null) {
+            into.add(shown);
         }
         if (!affixes.isEmpty()) {
             into.add(new AffixPipsDraw(left + badgeToPips, y, x, height, share, pipStep, alpha,
                     pipsOf(affixes)));
-            added++;
         }
-        return added;
+        return shown;
     }
 
     private static float badgeShare(RankBadge badge, float scale) {

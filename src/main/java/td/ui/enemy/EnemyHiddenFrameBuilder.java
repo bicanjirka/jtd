@@ -39,7 +39,7 @@ final class EnemyHiddenFrameBuilder {
      * What a body or a tower fills on screen, painted at {@code row}; {@code great} for a boss or a
      * tower, and {@code solid} from 0 to 1 for how much of what is behind it it takes from sight.
      */
-    private record Cover(float x, float y, float halfWidth, float halfHeight, float row, boolean great, float solid) {
+    record Cover(float x, float y, float halfWidth, float halfHeight, float row, boolean great, float solid) {
 
         static Cover of(Living enemy) {
             EnemyBodyDraw body = enemy.body();
@@ -78,8 +78,8 @@ final class EnemyHiddenFrameBuilder {
     record Living(EnemyBodyDraw body, float row) {
     }
 
-    /** Adds to {@code into} the outline of each of {@code enemies} that others of them, or {@code towers}, hide. */
-    static void add(List<Living> enemies, List<TowerSpriteDraw> towers, int scale, List<PlacedDraw> into) {
+    /** What {@code enemies}, in their order, and then {@code towers} fill on screen. */
+    static List<Cover> covers(List<Living> enemies, List<TowerSpriteDraw> towers, int scale) {
         List<Cover> covers = new ArrayList<>(enemies.size() + towers.size());
         for (Living enemy : enemies) {
             covers.add(Cover.of(enemy));
@@ -87,6 +87,11 @@ final class EnemyHiddenFrameBuilder {
         for (TowerSpriteDraw tower : towers) {
             covers.add(Cover.of(tower, scale));
         }
+        return covers;
+    }
+
+    /** Adds to {@code into} the outline of each of {@code enemies} that others of {@code covers}, which begin with theirs, hide. */
+    static void add(List<Living> enemies, List<Cover> covers, List<PlacedDraw> into) {
         List<Cover> before = new ArrayList<>();
         for (int i = 0; i < enemies.size(); i++) {
             gatherBefore(covers, i, before);

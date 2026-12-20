@@ -12,4 +12,9 @@ package td.ui.render;
  * @param alpha  {@code 1} in full view, fading with a cloaked body
  */
 public record RankBadgeDraw(RankBadge badge, float x, float y, float rowX, float height, float share, float alpha) implements EnemyOverlayDraw {
+
+    /** The same, {@code share} as strong. */
+    public RankBadgeDraw faded(float share) {
+        return share >= 1f ? this : new RankBadgeDraw(this.badge, this.x, this.y, this.rowX, this.height, this.share, this.alpha * share);
+    }
 }

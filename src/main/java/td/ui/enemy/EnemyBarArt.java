@@ -35,13 +35,13 @@ final class EnemyBarArt {
     /** A bar's fill is kept in this many steps. */
     static final int FILL_STEPS = 16;
     /** In board pixels, as is every size here; each is raised to whole screen pixels, and a cast's to its least. */
-    static final float HEALTH_HEIGHT = 2.2f;
+    static final float HEALTH_HEIGHT = EnemyBarsDraw.HEALTH_HEIGHT;
     private static final float SHIELD_HEIGHT = 1.25f;
     private static final float THREAD_HEIGHT = 1.4f;
     private static final int THREAD_LEAST_PIXELS = 2;
     private static final float ROW_GAP = 0.5f;
     /** How far the plate stands out round its rows; as much is cut off its corners. */
-    private static final float RIM = 0.9f;
+    private static final float RIM = EnemyBarsDraw.RIM;
     private static final float RELEASE_GLOW_ALPHA = 0.6f;
     private static final float RELEASE_GLOW_SHARE = 0.6f;
     /** The diamond past a cast's end shows only from this device zoom: smaller, hollow and filled look alike. */
