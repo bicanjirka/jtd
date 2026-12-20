@@ -44,6 +44,11 @@ belts change form by zoom alone, however crowded the enemies are.
 - ✅ **Kept:** the size of symbols, the readouts switch On by default, badges and affix pips always shown.
 - ❔ Badges that pile up in a tight file: ⭐ judged once the bodies are smaller.
 - The upgrade arrow loses its halo.
+- ✅ **An outline on a hidden enemy** (2026-12-20): where a boss's body, another enemy or a tower covers most of an enemy,
+  its outline shows through, so the player sees that it is there and can count a tight formation. A Nuke's blast and other
+  brief effects cover enemies as today. It looks unlike a boon's rim, stays quiet in an ordinary crowd and never shows
+  an enemy that is invisible.
+  - ❔ How much must be covered before it shows, and what it looks like: chosen from renders.
 
 It is tried first on one real late wave, one change at a time, before anything is drawn anew: the step where the mass
 comes apart says what the fix is.
@@ -52,12 +57,22 @@ comes apart says what the fix is.
 
 **Today:** floors have an OKLCH lightness of 0.23 to 0.29. A chevron comes every 1.5 cells, pulses and drags a wake.
 
-- ✅ **A dark floor** in each level's hue, at about 0.19 (`floor-today-dark-black.png`), with a faint haze and motif. Iron
-  Crossing's rivet dots go.
+- ❔ **How dark the floor is,** open again since 2026-12-20: 0.19 was picked before the bosses' phases darkened the board.
+  On Iron Crossing a phase was measured to take the floor from about 0.29 to 0.17, so on a floor of 0.19 it would hardly
+  show. ⭐ About 0.23, where the Rift is already. Chosen from renders of today's floor, 0.23 and 0.19, each in an
+  ordinary round and in a boss's darkest phase, on several levels.
+  - ✅ **The condition:** a boss's phase stays as dramatic as today. The dark stays a boss's phase and nothing else
+    (`docs/UI.md`, section 8 rule 12).
+  - ❔ What carries the fight where the floor has less far to sink: ⭐ light that grows with each phase (the boss's own, the
+    lanes', the torn ground's), and the board's edges sinking to black round the fight.
+- ✅ **A calmer ground** in each level's hue, with a faint haze and motif. Iron Crossing's rivet dots go.
 - ✅ **Quieter path marks:** a chevron every 3 cells at about 80% of today's size, no pulse and no wake, fainter dashes.
   - ❔ Whether chevrons still travel along the lane: ⭐ yes, they say which way it runs.
 - **First:** how dark things stay visible on dark ground (`TODO.md`, "Dark things get lost on dark ground"). It covers
-  hidden enemies too, whose pale ghost would stand out more than it may.
+  invisible enemies too, whose pale ghost would stand out more than it may.
+  - ❔ The rule: ⭐ a thin pale rim in the thing's own hue on its lit side, with a mid-tone body.
+  - ❔ Whether dark enemies and the Shade tower get it too, or only effects, shadows and ground marks: ⭐ they do, where
+    they sink into the floor; their design stays.
 
 ### 3. Signs on enemies, and fallout
 
@@ -119,7 +134,7 @@ enemy both show rising yellow-green motes, so after a Nuke the two can't be told
 ## Constraints and open risks
 
 - **Paint at 2x is near its limit:** a typical frame took 7.0 ms of 8 on 2026-12-20.
-- **The dark floor reverses rules** of `docs/UI.md` (section 3 rule 1, section 8 rule 3), changed with it. Level floors
+- **A darker floor reverses rules** of `docs/UI.md` (section 3 rule 1, section 8 rule 3), changed with it. Level floors
   move closer together, so a level's identity rides on its lanes and light.
 - **A body's radius is read by one rule, the click that selects an enemy:** smaller bodies are harder to click, down to a
   least reach.
@@ -135,6 +150,6 @@ In `docs/features/board-clarity-art/`; mocks for discussion, not the final look.
 | File | What it shows |
 |---|---|
 | `crowd-v15-flat-main.png` | the same 30 spawns and 16 towers at `v1.5`, `look-flat` and `main` of 2026-12-08 |
-| `floor-today-dark-black.png` | the floor of 2026-12-08, the dark floor at 0.19, the old black |
+| `floor-today-dark-black.png` | the floor of 2026-12-08, the floor at 0.19, the old black; no boss's phase |
 | `bars-options.png` | bars: `look-flat`, 2026-12-08, A (chosen), B, at 1x and 2.16x on both floors |
 | `crowd-belts-today-vs-c.png` | a single-file crowd's belts as symbols and as beads, and one belt per clump (turned down) |
