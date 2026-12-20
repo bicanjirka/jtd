@@ -22,7 +22,8 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The Scorcher's four fires, how their colours merge, the burn rim and a boon's rim | Shipped 2026-12-20 |
 | The Stormcaller's and the Hexer's shots and hits, the curses' tails, the bare Burst's hit, the mark of a dodge | Shipped 2026-12-20 |
 | The crowd: body size, bars, belts, badges, the outline on a hidden enemy | Shipped 2026-12-20 |
-| The five families below it | Not started, in their order |
+| The board: the floor, its motif and haze, the path marks, a boss's light, dark things on dark ground | Shipped 2026-12-20 |
+| The four families below it | Not started, in their order |
 
 Status marks: ✅ settled by the requester, ❔ needs the requester's answer, ⭐ the proposed answer.
 
@@ -41,20 +42,16 @@ Shipped; what the requester settled, all on 2026-12-20:
 
 ### 2. Board
 
-**Today:** floors have an OKLCH lightness of 0.23 to 0.29. A chevron comes every 1.5 cells, pulses and drags a wake.
+Shipped; what the requester settled, all on 2026-12-20:
 
-- ✅ **The floor goes to about 0.23** (2026-12-20), where the Rift is already. On Iron Crossing a boss's phase takes the
-  painted floor from 0.29 to 0.17 today; from 0.25 to 0.15 on a floor of 0.23, and from 0.21 to 0.14 on one of 0.19.
-  - ✅ **The condition:** a boss's phase stays as dramatic as today. The dark stays a boss's phase and nothing else
-    (`docs/UI.md`, section 8 rule 12).
-  - ✅ What carries the fight where the floor has less far to sink: the boss's own light, stronger.
-- ✅ **A calmer ground** in each level's hue, with a faint haze and motif. Iron Crossing's rivet dots go.
-- ✅ **Quieter path marks:** a chevron every 3 cells at about 80% of today's size, no pulse and no wake, fainter dashes.
-  - ✅ Chevrons still travel along the lane (2026-12-20): they say which way it runs.
-- **First:** how dark things stay visible on dark ground (`TODO.md`, "Dark things get lost on dark ground"). It covers
-  invisible enemies too, whose pale ghost would stand out more than it may.
-  - ✅ The rule (2026-12-20): a thin pale rim in the thing's own hue. Dark enemies and the Shade tower get it too, where
-    they sink into the floor; their design stays.
+- ✅ **The floor at about 0.23** in OKLCH lightness, each level in its own hue, no darker: a boss's phase still has to
+  stay as dramatic as before. The dark is a boss's phase and nothing else.
+- ✅ **The boss's own light carries its phase:** wider and stronger the darker the phase.
+- ✅ **A calmer ground:** a faint haze and motif, no rivets.
+- ✅ **Quieter path marks:** a chevron every 3 cells at 80% of the old size, no pulse, no wake, fainter dashes. They still
+  travel along the lane.
+- ✅ **Dark things:** a thin pale rim in the thing's own hue, where it sinks. On these floors only the Shade tower's spire
+  did. An invisible enemy's ghost is a little dimmer, so it stands out no more than before.
 
 ### 3. Signs on enemies, and fallout
 
@@ -116,8 +113,6 @@ enemy both show rising yellow-green motes, so after a Nuke the two can't be told
 ## Constraints and open risks
 
 - **Paint at 2x is near its limit:** a typical frame took 7.0 ms of 8 on 2026-12-20.
-- **A darker floor reverses rules** of `docs/UI.md` (section 3 rule 1, section 8 rule 3), changed with it. Level floors
-  move closer together, so a level's identity rides on its lanes and light.
 - **The game reads a body's radius** for the click that selects an enemy and for whether a boss has room to call its guards.
 - A family is accepted on a board in play, never on a sheet alone.
 

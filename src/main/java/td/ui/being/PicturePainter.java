@@ -31,8 +31,8 @@ final class PicturePainter {
     /** A halo's soft layers, widest first: each its share of the halo's reach and its opacity. */
     private static final float[][] HALO_LAYERS = {{1f, 0.2f}, {0.65f, 0.4f}, {0.38f, 0.82f}};
     /** The one tone every ghost is drawn in, whatever the being's own colours. */
-    private static final Color GHOST_TONE = new Color(0xC4, 0xCC, 0xE0);
-    private static final int GHOST_FILL_ALPHA = 90;
+    private static final Color GHOST_TONE = new Color(0xB8, 0xC0, 0xD4);
+    private static final int GHOST_FILL_ALPHA = 82;
     private static final float GHOST_RIM_SHARE = 0.1f;
     /** How dark char lies over a body just touched by fire and over one as hot as fire gets. */
     private static final float CHAR_COOL = 0.5f;

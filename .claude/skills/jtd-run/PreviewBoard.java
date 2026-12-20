@@ -307,8 +307,12 @@ public class PreviewBoard {
     /** {@code hurt <percent>}: hits every enemy, shields included, until no more than that share of its health is left. */
     private static void hurtEnemies(float share) {
         for (EnemyMob mob : engine.getGameWorld().enemies().getEnemies()) {
-            while (mob.validTarget() && mob.getHealthFraction() > share) {
-                mob.doDamage(Damage.physical(Math.max(20_000, Math.round(mob.getHealth() * 0.02f))));
+            int unmoved = 0;
+            // A boss's lock holds its health where a phase begins, until its next tick.
+            while (mob.validTarget() && mob.getHealthFraction() > share && unmoved < 50) {
+                int before = mob.getHealth();
+                mob.doDamage(Damage.physical(Math.max(20_000, Math.round(before * 0.02f))));
+                unmoved = mob.getHealth() < before ? 0 : unmoved + 1;
             }
         }
         System.out.println("OK hurt");
@@ -352,6 +356,8 @@ public class PreviewBoard {
         BoardRenderer boardRenderer = renderer();
         List<BufferedImage> frames = new ArrayList<>();
         List<String> labels = new ArrayList<>();
+        // The board's dark sweeps in only over a board already seen without it.
+        paint(boardRenderer, gameTime, 1.0);
         for (int t = 0; t < ticks; t++) {
             gameTime++;
             engine.doTick(gameTime);

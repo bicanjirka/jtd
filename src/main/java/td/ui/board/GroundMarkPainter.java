@@ -50,13 +50,10 @@ public final class GroundMarkPainter {
     private static final float DASH_LENGTH = 1.9f;
     private static final float DASH_THICKNESS = 0.45f;
     /** The trail dim and the chevrons brighter, both paled toward white from the lane's colour. */
-    private static final float TRAIL_ALPHA = 0.35f;
+    private static final float TRAIL_ALPHA = 0.24f;
     private static final float TRAIL_PALE = 0.25f;
     private static final float CHEVRON_ALPHA = 0.75f;
     private static final float CHEVRON_PALE = 0.5f;
-    /** A chevron's wake: how far behind it, in its size, and how strong against it. */
-    private static final float WAKE_BEHIND = 1.3f;
-    private static final float WAKE_ALPHA = 0.27f;
     /** On a boss's dark ground: how much of the way to full strength the marks come, and the light round a chevron. */
     private static final float DARK_BRIGHTENS = 0.7f;
     private static final float DARK_GLOW_REACH = 3.6f;
@@ -142,7 +139,7 @@ public final class GroundMarkPainter {
 
     /**
      * A mark turns in steps, so the few pictures of each are kept rather than filled again every frame; how strong it
-     * shows is the composite's. A chevron leaves a faint wake of itself behind it.
+     * shows is the composite's.
      */
     private static void paintPathMarker(Graphics2D g2, PathMarkerDraw marker, float dark) {
         int facing = Math.floorMod((int) Math.round(marker.facingRadians() / (2 * Math.PI) * PATH_MARKER_FACINGS),
@@ -155,12 +152,8 @@ public final class GroundMarkPainter {
         float alpha = (bright + (1f - bright) * DARK_BRIGHTENS * dark) * strength;
         Composite composite = g2.getComposite();
         if (marker.shape() == PathMarkerShape.CHEVRON) {
-            double heading = facing * 2 * Math.PI / PATH_MARKER_FACINGS;
-            float back = marker.size() * WAKE_BEHIND;
             Glows.paint(g2, marker.x(), marker.y(), marker.size() * DARK_GLOW_REACH,
                     new Color(lane.r(), lane.g(), lane.b()), DARK_GLOW_ALPHA * dark * strength);
-            place(g2, look, marker.x() - (float) Math.cos(heading) * back, marker.y() - (float) Math.sin(heading) * back,
-                    alpha * WAKE_ALPHA);
         }
         place(g2, look, marker.x(), marker.y(), alpha);
         g2.setComposite(composite);

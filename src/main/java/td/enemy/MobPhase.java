@@ -248,6 +248,11 @@ public final class MobPhase {
         return this.phases.moodIn(this.shown());
     }
 
+    /** The mood the phase before the one it shows put the board in; this one's if it is the first. */
+    public BoardMood moodBefore() {
+        return this.phases.moodIn(Math.max(0, this.shown() - 1));
+    }
+
     /** How much of the health the phase it shows lasts for is left, 1 as it begins to 0 where the next one does. */
     public float left() {
         float from = this.phases.beganWith(this.shown());

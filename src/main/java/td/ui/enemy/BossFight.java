@@ -3,6 +3,7 @@ package td.ui.enemy;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobAppearance;
 import td.enemy.MobMoments.Moment;
+import td.enemy.MobPhase;
 import td.enemy.MobWounds;
 import td.enemy.PhaseTurn;
 import td.path.Vec2;
@@ -44,6 +45,13 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) 
     /** How far through the turn that broke it into the phase it shows it is; 1 for one that is not. */
     float turned() {
         return gathered(this.mob) < 1f ? 1f : this.broken();
+    }
+
+    /** How dark its phase makes the board, 0 to 1, coming on from the phase before as it breaks into this one. */
+    float night() {
+        MobPhase phase = this.mob.appearance().phase();
+        float before = phase.moodBefore().darkness().share();
+        return before + (phase.mood().darkness().share() - before) * (float) Easing.inOut(this.turned());
     }
 
     /** How far through drawing itself together for its next phase a boss is, 0 to 1; 1 for one that is not. */

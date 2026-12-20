@@ -41,6 +41,8 @@ final class AerieWorks implements WorkDesign {
     static final Color SHADE_DARKER = new Color(0x1a1c24);
     static final Color SHADE_TOP = new Color(0x5e6479);
     static final Color SHADE_LIGHT = new Color(0xc8fadf);
+    /** The lit edges that keep the Shade's dark stone apart from a dark ground. */
+    private static final Color SHADE_EDGE = mix(SHADE_TOP, SHADE_LIGHT, 0.4);
     static final Color MARBLE_SHADOW = new Color(0x5a6480);
     private static final Color MOONSTONE_ROOF = new Color(0x8fa9d6);
     private static final Color MOONSTONE_LIGHT = new Color(0xfff4d6);
@@ -310,6 +312,7 @@ final class AerieWorks implements WorkDesign {
             double hw = half[i] * k;
             w.block(0, 0, z, z1, hw, mix(SHADE_DARK, Color.WHITE, 0.04 * i), SHADE_TOP);
             w.mark(SHADE_LIGHT, 0.024 * k, normal, 0, hw + 0.002, z + (z1 - z) * 0.3, 0, hw + 0.002, z + (z1 - z) * 0.72);
+            w.mark(SHADE_EDGE, 0.018 * k, normal, -hw + 0.008, hw + 0.002, z, -hw + 0.008, hw + 0.002, z1);
             if (spikes && i < 2) {
                 for (int c = 0; c < 4; c++) {
                     double a = Math.toRadians(45 + 90 * c);

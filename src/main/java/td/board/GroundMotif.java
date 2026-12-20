@@ -9,7 +9,7 @@ public enum GroundMotif {
     RAIN,
     /** Short arched ripples, like wind-blown sand. */
     DUNES,
-    /** Riveted steel plates. */
+    /** Steel plates. */
     PLATES,
     /** Jagged cracks running out from the middle of the board. */
     FISSURES,

@@ -92,8 +92,8 @@ final class LabyrinthLevel {
             .withDescription(LEVEL_DESCRIPTION)
             .withStartingCredits(STARTING_CREDITS)
             .withStartingLives(STARTING_LIVES)
-            .withGround(BoardGround.of(0x2E2A22, GroundMotif.FLAGSTONES, 0x3A352B)
-                    .withLight(BoardLight.of(0xFFF0D0, 0x141A28, 0x6E6656)).withHaze(0.25f))
+            .withGround(BoardGround.of(0x201C14, GroundMotif.FLAGSTONES, 0x29241B)
+                    .withLight(BoardLight.of(0xFFF0D0, 0x141A28, 0x6E6656)).withHaze(0.16f))
             .withCustomRankedEnemies(List.of(BRONZE_BULL, TalosEnemy.talos(), MinotaurEnemy.minotaur()));
 
     private LabyrinthLevel() {

@@ -27,8 +27,8 @@ Every colour is exactly one of these. Decide which before choosing a value.
 ## 3. Rules
 
 1. **Loudness follows information density.** The level select may be loud, the HUD stays medium, and the board is the
-   quietest ground of all, because the board is where the player reads the game. Quiet means calm in saturation, not
-   dark: section 8. A new decoration goes on the loudest
+   quietest ground of all, because the board is where the player reads the game. Quiet means a dark, calm ground that
+   keeps its level's hue: section 8. A new decoration goes on the loudest
    surface it can.
 2. **A problem has a colour; good news needs none.** Can't afford, an unmet gate and a value getting worse are rose. A
    met gate or an improvement is plain text with its ✓ or →.
@@ -213,8 +213,9 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
    `BoardLight`); what stands on it keeps its own identity beside that family.
 2. **Values in layers.** Ground, what stands, effects, signals: a squinted render (`PreviewBoard`'s `squint`) shows them
    as separate bands of value.
-3. **The floor is a mid-dark ground in the level's hue**, lighter and hazier toward the far (north) edge, where it
-   leans toward the level's air colour. Its lightest stop is capped by rule 6.
+3. **The floor is a dark, calm ground in the level's hue**, at an OKLCH lightness of about 0.23, with a faint motif and
+   a faint haze toward the far (north) edge, where it leans toward the level's air colour. No darker: a boss's phase
+   needs room to sink (rule 12). Its lightest stop is capped by rule 6.
 4. **Light has colour.** A thing's top face (a painted being's base coat) keeps its exact identity colour, so the
    board, the toolbar and the Info pane agree. Its shaded side leans toward the level's shadow colour and its rim toward the key light (`SceneLight`). Cast
    shadows take the shadow colour. Panels and the art sheets paint unlit.
@@ -226,7 +227,10 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
 7. **Siblings stay apart.** Towers and effects keep 10 CIEDE2000 from their nearest sibling. Enemies differ by shape
    first.
 8. **Shapes separate by value, not outlines. A round mark lying on the ground means an area that acts**, so the path
-   trail is dashes and its moving marks chevrons; what stands may be round.
+   trail is dashes and its moving marks chevrons, few and steady: they travel, and neither pulse nor leave a wake. What
+   stands may be round. A dark thing that would sink into a dark ground or a boss's phase gets a thin pale rim in its own
+   hue on its lit side, over a body of a mid tone; a full outline is only for an enemy hidden behind another. A shadow
+   that tells the player something is a veil lighter than every floor (`LobShadow`).
 9. **Fields get gradients, objects stay flat.** A lasting zone or a field is fainter in its middle and soft along its thin,
    quiet edge. Every line on the ground (an edge, a range, a ring) is a hairline over a faint halo of its colour,
    never a heavy stroke. Rasters generated in code are fine (the ground, a kept
@@ -244,7 +248,7 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
     counted by them.
 12. **The dark is a boss's phase and nothing else.** Only the ground darkens; what stands on it keeps the level's light,
    the lanes glow, and a ground's motif opens where the boss belongs to the level. In its fight a boss shows its own
-   light: a pool under it, and a wave across the board as a phase begins or it falls. The dark sweeps out as the boss
+   light: a pool under it, wider and stronger the darker its phase, and a wave across the board as a phase begins or it falls. The dark sweeps out as the boss
    breaks into its phase, which the game stands still for only at the fight's last.
    Each boss's light is its own: no light of one boss is near any light of another's, and its last phase's light
    reads as a change from its first (`BossLooks`).

@@ -55,7 +55,7 @@ Out of scope: any number of the game; the panels' layout and the upgrade tree; e
 - `FEATURE-board-clarity.md` left the look of towers to this request. Its families 4 and 6 are towers' effects (the
   Burst's lightning and clouds, the Aerie's nest and birds, the Sniper's trail, the reload steam): whichever request
   reaches one first redraws it, and it is a shipped look for the other.
-- `TODO.md`, "Dark things get lost on dark ground", decides how a dark body such as the Shade's is seen.
+- `docs/UI.md`, section 8, rule 8, decides how a dark body such as the Shade's is seen.
 
 ## Constraints and open risks
 

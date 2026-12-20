@@ -11,9 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Describes each path as a dim dash trail tracing its whole course and soft chevrons travelling along it, placed by arc
- * length along its real geometry - the same {@link ArcLengthPath} enemies walk. The chevrons pulse gently as they go,
- * fainter at their low point. Each layer's look is one {@link MarkerStyle} constant, and every marker has a facing.
+ * Describes each path as a dim dash trail tracing its whole course and chevrons travelling along it, placed by arc length
+ * along its real geometry - the same {@link ArcLengthPath} enemies walk. Each layer's look is one {@link MarkerStyle}
+ * constant, and every marker has a facing.
  */
 final class PathMarkerFrameBuilder {
 
@@ -24,11 +24,7 @@ final class PathMarkerFrameBuilder {
     private static final MarkerStyle STATIC =
             MarkerStyle.of(PathMarkerShape.DASH, PathMarkerBrightness.STATIC, 0.5f, 0.053f);
     private static final MarkerStyle MOVING =
-            MarkerStyle.of(PathMarkerShape.CHEVRON, PathMarkerBrightness.MOVING, 1.5f, 0.14f);
-    /** A chevron's pulse: its strength at the low point, its pace in radians a second, and how it runs along the lane. */
-    private static final float PULSE_LOW = 0.55f;
-    private static final double PULSE_PACE = 1.6;
-    private static final double PULSE_PER_CELL = 0.7;
+            MarkerStyle.of(PathMarkerShape.CHEVRON, PathMarkerBrightness.MOVING, 3f, 0.112f);
 
     private PathMarkerFrameBuilder() {
     }
@@ -37,15 +33,14 @@ final class PathMarkerFrameBuilder {
     static List<PathMarkerDraw> build(LaneSketch lanes, int scale, double animationSeconds) {
         List<PathMarkerDraw> draws = new ArrayList<>();
         for (LaneSketch.Course course : lanes.courses()) {
-            addLayer(draws, course.line(), course.color(), scale, STATIC, 0.0, animationSeconds);
-            addLayer(draws, course.line(), course.color(), scale, MOVING, animationSeconds * MOVING_CELLS_PER_SECOND * scale,
-                    animationSeconds);
+            addLayer(draws, course.line(), course.color(), scale, STATIC, 0.0);
+            addLayer(draws, course.line(), course.color(), scale, MOVING, animationSeconds * MOVING_CELLS_PER_SECOND * scale);
         }
         return draws;
     }
 
     private static void addLayer(List<PathMarkerDraw> draws, ArcLengthPath polyline, PathColor color, int scale,
-            MarkerStyle style, double offset, double seconds) {
+            MarkerStyle style, double offset) {
         float targetSpacing = style.spacingCells() * scale;
         int count = Math.max(1, (int) Math.round(polyline.totalLength() / targetSpacing));
         // Total length over count keeps spacing uniform with no seam at the wrap.
@@ -55,17 +50,8 @@ final class PathMarkerFrameBuilder {
             double along = mod(i * spacing + offset, polyline.totalLength());
             PathPose pose = polyline.poseAt(along);
             draws.add(new PathMarkerDraw(style.shape(), style.brightness(), color, (float) pose.position().x(),
-                    (float) pose.position().y(), pose.facingRadians(), size, strengthOf(style, along / scale, seconds)));
+                    (float) pose.position().y(), pose.facingRadians(), size, 1f));
         }
-    }
-
-    /** The trail holds still; a chevron {@code cells} along the lane pulses, the pulse running down the lane. */
-    private static float strengthOf(MarkerStyle style, double cells, double seconds) {
-        if (style.brightness() == PathMarkerBrightness.STATIC) {
-            return 1f;
-        }
-        double wave = 0.5 + 0.5 * Math.sin(seconds * PULSE_PACE - cells * PULSE_PER_CELL);
-        return (float) (PULSE_LOW + (1 - PULSE_LOW) * wave);
     }
 
     private static double mod(double value, double modulus) {

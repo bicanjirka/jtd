@@ -9,7 +9,6 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.Stroke;
-import java.awt.geom.Ellipse2D;
 import java.awt.geom.GeneralPath;
 import java.awt.geom.RoundRectangle2D;
 
@@ -54,22 +53,19 @@ final class GroundMotifs {
         if (ground.motif() == GroundMotif.NONE || scale <= 0) {
             return;
         }
-        Marks marks = switch (ground.motif()) {
-            case NONE -> Marks.lines(new GeneralPath());
-            case COMB -> Marks.lines(comb(scale, width, height));
-            case RAIN -> Marks.lines(rain(scale, width, height));
-            case DUNES -> Marks.lines(dunes(scale, width, height, 0));
+        Shape lines = switch (ground.motif()) {
+            case NONE -> new GeneralPath();
+            case COMB -> comb(scale, width, height);
+            case RAIN -> rain(scale, width, height);
+            case DUNES -> dunes(scale, width, height, 0);
             case PLATES -> plates(scale, width, height);
-            case FISSURES -> Marks.lines(fissures(scale, width, height, 0));
-            case FLAGSTONES -> Marks.lines(flagstones(scale, width, height));
+            case FISSURES -> fissures(scale, width, height, 0);
+            case FLAGSTONES -> flagstones(scale, width, height);
         };
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setStroke(MOTIF_STROKE);
-        g2.setColor(halfway(ground.floorRgb(), ground.motifRgb()));
-        g2.draw(marks.faintLines());
         g2.setColor(new Color(ground.motifRgb()));
-        g2.draw(marks.lines());
-        g2.fill(marks.dots());
+        g2.draw(lines);
     }
 
     /**
@@ -86,21 +82,6 @@ final class GroundMotifs {
             case FLAGSTONES -> new Opening.Unwalled();
             case NONE, COMB -> new Opening.Kept();
         };
-    }
-
-    private static Color halfway(int fromRgb, int toRgb) {
-        int r = (((fromRgb >> 16) & 0xFF) + ((toRgb >> 16) & 0xFF)) / 2;
-        int g = (((fromRgb >> 8) & 0xFF) + ((toRgb >> 8) & 0xFF)) / 2;
-        int b = ((fromRgb & 0xFF) + (toRgb & 0xFF)) / 2;
-        return new Color(r, g, b);
-    }
-
-    /** A motif's marks: lines in the motif colour, lines halfway to the floor, and dots filled solid. */
-    private record Marks(Shape lines, Shape faintLines, Shape dots) {
-
-        static Marks lines(Shape lines) {
-            return new Marks(lines, new GeneralPath(), new GeneralPath());
-        }
     }
 
     /** Flat-topped hexagons, each half a cell across. */
@@ -185,16 +166,12 @@ final class GroundMotifs {
     }
 
     /**
-     * Staggered plates, each row shifted half a plate so no seam lines up with the cell grid for long, the seams
-     * faint and a solid rivet in from each plate corner.
+     * Staggered plates, each row shifted half a plate so no seam lines up with the cell grid for long.
      */
-    private static Marks plates(int scale, int width, int height) {
+    private static GeneralPath plates(int scale, int width, int height) {
         GeneralPath seams = new GeneralPath();
-        GeneralPath rivets = new GeneralPath();
         float plateWidth = scale * 3f;
         float plateHeight = scale * 2f;
-        float inset = scale * 0.25f;
-        float rivet = scale * 0.06f;
         int row = 0;
         for (float y = 0; y < height; y += plateHeight, row++) {
             if (y > 0) {
@@ -206,14 +183,9 @@ final class GroundMotifs {
                     seams.moveTo(x, y);
                     seams.lineTo(x, y + plateHeight);
                 }
-                for (float rx : new float[] {x + inset, x + plateWidth - inset}) {
-                    for (float ry : new float[] {y + inset, y + plateHeight - inset}) {
-                        rivets.append(new Ellipse2D.Float(rx - rivet, ry - rivet, rivet * 2, rivet * 2), false);
-                    }
-                }
             }
         }
-        return new Marks(new GeneralPath(), seams, rivets);
+        return seams;
     }
 
     /**

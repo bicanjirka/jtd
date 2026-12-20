@@ -83,6 +83,9 @@ final class BossFrameBuilder {
     private static final float LIGHT_CELLS = 2.8f;
     private static final float LIGHT_LEAST = 0.32f;
     private static final float LIGHT_IN_DARK = 0.38f;
+    /** How much wider and stronger the light lies on black ground than on a level's own. */
+    private static final float NIGHT_WIDENS = 0.45f;
+    private static final float NIGHT_STRENGTHENS = 0.1f;
     /** The light breathes: how fast, on the wall clock, and by how much. */
     private static final float BREATH_RATE = 1.4f;
     private static final float BREATH_SHARE = 0.16f;
@@ -143,11 +146,12 @@ final class BossFrameBuilder {
         }
         List<BossDraw> draws = new ArrayList<>();
         // A last phase shows its light whole, on a board its boss lets the light back into as well.
-        float dark = this.fight.isLast() ? 1f : this.mob.appearance().phase().mood().darkness().share();
+        float night = this.fight.night();
+        float dark = this.fight.isLast() ? 1f : night;
         float breath = 1f - BREATH_SHARE * (0.5f + 0.5f * (float) Math.sin(at.seconds() * BREATH_RATE));
-        draws.add(new BossLightDraw(this.look, at.x(), footY, LIGHT_CELLS * this.mob.cellSize() * this.lightShare(),
-                this.fight.isLast(),
-                (LIGHT_LEAST + LIGHT_IN_DARK * dark) * breath * at.signAlpha()));
+        float radius = LIGHT_CELLS * (1f + NIGHT_WIDENS * night) * this.mob.cellSize() * this.lightShare();
+        draws.add(new BossLightDraw(this.look, at.x(), footY, radius, this.fight.isLast(),
+                (LIGHT_LEAST + LIGHT_IN_DARK * dark + NIGHT_STRENGTHENS * night) * breath * at.signAlpha()));
         // A body that broke off another came with that one's turn, and takes none of its own while it lives.
         if (this.mob.appearance().fight().brokeOffAt().isEmpty() || this.mob.isDead()) {
             this.addTurn(draws, at.x(), footY);
