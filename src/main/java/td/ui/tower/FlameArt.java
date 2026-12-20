@@ -1,10 +1,13 @@
 package td.ui.tower;
 
+import td.ui.paint.StillPictures;
 import td.ui.render.FlameDraw;
 
 import java.awt.Graphics2D;
+import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
+import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,8 +16,8 @@ import java.util.List;
  * one flame: a layer is filled once as the union of every stream's, and where fires of two colours meet, the colour flows
  * from one to the other inside that one silhouette ({@link FlameBlend}). Each fire fills its true cone in a shape of its
  * own ({@link FlameShapes}); the bands its nodes give it burn over it at their true widths out to its reach, the middle
- * gold and then blue, the core always the palest. Nothing is stored between frames; the enemies burning in it are
- * enemies' draws of their own.
+ * gold and then blue, the core always the palest. It is painted anew in every frame it burns in, and kept as a picture only
+ * while the game stands still; the enemies burning in it are enemies' draws of their own.
  */
 final class FlameArt {
 
@@ -27,11 +30,39 @@ final class FlameArt {
     private static final double NOZZLE_GLOW_CELLS = 0.2;
     private static final double NOZZLE_GLOW_ALPHA = 0.7;
     private static final int SPARKS = 5;
+    /** How far its shapes may reach past a wedge's front and sides, as shares of it, and what is thrown off past both, in cells. */
+    private static final double FRONT_OVERSHOOTS = 1.1;
+    private static final double SIDES_OVERSHOOT = 1.35;
+    private static final double THROWN_OFF_CELLS = 0.3;
 
     private FlameArt() {
     }
 
     static void paint(Graphics2D g2, FlameDraw flame) {
+        StillPictures.paint(g2, flame, () -> reach(flame), g -> burn(g, flame));
+    }
+
+    /** The part of the board any of it may lie on: its streams' wedges, with what their tongues and sparks overshoot. */
+    private static Rectangle2D reach(FlameDraw flame) {
+        Rectangle2D.Double all = null;
+        for (FlameDraw.Stream s : flame.streams()) {
+            FlameWedge w = FlameWedge.of(s, flame.cellPixels());
+            double out = w.at(FRONT_OVERSHOOTS);
+            double half = Math.min(Math.PI, w.half() * SIDES_OVERSHOOT);
+            Rectangle2D wedge = new Arc2D.Double(w.x() - out, w.y() - out, out * 2, out * 2, -Math.toDegrees(w.heading() + half),
+                    Math.toDegrees(half * 2), Arc2D.PIE).getBounds2D();
+            if (all == null) {
+                all = new Rectangle2D.Double();
+                all.setRect(wedge);
+            } else {
+                all.add(wedge);
+            }
+        }
+        double room = THROWN_OFF_CELLS * flame.cellPixels();
+        return all == null ? new Rectangle2D.Double() : new Rectangle2D.Double(all.x - room, all.y - room, all.width + room * 2, all.height + room * 2);
+    }
+
+    private static void burn(Graphics2D g2, FlameDraw flame) {
         double t = flame.seconds();
         List<FlameDraw.Stream> streams = new ArrayList<>();
         List<FlameWedge> wedges = new ArrayList<>();

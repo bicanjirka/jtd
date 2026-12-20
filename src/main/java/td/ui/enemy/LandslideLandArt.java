@@ -2,9 +2,8 @@ package td.ui.enemy;
 
 import td.ui.paint.Easing;
 import td.ui.paint.HeightField;
-import td.ui.paint.KeptPictures;
 import td.ui.paint.Noise;
-import td.ui.paint.StillPicture;
+import td.ui.paint.StillPictures;
 import td.ui.render.LandslideLandDraw;
 import td.ui.render.LandslideLandDraw.Rise;
 import td.util.ThreadConfined;
@@ -41,8 +40,6 @@ final class LandslideLandArt {
     private static final double WHOLE = 0.3;
     private static final double HIGHEST = 1.5;
 
-    private static final KeptPictures.Part<StillPicture> KEPT = KeptPictures.Part.of(_ -> new StillPicture());
-
     private LandslideLandArt() {
     }
 
@@ -50,7 +47,7 @@ final class LandslideLandArt {
         if (land.rises().isEmpty()) {
             return;
         }
-        KeptPictures.current().part(KEPT).paint(g2, land, reach(land, scale), g -> draw(g, land, scale));
+        StillPictures.paint(g2, land, () -> reach(land, scale), g -> draw(g, land, scale));
     }
 
     private static void draw(Graphics2D g2, LandslideLandDraw land, int scale) {

@@ -181,7 +181,7 @@ A builder and the painter of what it describes sit in one package and meet only 
   its life in the frame build: awake by the wave clock, drained, lit.
 - **Kept pictures.** What is drawn alike again and again is drawn once into an image and placed whole: beings and the
   effects' motifs per pose, tone and light (`BeingStamps`), shared small pictures and symbols (`Stamps`), still ground
-  patches (`KeptPatches`), and the floor with the settled towers' shadows and the Obelisks' fields laid on it
+  patches (`KeptPatches`), what stands still while a boss's turn or a pause holds the game (`StillPictures`), and the floor with the settled towers' shadows and the Obelisks' fields laid on it
   (`GroundPainter`, `GroundCoverLayer`): a settled tower's shadow travels as one of the frame's `shadows`, a field as
   one of its `zones`, and the ground is laid anew only where one came, went or changed, or whole when the ground changes; a tower landing or rising casts its shadow live,
   with its ground draw. The moods a fight puts the ground in lately are a picture each (`GroundMoods`); one that comes is

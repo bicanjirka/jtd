@@ -5,10 +5,9 @@ import td.ui.being.BeingPainter;
 import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
-import td.ui.paint.KeptPictures;
 import td.ui.paint.Noise;
 import td.ui.paint.Stamps;
-import td.ui.paint.StillPicture;
+import td.ui.paint.StillPictures;
 import td.ui.render.EnemyLook;
 import td.ui.render.LandslideForestDraw;
 import td.ui.render.LandslideMountainDraw;
@@ -53,8 +52,6 @@ final class LandslideEndArt {
     private static final double GROWS_SECONDS = 0.45;
     /** A tree is kept at sizes this fine a share of a cell apart. */
     private static final double PINE_STEPS_PER_CELL = 64;
-
-    private static final KeptPictures.Part<StillPicture> LINES = KeptPictures.Part.of(_ -> new StillPicture());
 
     /** What the lines between the lamps are drawn by, once the lamps are up. */
     private record Lines(List<Vec2> lamps, double joined, double left) {
@@ -193,7 +190,7 @@ final class LandslideEndArt {
         }
         double joined = Easing.clamp01((stars.share() - RISEN) / (JOINED - RISEN)) * count;
         if (joined > 0) {
-            KeptPictures.current().part(LINES).paint(g2, new Lines(stars.lamps(), joined, left), round(at, SOFT_LINE * scale), g -> paintLines(g, at, joined, left, scale));
+            StillPictures.paint(g2, new Lines(stars.lamps(), joined, left), () -> round(at, SOFT_LINE * scale), g -> paintLines(g, at, joined, left, scale));
         }
         for (int i = 0; i < count; i++) {
             double twinkle = 1 + 0.12 * Math.sin(stars.seconds() * 4 + i * 2.3);
