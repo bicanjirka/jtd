@@ -48,6 +48,26 @@ under "Decided".
 - Three picks of the Spotlight differ by colour alone, against `docs/UI.md`, rule 3.
 - `TowerStrokePainter.paintBeam` is the Burst's too: never both towers at once.
 
+## Done with the body
+
+On branch `polish-beacon`, worktree `C:/Users/juras/AppData/Local/Temp/claude/beacon/work`; beside it `before`, the commit
+`c9ed005d9`, and `old/` and `new/` with the sheets. The lighthouse is `LighthouseCut`, the Spotlight's lit side
+`BeaconWorks`.
+
+- The body and N6: a stone tower with a red band, a dark gallery, gold glass under a low red dome. The tiers: pale panes in
+  a wider gallery floor, cream shutters round a wider one still, a brass bell hung at the side, a lantern room a third
+  larger. The lamp posts, moths, beads, motes, the breathing glow, Daylight's glow and the gold ball are gone (N1, N3, N4).
+  A horn for Tier III read as a gun, and was turned down.
+- **N2, as the owner chose on the draft:** the lamp is inside the lantern, not on the roof. A Spotlight turns a lit side in
+  the glass: a broad white window, a narrow ember slit, a tall gold slit between two short ones. The rest of the glass is
+  dim. Turned away, the side hides under the roof and shows through the near glass. The cone and the pool are gone.
+- N3: Daylight is white glass, Glare dark glass with two hard slits (a new cue, `GLARE`). With Prism the dome is crystal.
+- **Weakest:** a lit side aimed straight left or right is a sliver; the bell reads as a brass dot at 1x; Tier II's
+  shutters are close in tone to the pale panes.
+- **Left to the cues:** Prism's panes in their marks' colours (N1; for now they take the kinds' colours); whether the
+  Beacon's own kind takes a pane; the look round between waves and the rest in a fight (N4); `Lamp.call`; the pulse
+  ringing from the bell.
+
 ## Decided
 
 By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".

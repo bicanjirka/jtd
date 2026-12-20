@@ -1,7 +1,8 @@
 # Feature Request: Tower visual polish
 
 > **Status: in progress, one tower at a time,** by the `jtd-visual-polish-of-tower` skill. The Mortar and the
-> Sniper are done, and every tower's inventory is taken and approved. Next are the Scorcher's and the Beacon's bodies.
+> Sniper are done, and every tower's inventory is taken and approved. The Beacon's body is done; next are the Scorcher's
+> body and the Beacon's cues.
 
 ## Summary
 
@@ -21,7 +22,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 | Scorcher | ✅ | | | | | | |
 | Aerie | ✅ | | | | | | |
 | Obelisk | ✅ | | | | | | |
-| Beacon | ✅ | | | | | | |
+| Beacon | ✅ | ✅ | | | | | |
 
 **Shipped before this request,** and built round, not redone:
 

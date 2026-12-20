@@ -237,6 +237,11 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         return this.light.spec().edge() == LightSpec.Edge.DAYLIGHT;
     }
 
+    /** Whether its light carries Glare, where every enemy is Exposed. */
+    public boolean givesGlare() {
+        return this.light.spec().edge() == LightSpec.Edge.GLARE;
+    }
+
     /** Which Spotlight pick it owns, or none. */
     public SpotlightPick spotlightPick() {
         return this.light.spec().spotlight().pick();

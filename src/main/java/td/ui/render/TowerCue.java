@@ -31,6 +31,8 @@ public enum TowerCue {
     RELEASE_READY,
     /** A whiter light. */
     DAYLIGHT,
+    /** A light so hard that it burns through slits in dark glass. */
+    GLARE,
     SHOCKWAVE,
     THUNDERSTRIKE,
     HEX_DOOM,
@@ -52,7 +54,5 @@ public enum TowerCue {
     SEARCHLIGHT,
     LAST_LIGHT,
     RINGLEADER,
-    DEEP_TOLL,
-    /** A Spotlight holds an enemy: its beam runs to it, and the lantern's own cone gives way to it. */
-    ENEMY_HELD
+    DEEP_TOLL
 }

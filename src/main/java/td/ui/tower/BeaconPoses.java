@@ -28,7 +28,7 @@ final class BeaconPoses {
     private static final int PULSE_TICKS = MomentLength.LONG.ticks();
     /** A Lit tower's lamp blinks in answer over this long, once the pulse reaches it. */
     private static final int ANSWER_TICKS = MomentLength.SHORT.ticks();
-    private static final int BEACON_CUES = 3;
+    private static final int BEACON_CUES = 4;
     /** The lantern's bright side sweeps round once in this many seconds while it holds no one. */
     private static final double SWEEP_SECONDS = 9;
     /** A Lit tower at rest, sheltered or not: one instance each, so a frame builds none for a tower nothing reaches. */
@@ -63,13 +63,14 @@ final class BeaconPoses {
     }
 
     /**
-     * A Beacon's lantern: whiter in Daylight, a crystal with Prism, its Spotlight pick, a pane for each tower type its
+     * A Beacon's lantern: white in Daylight, slit under Glare, a crystal roof with Prism, its Spotlight pick, a pane for each tower type its
      * light holds while it reads them (Prism the types it carries, Kinship the looks it lights), and a pulse of its
      * light as its recoil, fading as it runs out.
      */
     static TowerPose poseOf(BeaconTower tower, int gameTime, double interpolationAlpha) {
         List<TowerCue> held = new ArrayList<>(BEACON_CUES);
         TowerPoses.hold(held, TowerCue.DAYLIGHT, tower.givesDaylight());
+        TowerPoses.hold(held, TowerCue.GLARE, tower.givesGlare());
         TowerPoses.hold(held, TowerCue.PRISM, tower.carriesPrism());
         switch (tower.spotlightPick()) {
             case SEARCHLIGHT -> held.add(TowerCue.SEARCHLIGHT);
@@ -78,8 +79,6 @@ final class BeaconPoses {
             case NONE -> {
             }
         }
-        TowerPoses.hold(held, TowerCue.ENEMY_HELD,
-                tower.spotlightPick() != SpotlightPick.NONE && tower.heldEnemy().isPresent());
         OptionalInt pulse = tower.ticksSincePulse(gameTime, PULSE_TICKS);
         float left = pulse.isPresent()
                 ? 1f - Math.min(1f, (pulse.getAsInt() + (float) interpolationAlpha) / PULSE_TICKS) : 0f;
