@@ -43,7 +43,7 @@ public final class MobMoments {
 
     // Null until the first cast; never exposed as null.
     private AbilityCast lastAbilityCast;
-    private float lastShieldHitShare;
+    private ShieldHit lastShieldHit = ShieldHit.none();
     private int ticksInPhase;
 
     MobMoments(MobPast past) {
@@ -82,9 +82,8 @@ public final class MobMoments {
         this.lastAbilityCast = cast;
     }
 
-    /** A hit on its shield took {@code share} of the shield's full amount. */
-    void recordShieldHit(float share) {
-        this.lastShieldHitShare = share;
+    void recordShieldHit(ShieldHit hit) {
+        this.lastShieldHit = hit;
     }
 
     /**
@@ -163,9 +162,8 @@ public final class MobMoments {
         return tick == null ? OptionalInt.empty() : OptionalInt.of(gameTime - tick);
     }
 
-    /** The share of its shield's full amount the last hit on a shield took; {@code 0} before any. */
-    float lastShieldHitShare() {
-        return this.lastShieldHitShare;
+    ShieldHit lastShieldHit() {
+        return this.lastShieldHit;
     }
 
     /** How long ago {@code kind} was last lost, if no more than {@code ticks} ago. */

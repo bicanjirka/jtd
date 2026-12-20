@@ -1,5 +1,6 @@
 package td.ui.enemy;
 
+import td.damage.DamageType;
 import td.effect.EffectKind;
 import td.effect.IceKind;
 import td.enemy.DefinedEnemyMob;
@@ -10,10 +11,13 @@ import td.ui.render.EnemyBurstDraw;
 import td.ui.render.EnemyBurstLook;
 import td.ui.render.EnemyEggDraw;
 import td.ui.render.EnemyIceDraw;
+import td.ui.render.EnemyShieldBreakDraw;
 import td.ui.render.EnemyTintDraw;
 import td.ui.render.EnemyTintLook;
 import td.ui.render.IceLook;
+import td.ui.render.ShieldLook;
 
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 
@@ -25,7 +29,7 @@ import java.util.Set;
 final class EnemyStateFrameBuilder {
 
     static final int SHIELD_FLASH_DURATION_TICKS = MomentLength.BLINK.ticks();
-    static final int SHIELD_POP_DURATION_TICKS = MomentLength.SHORT.ticks();
+    static final int SHIELD_BREAK_DURATION_TICKS = MomentLength.SHORT.ticks();
     static final int ICE_SHARDS_DURATION_TICKS = MomentLength.SHORT.ticks();
     static final int TOLL_RIPPLE_DURATION_TICKS = MomentLength.BEAT.ticks();
     /** A hit that takes at least this share of the shield's full amount flares its rim; the bar tells every smaller one. */
@@ -151,19 +155,19 @@ final class EnemyStateFrameBuilder {
     static EnemyEggDraw egg(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, float eggWidth,
                             float eggHeight, int gameTime, float covered) {
         return active.contains(EffectKind.SHIELD) && covered < 1f && !BossFrameBuilder.showsShield(mob)
-                ? new EnemyEggDraw(at.x(), at.middle(), eggWidth, eggHeight,
-                        Math.max(shieldFlash(mob, gameTime), SignNews.landing(mob, EffectKind.SHIELD, gameTime)), at.seed(),
+                ? new EnemyEggDraw(shieldLook(mob.appearance().shield().only()), at.x(), at.middle(), eggWidth, eggHeight,
+                        1f - SignNews.landing(mob, EffectKind.SHIELD, gameTime), shieldFlash(mob, gameTime), at.seed(),
                         at.seconds(), at.signAlpha() * (1f - covered) * (1f - SignNews.ending(mob, EffectKind.SHIELD)))
                 : null;
     }
 
     /** The egg flying apart, for a moment after the shield broke. */
-    static EnemyBurstDraw shieldPop(DefinedEnemyMob mob, EnemyStatusSpot at, float eggWidth, float eggHeight,
-                                    int gameTime) {
+    static EnemyShieldBreakDraw shieldBreak(DefinedEnemyMob mob, EnemyStatusSpot at, float eggWidth, float eggHeight,
+                                            int gameTime, double interpolationAlpha) {
         OptionalInt broken = mob.moments().ticksSince(Moment.SHIELD_BROKEN, gameTime);
-        if (EnemyMomentFrameBuilder.within(broken, SHIELD_POP_DURATION_TICKS) && !BossFrameBuilder.showsShield(mob)) {
-            return new EnemyBurstDraw(EnemyBurstLook.SHIELD_POP, at.x(), at.middle(), eggWidth, eggHeight,
-                    (float) broken.getAsInt() / SHIELD_POP_DURATION_TICKS, at.seed(), at.signAlpha());
+        if (EnemyMomentFrameBuilder.within(broken, SHIELD_BREAK_DURATION_TICKS) && !BossFrameBuilder.showsShield(mob)) {
+            return new EnemyShieldBreakDraw(shieldLook(mob.appearance().lastShieldHit().only()), at.x(), at.middle(), eggWidth, eggHeight,
+                    (float) (broken.getAsInt() + interpolationAlpha) / SHIELD_BREAK_DURATION_TICKS, at.seed(), at.signAlpha());
         }
         return null;
     }
@@ -193,10 +197,21 @@ final class EnemyStateFrameBuilder {
     /** How bright the egg's rim flares: only after a large hit, the bar alone telling every smaller one. */
     private static float shieldFlash(DefinedEnemyMob mob, int gameTime) {
         OptionalInt hit = mob.moments().ticksSince(Moment.SHIELD_HIT, gameTime);
-        return mob.appearance().lastShieldHitShare() >= LARGE_SHIELD_HIT
+        return mob.appearance().lastShieldHit().share() >= LARGE_SHIELD_HIT
                 && EnemyMomentFrameBuilder.within(hit, SHIELD_FLASH_DURATION_TICKS)
                 ? 1f - (float) hit.getAsInt() / SHIELD_FLASH_DURATION_TICKS
                 : 0f;
+    }
+
+    /** The look of a shield that takes {@code only} one type of damage, or both. */
+    private static ShieldLook shieldLook(Optional<DamageType> only) {
+        if (only.isEmpty()) {
+            return ShieldLook.ANY;
+        }
+        return switch (only.get()) {
+            case PHYSICAL -> ShieldLook.PHYSICAL;
+            case MAGIC -> ShieldLook.MAGIC;
+        };
     }
 
     private static IceLook iceLookOf(IceKind ice) {

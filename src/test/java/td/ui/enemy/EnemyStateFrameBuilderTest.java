@@ -3,6 +3,7 @@ package td.ui.enemy;
 import org.junit.jupiter.api.Test;
 import td.damage.AttackProfile;
 import td.damage.Damage;
+import td.damage.DamageType;
 import td.damage.DamageUnits;
 import td.effect.DamageSink;
 import td.effect.Effect;
@@ -14,7 +15,9 @@ import td.ui.render.EnemyEmissionDraw;
 import td.ui.render.EnemyHoldDraw;
 import td.ui.render.EnemyIceDraw;
 import td.ui.render.EnemyOverlayDraw;
+import td.ui.render.EnemyShieldBreakDraw;
 import td.ui.render.EnemyTintDraw;
+import td.ui.render.ShieldLook;
 
 import java.util.List;
 
@@ -50,6 +53,24 @@ class EnemyStateFrameBuilderTest {
 
         assertThat(afterSmallHit.flash()).isZero();
         assertThat(afterLargeHit.flash()).isPositive();
+    }
+
+    @Test
+    void aShieldAgainstOneDamageTypeSaysWhichWhileItHoldsAndAsItBreaks() {
+        EnemyMob enemy = EnemyFixtures.plainMob(contextWithStraightPath(), 50000, 3);
+        enemy.applyEffect(Effect.shield(DamageUnits.ofPoints(SHIELD_POINTS), 100, DamageSink.none())
+                .withShieldRestrictedTo(DamageType.MAGIC));
+        enemy.doTick(0);
+
+        List<EnemyOverlayDraw> holding = overlaysOf(enemy, 0);
+        enemy.takeHit(Damage.magic(DamageUnits.ofPoints(SHIELD_POINTS + 1)), AttackProfile.none());
+        enemy.doTick(1);
+        List<EnemyOverlayDraw> breaking = overlaysOf(enemy, 1);
+
+        assertThat(holding).filteredOn(EnemyEggDraw.class::isInstance)
+                .extracting(draw -> ((EnemyEggDraw) draw).look()).containsExactly(ShieldLook.MAGIC);
+        assertThat(breaking).filteredOn(EnemyShieldBreakDraw.class::isInstance)
+                .extracting(draw -> ((EnemyShieldBreakDraw) draw).look()).containsExactly(ShieldLook.MAGIC);
     }
 
     @Test

@@ -7,6 +7,7 @@ import td.damage.DamageUnits;
 import td.damage.Delivery;
 import td.effect.ActiveEffects;
 import td.effect.EffectKind;
+import td.effect.ShieldGauge;
 import td.enemy.MobMoments.Moment;
 import td.stat.EnemyStat;
 import td.stat.StatCurves;
@@ -83,17 +84,17 @@ final class HitLanding {
     private int shieldsTake(Damage raw, AttackProfile attacker) {
         boolean pierces = attacker.delivery() != Delivery.HIT || attacker.piercesShields();
         boolean shielded = this.effects.has(EffectKind.SHIELD);
-        float shieldFull = shielded ? this.effects.shieldGauge().max() : 0f;
+        ShieldGauge met = this.effects.shieldGauge();
         float worth = StatCurves.restoreFactor(this.stats.value(EnemyStat.SPIRIT));
         // A lethal hit meets the shields with more than all of them hold together, so every one it meets breaks.
         int meeting = raw.lethal()
-                ? DamageUnits.ofPoints(this.effects.shieldGauge().remaining() * Math.max(1f, worth)) + 1
+                ? DamageUnits.ofPoints(met.remaining() * Math.max(1f, worth)) + 1
                 : raw.amount();
         int absorbed = pierces ? this.effects.absorbPiercing(meeting, worth)
                 : this.effects.absorb(raw.type(), meeting, worth);
         if (absorbed > 0) {
             this.moments.markPending(Moment.SHIELD_HIT);
-            this.moments.recordShieldHit(Math.min(1f, DamageUnits.inPoints(absorbed) / shieldFull));
+            this.moments.recordShieldHit(new ShieldHit(Math.min(1f, DamageUnits.inPoints(absorbed) / met.max()), met.only()));
         }
         if (shielded && !this.effects.has(EffectKind.SHIELD)) {
             this.moments.markPending(Moment.SHIELD_BROKEN);

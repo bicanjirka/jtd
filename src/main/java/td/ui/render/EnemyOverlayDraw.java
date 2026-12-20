@@ -5,6 +5,6 @@ package td.ui.render;
  * {@link EnemyDraw}, which is only a body or a corpse.
  */
 public sealed interface EnemyOverlayDraw extends BoardDraw permits EnemyRingDraw, EnemyPulseDraw, EnemyIceDraw,
-        MissMarkDraw, EnemyBarsDraw, RankBadgeDraw, AffixPipsDraw, EnemyEggDraw, EnemyBurstDraw, EnemyEmissionDraw, EnemyTintDraw,
+        MissMarkDraw, EnemyBarsDraw, RankBadgeDraw, AffixPipsDraw, EnemyEggDraw, EnemyShieldBreakDraw, EnemyBurstDraw, EnemyEmissionDraw, EnemyTintDraw,
         SilenceMarkDraw, RuneSignDraw, EnemyBeltDraw, EnemyRimDraw, EnemyHoldDraw, EnemyHeatDraw, EnemyHiddenDraw, BossDraw {
 }

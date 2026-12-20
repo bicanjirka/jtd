@@ -141,6 +141,9 @@ here is among towers and these looks together.
 
 The Obelisk's runes keep the Obelisk's colour.
 
+**Shields.** A shield's egg is yellow, or the colour of the one damage type it takes, as the strip under a selected
+enemy's health is. It closes from the feet up, and breaks into pieces of its shell.
+
 **Casts.** An enemy's ability shows its family by shape (seven ring shapes, one per family) and what it does by colour:
 the wind-up's gathering and the release take the colour of the status the ability gives (its sign's colour), and an
 ability that gives none takes its family's: a heal the healing green, a ward the shield's yellow, a boon Sprinting's

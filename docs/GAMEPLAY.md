@@ -302,7 +302,7 @@ of its own:
 ### Status effects
 
 Towers and enemy abilities put timed effects on enemies. A burning enemy burns, a frozen one is inside ice and a
-shielded one is inside a bubble (the Citadel inside a wall, the Untouchable behind crossed blades, the Vigil between panes of light). A hexed enemy glows round its outline in each hex's colour, brighter the stronger
+shielded one is inside an egg of thin shell, orange where it takes only physical damage, blue where only magic (the Citadel inside a wall, the Untouchable behind crossed blades, the Vigil between panes of light). A hexed enemy glows round its outline in each hex's colour, brighter the stronger
 the hex: a Doom by what it will deal against the enemy's full health, a Blight by its slow; a Backlash flares as it
 strikes. A demon's head dives onto an enemy as its Doom comes due and bites as it deals. Every other effect has its own place:
 

@@ -210,9 +210,9 @@ public final class MobAppearance {
         return Math.clamp((float) left.getAsInt() / clock.getAsInt(), 0f, 1f);
     }
 
-    /** The share of its shield's full amount the last hit on a shield took, from 0 to 1; {@code 0} before any. */
-    public float lastShieldHitShare() {
-        return this.moments.lastShieldHitShare();
+    /** The last hit a shield of its took, also once that shield is gone. */
+    public ShieldHit lastShieldHit() {
+        return this.moments.lastShieldHit();
     }
 
     /** What its freeze is made of, or the last one's once it thawed. */

@@ -8,7 +8,6 @@ import td.ui.paint.MarkerLooks;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.EnemyBurstDraw;
-import td.ui.render.EnemyEggDraw;
 import td.ui.render.EnemyIceDraw;
 import td.ui.render.EnemyRimDraw;
 import td.ui.render.EnemyTintDraw;
@@ -20,11 +19,9 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
-import java.awt.RadialGradientPaint;
 import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
-import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
@@ -32,31 +29,12 @@ import java.awt.geom.Point2D;
 
 /**
  * Paints what a status makes of an enemy's body: the boon's rim on its outline, the washes over it (poison, chill, the
- * ice kinds' tints), the ice round it, the shield's egg, either breaking, and the ripple of a stack of Toll landing. The
- * ice and the egg are symbols of what the body is: drawn flat in screen space in one fixed light from the top left,
- * never through the board's angle or under its light, and kept as pictures. Every particle is a pure function of the
+ * ice kinds' tints), the ice round it and its breaking, and the ripple of a stack of Toll landing. The ice is a symbol of
+ * what the body is: drawn flat in screen space in one fixed light from the top left, never through the board's angle or
+ * under its light, and kept as a picture. Every particle is a pure function of the
  * clock and the enemy's seed, so nothing is stored.
  */
 final class EnemyStateArt {
-
-    private static final Color SHIELD = MarkerLooks.color(MarkerLook.SHIELD);
-    private static final Color SHIELD_RIM = BeingPainter.mix(SHIELD, Color.WHITE, 0.35);
-    private static final Color SHIELD_LIT = BeingPainter.mix(SHIELD, Color.WHITE, 0.8);
-    private static final Color SHIELD_GLINT = BeingPainter.mix(SHIELD, Color.WHITE, 0.7);
-    private static final Color SHIELD_FLASH = new Color(0xFF, 0xF4, 0xC8);
-    /** The egg's fill, clear in the middle and denser toward its edge, as a bubble seen from every side. */
-    private static final float[] EGG_STOPS = {0f, 0.6f, 1f};
-    private static final double[] EGG_ALPHAS = {0.04, 0.12, 0.38};
-    /** The egg's rim, as a share of its smaller half-axis, and at least this many device pixels so it reads at 1x. */
-    private static final float EGG_RIM_SHARE = 0.08f;
-    private static final float EGG_RIM_LEAST = 1.5f;
-    private static final float EGG_LIT_WIDTH = 1.6f;
-    /** How long the glint takes to run once round the egg's rim, in seconds. */
-    private static final double EGG_GLINT_LAP = 1 / 0.35;
-    /** Kept eggs are sized in steps of this many to a board pixel. */
-    private static final float EGG_STEPS_PER_PIXEL = 2f;
-    private static final int POP_ARCS = 9;
-    private static final float POP_GROWTH = 0.7f;
 
     private static final Color POISON_TINT = new Color(0x8F, 0xC2, 0x1F);
     /** How strong a poison tint is: enough to read as sick, little enough to keep the body's own colour. */
@@ -121,9 +99,6 @@ final class EnemyStateArt {
     }
 
     private record IcePicture(IceLook look, int variant, int radiusSteps) {
-    }
-
-    private record EggPicture(int widthSteps, int heightSteps, boolean flaring) {
     }
 
     /**
@@ -235,114 +210,17 @@ final class EnemyStateArt {
         return star;
     }
 
-    /** The egg's outline round its middle, half as wide as {@code rx} and as high as {@code ry}. */
-    private static Path2D eggPath(float rx, float ry) {
-        Path2D.Float egg = new Path2D.Float();
-        egg.moveTo(0, -ry);
-        egg.curveTo(rx * 0.72f, -ry, rx, -ry * 0.18f, rx, ry * 0.2f);
-        egg.curveTo(rx, ry * 0.72f, rx * 0.58f, ry * 0.92f, 0, ry * 0.92f);
-        egg.curveTo(-rx * 0.58f, ry * 0.92f, -rx, ry * 0.72f, -rx, ry * 0.2f);
-        egg.curveTo(-rx, -ry * 0.18f, -rx * 0.72f, -ry, 0, -ry);
-        egg.closePath();
-        return egg;
-    }
-
-    /**
-     * A shield's egg round the body, as a bubble looks from every side: a clear middle that thickens to its edge, a crisp
-     * bright rim, a highlight on the lit side, a glint running slowly round the rim, and the rim flaring on a large hit.
-     */
-    static void paintEgg(Graphics2D g2, EnemyEggDraw egg) {
-        if (egg.alpha() <= 0f) {
-            return;
-        }
-        int wide = Math.max(1, Math.round(egg.radiusX() * EGG_STEPS_PER_PIXEL));
-        int high = Math.max(1, Math.round(egg.radiusY() * EGG_STEPS_PER_PIXEL));
-        float rx = wide / EGG_STEPS_PER_PIXEL;
-        float ry = high / EGG_STEPS_PER_PIXEL;
-        double reach = Math.max(rx, ry) + 2;
-        Composite composite = g2.getComposite();
-        float alpha = Math.min(1f, egg.alpha());
-        if (alpha < 1f) {
-            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
-        }
-        Stamps.paint(g2, new EggPicture(wide, high, false), egg.x(), egg.y(), reach, g -> drawEgg(g, rx, ry));
-        if (egg.flash() > 0f) {
-            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.min(1f, egg.flash() * alpha)));
-            Stamps.paint(g2, new EggPicture(wide, high, true), egg.x(), egg.y(), reach + 2, g -> drawFlare(g, rx, ry));
-        }
-        g2.setComposite(composite);
-        double run = EnemyEffects.frac(egg.seconds() / EGG_GLINT_LAP + egg.seed()) * EnemyEffects.TAU;
-        float rim = Math.max(EGG_RIM_LEAST / deviceZoom(g2), EGG_RIM_SHARE * Math.min(rx, ry));
-        Glows.paint(g2, egg.x() + Math.cos(run) * rx * 0.98, egg.y() + Math.sin(run) * ry * (Math.sin(run) > 0 ? 0.9 : 0.98),
-                rim * 3, SHIELD_GLINT, 0.9 * alpha);
-    }
-
-    private static void drawEgg(Graphics2D g, float rx, float ry) {
-        Shape shell = eggPath(rx, ry);
-        Color[] fill = new Color[EGG_ALPHAS.length];
-        for (int i = 0; i < fill.length; i++) {
-            fill[i] = EnemyEffects.faded(SHIELD, EGG_ALPHAS[i]);
-        }
-        g.setPaint(new RadialGradientPaint(new Point2D.Float(0, 0), Math.max(rx, ry), EGG_STOPS, fill));
-        g.fill(shell);
-        float rim = Math.max(EGG_RIM_LEAST / deviceZoom(g), EGG_RIM_SHARE * Math.min(rx, ry));
-        g.setStroke(new BasicStroke(rim, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.setColor(EnemyEffects.faded(SHIELD_RIM, 0.9));
-        g.draw(shell);
-        g.setStroke(new BasicStroke(rim * EGG_LIT_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.setColor(EnemyEffects.faded(SHIELD_LIT, 0.85));
-        g.draw(new Arc2D.Float(-rx * 0.74f, -ry * 0.8f, rx * 1.48f, ry * 1.5f, 105f, 60f, Arc2D.OPEN));
-        float spot = Math.max(1.2f / deviceZoom(g), rim * 0.9f);
-        g.setColor(EnemyEffects.faded(Color.WHITE, 0.95));
-        g.fill(new Ellipse2D.Float(-rx * 0.5f - spot, -ry * 0.5f - spot, spot * 2, spot * 2));
-    }
-
-    /** The rim lit up by a large hit. */
-    private static void drawFlare(Graphics2D g, float rx, float ry) {
-        float rim = Math.max(EGG_RIM_LEAST / deviceZoom(g), EGG_RIM_SHARE * Math.min(rx, ry));
-        g.setStroke(new BasicStroke(rim * 2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.setColor(SHIELD_FLASH);
-        g.draw(eggPath(rx, ry));
-    }
-
     private static float deviceZoom(Graphics2D g) {
         return (float) Math.max(1e-3, g.getTransform().getScaleX());
     }
 
     static void paintBurst(Graphics2D g2, EnemyBurstDraw burst) {
         switch (burst.look()) {
-            case SHIELD_POP -> paintShieldPop(g2, burst);
             case ICE_SHARDS -> paintThaw(g2, burst, Ice.of(IceLook.FROST));
             case RUBY_SHARDS -> paintThaw(g2, burst, Ice.of(IceLook.RUBY));
             case SHADE_SHARDS -> paintThaw(g2, burst, Ice.of(IceLook.SHADE));
             case TOLL_RIPPLE -> paintRipple(g2, burst);
         }
-    }
-
-    /** The egg flying apart: pieces of its rim rushing outward and a pale flash where it was. */
-    private static void paintShieldPop(Graphics2D g2, EnemyBurstDraw burst) {
-        AffineTransform save = g2.getTransform();
-        Stroke stroke = g2.getStroke();
-        EnemyEffects.enter(g2, burst.x(), burst.y());
-        float p = burst.progress();
-        float rx = EnemyEffects.toScreen(burst.radiusX());
-        float ry = EnemyEffects.toScreen(burst.radiusY());
-        float grow = 1f + p * POP_GROWTH;
-        g2.setStroke(new BasicStroke(1.4f));
-        g2.setColor(EnemyEffects.faded(SHIELD_RIM, (1f - p) * burst.alpha()));
-        for (int i = 0; i < POP_ARCS; i++) {
-            double from = EnemyEffects.TAU * i / POP_ARCS + 0.3;
-            double to = from + EnemyEffects.TAU / POP_ARCS * 0.42 * (1 - p * 0.5);
-            g2.draw(new Line2D.Double(Math.cos(from) * rx * grow, Math.sin(from) * ry * grow,
-                    Math.cos(to) * rx * grow, Math.sin(to) * ry * grow));
-        }
-        float flash = 0.5f - p * 1.6f;
-        if (flash > 0f) {
-            g2.setColor(EnemyEffects.faded(SHIELD_FLASH, flash * burst.alpha()));
-            g2.fill(eggPath(rx * (1f + p * 0.2f), ry * (1f + p * 0.2f)));
-        }
-        g2.setStroke(stroke);
-        g2.setTransform(save);
     }
 
     /**
