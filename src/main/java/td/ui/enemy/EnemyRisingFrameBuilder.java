@@ -21,6 +21,9 @@ final class EnemyRisingFrameBuilder {
     /** The share of full health a second at which plus signs reach their most. */
     private static final float MOST_HEALING_PER_SECOND = 0.06f;
 
+    /** How far aside a fire's mark stands when both fires burn, as a share of the enemy's size. */
+    private static final float BESIDE = 0.42f;
+
     private EnemyRisingFrameBuilder() {
     }
 
@@ -43,14 +46,15 @@ final class EnemyRisingFrameBuilder {
     /** A burn reveals, so its flames never fade with the cloak. */
     static EnemyEmissionDraw burn(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, int gameTime) {
         return active.contains(EffectKind.BURN)
-                ? emission(EnemyEmissionLook.BURN, mob, EffectKind.BURN, at, fullness(mob, EffectKind.BURN), 1f, gameTime)
+                ? emission(EnemyEmissionLook.BURN, mob, EffectKind.BURN, at, fullness(mob, EffectKind.BURN), 1f,
+                        gameTime, -aside(mob, active, EffectKind.SOULFIRE, at, gameTime))
                 : null;
     }
 
     static EnemyEmissionDraw soulfire(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, int gameTime) {
         return active.contains(EffectKind.SOULFIRE)
                 ? emission(EnemyEmissionLook.SOULFIRE, mob, EffectKind.SOULFIRE, at, fullness(mob, EffectKind.SOULFIRE), 1f,
-                        gameTime)
+                        gameTime, aside(mob, active, EffectKind.BURN, at, gameTime))
                 : null;
     }
 
@@ -75,11 +79,23 @@ final class EnemyRisingFrameBuilder {
                 : null;
     }
 
-    /** {@code kind}'s emission, swollen while it lands and fading as it runs out. */
+    /** How far a fire's mark stands aside for {@code other}, gliding as that one lands and as it runs out. */
+    private static float aside(DefinedEnemyMob mob, Set<EffectKind> active, EffectKind other, EnemyStatusSpot at, int gameTime) {
+        return active.contains(other)
+                ? BESIDE * at.hull() * (1f - SignNews.landing(mob, other, gameTime)) * (1f - SignNews.ending(mob, other)) : 0f;
+    }
+
+    /** {@code kind}'s emission in its own place, {@link #emission} {@code aside} of it. */
     private static EnemyEmissionDraw emission(EnemyEmissionLook look, DefinedEnemyMob mob, EffectKind kind,
             EnemyStatusSpot at, float amount, float alpha, int gameTime) {
+        return emission(look, mob, kind, at, amount, alpha, gameTime, 0f);
+    }
+
+    /** {@code kind}'s emission, swollen while it lands and fading as it runs out. */
+    private static EnemyEmissionDraw emission(EnemyEmissionLook look, DefinedEnemyMob mob, EffectKind kind,
+            EnemyStatusSpot at, float amount, float alpha, int gameTime, float aside) {
         float scale = at.hull() * SignNews.swell(SignNews.landing(mob, kind, gameTime));
-        return new EnemyEmissionDraw(look, at.x(), at.middle(), scale, amount, at.seed(), at.seconds(),
+        return new EnemyEmissionDraw(look, at.x() + aside, at.middle(), mob.appearance().headingRadians(), scale, amount, at.seed(), at.seconds(),
                 alpha * (1f - SignNews.ending(mob, kind)));
     }
 

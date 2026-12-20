@@ -43,13 +43,17 @@ final class EnemyHiddenFrameBuilder {
 
         static Cover of(Living enemy) {
             EnemyBodyDraw body = enemy.body();
+            float solid = 1f - body.cloakProgress();
+            if (EnemyBodyLooks.bosses().contains(body.look())) {
+                BossCovers.Ellipse fills = BossCovers.of(body.look(), body.headingRadians());
+                return new Cover(body.x() + fills.x() * body.scale(), body.y() + fills.y() * body.scale(),
+                        fills.halfWidth() * body.scale(), fills.halfHeight() * body.scale(), enemy.row(), true, solid);
+            }
             BodyExtent extent = EnemyExtents.of(body.look(), body.rank());
             float above = Math.min(extent.above(), MOST_REACH);
             float beneath = Math.min(extent.beneath(), MOST_REACH);
-            boolean boss = EnemyBodyLooks.bosses().contains(body.look());
-            float halfWidth = boss ? Math.max(1f, extent.reach()) : 1f;
-            return new Cover(body.x(), body.y() - body.scale() * (above - beneath) / 2f, body.scale() * halfWidth,
-                    body.scale() * (above + beneath) / 2f, enemy.row(), boss, 1f - body.cloakProgress());
+            return new Cover(body.x(), body.y() - body.scale() * (above - beneath) / 2f, body.scale(),
+                    body.scale() * (above + beneath) / 2f, enemy.row(), false, solid);
         }
 
         static Cover of(TowerSpriteDraw tower, int scale) {

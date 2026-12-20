@@ -77,6 +77,18 @@ final class EnemyStateFrameBuilder {
         return (int) Math.floorMod(mob.id(), IceShape.variants());
     }
 
+    /** How far above its middle the crown of flame on a burning {@code mob} reaches, or {@code bare} if that is higher. */
+    static float aboveFire(DefinedEnemyMob mob, Set<EffectKind> active, float bare, float hull) {
+        float above = bare;
+        if (active.contains(EffectKind.BURN)) {
+            above = Math.max(above, MarkShape.crownAbove(hull, EnemyRisingFrameBuilder.fullness(mob, EffectKind.BURN)));
+        }
+        if (active.contains(EffectKind.SOULFIRE)) {
+            above = Math.max(above, MarkShape.crownAbove(hull, EnemyRisingFrameBuilder.fullness(mob, EffectKind.SOULFIRE)));
+        }
+        return above;
+    }
+
     /** How far above its middle what is on the body reaches, from {@code bare} without ice or egg. */
     static float above(Set<EffectKind> active, float bare, int iceVariant, float iceScale, float eggHeight) {
         float above = bare;

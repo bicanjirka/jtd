@@ -125,7 +125,7 @@ public final class ZoneFrameBuilder {
 
     /**
      * A zone's disc as drawn: its whole reach for as long as it works, which is to its end, so the ground shown is the
-     * ground that pulses. Its end is told by what stands on it dying down.
+     * ground that pulses. Its end is told by what stands on it dying down, or the marks round it.
      */
     private static ZoneDraw discOf(Zone zone, double animationSeconds) {
         float grown = PAYLOAD_GROUNDS.contains(zone.kind()) ? Math.clamp((zone.ageTicks() - GROWS_AFTER_TICKS) / GROWS_FOR_TICKS, 0f, 1f) : 1f;

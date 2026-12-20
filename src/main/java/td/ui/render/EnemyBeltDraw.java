@@ -21,9 +21,14 @@ public record EnemyBeltDraw(float x, float y, float alpha, List<BeltSign> signs,
         signs = List.copyOf(signs);
     }
 
-    /** How wide the belt is as symbols, in symbol heights. */
-    public float width() {
-        return (this.signs.size() - this.piled) * SIGN_STEP + (this.piled > 0 ? PILE_WIDTH : 0f);
+    /** How far the belt reaches left of its middle as symbols, in symbol heights. */
+    public float leftReach() {
+        return (this.signs.size() - this.piled) * SIGN_STEP / 2f;
+    }
+
+    /** How far it reaches right of its middle, its pile included, in symbol heights. */
+    public float rightReach() {
+        return this.leftReach() + (this.piled > 0 ? PILE_WIDTH : 0f);
     }
 
     public EnemyBeltDraw withClears(float height) {

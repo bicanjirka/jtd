@@ -21,7 +21,6 @@ import java.awt.geom.PathIterator;
 final class EnemyHiddenArt {
 
     private static final Color LINE = new Color(0xe6ebf2);
-    private static final Color UNDER = new Color(0x14161a);
     private static final float UNDER_ALPHA = 0.5f;
     /** The line's width in board pixels, and the darker one's under it, which parts it from a boss's pale parts. */
     private static final float WIDTH = 0.9f;
@@ -57,7 +56,7 @@ final class EnemyHiddenArt {
         Path2D edge = outerEdge(look.outline());
         if (look.under()) {
             g.setStroke(new BasicStroke(UNDER_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g.setColor(UNDER);
+            g.setColor(EnemyBarArt.EDGE);
         } else {
             double round = lengthOf(edge);
             float dash = (float) (round / Math.max(1, Math.round(round / DASH)) / 2);

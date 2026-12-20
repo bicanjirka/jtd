@@ -83,8 +83,8 @@ final class EnemySignFrameBuilder {
                 belt.piled(), uncapped, Float.MAX_VALUE);
     }
 
-    /** An enemy's belt and the row its body is painted at. */
-    record Placed(EnemyBeltDraw belt, float row) {
+    /** An enemy's belt, the row its body is painted at and how high on screen that body begins, its badge included. */
+    record Placed(EnemyBeltDraw belt, float row, float top) {
     }
 
     /** Adds {@code belts} to {@code into}, each at its enemy's row and knowing the room it has. */
@@ -95,23 +95,33 @@ final class EnemySignFrameBuilder {
     }
 
     /**
-     * The {@code index}th of {@code belts}, saying how tall its symbols may be before they run into a neighbour's. The zoom
-     * decides how tall they are, so whether they fit is the painter's to say.
+     * The {@code index}th of {@code belts}, saying how tall its symbols may be before they run into a neighbour's or onto the head
+     * of the one before it. The zoom decides how tall they are, so whether they fit is the painter's to say.
      */
     static EnemyBeltDraw cleared(List<Placed> belts, int index) {
         EnemyBeltDraw belt = belts.get(index).belt();
         float clears = Float.MAX_VALUE;
         for (int i = 0; i < belts.size(); i++) {
             if (i != index) {
-                clears = Math.min(clears, clearOf(belt, belts.get(i).belt()));
+                clears = Math.min(clears, clearOf(belt, belts.get(i), clears));
             }
         }
         return belt.withClears(clears);
     }
 
-    /** The symbol height at which two belts touch: side by side or one over the other, whichever leaves more room. */
-    private static float clearOf(EnemyBeltDraw belt, EnemyBeltDraw other) {
-        return Math.max(Math.abs(belt.x() - other.x()) / ((belt.width() + other.width()) / 2f), Math.abs(belt.y() - other.y()));
+    /**
+     * The symbol height at which {@code belt} touches {@code other}: side by side or one over the other, whichever leaves
+     * more room; {@code most} as soon as it is sure to be more than that.
+     */
+    private static float clearOf(EnemyBeltDraw belt, Placed other, float most) {
+        float lower = other.belt().y() - belt.y();
+        float upright = lower > 0f ? Math.max(0f, 2f * (other.top() - belt.y())) : -lower;
+        if (upright >= most) {
+            return most;
+        }
+        float aside = other.belt().x() - belt.x();
+        float reach = aside > 0f ? belt.rightReach() + other.belt().leftReach() : belt.leftReach() + other.belt().rightReach();
+        return Math.max(Math.abs(aside) / reach, upright);
     }
 
     /** How far the belt's row lies below the feet of a body of {@code scale} on a board of {@code cell}. */

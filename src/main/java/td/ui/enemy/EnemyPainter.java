@@ -55,7 +55,7 @@ public final class EnemyPainter {
         switch (enemy) {
             case EnemyBodyDraw body -> EnemySprites.paint(g2, body, light);
             case EnemyFadeDraw fade -> paintEnemyFade(g2, fade, light);
-            case EnemyEmissionDraw emission -> EnemyRisingArt.paintEmission(g2, emission, light);
+            case EnemyEmissionDraw emission -> EnemyRisingArt.paintEmission(g2, emission);
         }
     }
 
@@ -70,7 +70,7 @@ public final class EnemyPainter {
             case AffixPipsDraw pips -> this.marks.paintAffixPips(g2, pips);
             case EnemyEggDraw egg -> EnemyStateArt.paintEgg(g2, egg);
             case EnemyBurstDraw burst -> EnemyStateArt.paintBurst(g2, burst);
-            case EnemyEmissionDraw emission -> EnemyRisingArt.paintEmission(g2, emission, light);
+            case EnemyEmissionDraw emission -> EnemyRisingArt.paintEmission(g2, emission);
             case EnemyTintDraw tint -> EnemyStateArt.paintTint(g2, tint);
             case SilenceMarkDraw silence -> EnemySignArt.paintSilenceMark(g2, silence);
             case RuneSignDraw rune -> EnemySignArt.paintRuneSign(g2, rune);

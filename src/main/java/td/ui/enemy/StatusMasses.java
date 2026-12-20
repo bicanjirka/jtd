@@ -20,13 +20,13 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * The small painted masses a status shows on or round an enemy (a flame, a bubble, a drop, a bead, a ball and chain), in
+ * The small painted masses a status shows on or round an enemy (a ball and chain, a tendril), in
  * the beings' own hand, each kept as a picture per look, size step and light and placed whole. How strong one shows is
  * the composite's, never part of the picture.
  */
 final class StatusMasses {
 
-    /** Sizes are kept in steps of this many to a doubling, so a small bead keeps its size as well as a large pool. */
+    /** Sizes are kept in steps of this many to a doubling, so a small one keeps its size as well as a large one. */
     private static final double SIZE_STEPS_PER_DOUBLING = 8;
     /** The size the reach of a set of masses is measured at; any will do, large enough that its outlines are smooth. */
     private static final double MEASURED_AT = 100;
@@ -87,11 +87,6 @@ final class StatusMasses {
             return new BeingPoint(x, y, z);
         }
 
-        Sketch ball(double x, double y, double z, double r, Color color) {
-            this.parts.add(BeingPart.Ball.of(at(x, y, z), r, color, BeingPart.Material.SOFT));
-            return this;
-        }
-
         Sketch stone(double x, double y, double z, double r, Color color) {
             this.parts.add(BeingPart.Ball.of(at(x, y, z), r, color, BeingPart.Material.STONE));
             return this;
@@ -103,25 +98,14 @@ final class StatusMasses {
             return this;
         }
 
-        /** A see-through ball: a pale tone, a lit edge and a glint. */
-        Sketch sheer(double x, double y, double z, double r, Color color, double alpha) {
-            this.parts.add(BeingPart.Ball.of(at(x, y, z), r, color, BeingPart.Material.SHEER).withAlpha(alpha));
-            return this;
-        }
-
         Sketch limb(double x0, double y0, double z0, double r0, double x1, double y1, double z1, double r1, Color color) {
             this.parts.add(BeingPart.Limb.soft(at(x0, y0, z0), r0, at(x1, y1, z1), r1, color));
             return this;
         }
 
-        /** A bar of light that tapers: a tongue of flame, a glowing band. */
+        /** A bar of light that tapers. */
         Sketch flow(double x0, double y0, double z0, double r0, double x1, double y1, double z1, double r1, Color color) {
             this.parts.add(BeingPart.Limb.soft(at(x0, y0, z0), r0, at(x1, y1, z1), r1, color).as(BeingPart.Material.LAMP));
-            return this;
-        }
-
-        Sketch halo(double x, double y, double z, double r, Color color, double alpha) {
-            this.parts.add(new BeingPart.Halo(at(x, y, z), r, color, Math.clamp(alpha, 0, 1)));
             return this;
         }
 

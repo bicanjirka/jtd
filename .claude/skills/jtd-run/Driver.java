@@ -1034,6 +1034,7 @@ public class Driver {
     // an ability-driven spawn without needing towers built or a real kill.
     /** {@code hurt <percent>}: hits every enemy, shields included, until no more than that share of its health is left. */
     private static void hurtEnemies(float share) throws Exception {
+        int held = 0;
         for (EnemyMob mob : getGameWorld().enemies().getEnemies()) {
             int unmoved = 0;
             // A boss's lock holds its health where a phase begins, until its next tick.
@@ -1042,8 +1043,9 @@ public class Driver {
                 mob.doDamage(Damage.physical(Math.max(20_000, Math.round(before * 0.02f))));
                 unmoved = mob.getHealth() < before ? 0 : unmoved + 1;
             }
+            held += mob.validTarget() && mob.getHealthFraction() > share ? 1 : 0;
         }
-        System.out.println("OK hurt");
+        System.out.println("OK hurt" + (held > 0 ? " (" + held + " held above it)" : ""));
     }
 
     private static void killEnemies() throws Exception {

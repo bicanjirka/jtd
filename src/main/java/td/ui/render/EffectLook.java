@@ -144,8 +144,8 @@ public enum EffectLook implements ColorRole {
     CURSE_DOOM,
     /** The small storm a Thunderstrike falls from. */
     STORM_CLOUD,
-    /** What stands on a zone: fallout's motes, healing ground's threads of light, haste ground's wind... */
-    FALLOUT_MOTE,
+    /** What marks a zone: fallout's hazard tape, healing ground's threads of light, haste ground's wind... */
+    FALLOUT_TAPE,
     HEALING_LIGHT,
     HASTE_WIND,
     /** ...a ward mine's rune stone and its rune... */

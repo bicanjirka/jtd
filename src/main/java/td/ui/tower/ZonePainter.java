@@ -10,6 +10,7 @@ import td.ui.paint.Stamps;
 import td.ui.render.EffectLook;
 import td.ui.render.FlatPiece;
 import td.ui.render.StandingMotif;
+import td.ui.render.ZoneLook;
 import td.ui.render.ZonePatchDraw;
 import td.ui.render.ZoneStandingDraw;
 import td.util.ThreadConfined;
@@ -55,9 +56,12 @@ public final class ZonePainter {
         this.keptPatches = keptPatches;
     }
 
-    /** One patch on the floor, from its kept picture of what lies on it. */
+    /** One patch on the floor, from its kept picture of what lies on it, and the tape that goes with a fallout. */
     public void paintPatch(Graphics2D g2, ZonePatchDraw patch, int scale) {
         this.keptPatches.paint(g2, patch, scale, ZoneDetails.of(patch.look()));
+        if (patch.look() == ZoneLook.FALLOUT) {
+            FalloutArt.tape(g2, patch, scale);
+        }
     }
 
     /** Keeps the picture of a patch another frame though it isn't painted: one laid in a picture of the board at {@code zoom}. */

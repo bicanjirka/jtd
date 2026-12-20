@@ -23,7 +23,8 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The Stormcaller's and the Hexer's shots and hits, the curses' tails, the bare Burst's hit, the mark of a dodge | Shipped 2026-12-20 |
 | The crowd: body size, bars, belts, badges, the outline on a hidden enemy | Shipped 2026-12-20 |
 | The board: the floor, its motif and haze, the path marks, a boss's light, dark things on dark ground | Shipped 2026-12-20 |
-| The four families below it | Not started, in their order |
+| The signs on enemies, and fallout ground | Shipped 2026-12-20 |
+| The three families below it | Not started, in their order |
 
 Status marks: ✅ settled by the requester, ❔ needs the requester's answer, ⭐ the proposed answer.
 
@@ -55,24 +56,14 @@ Shipped; what the requester settled, all on 2026-12-20:
 
 ### 3. Signs on enemies, and fallout
 
-**Today:** flames, bubbles, motes and daze beads are soft painted masses with halos. Fallout ground and an irradiated
-enemy both show rising yellow-green motes, so after a Nuke the two can't be told apart.
+Shipped; what the requester settled, all on 2026-12-20:
 
-- ✅ **Every status still shows,** each as one crisp mark in a fixed place, with no halo.
-
-  | Status | Proposed mark |
-  |---|---|
-  | Burning | one flame crown on top |
-  | Poison | one or two bubbles |
-  | Healing | one rising plus per heal |
-  | Irradiated | two motes |
-  | Dazed | three stars |
-  | Chilled | a blue tint and an ice rim |
-
-  - ❔ Strength, shown today by how many marks there are: ⭐ one mark in two or three sizes.
-  - ❔ Bleeding, Soulfire's burn, tarred, anchored, dragged: ⭐ today's sign, redrawn crisp.
-- ✅ **Fallout:** a still hazard mark in place of its motes, so rising motes mean only an irradiated enemy.
-  - ❔ Which mark: ⭐ not the trefoil, which was removed on purpose.
+- ✅ **Every status shows as one crisp mark in a fixed place,** with no halo: a flame crown, bubbles, a plus, two
+  splinters, three stars, drops; a chill is a blue tint and a rim of ice. Two fires burn side by side.
+- ✅ **Strength is the mark's size,** one of three, never a number of marks.
+- ✅ **Tarred, anchored and dragged** keep their signs, the last two drawn closer to the body.
+- ✅ **Fallout is ringed with hazard tape** along its edge, its middle free, so a rising mote means an irradiated enemy.
+  Turned down: a warning triangle, puddles, glowing cracks.
 
 ### 4. The Burst's lightning and clouds
 

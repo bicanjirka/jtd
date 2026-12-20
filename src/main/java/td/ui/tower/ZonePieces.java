@@ -257,8 +257,7 @@ final class ZonePieces {
         rows.put(ZoneLook.BURNING, Row.scattered(new Flat(FlatPiece.FLAME, 0.5f, 0.13f), 0.68f, MOST));
         rows.put(ZoneLook.TAR, Row.scattered(new Flat(FlatPiece.BUBBLE, 0.14f, 0.35f), 0.6f, 2));
         rows.put(ZoneLook.FROST, Row.scattered(new Flat(FlatPiece.CRYSTAL, 0.5f, 0.2f), 0.68f, 5));
-        rows.put(ZoneLook.FALLOUT, Row.scattered(
-                Stamp.of(StandingMotif.BEAD, EffectLook.FALLOUT_MOTE, 0.04f, new Moving(Motion.RISE, 0.25f, 0.7f)), 0.8f, MOST));
+        rows.put(ZoneLook.FALLOUT, Row.none());
         rows.put(ZoneLook.FLARE, new Row(
                 List.of(new Scattered(
                         Stamp.of(StandingMotif.BEAD, EffectLook.FLARE, 0.03f, new Moving(Motion.TWINKLE, 0.5f, 0.3f)), 0.7f, 3)),

@@ -213,7 +213,7 @@ public final class EffectLooks {
         colors.put(EffectLook.EXECUTION_EDGE, new Color(0xfff0e8));
         colors.put(EffectLook.CURSE_DOOM, MarkerLooks.color(MarkerLook.DOOM));
         colors.put(EffectLook.STORM_CLOUD, new Color(0x3a4058));
-        colors.put(EffectLook.FALLOUT_MOTE, new Color(0xc8e860));
+        colors.put(EffectLook.FALLOUT_TAPE, new Color(0x9fae42));
         colors.put(EffectLook.HEALING_LIGHT, Tones.toward(ZoneLooks.color(ZoneLook.HEALING), Color.WHITE, 0.45f));
         colors.put(EffectLook.HASTE_WIND, Tones.toward(ZoneLooks.color(ZoneLook.HASTE), Color.WHITE, 0.4f));
         colors.put(EffectLook.RUNE_STONE, new Color(0x6a6a78));

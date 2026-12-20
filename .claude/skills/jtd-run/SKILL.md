@@ -79,7 +79,7 @@ into another window; `place` presses its shop key the same way, and `click` and 
 | `spawn <id> [rank]` | Spawns a catalog id (a wave token, such as `knight` for the Knight) at the path start. |
 | `script <wave script>` | Spawns a wave script on the first path as the dev spawn box does, Grunt by default, so brackets, affixes and shapes show (`script soldier armored (2 shielded knight)`). A bad script prints `ERROR` and the problem. |
 | `effect <kind> [ticks]` | Puts an effect (`chill`, `burn`, `poison`, `freeze`, `shield`, `invisible`, `heal`, `vulnerable`, `revealed`, `sundered`, `exposed`, `priority`, `dazed`, `doom`, `blight`, `backlash`, `sprinting`) on every alive enemy. |
-| `hurt <percent>` | Hits every enemy, its shields included, until no more than that share of its health is left: a boss's phases. `PreviewBoard` has it too. |
+| `hurt <percent>` | Hits every enemy, its shields included, until no more than that share of its health is left: a boss's phases. A boss stops where each phase begins until its next tick, so `tick` and `hurt` again. `PreviewBoard` has it too. |
 | `kill` | Deals lethal damage to every enemy through the real hit path, so on-death abilities fire. |
 | `setcredits <n>`, `setlives <n>` | Economy cheats. |
 | `waitfor ticks <n> [ms]` | Waits until the game clock advances `n` ticks (20 per second; pausing stops it). |

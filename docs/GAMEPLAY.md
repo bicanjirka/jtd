@@ -302,9 +302,11 @@ shielded one is inside a bubble (the Citadel inside a wall, the Untouchable behi
 the hex: a Doom by what it will deal against the enemy's full health, a Blight by its slow; a Backlash flares as it
 strikes. A demon's head dives onto an enemy as its Doom comes due and bites as it deals. Every other effect has its own place:
 
-- **Rising off it**: what hurts or heals over time — flames for a burn, bubbles for poison, drops for bleeding, plus
-  signs for healing — each as strong as it is.
-- **Gripping it**: what holds it back — frost for a Chill, a pool of tar, chains for an anchor, tendrils for the
+- **A mark of its own, in its own place**: what hurts, heals or stuns — a crown of flame on top for a burn (blue for
+  Soulfire), bubbles at its upper left for poison, a plus sign at its upper right for healing, splinters of light at its sides for
+  Irradiated, pale stars round its brow for a daze, drops behind it for bleeding. A burn, poison,
+  healing and Irradiated show larger the stronger they are.
+- **Gripping it**: what holds it back — a blue tint and a rim of ice for a Chill, a pool of tar, chains for an anchor, tendrils for the
   Obelisk's drag.
 - **A belt at its feet**: weaknesses and marks (Toll, Expose, Vulnerable, Priority, Sunder, Crack and the like) as
   symbols in a fixed order, three in a row and the rest piled. A stacking mark fills from below as it stacks and is
@@ -446,7 +448,7 @@ A tower can leave a patch of ground that keeps working after the shot that made 
 twice a second on every enemy inside (hidden ones too), credited to the tower that made it, and the
 pulse never crits. Two zones of one kind never stack: an enemy standing in both takes one pulse.
 A zone works on its whole disc until it ends, and its ground is drawn whole until then; what stands on
-it dies down over its last quarter.
+it dies down over its last quarter, as the hazard tape round a fallout does.
 Zones combine only through what they leave on the enemy: only the strongest slow counts, and a burn keeps
 burning through a freeze. Selling a tower fades out every zone it left, as a wave's clear does.
 

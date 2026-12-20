@@ -454,8 +454,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         float eggHeight = EnemyStateFrameBuilder.eggHeight(hull);
         float iceScale = EnemyStateFrameBuilder.iceScale(hull);
         int iceVariant = EnemyStateFrameBuilder.iceVariant(mob);
-        float above = EnemyStateFrameBuilder.above(active, EnemyBadgeFrameBuilder.badgeLift(scale * extent.above(), scale),
-                iceVariant, iceScale, eggHeight);
+        float above = EnemyStateFrameBuilder.above(active, EnemyStateFrameBuilder.aboveFire(mob, active,
+                EnemyBadgeFrameBuilder.badgeLift(scale * extent.above(), scale), hull), iceVariant, iceScale, eggHeight);
         float beneath = EnemyStateFrameBuilder.beneath(active, scale * extent.beneath(), iceVariant, iceScale, eggHeight);
         float ringRadius = EnemyStateFrameBuilder.ringRadius(active, scale * SELECTION_RING_SCALE_FRACTION, iceVariant,
                 iceScale, eggWidth, eggHeight);
@@ -517,7 +517,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         EnemyBeltDraw belt = this.readouts.shows(inspected) ? EnemySignFrameBuilder.belt(mob, active, this.focus,
                 inspected, x, y, visibility, this.gameTime) : null;
         if (belt != null) {
-            this.belts.add(new EnemySignFrameBuilder.Placed(belt, this.row));
+            this.belts.add(new EnemySignFrameBuilder.Placed(belt, this.row, y - above));
         }
         float below = belt != null ? Math.max(beneath, EnemySignFrameBuilder.beltBottom(mob)) : beneath;
         this.addIfAny(this.markDraws, EnemyBarsFrameBuilder.bars(mob, x, y + below + BAR_GAP, scale, visibility,
