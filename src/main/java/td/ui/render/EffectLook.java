@@ -122,10 +122,17 @@ public enum EffectLook implements ColorRole {
     CRYO_ICE,
     CRYO_BRIGHT,
     CRYO_SHADE,
-    /** The hairline ring of a stone's reach. */
-    STONE_RING,
-    /** The Stormcaller's blast. */
+    /** The Stormcaller's lightning and its white heart, and the ground it strikes: to the edge, and the core. */
     STORM_BLAST,
+    STORM_LIT,
+    STORM_FIELD,
+    STORM_CORE,
+    /** The Hexer's smoke and the light on it, the shade of its orb, and the ground it lies on: to the edge, and the core. */
+    HEX_SMOKE,
+    HEX_LIT,
+    HEX_SHADE,
+    HEX_FIELD,
+    HEX_CORE,
     /** A shocked body gone dark, its lit rim and its bones. */
     SHOCK_DARK,
     SHOCK_RIM,
@@ -133,10 +140,8 @@ public enum EffectLook implements ColorRole {
     /** An execution's blade: its glow and its edge. */
     EXECUTION_GLOW,
     EXECUTION_EDGE,
-    /** A curse in flight and the beads of its tail, in its hex's colour. */
+    /** The curses a tower holds ready, on its gauge. */
     CURSE_DOOM,
-    CURSE_BLIGHT,
-    CURSE_BACKLASH,
     /** The small storm a Thunderstrike falls from. */
     STORM_CLOUD,
     /** What stands on a zone: fallout's motes, healing ground's threads of light, haste ground's wind... */
@@ -183,8 +188,9 @@ public enum EffectLook implements ColorRole {
     HARD_STONE,
     /** Where the Sundial's shadow strikes an enemy. */
     SHADOW_STRIKE,
-    /** A dodged shot whipping past, and the dust it raises where it lands. */
-    MISS_DUST,
+    /** A dodged shot slipping past its enemy, and its dark edge. */
+    MISS,
+    MISS_EDGE,
     /** The coin on a tower or a node that still sells back in full. */
     REFUND_COIN,
     /** The beam of a Spotlight that holds the one about to leak, and of one that holds the leader. */

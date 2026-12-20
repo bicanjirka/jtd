@@ -5,9 +5,9 @@ import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.CurseDraw;
 import td.ui.render.EffectLook;
+import td.ui.render.FlightTrail;
 import td.ui.render.HexGlyph;
 import td.ui.render.SpellOrbDraw;
-import td.ui.render.SpellOrbLook;
 import td.ui.render.StandingMotif;
 import td.ui.render.StormCloudDraw;
 import td.ui.render.ThunderboltDraw;
@@ -46,16 +46,13 @@ final class SpellShotArt {
     private static final Color KERNEL = new Color(0x140a1e);
     private static final Color DEMON = new Color(0x1a0d29);
 
-    /** How often a crackle takes new joints, a second. */
-    private static final double CRACKLE_HZ = 6;
-    /** An orb's lamp and its halo, in its radius; how fast the arcane orb's motes circle it, a second. */
-    private static final float ORB_LAMP = 0.5f;
-    private static final double ORB_HALO = 2.2;
-    private static final double ORB_HALO_ALPHA = 0.55;
-    /** An orb's shadow is kept in radii this many to a pixel. */
-    private static final double SHADOW_STEPS = 4;
-    private static final double MOTE_TURN = 2.5;
-    private static final float MOTE = 0.13f;
+    /** An orb's light in its radius, and how fast a ball of lightning bristles, a tail's length. */
+    private static final double ORB_HALO = 2.6;
+    private static final double ORB_HALO_ALPHA = 0.5;
+    private static final double CRACKLE = 9;
+    /** How broad the smoke leaves an orb, in its radius: broader than the orb, so the orb burns in it and has no tail stuck on. */
+    private static final double ORB_SMOKE = 1.35;
+    private static final double ORB_SHADOW = 0.8;
 
     /** From what zoom a curse wears its rune ring; below it the kernel and glyph grow into the ring's room. */
     private static final double RING_FROM_ZOOM = 2;
@@ -69,6 +66,8 @@ final class SpellShotArt {
     private static final double RING_TURN = 2.4;
     /** The ring has six runes, so it looks the same every sixth of a turn; that sixth is kept in this many steps. */
     private static final int TURN_STEPS = 12;
+    /** How large a head a curse's tail is cut for, in its radius. */
+    private static final double CURSE_TAIL = 0.8;
     private static final double CURSE_HALO = 2.1;
     private static final double CURSE_HALO_ALPHA = 0.55;
     /** Radii are kept in quarters of a pixel. */
@@ -84,14 +83,15 @@ final class SpellShotArt {
     }
 
     /**
-     * A curse in flight: a few beads of its hex's colour behind it, its halo, then a dark kernel with the hex's glyph,
+     * A curse in flight: a ribbon of smoke in its hex's colour behind it, its halo, then a dark kernel with the hex's glyph,
      * ringed by six rune strokes that turn as it flies. The Doom carries the head that will bite. Below
      * {@link #RING_FROM_ZOOM} the ring is dropped and the kernel and glyph take its room, so the glyph keeps its pixels.
      */
-    static void curse(Graphics2D g2, CurseDraw curse, int scale, SceneLight light) {
+    static void curse(Graphics2D g2, CurseDraw curse, int scale) {
         Color color = SpellArt.hexColor(curse.glyph());
         double r = curse.radius();
-        SpellTrailArt.paint(g2, curse.trail(), r, scale, light);
+        BlastPen.round(g2, curse.x(), curse.y(), scale, pen -> SpellTails.smoke(pen, curse.trail(), scale,
+                r / scale * CURSE_TAIL, 0.9, ParticleArt.mix(KERNEL, color, 0.6), color));
         TowerLifeArt.glow(g2, curse.x(), curse.y(), r * CURSE_HALO, color, CURSE_HALO_ALPHA);
         boolean ringed = g2.getTransform().getScaleX() >= RING_FROM_ZOOM;
         double sixth = Math.PI / 3;
@@ -150,48 +150,34 @@ final class SpellShotArt {
 
     // ---- orbs ------------------------------------------------------------------------------------------------------
 
-    /** A spell in flight: its shadow, a few beads behind it, then a lamp-toned ball in its halo. */
-    static void orb(Graphics2D g2, SpellOrbDraw orb, int scale, SceneLight light) {
-        double r = orb.radius();
-        double x = orb.x();
-        double y = orb.y() - orb.lift();
-        int shadow = Math.max(1, (int) Math.round(r * 0.9 * SHADOW_STEPS));
-        Stamps.paint(g2, new OrbShadow(shadow), orb.x(), orb.y(), (double) shadow / SHADOW_STEPS,
-                g -> ParticleArt.flat(g, 0, 0, (double) shadow / SHADOW_STEPS, SpellArt.SHOCK_BLACK, 0.28));
-        SpellTrailArt.paint(g2, orb.trail(), r, scale, light);
-        boolean lightning = orb.look() == SpellOrbLook.BALL_LIGHTNING;
-        EffectLook tone = lightning ? EffectLook.ARC : EffectLook.CAST;
-        TowerLifeArt.glow(g2, x, y, r * ORB_HALO, lightning ? SpellArt.STORM_GLOW : SpellArt.ARCANE_GLOW,
-                ORB_HALO_ALPHA);
-        BeingStamps.paint(g2, StandingMotif.BEAD, tone, 0, (float) x, (float) y, (float) r * ORB_LAMP / scale, scale,
-                light, 1f);
-        if (lightning) {
-            crackle(g2, x, y, r, orb.seconds());
-        } else {
-            for (int k = 0; k < 2; k++) {
-                double a = orb.seconds() * MOTE_TURN + k * Math.PI;
-                BeingStamps.paint(g2, StandingMotif.BEAD, tone, 0, (float) (x + Math.cos(a) * r * 1.4),
-                        (float) (y + Math.sin(a) * r * 0.65), (float) r * MOTE / scale, scale, light, 1f);
+    /** A spell in flight: its shadow, the light it gives off, its tail, then its head. */
+    static void orb(Graphics2D g2, SpellOrbDraw orb, int scale) {
+        LobShadow.paint(g2, orb.x(), orb.y(), orb.radius() * ORB_SHADOW, 1);
+        BlastPen.round(g2, orb.x(), orb.y() - orb.lift(), scale, pen -> {
+            double r = orb.radius() / scale;
+            switch (orb.look()) {
+                case BALL_LIGHTNING -> ballLightning(pen, orb.trail(), scale, r);
+                case ARCANE_ORB -> arcaneOrb(pen, orb.trail(), scale, r);
             }
-        }
+        });
     }
 
-    /** What names an orb's kept shadow: its radius in steps of a pixel. */
-    private record OrbShadow(int radiusSteps) {
+    /** A white ball bristling with short points that grow and sink as it flies. */
+    private static void ballLightning(BlastPen pen, FlightTrail trail, double unit, double r) {
+        pen.glow(0, 0, r * ORB_HALO, EffectLook.STORM_BLAST, ORB_HALO_ALPHA);
+        SpellTails.bolt(pen, trail, unit, r);
+        pen.fill(StormBlastArt.spiked(r * 1.2, trail.laid() * CRACKLE, trail.seed()), EffectLook.STORM_BLAST, 1);
+        pen.disc(r * 0.74, EffectLook.STORM_LIT, 1);
     }
 
-    /** Two short white forks off a ball of lightning, new ones a few times a second. */
-    private static void crackle(Graphics2D g2, double x, double y, double r, double seconds) {
-        int frame = (int) Math.floor(seconds * CRACKLE_HZ);
-        Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke((float) Math.max(0.8, r * 0.14), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        for (int k = 0; k < 2; k++) {
-            double a = ParticleArt.hash(frame, k) * Math.PI * 2;
-            g2.setColor(TowerLifeArt.faded(Color.WHITE, 0.8));
-            g2.draw(SpellArt.zigzag(x + Math.cos(a) * r * 0.35, y + Math.sin(a) * r * 0.35, x + Math.cos(a) * r * 1.3,
-                    y + Math.sin(a) * r * 1.3, 2, r * 0.25, frame * 31 + k));
-        }
-        g2.setStroke(stroke);
+    /** A dark ball lit from the upper left, the souls it holds winding out behind it. */
+    private static void arcaneOrb(BlastPen pen, FlightTrail trail, double unit, double r) {
+        pen.glow(0, 0, r * ORB_HALO, EffectLook.HEX_SMOKE, ORB_HALO_ALPHA);
+        SpellTails.smoke(pen, trail, unit, r, ORB_SMOKE, BlastPen.color(EffectLook.HEX_SMOKE), BlastPen.color(EffectLook.HEX_LIT));
+        pen.disc(r * ORB_SMOKE, EffectLook.HEX_SMOKE, 1);
+        pen.disc(r * 1.05, EffectLook.HEX_SHADE, 1);
+        pen.fill(BlastPen.circle(-r * 0.13, -r * 0.16, r * 0.82), EffectLook.HEX_SMOKE, 1);
+        pen.fill(BlastPen.circle(-r * 0.3, -r * 0.36, r * 0.42), EffectLook.HEX_LIT, 1);
     }
 
     // ---- the Thunderstrike -----------------------------------------------------------------------------------------

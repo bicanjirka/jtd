@@ -6,6 +6,7 @@ import td.ui.render.DoomHeadDraw;
 import td.ui.render.HexAuraDraw;
 import td.ui.render.ShockDraw;
 import td.ui.render.SpellBlastDraw;
+import td.ui.render.SpellBlastGroundDraw;
 import td.ui.render.SpellDraw;
 import td.ui.render.SpellOrbDraw;
 import td.ui.render.StormCloudDraw;
@@ -18,12 +19,13 @@ public final class SpellPainter {
 
     void paint(Graphics2D g2, SpellDraw spell, int scale, SceneLight light) {
         switch (spell) {
-            case SpellOrbDraw orb -> SpellShotArt.orb(g2, orb, scale, light);
-            case CurseDraw curse -> SpellShotArt.curse(g2, curse, scale, light);
+            case SpellOrbDraw orb -> SpellShotArt.orb(g2, orb, scale);
+            case CurseDraw curse -> SpellShotArt.curse(g2, curse, scale);
             case ShockDraw shock -> SpellBlastArt.shock(g2, shock, scale);
             case ThunderboltDraw bolt -> SpellShotArt.thunderbolt(g2, bolt, scale, light);
             case StormCloudDraw cloud -> SpellShotArt.stormCloud(g2, cloud, scale, light);
-            case SpellBlastDraw blast -> SpellBlastArt.blast(g2, blast, light);
+            case SpellBlastDraw blast -> SpellBlastArt.standing(g2, blast);
+            case SpellBlastGroundDraw ground -> SpellBlastArt.ground(g2, ground.blast());
             case HexAuraDraw aura -> HexArt.aura(g2, aura);
             case DoomHeadDraw head -> HexArt.doomHead(g2, head);
         }

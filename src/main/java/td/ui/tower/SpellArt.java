@@ -24,8 +24,6 @@ final class SpellArt {
 
     static final Color STORM_GLOW = new Color(0x5a96ff);
     static final Color STORM_BODY = new Color(0xaad7ff);
-    static final Color ARCANE_GLOW = new Color(0xa85aff);
-    static final Color SHOCK_BLACK = new Color(0x0c0c14);
 
     /** The share of a moment its first flash lasts. */
     static final double FLASH_SHARE = 0.25;

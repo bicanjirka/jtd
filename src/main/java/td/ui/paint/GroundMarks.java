@@ -7,13 +7,11 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
-import java.awt.RadialGradientPaint;
 import java.awt.geom.Ellipse2D;
 
 /**
- * What lies flat on the ground, the board's plane, never tilted: a ring (a hairline over a faint halo of its colour)
- * and a scorch (darkest in its middle, soft at its edge). Each is a kept picture per colour, radius step and zoom; how strong it shows is the
- * composite's, never part of the picture, so a mark that fades walks no new pictures.
+ * What lies flat on the ground, the board's plane, never tilted: a ring, a hairline over a faint halo of its
+ * colour. Each is a kept picture per colour, radius step and zoom; how strong it shows is the composite's, never part of the picture, so a mark that fades walks no new pictures.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class GroundMarks {
@@ -31,13 +29,10 @@ public final class GroundMarks {
     /** Room round a mark's radius for its halo at any zoom, in cells. */
     private static final float HALO_PAD = 0.1f;
     private static final float HAIRLINE_ALPHA = 0.85f;
-    private static final float[] SCORCH_STOPS = {0f, 0.55f, 1f};
-    private static final float[] SCORCH_ALPHAS = {1f, 0.7f, 0f};
 
     private enum Kind {
         RING,
-        REACH,
-        SCORCH
+        REACH
     }
 
     private record Look(Kind kind, int rgb, int radiusSteps, int scale) {
@@ -77,11 +72,6 @@ public final class GroundMarks {
                 });
     }
 
-    /** A scorch of {@code color} {@code radiusCells} round {@code x, y}: darkest in its middle, soft at its edge. */
-    public static void scorch(Graphics2D g2, float x, float y, float radiusCells, int scale, Color color, float alpha) {
-        place(g2, Kind.SCORCH, x, y, radiusCells, scale, color, alpha);
-    }
-
     private static void place(Graphics2D g2, Kind kind, float x, float y, float radiusCells, int scale, Color color,
             float alpha) {
         int perCell = kind == Kind.REACH ? REACH_STEPS_PER_CELL : STEPS_PER_CELL;
@@ -102,10 +92,6 @@ public final class GroundMarks {
     private static void draw(Graphics2D g, Kind kind, float radius, int scale, Color color) {
         switch (kind) {
             case RING, REACH -> hairline(g, radius, scale, color, 1f);
-            case SCORCH -> {
-                g.setPaint(new RadialGradientPaint(0f, 0f, radius, SCORCH_STOPS, tones(color, SCORCH_ALPHAS)));
-                g.fill(disc(radius));
-            }
         }
     }
 
@@ -117,14 +103,6 @@ public final class GroundMarks {
         g.setStroke(new BasicStroke((float) Math.max(HAIRLINE_LEAST / device, scale * HAIRLINE_WIDTH)));
         g.setColor(ColorAlpha.withAlpha(color, Math.round(255 * alpha * HAIRLINE_ALPHA)));
         g.draw(disc(radius));
-    }
-
-    private static Color[] tones(Color color, float[] alphas) {
-        Color[] tones = new Color[alphas.length];
-        for (int i = 0; i < alphas.length; i++) {
-            tones[i] = ColorAlpha.withAlpha(color, Math.round(255 * alphas[i]));
-        }
-        return tones;
     }
 
     private static Ellipse2D.Float disc(float radius) {

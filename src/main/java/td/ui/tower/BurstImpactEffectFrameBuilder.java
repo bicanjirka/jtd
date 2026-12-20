@@ -11,6 +11,7 @@ import td.ui.render.EffectLook;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.ShockDraw;
 import td.ui.render.SpellBlastDraw;
+import td.ui.render.SpellBlastGroundDraw;
 import td.ui.render.SpellBlastLook;
 import td.ui.render.StormCloudDraw;
 import td.ui.render.ThunderboltDraw;
@@ -20,10 +21,11 @@ import td.util.ThreadConfined;
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class BurstImpactEffectFrameBuilder {
 
-    /** How long a blast, a Thunderstrike's bolt and the shock of a spell's hit are drawn: a blast as a heavy shell's. */
-    private static final int BLAST_TICKS = MomentLength.SHORT.ticks();
+    /** How long a blast, a Thunderstrike's bolt and the shock of a spell's hit are drawn: a blast a step longer than a plain shell's. */
+    private static final int BLAST_TICKS = MomentLength.BEAT.ticks();
     private static final int THUNDERBOLT_TICKS = MomentLength.LONG.ticks();
     private static final int SHOCK_TICKS = MomentLength.BEAT.ticks();
+    private static final int BLAST_SEEDS = 997;
     /** How long a bolt's arcs stay drawn. */
     private static final float DETONATION_TICKS = MomentLength.SHORT.ticks();
     /** An arc is drawn as this many zigzag segments, swinging out this share of its length. */
@@ -49,10 +51,17 @@ final class BurstImpactEffectFrameBuilder {
         for (Blast blast : burst.recentBlasts()) {
             float progress = this.momentProgress(blast.tick(), BLAST_TICKS);
             if (progress < 1f) {
-                this.frame.add(new SpellBlastDraw(look, (float) blast.at().x(), (float) blast.at().y(), blast.core(),
-                        blast.edge(), progress, this.scale, blast.tick()));
+                SpellBlastDraw drawn = new SpellBlastDraw(look, (float) blast.at().x(), (float) blast.at().y(), blast.core(),
+                        blast.edge(), progress, this.scale, seedOf(blast));
+                this.frame.addAt(new SpellBlastGroundDraw(drawn), drawn.y());
+                this.frame.addAt(drawn, drawn.y());
             }
         }
+    }
+
+    /** Two blasts of one tick are no twins. */
+    private static int seedOf(Blast blast) {
+        return Math.floorMod(blast.tick() * 31 + (int) blast.at().x() * 7 + (int) blast.at().y() * 13, BLAST_SEEDS);
     }
 
     private static SpellBlastLook blastLookOf(BurstTower.Fork fork) {

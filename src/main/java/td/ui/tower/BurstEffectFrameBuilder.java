@@ -12,15 +12,16 @@ import td.tower.burst.Stone;
 import td.tower.burst.StormCloud;
 import td.tower.burst.Wisp;
 import td.ui.enemy.EnemyFrameBuilder;
+import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.CurseDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.EnemyBodyDraw;
+import td.ui.render.FlightTrail;
 import td.ui.render.HexGlyph;
 import td.ui.render.RingDraw;
 import td.ui.render.SpellOrbDraw;
 import td.ui.render.SpellOrbLook;
-import td.ui.render.SpellTrail;
 import td.ui.render.StoneDraw;
 import td.ui.render.StormCloudDraw;
 import td.ui.render.TracerDraw;
@@ -35,21 +36,24 @@ import java.util.function.DoubleFunction;
 /**
  * Builds what a Burst shows: its stones and a fork's spells in flight, its curses, sparks and souls, then what landed
  * through its impacts. A fork's spell is no lob: it leaves its tower's crown ({@link TowerAnchors}) on a near-flat line,
- * and a curse floats over the heads it passes; both trail a {@code SpellTrail} and are painted by {@link SpellArt}.
+ * and a curse floats over the heads it passes; both trail a {@code FlightTrail} and are painted by {@link SpellShotArt}.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class BurstEffectFrameBuilder {
 
     private static final float TRACER_WIDTH_CELLS = 0.028f;
     /** A fork's spell: its head's radius, and how high its flight bows, in cells. */
-    private static final float ORB_CELLS = 0.12f;
+    private static final float ORB_CELLS = 0.14f;
     private static final float ORB_BOW_CELLS = 0.18f;
     /** A curse: its head's radius, and how high it floats over the enemies it passes, in cells. */
     private static final float CURSE_CELLS = 0.135f;
     private static final float CURSE_HOVER_CELLS = 0.6f;
-    /** A spell's or a curse's tail: how long it is in cells, how many points it bends at, and its width at the head. */
-    private static final float SPELL_TRAIL_CELLS = 1.1f;
+    /** A spell's or a curse's tail: how long it is in cells, and how many points it bends at. */
+    private static final float SPELL_TRAIL_CELLS = 1.2f;
     private static final int SPELL_TRAIL_POINTS = 8;
+    /** How much of its tail a shot has lost as it lands, and from what share of its way on. */
+    private static final double TAIL_BURNS_OFF = 0.55;
+    private static final double TAIL_BURNS_OFF_FROM = 0.65;
     /** How much of its way a spark or soul in flight trails behind it. */
     private static final float STREAK_SHARE = 0.25f;
     /** The Burst's thrown stone is drawn at this share of a lobbed shot's size, its shadow with it. */
@@ -172,14 +176,12 @@ final class BurstEffectFrameBuilder {
         float launch = this.crownHeight(tower, burst, tier);
         Vec2 at = along(from, stone.to(), flown);
         double length = Math.hypot(stone.to().x() - from.x(), stone.to().y() - from.y());
-        List<SpellTrail.Point> points = this.tail(length, flown, share -> {
+        FlightTrail trail = this.tail(stone.flight(), length, flown, share -> {
             Vec2 point = along(from, stone.to(), share);
-            return new SpellTrail.Point((float) point.x(), (float) (point.y() - this.orbLift(launch, share)));
+            return new Vec2(point.x(), point.y() - this.orbLift(launch, share));
         });
-        EffectLook trail = look == SpellOrbLook.BALL_LIGHTNING ? EffectLook.ARC : EffectLook.CAST;
         this.frame.addAt(new SpellOrbDraw(look, (float) at.x(), (float) at.y(), this.orbLift(launch, flown),
-                ORB_CELLS * this.scale, new SpellTrail(trail, points),
-                (float) this.animationSeconds), (float) at.y());
+                ORB_CELLS * this.scale, trail), (float) at.y());
     }
 
     /** How high over its centre on the ground a tower's crowning ball is, in pixels. */
@@ -189,16 +191,19 @@ final class BurstEffectFrameBuilder {
     }
 
     /**
-     * The points of a tail behind a shot {@code flown} of a way {@code length} pixels long, from its head back, each
-     * where {@code at} puts that share of the way; never longer than the way flown.
+     * The tail behind a shot {@code flown} of a way {@code length} pixels long, each point where {@code at} puts that share
+     * of the way; never longer than the way flown.
      */
-    private List<SpellTrail.Point> tail(double length, double flown, DoubleFunction<SpellTrail.Point> at) {
-        double reach = length > 0 ? Math.min(flown, SPELL_TRAIL_CELLS * this.scale / length) : 0;
-        List<SpellTrail.Point> points = new ArrayList<>(SPELL_TRAIL_POINTS);
+    private FlightTrail tail(ShotFlight flight, double length, double flown, DoubleFunction<Vec2> at) {
+        double whole = length > 0 ? SPELL_TRAIL_CELLS * this.scale / length : 1;
+        double reach = Math.min(flown / whole, 1 - TAIL_BURNS_OFF * Easing.inOut(TAIL_BURNS_OFF_FROM, 1, flown));
+        List<FlightTrail.Point> points = new ArrayList<>(SPELL_TRAIL_POINTS);
         for (int i = 0; i < SPELL_TRAIL_POINTS; i++) {
-            points.add(at.apply(flown - reach * i / (SPELL_TRAIL_POINTS - 1)));
+            double back = reach * i / (SPELL_TRAIL_POINTS - 1);
+            Vec2 point = at.apply(flown - back * whole);
+            points.add(new FlightTrail.Point(point.x(), point.y(), back));
         }
-        return List.copyOf(points);
+        return new FlightTrail(List.copyOf(points), flown / whole, reach, flight.firedAt());
     }
 
     /**
@@ -217,22 +222,14 @@ final class BurstEffectFrameBuilder {
         float hover = CURSE_HOVER_CELLS * this.scale;
         boolean cast = Math.hypot(from.x() - tower.getX(), from.y() - tower.getY()) < 1;
         float launch = cast ? this.crownHeight(tower, burst, tier) : hover;
-        DoubleFunction<SpellTrail.Point> at = share -> {
+        DoubleFunction<Vec2> at = share -> {
             Vec2 point = along(from, to, share);
-            return new SpellTrail.Point((float) point.x(),
-                    (float) (point.y() - (launch * (1 - share) + hover * share)));
+            return new Vec2(point.x(), point.y() - (launch * (1 - share) + hover * share));
         };
-        SpellTrail.Point head = at.apply(flown);
-        List<SpellTrail.Point> points = this.tail(Math.hypot(to.x() - from.x(), to.y() - from.y()), flown, at);
-        EffectLook trail = switch (glyph) {
-            case DOOM -> EffectLook.CURSE_DOOM;
-            case BLIGHT -> EffectLook.CURSE_BLIGHT;
-            case BACKLASH -> EffectLook.CURSE_BACKLASH;
-            case EFFIGY -> EffectLook.CAST;
-        };
-        this.frame.addAt(new CurseDraw(glyph, head.x(), head.y(), CURSE_CELLS * this.scale,
-                new SpellTrail(trail, points), (float) this.animationSeconds),
-                head.y());
+        Vec2 head = at.apply(flown);
+        FlightTrail trail = this.tail(curse.flight(), Math.hypot(to.x() - from.x(), to.y() - from.y()), flown, at);
+        this.frame.addAt(new CurseDraw(glyph, (float) head.x(), (float) head.y(), CURSE_CELLS * this.scale,
+                trail, (float) this.animationSeconds), (float) head.y());
     }
 
     /** How far along its way something flying is now, between the last two ticks. */

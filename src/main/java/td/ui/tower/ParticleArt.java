@@ -3,10 +3,9 @@ package td.ui.tower;
 import td.ui.paint.Easing;
 
 import java.awt.Color;
-import java.awt.Graphics2D;
 import java.awt.geom.Ellipse2D;
 
-/** What the effects' live paint shares: a colour mixed or faded, a steady hash, a disc lying on the ground. */
+/** What the effects' live paint shares: a colour mixed or faded, a steady hash, a disc. */
 final class ParticleArt {
 
     private ParticleArt() {
@@ -29,13 +28,5 @@ final class ParticleArt {
 
     static Ellipse2D disc(double x, double y, double r) {
         return new Ellipse2D.Double(x - r, y - r, r * 2, r * 2);
-    }
-
-    /** A flat disc on the ground. */
-    static void flat(Graphics2D g2, double x, double y, double r, Color color, double alpha) {
-        if (r > 0 && alpha > 0) {
-            g2.setColor(faded(color, alpha));
-            g2.fill(disc(x, y, r));
-        }
     }
 }

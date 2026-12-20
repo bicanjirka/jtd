@@ -20,6 +20,7 @@ skill. Each family's row moves up as it ships.
 | The Mortar's shells and the Aerie's missiles in flight, with their trails | Shipped 2026-12-17 |
 | The Mortar's aftershock: the rift that glows where a shell landed, and its burst | Shipped 2026-12-20 |
 | The Scorcher's four fires, how their colours merge, the burn rim and a boon's rim | Shipped 2026-12-20 |
+| The Stormcaller's and the Hexer's shots and hits, the curses' tails, the bare Burst's hit, the mark of a dodge | Shipped 2026-12-20 |
 | The weak spots below | Not started; which, and in what order, is the owner's call |
 
 **Shells in flight, the requester's main objection (2026-12-17):** the puffs after a Mortar fires look so like the shell
@@ -40,13 +41,13 @@ below wherever they differ:
 
 **Weak spots seen on the way (2026-12-17):**
 
-1. **The puff beside an enemy that dodges** is the grey pebbles the shells used to trail. "Effects" below drops it, and
-   the external review asks for a crisp mark of its own instead, since it alone says "missed".
-2. **The Stormcaller's and the Hexer's hits** are faint thin circles, weak beside the Mortar's blasts. ⭐ Next.
-3. **The Stormcaller's and the Hexer's shots** are small glowing dots whose trails can hardly be seen.
-4. **An empty place in the Aerie's nest** looks like a lump of coal. "Towers" below already drops the eggs for a gauge
+1. **An empty place in the Aerie's nest** looks like a lump of coal. "Towers" below already drops the eggs for a gauge
    at its foot, which would end this too.
-5. **The Ruby tower's birds** look like stray sparks, not birds.
+2. **The Ruby tower's birds** look like stray sparks, not birds.
+3. **An Arc's jumps, a Shockwave's and a Storm Cloud's bolts** are thin zigzags of one width, weak beside the lightning of
+   the Stormcaller's hit (seen 2026-12-20).
+4. **The Thunderstrike's and the Storm Cloud's clouds** are still shaded puffs of the older set, and the Burst's thrown stone
+   is a chip of it (seen 2026-12-20).
 
 ## Where we are
 

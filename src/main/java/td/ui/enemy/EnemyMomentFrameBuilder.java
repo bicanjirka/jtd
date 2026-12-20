@@ -126,12 +126,14 @@ final class EnemyMomentFrameBuilder {
     }
 
     /** Beside the body, since the badge and whatever an effect draws fill the space above it. */
-    static MissMarkDraw missMark(DefinedEnemyMob mob, float rightOfBody, float y, int gameTime) {
+    static MissMarkDraw missMark(DefinedEnemyMob mob, float x, float y, float radius, int gameTime,
+            double interpolationAlpha) {
         OptionalInt dodged = mob.moments().ticksSince(Moment.DODGE, gameTime);
         if (!within(dodged, MISS_MARK_DURATION_TICKS)) {
             return null;
         }
-        return new MissMarkDraw(rightOfBody, y, mob.cellSize(), (float) dodged.getAsInt() / MISS_MARK_DURATION_TICKS);
+        return new MissMarkDraw(x, y, radius, mob.cellSize(),
+                (float) (dodged.getAsInt() + interpolationAlpha) / MISS_MARK_DURATION_TICKS);
     }
 
     /** How far its body turns away from a hit it dodged: out and back within the first half of the miss's moment. */

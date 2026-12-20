@@ -496,7 +496,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         for (int i = this.badgeDraws.size() - badged; i < this.badgeDraws.size(); i++) {
             this.place(this.badgeDraws.get(i));
         }
-        this.addIfAny(this.markDraws, EnemyMomentFrameBuilder.missMark(mob, x + scale, middle, this.gameTime));
+        this.addIfAny(this.markDraws, EnemyMomentFrameBuilder.missMark(mob, x, middle, scale, this.gameTime,
+                this.interpolationAlpha));
         boolean inspected = this.selected.isPresent() && this.selected.get() == mob;
         EnemyOverlayDraw belt = this.readouts.shows(inspected) ? EnemySignFrameBuilder.belt(mob, active, this.focus,
                 inspected, x, y, visibility, this.gameTime) : null;
