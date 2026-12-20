@@ -1,6 +1,7 @@
 # Feature Request: Tower visual polish
 
-> **Status: in progress, one tower at a time,** by the `jtd-visual-polish-of-tower` skill. The Mortar is done.
+> **Status: in progress, one tower at a time,** by the `jtd-visual-polish-of-tower` skill. The Mortar is done, and
+> every tower's inventory is taken and approved. Next is the Sniper's body.
 
 ## Summary
 
@@ -15,12 +16,12 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 | Tower | Inventory | Body | Cues | Shots | Grounds | Abilities | Wrap-up |
 |---|---|---|---|---|---|---|---|
 | Mortar | ✅ | ✅ | ✅ | ✅ | ✅ | none | ✅ |
-| Sniper | | | | | | | |
-| Burst, Stormcaller, Hexer | | | | | | | |
-| Scorcher | | | | | | | |
-| Aerie | | | | | | | |
-| Obelisk | | | | | | | |
-| Beacon | | | | | | | |
+| Sniper | ✅ | | | | | | |
+| Burst, Stormcaller, Hexer | ✅ | | | | | | |
+| Scorcher | ✅ | | | | | | |
+| Aerie | ✅ | | | | | | |
+| Obelisk | ✅ | | | | | | |
+| Beacon | ✅ | | | | | | |
 
 **Shipped before this request,** and built round, not redone:
 
@@ -46,7 +47,8 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
   the tier's free node.
 - Every node checked: whether it should show on the board, and whether alike nodes are treated alike.
 - The tower's remaining shots, hits, grounds, spells and creatures to the bar of the Mortar's blasts.
-- Calm towers: nothing glows or moves idle that no player acts on.
+- Calm towers: nothing glows that no player acts on, and in a fight nothing moves that means nothing. Between waves each
+  tower has one small movement of its own.
 
 Out of scope: any number of the game; the panels' layout and the upgrade tree; enemies.
 
@@ -62,6 +64,7 @@ Out of scope: any number of the game; the panels' layout and the upgrade tree; e
 - Paint at 2x is near its limit (`FEATURE-board-clarity.md`); a body is a kept picture, and its cost is measured.
 - The buy tile and the Info pane paint the tower's flat mark (`TowerMarks`), not its body, so they do not change with
   it. Whether the mark still fits the new body is looked at in each tower's wrap-up.
+- A tower that moves between waves cannot be one kept picture then: its cost is measured with the cues.
 - A body approved on a sheet may fail on a board: each is accepted in play, beside its own effects.
 
 ## Decisions made
@@ -109,15 +112,26 @@ By the requester on 2026-12-20.
   lane.
 - ✅ **Off the board the tower follows and is not redesigned.** A pictogram changes only with its node's board visual;
   whatever else is seen off the board goes to `TODO.md` for the requester.
+- ✅ **Alive between waves, calm in a fight** (A1 in the inventories). Between waves each tower has one small, slow movement from its
+  lore, without any glow: the Sniper scans, the onager creaks, birds circle the Aerie, the captive breathes, the Beacon looks
+  round. In a fight only what means something moves. Idle glows and their breathing go everywhere; a lamp still calls when a
+  tier waits. Replaces "nothing moves idle". Turned down: moving always without glow; still always; as today.
+- ✅ **A pip for every spell** (A2), as the Burst has: the Sniper's Snap Shot and Long Shot, the Scorcher's Unchained, the Aerie's
+  Eagles and Ice Shockwave. Each in its spell's colour with a small mark of its own.
+- ✅ **A Beacon's light shows on a tower's footing** (A3), a warm edge in place of the gold ring over barrel, glass or rune;
+  Sanctuary closes it all the way round.
+- ✅ **A2 and A3 are every tower's:** each is a commit of its own on main, made with the Sniper's cues.
+- ✅ **Every proposal of the six inventories,** as each one's "Decided" has it, the changes to shipped looks (B2, B7, C7) and the
+  lore lines included.
+- ✅ **The Scorcher's body is its fuel:** one gun on an oil drum, or on the captive that takes its place
+  (`tower-visual-polish/scorcher.md`). Turned down: a tank or a creature beside the gun; creatures without faces.
+- ✅ **The order after the Sniper:** the Scorcher with the Beacon, then the Burst with the Obelisk, and the Aerie as soon as a place
+  is free. The Burst and the Beacon share `TowerStrokePainter.paintBeam`, the Aerie and the Scorcher Shatter's slivers: neither
+  pair runs together. Turned down: the Burst and the Obelisk first.
 
 ## Open questions
 
-- ❔ The pairs after the Sniper, from what the inventories say the towers share.
-- ❔ **The Scorcher's captive beside it** (the requester's idea, 2026-12-20): an oil tank stands by the Scorcher, and the
-  captive creature takes its place once its fuel is bought. It fits the lore, treats the three captives alike, where
-  today the Daemon remakes the whole tower, the Dragon is a nozzle and the Yeti shows least, and gives Unchained a place
-  the creature leaves and comes back to. For the Scorcher's inventory to answer:
-  - where the tank and the creature stand so that a tower stays inside its cell in a dense block;
-  - how calm a living thing stays when idle, on a board that is being cleared of idle life;
-  - where a bigger tank and a faster refill show once the tank is a creature;
-  - whether the Daemon's dark furnace stays with the creature beside it, or the creature alone tells the three apart.
+- ❔ What moves between waves on the towers the decision does not name: the Stormcaller, the Hexer, the Obelisk, a Scorcher on
+  oil, and the Mortar, which is finished and stands still. Each is proposed with its tower's cues, the Mortar's with the
+  Sniper's.
+- ❔ The Aerie's lore lines that say "nest", now that none is drawn (`tower-visual-polish/aerie.md`).

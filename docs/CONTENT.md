@@ -48,24 +48,40 @@ creatures are drawn from it (`docs/features/FEATURE-tower-visual-polish.md`).
 | Sniper | Headhunter | The marksman hunts only the great: it finds the highest rank in the crowd and measures it, shot after shot, for the one that counts |
 | Sniper | Executioner | The marksman finishes what others began: it looks for the wounded and ends each with a single shot |
 | Burst | Stormcaller | The storm moved into the thrower: its stones carry lightning that jumps to whoever stands near |
+| Burst | Shockwave | The coil lets go of everything at once: a bolt for each who stands near |
+| Burst | Thunderstrike | It raised a rod to the sky, and the sky answers with one blow |
+| Burst | Storm Cloud | A piece of the storm sent after the crowd |
 | Burst | Hexer | A curse moved in: it brands the souls its stones touch, and spends the souls it reaps on hexes |
+| Burst | Hex of Doom | A demon in the glass counts every wound, and in the end it bites |
+| Burst | Hex of Blight | A sickness in the glass: it slows whom it eats |
+| Burst | Hex of Backlash | Its claws turn every healing hand against the healed |
+| Burst | Choking Hexes | Its claws close on the throat: whoever is cursed falls silent |
+| Burst | Effigy | A doll in the likeness of the greatest: it feels what befalls those around it |
 | Mortar | Barrage | It holds its fire until three shells are ready, then buries one mark under all of them |
 | Mortar | Carpet Bombing | One mark is no longer enough: it lays its shells along the road, before the mark and behind it |
 | Mortar | Quick Load | The old gun learned to hurry: the plain shells hardly touch it before they are gone |
 | Mortar | The Nuke | Two heavy shells fused into one the old gun was never built to fire; what it leaves poisons the ground |
-| Scorcher | A captive | The furnace starts on oil. Then something alive is chained to it in the oil's place and drained for its fire; in the end it breaks loose |
-| Scorcher | The Daemon | Its blood burns violet and burns souls; the furnace that holds it turns dark |
+| Scorcher | A captive | The furnace starts on oil. Then something alive is chained under the gun in the oil's place and drained for its fire; in the end it breaks loose |
+| Scorcher | The Daemon | Its blood burns violet and burns souls |
 | Scorcher | The Dragon | Its breath hardly stops and never lets go of its prey |
 | Scorcher | The Yeti | Its breath is cold that bites at once and leaves no fire behind |
 | Aerie | Ruby | A red gem took root in the nest and broke it open like a geode; its ice holds what frost cannot |
 | Aerie | Shade | A dark gem took root: a horned tower of smoky stone with a pale green light, whose birds wither what they catch |
-| Aerie | Moonstone | The nest cleansed: a tower of white marble with more birds than ever, and eagles that carry the escaping back |
+| Aerie | Moonstone | The nest cleansed: a tower of white marble that holds more than any other, and eagles that carry the escaping back |
 | Aerie | Bloodstone | A geode the dark took root in, its heart still burning red; its cold goes out over the whole board |
 | Obelisk | A rune | Carved into the stone, it says what the lost time does to those near it |
 | Obelisk | Rune of Stillness | The lost time stops them: a still point held by four marks |
 | Obelisk | Rune of Ages | The lost time ages them: rings within rings, and whatever is put on them lasts |
 | Obelisk | Rune of Shadow | The lost time eats at them: an eclipsed disc |
+| Obelisk | Knell | At noon the stone rings for everyone near, and its rune answers |
 | Obelisk | The Sundial | The stone tells the hour: its shadow sweeps round it, and in the end the sun runs backward |
+| Beacon | Searchlight | The keeper looks for the greatest of them and holds the light there |
+| Beacon | Last Light | The keeper watches the way out: the light rests on whoever is nearest to it |
+| Beacon | Ringleader | The keeper picks out the one the others follow |
+| Beacon | Daylight | Its light is plain day, and no dark charm works in it |
+| Beacon | Glare | Its light is so hard that every weak spot shows |
+| Beacon | Prism | The light breaks into the colours of every tower it touches |
+| Beacon | Watchman | The keeper looks for those a marksman cannot see |
 
 ## Enemies
 

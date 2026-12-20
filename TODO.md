@@ -407,7 +407,7 @@ on:
 - a Beacon's rim lies over the barrel that fires, and pales a Nuke loaded in a Barrage.
 
 - **Where:** `td.ui.tower.TowerMomentArt` (the carried shell), the rim of a lit tower.
-- **Approach:** the rim with the Beacon's own polish, since every tower wears it. The Nuke only if the owner asks: a
+- **Approach:** the rim moves to the footing (`docs/features/FEATURE-tower-visual-polish.md`, A3). The Nuke only if the owner asks: a
   shorter rod or a hand under the shell.
 
 ### The Mortar's, Scorcher's and zones' numbers are unbalanced placeholders

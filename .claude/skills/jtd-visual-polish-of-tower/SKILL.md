@@ -31,7 +31,7 @@ run the part as one of its families. The style is `docs/UI.md`, "The flat style"
 - **Mostly today's patterns.** Validate what nodes show now, fill the gaps, add little.
 - **The body is redrawn flat** and keeps what the game reads from it: its identity colour (`docs/UI.md`, section 5), a
   head that aims, every state of `TowerLife`, every lamp state. Straight edges stay straight. It glows only where the
-  player acts; nothing glows or moves idle for its own sake.
+  player acts. Between waves it has one small, slow movement from its lore; in a fight only what means something moves.
 - **Tiers:** the footing carries one tier ladder, the same on every tower, so tiers compare across the board. The first
   tower designs it; a later tower reuses it and never redraws it. Above it, each tier changes one part of the body
   toward its free node: a mechanic gets a part of its own, a stat reshapes a part that is there (a longer barrel for

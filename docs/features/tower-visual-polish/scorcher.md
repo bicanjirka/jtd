@@ -1,0 +1,86 @@
+# The Scorcher's visual inventory
+
+Made for `docs/features/FEATURE-tower-visual-polish.md`, which holds the rules. The Test column's words are in
+`mortar.md`. "Shows today" is main at `bb9bef094`; files without a path are in `td.ui.tower`. An ID such as C3 is settled
+under "Decided".
+
+## Nodes
+
+| Tier | Node | Kind | Shows today | Test | Verdict | Part |
+|---|---|---|---|---|---|---|
+| 0 | Oil | free | An orange ball, furnace and tank in one, with a nozzle (`ScorcherWorks:206`); its fire | apart | **add** an oil drum as the body, the gun on top, C1; the fire shipped | body |
+| 0, II | Hot Flame, II | stat | Nothing | none | keep | |
+| 0 | Long Stream | stat | Nothing but a slower bar | none | keep | |
+| I | Singe | free | Nothing | tier | **add** a hot copper ring at the nozzle, C6 | body |
+| I | Wide Nozzle | stat | A flat fan of a nozzle (`ScorcherWorks:271`), none on the Dragon; a wider fire | explains | keep, on every captive, which the one gun of C1 gives | body |
+| I | Long Nozzle | stat | A longer nozzle (`ScorcherWorks:105`); a longer fire | explains | keep | body |
+| I | Core | ability | A pale middle in the fire (`FlameArt:196`) | explains | shipped | |
+| II | Faster refill | free | Nothing | tier | **add** a thicker hose from the body to the gun, C6 | body |
+| II | Daemon's Blood | pick | A dark tank and footing, a violet bead (`ScorcherWorks:210`, `278`); violet fire | apart | **add** the Daemon as the body, C1; the dark tank goes | body |
+| II | Dragon's Breath | pick | A dragon's head in the nozzle's place (`ScorcherWorks:297`); scaled fire | apart | **add** the Dragon as the body, **remove** the head, C1 | body |
+| II | Yeti's Breath | pick | Nothing on the tower; cold fire | apart | **add** the Yeti as the body, C1 | body |
+| III | Bigger tank, faster refill, hotter | free | Nothing | tier | **add** a bigger drum, or a bigger creature, C6 | body |
+| III, IV | Golden Flame, Blue Flame | ability | Gold, then blue in the fire (`FlameArt:190`); Blue alone also on pilot and eyes (`ScorcherWorks:182`) | explains | the fire shipped; **remove** the blue pilot, A1 | cues |
+| III | Torment | pick | A gold crown of eight spikes (`ScorcherWorks:232`) | none | **remove**, C3 | body |
+| III | Terror | pick | A molten band and a pool of slag (`ScorcherWorks:240`) | none | **remove**, C3 | body |
+| III | Cold Snap | pick | A frost canister on a pipe (`ScorcherWorks:247`) | none | **remove**, C3 | body |
+| IV | Singe doubled | free | Nothing | tier | **add** a second ring, C6 | body |
+| IV | Possession | pick | Nothing: an enemy catches Soulfire with no cause seen | explains | **add** a flame that leaps from the dead to the next, C5 | shots |
+| IV | Scorched Earth | pick | Burning ground, the Mortar's (`ZoneFrameBuilder:155`) | explains | shipped | |
+| IV | Shatter | pick | Ten frost slivers (`ScorcherEffectFrameBuilder:231`), the Aerie's too | explains | redraw once for both | shots |
+| IV | Unchained | ability | Whether it is ready, nowhere; the captive appears over a crowd, the tower as before (`CaptiveArt`) | acts | **add** readiness on the creature, the empty stand and its way there and back, C4; its pip, A2; redraw the three | cues, abilities |
+
+## Not a node
+
+| Thing | Shows today | Test | Verdict | Part |
+|---|---|---|---|---|
+| Footing | The shared ladder | tier | keep | |
+| Body | A ball with a joint and a pipe; at Tier IV two more balls (`ScorcherWorks:215`) | | redraw flat: one gun on four bodies, C1; **remove** the balls, C6 | body |
+| Nozzle | 64 facings, turned aside and shorter up the screen | | keep; redraw | body |
+| Pilot flame | A bead asleep, a flame awake, in five colours by node (`ScorcherWorks:181-195`) | none | **remove**, A1: the tip is dark until it pours | cues |
+| While it pours | The belly swells, two orange vents light in front (`ScorcherWorks:221`): two eyes in a round face | explains | redraw: the drum or the creature is seen drained; no eyes but a creature's | cues |
+| The tip cools as the tank refills | White, gold, orange, iron (`ScorcherPoses:46`) | acts | keep, for every captive | cues |
+| Tank's bar | Orange for every fuel (`TowerGaugeArt:81`) | acts | redraw in the fuel's colour | cues |
+| Steam as the stream ends | Puffs of the older set | explains | redraw, the Mortar's | shots |
+| Glow at the nozzle | A white halo over nozzle and fire's foot (`FlameArt:226`) | | shipped; smaller and weaker, as the Mortar's is now, C7 | shots |
+| Soul Hunt | A flat devil's face 0.7 cells wide, there at once; rises and fades | | redraw | abilities |
+| Dragon's flight | A bent paper dart 1.2 cells across; the 1.25 cells it burns to each side are not drawn; gone at once | | redraw with its true reach | abilities |
+| Whiteout | A disc to its true reach, a pale ball of a head | | redraw | abilities |
+
+## The captive under the gun
+
+The requester's idea, 2026-12-20, from a first one of a tank beside the tower: the body is the fuel. One gun, with the same
+nozzle, rings and hose for all, stands on an oil drum, and on the captive once its fuel is bought. Rough sketch, approved as
+the direction and no more: `scorcher-sketch.png`, with small copies at true size.
+
+- **Daemon:** bent under the gun, horns and folded wings to the sides. **Dragon:** coiled round the slab, saddled, its head at
+  the front. **Yeti:** the gun strapped to its back, fists on the ground.
+- **How calm.** Between waves it breathes. In a fight it moves only while it is drained, with the stream. With Strain full it
+  raises its head, eyes lit: the one light on the tower, since it is what the player waits for.
+- **While it is loose** the gun stands on an empty stand with broken chains.
+- **To draft first,** in `body`: the four moving, at 1x and in a dense block, which the requester sees before anything is polished.
+  What may fail: a creature taken for an enemy; the Dragon's coil and tail leaving the cell; the gun hiding the face as it
+  turns down the screen.
+
+## Findings
+
+- **The captives are unequal:** one remakes the tower, one the nozzle, one shows nothing.
+- **Their Power picks are no choice,** one to each captive, yet wear the loudest marks of the tower.
+- **The eyes:** the vents and the belly's crease make a pumpkin's face while it pours.
+- The fire itself, all four and both middles, needs no change.
+
+## Decided
+
+By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".
+
+- **C1** One gun for all; the body under it is an oil drum or the captive, chained. The Dragon's head of a nozzle goes.
+- **C2** No furnace stands apart any more, so none is dark with the Daemon.
+- **C3** The crown, the slag and the canister go.
+- **C4** The creature raises its head, eyes lit, when Unchained is ready, leaves its chain and comes back to it.
+- **C5** Possession's flame leaps where the player sees it.
+- **C6** Tiers: a copper ring at the nozzle, a thicker hose, a bigger drum or creature, a second ring. The balls go.
+- **C7** A smaller glow at the nozzle. Changes a shipped look.
+
+## Lore
+
+Changed in `docs/CONTENT.md` for C1: the captive is chained under the gun, and the Daemon's line lost its dark furnace.

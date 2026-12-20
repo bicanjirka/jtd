@@ -91,8 +91,8 @@ A tower, an enemy, anything that lasts is judged from stills in a sheet and one 
 
 - List first every state and mark it can show. Is each still told, and the fullest set it can carry at once?
 - Are its tiers or ranks told apart side by side, without colour, at 1x and at 0.5x?
-- Is it calm when idle? Nothing glows or moves that no player acts on, and what persists stays inside rule 5's
-  saturation.
+- Is it calm? Nothing glows that no player acts on, in a fight nothing moves that means nothing (a tower's one small
+  movement is for between waves), and what persists stays inside rule 5's saturation.
 - In a dense block of its kind and under `squint`, is each still one thing, and are the enemies beside it still seen?
 - Beside its own shots, hits and grounds in play, is it one style with them?
 - Does it clear the look checks under every level's light (`TowerArtSheets docs/art looks`)?

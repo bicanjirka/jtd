@@ -1,0 +1,77 @@
+# The Sniper's visual inventory
+
+Made for `docs/features/FEATURE-tower-visual-polish.md`, which holds the rules. The Test column's words are in
+`mortar.md`. "Shows today" is main at `bb9bef094`; files without a path are in `td.ui.tower`. An ID such as S3 is settled
+under "Decided".
+
+## Nodes
+
+| Tier | Node | Kind | Shows today | Test | Verdict | Part |
+|---|---|---|---|---|---|---|
+| 0 | Steady Aim | free | The tally at the foot (`TowerGaugeFrameBuilder:76`); the lens whitens a step a stack, is green from 5, a ring at 10 (`SniperWorks:198-203`, `237-242`, `278`) | acts | keep the tally; **remove** the lens's colours and ring, S3 | cues |
+| 0 | Rifling | stat | Nothing; a crit flies white (`SniperShotArt:65`) | none | keep | |
+| 0 | Ricochet: Always, On Crit | pick | A hop on an arc, alike for both (`SniperEffectFrameBuilder:159`) | explains | redraw the hop with the shots | shots |
+| I | Range | free | A longer barrel (`SniperWorks:134`) | tier | keep the length in the new body | body |
+| I | Fourth Shot | ability | A magazine under the barrel, the lens whitening with the count, a white ball and a glow at the muzzle when loaded (`SniperWorks:172`, `231`, `283`, `340`); a red bullet | acts | **add** the count to the gauge (approved); S1: **remove** the ball, the glow and the lens's count; redraw the magazine and the bullet | cues, shots |
+| I | Deep Breath | pick | Its ring on the lens at 10 stacks | none | **remove**, S3: the tally is as long as its stacks | cues |
+| I | Keen Eye | pick | Gold lens, dark pupil, a gold line along the barrel at 5 stacks (`SniperWorks:276`, `326-339`) | none | **remove**, S3, as its sibling | cues |
+| I | Deadeye | stat | Nothing | none | keep | |
+| II | Sundering Rounds | free | Nothing on the tower | tier | **add** hard steel at the muzzle, as the Mortar's teeth for Crack, S6 | body |
+| II | Exposing Crits, Hard Rounds | ability, stat | Nothing | none | keep | |
+| II | Silver Round | pick | A silver strip on the barrel while loaded (`SniperWorks:333`); in flight it is the Fourth Shot's red bullet (`SniperEffectFrameBuilder:133`) | apart | **remove** the strip, S1; **add** its own bullet, S2 | cues, shots |
+| II | Hollow Point | pick | An orange band on the barrel while loaded (`SniperWorks:337`); in flight as above | apart | as Silver Round, S1, S2 | cues, shots |
+| III | Attack speed | free | Nothing; a gold lens at rest | tier | **add** a longer breech and bolt, S6 | body |
+| III | Heavy Rounds | pick | Nothing | apart | **add** a thick barrel, S4 | body |
+| III | Killing Spree | pick | In a Frenzy the rifle shakes, the ribbon turns red, a red glow, four sparks and embers (`SniperWorks:206-257`, `SniperEffectFrameBuilder:97`) | acts | keep the shake and the red ribbon; **remove** glow, sparks and embers, S5 | cues |
+| III | Snap Shot | ability | A cyan bullet; whether it is ready, nowhere | acts | **add** its pip, A2; redraw the bullet | cues, shots |
+| IV | Pursuit | free | An amber line to the enemy it pursues (`SniperEffectFrameBuilder:199`) | tier | **add** a second scope, S6; keep the line | body, shots |
+| IV | Long Shot | ability | A pale blue line while it aims, a heavy pale bullet (`SniperEffectFrameBuilder:194`); whether it is ready, nowhere | acts | **add** its pip, A2; redraw the bullet | cues, shots |
+| IV | Headhunter | pick | A ring and a cross on the lens and a red line while a high rank is its target (`SniperWorks:219`, `SniperEffectFrameBuilder:204`); its Grudge nowhere | apart, acts | **add** five bands on the barrel that fill with the Grudge, S4; **remove** the ring, S3 | cues |
+| IV | Executioner | pick | A dark red ribbon, a notch on the hood an execution, up to 5, a red lens while the target can be executed (`SniperWorks:192`, `261`, `274`); a blade's cut on the enemy | apart, acts | keep; **add** the red line, S3; redraw the cut | cues, shots |
+
+## Not a node
+
+| Thing | Shows today | Test | Verdict | Part |
+|---|---|---|---|---|
+| Footing | The shared ladder | tier | keep | |
+| Body | Three logs, a round green hood, a pipe of a barrel: a frog or a cucumber, not a rifle | | redraw flat: a tripod and a rifle, as before the revamp | body |
+| Head | 64 facings, recoil along the aim | | keep; redraw the rifle | body |
+| Tier III and IV marks | Gold balls at the muzzle and on the barrel, green balls at the shoulder (`SniperWorks:422-433`) | none | **remove**, S6 | body |
+| Ribbon | Every Sniper's streams in the wind, always (`SniperWorks:259`) | none | **remove** but for Killing Spree, S5 | cues |
+| Scan with no target | Seven degrees to each side, every tower that aims (`TowerSpriteFrameBuilder:134`) | none | keep between waves, **remove** in a fight, A1 | cues |
+| Lens at rest | Lit while awake | none | dark unless it singles an enemy out, A1, S3 | cues |
+| Tier waiting | Nothing but the arrow | acts | `Lamp.call`, as the Mortar | cues |
+| Jammed, blinded | The shared glow, a sagging head, a dark lens | acts | keep | |
+| Casing | One flies out a shot | none | redraw flat | shots |
+| Plain bullet and its trail | Cream | | redraw in the Sniper's green (decided in `FEATURE-board-clarity.md`) | shots |
+| Muzzle | A round white glow | | redraw as the Mortar's fire, smaller | shots |
+| Grounds | None | | no part | |
+
+## Findings
+
+- **A bought Silver Round or Hollow Point never flies as itself:** both need Fourth Shot, whose bullet wins.
+- **The lens says nine things in three pixels:** stacks, the Fourth Shot's count, two picks, two finishers, awake, asleep,
+  jammed. Left to it is one: the enemy it singled out.
+- **Nothing on the board says that a Snap Shot or a Long Shot is ready.**
+- **Heavy Rounds shows nothing where its sibling has five signs.** Its Finisher's Grudge, which the player watches, shows
+  in the Info pane only; the Executioner's count shows on the tower.
+- The gauge has to hold three things: stacks, the Fourth Shot's count, two pips. Ten strokes and four rounds are wider
+  than a gauge may be (`TowerGaugeArt.TALLY_MOST_CELLS`): two rows, drafted at 1x before anything else of the cues.
+- A long barrel reaches into the next cell from Tier III; look at it in a block.
+
+## Decided
+
+By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".
+
+- **S1** The gauge counts to the Fourth Shot, the fourth in its round's colour: red, silver or orange. The ball and glow at
+  the muzzle, the strip, the band and the lens's count go.
+- **S2** Silver Round and Hollow Point fly as themselves.
+- **S3** The lens lights only for an enemy the Sniper singles out, red, with the red line, for both Finishers alike.
+- **S4** Heavy Rounds thickens the barrel. On it the Headhunter's Grudge fills five bands, beside the Executioner's five
+  notches.
+- **S5** Killing Spree alone has the ribbon, still until a Frenzy turns it red and shakes the rifle.
+- **S6** Tiers: the long barrel, hard steel at the muzzle, a longer breech, a second scope. The balls go.
+
+## Lore
+
+The base line and both Finishers' fit. No other node has a look that needs one.

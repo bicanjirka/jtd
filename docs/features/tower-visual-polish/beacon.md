@@ -1,0 +1,68 @@
+# The Beacon's visual inventory
+
+Made for `docs/features/FEATURE-tower-visual-polish.md`, which holds the rules. The Test column's words are in
+`mortar.md`. "Shows today" is main at `bb9bef094`; files without a path are in `td.ui.tower`. An ID such as N3 is settled
+under "Decided".
+
+## Nodes
+
+| Tier | Node | Kind | Shows today | Test | Verdict | Part |
+|---|---|---|---|---|---|---|
+| 0 | Lantern | free | A warm lantern that breathes (`BeaconWorks:111`); a ray to a hidden enemy as it enters (`BeaconEffectFrameBuilder:77`); a pool, a beam and motes on every enemy in the light (`BeaconLightArt:185`) | explains | keep the ray; redraw the pool; **remove** the beam and the motes, N5 | grounds |
+| 0, IV | Afterglow, Longer Afterglow | stat, free | Nothing | tier at IV | **add** a bigger lantern room at Tier IV, N6 | body |
+| I | Kinship | free | A small pane a kind of tower in its light (`BeaconWorks:272`), until Prism | tier, acts | keep as Tier I's part, for good, N1 | body, cues |
+| I | Searchlight | pick | A lit side that turns, a white beam to the enemy it holds (`BeaconWorks:285`, `BeaconEffectFrameBuilder:85`) | apart | redraw; **add** a lamp shape of its own, N2 | cues, abilities |
+| I | Last Light | pick | The same in ember | apart | as Searchlight, N2 | cues, abilities |
+| I | Ringleader | pick | The same in gold, and a gold ball on the roof (`BeaconWorks:217`) | apart | as Searchlight, N2; **remove** the ball | cues, abilities |
+| I | Mentor | pick | A gold star over the tower that learns, twinkling (`WorkLifeArt:131`) | acts | keep, still; redraw | cues |
+| I | Breakthrough | pick | The pulse when a tower opens a tier | explains | keep | |
+| II | Steady Light | free | Nothing | tier | **add** shutters to the gallery, N6 | body |
+| II | Daylight | pick | A white lantern with twice the glow (`BeaconWorks:114`) | apart | keep the white, **remove** the glow, N3 | cues |
+| II | Glare | pick | Nothing (its enemies wear Exposed) | apart | **add** a lantern of its own, N3 | cues |
+| III | Head Start | free | A pulse from the lantern that each tower in the light answers (`BeaconPoses:83`, `WorkLifeArt:197`) | tier | keep the pulse; **add** the part it comes from, N6 | body |
+| III | Sanctuary | ability | A ring on the ground round every tower in the light (`WorkLifeArt:154`) | acts | redraw on the footing, A3 | cues |
+| IV | Prism | ability | A crystal on the roof with motes round it, six beads on the footing, lit for each kind in the light (`BeaconWorks:140`, `254`); coloured fringes on enemies | acts | keep the crystal and the fringes; **remove** motes and beads: the panes say it, N1 | cues |
+| IV | Watchman | ability | A wide band to the tower it helps while it does (`BeaconEffectFrameBuilder:94`) | explains | redraw | abilities |
+
+## Not a node
+
+| Thing | Shows today | Test | Verdict | Part |
+|---|---|---|---|---|
+| Footing | The shared ladder | tier | keep | |
+| Body | A lighthouse: a pale bottle with a soft patch and a bronze ring. The lantern's bars look like teeth | | redraw flat: straight walls, a red band, a lantern room | body |
+| Four lamp posts at Tier IV | Lit, with halos (`BeaconWorks:226`) | none | **remove**, N4 | body |
+| Moths | Two or three circle the lantern (`BeaconWorks:150`) | none | **remove**, N4 | cues |
+| The Spotlight with nothing to hold | Sweeps round once in 9 s, asleep too, with a bright pool on the ground (`BeaconPoses:111`, `BeaconWorks:291`) | none | keep a slow look round between waves, without light or pool; **remove** it in a fight, where it rests where it last pointed, N4 | cues |
+| Lantern's breath | Always | none | **remove**, A1: a flat bright tone | cues |
+| The light's edge | Shows for 1.5 s when the light or who stands in it changes (`BeaconLightArt:85`) | explains | keep (decided with the Mortar) | |
+| Lit tower | A gold ring over its first lamp or its muzzle, always (`WorkLifeArt:181`) | acts | **remove** from the body, **add** to the footing, A3 | cues |
+| Shots | None | | no part but the ray | |
+
+## Findings
+
+- **Every other tower wears the Beacon's ring over its most telling part:** the barrel, the glass, the rune.
+- **Sanctuary's ring shows left and right of a wide footing only:** two handles of a cup.
+- **The beam on a lit enemy falls from the sky at the upper left,** not from the lantern.
+- **Which kinds stand in the light is said twice,** by panes and by beads, and never by both.
+- The idle sweep is the largest idle motion on the board, and its pool reads as an area that acts.
+- Three picks of the Spotlight differ by colour alone, against `docs/UI.md`, rule 3.
+- `TowerStrokePainter.paintBeam` is the Burst's too: never both towers at once.
+
+## Decided
+
+By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".
+
+- **N1** One ring of panes from Tier I on says which kinds stand in the light; with Prism the same panes burn in their
+  marks' colours. The beads and motes go.
+- **N2** Each Spotlight pick has a lamp of its own shape beside its colour. The gold ball goes.
+- **N3** Daylight and Glare each give the lantern a glass of its own: clear white, and hard slits. No larger glow.
+- **N4** The moths and the lamp posts go. The Spotlight looks round between waves only, unlit and without a pool.
+- **N5** An enemy in the light stands in a flat pool that points to the lantern and is bright on that side; with Prism the
+  pool's edge carries the marks' colours. The beam from the sky and the motes go. Rough sketch: `beacon-sketch.png`. Turned
+  down: a beam from the lantern to each enemy, which makes many lines.
+- **N6** Tiers: the panes, shutters, a horn the pulse comes from, a bigger lantern room.
+
+## Lore
+
+The base line fits. Added to `docs/CONTENT.md`, for picks that have a look and no line: the three Spotlights, Daylight,
+Glare, Prism and Watchman.

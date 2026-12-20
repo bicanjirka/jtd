@@ -88,7 +88,7 @@ Shipped; what the requester settled, all on 2026-12-20:
 - **An empty place in the nest** looks like a lump of coal.
   - ✅ The eggs go, and the missiles show as a gauge at the tower's foot: a pip per place in its missile's colour,
     hollow when empty, filling while it hatches.
-  - ❔ Where a missile leaves from: ⭐ the spire's tip. Where the cue that a Release waits shows: ⭐ the spire's lamp.
+  - ✅ The bowl goes too. A missile leaves from the spire's tip, which lights while a Release waits.
   - ❔ Whether the count still shows with the readouts Off, as the nest does today.
 - **The Ruby tower's birds** look like stray sparks, not birds.
 - **The Sniper's trail** is cream, near the colour of stone: ✅ Sniper green for its plain round. The special rounds keep
