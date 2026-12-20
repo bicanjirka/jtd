@@ -23,10 +23,12 @@ public enum TowerCue {
     BOUND_BARRELS,
     /** Three barrels side by side, for a volley laid along the path. */
     BARREL_ROW,
-    /** A stream pouring: a white-hot tip, no pilot flame, glowing vents. */
+    /** A stream pouring: a white-hot tip, no pilot flame. */
     STREAMING,
-    /** A dragon's head for a nozzle. */
+    /** A dragon coiled under the gun. */
     DRAGONS_BREATH,
+    /** A yeti under the gun, the gun strapped to its back. */
+    YETIS_BREATH,
     /** A release that waits: the tip turns white and glows. */
     RELEASE_READY,
     /** A whiter light. */
@@ -39,9 +41,6 @@ public enum TowerCue {
     HEX_BLIGHT,
     HEX_BACKLASH,
     QUICK_LOAD,
-    HOT_POOL,
-    MELT,
-    COLD_SNAP,
     BLUE_FLAME,
     PRISM,
     MAGAZINE,

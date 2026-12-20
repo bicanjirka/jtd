@@ -455,6 +455,16 @@ the owner approved, so they wait for the owner:
 - **Approach:** the body's only if the owner asks, with a sheet of today's beside the change. The pool: trace a lit enemy
   through the frame build at the light's edge before changing anything.
 
+### A Scorcher's gun stands upright when it aims straight up the screen
+
+Aimed up the screen, its gun is drawn turned aside so that it never stands on its body like a candle's wick; but the turn
+eases from one side to the other, so within a few degrees of straight up it still stands. Any turn that changes smoothly
+with the aim must pass there; avoiding it needs either a jump or memory of the side it came from, and a frame keeps none.
+
+- **Where:** `ScorcherPoses.drawnHeading`.
+- **Approach:** the side it was last turned to, kept on the tower in the domain as a fact the frame reads (an aim's sign
+  that changes only past a margin), if the owner finds the moment worth a field.
+
 ### A spell's mark on the board is not its node's pictogram
 
 A Snap Shot's pip under the tower is a chevron and a Long Shot's a cross of four points; their nodes, terms and Info pane

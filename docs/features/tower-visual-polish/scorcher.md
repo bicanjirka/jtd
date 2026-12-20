@@ -69,6 +69,26 @@ the direction and no more: `scorcher-sketch.png`, with small copies at true size
 - **The eyes:** the vents and the belly's crease make a pumpkin's face while it pours.
 - The fire itself, all four and both middles, needs no change.
 
+## Done with the body
+
+The gun, its mount and hose and the measures are `ScorcherCut`, what it stands on `ScorcherBodies`, the works `ScorcherWorks`.
+Every body puts the gun at the same height at a tier, so the stream's anchors do not depend on the captive.
+
+- **The gun:** a dark pipe to a steel mouth, a fan flaring from the pipe for Wide Nozzle. Tiers: a copper collar, a hose thin
+  until it turns fat, a bigger body, a second collar apart from the first. Aimed up the screen it turns aside and shortens,
+  the Dragon's too now; straight up it still stands (`TODO.md`).
+- **The drum** is orange with dark hoops, three from Tier III. **The Daemon** hunches dark against its pale footing, bat wings
+  rising behind its shoulders with a claw at each elbow, horns curving up, a pale mask. **The Dragon** lies in two turns rising
+  to a saddle, three spikes on its back, its head in profile at the front; at Tier III its tail hangs out behind. **The Yeti**
+  stands on its fists, belted, one strap over its shoulder, dark eyes in white fur over a blue snout and two fangs.
+- A captive's face is turned up toward the viewer: one square to it shows at less than half its height. Each captive is
+  chained by its wrists, the Dragon by a collar, to rings on the footing; spans stay inside the footing, so a block keeps gaps.
+- The drum and the captives stand still for now: the drained look, the breathing between waves, the lit eyes and the
+  empty stand are left to `cues` and `abilities`, the pilot to `cues`.
+- The Power picks' crown, slag and canister and their cues are gone; so are the dragon's head of a nozzle and the balls.
+- Speed: today's build and this one timed in turn, three pairs and one with a Tier III Dragon placed: tick, frame build
+  and paint within the noise of each other. No base was stored: the machine was refused it while hot.
+
 ## Decided
 
 By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".
@@ -80,6 +100,7 @@ By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's
 - **C5** Possession's flame leaps where the player sees it.
 - **C6** Tiers: a copper ring at the nozzle, a thicker hose, a bigger drum or creature, a second ring. The balls go.
 - **C7** A smaller glow at the nozzle. Changes a shipped look.
+- **C8** The body's moving draft, as `Done with the body` describes it (2026-12-20).
 
 ## Lore
 

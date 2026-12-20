@@ -1,6 +1,5 @@
 package td.ui.tower;
 
-import td.tower.scorcher.CaptiveFollowUp;
 import td.tower.scorcher.ScorcherFuel;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.StreamLook;
@@ -28,50 +27,41 @@ final class ScorcherPoses {
     /**
      * The pose a Scorcher's nozzle is in, its stream looking as {@code look} and aimed at {@code heading}: the refill
      * it cools over, with no throw and no flash; its beat how far a nozzle aimed up the screen is turned aside; its
-     * nozzle, fire and its captive's follow-up.
+     * nozzle, fire and captive.
      */
     static TowerPose poseOf(ScorcherTower tower, StreamLook look, double heading) {
         List<TowerCue> held = new ArrayList<>(SCORCHER_CUES);
         TowerPoses.hold(held, TowerCue.STREAMING, tower.isStreaming());
-        TowerPoses.hold(held, TowerCue.DRAGONS_BREATH, dragon(look));
+        TowerPoses.hold(held, TowerCue.DRAGONS_BREATH, look.fuel() == ScorcherFuel.DRAGONS_BREATH);
+        TowerPoses.hold(held, TowerCue.YETIS_BREATH, look.fuel() == ScorcherFuel.YETIS_BREATH);
         TowerPoses.hold(held, TowerCue.BLUE_FLAME, look.blueFlame());
         TowerPoses.hold(held, TowerCue.LONG_BARREL, tower.reachesPastItsBase());
         TowerPoses.hold(held, TowerCue.WIDE_NOZZLE, tower.wideNozzle());
-        CaptiveFollowUp followUp = tower.followUp();
-        TowerPoses.hold(held, TowerCue.HOT_POOL, followUp.dazes());
-        TowerPoses.hold(held, TowerCue.MELT, followUp.meltPer() != 0f);
-        TowerPoses.hold(held, TowerCue.COLD_SNAP, followUp.snap().freezes());
-        TowerPose pose = TowerPose.holding(held).withBeat(northStep(heading, dragon(look)));
+        TowerPose pose = TowerPose.holding(held).withBeat(northStep(heading));
         TankLevel tank = tower.tank();
         return tower.isStreaming() || tank.isFull() ? pose : pose.refilling(tank.share());
     }
 
-    /** The anchors of a Scorcher's nozzle aimed at {@code heading}, which move with its tier, reach and head. */
+    /** The anchors of a Scorcher's nozzle aimed at {@code heading}, which move with its tier and reach. */
     static TowerAnchors anchorsOf(ScorcherTower tower, StreamLook look, int tier, double heading) {
-        TowerPose nozzle = TowerPose.idle().withBeat(northStep(heading, dragon(look)))
-                .with(TowerCue.DRAGONS_BREATH, dragon(look))
+        TowerPose nozzle = TowerPose.idle().withBeat(northStep(heading))
                 .with(TowerCue.LONG_BARREL, tower.reachesPastItsBase());
         return TowerAnchors.of(TowerBodyLooks.kindLookOf(look), tier, nozzle);
     }
 
-    /** Whether its nozzle is a dragon's head: it breathes the fire of the dragon it holds. */
-    static boolean dragon(StreamLook look) {
-        return look.fuel() == ScorcherFuel.DRAGONS_BREATH;
-    }
-
-    /** How far up the screen {@code heading} aims, 0 level or down to 1 straight up; a dragon's head never turns aside. */
-    private static double northOf(double heading, boolean dragon) {
-        return dragon ? 0 : Math.max(0, -Math.sin(heading));
+    /** How far up the screen {@code heading} aims, 0 level or down to 1 straight up. */
+    private static double northOf(double heading) {
+        return Math.max(0, -Math.sin(heading));
     }
 
     /** The step of turning aside and shortening a nozzle aimed at {@code heading} is drawn in: 0 aimed level or down. */
-    static int northStep(double heading, boolean dragon) {
-        return (int) Math.round(northOf(heading, dragon) * (NORTH_STEPS - 1));
+    static int northStep(double heading) {
+        return (int) Math.round(northOf(heading) * (NORTH_STEPS - 1));
     }
 
     /** Where a nozzle aimed at {@code heading} is drawn turned: aside from straight up the screen, toward its side, never jumping. */
-    static double drawnHeading(double heading, boolean dragon) {
-        double north = northOf(heading, dragon);
+    static double drawnHeading(double heading) {
+        double north = northOf(heading);
         return heading + NORTH_ASIDE * north * north * Math.clamp(Math.cos(heading) / NORTH_CROSSING, -1.0, 1.0);
     }
 }
