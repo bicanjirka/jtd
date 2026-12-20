@@ -117,7 +117,9 @@ in play; these are the next to look at when a richer look needs room:
 - enemies that burn, glow or carry a shield or a heal, each drawn anew per body and frame: the Warden walks with four Elite
   Brood Nurses that keep casting Mend and Ward on every drone round her;
 - the Stormcaller's shock with its three live arcs a shocked enemy;
-- shells, missiles and the Mortar's blasts, filled anew in every frame, a Nuke for 3 ms, 5 at worst.
+- shells, missiles and the Mortar's blasts, filled anew in every frame of play (while a boss's turn holds the game they
+  are placed as pictures, `StillPictures`), a Nuke for 3 ms, 5 at worst;
+- an Obelisk's shadows, 0.7 ms a typical frame for four.
 
 In a crowd no game holds they are far over (2026-12-17, at 2x: `nukes`, up to 25 Nukes at once, 42.7 ms; `only=MORTAR` 31.9;
 `zones` 25.5), accepted since nobody plays so many.
@@ -126,16 +128,15 @@ the shock's arcs as pictures per still-pose body outline in a few sets (about a 
 marks into the ground's kept picture. Profile each with `--jfr` first. If play ever brings several Nukes at once, let all
 but the newest few leave out their glows, coals and climbing puffs and paint the burnt disc alone once their wall has gone.
 
-### The turns of two bosses are over the paint budget at 2x
+### The Landslide's turn is over the paint budget at 2x
 
-**Where:** `td.PerformanceHarness boss=<id> --full`, 2026-12-19, the typical frame (p50) while the boss's turn holds the game:
-- the Landslide (`golem`) 10.9 ms of 8: the moving land (`LandslideLandArt.draw`) took 7 to 9 ms on 2026-12-16;
-- the Long Winter (`yeti`) 8.2 of 8: `BlizzardDraw` took 3 ms, the ice on the towers up to 2.6, when every cell held one.
-
-Their slowest frames and everything in play are within it, as is the Warden's whole fight. Not measured: the other bosses.
-**Approach:** the land's cost is the rasteriser along its contours and the blend of its pixels, not overdraw, so filling
-each band once saves 4 %: fill it opaque into a picture and blend that once (about a fifth in a scratch measurement),
-or write an own row filler. The blizzard: look for what can be a kept picture that moves.
+**Where:** `td.PerformanceHarness boss=golem --full`, 2026-12-20: 12.1 ms of 8 in the typical frame (p50) while its turn
+holds the game, its slowest within the limit. `LandslideLandArt.draw` takes 4.5 of them: the land rises and sinks in every
+frame, so no picture of it can be kept. Its five fills take 2.6 ms, about half of it the blend and half the rasteriser
+along the contours, and the line round them 1.7; finding the contours is 0.1. The Long Winter's turn is at 7.6 of 8, the
+Warden's at 5.4. Not measured in full: the other bosses.
+**Approach:** an own filler that goes through the land row by row, each square of its height field between two contours in
+one tone. Filling each band once saves 4 %, and painting it all into one picture that is blended once saves nothing.
 
 ### A boss's body costs 4 to 10 ms in the frame it first shows a heading
 
@@ -152,11 +153,14 @@ stamp per mark) and `td.ui.tower.WardLineArt` (0.5 to 0.7 ms: the tiles the line
 **Approach:** the marks' still part into the ground's kept picture, as the fields are. The ward line can't lie there:
 tar would nearly hide it.
 
-### A boss's wave costs 1 to 2 ms
+### A boss's light and waves cost 2 to 3 ms
 
-**Where:** `td.ui.enemy.BossArt.paintWave`: four antialiased strokes, two to four waves at a turn. Without antialiasing,
-as ring fills and as row fills it was at most 15 % cheaper.
-**Approach:** a kept ring while its radius stands; fewer strokes are a change of look.
+**Where:** `td.ui.enemy.BossArt.paintLight` (1.3 ms at 2x in a held frame: two glows a light, one or two lights) and
+`paintWave` (1.0: four antialiased strokes a wave, one or two waves; more at a turn's height). In the four turns looked at
+they are the dearest of what is left, but for the Landslide's land.
+**Approach:** nothing that keeps the look is known. Tried for the wave: without antialiasing, as ring fills and as row
+fills, at most 15 % cheaper; larger tiles for the renderer, no cheaper. For the light: its clear corners left out, 2 %; one
+radial fill in place of two glows, dearer. Fewer strokes and one glow a light are changes of look.
 
 ### A target query copies the roster
 

@@ -46,6 +46,8 @@
 - Painting is gated in the performance harness: what many things draw alike every frame is a kept picture (`Stamps`,
   `Glows`, `KeptPatches`, a `BeingPictures`), keyed by everything its drawing reads, the level's `SceneLight`
   included. Only what moves is filled live.
+- A shot, blast or flame on the tick clock stands still in every frame of a boss's turn and of a pause. One that costs
+  more than a placed picture paints through `StillPictures`, within a box that holds its widest glow too.
 - What a painter keeps from paint to paint is a `KeptPictures.Part` of the store its owner paints through (ADR 0038),
   never a static: reach it with `KeptPictures.current()` inside the paint. A static holds only what never changes, or
   a concurrent memo of a pure function the frame build reads too (`TowerWorks`). A new way into the board's art from
