@@ -1,6 +1,5 @@
 package td.ui.enemy;
 
-import td.ui.being.BeingPainter;
 import td.ui.paint.BossLook;
 import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;

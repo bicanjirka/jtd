@@ -34,6 +34,11 @@ final class PilgrimageAura implements BossAura {
     }
 
     @Override
+    public double lies() {
+        return 0.8;
+    }
+
+    @Override
     public void stirring(Graphics2D g2, BossLightDraw light, double shows) {
         double r = light.radius();
         int n = light.last() ? 8 : 6 + Math.round(6 * light.stage());

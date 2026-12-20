@@ -1,6 +1,5 @@
 package td.ui.enemy;
 
-import td.ui.being.BeingPainter;
 import td.ui.paint.BossLook;
 import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
@@ -131,13 +130,13 @@ final class VigilAura implements BossAura {
             if (up <= 0.02) {
                 continue;
             }
-            int n = 7 + ring * 5;
+            int n = 4 + ring * 3;
             for (int i = 0; i < n; i++) {
                 double[] at = AuraShapes.round(wave.x(), wave.y(), (i + ring * 0.5) * EnemyEffects.TAU / n, wave.reach() * (0.1 + 0.15 * ring));
-                double tall = cell * (0.5 + 0.35 * Noise.of(i + ring * 30)) * up;
-                AuraShapes.add(wax, AuraShapes.block(at[0], at[1] - tall / 2, cell * 0.12, tall / 2, 0));
-                AuraShapes.addFlame(flames, at[0], at[1] - tall - cell * 0.18 * lit, cell * 0.16 * lit, Math.sin(age * 9 + i) * 0.3);
-                AuraShapes.addFlame(hearts, at[0], at[1] - tall - cell * 0.14 * lit, cell * 0.07 * lit, 0);
+                double tall = cell * (0.85 + 0.6 * Noise.of(i + ring * 30)) * up;
+                AuraShapes.add(wax, AuraShapes.block(at[0], at[1] - tall / 2, cell * 0.2, tall / 2, 0));
+                AuraShapes.addFlame(flames, at[0], at[1] - tall - cell * 0.3 * lit, cell * 0.27 * lit, Math.sin(age * 9 + i) * 0.3);
+                AuraShapes.addFlame(hearts, at[0], at[1] - tall - cell * 0.24 * lit, cell * 0.12 * lit, 0);
             }
         }
         AuraShapes.fill(g2, PALE, 0.95, wax);

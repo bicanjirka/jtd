@@ -24,6 +24,8 @@ final class LastLapAura implements BossAura {
     private static final BossLook LOOK = BossLooks.of(EnemyLook.LAST_LAP);
     private static final Color GOLD = LOOK.material().lit();
     private static final Color TRACK = BeingPainter.mix(LOOK.light(), LOOK.dark(), 0.55);
+    private static final Color RUBBER = new Color(0x1E1E22);
+    private static final Color HUB = new Color(0xB8BCC4);
 
     @Override
     public void lying(Graphics2D g2, double r, boolean last, double stage) {
@@ -99,8 +101,8 @@ final class LastLapAura implements BossAura {
                     double[] hub = AuraShapes.round(at[0], at[1] - hop, far / size, size * 0.15);
                     AuraShapes.addDisc(hubs, hub[0], hub[1], size * 0.42);
                 }
-                AuraShapes.fill(g2, TRACK, AuraShapes.ends(t), tyres);
-                AuraShapes.fill(g2, GOLD, AuraShapes.ends(t), hubs);
+                AuraShapes.fill(g2, RUBBER, AuraShapes.ends(t), tyres);
+                AuraShapes.fill(g2, HUB, AuraShapes.ends(t), hubs);
             }
             case FALLS -> {
                 streaks(g2, wave, cell, 14, t * 1.4);

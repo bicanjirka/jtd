@@ -122,7 +122,7 @@ final class StormAura implements BossAura {
                 forks(g2, wave, this.thunder ? 7 : 11, 0.2 * cell, t * 2, 0);
             }
             case SHIELD_BREAKS -> {
-                clap(g2, wave, 11, 0.5 * cell, t, 0.8);
+                banks(g2, wave, 5, cell / 2, t);
                 forks(g2, wave, 8, 0.15 * cell, t * 1.8, 20);
             }
             case FALLS -> {
@@ -138,7 +138,7 @@ final class StormAura implements BossAura {
             return;
         }
         Path2D.Double path = AuraShapes.path();
-        double grown = Easing.out(Math.min(1, 0.1 + t * 7));
+        double grown = Easing.out(Math.min(1, t * 4));
         for (int i = 0; i < n; i++) {
             double angle = (i + 0.6 * Noise.of(i + seed)) * EnemyEffects.TAU / n + seed;
             double to = wave.reach() * (0.6 + 0.4 * Noise.of(i + seed + 5));
@@ -155,7 +155,7 @@ final class StormAura implements BossAura {
         for (int i = 0; i < n; i++) {
             double angle = (i + 0.5 * Noise.of(i + 80)) * EnemyEffects.TAU / n;
             double far = cell + wave.reach() * (0.55 + 0.35 * Noise.of(i + 81)) * Easing.out(t);
-            double size = cell * (0.8 + 0.4 * Noise.of(i + 82)) * (1 - 0.4 * t);
+            double size = cell * (0.8 + 0.4 * Noise.of(i + 82)) * (1 - 0.4 * t) * Easing.out(Math.min(1, t * 3));
             for (int k = -1; k <= 1; k++) {
                 double[] at = AuraShapes.round(wave.x(), wave.y(), angle + k * size * 0.9 / far, far - Math.abs(k) * size * 0.3);
                 double own = size * (k == 0 ? 1 : 0.72);
@@ -163,7 +163,7 @@ final class StormAura implements BossAura {
                 AuraShapes.addDisc(lit, at[0] - own * 0.12, at[1] - own * 0.24, own * 0.72);
             }
         }
-        double shows = Math.min(1, 2.5 * (1 - Easing.inOut(0.25, 1, t)));
+        double shows = Math.min(1, t * 6) * Math.min(1, 2.5 * (1 - Easing.inOut(0.25, 1, t)));
         AuraShapes.fill(g2, CLOUD, 0.75 * shows, body);
         AuraShapes.fill(g2, CLOUD_LIT, 0.75 * shows, lit);
     }

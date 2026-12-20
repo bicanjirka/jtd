@@ -37,9 +37,8 @@ final class ColossusAura implements BossAura {
      * a {@code white} one burns white through bars glowing red.
      */
     private static void grate(Graphics2D g2, double x, double y, double r, double open, double alpha, boolean white) {
-        Path2D.Double fire = AuraShapes.path();
-        AuraShapes.addDisc(fire, x, y, r);
-        AuraShapes.fill(g2, white ? WHITE_HOT : FIRE, alpha * (white ? 0.8 : 0.6), fire);
+        // The fire under the bars is light, not a plate.
+        Glows.paint(g2, x, y, r * 1.15, white ? WHITE_HOT : FIRE, alpha * (white ? 0.85 : 0.65));
         SolidPieces bars = new SolidPieces();
         Path2D.Double rivets = AuraShapes.path();
         int n = 6;

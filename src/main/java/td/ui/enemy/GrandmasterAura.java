@@ -37,8 +37,8 @@ final class GrandmasterAura implements BossAura {
                 }
             }
         }
-        AuraShapes.fill(g2, last ? BeingPainter.mix(PLUM, LOOK.lastLight(), 0.35) : PLUM, 0.6, dark);
-        AuraShapes.fill(g2, IVORY, 0.5, pale);
+        AuraShapes.fill(g2, last ? BeingPainter.mix(PLUM, LOOK.lastLight(), 0.35) : PLUM, 0.5, dark);
+        AuraShapes.fill(g2, IVORY, 0.45, pale);
     }
 
     @Override
@@ -64,15 +64,15 @@ final class GrandmasterAura implements BossAura {
         for (int row = -5; row <= 5; row++) {
             for (int column = -5; column <= 5; column++) {
                 double out = Math.hypot(row, column) * side;
-                double turned = (t - 0.5 * out / (cell * 1.4)) / 0.5;
-                if (out < cell * 1.4 && turned > 0 && turned < 1) {
+                double turned = (t - 0.5 * out / cell) / 0.5;
+                if (out < cell && turned > 0 && turned < 1) {
                     double wide = side * 0.48 * Math.sin(Math.PI * turned);
                     AuraShapes.add((row + column) % 2 == 0 ? pale : dark, AuraShapes.block(wave.x() + column * side, wave.y() + row * side, wide, side * 0.48, 0));
                 }
             }
         }
-        AuraShapes.fill(g2, PLUM, 0.75, dark);
-        AuraShapes.fill(g2, IVORY, 0.8, pale);
+        AuraShapes.fill(g2, PLUM, 0.95, dark);
+        AuraShapes.fill(g2, IVORY, 0.95, pale);
     }
 
     /** Pawns thrown off the board, head over foot. */

@@ -36,14 +36,14 @@ final class TalosAura implements BossAura {
             ichorPool(g2, r);
         } else {
             Glows.paint(g2, 0, 0, r * 0.75, GOLD, 0.6);
-            Plates outer = new Plates(0, 0);
-            // Plates lie where they fell, at their own distances and slants: not a ring drawn round it.
+            // Plates lie where they fell, flat, at their own distances and slants: not a ring drawn round it.
+            SolidPieces plates = new SolidPieces();
             for (int i = 0; i < PLATES; i++) {
-                double size = 0.6 + 0.4 * Noise.of(i + 5);
-                outer.add((i + 0.7 * Noise.of(i + 4)) * EnemyEffects.TAU / PLATES, EnemyEffects.TAU / PLATES * 0.3 * size,
-                        r * (0.62 + 0.36 * Noise.of(i + 2)), r * 0.22 * size);
+                double size = r * (0.08 + 0.06 * Noise.of(i + 5));
+                double[] at = AuraShapes.round(0, 0, i * 2.399963 + 0.8 * Noise.of(i + 4), r * (0.38 + 0.55 * Noise.of(i + 2)));
+                plates.add(size * 0.35, AuraShapes.block(at[0], at[1], size, size * 0.62, Noise.of(i + 3) * Math.PI));
             }
-            outer.paint(g2, GOLD, 0.5, GLINT, 0.95);
+            plates.paint(g2, GLINT, BRONZE, 0.95);
         }
     }
 

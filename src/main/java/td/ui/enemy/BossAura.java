@@ -53,7 +53,7 @@ interface BossAura {
             Lying lying = new Lying(light.look(), r, light.last(), Math.round(light.stage() * 100));
             Composite before = g2.getComposite();
             g2.setComposite(AlphaComposite.SrcOver.derive(shows(light)));
-            Stamps.paint(g2, lying, light.x(), light.y(), r * 1.1, g -> aura.lying(g, r, light.last(), light.stage()));
+            Stamps.paint(g2, lying, light.x(), light.y(), r * aura.lies(), g -> aura.lying(g, r, light.last(), light.stage()));
             g2.setComposite(before);
             aura.stirring(g2, light, shows(light));
         }
@@ -73,6 +73,11 @@ interface BossAura {
      * {@code stage} from 0 in a fight's first phase to 1 in its last.
      */
     void lying(Graphics2D g2, double r, boolean last, double stage);
+
+    /** How far out what lies in its light reaches, as a share of the light's radius: its kept picture is no larger. */
+    default double lies() {
+        return 1.1;
+    }
 
     /** What stirs in its light, every frame anew: small things only. {@code shows} from 0 to 1. */
     default void stirring(Graphics2D g2, BossLightDraw light, double shows) {
