@@ -172,6 +172,8 @@ no logpoint can show, and prefer a test, where nothing runs against the clock. M
 `upgrade <x> <y> <node name>` (buys it with every node and tier unlock it needs through the real mechanism, so tick a fight to meet its tier's XP first,
 or `gates off` to waive every tier's XP as the dev panel does), `bars <x> <y>` (fills the ability bars of the tower
 there, as the dev panel's Fill bars does, so its spells cast on its next turns),
+`tier <x> <y> <n>` (gives the tower there the XP of tier `n`, so it looks and acts as one that earned it; `gates off` only waives the gates),
+`nodes <x> <y>` (its nodes to buy: tier, name, cluster, what each needs first), `unselect` (drops the outline a click or a purchase leaves),
 `spawn <id> [rank]`, `script <wave script>` (spawns it on the first path as the dev spawn box does, so affixes and shapes show), `effect <kind> [ticks]` (on every enemy), `zone <kind> <x> <y> [radiusCells] [ticks]`
 (a ground zone no tower owns, of any `ZoneKind`: `burning_ground`, `rain`, `jamming_field`...), `wave`, `jump <n>` (clears the board and makes round `n` the next to send, as the dev panel's jump does), `tick <n>`, `kill [id]` (every enemy, or every one of that id),
 `grid [off]` (the dev cell grid), `hoverplace <tower> <x> <y> [range cells]` (the placement highlight on a cell, with its range circle),
@@ -180,7 +182,7 @@ pixels), `squint [off]`, `numbers <off|auto|all> [word=value ...]` (damage numbe
 `pace <p>` (the speed the numbers' wall clock sees: 1, 2 or 3), `still <seconds>` (frames with no tick, as a pause
 shows them), `state`, `quit`. `tick` advances
 the real `GameEngine`, and `render` paints through the real `BoardRenderer` /
-`Java2DFrameRenderer` pipeline. Two spawns with no `tick` between them land on the same pixel.
+`Java2DFrameRenderer` pipeline. The game's luck is seeded, so the same commands show the same fight. Two spawns with no `tick` between them land on the same pixel.
 
 `record` plays the ticks and paints every frame between them (2 per tick by default) as the live board would at 1x,
 into a looping GIF and `<path>-strip.png`: up to 18 evenly picked frames side by side, each labelled with its tick.
@@ -204,6 +206,18 @@ render .claude/skills/jtd-run/shots/scene.png
 quit
 EOF
 ```
+
+## tower_sheets.py - every picture a tower is judged by
+
+`python .claude/skills/jtd-run/tower_sheets.py <TOWER> <out dir> [sheets=tiers,nodes,states,fire,block] [old=<worktree>] [only=<text>]`,
+run from the root of the worktree under work after "Build". It reads the nodes from the tower's own tree, so it fits every
+tower, and lays out one picture a sheet (`fire` one for every four strips): tiers and picks; every node alone; every state
+and the fullest sets; each pick firing, frame by frame round its busiest moment; a block in a fight, also as `block.gif`.
+Whole, it takes about two minutes. It also says which nodes leave the standing tower unchanged and which picks fire alike.
+
+`old=` puts a compiled worktree of an earlier commit above today's in the same fight. `only=` renders just the tiles or
+strips whose name holds the text: use it in a round, and the whole set at a part's end. The single pictures stay in
+`<out dir>/raw`. Read the sheets, not those.
 
 ## PreviewEnemy - one enemy's body and rank badge
 

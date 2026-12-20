@@ -12,7 +12,9 @@ import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.tower.Tower;
 import td.tower.TowerFactory;
+import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeTree;
 import td.ui.board.BoardRenderer;
 import td.ui.board.Java2DFrameRenderer;
 import td.ui.board.PaintClock;
@@ -20,6 +22,7 @@ import td.ui.enemy.TurnLengths;
 import td.ui.render.RenderFrame;
 import td.world.GameHost;
 import td.world.GameWorld;
+import td.util.RandomSource;
 import td.util.TickRate;
 import td.wave.Wave;
 import td.wave.WaveContent;
@@ -61,13 +64,16 @@ public class PreviewBoard {
     private static boolean squint = false;
     private static int path = 0;
     private static int[] crop = null;
+    // One painter a level, as the live board has: it keeps the painted ground, which is most of a frame's work here.
+    private static Java2DFrameRenderer painter = new Java2DFrameRenderer(PaintClock.none());
     // While damage numbers are on, one renderer keeps them for the session, on a wall clock of its own.
     private static BoardRenderer numbersRenderer = null;
     private static double wallClock = 0;
     private static double pace = 1;
 
     public static void main(String[] args) throws Exception {
-        engine = new GameEngine(GameHost.noOp());
+        // Seeded, so the same commands show the same fight: an old look beside a new one.
+        engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(1));
 
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
         String line;
@@ -97,6 +103,12 @@ public class PreviewBoard {
             case "place" -> placeTower(rest.trim());
             case "upgrade" -> upgradeTower(rest.trim());
             case "bars" -> fillBars(rest.trim());
+            case "tier" -> openTier(rest.trim());
+            case "nodes" -> listNodes(rest.trim());
+            case "unselect" -> {
+                engine.unSelectTower();
+                System.out.println("OK unselect");
+            }
             case "spawn" -> spawnEnemy(rest.trim());
             case "script" -> spawnScript(rest.trim());
             case "effect" -> applyEffect(rest.trim());
@@ -159,6 +171,7 @@ public class PreviewBoard {
         levelIndex = index;
         LevelDefinition level = new BuiltInLevelCatalog().levels().get(index);
         engine.loadLevel(level);
+        painter = new Java2DFrameRenderer(PaintClock.none());
         gameTime = 0;
         GameWorld world = engine.getGameWorld();
         System.out.println("OK level " + index + " (" + level.name() + "), board " + world.getBoard().maxX()
@@ -295,6 +308,32 @@ public class PreviewBoard {
         System.out.println("OK bars " + tower.abilities().size() + " abilities filled");
     }
 
+    /** {@code tier <x> <y> <n>}: gives the tower at a cell the XP that opens tier {@code n}, so it looks and acts as one that earned it. */
+    private static void openTier(String args) {
+        String[] parts = args.split("\\s+");
+        Tower tower = engine.cells().at(Integer.parseInt(parts[0]), Integer.parseInt(parts[1])).tower().orElseThrow();
+        int tier = Integer.parseInt(parts[2]);
+        int missing = tower.upgradeTree().tiers().get(tier).xp() - tower.experience().xp();
+        if (missing > 0) {
+            tower.earnXp(missing);
+        }
+        System.out.println("OK tier " + tower.upgradeTree().highestOpenTier(tower, engine.getGameWorld()));
+    }
+
+    /** {@code nodes <x> <y>}: the tower's nodes to buy, a line each: tier, name, its cluster or -, what it needs first or -. */
+    private static void listNodes(String args) {
+        String[] parts = args.split("\\s+");
+        UpgradeTree tree = engine.cells().at(Integer.parseInt(parts[0]), Integer.parseInt(parts[1])).tower().orElseThrow()
+                .upgradeTree();
+        for (UpgradeNode node : tree.nodes()) {
+            List<String> before = tree.pathTo(node).stream().filter(n -> !n.equals(node)).map(UpgradeNode::displayName).toList();
+            System.out.println("NODE|" + node.tier() + "|" + node.displayName() + "|"
+                    + tree.clusterOf(node).map(UpgradeCluster::name).orElse("-") + "|"
+                    + (before.isEmpty() ? "-" : String.join(",", before)));
+        }
+        System.out.println("OK nodes " + tree.nodes().size());
+    }
+
     // Starts placing a tower and points at a cell, so the render shows the placement highlight.
     private static void hoverPlace(String args) {
         String[] parts = args.split("\s+");
@@ -414,6 +453,7 @@ public class PreviewBoard {
         }
         engine.loadLevel(level.withGround(td.board.BoardGround.of(floor, ground.motif(), motif)
                 .withLight(td.board.BoardLight.of(key, shadow, air)).withHaze(haze)));
+        painter = new Java2DFrameRenderer(PaintClock.none());
         gameTime = 0;
         System.out.println("OK ground " + args);
     }
@@ -502,7 +542,7 @@ public class PreviewBoard {
         Graphics2D g2 = image.createGraphics();
         g2.scale(zoom, zoom);
         g2.translate(-x, -y);
-        new Java2DFrameRenderer(PaintClock.none()).paint(g2, frame);
+        painter.paint(g2, frame);
         g2.dispose();
         return squint ? Film.squint(image, zoom) : image;
     }
