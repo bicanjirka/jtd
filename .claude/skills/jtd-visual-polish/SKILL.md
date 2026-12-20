@@ -1,6 +1,6 @@
 ---
 name: jtd-visual-polish
-description: How jTD's visuals are redrawn and polished - brief, flat style, films, in-play pictures, strict review rounds, speed check - with the Mortar's blasts as the benchmark. Use whenever asked to improve, redraw, polish, uplift or design how anything on the board looks (a shot, trail, blast, effect, ground, tower, enemy, sign), or to review such work.
+description: How jTD's visuals are redrawn and polished - brief, flat style, films, in-play pictures, strict review rounds, speed check - with the Mortar's blasts as the benchmark. Use whenever asked to improve, redraw, polish, uplift or design how anything on the board looks (a shot, trail, blast, effect, ground, tower, enemy, sign), or to review such work. A whole tower goes through jtd-visual-polish-of-tower, which uses this skill for each of its parts.
 ---
 
 # Polishing a visual
@@ -21,7 +21,10 @@ hold up.
    once, film it once into `<job>/old/`, and take the speed baseline from it. Its hash is the first line of
    `<job>/journal.md`. There are only two builds, `before` and the work's own. Write down what is wrong with each kind in
    one line. Look at its neighbours too: redraw small ones that clash with the new look and name them in the commit and
-   the report; only point out larger ones.
+   the report; only point out larger ones. Ask first whether it should be there at all: what no player acts on, tells
+   two things apart by or needs as the cause of something seen is a candidate to remove, not to redraw, and removing
+   it is the owner's yes. What this skill has shipped (`docs/features/FEATURE-board-clarity.md`, "Redrawn one family at
+   a time") is not redone: new work is built round it, and a change to its shape, colours or timing is the owner's yes.
 2. **Write the brief**: what each thing must *say* (what it is, how strong, where it reaches), what stays (rules, radii, timing the
    game decides), what it is judged by. Give the aim, not the shapes: whoever draws it invents the look.
 3. **Draft every kind quickly**, in one sheet, before polishing any. A family is judged side by side. Show the owner a
@@ -76,6 +79,19 @@ is committed.
 - Does its reach show at the true radius?
 - Is it seen on the darkest floor? Can the enemies in it be seen again quickly?
 - Is the rank right beside its siblings? What comes many a second must be small and calm; only the rare may be large.
+
+## What to ask of what stands
+
+A tower, an enemy, anything that lasts is judged from stills in a sheet and one clip in play, not from films.
+
+- List first every state and mark it can show. Is each still told, and the fullest set it can carry at once?
+- Are its tiers or ranks told apart side by side, without colour, at 1x and at 0.5x?
+- Is it calm when idle? Nothing glows or moves that no player acts on, and what persists stays inside rule 5's
+  saturation.
+- In a dense block of its kind and under `squint`, is each still one thing, and are the enemies beside it still seen?
+- Beside its own shots, hits and grounds in play, is it one style with them?
+- Does it clear the look checks under every level's light (`TowerArtSheets docs/art looks`)?
+- Do its buy tile and Info pane still agree with the board?
 
 ## Speed
 

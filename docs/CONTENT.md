@@ -27,6 +27,21 @@ Every tower climbs the same tiers, each opened by its XP alone:
 A tower shows its tier in its body: each of Tiers I to III stands taller on a wider footing, and Tier IV, no taller,
 thicker.
 
+### Tower lore
+
+What each tower is, in a line. A tower's look, its picks' looks and its creatures are drawn from it; a look or a creature
+gets its line when its tower is polished (`docs/features/FEATURE-tower-visual-polish.md`).
+
+| Tower | Lore |
+|---|---|
+| Sniper | Patient marksman, deadlier the longer they fire |
+| Burst | Cheap stone thrower until storm or curse moves in |
+| Mortar | Old siege gun; the next shell decides the shot |
+| Scorcher | Furnace that burns all it reaches, then refills |
+| Aerie | Nest whose birds catch whoever would escape |
+| Obelisk | Old stone; near it time gets heavy |
+| Beacon | Lighthouse: fights nothing, shows everything |
+
 ## Enemies
 
 What an enemy reacts with (on death, a dodge, a crit, its first hit) takes effect at once, and a reaction to what

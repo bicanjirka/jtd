@@ -54,8 +54,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **Names for three free Tier IV nodes**: "Slow Fade", "Full Bars" and "Double Crack" are working names. Idea only.
 - **The Aerie's Alarm beside Alarm Pheromone**: the tower's Alarm and the Drone's ability share a word; rename one if
   players mix them up. Idea only.
-- **The visual polish of Tier IV**: every Tier IV node, creature and spell has the simplest look that reads
-  (`/jtd-visual-polish`). Idea only.
 - **A frozen bonus for the Yeti's cold**: the Yeti's Breath hurts a frozen enemy no more, where the Mortar's frost
   ground hurts it three times as hard. Idea only.
 

@@ -127,7 +127,7 @@ enemy both show rising yellow-green motes, so after a Nuke the two can't be told
 ## Out of scope
 
 - **The look of enemies and towers** (2026-12-20): no faceted bodies, no new plinths, no gem lamps. Only a body's size
-  and the Aerie's nest change.
+  and the Aerie's nest change. A tower's look is `FEATURE-tower-visual-polish.md`'s.
 - Any number of the game: damage, ranges, prices.
 - Panels, the toolbar and the art of the level select.
 

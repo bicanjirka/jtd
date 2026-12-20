@@ -39,7 +39,7 @@
 ## Painting
 
 - A look that is drawn or redrawn follows `docs/UI.md`, "The flat style", and is made and reviewed as the
-  `jtd-visual-polish` skill says.
+  `jtd-visual-polish` skill says, a whole tower as `jtd-visual-polish-of-tower` says.
 - Every colour, shape and stroke of board content is keyed by a role, never by a domain type: its row in its role's
   table (`EnemyBeings`, `TowerLooks`, `MarkerLooks`, `ZoneLooks`, `EffectLooks`). `Palette` holds only interface tones.
   Before choosing a colour, read `docs/UI.md`.

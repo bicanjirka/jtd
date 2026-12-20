@@ -1,0 +1,95 @@
+# Feature Request: Tower visual polish
+
+> **Status: in progress, one tower at a time,** by the `jtd-visual-polish-of-tower` skill. The Mortar is first.
+
+## Summary
+
+Each tower is polished as a whole: its body at every tier, the looks its picks give it, what its nodes show on it, its
+shots, grounds and spells. The effects redrawn since 2026-12-17 are liked and are the fixed point: the rest of a tower
+is brought up to them, in the style of `docs/UI.md`, "The flat style".
+
+## Towers
+
+A part is done when it is committed; a tower's inventory is `tower-visual-polish/<tower>.md`.
+
+| Tower | Inventory | Body | Cues | Shots | Grounds | Abilities | Wrap-up |
+|---|---|---|---|---|---|---|---|
+| Mortar | | | | | | | |
+| Sniper | | | | | | | |
+| Burst, Stormcaller, Hexer | | | | | | | |
+| Scorcher | | | | | | | |
+| Aerie | | | | | | | |
+| Obelisk | | | | | | | |
+| Beacon | | | | | | | |
+
+**Shipped before this request,** and built round, not redone:
+
+| Tower | Look |
+|---|---|
+| Mortar | The Nuke, the seven blasts, the burning, tar and frost ground, the shells in flight and their trails, the aftershock |
+| Aerie | The missiles in flight and their trails |
+| Scorcher | The four fires, how their colours merge, the burn rim |
+| Burst | The Stormcaller's and the Hexer's shots and hits, the curses' tails, the bare Burst's hit |
+
+## Current state (what exists today)
+
+- Tower bodies are the painted set of the tower revamp. They stand beside flat blasts, fire and shots.
+- Every tower shows its tier by one rule: taller at Tiers I to III, thicker at IV. It says which tier, not what the tier
+  gave.
+- A node shows on a tower as a cue on one of its parts, or, where a fork or a pick remakes the tower, as a look of its
+  own. No list says which node shows what, or why one shows and its sibling does not.
+- A tower's lore was one line in a shipped request; it is in `docs/CONTENT.md`, "Tower lore", since this request.
+
+## What this feature adds
+
+- A flat body for every tower and every pick's look, drawn from its lore.
+- Tiers that show what they gave: one shared ladder in the footing, and above it one part of the body changed toward
+  the tier's free node.
+- Every node checked: whether it should show on the board, and whether alike nodes are treated alike.
+- The tower's remaining shots, hits, grounds, spells and creatures to the bar of the Mortar's blasts.
+- Calm towers: nothing glows or moves idle that no player acts on.
+
+Out of scope: any number of the game; the panels' layout and the upgrade tree; enemies.
+
+## Interconnections
+
+- `FEATURE-board-clarity.md` left the look of towers to this request. Its families 4 and 6 are towers' effects (the
+  Burst's lightning and clouds, the Aerie's nest and birds, the Sniper's trail, the reload steam): whichever request
+  reaches one first redraws it, and it is a shipped look for the other.
+- `TODO.md`, "Dark things get lost on dark ground", decides how a dark body such as the Shade's is seen.
+
+## Constraints and open risks
+
+- Paint at 2x is near its limit (`FEATURE-board-clarity.md`); a body is a kept picture, and its cost is measured.
+- The buy tile and the Info pane paint the same body, so they change with it.
+- A body approved on a sheet may fail on a board: each is accepted in play, beside its own effects.
+
+## Decisions made
+
+By the requester on 2026-12-20.
+
+- ✅ **The body is redrawn,** not only what lies round it. Board clarity's cut of the faceted towers moved this work
+  here; it did not drop it.
+- ✅ **Board clarity's earlier picks for towers are direction only:** straight edges stay straight, one shared tier
+  ladder, no idle glow. The octagon plinth, its inlays, the gem lamps and how faceted a body is are found in the first
+  tower's drafts. Turned down: all three as decided; only the glow rule.
+- ✅ **A shared tier ladder in the footing, and one part per tier toward its free node.** A mechanic gets a part of its
+  own, a stat reshapes a part that is there. Turned down: tiers that are wholly each tower's own; an accent for mechanics
+  only.
+- ✅ **A node shows on the board if the player acts on it, it tells two towers of a type apart, or it explains something
+  seen.** Today's patterns are mostly followed: what nodes show is validated, and a node missing where its sibling shows
+  is found. Turned down: acts or tells apart only; anything paid for.
+- ✅ **The requester approves every visual added to or removed from a node** before it is drawn; keep and redraw go
+  ahead.
+- ✅ **Shipped looks stay.** Only where one meets the new body may change without asking; a change to its shape, colours
+  or timing needs the requester's yes, and only when no body fits. Turned down: never touched; the skill decides.
+- ✅ **The Mortar is first** and sets the bar for a body, beside the blasts. It has no aiming head, so a head's bar waits
+  for the second tower. Turned down: the Sniper; the Scorcher.
+- ✅ **Lore lives in `docs/CONTENT.md`.** Turned down: a job's journal; asked each time.
+- ✅ **Off the board the tower follows and is not redesigned.** A pictogram changes only with its node's board visual;
+  whatever else is seen off the board goes to `TODO.md` for the requester.
+
+## Open questions
+
+- ❔ The order after the Mortar: ⭐ the Sniper, the simplest tower with a head.
+- ❔ The shared ladder's shape, and how flat or faceted a body is: from the Mortar's drafts.
