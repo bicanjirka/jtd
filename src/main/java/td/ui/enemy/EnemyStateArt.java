@@ -23,7 +23,6 @@ import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
 
@@ -73,15 +72,23 @@ final class EnemyStateArt {
     /** Spellproof's lilac sits inside a Doom's violet aura: lifted toward white, it stays the palest stroke there. */
     private static final double SPELLPROOF_LIFT = 0.35;
     /** A sprinter's streaks behind it: how many, how far apart up its body, how long, and how far they drift back. */
-    private static final int STREAKS = 2;
-    private static final float STREAK_LENGTH = 0.9f;
-    private static final float STREAK_DRIFT = 0.4f;
-    private static final float STREAK_WIDTH = 0.09f;
-    private static final float STREAK_ALPHA = 0.7f;
+    private static final int STREAKS = 3;
+    private static final double STREAK_LENGTH = 1.5;
+    private static final double STREAK_FROM = 0.95;
+    private static final double STREAK_DRIFT = 0.7;
+    private static final double STREAK_WIDTH = 0.26;
+    private static final double STREAK_LOWEST = 0.3;
+    private static final double STREAK_APART = 0.45;
+    private static final double STREAK_PALE = 0.35;
     private static final float STREAK_RADII_PER_CYCLE = 2.5f;
-    /** A hastened enemy's after-image: how far behind it, in body radii, and how strong. */
-    private static final float ECHO_BEHIND = 0.9f;
-    private static final float ECHO_ALPHA = 0.28f;
+    /** A hastened enemy's crescents, in body radii: how many, how high up its body, where they open, how far they drift, how large. */
+    private static final int WAKES = 2;
+    private static final double WAKE_UP = 0.75;
+    private static final double WAKE_FROM = 0.95;
+    private static final double WAKE_DRIFT = 1.1;
+    private static final double WAKE_HALF = 0.85;
+    private static final double WAKE_WIDTH = 0.3;
+    private static final float WAKE_RADII_PER_CYCLE = 4f;
 
     private EnemyStateArt() {
     }
@@ -103,45 +110,60 @@ final class EnemyStateArt {
 
     /**
      * The rim of the strongest boon on the body's outline, baked into its picture and laid over it; a sprinter's streaks
-     * behind it and a hastened enemy's after-image as it speeds on.
+     * behind it and a hastened enemy's crescents of wind as it speeds on.
      */
     static void paintRim(Graphics2D g2, EnemyRimDraw rim, int scale, SceneLight light) {
         if (rim.alpha() <= 0f) {
             return;
-        }
-        if (rim.held() && rim.boon() == MarkerLook.HASTENED) {
-            double heading = rim.body().headingRadians();
-            float behind = rim.body().scale() * ECHO_BEHIND;
-            EnemySprites.paintEcho(g2, rim.body(), (float) -Math.cos(heading) * behind,
-                    (float) -Math.sin(heading) * behind, light, ECHO_ALPHA * rim.alpha());
         }
         Color boon = EnemyLooks.givenColor(rim.boon());
         Color lit = rim.boon() == MarkerLook.SPELLPROOF ? BeingPainter.mix(boon, Color.WHITE, SPELLPROOF_LIFT) : boon;
         EnemySprites.paintRimmed(g2, rim.body(), lit, light, rim.alpha());
         if (rim.held() && rim.boon() == MarkerLook.SPRINTING) {
             streaks(g2, rim, boon);
+        } else if (rim.held() && rim.boon() == MarkerLook.HASTENED) {
+            wake(g2, rim, boon);
         }
     }
 
-    /** Two short streaks behind a sprinter, drifting back as it walks. */
-    private static void streaks(Graphics2D g2, EnemyRimDraw rim, Color color) {
-        Stroke stroke = g2.getStroke();
-        float r = rim.body().scale();
-        double heading = rim.body().headingRadians();
-        float backX = (float) -Math.cos(heading);
-        float backY = (float) -Math.sin(heading);
-        g2.setStroke(new BasicStroke(r * STREAK_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        for (int i = 0; i < STREAKS; i++) {
-            double drift = EnemyEffects.frac(rim.body().walked() / (r * STREAK_RADII_PER_CYCLE) + i * 0.5);
-            float from = r * (1.1f + (float) drift * STREAK_DRIFT);
-            float up = r * (0.55f + 0.5f * i);
-            float x0 = rim.body().x() + backX * from;
-            float y0 = rim.body().y() - up + backY * from;
-            g2.setColor(EnemyEffects.faded(color, STREAK_ALPHA * rim.alpha() * (1 - drift)));
-            g2.draw(new Line2D.Float(x0, y0, x0 + backX * r * STREAK_LENGTH,
-                    y0 + backY * r * STREAK_LENGTH));
+    /** Crescents of wind a hastened enemy leaves behind it, each opening at its back and thinning away as it speeds on. */
+    private static void wake(Graphics2D g2, EnemyRimDraw rim, Color color) {
+        AffineTransform board = g2.getTransform();
+        double r = rim.body().scale();
+        g2.translate(rim.body().x(), rim.body().y() - r * WAKE_UP);
+        g2.rotate(rim.body().headingRadians());
+        g2.scale(r, r);
+        g2.setColor(EnemyEffects.faded(BeingPainter.mix(color, Color.WHITE, STREAK_PALE), rim.alpha()));
+        for (int i = 0; i < WAKES; i++) {
+            double drift = EnemyEffects.frac(rim.body().walked() / (r * WAKE_RADII_PER_CYCLE) + (double) i / WAKES);
+            double there = Math.sin(Math.PI * drift);
+            double back = -WAKE_FROM - WAKE_DRIFT * drift;
+            double half = WAKE_HALF * (1 - 0.4 * drift);
+            Path2D.Double crescent = new Path2D.Double();
+            crescent.moveTo(back + half * 0.7, -half);
+            crescent.quadTo(back - half * 0.7, 0, back + half * 0.7, half);
+            crescent.quadTo(back - half * 0.7 + WAKE_WIDTH * 2 * there, 0, back + half * 0.7, -half);
+            g2.fill(crescent);
         }
-        g2.setStroke(stroke);
+        g2.setTransform(board);
+    }
+
+    /** Slivers of wind behind a sprinter, each growing out from behind it and thinning away as it walks on. */
+    private static void streaks(Graphics2D g2, EnemyRimDraw rim, Color color) {
+        double r = rim.body().scale();
+        double heading = rim.body().headingRadians();
+        double backX = -Math.cos(heading);
+        double backY = -Math.sin(heading);
+        g2.setColor(EnemyEffects.faded(BeingPainter.mix(color, Color.WHITE, STREAK_PALE), rim.alpha()));
+        for (int i = 0; i < STREAKS; i++) {
+            double drift = EnemyEffects.frac(rim.body().walked() / (r * STREAK_RADII_PER_CYCLE) + (double) i / STREAKS);
+            double there = Math.sin(Math.PI * drift);
+            double from = r * (STREAK_FROM + drift * STREAK_DRIFT);
+            double x = rim.body().x() + backX * from;
+            double y = rim.body().y() - r * (STREAK_LOWEST + STREAK_APART * i) + backY * from;
+            double length = r * STREAK_LENGTH * there;
+            g2.fill(FlatShapes.sliver(x, y, x + backX * length, y + backY * length, r * STREAK_WIDTH * there));
+        }
     }
 
     /** The block of ice round a frozen enemy, seen from above: a kept picture placed whole. */
