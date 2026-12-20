@@ -5,7 +5,6 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.tower.BuffEmitter;
 import td.tower.FireClock;
-import td.tower.MomentMemory;
 import td.tower.NodeWords;
 import td.tower.PrismMark;
 import td.tower.Tower;
@@ -18,7 +17,6 @@ import td.tower.TowerSite;
 import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerVisitor;
-import td.tower.TurnClock;
 import td.tower.TurretAim;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeNode;
@@ -28,7 +26,6 @@ import td.util.ThreadConfined;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalInt;
 
 
 /**
@@ -58,7 +55,6 @@ public final class SniperTower implements TowerKind {
             .with(TowerStat.AIM_STACKS, 0f).with(TowerStat.AIM_STACKS_PER_SHOT, 0f);
 
     private final TowerSite site;
-    private final TurnClock clock;
     private final TowerStatPublisher published;
     private final TurretAim turretAim;
     private final OwnedMechanics<SniperMechanic> mechanics;
@@ -70,15 +66,12 @@ public final class SniperTower implements TowerKind {
     private final SniperSheet sheet;
     private final SniperTells tells;
     private FireClock fireClock = new FireClock(COOLDOWN_MAX);
-    // When the last shot was fired, kept past a wave's end for the look.
-    private OptionalInt firedAt = OptionalInt.empty();
 
-    SniperTower(TowerSite site, TurnClock clock, TowerStatPublisher published, OwnedMechanics<SniperMechanic> mechanics,
+    SniperTower(TowerSite site, TowerStatPublisher published, OwnedMechanics<SniperMechanic> mechanics,
                 SteadyAim aim, SniperFlights flights, SniperRifle rifle, SniperSpells spells, SniperChase chase,
                 SniperSheet sheet, SniperTells tells) {
         this.mechanics = mechanics;
         this.site = site;
-        this.clock = clock;
         this.published = published;
         this.turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.site.restHeading());
         this.aim = aim;
@@ -108,7 +101,7 @@ public final class SniperTower implements TowerKind {
         SniperSights sights = new SniperSights(parts.site(), parts.published(), enemies);
         SniperSpells spells = new SniperSpells(parts.abilityBars(), parts.clock(), casts, sights, rifle);
         SniperChase chase = new SniperChase(sights, mechanics);
-        return new SniperTower(parts.site(), parts.clock(), parts.published(), mechanics, aim, flights, rifle, spells,
+        return new SniperTower(parts.site(), parts.published(), mechanics, aim, flights, rifle, spells,
                 chase, new SniperSheet(aim, mechanics, sights::spec),
                 new SniperTells(parts.arming(), parts.statuses(), mechanics, chase::target,
                         () -> BarrelKind.of(parts.published().upgrades().owned(), barrels)));
@@ -200,7 +193,6 @@ public final class SniperTower implements TowerKind {
     private void fire(EnemyMob target) {
         double waitRate = this.rifle.fire(target);
         this.chase.fired();
-        this.firedAt = OptionalInt.of(this.clock.now());
         // The wait after a shot is the period at the rate it was fired with, its own bonus added; the clock counts it
         // at the rate the stacks it built give, so it is paid as a share of the period at that rate.
         this.fireClock.spend(this.published.stats().attackRate() / waitRate);
@@ -220,19 +212,19 @@ public final class SniperTower implements TowerKind {
         return this.spells.aimedAt();
     }
 
-    /** The last shot that arrived, for drawing its trace; empty before the first. */
-    public Optional<ShotTrace> lastShot() {
-        return this.flights.lastShot();
+    /** The shots and hops that arrived in the last moments, for drawing their traces, the newest last. */
+    public List<ShotTrace> recentShots() {
+        return this.flights.recentShots();
     }
 
-    /** The ticks since its last shot left, while they are within {@code window}. */
-    public OptionalInt ticksSinceFired(int gameTime, int window) {
-        return MomentMemory.ticksSince(this.firedAt, gameTime, window);
+    /** The lines a shot struck along in the last moments, for drawing. */
+    public List<StruckLine> recentLines() {
+        return this.flights.recentLines();
     }
 
-    /** The last enemy an execution killed, for drawing its moment; empty before the first. */
-    public Optional<Execution> lastExecution() {
-        return this.flights.lastExecution();
+    /** The enemies executed in the last moments, for drawing, the newest last. */
+    public List<Execution> recentExecutions() {
+        return this.flights.recentExecutions();
     }
 
     /** What it shows of its next shot and of the enemy it aims at. */

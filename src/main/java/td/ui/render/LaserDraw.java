@@ -6,7 +6,7 @@ package td.ui.render;
  * an event.
  */
 public record LaserDraw(float fromX, float fromY, float toX, float toY, float cellPixels, float seconds, Sight sight)
-        implements TowerEffectDraw {
+        implements RifleShotDraw {
 
     /** Why the line is held on its enemy. */
     public enum Sight {

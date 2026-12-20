@@ -89,6 +89,20 @@ On branch `polish-sniper`, worktree `C:/Users/juras/AppData/Local/Temp/claude/sn
   grounds; `before` stays `d2c56bddf`. The stored speed base is as old: part of a difference may be the enemies'.
 - **Reviewed with the shots:** the skill has one Opus review for both parts. The sheets and films are in `new/`.
 
+## Done with the shots
+
+- Every row of the shots, and S2. No row is left for the grounds or the abilities, so the wrap-up is next.
+- **Each round has a head, a streak's edge and a hit of its own** (`SniperShotArt`, `SniperHitArt`); a hop flies as the round
+  that made it and leaves the body it struck. Every shot that just landed has its trace, not only the last.
+- **A Snap Shot turns the rifle** to the caster before it leaves, then back (`SniperPoses.headingOf`). Both spells now have
+  muzzle fire and a case, as any shot.
+- **A Long Shot shows the ground it struck along** at its true width.
+- **The cut of an execution** lies over the bodies, and each of several at once has its own; only the last had one.
+- **Scenes that show the rare ones:** a Snap Shot needs champions that cast (`script 6 champion mender`); an execution a crit
+  that leaves an enemy alive, as on elites at 14 % of their health (`hurt 14`).
+- **Reviewed with the cues** by an Opus reviewer. Left to the wrap-up: the ribbon turns red and long at once as a Frenzy starts,
+  and three of them side by side are one red mass; the rifle ends its turn at a jump as it fires, as it always did.
+
 ## Decided
 
 By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".

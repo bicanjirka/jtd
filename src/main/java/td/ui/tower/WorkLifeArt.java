@@ -23,7 +23,7 @@ import java.util.List;
 /**
  * The life a work shows round its kept pictures, all of it stamps: its lamps breathing awake and low asleep, brighter as
  * it gathers and on its act's beat, guttering while it is jammed; the dust of a tower placed or a tier bought; the glint
- * over the part a node changed; a shot's flash at the muzzle.
+ * over the part a node changed.
  */
 final class WorkLifeArt {
 
@@ -71,7 +71,6 @@ final class WorkLifeArt {
     /** A node's glint: a star this wide, running over the part from one end to the other. */
     private static final double GLINT_REACH = 0.16;
     private static final double GLINT_STRENGTH = 0.9;
-    private static final float FLASH_CELLS = 0.1f;
     /** The gold glint over a light's apprentice: how far it stands over the top, its size, how it twinkles. */
     private static final Color TAUGHT = WorkFooting.GOLD;
     private static final double TAUGHT_ABOVE = 0.3;
@@ -139,7 +138,7 @@ final class WorkLifeArt {
                 : (float) (tower.centerY() + (lamp.y() - LIFT * lamp.z()) * scale);
     }
 
-    /** The moments round the work: dust as it lands, the Tier IV ring, a node's glint and a shot's flash. */
+    /** The moments round the work: dust as it lands, the Tier IV ring, and a node's glint. */
     static void moments(Graphics2D g2, TowerSpriteDraw tower, Work work, Placement head, int scale, SceneLight light) {
         float landing = Math.min(tower.buildProgress(), tower.riseProgress());
         if (landing < 1f) {
@@ -151,16 +150,6 @@ final class WorkLifeArt {
         TowerLife life = tower.life();
         if (life.glint() < 1f) {
             glint(g2, tower, work, head, life, scale);
-        }
-        TowerPose pose = tower.pose();
-        if (pose.flash() && work.anchors().muzzle() > 0) {
-            double heading = tower.headingRadians();
-            double along = work.anchors().muzzle();
-            BeingStamps.paint(g2, StandingMotif.FLASH, EffectLook.LIGHT_HIGH, 0,
-                    (float) (tower.centerX() + head.slideX() + Math.cos(heading) * along * scale),
-                    (float) (tower.centerY() + head.slideY() + (Math.sin(heading) * along
-                            - LIFT * work.anchors().muzzleHeight()) * scale), FLASH_CELLS, scale, light,
-                    Math.clamp(pose.recoil(), 0f, 1f));
         }
     }
 

@@ -137,7 +137,7 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
         if (count.isEmpty() || round.isEmpty()) {
             return null;
         }
-        return new TowerGaugeDraw.Rounds(SniperEffectFrameBuilder.roundOf(List.of(round.get()), false),
+        return new TowerGaugeDraw.Rounds(SniperEffectFrameBuilder.roundOf(List.of(round.get())),
                 count.get().begun(), count.get().every());
     }
 

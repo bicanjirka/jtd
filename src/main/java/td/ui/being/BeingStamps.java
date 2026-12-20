@@ -127,21 +127,11 @@ public final class BeingStamps {
         double lean = (pose - POSES / 2) * LEAN_PER_POSE;
         switch (motif) {
             case PUFF -> puff(parts, pose % 2 == 0 ? 1 : -1, color);
-            case FLASH -> {
-                parts.add(ball(0, 0, 0, 0.4, BeingPainter.mix(color, Color.WHITE, 0.7), BeingPart.Material.LAMP));
-                parts.add(new BeingPart.Halo(at(0, 0, 0), 1.6, color, 0.8));
-            }
             case BEAD -> {
                 parts.add(ball(0, 0, 0, 1, BeingPainter.mix(color, Color.WHITE, 0.35), BeingPart.Material.LAMP));
                 parts.add(new BeingPart.Halo(at(0, 0, 0), 3.2, color, 0.55));
             }
             case CHIP -> parts.add(ball(0, 0, 0.6, 1, color, BeingPart.Material.STONE));
-            case SLIVER -> {
-                double bearing = Math.PI * pose / POSES;
-                double dx = Math.cos(bearing) / 2;
-                double dy = Math.sin(bearing) / 2;
-                parts.add(BeingPart.Limb.soft(at(-dx, -dy, 0), 0.14, at(dx, dy, 0.1), 0.03, color));
-            }
             case SHARD -> shard(parts, SHARD_WAIST, SHARD_LEAN, Math.PI * 2 * pose / POSES, color,
                     sizeCells > SHARD_FACETS_FROM ? 2 : 1);
         }

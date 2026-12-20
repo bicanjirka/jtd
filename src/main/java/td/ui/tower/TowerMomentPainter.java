@@ -4,6 +4,7 @@ import td.ui.paint.SceneLight;
 import td.ui.render.CasingDraw;
 import td.ui.render.FootDustDraw;
 import td.ui.render.MuzzleBlastDraw;
+import td.ui.render.MuzzleFlameDraw;
 import td.ui.render.PumpSteamDraw;
 import td.ui.render.ShellCarryDraw;
 import td.ui.render.SteamDraw;
@@ -16,10 +17,11 @@ final class TowerMomentPainter {
 
     void paint(Graphics2D g2, TowerMomentDraw moment, int scale, SceneLight light) {
         switch (moment) {
-            case CasingDraw casing -> TowerMomentArt.casing(g2, casing, scale, light);
+            case CasingDraw casing -> RifleFireArt.casing(g2, casing);
             case SteamDraw steam -> TowerMomentArt.steam(g2, steam, scale, light);
             case ShellCarryDraw carry -> TowerMomentArt.shellCarry(g2, carry, scale, light);
             case MuzzleBlastDraw blast -> TowerMomentArt.muzzleBlast(g2, blast, scale);
+            case MuzzleFlameDraw flame -> RifleFireArt.muzzle(g2, flame);
             case FootDustDraw dust -> TowerMomentArt.footDust(g2, dust, scale);
             case PumpSteamDraw steam -> TowerMomentArt.pumpSteam(g2, steam, scale);
         }

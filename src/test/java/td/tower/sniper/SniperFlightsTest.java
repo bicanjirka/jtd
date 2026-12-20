@@ -308,7 +308,7 @@ class SniperFlightsTest {
         world.zones().add(Zone.blinding(tower.getX(), tower.getY(), BoardFixtures.SCALE / 2f, Zone.UNTIL_WAVE_END,
                 DisruptionPenalty.blinding(1f), ZoneOwner.nobody()));
         int tick = 1;
-        while (tower.kind().lastShot().isEmpty()) {
+        while (tower.kind().recentShots().isEmpty()) {
             tick = ticks(tower, tick);
         }
         boolean hopped = !tower.kind().hopsInFlight().isEmpty();
@@ -336,7 +336,7 @@ class SniperFlightsTest {
 
         assertThat(wounded.isDead()).isTrue();
         assertThat(tower.kind().tells().executions()).hasValue(1);
-        assertThat(tower.kind().lastExecution()).isPresent();
+        assertThat(tower.kind().recentExecutions()).isNotEmpty();
         assertThat(tower.inspect().kills()).isEqualTo(1);
     }
 
@@ -354,7 +354,7 @@ class SniperFlightsTest {
         assertThat(untouchable.hits().getLast().lethal()).isTrue();
         assertThat(untouchable.isDead()).isFalse();
         assertThat(tower.kind().tells().executions()).hasValue(0);
-        assertThat(tower.kind().lastExecution()).isEmpty();
+        assertThat(tower.kind().recentExecutions()).isEmpty();
     }
 
     /** Executes by {@code line}, with every shot sure to crit. */

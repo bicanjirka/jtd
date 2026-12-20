@@ -17,6 +17,7 @@ import td.tower.proc.HitBonus;
 import td.tower.proc.HitScaling;
 import td.tower.sniper.AimFocus;
 import td.tower.sniper.Bullet;
+import td.tower.sniper.ShotTrace;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.UpgradeNode;
 import td.world.GameWorld;
@@ -84,7 +85,7 @@ class SniperTowerTest {
 
         landFirstShot(tower);
 
-        assertThat(tower.kind().lastShot()).hasValueSatisfying(shot -> assertThat(shot.critical()).isTrue());
+        assertThat(tower.kind().recentShots()).singleElement().matches(ShotTrace::critical);
         assertThat(target.attackers().getFirst().critChance()).isEqualTo(tower.parts().published().stats().critChance());
     }
 

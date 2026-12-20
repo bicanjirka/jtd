@@ -10,7 +10,6 @@ import td.ui.paint.EffectLooks;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
-import td.ui.render.CasingDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.FootDustDraw;
 import td.ui.render.LoadedShell;
@@ -32,7 +31,7 @@ import java.awt.geom.Path2D;
 import java.util.List;
 
 /**
- * A tower's moments on the tick clock, in the beings' hand: a brass casing tumbling from a rifle, steam off a nozzle, a
+ * A tower's moments on the tick clock, in the beings' hand: steam off a nozzle, a
  * shell carried in the loader's arm into a mortar, a mortar's spit, the dust at its feet and the steam off its pump, a
  * frenzied turret's ember flecks. Each is a few kept {@link BeingStamps} placed by its draw's progress, so nothing is
  * kept between frames and nothing is filled live but a shadow and the loader's arm.
@@ -42,15 +41,6 @@ final class TowerMomentArt {
     private static final int LAST_TONE = EffectLooks.TONE_STEPS - 1;
     /** How far a full gust carries what drifts over its life, in cells. */
     private static final double WIND_DRIFT = 0.25;
-
-    /** The casing flies this share of its moment, then lies still, fading over the last share. */
-    private static final double CASING_FLIGHT = 0.6;
-    private static final double CASING_FADE = 0.2;
-    private static final double CASING_OUT = 0.3;
-    private static final double CASING_AHEAD = 0.8;
-    private static final double CASING_HOP = 0.22;
-    private static final float CASING_LENGTH_CELLS = 0.12f;
-    private static final int CASING_TURNS = 3;
 
     private static final int STEAM_PUFFS = 5;
 
@@ -78,28 +68,6 @@ final class TowerMomentArt {
 
 
     private TowerMomentArt() {
-    }
-
-    /** Kicked out ahead and to the rifle's right, tumbling up and over, lying a moment where it lands, gone. */
-    static void casing(Graphics2D g2, CasingDraw casing, int scale, SceneLight light) {
-        double progress = casing.progress();
-        if (progress < 0 || progress >= 1) {
-            return;
-        }
-        double heading = casing.headingRadians();
-        double side = heading + Math.PI / 2;
-        double flown = Math.min(1, progress / CASING_FLIGHT);
-        double out = CASING_OUT * Easing.out(flown);
-        double ahead = CASING_AHEAD * flown;
-        double high = casing.breechCells() * (1 - flown) + CASING_HOP * Math.sin(Math.PI * flown);
-        float x = (float) (casing.centerX() + (Math.cos(side) * out + Math.cos(heading) * ahead) * scale);
-        float groundY = (float) (casing.centerY() + (Math.sin(side) * out + Math.sin(heading) * ahead) * scale);
-        float alpha = (float) Math.min(1, (1 - progress) / CASING_FADE);
-        g2.setColor(TowerLifeArt.faded(SHADOW, 0.3 * alpha));
-        g2.fill(new Ellipse2D.Double(x - scale * 0.03, groundY - scale * 0.012, scale * 0.06, scale * 0.024));
-        int pose = flown < 1 ? (int) (flown * CASING_TURNS * BeingStamps.POSES) % BeingStamps.POSES : 0;
-        BeingStamps.paint(g2, StandingMotif.SLIVER, EffectLook.CASING_BRASS, 0, x,
-                (float) (groundY - TowerAnchors.LIFT * high * scale), CASING_LENGTH_CELLS, scale, light, alpha, pose);
     }
 
     /** Puffs that leave one after another, rise, drift, swell, grey and thin out. */

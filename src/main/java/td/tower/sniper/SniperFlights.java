@@ -11,6 +11,7 @@ import td.enemy.HitResult;
 import td.path.Vec2;
 import td.tower.AbilityBars;
 import td.tower.Arrivals;
+import td.tower.MomentMemory;
 import td.tower.ShotArming;
 import td.tower.ShotFlight;
 import td.tower.TowerHits;
@@ -26,12 +27,11 @@ import td.util.ThreadConfined;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * What the Sniper has in flight: its bullets and ricochet hops, each landed as it arrives, settled by the owned
  * mechanics, reported, and reacted to through {@link ShotActions}. What is in flight is fight state, which
- * {@link #endFight()} replaces whole; the last shot that landed is kept past it for the look.
+ * {@link #endFight()} replaces whole; the shots that just landed are kept past it for the look.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class SniperFlights {
@@ -53,8 +53,10 @@ public final class SniperFlights {
     private final OwnedMechanics<SniperMechanic> mechanics;
     private final AbilityBars bars;
     private InFlight inFlight = new InFlight();
-    // The last shot as it landed, kept past a wave's end for the look.
-    private Optional<ShotTrace> lastShot = Optional.empty();
+    // The shots that just landed, the newest last, kept past a wave's end for the look.
+    private final List<ShotTrace> landed = new ArrayList<>();
+    private final List<StruckLine> lines = new ArrayList<>();
+    private final List<Execution> executions = new ArrayList<>();
 
     SniperFlights(TowerSite site, TurnClock clock, EnemyRegistry enemies, RandomSource random, ShotArming arming,
                   TowerHits hits, OwnedMechanics<SniperMechanic> mechanics, AbilityBars bars) {
@@ -85,28 +87,36 @@ public final class SniperFlights {
 
     /** Lands every hop and every bullet whose flight ends now. */
     void landArrived() {
+        this.landed.removeIf(trace -> MomentMemory.forgets(trace.landedAt(), this.clock.now()));
+        this.lines.removeIf(line -> MomentMemory.forgets(line.tick(), this.clock.now()));
+        this.executions.removeIf(execution -> MomentMemory.forgets(execution.tick(), this.clock.now()));
         Arrivals.takeDue(this.inFlight.hops, hopping -> hopping.hop().bullet().landsAt(), this.clock.now())
-                .forEach(hopping -> this.land(hopping.hop().bullet(), hopping.chain()));
+                .forEach(hopping -> this.landed.add(this.land(hopping.hop().bullet(), hopping.chain()).withHop(hopping.hop())));
         Arrivals.takeDue(this.inFlight.bullets, fired -> fired.bullet().landsAt(), this.clock.now())
                 .forEach(fired -> {
-                    this.lastShot = Optional.of(this.land(fired.bullet(), fired.chain()));
+                    this.landed.add(this.land(fired.bullet(), fired.chain()));
                     fired.claim().release();
                 });
     }
 
+    /** {@code bullet} arrives; tells what it was, how it struck and where, for drawing its trace. */
+    private ShotTrace land(Bullet bullet, ShotChain chain) {
+        ShotTrace.Strike strike = this.strikeOf(bullet, chain);
+        return ShotTrace.of(bullet, bullet.target().position(), strike, this.clock.now());
+    }
+
     /**
      * A bullet or a hop arrives with the stats it was fired with: it hits its target, or is lost when the target is
-     * gone; then what landed earns the bars, unless a spell cast it, and is settled and reacted to. Tells how it went,
-     * for drawing its trace.
+     * gone; then what landed earns the bars, unless a spell cast it, and is settled and reacted to. Tells how it went.
      */
-    private ShotTrace land(Bullet bullet, ShotChain chain) {
+    private ShotTrace.Strike strikeOf(Bullet bullet, ShotChain chain) {
         EnemyMob target = bullet.target();
         if (!target.validTarget()) {
-            return this.traceOf(bullet, false);
+            return ShotTrace.Strike.MISSED;
         }
         HitResult hit = this.strike(bullet);
         if (hit.dodged()) {
-            return this.traceOf(bullet, false);
+            return ShotTrace.Strike.MISSED;
         }
         if (!bullet.shot().cast()) {
             this.bars.earn(HIT_UNITS);
@@ -114,7 +124,7 @@ public final class SniperFlights {
         ShotResult landed = ShotResult.of(target, hit.critical(), target.isDead(), bullet.shot().rounds());
         boolean critical = this.settle(chain.isHopping() ? landed.asHop() : landed,
                 new Actions(bullet, hit, chain.landedOn(target)), this.mechanics.all());
-        return this.traceOf(bullet, critical);
+        return critical ? ShotTrace.Strike.CRIT : ShotTrace.Strike.HIT;
     }
 
     /**
@@ -133,10 +143,6 @@ public final class SniperFlights {
         return result.critical();
     }
 
-    private ShotTrace traceOf(Bullet bullet, boolean critical) {
-        return new ShotTrace(bullet.target().position(), critical, bullet.shot(), this.clock.now());
-    }
-
     /** The bullet's hit on its target, with the stats it was fired with. */
     private HitResult strike(Bullet bullet) {
         SniperShot shot = bullet.shot().aimed();
@@ -144,14 +150,19 @@ public final class SniperFlights {
                 shot.attack());
     }
 
-    /** The last shot that arrived, for drawing its trace; empty before the first. */
-    Optional<ShotTrace> lastShot() {
-        return this.lastShot;
+    /** The shots and hops that arrived in the last moments, for drawing their traces, the newest last. */
+    List<ShotTrace> recentShots() {
+        return List.copyOf(this.landed);
     }
 
-    /** The last enemy an execution killed, for drawing its moment; empty before the first. */
-    Optional<Execution> lastExecution() {
-        return this.inFlight.lastExecution;
+    /** The lines a shot struck along in the last moments, for drawing. */
+    List<StruckLine> recentLines() {
+        return List.copyOf(this.lines);
+    }
+
+    /** The enemies executed in the last moments, for drawing, the newest last. */
+    List<Execution> recentExecutions() {
+        return List.copyOf(this.executions);
     }
 
     /** The bullets on their way, oldest first. */
@@ -195,8 +206,7 @@ public final class SniperFlights {
             AttackProfile finisher = AttackProfile.none().asPeriodic();
             SniperFlights.this.hits.deal(target, Damage.lethal(DamageType.PHYSICAL), finisher);
             if (target.isDead()) {
-                SniperFlights.this.inFlight.lastExecution = Optional.of(new Execution(target.position(),
-                        SniperFlights.this.clock.now(), target));
+                SniperFlights.this.executions.add(new Execution(target.position(), SniperFlights.this.clock.now(), target));
             }
             return target.isDead();
         }
@@ -228,7 +238,7 @@ public final class SniperFlights {
             }
             EnemyMob next = others.get(SniperFlights.this.random.nextIndex(others.size()));
             ShotChain hopped = this.chain.hoppedOn(ricochet.share());
-            SniperFlights.this.inFlight.hops.add(new Hopping(new Hop(from.position(), new Bullet(hopped.leg(),
+            SniperFlights.this.inFlight.hops.add(new Hopping(new Hop(from.position(), from, new Bullet(hopped.leg(),
                     this.landed.stats(), next, SniperFlights.this.flightFrom(from.getX(), from.getY(), next))), hopped));
         }
 
@@ -241,6 +251,7 @@ public final class SniperFlights {
             TowerSite site = SniperFlights.this.site;
             LineReach line = new LineReach(new Vec2(site.centerX(), site.centerY()), target.position(),
                     widthCells * site.cellPixels());
+            SniperFlights.this.lines.add(new StruckLine(line.from(), line.to(), line.width(), SniperFlights.this.clock.now()));
             List<SniperMechanic> owned = SniperFlights.this.mechanics.all();
             for (EnemyMob other : line.matching(SniperFlights.this.enemies)) {
                 if (other != target && !SniperFlights.this.hits.land(other, damage, attack).dodged()) {
@@ -250,11 +261,10 @@ public final class SniperFlights {
         }
     }
 
-    /** What is in flight, and the last execution; a wave's end replaces it whole. */
+    /** What is in flight; a wave's end replaces it whole. */
     @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
     private static final class InFlight {
         private final List<Fired> bullets = new ArrayList<>();
         private final List<Hopping> hops = new ArrayList<>();
-        private Optional<Execution> lastExecution = Optional.empty();
     }
 }

@@ -10,22 +10,25 @@ import td.tower.sniper.Execution;
 import td.tower.sniper.Hop;
 import td.tower.sniper.ShotTrace;
 import td.tower.sniper.SniperTower;
+import td.tower.sniper.StruckLine;
 import td.ui.enemy.EnemyExtents;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.MomentLength;
 import td.ui.render.BulletDraw;
+import td.ui.render.BulletHitDraw;
 import td.ui.render.BulletRound;
 import td.ui.render.CasingDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.ExecutionDraw;
 import td.ui.render.LaserDraw;
-import td.ui.render.PlacedDraw;
+import td.ui.render.MuzzleFlameDraw;
+import td.ui.render.ShotLaneDraw;
+import td.ui.render.TowerPose;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
 
 /**
  * Builds what a Sniper shows: its bullets and their last streak, ricochets, an execution, the scope's line where it
@@ -34,11 +37,12 @@ import java.util.OptionalInt;
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class SniperEffectFrameBuilder {
 
-    /** How long the streak a bullet leaves stays drawn once it has arrived: far less than a reload. */
-    private static final float TRACER_FADE_TICKS = MomentLength.BLINK.ticks();
     /** How far a ricochet's arc bows out, as a share of the hop's length. */
     private static final float HOP_BOW = 0.25f;
-    private static final float EXECUTION_TICKS = MomentLength.BEAT.ticks();
+    private static final float EXECUTION_TICKS = MomentLength.SHORT.ticks();
+    private static final float HIT_TICKS = MomentLength.QUICK.ticks();
+    private static final float LANE_TICKS = MomentLength.BEAT.ticks();
+    private static final float MUZZLE_TICKS = MomentLength.FLICKER.ticks();
     /** The front of its scope, in cells along its aim, and how high against the rifle's top. */
     private static final double LENS_ALONG_CELLS = 0.2;
     private static final double LENS_ABOVE_CELLS = -0.05;
@@ -63,66 +67,80 @@ final class SniperEffectFrameBuilder {
         this.animationSeconds = frame.animationSeconds();
     }
 
-    /**
-     * Each bullet as a streak flying from the muzzle to its enemy, white at its head, and the streak the last one left,
-     * fading fast; each ricochet as a green streak on an arc from enemy to enemy; and an execution as a ring that
-     * bursts into shards.
-     */
+    /** Its bullets and ricochets in flight and where they landed, the fire and the case of each shot, an execution, its sight. */
     void add(Tower tower, SniperTower sniper) {
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
         TowerAnchors anchors = SniperPoses.anchorsOf(sniper, tier);
-        for (Bullet bullet : sniper.bulletsInFlight()) {
-            this.tracer(tower, anchors, (float) bullet.target().getX(), (float) bullet.target().getY(),
-                    this.flown(bullet), bullet.sureCrit(), bullet.shot().rounds(), 1f);
-        }
-        Optional<ShotTrace> shot = sniper.lastShot();
-        if (shot.isPresent()) {
-            ShotTrace trace = shot.get();
-            float age = (this.gameTime - trace.landedAt() + (float) this.interpolationAlpha) / TRACER_FADE_TICKS;
-            if (age < 1f) {
-                this.tracer(tower, anchors, trace.toX(), trace.toY(), 1f, trace.critical(), trace.shot().rounds(), 1f - age);
+        TowerPose pose = SniperPoses.poseOf(sniper);
+        Rifle rifle = new Rifle(anchors, SniperPoses.braked(tier), pose.recoil() * SniperPoses.kickOf(pose) * anchors.recoil(),
+                SniperPoses.headingOf(tower, sniper, this.gameTime, this.interpolationAlpha));
+        for (StruckLine line : sniper.recentLines()) {
+            float progress = this.since(line.tick()) / LANE_TICKS;
+            if (progress < 1f) {
+                this.frame.add(new ShotLaneDraw((float) line.from().x(), (float) line.from().y(), (float) line.to().x(),
+                        (float) line.to().y(), (float) line.width(), progress, this.scale));
             }
         }
-        for (Hop hop : sniper.hopsInFlight()) {
-            this.hop(hop, this.flown(hop.bullet()));
+        for (Bullet bullet : sniper.bulletsInFlight()) {
+            this.shot(tower, rifle, bullet, this.middleOf(bullet.target()), false);
         }
-        if (sniper.lastExecution().isPresent()) {
-            this.execution(sniper.lastExecution().get());
+        for (Hop hop : sniper.hopsInFlight()) {
+            this.hop(hop, this.middleOf(hop.bullet().target()), false);
+        }
+        for (ShotTrace trace : sniper.recentShots()) {
+            this.landed(tower, rifle, trace);
+        }
+        for (Execution execution : sniper.recentExecutions()) {
+            this.execution(execution);
         }
         this.laser(tower, sniper, anchors);
-        this.casing(tower, sniper, anchors);
-    }
-
-    /** The cartridge its last shot threw from the breech. */
-    private void casing(Tower tower, SniperTower sniper, TowerAnchors anchors) {
-        OptionalInt since = sniper.ticksSinceFired(this.gameTime, CASING_TICKS);
-        if (since.isEmpty()) {
-            return;
-        }
-        this.frame.add(new CasingDraw(tower.getX(), tower.getY(), this.scale,
-                (float) sniper.getTurretAim().radiansAt(this.interpolationAlpha),
-                (float) (anchors.top() + CASING_ABOVE_CELLS), this.frame.progressOf(since.getAsInt(), CASING_TICKS)));
-    }
-
-    /** How far {@code bullet} has flown, 0..1. */
-    private float flown(Bullet bullet) {
-        return Math.min(1f, (this.gameTime - bullet.firedAt() + (float) this.interpolationAlpha)
-                / (bullet.landsAt() - bullet.firedAt()));
     }
 
     /**
-     * What a bullet is drawn as: the spell that cast it, else its round, else a crit (one known in flight, or a trace
-     * that landed), else plain.
+     * The rifle as it stands now: where its shots leave it, whether its muzzle is braked, how far back it is thrown, in
+     * cells, and where it points.
      */
-    static BulletRound roundOf(List<TowerTerm> rounds, boolean critical) {
+    private record Rifle(TowerAnchors anchors, boolean braked, double back, double heading) {
+    }
+
+    /** How many ticks ago {@code tick} was, between the last two ticks. */
+    private float since(int tick) {
+        return this.gameTime - tick + (float) this.interpolationAlpha;
+    }
+
+    /** The middle of {@code enemy}'s body where it is drawn now. */
+    private Vec2 middleOf(EnemyMob enemy) {
+        DefinedEnemyMob mob = enemy.accept(defined -> defined);
+        return middleOf(enemy, this.frame.lerp(mob.appearance().prevX(), mob.getX()),
+                this.frame.lerp(mob.appearance().prevY(), mob.getY()));
+    }
+
+    private static Vec2 middleOf(EnemyMob enemy, double x, double y) {
+        Body body = Body.of(enemy);
+        return new Vec2(x, y + body.feet() - body.lift());
+    }
+
+    /** A shot that has arrived: what is left of its streak, and what it threw out of the body it struck. */
+    private void landed(Tower tower, Rifle rifle, ShotTrace trace) {
+        Vec2 at = middleOf(trace.bullet().target(), trace.to().x(), trace.to().y());
+        Vec2 from = trace.hop().isPresent()
+                ? this.hop(trace.hop().get(), at, trace.critical())
+                : this.shot(tower, rifle, trace.bullet(), at, trace.critical());
+        float progress = this.since(trace.landedAt()) / HIT_TICKS;
+        if (trace.struck() && progress < 1f) {
+            this.frame.add(new BulletHitDraw(roundOf(trace.bullet().shot().rounds()), (float) at.x(), (float) at.y(),
+                    (float) Math.atan2(at.y() - from.y(), at.x() - from.x()), progress,
+                    trace.landedAt() * 31 + (int) at.x(), this.scale));
+        }
+    }
+
+    /** What a bullet is drawn as: the spell that cast it, else what it is loaded with, else the Fourth Shot, else plain. */
+    static BulletRound roundOf(List<TowerTerm> rounds) {
         if (rounds.contains(TowerTerm.LONG_SHOT)) {
             return BulletRound.LONG_SHOT;
         }
         if (rounds.contains(TowerTerm.SNAP_SHOT)) {
             return BulletRound.SNAP_SHOT;
-        }
-        if (rounds.contains(TowerTerm.FOURTH_SHOT)) {
-            return BulletRound.FOURTH_SHOT;
         }
         if (rounds.contains(TowerTerm.HOLLOW_POINT)) {
             return BulletRound.HOLLOW_POINT;
@@ -130,27 +148,59 @@ final class SniperEffectFrameBuilder {
         if (rounds.contains(TowerTerm.SILVER_ROUND)) {
             return BulletRound.SILVER_ROUND;
         }
-        return critical ? BulletRound.CRIT : BulletRound.PLAIN;
+        return rounds.contains(TowerTerm.FOURTH_SHOT) ? BulletRound.FOURTH_SHOT : BulletRound.PLAIN;
     }
 
-    /** A bullet {@code flown} of the way from the Sniper's muzzle to {@code toX, toY}. */
-    private void tracer(Tower tower, TowerAnchors anchors, float toX, float toY, float flown, boolean critical,
-                        List<TowerTerm> rounds, float alpha) {
-        double heading = Math.atan2(toY - tower.getY(), toX - tower.getX());
-        Vec2 muzzle = anchors.muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
-        this.frame.add(new BulletDraw(roundOf(rounds, critical), (float) muzzle.x(), (float) muzzle.y(), toX, toY, 0f, flown,
-                alpha,
-                this.scale, this.frame.tickSeconds()));
+    /** A bullet on its way from the rifle to {@code to} or just landed there, with its shot's fire and case; tells where it left. */
+    private Vec2 shot(Tower tower, Rifle rifle, Bullet bullet, Vec2 to, boolean critical) {
+        BulletRound round = roundOf(bullet.shot().rounds());
+        double heading = Math.atan2(to.y() - tower.getY(), to.x() - tower.getX());
+        Vec2 muzzle = rifle.anchors().muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
+        float turning = SniperPoses.ticksTurning(round);
+        float age = this.since(bullet.firedAt()) - turning;
+        if (age < 0f) {
+            return muzzle;
+        }
+        this.streak(round, muzzle, to, 0f, age, bullet.landsAt() - bullet.firedAt() - turning, critical);
+        if (age < CASING_TICKS) {
+            this.frame.add(new CasingDraw(tower.getX(), tower.getY(), this.scale, (float) heading,
+                    (float) (rifle.anchors().top() + CASING_ABOVE_CELLS), age / CASING_TICKS));
+        }
+        if (age < MUZZLE_TICKS) {
+            // The fire stays on the muzzle, which may already be turning to the next enemy.
+            double back = rifle.back() * this.scale;
+            Vec2 mouth = rifle.anchors().muzzleAt(tower.getX(), tower.getY(), this.scale, rifle.heading());
+            this.frame.add(new MuzzleFlameDraw((float) (mouth.x() - Math.cos(rifle.heading()) * back),
+                    (float) (mouth.y() - Math.sin(rifle.heading()) * back), (float) rifle.heading(), flameOf(round),
+                    rifle.braked(), age / MUZZLE_TICKS, this.scale));
+        }
+        return muzzle;
     }
 
-    /**
-     * A ricochet {@code flown} of the way along its arc, which bows out to one side of the straight line, drawn as the
-     * shot it hopped from; a ricochet follows a crit, so a plain shot hops as one.
-     */
-    private void hop(Hop hop, float flown) {
-        this.frame.add(new BulletDraw(roundOf(hop.bullet().shot().rounds(), true), (float) hop.from().x(), (float) hop.from().y(),
-                (float) hop.bullet().target().getX(), (float) hop.bullet().target().getY(), HOP_BOW, flown, 1f,
-                this.scale, this.frame.tickSeconds()));
+    /** How large the fire of {@code round} is against a plain one's. */
+    private static float flameOf(BulletRound round) {
+        return switch (round) {
+            case PLAIN -> 0.65f;
+            case SNAP_SHOT -> 1f;
+            case FOURTH_SHOT, HOLLOW_POINT, SILVER_ROUND -> 1.15f;
+            case LONG_SHOT -> 1.9f;
+        };
+    }
+
+    /** A ricochet on its arc to {@code to}, or just landed there, drawn as the shot it hopped from; tells where it left. */
+    private Vec2 hop(Hop hop, Vec2 to, boolean critical) {
+        Vec2 from = middleOf(hop.struck(), hop.from().x(), hop.from().y());
+        Bullet bullet = hop.bullet();
+        this.streak(roundOf(bullet.shot().rounds()), from, to, HOP_BOW, this.since(bullet.firedAt()),
+                bullet.landsAt() - bullet.firedAt(), critical);
+        return from;
+    }
+
+    private void streak(BulletRound round, Vec2 from, Vec2 to, float bow, float age, float flight, boolean critical) {
+        if (age < flight + round.streakTicks()) {
+            this.frame.add(new BulletDraw(round, (float) from.x(), (float) from.y(), (float) to.x(), (float) to.y(), bow, age,
+                    flight, critical, this.scale));
+        }
     }
 
     /**
@@ -173,8 +223,8 @@ final class SniperEffectFrameBuilder {
             return;
         }
         Body body = Body.of(execution.enemy());
-        this.frame.addAt(new ExecutionDraw((float) execution.at().x(), (float) execution.at().y() + body.feet(),
-                body.lift(), this.scale, progress, execution.tick()), PlacedDraw.rowOf((float) execution.enemy().getY(), execution.enemy().getBodyScale()));
+        this.frame.add(new ExecutionDraw((float) execution.at().x(), (float) execution.at().y() + body.feet(),
+                body.lift(), this.scale, progress, execution.tick() * 31 + (int) execution.at().x()));
     }
 
     /**

@@ -31,7 +31,6 @@ record RifleCut(int tier, double z, double k, double g, double h, double hang, b
     private static final Color STOCK_GREEN = BeingPainter.mix(GREEN, Color.BLACK, 0.22);
     private static final Color GLASS = new Color(0x1b2430);
 
-    private static final int HARD_MUZZLE = 2;
     private static final int LONG_BREECH = 3;
     private static final int SECOND_SCOPE = 4;
 
@@ -200,7 +199,7 @@ record RifleCut(int tier, double z, double k, double g, double h, double hang, b
         length(b, SHOULDER, tip - BRAKE, r, WorkCut.GREAT_SIDES, GUN);
         double mouth;
         Color tone;
-        if (this.tier >= HARD_MUZZLE) {
+        if (SniperPoses.braked(this.tier)) {
             mouth = r + 0.04;
             tone = STEEL;
             length(b, tip - BRAKE, tip - BRAKE * 0.55, mouth, WorkCut.GREAT_SIDES, STEEL);

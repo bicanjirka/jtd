@@ -1,7 +1,8 @@
 # Feature Request: Tower visual polish
 
 > **Status: in progress, one tower at a time,** by the `jtd-visual-polish-of-tower` skill. The Mortar is done, and
-> every tower's inventory is taken and approved. The Sniper's body and cues are done; next are its shots.
+> every tower's inventory is taken and approved. The Sniper is done but for its wrap-up: nothing of its grounds
+> and abilities is left.
 
 ## Summary
 
@@ -16,7 +17,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 | Tower | Inventory | Body | Cues | Shots | Grounds | Abilities | Wrap-up |
 |---|---|---|---|---|---|---|---|
 | Mortar | ✅ | ✅ | ✅ | ✅ | ✅ | none | ✅ |
-| Sniper | ✅ | ✅ | ✅ | | | | |
+| Sniper | ✅ | ✅ | ✅ | ✅ | none | none | |
 | Burst, Stormcaller, Hexer | ✅ | | | | | | |
 | Scorcher | ✅ | | | | | | |
 | Aerie | ✅ | | | | | | |

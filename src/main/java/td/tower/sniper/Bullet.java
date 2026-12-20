@@ -2,7 +2,6 @@ package td.tower.sniper;
 
 import td.enemy.EnemyMob;
 import td.tower.ShotFlight;
-import td.tower.TowerCapability;
 import td.tower.TowerStats;
 
 /**
@@ -22,10 +21,5 @@ public record Bullet(SniperShot shot, TowerStats stats, EnemyMob target, ShotFli
 
     public int landsAt() {
         return this.flight.landsAt();
-    }
-
-    /** Whether it is sure to crit, which shows before it lands. */
-    public boolean sureCrit() {
-        return this.stats.has(TowerCapability.GUARANTEED_CRIT);
     }
 }

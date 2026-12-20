@@ -4,7 +4,6 @@ import td.tower.Departure;
 import td.tower.TierRise;
 import td.tower.Tower;
 import td.tower.TowerVisitor;
-import td.tower.TurretAim;
 import td.tower.aerie.AerieTower;
 import td.tower.beacon.BeaconTower;
 import td.tower.burst.BurstTower;
@@ -204,13 +203,9 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return tower.getBoardX() * 31 + tower.getBoardY();
     }
 
-    /** {@code resting} is a head with nothing to aim at. */
-    private void aimed(Tower tower, TowerPose pose, TurretAim aim, boolean resting) {
-        this.sprite(tower, TowerBodyLooks.bodyLookOf(tower), pose, aim.radiansAt(this.turned(tower)), resting);
-    }
-
     public Void visitSniperTower(Tower tower, SniperTower sniper) {
-        this.aimed(tower, SniperPoses.poseOf(sniper), sniper.getTurretAim(), sniper.getCurrentTarget().isEmpty());
+        double heading = SniperPoses.headingOf(tower, sniper, this.gameTime, this.turned(tower));
+        this.sprite(tower, TowerBodyLooks.bodyLookOf(tower), SniperPoses.poseOf(sniper), heading, sniper.getCurrentTarget().isEmpty());
         return null;
     }
 

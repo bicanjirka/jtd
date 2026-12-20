@@ -7,11 +7,11 @@ import td.ui.render.TowerPose;
 
 /**
  * Where a look, at a tier and in a pose, has the points its transients start from, in cells: how high its top stands,
- * how high a ring round it circles, and how far out along its aim and how high a shot leaves it. A work's design
+ * how high a ring round it circles, how far out along its aim and how high a shot leaves it, and how far a shot throws it back. A work's design
  * measures it as it builds a look; a frame builder places shots, spells and nests by it, in board pixels,
  * without a painter.
  */
-record TowerAnchors(double top, double nest, double muzzle, double muzzleHeight) {
+record TowerAnchors(double top, double nest, double muzzle, double muzzleHeight, double recoil) {
 
     /** How far up the screen a part's top is lifted, as a share of its height: the board is seen from the south. */
     static final double LIFT = BoardProjection.LIFT;
@@ -25,7 +25,7 @@ record TowerAnchors(double top, double nest, double muzzle, double muzzleHeight)
 
     /** A work's anchors, a ring round it circling its top. */
     private static TowerAnchors of(WorkAnchors work) {
-        return new TowerAnchors(work.top(), work.top(), work.muzzle(), work.muzzleHeight());
+        return new TowerAnchors(work.top(), work.top(), work.muzzle(), work.muzzleHeight(), work.recoilSlide());
     }
 
     /**

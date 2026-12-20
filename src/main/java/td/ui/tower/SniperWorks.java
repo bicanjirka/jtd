@@ -51,8 +51,6 @@ final class SniperWorks implements WorkDesign {
     private static final double STREAMING = 1.35;
     /** A Sniper jammed this hard has a dark scope. */
     private static final float JAMMED = 0.5f;
-    /** A shot that is the Fourth throws the head back this many times as far. */
-    private static final double FOURTH_KICK = 2;
     /** Its box slides this far out over the first part of the reload after it, and back in over the rest, in cells. */
     private static final double BOX_OUT = 0.1;
     private static final double BOX_OUT_BY = 0.35;
@@ -135,8 +133,7 @@ final class SniperWorks implements WorkDesign {
             lamps = List.of(work.lamps().getFirst(), Lamp.glow(lens.x(), lens.y(), lens.z(), SINGLED_OUT_REACH * rifle.k(), SINGLED_OUT)
                     .withFlame(Lamp.Flame.STEADY).carried());
         }
-        double kick = afterTheFourth(live) ? FOURTH_KICK : 1;
-        return WorkDress.of(on, lamps).withKick(kick).withShake(
+        return WorkDress.of(on, lamps).withKick(SniperPoses.kickOf(live)).withShake(
                 frenzy ? SHAKE_ALONG * Math.sin(s * SHAKE_ALONG_RATE) : 0,
                 frenzy ? SHAKE_ACROSS * Math.cos(s * SHAKE_ACROSS_RATE) : 0);
     }
@@ -145,13 +142,9 @@ final class SniperWorks implements WorkDesign {
         return live.has(TowerCue.EXECUTABLE) || live.has(TowerCue.HEADHUNTER);
     }
 
-    private static boolean afterTheFourth(TowerPose live) {
-        return live.has(TowerCue.MAGAZINE) && live.beat() == 0 && live.reload() < 1f;
-    }
-
     /** How far its box stands out of the rifle, in cells: it is changed while the rifle reloads after the Fourth Shot. */
     private static double boxOut(TowerPose live) {
-        if (!afterTheFourth(live)) {
+        if (!SniperPoses.afterTheFourth(live)) {
             return 0;
         }
         double r = live.reload();

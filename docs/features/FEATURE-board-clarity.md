@@ -25,6 +25,7 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The board: the floor, its motif and haze, the path marks, a boss's light, dark things on dark ground | Shipped 2026-12-20 |
 | The signs on enemies, and fallout ground | Shipped 2026-12-20 |
 | What enemies do: the grounds they leave, their casts, shields and arrivals, the wind behind one shoved, sprinting or hastened | Shipped 2026-12-20 |
+| The Sniper's shots, hits and muzzle fire | Shipped 2026-12-20 |
 | The three families below it | Not started, in their order |
 
 Status marks: ✅ settled by the requester, ❔ needs the requester's answer, ⭐ the proposed answer.
@@ -92,8 +93,6 @@ Shipped; what the requester settled, all on 2026-12-20:
   - ✅ The bowl goes too. A missile leaves from the spire's tip, which lights while a Release waits.
   - ❔ Whether the count still shows with the readouts Off, as the nest does today.
 - **The Ruby tower's birds** look like stray sparks, not birds.
-- **The Sniper's trail** is cream, near the colour of stone: ✅ Sniper green for its plain round. The special rounds keep
-  the colours that tell them apart.
 - **The reload steam** is still puffs of the older set.
 
 ## Out of scope

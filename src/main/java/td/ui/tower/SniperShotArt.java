@@ -1,52 +1,59 @@
 package td.ui.tower;
 
+import td.ui.being.BeingPainter;
+import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
 import td.ui.render.BulletDraw;
 import td.ui.render.BulletRound;
 import td.ui.render.LaserDraw;
+import td.ui.render.ShotLaneDraw;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Stroke;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
+import java.util.function.DoubleUnaryOperator;
 
 /**
- * The Sniper's shots, painted live in board pixels: its bullets and ricochets by round, each a lit sliver with a soft
- * wake, and the hunting scope's laser. Each is a pure function of its draw's progress or clock.
+ * The Sniper's shots in flight, in flat shapes: each round's head and the streak it leaves in the air. A place of the
+ * streak thins from the moment the bullet passed it, so the streak closes from the muzzle on and is gone a moment after
+ * the bullet has landed.
  */
 final class SniperShotArt {
 
-    /** A round's wake, in cells: how long and how wide at the head; a heavy round's longer, wider and its body larger. */
-    private static final double WAKE_CELLS = 0.85;
-    private static final double WAKE_WIDTH_CELLS = 0.035;
-    private static final double HEAVY_WAKE_CELLS = 1.1;
-    private static final double HEAVY_WAKE_WIDTH_CELLS = 0.06;
-    private static final double HEAVY_SIZE = 1.6;
-    /** The wake is drawn through this many points, so a ricochet's bends with its hop. */
-    private static final int WAKE_POINTS = 5;
-    /** The wake's band and its brighter thread down the middle: how faint, how narrow and where the thread starts. */
-    private static final double WAKE_ALPHA = 0.26;
-    private static final double THREAD_ALPHA = 0.5;
-    private static final double THREAD_WIDTH = 0.35;
-    private static final double THREAD_FROM = 0.35;
-    /** The sliver, in cells: how far back its back reaches and its half-width there, its nose's, and its tip's lamp. */
-    private static final double SLIVER_BACK = 0.09;
-    private static final double SLIVER_BACK_WIDTH = 0.022;
-    private static final double SLIVER_NOSE = 0.05;
-    private static final double SLIVER_NOSE_WIDTH = 0.012;
-    private static final double TIP_CELLS = 0.016;
-    private static final double HALO_CELLS = 0.09;
-    private static final double BRIGHT_HALO_CELLS = 0.16;
-    private static final double HALO_ALPHA = 0.6;
-    /** The glints a Silver Round leaves in its wake: how many, how far apart and how large, in cells. */
-    private static final int GLINTS = 3;
-    private static final double GLINT_SPACING_CELLS = 0.18;
-    private static final double GLINT_CELLS = 0.05;
-    /** A round's small shadow on the ground, in cells under it, and how wide. */
-    private static final double SHADOW_DROP_CELLS = 0.25;
-    private static final double SHADOW_CELLS = 0.03;
-    private static final Color SHADOW = new Color(0, 0, 0, 70);
+    private static final int STREAK_STEPS = 14;
+    /** The white-hot middle of a streak: its share of the streak's life and of its width. */
+    private static final double CORE_LIFE = 0.5;
+    private static final double CORE_WIDE = 0.4;
+    /** A plain shot that crit: its whole streak turns to this light as it lands, and is this many times as wide. */
+    private static final Color CRIT = new Color(0xfffdf0);
+    private static final double CRIT_WIDE = 2.2;
+    /** A streak's width grows from nothing over this much of its way, in cells. */
+    private static final double ROOT = 0.35;
+    /** A head that struck is gone into the body in this many ticks. */
+    private static final double BURIED = 0.7;
+
+    /**
+     * A torn streak's edge: how far apart its teeth are along the way, in cells, how far out they reach, of the streak's half
+     * width, and the notch between two, of a tooth's reach.
+     */
+    private static final double TOOTH = 0.3;
+    private static final double TORN_WIDE = 3;
+    private static final double TORN_IN = 0.35;
+
+    /** A Long Shot's rings: how far apart, how far they keep from the body it strikes, their radius at first and what it gains, how thick, all in cells; how flat. */
+    private static final double RING_GAP = 1.4;
+    private static final double RING_CLEAR = 0.9;
+    private static final double RING_AT_FIRST = 0.12;
+    private static final double RING_OPENS = 0.26;
+    private static final double RING_THICK = 0.085;
+    private static final double RING_SQUASH = 0.36;
+
+    private static final Color LANE = new Color(0x7288f0);
 
     private static final double LASER_CELLS = 0.010;
     private static final double LASER_ALPHA = 0.75;
@@ -59,35 +66,33 @@ final class SniperShotArt {
     private SniperShotArt() {
     }
 
-    /** How a round is drawn: its wake's colour, its tip's, its metal, and whether it is heavy or bright. */
+    /**
+     * How a round is drawn: its colour and the light of its middle, its streak's half width and its head's length, in cells.
+     */
     private enum Look {
-        PLAIN(new Color(0xe8d8a8), new Color(0xfff4d8), new Color(0xc8a050), false, false),
-        CRIT(Color.WHITE, Color.WHITE, new Color(0xc8a050), false, true),
-        FOURTH_SHOT(new Color(0xff5a4a), Color.WHITE, new Color(0xc8a050), true, true),
-        HOLLOW_POINT(new Color(0xff8a3a), new Color(0xffc890), new Color(0xc8a050), false, false),
-        SILVER_ROUND(new Color(0xc8d0dc), new Color(0xf4f8ff), new Color(0xc8d0dc), false, false),
-        SNAP_SHOT(new Color(0x5ae0ff), new Color(0xe8fcff), new Color(0xc8a050), false, true),
-        LONG_SHOT(new Color(0x9ccaff), Color.WHITE, new Color(0xc8d0dc), true, true);
+        PLAIN(new Color(0xa6d674), new Color(0xe4f7c4), 0.032, 0.22),
+        FOURTH_SHOT(new Color(0xff5a4a), new Color(0xffe2d6), 0.075, 0.36),
+        HOLLOW_POINT(new Color(0xff8a3a), new Color(0xffd9a0), 0.055, 0.3),
+        SILVER_ROUND(new Color(0xc8d0dc), Color.WHITE, 0.036, 0.42),
+        SNAP_SHOT(new Color(0x4fdcf5), new Color(0xe8fcff), 0.045, 0.3),
+        LONG_SHOT(new Color(0xb9c8ff), Color.WHITE, 0.1, 0.7);
 
-        private final Color wake;
-        private final Color tip;
-        private final Color metal;
-        private final boolean heavy;
-        private final boolean bright;
+        private final Color color;
+        private final Color light;
+        private final double wide;
+        private final double head;
 
-        Look(Color wake, Color tip, Color metal, boolean heavy, boolean bright) {
-            this.wake = wake;
-            this.tip = tip;
-            this.metal = metal;
-            this.heavy = heavy;
-            this.bright = bright;
+        Look(Color color, Color light, double wide, double head) {
+            this.color = color;
+            this.light = light;
+            this.wide = wide;
+            this.head = head;
         }
     }
 
     private static Look lookOf(BulletRound round) {
         return switch (round) {
             case PLAIN -> Look.PLAIN;
-            case CRIT -> Look.CRIT;
             case FOURTH_SHOT -> Look.FOURTH_SHOT;
             case HOLLOW_POINT -> Look.HOLLOW_POINT;
             case SILVER_ROUND -> Look.SILVER_ROUND;
@@ -98,138 +103,236 @@ final class SniperShotArt {
 
     /** The colour {@code round} is known by. */
     static Color colorOf(BulletRound round) {
-        return lookOf(round).wake;
+        return lookOf(round).color;
     }
 
-    private static Color mixed(Color a, Color b, double share) {
-        return new Color((int) Math.round(a.getRed() + (b.getRed() - a.getRed()) * share),
-                (int) Math.round(a.getGreen() + (b.getGreen() - a.getGreen()) * share),
-                (int) Math.round(a.getBlue() + (b.getBlue() - a.getBlue()) * share));
+    /** The light in the middle of {@code round}. */
+    static Color lightOf(BulletRound round) {
+        return lookOf(round).light;
+    }
+
+    private static Color shadeOf(Look look) {
+        return BeingPainter.mix(look.color, Color.BLACK, 0.38);
+    }
+
+    static void bullet(Graphics2D g2, BulletDraw bullet) {
+        Look look = lookOf(bullet.round());
+        Way way = Way.of(bullet, look.head);
+        double life = bullet.round().streakTicks();
+        if (way.length < 1e-3 || way.tail(life) >= 1) {
+            return;
+        }
+        BlastPen.round(g2, bullet.fromX(), bullet.fromY(), bullet.cellPixels(), pen -> {
+            boolean crit = bullet.critical() && look == Look.PLAIN;
+            switch (look) {
+                case PLAIN -> pen.fill(way.streak(life, crit ? look.wide * CRIT_WIDE : look.wide), crit ? CRIT : look.color, 1);
+                case SILVER_ROUND, SNAP_SHOT, FOURTH_SHOT ->
+                        pen.fill(way.streak(life, look.wide), look.color, 1);
+                case HOLLOW_POINT -> {
+                    pen.fill(way.torn(life, look.wide * TORN_WIDE), shadeOf(look), 1);
+                    pen.fill(way.streak(life, look.wide), look.color, 1);
+                }
+                case LONG_SHOT -> {
+                    rings(pen, way, look, life);
+                    pen.fill(way.streak(life, look.wide), look.color, 1);
+                }
+            }
+            if (!crit) {
+                pen.fill(way.streak(life * CORE_LIFE, look.wide * CORE_WIDE), look.light, 1);
+            }
+            if (way.covered > 0.02) {
+                head(pen, way, look, way.covered);
+            }
+        });
+    }
+
+    /** The head of a round, {@code size} cells long, its tip where the bullet is, split along its middle into a lit and a shaded half. */
+    private static void head(BlastPen pen, Way way, Look look, double size) {
+        double[] at = way.at(way.head);
+        double[] ahead = way.heading(way.head);
+        AffineTransform place = new AffineTransform(ahead[0] * size, ahead[1] * size, -ahead[1] * size, ahead[0] * size, at[0], at[1]);
+        // The side to the right of the way is the lit one while it leads toward the light.
+        double lit = FlatLight.toward(-ahead[1], ahead[0]) > 0 ? 1 : -1;
+        pen.fill(place.createTransformedShape(half(look, -lit)), shadeOf(look), 1);
+        pen.fill(place.createTransformedShape(half(look, lit)), BeingPainter.mix(look.color, look.light, 0.75), 1);
+    }
+
+    /** One half of a head one unit long, its tip at the origin, on the side {@code s} of the way it flies. */
+    private static Path2D.Double half(Look look, double s) {
+        return switch (look) {
+            case PLAIN -> side(s, new double[][] {{0, 0}, {-0.35, 0.16}, {-1, 0}});
+            case FOURTH_SHOT -> side(s, new double[][] {{0, 0}, {-0.3, 0.2}, {-0.5, 0.26}, {-0.95, 0.26}, {-0.85, 0}});
+            // Burst open: a blunt, hollow front, its petals bent back.
+            case HOLLOW_POINT -> side(s, new double[][] {{-0.16, 0}, {0, 0.24}, {-0.14, 0.46}, {-0.5, 0.52}, {-0.32, 0.3}, {-0.95, 0.2}, {-0.95, 0}});
+            case SILVER_ROUND -> side(s, new double[][] {{0, 0}, {-0.4, 0.07}, {-0.5, 0.4}, {-0.6, 0.07}, {-1, 0}});
+            case SNAP_SHOT -> {
+                Path2D.Double heads = side(s, new double[][] {{0, 0}, {-0.42, 0.42}, {-0.68, 0.42}, {-0.26, 0}});
+                heads.append(side(s, new double[][] {{-0.48, 0}, {-0.86, 0.38}, {-1.1, 0.38}, {-0.74, 0}}), false);
+                yield heads;
+            }
+            case LONG_SHOT -> side(s, new double[][] {{0, 0}, {-0.45, 0.17}, {-0.62, 0.26}, {-0.6, 0.12}, {-1, 0}});
+        };
+    }
+
+    private static Path2D.Double side(double s, double[][] corners) {
+        double[][] on = new double[corners.length][];
+        for (int i = 0; i < corners.length; i++) {
+            on[i] = new double[] {corners[i][0], corners[i][1] * s};
+        }
+        return FlatShapes.polygon(on);
+    }
+
+    /** The rings of air a Long Shot leaves across its way, each widening and thinning from when it passed. */
+    private static void rings(BlastPen pen, Way way, Look look, double life) {
+        for (double far = RING_GAP * 0.7; far < Math.min(way.head * way.length, way.length - RING_CLEAR); far += RING_GAP) {
+            double s = far / way.length;
+            double gone = way.age(s) / life;
+            if (gone >= 1) {
+                continue;
+            }
+            double r = RING_AT_FIRST + RING_OPENS * Easing.out(gone);
+            double thick = RING_THICK * Math.pow(1 - gone, 0.8);
+            double[] at = way.at(s);
+            double[] ahead = way.heading(s);
+            Path2D.Double ring = new Path2D.Double(Path2D.WIND_EVEN_ODD);
+            double in = r - thick;
+            ring.append(new Ellipse2D.Double(-r * RING_SQUASH, -r, r * RING_SQUASH * 2, r * 2), false);
+            ring.append(new Ellipse2D.Double(-in * RING_SQUASH, -in, in * RING_SQUASH * 2, in * 2), false);
+            AffineTransform place = new AffineTransform(ahead[0], ahead[1], -ahead[1], ahead[0], at[0], at[1]);
+            pen.fill(place.createTransformedShape(ring), look.color, 1);
+        }
+    }
+
+    /** The way a bullet takes, in cells round where it was fired from; a share of it runs 0 to 1. */
+    private static final class Way {
+
+        private final double toX;
+        private final double toY;
+        private final double bowX;
+        private final double bowY;
+        private final double length;
+        private final double age;
+        private final double flight;
+        private final double head;
+        /** How much of the way behind the bullet its head hides, in cells. */
+        private final double covered;
+
+        private Way(double toX, double toY, double bow, double age, double flight, double headLength) {
+            this.toX = toX;
+            this.toY = toY;
+            this.bowX = toX / 2 - toY * bow;
+            this.bowY = toY / 2 + toX * bow;
+            this.length = Math.hypot(toX, toY);
+            this.age = age;
+            this.flight = flight;
+            this.head = Math.clamp(age / flight, 0, 1);
+            this.covered = headLength * (1 - Easing.clamp01((age - flight) / BURIED)) * Math.min(1, this.head * this.length / headLength);
+        }
+
+        static Way of(BulletDraw b, double headLength) {
+            return new Way((b.toX() - b.fromX()) / b.cellPixels(), (b.toY() - b.fromY()) / b.cellPixels(), b.bow(), b.age(),
+                    b.flight(), headLength);
+        }
+
+        double[] at(double s) {
+            double rest = 2 * (1 - s) * s;
+            return new double[] {rest * this.bowX + s * s * this.toX, rest * this.bowY + s * s * this.toY};
+        }
+
+        double[] heading(double s) {
+            double dx = 2 * (1 - 2 * s) * this.bowX + 2 * s * this.toX;
+            double dy = 2 * (1 - 2 * s) * this.bowY + 2 * s * this.toY;
+            double d = Math.max(1e-9, Math.hypot(dx, dy));
+            return new double[] {dx / d, dy / d};
+        }
+
+        /** How many ticks ago the bullet passed {@code s}. */
+        double age(double s) {
+            return this.age - s * this.flight;
+        }
+
+        /** Where a streak ends whose every place lasts {@code life} ticks. */
+        double tail(double life) {
+            return Math.clamp((this.age - life) / this.flight, 0, 1);
+        }
+
+        /** How wide a streak is at {@code s}, of its full width. */
+        private double left(double s, double life) {
+            double gone = Easing.clamp01(this.age(s) / life);
+            // It closes to a point under the head, which is in front of it.
+            double behind = this.covered <= 0 ? 1 : Easing.clamp01((this.head - s) * this.length / this.covered);
+            return Math.pow(1 - gone, 0.8) * Easing.clamp01(s * this.length / ROOT) * behind;
+        }
+
+        Path2D.Double streak(double life, double wide) {
+            return this.streak(life, wide, _ -> 0);
+        }
+
+        /** A streak that runs {@code aside} of the way, by the share of it. */
+        private Path2D.Double streak(double life, double wide, DoubleUnaryOperator aside) {
+            double tail = this.tail(life);
+            double[][] back = new double[STREAK_STEPS + 1][];
+            Path2D.Double p = new Path2D.Double();
+            for (int i = 0; i <= STREAK_STEPS; i++) {
+                double s = tail + (this.head - tail) * i / STREAK_STEPS;
+                double w = wide * this.left(s, life);
+                double off = aside.applyAsDouble(s);
+                double[] at = this.at(s);
+                double[] ahead = this.heading(s);
+                FlatShapes.to(p, at[0] - ahead[1] * (off + w), at[1] + ahead[0] * (off + w));
+                back[i] = new double[] {at[0] - ahead[1] * (off - w), at[1] + ahead[0] * (off - w)};
+            }
+            for (int i = STREAK_STEPS; i >= 0; i--) {
+                p.lineTo(back[i][0], back[i][1]);
+            }
+            p.closePath();
+            return p;
+        }
+
+        /** A streak with a torn edge: teeth that stay where the bullet cut them, set off side by side. */
+        Path2D.Double torn(double life, double wide) {
+            double tail = this.tail(life);
+            int first = (int) Math.ceil(tail * this.length / TOOTH);
+            int last = (int) Math.floor((this.head * this.length - this.covered) / TOOTH);
+            Path2D.Double p = new Path2D.Double();
+            FlatShapes.to(p, this.at(tail)[0], this.at(tail)[1]);
+            for (int i = first; i <= last; i++) {
+                this.corner(p, i, wide * (i % 2 == 0 ? 1 : TORN_IN), life);
+            }
+            double[] under = this.at(this.head);
+            p.lineTo(under[0], under[1]);
+            for (int i = last; i >= first; i--) {
+                this.corner(p, i, -wide * (i % 2 == 0 ? TORN_IN : 1), life);
+            }
+            p.closePath();
+            return p;
+        }
+
+        private void corner(Path2D.Double p, int tooth, double aside, double life) {
+            double s = tooth * TOOTH / this.length;
+            double off = aside * this.left(s, life);
+            double[] at = this.at(s);
+            double[] ahead = this.heading(s);
+            p.lineTo(at[0] - ahead[1] * off, at[1] + ahead[0] * off);
+        }
+    }
+
+    /** The ground a shot struck along: a band at its true width that closes on the line from both sides. */
+    static void lane(Graphics2D g2, ShotLaneDraw lane) {
+        double left = Easing.out(lane.progress() / 0.12) * (1 - Easing.inOut(0.6, 1, lane.progress()));
+        double half = lane.wide() * left;
+        if (half <= 0) {
+            return;
+        }
+        Stroke stroke = g2.getStroke();
+        g2.setStroke(round(half * 2));
+        g2.setColor(TowerLifeArt.faded(LANE, 0.34));
+        g2.draw(new Line2D.Double(lane.fromX(), lane.fromY(), lane.toX(), lane.toY()));
+        g2.setStroke(stroke);
     }
 
     private static BasicStroke round(double width) {
         return new BasicStroke((float) width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
-    }
-
-    /**
-     * A round in flight: a short lit sliver of its metal with a lamp at its tip and a halo round it, trailing a soft wake
-     * in its colour, a tapered band with a brighter thread down its middle. A Silver Round leaves glints in its wake.
-     */
-    static void bullet(Graphics2D g2, BulletDraw bullet) {
-        double head = bullet.flown();
-        if (head <= 0) {
-            return;
-        }
-        Look look = lookOf(bullet.round());
-        double scale = bullet.cellPixels();
-        double alpha = bullet.alpha();
-        double size = look.heavy ? HEAVY_SIZE : 1;
-        double[] tip = at(bullet, head);
-        double[] heading = heading(bullet, head);
-        double ux = heading[0];
-        double uy = heading[1];
-        double way = Math.max(1, Math.hypot(bullet.toX() - bullet.fromX(), bullet.toY() - bullet.fromY()));
-        double tail = Math.max(0, head - (look.heavy ? HEAVY_WAKE_CELLS : WAKE_CELLS) * scale / way);
-        double width = (look.heavy ? HEAVY_WAKE_WIDTH_CELLS : WAKE_WIDTH_CELLS) * scale;
-        double shadow = SHADOW_CELLS * scale * size;
-        g2.setColor(TowerLifeArt.faded(SHADOW, alpha * SHADOW.getAlpha() / 255.0));
-        g2.fill(new Ellipse2D.Double(tip[0] - shadow, tip[1] + SHADOW_DROP_CELLS * scale - shadow * 0.45, shadow * 2,
-                shadow * 0.9));
-        g2.setColor(TowerLifeArt.faded(look.wake, WAKE_ALPHA * alpha));
-        g2.fill(wake(bullet, tail, head, width));
-        g2.setColor(TowerLifeArt.faded(mixed(look.wake, Color.WHITE, 0.4), THREAD_ALPHA * alpha));
-        g2.fill(wake(bullet, tail + (head - tail) * THREAD_FROM, head, width * THREAD_WIDTH));
-        if (look == Look.SILVER_ROUND) {
-            for (int i = 1; i <= GLINTS; i++) {
-                double back = GLINT_SPACING_CELLS * i * scale;
-                double side = (i % 2 == 0 ? 1 : -1) * width;
-                TowerLifeArt.glow(g2, tip[0] - ux * back - uy * side, tip[1] - uy * back + ux * side,
-                        GLINT_CELLS * scale, Color.WHITE, 0.7 * alpha);
-            }
-        }
-        TowerLifeArt.glow(g2, tip[0], tip[1], (look.bright ? BRIGHT_HALO_CELLS : HALO_CELLS) * size * scale, look.wake,
-                HALO_ALPHA * alpha);
-        double back = SLIVER_BACK * size * scale;
-        double nose = SLIVER_NOSE * size * scale;
-        double backWidth = SLIVER_BACK_WIDTH * size * scale;
-        double noseWidth = SLIVER_NOSE_WIDTH * size * scale;
-        g2.setColor(TowerLifeArt.faded(mixed(look.metal, Color.BLACK, 0.25), alpha));
-        g2.fill(sliver(tip, ux, uy, back, nose, backWidth, noseWidth, -1));
-        double lit = uy >= 0 ? 1 : -1;
-        g2.setColor(TowerLifeArt.faded(mixed(look.metal, Color.WHITE, 0.3), alpha));
-        g2.fill(sliver(tip, ux, uy, back, nose, backWidth * lit, noseWidth * lit, 0));
-        double lamp = TIP_CELLS * size * scale;
-        g2.setColor(TowerLifeArt.faded(look.tip, alpha));
-        g2.fill(new Ellipse2D.Double(tip[0] + ux * nose - lamp, tip[1] + uy * nose - lamp, lamp * 2, lamp * 2));
-    }
-
-    /** The unit heading of the path at {@code t} of the way. */
-    private static double[] heading(BulletDraw bullet, double t) {
-        double[] here = at(bullet, t);
-        double[] before = at(bullet, Math.max(0, t - 0.02));
-        double dx = here[0] - before[0];
-        double dy = here[1] - before[1];
-        double length = Math.hypot(dx, dy);
-        if (length < 1e-6) {
-            dx = bullet.toX() - bullet.fromX();
-            dy = bullet.toY() - bullet.fromY();
-            length = Math.max(1e-6, Math.hypot(dx, dy));
-        }
-        return new double[] {dx / length, dy / length};
-    }
-
-    /**
-     * The sliver round {@code tip} heading {@code ux, uy}: from {@code back} behind it to {@code nose} ahead, its sides
-     * {@code backWidth} and {@code noseWidth} to the left; its right side mirrors them, or, with {@code right} 0, runs
-     * down its middle, which leaves its lit half.
-     */
-    private static Path2D.Double sliver(double[] tip, double ux, double uy, double back, double nose, double backWidth,
-                                        double noseWidth, double right) {
-        Path2D.Double sliver = new Path2D.Double();
-        sliver.moveTo(tip[0] - ux * back + uy * backWidth, tip[1] - uy * back - ux * backWidth);
-        sliver.lineTo(tip[0] + ux * nose + uy * noseWidth, tip[1] + uy * nose - ux * noseWidth);
-        sliver.lineTo(tip[0] + ux * nose - uy * noseWidth * -right, tip[1] + uy * nose + ux * noseWidth * -right);
-        sliver.lineTo(tip[0] - ux * back - uy * backWidth * -right, tip[1] - uy * back + ux * backWidth * -right);
-        sliver.closePath();
-        return sliver;
-    }
-
-    /**
-     * The wake from {@code tail} to {@code head} of the way: a band along the path, a point at its tail and
-     * {@code width} to each side at its head.
-     */
-    private static Path2D.Double wake(BulletDraw bullet, double tail, double head, double width) {
-        double[][] p = new double[WAKE_POINTS][];
-        for (int i = 0; i < WAKE_POINTS; i++) {
-            p[i] = at(bullet, tail + (head - tail) * i / (WAKE_POINTS - 1));
-        }
-        Path2D.Double band = new Path2D.Double();
-        band.moveTo(p[0][0], p[0][1]);
-        for (int side = 1; side >= -1; side -= 2) {
-            for (int k = 1; k < WAKE_POINTS; k++) {
-                int i = side > 0 ? k : WAKE_POINTS - k;
-                double[] from = p[i - 1];
-                double[] to = p[i];
-                double d = Math.max(1e-6, Math.hypot(to[0] - from[0], to[1] - from[1]));
-                double w = width * i / (WAKE_POINTS - 1.0) * side;
-                band.lineTo(p[i][0] - (to[1] - from[1]) / d * w, p[i][1] + (to[0] - from[0]) / d * w);
-            }
-        }
-        band.closePath();
-        return band;
-    }
-
-    /** The point {@code t} of the way along the bullet's path, bowed as a ricochet's is. */
-    private static double[] at(BulletDraw bullet, double t) {
-        double fromX = bullet.fromX();
-        double fromY = bullet.fromY();
-        double toX = bullet.toX();
-        double toY = bullet.toY();
-        double bowX = (fromX + toX) / 2 - (toY - fromY) * bullet.bow();
-        double bowY = (fromY + toY) / 2 + (toX - fromX) * bullet.bow();
-        double rest = 1 - t;
-        return new double[] {rest * rest * fromX + 2 * rest * t * bowX + t * t * toX,
-            rest * rest * fromY + 2 * rest * t * bowY + t * t * toY};
     }
 
     /**
@@ -249,7 +352,7 @@ final class SniperShotArt {
         g2.setColor(TowerLifeArt.faded(tone, 0.14 * shimmer));
         g2.draw(line);
         g2.setStroke(round(Math.max(0.6, LASER_CELLS * scale)));
-        g2.setColor(TowerLifeArt.faded(mixed(tone, Color.WHITE, 0.3), LASER_ALPHA * shimmer));
+        g2.setColor(TowerLifeArt.faded(BeingPainter.mix(tone, Color.WHITE, 0.3), LASER_ALPHA * shimmer));
         g2.draw(line);
         TowerLifeArt.glow(g2, laser.toX(), laser.toY(), scale * 0.09, tone, 0.7 * shimmer);
         double dot = scale * 0.018;

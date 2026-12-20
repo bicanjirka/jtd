@@ -297,8 +297,8 @@ the body toward what the tier gave.
 
 **One vocabulary for effects.** What is drawn flat is filled through `BlastPen` from `BlastShapes`, `FlatPuff`,
 `FlatPieces` and `Beat`; a mass one of them has is not drawn again. What is not yet redrawn uses the older, painted set,
-and a new look does not join it: what stands is built from `BeingStamps`' motifs (puff, flash, bead,
-chip, sliver, shard) in a tone of an `EffectLooks` ramp; what lies from `GroundMarks` (ring, reach); a signal
+and a new look does not join it: what stands is built from `BeingStamps`' motifs (puff, bead,
+chip, shard) in a tone of an `EffectLooks` ramp; what lies from `GroundMarks` (ring, reach); a signal
 from `Symbols`, flat and in their own fixed light, a damage number among them, built from the game's own digit
 skeletons (`DigitShapes`), never a font; what streams leans with `Wind`. A family never paints its own puff.
 The Mortar's blasts are one family with the Nuke at its head, and share `FlatPieces` with the ground a payload leaves,
@@ -306,6 +306,9 @@ which comes up as the blast over it dies down. What a blast lays on the ground s
 at their true radii, a Burst's too. The Stormcaller's lightning is cut from `BoltShapes`, jagged and branching; the Hexer's
 smoke curls and winds: jag against curl tells the two apart in the hit and in the tail. A dodge is two crisp lines slipping
 round the body, never over it.
+A Sniper's round is told by its head and by the edge of its streak: a needle, a broad slug, a torn one, a star, two
+arrowheads, a spear with rings. Each place of a streak thins from when the bullet passed it, so the streak closes from the
+muzzle on and never fades. What a round throws out of the body it strikes flies on the way the round flew.
 A Mortar's shell and an Aerie's missile trail one tail each, a `TrailShape` along the way they came that closes to a
 point. No tail and no smoke at a muzzle has a lump of the shot's own size, shape or tone, so one shot always reads as
 one. A shell foreshortens as it turns over the top of its arc, down to a disc where it flies

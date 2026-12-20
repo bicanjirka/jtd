@@ -170,6 +170,15 @@ allocates on a full board.
 **Approach:** the roster as one immutable list behind its `volatile`, replaced whole when a mob comes or goes, as
 `TowerRoster.all` is; only if the tick's time needs it, since the tick has no allocation budget.
 
+### A crit's star steps once a tick
+
+Every tower's crit shows four shards round the enemy and a soft glow. They jump from tick to tick, and the glow is of the
+older, painted set, beside hits that are flat and move in every frame.
+
+- **Where:** `EnemyMomentFrameBuilder.critSpark`, whose progress counts whole ticks; `HitMomentArt.crit`.
+- **Approach:** add the interpolation to its progress, then redraw it flat by `jtd-visual-polish`; every tower shares it, so
+  it is a small request of its own.
+
 ### Damage number density is on dev knobs until the live review
 
 **Where:** `td.ui.number.DamageNumberKnob` and `DamageNumberTuning`, the dev panel's `DevNumbersSection`, and the
