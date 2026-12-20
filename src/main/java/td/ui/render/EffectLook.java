@@ -149,27 +149,35 @@ public enum EffectLook implements ColorRole {
     /** ...a blinding field's glints, and the motes a Stillness field draws in. */
     BLINDING_GLINT,
     STILLNESS_MOTE,
-    /** A stream's fire by kind, from its outer tongues to its middle: the Scorcher's, Dragon's Breath and Soulfire. */
+    /** A stream by what it burns, layer by layer: the cone's shade, its body, its light, its gold, its blue, its core. */
+    OIL_STREAM,
+    DRAGON_STREAM,
+    SOUL_STREAM,
+    COLD_STREAM,
+    /** What two streams' colours meet in: the hue between them, or the steam of a flame on frost. */
+    OIL_MEETS_DRAGON,
+    OIL_MEETS_SOUL,
+    OIL_MEETS_COLD,
+    DRAGON_MEETS_SOUL,
+    DRAGON_MEETS_COLD,
+    SOUL_MEETS_COLD,
+    /** A fire by kind, from its outer flames to its middle: the Scorcher's, Dragon's Breath and Soulfire. */
     FIRE,
     DRAGON_FIRE,
     SOUL_FIRE,
-    /** A cold breath's stream, from its outer tongues to its middle, and its core. */
+    /** A cold breath, from its outside to its middle, and its core. */
     COLD_BREATH,
     COLD_BREATH_CORE,
-    /** A stream's core as it heats, from warm to white to blue, and its middle under Blue Flame; Soulfire's apart. */
+    /** The core of a fire, and Soulfire's. */
     FIRE_CORE,
     SOUL_FIRE_CORE,
-    FIRE_WHITE,
-    SOUL_FIRE_WHITE,
     /** The rim of a body burning, as hot as the fire in it, and the char it darkens by. */
     HEAT,
     SOUL_HEAT,
     CHAR,
-    /** Embers shed off a fire, hot to spent, and the smoke off a stream's front. */
+    /** Embers shed off a fire, hot to spent. */
     EMBER,
     SOUL_EMBER,
-    FIRE_SMOKE,
-    SOUL_SMOKE,
     /** A Burst's stone in flight as its stone nodes make it: a dark knapped shard, larger and darker. */
     FLINT_STONE,
     HARD_STONE,

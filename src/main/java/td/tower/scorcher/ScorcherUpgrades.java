@@ -42,10 +42,10 @@ public final class ScorcherUpgrades {
     private static final UpgradeNode YETIS_BREATH = UpgradeNode.of("scorcher.yetis_breath", "Yeti's Breath", 15)
             .withModifiers(TowerModifiers.damage(0f).plus(TowerModifiers.flow(0f)).plus(TowerModifiers.refill(0f)))
             .inTier(2);
-    private static final UpgradeNode BLUE_FLAME = UpgradeNode.of("scorcher.blue_flame", "Blue Flame", 20)
+    private static final UpgradeNode GOLDEN_FLAME = UpgradeNode.of("scorcher.blue_flame", "Golden Flame", 20)
             .inTier(3);
-    private static final UpgradeNode BLUE_FLAME_2 = UpgradeNode.of("scorcher.blue_flame_2", "Blue Flame II", 20)
-            .after(BLUE_FLAME)
+    private static final UpgradeNode BLUE_FLAME = UpgradeNode.of("scorcher.blue_flame_2", "Blue Flame", 20)
+            .after(GOLDEN_FLAME)
             .inTier(4);
 
     private static final UpgradeNode TORMENT = UpgradeNode.of("scorcher.torment", "Torment", 15)
@@ -83,8 +83,8 @@ public final class ScorcherUpgrades {
                     UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP).withMechanics()),
             List.of(HOT_FLAME, LONG_STREAM,
                     WIDE_NOZZLE, LONG_NOZZLE, CORE,
-                    DAEMONS_BLOOD, DRAGONS_BREATH, YETIS_BREATH, BLUE_FLAME,
-                    TORMENT, TERROR, COLD_SNAP, HOT_FLAME_2, BLUE_FLAME_2,
+                    DAEMONS_BLOOD, DRAGONS_BREATH, YETIS_BREATH, GOLDEN_FLAME,
+                    TORMENT, TERROR, COLD_SNAP, HOT_FLAME_2, BLUE_FLAME,
                     POSSESSION, SCORCHED_EARTH, SHATTER, UNCHAINED),
             List.of(UpgradeCluster.of("Captive", DAEMONS_BLOOD, DRAGONS_BREATH, YETIS_BREATH),
                     UpgradeCluster.of("Captive's Power", TORMENT, TERROR, COLD_SNAP),
@@ -98,8 +98,8 @@ public final class ScorcherUpgrades {
             entry(DRAGONS_BREATH.id(), () -> new FuelMechanic(ScorcherFuel.DRAGONS_BREATH,
                     new PreyHold(2f, 1f / 3f, Math.round(2f * TickRate.TICKS_PER_SECOND)))),
             entry(YETIS_BREATH.id(), () -> new FuelMechanic(ScorcherFuel.YETIS_BREATH, PreyHold.none())),
-            entry(BLUE_FLAME.id(), BlueFlameMechanic::new),
-            entry(BLUE_FLAME_2.id(), BlueFlameMechanic::new),
+            entry(GOLDEN_FLAME.id(), () -> new MiddleFlameMechanic("gold")),
+            entry(BLUE_FLAME.id(), () -> new MiddleFlameMechanic("blue inside the gold")),
             entry(TORMENT.id(), () -> new FollowUpMechanic(CaptiveFollowUp.torment(), EffectKind.SOULFIRE)),
             entry(TERROR.id(), () -> new FollowUpMechanic(CaptiveFollowUp.terror(), EffectKind.BURN)),
             entry(COLD_SNAP.id(), () -> new FollowUpMechanic(CaptiveFollowUp.coldSnap(), EffectKind.CHILL)),

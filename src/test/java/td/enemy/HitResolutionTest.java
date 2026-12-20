@@ -11,6 +11,7 @@ import td.stat.StatView;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 class HitResolutionTest {
 
@@ -28,6 +29,17 @@ class HitResolutionTest {
     @Test
     void armorBelowZeroMitigatesNothingAndNeverAmplifies() {
         assertThat(HitResolution.mitigationMultiplier(-100f)).isEqualTo(1f);
+    }
+
+    @Test
+    void theLandingShareIsWhatAHugeHitLandsForWhereAFlatReductionIsLost() {
+        StatView resistant = stats(BaseStats.defaults(EnemyStat.class).with(EnemyStat.MAGIC_RESIST, 60f)
+                .with(EnemyStat.INSULATION, 500f).with(EnemyStat.PERIODIC_DAMAGE_TAKEN, 1.5f));
+        AttackProfile burn = AttackProfile.none().asPeriodic();
+
+        float landed = HitResolution.resolve(Damage.magic(10_000_000), burn, resistant, () -> 1.0).amount();
+
+        assertThat(HitResolution.landingShare(DamageType.MAGIC, burn, resistant)).isCloseTo(landed / 10_000_000, within(1e-3f));
     }
 
     @Test

@@ -50,7 +50,7 @@ public final class ScorcherTower implements TowerKind {
 
     public static final int PRICE = 20;
     /** Fuel a second, in points. */
-    public static final float FLAME_POINTS = 14f;
+    private static final float FLAME_POINTS = 14f;
     public static final float RANGE = 2.2f;
 
     private static final float CONE_DEGREES = 60f;
@@ -284,9 +284,8 @@ public final class ScorcherTower implements TowerKind {
         boolean checksHeat = FlameTouch.checksHeatOn(this.fight.streamTicks);
         for (EnemyMob enemy : this.inCone(heading, halfWidth, reach)) {
             double off = this.offAxis(enemy, heading);
-            boolean inCore = spec.core().moreAt(off, halfWidth) > 0f;
             float fed = this.touch.on(enemy, perTick * spec.flameAt(off, halfWidth), spec, checksHeat);
-            this.fight.caught.add(new Caught(enemy, DamageUnits.inPoints(fed) * TickRate.TICKS_PER_SECOND, inCore));
+            this.fight.caught.add(new Caught(enemy, DamageUnits.inPoints(fed) * TickRate.TICKS_PER_SECOND));
         }
     }
 
@@ -339,7 +338,7 @@ public final class ScorcherTower implements TowerKind {
     }
 
     /** Half its cone's width now, narrower while its breath stretches after its prey. */
-    public double halfWidthRadians() {
+    private double halfWidthRadians() {
         return this.published.stats().value(TowerStat.CONE_WIDTH) / 2 * this.fight.stretch.widthTimes();
     }
 
@@ -353,12 +352,22 @@ public final class ScorcherTower implements TowerKind {
         return this.fight.streaming;
     }
 
-    /** The fuel its stream pours a second, in points, outside its bands. */
-    public float fuelPerSecond() {
-        return DamageUnits.inPoints(this.streamStats.damage());
+    /** How far its stream shows, in pixels: its reach, or while it streams none the reach its last one ended with. */
+    public float shownReach() {
+        return this.published.stats().rangeReal() * this.fight.stretch.shownReachTimes(this.fight.streaming);
     }
 
-    /** Each enemy the cone fed this tick, in the order it fed them. */
+    /** Half the width its stream shows, or its last one ended with. */
+    public double shownHalfWidthRadians() {
+        return this.published.stats().value(TowerStat.CONE_WIDTH) / 2 * this.fight.stretch.shownWidthTimes(this.fight.streaming);
+    }
+
+    /** How many ticks its stream has poured, or its last one while it streams none. */
+    public int streamTicks() {
+        return this.fight.streamTicks;
+    }
+
+    /** Each enemy the cone fed this tick and how hard it burns it, in the order it fed them. */
     public List<Caught> caught() {
         return List.copyOf(this.fight.caught);
     }

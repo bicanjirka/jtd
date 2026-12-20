@@ -133,12 +133,9 @@ final class BeingSprites {
         pictures().paint(g2, art, placement(body), Flat.of(color), SceneLight.none(), alpha);
     }
 
-    /**
-     * {@code body} burning in {@code heat}, laid over its own picture. Kept in its still pose, whatever its stride, so a
-     * crowd in a fire walks through far fewer pictures than it would.
-     */
+    /** {@code body} burning in {@code heat}, in the pose it is drawn in now, laid over its own picture. */
     static void paintHeat(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, Heat heat, SceneLight light) {
-        int art = art(design, body, GAIT_POSES * castStep(body));
+        int art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
         pictures().paint(g2, art, placement(body), heat, light, 1f);
     }
 

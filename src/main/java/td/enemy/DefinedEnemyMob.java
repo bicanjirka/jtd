@@ -401,6 +401,11 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.stats.armorAndPlating();
     }
 
+    @Override
+    public float burningShare(EffectKind pool, AttackProfile attacker) {
+        return this.effects.admittedShare(pool) * this.stats.magicShare(attacker);
+    }
+
     public void breakShield(float fraction) {
         if (!this.life.errand().isAway()) {
             this.effects.breakShield(fraction, this.trace.observer());

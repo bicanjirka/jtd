@@ -1,6 +1,7 @@
 package td.enemy;
 
 import org.junit.jupiter.api.Test;
+import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.effect.DamageSink;
 import td.effect.Effect;
@@ -8,6 +9,8 @@ import td.effect.EffectKind;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.StatCurves;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -96,5 +99,23 @@ class TenacityTest {
 
         assertThat(tough.activeEffects().getFirst().fuelLevel()
                 / plain.activeEffects().getFirst().fuelLevel()).isCloseTo(0.5f, within(0.05f));
+    }
+
+    @Test
+    void whatComesToBurnItIsWhatTenacityLetsInAndMagicResistLetsLand() {
+        DefinedEnemyMob tough = EnemyFixtures.liveMob(WorldFixtures.newWorld(),
+                EnemyFixtures.simpleDefinition("tough").withTenacity(100f).withMagicResist(100f));
+
+        float share = tough.burningShare(EffectKind.BURN, AttackProfile.none().asPeriodic());
+
+        assertThat(share).isCloseTo(0.25f, within(1e-4f));
+    }
+
+    @Test
+    void nothingPouredIntoAPoolItsTraitsKeepOutBurnsIt() {
+        DefinedEnemyMob proof = EnemyFixtures.liveMob(WorldFixtures.newWorld(),
+                EnemyFixtures.simpleDefinition("proof").withTraits(List.of(new ImmunityTrait(EffectKind.BURN))));
+
+        assertThat(proof.burningShare(EffectKind.BURN, AttackProfile.none().asPeriodic())).isZero();
     }
 }

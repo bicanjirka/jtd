@@ -2,6 +2,7 @@ package td.enemy;
 
 import td.damage.AttackProfile;
 import td.damage.Damage;
+import td.effect.EffectKind;
 
 /** An enemy as a hit lands on it: the hit itself, and what its defences would make of one. */
 public interface HitTaker {
@@ -24,4 +25,10 @@ public interface HitTaker {
 
     /** Its armor and its plating now, together, in points. */
     float armorAndPlating();
+
+    /**
+     * The share of the fuel {@code attacker} pours into its {@code pool} that comes to burn it: none of a pool its traits
+     * keep out, else what its tenacity lets in and its resistances let land now; shields and insulation stay out.
+     */
+    float burningShare(EffectKind pool, AttackProfile attacker);
 }

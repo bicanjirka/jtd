@@ -1,5 +1,7 @@
 package td.enemy;
 
+import td.damage.AttackProfile;
+import td.damage.DamageType;
 import td.damage.DamageUnits;
 import td.effect.ActiveEffects;
 import td.effect.EffectKind;
@@ -266,6 +268,11 @@ public final class MobStats implements StatView {
             }
         }
         return false;
+    }
+
+    /** The share of a pool's magic damage from {@code attacker} that its resistances let land. */
+    float magicShare(AttackProfile attacker) {
+        return HitResolution.landingShare(DamageType.MAGIC, attacker, this.sheet);
     }
 
     float armorAndPlating() {

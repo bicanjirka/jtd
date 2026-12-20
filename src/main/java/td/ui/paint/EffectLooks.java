@@ -54,25 +54,30 @@ public final class EffectLooks {
         ramps.put(EffectLook.HEALING_LIGHT, ramp(color(EffectLook.HEALING_LIGHT), ZoneLooks.color(ZoneLook.HEALING)));
         ramps.put(EffectLook.HEXER_DETONATION,
                 ramp(color(EffectLook.HEXER_DETONATION), color(EffectLook.HEXER_DETONATION_DARK)));
+        ramps.put(EffectLook.OIL_STREAM, rungs(color(EffectLook.OIL_STREAM), new Color(0xee6c22), new Color(0xffa23a),
+                new Color(0xffd24e), new Color(0x4ba3ff), new Color(0xfff2b4)));
+        ramps.put(EffectLook.DRAGON_STREAM, rungs(color(EffectLook.DRAGON_STREAM), new Color(0xc43018), new Color(0xf27a28),
+                new Color(0xffb52e), new Color(0x3f95ff), new Color(0xfff0c4)));
+        ramps.put(EffectLook.SOUL_STREAM, rungs(color(EffectLook.SOUL_STREAM), new Color(0x7440e6), new Color(0xac70ff),
+                new Color(0xe48cff), new Color(0x54c8ff), new Color(0xfaf0ff)));
+        ramps.put(EffectLook.COLD_STREAM, rungs(color(EffectLook.COLD_STREAM), new Color(0x7cc4e6), new Color(0xc2ebf8),
+                new Color(0xa4f0f4), new Color(0x2f7df2), Color.WHITE));
         ramps.put(EffectLook.FIRE, ramp(color(EffectLook.FIRE), new Color(0xffa23a)));
-        ramps.put(EffectLook.DRAGON_FIRE, ramp(color(EffectLook.DRAGON_FIRE), new Color(0xff7a28)));
-        ramps.put(EffectLook.SOUL_FIRE, ramp(color(EffectLook.SOUL_FIRE), new Color(0x8ab0ff)));
-        ramps.put(EffectLook.COLD_BREATH, ramp(color(EffectLook.COLD_BREATH), new Color(0xb8e6f8)));
-        ramps.put(EffectLook.COLD_BREATH_CORE, ramp(color(EffectLook.COLD_BREATH_CORE), Color.WHITE));
-        ramps.put(EffectLook.FIRE_CORE, ramp(color(EffectLook.FIRE_CORE), new Color(0xfff6d8), new Color(0xfffcf4),
-                new Color(0x62b2f5)));
-        ramps.put(EffectLook.SOUL_FIRE_CORE, ramp(color(EffectLook.SOUL_FIRE_CORE), new Color(0xfff6d8),
-                new Color(0xfffcf4), new Color(0x5fd8f5)));
-        ramps.put(EffectLook.HEAT, ramp(color(EffectLook.HEAT), new Color(0xffd040), Color.WHITE, new Color(0x9cd0ff)));
-        ramps.put(EffectLook.SOUL_HEAT, ramp(color(EffectLook.SOUL_HEAT), new Color(0xe0d0ff), Color.WHITE,
-                new Color(0xa8f0ff)));
+        ramps.put(EffectLook.SOUL_FIRE, ramp(color(EffectLook.SOUL_FIRE), new Color(0xa564ff)));
+        ramps.put(EffectLook.HEAT, rungs(color(EffectLook.HEAT), new Color(0xff8418), new Color(0xffb42a),
+                new Color(0xffe03c), new Color(0xfffcf2), new Color(0x46ecdc)));
+        ramps.put(EffectLook.SOUL_HEAT, rungs(color(EffectLook.SOUL_HEAT), new Color(0x8f6cff), new Color(0xbe94ff),
+                new Color(0xdccbff), Color.WHITE, new Color(0x46ecdc)));
         ramps.put(EffectLook.EMBER, ramp(color(EffectLook.EMBER), new Color(0xff8a2a), color(EffectLook.FIRE)));
         ramps.put(EffectLook.SOUL_EMBER, ramp(color(EffectLook.SOUL_EMBER), new Color(0x8ab0ff), color(EffectLook.SOUL_FIRE)));
         ramps.put(EffectLook.STEAM, ramp(color(EffectLook.STEAM), new Color(0xaab0ba)));
         ramps.put(EffectLook.TOWER_DUST, ramp(color(EffectLook.TOWER_DUST), new Color(0x7e7260)));
-        ramps.put(EffectLook.FIRE_SMOKE, ramp(color(EffectLook.FIRE_SMOKE), new Color(0x58545a)));
-        ramps.put(EffectLook.SOUL_SMOKE, ramp(color(EffectLook.SOUL_SMOKE), new Color(0x4a4a68)));
         return ramps;
+    }
+
+    /** {@code rungs} as they are, one a step, the last at every step past it. */
+    private static List<Color> rungs(Color... rungs) {
+        return IntStream.range(0, TONE_STEPS).mapToObj(step -> rungs[Math.min(step, rungs.length - 1)]).toList();
     }
 
     /** {@link #TONE_STEPS} tones through {@code stops}, spaced evenly, the first fresh and the last spent. */
@@ -211,22 +216,28 @@ public final class EffectLooks {
         colors.put(EffectLook.HEX_BOLT, Tones.toward(MarkerLooks.color(MarkerLook.DISRUPTION), Color.WHITE, 0.25f));
         colors.put(EffectLook.BLINDING_GLINT, Tones.toward(MarkerLooks.color(MarkerLook.DISRUPTION), Color.WHITE, 0.7f));
         colors.put(EffectLook.STILLNESS_MOTE, Tones.toward(ZoneLooks.color(ZoneLook.FIELD_STILLNESS), Color.WHITE, 0.45f));
+        colors.put(EffectLook.OIL_STREAM, new Color(0xc8401c));
+        colors.put(EffectLook.DRAGON_STREAM, new Color(0x7a1216));
+        colors.put(EffectLook.SOUL_STREAM, new Color(0x4a26a8));
+        colors.put(EffectLook.COLD_STREAM, new Color(0x3a82b4));
+        colors.put(EffectLook.OIL_MEETS_DRAGON, new Color(0xdc4a1e));
+        colors.put(EffectLook.OIL_MEETS_SOUL, new Color(0xe0408c));
+        colors.put(EffectLook.OIL_MEETS_COLD, new Color(0xf2d6c4));
+        colors.put(EffectLook.DRAGON_MEETS_SOUL, new Color(0xb0207a));
+        colors.put(EffectLook.DRAGON_MEETS_COLD, new Color(0xe8bcb8));
+        colors.put(EffectLook.SOUL_MEETS_COLD, new Color(0x7c94f4));
         colors.put(EffectLook.FIRE, new Color(0xe0521e));
-        colors.put(EffectLook.DRAGON_FIRE, new Color(0xb8281a));
-        colors.put(EffectLook.SOUL_FIRE, new Color(0x4a5ae0));
+        colors.put(EffectLook.DRAGON_FIRE, new Color(0xc43018));
+        colors.put(EffectLook.SOUL_FIRE, new Color(0x6a36d8));
         colors.put(EffectLook.COLD_BREATH, new Color(0x5aa8d8));
         colors.put(EffectLook.COLD_BREATH_CORE, new Color(0xd8f4ff));
         colors.put(EffectLook.FIRE_CORE, new Color(0xffe27a));
         colors.put(EffectLook.SOUL_FIRE_CORE, new Color(0xc8d6ff));
-        colors.put(EffectLook.FIRE_WHITE, new Color(0xfff6e6));
-        colors.put(EffectLook.SOUL_FIRE_WHITE, new Color(0xf0eaff));
-        colors.put(EffectLook.HEAT, new Color(0xe04a20));
-        colors.put(EffectLook.SOUL_HEAT, new Color(0xa47cff));
+        colors.put(EffectLook.HEAT, new Color(0xf23c22));
+        colors.put(EffectLook.SOUL_HEAT, new Color(0x6660dc));
         colors.put(EffectLook.CHAR, new Color(0x1c1210));
         colors.put(EffectLook.EMBER, new Color(0xfff0a0));
         colors.put(EffectLook.SOUL_EMBER, new Color(0xeef4ff));
-        colors.put(EffectLook.FIRE_SMOKE, new Color(0x4a4448));
-        colors.put(EffectLook.SOUL_SMOKE, new Color(0x3a3a58));
         colors.put(EffectLook.FLINT_STONE, new Color(0x4a4e5a));
         colors.put(EffectLook.HARD_STONE, new Color(0x6a6e78));
         colors.put(EffectLook.SHADOW_STRIKE, new Color(0xd8ccff));

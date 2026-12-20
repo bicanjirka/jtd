@@ -19,11 +19,24 @@ skill. Each family's row moves up as it ships.
 | The Nuke, the Mortar's seven blasts, the burning, tar and frost ground | Shipped 2026-12-17 |
 | The Mortar's shells and the Aerie's missiles in flight, with their trails | Shipped 2026-12-17 |
 | The Mortar's aftershock: the rift that glows where a shell landed, and its burst | Shipped 2026-12-20 |
+| The Scorcher's four fires, how their colours merge, the burn rim and a boon's rim | Shipped 2026-12-20 |
 | The weak spots below | Not started; which, and in what order, is the owner's call |
 
 **Shells in flight, the requester's main objection (2026-12-17):** the puffs after a Mortar fires look so like the shell
 that it seems to have shot three shells, two of them puffs. One shot must read as one shell in every frame. So no
 trail, and no smoke at the muzzle, has a separate lump of the shell's size, shape or tone.
+
+**The Scorcher's fire, as the requester settled it (2026-12-20).** It replaces "Scorcher stream" and "The burn rim"
+below wherever they differ:
+
+- The stream keeps the look it had and shows its true area. The Core is its palest band, the middle burns gold with
+  Golden Flame (once Blue Flame) and blue inside the gold with Blue Flame (once Blue Flame II).
+- Each fire has its own outline: oil licks, the Dragon's rolls in billows, the Daemon's hooks like talons, the Yeti's is
+  needles of ice with mist at each pulse. Where different fires meet, their colours flow into each other.
+- The rim has seven rungs at one width on every body, counts what the enemy's resistances let through (shields aside)
+  and adds up every Scorcher on it.
+- ❌ Dropped: the bones at the hottest rung (a white line instead), the rim smeared along the flame, the Dragon's
+  ribbons.
 
 **Weak spots seen on the way (2026-12-17):**
 

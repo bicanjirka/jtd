@@ -68,7 +68,8 @@ final class FlameTouch {
 
     /**
      * {@code fuel} damage units into {@code enemy}'s pool, as armor and plating feed it, then this Scorcher's share of
-     * Singe once it has the Singe and, when {@code checksHeat}, a hot pool's Daze; the fuel it poured.
+     * Singe once it has the Singe and, when {@code checksHeat}, a hot pool's Daze; the part of the fuel it poured that
+     * comes to burn the enemy.
      */
     float on(EnemyMob enemy, float fuel, ScorcherSpec spec, boolean checksHeat) {
         float fed = this.feed(enemy, Math.round(fuel * spec.followUp().meltAt(enemy.armorAndPlating())), spec);
@@ -76,7 +77,8 @@ final class FlameTouch {
         if (checksHeat && spec.followUp().dazes() && this.isHot(enemy, spec)) {
             this.hits.apply(enemy, sink -> Effect.dazed(CaptiveFollowUp.HOT_DAZE_TICKS, sink));
         }
-        return fed;
+        AttackProfile attack = this.attackOf(spec.fuel());
+        return spec.fuel().pool().map(pool -> fed * enemy.burningShare(pool, attack)).orElse(0f);
     }
 
     /** This Scorcher's share of Singe on {@code enemy}, once it has the Singe. */

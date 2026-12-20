@@ -5,13 +5,13 @@ package td.tower.scorcher;
  */
 public record StreamLook(ScorcherFuel fuel, FlameBand core, FlameBand middle) {
 
-    /** Whether it burns as Blue Flame: a middle band that pours more, white round a blue core. */
-    public boolean blueFlame() {
-        return this.middle.isActive();
+    /** How many nodes heat its middle band: 0 for none, gold from the first, blue from the second. */
+    public int middleHeat() {
+        return MiddleFlameMechanic.nodesIn(this.middle);
     }
 
-    /** How many times the cone's Flame its target, on the heading, takes: every band holds it. */
-    public float coreFactor() {
-        return 1f + this.core.moreAt(0, 1) + this.middle.moreAt(0, 1);
+    /** Whether its middle burns blue. */
+    public boolean blueFlame() {
+        return this.middleHeat() > 1;
     }
 }

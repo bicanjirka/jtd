@@ -195,9 +195,9 @@ final class PerkPictograms {
             Map.entry("scorcher.dragons_breath", "=tower.dragons_breath"),
             // Yeti's Breath
             Map.entry("scorcher.yetis_breath", "=tower.yetis_breath"),
-            // Blue Flame
+            // Golden Flame
             Map.entry("scorcher.blue_flame", "F M12 2C12 2 19.5 8 19.5 14.2A7.5 7.5 0 0 1 4.5 14.2C4.5 10.8 6.6 8.6 8.2 7.2C8.6 9.6 9.8 11 11 11.4C10.4 8.2 10.9 4.8 12 2Z ; K M12 5C12 5 15.4 10.6 15.4 15.4A3.4 3.4 0 0 1 8.6 15.4C8.6 10.6 12 5 12 5Z"),
-            // Blue Flame II
+            // Blue Flame
             Map.entry("scorcher.blue_flame_2", "=scorcher.blue_flame"),
             // Torment
             Map.entry("scorcher.torment", "=tower.torment"),

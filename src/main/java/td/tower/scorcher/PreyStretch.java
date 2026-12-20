@@ -20,6 +20,9 @@ final class PreyStretch {
     private int ticks;
     private float reachTimes = 1f;
     private float widthTimes = 1f;
+    /** What it was before it last snapped back. */
+    private float endedReachTimes = 1f;
+    private float endedWidthTimes = 1f;
 
     /**
      * One tick of a stream at {@code prey}: while it stands out of {@code reach}, visible and within the longest stretch
@@ -40,6 +43,8 @@ final class PreyStretch {
 
     /** Back to the breath's own reach and width. */
     void snapBack() {
+        this.endedReachTimes = this.reachTimes;
+        this.endedWidthTimes = this.widthTimes;
         this.ticks = 0;
         this.reachTimes = 1f;
         this.widthTimes = 1f;
@@ -53,5 +58,15 @@ final class PreyStretch {
     /** Its width now, in times the cone's own. */
     float widthTimes() {
         return this.widthTimes;
+    }
+
+    /** The reach a stream shows: its own now while it is {@code streaming}, else the one it ended with. */
+    float shownReachTimes(boolean streaming) {
+        return streaming ? this.reachTimes : this.endedReachTimes;
+    }
+
+    /** The width a stream shows: its own now while it is {@code streaming}, else the one it ended with. */
+    float shownWidthTimes(boolean streaming) {
+        return streaming ? this.widthTimes : this.endedWidthTimes;
     }
 }

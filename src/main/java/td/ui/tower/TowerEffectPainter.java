@@ -50,7 +50,7 @@ public final class TowerEffectPainter {
             case BulletDraw bullet -> SniperShotArt.bullet(g2, bullet);
             case LaserDraw laser -> SniperShotArt.laser(g2, laser);
             case ExecutionDraw execution -> SniperHitArt.execution(g2, execution);
-            case FlameDraw flame -> FlameArt.paint(g2, flame, light);
+            case FlameDraw flame -> FlameArt.paint(g2, flame);
             case BlastDraw blast -> BlastArt.paint(g2, blast);
             case SpellDraw spell -> this.spells.paint(g2, spell, scale, light);
             case IceWakeDraw wake -> this.strokes.paintIceWake(g2, wake);

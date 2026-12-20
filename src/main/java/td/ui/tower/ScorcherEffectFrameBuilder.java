@@ -33,12 +33,14 @@ import java.util.OptionalInt;
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class ScorcherEffectFrameBuilder {
 
-    /** A stream's tongues take new tips this often, which is all the flicker it needs. */
-    private static final int STREAM_FLICKER_TICKS = 3;
-    /** Fuel a second at which a stream is as hot as it is drawn: every damage node it can take. */
-    private static final double FULL_FUEL = 105;
-    /** Heat each cone past the hottest adds to an enemy caught in several. */
-    private static final double CROSSFIRE_HEAT = 0.1;
+    /** A stream shoots out of its nozzle over this many ticks, and its tail follows it out over as many as it ends. */
+    private static final float LIGHTING_TICKS = 4f;
+    private static final int SPENT_TICKS = 5;
+    /**
+     * The fuel a second, in points, every Scorcher on an enemy pours into it together, from which its rim is a rung
+     * hotter: one at its peak turns it white, only several pass that.
+     */
+    private static final float[] RUNGS = {28, 45, 72, 105, 184, 294};
     /** Steam is let off for this long once a reload starts. */
     private static final int STEAM_TICKS = MomentLength.LONG.ticks();
     private static final int SHATTER_TICKS = MomentLength.BEAT.ticks();
@@ -68,25 +70,52 @@ final class ScorcherEffectFrameBuilder {
         this.interpolationAlpha = frame.interpolationAlpha();
     }
 
-    /** How hot fuel of {@code fuelPerSecond} points looks: 0 the bare flame's, 1 as hot as the flame is drawn. */
+    /** How hot fuel of {@code fuelPerSecond} points burns a body: 0 to 1, by the rung of the rim's ladder it reaches. */
     static float heatOf(float fuelPerSecond) {
-        return (float) Math.max(0, (fuelPerSecond - ScorcherTower.FLAME_POINTS)
-                / (FULL_FUEL - ScorcherTower.FLAME_POINTS));
+        int rung = 0;
+        while (rung < RUNGS.length && fuelPerSecond >= RUNGS[rung]) {
+            rung++;
+        }
+        return rung / (float) RUNGS.length;
     }
 
     /**
-     * While it streams, its cone from the nozzle to its reach, stretched while it holds its prey, which the frame's flame paints with every other, and each
-     * enemy it fed.
+     * While it streams, its cone, stretched while it holds its prey, which the frame's flame paints with every other, and
+     * each enemy it fed; the cone's tail and the steam once it stops.
      */
     void add(Tower tower, ScorcherTower scorcher) {
         this.loose(scorcher);
         this.shatters(scorcher);
         if (!scorcher.isStreaming()) {
             this.steam(tower, scorcher);
+            OptionalInt since = scorcher.ticksSinceStreamEnded(this.gameTime, SPENT_TICKS);
+            if (since.isPresent()) {
+                float gone = since.getAsInt() + (float) this.interpolationAlpha;
+                float spent = gone / SPENT_TICKS;
+                if (spent > 0f && spent < 1f) {
+                    this.cone(tower, scorcher, scorcher.streamTicks() - 1 + gone, 1f, spent);
+                }
+            }
             return;
         }
+        float poured = scorcher.streamTicks() - 1 + (float) this.interpolationAlpha;
+        Vec2 muzzle = this.cone(tower, scorcher, poured, Math.clamp(poured / LIGHTING_TICKS, 0f, 1f), 0f);
+        // Nobody shows burning before the fire shooting out has come to them.
+        double front = poured < LIGHTING_TICKS ? scorcher.shownReach() * Easing.out(poured / LIGHTING_TICKS) : Double.MAX_VALUE;
         StreamLook look = scorcher.streamLook();
-        int flicker = this.gameTime / STREAM_FLICKER_TICKS;
+        boolean soulfire = look.fuel() == ScorcherFuel.DAEMONS_BLOOD;
+        for (Caught fed : scorcher.caught()) {
+            if (Math.hypot(fed.enemy().getX() - tower.getX(), fed.enemy().getY() - tower.getY()) > front) {
+                continue;
+            }
+            this.burning.merge(fed.enemy(), Burning.by(fed.fuelPerSecond(), muzzle, soulfire), Burning::with);
+        }
+    }
+
+    /** Its cone from the nozzle to its reach, {@code lit} of it shot out and {@code spent} of it gone
+     * after {@code poured} ticks; the nozzle's place. */
+    private Vec2 cone(Tower tower, ScorcherTower scorcher, float poured, float lit, float spent) {
+        StreamLook look = scorcher.streamLook();
         double heading = scorcher.getTurretAim().radiansAt(this.interpolationAlpha);
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
         Vec2 muzzle = ScorcherPoses.anchorsOf(scorcher, look, tier, heading)
@@ -94,15 +123,12 @@ final class ScorcherEffectFrameBuilder {
         // The cone's apex is the tower's centre, where it pours from; it shows from the nozzle out.
         float inner = (float) Math.max(0, ((float) muzzle.x() - tower.getX()) * Math.cos(heading)
                 + ((float) muzzle.y() - tower.getY()) * Math.sin(heading));
-        float half = (float) scorcher.halfWidthRadians();
-        this.streams.add(new FlameDraw.Stream(tower.getX(), tower.getY(), (float) heading, inner, scorcher.streamReach(),
-                half, heatOf(scorcher.fuelPerSecond()), look.middle().halfWidthIn(half), look.core().halfWidthIn(half),
-                heatOf(scorcher.fuelPerSecond() * look.coreFactor()), fireOf(look.fuel()), flicker));
-        boolean soulfire = look.fuel() == ScorcherFuel.DAEMONS_BLOOD;
-        for (Caught fed : scorcher.caught()) {
-            this.burning.merge(fed.enemy(), new Burning(new Cone(fed.fuelPerSecond(), muzzle, soulfire),
-                    fed.inCore(), 1), Burning::with);
-        }
+        float half = (float) scorcher.shownHalfWidthRadians();
+        this.streams.add(new FlameDraw.Stream(tower.getX(), tower.getY(), (float) heading, inner, scorcher.shownReach(),
+                half, look.middle().halfWidthIn(half), look.middleHeat(), look.core().halfWidthIn(half),
+                fireOf(look.fuel()), lit, spent,
+                poured / ScorcherFuel.PULSE_TICKS));
+        return muzzle;
     }
 
     /** Every captive it broke loose, where it is between the last two ticks, fading in and out as it hovers. */
@@ -165,41 +191,30 @@ final class ScorcherEffectFrameBuilder {
     }
 
     /**
-     * Sets every enemy a stream fed this frame burning, as hot as its cones burn it, from its hottest cone's nozzle.
-     * Called once every Scorcher is added.
+     * Sets every enemy a stream fed this frame burning, as hot as all of them burn it together, from the nozzle of the
+     * one that feeds it most. Called once every Scorcher is added.
      */
     void feed() {
         for (Map.Entry<EnemyMob, Burning> fed : this.burning.entrySet()) {
-            Cone hottest = fed.getValue().hottest();
-            this.heat.add(fed.getKey(), fed.getValue().share(), (float) hottest.nozzle().x(), (float) hottest.nozzle().y(),
-                    hottest.soulfire(), true);
+            Burning fire = fed.getValue();
+            this.heat.add(fed.getKey(), heatOf(fire.fuel() + fire.soulfire()), (float) fire.nozzle().x(),
+                    (float) fire.nozzle().y(), fire.soulfire() > fire.fuel(), true);
         }
-    }
-
-    /** One cone's fuel into an enemy, a second, and the nozzle and fire it came from. */
-    private record Cone(float fuelPerSecond, Vec2 nozzle, boolean soulfire) {
     }
 
     /**
-     * Every cone that fed one enemy this tick: the hottest, whether any held it in its Core, and how many. The hottest
-     * sets the heat, so crossfire warms a rim without stealing the white and ice-blue that only upgrades reach.
+     * What every cone feeds one enemy a second, its burn and its Soulfire apart, the most one cone feeds it and the
+     * nozzle of that cone.
      */
-    private record Burning(Cone hottest, boolean inCore, int cones) {
+    private record Burning(float fuel, float soulfire, float most, Vec2 nozzle) {
+
+        static Burning by(float fuelPerSecond, Vec2 nozzle, boolean soulfire) {
+            return new Burning(soulfire ? 0f : fuelPerSecond, soulfire ? fuelPerSecond : 0f, fuelPerSecond, nozzle);
+        }
 
         Burning with(Burning other) {
-            Cone hotter = other.hottest().fuelPerSecond() > this.hottest().fuelPerSecond() ? other.hottest()
-                    : this.hottest();
-            return new Burning(hotter, this.inCore() || other.inCore(), this.cones() + other.cones());
-        }
-
-        float heat() {
-            return heatOf(this.hottest().fuelPerSecond()) + (float) (CROSSFIRE_HEAT * (this.cones() - 1))
-                    + (this.inCore() ? (float) FlameDraw.CORE_HEAT : 0f);
-        }
-
-        /** How far its heat is toward the hottest a body burns: a full stream in the Core. */
-        float share() {
-            return (float) Math.clamp(this.heat() / (1 + FlameDraw.CORE_HEAT), 0, 1);
+            return new Burning(this.fuel + other.fuel, this.soulfire + other.soulfire, Math.max(this.most, other.most),
+                    other.most > this.most ? other.nozzle : this.nozzle);
         }
     }
 

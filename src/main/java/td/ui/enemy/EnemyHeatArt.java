@@ -38,6 +38,8 @@ final class EnemyHeatArt {
     private static final double EMBER_RISES_PER_SECOND = 1.1;
     private static final float EMBER_CELLS = 0.012f;
     private static final int LICK_POINTS = 14;
+    /** A body larger than this, in cells, is licked by flames no larger than one of this size would be. */
+    private static final double MOST_LICK_CELLS = 0.36;
     /** Where the heat pools, how wide, and how strong at the coolest. */
     private static final double POOL_OUT = 0.9;
     private static final double POOL_REACH = 1.2;
@@ -68,6 +70,7 @@ final class EnemyHeatArt {
         float y = draw.body().y() - draw.body().scale() * extent.centre();
         int sizeStep = sizeStep(draw.body().scale() * extent.reach());
         double size = keptSize(sizeStep);
+        double tongue = Math.min(1, scale * MOST_LICK_CELLS / size);
         int bearing = Math.floorMod(Math.round((float) (Math.atan2(draw.fromY() - y, draw.fromX() - x)
                 / (2 * Math.PI) * BEARINGS)), BEARINGS);
         double toward = bearing * 2 * Math.PI / BEARINGS;
@@ -79,7 +82,7 @@ final class EnemyHeatArt {
             int flicker = Math.floorMod((int) Math.floor(beat), 2);
             int hot = heat.step() >= Heat.STEPS / 2 ? 1 : 0;
             for (int side = -1; side <= 1; side += 2) {
-                lick(g2, Lick.of(side, bearing, hot, flicker, sizeStep, draw.soul()), x, y, size);
+                lick(g2, Lick.of(side, bearing, hot, flicker, sizeStep, draw.soul()), x, y, size, tongue);
             }
         }
         EnemySprites.paintHeat(g2, draw.body(), heat, light);
@@ -112,28 +115,28 @@ final class EnemyHeatArt {
      * One tongue of flame splitting off the front of a body of {@code size} at {@code x, y}, licking round its side and
      * streaming away downstream, kept cropped to itself.
      */
-    private static void lick(Graphics2D g2, Lick lick, float x, float y, double size) {
+    private static void lick(Graphics2D g2, Lick lick, float x, float y, double size, double tongue) {
         double toward = lick.bearing() * 2 * Math.PI / BEARINGS;
         double down = toward + Math.PI;
         double phase = Math.PI / 2 + lick.flicker() * Math.PI;
         int side = lick.side();
         double wobble = Math.sin(phase + side * 1.9);
-        double start = toward + side * 0.3;
+        double start = toward + side * (0.3 + 0.9 * (1 - tongue));
         double flank = toward + side * (Math.PI / 2 + 0.15);
-        double length = size * (2.0 + 0.35 * wobble);
+        double length = size * tongue * (1.25 + 0.3 * wobble);
         double ax = Math.cos(start) * size * 0.85;
         double ay = Math.sin(start) * size * 0.85;
         double bx = Math.cos(flank) * size * 1.12;
         double by = Math.sin(flank) * size * 1.12;
         double ex = bx + Math.cos(down + side * 0.18) * length;
         double ey = by + Math.sin(down + side * 0.18) * length;
-        double root = size * 0.34;
+        double root = size * tongue * 0.34;
         double margin = root + size * 0.12;
         Stamps.paint(g2, lick, x, y, Math.min(ax, Math.min(bx, ex)) - margin, Math.min(ay, Math.min(by, ey)) - margin,
                 Math.max(ax, Math.max(bx, ex)) + margin, Math.max(ay, Math.max(by, ey)) + margin, g -> {
                     Path2D.Double path = lickPath(ax, ay, bx, by, ex, ey, root, size, phase, side);
                     EffectLook fire = lick.soul() ? EffectLook.SOUL_FIRE : EffectLook.FIRE;
-                    Color hot = new Heat(lick.hot() * (Heat.STEPS - 2), lick.soul()).rim();
+                    Color hot = new Heat(lick.hot() * Heat.WHITE, lick.soul()).rim();
                     Color front = BeingPainter.mix(EffectLooks.tone(fire, EffectLooks.TONE_STEPS - 1), hot, LICK_HEAT);
                     g.setPaint(new GradientPaint((float) (Math.cos(toward) * size * POOL_OUT),
                             (float) (Math.sin(toward) * size * POOL_OUT), ColorAlpha.withAlpha(front, LICK_ALPHA),

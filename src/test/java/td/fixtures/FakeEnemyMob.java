@@ -292,6 +292,11 @@ public final class FakeEnemyMob implements EnemyMob {
     }
 
     @Override
+    public float burningShare(EffectKind pool, AttackProfile attacker) {
+        return 1f;
+    }
+
+    @Override
     public float armorAndPlating() {
         return this.armorAndPlating;
     }

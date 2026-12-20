@@ -55,6 +55,15 @@ public final class HitResolution {
     }
 
     /**
+     * The share of a hit of {@code type} that {@code stats} let land, whatever its size: what they take off by shares, not
+     * a shield nor a flat reduction.
+     */
+    public static float landingShare(DamageType type, AttackProfile attacker, StatView stats) {
+        float share = afterDamageTaken(afterMitigation(1f, type, attacker, stats), type, stats);
+        return attacker.delivery() == Delivery.PERIODIC ? share * stats.value(EnemyStat.PERIODIC_DAMAGE_TAKEN) : share;
+    }
+
+    /**
      * {@link #raw} and {@link #pastShields} with the crit already decided, one step at a time, for a trace of the
      * hit: the same numbers, never a second roll.
      *

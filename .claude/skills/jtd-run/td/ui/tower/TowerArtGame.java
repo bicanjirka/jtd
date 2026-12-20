@@ -158,15 +158,15 @@ public final class TowerArtGame {
 
     /**
      * The game's flame from a nozzle at the pen's origin along +x, {@code range} cells long and {@code halfDegrees}
-     * either side, a White Flame as hot as it is drawn; {@code flicker} picks its tips.
+     * either side, its middle burning blue if {@code white}; {@code flicker} picks its moment.
      */
     public static void paintStream(Graphics2D g, double range, double halfDegrees, boolean soulfire, boolean white,
                                    float coreHalfWidth, int flicker) {
         float half = (float) Math.toRadians(halfDegrees);
-        float heat = white ? 1f : 0f;
         PICTURES.paint(() -> FlameArt.paint(g, new td.ui.render.FlameDraw(List.of(new td.ui.render.FlameDraw.Stream(0f,
-                0f, 0f, 0f, (float) range, half, heat, white ? half * 0.6f : 0f, coreHalfWidth, heat,
-                soulfire ? td.ui.render.FlameDraw.Fire.SOUL : td.ui.render.FlameDraw.Fire.FLAME, flicker)), 1f, 0f), SceneLight.none()));
+                0f, 0f, 0f, (float) range, half, white ? half * 0.6f : 0f, white ? 2 : 0, coreHalfWidth,
+                soulfire ? td.ui.render.FlameDraw.Fire.SOUL : td.ui.render.FlameDraw.Fire.FLAME, 1f, 0f, 0f)), 1f,
+                flicker * 0.15f)));
     }
 
     /** One lit part: {@code shape} standing {@code height} tall in the three tones of {@code body}. */

@@ -37,16 +37,18 @@ final class PicturePainter {
     /** How dark char lies over a body just touched by fire and over one as hot as fire gets. */
     private static final float CHAR_COOL = 0.5f;
     private static final float CHAR_HOT = 0.72f;
-    /** A burning body's crisp rim, in body radii at its coolest, and how opaque each of its rims is out of 255. */
-    private static final float HEAT_RIM = 0.1f;
+    /** How opaque each of a burning body's rims is, out of 255, and the white line in the hottest as a share of it. */
     private static final int HEAT_RIM_ALPHA = 230;
     private static final int SOFT_RIM_ALPHA = 64;
+    private static final int KEYLINE_ALPHA = 110;
+    private static final float WHITE_LINE = 0.4f;
     /**
-     * A rim's stroke as a share of the body radius, and at least this many device pixels: half of it lies inside the
-     * outline, which is all that shows.
+     * A boon's rim's stroke in board pixels, as wide on every body: half of it lies inside the outline, which is all that
+     * shows.
      */
-    private static final float RIM_SHARE = 0.4f;
-    private static final float RIM_LEAST = 3f;
+    private static final float BOON_RIM = 5f;
+    /** The least a lit side reaches in, in device pixels. */
+    private static final float LIT_LEAST = 3f;
     /** Where along the outline's box a rim runs: from the lit top over the brow, gone before the flanks turn down. */
     private static final float RIM_FROM_ACROSS = 0.4f;
     private static final float RIM_TO_ACROSS = 0.5f;
@@ -122,7 +124,7 @@ final class PicturePainter {
      */
     static Picture lit(Shape outline, Lit lit, float scale, float device) {
         Canvas canvas = Canvas.over(outline.getBounds2D(), device);
-        litSide(canvas.g(), new Area(outline), lit.towardRadians(), Math.max(RIM_LEAST / device, scale * LIT_RIM_SHARE));
+        litSide(canvas.g(), new Area(outline), lit.towardRadians(), Math.max(LIT_LEAST / device, scale * LIT_RIM_SHARE));
         return canvas.done();
     }
 
@@ -192,23 +194,30 @@ final class PicturePainter {
 
     /**
      * A burning being: its plain picture {@code body} darkened by char, the hotter the darker, and ringed by its heat's
-     * rim, a soft wide stroke under a crisp one that thickens as it heats.
+     * rim, a soft wide stroke under a crisp one, as wide on every body.
      */
-    static Picture heat(Picture body, Shape outline, Heat heat, float scale, float device) {
-        Canvas canvas = Canvas.holding(body, outline, heat.reach() * scale / 2 + 1, device);
+    static Picture heat(Picture body, Shape outline, Heat heat, float device) {
+        Canvas canvas = Canvas.holding(body, outline, Heat.SOFT_RIM / 2 + 1, device);
         Graphics2D g = canvas.g();
         float share = heat.share();
         g.setColor(ColorAlpha.withAlpha(EffectLooks.color(EffectLook.CHAR),
                 Math.round((CHAR_COOL + (CHAR_HOT - CHAR_COOL) * share) * 255)));
         g.fill(outline);
         Color rim = heat.rim();
-        g.setStroke(new BasicStroke(Heat.SOFT_RIM * scale, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setStroke(new BasicStroke(Heat.SOFT_RIM, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.setColor(ColorAlpha.withAlpha(rim, SOFT_RIM_ALPHA));
         g.draw(outline);
-        g.setStroke(new BasicStroke(Math.max(1f, HEAT_RIM * scale * (1 + share)), BasicStroke.CAP_ROUND,
-                BasicStroke.JOIN_ROUND));
+        g.setStroke(new BasicStroke(Heat.KEYLINE, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(ColorAlpha.withAlpha(EffectLooks.color(EffectLook.CHAR), KEYLINE_ALPHA));
+        g.draw(outline);
+        g.setStroke(new BasicStroke(Heat.CRISP_RIM, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.setColor(ColorAlpha.withAlpha(rim, HEAT_RIM_ALPHA));
         g.draw(outline);
+        if (heat.overwhelms()) {
+            g.setStroke(new BasicStroke(Heat.CRISP_RIM * WHITE_LINE, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.setColor(Color.WHITE);
+            g.draw(outline);
+        }
         return canvas.done();
     }
 
@@ -217,7 +226,7 @@ final class PicturePainter {
      * edge so a glow round the outline never covers it: strongest at its top, gone before the flanks turn down, so it
      * reads as a lit edge, never a ring.
      */
-    static Picture rimmed(Picture body, Shape outline, Rimmed rimmed, float scale, float device) {
+    static Picture rimmed(Picture body, Shape outline, Rimmed rimmed, float device) {
         Canvas canvas = Canvas.holding(body, outline, 0, device);
         Graphics2D g = canvas.g();
         Color color = new Color(rimmed.rgb());
@@ -227,7 +236,7 @@ final class PicturePainter {
                 (int) Math.min(255, color.getBlue() * up));
         Color lit = BeingPainter.mix(full, Color.WHITE, RIM_LIFT);
         g.clip(outline);
-        g.setStroke(new BasicStroke(Math.max(RIM_LEAST / device, scale * RIM_SHARE), BasicStroke.CAP_ROUND,
+        g.setStroke(new BasicStroke(BOON_RIM, BasicStroke.CAP_ROUND,
                 BasicStroke.JOIN_ROUND));
         g.setPaint(new LinearGradientPaint((float) (box.getMinX() + box.getWidth() * RIM_FROM_ACROSS), (float) box.getMinY(),
                 (float) (box.getMinX() + box.getWidth() * RIM_TO_ACROSS),

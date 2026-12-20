@@ -375,12 +375,12 @@ public final class BeingPictures {
             case Heat heat -> {
                 Shape outline = this.outline(OutlineKey.of(key));
                 Picture body = this.bodyOf(key, device);
-                yield this.timed(key, device, () -> PicturePainter.heat(body, outline, heat, scale, device));
+                yield this.timed(key, device, () -> PicturePainter.heat(body, outline, heat, device));
             }
             case Rimmed rimmed -> {
                 Shape outline = this.outline(OutlineKey.of(key));
                 Picture body = this.bodyOf(key, device);
-                yield this.timed(key, device, () -> PicturePainter.rimmed(body, outline, rimmed, scale, device));
+                yield this.timed(key, device, () -> PicturePainter.rimmed(body, outline, rimmed, device));
             }
         };
     }

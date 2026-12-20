@@ -87,6 +87,13 @@ final class MobEffects {
         this.land(own, observer);
     }
 
+    /** The share of what is poured into its {@code pool} that gets in: none kept out, else what tenacity makes of it. */
+    float admittedShare(EffectKind pool) {
+        boolean kept = this.live.keptOutBy(pool).isPresent() || this.admission.keepsOut(pool, this.live.has(EffectKind.SHIELD),
+                this.stats.isSpurred(), this.stats.phase());
+        return kept ? 0f : EffectAdmission.tenacityFactor(pool, this.stats);
+    }
+
     private boolean isKeptOut(Effect effect) {
         return this.admission.keepsOut(effect, this.live.has(EffectKind.SHIELD), this.stats.isSpurred(), this.stats.phase());
     }
