@@ -15,10 +15,12 @@ import java.util.Map;
 
 /**
  * The brood's queen, cut in flat planes: a crimson head under a gold crown of five points round a gem, a dark thorax,
- * a long crimson abdomen banded in dark amber, six jointed legs, and two pairs of opaque wax wings held open, rimmed in
- * dark amber, so she stands out wide and dark-edged among her brood. Her escort lays wax plates on her back. Sealed, she lies curled, a dark shape in a tall drop of amber lit
- * from within, a paler rim round it while it is whole, cracking as it gives; in a broken shell she lies curled and bare. Reborn she stands taller, wings spread wide; in her frenzy
- * she is lean and dark, her wings a beating fan and her crown burning. She dies sinking fast, the amber closing over her.
+ * a long crimson abdomen banded in dark amber, six jointed legs, and two pairs of opaque wings of warm wax held open,
+ * veined and rimmed in dark amber, so she stands out wide and dark-edged among her brood. Her escort lays wax plates on
+ * her back. Sealed, she lies curled, a dark shape in a tall drop of amber lit from within, a paler rim round it while it
+ * is whole, cracking as it gives; in a broken shell she lies curled and bare. Reborn she stands taller, her wings of
+ * fresh wax spread wide; in her frenzy she is lean and dark, her wings a beating fan and her crown burning. She dies
+ * sinking fast, the amber closing over her.
  */
 final class WardenBeing {
 

@@ -166,7 +166,7 @@ final class StormBeings {
 
     /**
      * The slow twin, a thunderhead of its own: a dark flat-bottomed base under a tower of dark puffs, its two eyes of the
-     * quick twin's yellow glowing low under a heavy brow, and over it all a flat anvil of cloud sheared forward, lit pale on
+     * quick twin's yellow glowing low under a heavy brow, and over it all a level, round anvil of cloud, lit pale on
      * top. Under it a short curtain of rain falls through the stride and one bolt of its twin's yellow hangs before it. It
      * swells and its bolt flares as it casts; it drifts apart as it dies.
      */
@@ -196,7 +196,7 @@ final class StormBeings {
         double anvil = 2.14 + 0.1 * (1 - apart);
         // Level and round, so its top takes the full light and keeps its shape whichever way the cloud drifts.
         b.cut(new double[] {-0.16 * apart + rumble, 0, anvil}, new double[] {-0.16 * apart + rumble, 0, anvil + 0.14},
-                new double[] {0.44 * size, 0.58 * size}, new double[] {0.44 * size, 0.58 * size}, 16, ANVIL);
+                new double[] {0.38 * size, 0.5 * size}, new double[] {0.38 * size, 0.5 * size}, 16, ANVIL);
         if (pose.atLeast(RankLook.ELITE)) {
             b.ball(-0.62 * apart, -0.1, 2.42, 0.26 * size, ANVIL);
         }
