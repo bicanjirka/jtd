@@ -401,7 +401,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             // What it cast as it died is released where it fell, for as long as a release lasts.
             float middle = (float) mob.getY() - scale * EnemyExtents.of(look, EnemyBodyFrameBuilder.rankOf(mob.getRank())).centre();
             this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, (float) mob.getX(), middle, scale,
-                    this.gameTime, 1f));
+                    this.gameTime, this.interpolationAlpha, 1f));
             if (mob.appearance().phase().isFight()) {
                 this.addBoss(new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha).fallen(this.animationSeconds));
             }
@@ -498,11 +498,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.markDraws, EnemySignFrameBuilder.silence(mob, active, x, y, above, visibility, this.gameTime));
         this.addIfAny(this.markDraws, EnemySignFrameBuilder.rune(mob, this.runes.get(mob), active, x, y, above, visibility));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.shoved(mob, x, middle, scale, body.headingRadians(),
-                this.gameTime));
+                this.gameTime, this.interpolationAlpha));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.gather(mob, at));
-        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, x, middle, scale, this.gameTime,
+        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, x, middle, scale, this.gameTime, this.interpolationAlpha,
                 at.signAlpha()));
-        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.spawnBurst(mob, x, middle, scale, this.gameTime));
+        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.arrival(mob, x, middle, scale, this.gameTime, this.interpolationAlpha));
         int badged = this.badgeDraws.size();
         RankBadgeDraw badge = EnemyBadgeFrameBuilder.addRow(mob, scale, x,
                 y - above - EnemyBadgeFrameBuilder.RANK_BADGE_GAP, visibility, this.badgeDraws);

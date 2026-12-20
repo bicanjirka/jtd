@@ -32,7 +32,7 @@ enum DrawHeight {
             // A daze's beads circle over the ice that may enclose the body, as the egg round both does.
             case EnemyEmissionDraw emission -> emission.look() == EnemyEmissionLook.DAZE ? LOW_AIR : STANDING;
             case EnemyFadeDraw _, EnemyTintDraw _,
-                 EnemyBurstDraw _, EffectPulseDraw _, CastReleaseDraw _, CritSparkDraw _,
+                 EnemyBurstDraw _, ArrivalDraw _, CastReleaseDraw _, CritSparkDraw _,
                  ExecutionDraw _, LitEnemyDraw _, CasingDraw _, SteamDraw _, ShellCarryDraw _, MuzzleBlastDraw _,
                  FootDustDraw _, PumpSteamDraw _, EmbersDraw _, TowerDepartDraw _, TowerGlowDraw _, NestDraw _,
                  EnemyHoldDraw _, EnemyHeatDraw _, EnemyRimDraw _, CastGatherDraw _,

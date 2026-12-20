@@ -144,10 +144,14 @@ The Obelisk's runes keep the Obelisk's colour.
 **Shields.** A shield's egg is yellow, or the colour of the one damage type it takes, as the strip under a selected
 enemy's health is. It closes from the feet up, and breaks into pieces of its shell.
 
-**Casts.** An enemy's ability shows its family by shape (seven ring shapes, one per family) and what it does by colour:
-the wind-up's gathering and the release take the colour of the status the ability gives (its sign's colour), and an
-ability that gives none takes its family's: a heal the healing green, a ward the shield's yellow, a boon Sprinting's
-mint, a hex Disruption, and a summon, shove or rewind plain white. A new ability needs no colour of its own.
+**Casts.** An enemy's ability shows its family by shape (`CastPieces`) and what it does by colour. A leaf heals, a plate
+shields, a chevron quickens, a dart calls, a gust shoves, an arrow run back rewinds, a crooked bolt hexes, a splinter of
+ice freezes. Five pieces close in round a caster as it winds up and fly out as it releases, with a hairline ring that
+shows the reach; a summons' darts shoot in instead, and out again round whoever arrives. A piece is never a status sign's
+shape, so one that flies over an enemy says nothing about it. The pieces take the colour of the status the ability gives
+(its sign's colour), and an ability that gives none takes its family's: a heal the healing green, a ward the shield's
+yellow, a boon Sprinting's mint, a hex Disruption, and a summon, a shove or a rewind its own pale tint. A new ability
+needs no colour of its own. A sprinter trails straight slivers of wind, a hastened enemy crescents.
 
 **Levels.** Each level has one card colour, from its own lanes (`withCardColor`, the first lane's by default), and its floor.
 Text on the card uses the text tint, which `TextTint` computes: the lane colour lightened only as far as 7:1.

@@ -1,8 +1,8 @@
 package td.ui.render;
 
 /**
- * A brief ring on a mob for a one-off moment: a cast or a spawn. The backend grows and fades it from
- * {@code progress} (0 to 1).
+ * An enemy that came by an ability instead of the gate: called in, split off or hatched. Its mark opens round its middle
+ * {@code x, y} and is gone as {@code progress} runs from 0 to 1; {@code scale} is its body's.
  */
-public record EffectPulseDraw(MarkerLook look, float centerX, float centerY, float radius, float progress) implements EnemyPulseDraw {
+public record ArrivalDraw(float x, float y, float scale, float progress) implements EnemyPulseDraw {
 }

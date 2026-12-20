@@ -46,7 +46,7 @@ public enum PaintFamily {
                 case EnemyBarsDraw _, RankBadgeDraw _, AffixPipsDraw _, SilenceMarkDraw _, RuneSignDraw _ -> SIGNALS;
                 case EnemyRingDraw ring -> ring.look() == MarkerLook.SELECTION ? SIGNALS : ENEMIES;
                 case EnemyEmissionDraw _, EnemyTintDraw _, EnemyIceDraw _, EnemyEggDraw _, EnemyShieldBreakDraw _, EnemyBurstDraw _,
-                     EffectPulseDraw _, CastReleaseDraw _, EnemyBeltDraw _,
+                     ArrivalDraw _, CastReleaseDraw _, EnemyBeltDraw _,
                      EnemyRimDraw _, EnemyHoldDraw _, EnemyHeatDraw _, EnemyHiddenDraw _, CastGatherDraw _,
                      ShovedDraw _, BossDraw _ -> ENEMIES;
                 case AuraBreathDraw _ -> GROUND_AND_FIELDS;

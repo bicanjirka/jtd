@@ -7,12 +7,12 @@ import td.enemy.CastWindUp;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobMoments.Moment;
 import td.ui.paint.MomentLength;
+import td.ui.render.ArrivalDraw;
 import td.ui.render.AuraBreathDraw;
 import td.ui.render.CastGatherDraw;
 import td.ui.render.CastLook;
 import td.ui.render.CastReleaseDraw;
 import td.ui.render.CritSparkDraw;
-import td.ui.render.EffectPulseDraw;
 import td.ui.render.MarkerLook;
 import td.ui.render.MissMarkDraw;
 import td.ui.render.ShovedDraw;
@@ -30,7 +30,7 @@ final class EnemyMomentFrameBuilder {
     static final int MISS_MARK_DURATION_TICKS = MomentLength.BEAT.ticks();
     static final int CAST_RELEASE_DURATION_TICKS = MomentLength.BEAT.ticks();
     static final int SHOVED_DURATION_TICKS = MomentLength.LONG.ticks();
-    static final int SPAWN_BURST_DURATION_TICKS = MomentLength.SHORT.ticks();
+    static final int ARRIVAL_DURATION_TICKS = MomentLength.SHORT.ticks();
     /** A share of a cell, the same on every enemy, so a crit grows and shrinks with the board. */
     private static final float CRIT_SPARK_CELLS = 0.25f;
     /** How far a release with no reach of its own rings out, relative to the body: round it, not out among its allies. */
@@ -42,18 +42,17 @@ final class EnemyMomentFrameBuilder {
     private static final double BREATH_PHASE_SPREAD = 0.618034;
     /** How far a body that dodged turns away, at the most. */
     private static final double MISS_LEAN_RADIANS = 0.25;
-    /** Larger than a release's: it marks a new mob, not a change on an existing one. */
-    private static final float SPAWN_BURST_RADIUS_FRACTION = 2.2f;
 
     private EnemyMomentFrameBuilder() {
     }
 
     /**
-     * The ring of an ability it just released, in the colour of what it gave and shaped by its family; drawn where it
+     * An ability it just released, in the colour of what it gave and told by its family's pieces; drawn where it
      * stood when it released it, a corpse or the enemy that replaced it included, as strongly as {@code alpha}: a hidden
      * caster's as faint as its other signs.
      */
-    static CastReleaseDraw release(DefinedEnemyMob mob, float x, float y, float scale, int gameTime, float alpha) {
+    static CastReleaseDraw release(DefinedEnemyMob mob, float x, float y, float scale, int gameTime, double interpolationAlpha,
+            float alpha) {
         Optional<AbilityCast> last = mob.moments().lastAbilityCast();
         // The turn a cast came with shows it; held still there, its ring would only hang.
         if (last.isEmpty() || mob.appearance().phase().turnShare() < 1f) {
@@ -66,7 +65,7 @@ final class EnemyMomentFrameBuilder {
         }
         float radius = cast.radius() > 0 ? cast.radius() : scale * SELF_RELEASE_RADIUS_FRACTION;
         CastLook look = lookFor(cast.family());
-        return new CastReleaseDraw(look, x, y, radius, scale, (float) since / CAST_RELEASE_DURATION_TICKS,
+        return new CastReleaseDraw(look, x, y, radius, (float) (since + interpolationAlpha) / CAST_RELEASE_DURATION_TICKS,
                 colorOf(cast.gives(), look), alpha);
     }
 
@@ -98,22 +97,22 @@ final class EnemyMomentFrameBuilder {
     }
 
     /** Streaks of wind behind it where an ally's gust just carried it, its art's centre at {@code x, middle}. */
-    static ShovedDraw shoved(DefinedEnemyMob mob, float x, float middle, float scale, double heading, int gameTime) {
+    static ShovedDraw shoved(DefinedEnemyMob mob, float x, float middle, float scale, double heading, int gameTime,
+            double interpolationAlpha) {
         OptionalInt shoved = mob.moments().ticksSince(Moment.SHOVED, gameTime);
         if (!within(shoved, SHOVED_DURATION_TICKS)) {
             return null;
         }
-        return new ShovedDraw(x, middle, scale, heading, (float) shoved.getAsInt() / SHOVED_DURATION_TICKS);
+        return new ShovedDraw(x, middle, scale, heading, (float) (shoved.getAsInt() + interpolationAlpha) / SHOVED_DURATION_TICKS);
     }
 
-    /** A burst where it arrived by an ability spawn. */
-    static EffectPulseDraw spawnBurst(DefinedEnemyMob mob, float x, float y, float scale, int gameTime) {
+    /** The mark of an enemy that arrived by an ability, its art's middle at {@code x, y}. */
+    static ArrivalDraw arrival(DefinedEnemyMob mob, float x, float y, float scale, int gameTime, double interpolationAlpha) {
         OptionalInt spawned = mob.moments().ticksSince(Moment.ABILITY_SPAWN, gameTime);
-        if (!within(spawned, SPAWN_BURST_DURATION_TICKS)) {
+        if (!within(spawned, ARRIVAL_DURATION_TICKS)) {
             return null;
         }
-        return new EffectPulseDraw(MarkerLook.SPAWN_BURST, x, y, scale * SPAWN_BURST_RADIUS_FRACTION,
-                (float) spawned.getAsInt() / SPAWN_BURST_DURATION_TICKS);
+        return new ArrivalDraw(x, y, scale, (float) (spawned.getAsInt() + interpolationAlpha) / ARRIVAL_DURATION_TICKS);
     }
 
     static CritSparkDraw critSpark(DefinedEnemyMob mob, float x, float y, int gameTime) {

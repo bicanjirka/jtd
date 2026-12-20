@@ -1,9 +1,9 @@
 package td.ui.enemy;
 
+import td.ui.being.BeingPainter;
 import td.ui.paint.ColorAlpha;
-import td.ui.paint.Glows;
-import td.ui.paint.GroundMarks;
-import td.ui.paint.Stamps;
+import td.ui.paint.Easing;
+import td.ui.render.ArrivalDraw;
 import td.ui.render.AuraBreathDraw;
 import td.ui.render.CastGatherDraw;
 import td.ui.render.CastLook;
@@ -15,188 +15,107 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
-import java.awt.MultipleGradientPaint;
-import java.awt.RadialGradientPaint;
 import java.awt.Stroke;
-import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.Path2D;
 
 /**
- * An enemy's ability on the board: the gathering on a caster winding up, the release in the colour of what it gave with
- * its family's ring growing to its reach, and an aura's breath. Every line lies on the ground as a hairline over a
- * faint halo of its colour; what stays the same from cast to cast is a kept picture.
+ * An enemy's casts, told by their family's piece ({@link CastPieces}): pieces close in round a caster that winds one up
+ * and fly out to the ability's reach as it releases it. A summons runs the other way: its darts draw back and then shoot
+ * in, and fly out again round whoever arrives.
  */
 final class CastArt {
 
-    /** Every growing ring walks this many radii from the caster to its reach. */
-    private static final int GROWTH_STEPS = 16;
-    /** The share of its beat a release ring takes to reach its reach: early, so the rest of the beat it fades there. */
-    private static final float REACHED_BY = 0.4f;
-    private static final int GATHER_STEPS = 8;
-    private static final float RELEASE_ALPHA = 0.9f;
-    /** Where a ring starts from, in cells: round the caster, not at a point. */
-    private static final float RING_FROM = 0.3f;
-    private static final float BLOOM_FROM = 0.3f;
-    private static final float BLOOM_GROWTH = 0.3f;
-    private static final float BLOOM_ALPHA = 0.55f;
-    /** How much paler than its colour a ring's hairline is, so it reads over a field of the same colour. */
-    private static final float HAIRLINE_PALE = 0.3f;
-    private static final float HALO_WIDTH = 0.06f;
-    private static final float HAIRLINE_WIDTH = 0.014f;
-    private static final float HALO_LEAST = 2.5f;
-    private static final float HAIRLINE_LEAST = 1f;
-    private static final float HALO_ALPHA = 0.14f;
-    private static final float HAIRLINE_ALPHA = 0.85f;
-    private static final float PLUS_ARM = 0.07f;
-    private static final float WARD_INNER = 0.82f;
-    private static final int BOON_SPOKES = 8;
-    private static final float SPOKE_FROM = 1.06f;
-    private static final float SPOKE_TO = 1.25f;
-    private static final float SUMMON_FROM = 1.2f;
-    private static final float SUMMON_DRAW_IN = 0.8f;
-    private static final int SUMMON_TICKS = 6;
-    private static final float SUMMON_TICK_OUTER = 1.25f;
-    private static final float SUMMON_TICK_INNER = 1.05f;
-    private static final double SUMMON_TICK_TURN = 0.3;
-    private static final int GUSTS = 3;
-    private static final float GUST_FROM = 0.7f;
-    private static final float GUST_STEP = 0.2f;
-    private static final float GUST_DEGREES = 80f;
-    private static final int REWIND_TICKS = 12;
-    private static final double REWIND_TICK_RADIANS = 0.3;
-    private static final double REWIND_TURN = 2.0;
-    private static final int HEX_POINTS = 18;
-    private static final float HEX_INNER = 0.86f;
-    /** The gathering, in cells: under a cell wide, so a lane of casters stays calm. */
-    private static final int MOTES = 5;
-    private static final float MOTE_RADIUS = 0.025f;
-    private static final float MOTE_FAR = 0.32f;
-    private static final float MOTE_NEAR = 0.05f;
-    private static final float MOTE_SQUASH = 0.5f;
-    private static final float GATHER_GLOW_FROM = 0.1f;
-    private static final float GATHER_GLOW_GROWTH = 0.12f;
-    private static final float GATHER_GLOW_ALPHA = 0.6f;
-    private static final float GATHER_REACH = MOTE_FAR + MOTE_NEAR + MOTE_RADIUS;
-    private static final float MOTE_PALE = 0.45f;
+    private static final int PIECES = 5;
+    /** Where the pieces start and end as they gather, in cells from the caster's middle. */
+    private static final double GATHER_FAR = 0.74;
+    private static final double GATHER_NEAR = 0.42;
+    private static final double GATHER_TURN = 1.6;
+    private static final double GATHERED_SIZE = 0.17;
+    /** Over which share of a wind-up the pieces grow. */
+    private static final double GATHER_GROWS = 0.35;
+    /** A thrown piece is this large, in cells, and larger with its reach, to this. */
+    private static final double THROWN_SIZE = 0.2;
+    private static final double THROWN_GROWTH = 0.03;
+    private static final double THROWN_LARGEST = 0.3;
+    /** The share of its time a release takes to reach its reach. */
+    private static final double REACHED_BY = 0.5;
+    private static final double REWIND_TURN = 1.5;
+    /** Thrown pieces stop this share of the way to the reach, so the ring that shows it runs clear of them. */
+    private static final double THROWN_SHORT = 0.8;
+    /** Where a summons' darts are gone, in cells from the caster's middle. */
+    private static final double SHOT_IN = 0.3;
+    private static final double RING_ALPHA = 0.7;
+    /** The share of a release over which its ring comes up. */
+    private static final double RING_SHOWS = 0.2;
+    private static final double HAIRLINE_PALE = 0.3;
+    private static final double HALO_WIDTH = 0.06;
+    private static final double HALO_ALPHA = 0.16;
+    private static final double HAIRLINE_WIDTH = 0.02;
     /** Well under a release ring's, so a lane of auras stays quiet. */
-    private static final float BREATH_RING_ALPHA = 0.3f;
-
-    /** A shoved enemy's streaks, in body radii. */
-    private static final int STREAKS = 4;
-    private static final float STREAK_ALPHA = 0.7f;
-    private static final float STREAK_FROM = 0.9f;
-    private static final float STREAK_DRIFT = 1.2f;
-    private static final float STREAK_LENGTH = 1.3f;
-    private static final float STREAK_SPREAD = 0.42f;
-    private static final float STREAK_TAPER = 0.3f;
-    private static final float STREAK_CURL = 0.12f;
-    private static final float STREAK_WIDTH = 0.08f;
-    private static final float STREAK_PALE = 0.4f;
-
-    private record GatherLook(int rgb, int step, int scale) {
-    }
+    private static final double BREATH_RING_ALPHA = 0.3;
+    /** Round a new enemy, in body radii: where a summons' darts start and end, and how large a dart is. */
+    private static final int ARRIVAL_DARTS = 4;
+    private static final double ARRIVAL_FROM = 1.2;
+    private static final double ARRIVAL_TO = 2.6;
+    private static final double ARRIVAL_DART = 0.9;
+    private static final double ARRIVAL_GROWS = 0.3;
+    /** The wind behind a shoved enemy, in body radii. */
+    private static final int GUSTS = 3;
+    private static final double GUST_APART = 0.8;
+    private static final double GUST_FROM = 1.3;
+    private static final double GUST_DRIFT = 1.1;
+    private static final double GUST_SIZE = 1.3;
 
     private CastArt() {
     }
 
-    /** A caster gathering its cast: motes of its colour drawn in, a glow growing in its middle. */
+    /** A caster gathering its cast: the family's pieces closing in round it, a summons' drawing back. */
     static void paintGather(Graphics2D g2, CastGatherDraw gather, int scale) {
-        int step = Math.round(Math.clamp(gather.progress(), 0f, 1f) * GATHER_STEPS);
-        if (step == 0 || gather.alpha() <= 0f) {
+        double woundUp = Easing.clamp01(gather.progress());
+        if (woundUp <= 0 || gather.alpha() <= 0f) {
             return;
         }
-        Color color = EnemyLooks.castColor(gather.look(), gather.color());
-        Composite composite = g2.getComposite();
-        if (gather.alpha() < 1f) {
-            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, gather.alpha()));
-        }
-        Stamps.paint(g2, new GatherLook(color.getRGB() & 0xffffff, step, scale), gather.centerX(), gather.centerY(),
-                scale * GATHER_REACH, g -> drawGather(g, (float) step / GATHER_STEPS, scale, color));
-        g2.setComposite(composite);
-    }
-
-    private static void drawGather(Graphics2D g, float windUp, int scale, Color color) {
-        float glow = scale * (GATHER_GLOW_FROM + GATHER_GLOW_GROWTH * windUp);
-        g.setPaint(new RadialGradientPaint(0f, 0f, glow, new float[] {0f, 1f},
-                new Color[] {ColorAlpha.withAlpha(color, Math.round(255 * GATHER_GLOW_ALPHA * windUp)),
-                        ColorAlpha.withAlpha(color, 0)}, MultipleGradientPaint.CycleMethod.NO_CYCLE));
-        g.fill(new Ellipse2D.Float(-glow, -glow, glow * 2, glow * 2));
-        g.setColor(pale(color, MOTE_PALE));
-        float far = scale * (MOTE_FAR * (1f - windUp) + MOTE_NEAR);
-        float mote = scale * MOTE_RADIUS;
-        for (int i = 0; i < MOTES; i++) {
-            double angle = i * 2 * Math.PI / MOTES + windUp * Math.PI;
-            float x = (float) Math.cos(angle) * far;
-            float y = (float) Math.sin(angle) * far * MOTE_SQUASH;
-            g.fill(new Ellipse2D.Float(x - mote, y - mote, mote * 2, mote * 2));
-        }
+        double in = Easing.inOut(woundUp);
+        double out = gather.look() == CastLook.SUMMON ? GATHER_NEAR + (GATHER_FAR - GATHER_NEAR) * in
+                : GATHER_FAR + (GATHER_NEAR - GATHER_FAR) * in;
+        double size = GATHERED_SIZE * Easing.out(woundUp / GATHER_GROWS);
+        faded(g2, gather.alpha(), () -> {
+            for (int i = 0; i < PIECES; i++) {
+                piece(g2, gather.look(), EnemyLooks.castColor(gather.look(), gather.color()), gather.centerX(), gather.centerY(),
+                        angleOf(i, PIECES) - GATHER_TURN * (1 - in), out * scale, size * scale);
+            }
+        });
     }
 
     /**
-     * A release: a bloom in the colour of what it gave and its family's ring, grown to its reach early in the beat and
-     * gone by its end, so no ring lingers over what the cast did. A summons' ring draws in instead, from its reach
-     * toward the caster.
+     * A release: the pieces it gathered thrown out to its reach in the colour of what it gave, with a ring that shows how far
+     * that is, all gone by its end, so nothing lingers over what the cast did. A summons' darts shoot in to the caster.
      */
     static void paintRelease(Graphics2D g2, CastReleaseDraw release, int scale) {
-        float progress = Math.clamp(release.progress(), 0f, 1f);
-        float strength = RELEASE_ALPHA * (1f - progress) * release.alpha();
-        if (strength <= 0f) {
+        double progress = Easing.clamp01(release.progress());
+        if (progress >= 1 || release.alpha() <= 0f) {
             return;
         }
+        boolean isIn = release.look() == CastLook.SUMMON;
         Color color = EnemyLooks.castColor(release.look(), release.color());
-        float x = release.centerX();
-        float y = release.centerY();
-        float grown = eased(progress);
-        Glows.paint(g2, x, y, scale * (BLOOM_FROM + BLOOM_GROWTH * grown), color,
-                BLOOM_ALPHA * (1f - progress) * release.alpha());
-        // In steps, so a ring that grows walks a few kept pictures.
-        float reaching = Math.min(1f, progress / REACHED_BY);
-        float stepped = eased((float) Math.round(reaching * GROWTH_STEPS) / GROWTH_STEPS);
-        float from = Math.min(release.radius(), scale * RING_FROM);
-        float radius = from + (release.radius() - from) * stepped;
-        Color line = pale(color, HAIRLINE_PALE);
-        Path2D marks = new Path2D.Float();
-        switch (release.look()) {
-            case HEAL -> {
-                ring(g2, x, y, radius, scale, line, strength);
-                for (int i = 0; i < 4; i++) {
-                    double angle = i * Math.PI / 2 + Math.PI / 4;
-                    plus(marks, x + (float) Math.cos(angle) * radius, y + (float) Math.sin(angle) * radius, scale * PLUS_ARM);
-                }
+        double reach = release.radius();
+        double run = Easing.out(progress / REACHED_BY);
+        double dies = 1 - Easing.inOut(REACHED_BY, 1, progress);
+        double grown = GATHERED_SIZE + (Math.min(THROWN_LARGEST, THROWN_SIZE + THROWN_GROWTH * reach / scale) - GATHERED_SIZE) * run;
+        double near = Math.min(reach * 0.5, GATHER_NEAR * scale);
+        double far = Math.max(GATHER_FAR * scale, reach);
+        double in = Easing.inOut(progress);
+        double at = isIn ? scale * (GATHER_FAR + (SHOT_IN - GATHER_FAR) * in) : near + (reach * THROWN_SHORT - near) * run;
+        double size = scale * (isIn ? GATHERED_SIZE * Math.sqrt(1 - in) : grown * dies);
+        double ring = isIn ? far + (near - far) * in : near + (reach - near) * run;
+        double shows = Math.min(1, progress / RING_SHOWS) * dies;
+        double turn = release.look() == CastLook.REWIND ? -REWIND_TURN * run : 0;
+        faded(g2, release.alpha(), () -> {
+            ring(g2, release.centerX(), release.centerY(), ring, scale, color, RING_ALPHA * shows);
+            for (int i = 0; i < PIECES; i++) {
+                piece(g2, release.look(), color, release.centerX(), release.centerY(), angleOf(i, PIECES) + turn, at, size);
             }
-            case WARD -> {
-                ring(g2, x, y, radius, scale, line, strength);
-                ring(g2, x, y, radius * WARD_INNER, scale, line, strength);
-            }
-            case BOON -> {
-                ring(g2, x, y, radius, scale, line, strength);
-                spokes(marks, x, y, radius * SPOKE_FROM, radius * SPOKE_TO, BOON_SPOKES, 0.0);
-            }
-            case SUMMON -> {
-                float in = release.radius() * (SUMMON_FROM - SUMMON_DRAW_IN * stepped);
-                ring(g2, x, y, in, scale, line, strength);
-                spokes(marks, x, y, in * SUMMON_TICK_OUTER, in * SUMMON_TICK_INNER, SUMMON_TICKS, SUMMON_TICK_TURN);
-            }
-            case SHOVE -> {
-                for (int i = 0; i < GUSTS; i++) {
-                    float r = radius * (GUST_FROM + GUST_STEP * i);
-                    marks.append(new Arc2D.Float(x - r, y - r, r * 2, r * 2, -GUST_DEGREES / 2, GUST_DEGREES, Arc2D.OPEN), false);
-                    marks.append(new Arc2D.Float(x - r, y - r, r * 2, r * 2, 180 - GUST_DEGREES / 2, GUST_DEGREES, Arc2D.OPEN),
-                            false);
-                }
-            }
-            case REWIND -> {
-                for (int i = 0; i < REWIND_TICKS; i++) {
-                    double start = i * 2 * Math.PI / REWIND_TICKS - stepped * REWIND_TURN;
-                    marks.moveTo(x + Math.cos(start) * radius, y + Math.sin(start) * radius);
-                    double to = start + REWIND_TICK_RADIANS;
-                    marks.lineTo(x + Math.cos(to) * radius, y + Math.sin(to) * radius);
-                }
-            }
-            case HEX, FROST -> jagged(marks, x, y, radius);
-        }
-        stroke(g2, marks, scale, line, strength);
+        });
     }
 
     /**
@@ -204,113 +123,82 @@ final class CastArt {
      * lane of auras would fill the board with it.
      */
     static void paintBreath(Graphics2D g2, AuraBreathDraw breath, int scale) {
-        float swell = Math.clamp(breath.progress(), 0f, 1f);
-        float stepped = (float) Math.round(swell * GROWTH_STEPS) / GROWTH_STEPS;
-        if (stepped <= 0f || stepped >= 1f) {
-            return;
-        }
-        Color color = EnemyLooks.givenColor(breath.color());
-        GroundMarks.ring(g2, breath.centerX(), breath.centerY(), breath.radius() * stepped / scale, scale, color,
-                BREATH_RING_ALPHA * (float) Math.sin(stepped * Math.PI) * breath.alpha());
+        double swell = Easing.clamp01(breath.progress());
+        ring(g2, breath.centerX(), breath.centerY(), breath.radius() * swell, scale, EnemyLooks.givenColor(breath.color()),
+                BREATH_RING_ALPHA * Math.sin(swell * Math.PI) * breath.alpha());
     }
 
-    /**
-     * Wind behind an enemy a gust carried: a few curled streaks up its body, drifting back from it as they fade.
-     */
+    /** An enemy that did not come by the gate: a summons' darts shooting out from under it. */
+    static void paintArrival(Graphics2D g2, ArrivalDraw arrival) {
+        double progress = Easing.clamp01(arrival.progress());
+        double r = arrival.scale();
+        double out = r * (ARRIVAL_FROM + (ARRIVAL_TO - ARRIVAL_FROM) * Easing.out(progress));
+        double size = r * ARRIVAL_DART * Math.min(1, progress / ARRIVAL_GROWS) * (1 - progress * progress);
+        Color color = EnemyLooks.castColor(CastLook.SUMMON);
+        for (int i = 0; i < ARRIVAL_DARTS; i++) {
+            double way = angleOf(i, ARRIVAL_DARTS) + Math.PI / 4;
+            CastPieces.paint(g2, CastLook.SUMMON, color, arrival.x() + Math.cos(way) * out, arrival.y() + Math.sin(way) * out, size,
+                    way + Math.PI);
+        }
+    }
+
+    /** Wind behind an enemy a gust carried: gusts up its body, left behind as they thin away. */
     static void paintShoved(Graphics2D g2, ShovedDraw shoved) {
-        float progress = Math.clamp(shoved.progress(), 0f, 1f);
-        float strength = STREAK_ALPHA * (1f - progress);
-        if (strength <= 0f) {
+        double progress = Easing.clamp01(shoved.progress());
+        double left = 1 - Easing.inOut(progress);
+        if (left <= 0) {
             return;
         }
-        float r = shoved.scale();
-        float backX = (float) -Math.cos(shoved.heading());
-        float backY = (float) -Math.sin(shoved.heading());
-        float drift = r * (STREAK_FROM + STREAK_DRIFT * progress);
-        float length = r * STREAK_LENGTH;
-        Path2D streaks = new Path2D.Float();
-        for (int i = 0; i < STREAKS; i++) {
-            float up = r * STREAK_SPREAD * (i - (STREAKS - 1) / 2f);
-            // The streaks nearest the middle trail furthest, as wind closes behind a body.
-            float trail = length * (1f - STREAK_TAPER * Math.abs(i - (STREAKS - 1) / 2f));
-            float x0 = shoved.x() + backX * drift;
-            float y0 = shoved.y() + up + backY * drift;
-            float x1 = x0 + backX * trail;
-            float y1 = y0 + backY * trail;
-            streaks.moveTo(x0, y0);
-            streaks.quadTo((x0 + x1) / 2 - backY * r * STREAK_CURL, (y0 + y1) / 2 + backX * r * STREAK_CURL, x1, y1);
+        double r = shoved.scale();
+        double backX = -Math.cos(shoved.heading());
+        double backY = -Math.sin(shoved.heading());
+        Color color = EnemyLooks.castColor(CastLook.SHOVE);
+        for (int i = 0; i < GUSTS; i++) {
+            double aside = r * GUST_APART * (i - (GUSTS - 1) / 2.0);
+            // The middle one trails furthest, as wind closes behind a body.
+            double behind = r * (GUST_FROM + GUST_DRIFT * Easing.out(progress) + (i == 1 ? 0.6 : 0));
+            CastPieces.paint(g2, CastLook.SHOVE, color, shoved.x() + backX * behind - backY * aside,
+                    shoved.y() + backY * behind + backX * aside, r * GUST_SIZE * left * (i == 1 ? 1 : 0.75), shoved.heading());
         }
-        double device = Math.max(1e-6, g2.getTransform().getScaleX());
-        Stroke saved = g2.getStroke();
-        g2.setStroke(new BasicStroke((float) Math.max(HAIRLINE_LEAST / device, r * STREAK_WIDTH), BasicStroke.CAP_ROUND,
-                BasicStroke.JOIN_ROUND));
-        g2.setColor(ColorAlpha.withAlpha(pale(EnemyLooks.castColor(CastLook.SHOVE), STREAK_PALE),
-                Math.round(255 * strength)));
-        g2.draw(streaks);
-        g2.setStroke(saved);
     }
 
-    /** The share of the way out a ring is {@code progress} through its beat: fast at first, settling at its reach. */
-    private static float eased(float progress) {
-        return 1f - (1f - progress) * (1f - progress);
+    private static void piece(Graphics2D g2, CastLook look, Color color, double x, double y, double way, double out, double size) {
+        CastPieces.paint(g2, look, color, x + Math.cos(way) * out, y + Math.sin(way) * out, size, way);
     }
 
-    private static void ring(Graphics2D g2, float x, float y, float radius, int scale, Color color, float alpha) {
-        GroundMarks.ring(g2, x, y, radius / scale, scale, color, alpha);
+    /** The way to piece {@code i} of {@code count}, the first straight up. */
+    private static double angleOf(int i, int count) {
+        return i * Math.TAU / count - Math.PI / 2;
     }
 
-    /** The marks a ring's circle doesn't hold, stroked as the circle is: a hairline over a faint halo. */
-    private static void stroke(Graphics2D g2, Path2D marks, int scale, Color color, float alpha) {
-        if (marks.getCurrentPoint() == null) {
+    /** A hairline over a faint halo, at its true radius and filled anew each frame, so it widens without a step. */
+    private static void ring(Graphics2D g2, double x, double y, double radius, int scale, Color color, double alpha) {
+        if (alpha <= 0.01 || radius <= 0) {
             return;
         }
         double device = Math.max(1e-6, g2.getTransform().getScaleX());
+        Color line = BeingPainter.mix(color, Color.WHITE, HAIRLINE_PALE);
         Stroke saved = g2.getStroke();
-        g2.setStroke(new BasicStroke((float) Math.max(HALO_LEAST / device, scale * HALO_WIDTH), BasicStroke.CAP_ROUND,
-                BasicStroke.JOIN_ROUND));
-        g2.setColor(ColorAlpha.withAlpha(color, Math.round(255 * alpha * HALO_ALPHA)));
-        g2.draw(marks);
-        g2.setStroke(new BasicStroke((float) Math.max(HAIRLINE_LEAST / device, scale * HAIRLINE_WIDTH), BasicStroke.CAP_ROUND,
-                BasicStroke.JOIN_ROUND));
-        g2.setColor(ColorAlpha.withAlpha(color, Math.round(255 * alpha * HAIRLINE_ALPHA)));
-        g2.draw(marks);
+        Ellipse2D.Double circle = circle(x, y, radius);
+        g2.setStroke(new BasicStroke((float) Math.max(2.5 / device, scale * HALO_WIDTH)));
+        g2.setColor(ColorAlpha.faded(line, alpha * HALO_ALPHA));
+        g2.draw(circle);
+        g2.setStroke(new BasicStroke((float) Math.max(1 / device, scale * HAIRLINE_WIDTH)));
+        g2.setColor(ColorAlpha.faded(line, alpha));
+        g2.draw(circle);
         g2.setStroke(saved);
     }
 
-    private static void plus(Path2D marks, float x, float y, float arm) {
-        marks.moveTo(x - arm, y);
-        marks.lineTo(x + arm, y);
-        marks.moveTo(x, y - arm);
-        marks.lineTo(x, y + arm);
+    private static Ellipse2D.Double circle(double x, double y, double radius) {
+        return new Ellipse2D.Double(x - radius, y - radius, radius * 2, radius * 2);
     }
 
-    private static void spokes(Path2D marks, float x, float y, float from, float to, int count, double turn) {
-        for (int i = 0; i < count; i++) {
-            double angle = turn + i * 2 * Math.PI / count;
-            double cos = Math.cos(angle);
-            double sin = Math.sin(angle);
-            marks.moveTo(x + cos * from, y + sin * from);
-            marks.lineTo(x + cos * to, y + sin * to);
+    private static void faded(Graphics2D g2, float alpha, Runnable painting) {
+        Composite composite = g2.getComposite();
+        if (alpha < 1f) {
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
         }
-    }
-
-    private static void jagged(Path2D marks, float x, float y, float radius) {
-        for (int i = 0; i <= HEX_POINTS; i++) {
-            double angle = i * 2 * Math.PI / HEX_POINTS;
-            float r = i % 2 == 0 ? radius : radius * HEX_INNER;
-            double px = x + Math.cos(angle) * r;
-            double py = y + Math.sin(angle) * r;
-            if (i == 0) {
-                marks.moveTo(px, py);
-            } else {
-                marks.lineTo(px, py);
-            }
-        }
-    }
-
-    private static Color pale(Color color, float share) {
-        return new Color(Math.round(color.getRed() + (255 - color.getRed()) * share),
-                Math.round(color.getGreen() + (255 - color.getGreen()) * share),
-                Math.round(color.getBlue() + (255 - color.getBlue()) * share));
+        painting.run();
+        g2.setComposite(composite);
     }
 }

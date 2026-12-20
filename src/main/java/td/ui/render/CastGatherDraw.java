@@ -1,7 +1,7 @@
 package td.ui.render;
 
 /**
- * An enemy gathering an ability before it casts: {@code progress} runs 0 to 1 up to the release.
+ * An enemy gathering an ability before it casts, its family's pieces round it: {@code progress} runs 0 to 1 up to the release.
  *
  * @param look  the family of what it is casting
  * @param color the colour of what it will give, as its release's
