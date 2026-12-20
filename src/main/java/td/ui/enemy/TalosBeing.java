@@ -18,8 +18,8 @@ import java.util.Map;
  */
 final class TalosBeing {
 
-    private static final Color SHELL = new Color(150, 90, 40);
-    private static final Color SHELL_DEEP = new Color(98, 56, 26);
+    private static final Color SHELL = new Color(166, 100, 30);
+    private static final Color SHELL_DEEP = new Color(104, 58, 22);
     /** What bare bronze dulls toward. */
     private static final Color DULL = new Color(84, 62, 42);
     private static final Color CREST = new Color(196, 44, 38);
@@ -33,7 +33,7 @@ final class TalosBeing {
     private static final int GREAT = 8;
     private static final int LIMB = 6;
     /** How much longer its legs are than a man's of its breadth, a giant's. */
-    private static final double TALL = 0.22;
+    private static final double TALL = 0.32;
     /** The way the front of its chest faces, and the outer front of its right leg, for what is painted on them. */
     private static final double[] CHEST = {1, 0, 0.25};
     private static final double[] SHIN = {0.7, 0.7, 0.2};
@@ -66,7 +66,7 @@ final class TalosBeing {
         b.cut(new double[] {0, sway * 0.5, 1.32 + bob}, new double[] {0, sway * 0.5, 1.82 + bob}, new double[] {0.48, 0.46},
                 new double[] {0.36, 0.34}, GREAT, deep);
         b.cut(new double[] {0.02, sway, 1.76 + bob}, new double[] {0.04, sway, 2.86 + bob}, new double[] {0.44, 0.82},
-                new double[] {0.34, 0.48}, GREAT, bronze);
+                new double[] {0.38, 0.56}, GREAT, bronze);
         for (int side = -1; side <= 1; side += 2) {
             arm(b, side, step, cast, sway, bob, deep, bronze);
         }
@@ -101,7 +101,7 @@ final class TalosBeing {
                 .cut(ex, ey, ez, 0.21, fx, fy, fz, 0.19, LIMB, bronze)
                 .cut(fx - 0.04 * (1 - cast), fy, fz + 0.1 - 0.2 * cast, 0.21, fx + 0.04 * (1 - cast), fy, fz - 0.14 + 0.32 * cast, 0.19,
                         LIMB, deep)
-                .cut(0, side * 0.6 + sway, 2.8 + bob, 0.26, 0, side * 1.08 + sway, 2.66 + bob, 0.24, LIMB, bronze);
+                .cut(0, side * 0.58 + sway, 2.82 + bob, 0.3, 0, side * 1.1 + sway, 2.66 + bob, 0.28, LIMB, bronze);
     }
 
     /** Its neck and helm from {@code neck} up: a Corinthian helm, the T of its visor dark with two pale eyes, a red crest. */
@@ -133,7 +133,7 @@ final class TalosBeing {
      * as is still full, draining from the top, over the dark seam it runs in; the nail at its heel once its shell is gone.
      */
     private static void vein(BeingSketch b, TalosPoses worn, double cast, double sway, double bob, double[] leg, Color deep) {
-        double[][] all = {{0.26, sway, 2.98 + bob}, {0.48, sway, 2.8 + bob}, {0.44, sway + 0.06, 2.3 + bob},
+        double[][] all = {{0.26, sway, 2.98 + bob}, {0.54, sway, 2.8 + bob}, {0.48, sway + 0.06, 2.3 + bob},
             {0.38, sway + 0.12, 1.8 + bob}, {0.3, 0.26, 1.5 + TALL}, {leg[0] + 0.19, leg[1] + 0.1, 0.84 + TALL / 2}, {leg[2] + 0.14, leg[3] + 0.12, 0.26}};
         double flare = worn.bare() ? 0.4 : 0;
         // Its shell closes plates over the seam, so the ichor only glints through, a thread, until it breaks.

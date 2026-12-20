@@ -30,7 +30,7 @@ final class StormBeings {
     private static final Color THUNDERHEAD = new Color(58, 64, 104);
     private static final Color THUNDERHEAD_BASE = new Color(40, 44, 76);
     private static final Color BROW = new Color(30, 32, 58);
-    private static final Color ANVIL = new Color(118, 130, 182);
+    private static final Color ANVIL = new Color(132, 144, 194);
 
     private StormBeings() {
     }
@@ -182,8 +182,8 @@ final class StormBeings {
             rain(b, pose);
             bolt(b, flicker, cast, pose.atLeast(RankLook.CHAMPION));
         }
-        b.cut(new double[] {rumble, 0, 0.66}, new double[] {rumble, 0, 1.06}, new double[] {1.0 * size * apart, 1.04 * size * apart},
-                new double[] {0.84 * size * apart, 0.9 * size * apart}, 8, THUNDERHEAD_BASE);
+        b.cut(new double[] {rumble, 0, 0.7}, new double[] {rumble, 0, 1.02}, new double[] {0.8 * size * apart, 0.86 * size * apart},
+                new double[] {0.72 * size * apart, 0.78 * size * apart}, 16, THUNDERHEAD_BASE);
         double[][] puffs = {{-0.46, 0.42, 1.24, 0.48}, {-0.5, -0.4, 1.3, 0.46}, {-0.2, 0.08, 1.7, 0.54}, {0.12, -0.28, 1.86, 0.42},
             {-0.42, 0.3, 1.96, 0.36}};
         for (int i = 0; i < puffs.length; i++) {
@@ -194,8 +194,9 @@ final class StormBeings {
             b.ball(-0.1 * apart, -0.62 * apart, 1.02, 0.36 * size, THUNDERHEAD);
         }
         double anvil = 2.14 + 0.1 * (1 - apart);
-        b.cut(new double[] {-0.36 * apart + rumble, 0, anvil}, new double[] {-0.24 * apart + rumble, 0, anvil + 0.12},
-                new double[] {0.66 * size, 0.92 * size}, new double[] {0.36 * size, 0.5 * size}, 14, ANVIL);
+        // Level and round, so its top takes the full light and keeps its shape whichever way the cloud drifts.
+        b.cut(new double[] {-0.16 * apart + rumble, 0, anvil}, new double[] {-0.16 * apart + rumble, 0, anvil + 0.14},
+                new double[] {0.44 * size, 0.58 * size}, new double[] {0.44 * size, 0.58 * size}, 16, ANVIL);
         if (pose.atLeast(RankLook.ELITE)) {
             b.ball(-0.62 * apart, -0.1, 2.42, 0.26 * size, ANVIL);
         }

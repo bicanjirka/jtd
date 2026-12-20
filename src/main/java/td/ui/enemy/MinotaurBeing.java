@@ -33,8 +33,11 @@ final class MinotaurBeing {
     private static final Color MUZZLE = new Color(190, 132, 100);
     private static final Color OXHIDE = new Color(66, 46, 34);
     private static final Color OXHIDE_LIT = new Color(104, 76, 56);
+    private static final Color OXHIDE_DARK = new Color(50, 36, 28);
     private static final Color BLOOD = BossLooks.of(EnemyLook.MINOTAUR).light(false);
     private static final int GREAT = 8;
+    /** Its trunk has more sides than its other masses, so it reads as muscle rather than a box. */
+    private static final int ROUND = 12;
     private static final int LIMB = 6;
     private static final int HORN_SIDES = 5;
 
@@ -66,11 +69,11 @@ final class MinotaurBeing {
         double sz = 1.9 + bob - 0.3 * lean;
         b.cut(new double[] {-0.2, sway * 0.5, 0.86 + bob}, new double[] {-0.14, sway * 0.5, 1.2 + bob}, new double[] {0.44, 0.44},
                 new double[] {0.34, 0.36}, GREAT, DARK);
-        b.cut(new double[] {-0.16, sway, 1.12 + bob}, new double[] {sx, sway, sz}, new double[] {0.46, 0.8}, new double[] {0.38, 0.52}, GREAT,
+        b.cut(new double[] {-0.16, sway, 1.12 + bob}, new double[] {sx, sway, sz}, new double[] {0.46, 0.8}, new double[] {0.38, 0.52}, ROUND,
                 HIDE);
         // The hump of its shoulders, so their top is slopes the light runs over rather than one flat lid.
         b.cut(new double[] {sx, sway, sz - 0.02}, new double[] {sx - 0.12, sway, sz + 0.22}, new double[] {0.8, 0.4}, new double[] {0.52, 0.28},
-                GREAT, HIDE);
+                ROUND, HIDE);
         bones.cage(0.8, 0.46, sx, sway, sz - 0.1, -0.16, sway, 1.0 + bob);
         for (int side = -1; side <= 1; side += 2) {
             arm(b, bones, side, step, cast, sx, sway, sz);
@@ -185,14 +188,17 @@ final class MinotaurBeing {
         b.limb(x - 0.02, y, z - r, 0.03, x - 0.2, y, z - 0.7, 0.03, GOLD).limb(x - 0.2, y, z - 0.7, 0.03, x - 0.46, y + 0.1, 0.4, 0.03, GOLD);
     }
 
-    /** The dark oxhide over its back, hung from its shoulders to its hips, its hem pale where the light catches it. */
+    /** The dark oxhide over its back, laid over its hump and hung down to its hips in tatters. */
     private static void cloak(BeingSketch b, double sx, double sway, double sz) {
-        double[][] top = {{sx - 0.34, -0.62 + sway, sz + 0.06}, {sx - 0.44, -0.22 + sway, sz + 0.16}, {sx - 0.44, 0.22 + sway, sz + 0.16},
-            {sx - 0.34, 0.62 + sway, sz + 0.06}};
-        double[][] hem = {{-0.56, -0.58 + sway, 0.84}, {-0.74, -0.2 + sway * 2, 0.98}, {-0.74, 0.2 + sway * 2, 0.98}, {-0.56, 0.58 + sway, 0.84}};
-        double[][] tatters = {{-0.7, -0.42 + sway * 2, 0.7}, {-0.8, 0 + sway * 2, 0.74}, {-0.7, 0.42 + sway * 2, 0.7}};
+        double[][] top = {{sx - 0.36, -0.36 + sway, sz + 0.2}, {sx - 0.44, -0.12 + sway, sz + 0.24}, {sx - 0.44, 0.12 + sway, sz + 0.24},
+            {sx - 0.36, 0.36 + sway, sz + 0.2}};
+        double[][] back = {{sx - 0.56, -0.62 + sway, sz - 0.12}, {sx - 0.64, -0.22 + sway, sz - 0.06}, {sx - 0.64, 0.22 + sway, sz - 0.06},
+            {sx - 0.56, 0.62 + sway, sz - 0.12}};
+        double[][] hem = {{-0.6, -0.56 + sway, 0.9}, {-0.7, -0.2 + sway * 2, 0.98}, {-0.7, 0.2 + sway * 2, 0.98}, {-0.6, 0.56 + sway, 0.9}};
+        double[][] tatters = {{-0.68, -0.4 + sway * 2, 0.74}, {-0.76, sway * 2, 0.78}, {-0.68, 0.4 + sway * 2, 0.74}};
         for (int i = 0; i + 1 < top.length; i++) {
-            b.facet(i == 1 ? OXHIDE_LIT : OXHIDE, false, 1, 0, 1.2, List.of(top[i], top[i + 1], hem[i + 1], tatters[i], hem[i]));
+            b.facet(i == 1 ? OXHIDE_LIT : OXHIDE, false, sx, sway, sz - 0.4, List.of(top[i], top[i + 1], back[i + 1], back[i]))
+                    .facet(i == 1 ? OXHIDE : OXHIDE_DARK, false, sx, sway, sz - 0.4, List.of(back[i], back[i + 1], hem[i + 1], tatters[i], hem[i]));
         }
     }
 
