@@ -179,6 +179,11 @@ public final class BeingSketch {
         return this.facet(color, BeingPart.Facet.Finish.FLAT, at(from.x(), from.y(), from.z()), corners);
     }
 
+    /** A face as {@link #flatFacet} lays it, in the light one of its tones however it is turned. */
+    public BeingSketch litFacet(Color color, BeingPoint from, List<double[]> corners) {
+        return this.facet(color, BeingPart.Facet.Finish.LIT, at(from.x(), from.y(), from.z()), corners);
+    }
+
     private BeingSketch facet(Color color, BeingPart.Facet.Finish finish, BeingPoint from, List<double[]> corners) {
         List<BeingPoint> points = new ArrayList<>(corners.stream().map(corner -> at(corner[0], corner[1], corner[2])).toList());
         BeingPart.Facet facet = new BeingPart.Facet(points, color, finish);

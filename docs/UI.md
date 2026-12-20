@@ -275,7 +275,8 @@ where they would lie on a neighbour's. In a crowd a health bar that would touch 
 masses with much care in them. The Mortar's blasts are its benchmark (`docs/art/benchmark-blasts.png`): whatever is
 drawn or redrawn is put beside them, and the `jtd-visual-polish` skill is how it gets there. The Mortar's body is the
 benchmark for a tower (`docs/art/benchmark-tower.png`): cut from eight-sided masses with straight edges (`WorkCut`), its
-own colour at the part the eye goes to, dark where a mass must part from its neighbour.
+own colour at the part the eye goes to, dark where a mass must part from its neighbour. A head that turns keeps its tones:
+its top is always the light one (`WorkCut.steadyBar`), so no broad face changes its tone in the middle of a fight.
 
 1. **Few large masses, each in two or three flat tones** with a crisp edge: shade, body, light. No texture, no grey
    see-through smoke, no scatter of specks. A puff may be round; a soft glow is for light alone, under or round a

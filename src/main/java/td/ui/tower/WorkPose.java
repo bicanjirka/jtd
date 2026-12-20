@@ -26,9 +26,8 @@ public record WorkPose(TowerLook look, int tier, Stance stance, Set<TowerCue> cu
     static final int TIERS = 5;
 
     /** The cues that come and go with the fight: drawn over the kept pictures, never into them. */
-    private static final Set<TowerCue> TOGGLING = Set.of(TowerCue.SILVER_ROUND, TowerCue.HOLLOW_POINT,
-            TowerCue.FOURTH_SHOT, TowerCue.EXECUTABLE, TowerCue.CHARGED, TowerCue.ARC_PRIMED, TowerCue.KEEN_FOCUS,
-            TowerCue.HEADHUNTER, TowerCue.RELEASE_READY, TowerCue.STREAMING, TowerCue.NUKE_LOADED,
+    private static final Set<TowerCue> TOGGLING = Set.of(TowerCue.EXECUTABLE, TowerCue.CHARGED,
+            TowerCue.ARC_PRIMED, TowerCue.HEADHUNTER, TowerCue.RELEASE_READY, TowerCue.STREAMING, TowerCue.NUKE_LOADED,
             TowerCue.FRENZY, TowerCue.DEEP_TOLL);
 
     /** Asleep between waves, awake while one runs. */

@@ -40,10 +40,9 @@ final class SniperEffectFrameBuilder {
     /** How far a ricochet's arc bows out, as a share of the hop's length. */
     private static final float HOP_BOW = 0.25f;
     private static final float EXECUTION_TICKS = MomentLength.BEAT.ticks();
-    /** The hunting scope's lens on the head, in cells along and across its aim, and how high against the rifle's top. */
-    private static final double LENS_ALONG_CELLS = 0.06;
-    private static final double LENS_ACROSS_CELLS = 0.15;
-    private static final double LENS_ABOVE_CELLS = -0.1;
+    /** The front of its scope, in cells along its aim, and how high against the rifle's top. */
+    private static final double LENS_ALONG_CELLS = 0.2;
+    private static final double LENS_ABOVE_CELLS = -0.05;
     /** A spent cartridge leaves from a little above the rifle's top; embers from a little above the turret's. */
     private static final double CASING_ABOVE_CELLS = 0.05;
     private static final double EMBERS_ABOVE_CELLS = 0.06;
@@ -211,10 +210,8 @@ final class SniperEffectFrameBuilder {
 
     private void laser(Tower tower, SniperTower sniper, TowerAnchors anchors, EnemyMob target, LaserDraw.Sight sight) {
         double aim = sniper.getTurretAim().radiansAt(this.interpolationAlpha);
-        float lensX = (float) (tower.getX()
-                + (Math.cos(aim) * LENS_ALONG_CELLS - Math.sin(aim) * LENS_ACROSS_CELLS) * this.scale);
-        float lensY = (float) (tower.getY()
-                + (Math.sin(aim) * LENS_ALONG_CELLS + Math.cos(aim) * LENS_ACROSS_CELLS) * this.scale
+        float lensX = (float) (tower.getX() + Math.cos(aim) * LENS_ALONG_CELLS * this.scale);
+        float lensY = (float) (tower.getY() + Math.sin(aim) * LENS_ALONG_CELLS * this.scale
                 - TowerAnchors.LIFT * (anchors.top() + LENS_ABOVE_CELLS) * this.scale);
         DefinedEnemyMob mob = target.accept(defined -> defined);
         float atX = this.frame.lerp(mob.appearance().prevX(), mob.getX());

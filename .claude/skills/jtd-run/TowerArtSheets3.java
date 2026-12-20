@@ -94,13 +94,11 @@ final class TowerArtSheets3 {
         Graphics2D g = TowerArtSheets.pen(img);
         TowerArtSheets.title(g, "Moving parts and their cues, raised view (2.5x). Idle is still; every other tile is a moment that game state causes.", 20, 26);
         double y = 44;
-        y = row(g, y, "Sniper: the rifle", null, new String[] {"Idle, ready", "Fired|recoil, muzzle flash", "Steady Aim 1|the lens lights", "Steady Aim 2",
-            "Steady Aim full|the lens sparkles", "Fourth Shot primed|white muzzle", "Silver Round|silver tip", "Hollow Point|orange band",
-            "All three primed", "Frenzy|shake, red sparks"},
-                tower("sniper", 2, st()), tower("sniper", 2, st().fire(1)), tower("sniper", 2, st().stacks(1)),
-                tower("sniper", 2, st().stacks(2)), tower("sniper", 2, st().stacks(3)), tower("sniper", 2, st().cue("fourth")),
-                tower("sniper", 2, st().cue("silver")), tower("sniper", 2, st().cue("hollow")),
-                tower("sniper", 2, st().cue("fourth", "silver", "hollow")), tower("sniper", 2, st().cue("frenzy")));
+        y = row(g, y, "Sniper: the rifle", null, new String[] {"Idle, ready", "Fired|recoil, muzzle flash", "Fourth Shot|a box of rounds", "Tier III|a longer breech",
+            "Heavy Rounds|a thick barrel", "Killing Spree|a ribbon", "Frenzy|shake, the ribbon red", "Tier IV|a second scope"},
+                tower("sniper", 2, st()), tower("sniper", 2, st().fire(1)), tower("sniper", 2, st().cue("magazine")),
+                tower("sniper", 3, st()), tower("sniper", 3, st().cue("heavy")), tower("sniper", 3, st().cue("ribbon")),
+                tower("sniper", 3, st().cue("ribbon", "frenzy")), tower("sniper", 4, st()));
         y = row(g, y, "Sniper, continued; Burst: the arm, the crown, the brew (no turning head)", null,
                 new String[] {"Headhunter|aiming at Elite or Boss", "Long Barrel|a range node", "Thrower: loaded", "Thrower: thrown|the arm flicks",
                     "Thrower: reloading|arm back, no stone yet", "Stormcaller: idle", "Stormcaller: thrown|the crown sparks once",

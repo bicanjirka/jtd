@@ -8,10 +8,10 @@ class TowerPoseTest {
 
     @Test
     void cuesCombineAndACueHeldTwiceIsHeldOnce() {
-        TowerPose pose = TowerPose.idle().with(TowerCue.SILVER_ROUND).with(TowerCue.HOLLOW_POINT)
-                .with(TowerCue.SILVER_ROUND);
+        TowerPose pose = TowerPose.idle().with(TowerCue.HEAVY_BARREL).with(TowerCue.MAGAZINE)
+                .with(TowerCue.HEAVY_BARREL);
 
-        assertThat(pose.cues()).containsExactlyInAnyOrder(TowerCue.SILVER_ROUND, TowerCue.HOLLOW_POINT);
+        assertThat(pose.cues()).containsExactlyInAnyOrder(TowerCue.HEAVY_BARREL, TowerCue.MAGAZINE);
     }
 
     @Test

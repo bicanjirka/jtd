@@ -9,7 +9,7 @@ import java.util.Set;
  * every other pose is a moment that game state causes, built from it with the {@code with} copies.
  *
  * @param cues   what the tower holds, each on its own part
- * @param stacks a count the look shows (a lens brighter with every stack)
+ * @param stacks a count the look shows (a charge in a coil for each it holds)
  * @param beat   which step of a running motion the look shows (a head shaken about), 0 when none runs
  * @param load   the shells this reload loads, the one fired first first, for a look that loads them; empty for none
  * @param stock  every kind of shell the tower can load, in the kinds' order, for a look that shows its stock

@@ -40,9 +40,6 @@ class SniperTowerTest {
     private static final UpgradeNode FOCUS = UpgradeNode.of("test.focus", "Focus", 1)
             .withModifiers(TowerModifiers.aimStacks(5).plus(TowerModifiers.aimStacksPerShot(1)))
             .withHitBonus(HitBonus.per(new HitScaling.PerFocus(TowerTerm.STEADY_AIM, 0), HitAdjustment.critChance(0.02f)));
-    /** A second bonus that grows with the stacks, which makes a full focus keen. */
-    private static final UpgradeNode SHARPER_FOCUS = UpgradeNode.of("test.sharper_focus", "Sharper Focus", 1)
-            .withHitBonus(HitBonus.per(new HitScaling.PerFocus(TowerTerm.STEADY_AIM, 0), HitAdjustment.critChance(0.03f)));
 
     private ComposedTower<SniperTower> sniperBuying(UpgradeNode... nodes) {
         return TowerFixtures.sniperBuying(this.world, 3, 3, nodes);
@@ -204,20 +201,6 @@ class SniperTowerTest {
         int cap = Math.round(tower.parts().published().stats().value(TowerStat.AIM_STACKS));
         assertThat(cap).isGreaterThan(1);
         assertThat(tower.kind().steadyAimStacks()).isEqualTo(cap);
-    }
-
-    @Test
-    void aFocusIsKeenOnlyOnceItIsFullAndOnlyWhileAHitBonusGrowsWithIt() {
-        ComposedTower<SniperTower> plain = this.sniperBuying(FOCUS);
-        ComposedTower<SniperTower> keen = this.sniperBuying(FOCUS, SHARPER_FOCUS);
-        boolean keenBefore = keen.kind().keenAtFullFocus();
-
-        this.fireShots(plain, this.onlyTarget(), 8);
-        this.fireShots(keen, this.onlyTarget(), 8);
-
-        assertThat(keenBefore).isFalse();
-        assertThat(plain.kind().keenAtFullFocus()).isFalse();
-        assertThat(keen.kind().keenAtFullFocus()).isTrue();
     }
 
     @Test

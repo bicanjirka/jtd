@@ -214,6 +214,8 @@ public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingP
             CUT,
             /** One of three tones: shade, its own colour, light. */
             FLAT,
+            /** The light one of those three, however it faces the light. */
+            LIT,
             /** Its own colour whatever the light. */
             SHINING
         }

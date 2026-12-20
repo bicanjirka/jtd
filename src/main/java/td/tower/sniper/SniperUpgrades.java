@@ -21,6 +21,7 @@ import td.tower.upgrade.UpgradeTree;
 import td.util.TickRate;
 
 import java.util.List;
+import java.util.Map;
 
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
@@ -148,6 +149,11 @@ public final class SniperUpgrades {
                     Math.round(LONG_SHOT_AIM_SECONDS * TickRate.TICKS_PER_SECOND), LONG_SHOT_DAMAGE,
                     LONG_SHOT_LINE_SHARE, LONG_SHOT_WIDTH_CELLS))),
             entry(UpgradeTree.tierNodeId(4), () -> new PursuitMechanic(PURSUIT_SHOTS)));
+
+    /** The barrel each pick of rounds gives the rifle. */
+    public static final Map<String, BarrelKind> BARRELS = Map.of(
+            HEAVY_ROUNDS.id(), BarrelKind.HEAVY,
+            KILLING_SPREE.id(), BarrelKind.RIBBONED);
 
     private SniperUpgrades() {
     }

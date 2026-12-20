@@ -25,6 +25,10 @@ final class WorkCut {
     private static final double TOOTH_SHARE = 0.5;
     private static final double TOOTH_ROOT = 1.25;
 
+    /** How far up a side of a turning bar faces to be its top, and to be a slope beside it. */
+    private static final double TOP = 0.9;
+    private static final double SLOPE = 0.4;
+
     private WorkCut() {
     }
 
@@ -73,6 +77,46 @@ final class WorkCut {
                     axis.round(to, r1, c, 0), end.get(i)));
         }
         b.flatFacet(color, middle, end);
+    }
+
+    /**
+     * A {@link #bar} of a head that turns, closed at both ends: its top always in its light tone and the slopes beside it
+     * in its own, so no broad face steps from one tone to another as the head turns or hangs.
+     */
+    static void steadyBar(BeingSketch b, BeingPoint from, double r0, BeingPoint to, double r1, int sides, Color color) {
+        steadySides(b, from, r0, to, r1, sides, color);
+        end(b, from, to, r1, sides, color);
+        end(b, to, from, r0, sides, color);
+    }
+
+    /** The sides alone of a {@link #steadyBar}, for a long mass laid in lengths, whose joints must not show. */
+    static void steadySides(BeingSketch b, BeingPoint from, double r0, BeingPoint to, double r1, int sides, Color color) {
+        Axis axis = Axis.of(from, to);
+        BeingPoint middle = between(from, to, 0.5);
+        for (int i = 0; i < sides; i++) {
+            double a = corner(i, sides);
+            double c = corner(i + 1, sides);
+            List<double[]> face = List.of(axis.round(from, r0, a, 0), axis.round(from, r0, c, 0),
+                    axis.round(to, r1, c, 0), axis.round(to, r1, a, 0));
+            double up = Math.sin((a + c) / 2);
+            if (up > TOP) {
+                b.litFacet(color, middle, face);
+            } else if (up > SLOPE) {
+                b.facet(color, true, middle.x(), middle.y(), middle.z(), face);
+            } else {
+                b.flatFacet(color, middle, face);
+            }
+        }
+    }
+
+    /** The flat face that closes a bar from {@code from} at {@code to}, {@code r} wide. */
+    static void end(BeingSketch b, BeingPoint from, BeingPoint to, double r, int sides, Color color) {
+        Axis axis = Axis.of(from, to);
+        List<double[]> ring = new ArrayList<>(sides);
+        for (int i = 0; i < sides; i++) {
+            ring.add(axis.round(to, r, corner(i, sides), 0));
+        }
+        b.flatFacet(color, from, ring);
     }
 
     /** An upright bar on ({@code x, y}) from {@code z0}, {@code r0} wide, to {@code z1}, {@code r1} wide. */

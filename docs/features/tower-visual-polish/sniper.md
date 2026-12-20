@@ -59,6 +59,21 @@ under "Decided".
   than a gauge may be (`TowerGaugeArt.TALLY_MOST_CELLS`): two rows, drafted at 1x before anything else of the cues.
 - A long barrel reaches into the next cell from Tier III; look at it in a block.
 
+## Done with the body
+
+On branch `polish-sniper`, worktree `C:/Users/juras/AppData/Local/Temp/claude/sniper/work`; beside it `before`, the commit
+`d2c56bddf`, and `old/` and `new/` with the sheets. The rifle is `RifleCut`, its marks `SniperWorks`.
+
+- Every row of the body, and S6. A rifle asleep hangs, as before (the requester, 2026-12-20).
+- Rows of the cues done on the way, since the old body carried them: all the lens showed but the enemy singled out, which
+  lights the scope red for both Finishers (S3); the ball and glow at the muzzle, the strip and the band (S1); the box of
+  rounds, which is changed after the Fourth Shot; the ribbon for Killing Spree alone, the Frenzy's glow and sparks (S5); the
+  notches, which are on the stock.
+- **Left to the cues:** the gauge's count to the Fourth Shot (S1); the red line for the Executioner (S3); the Grudge's five
+  bands on the thick barrel (S4); a Frenzy's embers, which `SniperEffectFrameBuilder` still draws (S5); the scan in a fight
+  (A1); the pips (A2); `Lamp.call`. A long barrel that points down lies under the tally at its foot: look at it with the gauge.
+- **Left to the shots:** as the tables say. The sight line already starts at the scope.
+
 ## Decided
 
 By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".

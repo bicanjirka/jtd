@@ -12,7 +12,7 @@ import java.util.OptionalInt;
 import java.util.function.Supplier;
 
 /**
- * What a Sniper shows of its next shot and of the enemy it aims at: the round it is primed with, Frenzy, its count
+ * What a Sniper shows of its next shot and of the enemy it aims at: Frenzy, its count
  * toward a Fourth Shot, and whether its mechanics hunt or may execute that enemy. Read, never changed, by its look.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
@@ -22,18 +22,20 @@ public final class SniperTells {
     private final TowerStatuses statuses;
     private final OwnedMechanics<? extends SniperTellMechanic> mechanics;
     private final Supplier<Optional<EnemyMob>> target;
+    private final Supplier<BarrelKind> barrel;
 
     SniperTells(ShotArming arming, TowerStatuses statuses, OwnedMechanics<? extends SniperTellMechanic> mechanics,
-                Supplier<Optional<EnemyMob>> target) {
+                Supplier<Optional<EnemyMob>> target, Supplier<BarrelKind> barrel) {
         this.arming = arming;
         this.statuses = statuses;
         this.mechanics = mechanics;
         this.target = target;
+        this.barrel = barrel;
     }
 
-    /** Whether the next shot is {@code round}, one of the counted shots its nodes prime. */
-    public boolean nextShotIs(TowerTerm round) {
-        return this.arming.primes(round);
+    /** The barrel the rounds it picked give its rifle. */
+    public BarrelKind barrel() {
+        return this.barrel.get();
     }
 
     /** Whether Frenzy runs now. */

@@ -392,6 +392,9 @@ public final class BeingPainter {
         double lit = (normal.x() * FACET_LIGHT.x() + normal.y() * FACET_LIGHT.y() + normal.z() * FACET_LIGHT.z())
                 / (normal.length() * FACET_LIGHT.length());
         Tones tones = light.on(Tones.of(tone));
+        if (facet.finish() == BeingPart.Facet.Finish.LIT) {
+            return mix(tone, tones.highlight(), FLAT_LIGHT);
+        }
         if (facet.finish() == BeingPart.Facet.Finish.FLAT) {
             return lit > FLAT_LIT ? mix(tone, tones.highlight(), FLAT_LIGHT)
                     : lit > FLAT_SHADED ? tone : mix(tone, tones.shade(), FLAT_SHADE);

@@ -1,7 +1,7 @@
 # Feature Request: Tower visual polish
 
 > **Status: in progress, one tower at a time,** by the `jtd-visual-polish-of-tower` skill. The Mortar is done, and
-> every tower's inventory is taken and approved. Next is the Sniper's body.
+> every tower's inventory is taken and approved. The Sniper's body is done; next are its cues.
 
 ## Summary
 
@@ -16,7 +16,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 | Tower | Inventory | Body | Cues | Shots | Grounds | Abilities | Wrap-up |
 |---|---|---|---|---|---|---|---|
 | Mortar | ✅ | ✅ | ✅ | ✅ | ✅ | none | ✅ |
-| Sniper | ✅ | | | | | | |
+| Sniper | ✅ | ✅ | | | | | |
 | Burst, Stormcaller, Hexer | ✅ | | | | | | |
 | Scorcher | ✅ | | | | | | |
 | Aerie | ✅ | | | | | | |
@@ -34,8 +34,8 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 
 ## Current state (what exists today)
 
-- The Mortar's body is flat; the other towers' are the painted set of the tower revamp, on the new footing.
-- Every tower shows its tier by the shared ladder in its footing. What a tier gave shows only on the Mortar.
+- The Mortar's and the Sniper's bodies are flat; the other towers' are the painted set of the tower revamp, on the new footing.
+- Every tower shows its tier by the shared ladder in its footing. What a tier gave shows only on those two.
 - A node shows on a tower as a cue on one of its parts, or, where a fork or a pick remakes the tower, as a look of its
   own. No list says which node shows what, or why one shows and its sibling does not.
 - A tower's lore was one line in a shipped request; it is in `docs/CONTENT.md`, "Tower lore", since this request.

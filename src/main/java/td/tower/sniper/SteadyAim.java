@@ -70,14 +70,6 @@ final class SteadyAim {
     }
 
     /**
-     * Whether its focus is full and a hit bonus beyond the one that comes with the focus grows with every stack of it.
-     */
-    boolean keenAtFullFocus() {
-        return this.focus.stacks() >= this.cap()
-                && this.published.hitBonuses().stream().filter(SteadyAim::growsWith).count() > 1;
-    }
-
-    /**
      * Its stacks in their places, with what a stack gives and how long until the next fades; none while it can hold
      * none, so a Sniper without the focus shows no count.
      */

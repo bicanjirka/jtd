@@ -7,17 +7,13 @@ package td.ui.render;
 public enum TowerCue {
     /** A longer barrel or nozzle: the one thing more reach changes on a head. */
     LONG_BARREL,
-    /** A silver front third on the barrel. */
-    SILVER_ROUND,
-    /** An orange band round the middle of the barrel. */
-    HOLLOW_POINT,
-    /** A white core in a red glow at the muzzle. */
-    FOURTH_SHOT,
-    /** The head shaken about, a step of the pose's beat at a time, red sparks off it. */
+    /** A thick barrel, for heavier rounds. */
+    HEAVY_BARREL,
+    /** A ribbon tied round the barrel, which a Frenzy turns red and whips about. */
+    RIBBON,
+    /** The head shaken about, its ribbon red. */
     FRENZY,
-    /** A focus at its fullest that a node sharpens: the lens a golden eye. */
-    KEEN_FOCUS,
-    /** A ring round the lens and a line through it. */
+    /** The scope lit red: it aims at an enemy it singled out. */
     HEADHUNTER,
     /** A store that is full: the part that holds it glows steadily and turns pale. */
     CHARGED,

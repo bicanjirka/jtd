@@ -26,6 +26,7 @@ import td.util.RandomSource;
 import td.util.ThreadConfined;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 
@@ -95,11 +96,11 @@ public final class SniperTower implements TowerKind {
     }
 
     /**
-     * Its behaviour from {@code parts}, holding {@code mechanics}: it shoots at {@code enemies}, breaks what
-     * {@code casts} watches, and rolls on {@code random}.
+     * Its behaviour from {@code parts}, holding {@code mechanics} and showing the barrel {@code barrels} names for the
+     * node it bought: it shoots at {@code enemies}, breaks what {@code casts} watches, and rolls on {@code random}.
      */
-    public static SniperTower of(TowerParts parts, OwnedMechanics<SniperMechanic> mechanics, EnemyRegistry enemies,
-                                 CastWatch casts, RandomSource random) {
+    public static SniperTower of(TowerParts parts, OwnedMechanics<SniperMechanic> mechanics,
+                                 Map<String, BarrelKind> barrels, EnemyRegistry enemies, CastWatch casts, RandomSource random) {
         SteadyAim aim = new SteadyAim(parts.published(), parts.tree());
         SniperFlights flights = new SniperFlights(parts.site(), parts.clock(), enemies, random, parts.arming(),
                 parts.hits(), mechanics, parts.abilityBars());
@@ -109,7 +110,8 @@ public final class SniperTower implements TowerKind {
         SniperChase chase = new SniperChase(sights, mechanics);
         return new SniperTower(parts.site(), parts.clock(), parts.published(), mechanics, aim, flights, rifle, spells,
                 chase, new SniperSheet(aim, mechanics, sights::spec),
-                new SniperTells(parts.arming(), parts.statuses(), mechanics, chase::target));
+                new SniperTells(parts.arming(), parts.statuses(), mechanics, chase::target,
+                        () -> BarrelKind.of(parts.published().upgrades().owned(), barrels)));
     }
 
     @Override
@@ -265,11 +267,6 @@ public final class SniperTower implements TowerKind {
     @Override
     public NodeWords wordsOf(UpgradeNode node, NodeWords words) {
         return this.aim.wordsOf(node, words);
-    }
-
-    /** Whether its focus is full and a hit bonus beyond Steady Aim's own grows with every stack of it. */
-    public boolean keenAtFullFocus() {
-        return this.aim.keenAtFullFocus();
     }
 
     public TurretAim getTurretAim() {

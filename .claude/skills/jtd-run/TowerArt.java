@@ -322,9 +322,9 @@ final class TowerArt {
             for (String cue : this.cues) {
                 switch (cue) {
                     case "long" -> pose = pose.with(TowerCue.LONG_BARREL);
-                    case "silver" -> pose = pose.with(TowerCue.SILVER_ROUND);
-                    case "hollow" -> pose = pose.with(TowerCue.HOLLOW_POINT);
-                    case "fourth" -> pose = pose.with(TowerCue.FOURTH_SHOT);
+                    case "heavy" -> pose = pose.with(TowerCue.HEAVY_BARREL);
+                    case "magazine" -> pose = pose.with(TowerCue.MAGAZINE);
+                    case "ribbon" -> pose = pose.with(TowerCue.RIBBON);
                     case "frenzy" -> pose = pose.with(TowerCue.FRENZY);
                     case "headhunter" -> pose = pose.with(TowerCue.HEADHUNTER);
                     case "full" -> pose = pose.with(TowerCue.CHARGED);
