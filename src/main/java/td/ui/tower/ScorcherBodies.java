@@ -30,13 +30,18 @@ final class ScorcherBodies {
     private static final Color HOOP = BeingPainter.mix(OIL, Color.BLACK, 0.5);
     private static final Color SOUL_INLAY = new Color(0x8a6ad8);
 
-    private static final Color DAEMON = new Color(0x4a3c7c);
-    private static final Color DAEMON_DARK = new Color(0x3c3164);
-    private static final Color DAEMON_FACE = new Color(0x8672c4);
-    private static final Color DAEMON_BACK = new Color(0x352b5a);
+    private static final Color DAEMON_SKIN = new Color(0x6e40bc);
+    private static final Color DAEMON_WING = new Color(0x432878);
+    private static final Color DAEMON_HORN = new Color(0xe6dcf0);
+    /** Pale and cold, never warm: a lit eye is kept for the moment it may break loose. */
+    private static final Color DAEMON_EYE = new Color(0xcfc4e6);
+    private static final Color PUPIL = new Color(0x1c1426);
+    /** How far from down the screen the Daemon turns toward the viewer's left, in degrees, so its face stays clear of the gun. */
+    private static final double DAEMON_FACING = 30;
+    private static final int LUMP_SIDES = 8;
+    private static final int LIMB_SIDES = 6;
     private static final Color HORN = new Color(0xe8dcc0);
     private static final Color EYE = new Color(0x161626);
-    private static final Color WING_EDGE = new Color(0x2a2248);
 
     private static final Color DRAGON = new Color(0xc0442c);
     private static final Color DRAGON_DARK = new Color(0x7c2a22);
@@ -96,53 +101,70 @@ final class ScorcherBodies {
     }
 
     private static void daemon(BeingSketch b, ScorcherCut c) {
-        double z = c.z();
         double top = top(c);
-        // Folded bat wings behind it, their roots under its shoulders: a dark leading edge, a claw at the elbow, a scalloped edge.
-        for (int side = -1; side <= 1; side += 2) {
-            BeingPoint root = new BeingPoint(side * out(c, 0.1), -out(c, 0.08), top - 0.02);
-            BeingPoint elbow = new BeingPoint(side * out(c, 0.27), -out(c, 0.12), top + 0.17);
-            BeingPoint tip = new BeingPoint(side * out(c, 0.33), -out(c, 0.03), z + 0.14);
-            List<double[]> wing = List.of(xyz(root), xyz(elbow), xyz(tip),
-                    new double[] {side * out(c, 0.28), -out(c, 0.05), z + 0.25},
-                    new double[] {side * out(c, 0.23), -out(c, 0.06), z + 0.18},
-                    new double[] {side * out(c, 0.18), -out(c, 0.07), z + 0.3},
-                    new double[] {side * out(c, 0.1), -out(c, 0.09), z + 0.26});
-            BeingPoint behind = new BeingPoint(side * out(c, 0.12), -out(c, 0.02) - 1, z + 0.25 - 1);
-            for (int i = 1; i + 1 < wing.size(); i++) {
-                b.facet(DAEMON_DARK, true, behind.x(), behind.y(), behind.z(), List.of(wing.getFirst(), wing.get(i), wing.get(i + 1)));
+        CaptiveCut d = CaptiveCut.of(c, DAEMON_FACING, top);
+        boolean big = c.big();
+        for (int s = -1; s <= 1; s += 2) {
+            CaptiveCut.lump(b, d.mass(-0.08, 0.11 * s, 0.09, 0.09, 0.06, 0.08), LIMB_SIDES, DAEMON_SKIN);
+            CaptiveCut.limb(b, d.at(-0.07, 0.12 * s, 0.04), d.r(0.038), d.at(-0.2, 0.11 * s, 0.03), d.r(0.026), LIMB_SIDES,
+                    DAEMON_WING);
+        }
+        if (big) {
+            CaptiveCut.spine(b, List.of(d.at(-0.18, 0, 0.16), d.at(-0.24, 0.1, 0.08), d.at(-0.16, 0.2, 0.04),
+                    d.at(-0.02, 0.23, 0.03)), new double[] {d.r(0.04), d.r(0.03), d.r(0.022), d.r(0.012)}, LIMB_SIDES, DAEMON_SKIN);
+            CaptiveCut.sheet(b, DAEMON_WING, List.of(xyz(d.at(0.0, 0.2, 0.03)), xyz(d.at(-0.04, 0.27, 0.03)),
+                    xyz(d.at(0.05, 0.25, 0.03))));
+        }
+        CaptiveCut.lump(b, d.mass(-0.11, 0, 0.2, 0.09, 0.11, 0.1), LUMP_SIDES, DAEMON_SKIN);
+        CaptiveCut.lump(b, d.mass(0.02, 0, 0.29, 0.12, 0.15, 0.13), LUMP_SIDES, DAEMON_SKIN);
+        for (int s = -1; s <= 1; s += 2) {
+            CaptiveCut.spine(b, List.of(d.at(0.04, 0.15 * s, 0.33), d.at(0.02, 0.2 * s, 0.15), d.at(0.16, 0.16 * s, 0.04)),
+                    new double[] {d.r(0.045), d.r(0.036), d.r(0.03)}, LIMB_SIDES, DAEMON_SKIN);
+            CaptiveCut.lump(b, d.mass(0.17, 0.16 * s, 0.03, 0.045, 0.04, 0.025), LIMB_SIDES, DAEMON_WING);
+            d.chain(b, d.at(0.15, 0.16 * s, 0.05), d.at(0.24, 0.08 * s, 0));
+            wing(b, d, s, big);
+        }
+        CaptiveCut.Mass head = d.mass(0.17, -0.01, 0.23, new double[] {0.085, 0.08, 0.08}, DAEMON_FACING, 28);
+        CaptiveCut.lump(b, head, LUMP_SIDES, DAEMON_SKIN);
+        for (int s = -1; s <= 1; s += 2) {
+            horn(b, d, head, s, 1, 0);
+            if (big) {
+                horn(b, d, head, s, 0.6, 0.35);
             }
-            WorkCut.bar(b, root, c.wide(0.02), elbow, c.wide(0.017), 4, WING_EDGE);
-            WorkCut.bar(b, elbow, c.wide(0.017), tip, c.wide(0.006), 4, WING_EDGE);
-            WorkCut.bar(b, elbow, c.wide(0.02), new BeingPoint(elbow.x() + side * out(c, 0.02), elbow.y(), elbow.z() + 0.09),
-                    c.wide(0.003), 4, HORN);
+            CaptiveCut.eye(b, head, 27 * s, 12, d.r(0.028), d.r(0.015), 4, DAEMON_EYE);
+            CaptiveCut.eye(b, head, 27 * s, 12, d.r(0.006), d.r(0.013), 4, PUPIL, 2);
         }
-        WorkCut.bar(b, new BeingPoint(0, -out(c, 0.08), z + 0.02), c.wide(0.13), new BeingPoint(0, out(c, 0.03), top - 0.02),
-                c.wide(0.14), WorkCut.GREAT_SIDES, DAEMON_BACK);
-        WorkCut.bar(b, new BeingPoint(-out(c, 0.15), out(c, 0.03), top - 0.06), c.wide(0.07),
-                new BeingPoint(out(c, 0.15), out(c, 0.03), top - 0.06), c.wide(0.07), WorkCut.GREAT_SIDES, DAEMON);
-        for (int side = -1; side <= 1; side += 2) {
-            BeingPoint shoulder = new BeingPoint(side * out(c, 0.15), out(c, 0.06), top - 0.06);
-            BeingPoint fist = new BeingPoint(side * out(c, 0.19), out(c, 0.23), z + 0.04);
-            WorkCut.bar(b, shoulder, c.wide(0.055), fist, c.wide(0.045), WorkCut.SMALL_SIDES, DAEMON);
-            WorkCut.post(b, fist.x(), fist.y(), z, c.wide(0.055), z + 0.05, c.wide(0.05), WorkCut.SMALL_SIDES, DAEMON_DARK);
-            chain(b, c, WorkCut.between(shoulder, fist, 0.7), new BeingPoint(side * out(c, 0.3), out(c, 0.3), z));
-        }
-        // Its head low and forward under the gun, its face turned up to the viewer.
-        double hz = top - 0.16;
-        double hy = out(c, 0.18);
-        double r = c.wide(0.095);
-        BeingPoint back = new BeingPoint(0, hy - 0.08, hz - 0.03);
-        BeingPoint front = new BeingPoint(0, hy + 0.02, hz + 0.05);
-        WorkCut.bar(b, back, r, front, r * 0.85, WorkCut.GREAT_SIDES, DAEMON_FACE);
-        for (int side = -1; side <= 1; side += 2) {
-            BeingPoint root = new BeingPoint(side * r * 0.7, hy - 0.05, hz + r * 0.6);
-            BeingPoint bend = new BeingPoint(side * r * 1.9, hy - 0.08, hz + r * 1.6);
-            BeingPoint end = new BeingPoint(side * r * 2.1, hy - 0.12, hz + r * 4.2);
-            WorkCut.bar(b, root, c.wide(0.028), bend, c.wide(0.021), 4, HORN);
-            WorkCut.bar(b, bend, c.wide(0.021), end, c.wide(0.003), 4, HORN);
-        }
-        face(b, back, front, r * 0.85, DAEMON_FACE, EYE);
+        c.mount(b, d.at(0, 0, 0.42).z(), d.at(-0.04, 0.15, 0.34));
+    }
+
+    /** A daemon's horn on side {@code s} of its head, {@code size} of a full one, rooted {@code ahead} toward its brow. */
+    private static void horn(BeingSketch b, CaptiveCut d, CaptiveCut.Mass head, int s, double size, double ahead) {
+        CaptiveCut.spine(b, List.of(head.point(ahead - 0.1, 0.55 * s, 0.75), head.point(ahead - 0.1, (0.55 + 0.8 * size) * s, 0.75 + 0.45 * size),
+                head.point(ahead - 0.25 * size, (0.55 + 1.25 * size) * s, 0.75 + 1.25 * size),
+                head.point(ahead - 0.45 * size, (0.55 + 1.15 * size) * s, 0.75 + 2.1 * size)),
+                new double[] {d.r(0.036 * size), d.r(0.03 * size), d.r(0.018 * size), d.r(0.002)}, LIMB_SIDES, DAEMON_HORN);
+    }
+
+    /** A daemon's wing on side {@code s}, folded high over its back, or half spread when it is bigger. */
+    private static void wing(BeingSketch b, CaptiveCut d, int s, boolean big) {
+        BeingPoint shoulder = wingAt(d, s, -0.02, 0.12, 0.4);
+        BeingPoint wrist = big ? wingAt(d, s, -0.02, 0.3, 0.68) : wingAt(d, s, -0.04, 0.25, 0.64);
+        BeingPoint hip = wingAt(d, s, -0.15, 0.16, 0.18);
+        BeingPoint finger = big ? wingAt(d, s, -0.1, 0.36, 0.28) : wingAt(d, s, -0.12, 0.31, 0.26);
+        CaptiveCut.sheet(b, DAEMON_WING, List.of(xyz(shoulder), xyz(wrist), xyz(finger)));
+        CaptiveCut.sheet(b, DAEMON_WING, List.of(xyz(shoulder), xyz(finger), xyz(hip)));
+        CaptiveCut.limb(b, shoulder, d.r(0.032), wrist, d.r(0.024), LIMB_SIDES, DAEMON_SKIN);
+        CaptiveCut.limb(b, wrist, d.r(0.016), finger, d.r(0.01), 4, DAEMON_SKIN);
+        BeingPoint claw = big ? wingAt(d, s, -0.01, 0.31, 0.76) : wingAt(d, s, -0.03, 0.26, 0.72);
+        CaptiveCut.limb(b, wrist, d.r(0.022), claw, d.r(0.002), 4, DAEMON_HORN);
+    }
+
+    /**
+     * A point of the wing on side {@code s}. The Daemon is turned aside, so its far wing would be seen edge on: that one
+     * reaches forward as it reaches out, to spread across the screen as the near one does.
+     */
+    private static BeingPoint wingAt(CaptiveCut d, int s, double fwd, double side, double up) {
+        return d.at(fwd + (s < 0 ? 0.3 * side : 0), side * s, up);
     }
 
     private static void dragon(BeingSketch b, ScorcherCut c) {
@@ -256,15 +278,6 @@ final class ScorcherBodies {
                     FANG);
         }
         c.mount(b, top, new BeingPoint(out(c, 0.15), -out(c, 0.06), top - 0.1));
-    }
-
-    /**
-     * A face over the front end of a head from {@code back} to {@code front}, {@code r} wide, and two slanted eyes on it:
-     * turned up toward the viewer, so it shows larger than a face square to it.
-     */
-    private static void face(BeingSketch b, BeingPoint back, BeingPoint front, double r, Color skin, Color eye) {
-        WorkCut.cap(b, back, front, r, 0.003, WorkCut.GREAT_SIDES, skin);
-        eyes(b, back, front, r, r * 0.12, eye);
     }
 
     /** Two slanted eyes {@code lift} up a face over the front end of a head from {@code back} to {@code front}, {@code r} wide. */
