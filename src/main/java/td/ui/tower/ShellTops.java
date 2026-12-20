@@ -60,8 +60,8 @@ final class ShellTops {
                 flat(g, star(r * 0.7, r * 0.2, 0), top, Color.WHITE);
             }
             case FLARE -> {
-                glow(g, r * 2.4, alpha(MortarShells.colourOf(kind), 0.8));
-                flat(g, star(r * 1.2, r * 0.32, 45), top, new Color(0xfffbe0));
+                glow(g, r * 2.4, alpha(new Color(0xfff2a8), 0.8));
+                flat(g, star(r * 1.2, r * 0.32, 45), top, MortarShells.colourOf(kind));
             }
         }
     }

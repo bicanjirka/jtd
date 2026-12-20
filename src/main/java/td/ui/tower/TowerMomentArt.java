@@ -228,7 +228,7 @@ final class TowerMomentArt {
             collar(pen, f, blast.wind(), kind, 0.018, 1, EffectLook.MUZZLE_SMOKE_DARK);
             collar(pen, f, blast.wind(), kind, -0.01, 0.62, EffectLook.MUZZLE_SMOKE);
             double fire = FIRE_LEAPS.thrown(f) * FIRE_DROPS.left(f);
-            pen.glow(0, -0.1, 0.5 * fire, EffectLook.BLAST_FIRE_HOT, 0.55);
+            pen.glow(0, -0.1, 0.36 * fire, EffectLook.BLAST_FIRE_HOT, 0.4);
             if (fire > 0) {
                 FlatPieces.flame(pen, 0, 0.02, 0.15 * Math.sqrt(fire), 0.42 * fire, 0, f * 9 + kind, 0.6);
             }

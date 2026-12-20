@@ -89,18 +89,18 @@ drawing did not.
 
 ## Done with the cues
 
-The carried shell is the cut shell that stands in the crate: a bought kind lifts off its own place there, any other rises
-out of the crate, and all of them out of Quick Load's case. It grows on its way to the size of its barrel and sinks in:
+The carried shell is the cut shell that stands in the crate: a bought kind lifts off its own place there, a Normal and a
+Heavy rise out of the empty place beside them, and every kind out of Quick Load's case. It grows on its way to the size of its barrel and sinks in:
 down to the nose the bore then shows, or wholly for a Heavy, a Cryo and a Flare, whose tops there are flat. A Heavy wears
 its gold band on the way. Every state was looked at alone and with all a tree allows at once.
 
 ## Done with the shots
 
-The fire and smoke at the muzzle shipped with the shells and keep their drawing; their size follows the barrel they leave.
+The fire and smoke at the muzzle shipped with the shells and keep their drawing; their size follows the barrel they leave,
+and the glow round the fire is smaller and weaker (2026-12-20).
 
 ## Left for later parts
 
-- **Gauge:** a Flare and a Heavy are two close yellows there. It was not in this part, since its row says keep.
 - **Beacon:** its rim lies over the bore of the barrel that fires, and pales a Nuke loaded in a Barrage.
 - **Wrap-up:** the panels' mark (`TowerMarks`) against the new body.
 

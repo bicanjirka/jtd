@@ -102,9 +102,12 @@ final class MortarBody {
         WorkCut.post(b, x, y, head, r * 0.95, head + 0.045, r * 0.85, WorkCut.SMALL_SIDES, GUN);
     }
 
-    /** An open crate at its feet, a shell of every kind it was bought standing in it nose up. */
+    /**
+     * An open crate at its feet, a shell of every kind it was bought standing in it nose up, and beside them the empty
+     * place its Normals and Heavies come out of.
+     */
     private static void crate(BeingSketch b, List<LoadedShell> kinds, MortarStrider s) {
-        double half = 0.08 + SHELL_APART / 2 * Math.max(0, kinds.size() - 1);
+        double half = 0.08 + SHELL_APART / 2 * kinds.size();
         double top = s.z() + CRATE_HIGH;
         WorkCut.box(b, CRATE_X, CRATE_Y, s.z(), top, half, CRATE_DEEP, WorkMaterials.WOOD);
         inside(b, CRATE_X, CRATE_Y, top, half - CRATE_WALL, CRATE_DEEP - CRATE_WALL, CRATE_INSIDE);
@@ -192,12 +195,12 @@ final class MortarBody {
         }
         List<LoadedShell> kinds = bought(pose.stock());
         int place = kinds.indexOf(kind);
-        return place < 0 ? new Store(new BeingPoint(CRATE_X, CRATE_Y, s.z() + CRATE_HIGH), false)
+        return place < 0 ? new Store(inCrate(kinds.size(), kinds.size(), s), false)
                 : new Store(inCrate(place, kinds.size(), s), true);
     }
 
-    /** The foot of the shell at {@code place} of the {@code places} in the crate. */
-    private static BeingPoint inCrate(int place, int places, MortarStrider s) {
-        return new BeingPoint(CRATE_X + SHELL_APART * (place - (places - 1) / 2.0), CRATE_Y, s.z() + CRATE_HIGH - SHELL_SUNK);
+    /** The foot of the shell at {@code place} in the crate of one that was bought {@code kinds}; past the last is the empty place. */
+    private static BeingPoint inCrate(int place, int kinds, MortarStrider s) {
+        return new BeingPoint(CRATE_X + SHELL_APART * (place - kinds / 2.0), CRATE_Y, s.z() + CRATE_HIGH - SHELL_SUNK);
     }
 }

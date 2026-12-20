@@ -30,7 +30,7 @@ final class MortarShells {
     private static final Color NAPALM = new Color(0xff7a2a);
     private static final Color TAR = new Color(0x6a5a80);
     private static final Color CRYO = new Color(0xaae6ff);
-    private static final Color FLARE = new Color(0xfff2a8);
+    private static final Color FLARE = new Color(0xfffbe0);
     /** A top's drawing, as shares of its radius: a Heavy's larger top, the band across it, a star's points and strokes. */
     private static final double HEAVY_TOP = 1.2;
     private static final double BAND = 0.52;
