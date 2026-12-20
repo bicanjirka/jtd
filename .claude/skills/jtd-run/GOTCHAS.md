@@ -12,6 +12,9 @@ Read when a Driver or preview step misbehaves. Each item cost a past session a r
   stayed empty, and runs lost rounds before anyone noticed. `key` now clicks the title bar when the
   window lacks the focus and refuses otherwise; if `ERROR: the jTD window has no keyboard focus` shows,
   click into the game window once and run again; `click` and `gates` need no focus.
+- **The first key of a run may go to another window.** Java can say the window has the focus before Windows gave it the
+  keyboard: `place` then fails with no focus error, on any cell, and the key lands elsewhere. Start with a `boardclick` on
+  an empty cell; after one real click every key arrives.
 - **Don't wait for the level's waves.** A tower placed by hand on an open cell waited a minute of game
   time for the first enemy. `place <type>` builds by the entrance and `script <n> <enemy>` spawns there,
   so a fight starts within seconds. A moment that needs many hits (a 14th freeze, a full charge) needs

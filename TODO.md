@@ -398,6 +398,29 @@ Feature 7's balance pass sets the final numbers.
   constant, not embedded in logic. `TowerBench` and `TowerReport` (each node's worth, fair price and verdict) and the
   dev panel (`README.md`) make this cheap to actually do.
 
+### Weak spots of the polished Mortar
+
+Seen while its looks were redrawn (`docs/features/tower-visual-polish/mortar.md`), none of them hides what the player acts
+on:
+
+- a Nuke on its way from the crate to the barrel looks like a lollipop, a ball on the arm's thin rod;
+- the lamp at the hip that says a tier waits tints the shells in the crate beneath it;
+- a Beacon's rim lies over the barrel that fires, and pales a Nuke loaded in a Barrage.
+
+- **Where:** `td.ui.tower.TowerMomentArt` (the carried shell), `td.ui.tower.MortarBody` (the lamp's and the crate's
+  places), the rim of a lit tower.
+- **Approach:** the owner says which are worth it. A shorter rod or a hand under the shell; the lamp a little higher; the
+  rim with the Beacon's own polish, since every tower wears it.
+
+### Fire for Effect shows the Flare's eye in the tree
+
+Its own pictogram, three shells coming down on a mark, is drawn and never shown: the node follows the Flare and takes the
+Flare's picture, so two nodes of one tree look the same.
+
+- **Where:** `FIRE_FOR_EFFECT` in `td.tower.mortar.MortarUpgrades`; its picture in `td.ui.paint.PerkPictograms`.
+- **Approach:** the owner says whether it was meant to borrow the eye. If not, `withOwnArt()` as on Lasting Mix, and a look
+  at the tree.
+
 ### The Mortar's, Scorcher's and zones' numbers are unbalanced placeholders
 
 The Mortar's prices, damage, cooldowns, radii and node bonuses come from

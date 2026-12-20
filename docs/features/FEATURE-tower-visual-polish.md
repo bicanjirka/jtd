@@ -1,6 +1,6 @@
 # Feature Request: Tower visual polish
 
-> **Status: in progress, one tower at a time,** by the `jtd-visual-polish-of-tower` skill. The Mortar is first.
+> **Status: in progress, one tower at a time,** by the `jtd-visual-polish-of-tower` skill. The Mortar is done.
 
 ## Summary
 
@@ -14,7 +14,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 
 | Tower | Inventory | Body | Cues | Shots | Grounds | Abilities | Wrap-up |
 |---|---|---|---|---|---|---|---|
-| Mortar | ✅ | ✅ | ✅ | ✅ | ✅ | none | |
+| Mortar | ✅ | ✅ | ✅ | ✅ | ✅ | none | ✅ |
 | Sniper | | | | | | | |
 | Burst, Stormcaller, Hexer | | | | | | | |
 | Scorcher | | | | | | | |
@@ -61,7 +61,7 @@ Out of scope: any number of the game; the panels' layout and the upgrade tree; e
 
 - Paint at 2x is near its limit (`FEATURE-board-clarity.md`); a body is a kept picture, and its cost is measured.
 - The buy tile and the Info pane paint the tower's flat mark (`TowerMarks`), not its body, so they do not change with
-  it. Whether the mark still fits the new body is looked at in the wrap-up.
+  it. Whether the mark still fits the new body is looked at in each tower's wrap-up.
 - A body approved on a sheet may fail on a board: each is accepted in play, beside its own effects.
 
 ## Decisions made
@@ -98,6 +98,12 @@ By the requester on 2026-12-20.
   towers at once, the old bodies standing on it until their turn. Turned down: each tower as its turn comes.
 - ✅ **The Mortar's barrel takes after the flat set of before the revamp:** stout, with a copper hoop and a wide copper
   mouth. Turned down: a slim barrel with a steel mouth.
+- ✅ **Plain shells have a place of their own in the Mortar's crate:** a Normal and a Heavy rise out of an empty one beside
+  the bought kinds. Turned down: out of the middle, through the bought shell there.
+- ✅ **The Flare is near white** wherever its shell shows, so it is no second yellow beside the Heavy.
+- ✅ **A ground moves only for the enemies on it:** the Flare burns up while one stands there and lies still for nobody, as
+  a Beacon's edge shows only when its light changes. Turned down: a slow pulse all wave; smoke, which would hang over the
+  lane.
 - ✅ **Off the board the tower follows and is not redesigned.** A pictogram changes only with its node's board visual;
   whatever else is seen off the board goes to `TODO.md` for the requester.
 
