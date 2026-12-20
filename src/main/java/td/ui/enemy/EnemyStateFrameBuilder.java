@@ -12,6 +12,7 @@ import td.ui.render.EnemyBurstLook;
 import td.ui.render.EnemyEggDraw;
 import td.ui.render.EnemyIceDraw;
 import td.ui.render.EnemyShieldBreakDraw;
+import td.ui.render.EnemyShieldMouthDraw;
 import td.ui.render.EnemyTintDraw;
 import td.ui.render.EnemyTintLook;
 import td.ui.render.IceLook;
@@ -159,6 +160,11 @@ final class EnemyStateFrameBuilder {
                         1f - SignNews.landing(mob, EffectKind.SHIELD, gameTime), shieldFlash(mob, gameTime), at.seed(),
                         at.seconds(), at.signAlpha() * (1f - covered) * (1f - SignNews.ending(mob, EffectKind.SHIELD)))
                 : null;
+    }
+
+    /** The far side of {@code egg} while it is open, none once it has closed. */
+    static EnemyShieldMouthDraw mouth(EnemyEggDraw egg) {
+        return egg == null || egg.closed() >= 1f ? null : new EnemyShieldMouthDraw(egg);
     }
 
     /** The egg flying apart, for a moment after the shield broke. */

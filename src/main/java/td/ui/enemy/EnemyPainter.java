@@ -24,6 +24,7 @@ import td.ui.render.EnemyPulseDraw;
 import td.ui.render.EnemyRimDraw;
 import td.ui.render.EnemyRingDraw;
 import td.ui.render.EnemyShieldBreakDraw;
+import td.ui.render.EnemyShieldMouthDraw;
 import td.ui.render.EnemyTintDraw;
 import td.ui.render.MissMarkDraw;
 import td.ui.render.RankBadgeDraw;
@@ -70,6 +71,7 @@ public final class EnemyPainter {
             case RankBadgeDraw badge -> this.marks.paintRankBadge(g2, badge);
             case AffixPipsDraw pips -> this.marks.paintAffixPips(g2, pips);
             case EnemyEggDraw egg -> EnemyShieldArt.paint(g2, egg);
+            case EnemyShieldMouthDraw mouth -> EnemyShieldArt.paintMouth(g2, mouth.egg());
             case EnemyShieldBreakDraw broken -> EnemyShieldArt.paintBreak(g2, broken);
             case EnemyBurstDraw burst -> EnemyStateArt.paintBurst(g2, burst);
             case EnemyEmissionDraw emission -> EnemyRisingArt.paintEmission(g2, emission);

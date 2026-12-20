@@ -20,10 +20,10 @@ import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Arc2D;
 import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
-import java.awt.geom.Rectangle2D;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -52,6 +52,9 @@ final class EnemyShieldArt {
     private static final double LIGHT_SPAN = 0.17;
     /** How deep the open shell's mouth is seen, against its width. */
     private static final double LIP_TILT = 0.3;
+    /** Where the two halves of the lip start, in degrees as {@link Arc2D} counts them. */
+    private static final int NEAR_SIDE = 180;
+    private static final int FAR_SIDE = 0;
     private static final int MOUTH_STEPS = 40;
     private static final int CURVE_STEPS = 10;
     private static final float STEPS_PER_PIXEL = 2f;
@@ -107,7 +110,7 @@ final class EnemyShieldArt {
         double closed = Easing.out(egg.closed());
         double front = ry - 2 * ry * closed;
         if (closed < 1) {
-            g2.clip(new Rectangle2D.Double(egg.x() - reach, egg.y() + front, reach * 2, reach * 2));
+            g2.clip(Mouth.of(rx, ry, front, closed).below(egg.x(), egg.y(), reach));
         }
         if (alpha < 1f) {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
@@ -121,7 +124,7 @@ final class EnemyShieldArt {
         g2.setClip(clip);
         g2.translate(egg.x(), egg.y());
         if (closed < 1) {
-            front(g2, rx, ry, front, closed);
+            lip(g2, Mouth.of(rx, ry, front, closed), NEAR_SIDE, FLARE, rimOf(g2, rx, ry));
         } else {
             double at = EnemyEffects.frac(egg.seconds() / LIGHT_LAP + egg.seed());
             g2.setColor(shell.lit());
@@ -131,14 +134,62 @@ final class EnemyShieldArt {
         g2.setComposite(composite);
     }
 
-    /** The bright lip of the shell as it closes upward. */
-    private static void front(Graphics2D g2, double rx, double ry, double y, double closed) {
+    /** The far side of a shell that is still open, seen through its mouth: its wall and the far half of its lip. */
+    static void paintMouth(Graphics2D g2, EnemyEggDraw egg) {
+        if (egg.alpha() <= 0f) {
+            return;
+        }
+        double rx = egg.radiusX();
+        double ry = egg.radiusY();
+        double closed = Easing.out(egg.closed());
+        Mouth mouth = Mouth.of(rx, ry, ry - 2 * ry * closed, closed);
+        Shell shell = Shell.of(egg.look());
+        Composite composite = g2.getComposite();
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.min(1f, egg.alpha())));
+        g2.translate(egg.x(), egg.y());
+        g2.setColor(EnemyEffects.faded(shell.shade(), SHADE_ALPHA));
+        g2.fill(mouth.whole());
+        lip(g2, mouth, FAR_SIDE, shell.rim(), rimOf(g2, rx, ry));
+        g2.translate(-egg.x(), -egg.y());
+        g2.setComposite(composite);
+    }
+
+    /** The open top of a shell that still closes, {@code half} wide to a side at the height {@code y} and {@code deep} to the eye. */
+    private record Mouth(double half, double deep, double y) {
+
+        static Mouth of(double rx, double ry, double y, double closed) {
+            double half = halfWidthAt(rx, ry, y);
+            return new Mouth(half, half * LIP_TILT * (1 - closed), y);
+        }
+
+        Ellipse2D.Double whole() {
+            return new Ellipse2D.Double(-this.half, this.y - this.deep, this.half * 2, this.deep * 2);
+        }
+
+        /** One side of its lip, from {@code from} degrees round. */
+        Arc2D.Double side(int from) {
+            return new Arc2D.Double(-this.half, this.y - this.deep, this.half * 2, this.deep * 2, from, 180, Arc2D.OPEN);
+        }
+
+        /** All of an egg round {@code x, middle} that lies under the near side of its lip, out to {@code reach}. */
+        Path2D.Double below(double x, double middle, double reach) {
+            Path2D.Double below = new Path2D.Double();
+            below.moveTo(-reach, this.y);
+            below.append(this.side(NEAR_SIDE), true);
+            below.lineTo(reach, this.y);
+            below.lineTo(reach, reach);
+            below.lineTo(-reach, reach);
+            below.closePath();
+            below.transform(AffineTransform.getTranslateInstance(x, middle));
+            return below;
+        }
+    }
+
+    private static void lip(Graphics2D g2, Mouth mouth, int side, Color color, double rim) {
         Stroke stroke = g2.getStroke();
-        double half = halfWidthAt(rx, ry, y);
-        double deep = half * LIP_TILT * (1 - closed);
-        g2.setStroke(new BasicStroke((float) (rimOf(g2, rx, ry) * 1.3), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(FLARE);
-        g2.draw(new Ellipse2D.Double(-half, y - deep, half * 2, deep * 2));
+        g2.setStroke(new BasicStroke((float) (rim * 1.3), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setColor(color);
+        g2.draw(mouth.side(side));
         g2.setStroke(stroke);
     }
 

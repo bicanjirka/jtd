@@ -17,6 +17,7 @@ import td.ui.render.BossDraw;
 import td.ui.render.EnemyBeltDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyDraw;
+import td.ui.render.EnemyEggDraw;
 import td.ui.render.EnemyFadeDraw;
 import td.ui.render.EnemyHeatDraw;
 import td.ui.render.EnemyLook;
@@ -471,6 +472,9 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         for (int i = 0; i < EnemyHoldFrameBuilder.HOLDS.size(); i++) {
             this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.hold(active, EnemyHoldFrameBuilder.HOLDS.get(i), body, at));
         }
+        EnemyEggDraw egg = EnemyStateFrameBuilder.egg(mob, active, at, eggWidth, eggHeight, this.gameTime,
+                this.hexMarks.covered.getOrDefault(mob, 0f));
+        this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.mouth(egg));
         this.add(this.draws, body);
         this.crowd.addBody(body, this.row);
         this.addIfAny(this.overlayDraws, EnemyRimFrameBuilder.rim(mob, active, body, at));
@@ -486,8 +490,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.irradiated(mob, active, at, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.healing(mob, at, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.daze(mob, active, at, this.gameTime));
-        this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.egg(mob, active, at, eggWidth, eggHeight, this.gameTime,
-                this.hexMarks.covered.getOrDefault(mob, 0f)));
+        this.addIfAny(this.overlayDraws, egg);
         this.addBoss(before);
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.shieldBreak(mob, at, eggWidth, eggHeight, this.gameTime,
                 this.interpolationAlpha));
