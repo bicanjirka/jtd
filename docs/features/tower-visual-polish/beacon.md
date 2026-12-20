@@ -20,7 +20,7 @@ under "Decided".
 | II | Daylight | pick | A white lantern with twice the glow (`BeaconWorks:114`) | apart | keep the white, **remove** the glow, N3 | cues |
 | II | Glare | pick | Nothing (its enemies wear Exposed) | apart | **add** a lantern of its own, N3 | cues |
 | III | Head Start | free | A pulse from the lantern that each tower in the light answers (`BeaconPoses:83`, `WorkLifeArt:197`) | tier | keep the pulse; **add** the part it comes from, N6 | body |
-| III | Sanctuary | ability | A ring on the ground round every tower in the light (`WorkLifeArt:154`) | acts | redraw on the footing, A3 | cues |
+| III | Sanctuary | ability | A ring on the ground round every tower in the light (`WorkLifeArt:154`) | acts | redraw on the footing, A3: done | |
 | IV | Prism | ability | A crystal on the roof with motes round it, six beads on the footing, lit for each kind in the light (`BeaconWorks:140`, `254`); coloured fringes on enemies | acts | keep the crystal and the fringes; **remove** motes and beads: the panes say it, N1 | cues |
 | IV | Watchman | ability | A wide band to the tower it helps while it does (`BeaconEffectFrameBuilder:94`) | explains | redraw | abilities |
 
@@ -35,7 +35,7 @@ under "Decided".
 | The Spotlight with nothing to hold | Sweeps round once in 9 s, asleep too, with a bright pool on the ground (`BeaconPoses:111`, `BeaconWorks:291`) | none | keep a slow look round between waves, without light or pool; **remove** it in a fight, where it rests where it last pointed, N4 | cues |
 | Lantern's breath | Always | none | **remove**, A1: a flat bright tone | cues |
 | The light's edge | Shows for 1.5 s when the light or who stands in it changes (`BeaconLightArt:85`) | explains | keep (decided with the Mortar) | |
-| Lit tower | A gold ring over its first lamp or its muzzle, always (`WorkLifeArt:181`) | acts | **remove** from the body, **add** to the footing, A3 | cues |
+| Lit tower | A gold ring over its first lamp or its muzzle, always (`WorkLifeArt:181`) | acts | **remove** from the body, **add** to the footing, A3: done | |
 | Shots | None | | no part but the ray | |
 
 ## Findings

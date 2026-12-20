@@ -9,6 +9,7 @@ import td.ui.being.Skin;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
+import td.ui.render.FootingLight;
 import td.ui.render.TowerLife;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
@@ -59,7 +60,7 @@ final class WorkSprites {
 
     /**
      * What a painter keeps of works: their pictures, the art of each being it has met (by identity, so a family's stable
-     * marks cost no hashing of their masses), and each shadow's box for the board's scale of the last one asked, by whether it is ringed and by its spread.
+     * marks cost no hashing of their masses), and each shadow's box for the board's scale of the last one asked, by the light round it and by its spread.
      */
     @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
     private static final class Kept {
@@ -67,7 +68,7 @@ final class WorkSprites {
         private final BeingPictures pictures;
         private final KeptPictures in;
         private final Map<Being, Integer> arts = new IdentityHashMap<>();
-        private final Rectangle2D[][] shadowBoxes = new Rectangle2D[2][ShadowLook.STEPS * 2];
+        private final Rectangle2D[][] shadowBoxes = new Rectangle2D[FootingLight.values().length][ShadowLook.STEPS * 2];
         private int shadowBoxScale;
         /** The pictures' forgotten ids when {@link #arts} was started: once they move, every id in it is stale. */
         private int idsForgotten;
@@ -144,67 +145,75 @@ final class WorkSprites {
                 alpha * squash.alpha());
     }
 
-    /** The soft shadow a work casts on the ground, as wide as its footing, spreading as a placed tower lands. */
+    /** The soft shadow a work casts on the ground, as wide as its footing, spreading as a placed tower lands, and the light on its foot. */
     static void paintShadow(Graphics2D g2, TowerSpriteDraw tower, int scale, SceneLight light) {
-        paintShadow(g2, tower.centerX(), tower.centerY(), tower.tier(), Squash.of(tower).wide(), tower.life().sanctuary(),
+        paintShadow(g2, tower.centerX(), tower.centerY(), tower.tier(), Squash.of(tower).wide(), tower.life().footingLight(),
                 scale, light);
     }
 
     /** The shadow of a work on {@code tier} at ({@code x}, {@code y}), {@code wide} of its settled width. */
-    static void paintShadow(Graphics2D g2, float x, float y, int tier, float wide, boolean sanctuary, int scale,
+    static void paintShadow(Graphics2D g2, float x, float y, int tier, float wide, FootingLight edge, int scale,
                             SceneLight light) {
         int spread = (int) Math.round(WorkFooting.footprint(tier) * wide * ShadowLook.STEPS);
         double footprint = spread / (double) ShadowLook.STEPS;
-        Rectangle2D box = shadowBox(kept(), spread, scale, sanctuary);
-        Stamps.paint(g2, new ShadowLook(spread, scale, light, sanctuary), x, y, box.getMinX(),
+        Rectangle2D box = shadowBox(kept(), spread, scale, edge);
+        Stamps.paint(g2, new ShadowLook(spread, scale, light, LitFoot.of(tier, edge)), x, y, box.getMinX(),
                 box.getMinY(), box.getMaxX(), box.getMaxY(), g -> {
                     BeingPainter.paint(g, new Being(List.of(), 0, footprint), 0, scale, light, SEED);
-                    if (sanctuary) {
-                        WorkLifeArt.sanctuary(g, footprint, scale);
-                    }
+                    FootingLightArt.paint(g, tier, edge, footprint / WorkFooting.footprint(tier), scale);
                 });
     }
 
     /** What the settled shadow of a work on {@code tier} holds at {@code scale}, in board pixels round its centre. */
-    static Rectangle2D shadowBounds(int tier, boolean sanctuary, int scale) {
+    static Rectangle2D shadowBounds(int tier, FootingLight edge, int scale) {
         int spread = (int) Math.round(WorkFooting.footprint(tier) * ShadowLook.STEPS);
-        return (Rectangle2D) shadowBox(kept(), spread, scale, sanctuary).clone();
+        return (Rectangle2D) shadowBox(kept(), spread, scale, edge).clone();
     }
 
     /**
-     * What a shadow spreading {@code spread} steps holds at {@code scale}, a sheltering ring with it or not, in board
+     * What a shadow spreading {@code spread} steps holds at {@code scale}, a light on the foot with it or not, in board
      * pixels round the tower's centre: only the flat ellipse it is, so placing it blends no empty square round it.
      */
-    private static Rectangle2D shadowBox(Kept kept, int spread, int scale, boolean sanctuary) {
+    private static Rectangle2D shadowBox(Kept kept, int spread, int scale, FootingLight edge) {
         Rectangle2D[][] boxes = kept.shadowBoxes;
         if (scale != kept.shadowBoxScale) {
-            Arrays.fill(boxes[0], null);
-            Arrays.fill(boxes[1], null);
+            for (Rectangle2D[] lit : boxes) {
+                Arrays.fill(lit, null);
+            }
             kept.shadowBoxScale = scale;
         }
         int at = Math.clamp(spread, 0, boxes[0].length - 1);
-        Rectangle2D known = boxes[sanctuary ? 1 : 0][at];
+        Rectangle2D known = boxes[edge.ordinal()][at];
         if (known != null) {
             return known;
         }
         double footprint = at / (double) ShadowLook.STEPS;
         Rectangle2D box = BeingPainter.bounds(new Being(List.of(), 0, footprint), new Rectangle2D.Double(), 0, scale);
-        if (sanctuary) {
-            double ring = WorkLifeArt.sanctuaryReach(footprint) * scale;
-            double high = ring * WorkLifeArt.SANCTUARY_SQUASH;
-            box.add(new Rectangle2D.Double(-ring, -high, 2 * ring, 2 * high));
+        if (edge != FootingLight.DARK) {
+            // A footing is never wider than its shadow, nor rises more than half its width over the ground behind it.
+            double out = (footprint + FootingLightArt.reach()) * scale;
+            box.add(new Rectangle2D.Double(-out, edge == FootingLight.CLOSED ? -1.5 * out : 0, 2 * out,
+                    edge == FootingLight.CLOSED ? 2.5 * out : out));
         }
-        boxes[sanctuary ? 1 : 0][at] = box;
+        boxes[edge.ordinal()][at] = box;
         return box;
     }
 
     /**
-     * One kept shadow: how far it spreads in steps, the board's scale, the light it falls in, and whether a sheltering
-     * light rings it, which rides in the shadow's own picture so it costs no placing of its own.
+     * One kept shadow: how far it spreads in steps, the board's scale, the light it falls in, and the light on the
+     * tower's foot, which rides in the shadow's own picture so it costs no placing of its own.
      */
-    private record ShadowLook(int spread, int scale, SceneLight light, boolean sanctuary) {
+    private record ShadowLook(int spread, int scale, SceneLight light, LitFoot foot) {
 
         static final int STEPS = 32;
+    }
+
+    /** A foot of a tier with a light on it; one without any is the same on every tier. */
+    private record LitFoot(int tier, FootingLight light) {
+
+        static LitFoot of(int tier, FootingLight light) {
+            return new LitFoot(light == FootingLight.DARK ? 0 : tier, light);
+        }
     }
 
     /**

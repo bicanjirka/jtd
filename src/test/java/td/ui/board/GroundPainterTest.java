@@ -17,6 +17,7 @@ import td.tower.sniper.SniperTower;
 import td.ui.paint.KeptPatches;
 import td.ui.paint.SceneLight;
 import td.ui.render.BoardDark;
+import td.ui.render.FootingLight;
 import td.ui.render.RenderFrame;
 import td.ui.render.TowerGroundDraw;
 import td.ui.render.TowerShadowDraw;
@@ -169,10 +170,10 @@ class GroundPainterTest {
                 .withLight(BoardLight.of(0xffffff, 0x400000, 0)), BoardFixtures.SCALE, 192, 192);
         int[] first = pixelsOf(painted(this.painter, layout, List.of(shadow), 1));
         List<List<TowerShadowDraw>> changes = List.of(
-                List.of(new TowerShadowDraw(shadow.tier() + 1, shadow.centerX(), shadow.centerY(), false)),
-                List.of(new TowerShadowDraw(shadow.tier(), shadow.centerX(), shadow.centerY(), true)),
-                List.of(new TowerShadowDraw(shadow.tier(), shadow.centerX() + 32, shadow.centerY(), false)),
-                List.of(shadow, new TowerShadowDraw(shadow.tier(), 144, 144, false)));
+                List.of(new TowerShadowDraw(shadow.tier() + 1, shadow.centerX(), shadow.centerY(), FootingLight.DARK)),
+                List.of(new TowerShadowDraw(shadow.tier(), shadow.centerX(), shadow.centerY(), FootingLight.CLOSED)),
+                List.of(new TowerShadowDraw(shadow.tier(), shadow.centerX() + 32, shadow.centerY(), FootingLight.DARK)),
+                List.of(shadow, new TowerShadowDraw(shadow.tier(), 144, 144, FootingLight.DARK)));
 
         List<int[]> changed = changes.stream()
                 .map(shadows -> pixelsOf(painted(this.painter, layout, shadows, 1))).toList();
@@ -191,9 +192,9 @@ class GroundPainterTest {
         TowerShadowDraw shadow = new BoardRenderer(world, CellHighlight::none, List::of, () -> 0).buildFrame(0, 0.0, 0.0).shadows()
                 .getFirst();
         GroundPainter.Layout layout = GroundPainter.Layout.of(PALE, BoardFixtures.SCALE, 192, 192);
-        List<TowerShadowDraw> row = List.of(at(shadow, 48, false), at(shadow, 80, false), at(shadow, 112, true),
-                at(shadow, 144, false));
-        List<TowerShadowDraw> changed = List.of(at(shadow, 48, false), at(shadow, 80, true), at(shadow, 144, false));
+        List<TowerShadowDraw> row = List.of(at(shadow, 48, FootingLight.DARK), at(shadow, 80, FootingLight.DARK), at(shadow, 112, FootingLight.CLOSED),
+                at(shadow, 144, FootingLight.DARK));
+        List<TowerShadowDraw> changed = List.of(at(shadow, 48, FootingLight.DARK), at(shadow, 80, FootingLight.CLOSED), at(shadow, 144, FootingLight.DARK));
         painted(this.painter, layout, row, 2.5);
 
         int[] inPart = pixelsOf(painted(this.painter, layout, changed, 2.5));
@@ -219,7 +220,7 @@ class GroundPainterTest {
         return new GroundCover(shadows, List.of());
     }
 
-    private static TowerShadowDraw at(TowerShadowDraw shadow, float x, boolean sanctuary) {
-        return new TowerShadowDraw(shadow.tier(), x, shadow.centerY(), sanctuary);
+    private static TowerShadowDraw at(TowerShadowDraw shadow, float x, FootingLight light) {
+        return new TowerShadowDraw(shadow.tier(), x, shadow.centerY(), light);
     }
 }

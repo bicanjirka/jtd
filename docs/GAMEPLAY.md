@@ -84,6 +84,9 @@ shows as mood, and only while it has something to tell:
 
 An Aerie without a spell (its nest shows its missiles), the Beacon and an Obelisk without Yesterday wear none.
 
+A Beacon's light shows on the footing of every tower it reaches: a warm edge along its front, closed all the way round
+where Sanctuary shelters it.
+
 In a selected tower's Info pane, what it holds is one line each, its face and name on the left and its gauge from the
 middle of the pane, where the right column of stats starts: Steady Aim's stacks and the Aerie's Nest as a cell per
 place (each missile in its kind's face, the stack that fades next dimming, the next missile filling its place), every

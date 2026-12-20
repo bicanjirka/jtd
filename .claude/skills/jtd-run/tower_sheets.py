@@ -5,7 +5,7 @@ tower_sheets.py <TOWER> <out dir> [sheets=tiers,nodes,states,fire,block] [old=<w
 
 tiers   tiers 0 to IV and every pick at its tier: large, at true size, and squinted
 nodes   every node alone, beside the tower of its tier without it
-states  idle, awake, a tier waiting, jammed, blinded, lit by a Beacon, and the fullest sets one tree allows
+states  idle, awake, a tier waiting, jammed, blinded, lit and sheltered by a Beacon, and the fullest sets one tree allows
 fire    frame by frame round the busiest moment of a fight: tier 0, every pick, the fullest sets with their spells ready
 block   a dense block in a fight, at 2x, true size and squinted, and block.gif
 
@@ -218,7 +218,8 @@ class Sheets:
         row = [("idle", 2, [], [], []), ("awake", 2, [], [], wave), ("a tier waiting", 2, [], [], ["credits 9000", "tick 30"]),
                ("jammed", 4, most, [], [*wave, f"zone jamming_field {x} {y} 1.5 400", "tick 12"]),
                ("blinded", 4, most, [], [*wave, f"zone blinding_field {x} {y} 1.5 400", "tick 12"]),
-               ("lit by a Beacon", 4, most, beacon, wave)]
+               ("lit by a Beacon", 4, most, beacon, wave),
+               ("sheltered by one", 4, most, [*beacon, f"tier {x - 1} {y} 3", f"upgrade {x - 1} {y} Sanctuary"], wave)]
         self.stills("states", [row, [(name, 4, nodes, [], wave) for name, nodes in full]], self.sides, true_size=True)
 
     def fire(self):

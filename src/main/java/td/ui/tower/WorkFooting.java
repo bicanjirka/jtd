@@ -5,6 +5,8 @@ import td.ui.being.BeingPainter;
 import td.ui.being.BeingSketch;
 
 import java.awt.Color;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The stone a work stands on, eight-sided, and the one ladder every tower's tier is read from: bare paving, a step, two
@@ -25,6 +27,17 @@ final class WorkFooting {
     private static final double[] FOOTPRINT = {0.3, 0.35, 0.4, 0.44, 0.52};
     /** How high each tier's footing stands, in cells: Tier IV's no higher than Tier III's. */
     private static final double[] TOP = {0.005, 0.075, 0.145, 0.18, 0.18};
+    /** How high Tier IV's gold step stands. */
+    private static final double RING_TOP = 0.12;
+    /** Each tier's steps, the lowest first. */
+    private static final List<List<Step>> STEPS = List.of(
+            List.of(new Step(0, 0.28, 0.012, Step.Kind.PAVING)),
+            List.of(new Step(0, 0.33, 0.075, Step.Kind.TOP)),
+            List.of(new Step(0, 0.39, 0.07, Step.Kind.LOW), new Step(0.07, 0.31, 0.145, Step.Kind.TOP)),
+            List.of(new Step(0, 0.42, 0.06, Step.Kind.LOW), new Step(0.06, 0.37, 0.12, Step.Kind.INLAY),
+                    new Step(0.12, 0.3, 0.18, Step.Kind.TOP)),
+            List.of(new Step(0, 0.49, 0.06, Step.Kind.LOW), new Step(0.06, 0.435, RING_TOP, Step.Kind.GOLD),
+                    new Step(RING_TOP, 0.385, 0.18, Step.Kind.TOP)));
     private static final double TOP_TINT = 0.3;
     private static final double LOW_TINT = 0.12;
     private static final double PAVING_SHADE = 0.3;
@@ -32,11 +45,22 @@ final class WorkFooting {
     /** How much narrower a step is at its top than at its foot, in cells. */
     private static final double STEP_LEAN = 0.015;
     private static final Color GOLD_STEP = new Color(0xd9b458);
-    /** Tier IV's gold step: how high it stands, and the middle of what shows of it. */
-    private static final double RING_TOP = 0.12;
+    /** The middle of what shows of Tier IV's gold step. */
     private static final double RING_MIDDLE = 0.4;
 
     private WorkFooting() {
+    }
+
+    /** One step of a footing: {@code wide} cells out at its foot, from {@code from} up to {@code to}. */
+    private record Step(double from, double wide, double to, Kind kind) {
+
+        private enum Kind {
+            PAVING,
+            LOW,
+            INLAY,
+            GOLD,
+            TOP
+        }
     }
 
     /** How thick a work's masses are at {@code tier}. */
@@ -57,29 +81,37 @@ final class WorkFooting {
         Color top = BeingPainter.mix(STONE, tower, TOP_TINT);
         Color low = BeingPainter.mix(STONE, tower, LOW_TINT);
         int laid = Math.clamp(tier, 0, WorkPose.TIERS - 1);
-        switch (laid) {
-            case 0 -> step(sketch, 0, 0.28, 0.012, BeingPainter.mix(low, Color.BLACK, PAVING_SHADE));
-            case 1 -> step(sketch, 0, 0.33, 0.075, top);
-            case 2 -> {
-                step(sketch, 0, 0.39, 0.07, low);
-                step(sketch, 0.07, 0.31, 0.145, top);
-            }
-            case 3 -> {
-                step(sketch, 0, 0.42, 0.06, low);
-                step(sketch, 0.06, 0.37, 0.12, BeingPainter.mix(inlay, Color.WHITE, STEP_LIGHT));
-                step(sketch, 0.12, 0.3, 0.18, top);
-            }
-            default -> {
-                step(sketch, 0, 0.49, 0.06, low);
-                step(sketch, 0.06, 0.435, RING_TOP, GOLD_STEP);
-                step(sketch, RING_TOP, 0.385, 0.18, top);
-            }
+        for (Step step : STEPS.get(laid)) {
+            Color color = switch (step.kind()) {
+                case PAVING -> BeingPainter.mix(low, Color.BLACK, PAVING_SHADE);
+                case LOW -> low;
+                case INLAY -> BeingPainter.mix(inlay, Color.WHITE, STEP_LIGHT);
+                case GOLD -> GOLD_STEP;
+                case TOP -> top;
+            };
+            WorkCut.post(sketch, 0, 0, step.from(), step.wide(), step.to(), step.wide() - STEP_LEAN, WorkCut.GREAT_SIDES,
+                    color);
         }
         return TOP[laid];
     }
 
-    private static void step(BeingSketch sketch, double from, double wide, double to, Color color) {
-        WorkCut.post(sketch, 0, 0, from, wide, to, wide - STEP_LEAN, WorkCut.GREAT_SIDES, color);
+    /** How far out the foot of {@code tier} reaches on the ground, to its corners, in cells. */
+    static double reach(int tier) {
+        return STEPS.get(Math.clamp(tier, 0, WorkPose.TIERS - 1)).getFirst().wide();
+    }
+
+    /** The corners of every step of {@code tier} at its foot and at its top, as the viewer sees them, in cells. */
+    static List<double[]> rims(int tier) {
+        List<double[]> corners = new ArrayList<>();
+        for (Step step : STEPS.get(Math.clamp(tier, 0, WorkPose.TIERS - 1))) {
+            for (int i = 0; i < WorkCut.GREAT_SIDES; i++) {
+                double a = 2 * Math.PI * (i + 0.5) / WorkCut.GREAT_SIDES;
+                double top = step.wide() - STEP_LEAN;
+                corners.add(new double[] {step.wide() * Math.cos(a), step.wide() * Math.sin(a) - TowerAnchors.LIFT * step.from()});
+                corners.add(new double[] {top * Math.cos(a), top * Math.sin(a) - TowerAnchors.LIFT * step.to()});
+            }
+        }
+        return corners;
     }
 
     /** How high Tier IV's gold step stands, in cells. */

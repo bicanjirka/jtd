@@ -6,7 +6,6 @@ import td.ui.being.BeingPart;
 import td.ui.being.BeingSketch;
 import td.ui.being.BeingStamps;
 import td.ui.being.Placement;
-import td.ui.paint.ColorAlpha;
 import td.ui.paint.RoleColors;
 import td.ui.paint.SceneLight;
 import td.ui.render.EffectLook;
@@ -16,10 +15,8 @@ import td.ui.render.TowerLife;
 import td.ui.render.TowerPose;
 import td.ui.render.TowerSpriteDraw;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.geom.Ellipse2D;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -75,25 +72,12 @@ final class WorkLifeArt {
     private static final double GLINT_REACH = 0.16;
     private static final double GLINT_STRENGTH = 0.9;
     private static final float FLASH_CELLS = 0.1f;
-    /** A tower a Beacon lights wears a warm rim on its lamp, this far out and this strong; brighter as it answers. */
-    private static final Color LIT_RIM = new Color(0xffd890);
-    private static final double LIT_RIM_REACH = 0.17;
-    private static final double LIT_RIM_STRENGTH = 0.8;
-    private static final double ANSWER_REACH = 0.32;
     /** The gold glint over a light's apprentice: how far it stands over the top, its size, how it twinkles. */
     private static final Color TAUGHT = WorkFooting.GOLD;
     private static final double TAUGHT_ABOVE = 0.3;
     private static final double TAUGHT_REACH = 0.15;
     private static final double TAUGHT_LOW = 0.7;
     private static final double TAUGHT_RATE = 2.6;
-    /** The faint ring of a sheltering light on the footing, a share of the footing's reach and as strong as this. */
-    private static final Color SANCTUARY = new Color(0xfff0c8);
-    private static final double SANCTUARY_SHARE = 1.12;
-    private static final float SANCTUARY_ALPHA = 0.55f;
-    private static final double SANCTUARY_HALO = 0.05;
-    private static final double SANCTUARY_LINE = 0.016;
-    /** The ring lies on the ground as the shadow does, seen from the south: as flat as the shadow is. */
-    static final double SANCTUARY_SQUASH = 0.55;
 
     private WorkLifeArt() {
     }
@@ -125,8 +109,9 @@ final class WorkLifeArt {
                     lampY(tower, lamp, head, cos, sin, scale), lamp.radius(), scale, strength);
         }
         TowerLife life = tower.life();
-        if (life.lit()) {
-            lit(g2, tower, work, lamps, head, scale);
+        if (life.lit() && life.answer() < 1f) {
+            FootingLightArt.flare(g2, tower.tier(), tower.centerX(), tower.centerY(), scale,
+                    Math.sin(Math.PI * life.answer()));
         }
         if (life.taught()) {
             double twinkle = TAUGHT_LOW + (1 - TAUGHT_LOW) * Math.abs(Math.sin(tower.lifeSeconds() * TAUGHT_RATE));
@@ -142,26 +127,6 @@ final class WorkLifeArt {
         return new Color(white.getRed(), white.getGreen(), white.getBlue(), colour.getAlpha());
     }
 
-    /** How far out the ring a sheltering light lays round a footing {@code footprint} cells wide reaches, in cells. */
-    static double sanctuaryReach(double footprint) {
-        return footprint * SANCTUARY_SHARE + SANCTUARY_HALO;
-    }
-
-    /**
-     * The ring a sheltering light lays on the ground round a footing {@code footprint} cells wide, in a picture at the
-     * footing's centre: a hairline over a faint halo.
-     */
-    static void sanctuary(Graphics2D g, double footprint, int scale) {
-        double r = footprint * SANCTUARY_SHARE * scale;
-        Ellipse2D.Double ring = new Ellipse2D.Double(-r, -r * SANCTUARY_SQUASH, 2 * r, 2 * r * SANCTUARY_SQUASH);
-        g.setStroke(new BasicStroke((float) (SANCTUARY_HALO * scale)));
-        g.setColor(ColorAlpha.withAlpha(SANCTUARY, Math.round(255 * SANCTUARY_ALPHA * 0.25f)));
-        g.draw(ring);
-        g.setStroke(new BasicStroke((float) Math.max(1.0, SANCTUARY_LINE * scale)));
-        g.setColor(ColorAlpha.withAlpha(SANCTUARY, Math.round(255 * SANCTUARY_ALPHA)));
-        g.draw(ring);
-    }
-
     private static float lampX(TowerSpriteDraw tower, Lamp lamp, Placement head, double cos, double sin, int scale) {
         return lamp.onHead() ? (float) (tower.centerX() + head.slideX() + (lamp.x() * cos - lamp.y() * sin) * scale)
                 : (float) (tower.centerX() + lamp.x() * scale);
@@ -172,34 +137,6 @@ final class WorkLifeArt {
                 ? (float) (tower.centerY() + head.slideY() + (lamp.x() * sin + lamp.y() * cos
                         - LIFT * lamp.z() * head.scaleY()) * scale)
                 : (float) (tower.centerY() + (lamp.y() - LIFT * lamp.z()) * scale);
-    }
-
-    /**
-     * The warm rim on the lamp of a tower a Beacon lights, at all times, on its first lamp (or its muzzle where that lamp
-     * only calls), or else its top; as the tower answers a pulse, the rim brightens and the lamp blinks once.
-     */
-    private static void lit(Graphics2D g2, TowerSpriteDraw tower, Work work, List<Lamp> lamps, Placement head,
-                            int scale) {
-        float x;
-        float y;
-        double heading = tower.headingRadians();
-        if (lamps.isEmpty()) {
-            x = tower.centerX();
-            y = (float) (tower.centerY() - LIFT * work.anchors().top() * scale);
-        } else {
-            WorkAnchors anchors = work.anchors();
-            Lamp lamp = lamps.getFirst().flame() == Lamp.Flame.CALL
-                    ? Lamp.glow(anchors.muzzle(), 0, anchors.muzzleHeight(), LIT_RIM_REACH, LIT_RIM).carried()
-                    : lamps.getFirst();
-            x = lampX(tower, lamp, head, Math.cos(heading), Math.sin(heading), scale);
-            y = lampY(tower, lamp, head, Math.cos(heading), Math.sin(heading), scale);
-        }
-        float answer = tower.life().answer();
-        double blink = answer < 1f ? Math.sin(Math.PI * answer) : 0;
-        LampArt.rim(g2, LIT_RIM, x, y, LIT_RIM_REACH, scale, LIT_RIM_STRENGTH + (1 - LIT_RIM_STRENGTH) * blink);
-        if (blink > 0) {
-            LampArt.glow(g2, LIT_RIM, x, y, ANSWER_REACH, scale, blink);
-        }
     }
 
     /** The moments round the work: dust as it lands, the Tier IV ring, a node's glint and a shot's flash. */

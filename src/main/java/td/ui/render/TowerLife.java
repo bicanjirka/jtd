@@ -33,6 +33,14 @@ public record TowerLife(float wake, float drained, boolean blinded, boolean lit,
         return AWAKE;
     }
 
+    /** How a light that stands on it shows round its footing. */
+    public FootingLight footingLight() {
+        if (!this.lit) {
+            return FootingLight.DARK;
+        }
+        return this.sanctuary ? FootingLight.CLOSED : FootingLight.EDGED;
+    }
+
     public TowerLife withWake(float woken) {
         return woken == this.wake ? this : new TowerLife(woken, this.drained, this.blinded, this.lit, this.answer,
                 this.glint, this.glintPart, this.change, this.changedFrom, this.nextTierNear, this.wind, this.taught,

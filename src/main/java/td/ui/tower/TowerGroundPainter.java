@@ -60,14 +60,14 @@ public final class TowerGroundPainter {
 
     /** What a settled tower's shadow holds, in board pixels. */
     public static Rectangle2D settledShadowBounds(TowerShadowDraw shadow, int scale) {
-        Rectangle2D box = WorkSprites.shadowBounds(shadow.tier(), shadow.sanctuary(), scale);
+        Rectangle2D box = WorkSprites.shadowBounds(shadow.tier(), shadow.light(), scale);
         box.setRect(box.getX() + shadow.centerX(), box.getY() + shadow.centerY(), box.getWidth(), box.getHeight());
         return box;
     }
 
     /** A settled tower's shadow, laid once into the ground's kept picture. */
     public static void paintSettledShadow(Graphics2D g2, TowerShadowDraw shadow, int scale, SceneLight light) {
-        WorkSprites.paintShadow(g2, shadow.centerX(), shadow.centerY(), shadow.tier(), 1f, shadow.sanctuary(), scale, light);
+        WorkSprites.paintShadow(g2, shadow.centerX(), shadow.centerY(), shadow.tier(), 1f, shadow.light(), scale, light);
     }
 
     /** What a selected tower cannot reach close to itself: the ground there darker, edged in its colour. */
