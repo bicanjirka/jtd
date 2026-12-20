@@ -15,12 +15,12 @@ final class MortarShells {
 
     /** The radius, in cells, of a shell standing in the crate. */
     static final double WIDE = 0.055;
-    /** A standing shell, as shares of its radius: its casing's height, its nose's, and the nose's blunt end. */
-    static final double CASING = 1.8;
+    /** A standing shell, as shares of its radius: how high its nose is, how high all of it, and the nose's blunt end. */
     static final double NOSE = 1.45;
+    static final double WHOLE = NOSE + 1.8;
     private static final double NOSE_END = 0.36;
-    /** A Heavy's gold band, as shares of its radius: how far under the nose it starts and ends, and how far it stands out. */
-    private static final double BAND_FROM = 1.15;
+    /** A Heavy's gold band, as shares of its radius: how far under the nose it ends, how high it is, and how far it stands out. */
+    private static final double BAND_HIGH = 0.7;
     private static final double BAND_TO = 0.45;
     private static final double BAND_WIDE = 1.12;
 
@@ -59,22 +59,36 @@ final class MortarShells {
     }
 
     /**
-     * A shell of {@code kind} standing nose up on ({@code x, y, z}), {@code r} round, with {@code showing} of its casing
-     * above that point: 1 is the whole shell, 0 its nose alone.
+     * A shell of {@code kind} standing nose up on ({@code x, y, z}), {@code r} round, cut off there but for the topmost
+     * {@code showing} of it, in its radii: {@link #WHOLE} is all of it, {@link #NOSE} its nose alone.
      */
     static void standing(BeingSketch b, LoadedShell kind, double x, double y, double z, double r, double showing) {
         Color colour = kind == LoadedShell.HEAVY ? NORMAL : colourOf(kind);
-        double shoulder = z + CASING * r * showing;
-        double from = shoulder - BAND_FROM * r;
-        if (kind == LoadedShell.HEAVY && from > z) {
-            double to = shoulder - BAND_TO * r;
-            WorkCut.post(b, x, y, z, r, from, r, WorkCut.SMALL_SIDES, colour);
-            WorkCut.post(b, x, y, from, r * BAND_WIDE, to, r * BAND_WIDE, WorkCut.SMALL_SIDES, HEAVY);
-            WorkCut.post(b, x, y, to, r, shoulder, r, WorkCut.SMALL_SIDES, colour);
-        } else if (showing > 0) {
-            WorkCut.post(b, x, y, z, r, shoulder, r, WorkCut.SMALL_SIDES, colour);
+        double shoulder = z + (showing - NOSE) * r;
+        double bandTop = shoulder - BAND_TO * r;
+        double bare = z;
+        if (kind == LoadedShell.HEAVY && bandTop > z) {
+            double bandFoot = Math.max(z, bandTop - BAND_HIGH * r);
+            if (bandFoot > z) {
+                WorkCut.post(b, x, y, z, r, bandFoot, r, WorkCut.SMALL_SIDES, colour);
+            }
+            WorkCut.post(b, x, y, bandFoot, r * BAND_WIDE, bandTop, r * BAND_WIDE, WorkCut.SMALL_SIDES, HEAVY);
+            bare = bandTop;
         }
-        WorkCut.post(b, x, y, shoulder, r, shoulder + NOSE * r, r * NOSE_END, WorkCut.SMALL_SIDES, colour);
+        if (shoulder > bare) {
+            WorkCut.post(b, x, y, bare, r, shoulder, r, WorkCut.SMALL_SIDES, colour);
+        }
+        double cut = Math.max(0, 1 - showing / NOSE);
+        WorkCut.post(b, x, y, Math.max(z, shoulder), r * (1 - (1 - NOSE_END) * cut), z + showing * r, r * NOSE_END,
+                WorkCut.SMALL_SIDES, colour);
+    }
+
+    /** How much of a shell of {@code kind} still shows, in its radii, once it is in the bore: its cut nose, or nothing for one whose {@link #top} is flat. */
+    static double leftShowing(LoadedShell kind) {
+        return switch (kind) {
+            case NORMAL, NUKE, NAPALM, TAR -> NOSE;
+            case HEAVY, CRYO, FLARE -> 0;
+        };
     }
 
     /** How much wider than a Normal shell one of {@code kind} shows in the bore. */

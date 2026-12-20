@@ -15,6 +15,9 @@ record MortarStrider(double z, double k, double grown, double hip, double wide, 
     /** A full squat spreads the feet this much further out, in cells. */
     private static final double SPREAD = 0.04;
 
+    /** How wide the barrel of a Mortar without a tier is, in cells. */
+    static final double PLAIN_BARREL = 0.15;
+
     static MortarStrider of(int tier, boolean longBarrel) {
         int tall = Math.min(tier, WorkPose.TIERS - 2);
         double z = WorkFooting.top(tier);
@@ -22,7 +25,7 @@ record MortarStrider(double z, double k, double grown, double hip, double wide, 
         double grown = 1 + 0.06 * tall;
         double hip = z + 0.22 * grown;
         double rise = (0.4 + (longBarrel ? 0.12 : 0)) * grown;
-        return new MortarStrider(z, k, grown, hip, 0.15 * grown * k, 0.1 * grown, rise, hip + 0.05);
+        return new MortarStrider(z, k, grown, hip, PLAIN_BARREL * grown * k, 0.1 * grown, rise, hip + 0.05);
     }
 
     /** The top of the pump of a Mortar of {@code tier}, cocked: where its steam is let off. */

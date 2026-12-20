@@ -58,8 +58,8 @@ final class TowerMomentArt {
     /** A carried shell rises out of its store over this share of its way, and sinks into the barrel over the last. */
     private static final double SHELL_RISES = 0.18;
     private static final double SHELL_SINKS = 0.22;
-    /** How many steps its casing is kept in between hidden and whole, how many its size, and how far its picture reaches. */
-    private static final int CASING_STEPS = 4;
+    /** How many steps of what shows of it are kept to its radius, how many of its size, and how far its picture reaches. */
+    private static final double SHOWING_STEPS = 6;
     private static final double SIZE_STEPS_PER_CELL = 100;
     private static final double SHELL_REACH = 3.2;
     /** A carried shell rises this far (cells) above the higher of its two ends. */
@@ -67,6 +67,8 @@ final class TowerMomentArt {
     /** The loader's shoulder on the Strider's near flank, in cells round its ground centre over the footing. */
     private static final BeingPoint LOADER_SHOULDER = new BeingPoint(0.06, 0.2, 0.06);
     private static final double LOADER_ARM_CELLS = 0.045;
+    /** How far up what shows of a shell the arm holds it. */
+    private static final double ARM_GRIPS = 0.3;
     private static final Color LOADER_ARM = new Color(0x4a5060);
 
     private static final Beat FIRE_LEAPS = new Beat(-0.12, 0.12);
@@ -125,8 +127,8 @@ final class TowerMomentArt {
 
     /**
      * A shell that rises out of the crate, or out of Quick Load's case, and is swung in the loader's arm on a smooth arc
-     * to the turned mouth, where it sinks in until only the nose shows that the barrel then holds; it grows on the way to
-     * the size of the barrel it goes into. A volley's shells go in back to front, so the one fired first goes in last,
+     * to the turned mouth, where it sinks in as far as the barrel then holds it; it grows on the way to the size of the
+     * barrel it goes into. The arm reaches out for it and draws back as it sinks. A volley's shells go in back to front, so the one fired first goes in last,
      * each in the later half of its turn, once the volley before it is out.
      */
     static void shellCarry(Graphics2D g2, ShellCarryDraw carry, int scale, SceneLight light) {
@@ -145,8 +147,13 @@ final class TowerMomentArt {
         int tier = carry.tier();
         double way = (reload - from) / length;
         double s = Easing.inOut(Math.clamp((way - SHELL_RISES) / (1 - SHELL_RISES - SHELL_SINKS), 0.0, 1.0));
-        double showing = Math.min(1, Math.min(way / SHELL_RISES, (1 - way) / SHELL_SINKS));
-        BeingPoint a = MortarBody.storeAt(tier, pose.has(TowerCue.QUICK_LOAD));
+        double risen = Math.min(1, way / SHELL_RISES);
+        double above = Math.min(1, (1 - way) / SHELL_SINKS);
+        MortarBody.Store store = MortarBody.storeOf(tier, pose, kind);
+        BeingPoint a = store.at();
+        double hidden = risen < 1 ? store.standing() ? 0 : (1 - risen) * MortarShells.WHOLE
+                : (1 - above) * (MortarShells.WHOLE - MortarShells.leftShowing(kind));
+        double showing = MortarShells.WHOLE - hidden;
         List<MortarBattery.Barrel> barrels = battery.barrels(MortarStrider.of(tier, pose.has(TowerCue.LONG_BARREL)));
         MortarBattery.Barrel barrel = barrels.get(Math.min(slot, barrels.size() - 1));
         BeingPoint mouth = barrel.mouth();
@@ -173,22 +180,28 @@ final class TowerMomentArt {
         Stroke stroke = g2.getStroke();
         g2.setStroke(new BasicStroke((float) (LOADER_ARM_CELLS * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(LOADER_ARM);
-        g2.draw(new Line2D.Double(cx + LOADER_SHOULDER.x() * scale,
-                cy + (LOADER_SHOULDER.y() - TowerAnchors.LIFT * (floor + LOADER_SHOULDER.z())) * scale, shellX,
-                shellY - TowerAnchors.LIFT * MortarShells.CASING / 2 * showing * radius));
+        double reach = Math.min(risen, above);
+        double shoulderX = cx + LOADER_SHOULDER.x() * scale;
+        double shoulderY = cy + (LOADER_SHOULDER.y() - TowerAnchors.LIFT * (floor + LOADER_SHOULDER.z())) * scale;
+        double gripY = shellY - TowerAnchors.LIFT * ARM_GRIPS * showing * radius;
+        g2.draw(new Line2D.Double(shoulderX, shoulderY, shoulderX + (shellX - shoulderX) * reach,
+                shoulderY + (gripY - shoulderY) * reach));
         g2.setStroke(stroke);
-        ShellLook look = new ShellLook(new CarriedShell(kind, (int) Math.round(round * SIZE_STEPS_PER_CELL),
-                (int) Math.round(showing * CASING_STEPS)), scale, light);
-        Stamps.paint(g2, look, shellX, shellY, SHELL_REACH * radius + 1, look::paint);
+        int showingSteps = (int) Math.round(showing * SHOWING_STEPS);
+        if (showingSteps > 0) {
+            ShellLook look = new ShellLook(new CarriedShell(kind, (int) Math.round(round * SIZE_STEPS_PER_CELL),
+                    showingSteps), scale, light);
+            Stamps.paint(g2, look, shellX, shellY, SHELL_REACH * radius + 1, look::paint);
+        }
     }
 
-    /** A carried shell, its size and how much of its casing shows each in steps. */
-    private record CarriedShell(LoadedShell kind, int size, int casing) {
+    /** A carried shell, its size and how much of it shows each in steps. */
+    private record CarriedShell(LoadedShell kind, int size, int showing) {
 
         Being being() {
             BeingSketch shell = new BeingSketch();
             MortarShells.standing(shell, this.kind, 0, 0, 0, this.size / SIZE_STEPS_PER_CELL,
-                    this.casing / (double) CASING_STEPS);
+                    this.showing / SHOWING_STEPS);
             return WorkFooting.finished(shell);
         }
     }
@@ -202,8 +215,8 @@ final class TowerMomentArt {
     }
 
     /**
-     * A mortar's spit, all of it at its mouth so the shell leaves it alone: a crown of fire that leaps and drops
-     * back, and a few wisps of smoke that roll out round the mouth and thin to nothing.
+     * A mortar's spit, all of it at its mouth so the shell leaves it alone, drawn for a plain barrel and as much larger
+     * or smaller as its own: a crown of fire that leaps and drops back, and a few wisps of smoke that roll out round the mouth and thin to nothing.
      */
     static void muzzleBlast(Graphics2D g2, MuzzleBlastDraw blast, int scale) {
         double f = blast.progress();
@@ -211,7 +224,7 @@ final class TowerMomentArt {
             return;
         }
         int kind = Math.floorMod(Float.hashCode(blast.x()) + Float.hashCode(blast.y()) * 3, 11);
-        BlastPen.round(g2, blast.x(), blast.y(), scale, pen -> {
+        BlastPen.round(g2, blast.x(), blast.y(), scale * blast.wide() / MortarStrider.PLAIN_BARREL, pen -> {
             collar(pen, f, blast.wind(), kind, 0.018, 1, EffectLook.MUZZLE_SMOKE_DARK);
             collar(pen, f, blast.wind(), kind, -0.01, 0.62, EffectLook.MUZZLE_SMOKE);
             double fire = FIRE_LEAPS.thrown(f) * FIRE_DROPS.left(f);

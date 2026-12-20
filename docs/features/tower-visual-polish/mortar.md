@@ -56,11 +56,11 @@ A verdict of keep with nothing shown means it stays without a visual. Adds and r
 | The bore's glow, a tier waiting | Beats twice every few seconds | acts | keep | cues |
 | Pump | A rod in three steps | | redraw with Tier III's part | body |
 | Pump dial | A needle that turns red when loaded | none | **remove**: two pixels wide in play | cues |
-| Steam as a reload ends | One flat puff | explains | keep | cues |
+| Steam as a reload ends | One flat puff | explains | shipped with the shells in flight | |
 | Steam while it waits | A puff every 1.5 s with no target | none | **remove** | cues |
 | Rack | A shell per kind it can load, the Normal and the Heavy always | apart | redraw larger; **remove** the Normal and the Heavy | cues |
 | Shell carried to the bore | An arm lifts it from the rack or the hopper | explains | redraw: it needs a place to come from | cues |
-| Shot | Muzzle fire, dust at the feet, squat and recoil | explains | keep; judged again beside the new muzzles | shots |
+| Shot | Fire and smoke at the muzzle, dust at the feet, squat and recoil | explains | shipped with the shells in flight; its size follows the barrel | shots |
 | Magazine at the foot | Every shell ready, front first; hidden while all are Normal | acts | keep | |
 | Blasts, shells in flight, trails | | explains | shipped | |
 | Burning, tar and frost ground | | explains | shipped | |
@@ -82,22 +82,26 @@ A verdict of keep with nothing shown means it stays without a visual. Adds and r
 
 Every row marked body, and these marked cues, which the new body could not stand without: the crate at its feet with the
 bought kinds only, Quick Load's case with their colours on top, the bore's glow, the dial and the waiting steam gone, the
-carried shell. The lamp that calls for a waiting tier moved from the bore to the hip, where it cannot tint a shell.
+carried shell. The lamp that calls for a waiting tier moved from the bore to the hip, where it cannot tint the shell in the bore; its light does fall on the crate.
 
 Each shell of a volley now leaves its own barrel, which empties as it goes: the shells' start, fire and smoke moved, their
 drawing did not.
 
 ## Done with the cues
 
-The carried shell is the cut shell that stands in the crate. It rises out of the crate or the case, grows on its way to
-the size of its barrel, and sinks in until only the nose shows that the bore then holds. A Heavy wears its gold band on
-the way. Every state was looked at alone and with all a tree allows at once; none hides another.
+The carried shell is the cut shell that stands in the crate: a bought kind lifts off its own place there, any other rises
+out of the crate, and all of them out of Quick Load's case. It grows on its way to the size of its barrel and sinks in:
+down to the nose the bore then shows, or wholly for a Heavy, a Cryo and a Flare, whose tops there are flat. A Heavy wears
+its gold band on the way. Every state was looked at alone and with all a tree allows at once.
+
+## Done with the shots
+
+The fire and smoke at the muzzle shipped with the shells and keep their drawing; their size follows the barrel they leave.
 
 ## Left for later parts
 
 - **Gauge:** a Flare and a Heavy are two close yellows there. It was not in this part, since its row says keep.
 - **Beacon:** its rim lies over the bore of the barrel that fires, and pales a Nuke loaded in a Barrage.
-- **Shots:** the fire at the mouth was drawn for one wide barrel and is large on a slim one. Its smoke is the old set.
 - **Wrap-up:** the panels' mark (`TowerMarks`) against the new body.
 
 ## Lore

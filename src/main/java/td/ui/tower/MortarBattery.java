@@ -32,6 +32,14 @@ enum MortarBattery {
         BeingPoint at(double share) {
             return WorkCut.between(this.breech, this.mouth, share);
         }
+
+        /** Its mouth once the battery points {@code heading}: in cells round the tower's centre, and up. */
+        BeingPoint mouthAt(double heading) {
+            double cos = Math.cos(heading);
+            double sin = Math.sin(heading);
+            return new BeingPoint(this.mouth.x() * cos - this.mouth.y() * sin, this.mouth.x() * sin + this.mouth.y() * cos,
+                    this.mouth.z());
+        }
     }
 
     static MortarBattery of(TowerPose pose) {

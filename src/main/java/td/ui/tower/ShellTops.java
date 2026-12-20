@@ -13,8 +13,7 @@ import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 
 /**
- * A shell seen from above, the drawing the magazine's pane and a shell carried into a Mortar's bore share: each kind its
- * own top, and a Normal's band in the payload it carries. It is drawn in cells, a pen that puts {@code pixels} device
+ * A shell seen from above, the drawing the magazine's pane shows: each kind its own top, and a Normal's band in the payload it carries. It is drawn in cells, a pen that puts {@code pixels} device
  * pixels to a cell; a shell's body stands a little up, its side swept, its top lit along its top-left edge.
  */
 final class ShellTops {
@@ -41,15 +40,15 @@ final class ShellTops {
             }
             case HEAVY -> {
                 body(g, circ(0, 0, r * 1.25), tones(0x7b8496), pixels);
-                flat(g, box(0, 0, r * 2.3, r * 0.5), top, new Color(0xf2d28a));
+                flat(g, box(0, 0, r * 2.3, r * 0.5), top, MortarShells.colourOf(kind));
             }
             case NUKE -> {
-                glow(g, r * 3.2, alpha(new Color(0xc8f04a), 0.7));
+                glow(g, r * 3.2, alpha(MortarShells.colourOf(kind), 0.7));
                 body(g, circ(0, 0, r * 1.5), tones(0xe8e8dc), pixels);
                 flat(g, ngon(3, r * 0.9, -90), top, new Color(0x2a2a20));
             }
             case NAPALM -> {
-                body(g, circ(0, 0, r), tones(0xff7a2a), pixels);
+                body(g, circ(0, 0, r), Tones.of(MortarShells.colourOf(kind)), pixels);
                 flat(g, circ(-r * 0.2, -r * 0.2, r * 0.4), top, new Color(0xffd34d));
             }
             case TAR -> {
@@ -57,11 +56,11 @@ final class ShellTops {
                 flat(g, circ(-r * 0.3, -r * 0.35, r * 0.28), top, new Color(0xf0eaff));
             }
             case CRYO -> {
-                body(g, circ(0, 0, r), tones(0xaae6ff), pixels);
+                body(g, circ(0, 0, r), Tones.of(MortarShells.colourOf(kind)), pixels);
                 flat(g, star(r * 0.7, r * 0.2, 0), top, Color.WHITE);
             }
             case FLARE -> {
-                glow(g, r * 2.4, alpha(new Color(0xfff2a8), 0.8));
+                glow(g, r * 2.4, alpha(MortarShells.colourOf(kind), 0.8));
                 flat(g, star(r * 1.2, r * 0.32, 45), top, new Color(0xfffbe0));
             }
         }
@@ -71,12 +70,8 @@ final class ShellTops {
     static void paintBand(Graphics2D g, LoadedShell payload, double r) {
         Color fill = switch (payload) {
             case NORMAL -> new Color(0xc4cad6);
-            case HEAVY -> new Color(0xf2d28a);
-            case NUKE -> new Color(0xc8f04a);
-            case NAPALM -> new Color(0xff7a2a);
             case TAR -> new Color(0x8a76aa);
-            case CRYO -> new Color(0xaae6ff);
-            case FLARE -> new Color(0xfff2a8);
+            case HEAVY, NUKE, NAPALM, CRYO, FLARE -> MortarShells.colourOf(payload);
         };
         flat(g, box(0, r * 0.15, r * 1.8, r * 0.6), BAND_HEIGHT, fill);
     }

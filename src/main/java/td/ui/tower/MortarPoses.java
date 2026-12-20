@@ -2,7 +2,6 @@ package td.ui.tower;
 
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
-import td.ui.being.BeingPoint;
 import td.ui.paint.MomentLength;
 import td.ui.render.LoadedShell;
 import td.ui.render.TowerCue;
@@ -50,17 +49,11 @@ final class MortarPoses {
         return poseOf(tower, gameTime, 0.0);
     }
 
-    /**
-     * The mouth of {@code mortar}'s {@code barrel}, counted in the order they fire, pointing {@code heading}: in cells round
-     * its centre, and up.
-     */
-    static BeingPoint mouthOf(MortarTower mortar, int tier, int barrel, double heading) {
+    /** The barrel of {@code mortar} that fires at {@code turn}, the first at 0. */
+    static MortarBattery.Barrel firingOf(MortarTower mortar, int tier, int turn) {
         MortarBattery battery = mortar.loadingCount() == 1 ? MortarBattery.SINGLE
                 : mortar.laysAlongPath() ? MortarBattery.ROW : MortarBattery.BOUND;
-        BeingPoint mouth = battery.firing(MortarStrider.of(tier, mortar.reachesPastItsBase()), barrel).mouth();
-        double cos = Math.cos(heading);
-        double sin = Math.sin(heading);
-        return new BeingPoint(mouth.x() * cos - mouth.y() * sin, mouth.x() * sin + mouth.y() * cos, mouth.z());
+        return battery.firing(MortarStrider.of(tier, mortar.reachesPastItsBase()), turn);
     }
 
     /**

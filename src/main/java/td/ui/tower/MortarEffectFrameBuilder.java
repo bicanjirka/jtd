@@ -122,10 +122,11 @@ final class MortarEffectFrameBuilder {
         float wind = this.frame.windOver(tower);
         if (shot.isPresent()) {
             int since = shot.getAsInt();
-            BeingPoint mouth = MortarPoses.mouthOf(mortar, tier, mortar.firedFrom(),
-                    mortar.getTurretAim().radiansAt(this.interpolationAlpha));
+            MortarBattery.Barrel barrel = MortarPoses.firingOf(mortar, tier, mortar.firedFrom());
+            BeingPoint mouth = barrel.mouthAt(mortar.getTurretAim().radiansAt(this.interpolationAlpha));
             this.frame.add(new MuzzleBlastDraw((float) (tower.getX() + mouth.x() * this.scale),
                     (float) (tower.getY() + (mouth.y() - TowerAnchors.LIFT * mouth.z()) * this.scale), this.scale,
+                    (float) barrel.wide(),
                     this.frame.progressOf(since, MortarPoses.MUZZLE_SMOKE_TICKS), wind));
             if (since >= 1 && since <= FOOT_DUST_TICKS) {
                 this.frame.add(new FootDustDraw(tier, tower.getX(), tower.getY(), this.scale,
@@ -150,7 +151,7 @@ final class MortarEffectFrameBuilder {
         int tier = Math.clamp(tower.upgradeTree().highestOpenTier(tower, this.world), 0, WorkPose.TIERS - 1);
         List<BeingPoint> mouths = new ArrayList<>(mortar.loadingCount());
         for (int i = 0; i < mortar.loadingCount(); i++) {
-            BeingPoint mouth = MortarPoses.mouthOf(mortar, tier, i, 0);
+            BeingPoint mouth = MortarPoses.firingOf(mortar, tier, i).mouthAt(0);
             mouths.add(new BeingPoint(mouth.x() * this.scale, mouth.y() * this.scale,
                     TowerAnchors.LIFT * mouth.z() * this.scale));
         }
@@ -168,7 +169,7 @@ final class MortarEffectFrameBuilder {
                 && mortar.ticksSinceFired(this.gameTime, (int) Math.ceil(lifted)).isPresent();
     }
 
-    /** The shell being carried from the rack into the muzzle while it reloads, once its volley is out. */
+    /** The shell being carried from its crate or case into the barrel while it reloads, once its volley is out. */
     private void shellCarry(Tower tower, MortarTower mortar) {
         float coolDown = mortar.getCoolDownFraction();
         if (coolDown <= 0f || !mortar.stillInTheBarrels().isEmpty() || this.volleyOutran(mortar, 1f - coolDown)) {

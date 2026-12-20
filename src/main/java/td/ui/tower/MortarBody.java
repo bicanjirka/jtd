@@ -8,6 +8,7 @@ import td.ui.paint.TowerLooks;
 import td.ui.render.LoadedShell;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerLook;
+import td.ui.render.TowerPose;
 
 import java.awt.Color;
 import java.util.List;
@@ -37,8 +38,9 @@ final class MortarBody {
     private static final double CRATE_HIGH = 0.07;
     private static final double CRATE_DEEP = 0.075;
     private static final double CRATE_WALL = 0.02;
-    /** How far apart the shells in the crate stand. */
+    /** How far apart the shells in the crate stand, and how far under its lip. */
     private static final double SHELL_APART = 0.11;
+    private static final double SHELL_SUNK = 0.015;
 
     private static final double CASE_X = -0.31;
     private static final double CASE_Y = 0.12;
@@ -107,8 +109,8 @@ final class MortarBody {
         WorkCut.box(b, CRATE_X, CRATE_Y, s.z(), top, half, CRATE_DEEP, WorkMaterials.WOOD);
         inside(b, CRATE_X, CRATE_Y, top, half - CRATE_WALL, CRATE_DEEP - CRATE_WALL, CRATE_INSIDE);
         for (int i = 0; i < kinds.size(); i++) {
-            double x = CRATE_X + SHELL_APART * (i - (kinds.size() - 1) / 2.0);
-            MortarShells.standing(b, kinds.get(i), x, CRATE_Y, top - 0.015, MortarShells.WIDE, 1);
+            BeingPoint foot = inCrate(i, kinds.size(), s);
+            MortarShells.standing(b, kinds.get(i), foot.x(), foot.y(), foot.z(), MortarShells.WIDE, MortarShells.WHOLE);
         }
     }
 
@@ -175,10 +177,27 @@ final class MortarBody {
         return new BeingPoint(out * Math.cos(bearing(i)), out * Math.sin(bearing(i)), s.z());
     }
 
-    /** Where a shell is taken from to be loaded, in cells: the mouth of the crate, or of the case of one that loads quickly. */
-    static BeingPoint storeAt(int tier, boolean quickLoads) {
+    /**
+     * Where a shell is taken from to be loaded, in cells round the tower's ground centre, and whether it stands there in
+     * full already rather than rising out of an opening.
+     */
+    record Store(BeingPoint at, boolean standing) {
+    }
+
+    /** Where a Mortar of {@code tier} in {@code pose} takes a shell of {@code kind} from. */
+    static Store storeOf(int tier, TowerPose pose, LoadedShell kind) {
         MortarStrider s = MortarStrider.of(tier, false);
-        return quickLoads ? new BeingPoint(CASE_X * s.k(), CASE_Y, s.hip() + CASE_TOP)
-                : new BeingPoint(CRATE_X, CRATE_Y, s.z() + CRATE_HIGH);
+        if (pose.has(TowerCue.QUICK_LOAD)) {
+            return new Store(new BeingPoint(CASE_X * s.k(), CASE_Y, s.hip() + CASE_TOP), false);
+        }
+        List<LoadedShell> kinds = bought(pose.stock());
+        int place = kinds.indexOf(kind);
+        return place < 0 ? new Store(new BeingPoint(CRATE_X, CRATE_Y, s.z() + CRATE_HIGH), false)
+                : new Store(inCrate(place, kinds.size(), s), true);
+    }
+
+    /** The foot of the shell at {@code place} of the {@code places} in the crate. */
+    private static BeingPoint inCrate(int place, int places, MortarStrider s) {
+        return new BeingPoint(CRATE_X + SHELL_APART * (place - (places - 1) / 2.0), CRATE_Y, s.z() + CRATE_HIGH - SHELL_SUNK);
     }
 }
