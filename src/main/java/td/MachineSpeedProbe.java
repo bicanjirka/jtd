@@ -103,7 +103,13 @@ public final class MachineSpeedProbe {
             x ^= x << 17;
             table[(int) (x & (TABLE_SIZE - 1))] += x;
         }
-        return Arrays.stream(table).reduce(x, Long::sum);
+        // Summed by hand: a stream inlined here rests on which stream classes are loaded, the game loads more of them
+        // later, and the compiled loop was thrown away, so a reading after a run timed the interpreter.
+        long sum = x;
+        for (long value : table) {
+            sum += value;
+        }
+        return sum;
     }
 
     private static Optional<Long> best() {
