@@ -56,7 +56,8 @@ column names:
 
 Every row marked body, and these marked cues, which the new body could not stand without: the crate at its feet with the
 bought kinds only, Quick Load's case with their colours on top, the bore's glow, the dial and the waiting steam gone, the
-carried shell. The lamp that calls for a waiting tier moved from the bore to the hip, where it cannot tint the shell in the bore; its light does fall on the crate.
+carried shell. The lamp that calls for a waiting tier moved from the bore to the hip, where it cannot tint the shell
+in the bore, and on the side away from the crate, so it tints no shell there either.
 
 Each shell of a volley now leaves its own barrel, which empties as it goes: the shells' start, fire and smoke moved, their
 drawing did not.

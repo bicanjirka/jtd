@@ -404,13 +404,11 @@ Seen while its looks were redrawn (`docs/features/tower-visual-polish/mortar.md`
 on:
 
 - a Nuke on its way from the crate to the barrel looks like a lollipop, a ball on the arm's thin rod;
-- the lamp at the hip that says a tier waits tints the shells in the crate beneath it;
 - a Beacon's rim lies over the barrel that fires, and pales a Nuke loaded in a Barrage.
 
-- **Where:** `td.ui.tower.TowerMomentArt` (the carried shell), `td.ui.tower.MortarBody` (the lamp's and the crate's
-  places), the rim of a lit tower.
-- **Approach:** the owner says which are worth it. A shorter rod or a hand under the shell; the lamp a little higher; the
-  rim with the Beacon's own polish, since every tower wears it.
+- **Where:** `td.ui.tower.TowerMomentArt` (the carried shell), the rim of a lit tower.
+- **Approach:** the rim with the Beacon's own polish, since every tower wears it. The Nuke only if the owner asks: a
+  shorter rod or a hand under the shell.
 
 ### The Mortar's, Scorcher's and zones' numbers are unbalanced placeholders
 

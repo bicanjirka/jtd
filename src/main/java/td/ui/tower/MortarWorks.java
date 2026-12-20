@@ -37,8 +37,9 @@ final class MortarWorks implements WorkDesign {
     private static final Color STEEL_BEHIND = new Color(0x667085);
     private static final Color STEEL_EDGE = new Color(0x525b6e);
     private static final Color CALL = WorkFooting.GOLD;
-    /** The lamp on its hip that calls for a tier: how far out to the front it lies, and how far it reaches, in cells. */
-    private static final double CALL_OUT = 0.2;
+    /** The lamp on its hip that calls for a tier: how far it lies to the side the crate leaves free and to the front, and how far it reaches, in cells. */
+    private static final double CALL_ASIDE = 0.17;
+    private static final double CALL_OUT = 0.12;
     private static final double CALL_REACH = 0.2;
     /** A loaded Nuke's glow in the bore: its colour carries how strong it burns, as its alpha. */
     private static final Color NUKE_GLOW = new Color(0xc8, 0xf0, 0x4a, 210);
@@ -84,7 +85,8 @@ final class MortarWorks implements WorkDesign {
         MortarStrider s = striderOf(pose);
         Work work = Work.of(MortarBody.standing(pose, s), anchors(s), WorkFooting.footprint(pose.tier()))
                 .withHead(head(pose, s), FACINGS)
-                .withLamps(List.of(Lamp.call(0, CALL_OUT * s.grown() * s.k(), s.hip(), CALL_REACH * s.k(), CALL)));
+                .withLamps(List.of(Lamp.call(CALL_ASIDE * s.grown() * s.k(), CALL_OUT * s.grown() * s.k(), s.hip(),
+                        CALL_REACH * s.k(), CALL)));
         return pose.has(TowerCue.QUICK_LOAD) ? work.withFront(MortarBody.shellCase(pose, s)) : work;
     }
 
