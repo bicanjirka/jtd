@@ -45,7 +45,7 @@ final class MortarWorks implements WorkDesign {
     private static final double NUKE_REACH = 0.24;
 
     /** A shell's top as a share of its barrel's width, and how far it stands out of the bore, in cells. */
-    private static final double SHELL_TOP = 0.58;
+    static final double SHELL_TOP = 0.58;
     private static final double SHELL_OUT = 0.016;
     /** What a barrel wears, as shares of its width: its hoop, its lip, the bore in it, the plate its teeth stand on, their reach. */
     private static final double HOOP = 1.16;

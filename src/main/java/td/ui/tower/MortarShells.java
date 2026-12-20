@@ -7,11 +7,22 @@ import td.ui.render.LoadedShell;
 
 import java.awt.Color;
 
-/** A Mortar's shells before they fly: the colour each kind is known by, and the top that shows in the barrel it is in. */
+/**
+ * A Mortar's shells before they fly: the colour each kind is known by, the shell as it stands in the crate and is carried,
+ * and the top that shows in the barrel it is in.
+ */
 final class MortarShells {
 
-    /** The radius, in cells, of a shell carried to the barrel. */
-    static final double WIDE = 0.05;
+    /** The radius, in cells, of a shell standing in the crate. */
+    static final double WIDE = 0.055;
+    /** A standing shell, as shares of its radius: its casing's height, its nose's, and the nose's blunt end. */
+    static final double CASING = 1.8;
+    static final double NOSE = 1.45;
+    private static final double NOSE_END = 0.36;
+    /** A Heavy's gold band, as shares of its radius: how far under the nose it starts and ends, and how far it stands out. */
+    private static final double BAND_FROM = 1.15;
+    private static final double BAND_TO = 0.45;
+    private static final double BAND_WIDE = 1.12;
 
     private static final Color NORMAL = new Color(0x8a90a0);
     private static final Color HEAVY = new Color(0xf2d28a);
@@ -48,6 +59,34 @@ final class MortarShells {
     }
 
     /**
+     * A shell of {@code kind} standing nose up on ({@code x, y, z}), {@code r} round, with {@code showing} of its casing
+     * above that point: 1 is the whole shell, 0 its nose alone.
+     */
+    static void standing(BeingSketch b, LoadedShell kind, double x, double y, double z, double r, double showing) {
+        Color colour = kind == LoadedShell.HEAVY ? NORMAL : colourOf(kind);
+        double shoulder = z + CASING * r * showing;
+        double from = shoulder - BAND_FROM * r;
+        if (kind == LoadedShell.HEAVY && from > z) {
+            double to = shoulder - BAND_TO * r;
+            WorkCut.post(b, x, y, z, r, from, r, WorkCut.SMALL_SIDES, colour);
+            WorkCut.post(b, x, y, from, r * BAND_WIDE, to, r * BAND_WIDE, WorkCut.SMALL_SIDES, HEAVY);
+            WorkCut.post(b, x, y, to, r, shoulder, r, WorkCut.SMALL_SIDES, colour);
+        } else if (showing > 0) {
+            WorkCut.post(b, x, y, z, r, shoulder, r, WorkCut.SMALL_SIDES, colour);
+        }
+        WorkCut.post(b, x, y, shoulder, r, shoulder + NOSE * r, r * NOSE_END, WorkCut.SMALL_SIDES, colour);
+    }
+
+    /** How much wider than a Normal shell one of {@code kind} shows in the bore. */
+    static double wideOf(LoadedShell kind) {
+        return switch (kind) {
+            case HEAVY -> HEAVY_TOP;
+            case NUKE -> NUKE_WIDE;
+            case NORMAL, NAPALM, TAR, CRYO, FLARE -> 1;
+        };
+    }
+
+    /**
      * The top of a shell of {@code kind} in the bore, {@code r} round at {@code at}, in that kind's own drawing: a
      * Heavy's gold band, a Cryo's white star, a Flare's pale star in its glow, else a cut nose, a Nuke's the widest.
      */
@@ -58,7 +97,7 @@ final class MortarShells {
         double z = at.z();
         switch (kind) {
             case HEAVY -> {
-                double wide = r * HEAVY_TOP;
+                double wide = r * wideOf(kind);
                 WorkCut.post(m, x, y, z - 0.01, wide, z, wide, WorkCut.GREAT_SIDES, NORMAL);
                 m.mark(BeingPainter.mix(colour, Color.WHITE, 0.4), r * BAND, UP, x, y - wide * 0.9, z + 0.004, x,
                         y + wide * 0.9, z + 0.004);
@@ -72,8 +111,7 @@ final class MortarShells {
                 m.lamp(x, y, z, r * 0.6, colour);
                 star(m, at, r * FLARE_STAR, Math.PI / 4, BeingPainter.mix(colour, Color.WHITE, 0.6));
             }
-            case NUKE -> nose(m, at, r * NUKE_WIDE, colour);
-            case NORMAL, NAPALM, TAR -> nose(m, at, r, colour);
+            case NUKE, NORMAL, NAPALM, TAR -> nose(m, at, r * wideOf(kind), colour);
         }
     }
 

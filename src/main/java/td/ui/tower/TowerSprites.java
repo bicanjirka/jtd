@@ -108,14 +108,9 @@ public final class TowerSprites {
     }
 
     /**
-     * A shell of {@code kind} centred at {@code x, y}, a standard shell {@code radius} pixels round: the drawing its
-     * look's bore holds, scaled up.
+     * A shell of {@code kind} as the sheets show it, centred at {@code x, y}, a standard shell {@code radius} pixels
+     * round, banded in a payload it carries.
      */
-    static void paintShell(Graphics2D g2, LoadedShell kind, float x, float y, float radius) {
-        paintShell(g2, kind, Optional.empty(), x, y, radius);
-    }
-
-    /** A shell as {@link #paintShell(Graphics2D, LoadedShell, float, float, float)}, banded in a payload it carries. */
     public static void paintShell(Graphics2D g2, LoadedShell kind, Optional<LoadedShell> carried, float x, float y,
                            float radius) {
         float stepped = Math.max(1, Math.round(radius * SHELL_SIZE_STEPS)) / SHELL_SIZE_STEPS;

@@ -87,10 +87,16 @@ carried shell. The lamp that calls for a waiting tier moved from the bore to the
 Each shell of a volley now leaves its own barrel, which empties as it goes: the shells' start, fire and smoke moved, their
 drawing did not.
 
+## Done with the cues
+
+The carried shell is the cut shell that stands in the crate. It rises out of the crate or the case, grows on its way to
+the size of its barrel, and sinks in until only the nose shows that the bore then holds. A Heavy wears its gold band on
+the way. Every state was looked at alone and with all a tree allows at once; none hides another.
+
 ## Left for later parts
 
-- **Cues:** the carried shell is still the old round bead, and for a Nuke a white disc with a sign, beside cut noses in
-  the crate and the bore. Carpet Bombing hides part of the crate when it aims down the screen; the gauge still tells.
+- **Gauge:** a Flare and a Heavy are two close yellows there. It was not in this part, since its row says keep.
+- **Beacon:** its rim lies over the bore of the barrel that fires, and pales a Nuke loaded in a Barrage.
 - **Shots:** the fire at the mouth was drawn for one wide barrel and is large on a slim one. Its smoke is the old set.
 - **Wrap-up:** the panels' mark (`TowerMarks`) against the new body.
 

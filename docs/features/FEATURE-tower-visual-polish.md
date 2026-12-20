@@ -14,7 +14,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 
 | Tower | Inventory | Body | Cues | Shots | Grounds | Abilities | Wrap-up |
 |---|---|---|---|---|---|---|---|
-| Mortar | ✅ | ✅ | | | | | |
+| Mortar | ✅ | ✅ | ✅ | | | | |
 | Sniper | | | | | | | |
 | Burst, Stormcaller, Hexer | | | | | | | |
 | Scorcher | | | | | | | |

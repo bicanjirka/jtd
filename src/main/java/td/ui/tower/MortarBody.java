@@ -37,11 +37,8 @@ final class MortarBody {
     private static final double CRATE_HIGH = 0.07;
     private static final double CRATE_DEEP = 0.075;
     private static final double CRATE_WALL = 0.02;
-    /** How far apart the shells in the crate stand, and how wide one is. */
+    /** How far apart the shells in the crate stand. */
     private static final double SHELL_APART = 0.11;
-    private static final double SHELL_WIDE = 0.055;
-    private static final double SHELL_HIGH = 0.1;
-    private static final double SHELL_NOSE = 0.08;
 
     private static final double CASE_X = -0.31;
     private static final double CASE_Y = 0.12;
@@ -111,11 +108,7 @@ final class MortarBody {
         inside(b, CRATE_X, CRATE_Y, top, half - CRATE_WALL, CRATE_DEEP - CRATE_WALL, CRATE_INSIDE);
         for (int i = 0; i < kinds.size(); i++) {
             double x = CRATE_X + SHELL_APART * (i - (kinds.size() - 1) / 2.0);
-            double z = top - 0.015;
-            Color kind = MortarShells.colourOf(kinds.get(i));
-            WorkCut.post(b, x, CRATE_Y, z, SHELL_WIDE, z + SHELL_HIGH, SHELL_WIDE, WorkCut.SMALL_SIDES, kind);
-            WorkCut.post(b, x, CRATE_Y, z + SHELL_HIGH, SHELL_WIDE, z + SHELL_HIGH + SHELL_NOSE, SHELL_WIDE * 0.36,
-                    WorkCut.SMALL_SIDES, kind);
+            MortarShells.standing(b, kinds.get(i), x, CRATE_Y, top - 0.015, MortarShells.WIDE, 1);
         }
     }
 

@@ -1,11 +1,15 @@
 package td.ui.tower;
 
+import td.ui.being.Being;
+import td.ui.being.BeingPainter;
 import td.ui.being.BeingPoint;
+import td.ui.being.BeingSketch;
 import td.ui.being.BeingStamps;
 import td.ui.paint.Easing;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.SceneLight;
+import td.ui.paint.Stamps;
 import td.ui.render.CasingDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.EmbersDraw;
@@ -51,12 +55,19 @@ final class TowerMomentArt {
 
     private static final int STEAM_PUFFS = 5;
 
+    /** A carried shell rises out of its store over this share of its way, and sinks into the barrel over the last. */
+    private static final double SHELL_RISES = 0.18;
+    private static final double SHELL_SINKS = 0.22;
+    /** How many steps its casing is kept in between hidden and whole, how many its size, and how far its picture reaches. */
+    private static final int CASING_STEPS = 4;
+    private static final double SIZE_STEPS_PER_CELL = 100;
+    private static final double SHELL_REACH = 3.2;
     /** A carried shell rises this far (cells) above the higher of its two ends. */
     private static final double MORTAR_ARC_PEAK = 0.26;
     /** The loader's shoulder on the Strider's near flank, in cells round its ground centre over the footing. */
     private static final BeingPoint LOADER_SHOULDER = new BeingPoint(0.06, 0.2, 0.06);
-    private static final double LOADER_ARM_CELLS = 0.025;
-    private static final Color LOADER_ARM = new Color(0x5a5048);
+    private static final double LOADER_ARM_CELLS = 0.045;
+    private static final Color LOADER_ARM = new Color(0x4a5060);
 
     private static final Beat FIRE_LEAPS = new Beat(-0.12, 0.12);
     private static final Beat FIRE_DROPS = new Beat(0.1, 0.42);
@@ -113,11 +124,12 @@ final class TowerMomentArt {
     }
 
     /**
-     * A shell lifted off its kind's place on the rack, or out of the hopper, and swung in the loader's arm on a smooth
-     * arc into the turned mouth, its small shadow running under it. A volley's shells go in back to front, so the one
-     * fired first goes in last, each in the later half of its turn, once the volley before it is out.
+     * A shell that rises out of the crate, or out of Quick Load's case, and is swung in the loader's arm on a smooth arc
+     * to the turned mouth, where it sinks in until only the nose shows that the barrel then holds; it grows on the way to
+     * the size of the barrel it goes into. A volley's shells go in back to front, so the one fired first goes in last,
+     * each in the later half of its turn, once the volley before it is out.
      */
-    static void shellCarry(Graphics2D g2, ShellCarryDraw carry, int scale) {
+    static void shellCarry(Graphics2D g2, ShellCarryDraw carry, int scale, SceneLight light) {
         TowerPose pose = carry.pose();
         MortarBattery battery = MortarBattery.of(pose);
         List<LoadedShell> load = pose.load();
@@ -131,20 +143,25 @@ final class TowerMomentArt {
         }
         LoadedShell kind = load.get(load.size() - 1 - slot);
         int tier = carry.tier();
-        double s = Easing.inOut((reload - from) / length);
+        double way = (reload - from) / length;
+        double s = Easing.inOut(Math.clamp((way - SHELL_RISES) / (1 - SHELL_RISES - SHELL_SINKS), 0.0, 1.0));
+        double showing = Math.min(1, Math.min(way / SHELL_RISES, (1 - way) / SHELL_SINKS));
         BeingPoint a = MortarBody.storeAt(tier, pose.has(TowerCue.QUICK_LOAD));
         List<MortarBattery.Barrel> barrels = battery.barrels(MortarStrider.of(tier, pose.has(TowerCue.LONG_BARREL)));
-        BeingPoint mouth = barrels.get(Math.min(slot, barrels.size() - 1)).mouth();
+        MortarBattery.Barrel barrel = barrels.get(Math.min(slot, barrels.size() - 1));
+        BeingPoint mouth = barrel.mouth();
         double cos = Math.cos(carry.headingRadians());
         double sin = Math.sin(carry.headingRadians());
         double endX = mouth.x() * cos - mouth.y() * sin;
         double endY = mouth.x() * sin + mouth.y() * cos;
-        double endZ = mouth.z() + MortarShells.WIDE * 0.4;
+        double endZ = mouth.z();
         double x = a.x() + (endX - a.x()) * s;
         double y = a.y() + (endY - a.y()) * s;
         double peak = Math.max(a.z(), endZ) + MORTAR_ARC_PEAK;
         double z = (1 - s) * (1 - s) * a.z() + 2 * (1 - s) * s * (2 * peak - (a.z() + endZ) / 2) + s * s * endZ;
-        double radius = MortarShells.WIDE * scale;
+        double held = barrel.wide() * MortarWorks.SHELL_TOP * MortarShells.wideOf(kind);
+        double round = MortarShells.WIDE + (held - MortarShells.WIDE) * s;
+        double radius = round * scale;
         double floor = WorkFooting.top(tier);
         double cx = carry.centerX();
         double cy = carry.centerY();
@@ -157,9 +174,31 @@ final class TowerMomentArt {
         g2.setStroke(new BasicStroke((float) (LOADER_ARM_CELLS * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(LOADER_ARM);
         g2.draw(new Line2D.Double(cx + LOADER_SHOULDER.x() * scale,
-                cy + (LOADER_SHOULDER.y() - TowerAnchors.LIFT * (floor + LOADER_SHOULDER.z())) * scale, shellX, shellY));
+                cy + (LOADER_SHOULDER.y() - TowerAnchors.LIFT * (floor + LOADER_SHOULDER.z())) * scale, shellX,
+                shellY - TowerAnchors.LIFT * MortarShells.CASING / 2 * showing * radius));
         g2.setStroke(stroke);
-        TowerSprites.paintShell(g2, kind, shellX, shellY, (float) radius);
+        ShellLook look = new ShellLook(new CarriedShell(kind, (int) Math.round(round * SIZE_STEPS_PER_CELL),
+                (int) Math.round(showing * CASING_STEPS)), scale, light);
+        Stamps.paint(g2, look, shellX, shellY, SHELL_REACH * radius + 1, look::paint);
+    }
+
+    /** A carried shell, its size and how much of its casing shows each in steps. */
+    private record CarriedShell(LoadedShell kind, int size, int casing) {
+
+        Being being() {
+            BeingSketch shell = new BeingSketch();
+            MortarShells.standing(shell, this.kind, 0, 0, 0, this.size / SIZE_STEPS_PER_CELL,
+                    this.casing / (double) CASING_STEPS);
+            return WorkFooting.finished(shell);
+        }
+    }
+
+    /** The picture a carried shell is kept as. */
+    private record ShellLook(CarriedShell shell, int scale, SceneLight light) {
+
+        void paint(Graphics2D g) {
+            BeingPainter.paint(g, this.shell.being(), 0, this.scale, this.light, 0);
+        }
     }
 
     /**
