@@ -1,8 +1,8 @@
 # The Beacon's visual inventory
 
-Made for `docs/features/FEATURE-tower-visual-polish.md`, which holds the rules. The Test column's words are in
-`mortar.md`. "Shows today" is main at `bb9bef094`; files without a path are in `td.ui.tower`. An ID such as N3 is settled
-under "Decided".
+One row per node and per thing the tower shows whose verdict changed something; what is not listed was kept. Made for
+`docs/features/FEATURE-tower-visual-polish.md`, which holds the rules; the Test column's words are in `mortar.md`. "Shows
+today" is what it showed before, on main at `bb9bef094`. An ID such as N3 is settled under "Decided".
 
 ## Nodes
 
@@ -15,7 +15,6 @@ under "Decided".
 | I | Last Light | pick | The same in ember | apart | as Searchlight, N2 | cues, abilities |
 | I | Ringleader | pick | The same in gold, and a gold ball on the roof (`BeaconWorks:217`) | apart | as Searchlight, N2; **remove** the ball | cues, abilities |
 | I | Mentor | pick | A gold star over the tower that learns, twinkling (`WorkLifeArt:131`) | acts | keep, still; redraw | cues |
-| I | Breakthrough | pick | The pulse when a tower opens a tier | explains | keep | |
 | II | Steady Light | free | Nothing | tier | **add** shutters to the gallery, N6 | body |
 | II | Daylight | pick | A white lantern with twice the glow (`BeaconWorks:114`) | apart | keep the white, **remove** the glow, N3 | cues |
 | II | Glare | pick | Nothing (its enemies wear Exposed) | apart | **add** a lantern of its own, N3 | cues |
@@ -28,15 +27,12 @@ under "Decided".
 
 | Thing | Shows today | Test | Verdict | Part |
 |---|---|---|---|---|
-| Footing | The shared ladder | tier | keep | |
 | Body | A lighthouse: a pale bottle with a soft patch and a bronze ring. The lantern's bars look like teeth | | redraw flat: straight walls, a red band, a lantern room | body |
 | Four lamp posts at Tier IV | Lit, with halos (`BeaconWorks:226`) | none | **remove**, N4 | body |
 | Moths | Two or three circle the lantern (`BeaconWorks:150`) | none | **remove**, N4 | cues |
 | The Spotlight with nothing to hold | Sweeps round once in 9 s, asleep too, with a bright pool on the ground (`BeaconPoses:111`, `BeaconWorks:291`) | none | keep a slow look round between waves, without light or pool; **remove** it in a fight, where it rests where it last pointed, N4 | cues |
 | Lantern's breath | Always | none | **remove**, A1: a flat bright tone | cues |
-| The light's edge | Shows for 1.5 s when the light or who stands in it changes (`BeaconLightArt:85`) | explains | keep (decided with the Mortar) | |
 | Lit tower | A gold ring over its first lamp or its muzzle, always (`WorkLifeArt:181`) | acts | **remove** from the body, **add** to the footing, A3: done | |
-| Shots | None | | no part but the ray | |
 
 ## Findings
 
@@ -114,6 +110,16 @@ On branch `polish-beacon`, worktree `C:/Users/juras/AppData/Local/Temp/claude/be
 - **Weakest:** the Watchman's band is faint at 1x, and the watched tower is told by its footing's light more than by
   the band.
 - The beams moved out of the stroke painter the Burst shares, unchanged, in a commit of their own.
+
+## Wrap-up
+
+- **The Fable review** of the whole tower found a pick at rest that showed nothing, Glare asleep like a plain Tier II,
+  Daylight's glass gone grey with a Spotlight, a faint Watchman, a cone fogging the body it holds, a pool lost on warm
+  floors with too slight a lean, side rays ending in mid-air and a beam that jumped on a new target: all fixed. What it
+  found in the approved body, and the weak spots left, are in `TODO.md`, "Weak spots of the polished Beacon".
+- **Speed:** within every limit with `--full`; the short run no slower than the base stored before the body.
+- **Live:** the pools, the Spotlight's beam and the Info pane's mark as on the sheets; the buy tile and the pictograms
+  still fit.
 
 ## Decided
 

@@ -434,6 +434,27 @@ Seen while its looks were redrawn (`docs/features/tower-visual-polish/sniper.md`
 - **Approach:** the gauge is every tower's and so the owner's decision: a dark plate behind it was drafted, and beside each other the
   plates of a block read as one black bar. The others only if the owner asks.
 
+### Weak spots of the polished Beacon
+
+Seen while its looks were redrawn (`docs/features/tower-visual-polish/beacon.md`); the first four are the body's, which
+the owner approved, so they wait for the owner:
+
+- Tiers 0 to II differ above the footing by little at 1x: the gallery grows about a pixel, and its empty panes and the
+  shutters are close to the iron and the stone;
+- with Prism the pale crystal dome over a dark dot reads as a hex nut, and it is the tower's brightest mass;
+- the red dome is where the eye goes, in a red that elsewhere says something is wrong;
+- Tier III's bell reads as a tap or a crank close up, and as a dot at 1x;
+- a Spotlight pick dims the whole glass, so such a Beacon with nothing held looks asleep;
+- at 1x the three Spotlights of a Prism Beacon look alike, and the Ringleader's gold side reads as a lit pane;
+- the Watchman's band is faint at 1x: the watched tower is told by its footing's light more than by the band;
+- Mentor's star stands over the footing of the tower behind its apprentice in a dense block;
+- once, a lit enemy's pool went dark between two ticks as it walked (seen in a film at tick 405, cause not found).
+
+- **Where:** `LighthouseCut` (tiers, dome, bell, glass tones), `BeaconWorks` (the lit side), `BeaconBeamArt`,
+  `WorkLifeArt` (Mentor's star, every tower's), `BeaconLightArt.litEnemy` and `BeaconEffectFrameBuilder.litEnemies`.
+- **Approach:** the body's only if the owner asks, with a sheet of today's beside the change. The pool: trace a lit enemy
+  through the frame build at the light's edge before changing anything.
+
 ### A spell's mark on the board is not its node's pictogram
 
 A Snap Shot's pip under the tower is a chevron and a Long Shot's a cross of four points; their nodes, terms and Info pane

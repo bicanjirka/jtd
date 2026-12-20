@@ -313,7 +313,9 @@ round the body, never over it.
 A Sniper's round is told by its head and by the edge of its streak: a needle, a broad slug, a torn one, a star, two
 arrowheads, a spear with rings. Each place of a streak thins from when the bullet passed it, so the streak closes from the
 muzzle on and never fades. What a round throws out of the body it strikes flies on the way the round flew. The
-ground a Long Shot struck along is ground: a dark field under a rim at its true width, which opens the way the shot flew.
+ground a Long Shot struck along is ground: a dark field under a rim at its true width, which opens the way the shot flew. An
+enemy in a Beacon's light stands in a pool of lamplight that leans toward that Beacon; a Spotlight's beam is a flat
+see-through cone shaped as its lamp, and the enemy it holds stands in a soft spot of the pick's colour.
 A Mortar's shell and an Aerie's missile trail one tail each, a `TrailShape` along the way they came that closes to a
 point. No tail and no smoke at a muzzle has a lump of the shot's own size, shape or tone, so one shot always reads as
 one. A shell foreshortens as it turns over the top of its arc, down to a disc where it flies

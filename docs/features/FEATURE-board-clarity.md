@@ -27,6 +27,7 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | What enemies do: the grounds they leave, their casts, shields and arrivals, the wind behind one shoved, sprinting or hastened | Shipped 2026-12-20 |
 | The Sniper's shots, hits and muzzle fire | Shipped 2026-12-20 |
 | Each boss's light and the moments of its fight, cut from its own matter: entrance, turn, shield break, fall | Shipped 2026-12-20 |
+| The Beacon's light on the enemies in it, its Spotlight's beams and the spot it holds an enemy in, its Watchman's band | Shipped 2026-12-21 |
 | The three families below it | Not started, in their order |
 
 Status marks: ✅ settled by the requester, ❔ needs the requester's answer, ⭐ the proposed answer.
