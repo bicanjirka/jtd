@@ -68,6 +68,7 @@ public final class MortarUpgrades {
             .inTier(4);
     private static final UpgradeNode FIRE_FOR_EFFECT = UpgradeNode.of("mortar.fire_for_effect", "Fire for Effect", 20)
             .after(FLARE)
+            .withOwnArt()
             .inTier(4);
     private static final UpgradeNode LASTING_MIX = UpgradeNode.of("mortar.lasting_mix", "Lasting Mix", 15)
             .after(COATED_SHELLS)

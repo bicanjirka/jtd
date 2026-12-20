@@ -412,15 +412,6 @@ on:
 - **Approach:** the owner says which are worth it. A shorter rod or a hand under the shell; the lamp a little higher; the
   rim with the Beacon's own polish, since every tower wears it.
 
-### Fire for Effect shows the Flare's eye in the tree
-
-Its own pictogram, three shells coming down on a mark, is drawn and never shown: the node follows the Flare and takes the
-Flare's picture, so two nodes of one tree look the same.
-
-- **Where:** `FIRE_FOR_EFFECT` in `td.tower.mortar.MortarUpgrades`; its picture in `td.ui.paint.PerkPictograms`.
-- **Approach:** the owner says whether it was meant to borrow the eye. If not, `withOwnArt()` as on Lasting Mix, and a look
-  at the tree.
-
 ### The Mortar's, Scorcher's and zones' numbers are unbalanced placeholders
 
 The Mortar's prices, damage, cooldowns, radii and node bonuses come from
