@@ -8,14 +8,11 @@ import td.ui.render.EnemyLook;
 import td.ui.render.RankLook;
 
 import java.awt.Color;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 
 /**
  * The natives of the labyrinth, cast in bronze and myth: bronze and dark bronze, pale horn, and one red accent, the
- * bulls' eyes and the guardian's vein. Its members: {@link EnemyLook#BRONZE_BULL}, {@link EnemyLook#TALOS}; the
- * Minotaur is a being of its own.
+ * bulls' eyes. Its member: {@link EnemyLook#BRONZE_BULL}; Talos and the Minotaur are beings of their own.
  */
 final class BronzeBeings {
 
@@ -24,15 +21,13 @@ final class BronzeBeings {
     private static final Color RED_EYES = new Color(255, 96, 72);
     private static final Color GOLD = new Color(240, 200, 90);
     private static final Color BREATH = new Color(240, 236, 226);
-    private static final Color NAIL = new Color(255, 246, 228);
 
     private BronzeBeings() {
     }
 
     static Map<EnemyLook, BeingDesign> designs() {
         return Map.of(
-                EnemyLook.BRONZE_BULL, BronzeBeings::bronzeBull,
-                EnemyLook.TALOS, BronzeBeings::talos);
+                EnemyLook.BRONZE_BULL, BronzeBeings::bronzeBull);
     }
 
     /**
@@ -84,94 +79,5 @@ final class BronzeBeings {
             }
         }
         return b.shadow(1.2 * splay).done();
-    }
-
-    /**
-     * The bronze guardian: a tall giant in a crested helm, two pale eyes in its visor, and the one red vein of ichor
-     * running from its neck down to its ankle. In its shell it is polished bright; bare, it is dull and dark, the vein
-     * glows the brighter and the nail at its ankle glints. Hits drain the vein from the neck down. It sways
-     * as it strides. As it casts its shield anew it raises its arms and the vein flares; it dies at once, for its fall
-     * is drawn lying on the floor.
-     */
-    private static Being talos(BeingPose pose) {
-        if (pose.death() > 0) {
-            // Dead, it kneels as the statue its frame builder draws, and no body of its own stands over that.
-            return new BeingSketch().done();
-        }
-        TalosPoses worn = TalosPoses.numbered(pose.body());
-        double step = pose.step();
-        double cast = pose.cast();
-        double sway = 0.08 * step;
-        double bob = 0.05 * Math.abs(step);
-        double dull = worn.bare() ? 0.55 : 0;
-        Color bronze = BeingPainter.mix(new Color(238, 186, 84), DARK_BRONZE, dull);
-        Color deep = BeingPainter.mix(new Color(184, 128, 52), DARK_BRONZE, dull);
-        Color crest = new Color(214, 48, 40);
-        Color visor = new Color(52, 30, 16);
-        Color eyes = new Color(255, 226, 160);
-        BeingSketch b = new BeingSketch();
-        for (int side = -1; side <= 1; side += 2) {
-            double fx = 0.1 + side * 0.34 * step;
-            b.limb(0, side * 0.29, 1.51 + bob, 0.25, fx, side * 0.31, 0.29, 0.17, deep)
-                    .ball(fx + 0.07, side * 0.31, 0.16, 0.21, deep);
-        }
-        b.limb(0, sway * 0.5, 1.46 + bob, 0.39, 0, sway * 0.5, 1.66 + bob, 0.43, deep)
-                .limb(0, sway, 1.77 + bob, 0.42, 0.03, sway, 2.55 + bob, 0.57, bronze);
-        double raise = 1.43 * cast;
-        for (int side = -1; side <= 1; side += 2) {
-            double swing = -side * 0.23 * step;
-            double fx = 0.16 + swing + 0.16 * cast;
-            double fy = side * (0.68 + 0.31 * cast) + sway;
-            double fz = 1.66 + bob + raise;
-            b.ball(0, side * 0.6 + sway, 2.63 + bob, 0.26, bronze)
-                    .limb(0, side * 0.65 + sway, 2.55 + bob, 0.16, fx, fy, fz, 0.14, bronze)
-                    .ball(fx, fy, fz, 0.18, deep);
-        }
-        double hy = sway * 1.3;
-        double hz = 3.56 + bob;
-        b.limb(0.03, hy, hz - 0.65, 0.21, 0.05, hy, hz - 0.26, 0.18, deep)
-                .head(0.08, hy, hz, 0.44, bronze, Face.hooded(visor, 0.5, Face.Eyes.glowing(0.12, 0.42, 0.1, eyes)))
-                .limb(0.3, hy, hz + 0.34, 0.12, -0.05, hy, hz + 1.05, 0.24, crest)
-                .limb(-0.05, hy, hz + 1.05, 0.24, -0.6, hy, hz + 0.4, 0.1, crest);
-        double vein = worn.vein();
-        double flare = worn.bare() ? 0.4 : 0;
-        // Its shell closes plates over the seam, so the ichor only glints through until it breaks.
-        double plated = worn.bare() ? 0 : 0.6;
-        Color ichor = BeingPainter.mix(BeingPainter.mix(RED, new Color(255, 150, 110), 0.25 + 0.5 * Math.max(cast, flare)), deep, plated);
-        double[] lit = veinPath(sway, bob, vein);
-        b.mark(BeingPainter.mix(deep, visor, 0.6), 0.16, new double[] {1, 0, 0.25}, veinPath(sway, bob, 1))
-                .mark(ichor, 0.18 + 0.05 * cast, new double[] {1, 0, 0.25}, lit)
-                .halo(0.57, sway, 2.16 + bob, 0.85 + 0.9 * cast, RED, (0.4 + 0.3 * Math.max(cast, flare)) * vein * (1 - plated));
-        int bead = lit.length - 3;
-        b.lamp(lit[bead], lit[bead + 1], lit[bead + 2], 0.07, BeingPainter.mix(eyes, ichor, plated));
-        if (worn.bare()) {
-            b.lamp(0.3, 0.33, 0.36, 0.07, NAIL);
-        }
-        return b.shadow(1.1).done();
-    }
-
-    /**
-     * The ichor's way down the front of the body from the neck to the ankle, as much of it as {@code left} (0 to 1) of
-     * the ichor still fills, draining from the top.
-     */
-    private static double[] veinPath(double sway, double bob, double left) {
-        double[][] all = {{0.42, sway, 2.86 + bob}, {0.58, sway, 2.42 + bob}, {0.48, sway + 0.05, 1.87 + bob},
-            {0.26, 0.23, 1.46 + bob}, {0.29, 0.29, 0.86}, {0.26, 0.31, 0.31}};
-        double top = all[0][2];
-        double bottom = all[all.length - 1][2];
-        double reach = bottom + Math.max(0.08, left) * (top - bottom);
-        List<Double> path = new ArrayList<>();
-        for (int i = all.length - 1; i >= 0; i--) {
-            double[] p = all[i];
-            if (p[2] <= reach) {
-                path.addAll(List.of(p[0], p[1], p[2]));
-            } else {
-                double[] below = all[i + 1];
-                double t = (reach - below[2]) / (p[2] - below[2]);
-                path.addAll(List.of(below[0] + t * (p[0] - below[0]), below[1] + t * (p[1] - below[1]), reach));
-                break;
-            }
-        }
-        return path.stream().mapToDouble(Double::doubleValue).toArray();
     }
 }

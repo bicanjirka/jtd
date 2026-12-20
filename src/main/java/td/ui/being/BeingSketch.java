@@ -23,7 +23,8 @@ import java.util.stream.Stream;
  *
  * <p>A tower's work adds the masses of stone and craft: {@link #stoneLimb}, {@link #drum} and {@link #block} are solid;
  * {@link #glass} is a see-through ball that holds what is inside it;
- * {@link #shard} is a crystal of one to three facets, {@link #facet} a flat face of cut stone and {@link #crag} a block of it. {@link #turned} builds a part along {@code +x} and turns it,
+ * {@link #shard} is a crystal of one to three facets, {@link #facet} a flat face of cut stone and {@link #crag} a block of it;
+ * {@link #cut} is a bar of flat faces, for a body cast or hewn in planes. {@link #turned} builds a part along {@code +x} and turns it,
  * {@link #bones} declares what an x-ray shows of it, {@link #upright} stretches a token's heights so it stands true on screen, and {@link #grow} makes a tier's work larger.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
@@ -50,6 +51,8 @@ public final class BeingSketch {
     private static final double SHARD_FACET_SHADE_STEP = 0.08;
     private static final double SHARD_FACET_SPREAD = 0.12;
     private static final double SHARD_FACET_AHEAD = 0.02;
+    /** How far along the being a {@link #cut} bar runs to be lying rather than standing. */
+    private static final double CUT_LYING = 0.7;
 
     private final List<BeingPart> parts = new ArrayList<>();
     private Optional<List<Bone>> bones = Optional.empty();
@@ -212,6 +215,52 @@ public final class BeingSketch {
                     new double[] {x + r1 * Math.cos(b), y + r1 * Math.sin(b), z1}, top.get(i)));
         }
         return this.facet(color, false, x, y, z0, top);
+    }
+
+    /**
+     * A bar of {@code sides} flat faces from one place, {@code r0} round, to another, {@code r1} round, closed at both
+     * ends, each face in one of three flat tones: a limb, a horn or a neck cut as from cast metal or hewn hide.
+     */
+    public BeingSketch cut(double x0, double y0, double z0, double r0, double x1, double y1, double z1, double r1, int sides,
+            Color color) {
+        return this.cut(new double[] {x0, y0, z0}, new double[] {x1, y1, z1}, new double[] {r0, r1}, new double[] {r0, r1}, sides,
+                color);
+    }
+
+    /**
+     * A {@link #cut} bar of another breadth than depth: {@code wide} across the being (its start and its end) and
+     * {@code deep} the other way across the bar, so a chest is broad and flat and a hull long and low.
+     */
+    public BeingSketch cut(double[] from, double[] to, double[] wide, double[] deep, int sides, Color color) {
+        double[] along = unit(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
+        // Across is the being's breadth for a bar that stands and for one that lies along it alike.
+        double[] side = Math.abs(along[0]) < CUT_LYING ? unit(0, along[2], -along[1]) : unit(along[1], -along[0], 0);
+        double[] front = {side[1] * along[2] - side[2] * along[1], side[2] * along[0] - side[0] * along[2],
+            side[0] * along[1] - side[1] * along[0]};
+        BeingPoint middle = new BeingPoint((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2);
+        List<double[]> start = new ArrayList<>(sides);
+        List<double[]> end = new ArrayList<>(sides);
+        for (int i = 0; i < sides; i++) {
+            double a = 2 * Math.PI * (i + 0.5) / sides;
+            double c = 2 * Math.PI * (i + 1.5) / sides;
+            start.add(round(from, side, front, wide[0], deep[0], a));
+            end.add(round(to, side, front, wide[1], deep[1], a));
+            this.flatFacet(color, middle, List.of(start.get(i), round(from, side, front, wide[0], deep[0], c),
+                    round(to, side, front, wide[1], deep[1], c), end.get(i)));
+        }
+        this.flatFacet(color, middle, start);
+        return this.flatFacet(color, middle, end);
+    }
+
+    private static double[] round(double[] at, double[] side, double[] front, double wide, double deep, double angle) {
+        double c = wide * Math.cos(angle);
+        double s = deep * Math.sin(angle);
+        return new double[] {at[0] + side[0] * c + front[0] * s, at[1] + side[1] * c + front[1] * s, at[2] + side[2] * c + front[2] * s};
+    }
+
+    private static double[] unit(double x, double y, double z) {
+        double length = Math.sqrt(x * x + y * y + z * z);
+        return new double[] {x / length, y / length, z / length};
     }
 
     /** The soft halo round a light, {@code radius} wide and {@code alpha} strong at its middle. */

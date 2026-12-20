@@ -9,11 +9,14 @@ import td.ui.paint.BossLooks;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
- * The brood's queen: a round crimson head under a crown of thorns and a gold gem, a plump tail, six small legs and wings
- * of pale wax. Her escort lays wax plates on her back. Sealed, she lies curled, a dark shape in a tall drop of amber lit
+ * The brood's queen, cut in flat planes: a crimson head under a gold crown of five points round a gem, a dark thorax,
+ * a long crimson abdomen banded in dark amber, six jointed legs, and two pairs of opaque wax wings held open, rimmed in
+ * dark amber, so she stands out wide and dark-edged among her brood. Her escort lays wax plates on her back. Sealed, she lies curled, a dark shape in a tall drop of amber lit
  * from within, a paler rim round it while it is whole, cracking as it gives; in a broken shell she lies curled and bare. Reborn she stands taller, wings spread wide; in her frenzy
  * she is lean and dark, her wings a beating fan and her crown burning. She dies sinking fast, the amber closing over her.
  */
@@ -64,44 +67,105 @@ final class WardenBeing {
         double bob = 0.03 * Math.abs(step);
         double grow = reborn ? 1.12 : 1.0;
         BeingSketch b = new BeingSketch();
-        legs(b, step, 0.1);
-        b.ball(-0.98 * grow, 0, 0.34, 0.24 * grow, LITE)
-                .ball(-0.68 * grow, 0, 0.44, 0.38 * grow, RED)
-                .ball(-0.24, 0, 0.52 + bob, 0.5 * grow, DEEP);
+        legs(b, step, 0.14, LEG);
+        body(b, bob, grow, RED, DEEP, LOOK.material().dark());
         Color wax = reborn ? FRESH_WAX : WAX;
         for (int i = 0; i < plates; i++) {
-            double x = -0.3 - 0.3 * (i / 2) * grow;
-            double side = i % 2 == 0 ? 0.16 : -0.16;
-            b.plate(x, side, 0.92 - 0.14 * (i / 2), new double[] {0.17, 0, 0.04}, new double[] {0, 0.15, 0}, 0.5, wax, WAX_EDGE);
+            double x = -0.36 - 0.3 * (i / 2) * grow;
+            double side = i % 2 == 0 ? 0.17 : -0.17;
+            b.plate(x, side, 1.02 - 0.12 * (i / 2), new double[] {0.17, 0, 0.04}, new double[] {0, 0.15, 0}, 0.5, wax, WAX_EDGE);
         }
-        double spread = reborn ? 1.35 : 1.0;
+        double spread = reborn ? 1.25 : 1.0;
         for (int side = -1; side <= 1; side += 2) {
-            b.wing(-0.3, side * 0.5 * spread, 1.0 + (reborn ? 0.2 : 0), new double[] {-0.34 * spread, side * 0.2 * spread, 0.1 * spread},
-                    new double[] {0.1, side * 0.16 * spread, 0.06 * (spread - 1)}, wax, reborn ? 0.62 : 0.5);
+            wing(b, side, 1.0 + bob + (reborn ? 0.12 : 0), spread, 0.32, wax);
         }
-        double hx = 0.4;
-        double hz = 0.66 + bob + (reborn ? 0.06 : 0);
-        b.head(hx, 0, hz, 0.52, RED, Face.bare(Face.Eyes.glowing(0.085, 0.5, 0.36, EYES)));
-        crown(b, hx, hz, reborn ? 1.32 : 1.05, LITE, GOLD, reborn ? 0.7 : 0.55);
-        return b.shadow(1.0 * grow);
+        double hx = 0.5;
+        double hz = 0.74 + bob + (reborn ? 0.06 : 0);
+        b.head(hx, 0, hz, 0.42, RED, Face.bare(Face.Eyes.glowing(0.08, 0.5, 0.3, EYES)));
+        crown(b, hx, hz, reborn ? 1.25 : 1.0, GOLD, GOLD, reborn ? 0.7 : 0.5);
+        return b.shadow(1.15 * grow);
     }
 
-    /** Six small legs, swinging {@code swing} at full stride. */
-    private static void legs(BeingSketch b, double step, double swing) {
+    /**
+     * Her body cut in flat planes: a dark thorax the legs and wings grow from, and a long crimson abdomen behind it
+     * banded in dark amber, which no one of her brood wears.
+     */
+    private static void body(BeingSketch b, double bob, double grow, Color red, Color deep, Color band) {
+        b.cut(new double[] {0.32, 0, 0.72 + bob}, new double[] {-0.28, 0, 0.7 + bob}, new double[] {0.36, 0.4}, new double[] {0.34, 0.38}, 8,
+                deep);
+        double[][] rings = {{-0.24, 0.62, 0.4, 0.38}, {-0.62 * grow, 0.6, 0.52, 0.46}, {-1.0 * grow, 0.5, 0.44, 0.4},
+            {-1.36 * grow, 0.36, 0.1, 0.1}};
+        for (int i = 0; i + 1 < rings.length; i++) {
+            double[] p = rings[i];
+            double[] q = rings[i + 1];
+            b.cut(new double[] {p[0], 0, p[1] + bob}, new double[] {q[0], 0, q[1] + bob}, new double[] {p[2] * grow, q[2] * grow},
+                    new double[] {p[3] * grow, q[3] * grow}, 8, red);
+            if (i < 2) {
+                double x = q[0] + 0.05;
+                b.cut(new double[] {x + 0.05, 0, q[1] + bob}, new double[] {x - 0.07, 0, q[1] + bob - 0.01},
+                        new double[] {q[2] * grow + 0.03, q[2] * grow + 0.03}, new double[] {q[3] * grow + 0.03, q[3] * grow + 0.03}, 8, band);
+            }
+        }
+    }
+
+    /**
+     * Six legs jointed to her thorax, each a thigh raised to its knee and a shin down to the ground, swinging {@code swing}
+     * at full stride.
+     */
+    private static void legs(BeingSketch b, double step, double swing, Color color) {
         for (int i = 0; i < 3; i++) {
-            double out = swing * step * (i % 2 == 0 ? 1 : -1);
-            b.ball(0.42 - 0.34 * i + out, 0.6, 0.12, 0.12, LEG).ball(0.42 - 0.34 * i - out, -0.6, 0.12, 0.12, LEG);
+            double x = 0.24 - 0.24 * i;
+            double reach = 0.46 - 0.46 * i;
+            for (int side = -1; side <= 1; side += 2) {
+                double out = swing * step * side * (i % 2 == 0 ? 1 : -1);
+                double kx = x + 0.5 * reach + out;
+                double fx = x + reach + 1.6 * out;
+                b.limb(x, side * 0.26, 0.56, 0.1, kx, side * 0.6, 0.48, 0.085, color)
+                        .limb(kx, side * 0.6, 0.48, 0.08, fx, side * 0.78, 0.04, 0.055, color);
+            }
         }
     }
 
-    /** Thorns standing upright in a ring round the gem up to {@code top}, none leaning out, so the head reads as a queen's. */
-    private static void crown(BeingSketch b, double hx, double hz, double top, Color thorn, Color gem, double glow) {
+    /**
+     * A pair of wings on {@code side} held open from her back at {@code z}, {@code spread} wide: opaque wax rimmed in
+     * dark amber, the fore wing over the hind.
+     */
+    private static void wing(BeingSketch b, int side, double z, double spread, double lift, Color wax) {
+        double[][] fore = {{0.06, 0.2}, {-0.16, 0.52}, {-0.6, 0.86}, {-1.0, 0.96}, {-1.12, 0.78}, {-0.74, 0.46}, {-0.26, 0.22}};
+        double[][] hind = {{-0.2, 0.2}, {-0.5, 0.44}, {-0.92, 0.6}, {-1.08, 0.48}, {-0.9, 0.3}, {-0.48, 0.18}};
+        leaf(b, side, hind, z - 0.06, spread * 0.92, lift, BeingPainter.mix(wax, WAX_EDGE, 0.5));
+        leaf(b, side, fore, z, spread, lift, BeingPainter.mix(wax, WAX_EDGE, 0.18));
+    }
+
+    /** One wing through {@code outline} ({@code x}, out) rising {@code lift} toward its edge, over a rim of dark amber. */
+    private static void leaf(BeingSketch b, int side, double[][] outline, double z, double spread, double lift, Color wax) {
+        List<double[]> rim = new ArrayList<>();
+        List<double[]> face = new ArrayList<>();
+        double cx = 0;
+        double cy = 0;
+        for (double[] p : outline) {
+            cx += p[0] / outline.length;
+            cy += p[1] / outline.length;
+        }
+        for (double[] p : outline) {
+            double out = p[1] * spread;
+            double rise = z + lift * (p[1] - outline[0][1]);
+            rim.add(new double[] {cx + (p[0] - cx) * 1.2, side * (cy * spread + (out - cy * spread) * 1.24), rise - 0.02});
+            face.add(new double[] {p[0], side * out, rise});
+        }
+        b.facet(LOOK.material().dark(), true, cx, side * cy * spread, z - 1, rim).facet(wax, true, cx, side * cy * spread, z - 1, face);
+    }
+
+    /** A gold crown on her head: a band, five points standing up round it to {@code top}, and a gem in their midst. */
+    private static void crown(BeingSketch b, double hx, double hz, double top, Color gold, Color gem, double glow) {
+        b.cut(hx, 0, hz + 0.28, 0.27, hx, 0, hz + 0.44, 0.3, 10, gold);
         for (int i = 0; i < 5; i++) {
             double a = 2 * Math.PI * i / 5;
-            b.limb(hx + 0.3 * Math.cos(a), 0.3 * Math.sin(a), hz + 0.36, 0.12, hx + 0.32 * Math.cos(a), 0.32 * Math.sin(a), hz + top,
-                    0.025, thorn);
+            double x = hx + 0.26 * Math.cos(a);
+            double y = 0.26 * Math.sin(a);
+            b.cut(x, y, hz + 0.42, 0.08, hx + 0.3 * Math.cos(a), 0.3 * Math.sin(a), hz + top, 0.015, 4, gold);
         }
-        b.lamp(hx, 0, hz + 0.58, 0.17, gem).halo(hx, 0, hz + 0.58, 0.5, gem, glow);
+        b.lamp(hx, 0, hz + 0.6, 0.13, gem).halo(hx, 0, hz + 0.6, 0.5, gem, glow);
     }
 
     /**
@@ -169,23 +233,21 @@ final class WardenBeing {
         Color deep = BeingPainter.mix(DEEP, CURLED, SCORCHED);
         Color burning = LOOK.light(true);
         BeingSketch b = new BeingSketch();
-        legs(b, step, 0.22);
-        b.ball(-1.04, 0, 0.36, 0.18, red)
-                .ball(-0.7, 0, 0.46, 0.3, red)
-                .ball(-0.24, 0, 0.54 + bob, 0.42, deep);
+        legs(b, step, 0.26, LEG);
+        body(b, bob, 0.9, red, deep, BeingPainter.mix(LOOK.material().dark(), burning, 0.4));
         double beat = Math.toRadians(25 + 40 * Math.abs(Math.sin(2 * Math.PI * pose.gait())));
         for (int side = -1; side <= 1; side += 2) {
             for (int blade = 0; blade < 3; blade++) {
                 double fan = beat + Math.toRadians(16 * blade);
                 double[] out = {-0.42 + 0.1 * blade, side * 0.36 * Math.cos(fan), 0.36 * Math.sin(fan)};
-                b.wing(-0.2 + out[0] * 0.5, side * 0.34 + out[1], 0.96 + out[2], out, new double[] {0.12, side * 0.04, 0},
-                        BeingPainter.mix(WAX, burning, 0.3), 0.32);
+                b.wing(-0.2 + out[0] * 0.5, side * 0.34 + out[1], 1.0 + out[2], out, new double[] {0.12, side * 0.04, 0},
+                        BeingPainter.mix(WAX, burning, 0.3), 0.45);
             }
         }
-        double hx = 0.46;
-        double hz = 0.68 + bob;
-        b.head(hx, 0, hz, 0.48, red, Face.bare(Face.Eyes.glowing(0.09, 0.5, 0.36, burning)));
-        crown(b, hx, hz, 1.2, BeingPainter.mix(LITE, burning, 0.6), burning, 0.85);
-        return b.shadow(0.95);
+        double hx = 0.52;
+        double hz = 0.76 + bob;
+        b.head(hx, 0, hz, 0.4, red, Face.bare(Face.Eyes.glowing(0.09, 0.5, 0.3, burning)));
+        crown(b, hx, hz, 1.15, BeingPainter.mix(GOLD, burning, 0.6), burning, 0.85);
+        return b.shadow(1.05);
     }
 }

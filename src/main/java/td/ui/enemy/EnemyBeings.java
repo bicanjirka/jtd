@@ -21,6 +21,7 @@ final class EnemyBeings {
             StormBeings.designs(),
             ForgeBeings.designs(),
             BronzeBeings.designs(),
+            TalosBeing.designs(),
             RiftBeings.designs(),
             MonolithBeing.designs(),
             LongWinterBeing.designs(),
