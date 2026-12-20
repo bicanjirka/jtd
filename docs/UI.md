@@ -258,8 +258,11 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
     counted by them.
 12. **The dark is a boss's phase and nothing else.** Only the ground darkens; what stands on it keeps the level's light,
    the lanes glow, and a ground's motif opens where the boss belongs to the level. In its fight a boss shows its own
-   light: a pool under it, wider and stronger the darker its phase, and a wave across the board as a phase begins or it falls. The dark sweeps out as the boss
-   breaks into its phase, which the game stands still for only at the fight's last.
+   light, cut from its own matter and lore (`BossAura`): what lies round it, wider and stronger the darker its phase,
+   more of it each phase and changed in its last; what it draws in as it turns and bursts out with over the board; a
+   footfall's worth as it enters; a burst as its shield breaks; and over the whole board, the largest of all, as it
+   falls. No boss's moment is a thin ring, and where its own effects tell a moment it has no other. The dark sweeps out
+   as the boss breaks into its phase, which the game stands still for only at the fight's last.
    Each boss's light is its own: no light of one boss is near any light of another's, and its last phase's light
    reads as a change from its first (`BossLooks`).
 

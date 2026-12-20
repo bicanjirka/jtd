@@ -12,6 +12,7 @@ import td.ui.render.EnemyLook;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Path2D;
+import java.util.function.DoubleUnaryOperator;
 
 /**
  * The Pilgrimage's light: a ring of lamps that walks round it, more of them each phase; on its last mile they are eyes.
@@ -28,10 +29,13 @@ final class PilgrimageAura implements BossAura {
     private static final double GOLDEN = 2.399963;
 
     @Override
-    public void light(Graphics2D g2, BossLightDraw light, int cell) {
+    public void lying(Graphics2D g2, double r, boolean last, double stage) {
+        Glows.paint(g2, 0, 0, r * 0.8, LOOK.light(last), 0.6);
+    }
+
+    @Override
+    public void stirring(Graphics2D g2, BossLightDraw light, double shows) {
         double r = light.radius();
-        double s = light.strength();
-        Glows.paint(g2, light.x(), light.y(), r * 0.8, LOOK.light(light.last()), s * 0.6);
         int n = light.last() ? 8 : 6 + Math.round(6 * light.stage());
         double march = light.seconds() * 0.16;
         Path2D.Double pools = AuraShapes.path();
@@ -47,9 +51,9 @@ final class PilgrimageAura implements BossAura {
                 diamond(lamps, at[0], at[1], r * 0.06);
             }
         }
-        AuraShapes.fill(g2, WARM, s * 0.8, pools);
-        AuraShapes.fill(g2, PALE, s * 1.9, lamps);
-        eyes.paint(g2, Math.min(1, s * 1.25));
+        AuraShapes.fill(g2, WARM, shows * 0.65, pools);
+        AuraShapes.fill(g2, PALE, shows, lamps);
+        eyes.paint(g2, shows);
     }
 
     private static void diamond(Path2D into, double x, double y, double r) {
@@ -205,7 +209,7 @@ final class PilgrimageAura implements BossAura {
     }
 
     /** The eyes that lie over the board, each {@code open} by when the front comes by it. */
-    private static void eyes(Graphics2D g2, BossWaveDraw wave, int cell, java.util.function.DoubleUnaryOperator open) {
+    private static void eyes(Graphics2D g2, BossWaveDraw wave, int cell, DoubleUnaryOperator open) {
         Eyes eyes = new Eyes();
         int n = 46;
         for (int i = 2; i < n; i++) {

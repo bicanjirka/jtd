@@ -6,7 +6,6 @@ import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
 import td.ui.paint.Glows;
 import td.ui.paint.Noise;
-import td.ui.render.BossLightDraw;
 import td.ui.render.BossWaveDraw;
 import td.ui.render.EnemyLook;
 
@@ -31,47 +30,37 @@ final class TalosAura implements BossAura {
     private static final int DROPS = 8;
 
     @Override
-    public void light(Graphics2D g2, BossLightDraw light, int cell) {
-        if (light.last()) {
-            ichorPool(g2, light);
+    public void lying(Graphics2D g2, double r, boolean last, double stage) {
+        if (last) {
+            ichorPool(g2, r);
         } else {
-            shell(g2, light);
+            Glows.paint(g2, 0, 0, r * 0.75, GOLD, 0.6);
+            Plates outer = new Plates(0, 0);
+            for (int i = 0; i < PLATES; i++) {
+                outer.add(i * EnemyEffects.TAU / PLATES, EnemyEffects.TAU / PLATES * 0.46, r * (0.97 + 0.02 * Noise.of(i + 2)), r * 0.2);
+            }
+            outer.paint(g2, GOLD, 0.5, GLINT, 0.95);
         }
     }
 
-    private static void shell(Graphics2D g2, BossLightDraw light) {
-        double r = light.radius();
-        double s = light.strength();
-        Glows.paint(g2, light.x(), light.y(), r * 0.75, GOLD, s * 0.6);
-        Plates outer = new Plates(light.x(), light.y());
-        double turn = light.seconds() * 0.12;
-        for (int i = 0; i < PLATES; i++) {
-            outer.add(turn + i * EnemyEffects.TAU / PLATES, EnemyEffects.TAU / PLATES * 0.46, r * (0.97 + 0.02 * Math.sin(light.seconds() * 1.3 + i * 2)), r * 0.2);
-        }
-        outer.paint(g2, GOLD, s * 0.5, GLINT, s * 0.95);
-    }
-
-    private static void ichorPool(Graphics2D g2, BossLightDraw light) {
-        double r = light.radius();
-        double s = light.strength();
-        double beat = Math.pow(0.5 + 0.5 * Math.sin(light.seconds() * EnemyEffects.TAU / 1.7), 3);
-        Glows.paint(g2, light.x(), light.y(), r * 0.9, ICHOR, s * 0.55);
+    private static void ichorPool(Graphics2D g2, double r) {
+        Glows.paint(g2, 0, 0, r * 0.9, ICHOR, 0.55);
         Path2D.Double body = AuraShapes.path();
         Path2D.Double core = AuraShapes.path();
         Path2D.Double rim = AuraShapes.path();
-        puddle(rim, light.x(), light.y(), r * (0.44 + 0.03 * beat), 0);
-        puddle(body, light.x(), light.y(), r * (0.37 + 0.04 * beat), 0);
-        glint(core, light.x(), light.y(), r * 0.3);
+        AuraShapes.addPool(rim, 0, 0, r * 0.45, 0);
+        AuraShapes.addPool(body, 0, 0, r * 0.39, 0);
+        glint(core, 0, 0, r * 0.3);
         for (int i = 0; i < DROPS; i++) {
-            double[] at = AuraShapes.round(light.x(), light.y(), (i + 0.6 * Noise.of(i + 60)) * EnemyEffects.TAU / DROPS, r * (0.68 + 0.26 * Noise.of(i + 63)));
+            double[] at = AuraShapes.round(0, 0, (i + 0.6 * Noise.of(i + 60)) * EnemyEffects.TAU / DROPS, r * (0.68 + 0.26 * Noise.of(i + 63)));
             double size = r * (0.06 + 0.08 * Noise.of(i + 66));
-            puddle(rim, at[0], at[1], size * (1.1 + 0.1 * beat), i + 70);
-            puddle(body, at[0], at[1], size * (0.8 + 0.15 * beat), i + 70);
+            AuraShapes.addPool(rim, at[0], at[1], size * 1.15, i + 70);
+            AuraShapes.addPool(body, at[0], at[1], size * 0.88, i + 70);
             glint(core, at[0], at[1], size * 0.7);
         }
-        AuraShapes.fill(g2, DEEP, s * 0.85, rim);
-        AuraShapes.fill(g2, ICHOR, s * 0.8, body);
-        AuraShapes.fill(g2, HOT, s, core);
+        AuraShapes.fill(g2, DEEP, 0.85, rim);
+        AuraShapes.fill(g2, ICHOR, 0.8, body);
+        AuraShapes.fill(g2, HOT, 1, core);
     }
 
     /** The light on a puddle {@code r} wide: a crescent along its far left side. */
@@ -83,21 +72,6 @@ final class TalosAura implements BossAura {
         into.moveTo(from[0], from[1]);
         into.quadTo(over[0], over[1], to[0], to[1]);
         into.quadTo(back[0], back[1], from[0], from[1]);
-        into.closePath();
-    }
-
-    /** A puddle about {@code r} wide, its edge round. */
-    private static void puddle(Path2D into, double x, double y, double r, int seed) {
-        int n = 9;
-        double[][] on = new double[n][];
-        for (int i = 0; i < n; i++) {
-            on[i] = AuraShapes.round(x, y, i * EnemyEffects.TAU / n, r * (0.78 + 0.44 * Noise.of(i * 3 + seed)));
-        }
-        into.moveTo((on[n - 1][0] + on[0][0]) / 2, (on[n - 1][1] + on[0][1]) / 2);
-        for (int i = 0; i < n; i++) {
-            double[] next = on[(i + 1) % n];
-            into.quadTo(on[i][0], on[i][1], (on[i][0] + next[0]) / 2, (on[i][1] + next[1]) / 2);
-        }
         into.closePath();
     }
 
@@ -214,8 +188,8 @@ final class TalosAura implements BossAura {
             double lain = (t - lands) / (1 - lands);
             double wide = size * (0.6 + 0.5 * Easing.out(lain * 5)) * (1 - Easing.inOut(0.45, 1, lain));
             double[] at = AuraShapes.round(wave.x(), wave.y(), angle, far);
-            puddle(rim, at[0], at[1], wide, i);
-            puddle(body, at[0], at[1], wide * (0.84 - 0.5 * Easing.inOut(0.3, 1, lain)), i);
+            AuraShapes.addPool(rim, at[0], at[1], wide, i);
+            AuraShapes.addPool(body, at[0], at[1], wide * (0.84 - 0.5 * Easing.inOut(0.3, 1, lain)), i);
             glint(core, at[0], at[1], wide * 0.62 * (1 - Easing.inOut(0.3, 0.8, lain)));
         }
         AuraShapes.fill(g2, DEEP, 0.95, rim);

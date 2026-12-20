@@ -11,6 +11,7 @@ import td.ui.paint.MomentLength;
 import td.ui.render.BossDebrisDraw;
 import td.ui.render.BossDraw;
 import td.ui.render.BossLightDraw;
+import td.ui.render.BossWaveDraw;
 import td.ui.render.ColossusDraw;
 import td.ui.render.ColossusDraw.Piece;
 import td.ui.render.EnemyLook;
@@ -126,8 +127,7 @@ final class MoltenCoreFrameBuilder implements BossBody {
         List<BossDraw> draws = new ArrayList<>(3);
         float burst = since / BURST_TICKS;
         if (live && burst < 1f) {
-            draws.add(new BossLightDraw(EnemyLook.COLOSSUS, x, y, FLASH_CELLS * cell * (0.4f + 0.6f * (float) Easing.out(burst)), true, 1f,
-                    (1f - burst) * (1f - burst), 0f));
+            draws.add(new BossWaveDraw(BossWaveDraw.Moment.BURSTS, EnemyLook.COLOSSUS, x, y, FLASH_CELLS * cell, true, burst));
             draws.add(fight.burst(EnemyLook.COLOSSUS, x, y, BURST_CELLS, burst));
         }
         draws.add(new ColossusDraw(Piece.SHELL, x, y, SHELL_CELLS * cell, (float) where.facingRadians(),

@@ -37,41 +37,47 @@ final class StormAura implements BossAura {
     }
 
     @Override
-    public void light(Graphics2D g2, BossLightDraw light, int cell) {
-        double r = light.radius();
-        double s = light.strength();
-        double time = light.seconds();
-        Glows.paint(g2, light.x(), light.y(), r * 0.85, this.look.light(light.last()), s * 0.4);
-        if (this.thunder || light.last()) {
+    public void lying(Graphics2D g2, double r, boolean last, double stage) {
+        Glows.paint(g2, 0, 0, r * 0.85, this.look.light(last), 0.4);
+        if (this.thunder || last) {
             double wide = this.thunder ? r : r * 0.8;
-            // Lightning inside the cloud, seldom and slow enough never to flash.
-            double sheet = Math.pow(Math.max(0, Math.sin(time * EnemyEffects.TAU / 3.4)), 8);
-            AuraShapes.fill(g2, CLOUD, s * 0.5, cloud(light.x(), light.y(), wide, 0, time));
-            AuraShapes.fill(g2, CLOUD_LIT, s * (0.28 + 0.4 * sheet), cloud(light.x() - r * 0.05, light.y() - r * 0.08, wide * 0.64, 9, time));
+            AuraShapes.fill(g2, CLOUD, 0.5, cloud(0, 0, wide, 0));
+            AuraShapes.fill(g2, CLOUD_LIT, 0.4, cloud(-r * 0.05, -r * 0.08, wide * 0.64, 9));
         }
-        if (!this.thunder || light.last()) {
-            Path2D.Double steady = AuraShapes.path();
-            Path2D.Double stirred = AuraShapes.path();
+        if (!this.thunder || last) {
+            Path2D.Double forks = AuraShapes.path();
             int n = this.thunder ? 6 : 8;
             for (int i = 0; i < n; i++) {
                 double angle = (i + 0.4 * Noise.of(i)) * EnemyEffects.TAU / n;
-                double to = r * (0.66 + 0.34 * Noise.of(i + 10)) * (1 + 0.05 * Math.sin(time * 1.6 + i * 2.1));
-                fork(i % 2 == 0 ? steady : stirred, light.x(), light.y(), i, angle, r * 0.12, to, r * 0.055, 1);
+                fork(forks, 0, 0, i, angle, r * 0.12, r * (0.66 + 0.34 * Noise.of(i + 10)), r * 0.055, 1);
             }
-            double stir = 0.5 + 0.5 * Math.sin(time * 1.9);
-            AuraShapes.fill(g2, light.last() ? BOLT : CHARGE, Math.min(1, s * (1 + 0.6 * stir)), steady);
-            AuraShapes.fill(g2, light.last() ? BOLT : CHARGE, Math.min(1, s * (1.6 - 0.6 * stir)), stirred);
+            AuraShapes.fill(g2, last ? BOLT : CHARGE, 1, forks);
         }
     }
 
-    /** A cloud lying round ({@code x, y}): puffs round a full middle, each stirring a little. */
-    private static Path2D.Double cloud(double x, double y, double r, int seed, double time) {
+    @Override
+    public void stirring(Graphics2D g2, BossLightDraw light, double shows) {
+        // A flicker now and then: one fork of its charge, there a moment and gone, never a flash.
+        double beat = light.seconds() * 0.9;
+        int which = (int) Math.floor(beat);
+        double age = beat - which;
+        if (age < 0.12 && (this.thunder || light.last())) {
+            Path2D.Double fork = AuraShapes.path();
+            double angle = Noise.of(which * 3 + 1) * EnemyEffects.TAU;
+            double r = light.radius();
+            fork(fork, light.x(), light.y(), which, angle, r * 0.15, r * 0.85, r * 0.04, Math.min(1, age * 25));
+            AuraShapes.fill(g2, BOLT, shows * (1 - age / 0.12), fork);
+        }
+    }
+
+    /** A cloud lying round ({@code x, y}): puffs round a full middle. */
+    private static Path2D.Double cloud(double x, double y, double r, int seed) {
         Path2D.Double path = AuraShapes.path();
         AuraShapes.addDisc(path, x, y, r * 0.62);
         for (int i = 0; i < 9; i++) {
             double angle = (i + 0.4 * Noise.of(i + seed)) * EnemyEffects.TAU / 9;
             double[] at = AuraShapes.round(x, y, angle, r * 0.62);
-            AuraShapes.addDisc(path, at[0], at[1], r * (0.24 + 0.14 * Noise.of(i + seed + 30)) * (1 + 0.05 * Math.sin(time * 0.9 + i * 2)));
+            AuraShapes.addDisc(path, at[0], at[1], r * (0.24 + 0.14 * Noise.of(i + seed + 30)));
         }
         return path;
     }

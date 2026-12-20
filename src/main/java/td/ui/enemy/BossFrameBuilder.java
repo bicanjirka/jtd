@@ -5,7 +5,6 @@ import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyInspection;
 import td.enemy.MobMoments.Moment;
 import td.path.Vec2;
-import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.BossDraw;
 import td.ui.render.BossLightDraw;

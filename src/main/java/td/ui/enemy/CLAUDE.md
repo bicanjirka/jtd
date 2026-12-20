@@ -36,13 +36,16 @@
 3. What is round it: draw records under a sealed `<Name>BossDraw` in `td.ui.render`, each saying its `drawHeight`;
    `<Name>FrameBuilder`, a `BossBody` entered in `BossFrameBuilder.BODIES`; `<Name>Art.paintOf`, a case in `BossArt` (a type's boss) or `FinaleArt` (a level's own, whose draw extends `FinaleBossDraw`).
    A helper both read is AWT-free and named in the lists of `checkstyle.xml` and `checkstyle-imports.xml`.
-4. Before drawing anew: `PaneRing`, `BossShapes`, `td.ui.paint.FlatShapes`, `Noise`, `Glows`, and `MarkerLooks.light`
+4. Its light and the moments of its fight: a `<Name>Aura`, entered in `BossAura.OF`, cut from its own matter. What lies
+   still in its light is drawn once and kept (`lying`); only small things stir in it every frame. A moment its own
+   effects already tell draws nothing.
+5. Before drawing anew: `PaneRing`, `BossShapes`, `td.ui.paint.FlatShapes`, `Noise`, `Glows`, and `MarkerLooks.light`
    or `dye` for what an effect colours.
-5. It sizes everything by `cell` or `scale`, takes its light from `BossLooks`, and keeps as a `KeptPictures.Part` or
+6. It sizes everything by `cell` or `scale`, takes its light from `BossLooks`, and keeps as a `KeptPictures.Part` or
    `Stamps` whatever covers much of the board and does not change each frame.
-6. Fire, a shield's egg and status signs cover a boss's body, so a phase shows round it too: in the ground, its light
+7. Fire, a shield's egg and status signs cover a boss's body, so a phase shows round it too: in the ground, its light
    and its bar, not on the body alone.
-7. In a phase of its own a boss may lay a flat fill over the board, if its fight alone keeps the budget
+8. In a phase of its own a boss may lay a flat fill over the board, if its fight alone keeps the budget
    (`td.PerformanceHarness boss=<id>`). Never a kept picture as large as the board, and never a dark of its
    own: the board's mood is the only one (ADR 0042). A board-wide light brightens at most once a second, so it never
    flashes.

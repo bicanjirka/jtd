@@ -5,7 +5,6 @@ import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
 import td.ui.paint.Glows;
 import td.ui.paint.Noise;
-import td.ui.render.BossLightDraw;
 import td.ui.render.BossWaveDraw;
 import td.ui.render.EnemyLook;
 
@@ -26,20 +25,18 @@ final class LongWinterAura implements BossAura {
     private static final double TURNED = 0.26;
 
     @Override
-    public void light(Graphics2D g2, BossLightDraw light, int cell) {
-        double r = light.radius();
-        double s = light.strength();
-        Glows.paint(g2, light.x(), light.y(), r * 0.85, LOOK.light(light.last()), s * 0.6);
+    public void lying(Graphics2D g2, double r, boolean last, double stage) {
+        Glows.paint(g2, 0, 0, r * 0.85, LOOK.light(last), 0.6);
         Path2D.Double plate = AuraShapes.path();
         double[][] corners = new double[ARMS][];
         for (int i = 0; i < ARMS; i++) {
-            corners[i] = AuraShapes.round(light.x(), light.y(), TURNED + (i + 0.5) * EnemyEffects.TAU / ARMS, r * (0.36 + 0.12 * light.stage()));
+            corners[i] = AuraShapes.round(0, 0, TURNED + (i + 0.5) * EnemyEffects.TAU / ARMS, r * (0.36 + 0.12 * stage));
         }
         AuraShapes.add(plate, corners);
-        AuraShapes.fill(g2, SHADE, s * 0.5, plate);
-        Crystal crystal = new Crystal(light.x(), light.y());
-        crystal.grow(r * (1 + 0.02 * Math.sin(light.seconds() * 1.2)), r, 1 + Math.round(3 * light.stage()), r * 0.13);
-        crystal.paint(g2, Math.min(1, s * 1.5), Math.min(1, s * 1.5));
+        AuraShapes.fill(g2, SHADE, 0.5, plate);
+        Crystal crystal = new Crystal(0, 0);
+        crystal.grow(r, r, 1 + (int) Math.round(3 * stage), r * 0.13);
+        crystal.paint(g2, 1, 1);
     }
 
     /** One crystal of snow: a lit and a shaded half to every arm and barb. */

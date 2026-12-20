@@ -32,6 +32,9 @@ final class BossArt {
 
     static {
         BossLooks.requireRows(EnemyBodyLooks.bosses());
+        if (!BossAura.OF.keySet().containsAll(EnemyBodyLooks.bosses())) {
+            throw new IllegalStateException("Bosses without an aura: " + EnemyBodyLooks.bosses().stream().filter(look -> !BossAura.OF.containsKey(look)).toList());
+        }
     }
 
     private BossArt() {
@@ -39,8 +42,8 @@ final class BossArt {
 
     static void paint(Graphics2D g2, BossDraw draw, int scale, SceneLight light) {
         switch (draw) {
-            case BossLightDraw pool -> BossAura.of(pool.look()).light(g2, pool, scale);
-            case BossWaveDraw wave -> BossAura.of(wave.look()).wave(g2, wave, scale);
+            case BossLightDraw pool -> BossAura.paintLight(g2, pool, scale);
+            case BossWaveDraw wave -> BossAura.paintWave(g2, wave, scale);
             case BossDebrisDraw debris -> BossDebrisArt.paint(g2, debris);
             case CalderaBossDraw caldera -> CalderaArt.paintOf(g2, caldera);
             case CitadelBossDraw citadel -> CitadelArt.paintOf(g2, citadel, scale);
