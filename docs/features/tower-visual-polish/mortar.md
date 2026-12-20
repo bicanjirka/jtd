@@ -64,7 +64,7 @@ A verdict of keep with nothing shown means it stays without a visual. Adds and r
 | Magazine at the foot | Every shell ready, front first; hidden while all are Normal | acts | keep | |
 | Blasts, shells in flight, trails | | explains | shipped | |
 | Burning, tar and frost ground | | explains | shipped | |
-| Flare's ground | A pale field, a burning flare lying in its middle | explains | redrawn flat, without motes | grounds |
+| Flare's ground | A pale field, a flare lying in its middle: still while nobody stands there, flickering and sparking while somebody does | explains | redrawn flat, without motes | grounds |
 | Fallout | A green disc with motes | explains | keep: `FEATURE-board-clarity.md` redraws it | |
 | Lit by a Beacon, taught, in a sanctuary | Rim, star, ring, the same on every tower | acts | keep | |
 | Jammed or blinded | A violet glow round the tower, the body sags | acts | keep | |

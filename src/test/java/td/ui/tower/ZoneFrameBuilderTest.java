@@ -28,7 +28,7 @@ class ZoneFrameBuilderTest {
         this.addZone(ZoneKind.HASTE_GROUND, 40, 60, 30, 100);
         this.world.zones().doTick(1);
 
-        List<ZonePatchDraw> patches = ZoneFrameBuilder.build(this.world.zones(), List.of(), 2.0);
+        List<ZonePatchDraw> patches = ZoneFrameBuilder.build(this.world, 1, 1, 2.0);
 
         assertThat(patches).extracting(ZonePatchDraw::look).containsExactly(ZoneLook.HASTE);
         ZoneDraw disc = patches.getFirst().discs().getFirst();
@@ -48,7 +48,7 @@ class ZoneFrameBuilderTest {
 
         for (int tick = 1; tick <= 333; tick++) {
             this.world.zones().doTick(tick);
-            List<ZoneDraw> discs = ZoneFrameBuilder.build(this.world.zones(), List.of(), tick).stream()
+            List<ZoneDraw> discs = ZoneFrameBuilder.build(this.world, tick, 1, tick).stream()
                     .flatMap(patch -> patch.discs().stream()).toList();
             assertThat(discs).hasSameSizeAs(this.world.zones().zones());
             for (ZoneDraw disc : discs) {
@@ -65,7 +65,7 @@ class ZoneFrameBuilderTest {
         this.addZone(ZoneKind.HASTE_GROUND, 200, 0, 10, 100);
         this.world.zones().doTick(1);
 
-        List<ZonePatchDraw> patches = ZoneFrameBuilder.build(this.world.zones(), List.of(), 2.0);
+        List<ZonePatchDraw> patches = ZoneFrameBuilder.build(this.world, 1, 1, 2.0);
 
         assertThat(patches).extracting(patch -> patch.discs().stream().map(ZoneDraw::centerX).toList())
                 .containsExactly(List.of(0f, 20f, 38f), List.of(200f));

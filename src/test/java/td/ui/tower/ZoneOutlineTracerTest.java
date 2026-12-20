@@ -16,7 +16,7 @@ class ZoneOutlineTracerTest {
     private static final float FULL_TURN = (float) Math.TAU;
 
     private static ZoneDraw disc(float x, float y, float radius) {
-        return new ZoneDraw(x, y, radius, 1f, 0f);
+        return new ZoneDraw(x, y, radius, 1f, 0f, 0f);
     }
 
     private static float totalSweep(List<ZoneArcDraw> arcs) {

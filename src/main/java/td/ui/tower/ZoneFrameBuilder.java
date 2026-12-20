@@ -15,6 +15,7 @@ import td.ui.render.ZoneDraw;
 import td.ui.render.ZoneLook;
 import td.ui.render.ZonePatchDraw;
 import td.ui.render.ZoneStandingDraw;
+import td.world.GameWorld;
 import td.zone.Zone;
 import td.zone.ZoneKind;
 import td.zone.ZoneRoster;
@@ -79,20 +80,21 @@ public final class ZoneFrameBuilder {
     private ZoneFrameBuilder() {
     }
 
-    public static List<ZonePatchDraw> build(ZoneRoster roster, List<Tower> towers, double animationSeconds) {
+    public static List<ZonePatchDraw> build(GameWorld world, int gameTime, double interpolationAlpha, double animationSeconds) {
+        FlareStir stir = new FlareStir(world.enemies().getEnemies(), gameTime, interpolationAlpha);
         Map<ZoneLook, List<ZoneDraw>> discsByLook = new EnumMap<>(ZoneLook.class);
-        for (Zone zone : roster.zones()) {
+        for (Zone zone : world.zones().zones()) {
             if (hiddenByItsBlast(zone)) {
                 continue;
             }
-            discsByLook.computeIfAbsent(lookFor(zone), _ -> new ArrayList<>()).add(discOf(zone, animationSeconds));
+            discsByLook.computeIfAbsent(lookFor(zone), _ -> new ArrayList<>()).add(discOf(zone, stir, animationSeconds));
         }
-        for (Tower tower : towers) {
+        for (Tower tower : world.towers().all()) {
             Optional<Field> shown = tower.accept(FIELD);
             if (shown.isPresent()) {
                 Field field = shown.get();
                 discsByLook.computeIfAbsent(field.look(), _ -> new ArrayList<>())
-                        .add(new ZoneDraw(field.x(), field.y(), field.radius(), 1f, (float) animationSeconds));
+                        .add(new ZoneDraw(field.x(), field.y(), field.radius(), 1f, (float) animationSeconds, 0f));
             }
         }
         List<ZonePatchDraw> patches = new ArrayList<>();
@@ -127,10 +129,10 @@ public final class ZoneFrameBuilder {
      * A zone's disc as drawn: its whole reach for as long as it works, which is to its end, so the ground shown is the
      * ground that pulses. Its end is told by what stands on it dying down, or the marks round it.
      */
-    private static ZoneDraw discOf(Zone zone, double animationSeconds) {
+    private static ZoneDraw discOf(Zone zone, FlareStir stir, double animationSeconds) {
         float grown = PAYLOAD_GROUNDS.contains(zone.kind()) ? Math.clamp((zone.ageTicks() - GROWS_AFTER_TICKS) / GROWS_FOR_TICKS, 0f, 1f) : 1f;
         float fade = Math.min(grown, zone.lifeLeft() / ENDING_SHARE);
-        return new ZoneDraw((float) zone.x(), (float) zone.y(), zone.radius(), fade, (float) animationSeconds);
+        return new ZoneDraw((float) zone.x(), (float) zone.y(), zone.radius(), fade, (float) animationSeconds, stir.of(zone));
     }
 
     /** Whether {@code zone} would still lie round the blast that leaves it, which shows its ground until then. */

@@ -15,7 +15,7 @@ class ZonePiecesTest {
     private static final int CELL = 32;
 
     private static ZoneDraw disc(float x, float y, float radiusCells) {
-        return new ZoneDraw(x, y, radiusCells * CELL, 1f, 3f);
+        return new ZoneDraw(x, y, radiusCells * CELL, 1f, 3f, 0f);
     }
 
     private static List<ZoneStandingDraw> on(ZoneDraw... discs) {

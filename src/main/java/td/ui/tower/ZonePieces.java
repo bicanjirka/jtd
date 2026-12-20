@@ -141,7 +141,7 @@ final class ZonePieces {
             ZoneDraw disc = discs.get(i);
             for (Piece piece : row.centre()) {
                 standing.add(new ZoneStandingDraw(patch.look(), piece.drawn(), disc.centerX(), disc.centerY(),
-                        piece.sizeCells(), 0, disc.fade(), phaseOf(piece, disc, 0)));
+                        piece.sizeCells(), 0, disc.fade(), phaseOf(piece, disc, 0), disc.stir()));
             }
             for (int kind = 0; kind < row.scattered().size(); kind++) {
                 scatter(patch.look(), row.scattered().get(kind), kind, discs, i, scale, standing);
@@ -216,7 +216,7 @@ final class ZonePieces {
                 if (flat) {
                     size *= FIRST_FLAT - (FIRST_FLAT - LAST_FLAT) * k / (count - 1);
                 }
-                standing.add(new ZoneStandingDraw(look, piece.drawn(), (float) x, (float) y, size, k, disc.fade(), phase));
+                standing.add(new ZoneStandingDraw(look, piece.drawn(), (float) x, (float) y, size, k, disc.fade(), phase, disc.stir()));
             }
         }
     }

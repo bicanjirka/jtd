@@ -60,7 +60,7 @@ final class ObeliskEffectFrameBuilder {
         float y = tower.getY();
         float field = tower.getRangeReal();
         if (obelisk.silences()) {
-            this.wards.add(new ZoneDraw(x, y, field - this.scale * WARD_INSET_CELLS, 1f, 0f));
+            this.wards.add(new ZoneDraw(x, y, field - this.scale * WARD_INSET_CELLS, 1f, 0f, 0f));
         }
         int rang = obelisk.ticksSinceKnell(this.gameTime);
         if (rang < KNELL_RING_TICKS) {

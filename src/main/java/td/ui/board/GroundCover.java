@@ -38,6 +38,6 @@ record GroundCover(List<TowerShadowDraw> shadows, List<ZonePatchDraw> fields) {
 
     private static ZonePatchDraw still(ZonePatchDraw field) {
         return new ZonePatchDraw(field.look(), field.discs().stream()
-                .map(disc -> new ZoneDraw(disc.centerX(), disc.centerY(), disc.radius(), 1f, 0f)).toList());
+                .map(disc -> new ZoneDraw(disc.centerX(), disc.centerY(), disc.radius(), 1f, 0f, 0f)).toList());
     }
 }

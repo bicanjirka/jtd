@@ -92,7 +92,7 @@ public final class ZonePainter {
             case FLAME -> flame(pen, standing, size);
             case BUBBLE -> FlatPieces.bubble(pen, 0, 0, size * Math.sin(Math.PI * standing.phase()));
             case CRYSTAL -> crystal(pen, standing, size);
-            case FLARE -> FlatPieces.flare(pen, size, Math.TAU * standing.phase());
+            case FLARE -> FlareArt.paint(pen, size, standing.phase(), standing.stir());
         }
     }
 
