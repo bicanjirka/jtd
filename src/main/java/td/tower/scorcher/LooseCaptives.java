@@ -35,7 +35,7 @@ final class LooseCaptives {
     static final float STOP_SECONDS = 2f;
     static final float FLIGHT_CELLS_PER_SECOND = 6f;
     /** How near its line a flight burns an enemy. */
-    static final float FLIGHT_WIDTH_CELLS = 0.75f;
+    static final float FLIGHT_WIDTH_CELLS = 1.25f;
     /** A flight pours this many seconds of the tower's Flame into each enemy it passes, at once. */
     static final float FLIGHT_POUR_SECONDS = 5f;
 
