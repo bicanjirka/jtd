@@ -52,14 +52,14 @@ final class BeaconLightArt {
      */
     private static final float FEET = 0.6f;
     private static final float POOL_RADIUS = 1.25f;
-    private static final float POOL_LEAN = 0.45f;
-    private static final float GLOW_FROM = 0.95f;
-    private static final float GLOW_REACH = 1.9f;
+    private static final float POOL_LEAN = 0.7f;
+    private static final float GLOW_FROM = 1.25f;
+    private static final float GLOW_REACH = 2.1f;
     /** How the ground is foreshortened under an enemy: its height over its width. */
     private static final float POOL_TILT = 0.45f;
-    private static final float POOL_ALPHA = 0.62f;
+    private static final float POOL_ALPHA = 0.75f;
     /** How far the pool's light leans from pale toward the lamp's warm colour. */
-    private static final float POOL_WARMTH = 0.45f;
+    private static final float POOL_WARMTH = 0.3f;
     /** Body radii a kept pool is drawn at are this many board pixels apart. */
     private static final float RADIUS_STEP = 0.5f;
     /** A held enemy's spot, broad or tight, in its body's radius, and its strength. */

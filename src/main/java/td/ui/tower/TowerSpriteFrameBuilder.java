@@ -231,7 +231,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     public Void visitBeaconTower(Tower tower, BeaconTower beacon) {
         TowerPose pose = BeaconPoses.poseOf(tower, beacon, this.gameTime, this.interpolationAlpha);
         OptionalDouble aim = BeaconPoses.headingOf(tower, beacon, this.interpolationAlpha);
-        double heading = aim.isPresent() ? aim.getAsDouble() + this.lives.calmOf(tower) * LOOK_RADIANS
+        float calm = this.lives.calmOf(tower);
+        double heading = aim.isPresent() ? turnedToRest(aim.getAsDouble(), calm) + calm * LOOK_RADIANS
                 * scan(this.lifeSeconds(tower) / LOOK_SECONDS) : 0.0;
         this.sprite(tower, TowerLook.BEACON, pose, heading);
         return null;

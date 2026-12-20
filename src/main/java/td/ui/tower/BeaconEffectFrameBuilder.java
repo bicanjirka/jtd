@@ -41,6 +41,8 @@ final class BeaconEffectFrameBuilder {
     private static final int REVEAL_RAY_TICKS = MomentLength.LONG.ticks();
     private static final float REVEAL_RAY_WIDTH_CELLS = 0.04f;
     private static final float SPOTLIGHT_WIDTH_CELLS = 0.3f;
+    /** The Spotlight's beam stops this many of its enemy's radii short of its middle, on the body's near edge. */
+    private static final float HELD_BODY_EDGE = 0.8f;
     /** The Watchman's beam, wider at the tower than the Spotlight's at an enemy, as a tower is wider. */
     private static final float WATCH_BEAM_WIDTH_CELLS = 0.55f;
     /** How long the light's edge shows when it stirs, and how far inside it an enemy is fully lit, in cells. */
@@ -82,10 +84,14 @@ final class BeaconEffectFrameBuilder {
         if (spotlight.isPresent() && held.isPresent()) {
             EnemyMob enemy = held.get();
             EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
-            double heading = Math.atan2(enemy.getY() - tower.getY(), enemy.getX() - tower.getX());
+            double heading = beacon.lanternRadiansAt(tower.isFrozen() ? 1.0 : this.interpolationAlpha);
             Vec2 pane = anchors.muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
-            this.frame.add(BeamDraw.solid(spotlight.get(), (float) pane.x(), (float) pane.y(), body.x(), body.y(),
-                    this.scale * SPOTLIGHT_WIDTH_CELLS));
+            float dx = body.x() - (float) pane.x();
+            float dy = body.y() - (float) pane.y();
+            float length = (float) Math.hypot(dx, dy);
+            float shortBy = length > 0f ? Math.min(1f, body.scale() * HELD_BODY_EDGE / length) : 0f;
+            this.frame.add(BeamDraw.solid(spotlight.get(), (float) pane.x(), (float) pane.y(), body.x() - dx * shortBy,
+                    body.y() - dy * shortBy, this.scale * SPOTLIGHT_WIDTH_CELLS));
         }
         Optional<Tower> watched = beacon.watchedTower();
         if (watched.isPresent()) {

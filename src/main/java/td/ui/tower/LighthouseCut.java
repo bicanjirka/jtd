@@ -31,9 +31,10 @@ record LighthouseCut(int tier, double z, double k, double gallery, double room, 
     private static final Color UNLIT = BeingPainter.mix(BEACON, Color.BLACK, 0.55);
     private static final Color DAY = new Color(0xf4f8ff);
     private static final Color HELD = BeingPainter.mix(BEACON, Color.BLACK, 0.6);
-    private static final Color HELD_DAY = BeingPainter.mix(new Color(0xf4f8ff), Color.BLACK, 0.62);
+    private static final Color HELD_DAY = BeingPainter.mix(new Color(0xf4f8ff), Color.BLACK, 0.3);
     private static final Color SHADED = new Color(0x3c3a40);
     private static final Color SLIT = new Color(0xfffbe8);
+    private static final Color SLIT_ASLEEP = BeingPainter.mix(SLIT, Color.BLACK, 0.45);
     private static final Color CLEAR = BeingPainter.mix(new Color(0xf2f6ff), TowerLooks.color(TowerLook.AERIE), 0.55);
     private static final Color EMPTY_PANE = BeingPainter.mix(IRON, Color.WHITE, 0.22);
     private static final Color SHUTTER = STONE;
@@ -169,7 +170,7 @@ record LighthouseCut(int tier, double z, double k, double gallery, double room, 
                 for (double at : SLITS) {
                     double z0 = sill + (this.glassTop - sill) * at;
                     double z1 = z0 + (this.glassTop - sill) * SLIT_HIGH;
-                    b.facet(awake ? SLIT : UNLIT, true, 0, 0, middle.z(), List.of(at(out, a, z0), at(out, c, z0),
+                    b.facet(awake ? SLIT : SLIT_ASLEEP, true, 0, 0, middle.z(), List.of(at(out, a, z0), at(out, c, z0),
                             at(out, c, z1), at(out, a, z1)));
                 }
             }

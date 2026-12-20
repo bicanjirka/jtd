@@ -18,6 +18,8 @@ import java.util.Optional;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BeaconSpotlight {
 
+    /** The lit side starts facing the viewer, down the board, so that its pick's lamp shows before it holds anything. */
+    private static final double TOWARD_VIEWER = Math.PI / 2;
     /** The lit side turns to what it holds quickly, but never in a jump. */
     private static final double TURN_RADIANS_PER_TICK = 2 * Math.PI / TickRate.TICKS_PER_SECOND;
 
@@ -31,7 +33,7 @@ final class BeaconSpotlight {
         this.site = site;
         this.hits = hits;
         this.lingerTicks = lingerTicks;
-        this.lantern = new TurretAim(TURN_RADIANS_PER_TICK, site.restHeading());
+        this.lantern = new TurretAim(TURN_RADIANS_PER_TICK, TOWARD_VIEWER);
     }
 
     /**

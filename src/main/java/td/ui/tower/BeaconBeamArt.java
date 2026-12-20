@@ -36,14 +36,14 @@ final class BeaconBeamArt {
     private static final Cone BROAD = new Cone(0.14f, 0.7f, 0.45f);
     private static final Cone NARROW = new Cone(0.06f, 0.3f, 0.5f);
     private static final Cone WATCH = new Cone(0.12f, 0.5f, 0.4f);
-    /** The Ringleader's short rays beside its cone: how far along they reach, how far out they end, how wide. */
-    private static final float SIDE_RAY_REACH = 0.6f;
+    /** The Ringleader's rays beside its cone, closing on the enemy: how far to its side they end, and how wide. */
     private static final float SIDE_RAY_OUT = 0.55f;
     private static final float SIDE_RAY_FAR = 0.1f;
-    private static final float CONE_ALPHA = 0.16f;
-    private static final float CORE_ALPHA = 0.26f;
-    /** How much of its strength the Watchman's band keeps where it meets its tower. */
-    private static final float WATCH_END = 0.35f;
+    private static final float CONE_ALPHA = 0.18f;
+    private static final float CORE_ALPHA = 0.32f;
+    /** How much stronger the Watchman's band is than a cone, and how much of that it keeps where it meets its tower. */
+    private static final float WATCH_STRENGTH = 1.5f;
+    private static final float WATCH_END = 0.45f;
 
     private BeaconBeamArt() {
     }
@@ -65,8 +65,8 @@ final class BeaconBeamArt {
             case FAN -> {
                 cone(g2, beam.fromX(), beam.fromY(), beam.toX(), beam.toY(), nx, ny, w, NARROW, opaque);
                 for (int side = -1; side <= 1; side += 2) {
-                    float endX = beam.fromX() + dx * SIDE_RAY_REACH + nx * side * w * SIDE_RAY_OUT;
-                    float endY = beam.fromY() + dy * SIDE_RAY_REACH + ny * side * w * SIDE_RAY_OUT;
+                    float endX = beam.toX() + nx * side * w * SIDE_RAY_OUT;
+                    float endY = beam.toY() + ny * side * w * SIDE_RAY_OUT;
                     g2.setColor(ColorAlpha.scaleAlpha(opaque, CORE_ALPHA));
                     g2.fill(TowerStrokePainter.band(beam.fromX(), beam.fromY(), endX, endY, nx, ny, 0f, w * SIDE_RAY_FAR));
                 }
@@ -87,12 +87,14 @@ final class BeaconBeamArt {
 
     /** The Watchman's band: a cone that fades from the lantern to the tower it watches. */
     private static void watch(Graphics2D g2, BeamDraw beam, float nx, float ny, float w, Color colour) {
-        g2.setPaint(new GradientPaint(beam.fromX(), beam.fromY(), ColorAlpha.scaleAlpha(colour, CONE_ALPHA),
-                beam.toX(), beam.toY(), ColorAlpha.scaleAlpha(colour, CONE_ALPHA * WATCH_END)));
+        float cone = CONE_ALPHA * WATCH_STRENGTH;
+        float core = CORE_ALPHA * WATCH_STRENGTH;
+        g2.setPaint(new GradientPaint(beam.fromX(), beam.fromY(), ColorAlpha.scaleAlpha(colour, cone), beam.toX(),
+                beam.toY(), ColorAlpha.scaleAlpha(colour, cone * WATCH_END)));
         g2.fill(TowerStrokePainter.band(beam.fromX(), beam.fromY(), beam.toX(), beam.toY(), nx, ny, w * WATCH.near(),
                 w * WATCH.far()));
-        g2.setPaint(new GradientPaint(beam.fromX(), beam.fromY(), ColorAlpha.scaleAlpha(colour, CORE_ALPHA),
-                beam.toX(), beam.toY(), ColorAlpha.scaleAlpha(colour, CORE_ALPHA * WATCH_END)));
+        g2.setPaint(new GradientPaint(beam.fromX(), beam.fromY(), ColorAlpha.scaleAlpha(colour, core), beam.toX(),
+                beam.toY(), ColorAlpha.scaleAlpha(colour, core * WATCH_END)));
         g2.fill(TowerStrokePainter.band(beam.fromX(), beam.fromY(), beam.toX(), beam.toY(), nx, ny,
                 w * WATCH.near() * WATCH.core(), w * WATCH.far() * WATCH.core()));
     }
