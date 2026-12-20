@@ -29,8 +29,8 @@ thicker.
 
 ### Tower lore
 
-What each tower is, in a line. A tower's look, its picks' looks and its creatures are drawn from it; a look or a creature
-gets its line when its tower is polished (`docs/features/FEATURE-tower-visual-polish.md`).
+What each tower is, and what a fork or a pick makes of it, in a line. A tower's body, its picks' looks and its
+creatures are drawn from it (`docs/features/FEATURE-tower-visual-polish.md`).
 
 | Tower | Lore |
 |---|---|
@@ -41,6 +41,27 @@ gets its line when its tower is polished (`docs/features/FEATURE-tower-visual-po
 | Aerie | Nest whose birds catch whoever would escape |
 | Obelisk | Old stone; near it time gets heavy |
 | Beacon | Lighthouse: fights nothing, shows everything |
+
+| Of | Fork or pick | Lore |
+|---|---|---|
+| Sniper | Headhunter | The marksman hunts only the great: it finds the highest rank in the crowd and measures it, shot after shot, for the one that counts |
+| Sniper | Executioner | The marksman finishes what others began: it looks for the wounded and ends each with a single shot |
+| Burst | Stormcaller | The storm moved into the thrower: its stones carry lightning that jumps to whoever stands near |
+| Burst | Hexer | A curse moved in: it brands the souls its stones touch, and spends the souls it reaps on hexes |
+| Mortar | The Nuke | Two heavy shells fused into one the old gun was never built to fire; what it leaves poisons the ground |
+| Scorcher | A captive | The furnace starts on oil. Then something alive is chained to it in the oil's place and drained for its fire; in the end it breaks loose |
+| Scorcher | The Daemon | Its blood burns violet and burns souls; the furnace that holds it turns dark |
+| Scorcher | The Dragon | Its breath hardly stops and never lets go of its prey |
+| Scorcher | The Yeti | Its breath is cold that bites at once and leaves no fire behind |
+| Aerie | Ruby | A red gem took root in the nest and broke it open like a geode; its ice holds what frost cannot |
+| Aerie | Shade | A dark gem took root: a horned tower of smoky stone with a pale green light, whose birds wither what they catch |
+| Aerie | Moonstone | The nest cleansed: a tower of white marble with more birds than ever, and eagles that carry the escaping back |
+| Aerie | Bloodstone | A geode the dark took root in, its heart still burning red; its cold goes out over the whole board |
+| Obelisk | A rune | Carved into the stone, it says what the lost time does to those near it |
+| Obelisk | Rune of Stillness | The lost time stops them: a still point held by four marks |
+| Obelisk | Rune of Ages | The lost time ages them: rings within rings, and whatever is put on them lasts |
+| Obelisk | Rune of Shadow | The lost time eats at them: an eclipsed disc |
+| Obelisk | The Sundial | The stone tells the hour: its shadow sweeps round it, and in the end the sun runs backward |
 
 ## Enemies
 

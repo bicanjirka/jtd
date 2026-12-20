@@ -93,3 +93,11 @@ By the requester on 2026-12-20.
 
 - ❔ The order after the Mortar: ⭐ the Sniper, the simplest tower with a head.
 - ❔ The shared ladder's shape, and how flat or faceted a body is: from the Mortar's drafts.
+- ❔ **The Scorcher's captive beside it** (the requester's idea, 2026-12-20): an oil tank stands by the Scorcher, and the
+  captive creature takes its place once its fuel is bought. It fits the lore, treats the three captives alike, where
+  today the Daemon remakes the whole tower, the Dragon is a nozzle and the Yeti shows least, and gives Unchained a place
+  the creature leaves and comes back to. For the Scorcher's inventory to answer:
+  - where the tank and the creature stand so that a tower stays inside its cell in a dense block;
+  - how calm a living thing stays when idle, on a board that is being cleared of idle life;
+  - where a bigger tank and a faster refill show once the tank is a creature;
+  - whether the Daemon's dark furnace stays with the creature beside it, or the creature alone tells the three apart.

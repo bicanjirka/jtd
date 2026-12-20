@@ -63,7 +63,8 @@ run the part as one of its families. The style is `docs/UI.md`, "The flat style"
 
      Kind is free, stat, ability or pick. Shows today is a cue, a look, an effect, a ground, or nothing. Test is the
      rule above that holds, or none. Verdict is keep, redraw, add, remove, or shipped.
-   - Fill the tower's lore lines; propose one where a look or a creature has none.
+   - Read the tower's lore lines against its mechanics; propose one where a look or a creature has none or its line
+     no longer fits.
 2. **body.** The footing, the five tiers and every pick's look as one family, drafted in one sheet. Judge by the generic
    skill's "What to ask of what stands", in play beside the tower's shipped effects. `td/ui/tower/CLAUDE.md`, "Drawing
    a look", is how it is built. The first tower's body, once approved, becomes the bar for bodies: its sheet goes to
