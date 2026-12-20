@@ -84,7 +84,8 @@ public final class GroundMarks {
         if (alpha < 1f) {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
         }
-        Stamps.paint(g2, new Look(kind, color.getRGB() & 0xffffff, steps, scale), x, y, radius + scale * HALO_PAD,
+        double pad = scale * HALO_PAD;
+        Stamps.paintRing(g2, new Look(kind, color.getRGB() & 0xffffff, steps, scale), x, y, radius - pad, radius + pad,
                 g -> draw(g, kind, radius, scale, new Color(color.getRGB() & 0xffffff)));
         g2.setComposite(composite);
     }

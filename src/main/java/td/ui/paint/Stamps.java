@@ -20,6 +20,8 @@ public final class Stamps {
     private static final float DEVICE_STEPS_PER_UNIT = 16f;
     private static final int PADDING = 2;
     private static final int MOST_KEPT = 4096;
+    /** In device pixels: how high the bands are that a ring is placed in. */
+    private static final int BAND = 16;
     /**
      * Room for every stamp the most crowded board shows over a whole game at two zooms at once, rings on the ground and
      * licks of flame the largest shares, with a third again to spare. Past it a stamp is painted again when next shown,
@@ -81,6 +83,50 @@ public final class Stamps {
         g2.setTransform(new AffineTransform());
         g2.drawImage(stamp.image(), (int) deviceX - stamp.centreX(), (int) deviceY - stamp.centreY(), null);
         g2.setTransform(board);
+    }
+
+    /**
+     * Paints {@code drawing} as {@link #paint} does, a ring which leaves everything nearer than {@code inner} pixels to its
+     * centre clear, and draws nothing farther than {@code outer}. Its picture is placed in bands that leave out the clear
+     * middle: a large ring is nearly all middle, and placing that takes most of what placing the ring does.
+     */
+    public static void paintRing(Graphics2D g2, Object look, float x, float y, double inner, double outer,
+            Consumer<Graphics2D> drawing) {
+        AffineTransform board = g2.getTransform();
+        if (!KeptPictures.plain(board)) {
+            paint(g2, look, x, y, outer, drawing);
+            return;
+        }
+        Key key = new Key(look, deviceStepsOf(board));
+        KeptPictures kept = KeptPictures.current();
+        Picture stamp = kept.part(KEPT).shown(key).orElseGet(() -> firstSight(kept, key, -outer, -outer, outer, outer, drawing));
+        double device = key.deviceSteps() / DEVICE_STEPS_PER_UNIT;
+        int left = (int) Math.round(board.getTranslateX() + board.getScaleX() * x) - stamp.centreX();
+        int top = (int) Math.round(board.getTranslateY() + board.getScaleY() * y) - stamp.centreY();
+        g2.setTransform(new AffineTransform());
+        for (int from = 0; from < stamp.image().getHeight(); from += BAND) {
+            int to = Math.min(from + BAND, stamp.image().getHeight());
+            int above = stamp.centreY() - from;
+            int below = to - stamp.centreY();
+            int half = (int) Math.ceil(halfAcross(outer * device + PADDING, Math.max(0, Math.max(-above, -below))));
+            int hole = (int) halfAcross(inner * device - PADDING, Math.max(above, below));
+            placeBand(g2, stamp, left, top, stamp.centreX() - half, stamp.centreX() - hole, from, to);
+            placeBand(g2, stamp, left, top, stamp.centreX() + hole, stamp.centreX() + half, from, to);
+        }
+        g2.setTransform(board);
+    }
+
+    /** Half the width of a circle {@code off} its middle: 0 where it doesn't reach. */
+    private static double halfAcross(double radius, int off) {
+        return radius <= off ? 0 : Math.sqrt(radius * radius - (double) off * off);
+    }
+
+    private static void placeBand(Graphics2D g2, Picture stamp, int left, int top, int from, int to, int above, int below) {
+        int start = Math.max(0, from);
+        int end = Math.min(stamp.image().getWidth(), to);
+        if (start < end) {
+            g2.drawImage(stamp.image(), left + start, top + above, left + end, top + below, start, above, end, below, null);
+        }
     }
 
     /**
