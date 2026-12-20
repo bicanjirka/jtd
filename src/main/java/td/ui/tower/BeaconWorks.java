@@ -2,12 +2,14 @@ package td.ui.tower;
 
 import td.ui.being.Being;
 import td.ui.being.BeingPainter;
+import td.ui.being.BeingPoint;
 import td.ui.being.BeingSketch;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.TowerLooks;
 import td.ui.render.EffectLook;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerLook;
+import td.ui.render.TowerPose;
 import td.ui.render.TowerSpriteDraw;
 
 import java.awt.Color;
@@ -21,12 +23,20 @@ import java.util.Optional;
  * its lantern, a head of {@link #FACINGS} turns, in the pick's colour and a shape of its own: a broad window for the
  * Searchlight, a narrow slit for Last Light, a tall slit between two short ones for the Ringleader, the one the others
  * follow. Turned away from the viewer it hides under the roof, and is seen through the glass on the near side. A
- * pulse of its light swells a glow round the lantern; nothing else on it glows.
+ * pulse of its light swells a glow round the lantern and rings the bell, and its foot calls for a tier that waits;
+ * nothing else on it glows.
  */
 final class BeaconWorks implements WorkDesign {
 
     /** The lantern's lit side turns in this many steps. */
     static final int FACINGS = 32;
+    /** Asleep it looks round slowly, so it turns in finer steps, which the eye does not tell apart. */
+    private static final int FACINGS_ASLEEP = 256;
+    /** The bell swings out this far at the most. */
+    private static final double SWING = Math.toRadians(45);
+    /** Its foot calls for a tier that waits, a glow this wide. */
+    private static final double CALL_REACH = 0.16;
+    private static final double FINIAL = 0.035;
 
     private static final Color BEACON = TowerLooks.color(TowerLook.BEACON);
     private static final Color WARM_GLOW = new Color(0xffe2a0);
@@ -66,22 +76,37 @@ final class BeaconWorks implements WorkDesign {
     @Override
     public Work built(WorkPose pose) {
         LighthouseCut h = LighthouseCut.of(pose.tier());
-        WorkAnchors anchors = WorkAnchors.topped(h.roofTop() + 0.035).withMuzzle(h.room(), h.lantern(), h.lantern());
-        Work work = Work.of(body(pose, h), anchors, WorkFooting.footprint(pose.tier()));
-        return spotOf(pose).map(spot -> work.withHead(head(h, spot, pose.stance()), FACINGS)).orElse(work);
+        WorkAnchors anchors = WorkAnchors.topped(h.roofTop() + FINIAL).withMuzzle(h.room(), h.lantern(), h.lantern());
+        BeingPoint call = h.call();
+        Work work = Work.of(body(pose, h), anchors, WorkFooting.footprint(pose.tier()))
+                .withLamps(List.of(Lamp.call(call.x(), call.y(), call.z(), CALL_REACH * h.k(), WorkFooting.GOLD)));
+        int facings = pose.stance() == WorkPose.Stance.ASLEEP ? FACINGS_ASLEEP : FACINGS;
+        return spotOf(pose).map(spot -> work.withHead(head(h, spot, pose.stance()), facings)).orElse(work);
     }
 
-    /** Its lamps this frame: a pulse of its light swelling round the lantern, warm or white. */
+    /** The bell's swing is its step. */
+    @Override
+    public int stepOf(TowerPose pose) {
+        return pose.beat();
+    }
+
+    /** How far the bell is swung at {@code step}, in radians, the viewer's right positive. */
+    static double swingOf(int step) {
+        int out = BeaconPoses.SWING_STEPS;
+        return step <= out ? SWING * step / out : -SWING * (step - out) / out;
+    }
+
+    /** Its lamps this frame: the call, and a pulse of its light swelling round the lantern, warm or white. */
     @Override
     public WorkDress dressed(Work work, WorkPose pose, TowerSpriteDraw tower) {
         float pulse = tower.pose().recoil();
         if (pulse <= 0f) {
-            return WorkDress.of(List.of(), work.lamps());
+            return WorkDress.plain(work);
         }
         LighthouseCut h = LighthouseCut.of(pose.tier());
         Color glow = pose.has(TowerCue.DAYLIGHT) ? DAY_GLOW : WARM_GLOW;
-        return WorkDress.of(List.of(), List.of(Lamp.glow(0, 0, h.lantern(), PULSE_REACH * pulse * h.k(),
-                Lamp.strength(glow, Math.round(255 * pulse))).withFlame(Lamp.Flame.STEADY)));
+        return WorkDress.of(List.of(), List.of(work.lamps().getFirst(), Lamp.glow(0, 0, h.lantern(),
+                PULSE_REACH * pulse * h.k(), Lamp.strength(glow, Math.round(255 * pulse))).withFlame(Lamp.Flame.STEADY)));
     }
 
     /** The shape a Spotlight pick's lit side takes. */

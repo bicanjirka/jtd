@@ -68,6 +68,24 @@ On branch `polish-beacon`, worktree `C:/Users/juras/AppData/Local/Temp/claude/be
   Beacon's own kind takes a pane; the look round between waves and the rest in a fight (N4); `Lamp.call`; the pulse
   ringing from the bell.
 
+## Done with the cues
+
+- **N1:** a pane for each other kind in the light, the Beacon's own left out, so the lit panes count what Kinship counts.
+  With Prism each burns in the colour of the mark it carries from that kind (`LanternPane`). Empty panes are dark, so a
+  grey or tan mark still reads as lit, and Tier II's shutters no longer match them.
+- **N4:** the lit side turns to what the Spotlight holds through an aim of its own (`BeaconTower.lanternRadiansAt`), and
+  in a fight with nothing held it stays where it last faced. Between waves, dim, it looks slowly to one side and the other,
+  wider than the Sniper (`TowerSpriteFrameBuilder.visitBeaconTower`), in finer facings asleep.
+- **The pulse** swells the lantern's glow as before and swings Head Start's bell out and back, in a few kept steps of the
+  body. Before Tier III, without a bell, only the lantern pulses.
+- **`Lamp.call`** low on the stone, toward the viewer: on the dome it tinted the roof, whose colour tells Prism.
+- **Mentor's star** is flat gold with a dark edge, still, low over its apprentice's top, so that it never stands over
+  the tower behind it. A Beacon alone is its own apprentice, and wears it.
+- **Weakest:** the bell's swing is a few pixels at 1x; asleep, Glare's dark glass is close to the plain dull glass, and a
+  narrow Last Light slit at rest can hide behind the dome; the star covers the top of a short apprentice.
+- **Left to the abilities:** the Spotlight's beam to its enemy and the Watchman's band. Not measured: what the cues add
+  is kept pictures and one small fill; the tower's speed run after its last drawing part.
+
 ## Decided
 
 By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".

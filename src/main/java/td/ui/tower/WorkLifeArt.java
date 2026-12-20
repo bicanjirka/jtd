@@ -15,8 +15,11 @@ import td.ui.render.TowerLife;
 import td.ui.render.TowerPose;
 import td.ui.render.TowerSpriteDraw;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Stroke;
+import java.awt.geom.Path2D;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -71,12 +74,13 @@ final class WorkLifeArt {
     /** A node's glint: a star this wide, running over the part from one end to the other. */
     private static final double GLINT_REACH = 0.16;
     private static final double GLINT_STRENGTH = 0.9;
-    /** The gold glint over a light's apprentice: how far it stands over the top, its size, how it twinkles. */
+    /** The gold star over a light's apprentice: how far it stands over the top, its size, its waist and its dark edge. */
     private static final Color TAUGHT = WorkFooting.GOLD;
-    private static final double TAUGHT_ABOVE = 0.3;
+    private static final Color TAUGHT_DARK = new Color(0x5a4418);
+    private static final double TAUGHT_ABOVE = 0.4;
     private static final double TAUGHT_REACH = 0.15;
-    private static final double TAUGHT_LOW = 0.7;
-    private static final double TAUGHT_RATE = 2.6;
+    private static final double TAUGHT_WAIST = 0.3;
+    private static final double TAUGHT_EDGE = 0.3;
 
     private WorkLifeArt() {
     }
@@ -113,11 +117,31 @@ final class WorkLifeArt {
                     Math.sin(Math.PI * life.answer()));
         }
         if (life.taught()) {
-            double twinkle = TAUGHT_LOW + (1 - TAUGHT_LOW) * Math.abs(Math.sin(tower.lifeSeconds() * TAUGHT_RATE));
-            LampArt.star(g2, TAUGHT, tower.centerX(),
-                    (float) (tower.centerY() - LIFT * (work.anchors().top() + TAUGHT_ABOVE) * scale), TAUGHT_REACH, scale,
-                    twinkle);
+            taught(g2, tower.centerX(), tower.centerY() - LIFT * (work.anchors().top() + TAUGHT_ABOVE) * scale,
+                    TAUGHT_REACH * scale);
         }
+    }
+
+    /** The sign over a light's apprentice: a flat gold star with four points, edged dark so it holds on any floor. */
+    private static void taught(Graphics2D g2, double x, double y, double reach) {
+        double waist = reach * TAUGHT_WAIST;
+        Path2D.Double star = new Path2D.Double();
+        star.moveTo(x, y - reach);
+        star.lineTo(x + waist, y - waist);
+        star.lineTo(x + reach, y);
+        star.lineTo(x + waist, y + waist);
+        star.lineTo(x, y + reach);
+        star.lineTo(x - waist, y + waist);
+        star.lineTo(x - reach, y);
+        star.lineTo(x - waist, y - waist);
+        star.closePath();
+        Stroke stroke = g2.getStroke();
+        g2.setStroke(new BasicStroke((float) (reach * TAUGHT_EDGE), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setColor(TAUGHT_DARK);
+        g2.draw(star);
+        g2.setStroke(stroke);
+        g2.setColor(TAUGHT);
+        g2.fill(star);
     }
 
     /** {@code colour} burnt toward white on an act's beat, as strong as it was. */

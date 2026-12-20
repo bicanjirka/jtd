@@ -338,11 +338,11 @@ final class TowerArt {
                 }
             }
             if (!this.panes.isEmpty()) {
-                List<TowerLook> lit = new ArrayList<>();
+                List<td.ui.render.LanternPane> lit = new ArrayList<>();
                 for (int rgb : this.panes) {
                     for (TowerLook look : TowerLook.values()) {
                         if ((TowerArtGame.color(look).getRGB() & 0xffffff) == rgb) {
-                            lit.add(look);
+                            lit.add(new td.ui.render.LanternPane.Kind(look));
                             break;
                         }
                     }

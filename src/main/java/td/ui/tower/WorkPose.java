@@ -1,5 +1,6 @@
 package td.ui.tower;
 
+import td.ui.render.LanternPane;
 import td.ui.render.LoadedShell;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerLook;
@@ -20,7 +21,7 @@ import java.util.Set;
  * @param step which step of a motion its family draws in steps, 0 at rest
  */
 public record WorkPose(TowerLook look, int tier, Stance stance, Set<TowerCue> cues, int step, List<LoadedShell> stock,
-                       List<TowerLook> panes) {
+                       List<LanternPane> panes) {
 
     /** The tiers a work is drawn at: Tier 0 to Tier IV. */
     static final int TIERS = 5;

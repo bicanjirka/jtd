@@ -3,7 +3,9 @@ package td.ui.tower;
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingPoint;
 import td.ui.being.BeingSketch;
+import td.ui.paint.MarkerLooks;
 import td.ui.paint.TowerLooks;
+import td.ui.render.LanternPane;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerLook;
 
@@ -33,7 +35,7 @@ record LighthouseCut(int tier, double z, double k, double gallery, double room, 
     private static final Color SHADED = new Color(0x3c3a40);
     private static final Color SLIT = new Color(0xfffbe8);
     private static final Color CLEAR = BeingPainter.mix(new Color(0xf2f6ff), TowerLooks.color(TowerLook.AERIE), 0.55);
-    private static final Color EMPTY_PANE = new Color(0x9aa1b2);
+    private static final Color EMPTY_PANE = BeingPainter.mix(IRON, Color.WHITE, 0.22);
     private static final Color SHUTTER = STONE;
     private static final Color BELL = WorkFooting.BRASS;
     private static final Color BELL_MOUTH = new Color(0x2a2420);
@@ -53,6 +55,8 @@ record LighthouseCut(int tier, double z, double k, double gallery, double room, 
     private static final double TOP = 0.098;
     private static final double BAND_FROM = 0.42;
     private static final double BAND_TO = 0.62;
+    /** Its call stands this high over the footing. */
+    private static final double DOOR = 0.08;
     /** The corbel that carries the gallery, from this far under it. */
     private static final double CORBEL = 0.07;
     private static final double DECK = 0.03;
@@ -116,7 +120,7 @@ record LighthouseCut(int tier, double z, double k, double gallery, double room, 
         WorkCut.post(b, 0, 0, deck, this.room, sill, this.room, SIDES, IRON);
         glass(b, pose, sill);
         if (this.tier >= BELL_TIER) {
-            bell(b, deck);
+            bell(b, deck, BeaconWorks.swingOf(pose.step()));
         }
         boolean prism = pose.has(TowerCue.PRISM);
         double shoulder = this.glassTop + (this.roofTop - this.glassTop) * DOME_SHOULDER;
@@ -130,6 +134,12 @@ record LighthouseCut(int tier, double z, double k, double gallery, double room, 
     /** Whether a Spotlight pick holds the lantern's light to one side, which leaves the rest of its glass dim. */
     static boolean spotlit(WorkPose pose) {
         return pose.has(TowerCue.SEARCHLIGHT) || pose.has(TowerCue.LAST_LIGHT) || pose.has(TowerCue.RINGLEADER);
+    }
+
+    /** Where it calls for a tier that waits: low on the stone, on the side toward the viewer. */
+    BeingPoint call() {
+        double z = this.z + DOOR;
+        return new BeingPoint(0, wall(z), z);
     }
 
     /** Where the lantern's glass starts, over the sill it stands on. */
@@ -166,8 +176,8 @@ record LighthouseCut(int tier, double z, double k, double gallery, double room, 
         }
     }
 
-    /** Kinship's ring of panes in the gallery's floor: one lit in each colour the light holds, the rest dark. */
-    private void panes(BeingSketch b, List<TowerLook> lit, double deck) {
+    /** Kinship's ring of panes in the gallery's floor: one lit for each pane the light holds, the rest dark. */
+    private void panes(BeingSketch b, List<LanternPane> lit, double deck) {
         double in = this.room * 1.18;
         double out = PANES_OUT * this.k;
         double gap = 0.1;
@@ -175,11 +185,18 @@ record LighthouseCut(int tier, double z, double k, double gallery, double room, 
             int j = PANE_ORDER[n];
             double m = 2 * Math.PI * j / SIDES;
             double half = Math.PI / SIDES * (1 - gap);
-            Color colour = n < lit.size() ? BeingPainter.mix(TowerLooks.color(lit.get(n)), Color.WHITE, 0.15) : EMPTY_PANE;
+            Color colour = n < lit.size() ? BeingPainter.mix(colourOf(lit.get(n)), Color.WHITE, 0.15) : EMPTY_PANE;
             double top = deck + 0.002;
             b.facet(colour, true, 0, 0, deck - 0.05, List.of(at(in, m - half * 0.9, top), at(out, m - half, top),
                     at(out, m + half, top), at(in, m + half * 0.9, top)));
         }
+    }
+
+    private static Color colourOf(LanternPane pane) {
+        return switch (pane) {
+            case LanternPane.Kind kind -> TowerLooks.color(kind.look());
+            case LanternPane.Mark mark -> MarkerLooks.color(mark.look());
+        };
     }
 
     /** Steady Light's shutters: a low wall of leaves round the gallery's rim. */
@@ -194,17 +211,29 @@ record LighthouseCut(int tier, double z, double k, double gallery, double room, 
         }
     }
 
-    /** Head Start's bell, hung from a bracket over the gallery's rim at the viewer's right, where the pulse rings from. */
-    private void bell(BeingSketch b, double deck) {
+    /**
+     * Head Start's bell, hung from a bracket over the gallery's rim at the viewer's right, where the pulse rings from:
+     * swung {@code swing} radians out from hanging straight, toward the viewer's right.
+     */
+    private void bell(BeingSketch b, double deck, double swing) {
         double k = this.k;
         double x = rim() + 0.04 * k;
         double top = deck + SHUTTER_HIGH + 0.08;
+        BeingPoint hook = new BeingPoint(x, 0, top + 0.02);
         WorkCut.post(b, this.room * 0.95, 0, deck, 0.008 * k, top + 0.02, 0.008 * k, WorkCut.SMALL_SIDES, IRON);
-        WorkCut.bar(b, new BeingPoint(this.room * 0.95, 0, top + 0.02), 0.008 * k, new BeingPoint(x, 0, top + 0.02),
-                0.008 * k, WorkCut.SMALL_SIDES, IRON);
-        WorkCut.post(b, x, 0, top + 0.01, 0.022 * k, top - 0.04, 0.03 * k, SIDES, BELL);
-        WorkCut.post(b, x, 0, top - 0.04, 0.03 * k, top - 0.075, 0.056 * k, SIDES, BELL);
-        WorkCut.post(b, x, 0, top - 0.075, 0.056 * k, top - 0.08, 0.05 * k, SIDES, BELL_MOUTH);
+        WorkCut.bar(b, new BeingPoint(this.room * 0.95, 0, top + 0.02), 0.008 * k, hook, 0.008 * k, WorkCut.SMALL_SIDES,
+                IRON);
+        BeingPoint crown = down(hook, swing, 0.01);
+        BeingPoint waist = down(hook, swing, 0.06);
+        BeingPoint lip = down(hook, swing, 0.095);
+        WorkCut.bar(b, crown, 0.022 * k, waist, 0.03 * k, SIDES, BELL);
+        WorkCut.bar(b, waist, 0.03 * k, lip, 0.056 * k, SIDES, BELL);
+        WorkCut.bar(b, lip, 0.056 * k, down(hook, swing, 0.1), 0.05 * k, SIDES, BELL_MOUTH);
+    }
+
+    /** The point {@code far} down a bell hung from {@code hook} and swung {@code swing} radians. */
+    private static BeingPoint down(BeingPoint hook, double swing, double far) {
+        return new BeingPoint(hook.x() + far * Math.sin(swing), hook.y(), hook.z() - far * Math.cos(swing));
     }
 
     private static double[] at(double r, double angle, double z) {

@@ -54,6 +54,9 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     private static final double SCAN_RADIANS = Math.toRadians(14);
     private static final double SCAN_SECONDS = 14;
     private static final double SCAN_TURN = 0.4;
+    /** A lighthouse looks round far wider, and more slowly. */
+    private static final double LOOK_RADIANS = Math.toRadians(80);
+    private static final double LOOK_SECONDS = 20;
     /** Back to front: the northern rows first, so a tower covers the foot of nothing in front of it. */
     private static final Comparator<TowerSpriteDraw> BACK_TO_FRONT = Comparator.comparingDouble(TowerSpriteDraw::centerY)
             .thenComparingDouble(TowerSpriteDraw::centerX);
@@ -224,10 +227,13 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    /** The lantern's lit side turns to the enemy its Spotlight holds. */
+    /** The lantern's lit side turns to the enemy its Spotlight holds, and looks round wide between waves. */
     public Void visitBeaconTower(Tower tower, BeaconTower beacon) {
-        this.sprite(tower, TowerLook.BEACON, BeaconPoses.poseOf(beacon, this.gameTime, this.interpolationAlpha),
-                BeaconPoses.headingOf(tower, beacon, this.lifeSeconds(tower)));
+        TowerPose pose = BeaconPoses.poseOf(tower, beacon, this.gameTime, this.interpolationAlpha);
+        OptionalDouble aim = BeaconPoses.headingOf(tower, beacon, this.interpolationAlpha);
+        double heading = aim.isPresent() ? aim.getAsDouble() + this.lives.calmOf(tower) * LOOK_RADIANS
+                * scan(this.lifeSeconds(tower) / LOOK_SECONDS) : 0.0;
+        this.sprite(tower, TowerLook.BEACON, pose, heading);
         return null;
     }
 

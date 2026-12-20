@@ -71,6 +71,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     private final BeaconLight light;
     private final BeaconPrism prism;
     private final BeaconSheet sheet;
+    private final BeaconSpotlight spotlight;
     /** The Lit towers with what they were derived from; the roster is compared by identity, since it publishes anew. */
     private volatile LitTowers lit = new LitTowers(List.of(), 0f, List.of());
     private volatile BeaconFight fight = BeaconFight.ready();
@@ -93,6 +94,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         this.light = new BeaconLight(this.mechanics, published);
         this.prism = new BeaconPrism(site, hits);
         this.sheet = new BeaconSheet(this.light);
+        this.spotlight = new BeaconSpotlight(site, hits, LINGER_TICKS);
     }
 
     /**
@@ -217,6 +219,11 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         return spec.kinship() || spec.prism();
     }
 
+    /** Whether its light lifts every Lit tower to an XP floor: Head Start. */
+    public boolean givesHeadStart() {
+        return this.light.spec().xpFloor() > 0;
+    }
+
     /** Whether Mentor's lesson goes to its apprentice. */
     public boolean mentors() {
         return this.light.spec().lesson() == LightSpec.Lesson.MENTOR;
@@ -260,6 +267,11 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     /** The enemy the Spotlight holds now, if any. */
     public Optional<EnemyMob> heldEnemy() {
         return this.fight.held;
+    }
+
+    /** Where the lantern's lit side faces between the last two ticks: turned toward what the Spotlight holds. */
+    public double lanternRadiansAt(double interpolationAlpha) {
+        return this.spotlight.radiansAt(interpolationAlpha);
     }
 
     /** The hidden enemies the light revealed as they entered, over the last {@link MomentMemory#TICKS}. */
@@ -337,7 +349,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         this.fight.lastInside = nowInside;
         this.fight.inLight = this.touchesEnemies(spec) ? List.copyOf(inside) : List.of();
         this.fight.reveals = List.copyOf(revealed);
-        this.hold(spec.spotlight(), inside);
+        this.fight.held = this.spotlight.hold(spec.spotlight(), this.fight.held, inside);
         this.watch(spec, lit, revealTicks);
         boolean taught = spec.lesson() == LightSpec.Lesson.BREAKTHROUGH && this.teachBreakthroughs(gameTime, lit);
         this.fight.arcs = this.prism.arcs(spec, lit);
@@ -365,18 +377,6 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
             }
         }
         return lifted;
-    }
-
-    /** The beam keeps its enemy while it lives and stays in the light, then picks again. */
-    private void hold(Spotlight spotlight, List<EnemyMob> inside) {
-        if (!spotlight.isActive()) {
-            this.fight.held = Optional.empty();
-            return;
-        }
-        Optional<EnemyMob> keep = this.fight.held.filter(enemy -> !enemy.isDead() && inside.contains(enemy));
-        Optional<EnemyMob> next = keep.or(() -> spotlight.selector(this.site.cellPixels()).selectFrom(inside));
-        next.ifPresent(enemy -> this.hits.apply(enemy, sink -> Effect.priority(LINGER_TICKS, sink)));
-        this.fight.held = next;
     }
 
     /**
@@ -434,6 +434,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     @Override
     public void standDown(int gameTime) {
         this.endFight();
+        this.spotlight.rest();
     }
 
     /** The beam lets go and the light's tags are dropped; what an enemy carries is its own. */

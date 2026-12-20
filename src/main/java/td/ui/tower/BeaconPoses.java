@@ -1,13 +1,13 @@
 package td.ui.tower;
 
-import td.enemy.EnemyMob;
 import td.tower.Tower;
+import td.tower.TowerFactory;
 import td.tower.TowerVisitor;
 import td.tower.beacon.BeaconTower;
 import td.tower.beacon.SpotlightPick;
 import td.ui.paint.MomentLength;
+import td.ui.render.LanternPane;
 import td.ui.render.TowerCue;
-import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 
 import java.util.ArrayList;
@@ -15,6 +15,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 
 /**
@@ -29,8 +30,9 @@ final class BeaconPoses {
     /** A Lit tower's lamp blinks in answer over this long, once the pulse reaches it. */
     private static final int ANSWER_TICKS = MomentLength.SHORT.ticks();
     private static final int BEACON_CUES = 4;
-    /** The lantern's bright side sweeps round once in this many seconds while it holds no one. */
-    private static final double SWEEP_SECONDS = 9;
+    /** A pulse swings the bell out to this many steps to each side, this many times out and back. */
+    static final int SWING_STEPS = 3;
+    private static final double SWINGS = 1.5;
     /** A Lit tower at rest, sheltered or not: one instance each, so a frame builds none for a tower nothing reaches. */
     private static final LitBy AT_REST = new LitBy(1f, false, false);
     private static final LitBy AT_REST_SHELTERED = new LitBy(1f, false, true);
@@ -67,7 +69,7 @@ final class BeaconPoses {
      * light holds while it reads them (Prism the types it carries, Kinship the looks it lights), and a pulse of its
      * light as its recoil, fading as it runs out.
      */
-    static TowerPose poseOf(BeaconTower tower, int gameTime, double interpolationAlpha) {
+    static TowerPose poseOf(Tower self, BeaconTower tower, int gameTime, double interpolationAlpha) {
         List<TowerCue> held = new ArrayList<>(BEACON_CUES);
         TowerPoses.hold(held, TowerCue.DAYLIGHT, tower.givesDaylight());
         TowerPoses.hold(held, TowerCue.GLARE, tower.givesGlare());
@@ -82,43 +84,57 @@ final class BeaconPoses {
         OptionalInt pulse = tower.ticksSincePulse(gameTime, PULSE_TICKS);
         float left = pulse.isPresent()
                 ? 1f - Math.min(1f, (pulse.getAsInt() + (float) interpolationAlpha) / PULSE_TICKS) : 0f;
-        return TowerPose.holding(held).withPanes(panesOf(tower)).withRecoil(left);
+        return TowerPose.holding(held).withPanes(panesOf(self, tower)).withRecoil(left)
+                .withBeat(tower.givesHeadStart() ? swingStep(left) : 0);
     }
 
-    /** The looks a Beacon's panes take, each once, in the order the towers were built. */
-    private static List<TowerLook> panesOf(BeaconTower tower) {
+    /**
+     * The step the bell has swung to {@code left} of the way before a pulse of the light is over: out and back, dying
+     * away; 0 hanging still, then the steps to the viewer's right, then those to the left.
+     */
+    private static int swingStep(float left) {
+        if (left <= 0f) {
+            return 0;
+        }
+        double run = 1 - left;
+        long out = Math.round(Math.sin(2 * Math.PI * SWINGS * run) * left * SWING_STEPS);
+        return out >= 0 ? (int) out : SWING_STEPS - (int) out;
+    }
+
+    /**
+     * The lit panes of the Beacon {@code self}: one for each other kind of tower in its light, in the order they were
+     * built, so that they count what Kinship counts; with Prism each burns in the mark it carries from that kind.
+     */
+    private static List<LanternPane> panesOf(Tower self, BeaconTower tower) {
         if (!tower.readsTowerTypes()) {
             return List.of();
         }
-        boolean types = tower.carriesPrism();
-        // A loop rather than a distinct stream, which builds a hash set for every Beacon in every frame.
-        List<TowerLook> panes = new ArrayList<>();
+        boolean marks = tower.carriesPrism();
+        List<TowerFactory.Type> kinds = new ArrayList<>();
+        List<LanternPane> panes = new ArrayList<>();
         for (Tower lit : tower.litTowers()) {
-            TowerLook look = types ? TowerBodyLooks.lookFor(lit.getType())
-                    : TowerBodyLooks.bodyLookOf(lit);
-            if (!panes.contains(look)) {
-                panes.add(look);
+            TowerFactory.Type kind = lit.getType();
+            if (lit != self && !kinds.contains(kind)) {
+                kinds.add(kind);
+                panes.add(marks ? lit.prismMark().<LanternPane>map(mark -> new LanternPane.Mark(
+                        BeaconEffectFrameBuilder.markLook(mark))).orElseGet(() -> kindPane(kind))
+                        : kindPane(kind));
             }
         }
         return panes;
     }
 
-    /**
-     * Where a Beacon on {@code at}'s cell turns its lantern's lit side: to the enemy its Spotlight holds, else round
-     * slowly on its own clock; nowhere without a Spotlight pick.
-     */
-    static double headingOf(Tower at, BeaconTower tower, float lifeSeconds) {
-        if (tower.spotlightPick() == SpotlightPick.NONE) {
-            return 0.0;
-        }
-        Optional<EnemyMob> held = tower.heldEnemy();
-        return held.isPresent() ? Math.atan2(held.get().getY() - at.getY(), held.get().getX() - at.getX())
-                : sweepOf(lifeSeconds);
+    private static LanternPane kindPane(TowerFactory.Type kind) {
+        return new LanternPane.Kind(TowerBodyLooks.lookFor(kind));
     }
 
-    /** Where the lantern's bright side turns while it holds no one: round, slowly, on the tower's own clock. */
-    private static double sweepOf(float lifeSeconds) {
-        return 2 * Math.PI * (lifeSeconds % SWEEP_SECONDS) / SWEEP_SECONDS;
+    /**
+     * Where a Beacon turns its lantern's lit side: toward the enemy its Spotlight holds, else where it last faced;
+     * nowhere without a Spotlight pick.
+     */
+    static OptionalDouble headingOf(Tower at, BeaconTower tower, double interpolationAlpha) {
+        return tower.spotlightPick() == SpotlightPick.NONE ? OptionalDouble.empty()
+                : OptionalDouble.of(tower.lanternRadiansAt(at.isFrozen() ? 1.0 : interpolationAlpha));
     }
 
     /**

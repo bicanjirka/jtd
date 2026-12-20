@@ -170,7 +170,8 @@ final class BeaconEffectFrameBuilder {
         return List.copyOf(fringe);
     }
 
-    private static MarkerLook markLook(PrismMark mark) {
+    /** The look of the mark a Prism carries. */
+    static MarkerLook markLook(PrismMark mark) {
         return switch (mark) {
             case SUNDER -> MarkerLook.SUNDERED;
             case CRACK -> MarkerLook.CRACKED;

@@ -13,14 +13,14 @@ import java.util.Set;
  * @param beat   which step of a running motion the look shows (a head shaken about), 0 when none runs
  * @param load   the shells this reload loads, the one fired first first, for a look that loads them; empty for none
  * @param stock  every kind of shell the tower can load, in the kinds' order, for a look that shows its stock
- * @param panes  the looks whose colours the panes take, in order round the lantern; empty for plain panes
+ * @param panes  the panes lit round a lantern, in order; empty for plain panes
  * @param recoil how far back the shot has thrown the part: 1 on the tick it fired, easing to 0
  * @param flash  whether the shot's flash still shows: the first moments after it fired
  * @param reload how far the reload has come: 0 just fired, 1 ready
  * @param tally  a count the tower keeps and shows (its kills, the shots left in a magazine), 0 when it keeps none
  */
 public record TowerPose(Set<TowerCue> cues, int stacks, int beat, List<LoadedShell> load, List<LoadedShell> stock,
-                        List<TowerLook> panes, float recoil, boolean flash, float reload, int tally) {
+                        List<LanternPane> panes, float recoil, boolean flash, float reload, int tally) {
 
     /** A shot's flash is gone once this much of the reload has run. */
     private static final float FLASH_SHARE = 0.12f;
@@ -90,7 +90,7 @@ public record TowerPose(Set<TowerCue> cues, int stacks, int beat, List<LoadedShe
                 this.reload, this.tally);
     }
 
-    public TowerPose withPanes(List<TowerLook> lit) {
+    public TowerPose withPanes(List<LanternPane> lit) {
         return new TowerPose(this.cues, this.stacks, this.beat, this.load, this.stock, lit, this.recoil, this.flash,
                 this.reload, this.tally);
     }

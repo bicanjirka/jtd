@@ -22,7 +22,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 | Scorcher | ✅ | | | | | | |
 | Aerie | ✅ | | | | | | |
 | Obelisk | ✅ | | | | | | |
-| Beacon | ✅ | ✅ | | | | | |
+| Beacon | ✅ | ✅ | ✅ | | | | |
 
 **Shipped before this request,** and built round, not redone:
 

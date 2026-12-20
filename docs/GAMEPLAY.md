@@ -87,7 +87,9 @@ shows as mood, and only while it has something to tell:
 An Aerie without a spell (its nest shows its missiles), the Beacon and an Obelisk without Yesterday wear none.
 
 A Beacon's light shows on the footing of every tower it reaches: a warm edge along its front, closed all the way round
-where Sanctuary shelters it.
+where Sanctuary shelters it. From Tier I a ring of panes round its lantern lights one for each other kind of tower in
+its light, the kinds Kinship counts; with Prism each burns in the colour of the mark it carries from that kind. A gold
+star stands over the tower Mentor teaches.
 
 In a selected tower's Info pane, what it holds is one line each, its face and name on the left and its gauge from the
 middle of the pane, where the right column of stats starts: Steady Aim's stacks and the Aerie's Nest as a cell per
