@@ -48,14 +48,14 @@ final class ZoneDetails {
         rows.put(ZoneLook.FROST, KeptPatches.Layer.of(GroundArt.FROST));
         rows.put(ZoneLook.FALLOUT, KeptPatches.Layer.of(plain(ZoneLook.FALLOUT)));
         rows.put(ZoneLook.FLARE, KeptPatches.Layer.of(GroundArt.FLARE));
-        rows.put(ZoneLook.HEALING, KeptPatches.Layer.of(plain(ZoneLook.HEALING)));
-        rows.put(ZoneLook.HARDENING, KeptPatches.Layer.of(plain(ZoneLook.HARDENING)));
-        rows.put(ZoneLook.RAIN, KeptPatches.Layer.of(plain(ZoneLook.RAIN)));
-        rows.put(ZoneLook.HASTE, KeptPatches.Layer.of(plain(ZoneLook.HASTE)));
-        rows.put(ZoneLook.WARD, KeptPatches.Layer.of(plain(ZoneLook.WARD)));
-        rows.put(ZoneLook.PARCEL, KeptPatches.Layer.of(plain(ZoneLook.PARCEL)));
-        rows.put(ZoneLook.BLINDING, KeptPatches.Layer.of(plain(ZoneLook.BLINDING)));
-        rows.put(ZoneLook.JAMMING, KeptPatches.Layer.of(plain(ZoneLook.JAMMING)));
+        rows.put(ZoneLook.HEALING, KeptPatches.Layer.of(LeftGroundArt.HEALING));
+        rows.put(ZoneLook.HARDENING, KeptPatches.Layer.of(LeftGroundArt.HARDENING));
+        rows.put(ZoneLook.RAIN, KeptPatches.Layer.of(LeftGroundArt.RAIN));
+        rows.put(ZoneLook.HASTE, KeptPatches.Layer.of(LeftGroundArt.HASTE));
+        rows.put(ZoneLook.WARD, KeptPatches.Layer.of(LeftGroundArt.WARD));
+        rows.put(ZoneLook.PARCEL, KeptPatches.Layer.of(LeftGroundArt.PARCEL));
+        rows.put(ZoneLook.BLINDING, KeptPatches.Layer.of(LeftGroundArt.BLINDING));
+        rows.put(ZoneLook.JAMMING, KeptPatches.Layer.of(LeftGroundArt.JAMMING));
         rows.put(ZoneLook.FIELD, KeptPatches.Layer.of(plain(ZoneLook.FIELD)));
         rows.put(ZoneLook.FIELD_AGES, KeptPatches.Layer.of(plain(ZoneLook.FIELD_AGES)));
         rows.put(ZoneLook.FIELD_STILLNESS, KeptPatches.Layer.of(

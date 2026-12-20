@@ -93,6 +93,7 @@ public final class ZonePainter {
             case BUBBLE -> FlatPieces.bubble(pen, 0, 0, size * Math.sin(Math.PI * standing.phase()));
             case CRYSTAL -> crystal(pen, standing, size);
             case FLARE -> FlareArt.paint(pen, size, standing.phase(), standing.stir());
+            case LEAVES, COLUMNS, RAIN, WIND, MINE, PARCEL, MIRROR, STING -> LeftGroundArt.paint(pen, piece, standing);
         }
     }
 

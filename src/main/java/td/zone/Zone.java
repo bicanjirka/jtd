@@ -169,6 +169,11 @@ public final class Zone {
         return this.owner.isGone();
     }
 
+    /** How far it has armed, from 0 to 1; what is no mine is armed as it is laid. */
+    public float armedShare() {
+        return this.kind.isMine() ? Math.min(1f, (float) this.ageTicks / MINE_ARMING_TICKS) : 1f;
+    }
+
     /** Whether it can set off yet: only a mine waits to be armed. */
     boolean isArmed() {
         return !this.kind.isMine() || this.ageTicks >= MINE_ARMING_TICKS;

@@ -305,6 +305,11 @@ point. No tail and no smoke at a muzzle has a lump of the shot's own size, shape
 one. A shell foreshortens as it turns over the top of its arc, down to a disc where it flies
 along the eye's line (`ShellBody`), so it never flips. Whatever is lobbed casts the one veil of `LobShadow` on the ground.
 
+**A ground an enemy leaves** has one thing standing on it, told by its shape (`LeftGroundArt`): leaves heal, stone
+columns harden, drops and rings are rain, whirlwinds hasten; a dome in a plate is a ward mine and a tied box a parcel, each
+coming up as it arms; shards of mirror blind towers and hooked stings jam them. Its field is dark under a rim in the
+colour of what it gives. It moves only for those it works on (`ZoneStir`); rain alone always falls.
+
 What a tool can measure is measured, not tested (ADR 0025): `TowerArtSheets docs/art looks` prints `LookChecks`'
 report: rule 6 for towers, enemies (each by its being's base coat) and lane chevrons on every level, rule 5 for enemy bodies and zone colours, and
 rule 7 for towers. The rest of rules 5 and 7 (idle life, what stands on a zone, effects) is judged by eye. Read the

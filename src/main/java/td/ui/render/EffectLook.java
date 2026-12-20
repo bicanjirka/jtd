@@ -142,16 +142,41 @@ public enum EffectLook implements ColorRole {
     EXECUTION_EDGE,
     /** The small storm a Thunderstrike falls from. */
     STORM_CLOUD,
-    /** What marks a zone: fallout's hazard tape, healing ground's threads of light, haste ground's wind... */
+    /** What marks a zone: fallout's hazard tape, and the motes a Stillness field draws in. */
     FALLOUT_TAPE,
-    HEALING_LIGHT,
-    HASTE_WIND,
-    /** ...a ward mine's rune stone and its rune... */
-    RUNE_STONE,
-    WARD_RUNE,
-    /** ...a blinding field's glints, and the motes a Stillness field draws in. */
-    BLINDING_GLINT,
     STILLNESS_MOTE,
+    /** What stands on the grounds enemies leave, each lit, plain and shaded: healing ground's leaves... */
+    LEAF_LIT,
+    LEAF,
+    LEAF_SHADE,
+    /** ...hardening ground's columns, whose tops hold magic off... */
+    COLUMN_TOP,
+    COLUMN,
+    COLUMN_SHADE,
+    /** ...rain and its rings, haste ground's wind... */
+    RAIN_LIT,
+    RAIN_DROP,
+    HASTE_WIND,
+    HASTE_WIND_SHADE,
+    /** ...a ward mine's shell and the plate it lies in... */
+    WARD_SHELL_LIT,
+    WARD_SHELL,
+    WARD_SHELL_SHADE,
+    WARD_PLATE,
+    WARD_PLATE_SHADE,
+    /** ...a parcel's box and its ribbon... */
+    PARCEL_LIT,
+    PARCEL_BOX,
+    PARCEL_SHADE,
+    PARCEL_RIBBON,
+    PARCEL_RIBBON_LIT,
+    /** ...a blinding field's shards of mirror, and a jamming field's sting. */
+    MIRROR_LIT,
+    MIRROR,
+    MIRROR_SHADE,
+    STING_LIT,
+    STING,
+    STING_SHADE,
     /** A stream by what it burns, layer by layer: the cone's shade, its body, its light, its gold, its blue, its core. */
     OIL_STREAM,
     DRAGON_STREAM,

@@ -10,6 +10,7 @@ import td.tower.obelisk.ObeliskTower;
 import td.tower.obelisk.StoneLook;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperTower;
+import td.ui.paint.MomentLength;
 import td.ui.render.PlacedDraw;
 import td.ui.render.ZoneDraw;
 import td.ui.render.ZoneLook;
@@ -45,6 +46,8 @@ public final class ZoneFrameBuilder {
     /** From when and for how long what stands on a payload's ground grows, as the blast over it dies down. */
     private static final int GROWS_AFTER_TICKS = 8;
     private static final float GROWS_FOR_TICKS = 12f;
+    /** For how long what stands on a ground an enemy left grows. */
+    private static final float LEFT_GROWS_FOR_TICKS = MomentLength.QUICK.ticks();
 
     private static final TowerVisitor<Optional<Field>> FIELD = new TowerVisitor<>() {
         public Optional<Field> visitSniperTower(Tower tower, SniperTower sniper) {
@@ -81,7 +84,7 @@ public final class ZoneFrameBuilder {
     }
 
     public static List<ZonePatchDraw> build(GameWorld world, int gameTime, double interpolationAlpha, double animationSeconds) {
-        FlareStir stir = new FlareStir(world.enemies().getEnemies(), gameTime, interpolationAlpha);
+        ZoneStir stir = new ZoneStir(world.enemies().getEnemies(), world.towers().all(), gameTime, interpolationAlpha);
         Map<ZoneLook, List<ZoneDraw>> discsByLook = new EnumMap<>(ZoneLook.class);
         for (Zone zone : world.zones().zones()) {
             if (hiddenByItsBlast(zone)) {
@@ -129,10 +132,20 @@ public final class ZoneFrameBuilder {
      * A zone's disc as drawn: its whole reach for as long as it works, which is to its end, so the ground shown is the
      * ground that pulses. Its end is told by what stands on it dying down, or the marks round it.
      */
-    private static ZoneDraw discOf(Zone zone, FlareStir stir, double animationSeconds) {
-        float grown = PAYLOAD_GROUNDS.contains(zone.kind()) ? Math.clamp((zone.ageTicks() - GROWS_AFTER_TICKS) / GROWS_FOR_TICKS, 0f, 1f) : 1f;
-        float fade = Math.min(grown, zone.lifeLeft() / ENDING_SHARE);
+    private static ZoneDraw discOf(Zone zone, ZoneStir stir, double animationSeconds) {
+        float fade = Math.min(grownShare(zone), zone.lifeLeft() / ENDING_SHARE);
         return new ZoneDraw((float) zone.x(), (float) zone.y(), zone.radius(), fade, (float) animationSeconds, stir.of(zone));
+    }
+
+    /** How far what stands on {@code zone} has come up: a mine's as it arms. */
+    private static float grownShare(Zone zone) {
+        return switch (zone.kind()) {
+            case BURNING_GROUND, TAR, FROST_GROUND -> Math.clamp((zone.ageTicks() - GROWS_AFTER_TICKS) / GROWS_FOR_TICKS, 0f, 1f);
+            case HEALING_GROUND, HARDENING_GROUND, HASTE_GROUND, BLINDING_FIELD, JAMMING_FIELD ->
+                    Math.min(1f, zone.ageTicks() / LEFT_GROWS_FOR_TICKS);
+            case WARD_MINE, PARCEL -> zone.armedShare();
+            case RAIN, FALLOUT, FLARE -> 1f;
+        };
     }
 
     /** Whether {@code zone} would still lie round the blast that leaves it, which shows its ground until then. */

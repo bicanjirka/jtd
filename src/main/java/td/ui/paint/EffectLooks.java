@@ -51,7 +51,6 @@ public final class EffectLooks {
         ramps.put(EffectLook.NAPALM, ramp(new Color(0xffc45a), new Color(0xf07a2a), new Color(0xc8401c)));
         ramps.put(EffectLook.FROST, ramp(new Color(0xd8f4ff), new Color(0x9fdcf2)));
         ramps.put(EffectLook.STONE, ramp(color(EffectLook.STONE), new Color(0x9a8a74)));
-        ramps.put(EffectLook.HEALING_LIGHT, ramp(color(EffectLook.HEALING_LIGHT), ZoneLooks.color(ZoneLook.HEALING)));
         ramps.put(EffectLook.HEXER_DETONATION,
                 ramp(color(EffectLook.HEXER_DETONATION), color(EffectLook.HEXER_DETONATION_DARK)));
         ramps.put(EffectLook.OIL_STREAM, rungs(color(EffectLook.OIL_STREAM), new Color(0xee6c22), new Color(0xffa23a),
@@ -213,12 +212,33 @@ public final class EffectLooks {
         colors.put(EffectLook.EXECUTION_EDGE, new Color(0xfff0e8));
         colors.put(EffectLook.STORM_CLOUD, new Color(0x3a4058));
         colors.put(EffectLook.FALLOUT_TAPE, new Color(0x9fae42));
-        colors.put(EffectLook.HEALING_LIGHT, Tones.toward(ZoneLooks.color(ZoneLook.HEALING), Color.WHITE, 0.45f));
-        colors.put(EffectLook.HASTE_WIND, Tones.toward(ZoneLooks.color(ZoneLook.HASTE), Color.WHITE, 0.4f));
-        colors.put(EffectLook.RUNE_STONE, new Color(0x6a6a78));
-        colors.put(EffectLook.WARD_RUNE, Tones.toward(ZoneLooks.color(ZoneLook.WARD), Color.WHITE, 0.5f));
+        colors.put(EffectLook.LEAF_LIT, new Color(0xa8e8a4));
+        colors.put(EffectLook.LEAF, MarkerLooks.color(MarkerLook.HEAL));
+        colors.put(EffectLook.LEAF_SHADE, new Color(0x2c6e44));
+        colors.put(EffectLook.COLUMN_TOP, Tones.toward(MarkerLooks.color(MarkerLook.SPELLPROOF), Color.WHITE, 0.15f));
+        colors.put(EffectLook.COLUMN, new Color(0x7c8a84));
+        colors.put(EffectLook.COLUMN_SHADE, new Color(0x47544f));
+        colors.put(EffectLook.RAIN_LIT, new Color(0xc4e2ff));
+        colors.put(EffectLook.RAIN_DROP, new Color(0x7cb2ee));
+        colors.put(EffectLook.HASTE_WIND, Tones.toward(MarkerLooks.color(MarkerLook.HASTENED), Color.WHITE, 0.45f));
+        colors.put(EffectLook.HASTE_WIND_SHADE, new Color(0x3a9c9c));
+        colors.put(EffectLook.WARD_SHELL_LIT, Tones.toward(MarkerLooks.color(MarkerLook.SHIELD), Color.WHITE, 0.75f));
+        colors.put(EffectLook.WARD_SHELL, MarkerLooks.color(MarkerLook.SHIELD));
+        colors.put(EffectLook.WARD_SHELL_SHADE, new Color(0x8e8c3c));
+        colors.put(EffectLook.WARD_PLATE, new Color(0x7a7a88));
+        colors.put(EffectLook.WARD_PLATE_SHADE, new Color(0x43434f));
+        colors.put(EffectLook.PARCEL_LIT, new Color(0xf0d29a));
+        colors.put(EffectLook.PARCEL_BOX, new Color(0xc99a5c));
+        colors.put(EffectLook.PARCEL_SHADE, new Color(0x8a6234));
+        colors.put(EffectLook.PARCEL_RIBBON, MarkerLooks.color(MarkerLook.SPRINTING));
+        colors.put(EffectLook.PARCEL_RIBBON_LIT, Tones.toward(MarkerLooks.color(MarkerLook.SPRINTING), Color.WHITE, 0.5f));
         colors.put(EffectLook.HEX_BOLT, Tones.toward(MarkerLooks.color(MarkerLook.DISRUPTION), Color.WHITE, 0.25f));
-        colors.put(EffectLook.BLINDING_GLINT, Tones.toward(MarkerLooks.color(MarkerLook.DISRUPTION), Color.WHITE, 0.7f));
+        colors.put(EffectLook.MIRROR_LIT, Tones.toward(MarkerLooks.color(MarkerLook.DISRUPTION), Color.WHITE, 0.85f));
+        colors.put(EffectLook.MIRROR, new Color(0xd48cc4));
+        colors.put(EffectLook.MIRROR_SHADE, new Color(0x75426e));
+        colors.put(EffectLook.STING_LIT, new Color(0xf2a8e0));
+        colors.put(EffectLook.STING, new Color(0x9c4a8c));
+        colors.put(EffectLook.STING_SHADE, new Color(0x4c2850));
         colors.put(EffectLook.STILLNESS_MOTE, Tones.toward(ZoneLooks.color(ZoneLook.FIELD_STILLNESS), Color.WHITE, 0.45f));
         colors.put(EffectLook.OIL_STREAM, new Color(0xc8401c));
         colors.put(EffectLook.DRAGON_STREAM, new Color(0x7a1216));

@@ -26,9 +26,11 @@ class ZoneFrameBuilderTest {
     @Test
     void aZoneIsADiscInItsKindsPatchAtItsPlaceAndRadius() {
         this.addZone(ZoneKind.HASTE_GROUND, 40, 60, 30, 100);
-        this.world.zones().doTick(1);
+        for (int tick = 1; tick <= 50; tick++) {
+            this.world.zones().doTick(tick);
+        }
 
-        List<ZonePatchDraw> patches = ZoneFrameBuilder.build(this.world, 1, 1, 2.0);
+        List<ZonePatchDraw> patches = ZoneFrameBuilder.build(this.world, 50, 1, 2.0);
 
         assertThat(patches).extracting(ZonePatchDraw::look).containsExactly(ZoneLook.HASTE);
         ZoneDraw disc = patches.getFirst().discs().getFirst();
