@@ -145,7 +145,7 @@ final class EnemyBarsFrameBuilder {
             CastWindUp windUp = now.get();
             // Read without a lambda: the frame build allocates nothing it can help.
             Optional<MarkerLook> gives = windUp.gives().isPresent()
-                    ? Optional.of(EnemyFrameBuilder.markerLookFor(windUp.gives().get()))
+                    ? Optional.of(EffectMarkerLooks.of(windUp.gives().get()))
                     : Optional.empty();
             return new EnemyBarsDraw.Bar(lookFor(windUp.family()), windUp.fill(), markFor(windUp.stance()), gives);
         }

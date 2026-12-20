@@ -230,10 +230,10 @@ final class VigilFrameBuilder implements BossBody {
                 Candle candle = all.get(i);
                 float since = (float) (now - candle.since());
                 if (candle.isLit()) {
-                    flames.add(new VigilFlame(Optional.of(EnemyFrameBuilder.markerLookFor(candle.kind().get())),
+                    flames.add(new VigilFlame(Optional.of(EffectMarkerLooks.of(candle.kind().get())),
                             Math.clamp(since / LIGHTS_TICKS, 0f, 1f), 0f, 1f));
                 } else if (candles.waiting().isPresent() && i == candles.nextToLight()) {
-                    flames.add(new VigilFlame(Optional.of(EnemyFrameBuilder.markerLookFor(candles.waiting().get())), 0f,
+                    flames.add(new VigilFlame(Optional.of(EffectMarkerLooks.of(candles.waiting().get())), 0f,
                             candles.readiness(now), 1f));
                 } else {
                     flames.add(candle.since() == 0 ? VigilFlame.COLD : VigilFlame.snuffed(Math.clamp(since / SMOKE_TICKS, 0f, 1f)));

@@ -173,7 +173,7 @@ class EnemyMomentFrameBuilderTest {
 
         casters.forEach((kind, caster) -> assertThat(drawsOf(caster, CAST_TICK, CastReleaseDraw.class)).as(kind.name())
                 .singleElement().satisfies(release -> assertThat(release.color())
-                        .isEqualTo(EnemyFrameBuilder.markerLookFor(kind))));
+                        .isEqualTo(EffectMarkerLooks.of(kind))));
     }
 
     @Test

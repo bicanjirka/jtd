@@ -235,7 +235,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             float swell = aura.get().radiusCells() * caster.cellSize() * progress;
             double x = lerp(caster.appearance().prevX(), caster.getX(), this.interpolationAlpha);
             double y = lerp(caster.appearance().prevY(), caster.getY(), this.interpolationAlpha);
-            Lit by = new Lit(markerLookFor(aura.get().kind()), light);
+            Lit by = new Lit(EffectMarkerLooks.of(aura.get().kind()), light);
             for (EnemyMob ally : this.enemies) {
                 if (ally != caster && !ally.isDead() && !ally.isInactive()
                         && Math.hypot(ally.getX() - x, ally.getY() - y) <= swell) {
@@ -271,52 +271,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
     private static float lerp(double from, double to, double alpha) {
         return (float) (from + (to - from) * alpha);
-    }
-
-    public static MarkerLook markerLookFor(EffectKind kind) {
-        return switch (kind) {
-            case CHILL -> MarkerLook.CHILL;
-            case BURN -> MarkerLook.BURN;
-            case FREEZE -> MarkerLook.FREEZE;
-            case SHIELD -> MarkerLook.SHIELD;
-            case INVISIBLE -> MarkerLook.INVISIBLE;
-            case HEAL -> MarkerLook.HEAL;
-            case VULNERABLE -> MarkerLook.VULNERABLE;
-            case REVEALED -> MarkerLook.REVEALED;
-            case POISON -> MarkerLook.POISON;
-            case IRRADIATED -> MarkerLook.IRRADIATED;
-            case SCORCHED -> MarkerLook.SCORCHED;
-            case SICKENED -> MarkerLook.SICKENED;
-            case SUNDERED -> MarkerLook.SUNDERED;
-            case EXPOSED -> MarkerLook.EXPOSED;
-            case PRIORITY -> MarkerLook.PRIORITY;
-            case DAZED -> MarkerLook.DAZED;
-            case DOOM -> MarkerLook.DOOM;
-            case BLIGHT -> MarkerLook.BLIGHT;
-            case BACKLASH -> MarkerLook.BACKLASH;
-            case EFFIGY -> MarkerLook.EFFIGY;
-            case SILENCED -> MarkerLook.SILENCED;
-            case ANCHORED -> MarkerLook.ANCHORED;
-            case UNRAVELED -> MarkerLook.UNRAVELED;
-            case TOLL -> MarkerLook.TOLL;
-            case DRAGGED -> MarkerLook.DRAGGED;
-            case DEAD_ZONE -> MarkerLook.DEAD_ZONE;
-            case WITHERED -> MarkerLook.WITHERED;
-            case AGES -> MarkerLook.AGES;
-            case CRACKED -> MarkerLook.CRACKED;
-            case SINGED -> MarkerLook.SINGED;
-            case TARRED -> MarkerLook.TARRED;
-            case BLEEDING -> MarkerLook.BLEEDING;
-            case SOULFIRE -> MarkerLook.SOULFIRE;
-            case SPRINTING -> MarkerLook.SPRINTING;
-            case HASTENED -> MarkerLook.HASTENED;
-            case SPELLPROOF -> MarkerLook.SPELLPROOF;
-            case UNYIELDING -> MarkerLook.UNYIELDING;
-            case RESOLVE -> MarkerLook.RESOLVE;
-            case EN_GARDE -> MarkerLook.EN_GARDE;
-            case KNEELING -> MarkerLook.KNEELING;
-            case SEALED -> MarkerLook.SEALED;
-        };
     }
 
     /** Whether something of its own stands before {@code body}, over the shock on it. */
@@ -473,6 +427,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.hold(active, EnemyHoldFrameBuilder.HOLDS.get(i), body, at));
         }
         EnemyEggDraw egg = EnemyStateFrameBuilder.egg(mob, active, at, eggWidth, eggHeight, this.gameTime,
+                this.interpolationAlpha,
                 this.hexMarks.covered.getOrDefault(mob, 0f));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.mouth(egg));
         this.add(this.draws, body);
@@ -502,7 +457,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.markDraws, EnemySignFrameBuilder.rune(mob, this.runes.get(mob), active, x, y, above, visibility));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.shoved(mob, x, middle, scale, body.headingRadians(),
                 this.gameTime, this.interpolationAlpha));
-        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.gather(mob, at));
+        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.gather(mob, at, this.gameTime, this.interpolationAlpha));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, x, middle, scale, this.gameTime, this.interpolationAlpha,
                 at.signAlpha()));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.arrival(mob, x, middle, scale, this.gameTime, this.interpolationAlpha));
@@ -550,7 +505,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         if (this.selected.isPresent() && this.selected.get() == mob) {
             this.add(this.overlayDraws, new EnemyRingDraw(MarkerLook.SELECTION, x, y, selectionRadius, SELECTION_RING_ALPHA));
             if (supportAura.isPresent()) {
-                this.add(this.overlayDraws, new EnemyRingDraw(markerLookFor(supportAura.get().kind()), x, y,
+                this.add(this.overlayDraws, new EnemyRingDraw(EffectMarkerLooks.of(supportAura.get().kind()), x, y,
                         supportAura.get().radiusCells() * mob.cellSize(), SUPPORT_AURA_RING_ALPHA * seen));
             }
             if (disruption.isPresent()) {
@@ -560,7 +515,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             return;
         }
         if (supportAura.isPresent()) {
-            this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.breath(markerLookFor(supportAura.get().kind()), x, y,
+            this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.breath(EffectMarkerLooks.of(supportAura.get().kind()), x, y,
                     supportAura.get().radiusCells() * mob.cellSize(), mob.id(), this.animationSeconds, seen));
         }
         if (disruption.isPresent()) {

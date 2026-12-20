@@ -62,12 +62,14 @@ public final class MobCasting {
         return OptionalInt.of(index);
     }
 
-    /** Winds the running cast up by {@code ticks}; whether it is now wound up. */
-    boolean windUp(float ticks) {
+    /** Winds the running cast up by {@code ticks} on tick {@code gameTime}; whether it is now wound up. */
+    boolean windUp(float ticks, int gameTime) {
         if (this.running == null) {
             return false;
         }
         this.running.progressTicks += ticks;
+        this.running.lastTicks = ticks;
+        this.running.lastTickAt = gameTime;
         return this.running.progressTicks >= this.running.ability.cast().windUpTicks();
     }
 
@@ -152,6 +154,16 @@ public final class MobCasting {
         return now == null ? Optional.empty() : Optional.of(now.shown());
     }
 
+    /** How far the cast it winds up now has come {@code share} of the way through tick {@code gameTime}; 0 when it casts none. */
+    public float woundUpAt(int gameTime, double share) {
+        Running now = this.running;
+        if (now == null) {
+            return 0f;
+        }
+        double ahead = now.lastTickAt == gameTime ? now.lastTicks * (1 - share) : 0;
+        return (float) Math.clamp((now.progressTicks - ahead) / now.ability.cast().windUpTicks(), 0, 1);
+    }
+
     /** How its last cast ended, if no more than {@code ticks} before {@code gameTime}. */
     public Optional<CastEnd> endedWithin(int gameTime, int ticks) {
         CastEnd end = this.lastEnd;
@@ -163,6 +175,9 @@ public final class MobCasting {
         private final int index;
         private final Ability ability;
         private float progressTicks;
+        // How much of that the last tick that wound it up brought, and which tick it was: a held cast has none this tick.
+        private float lastTicks;
+        private int lastTickAt = -1;
         // A shot that may break it is on its way: no other is spent on it until that one arrives.
         private boolean claimed;
 

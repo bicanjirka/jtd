@@ -88,7 +88,7 @@ final class ImmaculateFrameBuilder implements BossBody {
             float share = (since - i * RIPPLES_APART) / RIPPLE_TICKS;
             if (share > 0f && share < 1f) {
                 draws.add(new ImmaculateDraw(Piece.RIPPLE, at.x(), footY, RIPPLE_CELLS * cell, share,
-                        Optional.of(EnemyFrameBuilder.markerLookFor(purge.lifted().get(i))), at.signAlpha()));
+                        Optional.of(EffectMarkerLooks.of(purge.lifted().get(i))), at.signAlpha()));
             }
         }
         if (purge.missed() > 0 && since < FLARE_TICKS) {
@@ -133,7 +133,7 @@ final class ImmaculateFrameBuilder implements BossBody {
         double high = cell * HOP_CELLS * 4 * flown * (1 - flown);
         double turn = Noise.of(seed + 23) * Math.TAU + (1 - flown) * 5;
         return new Loose((float) (purge.at().x() + Math.cos(angle) * out), (float) (purge.at().y() + Math.sin(angle) * out * 0.8),
-                (float) high, (float) turn, LOOSE_CELLS, Optional.of(EnemyFrameBuilder.markerLookFor(purge.lifted().get(i))),
+                (float) high, (float) turn, LOOSE_CELLS, Optional.of(EffectMarkerLooks.of(purge.lifted().get(i))),
                 flown < 1f ? 1f : LIES_ALPHA);
     }
 
@@ -231,7 +231,7 @@ final class ImmaculateFrameBuilder implements BossBody {
         }
         List<Optional<MarkerLook>> looks = new ArrayList<>(kinds.size());
         for (EffectKind kind : kinds) {
-            looks.add(Optional.of(EnemyFrameBuilder.markerLookFor(kind)));
+            looks.add(Optional.of(EffectMarkerLooks.of(kind)));
         }
         return List.copyOf(looks);
     }

@@ -26,7 +26,7 @@ final class EnemyRimFrameBuilder {
     static EnemyRimDraw rim(DefinedEnemyMob mob, Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at) {
         for (EffectKind boon : BOONS_STRONGEST_FIRST) {
             if (active.contains(boon)) {
-                return new EnemyRimDraw(body, EnemyFrameBuilder.markerLookFor(boon), at.signAlpha(), true);
+                return new EnemyRimDraw(body, EffectMarkerLooks.of(boon), at.signAlpha(), true);
             }
         }
         return null;

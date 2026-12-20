@@ -49,6 +49,6 @@ class EnemyRimFrameBuilderTest {
         List<List<MarkerLook>> worn = IntStream.range(0, boons.size())
                 .mapToObj(strongest -> rimsHolding(boons.subList(strongest, boons.size()))).toList();
 
-        assertThat(worn).isEqualTo(boons.stream().map(boon -> List.of(EnemyFrameBuilder.markerLookFor(boon))).toList());
+        assertThat(worn).isEqualTo(boons.stream().map(boon -> List.of(EffectMarkerLooks.of(boon))).toList());
     }
 }

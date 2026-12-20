@@ -73,7 +73,7 @@ record SignBelt(List<BeltSign> signs, int piled) {
             if (focused) {
                 forward++;
             }
-            signs.add(new BeltSign(EnemyFrameBuilder.markerLookFor(w.kind()), strengthOf(w.stacks(), w.kind().maxStacks()),
+            signs.add(new BeltSign(EffectMarkerLooks.of(w.kind()), strengthOf(w.stacks(), w.kind().maxStacks()),
                     focused, !focus.isEmpty() && !focused, SignNews.settled(w.sinceGained()),
                     SignNews.ending(w.kind(), w.stacks(), w.timeLeftShare())));
         }

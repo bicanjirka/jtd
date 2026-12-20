@@ -154,10 +154,11 @@ final class EnemyStateFrameBuilder {
     }
 
     static EnemyEggDraw egg(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, float eggWidth,
-                            float eggHeight, int gameTime, float covered) {
+                            float eggHeight, int gameTime, double interpolationAlpha, float covered) {
         return active.contains(EffectKind.SHIELD) && covered < 1f && !BossFrameBuilder.showsShield(mob)
                 ? new EnemyEggDraw(shieldLook(mob.appearance().shield().only()), at.x(), at.middle(), eggWidth, eggHeight,
-                        1f - SignNews.landing(mob, EffectKind.SHIELD, gameTime), shieldFlash(mob, gameTime), at.seed(),
+                        SignNews.settled(mob.moments().ticksSinceEffectGained(EffectKind.SHIELD, gameTime), interpolationAlpha),
+                        shieldFlash(mob, gameTime, interpolationAlpha), at.seed(),
                         at.seconds(), at.signAlpha() * (1f - covered) * (1f - SignNews.ending(mob, EffectKind.SHIELD)))
                 : null;
     }
@@ -201,11 +202,11 @@ final class EnemyStateFrameBuilder {
     }
 
     /** How bright the egg's rim flares: only after a large hit, the bar alone telling every smaller one. */
-    private static float shieldFlash(DefinedEnemyMob mob, int gameTime) {
+    private static float shieldFlash(DefinedEnemyMob mob, int gameTime, double interpolationAlpha) {
         OptionalInt hit = mob.moments().ticksSince(Moment.SHIELD_HIT, gameTime);
         return mob.appearance().lastShieldHit().share() >= LARGE_SHIELD_HIT
                 && EnemyMomentFrameBuilder.within(hit, SHIELD_FLASH_DURATION_TICKS)
-                ? 1f - (float) hit.getAsInt() / SHIELD_FLASH_DURATION_TICKS
+                ? Math.max(0f, 1f - (float) (hit.getAsInt() + interpolationAlpha) / SHIELD_FLASH_DURATION_TICKS)
                 : 0f;
     }
 

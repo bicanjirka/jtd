@@ -70,14 +70,15 @@ final class EnemyMomentFrameBuilder {
     }
 
     /** The gathering on a caster winding up an ability, faint while it hides. */
-    static CastGatherDraw gather(DefinedEnemyMob mob, EnemyStatusSpot at) {
+    static CastGatherDraw gather(DefinedEnemyMob mob, EnemyStatusSpot at, int gameTime, double interpolationAlpha) {
         Optional<CastWindUp> now = mob.moments().casting().windUp();
         if (now.isEmpty()) {
             return null;
         }
         CastWindUp windUp = now.get();
         CastLook look = lookFor(windUp.family());
-        return new CastGatherDraw(look, colorOf(windUp.gives(), look), at.x(), at.middle(), windUp.fill(), at.signAlpha());
+        return new CastGatherDraw(look, colorOf(windUp.gives(), look), at.x(), at.middle(),
+                mob.moments().casting().woundUpAt(gameTime, interpolationAlpha), at.signAlpha());
     }
 
     /**
@@ -165,7 +166,7 @@ final class EnemyMomentFrameBuilder {
      */
     private static MarkerLook colorOf(Optional<EffectKind> gives, CastLook look) {
         if (gives.isPresent()) {
-            return EnemyFrameBuilder.markerLookFor(gives.get());
+            return EffectMarkerLooks.of(gives.get());
         }
         return switch (look) {
             case HEAL -> MarkerLook.HEAL;

@@ -271,7 +271,7 @@ final class MobAbilities {
                 observer.report(new MobEvent.CastStarted(ability.term(), ability.cast()));
             }
         }
-        if (this.casting.windUp(caster.stats().value(EnemyStat.CAST_SPEED))) {
+        if (this.casting.windUp(caster.stats().value(EnemyStat.CAST_SPEED), gameTime)) {
             int index = this.casting.release(gameTime);
             Ability ability = this.abilities.get(index);
             if (ability.cast().stance() == CastStance.FOCUSED) {

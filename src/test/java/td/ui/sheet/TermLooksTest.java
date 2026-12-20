@@ -8,7 +8,7 @@ import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.TowerTerm;
 import td.tower.upgrade.UpgradeNode;
-import td.ui.enemy.EnemyFrameBuilder;
+import td.ui.enemy.EffectMarkerLooks;
 import td.ui.render.IconFace;
 import td.ui.render.Palette;
 import td.world.GameHost;
@@ -28,7 +28,7 @@ class TermLooksTest {
     void anEffectsToneIsItsBoardMarker() {
         IconFace face = TermLooks.faceOf(EffectKind.CHILL);
 
-        assertThat(face.tone()).isEqualTo(EnemyFrameBuilder.markerLookFor(EffectKind.CHILL));
+        assertThat(face.tone()).isEqualTo(EffectMarkerLooks.of(EffectKind.CHILL));
         assertThat(face.pictogram()).isEqualTo("effect.chill");
     }
 

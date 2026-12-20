@@ -14,7 +14,7 @@ import td.tower.TowerTerm;
 import td.tower.burst.BurstUpgrades;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
-import td.ui.enemy.EnemyFrameBuilder;
+import td.ui.enemy.EffectMarkerLooks;
 import td.ui.paint.PictogramCatalogue;
 import td.ui.render.EffectLook;
 import td.ui.render.IconFace;
@@ -99,7 +99,7 @@ public final class TermLooks {
 
     /** A kind that helps its carrier reads as a boon, whatever its category. */
     private static TermLook effect(EffectKind kind) {
-        return new TermLook(EnemyFrameBuilder.markerLookFor(kind),
+        return new TermLook(EffectMarkerLooks.of(kind),
                 kind.side() == Side.BUFF ? Palette.TERM_FRAME_BOON : frameOf(kind.category()));
     }
 

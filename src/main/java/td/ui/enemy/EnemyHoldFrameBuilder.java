@@ -27,7 +27,7 @@ final class EnemyHoldFrameBuilder {
         if (!active.contains(kind)) {
             return null;
         }
-        return new EnemyHoldDraw(EnemyFrameBuilder.markerLookFor(kind), body, 1f, at.middle(), at.hull(), at.seed(),
+        return new EnemyHoldDraw(EffectMarkerLooks.of(kind), body, 1f, at.middle(), at.hull(), at.seed(),
                 at.seconds(), at.signAlpha());
     }
 

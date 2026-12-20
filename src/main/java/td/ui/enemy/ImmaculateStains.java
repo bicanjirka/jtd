@@ -100,7 +100,7 @@ record ImmaculateStains(Map<EffectKind, Float> depths, List<Purge> lastPurge) {
         for (Map.Entry<EffectKind, Float> stain : this.depths.entrySet()) {
             int petal = ImmaculateLotus.petalOf(stain.getKey(), rings);
             if (stain.getValue() > dyes[petal].depth()) {
-                dyes[petal] = new Dye(Optional.of(EnemyFrameBuilder.markerLookFor(stain.getKey())), stain.getValue());
+                dyes[petal] = new Dye(Optional.of(EffectMarkerLooks.of(stain.getKey())), stain.getValue());
             }
         }
         return dyes;
