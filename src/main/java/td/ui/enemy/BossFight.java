@@ -36,6 +36,9 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) 
     private static final int IN_PLAY_TICKS = MomentLength.SLOW.ticks();
     /** A burst's shards land in this share of it, and lie till its end. */
     private static final float BURST_LANDS = 0.4f;
+    /** Its light turns into the new phase's over this share of its breaking out, just after the break is seen. */
+    private static final float LIGHT_TURNS_FROM = 0.04f;
+    private static final float LIGHT_TURNS_TO = 0.35f;
 
     /** Whether its last phase runs. */
     boolean isLast() {
@@ -46,6 +49,20 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) 
     float stage() {
         MobPhase phase = this.mob.appearance().phase();
         return phase.count() < 2 ? 1f : Math.min(1f, (float) phase.shown() / (phase.count() - 1));
+    }
+
+    /** How far through its fight's phases the phase before this one was; this one's for its first. */
+    float stageBefore() {
+        MobPhase phase = this.mob.appearance().phase();
+        return phase.count() < 2 ? 1f : Math.max(0f, (float) (phase.shown() - 1) / (phase.count() - 1));
+    }
+
+    /** How far its light has turned from the phase before's into this one's, 0 to 1: it turns as the boss breaks out. */
+    float lightChanged() {
+        if (this.mob.appearance().phase().shown() == 0 || gathered(this.mob) < 1f) {
+            return 1f;
+        }
+        return (float) Easing.inOut(LIGHT_TURNS_FROM, LIGHT_TURNS_TO, this.broken());
     }
 
     /** Whether the hit that broke its shield last broke it into its phase too, whose turn says so. */

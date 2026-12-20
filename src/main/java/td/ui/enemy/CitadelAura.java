@@ -73,7 +73,7 @@ final class CitadelAura implements BossAura {
                 double out = Easing.out(t);
                 rampart(blocks, wave, 6, cell + (wave.reach() - cell) * out, cell * (0.35 + 0.4 * out), 1.5 * t * t);
                 rampart(blocks, wave, 6, cell + (wave.reach() * 0.72 - cell) * out, cell * (0.3 + 0.2 * out), 2.5 * t * t);
-                blocks.paint(g2, STONE, SIDE, AuraShapes.ends(t));
+                blocks.paint(g2, STONE, SIDE, Math.min(1, t * 10) * AuraShapes.ends(t));
             }
             case SHIELD_BREAKS -> {
                 Glows.paint(g2, wave.x(), wave.y(), cell * 1.9, LOOK.lastLight(), 0.9 * (1 - t) * (1 - t));

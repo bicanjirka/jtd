@@ -26,6 +26,7 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The signs on enemies, and fallout ground | Shipped 2026-12-20 |
 | What enemies do: the grounds they leave, their casts, shields and arrivals, the wind behind one shoved, sprinting or hastened | Shipped 2026-12-20 |
 | The Sniper's shots, hits and muzzle fire | Shipped 2026-12-20 |
+| Each boss's light and the moments of its fight, cut from its own matter: entrance, turn, shield break, fall | Shipped 2026-12-20 |
 | The three families below it | Not started, in their order |
 
 Status marks: ✅ settled by the requester, ❔ needs the requester's answer, ⭐ the proposed answer.
@@ -94,6 +95,18 @@ Shipped; what the requester settled, all on 2026-12-20:
   - ❔ Whether the count still shows with the readouts Off, as the nest does today.
 - **The Ruby tower's birds** look like stray sparks, not birds.
 - **The reload steam** is still puffs of the older set.
+
+### 7. A boss's light and the moments of its fight
+
+Shipped; what the requester settled, all on 2026-12-20:
+
+- ✅ **Each boss its own matter**, after the draft of Talos, the Storm Twins, the Pilgrimage and the Long Winter: what lies
+  in its light, more of it each phase and changed in its last; what it draws in and bursts out with as it turns; a
+  footfall's worth as it enters; a burst as its shield breaks; and the largest over the whole board as it falls.
+- ✅ **No shared moment where the boss's own effects tell it:** the Long Winter's, the Grandmaster's and the Monolith's
+  fall, the Grandmaster's and the Caldera's burst, Talos's and the Untouchable's shield break. The Vigil's last phase
+  bursts in its own cross of light.
+- ✅ **A fall waits** for the standstill the boss's own fall holds the game for.
 
 ## Out of scope
 

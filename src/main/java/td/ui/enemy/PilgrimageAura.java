@@ -193,15 +193,15 @@ final class PilgrimageAura implements BossAura {
     private static void lampsOver(Graphics2D g2, BossWaveDraw wave, int cell, double t) {
         Path2D.Double pools = AuraShapes.path();
         Path2D.Double lamps = AuraShapes.path();
-        int n = 64;
+        int n = 36;
         for (int i = 2; i < n; i++) {
             double far = wave.reach() * Math.sqrt((i + 0.5) / n);
             double age = t - passes(far, wave.reach()) * 0.8;
             double up = Easing.inOut(0, 0.07, age) * (1 - Easing.inOut(0.08, 0.3, age));
             if (up > 0.02) {
                 double[] at = AuraShapes.round(wave.x(), wave.y(), i * GOLDEN, far);
-                diamond(pools, at[0], at[1], cell * 0.5 * up);
-                diamond(lamps, at[0], at[1], cell * 0.22 * up);
+                diamond(pools, at[0], at[1], cell * 0.9 * up);
+                diamond(lamps, at[0], at[1], cell * 0.4 * up);
             }
         }
         AuraShapes.fill(g2, WARM, 0.55, pools);

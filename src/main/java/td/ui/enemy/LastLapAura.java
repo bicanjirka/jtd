@@ -86,13 +86,21 @@ final class LastLapAura implements BossAura {
             case BURSTS -> streaks(g2, wave, cell, 22, t);
             case SHIELD_BREAKS -> {
                 Glows.paint(g2, wave.x(), wave.y(), cell * 1.9, LOOK.lastLight(), 0.9 * (1 - t) * (1 - t));
-                Path2D.Double chevrons = AuraShapes.path();
-                for (int i = 0; i < 10; i++) {
-                    double angle = (i + 0.4 * Noise.of(i)) * EnemyEffects.TAU / 10;
-                    double[] at = AuraShapes.round(wave.x(), wave.y(), angle, cell * 0.6 + AuraShapes.thrown(wave.reach(), i, t));
-                    pointing(chevrons, at[0], at[1], angle, cell * 0.34 * (1 - 0.6 * t * t));
+                // Its wheels come off: four tyres bounding away, their hubs turning as they roll.
+                Path2D.Double tyres = AuraShapes.path();
+                Path2D.Double hubs = AuraShapes.path();
+                for (int i = 0; i < 4; i++) {
+                    double angle = (i + 0.5) * EnemyEffects.TAU / 4 + 0.3 * Noise.of(i);
+                    double far = cell * 0.5 + AuraShapes.thrown(wave.reach() - cell * 0.5, i, t);
+                    double[] at = AuraShapes.round(wave.x(), wave.y(), angle, far);
+                    double size = cell * 0.34;
+                    double hop = Math.abs(Math.sin(t * 9 + i)) * cell * 0.3 * (1 - t);
+                    AuraShapes.addDisc(tyres, at[0], at[1] - hop, size);
+                    double[] hub = AuraShapes.round(at[0], at[1] - hop, far / size, size * 0.15);
+                    AuraShapes.addDisc(hubs, hub[0], hub[1], size * 0.42);
                 }
-                AuraShapes.fill(g2, GOLD, AuraShapes.ends(t), chevrons);
+                AuraShapes.fill(g2, TRACK, AuraShapes.ends(t), tyres);
+                AuraShapes.fill(g2, GOLD, AuraShapes.ends(t), hubs);
             }
             case FALLS -> {
                 streaks(g2, wave, cell, 14, t * 1.4);
@@ -130,13 +138,13 @@ final class LastLapAura implements BossAura {
     /** Streamers and paper thrown up over the board, coming down where they land. */
     private static void confetti(Graphics2D g2, BossWaveDraw wave, int cell, double t) {
         Path2D.Double[] tones = {AuraShapes.path(), AuraShapes.path(), AuraShapes.path()};
-        int n = 66;
+        int n = 40;
         for (int i = 0; i < n; i++) {
             double own = Math.clamp(t * 1.25 - 0.2 * Noise.of(i + 3), 0, 1);
             double far = AuraShapes.spreadFar(i, n, wave.reach()) * Easing.out(Math.min(1, own * 2.4));
             double[] at = AuraShapes.round(wave.x(), wave.y(), i * 2.399963, far);
             double drop = cell * 1.6 * Easing.inOut(0.4, 1, own);
-            double size = cell * (0.16 + 0.12 * Noise.of(i + 5)) * (1 - Easing.inOut(0.85, 1, t));
+            double size = cell * (0.32 + 0.22 * Noise.of(i + 5)) * (1 - Easing.inOut(0.85, 1, t));
             double turn = i + own * (5 + 6 * Noise.of(i + 7));
             double flat = Math.abs(Math.cos(own * 9 + i));
             Path2D.Double into = tones[i % 3];

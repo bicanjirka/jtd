@@ -14,8 +14,8 @@ import java.awt.Graphics2D;
 import java.awt.geom.Path2D;
 
 /**
- * The Immaculate's light: feathers laid round it like the plumes of folded wings, a ring more each phase and gold in its
- * last. Feathers drift in as it turns and are swept out over the board with a beat of wings; as it falls, they rain
+ * The Immaculate's light: its wings laid on the ground to either side, a row of plumes more each phase, spread wide
+ * and gold in its last. Feathers drift in as it turns and are swept out over the board with a beat of wings; as it falls, they rain
  * down all over the board.
  */
 final class ImmaculateAura implements BossAura {
@@ -28,17 +28,22 @@ final class ImmaculateAura implements BossAura {
     @Override
     public void lying(Graphics2D g2, double r, boolean last, double stage) {
         Glows.paint(g2, 0, 0, r * 0.9, LOOK.light(last), 0.55);
-        Feathers feathers = new Feathers();
-        int rings = last ? 3 : 1 + (int) Math.round(1.4 * stage);
-        for (int ring = rings - 1; ring >= 0; ring--) {
-            int n = 12 + ring * 2;
-            for (int i = 0; i < n; i++) {
-                double angle = (i + ring * 0.5) * EnemyEffects.TAU / n;
-                double[] at = AuraShapes.round(0, 0, angle, r * (0.36 + 0.15 * ring));
-                feathers.add(at[0], at[1], angle + 0.35, r * (0.3 - 0.03 * ring), (i + ring) % 2);
+        // Its wings laid on the ground to either side, a row of plumes more each phase, spread wide in its last.
+        int rows = last ? 3 : 1 + (int) Math.round(1.4 * stage);
+        double spread = last ? 1.5 : 1.0 + 0.2 * stage;
+        for (int row = 0; row < rows; row++) {
+            Feathers feathers = new Feathers();
+            int n = 7 - row;
+            for (int side = -1; side <= 1; side += 2) {
+                for (int j = 0; j < n; j++) {
+                    double down = -0.35 + spread * j / (n - 1);
+                    double angle = side > 0 ? down : Math.PI - down;
+                    double length = r * (0.78 - 0.2 * row) * (1 - 0.4 * j / (n - 1));
+                    feathers.add(side * r * 0.12, -r * 0.1 + row * r * 0.03, angle, length, j % 2);
+                }
             }
+            feathers.paint(g2, last ? GOLD : VANE, 0.88);
         }
-        feathers.paint(g2, last ? GOLD : VANE, 0.85);
     }
 
     /** Feathers: the vane, the shaded half of it, and the quill. */
@@ -86,7 +91,7 @@ final class ImmaculateAura implements BossAura {
             }
             case BURSTS -> {
                 Glows.paint(g2, wave.x(), wave.y(), cell * 3, LOOK.light(wave.last()), 0.9 * Math.max(0, 1 - t * 2));
-                sweep(feathers, wave, cell, 30, 1.6, t);
+                sweep(feathers, wave, cell, 18, 1.6, t);
                 feathers.paint(g2, vane, AuraShapes.ends(t));
             }
             case SHIELD_BREAKS -> {
@@ -103,14 +108,15 @@ final class ImmaculateAura implements BossAura {
                 shards.paint(g2, VANE, SHADE, AuraShapes.ends(t));
             }
             case FALLS -> {
-                Glows.paint(g2, wave.x(), wave.y(), cell * 3.5, GOLD, 0.9 * (1 - t) * (1 - t));
-                int n = 70;
+                double flash = 1 - Math.min(1, t * 3);
+                Glows.paint(g2, wave.x(), wave.y(), cell * 3.5, GOLD, 0.9 * flash * flash);
+                int n = 40;
                 for (int i = 0; i < n; i++) {
                     double own = Math.clamp(t * 1.2 - 0.25 * Noise.of(i + 3), 0, 1);
                     double[] at = AuraShapes.spread(wave.x(), wave.y(), i, n, wave.reach());
                     double drop = cell * 2.2 * (Easing.out(own) - 1);
                     double sway = Math.sin(own * 7 + i) * cell * 0.5;
-                    double size = cell * (0.85 + 0.5 * Noise.of(i + 5)) * Math.min(1, own * 6) * (1 - Easing.inOut(0.8, 1, t));
+                    double size = cell * (1.3 + 0.7 * Noise.of(i + 5)) * Math.min(1, own * 6) * (1 - Easing.inOut(0.8, 1, t));
                     feathers.add(at[0] + sway, at[1] + drop, Math.PI / 2 + Math.cos(own * 7 + i) * 0.8, size, i % 2);
                 }
                 feathers.paint(g2, VANE, 0.95);
@@ -125,7 +131,7 @@ final class ImmaculateAura implements BossAura {
             double angle = i * EnemyEffects.TAU / n + turns * out * (i % 2 == 0 ? 1 : -1) * 0.5;
             double far = cell * 0.8 + (wave.reach() - cell) * out * (0.4 + 0.6 * Noise.of(i + 8));
             double[] at = AuraShapes.round(wave.x(), wave.y(), angle, far);
-            feathers.add(at[0], at[1], angle + 0.4 + 2 * t, cell * (0.9 + 0.5 * Noise.of(i + 7)) * (1 - 0.5 * t * t), i % 2);
+            feathers.add(at[0], at[1], angle + 0.4 + 2 * t, cell * (1.2 + 0.6 * Noise.of(i + 7)) * (1 - 0.5 * t * t), i % 2);
         }
     }
 }

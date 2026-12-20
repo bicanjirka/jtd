@@ -114,13 +114,13 @@ final class UntouchableAura implements BossAura {
     private static void petals(Graphics2D g2, BossWaveDraw wave, int cell, double t) {
         Glows.paint(g2, wave.x(), wave.y(), cell * 3.5, LOOK.light(), 0.9 * (1 - t) * (1 - t));
         Path2D.Double[] tones = {AuraShapes.path(), AuraShapes.path(), AuraShapes.path()};
-        int n = 110;
+        int n = 60;
         for (int i = 0; i < n; i++) {
             double far = AuraShapes.spreadFar(i, n, wave.reach());
             double own = Math.clamp((t - 0.25 * Noise.of(i + 3)) / 0.5, 0, 1);
             double[] at = AuraShapes.spread(wave.x(), wave.y(), i, n, wave.reach() * (1 - 0.25 * (1 - Easing.out(own))));
             double lifted = (1 - Easing.inOut(own)) * cell * (1.5 + 2 * Noise.of(i + 5));
-            double size = cell * (0.46 + 0.36 * Noise.of(i + 9)) * Math.min(1, own * 5) * (1 - Easing.inOut(0.78, 1, t - 0.05 * far / wave.reach()));
+            double size = cell * (0.8 + 0.5 * Noise.of(i + 9)) * Math.min(1, own * 5) * (1 - Easing.inOut(0.78, 1, t - 0.05 * far / wave.reach()));
             if (size > 0) {
                 double turn = i + 2.2 * Math.sin(own * 4 + i);
                 AuraShapes.addLeaf(tones[i % 3], at[0] + Math.sin(own * 6 + i) * cell * 0.3 * (1 - own), at[1] - lifted, turn, size, size * 0.62, 0.15);

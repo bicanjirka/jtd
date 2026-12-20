@@ -79,11 +79,12 @@ final class WardenAura implements BossAura {
     }
 
     /**
-     * Comb built cell by cell out to {@code reach} as the front comes by, each cell {@code size} of a cell across, filled
-     * with honey and melting away after {@code stays} of the moment.
+     * Comb built cell by cell out to {@code reach} as the front comes by, each cell {@code size} of a cell across: hollow
+     * wax walls, honey in some of them. It fades as one after {@code stays} of the moment.
      */
     private static void comb(Graphics2D g2, BossWaveDraw wave, int cell, double size, double reach, double t, double stays) {
         Path2D.Double walls = AuraShapes.path();
+        walls.setWindingRule(Path2D.WIND_EVEN_ODD);
         Path2D.Double honey = AuraShapes.path();
         double side = cell * size;
         int rings = (int) Math.ceil(reach / (side * 1.5));
@@ -92,25 +93,27 @@ final class WardenAura implements BossAura {
                 double x = side * SQRT3 * (q + s / 2.0);
                 double y = side * 1.5 * s;
                 double far = Math.hypot(x, y);
+                double kept = Noise.of(Math.floorMod(q * 31 + s * 17, 997) + 900);
                 // Only some cells of the comb, so that it stays open and what walks under it is seen.
-                if (far > reach || far < cell * 0.8 || Noise.of(Math.floorMod(q * 31 + s * 17, 997) + 900) > 0.55 - 0.25 * far / reach) {
+                if (far > reach || far < cell * 0.8 || kept > 0.55 - 0.25 * far / reach) {
                     continue;
                 }
-                double age = t - 0.65 * AuraShapes.passes(far, reach);
-                double up = Easing.out(Math.clamp(age * 8, 0, 1));
-                double melted = Easing.inOut(stays, stays + 0.2, age);
-                if (up <= 0.02 || melted >= 1) {
+                double up = Easing.out(Math.clamp((t - 0.65 * AuraShapes.passes(far, reach)) * 8, 0, 1));
+                if (up <= 0.02) {
                     continue;
                 }
                 double cx = wave.x() + x;
-                double cy = wave.y() + y + melted * side * 0.8;
-                AuraShapes.add(walls, AuraShapes.hexagon(cx, cy, side * 0.92 * up * (1 - melted), Math.PI / 6));
-                double fill = Easing.inOut(0.05, 0.2, age);
-                AuraShapes.add(honey, AuraShapes.hexagon(cx, cy + side * 0.1 * melted, side * 0.65 * up * fill * (1 - 0.6 * melted), Math.PI / 6));
+                double cy = wave.y() + y;
+                AuraShapes.add(walls, AuraShapes.hexagon(cx, cy, side * 0.92 * up, Math.PI / 6));
+                AuraShapes.add(walls, AuraShapes.hexagon(cx, cy, side * 0.7 * up, Math.PI / 6));
+                if (kept < 0.25) {
+                    AuraShapes.add(honey, AuraShapes.hexagon(cx, cy, side * 0.6 * up, Math.PI / 6));
+                }
             }
         }
-        AuraShapes.fill(g2, WAX, 0.9, walls);
-        AuraShapes.fill(g2, HONEY, 0.95, honey);
+        double shows = 1 - Easing.inOut(stays, Math.min(1, stays + 0.4), t);
+        AuraShapes.fill(g2, WAX, 0.9 * shows, walls);
+        AuraShapes.fill(g2, HONEY, 0.9 * shows, honey);
     }
 
     /** Her drones flying in to her from all sides, weaving as they come. */

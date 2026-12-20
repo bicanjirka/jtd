@@ -15,8 +15,8 @@ import java.awt.geom.Path2D;
 
 /**
  * The Iron Colossus's light: the grate of its furnace on the ground under it, riveted iron with the fire showing between
- * the bars, wider each phase and white in its last. Sparks are drawn in as it turns, and it bursts in sparks and iron
- * plates.
+ * the bars, wider each phase and white in its last. It steps on in the print of its iron foot. Sparks are drawn in as it
+ * turns, and it bursts in sparks and iron plates.
  */
 final class ColossusAura implements BossAura {
 
@@ -29,18 +29,17 @@ final class ColossusAura implements BossAura {
     @Override
     public void lying(Graphics2D g2, double r, boolean last, double stage) {
         Glows.paint(g2, 0, 0, r * 0.95, LOOK.light(last), 0.7);
-        if (last) {
-            AuraShapes.fill(g2, WHITE_HOT, 0.8, AuraShapes.star(0, 0, r * 0.75, 0.2, 10, 0.35));
-            return;
-        }
-        grate(g2, 0, 0, r * 0.62, stage, 0.9);
+        grate(g2, 0, 0, r * (last ? 0.72 : 0.62), last ? 1 : stage, 0.9, last);
     }
 
-    /** The grate {@code r} wide round ({@code x, y}): fire, and the bars over it with their rivets, apart by {@code open}. */
-    private static void grate(Graphics2D g2, double x, double y, double r, double open, double alpha) {
+    /**
+     * The grate {@code r} wide round ({@code x, y}): fire, and the bars over it with their rivets, apart by {@code open};
+     * a {@code white} one burns white through bars glowing red.
+     */
+    private static void grate(Graphics2D g2, double x, double y, double r, double open, double alpha, boolean white) {
         Path2D.Double fire = AuraShapes.path();
         AuraShapes.addDisc(fire, x, y, r);
-        AuraShapes.fill(g2, FIRE, alpha * 0.6, fire);
+        AuraShapes.fill(g2, white ? WHITE_HOT : FIRE, alpha * (white ? 0.8 : 0.6), fire);
         SolidPieces bars = new SolidPieces();
         Path2D.Double rivets = AuraShapes.path();
         int n = 6;
@@ -53,8 +52,8 @@ final class ColossusAura implements BossAura {
                 AuraShapes.addDisc(rivets, x + k * half * 0.82, y + across, pitch * 0.12);
             }
         }
-        bars.paint(g2, IRON, IRON_SIDE, alpha);
-        AuraShapes.fill(g2, FIRE, alpha, rivets);
+        bars.paint(g2, white ? BeingPainter.mix(IRON, FIRE, 0.6) : IRON, IRON_SIDE, alpha);
+        AuraShapes.fill(g2, white ? WHITE_HOT : FIRE, alpha, rivets);
     }
 
     @Override
@@ -62,8 +61,16 @@ final class ColossusAura implements BossAura {
         double t = wave.share();
         switch (wave.moment()) {
             case ENTERS -> {
-                // Its furnace's grate stamped into the ground as it steps on, the fire in it going down.
-                grate(g2, wave.x(), wave.y(), wave.reach() * (0.3 + 0.15 * Easing.out(t)), 1 - t, AuraShapes.ends(t));
+                // The print of its iron foot, glowing where it pressed and cooling, and sparks struck off it.
+                double pressed = Easing.out(Math.min(1, t * 6));
+                SolidPieces sole = new SolidPieces();
+                double[] at = AuraShapes.round(wave.x(), wave.y(), Math.PI * 0.8, cell * 0.5);
+                sole.add(cell * 0.06, AuraShapes.block(at[0], at[1], cell * 0.62 * pressed, cell * 0.36 * pressed, -0.5));
+                sole.paint(g2, IRON_SIDE, IRON_SIDE, 0.95 * AuraShapes.ends(t));
+                Path2D.Double glow = AuraShapes.path();
+                AuraShapes.add(glow, AuraShapes.block(at[0], at[1], cell * 0.46 * pressed, cell * 0.22 * pressed, -0.5));
+                AuraShapes.fill(g2, BeingPainter.mix(FIRE, IRON_SIDE, Easing.inOut(0.1, 0.7, t)), AuraShapes.ends(t), glow);
+                sparks(g2, wave, cell, 8, t, false);
             }
             case GATHERS -> {
                 Glows.paint(g2, wave.x(), wave.y(), cell * (1.2 + t), FIRE, 0.85 * t * t);

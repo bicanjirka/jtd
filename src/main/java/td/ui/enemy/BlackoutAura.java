@@ -17,7 +17,7 @@ import java.awt.Graphics2D;
 import java.awt.geom.Path2D;
 
 /**
- * The Blackout's light: the cables of its grid running out from under it, square-cornered, with current pulsing out
+ * The Blackout's light: the cables of its grid round it, square-cornered, with current pulsing out
  * along them, more each phase. Current runs in as it turns and the grid lights up over the board; as it falls the
  * board's lamps come back, every one in a lamp's own colour.
  */
@@ -33,23 +33,25 @@ final class BlackoutAura implements BossAura {
         Glows.paint(g2, 0, 0, r * 0.85, LOOK.light(last), 0.55);
         Path2D.Double cables = AuraShapes.path();
         Path2D.Double pads = AuraShapes.path();
-        int n = 4 + (int) Math.round(4 * stage);
+        int n = last ? 2 * CABLES : 4 + (int) Math.round(4 * stage);
         for (int i = 0; i < n; i++) {
-            double[][] run = cable(0, 0, i, r * 0.3, r * 0.92);
-            cables.append(BoltShapes.band(run, _ -> r * 0.022), false);
-            AuraShapes.add(pads, AuraShapes.block(run[2][0], run[2][1], r * 0.045, r * 0.045, Math.PI / 4));
+            double[][] run = cable(0, 0, i, r * 0.42, r * 0.95);
+            cables.append(BoltShapes.band(run, _ -> r * 0.03), false);
+            AuraShapes.add(pads, AuraShapes.block(run[0][0], run[0][1], r * 0.05, r * 0.05, Math.PI / 4));
+            AuraShapes.add(pads, AuraShapes.block(run[2][0], run[2][1], r * 0.05, r * 0.05, Math.PI / 4));
         }
-        AuraShapes.fill(g2, CABLE, 0.9, cables);
+        // In its last phase its whole grid carries current.
+        AuraShapes.fill(g2, last ? BeingPainter.mix(CABLE, CURRENT, 0.55) : CABLE, 0.92, cables);
         AuraShapes.fill(g2, LOOK.light(last), 0.95, pads);
     }
 
     /** Cable {@code i}: out from {@code from} to an elbow, then on at a slant to {@code to}. */
     private static double[][] cable(double x, double y, int i, double from, double to) {
         double angle = (i % CABLES) * EnemyEffects.TAU / CABLES + (i >= CABLES ? Math.PI / CABLES : 0);
-        double turn = (i % 2 == 0 ? 1 : -1) * Math.PI / 4;
+        double turn = (i % 2 == 0 ? 1 : -1) * Math.PI / 2;
         double[] start = AuraShapes.round(x, y, angle, from);
-        double[] elbow = AuraShapes.round(x, y, angle, from + (to - from) * 0.45);
-        double[] end = AuraShapes.round(elbow[0], elbow[1], angle + turn, (to - from) * 0.55);
+        double[] elbow = AuraShapes.round(x, y, angle, from + (to - from) * 0.6);
+        double[] end = AuraShapes.round(elbow[0], elbow[1], angle + turn, (to - from) * 0.5);
         return new double[][] {start, elbow, end};
     }
 
@@ -70,7 +72,7 @@ final class BlackoutAura implements BossAura {
         Path2D.Double pulses = AuraShapes.path();
         for (int i = 0; i < n; i++) {
             double share = EnemyEffects.frac(light.seconds() * (light.last() ? 0.7 : 0.4) + Noise.of(i));
-            double[] at = along(cable(light.x(), light.y(), i, r * 0.3, r * 0.92), share);
+            double[] at = along(cable(light.x(), light.y(), i, r * 0.42, r * 0.95), share);
             AuraShapes.addDisc(pulses, at[0], at[1], r * 0.035 * Math.sin(Math.PI * share));
         }
         AuraShapes.fill(g2, CURRENT, shows, pulses);
@@ -138,18 +140,24 @@ final class BlackoutAura implements BossAura {
             lamps[k] = AuraShapes.path();
         }
         Path2D.Double hearts = AuraShapes.path();
-        int n = 52;
+        Path2D.Double[] halos = new Path2D.Double[lamps.length];
+        for (int k = 0; k < lamps.length; k++) {
+            halos[k] = AuraShapes.path();
+        }
+        int n = 30;
         for (int i = 1; i < n; i++) {
             double age = t - 0.6 * AuraShapes.passes(AuraShapes.spreadFar(i, n, wave.reach()), wave.reach());
             double lit = Easing.out(Math.clamp(age * 8, 0, 1)) * (1 - Easing.inOut(0.75, 1, t));
             if (lit > 0.02) {
                 double[] at = AuraShapes.spread(wave.x(), wave.y(), i, n, wave.reach());
-                double size = cell * (0.22 + 0.1 * Noise.of(i + 5)) * lit * (1 + 0.4 * Math.max(0, 1 - age * 5));
-                AuraShapes.add(lamps[i % lamps.length], AuraShapes.block(at[0], at[1], size, size, Math.PI / 4));
-                AuraShapes.add(hearts, AuraShapes.block(at[0], at[1], size * 0.4, size * 0.4, Math.PI / 4));
+                double size = cell * (0.42 + 0.2 * Noise.of(i + 5)) * lit * (1 + 0.3 * Math.max(0, 1 - age * 5));
+                AuraShapes.addDisc(halos[i % lamps.length], at[0], at[1], size * 2);
+                AuraShapes.addDisc(lamps[i % lamps.length], at[0], at[1], size);
+                AuraShapes.addDisc(hearts, at[0] - size * 0.15, at[1] - size * 0.2, size * 0.45);
             }
         }
         for (int k = 0; k < lamps.length; k++) {
+            AuraShapes.fill(g2, BossLooks.lamp(k), 0.3, halos[k]);
             AuraShapes.fill(g2, BossLooks.lamp(k), 0.95, lamps[k]);
         }
         AuraShapes.fill(g2, Color.WHITE, 0.95, hearts);

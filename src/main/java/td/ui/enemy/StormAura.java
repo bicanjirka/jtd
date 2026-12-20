@@ -118,7 +118,7 @@ final class StormAura implements BossAura {
             }
             case GATHERS -> gather(g2, wave, cell);
             case BURSTS -> {
-                clap(g2, wave, this.thunder ? 24 : 18, (this.thunder ? 1.25 : 0.8) * cell, t, 1);
+                banks(g2, wave, this.thunder ? 7 : 5, cell, t);
                 forks(g2, wave, this.thunder ? 7 : 11, 0.2 * cell, t * 2, 0);
             }
             case SHIELD_BREAKS -> {
@@ -126,9 +126,8 @@ final class StormAura implements BossAura {
                 forks(g2, wave, 8, 0.15 * cell, t * 1.8, 20);
             }
             case FALLS -> {
-                clap(g2, wave, this.thunder ? 26 : 20, (this.thunder ? 1.4 : 1.0) * cell, t, 1);
-                forks(g2, wave, this.thunder ? 7 : 11, 0.24 * cell, t * 2, 0);
-                forks(g2, wave, this.thunder ? 6 : 9, 0.15 * cell, (t - 0.28) * 2, 60);
+                banks(g2, wave, this.thunder ? 8 : 6, cell, t);
+                forks(g2, wave, this.thunder ? 5 : 7, 0.13 * cell, t * 2, 0);
             }
         }
     }
@@ -139,7 +138,7 @@ final class StormAura implements BossAura {
             return;
         }
         Path2D.Double path = AuraShapes.path();
-        double grown = Easing.out(Math.min(1, 0.35 + t * 4));
+        double grown = Easing.out(Math.min(1, 0.1 + t * 7));
         for (int i = 0; i < n; i++) {
             double angle = (i + 0.6 * Noise.of(i + seed)) * EnemyEffects.TAU / n + seed;
             double to = wave.reach() * (0.6 + 0.4 * Noise.of(i + seed + 5));
@@ -149,21 +148,43 @@ final class StormAura implements BossAura {
         AuraShapes.fill(g2, BeingPainter.mix(CLOUD_LIT, BOLT, 1 - t), 1 - t * t, path);
     }
 
-    /** The clap: one bank of cloud rolled out in a ring, thinning the further it has come. */
-    private static void clap(Graphics2D g2, BossWaveDraw wave, int n, double puff, double t, double strength) {
-        double front = wave.reach() * (0.06 + 0.94 * Easing.out(t));
-        double step = EnemyEffects.TAU / n;
+    /** The clap over the board: banks of cloud rolling out apart, each a few puffs, thinning as they go. */
+    private static void banks(Graphics2D g2, BossWaveDraw wave, int n, int cell, double t) {
         Path2D.Double body = AuraShapes.path();
         Path2D.Double lit = AuraShapes.path();
         for (int i = 0; i < n; i++) {
+            double angle = (i + 0.5 * Noise.of(i + 80)) * EnemyEffects.TAU / n;
+            double far = cell + wave.reach() * (0.55 + 0.35 * Noise.of(i + 81)) * Easing.out(t);
+            double size = cell * (0.8 + 0.4 * Noise.of(i + 82)) * (1 - 0.4 * t);
+            for (int k = -1; k <= 1; k++) {
+                double[] at = AuraShapes.round(wave.x(), wave.y(), angle + k * size * 0.9 / far, far - Math.abs(k) * size * 0.3);
+                double own = size * (k == 0 ? 1 : 0.72);
+                AuraShapes.addDisc(body, at[0], at[1], own);
+                AuraShapes.addDisc(lit, at[0] - own * 0.12, at[1] - own * 0.24, own * 0.72);
+            }
+        }
+        double shows = Math.min(1, 2.5 * (1 - Easing.inOut(0.25, 1, t)));
+        AuraShapes.fill(g2, CLOUD, 0.75 * shows, body);
+        AuraShapes.fill(g2, CLOUD_LIT, 0.75 * shows, lit);
+    }
+
+    /** The clap: one bank of cloud rolled out in a ring, thinning the further it has come. */
+    private static void clap(Graphics2D g2, BossWaveDraw wave, int n, double puff, double t, double strength) {
+        double front = wave.reach() * (0.06 + 0.94 * Easing.out(t));
+        // As many puffs as touch their neighbours, so the bank never falls into beads nor swells over the board.
+        double size0 = Math.min(front * 0.5, puff);
+        int count = Math.max(n, (int) Math.ceil(EnemyEffects.TAU * front / (size0 * 1.3)));
+        double step = EnemyEffects.TAU / count;
+        Path2D.Double body = AuraShapes.path();
+        Path2D.Double lit = AuraShapes.path();
+        for (int i = 0; i < count; i++) {
             double angle = (i + 0.5 * Noise.of(i + 90)) * step;
-            // Wide enough to touch its neighbours, so the bank never falls into beads.
-            double size = Math.max(Math.min(front * 0.5, puff) * (0.7 + 0.5 * Noise.of(i + 95)), front * step * (0.62 + 0.14 * Noise.of(i + 96)));
+            double size = size0 * (0.75 + 0.4 * Noise.of(i + 95));
             double[] at = AuraShapes.round(wave.x(), wave.y(), angle, front - size * (0.8 + 0.5 * Noise.of(i + 99)));
             AuraShapes.addDisc(body, at[0], at[1], size);
             AuraShapes.addDisc(lit, at[0] - size * 0.12, at[1] - size * 0.24, size * 0.74);
         }
-        double shows = strength * Math.min(1, 1.5 * (1 - t));
+        double shows = strength * Math.min(1, 2.2 * (1 - t)) * (1 - 0.45 * t);
         AuraShapes.fill(g2, CLOUD, 0.62 * shows, body);
         AuraShapes.fill(g2, CLOUD_LIT, 0.62 * shows, lit);
     }

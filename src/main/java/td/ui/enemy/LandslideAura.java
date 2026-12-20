@@ -81,11 +81,11 @@ final class LandslideAura implements BossAura {
             case BURSTS -> roll(g2, boulders, wave, cell, 17, 0.5, t);
             case SHIELD_BREAKS -> {
                 Glows.paint(g2, wave.x(), wave.y(), cell * 1.9, LOOK.lastLight(), 0.9 * (1 - t) * (1 - t));
-                for (int i = 0; i < 10; i++) {
-                    double[] at = AuraShapes.round(wave.x(), wave.y(), (i + 0.5 * Noise.of(i)) * EnemyEffects.TAU / 10, cell * 0.5 + AuraShapes.thrown(wave.reach() - cell * 0.5, i, t));
-                    boulders.add(at[0], at[1], cell * (0.22 + 0.2 * Noise.of(i + 6)) * (1 - 0.6 * t * t), i + t * 3, i, 1);
+                for (int i = 0; i < 8; i++) {
+                    double[] at = AuraShapes.round(wave.x(), wave.y(), (i + 0.5 * Noise.of(i)) * EnemyEffects.TAU / 8, cell * 0.5 + AuraShapes.thrown(wave.reach() - cell * 0.5, i, t));
+                    boulders.add(at[0], at[1], cell * (0.4 + 0.3 * Noise.of(i + 6)) * (1 - 0.5 * t * t), i + t * 3, i, 1);
                 }
-                boulders.paint(g2, LOOK.lastLight(), AuraShapes.ends(t));
+                boulders.paint(g2, LOOK.light(wave.last()), AuraShapes.ends(t));
             }
             case FALLS -> {
                 tufts(g2, wave, cell, t);

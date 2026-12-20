@@ -88,7 +88,7 @@ final class BossFrameBuilder {
     /** The light breathes: how fast, on the wall clock, and by how much. */
     private static final float BREATH_RATE = 1.4f;
     private static final float BREATH_SHARE = 0.16f;
-    /** Turning into a phase: the light it draws in, its rings, its shaking and the flare it breaks out with. */
+    /** Turning into a phase: what it draws in, its shaking and the flare it breaks out with. */
     private static final float GATHER_CELLS = 4.5f;
     private static final float SHAKE_RATE = 52f;
     private static final float SHAKE_SHARE = 0.14f;
@@ -146,11 +146,18 @@ final class BossFrameBuilder {
         float dark = this.fight.isLast() ? 1f : night;
         float breath = 1f - BREATH_SHARE * (0.5f + 0.5f * (float) Math.sin(at.seconds() * BREATH_RATE));
         float radius = LIGHT_CELLS * (1f + NIGHT_WIDENS * night) * this.mob.cellSize() * this.lightShare();
-        draws.add(new BossLightDraw(this.look, at.x(), footY, radius, this.fight.isLast(), this.fight.stage(),
-                (LIGHT_LEAST + LIGHT_IN_DARK * dark + NIGHT_STRENGTHENS * night) * breath * at.signAlpha(), at.seconds()));
+        float strength = (LIGHT_LEAST + LIGHT_IN_DARK * dark + NIGHT_STRENGTHENS * night) * breath * at.signAlpha();
+        // As it breaks into a phase, its light turns from the phase before's into this one's.
+        float changed = this.fight.lightChanged();
+        if (changed < 1f) {
+            draws.add(new BossLightDraw(this.look, at.x(), footY, radius, false, this.fight.stageBefore(), strength * (1f - changed), at.seconds()));
+        }
+        if (changed > 0f) {
+            draws.add(new BossLightDraw(this.look, at.x(), footY, radius, this.fight.isLast(), this.fight.stage(), strength * changed, at.seconds()));
+        }
         // A body that broke off another came with that one's turn, and takes none of its own while it lives.
         if (this.mob.appearance().fight().brokeOffAt().isEmpty() || this.mob.isDead()) {
-            this.addTurn(draws, at.x(), footY);
+            this.addTurn(draws, at.x(), footY, BossWaveDraw.Moment.BURSTS);
         }
         if (this.mob.appearance().phase().shown() == 0) {
             this.addWave(draws, BossWaveDraw.Moment.ENTERS, at.x(), footY, ENTERS_CELLS, this.fight.since(Moment.PHASE_BEGAN, WAVES_TICKS) / WAVES_TICKS);
@@ -162,15 +169,15 @@ final class BossFrameBuilder {
         return draws;
     }
 
-    /** Its turn into a later phase: what it draws in to it, then what bursts out over the board. */
-    private void addTurn(List<BossDraw> draws, float x, float footY) {
+    /** Its turn into a later phase: what it draws in to it, then what bursts out over the board as {@code bursts}. */
+    private void addTurn(List<BossDraw> draws, float x, float footY, BossWaveDraw.Moment bursts) {
         float gathered = BossFight.gathered(this.mob);
         float broken = this.fight.broken();
         if (gathered < 1f) {
             this.addWave(draws, BossWaveDraw.Moment.GATHERS, x, footY, GATHER_CELLS, gathered);
         } else if (broken < 1f) {
             Vec2 from = this.fight.brokeAt(x, footY);
-            this.addWave(draws, BossWaveDraw.Moment.BURSTS, (float) from.x(), (float) from.y(), PHASE_CELLS, broken);
+            this.addWave(draws, bursts, (float) from.x(), (float) from.y(), PHASE_CELLS, broken);
         }
     }
 
@@ -223,7 +230,7 @@ final class BossFrameBuilder {
         return BODIES.getOrDefault(look, BossBody.BARE);
     }
 
-    /** What a boss that was killed leaves where it fell: its light flaring up and out over the whole board. {@code seconds} is the wall clock. */
+    /** What a boss that was killed leaves where it fell: its fall over the whole board. {@code seconds} is the wall clock. */
     List<BossDraw> fallen(float seconds) {
         if (!this.mob.appearance().phase().isFight() || this.mob.fate() != EnemyInspection.Fate.KILLED) {
             return List.of();
@@ -233,13 +240,14 @@ final class BossFrameBuilder {
         float y = (float) this.mob.getY();
         if (this.mob.appearance().fight().goesOn()) {
             if (SplitBodies.breaksApart(this.mob)) {
-                this.addTurn(draws, x, y);
+                this.addTurn(draws, x, y, BossWaveDraw.Moment.BURSTS);
             }
             draws.addAll(this.body().fallen(this.fight, x, y, seconds));
             return draws;
         }
         if (this.mob.appearance().phase().fellStill()) {
-            this.addTurn(draws, x, y);
+            // The turn its fall stands the game still for bursts out as its fall.
+            this.addTurn(draws, x, y, BossWaveDraw.Moment.FALLS);
             draws.addAll(this.body().fallen(this.fight, x, y, seconds));
             return draws;
         }

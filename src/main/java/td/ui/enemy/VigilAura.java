@@ -15,7 +15,8 @@ import java.awt.geom.Path2D;
 
 /**
  * The Vigil's light: a rose window thrown on the floor, its lancets lit ring by ring from phase to phase. Shafts close
- * on it as it turns and candles are lit over the board ring after ring; as it falls they are lit once more and snuffed.
+ * on it as it turns and are thrown out over the board; as it falls, candles are lit over the board ring after ring and
+ * snuffed.
  * Its last phase bursts in its own cross of light.
  */
 final class VigilAura implements BossAura {
@@ -32,7 +33,7 @@ final class VigilAura implements BossAura {
         for (int ring = 0; ring < lit; ring++) {
             window.ring(0, 0, 10, r * (0.42 + 0.2 * ring), r * 0.17, ring % 2 * 0.5, 1);
         }
-        window.paint(g2, last ? Color.WHITE : PALE, last ? PALE : GOLD, 0.7);
+        window.paint(g2, last ? Color.WHITE : PALE, GOLD, last ? 0.9 : 0.7);
     }
 
     /** Lancet panes of a round window: gold glass, and the half of each the light stands in. */
@@ -65,7 +66,7 @@ final class VigilAura implements BossAura {
         }
 
         void paint(Graphics2D g2, Color lit, Color glass, double alpha) {
-            AuraShapes.fill(g2, glass, alpha * 0.6, this.glass);
+            AuraShapes.fill(g2, glass, alpha * 0.85, this.glass);
             AuraShapes.fill(g2, lit, alpha, this.lit);
         }
     }
@@ -93,7 +94,7 @@ final class VigilAura implements BossAura {
             case BURSTS -> {
                 if (!wave.last()) {
                     Glows.paint(g2, wave.x(), wave.y(), cell * 3, PALE, 0.9 * Math.max(0, 1 - t * 2));
-                    candles(g2, wave, cell, t, 0.3);
+                    shafts(g2, wave, cell, t);
                 }
             }
             case SHIELD_BREAKS -> {
@@ -105,6 +106,17 @@ final class VigilAura implements BossAura {
                 candles(g2, wave, cell, t, 0.45);
             }
         }
+    }
+
+    /** Shafts of light thrown out over the board as from a window opened, widening as they fade. */
+    private static void shafts(Graphics2D g2, BossWaveDraw wave, int cell, double t) {
+        Path2D.Double shafts = AuraShapes.path();
+        double out = Easing.out(Math.min(1, t * 1.6));
+        for (int i = 0; i < 10; i++) {
+            double angle = (i + 0.3 * Noise.of(i)) * EnemyEffects.TAU / 10;
+            AuraShapes.addKite(shafts, wave.x(), wave.y(), angle, cell * 0.6, cell + wave.reach() * out, cell * (0.5 + 0.9 * t), 0.85);
+        }
+        AuraShapes.fill(g2, PALE, 0.7 * AuraShapes.ends(t), shafts);
     }
 
     /** Candles over the whole board, ring after ring, each lit for {@code stays} of the moment and then snuffed. */
@@ -133,17 +145,18 @@ final class VigilAura implements BossAura {
         AuraShapes.fill(g2, Color.WHITE, 0.95, hearts);
     }
 
+    /** Its windows broken: lancet panes flying out and turning as they go. */
     private static void shards(Graphics2D g2, BossWaveDraw wave, int cell, double t) {
-        Path2D.Double gold = AuraShapes.path();
-        Path2D.Double pale = AuraShapes.path();
-        for (int i = 0; i < 13; i++) {
-            double[] at = AuraShapes.round(wave.x(), wave.y(), (i + 0.6 * Noise.of(i)) * EnemyEffects.TAU / 13, cell * 0.5 + AuraShapes.thrown(wave.reach() - cell * 0.5, i, t));
-            double size = cell * (0.28 + 0.3 * Noise.of(i + 8)) * (1 - 0.7 * t * t);
-            double turn = i * 1.7 + 3 * t;
-            AuraShapes.add(i % 2 == 0 ? gold : pale, AuraShapes.round(at[0], at[1], turn, size), AuraShapes.round(at[0], at[1], turn + 2.2, size * 0.7),
-                    AuraShapes.round(at[0], at[1], turn + 3.9, size * 0.85));
+        Window panes = new Window();
+        for (int i = 0; i < 9; i++) {
+            double angle = (i + 0.6 * Noise.of(i)) * EnemyEffects.TAU / 9;
+            double[] at = AuraShapes.round(wave.x(), wave.y(), angle, cell * 0.5 + AuraShapes.thrown(wave.reach() - cell * 0.5, i, t));
+            double length = cell * (0.55 + 0.3 * Noise.of(i + 8)) * (1 - 0.5 * t * t);
+            double turn = angle + (Noise.of(i + 9) - 0.5) * 6 * t;
+            double[] foot = AuraShapes.round(at[0], at[1], turn + Math.PI, length / 2);
+            panes.lancet(panes.glass, foot[0], foot[1], turn, 0, length, length * 0.2, length * 0.2);
+            panes.lancet(panes.lit, foot[0], foot[1], turn, length * 0.1, length * 0.75, -length * 0.03, length * 0.1);
         }
-        AuraShapes.fill(g2, BeingPainter.mix(GOLD, LOOK.light(), 0.4), 0.9 * AuraShapes.ends(t), gold);
-        AuraShapes.fill(g2, PALE, 0.95 * AuraShapes.ends(t), pale);
+        panes.paint(g2, Color.WHITE, GOLD, AuraShapes.ends(t));
     }
 }

@@ -87,7 +87,7 @@ final class RegrowthAura implements BossAura {
             case GATHERS -> tendrils(g2, wave, cell, t);
             case BURSTS -> {
                 Glows.paint(g2, wave.x(), wave.y(), cell * 3, lit, 0.9 * Math.max(0, 1 - t * 2));
-                whirl(under, over, wave, 40, cell * 0.85, 2.2, t);
+                whirl(under, over, wave, 24, cell * 1.3, 2.2, t);
                 paint(g2, under, over, lit, AuraShapes.ends(t));
             }
             case SHIELD_BREAKS -> {

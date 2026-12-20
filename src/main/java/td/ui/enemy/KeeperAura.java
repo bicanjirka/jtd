@@ -35,10 +35,10 @@ final class KeeperAura implements BossAura {
         int shown = last ? HOURS : 3 + (int) Math.round(6 * stage);
         for (int h = 0; h < HOURS; h++) {
             double angle = h * EnemyEffects.TAU / HOURS - Math.PI / 2;
-            double length = r * (h % 3 == 0 ? 0.2 : 0.12);
-            AuraShapes.addKite(h < shown ? lit : unlit, 0, 0, angle, r * 0.92 - length, r * 0.92, r * (h % 3 == 0 ? 0.08 : 0.05), 0.5);
+            double length = r * (h % 3 == 0 ? 0.28 : 0.17);
+            AuraShapes.addKite(h < shown ? lit : unlit, 0, 0, angle, r * 0.92 - length, r * 0.92, r * (h % 3 == 0 ? 0.11 : 0.07), 0.5);
         }
-        AuraShapes.fill(g2, SAND, 0.4, unlit);
+        AuraShapes.fill(g2, SAND, 0.65, unlit);
         AuraShapes.fill(g2, GRAIN, 0.95, lit);
     }
 
@@ -56,7 +56,14 @@ final class KeeperAura implements BossAura {
     public void wave(Graphics2D g2, BossWaveDraw wave, int cell) {
         double t = wave.share();
         switch (wave.moment()) {
-            case ENTERS -> dial(g2, wave, wave.reach() * (0.4 + 0.5 * Easing.out(t)), cell * 0.6, AuraShapes.ends(t), t * 6);
+            case ENTERS -> {
+                // Its hands strike the hour it came at.
+                Path2D.Double hands = AuraShapes.path();
+                double minute = -Math.PI / 2 + Math.PI / 2 * Easing.out(Math.min(1, t * 2.5));
+                AuraShapes.addKite(hands, wave.x(), wave.y(), minute, -cell * 0.2, cell * 1.5, cell * 0.16, 0.25);
+                AuraShapes.addKite(hands, wave.x(), wave.y(), Math.PI * 0.15, -cell * 0.15, cell * 0.95, cell * 0.2, 0.3);
+                AuraShapes.fill(g2, GRAIN, 0.95 * AuraShapes.ends(t), hands);
+            }
             case GATHERS -> {
                 Glows.paint(g2, wave.x(), wave.y(), cell * 1.8, LOOK.light(wave.last()), 0.8 * t * t);
                 double in = Easing.inOut(t);

@@ -15,24 +15,50 @@ import java.awt.Graphics2D;
 import java.awt.geom.Path2D;
 
 /**
- * The Haunting's light: grave mist lying round it, and corpse lights that drift round it in it, more each phase. They
+ * The Haunting's light: graves round it and corpse lights drifting among them, more each phase. They
  * swirl in as it turns and flee out over the board; as it falls, lights all over the board rise and go out.
  */
 final class HauntingAura implements BossAura {
 
     private static final BossLook LOOK = BossLooks.of(EnemyLook.HAUNTING);
-    private static final Color MIST = BeingPainter.mix(LOOK.material().lit(), LOOK.dark(), 0.45);
+    private static final Color STONE = BeingPainter.mix(LOOK.material().lit(), LOOK.dark(), 0.35);
+    private static final Color STONE_SIDE = BeingPainter.mix(LOOK.material().lit(), LOOK.dark(), 0.75);
     private static final Color CORE = new Color(0xE9FFF6);
 
     @Override
     public void lying(Graphics2D g2, double r, boolean last, double stage) {
         Glows.paint(g2, 0, 0, r * 0.85, LOOK.light(last), 0.45);
-        Path2D.Double mist = AuraShapes.path();
-        for (int i = 0; i < 7; i++) {
-            double[] at = AuraShapes.round(0, 0, i * EnemyEffects.TAU / 7 + 0.3, r * (0.35 + 0.25 * Noise.of(i + 4)));
-            AuraShapes.addPool(mist, at[0] * 1.3, at[1] * 0.75, r * (0.22 + 0.1 * Noise.of(i + 5)), i);
+        // Graves round it, more each phase; in its last they stand tipped, as if what lay in them had risen.
+        SolidPieces graves = new SolidPieces();
+        int n = 4 + (int) Math.round(6 * stage);
+        for (int i = 0; i < n; i++) {
+            double angle = (i + 0.5 * Noise.of(i + 4)) * EnemyEffects.TAU / n + 0.4;
+            double[] at = AuraShapes.round(0, 0, angle, r * (0.55 + 0.3 * Noise.of(i + 5)));
+            double tilt = (Noise.of(i + 6) - 0.5) * (last ? 0.9 : 0.25);
+            graves.add(r * 0.025, grave(at[0], at[1], r * (0.055 + 0.02 * Noise.of(i + 7)), tilt));
         }
-        AuraShapes.fill(g2, MIST, 0.35, mist);
+        graves.paint(g2, STONE, STONE_SIDE, 0.92);
+    }
+
+    /** A gravestone standing on ({@code x, y}), {@code half} wide to a side, its round head up, leaning by {@code tilt}. */
+    private static double[][] grave(double x, double y, double half, double tilt) {
+        double tall = half * 2.6;
+        double[][] local = new double[9][];
+        local[0] = new double[] {-half, 0};
+        local[1] = new double[] {-half, -tall + half};
+        for (int k = 0; k <= 4; k++) {
+            double a = Math.PI + k * Math.PI / 4;
+            local[2 + k] = new double[] {Math.cos(a) * half, -tall + half + Math.sin(a) * half};
+        }
+        local[7] = new double[] {half, -tall + half};
+        local[8] = new double[] {half, 0};
+        double cos = Math.cos(tilt);
+        double sin = Math.sin(tilt);
+        double[][] corners = new double[local.length][];
+        for (int k = 0; k < local.length; k++) {
+            corners[k] = new double[] {x + local[k][0] * cos - local[k][1] * sin, y + local[k][0] * sin + local[k][1] * cos};
+        }
+        return corners;
     }
 
     @Override
@@ -94,22 +120,21 @@ final class HauntingAura implements BossAura {
             }
             case BURSTS -> {
                 Glows.paint(g2, wave.x(), wave.y(), cell * 3, LOOK.light(wave.last()), 0.9 * Math.max(0, 1 - t * 2));
-                flee(wisps, wave, cell, 24, 0.3, t);
+                flee(wisps, wave, cell, 16, 0.42, t);
                 wisps.paint(g2, wave.last(), AuraShapes.ends(t));
             }
             case SHIELD_BREAKS -> {
                 Glows.paint(g2, wave.x(), wave.y(), cell * 1.9, CORE, 0.9 * (1 - t) * (1 - t));
-                curls(g2, wave, cell, t);
-                flee(wisps, wave, cell, 7, 0.22, t);
+                flee(wisps, wave, cell, 10, 0.3, t);
                 wisps.paint(g2, wave.last(), AuraShapes.ends(t));
             }
             case FALLS -> {
                 Glows.paint(g2, wave.x(), wave.y(), cell * 3.5, LOOK.lastLight(), 0.9 * (1 - t) * (1 - t));
-                int n = 50;
+                int n = 64;
                 for (int i = 1; i < n; i++) {
                     double age = t - 0.55 * AuraShapes.passes(AuraShapes.spreadFar(i, n, wave.reach()), wave.reach());
                     double up = Math.clamp(age * 4, 0, 1);
-                    double size = cell * (0.17 + 0.12 * Noise.of(i + 8)) * Math.sin(Math.PI * Math.min(1, up * 0.6 + Easing.inOut(0.2, 0.45, age) * 0.4));
+                    double size = cell * (0.3 + 0.2 * Noise.of(i + 8)) * Math.sin(Math.PI * Math.min(1, up * 0.6 + Easing.inOut(0.2, 0.45, age) * 0.4));
                     double[] at = AuraShapes.spread(wave.x(), wave.y(), i, n, wave.reach());
                     wisps.add(at[0] + Math.sin(age * 9 + i) * cell * 0.15, at[1] - Easing.inOut(Math.clamp(age * 2.2, 0, 1)) * cell * 1.8, size * 0.8, Math.PI / 2 + 0.3 * Math.sin(age * 7 + i));
                 }
@@ -128,14 +153,4 @@ final class HauntingAura implements BossAura {
         }
     }
 
-    /** Its shroud torn into curls of smoke. */
-    private static void curls(Graphics2D g2, BossWaveDraw wave, int cell, double t) {
-        Path2D.Double smoke = AuraShapes.path();
-        for (int i = 0; i < 8; i++) {
-            double angle = (i + 0.4 * Noise.of(i + 20)) * EnemyEffects.TAU / 8;
-            double far = cell * 0.4 + wave.reach() * 0.8 * Easing.out(t);
-            AuraShapes.addSickle(smoke, wave.x(), wave.y(), far, angle + 0.8 * t, 0.35, cell * 0.35 * (1 - t));
-        }
-        AuraShapes.fill(g2, MIST, AuraShapes.ends(t), smoke);
-    }
 }

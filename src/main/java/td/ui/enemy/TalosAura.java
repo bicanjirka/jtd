@@ -14,8 +14,9 @@ import java.awt.Graphics2D;
 import java.awt.geom.Path2D;
 
 /**
- * Talos's light: while its shell holds, the shell's plates in gold light round it; once they are gone, the ichor that
- * runs out of it. Its waves are those plates flying apart, and as it falls the last of its ichor, splashed over the floor.
+ * Talos's light: while its shell holds, plates of it lying round it in gold light; once its shell is gone, the
+ * ichor that runs out of it. It enters with chips of bronze kicked up, its shell flies apart in plates, and as it falls
+ * the last of its ichor is splashed over the floor.
  */
 final class TalosAura implements BossAura {
 
@@ -36,8 +37,11 @@ final class TalosAura implements BossAura {
         } else {
             Glows.paint(g2, 0, 0, r * 0.75, GOLD, 0.6);
             Plates outer = new Plates(0, 0);
+            // Plates lie where they fell, at their own distances and slants: not a ring drawn round it.
             for (int i = 0; i < PLATES; i++) {
-                outer.add(i * EnemyEffects.TAU / PLATES, EnemyEffects.TAU / PLATES * 0.46, r * (0.97 + 0.02 * Noise.of(i + 2)), r * 0.2);
+                double size = 0.6 + 0.4 * Noise.of(i + 5);
+                outer.add((i + 0.7 * Noise.of(i + 4)) * EnemyEffects.TAU / PLATES, EnemyEffects.TAU / PLATES * 0.3 * size,
+                        r * (0.62 + 0.36 * Noise.of(i + 2)), r * 0.22 * size);
             }
             outer.paint(g2, GOLD, 0.5, GLINT, 0.95);
         }
@@ -79,7 +83,10 @@ final class TalosAura implements BossAura {
     public void wave(Graphics2D g2, BossWaveDraw wave, int cell) {
         double t = wave.share();
         switch (wave.moment()) {
-            case ENTERS -> shield(g2, wave, 7, 0.34 * cell, t);
+            case ENTERS -> {
+                flash(g2, wave, 0.9 * cell, t * 4);
+                needles(g2, wave, 9, 0.2 * cell, t);
+            }
             case GATHERS -> gather(g2, wave, cell);
             case BURSTS -> {
                 flash(g2, wave, 2.4 * cell, t * 4);
@@ -94,7 +101,6 @@ final class TalosAura implements BossAura {
             case FALLS -> {
                 flash(g2, wave, 3 * cell, t * 3);
                 splash(g2, wave, cell, t);
-                shield(g2, wave, 13, 1.1 * cell, t);
             }
         }
     }
@@ -197,7 +203,7 @@ final class TalosAura implements BossAura {
         AuraShapes.fill(g2, HOT, 0.95, core);
     }
 
-    /** Its plates of light closing in into a whole shield, and glints drawn after them. */
+    /** Glints of light drawn into it, and its shell glowing as they gather. */
     private static void gather(Graphics2D g2, BossWaveDraw wave, int cell) {
         double t = wave.share();
         double in = Easing.inOut(t);
@@ -208,12 +214,7 @@ final class TalosAura implements BossAura {
             AuraShapes.addKite(glints, wave.x(), wave.y(), (i + Noise.of(i + 75)) * EnemyEffects.TAU / 18, far, far + cell * 0.9 * run,
                     cell * 0.16 * run, 0.2);
         }
-        AuraShapes.fill(g2, GLINT, 0.9 * Math.min(1, t * 2), glints);
-        Plates plates = new Plates(wave.x(), wave.y());
-        for (int i = 0; i < PLATES; i++) {
-            plates.add((i + 0.5) * EnemyEffects.TAU / PLATES + 1.2 * in, EnemyEffects.TAU / PLATES * (0.22 + 0.27 * in),
-                    wave.reach() * (1 - in) + 1.25 * cell * in, cell * (0.3 + 0.25 * in));
-        }
-        plates.paint(g2, BRONZE, Math.min(1, t * 2) * 0.8, GLINT, Math.min(1, t * 2));
+        AuraShapes.fill(g2, GLINT, 0.9 * Math.min(1, t * 2) * (1 - in * in), glints);
+        Glows.paint(g2, wave.x(), wave.y(), cell * (0.6 + 1.2 * in), GLINT, 0.5 * in);
     }
 }

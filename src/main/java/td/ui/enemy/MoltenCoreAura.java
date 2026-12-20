@@ -78,12 +78,12 @@ final class MoltenCoreAura implements BossAura {
         Path2D.Double slag = AuraShapes.path();
         Path2D.Double metal = AuraShapes.path();
         Path2D.Double heart = AuraShapes.path();
-        int drops = n * 4;
+        int drops = n * 3;
         for (int i = 0; i < drops; i++) {
             double angle = i * 2.399963 + 0.4 * Noise.of(i + 7);
             double far = cell * 0.5 + reach * (0.15 + 0.85 * Math.sqrt((i + 0.5) / drops));
             double lands = 0.15 + 0.35 * far / reach;
-            double size = cell * (0.18 + 0.26 * Noise.of(i + 9)) * (1 - Easing.inOut(0.8, 1, t));
+            double size = cell * (0.34 + 0.4 * Noise.of(i + 9)) * (1 - Easing.inOut(0.8, 1, t));
             if (t < lands) {
                 double flown = Easing.out(t / lands);
                 AuraShapes.addKite(metal, wave.x(), wave.y(), angle, far * flown - size * 3, far * flown + size, size * 1.2, 0.85);

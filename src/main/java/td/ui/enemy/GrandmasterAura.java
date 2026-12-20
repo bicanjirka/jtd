@@ -13,7 +13,7 @@ import java.awt.Graphics2D;
 import java.awt.geom.Path2D;
 
 /**
- * The Grandmaster's light: the squares of a board going out into the dark round it, more of them each phase. Its own
+ * The Grandmaster's light: a patch of chessboard under it, more of the board each phase. Its own
  * board over the whole ground is its turn and its fall.
  */
 final class GrandmasterAura implements BossAura {
@@ -25,21 +25,20 @@ final class GrandmasterAura implements BossAura {
     @Override
     public void lying(Graphics2D g2, double r, boolean last, double stage) {
         Glows.paint(g2, 0, 0, r, LOOK.light(last), 0.5);
-        Path2D.Double near = AuraShapes.path();
-        Path2D.Double far = AuraShapes.path();
-        double side = r * 0.2;
-        double reach = r * (0.66 + 0.26 * stage);
+        // A patch of chessboard under it, whole squares of both tones, more of the board each phase.
+        Path2D.Double pale = AuraShapes.path();
+        Path2D.Double dark = AuraShapes.path();
+        double side = r * 0.22;
+        double reach = r * (0.5 + 0.4 * stage);
         for (int row = -5; row <= 5; row++) {
             for (int column = -5; column <= 5; column++) {
-                double out = Math.hypot(row, column) * side;
-                if ((row + column) % 2 != 0 && out < reach) {
-                    double half = side * 0.5 * (1 - 0.45 * out / reach);
-                    AuraShapes.add(out < reach * 0.62 ? near : far, AuraShapes.block(column * side, row * side, half, half, 0));
+                if (Math.hypot(row, column) * side < reach) {
+                    AuraShapes.add((row + column) % 2 == 0 ? pale : dark, AuraShapes.block(column * side, row * side, side * 0.5, side * 0.5, 0));
                 }
             }
         }
-        AuraShapes.fill(g2, LOOK.light(last), 0.5, far);
-        AuraShapes.fill(g2, IVORY, last ? 0.6 : 0.4, near);
+        AuraShapes.fill(g2, last ? BeingPainter.mix(PLUM, LOOK.lastLight(), 0.35) : PLUM, 0.6, dark);
+        AuraShapes.fill(g2, IVORY, 0.5, pale);
     }
 
     @Override
@@ -57,7 +56,7 @@ final class GrandmasterAura implements BossAura {
         }
     }
 
-    /** Squares turned over one after another round it. */
+    /** The few squares under it turned over one after another, as a piece set down. */
     private static void squares(Graphics2D g2, BossWaveDraw wave, int cell, double t) {
         Path2D.Double pale = AuraShapes.path();
         Path2D.Double dark = AuraShapes.path();
@@ -65,8 +64,8 @@ final class GrandmasterAura implements BossAura {
         for (int row = -5; row <= 5; row++) {
             for (int column = -5; column <= 5; column++) {
                 double out = Math.hypot(row, column) * side;
-                double turned = (t - 0.6 * out / wave.reach()) / 0.4;
-                if (out < wave.reach() && turned > 0 && turned < 1) {
+                double turned = (t - 0.5 * out / (cell * 1.4)) / 0.5;
+                if (out < cell * 1.4 && turned > 0 && turned < 1) {
                     double wide = side * 0.48 * Math.sin(Math.PI * turned);
                     AuraShapes.add((row + column) % 2 == 0 ? pale : dark, AuraShapes.block(wave.x() + column * side, wave.y() + row * side, wide, side * 0.48, 0));
                 }

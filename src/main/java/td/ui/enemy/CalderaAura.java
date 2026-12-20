@@ -1,7 +1,6 @@
 package td.ui.enemy;
 
 import td.ui.being.BeingPainter;
-import td.ui.paint.BoltShapes;
 import td.ui.paint.BossLook;
 import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
@@ -16,7 +15,7 @@ import java.awt.geom.Path2D;
 
 /**
  * The Caldera's light: the ground's crust in plates over lava, the gaps between them wider each phase until they are
- * floes. Lava runs to it in cracks as it turns, and runs out over the board and cools as it falls; its own eruption is
+ * floes. Floes of its crust slide in to it as it turns, and lie over the whole board on lava as it falls, cooling dark; its own eruption is
  * the burst.
  */
 final class CalderaAura implements BossAura {
@@ -55,7 +54,7 @@ final class CalderaAura implements BossAura {
             case ENTERS -> slabs(g2, wave, 7, cell * 0.3, t);
             case GATHERS -> {
                 Glows.paint(g2, wave.x(), wave.y(), cell * (1.4 + t), LOOK.lastLight(), 0.8 * t * t);
-                cracks(g2, wave, cell, 9, wave.reach() * (1 - Easing.inOut(t)), wave.reach() * 1.1, 0.1 + 0.16 * t, t);
+                floes(g2, wave, cell, 18, wave.reach() * (1 - Easing.inOut(t)), true, t, Math.min(1, t * 4));
             }
             case BURSTS -> {
                 // Its eruption tells it.
@@ -67,33 +66,33 @@ final class CalderaAura implements BossAura {
             case FALLS -> {
                 Glows.paint(g2, wave.x(), wave.y(), cell * 3.4, LOOK.lastLight(), 0.9 * (1 - t) * (1 - t));
                 double cooled = Easing.inOut(0.3, 0.95, t);
-                cracks(g2, wave, cell, 10, cell * 0.4 + wave.reach() * 0.8 * Easing.inOut(0.62, 1, t), wave.reach() * Easing.out(t * 1.5), 0.42 * (1 - 0.7 * cooled), 1 - cooled);
+                floes(g2, wave, cell, 40, wave.reach() * 1.1 * Easing.out(Math.min(1, t * 1.6)), false, 1 - cooled, 1 - Easing.inOut(0.8, 1, t));
             }
         }
     }
 
-    /** Lava in cracks from {@code from} to {@code to} out, {@code half} a cell wide to a side, {@code heat} 0 to 1. */
-    private static void cracks(Graphics2D g2, BossWaveDraw wave, int cell, int n, double from, double to, double half, double heat) {
-        Path2D.Double edge = AuraShapes.path();
-        Path2D.Double core = AuraShapes.path();
+    /**
+     * Floes of crust on lava within reach, each with lava glowing round its rim by {@code heat}: each comes as
+     * {@code front} passes it, or, running in, slides in to it from where it lay.
+     */
+    private static void floes(Graphics2D g2, BossWaveDraw wave, int cell, int n, double front, boolean inward, double heat, double shows) {
+        Path2D.Double rims = AuraShapes.path();
+        SolidPieces plates = new SolidPieces();
         for (int i = 0; i < n; i++) {
-            double angle = (i + 0.5 * Noise.of(i + 40)) * EnemyEffects.TAU / n;
-            double length = (to - from) * (0.72 + 0.28 * Noise.of(i + 41));
-            if (length <= cell * 0.2) {
+            double far = cell * 1.2 + (wave.reach() - cell * 1.2) * Math.sqrt((i + 0.5) / n);
+            double angle = i * 2.399963 + 0.3 * Noise.of(i + 40);
+            double come = Easing.out(Math.clamp((inward ? far - front : front - far) / (cell * 1.5), 0, 1));
+            if (come <= 0.02) {
                 continue;
             }
-            double[][] joints = AuraShapes.jagged(AuraShapes.round(wave.x(), wave.y(), angle, from), angle, length, i + 3, 5, 0.06);
-            double wide = half * cell;
-            edge.append(BoltShapes.band(joints, t -> wide * (1.2 - 0.6 * t)), false);
-            core.append(BoltShapes.band(joints, t -> wide * 0.45 * (1 - 0.55 * t)), false);
-            double[] end = joints[joints.length - 1];
-            double pool = wide * (1.1 + 0.6 * Noise.of(i * 5));
-            AuraShapes.addPool(edge, end[0], end[1], pool, i);
-            AuraShapes.addPool(core, end[0], end[1], pool * 0.5, i + 3);
+            double at = inward ? Math.max(cell * 1.2, far * (1 - 0.6 * come)) : far;
+            double[] middle = AuraShapes.round(wave.x(), wave.y(), angle, at);
+            double size = cell * (0.4 + 0.3 * Noise.of(i + 42)) * come;
+            AuraShapes.add(rims, AuraShapes.stone(middle[0], middle[1], size * 1.3, i, i));
+            plates.add(size * 0.25, AuraShapes.stone(middle[0], middle[1], size, i, i));
         }
-        Color hot = BeingPainter.mix(LOOK.light(), HOT, heat);
-        AuraShapes.fill(g2, BeingPainter.mix(CRUST_SIDE, LOOK.light(), heat), 0.9, edge);
-        AuraShapes.fill(g2, hot, 0.95 * heat, core);
+        AuraShapes.fill(g2, BeingPainter.mix(CRUST_SIDE, BeingPainter.mix(LOOK.light(), HOT, 0.3), heat), 0.95 * shows, rims);
+        plates.paint(g2, CRUST, CRUST_SIDE, shows);
     }
 
     /** Slabs of crust thrown off, hot underneath. */

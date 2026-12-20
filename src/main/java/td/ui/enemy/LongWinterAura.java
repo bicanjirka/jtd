@@ -92,7 +92,7 @@ final class LongWinterAura implements BossAura {
         switch (wave.moment()) {
             case ENTERS -> {
                 Crystal crystal = new Crystal(wave.x(), wave.y());
-                crystal.grow(wave.reach() * Easing.out(t * 1.6), wave.reach(), 3, cell * 0.28 * (1 - Easing.inOut(0.35, 1, t)));
+                crystal.grow(wave.reach() * 0.4 * Easing.out(Math.min(1, t * 2.5)), wave.reach() * 0.4, 1, cell * 0.22 * (1 - Easing.inOut(0.35, 1, t)));
                 crystal.paint(g2, 0.85, 0.6);
             }
             case GATHERS -> gather(g2, wave, cell);
