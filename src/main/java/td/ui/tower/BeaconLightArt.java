@@ -21,6 +21,7 @@ import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Point2D;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The Beacon's light in board pixels: its edge as it stirs, and an enemy standing in it, lit from the Beacon. What each
@@ -61,6 +62,10 @@ final class BeaconLightArt {
     private static final float POOL_WARMTH = 0.45f;
     /** Body radii a kept pool is drawn at are this many board pixels apart. */
     private static final float RADIUS_STEP = 0.5f;
+    /** A held enemy's spot, broad or tight, in its body's radius, and its strength. */
+    private static final float SPOT_BROAD = 1.5f;
+    private static final float SPOT_TIGHT = 1.1f;
+    private static final float SPOT_ALPHA = 0.5f;
     /** A lit enemy's picture is kept for this many directions to the Beacon. */
     private static final int POOL_DIRECTIONS = 96;
 
@@ -71,8 +76,11 @@ final class BeaconLightArt {
     private record EdgeLook(float radius, int grown, List<LightArc> arcs) {
     }
 
-    /** A kept lit enemy's picture: its body's radius in steps and its direction step toward the Beacon. */
-    private record LitLook(int size, int step) {
+    /**
+     * A kept lit enemy's picture: its body's radius in steps, its direction step toward the Beacon and the look of the
+     * Spotlight that holds it.
+     */
+    private record LitLook(int size, int step, Optional<EffectLook> held) {
     }
 
     private BeaconLightArt() {
@@ -189,9 +197,13 @@ final class BeaconLightArt {
         double toward = 2 * Math.PI * step / POOL_DIRECTIONS;
         Composite composite = g2.getComposite();
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, k));
-        float reach = (POOL_RADIUS + POOL_LEAN) * radius + 1f;
-        Stamps.paint(g2, new LitLook(size, step), lit.x(), lit.y(), -reach, FEET * radius - reach * POOL_TILT, reach,
-                FEET * radius + reach * POOL_TILT, g -> litPicture(g, radius, toward));
+        float reach = Math.max(POOL_RADIUS + POOL_LEAN, SPOT_BROAD) * radius + 1f;
+        Optional<EffectLook> held = lit.held();
+        Stamps.paint(g2, new LitLook(size, step, held), lit.x(), lit.y(), -reach, FEET * radius - reach * POOL_TILT, reach,
+                FEET * radius + reach * POOL_TILT, g -> {
+                    litPicture(g, radius, toward);
+                    held.ifPresent(look -> spot(g, radius, look));
+                });
         g2.setComposite(composite);
     }
 
@@ -209,6 +221,22 @@ final class BeaconLightArt {
         float cx = (float) cos * POOL_LEAN;
         float cy = (float) sin * POOL_LEAN;
         g2.fill(new Ellipse2D.Float(cx - POOL_RADIUS, cy - POOL_RADIUS, 2 * POOL_RADIUS, 2 * POOL_RADIUS));
+        g2.setTransform(board);
+    }
+
+    /**
+     * The spot of light a Spotlight holds its enemy in, round its feet in the pick's colour: the Searchlight's broad,
+     * the others' tight, as their beams are.
+     */
+    private static void spot(Graphics2D g2, float radius, EffectLook look) {
+        Color colour = EffectLooks.color(look);
+        float size = look == EffectLook.SPOTLIGHT ? SPOT_BROAD : SPOT_TIGHT;
+        AffineTransform board = g2.getTransform();
+        g2.translate(0, FEET * radius);
+        g2.scale(radius, radius * POOL_TILT);
+        g2.setPaint(new RadialGradientPaint(new Point2D.Float(0f, 0f), size, new float[]{0f, 0.6f, 1f},
+                new Color[]{alpha(colour, SPOT_ALPHA), alpha(colour, SPOT_ALPHA * 0.7f), alpha(colour, 0f)}));
+        g2.fill(new Ellipse2D.Float(-size, -size, 2 * size, 2 * size));
         g2.setTransform(board);
     }
 

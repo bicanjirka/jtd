@@ -81,10 +81,11 @@ final class BeaconEffectFrameBuilder {
         Optional<EnemyMob> held = beacon.heldEnemy();
         if (spotlight.isPresent() && held.isPresent()) {
             EnemyMob enemy = held.get();
+            EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
             double heading = Math.atan2(enemy.getY() - tower.getY(), enemy.getX() - tower.getX());
             Vec2 pane = anchors.muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
-            this.frame.add(BeamDraw.solid(spotlight.get(), (float) pane.x(), (float) pane.y(), (float) enemy.getX(),
-                    (float) enemy.getY(), this.scale * SPOTLIGHT_WIDTH_CELLS));
+            this.frame.add(BeamDraw.solid(spotlight.get(), (float) pane.x(), (float) pane.y(), body.x(), body.y(),
+                    this.scale * SPOTLIGHT_WIDTH_CELLS));
         }
         Optional<Tower> watched = beacon.watchedTower();
         if (watched.isPresent()) {
@@ -95,7 +96,7 @@ final class BeaconEffectFrameBuilder {
                     over.getY(), this.scale * WATCH_BEAM_WIDTH_CELLS));
         }
         this.lightEdge(tower, beacon);
-        this.litEnemies(tower, beacon);
+        this.litEnemies(tower, beacon, spotlight);
     }
 
     /** The colour of the beam of a Spotlight pick: none without one. */
@@ -125,8 +126,12 @@ final class BeaconEffectFrameBuilder {
         this.frame.add(new LightEdgeDraw(tower.getX(), tower.getY(), tower.getRangeReal(), progress, List.copyOf(arcs)));
     }
 
-    /** Every enemy standing in the light, in a pool that points to the Beacon. */
-    private void litEnemies(Tower tower, BeaconTower beacon) {
+    /**
+     * Every enemy standing in the light, in a pool that leans toward the Beacon; the one its Spotlight holds, in the
+     * {@code spot} of the Spotlight's look as well.
+     */
+    private void litEnemies(Tower tower, BeaconTower beacon, Optional<EffectLook> spot) {
+        Optional<EnemyMob> held = beacon.heldEnemy();
         List<EnemyMob> inside = beacon.enemiesInLight();
         if (inside.isEmpty()) {
             return;
@@ -139,8 +144,9 @@ final class BeaconEffectFrameBuilder {
             float light = Math.clamp(depth, 0f, 1f);
             if (light > 0f && !enemy.isDead() && !enemy.isHidden() && this.litDrawn.add(enemy)) {
                 EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
+                Optional<EffectLook> mine = held.isPresent() && held.get() == enemy ? spot : Optional.empty();
                 this.frame.addAt(new LitEnemyDraw(body.x(), body.y(), body.scale(), light * light * (3f - 2f * light),
-                        (float) Math.atan2(-dy, -dx)), body.row());
+                        (float) Math.atan2(-dy, -dx), mine), body.row());
             }
         }
     }

@@ -102,6 +102,19 @@ On branch `polish-beacon`, worktree `C:/Users/juras/AppData/Local/Temp/claude/be
 - **Left to the abilities:** the Spotlight's beam and the Watchman's band. Not measured: the pool is one kept picture
   where three were filled before; the tower's speed run comes after its last drawing part.
 
+## Done with the abilities
+
+- **Spotlight:** a flat see-through cone from the lit side to the enemy it holds, in the pick's colour, over a brighter
+  core, with no thread and no glow over the body (`BeaconBeamArt`). The enemy stands in a soft spot of that colour round
+  its feet, drawn with its pool under the body. Each cone takes its lamp's shape: the Searchlight's broad, Last Light's
+  narrow, the Ringleader's narrow between two short rays. A crisp spot read as a saucer, and a ring round the
+  Ringleader's as the selection ring: both turned down.
+- **Watchman:** the band fades from the lantern to the tower it watches, so the tower stays clear; it no longer washes
+  it yellow.
+- **Weakest:** the Watchman's band is faint at 1x, and the watched tower is told by its footing's light more than by
+  the band.
+- The beams moved out of the stroke painter the Burst shares, unchanged, in a commit of their own.
+
 ## Decided
 
 By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".
