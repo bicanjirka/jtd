@@ -7,11 +7,14 @@ import td.ui.paint.SceneLight;
 import td.ui.render.EffectLook;
 import td.ui.render.FlatPiece;
 import td.ui.render.StandingMotif;
+import td.ui.render.ZoneDraw;
 import td.ui.render.ZoneLook;
 import td.ui.render.ZonePatchDraw;
 import td.ui.render.ZoneStandingDraw;
 import td.util.ThreadConfined;
 
+import java.awt.AlphaComposite;
+import java.awt.Composite;
 import java.awt.Graphics2D;
 
 /**
@@ -32,6 +35,9 @@ public final class ZonePainter {
     private static final double GLINT_SHARE = 0.2;
     private static final double GLINT_SIZE = 0.2;
 
+    /** How far up what stands on a left ground is when its whole field shows. */
+    private static final float FIELD_UP_BY = 0.35f;
+
     private final KeptPatches keptPatches;
 
     public ZonePainter(KeptPatches keptPatches) {
@@ -40,10 +46,31 @@ public final class ZonePainter {
 
     /** One patch on the floor, from its kept picture of what lies on it, and the tape that goes with a fallout. */
     public void paintPatch(Graphics2D g2, ZonePatchDraw patch, int scale) {
+        float shown = shownOf(patch);
+        Composite composite = g2.getComposite();
+        if (shown < 1f) {
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, shown));
+        }
         this.keptPatches.paint(g2, patch, scale, ZoneDetails.of(patch.look()));
+        g2.setComposite(composite);
         if (patch.look() == ZoneLook.FALLOUT) {
             FalloutArt.tape(g2, patch, scale);
         }
+    }
+
+    /**
+     * How much of a patch's field shows. A ground an enemy left comes up and goes with what stands on it, its field only as that
+     * is nearly down, so it shows its whole reach for nearly as long as it works.
+     */
+    private static float shownOf(ZonePatchDraw patch) {
+        if (!patch.look().isLeftByEnemy()) {
+            return 1f;
+        }
+        float up = 0f;
+        for (ZoneDraw disc : patch.discs()) {
+            up = Math.max(up, disc.fade());
+        }
+        return Math.min(1f, up / FIELD_UP_BY);
     }
 
     /** Keeps the picture of a patch another frame though it isn't painted: one laid in a picture of the board at {@code zoom}. */

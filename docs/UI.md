@@ -145,9 +145,10 @@ The Obelisk's runes keep the Obelisk's colour.
 enemy's health is. It closes from the feet up, and breaks into pieces of its shell.
 
 **Casts.** An enemy's ability shows its family by shape (`CastPieces`) and what it does by colour. A leaf heals, a plate
-shields, a chevron quickens, a dart calls, a gust shoves, an arrow run back rewinds, a crooked bolt hexes, a splinter of
-ice freezes. Five pieces close in round a caster as it winds up and fly out as it releases, with a hairline ring that
-shows the reach; a summons' darts shoot in instead, and out again round whoever arrives. A piece is never a status sign's
+shields, a chevron quickens, a tear calls, a gust shoves, an arrow run back rewinds, a winding wisp hexes, a splinter of
+ice freezes. Five pieces close in round a caster as it winds up and fly out as it releases, strewn differently round each
+caster, with a hairline ring that shows the reach; a summons' tears are drawn in instead, and whoever arrives steps out of
+a tear that closes behind it. A piece is never a status sign's
 shape, so one that flies over an enemy says nothing about it. The pieces take the colour of the status the ability gives
 (its sign's colour), and an ability that gives none takes its family's: a heal the healing green, a ward the shield's
 yellow, a boon Sprinting's mint, a hex Disruption, and a summon, a shove or a rewind its own pale tint. A new ability
@@ -311,8 +312,8 @@ along the eye's line (`ShellBody`), so it never flips. Whatever is lobbed casts 
 
 **A ground an enemy leaves** has one thing standing on it, told by its shape (`LeftGroundArt`): leaves heal, stone
 columns harden, drops and rings are rain, whirlwinds hasten; a dome in a plate is a ward mine and a tied box a parcel, each
-coming up as it arms; shards of mirror blind towers and hooked stings jam them. Its field is dark under a rim in the
-colour of what it gives. It moves only for those it works on (`ZoneStir`); rain alone always falls.
+coming up as it arms; broken panes of mirror blind towers and hooked stings jam them, clear of
+the towers they stand among. Its field is dark under a rim in the colour of what it gives. It moves only for those it works on (`ZoneStir`); rain alone always falls.
 
 What a tool can measure is measured, not tested (ADR 0025): `TowerArtSheets docs/art looks` prints `LookChecks`'
 report: rule 6 for towers, enemies (each by its being's base coat) and lane chevrons on every level, rule 5 for enemy bodies and zone colours, and

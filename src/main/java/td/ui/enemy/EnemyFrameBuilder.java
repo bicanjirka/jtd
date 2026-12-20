@@ -339,6 +339,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         return this.badgeDraws;
     }
 
+    /** A number of {@code mob}'s own, the same for as long as it is on the board. */
+    private static float seedOf(DefinedEnemyMob mob) {
+        return mob.id() % SEED_WRAP * SEED_SPREAD + 1f;
+    }
+
     private Void body(EnemyLook look, DefinedEnemyMob mob, float scale, Optional<SupportAura> supportAura) {
         this.row = PlacedDraw.rowOf((float) mob.getY(), scale);
         if (mob.isDead()) {
@@ -356,7 +361,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             // What it cast as it died is released where it fell, for as long as a release lasts.
             float middle = (float) mob.getY() - scale * EnemyExtents.of(look, EnemyBodyFrameBuilder.rankOf(mob.getRank())).centre();
             this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, (float) mob.getX(), middle, scale,
-                    this.gameTime, this.interpolationAlpha, 1f));
+                    this.gameTime, this.interpolationAlpha, 1f, seedOf(mob)));
             if (mob.appearance().phase().isFight()) {
                 this.addBoss(new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha).fallen(this.animationSeconds));
             }
@@ -398,7 +403,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         float reach = scale * extent.reach();
         // What wraps the body, or bursts from it, is centred on its art, which may stand above its point.
         float middle = y - scale * extent.centre();
-        float seed = mob.id() % SEED_WRAP * SEED_SPREAD + 1f;
+        float seed = seedOf(mob);
         float hull = Math.max(scale, reach / HULL_REACH);
         EnemyStatusSpot at = EnemyStatusSpot.of(x, middle, hull, seed).seenAt(this.animationSeconds, visibility);
         float eggWidth = EnemyStateFrameBuilder.eggWidth(hull);
@@ -429,6 +434,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         EnemyEggDraw egg = EnemyStateFrameBuilder.egg(mob, active, at, eggWidth, eggHeight, this.gameTime,
                 this.interpolationAlpha,
                 this.hexMarks.covered.getOrDefault(mob, 0f));
+        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.arrival(mob, x, middle, scale, this.gameTime, this.interpolationAlpha));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.mouth(egg));
         this.add(this.draws, body);
         this.crowd.addBody(body, this.row);
@@ -459,8 +465,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                 this.gameTime, this.interpolationAlpha));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.gather(mob, at, this.gameTime, this.interpolationAlpha));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, x, middle, scale, this.gameTime, this.interpolationAlpha,
-                at.signAlpha()));
-        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.arrival(mob, x, middle, scale, this.gameTime, this.interpolationAlpha));
+                at.signAlpha(), at.seed()));
         int badged = this.badgeDraws.size();
         RankBadgeDraw badge = EnemyBadgeFrameBuilder.addRow(mob, scale, x,
                 y - above - EnemyBadgeFrameBuilder.RANK_BADGE_GAP, visibility, this.badgeDraws);

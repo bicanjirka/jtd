@@ -194,7 +194,7 @@ public final class BoardRenderer {
                 placed.add(PlacedDraw.of(new UpgradeArrowDraw(sprite), sprite.centerY()));
             }
         }
-        ZoneFrameBuilder.placeStanding(zones, scale, placed);
+        ZoneFrameBuilder.placeStanding(zones, sprites, scale, placed);
         placed.addAll(effects);
         placed.addAll(worn);
         placed.addAll(signals);

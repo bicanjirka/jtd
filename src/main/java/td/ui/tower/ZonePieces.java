@@ -239,11 +239,11 @@ final class ZonePieces {
         rows.put(ZoneLook.HARDENING, new Row(List.of(
                 new Scattered(new Flat(FlatPiece.COLUMNS, 0.42f, 0.4f), 0.62f, 2),
                 new Scattered(new Flat(FlatPiece.LEAVES, 0.28f, 0.4f), 0.66f, 2)), List.of()));
-        rows.put(ZoneLook.RAIN, Row.scattered(new Flat(FlatPiece.RAIN, 0.3f, 0.7f), 0.7f, 5));
-        rows.put(ZoneLook.HASTE, Row.scattered(new Flat(FlatPiece.WIND, 0.44f, 0.7f), 0.78f, 2));
+        rows.put(ZoneLook.RAIN, Row.scattered(new Flat(FlatPiece.RAIN, 0.3f, 0.8f), 0.62f, 4));
+        rows.put(ZoneLook.HASTE, Row.scattered(new Flat(FlatPiece.WIND, 0.42f, 0.7f), 0.62f, 2));
         rows.put(ZoneLook.WARD, Row.centred(new Flat(FlatPiece.MINE, 0.3f, 0.25f)));
         rows.put(ZoneLook.PARCEL, Row.centred(new Flat(FlatPiece.PARCEL, 0.3f, 0.25f)));
-        rows.put(ZoneLook.BLINDING, Row.scattered(new Flat(FlatPiece.MIRROR, 0.46f, 0.35f), 0.78f, 5));
+        rows.put(ZoneLook.BLINDING, Row.scattered(new Flat(FlatPiece.MIRROR, 0.46f, 0.35f), 0.82f, 5));
         rows.put(ZoneLook.JAMMING, Row.scattered(new Flat(FlatPiece.STING, 0.55f, 0.6f), 0.6f, 3));
         rows.put(ZoneLook.FIELD, Row.none());
         rows.put(ZoneLook.FIELD_AGES, Row.scattered(

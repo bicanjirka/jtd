@@ -52,7 +52,7 @@ final class EnemyMomentFrameBuilder {
      * caster's as faint as its other signs.
      */
     static CastReleaseDraw release(DefinedEnemyMob mob, float x, float y, float scale, int gameTime, double interpolationAlpha,
-            float alpha) {
+            float alpha, float seed) {
         Optional<AbilityCast> last = mob.moments().lastAbilityCast();
         // The turn a cast came with shows it; held still there, its ring would only hang.
         if (last.isEmpty() || mob.appearance().phase().turnShare() < 1f) {
@@ -66,7 +66,7 @@ final class EnemyMomentFrameBuilder {
         float radius = cast.radius() > 0 ? cast.radius() : scale * SELF_RELEASE_RADIUS_FRACTION;
         CastLook look = lookFor(cast.family());
         return new CastReleaseDraw(look, x, y, radius, (float) (since + interpolationAlpha) / CAST_RELEASE_DURATION_TICKS,
-                colorOf(cast.gives(), look), alpha);
+                colorOf(cast.gives(), look), alpha, seed);
     }
 
     /** The gathering on a caster winding up an ability, faint while it hides. */
@@ -78,7 +78,7 @@ final class EnemyMomentFrameBuilder {
         CastWindUp windUp = now.get();
         CastLook look = lookFor(windUp.family());
         return new CastGatherDraw(look, colorOf(windUp.gives(), look), at.x(), at.middle(),
-                mob.moments().casting().woundUpAt(gameTime, interpolationAlpha), at.signAlpha());
+                mob.moments().casting().woundUpAt(gameTime, interpolationAlpha), at.signAlpha(), at.seed());
     }
 
     /**

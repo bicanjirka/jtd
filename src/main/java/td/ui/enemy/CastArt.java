@@ -3,6 +3,7 @@ package td.ui.enemy;
 import td.ui.being.BeingPainter;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.Easing;
+import td.ui.paint.Noise;
 import td.ui.render.ArrivalDraw;
 import td.ui.render.AuraBreathDraw;
 import td.ui.render.CastGatherDraw;
@@ -16,6 +17,7 @@ import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Stroke;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 
 /**
@@ -26,6 +28,9 @@ import java.awt.geom.Ellipse2D;
 final class CastArt {
 
     private static final int PIECES = 5;
+    /** How far a piece strays from its even place round the caster, in shares of the way to the next, and from its siblings' size. */
+    private static final double STRAYS = 0.5;
+    private static final double SIZE_SPREAD = 0.3;
     /** Where the pieces start and end as they gather, in cells from the caster's middle. */
     private static final double GATHER_FAR = 0.74;
     private static final double GATHER_NEAR = 0.42;
@@ -42,8 +47,10 @@ final class CastArt {
     private static final double REWIND_TURN = 1.5;
     /** Thrown pieces stop this share of the way to the reach, so the ring that shows it runs clear of them. */
     private static final double THROWN_SHORT = 0.8;
-    /** Where a summons' darts are gone, in cells from the caster's middle. */
+    /** Where a summons' tears are gone, in cells from the caster's middle. */
     private static final double SHOT_IN = 0.3;
+    /** The share of its time a summons' ring stays at its reach before it is drawn in. */
+    private static final double DRAWN_IN_FROM = 0.35;
     private static final double RING_ALPHA = 0.7;
     /** The share of a release over which its ring comes up. */
     private static final double RING_SHOWS = 0.2;
@@ -53,18 +60,19 @@ final class CastArt {
     private static final double HAIRLINE_WIDTH = 0.02;
     /** Well under a release ring's, so a lane of auras stays quiet. */
     private static final double BREATH_RING_ALPHA = 0.3;
-    /** Round a new enemy, in body radii: where a summons' darts start and end, and how large a dart is. */
-    private static final int ARRIVAL_DARTS = 4;
-    private static final double ARRIVAL_FROM = 1.2;
-    private static final double ARRIVAL_TO = 2.6;
-    private static final double ARRIVAL_DART = 0.9;
-    private static final double ARRIVAL_GROWS = 0.3;
+    /** The tear a new enemy comes out of, in body radii, and the shares of its time by which it is open and from which it closes. */
+    private static final double TEAR_HIGH = 2.1;
+    private static final double TEAR_WIDE = 1.1;
+    private static final double TEAR_OPEN = 0.25;
+    private static final double TEAR_CLOSES = 0.35;
+    private static final double TEAR_DARK = 0.72;
     /** The wind behind a shoved enemy, in body radii. */
     private static final int GUSTS = 3;
     private static final double GUST_APART = 0.8;
     private static final double GUST_FROM = 1.3;
     private static final double GUST_DRIFT = 1.1;
     private static final double GUST_SIZE = 1.3;
+    private static final double GUST_GROWS = 0.15;
 
     private CastArt() {
     }
@@ -79,17 +87,19 @@ final class CastArt {
         double out = gather.look() == CastLook.SUMMON ? GATHER_NEAR + (GATHER_FAR - GATHER_NEAR) * in
                 : GATHER_FAR + (GATHER_NEAR - GATHER_FAR) * in;
         double size = GATHERED_SIZE * Easing.out(woundUp / GATHER_GROWS);
+        // A rewind's arrows run back the way they point.
+        double turn = (gather.look() == CastLook.REWIND ? GATHER_TURN : -GATHER_TURN) * (1 - in);
         faded(g2, gather.alpha(), () -> {
             for (int i = 0; i < PIECES; i++) {
                 piece(g2, gather.look(), EnemyLooks.castColor(gather.look(), gather.color()), gather.centerX(), gather.centerY(),
-                        angleOf(i, PIECES) - GATHER_TURN * (1 - in), out * scale, size * scale);
+                        wayOf(i, gather.seed()) + turn, out * scale, size * scale * sizeOf(i, gather.seed()));
             }
         });
     }
 
     /**
      * A release: the pieces it gathered thrown out to its reach in the colour of what it gave, with a ring that shows how far
-     * that is, all gone by its end, so nothing lingers over what the cast did. A summons' darts shoot in to the caster.
+     * that is, all gone by its end, so nothing lingers over what the cast did. A summons' tears are drawn in to the caster.
      */
     static void paintRelease(Graphics2D g2, CastReleaseDraw release, int scale) {
         double progress = Easing.clamp01(release.progress());
@@ -107,13 +117,14 @@ final class CastArt {
         double in = Easing.inOut(progress);
         double at = isIn ? scale * (GATHER_FAR + (SHOT_IN - GATHER_FAR) * in) : near + (reach * THROWN_SHORT - near) * run;
         double size = scale * (isIn ? GATHERED_SIZE * Math.sqrt(1 - in) : grown * dies);
-        double ring = isIn ? far + (near - far) * in : near + (reach - near) * run;
+        double ring = isIn ? far + (near - far) * Easing.inOut(DRAWN_IN_FROM, 1, progress) : near + (reach - near) * run;
         double shows = Math.min(1, progress / RING_SHOWS) * dies;
         double turn = release.look() == CastLook.REWIND ? -REWIND_TURN * run : 0;
         faded(g2, release.alpha(), () -> {
             ring(g2, release.centerX(), release.centerY(), ring, scale, color, RING_ALPHA * shows);
             for (int i = 0; i < PIECES; i++) {
-                piece(g2, release.look(), color, release.centerX(), release.centerY(), angleOf(i, PIECES) + turn, at, size);
+                piece(g2, release.look(), color, release.centerX(), release.centerY(), wayOf(i, release.seed()) + turn, at,
+                        size * sizeOf(i, release.seed()));
             }
         });
     }
@@ -128,18 +139,22 @@ final class CastArt {
                 BREATH_RING_ALPHA * Math.sin(swell * Math.PI) * breath.alpha());
     }
 
-    /** An enemy that did not come by the gate: a summons' darts shooting out from under it. */
+    /** An enemy that did not come by the gate: the tear it steps out of, closing behind it. */
     static void paintArrival(Graphics2D g2, ArrivalDraw arrival) {
         double progress = Easing.clamp01(arrival.progress());
-        double r = arrival.scale();
-        double out = r * (ARRIVAL_FROM + (ARRIVAL_TO - ARRIVAL_FROM) * Easing.out(progress));
-        double size = r * ARRIVAL_DART * Math.min(1, progress / ARRIVAL_GROWS) * (1 - progress * progress);
-        Color color = EnemyLooks.castColor(CastLook.SUMMON);
-        for (int i = 0; i < ARRIVAL_DARTS; i++) {
-            double way = angleOf(i, ARRIVAL_DARTS) + Math.PI / 4;
-            CastPieces.paint(g2, CastLook.SUMMON, color, arrival.x() + Math.cos(way) * out, arrival.y() + Math.sin(way) * out, size,
-                    way + Math.PI);
+        double open = Easing.out(progress / TEAR_OPEN) * (1 - Easing.inOut(TEAR_CLOSES, 1, progress));
+        if (open <= 0) {
+            return;
         }
+        double high = arrival.scale() * TEAR_HIGH * (0.5 + 0.5 * Math.sqrt(open));
+        double wide = arrival.scale() * TEAR_WIDE * open;
+        Color color = EnemyLooks.castColor(CastLook.SUMMON);
+        AffineTransform upright = AffineTransform.getTranslateInstance(arrival.x(), arrival.y());
+        upright.rotate(-Math.PI / 2);
+        g2.setColor(BeingPainter.mix(color, Color.WHITE, HAIRLINE_PALE));
+        g2.fill(upright.createTransformedShape(CastPieces.tear(high, wide)));
+        g2.setColor(BeingPainter.mix(color, Color.BLACK, TEAR_DARK));
+        g2.fill(upright.createTransformedShape(CastPieces.tear(high * 0.8, wide * CastPieces.TEAR_INNER)));
     }
 
     /** Wind behind an enemy a gust carried: gusts up its body, left behind as they thin away. */
@@ -158,7 +173,7 @@ final class CastArt {
             // The middle one trails furthest, as wind closes behind a body.
             double behind = r * (GUST_FROM + GUST_DRIFT * Easing.out(progress) + (i == 1 ? 0.6 : 0));
             CastPieces.paint(g2, CastLook.SHOVE, color, shoved.x() + backX * behind - backY * aside,
-                    shoved.y() + backY * behind + backX * aside, r * GUST_SIZE * left * (i == 1 ? 1 : 0.75), shoved.heading());
+                    shoved.y() + backY * behind + backX * aside, r * GUST_SIZE * left * Math.min(1, progress / GUST_GROWS) * (i == 1 ? 1 : 0.75), shoved.heading());
         }
     }
 
@@ -166,9 +181,15 @@ final class CastArt {
         CastPieces.paint(g2, look, color, x + Math.cos(way) * out, y + Math.sin(way) * out, size, way);
     }
 
-    /** The way to piece {@code i} of {@code count}, the first straight up. */
-    private static double angleOf(int i, int count) {
-        return i * Math.TAU / count - Math.PI / 2;
+    /** The way to piece {@code i} round the caster {@code seed} tells apart, so no two casters' pieces stand alike. */
+    private static double wayOf(int i, float seed) {
+        int caster = Float.floatToIntBits(seed);
+        return (i + Noise.of(caster, PIECES) + STRAYS * (Noise.of(caster, i) - 0.5)) * Math.TAU / PIECES;
+    }
+
+    /** How large piece {@code i} is beside its siblings. */
+    private static double sizeOf(int i, float seed) {
+        return 1 + SIZE_SPREAD * (Noise.of(Float.floatToIntBits(seed), i + PIECES + 1) - 0.5);
     }
 
     /** A hairline over a faint halo, at its true radius and filled anew each frame, so it widens without a step. */

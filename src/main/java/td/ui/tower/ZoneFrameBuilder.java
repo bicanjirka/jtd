@@ -11,7 +11,9 @@ import td.tower.obelisk.StoneLook;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperTower;
 import td.ui.paint.MomentLength;
+import td.ui.render.FlatPiece;
 import td.ui.render.PlacedDraw;
+import td.ui.render.TowerSpriteDraw;
 import td.ui.render.ZoneDraw;
 import td.ui.render.ZoneLook;
 import td.ui.render.ZonePatchDraw;
@@ -48,6 +50,9 @@ public final class ZoneFrameBuilder {
     private static final float GROWS_FOR_TICKS = 12f;
     /** For how long what stands on a ground an enemy left grows. */
     private static final float LEFT_GROWS_FOR_TICKS = MomentLength.QUICK.ticks();
+
+    /** How far from a tower's middle the pieces of a field that works on towers keep, in cells. */
+    private static final float TOWER_CLEAR_CELLS = 0.85f;
 
     private static final TowerVisitor<Optional<Field>> FIELD = new TowerVisitor<>() {
         public Optional<Field> visitSniperTower(Tower tower, SniperTower sniper) {
@@ -109,13 +114,33 @@ public final class ZoneFrameBuilder {
         return List.copyOf(patches);
     }
 
-    /** Adds to {@code placed} what stands on the discs of {@code zones}, each at its foot, so it is painted among what stands there. */
-    public static void placeStanding(List<ZonePatchDraw> zones, int scale, List<PlacedDraw> placed) {
+    /**
+     * Adds to {@code placed} what stands on the discs of {@code zones}, each at its foot, so it is painted among what stands
+     * there. None stands at the foot of one of {@code towers}, where it would pass for a part of it or of its shot.
+     */
+    public static void placeStanding(List<ZonePatchDraw> zones, List<TowerSpriteDraw> towers, int scale, List<PlacedDraw> placed) {
         for (ZonePatchDraw patch : zones) {
+            boolean underTowers = patch.look() == ZoneLook.BLINDING || patch.look() == ZoneLook.JAMMING;
             for (ZoneStandingDraw standing : ZonePieces.on(patch, scale)) {
-                placed.add(PlacedDraw.of(standing, standing.y()));
+                if (!underTowers || !standsAtTower(standing, towers, scale)) {
+                    placed.add(PlacedDraw.of(standing, standing.y() - behindBy(standing) * scale));
+                }
             }
         }
+    }
+
+    private static boolean standsAtTower(ZoneStandingDraw standing, List<TowerSpriteDraw> towers, int scale) {
+        for (TowerSpriteDraw tower : towers) {
+            if (Math.hypot(standing.x() - tower.centerX(), standing.y() - tower.centerY()) < TOWER_CLEAR_CELLS * scale) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** How far behind its foot a piece is painted, in cells: a whirlwind wholly behind whoever runs through it, or it would hide them. */
+    private static float behindBy(ZoneStandingDraw standing) {
+        return standing.piece() == FlatPiece.WIND ? standing.sizeCells() : 0f;
     }
 
     /** Whether {@code x, y} lies on burning ground, from the tick it is laid. */
@@ -141,10 +166,10 @@ public final class ZoneFrameBuilder {
     private static float grownShare(Zone zone) {
         return switch (zone.kind()) {
             case BURNING_GROUND, TAR, FROST_GROUND -> Math.clamp((zone.ageTicks() - GROWS_AFTER_TICKS) / GROWS_FOR_TICKS, 0f, 1f);
-            case HEALING_GROUND, HARDENING_GROUND, HASTE_GROUND, BLINDING_FIELD, JAMMING_FIELD ->
+            case HEALING_GROUND, HARDENING_GROUND, HASTE_GROUND, RAIN, BLINDING_FIELD, JAMMING_FIELD ->
                     Math.min(1f, zone.ageTicks() / LEFT_GROWS_FOR_TICKS);
             case WARD_MINE, PARCEL -> zone.armedShare();
-            case RAIN, FALLOUT, FLARE -> 1f;
+            case FALLOUT, FLARE -> 1f;
         };
     }
 

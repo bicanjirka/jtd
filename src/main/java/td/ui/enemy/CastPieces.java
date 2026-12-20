@@ -18,6 +18,16 @@ final class CastPieces {
 
     private static final double LIT = 0.5;
     private static final double SHADED = 0.35;
+    /** A tear's half length and half width, and how much smaller the dark in it is. */
+    private static final double TEAR_LONG = 0.62;
+    private static final double TEAR_WIDE = 0.27;
+    static final double TEAR_INNER = 0.62;
+    /** A wisp's half length and half width, how far it winds aside, and how steeply. */
+    private static final int WISP_STEPS = 14;
+    private static final double WISP_LONG = 0.68;
+    private static final double WISP_WIDE = 0.2;
+    private static final double WISP_WIND = 0.34;
+    private static final double WISP_WINDS = -1.6;
 
     private CastPieces() {
     }
@@ -48,20 +58,20 @@ final class CastPieces {
                 fill(g2, chevron(1), color);
             }
             case SUMMON -> {
-                fill(g2, dart(-1), lit);
-                fill(g2, dart(1), shaded);
+                fill(g2, tear(TEAR_LONG, TEAR_WIDE), lit);
+                fill(g2, tear(TEAR_LONG * TEAR_INNER, TEAR_WIDE * TEAR_INNER), shaded);
             }
             case SHOVE -> {
-                gust(g2, 0.6, 0.02, 0.34, 1, lit);
-                gust(g2, 0.25, -0.42, 0.26, 0.7, color);
+                gust(g2, 0.6, 0.02, 0.34, lit);
+                fill(g2, FlatShapes.sliver(-0.85, -0.34, 0.2, -0.34, 0.17), color);
             }
             case REWIND -> {
                 fill(g2, run(), color);
                 fill(g2, FlatShapes.polygon(new double[] {0.04, -0.72}, new double[] {0.36, -0.12}, new double[] {-0.28, -0.12}), lit);
             }
             case HEX -> {
-                fill(g2, bolt(0.1), shaded);
-                fill(g2, bolt(0), lit);
+                fill(g2, wisp(0.1), shaded);
+                fill(g2, wisp(0), lit);
             }
             case FROST -> {
                 splinter(g2, 0, 0.6, 0.2, lit, color);
@@ -102,21 +112,24 @@ final class CastPieces {
                 new double[] {0.08, 0});
     }
 
-    /** A dart whose point looks back at the caster. */
-    private static Path2D.Double dart(int side) {
-        return FlatShapes.polygon(new double[] {-0.6, 0}, new double[] {0.44, side * 0.34}, new double[] {0.22, 0});
+    /** A jagged tear along the way out, {@code half} long to a side and {@code wide} across its half. */
+    static Path2D.Double tear(double half, double wide) {
+        return FlatShapes.polygon(new double[] {half, wide * 0.1}, new double[] {half * 0.52, wide * 0.62}, new double[] {half * 0.3, wide * 0.46},
+                new double[] {-half * 0.08, wide}, new double[] {-half * 0.42, wide * 0.56}, new double[] {-half * 0.6, wide * 0.68},
+                new double[] {-half, -wide * 0.08}, new double[] {-half * 0.55, -wide * 0.54}, new double[] {-half * 0.34, -wide * 0.42},
+                new double[] {half * 0.06, -wide * 0.96}, new double[] {half * 0.4, -wide * 0.6}, new double[] {half * 0.6, -wide * 0.68});
     }
 
     /** A gust blown outward {@code aside} of the middle: a head that curls over by {@code bend} and a tail drawn out behind it. */
-    private static void gust(Graphics2D g2, double ahead, double aside, double bend, double length, Color color) {
+    private static void gust(Graphics2D g2, double ahead, double aside, double bend, Color color) {
         Path2D.Double gust = new Path2D.Double();
-        double tail = ahead - 1.2 * length;
-        double head = 0.16 * length;
+        double tail = ahead - 1.2;
+        double head = 0.16;
         gust.moveTo(tail, bend * 0.3);
-        gust.curveTo(ahead - 0.5 * length, bend * 0.1 - head * Math.signum(bend) * 0.5, ahead + 0.05, bend * 0.1, ahead + 0.02, bend * 1.1);
-        gust.curveTo(ahead, bend * 1.7, ahead - 0.34 * length, bend * 1.65, ahead - 0.3 * length, bend * 1.15);
-        gust.curveTo(ahead - 0.22 * length, bend * 1.35, ahead - 0.14 * length, bend * 1.2, ahead - 0.16 * length, bend * 0.95);
-        gust.curveTo(ahead - 0.2 * length, bend * 0.6, ahead - 0.6 * length, bend * 0.75, tail, bend * 0.3);
+        gust.curveTo(ahead - 0.5, bend * 0.1 - head * Math.signum(bend) * 0.5, ahead + 0.05, bend * 0.1, ahead + 0.02, bend * 1.1);
+        gust.curveTo(ahead, bend * 1.7, ahead - 0.34, bend * 1.65, ahead - 0.3, bend * 1.15);
+        gust.curveTo(ahead - 0.22, bend * 1.35, ahead - 0.14, bend * 1.2, ahead - 0.16, bend * 0.95);
+        gust.curveTo(ahead - 0.2, bend * 0.6, ahead - 0.6, bend * 0.75, tail, bend * 0.3);
         gust.closePath();
         gust.transform(AffineTransform.getTranslateInstance(0, aside));
         fill(g2, gust, color);
@@ -132,9 +145,19 @@ final class CastPieces {
         return run;
     }
 
-    private static Path2D.Double bolt(double down) {
-        return FlatShapes.polygon(new double[] {-0.62, -0.1 + down}, new double[] {0.02, -0.34 + down}, new double[] {0.0, -0.04 + down},
-                new double[] {0.66, -0.06 + down}, new double[] {-0.06, 0.32 + down}, new double[] {-0.04, 0.06 + down});
+    /** A wisp that winds once each way, broad in its middle and sharp at both ends. */
+    private static Path2D.Double wisp(double down) {
+        Path2D.Double wisp = new Path2D.Double();
+        for (int i = 0; i <= WISP_STEPS * 2; i++) {
+            boolean there = i <= WISP_STEPS;
+            double t = (double) (there ? i : WISP_STEPS * 2 - i) / WISP_STEPS;
+            double half = WISP_WIDE * Math.sin(Math.PI * t) * (there ? -1 : 1);
+            double slope = Math.cos(Math.TAU * t) * WISP_WINDS;
+            double across = Math.hypot(1, slope);
+            FlatShapes.to(wisp, (t * 2 - 1) * WISP_LONG - slope / across * half, down - WISP_WIND * Math.sin(Math.TAU * t) + half / across);
+        }
+        wisp.closePath();
+        return wisp;
     }
 
     private static void splinter(Graphics2D g2, double aside, double half, double wide, Color lit, Color plain) {

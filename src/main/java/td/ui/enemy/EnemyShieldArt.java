@@ -20,9 +20,7 @@ import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
-import java.awt.geom.Arc2D;
 import java.awt.geom.Area;
-import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.util.EnumMap;
 import java.util.Map;
@@ -52,10 +50,12 @@ final class EnemyShieldArt {
     private static final double LIGHT_SPAN = 0.17;
     /** How deep the open shell's mouth is seen, against its width. */
     private static final double LIP_TILT = 0.3;
-    /** Where the two halves of the lip start, in degrees as {@link Arc2D} counts them. */
-    private static final int NEAR_SIDE = 180;
-    private static final int FAR_SIDE = 0;
-    private static final int MOUTH_STEPS = 40;
+    /** From how far closed on the lip bows up into the shell's top, and by when it lies in it. */
+    private static final double JOINS_FROM = 0.55;
+    private static final double JOINS_BY = 0.95;
+    private static final double LIP_BROAD = 1.3;
+    private static final int LIP_STEPS = 24;
+    private static final int HALVINGS = 16;
     private static final int CURVE_STEPS = 10;
     private static final float STEPS_PER_PIXEL = 2f;
 
@@ -108,9 +108,8 @@ final class EnemyShieldArt {
         Composite composite = g2.getComposite();
         Shape clip = g2.getClip();
         double closed = Easing.out(egg.closed());
-        double front = ry - 2 * ry * closed;
-        if (closed < 1) {
-            g2.clip(Mouth.of(rx, ry, front, closed).below(egg.x(), egg.y(), reach));
+        if (closed < JOINS_BY) {
+            g2.clip(Mouth.of(rx, ry, closed).below(egg.x(), egg.y(), reach));
         }
         if (alpha < 1f) {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
@@ -123,12 +122,15 @@ final class EnemyShieldArt {
         }
         g2.setClip(clip);
         g2.translate(egg.x(), egg.y());
-        if (closed < 1) {
-            lip(g2, Mouth.of(rx, ry, front, closed), NEAR_SIDE, FLARE, rimOf(g2, rx, ry));
+        if (closed < JOINS_BY) {
+            Mouth mouth = Mouth.of(rx, ry, closed);
+            lip(g2, mouth.side(1), BeingPainter.mix(FLARE, shell.rim(), mouth.joins()),
+                    rimOf(g2, rx, ry) * (LIP_BROAD + (1 - LIP_BROAD) * mouth.joins()));
         } else {
             double at = EnemyEffects.frac(egg.seconds() / LIGHT_LAP + egg.seed());
             g2.setColor(shell.lit());
-            g2.fill(crescent(rx, ry, 1, at, at + LIGHT_SPAN, rimOf(g2, rx, ry) * 1.5));
+            g2.fill(crescent(rx, ry, 1, at, at + LIGHT_SPAN,
+                    rimOf(g2, rx, ry) * 1.5 * (closed - JOINS_BY) / (1 - JOINS_BY)));
         }
         g2.translate(-egg.x(), -egg.y());
         g2.setComposite(composite);
@@ -142,41 +144,62 @@ final class EnemyShieldArt {
         double rx = egg.radiusX();
         double ry = egg.radiusY();
         double closed = Easing.out(egg.closed());
-        Mouth mouth = Mouth.of(rx, ry, ry - 2 * ry * closed, closed);
+        Mouth mouth = Mouth.of(rx, ry, closed);
         Shell shell = Shell.of(egg.look());
         Composite composite = g2.getComposite();
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.min(1f, egg.alpha())));
         g2.translate(egg.x(), egg.y());
         g2.setColor(EnemyEffects.faded(shell.shade(), SHADE_ALPHA));
         g2.fill(mouth.whole());
-        lip(g2, mouth, FAR_SIDE, shell.rim(), rimOf(g2, rx, ry));
+        lip(g2, mouth.side(-1), shell.rim(), rimOf(g2, rx, ry) * (LIP_BROAD + (1 - LIP_BROAD) * mouth.joins()));
         g2.translate(-egg.x(), -egg.y());
         g2.setComposite(composite);
     }
 
-    /** The open top of a shell that still closes, {@code half} wide to a side at the height {@code y} and {@code deep} to the eye. */
-    private record Mouth(double half, double deep, double y) {
+    /**
+     * The open top of a shell that still closes: its lip runs across from {@code from} to the same place on the left, shares of
+     * the way round the egg, {@code deep} to the eye, and is {@code joins} of the way from there to lying in the shell's own top.
+     */
+    private record Mouth(double rx, double ry, double from, double deep, double joins) {
 
-        static Mouth of(double rx, double ry, double y, double closed) {
-            double half = halfWidthAt(rx, ry, y);
-            return new Mouth(half, half * LIP_TILT * (1 - closed), y);
+        static Mouth of(double rx, double ry, double closed) {
+            double from = roundAt(rx, ry, ry - 2 * ry * closed);
+            double joins = Easing.inOut(JOINS_FROM, JOINS_BY, closed);
+            return new Mouth(rx, ry, from, at(rx, ry, from)[0] * LIP_TILT * (1 - closed), joins);
         }
 
-        Ellipse2D.Double whole() {
-            return new Ellipse2D.Double(-this.half, this.y - this.deep, this.half * 2, this.deep * 2);
+        /** Adds one side of its lip to {@code path}, from left to right or back: {@code near} 1 for the side toward the eye, -1 for the far one. */
+        void addSide(Path2D.Double path, int near, boolean back) {
+            double[] end = at(this.rx, this.ry, this.from);
+            for (int i = 0; i <= LIP_STEPS; i++) {
+                double across = (back ? -1 : 1) * Math.sin(Math.PI * ((double) i / LIP_STEPS - 0.5));
+                double[] shell = at(this.rx, this.ry, across * this.from);
+                double x = across * end[0];
+                double y = end[1] + near * this.deep * Math.sqrt(1 - across * across);
+                FlatShapes.to(path, x + (shell[0] - x) * this.joins, y + (shell[1] - y) * this.joins);
+            }
         }
 
-        /** One side of its lip, from {@code from} degrees round. */
-        Arc2D.Double side(int from) {
-            return new Arc2D.Double(-this.half, this.y - this.deep, this.half * 2, this.deep * 2, from, 180, Arc2D.OPEN);
+        Path2D.Double side(int near) {
+            Path2D.Double side = new Path2D.Double();
+            this.addSide(side, near, false);
+            return side;
+        }
+
+        Path2D.Double whole() {
+            Path2D.Double whole = this.side(1);
+            this.addSide(whole, -1, true);
+            whole.closePath();
+            return whole;
         }
 
         /** All of an egg round {@code x, middle} that lies under the near side of its lip, out to {@code reach}. */
         Path2D.Double below(double x, double middle, double reach) {
+            double y = at(this.rx, this.ry, this.from)[1];
             Path2D.Double below = new Path2D.Double();
-            below.moveTo(-reach, this.y);
-            below.append(this.side(NEAR_SIDE), true);
-            below.lineTo(reach, this.y);
+            below.moveTo(-reach, y);
+            this.addSide(below, 1, false);
+            below.lineTo(reach, y);
             below.lineTo(reach, reach);
             below.lineTo(-reach, reach);
             below.closePath();
@@ -185,26 +208,27 @@ final class EnemyShieldArt {
         }
     }
 
-    private static void lip(Graphics2D g2, Mouth mouth, int side, Color color, double rim) {
+    private static void lip(Graphics2D g2, Path2D.Double side, Color color, double rim) {
         Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke((float) (rim * 1.3), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setStroke(new BasicStroke((float) rim, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(color);
-        g2.draw(mouth.side(side));
+        g2.draw(side);
         g2.setStroke(stroke);
     }
 
-    /** Half the egg's width at the height {@code y}. */
-    private static double halfWidthAt(double rx, double ry, double y) {
-        double best = 0;
-        double gap = Double.MAX_VALUE;
-        for (int i = 0; i <= MOUTH_STEPS; i++) {
-            double[] p = at(rx, ry, 0.5 * i / MOUTH_STEPS);
-            if (Math.abs(p[1] - y) < gap) {
-                gap = Math.abs(p[1] - y);
-                best = p[0];
+    /** How far round the egg from its top its outline has come down to the height {@code y}. */
+    private static double roundAt(double rx, double ry, double y) {
+        double above = 0;
+        double below = 0.5;
+        for (int i = 0; i < HALVINGS; i++) {
+            double middle = (above + below) / 2;
+            if (at(rx, ry, middle)[1] < y) {
+                above = middle;
+            } else {
+                below = middle;
             }
         }
-        return best;
+        return above;
     }
 
     private static void standing(Graphics2D g, Shell shell, double rx, double ry) {

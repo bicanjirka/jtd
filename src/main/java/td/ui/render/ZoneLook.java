@@ -31,4 +31,12 @@ public enum ZoneLook implements ColorRole {
             case BURNING, TAR, FROST, FALLOUT, FLARE, HEALING, HARDENING, RAIN, HASTE, WARD, PARCEL, BLINDING, JAMMING -> false;
         };
     }
+
+    /** Whether an enemy leaves this ground. */
+    public boolean isLeftByEnemy() {
+        return switch (this) {
+            case HEALING, HARDENING, RAIN, HASTE, WARD, PARCEL, BLINDING, JAMMING -> true;
+            case BURNING, TAR, FROST, FALLOUT, FLARE, FIELD, FIELD_STILLNESS, FIELD_AGES, FIELD_SHADOW -> false;
+        };
+    }
 }

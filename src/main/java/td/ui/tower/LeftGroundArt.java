@@ -10,6 +10,7 @@ import td.ui.render.ZoneLook;
 import td.ui.render.ZoneStandingDraw;
 
 import java.awt.Color;
+import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 
@@ -32,10 +33,14 @@ final class LeftGroundArt {
     static final FieldRule JAMMING = field(ZoneLook.JAMMING, 0x4e4674, 70, 140);
 
     /** The share of a drop's time it falls for, and the share of its ring's its droplet hops for. */
-    private static final double FALLS = 0.34;
+    private static final double FALLS = 0.52;
+    /** How high a drop falls from, in sizes. */
+    private static final double DROPS_FROM = 3.4;
     private static final double HOP = 0.45;
     /** How many bands a whirlwind has. */
     private static final int BANDS = 4;
+    /** A broken pane's corners in sizes, its foot first, one upper corner whole and the other broken away. */
+    private static final double[][] PANE = {{0.44, 0.05}, {-0.42, 0.03}, {-0.46, -0.9}, {-0.04, -0.97}, {0.07, -0.62}, {0.2, -0.68}, {0.47, -0.3}};
 
     private LeftGroundArt() {
     }
@@ -53,7 +58,7 @@ final class LeftGroundArt {
         switch (piece) {
             case LEAVES -> leaves(pen, size * up, side * 0.12 + stir * 0.22 * Math.sin(Math.TAU * phase), side);
             case COLUMNS -> columns(pen, size, up, side, stir * (0.5 + 0.5 * Math.sin(Math.TAU * phase)));
-            case RAIN -> rain(pen, size * up, phase);
+            case RAIN -> rain(pen, size * up, phase, side);
             case WIND -> wind(pen, size * up, phase, stir);
             case MINE -> mine(pen, size, up);
             case PARCEL -> parcel(pen, size, up);
@@ -118,30 +123,37 @@ final class LeftGroundArt {
         pen.fill(cut, Color.WHITE, 0.45 * lit);
     }
 
-    /** A drop that falls, the ring it makes and one droplet hopping out of that: {@code phase} runs through it. */
-    private static void rain(BlastPen pen, double size, double phase) {
+    /** Two drops by turns, so that one is always in the air: {@code phase} runs through both. */
+    private static void rain(BlastPen pen, double size, double phase, int side) {
+        drop(pen, -side * size * 0.75, size * 0.25, size, phase);
+        drop(pen, side * size * 0.75, -size * 0.25, size * 0.85, (phase + 0.5) % 1);
+    }
+
+    /** A drop that falls on {@code x, y}, the ring it makes and one droplet hopping out of that. */
+    private static void drop(BlastPen pen, double x, double y, double size, double phase) {
         if (phase < FALLS) {
             double k = phase / FALLS;
-            double head = -size * 3.2 * (1 - k);
-            double tail = Math.max(head - size * 1.5, -size * 3.2);
-            pen.fill(FlatShapes.sliver(size * 0.1, tail, 0, head, size * 0.24), EffectLook.RAIN_LIT, 1);
+            double head = y - size * DROPS_FROM * (1 - k);
+            double wide = size * 0.15 * Math.min(1, k * 5);
+            pen.fill(FlatShapes.polygon(new double[] {x - wide, head}, new double[] {x, head - size * 1.1 * Math.min(1, k * 2.5)}, new double[] {x + wide, head}),
+                    EffectLook.RAIN_LIT, 1);
+            pen.fill(BlastPen.circle(x, head, wide), EffectLook.RAIN_LIT, 1);
         } else {
             double k = (phase - FALLS) / (1 - FALLS);
-            double out = size * (0.25 + 0.95 * Easing.out(k));
-            double wide = size * 0.26 * (1 - k);
-            ring(pen, out, wide, EffectLook.RAIN_DROP);
+            ring(pen, x, y, size * (0.2 + 0.7 * Easing.out(k)), size * 0.22 * (1 - k));
             if (k < HOP) {
-                double hop = Math.sin(Math.PI * k / HOP) * size * 0.95;
-                pen.fill(BlastPen.circle(size * 0.5 * k / HOP, -hop, size * 0.15 * (1 - k / HOP / 2)), EffectLook.RAIN_LIT, 1);
+                double hop = Math.sin(Math.PI * k / HOP) * size * 0.7;
+                pen.fill(BlastPen.circle(x + size * 0.4 * k / HOP, y - hop, size * 0.13 * (1 - k / HOP / 2)), EffectLook.RAIN_LIT, 1);
             }
         }
     }
 
     /** A ring on water, seen from the side a little. */
-    private static void ring(BlastPen pen, double out, double wide, EffectLook look) {
+    private static void ring(BlastPen pen, double x, double y, double out, double wide) {
         if (wide > 0.003 && out > wide) {
             double flat = 0.6;
-            pen.fill(BlastShapes.ring(new Path2D.Double(ellipseAt(0, 0, out, out * flat)), ellipseAt(0, 0, out - wide, (out - wide) * flat)), look, 1);
+            pen.fill(BlastShapes.ring(new Path2D.Double(ellipseAt(x, y, out, out * flat)), ellipseAt(x, y, out - wide, (out - wide) * flat)),
+                    EffectLook.RAIN_DROP, 1);
         }
     }
 
@@ -255,25 +267,40 @@ final class LeftGroundArt {
         return FlatShapes.polygon(new double[] {x0, y0}, new double[] {x1, y0}, new double[] {x1, y1}, new double[] {x0, y1});
     }
 
-    /** A broken piece of mirror leaning out of the ground; while it dazzles someone a light runs over it and flashes at its tip. */
+    /**
+     * A broken pane of mirror standing out of the ground, one corner of it broken away and two bars of light slanting
+     * across it; while it dazzles someone the bars run to and fro.
+     */
     private static void mirror(BlastPen pen, double size, int variant, double phase, double stir) {
         if (size <= 0.02) {
             return;
         }
-        double lean = (variant % 2 == 0 ? 1 : -1) * (0.22 + 0.08 * (variant % 3));
-        double[] tip = {lean * size * 1.3, -size * (0.95 - 0.1 * (variant % 3))};
-        double[] left = {-size * 0.42, -size * 0.28};
-        double[] right = {size * 0.4, -size * 0.36};
-        double[] foot = {size * 0.02, size * 0.1};
-        double[] waist = {lean * size * 0.15, -size * 0.3};
-        pen.fill(FlatShapes.polygon(left, tip, right, foot), EffectLook.MIRROR_SHADE, 1);
-        pen.fill(FlatShapes.polygon(left, tip, waist, foot), EffectLook.MIRROR, 1);
-        pen.fill(FlatShapes.polygon(left, tip, new double[] {waist[0] - size * 0.14, waist[1] - size * 0.1}), EffectLook.MIRROR_LIT, 1);
-        double glint = Math.sin(Math.PI * Math.min(1, phase / 0.3)) * size * 0.5 * stir;
-        if (glint > 0.01) {
-            pen.fill(FlatShapes.diamond(tip[0], tip[1], glint * 0.22, glint), EffectLook.MIRROR_LIT, 1);
-            pen.fill(FlatShapes.diamond(tip[0], tip[1], glint, glint * 0.22), EffectLook.MIRROR_LIT, 1);
+        int side = variant % 2 == 0 ? 1 : -1;
+        double lean = side * (0.1 + 0.06 * (variant % 3));
+        pen.fill(pane(size, side, lean, -size * 0.09), EffectLook.MIRROR_SHADE, 1);
+        Path2D.Double pane = pane(size, side, lean, 0);
+        pen.fill(pane, EffectLook.MIRROR, 1);
+        double at = size * (0.3 * stir * Math.sin(Math.TAU * phase) - 0.08);
+        Area light = new Area(bar(at, size * 0.2, size));
+        light.add(new Area(bar(at + size * 0.3, size * 0.08, size)));
+        light.intersect(new Area(pane));
+        pen.fill(light, EffectLook.MIRROR_LIT, 1);
+    }
+
+    /** A pane's outline {@code off} to its side: {@code side} turns it round and {@code lean} pushes its top over. */
+    private static Path2D.Double pane(double size, int side, double lean, double off) {
+        double[][] corners = new double[PANE.length][];
+        for (int i = 0; i < PANE.length; i++) {
+            double up = PANE[i][1];
+            corners[i] = new double[] {(PANE[i][0] * side - up * lean) * size + off, up * size};
         }
+        return FlatShapes.polygon(corners);
+    }
+
+    /** A bar of light {@code wide} across a pane, slanting. */
+    private static Path2D.Double bar(double x, double wide, double size) {
+        return FlatShapes.polygon(new double[] {x - size * 0.4, size * 0.2}, new double[] {x - size * 0.4 + wide, size * 0.2},
+                new double[] {x + size * 0.4 + wide, -size * 1.1}, new double[] {x + size * 0.4, -size * 1.1});
     }
 
     /** A hooked sting broken off in the ground, banded at its root; while it jams someone, a crooked spark jumps off its point. */

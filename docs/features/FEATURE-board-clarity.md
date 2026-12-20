@@ -24,6 +24,7 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The crowd: body size, bars, belts, badges, the outline on a hidden enemy | Shipped 2026-12-20 |
 | The board: the floor, its motif and haze, the path marks, a boss's light, dark things on dark ground | Shipped 2026-12-20 |
 | The signs on enemies, and fallout ground | Shipped 2026-12-20 |
+| What enemies do: the grounds they leave, their casts, shields and arrivals, the wind behind one shoved, sprinting or hastened | Shipped 2026-12-20 |
 | The three families below it | Not started, in their order |
 
 Status marks: ✅ settled by the requester, ❔ needs the requester's answer, ⭐ the proposed answer.
