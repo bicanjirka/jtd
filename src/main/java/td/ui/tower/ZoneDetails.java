@@ -17,9 +17,6 @@ import java.util.Set;
  */
 final class ZoneDetails {
 
-    /** A flare's field is a pool of its light. */
-    private static final double FLARE_POOL_STRENGTH = 0.3;
-    private static final double FLARE_POOL_REACH = 0.9;
     /** A Stillness field darkens toward its stone. */
     private static final Color STILLNESS_WELL = new Color(0x1c2c5c);
     private static final double STILLNESS_WELL_STRENGTH = 0.84;
@@ -50,8 +47,7 @@ final class ZoneDetails {
         rows.put(ZoneLook.TAR, KeptPatches.Layer.of(GroundArt.TAR, GroundArt::tar));
         rows.put(ZoneLook.FROST, KeptPatches.Layer.of(GroundArt.FROST));
         rows.put(ZoneLook.FALLOUT, KeptPatches.Layer.of(plain(ZoneLook.FALLOUT)));
-        rows.put(ZoneLook.FLARE, KeptPatches.Layer.of(
-                plain(ZoneLook.FLARE).withPool(ZoneLooks.color(ZoneLook.FLARE), FLARE_POOL_STRENGTH, FLARE_POOL_REACH)));
+        rows.put(ZoneLook.FLARE, KeptPatches.Layer.of(GroundArt.FLARE));
         rows.put(ZoneLook.HEALING, KeptPatches.Layer.of(plain(ZoneLook.HEALING)));
         rows.put(ZoneLook.HARDENING, KeptPatches.Layer.of(plain(ZoneLook.HARDENING)));
         rows.put(ZoneLook.RAIN, KeptPatches.Layer.of(plain(ZoneLook.RAIN)));

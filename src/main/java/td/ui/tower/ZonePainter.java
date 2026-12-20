@@ -25,7 +25,7 @@ import java.awt.geom.QuadCurve2D;
 
 /**
  * Paints the ground zones and fields: each patch from its kept picture of what lies on it, and what stands on a zone,
- * each piece a kept stamp placed where it stands, or, on a payload's ground, filled anew as its blast was.
+ * each piece a kept stamp placed where it stands, or, on the ground a Mortar's shell leaves, filled anew as its blast was.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class ZonePainter {
@@ -83,7 +83,7 @@ public final class ZonePainter {
     }
 
     /**
-     * A piece on a payload's ground, as large as it has risen: two of its flat tones half gone would show through each
+     * A piece on the ground a shell leaves, as large as it has risen: two of its flat tones half gone would show through each
      * other.
      */
     private static void paintFlat(BlastPen pen, FlatPiece piece, ZoneStandingDraw standing) {
@@ -92,6 +92,7 @@ public final class ZonePainter {
             case FLAME -> flame(pen, standing, size);
             case BUBBLE -> FlatPieces.bubble(pen, 0, 0, size * Math.sin(Math.PI * standing.phase()));
             case CRYSTAL -> crystal(pen, standing, size);
+            case FLARE -> FlatPieces.flare(pen, size, Math.TAU * standing.phase());
         }
     }
 

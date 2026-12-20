@@ -1,9 +1,14 @@
 package td.ui.render;
 
 /**
- * One piece standing on a zone at {@code x, y}, {@code sizeCells} tall, in its {@code variant}; {@code fade} runs 0
+ * One piece on a zone, standing at {@code x, y}, {@code sizeCells} tall, in its {@code variant}; {@code fade} runs 0
  * to 1 as the zone goes, {@code phase} is where it is in its own motion.
  */
 public record ZoneStandingDraw(ZoneLook look, StandingPiece piece, float x, float y, float sizeCells, int variant,
                                float fade, float phase) implements BoardDraw {
+
+    /** Whether it lies on the ground, so what walks over it hides it: a shell lands it on the lane itself. */
+    boolean lies() {
+        return this.piece == FlatPiece.FLARE;
+    }
 }

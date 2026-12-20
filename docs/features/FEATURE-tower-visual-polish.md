@@ -14,7 +14,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 
 | Tower | Inventory | Body | Cues | Shots | Grounds | Abilities | Wrap-up |
 |---|---|---|---|---|---|---|---|
-| Mortar | ✅ | ✅ | ✅ | ✅ | | | |
+| Mortar | ✅ | ✅ | ✅ | ✅ | ✅ | none | |
 | Sniper | | | | | | | |
 | Burst, Stormcaller, Hexer | | | | | | | |
 | Scorcher | | | | | | | |
@@ -26,7 +26,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 
 | Tower | Look |
 |---|---|
-| Mortar | The Nuke, the seven blasts, the burning, tar and frost ground, the shells in flight and their trails, the fire and smoke at the muzzle, the dust at the feet, the steam off the pump, the aftershock |
+| Mortar | The Nuke, the seven blasts, the burning, tar, frost and flare ground, the shells in flight and their trails, the fire and smoke at the muzzle, the dust at the feet, the steam off the pump, the aftershock |
 | Aerie | The missiles in flight and their trails |
 | Scorcher | The four fires, how their colours merge, the burn rim |
 | Burst | The Stormcaller's and the Hexer's shots and hits, the curses' tails, the bare Burst's hit |
