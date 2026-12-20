@@ -17,8 +17,9 @@ import java.util.Set;
 
 /**
  * The board a strong player ends a level with: two towers of every type, each on the free cell with the most path in its
- * reach. Where a tree makes them choose, the first takes the side offered first and the second the one offered last, so
- * between them they show both.
+ * reach, or on a board with fewer free cells one of every type and the others while cells are left. Where a tree makes
+ * them choose, the first takes the side offered first and the second the one offered last, so between them they show
+ * both.
  *
  * @param spots where they stand: one of every type, then the other of each
  * @param tier  the highest whose nodes they buy
@@ -50,6 +51,9 @@ record PairedTowers(List<Spot> spots, int tier, Set<String> picks) implements Ha
         List<Spot> spots = new ArrayList<>();
         for (int copy = 0; copy < COPIES; copy++) {
             for (Type type : Type.values()) {
+                if (free.isEmpty()) {
+                    return new PairedTowers(spots, tier, picks);
+                }
                 Point best = free.stream()
                         .max(Comparator.comparingDouble(cell -> paths.within(cell.centre(scale), reach.get(type)))).orElseThrow();
                 free.remove(best);
@@ -57,6 +61,12 @@ record PairedTowers(List<Spot> spots, int tier, Set<String> picks) implements Ha
             }
         }
         return new PairedTowers(spots, tier, picks);
+    }
+
+    /** What stands, for the report: whether every type has its pair. */
+    String named() {
+        return this.spots.size() == COPIES * Type.values().length ? "two of every tower"
+                : this.spots.size() + " towers, one of every type first";
     }
 
     PairedTowers to(int highest) {

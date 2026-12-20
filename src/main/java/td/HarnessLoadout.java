@@ -161,7 +161,7 @@ record HarnessLoadout(String name, LevelDefinition level, HarnessBoard board, Ha
     private static HarnessLoadout fought(String fight, LevelDefinition level, Set<String> picks,
                                          Function<GameEngine, HarnessPlay> plays) {
         PairedTowers whole = PairedTowers.of(funded(level), TOP_TIER, picks);
-        IntFunction<HarnessLoadout> upTo = tier -> new HarnessLoadout(PAIRED + " to " + UpgradeTier.nameOf(tier) + ", " + fight,
+        IntFunction<HarnessLoadout> upTo = tier -> new HarnessLoadout(whole.named() + " to " + UpgradeTier.nameOf(tier) + ", " + fight,
                 level, whole.to(tier), HarnessSpan.FIGHT, Judged.ALL, plays);
         return IntStream.range(0, TOP_TIER).mapToObj(upTo).filter(HarnessLoadout::letsNothingBy).findFirst()
                 .orElseGet(() -> upTo.apply(TOP_TIER));
