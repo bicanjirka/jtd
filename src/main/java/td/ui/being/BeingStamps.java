@@ -34,8 +34,6 @@ public final class BeingStamps {
     private static final double NO_SHADOW = 0.001;
     private static final long SEED = 17;
     private static final double LEAN_PER_POSE = 0.35;
-    /** How far each inner tone of a tongue stands nearer the eye than the one round it, so it is painted over it. */
-    private static final double TONGUE_LAYER = 0.05;
     private static final double SHARD_FACETS_FROM = 0.3;
     private static final double SHARD_WAIST = 0.16;
     private static final double SHARD_LEAN = 0.3;
@@ -129,7 +127,6 @@ public final class BeingStamps {
         double lean = (pose - POSES / 2) * LEAN_PER_POSE;
         switch (motif) {
             case PUFF -> puff(parts, pose % 2 == 0 ? 1 : -1, color);
-            case TONGUE -> tongue(parts, 0, 0, 1, 0.32, lean, deeper, color, BeingPainter.mix(color, Color.WHITE, 0.75));
             case FLASH -> {
                 parts.add(ball(0, 0, 0, 0.4, BeingPainter.mix(color, Color.WHITE, 0.7), BeingPart.Material.LAMP));
                 parts.add(new BeingPart.Halo(at(0, 0, 0), 1.6, color, 0.8));
@@ -157,15 +154,6 @@ public final class BeingStamps {
         parts.add(ball(0.44 * side, 0.08, 0.2, 0.56, color, BeingPart.Material.SOFT));
         parts.add(ball(0.02 * side, -0.08, 0.5, 0.7, color, BeingPart.Material.SOFT));
         parts.add(ball(-0.16 * side, -0.12, 0.86, 0.42, BeingPainter.mix(color, Color.WHITE, 0.22), BeingPart.Material.SOFT));
-    }
-
-    /** One tongue from {@code x, y} up {@code h}, leaning {@code lean} of its height east: three tones round a core. */
-    private static void tongue(List<BeingPart> parts, double x, double y, double h, double r, double lean, Color outer,
-            Color mid, Color core) {
-        double reach = lean * h;
-        parts.add(flow(x, y, r * 0.4, r, x + reach, y, h, r * 0.06, outer));
-        parts.add(flow(x + reach * 0.08, y + TONGUE_LAYER, r * 0.35, r * 0.66, x + reach * 0.72, y + TONGUE_LAYER, h * 0.72, r * 0.05, mid));
-        parts.add(flow(x + reach * 0.1, y + TONGUE_LAYER * 2, r * 0.3, r * 0.36, x + reach * 0.42, y + TONGUE_LAYER * 2, h * 0.42, r * 0.05, core));
     }
 
     /**
@@ -198,12 +186,6 @@ public final class BeingStamps {
 
     private static BeingPart ball(double x, double y, double z, double r, Color color, BeingPart.Material material) {
         return BeingPart.Ball.of(at(x, y, z), r, color, material);
-    }
-
-    /** A bar of light that tapers. */
-    private static BeingPart flow(double x0, double y0, double z0, double r0, double x1, double y1, double z1, double r1,
-            Color color) {
-        return BeingPart.Limb.soft(at(x0, y0, z0), r0, at(x1, y1, z1), r1, color).as(BeingPart.Material.LAMP);
     }
 
     /** A diamond facet round {@code x, y} at half the crystal's height. */

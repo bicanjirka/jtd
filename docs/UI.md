@@ -295,7 +295,7 @@ the body toward what the tier gave.
 
 **One vocabulary for effects.** What is drawn flat is filled through `BlastPen` from `BlastShapes`, `FlatPuff`,
 `FlatPieces` and `Beat`; a mass one of them has is not drawn again. What is not yet redrawn uses the older, painted set,
-and a new look does not join it: what stands is built from `BeingStamps`' motifs (puff, tongue, flash, bead,
+and a new look does not join it: what stands is built from `BeingStamps`' motifs (puff, flash, bead,
 chip, sliver, shard) in a tone of an `EffectLooks` ramp; what lies from `GroundMarks` (ring, reach); a signal
 from `Symbols`, flat and in their own fixed light, a damage number among them, built from the game's own digit
 skeletons (`DigitShapes`), never a font; what streams leans with `Wind`. A family never paints its own puff.

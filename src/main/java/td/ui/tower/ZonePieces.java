@@ -38,8 +38,7 @@ final class ZonePieces {
     private static final double FLAT_STRAYS = 0.5;
     private static final float FIRST_FLAT = 1.25f;
     private static final float LAST_FLAT = 0.55f;
-    /** How far a wind streak runs across, and how far a drawn-in mote starts and ends, in shares of the radius. */
-    private static final float RUN_SHARE = 0.8f;
+    /** How far out a drawn-in mote starts and ends, in shares of the radius. */
     private static final float INWARD_FROM = 0.95f;
     private static final float INWARD_TO = 0.15f;
     private static final float INWARD_TURN = 2.5f;
@@ -55,16 +54,8 @@ final class ZonePieces {
     /** How a piece moves, read from its phase when it is painted; where a moving piece stands is already its place. */
     enum Motion {
         STILL,
-        /** It rises off the ground and fades. */
-        RISE,
-        /** It brightens and dims. */
-        TWINKLE,
-        /** It runs across the disc, one below another, fading in and out. */
-        RUN,
         /** It spirals in toward the middle. */
-        INWARD,
-        /** It glows up and down slowly. */
-        PULSE
+        INWARD
     }
 
     /** One kind of piece standing on a look's ground. */
@@ -80,16 +71,8 @@ final class ZonePieces {
         StandingPiece drawn();
     }
 
-    /** A motif in {@code tone}, how it moves, and how strongly it shows at its fullest. */
-    record Stamp(StandingMotif drawn, EffectLook tone, float sizeCells, Moving moving, float strength) implements Piece {
-
-        private static Stamp of(StandingMotif motif, EffectLook tone, float sizeCells, Moving moving) {
-            return new Stamp(motif, tone, sizeCells, moving, 1f);
-        }
-
-        private Stamp faint(float share) {
-            return new Stamp(this.drawn, this.tone, this.sizeCells, this.moving, share);
-        }
+    /** A motif in {@code tone}, and how it moves. */
+    record Stamp(StandingMotif drawn, EffectLook tone, float sizeCells, Moving moving) implements Piece {
     }
 
     /** A flat piece, whose own picture moves as it goes round {@code cyclesPerSecond} times a second where it stands. */
@@ -195,22 +178,15 @@ final class ZonePieces {
         };
         for (int k = 0; k < count; k++) {
             float phase = phaseOf(piece, disc, k);
-            double x;
-            double y;
-            if (piece.moving().motion() == Motion.RUN) {
-                x = disc.centerX() + (phase - 0.5f) * RUN_SHARE * disc.radius();
-                y = disc.centerY() + (2 * (k + 0.5) / count - 1) * scattered.spread() * disc.radius();
-            } else {
-                double angle = k * TURN + (flat ? Noise.of(seed, 0) * Math.TAU + FLAT_STRAYS * (Noise.of(seed, k) * 2 - 1)
-                        : Noise.of(seed, k) * Math.TAU);
-                double out = disc.radius() * scattered.spread() * Math.sqrt((k + 0.5) / count);
-                if (piece.moving().motion() == Motion.INWARD) {
-                    out = disc.radius() * scattered.spread() * (INWARD_FROM - (INWARD_FROM - INWARD_TO) * phase);
-                    angle += phase * INWARD_TURN;
-                }
-                x = disc.centerX() + Math.cos(angle) * out;
-                y = disc.centerY() + Math.sin(angle) * out;
+            double angle = k * TURN + (flat ? Noise.of(seed, 0) * Math.TAU + FLAT_STRAYS * (Noise.of(seed, k) * 2 - 1)
+                    : Noise.of(seed, k) * Math.TAU);
+            double out = disc.radius() * scattered.spread() * Math.sqrt((k + 0.5) / count);
+            if (piece.moving().motion() == Motion.INWARD) {
+                out = disc.radius() * scattered.spread() * (INWARD_FROM - (INWARD_FROM - INWARD_TO) * phase);
+                angle += phase * INWARD_TURN;
             }
+            double x = disc.centerX() + Math.cos(angle) * out;
+            double y = disc.centerY() + Math.sin(angle) * out;
             if (!coveredEarlier(discs, index, x, y)) {
                 float size = piece.sizeCells() * (1f + SIZE_SPREAD * (2f * (float) Noise.of(seed, k + MOST) - 1f));
                 if (flat) {
@@ -271,9 +247,9 @@ final class ZonePieces {
         rows.put(ZoneLook.JAMMING, Row.scattered(new Flat(FlatPiece.STING, 0.55f, 0.6f), 0.6f, 3));
         rows.put(ZoneLook.FIELD, Row.none());
         rows.put(ZoneLook.FIELD_AGES, Row.scattered(
-                Stamp.of(StandingMotif.CHIP, EffectLook.STONE, 0.07f, Moving.still()), 0.6f, 3));
+                new Stamp(StandingMotif.CHIP, EffectLook.STONE, 0.07f, Moving.still()), 0.6f, 3));
         rows.put(ZoneLook.FIELD_STILLNESS, Row.scattered(
-                Stamp.of(StandingMotif.BEAD, EffectLook.STILLNESS_MOTE, 0.03f, new Moving(Motion.INWARD, 0.3f, 0.05f)), 1f, 6));
+                new Stamp(StandingMotif.BEAD, EffectLook.STILLNESS_MOTE, 0.03f, new Moving(Motion.INWARD, 0.3f, 0.05f)), 1f, 6));
         rows.put(ZoneLook.FIELD_SHADOW, Row.none());
         return rows;
     }
