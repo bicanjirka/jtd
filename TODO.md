@@ -414,15 +414,41 @@ Feature 7's balance pass sets the final numbers.
 
 ### Weak spots of the polished Mortar
 
-Seen while its looks were redrawn (`docs/features/tower-visual-polish/mortar.md`), none of them hides what the player acts
-on:
+Seen while its looks were redrawn (`docs/features/tower-visual-polish/mortar.md`): a Nuke on its way from the crate to the
+barrel looks like a lollipop, a ball on the arm's thin rod.
 
-- a Nuke on its way from the crate to the barrel looks like a lollipop, a ball on the arm's thin rod;
-- a Beacon's rim lies over the barrel that fires, and pales a Nuke loaded in a Barrage.
+- **Where:** `td.ui.tower.TowerMomentArt` (the carried shell).
+- **Approach:** only if the owner asks: a shorter rod or a hand under the shell.
 
-- **Where:** `td.ui.tower.TowerMomentArt` (the carried shell), the rim of a lit tower.
-- **Approach:** the rim moves to the footing (`docs/features/FEATURE-tower-visual-polish.md`, A3). The Nuke only if the owner asks: a
-  shorter rod or a hand under the shell.
+### Weak spots of the polished Sniper
+
+Seen while its looks were redrawn (`docs/features/tower-visual-polish/sniper.md`), none of them hides what the player acts on:
+
+- in a block a tower's gauge lies on the tower below it, every type's, and the Sniper's two rows worst;
+- a Grudge's bands, and a Frenzy's red, go out at once with the shot that ends them;
+- the hit of a Silver Round is a white star, near a crit's; judge it when the crit's star is redrawn;
+- when a spell's shot is the Fourth, it flies as the spell's, so the round the gauge promised is not seen;
+- the rifle ends its turn within the tick it fires.
+
+- **Where:** `TowerGaugeArt` and the place `TowerGaugeFrameBuilder` gives a gauge; `SniperWorks.dressed`; `SniperHitArt`;
+  `SniperEffectFrameBuilder.roundOf`; `SniperPoses.headingOf`.
+- **Approach:** the gauge is every tower's and so the owner's decision: a dark plate behind it was drafted, and beside each other the
+  plates of a block read as one black bar. The others only if the owner asks.
+
+### A spell's mark on the board is not its node's pictogram
+
+A Snap Shot's pip under the tower is a chevron and a Long Shot's a cross of four points; their nodes, terms and Info pane
+bars show other pictures, so the player has to learn each spell twice. Look at the Burst's, the Aerie's and the Scorcher's as well.
+
+- **Where:** `td.ui.paint.SpellLooks` (the pips), `PerkPictograms` and the tower terms' pictograms.
+- **Approach:** put both side by side at their true sizes for the owner; then one of the two takes the other's shape.
+
+### The Info pane's Targets value runs into its label
+
+A Headhunter's "Elites, Champions and Bosses first" starts right after "Targets" without a space and breaks onto a line of its own.
+
+- **Where:** the stat rows of the tower's Info pane.
+- **Approach:** a shorter value ("Elites and above first"), or a row of full width for a value that does not fit its column.
 
 ### The Mortar's, Scorcher's and zones' numbers are unbalanced placeholders
 

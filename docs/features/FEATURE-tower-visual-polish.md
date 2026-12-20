@@ -1,8 +1,7 @@
 # Feature Request: Tower visual polish
 
-> **Status: in progress, one tower at a time,** by the `jtd-visual-polish-of-tower` skill. The Mortar is done, and
-> every tower's inventory is taken and approved. The Sniper is done but for its wrap-up: nothing of its grounds
-> and abilities is left.
+> **Status: in progress, one tower at a time,** by the `jtd-visual-polish-of-tower` skill. The Mortar and the
+> Sniper are done, and every tower's inventory is taken and approved. Next are the Scorcher's and the Beacon's bodies.
 
 ## Summary
 
@@ -17,7 +16,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 | Tower | Inventory | Body | Cues | Shots | Grounds | Abilities | Wrap-up |
 |---|---|---|---|---|---|---|---|
 | Mortar | ✅ | ✅ | ✅ | ✅ | ✅ | none | ✅ |
-| Sniper | ✅ | ✅ | ✅ | ✅ | none | none | |
+| Sniper | ✅ | ✅ | ✅ | ✅ | none | none | ✅ |
 | Burst, Stormcaller, Hexer | ✅ | | | | | | |
 | Scorcher | ✅ | | | | | | |
 | Aerie | ✅ | | | | | | |
@@ -135,7 +134,6 @@ By the requester on 2026-12-20.
 - ✅ **The order after the Sniper:** the Scorcher with the Beacon, then the Burst with the Obelisk, and the Aerie as soon as a place
   is free. The Burst and the Beacon share `TowerStrokePainter.paintBeam`, the Aerie and the Scorcher Shatter's slivers: neither
   pair runs together. Turned down: the Burst and the Obelisk first.
-
 - ✅ **Between waves the Mortar stands its barrel straight up,** facing the viewer, and the ring of teeth at its mouth turns
   a few teeth now and then, at random. Without teeth, at Tier 0, it only stands up. Straight up it is one picture whichever
   way it aimed, so the ring's steps are kept once. Turned down: a slow stroke of its pump; a barrel that looks round, as the
