@@ -106,6 +106,23 @@ end (`docs/TOOLING.md`, "Which run when"). A crowd loadout (`only=`, `nukes`) te
 kind: report it, don't limit a look by it. What is alike in many frames is a kept picture; what must move smoothly is
 filled live; decide by measuring.
 
+`--draws` says what each kind of draw takes, in play and in the held frames of a boss's turn, when no tick runs and every
+shot, blast and flame stands still. Judge both tables: an effect that is cheap in play because it is short can be held for
+144 frames. Such an effect goes through `StillPictures`. Its box must hold the widest glow, or the picture is cut off
+without a sign: paint a few hundred random records with the build in `<job>/before` and with the new one, each record
+several times over so that its picture is kept, and compare the pixels. A difference up to 5 of 255 is rounding.
+
+**What a look costs** at 2x, to draft by (2026-12-20; orders of size, not limits):
+
+- A soft light or any see-through area costs by its area: 0.2 ms at a radius of 2.5 cells, 0.7 at 5. One inside another
+  is paid twice. An opaque area costs less than half of that.
+- A broad see-through stroke on a circle of 6 cells and more is 0.3 ms, a hairline ring by `GroundMarks` 0.06.
+- Small sharp shapes are cheap: a missile with its tail 0.07, a shell 0.1, a tower's body, which is kept, 0.03. Large
+  moving ones are not: a blast's ground 0.3 to 0.7, a Scorcher's flame 1.3, a Nuke 3.
+- What widens or grows walks a new picture at every step, and the first sight of each is most of what it costs.
+- Turning antialiasing off made a large fill dearer, not cheaper; leaving out the clear corners of a round light gained
+  nothing, since a clear pixel costs little. Only a ring's clear middle is worth leaving out.
+
 ## Report
 
 Films of old beside new, a sheet of seeds, one clip in play; what each kind says now; times before and after; what is

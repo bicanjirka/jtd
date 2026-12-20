@@ -61,10 +61,15 @@ Out of scope: any number of the game; the panels' layout and the upgrade tree; e
 
 ## Constraints and open risks
 
-- Paint at 2x is near its limit (`FEATURE-board-clarity.md`); a body is a kept picture, and its cost is measured.
+- Paint at 2x is near its limit of 8 ms a typical frame. On 2026-12-20, `--full`, two of every tower: 6.4 in play, 5.4 while
+  a boss's turn holds the game, 16.5 of 24 in the slowest frames. A guide, not a decision: with a tenth kept in reserve, each of
+  the six families left may add 0.13 ms to the typical frame in play, 0.3 to the held one and 0.85 to the slowest. A family
+  that needs more wins it back first; `TODO.md`, "What takes most of the 2x paint", says where. A body is a kept
+  picture, and its cost is measured.
 - The buy tile and the Info pane paint the tower's flat mark (`TowerMarks`), not its body, so they do not change with
   it. Whether the mark still fits the new body is looked at in each tower's wrap-up.
-- A tower that moves between waves cannot be one kept picture then: its cost is measured with the cues.
+- A tower that moves between waves cannot be one kept picture then: its cost is measured with the cues. In a fight, where
+  the frames are dearest, it stands still.
 - A body approved on a sheet may fail on a board: each is accepted in play, beside its own effects.
 
 ## Decisions made

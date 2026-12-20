@@ -134,7 +134,8 @@ but the newest few leave out their glows, coals and climbing puffs and paint the
 holds the game, its slowest within the limit. `LandslideLandArt.draw` takes 4.5 of them: the land rises and sinks in every
 frame, so no picture of it can be kept. Its five fills take 2.6 ms, about half of it the blend and half the rasteriser
 along the contours, and the line round them 1.7; finding the contours is 0.1. The Long Winter's turn is at 7.6 of 8, the
-Warden's at 5.4. Not measured in full: the other bosses.
+Warden's at 5.4. Not measured in full: the other bosses. The owner accepts it as it is (2026-12-20), so `OVER` on this
+boss is no finding unless it grows.
 **Approach:** an own filler that goes through the land row by row, each square of its height field between two contours in
 one tone. Filling each band once saves 4 %, and painting it all into one picture that is blended once saves nothing.
 

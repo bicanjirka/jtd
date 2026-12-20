@@ -65,7 +65,9 @@ run the part as one of its families. The style is `docs/UI.md`, "The flat style"
   reviews `body`, and `cues` with `shots`, from ready films. Fable reviews the whole tower once, in `wrapup`, before the
   owner's last look. A build, a test run, a render or a speed run is a command, never an agent.
 - **Speed** is measured for the tower, not for each round as the generic skill has it: `--store` before its first drawing, the same run after its last,
-  `--full` in `wrapup`. A part measures earlier only when it adds something that moves and is filled live.
+  `--full` in `wrapup`. A part measures earlier only when it adds something that moves and is filled live. Run with
+  `--draws`, and judge the held frames as well as play. What a tower may add is in the feature doc, "Constraints and open
+  risks"; draft by the generic skill's "What a look costs".
 
 ## Two towers at once
 

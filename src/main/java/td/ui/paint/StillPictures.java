@@ -64,7 +64,8 @@ public final class StillPictures {
 
     /**
      * Paints {@code drawing}, which stays within {@code bounds} of the board; they are asked for only when its picture is
-     * made. {@code look} names it: two calls with equal looks must draw the same.
+     * made, and cut off without a sign what lies outside them, a glow's faint rim first. {@code look} names it: two calls
+     * with equal looks must draw the same.
      */
     public static void paint(Graphics2D g2, Object look, Supplier<Rectangle2D> bounds, Consumer<Graphics2D> drawing) {
         KeptPictures kept = KeptPictures.current();
