@@ -103,6 +103,13 @@ shot or a shadow, and nothing on the ground of a boss's phase (`GroundMoods`).
 **Approach:** report `EffectLooks`' tones against every floor, and everything again on each phase's ground. Until then
 judge on all six floors side by side and in a boss's darkest phase, at 1x and squinted: one floor hides every fault.
 
+### Enemies on top of each other in a vertical file cannot be counted
+
+**Where:** `td.ui.enemy`: small enemies packed on a lane that runs up or down the screen (late rounds of Iron Crossing). Their
+chevrons fade and bars side by side step apart (`EnemyCrowdFrameBuilder`), but bodies and bars that lie over one another do not.
+**Approach:** not more marks. Look first at how far apart a file walks on such a lane, or at showing one bar of several that
+lie over each other at full strength and the rest fainter; judge at 1x in a late round.
+
 ### What takes most of the 2x paint
 
 **Where:** `td.PerformanceHarness --shares` and `--draws` say it for any loadout. Nothing on a real board is over the budget
