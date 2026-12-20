@@ -26,6 +26,8 @@ record MortarPump(float squat, float cocked) {
     /** The body is kept at this many steps of squat past standing, and its rod at this many past the top. */
     static final int SQUAT_STEPS = 2;
     static final int ROD_STEPS = 3;
+    /** How many bodies that makes. */
+    static final int STEPS = (SQUAT_STEPS + 1) * (ROD_STEPS + 1);
     /** How many half turns the rising squat makes: past its height a little, then back. */
     private static final double OVERSHOOT_TURNS = 1.5;
 
@@ -60,7 +62,7 @@ record MortarPump(float squat, float cocked) {
 
     /** The squat a body kept at {@code step} shows. */
     static double squatOf(int step) {
-        return step / (ROD_STEPS + 1) / (double) SQUAT_STEPS;
+        return step % STEPS / (ROD_STEPS + 1) / (double) SQUAT_STEPS;
     }
 
     /** How far down the rod of a body kept at {@code step} is. */

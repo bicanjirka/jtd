@@ -134,11 +134,14 @@ By the requester on 2026-12-20.
 - ✅ **The order after the Sniper:** the Scorcher with the Beacon, then the Burst with the Obelisk, and the Aerie as soon as a place
   is free. The Burst and the Beacon share `TowerStrokePainter.paintBeam`, the Aerie and the Scorcher Shatter's slivers: neither
   pair runs together. Turned down: the Burst and the Obelisk first.
+- ✅ **Between waves the Mortar stands its barrel straight up,** facing the viewer, and the ring of teeth at its mouth turns
+  a few teeth now and then, at random. Without teeth, at Tier 0, it only stands up. Straight up it is one picture whichever
+  way it aimed, so the ring's steps are kept once. Turned down: a slow stroke of its pump; a barrel that looks round, as the
+  Sniper's.
 - ✅ **A spell's pip fills as a rim round its mark,** the Burst's too. Turned down: a pie, which cuts through the mark.
 
 ## Open questions
 
-- ❔ What moves between waves on the towers the decision does not name: the Stormcaller, the Hexer, the Obelisk, a Scorcher on
-  oil, and the Mortar, which is finished and stands still. Each is proposed with its tower's cues, the Mortar's with the
-  Sniper's.
+- ❔ What moves between waves on the towers the decision does not name: the Stormcaller, the Hexer, the Obelisk and a Scorcher on
+  oil. Each is proposed with its tower's cues.
 - ❔ The Aerie's lore lines that say "nest", now that none is drawn (`tower-visual-polish/aerie.md`).

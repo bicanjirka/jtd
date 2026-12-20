@@ -78,6 +78,11 @@ final class TowerLives {
         return 1f - this.ramp(sinceEnd.getAsInt() - ripple, WAKE_TICKS);
     }
 
+    /** How far {@code tower} has settled into the calm between waves, 0..1: never while ice holds it. */
+    float calmOf(Tower tower) {
+        return TowerFrost.grown(this.world, tower, this.gameTime, this.interpolationAlpha) > 0f ? 0f : 1f - this.wakeOf(tower);
+    }
+
     /** How far a moment {@code ticks} in has run over {@code window}, 0..1; 0 before it begins. */
     float ramp(int ticks, int window) {
         return Math.clamp((ticks + (float) this.interpolationAlpha) / window, 0f, 1f);

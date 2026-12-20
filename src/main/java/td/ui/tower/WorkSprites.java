@@ -119,7 +119,7 @@ final class WorkSprites {
         Placement head = headPlacement(tower, work, dress, squash, scale);
         boolean facesViewer = Math.sin(tower.headingRadians()) > 0;
         paintMarks(g2, kept, dress.marks(), head, light, alpha, facesViewer, true);
-        work.head().ifPresent(turning -> paintHead(g2, kept, tower, pose, turning, head, light, alpha));
+        work.head().ifPresent(turning -> paintHead(g2, kept, tower, design, pose, turning, head, light, alpha));
         paintMarks(g2, kept, dress.marks(), head, light, alpha, facesViewer, false);
         work.front().ifPresent(standing -> kept.pictures.paint(g2, kept.artOf(standing), body, Skin.SOLID, light,
                 alpha));
@@ -286,10 +286,10 @@ final class WorkSprites {
     }
 
     /** The head in its stance; while it wakes or falls asleep, the one asleep under the one awake fading in. */
-    private static void paintHead(Graphics2D g2, Kept kept, TowerSpriteDraw tower, WorkPose pose, Being turning,
-                                  Placement at, SceneLight light, float alpha) {
+    private static void paintHead(Graphics2D g2, Kept kept, TowerSpriteDraw tower, WorkDesign design, WorkPose pose,
+                                  Being turning, Placement at, SceneLight light, float alpha) {
         float wake = tower.life().wake();
-        if (wake <= FADE_EDGE || wake >= FULL - FADE_EDGE) {
+        if (!design.fadesBetweenStances() || wake <= FADE_EDGE || wake >= FULL - FADE_EDGE) {
             kept.pictures.paint(g2, kept.artOf(turning), at, Skin.SOLID, light, alpha);
             return;
         }

@@ -28,6 +28,11 @@ record MortarStrider(double z, double k, double grown, double hip, double wide, 
         return new MortarStrider(z, k, grown, hip, PLAIN_BARREL * grown * k, 0.1 * grown, rise, hip + 0.05);
     }
 
+    /** This Strider with its barrel straight up over its middle, as it stands between waves, its mouth as high. */
+    MortarStrider upright() {
+        return new MortarStrider(this.z, this.k, this.grown, this.hip, this.wide, 0, this.rise, this.baseZ);
+    }
+
     /** The top of the pump of a Mortar of {@code tier}, cocked: where its steam is let off. */
     static BeingPoint pumpTopAt(int tier) {
         MortarStrider s = of(tier, false);

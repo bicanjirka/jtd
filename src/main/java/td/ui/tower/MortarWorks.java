@@ -22,7 +22,8 @@ import java.util.Map;
  * mouth from Tier I and a second ring of them in the hoop's place at Tier IV. What stands under it ({@link MortarBody}) is its body,
  * kept in a few steps of its squat and of the pump as it cocks ({@link MortarPump}); the barrels are a head of
  * {@link #FACINGS} turns, slid down as the body squats. The top of each shell loaded lies over the barrel it is in as a
- * mark. Nothing on it glows but a Nuke in its barrel, and a lamp on its hip while a tier waits to be bought.
+ * mark. Between waves the barrel stands straight up, and the ring of teeth at its mouth turns now and then
+ * ({@link MortarGear}). Nothing on it glows but a Nuke in its barrel, and a lamp on its hip while a tier waits to be bought.
  */
 final class MortarWorks implements WorkDesign {
 
@@ -80,11 +81,30 @@ final class MortarWorks implements WorkDesign {
         return MortarStrider.of(pose.tier(), pose.has(TowerCue.LONG_BARREL));
     }
 
+    /** {@code s} as its barrel stands on it in {@code pose}: asleep, straight up. */
+    private static MortarStrider barrelOn(MortarStrider s, WorkPose pose) {
+        return pose.stance() == WorkPose.Stance.ASLEEP ? s.upright() : s;
+    }
+
+    /**
+     * How far its barrel stands off its place as it tips between straight up and its lean, in cells along the aim: the
+     * mouths of both stances are in one place where the one takes over from the other.
+     */
+    private static double tipped(WorkPose pose, MortarStrider s, float wake) {
+        return s.mouthX() * (pose.stance() == WorkPose.Stance.ASLEEP ? wake : wake - 1);
+    }
+
+    /** It tips over, so its two stances are never seen at once. */
+    @Override
+    public boolean fadesBetweenStances() {
+        return false;
+    }
+
     @Override
     public Work built(WorkPose pose) {
         MortarStrider s = striderOf(pose);
         Work work = Work.of(MortarBody.standing(pose, s), anchors(s), WorkFooting.footprint(pose.tier()))
-                .withHead(head(pose, s), FACINGS)
+                .withHead(head(pose, barrelOn(s, pose)), FACINGS)
                 .withLamps(List.of(Lamp.call(CALL_ASIDE * s.grown() * s.k(), CALL_OUT * s.grown() * s.k(), s.hip(),
                         CALL_REACH * s.k(), CALL)));
         return pose.has(TowerCue.QUICK_LOAD) ? work.withFront(MortarBody.shellCase(pose, s)) : work;
@@ -98,13 +118,13 @@ final class MortarWorks implements WorkDesign {
 
     @Override
     public int stepOf(TowerPose pose) {
-        return MortarPump.of(pose).step();
+        return MortarPump.of(pose).step() + pose.beat() * MortarPump.STEPS;
     }
 
     @Override
     public WorkDress dressed(Work work, WorkPose pose, TowerSpriteDraw tower) {
         TowerPose live = tower.pose();
-        MortarStrider s = striderOf(pose);
+        MortarStrider s = barrelOn(striderOf(pose), pose);
         MortarBattery battery = MortarBattery.of(pose);
         List<MortarBattery.Barrel> barrels = battery.barrels(s);
         List<LoadedShell> load = live.load();
@@ -121,7 +141,7 @@ final class MortarWorks implements WorkDesign {
             }
         }
         double sink = MortarBody.HIP_DROP * MortarPump.of(live).squat() + s.slideDown() * live.recoil();
-        return WorkDress.of(on, lamps).withSink(sink);
+        return WorkDress.of(on, lamps).withSink(sink).withShake(tipped(pose, striderOf(pose), tower.life().wake()), 0);
     }
 
     /** The barrels along {@code +x}, leaning steeply up from the hip, each laid from its breech to its mouth. */
@@ -131,13 +151,13 @@ final class MortarWorks implements WorkDesign {
             double r = barrel.wide();
             length(head, barrel, 0, pose.great() ? 0.2 : 0.28, r * 1.05, GUN);
             if (pose.great()) {
-                teeth(head, barrel, 0.2, 0.28, STEEL_BEHIND);
+                teeth(head, barrel, 0.2, 0.28, 0, STEEL_BEHIND);
             } else {
                 length(head, barrel, 0.28, 0.42, r * HOOP, COPPER);
             }
             length(head, barrel, pose.great() ? 0.28 : 0.42, 0.86, r, GUN);
             if (pose.tier() > 0) {
-                teeth(head, barrel, 0.83, 0.9, STEEL);
+                teeth(head, barrel, 0.83, 0.9, pose.step() / MortarPump.STEPS / (double) MortarGear.STEPS, STEEL);
             }
             length(head, barrel, 0.9, 1, r * LIP, COPPER);
             WorkCut.cap(head, barrel.breech(), barrel.mouth(), r * LIP, 0.004, WorkCut.GREAT_SIDES, COPPER);
@@ -151,10 +171,14 @@ final class MortarWorks implements WorkDesign {
         WorkCut.bar(head, barrel.at(from), r, barrel.at(to), r, WorkCut.GREAT_SIDES, color);
     }
 
-    /** A steel plate with a ring of blunt teeth between two shares of the way to {@code barrel}'s mouth. */
-    private static void teeth(BeingSketch head, MortarBattery.Barrel barrel, double from, double to, Color steel) {
+    /**
+     * A steel plate with a ring of blunt teeth between two shares of the way to {@code barrel}'s mouth, turned {@code turn}
+     * of the way from one tooth to the next.
+     */
+    private static void teeth(BeingSketch head, MortarBattery.Barrel barrel, double from, double to,
+                              double turn, Color steel) {
         double r = barrel.wide();
-        WorkCut.toothed(head, barrel.at(from), barrel.at(to), r * 0.9, r * COLLAR, r * TEETH_OUT, TEETH, steel,
+        WorkCut.toothed(head, barrel.at(from), barrel.at(to), r * 0.9, r * COLLAR, r * TEETH_OUT, TEETH, turn, steel,
                 STEEL_EDGE);
     }
 }

@@ -23,4 +23,9 @@ public interface WorkDesign {
     default WorkDress dressed(Work work, WorkPose pose, TowerSpriteDraw tower) {
         return WorkDress.plain(work);
     }
+
+    /** Whether its head fades from one stance into the other; a head that moves between them by itself does not. */
+    default boolean fadesBetweenStances() {
+        return true;
+    }
 }

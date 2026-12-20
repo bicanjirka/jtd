@@ -15,6 +15,7 @@ import td.tower.scorcher.StreamLook;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
+import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.PlacedDraw;
 import td.ui.render.TowerDepartDraw;
@@ -224,8 +225,19 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
+    /** {@code heading} turned the short way toward the viewer, all the way once {@code calm} is whole. */
+    private static double turnedToRest(double heading, float calm) {
+        double away = Math.PI / 2 - heading;
+        return heading + Easing.inOut(calm) * Math.atan2(Math.sin(away), Math.cos(away));
+    }
+
+    /** Between waves it stands straight up and faces the viewer, so all that sleep alike share one picture. */
     public Void visitMortarTower(Tower tower, MortarTower mortar) {
-        this.aimed(tower, MortarPoses.poseOf(mortar, this.gameTime, this.interpolationAlpha), mortar.getTurretAim(), false);
+        TowerPose pose = MortarPoses.poseOf(mortar, this.gameTime, this.interpolationAlpha);
+        float calm = this.lives.calmOf(tower);
+        this.sprite(tower, TowerBodyLooks.bodyLookOf(tower),
+                pose.withBeat(MortarGear.stepAt(seedOf(tower), this.lifeSeconds(tower), calm)),
+                turnedToRest(mortar.getTurretAim().radiansAt(this.turned(tower)), calm));
         return null;
     }
 

@@ -95,15 +95,16 @@ final class WorkCut {
 
     /**
      * A plate round a bar from {@code from} to {@code to}, {@code in} wide and {@code out} wide at each of its blunt
-     * {@code teeth}, its face in {@code color} whichever way it is turned, its edge under it in {@code edge}. A piece a tooth, so the near side lies over the bar and the far
-     * side behind it; the pieces start inside the bar, {@code bar} wide.
+     * {@code teeth}, turned {@code turn} of the way from one tooth to the next, its face in {@code color} whichever way it
+     * is turned, its edge under it in {@code edge}. A piece a tooth, so the near side lies over the bar and the far side
+     * behind it; the pieces start inside the bar, {@code bar} wide.
      */
     static void toothed(BeingSketch b, BeingPoint from, BeingPoint to, double bar, double in, double out, int teeth,
-            Color color, Color edge) {
+            double turn, Color color, Color edge) {
         Axis axis = Axis.of(from, to);
         double half = Math.PI / teeth;
         for (int i = 0; i < teeth; i++) {
-            double a = 2 * half * i;
+            double a = 2 * half * (i + turn);
             for (int j = 0; j <= EDGE_LAYERS; j++) {
                 BeingPoint at = between(from, to, j / (double) EDGE_LAYERS);
                 b.facet(j < EDGE_LAYERS ? edge : color, true, at.x() - axis.along().x(), at.y() - axis.along().y(), at.z() - axis.along().z(),
