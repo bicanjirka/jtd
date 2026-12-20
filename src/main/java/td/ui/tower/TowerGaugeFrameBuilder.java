@@ -2,6 +2,7 @@ package td.ui.tower;
 
 import td.effect.EffectKind;
 import td.term.Term;
+import td.tower.ShotCount;
 import td.tower.Tower;
 import td.tower.TowerTerm;
 import td.tower.TowerVisitor;
@@ -14,6 +15,7 @@ import td.tower.mortar.ShellKind;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.TankLevel;
+import td.tower.sniper.SniperTells;
 import td.tower.sniper.SniperTower;
 import td.ui.render.LoadedShell;
 import td.ui.render.SpellLook;
@@ -21,6 +23,7 @@ import td.ui.render.TowerGaugeDraw;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Describes the gauges at a tower's foot: what of its inner state the Info pane shows that its art gives only as mood.
@@ -104,19 +107,38 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
     }
 
     /**
-     * Its spells over its stacks. The upper row shows as long as the stacks do and the lower one is there
+     * Its rounds and its spells over its stacks. The upper row shows as long as the stacks do and the lower one is there
      * without any, so no gauge changes its place or its size as another comes and goes.
      */
     @Override
     public List<TowerGaugeDraw.Row> visitSniperTower(Tower tower, SniperTower sniper) {
         int stacks = sniper.steadyAimStacks();
-        boolean tells = stacks > 0 || sniper.getCurrentTarget().isPresent() || !allReady(tower.abilities());
-        List<TowerGaugeDraw.Row> over = tells ? row(charges(tower.abilities(), true)) : List.of();
+        TowerGaugeDraw.Gauge rounds = rounds(sniper.tells());
+        boolean tells = stacks > 0 || sniper.getCurrentTarget().isPresent() || !allReady(tower.abilities())
+                || hasBegun(sniper.tells());
+        List<TowerGaugeDraw.Row> over = tells ? row(rounds, charges(tower.abilities(), true)) : List.of();
         TowerGaugeDraw.Gauge tally = tally(stacks, sniper.steadyAimFadeShare());
         if (over.isEmpty()) {
             return row(tally);
         }
         return List.of(over.getFirst(), tally == null ? TowerGaugeDraw.Row.of() : TowerGaugeDraw.Row.of(tally));
+    }
+
+    /** Whether the rifle has fired a shot toward its Fourth. */
+    private static boolean hasBegun(SniperTells tells) {
+        Optional<ShotCount> count = tells.fourthShot();
+        return count.isPresent() && count.get().begun() > 0;
+    }
+
+    /** How far the rifle has come toward its Fourth Shot, as the round that is; none while it owns none. */
+    static TowerGaugeDraw.Gauge rounds(SniperTells tells) {
+        Optional<ShotCount> count = tells.fourthShot();
+        Optional<TowerTerm> round = tells.fourthRound();
+        if (count.isEmpty() || round.isEmpty()) {
+            return null;
+        }
+        return new TowerGaugeDraw.Rounds(SniperEffectFrameBuilder.roundOf(List.of(round.get()), false),
+                count.get().begun(), count.get().every());
     }
 
     @Override

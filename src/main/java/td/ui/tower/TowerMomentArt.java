@@ -12,7 +12,6 @@ import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.CasingDraw;
 import td.ui.render.EffectLook;
-import td.ui.render.EmbersDraw;
 import td.ui.render.FootDustDraw;
 import td.ui.render.LoadedShell;
 import td.ui.render.MuzzleBlastDraw;
@@ -77,9 +76,6 @@ final class TowerMomentArt {
     private static final int WISP_STEPS = 14;
     private static final Color SHADOW = Color.BLACK;
 
-    private static final int FRENZY_EMBERS = 5;
-    private static final double FRENZY_EMBER_SECONDS = 0.9;
-    private static final double FRENZY_EMBER_RISE = 0.7;
 
     private TowerMomentArt() {
     }
@@ -305,26 +301,6 @@ final class TowerMomentArt {
         double east = 0.24 + 0.08 * steam.wind();
         BlastPen.round(g2, steam.x(), steam.y(), scale, pen -> pen.fill(FlatShapes.sliver(east * 0.85 * back, -0.14 * back, east * out, -0.17 * out,
                 0.05 * (1 - age)), EffectLook.STEAM, 1));
-    }
-
-    /** A few ember flecks that leave the turret one after another, rise, cool and go out. */
-    static void embers(Graphics2D g2, EmbersDraw embers, int scale, SceneLight light) {
-        int seed = embers.seed();
-        for (int i = 0; i < FRENZY_EMBERS; i++) {
-            double t = embers.seconds() / FRENZY_EMBER_SECONDS + (double) i / FRENZY_EMBERS
-                    + TowerLifeArt.hash(seed, i) * 0.3;
-            long life = (long) Math.floor(t);
-            double age = t - life;
-            double bearing = TowerLifeArt.hash(life * 13 + i, seed) * 2 * Math.PI;
-            double out = scale * 0.16 * (0.4 + 0.6 * TowerLifeArt.hash(life * 7 + i, seed + 3L));
-            double px = embers.x() + Math.cos(bearing) * out + Math.sin(age * 7 + i) * scale * 0.025
-                    + embers.wind() * WIND_DRIFT * age * scale;
-            double py = embers.y() + Math.sin(bearing) * out * 0.5
-                    - TowerAnchors.LIFT * FRENZY_EMBER_RISE * age * scale;
-            float alpha = (float) (Math.min(1, age * 5) * (1 - age));
-            BeingStamps.paint(g2, StandingMotif.BEAD, EffectLook.EMBER, (int) Math.round(age * LAST_TONE),
-                    (float) px, (float) py, (float) (0.028 * (1 - 0.4 * age)), scale, light, alpha);
-        }
     }
 
     /** A painted puff {@code age} through its life: its tone walks the ramp as it ages, and it drifts with {@code wind}. */

@@ -74,6 +74,21 @@ On branch `polish-sniper`, worktree `C:/Users/juras/AppData/Local/Temp/claude/sn
   (A1); the pips (A2); `Lamp.call`. A long barrel that points down lies under the tally at its foot: look at it with the gauge.
 - **Left to the shots:** as the tables say. The sight line already starts at the scope.
 
+## Done with the cues
+
+- Every row of the cues, A1, S1 and S3 to S5, and `Lamp.call` on the left foot of the tripod. A2 and A3 are commits of their own,
+  for every tower.
+- **The gauge** is two rows: the rounds and the pips over the tally, which is ten strokes at the most. The lower row keeps
+  its place while there are no stacks, so nothing jumps.
+- **The scan** is a slow look to one side, a rest and a look back, between waves only, never under ice. A rifle asleep is
+  kept in finer facings (`SniperWorks.FACINGS_ASLEEP`), so it does not tick.
+- **The Grudge's bands** fill from the muzzle back, clear of the scope's red light.
+- **Left to the shots:** the gauge shows a bought Silver Round or Hollow Point, the bullet still flies as the plain Fourth
+  Shot (S2); `SniperEffectFrameBuilder.roundOf` decides.
+- **Since the cues the branch stands on main `170ca293b`,** which holds A2, A3, the Mortar between waves and the redrawn enemy
+  grounds; `before` stays `d2c56bddf`. The stored speed base is as old: part of a difference may be the enemies'.
+- **Reviewed with the shots:** the skill has one Opus review for both parts. The sheets and films are in `new/`.
+
 ## Decided
 
 By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".

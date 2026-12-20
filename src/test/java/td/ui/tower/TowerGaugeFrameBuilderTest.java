@@ -1,23 +1,35 @@
 package td.ui.tower;
 
 import org.junit.jupiter.api.Test;
+import td.enemy.EnemyMob;
+import td.fixtures.BoardFixtures;
 import td.fixtures.FakeAbilityMechanic;
+import td.fixtures.FakeEnemyMob;
 import td.fixtures.MagazineFixtures;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.stat.StatModifiers;
 import td.tower.ComposedTower;
+import td.tower.TowerStatus;
+import td.tower.TowerTerm;
 import td.tower.ability.AbilityBar;
 import td.tower.ability.AbilityState;
 import td.tower.ability.AbilityUnits;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
+import td.tower.proc.Proc;
+import td.tower.proc.ProcPayload;
 import td.tower.scorcher.TankLevel;
+import td.tower.sniper.SniperTower;
+import td.tower.upgrade.UpgradeNode;
+import td.ui.render.BulletRound;
 import td.ui.render.LoadedShell;
 import td.ui.render.PlacedDraw;
 import td.ui.render.SpellLook;
 import td.ui.render.TowerGaugeDraw;
 import td.world.GameWorld;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -43,6 +55,37 @@ class TowerGaugeFrameBuilderTest {
 
         assertThat(held).isEqualTo(new TowerGaugeDraw.Tally(7, 0.4f));
         assertThat(none).isNull();
+    }
+
+    @Test
+    void aSnipersRoundsCountTheShotsBegunSinceItsLastCountedOneAndShowThePickedRound() {
+        GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 20, 20);
+        UpgradeNode counted = UpgradeNode.of("test.counted", "Counted", 1).withProc(everyThirdShotIs(TowerTerm.FOURTH_SHOT));
+        UpgradeNode picked = UpgradeNode.of("test.picked", "Picked", 1).withProc(everyThirdShotIs(TowerTerm.SILVER_ROUND));
+        ComposedTower<SniperTower> sniper = TowerFixtures.sniperBuying(world, 3, 3, counted, picked);
+        FakeEnemyMob target = FakeEnemyMob.at(140, 112);
+        world.enemies().setEnemies(new EnemyMob[]{target});
+
+        List<TowerGaugeDraw.Gauge> shown = new ArrayList<>();
+        int tick = 0;
+        for (int landed = 0; landed < 4; landed++) {
+            while (target.hits().size() < landed) {
+                tick++;
+                sniper.beginTick(tick);
+                sniper.doTick(tick);
+            }
+            shown.add(TowerGaugeFrameBuilder.rounds(sniper.kind().tells()));
+        }
+
+        assertThat(shown).containsExactly(silver(0), silver(1), silver(2), silver(0));
+    }
+
+    private static TowerGaugeDraw.Gauge silver(int fired) {
+        return new TowerGaugeDraw.Rounds(BulletRound.SILVER_ROUND, fired, 3);
+    }
+
+    private static Proc everyThirdShotIs(TowerTerm round) {
+        return Proc.everyNthShot(3, new ProcPayload.GrantStatus(TowerStatus.nextShots(round, 1, StatModifiers.none())));
     }
 
     @Test

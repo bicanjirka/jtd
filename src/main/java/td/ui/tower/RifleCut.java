@@ -131,7 +131,7 @@ record RifleCut(int tier, double z, double k, double g, double h, double hang, b
     Being stand() {
         BeingSketch b = new BeingSketch();
         WorkFooting.lay(b, this.tier, GREEN, GREEN);
-        double out = FEET_OUT * this.g * (this.tier == WorkPose.TIERS - 1 ? GREAT_FEET : 1);
+        double out = feetOut();
         for (int i = 0; i < FEET; i++) {
             double a = Math.toRadians(30 + 360.0 / FEET * i);
             double x = Math.cos(a);
@@ -255,6 +255,27 @@ record RifleCut(int tier, double z, double k, double g, double h, double hang, b
         BeingSketch b = new BeingSketch();
         WorkCut.steadyBar(b, at(0.05, -0.06, 0.01), wide(0.08), at(0.07, -0.26, 0.01), wide(0.075), 4, BOX);
         WorkCut.steadyBar(b, at(0.07, -0.26, 0.01), wide(0.082), at(0.073, -0.29, 0.01), wide(0.082), 4, GUN_DARK);
+        return WorkFooting.finished(b);
+    }
+
+    /** The foot of its tripod at the viewer's left. */
+    BeingPoint leftFoot() {
+        double a = Math.toRadians(30 + 360.0 / FEET);
+        return new BeingPoint(feetOut() * Math.cos(a), feetOut() * Math.sin(a), this.z + 0.05);
+    }
+
+    private double feetOut() {
+        return FEET_OUT * this.g * (this.tier == WorkPose.TIERS - 1 ? GREAT_FEET : 1);
+    }
+
+    /** {@code count} bands round the barrel, filling it from the muzzle back, so the first are clear of the scope's light. */
+    Being bands(int count, Color color) {
+        BeingSketch b = new BeingSketch();
+        double step = (tip() - BRAKE - SHOULDER) / SniperWorks.MOST_BANDS;
+        for (int i = 0; i < count; i++) {
+            double from = tip() - BRAKE - step * (i + 0.75);
+            length(b, from, from + step * 0.5, barrel() + 0.012, WorkCut.GREAT_SIDES, color);
+        }
         return WorkFooting.finished(b);
     }
 

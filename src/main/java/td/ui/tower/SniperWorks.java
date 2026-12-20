@@ -17,7 +17,8 @@ import java.util.Map;
  * The Sniper's work: a long rifle on a tripod ({@link RifleCut}), green where the eye goes to. The tripod is its body;
  * the rifle is a head of {@link #FACINGS} turns, its nose hanging while it sleeps. A thick barrel fires Heavy Rounds, a
  * ribbon round the barrel is Killing Spree's. The box of rounds that leads up to a Fourth Shot, an executioner's notches
- * on the stock and the red light of a scope that singles an enemy out lie over it as marks. Nothing else on it glows.
+ * on the stock, the bands a Grudge fills on the thick barrel and the red light of a scope that singles an enemy out lie
+ * over it as marks. A foot of its tripod calls for a tier that waits; nothing else on it glows.
  */
 final class SniperWorks implements WorkDesign {
 
@@ -25,10 +26,17 @@ final class SniperWorks implements WorkDesign {
     static final int FACINGS = 64;
     /** An executioner's notches on the stock stop at this many. */
     static final int MOST_NOTCHES = 5;
+    /** A full Grudge fills this many bands on the barrel. */
+    static final int MOST_BANDS = 5;
+    /** Asleep it looks round slowly, so it turns in finer steps, which the eye does not tell apart. */
+    private static final int FACINGS_ASLEEP = 256;
 
     private static final Color NOTCH = new Color(0xc02828);
+    /** Brighter than a notch, since it lies on dark steel. */
+    private static final Color BAND = new Color(0xe03c32);
     private static final Color SINGLED_OUT = new Color(0xff4038);
     private static final double SINGLED_OUT_REACH = 0.22;
+    private static final double CALL_REACH = 0.2;
     private static final Color RIBBON = BeingPainter.mix(TowerLooks.color(TowerLook.SNIPER), Color.WHITE, 0.6);
     private static final Color SASH = new Color(0xa02833);
     private static final Color FRENZY = new Color(0xff4a3a);
@@ -61,6 +69,7 @@ final class SniperWorks implements WorkDesign {
         LIT_SCOPE,
         MAGAZINE,
         NOTCHES,
+        BANDS,
         RIBBON,
         SASH,
         FRENZIED_RIBBON
@@ -74,6 +83,7 @@ final class SniperWorks implements WorkDesign {
                 case LIT_SCOPE -> WorkMark.over(this.rifle.lit(SINGLED_OUT));
                 case MAGAZINE -> new WorkMark(this.rifle.magazine(), WorkMark.Layer.BEHIND, 0, 0, 0);
                 case NOTCHES -> WorkMark.over(this.rifle.notches(this.variant, NOTCH));
+                case BANDS -> WorkMark.over(this.rifle.bands(this.variant, BAND));
                 case RIBBON -> WorkMark.over(this.rifle.ribbon(0, 0, 1, RIBBON));
                 case SASH -> WorkMark.over(this.rifle.ribbon(0, 0, 1, SASH));
                 case FRENZIED_RIBBON -> WorkMark.over(this.rifle.ribbon(whip(this.variant), whip(this.variant + 1),
@@ -94,7 +104,10 @@ final class SniperWorks implements WorkDesign {
     @Override
     public Work built(WorkPose pose) {
         RifleCut cut = RifleCut.of(pose);
-        return Work.of(cut.stand(), cut.anchors(), WorkFooting.footprint(pose.tier())).withHead(cut.rifle(), FACINGS);
+        BeingPoint foot = cut.leftFoot();
+        return Work.of(cut.stand(), cut.anchors(), WorkFooting.footprint(pose.tier()))
+                .withHead(cut.rifle(), pose.stance() == WorkPose.Stance.ASLEEP ? FACINGS_ASLEEP : FACINGS)
+                .withLamps(List.of(Lamp.call(foot.x(), foot.y(), foot.z(), CALL_REACH * cut.k(), WorkFooting.GOLD)));
     }
 
     @Override
@@ -112,14 +125,14 @@ final class SniperWorks implements WorkDesign {
                     : pose.has(TowerCue.EXECUTIONER) ? MarkKind.SASH : MarkKind.RIBBON;
             on.add(this.mark(ribbon, rifle, frenzy ? Math.floorMod((int) (s * WHIP_RATE), WHIPS) : 0));
         }
-        if (pose.has(TowerCue.EXECUTIONER) && live.tally() > 0) {
-            on.add(this.mark(MarkKind.NOTCHES, rifle, Math.min(live.tally(), MOST_NOTCHES)));
+        if (live.tally() > 0) {
+            on.add(this.mark(pose.has(TowerCue.EXECUTIONER) ? MarkKind.NOTCHES : MarkKind.BANDS, rifle, live.tally()));
         }
-        List<Lamp> lamps = List.of();
+        List<Lamp> lamps = work.lamps();
         if (singlesOut(live) && tower.life().drained() < JAMMED && !tower.life().blinded()) {
             on.add(this.mark(MarkKind.LIT_SCOPE, rifle, 0));
             BeingPoint lens = rifle.lens();
-            lamps = List.of(Lamp.glow(lens.x(), lens.y(), lens.z(), SINGLED_OUT_REACH * rifle.k(), SINGLED_OUT)
+            lamps = List.of(work.lamps().getFirst(), Lamp.glow(lens.x(), lens.y(), lens.z(), SINGLED_OUT_REACH * rifle.k(), SINGLED_OUT)
                     .withFlame(Lamp.Flame.STEADY).carried());
         }
         double kick = afterTheFourth(live) ? FOURTH_KICK : 1;

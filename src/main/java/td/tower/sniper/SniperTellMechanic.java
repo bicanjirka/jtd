@@ -15,6 +15,11 @@ public interface SniperTellMechanic {
         return false;
     }
 
+    /** How full the Grudge it holds is, 0..1, for the rifle to show; 0 for a mechanic that holds none. */
+    default float grudgeShare() {
+        return 0f;
+    }
+
     /** The execute it owns and how many it has killed, for the rifle to show; empty for a mechanic that executes none. */
     default Optional<ExecutionTally> executions() {
         return Optional.empty();

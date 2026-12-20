@@ -96,6 +96,11 @@ final class SniperShotArt {
         };
     }
 
+    /** The colour {@code round} is known by. */
+    static Color colorOf(BulletRound round) {
+        return lookOf(round).wake;
+    }
+
     private static Color mixed(Color a, Color b, double share) {
         return new Color((int) Math.round(a.getRed() + (b.getRed() - a.getRed()) * share),
                 (int) Math.round(a.getGreen() + (b.getGreen() - a.getGreen()) * share),

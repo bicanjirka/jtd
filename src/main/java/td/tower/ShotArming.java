@@ -17,7 +17,7 @@ import td.util.ThreadConfined;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.OptionalInt;
+import java.util.Optional;
 
 /**
  * What the nodes a tower holds arm its attacks with: the procs that fire as a shot begins and as a hit lands, and the
@@ -71,17 +71,17 @@ public final class ShotArming {
     }
 
     /**
-     * How many shots have been begun since a proc that counts shots last made one {@code term}: what a look counts down
-     * to it by. Empty while no proc counts shots to {@code term}.
+     * Where the count of a proc that makes every so many shots {@code term} stands. Empty while no proc counts shots to
+     * {@code term}.
      */
-    public OptionalInt shotsToward(TowerTerm term) {
+    public Optional<ShotCount> shotsToward(TowerTerm term) {
         for (Proc proc : this.procs()) {
             int every = proc.trigger().shotInterval();
             if (every > 0 && proc.payload().grantedStatus().filter(status -> status.term() == term).isPresent()) {
-                return OptionalInt.of(this.shotsBegun % every);
+                return Optional.of(new ShotCount(this.shotsBegun % every, every));
             }
         }
-        return OptionalInt.empty();
+        return Optional.empty();
     }
 
     /** What the hit bonuses add to a hit on {@code target}, with no focus. */

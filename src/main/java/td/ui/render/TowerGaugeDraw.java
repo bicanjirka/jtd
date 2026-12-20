@@ -28,7 +28,7 @@ public record TowerGaugeDraw(float x, float y, List<Row> rows) implements TowerE
     }
 
     /** What a gauge counts, and so the shape it is drawn in. */
-    public sealed interface Gauge permits Tally, Charges, Queue, Fill, Notches {
+    public sealed interface Gauge permits Tally, Rounds, Charges, Queue, Fill, Notches {
     }
 
     /**
@@ -43,6 +43,13 @@ public record TowerGaugeDraw(float x, float y, List<Row> rows) implements TowerE
                 throw new IllegalArgumentException("A tally shows at least one stack: " + stacks);
             }
         }
+    }
+
+    /**
+     * The rounds up to a counted one, {@code fired} of the {@code every} gone, the last of them drawn as {@code counted}
+     * and lit once it is next.
+     */
+    public record Rounds(BulletRound counted, int fired, int every) implements Gauge {
     }
 
     /** A pip per spell, in the order they were bought. */

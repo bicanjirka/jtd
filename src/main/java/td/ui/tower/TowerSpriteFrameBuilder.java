@@ -48,9 +48,13 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     private static final float LIFE_OFFSET_SECONDS = 0.83f;
     /** The life clock starts over this often, so it keeps its precision in a float through a long game. */
     private static final double LIFE_WRAP_SECONDS = 3600.0;
-    /** A head with nothing to aim at scans slowly, this far to either side of where it rests. */
-    private static final double SCAN_RADIANS = Math.toRadians(7);
-    private static final double SCAN_SECONDS = 5.2;
+    /**
+     * Between waves a head looks from one side of where it rests to the other and back once in this long, this far out,
+     * turning over this share of each half and holding still for the rest.
+     */
+    private static final double SCAN_RADIANS = Math.toRadians(14);
+    private static final double SCAN_SECONDS = 14;
+    private static final double SCAN_TURN = 0.4;
     /** Back to front: the northern rows first, so a tower covers the foot of nothing in front of it. */
     private static final Comparator<TowerSpriteDraw> BACK_TO_FRONT = Comparator.comparingDouble(TowerSpriteDraw::centerY)
             .thenComparingDouble(TowerSpriteDraw::centerX);
@@ -124,7 +128,14 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         this.sprite(tower, body, pose, headingRadians, false);
     }
 
-    /** {@code scanning}: a head with nothing to aim at, which scans slowly about its heading while it is awake. */
+    /** Where a scan {@code turns} round its course looks: -1 one side, 1 the other. */
+    private static double scan(double turns) {
+        double at = 2 * (turns - Math.floor(turns));
+        double across = Easing.inOut(0, SCAN_TURN, at % 1);
+        return at < 1 ? 2 * across - 1 : 1 - 2 * across;
+    }
+
+    /** {@code scanning}: a head with nothing to aim at, which looks round slowly in the calm between waves. */
     private void sprite(Tower tower, TowerLook body, TowerPose pose, double headingRadians, boolean scanning) {
         UpgradeTree tree = tower.upgradeTree();
         TierRise rise = tower.tierRise();
@@ -133,7 +144,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         List<UpgradeNode> offered = tower.offeredUpgrades();
         TowerLife life = this.lives.of(tower, body, tier, tierWaiting(tower, tier));
         double heading = scanning
-                ? headingRadians + life.wake() * SCAN_RADIANS * Math.sin(2 * Math.PI * lifeSeconds / SCAN_SECONDS)
+                ? headingRadians + this.lives.calmOf(tower) * SCAN_RADIANS * scan(lifeSeconds / SCAN_SECONDS)
                 : headingRadians;
         TowerSpriteDraw sprite = new TowerSpriteDraw(body, tier, pose, tower.getBoardX(),
                 tower.getBoardY(), this.selection.isOn(tower), tower.getX(), tower.getY(), tower.getRangeReal(), tower.getMinimumRangeReal(),
@@ -193,7 +204,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return tower.getBoardX() * 31 + tower.getBoardY();
     }
 
-    /** {@code resting} is a head with nothing to aim at: awake, it scans slowly about its heading until it has. */
+    /** {@code resting} is a head with nothing to aim at. */
     private void aimed(Tower tower, TowerPose pose, TurretAim aim, boolean resting) {
         this.sprite(tower, TowerBodyLooks.bodyLookOf(tower), pose, aim.radiansAt(this.turned(tower)), resting);
     }

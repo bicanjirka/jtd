@@ -16,7 +16,6 @@ import td.ui.paint.MomentLength;
 import td.ui.render.BulletDraw;
 import td.ui.render.BulletRound;
 import td.ui.render.CasingDraw;
-import td.ui.render.EmbersDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.ExecutionDraw;
 import td.ui.render.LaserDraw;
@@ -30,7 +29,7 @@ import java.util.OptionalInt;
 
 /**
  * Builds what a Sniper shows: its bullets and their last streak, ricochets, an execution, the scope's line where it
- * hunts, pursues or aims a Long Shot, the spent casing and Frenzy's embers.
+ * hunts, may execute, pursues or aims a Long Shot, and the spent casing.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class SniperEffectFrameBuilder {
@@ -43,9 +42,8 @@ final class SniperEffectFrameBuilder {
     /** The front of its scope, in cells along its aim, and how high against the rifle's top. */
     private static final double LENS_ALONG_CELLS = 0.2;
     private static final double LENS_ABOVE_CELLS = -0.05;
-    /** A spent cartridge leaves from a little above the rifle's top; embers from a little above the turret's. */
+    /** A spent cartridge leaves from a little above the rifle's top. */
     private static final double CASING_ABOVE_CELLS = 0.05;
-    private static final double EMBERS_ABOVE_CELLS = 0.06;
     /** A spent cartridge flies for this long. */
     private static final int CASING_TICKS = MomentLength.SHORT.ticks();
 
@@ -93,12 +91,6 @@ final class SniperEffectFrameBuilder {
         }
         this.laser(tower, sniper, anchors);
         this.casing(tower, sniper, anchors);
-        if (sniper.tells().frenzied()) {
-            this.frame.add(new EmbersDraw(tower.getX(), (float) (tower.getY() - TowerAnchors.LIFT
-                    * (anchors.top() + EMBERS_ABOVE_CELLS) * this.scale), this.scale, this.frame.tickSeconds(),
-                    TowerSpriteFrameBuilder.seedOf(tower),
-                    this.frame.windOver(tower)));
-        }
     }
 
     /** The cartridge its last shot threw from the breech. */
@@ -187,7 +179,7 @@ final class SniperEffectFrameBuilder {
 
     /**
      * The scope's line from its lens: on the enemy a Long Shot aims at while it does, else on the enemy it pursues
-     * while it does, else on the enemy it singles out while it does.
+     * while it does, else on the enemy it hunts or a crit would execute, while there is one.
      */
     private void laser(Tower tower, SniperTower sniper, TowerAnchors anchors) {
         Optional<EnemyMob> aimed = sniper.longShotAim();
@@ -200,7 +192,7 @@ final class SniperEffectFrameBuilder {
             this.laser(tower, sniper, anchors, pursued.get(), LaserDraw.Sight.PURSUIT);
             return;
         }
-        if (sniper.tells().huntsItsTarget()) {
+        if (sniper.tells().huntsItsTarget() || sniper.tells().targetIsExecutable()) {
             Optional<EnemyMob> target = sniper.getCurrentTarget();
             if (target.isPresent()) {
                 this.laser(tower, sniper, anchors, target.get(), LaserDraw.Sight.HUNT);

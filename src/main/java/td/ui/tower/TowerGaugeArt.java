@@ -152,6 +152,7 @@ final class TowerGaugeArt {
         float middle = top + h / 2f;
         switch (gauge) {
             case TowerGaugeDraw.Tally tally -> paintTally(g2, tally, x, middle, size);
+            case TowerGaugeDraw.Rounds rounds -> RoundsGaugeArt.paint(g2, rounds, x, middle, h, steps);
             case TowerGaugeDraw.Charges charges -> SpellPipArt.paint(g2, charges.pips(), x, middle, h, steps);
             case TowerGaugeDraw.Queue queue -> paintQueue(g2, queue, x, top, h, steps, size.full());
             case TowerGaugeDraw.Fill fill -> paintFill(g2, fill, x, middle, h, steps);
@@ -164,6 +165,7 @@ final class TowerGaugeArt {
         return size.h() * switch (gauge) {
             case TowerGaugeDraw.Tally tally -> strokesFit(tally.stacks(), size) ? tallyWidth(tally.stacks())
                     : gatePipWidth(tally.stacks());
+            case TowerGaugeDraw.Rounds rounds -> RoundsGaugeArt.width(rounds);
             case TowerGaugeDraw.Charges charges -> SpellPipArt.width(charges.pips().size());
             case TowerGaugeDraw.Queue queue -> queueWidth(queue, size.full());
             case TowerGaugeDraw.Fill _ -> BAR_WIDTH;

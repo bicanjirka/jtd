@@ -41,6 +41,11 @@ final class HeadhunterMechanic implements SniperMechanic {
     }
 
     @Override
+    public float grudgeShare() {
+        return this.grudge / this.most;
+    }
+
+    @Override
     public void react(ShotResult result, ShotActions actions) {
         if (result.critical()) {
             this.grudge = result.hop() ? this.grudge : 0f;

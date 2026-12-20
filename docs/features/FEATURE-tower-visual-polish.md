@@ -1,7 +1,7 @@
 # Feature Request: Tower visual polish
 
 > **Status: in progress, one tower at a time,** by the `jtd-visual-polish-of-tower` skill. The Mortar is done, and
-> every tower's inventory is taken and approved. The Sniper's body is done; next are its cues.
+> every tower's inventory is taken and approved. The Sniper's body and cues are done; next are its shots.
 
 ## Summary
 
@@ -16,7 +16,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 | Tower | Inventory | Body | Cues | Shots | Grounds | Abilities | Wrap-up |
 |---|---|---|---|---|---|---|---|
 | Mortar | ✅ | ✅ | ✅ | ✅ | ✅ | none | ✅ |
-| Sniper | ✅ | ✅ | | | | | |
+| Sniper | ✅ | ✅ | ✅ | | | | |
 | Burst, Stormcaller, Hexer | ✅ | | | | | | |
 | Scorcher | ✅ | | | | | | |
 | Aerie | ✅ | | | | | | |
@@ -125,8 +125,8 @@ By the requester on 2026-12-20.
   Eagles and Ice Shockwave. Each in its spell's colour with a small mark of its own.
 - ✅ **A Beacon's light shows on a tower's footing** (A3), a warm edge in place of the gold ring over barrel, glass or rune;
   Sanctuary closes it all the way round.
-- ✅ **A2 and A3 are every tower's:** each is a commit of its own on main, made with the Sniper's cues. Done:
-  `SpellLooks` holds each spell's colour and mark, `FootingLightArt` paints the light.
+- ✅ **A2 and A3 are every tower's:** each is a commit of its own on main, made with the Sniper's cues. Done: `SpellLooks`
+  holds each spell's colour and mark, `FootingLightArt` paints the light.
 - ✅ **Every proposal of the six inventories,** as each one's "Decided" has it, the changes to shipped looks (B2, B7, C7) and the
   lore lines included.
 - ✅ **The Scorcher's body is its fuel:** one gun on an oil drum, or on the captive that takes its place
@@ -134,6 +134,7 @@ By the requester on 2026-12-20.
 - ✅ **The order after the Sniper:** the Scorcher with the Beacon, then the Burst with the Obelisk, and the Aerie as soon as a place
   is free. The Burst and the Beacon share `TowerStrokePainter.paintBeam`, the Aerie and the Scorcher Shatter's slivers: neither
   pair runs together. Turned down: the Burst and the Obelisk first.
+
 - ✅ **Between waves the Mortar stands its barrel straight up,** facing the viewer, and the ring of teeth at its mouth turns
   a few teeth now and then, at random. Without teeth, at Tier 0, it only stands up. Straight up it is one picture whichever
   way it aimed, so the ring's steps are kept once. Turned down: a slow stroke of its pump; a barrel that looks round, as the

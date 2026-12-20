@@ -2,7 +2,6 @@ package td.ui.tower;
 
 import td.ui.paint.SceneLight;
 import td.ui.render.CasingDraw;
-import td.ui.render.EmbersDraw;
 import td.ui.render.FootDustDraw;
 import td.ui.render.MuzzleBlastDraw;
 import td.ui.render.PumpSteamDraw;
@@ -23,7 +22,6 @@ final class TowerMomentPainter {
             case MuzzleBlastDraw blast -> TowerMomentArt.muzzleBlast(g2, blast, scale);
             case FootDustDraw dust -> TowerMomentArt.footDust(g2, dust, scale);
             case PumpSteamDraw steam -> TowerMomentArt.pumpSteam(g2, steam, scale);
-            case EmbersDraw embers -> TowerMomentArt.embers(g2, embers, scale, light);
         }
     }
 }

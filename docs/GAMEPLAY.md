@@ -74,6 +74,8 @@ shows as mood, and only while it has something to tell:
 - **Charge**, the spells of a Sniper, a Burst fork, an Aerie and a Scorcher: a pip each, in its spell's colour with its
   mark, its rim filling as the spell charges; once ready it is all alight and edged white, until it casts. Hidden while
   every spell is ready and no enemy is in range.
+- **Rounds**, a Sniper's shots up to its Fourth: a cartridge a shot, brass once fired, the last in its round's colour
+  (red, silver or orange) and lit, edged white, while it is next. They stand with its spells in a row over its Tally.
 - **Queue**, the Mortar's whole magazine in firing order, the shells the next firing loads first and larger, each in
   its kind's colour; shown while it holds any shell but a Normal. At low zoom the queued shells are dots.
 - **Fill**, the Scorcher's tank: a bar as full as its tank. Hidden while the tank is full and no enemy is in range. The
