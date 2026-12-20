@@ -31,7 +31,10 @@ final class SniperWorks implements WorkDesign {
     /** Asleep it looks round slowly, so it turns in finer steps, which the eye does not tell apart. */
     private static final int FACINGS_ASLEEP = 256;
 
-    private static final Color NOTCH = new Color(0xc02828);
+    /** A ribbon turns a Frenzy's red in this many steps. */
+    static final int RED_STEPS = 4;
+
+    private static final Color NOTCH = new Color(0xb03a36);
     /** Brighter than a notch, since it lies on dark steel. */
     private static final Color BAND = new Color(0xe03c32);
     private static final Color SINGLED_OUT = new Color(0xff4038);
@@ -47,8 +50,6 @@ final class SniperWorks implements WorkDesign {
     private static final int WHIPS = 8;
     private static final double WHIP_RATE = 12;
     private static final double WHIP = 0.07;
-    /** A frenzied ribbon streams this many times as long. */
-    private static final double STREAMING = 1.35;
     /** A Sniper jammed this hard has a dark scope. */
     private static final float JAMMED = 0.5f;
     /** Its box slides this far out over the first part of the reload after it, and back in over the rest, in cells. */
@@ -69,11 +70,10 @@ final class SniperWorks implements WorkDesign {
         NOTCHES,
         BANDS,
         RIBBON,
-        SASH,
-        FRENZIED_RIBBON
+        SASH
     }
 
-    /** A mark as it is kept: its kind, the rifle it lies on, and its variant (a count, a place it whips through). */
+    /** A mark as it is kept: its kind, the rifle it lies on, and its variant (a count, how red and at which place it whips). */
     private record MarkKey(MarkKind kind, RifleCut rifle, int variant) {
 
         WorkMark built() {
@@ -82,11 +82,16 @@ final class SniperWorks implements WorkDesign {
                 case MAGAZINE -> new WorkMark(this.rifle.magazine(), WorkMark.Layer.BEHIND, 0, 0, 0);
                 case NOTCHES -> WorkMark.over(this.rifle.notches(this.variant, NOTCH));
                 case BANDS -> WorkMark.over(this.rifle.bands(this.variant, BAND));
-                case RIBBON -> WorkMark.over(this.rifle.ribbon(0, 0, 1, RIBBON));
-                case SASH -> WorkMark.over(this.rifle.ribbon(0, 0, 1, SASH));
-                case FRENZIED_RIBBON -> WorkMark.over(this.rifle.ribbon(whip(this.variant), whip(this.variant + 1),
-                        STREAMING, FRENZY));
+                case RIBBON -> this.ribbon(RIBBON);
+                case SASH -> this.ribbon(SASH);
             };
+        }
+
+        /** A ribbon of {@code rest}'s colour as far toward a Frenzy's as its variant says, whipping as far out. */
+        private WorkMark ribbon(Color rest) {
+            double red = this.variant / WHIPS / (double) RED_STEPS;
+            int place = this.variant % WHIPS;
+            return WorkMark.over(this.rifle.ribbon(red * whip(place), red * whip(place + 1), BeingPainter.mix(rest, FRENZY, red)));
         }
     }
 
@@ -119,15 +124,17 @@ final class SniperWorks implements WorkDesign {
             on.add(slid(this.mark(MarkKind.MAGAZINE, rifle, 0), boxOut(live), tower.headingRadians()));
         }
         if (pose.has(TowerCue.RIBBON)) {
-            MarkKind ribbon = frenzy ? MarkKind.FRENZIED_RIBBON
-                    : pose.has(TowerCue.EXECUTIONER) ? MarkKind.SASH : MarkKind.RIBBON;
-            on.add(this.mark(ribbon, rifle, frenzy ? Math.floorMod((int) (s * WHIP_RATE), WHIPS) : 0));
+            int red = live.stacks();
+            on.add(this.mark(pose.has(TowerCue.EXECUTIONER) ? MarkKind.SASH : MarkKind.RIBBON, rifle,
+                    red == 0 ? 0 : red * WHIPS + Math.floorMod((int) (s * WHIP_RATE), WHIPS)));
         }
-        if (live.tally() > 0) {
-            on.add(this.mark(pose.has(TowerCue.EXECUTIONER) ? MarkKind.NOTCHES : MarkKind.BANDS, rifle, live.tally()));
+        if (pose.has(TowerCue.GRUDGE_BANDS)) {
+            on.add(this.mark(MarkKind.BANDS, rifle, live.tally()));
+        } else if (live.tally() > 0) {
+            on.add(this.mark(MarkKind.NOTCHES, rifle, live.tally()));
         }
         List<Lamp> lamps = work.lamps();
-        if (singlesOut(live) && tower.life().drained() < JAMMED && !tower.life().blinded()) {
+        if (live.has(TowerCue.SINGLES_OUT) && tower.life().drained() < JAMMED && !tower.life().blinded()) {
             on.add(this.mark(MarkKind.LIT_SCOPE, rifle, 0));
             BeingPoint lens = rifle.lens();
             lamps = List.of(work.lamps().getFirst(), Lamp.glow(lens.x(), lens.y(), lens.z(), SINGLED_OUT_REACH * rifle.k(), SINGLED_OUT)
@@ -136,10 +143,6 @@ final class SniperWorks implements WorkDesign {
         return WorkDress.of(on, lamps).withKick(SniperPoses.kickOf(live)).withShake(
                 frenzy ? SHAKE_ALONG * Math.sin(s * SHAKE_ALONG_RATE) : 0,
                 frenzy ? SHAKE_ACROSS * Math.cos(s * SHAKE_ACROSS_RATE) : 0);
-    }
-
-    private static boolean singlesOut(TowerPose live) {
-        return live.has(TowerCue.EXECUTABLE) || live.has(TowerCue.HEADHUNTER);
     }
 
     /** How far its box stands out of the rifle, in cells: it is changed while the rifle reloads after the Fourth Shot. */

@@ -205,7 +205,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
 
     public Void visitSniperTower(Tower tower, SniperTower sniper) {
         double heading = SniperPoses.headingOf(tower, sniper, this.gameTime, this.turned(tower));
-        this.sprite(tower, TowerBodyLooks.bodyLookOf(tower), SniperPoses.poseOf(sniper), heading, sniper.getCurrentTarget().isEmpty());
+        this.sprite(tower, TowerBodyLooks.bodyLookOf(tower), SniperPoses.poseOf(sniper, this.gameTime), heading, sniper.getCurrentTarget().isEmpty());
         return null;
     }
 

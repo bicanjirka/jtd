@@ -3,6 +3,7 @@ package td.tower.sniper;
 import td.enemy.EnemyMob;
 
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 /**
  * What a node lets the rifle show of the enemy it aims at: what {@link SniperTells} asks of a mechanic. Every answer is
@@ -15,9 +16,9 @@ public interface SniperTellMechanic {
         return false;
     }
 
-    /** How full the Grudge it holds is, 0..1, for the rifle to show; 0 for a mechanic that holds none. */
-    default float grudgeShare() {
-        return 0f;
+    /** How full the Grudge it holds is, 0..1, for the rifle to show; empty for a mechanic that holds none. */
+    default OptionalDouble grudgeShare() {
+        return OptionalDouble.empty();
     }
 
     /** The execute it owns and how many it has killed, for the rifle to show; empty for a mechanic that executes none. */

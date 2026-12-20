@@ -10,6 +10,7 @@ import td.util.ThreadConfined;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.function.Supplier;
 
@@ -44,9 +45,9 @@ public final class SniperTells {
         return this.barrel.get();
     }
 
-    /** Whether Frenzy runs now. */
-    public boolean frenzied() {
-        return this.statuses.holds(TowerTerm.FRENZY);
+    /** The tick its Frenzy began; empty while none runs. */
+    public OptionalInt frenziedSince() {
+        return this.statuses.heldSince(TowerTerm.FRENZY);
     }
 
     /** How far it has come toward its next Fourth Shot; empty while it owns none. */
@@ -71,13 +72,15 @@ public final class SniperTells {
                 .isPresent();
     }
 
-    /** How full its Grudge is, 0..1; 0 while it holds none. */
-    public float grudgeShare() {
-        float most = 0f;
+    /** How full the Grudge it holds is, 0..1; empty while it owns nothing that holds one. */
+    public OptionalDouble grudgeShare() {
         for (SniperTellMechanic mechanic : this.mechanics.all()) {
-            most = Math.max(most, mechanic.grudgeShare());
+            OptionalDouble share = mechanic.grudgeShare();
+            if (share.isPresent()) {
+                return share;
+            }
         }
-        return most;
+        return OptionalDouble.empty();
     }
 
     /** How many enemies its execute has killed, while it owns one; empty while it owns none. */

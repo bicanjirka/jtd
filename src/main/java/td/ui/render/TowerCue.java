@@ -13,8 +13,10 @@ public enum TowerCue {
     RIBBON,
     /** The head shaken about, its ribbon red. */
     FRENZY,
-    /** The scope lit red: it aims at an enemy it singled out. */
-    HEADHUNTER,
+    /** The scope lit red: its sight lies on an enemy it singled out. */
+    SINGLES_OUT,
+    /** Bands round the barrel, dark until a Grudge fills them. */
+    GRUDGE_BANDS,
     /** A store that is full: the part that holds it glows steadily and turns pale. */
     CHARGED,
     /** Three barrels bound together, for a volley at one target. */
@@ -42,7 +44,6 @@ public enum TowerCue {
     PRISM,
     MAGAZINE,
     EXECUTIONER,
-    EXECUTABLE,
     FLINT_STONES,
     HARD_STONES,
     ARC_PRIMED,

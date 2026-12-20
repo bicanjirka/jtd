@@ -6,6 +6,7 @@ import td.util.ThreadConfined;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.IntSupplier;
 
@@ -35,6 +36,11 @@ public final class TowerStatuses {
     /** Whether it holds a status of {@code term} now. */
     public boolean holds(TowerTerm term) {
         return this.held.holds(term);
+    }
+
+    /** The tick it began to hold a status of {@code term}, however often granted again since; empty while it holds none. */
+    public OptionalInt heldSince(TowerTerm term) {
+        return this.held.heldSince(term);
     }
 
     /** Spends one shot of every shot status, as an attack that begins does. */

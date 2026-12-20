@@ -42,6 +42,8 @@ final class SniperEffectFrameBuilder {
     private static final float EXECUTION_TICKS = MomentLength.SHORT.ticks();
     private static final float HIT_TICKS = MomentLength.QUICK.ticks();
     private static final float LANE_TICKS = MomentLength.BEAT.ticks();
+    /** How far out the widest footing reaches, with a little air. */
+    private static final double FOOTING_CELLS = 0.66;
     private static final float MUZZLE_TICKS = MomentLength.FLICKER.ticks();
     /** The front of its scope, in cells along its aim, and how high against the rifle's top. */
     private static final double LENS_ALONG_CELLS = 0.2;
@@ -71,13 +73,14 @@ final class SniperEffectFrameBuilder {
     void add(Tower tower, SniperTower sniper) {
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
         TowerAnchors anchors = SniperPoses.anchorsOf(sniper, tier);
-        TowerPose pose = SniperPoses.poseOf(sniper);
+        TowerPose pose = SniperPoses.poseOf(sniper, this.gameTime);
         Rifle rifle = new Rifle(anchors, SniperPoses.braked(tier), pose.recoil() * SniperPoses.kickOf(pose) * anchors.recoil(),
                 SniperPoses.headingOf(tower, sniper, this.gameTime, this.interpolationAlpha));
         for (StruckLine line : sniper.recentLines()) {
             float progress = this.since(line.tick()) / LANE_TICKS;
             if (progress < 1f) {
-                this.frame.add(new ShotLaneDraw((float) line.from().x(), (float) line.from().y(), (float) line.to().x(),
+                Vec2 from = this.clearOfFooting(line);
+                this.frame.add(new ShotLaneDraw((float) from.x(), (float) from.y(), (float) line.to().x(),
                         (float) line.to().y(), (float) line.width(), progress, this.scale));
             }
         }
@@ -101,6 +104,14 @@ final class SniperEffectFrameBuilder {
      * cells, and where it points.
      */
     private record Rifle(TowerAnchors anchors, boolean braked, double back, double heading) {
+    }
+
+    /** Where {@code line}'s ground comes out from under the tower it starts in. */
+    private Vec2 clearOfFooting(StruckLine line) {
+        double dx = line.to().x() - line.from().x();
+        double dy = line.to().y() - line.from().y();
+        double share = Math.min(1, FOOTING_CELLS * this.scale / Math.max(1, Math.hypot(dx, dy)));
+        return new Vec2(line.from().x() + dx * share, line.from().y() + dy * share);
     }
 
     /** How many ticks ago {@code tick} was, between the last two ticks. */
@@ -242,7 +253,7 @@ final class SniperEffectFrameBuilder {
             this.laser(tower, sniper, anchors, pursued.get(), LaserDraw.Sight.PURSUIT);
             return;
         }
-        if (sniper.tells().huntsItsTarget() || sniper.tells().targetIsExecutable()) {
+        if (SniperPoses.singlesOut(sniper)) {
             Optional<EnemyMob> target = sniper.getCurrentTarget();
             if (target.isPresent()) {
                 this.laser(tower, sniper, anchors, target.get(), LaserDraw.Sight.HUNT);

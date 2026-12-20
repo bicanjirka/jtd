@@ -17,13 +17,14 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.stream.Stream;
 
 /** What a Sniper's rifle shows of it: its pose and the anchors its bullets leave from. */
 final class SniperPoses {
 
-    private static final int SNIPER_CUES = 8;
+    private static final int SNIPER_CUES = 9;
     /** A shot that is the Fourth throws the rifle back this many times as far. */
     private static final double FOURTH_KICK = 2;
     /** The tier that brakes the muzzle. */
@@ -39,25 +40,34 @@ final class SniperPoses {
     /**
      * The pose a Sniper's rifle is in: where it draws its barrel is where its bullets leave from. Its beat is the
      * rounds its magazine has fired toward the Fourth Shot; its tally the enemies it has executed, up to the notches its
-     * stock holds, or the bands its Grudge fills on the barrel.
+     * stock holds, or the bands its Grudge fills on the barrel; its stacks how far its ribbon has turned red.
      */
-    static TowerPose poseOf(SniperTower tower) {
+    static TowerPose poseOf(SniperTower tower, int gameTime) {
         OptionalInt executions = tower.tells().executions();
+        OptionalInt frenzy = tower.tells().frenziedSince();
+        OptionalDouble grudge = tower.tells().grudgeShare();
         Optional<ShotCount> fourth = tower.tells().fourthShot();
         List<TowerCue> held = new ArrayList<>(SNIPER_CUES);
         TowerPoses.hold(held, TowerCue.LONG_BARREL, tower.reachesPastItsBase());
         TowerPoses.hold(held, TowerCue.HEAVY_BARREL, tower.tells().barrel() == BarrelKind.HEAVY);
         TowerPoses.hold(held, TowerCue.RIBBON, tower.tells().barrel() == BarrelKind.RIBBONED);
-        TowerPoses.hold(held, TowerCue.FRENZY, tower.tells().frenzied());
-        TowerPoses.hold(held, TowerCue.HEADHUNTER, tower.tells().huntsItsTarget());
+        TowerPoses.hold(held, TowerCue.FRENZY, frenzy.isPresent());
+        TowerPoses.hold(held, TowerCue.SINGLES_OUT, singlesOut(tower));
+        TowerPoses.hold(held, TowerCue.GRUDGE_BANDS, grudge.isPresent());
         TowerPoses.hold(held, TowerCue.MAGAZINE, fourth.isPresent());
         TowerPoses.hold(held, TowerCue.EXECUTIONER, executions.isPresent());
-        TowerPoses.hold(held, TowerCue.EXECUTABLE, tower.tells().targetIsExecutable());
         TowerPose pose = TowerPose.holding(held)
                 .withBeat(fourth.map(ShotCount::begun).orElse(0))
                 .withTally(executions.isPresent() ? Math.min(executions.getAsInt(), SniperWorks.MOST_NOTCHES)
-                        : Math.round(tower.tells().grudgeShare() * SniperWorks.MOST_BANDS));
+                        : (int) Math.round(grudge.orElse(0) * SniperWorks.MOST_BANDS))
+                .withStacks(frenzy.isPresent() ? Math.clamp(gameTime - frenzy.getAsInt(), 1, SniperWorks.RED_STEPS) : 0);
         return TowerPoses.afterShot(pose, tower.getCoolDownFraction());
+    }
+
+    /** Whether its sight lies on an enemy it singles out: a Long Shot's aim and a pursuit take the sight first. */
+    static boolean singlesOut(SniperTower sniper) {
+        return sniper.longShotAim().isEmpty() && sniper.pursued().isEmpty()
+                && (sniper.tells().huntsItsTarget() || sniper.tells().targetIsExecutable());
     }
 
     /** How many ticks a rifle takes to turn to its enemy before {@code round} leaves it: only a Snap Shot is fired off its aim. */

@@ -9,6 +9,7 @@ import td.tower.targeting.HuntedFirstSelector;
 import td.util.ThreadConfined;
 
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 /**
  * Headhunter's Grudge: each hit of its Sniper on a hunted enemy that does not crit, a hop's or one in passing too, adds
@@ -41,8 +42,8 @@ final class HeadhunterMechanic implements SniperMechanic {
     }
 
     @Override
-    public float grudgeShare() {
-        return this.grudge / this.most;
+    public OptionalDouble grudgeShare() {
+        return OptionalDouble.of(this.grudge / this.most);
     }
 
     @Override

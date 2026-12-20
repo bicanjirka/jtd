@@ -6,6 +6,7 @@ import td.util.ThreadConfined;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Set;
 
 /** The statuses one tower holds now, each with what is left of it: an end tick or a count of shots. */
@@ -21,13 +22,13 @@ final class ActiveTowerStatuses {
      */
     void grant(TowerStatus status, int nowTick, float buffLength) {
         int running = this.indexOf(status.term());
+        int since = running >= 0 ? this.held.get(running).since() : nowTick;
         Held next = status.shots() > 0
-                ? new Held(status, 0, status.lengthened() ? Math.round(status.shots() * buffLength) : status.shots(), 0)
-                : new Held(status, nowTick + Math.round(status.durationTicks() * buffLength), 0,
-                        Math.round(status.durationTicks() * buffLength));
+                ? Held.ofShots(status, since, status.lengthened() ? Math.round(status.shots() * buffLength) : status.shots())
+                : Held.timed(status, since, nowTick, Math.round(status.durationTicks() * buffLength));
         if (running >= 0 && status.adds() && status.shots() > 0) {
             Held queued = this.held.get(running);
-            this.held.set(running, new Held(queued.status(), 0, queued.shotsLeft() + next.shotsLeft(), 0));
+            this.held.set(running, Held.ofShots(queued.status(), since, queued.shotsLeft() + next.shotsLeft()));
         } else if (running >= 0) {
             this.held.set(running, next);
         } else {
@@ -62,7 +63,7 @@ final class ActiveTowerStatuses {
             if (h.shotsLeft() <= 1) {
                 this.held.remove(i);
             } else {
-                this.held.set(i, new Held(h.status(), 0, h.shotsLeft() - 1, 0));
+                this.held.set(i, Held.ofShots(h.status(), h.since(), h.shotsLeft() - 1));
             }
         }
         return changed;
@@ -95,6 +96,12 @@ final class ActiveTowerStatuses {
         return this.indexOf(term) >= 0;
     }
 
+    /** The tick it began to hold a status of {@code term}, however often granted again since; empty while it holds none. */
+    OptionalInt heldSince(TowerTerm term) {
+        int at = this.indexOf(term);
+        return at < 0 ? OptionalInt.empty() : OptionalInt.of(this.held.get(at).since());
+    }
+
     private int indexOf(TowerTerm term) {
         for (int i = 0; i < this.held.size(); i++) {
             if (this.held.get(i).status().term() == term) {
@@ -118,6 +125,14 @@ final class ActiveTowerStatuses {
         return states;
     }
 
-    private record Held(TowerStatus status, int endsAt, int shotsLeft, int clockTicks) {
+    private record Held(TowerStatus status, int since, int endsAt, int shotsLeft, int clockTicks) {
+
+        static Held ofShots(TowerStatus status, int since, int shotsLeft) {
+            return new Held(status, since, 0, shotsLeft, 0);
+        }
+
+        static Held timed(TowerStatus status, int since, int nowTick, int ticks) {
+            return new Held(status, since, nowTick + ticks, 0, ticks);
+        }
     }
 }

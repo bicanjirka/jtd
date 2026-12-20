@@ -326,7 +326,8 @@ final class TowerArt {
                     case "magazine" -> pose = pose.with(TowerCue.MAGAZINE);
                     case "ribbon" -> pose = pose.with(TowerCue.RIBBON);
                     case "frenzy" -> pose = pose.with(TowerCue.FRENZY);
-                    case "headhunter" -> pose = pose.with(TowerCue.HEADHUNTER);
+                    case "singles out" -> pose = pose.with(TowerCue.SINGLES_OUT);
+                    case "grudge" -> pose = pose.with(TowerCue.GRUDGE_BANDS);
                     case "full" -> pose = pose.with(TowerCue.CHARGED);
                     case "volley" -> pose = pose.with(TowerCue.BOUND_BARRELS);
                     case "stream" -> pose = pose.with(TowerCue.STREAMING);

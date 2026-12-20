@@ -98,12 +98,12 @@ final class TowerArtSheets3 {
             "Heavy Rounds|a thick barrel", "Killing Spree|a ribbon", "Frenzy|shake, the ribbon red", "Tier IV|a second scope"},
                 tower("sniper", 2, st()), tower("sniper", 2, st().fire(1)), tower("sniper", 2, st().cue("magazine")),
                 tower("sniper", 3, st()), tower("sniper", 3, st().cue("heavy")), tower("sniper", 3, st().cue("ribbon")),
-                tower("sniper", 3, st().cue("ribbon", "frenzy")), tower("sniper", 4, st()));
+                tower("sniper", 3, st().cue("ribbon", "frenzy").stacks(4)), tower("sniper", 4, st()));
         y = row(g, y, "Sniper, continued; Burst: the arm, the crown, the brew (no turning head)", null,
                 new String[] {"Headhunter|aiming at Elite or Boss", "Long Barrel|a range node", "Thrower: loaded", "Thrower: thrown|the arm flicks",
                     "Thrower: reloading|arm back, no stone yet", "Stormcaller: idle", "Stormcaller: thrown|the crown sparks once",
                     "Stormcaller: ability full|steady glow", "Hexer: idle", "Hexer: cast|the brew bubbles up"},
-                tower("sniper", 2, st().cue("headhunter")), tower("sniper", 2, st().cue("long")), tower("burst", 0, st()),
+                tower("sniper", 4, st().cue("heavy", "grudge", "singles out")), tower("sniper", 2, st().cue("long")), tower("burst", 0, st()),
                 tower("burst", 0, st().fire(1)), tower("burst", 0, st().reload(0.2)), tower("stormcaller", 2, st()),
                 tower("stormcaller", 2, st().fire(1)), tower("stormcaller", 2, st().cue("full")), tower("hexer", 2, st()),
                 tower("hexer", 2, st().fire(1)));

@@ -267,13 +267,16 @@ record RifleCut(int tier, double z, double k, double g, double h, double hang, b
         return FEET_OUT * this.g * (this.tier == WorkPose.TIERS - 1 ? GREAT_FEET : 1);
     }
 
-    /** {@code count} bands round the barrel, filling it from the muzzle back, so the first are clear of the scope's light. */
+    /**
+     * The bands round the barrel, {@code count} of them in {@code color} from the muzzle back, so the first are clear of the
+     * scope's light, and the others dark.
+     */
     Being bands(int count, Color color) {
         BeingSketch b = new BeingSketch();
         double step = (tip() - BRAKE - SHOULDER) / SniperWorks.MOST_BANDS;
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < SniperWorks.MOST_BANDS; i++) {
             double from = tip() - BRAKE - step * (i + 0.75);
-            length(b, from, from + step * 0.5, barrel() + 0.012, WorkCut.GREAT_SIDES, color);
+            length(b, from, from + step * 0.5, barrel() + 0.012, WorkCut.GREAT_SIDES, i < count ? color : GUN_DARK);
         }
         return WorkFooting.finished(b);
     }
@@ -303,13 +306,13 @@ record RifleCut(int tier, double z, double k, double g, double h, double hang, b
 
     /**
      * A ribbon tied round the middle of the barrel, where no neighbour's rifle covers it, its two tails lying back along
-     * it: the long one {@code near} further out than at rest, the short one {@code far}, both {@code longer} times as long.
+     * it: the long one {@code near} further out than at rest, the short one {@code far}.
      */
-    Being ribbon(double near, double far, double longer, Color color) {
+    Being ribbon(double near, double far, Color color) {
         BeingSketch b = new BeingSketch();
         length(b, KNOT, KNOT + 0.05, barrel() + 0.016, WorkCut.GREAT_SIDES, color);
-        tail(b, KNOT, 0.22 * longer, 0.1 + near, color);
-        tail(b, KNOT, 0.13 * longer, 0.19 + far, color);
+        tail(b, KNOT, 0.22, 0.1 + near, color);
+        tail(b, KNOT, 0.13, 0.19 + far, color);
         return WorkFooting.finished(b);
     }
 
