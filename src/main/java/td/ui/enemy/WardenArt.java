@@ -7,6 +7,7 @@ import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.MarkerLooks;
+import td.ui.paint.StillPictures;
 import td.ui.render.EnemyLook;
 import td.ui.render.MarkerLook;
 import td.ui.render.WardenAmberDraw;
@@ -27,6 +28,7 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.QuadCurve2D;
+import java.awt.geom.Rectangle2D;
 import java.util.Comparator;
 import java.util.stream.IntStream;
 
@@ -58,7 +60,7 @@ final class WardenArt {
 
     static void paintOf(Graphics2D g2, WardenBossDraw draw, int scale) {
         switch (draw) {
-            case WardenCombDraw comb -> paintComb(g2, comb);
+            case WardenCombDraw comb -> StillPictures.paint(g2, comb, () -> reach(comb), g -> paintComb(g, comb));
             case WardenThreadDraw thread -> paintThread(g2, thread, scale);
             case WardenCordDraw cord -> paintCord(g2, cord, scale);
             case WardenAmberDraw block -> paintBlock(g2, block);
@@ -83,6 +85,12 @@ final class WardenArt {
     private static double clockwise(double[] at) {
         double turn = Math.atan2(at[0], -at[1]);
         return turn < -1e-9 ? turn + 2 * Math.PI : turn;
+    }
+
+    /** The box round {@code comb}: two rings of cells round the middle one, and the line round each. */
+    private static Rectangle2D reach(WardenCombDraw comb) {
+        double out = comb.cell() * 2.75;
+        return new Rectangle2D.Double(comb.x() - out, comb.y() - out, out * 2, out * 2);
     }
 
     private static void paintComb(Graphics2D g2, WardenCombDraw comb) {
