@@ -141,10 +141,13 @@ final class BeingSprites {
 
     /** What {@code body} covers on the board, in board pixels, for what is laid over it. */
     static Shape silhouette(EnemyBodyDraw body, BeingDesign design) {
+        return AffineTransform.getTranslateInstance(body.x(), body.y()).createTransformedShape(outline(body, design));
+    }
+
+    /** {@code body}'s silhouette round the point it stands on: one shape for as long as it is kept, so it names itself. */
+    static Shape outline(EnemyBodyDraw body, BeingDesign design) {
         int art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
-        Shape outline = pictures().outline(art, BeingPictures.scaleSteps(body.scale()), facing(body.headingRadians()),
-                FACINGS);
-        return AffineTransform.getTranslateInstance(body.x(), body.y()).createTransformedShape(outline);
+        return pictures().outline(art, BeingPictures.scaleSteps(body.scale()), facing(body.headingRadians()), FACINGS);
     }
 
     /** A number for the picture {@code body} is drawn from now, the same for every body drawn from that picture. */

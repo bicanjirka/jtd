@@ -3,6 +3,7 @@ package td.ui.enemy;
 import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
 import td.ui.render.EnemyBeltDraw;
+import td.ui.render.PlacedDraw;
 import td.ui.render.RuneMark;
 import td.ui.render.RuneSignDraw;
 import td.ui.render.SilenceMarkDraw;
@@ -79,7 +80,38 @@ final class EnemySignFrameBuilder {
         }
         SignBelt belt = SignBelt.of(worn, focus, uncapped);
         return new EnemyBeltDraw(x, y + rowBelow(mob.getBodyScale(), mob.cellSize()), seen(visibility), belt.signs(),
-                belt.piled(), uncapped);
+                belt.piled(), uncapped, Float.MAX_VALUE);
+    }
+
+    /** An enemy's belt and the row its body is painted at. */
+    record Placed(EnemyBeltDraw belt, float row) {
+    }
+
+    /** Adds {@code belts} to {@code into}, each at its enemy's row and knowing the room it has. */
+    static void place(List<Placed> belts, List<PlacedDraw> into) {
+        for (int i = 0; i < belts.size(); i++) {
+            into.add(PlacedDraw.of(cleared(belts, i), belts.get(i).row()));
+        }
+    }
+
+    /**
+     * The {@code index}th of {@code belts}, saying how tall its symbols may be before they run into a neighbour's. The zoom
+     * decides how tall they are, so whether they fit is the painter's to say.
+     */
+    static EnemyBeltDraw cleared(List<Placed> belts, int index) {
+        EnemyBeltDraw belt = belts.get(index).belt();
+        float clears = Float.MAX_VALUE;
+        for (int i = 0; i < belts.size(); i++) {
+            if (i != index) {
+                clears = Math.min(clears, clearOf(belt, belts.get(i).belt()));
+            }
+        }
+        return belt.withClears(clears);
+    }
+
+    /** The symbol height at which two belts touch: side by side or one over the other, whichever leaves more room. */
+    private static float clearOf(EnemyBeltDraw belt, EnemyBeltDraw other) {
+        return Math.max(Math.abs(belt.x() - other.x()) / ((belt.width() + other.width()) / 2f), Math.abs(belt.y() - other.y()));
     }
 
     /** How far the belt's row lies below the feet of a body of {@code scale} on a board of {@code cell}. */

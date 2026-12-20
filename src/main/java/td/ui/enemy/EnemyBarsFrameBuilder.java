@@ -34,10 +34,13 @@ final class EnemyBarsFrameBuilder {
     /** How near a lock health counts as up against it. */
     private static final float SEAL_NEAR = 0.005f;
     private static final float SHIELD_BAR_MIN_FILL = 0.08f;
-    /** A bar's width against the body's scale, and the least it may be: a bar under a tiny body must still read. */
-    private static final float BAR_WIDTH_SCALE_FRACTION = 1.8f;
+    /**
+     * A bar's width against the body's scale, narrower than the body so neighbours' bars stay apart, and the least it may
+     * be: a bar under a tiny body must still read.
+     */
+    private static final float BAR_WIDTH_SCALE_FRACTION = 1.5f;
     private static final float BOSS_BAR_WIDTH_SCALE_FRACTION = 3.2f;
-    private static final float BAR_MIN_WIDTH = 8.2f;
+    private static final float BAR_MIN_WIDTH = 7f;
 
     private EnemyBarsFrameBuilder() {
     }
@@ -57,13 +60,13 @@ final class EnemyBarsFrameBuilder {
             return null;
         }
         List<EnemyBarsDraw.Bar> bars = new ArrayList<>(3);
-        if (shielded) {
-            bars.add(shieldBar(mob));
-        }
         if (showsHealth || shielded) {
-            // a shield's sheath lies along the health it guards
+            // a shield shows under the health it guards, both on one scale
             EnemyBarsDraw.Bar bar = healthBar(mob, health, gameTime);
             bars.add(doomed > 0f ? bar.withDoom(new EnemyBarsDraw.Doom(Math.min(doomed, health), doomed >= health)) : bar);
+        }
+        if (shielded) {
+            bars.add(shieldBar(mob));
         }
         EnemyBarsDraw.Bar heir = heirBar(mob);
         if (heir != null) {

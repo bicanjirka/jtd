@@ -233,12 +233,12 @@ class EnemyFrameBuilderTest {
     }
 
     @Test
-    void aHurtShieldedEnemyShowsItsShieldBarAboveItsHealthBar() {
+    void aHurtShieldedEnemyShowsBothItsShieldAndItsHealth() {
         EnemyMob enemy = shielded(100, 100);
         enemy.doDamage(Damage.magic(DamageUnits.ofPoints(1)), AttackProfile.none().asPeriodic());
 
         assertThat(barsOf(enemy, 0).getFirst().bars()).extracting(EnemyBarsDraw.Bar::look)
-                .containsExactly(EnemyBarLook.SHIELD, EnemyBarLook.HEALTH);
+                .containsExactlyInAnyOrder(EnemyBarLook.SHIELD, EnemyBarLook.HEALTH);
     }
 
     @Test

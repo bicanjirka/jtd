@@ -21,57 +21,39 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The Mortar's aftershock: the rift that glows where a shell landed, and its burst | Shipped 2026-12-20 |
 | The Scorcher's four fires, how their colours merge, the burn rim and a boon's rim | Shipped 2026-12-20 |
 | The Stormcaller's and the Hexer's shots and hits, the curses' tails, the bare Burst's hit, the mark of a dodge | Shipped 2026-12-20 |
-| The six families below | Not started; numbered in the proposed order, which is the owner's call |
+| The crowd: body size, bars, belts, badges, the outline on a hidden enemy | Shipped 2026-12-20 |
+| The five families below it | Not started, in their order |
 
 Status marks: ✅ settled by the requester, ❔ needs the requester's answer, ⭐ the proposed answer.
 
 ### 1. The crowd
 
-**Today:** in a tight file the bodies overlap, the health bars run into one long line and the rank badges pile up. The
-belts change form by zoom alone, however crowded the enemies are.
+Shipped; what the requester settled, all on 2026-12-20:
 
-- ✅ **Smaller bodies:** about 0.75x today's radius. A size, not a redraw: no enemy's look changes. Simulated on Iron
-  Crossing's late waves, overlapping neighbours fell from 38% to about 11%.
-- ✅ **One health bar per enemy, never merged** (2026-12-20). Every enemy keeps its own.
-  - ⭐ A bar is narrower than its body, with dark ends, so two side by side never read as one.
-- ✅ **Bars on a dark plate** (`bars-options.png`, A): one dark track with cut corners behind the whole stack, flat fills,
-  the shield and the cast each on a row of its own, heights on whole screen pixels. Every state a bar shows today
-  stays: the cast's end marks, a Doom's share, a boss's notches, seal and phase dots.
-- ✅ **Belts that fit:** symbols where there is room; beads no wider than the body, three and a dot for the rest, where a
-  neighbour is in the way. Every enemy keeps its own belt, and selecting one shows its symbols.
-  - ❔ What tells beads apart, since colour may not be the only signal: ⭐ their shape too.
-  - ❔ Whether beads below 1.5x zoom fold into this rule: ⭐ yes.
-- ✅ **Kept:** the size of symbols, the readouts switch On by default, badges and affix pips always shown.
-- ❔ Badges that pile up in a tight file: ⭐ judged once the bodies are smaller.
-- The upgrade arrow loses its halo.
-- ✅ **An outline on a hidden enemy** (2026-12-20): where a boss's body, another enemy or a tower covers most of an enemy,
-  its outline shows through, so the player sees that it is there and can count a tight formation. A Nuke's blast and other
-  brief effects cover enemies as today. It looks unlike a boon's rim, stays quiet in an ordinary crowd and never shows
-  an enemy that is invisible.
-  - ❔ How much must be covered before it shows, and what it looks like: chosen from renders.
-
-It is tried first on one real late wave, one change at a time, before anything is drawn anew: the step where the mass
-comes apart says what the fix is.
+- ✅ **Smaller bodies:** 0.85x the old radius, not 0.75x. A boss keeps its size.
+- ✅ **One health bar per enemy, never merged,** narrower than its body, on a dark plate (`bars-options.png`, A).
+- ✅ **Belts that fit:** symbols where they clear the neighbours' belts, else beads, at every zoom. Beads differ by shape
+  as well as by colour.
+- ✅ **Badges always show.** Chevrons shrink with their body; a star, a crown and a skull keep their size.
+- ✅ **An outline on a hidden enemy:** a dashed pale line, full behind a boss or a tower, weaker behind ordinary
+  neighbours, never on an invisible enemy. A Nuke's blast and other brief effects cover enemies as before.
+- ✅ The upgrade arrow lost its halo.
 
 ### 2. Board
 
 **Today:** floors have an OKLCH lightness of 0.23 to 0.29. A chevron comes every 1.5 cells, pulses and drags a wake.
 
-- ❔ **How dark the floor is,** open again since 2026-12-20: 0.19 was picked before the bosses' phases darkened the board.
-  On Iron Crossing a phase was measured to take the floor from about 0.29 to 0.17, so on a floor of 0.19 it would hardly
-  show. ⭐ About 0.23, where the Rift is already. Chosen from renders of today's floor, 0.23 and 0.19, each in an
-  ordinary round and in a boss's darkest phase, on several levels.
+- ✅ **The floor goes to about 0.23** (2026-12-20), where the Rift is already. On Iron Crossing a boss's phase takes the
+  painted floor from 0.29 to 0.17 today; from 0.25 to 0.15 on a floor of 0.23, and from 0.21 to 0.14 on one of 0.19.
   - ✅ **The condition:** a boss's phase stays as dramatic as today. The dark stays a boss's phase and nothing else
     (`docs/UI.md`, section 8 rule 12).
-  - ❔ What carries the fight where the floor has less far to sink: ⭐ light that grows with each phase (the boss's own, the
-    lanes', the torn ground's), and the board's edges sinking to black round the fight.
+  - ✅ What carries the fight where the floor has less far to sink: the boss's own light, stronger.
 - ✅ **A calmer ground** in each level's hue, with a faint haze and motif. Iron Crossing's rivet dots go.
 - ✅ **Quieter path marks:** a chevron every 3 cells at about 80% of today's size, no pulse and no wake, fainter dashes.
-  - ❔ Whether chevrons still travel along the lane: ⭐ yes, they say which way it runs.
+  - ✅ Chevrons still travel along the lane (2026-12-20): they say which way it runs.
 - **First:** how dark things stay visible on dark ground (`TODO.md`, "Dark things get lost on dark ground"). It covers
   invisible enemies too, whose pale ghost would stand out more than it may.
-  - ❔ The rule: ⭐ a thin pale rim in the thing's own hue on its lit side, with a mid-tone body.
-  - ❔ Whether dark enemies and the Shade tower get it too, or only effects, shadows and ground marks: ⭐ they do, where
+  - ✅ The rule (2026-12-20): a thin pale rim in the thing's own hue. Dark enemies and the Shade tower get it too, where
     they sink into the floor; their design stays.
 
 ### 3. Signs on enemies, and fallout
@@ -136,11 +118,7 @@ enemy both show rising yellow-green motes, so after a Nuke the two can't be told
 - **Paint at 2x is near its limit:** a typical frame took 7.0 ms of 8 on 2026-12-20.
 - **A darker floor reverses rules** of `docs/UI.md` (section 3 rule 1, section 8 rule 3), changed with it. Level floors
   move closer together, so a level's identity rides on its lanes and light.
-- **A body's radius is read by one rule, the click that selects an enemy:** smaller bodies are harder to click, down to a
-  least reach.
-- **The frame build does not know the zoom,** so whether a belt fits is known only where it is painted.
-- **The sheets in `docs/art` are out of date** since before 2026-12-20, the icons most. They are rendered again with the
-  next family.
+- **The game reads a body's radius** for the click that selects an enemy and for whether a boss has room to call its guards.
 - A family is accepted on a board in play, never on a sheet alone.
 
 ## Art

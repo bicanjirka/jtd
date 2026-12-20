@@ -3,13 +3,13 @@ package td.ui.enemy;
 import td.ui.paint.SymbolSize;
 import td.ui.render.BeltSign;
 
-/** How much of a belt's signs shows at a zoom: their symbols, or plain beads where a crowd at that size is too small. */
+/** How much of a belt's signs shows: their symbols, or plain beads where a crowd leaves no room for them. */
 enum BeltDetail {
     SYMBOLS,
     BEADS;
 
-    private static final float LEAST_BEAD_PIXELS = 2.2f;
-    private static final float BEAD_CELL_SHARE = 0.035f;
+    private static final float LEAST_BEAD_PIXELS = 2.5f;
+    private static final float BEAD_CELL_SHARE = 0.05f;
 
     /** A symbol's height in board pixels on a board of {@code cell} pixels a cell seen at {@code deviceZoom}. */
     static float symbolHeight(float cell, double deviceZoom) {
@@ -34,11 +34,6 @@ enum BeltDetail {
     /** A bead's radius in board pixels, as {@link #symbolHeight} is measured. */
     static float beadRadius(float cell, double deviceZoom) {
         return Math.max((float) (LEAST_BEAD_PIXELS / deviceZoom), BEAD_CELL_SHARE * cell);
-    }
-
-    /** The detail at {@code deviceZoom}; the enemy the player inspects shows its symbols at any zoom. */
-    static BeltDetail at(double deviceZoom, boolean uncapped) {
-        return uncapped || SymbolSize.fullDetailAt(deviceZoom) ? SYMBOLS : BEADS;
     }
 
     /** Whether {@code sign} shows as a bead: what the selected tower applies keeps its symbol. */

@@ -160,7 +160,7 @@ public final class BoardRenderer {
 
         List<TowerSpriteDraw> sprites = spriteFrameBuilder.build();
         List<PlacedDraw> numbers = this.damageNumbers.placed(board.scale(), interpolationAlpha, animationSeconds);
-        List<BoardDraw> scene = scene(board.scale(), sprites, enemyFrameBuilder.placed(), zones,
+        List<BoardDraw> scene = scene(board.scale(), sprites, enemyFrameBuilder.placed(sprites, board.scale()), zones,
                 effectFrameBuilder.build(), spriteFrameBuilder.worn(), lanes.placed(), spriteFrameBuilder.departures(),
                 projectileFrameBuilder.placed(), numbers);
         return new RenderFrame(board.scale(), board.maxX(), board.maxY(), cells, zones,

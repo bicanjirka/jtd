@@ -308,10 +308,12 @@ strikes. A demon's head dives onto an enemy as its Doom comes due and bites as i
   Obelisk's drag.
 - **A belt at its feet**: weaknesses and marks (Toll, Expose, Vulnerable, Priority, Sunder, Crack and the like) as
   symbols in a fixed order, three in a row and the rest piled. A stacking mark fills from below as it stacks and is
-  full, edged white, at its cap. At low zoom on a crowded lane the belt shows as coloured beads.
+  full, edged white, at its cap. Where a neighbour leaves no room for symbols the belt shows as small beads,
+  told apart by colour and shape.
 - **A rim of light** on the outline: its strongest boon (sprinting, hastened, spellproof, unyielding, resolve).
 - **Over its head**: the rank badge, the affix pips, Silenced's struck speech bubble, and the rune sign of an
   Obelisk's Runestone, which fills in five parts toward its next strike.
+- **A dashed outline**: the enemy stands hidden behind a boss, a tower or other enemies. One that is invisible gets none.
 - **On its health bar**: the part a Doom will take, all of it with a skull when the Doom will kill.
 
 A sign pops briefly as its status lands and fades as it runs out. Selecting a tower brings forward the statuses it

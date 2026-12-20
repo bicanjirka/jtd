@@ -240,7 +240,8 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
     same on every level. Each is one bold silhouette told by outline and hue at its smallest; a stacking sign fills
     from below, a quarter a step, full and edged white at its cap. What stands in the world (bodies, fire, towers)
     takes the angle and the level's light; a Freeze's ice, a tower's ice with the arc of its time left, and a shield's egg
-    face the viewer too.
+    face the viewer too. Each enemy keeps its own bars, on one dark plate narrower than its body, so a file can be
+    counted by them.
 12. **The dark is a boss's phase and nothing else.** Only the ground darkens; what stands on it keeps the level's light,
    the lanes glow, and a ground's motif opens where the boss belongs to the level. In its fight a boss shows its own
    light: a pool under it, and a wave across the board as a phase begins or it falls. The dark sweeps out as the boss
@@ -253,7 +254,7 @@ the ground (zone patches, path marks, range circles, a tower's shadow) stays fla
 only a head aims, and the Mortar has none, its barrel part of its posed body. A painted being faces along its path
 and steps as it walks, holding still when it stands. An Aerie's
 nest lies at its foot; its birds and the missiles in flight are in the high air, so no missile is drawn behind a tower. A rank badge is painted upright, not turned with its enemy, and is
-one size on every enemy.
+one size on every enemy, but for the chevrons, which shrink with a small body.
 
 **The flat style.** Everything on the board moves, piece by piece, to one style: clean, clear and flat, few large
 masses with much care in them. The Mortar's blasts are its benchmark (`docs/art/benchmark-blasts.png`): whatever is

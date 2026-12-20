@@ -16,8 +16,6 @@ final class EnemyLooks {
 
     private static final Color SHIELD_BAR = new Color(0xFF, 0xDC, 0x78);
     private static final Color HEALTH_BAR = new Color(0xE8, 0xE4, 0xDA);
-    /** The health a bar has lost: a faint warm groove, not a second bar. */
-    private static final Color BAR_GROOVE = new Color(0x8A, 0x4A, 0x42);
     /** What a ward gives, the shield, as a cast and an aura show it: its cream, paler than the egg it lays. */
     private static final Color CAST_WARD = new Color(0xE8, 0xDC, 0x8A);
     /** A summons has no effect of its own to borrow a colour from: the violet of a portal. */
@@ -28,10 +26,6 @@ final class EnemyLooks {
     private static final Color CAST_REWIND = new Color(146, 186, 238);
 
     private EnemyLooks() {
-    }
-
-    static Color barGroove() {
-        return BAR_GROOVE;
     }
 
     /** A bar's colour: a cast's thread in the colour of what it gives, as its wind-up and release are. */

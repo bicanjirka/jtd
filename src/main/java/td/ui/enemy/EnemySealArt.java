@@ -26,7 +26,7 @@ final class EnemySealArt {
     }
 
     static void paint(Graphics2D g, EnemyBarsDraw.Seal seal, float x, float end, float y) {
-        float h = EnemyBarArt.CAPSULE_HEIGHT + BARRED;
+        float h = EnemyBarArt.HEALTH_HEIGHT + BARRED;
         g.setColor(EnemyBarArt.EDGE);
         g.fill(new RoundRectangle2D.Float(x, y - h / 2, end - x + BARRED, h, h, h));
         if (seal.strains() || seal.pressed() < 1f) {

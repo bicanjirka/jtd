@@ -22,7 +22,8 @@
 - An effect kind's look: its place in `SignPlace.of`, its case in `EnemyFrameBuilder.markerLookFor`, its row in
   `td.ui.paint.MarkerLooks` and its icon a row in `td.ui.paint.EffectPictograms`. A kind on the belt also takes its
   place in `SignBelt`'s order and its silhouette in `td.ui.paint.SignShapes`; which signs show, in what order, dimmed or
-  piled, is `SignBelt`'s, decided in the frame build; symbols or beads at a zoom is `BeltDetail`'s, decided by the painter.
+  piled, is `SignBelt`'s, decided in the frame build; the room its neighbours leave
+  it is measured there too (`EnemyBeltDraw.clears`), and symbols or beads is the painter's, which knows the zoom.
 
 ## Adding a boss's drawing
 

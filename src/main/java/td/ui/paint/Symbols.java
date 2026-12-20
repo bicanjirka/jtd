@@ -56,8 +56,6 @@ public final class Symbols {
     /** The halo round a symbol, as far as its height; a symbol's picture must hold it. */
     private static final float HALO_REACH = 1.0f;
     private static final float CAP_HALO_ALPHA = 0.5f;
-    private static final float ARROW_HALO_REACH = 0.9f;
-    private static final float ARROW_HALO_ALPHA = 0.3f;
     private static final float COIN_GLINT_REACH = 0.5f;
     private static final float COIN_GLINT_OFFSET = 0.15f;
     private static final float COIN_GLINT_ALPHA = 0.7f;
@@ -73,6 +71,7 @@ public final class Symbols {
     private enum Kind {
         RANK,
         BEAD,
+        DOT,
         SILENCED,
         RUNE_COUNT,
         PLUS,
@@ -160,15 +159,23 @@ public final class Symbols {
         }
     }
 
-    /** A plain bead of a sign, {@code h} pixels across: its colour, and a char's ember at its edge where it has one. */
+    /**
+     * A plain bead of a sign, {@code h} pixels across, in its colour and one of a few shapes, so signs of near hues are
+     * told apart without it; a char's has its ember inside.
+     */
     public static void bead(Graphics2D g2, MarkerLook look, float x, float y, float h, float alpha) {
-        Color color = MarkerLooks.color(look);
         paintKept(g2, new Look(Kind.BEAD, look, 0, steps(h)), x, y, h, alpha, u -> {
-            solid(u, disc(0, 0, 0.5), color);
+            solid(u, SignShapes.beadOf(look), MarkerLooks.color(look));
             if (look == MarkerLook.SCORCHED) {
-                line(u, disc(0, 0, 0.36), EMBER, 0.2f);
+                u.setColor(EMBER);
+                u.fill(disc(0, 0, 0.32));
             }
         });
+    }
+
+    /** A plain dot of {@code color}, {@code h} pixels across: there is more than is shown. */
+    public static void dot(Graphics2D g2, Color color, float x, float y, float h, float alpha) {
+        paintKept(g2, new Look(Kind.DOT, color.getRGB(), 0, steps(h)), x, y, h, alpha, u -> solid(u, disc(0, 0, 0.5), color));
     }
 
     /** The silenced mark over a head, {@code h} pixels tall: a speech bubble of {@code color} struck through. */
@@ -220,10 +227,9 @@ public final class Symbols {
         });
     }
 
-    /** The upgrade arrow of {@code color}, {@code h} pixels tall, in a warm halo. Its bob is the caller's. */
+    /** The upgrade arrow of {@code color}, {@code h} pixels tall. Its bob is the caller's. */
     public static void arrow(Graphics2D g2, Color color, float x, float y, float h) {
         paintKept(g2, new Look(Kind.ARROW, color.getRGB(), 0, steps(h)), x, y, h, 1f, u -> {
-            halo(u, ARROW_HALO_REACH, WARM, ARROW_HALO_ALPHA);
             solid(u, poly(0, -0.5, 0.45, -0.02, 0.17, -0.02, 0.17, 0.5, -0.17, 0.5, -0.17, -0.02, -0.45, -0.02), color);
         });
     }

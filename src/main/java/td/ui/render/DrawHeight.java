@@ -39,7 +39,7 @@ enum DrawHeight {
                  FlameDraw _, ShovedDraw _ -> STANDING;
             case BeamDraw _, TracerDraw _, BulletDraw _, LaserDraw _, StoneDraw _, ShellDraw _,
                  SpellOrbDraw _, SpellBlastDraw _, CurseDraw _, HexAuraDraw _, EnemyIceDraw _, EnemyEggDraw _,
-                 DoomHeadDraw _ -> LOW_AIR;
+                 DoomHeadDraw _, EnemyHiddenDraw _ -> LOW_AIR;
             case ShockDraw shock -> shock.belowWhatStands() ? STANDING : LOW_AIR;
             case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
             case FlockDraw _, MissileDraw _, ThunderboltDraw _, StormCloudDraw _ -> HIGH_AIR;

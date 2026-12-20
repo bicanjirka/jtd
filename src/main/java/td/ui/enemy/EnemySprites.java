@@ -32,6 +32,11 @@ public final class EnemySprites {
         return BeingSprites.silhouette(body, EnemyBeings.of(body.look()));
     }
 
+    /** {@code body}'s silhouette round the point it stands on: the same shape each time while it is kept. */
+    static Shape outline(EnemyBodyDraw body) {
+        return BeingSprites.outline(body, EnemyBeings.of(body.look()));
+    }
+
     /**
      * {@code body}'s outline in one flat {@code color}, {@code alpha} opaque, as it is drawn now, laid over it or in its
      * place; kept as a picture, so it costs one picture to draw, and one not yet kept waits.

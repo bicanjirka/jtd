@@ -14,6 +14,7 @@ import td.ui.being.BodyExtent;
 import td.ui.render.BoardDraw;
 import td.ui.render.BoardReadouts;
 import td.ui.render.BossDraw;
+import td.ui.render.EnemyBeltDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyFadeDraw;
@@ -25,6 +26,7 @@ import td.ui.render.EnemyRingDraw;
 import td.ui.render.MarkerLook;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RuneMark;
+import td.ui.render.TowerSpriteDraw;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
@@ -63,9 +65,12 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private static final float BEFORE_BODY = 0.015f;
 
     private final List<EnemyDraw> draws = new ArrayList<>();
+    private final List<EnemyHiddenFrameBuilder.Living> living = new ArrayList<>();
     private final List<EnemyOverlayDraw> overlayDraws = new ArrayList<>();
     /** Read last, so every enemy's badge, runes, belt and bars stay readable over every enemy's effects. */
     private final List<EnemyOverlayDraw> markDraws = new ArrayList<>();
+    /** Each waits for the others: how it shows hangs on the room they leave it. */
+    private final List<EnemySignFrameBuilder.Placed> belts = new ArrayList<>();
     private final List<EnemyOverlayDraw> badgeDraws = new ArrayList<>();
     /** Everything above, in the order it was added, each at the row of the enemy it belongs to. */
     private final List<PlacedDraw> placed = new ArrayList<>();
@@ -322,9 +327,16 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         return EnemyBodyLooks.lookFor(archetype);
     }
 
-    /** Every draw of every enemy, each with its place in the board's paint order. */
-    public List<PlacedDraw> placed() {
-        return this.placed;
+    /**
+     * Every draw of every enemy, each with its place in the board's paint order; among them the outlines of those that
+     * others or {@code towers}, on cells of {@code scale}, hide.
+     */
+    public List<PlacedDraw> placed(List<TowerSpriteDraw> towers, int scale) {
+        List<PlacedDraw> all = new ArrayList<>(this.placed.size() + this.belts.size());
+        all.addAll(this.placed);
+        EnemySignFrameBuilder.place(this.belts, all);
+        EnemyHiddenFrameBuilder.add(this.living, towers, scale, all);
+        return all;
     }
 
     private <T extends BoardDraw> void add(List<T> list, T draw) {
@@ -362,9 +374,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     }
 
     public List<EnemyOverlayDraw> buildOverlays() {
-        List<EnemyOverlayDraw> all = new ArrayList<>(this.overlayDraws.size() + this.badgeDraws.size() + this.markDraws.size());
-        all.addAll(this.overlayDraws);
+        List<EnemyOverlayDraw> all = new ArrayList<>(this.overlayDraws);
         all.addAll(this.badgeDraws);
+        for (EnemySignFrameBuilder.Placed placed : this.belts) {
+            all.add(placed.belt());
+        }
         all.addAll(this.markDraws);
         return all;
     }
@@ -462,6 +476,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.hold(active, EnemyHoldFrameBuilder.HOLDS.get(i), body, at));
         }
         this.add(this.draws, body);
+        this.living.add(new EnemyHiddenFrameBuilder.Living(body, this.row));
         this.addIfAny(this.overlayDraws, EnemyRimFrameBuilder.rim(mob, active, body, at));
         this.addIfAny(this.overlayDraws, this.breaths.rimOn(mob, body, at.signAlpha()));
         this.addIfAny(this.overlayDraws, this.burning(mob, body));
@@ -499,9 +514,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.markDraws, EnemyMomentFrameBuilder.missMark(mob, x, middle, scale, this.gameTime,
                 this.interpolationAlpha));
         boolean inspected = this.selected.isPresent() && this.selected.get() == mob;
-        EnemyOverlayDraw belt = this.readouts.shows(inspected) ? EnemySignFrameBuilder.belt(mob, active, this.focus,
+        EnemyBeltDraw belt = this.readouts.shows(inspected) ? EnemySignFrameBuilder.belt(mob, active, this.focus,
                 inspected, x, y, visibility, this.gameTime) : null;
-        this.addIfAny(this.markDraws, belt);
+        if (belt != null) {
+            this.belts.add(new EnemySignFrameBuilder.Placed(belt, this.row));
+        }
         float below = belt != null ? Math.max(beneath, EnemySignFrameBuilder.beltBottom(mob)) : beneath;
         this.addIfAny(this.markDraws, EnemyBarsFrameBuilder.bars(mob, x, y + below + BAR_GAP, scale, visibility,
                 this.gameTime, this.hexMarks.doomed.getOrDefault(mob, 0f)));

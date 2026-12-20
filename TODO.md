@@ -20,8 +20,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **Casts that shorten with rank**: a Boss winds up faster than a Grunt. Idea only.
 - **The host's eyes** (`docs/features/shipped/FEATURE-champion-rank-and-type-bosses.md`, "The board's mood"): the eyes of the
   host whose hood the dark of a boss's phase is, waiting for how the bosses look. Idea only.
-- **An outline on a hidden enemy** (`docs/features/FEATURE-board-clarity.md`, "The crowd"): the outline of an enemy that a
-  body or a tower covers shows through. Requested; not started.
 - **Call-to-arms banner**: wherever an enemy will call reinforcements (a Relay, a Knight boss, a Keeper), a banner on
   the board, clickable for what will come and when, with a bar to the next call and a count of the calls left.
   Idea only.

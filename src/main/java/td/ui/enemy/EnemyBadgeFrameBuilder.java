@@ -34,6 +34,9 @@ public final class EnemyBadgeFrameBuilder {
     /** Pips shrink with a body smaller than this, so a swarm's members aren't buried under them. */
     private static final float AFFIX_PIP_FULL_BODY_SCALE = 6f;
     private static final float AFFIX_PIP_LEAST_SHARE = 0.5f;
+    /** Chevrons shrink with a body smaller than this, so a swarm is not one band of them; a rarer badge never does. */
+    private static final float CHEVRON_FULL_BODY_SCALE = 13f;
+    private static final float CHEVRON_LEAST_SHARE = 0.5f;
     /** A long tail or antenna shouldn't lift the badge off the body it belongs to. */
     private static final float RANK_BADGE_REACH_LIMIT = 1.3f;
     /** The least percent of a stat affix's strong value its pip shows as medium. */
@@ -80,7 +83,7 @@ public final class EnemyBadgeFrameBuilder {
 
     /**
      * The rank badge and the affix pips as one row centred over the body, its bottom at {@code bottom}, added to
-     * {@code into}; how many draws it added. The badge keeps its size on every body, the pips shrink with a small one.
+     * {@code into}; how many draws it added. A chevron and the pips shrink with a small body, every other badge keeps its size.
      * Both are belt symbols in size: the row is laid out for them at 1x, and the painter draws it at their size on screen.
      */
     static int addRow(DefinedEnemyMob mob, float scale, float x, float bottom, float visibility,
@@ -100,7 +103,7 @@ public final class EnemyBadgeFrameBuilder {
         float height = BeltDetail.symbolHeightInCells(mob.cellSize());
         int added = 0;
         if (ranked) {
-            into.add(new RankBadgeDraw(badge, left, y, x, height, alpha));
+            into.add(new RankBadgeDraw(badge, left, y, x, height, badgeShare(badge, scale), alpha));
             added++;
         }
         if (!affixes.isEmpty()) {
@@ -109,6 +112,13 @@ public final class EnemyBadgeFrameBuilder {
             added++;
         }
         return added;
+    }
+
+    private static float badgeShare(RankBadge badge, float scale) {
+        return switch (badge) {
+            case ONE_CHEVRON, TWO_CHEVRON -> Math.clamp(scale / CHEVRON_FULL_BODY_SCALE, CHEVRON_LEAST_SHARE, 1f);
+            case NONE, STAR, CROWN, SKULL -> 1f;
+        };
     }
 
     private static List<AffixPip> pipsOf(List<CarriedAffix> affixes) {

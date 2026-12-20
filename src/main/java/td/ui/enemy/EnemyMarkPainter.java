@@ -52,8 +52,8 @@ final class EnemyMarkPainter {
         AffineTransform save = g2.getTransform();
         float laidOut = BeltDetail.laidOut(badge.height());
         float height = BeltDetail.onScreen(badge.height(), Symbols.zoomOf(g2));
-        g2.translate(badge.rowX() + (badge.x() - badge.rowX()) * height / laidOut, badge.y() + (laidOut - height) / 2f);
-        RankBadgeArt.paintOfHeight(g2, badge.badge(), height);
+        g2.translate(badge.rowX() + (badge.x() - badge.rowX()) * height / laidOut, badge.y() + (laidOut - height * badge.share()) / 2f);
+        RankBadgeArt.paintOfHeight(g2, badge.badge(), height * badge.share());
         g2.setTransform(save);
         g2.setComposite(composite);
     }

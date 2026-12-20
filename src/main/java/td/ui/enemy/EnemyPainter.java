@@ -16,6 +16,7 @@ import td.ui.render.EnemyEggDraw;
 import td.ui.render.EnemyEmissionDraw;
 import td.ui.render.EnemyFadeDraw;
 import td.ui.render.EnemyHeatDraw;
+import td.ui.render.EnemyHiddenDraw;
 import td.ui.render.EnemyHoldDraw;
 import td.ui.render.EnemyIceDraw;
 import td.ui.render.EnemyOverlayDraw;
@@ -73,7 +74,8 @@ public final class EnemyPainter {
             case EnemyTintDraw tint -> EnemyStateArt.paintTint(g2, tint);
             case SilenceMarkDraw silence -> EnemySignArt.paintSilenceMark(g2, silence);
             case RuneSignDraw rune -> EnemySignArt.paintRuneSign(g2, rune);
-            case EnemyBeltDraw belt -> EnemySignArt.paintBelt(g2, belt, scale, light);
+            case EnemyHiddenDraw hidden -> EnemyHiddenArt.paint(g2, hidden);
+            case EnemyBeltDraw belt -> EnemySignArt.paintBelt(g2, belt, scale);
             case EnemyRimDraw rim -> EnemyStateArt.paintRim(g2, rim, scale, light);
             case EnemyHoldDraw hold -> EnemyHoldArt.paint(g2, hold, scale, light);
             case BossDraw boss -> BossArt.paint(g2, boss, scale, light);

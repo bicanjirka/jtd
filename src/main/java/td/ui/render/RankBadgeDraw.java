@@ -8,7 +8,8 @@ package td.ui.render;
  * @param rowX   the row's centre, about which the painter draws it at its signs' size on screen
  * @param height its height in board pixels before the painter raises it to a symbol's least size on screen; the same
  *               on every enemy
- * @param alpha {@code 1} in full view, fading with a cloaked body
+ * @param share  how much of that height this badge takes
+ * @param alpha  {@code 1} in full view, fading with a cloaked body
  */
-public record RankBadgeDraw(RankBadge badge, float x, float y, float rowX, float height, float alpha) implements EnemyOverlayDraw {
+public record RankBadgeDraw(RankBadge badge, float x, float y, float rowX, float height, float share, float alpha) implements EnemyOverlayDraw {
 }

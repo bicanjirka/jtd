@@ -91,6 +91,22 @@ final class SignShapes {
         };
     }
 
+    /** The bead that stands for a sign too small to draw: a few shapes, shared by signs whose colours lie far apart. */
+    static Shape beadOf(MarkerLook look) {
+        return switch (look) {
+            case EXPOSED, WITHERED, REVEALED -> poly(0, -0.56, 0.5, 0, 0, 0.56, -0.5, 0);
+            case SINGED, SICKENED -> poly(0, -0.52, 0.52, 0.42, -0.52, 0.42);
+            case PRIORITY, SUNDERED -> poly(-0.52, -0.42, 0.52, -0.42, 0, 0.52);
+            case CRACKED, UNRAVELED, SCORCHED -> poly(-0.43, -0.43, 0.43, -0.43, 0.43, 0.43, -0.43, 0.43);
+            case VULNERABLE, TOLL, AGES, DEAD_ZONE,
+                    CHILL, BURN, FREEZE, DAZED, DOOM, BLIGHT, BACKLASH, EFFIGY, SILENCED, ANCHORED, DRAGGED, TARRED, BLEEDING, SOULFIRE,
+                    SHIELD, INVISIBLE, SPRINTING, SPELLPROOF, UNYIELDING, HEAL, POISON, IRRADIATED, SELECTION, DISRUPTION,
+                    SPAWN_BURST, CRIT_SPARK, AFFIXED, RANK_CHEVRON, RANK_ELITE, RANK_CHAMPION, RANK_BOSS,
+                    HASTENED, RESOLVE, EN_GARDE, KNEELING, SEALED ->
+                disc(0, 0, 0.5);
+        };
+    }
+
     /** A bell and its clapper. */
     static Shape bell() {
         Path2D.Double bell = new Path2D.Double();
