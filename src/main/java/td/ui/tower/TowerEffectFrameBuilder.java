@@ -74,13 +74,13 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         }
     }
 
-    /** The gauge at {@code tower}'s foot, while it has something to tell. */
+    /** The gauges at {@code tower}'s foot, while they have something to tell. */
     public void addGauge(Tower tower) {
-        TowerGaugeDraw.Gauge gauge = tower.accept(this.gauges);
-        if (gauge != null) {
+        List<TowerGaugeDraw.Row> rows = tower.accept(this.gauges);
+        if (!rows.isEmpty()) {
             this.frame.footAt((float) tower.getY());
             this.frame.add(new TowerGaugeDraw((float) tower.getX(),
-                    (float) tower.getY() + this.frame.scale() * TowerGaugeDraw.TOP_CELLS, gauge));
+                    (float) tower.getY() + this.frame.scale() * TowerGaugeDraw.TOP_CELLS, rows));
         }
     }
 

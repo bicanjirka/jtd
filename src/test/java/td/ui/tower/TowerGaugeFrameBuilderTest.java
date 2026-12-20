@@ -12,13 +12,14 @@ import td.tower.ability.AbilityUnits;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
 import td.tower.scorcher.TankLevel;
-import td.ui.render.EffectLook;
 import td.ui.render.LoadedShell;
 import td.ui.render.PlacedDraw;
+import td.ui.render.SpellLook;
 import td.ui.render.TowerGaugeDraw;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -27,6 +28,12 @@ class TowerGaugeFrameBuilderTest {
     private static AbilityState charged(int cost, float units) {
         return new AbilityState(FakeAbilityMechanic.costing("Spell", cost).ability().orElseThrow().ability(),
                 new AbilityBar(cost, AbilityUnits.of(units)));
+    }
+
+    /** Pips of spells the gauge has no mark for, filled by {@code shares}. */
+    private static TowerGaugeDraw.Charges pips(Float... shares) {
+        return new TowerGaugeDraw.Charges(Stream.of(shares)
+                .map(share -> new TowerGaugeDraw.Pip(SpellLook.UNMARKED, share)).toList());
     }
 
     @Test
@@ -42,21 +49,21 @@ class TowerGaugeFrameBuilderTest {
     void eachPipIsFilledAsFarAsItsAbilityIsTowardACastInTheOrderBought() {
         List<AbilityState> abilities = List.of(charged(4, 1f), charged(2, 3f), charged(5, 0f));
 
-        TowerGaugeDraw.Gauge gauge = TowerGaugeFrameBuilder.charges(abilities, false, EffectLook.ARC);
+        TowerGaugeDraw.Gauge gauge = TowerGaugeFrameBuilder.charges(abilities, false);
 
-        assertThat(gauge).isEqualTo(new TowerGaugeDraw.Charges(EffectLook.ARC, List.of(0.25f, 1f, 0f)));
+        assertThat(gauge).isEqualTo(pips(0.25f, 1f, 0f));
     }
 
     @Test
     void chargesShowWhileEveryAbilityIsReadyOnlyWithAnEnemyInRange() {
         List<AbilityState> ready = List.of(charged(1, 1f), charged(2, 2f));
 
-        TowerGaugeDraw.Gauge alone = TowerGaugeFrameBuilder.charges(ready, false, EffectLook.ARC);
-        TowerGaugeDraw.Gauge facing = TowerGaugeFrameBuilder.charges(ready, true, EffectLook.ARC);
-        TowerGaugeDraw.Gauge owningNone = TowerGaugeFrameBuilder.charges(List.of(), true, EffectLook.ARC);
+        TowerGaugeDraw.Gauge alone = TowerGaugeFrameBuilder.charges(ready, false);
+        TowerGaugeDraw.Gauge facing = TowerGaugeFrameBuilder.charges(ready, true);
+        TowerGaugeDraw.Gauge owningNone = TowerGaugeFrameBuilder.charges(List.of(), true);
 
         assertThat(alone).isNull();
-        assertThat(facing).isEqualTo(new TowerGaugeDraw.Charges(EffectLook.ARC, List.of(1f, 1f)));
+        assertThat(facing).isEqualTo(pips(1f, 1f));
         assertThat(owningNone).isNull();
     }
 
@@ -88,6 +95,6 @@ class TowerGaugeFrameBuilderTest {
         assertThat(effects.build()).extracting(PlacedDraw::draw).singleElement()
                 .isEqualTo(new TowerGaugeDraw((float) special.getX(),
                         (float) special.getY() + world.level().board().scale() * TowerGaugeDraw.TOP_CELLS,
-                        new TowerGaugeDraw.Queue(held, special.kind().loadingCount())));
+                        List.of(TowerGaugeDraw.Row.of(new TowerGaugeDraw.Queue(held, special.kind().loadingCount())))));
     }
 }

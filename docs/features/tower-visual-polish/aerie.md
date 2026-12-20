@@ -26,8 +26,8 @@ under "Decided". `FEATURE-board-clarity.md`, section 6, settled that the eggs go
 | IV | Alarm | free | A bell beside the tower and lit lane ends while it sounds (`AlarmArt:34-54`); the lane ends always the plain Aerie's blue | tier | **add** the bell to the body, still until it rings, E4; redraw both in one colour | body, abilities |
 | IV | Moonstone | pick | A white tower with a blue cap and a needle (`AerieWorks:345`); its missile | apart | redraw; the missile shipped | body |
 | IV | Bloodstone | pick | The Shade's tower out of the Ruby's geode, a red heart between the horns (`AerieWorks:385`) | apart | redraw | body |
-| IV | Eagles | ability | Two gold eagles fly and carry (`AerieEffectFrameBuilder:114`); whether they are ready, nowhere | acts | **add** the pip, A2; redraw | cues, abilities |
-| IV | Ice Shockwave | ability | One thin ring over the board (`AerieEffectFrameBuilder:123`); whether it is ready, nowhere | acts | **add** the pip, A2; redraw as a front of ice | cues, abilities |
+| IV | Eagles | ability | Two gold eagles fly and carry (`AerieEffectFrameBuilder:114`); whether they are ready, nowhere | acts | **add** the pip, A2: done; redraw | abilities |
+| IV | Ice Shockwave | ability | One thin ring over the board (`AerieEffectFrameBuilder:123`); whether it is ready, nowhere | acts | **add** the pip, A2: done; redraw as a front of ice | cues, abilities |
 
 ## Not a node
 

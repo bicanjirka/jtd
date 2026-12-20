@@ -16,7 +16,6 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Shape;
-import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
@@ -24,17 +23,16 @@ import java.awt.geom.RoundRectangle2D;
 import java.util.List;
 
 /**
- * Paints a tower's gauge as symbols for the player, as the enemy's belt is: flat, in one fixed light with a crisp dark
- * edge, as tall as a belt's sign at every zoom. Below the zoom of full detail each shape keeps its form, smaller: a
- * tally gives a pip per full five, as it does wherever its strokes would be too wide; a queue gives the shells behind
- * the front ones as dots. No digits: the board carries no text. Every part is a kept
- * picture; the tally is one, its fading stack in a few steps of strength.
+ * Paints a tower's gauges as symbols for the player, as the enemy's belt is: flat, in one fixed light with a crisp dark
+ * edge, as tall as a belt's sign at every zoom, and lower where they stand in rows one under another. Below the zoom of
+ * full detail each shape keeps its form, smaller: a tally gives a pip per full five, as it does wherever its strokes
+ * would be too wide; a queue gives the shells behind the front ones as dots. No digits: the board carries no text. Every
+ * part is a kept picture; the tally is one, its fading stack in a few steps of strength.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class TowerGaugeArt {
 
     private static final Color INK = new Color(242, 238, 228);
-    private static final Color GLINT = new Color(255, 255, 255, 150);
     private static final Color SHELL_GLINT = new Color(255, 255, 255, 120);
     /** The widest a tally of strokes may be, in cells: past it the tally takes its pip form. */
     private static final float TALLY_MOST_CELLS = 0.75f;
@@ -55,11 +53,6 @@ final class TowerGaugeArt {
     /** What the stack that fades next keeps of itself at the end of its wait, and the steps it dims in. */
     private static final float FADED = 0.43f;
     private static final int FADE_STEPS = 4;
-    /** A charge pip, so far from the next in gauge heights, its edge a share of its radius. */
-    private static final float PIP_STEP = 1.35f;
-    private static final float PIP_EDGE = 0.18f;
-    private static final float PIP_EMPTY = 0.35f;
-    private static final int PIE_STEPS = 24;
     /** A queue's shells in gauge heights: the front ones wider and taller, a gap behind them, the rest as dots. */
     private static final float SHELL_STEP = 0.75f;
     private static final float FRONT_WIDTH = 0.62f;
@@ -84,13 +77,15 @@ final class TowerGaugeArt {
     private static final float NOTCH_STEP = 0.36f;
     private static final float NOTCH_EMPTY = 0.3f;
     private static final Color BACKWARD = EffectLooks.color(EffectLook.SUNDIAL);
+    /** Rows one under another are this share of a lone one's height, and so far apart in their own. */
+    private static final float ROW_HEIGHT = 0.75f;
+    private static final float ROW_GAP = 0.16f;
+    /** How far apart gauges side by side are, in gauge heights. */
+    private static final float SIDE_GAP = 0.28f;
     /** Heights are kept in quarters of a board pixel. */
     private static final float HEIGHT_STEPS = 4f;
 
     private record TallyLook(int stacks, boolean strokes, int fadeStep, int heightSteps) {
-    }
-
-    private record PipLook(EffectLook tone, int fillSteps, int heightSteps) {
     }
 
     private record ShellLook(LoadedShell kind, boolean front, int heightSteps) {
@@ -110,17 +105,70 @@ final class TowerGaugeArt {
 
     static void paint(Graphics2D g2, TowerGaugeDraw draw, int scale) {
         double zoom = Symbols.zoomOf(g2);
-        int steps = Math.max(1, Math.round(SymbolSize.height(scale, zoom) * HEIGHT_STEPS));
-        float h = steps / HEIGHT_STEPS;
-        boolean full = SymbolSize.fullDetailAt(zoom);
-        float middle = draw.y() + h / 2f;
-        switch (draw.gauge()) {
-            case TowerGaugeDraw.Tally tally -> paintTally(g2, tally, draw.x(), middle, h, steps, full, scale);
-            case TowerGaugeDraw.Charges charges -> paintCharges(g2, charges, draw.x(), middle, h, steps);
-            case TowerGaugeDraw.Queue queue -> paintQueue(g2, queue, draw.x(), draw.y(), h, steps, full);
-            case TowerGaugeDraw.Fill fill -> paintFill(g2, fill, draw.x(), middle, h, steps);
-            case TowerGaugeDraw.Notches notches -> paintNotches(g2, notches, draw.x(), middle, h, steps);
+        List<TowerGaugeDraw.Row> rows = draw.rows();
+        float height = SymbolSize.height(scale, zoom) * (rows.size() > 1 ? ROW_HEIGHT : 1f);
+        int steps = Math.max(1, Math.round(height * HEIGHT_STEPS));
+        Size size = new Size(steps / HEIGHT_STEPS, steps, SymbolSize.fullDetailAt(zoom), scale);
+        float top = draw.y();
+        for (int i = 0; i < rows.size(); i++) {
+            paintRow(g2, rows.get(i).gauges(), draw.x(), top, size);
+            top += size.h() * (1f + ROW_GAP);
         }
+    }
+
+    /**
+     * How large a row's gauges are painted.
+     *
+     * @param h     how tall, in board pixels
+     * @param steps the same as their pictures are kept
+     * @param full  whether the board is seen near enough for their full detail
+     * @param scale a cell in board pixels
+     */
+    private record Size(float h, int steps, boolean full, int scale) {
+    }
+
+    private static void paintRow(Graphics2D g2, List<TowerGaugeDraw.Gauge> gauges, float x, float top, Size size) {
+        if (gauges.size() == 1) {
+            paint(g2, gauges.getFirst(), x, top, size);
+            return;
+        }
+        float gap = SIDE_GAP * size.h();
+        float wide = -gap;
+        for (int i = 0; i < gauges.size(); i++) {
+            wide += gap + widthOf(gauges.get(i), size);
+        }
+        float left = x - wide / 2f;
+        for (int i = 0; i < gauges.size(); i++) {
+            float own = widthOf(gauges.get(i), size);
+            paint(g2, gauges.get(i), left + own / 2f, top, size);
+            left += own + gap;
+        }
+    }
+
+    /** {@code gauge} centred on {@code x}, its top at {@code top}. */
+    private static void paint(Graphics2D g2, TowerGaugeDraw.Gauge gauge, float x, float top, Size size) {
+        float h = size.h();
+        int steps = size.steps();
+        float middle = top + h / 2f;
+        switch (gauge) {
+            case TowerGaugeDraw.Tally tally -> paintTally(g2, tally, x, middle, size);
+            case TowerGaugeDraw.Charges charges -> SpellPipArt.paint(g2, charges.pips(), x, middle, h, steps);
+            case TowerGaugeDraw.Queue queue -> paintQueue(g2, queue, x, top, h, steps, size.full());
+            case TowerGaugeDraw.Fill fill -> paintFill(g2, fill, x, middle, h, steps);
+            case TowerGaugeDraw.Notches notches -> paintNotches(g2, notches, x, middle, h, steps);
+        }
+    }
+
+    /** How wide {@code gauge} is painted, in board pixels. */
+    private static float widthOf(TowerGaugeDraw.Gauge gauge, Size size) {
+        return size.h() * switch (gauge) {
+            case TowerGaugeDraw.Tally tally -> strokesFit(tally.stacks(), size) ? tallyWidth(tally.stacks())
+                    : gatePipWidth(tally.stacks());
+            case TowerGaugeDraw.Charges charges -> SpellPipArt.width(charges.pips().size());
+            case TowerGaugeDraw.Queue queue -> queueWidth(queue, size.full());
+            case TowerGaugeDraw.Fill _ -> BAR_WIDTH;
+            case TowerGaugeDraw.Notches notches -> (notches.days() - 1) * NOTCH_STEP + STROKE;
+        };
     }
 
     /**
@@ -146,12 +194,16 @@ final class TowerGaugeArt {
             });
     }
 
-    private static void paintTally(Graphics2D g2, TowerGaugeDraw.Tally tally, float x, float y, float h, int steps,
-            boolean full, int scale) {
-        boolean strokes = full && tallyWidth(tally.stacks()) * h <= TALLY_MOST_CELLS * scale;
+    private static boolean strokesFit(int stacks, Size size) {
+        return size.full() && tallyWidth(stacks) * size.h() <= TALLY_MOST_CELLS * size.scale();
+    }
+
+    private static void paintTally(Graphics2D g2, TowerGaugeDraw.Tally tally, float x, float y, Size size) {
+        boolean strokes = strokesFit(tally.stacks(), size);
+        float h = size.h();
         int fadeStep = Math.round(tally.fading() * FADE_STEPS);
         float reach = (strokes ? tallyWidth(tally.stacks()) : gatePipWidth(tally.stacks())) * h / 2f + h;
-        Stamps.paint(g2, new TallyLook(tally.stacks(), strokes, fadeStep, steps), x, y, -reach, -h, reach, h, g -> {
+        Stamps.paint(g2, new TallyLook(tally.stacks(), strokes, fadeStep, size.steps()), x, y, -reach, -h, reach, h, g -> {
             float last = 1f - fadeStep / (float) FADE_STEPS * (1f - FADED);
             if (strokes) {
                 drawStrokes(g, tally.stacks(), h, last);
@@ -241,47 +293,35 @@ final class TowerGaugeArt {
         g.draw(line);
     }
 
-    private static void paintCharges(Graphics2D g2, TowerGaugeDraw.Charges charges, float x, float y, float h,
-            int steps) {
-        List<Float> fills = charges.fills();
-        float r = h / 2f;
-        float step = PIP_STEP * h;
-        float first = x - step * (fills.size() - 1) / 2f;
-        Color color = EffectLooks.color(charges.tone());
-        for (int i = 0; i < fills.size(); i++) {
-            float fill = fills.get(i);
-            int fillSteps = fill >= 1f ? PIE_STEPS : Math.min(PIE_STEPS - 1, Math.round(fill * PIE_STEPS));
-            Stamps.paint(g2, new PipLook(charges.tone(), fillSteps, steps), first + i * step, y, h, g -> {
-                g.setColor(Symbols.EDGE);
-                g.fill(disc(0, 0, r * (1f + PIP_EDGE)));
-                g.setColor(BeingPainter.mix(Color.BLACK, color, PIP_EMPTY));
-                g.fill(disc(0, 0, r));
-                g.setColor(color);
-                if (fillSteps == PIE_STEPS) {
-                    g.fill(disc(0, 0, r));
-                    g.setColor(GLINT);
-                    g.fill(new Ellipse2D.Float(-r * 0.45f, -r * 0.55f, r * 0.7f, r * 0.6f));
-                } else if (fillSteps > 0) {
-                    g.fill(new Arc2D.Float(-r, -r, 2 * r, 2 * r, 90f, -360f * fillSteps / PIE_STEPS, Arc2D.PIE));
-                }
-            });
+    /** How wide a queue is, in gauge heights. */
+    private static float queueWidth(TowerGaugeDraw.Queue queue, boolean full) {
+        return frontRow(queue) + backRow(queue, full);
+    }
+
+    private static float frontRow(TowerGaugeDraw.Queue queue) {
+        return (queue.front() - 1) * SHELL_STEP + FRONT_WIDTH;
+    }
+
+    private static float backRow(TowerGaugeDraw.Queue queue, boolean full) {
+        int behind = queue.shells().size() - queue.front();
+        if (behind == 0) {
+            return 0f;
         }
+        return full ? FRONT_GAP + SHELL_STEP * behind - (SHELL_STEP - QUEUED_WIDTH) / 2f
+                : DOT_GAP + DOT * DOT_STEP * (behind - 1) + 2 * DOT;
     }
 
     private static void paintQueue(Graphics2D g2, TowerGaugeDraw.Queue queue, float x, float top, float h, int steps,
             boolean full) {
         List<LoadedShell> shells = queue.shells();
         int front = queue.front();
-        float frontRow = (front - 1) * SHELL_STEP + FRONT_WIDTH;
         int behind = shells.size() - front;
-        float backRow = behind == 0 ? 0f : full ? FRONT_GAP + SHELL_STEP * behind - (SHELL_STEP - QUEUED_WIDTH) / 2f
-                : DOT_GAP + DOT * DOT_STEP * (behind - 1) + 2 * DOT;
-        float left = x - (frontRow + backRow) * h / 2f;
+        float left = x - queueWidth(queue, full) * h / 2f;
         float middle = top + h / 2f;
         for (int i = 0; i < front; i++) {
             paintShell(g2, shells.get(i), true, left + (FRONT_WIDTH / 2f + i * SHELL_STEP) * h, middle, h, steps);
         }
-        float after = left + frontRow * h;
+        float after = left + frontRow(queue) * h;
         for (int i = 0; i < behind; i++) {
             LoadedShell kind = shells.get(front + i);
             if (full) {
@@ -346,7 +386,7 @@ final class TowerGaugeArt {
         return new RoundRectangle2D.Float(x, y, w, h, w, w);
     }
 
-    private static Ellipse2D disc(float x, float y, float r) {
+    static Ellipse2D disc(float x, float y, float r) {
         return new Ellipse2D.Float(x - r, y - r, 2 * r, 2 * r);
     }
 

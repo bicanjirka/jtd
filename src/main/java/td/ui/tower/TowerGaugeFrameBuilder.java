@@ -1,6 +1,9 @@
 package td.ui.tower;
 
+import td.effect.EffectKind;
+import td.term.Term;
 import td.tower.Tower;
+import td.tower.TowerTerm;
 import td.tower.TowerVisitor;
 import td.tower.ability.AbilityState;
 import td.tower.aerie.AerieTower;
@@ -12,17 +15,33 @@ import td.tower.obelisk.ObeliskTower;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.TankLevel;
 import td.tower.sniper.SniperTower;
-import td.ui.render.EffectLook;
 import td.ui.render.LoadedShell;
+import td.ui.render.SpellLook;
 import td.ui.render.TowerGaugeDraw;
 
 import java.util.List;
+import java.util.Map;
 
 /**
- * Describes the gauge at a tower's foot: what of its inner state the Info pane shows that its art gives only as mood.
- * A tower shows one only while it tells something; each visit returns {@code null} when there is nothing to draw.
+ * Describes the gauges at a tower's foot: what of its inner state the Info pane shows that its art gives only as mood.
+ * A tower shows one only while it tells something; a visit returns no row when there is nothing to draw.
  */
-final class TowerGaugeFrameBuilder implements TowerVisitor<TowerGaugeDraw.Gauge> {
+final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.Row>> {
+
+    private static final Map<Term, SpellLook> SPELLS = Map.ofEntries(
+            Map.entry(TowerTerm.SNAP_SHOT, SpellLook.SNAP_SHOT),
+            Map.entry(TowerTerm.LONG_SHOT, SpellLook.LONG_SHOT),
+            Map.entry(TowerTerm.ARC, SpellLook.ARC),
+            Map.entry(TowerTerm.SHOCKWAVE, SpellLook.SHOCKWAVE),
+            Map.entry(TowerTerm.THUNDERSTRIKE, SpellLook.THUNDERSTRIKE),
+            Map.entry(TowerTerm.STORM_CLOUD, SpellLook.STORM_CLOUD),
+            Map.entry(EffectKind.DOOM, SpellLook.DOOM),
+            Map.entry(EffectKind.BLIGHT, SpellLook.BLIGHT),
+            Map.entry(EffectKind.BACKLASH, SpellLook.BACKLASH),
+            Map.entry(EffectKind.EFFIGY, SpellLook.EFFIGY),
+            Map.entry(TowerTerm.UNCHAINED, SpellLook.UNCHAINED),
+            Map.entry(TowerTerm.EAGLES, SpellLook.EAGLES),
+            Map.entry(TowerTerm.ICE_SHOCKWAVE, SpellLook.ICE_SHOCKWAVE));
 
     private final int gameTime;
 
@@ -36,20 +55,20 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<TowerGaugeDraw.Gauge>
     }
 
     /**
-     * A pip per ability in {@code abilities}; none for a tower that owns none, or while every one is ready and no enemy
-     * is in range, so it waits with nothing to say.
+     * A pip per ability in {@code abilities}; none for a tower that owns none, or while every one is ready and it is not
+     * {@code engaged}, so it waits with nothing to say.
      */
-    static TowerGaugeDraw.Gauge charges(List<AbilityState> abilities, boolean seesAnEnemy, EffectLook tone) {
-        if (abilities.isEmpty()) {
+    static TowerGaugeDraw.Gauge charges(List<AbilityState> abilities, boolean engaged) {
+        if (abilities.isEmpty() || allReady(abilities) && !engaged) {
             return null;
         }
-        Float[] fills = new Float[abilities.size()];
-        boolean allReady = true;
-        for (int i = 0; i < fills.length; i++) {
-            fills[i] = abilities.get(i).bar().readyShare();
-            allReady &= abilities.get(i).bar().isReady();
+        TowerGaugeDraw.Pip[] pips = new TowerGaugeDraw.Pip[abilities.size()];
+        for (int i = 0; i < pips.length; i++) {
+            AbilityState state = abilities.get(i);
+            pips[i] = new TowerGaugeDraw.Pip(SPELLS.getOrDefault(state.ability().term(), SpellLook.UNMARKED),
+                    state.bar().readyShare());
         }
-        return allReady && !seesAnEnemy ? null : new TowerGaugeDraw.Charges(tone, List.of(fills));
+        return new TowerGaugeDraw.Charges(List.of(pips));
     }
 
     /**
@@ -67,49 +86,79 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<TowerGaugeDraw.Gauge>
         return special ? new TowerGaugeDraw.Queue(List.of(shells), Math.min(loading, shells.length)) : null;
     }
 
-    /** How full the tank is; none while it is full and no enemy is in range, so it waits with nothing to say. */
-    static TowerGaugeDraw.Gauge fill(TankLevel tank, boolean seesAnEnemy) {
-        return tank.isFull() && !seesAnEnemy ? null : new TowerGaugeDraw.Fill(tank.share());
+    /** How full the tank is; none while it is full and its tower is not {@code engaged}, so it waits with nothing to say. */
+    static TowerGaugeDraw.Gauge fill(TankLevel tank, boolean engaged) {
+        return tank.isFull() && !engaged ? null : new TowerGaugeDraw.Fill(tank.share());
+    }
+
+    /** A row of what is there of {@code left} and {@code right}; no row of neither. */
+    private static List<TowerGaugeDraw.Row> row(TowerGaugeDraw.Gauge left, TowerGaugeDraw.Gauge right) {
+        if (left == null) {
+            return row(right);
+        }
+        return right == null ? row(left) : List.of(TowerGaugeDraw.Row.of(left, right));
+    }
+
+    private static List<TowerGaugeDraw.Row> row(TowerGaugeDraw.Gauge gauge) {
+        return gauge == null ? List.of() : List.of(TowerGaugeDraw.Row.of(gauge));
+    }
+
+    /**
+     * Its spells over its stacks. The upper row shows as long as the stacks do and the lower one is there
+     * without any, so no gauge changes its place or its size as another comes and goes.
+     */
+    @Override
+    public List<TowerGaugeDraw.Row> visitSniperTower(Tower tower, SniperTower sniper) {
+        int stacks = sniper.steadyAimStacks();
+        boolean tells = stacks > 0 || sniper.getCurrentTarget().isPresent() || !allReady(tower.abilities());
+        List<TowerGaugeDraw.Row> over = tells ? row(charges(tower.abilities(), true)) : List.of();
+        TowerGaugeDraw.Gauge tally = tally(stacks, sniper.steadyAimFadeShare());
+        if (over.isEmpty()) {
+            return row(tally);
+        }
+        return List.of(over.getFirst(), tally == null ? TowerGaugeDraw.Row.of() : TowerGaugeDraw.Row.of(tally));
     }
 
     @Override
-    public TowerGaugeDraw.Gauge visitSniperTower(Tower tower, SniperTower sniper) {
-        return tally(sniper.steadyAimStacks(), sniper.steadyAimFadeShare());
+    public List<TowerGaugeDraw.Row> visitBurstTower(Tower tower, BurstTower burst) {
+        return row(charges(tower.abilities(), burst.seesAnEnemy()));
     }
 
     @Override
-    public TowerGaugeDraw.Gauge visitBurstTower(Tower tower, BurstTower burst) {
-        return switch (burst.fork()) {
-            case NONE -> null;
-            case STORMCALLER -> charges(tower.abilities(), burst.seesAnEnemy(), EffectLook.ARC);
-            case HEXER -> charges(tower.abilities(), burst.seesAnEnemy(), EffectLook.CURSE_DOOM);
-        };
+    public List<TowerGaugeDraw.Row> visitMortarTower(Tower tower, MortarTower mortar) {
+        return row(queue(mortar.magazine().shells(), mortar.loadingCount()));
     }
 
     @Override
-    public TowerGaugeDraw.Gauge visitMortarTower(Tower tower, MortarTower mortar) {
-        return queue(mortar.magazine().shells(), mortar.loadingCount());
-    }
-
-    @Override
-    public TowerGaugeDraw.Gauge visitObeliskTower(Tower tower, ObeliskTower obelisk) {
+    public List<TowerGaugeDraw.Row> visitObeliskTower(Tower tower, ObeliskTower obelisk) {
         int days = obelisk.dayNotches();
-        return days > 0 ? new TowerGaugeDraw.Notches(days, obelisk.fullNotches(this.gameTime),
-                obelisk.shadowRunsBackward(this.gameTime, 0.0)) : null;
+        return days > 0 ? row(new TowerGaugeDraw.Notches(days, obelisk.fullNotches(this.gameTime),
+                obelisk.shadowRunsBackward(this.gameTime, 0.0))) : List.of();
     }
 
     @Override
-    public TowerGaugeDraw.Gauge visitBeaconTower(Tower tower, BeaconTower beacon) {
-        return null;
+    public List<TowerGaugeDraw.Row> visitBeaconTower(Tower tower, BeaconTower beacon) {
+        return List.of();
     }
 
     @Override
-    public TowerGaugeDraw.Gauge visitAerieTower(Tower tower, AerieTower aerie) {
-        return null;
+    public List<TowerGaugeDraw.Row> visitAerieTower(Tower tower, AerieTower aerie) {
+        return row(charges(tower.abilities(), aerie.seesAnEnemy()));
     }
 
+    /** Its tank and its spell beside it: both while either has something to tell. */
     @Override
-    public TowerGaugeDraw.Gauge visitScorcherTower(Tower tower, ScorcherTower scorcher) {
-        return fill(scorcher.tank(), scorcher.seesAnEnemy());
+    public List<TowerGaugeDraw.Row> visitScorcherTower(Tower tower, ScorcherTower scorcher) {
+        boolean tells = scorcher.seesAnEnemy() || !scorcher.tank().isFull() || !allReady(tower.abilities());
+        return row(fill(scorcher.tank(), tells), charges(tower.abilities(), tells));
+    }
+
+    private static boolean allReady(List<AbilityState> abilities) {
+        for (int i = 0; i < abilities.size(); i++) {
+            if (!abilities.get(i).bar().isReady()) {
+                return false;
+            }
+        }
+        return true;
     }
 }

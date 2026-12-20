@@ -26,6 +26,11 @@ public record Reach(Viewpoint view, TargetQuery query, float deadZone) implement
         return new Reach(view, InRangeTargetQuery.everyone(view.x(), view.y(), view.range()), 0f);
     }
 
+    /** Whether a visible one of {@code enemies} stands in range, the dead zone included. */
+    public boolean seesAnyOf(EnemyRegistry enemies) {
+        return InRangeTargetQuery.visible(this.view.x(), this.view.y(), this.view.range()).anyIn(enemies);
+    }
+
     public Reach withDeadZone(float deadZone) {
         return new Reach(this.view, this.query, deadZone);
     }

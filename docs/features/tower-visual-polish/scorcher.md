@@ -28,7 +28,7 @@ under "Decided".
 | IV | Possession | pick | Nothing: an enemy catches Soulfire with no cause seen | explains | **add** a flame that leaps from the dead to the next, C5 | shots |
 | IV | Scorched Earth | pick | Burning ground, the Mortar's (`ZoneFrameBuilder:155`) | explains | shipped | |
 | IV | Shatter | pick | Ten frost slivers (`ScorcherEffectFrameBuilder:231`), the Aerie's too | explains | redraw once for both | shots |
-| IV | Unchained | ability | Whether it is ready, nowhere; the captive appears over a crowd, the tower as before (`CaptiveArt`) | acts | **add** readiness on the creature, the empty stand and its way there and back, C4; its pip, A2; redraw the three | cues, abilities |
+| IV | Unchained | ability | Whether it is ready, nowhere; the captive appears over a crowd, the tower as before (`CaptiveArt`) | acts | **add** readiness on the creature, the empty stand and its way there and back, C4; its pip, A2: done; redraw the three | cues, abilities |
 
 ## Not a node
 

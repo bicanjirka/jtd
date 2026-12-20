@@ -3,13 +3,29 @@ package td.ui.render;
 import java.util.List;
 
 /**
- * A gauge at a tower's foot: a strip of symbols along the front edge of its footing, centred on {@code x} with its top
- * at {@code y}, giving exactly what the tower's art shows only as mood.
+ * The gauges at a tower's foot: rows of symbols along the front edge of its footing, one under another, centred on
+ * {@code x} with their top at {@code y}, giving exactly what the tower's art shows only as mood.
  */
-public record TowerGaugeDraw(float x, float y, Gauge gauge) implements TowerEffectDraw {
+public record TowerGaugeDraw(float x, float y, List<Row> rows) implements TowerEffectDraw {
 
     /** The front edge of the footing, where a gauge's top lies, as a share of a cell below the tower's centre. */
     public static final float TOP_CELLS = 0.43f;
+
+    public TowerGaugeDraw {
+        rows = List.copyOf(rows);
+    }
+
+    /** Gauges side by side, from the left. */
+    public record Row(List<Gauge> gauges) {
+
+        public Row {
+            gauges = List.copyOf(gauges);
+        }
+
+        public static Row of(Gauge... gauges) {
+            return new Row(List.of(gauges));
+        }
+    }
 
     /** What a gauge counts, and so the shape it is drawn in. */
     public sealed interface Gauge permits Tally, Charges, Queue, Fill, Notches {
@@ -29,16 +45,16 @@ public record TowerGaugeDraw(float x, float y, Gauge gauge) implements TowerEffe
         }
     }
 
-    /**
-     * A pip per ability in {@code tone}, each filled as far as its ability is toward a cast, 1 when ready.
-     *
-     * @param fills each 0 to 1, in the order the abilities were bought
-     */
-    public record Charges(EffectLook tone, List<Float> fills) implements Gauge {
+    /** A pip per spell, in the order they were bought. */
+    public record Charges(List<Pip> pips) implements Gauge {
 
         public Charges {
-            fills = List.copyOf(fills);
+            pips = List.copyOf(pips);
         }
+    }
+
+    /** A spell's pip, filled {@code share} of the way toward its cast: 1 when it is ready. */
+    public record Pip(SpellLook spell, float share) {
     }
 
     /**

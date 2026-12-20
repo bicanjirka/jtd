@@ -125,7 +125,8 @@ By the requester on 2026-12-20.
   Eagles and Ice Shockwave. Each in its spell's colour with a small mark of its own.
 - ✅ **A Beacon's light shows on a tower's footing** (A3), a warm edge in place of the gold ring over barrel, glass or rune;
   Sanctuary closes it all the way round.
-- ✅ **A2 and A3 are every tower's:** each is a commit of its own on main, made with the Sniper's cues.
+- ✅ **A2 and A3 are every tower's:** each is a commit of its own on main, made with the Sniper's cues. Done for A2:
+  `SpellLooks` holds each spell's colour and mark.
 - ✅ **Every proposal of the six inventories,** as each one's "Decided" has it, the changes to shipped looks (B2, B7, C7) and the
   lore lines included.
 - ✅ **The Scorcher's body is its fuel:** one gun on an oil drum, or on the captive that takes its place
@@ -133,6 +134,7 @@ By the requester on 2026-12-20.
 - ✅ **The order after the Sniper:** the Scorcher with the Beacon, then the Burst with the Obelisk, and the Aerie as soon as a place
   is free. The Burst and the Beacon share `TowerStrokePainter.paintBeam`, the Aerie and the Scorcher Shatter's slivers: neither
   pair runs together. Turned down: the Burst and the Obelisk first.
+- ✅ **A spell's pip fills as a rim round its mark,** the Burst's too. Turned down: a pie, which cuts through the mark.
 
 ## Open questions
 

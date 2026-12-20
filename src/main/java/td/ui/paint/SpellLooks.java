@@ -1,0 +1,85 @@
+package td.ui.paint;
+
+import td.ui.render.MarkerLook;
+import td.ui.render.SpellLook;
+
+import java.awt.Color;
+import java.awt.Shape;
+import java.awt.geom.AffineTransform;
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * The table of spell looks, checked complete when this class loads: the colour a spell is known by and its mark, one bold
+ * silhouette that is told at the size of a pip. A mark is drawn round the origin, a pip's radius being one.
+ */
+public final class SpellLooks {
+
+    private record Row(Color color, Shape mark) {
+    }
+
+    private static final Map<SpellLook, Row> ROWS = checkedComplete(rows());
+
+    private SpellLooks() {
+    }
+
+    public static Color color(SpellLook look) {
+        return ROWS.get(look).color();
+    }
+
+    public static Shape mark(SpellLook look) {
+        return ROWS.get(look).mark();
+    }
+
+    private static Map<SpellLook, Row> checkedComplete(Map<SpellLook, Row> rows) {
+        for (SpellLook look : SpellLook.values()) {
+            if (!rows.containsKey(look)) {
+                throw new IllegalStateException("No row for the spell look " + look);
+            }
+        }
+        return rows;
+    }
+
+    private static Map<SpellLook, Row> rows() {
+        Map<SpellLook, Row> rows = new EnumMap<>(SpellLook.class);
+        rows.put(SpellLook.UNMARKED, row(new Color(0xd8dce6), ""));
+        // A head of an arrow, quick; the four ticks of a sight.
+        rows.put(SpellLook.SNAP_SHOT, row(new Color(0x4fdcf5), "M6.5 5H11.5L18 12L11.5 19H6.5L13 12Z"));
+        rows.put(SpellLook.LONG_SHOT, row(new Color(0xb9c8ff),
+                "M10.4 3.5H13.6V9H10.4Z M10.4 15H13.6V20.5H10.4Z M3.5 10.4H9V13.6H3.5Z M15 10.4H20.5V13.6H15Z"));
+        // Lightning from one to the next; a ring going out; a bolt down; a cloud.
+        rows.put(SpellLook.ARC, row(new Color(0x9fd0ff),
+                "O6 15.5 3.1 O18 15.5 3.1 M4.6 13.5C5.5 2.5 18.5 2.5 19.4 13.5L16.2 13.5C15 7.2 9 7.2 7.8 13.5Z"));
+        rows.put(SpellLook.SHOCKWAVE, row(new Color(0x8496ff),
+                "M12 4A8 8 0 0 1 12 20A8 8 0 0 1 12 4Z M12 7.4A4.6 4.6 0 0 0 12 16.6A4.6 4.6 0 0 0 12 7.4Z"));
+        rows.put(SpellLook.THUNDERSTRIKE, row(new Color(0xf4ecb0), "M14.5 3L6.5 13.4H11L9 21L17.5 10.4H12.8Z"));
+        rows.put(SpellLook.STORM_CLOUD, row(new Color(0x8fa3c4),
+                "M7 18A4 4 0 0 1 6.6 10.2A5.4 5.4 0 0 1 16.6 8.8A4.7 4.7 0 0 1 17 18Z"));
+        rows.put(SpellLook.DOOM, row(MarkerLooks.color(MarkerLook.DOOM),
+                "M12 4C16.8 4 19.4 7 19.4 10.8C19.4 13.4 18 15 16 15.8V19.6H8V15.8C6 15 4.6 13.4 4.6 10.8C4.6 7 7.2 4 12 4Z "
+                        + "M9 9.4A2 2 0 0 0 9 13.4A2 2 0 0 0 9 9.4Z M15 9.4A2 2 0 0 0 15 13.4A2 2 0 0 0 15 9.4Z"));
+        rows.put(SpellLook.BLIGHT, row(MarkerLooks.color(MarkerLook.BLIGHT),
+                "M12 3.4C15.2 8 17.8 11 17.8 14.4A5.8 5.8 0 0 1 6.2 14.4C6.2 11 8.8 8 12 3.4Z"));
+        rows.put(SpellLook.BACKLASH, row(MarkerLooks.color(MarkerLook.BACKLASH),
+                "M10.6 19L4.8 12.8C1.6 8.4 7 3.6 10.8 7L9 11L12 13Z M13.4 19L14.2 12.4L11.4 10.4L13.2 7C17 3.6 22.4 8.4 19.2 12.8Z"));
+        rows.put(SpellLook.EFFIGY, row(MarkerLooks.color(MarkerLook.EFFIGY),
+                "O12 6.6 3.4 M4.4 10.6H19.6V14H15V20.4H12.8V16.6H11.2V20.4H9V14H4.4Z"));
+        // Three claws; wings spread; a crystal of ice.
+        rows.put(SpellLook.UNCHAINED, row(new Color(0xffb45c),
+                "M8.4 4.5C9.6 10 8.4 15 4.4 19C5.2 14 5.4 9.4 8.4 4.5Z M14 3.5C15.4 10 14 16 9.4 20.5C10.6 15 10.8 9 14 3.5Z "
+                        + "M19.4 4.5C20.6 10 19.4 15 15.4 19C16.2 14 16.4 9.4 19.4 4.5Z"));
+        rows.put(SpellLook.EAGLES, row(new Color(0xf6f0e2),
+                "M2.8 9.4C6.6 6.4 9.8 7.6 12 11.2C14.2 7.6 17.4 6.4 21.2 9.4C17.6 10 15.4 12.4 14 17H10C8.6 12.4 6.4 10 2.8 9.4Z"));
+        rows.put(SpellLook.ICE_SHOCKWAVE, row(new Color(0x96dcff),
+                "M10.6 3.5H13.4V9.6L18.7 6.5L20.1 8.9L14.8 12L20.1 15.1L18.7 17.5L13.4 14.4V20.5H10.6V14.4L5.3 17.5L3.9 15.1L9.2 12"
+                        + "L3.9 8.9L5.3 6.5L10.6 9.6Z"));
+        return rows;
+    }
+
+    /** A row whose mark is {@code path}, written on a pictogram's grid. */
+    private static Row row(Color color, String path) {
+        double half = Pictogram.UNIT / 2;
+        return new Row(color, new AffineTransform(1 / half, 0, 0, 1 / half, -1, -1)
+                .createTransformedShape(PictogramPath.parse(path)));
+    }
+}

@@ -230,6 +230,11 @@ public final class AerieTower implements TowerKind {
                 target, kind.flight(shot.stats(), this.site), new Guide(shot, target)));
     }
 
+    /** Whether an enemy it may aim at stands in its range. Game loop only. */
+    public boolean seesAnEnemy() {
+        return this.spec().reach().seesAnyOf(this.enemies);
+    }
+
     /** The missiles it holds ready, the next to leave first, each of its kind. */
     public List<MissileKind> nestMissiles() {
         return this.brood.missiles();

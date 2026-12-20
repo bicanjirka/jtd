@@ -140,8 +140,6 @@ public enum EffectLook implements ColorRole {
     /** An execution's blade: its glow and its edge. */
     EXECUTION_GLOW,
     EXECUTION_EDGE,
-    /** The curses a tower holds ready, on its gauge. */
-    CURSE_DOOM,
     /** The small storm a Thunderstrike falls from. */
     STORM_CLOUD,
     /** What marks a zone: fallout's hazard tape, healing ground's threads of light, haste ground's wind... */

@@ -47,7 +47,7 @@ under "Decided".
 | The arm's creak, the lone arc every 1.3 s, motes circling the glass, the glass and the prongs turning | Idle, awake (`BurstPoses:82`, `StormcallerDesign:221`, `HexerDesign:193`) | none | keep the creak between waves; **remove** the rest, A1; a movement for each fork is proposed with the cues | cues |
 | Collars lit from the foot with the Sparks, a mote a Soul | A second count beside the pips (`StormcallerDesign:138`, `HexerDesign:194`) | none | **remove**, B3 | cues |
 | A spell ready | Ball or glass swells white and washes out which hex it holds (`StormcallerDesign:206`, `HexerDesign:189`) | acts | redraw in its own hue; not for the Arc, which is nearly always ready, B3 | cues |
-| Pips | One a spell, all of one colour: a Hexer's all Doom's (`TowerGaugeFrameBuilder:85`) | acts | redraw: each in its spell's colour, with a mark, A2 | cues |
+| Pips | One a spell, all of one colour: a Hexer's all Doom's (`TowerGaugeFrameBuilder:85`) | acts | redraw: each in its spell's colour, with a mark, A2: done | |
 | Stone in flight | The older, shaded set | | redraw | shots |
 | Orbs, their tails and hits, curses in flight | Flat | | shipped; the Hexer's orb, B7 | shots |
 | Spark or Soul flying home | A thin line and a dot | explains | redraw | shots |

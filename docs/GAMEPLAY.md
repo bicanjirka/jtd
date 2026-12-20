@@ -71,8 +71,9 @@ shows as mood, and only while it has something to tell:
 - **Tally**, the Sniper's Steady Aim stacks: strokes in gates of five, the stack that fades next dimming as its wait
   runs out. At low zoom, and wherever the strokes would be wider than a gauge may be, a pip per full five and a stroke
   per stack past it; never digits.
-- **Charge**, a Burst fork's abilities: a pip each, filling as a pie as its Sparks or Souls come in, lit and steady once
-  ready, empty again as it casts. Hidden while every ability is ready and no enemy is in range.
+- **Charge**, the spells of a Sniper, a Burst fork, an Aerie and a Scorcher: a pip each, in its spell's colour with its
+  mark, its rim filling as the spell charges; once ready it is all alight and edged white, until it casts. Hidden while
+  every spell is ready and no enemy is in range.
 - **Queue**, the Mortar's whole magazine in firing order, the shells the next firing loads first and larger, each in
   its kind's colour; shown while it holds any shell but a Normal. At low zoom the queued shells are dots.
 - **Fill**, the Scorcher's tank: a bar as full as its tank. Hidden while the tank is full and no enemy is in range. The
@@ -81,7 +82,7 @@ shows as mood, and only while it has something to tell:
 - **Notches**, an Obelisk's days toward Yesterday: a notch a day, the full ones lit, every one lit while its sun runs
   backward.
 
-The Aerie (its nest shows its missiles), the Beacon and an Obelisk without Yesterday wear none.
+An Aerie without a spell (its nest shows its missiles), the Beacon and an Obelisk without Yesterday wear none.
 
 In a selected tower's Info pane, what it holds is one line each, its face and name on the left and its gauge from the
 middle of the pane, where the right column of stats starts: Steady Aim's stacks and the Aerie's Nest as a cell per
