@@ -37,15 +37,14 @@ final class MortarEffectFrameBuilder {
     /**
      * How long each blast is drawn, in ticks: a Normal's burst or a flare's flash, quickly gone; a Heavy's fireball; a
      * concussion's one hard wave; a payload's burst, settling into the ground it leaves; a nuke's mushroom cloud for as long
-     * as its mark stays.
+     * as its mark stays; an aftershock's fire, up out of the ground and down again.
      */
     private static final int NORMAL_BLAST_TICKS = MomentLength.SHORT.ticks();
     private static final int HEAVY_BLAST_TICKS = MomentLength.LONG.ticks();
     private static final int CONCUSSION_BLAST_TICKS = MomentLength.BEAT.ticks();
     private static final int PAYLOAD_BLAST_TICKS = MomentLength.SLOW.ticks();
     private static final int NUKE_BLAST_TICKS = MomentLength.LINGER.ticks();
-    /** An aftershock is drawn smaller than the shell's blast it follows, so the two read as one shell and its echo. */
-    private static final float AFTERSHOCK_DRAWN_SHARE = 0.5f;
+    private static final int AFTERSHOCK_TICKS = MomentLength.BEAT.ticks();
     /** The dust at a Strider's feet from the slam, and a puff of steam off its pump, in ticks. */
     private static final int FOOT_DUST_TICKS = MomentLength.BLINK.ticks();
     private static final int PUMP_STEAM_TICKS = MomentLength.BLINK.ticks();
@@ -82,23 +81,35 @@ final class MortarEffectFrameBuilder {
     /** Each blast that just went off, and each Nuke still showing; the shell is a projectile. */
     void add(Tower tower, MortarTower mortar) {
         for (BlastMark mark : mortar.getBlastMarks()) {
-            float ticks = this.gameTime - mark.startedAtTick() + (float) this.interpolationAlpha;
+            if (mark.tremor().isPresent() && !mark.isAftershock()) {
+                this.show(mark, BlastLook.TREMOR, tremorTicks(mark.tremor().get()));
+            }
             BlastLook look = blastLookOf(mark);
-            float progress = ticks / blastTicks(look);
-            if (progress < 0f || progress >= 1f) {
-                continue;
-            }
-            this.detonation(mark, look, progress);
-            if (look == BlastLook.NAPALM) {
-                catchFire(mark, progress, this.world.enemies().getEnemies(), this.heat);
-            }
-            if (look == BlastLook.NUKE) {
-                this.whiteOut(mark);
-            }
+            this.show(mark, look, blastTicks(look));
         }
         this.muzzle(tower, mortar);
         this.shellCarry(tower, mortar);
         this.stride(tower, mortar);
+    }
+
+    /** {@code mark} as {@code look}, while the {@code lasts} ticks it is drawn for run. */
+    private void show(BlastMark mark, BlastLook look, float lasts) {
+        float progress = (this.gameTime - mark.startedAtTick() + (float) this.interpolationAlpha) / lasts;
+        if (progress < 0f || progress >= 1f) {
+            return;
+        }
+        this.detonation(mark, look, progress);
+        if (look == BlastLook.NAPALM) {
+            catchFire(mark, progress, this.world.enemies().getEnemies(), this.heat);
+        }
+        if (look == BlastLook.NUKE) {
+            this.whiteOut(mark);
+        }
+    }
+
+    /** How long a tremor is drawn: to the burst, and a little on under it. */
+    private static float tremorTicks(BlastMark.Tremor tremor) {
+        return (float) ((tremor.burstsAtTick() - tremor.landedAtTick()) / BlastLook.TREMOR_BURSTS);
     }
 
     /**
@@ -176,6 +187,9 @@ final class MortarEffectFrameBuilder {
 
     /** The detonation a blast goes off in, a Heavy's as its pick marks it; a flare goes off as a Normal shell. */
     private static BlastLook blastLookOf(BlastMark mark) {
+        if (mark.isAftershock()) {
+            return BlastLook.AFTERSHOCK;
+        }
         return switch (mark.look()) {
             case NORMAL, FLARE -> BlastLook.NORMAL;
             case HEAVY -> switch (mark.rider()) {
@@ -190,6 +204,7 @@ final class MortarEffectFrameBuilder {
         };
     }
 
+    /** How long {@code look} is drawn; a tremor has no length of its own ({@link #tremorTicks}). */
     private static int blastTicks(BlastLook look) {
         return switch (look) {
             case NORMAL -> NORMAL_BLAST_TICKS;
@@ -197,17 +212,23 @@ final class MortarEffectFrameBuilder {
             case CONCUSSION -> CONCUSSION_BLAST_TICKS;
             case NAPALM, TAR, CRYO -> PAYLOAD_BLAST_TICKS;
             case NUKE -> NUKE_BLAST_TICKS;
+            case TREMOR, AFTERSHOCK -> AFTERSHOCK_TICKS;
         };
     }
 
-    /** A shell's own detonation, or its aftershock's, smaller: what it lays on the ground and what it throws up. */
+    /**
+     * What a detonation lays on the ground and what it throws up; a tremor only lies. An aftershock takes the seed of the shell
+     * before it, so the ground bursts where it cracked.
+     */
     private void detonation(BlastMark mark, BlastLook look, float progress) {
-        int seed = mark.startedAtTick() * 31 + (int) mark.at().x() * 7 + (int) mark.at().y() * 13;
-        float drawn = mark.aftershock() ? AFTERSHOCK_DRAWN_SHARE : 1f;
-        BlastDraw blast = new BlastDraw(look, (float) mark.at().x(), (float) mark.at().y(), mark.core() * drawn,
-                mark.edge() * drawn, progress, this.scale, seed);
+        int landed = mark.tremor().isPresent() ? mark.tremor().get().landedAtTick() : mark.startedAtTick();
+        int seed = landed * 31 + (int) mark.at().x() * 7 + (int) mark.at().y() * 13;
+        BlastDraw blast = new BlastDraw(look, (float) mark.at().x(), (float) mark.at().y(), mark.core(),
+                mark.edge(), progress, this.scale, seed);
         this.frame.addAt(new BlastGroundDraw(blast), blast.y());
-        this.frame.addAt(blast, blast.y());
+        if (look != BlastLook.TREMOR) {
+            this.frame.addAt(blast, blast.y());
+        }
     }
 
     /**

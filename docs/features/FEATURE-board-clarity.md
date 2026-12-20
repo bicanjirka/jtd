@@ -18,6 +18,7 @@ skill. Each family's row moves up as it ships.
 |---|---|
 | The Nuke, the Mortar's seven blasts, the burning, tar and frost ground | Shipped 2026-12-17 |
 | The Mortar's shells and the Aerie's missiles in flight, with their trails | Shipped 2026-12-17 |
+| The Mortar's aftershock: the rift that glows where a shell landed, and its burst | Shipped 2026-12-20 |
 | The weak spots below | Not started; which, and in what order, is the owner's call |
 
 **Shells in flight, the requester's main objection (2026-12-17):** the puffs after a Mortar fires look so like the shell

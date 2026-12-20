@@ -84,14 +84,16 @@ final class MortarImpact {
         if (kind.irradiatesTheBoard()) {
             this.irradiateTheBoard();
         }
-        this.blastMarks.add(BlastMark.of(at, blast.core(), blast.edge(), gameTime, shell.blastLook())
-                .withRider(kind == ShellKind.HEAVY ? spec.heavy() : HeavyRider.NONE));
+        BlastMark mark = BlastMark.of(at, blast.core(), blast.edge(), gameTime, shell.blastLook())
+                .withRider(kind == ShellKind.HEAVY ? spec.heavy() : HeavyRider.NONE);
         this.leaveGround(x, y, shell, blast, spec);
         LandingSpec landing = spec.landing();
         if (kind.shakesTheGround() && landing.shakesAfter()) {
-            this.aftershocks.add(new Aftershock(at, shell, landing.aftershockShare(),
-                    gameTime + landing.aftershockTicks()));
+            BlastMark.Tremor tremor = new BlastMark.Tremor(gameTime, gameTime + landing.aftershockTicks());
+            this.aftershocks.add(new Aftershock(at, shell, landing.aftershockShare(), tremor));
+            mark = mark.inTremor(tremor);
         }
+        this.blastMarks.add(mark);
         if (shell.calls() && kind.callsFire() && landing.calledShells() > 0) {
             this.calls.add(at);
         }
@@ -131,7 +133,7 @@ final class MortarImpact {
         this.burst(shock.at(), shock.shell(), blast, shock.share(), (_, _, _) -> {
         });
         this.blastMarks.add(BlastMark.of(shock.at(), blast.core(), blast.edge(), gameTime, shock.shell().kind().look())
-                .asAftershock());
+                .inTremor(shock.tremor()));
     }
 
     /** The points where Flares landed and called shells since it last took them, oldest first. */
@@ -226,7 +228,11 @@ final class MortarImpact {
         void follow(EnemyMob enemy, boolean inCore, HitResult hit);
     }
 
-    /** The ground bursting again {@code share} of {@code shell}'s hit at {@code at}, at {@code landsAt}. */
-    private record Aftershock(Vec2 at, FiredShell shell, float share, int landsAt) {
+    /** The ground bursting again {@code share} of {@code shell}'s hit at {@code at}, as {@code tremor} says when. */
+    private record Aftershock(Vec2 at, FiredShell shell, float share, BlastMark.Tremor tremor) {
+
+        int landsAt() {
+            return this.tremor.burstsAtTick();
+        }
     }
 }

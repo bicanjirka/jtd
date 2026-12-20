@@ -29,6 +29,9 @@ public final class BlastArt {
             case TAR -> BlastPen.inCells(g2, b, TarBlastArt::standing);
             case CRYO -> BlastPen.inCells(g2, b, CryoBlastArt::standing);
             case NUKE -> NukeBlastArt.paint(g2, b);
+            case TREMOR -> {
+            }
+            case AFTERSHOCK -> BlastPen.inCells(g2, b, AftershockArt::standing);
         }
     }
 
@@ -43,6 +46,8 @@ public final class BlastArt {
             case TAR -> BlastPen.inCells(g2, b, TarBlastArt::ground);
             case CRYO -> BlastPen.inCells(g2, b, CryoBlastArt::ground);
             case NUKE -> NukeBlastArt.ground(g2, b);
+            case TREMOR -> BlastPen.inCells(g2, b, AftershockArt::tremor);
+            case AFTERSHOCK -> BlastPen.inCells(g2, b, AftershockArt::ground);
         }
     }
 }
