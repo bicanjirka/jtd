@@ -87,8 +87,8 @@ public record CaptiveFollowUp(float hotPoolPoints, float meltPer, float meltMost
         }
         if (this.snap.freezes()) {
             text = text.plus("every " + TermNumbers.ordinal(this.snap.pulses())
-                    + " pulse of frost an enemy takes, the stream's cold pulses and any other source's alike, while it"
-                    + " has no ").plus(EffectKind.FREEZE)
+                    + " pulse of frost an enemy takes, the stream's cold pulses and any other source's alike but a Whiteout's,"
+                    + " while it has no ").plus(EffectKind.FREEZE)
                     .plus(" gives it ").plus(EffectKind.FREEZE)
                     .plus(" for " + TermNumbers.seconds(this.snap.ticks() / TickRate.TICKS_PER_SECOND));
         }

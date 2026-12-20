@@ -245,7 +245,7 @@ public final class ScorcherTower implements TowerKind {
             this.fight.tank.refill(this.refillPerSecond(stats) / TickRate.TICKS_PER_SECOND, capacity);
         }
         if (this.unchained) {
-            this.lingering.castReady(this.mechanics.all(), spec, stats, gameTime);
+            this.lingering.castReady(this.mechanics.all(), spec, stats);
         }
     }
 
@@ -414,6 +414,11 @@ public final class ScorcherTower implements TowerKind {
     /** Every captive it has broken loose that is loose now. */
     public List<LooseMark> looseCaptives() {
         return this.lingering.looseCaptives();
+    }
+
+    /** Every captive whose time loose was over lately, for the moment the board ends it with. */
+    public List<SpentCaptive> spentCaptives() {
+        return this.lingering.spentCaptives();
     }
 
     /** What its stream looks like now, as its nodes shape it. */

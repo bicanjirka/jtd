@@ -100,12 +100,19 @@ final class FlameTouch {
         this.watch(enemy, iceBefore, spec, stats);
     }
 
-    /** Stops {@code enemy} for {@code ticks}: a Freeze of the tower's frost when {@code freezes}, else a Daze. */
-    void stop(EnemyMob enemy, boolean freezes, int ticks, ScorcherSpec spec, TowerStats stats) {
-        if (!freezes) {
-            this.hits.apply(enemy, sink -> Effect.dazed(ticks, sink));
-            return;
-        }
+    /** A gust of a storm on {@code enemy}: a cold pulse of {@code fuel} damage units that counts toward no Freeze. */
+    void gust(EnemyMob enemy, float fuel) {
+        ZonePulse pulse = ZonePulse.of(Math.round(fuel)).withSlow(COLD_CHILL);
+        ZoneEffects.touch(ZoneKind.FROST_GROUND, pulse, this.hits.zoneOwner(), enemy);
+    }
+
+    /** Dazes {@code enemy} for {@code ticks}. */
+    void daze(EnemyMob enemy, int ticks) {
+        this.hits.apply(enemy, sink -> Effect.dazed(ticks, sink));
+    }
+
+    /** Freezes {@code enemy} in the tower's frost for {@code ticks}. */
+    void freeze(EnemyMob enemy, int ticks, ScorcherSpec spec, TowerStats stats) {
         Optional<IceKind> iceBefore = this.iceBefore(enemy, spec);
         this.hits.apply(enemy, sink -> Effect.freeze(ticks, sink));
         this.watch(enemy, iceBefore, spec, stats);

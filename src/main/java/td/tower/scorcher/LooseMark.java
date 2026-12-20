@@ -2,21 +2,48 @@ package td.tower.scorcher;
 
 import td.path.Vec2;
 
-/**
- * A captive Unchained broke loose, as the board draws it: where it was a tick ago and is now, which way it flies, how
- * far round it it reaches, in pixels, and the tick it broke loose on and for how many ticks it stays; a flight stays
- * until it leaves the board, so its {@code staysTicks} is 0.
- */
-public record LooseMark(Breakout breakout, Vec2 from, Vec2 at, double heading, float reach, int startedAtTick,
-                        int staysTicks) {
+/** A captive Unchained broke loose, as the board draws it: distances are in pixels, its ticks as of the last one. */
+public sealed interface LooseMark {
 
-    /** A captive hovering at {@code at} since {@code startedAtTick}, for {@code staysTicks}. */
-    public static LooseMark hovering(Breakout breakout, Vec2 at, float reach, int startedAtTick, int staysTicks) {
-        return new LooseMark(breakout, at, at, 0d, reach, startedAtTick, staysTicks);
+    /** Where it is now. */
+    Vec2 at();
+
+    /**
+     * The Daemon's head on its prey.
+     *
+     * @param from    where its prey was a tick ago
+     * @param landing how it came onto this prey
+     * @param souls   how many souls it has eaten that make it burn hotter
+     */
+    record Hunt(Vec2 from, Vec2 at, Landing landing, int souls) implements LooseMark {
     }
 
-    /** A captive flying along {@code heading}, from {@code from} a tick ago to {@code at} now, until it leaves the board. */
-    public static LooseMark flying(Breakout breakout, Vec2 from, Vec2 at, double heading, float reach) {
-        return new LooseMark(breakout, from, at, heading, reach, 0, 0);
+    /**
+     * The head's landing on a prey.
+     *
+     * @param leaptFrom   where it leapt from; where it landed for its first prey
+     * @param ticks       how many ticks it has been on the prey since
+     * @param terrorReach how far round it it Dazed
+     */
+    record Landing(Vec2 leaptFrom, int ticks, float terrorReach) {
+    }
+
+    /**
+     * The Yeti in its storm.
+     *
+     * @param reachBefore how far the storm reached a tick ago
+     * @param reach       how far it reaches now
+     * @param ticks       how many ticks it has blown
+     */
+    record Storm(Vec2 at, float reachBefore, float reach, int ticks) implements LooseMark {
+    }
+
+    /**
+     * The Dragon flying its line.
+     *
+     * @param from  where it was a tick ago
+     * @param reach how near its line it burns
+     */
+    record Flight(Vec2 from, Vec2 at, double heading, float reach) implements LooseMark {
     }
 }

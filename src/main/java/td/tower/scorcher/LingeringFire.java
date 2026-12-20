@@ -52,7 +52,7 @@ public final class LingeringFire {
      * back to its chains, and the ice it made that ended bursts while {@code spec} shatters.
      */
     void settle(ScorcherSpec spec, int gameTime) {
-        this.loose.settle(spec.fuel());
+        this.loose.settle(spec.fuel(), gameTime);
         this.ice.settle(spec.aftermath(), gameTime);
     }
 
@@ -60,11 +60,11 @@ public final class LingeringFire {
      * Breaks its captive loose, with {@code spec} and {@code stats}, once Unchained's cost is in and a crowd is on the
      * board; the bar waits, full, for one.
      */
-    void castReady(List<ScorcherMechanic> owned, ScorcherSpec spec, TowerStats stats, int gameTime) {
+    void castReady(List<ScorcherMechanic> owned, ScorcherSpec spec, TowerStats stats) {
         for (ScorcherMechanic mechanic : owned) {
             if (mechanic.ability().filter(AbilityCharge::isReady).isPresent()) {
                 this.abilityBars.castReady(owned, ready -> ready.breaksLoose()
-                        && this.loose.breakLoose(spec, stats, gameTime));
+                        && this.loose.breakLoose(spec, stats));
                 return;
             }
         }
@@ -84,6 +84,10 @@ public final class LingeringFire {
 
     List<LooseMark> looseCaptives() {
         return this.loose.marks();
+    }
+
+    List<SpentCaptive> spentCaptives() {
+        return this.loose.spent();
     }
 
     /** A wave's end: no ground of its own is remembered, no ice watched, and every captive is back in its chains. */

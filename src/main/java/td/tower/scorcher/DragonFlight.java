@@ -1,0 +1,120 @@
+package td.tower.scorcher;
+
+import td.board.BoardGeometry;
+import td.enemy.EnemyMob;
+import td.enemy.EnemyRegistry;
+import td.path.Bearing;
+import td.path.Vec2;
+import td.tower.TowerSite;
+import td.tower.TowerStats;
+import td.tower.targeting.InRangeTargetQuery;
+import td.util.ThreadConfined;
+import td.util.TickRate;
+
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Set;
+
+/**
+ * The Dragon's flight: from the board's edge behind the tower, through the tower and the crowd, to the far edge. Each
+ * enemy near its line takes its pour at once and is Dazed, the first time only; with a burning line, the tower's ground
+ * is laid along its way.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
+final class DragonFlight implements LooseCaptive {
+
+    static final float CELLS_PER_SECOND = 6f;
+    /** How near its line it burns an enemy. */
+    static final float WIDTH_CELLS = 1.25f;
+    /** It pours this many seconds of the tower's Flame into each enemy it passes, at once. */
+    static final float POUR_SECONDS = 5f;
+    static final float DAZE_SECONDS = 2f;
+
+    private static final int DAZE_TICKS = Math.round(DAZE_SECONDS * TickRate.TICKS_PER_SECOND);
+
+    private final TowerSite site;
+    private final FlameTouch touch;
+    private final EnemyRegistry enemies;
+    private final LaidGround ground;
+    private final BoardGeometry board;
+    private final ScorcherSpec spec;
+    private final TowerStats stats;
+    private final double heading;
+    /** Whom it has burned: each enemy once. Membership only. */
+    private final Set<EnemyMob> burned = Collections.newSetFromMap(new IdentityHashMap<>());
+    private Vec2 from;
+    private Vec2 at;
+    private int ticks;
+    /** How far it has come since it last laid a patch, in pixels. */
+    private float sincePatch;
+    /** Whether it has come onto the board. */
+    private boolean entered;
+
+    /** A flight across {@code board} through the tower at {@code site} and {@code over}. */
+    DragonFlight(TowerSite site, FlameTouch touch, EnemyRegistry enemies, LaidGround ground, BoardGeometry board,
+                 ScorcherSpec spec, TowerStats stats, Vec2 over) {
+        this.site = site;
+        this.touch = touch;
+        this.enemies = enemies;
+        this.ground = ground;
+        this.board = board;
+        this.spec = spec;
+        this.stats = stats;
+        double x = site.centerX();
+        double y = site.centerY();
+        this.heading = Bearing.between(x, y, over.x(), over.y());
+        double cos = Math.cos(this.heading);
+        double sin = Math.sin(this.heading);
+        double back = Math.min(backTo(x, cos, board.maxX()), backTo(y, sin, board.maxY()));
+        this.at = new Vec2(x - cos * back, y - sin * back);
+        this.from = this.at;
+    }
+
+    /** How far back along a heading whose part on this axis is {@code part} the edge lies from {@code at}. */
+    private static double backTo(double at, double part, double most) {
+        if (part > 0d) {
+            return at / part;
+        }
+        return part < 0d ? (most - at) / -part : Double.MAX_VALUE;
+    }
+
+    @Override
+    public boolean act() {
+        float step = this.site.pixelsPerTick(CELLS_PER_SECOND);
+        this.ticks++;
+        this.from = this.at;
+        this.at = new Vec2(this.at.x() + Math.cos(this.heading) * step, this.at.y() + Math.sin(this.heading) * step);
+        boolean inside = this.board.containsPoint(this.at.x(), this.at.y());
+        this.entered |= inside;
+        this.layGround(step, inside);
+        float fuel = POUR_SECONDS * this.stats.damage();
+        for (EnemyMob enemy : InRangeTargetQuery.everyone(this.at, this.width()).matching(this.enemies)) {
+            if (this.burned.add(enemy)) {
+                this.touch.on(enemy, fuel, this.spec, true);
+                this.touch.daze(enemy, DAZE_TICKS);
+            }
+        }
+        // A flight crosses the board once; the bound keeps one that never finds the board from flying for good.
+        return this.entered && !inside
+                || this.ticks * step > this.board.pixelWidth() + this.board.pixelHeight();
+    }
+
+    /** {@code step} pixels on: the tower's burning line, if it has one, a patch a step while over the board. */
+    private void layGround(float step, boolean inside) {
+        BurningLine line = this.spec.aftermath().line();
+        this.sincePatch += step;
+        if (line.burns() && inside && this.sincePatch >= line.stepCells() * this.site.cellPixels()) {
+            this.sincePatch = 0f;
+            this.ground.lay(this.at.x(), this.at.y(), line);
+        }
+    }
+
+    private float width() {
+        return WIDTH_CELLS * this.site.cellPixels();
+    }
+
+    @Override
+    public LooseMark mark() {
+        return new LooseMark.Flight(this.from, this.at, this.heading, this.width());
+    }
+}

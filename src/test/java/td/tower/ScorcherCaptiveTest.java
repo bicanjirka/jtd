@@ -42,6 +42,7 @@ import td.zone.Zone;
 import td.zone.ZoneKind;
 import td.zone.ZonePulse;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
@@ -313,7 +314,7 @@ class ScorcherCaptiveTest {
     }
 
     @Test
-    void aLooseCaptiveHoversOverTheCrowdItsTowerMayAimAtAndNeverOverAHiddenOne() {
+    void aLooseCaptiveGoesToTheCrowdItsTowerMayAimAtAndNeverToAHiddenOne() {
         ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
         EnemyFixtures.spawn(this.board, FakeEnemyMob.at(400, 112), FakeEnemyMob.at(410, 112),
                 FakeEnemyMob.at(400, 400), FakeEnemyMob.ghostAt(405, 400), FakeEnemyMob.ghostAt(395, 400),
@@ -422,7 +423,7 @@ class ScorcherCaptiveTest {
     }
 
     @Test
-    void aHoveringCaptivePoursItsTowersFlameWithNoneOfItsStreamsBands() {
+    void aHuntingCaptivePoursItsTowersFlameWithNoneOfItsStreamsBands() {
         float plain = fuelApplied(pouredByItsCaptive(this.board, this.tower(DAEMON, LOOSE)), EffectKind.SOULFIRE);
         GameWorld other = WorldFixtures.newWorldOnBoard(() -> 0.5, BoardFixtures.SCALE, 20, 20);
         ComposedTower<ScorcherTower> hotterAndBanded = TowerFixtures.buffed(tower(other, 3, 3, DAEMON, LOOSE, BAND),
@@ -457,6 +458,149 @@ class ScorcherCaptiveTest {
 
         assertThat(this.burningGround()).isNotEmpty().allSatisfy(zone -> assertThat(zone.y()).isEqualTo(112d));
         assertThat(this.burningGround()).anySatisfy(zone -> assertThat(zone.x()).isGreaterThan(112 + 2 * reach));
+    }
+
+    /** Breaks the captive of {@code tower} loose on tick 2, its turn its last; its first turn loose is tick 3. */
+    private static void breakLoose(ComposedTower<ScorcherTower> tower) {
+        tickThrough(tower, 1, 1);
+        tower.fillAbilityBars();
+        tickThrough(tower, 2, 2);
+        assertThat(tower.kind().looseCaptives()).hasSize(1);
+    }
+
+    /** A row of enemies out of every tower's reach, each a leap from the next but not two, the first the weakest. */
+    private FakeEnemyMob[] row(int size) {
+        FakeEnemyMob[] row = new FakeEnemyMob[size];
+        for (int i = 0; i < size; i++) {
+            row[i] = FakeEnemyMob.at(300 + i * 1.9 * BoardFixtures.SCALE, 112).withHealth(100 + i);
+        }
+        EnemyFixtures.spawn(this.board, row);
+        return row;
+    }
+
+    private static List<Effect> stops(List<Effect> applied, EffectKind kind) {
+        return applied.stream().filter(effect -> effect.kind() == kind).toList();
+    }
+
+    @Test
+    void aHuntFeedsTheWeakestOfTheCrowdAlone() {
+        FakeEnemyMob strong = FakeEnemyMob.at(400, 112).withHealth(500);
+        FakeEnemyMob weak = FakeEnemyMob.at(410, 112).withHealth(50);
+        EnemyFixtures.spawn(this.board, strong, weak);
+        ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
+
+        breakLoose(tower);
+        tickThrough(tower, 3, 3 + SECOND);
+
+        assertThat(held(weak, EffectKind.SOULFIRE)).isPositive();
+        assertThat(held(strong, EffectKind.SOULFIRE)).isZero();
+    }
+
+    @Test
+    void aHuntLeapsOnlyWhenItsPreyIsKilledAndPoursMoreForEachSoulUpToItsMost() {
+        FakeEnemyMob[] row = this.row(7);
+        ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
+        breakLoose(tower);
+        List<Float> pours = new ArrayList<>();
+
+        for (int i = 0; i < row.length; i++) {
+            tickThrough(tower, 3 + i, 3 + i);
+            pours.add(fuelApplied(row[i].appliedEffects(), EffectKind.SOULFIRE));
+            row[i].invalidate();
+        }
+
+        float first = pours.getFirst();
+        assertThat(first).isPositive();
+        assertThat(pours.stream().map(pour -> pour / first).toList()).usingElementComparator(
+                (a, b) -> Math.abs(a - b) < 0.02f ? 0 : Float.compare(a, b))
+                .containsExactly(1f, 1.25f, 1.5f, 1.75f, 2f, 2f, 2f);
+    }
+
+    @Test
+    void aHuntIsOverOnceItsPreyOutlivesItsStay() {
+        this.row(2);
+        ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
+        breakLoose(tower);
+
+        int next = tickUntil(tower, 3, () -> tower.kind().looseCaptives().isEmpty());
+
+        assertThat(next - 3).isEqualTo(4 * SECOND);
+    }
+
+    @Test
+    void aHuntIsOverWhenNobodyIsNearEnoughToLeapTo() {
+        FakeEnemyMob prey = FakeEnemyMob.at(300, 112).withHealth(1);
+        EnemyFixtures.spawn(this.board, prey, FakeEnemyMob.at(300 + 3.1 * BoardFixtures.SCALE, 112));
+        ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
+        breakLoose(tower);
+        prey.invalidate();
+
+        tickThrough(tower, 3, 3);
+
+        assertThat(tower.kind().looseCaptives()).isEmpty();
+    }
+
+    @Test
+    void aHuntThatKeepsKillingIsOverAtItsLongest() {
+        FakeEnemyMob[] row = this.row(7);
+        ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
+        breakLoose(tower);
+
+        int t = 3;
+        while (!tower.kind().looseCaptives().isEmpty()) {
+            tickThrough(tower, t, t);
+            if ((t - 2) % (2 * SECOND) == 0) {
+                row[(t - 2) / (2 * SECOND) - 1].invalidate();
+            }
+            t++;
+        }
+
+        assertThat(t - 3).isEqualTo(10 * SECOND);
+    }
+
+    @Test
+    void aHuntDazesEachEnemyRoundItsLandingsOnlyOnce() {
+        FakeEnemyMob first = FakeEnemyMob.at(400, 112).withHealth(1);
+        FakeEnemyMob second = FakeEnemyMob.at(410, 112).withHealth(2);
+        FakeEnemyMob bystander = FakeEnemyMob.at(420, 112).withHealth(3);
+        EnemyFixtures.spawn(this.board, first, second, bystander);
+        ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
+        breakLoose(tower);
+        first.invalidate();
+
+        tickThrough(tower, 3, 10);
+
+        assertThat(held(second, EffectKind.SOULFIRE)).isPositive();
+        assertThat(stops(second.appliedEffects(), EffectKind.DAZED)).hasSize(1);
+        assertThat(stops(bystander.appliedEffects(), EffectKind.DAZED)).hasSize(1);
+    }
+
+    /** The Freezes a storm of {@code tower} gives an enemy at its middle and one its edge reaches halfway through. */
+    private static List<List<Effect>> freezesOfAStorm(GameWorld world, ComposedTower<ScorcherTower> tower) {
+        FakeEnemyMob middle = FakeEnemyMob.at(400, 112);
+        FakeEnemyMob late = FakeEnemyMob.at(400 + 1.6 * BoardFixtures.SCALE, 112);
+        EnemyFixtures.spawn(world, middle, late);
+        breakLoose(tower);
+        tickUntil(tower, 3, () -> tower.kind().looseCaptives().isEmpty());
+        return List.of(stops(middle.appliedEffects(), EffectKind.FREEZE), stops(late.appliedEffects(), EffectKind.FREEZE));
+    }
+
+    @Test
+    void aStormsRoarFreezesForAsLongAsThePulsesEachEnemyTookUpToItsMost() {
+        List<List<Effect>> freezes = freezesOfAStorm(this.board, this.tower(YETI, LOOSE));
+
+        assertThat(freezes.getFirst()).singleElement()
+                .satisfies(freeze -> assertThat(freeze.remainingTicks()).isEqualTo(Math.round(2.5f * SECOND)));
+        assertThat(freezes.getLast()).singleElement()
+                .satisfies(freeze -> assertThat(freeze.remainingTicks()).isEqualTo(Math.round(1.5f * SECOND)));
+    }
+
+    @Test
+    void aStormsPulsesCountTowardNoFreezeButItsRoarIsLongerForATowerWhosePulsesDo() {
+        List<List<Effect>> freezes = freezesOfAStorm(this.board, this.tower(YETI, LOOSE, SNAP));
+
+        assertThat(freezes.getFirst()).singleElement()
+                .satisfies(freeze -> assertThat(freeze.remainingTicks()).isEqualTo(Math.round(3.5f * SECOND)));
     }
 
     @Test

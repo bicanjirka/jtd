@@ -416,7 +416,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Terror | Buff | Each second of the stream, an enemy whose Burn holds enough fuel gets Daze; its armor and plating add to the Burn it takes. |
 | Cold Snap | Buff | The cold pulses count toward a Freeze, with every other frost the enemy takes. |
 | Strain | Buff | The Scorcher's currency: its captive strains at its chains as the stream pours out the fuel drained from it. |
-| Unchained | Buff | A cast with the Strain the stream earned: the captive breaks loose and pours the tower's Flame, with what the tower's nodes put on an enemy but none of its stream's bands, where the tower cannot reach, and stops whom it reaches. |
+| Unchained | Buff | A cast with the Strain the stream earned: the captive breaks loose and pours the tower's Flame, with what the tower's nodes put on an enemy but none of its stream's bands, where the tower cannot reach, and stops whom it reaches: the daemon's head hunts from prey to prey, the dragon flies across the board, the yeti blows a storm that ends in a freezing roar. |
 | Sundial | Buff | The stone's shadow, turning around it all the time, past the field; every enemy it passes, hidden ones too, takes a hit it cannot dodge, and one stack of Toll a turn from every stone together. |
 | Frailty | Buff | Each stack of Toll makes the enemy take more damage from every source. |
 | Kinship | Buff | Towers in a Beacon's Light learn faster for every other kind of tower in the same light. |

@@ -96,10 +96,11 @@ public enum TowerTerm implements Term {
             EffectKind.FREEZE),
     STRAIN("Strain", Side.BUFF, "the Scorcher's currency: its captive strains at its chains as the stream pours out the "
             + "fuel drained from it"),
-    UNCHAINED("Unchained", Side.BUFF, "a cast with the {} the stream earned: the captive breaks loose over the biggest "
-            + "crowd the tower may see, anywhere on the board, its own reach too, and for a few seconds pours the "
-            + "tower's {}, with what the tower's nodes put on an enemy but none of its stream's bands, and stops whom "
-            + "it reaches; the daemon's head and the yeti hover over the crowd, the dragon flies across the board",
+    UNCHAINED("Unchained", Side.BUFF, "a cast with the {} the stream earned: the captive breaks loose on the biggest "
+            + "crowd the tower may see, anywhere on the board, its own reach too, and pours the tower's {}, with what "
+            + "the tower's nodes put on an enemy but none of its stream's bands, and stops whom it reaches; the "
+            + "daemon's head hunts from prey to prey, the dragon flies across the board, the yeti blows a storm that "
+            + "ends in a freezing roar",
             STRAIN, FLAME),
     SUNDIAL("Sundial", Side.BUFF, "the stone's shadow, turning around it all the time, past the field; every enemy it "
             + "passes, hidden ones too, takes a hit it cannot dodge, and one stack of {} a turn from every stone together",

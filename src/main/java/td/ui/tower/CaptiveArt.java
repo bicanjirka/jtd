@@ -14,8 +14,8 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 
 /**
- * A captive broken loose, flat and in its own fire: a daemon's or a yeti's head over the ground it reaches, drawn as a
- * faint disc with a rim, or a dragon flying, a body between two wings and a tongue of fire behind it.
+ * A captive broken loose, flat and in its own fire: a daemon's head, or a yeti's over the ground its storm reaches,
+ * drawn as a faint disc with a rim, or a dragon flying, a body between two wings and a tongue of fire behind it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class CaptiveArt {
@@ -23,8 +23,10 @@ final class CaptiveArt {
     private static final float GROUND_ALPHA = 0.16f;
     private static final float RIM_ALPHA = 0.55f;
     private static final float RIM_CELLS = 0.04f;
-    /** A hovering head's size, in cells. */
-    private static final float HEAD_CELLS = 0.42f;
+    /** A head's size as it starts, in cells. */
+    private static final float HEAD_CELLS = 0.36f;
+    /** How far over its spot a head's chin rides, in cells, however big it is: what it is on stays in sight. */
+    private static final float CHIN_CELLS = 0.15f;
     /** A dragon's length and wingspan, in cells. */
     private static final float DRAGON_CELLS = 0.7f;
     private static final float WING_CELLS = 0.62f;
@@ -34,27 +36,33 @@ final class CaptiveArt {
 
     static void paint(Graphics2D g2, CaptiveDraw captive) {
         switch (captive.creature()) {
-            case DAEMON_HEAD -> hovering(g2, captive, EffectLook.SOUL_FIRE, EffectLook.SOUL_FIRE_CORE, true);
-            case YETI -> hovering(g2, captive, EffectLook.COLD_BREATH, EffectLook.CRYO_BRIGHT, false);
+            case DAEMON_HEAD -> head(g2, captive, EffectLook.SOUL_FIRE, EffectLook.SOUL_FIRE_CORE, true);
+            case YETI -> {
+                storm(g2, captive, EffectLooks.color(EffectLook.COLD_BREATH));
+                head(g2, captive, EffectLook.COLD_BREATH, EffectLook.CRYO_BRIGHT, false);
+            }
             case DRAGON -> dragon(g2, captive);
         }
     }
 
-    /** The ground it reaches, then its head: horned and slit-eyed for a daemon, round and pale for a yeti. */
-    private static void hovering(Graphics2D g2, CaptiveDraw captive, EffectLook fire, EffectLook bright, boolean horned) {
-        float alpha = captive.alpha();
-        float unit = captive.unit();
-        Color tone = EffectLooks.color(fire);
+    /** The ground its storm reaches. */
+    private static void storm(Graphics2D g2, CaptiveDraw captive, Color tone) {
         Ellipse2D ground = new Ellipse2D.Float(captive.x() - captive.reach(), captive.y() - captive.reach(),
                 captive.reach() * 2, captive.reach() * 2);
-        g2.setColor(faded(tone, GROUND_ALPHA * alpha));
+        g2.setColor(faded(tone, GROUND_ALPHA * captive.alpha()));
         g2.fill(ground);
-        g2.setStroke(new BasicStroke(Math.max(1f, RIM_CELLS * unit)));
-        g2.setColor(faded(tone, RIM_ALPHA * alpha));
+        g2.setStroke(new BasicStroke(Math.max(1f, RIM_CELLS * captive.unit())));
+        g2.setColor(faded(tone, RIM_ALPHA * captive.alpha()));
         g2.draw(ground);
-        float r = HEAD_CELLS * unit;
+    }
+
+    /** Its head: horned and slit-eyed for a daemon, round and pale for a yeti. */
+    private static void head(Graphics2D g2, CaptiveDraw captive, EffectLook fire, EffectLook bright, boolean horned) {
+        float alpha = captive.alpha();
+        Color tone = EffectLooks.color(fire);
+        float r = HEAD_CELLS * captive.size() * captive.unit();
         float x = captive.x();
-        float y = captive.y();
+        float y = captive.y() - CHIN_CELLS * captive.unit() - r * 0.9f;
         if (horned) {
             Path2D.Float horns = new Path2D.Float();
             horns.moveTo(x - r * 0.75f, y - r * 0.35f);

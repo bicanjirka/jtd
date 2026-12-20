@@ -8,6 +8,7 @@ import td.tower.scorcher.Caught;
 import td.tower.scorcher.LooseMark;
 import td.tower.scorcher.ScorcherFuel;
 import td.tower.scorcher.ScorcherTower;
+import td.tower.scorcher.SpentCaptive;
 import td.tower.scorcher.StreamLook;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.Easing;
@@ -15,6 +16,7 @@ import td.ui.paint.MomentLength;
 import td.ui.render.CaptiveDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.FlameDraw;
+import td.ui.render.RingDraw;
 import td.ui.render.SteamDraw;
 import td.ui.render.TracerDraw;
 import td.util.ThreadConfined;
@@ -48,9 +50,18 @@ final class ScorcherEffectFrameBuilder {
     private static final int SHATTER_SHARDS = 10;
     private static final float SHATTER_SHARD_CELLS = 0.18f;
     private static final float SHATTER_STROKE_CELLS = 0.06f;
-    /** A hovering captive fades in over this share of its stay, and out over this share at its end. */
-    private static final float LOOSE_FADE_IN = 0.1f;
-    private static final float LOOSE_FADE_OUT = 0.15f;
+    /** A daemon's head leaps to its next prey this high, and rises this far as it goes, in cells. */
+    private static final float LEAP_ARC_CELLS = 0.5f;
+    private static final float RISE_CELLS = 0.45f;
+    private static final int LEAP_TICKS = MomentLength.BLINK.ticks();
+    private static final int TERROR_RING_TICKS = MomentLength.BEAT.ticks();
+    private static final float BIGGER_PER_SOUL = 0.15f;
+    /** A yeti is this many times as big as a daemon's head before its first soul, and swells as it roars. */
+    private static final float YETI_SIZE = 1.3f;
+    private static final float ROAR_SWELL = 0.5f;
+    private static final int STORM_RISE_TICKS = MomentLength.QUICK.ticks();
+    private static final float GUST_ALPHA = 0.7f;
+    private static final int CAPTIVE_GONE_TICKS = MomentLength.BEAT.ticks();
 
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
@@ -131,30 +142,89 @@ final class ScorcherEffectFrameBuilder {
         return muzzle;
     }
 
-    /** Every captive it broke loose, where it is between the last two ticks, fading in and out as it hovers. */
+    /** Every captive it broke loose, and the end of each whose time was over a moment ago. */
     private void loose(ScorcherTower scorcher) {
         List<LooseMark> marks = scorcher.looseCaptives();
         for (int i = 0; i < marks.size(); i++) {
-            LooseMark mark = marks.get(i);
-            float x = (float) (mark.from().x() + (mark.at().x() - mark.from().x()) * this.interpolationAlpha);
-            float y = (float) (mark.from().y() + (mark.at().y() - mark.from().y()) * this.interpolationAlpha);
-            float alpha = 1f;
-            if (mark.staysTicks() > 0) {
-                float progress = (this.gameTime - mark.startedAtTick() + (float) this.interpolationAlpha)
-                        / mark.staysTicks();
-                alpha = Math.clamp(Math.min(progress / LOOSE_FADE_IN, (1f - progress) / LOOSE_FADE_OUT), 0f, 1f);
+            switch (marks.get(i)) {
+                case LooseMark.Hunt hunt -> this.hunt(hunt);
+                case LooseMark.Storm storm -> this.storm(storm);
+                case LooseMark.Flight flight -> this.captive(CaptiveDraw.Creature.DRAGON,
+                        this.between(flight.from(), flight.at()), (float) flight.heading(), flight.reach(), 1f, 1f);
             }
-            this.frame.add(new CaptiveDraw(creatureOf(mark), !mark.breakout().hovers(), x, y, (float) mark.heading(),
-                    mark.reach(), this.scale, alpha));
+        }
+        List<SpentCaptive> spent = scorcher.spentCaptives();
+        for (int i = 0; i < spent.size(); i++) {
+            float gone = this.frame.progressOf(this.gameTime - spent.get(i).endedAtTick(), CAPTIVE_GONE_TICKS);
+            if (gone >= 0f && gone < 1f) {
+                this.gone(spent.get(i).last(), gone);
+            }
         }
     }
 
-    private static CaptiveDraw.Creature creatureOf(LooseMark mark) {
-        return switch (mark.breakout()) {
-            case HEAD -> CaptiveDraw.Creature.DAEMON_HEAD;
-            case DRAGON -> CaptiveDraw.Creature.DRAGON;
-            case YETI -> CaptiveDraw.Creature.YETI;
-        };
+    /** A daemon's head over its prey, bigger with each soul: it leaps there in an arc, and its terror rings out. */
+    private void hunt(LooseMark.Hunt hunt) {
+        LooseMark.Landing landing = hunt.landing();
+        float landed = Math.max(0f, landing.ticks() - 1 + (float) this.interpolationAlpha);
+        Vec2 prey = this.between(hunt.from(), hunt.at());
+        float leapt = Math.min(1f, landed / LEAP_TICKS);
+        Vec2 leaptFrom = landing.leaptFrom();
+        Vec2 head = new Vec2(leaptFrom.x() + (prey.x() - leaptFrom.x()) * leapt,
+                leaptFrom.y() + (prey.y() - leaptFrom.y()) * leapt
+                        - this.scale * LEAP_ARC_CELLS * 4f * leapt * (1f - leapt));
+        float terror = (landed - LEAP_TICKS) / TERROR_RING_TICKS;
+        if (terror > 0f && terror < 1f) {
+            this.ring(EffectLook.SOUL_FIRE, prey, landing.terrorReach() * (float) Easing.out(terror), 1f - terror);
+        }
+        this.captive(CaptiveDraw.Creature.DAEMON_HEAD, head, 0f, 0f, sizeOf(hunt), 1f);
+    }
+
+    private static float sizeOf(LooseMark.Hunt hunt) {
+        return 1f + BIGGER_PER_SOUL * hunt.souls();
+    }
+
+    /** A yeti in the storm it blows, out as far as it has grown, a ring running out with each gust. */
+    private void storm(LooseMark.Storm storm) {
+        float blown = Math.max(0f, storm.ticks() - 1 + (float) this.interpolationAlpha);
+        float reach = (float) (storm.reachBefore()
+                + (storm.reach() - storm.reachBefore()) * this.interpolationAlpha);
+        float shown = Math.min(1f, blown / STORM_RISE_TICKS);
+        float gust = blown % ScorcherFuel.PULSE_TICKS / ScorcherFuel.PULSE_TICKS;
+        this.captive(CaptiveDraw.Creature.YETI, storm.at(), 0f, reach, YETI_SIZE, shown);
+        if (blown >= ScorcherFuel.PULSE_TICKS) {
+            this.ring(EffectLook.COLD_BREATH, storm.at(), reach * (float) Easing.out(gust), GUST_ALPHA * (1f - gust));
+        }
+    }
+
+    /** A captive {@code gone} of the way back to its chains: a head fades as it rises, a yeti roars its frost out. */
+    private void gone(LooseMark last, float gone) {
+        switch (last) {
+            case LooseMark.Hunt hunt -> this.captive(CaptiveDraw.Creature.DAEMON_HEAD,
+                    new Vec2(hunt.at().x(), hunt.at().y() - this.scale * RISE_CELLS * gone), 0f, 0f,
+                    sizeOf(hunt), 1f - gone);
+            case LooseMark.Storm storm -> {
+                this.captive(CaptiveDraw.Creature.YETI, storm.at(), 0f, storm.reach(),
+                        YETI_SIZE * (1f + ROAR_SWELL * (float) Easing.out(gone)), 1f - gone);
+                this.ring(EffectLook.CRYO_BRIGHT, storm.at(), storm.reach() * (float) Easing.out(gone), 1f - gone);
+                this.ring(EffectLook.CRYO_BRIGHT, storm.at(), storm.reach() * (float) Easing.out(gone * gone), 1f - gone);
+            }
+            case LooseMark.Flight _ -> {
+            }
+        }
+    }
+
+    private void captive(CaptiveDraw.Creature creature, Vec2 at, float heading, float reach, float size, float alpha) {
+        this.frame.add(new CaptiveDraw(creature, (float) at.x(), (float) at.y(), heading, reach, size, this.scale,
+                alpha));
+    }
+
+    private void ring(EffectLook look, Vec2 at, float radius, float alpha) {
+        this.frame.add(new RingDraw(look, (float) at.x(), (float) at.y(), radius, alpha));
+    }
+
+    /** Between {@code from} a tick ago and {@code at} now, by the frame's share of the next tick. */
+    private Vec2 between(Vec2 from, Vec2 at) {
+        return new Vec2(this.frame.lerp(from.x(), at.x()), this.frame.lerp(from.y(), at.y()));
     }
 
     /** Shards of the ice its frost made, thrown out over every enemy the burst reaches. */
