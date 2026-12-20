@@ -75,7 +75,7 @@ final class BossFrameBuilder {
     /** A moment's second wave leaves this much later. */
     private static final int SECOND_WAVE_TICKS = MomentLength.BLINK.ticks();
     /** How long the waves of light that any boss falls in run. */
-    static final int FALL_WAVES_TICKS = WAVE_TICKS + SECOND_WAVE_TICKS;
+    static final int WAVES_TICKS = WAVE_TICKS + SECOND_WAVE_TICKS;
     /** How far each wave runs, in cells: a first phase's is a footfall, a later one's crosses the board. */
     private static final float ENTERS_CELLS = 3.5f;
     private static final float PHASE_CELLS = 13f;
@@ -89,11 +89,8 @@ final class BossFrameBuilder {
     /** The light breathes: how fast, on the wall clock, and by how much. */
     private static final float BREATH_RATE = 1.4f;
     private static final float BREATH_SHARE = 0.16f;
-    private static final float FALL_LIGHT_CELLS = 6f;
     /** Turning into a phase: the light it draws in, its rings, its shaking and the flare it breaks out with. */
-    private static final int GATHER_RINGS = 4;
     private static final float GATHER_CELLS = 4.5f;
-    private static final float GATHER_LIGHT = 0.5f;
     private static final float SHAKE_RATE = 52f;
     private static final float SHAKE_SHARE = 0.14f;
 
@@ -150,41 +147,31 @@ final class BossFrameBuilder {
         float dark = this.fight.isLast() ? 1f : night;
         float breath = 1f - BREATH_SHARE * (0.5f + 0.5f * (float) Math.sin(at.seconds() * BREATH_RATE));
         float radius = LIGHT_CELLS * (1f + NIGHT_WIDENS * night) * this.mob.cellSize() * this.lightShare();
-        draws.add(new BossLightDraw(this.look, at.x(), footY, radius, this.fight.isLast(),
-                (LIGHT_LEAST + LIGHT_IN_DARK * dark + NIGHT_STRENGTHENS * night) * breath * at.signAlpha()));
+        draws.add(new BossLightDraw(this.look, at.x(), footY, radius, this.fight.isLast(), this.fight.stage(),
+                (LIGHT_LEAST + LIGHT_IN_DARK * dark + NIGHT_STRENGTHENS * night) * breath * at.signAlpha(), at.seconds()));
         // A body that broke off another came with that one's turn, and takes none of its own while it lives.
         if (this.mob.appearance().fight().brokeOffAt().isEmpty() || this.mob.isDead()) {
             this.addTurn(draws, at.x(), footY);
         }
         if (this.mob.appearance().phase().shown() == 0) {
-            this.addWaves(draws, at.x(), footY, Moment.PHASE_BEGAN, ENTERS_CELLS);
+            this.addWave(draws, BossWaveDraw.Moment.ENTERS, at.x(), footY, ENTERS_CELLS, this.fight.since(Moment.PHASE_BEGAN, WAVES_TICKS) / WAVES_TICKS);
         }
-        this.addWave(draws, at.x(), footY, this.fight.shieldBroken(), BREAK_CELLS);
+        if (!this.fight.turnsAtBrokenShield()) {
+            this.addWave(draws, BossWaveDraw.Moment.SHIELD_BREAKS, at.x(), footY, BREAK_CELLS, this.fight.shieldBroken());
+        }
         draws.addAll(this.body().under(this.fight, at, footY));
         return draws;
     }
 
-    /** Its turn into a later phase: rings of light drawn in to it, then a flare and waves out over the board. */
+    /** Its turn into a later phase: what it draws in to it, then what bursts out over the board. */
     private void addTurn(List<BossDraw> draws, float x, float footY) {
         float gathered = BossFight.gathered(this.mob);
         float broken = this.fight.broken();
-        float cell = this.mob.cellSize();
         if (gathered < 1f) {
-            draws.add(new BossLightDraw(this.look, x, footY, LIGHT_CELLS * cell * (1f + gathered), this.fight.isLast(),
-                    GATHER_LIGHT * gathered * gathered));
-            for (int i = 0; i < GATHER_RINGS; i++) {
-                float in = gathered * GATHER_RINGS - i;
-                if (in > 0f && in < 1f) {
-                    draws.add(new BossWaveDraw(this.look, x, footY, GATHER_CELLS * cell * (1f - (float) Easing.inOut(in)),
-                            this.fight.isLast(), in * (0.4f + 0.6f * gathered)));
-                }
-            }
+            this.addWave(draws, BossWaveDraw.Moment.GATHERS, x, footY, GATHER_CELLS, gathered);
         } else if (broken < 1f) {
-            draws.add(new BossLightDraw(this.look, x, footY, FALL_LIGHT_CELLS * cell * (0.4f + 0.6f * (float) Easing.out(broken)),
-                    this.fight.isLast(), (1f - broken) * (1f - broken)));
             Vec2 from = this.fight.brokeAt(x, footY);
-            this.addWave(draws, (float) from.x(), (float) from.y(), broken, PHASE_CELLS);
-            this.addWave(draws, (float) from.x(), (float) from.y(), broken * 1.2f - 0.2f, PHASE_CELLS * 0.8f);
+            this.addWave(draws, BossWaveDraw.Moment.BURSTS, (float) from.x(), (float) from.y(), PHASE_CELLS, broken);
         }
     }
 
@@ -257,27 +244,18 @@ final class BossFrameBuilder {
             draws.addAll(this.body().fallen(this.fight, x, y, seconds));
             return draws;
         }
-        float gone = this.fight.since(Moment.DEATH, WAVE_TICKS) / WAVE_TICKS;
-        if (gone >= 0f) {
-            draws.add(new BossLightDraw(this.look, x, y, FALL_LIGHT_CELLS * this.mob.cellSize()
-                    * (0.4f + 0.6f * (float) Easing.out(gone)), true, (1f - gone) * (1f - gone)));
+        // What an event of its fall holds the game still for comes first, and its light runs out as play goes on.
+        if (this.mob.appearance().phase().stillFor(this.fight.gameTime()).orElse(1f) >= 1f) {
+            this.addWave(draws, BossWaveDraw.Moment.FALLS, x, y, PHASE_CELLS, this.fight.since(Moment.DEATH, WAVES_TICKS) / WAVES_TICKS);
         }
-        this.addWaves(draws, x, y, Moment.DEATH, PHASE_CELLS);
         draws.addAll(this.body().fallen(this.fight, x, y, seconds));
         return draws;
     }
 
-    private void addWaves(List<BossDraw> draws, float x, float y, Moment moment, float cells) {
-        float since = this.fight.since(moment, FALL_WAVES_TICKS);
-        this.addWave(draws, x, y, since / WAVE_TICKS, cells);
-        this.addWave(draws, x, y, (since - SECOND_WAVE_TICKS) / WAVE_TICKS, cells * 0.8f);
-    }
-
-    /** A wave {@code progress} of the way out; none before it leaves or once it is gone. */
-    private void addWave(List<BossDraw> draws, float x, float y, float progress, float cells) {
-        if (progress >= 0f && progress < 1f) {
-            draws.add(new BossWaveDraw(this.look, x, y, cells * this.mob.cellSize() * (0.04f + 0.96f * (float) Easing.out(progress)),
-                    this.fight.isLast(), 1f - progress));
+    /** The wave of {@code moment}, {@code share} of it over; none before it begins or once it is over. */
+    private void addWave(List<BossDraw> draws, BossWaveDraw.Moment moment, float x, float y, float cells, float share) {
+        if (share >= 0f && share < 1f) {
+            draws.add(new BossWaveDraw(moment, this.look, x, y, cells * this.mob.cellSize(), this.fight.isLast(), share));
         }
     }
 }

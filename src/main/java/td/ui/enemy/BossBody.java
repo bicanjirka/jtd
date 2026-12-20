@@ -49,6 +49,6 @@ interface BossBody {
      * fades. Never asked of one whose fall the game stands still for: that has read once the standstill is over.
      */
     default int collapseTicks() {
-        return BossFrameBuilder.FALL_WAVES_TICKS;
+        return BossFrameBuilder.WAVES_TICKS;
     }
 }

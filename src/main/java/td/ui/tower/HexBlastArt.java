@@ -1,5 +1,6 @@
 package td.ui.tower;
 
+import td.ui.paint.BoltShapes;
 import td.ui.paint.Easing;
 import td.ui.render.EffectLook;
 

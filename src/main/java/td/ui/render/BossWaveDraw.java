@@ -1,13 +1,28 @@
 package td.ui.render;
 
 /**
- * A ring of a boss's light running out over the ground, {@code radius} wide by now: a phase beginning, a shield
- * breaking, its fall.
+ * What a boss sends out over the ground in a moment of its fight, or draws in to it.
  *
- * @param last     whether its last phase burns, whose light may be another
- * @param strength from 1 as it leaves the boss to 0 when gone
+ * @param reach how far it gets, in board pixels; where it comes from, for what is drawn in
+ * @param last  whether its last phase burns, whose light may be another
+ * @param share how much of the moment is over, 0 to 1
  */
-public record BossWaveDraw(EnemyLook look, float x, float y, float radius, boolean last, float strength) implements BossDraw {
+public record BossWaveDraw(Moment moment, EnemyLook look, float x, float y, float reach, boolean last, float share) implements BossDraw {
+
+    /** What happens to it. */
+    public enum Moment {
+        /** It comes on the board. */
+        ENTERS,
+        /** It draws itself together for its next phase. */
+        GATHERS,
+        /** It breaks into a phase. */
+        BURSTS,
+        /** A hit breaks its shield. */
+        SHIELD_BREAKS,
+        /** It is killed. */
+        FALLS
+    }
+
     @Override
     public DrawHeight drawHeight() {
         return DrawHeight.GROUND;

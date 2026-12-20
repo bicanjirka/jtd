@@ -1,12 +1,11 @@
-package td.ui.tower;
+package td.ui.paint;
 
-import td.ui.paint.FlatShapes;
 
 import java.awt.geom.Path2D;
 import java.util.function.DoubleUnaryOperator;
 
 /** Lightning cut out flat: a jagged band through its joints, as broad at each as asked. */
-final class BoltShapes {
+public final class BoltShapes {
 
     /** A joint is drawn out to a corner, but no further than this many of the band's widths. */
     private static final double LONGEST_CORNER = 1.8;
@@ -15,7 +14,7 @@ final class BoltShapes {
     }
 
     /** A band through {@code joints}, {@code half} wide to each side by how far along them it is, 0 to 1. */
-    static Path2D.Double band(double[][] joints, DoubleUnaryOperator half) {
+    public static Path2D.Double band(double[][] joints, DoubleUnaryOperator half) {
         int last = joints.length - 1;
         double[][] back = new double[last + 1][];
         Path2D.Double p = new Path2D.Double(Path2D.WIND_NON_ZERO);

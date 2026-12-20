@@ -100,7 +100,7 @@ final class MoltenCoreFrameBuilder implements BossBody {
         float out = mob.appearance().phase().fellStill() ? 1f - BossFight.gathered(mob) : Math.min(1f, since / OUT_TICKS);
         if (out < 1f) {
             float left = 1f - (float) Easing.inOut(out);
-            draws.add(new BossLightDraw(EnemyLook.MOLTEN_CORE, x, footY, GLOW_CELLS * mob.cellSize() * left, true, left));
+            draws.add(new BossLightDraw(EnemyLook.MOLTEN_CORE, x, footY, GLOW_CELLS * mob.cellSize() * left, true, 1f, left, 0f));
             slag(draws, mob, 0f, out);
             BossDebrisDraw tear = fight.burst(EnemyLook.MOLTEN_CORE, x, footY, TEAR_CELLS, out * 2f);
             if (tear != null) {
@@ -126,8 +126,8 @@ final class MoltenCoreFrameBuilder implements BossBody {
         List<BossDraw> draws = new ArrayList<>(3);
         float burst = since / BURST_TICKS;
         if (live && burst < 1f) {
-            draws.add(new BossLightDraw(EnemyLook.COLOSSUS, x, y, FLASH_CELLS * cell * (0.4f + 0.6f * (float) Easing.out(burst)), true,
-                    (1f - burst) * (1f - burst)));
+            draws.add(new BossLightDraw(EnemyLook.COLOSSUS, x, y, FLASH_CELLS * cell * (0.4f + 0.6f * (float) Easing.out(burst)), true, 1f,
+                    (1f - burst) * (1f - burst), 0f));
             draws.add(fight.burst(EnemyLook.COLOSSUS, x, y, BURST_CELLS, burst));
         }
         draws.add(new ColossusDraw(Piece.SHELL, x, y, SHELL_CELLS * cell, (float) where.facingRadians(),

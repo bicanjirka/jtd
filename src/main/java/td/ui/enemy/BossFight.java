@@ -42,6 +42,20 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) 
         return this.mob.appearance().phase().isLast();
     }
 
+    /** How far through its fight's phases it is, 0 in the first to 1 in the last. */
+    float stage() {
+        MobPhase phase = this.mob.appearance().phase();
+        return phase.count() < 2 ? 1f : Math.min(1f, (float) phase.shown() / (phase.count() - 1));
+    }
+
+    /** Whether the hit that broke its shield last broke it into its phase too, whose turn says so. */
+    boolean turnsAtBrokenShield() {
+        MobPhase phase = this.mob.appearance().phase();
+        float broken = this.since(Moment.SHIELD_BROKEN, BREAK_TICKS);
+        return phase.shown() + (gathered(this.mob) < 1f ? 1 : 0) > 0 && broken >= 0f
+                && Math.abs(broken - this.since(Moment.PHASE_BEGAN, BREAK_TICKS + 1)) <= 1f;
+    }
+
     /** How far through the turn that broke it into the phase it shows it is; 1 for one that is not. */
     float turned() {
         return gathered(this.mob) < 1f ? 1f : this.broken();
