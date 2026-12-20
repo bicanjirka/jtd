@@ -36,9 +36,10 @@ run the part as one of its families. The style is `docs/UI.md`, "The flat style"
   range). Never a new part for a stat.
 - **Lore first.** A brief starts from the tower's lines in `docs/CONTENT.md`, "Tower lore": the body, each pick's look
   and each creature come from what the tower is.
-- **Off the board, follow.** The buy tile and the Info pane take the new body by themselves. A node's pictogram is
-  touched only where its board visual was added, removed or changed shape. Every miss, weak spot or candidate seen off
-  the board goes into `TODO.md` (**Where**, **Approach**) for the owner to verify, never fixed in passing.
+- **Off the board, follow.** The buy tile and the Info pane show the tower's flat mark (`TowerMarks`), not its body;
+  `wrapup` looks whether it still fits. A node's pictogram is touched only where its board visual was added, removed or
+  changed shape. Every miss, weak spot or candidate seen off the board goes into `TODO.md` (**Where**, **Approach**)
+  for the owner to verify, never fixed in passing.
 
 ## Stops
 

@@ -14,7 +14,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 
 | Tower | Inventory | Body | Cues | Shots | Grounds | Abilities | Wrap-up |
 |---|---|---|---|---|---|---|---|
-| Mortar | | | | | | | |
+| Mortar | ✅ | | | | | | |
 | Sniper | | | | | | | |
 | Burst, Stormcaller, Hexer | | | | | | | |
 | Scorcher | | | | | | | |
@@ -61,7 +61,8 @@ Out of scope: any number of the game; the panels' layout and the upgrade tree; e
 ## Constraints and open risks
 
 - Paint at 2x is near its limit (`FEATURE-board-clarity.md`); a body is a kept picture, and its cost is measured.
-- The buy tile and the Info pane paint the same body, so they change with it.
+- The buy tile and the Info pane paint the tower's flat mark (`TowerMarks`), not its body, so they do not change with
+  it. Whether the mark still fits the new body is looked at in the wrap-up.
 - A body approved on a sheet may fail on a board: each is accepted in play, beside its own effects.
 
 ## Decisions made
@@ -86,6 +87,13 @@ By the requester on 2026-12-20.
 - ✅ **The Mortar is first** and sets the bar for a body, beside the blasts. It has no aiming head, so a head's bar waits
   for the second tower. Turned down: the Sniper; the Scorcher.
 - ✅ **Lore lives in `docs/CONTENT.md`.** Turned down: a job's journal; asked each time.
+- ✅ **The Mortar's adds and removes** (`tower-visual-polish/mortar.md`): hard steel teeth at the muzzle for Crack,
+  doubled at Tier IV, in place of the brass and gold bands; a bigger pump for attack speed; a muzzle of its own for
+  Barrage and for Carpet Bombing, and Quick Load's hopper redrawn and showing the payload; the bore's idle glow, the
+  waiting steam, the pump's dial and the rack's common shells gone. Turned down: a feed beside the gun for each
+  Loading pick; no Loading pick shown.
+- ✅ **The Mortar's lamp burns only for what the player acts on:** a loaded Nuke, a tier waiting. Awake, asleep and
+  jammed no longer show in it; the glow round the whole tower says jammed.
 - ✅ **Off the board the tower follows and is not redesigned.** A pictogram changes only with its node's board visual;
   whatever else is seen off the board goes to `TODO.md` for the requester.
 

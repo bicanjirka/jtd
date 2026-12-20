@@ -48,6 +48,9 @@ creatures are drawn from it (`docs/features/FEATURE-tower-visual-polish.md`).
 | Sniper | Executioner | The marksman finishes what others began: it looks for the wounded and ends each with a single shot |
 | Burst | Stormcaller | The storm moved into the thrower: its stones carry lightning that jumps to whoever stands near |
 | Burst | Hexer | A curse moved in: it brands the souls its stones touch, and spends the souls it reaps on hexes |
+| Mortar | Barrage | It holds its fire until three shells are ready, then buries one mark under all of them |
+| Mortar | Carpet Bombing | One mark is no longer enough: it lays its shells along the road, before the mark and behind it |
+| Mortar | Quick Load | The old gun learned to hurry: the plain shells hardly touch it before they are gone |
 | Mortar | The Nuke | Two heavy shells fused into one the old gun was never built to fire; what it leaves poisons the ground |
 | Scorcher | A captive | The furnace starts on oil. Then something alive is chained to it in the oil's place and drained for its fire; in the end it breaks loose |
 | Scorcher | The Daemon | Its blood burns violet and burns souls; the furnace that holds it turns dark |
