@@ -28,6 +28,9 @@ import java.awt.geom.Ellipse2D;
 final class CastArt {
 
     private static final int PIECES = 5;
+    /** A summons works on nobody near it and a whole swarm may burst at once, so it has fewer pieces and a fainter ring. */
+    private static final int SUMMONS_PIECES = 3;
+    private static final double SUMMONS_RING_ALPHA = 0.35;
     /** How far a piece strays from its even place round the caster, in shares of the way to the next, and from its siblings' size. */
     private static final double STRAYS = 0.5;
     private static final double SIZE_SPREAD = 0.3;
@@ -86,13 +89,14 @@ final class CastArt {
         double in = Easing.inOut(woundUp);
         double out = gather.look() == CastLook.SUMMON ? GATHER_NEAR + (GATHER_FAR - GATHER_NEAR) * in
                 : GATHER_FAR + (GATHER_NEAR - GATHER_FAR) * in;
+        int count = piecesOf(gather.look());
         double size = GATHERED_SIZE * Easing.out(woundUp / GATHER_GROWS);
         // A rewind's arrows run back the way they point.
         double turn = (gather.look() == CastLook.REWIND ? GATHER_TURN : -GATHER_TURN) * (1 - in);
         faded(g2, gather.alpha(), () -> {
-            for (int i = 0; i < PIECES; i++) {
+            for (int i = 0; i < count; i++) {
                 piece(g2, gather.look(), EnemyLooks.castColor(gather.look(), gather.color()), gather.centerX(), gather.centerY(),
-                        wayOf(i, gather.seed()) + turn, out * scale, size * scale * sizeOf(i, gather.seed()));
+                        wayOf(i, count, gather.seed()) + turn, out * scale, size * scale * sizeOf(i, gather.seed()));
             }
         });
     }
@@ -107,6 +111,7 @@ final class CastArt {
             return;
         }
         boolean isIn = release.look() == CastLook.SUMMON;
+        int count = piecesOf(release.look());
         Color color = EnemyLooks.castColor(release.look(), release.color());
         double reach = release.radius();
         double run = Easing.out(progress / REACHED_BY);
@@ -121,9 +126,9 @@ final class CastArt {
         double shows = Math.min(1, progress / RING_SHOWS) * dies;
         double turn = release.look() == CastLook.REWIND ? -REWIND_TURN * run : 0;
         faded(g2, release.alpha(), () -> {
-            ring(g2, release.centerX(), release.centerY(), ring, scale, color, RING_ALPHA * shows);
-            for (int i = 0; i < PIECES; i++) {
-                piece(g2, release.look(), color, release.centerX(), release.centerY(), wayOf(i, release.seed()) + turn, at,
+            ring(g2, release.centerX(), release.centerY(), ring, scale, color, (isIn ? SUMMONS_RING_ALPHA : RING_ALPHA) * shows);
+            for (int i = 0; i < count; i++) {
+                piece(g2, release.look(), color, release.centerX(), release.centerY(), wayOf(i, count, release.seed()) + turn, at,
                         size * sizeOf(i, release.seed()));
             }
         });
@@ -181,10 +186,14 @@ final class CastArt {
         CastPieces.paint(g2, look, color, x + Math.cos(way) * out, y + Math.sin(way) * out, size, way);
     }
 
-    /** The way to piece {@code i} round the caster {@code seed} tells apart, so no two casters' pieces stand alike. */
-    private static double wayOf(int i, float seed) {
+    private static int piecesOf(CastLook look) {
+        return look == CastLook.SUMMON ? SUMMONS_PIECES : PIECES;
+    }
+
+    /** The way to piece {@code i} of {@code count} round the caster {@code seed} tells apart, so no two casters' pieces stand alike. */
+    private static double wayOf(int i, int count, float seed) {
         int caster = Float.floatToIntBits(seed);
-        return (i + Noise.of(caster, PIECES) + STRAYS * (Noise.of(caster, i) - 0.5)) * Math.TAU / PIECES;
+        return (i + Noise.of(caster, PIECES) + STRAYS * (Noise.of(caster, i) - 0.5)) * Math.TAU / count;
     }
 
     /** How large piece {@code i} is beside its siblings. */
