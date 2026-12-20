@@ -43,7 +43,6 @@ final class PilgrimageAura implements BossAura {
         double r = light.radius();
         int n = light.last() ? 8 : 6 + Math.round(6 * light.stage());
         double march = light.seconds() * 0.16;
-        Path2D.Double pools = AuraShapes.path();
         Path2D.Double lamps = AuraShapes.path();
         Eyes eyes = new Eyes();
         for (int i = 0; i < n; i++) {
@@ -52,11 +51,10 @@ final class PilgrimageAura implements BossAura {
                 double blink = 1 - Math.pow(Math.max(0, Math.sin(light.seconds() * 0.8 + i * 2.6)), 24);
                 eyes.add(at[0], at[1], r * 0.17, blink);
             } else {
-                diamond(pools, at[0], at[1], r * 0.13);
-                diamond(lamps, at[0], at[1], r * 0.06);
+                diamond(lamps, at[0], at[1], r * 0.08);
             }
         }
-        AuraShapes.fill(g2, WARM, shows * 0.65, pools);
+        // The lamps walk every frame: one opaque fill, as what they light lies in the kept glow under them.
         AuraShapes.fill(g2, PALE, shows, lamps);
         eyes.paint(g2, shows);
     }

@@ -154,14 +154,13 @@ stamp per mark) and `td.ui.tower.WardLineArt` (0.5 to 0.7 ms: the tiles the line
 **Approach:** the marks' still part into the ground's kept picture, as the fields are. The ward line can't lie there:
 tar would nearly hide it.
 
-### A boss's light and waves cost 2 to 3 ms
+### A storm's gathering costs 2 ms in a held frame
 
-**Where:** `td.ui.enemy.BossArt.paintLight` (1.3 ms at 2x in a held frame: two glows a light, one or two lights) and
-`paintWave` (1.0: four antialiased strokes a wave, one or two waves; more at a turn's height). In the four turns looked at
-they are the dearest of what is left, but for the Landslide's land.
-**Approach:** nothing that keeps the look is known. Tried for the wave: without antialiasing, as ring fills and as row
-fills, at most 15 % cheaper; larger tiles for the renderer, no cheaper. For the light: its clear corners left out, 2 %; one
-radial fill in place of two glows, dearer. Fewer strokes and one glow a light are changes of look.
+**Where:** `td.ui.enemy.StormAura.gather`, the clouds that roll together over a Storm Twin as it turns: 2.2 ms mean at 2x
+in the held frames of its turn, 3.9 at p99 (2026-12-20). The other bosses' waves cost 0.5 to 1.2 there, and a boss's
+light, which is kept, 0.3 to 0.6.
+**Approach:** its clouds grow and move every frame, so they are filled live, and see-through area costs by its area.
+Opaque puffs, fewer of them, or each puff kept as a picture of its own (`StillPictures`) and only moved.
 
 ### A target query copies the roster
 
