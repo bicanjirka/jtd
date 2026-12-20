@@ -109,6 +109,10 @@ def clean(job):
     if not os.path.isfile(os.path.join(job, "journal.md")):
         sys.exit(f"{job} holds no journal.md: not a polish job folder, nothing deleted")
     freed = 0
+    # A worktree in the job folder (before/, work/) is git's to remove, never this.
+    worktrees = [os.path.join(job, d) for d in os.listdir(job) if os.path.exists(os.path.join(job, d, ".git"))]
+    if worktrees:
+        sys.exit(f"{job} still holds the worktrees {worktrees}: remove them with git worktree remove first, nothing deleted")
     for folder, _, files in os.walk(job, topdown=False):
         for f in files:
             if not f.endswith((".md", ".txt")):
