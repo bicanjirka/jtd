@@ -8,6 +8,7 @@ import td.ui.render.EffectLook;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.ShockDraw;
 import td.ui.render.SpellBlastDraw;
+import td.ui.render.SpellBlastGroundDraw;
 
 import java.awt.AlphaComposite;
 import java.awt.Color;
@@ -35,6 +36,8 @@ final class SpellBlastArt {
     /** The shock's arcs crawl over this share of it, its body stays dark until this share, then lightens. */
     private static final double SHOCK_ARCS_END = 0.6;
     private static final double SHOCK_DARK_END = 0.7;
+    /** How far past its edge a blast reaches on the ground, in cells. */
+    private static final double LIES_PAST = 0.3;
 
     private SpellBlastArt() {
     }
@@ -155,12 +158,13 @@ final class SpellBlastArt {
     }
 
     /** What a blast lays on the ground: where its full damage ends, and where its edge does. */
-    static void ground(Graphics2D g2, SpellBlastDraw blast) {
-        inCells(g2, blast, switch (blast.look()) {
+    static void ground(Graphics2D g2, SpellBlastGroundDraw lying) {
+        SpellBlastDraw blast = lying.blast();
+        BlastPen.still(g2, lying, blast.x(), blast.y(), blast.edge() + blast.scale() * LIES_PAST, 0, g -> inCells(g, blast, switch (blast.look()) {
             case STONE -> StoneBlastArt::ground;
             case STORM -> StormBlastArt::ground;
             case HEX -> HexBlastArt::ground;
-        });
+        }));
     }
 
     private static void inCells(Graphics2D g2, SpellBlastDraw blast, Consumer<ShellBlast> painting) {

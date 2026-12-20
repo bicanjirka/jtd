@@ -4,6 +4,7 @@ import td.ui.being.BeingPainter;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.Glows;
+import td.ui.paint.StillPictures;
 import td.ui.render.BlastDraw;
 import td.ui.render.EffectLook;
 
@@ -15,6 +16,7 @@ import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
+import java.awt.geom.Rectangle2D;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -30,6 +32,14 @@ record BlastPen(Graphics2D g) {
     /** Paints a shell's blast round its ground point, in cells. */
     static void inCells(Graphics2D g2, BlastDraw b, Consumer<ShellBlast> painting) {
         round(g2, b.x(), b.y(), b.unit(), pen -> painting.accept(ShellBlast.of(pen, b)));
+    }
+
+    /**
+     * Paints what {@code look} names, as a picture while it stands still. All of it lies within {@code out} pixels of
+     * {@code x, y}, or {@code higher} more than that up the board.
+     */
+    static void still(Graphics2D g2, Object look, double x, double y, double out, double higher, Consumer<Graphics2D> painting) {
+        StillPictures.paint(g2, look, () -> new Rectangle2D.Double(x - out, y - out - higher, out * 2, out * 2 + higher), painting);
     }
 
     /** Paints round the blast's ground point, in the board's pixels. */

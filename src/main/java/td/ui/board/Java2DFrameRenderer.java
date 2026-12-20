@@ -138,7 +138,7 @@ public final class Java2DFrameRenderer {
     private void paintDraw(Graphics2D g2, BoardDraw draw, int scale) {
         switch (draw) {
             case TowerGroundDraw ground -> this.towerGround.paintTowerGround(g2, ground, scale, this.light);
-            case BlastGroundDraw ground -> BlastArt.ground(g2, ground.blast());
+            case BlastGroundDraw ground -> BlastArt.ground(g2, ground);
             case ZoneStandingDraw standing -> this.zones.paintStanding(g2, standing, scale, this.light);
             case EnemyDraw enemy -> this.enemies.paintEnemy(g2, enemy, this.light);
             case EnemyOverlayDraw overlay -> this.enemies.paintOverlay(g2, overlay, scale, this.light);

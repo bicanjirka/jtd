@@ -1,6 +1,8 @@
 package td.ui.tower;
 
 import td.ui.render.BlastDraw;
+import td.ui.render.BlastGroundDraw;
+import td.ui.render.BlastLook;
 
 import java.awt.Graphics2D;
 
@@ -12,11 +14,29 @@ import java.awt.Graphics2D;
  */
 public final class BlastArt {
 
+    /** How far past its edge a blast reaches on the ground, in cells. */
+    private static final double LIES_PAST = 0.3;
+    /** How far what it throws up reaches, as a share of its edge and at least in cells, its widest glow with it, and how much higher than that. */
+    private static final double STANDS = 2;
+    private static final double STANDS_LEAST = 4.5;
+    private static final double STANDS_HIGHER = 1.5;
+    /** A Nuke's cloud, in cells past its edge and higher than that. */
+    private static final double NUKE_STANDS_PAST = 2;
+    private static final double NUKE_STANDS_HIGHER = 3;
+
     private BlastArt() {
     }
 
     /** What a blast throws up, over everything that stands near it; what it lays flat is {@link #ground}. */
     static void paint(Graphics2D g2, BlastDraw b) {
+        if (b.look() == BlastLook.NUKE) {
+            BlastPen.still(g2, b, b.x(), b.y(), b.edge() + b.unit() * NUKE_STANDS_PAST, b.unit() * NUKE_STANDS_HIGHER, g -> throwUp(g, b));
+        } else {
+            BlastPen.still(g2, b, b.x(), b.y(), Math.max(b.edge() * STANDS, b.unit() * STANDS_LEAST), b.unit() * STANDS_HIGHER, g -> throwUp(g, b));
+        }
+    }
+
+    private static void throwUp(Graphics2D g2, BlastDraw b) {
         switch (b.look()) {
             case NORMAL -> BlastPen.inCells(g2, b, blast -> FireballArt.standing(blast, FireballArt.NORMAL));
             case HEAVY -> BlastPen.inCells(g2, b, blast -> FireballArt.standing(blast, FireballArt.HEAVY));
@@ -36,7 +56,12 @@ public final class BlastArt {
     }
 
     /** What a blast lays on the ground, under everything that stands. */
-    public static void ground(Graphics2D g2, BlastDraw b) {
+    public static void ground(Graphics2D g2, BlastGroundDraw lying) {
+        BlastDraw b = lying.blast();
+        BlastPen.still(g2, lying, b.x(), b.y(), b.edge() + b.unit() * LIES_PAST, 0, g -> lay(g, b));
+    }
+
+    private static void lay(Graphics2D g2, BlastDraw b) {
         switch (b.look()) {
             case NORMAL -> BlastPen.inCells(g2, b, FireGroundArt::normal);
             case HEAVY -> BlastPen.inCells(g2, b, FireGroundArt::heavy);

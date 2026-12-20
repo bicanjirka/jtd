@@ -25,7 +25,7 @@ public final class SpellPainter {
             case ThunderboltDraw bolt -> SpellShotArt.thunderbolt(g2, bolt, scale, light);
             case StormCloudDraw cloud -> SpellShotArt.stormCloud(g2, cloud, scale, light);
             case SpellBlastDraw blast -> SpellBlastArt.standing(g2, blast);
-            case SpellBlastGroundDraw ground -> SpellBlastArt.ground(g2, ground.blast());
+            case SpellBlastGroundDraw ground -> SpellBlastArt.ground(g2, ground);
             case HexAuraDraw aura -> HexArt.aura(g2, aura);
             case DoomHeadDraw head -> HexArt.doomHead(g2, head);
         }
