@@ -82,7 +82,10 @@ By the requester on 2026-12-20.
 - ✅ **The requester approves every visual added to or removed from a node** before it is drawn; keep and redraw go
   ahead.
 - ✅ **Shipped looks stay.** Only where one meets the new body may change without asking; a change to its shape, colours
-  or timing needs the requester's yes, and only when no body fits. Turned down: never touched; the skill decides.
+  or timing needs the requester's yes. Turned down: never touched; the skill decides. Since the Mortar, whose three late
+  changes were all wanted, a tower's inventory judges its shipped looks once and may propose changes.
+- ✅ **All inventories first, then the Sniper's body alone, then two towers at a time,** a session for each part, with an
+  Opus review for each part and one by Fable for each tower. Turned down: three towers at once; a cheaper model for the drawing.
 - ✅ **The Mortar is first** and sets the bar for a body, beside the blasts. It has no aiming head, so a head's bar waits
   for the second tower. Turned down: the Sniper; the Scorcher.
 - ✅ **Lore lives in `docs/CONTENT.md`.** Turned down: a job's journal; asked each time.
@@ -109,7 +112,7 @@ By the requester on 2026-12-20.
 
 ## Open questions
 
-- ❔ The order after the Mortar: ⭐ the Sniper, the simplest tower with a head.
+- ❔ The pairs after the Sniper, from what the inventories say the towers share.
 - ❔ **The Scorcher's captive beside it** (the requester's idea, 2026-12-20): an oil tank stands by the Scorcher, and the
   captive creature takes its place once its fuel is bought. It fits the lore, treats the three captives alike, where
   today the Daemon remakes the whole tower, the Dragon is a nozzle and the Yeti shows least, and gives Unchained a place
