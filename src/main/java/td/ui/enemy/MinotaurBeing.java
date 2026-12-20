@@ -29,6 +29,8 @@ final class MinotaurBeing {
     private static final Color BREATH = new Color(240, 236, 226);
     private static final Color HIDE = new Color(160, 84, 50);
     private static final Color DARK = new Color(92, 52, 38);
+    /** A bull's shoulders are darker than its flanks, so the lit top of its hump stays a mid tone. */
+    private static final Color HUMP = new Color(122, 64, 40);
     private static final Color HOOF = new Color(36, 26, 24);
     private static final Color MUZZLE = new Color(190, 132, 100);
     private static final Color OXHIDE = new Color(66, 46, 34);
@@ -73,7 +75,7 @@ final class MinotaurBeing {
                 HIDE);
         // The hump of its shoulders, so their top is slopes the light runs over rather than one flat lid.
         b.cut(new double[] {sx, sway, sz - 0.02}, new double[] {sx - 0.12, sway, sz + 0.22}, new double[] {0.8, 0.4}, new double[] {0.52, 0.28},
-                ROUND, HIDE);
+                ROUND, HUMP);
         bones.cage(0.8, 0.46, sx, sway, sz - 0.1, -0.16, sway, 1.0 + bob);
         for (int side = -1; side <= 1; side += 2) {
             arm(b, bones, side, step, cast, sx, sway, sz);
@@ -190,8 +192,8 @@ final class MinotaurBeing {
 
     /** The dark oxhide over its back, laid over its hump and hung down to its hips in tatters. */
     private static void cloak(BeingSketch b, double sx, double sway, double sz) {
-        double[][] top = {{sx - 0.36, -0.36 + sway, sz + 0.2}, {sx - 0.44, -0.12 + sway, sz + 0.24}, {sx - 0.44, 0.12 + sway, sz + 0.24},
-            {sx - 0.36, 0.36 + sway, sz + 0.2}};
+        double[][] top = {{sx - 0.42, -0.36 + sway, sz + 0.1}, {sx - 0.5, -0.12 + sway, sz + 0.14}, {sx - 0.5, 0.12 + sway, sz + 0.14},
+            {sx - 0.42, 0.36 + sway, sz + 0.1}};
         double[][] back = {{sx - 0.56, -0.62 + sway, sz - 0.12}, {sx - 0.64, -0.22 + sway, sz - 0.06}, {sx - 0.64, 0.22 + sway, sz - 0.06},
             {sx - 0.56, 0.62 + sway, sz - 0.12}};
         double[][] hem = {{-0.6, -0.56 + sway, 0.9}, {-0.7, -0.2 + sway * 2, 0.98}, {-0.7, 0.2 + sway * 2, 0.98}, {-0.6, 0.56 + sway, 0.9}};

@@ -133,11 +133,14 @@ final class WardenBeing {
     private static void wing(BeingSketch b, int side, double z, double spread, double lift, Color wax) {
         double[][] fore = {{0.06, 0.2}, {-0.16, 0.52}, {-0.6, 0.86}, {-1.0, 0.96}, {-1.12, 0.78}, {-0.74, 0.46}, {-0.26, 0.22}};
         double[][] hind = {{-0.2, 0.2}, {-0.5, 0.44}, {-0.92, 0.6}, {-1.08, 0.48}, {-0.9, 0.3}, {-0.48, 0.18}};
-        leaf(b, side, hind, z - 0.06, spread * 0.92, lift, BeingPainter.mix(wax, WAX_EDGE, 0.5));
-        leaf(b, side, fore, z, spread, lift, BeingPainter.mix(wax, WAX_EDGE, 0.18));
+        // Warmed toward gold so they read as wax, not paper.
+        Color warm = BeingPainter.mix(wax, GOLD, 0.22);
+        leaf(b, side, hind, z - 0.06, spread * 0.92, lift, BeingPainter.mix(warm, WAX_EDGE, 0.5));
+        leaf(b, side, fore, z, spread, lift, BeingPainter.mix(warm, WAX_EDGE, 0.12));
     }
 
-    /** One wing through {@code outline} ({@code x}, out) rising {@code lift} toward its edge, over a rim of dark amber. */
+    /** One wing through {@code outline} ({@code x}, out) rising {@code lift} toward its edge, over a rim of dark amber, a vein
+     * run from its root to its tip. */
     private static void leaf(BeingSketch b, int side, double[][] outline, double z, double spread, double lift, Color wax) {
         List<double[]> rim = new ArrayList<>();
         List<double[]> face = new ArrayList<>();
@@ -154,6 +157,11 @@ final class WardenBeing {
             face.add(new double[] {p[0], side * out, rise});
         }
         b.facet(LOOK.material().dark(), true, cx, side * cy * spread, z - 1, rim).facet(wax, true, cx, side * cy * spread, z - 1, face);
+        double[] root = face.get(0);
+        double[] bend = face.get(2);
+        double[] tip = face.get(3);
+        b.mark(BeingPainter.mix(wax, LOOK.material().dark(), 0.55), 0.035, new double[] {0, 0, 1}, root[0], root[1], root[2] + 0.02,
+                bend[0], bend[1], bend[2] + 0.02, tip[0], tip[1], tip[2] + 0.02);
     }
 
     /** A gold crown on her head: a band, five points standing up round it to {@code top}, and a gem in their midst. */

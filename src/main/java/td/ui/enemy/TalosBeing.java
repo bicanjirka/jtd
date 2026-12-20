@@ -18,8 +18,8 @@ import java.util.Map;
  */
 final class TalosBeing {
 
-    private static final Color SHELL = new Color(166, 100, 30);
-    private static final Color SHELL_DEEP = new Color(104, 58, 22);
+    private static final Color SHELL = new Color(154, 90, 28);
+    private static final Color SHELL_DEEP = new Color(94, 52, 20);
     /** What bare bronze dulls toward. */
     private static final Color DULL = new Color(84, 62, 42);
     private static final Color CREST = new Color(196, 44, 38);
@@ -88,15 +88,15 @@ final class TalosBeing {
 
     /** An arm on {@code side} from its square shoulder to a fist, swinging against the stride; raised as it casts. */
     private static void arm(BeingSketch b, int side, double step, double cast, double sway, double bob, Color deep, Color bronze) {
-        double swing = -side * 0.24 * step * (1 - cast);
+        double swing = -side * 0.36 * step * (1 - cast);
         double sy = side * 0.9 + sway;
         double sz = 2.56 + bob;
         double ex = 0.06 + 0.5 * swing + 0.1 * cast;
-        double ey = side * (0.98 + 0.12 * cast) + sway;
+        double ey = side * (0.98 + 0.3 * cast) + sway;
         double ez = 1.92 + bob + 0.9 * cast;
         double fx = 0.2 + swing + 0.12 * cast;
-        double fy = side * (0.98 + 0.2 * cast) + sway;
-        double fz = 1.3 + bob + 2.1 * cast;
+        double fy = side * (0.98 + 0.56 * cast) + sway;
+        double fz = 1.3 + bob + 1.9 * cast;
         b.cut(0, sy, sz, 0.23, ex, ey, ez, 0.21, LIMB, deep)
                 .cut(ex, ey, ez, 0.21, fx, fy, fz, 0.19, LIMB, bronze)
                 .cut(fx - 0.04 * (1 - cast), fy, fz + 0.1 - 0.2 * cast, 0.21, fx + 0.04 * (1 - cast), fy, fz - 0.14 + 0.32 * cast, 0.19,
@@ -107,24 +107,24 @@ final class TalosBeing {
     /** Its neck and helm from {@code neck} up: a Corinthian helm, the T of its visor dark with two pale eyes, a red crest. */
     private static void helm(BeingSketch b, double y, double neck, Color bronze, Color deep) {
         double low = neck + 0.16;
-        double high = neck + 0.88;
+        double high = neck + 0.8;
         b.cut(0.02, y, neck - 0.04, 0.22, 0.04, y, low + 0.06, 0.2, LIMB, deep)
-                .cut(new double[] {0.05, y, low}, new double[] {0.02, y, high}, new double[] {0.4, 0.36}, new double[] {0.46, 0.42}, GREAT,
+                .cut(new double[] {0.05, y, low}, new double[] {0.02, y, high}, new double[] {0.4, 0.36}, new double[] {0.5, 0.44}, GREAT,
                         bronze);
-        double front = 0.05 + 0.46 * 0.92;
+        double front = 0.05 + 0.5 * 0.92;
         double eye = low + 0.44;
         double[] out = {1, 0, 0.1};
         b.mark(VISOR, 0.11, out, front, y - 0.28, eye, front + 0.02, y, eye, front, y + 0.28, eye)
                 .mark(VISOR, 0.09, out, front + 0.01, y, eye, front - 0.02, y, low + 0.04)
                 .mark(EYES, 0.05, out, front + 0.02, y - 0.22, eye + 0.01, front + 0.02, y - 0.1, eye + 0.01)
                 .mark(EYES, 0.05, out, front + 0.02, y + 0.1, eye + 0.01, front + 0.02, y + 0.22, eye + 0.01);
-        double[][] crest = {{0.3, y, high - 0.02}, {0.08, y, high + 0.3}, {-0.26, y, high + 0.3}, {-0.5, y, high - 0.04},
+        double[][] crest = {{0.34, y, high - 0.02}, {0.14, y, high + 0.48}, {-0.26, y, high + 0.5}, {-0.56, y, high + 0.02},
             {-0.56, y, high - 0.42}};
         for (int i = 0; i + 1 < crest.length; i++) {
             double[] p = crest[i];
             double[] q = crest[i + 1];
             Color tone = i == 0 ? CREST_DARK : CREST;
-            b.cut(p, q, new double[] {0.07, 0.07}, new double[] {0.14, 0.14}, 4, tone);
+            b.cut(p, q, new double[] {0.06, 0.06}, new double[] {0.2, 0.2}, 4, tone);
         }
     }
 
@@ -169,8 +169,8 @@ final class TalosBeing {
         for (int side = -1; side <= 1; side += 2) {
             double[] at = leg[(side + 1) / 2];
             bones.bone(0.14, 0, side * 0.34, 1.5 + TALL, at[0], at[1], 0.84 + TALL / 2, at[2], at[3], 0.2)
-                    .bone(0.12, 0, side * 1.06 + sway, 2.56 + bob, 0.1, side * 1.16 + sway, 1.92 + bob + 0.9 * cast, 0.2, side * 1.16 + sway,
-                            1.3 + bob + 2.1 * cast);
+                    .bone(0.12, 0, side * 0.9 + sway, 2.56 + bob, 0.1, side * (0.98 + 0.3 * cast) + sway, 1.92 + bob + 0.9 * cast, 0.2,
+                            side * (0.98 + 0.56 * cast) + sway, 1.3 + bob + 1.9 * cast);
         }
         return bones;
     }

@@ -30,7 +30,7 @@ final class StormBeings {
     private static final Color THUNDERHEAD = new Color(58, 64, 104);
     private static final Color THUNDERHEAD_BASE = new Color(40, 44, 76);
     private static final Color BROW = new Color(30, 32, 58);
-    private static final Color ANVIL = new Color(132, 144, 194);
+    private static final Color ANVIL = new Color(112, 124, 176);
 
     private StormBeings() {
     }
