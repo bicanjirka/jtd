@@ -422,6 +422,17 @@ each set to what one application dealt under the old decaying rule.
   95 zones and sits at about a fifth of the tick budget, so a cap is not needed yet. Re-run it after raising
   a zone's lifetime or radius.
 
+### The Daemon's and the Yeti's Unchained add little to a team
+
+Their casts' numbers are first guesses, for the Scorcher's retune. Measured on the full Tier IV build (2026-12-20), Unchained
+adds 9 % to a team's mixed wave with the Daemon, 3 % with the Yeti and 12 % with the Dragon; alone it doubles the Daemon. The
+Daemon's hunt stops a few enemies where its older circle stopped a crowd, and the whole build is 15 % weaker in a team for it.
+
+- **Where:** the constants of `SoulHunt`, `Whiteout` and `DragonFlight` in `td.tower.scorcher`.
+- **Approach:** a wider or longer landing Daze for the hunt, a storm that starts wider for the Yeti. Measure with `BuildBench`
+  and `--each-node` on `full:4`, `full:4:scorcher.dragons_breath` and `full:4:scorcher.yetis_breath`: a build spelled out node
+  by node always gets the Daemon, the first captive Unchained accepts.
+
 ### Effect and specialization numbers are unbalanced placeholders
 
 Every number the effect-interactions and specialization work introduced was chosen to be plausible,
