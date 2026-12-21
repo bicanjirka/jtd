@@ -22,6 +22,7 @@ import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.spell.AutoCaster;
 import td.stat.DisruptionPenalty;
 import td.stat.TowerFreeze;
 import td.term.TermText;
@@ -75,6 +76,7 @@ class SniperSpellsTest {
     /** Ticks the tower once at {@code from}; the next tick. */
     private static int ticks(ComposedTower<SniperTower> tower, int from) {
         tower.beginTick(from);
+        AutoCaster.castAtOwnAim(tower);
         tower.doTick(from);
         return from + 1;
     }

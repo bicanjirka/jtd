@@ -195,7 +195,7 @@ final class BenchLane {
     }
 
     private static GameEngine engine(LevelDefinition level, long seed) {
-        GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(seed));
+        GameEngine engine = GameEngine.housePlayed(GameHost.noOp(), RandomSource.seeded(seed));
         engine.loadLevel(level);
         engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
         engine.getGameWorld().economy().apply(EconomyDelta.credits(GRANTED_CREDITS));

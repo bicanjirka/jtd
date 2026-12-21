@@ -103,7 +103,7 @@ public final class LevelPlay {
         LevelDefinition level = survey.level();
         GameEngine[] holder = new GameEngine[1];
         GameHost host = (x, y) -> holder[0].clearCell(x, y);
-        GameEngine engine = new GameEngine(host, RandomSource.seeded(span.from()
+        GameEngine engine = GameEngine.housePlayed(host, RandomSource.seeded(span.from()
                 .map(save -> seed * SAVE_SEED_STEP + save.nextWave()).orElse(seed)));
         holder[0] = engine;
         // Played on past the last life: up to the leak that would have lost, the play is the same, and the leaks

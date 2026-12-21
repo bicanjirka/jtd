@@ -1,0 +1,24 @@
+package td.tower.spell;
+
+/** How the player aims a spell, from no aim at all to one cell of a path. */
+public enum AimShape {
+    /** No aim: any press casts. */
+    GLOBAL,
+    /** A circle placed anywhere on the board. */
+    CIRCLE,
+    /** A line from the casting tower toward the cursor. */
+    LINE_FROM_CASTER,
+    /** A line drawn freely: where it starts and the way it heads. */
+    LINE_FREE,
+    /** One enemy. */
+    ENEMY,
+    /** One enemy or one tower. */
+    UNIT,
+    /** One cell of a path. */
+    PATH_CELL;
+
+    /** Whether the spell takes one unit, so a tap may cast it on the selection. */
+    public boolean takesOneUnit() {
+        return this == ENEMY || this == UNIT;
+    }
+}

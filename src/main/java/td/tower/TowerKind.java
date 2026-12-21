@@ -1,5 +1,6 @@
 package td.tower;
 
+import td.tower.spell.SpellCaster;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeNode;
@@ -58,6 +59,11 @@ public interface TowerKind {
      * tower is built.
      */
     BuffEmitter emitter();
+
+    /** The spell the player casts through it, while it owns one; frozen or not, which the tower answers for. */
+    default Optional<SpellCaster> spellCaster() {
+        return Optional.empty();
+    }
 
     /** Whether it never attacks, so it reaches no enemy on the path and earns through the towers it gives to. */
     boolean isPassive();

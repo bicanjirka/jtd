@@ -23,7 +23,7 @@ final class LongShotMechanic implements SniperMechanic {
     LongShotMechanic(int cost, LongShot shot) {
         this.cost = cost;
         this.shot = shot;
-        this.charge = new AbilityCharge(Ability.of(TowerTerm.LONG_SHOT, TowerTerm.PATIENCE, cost));
+        this.charge = new AbilityCharge(Ability.of(TowerTerm.LONG_SHOT, TowerTerm.PATIENCE, cost).castByPlayer());
     }
 
     @Override
@@ -32,8 +32,8 @@ final class LongShotMechanic implements SniperMechanic {
     }
 
     @Override
-    public boolean cast(SniperCasts casts) {
-        return casts.longShot(this.shot);
+    public Optional<LongShot> longShot() {
+        return Optional.of(this.shot);
     }
 
     @Override

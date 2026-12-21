@@ -55,7 +55,8 @@ public final class EnemySelection {
         return this.selected.filter(mob -> !mob.isDead() && mob.fate() == EnemyInspection.Fate.ALIVE);
     }
 
-    private static Optional<EnemyMob> nearest(EnemyMob[] roster, int x, int y) {
+    /** The enemy in {@code roster} a click at {@code x}, {@code y} picks: the nearest whose body it is close to. */
+    public static Optional<EnemyMob> nearest(EnemyMob[] roster, int x, int y) {
         Optional<EnemyMob> nearest = Optional.empty();
         double nearestDistance2 = Double.MAX_VALUE;
         for (EnemyMob mob : roster) {

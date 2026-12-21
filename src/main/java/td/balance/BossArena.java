@@ -111,7 +111,7 @@ final class BossArena {
 
     /** What {@code defence} leaves of the purse once built and bought in its order; none if the purse does not cover it. */
     OptionalInt left(BossDefence defence) {
-        GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(0));
+        GameEngine engine = GameEngine.housePlayed(GameHost.noOp(), RandomSource.seeded(0));
         engine.loadLevel(this.level(BossPower.standard().percent()));
         for (BossDefence.Post post : defence.posts()) {
             if (Turn.place(engine, post.type(), post.cell())

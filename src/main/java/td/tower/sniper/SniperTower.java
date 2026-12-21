@@ -18,6 +18,7 @@ import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerVisitor;
 import td.tower.TurretAim;
+import td.tower.spell.SpellCaster;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeNode;
 import td.util.RandomSource;
@@ -62,14 +63,15 @@ public final class SniperTower implements TowerKind {
     private final SniperFlights flights;
     private final SniperRifle rifle;
     private final SniperSpells spells;
+    private final SniperSpellCaster caster;
     private final SniperChase chase;
     private final SniperSheet sheet;
     private final SniperTells tells;
     private FireClock fireClock = new FireClock(COOLDOWN_MAX);
 
     SniperTower(TowerSite site, TowerStatPublisher published, OwnedMechanics<SniperMechanic> mechanics,
-                SteadyAim aim, SniperFlights flights, SniperRifle rifle, SniperSpells spells, SniperChase chase,
-                SniperSheet sheet, SniperTells tells) {
+                SteadyAim aim, SniperFlights flights, SniperRifle rifle, SniperSpells spells,
+                SniperSpellCaster caster, SniperChase chase, SniperSheet sheet, SniperTells tells) {
         this.mechanics = mechanics;
         this.site = site;
         this.published = published;
@@ -78,6 +80,7 @@ public final class SniperTower implements TowerKind {
         this.flights = flights;
         this.rifle = rifle;
         this.spells = spells;
+        this.caster = caster;
         this.chase = chase;
         this.sheet = sheet;
         this.tells = tells;
@@ -102,7 +105,7 @@ public final class SniperTower implements TowerKind {
         SniperSpells spells = new SniperSpells(parts.abilityBars(), parts.clock(), casts, sights, rifle);
         SniperChase chase = new SniperChase(sights, mechanics);
         return new SniperTower(parts.site(), parts.published(), mechanics, aim, flights, rifle, spells,
-                chase, new SniperSheet(aim, mechanics, sights::spec),
+                new SniperSpellCaster(mechanics, spells, sights), chase, new SniperSheet(aim, mechanics, sights::spec),
                 new SniperTells(parts.arming(), parts.statuses(), mechanics, chase::target,
                         () -> BarrelKind.of(parts.published().upgrades().owned(), barrels)));
     }
@@ -151,6 +154,7 @@ public final class SniperTower implements TowerKind {
     public void act(int gameTime) {
         this.aim.advance();
         this.spells.castReady(this.mechanics.all());
+        this.spells.continueAim();
         Optional<EnemyMob> aimed = this.spells.aimedAt();
         if (aimed.isPresent()) {
             // The rifle falls silent while a spell takes aim; its reload goes on.
@@ -166,6 +170,11 @@ public final class SniperTower implements TowerKind {
             target.filter(enemy -> this.site.faces(this.turretAim, enemy)).ifPresent(this::fire);
         }
         this.fireClock.advance(this.published.stats().attackRate());
+    }
+
+    @Override
+    public Optional<SpellCaster> spellCaster() {
+        return this.caster.owned() ? Optional.of(this.caster) : Optional.empty();
     }
 
     @Override

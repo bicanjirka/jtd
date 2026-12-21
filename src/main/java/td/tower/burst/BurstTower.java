@@ -17,6 +17,7 @@ import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerVisitor;
 import td.tower.TurnClock;
+import td.tower.spell.SpellCaster;
 import td.tower.targeting.PreferringSelector;
 import td.tower.targeting.RandomSelector;
 import td.tower.targeting.TargetSelector;
@@ -61,6 +62,7 @@ public final class BurstTower implements TowerKind {
     private final TargetSelector randomAim;
     private final BurstParts parts;
     private final BurstScene scene;
+    private final BurstSpellCaster caster;
     private final BurstSheet sheet = new BurstSheet();
     // Both threads ask for the fork, and every frame does; it follows the mechanics alone, so it is cached per mechanic
     // list, which a purchase replaces whole.
@@ -77,6 +79,7 @@ public final class BurstTower implements TowerKind {
         this.randomAim = PreferringSelector.priority(new RandomSelector(random));
         this.parts = BurstParts.of(parts, enemies, () -> this.spec(this.mechanics.all()));
         this.scene = new BurstScene(this.site, this.published, enemies, this.parts, () -> this.spec(this.mechanics.all()));
+        this.caster = new BurstSpellCaster(mechanics, () -> this.spec(this.mechanics.all()), enemies, this.parts);
     }
 
     /**
@@ -115,6 +118,11 @@ public final class BurstTower implements TowerKind {
     @Override
     public boolean isPassive() {
         return false;
+    }
+
+    @Override
+    public Optional<SpellCaster> spellCaster() {
+        return this.caster.owned() ? Optional.of(this.caster) : Optional.empty();
     }
 
 

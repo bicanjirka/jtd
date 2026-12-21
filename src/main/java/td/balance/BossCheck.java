@@ -120,7 +120,7 @@ public final class BossCheck {
     }
 
     private static GameEngine loaded(LevelDefinition level) {
-        GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(0));
+        GameEngine engine = GameEngine.housePlayed(GameHost.noOp(), RandomSource.seeded(0));
         engine.loadLevel(level);
         return engine;
     }

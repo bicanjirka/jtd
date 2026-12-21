@@ -22,8 +22,13 @@ public final class ExperienceAwarder implements WalkEndListener {
 
     private final TowerRoster towers;
 
-    public ExperienceAwarder(TowerRoster towers) {
+    private ExperienceAwarder(TowerRoster towers) {
         this.towers = towers;
+    }
+
+    /** What pays the towers of {@code towers} for every walk that ends. */
+    public static ExperienceAwarder awarding(TowerRoster towers) {
+        return new ExperienceAwarder(towers);
     }
 
     @Override

@@ -79,7 +79,7 @@ public final class LevelKinds {
 
     /** The kinds the level's rounds send, in the order they first appear. */
     private static List<String> kindsIn(LevelDefinition level) {
-        GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(SEED));
+        GameEngine engine = GameEngine.housePlayed(GameHost.noOp(), RandomSource.seeded(SEED));
         engine.loadLevel(level);
         LoadedLevel loaded = engine.getGameWorld().level();
         Set<String> kinds = new LinkedHashSet<>();

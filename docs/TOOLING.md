@@ -25,7 +25,8 @@ still have rows of their own (Held), against the same budget. "Panel pulse" is w
 side panels (the Upgrades panel's states, the Info pane's sheet and its layout), "Panel paint" the paint of both whole, which
 the game does only where something changed; a tower of each type and then an enemy is selected in turn. The click that
 selects is not timed. A pulse comes every six ticks, as often as at super-fast speed, and a pass holds too few of the
-slowest for a p99 of its own: the panels' p99 is that of every pulse of the run.
+slowest for a p99 of its own: the panels' p99 is that of every pulse of the run. No player casts there: each tower
+casts its player's spell itself, as in the balance tools (`GameEngine.housePlayed`).
 
 ### Which run when
 

@@ -23,6 +23,7 @@ import td.tower.TowerStats;
 import td.tower.TowerVisitor;
 import td.tower.ability.AbilityUnits;
 import td.tower.proc.Proc;
+import td.tower.spell.SpellCaster;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.OwnedMechanics;
@@ -47,6 +48,7 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
     private final TowerParts parts;
     private final OwnedMechanics<Mechanic> mechanics;
     private StatModifiers<TowerStat> given = StatModifiers.none();
+    private Optional<SpellCaster> caster = Optional.empty();
 
     private FakeTower(GameWorld world, TowerParts parts, MechanicCatalogue<Mechanic> mechanics) {
         this.world = world;
@@ -72,6 +74,18 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
         ComposedTower<FakeTower> tower = offering(context, x, y, UpgradeTree.none());
         tower.kind().given = buff;
         return tower;
+    }
+
+    /** A tower with no upgrades whose player's spell {@code caster} casts. */
+    public static ComposedTower<FakeTower> casting(GameWorld context, int x, int y, SpellCaster caster) {
+        ComposedTower<FakeTower> tower = offering(context, x, y, UpgradeTree.none());
+        tower.kind().caster = Optional.of(caster);
+        return tower;
+    }
+
+    @Override
+    public Optional<SpellCaster> spellCaster() {
+        return this.caster;
     }
 
     /** A tower with no upgrades and {@code procs} of its own, as if born with them. */

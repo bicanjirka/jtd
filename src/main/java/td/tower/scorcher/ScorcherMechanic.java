@@ -17,8 +17,8 @@ public interface ScorcherMechanic extends Mechanic {
     default void serve(ScorcherFuel fuel) {
     }
 
-    /** The stream drew {@code fuel} from the tank: what its ability earns by it. */
-    default void burned(float fuel) {
+    /** The stream drew {@code fuel} from the tank at {@code gameTime}: what its ability earns by it. */
+    default void burned(float fuel, int gameTime) {
     }
 
     /** Whether its ability, once its cost is in, breaks the captive loose. */

@@ -64,7 +64,7 @@ import java.util.Set;
 public final class GameSaveText {
 
     /** The version this game writes and reads. */
-    static final int FORMAT = 23;
+    static final int FORMAT = 24;
     private static final int TOWER_FIELDS = 7;
     private static final int BREACH_FIELDS = 7;
     private static final int SOLD_FIELDS = 5;
@@ -121,6 +121,11 @@ public final class GameSaveText {
             magazine.shells().forEach(shell -> text.append(' ').append(shell.name()));
             text.append('\n');
         }
+        if (!save.spells().isEmpty()) {
+            text.append("spells ").append(save.spells().stock());
+            save.spells().slots().forEach(slot -> text.append(' ').append(slot));
+            text.append('\n');
+        }
         for (BreachSave saved : save.breaches()) {
             Breach breach = saved.breach();
             text.append("breach ").append(saved.lane()).append(' ').append(breach.wall()).append(' ').append(breach.by())
@@ -171,6 +176,7 @@ public final class GameSaveText {
         List<TowerSave> towers = new ArrayList<>();
         List<MagazineLoad> magazines = new ArrayList<>();
         List<BreachSave> breaches = new ArrayList<>();
+        SpellsSave spells = SpellsSave.none();
         Set<String> stated = new HashSet<>();
         // A Windows editor may save the text with a byte order mark, which strip() keeps.
         String unmarked = text.startsWith("﻿") ? text.substring(1) : text;
@@ -231,6 +237,13 @@ public final class GameSaveText {
                         }
                         breaches.add(breach.get());
                     }
+                    case "spells" -> {
+                        int stock = Integer.parseInt(words[1]);
+                        if (stock < 0) {
+                            return Read.problem("Not a stock: " + line);
+                        }
+                        spells = new SpellsSave(stock, Arrays.asList(words).subList(2, words.length));
+                    }
                     case "economy" -> economy = Optional.of(new EconomyState(Integer.parseInt(words[1]),
                             Integer.parseInt(words[2]), Integer.parseInt(words[3])));
                     case "tower" -> {
@@ -256,13 +269,13 @@ public final class GameSaveText {
         }
         return Read.of(GameSave.of(level, wave, economy.get(), towers).withSeed(seed)
                 .withHistory(new RoundHistory(leaked, bonuses)).withDamage(DamageCount.of(damage, pure)).withMagazines(magazines)
-                .withBreaches(breaches).withSold(new TowerTotals(sold)).withBosses(bosses));
+                .withBreaches(breaches).withSold(new TowerTotals(sold)).withBosses(bosses).withSpells(spells));
     }
 
     /** How many words a line starting with {@code key} has at least, the key included. */
     private static int fieldsOf(String key) {
         return switch (key) {
-            case "format", "wave", "seed" -> 2;
+            case "format", "wave", "seed", "spells" -> 2;
             case "bonus", "damage", "truedamage" -> 3;
             case "economy" -> 4;
             case "magazine" -> 4;

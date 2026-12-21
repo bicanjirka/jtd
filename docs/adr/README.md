@@ -114,6 +114,7 @@ Records in force (a record's own status line says whether a later one amends it)
 | [0050](0050-turned-lanes-run-forward-only-with-a-new-round.md) | Turned lanes run forward only with a new round |
 | [0051](0051-a-kept-ability-bar-is-build-state.md) | A kept ability bar is build state a save keeps |
 | [0052](0052-after-the-outcome-the-game-plays-on-and-the-ledger-is-closed.md) | After the outcome the game plays on and the ledger is closed |
+| [0053](0053-a-players-cast-is-a-request-the-engine-resolves.md) | A player's cast is a request of board points, and the engine alone resolves it |
 
 Superseded and retired (history; these statuses never change again):
 

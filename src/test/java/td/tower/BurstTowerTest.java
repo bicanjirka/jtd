@@ -20,6 +20,7 @@ import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Path;
 import td.path.Vec2;
+import td.spell.AutoCaster;
 import td.stat.TowerFreeze;
 import td.tower.ability.AbilityBar;
 import td.tower.burst.ArcMechanic;
@@ -200,6 +201,8 @@ class BurstTowerTest {
 
     private void run(ComposedTower<BurstTower> tower, int ticks) {
         for (int i = 0; i < ticks; i++) {
+            tower.beginTick(this.now);
+            AutoCaster.castAtOwnAim(tower);
             tower.doTick(this.now++);
         }
     }
@@ -209,6 +212,7 @@ class BurstTowerTest {
         for (int i = 0; i < ticks; i++) {
             for (ComposedTower<BurstTower> tower : towers) {
                 tower.beginTick(this.now);
+                AutoCaster.castAtOwnAim(tower);
                 tower.doTick(this.now);
             }
             this.now++;
@@ -237,6 +241,8 @@ class BurstTowerTest {
 
     private void runUntil(ComposedTower<BurstTower> tower, BooleanSupplier done) {
         for (int i = 0; i < PATIENCE && !done.getAsBoolean(); i++) {
+            tower.beginTick(this.now);
+            AutoCaster.castAtOwnAim(tower);
             tower.doTick(this.now++);
         }
     }
@@ -266,6 +272,7 @@ class BurstTowerTest {
         FakeEnemyMob heavy = near(tower, 1, 0).withMaxHealthPoints(1_000_000);
         world.enemies().setEnemies(new FakeEnemyMob[] {heavy});
         for (int t = 0; t < PATIENCE && magicHits(heavy).isEmpty() && !heavy.hasEffect(EffectKind.POISON); t++) {
+            AutoCaster.castAtOwnAim(tower);
             tower.doTick(t);
         }
         return heavy;

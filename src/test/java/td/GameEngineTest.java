@@ -46,6 +46,8 @@ import td.fixtures.BoardFixtures;
 import td.fixtures.CapturedLog;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeGameHost;
+import td.fixtures.FakeSpellCaster;
+import td.fixtures.FakeTower;
 import td.fixtures.LevelFixtures;
 import td.fixtures.MagazineFixtures;
 import td.fixtures.TowerFixtures;
@@ -69,6 +71,9 @@ import td.save.BreachSave;
 import td.save.GameSave;
 import td.save.GameSaveText;
 import td.save.TowerSave;
+import td.spell.AimInput;
+import td.spell.CastRequest;
+import td.spell.SpellSource;
 import td.stat.DisruptionAura;
 import td.stat.TowerFreeze;
 import td.stat.TowerFreezes;
@@ -90,6 +95,7 @@ import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.sniper.SniperTower;
+import td.tower.spell.AimShape;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
@@ -290,6 +296,30 @@ class GameEngineTest {
         // An attack-speed penalty subtracts from the rate, so 30% leaves 70% of the shots.
         assertThat(jammedRate.current() / jammedRate.base()).isCloseTo(0.7f, within(0.02f));
         assertThat(fireRate(tower).current()).isEqualTo(fireRate(tower).base());
+    }
+
+    @Test
+    void aCastAskedForBetweenWavesIsDroppedAndOneAskedForInAWaveLandsOnItsNextTick() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("slow"), RoundDefinition.of("slow")), 1000)
+                .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("slow").withBaseSpeed(0.1f))));
+        engine.getGameWorld().playtestRules().setSpellsCastThemselves(false);
+        FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.CIRCLE, 0);
+        engine.getGameWorld().towers().add(FakeTower.casting(engine.getGameWorld(), 2, 2, caster));
+        CastRequest cast = new CastRequest(new SpellSource.OfTower(TowerFactory.Type.SNIPER), 0,
+                new AimInput.AtPoint(new Vec2(BoardFixtures.cellCenter(4), BoardFixtures.cellCenter(4))));
+        engine.getGameWorld().spells().publishBar(CellHighlight.none());
+
+        engine.getGameWorld().spells().request(cast);
+        engine.doTick(1);
+        engine.nextWave();
+        engine.doTick(2);
+        boolean castBetweenWaves = !caster.casts().isEmpty();
+        engine.getGameWorld().spells().request(cast);
+        engine.doTick(3);
+
+        assertThat(castBetweenWaves).isFalse();
+        assertThat(caster.casts()).hasSize(1);
     }
 
     @Test

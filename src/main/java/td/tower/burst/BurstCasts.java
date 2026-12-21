@@ -21,9 +21,9 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * What a Burst's abilities do when their bars are full: prime the next stone with an Arc, strike with the
- * Stormcaller's lightning or call its Storm Cloud, or send the Hexer's hexes or bind its Effigy, on the enemies in
- * reach; each casts only when it finds a target. It remembers the last cast of the fight.
+ * What a Burst's own abilities do when their bars are full: prime the next stone with an Arc, strike with the
+ * Stormcaller's lightning, or send the Hexer's hexes, on the enemies in reach; each casts only when it finds a target.
+ * It remembers the last cast of the fight, the player's spells too.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BurstCasts {
@@ -34,27 +34,23 @@ final class BurstCasts {
     private final AbilityBars abilityBars;
     private final BurstLightning lightning;
     private final BurstHexes hexes;
-    private final BurstClouds clouds;
-    private final BurstEffigies effigies;
     private Optional<CastMoment> lastCast = Optional.empty();
 
     BurstCasts(TurnClock clock, TowerStatPublisher published, TowerStatuses statuses, AbilityBars abilityBars,
-               BurstLightning lightning, BurstHexes hexes, BurstClouds clouds, BurstEffigies effigies) {
+               BurstLightning lightning, BurstHexes hexes) {
         this.clock = clock;
         this.published = published;
         this.statuses = statuses;
         this.abilityBars = abilityBars;
         this.lightning = lightning;
         this.hexes = hexes;
-        this.clouds = clouds;
-        this.effigies = effigies;
     }
 
-    /** Whether an ability in {@code owned} is full and waits for a target. */
+    /** Whether an ability in {@code owned} that the tower casts itself is full and waits for a target. */
     static boolean anyReady(List<BurstMechanic> owned) {
         // Asked of every Burst in every frame, so it reads the bars in place rather than listing their states.
         for (BurstMechanic mechanic : owned) {
-            if (mechanic.ability().filter(AbilityCharge::isReady).isPresent()) {
+            if (mechanic.ability().filter(charge -> charge.isReady() && !charge.ability().byPlayer()).isPresent()) {
                 return true;
             }
         }
@@ -79,6 +75,11 @@ final class BurstCasts {
         if (!cast.isEmpty()) {
             this.lastCast = Optional.of(new CastMoment(cast.getLast(), this.clock.now()));
         }
+    }
+
+    /** Notes {@code spell}, cast by the player now, as the last cast. */
+    void notePlayerCast(Term spell) {
+        this.lastCast = Optional.of(new CastMoment(spell, this.clock.now()));
     }
 
     /** The ability cast last this fight, if any. */
@@ -149,11 +150,6 @@ final class BurstCasts {
                         BurstCasts.this.published.stats(), Casting.this.marks);
             }
 
-            @Override
-            public boolean stormCloud(float boltPoints, float seconds, float paceSeconds, float radiusCells) {
-                return BurstCasts.this.clouds.form(Casting.this.inReach, boltPoints, seconds, paceSeconds, radiusCells,
-                        Casting.this.marks);
-            }
         }
 
         /** The Hexer's spells, on the enemies in range this tick. */
@@ -165,11 +161,6 @@ final class BurstCasts {
                         Casting.this.marks);
             }
 
-            @Override
-            public boolean effigy(float seconds, float share, float radiusCells) {
-                return BurstCasts.this.effigies.bind(Casting.this.inReach, seconds, share, radiusCells,
-                        Casting.this.marks);
-            }
         }
     }
 

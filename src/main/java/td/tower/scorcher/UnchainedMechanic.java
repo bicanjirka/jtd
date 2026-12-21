@@ -39,13 +39,13 @@ public final class UnchainedMechanic implements ScorcherMechanic {
     public void serve(ScorcherFuel fuel) {
         if (fuel != this.serving.fuel()) {
             this.serving = new Serving(fuel, fuel.breakout().map(breakout -> new AbilityCharge(
-                    Ability.of(TowerTerm.UNCHAINED, TowerTerm.STRAIN, breakout.cost()))));
+                    Ability.of(TowerTerm.UNCHAINED, TowerTerm.STRAIN, breakout.cost()).castByPlayer())));
         }
     }
 
     @Override
-    public void burned(float fuel) {
-        this.serving.charge().ifPresent(bar -> bar.earn(AbilityUnits.of(fuel / this.fuelPerUnit)));
+    public void burned(float fuel, int gameTime) {
+        this.serving.charge().ifPresent(bar -> bar.earn(AbilityUnits.of(fuel / this.fuelPerUnit), gameTime));
     }
 
     @Override

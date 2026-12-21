@@ -6,6 +6,7 @@ import td.enemy.EnemyMob;
 import td.tower.AbilityBars;
 import td.tower.TowerTerm;
 import td.tower.TurnClock;
+import td.tower.ability.AbilityCharge;
 import td.util.ThreadConfined;
 
 import java.util.List;
@@ -13,8 +14,8 @@ import java.util.Optional;
 import java.util.function.UnaryOperator;
 
 /**
- * The Sniper's spells at work: a Snap Shot fired at once, and a Long Shot's aim, which holds the rifle silent until it
- * fires or breaks. The aim is fight state: a freeze and a wave's end break it, and a broken aim fires nothing, so the
+ * The Sniper's spells at work: a Snap Shot fired at once, and a Long Shot's aim, taken where the player casts it, which
+ * holds the rifle silent until it fires or breaks. The aim is fight state: a freeze and a wave's end break it, and a broken aim fires nothing, so the
  * spell keeps its cost.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
@@ -28,7 +29,7 @@ final class SniperSpells implements SniperCasts {
     private final CastWatch casts;
     private final SniperSights sights;
     private final SniperRifle rifle;
-    private Optional<EnemyMob> aimedAt = Optional.empty();
+    private Optional<LongShotAim> aim = Optional.empty();
     private int aimedTicks;
 
     SniperSpells(AbilityBars bars, TurnClock clock, CastWatch casts, SniperSights sights, SniperRifle rifle) {
@@ -39,14 +40,17 @@ final class SniperSpells implements SniperCasts {
         this.rifle = rifle;
     }
 
-    /** Casts every spell in {@code owned} whose cost is in, in the order bought; only a shot that fired pays. */
+    /**
+     * Casts every spell in {@code owned} whose cost is in that the tower casts itself, in the order bought; only a shot
+     * that fired pays.
+     */
     void castReady(List<? extends SniperSpellMechanic> owned) {
         this.bars.castReady(owned, mechanic -> mechanic.cast(this));
     }
 
     @Override
     public boolean snapShot() {
-        if (this.aimedAt.isPresent()) {
+        if (this.aim.isPresent()) {
             return false;
         }
         Optional<EnemyMob> caster = this.casts.unclaimedOn(this.clock.now()).flatMap(this.sights::pickAmong);
@@ -55,34 +59,48 @@ final class SniperSpells implements SniperCasts {
         return claim.isPresent();
     }
 
-    @Override
-    public boolean longShot(LongShot shot) {
-        if (this.aimedAt.isEmpty()) {
-            this.aimedAt = this.sights.healthiestInSight();
-            this.aimedTicks = 0;
+    /** Takes aim with {@code shot} at {@code target}; {@code charge} pays once it fires. */
+    void aimLongShot(EnemyMob target, LongShot shot, AbilityCharge charge) {
+        this.aim = Optional.of(new LongShotAim(target, shot, charge));
+        this.aimedTicks = 0;
+    }
+
+    /**
+     * Goes on with a Long Shot's aim, if one is taken, and fires once the aim is long enough, which pays its cost. An
+     * aim at an enemy it no longer sees breaks: nothing fires, and the spell keeps its cost.
+     */
+    void continueAim() {
+        if (this.aim.isEmpty()) {
+            return;
         }
-        this.aimedAt = this.aimedAt.filter(this.sights::sees);
-        if (this.aimedAt.isEmpty()) {
-            return false;
+        LongShotAim held = this.aim.get();
+        if (!this.sights.sees(held.target())) {
+            this.aim = Optional.empty();
+            return;
         }
         this.aimedTicks++;
-        if (this.aimedTicks < shot.aimTicks()) {
-            return false;
+        if (this.aimedTicks < held.shot().aimTicks()) {
+            return;
         }
-        EnemyMob target = this.aimedAt.orElseThrow();
-        this.aimedAt = Optional.empty();
-        this.rifle.cast(target, fired -> fired.scaledBy(shot.damageFactor()).castAs(TowerTerm.LONG_SHOT),
+        this.aim = Optional.empty();
+        this.rifle.cast(held.target(), fired -> fired.scaledBy(held.shot().damageFactor()).castAs(TowerTerm.LONG_SHOT),
                 CastClaim.none());
-        return true;
+        if (held.charge().isReady()) {
+            held.charge().spend();
+        }
     }
 
     /** The enemy a Long Shot aims at now, which holds the rifle silent; empty while none does. */
     Optional<EnemyMob> aimedAt() {
-        return this.aimedAt;
+        return this.aim.map(LongShotAim::target);
     }
 
     /** The aim, if any, breaks: nothing fires and the spell keeps its cost. */
     void breakAim() {
-        this.aimedAt = Optional.empty();
+        this.aim = Optional.empty();
+    }
+
+    /** A Long Shot's aim: at whom, with which shot, and the charge that pays once it fires. */
+    private record LongShotAim(EnemyMob target, LongShot shot, AbilityCharge charge) {
     }
 }

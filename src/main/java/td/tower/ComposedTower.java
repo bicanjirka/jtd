@@ -7,6 +7,7 @@ import td.stat.StatModifiers;
 import td.tower.ability.AbilityBar;
 import td.tower.ability.AbilityState;
 import td.tower.ability.AbilityUnits;
+import td.tower.spell.SpellCaster;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeRemoval;
 import td.tower.upgrade.UpgradeState;
@@ -221,6 +222,11 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     @Override
     public boolean isBlinded() {
         return this.made.parts().published().stats().missChance() > 0f;
+    }
+
+    @Override
+    public Optional<SpellCaster> spellCaster() {
+        return this.made.kind().spellCaster().map(caster -> this.frozen ? new IcedSpellCaster(caster) : caster);
     }
 
     @Override

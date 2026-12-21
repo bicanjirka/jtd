@@ -11,10 +11,4 @@ interface SniperCasts {
      * shot has claimed: it claims the cast, so no other Sniper spends one on it while the shot flies. Whether it fired.
      */
     boolean snapShot();
-
-    /**
-     * Takes aim as {@code shot} says at the healthiest enemy in sight anywhere, or goes on aiming, and fires once the
-     * aim is long enough. Whether it fired: an aim that breaks fires nothing.
-     */
-    boolean longShot(LongShot shot);
 }

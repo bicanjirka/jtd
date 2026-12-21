@@ -10,12 +10,12 @@ import td.enemy.EnemyRoster;
 import td.enemy.EnemySelection;
 import td.enemy.EnemyWatches;
 import td.enemy.HitFeed;
-import td.enemy.ObserveLog;
 import td.enemy.PhaseTurn;
 import td.enemy.WalkSettlement;
 import td.path.Lane;
 import td.path.Path;
 import td.projectile.ProjectileRoster;
+import td.spell.PlayerSpells;
 import td.stat.DaylightField;
 import td.stat.DisruptionField;
 import td.stat.TowerFreezes;
@@ -64,6 +64,7 @@ public class GameWorld {
     private final EnemySelection enemySelection = new EnemySelection();
     private final EnemyObservation enemyObservation;
     private final EnemyWatches watches;
+    private final PlayerSpells spells;
     private volatile LoadedLevel level = LoadedLevel.none();
 
     public GameWorld(GameHost mainApp) {
@@ -78,9 +79,11 @@ public class GameWorld {
         this.zones = new ZoneRoster(this.enemies);
         this.watches = new EnemyWatches(this.enemies, () -> this.getBoard().scale());
         this.towers = new TowerRoster(mainApp, this.economy, this::getBoard);
-        this.enemyObservation = new EnemyObservation(ObserveLog.toSessionLog(), this.towers::attackerName);
+        this.enemyObservation = EnemyObservation.toSessionLog(this.towers::attackerName);
         this.enemies.addWalkEndListener(new WalkSettlement(this.economy, this.playtestRules));
-        this.enemies.addWalkEndListener(new ExperienceAwarder(this.towers));
+        this.enemies.addWalkEndListener(ExperienceAwarder.awarding(this.towers));
+        this.spells = new PlayerSpells(this.towers, this.enemies, this.enemySelection, this::getBoard,
+                this.playtestRules::spellsCastThemselves);
     }
 
     public PlaytestRules playtestRules() {
@@ -102,6 +105,11 @@ public class GameWorld {
 
     public TowerRoster towers() {
         return this.towers;
+    }
+
+    /** The player's spells: the bar, and the casts asked for. */
+    public PlayerSpells spells() {
+        return this.spells;
     }
 
     public ProjectileRoster projectiles() {

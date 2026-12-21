@@ -17,8 +17,8 @@ import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.spell.AutoCaster;
 import td.stat.TowerFreeze;
-import td.tower.ability.AbilityBar;
 import td.tower.scorcher.Aftermath;
 import td.tower.scorcher.AftermathMechanic;
 import td.tower.scorcher.BurningLine;
@@ -111,6 +111,7 @@ class ScorcherCaptiveTest {
     private static void tickThrough(ComposedTower<ScorcherTower> tower, int fromInclusive, int toInclusive) {
         for (int t = fromInclusive; t <= toInclusive; t++) {
             tower.beginTick(t);
+            AutoCaster.castAtOwnAim(tower);
             tower.doTick(t);
         }
     }
@@ -121,6 +122,7 @@ class ScorcherCaptiveTest {
         while (!done.getAsBoolean()) {
             assertThat(t - from).as("ticks waited").isLessThan(AT_MOST);
             tower.beginTick(t);
+            AutoCaster.castAtOwnAim(tower);
             tower.doTick(t);
             t++;
         }
@@ -296,21 +298,21 @@ class ScorcherCaptiveTest {
 
     @ParameterizedTest
     @MethodSource("captives")
-    void itsCaptiveBreaksLooseOnlyOnceChargedAndPaysTheCostItsBarShowsStoppingAnEnemyOutOfReach(UpgradeNode captive) {
+    void itsCaptiveBreaksLooseOnlyOnceChargedAndSpendsTheOneChargeItsBarHoldsStoppingAnEnemyOutOfReach(
+            UpgradeNode captive) {
         ComposedTower<ScorcherTower> tower = this.tower(captive, LOOSE);
         FakeEnemyMob away = FakeEnemyMob.at(400, 112);
         EnemyFixtures.spawn(this.board, away);
         tickThrough(tower, 1, 5);
         boolean stoppedUncharged = stopped(away);
-        int cost = tower.abilities().getFirst().ability().cost();
 
         tower.fillAbilityBars();
         tickThrough(tower, 6, 6);
-        tickUntil(tower, 7, () -> tower.kind().looseCaptives().isEmpty());
+        tickUntil(tower, 7, () -> tower.kind().lingering().looseCaptives().isEmpty());
 
         assertThat(stoppedUncharged).isFalse();
         assertThat(stopped(away)).isTrue();
-        assertThat(strain(tower)).isEqualTo(AbilityBar.CAPACITY - cost);
+        assertThat(strain(tower)).isZero();
     }
 
     @Test
@@ -324,7 +326,7 @@ class ScorcherCaptiveTest {
         tower.fillAbilityBars();
         tickThrough(tower, 2, 2);
 
-        assertThat(tower.kind().looseCaptives()).singleElement()
+        assertThat(tower.kind().lingering().looseCaptives()).singleElement()
                 .satisfies(loose -> assertThat(loose.at().y()).isEqualTo(112d));
     }
 
@@ -336,14 +338,14 @@ class ScorcherCaptiveTest {
         tickThrough(tower, 1, 1);
         tower.fillAbilityBars();
         tickThrough(tower, 2, 3);
-        boolean looseBefore = !tower.kind().looseCaptives().isEmpty();
+        boolean looseBefore = !tower.kind().lingering().looseCaptives().isEmpty();
         int pouredBefore = away.appliedEffects().size();
 
         tower.downgrade(DAEMON);
         tickThrough(tower, 4, 10);
 
         assertThat(looseBefore).isTrue();
-        assertThat(tower.kind().looseCaptives()).isEmpty();
+        assertThat(tower.kind().lingering().looseCaptives()).isEmpty();
         assertThat(away.appliedEffects()).hasSize(pouredBefore);
     }
 
@@ -418,7 +420,7 @@ class ScorcherCaptiveTest {
         tickThrough(tower, 1, 1);
         tower.fillAbilityBars();
         tickThrough(tower, 2, 2);
-        tickUntil(tower, 3, () -> tower.kind().looseCaptives().isEmpty());
+        tickUntil(tower, 3, () -> tower.kind().lingering().looseCaptives().isEmpty());
         return away.appliedEffects();
     }
 
@@ -460,12 +462,12 @@ class ScorcherCaptiveTest {
         assertThat(this.burningGround()).anySatisfy(zone -> assertThat(zone.x()).isGreaterThan(112 + 2 * reach));
     }
 
-    /** Breaks the captive of {@code tower} loose on tick 2, its turn its last; its first turn loose is tick 3. */
+    /** Breaks the captive of {@code tower} loose as tick 2 starts; its first turn loose is tick 2. */
     private static void breakLoose(ComposedTower<ScorcherTower> tower) {
         tickThrough(tower, 1, 1);
         tower.fillAbilityBars();
         tickThrough(tower, 2, 2);
-        assertThat(tower.kind().looseCaptives()).hasSize(1);
+        assertThat(tower.kind().lingering().looseCaptives()).hasSize(1);
     }
 
     /** A row of enemies out of every tower's reach, each a leap from the next but not two, the first the weakest. */
@@ -504,7 +506,9 @@ class ScorcherCaptiveTest {
         List<Float> pours = new ArrayList<>();
 
         for (int i = 0; i < row.length; i++) {
-            tickThrough(tower, 3 + i, 3 + i);
+            if (i > 0) {
+                tickThrough(tower, 2 + i, 2 + i);
+            }
             pours.add(fuelApplied(row[i].appliedEffects(), EffectKind.SOULFIRE));
             row[i].invalidate();
         }
@@ -522,9 +526,9 @@ class ScorcherCaptiveTest {
         ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
         breakLoose(tower);
 
-        int next = tickUntil(tower, 3, () -> tower.kind().looseCaptives().isEmpty());
+        int next = tickUntil(tower, 3, () -> tower.kind().lingering().looseCaptives().isEmpty());
 
-        assertThat(next - 3).isEqualTo(4 * SECOND);
+        assertThat(next - 2).isEqualTo(4 * SECOND);
     }
 
     @Test
@@ -537,7 +541,7 @@ class ScorcherCaptiveTest {
 
         tickThrough(tower, 3, 3);
 
-        assertThat(tower.kind().looseCaptives()).isEmpty();
+        assertThat(tower.kind().lingering().looseCaptives()).isEmpty();
     }
 
     @Test
@@ -547,7 +551,7 @@ class ScorcherCaptiveTest {
         breakLoose(tower);
 
         int t = 3;
-        while (!tower.kind().looseCaptives().isEmpty()) {
+        while (!tower.kind().lingering().looseCaptives().isEmpty()) {
             tickThrough(tower, t, t);
             if ((t - 2) % (2 * SECOND) == 0) {
                 row[(t - 2) / (2 * SECOND) - 1].invalidate();
@@ -555,7 +559,7 @@ class ScorcherCaptiveTest {
             t++;
         }
 
-        assertThat(t - 3).isEqualTo(10 * SECOND);
+        assertThat(t - 2).isEqualTo(10 * SECOND);
     }
 
     @Test
@@ -581,7 +585,7 @@ class ScorcherCaptiveTest {
         FakeEnemyMob late = FakeEnemyMob.at(400 + 1.6 * BoardFixtures.SCALE, 112);
         EnemyFixtures.spawn(world, middle, late);
         breakLoose(tower);
-        tickUntil(tower, 3, () -> tower.kind().looseCaptives().isEmpty());
+        tickUntil(tower, 3, () -> tower.kind().lingering().looseCaptives().isEmpty());
         return List.of(stops(middle.appliedEffects(), EffectKind.FREEZE), stops(late.appliedEffects(), EffectKind.FREEZE));
     }
 

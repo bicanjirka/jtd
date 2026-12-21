@@ -4,5 +4,6 @@
 - A play is reproducible from its seed and its action log: randomness only from a seeded `RandomSource`,
   and no order that follows a hash or the clock.
 - A tool drives the engine through its public API with a headless `GameHost` (`GameHost.noOp()` unless the
-  play must answer one), never Swing. Nothing in the game imports `td.balance`; the import map holds that.
+  play must answer one), never Swing. It builds the engine with `GameEngine.housePlayed`, so with no player at it every
+  tower casts its player's spell itself. Nothing in the game imports `td.balance`; the import map holds that.
 - Every stored sheet and page is written and read through `ReportPage`, so every sheet has one format.

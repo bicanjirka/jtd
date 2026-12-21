@@ -6,5 +6,5 @@ package td.tower;
  */
 public interface Tower extends TowerPosition, TowerIdentity, TowerReach, UpgradeHolder, UpgradeOffers, UpgradeBuyer,
         TowerRefunds, SheetSource, TowerAppearance, TowerMoments, TowerTurn, TowerLifecycle, BuffEmitter, BuffReceiver,
-        XpEarner, TowerRecordKeeper, DamageReadout {
+        XpEarner, TowerRecordKeeper, DamageReadout, SpellHolder {
 }

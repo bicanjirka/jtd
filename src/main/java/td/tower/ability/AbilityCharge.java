@@ -10,6 +10,8 @@ public final class AbilityCharge {
     private final Ability ability;
     // One immutable bar replaced whole: a save between rounds reads it off the game loop.
     private volatile AbilityBar bar;
+    // The tick a player's charge became ready; one that starts a wave ready counts from before every other.
+    private volatile int readySince;
 
     public AbilityCharge(Ability ability) {
         this.ability = ability;
@@ -20,9 +22,23 @@ public final class AbilityCharge {
         return this.ability;
     }
 
-    /** Adds what the tower earned; what the bar cannot hold is lost. */
-    public void earn(AbilityUnits earned) {
-        this.bar = this.bar.earning(earned);
+    /**
+     * Adds what the tower earned at {@code gameTime}; what the bar cannot hold is lost. A bar the player casts from holds
+     * one charge: it takes nothing past its cost.
+     */
+    public void earn(AbilityUnits earned, int gameTime) {
+        boolean wasReady = this.bar.isReady();
+        AbilityBar next = this.bar.earning(earned);
+        this.bar = this.ability.byPlayer() ? next.holding(next.fill().atMost(AbilityUnits.whole(this.ability.cost())))
+                : next;
+        if (!wasReady && this.bar.isReady()) {
+            this.readySince = gameTime;
+        }
+    }
+
+    /** The tick its charge became ready, as {@link #earn} saw it. */
+    public int readySince() {
+        return this.readySince;
     }
 
     /** Whether one cast's cost is in. */

@@ -2,12 +2,9 @@ package td.tower.scorcher;
 
 import td.board.BoardGeometry;
 import td.enemy.EnemyRegistry;
-import td.tower.AbilityBars;
 import td.tower.ShatterMark;
 import td.tower.TowerParts;
 import td.tower.TowerSite;
-import td.tower.TowerStats;
-import td.tower.ability.AbilityCharge;
 import td.util.ThreadConfined;
 import td.zone.ZoneRoster;
 
@@ -23,7 +20,6 @@ import java.util.function.Supplier;
 public final class LingeringFire {
 
     private final TowerSite site;
-    private final AbilityBars abilityBars;
     private final ScorcherIce ice;
     private final PossessionLeaps leaps;
     private final FlameTouch touch;
@@ -36,7 +32,6 @@ public final class LingeringFire {
      */
     public LingeringFire(TowerParts parts, EnemyRegistry enemies, ZoneRoster zones, Supplier<BoardGeometry> board) {
         this.site = parts.site();
-        this.abilityBars = parts.abilityBars();
         this.ice = new ScorcherIce(this.site, parts.clock(), enemies, parts.hits());
         this.leaps = new PossessionLeaps(parts.clock());
         this.touch = new FlameTouch(parts.hits(), parts.published(), enemies, this.site.cellPixels(), this.ice,
@@ -59,18 +54,9 @@ public final class LingeringFire {
         this.ice.settle(spec.aftermath(), gameTime);
     }
 
-    /**
-     * Breaks its captive loose, with {@code spec} and {@code stats}, once Unchained's cost is in and a crowd is on the
-     * board; the bar waits, full, for one.
-     */
-    void castReady(List<ScorcherMechanic> owned, ScorcherSpec spec, TowerStats stats) {
-        for (ScorcherMechanic mechanic : owned) {
-            if (mechanic.ability().filter(AbilityCharge::isReady).isPresent()) {
-                this.abilityBars.castReady(owned, ready -> ready.breaksLoose()
-                        && this.loose.breakLoose(spec, stats));
-                return;
-            }
-        }
+    /** Its captives, loose or in their chains. */
+    LooseCaptives captives() {
+        return this.loose;
     }
 
     /** A breath along {@code heading} out to {@code reach} ended: with a burning line in {@code spec}, the line burns on. */
@@ -81,19 +67,23 @@ public final class LingeringFire {
         }
     }
 
-    List<ShatterMark> shatterMarks() {
+    /** The ice its frost made that burst lately, for the shards the board draws. */
+    public List<ShatterMark> shatterMarks() {
         return this.ice.marks();
     }
 
-    List<PossessionLeap> possessionLeaps() {
+    /** The pools its Possession passed on lately, for the leaps the board draws. */
+    public List<PossessionLeap> possessionLeaps() {
         return this.leaps.marks();
     }
 
-    List<LooseMark> looseCaptives() {
+    /** Every captive it has broken loose that is loose now. */
+    public List<LooseMark> looseCaptives() {
         return this.loose.marks();
     }
 
-    List<SpentCaptive> spentCaptives() {
+    /** Every captive whose time loose was over lately, for the moment the board ends it with. */
+    public List<SpentCaptive> spentCaptives() {
         return this.loose.spent();
     }
 

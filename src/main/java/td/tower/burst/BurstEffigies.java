@@ -47,26 +47,39 @@ final class BurstEffigies {
     }
 
     /**
-     * Binds the enemy of the highest rank in {@code inReach}, the healthiest among equals, that carries no Effigy and
-     * has another enemy a tower may see within {@code radiusCells}, for {@code seconds}: it loses {@code share} of what
-     * they lose; {@code marks} as a spell. Tells whether it found one.
+     * The enemy of the highest rank in {@code inReach}, the healthiest among equals, that carries no Effigy and has
+     * another enemy a tower may see within {@code radiusCells}: whom the tower's own aim binds.
      */
-    boolean bind(List<EnemyMob> inReach, float seconds, float share, float radiusCells, boolean marks) {
+    Optional<EnemyMob> pick(List<EnemyMob> inReach, float radiusCells) {
         float radius = radiusCells * this.site.cellPixels();
-        Optional<EnemyMob> bound = inReach.stream()
+        return inReach.stream()
                 .filter(enemy -> !enemy.hasEffect(EffectKind.EFFIGY) && this.anyVisibleAround(enemy, radius))
                 .max(HIGHEST_RANK_THEN_HEALTHIEST);
-        bound.ifPresent(enemy -> {
-            int ticks = Math.round(seconds * TickRate.TICKS_PER_SECOND);
-            this.hits.apply(enemy, sink -> Effect.timed(EffectKind.EFFIGY, ticks, sink));
-            enemy.activeEffect(EffectKind.EFFIGY).ifPresent(effigy -> {
-                this.bindings.add(new Binding(enemy, effigy.sink(), share, radius, ticks));
-                if (marks) {
-                    this.hits.apply(enemy, sink -> Effect.vulnerable(1, ticks, sink));
-                }
-            });
+    }
+
+    /** Whether an Effigy may bind {@code enemy}: one a tower may aim at that carries none yet. */
+    static boolean bindable(EnemyMob enemy) {
+        return enemy.canBeTargeted() && !enemy.hasEffect(EffectKind.EFFIGY);
+    }
+
+    /**
+     * Binds {@code enemy} as {@code spell} says, if it is {@link #bindable}: it loses its share of what those round it
+     * lose; {@code marks} as a spell. Tells whether it bound it.
+     */
+    boolean bind(EnemyMob enemy, BurstSpell.Effigy spell, boolean marks) {
+        if (!bindable(enemy)) {
+            return false;
+        }
+        int ticks = Math.round(spell.seconds() * TickRate.TICKS_PER_SECOND);
+        float radius = spell.radiusCells() * this.site.cellPixels();
+        this.hits.apply(enemy, sink -> Effect.timed(EffectKind.EFFIGY, ticks, sink));
+        enemy.activeEffect(EffectKind.EFFIGY).ifPresent(effigy -> {
+            this.bindings.add(new Binding(enemy, effigy.sink(), spell.share(), radius, ticks));
+            if (marks) {
+                this.hits.apply(enemy, sink -> Effect.vulnerable(1, ticks, sink));
+            }
         });
-        return bound.isPresent();
+        return true;
     }
 
     /** Whether an enemy other than {@code enemy} stands within {@code radius} of it where a tower may see it. */

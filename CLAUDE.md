@@ -97,8 +97,8 @@ frame build reads them.
 - `doPay` is the atomic check-and-charge; never `if (canPay(n)) doPay(n)`.
 - Listener and live-entity lists are `CopyOnWriteArrayList`, or one immutable list behind one `volatile`, replaced whole,
   where readers take the whole list every tick (`TowerRoster.all`).
-- `GameEngine.doTick` order is fixed: enemies, projectiles, zones, playtest hooks, towers. The tick rate exists only
-  in `TickRate`.
+- `GameEngine.doTick` order is fixed: enemies, projectiles, zones, playtest hooks, towers (every tower begins its tick,
+  the player's casts land, every tower takes its turn). The tick rate exists only in `TickRate`.
 - Ticks run on after the outcome, where towers stand down and nothing counts (ADR 0052): money, score and lives go
   through `EconomyLedger`, which is closed then; any other figure a tower or the player gains asks its `isClosed()`.
   A figure for the results sheet is read into `LevelResult` on the deciding tick, in `LevelResults.of`.

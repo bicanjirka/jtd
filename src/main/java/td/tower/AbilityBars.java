@@ -7,6 +7,7 @@ import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.OwnedMechanics;
 
 import java.util.List;
+import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -18,12 +19,14 @@ import java.util.function.Supplier;
 public final class AbilityBars {
 
     private final Supplier<OwnedMechanics<? extends Mechanic>> mechanics;
+    private final IntSupplier now;
     // A bar may earn on every tick: the charges are read again only when the mechanics change, and one value replaced
     // whole holds them with the list they were read from.
     private volatile Charges charges = new Charges(List.of(), List.of());
 
-    AbilityBars(Supplier<OwnedMechanics<? extends Mechanic>> mechanics) {
+    AbilityBars(Supplier<OwnedMechanics<? extends Mechanic>> mechanics, IntSupplier now) {
         this.mechanics = mechanics;
+        this.now = now;
     }
 
     /**
@@ -31,8 +34,9 @@ public final class AbilityBars {
      * from a pool they share.
      */
     public void earn(AbilityUnits earned) {
+        int gameTime = this.now.getAsInt();
         for (AbilityCharge charge : this.charges()) {
-            charge.earn(earned);
+            charge.earn(earned, gameTime);
         }
     }
 
@@ -50,12 +54,14 @@ public final class AbilityBars {
     /**
      * Casts every owned ability whose cost is in, in the order they were bought: {@code cast} tries one and says
      * whether it found a target and cast. Only a cast pays its cost; one with no target waits, full, for the next try.
+     * An ability the player casts is never cast here.
      *
      * @param owned the tower's mechanics, read once for this action
      */
     public <M extends Mechanic> void castReady(List<M> owned, Predicate<M> cast) {
         for (M mechanic : owned) {
-            mechanic.ability().filter(AbilityCharge::isReady).filter(_ -> cast.test(mechanic))
+            mechanic.ability().filter(AbilityCharge::isReady).filter(charge -> !charge.ability().byPlayer())
+                    .filter(_ -> cast.test(mechanic))
                     .ifPresent(AbilityCharge::spend);
         }
     }

@@ -20,7 +20,7 @@ import java.util.List;
  */
 public record GameSave(String level, int nextWave, EconomyState economy, List<TowerSave> towers, long seed,
                        RoundHistory history, DamageCount damage, List<MagazineLoad> magazines, List<BreachSave> breaches,
-                       TowerTotals sold, List<BossRow> bosses) {
+                       TowerTotals sold, List<BossRow> bosses, SpellsSave spells) {
 
     public GameSave {
         towers = List.copyOf(towers);
@@ -31,50 +31,55 @@ public record GameSave(String level, int nextWave, EconomyState economy, List<To
 
     /**
      * A game with nothing played yet beyond its economy and towers: seed 0, no history, no damage, no magazines, every wall
-     * up, no tower sold and no Boss met.
+     * up, no tower sold, no Boss met and no spell offered.
      */
     public static GameSave of(String level, int nextWave, EconomyState economy, List<TowerSave> towers) {
         return new GameSave(level, nextWave, economy, towers, 0L, RoundHistory.none(), DamageCount.none(), List.of(),
-                List.of(), TowerTotals.none(), List.of());
+                List.of(), TowerTotals.none(), List.of(), SpellsSave.none());
     }
 
     public GameSave withEconomy(EconomyState next) {
         return new GameSave(this.level, this.nextWave, next, this.towers, this.seed, this.history, this.damage,
-                this.magazines, this.breaches, this.sold, this.bosses);
+                this.magazines, this.breaches, this.sold, this.bosses, this.spells);
     }
 
     public GameSave withSeed(long next) {
         return new GameSave(this.level, this.nextWave, this.economy, this.towers, next, this.history, this.damage,
-                this.magazines, this.breaches, this.sold, this.bosses);
+                this.magazines, this.breaches, this.sold, this.bosses, this.spells);
     }
 
     public GameSave withHistory(RoundHistory next) {
         return new GameSave(this.level, this.nextWave, this.economy, this.towers, this.seed, next, this.damage,
-                this.magazines, this.breaches, this.sold, this.bosses);
+                this.magazines, this.breaches, this.sold, this.bosses, this.spells);
     }
 
     public GameSave withDamage(DamageCount next) {
         return new GameSave(this.level, this.nextWave, this.economy, this.towers, this.seed, this.history, next,
-                this.magazines, this.breaches, this.sold, this.bosses);
+                this.magazines, this.breaches, this.sold, this.bosses, this.spells);
     }
 
     public GameSave withMagazines(List<MagazineLoad> next) {
         return new GameSave(this.level, this.nextWave, this.economy, this.towers, this.seed, this.history, this.damage,
-                next, this.breaches, this.sold, this.bosses);
+                next, this.breaches, this.sold, this.bosses, this.spells);
     }
 
     public GameSave withBreaches(List<BreachSave> next) {
         return new GameSave(this.level, this.nextWave, this.economy, this.towers, this.seed, this.history, this.damage,
-                this.magazines, next, this.sold, this.bosses);
+                this.magazines, next, this.sold, this.bosses, this.spells);
     }
 
     public GameSave withSold(TowerTotals next) {
         return new GameSave(this.level, this.nextWave, this.economy, this.towers, this.seed, this.history, this.damage,
-                this.magazines, this.breaches, next, this.bosses);
+                this.magazines, this.breaches, next, this.bosses, this.spells);
     }
 
     public GameSave withBosses(List<BossRow> next) {
         return new GameSave(this.level, this.nextWave, this.economy, this.towers, this.seed, this.history, this.damage,
-                this.magazines, this.breaches, this.sold, next);
+                this.magazines, this.breaches, this.sold, next, this.spells);
+    }
+
+    public GameSave withSpells(SpellsSave next) {
+        return new GameSave(this.level, this.nextWave, this.economy, this.towers, this.seed, this.history, this.damage,
+                this.magazines, this.breaches, this.sold, this.bosses, next);
     }
 }

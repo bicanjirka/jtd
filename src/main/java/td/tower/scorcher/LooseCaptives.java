@@ -7,6 +7,7 @@ import td.path.Vec2;
 import td.tower.MomentMemory;
 import td.tower.TowerSite;
 import td.tower.TowerStats;
+import td.tower.spell.SpellAim;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.targeting.LowestHealthSelector;
 import td.tower.targeting.PreferringSelector;
@@ -49,25 +50,48 @@ final class LooseCaptives {
         this.board = board;
     }
 
+    /** Whether a captive of its is loose now: while one is, no other breaks loose. */
+    boolean anyLoose() {
+        return !this.loose.isEmpty();
+    }
+
     /**
-     * The captive of {@code spec}'s fuel breaks loose on the biggest crowd on the board, pouring with {@code stats}:
-     * whether there was a crowd, an enemy the tower may aim at.
+     * The captive of {@code spec}'s fuel breaks loose at {@code over}, pouring with {@code stats}: the Daemon's head
+     * on {@code prey}, which it needs, the Dragon through the tower toward {@code over}, the Yeti's storm over it.
+     * Whether it broke loose.
      */
-    boolean breakLoose(ScorcherSpec spec, TowerStats stats) {
-        Optional<LooseCaptive> broken = spec.fuel().breakout().flatMap(breakout -> this.biggestCrowd()
-                .map(crowd -> this.captive(breakout, spec, stats, crowd.position())));
+    boolean breakLooseAt(ScorcherSpec spec, TowerStats stats, Vec2 over, Optional<EnemyMob> prey) {
+        Optional<LooseCaptive> broken = spec.fuel().breakout()
+                .filter(breakout -> breakout != Breakout.HEAD || prey.filter(EnemyMob::canBeTargeted).isPresent())
+                .map(breakout -> this.captive(breakout, spec, stats, over, prey));
         broken.ifPresent(captive -> this.loose.add(new Loose(spec.fuel(), captive)));
         return broken.isPresent();
     }
 
-    private LooseCaptive captive(Breakout breakout, ScorcherSpec spec, TowerStats stats, Vec2 over) {
+    /**
+     * Where the tower's own aim breaks {@code breakout} loose: on the biggest crowd on the board, the Daemon's head on
+     * its weakest enemy; empty while there is none.
+     */
+    Optional<SpellAim> ownAim(Breakout breakout) {
+        return this.biggestCrowd().map(crowd -> breakout == Breakout.HEAD
+                ? SpellAim.on(WEAKEST.selectFrom(this.visibleRound(crowd.position())).orElseThrow())
+                : SpellAim.at(crowd.position()));
+    }
+
+    private LooseCaptive captive(Breakout breakout, ScorcherSpec spec, TowerStats stats, Vec2 over,
+                                 Optional<EnemyMob> prey) {
         return switch (breakout) {
             case HEAD -> new SoulHunt(this.touch, this.enemies, spec, stats, this.site.cellPixels(),
-                    new Vec2(this.site.centerX(), this.site.centerY()), WEAKEST.selectFrom(this.visibleRound(over)).orElseThrow());
+                    new Vec2(this.site.centerX(), this.site.centerY()), prey.orElseThrow());
             case DRAGON -> new DragonFlight(this.site, this.touch, this.enemies, this.ground, this.board.get(), spec,
                     stats, over);
             case YETI -> new Whiteout(this.touch, this.enemies, spec, stats, this.site.cellPixels(), over);
         };
+    }
+
+    /** The board the Dragon crosses. */
+    BoardGeometry board() {
+        return this.board.get();
     }
 
     /**

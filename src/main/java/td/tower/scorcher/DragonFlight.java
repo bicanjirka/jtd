@@ -7,6 +7,7 @@ import td.path.Bearing;
 import td.path.Vec2;
 import td.tower.TowerSite;
 import td.tower.TowerStats;
+import td.tower.spell.AimMark;
 import td.tower.targeting.InRangeTargetQuery;
 import td.util.ThreadConfined;
 import td.util.TickRate;
@@ -68,6 +69,22 @@ final class DragonFlight implements LooseCaptive {
         double back = Math.min(backTo(x, cos, board.maxX()), backTo(y, sin, board.maxY()));
         this.at = new Vec2(x - cos * back, y - sin * back);
         this.from = this.at;
+    }
+
+    /**
+     * The whole of a flight through the tower at {@code site} toward {@code over}, from where it comes onto
+     * {@code board} to where it leaves, as wide as it burns.
+     */
+    static AimMark.Lane lane(TowerSite site, BoardGeometry board, Vec2 over) {
+        double x = site.centerX();
+        double y = site.centerY();
+        double heading = Bearing.between(x, y, over.x(), over.y());
+        double cos = Math.cos(heading);
+        double sin = Math.sin(heading);
+        double back = Math.min(backTo(x, cos, board.maxX()), backTo(y, sin, board.maxY()));
+        double ahead = Math.min(backTo(x, -cos, board.maxX()), backTo(y, -sin, board.maxY()));
+        return new AimMark.Lane(new Vec2(x - cos * back, y - sin * back), new Vec2(x + cos * ahead, y + sin * ahead),
+                2f * WIDTH_CELLS * site.cellPixels());
     }
 
     /** How far back along a heading whose part on this axis is {@code part} the edge lies from {@code at}. */

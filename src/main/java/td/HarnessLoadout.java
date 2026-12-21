@@ -86,7 +86,7 @@ record HarnessLoadout(String name, LevelDefinition level, HarnessBoard board, Ha
 
     /** An engine for {@link #begin}, rolling the same dice every time. */
     static GameEngine newGame() {
-        return new GameEngine(GameHost.noOp(), RandomSource.seeded(RANDOM_SEED));
+        return GameEngine.housePlayed(GameHost.noOp(), RandomSource.seeded(RANDOM_SEED));
     }
 
     /**

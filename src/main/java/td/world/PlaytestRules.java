@@ -2,7 +2,7 @@ package td.world;
 
 /**
  * Rule switches for playtesting, flipped by the dev panel and the headless balance tools. Off by
- * default; nothing in normal play turns one on.
+ * default, but for the one that keeps the spells in the towers' hands; nothing in normal play turns one on.
  */
 public final class PlaytestRules {
 
@@ -12,6 +12,7 @@ public final class PlaytestRules {
     private volatile boolean tiersGranted;
     private volatile boolean livesUnlimited;
     private volatile int enemyHealthPercent = 100;
+    private volatile boolean spellsCastThemselves = true;
 
     /** Whether a tower may buy an offered node without its XP or gate condition. */
     public boolean upgradeGatesIgnored() {
@@ -33,6 +34,18 @@ public final class PlaytestRules {
     /** A tower takes the change up the next time it earns, or on its next turn. */
     public void setTiersGranted(boolean granted) {
         this.tiersGranted = granted;
+    }
+
+    /**
+     * Whether every tower casts its player's spell itself, where its own targeting would, as soon as a charge is ready:
+     * how the balance tools play the spells, with no player to cast them.
+     */
+    public boolean spellsCastThemselves() {
+        return this.spellsCastThemselves;
+    }
+
+    public void setSpellsCastThemselves(boolean themselves) {
+        this.spellsCastThemselves = themselves;
     }
 
     /** Whether a leak takes no lives. It still costs its score. */

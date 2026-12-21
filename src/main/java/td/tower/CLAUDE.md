@@ -1,4 +1,4 @@
-# `td.tower` (+ `targeting`, `upgrade`, `proc`, `ability`, and a package per kind: `burst`, `obelisk`, `aerie`, `scorcher`, `beacon`, `sniper`, `mortar`)
+# `td.tower` (+ `targeting`, `upgrade`, `proc`, `ability`, `spell`, and a package per kind: `burst`, `obelisk`, `aerie`, `scorcher`, `beacon`, `sniper`, `mortar`)
 
 Each kind's own constraints are in its package's `CLAUDE.md`.
 
@@ -53,12 +53,16 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
 - A temporary or next-shot self-buff is a `TowerStatus` granted with `statuses.grant` (another tower's with
   `receiveStatus`); a cast that primes the next shot grants `TowerStatus.primedShot`. A named buff, debuff or mechanic
   is a `TowerTerm`.
-- An ability's bar fills only through `abilityBars.earn` and is spent only through `abilityBars.castReady`, but for a
-  bar its mechanic replaces as the tower changes (the Scorcher's Strain, renewed with each captive): that mechanic
+- An ability's bar fills only through `abilityBars.earn` and is spent only through `abilityBars.castReady`, or for a
+  player's spell (`Ability.castByPlayer`) only through the kind's `SpellCaster.cast`, but for a bar its mechanic
+  replaces as the tower changes (the Scorcher's Strain, renewed with each captive): that mechanic
   earns into it itself, on the game loop, from what the tower reports. A cast
   never takes the place of the normal attack, but a spell that takes aim holds it silent while it aims. A bar is
   fight state unless its ability keeps it (ADR 0051): then the save holds it as the tower's charge, never a save line
   of the kind's own.
+- A player's spell is cast only when the player asks (ADR 0053), never in the kind's turn. Where the tower would cast
+  it on its own is `SpellCaster.ownAim`, which only the house caster (`td.spell.AutoCaster`) uses; a caster's
+  `preview` and `cast` run one check, so what it shows as valid is what it casts.
 - XP comes only from `ExperienceAwarder`, once per finished walk, and from a Beacon's nodes (`beacon/`): never per
   hit, per kill or per tick. Whether a walk reached a tower is decided at walk end, never tracked per tick.
 

@@ -21,7 +21,10 @@ import static td.ui.hud.DevParts.row;
 import static td.ui.hud.DevParts.toggle;
 import static td.ui.hud.DevShortcuts.alt;
 
-/** The dev panel's Economy row: the credits and lives to set, and the toggles that lift a rule of the economy. */
+/**
+ * The dev panel's Economy row: the credits and lives to set, the toggles that lift a rule of the economy, and the one
+ * that has every tower cast its player's spell itself.
+ */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class DevEconomySection {
 
@@ -42,8 +45,11 @@ final class DevEconomySection {
         freeBuild.addActionListener(_ -> dev.get().setFreeBuild(freeBuild.isSelected()));
         HudToggleButton ignoreGates = toggle("Ignore gates");
         ignoreGates.addActionListener(_ -> dev.get().setUpgradeGatesIgnored(ignoreGates.isSelected()));
+        HudToggleButton selfCast = toggle("Spells cast themselves");
+        selfCast.setSelected(true);
+        selfCast.addActionListener(_ -> dev.get().setSpellsCastThemselves(selfCast.isSelected()));
         this.component = row(label("Credits"), this.credits, setCredits, gap(),
-                label("Lives"), this.lives, setLives, gap(), infiniteLives, freeBuild, ignoreGates);
+                label("Lives"), this.lives, setLives, gap(), infiniteLives, freeBuild, ignoreGates, selfCast);
 
         shortcuts.releaseFocusOnEscape(this.credits);
         shortcuts.releaseFocusOnEscape(this.lives);

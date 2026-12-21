@@ -53,7 +53,7 @@ public final class BoardSurvey {
 
     /** Surveys {@code level} on a throwaway engine. */
     public static BoardSurvey of(LevelDefinition level) {
-        GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(0));
+        GameEngine engine = GameEngine.housePlayed(GameHost.noOp(), RandomSource.seeded(0));
         engine.loadLevel(level);
         int scale = engine.getGameWorld().getBoard().scale();
         CellGrid grid = engine.cells();

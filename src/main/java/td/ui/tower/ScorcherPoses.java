@@ -39,7 +39,7 @@ final class ScorcherPoses {
         TowerPoses.hold(held, TowerCue.CHARGED, tower.strainShare() >= STIRS);
         TowerPoses.hold(held, TowerCue.DRAGONS_BREATH, look.fuel() == ScorcherFuel.DRAGONS_BREATH);
         TowerPoses.hold(held, TowerCue.YETIS_BREATH, look.fuel() == ScorcherFuel.YETIS_BREATH);
-        TowerPoses.hold(held, TowerCue.CAPTIVE_LOOSE, !tower.looseCaptives().isEmpty() || homing(tower, gameTime));
+        TowerPoses.hold(held, TowerCue.CAPTIVE_LOOSE, !tower.lingering().looseCaptives().isEmpty() || homing(tower, gameTime));
         TowerPoses.hold(held, TowerCue.LONG_BARREL, tower.reachesPastItsBase());
         TowerPoses.hold(held, TowerCue.WIDE_NOZZLE, tower.wideNozzle());
         TowerPose pose = TowerPose.holding(held).withBeat(northStep(heading));
@@ -49,7 +49,7 @@ final class ScorcherPoses {
 
     /** Whether a captive whose time is over is still on its way back to its chains at {@code gameTime}. */
     private static boolean homing(ScorcherTower tower, int gameTime) {
-        List<SpentCaptive> spent = tower.spentCaptives();
+        List<SpentCaptive> spent = tower.lingering().spentCaptives();
         for (int i = 0; i < spent.size(); i++) {
             if (gameTime - spent.get(i).endedAtTick() < ScorcherEffectFrameBuilder.awayFor(spent.get(i).last())) {
                 return true;

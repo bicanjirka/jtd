@@ -73,6 +73,16 @@ public class GameEngine {
         this(new GameWorld(host, random));
     }
 
+    /**
+     * A reproducible engine with no player at it, for the balance tools and the harness: every tower casts its player's
+     * spell itself, at its own aim, as soon as a charge is ready.
+     */
+    public static GameEngine housePlayed(GameHost host, RandomSource random) {
+        GameEngine engine = new GameEngine(host, random);
+        engine.getGameWorld().playtestRules().setSpellsCastThemselves(true);
+        return engine;
+    }
+
     private GameEngine(GameWorld gameWorld) {
         this.gameWorld = gameWorld;
         this.placement = new TowerPlacement(this.gameWorld, this.gameWorld::cells);
@@ -184,6 +194,7 @@ public class GameEngine {
         this.gameWorld.hitFeed().clear();
         this.gameWorld.phaseTurn().end();
         this.gameWorld.towerFreezes().clear();
+        this.gameWorld.spells().clear();
         this.startWave = false;
         this.requests.clear();
         this.round = RoundState.before(0);
@@ -270,6 +281,10 @@ public class GameEngine {
         if (emissionChanged) {
             towers.forEach(Tower::recalculateStats);
         }
+        // Every tower has begun its tick, so a cast sees it frozen or not as its turn will; the caster acts on it
+        // in its turn below.
+        this.gameWorld.spells().castDue(!over && this.round.phase() == RoundState.Phase.RUNNING,
+                this.placement.highlight());
         for (Tower tower : towers) {
             if (over) {
                 tower.standDown(time);

@@ -61,6 +61,7 @@ final class GameRestorer {
                 .withDamage(this.gameWorld.damageTally().count())
                 .withSold(everBuilt.sold())
                 .withBosses(this.gameWorld.enemies().bossLog().rows())
+                .withSpells(this.gameWorld.spells().save())
                 .withMagazines(magazines)
                 .withBreaches(breachesOf(this.gameWorld.level()));
     }
@@ -93,6 +94,7 @@ final class GameRestorer {
         this.gameWorld.damageTally().restore(save.damage());
         this.gameWorld.towers().restoreSold(save.sold());
         this.gameWorld.enemies().bossLog().restore(save.bosses());
+        this.gameWorld.spells().restore(save.spells());
         PlaytestRules rules = this.gameWorld.playtestRules();
         boolean gatesIgnored = rules.upgradeGatesIgnored();
         rules.setUpgradeGatesIgnored(true);

@@ -190,7 +190,7 @@ final class ScorcherEffectFrameBuilder {
      * of each whose time was over a moment ago.
      */
     private void loose(Vec2 chains, ScorcherTower scorcher) {
-        List<LooseMark> marks = scorcher.looseCaptives();
+        List<LooseMark> marks = scorcher.lingering().looseCaptives();
         for (int i = 0; i < marks.size(); i++) {
             LooseMark mark = marks.get(i);
             this.snap(chains, mark);
@@ -200,7 +200,7 @@ final class ScorcherEffectFrameBuilder {
                 case LooseMark.Flight flight -> this.flight(chains, flight);
             }
         }
-        List<SpentCaptive> spent = scorcher.spentCaptives();
+        List<SpentCaptive> spent = scorcher.lingering().spentCaptives();
         for (int i = 0; i < spent.size(); i++) {
             // Counted as the bare stand's pose counts it, so the captive lands on the frame before the stand holds it again.
             int ticks = this.gameTime - spent.get(i).endedAtTick();
@@ -370,7 +370,7 @@ final class ScorcherEffectFrameBuilder {
 
     /** Shards of the ice its frost made, thrown out over every enemy the burst reaches. */
     private void shatters(ScorcherTower scorcher) {
-        List<ShatterMark> marks = scorcher.shatterMarks();
+        List<ShatterMark> marks = scorcher.lingering().shatterMarks();
         for (int i = 0; i < marks.size(); i++) {
             this.frame.shatter(marks.get(i));
         }
@@ -381,7 +381,7 @@ final class ScorcherEffectFrameBuilder {
      * sinks into its heir.
      */
     private void possessions(ScorcherTower scorcher) {
-        List<PossessionLeap> leaps = scorcher.possessionLeaps();
+        List<PossessionLeap> leaps = scorcher.lingering().possessionLeaps();
         for (int i = 0; i < leaps.size(); i++) {
             PossessionLeap leap = leaps.get(i);
             float t = (this.gameTime - leap.startedAtTick() + (float) this.interpolationAlpha) / POSSESSION_LEAP_TICKS;

@@ -13,6 +13,7 @@ import td.tower.TowerTotals;
 import td.tower.ability.AbilityUnits;
 import td.tower.mortar.ShellKind;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -80,6 +81,7 @@ class GameSaveTextTest {
                 tower OBELISK 4 7 400 123456 40 paid=97 xp+=0.25 charge=3.0625,0.003125 best=5400 blast=14000x6 base.attune +base.awaken
                 tower OBELISK 9 7 0 0 0 paid=112 unused=tower base.attune
                 magazine 2 2 fired=TAR NORMAL HEAVY NUKE NAPALM TAR CRYO FLARE NORMAL NORMAL HEAVY
+                spells 2 SNIPER BURST
                 breach 1 2 breaker 6.5 0.1 -1.5707963267948966
                 sold SNIPER 2 61000 12 best=3000
                 sold MORTAR 1 90 0 best=30 blast=90x3
@@ -112,6 +114,7 @@ class GameSaveTextTest {
         assertThat(save.magazines().getFirst().lastFired()).hasValue(ShellKind.TAR);
         assertThat(save.breaches()).containsExactly(
                 new BreachSave(1, new Breach(2, "breaker", new Vec2(6.5, 0.1), -Math.PI / 2)));
+        assertThat(save.spells()).isEqualTo(new SpellsSave(2, List.of("SNIPER", "BURST")));
         assertThat(GameSaveText.write(save)).isEqualTo(text);
     }
 
@@ -175,7 +178,9 @@ class GameSaveTextTest {
         "sold SNIPER two 100 1",
         "boss first soon KILLED 412",
         "tower SNIPER 6 11 400 123456 40 blast=90xmany",
-        "magazine 2 b NORMAL"
+        "magazine 2 b NORMAL",
+        "spells some SNIPER",
+        "spells -1 SNIPER"
     })
     void aNumberThatIsNotOneIsAProblemNotASave(String line) {
         GameSaveText.Read read = GameSaveText.read(GAME + line + "\n");
@@ -230,7 +235,8 @@ class GameSaveTextTest {
         "truedamage 1 2\ntruedamage 3 4",
         "sold SNIPER 1 2 3\nsold sniper 4 5 6",
         "magazine 2 2 NORMAL\nmagazine 2 2 HEAVY",
-        "breach 0 1 breaker 1 1 0\nbreach 0 1 other 2 2 0"
+        "breach 0 1 breaker 1 1 0\nbreach 0 1 other 2 2 0",
+        "spells 0 SNIPER\nspells 0 BURST"
     })
     void aFactStatedTwiceIsAProblemNotASave(String lines) {
         GameSaveText.Read read = GameSaveText.read(GAME + lines + "\n");

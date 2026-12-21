@@ -19,7 +19,8 @@ public final class EffigyMechanic implements BurstMechanic {
 
     public static final int COST = 5;
 
-    private final AbilityCharge charge = new AbilityCharge(Ability.of(EffectKind.EFFIGY, TowerTerm.SOUL, COST));
+    private final AbilityCharge charge = new AbilityCharge(Ability.of(EffectKind.EFFIGY, TowerTerm.SOUL, COST)
+            .castByPlayer());
     private final float seconds;
     private final float share;
     private final float radiusCells;
@@ -40,8 +41,8 @@ public final class EffigyMechanic implements BurstMechanic {
     }
 
     @Override
-    public boolean cast(CastActions actions) {
-        return actions.hexer().effigy(this.seconds, this.share, this.radiusCells);
+    public Optional<BurstSpell> playerSpell() {
+        return Optional.of(new BurstSpell.Effigy(this.seconds, this.share, this.radiusCells));
     }
 
     @Override

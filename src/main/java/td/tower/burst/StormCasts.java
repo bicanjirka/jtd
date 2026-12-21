@@ -14,11 +14,4 @@ interface StormCasts {
      * for {@code dazeSeconds}.
      */
     boolean thunderstrike(float points, float dazeSeconds);
-
-    /**
-     * Forms a Storm Cloud over the enemy in range with the most visible others round it, {@code radiusCells} wide, which
-     * for {@code seconds} strikes the healthiest enemy under it for {@code boltPoints} of magic damage every
-     * {@code paceSeconds}.
-     */
-    boolean stormCloud(float boltPoints, float seconds, float paceSeconds, float radiusCells);
 }

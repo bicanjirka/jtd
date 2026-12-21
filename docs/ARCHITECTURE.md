@@ -48,12 +48,16 @@ told that the results are due as soon as no boss holds the game still, and in a 
 (`EndingLengths`) and the light is at rest, or the player asks for them. What is told of an end does nothing once another
 game is in play.
 
-`GameEngine.doTick` runs in a fixed order: **enemies, projectiles, zones, playtest hooks, towers.**
+`GameEngine.doTick` runs in a fixed order: **enemies, projectiles, zones, playtest hooks, towers.** The towers' part
+runs in three steps: every tower begins its tick, then the player's casts land (`PlayerSpells.castDue`), then every tower
+takes its turn.
 - Projectiles move after enemies, so a homing missile aims at this tick's positions. A projectile
   fired during the towers phase first moves on the next tick.
 - Zones pulse after the projectiles, so a shell that lands this tick already pulses.
 - The playtest hooks (the dev panel's own work) act like a tower that ticks first. A jam they hold
   joins the enemies' disruption before the towers sample it.
+- A cast lands after every tower has begun its tick, so it sees each tower frozen or not as its turn will, and the
+  casting tower acts on it in that turn.
 - At the end of the tick the engine settles the round: a loss before a clear, so a last enemy
   leaking the last life loses. The tick that decides the level reads every figure of its end into one `LevelResult`
   and closes the `EconomyLedger`; a tick after it still moves everything, with the towers standing down, and counts nothing
@@ -98,7 +102,9 @@ flowchart LR
 - The engine's round state crosses as one `RoundState`, and the dev panel's round commands are
   requests the tick applies ([0019](adr/0019-edt-commands-are-requests.md)); a rebuild of the level
   stops the loop instead ([0022](adr/0022-rebuilding-the-level-stops-the-loop.md)). The hover and
-  selection highlight crosses as one `CellHighlight`, which `TowerPlacement` publishes. A view setting the frame
+  selection highlight crosses as one `CellHighlight`, which `TowerPlacement` publishes. A player's cast crosses as a
+  request of board points the next tick of a running round resolves, and the spell bar comes back as one `SpellBar`
+  the render pulse publishes ([0053](adr/0053-a-players-cast-is-a-request-the-engine-resolves.md)). A view setting the frame
   build reads (the cell grid, the damage numbers' mode, the board readouts) is an independent scalar the EDT sets.
 - Records: [0007](adr/0007-owner-publishes-snapshots.md).
 
@@ -114,6 +120,7 @@ collaborators it hands out:
 | `EconomyLedger` | `economy` | credits, score and lives, and their listeners |
 | `EnemyRoster` (an `EnemyRegistry`) | `enemy` | the live enemies, the alive count, walk-end listeners, how the Boss fights ended (`BossLog`) |
 | `TowerRoster` | `tower` | the towers, and what those sold did; buying, selling and clearing |
+| `PlayerSpells` | `spell` | the player's spell bar, the casts asked for, and which tower casts each |
 | `ProjectileRoster` | `projectile` | shells and missiles in flight |
 | `ZoneRoster` | `zone` | ground zones and mines |
 | `WaveAnnouncer` | `wave` | where the game is in its waves (`WaveClock`) |

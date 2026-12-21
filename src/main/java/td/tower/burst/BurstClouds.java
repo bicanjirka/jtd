@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The Stormcaller's Storm Cloud: it forms over the thickest crowd in reach and follows its enemy, in range or out of
+ * The Stormcaller's Storm Cloud: it forms where it is cast and follows the enemy it takes there, in range or out of
  * it, striking the healthiest enemy under it at its pace until its time is over; when its enemy dies it moves to the
  * nearest enemy under it, or stays where it is. A tower has one cloud at a time, so the Sparks a cloud's bolts win back
  * never pay for a second one beside it. A cloud cast goes on while its tower is frozen. What is overhead is fight
@@ -45,16 +45,21 @@ final class BurstClouds {
         this.lightning = lightning;
     }
 
+    /** How many board pixels a cell is. */
+    float cellPixels() {
+        return this.site.cellPixels();
+    }
+
+    /** Whether a cloud stands now: while one does, none other forms. */
+    boolean standing() {
+        return this.cloud.isPresent();
+    }
+
     /**
-     * A cloud forms over the enemy in {@code inReach} with the most visible others within {@code radiusCells} of it, the
-     * first such among equals; for {@code seconds} a bolt of {@code boltPoints} strikes every {@code paceSeconds}, its
-     * first one pace after it forms; {@code marks} as a spell. Tells whether it formed: none does while one stands.
+     * The enemy in {@code inReach} with the most visible others within {@code radiusCells} of it, the first such among
+     * equals: where the tower's own aim forms a cloud.
      */
-    boolean form(List<EnemyMob> inReach, float boltPoints, float seconds, float paceSeconds, float radiusCells,
-                 boolean marks) {
-        if (this.cloud.isPresent()) {
-            return false;
-        }
+    Optional<EnemyMob> thickest(List<EnemyMob> inReach, float radiusCells) {
         float radius = radiusCells * this.site.cellPixels();
         EnemyMob thickest = null;
         int most = -1;
@@ -65,13 +70,28 @@ final class BurstClouds {
                 thickest = enemy;
             }
         }
-        if (thickest == null) {
+        return Optional.ofNullable(thickest);
+    }
+
+    /** The visible enemy nearest {@code at} within {@code snapCells} of it, which a cloud cast there takes. */
+    Optional<EnemyMob> takenAt(Vec2 at, float snapCells) {
+        return new NearestSelector(at.x(), at.y()).selectFrom(
+                InRangeTargetQuery.visible(at, snapCells * this.site.cellPixels()).matching(this.enemies));
+    }
+
+    /**
+     * A cloud forms at {@code at}, following {@code over} if anyone, as {@code spell} makes it, {@code marks} as a
+     * spell; for its time a bolt strikes at its pace, the first one pace after it forms. Tells whether it formed: none
+     * does while one stands.
+     */
+    boolean formAt(Vec2 at, Optional<EnemyMob> over, BurstSpell.Cloud spell, boolean marks) {
+        if (this.cloud.isPresent()) {
             return false;
         }
         int now = this.clock.now();
-        int pace = Math.max(1, Math.round(paceSeconds * TickRate.TICKS_PER_SECOND));
-        this.cloud = Optional.of(new Cloud(thickest, radius, boltPoints, pace, marks, now,
-                now + Math.round(seconds * TickRate.TICKS_PER_SECOND)));
+        int pace = Math.max(1, Math.round(spell.paceSeconds() * TickRate.TICKS_PER_SECOND));
+        this.cloud = Optional.of(new Cloud(at, over, spell.radiusCells() * this.site.cellPixels(), spell.boltPoints(),
+                pace, marks, now, now + Math.round(spell.seconds() * TickRate.TICKS_PER_SECOND)));
         return true;
     }
 
@@ -148,16 +168,16 @@ final class BurstClouds {
         private Vec2 at;
         private int nextBolt;
 
-        private Cloud(EnemyMob over, float radius, float boltPoints, int pace, boolean marks, int formedAt,
-                      int endsAt) {
+        private Cloud(Vec2 at, Optional<EnemyMob> over, float radius, float boltPoints, int pace, boolean marks,
+                      int formedAt, int endsAt) {
             this.radius = radius;
             this.boltPoints = boltPoints;
             this.pace = pace;
             this.marks = marks;
             this.formedAt = formedAt;
             this.endsAt = endsAt;
-            this.over = Optional.of(over);
-            this.at = over.position();
+            this.over = over;
+            this.at = over.map(EnemyMob::position).orElse(at);
             this.nextBolt = formedAt + pace;
         }
     }

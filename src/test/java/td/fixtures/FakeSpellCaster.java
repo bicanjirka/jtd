@@ -1,0 +1,81 @@
+package td.fixtures;
+
+import td.term.Term;
+import td.term.TermText;
+import td.tower.spell.AimPreview;
+import td.tower.spell.AimShape;
+import td.tower.spell.SpellAim;
+import td.tower.spell.SpellCaster;
+import td.tower.spell.SpellOffer;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * A player's spell for testing the book apart from any tower: it holds one charge or none, takes the aims it is cast at,
+ * and lands only where an aim is valid, which for a spell that takes one unit means on an enemy.
+ */
+public final class FakeSpellCaster implements SpellCaster {
+
+    private static final Term SPELL = new FakeTerm("spell.fake", "Fake", TermText.of("does nothing"));
+
+    private final AimShape shape;
+    private final List<SpellAim> cast = new ArrayList<>();
+    private Optional<SpellAim> ownAim = Optional.empty();
+    private boolean ready;
+    private int readySince;
+
+    private FakeSpellCaster(AimShape shape) {
+        this.shape = shape;
+    }
+
+    /** A spell aimed as {@code shape}, ready since {@code readySince}. */
+    public static FakeSpellCaster readySince(AimShape shape, int readySince) {
+        FakeSpellCaster caster = new FakeSpellCaster(shape);
+        caster.ready = true;
+        caster.readySince = readySince;
+        return caster;
+    }
+
+    /** A spell aimed as {@code shape}, charging. */
+    public static FakeSpellCaster charging(AimShape shape) {
+        return new FakeSpellCaster(shape);
+    }
+
+    /** It casts at {@code aim} when it chooses for itself. */
+    public FakeSpellCaster aimingItselfAt(SpellAim aim) {
+        this.ownAim = Optional.of(aim);
+        return this;
+    }
+
+    /** Every aim it was cast at, in order. */
+    public List<SpellAim> casts() {
+        return List.copyOf(this.cast);
+    }
+
+    @Override
+    public SpellOffer offer() {
+        return new SpellOffer(SPELL, this.shape, this.ready, this.readySince);
+    }
+
+    @Override
+    public AimPreview preview(SpellAim aim) {
+        return AimPreview.of(this.ready && (!this.shape.takesOneUnit() || aim.enemy().isPresent()), List.of());
+    }
+
+    @Override
+    public boolean cast(SpellAim aim) {
+        if (!this.preview(aim).valid()) {
+            return false;
+        }
+        this.cast.add(aim);
+        this.ready = false;
+        return true;
+    }
+
+    @Override
+    public Optional<SpellAim> ownAim() {
+        return this.ready ? this.ownAim : Optional.empty();
+    }
+}

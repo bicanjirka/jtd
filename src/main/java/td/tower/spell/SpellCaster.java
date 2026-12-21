@@ -1,0 +1,22 @@
+package td.tower.spell;
+
+import java.util.Optional;
+
+/**
+ * A tower's spell as the player casts it: what it offers, what an aim would do, and the cast itself. Only the game loop
+ * calls it. A cast checks again what the preview showed, since the board moved since.
+ */
+public interface SpellCaster {
+
+    /** What it offers now: its spell, its shape, and whether a charge is ready. */
+    SpellOffer offer();
+
+    /** What a cast at {@code aim} would do, without casting. */
+    AimPreview preview(SpellAim aim);
+
+    /** Casts at {@code aim} if the aim is valid and a charge is ready; whether it did. It spends a charge only then. */
+    boolean cast(SpellAim aim);
+
+    /** Where the tower's own targeting would cast now, if anywhere: the balance tools' caster alone uses it. */
+    Optional<SpellAim> ownAim();
+}

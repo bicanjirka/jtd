@@ -15,8 +15,11 @@ import java.util.Optional;
 public final class StormCloudMechanic implements BurstMechanic {
 
     public static final int COST = 5;
+    /** How near where it is cast an enemy must stand for the cloud to take it. */
+    public static final float SNAP_CELLS = 1.5f;
 
-    private final AbilityCharge charge = new AbilityCharge(Ability.of(TowerTerm.STORM_CLOUD, TowerTerm.SPARK, COST));
+    private final AbilityCharge charge = new AbilityCharge(Ability.of(TowerTerm.STORM_CLOUD, TowerTerm.SPARK, COST)
+            .castByPlayer());
     private final float boltPoints;
     private final float seconds;
     private final float paceSeconds;
@@ -39,8 +42,8 @@ public final class StormCloudMechanic implements BurstMechanic {
     }
 
     @Override
-    public boolean cast(CastActions actions) {
-        return actions.storm().stormCloud(this.boltPoints, this.seconds, this.paceSeconds, this.radiusCells);
+    public Optional<BurstSpell> playerSpell() {
+        return Optional.of(new BurstSpell.Cloud(this.boltPoints, this.seconds, this.paceSeconds, this.radiusCells));
     }
 
     @Override

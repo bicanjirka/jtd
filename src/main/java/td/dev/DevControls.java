@@ -88,6 +88,11 @@ public final class DevControls {
         this.world.playtestRules().setLivesUnlimited(on);
     }
 
+    /** Has every tower cast its player's spell itself, at its own aim, or leaves the spells to the player. */
+    public void setSpellsCastThemselves(boolean on) {
+        this.world.playtestRules().setSpellsCastThemselves(on);
+    }
+
     public void setFreeBuild(boolean on) {
         this.world.economy().setFreeBuild(on);
     }

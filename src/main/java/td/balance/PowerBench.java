@@ -112,7 +112,7 @@ final class PowerBench {
 
     /** Lets {@code level}'s first round walk through with nothing in its way. */
     static Passage passage(LevelDefinition level) {
-        GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(FIRST_SEED));
+        GameEngine engine = GameEngine.housePlayed(GameHost.noOp(), RandomSource.seeded(FIRST_SEED));
         engine.loadLevel(level);
         engine.requestNextWave();
         int tick = 1;
@@ -170,7 +170,7 @@ final class PowerBench {
 
     /** Plays {@code level}'s first round under {@code loadout} until something leaks or nothing is left. */
     static Outcome run(LevelDefinition level, ProbeRig.Loadout loadout, DamageMix before, long seed) {
-        GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(seed));
+        GameEngine engine = GameEngine.housePlayed(GameHost.noOp(), RandomSource.seeded(seed));
         engine.loadLevel(level);
         engine.getGameWorld().damageTally().restore(DamageCount.of(before, DamageMix.none()));
         engine.getGameWorld().playtestHooks().add(new ProbeRig(engine.getGameWorld(), loadout, emplacements(engine)));
