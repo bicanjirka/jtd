@@ -54,6 +54,5 @@ public enum TowerCue {
     WIDE_NOZZLE,
     SEARCHLIGHT,
     LAST_LIGHT,
-    RINGLEADER,
-    DEEP_TOLL
+    RINGLEADER
 }

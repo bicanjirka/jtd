@@ -165,7 +165,6 @@ public final class ObeliskTower implements TowerKind {
     @Override
     public void standDown(int gameTime) {
         this.fight.fullTollInside = false;
-        this.fight.pastPlainTollInside = false;
         this.fight.inside = List.of();
         this.fight.under.clear();
     }
@@ -185,18 +184,15 @@ public final class ObeliskTower implements TowerKind {
             shots.add(this.arming.beginShot());
         }
         boolean full = false;
-        boolean past = false;
         for (EnemyMob enemy : inside) {
             if (spec.tollCap() > 0) {
                 enemy.holdStacks(EffectKind.TOLL, pace, spec.tollCap(), spec.fadeTicks());
             }
             this.holdInside(enemy, spec);
-            full |= enemy.effectStacks(EffectKind.TOLL) >= ObeliskSpec.TOLL_CAP;
-            past |= enemy.effectStacks(EffectKind.TOLL) > ObeliskSpec.TOLL_CAP;
+            full |= spec.tollCap() > 0 && enemy.effectStacks(EffectKind.TOLL) >= spec.tollCap();
             this.fieldHits(enemy, shots);
         }
         this.fight.fullTollInside = full;
-        this.fight.pastPlainTollInside = past && spec.tollCap() > ObeliskSpec.TOLL_CAP;
         this.fight.inside = inside;
         for (int hit = 0; hit < due; hit++) {
             this.fight.clock.spend();
@@ -301,17 +297,9 @@ public final class ObeliskTower implements TowerKind {
         this.sky.endWave();
     }
 
-    /** Whether an enemy at full Toll stood in the field at the last tick, which lights the stone. */
+    /** Whether an enemy holding all the Toll this stone can give stood in its field at the last tick, which lights it. */
     public boolean holdsFullToll() {
         return this.fight.fullTollInside;
-    }
-
-    /**
-     * Whether an enemy stood in the field at the last tick holding more Toll than a plain field builds, while this field
-     * builds past it: what another field gave it does not count.
-     */
-    public boolean holdsPastPlainToll() {
-        return this.fight.pastPlainTollInside;
     }
 
     /** Where the shadow struck a moment ago. */
@@ -417,7 +405,6 @@ public final class ObeliskTower implements TowerKind {
         /** Who stood in the field this tick; replaced every tick. */
         private List<EnemyMob> inside = List.of();
         private boolean fullTollInside;
-        private boolean pastPlainTollInside;
         private OptionalInt lastKnell = OptionalInt.empty();
 
         static ObeliskFight ready() {

@@ -119,6 +119,32 @@ final class WorkFooting {
         return corners;
     }
 
+    /**
+     * What a line out from the middle of the footing of {@code tier} along {@code radians} crosses of the steps' tops,
+     * the highest first: the stretch of each step it runs over, from and to so far out, and how high that step stands.
+     */
+    static List<Tread> treads(int tier, double radians) {
+        List<Step> steps = STEPS.get(Math.clamp(tier, 0, WorkPose.TIERS - 1));
+        List<Tread> treads = new ArrayList<>(steps.size());
+        for (int i = steps.size() - 1; i >= 0; i--) {
+            Step step = steps.get(i);
+            double from = i == steps.size() - 1 ? 0 : across(steps.get(i + 1).wide(), radians);
+            treads.add(new Tread(from, across(step.wide() - STEP_LEAN, radians), step.to()));
+        }
+        return treads;
+    }
+
+    /** How far out along {@code radians} a step reaching {@code corner} cells to its corners stands. */
+    private static double across(double corner, double radians) {
+        double side = Math.PI / (WorkCut.GREAT_SIDES / 2.0);
+        double off = Math.IEEEremainder(radians, side);
+        return corner * Math.cos(side / 2) / Math.cos(off);
+    }
+
+    /** A stretch of a step's top a line crosses, {@code from} and {@code to} cells out, {@code z} high. */
+    record Tread(double from, double to, double z) {
+    }
+
     /** How high Tier IV's gold step stands, in cells. */
     static double ringTop() {
         return RING_TOP;

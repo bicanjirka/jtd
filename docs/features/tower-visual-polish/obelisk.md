@@ -73,7 +73,9 @@ By the requester on 2026-12-21, in the body's drafts:
 
 All lines fit. Added to `docs/CONTENT.md`: Knell, whose stone rings; without a bell (O7) the grooves round the crown are what rings.
 
-❔ Its movement between waves (A1): chips and shadow are gone then. The cues' session proposes one.
+- **A1** (the requester, 2026-12-21, in the cues): between waves the stone's own shadow tells the hour, turning round it
+  once in a while as a sundial's would, one sun for every stone, laid down the steps of its footing; it grows in as the
+  wave's end settles and is gone in a fight. Turned down: a gleam down the rune; grit falling from the grooves; nothing.
 
 ## Done with the body
 
@@ -96,3 +98,13 @@ On branch `polish-obelisk`, worktree `C:/Users/juras/AppData/Local/Temp/claude/o
   somewhat as an "X".
 - **Left to the cues:** the rune and the grooves lit at full Toll, 5 or with Deep Toll 10 (O2, O7), in one light, so
   `TowerCue.DEEP_TOLL` goes; the movement between waves (A1); the Sundial's chips' line is gone with the chips.
+
+## Done with the cues
+
+- **The Toll light:** one light, while an enemy in the field holds all the Toll the stone can give (5, or 10 with Deep
+  Toll): the rune and the grooves turn a pale violet over the stone. `TowerCue.DEEP_TOLL` and the rosier glow are gone;
+  the lit grooves are narrower than the cut ones, so the two stay two.
+- **Between waves (A1):** `ObeliskWorks.hourShadow`, a kept mark a step of its turn and a length, shared by every stone
+  of a tier; `WorkFooting.treads` says what a line out from the middle crosses of the steps.
+- **Weakest:** the hour shadow is faint at 1x on the lightest slabs and hides behind the stone a third of its turn; at
+  Tiers III and IV the flare leaves it only the lower steps.

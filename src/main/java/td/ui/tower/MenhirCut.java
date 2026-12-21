@@ -51,6 +51,8 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
     private static final double[] GROOVES = {0.735, 0.815};
     private static final double GROOVE_HIGH = 0.055;
     private static final double GROOVE_IN = 0.84;
+    /** Lit, a groove shines along this share of its floor, so that the two stay two. */
+    private static final double LIT_SHARE = 0.6;
     /** How far a groove's lips lie from its floor's edges, up and down the stone. */
     private static final double GROOVE_LIP = 0.005;
     private static final double[] LEAN = {0, 0.022, 0.045, 0.07, 0.085};
@@ -121,18 +123,27 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
         runes(b, look, GROOVE, stroke * 0.9, 0);
     }
 
-    /** The grooves' floors in {@code color}, laid over the stone: for grooves lit over it. */
-    void grooves(BeingSketch b, Color color) {
+    /** The grooves' floors lit in {@code color}, laid over the stone. */
+    void litGrooves(BeingSketch b, Color color) {
         BeingPoint middle = new BeingPoint(0, 0, this.z + this.height * 0.5);
         for (double from : GROOVES) {
-            List<double[]> lo = ring(0, 0, this.z, this.height, this.wide, this.deep, from, 0);
-            List<double[]> hi = ring(0, 0, this.z, this.height, this.wide, this.deep, from + GROOVE_HIGH, 0);
-            sides(b, middle, lo, hi, color);
+            double inset = GROOVE_HIGH * (1 - LIT_SHARE) / 2;
+            List<double[]> lo = ring(0, 0, this.z, this.height, this.wide, this.deep, from + inset, 0);
+            List<double[]> hi = ring(0, 0, this.z, this.height, this.wide, this.deep, from + GROOVE_HIGH - inset, 0);
+            for (int i = 0; i < CORNERS.length; i++) {
+                int j = (i + 1) % CORNERS.length;
+                b.facet(color, true, middle.x(), middle.y(), middle.z(), List.of(lo.get(i), lo.get(j), hi.get(j), hi.get(i)));
+            }
         }
     }
 
+    /** {@code look}'s rune lit in {@code color}, as wide as it is cut. */
+    void litRune(BeingSketch b, TowerLook look, Color color) {
+        runes(b, look, color, STROKE * this.k, 0);
+    }
+
     /** The rune in {@code ink}, {@code stroke} wide: for a rune lit over the stone. */
-    void runes(BeingSketch b, TowerLook look, Color ink, double stroke, double drop) {
+    private void runes(BeingSketch b, TowerLook look, Color ink, double stroke, double drop) {
         Glyph g = Glyph.on(this, b, ink, stroke, drop);
         if (look == TowerLook.RUNE_OF_AGES) {
             g.ring(0.95, 0.9, 0, 0);

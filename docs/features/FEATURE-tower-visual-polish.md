@@ -21,7 +21,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 | Burst, Stormcaller, Hexer | ✅ | ✅ | ✅ | ✅ | none | ✅ | ✅ |
 | Scorcher | ✅ | ✅ | ✅ | ✅ | none | ✅ | ✅ |
 | Aerie | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Obelisk | ✅ | ✅ | | | | | |
+| Obelisk | ✅ | ✅ | ✅ | | | | |
 | Beacon | ✅ | ✅ | ✅ | none | ✅ | ✅ | ✅ |
 
 **Shipped before this request,** and built round, not redone:

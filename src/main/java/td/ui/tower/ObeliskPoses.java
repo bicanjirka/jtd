@@ -15,12 +15,13 @@ final class ObeliskPoses {
     }
 
     /**
-     * The pose an Obelisk is in: its rune bright while it holds an enemy at full Toll, hotter past a plain field's; its
-     * beat while its shadow turns; as it rings, thrown about and settling over the knell's moment.
+     * The pose an Obelisk is in: its rune lit while it holds an enemy at all the Toll it can give; as it rings, thrown
+     * about and settling over the knell's moment; between waves, once {@code calm} settles, its beat the hour its shadow
+     * tells at {@code sunSeconds}, one sun for every stone.
      */
-    static TowerPose poseOf(ObeliskTower tower, int gameTime) {
+    static TowerPose poseOf(ObeliskTower tower, int gameTime, double sunSeconds, float calm) {
         TowerPose pose = TowerPose.idle().with(TowerCue.CHARGED, tower.holdsFullToll())
-                .with(TowerCue.DEEP_TOLL, tower.holdsPastPlainToll());
+                .withBeat(ObeliskWorks.hourBeat(sunSeconds, calm));
         int since = tower.ticksSinceKnell(gameTime);
         return since < KNELL_TICKS ? pose.reloading(since / (float) KNELL_TICKS) : pose;
     }

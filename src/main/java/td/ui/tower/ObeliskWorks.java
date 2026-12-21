@@ -20,12 +20,13 @@ import java.util.Map;
  * rune lays.
  *
  * <p>The footing (and at Tier IV its ring of small stones) is the body; the stone is a head that never turns, so a knell
- * shakes it on its footing. A rune that holds all the Toll it can give lies over the stone white and bold, and lights.
+ * shakes it on its footing. While it holds all the Toll it can give, its rune and its grooves light over the
+ * stone.
  */
 final class ObeliskWorks implements WorkDesign {
 
     private static final Color OBELISK = TowerLooks.color(TowerLook.OBELISK);
-    private static final Color RUNE_BOLD = Color.WHITE;
+    private static final Color RUNE_LIT = new Color(0xebe4ff);
     private static final Color AGES_FIELD = new Color(0xa08a60);
     private static final Color STILLNESS_FIELD = new Color(0x6a7ac0);
     private static final Color SHADOW_FIELD = new Color(0x494366);
@@ -34,7 +35,6 @@ final class ObeliskWorks implements WorkDesign {
     private static final Color GLOW = new Color(0xb9a8ff);
     private static final Color[] FLARE = strengths(GLOW);
 
-    private static final double STROKE_BOLD = 0.04;
     /** How far the lit rune's glow and a knell's flare reach, in cells. */
     private static final double LIT_REACH = 0.26;
     private static final double KNELL_REACH = 0.36;
@@ -43,10 +43,26 @@ final class ObeliskWorks implements WorkDesign {
     private static final double SHAKE = 0.014;
     private static final double SHAKE_RATE = 60;
 
+    /** Between waves the stone's shadow turns round it once in this long, kept at this many turns and lengths. */
+    private static final double HOUR_SECONDS = 24;
+    private static final int HOUR_STEPS = 72;
+    private static final int HOUR_LENGTHS = 4;
+    /** The shadow reaches this share of the footing's breadth, as wide as this share of the stone. */
+    private static final double HOUR_REACH = 0.95;
+    private static final double HOUR_LIFT = 0.004;
+    private static final double[] UP = {0, 0, 1};
+    private static final double HOUR_WIDE = 0.9;
+    private static final Color HOUR_SHADE = new Color(0x17, 0x15, 0x1f, 110);
+
     private final WorkMarks<RuneKey> runes = new WorkMarks<>();
+    private final WorkMarks<HourKey> hours = new WorkMarks<>();
 
     /** A rune as it is kept: the look whose rune it is, at a tier, cut dark or lit. */
     private record RuneKey(TowerLook look, int tier, boolean lit) {
+    }
+
+    /** The stone's shadow between waves as it is kept: at a tier, turned so far, grown so long. */
+    private record HourKey(int tier, int turn, int length) {
     }
 
     /** The Obelisk's and its runes' line in {@link TowerWorks}. */
@@ -74,13 +90,18 @@ final class ObeliskWorks implements WorkDesign {
     public WorkDress dressed(Work work, WorkPose pose, TowerSpriteDraw tower) {
         TowerPose live = tower.pose();
         MenhirCut cut = MenhirCut.of(pose.tier());
-        boolean lit = live.has(TowerCue.CHARGED) || live.has(TowerCue.DEEP_TOLL);
+        boolean lit = live.has(TowerCue.CHARGED);
         double knell = live.recoil();
         List<WorkMark> marks = new ArrayList<>(1);
         List<Lamp> lamps = new ArrayList<>(3);
         lamps.add(work.lamps().getFirst());
         BeingPoint rune = cut.rune();
         marks.add(this.rune(pose, lit));
+        if (live.beat() > 0) {
+            int hour = live.beat() - 1;
+            marks.add(this.hours.of(new HourKey(pose.tier(), hour / HOUR_LENGTHS, hour % HOUR_LENGTHS + 1),
+                    ObeliskWorks::hourShadow));
+        }
         if (lit) {
             lamps.add(Lamp.glow(rune.x(), rune.y(), rune.z(), LIT_REACH * cut.k(), GLOW).withFlame(Lamp.Flame.STEADY));
         }
@@ -91,13 +112,51 @@ final class ObeliskWorks implements WorkDesign {
         return WorkDress.of(marks, lamps).withShake(knell * SHAKE * Math.sin(tower.lifeSeconds() * SHAKE_RATE), 0);
     }
 
-    /** The stone's rune: cut dark, or lit white and bold while it holds all the Toll it can give. */
+    /**
+     * The beat of the hour the stone's shadow tells at {@code seconds}, grown as far as {@code calm}, 0..1, has settled the
+     * wave's end; 0 while a wave runs.
+     */
+    static int hourBeat(double seconds, float calm) {
+        if (calm <= 0f) {
+            return 0;
+        }
+        int turn = (int) Math.floorMod((long) Math.floor(seconds / HOUR_SECONDS * HOUR_STEPS), HOUR_STEPS);
+        int length = Math.clamp((int) Math.ceil(calm * HOUR_LENGTHS), 1, HOUR_LENGTHS);
+        return 1 + turn * HOUR_LENGTHS + length - 1;
+    }
+
+    /**
+     * The stone's shadow, from under it out over its footing as far as {@code key} has grown it, laid down each step it
+     * crosses as a low sun's shadow falls down a stair.
+     */
+    private static WorkMark hourShadow(HourKey key) {
+        MenhirCut cut = MenhirCut.of(key.tier());
+        double a = 2 * Math.PI * key.turn() / HOUR_STEPS;
+        double cos = Math.cos(a);
+        double sin = Math.sin(a);
+        double wide = cut.wide() * HOUR_WIDE;
+        double reach = WorkFooting.footprint(key.tier()) * HOUR_REACH * key.length() / HOUR_LENGTHS;
+        BeingSketch m = new BeingSketch();
+        for (WorkFooting.Tread tread : WorkFooting.treads(key.tier(), a)) {
+            double to = Math.min(tread.to() - wide / 2, reach);
+            if (to > tread.from()) {
+                double z = tread.z() + HOUR_LIFT;
+                m.mark(HOUR_SHADE, wide, UP, tread.from() * cos, tread.from() * sin, z, to * cos, to * sin, z);
+            }
+        }
+        return new WorkMark(WorkFooting.finished(m), WorkMark.Layer.BEHIND, 0, 0, 0);
+    }
+
+    /** The stone's rune: cut dark, or lit with its grooves, while it holds all the Toll it can give. */
     private WorkMark rune(WorkPose pose, boolean lit) {
         return this.runes.of(new RuneKey(pose.look(), pose.tier(), lit), key -> {
             BeingSketch m = new BeingSketch();
             MenhirCut cut = MenhirCut.of(key.tier());
             if (key.lit()) {
-                cut.runes(m, key.look(), RUNE_BOLD, STROKE_BOLD * cut.k(), 0);
+                cut.litRune(m, key.look(), RUNE_LIT);
+                if (key.tier() >= MenhirCut.GIRDLE_TIER) {
+                    cut.litGrooves(m, RUNE_LIT);
+                }
             } else {
                 cut.cutRune(m, key.look());
             }
