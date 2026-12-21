@@ -46,8 +46,6 @@ public enum TowerCue {
     PRISM,
     MAGAZINE,
     EXECUTIONER,
-    FLINT_STONES,
-    HARD_STONES,
     ARC_PRIMED,
     NUKE_LOADED,
     WIDE_NOZZLE,

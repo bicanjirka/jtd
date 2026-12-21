@@ -4,11 +4,9 @@ import td.effect.EffectKind;
 import td.term.Term;
 import td.tower.TowerTerm;
 import td.tower.burst.BurstTower;
-import td.tower.burst.StoneKind;
 import td.ui.paint.MomentLength;
 import td.ui.render.EffectLook;
 import td.ui.render.TowerCue;
-import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 
 import java.util.ArrayList;
@@ -19,7 +17,7 @@ import java.util.OptionalInt;
 /** What a Burst's work and its stones show of it: its pose, the anchors its spells and stones leave from, its stone. */
 final class BurstPoses {
 
-    private static final int BURST_CUES = 7;
+    private static final int BURST_CUES = 5;
     /** A fork's hex or storm shows on its work for this long. */
     private static final int CAST_TICKS = MomentLength.SHORT.ticks();
     /** The onager's arm creaks against its rope once in this many seconds, for this long. */
@@ -31,17 +29,14 @@ final class BurstPoses {
     static final int DOOM_CAST = 1;
     static final int BLIGHT_CAST = 2;
     static final int BACKLASH_CAST = 3;
-    /** How fast a fork's top turns, in radians a second: the coil's prongs, the hexes in the glass. */
-    private static final double PRONG_TURN = 0.5;
-    private static final double GLASS_TURN = 1.3;
 
     private BurstPoses() {
     }
 
     /**
      * The pose a Burst is in: its arm or its ball reloading, or for a beat after a fork's hex or storm the act of its
-     * cast, its beat naming the hex; charged while an ability is full and waits; its next stone primed with an Arc; the
-     * stone its stone nodes make it throw, its longer arm and its picks; and as its stacks the Sparks or Souls it holds.
+     * cast, its beat naming the hex; charged while an ability is full and waits; its next stone primed with an Arc; its
+     * picks; and as its stacks the Sparks or Souls it holds.
      * The onager's beat is its arm creaking, now and then on its own wall clock at {@code lifeSeconds}.
      */
     static TowerPose poseOf(BurstTower tower, int gameTime, float lifeSeconds) {
@@ -49,11 +44,6 @@ final class BurstPoses {
         List<TowerCue> held = new ArrayList<>(BURST_CUES);
         TowerPoses.hold(held, TowerCue.CHARGED, tower.holdsAFullAbility());
         TowerPoses.hold(held, TowerCue.ARC_PRIMED, tower.arcPrimed());
-        TowerPoses.hold(held, TowerCue.LONG_BARREL, tower.reachesPastItsBase());
-        Optional<TowerCue> stone = stoneCueOf(tower.stoneKind());
-        if (stone.isPresent()) {
-            held.add(stone.get());
-        }
         Optional<Term> last = tower.lastCast();
         int beat = 0;
         int holds = 0;
@@ -84,23 +74,6 @@ final class BurstPoses {
                 tower.getCoolDownFraction());
     }
 
-    /** Where {@code look}'s turning top points at {@code seconds} of its wall clock, in radians: 0 for the onager. */
-    static double turnOf(TowerLook look, float seconds) {
-        if (look == TowerLook.STORMCALLER) {
-            return PRONG_TURN * seconds;
-        }
-        return look == TowerLook.HEXER ? GLASS_TURN * seconds : 0.0;
-    }
-
-    /** The cue of the stone a Burst throws; none for a plain stone. */
-    private static Optional<TowerCue> stoneCueOf(StoneKind kind) {
-        return switch (kind) {
-            case PLAIN -> Optional.empty();
-            case FLINT -> Optional.of(TowerCue.FLINT_STONES);
-            case HARD -> Optional.of(TowerCue.HARD_STONES);
-        };
-    }
-
     /** The beat a Hexer's cast of {@code ability} flares its glass in; 0 for what is no hex. */
     private static int hexCastOf(Term ability) {
         if (ability == EffectKind.DOOM) {
@@ -113,11 +86,11 @@ final class BurstPoses {
     }
 
     /**
-     * The anchors of a Burst's work, which move only with its look, its tier and the length of its arm: its stones
-     * leave its cup, a fork's spells its ball.
+     * The anchors of a Burst's work, which move only with its look and its tier: its stones leave its cup, a fork's
+     * spells its ball.
      */
     static TowerAnchors anchorsOf(BurstTower tower, int tier) {
-        return TowerAnchors.of(TowerBodyLooks.kindLookOf(tower), tier, TowerPoses.barrel(tower.reachesPastItsBase()));
+        return TowerAnchors.of(TowerBodyLooks.kindLookOf(tower), tier, TowerPose.idle());
     }
 
     /** How the stone a Burst throws looks in flight. */

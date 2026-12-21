@@ -53,6 +53,34 @@ under "Decided".
 | Spark or Soul flying home | A thin line and a dot | explains | redraw | shots |
 | Grounds | None of their own | | no part | |
 
+## Done with the body
+
+On branch `polish-burst`, worktree `C:/Users/juras/AppData/Local/Temp/claude/burst/work`; beside it `before`, the commit
+`1e8b52700`, and `new/` with the sheets, `journal.md`, the two review briefs. The three works are `OnagerDesign`,
+`StormcallerDesign` and `HexerDesign`; the ball cut in bands that all three use is `BurstCut`.
+
+- **The onager** keeps today's silhouette in eight-sided logs: red rails and crossbeams, posts with a padded bar, a skein
+  of rope in two browns, an arm of ash that keeps its tone as it swings, a dark cup with the stone in the tan it flies in.
+  Tier II a bigger cup and stone, Tier III a thicker skein in more turns, Tier IV the gold step and thicker masses.
+- **The Stormcaller** is a coil: windings of its blue, darkened toward iron, round a copper core on an iron foot, a small
+  copper plate and neck, and a round ball of light. Tier II a bigger ball, Tier III thicker windings, Tier IV two jars
+  of its light to the copper rim. Shockwave: a wide pale ring round the coil. Thunderstrike: an iron spike over the ball
+  ringed with copper; the small cloud is gone.
+- **The Hexer** is a round violet glass on a dark stem, held by brass claws to the front at each side and one behind;
+  none straight ahead, where it read as a nose, and the one behind ends low, where its tip stood over the crown as a stub.
+  Tier II a bigger glass, Tier III claws twice as thick, Tier IV two dark urns full of souls' light to the brass lip.
+  Backlash reddens the claws. The first hex still tints the glass and a cast turns it the hex's colour: the cues redraw it.
+- **Gone with the body:** the gold balls (B6); the arm's length and the dark stones (B1); the prongs and the glass turning
+  (A1); collars lit by the Sparks and motes for the Souls (B3); posts and candles at Tier IV (B6). A flash on a shot or a
+  cast lights round the ball or the glass only, not over the claws or the coil.
+- **Light:** a gold lamp at each foot calls for a tier that waits; nothing else on the three glows at rest.
+- **Weakest:** the Shockwave ring reads as a wider plate more than as a ring; the jars' and urns' tops are the lightest
+  points at rest after the ball; a Hexer glass still reads a little as a cut gem; the onager's reload snaps from thrown
+  to cocked with its stone whole, as today's does. Two strict Opus reviews were met; the third look was the drawer's own.
+- **Not checked:** a fork above Tier I at rest without a ready spell (every such sheet tile is charged), and the call
+  lamp's beat (the sheet catches it dark, as today's).
+- Speed is measured for the whole tower, at its wrap-up; the bodies are kept pictures and add nothing that moves.
+
 ## Findings
 
 - **What the bare Burst shows of its stats, a fork forgets:** three nodes, one drawn only until Tier I.
