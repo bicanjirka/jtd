@@ -26,7 +26,7 @@ final class ScorcherCaptives {
     static final Color FUR = new Color(0x9cbedc);
     private static final Color TUFT = new Color(0xb0d0ea);
     static final Color YETI_FACE = new Color(0x34507e);
-    private static final Color MITT = new Color(0x6080b0);
+    static final Color MITT = new Color(0x6080b0);
 
     private ScorcherCaptives() {
     }

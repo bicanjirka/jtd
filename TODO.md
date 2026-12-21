@@ -436,17 +436,11 @@ Seen while its looks were redrawn (`docs/features/tower-visual-polish/sniper.md`
 
 ### Weak spots of the polished Scorcher
 
-Left after the touch-up round (`docs/features/tower-visual-polish/scorcher.md`):
+Left after the touch-up round (`docs/features/tower-visual-polish/scorcher.md`): a Daemon aiming down the screen has
+its face covered by the gun.
 
-- the Yeti flies to its storm and back as its storm head, a flat spiky disc that can read as a badge, and turns from
-  the body on the stand into that head in one frame;
-- a Daemon aiming down the screen has its face covered by the gun;
-- a Dragon breaking loose takes off from its stand while its flight's swath already burns at the board's edge, a few
-  ticks before the Dragon reaches it.
-
-- **Where:** `CaptiveArt` (the Yeti's head), `ScorcherBodies` (the Daemon), `ScorcherEffectFrameBuilder` (`flight`).
-- **Approach:** the Yeti: draw its flight from the body on the stand, cut flat, if the owner wants the shipped head
-  changed. The Daemon: lower its head or turn it aside only if the owner finds it in play.
+- **Where:** `ScorcherBodies` (the Daemon).
+- **Approach:** lower its head or turn it aside, only if the owner finds it in play.
 
 ### A Scorcher's gun stands upright when it aims straight up the screen
 

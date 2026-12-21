@@ -70,6 +70,15 @@ final class CaptiveArt {
     private static final float[] YETI_EYE = {-0.4f, -0.12f, -0.27f, -0.24f, -0.14f, -0.12f, -0.27f, 0};
     private static final float[] YETI_MOUTH = {-0.26f, 0.18f, 0.26f, 0.18f, 0.18f, 0.5f, -0.18f, 0.5f};
     private static final float[] YETI_FANG = {-0.22f, 0.18f, -0.12f, 0.18f, -0.17f, 0.36f};
+    /** A yeti's squat body under its head, as on its stand: belted, its arms down to its fists, short legs. */
+    private static final float[] YETI_TORSO = {-1.0f, 0.45f, 1.0f, 0.45f, 1.15f, 1.2f, 0.85f, 1.85f, -0.85f, 1.85f,
+        -1.15f, 1.2f};
+    private static final float[] YETI_TORSO_SHADE = {0.2f, 0.45f, 1.0f, 0.45f, 1.15f, 1.2f, 0.85f, 1.85f, 0.25f, 1.85f};
+    private static final float[] YETI_BELT = {-1.12f, 1.3f, 1.12f, 1.3f, 1.06f, 1.5f, -1.06f, 1.5f};
+    private static final float[] YETI_ARM = {-0.95f, 0.5f, -1.55f, 0.95f, -1.62f, 1.6f, -1.28f, 1.62f, -1.22f, 1.1f,
+        -0.9f, 0.95f};
+    private static final float[] YETI_FIST = {-1.72f, 1.52f, -1.3f, 1.48f, -1.18f, 1.78f, -1.38f, 2.0f, -1.7f, 1.95f};
+    private static final float[] YETI_LEG = {-0.78f, 1.75f, -0.25f, 1.75f, -0.3f, 2.2f, -0.82f, 2.2f};
 
     private static final float[] DRAGON_WING = {0.12f, 0.06f, 0.02f, 1.0f, -0.18f, 0.92f, -0.22f, 0.62f, -0.4f, 0.55f,
         -0.3f, 0.1f};
@@ -100,6 +109,7 @@ final class CaptiveArt {
                     yeti(g2, captive);
                 }
             }
+            case YETI_BODY -> yetiBody(g2, captive);
             case DRAGON -> dragon(g2, captive);
             case SOUL_FLAME -> soulFlame(g2, captive);
         }
@@ -147,6 +157,26 @@ final class CaptiveArt {
         pair(g2, YETI_EYE, lit, lit, alpha);
         fill(g2, YETI_MOUTH, ScorcherBodies.PUPIL, alpha);
         pair(g2, YETI_FANG, ScorcherBodies.HORN, ScorcherBodies.HORN, alpha);
+        g2.setTransform(before);
+    }
+
+    /** The Yeti's body under its head, grown out from under it by the draw's alpha: it stays opaque, as the stand's does. */
+    private static void yetiBody(Graphics2D g2, CaptiveDraw captive) {
+        float grown = captive.alpha();
+        float r = HEAD_CELLS * captive.size() * captive.unit();
+        if (grown <= 0f || r <= 0f) {
+            return;
+        }
+        AffineTransform before = g2.getTransform();
+        g2.translate(captive.x(), captive.y() - CHIN_CELLS * captive.unit() - r * 0.9f);
+        g2.scale(r * (0.5f + 0.5f * grown), r * grown);
+        Color shade = BeingPainter.mix(ScorcherCaptives.FUR, Color.BLACK, SHADE * 0.5);
+        pair(g2, YETI_LEG, shade, shade, 1f);
+        pair(g2, YETI_ARM, shade, BeingPainter.mix(ScorcherCaptives.FUR, Color.BLACK, SHADE), 1f);
+        fill(g2, YETI_TORSO, ScorcherCaptives.FUR, 1f);
+        fill(g2, YETI_TORSO_SHADE, shade, 1f);
+        fill(g2, YETI_BELT, ScorcherBodies.LEATHER, 1f);
+        pair(g2, YETI_FIST, ScorcherCaptives.MITT, BeingPainter.mix(ScorcherCaptives.MITT, Color.BLACK, SHADE), 1f);
         g2.setTransform(before);
     }
 

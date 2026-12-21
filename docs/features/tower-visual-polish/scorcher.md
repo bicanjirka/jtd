@@ -137,9 +137,10 @@ burst that read as a range ring; a storm that spread before its Yeti landed; a p
 - **Tiers 0 to II:** Tier I a finned copper collar at the nozzle, Tier II a broad steel pump under the gun. The hose is gone.
 - **Calmer:** the Wide Nozzle fan is flat dark steel, and the Yeti's fur a step darker.
 - **Break-out:** a band of rings in the fire's colour bursts off the stand. The Daemon's head leaps from the stand to its
-  prey, the Yeti leaps to its storm, whose ground spreads as it comes down, and the Dragon takes off from the stand and
-  catches up with its flight.
-- **Return:** the head leaps home, the Yeti roars and leaps home, and the Dragon flies back from where it left the board.
+  prey, the Yeti leaps to its storm whole, squat and belted as on its stand, its body drawing up under its head as it
+  lands and the storm's ground spreading as it comes down, and the Dragon takes off from the stand and catches up with
+  its flight, whose fire shows as the Dragon comes to it.
+- **Return:** the head leaps home, the Yeti roars and leaps home, its body growing back out from under its head, and the Dragon flies back from where it left the board.
   Each shrinks as it lands, on the frame before the captive is back on its chains. The stand stays bare until then.
 - **Shatter:** each shard flies anywhere within its own share of the round, so the burst is uneven but never one-sided.
 - **The Info pane's tank bar** fills in the fire's colour, as the board's bar does.

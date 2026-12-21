@@ -74,7 +74,9 @@ final class ScorcherEffectFrameBuilder {
     private static final float SNAP_BAND_CELLS = 0.05f;
     private static final float[] SNAP_BAND = {1f, 0.75f, 0.5f};
     /** The Dragon takes off from its stand and catches up with its flight over this long. */
-    private static final int TAKE_OFF_TICKS = MomentLength.SHORT.ticks();
+    private static final int TAKE_OFF_TICKS = MomentLength.QUICK.ticks();
+    /** A leaping yeti's body draws up into its head over this last share of its leap into its storm, and out of it over the first share of its leap home. */
+    private static final float BODY_TUCK = 0.4f;
     /**
      * A captive whose time is over goes back to its chains, its stand bare until it lands: a head or a yeti leaps there
      * this quickly, the Dragon flies back from the edge it left by over this long; each lands this share of its size.
@@ -272,8 +274,8 @@ final class ScorcherEffectFrameBuilder {
         if (shown < 1f) {
             // The storm is blown by the yeti, so its ground spreads only as the yeti comes down into it.
             this.captive(CaptiveDraw.Creature.YETI, storm.at(), 0f, reach * shown * shown, 0f, shown);
-            this.captive(CaptiveDraw.Creature.YETI, arcAt(chains, storm.at(), this.leapArc(chains, storm.at()), shown), 0f, 0f,
-                    YETI_SIZE * (YETI_FLYING_SIZE + (1 - YETI_FLYING_SIZE) * shown), 1f);
+            this.leapingYeti(arcAt(chains, storm.at(), this.leapArc(chains, storm.at()), shown),
+                    YETI_SIZE * (YETI_FLYING_SIZE + (1 - YETI_FLYING_SIZE) * shown), (1f - shown) / BODY_TUCK);
         } else {
             this.captive(CaptiveDraw.Creature.YETI, storm.at(), 0f, reach, YETI_SIZE, 1f);
         }
@@ -300,8 +302,8 @@ final class ScorcherEffectFrameBuilder {
                     this.ring(EffectLook.CRYO_BRIGHT, storm.at(), storm.reach() * (float) Easing.out(roar * roar), 1f - roar);
                 } else {
                     float t = (since - CAPTIVE_GONE_TICKS) / HOME_TICKS;
-                    this.captive(CaptiveDraw.Creature.YETI, arcAt(storm.at(), chains, this.leapArc(storm.at(), chains), t), 0f, 0f,
-                            YETI_SIZE * (1f - (1f - YETI_FLYING_SIZE) * t), 1f);
+                    this.leapingYeti(arcAt(storm.at(), chains, this.leapArc(storm.at(), chains), t),
+                            YETI_SIZE * (1f - (1f - YETI_FLYING_SIZE) * t), t / BODY_TUCK);
                 }
             }
             case LooseMark.Flight flight -> {
@@ -326,11 +328,18 @@ final class ScorcherEffectFrameBuilder {
             this.captive(CaptiveDraw.Creature.DRAGON, at, (float) flight.heading(), flight.reach(), 1f, 1f);
             return;
         }
-        this.captive(CaptiveDraw.Creature.DRAGON, at, (float) flight.heading(), flight.reach(), 0f, 1f);
         float t = (float) Easing.inOut(off);
+        // What it burns shows as the Dragon comes to it, not before.
+        this.captive(CaptiveDraw.Creature.DRAGON, at, (float) flight.heading(), flight.reach(), 0f, t);
         Vec2 up = arcAt(chains, at, this.leapArc(chains, at), t);
         this.captive(CaptiveDraw.Creature.DRAGON, up, (float) Math.atan2(at.y() - chains.y(), at.x() - chains.x()), 0f,
                 LANDING_SIZE + (1f - LANDING_SIZE) * t, 1f);
+    }
+
+    /** A yeti leaping {@code size} big, its body {@code body} grown out from under its head. */
+    private void leapingYeti(Vec2 at, float size, float body) {
+        this.captive(CaptiveDraw.Creature.YETI_BODY, at, 0f, 0f, size, Math.clamp(body, 0f, 1f));
+        this.captive(CaptiveDraw.Creature.YETI, at, 0f, 0f, size, 1f);
     }
 
     /** A {@code creature} {@code t} of its leap home from {@code at} to its {@code chains}, shrinking as it lands. */
