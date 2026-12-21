@@ -157,6 +157,7 @@ final class TowerGaugeArt {
             case TowerGaugeDraw.Queue queue -> paintQueue(g2, queue, x, top, h, steps, size.full());
             case TowerGaugeDraw.Fill fill -> paintFill(g2, fill, x, middle, h, steps);
             case TowerGaugeDraw.Notches notches -> paintNotches(g2, notches, x, middle, h, steps);
+            case TowerGaugeDraw.Nest nest -> NestGaugeArt.paint(g2, nest, x, middle, h, steps);
         }
     }
 
@@ -170,6 +171,8 @@ final class TowerGaugeArt {
             case TowerGaugeDraw.Queue queue -> queueWidth(queue, size.full());
             case TowerGaugeDraw.Fill _ -> BAR_WIDTH;
             case TowerGaugeDraw.Notches notches -> (notches.days() - 1) * NOTCH_STEP + STROKE;
+            case TowerGaugeDraw.Nest nest -> NestGaugeArt.width(nest);
+
         };
     }
 

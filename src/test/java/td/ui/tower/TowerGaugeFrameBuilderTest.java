@@ -25,6 +25,7 @@ import td.tower.sniper.SniperTower;
 import td.tower.upgrade.UpgradeNode;
 import td.ui.render.BulletRound;
 import td.ui.render.FlameDraw;
+import td.ui.render.LoadedMissile;
 import td.ui.render.LoadedShell;
 import td.ui.render.PlacedDraw;
 import td.ui.render.SpellLook;
@@ -32,6 +33,7 @@ import td.ui.render.TowerGaugeDraw;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -122,6 +124,45 @@ class TowerGaugeFrameBuilderTest {
         assertThat(TowerGaugeFrameBuilder.fill(full, ScorcherFuel.OIL, true)).isEqualTo(
                 new TowerGaugeDraw.Fill(1f, FlameDraw.Fire.FLAME));
         assertThat(TowerGaugeFrameBuilder.fill(full, ScorcherFuel.OIL, false)).isNull();
+    }
+
+    @Test
+    void aNestShowsEveryPlaceItsMissilesFrontFirstAndOnlyTheFirstEmptyPlaceFilling() {
+        List<LoadedMissile> held = List.of(LoadedMissile.FROST, LoadedMissile.RUBY);
+
+        List<TowerGaugeDraw.Nest> loading = TowerGaugeFrameBuilder.nest(held, 3, LoadedMissile.SHADE, 0.4f);
+        List<TowerGaugeDraw.Nest> full = TowerGaugeFrameBuilder.nest(held, 2, LoadedMissile.SHADE, 0.4f);
+
+        assertThat(loading).containsExactly(new TowerGaugeDraw.Nest(held, 3, LoadedMissile.SHADE, 0.4f));
+        assertThat(full).containsExactly(new TowerGaugeDraw.Nest(held, 2, LoadedMissile.SHADE, 0f));
+    }
+
+    @Test
+    void aNestTooWideForOneRowKeepsEveryPlaceInOrderAndOneFillingPlaceAcrossTwoRows() {
+        int places = TowerGaugeFrameBuilder.NEST_ROW + 4;
+        for (int stored = 0; stored <= places; stored++) {
+            List<LoadedMissile> held = Collections.nCopies(stored, LoadedMissile.MOONSTONE);
+
+            List<TowerGaugeDraw.Nest> rows = TowerGaugeFrameBuilder.nest(held, places, LoadedMissile.FROST, 0.5f);
+
+            assertThat(rows).hasSize(2);
+            assertThat(rows.getFirst().places()).isGreaterThanOrEqualTo(rows.getLast().places());
+            assertThat(rows.stream().mapToInt(TowerGaugeDraw.Nest::places).sum()).isEqualTo(places);
+            assertThat(rows.stream().flatMap(row -> row.held().stream()).toList()).isEqualTo(held);
+            assertThat(rows.getLast().held().isEmpty() || rows.getFirst().held().size() == rows.getFirst().places())
+                    .as("the second row holds missiles only once the first is full").isTrue();
+            assertThat(rows.stream().filter(row -> row.share() > 0f).count()).isEqualTo(stored < places ? 1 : 0);
+            rows.stream().filter(row -> row.share() > 0f)
+                    .forEach(row -> assertThat(row.held().size()).isLessThan(row.places()));
+        }
+    }
+
+    @Test
+    void aReleasesPipFillsWithTheFreezesTowardItAndIsFullOnceTheNextSetsItOff() {
+        assertThat(TowerGaugeFrameBuilder.release(3, 12, false))
+                .isEqualTo(new TowerGaugeDraw.Pip(SpellLook.RELEASE, 0.25f));
+        assertThat(TowerGaugeFrameBuilder.release(11, 12, true)).isEqualTo(new TowerGaugeDraw.Pip(SpellLook.RELEASE, 1f));
+        assertThat(TowerGaugeFrameBuilder.release(0, 0, false)).isNull();
     }
 
     @Test

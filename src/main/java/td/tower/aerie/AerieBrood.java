@@ -121,6 +121,11 @@ final class AerieBrood {
         return spec.brood().kindOf(++this.brood.made);
     }
 
+    /** The kind {@link #next} will make, without making it. */
+    MissileKind coming(AerieSpec spec) {
+        return spec.brood().kindOf(this.brood.made + 1);
+    }
+
     /**
      * A freeze it landed: one more toward the next Release, none while a Release waits, and with Feeding a load that
      * comes sooner.

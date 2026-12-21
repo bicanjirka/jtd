@@ -19,5 +19,7 @@ public enum SpellLook {
     EFFIGY,
     UNCHAINED,
     EAGLES,
-    ICE_SHOCKWAVE
+    ICE_SHOCKWAVE,
+    /** Not a spell: an Aerie's Release, its pip filling with the freezes toward it. */
+    RELEASE
 }

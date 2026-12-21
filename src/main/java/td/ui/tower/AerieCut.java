@@ -17,6 +17,8 @@ record AerieCut(int tier, double z, double k) {
 
     /** Ice grows in six faces. */
     static final int ICE_SIDES = 6;
+    /** How high a geode's floor lies over the footing it is broken out of. */
+    static final double CUP = 0.03;
     private static final int SIDES = WorkCut.GREAT_SIDES;
     /** A point ends this wide, so that its last faces still turn toward the light. */
     private static final double POINT = 0.003;
@@ -118,7 +120,8 @@ record AerieCut(int tier, double z, double k) {
         double[] middle = {0.12, 0.1, 0.12, 0.32, 0.2, 0.3, 0.46, 0.16};
         double z0 = this.z;
         double in = r * 0.78;
-        double cup = z0 + 0.03;
+        double cup = z0 + CUP;
+
         List<double[]> plan = new ArrayList<>(SIDES);
         for (int i = 0; i < SIDES; i++) {
             double a = 2 * Math.PI * (i + 0.5) / SIDES;

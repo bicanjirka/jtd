@@ -77,9 +77,9 @@ public final class AerieTower implements TowerKind {
     private final AerieImpact impact;
     private final AerieSpells spells;
     private final AerieSheet sheet;
-    /** The tick its last missile left, and the kind it was, for the nest the board draws. */
-    private OptionalInt launchedAt = OptionalInt.empty();
-    private Optional<MissileKind> launchedKind = Optional.empty();
+    /** The first and the last tick of its latest stir: a Release, a spell, its Alarm's ticks one after another. */
+    private OptionalInt stirBegan = OptionalInt.empty();
+    private OptionalInt stirredAt = OptionalInt.empty();
 
     AerieTower(TowerSite site, EnemyRegistry enemies, ProjectileRoster projectiles, ShotArming arming,
                OwnedMechanics<AerieMechanic> mechanics, AerieSpecCache specs, AerieBrood brood, AerieIce ice,
@@ -174,21 +174,25 @@ public final class AerieTower implements TowerKind {
         this.brood.keepOnly(spec);
         List<EnemyMob> inReach = spec.reach().matching(this.enemies);
         if (!inReach.isEmpty() && this.brood.takeReleaseDue()) {
-            this.release(spec, inReach, gameTime);
+            this.release(spec, inReach);
+            this.stir(gameTime);
         }
         this.brood.load(spec);
         if (!inReach.isEmpty()) {
             double ringRadians = this.brood.turnRing();
             if (this.brood.readyToLaunch()) {
                 EnemyMob target = MissileAim.soonestOut(inReach).orElseThrow();
-                this.launch(this.brood.launch(), target, ringRadians, gameTime);
+                this.launch(this.brood.launch(), target, ringRadians);
             }
         }
         this.brood.advance(spec, gameTime);
         if (this.brood.alarmSounds()) {
             this.spells.earnAlarmTick(spec);
+            this.stir(gameTime);
         }
-        this.spells.castReady(this.mechanics.all(), spec, inReach);
+        if (this.spells.castReady(this.mechanics.all(), spec, inReach)) {
+            this.stir(gameTime);
+        }
     }
 
     /** A nest that waited with nothing in reach is full, so every wave starts with it full and the count at none. */
@@ -203,7 +207,7 @@ public final class AerieTower implements TowerKind {
      * As many missiles as the nest holds, at once and round the whole ring: one at each enemy in {@code inReach}, which
      * holds one at least, soonest out first, and round again while missiles are left.
      */
-    private void release(AerieSpec spec, List<EnemyMob> inReach, int gameTime) {
+    private void release(AerieSpec spec, List<EnemyMob> inReach) {
         int missiles = this.brood.capacity();
         List<EnemyMob> left = new ArrayList<>();
         for (int i = 0; i < missiles; i++) {
@@ -212,8 +216,7 @@ public final class AerieTower implements TowerKind {
             }
             EnemyMob target = MissileAim.soonestOut(left).orElseThrow();
             left.remove(target);
-            this.launch(this.brood.next(spec), target, this.brood.ringRadians() + 2 * Math.PI * i / missiles,
-                    gameTime);
+            this.launch(this.brood.next(spec), target, this.brood.ringRadians() + 2 * Math.PI * i / missiles);
         }
     }
 
@@ -221,11 +224,9 @@ public final class AerieTower implements TowerKind {
     private record Shot(MissileKind kind, TowerStats stats) {
     }
 
-    /** A missile of {@code kind} at {@code target} on {@code gameTime}, leaving the ring at {@code slotRadians} on its orbit. */
-    private void launch(MissileKind kind, EnemyMob target, double slotRadians, int gameTime) {
+    /** A missile of {@code kind} at {@code target}, leaving the ring at {@code slotRadians} on its orbit. */
+    private void launch(MissileKind kind, EnemyMob target, double slotRadians) {
         Shot shot = new Shot(kind, this.arming.beginShot());
-        this.launchedAt = OptionalInt.of(gameTime);
-        this.launchedKind = Optional.of(kind);
         this.projectiles.add(new MissileProjectile(this.site.centerX(), this.site.centerY(), slotRadians + Math.PI / 2,
                 target, kind.flight(shot.stats(), this.site), new Guide(shot, target)));
     }
@@ -270,14 +271,35 @@ public final class AerieTower implements TowerKind {
         return this.brood.capacity();
     }
 
-    /** The ticks since its last missile left, while they are within {@code window}. */
-    public OptionalInt ticksSinceLaunch(int gameTime, int window) {
-        return MomentMemory.ticksSince(this.launchedAt, gameTime, window);
+    /** Something loud on {@code gameTime}: a stir begins, or one that ran on the tick before goes on. */
+    private void stir(int gameTime) {
+        if (this.stirredAt.isEmpty() || gameTime - this.stirredAt.getAsInt() > 1) {
+            this.stirBegan = OptionalInt.of(gameTime);
+        }
+        this.stirredAt = OptionalInt.of(gameTime);
     }
 
-    /** The kind of the last missile that left; empty before the first. */
-    public Optional<MissileKind> lastLaunched() {
-        return this.launchedKind;
+    /** The ticks since its latest stir began, while within {@code window}. */
+    public OptionalInt ticksSinceStirBegan(int gameTime, int window) {
+        return MomentMemory.ticksSince(this.stirBegan, gameTime, window);
+    }
+
+    /**
+     * The ticks since it last did something loud (a Release, a spell, a tick of its Alarm), while within
+     * {@code window}.
+     */
+    public OptionalInt ticksSinceStirred(int gameTime, int window) {
+        return MomentMemory.ticksSince(this.stirredAt, gameTime, window);
+    }
+
+    /** How far the next missile it loads is toward its place, 0 to 1; 0 while the nest is full. */
+    public float loadShare() {
+        return this.brood.loadShare();
+    }
+
+    /** The kind of the next missile it loads. */
+    public MissileKind comingMissile() {
+        return this.brood.coming(this.spec());
     }
 
     /** The freezes it counted toward its next Release. */

@@ -8,6 +8,7 @@ import td.tower.TowerTerm;
 import td.tower.TowerVisitor;
 import td.tower.ability.AbilityState;
 import td.tower.aerie.AerieTower;
+import td.tower.aerie.MissileKind;
 import td.tower.beacon.BeaconTower;
 import td.tower.burst.BurstTower;
 import td.tower.mortar.MortarTower;
@@ -18,10 +19,12 @@ import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.TankLevel;
 import td.tower.sniper.SniperTells;
 import td.tower.sniper.SniperTower;
+import td.ui.render.LoadedMissile;
 import td.ui.render.LoadedShell;
 import td.ui.render.SpellLook;
 import td.ui.render.TowerGaugeDraw;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -46,6 +49,9 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
             Map.entry(TowerTerm.UNCHAINED, SpellLook.UNCHAINED),
             Map.entry(TowerTerm.EAGLES, SpellLook.EAGLES),
             Map.entry(TowerTerm.ICE_SHOCKWAVE, SpellLook.ICE_SHOCKWAVE));
+
+    /** The most places a nest shows in one row. */
+    static final int NEST_ROW = 7;
 
     private final int gameTime;
 
@@ -173,9 +179,74 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
         return List.of();
     }
 
+    /**
+     * Its nest, its Release and its spell: all while any has something to tell. A nest too wide for one row runs on in a
+     * second, the pips beside the shorter one.
+     */
     @Override
     public List<TowerGaugeDraw.Row> visitAerieTower(Tower tower, AerieTower aerie) {
-        return row(charges(tower.abilities(), aerie.seesAnEnemy()));
+        List<MissileKind> nested = aerie.nestMissiles();
+        List<LoadedMissile> held = new ArrayList<>(nested.size());
+        for (MissileKind kind : nested) {
+            held.add(ProjectileFrameBuilder.loadedMissileOf(kind.look()));
+        }
+        int places = aerie.nestPlaces();
+        boolean tells = aerie.seesAnEnemy() || held.size() < places || !allReady(tower.abilities())
+                || aerie.freezesTowardRelease() > 0;
+        if (!tells) {
+            return List.of();
+        }
+        List<TowerGaugeDraw.Nest> nest = nest(held, places,
+                ProjectileFrameBuilder.loadedMissileOf(aerie.comingMissile().look()), aerie.loadShare());
+        TowerGaugeDraw.Gauge spell = withRelease(release(aerie.freezesTowardRelease(), aerie.releaseNeeds(),
+                aerie.releaseReady()), tower.abilities());
+        if (nest.size() == 1) {
+            return row(nest.getFirst(), spell);
+        }
+        return List.of(TowerGaugeDraw.Row.of(nest.getFirst()), row(nest.getLast(), spell).getFirst());
+    }
+
+    /**
+     * The pip of a Release that {@code needs} freezes, {@code counted} of them in, filled as far; full while
+     * {@code ready}, as the next freeze sets it off; null for an Aerie that owns no Release.
+     */
+    static TowerGaugeDraw.Pip release(int counted, int needs, boolean ready) {
+        if (needs <= 0) {
+            return null;
+        }
+        return new TowerGaugeDraw.Pip(SpellLook.RELEASE, ready ? 1f : Math.clamp(counted / (float) needs, 0f, 1f));
+    }
+
+    /** The pips of {@code abilities}, the Release's in front of them where there is one; null where there are none. */
+    private static TowerGaugeDraw.Gauge withRelease(TowerGaugeDraw.Pip release, List<AbilityState> abilities) {
+        TowerGaugeDraw.Gauge spells = charges(abilities, true);
+        if (release == null) {
+            return spells;
+        }
+        List<TowerGaugeDraw.Pip> pips = new ArrayList<>(abilities.size() + 1);
+        pips.add(release);
+        for (AbilityState state : abilities) {
+            pips.add(new TowerGaugeDraw.Pip(SPELLS.getOrDefault(state.ability().term(), SpellLook.UNMARKED),
+                    state.bar().readyShare()));
+        }
+        return new TowerGaugeDraw.Charges(pips);
+    }
+
+    /**
+     * A nest of {@code places} holding {@code held}, the next to leave first, the first empty place {@code share} of the
+     * way to holding {@code coming}: one row, or two, the first the longer, where one would be wider than
+     * {@link #NEST_ROW} places.
+     */
+    static List<TowerGaugeDraw.Nest> nest(List<LoadedMissile> held, int places, LoadedMissile coming, float share) {
+        float loading = held.size() < places ? Math.clamp(share, 0f, 1f) : 0f;
+        if (places <= NEST_ROW) {
+            return List.of(new TowerGaugeDraw.Nest(held, places, coming, loading));
+        }
+        int first = (places + 1) / 2;
+        int split = Math.min(first, held.size());
+        return List.of(new TowerGaugeDraw.Nest(held.subList(0, split), first, coming, split < first ? loading : 0f),
+                new TowerGaugeDraw.Nest(held.subList(split, held.size()), places - first, coming,
+                        split < first ? 0f : loading));
     }
 
     /** Its tank and its spell beside it: both while either has something to tell. */

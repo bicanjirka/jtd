@@ -1,9 +1,14 @@
 package td.ui.tower;
 
 import td.path.Vec2;
+import td.ui.being.BeingPoint;
 import td.ui.paint.BoardProjection;
+import td.ui.render.FlockDraw;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Where a look, at a tier and in a pose, has the points its transients start from, in cells: how high its top stands,
@@ -21,6 +26,21 @@ record TowerAnchors(double top, double muzzle, double muzzleHeight, double recoi
     /** {@code look} at {@code tier} in {@code pose}: its work's anchors. */
     static TowerAnchors of(TowerLook look, int tier, TowerPose pose) {
         return of(TowerWorks.anchorsOf(TowerWorks.designOf(look), look, tier, pose));
+    }
+
+    /**
+     * Where birds sit on {@code look} at {@code tier}, centred at {@code centerX, centerY}, in board pixels and in
+     * order, each facing away from the middle; none on a look they never sit on.
+     */
+    static List<FlockDraw.Perch> perchesAt(TowerLook look, int tier, float centerX, float centerY, int scale) {
+        List<BeingPoint> perches = TowerWorks.anchorsOf(TowerWorks.designOf(look), look, tier, TowerPose.idle()).perches();
+        List<FlockDraw.Perch> placed = new ArrayList<>(perches.size());
+        for (BeingPoint at : perches) {
+            float floor = (float) (centerY + at.y() * scale);
+            placed.add(new FlockDraw.Perch((float) (centerX + at.x() * scale), (float) (floor - LIFT * at.z() * scale),
+                    floor, at.x() >= 0));
+        }
+        return placed;
     }
 
     /** A work's anchors. */

@@ -99,16 +99,19 @@ final class AerieSpells implements SpellMarks {
     /**
      * Casts the spell in {@code owned} whose bar is full, if it finds its target; {@code inReach} are the enemies in
      * range. A full bar waits for its target on every turn, so it is first tried by a trial that makes nothing.
+     * Returns whether a spell was cast.
      */
-    void castReady(List<AerieMechanic> owned, AerieSpec spec, List<EnemyMob> inReach) {
+    boolean castReady(List<AerieMechanic> owned, AerieSpec spec, List<EnemyMob> inReach) {
         if (!spec.charge().charges()) {
-            return;
+            return false;
         }
         this.inReach = inReach;
-        if (this.anyReadyFindsItsTarget(owned)) {
+        boolean casts = this.anyReadyFindsItsTarget(owned);
+        if (casts) {
             this.abilityBars.castReady(owned, this.cast);
         }
         this.inReach = List.of();
+        return casts;
     }
 
     private boolean anyReadyFindsItsTarget(List<AerieMechanic> owned) {

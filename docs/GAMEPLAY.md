@@ -73,7 +73,12 @@ shows as mood, and only while it has something to tell:
   per stack past it; never digits.
 - **Charge**, the spells of a Sniper, a Burst fork, an Aerie and a Scorcher: a pip each, in its spell's colour with its
   mark, its rim filling as the spell charges; once ready it is all alight and edged white, until it casts. Hidden while
-  every spell is ready and no enemy is in range.
+  every spell is ready and no enemy is in range. An Aerie's Release has a pip of its own in front of them, its rim
+  filling with the freezes toward it, all alight once the next freeze sets it off.
+- **Nest**, the Aerie's missiles: an upright crystal a place, the next to leave first, each in its missile's colour,
+  the empty ones dark and the next to load filling from its foot in the colour of the missile it will hold. More than
+  seven places run on in a second row, the pips beside it. Hidden while the nest is full, no enemy is in range, every
+  spell is ready and no freeze counts toward a Release.
 - **Rounds**, a Sniper's shots up to its Fourth: a cartridge a shot, brass once fired, the last in its round's colour
   (red, silver or orange) and lit, edged white, while it is next. They stand with its spells in a row over its Tally.
 - **Queue**, the Mortar's whole magazine in firing order, the shells the next firing loads first and larger, each in
@@ -84,7 +89,12 @@ shows as mood, and only while it has something to tell:
 - **Notches**, an Obelisk's days toward Yesterday: a notch a day, the full ones lit, every one lit while its sun runs
   backward.
 
-An Aerie without a spell, the Beacon and an Obelisk without Yesterday wear none.
+The Beacon and an Obelisk without Yesterday wear none.
+
+An Aerie's spire is dark until a tier waits; its point burns white while the next freeze sets off a Release, and at Tier
+IV the window up its spire lights while its Alarm sounds. Between waves its birds circle it; in a fight they sit on it,
+two high on the spire and the rest on the footing, and they take wing while it lets go a Release, casts its spell or
+sounds its Alarm.
 
 A Beacon's light shows on the footing of every tower it reaches: a warm edge along its front, closed all the way round
 where Sanctuary shelters it. From Tier I a ring of panes round its lantern lights one for each other kind of tower in

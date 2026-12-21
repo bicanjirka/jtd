@@ -33,6 +33,8 @@ public enum TowerCue {
     CAPTIVE_LOOSE,
     /** A release that waits: the tip turns white and glows. */
     RELEASE_READY,
+    /** An Alarm that rings: the window up the spire is lit. */
+    ALARM_RINGING,
     /** A whiter light. */
     DAYLIGHT,
     /** A light so hard that it burns through slits in dark glass. */

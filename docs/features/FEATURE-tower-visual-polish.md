@@ -20,7 +20,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 | Sniper | ✅ | ✅ | ✅ | ✅ | none | none | ✅ |
 | Burst, Stormcaller, Hexer | ✅ | ✅ | ✅ | ✅ | none | ✅ | ✅ |
 | Scorcher | ✅ | ✅ | ✅ | ✅ | none | ✅ | ✅ |
-| Aerie | ✅ | ✅ | | | | | |
+| Aerie | ✅ | ✅ | ✅ | | | | |
 | Obelisk | ✅ | | | | | | |
 | Beacon | ✅ | ✅ | ✅ | none | ✅ | ✅ | ✅ |
 

@@ -53,6 +53,14 @@ final class FlockArt {
     private static final Color EMBER_CORE = new Color(0xfff4d8);
     /** A Moonstone eagle's trailing feathers and tail: the blue of its tower's roofs. */
     private static final Color MOON_TRAILING = new Color(0x5f7fb8);
+    /** Birds come down one after another: the last starts this share of the way later than the first. */
+    private static final double PERCH_STAGGER = 0.6;
+    /** A bird coming down spreads its wings to glide this far into its landing, and turns to its perch this fast. */
+    private static final double LANDING_GLIDE = 0.7;
+    private static final double LANDING_TURN = 3;
+    /** A sitting bird is this share of its span tall; an eagle, which glides, a smaller share. */
+    private static final double SITTING = 0.8;
+    private static final double SITTING_LARGE = 0.6;
 
     /** Up, level, down, and gliding: seen from above a raised or lowered wing is shorter. */
     private enum Wing {
@@ -110,6 +118,9 @@ final class FlockArt {
     private record ShadowLook(int size, int scale) {
     }
 
+    private record SittingLook(FlockLook look, boolean right, int scale) {
+    }
+
     private FlockArt() {
     }
 
@@ -159,9 +170,86 @@ final class FlockArt {
             }
             int size = Math.clamp(Math.round((float) ((Math.sin(a) + 1) / 2 * (SIZE_STEPS - 1))), 0, SIZE_STEPS - 1);
             float alpha = (float) Math.min(1, in * 4);
-            shadow(g2, x, (float) (birds.centerY() + ground), flock, size, scale, alpha);
+            float shade = (float) (birds.centerY() + ground);
+            double settle = Math.clamp(birds.perched() * (1 + PERCH_STAGGER) - PERCH_STAGGER * h2, 0, 1);
+            if (settle > 0 && i < birds.perches().size()) {
+                FlockDraw.Perch perch = birds.perches().get(i);
+                float px = perch.x();
+                float py = perch.y();
+                float floor = perch.floor();
+                if (settle >= 1) {
+                    sitting(g2, birds.look(), flock, px, py, perch.right(), scale, alpha);
+                    continue;
+                }
+                double e = Easing.inOut(settle);
+                double flying = far > 0 ? turnToward(along(a, turn), inward(a), 0.6 * far) : along(a, turn);
+                double toward = Math.atan2(py - y, px - x);
+                heading = stepOf(turnToward(flying, toward, Math.min(1, settle * LANDING_TURN)));
+                x = (float) (x + (px - x) * e);
+                y = (float) (y + (py - y) * e);
+                shade = (float) (shade + (floor - shade) * e);
+                wing = settle > LANDING_GLIDE ? Wing.GLIDE : wing;
+            }
+            shadow(g2, x, shade, flock, size, scale, alpha);
             bird(g2, birds.look(), flock, x, y, heading, wing, size, scale, alpha);
         }
+    }
+
+    /**
+     * A bird sitting with its wings folded, seen from the side and facing out, {@code right} or left, its feet at
+     * ({@code x}, {@code y}).
+     */
+    private static void sitting(Graphics2D g2, FlockLook look, Flock flock, float x, float y, boolean right, int scale,
+            float alpha) {
+        double s = flock.span * scale * (flock.glides ? SITTING_LARGE : SITTING);
+        Composite composite = g2.getComposite();
+        if (alpha < 1f) {
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
+        }
+        Stamps.paint(g2, new SittingLook(look, right, scale), x, y, s, g -> {
+            if (!right) {
+                g.scale(-1, 1);
+            }
+            drawSitting(g, flock, s);
+        });
+        g2.setComposite(composite);
+    }
+
+    /**
+     * A sitting bird facing {@code +x}, {@code s} pixels tall, its feet at the origin: upright, its breast in its colour,
+     * its folded wing and tail dark down its back, its head over its breast.
+     */
+    private static void drawSitting(Graphics2D g, Flock flock, double s) {
+        Color dark = flock == Flock.MOON_EAGLES ? MOON_TRAILING : BeingPainter.mix(flock.color, DUSK, 0.42);
+        Color body = flock == Flock.EMBERS ? EMBER_HOT : flock.color;
+        Path2D.Double breast = new Path2D.Double();
+        breast.moveTo(0.02 * s, 0);
+        breast.curveTo(0.26 * s, -0.08 * s, 0.26 * s, -0.5 * s, 0.1 * s, -0.66 * s);
+        breast.lineTo(-0.12 * s, -0.56 * s);
+        breast.curveTo(-0.2 * s, -0.36 * s, -0.18 * s, -0.12 * s, 0.02 * s, 0);
+        breast.closePath();
+        g.setColor(body);
+        g.fill(breast);
+        Path2D.Double back = new Path2D.Double();
+        back.moveTo(-0.08 * s, -0.6 * s);
+        back.curveTo(-0.22 * s, -0.4 * s, -0.24 * s, -0.16 * s, -0.3 * s, 0.1 * s);
+        back.lineTo(-0.2 * s, 0.12 * s);
+        back.curveTo(-0.06 * s, -0.12 * s, 0.04 * s, -0.36 * s, 0.06 * s, -0.5 * s);
+        back.closePath();
+        g.setColor(dark);
+        g.fill(back);
+        double r = 0.13 * s;
+        double hx = 0.08 * s;
+        double hy = -0.7 * s;
+        Path2D.Double beak = new Path2D.Double();
+        beak.moveTo(hx + r * 0.6, hy - r * 0.35);
+        beak.lineTo(hx + r * (flock.fingered ? 1.7 : 2.2), hy + r * 0.1);
+        beak.lineTo(hx + r * 0.6, hy + r * 0.4);
+        beak.closePath();
+        g.setColor(flock == Flock.CROWS ? DUSK : WorkFooting.GOLD);
+        g.fill(beak);
+        g.setColor(flock.head);
+        g.fill(new Ellipse2D.Double(hx - r, hy - r, 2 * r, 2 * r));
     }
 
     /**

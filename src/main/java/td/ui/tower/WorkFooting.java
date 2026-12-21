@@ -100,6 +100,11 @@ final class WorkFooting {
         return STEPS.get(Math.clamp(tier, 0, WorkPose.TIERS - 1)).getFirst().wide();
     }
 
+    /** How far out the top of {@code tier}'s footing reaches, in cells, where what stands on it may stand. */
+    static double topReach(int tier) {
+        return STEPS.get(Math.clamp(tier, 0, WorkPose.TIERS - 1)).getLast().wide() - STEP_LEAN;
+    }
+
     /** The corners of every step of {@code tier} at its foot and at its top, as the viewer sees them, in cells. */
     static List<double[]> rims(int tier) {
         List<double[]> corners = new ArrayList<>();

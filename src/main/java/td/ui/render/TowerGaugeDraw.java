@@ -28,7 +28,7 @@ public record TowerGaugeDraw(float x, float y, List<Row> rows) implements TowerE
     }
 
     /** What a gauge counts, and so the shape it is drawn in. */
-    public sealed interface Gauge permits Tally, Rounds, Charges, Queue, Fill, Notches {
+    public sealed interface Gauge permits Tally, Rounds, Charges, Queue, Fill, Notches, Nest {
     }
 
     /**
@@ -87,4 +87,21 @@ public record TowerGaugeDraw(float x, float y, List<Row> rows) implements TowerE
     /** A notch for each of {@code days}, {@code full} of them full; all of them lit while the day runs {@code backward}. */
     public record Notches(int days, int full, boolean backward) implements Gauge {
     }
+
+    /**
+     * A row of a nest's {@code places}, the first ones holding {@code held}, the next to leave first, the rest empty; the
+     * first empty one {@code share} of the way to holding a missile of {@code coming}.
+     *
+     * @param share 0 to 1
+     */
+    public record Nest(List<LoadedMissile> held, int places, LoadedMissile coming, float share) implements Gauge {
+
+        public Nest {
+            held = List.copyOf(held);
+            if (held.size() > places) {
+                throw new IllegalArgumentException("A nest holds no more than its places: " + held.size() + " of " + places);
+            }
+        }
+    }
+
 }

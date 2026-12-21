@@ -87,6 +87,33 @@ looks are in `AerieWorks`.
   - The birds, which a sheet draws across the Shade (E2, E7).
   - The window lit against a shaking tower whose birds take wing (E8).
 
+## Done with the cues
+
+Films and sheets in `new/` beside the worktree: `land.gif`, `alarm-window.gif`, `alarm-choice.gif` (the two Alarms of E8),
+`states.png`, `nodes.png`, `tiers.png`.
+
+- **The tip (A1, E3, E5):** every look's lamp is `Lamp.call` in its own light, dark until a tier waits. The breathing glow, the
+  flash at a launch and the plain Aerie's notches are gone. While the next freeze sets off a Release, the tip burns white
+  with a wide glow on all five looks.
+- **The Alarm (E8, E10):** at Tier IV the window up the spire lights in the look's light while the Alarm sounds
+  (`TowerCue.ALARM_RINGING`, a kept mark and a small steady lamp). The bell beside the tower stays for the abilities part.
+- **The gauge (settled, E11):** a crystal a place, front first, in its missile's colour, empty ones dark, the next to load
+  filling from its foot in the colour it will hold (`NestGaugeArt`, `TowerGaugeDraw.Nest`). Past seven places it runs on
+  in a second row, the pips beside the shorter one. A Release's pip (`SpellLook.RELEASE`) comes before the spell's, its rim
+  filling with the freezes. It is hidden while there is nothing to tell. Wide Comb and Rich Brood show there, and nowhere else.
+- **The birds (E2, E7, E10):** between waves they circle as before. In a fight they come down, one after another, to sit
+  still, each on a perch of its own (`WorkAnchors.perches`). Two sit high on the look's own matter: the frost crown's rim,
+  the Ruby's front geode points, the Shade's and Bloodstone's horns. The Moonstone's eagles, too large for its top, flank
+  the spire on its footing. The rest sit on the footing's front corners. They take wing while the tower stirs: a Release,
+  a cast, the Alarm's ticks (`AerieTower.ticksSinceStirBegan`, `ticksSinceStirred`). They stay up a while after the stir,
+  then land again. The calm clock they read is shared with every tower (`TowerCalm`).
+- **Weakest:** at 1x a sitting tern is a few pixels, and white on the frost crown it shows mostly as its gold beak. A
+  bird swaps from gliding to sitting as it lands. The Moonstone's sitting eagles are pale on pale marble.
+- **Not measured:** the gauge and the sitting birds are kept pictures, and birds that sit cost less than birds that fly.
+  The tower's speed run comes after its last drawing part.
+- **Left to the shots:** the missiles leave the tip unchanged. **Left to the abilities:** the bell and the lit lane ends,
+  in one colour; the eagles and the Ice Shockwave.
+
 ## Decided
 
 By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".
@@ -111,6 +138,13 @@ By the requester on 2026-12-21, in the body's drafts:
   not read as one); raised masonry round the foot; a mark on the face.
 - **E9** A front-row spire's point may rise into the footing behind it in a block: tall bodies under the board's camera
   do, as today's did. Shorter spires would work against the tiers reading taller.
+
+By the requester on 2026-12-21, in the cues' draft:
+
+- **E10** The Alarm lights the window up the spire, and the birds take wing. Turned down: the whole tower quivering, and
+  both together. The birds keep today's numbers by tier. Turned down: two at most; one more each.
+- **E11** The nest's places are upright crystals, and the gauge counts the freezes toward a Release as a pip of its own.
+  Turned down: round pips like a spell's. The Release's pip was the requester's ask; its look is the cues' draft's.
 
 ## Lore
 

@@ -254,7 +254,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     public Void visitAerieTower(Tower tower, AerieTower aerie) {
-        this.sprite(tower, TowerBodyLooks.kindLookOf(aerie), AeriePoses.poseOf(aerie, this.gameTime));
+        this.sprite(tower, TowerBodyLooks.kindLookOf(aerie), AeriePoses.poseOf(aerie));
         return null;
     }
 

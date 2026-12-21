@@ -20,9 +20,10 @@ import java.util.function.Function;
 /**
  * The works of the Aerie: a spire in each look's own matter, the plain one of frost, the Ruby's of ruby out of a broken
  * geode, the Shade's a dark horned tower, Bloodstone that tower in blood-dark stone, the Moonstone's of white marble
- * holding its stone. Nothing of theirs aims; the missiles leave each spire's point. Each lamp flashes white as a missile
- * leaves and while a Release waits; the plain Aerie counts the freezes toward a Release in notches.
+ * holding its stone. Nothing of theirs aims; the missiles leave each spire's point, which burns white while a Release
+ * waits.
  */
+
 final class AerieWorks implements WorkDesign {
 
     private static final Color AERIE = TowerLooks.color(TowerLook.AERIE);
@@ -41,8 +42,6 @@ final class AerieWorks implements WorkDesign {
     private static final Color MARBLE_SHADOW = new Color(0x5a6480);
     private static final Color MOONSTONE = new Color(0xb6c6e6);
     private static final Color RUBY_DEEP = new Color(0x3a0818);
-    private static final Color NOTCH_LIT = new Color(0xdff6ff);
-    private static final Color NOTCH_DARK = new Color(0x1c2c3a);
 
     /**
      * The blades frost grew on the plain spire: bearing in degrees, where on the shaft it starts and how far it climbs, as
@@ -54,46 +53,55 @@ final class AerieWorks implements WorkDesign {
     private static final double[][] RUBY_SHARDS = {{30, 34, 0.14}, {150, 30, 0.18}, {230, 26, 0.2}, {320, 32, 0.16}};
     /** The rubies breaking out at Bloodstone's foot, past its walls: bearing and lean in degrees, length in cells. */
     private static final double[][] BLOOD_SHARDS = {{30, 16, 0.24}, {150, 12, 0.3}, {225, 18, 0.22}, {320, 14, 0.27}};
+    /** How high the Moonstone's raised foot stands over its footing. */
+    private static final double MOON_FOOT = 0.1;
+    /** How high the Ruby's geode rises at its front corners, where birds sit, in cells. */
+    private static final double RUBY_ROCK_POINT = 0.26;
+    /** Birds past the two high ones sit on the footing's front corners, at these bearings in degrees, this far out. */
+    private static final double[] FOOT_PERCHES = {55, 125};
+    private static final double PERCH_OUT = 0.8;
 
-    /** How high the plain Aerie's socket stands over its footing. */
-    private static final double SOCKET = 0.07;
-    /** A tip flashes while a shot has thrown it back this far: the first moments after a missile left. */
-    private static final float FLASH_RECOIL = 0.6f;
-    /** A tip that flashes or waits on a Release glows this far, and its white core is this wide, in cells. */
+    /** A tip that waits on a Release glows this far, and its white core is this wide, in cells. */
     private static final double BRIGHT_REACH = 0.4;
     private static final double BRIGHT_CORE = 0.065;
-    /** The notches round the plain Aerie's socket. */
-    private static final double NOTCH_RING = 0.145;
-    private static final double NOTCH = 0.02;
-    /** A notch behind the spire is hidden by it: it lies this far or less to either side of the spire's middle. */
-    private static final double HIDDEN_ACROSS = 0.6;
+    /** A tip's lamp, dark until a tier waits, reaches this far, in cells. */
+    private static final double CALL_REACH = 0.2;
+    /** A ringing Alarm's window glows this far, in cells. */
+    private static final double WINDOW_REACH = 0.16;
 
     private final Function<WorkPose, Work> build;
-    private final boolean notched;
+    private final Function<AerieCut, Pane> pane;
     private final WorkMarks<MarkKey> marks = new WorkMarks<>();
 
-    /** Which mark: the white core of a bright tip, or the notches round the socket. */
+    /** Which mark: the white core of a lit tip, or the lit window of a ringing Alarm. */
     private enum MarkKind {
         CORE,
-        NOTCHES
+        WINDOW
     }
 
-    /** A mark as it is kept: its kind, the tier it lies on, and for notches how many there are and how many are lit. */
-    private record MarkKey(MarkKind kind, int tier, int notches, int lit) {
+    /** A mark as it is kept: its kind and the tier it lies on. */
+    private record MarkKey(MarkKind kind, int tier) {
     }
 
-    private AerieWorks(Function<WorkPose, Work> build, boolean notched) {
+    /**
+     * Where a look's window lies: at height {@code at} on a face {@code wide} out toward the viewer, and the light it is
+     * lit in.
+     */
+    private record Pane(double at, double wide, Color light) {
+    }
+
+    private AerieWorks(Function<WorkPose, Work> build, Function<AerieCut, Pane> pane) {
         this.build = build;
-        this.notched = notched;
+        this.pane = pane;
     }
 
     /** The looks this family draws, each with its design: {@link TowerWorks}' line for the family. */
     static Map<TowerLook, WorkDesign> designs() {
-        return Map.of(TowerLook.AERIE, new AerieWorks(AerieWorks::aerie, true),
-                TowerLook.RUBY, new AerieWorks(AerieWorks::ruby, false),
-                TowerLook.SHADE, new AerieWorks(AerieWorks::shade, false),
-                TowerLook.MOONSTONE, new AerieWorks(AerieWorks::moonstone, false),
-                TowerLook.BLOODSTONE, new AerieWorks(AerieWorks::bloodstone, false));
+        return Map.of(TowerLook.AERIE, new AerieWorks(AerieWorks::aerie, AerieWorks::aeriePane),
+                TowerLook.RUBY, new AerieWorks(AerieWorks::ruby, AerieWorks::rubyPane),
+                TowerLook.SHADE, new AerieWorks(AerieWorks::shade, AerieWorks::shadePane),
+                TowerLook.MOONSTONE, new AerieWorks(AerieWorks::moonstone, AerieWorks::moonstonePane),
+                TowerLook.BLOODSTONE, new AerieWorks(AerieWorks::bloodstone, AerieWorks::bloodstonePane));
     }
 
     @Override
@@ -101,31 +109,28 @@ final class AerieWorks implements WorkDesign {
         return this.build.apply(pose);
     }
 
-    /**
-     * Its lamp at rest, or flashing white with a wide glow as a missile leaves and while a Release waits; on the plain
-     * Aerie, the notches lit toward a Release.
-     */
+    /** Its tip white with a wide glow while a Release waits; its window lit while its Alarm rings. */
     @Override
     public WorkDress dressed(Work work, WorkPose pose, TowerSpriteDraw tower) {
         TowerPose live = tower.pose();
-        boolean notches = this.notched && live.tally() > 0;
-        boolean bright = live.has(TowerCue.RELEASE_READY) || live.recoil() > FLASH_RECOIL;
-        if (!notches && !bright) {
+        boolean bright = live.has(TowerCue.RELEASE_READY);
+        boolean ringing = live.has(TowerCue.ALARM_RINGING) && pose.tier() >= WorkPose.TIERS - 1;
+        if (!bright && !ringing) {
             return WorkDress.plain(work);
         }
         List<WorkMark> on = new ArrayList<>(2);
-        List<Lamp> lamps = work.lamps();
-        if (notches) {
-            on.add(this.marks.of(new MarkKey(MarkKind.NOTCHES, pose.tier(), live.tally(),
-                    Math.clamp(live.stacks(), 0, live.tally())), AerieWorks::notchesBuilt));
-        }
+        List<Lamp> lamps = new ArrayList<>(work.lamps());
+        double k = WorkFooting.thick(pose.tier());
         if (bright) {
             Lamp tip = lamps.getFirst();
-            double k = WorkFooting.thick(pose.tier());
-            on.add(this.marks.of(new MarkKey(MarkKind.CORE, pose.tier(), 0, 0), _ -> coreBuilt(tip, k)));
-            List<Lamp> lit = new ArrayList<>(lamps);
-            lit.set(0, tip.lit(Lamp.strength(tip.color(), 255), BRIGHT_REACH * k).withFlame(Lamp.Flame.STEADY));
-            lamps = lit;
+            on.add(this.marks.of(new MarkKey(MarkKind.CORE, pose.tier()), _ -> coreBuilt(tip, k)));
+            lamps.set(0, tip.lit(Lamp.strength(tip.color(), 255), BRIGHT_REACH * k).withFlame(Lamp.Flame.STEADY));
+        }
+        if (ringing) {
+            AerieCut c = AerieCut.of(pose.tier());
+            Pane at = this.pane.apply(c);
+            on.add(this.marks.of(new MarkKey(MarkKind.WINDOW, pose.tier()), _ -> windowBuilt(c, at)));
+            lamps.add(new Lamp(0, at.wide(), at.at(), WINDOW_REACH * k, at.light(), false, Lamp.Flame.STEADY));
         }
         return WorkDress.of(on, lamps);
     }
@@ -137,39 +142,75 @@ final class AerieWorks implements WorkDesign {
         return WorkMark.over(WorkFooting.finished(core));
     }
 
-    /**
-     * The freezes toward a Release: notches round the socket, lit one by one from its front; those behind the spire
-     * are hidden by it, and laid in no mark.
-     */
-    private static WorkMark notchesBuilt(MarkKey key) {
-        int notches = key.notches();
-        double k = WorkFooting.thick(key.tier());
-        double z = WorkFooting.top(key.tier()) + SOCKET + 0.005;
-        BeingSketch ring = new BeingSketch();
-        for (int i = 0; i < notches; i++) {
-            double a = Math.toRadians(90 + 360.0 * i / notches);
-            if (Math.sin(a) < 0 && Math.abs(Math.cos(a)) < HIDDEN_ACROSS) {
-                continue;
-            }
-            ring.lamp(NOTCH_RING * k * Math.cos(a), NOTCH_RING * k * Math.sin(a), z, NOTCH,
-                    i < key.lit() ? NOTCH_LIT : NOTCH_DARK);
-        }
-        return WorkMark.over(WorkFooting.finished(ring));
-    }
-
-    /** An idle glow's reach, held to what lets a board of towers never out-shine its enemies. */
-    private static double idle(double reach) {
-        return Math.min(reach, Lamp.IDLE_REACH);
+    /** The window of a ringing Alarm, lit in its look's light. */
+    private static WorkMark windowBuilt(AerieCut c, Pane at) {
+        BeingSketch window = new BeingSketch();
+        c.window(window, at.at(), at.wide(), at.light(), at.light());
+        return WorkMark.over(WorkFooting.finished(window));
     }
 
     private static Color mix(Color a, Color b, double share) {
         return BeingPainter.mix(a, b, share);
     }
 
-    /** A work of {@code body} whose lamp is {@code tip}, its top that lamp's height. */
-    private static Work finished(BeingSketch body, int tier, Lamp tip) {
-        return Work.of(WorkFooting.finished(body), WorkAnchors.topped(tip.z()), WorkFooting.footprint(tier))
-                .withLamps(List.of(tip));
+    /**
+     * A work of {@code body} whose lamp, at its point {@code tip}, is dark until a tier waits; its top that point's
+     * height. Its birds sit first at {@code high}, on its own matter, where they stand against the board, then on the
+     * front corners of its footing.
+     */
+    private static Work finished(BeingSketch body, int tier, BeingPoint tip, Color light, List<BeingPoint> high) {
+        Lamp call = Lamp.call(tip.x(), tip.y(), tip.z(), CALL_REACH * WorkFooting.thick(tier), light);
+        double out = WorkFooting.topReach(tier) * PERCH_OUT;
+        double z = AerieCut.of(tier).z();
+        List<BeingPoint> perches = new ArrayList<>(high);
+        for (double bearing : FOOT_PERCHES) {
+            double a = Math.toRadians(bearing);
+            perches.add(new BeingPoint(out * Math.cos(a), out * Math.sin(a), z));
+        }
+        return Work.of(WorkFooting.finished(body), WorkAnchors.topped(tip.z()).withPerches(perches),
+                WorkFooting.footprint(tier)).withLamps(List.of(call));
+    }
+
+    /** Two perches, one each side of the middle, {@code x} out, {@code y} toward the viewer, {@code z} up. */
+    private static List<BeingPoint> sides(double x, double y, double z) {
+        return List.of(new BeingPoint(x, y, z), new BeingPoint(-x, y, z));
+    }
+
+    /** The bends of a dark tower's two horns. */
+    private static List<BeingPoint> hornPerches(AerieCut c) {
+        return sides(0.25 * c.k(), 0, c.z() + shadeHeight(c) + 0.3 * c.k() + 0.02);
+    }
+
+    private static double aerieHeight(AerieCut c) {
+        return 0.56 + c.grown() * 1.25;
+    }
+
+    private static Pane aeriePane(AerieCut c) {
+        return new Pane(c.z() + aerieHeight(c) * 0.5, 0.112 * c.k(), mix(AERIE, Color.WHITE, 0.7));
+    }
+
+    private static double rubyHeight(AerieCut c) {
+        return 0.62 + c.grown() * 1.1;
+    }
+
+    private static Pane rubyPane(AerieCut c) {
+        return new Pane(c.z() + AerieCut.CUP + rubyHeight(c) * 0.5, 0.12 * c.k(), RUBY_ROSE);
+    }
+
+    private static Pane shadePane(AerieCut c) {
+        return new Pane(c.z() + shadeHeight(c) * 0.5, 0.135 * c.k(), SHADE_LIGHT);
+    }
+
+    private static double moonstoneHeight(AerieCut c) {
+        return 1.0 + c.grown() * 0.6;
+    }
+
+    private static Pane moonstonePane(AerieCut c) {
+        return new Pane(c.z() + MOON_FOOT + moonstoneHeight(c) * 0.36, 0.112 * c.k(), WorkFooting.GOLD);
+    }
+
+    private static Pane bloodstonePane(AerieCut c) {
+        return new Pane(c.z() + shadeHeight(c) * 0.5, 0.135 * c.k(), RUBY_ROSE);
     }
 
     /**
@@ -185,7 +226,7 @@ final class AerieWorks implements WorkDesign {
         Color frost = mix(AERIE, Color.WHITE, 0.45);
         Color pale = mix(AERIE, Color.WHITE, 0.7);
         c.rime(w, 0.25 * k, frost, pale);
-        double high = 0.56 + c.grown() * 1.25;
+        double high = aerieHeight(c);
         WorkCut.post(w, 0, 0, z, 0.12 * k, z + high, 0.078 * k, WorkCut.GREAT_SIDES, AERIE);
         for (double[] blade : FROST_BLADES) {
             double low = z + high * blade[1];
@@ -201,8 +242,9 @@ final class AerieWorks implements WorkDesign {
         }
         BeingPoint tip = c.crystal(w, new BeingPoint(0, 0, crown + 0.06), 0, 0, 0.05 * k,
                 0.2 + c.grown() * 0.35 + (c.fine() ? 0.1 : 0), 0.26, AerieCut.ICE_SIDES, true, frost, pale);
-        c.window(w, z + high * 0.5, 0.112 * k, mix(AERIE, AERIE_DEEP, 0.85), pale);
-        return finished(w, p.tier(), Lamp.glow(tip.x(), tip.y(), tip.z(), idle(0.2 * k), AERIE));
+        Pane pane = aeriePane(c);
+        c.window(w, pane.at(), pane.wide(), mix(AERIE, AERIE_DEEP, 0.85), pale);
+        return finished(w, p.tier(), tip, AERIE, sides(0.145 * k, 0.01, c.z() + aerieHeight(c) + 0.06));
     }
 
     /**
@@ -218,7 +260,7 @@ final class AerieWorks implements WorkDesign {
         Color rose = mix(RUBY, RUBY_ROSE, 0.45);
         Color deep = mix(RUBY, RUBY_DEEP, 0.25);
         double cup = c.geode(w, 0.23 * k, 1.3, RUBY_ROCK, RUBY_CUP, mix(RUBY_CUP, RUBY, 0.3));
-        double high = 0.62 + c.grown() * 1.1;
+        double high = rubyHeight(c);
         for (double[] shard : RUBY_SHARDS) {
             double a = Math.toRadians(shard[0]);
             c.crystal(w, new BeingPoint(0.1 * k * Math.cos(a), 0.1 * k * Math.sin(a), cup), Math.toRadians(shard[1]), a,
@@ -229,8 +271,10 @@ final class AerieWorks implements WorkDesign {
         WorkCut.post(w, 0, 0, cup, 0.15 * k, cup + high, 0.07 * k, AerieCut.ICE_SIDES, RUBY);
         BeingPoint tip = c.crystal(w, new BeingPoint(0, 0, cup + high), 0, 0, 0.07 * k, 0.001,
                 0.3 + (c.fine() ? 0.04 : 0), AerieCut.ICE_SIDES, true, RUBY, rose);
-        c.window(w, cup + high * 0.5, 0.12 * k, RUBY_DEEP, RUBY_ROSE);
-        return finished(w, p.tier(), Lamp.glow(tip.x(), tip.y(), tip.z(), idle(0.2 * k), RUBY));
+        Pane pane = rubyPane(c);
+        c.window(w, pane.at(), pane.wide(), RUBY_DEEP, RUBY_ROSE);
+        return finished(w, p.tier(), tip, RUBY,
+                sides(0.21 * c.k(), 0.09 * c.k(), c.z() + RUBY_ROCK_POINT * c.k()));
     }
 
     private static double shadeHeight(AerieCut c) {
@@ -251,8 +295,9 @@ final class AerieWorks implements WorkDesign {
         double top = tower(w, z, k, shadeHeight(c), SHADE_STONE, SHADE_LIGHT);
         BeingPoint tip = c.crystal(w, new BeingPoint(0, 0, top), 0, 0, 0.035 * k, 0.05, 0.14, AerieCut.ICE_SIDES, true,
                 SHADE_DARK, SHADE_LIGHT);
-        c.window(w, z + shadeHeight(c) * 0.5, 0.135 * k, SHADE_DARKER, SHADE_LIGHT);
-        return finished(w, p.tier(), Lamp.glow(tip.x(), tip.y(), tip.z(), idle(0.22 * k), SHADE_LIGHT));
+        Pane pane = shadePane(c);
+        c.window(w, pane.at(), pane.wide(), SHADE_DARKER, SHADE_LIGHT);
+        return finished(w, p.tier(), tip, SHADE_LIGHT, hornPerches(c));
     }
 
     /**
@@ -343,11 +388,11 @@ final class AerieWorks implements WorkDesign {
         c.rime(w, 0.28 * k, MOONSTONE, stone);
         WorkCut.post(w, 0, 0, z, 0.2 * k, z + 0.08, 0.19 * k, WorkCut.GREAT_SIDES, mix(MARBLE, MARBLE_SHADOW, 0.25));
         WorkCut.post(w, 0, 0, z + 0.08, 0.135 * k, z + 0.1, 0.13 * k, WorkCut.GREAT_SIDES, MARBLE_SHADOW);
-        double foot = z + 0.1;
+        double foot = z + MOON_FOOT;
         for (int i = 0; i < 4; i++) {
             blade(w, Math.toRadians(45 + 90 * i), 0.1 * k, 0.17 * k, foot, foot + 0.3, 0.014 * k, white);
         }
-        double high = 1.0 + c.grown() * 0.6;
+        double high = moonstoneHeight(c);
         double top = foot + high;
         WorkCut.post(w, 0, 0, foot + 0.03, 0.118 * k, top, 0.072 * k, WorkCut.GREAT_SIDES, white);
         WorkCut.post(w, 0, 0, foot, 0.125 * k, foot + 0.03, 0.123 * k, WorkCut.GREAT_SIDES, WorkFooting.GOLD);
@@ -362,8 +407,9 @@ final class AerieWorks implements WorkDesign {
                 WorkCut.GREAT_SIDES, MOONSTONE);
         BeingPoint tip = c.crystal(w, new BeingPoint(0, 0, top + 0.1), 0, 0, 0.1 * k, 0.04, 0.13 + (c.fine() ? 0.05 : 0),
                 WorkCut.GREAT_SIDES, true, MOONSTONE, stone);
-        c.window(w, foot + high * 0.36, 0.112 * k, MARBLE_SHADOW, WorkFooting.GOLD);
-        return finished(w, p.tier(), Lamp.glow(tip.x(), tip.y(), tip.z(), 0.2, MOONSTONE));
+        Pane pane = moonstonePane(c);
+        c.window(w, pane.at(), pane.wide(), MARBLE_SHADOW, WorkFooting.GOLD);
+        return finished(w, p.tier(), tip, MOONSTONE, sides(WorkFooting.topReach(p.tier()) * PERCH_OUT, 0, c.z()));
     }
 
     /**
@@ -387,7 +433,8 @@ final class AerieWorks implements WorkDesign {
         }
         BeingPoint tip = c.crystal(w, new BeingPoint(0, 0, top), 0, 0, 0.05 * k, 0.07, 0.14, AerieCut.ICE_SIDES, true, RUBY,
                 RUBY_ROSE);
-        c.window(w, c.z() + shadeHeight(c) * 0.5, 0.135 * k, mix(stone, Color.BLACK, 0.45), RUBY_ROSE);
-        return finished(w, p.tier(), Lamp.glow(tip.x(), tip.y(), tip.z(), idle(0.24 * k), RUBY));
+        Pane pane = bloodstonePane(c);
+        c.window(w, pane.at(), pane.wide(), mix(stone, Color.BLACK, 0.45), RUBY_ROSE);
+        return finished(w, p.tier(), tip, RUBY, hornPerches(c));
     }
 }
