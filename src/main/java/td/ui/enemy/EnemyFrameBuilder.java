@@ -232,7 +232,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                 return null;
             }
             float light = (chosen ? SELECTED_LIGHT : (float) Math.sin(Math.min(1f, progress * LIGHT_RISE) * Math.PI))
-                    * EnemyStatusSpot.signAlpha(1f - EnemyBadgeFrameBuilder.cloakProgress(caster, this.gameTime));
+                    * EnemyStatusSpot.signAlpha(1f - EnemyBadgeFrameBuilder.cloakProgress(caster, this.gameTime, this.interpolationAlpha));
             float swell = aura.get().radiusCells() * caster.cellSize() * progress;
             double x = lerp(caster.appearance().prevX(), caster.getX(), this.interpolationAlpha);
             double y = lerp(caster.appearance().prevY(), caster.getY(), this.interpolationAlpha);
@@ -354,7 +354,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                 return null;
             }
             if (age <= fadeDurationTicks(mob.getRank()) && !SplitBodies.leavesNoBody(mob)) {
-                float fadeProgress = fadeProgress(mob.getRank(), age);
+                float fadeProgress = fadeProgress(mob.getRank(), (float) (age + this.interpolationAlpha));
                 EnemyBodyDraw corpse = EnemyBodyFrameBuilder.drawn(look, mob, (float) mob.getX(), (float) mob.getY(),
                         mob.appearance().headingRadians(), scale, 0f, 1.0);
                 this.add(this.draws, new EnemyFadeDraw(corpse, fadeProgress));
@@ -398,7 +398,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             x += (float) flight.get().x();
             y += (float) flight.get().y();
         }
-        float visibility = 1f - EnemyBadgeFrameBuilder.cloakProgress(mob, this.gameTime);
+        float visibility = 1f - EnemyBadgeFrameBuilder.cloakProgress(mob, this.gameTime, this.interpolationAlpha);
         Set<EffectKind> active = mob.appearance().effects();
         BodyExtent extent = EnemyExtents.of(look, EnemyBodyFrameBuilder.rankOf(mob.getRank()));
         float reach = scale * extent.reach();
@@ -428,7 +428,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             this.addBoss(boss.under(at, y));
             before = boss.before(at, y);
         }
-        this.addIfAny(this.draws, EnemyRisingFrameBuilder.bleeding(mob, active, at, this.gameTime));
+        this.addIfAny(this.draws, EnemyRisingFrameBuilder.bleeding(mob, active, at, this.gameTime, this.interpolationAlpha));
         for (int i = 0; i < EnemyHoldFrameBuilder.HOLDS.size(); i++) {
             this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.hold(active, EnemyHoldFrameBuilder.HOLDS.get(i), body, at));
         }
@@ -443,17 +443,17 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.overlayDraws, this.breaths.rimOn(mob, body, at.signAlpha()));
         this.addIfAny(this.overlayDraws, this.burning(mob, body));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.poisoned(mob, active, body, at));
-        this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.poison(mob, active, at, this.gameTime));
-        this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.chill(mob, active, body, at, this.gameTime));
+        this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.poison(mob, active, at, this.gameTime, this.interpolationAlpha));
+        this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.chill(mob, active, body, at, this.gameTime, this.interpolationAlpha));
         EnemyBurstDraw thaw = EnemyStateFrameBuilder.thaw(mob, active, at, eggWidth, eggHeight, this.gameTime,
                 this.interpolationAlpha);
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.frozen(mob, active, body, at, thaw));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.ice(mob, active, at, iceVariant, iceScale));
-        this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.burn(mob, active, at, this.gameTime));
-        this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.soulfire(mob, active, at, this.gameTime));
-        this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.irradiated(mob, active, at, this.gameTime));
-        this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.healing(mob, at, this.gameTime));
-        this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.daze(mob, active, at, this.gameTime));
+        this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.burn(mob, active, at, this.gameTime, this.interpolationAlpha));
+        this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.soulfire(mob, active, at, this.gameTime, this.interpolationAlpha));
+        this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.irradiated(mob, active, at, this.gameTime, this.interpolationAlpha));
+        this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.healing(mob, at, this.gameTime, this.interpolationAlpha));
+        this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.daze(mob, active, at, this.gameTime, this.interpolationAlpha));
         this.addIfAny(this.overlayDraws, egg);
         this.addBoss(before);
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.shieldBreak(mob, at, eggWidth, eggHeight, this.gameTime,
@@ -463,7 +463,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                 this.interpolationAlpha));
         this.placeIfAny(EnemyMomentFrameBuilder.critSpark(mob, x, middle, this.gameTime));
         this.overlays(mob, x, y, ringRadius, supportAura, at.signAlpha());
-        this.addIfAny(this.markDraws, EnemySignFrameBuilder.silence(mob, active, x, y, above, visibility, this.gameTime));
+        this.addIfAny(this.markDraws, EnemySignFrameBuilder.silence(mob, active, x, y, above, visibility, this.gameTime, this.interpolationAlpha));
         this.addIfAny(this.markDraws, EnemySignFrameBuilder.rune(mob, this.runes.get(mob), active, x, y, above, visibility));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.shoved(mob, x, middle, scale, body.headingRadians(),
                 this.gameTime, this.interpolationAlpha));
@@ -481,10 +481,10 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                 this.interpolationAlpha));
         boolean inspected = this.selected.isPresent() && this.selected.get() == mob;
         EnemyBeltDraw belt = this.readouts.shows(inspected) ? EnemySignFrameBuilder.belt(mob, active, this.focus,
-                inspected, x, y, visibility, this.gameTime) : null;
+                inspected, x, y, visibility, this.gameTime, this.interpolationAlpha) : null;
         this.crowd.addBelt(belt, this.row, y - above);
         float below = belt != null ? Math.max(beneath, EnemySignFrameBuilder.beltBottom(mob)) : beneath;
-        this.crowd.addBars(EnemyBarsFrameBuilder.bars(mob, x, y + below + BAR_GAP, scale, visibility, this.gameTime,
+        this.crowd.addBars(EnemyBarsFrameBuilder.bars(mob, x, y + below + BAR_GAP, scale, visibility, this.gameTime, this.interpolationAlpha,
                 this.hexMarks.doomed.getOrDefault(mob, 0f)), this.row);
     }
 
@@ -538,9 +538,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     }
 
     /** {@code 0} at death to {@code 1} when gone. */
-    static float fadeProgress(Rank rank, int ticksSinceDeath) {
-        int alpha = 255 - (ticksSinceDeath * (255 / (fadeDurationTicks(rank) + 1)));
-        return 1f - (Math.clamp(alpha, 0, 255) / 255f);
+    static float fadeProgress(Rank rank, float ticksSinceDeath) {
+        return Math.clamp(ticksSinceDeath / (fadeDurationTicks(rank) + 1), 0f, 1f);
     }
 
     /**

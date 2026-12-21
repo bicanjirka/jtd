@@ -2,14 +2,12 @@ package td.ui.enemy;
 
 import org.junit.jupiter.api.Test;
 import td.effect.EffectKind;
-import td.ui.paint.MomentLength;
 import td.ui.paint.Symbols;
 import td.ui.render.BeltSign;
 import td.ui.render.MarkerLook;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.OptionalInt;
 import java.util.Set;
 import java.util.stream.IntStream;
 
@@ -17,10 +15,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class SignBeltTest {
 
-    private static final int LONG_AGO = 1_000;
-
     private static SignBelt.Worn worn(EffectKind kind) {
-        return new SignBelt.Worn(kind, 1, OptionalInt.of(LONG_AGO), 1f);
+        return new SignBelt.Worn(kind, 1, 1f, 1f);
     }
 
     private static List<SignBelt.Worn> wornAll(EffectKind... kinds) {
@@ -107,9 +103,9 @@ class SignBeltTest {
 
     @Test
     void aSignLandingPopsAndASignEndingFades() {
-        SignBelt.Worn landing = new SignBelt.Worn(EffectKind.SUNDERED, 1, OptionalInt.of(0), 1f);
-        SignBelt.Worn settled = new SignBelt.Worn(EffectKind.SUNDERED, 1, OptionalInt.of(MomentLength.QUICK.ticks()), 1f);
-        SignBelt.Worn ending = new SignBelt.Worn(EffectKind.SUNDERED, 1, OptionalInt.of(LONG_AGO), 0.05f);
+        SignBelt.Worn landing = new SignBelt.Worn(EffectKind.SUNDERED, 1, 0f, 1f);
+        SignBelt.Worn settled = new SignBelt.Worn(EffectKind.SUNDERED, 1, 1f, 1f);
+        SignBelt.Worn ending = new SignBelt.Worn(EffectKind.SUNDERED, 1, 1f, 0.05f);
 
         BeltSign landed = SignBelt.of(List.of(landing), Set.of(), false).signs().getFirst();
         BeltSign steady = SignBelt.of(List.of(settled), Set.of(), false).signs().getFirst();

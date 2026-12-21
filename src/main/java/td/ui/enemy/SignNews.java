@@ -21,16 +21,14 @@ final class SignNews {
     }
 
     /** How far {@code kind}'s landing on {@code mob} has run: 1 the moment it lands, 0 once it has settled. */
-    static float landing(DefinedEnemyMob mob, EffectKind kind, int gameTime) {
-        return 1f - settled(mob.moments().ticksSinceEffectGained(kind, gameTime));
+    static float landing(DefinedEnemyMob mob, EffectKind kind, int gameTime, double interpolationAlpha) {
+        return 1f - settled(mob.moments().ticksSinceEffectGained(kind, gameTime), interpolationAlpha);
     }
 
-    /** How far a landing {@code sinceGained} ticks ago has run: it pops for a moment, then settles at 1. */
-    static float settled(OptionalInt sinceGained) {
-        return settled(sinceGained, 0);
-    }
-
-    /** {@link #settled(OptionalInt)} at {@code interpolationAlpha} of the way through the tick, for what moves as it lands. */
+    /**
+     * How far a landing {@code sinceGained} ticks ago has run, {@code interpolationAlpha} of the way through the tick: it
+     * pops for a moment, then settles at 1.
+     */
     static float settled(OptionalInt sinceGained, double interpolationAlpha) {
         float quick = MomentLength.QUICK.ticks();
         return sinceGained.isPresent() ? (float) Math.clamp((sinceGained.getAsInt() + interpolationAlpha) / quick, 0, 1) : 1f;

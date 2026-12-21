@@ -34,7 +34,7 @@ final class EnemySignFrameBuilder {
      * size on screen.
      */
     static SilenceMarkDraw silence(DefinedEnemyMob mob, Set<EffectKind> active, float x, float y, float above,
-            float visibility, int gameTime) {
+            float visibility, int gameTime, double interpolationAlpha) {
         if (!active.contains(EffectKind.SILENCED)) {
             return null;
         }
@@ -42,7 +42,7 @@ final class EnemySignFrameBuilder {
         float top = above + EnemyBadgeFrameBuilder.rowHeight(cell);
         float laidOut = BeltDetail.symbolHeight(cell, LAYOUT_ZOOM);
         return new SilenceMarkDraw(x, y - top - SILENCE_MARK_GAP - laidOut / 2f, BeltDetail.symbolHeightInCells(cell),
-                SignNews.swell(SignNews.landing(mob, EffectKind.SILENCED, gameTime)),
+                SignNews.swell(SignNews.landing(mob, EffectKind.SILENCED, gameTime, interpolationAlpha)),
                 seen(visibility) * (1f - SignNews.ending(mob, EffectKind.SILENCED)));
     }
 
@@ -67,11 +67,11 @@ final class EnemySignFrameBuilder {
      * what the selected tower applies and {@code uncapped} whether the player inspects this enemy.
      */
     static EnemyBeltDraw belt(DefinedEnemyMob mob, Set<EffectKind> active, Set<EffectKind> focus, boolean uncapped,
-            float x, float y, float visibility, int gameTime) {
+            float x, float y, float visibility, int gameTime, double interpolationAlpha) {
         List<SignBelt.Worn> worn = new ArrayList<>(0);
         for (EffectKind kind : active) {
             if (SignPlace.of(kind) == SignPlace.BELT) {
-                worn.add(new SignBelt.Worn(kind, mob.effectStacks(kind), mob.moments().ticksSinceEffectGained(kind, gameTime),
+                worn.add(new SignBelt.Worn(kind, mob.effectStacks(kind), SignNews.settled(mob.moments().ticksSinceEffectGained(kind, gameTime), interpolationAlpha),
                         mob.appearance().timeLeftShare(kind)));
             }
         }

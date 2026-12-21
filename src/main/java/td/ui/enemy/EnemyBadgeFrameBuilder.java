@@ -143,7 +143,7 @@ public final class EnemyBadgeFrameBuilder {
      * Clamped at 0 because an ability can apply invisibility after this tick's transitions were observed, leaving the
      * gain unrecorded for one tick; unclamped, that produced an invalid alpha.
      */
-    static float cloakProgress(DefinedEnemyMob mob, int gameTime) {
+    static float cloakProgress(DefinedEnemyMob mob, int gameTime, double interpolationAlpha) {
         if (mob.isHidden()) {
             boolean fades = mob.activeEffectKinds().contains(EffectKind.INVISIBLE)
                     && mob.definition().baseStats().value(EnemyStat.STEALTH) < 1f;
@@ -151,12 +151,12 @@ public final class EnemyBadgeFrameBuilder {
                 return 1f;
             }
             int gained = mob.moments().ticksSinceEffectGained(EffectKind.INVISIBLE, gameTime).orElse(0);
-            return Math.clamp((float) gained / CLOAK_FADE_DURATION_TICKS, 0f, 1f);
+            return (float) Math.clamp((gained + interpolationAlpha) / CLOAK_FADE_DURATION_TICKS, 0, 1);
         }
         if (mob.activeEffectKinds().contains(EffectKind.REVEALED)) {
             return 0f;
         }
         OptionalInt lost = mob.moments().effectLostWithin(EffectKind.INVISIBLE, gameTime, CLOAK_FADE_DURATION_TICKS - 1);
-        return lost.isPresent() ? 1f - (float) lost.getAsInt() / CLOAK_FADE_DURATION_TICKS : 0f;
+        return lost.isPresent() ? 1f - (float) ((lost.getAsInt() + interpolationAlpha) / CLOAK_FADE_DURATION_TICKS) : 0f;
     }
 }

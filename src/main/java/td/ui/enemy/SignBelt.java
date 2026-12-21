@@ -9,7 +9,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.OptionalInt;
 import java.util.Set;
 
 /**
@@ -51,10 +50,10 @@ record SignBelt(List<BeltSign> signs, int piled) {
     /**
      * One status an enemy wears, as the belt reads it.
      *
-     * @param sinceGained   ticks since it was gained, if it ever was
+     * @param settled       how far its landing has run, 0 as it lands to 1 once it has settled
      * @param timeLeftShare the share of its clock it has left, 1 for one that runs down on none
      */
-    record Worn(EffectKind kind, int stacks, OptionalInt sinceGained, float timeLeftShare) {
+    record Worn(EffectKind kind, int stacks, float settled, float timeLeftShare) {
     }
 
     /**
@@ -74,7 +73,7 @@ record SignBelt(List<BeltSign> signs, int piled) {
                 forward++;
             }
             signs.add(new BeltSign(EffectMarkerLooks.of(w.kind()), strengthOf(w.stacks(), w.kind().maxStacks()),
-                    focused, !focus.isEmpty() && !focused, SignNews.settled(w.sinceGained()),
+                    focused, !focus.isEmpty() && !focused, w.settled(),
                     SignNews.ending(w.kind(), w.stacks(), w.timeLeftShare())));
         }
         int room = uncapped ? signs.size() : Math.max(ROOM, forward);

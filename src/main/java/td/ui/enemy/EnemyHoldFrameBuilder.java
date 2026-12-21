@@ -33,11 +33,11 @@ final class EnemyHoldFrameBuilder {
 
     /** The frost on a chilled body, as deep as the slow, swelling for a moment as it lands and fading as it runs out. */
     static EnemyHoldDraw chill(DefinedEnemyMob mob, Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at,
-                               int gameTime) {
+                               int gameTime, double interpolationAlpha) {
         if (!active.contains(EffectKind.CHILL)) {
             return null;
         }
-        float hull = at.hull() * SignNews.swell(SignNews.landing(mob, EffectKind.CHILL, gameTime));
+        float hull = at.hull() * SignNews.swell(SignNews.landing(mob, EffectKind.CHILL, gameTime, interpolationAlpha));
         return new EnemyHoldDraw(MarkerLook.CHILL, body, EnemyRisingFrameBuilder.fullness(mob, EffectKind.CHILL),
                 at.middle(), hull, at.seed(), at.seconds(), at.signAlpha() * (1f - SignNews.ending(mob, EffectKind.CHILL)));
     }

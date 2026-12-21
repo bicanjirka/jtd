@@ -109,10 +109,11 @@ final class HexEffectFrameBuilder {
      * fading as it ends.
      */
     private void effigy(EffigyHold hold) {
-        float left = Math.min(1f, (float) hold.ticksLeft() / Math.max(1, hold.castTicks()));
+        float ticksLeft = (float) Math.max(0, hold.ticksLeft() - this.interpolationAlpha);
+        float left = Math.min(1f, ticksLeft / Math.max(1, hold.castTicks()));
         this.glow(hold.enemy(), new HexAuraDraw.Glow(HexGlyph.EFFIGY, left, 0f));
         EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(hold.enemy(), this.interpolationAlpha);
-        float fade = Math.min(1f, hold.ticksLeft() / EFFIGY_FADE_TICKS);
+        float fade = Math.min(1f, ticksLeft / EFFIGY_FADE_TICKS);
         this.frame.add(new RingDraw(MarkerLook.EFFIGY, body.x(), body.y(), hold.radius(), EFFIGY_RING_ALPHA * fade));
         this.frame.addAt(new EffigyDollDraw(body.x() + body.scale() * DOLL_ACROSS, body.y() - body.scale() * DOLL_UP, fade,
                 this.scale), body.row());

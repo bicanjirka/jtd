@@ -95,7 +95,7 @@ public final class ZoneFrameBuilder {
             if (hiddenByItsBlast(zone)) {
                 continue;
             }
-            discsByLook.computeIfAbsent(lookFor(zone), _ -> new ArrayList<>()).add(discOf(zone, stir, animationSeconds));
+            discsByLook.computeIfAbsent(lookFor(zone), _ -> new ArrayList<>()).add(discOf(zone, stir, interpolationAlpha, animationSeconds));
         }
         for (Tower tower : world.towers().all()) {
             Optional<Field> shown = tower.accept(FIELD);
@@ -157,17 +157,17 @@ public final class ZoneFrameBuilder {
      * A zone's disc as drawn: its whole reach for as long as it works, which is to its end, so the ground shown is the
      * ground that pulses. Its end is told by what stands on it dying down, or the marks round it.
      */
-    private static ZoneDraw discOf(Zone zone, ZoneStir stir, double animationSeconds) {
-        float fade = Math.min(grownShare(zone), zone.lifeLeft() / ENDING_SHARE);
+    private static ZoneDraw discOf(Zone zone, ZoneStir stir, double interpolationAlpha, double animationSeconds) {
+        float fade = Math.min(grownShare(zone, (float) (zone.ageTicks() + interpolationAlpha)), zone.lifeLeft() / ENDING_SHARE);
         return new ZoneDraw((float) zone.x(), (float) zone.y(), zone.radius(), fade, (float) animationSeconds, stir.of(zone));
     }
 
-    /** How far what stands on {@code zone} has come up: a mine's as it arms. */
-    private static float grownShare(Zone zone) {
+    /** How far what stands on {@code zone}, {@code age} ticks old, has come up: a mine's as it arms. */
+    private static float grownShare(Zone zone, float age) {
         return switch (zone.kind()) {
-            case BURNING_GROUND, TAR, FROST_GROUND -> Math.clamp((zone.ageTicks() - GROWS_AFTER_TICKS) / GROWS_FOR_TICKS, 0f, 1f);
+            case BURNING_GROUND, TAR, FROST_GROUND -> Math.clamp((age - GROWS_AFTER_TICKS) / GROWS_FOR_TICKS, 0f, 1f);
             case HEALING_GROUND, HARDENING_GROUND, HASTE_GROUND, RAIN, BLINDING_FIELD, JAMMING_FIELD ->
-                    Math.min(1f, zone.ageTicks() / LEFT_GROWS_FOR_TICKS);
+                    Math.min(1f, age / LEFT_GROWS_FOR_TICKS);
             case WARD_MINE, PARCEL -> zone.armedShare();
             case FALLOUT, FLARE -> 1f;
         };
