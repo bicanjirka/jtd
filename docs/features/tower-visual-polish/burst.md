@@ -155,6 +155,12 @@ By the requester on 2026-12-21, with the cues:
   coil, claws that flex.
 - **B9** The Hexer's glass is a round see-through ball with the magic inside it, fitted to the flat body.
 
+By the requester on 2026-12-21, with the shots:
+
+- **B10** The Hexer's orb keeps the shots' redraw past B7: a smaller ball in three tones and a narrower tail. Changes a
+  shipped look.
+- **B11** The Shockwave's and the Storm Cloud's bolts keep the Arc's new jump, and its shorter moment.
+
 ## Lore
 
 The three lines fit. Added to `docs/CONTENT.md`, for looks that had none: Shockwave, Thunderstrike, Storm Cloud, the three
