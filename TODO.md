@@ -444,7 +444,6 @@ the owner approved, so they wait for the owner:
 - with Prism the pale crystal dome over a dark dot reads as a hex nut, and it is the tower's brightest mass;
 - the red dome is where the eye goes, in a red that elsewhere says something is wrong;
 - Tier III's bell reads as a tap or a crank close up, and as a dot at 1x;
-- a Spotlight pick dims the whole glass, so such a Beacon with nothing held looks asleep;
 - at 1x the three Spotlights of a Prism Beacon look alike, and the Ringleader's gold side reads as a lit pane;
 - the Watchman's band is faint at 1x: the watched tower is told by its footing's light more than by the band;
 - Mentor's star stands over the footing of the tower behind its apprentice in a dense block;

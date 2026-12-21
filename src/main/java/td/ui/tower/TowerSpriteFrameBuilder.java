@@ -54,8 +54,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     private static final double SCAN_RADIANS = Math.toRadians(14);
     private static final double SCAN_SECONDS = 14;
     private static final double SCAN_TURN = 0.4;
-    /** A lighthouse looks round far wider, and more slowly. */
-    private static final double LOOK_RADIANS = Math.toRadians(80);
+    /** A lighthouse looks round wider and more slowly, but never so far that its lit side turns edge-on. */
+    private static final double LOOK_RADIANS = Math.toRadians(35);
     private static final double LOOK_SECONDS = 20;
     /** Back to front: the northern rows first, so a tower covers the foot of nothing in front of it. */
     private static final Comparator<TowerSpriteDraw> BACK_TO_FRONT = Comparator.comparingDouble(TowerSpriteDraw::centerY)
