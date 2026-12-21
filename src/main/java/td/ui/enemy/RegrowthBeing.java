@@ -16,7 +16,7 @@ import java.util.Map;
  */
 final class RegrowthBeing {
 
-    private static final Color HIDE = new Color(0xCF4F1C);
+    private static final Color HIDE = new Color(0xC65831);
     private static final Color DARK = new Color(0x6E2415);
     private static final Color THIGH = new Color(0xA63C18);
     static final Color STRIPE = new Color(0xFFC01E);

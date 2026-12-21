@@ -13,11 +13,11 @@ import java.util.List;
  */
 final class RegrowthTailBeing {
 
-    private static final Color HIDE = new Color(0xCC4410);
+    private static final Color HIDE = new Color(0xC0522F);
     private static final Color BELLY = new Color(0x7A2412);
     private static final Color STRIPE = RegrowthBeing.STRIPE;
     private static final Color NEW = new Color(0xB4E628);
-    private static final Color FLESH = new Color(0xE23A5E);
+    private static final Color FLESH = new Color(0xCD5768);
     private static final Color WOUND = new Color(0x3A0E16);
     private static final Color BONE = RegrowthBeing.FANG;
     private static final int JOINTS = 11;
