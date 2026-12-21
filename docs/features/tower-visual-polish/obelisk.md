@@ -11,7 +11,7 @@ under "Decided".
 | 0 | The field | free | A faint patch with a thin rim, at its true radius (`ZoneFrameBuilder:92`) | explains | redraw with its siblings | grounds |
 | 0, III | Wide Field, II | stat | A wider field | explains | keep | |
 | 0 | Hum | stat | Nothing | none | keep | |
-| I | Toll | free | The rune turns white while an enemy holds 5 stacks (`ObeliskWorks:158`); the enemy wears the bell | tier, acts | **add** a bell to the stone, O4; the lit rune, O2 | body, cues |
+| I | Toll | free | The rune turns white while an enemy holds 5 stacks (`ObeliskWorks:158`); the enemy wears the bell | tier, acts | **add** grooves round the crown, O7; the lit rune and grooves, O2 | body, cues |
 | I | Sundial | ability | The shadow in its band of light (`ObeliskGroundArt:57`); the chips line up with it (`ObeliskWorks:186`); a ring on whom it hits | acts | redraw the shadow and the hit; **remove** the chips' line, O1 | grounds, cues |
 | I | Hush | ability | A bright violet line with runes inside the field's edge (`WardLineArt:191`) | apart | redraw quieter: the loudest lasting line on the board | grounds |
 | I | Quick Toll, Deep Pull | stat | Nothing | none | keep | |
@@ -22,7 +22,7 @@ under "Decided".
 | III | +10% drag | free | Nothing | tier | **add** a broader foot sunk into the slab, O4 | body |
 | III | Moon Shadow | ability | A second, cold blue shadow opposite (`ObeliskEffectFrameBuilder:76`) | acts | redraw with the first | grounds |
 | IV | Slow Fade | free | Four standing stones at the corners (`ObeliskWorks:250`) | tier | keep as its part; redraw | body |
-| IV | Knell | pick | At noon a ring to the field's edge, the stone shakes and flares (`ObeliskEffectFrameBuilder:65`, `ObeliskWorks:167`) | explains | redraw; the bell of O4 swings | abilities |
+| IV | Knell | pick | At noon a ring to the field's edge, the stone shakes and flares (`ObeliskEffectFrameBuilder:65`, `ObeliskWorks:167`) | explains | redraw; the grooves of O7 ring with it | abilities |
 | IV | Deep Toll | pick | A rosier glow while an enemy holds more than 5 (`ObeliskWorks:157`) | apart | the lit rune, O2 | cues |
 | IV | Yesterday | ability | Seven notches at the foot (`TowerGaugeArt:130`); on the seventh turn the shadow only turns the other way | acts | keep the notches; **add** a colour to the shadow while it runs back, O3 | grounds |
 
@@ -57,10 +57,42 @@ By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's
 - **O2** The rune on the stone is dark, and lights while an enemy near it holds all the Toll the stone can give: 5, with Deep
   Toll 10.
 - **O3** The shadow fades between waves, and wears a colour of its own while Yesterday turns it back.
-- **O4** Tiers: a bell in the stone, a heavier shaft, a broader foot, the four standing stones.
+- **O4** Tiers: a bell in the stone (grooves since O7), a heavier shaft, a broader foot, the four standing stones.
+
+By the requester on 2026-12-21, in the body's drafts:
+
+- **O5** The stone is a round menhir: old, mystic, its rune the thing the eye goes to; the lore stays. Broad to the front,
+  rounded over the top, a little worn and leaning. Turned down: rounder and rougher; slimmer and taller.
+- **O6** The rune is cut dark, a groove with a lit lip, and lights only while full Toll is held (O2 stands). Turned down:
+  light ink always; a faint glow always.
+- **O7** No bell: the Beacon has one, and the Aerie dropped its own. Tier I cuts two grooves round the crown, as if the
+  stone had rung; the cues light them with the rune at full Toll. Turned down: a bell on a peg, in a notch or in a hole
+  (it read as an eye over the rune); tally notches under the rune.
 
 ## Lore
 
-All lines fit. Added to `docs/CONTENT.md`, since O4 gives it a bell: Knell.
+All lines fit. Added to `docs/CONTENT.md`: Knell, whose stone rings; without a bell (O7) the grooves round the crown are what rings.
 
 ❔ Its movement between waves (A1): chips and shadow are gone then. The cues' session proposes one.
+
+## Done with the body
+
+On branch `polish-obelisk`, worktree `C:/Users/juras/AppData/Local/Temp/claude/obelisk/work`; beside it `before`, the commit
+`746da0f0a`, and `old/` and `new/` with the sheets. The stone is `MenhirCut`, its rune a kept mark from `ObeliskWorks`.
+
+- O5: a menhir of eight worn faces, broad to the front, leaning left, its top sloping down to the right over a blunt
+  crown; a dark rim on the slab parts it from the footing. The chips, the climbing light and the idle glow are gone (O1,
+  A1).
+- O6: the rune is a dark groove with a lit lip, filling the broad face: the plain arrow; Stillness four strokes round a
+  still point; Ages three off-centre rings, as a tree's; Shadow a ring with a disc over it. It lies over the stone as a
+  kept mark, since a short low stroke in the stone's own picture sorted behind the face it is cut into.
+- O4, O7: Tier I two grooves round the crown, Tier II a heavier stone, Tier III its foot flared into the slab, Tier IV
+  four small stones in a loose circle, two at the sides and two behind.
+- **Shared:** `BeingPainter.bounds` holds a picture's marks, so a picture of marks alone is no longer cut to nothing.
+- **Reviewed** by Opus in three rounds: a bullet, a throne with arms and ears, an eye, a grave's cross and a face were
+  found and redrawn.
+- **Weakest:** the stone is still a straight-sided prism under a sloped cap, which can read as a hood at Tier IV; Tier
+  IV is no taller than III, its boulders and gold step carry it; at 1x Tier I's grooves barely show; Stillness reads
+  somewhat as an "X".
+- **Left to the cues:** the rune and the grooves lit at full Toll, 5 or with Deep Toll 10 (O2, O7), in one light, so
+  `TowerCue.DEEP_TOLL` goes; the movement between waves (A1); the Sundial's chips' line is gone with the chips.
