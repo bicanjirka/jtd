@@ -4,9 +4,7 @@ import td.ui.being.Being;
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingPoint;
 import td.ui.being.BeingSketch;
-import td.ui.being.BeingStamps;
 import td.ui.paint.Easing;
-import td.ui.paint.EffectLooks;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
@@ -16,7 +14,6 @@ import td.ui.render.LoadedShell;
 import td.ui.render.MuzzleBlastDraw;
 import td.ui.render.PumpSteamDraw;
 import td.ui.render.ShellCarryDraw;
-import td.ui.render.StandingMotif;
 import td.ui.render.SteamDraw;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerPose;
@@ -33,16 +30,20 @@ import java.util.List;
 /**
  * A tower's moments on the tick clock, in the beings' hand: steam off a nozzle, a
  * shell carried in the loader's arm into a mortar, a mortar's spit, the dust at its feet and the steam off its pump, a
- * frenzied turret's ember flecks. Each is a few kept {@link BeingStamps} placed by its draw's progress, so nothing is
- * kept between frames and nothing is filled live but a shadow and the loader's arm.
+ * frenzied turret's ember flecks. Each is placed by its draw's progress, so nothing is kept between frames.
  */
 final class TowerMomentArt {
 
-    private static final int LAST_TONE = EffectLooks.TONE_STEPS - 1;
-    /** How far a full gust carries what drifts over its life, in cells. */
-    private static final double WIND_DRIFT = 0.25;
 
-    private static final int STEAM_PUFFS = 5;
+    /** The steam off a nozzle: so many blades, each so far behind the last and so long, as shares of the moment. */
+    private static final int STEAM_BLADES = 3;
+    private static final double STEAM_STAGGER = 0.18;
+    private static final double STEAM_LIFE = 0.6;
+    /** How high a blade shoots, how far it may lean either way and with a full gust, and how wide it is, in cells. */
+    private static final double STEAM_RISE = 0.2;
+    private static final double STEAM_LEAN = 0.14;
+    private static final double STEAM_WIND = 0.06;
+    private static final double STEAM_WIDE = 0.045;
 
     /** A carried shell rises out of its store over this share of its way, and sinks into the barrel over the last. */
     private static final double SHELL_RISES = 0.18;
@@ -70,23 +71,29 @@ final class TowerMomentArt {
     private TowerMomentArt() {
     }
 
-    /** Puffs that leave one after another, rise, drift, swell, grey and thin out. */
-    static void steam(Graphics2D g2, SteamDraw steam, int scale, SceneLight light) {
+    /**
+     * Steam hissing off a nozzle as its stream ends: thin blades that shoot up off the tip one after another, each leaning
+     * its own way and with the wind, and gone after its tip.
+     */
+    static void steam(Graphics2D g2, SteamDraw steam, int scale) {
         double progress = steam.progress();
         if (progress < 0 || progress >= 1) {
             return;
         }
-        for (int i = 0; i < STEAM_PUFFS; i++) {
-            double age = (progress - i * 0.11) / 0.55;
-            if (age <= 0 || age >= 1) {
-                continue;
+        BlastPen.round(g2, steam.x(), steam.y(), scale, pen -> {
+            for (int i = 0; i < STEAM_BLADES; i++) {
+                double age = (progress - i * STEAM_STAGGER) / STEAM_LIFE;
+                if (age <= 0 || age >= 1) {
+                    continue;
+                }
+                double out = Easing.out(age);
+                double back = Easing.inOut(0.25, 1, age);
+                double lean = STEAM_LEAN * (TowerLifeArt.hash(steam.seed(), i) - 0.5) + STEAM_WIND * steam.wind();
+                double rise = STEAM_RISE * (1 + 0.3 * TowerLifeArt.hash(steam.seed(), i + STEAM_BLADES));
+                pen.fill(FlatShapes.sliver(lean * 0.85 * back, -rise * 0.85 * back, lean * out, -rise * out,
+                        STEAM_WIDE * (1 - age)), EffectLook.STEAM, 1);
             }
-            double px = steam.x() + scale * (0.035 * Math.sin(i * 2.4 + age * 3)
-                    + (TowerLifeArt.hash(steam.seed(), i) - 0.5) * 0.06);
-            double py = steam.y() - scale * (0.03 + 0.30 * age);
-            puff(g2, EffectLook.STEAM, age, px, py, 0.04 + 0.06 * age, scale, light,
-                    0.7 * (1 - age) * Math.min(1, age * 6), i, steam.wind());
-        }
+        });
     }
 
     /**
@@ -269,13 +276,5 @@ final class TowerMomentArt {
         double east = 0.24 + 0.08 * steam.wind();
         BlastPen.round(g2, steam.x(), steam.y(), scale, pen -> pen.fill(FlatShapes.sliver(east * 0.85 * back, -0.14 * back, east * out, -0.17 * out,
                 0.05 * (1 - age)), EffectLook.STEAM, 1));
-    }
-
-    /** A painted puff {@code age} through its life: its tone walks the ramp as it ages, and it drifts with {@code wind}. */
-    private static void puff(Graphics2D g2, EffectLook tone, double age, double x, double y, double sizeCells, int scale,
-                             SceneLight light, double alpha, int pose, float wind) {
-        BeingStamps.paint(g2, StandingMotif.PUFF, tone, (int) Math.round(age * LAST_TONE),
-                (float) (x + wind * WIND_DRIFT * age * scale), (float) y,
-                (float) sizeCells, scale, light, (float) alpha, pose % 2);
     }
 }

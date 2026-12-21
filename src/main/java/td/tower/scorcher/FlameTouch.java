@@ -43,17 +43,20 @@ final class FlameTouch {
     private final EnemyRegistry enemies;
     private final int cellPixels;
     private final ScorcherIce ice;
+    private final PossessionLeaps leaps;
     /** The heir its pools name now, and the fuel and aftermath it was made for. */
     private FuelHeir heir = FuelHeir.none();
     private ScorcherFuel heirFuel = ScorcherFuel.OIL;
     private Aftermath heirAftermath = Aftermath.none();
 
-    FlameTouch(TowerHits hits, TowerStatPublisher published, EnemyRegistry enemies, int cellPixels, ScorcherIce ice) {
+    FlameTouch(TowerHits hits, TowerStatPublisher published, EnemyRegistry enemies, int cellPixels, ScorcherIce ice,
+               PossessionLeaps leaps) {
         this.hits = hits;
         this.published = published;
         this.enemies = enemies;
         this.cellPixels = cellPixels;
         this.ice = ice;
+        this.leaps = leaps;
     }
 
     /** Whether a cold fire gives its pulse on the {@code ticks}th tick it has poured, or as it ends. */
@@ -177,6 +180,7 @@ final class FlameTouch {
         fuel.pool().ifPresent(pool -> {
             for (EnemyMob heir : near) {
                 if (this.takes(heir, pool, share, attack)) {
+                    this.leaps.leapt(x, y, heir);
                     return;
                 }
             }

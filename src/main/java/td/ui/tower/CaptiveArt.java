@@ -30,6 +30,9 @@ final class CaptiveArt {
     /** A dragon's length and wingspan, in cells. */
     private static final float DRAGON_CELLS = 0.7f;
     private static final float WING_CELLS = 0.62f;
+    /** A leaping tongue of Soulfire's head, in cells; its tail is this many heads long. */
+    private static final float FLAME_HEAD_CELLS = 0.09f;
+    private static final float FLAME_TAIL_HEADS = 3.2f;
 
     private CaptiveArt() {
     }
@@ -42,6 +45,7 @@ final class CaptiveArt {
                 head(g2, captive, EffectLook.COLD_BREATH, EffectLook.CRYO_BRIGHT, false);
             }
             case DRAGON -> dragon(g2, captive);
+            case SOUL_FLAME -> soulFlame(g2, captive);
         }
     }
 
@@ -99,6 +103,33 @@ final class CaptiveArt {
             g2.fill(new Ellipse2D.Float(x - r * 0.32f - eye, eyeY - eye, eye * 2, eye * 2));
             g2.fill(new Ellipse2D.Float(x + r * 0.32f - eye, eyeY - eye, eye * 2, eye * 2));
         }
+    }
+
+    /** A tongue of Soulfire along its heading: a faceted head with a point drawn out behind it, its core paler. */
+    private static void soulFlame(Graphics2D g2, CaptiveDraw flame) {
+        float r = FLAME_HEAD_CELLS * flame.unit() * flame.size();
+        float tail = r * FLAME_TAIL_HEADS;
+        AffineTransform before = g2.getTransform();
+        g2.translate(flame.x(), flame.y());
+        g2.rotate(flame.heading());
+        g2.setColor(faded(EffectLooks.color(EffectLook.SOUL_FIRE), flame.alpha()));
+        g2.fill(tongue(r, tail));
+        g2.setColor(faded(EffectLooks.color(EffectLook.SOUL_FIRE_CORE), flame.alpha()));
+        g2.fill(tongue(r * 0.55f, tail * 0.45f));
+        g2.setTransform(before);
+    }
+
+    /** A tongue along +x: a faceted head of radius {@code r} with a point {@code tail} behind it. */
+    private static Path2D.Float tongue(float r, float tail) {
+        Path2D.Float shape = new Path2D.Float();
+        shape.moveTo(r, 0);
+        shape.lineTo(r * 0.5f, -r * 0.87f);
+        shape.lineTo(-r * 0.5f, -r * 0.87f);
+        shape.lineTo(-r - tail, 0);
+        shape.lineTo(-r * 0.5f, r * 0.87f);
+        shape.lineTo(r * 0.5f, r * 0.87f);
+        shape.closePath();
+        return shape;
     }
 
     /** A dragon along its heading: fire behind it, two swept wings, and its body over them. */

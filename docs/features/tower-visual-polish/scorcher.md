@@ -110,6 +110,16 @@ Every body puts the gun at the same height at a tier, so the stream's anchors do
   colour tells how drained it is. A body that sags with the tank would pull the gun off its stream.
 - Nothing here adds a kept picture: the eyes are one lamp and the breath slides the gun.
 
+## Done with the shots
+
+- **Possession leaps** (C5): a tongue of Soulfire lifts off the carrier that fell, arcs over and sinks into its heir, so the
+  heir's fire has a cause. The tower keeps each leap a moment for the board (`PossessionLeaps`).
+- **A Shatter** throws flat shards of its ice, lit on top and dark beneath, up out of the frozen enemy; they turn as they fly
+  and land at the burst's reach, then fade. One art for the Scorcher and the Aerie, in the tone of the ice that burst.
+- **The steam** as a stream ends is a few thin flat blades shooting up off the tip, the way the Mortar's pump hisses.
+- **The glow at the nozzle** is smaller and weaker (C7), and so is the white-hot tip that cools over the refill.
+- `grounds` has nothing left: Scorched Earth shipped.
+
 ## Decided
 
 By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".

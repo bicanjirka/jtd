@@ -28,6 +28,7 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The Sniper's shots, hits and muzzle fire | Shipped 2026-12-20 |
 | Each boss's light and the moments of its fight, cut from its own matter: entrance, turn, shield break, fall | Shipped 2026-12-20 |
 | The Beacon's light on the enemies in it, its Spotlight's beams and the spot it holds an enemy in, its Watchman's band | Shipped 2026-12-21 |
+| The Scorcher's shots: Possession's leap, the Shatter's shards (the Aerie's too), the steam off a nozzle, a calmer glow at it | Shipped 2026-12-21 |
 | The three families below it | Not started, in their order |
 
 Status marks: ✅ settled by the requester, ❔ needs the requester's answer, ⭐ the proposed answer.
@@ -95,7 +96,7 @@ Shipped; what the requester settled, all on 2026-12-20:
   - ✅ The bowl goes too. A missile leaves from the spire's tip, which lights while a Release waits.
   - ❔ Whether the count still shows with the readouts Off, as the nest does today.
 - **The Ruby tower's birds** look like stray sparks, not birds.
-- **The reload steam** is still puffs of the older set.
+- ✅ **The reload steam** is thin flat blades off the nozzle, the way the Mortar's pump hisses (2026-12-21).
 
 ### 7. A boss's light and the moments of its fight
 

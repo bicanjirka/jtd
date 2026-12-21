@@ -11,14 +11,11 @@ import td.tower.sniper.Hop;
 import td.tower.sniper.ShotTrace;
 import td.tower.sniper.SniperTower;
 import td.tower.sniper.StruckLine;
-import td.ui.enemy.EnemyExtents;
-import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.MomentLength;
 import td.ui.render.BulletDraw;
 import td.ui.render.BulletHitDraw;
 import td.ui.render.BulletRound;
 import td.ui.render.CasingDraw;
-import td.ui.render.EnemyBodyDraw;
 import td.ui.render.ExecutionDraw;
 import td.ui.render.LaserDraw;
 import td.ui.render.MuzzleFlameDraw;
@@ -127,7 +124,7 @@ final class SniperEffectFrameBuilder {
     }
 
     private static Vec2 middleOf(EnemyMob enemy, double x, double y) {
-        Body body = Body.of(enemy);
+        EnemyMiddle body = EnemyMiddle.of(enemy);
         return new Vec2(x, y + body.feet() - body.lift());
     }
 
@@ -214,26 +211,13 @@ final class SniperEffectFrameBuilder {
         }
     }
 
-    /**
-     * Where {@code enemy}'s body stands round its point: {@code feet} is how far below its point its ground is,
-     * {@code lift} how far above its feet the middle of its art is, in pixels.
-     */
-    private record Body(float feet, float lift) {
-
-        static Body of(EnemyMob enemy) {
-            EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, 1.0);
-            float feet = EnemyExtents.of(body.look(), body.rank()).feet() * enemy.getBodyScale();
-            return new Body(feet, feet + EnemyExtents.of(body.look(), body.rank()).centre() * enemy.getBodyScale());
-        }
-    }
-
     /** The headsman's cut on the enemy an execution killed. */
     private void execution(Execution execution) {
         float progress = (this.gameTime - execution.tick() + (float) this.interpolationAlpha) / EXECUTION_TICKS;
         if (progress >= 1f) {
             return;
         }
-        Body body = Body.of(execution.enemy());
+        EnemyMiddle body = EnemyMiddle.of(execution.enemy());
         this.frame.add(new ExecutionDraw((float) execution.at().x(), (float) execution.at().y() + body.feet(),
                 body.lift(), this.scale, progress, execution.tick() * 31 + (int) execution.at().x()));
     }
@@ -269,7 +253,7 @@ final class SniperEffectFrameBuilder {
         DefinedEnemyMob mob = target.accept(defined -> defined);
         float atX = this.frame.lerp(mob.appearance().prevX(), mob.getX());
         float atY = this.frame.lerp(mob.appearance().prevY(), mob.getY());
-        Body body = Body.of(target);
+        EnemyMiddle body = EnemyMiddle.of(target);
         this.frame.add(new LaserDraw(lensX, lensY, atX, atY + body.feet() - body.lift(), this.scale,
                 (float) this.animationSeconds, sight));
     }

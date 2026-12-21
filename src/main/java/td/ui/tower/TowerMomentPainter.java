@@ -18,7 +18,7 @@ final class TowerMomentPainter {
     void paint(Graphics2D g2, TowerMomentDraw moment, int scale, SceneLight light) {
         switch (moment) {
             case CasingDraw casing -> RifleFireArt.casing(g2, casing);
-            case SteamDraw steam -> TowerMomentArt.steam(g2, steam, scale, light);
+            case SteamDraw steam -> TowerMomentArt.steam(g2, steam, scale);
             case ShellCarryDraw carry -> TowerMomentArt.shellCarry(g2, carry, scale, light);
             case MuzzleBlastDraw blast -> TowerMomentArt.muzzleBlast(g2, blast, scale);
             case MuzzleFlameDraw flame -> RifleFireArt.muzzle(g2, flame);

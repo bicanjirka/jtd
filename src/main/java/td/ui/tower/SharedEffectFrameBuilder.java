@@ -1,9 +1,15 @@
 package td.ui.tower;
 
+import td.effect.IceKind;
+import td.tower.ShatterMark;
 import td.tower.Tower;
+import td.ui.paint.MomentLength;
 import td.ui.paint.Wind;
 import td.ui.render.BoardDraw;
+import td.ui.render.EffectLook;
+import td.ui.render.LoadedMissile;
 import td.ui.render.PlacedDraw;
+import td.ui.render.ShatterDraw;
 import td.ui.render.TowerEffectDraw;
 import td.util.ThreadConfined;
 import td.util.TickRate;
@@ -17,6 +23,8 @@ import java.util.List;
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class SharedEffectFrameBuilder {
+
+    private static final int SHATTER_TICKS = MomentLength.BEAT.ticks();
 
     /** What is drawn, in the order it was added, each with its place in the board's paint order. */
     private final List<PlacedDraw> draws = new ArrayList<>();
@@ -78,6 +86,26 @@ final class SharedEffectFrameBuilder {
     /** The one gust's lean over {@code tower} this frame, which its smoke, steam, embers, dust and birds drift with. */
     float windOver(Tower tower) {
         return Wind.at(tower.getX() / (float) this.scale, tower.getY() / (float) this.scale, this.animationSeconds);
+    }
+
+    /** The shards of {@code mark}'s ice while they fly, from the frozen enemy out to its reach, standing where it stood. */
+    void shatter(ShatterMark mark) {
+        float progress = (this.gameTime - mark.startedAtTick() + (float) this.interpolationAlpha) / SHATTER_TICKS;
+        if (progress < 0f || progress >= 1f) {
+            return;
+        }
+        float y = (float) mark.at().y();
+        this.addAt(new ShatterDraw((float) mark.at().x(), y, mark.radius(), iceLookOf(mark.ice()), progress,
+                mark.startedAtTick(), this.scale), y);
+    }
+
+    /** The tone of {@code ice}'s shards: the tone of the missile whose freeze is of that ice. */
+    private static EffectLook iceLookOf(IceKind ice) {
+        return switch (ice) {
+            case FROST -> LoadedMissile.FROST.look();
+            case RUBY -> LoadedMissile.RUBY.look();
+            case SHADE -> LoadedMissile.SHADE.look();
+        };
     }
 
     /** {@code ticks} since a moment and the frame's share of the next tick, as a share of a moment {@code window} long. */

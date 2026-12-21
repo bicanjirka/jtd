@@ -1,11 +1,13 @@
 package td.ui.tower;
 
+import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.path.Vec2;
 import td.tower.ShatterMark;
 import td.tower.Tower;
 import td.tower.scorcher.Caught;
 import td.tower.scorcher.LooseMark;
+import td.tower.scorcher.PossessionLeap;
 import td.tower.scorcher.ScorcherFuel;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.SpentCaptive;
@@ -18,7 +20,6 @@ import td.ui.render.EffectLook;
 import td.ui.render.FlameDraw;
 import td.ui.render.RingDraw;
 import td.ui.render.SteamDraw;
-import td.ui.render.TracerDraw;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
@@ -45,11 +46,6 @@ final class ScorcherEffectFrameBuilder {
     private static final float[] RUNGS = {28, 45, 72, 105, 184, 294};
     /** Steam is let off for this long once a reload starts. */
     private static final int STEAM_TICKS = MomentLength.LONG.ticks();
-    private static final int SHATTER_TICKS = MomentLength.BEAT.ticks();
-    /** A Shatter throws this many shards, each this long and this thick, in cells. */
-    private static final int SHATTER_SHARDS = 10;
-    private static final float SHATTER_SHARD_CELLS = 0.18f;
-    private static final float SHATTER_STROKE_CELLS = 0.06f;
     /** A daemon's head leaps to its next prey this high, and rises this far as it goes, in cells. */
     private static final float LEAP_ARC_CELLS = 0.5f;
     private static final float RISE_CELLS = 0.45f;
@@ -62,6 +58,15 @@ final class ScorcherEffectFrameBuilder {
     private static final int STORM_RISE_TICKS = MomentLength.QUICK.ticks();
     private static final float GUST_ALPHA = 0.7f;
     private static final int CAPTIVE_GONE_TICKS = MomentLength.BEAT.ticks();
+    /**
+     * Possession's leap: how long it takes; an arc no higher than this share of its length; it swells out over its first
+     * share and sinks in over its last; its heading is read this far either side.
+     */
+    private static final int POSSESSION_LEAP_TICKS = MomentLength.QUICK.ticks();
+    private static final float POSSESSION_ARC_SHARE = 0.4f;
+    private static final float LIFT_OFF = 0.18f;
+    private static final float SINK_IN = 0.22f;
+    private static final float HEADING_STEP = 0.03f;
 
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
@@ -97,6 +102,7 @@ final class ScorcherEffectFrameBuilder {
     void add(Tower tower, ScorcherTower scorcher) {
         this.loose(scorcher);
         this.shatters(scorcher);
+        this.possessions(scorcher);
         if (!scorcher.isStreaming()) {
             this.steam(tower, scorcher);
             OptionalInt since = scorcher.ticksSinceStreamEnded(this.gameTime, SPENT_TICKS);
@@ -231,23 +237,43 @@ final class ScorcherEffectFrameBuilder {
     private void shatters(ScorcherTower scorcher) {
         List<ShatterMark> marks = scorcher.shatterMarks();
         for (int i = 0; i < marks.size(); i++) {
-            ShatterMark mark = marks.get(i);
-            float progress = (this.gameTime - mark.startedAtTick() + (float) this.interpolationAlpha) / SHATTER_TICKS;
-            if (progress < 0f || progress >= 1f) {
+            this.frame.shatter(marks.get(i));
+        }
+    }
+
+    /**
+     * Each pool its Possession passed on lately: a tongue of Soulfire that lifts off the carrier that fell, arcs over and
+     * sinks into its heir.
+     */
+    private void possessions(ScorcherTower scorcher) {
+        List<PossessionLeap> leaps = scorcher.possessionLeaps();
+        for (int i = 0; i < leaps.size(); i++) {
+            PossessionLeap leap = leaps.get(i);
+            float t = (this.gameTime - leap.startedAtTick() + (float) this.interpolationAlpha) / POSSESSION_LEAP_TICKS;
+            float size = Math.min(1f, Math.min(t / LIFT_OFF, (1 - t) / SINK_IN));
+            if (size <= 0f) {
                 continue;
             }
-            float x = (float) mark.at().x();
-            float y = (float) mark.at().y();
-            float head = mark.radius() * (float) Easing.out(progress);
-            float tail = Math.max(0f, head - this.scale * SHATTER_SHARD_CELLS);
-            for (int shard = 0; shard < SHATTER_SHARDS; shard++) {
-                double angle = shard * 2 * Math.PI / SHATTER_SHARDS + mark.startedAtTick();
-                float cos = (float) Math.cos(angle);
-                float sin = (float) Math.sin(angle);
-                this.frame.add(new TracerDraw(EffectLook.FROST, EffectLook.FROST, x + cos * tail, y + sin * tail,
-                        x + cos * head, y + sin * head, this.scale * SHATTER_STROKE_CELLS, 1f - progress));
-            }
+            EnemyMob heir = leap.heir();
+            DefinedEnemyMob mob = heir.accept(defined -> defined);
+            float below = EnemyMiddle.of(heir).below();
+            Vec2 from = new Vec2(leap.from().x(), leap.from().y() + below);
+            Vec2 to = new Vec2(this.frame.lerp(mob.appearance().prevX(), mob.getX()),
+                    this.frame.lerp(mob.appearance().prevY(), mob.getY()) + below);
+            float arc = Math.min(this.scale * LEAP_ARC_CELLS,
+                    POSSESSION_ARC_SHARE * (float) Math.hypot(to.x() - from.x(), to.y() - from.y()));
+            Vec2 ahead = arcAt(from, to, arc, Math.min(1f, t + HEADING_STEP));
+            Vec2 behind = arcAt(from, to, arc, Math.max(0f, t - HEADING_STEP));
+            this.captive(CaptiveDraw.Creature.SOUL_FLAME, arcAt(from, to, arc, t),
+                    (float) Math.atan2(ahead.y() - behind.y(), ahead.x() - behind.x()), 0f, size, 1f);
         }
+    }
+
+    /** Where on an arc {@code arc} high from {@code from} to {@code to} a leap {@code t} of the way is: slow at its ends. */
+    private static Vec2 arcAt(Vec2 from, Vec2 to, float arc, float t) {
+        double eased = t * t * (3 - 2 * t);
+        return new Vec2(from.x() + (to.x() - from.x()) * eased,
+                from.y() + (to.y() - from.y()) * eased - arc * 4 * eased * (1 - eased));
     }
 
     /** The fire a stream of {@code fuel} is drawn in. */

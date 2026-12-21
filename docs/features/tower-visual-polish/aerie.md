@@ -20,7 +20,7 @@ under "Decided". `FEATURE-board-clarity.md`, section 6, settled that the eggs go
 | II | Feeding, High Perch | ability, stat | Nothing | none | keep | |
 | III | Accuracy | free | Nothing | tier | **add** a finer, sharper tip, E4 | body |
 | III | Ice Wake | pick | A dashed ring with specks round an enemy it froze, frost-blue for every ice (`IceWakeArt:63`) | explains | redraw in the ice's colour | grounds |
-| III | Shatter | pick | Ten slivers (`AerieEffectFrameBuilder:217`), the Scorcher's too | explains | redraw once for both | shots |
+| III | Shatter | pick | Ten slivers (`AerieEffectFrameBuilder:217`), the Scorcher's too | explains | redraw once for both: done with the Scorcher's shots (`ShatterArt`) | shots |
 | III | Rich Brood | ability | More coloured eggs | acts | in the gauge | cues |
 | III | Quick Brood, Sharp Sting II | pick | Nothing | none | keep: alike | |
 | IV | Alarm | free | A bell beside the tower and lit lane ends while it sounds (`AlarmArt:34-54`); the lane ends always the plain Aerie's blue | tier | **add** the bell to the body, still until it rings, E4; redraw both in one colour | body, abilities |

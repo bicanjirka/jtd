@@ -417,6 +417,11 @@ public final class ScorcherTower implements TowerKind {
         return this.lingering.shatterMarks();
     }
 
+    /** The pools its Possession passed on lately, for the leaps the board draws. */
+    public List<PossessionLeap> possessionLeaps() {
+        return this.lingering.possessionLeaps();
+    }
+
     /** Every captive it has broken loose that is loose now. */
     public List<LooseMark> looseCaptives() {
         return this.lingering.looseCaptives();

@@ -103,7 +103,7 @@ final class ScorcherWorks implements WorkDesign {
         int cooling = live.has(TowerCue.STREAMING) ? 0 : coolingStep(live);
         if (cooling < COOLING_STEPS) {
             BeingPoint tip = cut.muzzle();
-            lamps.add(Lamp.glow(tip.x(), 0, tip.z(), (0.2 - 0.03 * cooling) * cut.k(), Lamp.strength(COOLING[cooling], TIP_STRENGTH))
+            lamps.add(Lamp.glow(tip.x(), 0, tip.z(), (0.15 - 0.02 * cooling) * cut.k(), Lamp.strength(COOLING[cooling], TIP_STRENGTH))
                     .withFlame(Lamp.Flame.STEADY).carried());
         }
         if (live.has(TowerCue.CHARGED)) {

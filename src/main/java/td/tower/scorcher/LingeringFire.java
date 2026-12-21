@@ -15,8 +15,8 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * What a Scorcher's fire does past its stream: the touch it pours with, the ground a breath leaves burning, the ice its
- * frost made that bursts, and the captives Unchained breaks loose with the Strain the stream earns. All of it goes on
+ * What a Scorcher's fire does past its stream: the touch it pours with, the pools Possession passes on, the ground a
+ * breath leaves burning, the ice its frost made that bursts, and the captives Unchained breaks loose with the Strain the stream earns. All of it goes on
  * while the tower is frozen; what it keeps is fight state, which {@link #endFight()} replaces whole.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
@@ -25,6 +25,7 @@ public final class LingeringFire {
     private final TowerSite site;
     private final AbilityBars abilityBars;
     private final ScorcherIce ice;
+    private final PossessionLeaps leaps;
     private final FlameTouch touch;
     private final LaidGround ground;
     private final LooseCaptives loose;
@@ -37,7 +38,9 @@ public final class LingeringFire {
         this.site = parts.site();
         this.abilityBars = parts.abilityBars();
         this.ice = new ScorcherIce(this.site, parts.clock(), enemies, parts.hits());
-        this.touch = new FlameTouch(parts.hits(), parts.published(), enemies, this.site.cellPixels(), this.ice);
+        this.leaps = new PossessionLeaps(parts.clock());
+        this.touch = new FlameTouch(parts.hits(), parts.published(), enemies, this.site.cellPixels(), this.ice,
+                this.leaps);
         this.ground = new LaidGround(zones, parts.hits().zoneOwner(), this.site.cellPixels());
         this.loose = new LooseCaptives(this.site, this.touch, enemies, this.ground, board);
     }
@@ -82,6 +85,10 @@ public final class LingeringFire {
         return this.ice.marks();
     }
 
+    List<PossessionLeap> possessionLeaps() {
+        return this.leaps.marks();
+    }
+
     List<LooseMark> looseCaptives() {
         return this.loose.marks();
     }
@@ -93,6 +100,7 @@ public final class LingeringFire {
     /** A wave's end: no ground of its own is remembered, no ice watched, and every captive is back in its chains. */
     void endFight() {
         this.ice.endFight();
+        this.leaps.endFight();
         this.ground.endFight();
         this.loose.endFight();
     }

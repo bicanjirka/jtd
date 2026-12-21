@@ -15,6 +15,7 @@ import td.ui.render.RefundMarkDraw;
 import td.ui.render.RifleShotDraw;
 import td.ui.render.RingDraw;
 import td.ui.render.ShadowDraw;
+import td.ui.render.ShatterDraw;
 import td.ui.render.SpellDraw;
 import td.ui.render.StoneDraw;
 import td.ui.render.TowerEffectDraw;
@@ -57,6 +58,7 @@ public final class TowerEffectPainter {
             case AlarmBellDraw bell -> AlarmArt.bell(g2, bell);
             case LaneEndDraw end -> AlarmArt.laneEnd(g2, end);
             case CaptiveDraw captive -> CaptiveArt.paint(g2, captive);
+            case ShatterDraw shatter -> ShatterArt.paint(g2, shatter);
         }
     }
 }

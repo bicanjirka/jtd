@@ -1,6 +1,5 @@
 package td.ui.tower;
 
-import td.effect.IceKind;
 import td.path.Vec2;
 import td.tower.ShatterMark;
 import td.tower.Tower;
@@ -9,7 +8,6 @@ import td.tower.aerie.EaglesMark;
 import td.tower.aerie.MissileKind;
 import td.tower.aerie.RingMark;
 import td.tower.aerie.SpellMarks;
-import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.AlarmBellDraw;
 import td.ui.render.EffectLook;
@@ -22,7 +20,6 @@ import td.ui.render.NestEgg;
 import td.ui.render.RingDraw;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
-import td.ui.render.TracerDraw;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
@@ -44,11 +41,6 @@ final class AerieEffectFrameBuilder {
     /** A place that holds a missile of each kind, and an empty one: the same every frame. */
     private static final NestEgg[] HELD = held();
     private static final NestEgg EMPTY = new NestEgg(LoadedMissile.FROST, NestEgg.State.EMPTY, 1f);
-    private static final int SHATTER_TICKS = MomentLength.BEAT.ticks();
-    /** A Shatter throws this many shards, each this long and this thick, in cells. */
-    private static final int SHATTER_SHARDS = 10;
-    private static final float SHATTER_SHARD_CELLS = 0.18f;
-    private static final float SHATTER_STROKE_CELLS = 0.06f;
     /**
      * The Alarm's bell: its height, and its centre from the tower's, in cells; at the tower's right shoulder, clear of
      * the upgrade arrow over it and the nest at its foot.
@@ -95,11 +87,7 @@ final class AerieEffectFrameBuilder {
             this.frame.add(new IceWakeDraw((float) held.x(), (float) held.y(), aerie.iceWakeRadius(), this.scale));
         }
         for (ShatterMark mark : aerie.shatterMarks()) {
-            float progress = (this.gameTime - mark.startedAtTick() + (float) this.interpolationAlpha)
-                    / SHATTER_TICKS;
-            if (progress >= 0f && progress < 1f) {
-                this.shatter(mark, progress);
-            }
+            this.frame.shatter(mark);
         }
         this.spells(tower, aerie);
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
@@ -210,31 +198,6 @@ final class AerieEffectFrameBuilder {
             case EAGLES, MOON_EAGLES -> tier >= WorkPose.TIERS - 1 ? 2 : 1;
             case CROWS -> 2 + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0);
             case TERNS, EMBERS -> 1 + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0);
-        };
-    }
-
-    /** Shards of the ice thrown out over every enemy the burst reaches, in the colour of the missile that froze it. */
-    private void shatter(ShatterMark mark, float progress) {
-        float x = (float) mark.at().x();
-        float y = (float) mark.at().y();
-        EffectLook ice = iceLookOf(mark.ice());
-        float head = mark.radius() * (float) Easing.out(progress);
-        float tail = Math.max(0f, head - this.scale * SHATTER_SHARD_CELLS);
-        for (int i = 0; i < SHATTER_SHARDS; i++) {
-            double angle = i * 2 * Math.PI / SHATTER_SHARDS + mark.startedAtTick();
-            float cos = (float) Math.cos(angle);
-            float sin = (float) Math.sin(angle);
-            this.frame.add(new TracerDraw(ice, EffectLook.FROST, x + cos * tail, y + sin * tail,
-                    x + cos * head, y + sin * head, this.scale * SHATTER_STROKE_CELLS, 1f - progress));
-        }
-    }
-
-    /** The tone of {@code ice}'s shards: the tone of the missile whose freeze is of that ice. */
-    private static EffectLook iceLookOf(IceKind ice) {
-        return switch (ice) {
-            case FROST -> LoadedMissile.FROST.look();
-            case RUBY -> LoadedMissile.RUBY.look();
-            case SHADE -> LoadedMissile.SHADE.look();
         };
     }
 

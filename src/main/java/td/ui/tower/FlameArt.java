@@ -27,8 +27,8 @@ final class FlameArt {
     private static final FlameTones.Layer[] LAYERS = FlameTones.Layer.values();
     /** How opaque each layer is: the lane shows a little through the cone, never through what burns hot. */
     private static final float[] ALPHA = {0.8f, 0.86f, 0.9f, 0.94f, 0.94f, 0.97f};
-    private static final double NOZZLE_GLOW_CELLS = 0.2;
-    private static final double NOZZLE_GLOW_ALPHA = 0.7;
+    private static final double NOZZLE_GLOW_CELLS = 0.14;
+    private static final double NOZZLE_GLOW_ALPHA = 0.5;
     private static final int SPARKS = 5;
     /** How far its shapes may reach past a wedge's front and sides, as shares of it, and what is thrown off past both, in cells. */
     private static final double FRONT_OVERSHOOTS = 1.1;
