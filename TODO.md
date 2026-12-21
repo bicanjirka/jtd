@@ -462,7 +462,7 @@ Feature 7's balance pass sets the final numbers.
 
 ### Weak spots of the polished Mortar
 
-Seen while its looks were redrawn (`docs/features/tower-visual-polish/mortar.md`): a Nuke on its way from the crate to the
+Seen while its looks were redrawn (`docs/features/shipped/tower-visual-polish/mortar.md`): a Nuke on its way from the crate to the
 barrel looks like a lollipop, a ball on the arm's thin rod.
 
 - **Where:** `td.ui.tower.TowerMomentArt` (the carried shell).
@@ -470,7 +470,7 @@ barrel looks like a lollipop, a ball on the arm's thin rod.
 
 ### Weak spots of the polished Sniper
 
-Seen while its looks were redrawn (`docs/features/tower-visual-polish/sniper.md`), none of them hides what the player acts on:
+Seen while its looks were redrawn (`docs/features/shipped/tower-visual-polish/sniper.md`), none of them hides what the player acts on:
 
 - in a block a tower's gauge lies on the tower below it, every type's, and the Sniper's two rows worst;
 - a Grudge's bands, and a Frenzy's red, go out at once with the shot that ends them;
@@ -485,7 +485,7 @@ Seen while its looks were redrawn (`docs/features/tower-visual-polish/sniper.md`
 
 ### Weak spots of the polished Scorcher
 
-Left after the touch-up round (`docs/features/tower-visual-polish/scorcher.md`): a Daemon aiming down the screen has
+Left after the touch-up round (`docs/features/shipped/tower-visual-polish/scorcher.md`): a Daemon aiming down the screen has
 its face covered by the gun.
 
 - **Where:** `ScorcherBodies` (the Daemon).
@@ -493,7 +493,7 @@ its face covered by the gun.
 
 ### Weak spots of the polished Aerie
 
-Left by the owner after the wrap-up's review (`docs/features/tower-visual-polish/aerie.md`):
+Left by the owner after the wrap-up's review (`docs/features/shipped/tower-visual-polish/aerie.md`):
 
 - one ruby red and one spike carry four things: a Ruby wake inside an Ice Shockwave reads as a second, weaker front, and
   a Ruby missile through the front is lost among its crystals;

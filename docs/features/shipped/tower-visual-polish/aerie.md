@@ -1,7 +1,7 @@
 # The Aerie's visual inventory
 
 One row per node and per thing the tower shows whose verdict changed something; what is not listed was kept or had
-shipped. Made for `docs/features/FEATURE-tower-visual-polish.md`, which holds the rules; the Test column's words are in
+shipped. Made for `docs/features/shipped/FEATURE-tower-visual-polish-flat.md`, which holds the rules; the Test column's words are in
 `mortar.md`. "Shows today" is what it showed before (main at `bb9bef094`); files are in `td.ui.tower`. An ID such as E3
 is settled under "Decided". `FEATURE-board-clarity.md`, section 6, settled that the eggs go and the missiles show as a
 gauge.

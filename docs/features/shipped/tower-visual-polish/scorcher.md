@@ -1,7 +1,7 @@
 # The Scorcher's visual inventory
 
 One row per node and per thing the tower shows whose verdict changed something; what is not listed was kept. Made for
-`docs/features/FEATURE-tower-visual-polish.md`, which holds the rules; the Test column's words are in `mortar.md`. "Shows
+`docs/features/shipped/FEATURE-tower-visual-polish-flat.md`, which holds the rules; the Test column's words are in `mortar.md`. "Shows
 today" is what it showed before, on main at `bb9bef094`; files without a path are in `td.ui.tower`. An ID such as C3 is
 settled under "Decided".
 

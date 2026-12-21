@@ -1,6 +1,6 @@
 # The Obelisk's visual inventory
 
-Made for `docs/features/FEATURE-tower-visual-polish.md`, which holds the rules. The Test column's words are in
+Made for `docs/features/shipped/FEATURE-tower-visual-polish-flat.md`, which holds the rules. The Test column's words are in
 `mortar.md`. "Shows today" is main at `bb9bef094`; files without a path are in `td.ui.tower`. An ID such as O3 is settled
 under "Decided". Cut in the wrap-up to the rows whose verdict changed something; the rest kept what they showed.
 

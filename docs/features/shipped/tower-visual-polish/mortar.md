@@ -1,7 +1,7 @@
 # The Mortar's visual inventory
 
 One row per node and per thing the tower shows whose verdict changed something; what is not listed was kept or had
-shipped. Made for `docs/features/FEATURE-tower-visual-polish.md`, which holds the rules the Test
+shipped. Made for `docs/features/shipped/FEATURE-tower-visual-polish-flat.md`, which holds the rules the Test
 column names:
 
 - **acts**: the player acts on it, or it is a state they watch.

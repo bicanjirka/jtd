@@ -78,7 +78,7 @@ Shipped; what the requester settled, all on 2026-12-20:
 
 ### 4. The Burst's lightning and clouds
 
-Shipped by the tower polish (`tower-visual-polish/burst.md`, shots and abilities):
+Shipped by the tower polish (`shipped/tower-visual-polish/burst.md`, shots and abilities):
 
 - ✅ The jumps of an Arc and the bolts of a Shockwave and a Storm Cloud are one flat jagged band with a white heart.
 - ✅ The Thunderstrike's and the Storm Cloud's clouds are one flat storm cut, lit beneath as it strikes; the stone in
@@ -86,7 +86,7 @@ Shipped by the tower polish (`tower-visual-polish/burst.md`, shots and abilities
 
 ### 5. Hex of Doom
 
-Shipped 2026-12-21 by the tower polish (`tower-visual-polish/burst.md`, abilities).
+Shipped 2026-12-21 by the tower polish (`shipped/tower-visual-polish/burst.md`, abilities).
 
 - ✅ **The head grows out of the rim** in the last moment before the Doom pays out: horns rise from the aura, jaws form
   round the enemy, snap shut and fade. No bones and no daze. A Doom ended early snaps at once.
@@ -137,7 +137,7 @@ body radius, every state and mark, its light and its colours; the masses are fla
 ## Out of scope
 
 - **The look of enemies and towers** (2026-12-20): no faceted bodies, no new plinths, no gem lamps. Only a body's size,
-  the Aerie's nest and the four bosses of section 8 change. A tower's look is `FEATURE-tower-visual-polish.md`'s.
+  the Aerie's nest and the four bosses of section 8 change. A tower's look is `shipped/FEATURE-tower-visual-polish-flat.md`'s.
 - Any number of the game: damage, ranges, prices.
 - Panels, the toolbar and the art of the level select.
 

@@ -31,7 +31,7 @@ thicker.
 ### Tower lore
 
 What each tower is, and what a fork or a pick makes of it, in a line. A tower's body, its picks' looks and its
-creatures are drawn from it (`docs/features/FEATURE-tower-visual-polish.md`).
+creatures are drawn from it (`docs/features/shipped/FEATURE-tower-visual-polish-flat.md`).
 
 | Tower | Lore |
 |---|---|

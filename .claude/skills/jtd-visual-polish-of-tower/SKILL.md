@@ -6,7 +6,7 @@ description: Polish one whole jTD tower part by part (inventory, body, cues, sho
 # Polishing a whole tower
 
 Args: `<tower> [part]`, part = `inventory | body | cues | shots | grounds | abilities | wrapup | all` (default: the first
-part its row in `docs/features/FEATURE-tower-visual-polish.md` does not show done). Parts go in that order; each is
+part its row in `docs/features/shipped/FEATURE-tower-visual-polish-flat.md` does not show done). Parts go in that order; each is
 committed alone and ends in a report. `all` runs them one after another and stops only where "Stops" says.
 `all inventory` takes the inventory of every tower that has none, at once.
 
@@ -88,7 +88,7 @@ sets the bar for heads. After that two towers may be drawn at a time, each by it
      `*EffectFrameBuilder` in `td.ui.tower` and that package's `CLAUDE.md`.
    - Render today's tower fresh with `tower_sheets.py`, all sheets. What it prints names the nodes that change nothing on
      the standing tower and the picks that fire alike. The sheets in `docs/art` may be out of date.
-   - Write `docs/features/tower-visual-polish/<tower>.md`: one row per node, the free ones too, and per thing that is
+   - Write `docs/features/shipped/tower-visual-polish/<tower>.md`: one row per node, the free ones too, and per thing that is
      no node (idle life, each lamp state, the gauge, jammed, sold):
 
      | Tier | Node | Kind | Shows today | Test | Verdict | Part |
