@@ -28,7 +28,7 @@ final class MinotaurBeing {
     private static final Color LIT = BossLooks.of(EnemyLook.MINOTAUR).light(true);
     private static final Color RED_EYES = new Color(255, 96, 72);
     private static final Color GOLD = new Color(240, 200, 90);
-    private static final Color BREATH = new Color(240, 236, 226);
+    private static final Color BREATH = new Color(252, 250, 244);
     private static final Color HIDE = new Color(160, 84, 50);
     private static final Color DARK = new Color(92, 52, 38);
     /** A bull's shoulders are darker than its flanks, so the lit top of its hump stays a mid tone. */
@@ -158,25 +158,34 @@ final class MinotaurBeing {
         }
         for (int side = -1; side <= 1; side += 2) {
             int horn = side < 0 ? 0 : 1;
-            boolean lit = worn.phase() > horn || rush == MinotaurPoses.CHARGING;
+            // Bloodlust lights a whole horn before a broken one, so a lit stub only shows once both are lit.
+            int order = horn >= worn.broken() ? horn - worn.broken() : 2 - worn.broken() + horn;
+            boolean lit = worn.phase() > order || rush == MinotaurPoses.CHARGING;
             horn(b, side, hx, hy, hz, cast, lit, horn < worn.broken(), worn.phase());
         }
         if (cast > 0) {
             for (int side = -1; side <= 1; side += 2) {
-                b.halo(mx + 0.2 + 0.2 * cast, hy + side * (0.12 + 0.12 * cast), mz - 0.14, 0.12 + 0.22 * cast, BREATH, 0.7);
+                // Thin wisps fanning out, so it reads as breath rather than anything solid.
+                for (int wisp = 0; wisp < 2; wisp++) {
+                    double reach = (0.3 + 0.4 * cast) * (1 - 0.3 * wisp);
+                    double out = 0.2 + 0.5 * wisp;
+                    b.sheerLimb(mx + 0.14, hy + side * 0.1, mz - 0.08, 0.02, mx + 0.14 + reach, hy + side * (0.1 + out * reach),
+                            mz - 0.08 - 0.3 * reach, 0.045, BREATH, 0.6);
+                }
             }
         }
     }
 
     /**
-     * A long pale horn on {@code side}: out from the poll, then forward and up to a point, lower as it lowers its head, or
-     * snapped off short past its bend, the break a jagged pale end.
+     * A long pale horn on {@code side}: out from the poll, then well forward and up to a point, lower as it lowers its
+     * head, or snapped off short past its bend, the break a jagged end of raw bone, unlit.
      */
     private static void horn(BeingSketch b, int side, double hx, double hy, double hz, double cast, boolean lit, boolean broken, int phase) {
         Color color = lit ? BeingPainter.mix(HORN, LIT, 0.6) : HORN;
         double[] root = {hx - 0.1, hy + side * 0.28, hz + 0.22};
-        double[] bend = {hx - 0.02, hy + side * 0.84, hz + 0.28};
-        double[] tip = {hx + 0.34 + 0.2 * cast, hy + side * 1.14, hz + 0.66 - 0.24 * cast};
+        // Reaching well forward as well as out, so the pair stays two horns seen from the side.
+        double[] bend = {hx + 0.1, hy + side * 0.76, hz + 0.26};
+        double[] tip = {hx + 0.86 + 0.1 * cast, hy + side * 0.88, hz + 0.78 - 0.3 * cast};
         b.cut(root[0], root[1], root[2], 0.16, bend[0], bend[1], bend[2], 0.12, HORN_SIDES,
                 phase > 0 ? BeingPainter.mix(color, BLOOD, 0.3 * phase) : color);
         if (broken) {
@@ -193,8 +202,8 @@ final class MinotaurBeing {
         } else {
             b.cut(bend[0], bend[1], bend[2], 0.12, tip[0], tip[1], tip[2], 0.03, HORN_SIDES, color);
         }
-        if (lit) {
-            b.halo(bend[0] + 0.04, bend[1], bend[2] + (broken ? 0.1 : 0.3), broken ? 0.4 : 0.6, LIT, 0.55);
+        if (lit && !broken) {
+            b.halo(bend[0] + 0.2, bend[1], bend[2] + 0.16, 0.6, LIT, 0.55);
         }
     }
 

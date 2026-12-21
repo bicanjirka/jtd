@@ -148,13 +148,13 @@ final class TalosBeing {
         }
     }
 
-    /** The gleam of a polished shell: gold strokes along the tops of its shoulders and across its chest. */
+    /** The gleam of a polished shell: a broad gold catch of light on each shoulder and each side of its chest. */
     private static void polish(BeingSketch b, double sway, double bob) {
         double[] up = {0, 0, 1};
         double[] chest = {1, 0, 0.6};
         for (int side = -1; side <= 1; side += 2) {
-            b.mark(GLINT, 0.08, up, -0.06, side * 0.66 + sway, 3.14 + bob, 0.1, side * 1.02 + sway, 3.0 + bob)
-                    .mark(GLINT, 0.07, chest, 0.62, side * 0.16 + sway, 2.78 + bob, 0.5, side * 0.58 + sway, 2.72 + bob);
+            b.mark(GLINT, 0.16, up, -0.02, side * 0.72 + sway, 3.12 + bob, 0.06, side * 0.9 + sway, 3.06 + bob)
+                    .mark(GLINT, 0.14, chest, 0.72, side * 0.18 + sway, 2.8 + bob, 0.66, side * 0.36 + sway, 2.76 + bob);
         }
     }
 

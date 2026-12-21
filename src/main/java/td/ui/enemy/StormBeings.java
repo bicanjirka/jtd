@@ -28,7 +28,7 @@ final class StormBeings {
     private static final Color THUNDERHEAD = new Color(58, 64, 104);
     private static final Color THUNDERHEAD_BASE = new Color(40, 44, 76);
     private static final Color BROW = new Color(30, 32, 58);
-    private static final Color ANVIL = new Color(112, 124, 176);
+    private static final Color ANVIL = new Color(136, 148, 198);
 
     private StormBeings() {
     }
@@ -164,8 +164,8 @@ final class StormBeings {
 
     /**
      * The slow twin, a thunderhead of its own: a dark flat-bottomed base under a tower of dark puffs, its two eyes of the
-     * quick twin's yellow glowing low under a heavy brow, and over it all an anvil: a level slab of cloud spread out
-     * wider than the tower, pale on top over a dark edge. Under it a short curtain of rain falls through the stride and one bolt of its twin's yellow hangs before it. It
+     * quick twin's yellow glowing low under a heavy brow, and over it all an anvil: a level, flat-topped shelf of pale
+     * puffs spread a little wider than the tower. Under it a short curtain of rain falls through the stride and one bolt of its twin's yellow strikes down from under one flank. It
      * swells and its bolt flares as it casts; it drifts apart as it dies.
      */
     private static Being thunder(BeingPose pose) {
@@ -190,7 +190,7 @@ final class StormBeings {
         if (pose.atLeast(RankLook.VETERAN)) {
             b.ball(-0.1 * apart, -0.62 * apart, 1.02, 0.36 * size, THUNDERHEAD);
         }
-        anvil(b, rumble, 2.2 + 0.1 * (1 - apart), size, pose.atLeast(RankLook.ELITE));
+        anvil(b, pose, rumble, 2.12, size, apart, pose.atLeast(RankLook.ELITE));
         double eyes = 0.075 * (1 + 0.35 * cast);
         b.head(0.34 * apart + rumble, 0, 1.18, 0.66 * size, THUNDERHEAD,
                 Face.hooded(BROW, 0.46, Face.Eyes.glowing(eyes, 0.38, 0.4 - 0.08 * cast, BOLT)));
@@ -198,27 +198,25 @@ final class StormBeings {
     }
 
     /**
-     * The anvil over the slow twin's tower: a flat slab of cloud spread out from the tower's top, wider than the tower
-     * beneath it, pale on its level top over a thick dark edge; a stronger twin's slab is thicker.
+     * The anvil over the slow twin's tower: a flat-topped shelf of pale puffs, the tower's own kind, spread over the back
+     * of its top a little wider than the tower there, leaving its dark brow and the bulk below it clear; a stronger twin's
+     * shelf spreads further back.
      */
-    private static void anvil(BeingSketch b, double x, double z, double size, boolean thick) {
-        double rise = thick ? 0.42 : 0.34;
-        // A ragged round, so it reads as cloud spread flat rather than a turned disc, whichever way the cloud drifts.
-        double[] reach = {0.9, 0.78, 0.88, 0.8, 0.92, 0.76, 0.86, 0.8, 0.84};
-        List<double[]> top = new ArrayList<>(reach.length);
-        double cx = x - 0.12 * size;
-        for (int i = 0; i < reach.length; i++) {
-            double a = TAU * i / reach.length;
-            top.add(new double[] {cx + reach[i] * size * Math.cos(a), reach[i] * size * Math.sin(a), z + rise});
+    private static void anvil(BeingSketch b, BeingPose pose, double x, double z, double size, double apart, boolean wide) {
+        // Puffs in a level ring at one height, so their tops line up flat whichever way the cloud drifts.
+        int puffs = 4;
+        double back = x - 0.24;
+        for (int i = 0; i < puffs; i++) {
+            double a = TAU * i / puffs + Math.PI / 4;
+            b.ball(back + 0.3 * apart * Math.cos(a), 0.34 * apart * Math.sin(a), z, 0.27 * size * (1 + 0.04 * swell(pose, i / 4.0)), ANVIL);
         }
-        for (int i = 0; i < reach.length; i++) {
-            double[] p = top.get(i);
-            double[] q = top.get((i + 1) % reach.length);
-            b.facet(THUNDERHEAD_BASE, false, cx, 0, z + rise / 2,
-                    List.of(new double[] {p[0], p[1], z + rise}, new double[] {q[0], q[1], z + rise}, new double[] {q[0], q[1], z},
-                            new double[] {p[0], p[1], z}));
+        b.ball(back, 0, z + 0.03, 0.3 * size, ANVIL);
+        if (wide) {
+            for (int i = 0; i < 3; i++) {
+                double a = Math.PI * (0.75 + 0.25 * i);
+                b.ball(back + 0.5 * apart * Math.cos(a), 0.5 * apart * Math.sin(a), z - 0.04, 0.18 * size, ANVIL);
+            }
         }
-        b.facet(ANVIL, false, cx, 0, z - 1, top);
     }
 
     /** A short curtain of rain under the slow twin's base, falling through the stride and slanting back as it drifts on. */
@@ -250,12 +248,16 @@ final class StormBeings {
         }
     }
 
-    /** The slow twin's bolt, hanging from under its brow in one still zigzag that thickens as it casts. */
+    /**
+     * The slow twin's bolt, struck down from the underside of its base off to one flank, away from its face, in one still
+     * zigzag that jags both along and across it, so it reads as a bolt whichever way the cloud drifts; it thickens as it
+     * casts.
+     */
     private static void bolt(BeingSketch b, double cast, boolean champion) {
-        double[][] path = {{0.82, 0, 0.5}, {1.08, 0.24, 0.1}, {0.8, -0.14, -0.3}, {1.1, 0.16, -0.8}};
-        tapered(b, path, 0.18 * (1 + 0.3 * cast), 0.03, BOLT);
+        double[][] path = {{-0.2, 0.46, 0.66}, {0.08, 0.66, 0.3}, {-0.26, 0.6, 0.02}, {0.02, 0.84, -0.42}};
+        tapered(b, path, 0.17 * (1 + 0.3 * cast), 0.03, BOLT);
         if (champion || cast > 0) {
-            b.halo(0.95, 0, -0.15, 0.6 + 0.6 * cast, BOLT, 0.3 + 0.3 * cast);
+            b.halo(-0.1, 0.66, 0.1, 0.6 + 0.6 * cast, BOLT, 0.3 + 0.3 * cast);
         }
     }
 

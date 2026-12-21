@@ -18,7 +18,7 @@ import java.util.Map;
  * a long crimson abdomen banded in dark amber, six jointed legs, and two pairs of veined wings of old dark wax held
  * open, a darker amber than any of her brood wears, so she stands out wide and dark among them. Her escort lays white
  * wax cells down the middle of her back. Sealed, she lies curled, her crown bowed and her wings folded, a dark shape in
- * a tall drop of amber lit from within, a paler rim round it while it is whole, cracking as it gives; in a broken shell
+ * one round drop of amber lit from within, a paler rim round it while it is whole, cracking as it gives; in a broken shell
  * she lies curled the same in her own colours. Reborn she stands taller, her wings of fresh pale wax spread wide; in her
  * frenzy she is lean and scorched, her wings beating and her crown burning. She dies sinking fast, the amber closing
  * over her.
@@ -77,7 +77,7 @@ final class WardenBeing {
         body(b, bob, grow, RED, DEEP, LOOK.material().dark());
         double spread = reborn ? 1.25 : 1.0;
         for (int side = -1; side <= 1; side += 2) {
-            wing(b, side, 1.0 + bob + (reborn ? 0.12 : 0), spread, 0.32, reborn ? FRESH_WING : WING);
+            wing(b, side, 1.0 + bob + (reborn ? 0.12 : 0), spread, 1, 0.32, reborn ? FRESH_WING : WING);
         }
         // White hexagonal cells down the middle of her back, between her wings, where nothing covers them.
         double[][] cells = {{-0.24, 1.08}, {-0.5, 1.14}, {-0.76, 1.12}, {-1.0, 1.02}, {-1.22, 0.9}};
@@ -134,12 +134,17 @@ final class WardenBeing {
     }
 
     /**
-     * A pair of wings on {@code side} held open from her back at {@code z}, {@code spread} wide: opaque wax, veined, the
-     * fore wing over the darker hind.
+     * A pair of wings on {@code side} held open from her back at {@code z}, {@code spread} wide and {@code length} long:
+     * opaque wax, veined, the fore wing over the darker hind.
      */
-    private static void wing(BeingSketch b, int side, double z, double spread, double lift, Color wax) {
+    private static void wing(BeingSketch b, int side, double z, double spread, double length, double lift, Color wax) {
         double[][] fore = {{0.06, 0.2}, {-0.16, 0.52}, {-0.6, 0.86}, {-1.0, 0.96}, {-1.12, 0.78}, {-0.74, 0.46}, {-0.26, 0.22}};
         double[][] hind = {{-0.2, 0.2}, {-0.5, 0.44}, {-0.92, 0.6}, {-1.08, 0.48}, {-0.9, 0.3}, {-0.48, 0.18}};
+        for (double[][] outline : List.of(fore, hind)) {
+            for (double[] p : outline) {
+                p[0] *= length;
+            }
+        }
         Color vein = BeingPainter.mix(wax, LOOK.material().dark(), 0.6);
         leaf(b, side, hind, z - 0.06, spread * 0.92, lift, BeingPainter.mix(wax, LOOK.material().dark(), 0.3), vein);
         leaf(b, side, fore, z, spread, lift, wax, vein);
@@ -179,7 +184,7 @@ final class WardenBeing {
 
     /**
      * Curled up as her walking self lies down: her head bowed under its crown, her banded abdomen tucked under her, her
-     * wings folded close along her back and her legs drawn in; dark inside a tall drop of whole amber lit from within,
+     * wings folded close along her back and her legs drawn in; dark inside one round drop of whole amber lit from within,
      * under a paler rim and {@code cracks} pairs of cracks, or in her own colours where the shell broke.
      */
     private static BeingSketch curled(boolean whole, int cracks) {
@@ -196,7 +201,7 @@ final class WardenBeing {
             }
         }
         b.cut(new double[] {0.26, 0, 0.42}, new double[] {-0.16, 0, 0.44}, new double[] {0.3, 0.34}, new double[] {0.28, 0.32}, 8, deep);
-        double[][] rings = {{-0.14, 0.44, 0.36, 0.34}, {-0.46, 0.36, 0.4, 0.34}, {-0.5, 0.12, 0.32, 0.12}, {-0.2, 0.06, 0.1, 0.06}};
+        double[][] rings = {{-0.14, 0.44, 0.36, 0.34}, {-0.4, 0.36, 0.38, 0.32}, {-0.42, 0.14, 0.3, 0.12}, {-0.16, 0.08, 0.1, 0.06}};
         for (int i = 0; i + 1 < rings.length; i++) {
             double[] p = rings[i];
             double[] q = rings[i + 1];
@@ -207,7 +212,7 @@ final class WardenBeing {
             }
         }
         for (int side = -1; side <= 1; side += 2) {
-            wing(b, side, 0.82, 0.42, -0.08, wing);
+            wing(b, side, 0.82, 0.42, 0.56, -0.08, wing);
         }
         double hx = 0.4;
         double hz = 0.32;
@@ -220,8 +225,6 @@ final class WardenBeing {
         b.lamp(-0.1, 0, 0.7, 0.22, LOOK.light(false))
                 .halo(-0.1, 0, 0.7, 1.1, LOOK.light(false), 0.45)
                 .glass(0, 0, RIM_Z, 0.98, amber, 0.5, AHEAD)
-                .glass(0.02, 0, 1.42, 0.62, amber, 0.46, 0.4)
-                .glass(0.04, 0, 1.94, 0.3, BeingPainter.mix(amber, Color.WHITE, 0.3), 0.5, 0.45)
                 .glass(0, 0, RIM_Z, RIM_R, BeingPainter.mix(amber, Color.WHITE, 0.55), 0.2, AHEAD);
         cracked(b, cracks);
         return b.shadow(1.1);
@@ -267,7 +270,7 @@ final class WardenBeing {
         body(b, bob, 0.9, red, deep, LOOK.material().dark());
         double beat = Math.abs(Math.sin(2 * Math.PI * pose.gait()));
         for (int side = -1; side <= 1; side += 2) {
-            wing(b, side, 1.0 + bob, 0.82 + 0.16 * beat, 0.3 + 0.9 * beat, BeingPainter.mix(BeingPainter.mix(WING, CURLED, SCORCHED), burning, 0.25));
+            wing(b, side, 1.0 + bob, 0.82 + 0.16 * beat, 1, 0.3 + 0.9 * beat, BeingPainter.mix(BeingPainter.mix(WING, CURLED, SCORCHED), burning, 0.25));
         }
         double hx = 0.52;
         double hz = 0.76 + bob;
