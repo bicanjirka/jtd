@@ -64,6 +64,10 @@ public class PreviewBoard {
     private static boolean squint = false;
     private static int path = 0;
     private static int[] crop = null;
+    // While set, every frame is cropped to this many board pixels round the enemy, where it is drawn.
+    private static EnemyMob followed = null;
+    private static int[] followSize = null;
+    private static boolean onStage = false;
     // One painter a level, as the live board has: it keeps the painted ground, which is most of a frame's work here.
     private static Java2DFrameRenderer painter = new Java2DFrameRenderer(PaintClock.none());
     // While damage numbers are on, one renderer keeps them for the session, on a wall clock of its own.
@@ -97,6 +101,10 @@ public class PreviewBoard {
         String rest = parts.length > 1 ? parts[1] : "";
         switch (cmd) {
             case "levels" -> listLevels();
+            case "stage" -> stage(rest.trim());
+            case "put" -> put(rest.trim());
+            case "follow" -> follow(rest.trim());
+            case "enemies" -> enemies();
             case "level" -> loadLevel(Integer.parseInt(rest.trim()));
             case "credits" -> setCredits(rest.trim());
             case "lives" -> setLives(rest.trim());
@@ -169,6 +177,7 @@ public class PreviewBoard {
 
     private static void loadLevel(int index) {
         levelIndex = index;
+        onStage = false;
         LevelDefinition level = new BuiltInLevelCatalog().levels().get(index);
         engine.loadLevel(level);
         painter = new Java2DFrameRenderer(PaintClock.none());
@@ -179,6 +188,108 @@ public class PreviewBoard {
     }
 
     // Same absolute-value-via-delta shape as Driver.java's setCredits/setLives.
+    /**
+     * {@code stage <w> <h> [floor=<level>]}: a board of its own, {@code w} by {@code h} cells, with one straight lane along
+     * its middle row and that level's floor and light. Its one round sends nothing, so only what is put or spawned walks,
+     * and every other cell takes a tower.
+     */
+    private static void stage(String args) {
+        String[] parts = args.split("\\s+");
+        int width = Integer.parseInt(parts[0]);
+        int height = Integer.parseInt(parts[1]);
+        int floor = java.util.Arrays.stream(parts).filter(p -> p.startsWith("floor=")).map(p -> p.substring(6))
+                .mapToInt(Integer::parseInt).findFirst().orElse(0);
+        int row = height / 2;
+        LevelDefinition looks = new BuiltInLevelCatalog().levels().get(floor);
+        LevelDefinition stage = LevelDefinition.of("Stage", width, height,
+                        List.of(td.wave.PathDefinition.of(List.of(new td.path.Point(0, row), new td.path.Point(width - 1, row)))),
+                        List.of(td.wave.RoundDefinition.of("e")))
+                .withGround(looks.ground()).withStartingCredits(999_999).withStartingLives(999_999);
+        levelIndex = floor;
+        engine.loadLevel(stage);
+        painter = new Java2DFrameRenderer(PaintClock.none());
+        gameTime = 0;
+        followed = null;
+        onStage = true;
+        System.out.println("OK stage " + width + "x" + height + ", lane on row " + row + ", floor of " + looks.name());
+    }
+
+    /**
+     * {@code put <id> [rank] [at=<cell>] [side=<cells>] [speed=<share>]}: an enemy on the lane, {@code at} cells along it
+     * and {@code side} cells to its side, walking at that share of its speed: 0, the default, stands still in one pose.
+     * On a stage the first one sends its round, so towers wake for it as in a fight.
+     */
+    private static void put(String args) {
+        String[] parts = args.split("\\s+");
+        String id = parts[0];
+        Rank rank = parts.length > 1 && !parts[1].contains("=") ? Rank.valueOf(parts[1].toUpperCase(Locale.ROOT)) : Rank.GRUNT;
+        double at = 0;
+        double side = 0;
+        float speed = 0f;
+        for (String part : parts) {
+            String[] kv = part.split("=", 2);
+            switch (kv.length == 2 ? kv[0] : "") {
+                case "at" -> at = Double.parseDouble(kv[1]);
+                case "side" -> side = Double.parseDouble(kv[1]);
+                case "speed" -> speed = Float.parseFloat(kv[1]);
+                default -> {
+                }
+            }
+        }
+        if (onStage && engine.isWaveReady()) {
+            engine.nextWave();
+        }
+        GameWorld world = engine.getGameWorld();
+        int scale = world.getBoard().scale();
+        EnemyDefinition definition = world.getEnemyCatalog().get(id, rank);
+        td.enemy.SpawnParameters spawn = td.enemy.SpawnParameters.of(0, definition.baseSpeed(), definition.baseHealth(),
+                definition.price(), 1f, speed, new td.path.Vec2(at * scale, side * scale));
+        world.enemies().add(new td.enemy.DefinedEnemyMob(definition, world, spawn, rank));
+        System.out.println("OK put " + id + " " + rank + " at " + at + " side " + side + " speed " + speed
+                + " (alive index " + (world.enemies().aliveCount() - 1) + ")");
+    }
+
+    /**
+     * {@code follow <i> [w h]} | {@code follow off}: crops every frame to {@code w} by {@code h} cells (3 by 3 by default)
+     * round the alive enemy {@code i}, where it is drawn between ticks, so it holds still in the picture while it walks.
+     * It stays on that enemy once it dies.
+     */
+    private static void follow(String args) {
+        if (args.equals("off")) {
+            followed = null;
+            System.out.println("OK follow off");
+            return;
+        }
+        String[] parts = args.split("\\s+");
+        int index = Integer.parseInt(parts[0]);
+        List<EnemyMob> alive = java.util.Arrays.stream(engine.getGameWorld().enemies().getEnemies())
+                .filter(mob -> !mob.isDead()).toList();
+        if (index >= alive.size()) {
+            System.out.println("ERROR follow " + index + ": " + alive.size() + " enemies are alive");
+            return;
+        }
+        int scale = engine.getGameWorld().getBoard().scale();
+        double w = parts.length > 2 ? Double.parseDouble(parts[1]) : 3;
+        double h = parts.length > 2 ? Double.parseDouble(parts[2]) : 3;
+        followed = alive.get(index);
+        followSize = new int[] {(int) Math.round(w * scale), (int) Math.round(h * scale)};
+        System.out.println("OK follow " + index + " (" + followSize[0] + "x" + followSize[1] + " board pixels)");
+    }
+
+    /** {@code enemies}: a line per enemy, as the Driver's: alive index, id, rank, health, board pixel, effects, fate. */
+    private static void enemies() {
+        EnemyMob[] mobs = engine.getGameWorld().enemies().getEnemies();
+        int alive = 0;
+        for (EnemyMob mob : mobs) {
+            td.enemy.EnemyInspection inspection = mob.accept(td.enemy.DefinedEnemyMob::inspect);
+            System.out.println((mob.isDead() ? "-" : String.valueOf(alive++)) + " #" + mob.accept(td.enemy.DefinedEnemyMob::id)
+                    + " " + mob.accept(m -> m.definition().id()) + " " + inspection.rank() + " hp " + inspection.health() + "/"
+                    + inspection.maxHealth() + " at board px " + Math.round(mob.getX()) + "," + Math.round(mob.getY())
+                    + " effects " + mob.activeEffectKinds() + " " + inspection.fate());
+        }
+        System.out.println("OK enemies " + mobs.length);
+    }
+
     private static void setCredits(String arg) {
         GameWorld world = engine.getGameWorld();
         int target = Integer.parseInt(arg.trim());
@@ -541,10 +652,19 @@ public class PreviewBoard {
     private static BufferedImage paint(BoardRenderer boardRenderer, int tick, double alpha) {
         double animationSeconds = numbersRenderer != null ? wallClock : (tick - 1 + alpha) / TickRate.TICKS_PER_SECOND;
         RenderFrame frame = boardRenderer.buildFrame(tick, alpha, animationSeconds);
-        int x = crop == null ? 0 : crop[0];
-        int y = crop == null ? 0 : crop[1];
+        double x = crop == null ? 0 : crop[0];
+        double y = crop == null ? 0 : crop[1];
         int w = crop == null ? frame.maxX() : crop[2];
         int h = crop == null ? frame.maxY() : crop[3];
+        if (followed != null) {
+            w = followSize[0];
+            h = followSize[1];
+            double[] at = followed.accept(mob -> new double[] {
+                    mob.appearance().prevX() + (mob.getX() - mob.appearance().prevX()) * alpha,
+                    mob.appearance().prevY() + (mob.getY() - mob.appearance().prevY()) * alpha});
+            x = at[0] - w / 2.0;
+            y = at[1] - h / 2.0;
+        }
         BufferedImage image = new BufferedImage((int) Math.ceil(w * zoom), (int) Math.ceil(h * zoom),
                 BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = image.createGraphics();

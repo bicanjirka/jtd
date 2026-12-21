@@ -24,6 +24,9 @@ import time
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageSequence, ImageStat
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "jtd-visual-polish"))
+import films  # noqa: E402  the frame difference, shared with the polish films
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 BACK = (24, 25, 28)
 LABEL = (225, 225, 230)
@@ -301,10 +304,9 @@ class Sheets:
 
 def busiest(frames):
     """Where to start a strip so that it holds the fastest change: the shot, with what led to it. None for a still film."""
-    small = [f.resize((44, 52)) for f in frames]
-    change = [0] + [sum(ImageStat.Stat(ImageChops.difference(a, b)).sum) for a, b in zip(small, small[1:])]
-    at = max(range(len(change)), key=change.__getitem__)
-    if change[at] < STILL:
+    steps = [0] + [films.change(a, b) for a, b in zip(frames, frames[1:])]
+    at = max(range(len(steps)), key=steps.__getitem__)
+    if steps[at] < STILL:
         return None
     return max(0, min(at - FIRE_FRAMES // 3, len(frames) - FIRE_FRAMES))
 

@@ -78,7 +78,7 @@ into another window; `place` presses its shop key the same way, and `click` and 
 | `trace [#id]` | Prints this run's `OBSERVE` lines from its session log: every observed enemy's, or one id's. |
 | `spawn <id> [rank]` | Spawns a catalog id (a wave token, such as `knight` for the Knight) at the path start. |
 | `script <wave script>` | Spawns a wave script on the first path as the dev spawn box does, Grunt by default, so brackets, affixes and shapes show (`script soldier armored (2 shielded knight)`). A bad script prints `ERROR` and the problem. |
-| `effect <kind> [ticks]` | Puts an effect (`chill`, `burn`, `poison`, `freeze`, `shield`, `invisible`, `heal`, `vulnerable`, `revealed`, `sundered`, `exposed`, `priority`, `dazed`, `doom`, `blight`, `backlash`, `sprinting`) on every alive enemy. |
+| `effect <kind> [ticks] [<field>=<v>] [ice=<kind>] [on=<i>]` | Puts an effect (`chill`, `burn`, `poison`, `freeze`, `shield`, `invisible`, `heal`, `vulnerable`, `revealed`, `sundered`, `exposed`, `priority`, `dazed`, `doom`, `blight`, `backlash`, `sprinting`) on every alive enemy, or on alive enemy `i`. A field is the dev panel's, named by the letters of its label (`slow=70` for "Slow %"); an unknown one prints the fields. `ice=frost`, `ruby` or `shade` picks a freeze's ice. |
 | `hurt <percent>` | Hits every enemy, its shields included, until no more than that share of its health is left: a boss's phases. A boss stops where each phase begins until its next tick, so `tick` and `hurt` again. `PreviewBoard` has it too. |
 | `kill` | Deals lethal damage to every enemy through the real hit path, so on-death abilities fire. |
 | `setcredits <n>`, `setlives <n>` | Economy cheats. |
@@ -174,7 +174,7 @@ or `gates off` to waive every tier's XP as the dev panel does), `bars <x> <y>` (
 there, as the dev panel's Fill bars does, so its spells cast on its next turns),
 `tier <x> <y> <n>` (gives the tower there the XP of tier `n`, so it looks and acts as one that earned it; `gates off` only waives the gates),
 `nodes <x> <y>` (its nodes to buy: tier, name, cluster, what each needs first), `unselect` (drops the outline a click or a purchase leaves),
-`spawn <id> [rank]`, `script <wave script>` (spawns it on the first path as the dev spawn box does, so affixes and shapes show), `effect <kind> [ticks]` (on every enemy), `zone <kind> <x> <y> [radiusCells] [ticks]`
+`spawn <id> [rank]`, `script <wave script>` (spawns it on the first path as the dev spawn box does, so affixes and shapes show), `effect` and `enemies` (as the Driver's), `zone <kind> <x> <y> [radiusCells] [ticks]`
 (a ground zone no tower owns, of any `ZoneKind`: `burning_ground`, `rain`, `jamming_field`...), `wave`, `jump <n>` (clears the board and makes round `n` the next to send, as the dev panel's jump does), `tick <n>`, `kill [id]` (every enemy, or every one of that id),
 `grid [off]` (the dev cell grid), `hoverplace <tower> <x> <y> [range cells]` (the placement highlight on a cell, with its range circle),
 `render <path>`, `record <path.gif> <ticks> [frames per tick] [frames=<dir>]` (`frames=` also writes every frame as `<dir>/000.png`..., a film for `films.py`), `zoom <z>`, `crop <x> <y> <w> <h>|off` (board
@@ -206,6 +206,39 @@ render .claude/skills/jtd-run/shots/scene.png
 quit
 EOF
 ```
+
+### The stage - one enemy or a few, close up
+
+For how an effect, a shot or a hit looks on an enemy, build a stage rather than a level: no crop is guessed, nothing
+walks out of the picture and no wave gets in the way.
+
+- `stage <w> <h> [floor=<level>]`: a board of its own, `w` by `h` cells, one straight lane along its middle row, that
+  level's floor and light. Every other cell takes a tower (`place`, `upgrade`, `bars`, `tier` work as on a level); money
+  and lives don't run out.
+- `put <id> [rank] [at=<cells>] [side=<cells>] [speed=<share>]`: an enemy `at` cells along the lane, `side` cells off it,
+  at that share of its speed. 0, the default, stands still and holds one stride pose. Several `put` of one enemy make a
+  seeds sheet: an enemy's look varies by its id, not by the game's luck. The first `put` sends the stage's round, so
+  towers are awake as in a fight. It prints the enemy's alive index.
+- `follow <i> [w h]` / `follow off`: every frame cropped to `w` by `h` cells (3 by 3 by default) round alive enemy `i`,
+  where it is drawn between ticks. It replaces `crop` while on, stays on the enemy once it dies, and does not follow a
+  boss's shake. A followed walker scrolls the floor, so film a still one for `films.py motion`.
+
+```bash
+cat <<'EOF' | java -cp "$CP" PreviewBoard
+stage 9 5 floor=3
+place mortar 2 1
+put knight elite at=4
+put knight elite at=5 side=0.6
+effect chill on=0 slow=70
+follow 0 4 3
+zoom 3
+record shots/x.gif 60 3 frames=<job>/new/TAR-s1
+enemies
+quit
+EOF
+```
+
+A tower reaches only so far: `enemies` says whether a hit landed before any picture is read.
 
 ## tower_sheets.py - every picture a tower is judged by
 

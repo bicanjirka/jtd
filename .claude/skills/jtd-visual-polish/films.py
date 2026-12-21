@@ -4,6 +4,8 @@ A kind filmed with several seeds has a folder per seed, <KIND>-s<seed>.
 films.py frames <films> <out.png> [kinds=A,B] [from=0] [to=end] [tile=260]   consecutive frames, wrapped; out-1.png, ... past one picture
 films.py sheet <films> <out.png> [kinds=A,B] [moments=8] [at=0.1,0.3] [tile=190]   a row a kind, evenly picked moments or the times at=
 films.py compare <old> <new> <out.gif> [kinds=A,B] [speed=1] [tile=200]        old above new, every kind starting together, real time
+films.py motion <films> [kinds=A,B] [jump=4]                                  per-frame change as text: jumps, pops and a sudden end
+films.py tile <out.png> <picture or glob>... [crop=x,y,w,h] [zoom=1] [labels=a,b] [columns=6]   single pictures side by side
 films.py clean <job>                                                          deletes all but .md and .txt under <job>, which must hold a journal.md
 
 kinds= matches a folder by its start, so CRYO takes CRYO-s1, CRYO-s2, ...
@@ -13,7 +15,7 @@ import math
 import os
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageStat
 
 BACK = (0x2A, 0x24, 0x1E)
 LABEL = (170, 170, 170)
@@ -34,7 +36,75 @@ def frame_files(films, kind):
 
 
 def load(path, tile):
-    return Image.open(path).convert("RGB").resize((tile, tile), Image.LANCZOS)
+    """The picture fitted into a square tile, its aspect kept."""
+    image = Image.open(path).convert("RGB")
+    scale = tile / max(image.width, image.height)
+    image = image.resize((max(1, round(image.width * scale)), max(1, round(image.height * scale))), Image.LANCZOS)
+    square = Image.new("RGB", (tile, tile), BACK)
+    square.paste(image, ((tile - image.width) // 2, (tile - image.height) // 2))
+    return square
+
+
+def change(a, b, size=(44, 52)):
+    """How much two frames differ: summed over the pixels of both made small. tower_sheets.py reads it too."""
+    small_a, small_b = a.convert("RGB").resize(size), b.convert("RGB").resize(size)
+    return sum(ImageStat.Stat(ImageChops.difference(small_a, small_b)).sum)
+
+
+def motion(films, kinds_=None, jump=4):
+    """Per kind: a bar of the change between frames, then each frame whose change stands out of the film's usual one.
+    It picks where to look; it never clears a film."""
+    jump = float(jump)
+    levels = " .:-=+*#%@"
+    for kind in kinds(films, kinds_):
+        files = frame_files(films, kind)
+        if len(files) < 3:
+            print(f"{kind}: {len(files)} frames, too few")
+            continue
+        first = Image.open(files[0])
+        size = (64, max(1, round(64 * first.height / first.width)))
+        pictures = [Image.open(f) for f in files]
+        steps = [change(a, b, size) / (size[0] * size[1] * 3) for a, b in zip(pictures, pictures[1:])]
+        usual = sorted(steps)[len(steps) // 2]
+        top = max(steps) or 1
+        bar = "".join(levels[min(len(levels) - 1, round(step / top * (len(levels) - 1)))] for step in steps)
+        print(f"{kind}: {len(files)} frames, usual change {usual:.2f}, most {top:.2f} (of 255 a pixel)")
+        print(f"  |{bar}|")
+        floor = max(usual * jump, 0.5)
+        for i, step in enumerate(steps):
+            if step >= floor:
+                after = steps[i + 1:]
+                still = after and max(after) < max(usual, 0.05) * 0.5
+                what = "then still: a sudden end or a swap into rest" if still else "a jump: a pop, swap or step"
+                print(f"  frames {i}-{i + 1} ({(i + 1) * SECONDS_A_FRAME:.2f}s): {step:.2f}, {step / max(usual, 0.01):.0f}x usual, {what}")
+
+
+def tile(out, *pictures, crop=None, zoom=1, labels=None, columns=6):
+    """Single pictures side by side at their own aspect, each cropped and zoomed alike, labelled by name or labels=."""
+    zoom, columns = float(zoom), int(columns)
+    files = [f for p in pictures for f in (sorted(glob.glob(p)) if any(c in p for c in "*?[") else [p])]
+    names = labels.split(",") if labels else [os.path.splitext(os.path.basename(f))[0] for f in files]
+    box = tuple(int(v) for v in crop.split(",")) if crop else None
+    images = []
+    for f in files:
+        image = Image.open(f).convert("RGB")
+        if box:
+            image = image.crop((box[0], box[1], box[0] + box[2], box[1] + box[3]))
+        if zoom != 1:
+            image = image.resize((round(image.width * zoom), round(image.height * zoom)),
+                                 Image.NEAREST if zoom > 1 else Image.LANCZOS)
+        images.append(image)
+    wide, high = max(i.width for i in images), max(i.height for i in images) + 16
+    columns = min(columns, len(images), max(1, WIDEST // wide))
+    rows = math.ceil(len(images) / columns)
+    sheet_ = Image.new("RGB", (wide * columns, high * rows), BACK)
+    pen = ImageDraw.Draw(sheet_)
+    for n, image in enumerate(images):
+        x, y = (n % columns) * wide, (n // columns) * high
+        pen.text((x + 3, y + 2), names[n] if n < len(names) else "", fill=LABEL)
+        sheet_.paste(image, (x, y + 16))
+    sheet_.save(out)
+    print(out, sheet_.size)
 
 
 def frames(films, out, kinds_=None, start=0, end=None, tile=260):
@@ -132,4 +202,5 @@ def call(command, args):
 
 
 if __name__ == "__main__":
-    call({"frames": frames, "sheet": sheet, "compare": compare, "clean": clean}[sys.argv[1]], sys.argv[2:])
+    call({"frames": frames, "sheet": sheet, "compare": compare, "motion": motion, "tile": tile, "clean": clean}[sys.argv[1]],
+         sys.argv[2:])

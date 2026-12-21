@@ -49,9 +49,13 @@ hold up.
 A picture read stays in context for every later turn, so looking has a budget. Read sheets, never numbered frames one
 by one.
 
-- **Every round, about ten pictures:** the kinds that changed, one seed, every frame at 3x (`films.py frames`):
-  flickers and faces last two frames. Then one seeds sheet (`films.py sheet` over `<KIND>-s<seed>` folders) at the two or
-  three risky moments (`at=`): one good seed hides a bad one, and siblings must not look copied.
+- **Every round, text first:** `films.py motion` over the kinds that changed prints each film's change frame by frame
+  and the frames that jump out of it: a pop, a swap, a step, a sudden end. It picks where to look and never clears a
+  film: a wrong shape or colour changes nothing in it.
+- **Then about ten pictures:** the kinds that changed, one seed, at 3x (`films.py frames from= to=`) round each moment
+  `motion` named, and the first and last frames; every frame of a film only at the draft. Then one seeds sheet
+  (`films.py sheet` over `<KIND>-s<seed>` folders) at the two or three risky moments (`at=`): one good seed hides a bad
+  one, and siblings must not look copied.
 - **At the draft and at the end only:** the family sheet; in play; old beside new (`compare`), at real speed and at
   fast speed (`speed=3.3`), where a short moment has only a few frames.
 - **In play** is `PreviewBoard record` (`jtd-run`) with `crop` on the moment, in a crowd, on the darkest and the lightest
@@ -59,13 +63,20 @@ by one.
 - **Old beside new** at the same scale and radii, from `<job>/old/`.
 - Judge stills from PNG frames; a GIF's palette adds bands the game does not have.
 
-For a look alone, write a small scratch film tool that paints one draw record per frame into `<dir>/<KIND>/000.png`
-(`<KIND>-s<seed>` for several seeds), and lay the films out with `films.py` here:
+**Films come from the game.** What shows on an enemy, a shot, a hit or a ground is filmed on a stage (`jtd-run`, "The
+stage"): `stage`, `put` the enemy, `place` the tower, `follow` it and `record ... frames=<job>/new/<KIND>`; several `put`
+of one enemy are its seeds. A film of a standing enemy is the one `motion` reads well, since a walker scrolls the floor.
+Only a look the game cannot bring to a chosen moment (a blast at a given progress, each kind of a family in one row) gets
+a small scratch film tool that paints its draw record a frame at a time into `<dir>/<KIND>/000.png`
+(`<KIND>-s<seed>` for several seeds). Lay films and single pictures out with `films.py` here, never with PIL code of
+your own:
 
 ```bash
+python .claude/skills/jtd-visual-polish/films.py motion <films> [kinds=A,B] [jump=4]                    # text: where it jumps
 python .claude/skills/jtd-visual-polish/films.py frames <films> <out.png> [kinds=A,B] [from=0] [to=end]   # consecutive frames
 python .claude/skills/jtd-visual-polish/films.py sheet <films> <out.png> [kinds=A,B] [moments=8] [at=0.1,0.3]
 python .claude/skills/jtd-visual-polish/films.py compare <old films> <new films> <out.gif> [kinds=A,B] [speed=1]
+python .claude/skills/jtd-visual-polish/films.py tile <out.png> <pictures or globs> [crop=x,y,w,h] [zoom=2] [labels=a,b]
 python .claude/skills/jtd-visual-polish/films.py clean <job>                                         # step 7 only
 ```
 
