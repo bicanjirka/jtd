@@ -220,7 +220,8 @@ class Sheets:
                ("blinded", 4, most, [], [*wave, f"zone blinding_field {x} {y} 1.5 400", "tick 12"]),
                ("lit by a Beacon", 4, most, beacon, wave),
                ("sheltered by one", 4, most, [*beacon, f"tier {x - 1} {y} 3", f"upgrade {x - 1} {y} Sanctuary"], wave)]
-        self.stills("states", [row, [(name, 4, nodes, [], wave) for name, nodes in full]], self.sides, true_size=True)
+        held = [("spells full: " + name, 4, nodes, [], [*wave, f"bars {x} {y}", "tick 2"]) for name, nodes in full]
+        self.stills("states", [row, [(name, 4, nodes, [], wave) for name, nodes in full], held], self.sides, true_size=True)
 
     def fire(self):
         x, y = self.sides[0].at

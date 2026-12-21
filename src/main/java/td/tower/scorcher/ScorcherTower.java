@@ -157,6 +157,12 @@ public final class ScorcherTower implements TowerKind {
         return this.published.stats().value(TowerStat.CONE_WIDTH) > BASE.value(TowerStat.CONE_WIDTH);
     }
 
+    /** How far its captive's Strain is toward breaking loose, 0 to 1; 0 with no captive or no Unchained. */
+    public float strainShare() {
+        return (float) this.mechanics.all().stream().map(ScorcherMechanic::ability).flatMap(Optional::stream)
+                .mapToDouble(charge -> charge.state().bar().readyShare()).max().orElse(0);
+    }
+
     /** What its captive's follow-up adds to its stream, or none. */
     public CaptiveFollowUp followUp() {
         return this.spec(this.mechanics.all()).followUp();

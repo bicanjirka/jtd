@@ -41,7 +41,6 @@ public enum TowerCue {
     HEX_BLIGHT,
     HEX_BACKLASH,
     QUICK_LOAD,
-    BLUE_FLAME,
     PRISM,
     MAGAZINE,
     EXECUTIONER,

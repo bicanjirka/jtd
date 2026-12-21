@@ -75,7 +75,7 @@ final class ScorcherCaptives {
         BeingPoint chest = d.at(0.04, -0.01, 0.28);
         BeingPoint throat = d.at(0.12, -0.06, 0.34);
         // Its head is turned well toward the viewer's left, in near profile, so its long snout reads as a dragon's.
-        CaptiveCut.Mass skull = d.mass(0.21, -0.08, 0.38, new double[] {0.09, 0.08, 0.075}, -40, 12);
+        CaptiveCut.Mass skull = dragonSkull(d);
         CaptiveCut.spine(b, List.of(chest, throat, skull.middle()), new double[] {d.r(0.065), d.r(0.052), d.r(0.045)}, LIMB_SIDES,
                 DRAGON);
         BeingPoint collar = WorkCut.between(throat, skull.middle(), 0.2);
@@ -106,6 +106,18 @@ final class ScorcherCaptives {
         double length = d.r(0.16) * size;
         BeingPoint tip = new BeingPoint(root.x() + ox * length * 0.2, root.y() + oy * length * 0.2, root.z() + length);
         CaptiveCut.limb(b, root, d.r(0.036) * size, tip, d.r(0.002), 4, ScorcherBodies.HORN);
+    }
+
+    static CaptiveCut.Mass dragonSkull(CaptiveCut d) {
+        return d.mass(0.21, -0.08, 0.38, new double[] {0.09, 0.08, 0.075}, -40, 12);
+    }
+
+    private static CaptiveCut.Mass yetiHead(CaptiveCut d) {
+        return d.mass(0.16, -0.08, 0.4, new double[] {0.1, 0.105, 0.095}, FACING, 26);
+    }
+
+    static CaptiveCut.Mass yetiFace(CaptiveCut d) {
+        return yetiHead(d).part(0.5, 0, -0.1, 0.55, 0.78, 0.7);
     }
 
     static void yeti(BeingSketch b, ScorcherCut c, double top) {
@@ -141,10 +153,10 @@ final class ScorcherCaptives {
         CaptiveCut.spine(b, List.of(belly.point(0.75, 0.45, 0.45), d.at(0.15, -0.07, 0.42), d.at(0.03, -0.14, 0.49),
                 d.at(-0.06, -0.03, 0.5)), new double[] {d.r(0.016), d.r(0.016), d.r(0.016), d.r(0.016)}, 4,
                 ScorcherBodies.LEATHER);
-        CaptiveCut.Mass head = d.mass(0.16, -0.08, 0.4, new double[] {0.1, 0.105, 0.095}, FACING, 26);
+        CaptiveCut.Mass head = yetiHead(d);
         CaptiveCut.lump(b, head, LUMP_SIDES, FUR);
         CaptiveCut.lump(b, head.part(-0.25, 0, 0.75, 0.6, 0.6, 0.5), LIMB_SIDES, TUFT);
-        CaptiveCut.Mass face = head.part(0.5, 0, -0.1, 0.55, 0.78, 0.7);
+        CaptiveCut.Mass face = yetiFace(d);
         CaptiveCut.lump(b, face, LUMP_SIDES, YETI_FACE);
         for (int s = -1; s <= 1; s += 2) {
             ScorcherBodies.eye(b, d, face, 30 * s, 22);

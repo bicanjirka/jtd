@@ -90,11 +90,25 @@ Every body puts the gun at the same height at a tier, so the stream's anchors do
 - Drawn by three hands: the owner chose the style of an agent's second set, then had a third agent redraw the Dragon, the
   Yeti and the drum in it after the first hand's designs (C9, C10). The sets set aside are the branches `scorcher-alt`
   and `scorcher-unify`.
-- The drum and the captives stand still for now: the drained look, the breathing between waves, the lit eyes and the
-  empty stand are left to `cues` and `abilities`, the pilot to `cues`.
+- The drum and the captives stood still in this part; `cues` and `abilities` took the rest.
 - The Power picks' crown, slag and canister and their cues are gone; so are the dragon's head of a nozzle and the balls.
 - Speed: today's build and this one timed in turn, three pairs and one with a Tier III Dragon placed: tick, frame build
   and paint within the noise of each other. No base was stored: the machine was refused it while hot.
+
+## Done with the cues
+
+- **No pilot** (A1): the tip is dark until it pours, white-hot while it does, and cools to iron over the refill. Blue Flame no
+  longer shows on the tower; its blue is in the fire.
+- **The eyes light** in the fire's colour, violet, amber or ice, once the Strain is nearly in (C4): a steady lamp,
+  the one on the tower a player waits for. Raising the head would be a second body; the light alone was enough at 1x.
+- **The tank's bar** is the fuel's colour: orange for oil and the Dragon's breath, violet for the Daemon's blood, ice for the
+  Yeti's.
+- **Between waves a captive breathes:** the gun on its back rises and settles, slowly, fading as the tower wakes. The drum
+  stands still: oil does not breathe, and the feature doc's open question on a Scorcher on oil is answered so, for the owner
+  to overrule.
+- **No drained look while it pours:** the swelling ball and its two vents went with the body, and the bar in the fuel's
+  colour tells how drained it is. A body that sags with the tank would pull the gun off its stream.
+- Nothing here adds a kept picture: the eyes are one lamp and the breath slides the gun.
 
 ## Decided
 

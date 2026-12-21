@@ -1,7 +1,6 @@
 package td.ui.tower;
 
 import td.ui.being.Being;
-import td.ui.being.BeingPainter;
 import td.ui.being.BeingPoint;
 import td.ui.being.BeingSketch;
 import td.ui.render.TowerCue;
@@ -10,6 +9,7 @@ import td.ui.render.TowerPose;
 import td.ui.render.TowerSpriteDraw;
 
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -17,7 +17,8 @@ import java.util.Map;
  * The works of the Scorcher and the Soulfire: one gun ({@link ScorcherCut}) on its fuel ({@link ScorcherBodies}), an oil
  * drum or the captive it is drained from. The gun is a head of {@link #FACINGS} turns; aimed up the screen it is drawn
  * turned aside and shorter, so it never stands on the body like a candle's wick, while its stream keeps the true aim.
- * Over the reload the nozzle's tip cools from white to iron.
+ * Over the refill the nozzle's tip cools from white to iron; it has no pilot. Between waves a captive breathes under the
+ * gun; a drum stands still.
  */
 final class ScorcherWorks implements WorkDesign {
 
@@ -25,18 +26,18 @@ final class ScorcherWorks implements WorkDesign {
     static final int FACINGS = 64;
     /** The tip cools over the reload in this many colours, white first; past the last it is iron. */
     private static final int COOLING_STEPS = 4;
-    /** The pilot's glow flickers by up to this share of its strength. */
-    private static final double FLICKER = 0.3;
-
-    private static final Color FLAME = new Color(0xffc860);
-    private static final Color SOUL_FLAME = new Color(0xece2ff);
-    private static final Color BLUE_FLAME = new Color(0x78b4ff);
-    private static final Color SLEEPING_PILOT = new Color(0x5a8cff);
+    /** A captive's eyes light in its fire's colour as it is about to break loose; the drum has none. */
+    private static final Map<ScorcherBodies.Kind, Color> EYES_LIT = Map.of(ScorcherBodies.Kind.DAEMON, new Color(0xc8a0ff),
+            ScorcherBodies.Kind.DRAGON, new Color(0xffb040), ScorcherBodies.Kind.YETI, new Color(0x9fe0ff));
+    private static final double EYES_REACH = 0.13;
+    private static final int EYES_STRENGTH = 255;
     /** The tip's colours as it cools over the reload, hottest first. */
     private static final Color[] COOLING = {Color.WHITE, new Color(0xffe08a), new Color(0xff9a40), new Color(0xb4462a)};
     /** A lamp's colour carries how strong it burns at full wake, as its alpha. */
-    private static final int PILOT_STRENGTH = 160;
     private static final int TIP_STRENGTH = 230;
+    /** Between waves a captive breathes: the gun on its back rises this far, in cells of height, at this pace. */
+    private static final double BREATH_DEPTH = 0.1;
+    private static final double BREATH_PACE = 1.5;
 
     private final boolean soul;
 
@@ -80,56 +81,50 @@ final class ScorcherWorks implements WorkDesign {
                 .withHead(this.gun(pose, cut), FACINGS);
     }
 
-    /** The gun, its pilot standing upright off the lip while it waits, so it reads as a flame whichever way it turns. */
+    /** The gun, its tip white-hot while it pours and dark while it waits: it has no pilot. */
     private Being gun(WorkPose pose, ScorcherCut cut) {
         BeingSketch head = new BeingSketch();
-        BeingPoint tip = cut.muzzle();
-        double k = cut.k();
         if (pouring(pose)) {
-            head.lamp(tip.x(), 0, tip.z() + 0.005, 0.046 * k, Color.WHITE);
-        } else if (pose.stance() == WorkPose.Stance.ASLEEP) {
-            head.lamp(tip.x() + 0.03, 0, tip.z() + 0.03, 0.022 * k, SLEEPING_PILOT);
-        } else {
-            Color flame = this.flameOf(pose);
-            head.flow(tip.x() + 0.03, 0, tip.z() + 0.03, 0.03 * k, tip.x() + 0.035, 0, tip.z() + 0.15 * k, 0.004, flame);
-            head.flow(tip.x() + 0.03, 0, tip.z() + 0.035, 0.015 * k, tip.x() + 0.032, 0, tip.z() + 0.09 * k, 0.003,
-                    BeingPainter.mix(flame, Color.WHITE, 0.6));
+            BeingPoint tip = cut.muzzle();
+            head.lamp(tip.x(), 0, tip.z() + 0.005, 0.046 * cut.k(), Color.WHITE);
         }
         return cut.gun(head);
     }
 
-    /** The one lamp lit now: the nozzle's tip while it pours white-hot and cools over the reload; else the pilot's glow. */
+    /**
+     * Its lamps lit now: the nozzle's tip while it pours white-hot and cools over the refill; a captive's eyes as its
+     * Strain nears full, the one light that tells the player it is about to break loose.
+     */
     @Override
     public WorkDress dressed(Work work, WorkPose pose, TowerSpriteDraw tower) {
         TowerPose live = tower.pose();
         ScorcherCut cut = ScorcherCut.of(pose, northOf(pose));
-        BeingPoint tip = cut.muzzle();
+        List<Lamp> lamps = new ArrayList<>(2);
         int cooling = live.has(TowerCue.STREAMING) ? 0 : coolingStep(live);
         if (cooling < COOLING_STEPS) {
-            return WorkDress.of(List.of(), List.of(Lamp.glow(tip.x(), 0, tip.z(), (0.2 - 0.03 * cooling) * cut.k(),
-                    Lamp.strength(COOLING[cooling], TIP_STRENGTH)).withFlame(Lamp.Flame.STEADY).carried()));
+            BeingPoint tip = cut.muzzle();
+            lamps.add(Lamp.glow(tip.x(), 0, tip.z(), (0.2 - 0.03 * cooling) * cut.k(), Lamp.strength(COOLING[cooling], TIP_STRENGTH))
+                    .withFlame(Lamp.Flame.STEADY).carried());
         }
-        int flickered = (int) Math.round(PILOT_STRENGTH * (1 - FLICKER * flicker(tower)));
-        return WorkDress.of(List.of(), List.of(Lamp.glow(tip.x() + 0.04, 0, tip.z() + 0.07, 0.14 * cut.k(),
-                Lamp.strength(this.flameOf(pose), flickered)).carried()));
+        if (live.has(TowerCue.CHARGED)) {
+            ScorcherBodies.Kind kind = this.kindOf(pose);
+            ScorcherBodies.eyesOf(kind, cut).ifPresent(eyes -> lamps.add(Lamp.glow(eyes.x(), eyes.y(), eyes.z(),
+                    EYES_REACH * cut.k(), Lamp.strength(EYES_LIT.get(kind), EYES_STRENGTH)).withFlame(Lamp.Flame.STEADY)));
+        }
+        return WorkDress.of(List.of(), List.copyOf(lamps)).withSink(this.breath(pose, tower));
+    }
+
+    /** How far the gun is lifted by its captive's breath now, below 0 raised: a slow rise that fades as the tower wakes. */
+    private double breath(WorkPose pose, TowerSpriteDraw tower) {
+        if (this.kindOf(pose) == ScorcherBodies.Kind.OIL) {
+            return 0;
+        }
+        double asleep = 1 - tower.life().wake();
+        return -BREATH_DEPTH * asleep * (1 - Math.cos(tower.lifeSeconds() * BREATH_PACE)) / 2;
     }
 
     /** Which colour the tip has cooled to over the reload: 0 white-hot, {@link #COOLING_STEPS} back to iron. */
     private static int coolingStep(TowerPose live) {
         return live.reload() >= 1f ? COOLING_STEPS : Math.min(COOLING_STEPS - 1, (int) (live.reload() * COOLING_STEPS));
-    }
-
-    /** How far the pilot has flickered down now, 0..1, on the wall clock. */
-    private static double flicker(TowerSpriteDraw tower) {
-        double s = tower.lifeSeconds();
-        return Math.abs(0.58 * Math.sin(s * 9) + 0.42 * Math.sin(s * 14.3));
-    }
-
-    /** The colour its flame burns: blue with Blue Flame, violet-white in Soulfire, else a flame's. */
-    private Color flameOf(WorkPose pose) {
-        if (pose.has(TowerCue.BLUE_FLAME)) {
-            return BLUE_FLAME;
-        }
-        return this.soul ? SOUL_FLAME : FLAME;
     }
 }

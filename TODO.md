@@ -465,6 +465,15 @@ with the aim must pass there; avoiding it needs either a jump or memory of the s
 - **Approach:** the side it was last turned to, kept on the tower in the domain as a fact the frame reads (an aim's sign
   that changes only past a margin), if the owner finds the moment worth a field.
 
+### A tower's bars miss a charge its mechanic replaces
+
+`AbilityBars` reads the charges again only when the tower's mechanics change; Unchained makes a new charge when its captive
+is switched, so `earn` and `fillAbilityBars` fill the one it had before. Nothing in play earns through them for a Scorcher, so
+the game is right, but the preview's `bars` and the `states` sheet's "spells full" row show a Scorcher's Strain empty.
+
+- **Where:** `AbilityBars.charges`, `UnchainedMechanic.serve`.
+- **Approach:** keep one charge in Unchained and start it over when the captive changes, or key the cache on the charges too.
+
 ### A spell's mark on the board is not its node's pictogram
 
 A Snap Shot's pip under the tower is a chevron and a Long Shot's a cross of four points; their nodes, terms and Info pane

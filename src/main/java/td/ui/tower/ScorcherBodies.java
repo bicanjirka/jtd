@@ -9,6 +9,7 @@ import td.ui.render.TowerLook;
 
 import java.awt.Color;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * What a Scorcher's gun stands on, which is its fuel: an oil drum chained to its footing, a can of spare fuel beside a
@@ -121,7 +122,7 @@ final class ScorcherBodies {
             d.chain(b, d.at(0.15, 0.16 * s, 0.05), d.at(0.24, 0.08 * s, 0));
             wing(b, d, s, big);
         }
-        CaptiveCut.Mass head = d.mass(0.17, -0.01, 0.23, new double[] {0.085, 0.08, 0.08}, FACING, 28);
+        CaptiveCut.Mass head = daemonHead(d);
         CaptiveCut.lump(b, head, LUMP_SIDES, DAEMON_SKIN);
         for (int s = -1; s <= 1; s += 2) {
             horn(b, d, head, s, 1, 0);
@@ -134,6 +135,21 @@ final class ScorcherBodies {
     }
 
     /** Every captive's eye, laid on {@code head} {@code lon} degrees round from ahead and {@code lat} up, its pupil over it. */
+    private static CaptiveCut.Mass daemonHead(CaptiveCut d) {
+        return d.mass(0.17, -0.01, 0.23, new double[] {0.085, 0.08, 0.08}, FACING, 28);
+    }
+
+    /** Between its eyes, a little before them: where they light while it may break loose. Oil has no eyes. */
+    static Optional<BeingPoint> eyesOf(Kind kind, ScorcherCut c) {
+        CaptiveCut d = CaptiveCut.of(c, FACING, top(c));
+        return switch (kind) {
+            case OIL -> Optional.empty();
+            case DAEMON -> Optional.of(daemonHead(d).point(1.1, 0, 0.25));
+            case DRAGON -> Optional.of(ScorcherCaptives.dragonSkull(d).point(0.45, 0, 0.45));
+            case YETI -> Optional.of(ScorcherCaptives.yetiFace(d).point(1.1, 0, 0.3));
+        };
+    }
+
     static void eye(BeingSketch b, CaptiveCut d, CaptiveCut.Mass head, double lon, double lat) {
         CaptiveCut.eye(b, head, lon, lat, d.r(0.028), d.r(0.015), 4, EYE);
         CaptiveCut.eye(b, head, lon, lat, d.r(0.006), d.r(0.013), 4, PUPIL, 2);
