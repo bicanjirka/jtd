@@ -55,8 +55,10 @@ The first step lays the ground every later spell stands on; the spells themselve
 - **A boss's turn holds the loop** (ADR 0045, 0047, 0049): no tick runs while frames still do.
 - **The balance pipeline** (`docs/BALANCE.md`): `PlayCheck`'s players act only before a round, and stored plays hold
   purchases; the towers' own spell targeting plays their spells in the benches.
-- **`TODO.md`** held this as a feature idea, with a focus mark (click an enemy and every single-target tower takes it
-  first); this request replaces that line.
+- **Priority** exists: the Beacon's Spotlight gives one enemy in its light Priority, and every tower that picks one
+  target takes it first.
+- **`TODO.md`** lists this as a feature idea, now pointing here; its focus mark (click an enemy and every single-target
+  tower takes it first) became the Tether's enemy side.
 
 ## What this feature adds
 
@@ -189,7 +191,14 @@ without the jam nodes only lessens it).
 
 ### The Rift's spells
 
-- **Basic:** not designed yet.
+- **Basic, Tether:** a thread of the rift, cast on one enemy or one tower (the single-unit shape). A stock: the level
+  starts with one stack, each wave won adds one, and at most two are held; a stack past two is lost.
+  - **On an enemy** (a hidden one too; it can be clicked): for a short time it is Dazed, has Priority, so every tower
+    that picks one target and has it in range aims at it first, and is Revealed and cannot hide or dodge. The Daze
+    follows the enemy's own immunities; Priority and the Reveal always hold, on a Boss too, so the last boss cannot
+    hide from it.
+  - **On a tower:** Frenzy, for about three times as long as the hold on an enemy.
+  - The hold and the Frenzy's time are tunable.
 - **Advanced, the Breach:** unlocked once wave 8 is won. A circle placed anywhere. The floor of the rift cracks open into
   another dimension and pulls inward like a black hole. Every enemy inside leaves the board at once and can no longer
   be shot or hit; shots already flying at it are lost, as at a target that hides. In a short animation each turns,
@@ -201,8 +210,7 @@ without the jam nodes only lessens it).
 
 Five seconds of Frenzy on every tower; a slowing zone; a curse over an area, an affliction under which an enemy that
 dies explodes and hurts those around it; stat debuffs (armor, magic resist and others); a stasis in which an enemy
-cannot move and takes double damage for a while (the opposite of the Keeper's Stasis); a focus mark (click an enemy
-and every tower that picks one target takes it first).
+cannot move and takes double damage for a while (the opposite of the Keeper's Stasis).
 
 ### Out of scope for now
 
@@ -215,7 +223,7 @@ and every tower that picks one target takes it first).
 
 - **Tier IV** (`docs/features/shipped/FEATURE-tier-four.md`) brought the tower spells this feature hands to the player,
   and promised that Tier IV spreads power without adding any; the three new spells add some.
-- **Bosses** (`docs/features/shipped/FEATURE-champion-rank-and-type-bosses.md`): the Breach, the Menhir and Eagles treat
+- **Bosses** (`docs/features/shipped/FEATURE-champion-rank-and-type-bosses.md`): the Breach, the Menhir, Eagles and the Tether treat
   bosses apart, and a boss's turn holds the loop.
 - **Balance after the next-gen towers** (`docs/features/FEATURE-balance-after-next-gen-towers.md`): every tower spell's
   worth changes once the player chooses when and where.
@@ -228,7 +236,7 @@ and every tower that picks one target takes it first).
   A cast from the player is a request the next tick consumes (`CLAUDE.md`, "Threading").
 - **The balance pipeline needs a player that casts.** A cast in the middle of a round is a new kind of input for
   `PlayCheck` and for stored plays. Only the six handed-over spells have targeting today; the Air Strike, the Menhir,
-  Lightfall and the Breach have none, and the player's rules (reach anywhere, held charges, Eagles' "near") differ
+  Lightfall, the Breach and the Tether have none, and the player's rules (reach anywhere, held charges, Eagles' "near") differ
   from the towers' own.
 - **Stopping enemies is new.** Nothing today blocks a path. How enemies queue and spread behind the Menhir, and how
   enemies that react to standing still or to being stopped behave (hunkering, sprinting, casts that move them, lane
@@ -259,13 +267,13 @@ and every tower that picks one target takes it first).
   caster; a cast never changes the selection; an invalid cast is cancelled and costs nothing.
 - The towers' current spell targeting stays only as the balance pipeline's caster.
 - The Air Strike, Menhir and Lightfall as described, each a free-standing Tier IV node.
-- The Rift's Breach as described; the name stays despite `td.path.Breach`.
+- The Rift's Tether and Breach as described; the Breach keeps its name despite `td.path.Breach`.
 - Sequencing: step 1, the spell bar, keys, aiming and markers, with the existing tower spells moved to the player;
   step 2, the Rift's two spells; step 3, the Air Strike, the Menhir and Lightfall; then one level at a time.
 
 ## Open questions
 
-- The Rift's basic spell; spells for every other level.
+- Spells for every other level.
 - Menhir: a stone on a lane's first or last cell; enemies born, shoved or carried past it; a lane turned over, where
   "behind" flips (ADR 0048, 0050); its Obelisk sold while it stands.
 - Breach: whether damage over time keeps ticking while an enemy is away.
