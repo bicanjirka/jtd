@@ -142,7 +142,7 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
 
     @Override
     public List<TowerGaugeDraw.Row> visitMortarTower(Tower tower, MortarTower mortar) {
-        return row(queue(mortar.magazine().shells(), mortar.loadingCount()));
+        return row(queue(mortar.scene().magazine().shells(), mortar.scene().loadingCount()));
     }
 
     @Override

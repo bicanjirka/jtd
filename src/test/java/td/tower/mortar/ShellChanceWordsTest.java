@@ -42,15 +42,15 @@ class ShellChanceWordsTest {
     @Test
     void aNodeNotYetOwnedSaysHowItWouldMoveEachKindsShareAndAnOwnedOneDoesNot() {
         ComposedTower<MortarTower> tower = this.tower();
-        Map<ShellKind, Float> before = tower.kind().shellChances();
+        Map<ShellKind, Float> before = tower.kind().scene().shellChances();
         Map<ShellKind, Float> after = MagazineSpec.standard().withWeight(ShellKind.TAR, PayloadMechanic.WEIGHT).chances();
 
         List<TermText> offered = tower.wordsOf(TAR).sentences();
         UpgradePaths.buy(tower, this.context, TAR.displayName());
         List<TermText> owned = tower.wordsOf(TAR).sentences();
 
-        assertThat(offered).endsWith(MortarTower.chanceChange(before, after).orElseThrow());
-        assertThat(owned).doesNotContain(MortarTower.chanceChange(before, after).orElseThrow());
+        assertThat(offered).endsWith(MortarNodeWords.chanceChange(before, after).orElseThrow());
+        assertThat(owned).doesNotContain(MortarNodeWords.chanceChange(before, after).orElseThrow());
     }
 
     @Test
@@ -62,7 +62,7 @@ class ShellChanceWordsTest {
 
         List<TermText> offered = tower.wordsOf(TAR).sentences();
 
-        assertThat(offered).endsWith(MortarTower.chanceChange(tower.kind().shellChances(), withTarInstead).orElseThrow());
+        assertThat(offered).endsWith(MortarNodeWords.chanceChange(tower.kind().scene().shellChances(), withTarInstead).orElseThrow());
     }
 
     @Test
@@ -70,9 +70,9 @@ class ShellChanceWordsTest {
         Map<ShellKind, Float> before = Map.of(ShellKind.NORMAL, 0.9f, ShellKind.HEAVY, 0.1f);
         Map<ShellKind, Float> after = Map.of(ShellKind.NORMAL, 0.8f, ShellKind.HEAVY, 0.1f, ShellKind.FLARE, 0.1f);
 
-        TermText change = MortarTower.chanceChange(before, after).orElseThrow();
+        TermText change = MortarNodeWords.chanceChange(before, after).orElseThrow();
 
         assertThat(change).isEqualTo(TermText.of("Normal 90% → 80%, ").plus(TowerTerm.FLARE).plus(" 0% → 10%"));
-        assertThat(MortarTower.chanceChange(before, before)).isEmpty();
+        assertThat(MortarNodeWords.chanceChange(before, before)).isEmpty();
     }
 }

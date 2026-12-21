@@ -4,6 +4,7 @@ import td.enemy.EnemyMob;
 import td.path.Vec2;
 import td.tower.Tower;
 import td.tower.mortar.BlastMark;
+import td.tower.mortar.MortarScene;
 import td.tower.mortar.MortarTower;
 import td.ui.being.BeingPoint;
 import td.ui.enemy.EnemyFrameBuilder;
@@ -75,7 +76,8 @@ final class MortarEffectFrameBuilder {
     }
 
     /** Each blast that just went off, and each Nuke still showing; the shell is a projectile. */
-    void add(Tower tower, MortarTower mortar) {
+    void add(Tower tower, MortarTower kind) {
+        MortarScene mortar = kind.scene();
         for (BlastMark mark : mortar.getBlastMarks()) {
             if (mark.tremor().isPresent() && !mark.isAftershock()) {
                 this.show(mark, BlastLook.TREMOR, tremorTicks(mark.tremor().get()));
@@ -112,7 +114,7 @@ final class MortarEffectFrameBuilder {
      * The Strider's moments round its body: the spit at its mouth and the dust at its feet as each shell leaves, and
      * the steam off its pump as the pump ends.
      */
-    private void stride(Tower tower, MortarTower mortar) {
+    private void stride(Tower tower, MortarScene mortar) {
         OptionalInt shot = mortar.ticksSinceFired(this.gameTime, MortarPoses.MUZZLE_SMOKE_TICKS - 1);
         float steam = this.pumpSteam(mortar);
         if (shot.isEmpty() && steam < 0f) {
@@ -141,13 +143,13 @@ final class MortarEffectFrameBuilder {
     }
 
     /** How far through the puff of steam as the pump ends a Mortar is, or below zero for none. */
-    private float pumpSteam(MortarTower mortar) {
+    private float pumpSteam(MortarScene mortar) {
         double since = MortarPoses.ticksSinceLoaded(mortar) + this.interpolationAlpha;
         return since >= 0 && since < PUMP_STEAM_TICKS ? (float) (since / PUMP_STEAM_TICKS) : -1f;
     }
 
     /** Where {@code mortar}'s mouths lie whichever way it points, in the order they fire, in board pixels. */
-    private void mouths(Tower tower, MortarTower mortar) {
+    private void mouths(Tower tower, MortarScene mortar) {
         int tier = Math.clamp(tower.upgradeTree().highestOpenTier(tower, this.world), 0, WorkPose.TIERS - 1);
         List<BeingPoint> mouths = new ArrayList<>(mortar.loadingCount());
         for (int i = 0; i < mortar.loadingCount(); i++) {
@@ -163,14 +165,14 @@ final class MortarEffectFrameBuilder {
     }
 
     /** Whether a volley's last shell left only after the first of the next would have been lifted, so it is never seen half way. */
-    private boolean volleyOutran(MortarTower mortar, float reload) {
+    private boolean volleyOutran(MortarScene mortar, float reload) {
         double lifted = (reload - MortarPump.VOLLEY_LIFT) * mortar.reloadTicks();
         return mortar.loadingCount() > 1 && reload < MortarPump.VOLLEY_SHARE && lifted > 0
                 && mortar.ticksSinceFired(this.gameTime, (int) Math.ceil(lifted)).isPresent();
     }
 
     /** The shell being carried from its crate or case into the barrel while it reloads, once its volley is out. */
-    private void shellCarry(Tower tower, MortarTower mortar) {
+    private void shellCarry(Tower tower, MortarScene mortar) {
         float coolDown = mortar.getCoolDownFraction();
         if (coolDown <= 0f || !mortar.stillInTheBarrels().isEmpty() || this.volleyOutran(mortar, 1f - coolDown)) {
             return;

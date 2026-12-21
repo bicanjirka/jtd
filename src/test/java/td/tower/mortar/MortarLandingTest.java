@@ -168,7 +168,7 @@ class MortarLandingTest {
     void calledShellsLeaveTheMagazineFrontFirstAndCostNoReload() {
         ComposedTower<MortarTower> calling = this.loaded(List.of(FLARE_FIRST), FLARE, FIRE_FOR_EFFECT);
         this.fireOnceAndClearTheBoard(calling);
-        List<ShellKind> held = calling.kind().magazine().shells();
+        List<ShellKind> held = calling.kind().scene().magazine().shells();
         this.play(calling, WATCH_TICKS);
         MortarLandingTest alone = new MortarLandingTest();
         ComposedTower<MortarTower> plain = alone.loaded(List.of(FLARE_FIRST), FLARE);
@@ -179,9 +179,9 @@ class MortarLandingTest {
 
         assertThat(this.launches).isEqualTo(1 + CALLED_SHELLS);
         assertThat(called).isEqualTo(held.stream().limit(called.size()).map(ShellKind::look).toList());
-        assertThat(calling.kind().magazine().front(leftBehind.size())).isEqualTo(leftBehind);
-        assertThat(calling.kind().getCoolDownFraction()).isPositive()
-                .isCloseTo(plain.kind().getCoolDownFraction(), within(1e-6f));
+        assertThat(calling.kind().scene().magazine().front(leftBehind.size())).isEqualTo(leftBehind);
+        assertThat(calling.kind().scene().getCoolDownFraction()).isPositive()
+                .isCloseTo(plain.kind().scene().getCoolDownFraction(), within(1e-6f));
     }
 
     @Test

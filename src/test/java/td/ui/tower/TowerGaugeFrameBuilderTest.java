@@ -177,12 +177,12 @@ class TowerGaugeFrameBuilderTest {
         effects.addGauge(special);
         effects.addGauge(plain);
 
-        List<LoadedShell> held = special.kind().magazine().shells().stream()
+        List<LoadedShell> held = special.kind().scene().magazine().shells().stream()
                 .map(kind -> ProjectileFrameBuilder.loadedShellOf(kind.look())).toList();
         assertThat(held).contains(LoadedShell.HEAVY);
         assertThat(effects.build()).extracting(PlacedDraw::draw).singleElement()
                 .isEqualTo(new TowerGaugeDraw((float) special.getX(),
                         (float) special.getY() + world.level().board().scale() * TowerGaugeDraw.TOP_CELLS,
-                        List.of(TowerGaugeDraw.Row.of(new TowerGaugeDraw.Queue(held, special.kind().loadingCount())))));
+                        List.of(TowerGaugeDraw.Row.of(new TowerGaugeDraw.Queue(held, special.kind().scene().loadingCount())))));
     }
 }

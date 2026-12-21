@@ -367,11 +367,11 @@ class MortarTowerTest {
         ComposedTower<MortarTower> plain = TowerFixtures.mortar(this.context, 3, 3);
         ComposedTower<MortarTower> fusing = mortar(this.context, 6, 6, FUSION);
 
-        List<ShellKind> drawn = plain.kind().shellChances().entrySet().stream().filter(chance -> chance.getValue() > 0f)
+        List<ShellKind> drawn = plain.kind().scene().shellChances().entrySet().stream().filter(chance -> chance.getValue() > 0f)
                 .map(Map.Entry::getKey).toList();
 
-        assertThat(plain.kind().loadableKinds()).containsExactlyElementsOf(drawn).doesNotContain(ShellKind.NUKE);
-        assertThat(fusing.kind().loadableKinds()).contains(ShellKind.NUKE);
+        assertThat(plain.kind().scene().loadableKinds()).containsExactlyElementsOf(drawn).doesNotContain(ShellKind.NUKE);
+        assertThat(fusing.kind().scene().loadableKinds()).contains(ShellKind.NUKE);
     }
 
     @Test
@@ -379,8 +379,8 @@ class MortarTowerTest {
         ComposedTower<MortarTower> one = this.towerAt(3, 3);
         ComposedTower<MortarTower> other = this.towerAt(9, 9);
 
-        assertThat(one.kind().magazine()).isEqualTo(other.kind().magazine());
-        assertThat(one.kind().magazine().shells()).hasSize(Magazine.capacityFor(1));
+        assertThat(one.kind().scene().magazine()).isEqualTo(other.kind().scene().magazine());
+        assertThat(one.kind().scene().magazine().shells()).hasSize(Magazine.capacityFor(1));
     }
 
     @Test
@@ -388,20 +388,20 @@ class MortarTowerTest {
         ComposedTower<MortarTower> fronted = this.loaded(List.of(ShellKind.NUKE), FUSION);
         ComposedTower<MortarTower> behind = this.loaded(List.of(ShellKind.NORMAL, ShellKind.NUKE), FUSION);
 
-        assertThat(fronted.kind().nukeLoaded()).isTrue();
-        assertThat(behind.kind().nukeLoaded()).isFalse();
+        assertThat(fronted.kind().scene().nukeLoaded()).isTrue();
+        assertThat(behind.kind().scene().nukeLoaded()).isFalse();
     }
 
     @Test
     void firingTakesTheFrontShellAndTheOthersMoveUpWithANewOneDrawnAtTheBack() {
         ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NORMAL, ShellKind.HEAVY, ShellKind.NORMAL));
-        List<ShellKind> before = tower.kind().magazine().shells();
+        List<ShellKind> before = tower.kind().scene().magazine().shells();
         this.context.enemies().setEnemies(new EnemyMob[]{this.enemyAt(tower, OUT, 0)});
 
         CannonballProjectile shell = (CannonballProjectile) this.fire(tower);
 
         assertThat(shell.look()).isEqualTo(ShellLook.NORMAL);
-        assertThat(tower.kind().magazine().shells()).hasSize(Magazine.capacityFor(1))
+        assertThat(tower.kind().scene().magazine().shells()).hasSize(Magazine.capacityFor(1))
                 .startsWith(before.subList(1, Magazine.capacityFor(1)).toArray(ShellKind[]::new));
     }
 
@@ -409,14 +409,14 @@ class MortarTowerTest {
     void aShellItNoLongerOwnsLeavesTheMagazineAndTheOnesBehindMoveUp() {
         ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NAPALM, ShellKind.HEAVY), NAPALM);
         tower.doTick(this.tick++);
-        boolean keptWhileOwned = tower.kind().magazine().front() == ShellKind.NAPALM;
+        boolean keptWhileOwned = tower.kind().scene().magazine().front() == ShellKind.NAPALM;
 
         tower.downgrade(NAPALM);
         tower.doTick(this.tick++);
 
         assertThat(keptWhileOwned).isTrue();
-        assertThat(tower.kind().magazine().front()).isEqualTo(ShellKind.HEAVY);
-        assertThat(tower.kind().magazine().shells()).hasSize(Magazine.capacityFor(1)).doesNotContain(ShellKind.NAPALM);
+        assertThat(tower.kind().scene().magazine().front()).isEqualTo(ShellKind.HEAVY);
+        assertThat(tower.kind().scene().magazine().shells()).hasSize(Magazine.capacityFor(1)).doesNotContain(ShellKind.NAPALM);
     }
 
     @Test
@@ -615,7 +615,7 @@ class MortarTowerTest {
 
         MortarTower.drawMagazineAfresh(tower);
 
-        assertThat(tower.kind().magazine().shells()).hasSize(Magazine.capacityFor(1)).containsOnly(ShellKind.NAPALM);
+        assertThat(tower.kind().scene().magazine().shells()).hasSize(Magazine.capacityFor(1)).containsOnly(ShellKind.NAPALM);
     }
 
     @ParameterizedTest
@@ -640,7 +640,7 @@ class MortarTowerTest {
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.context.enemies().setEnemies(new EnemyMob[]{target});
         TowerStats stats = tower.parts().published().stats();
-        ShellProfile.Carry carry = tower.kind().shellProfiles().stream().flatMap(profile -> profile.carry().stream())
+        ShellProfile.Carry carry = tower.kind().scene().shellProfiles().stream().flatMap(profile -> profile.carry().stream())
                 .findFirst().orElseThrow();
 
         this.landAShell(tower);
@@ -650,7 +650,7 @@ class MortarTowerTest {
                 Damage.physical(ShellKind.NORMAL.damage(stats)),
                 Damage.magic(carry.share().strength()));
         assertThat(target.hasEffect(EffectKind.FREEZE)).isFalse();
-        assertThat(tower.kind().getBlastMarks().getFirst().look()).isEqualTo(ShellKind.CRYO.look());
+        assertThat(tower.kind().scene().getBlastMarks().getFirst().look()).isEqualTo(ShellKind.CRYO.look());
     }
 
     @Test
@@ -738,8 +738,8 @@ class MortarTowerTest {
         this.landAShell(plain);
         this.landAShell(predictive);
 
-        double plainLanding = plain.kind().getBlastMarks().isEmpty() ? Double.NaN : plain.kind().getBlastMarks().getFirst().at().y();
-        double predictiveLanding = predictive.kind().getBlastMarks().getFirst().at().y();
+        double plainLanding = plain.kind().scene().getBlastMarks().isEmpty() ? Double.NaN : plain.kind().scene().getBlastMarks().getFirst().at().y();
+        double predictiveLanding = predictive.kind().scene().getBlastMarks().getFirst().at().y();
         assertThat(plainLanding).isEqualTo(walker.getY());
         assertThat(predictiveLanding).isGreaterThan(walker2.getY());
     }
@@ -763,7 +763,7 @@ class MortarTowerTest {
         ComposedTower<MortarTower> tower = this.towerWith(CONCUSSION, DEEP_CRACK);
         TowerStats stats = tower.parts().published().stats();
 
-        Map<ShellKind, ShellProfile> profiles = tower.kind().shellProfiles().stream()
+        Map<ShellKind, ShellProfile> profiles = tower.kind().scene().shellProfiles().stream()
                 .collect(Collectors.toMap(ShellProfile::kind, profile -> profile));
 
         ShellProfile heavy = profiles.get(ShellKind.HEAVY);
@@ -779,7 +779,7 @@ class MortarTowerTest {
         ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.CRYO), CRYO, COATED_SHELLS, LASTING_MIX);
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.context.enemies().setEnemies(new EnemyMob[]{target});
-        ShellProfile.Ground shown = tower.kind().shellProfiles().stream().filter(profile -> profile.kind() == ShellKind.CRYO)
+        ShellProfile.Ground shown = tower.kind().scene().shellProfiles().stream().filter(profile -> profile.kind() == ShellKind.CRYO)
                 .flatMap(profile -> profile.ground().stream()).findFirst().orElseThrow();
 
         this.landAShell(tower);
@@ -806,7 +806,7 @@ class MortarTowerTest {
     }
 
     private static Map<ShellKind, Integer> hitsByKind(ComposedTower<MortarTower> tower) {
-        return tower.kind().shellProfiles().stream()
+        return tower.kind().scene().shellProfiles().stream()
                 .collect(Collectors.toMap(ShellProfile::kind, profile -> profile.hit().amount()));
     }
 
@@ -831,7 +831,7 @@ class MortarTowerTest {
             tower.doTick(t);
         }
         TowerFixtures.flyProjectilesToCompletion(world);
-        return tower.kind().getBlastMarks().getFirst().at().y() - walker.getY();
+        return tower.kind().scene().getBlastMarks().getFirst().at().y() - walker.getY();
     }
 
     /** The looks of the shells a Mortar fired, in the order fired, and the ticks it fired them on. */
@@ -893,7 +893,7 @@ class MortarTowerTest {
         for (int t = 1; t <= 200 && landed.size() < 5; t++) {
             tower.doTick(t);
             this.context.projectiles().doTick(t);
-            landed.addAll(tower.kind().getBlastMarks());
+            landed.addAll(tower.kind().scene().getBlastMarks());
         }
 
         List<Double> landedAt = landed.stream().map(mark -> mark.at().x()).toList();
@@ -933,7 +933,7 @@ class MortarTowerTest {
         ComposedTower<MortarTower> plain = this.towerAt(3, 3);
         float plainRate = fireRateOf(plain);
         ComposedTower<MortarTower> quick = TowerFixtures.buffed(this.towerAt(6, 6), this.context, TowerModifiers.normalLoad(-0.5f));
-        float loadTime = (float) quick.kind().shellChances().entrySet().stream()
+        float loadTime = (float) quick.kind().scene().shellChances().entrySet().stream()
                 .mapToDouble(entry -> entry.getValue() * (entry.getKey().loadStat() == TowerStat.NORMAL_LOAD ? 0.5 : 1.0))
                 .sum();
 

@@ -246,11 +246,11 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
 
     /** Between waves it stands straight up and faces the viewer, so all that sleep alike share one picture. */
     public Void visitMortarTower(Tower tower, MortarTower mortar) {
-        TowerPose pose = MortarPoses.poseOf(mortar, this.gameTime, this.interpolationAlpha);
+        TowerPose pose = MortarPoses.poseOf(mortar.scene(), this.gameTime, this.interpolationAlpha);
         float calm = this.lives.calmOf(tower);
         this.sprite(tower, TowerBodyLooks.bodyLookOf(tower),
                 pose.withBeat(MortarGear.stepAt(seedOf(tower), this.lifeSeconds(tower), calm)),
-                turnedToRest(mortar.getTurretAim().radiansAt(this.turned(tower)), calm));
+                turnedToRest(mortar.scene().getTurretAim().radiansAt(this.turned(tower)), calm));
         return null;
     }
 

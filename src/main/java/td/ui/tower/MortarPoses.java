@@ -1,6 +1,6 @@
 package td.ui.tower;
 
-import td.tower.mortar.MortarTower;
+import td.tower.mortar.MortarScene;
 import td.tower.mortar.ShellKind;
 import td.ui.paint.MomentLength;
 import td.ui.render.LoadedShell;
@@ -27,7 +27,7 @@ final class MortarPoses {
      * kind it can load; how it loads a volley, whether a Nuke is in it, whether it reaches past its base and loads quickly. While a volley
      * leaves it stands loaded with what is still to go.
      */
-    static TowerPose poseOf(MortarTower tower, int gameTime, double interpolationAlpha) {
+    static TowerPose poseOf(MortarScene tower, int gameTime, double interpolationAlpha) {
         float coolDown = tower.getCoolDownFraction();
         OptionalInt shot = tower.ticksSinceFired(gameTime, MortarPump.SQUAT_TICKS - 1);
         float squat = shot.isPresent() ? MortarPump.squatAfter(shot.getAsInt() + interpolationAlpha) : 0f;
@@ -45,12 +45,12 @@ final class MortarPoses {
     }
 
     /** A Mortar's pose on the tick itself, between none. */
-    static TowerPose poseOf(MortarTower tower, int gameTime) {
+    static TowerPose poseOf(MortarScene tower, int gameTime) {
         return poseOf(tower, gameTime, 0.0);
     }
 
     /** The barrel of {@code mortar} that fires at {@code turn}, the first at 0. */
-    static MortarBattery.Barrel firingOf(MortarTower mortar, int tier, int turn) {
+    static MortarBattery.Barrel firingOf(MortarScene mortar, int tier, int turn) {
         MortarBattery battery = mortar.loadingCount() == 1 ? MortarBattery.SINGLE
                 : mortar.laysAlongPath() ? MortarBattery.ROW : MortarBattery.BOUND;
         return battery.firing(MortarStrider.of(tier, mortar.reachesPastItsBase()), turn);
@@ -60,7 +60,7 @@ final class MortarPoses {
      * The ticks since the shell (a volley's last) dropped into a Mortar's barrel: negative before it, and endless
      * while it stands ready.
      */
-    static double ticksSinceLoaded(MortarTower tower) {
+    static double ticksSinceLoaded(MortarScene tower) {
         float coolDown = tower.getCoolDownFraction();
         if (coolDown <= 0f) {
             return Double.POSITIVE_INFINITY;
