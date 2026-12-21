@@ -31,6 +31,7 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The Scorcher's shots: Possession's leap, the Shatter's shards (the Aerie's too), the steam off a nozzle, a calmer glow at it | Shipped 2026-12-21 |
 | The Scorcher's loose captives: the empty stand, Soul Hunt's head, the Whiteout's Yeti, the Dragon over the fire it leaves | Shipped 2026-12-21 |
 | The Scorcher's touch-up: a new Daemon, tiers told apart, its captives' break-out and return, the flame leaving the nozzle | Shipped 2026-12-21 |
+| The bodies of four bosses: Talos, the Storm Twins, the Minotaur, the Warden | Shipped 2026-12-21 |
 | The three families below it | Not started, in their order |
 
 Status marks: ✅ settled by the requester, ❔ needs the requester's answer, ⭐ the proposed answer.
@@ -112,10 +113,27 @@ Shipped; what the requester settled, all on 2026-12-20:
   bursts in its own cross of light.
 - ✅ **A fall waits** for the standstill the boss's own fall holds the game for.
 
+### 8. The bodies of four bosses
+
+Shipped 2026-12-21, on the requester's ask after section 7, which found these four plainer than the rest. Each keeps its
+body radius, every state and mark, its light and its colours; the masses are flat cut planes.
+
+- **Talos:** a broad bronze giant, gleaming in his shell, a T visor in a crested helm. A nail closes the ichor vein at
+  his heel; bare, the bronze dulls and the ichor runs out of the heel onto the ground.
+- **The Storm Twins:** the Thunder a dark thunderhead under a pale level anvil, rain in its stride and a bolt striking
+  down from one flank; the Lightning a flat bolt that reads the same from every facing and no longer flickers. The pair
+  shares the Lightning's yellow.
+- **The Minotaur:** an upright bull-man charging, horns swept forward so both read from the side; the stumble, the
+  broken horns and the snort each read on their own.
+- **The Warden:** dark amber wax wings no drone wears and an amber-banded abdomen, so she is found among her brood; her
+  seal, cracks, broken shell, reborn and frenzy forms are the same body.
+- ❔ **The Thunder's anvil** still reads as a pale round cap from the board's camera, since a level top shows whole:
+  ⭐ keep it, as it parts the Thunder from its own light; or darker, pale only at its front edge.
+
 ## Out of scope
 
-- **The look of enemies and towers** (2026-12-20): no faceted bodies, no new plinths, no gem lamps. Only a body's size
-  and the Aerie's nest change. A tower's look is `FEATURE-tower-visual-polish.md`'s.
+- **The look of enemies and towers** (2026-12-20): no faceted bodies, no new plinths, no gem lamps. Only a body's size,
+  the Aerie's nest and the four bosses of section 8 change. A tower's look is `FEATURE-tower-visual-polish.md`'s.
 - Any number of the game: damage, ranges, prices.
 - Panels, the toolbar and the art of the level select.
 
