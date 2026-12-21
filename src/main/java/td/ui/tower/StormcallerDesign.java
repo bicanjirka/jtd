@@ -2,7 +2,9 @@ package td.ui.tower;
 
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingSketch;
+import td.ui.paint.SpellLooks;
 import td.ui.paint.TowerLooks;
+import td.ui.render.SpellLook;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
@@ -11,13 +13,15 @@ import td.ui.render.TowerSpriteDraw;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The Stormcaller's coil, cut flat: windings of its blue round a copper core on an iron foot, under a ball of pale
  * light. The ball shrinks white as it gathers and lets go in a flash. A wider blast makes the ball bigger, a faster
  * one the windings thicker, and with full bars two jars stand full beside it. Shockwave spreads a wide ring round the
- * coil, Thunderstrike raises a spike over it. The foot calls for a tier that waits. An Arc primed crawls round the
- * ball as jagged arcs; awake, a lone arc jumps from it now and then.
+ * coil, Thunderstrike raises a spike over it. The foot calls for a tier that waits. A spell full and waiting tints
+ * the ball its colour and lights round it. An Arc primed crawls round the ball as jagged arcs. Between waves the ball
+ * floats up off its neck and settles.
  */
 final class StormcallerDesign implements WorkDesign {
 
@@ -34,9 +38,17 @@ final class StormcallerDesign implements WorkDesign {
     private static final int ARC_JOINTS = 7;
     private static final int PRIMED_ARCS = 3;
     private static final double ARC_WIDTH = 0.008;
-    /** Awake, a lone arc jumps from the ball once in this many seconds, and shows for this long. */
-    private static final double JUMP_SECONDS = 1.3;
-    private static final double JUMP_SHOWS = 0.22;
+    /** A step's share of what it shows: at rest, gathering or letting go, for no spell ready or for each one. */
+    private static final int PHASES = 3;
+    private static final int SPELLS = SpellLook.values().length;
+    /** The steps from this on are its movement between waves, one for each beat of it. */
+    private static final int IDLE_FROM = PHASES * (SPELLS + 1);
+    /** Between waves the ball floats this far over its neck at the top of its rise. */
+    private static final double FLOATS = 0.1;
+    /** A spell full and waiting tints the ball this far to its colour, and lights round it this far. */
+    private static final double READY_TINT = 0.3;
+    private static final double READY_REACH = 0.34;
+    private static final int READY_STRENGTH = 200;
     private static final double CALL_REACH = 0.18;
     /** A ball of light is round: cut in eight, it reads as a bolt's head. */
     private static final int BALL_SIDES = 12;
@@ -55,15 +67,11 @@ final class StormcallerDesign implements WorkDesign {
     private static final Color LIGHT = new Color(0xe6ecff);
     private static final Color FULL = BeingPainter.mix(STORMCALLER, Color.WHITE, 0.25);
     private static final Color GLASS = BeingPainter.mix(STORMCALLER, IRON, 0.15);
-    private static final Color CHARGED = new Color(0xdfe6ff);
     private static final Color ARC = new Color(0xd8e6ff);
     private static final Color ARC_GLOW = Lamp.strength(new Color(0x9ab8ff), 128);
     private static final double ASLEEP_BALL = 0.5;
-    /** A full ability waiting swells the ball white by this much. */
-    private static final double CHARGED_BALL = 1.12;
 
     private final WorkMarks<ArcKey> marks = new WorkMarks<>();
-    private final WorkMarks<Integer> charged = new WorkMarks<>();
 
     /**
      * The coil's measures at a tier, in cells: its footing's top, how thick, where its windings start and end, its
@@ -92,10 +100,29 @@ final class StormcallerDesign implements WorkDesign {
     private record ArcKey(int tier, int arcs, int pose) {
     }
 
+    /** What the ball shows, as one step: where it stands in its reload and the spell it waits with, or its movement. */
     @Override
     public int stepOf(TowerPose pose) {
+        if (pose.beat() >= BurstPoses.IDLE) {
+            return IDLE_FROM + pose.beat() - BurstPoses.IDLE;
+        }
         float reload = pose.reload();
-        return reload < LET_GO_UNTIL ? LETTING_GO : reload >= GATHER_FROM && reload < 1f ? GATHERING : 0;
+        int phase = reload < LET_GO_UNTIL ? LETTING_GO : reload >= GATHER_FROM && reload < 1f ? GATHERING : 0;
+        return phase + PHASES * pose.ready().map(spell -> spell.ordinal() + 1).orElse(0);
+    }
+
+    private static int phaseOf(int step) {
+        return step >= IDLE_FROM ? 0 : step % PHASES;
+    }
+
+    /** The spell the ball waits with at {@code step}, if any. */
+    private static Optional<SpellLook> readyOf(int step) {
+        return step < PHASES || step >= IDLE_FROM ? Optional.empty() : Optional.of(SpellLook.values()[step / PHASES - 1]);
+    }
+
+    /** How far into its movement between waves {@code step} is, 0..1; 0 for a step of the fight. */
+    private static double idleOf(int step) {
+        return step >= IDLE_FROM ? (step - IDLE_FROM) / (double) (BurstPoses.FLOAT_STEPS - 1) : 0;
     }
 
     @Override
@@ -119,7 +146,9 @@ final class StormcallerDesign implements WorkDesign {
                 jar(body, 0.3 * side, 0.14, c.z());
             }
         }
-        ball(body, c, pose.step(), pose.stance());
+        int step = pose.step();
+        double lift = FLOATS * idleOf(step);
+        ball(body, c, lift, phaseOf(step), readyOf(step), pose.stance());
         if (pose.has(TowerCue.THUNDERSTRIKE)) {
             rod(body, c);
         }
@@ -151,10 +180,15 @@ final class StormcallerDesign implements WorkDesign {
         WorkCut.post(body, x, y, z + 0.27, 0.07, z + 0.272, 0.07, WorkCut.GREAT_SIDES, FULL);
     }
 
-    /** The ball of light: dim asleep, shrunk white as it gathers, white as it lets go. */
-    private static void ball(BeingSketch body, Coil c, int phase, WorkPose.Stance stance) {
-        Color resting = stance == WorkPose.Stance.ASLEEP ? BeingPainter.mix(LIGHT, STORMCALLER, ASLEEP_BALL) : LIGHT;
-        BurstCut.bead(body, 0, 0, c.middle(), c.ball() * (phase == GATHERING ? GATHERED : 1), BALL_SIDES,
+    /**
+     * The ball of light, {@code lift} over its place: dim asleep, tinted by a spell full and waiting, shrunk white as
+     * it gathers, white as it lets go.
+     */
+    private static void ball(BeingSketch body, Coil c, double lift, int phase, Optional<SpellLook> ready,
+                             WorkPose.Stance stance) {
+        Color resting = stance == WorkPose.Stance.ASLEEP ? BeingPainter.mix(LIGHT, STORMCALLER, ASLEEP_BALL)
+                : ready.map(spell -> BeingPainter.mix(Color.WHITE, SpellLooks.color(spell), READY_TINT)).orElse(LIGHT);
+        BurstCut.bead(body, 0, 0, c.middle() + lift, c.ball() * (phase == GATHERING ? GATHERED : 1), BALL_SIDES,
                 phase == 0 ? resting : Color.WHITE);
     }
 
@@ -176,33 +210,19 @@ final class StormcallerDesign implements WorkDesign {
         Coil c = Coil.of(pose.tier());
         List<Lamp> lamps = new ArrayList<>(work.lamps());
         List<WorkMark> on = new ArrayList<>(1);
-        if (live.has(TowerCue.CHARGED)) {
-            lamps.add(Lamp.glow(0, 0, c.middle(), 0.55 * c.k(), CHARGED).withFlame(Lamp.Flame.STEADY));
-            if (pose.step() == 0) {
-                on.add(this.charged.of(c.tier(), StormcallerDesign::chargedBuilt));
-            }
+        int step = pose.step();
+        if (pose.stance() == WorkPose.Stance.AWAKE && phaseOf(step) == 0) {
+            readyOf(step).ifPresent(spell -> lamps.add(Lamp.glow(0, 0, c.middle(), READY_REACH * c.k(),
+                    Lamp.strength(SpellLooks.color(spell), READY_STRENGTH)).withFlame(Lamp.Flame.STEADY)));
         }
-        if (pose.step() == LETTING_GO) {
+        if (phaseOf(step) == LETTING_GO) {
             lamps.add(Lamp.glow(0, 0, c.middle(), LET_GO_REACH * c.k(), STORMCALLER).withFlame(Lamp.Flame.STEADY));
         }
-        if (pose.stance() == WorkPose.Stance.AWAKE) {
-            double s = tower.lifeSeconds();
-            if (live.has(TowerCue.ARC_PRIMED)) {
-                on.add(this.arcs(c, PRIMED_ARCS, (int) (s * ARC_RATE) % ARC_POSES));
-                lamps.add(Lamp.glow(0, 0, c.middle(), 0.48, ARC_GLOW).withFlame(Lamp.Flame.STEADY));
-            } else if (s % JUMP_SECONDS < JUMP_SHOWS) {
-                on.add(this.arcs(c, 1, (int) (s / JUMP_SECONDS) % ARC_POSES));
-            }
+        if (pose.stance() == WorkPose.Stance.AWAKE && live.has(TowerCue.ARC_PRIMED)) {
+            on.add(this.arcs(c, PRIMED_ARCS, (int) (tower.lifeSeconds() * ARC_RATE) % ARC_POSES));
+            lamps.add(Lamp.glow(0, 0, c.middle(), 0.48, ARC_GLOW).withFlame(Lamp.Flame.STEADY));
         }
         return WorkDress.of(on, lamps);
-    }
-
-    /** A full ability waiting: the ball of {@code tier} swollen white. */
-    private static WorkMark chargedBuilt(int tier) {
-        Coil c = Coil.of(tier);
-        BeingSketch m = new BeingSketch();
-        BurstCut.bead(m, 0, 0, c.middle(), c.ball() * CHARGED_BALL, BALL_SIDES, Color.WHITE);
-        return WorkMark.over(WorkFooting.finished(m));
     }
 
     private WorkMark arcs(Coil c, int count, int arcPose) {

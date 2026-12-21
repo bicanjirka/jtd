@@ -53,6 +53,11 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
         this.gameTime = gameTime;
     }
 
+    /** The look of the spell {@code ability} is: its pip's, and the light a tower holding it ready shows. */
+    static SpellLook spellOf(Term ability) {
+        return SPELLS.getOrDefault(ability, SpellLook.UNMARKED);
+    }
+
     /** Steady Aim's stacks; none while it holds none. */
     static TowerGaugeDraw.Gauge tally(int stacks, float fadeShare) {
         return stacks > 0 ? new TowerGaugeDraw.Tally(stacks, Math.clamp(fadeShare, 0f, 1f)) : null;
@@ -69,7 +74,7 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
         TowerGaugeDraw.Pip[] pips = new TowerGaugeDraw.Pip[abilities.size()];
         for (int i = 0; i < pips.length; i++) {
             AbilityState state = abilities.get(i);
-            pips[i] = new TowerGaugeDraw.Pip(SPELLS.getOrDefault(state.ability().term(), SpellLook.UNMARKED),
+            pips[i] = new TowerGaugeDraw.Pip(spellOf(state.ability().term()),
                     state.bar().readyShare());
         }
         return new TowerGaugeDraw.Charges(List.of(pips));

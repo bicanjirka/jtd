@@ -9,7 +9,6 @@ import td.tower.TowerStatus;
 import td.tower.TowerStatuses;
 import td.tower.TowerTerm;
 import td.tower.ability.AbilityCharge;
-import td.tower.upgrade.Mechanic;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,19 +49,6 @@ final class BurstCasts {
             }
         }
         return false;
-    }
-
-    /**
-     * The most whole units of {@code currency} any ability in {@code owned} that charges with it holds now; 0 when none
-     * does.
-     */
-    static int held(List<? extends Mechanic> owned, Term currency) {
-        int most = 0;
-        for (Mechanic mechanic : owned) {
-            most = Math.max(most, mechanic.ability().filter(charge -> charge.ability().currency().equals(currency))
-                    .map(charge -> (int) Math.floor(charge.state().bar().fill().inUnits())).orElse(0));
-        }
-        return most;
     }
 
     /**

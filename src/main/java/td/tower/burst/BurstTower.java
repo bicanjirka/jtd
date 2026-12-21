@@ -317,11 +317,6 @@ public final class BurstTower implements TowerKind {
         return this.fight.clock.remaining();
     }
 
-    /** Whether an ability it owns is full and waits for a target. */
-    public boolean holdsAFullAbility() {
-        return BurstCasts.anyReady(this.mechanics.all());
-    }
-
     /** Whether an enemy it may aim at stands in its range. Game loop only. */
     public boolean seesAnEnemy() {
         return InRangeTargetQuery.visible(this.site.centerX(), this.site.centerY(), this.published.stats().rangeReal())
@@ -333,14 +328,9 @@ public final class BurstTower implements TowerKind {
         return StoneKind.lastBought(this.published.upgrades().owned(), this.stones);
     }
 
-    /** The whole Sparks the fullest of its abilities that charge with them holds; 0 with none. */
-    public int sparksHeld() {
-        return BurstCasts.held(this.mechanics.all(), TowerTerm.SPARK);
-    }
-
-    /** The whole Souls the fullest of its abilities that charge with them holds; 0 with none. */
-    public int soulsHeld() {
-        return BurstCasts.held(this.mechanics.all(), TowerTerm.SOUL);
+    /** Whether every hex it casts also Silences. */
+    public boolean chokes() {
+        return this.spec(this.mechanics.all()).hexes().choking();
     }
 
     /** Whether its next stone carries an Arc. */
@@ -356,11 +346,6 @@ public final class BurstTower implements TowerKind {
             }
         }
         return false;
-    }
-
-    /** Whether a range upgrade carries it past its base range, which a longer arm shows. */
-    public boolean reachesPastItsBase() {
-        return this.published.reachesPastItsBase();
     }
 
     /** The ticks since its last cast, if it was no more than {@code window} ticks before {@code gameTime}. */

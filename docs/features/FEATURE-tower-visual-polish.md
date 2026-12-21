@@ -18,7 +18,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 |---|---|---|---|---|---|---|---|
 | Mortar | ✅ | ✅ | ✅ | ✅ | ✅ | none | ✅ |
 | Sniper | ✅ | ✅ | ✅ | ✅ | none | none | ✅ |
-| Burst, Stormcaller, Hexer | ✅ | ✅ | | | | | |
+| Burst, Stormcaller, Hexer | ✅ | ✅ | ✅ | | | | |
 | Scorcher | ✅ | ✅ | ✅ | ✅ | none | ✅ | ✅ |
 | Aerie | ✅ | | | | | | |
 | Obelisk | ✅ | | | | | | |
@@ -140,9 +140,12 @@ By the requester on 2026-12-20.
   way it aimed, so the ring's steps are kept once. Turned down: a slow stroke of its pump; a barrel that looks round, as the
   Sniper's.
 - ✅ **A spell's pip fills as a rim round its mark,** the Burst's too. Turned down: a pie, which cuts through the mark.
+- ✅ **Between waves the Stormcaller's ball floats, and a mote circles in the Hexer's glass,** which is a round
+  see-through ball with the hex inside it (2026-12-21, `tower-visual-polish/burst.md`, B8 and B9). Turned down: a spark
+  up the coil, claws that flex.
 
 ## Open questions
 
-- ❔ What moves between waves on the towers the decision does not name: the Stormcaller, the Hexer, the Obelisk and a Scorcher on
-  oil. Each is proposed with its tower's cues.
+- ❔ What moves between waves on the towers the decision does not name: the Obelisk and a Scorcher on oil. Each is
+  proposed with its tower's cues.
 - ❔ The Aerie's lore lines that say "nest", now that none is drawn (`tower-visual-polish/aerie.md`).

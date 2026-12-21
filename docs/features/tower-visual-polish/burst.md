@@ -66,20 +66,44 @@ On branch `polish-burst`, worktree `C:/Users/juras/AppData/Local/Temp/claude/bur
   copper plate and neck, and a round ball of light. Tier II a bigger ball, Tier III thicker windings, Tier IV two jars
   of its light to the copper rim. Shockwave: a wide pale ring round the coil. Thunderstrike: an iron spike over the ball
   ringed with copper; the small cloud is gone.
-- **The Hexer** is a round violet glass on a dark stem, held by brass claws to the front at each side and one behind;
-  none straight ahead, where it read as a nose, and the one behind ends low, where its tip stood over the crown as a stub.
-  Tier II a bigger glass, Tier III claws twice as thick, Tier IV two dark urns full of souls' light to the brass lip.
-  Backlash reddens the claws. The first hex still tints the glass and a cast turns it the hex's colour: the cues redraw it.
+- **The Hexer** is a round violet glass on a dark stem in a brass cup, held by brass claws to the front at each side;
+  none straight ahead, where it read as a nose. Tier II a bigger glass, Tier III claws twice as thick, Tier IV two dark
+  urns full of souls' light to the brass lip. Backlash reddens the claws. The cues made the glass see-through and took
+  the claw behind it away (below).
 - **Gone with the body:** the gold balls (B6); the arm's length and the dark stones (B1); the prongs and the glass turning
   (A1); collars lit by the Sparks and motes for the Souls (B3); posts and candles at Tier IV (B6). A flash on a shot or a
   cast lights round the ball or the glass only, not over the claws or the coil.
 - **Light:** a gold lamp at each foot calls for a tier that waits; nothing else on the three glows at rest.
 - **Weakest:** the Shockwave ring reads as a wider plate more than as a ring; the jars' and urns' tops are the lightest
-  points at rest after the ball; a Hexer glass still reads a little as a cut gem; the onager's reload snaps from thrown
+  points at rest after the ball; the onager's reload snaps from thrown
   to cocked with its stone whole, as today's does. Two strict Opus reviews were met; the third look was the drawer's own.
 - **Not checked:** a fork above Tier I at rest without a ready spell (every such sheet tile is charged), and the call
   lamp's beat (the sheet catches it dark, as today's).
 - Speed is measured for the whole tower, at its wrap-up; the bodies are kept pictures and add nothing that moves.
+
+## Done with the cues
+
+- **A spell full and waiting** lights the ball or the glass in that spell's colour, the colour of its pip: the ball
+  turns whitish in it and the glass takes a little of it, each with a small steady light round it no wider than ball or
+  glass. Only in a wave, never for the Arc, and of two full spells the one bought last. It replaces the white swollen
+  ball and the pale core, and the frame build hands it on as the pose's `ready` spell.
+- **The Hexer's glass is a round see-through ball,** as the requester asked: the first hex curls in it as three wisps,
+  Blight's teal and Doom's colour darkened, a demon's shadow, since Doom's own violet is lost in violet glass. The glass
+  keeps the Hexer's violet; nothing tints it but a cast and a full spell. Seen through it, the claw behind stood over
+  the crown, so two claws hold it.
+- **Choking Hexes closes the claws** over the crown, as Backlash reddens them; a shot still throws them open.
+- **Between waves:** the onager's arm creaks, as before but no longer in a fight; the Stormcaller's ball floats up off
+  its neck and settles, once in a few seconds; in the Hexer's glass one mote circles, in its hex's colour, pale violet
+  without one. The requester chose these from drafts: a spark up the coil and claws that flex were turned down, and a
+  mote rising in a flat glass led to the see-through glass.
+- **Gone:** the lone arc that jumped from the ball in a fight (A1). The crawling arcs of a primed Arc stay for the shots
+  (B2), and so does `TowerStrokePainter.paintBeam`.
+- **Weakest:** a Storm Cloud's grey-blue makes a dull light round the ball; a Doom Hexer and a plain one differ only by
+  the dark wisps at 1x; the mote is a few pixels at 1x; a full spell between a cast and its next target tints the glass
+  as a cast does, only less.
+- **Not checked:** the live game; a full spell's light in play beside the pips. Speed is measured at the wrap-up: what
+  the cues add is kept steps of the bodies and one small steady light, but the frame build now asks a Hexer whether it
+  chokes and a Burst which of its spells is full in every frame.
 
 ## Findings
 
@@ -100,6 +124,12 @@ By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's
 - **B5** The tower casts a Storm Cloud and an Effigy as it casts the rest; the Effigy's doll stands by the bound enemy.
 - **B6** Tiers: bigger cup, ball and glass; a thicker winding; two full vessels on both forks. The gold balls go.
 - **B7** The Hexer's orb loses its ring. Changes a shipped look.
+
+By the requester on 2026-12-21, with the cues:
+
+- **B8** Between waves the Stormcaller's ball floats; a mote circles in the Hexer's glass. Turned down: a spark up the
+  coil, claws that flex.
+- **B9** The Hexer's glass is a round see-through ball with the magic inside it, fitted to the flat body.
 
 ## Lore
 

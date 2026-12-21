@@ -2,6 +2,7 @@ package td.ui.render;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -18,14 +19,16 @@ import java.util.Set;
  * @param flash  whether the shot's flash still shows: the first moments after it fired
  * @param reload how far the reload has come: 0 just fired, 1 ready
  * @param tally  a count the tower keeps and shows (its kills, the shots left in a magazine), 0 when it keeps none
+ * @param ready  the spell its part lights up for, full and waiting for a target; empty for none
  */
 public record TowerPose(Set<TowerCue> cues, int stacks, int beat, List<LoadedShell> load, List<LoadedShell> stock,
-                        List<LanternPane> panes, float recoil, boolean flash, float reload, int tally) {
+                        List<LanternPane> panes, float recoil, boolean flash, float reload, int tally,
+                        Optional<SpellLook> ready) {
 
     /** A shot's flash is gone once this much of the reload has run. */
     private static final float FLASH_SHARE = 0.12f;
     private static final TowerPose IDLE = new TowerPose(Set.of(), 0, 0, List.of(), List.of(), List.of(), 0f, false,
-            1f, 0);
+            1f, 0, Optional.empty());
 
     public TowerPose {
         cues = cues.isEmpty() ? Set.of() : Set.copyOf(cues);
@@ -41,7 +44,7 @@ public record TowerPose(Set<TowerCue> cues, int stacks, int beat, List<LoadedShe
     /** A tower at rest that holds {@code cues}. */
     public static TowerPose holding(Collection<TowerCue> cues) {
         return cues.isEmpty() ? IDLE : new TowerPose(Set.copyOf(cues), 0, 0, List.of(), List.of(), List.of(), 0f, false,
-                1f, 0);
+                1f, 0, Optional.empty());
     }
 
     public boolean has(TowerCue cue) {
@@ -56,7 +59,7 @@ public record TowerPose(Set<TowerCue> cues, int stacks, int beat, List<LoadedShe
         // tower's pose is built afresh in every frame.
         TowerCue[] more = this.cues.toArray(new TowerCue[this.cues.size() + 1]);
         more[this.cues.size()] = cue;
-        return new TowerPose(Set.of(more), this.stacks, this.beat, this.load, this.stock, this.panes, this.recoil, this.flash, this.reload, this.tally);
+        return new TowerPose(Set.of(more), this.stacks, this.beat, this.load, this.stock, this.panes, this.recoil, this.flash, this.reload, this.tally, this.ready);
     }
 
     /** As {@link #with(TowerCue)} when {@code held}, unchanged otherwise, so a builder chains without branching. */
@@ -69,7 +72,7 @@ public record TowerPose(Set<TowerCue> cues, int stacks, int beat, List<LoadedShe
             return this;
         }
         return new TowerPose(this.cues, count, this.beat, this.load, this.stock, this.panes, this.recoil, this.flash,
-                this.reload, this.tally);
+                this.reload, this.tally, this.ready);
     }
 
     public TowerPose withBeat(int step) {
@@ -77,22 +80,22 @@ public record TowerPose(Set<TowerCue> cues, int stacks, int beat, List<LoadedShe
             return this;
         }
         return new TowerPose(this.cues, this.stacks, step, this.load, this.stock, this.panes, this.recoil, this.flash,
-                this.reload, this.tally);
+                this.reload, this.tally, this.ready);
     }
 
     public TowerPose withLoad(List<LoadedShell> loading) {
         return new TowerPose(this.cues, this.stacks, this.beat, loading, this.stock, this.panes, this.recoil,
-                this.flash, this.reload, this.tally);
+                this.flash, this.reload, this.tally, this.ready);
     }
 
     public TowerPose withStock(List<LoadedShell> kinds) {
         return new TowerPose(this.cues, this.stacks, this.beat, this.load, kinds, this.panes, this.recoil, this.flash,
-                this.reload, this.tally);
+                this.reload, this.tally, this.ready);
     }
 
     public TowerPose withPanes(List<LanternPane> lit) {
         return new TowerPose(this.cues, this.stacks, this.beat, this.load, this.stock, lit, this.recoil, this.flash,
-                this.reload, this.tally);
+                this.reload, this.tally, this.ready);
     }
 
     public TowerPose withTally(int count) {
@@ -100,18 +103,24 @@ public record TowerPose(Set<TowerCue> cues, int stacks, int beat, List<LoadedShe
             return this;
         }
         return new TowerPose(this.cues, this.stacks, this.beat, this.load, this.stock, this.panes, this.recoil,
-                this.flash, this.reload, count);
+                this.flash, this.reload, count, this.ready);
+    }
+
+    /** This pose with its part lit for {@code spell}, full and waiting for a target. */
+    public TowerPose withReady(SpellLook spell) {
+        return new TowerPose(this.cues, this.stacks, this.beat, this.load, this.stock, this.panes, this.recoil,
+                this.flash, this.reload, this.tally, Optional.of(spell));
     }
 
     /** This pose thrown back {@code back} of the way: below 0 as the part stands past its height. */
     public TowerPose withRecoil(float back) {
         return new TowerPose(this.cues, this.stacks, this.beat, this.load, this.stock, this.panes, back, this.flash,
-                this.reload, this.tally);
+                this.reload, this.tally, this.ready);
     }
 
     /** The tick a shot leaves: thrown all the way back, flashing, nothing reloaded. */
     public TowerPose fired() {
-        return new TowerPose(this.cues, this.stacks, this.beat, this.load, this.stock, this.panes, 1f, true, 0f, this.tally);
+        return new TowerPose(this.cues, this.stacks, this.beat, this.load, this.stock, this.panes, 1f, true, 0f, this.tally, this.ready);
     }
 
     /**
@@ -122,12 +131,12 @@ public record TowerPose(Set<TowerCue> cues, int stacks, int beat, List<LoadedShe
         float done = Math.clamp(reloaded, 0f, 1f);
         float back = (1f - done) * (1f - done);
         return new TowerPose(this.cues, this.stacks, this.beat, this.load, this.stock, this.panes, back, done < FLASH_SHARE,
-                done, this.tally);
+                done, this.tally, this.ready);
     }
 
     /** {@code reloaded} of the way through a reload with no throw and no flash: a part that waits to be refilled. */
     public TowerPose refilling(float reloaded) {
         return new TowerPose(this.cues, this.stacks, this.beat, this.load, this.stock, this.panes, 0f, false,
-                Math.clamp(reloaded, 0f, 1f), this.tally);
+                Math.clamp(reloaded, 0f, 1f), this.tally, this.ready);
     }
 }

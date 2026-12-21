@@ -214,7 +214,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
 
     /** The body takes the look of what the fork made it. */
     public Void visitBurstTower(Tower tower, BurstTower burst) {
-        this.sprite(tower, TowerBodyLooks.kindLookOf(burst), BurstPoses.poseOf(burst, this.gameTime, this.lifeSeconds(tower)));
+        this.sprite(tower, TowerBodyLooks.kindLookOf(burst), BurstPoses.poseOf(tower, burst, this.gameTime, this.lifeSeconds(tower),
+                this.lives.calmOf(tower)));
         return null;
     }
 

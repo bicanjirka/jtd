@@ -21,7 +21,7 @@ final class OnagerDesign implements WorkDesign {
 
     /** The arm is drawn in this many steps: cocked with its stone, winding down, thrown up against the bar. */
     private static final int ARM_STEPS = 3;
-    /** The step of a cocked arm creaking, awake: leant back a hair further. */
+    /** The step of a cocked arm creaking between waves: leant back a hair further. */
     private static final int CREAKED = ARM_STEPS;
     private static final double CREAK_DEGREES = 4;
     /** How far toward the bar each step has thrown the arm. */
@@ -73,7 +73,7 @@ final class OnagerDesign implements WorkDesign {
         double grown = 1 + 0.05 * pose.tall();
         boolean cocked = pose.step() == 0 || pose.step() == CREAKED;
         double thrown = cocked ? 0 : THROWN[Math.clamp(pose.step(), 0, ARM_STEPS - 1)];
-        boolean creaked = pose.step() == CREAKED && pose.stance() == WorkPose.Stance.AWAKE;
+        boolean creaked = pose.step() == CREAKED;
         double lean = Math.toRadians(COCKED - (COCKED - AGAINST_THE_BAR) * thrown + (creaked ? CREAK_DEGREES : 0));
         double arm = 0.4 * grown;
         double skeinX = -0.04;

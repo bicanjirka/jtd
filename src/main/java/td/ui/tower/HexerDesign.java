@@ -4,8 +4,10 @@ import td.ui.being.BeingPainter;
 import td.ui.being.BeingPoint;
 import td.ui.being.BeingSketch;
 import td.ui.paint.MarkerLooks;
+import td.ui.paint.SpellLooks;
 import td.ui.paint.TowerLooks;
 import td.ui.render.MarkerLook;
+import td.ui.render.SpellLook;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
@@ -14,10 +16,13 @@ import td.ui.render.TowerSpriteDraw;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
- * The Hexer's work, cut flat: a ball of violet glass held in brass claws on a dark stem. The first hex it owns tints the
- * glass, and a cast turns it the hex's colour for a beat; Backlash reddens the claws. On a shot the claws open. A
+ * The Hexer's work, cut flat round a ball of see-through violet glass held in brass claws on a dark stem. The first
+ * hex it owns curls in the glass as wisps of its colour, and between waves a mote circles in it. A spell full and
+ * waiting tints the glass and lights round it, and a cast turns it the hex's colour for a beat; Backlash reddens the
+ * claws, Choking Hexes closes them over the glass. On a shot the claws open. A
  * wider blast makes the glass bigger, a faster one the claws thicker, and with full bars two urns stand full of souls
  * beside it. The foot calls for a tier that waits.
  */
@@ -27,16 +32,35 @@ final class HexerDesign implements WorkDesign {
     private static final float OPEN_PAST = 0.25f;
     /** A cast turns the glass this far to the hex's colour. */
     private static final double CAST_TINT = 0.8;
-    /** A full ability waiting fills the glass with a pale light this share of it wide. */
-    private static final double CHARGED_CORE = 0.55;
+    /** A spell full and waiting tints the glass this far to its colour, and lights round it this far. */
+    private static final double READY_TINT = 0.3;
+    private static final double READY_REACH = 0.3;
+    private static final int READY_STRENGTH = 120;
+    /** A step's share of what it shows: the claws open or shut and the hex a cast flares the glass in, for no spell
+     * ready or for each one. */
+    private static final int MOMENTS = 8;
+    private static final int SPELLS = SpellLook.values().length;
+    /** The steps from this on are its movement between waves, one for each beat of it. */
+    private static final int IDLE_FROM = MOMENTS * (SPELLS + 1);
+    /** Between waves a mote circles this far out of the glass's middle, as a share of it, this big. */
+    private static final double MOTE_RING = 0.55;
+    private static final double MOTE_SIZE = 0.2;
+    /** The glass is this opaque, and sorted this far nearer the eye than its middle, so what is in it shows under it. */
+    private static final double GLASS_ALPHA = 0.5;
+    private static final double GLASS_AHEAD = 0.3;
+    /** The hex curls in the glass as this many wisps, round a ring this share of it out, from this turn, this far. */
+    private static final int WISPS = 3;
+    private static final double WISP_RING = 0.56;
+    private static final double WISP_FROM = 0.3;
+    private static final double WISP_CURL = 1.25;
     private static final double CALL_REACH = 0.18;
     /** A cast lights round the glass this far, and no further: wider, its glow lies over the claws. */
     private static final double CAST_REACH = 0.32;
-    /** Blown glass, rounder than a cut stone, which would make a gem of it. */
-    private static final int GLASS_SIDES = 12;
-    /** The claws stand to the front at each side and one behind; none straight ahead, where it reads as a nose. */
+    /**
+     * The claws stand to the front at each side: none straight ahead, where it reads as a nose, and none behind, which
+     * the glass would show standing over its crown.
+     */
     private static final double[] IN_FRONT = {Math.toRadians(30), Math.toRadians(150)};
-    private static final double BEHIND = Math.toRadians(270);
     /** The tiers that give a bigger glass, thicker claws and the two urns. */
     private static final int WIDER_FROM = 2;
     private static final int FASTER_FROM = 3;
@@ -45,15 +69,13 @@ final class HexerDesign implements WorkDesign {
     private static final Color GLASS = BeingPainter.mix(HEXER, new Color(0x5a2ca0), 0.45);
     private static final Color DARK = new Color(0x4a4260);
     private static final Color SOUL = BeingPainter.mix(HEXER, Color.WHITE, 0.3);
-    private static final Color CHARGED = new Color(0xf4eaff);
     private static final Color DOOM = MarkerLooks.color(MarkerLook.DOOM);
+    /** A Doom curls in the glass darker than its colour: a demon's shadow, which stands out of the violet. */
+    private static final Color DOOM_WISP = BeingPainter.mix(DOOM, new Color(0x120818), 0.65);
     private static final Color BLIGHT = MarkerLooks.color(MarkerLook.BLIGHT);
     private static final Color BACKLASH = MarkerLooks.color(MarkerLook.BACKLASH);
     private static final Color BACKLASH_BRASS = BeingPainter.mix(WorkFooting.BRASS, BACKLASH, 0.6);
-    private static final double GLASS_TINT = 0.65;
     private static final double ASLEEP_GLASS = 0.35;
-
-    private final WorkMarks<Integer> charged = new WorkMarks<>();
 
     /** The orb's measures at a tier, in cells: its footing's top, how thick, its foot's top, its glass's size and middle. */
     private record Orb(int tier, double z, double k, double foot, double ball, double middle) {
@@ -69,14 +91,29 @@ final class HexerDesign implements WorkDesign {
         }
     }
 
-    /** Whether the claws are open, and the hex a cast flares the glass in, as one step. */
+    /**
+     * Whether the claws are open, the hex a cast flares the glass in and the spell it waits with, as one step; or its
+     * movement between waves.
+     */
     @Override
     public int stepOf(TowerPose pose) {
-        return (pose.recoil() > OPEN_PAST ? 1 : 0) + 2 * pose.beat();
+        if (pose.beat() >= BurstPoses.IDLE) {
+            return IDLE_FROM + pose.beat() - BurstPoses.IDLE;
+        }
+        return (pose.recoil() > OPEN_PAST ? 1 : 0) + 2 * pose.beat()
+                + MOMENTS * pose.ready().map(spell -> spell.ordinal() + 1).orElse(0);
     }
 
-    private static int castOf(WorkPose pose) {
-        return pose.step() / 2;
+    private static boolean openAt(int step) {
+        return step < IDLE_FROM && step % 2 > 0;
+    }
+
+    private static int castOf(int step) {
+        return step < IDLE_FROM ? step % MOMENTS / 2 : 0;
+    }
+
+    private static Optional<SpellLook> readyOf(int step) {
+        return step < MOMENTS || step >= IDLE_FROM ? Optional.empty() : Optional.of(SpellLook.values()[step / MOMENTS - 1]);
     }
 
     @Override
@@ -93,39 +130,80 @@ final class HexerDesign implements WorkDesign {
                 urn(body, 0.3 * side, 0.14, o.z());
             }
         }
-        boolean open = pose.step() % 2 > 0;
-        boolean thick = o.tier() >= FASTER_FROM;
-        boolean backlash = pose.has(TowerCue.HEX_BACKLASH);
-        Color brass = backlash ? BACKLASH_BRASS : WorkFooting.BRASS;
-        claw(body, o, BEHIND, open, thick, brass);
-        BurstCut.bead(body, 0, 0, o.middle(), o.ball(), GLASS_SIDES, glassColour(pose));
+        int step = pose.step();
+        Grip grip = new Grip(openAt(step), pose.has(TowerCue.CHOKING_HEXES), o.tier() >= FASTER_FROM,
+                pose.has(TowerCue.HEX_BACKLASH) ? BACKLASH_BRASS : WorkFooting.BRASS);
+        Color glass = glassColour(pose);
+        hexOf(pose).ifPresent(hex -> wisps(body, o, asleep(pose, hex)));
+        if (step >= IDLE_FROM) {
+            mote(body, o, step - IDLE_FROM, hexOf(pose).map(hex -> BeingPainter.mix(hex, SOUL, 0.5)).orElse(SOUL));
+        }
+        body.glass(0, 0, o.middle(), o.ball(), glass, GLASS_ALPHA, GLASS_AHEAD);
         for (double a : IN_FRONT) {
-            claw(body, o, a, open, thick, brass);
+            claw(body, o, a, grip);
         }
         Lamp call = Lamp.call(0, 0.13 * k, o.z() + 0.04, CALL_REACH * k, WorkFooting.GOLD);
         return Work.of(WorkFooting.finished(body), WorkAnchors.topped(o.middle() + o.ball()),
                 WorkFooting.footprint(o.tier())).withLamps(List.of(call));
     }
 
+    /**
+     * How the claws hold the glass: thrown open by a shot, closed over its crown when every hex chokes, thick for a
+     * faster blast, in {@code brass}.
+     */
+    private record Grip(boolean open, boolean choking, boolean thick, Color brass) {
+    }
+
     /** A claw out of the foot at {@code a}, holding the glass from its side. */
-    private static void claw(BeingSketch body, Orb o, double a, boolean open, boolean thick, Color brass) {
+    private static void claw(BeingSketch body, Orb o, double a, Grip grip) {
         double k = o.k();
-        double r = (thick ? 0.055 : 0.026) * k;
+        double r = (grip.thick() ? 0.055 : 0.026) * k;
         double cos = Math.cos(a);
         double sin = Math.sin(a);
         double root = 0.1 * k;
         double hug = o.ball() + r * 0.6;
-        double tip = o.ball() * (open ? 1.2 : 0.8) + r * 0.6;
+        boolean shut = grip.choking() && !grip.open();
+        double reach = grip.open() ? 1.2 : shut ? 0.42 : 0.8;
+        double tip = o.ball() * reach + r * 0.6;
+        double high = grip.open() ? 0.55 : shut ? 0.95 : 0.62;
         BeingPoint from = new BeingPoint(root * cos, root * sin, o.foot() + 0.01);
         BeingPoint under = new BeingPoint(hug * 0.75 * cos, hug * 0.75 * sin, o.middle() - o.ball() * 0.7);
         BeingPoint side = new BeingPoint(hug * cos, hug * sin, o.middle() + o.ball() * 0.05);
-        BeingPoint end = new BeingPoint(tip * cos, tip * sin, o.middle() + o.ball() * (open ? 0.55 : 0.62));
-        WorkCut.bar(body, from, r, under, r, 4, brass);
-        WorkCut.bar(body, under, r, side, r * 0.85, 4, brass);
-        if (a != BEHIND) {
-            // Seen from above, the far claw's tip would stand over the glass's crown as a stub.
-            WorkCut.bar(body, side, r * 0.85, end, r * 0.5, 4, brass);
+        BeingPoint end = new BeingPoint(tip * cos, tip * sin, o.middle() + o.ball() * high);
+        WorkCut.bar(body, from, r, under, r, 4, grip.brass());
+        WorkCut.bar(body, under, r, side, r * 0.85, 4, grip.brass());
+        WorkCut.bar(body, side, r * 0.85, end, r * 0.5, 4, grip.brass());
+    }
+
+    /** Wisps of the hex curling round inside the glass. */
+    private static void wisps(BeingSketch body, Orb o, Color color) {
+        double ring = o.ball() * WISP_RING;
+        for (int i = 0; i < WISPS; i++) {
+            double a = WISP_FROM + 2 * Math.PI * i / WISPS;
+            double b = a + WISP_CURL;
+            double tilt = 0.8 * i + 0.4;
+            body.flow(ring * Math.cos(a), ring * 0.7 * Math.sin(a), o.middle() + ring * 0.55 * Math.sin(a + tilt),
+                    o.ball() * 0.2, ring * Math.cos(b), ring * 0.7 * Math.sin(b),
+                    o.middle() + ring * 0.55 * Math.sin(b + tilt), o.ball() * 0.05, color);
         }
+    }
+
+    /** A mote circling inside the glass, at place {@code at} of its round. */
+    private static void mote(BeingSketch body, Orb o, int at, Color color) {
+        double a = 2 * Math.PI * at / BurstPoses.CIRCLE_STEPS;
+        double ring = o.ball() * MOTE_RING;
+        body.lamp(ring * Math.cos(a), ring * 0.7 * Math.sin(a), o.middle() + ring * 0.35 * Math.sin(a + 1),
+                o.ball() * MOTE_SIZE, color);
+    }
+
+    /** The colour of the first hex it owns, which curls in the glass. */
+    private static Optional<Color> hexOf(WorkPose pose) {
+        return pose.has(TowerCue.HEX_DOOM) ? Optional.of(DOOM_WISP)
+                : pose.has(TowerCue.HEX_BLIGHT) ? Optional.of(BLIGHT) : Optional.empty();
+    }
+
+    private static Color asleep(WorkPose pose, Color color) {
+        return pose.stance() == WorkPose.Stance.ASLEEP ? BeingPainter.mix(color, DARK, ASLEEP_GLASS) : color;
     }
 
     /** An urn beside the glass, dark under a brass lip, full of souls' pale light to the brim. */
@@ -137,36 +215,27 @@ final class HexerDesign implements WorkDesign {
         WorkCut.post(body, x, y, z + 0.255, 0.068, z + 0.257, 0.068, WorkCut.GREAT_SIDES, SOUL);
     }
 
-    /** The colour of the glass: the cast hex's, its first hex's tint, or its own; dimmer asleep. */
+    /** The colour of the glass: the cast hex's, a spell's full and waiting, or its own; dimmer asleep. */
     private static Color glassColour(WorkPose pose) {
-        Color first = pose.has(TowerCue.HEX_DOOM) ? DOOM : pose.has(TowerCue.HEX_BLIGHT) ? BLIGHT : GLASS;
-        Color glass = castOf(pose) > 0 ? BeingPainter.mix(GLASS, castColour(castOf(pose)), CAST_TINT)
-                : BeingPainter.mix(GLASS, first, GLASS_TINT);
-        return pose.stance() == WorkPose.Stance.ASLEEP ? BeingPainter.mix(glass, DARK, ASLEEP_GLASS) : glass;
+        int cast = castOf(pose.step());
+        Color glass = cast > 0 ? BeingPainter.mix(GLASS, castColour(cast), CAST_TINT)
+                : readyOf(pose.step()).map(spell -> BeingPainter.mix(GLASS, SpellLooks.color(spell), READY_TINT))
+                .orElse(GLASS);
+        return asleep(pose, glass);
     }
 
     @Override
     public WorkDress dressed(Work work, WorkPose pose, TowerSpriteDraw tower) {
-        TowerPose live = tower.pose();
         Orb o = Orb.of(pose.tier());
         List<Lamp> lamps = new ArrayList<>(work.lamps());
-        if (live.beat() > 0) {
-            lamps.add(Lamp.glow(0, 0, o.middle(), CAST_REACH * o.k(), castColour(live.beat())).withFlame(Lamp.Flame.STEADY));
+        int cast = castOf(pose.step());
+        if (cast > 0) {
+            lamps.add(Lamp.glow(0, 0, o.middle(), CAST_REACH * o.k(), castColour(cast)).withFlame(Lamp.Flame.STEADY));
+        } else if (pose.stance() == WorkPose.Stance.AWAKE) {
+            readyOf(pose.step()).ifPresent(spell -> lamps.add(Lamp.glow(0, 0, o.middle(), READY_REACH * o.k(),
+                    Lamp.strength(SpellLooks.color(spell), READY_STRENGTH)).withFlame(Lamp.Flame.STEADY)));
         }
-        List<WorkMark> on = List.of();
-        if (live.has(TowerCue.CHARGED)) {
-            on = List.of(this.charged.of(o.tier(), HexerDesign::chargedBuilt));
-            lamps.add(Lamp.glow(0, 0, o.middle(), 0.5, CHARGED).withFlame(Lamp.Flame.STEADY));
-        }
-        return WorkDress.of(on, lamps);
-    }
-
-    /** A full ability waiting: a pale light filling the glass of {@code tier}. */
-    private static WorkMark chargedBuilt(int tier) {
-        Orb o = Orb.of(tier);
-        BeingSketch m = new BeingSketch();
-        BurstCut.bead(m, 0, 0, o.middle(), o.ball() * CHARGED_CORE, CHARGED);
-        return WorkMark.over(WorkFooting.finished(m));
+        return WorkDress.of(List.of(), lamps);
     }
 
     /** The colour of the hex cast now, as its beat names it; the Hexer's own else. */

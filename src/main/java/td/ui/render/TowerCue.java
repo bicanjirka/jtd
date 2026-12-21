@@ -42,6 +42,8 @@ public enum TowerCue {
     HEX_DOOM,
     HEX_BLIGHT,
     HEX_BACKLASH,
+    /** Claws closed over what they hold, as on a throat. */
+    CHOKING_HEXES,
     QUICK_LOAD,
     PRISM,
     MAGAZINE,
