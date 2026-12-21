@@ -7,7 +7,6 @@ import td.ui.paint.BossLooks;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -20,7 +19,7 @@ import java.util.Map;
  * charge it wears a stitched mantle of hide while that holds, and leans further forward and drops its head lower with
  * each step of speed, its stride lengthening, both horns lit at the last; as the hide breaks it stumbles, pitched forward
  * over a buckled knee, arms flung out and head thrown up. Each charge it is stopped in snaps a horn off short, a jagged
- * pale break. As it casts it drops its head and snorts steam; it dies on its knees, sinking.
+ * pale break. As it casts it drops its head and snorts a puff of steam; it dies on its knees, sinking.
  */
 final class MinotaurBeing {
 
@@ -37,8 +36,8 @@ final class MinotaurBeing {
     private static final Color MUZZLE = new Color(190, 132, 100);
     private static final Color OXHIDE = new Color(84, 54, 38);
     private static final Color OXHIDE_LIT = new Color(112, 74, 50);
-    /** The raw bone where a horn snapped, duller than the horn's polished face. */
-    private static final Color BROKEN = new Color(226, 206, 168);
+    /** The raw bone where a horn snapped, darker than the horn's polished face, so the break shows no bright point. */
+    private static final Color BROKEN = new Color(176, 154, 118);
     private static final Color BLOOD = BossLooks.of(EnemyLook.MINOTAUR).light(false);
     private static final int GREAT = 8;
     /** Its trunk has more sides than its other masses, so it reads as muscle rather than a box. */
@@ -164,15 +163,9 @@ final class MinotaurBeing {
             horn(b, side, hx, hy, hz, cast, lit, horn < worn.broken(), worn.phase());
         }
         if (cast > 0) {
-            for (int side = -1; side <= 1; side += 2) {
-                // Thin wisps fanning out, so it reads as breath rather than anything solid.
-                for (int wisp = 0; wisp < 2; wisp++) {
-                    double reach = (0.3 + 0.4 * cast) * (1 - 0.3 * wisp);
-                    double out = 0.2 + 0.5 * wisp;
-                    b.sheerLimb(mx + 0.14, hy + side * 0.1, mz - 0.08, 0.02, mx + 0.14 + reach, hy + side * (0.1 + out * reach),
-                            mz - 0.08 - 0.3 * reach, 0.045, BREATH, 0.6);
-                }
-            }
+            // One soft see-through puff low before the muzzle, swelling and fading as it goes; low enough that from behind
+            // the head hides it.
+            b.halo(mx + 0.2 + 0.12 * cast, hy, mz - 0.26, 0.2 + 0.24 * cast, BREATH, 0.55 * (1 - 0.6 * cast));
         }
     }
 
@@ -191,14 +184,8 @@ final class MinotaurBeing {
         if (broken) {
             double[] snap = {bend[0] + 0.02, bend[1] + side * 0.04, bend[2] + 0.16};
             b.cut(bend[0], bend[1], bend[2], 0.12, snap[0], snap[1], snap[2], 0.11, HORN_SIDES, color);
-            List<double[]> jag = new ArrayList<>();
-            // Begun and ended on an inner corner, so its first three corners and its last three both turn as the whole does.
-            for (int i = 0; i < 9; i++) {
-                double a = Math.PI * 2 * i / 9;
-                double r = i % 2 == 0 ? 0.07 : 0.14;
-                jag.add(new double[] {snap[0] + r * Math.cos(a), snap[1] + side * r * Math.sin(a), snap[2] + (i % 2 == 0 ? 0 : 0.08)});
-            }
-            b.facet(BROKEN, false, snap[0], snap[1], snap[2] - 1, jag);
+            // A splinter of raw bone left standing on the break, its end slanting, so the stub ends jagged.
+            b.cut(snap[0], snap[1], snap[2], 0.1, snap[0] + 0.06, snap[1] + side * 0.05, snap[2] + 0.12, 0.04, HORN_SIDES, BROKEN);
         } else {
             b.cut(bend[0], bend[1], bend[2], 0.12, tip[0], tip[1], tip[2], 0.03, HORN_SIDES, color);
         }

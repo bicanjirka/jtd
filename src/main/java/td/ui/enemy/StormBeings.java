@@ -163,9 +163,9 @@ final class StormBeings {
     }
 
     /**
-     * The slow twin, a thunderhead of its own: a dark flat-bottomed base under a tower of dark puffs, its two eyes of the
-     * quick twin's yellow glowing low under a heavy brow, and over it all an anvil: a level, flat-topped shelf of pale
-     * puffs spread a little wider than the tower. Under it a short curtain of rain falls through the stride and one bolt of its twin's yellow strikes down from under one flank. It
+     * The slow twin, a thunderhead of its own: a dark flat-bottomed base under a tower of a few great dark puffs, its two
+     * eyes of the quick twin's yellow glowing low under a heavy brow, and over it all an anvil: one level shelf of cloud,
+     * pale on its flat top and soft at its rim, spread wider than the tower. Under it a short curtain of rain falls through the stride and one bolt of its twin's yellow strikes down from under one flank. It
      * swells and its bolt flares as it casts; it drifts apart as it dies.
      */
     private static Being thunder(BeingPose pose) {
@@ -181,16 +181,16 @@ final class StormBeings {
         }
         b.cut(new double[] {rumble, 0, 0.7}, new double[] {rumble, 0, 1.02}, new double[] {0.8 * size * apart, 0.86 * size * apart},
                 new double[] {0.72 * size * apart, 0.78 * size * apart}, 16, THUNDERHEAD_BASE);
-        double[][] puffs = {{-0.46, 0.42, 1.24, 0.48}, {-0.5, -0.4, 1.3, 0.46}, {-0.2, 0.08, 1.66, 0.46}, {0.02, -0.22, 1.86, 0.34},
-            {-0.36, 0.24, 1.94, 0.32}};
+        // A few great masses rather than many small ones, so the tower reads as one thunderhead and not a cluster.
+        double[][] puffs = {{-0.36, 0.34, 1.3, 0.54}, {-0.4, -0.32, 1.34, 0.52}, {-0.28, 0.02, 1.92, 0.5}};
         for (int i = 0; i < puffs.length; i++) {
             double[] p = puffs[i];
-            b.ball(p[0] * apart + rumble, p[1] * apart, p[2], p[3] * size * (1 + 0.05 * swell(pose, i / 5.0)), THUNDERHEAD);
+            b.ball(p[0] * apart + rumble, p[1] * apart, p[2], p[3] * size * (1 + 0.04 * swell(pose, i / 3.0)), THUNDERHEAD);
         }
         if (pose.atLeast(RankLook.VETERAN)) {
             b.ball(-0.1 * apart, -0.62 * apart, 1.02, 0.36 * size, THUNDERHEAD);
         }
-        anvil(b, pose, rumble, 2.12, size, apart, pose.atLeast(RankLook.ELITE));
+        anvil(b, pose, rumble - 0.24 * apart, 2.36, size, apart, pose.atLeast(RankLook.ELITE));
         double eyes = 0.075 * (1 + 0.35 * cast);
         b.head(0.34 * apart + rumble, 0, 1.18, 0.66 * size, THUNDERHEAD,
                 Face.hooded(BROW, 0.46, Face.Eyes.glowing(eyes, 0.38, 0.4 - 0.08 * cast, BOLT)));
@@ -198,24 +198,19 @@ final class StormBeings {
     }
 
     /**
-     * The anvil over the slow twin's tower: a flat-topped shelf of pale puffs, the tower's own kind, spread over the back
-     * of its top a little wider than the tower there, leaving its dark brow and the bulk below it clear; a stronger twin's
-     * shelf spreads further back.
+     * The anvil over the slow twin's tower: one level shelf of cloud spread wider than the tower, its flat top pale and at
+     * one height, its rim soft with small puffs flush with that top; a stronger twin's shelf is thicker.
      */
-    private static void anvil(BeingSketch b, BeingPose pose, double x, double z, double size, double apart, boolean wide) {
-        // Puffs in a level ring at one height, so their tops line up flat whichever way the cloud drifts.
-        int puffs = 4;
-        double back = x - 0.24;
+    private static void anvil(BeingSketch b, BeingPose pose, double x, double z, double size, double apart, boolean thick) {
+        double rise = thick ? 0.26 : 0.2;
+        double reach = 0.6 * size * apart;
+        b.cut(new double[] {x, 0, z}, new double[] {x, 0, z + rise}, new double[] {reach, reach}, new double[] {reach, reach}, 20, ANVIL);
+        int puffs = 9;
         for (int i = 0; i < puffs; i++) {
-            double a = TAU * i / puffs + Math.PI / 4;
-            b.ball(back + 0.3 * apart * Math.cos(a), 0.34 * apart * Math.sin(a), z, 0.27 * size * (1 + 0.04 * swell(pose, i / 4.0)), ANVIL);
-        }
-        b.ball(back, 0, z + 0.03, 0.3 * size, ANVIL);
-        if (wide) {
-            for (int i = 0; i < 3; i++) {
-                double a = Math.PI * (0.75 + 0.25 * i);
-                b.ball(back + 0.5 * apart * Math.cos(a), 0.5 * apart * Math.sin(a), z - 0.04, 0.18 * size, ANVIL);
-            }
+            double a = TAU * i / puffs + 0.2;
+            double r = rise / 2 + (i % 3 == 0 ? 0.08 : i % 3 == 1 ? 0.03 : 0.05);
+            // Each puff's top level with the shelf's, so the soft rim keeps the top a single line.
+            b.ball(x + reach * Math.cos(a), reach * Math.sin(a), z + rise - r, r * (1 + 0.05 * swell(pose, i / 9.0)), ANVIL);
         }
     }
 

@@ -34,6 +34,7 @@ final class TalosBeing {
     private static final Color ICHOR = new Color(200, 25, 30);
     private static final Color ICHOR_HOT = new Color(255, 150, 110);
     private static final Color NAIL = new Color(236, 200, 120);
+    private static final Color POOL = new Color(140, 16, 22);
     /** How many flat sides its great masses and its limbs have. */
     private static final int GREAT = 8;
     private static final int LIMB = 6;
@@ -190,10 +191,17 @@ final class TalosBeing {
         double[] heel = all[all.length - 1];
         if (worn.bare()) {
             // The nail is out: what is left in the vein runs from the heel to the ground, thinner as it empties.
-            double run = 0.05 + 0.07 * worn.vein();
-            b.flow(heel[0], heel[1], heel[2], run, heel[0] + 0.06, heel[1] + 0.1, 0.02, run * 0.8, ichor)
-                    .cut(heel[0] + 0.08, heel[1] + 0.12, 0, 0.12 + 0.1 * worn.vein(), heel[0] + 0.08, heel[1] + 0.12, 0.02,
-                            0.12 + 0.1 * worn.vein(), LIMB, ICHOR);
+            double run = 0.025 + 0.02 * worn.vein();
+            double[] foot = {heel[0] - 0.12, heel[1] + 0.2, 0.01};
+            b.flow(heel[0], heel[1], heel[2], run, foot[0], foot[1], 0.03, run, ICHOR);
+            double pool = 0.1 + 0.08 * worn.vein();
+            List<double[]> spread = new ArrayList<>();
+            for (int i = 0; i < 8; i++) {
+                double a = Math.PI * 2 * i / 8;
+                spread.add(new double[] {foot[0] + pool * 1.3 * Math.cos(a), foot[1] + pool * Math.sin(a), foot[2]});
+            }
+            // Lit, not shaded, so the pool keeps the vein's dark red rather than catching the light pale.
+            b.facet(POOL, true, foot[0], foot[1], foot[2] - 1, spread);
         } else {
             b.cut(heel[0], heel[1], heel[2], 0.09, heel[0] + 0.05 * SHIN[0], heel[1] + 0.05 * SHIN[1], heel[2] + 0.05 * SHIN[2], 0.09, LIMB,
                     NAIL);
