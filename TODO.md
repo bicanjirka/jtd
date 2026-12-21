@@ -8,9 +8,8 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 
 ## Feature ideas
 
-- **Player spells**: spells beside the tower buy buttons, as in Treasure Hunt TD, so that the player takes part while a
-  wave walks. One of them could be the focus mark: click an enemy and every tower that picks one target takes it first.
-  Idea only.
+- **Player spells**: spells beside the tower buy buttons that the player charges, aims and casts while a wave walks,
+  from the level and from the towers. Requested in `docs/features/FEATURE-player-spells.md`.
 - **Statistics per tower per node**: what each ability or node of a tower did over the level, in the tower panel and
   the end sheet of `docs/features/shipped/FEATURE-level-end.md`, so a player sees what a node is worth in their play. Needs a
   rule for who is credited with damage a node only raises (a crit, a debuff). Idea only.
