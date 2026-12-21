@@ -64,6 +64,15 @@ final class ScorcherSpellCaster {
         };
     }
 
+    /** The spell Unchained is with the captive {@code breakout}. */
+    static TowerTerm spell(Breakout breakout) {
+        return switch (breakout) {
+            case HEAD -> TowerTerm.SOUL_HUNT;
+            case DRAGON -> TowerTerm.DRAGON_FLIGHT;
+            case YETI -> TowerTerm.WHITEOUT;
+        };
+    }
+
     /** One captive and the charge that sets it loose. */
     private final class Held implements SpellCaster {
 
@@ -77,7 +86,7 @@ final class ScorcherSpellCaster {
 
         @Override
         public SpellOffer offer() {
-            return new SpellOffer(TowerTerm.UNCHAINED, shape(this.breakout), this.ready(), this.charge.readySince());
+            return new SpellOffer(spell(this.breakout), shape(this.breakout), this.ready(), this.charge.readySince());
         }
 
         @Override

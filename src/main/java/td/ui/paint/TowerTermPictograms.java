@@ -98,6 +98,9 @@ final class TowerTermPictograms {
             Map.entry("tower.strain", "S M4 9.6H10A2.4 2.4 0 0 1 10 14.4H4A2.4 2.4 0 0 1 4 9.6Z M14 9.6H20A2.4 2.4 0 0 1 20 14.4H14A2.4 2.4 0 0 1 14 9.6Z ; T M8.6 12H15.4"),
             // Unchained: a chain snapped, its ends flying apart
             Map.entry("tower.unchained", "S M2.4 9.6H7.6A2.4 2.4 0 0 1 7.6 14.4H2.4 M21.6 9.6H16.4A2.4 2.4 0 0 0 16.4 14.4H21.6 ; T M12 3.6V7.6 M9 4.8L10.4 8.2 M15 4.8L13.6 8.2 M12 16.4V20.4 M9 19.2L10.4 15.8 M15 19.2L13.6 15.8"),
+            Map.entry("tower.soul_hunt", "=tower.unchained"),
+            Map.entry("tower.dragon_flight", "=tower.unchained"),
+            Map.entry("tower.whiteout", "=tower.unchained"),
             // Terror
             Map.entry("tower.terror", "S O12 12 9.4 ; F M12 5.4C12 5.4 16.4 9.4 16.4 13A4.4 4.4 0 0 1 7.6 13C7.6 11 8.8 9.6 9.8 8.8C10 10.2 10.6 11 11.4 11.2C11 9.2 11.2 7 12 5.4Z"),
             // Sundial

@@ -5,6 +5,7 @@ import td.stat.EnemyStat;
 import td.term.Term;
 import td.term.TermNumbers;
 import td.term.TermText;
+import td.tower.TowerTerm;
 import td.util.TickRate;
 import td.zone.ZonePulse;
 
@@ -87,8 +88,8 @@ public record CaptiveFollowUp(float hotPoolPoints, float meltPer, float meltMost
         }
         if (this.snap.freezes()) {
             text = text.plus("every " + TermNumbers.ordinal(this.snap.pulses())
-                    + " pulse of frost an enemy takes, the stream's cold pulses and any other source's alike but a Whiteout's,"
-                    + " while it has no ").plus(EffectKind.FREEZE)
+                    + " pulse of frost an enemy takes, the stream's cold pulses and any other source's alike but a ")
+                    .plus(TowerTerm.WHITEOUT).plus("'s, while it has no ").plus(EffectKind.FREEZE)
                     .plus(" gives it ").plus(EffectKind.FREEZE)
                     .plus(" for " + TermNumbers.seconds(this.snap.ticks() / TickRate.TICKS_PER_SECOND));
         }

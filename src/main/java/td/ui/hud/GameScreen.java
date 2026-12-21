@@ -32,7 +32,7 @@ import java.util.function.Consumer;
 
 /**
  * The game window's content, built once and laid out on two cards: the level select, and the game with its board,
- * header, console, shop and dev panel, and the tooltip layer over them. The window wires the parts it hands out.
+ * header, console, toolbar and dev panel, and the tooltip layer over them. The window wires the parts it hands out.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class GameScreen {
@@ -56,7 +56,7 @@ public final class GameScreen {
     /** Where the board stands, and the results over it. */
     private final JPanel boardRoom;
     private final JPanel boardPanel;
-    private final PanelTowerSelector shop;
+    private final PanelToolbar toolbar = new PanelToolbar();
     private final PanelDev dev;
     private final PanelLevelSelect levelSelect;
     private final DevPanelPlacement devPlacement;
@@ -78,7 +78,6 @@ public final class GameScreen {
 
         this.boardPanel = new JPanel();
         JPanel gamePanel = new JPanel();
-        this.shop = new PanelTowerSelector();
         this.dev = new PanelDev();
         this.dev.setVisible(false);
         this.devPlacement = new DevPanelPlacement(window, gamePanel, this.dev);
@@ -138,7 +137,7 @@ public final class GameScreen {
         gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = GridBagConstraints.PAGE_END;
-        gamePanel.add(this.shop, gridBagConstraints);
+        gamePanel.add(this.toolbar, gridBagConstraints);
 
         // Between the board and the tower buttons, but added last, so the jtd-run Driver's
         // component indices for everything else stay as they were.
@@ -155,6 +154,7 @@ public final class GameScreen {
         this.tooltips = new TooltipLayer(window.getLayeredPane(), TooltipDelays.standard());
         this.console.setTooltips(this.tooltips);
         this.header.setTooltips(this.tooltips);
+        this.toolbar.spells().setTooltips(this.tooltips);
         this.dev.setTooltips(this.tooltips);
         // Alt released in another window never arrives here.
         window.addWindowListener(new WindowAdapter() {
@@ -189,8 +189,9 @@ public final class GameScreen {
         return this.results;
     }
 
-    public PanelTowerSelector shop() {
-        return this.shop;
+    /** The row under the board: the spell bar and the tower tiles. */
+    public PanelToolbar toolbar() {
+        return this.toolbar;
     }
 
     public PanelDev dev() {
@@ -256,7 +257,8 @@ public final class GameScreen {
         Color voice = Hud.voiceOf(level.cardColor());
         this.header.setVoice(voice);
         this.console.setVoice(voice);
-        HudControls.setPanelTitleColor(this.shop, voice);
+        HudControls.setPanelTitleColor(this.toolbar.shop(), voice);
+        HudControls.setPanelTitleColor(this.toolbar.spells(), voice);
         HudControls.setPanelTitleColor(this.dev, voice);
     }
 }

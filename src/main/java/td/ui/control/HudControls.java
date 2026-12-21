@@ -103,7 +103,7 @@ public final class HudControls {
         g2.setColor(Hud.BACKGROUND);
         g2.fillRect(0, 0, width, height);
         float stroke = enabled && model.isSelected() ? Hud.STROKE_STRONG : Hud.STROKE;
-        int body = face.price().isPresent() ? height - BuyTileLook.tagOverhang() : height;
+        int body = face.tag().isPresent() ? height - BuyTileLook.tagOverhang() : height;
         g2.setColor(fillFor(face, model, enabled));
         g2.fill(outline(width, body, 0f));
         g2.setColor(borderFor(face, model, enabled));
@@ -139,16 +139,17 @@ public final class HudControls {
         if (face.hasChip()) {
             Hud.paintChip(g2, face.chip(), Hud.CHIP_INSET, Hud.CHIP_INSET, chipBorderFor(enabled), chipInkFor(face, enabled));
         }
-        face.price().ifPresent(price -> paintPriceTag(g2, face, enabled, width / 2f, body, price));
+        face.tag().ifPresent(tag -> paintTag(g2, face, enabled, width / 2f, body, tag));
         g2.dispose();
     }
 
-    private static void paintPriceTag(Graphics2D g2, ControlFace face, boolean enabled, float x, int edge, int price) {
+    private static void paintTag(Graphics2D g2, ControlFace face, boolean enabled, float x, int edge, TileTag shown) {
         Graphics2D tag = (Graphics2D) g2.create();
         tag.translate(x, edge);
+        BuyTileLook.Tone dim = shown.money() ? BuyTileLook.Tone.SHORT_OF_CASH : BuyTileLook.Tone.UNAVAILABLE;
         BuyTileLook.Tone tone = !enabled ? BuyTileLook.Tone.UNAVAILABLE
-                : face.dimmed() ? BuyTileLook.Tone.SHORT_OF_CASH : BuyTileLook.Tone.BUYABLE;
-        BuyTileLook.paintTag(tag, 0f, 0f, price, tone, face.accent().orElse(Hud.FOREGROUND));
+                : face.dimmed() ? dim : BuyTileLook.Tone.BUYABLE;
+        BuyTileLook.paintTag(tag, 0f, 0f, shown.text(), tone, face.accent().orElse(Hud.FOREGROUND));
         tag.dispose();
     }
 
@@ -231,12 +232,15 @@ public final class HudControls {
         return enabled ? Hud.CHIP_BORDER : Hud.BORDER_DISABLED;
     }
 
-    /** A chip's ink: plain, red while a tile's price can't be paid, grey while disabled. */
+    /** A chip's ink: plain, red while a tile's price can't be paid, grey while disabled or dimmed for another reason. */
     private static Color chipInkFor(ControlFace face, boolean enabled) {
         if (!enabled) {
             return Hud.TEXT_DISABLED;
         }
-        return face.dimmed() ? Hud.SHORT : Hud.FOREGROUND;
+        if (!face.dimmed()) {
+            return Hud.FOREGROUND;
+        }
+        return face.tag().filter(TileTag::money).isPresent() ? Hud.SHORT : Hud.TEXT_DISABLED;
     }
 
     /** Recolours the title of a {@link #panelBorder}: panels are built once, and each level has its own voice. */

@@ -23,6 +23,7 @@ public final class FakeSpellCaster implements SpellCaster {
     private final AimShape shape;
     private final List<SpellAim> cast = new ArrayList<>();
     private Optional<SpellAim> ownAim = Optional.empty();
+    private Term spell = SPELL;
     private boolean ready;
     private int readySince;
 
@@ -49,6 +50,12 @@ public final class FakeSpellCaster implements SpellCaster {
         return this;
     }
 
+    /** It offers {@code offered} as its spell. */
+    public FakeSpellCaster offering(Term offered) {
+        this.spell = offered;
+        return this;
+    }
+
     /** Every aim it was cast at, in order. */
     public List<SpellAim> casts() {
         return List.copyOf(this.cast);
@@ -56,7 +63,7 @@ public final class FakeSpellCaster implements SpellCaster {
 
     @Override
     public SpellOffer offer() {
-        return new SpellOffer(SPELL, this.shape, this.ready, this.readySince);
+        return new SpellOffer(this.spell, this.shape, this.ready, this.readySince);
     }
 
     @Override

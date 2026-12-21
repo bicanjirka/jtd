@@ -81,6 +81,15 @@ drawn over the control so nothing moves. A simple command takes a text glyph (`â
 vectors (a `Pictogram`, or a `PaintedIcon`) so it stays sharp at every HiDPI scale. A tower tile and the
 Info pane show the tower's flat mark (`TowerMarks`), in three tones of its colour: its board picture is too fine there.
 
+**The spell bar.** Left of the tower tiles, as wide as its tiles and gone while it has none, so the tower tiles shift
+right as the first spell appears. One tile per slot, in the order each source first had a spell, never in key order: the
+chip tells the key. A spell tile is a tower tile: bordered in the casting tower's colour (a Burst's in its fork's), its
+mark the spell's (`SpellTileMarks`, in three tones of the spell's colour, drawn as `TowerMarks` are), and where a tower
+tile hangs its price, the count of ready charges. With none ready the tile is dimmed and its count grey, never the red
+of a price that can't be paid; a slot with no tower left is dimmed with no count. The tile shows the spell of the tower
+that would cast next, so a Scorcher's names its captive's. A tower holding a ready charge of a player's spell always
+shows its pip, enemy in sight or not: the charge is the player's to spend.
+
 **Free nodes and the buy popup.** A tier's free node is a rhombus, not a tile, in every tier, Tier 0 too: it carries
 the glyph of what it gives (the pictogram of its mechanic or perk, the icon of its stat for a tier that gives only
 stats) and never a numeral. The numerals I to IV stand only in the tier band's strip, all one size and on one line. A

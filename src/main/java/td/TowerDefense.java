@@ -118,7 +118,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen = new GameScreen(this, this.gameBoard, new BuiltInLevelCatalog().levels(), this::startSelectedLevel,
                 this::onBoardClicked, this::onBoardMouseMoved);
         this.pointer = new BoardPointer(this.engine, this.screen.dev(), this.screen.console()::selectTower,
-                this.screen.shop()::stopPlacing, this.screen.shop()::showPlacingSheet);
+                this.screen.toolbar().shop()::stopPlacing, this.screen.toolbar().shop()::showPlacingSheet);
         this.devSession = new DevSession(this.engine, this.devControls, this.screen.dev(), this::unSelectTower,
                 this.screen.console()::selectTower, this::restoreGame);
         this.questions = new LevelQuestions(this.getLayeredPane(), this.gameBoard, this.screen.tooltips(),
@@ -130,7 +130,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                                 this.screen.header().switches().boardReadouts()::cycle)),
                 new KeyCommandRunner.DevKeys(this::toggleDevPanel, this.screen.dev()::revealChips),
                 new KeyCommandRunner.ShopKeys(this.screen.console()::buySingles,
-                        type -> this.screen.shop().doPlace(type.ordinal()), this::cancelPlacing,
+                        type -> this.screen.toolbar().shop().doPlace(type.ordinal()), this::cancelPlacing,
                         this.screen.console().getTowerInfo()::sellSelected),
                 new KeyCommandRunner.EndKeys(this.screen.results()::haveCome, this.driver::skipToResults,
                         this.screen.results()::toggle, this::restartLevel));
@@ -155,10 +155,10 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.results().onPlayAgain(this::requestRestartWave);
         this.screen.results().onRestartLevel(this::restartLevel);
         this.screen.results().onBackToMenu(this::requestReturnToMenu);
-        this.screen.shop().doInit(this.gameWorld);
-        this.screen.shop().onStartPlacing(this.engine::startPlacing);
-        this.screen.shop().onShowSheet(this::showInfoSheet);
-        this.screen.shop().setTooltips(this.screen.tooltips());
+        this.screen.toolbar().shop().doInit(this.gameWorld);
+        this.screen.toolbar().shop().onStartPlacing(this.engine::startPlacing);
+        this.screen.toolbar().shop().onShowSheet(this::showInfoSheet);
+        this.screen.toolbar().shop().setTooltips(this.screen.tooltips());
         this.screen.dev().setGameWorld(this.gameWorld, this.devControls);
         this.screen.dev().onSkipWave(this.devSession::skipWave);
         this.screen.dev().onJumpToWave(this.devSession::jumpToWave);
@@ -203,6 +203,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.console().refreshSelected();
         this.updateInfo();
         this.screen.header().pulse();
+        this.screen.toolbar().spells().show(this.gameWorld.spells().bar());
         this.driver.frame().flatMap(RenderFrame::towerSheet).ifPresent(this.screen.console().getTowerInfo()::showTowerSheet);
         this.showEnemyInspection();
         // Cosmetic animation runs on the EDT render cadence, never in tick code.
@@ -240,7 +241,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.console().setLevelEnded(false);
         this.screen.results().reset();
         this.unSelectTower();
-        this.screen.shop().stopPlacing();
+        this.screen.toolbar().shop().stopPlacing();
         this.driver.reset();
         this.screen.header().reset();
         this.screen.showVoiceOf(level);
@@ -283,7 +284,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.unSelectTower();
         this.screen.console().getWaveInfo().clearWaves();
         this.screen.header().reset();
-        this.screen.shop().stopPlacing();
+        this.screen.toolbar().shop().stopPlacing();
         this.screen.dev().setVisible(false);
         this.boardRenderer.setCellGridShown(false);
         this.screen.devPlacement().forgetSize();
@@ -338,7 +339,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
             this.screen.console().setLevelEnded(false);
         }
         this.unSelectTower();
-        this.screen.shop().stopPlacing();
+        this.screen.toolbar().shop().stopPlacing();
     }
 
     public void setInfoText(String s) {
@@ -479,7 +480,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
 
     /** The shop and the selection let go of a placing the player cancelled. */
     private void cancelPlacing() {
-        this.screen.shop().stopPlacing();
+        this.screen.toolbar().shop().stopPlacing();
         this.unSelectTower();
     }
 

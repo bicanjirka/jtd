@@ -36,6 +36,8 @@ public final class PlayerSpells {
     private final Queue<CastRequest> requests = new ConcurrentLinkedQueue<>();
     // In the order each source first had a spell to offer, with the casts refused so far.
     private final Map<SpellSource, Integer> slots = new LinkedHashMap<>();
+    // The render pulse's slots, filled again each pulse and copied only into a bar that differs from the published one.
+    private final List<SpellBar.Slot> building = new ArrayList<>();
     // The slots' order as a save reads it, from any thread; replaced whole as a slot is added.
     private volatile List<SpellSource> order = List.of();
     private volatile SpellBar bar = SpellBar.empty();
@@ -96,11 +98,10 @@ public final class PlayerSpells {
      */
     public void publishBar(CellHighlight selection) {
         this.noteSlots();
-        List<SpellBar.Slot> shown = new ArrayList<>(this.slots.size());
-        this.slots.forEach((source, refused) -> shown.add(this.slotOf(source, selection).withRefusals(refused)));
-        SpellBar next = new SpellBar(shown);
-        if (!next.equals(this.bar)) {
-            this.bar = next;
+        this.building.clear();
+        this.slots.forEach((source, refused) -> this.building.add(this.slotOf(source, selection).withRefusals(refused)));
+        if (!this.building.equals(this.bar.slots())) {
+            this.bar = new SpellBar(this.building);
         }
     }
 

@@ -102,6 +102,13 @@ public enum TowerTerm implements Term {
             + "daemon's head hunts from prey to prey, the dragon flies across the board, the yeti blows a storm that "
             + "ends in a freezing roar",
             STRAIN, FLAME),
+    SOUL_HUNT("Soul Hunt", Side.BUFF, "{} with a daemon in the tank: its head rides the enemy it is cast on and pours "
+            + "into that one alone; each time its prey is killed it grows fiercer and leaps to the nearest enemy",
+            UNCHAINED),
+    DRAGON_FLIGHT("Dragon's Flight", Side.BUFF, "{} with a dragon in the tank: it flies across the whole board through "
+            + "the tower, the way it is cast, and pours into each enemy near its line once", UNCHAINED),
+    WHITEOUT("Whiteout", Side.BUFF, "{} with a yeti in the tank: a storm grows where it is cast, its gusts cold on "
+            + "everyone inside, and ends in a roar that gives everyone still in it {}", UNCHAINED, EffectKind.FREEZE),
     SUNDIAL("Sundial", Side.BUFF, "the stone's shadow, turning around it all the time, past the field; every enemy it "
             + "passes, hidden ones too, takes a hit it cannot dodge, and one stack of {} a turn from every stone together",
             EffectKind.TOLL),

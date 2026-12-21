@@ -18,6 +18,13 @@ public final class SpellLooks {
     private record Row(Color color, Shape mark) {
     }
 
+    private static final String DOOM_SKULL = "M12 4C16.8 4 19.4 7 19.4 10.8C19.4 13.4 18 15 16 15.8V19.6H8V15.8C6 15 4.6 13.4 "
+            + "4.6 10.8C4.6 7 7.2 4 12 4Z M9 9.4A2 2 0 0 0 9 13.4A2 2 0 0 0 9 9.4Z M15 9.4A2 2 0 0 0 15 13.4A2 2 0 0 0 15 9.4Z";
+    private static final String WINGS = "M2.8 9.4C6.6 6.4 9.8 7.6 12 11.2C14.2 7.6 17.4 6.4 21.2 9.4C17.6 10 15.4 12.4 14 17H10"
+            + "C8.6 12.4 6.4 10 2.8 9.4Z";
+    private static final String ICE_CRYSTAL = "M10.6 3.5H13.4V9.6L18.7 6.5L20.1 8.9L14.8 12L20.1 15.1L18.7 17.5L13.4 14.4"
+            + "V20.5H10.6V14.4L5.3 17.5L3.9 15.1L9.2 12L3.9 8.9L5.3 6.5L10.6 9.6Z";
+
     private static final Map<SpellLook, Row> ROWS = checkedComplete(rows());
 
     private SpellLooks() {
@@ -56,8 +63,7 @@ public final class SpellLooks {
         rows.put(SpellLook.STORM_CLOUD, row(new Color(0x8fa3c4),
                 "M7 18A4 4 0 0 1 6.6 10.2A5.4 5.4 0 0 1 16.6 8.8A4.7 4.7 0 0 1 17 18Z"));
         rows.put(SpellLook.DOOM, row(MarkerLooks.color(MarkerLook.DOOM),
-                "M12 4C16.8 4 19.4 7 19.4 10.8C19.4 13.4 18 15 16 15.8V19.6H8V15.8C6 15 4.6 13.4 4.6 10.8C4.6 7 7.2 4 12 4Z "
-                        + "M9 9.4A2 2 0 0 0 9 13.4A2 2 0 0 0 9 9.4Z M15 9.4A2 2 0 0 0 15 13.4A2 2 0 0 0 15 9.4Z"));
+                DOOM_SKULL));
         rows.put(SpellLook.BLIGHT, row(MarkerLooks.color(MarkerLook.BLIGHT),
                 "M12 3.4C15.2 8 17.8 11 17.8 14.4A5.8 5.8 0 0 1 6.2 14.4C6.2 11 8.8 8 12 3.4Z"));
         rows.put(SpellLook.BACKLASH, row(MarkerLooks.color(MarkerLook.BACKLASH),
@@ -68,11 +74,14 @@ public final class SpellLooks {
         rows.put(SpellLook.UNCHAINED, row(new Color(0xffb45c),
                 "M8.4 4.5C9.6 10 8.4 15 4.4 19C5.2 14 5.4 9.4 8.4 4.5Z M14 3.5C15.4 10 14 16 9.4 20.5C10.6 15 10.8 9 14 3.5Z "
                         + "M19.4 4.5C20.6 10 19.4 15 15.4 19C16.2 14 16.4 9.4 19.4 4.5Z"));
+        // The captives as the bar names them, drafts that borrow other rows' marks: a skull, spread wings, a crystal of ice.
+        rows.put(SpellLook.SOUL_HUNT, row(new Color(0xff7a4a), DOOM_SKULL));
+        rows.put(SpellLook.DRAGON_FLIGHT, row(new Color(0xffb45c), WINGS));
+        rows.put(SpellLook.WHITEOUT, row(new Color(0xd6f0ff), ICE_CRYSTAL));
         rows.put(SpellLook.EAGLES, row(new Color(0xf6f0e2),
-                "M2.8 9.4C6.6 6.4 9.8 7.6 12 11.2C14.2 7.6 17.4 6.4 21.2 9.4C17.6 10 15.4 12.4 14 17H10C8.6 12.4 6.4 10 2.8 9.4Z"));
+                WINGS));
         rows.put(SpellLook.ICE_SHOCKWAVE, row(new Color(0x96dcff),
-                "M10.6 3.5H13.4V9.6L18.7 6.5L20.1 8.9L14.8 12L20.1 15.1L18.7 17.5L13.4 14.4V20.5H10.6V14.4L5.3 17.5L3.9 15.1L9.2 12"
-                        + "L3.9 8.9L5.3 6.5L10.6 9.6Z"));
+                ICE_CRYSTAL));
         // Missiles let go all at once, fanning out from one point.
         rows.put(SpellLook.RELEASE, row(new Color(0xdff6ff),
                 "M12 2.8L14.2 8.6L12 14L9.8 8.6Z M4.2 6.2L9 9.6L10.6 15.2L5.6 12Z M19.8 6.2L18.4 12L13.4 15.2L15 9.6Z "

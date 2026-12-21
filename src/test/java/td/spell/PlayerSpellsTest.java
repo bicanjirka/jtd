@@ -9,10 +9,13 @@ import td.enemy.EnemyMob;
 import td.fixtures.BoardFixtures;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeSpellCaster;
+import td.fixtures.FakeTerm;
 import td.fixtures.FakeTower;
 import td.fixtures.WorldFixtures;
 import td.path.Vec2;
 import td.stat.TowerFreeze;
+import td.term.Term;
+import td.term.TermText;
 import td.tower.ComposedTower;
 import td.tower.TowerFactory;
 import td.tower.spell.AimShape;
@@ -207,6 +210,52 @@ class PlayerSpellsTest {
         assertThat(saved).containsExactly(SOURCE);
         assertThat(this.spells.slots()).isEqualTo(saved);
         assertThat(caster.casts()).isEmpty();
+    }
+
+    @Test
+    void theSlotsStandInTheOrderEachTypeFirstHadASpell() {
+        this.world.towers().add(FakeTower.casting(this.world, 2, 2, FakeSpellCaster.charging(AimShape.CIRCLE),
+                TowerFactory.Type.BURST));
+        this.spells.publishBar(CellHighlight.none());
+        this.built(FakeSpellCaster.charging(AimShape.CIRCLE), 4, 2);
+        this.world.towers().add(FakeTower.casting(this.world, 6, 2, FakeSpellCaster.charging(AimShape.CIRCLE),
+                TowerFactory.Type.BURST));
+
+        this.spells.publishBar(CellHighlight.none());
+
+        assertThat(this.spells.bar().slots()).extracting(SpellBar.Slot::source).containsExactly(
+                new SpellSource.OfTower(TowerFactory.Type.BURST), SOURCE);
+    }
+
+    @Test
+    void aSlotOffersTheSpellOfTheTowerThatWouldCastNextAndCountsTheReadyOnes() {
+        Term next = new FakeTerm("spell.next", "Next", TermText.of("casts next"));
+        this.built(FakeSpellCaster.charging(AimShape.CIRCLE), 2, 2);
+        this.built(FakeSpellCaster.readySince(AimShape.CIRCLE, 5), 4, 2);
+        this.built(FakeSpellCaster.readySince(AimShape.ENEMY, 3).offering(next), 6, 2);
+
+        SpellBar.Slot slot = this.slot();
+
+        assertThat(slot.offering()).contains(new SpellBar.Offering(next, AimShape.ENEMY));
+        assertThat(slot.ready()).isEqualTo(2);
+    }
+
+    @Test
+    void aBarThatDidNotChangeIsPublishedAgainAsTheSameValue() {
+        FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.CIRCLE, 0);
+        this.built(caster, 2, 2);
+        this.spells.publishBar(CellHighlight.none());
+        SpellBar first = this.spells.bar();
+
+        this.spells.publishBar(CellHighlight.none());
+        SpellBar unchanged = this.spells.bar();
+        this.spells.request(at(cell(8, 8)));
+        this.spells.castDue(true, CellHighlight.none());
+        this.spells.publishBar(CellHighlight.none());
+
+        assertThat(unchanged).isSameAs(first);
+        assertThat(this.spells.bar()).isNotSameAs(first);
+        assertThat(this.spells.bar().slots().getFirst().ready()).isZero();
     }
 
     @Test

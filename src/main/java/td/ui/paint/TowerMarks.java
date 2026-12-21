@@ -1,11 +1,10 @@
 package td.ui.paint;
 
+import td.ui.paint.MarkLayers.Layer;
+import td.ui.paint.MarkLayers.Tone;
 import td.ui.render.TowerLook;
 
-import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Shape;
-import java.awt.geom.AffineTransform;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -15,11 +14,6 @@ import java.util.Map;
  * colour. The board picture is too fine to read at either size, so a mark is drawn for them.
  */
 public final class TowerMarks {
-
-    /** The grid a mark is drawn on: a tile's side, its key chip over the top left and its price over the bottom. */
-    private static final double UNIT = 40;
-    private static final double CENTRE = UNIT / 2;
-    private static final float LIGHTENING = 0.6f;
 
     private static final Map<TowerLook, List<Layer>> SYMBOLS = Map.ofEntries(
             // A rifle under its scope.
@@ -87,41 +81,16 @@ public final class TowerMarks {
         };
     }
 
-    private enum Tone {
-        SHADE, BODY, LIGHT;
-
-        Color of(Color tower) {
-            return switch (this) {
-                case SHADE -> Tones.of(tower).shade();
-                case BODY -> tower;
-                case LIGHT -> Tones.toward(tower, Color.WHITE, LIGHTENING);
-            };
-        }
-    }
-
-    private record Layer(Tone tone, Shape shape) {
-    }
-
     private static Layer layer(Tone tone, String path) {
-        return layer(tone, 0, path);
+        return MarkLayers.layer(tone, path);
     }
 
-    /** {@code path} turned {@code degrees} about the tile's middle. */
     private static Layer layer(Tone tone, double degrees, String path) {
-        return new Layer(tone, AffineTransform.getRotateInstance(Math.toRadians(degrees), CENTRE, CENTRE)
-                .createTransformedShape(PictogramPath.parse(path)));
+        return MarkLayers.layer(tone, degrees, path);
     }
 
     /** {@code look}'s mark centred on the pen, for a tile {@code size} wide. */
     public static void paint(Graphics2D g2, TowerLook look, double size) {
-        Color tower = TowerLooks.color(look);
-        AffineTransform pen = g2.getTransform();
-        g2.scale(size / UNIT, size / UNIT);
-        g2.translate(-CENTRE, -CENTRE);
-        for (Layer layer : MARKS.get(look)) {
-            g2.setColor(layer.tone().of(tower));
-            g2.fill(layer.shape());
-        }
-        g2.setTransform(pen);
+        MarkLayers.paint(g2, MARKS.get(look), TowerLooks.color(look), size);
     }
 }

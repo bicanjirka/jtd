@@ -18,6 +18,12 @@ public enum SpellLook {
     BACKLASH,
     EFFIGY,
     UNCHAINED,
+    /** Unchained with a daemon in the tank, as the spell bar shows it. */
+    SOUL_HUNT,
+    /** Unchained with a dragon in the tank. */
+    DRAGON_FLIGHT,
+    /** Unchained with a yeti in the tank. */
+    WHITEOUT,
     EAGLES,
     ICE_SHOCKWAVE,
     /** Not a spell: an Aerie's Release, its pip filling with the freezes toward it. */

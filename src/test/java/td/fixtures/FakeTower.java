@@ -64,7 +64,11 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
     /** Buys from {@code tree}, each node bringing what {@code mechanics} says it brings. */
     public static ComposedTower<FakeTower> offering(GameWorld context, int x, int y, UpgradeTree tree,
                                                     MechanicCatalogue<Mechanic> mechanics) {
-        TowerFactory.Type type = TowerFactory.Type.SNIPER;
+        return offering(context, x, y, tree, mechanics, TowerFactory.Type.SNIPER);
+    }
+
+    private static ComposedTower<FakeTower> offering(GameWorld context, int x, int y, UpgradeTree tree,
+                                                     MechanicCatalogue<Mechanic> mechanics, TowerFactory.Type type) {
         return new ComposedTower<>(new TowerBlueprint<>(type, tree, BASE, parts -> new FakeTower(context, parts, mechanics)),
                 context, x, y, context.towers().priceOf(type));
     }
@@ -78,7 +82,13 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
 
     /** A tower with no upgrades whose player's spell {@code caster} casts. */
     public static ComposedTower<FakeTower> casting(GameWorld context, int x, int y, SpellCaster caster) {
-        ComposedTower<FakeTower> tower = offering(context, x, y, UpgradeTree.none());
+        return casting(context, x, y, caster, TowerFactory.Type.SNIPER);
+    }
+
+    /** The same, reporting itself as a tower of {@code type}. */
+    public static ComposedTower<FakeTower> casting(GameWorld context, int x, int y, SpellCaster caster,
+                                                   TowerFactory.Type type) {
+        ComposedTower<FakeTower> tower = offering(context, x, y, UpgradeTree.none(), MechanicCatalogue.empty(), type);
         tower.kind().caster = Optional.of(caster);
         return tower;
     }

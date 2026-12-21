@@ -169,6 +169,7 @@ final class LoopDriver<F> {
         this.holdOrRelease();
         int time = this.gameTime;
         this.engine.getGameWorld().towers().noteDepartures(animationSeconds);
+        this.engine.getGameWorld().spells().publishBar(this.engine.cellHighlight());
         this.latestFrame = this.frames.build(time, this.loop.tickInterpolationAlpha(), animationSeconds,
                 this.engine.inspectSelectedEnemy());
         this.reportResults();

@@ -437,6 +437,9 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Cold Snap | Buff | The cold pulses count toward a Freeze, with every other frost the enemy takes. |
 | Strain | Buff | The Scorcher's currency: its captive strains at its chains as the stream pours out the fuel drained from it. |
 | Unchained | Buff | A cast with the Strain the stream earned: the captive breaks loose and pours the tower's Flame, with what the tower's nodes put on an enemy but none of its stream's bands, where the tower cannot reach, and stops whom it reaches: the daemon's head hunts from prey to prey, the dragon flies across the board, the yeti blows a storm that ends in a freezing roar. |
+| Soul Hunt | Buff | Unchained with a daemon in the tank: its head rides the enemy it is cast on and pours into that one alone; each time its prey is killed it grows fiercer and leaps to the nearest enemy. |
+| Dragon's Flight | Buff | Unchained with a dragon in the tank: it flies across the whole board through the tower, the way it is cast, and pours into each enemy near its line once. |
+| Whiteout | Buff | Unchained with a yeti in the tank: a storm grows where it is cast, its gusts cold on everyone inside, and ends in a roar that gives everyone still in it Freeze. |
 | Sundial | Buff | The stone's shadow, turning around it all the time, past the field; every enemy it passes, hidden ones too, takes a hit it cannot dodge, and one stack of Toll a turn from every stone together. |
 | Frailty | Buff | Each stack of Toll makes the enemy take more damage from every source. |
 | Kinship | Buff | Towers in a Beacon's Light learn faster for every other kind of tower in the same light. |

@@ -103,7 +103,7 @@ final class BurstPoses {
         for (int i = abilities.size() - 1; i >= 0; i--) {
             AbilityState state = abilities.get(i);
             if (state.bar().isReady() && state.ability().term() != TowerTerm.ARC) {
-                return pose.withReady(TowerGaugeFrameBuilder.spellOf(state.ability().term()));
+                return pose.withReady(SpellTermLooks.of(state.ability().term()));
             }
         }
         return pose;

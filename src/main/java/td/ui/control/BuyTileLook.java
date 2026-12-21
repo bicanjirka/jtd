@@ -57,8 +57,13 @@ public final class BuyTileLook {
      * The tag centred at {@code x} on the edge at {@code y}: the price, or a tick in {@code accent} once owned.
      */
     public static void paintTag(Graphics2D g, float x, float y, int price, Tone tone, Color accent) {
+        paintTag(g, x, y, TermNumbers.cash(price), tone, accent);
+    }
+
+    /** The tag centred at {@code x} on the edge at {@code y}, showing {@code shown}, or a tick once owned. */
+    public static void paintTag(Graphics2D g, float x, float y, String shown, Tone tone, Color accent) {
         boolean owned = tone == Tone.OWNED;
-        String text = owned ? "✓" : TermNumbers.cash(price);
+        String text = owned ? "✓" : shown;
         Font font = owned || tone == Tone.BUYABLE ? TAG_BOLD : TAG_FONT;
         g.setFont(font);
         float width = owned ? TICK_WIDTH : g.getFontMetrics().stringWidth(text) + TAG_PAD;

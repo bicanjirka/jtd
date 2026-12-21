@@ -111,7 +111,7 @@ public final class UnchainedMechanic implements ScorcherMechanic {
     }
 
     private static TermText whiteout() {
-        return TermText.of("it blows a Whiteout over the crowd: a storm that grows from "
+        return TermText.of("it blows a ").plus(TowerTerm.WHITEOUT).plus(" over the crowd: a storm that grows from "
                         + TermNumbers.cells(Whiteout.FIRST_REACH_CELLS) + " to " + TermNumbers.cells(Whiteout.LAST_REACH_CELLS)
                         + " over " + TermNumbers.seconds(Whiteout.STORM_SECONDS) + " and every "
                         + TermNumbers.seconds(ScorcherFuel.PULSE_SECONDS) + " deals every enemy inside the tower's ")
