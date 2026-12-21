@@ -13,6 +13,7 @@ import td.ui.render.LoadedMissile;
 import td.ui.render.LoadedShell;
 import td.ui.render.MissileDraw;
 import td.ui.render.PlacedDraw;
+import td.ui.render.PlaneDraw;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.ShellAim;
 import td.ui.render.ShellDraw;
@@ -147,6 +148,8 @@ public final class ProjectileFrameBuilder {
         return switch (projectile) {
             case ShellDraw shell -> shell.y();
             case MissileDraw missile -> missile.y();
+            // A plane is placed by its shadow, which lies on the ground under it.
+            case PlaneDraw plane -> plane.y() + plane.high();
         };
     }
 

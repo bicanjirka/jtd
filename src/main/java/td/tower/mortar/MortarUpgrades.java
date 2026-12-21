@@ -74,6 +74,9 @@ public final class MortarUpgrades {
             .after(COATED_SHELLS)
             .withOwnArt()
             .inTier(3);
+    /** Air Strike's price, Fusion's. */
+    private static final UpgradeNode AIR_STRIKE = UpgradeNode.of("mortar.air_strike", "Air Strike", 40)
+            .inTier(4);
     private static final UpgradeNode DEEP_CRACK = UpgradeNode.of("mortar.deep_crack", "Deep Crack", 5)
             .withOwnArt()
             .inTier(2);
@@ -88,7 +91,7 @@ public final class MortarUpgrades {
                     PACKED_CHARGE, WIDE_CRATER,
                     CONCUSSION, SHRAPNEL, NAPALM, TAR_SHELL, CRYO, FLARE,
                     BARRAGE, CARPET_BOMBING, QUICK_LOAD, OVERCHARGE, AFTERSHOCK, HEAVY_RACK, COATED_SHELLS,
-                    FUSION, RICH_MIX, LASTING_MIX, DEEP_CRACK, FIRE_FOR_EFFECT),
+                    FUSION, RICH_MIX, LASTING_MIX, DEEP_CRACK, FIRE_FOR_EFFECT, AIR_STRIKE),
             List.of(UpgradeCluster.of("Shell charge", WIDE_CRATER, PACKED_CHARGE),
                     UpgradeCluster.of("Heavy shell", CONCUSSION, SHRAPNEL),
                     UpgradeCluster.of("Payload", NAPALM, TAR_SHELL, CRYO),
@@ -118,7 +121,8 @@ public final class MortarUpgrades {
             entry(LASTING_MIX.id(), LastingMixMechanic::new),
             entry(DEEP_CRACK.id(), () -> new DeepCrackMechanic(DEEP_CRACK_STACKS, DOUBLE_CRACK_TIMES)),
             entry(UpgradeTree.tierNodeId(4), () -> new DoubleCrackMechanic(DOUBLE_CRACK_TIMES, DEEP_CRACK_STACKS)),
-            entry(FIRE_FOR_EFFECT.id(), () -> new FireForEffectMechanic(3)));
+            entry(FIRE_FOR_EFFECT.id(), () -> new FireForEffectMechanic(3)),
+            entry(AIR_STRIKE.id(), AirStrikeMechanic::new));
 
     private MortarUpgrades() {
     }

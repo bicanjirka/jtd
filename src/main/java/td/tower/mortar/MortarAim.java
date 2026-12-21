@@ -48,6 +48,11 @@ final class MortarAim {
         return PreferringSelector.priority(own).selectFrom(inReach);
     }
 
+    /** The visible enemy in its reach under {@code spec} furthest along, whatever its targeting node picks. */
+    Optional<EnemyMob> furthestInReach(MortarSpec spec) {
+        return new FurthestAlongPathSelector().selectFrom(spec.reach().matching(this.enemies));
+    }
+
     /**
      * Where a shell of {@code kind} is sent: the enemy where it stands, or with Predictive Fire where it will be when
      * that shell lands.

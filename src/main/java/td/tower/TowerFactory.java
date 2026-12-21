@@ -65,7 +65,7 @@ public class TowerFactory {
         return new ComposedTower<>(new TowerBlueprint<>(Type.MORTAR, MortarUpgrades.TREE, MortarTower.BASE,
                 parts -> MortarTower.of(parts, new OwnedMechanics<>(MortarUpgrades.MECHANICS),
                         c.enemies(), c.random(), c.projectiles(), c.zones(),
-                        () -> c.level().paths().stream().map(PathRuntime::path).toList())), c, x, y, paid);
+                        () -> c.level().paths().stream().map(PathRuntime::path).toList(), c::getBoard)), c, x, y, paid);
     }
 
     public static ComposedTower<BurstTower> burst(GameWorld c, int x, int y, int paid) {

@@ -183,7 +183,7 @@ Full Bars), but the Aerie's: that one is kept from wave to wave and in a save, a
 spell's own hits charge no bar, but for two of the Burst's: a crit of an Arc gives charge back, and the Static a Storm
 Cloud's bolts leave earns Sparks when it discharges. A spell already cast goes on while its tower is frozen.
 A spell the player casts (Long Shot, Storm Cloud, Effigy, Soul Hunt, Dragon's Flight, Whiteout, Eagles, Ice Shockwave,
-Lightfall) holds one charge: its bar fills no further than its cost, kept or not, and the tower never casts it by itself. A
+Lightfall, Air Strike) holds one charge: its bar fills no further than its cost, kept or not, and the tower never casts it by itself. A
 Scorcher sets one captive loose at a time, and an Aerie casts again only once its eagles are home or its ring has
 crossed the board.
 
@@ -195,6 +195,17 @@ and its Lessons, which stay with the Beacon. As it lands, every jamming or blind
 from then on only the share of the jam its light lets through (none with Sanctuary). It casts again only once that
 light is out, and the wave's end puts it out. While its Beacon is frozen or dark, the light it threw gives nothing, as
 its own light gives nothing, and its time runs on.
+
+The Mortar's Air Strike is charged by Ranging: every 3 of its shells that hurt an enemy earn one; a strike's shells and
+the shells its Flare calls earn none. Cast along a line the player draws, it sends a plane in from the board's edge
+behind where the line starts, along it, at 8 cells a second; the plane drops 3 shells, drawn as the magazine draws them
+from its owned kinds, which leaves the magazine as it was, the first landing where the line starts and each next 2 cells
+further along it. With Rich Mix it drops one of each kind the Mortar owns instead, a Flare, its payload, a Normal and a
+Heavy in that order; with Fusion one Nuke, where the line starts, the line only turning the plane. A line shorter than
+half a cell takes its heading from the Mortar toward where it starts. Each shell falls 0.6 s and lands as one of the
+Mortar's own, with its stats as the strike was cast; a strike's Flare that lands calls the magazine onto itself with
+Fire for Effect, wherever it lies. It casts again only once the plane is gone; the plane flies on while its Mortar is
+frozen, and the wave's end calls it off.
 
 A level may give spells of its own, apart from the towers': The Rift gives the Tether, and the Breach once its
 eighth round is won. The Tether is a stock, not a
@@ -210,9 +221,10 @@ at an enemy that hid. A circle over nobody it may take is refused, and `z` gives
 The spell bar left of the tower tiles has a tile for each of the level's spells, keyed `1` and `2`, then one for each
 tower type with such a spell, in the order they were first built, keyed `3` on in the toolbar's order. Its count is how
 many of those towers hold a charge, or how many casts a level's stock holds; the tower that casts is the selected one if
-it is ready, else the one ready longest. A spell is aimed one of four ways: on an enemy (Long Shot, Effigy, Soul
-Hunt, Eagles), on an enemy or a tower (Tether), at a spot whose circle shows its reach (Storm Cloud, Whiteout, Breach, Lightfall), or
-along a lane from the tower towards the pointer (Dragon's Flight). A spell that takes no aim (Ice Shockwave) casts as
+it is ready, else the one ready longest. A spell is aimed one of five ways: on an enemy (Long Shot, Effigy, Soul
+Hunt, Eagles), on an enemy or a tower (Tether), at a spot whose circle shows its reach (Storm Cloud, Whiteout, Breach, Lightfall),
+along a lane from the tower towards the pointer (Dragon's Flight), or along a line pressed and dragged anywhere, whose
+rings show where each shell lands (Air Strike). A spell that takes no aim (Ice Shockwave) casts as
 soon as its key or tile is pressed.
 
 - **Hold** a spell's key, point, and let go: it casts there.
@@ -454,6 +466,8 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Magazine | Buff | The shells it holds, front first: each firing loads the front ones, and new ones drawn by lot join behind; a kind's share is how many of the shots it is over a long run. |
 | Barrage | Buff | The front shells loaded together and fired one after another at one target. |
 | Carpet Bombing | Buff | The front shells loaded together, a Normal between each two, and laid along the path with the middle one on the target. |
+| Air Strike | Buff | A Mortar's spell: a plane flies the line the player draws and drops shells drawn as its Magazine draws them, from where the line starts on, its magazine untouched. |
+| Ranging | Buff | The Mortar's currency: every 3 of its shells that hurt an enemy earn one; a strike's shells and the shells its Flare calls earn none. |
 | Nest | Buff | The missiles it holds ready: it loads one whenever it has room, so it is full at every wave start, and with an enemy in range they launch one after another, each picking its own target. |
 | Shadow | Buff | Magic damage that goes past Shield and insulation; magic resist still holds. |
 | Frost | Buff | The plain missile: it applies Freeze to the enemy it hits. |

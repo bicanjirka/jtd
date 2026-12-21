@@ -140,14 +140,13 @@ final class MortarGuns {
      * magazine, called onto the flare one after another, at no reload.
      */
     private void callFire(MortarSpec spec) {
-        for (Vec2 flare : this.impact.takeCalls()) {
+        for (MortarImpact.FlareCall flare : this.impact.takeCalls()) {
             int gap = spec.landing().callGapTicks();
             int first = this.fight.calledLeft.isEmpty() ? this.clock.now()
                     : Math.max(this.clock.now(), this.fight.calledLeft.getLast().firesAt() + gap);
             List<HeldShell> called = this.magazine.call(spec.landing().calledShells(), spec);
             for (int i = 0; i < called.size(); i++) {
-                this.fight.calledLeft.add(new VolleyShell(MortarShells.asFired(called.get(i), spec), 0, Optional.of(flare),
-                        first + i * gap));
+                this.fight.calledLeft.add(new CalledShell(MortarShells.asFired(called.get(i), spec), flare, first + i * gap));
             }
         }
     }
@@ -155,8 +154,8 @@ final class MortarGuns {
     /** Fires the called shells whose turn has come, each where its flare lies. */
     private void fireCalledLeft() {
         while (!this.fight.calledLeft.isEmpty() && this.fight.calledLeft.getFirst().firesAt() <= this.clock.now()) {
-            VolleyShell next = this.fight.calledLeft.removeFirst();
-            next.laidAt().ifPresent(flare -> this.launch(FiredShell.called(next.shell(), this.arming.beginShot()), flare, next.barrel()));
+            CalledShell next = this.fight.calledLeft.removeFirst();
+            this.launch(FiredShell.called(next.shell(), this.arming.beginShot(), next.flare().struck()), next.flare().at(), 0);
         }
     }
 
@@ -208,8 +207,12 @@ final class MortarGuns {
         return this.turretAim;
     }
 
-    /** A shell of a volley or a call still to fire: the shell, the barrel it is in, where it is laid, the tick it fires. */
+    /** A shell of a volley still to fire: the shell, the barrel it is in, where it is laid, the tick it fires. */
     private record VolleyShell(HeldShell shell, int barrel, Optional<Vec2> laidAt, int firesAt) {
+    }
+
+    /** A shell called onto a flare, still to fire: the shell, the call, the tick it fires. */
+    private record CalledShell(HeldShell shell, MortarImpact.FlareCall flare, int firesAt) {
     }
 
     /** What a fight changes; a wave's end replaces it whole. */
@@ -217,7 +220,7 @@ final class MortarGuns {
     private static final class GunsFight {
         private final List<VolleyShell> volleyLeft = new ArrayList<>();
         /** Shells called onto a flare, still to fire, in the order they fire. */
-        private final List<VolleyShell> calledLeft = new ArrayList<>();
+        private final List<CalledShell> calledLeft = new ArrayList<>();
         private final FireClock clock;
         /** How many periods the reload under way takes: the volley's factor times the load time of what it loads. */
         private double reloadPeriods = 1.0;

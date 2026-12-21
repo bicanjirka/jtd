@@ -43,6 +43,10 @@ final class TowerTermPictograms {
             Map.entry("tower.payload", "=tower.napalm_shell"),
             Map.entry("tower.flare", "=effect.revealed"),
             // Nuke
+            // Air Strike: a plane over three falling shells
+            Map.entry("tower.air_strike", "F M12 2.4L14.2 8.2L21 10V11.6L14.2 11L13.4 14.4L15.6 15.6V16.8L12 16L8.4 16.8V15.6L10.6 14.4L9.8 11L3 11.6V10L9.8 8.2Z ; F O6 20.4 1.4 O12 21.2 1.4 O18 20.4 1.4"),
+            // Ranging: a shell's arc onto a mark
+            Map.entry("tower.ranging", "T M3.4 18C6 7 15 5 19.4 14.8 ; S O19.6 18.4 2.6 ; F O19.6 18.4 1"),
             Map.entry("tower.nuke_shell", "F M6 9.6C6 6 8.6 3.4 12 3.4C15.4 3.4 18 6 18 9.6C18 11.4 16.6 12.6 15 12.6H14V17.2C14 18.4 15.6 19.6 18 20.8H6C8.4 19.6 10 18.4 10 17.2V12.6H9C7.4 12.6 6 11.4 6 9.6Z ; X M8.6 10.4C10.4 11.2 13.6 11.2 15.4 10.4"),
             // Lit
             Map.entry("tower.lit", "F O12 12 3.4 ; S O12 12 6.8 ; T M12 1.6V3.6 M12 20.4V22.4 M1.6 12H3.6 M20.4 12H22.4 M4.6 4.6L6 6 M18 18L19.4 19.4 M4.6 19.4L6 18 M18 6L19.4 4.6"),

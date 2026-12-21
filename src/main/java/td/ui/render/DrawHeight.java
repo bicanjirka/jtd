@@ -45,7 +45,7 @@ enum DrawHeight {
             case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
             // A Storm Cloud lasts over the crowd: what the player reads off enemies and towers stands over it.
             case StormCloudDraw _ -> LOW_AIR;
-            case FlockDraw _, EagleFlightDraw _, MissileDraw _, ThunderboltDraw _ -> HIGH_AIR;
+            case FlockDraw _, EagleFlightDraw _, MissileDraw _, ThunderboltDraw _, PlaneDraw _ -> HIGH_AIR;
             case CaptiveDraw captive -> captive.flies() ? HIGH_AIR : LOW_AIR;
             case ShatterDraw _ -> LOW_AIR;
             case TowerIceDraw _ -> LOW_AIR;

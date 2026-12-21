@@ -47,7 +47,8 @@ final class UpgradeTreePlans {
             tier(row(node("tier.2", 0f), node("mortar.overcharge", 1.3f), cluster("Heavy or Normal", 2.6f),
                     node("mortar.deep_crack", 4.6f), node("mortar.coated_shells", 6.35f))),
             tier(row(node("tier.3", 0f), cluster("Loading", 1.3f), node("mortar.lasting_mix", 6.35f))),
-            tier(row(node("tier.4", 0f), cluster("Order", 1.3f), node("mortar.fire_for_effect", 3.35f))));
+            tier(row(node("tier.4", 0f), cluster("Order", 1.3f), node("mortar.fire_for_effect", 3.35f),
+                    node("mortar.air_strike", 4.5f))));
 
     private static final UpgradeTreePlan SCORCHER = UpgradeTreePlan.of(
             tier(row(node("tier.0", 0f), node("scorcher.hot_flame", 1.8f), node("scorcher.long_stream", 3.4f))),

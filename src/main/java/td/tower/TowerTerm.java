@@ -7,6 +7,7 @@ import td.term.Term;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.beacon.LightfallMechanic;
+import td.tower.mortar.AirStrikeMechanic;
 import td.tower.sniper.AimFocus;
 import td.tower.sniper.SniperFlights;
 
@@ -49,6 +50,10 @@ public enum TowerTerm implements Term {
             + "drawn by lot join behind; a kind's share is how many of the shots it is over a long run"),
     BARRAGE("Barrage", Side.BUFF, "the front shells loaded together and fired one after another at one target"),
     CARPET_BOMBING("Carpet Bombing", Side.BUFF, "the front shells loaded together, a Normal between each two, and laid along the path with the middle one on the target"),
+    AIR_STRIKE("Air Strike", Side.BUFF, "a Mortar's spell: a plane flies the line the player draws and drops shells drawn "
+            + "as its {} draws them, from where the line starts on, its magazine untouched", MAGAZINE),
+    RANGING("Ranging", Side.BUFF, "the Mortar's currency: every " + AirStrikeMechanic.SHELLS_PER_UNIT + " of its "
+            + "shells that hurt an enemy earn one; a strike's shells and the shells its {} calls earn none", FLARE),
     NEST("Nest", Side.BUFF, "the missiles it holds ready: it loads one whenever it has room, so it is full at every "
             + "wave start, and with an enemy in range they launch one after another, each picking its own target"),
     SHADOW("Shadow", Side.BUFF, "magic damage that goes past {} and insulation; magic resist still holds",

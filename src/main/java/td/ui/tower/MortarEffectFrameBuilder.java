@@ -6,6 +6,7 @@ import td.tower.Tower;
 import td.tower.mortar.BlastMark;
 import td.tower.mortar.MortarScene;
 import td.tower.mortar.MortarTower;
+import td.tower.mortar.PlaneMark;
 import td.ui.being.BeingPoint;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.MomentLength;
@@ -14,6 +15,7 @@ import td.ui.render.BlastGroundDraw;
 import td.ui.render.BlastLook;
 import td.ui.render.FootDustDraw;
 import td.ui.render.MuzzleBlastDraw;
+import td.ui.render.PlaneDraw;
 import td.ui.render.PumpSteamDraw;
 import td.ui.render.ShellCarryDraw;
 import td.ui.render.TowerPose;
@@ -24,6 +26,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
@@ -56,6 +59,9 @@ final class MortarEffectFrameBuilder {
     private static final float NAPALM_SETTLED_HEAT = 0.1f;
     private static final float NAPALM_FLASH_HEAT = 2f / 3f - NAPALM_SETTLED_HEAT;
     private static final float NAPALM_LICKING_FLASH = 0.3f;
+    /** An Air Strike's plane from wingtip to wingtip, and how high its shadow falls below it, in cells. */
+    private static final float PLANE_SPAN_CELLS = 1.6f;
+    private static final float PLANE_HIGH_CELLS = 0.9f;
 
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
@@ -88,6 +94,19 @@ final class MortarEffectFrameBuilder {
         this.mouths(tower, mortar);
         this.shellCarry(tower, mortar);
         this.stride(tower, mortar);
+        Optional<PlaneMark> plane = mortar.plane();
+        if (plane.isPresent()) {
+            this.plane(plane.get());
+        }
+    }
+
+    /** An Air Strike's plane where it flies between ticks, its shadow below it. */
+    private void plane(PlaneMark plane) {
+        float t = (float) this.interpolationAlpha;
+        float x = (float) (plane.from().x() + (plane.at().x() - plane.from().x()) * t);
+        float y = (float) (plane.from().y() + (plane.at().y() - plane.from().y()) * t);
+        float high = PLANE_HIGH_CELLS * this.scale;
+        this.frame.addAt(new PlaneDraw(x, y, (float) plane.heading(), PLANE_SPAN_CELLS * this.scale, high), y + high);
     }
 
     /** {@code mark} as {@code look}, while the {@code lasts} ticks it is drawn for run. */

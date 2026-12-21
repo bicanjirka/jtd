@@ -174,6 +174,8 @@ final class PerkPictograms {
             Map.entry("mortar.overcharge", "F M8.6 2.4H15.4V11.6L12 17L8.6 11.6Z ; X M8.6 6.4H15.4 ; S M2.4 19H21.6 ; T M7 19L5.2 22.4 M17 19L18.8 22.4 M12 19V22.6"),
             // Fusion
             Map.entry("mortar.fusion", "=tower.nuke_shell"),
+            // Air Strike
+            Map.entry("mortar.air_strike", "=tower.air_strike"),
             // Rich Mix
             Map.entry("mortar.rich_mix", "F O7.4 13 3.6 ; S O16.6 13 3.6 ; T M7.4 6.4V8 M16.6 6.4V8"),
             // Heavy Powder

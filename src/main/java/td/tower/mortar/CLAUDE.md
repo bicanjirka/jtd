@@ -16,3 +16,5 @@
 - A coated Normal puts a share of a pulse of its payload's ground on what its blast reaches, through the ground's own
   `ZoneEffects.touch`: never a zone of its own, never a second hit.
 - The reload art reads the reload under way (`getCoolDownFraction`, `reloadTicks`), never one period.
+- An Air Strike draws its own shells through `MagazineSpec.draw` and never touches the magazine. Neither its shells nor
+  the ones its Flare calls charge a strike: how a shell was sent is its `FiredShell.Source`, never a flag beside it.

@@ -140,7 +140,7 @@ public final class TowerFixtures {
         return new ComposedTower<>(new TowerBlueprint<>(TowerFactory.Type.MORTAR, tree, MortarTower.BASE,
                 parts -> MortarTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies(), world.random(),
                         world.projectiles(), world.zones(),
-                        () -> world.level().paths().stream().map(PathRuntime::path).toList())),
+                        () -> world.level().paths().stream().map(PathRuntime::path).toList(), world::getBoard)),
                 world, x, y, world.towers().priceOf(TowerFactory.Type.MORTAR));
     }
 

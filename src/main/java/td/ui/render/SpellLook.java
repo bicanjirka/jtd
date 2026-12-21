@@ -26,6 +26,8 @@ public enum SpellLook {
     WHITEOUT,
     EAGLES,
     ICE_SHOCKWAVE,
+    /** A Mortar's plane over its line. */
+    AIR_STRIKE,
     /** A Beacon's light, thrown. */
     LIGHTFALL,
     /** A level's spell: the board holds an enemy or drives a tower. */

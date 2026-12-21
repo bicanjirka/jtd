@@ -8,6 +8,7 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.enemy.HitResult;
 import td.path.Vec2;
+import td.tower.AbilityBars;
 import td.tower.Arrivals;
 import td.tower.MomentMemory;
 import td.tower.ShotArming;
@@ -39,19 +40,21 @@ final class MortarImpact {
     private final ZoneRoster zones;
     private final MortarShells shells;
     private final MortarRules rules;
+    private final AbilityBars bars;
     private final List<BlastMark> blastMarks = new ArrayList<>();
     private List<Zone> flares = new ArrayList<>();
     private List<Aftershock> aftershocks = new ArrayList<>();
-    private List<Vec2> calls = new ArrayList<>();
+    private List<FlareCall> calls = new ArrayList<>();
 
     MortarImpact(EnemyRegistry enemies, ShotArming arming, TowerHits hits, ZoneRoster zones, MortarShells shells,
-                 MortarRules rules) {
+                 MortarRules rules, AbilityBars bars) {
         this.enemies = enemies;
         this.arming = arming;
         this.hits = hits;
         this.zones = zones;
         this.shells = shells;
         this.rules = rules;
+        this.bars = bars;
     }
 
     /** Lands each aftershock due by {@code gameTime}, and lets go of the blasts the board no longer draws then. */
@@ -65,7 +68,7 @@ final class MortarImpact {
     /**
      * A shell lands at {@code x, y} with the stats it was fired with: everything within its edge takes a hit, the core
      * at full damage, and carries Crack, and a Heavy's pick; it leaves its kind's ground, the aftershock to come, and a
-     * Flare's call.
+     * Flare's call. One that hurt an enemy charges an Air Strike, if it may.
      */
     void land(double x, double y, FiredShell shell, int gameTime) {
         MortarSpec spec = this.rules.now();
@@ -73,7 +76,7 @@ final class MortarImpact {
         TowerStats stats = shell.stats();
         Vec2 at = new Vec2(x, y);
         MortarShells.BlastRadii blast = this.shells.blastOf(shell);
-        this.burst(at, shell, blast, 1f, (enemy, inCore, hit) -> {
+        int caught = this.burst(at, shell, blast, 1f, (enemy, inCore, hit) -> {
             this.arming.report(enemy, HitKind.BLAST, enemy.isDead());
             this.crack(enemy, spec);
             this.carryPayload(enemy, shell, spec);
@@ -81,6 +84,9 @@ final class MortarImpact {
                 this.rideHeavy(enemy, spec.heavy(), inCore, stats, hit.credited());
             }
         });
+        if (caught > 0 && shell.charges()) {
+            this.bars.earn(AirStrikeMechanic.SHELL_UNITS);
+        }
         if (kind.irradiatesTheBoard()) {
             this.irradiateTheBoard();
         }
@@ -95,15 +101,15 @@ final class MortarImpact {
         }
         this.blastMarks.add(mark);
         if (shell.calls() && kind.callsFire() && landing.calledShells() > 0) {
-            this.calls.add(at);
+            this.calls.add(new FlareCall(at, shell.struck()));
         }
     }
 
     /**
      * Everything within {@code blast}'s edge around {@code at} takes {@code share} of {@code shell}'s hit, the core in
-     * full and the edge its share of that; {@code then} follows each hit that was not dodged.
+     * full and the edge its share of that; {@code then} follows each hit that was not dodged. How many it hurt.
      */
-    private void burst(Vec2 at, FiredShell shell, MortarShells.BlastRadii blast, float share, AfterHit then) {
+    private int burst(Vec2 at, FiredShell shell, MortarShells.BlastRadii blast, float share, AfterHit then) {
         ShellKind kind = shell.kind();
         TowerStats stats = shell.stats();
         float damage = kind.damage(stats) * share;
@@ -125,6 +131,7 @@ final class MortarImpact {
             }
         }
         this.hits.noteBlast(credited, caught);
+        return caught;
     }
 
     /** The ground bursts again where a shell landed: damage only, no Crack, rider, ground or call. */
@@ -136,12 +143,12 @@ final class MortarImpact {
                 .inTremor(shock.tremor()));
     }
 
-    /** The points where Flares landed and called shells since it last took them, oldest first. */
-    List<Vec2> takeCalls() {
+    /** The Flares that landed and called shells since it last took them, oldest first. */
+    List<FlareCall> takeCalls() {
         if (this.calls.isEmpty()) {
             return List.of();
         }
-        List<Vec2> taken = List.copyOf(this.calls);
+        List<FlareCall> taken = List.copyOf(this.calls);
         this.calls.clear();
         return taken;
     }
@@ -220,6 +227,10 @@ final class MortarImpact {
         this.flares = new ArrayList<>();
         this.aftershocks = new ArrayList<>();
         this.calls = new ArrayList<>();
+    }
+
+    /** A Flare's call: where it landed, and whether an Air Strike dropped it. */
+    record FlareCall(Vec2 at, boolean struck) {
     }
 
     /** What follows a blast's hit on an enemy that did not dodge it. */

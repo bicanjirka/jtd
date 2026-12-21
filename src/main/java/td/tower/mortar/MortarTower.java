@@ -1,5 +1,6 @@
 package td.tower.mortar;
 
+import td.board.BoardGeometry;
 import td.damage.DamageUnits;
 import td.enemy.EnemyRegistry;
 import td.path.Path;
@@ -15,6 +16,7 @@ import td.tower.TowerParts;
 import td.tower.TowerSheetContent;
 import td.tower.TowerStat;
 import td.tower.TowerVisitor;
+import td.tower.spell.SpellCaster;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeNode;
 import td.util.RandomSource;
@@ -65,6 +67,8 @@ public final class MortarTower implements TowerKind {
     private final MortarMagazine magazine;
     private final MortarImpact impact;
     private final MortarGuns guns;
+    private final AirStrike strike;
+    private final MortarSpellCaster caster;
     private final MortarScene scene;
     private final MortarSheet sheet;
     private final MortarNodeWords words;
@@ -75,6 +79,8 @@ public final class MortarTower implements TowerKind {
         this.magazine = parts.magazine();
         this.impact = parts.impact();
         this.guns = parts.guns();
+        this.strike = parts.strike();
+        this.caster = parts.caster();
         this.scene = parts.scene();
         this.sheet = parts.sheet();
         this.words = parts.words();
@@ -82,12 +88,12 @@ public final class MortarTower implements TowerKind {
 
     /**
      * Its behaviour from {@code parts}, holding {@code mechanics}: it shells {@code enemies} along {@code paths}, the
-     * loaded level's, and fires into {@code projectiles} and {@code zones}.
+     * loaded level's, fires into {@code projectiles} and {@code zones}, and sends its Air Strike across {@code board}.
      */
     public static MortarTower of(TowerParts parts, OwnedMechanics<MortarMechanic> mechanics,
                                  EnemyRegistry enemies, RandomSource random, ProjectileRoster projectiles,
-                                 ZoneRoster zones, Supplier<List<Path>> paths) {
-        return new MortarTower(MortarParts.of(parts, mechanics, enemies, random, projectiles, zones, paths));
+                                 ZoneRoster zones, Supplier<List<Path>> paths, Supplier<BoardGeometry> board) {
+        return new MortarTower(MortarParts.of(parts, mechanics, enemies, random, projectiles, zones, paths, board));
     }
 
     /** What a frame, the pane and the save read of it. */
@@ -133,6 +139,7 @@ public final class MortarTower implements TowerKind {
     @Override
     public void settle(int gameTime) {
         this.impact.settle(gameTime);
+        this.strike.settle();
     }
 
     @Override
@@ -151,6 +158,12 @@ public final class MortarTower implements TowerKind {
     public void endFight() {
         this.guns.endFight();
         this.impact.endFight();
+        this.strike.endFight();
+    }
+
+    @Override
+    public Optional<SpellCaster> spellCaster() {
+        return this.caster.owned() ? Optional.of(this.caster) : Optional.empty();
     }
 
     @Override

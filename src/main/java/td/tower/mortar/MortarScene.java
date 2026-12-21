@@ -8,6 +8,7 @@ import td.util.ThreadConfined;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
@@ -23,15 +24,17 @@ public final class MortarScene {
     private final MortarProfiles profiles;
     private final MortarGuns guns;
     private final MortarImpact impact;
+    private final AirStrike strike;
 
     MortarScene(TowerStatPublisher published, OwnedMechanics<MortarMechanic> mechanics, MortarMagazine magazine,
-                MortarProfiles profiles, MortarGuns guns, MortarImpact impact) {
+                MortarProfiles profiles, MortarGuns guns, MortarImpact impact, AirStrike strike) {
         this.published = published;
         this.mechanics = mechanics;
         this.magazine = magazine;
         this.profiles = profiles;
         this.guns = guns;
         this.impact = impact;
+        this.strike = strike;
     }
 
     /** Whether a range upgrade carries it past its base range, which a longer barrel shows. */
@@ -119,5 +122,10 @@ public final class MortarScene {
     /** Blasts that went off in the last few ticks, for the detonation the board draws. */
     public List<BlastMark> getBlastMarks() {
         return this.impact.blastMarks();
+    }
+
+    /** Its Air Strike's plane, while one is in the air. */
+    public Optional<PlaneMark> plane() {
+        return this.strike.mark();
     }
 }
