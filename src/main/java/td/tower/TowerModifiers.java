@@ -27,6 +27,11 @@ public final class TowerModifiers {
         return flat(TowerStat.ATTACK_SPEED, fraction);
     }
 
+    /** What Frenzy adds, whoever grants it and for however long. */
+    public static StatModifiers<TowerStat> frenzy() {
+        return attackSpeed(0.30f);
+    }
+
     public static StatModifiers<TowerStat> critChance(float fraction) {
         return flat(TowerStat.CRIT_CHANCE, fraction);
     }

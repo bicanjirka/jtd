@@ -17,11 +17,13 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * Who casts a spell the player asked for, and on what: the ready tower of its source, the selected one first, then the
- * one ready longest, then the one built first; and the aim the player's input makes on the board now.
+ * Who casts a spell the player asked for, and on what: the level's own spell, or the ready tower of its source, the
+ * selected one first, then the one ready longest, then the one built first; and the aim the player's input makes on
+ * the board now.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class CastResolver {
@@ -33,13 +35,15 @@ final class CastResolver {
     private final EnemyRegistry enemies;
     private final EnemySelection enemySelection;
     private final Supplier<BoardGeometry> board;
+    private final Function<LevelSpell, SpellCaster> levelSpells;
 
     CastResolver(TowerRoster towers, EnemyRegistry enemies, EnemySelection enemySelection,
-                 Supplier<BoardGeometry> board) {
+                 Supplier<BoardGeometry> board, Function<LevelSpell, SpellCaster> levelSpells) {
         this.towers = towers;
         this.enemies = enemies;
         this.enemySelection = enemySelection;
         this.board = board;
+        this.levelSpells = levelSpells;
     }
 
     /** The ready tower that casts {@code cast}, and its aim, if a ready tower and an aim on the board are there. */
@@ -49,11 +53,23 @@ final class CastResolver {
             return Optional.empty();
         }
         Ready caster = ready.get(Math.floorMod(cast.skip(), ready.size()));
-        return this.aimOf(cast.aim(), caster).map(aim -> new Resolved(caster.tower(), caster.caster(), aim));
+        return this.aimOf(cast.aim(), caster, selection)
+                .map(aim -> new Resolved(caster.tower(), caster.caster(), aim));
     }
 
-    /** The towers of {@code source} with a charge ready and their casters, in the order they cast. */
+    /** The casters of {@code source} with a charge ready, in the order they cast: the level's, or its towers'. */
     List<Ready> ready(SpellSource source, CellHighlight selection) {
+        return switch (source) {
+            case SpellSource.OfLevel level -> {
+                SpellCaster caster = this.levelSpells.apply(level.spell());
+                SpellOffer offer = caster.offer();
+                yield offer.ready() ? List.of(new Ready(Optional.empty(), caster, offer)) : List.of();
+            }
+            case SpellSource.OfTower _ -> this.readyTowers(source, selection);
+        };
+    }
+
+    private List<Ready> readyTowers(SpellSource source, CellHighlight selection) {
         List<Tower> all = this.towers.all();
         int scale = this.board.get().scale();
         List<Ranked> ready = new ArrayList<>();
@@ -68,31 +84,44 @@ final class CastResolver {
             }
             SpellOffer offer = caster.get().offer();
             if (offer.ready()) {
-                ready.add(new Ranked(new Ready(tower, caster.get(), offer), selection.selects(tower, scale), built));
+                ready.add(new Ranked(new Ready(Optional.of(tower), caster.get(), offer), selection.selects(tower, scale),
+                        built));
             }
         }
         return ready.stream().sorted(CAST_ORDER).map(Ranked::ready).toList();
     }
 
-    /** The first tower of {@code source} that owns its spell, ready or not. */
+    /** The level's spell of {@code source}, or the first tower of it that owns its spell, ready or not. */
     Optional<SpellCaster> anyCaster(SpellSource source) {
-        return this.towers.all().stream().filter(source::castBy).flatMap(tower -> tower.spellCaster().stream())
-                .findFirst();
+        return switch (source) {
+            case SpellSource.OfLevel level -> Optional.of(this.levelSpells.apply(level.spell()));
+            case SpellSource.OfTower _ -> this.towers.all().stream().filter(source::castBy)
+                    .flatMap(tower -> tower.spellCaster().stream()).findFirst();
+        };
     }
 
-    /** The enemy selected now, alive. */
-    Optional<SpellAim> onSelection() {
-        return this.enemySelection.selectedAlive().map(SpellAim::on);
+    /**
+     * What is selected now, as a spell aimed as {@code shape} takes it: the enemy selected, alive, or for a spell that
+     * takes a tower too, the tower {@code selection} selects.
+     */
+    Optional<SpellAim> onSelection(AimShape shape, CellHighlight selection) {
+        Optional<SpellAim> enemy = this.enemySelection.selectedAlive().map(SpellAim::on);
+        if (enemy.isPresent() || shape != AimShape.UNIT) {
+            return enemy;
+        }
+        int scale = this.board.get().scale();
+        return this.towers.all().stream().filter(tower -> selection.selects(tower, scale)).findFirst()
+                .map(tower -> SpellAim.at(new Vec2(tower.getX(), tower.getY())));
     }
 
     /** The aim {@code input} makes for the spell {@code caster} casts, if it is on the board. */
-    private Optional<SpellAim> aimOf(AimInput input, Ready caster) {
+    private Optional<SpellAim> aimOf(AimInput input, Ready caster, CellHighlight selection) {
         AimShape shape = caster.offer().shape();
         BoardGeometry on = this.board.get();
         return switch (input) {
             case AimInput.None _ -> shape == AimShape.GLOBAL ? Optional.of(SpellAim.at(new Vec2(0, 0)))
                     : Optional.empty();
-            case AimInput.AtSelection _ -> this.onSelection();
+            case AimInput.AtSelection _ -> this.onSelection(shape, selection);
             case AimInput.AtPoint point -> on.containsPoint(point.at().x(), point.at().y())
                     ? Optional.of(this.pointed(point.at(), caster)) : Optional.empty();
             case AimInput.Drawn drawn -> on.containsPoint(drawn.from().x(), drawn.from().y())
@@ -113,12 +142,14 @@ final class CastResolver {
                 enemy -> caster.caster().preview(SpellAim.on(enemy)).valid()).map(SpellAim::on).orElse(SpellAim.at(at));
     }
 
-    /** A cast resolved: the tower, its spell, and the aim. */
-    record Resolved(Tower tower, SpellCaster caster, SpellAim aim) {
+    /** A cast resolved: the tower that casts it, none for the level's, its spell, and the aim. */
+    record Resolved(Optional<Tower> tower, SpellCaster caster, SpellAim aim) {
     }
 
-    /** A tower with a charge ready, its caster as read once, and what that caster offered. */
-    record Ready(Tower tower, SpellCaster caster, SpellOffer offer) {
+    /**
+     * A caster with a charge ready, as read once, and what it offered: a tower's, or the level's with no tower.
+     */
+    record Ready(Optional<Tower> tower, SpellCaster caster, SpellOffer offer) {
     }
 
     private record Ranked(Ready ready, boolean selected, int built) {

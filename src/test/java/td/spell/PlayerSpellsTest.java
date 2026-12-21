@@ -32,6 +32,8 @@ class PlayerSpellsTest {
 
     /** The source every fake tower is: a fake reports itself as one type. */
     private static final SpellSource SOURCE = new SpellSource.OfTower(TowerFactory.Type.SNIPER);
+    /** The tick a cast lands on, where the tick plays no part. */
+    private static final int TICK = 1;
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
     private final PlayerSpells spells = this.world.spells();
@@ -69,7 +71,7 @@ class PlayerSpellsTest {
 
         this.spells.request(at(enemy.position()));
         boolean castBefore = !caster.casts().isEmpty();
-        this.spells.castDue(true, CellHighlight.none());
+        this.spells.castDue(TICK, true, CellHighlight.none());
 
         assertThat(castBefore).isFalse();
         assertThat(caster.casts()).singleElement().extracting(SpellAim::enemy).isEqualTo(Optional.of(enemy));
@@ -82,7 +84,7 @@ class PlayerSpellsTest {
         this.spells.publishBar(CellHighlight.none());
 
         this.spells.request(at(cell(8, 8)));
-        this.spells.castDue(true, CellHighlight.none());
+        this.spells.castDue(TICK, true, CellHighlight.none());
 
         assertThat(caster.casts()).isEmpty();
         assertThat(caster.offer().ready()).isTrue();
@@ -101,7 +103,7 @@ class PlayerSpellsTest {
         this.spells.publishBar(CellHighlight.none());
 
         this.spells.request(at(untakeable.position()));
-        this.spells.castDue(true, CellHighlight.none());
+        this.spells.castDue(TICK, true, CellHighlight.none());
 
         assertThat(caster.casts()).singleElement().extracting(SpellAim::enemy).isEqualTo(Optional.of(takeable));
     }
@@ -113,8 +115,8 @@ class PlayerSpellsTest {
         this.spells.publishBar(CellHighlight.none());
 
         this.spells.request(at(cell(8, 8)));
-        this.spells.castDue(false, CellHighlight.none());
-        this.spells.castDue(true, CellHighlight.none());
+        this.spells.castDue(TICK, false, CellHighlight.none());
+        this.spells.castDue(TICK, true, CellHighlight.none());
 
         assertThat(caster.casts()).isEmpty();
         assertThat(this.slot().refusals()).isZero();
@@ -128,7 +130,7 @@ class PlayerSpellsTest {
         tower.beginTick(1);
 
         this.spells.request(at(cell(8, 8)));
-        this.spells.castDue(true, CellHighlight.none());
+        this.spells.castDue(TICK, true, CellHighlight.none());
 
         assertThat(caster.casts()).isEmpty();
         assertThat(this.slot().state()).isEqualTo(SpellBar.State.CHARGING);
@@ -144,10 +146,10 @@ class PlayerSpellsTest {
         this.built(selected, 6, 2);
 
         this.spells.request(at(cell(8, 8)));
-        this.spells.castDue(true, CellHighlight.select(6, 2));
+        this.spells.castDue(TICK, true, CellHighlight.select(6, 2));
         boolean selectedCastFirst = selected.casts().size() == 1 && longest.casts().isEmpty();
         this.spells.request(at(cell(8, 8)));
-        this.spells.castDue(true, CellHighlight.none());
+        this.spells.castDue(TICK, true, CellHighlight.none());
 
         assertThat(selectedCastFirst).isTrue();
         assertThat(longest.casts()).hasSize(1);
@@ -162,7 +164,7 @@ class PlayerSpellsTest {
         this.built(second, 4, 2);
 
         this.spells.request(new CastRequest(SOURCE, 1, new AimInput.AtPoint(cell(8, 8))));
-        this.spells.castDue(true, CellHighlight.none());
+        this.spells.castDue(TICK, true, CellHighlight.none());
 
         assertThat(first.casts()).isEmpty();
         assertThat(second.casts()).hasSize(1);
@@ -192,7 +194,7 @@ class PlayerSpellsTest {
 
         boolean valid = this.spells.sight(at(point), CellHighlight.none()).valid();
         this.spells.request(at(point));
-        this.spells.castDue(true, CellHighlight.none());
+        this.spells.castDue(TICK, true, CellHighlight.none());
 
         assertThat(caster.casts().isEmpty()).isEqualTo(!valid);
     }
@@ -205,7 +207,7 @@ class PlayerSpellsTest {
 
         boolean valid = this.spells.sight(noAim, CellHighlight.none()).valid();
         this.spells.request(noAim);
-        this.spells.castDue(true, CellHighlight.none());
+        this.spells.castDue(TICK, true, CellHighlight.none());
 
         assertThat(valid).isTrue();
         assertThat(global.casts()).hasSize(1);
@@ -218,10 +220,10 @@ class PlayerSpellsTest {
         this.built(caster, 2, 2);
 
         this.world.playtestRules().setSpellsCastThemselves(false);
-        this.spells.castDue(true, CellHighlight.none());
+        this.spells.castDue(TICK, true, CellHighlight.none());
         boolean castWhileOff = !caster.casts().isEmpty();
         this.world.playtestRules().setSpellsCastThemselves(true);
-        this.spells.castDue(true, CellHighlight.none());
+        this.spells.castDue(TICK, true, CellHighlight.none());
 
         assertThat(castWhileOff).isFalse();
         assertThat(caster.casts()).containsExactly(own);
@@ -235,8 +237,8 @@ class PlayerSpellsTest {
         List<SpellSource> saved = this.spells.slots();
 
         this.spells.request(at(cell(8, 8)));
-        this.spells.restore(saved);
-        this.spells.castDue(true, CellHighlight.none());
+        this.spells.restore(saved, 0);
+        this.spells.castDue(TICK, true, CellHighlight.none());
 
         assertThat(saved).containsExactly(SOURCE);
         assertThat(this.spells.slots()).isEqualTo(saved);
@@ -281,7 +283,7 @@ class PlayerSpellsTest {
         this.spells.publishBar(CellHighlight.none());
         SpellBar unchanged = this.spells.bar();
         this.spells.request(at(cell(8, 8)));
-        this.spells.castDue(true, CellHighlight.none());
+        this.spells.castDue(TICK, true, CellHighlight.none());
         this.spells.publishBar(CellHighlight.none());
 
         assertThat(unchanged).isSameAs(first);

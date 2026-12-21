@@ -340,6 +340,11 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     }
 
     @Override
+    public boolean attacks() {
+        return !this.made.kind().isPassive();
+    }
+
+    @Override
     public void receiveStatus(TowerStatus status) {
         this.made.parts().statuses().grant(status);
     }

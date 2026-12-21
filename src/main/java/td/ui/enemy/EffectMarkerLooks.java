@@ -26,6 +26,7 @@ public final class EffectMarkerLooks {
             case SUNDERED -> MarkerLook.SUNDERED;
             case EXPOSED -> MarkerLook.EXPOSED;
             case PRIORITY -> MarkerLook.PRIORITY;
+            case TETHERED -> MarkerLook.TETHERED;
             case DAZED -> MarkerLook.DAZED;
             case DOOM -> MarkerLook.DOOM;
             case BLIGHT -> MarkerLook.BLIGHT;

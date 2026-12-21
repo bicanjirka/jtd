@@ -49,6 +49,7 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
     private final OwnedMechanics<Mechanic> mechanics;
     private StatModifiers<TowerStat> given = StatModifiers.none();
     private Optional<SpellCaster> caster = Optional.empty();
+    private boolean passive;
 
     private FakeTower(GameWorld world, TowerParts parts, MechanicCatalogue<Mechanic> mechanics) {
         this.world = world;
@@ -93,6 +94,13 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
         return tower;
     }
 
+    /** A tower with no upgrades that never attacks, as one that only gives does. */
+    public static ComposedTower<FakeTower> passive(GameWorld context, int x, int y) {
+        ComposedTower<FakeTower> tower = offering(context, x, y, UpgradeTree.none());
+        tower.kind().passive = true;
+        return tower;
+    }
+
     @Override
     public Optional<SpellCaster> spellCaster() {
         return this.caster;
@@ -134,7 +142,7 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
 
     @Override
     public boolean isPassive() {
-        return false;
+        return this.passive;
     }
 
     @Override

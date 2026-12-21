@@ -107,6 +107,7 @@ public final class MarkerLooks {
         colors.put(MarkerLook.SUNDERED, new Color(190, 190, 200));
         colors.put(MarkerLook.EXPOSED, new Color(255, 215, 80));
         colors.put(MarkerLook.PRIORITY, new Color(230, 62, 52));
+        colors.put(MarkerLook.TETHERED, new Color(160, 90, 230));
         colors.put(MarkerLook.SELECTION, new Color(255, 255, 255));
         colors.put(MarkerLook.DISRUPTION, new Color(235, 90, 200));
         colors.put(MarkerLook.SPAWN_BURST, Color.WHITE);

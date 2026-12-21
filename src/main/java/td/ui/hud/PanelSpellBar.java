@@ -25,6 +25,7 @@ import td.util.ThreadConfined;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -51,6 +52,8 @@ public final class PanelSpellBar extends JPanel {
     /** How long a tile's border shows a press it could not take, or a cast the engine refused. */
     private static final int FLASH_MILLIS = 300;
     /** The spells only one fork of a tower casts, and that fork's look. */
+    /** What a level's own spells wear, apart from every tower's colour. */
+    private static final Color LEVEL_ACCENT = new Color(0xA05AE6);
     private static final Map<SpellLook, TowerLook> FORKS = Map.of(SpellLook.STORM_CLOUD, TowerLook.STORMCALLER,
             SpellLook.EFFIGY, TowerLook.HEXER);
 
@@ -161,15 +164,20 @@ public final class PanelSpellBar extends JPanel {
             this.looks[i] = look;
             tile.setIcon(new PaintedIcon(ICON_SIZE, ICON_SIZE, g2 -> SpellTileMarks.paint(g2, look, ICON_SIZE)));
         }
-        ControlFace face = ControlFace.tile(this.flashing[i] ? Hud.SHORT : TowerLooks.color(casterOf(slot.source(), look)))
+        ControlFace face = ControlFace.tile(this.flashing[i] ? Hud.SHORT : accentOf(slot.source(), look))
                 .withChip(String.valueOf(slot.source().key())).withDimmed(slot.state() != SpellBar.State.READY);
         tile.setFace(slot.state() == SpellBar.State.EMPTY ? face : face.withTag(TileTag.ofCount(slot.ready())));
     }
 
-    /** The look of the tower that casts {@code spell}: a Burst's fork, where the spell is one fork's. */
-    private static TowerLook casterOf(SpellSource source, SpellLook spell) {
+    /**
+     * The colour of who casts {@code spell}: a level's own violet, or the look of the tower, a Burst's fork where the
+     * spell is one fork's.
+     */
+    private static Color accentOf(SpellSource source, SpellLook spell) {
         return switch (source) {
-            case SpellSource.OfTower tower -> FORKS.getOrDefault(spell, TowerBodyLooks.lookFor(tower.type()));
+            case SpellSource.OfLevel _ -> LEVEL_ACCENT;
+            case SpellSource.OfTower tower -> TowerLooks.color(FORKS.getOrDefault(spell,
+                    TowerBodyLooks.lookFor(tower.type())));
         };
     }
 

@@ -126,7 +126,10 @@ public enum EffectKind implements Term {
     SEALED("Seal", EffectRule.of(EffectCategory.BUFF).perStack(EnemyStat.MOVE_SPEED, StatModifier.setTo(0f))
             .tagged(EffectTag.STOPS, EffectTag.NOT_RENEWED).helpsCarrier()),
     /** Less tenacity, the only thing that lowers it: what is put on it lasts longer, and its fuel comes in stronger. */
-    AGES("Ages", EffectRule.of(EffectCategory.DEBUFF).perStack(EnemyStat.TENACITY, -15f));
+    AGES("Ages", EffectRule.of(EffectCategory.DEBUFF).perStack(EnemyStat.TENACITY, -15f)),
+    /** Held by the board itself: it can neither hide nor dodge. Laid at its full length, whatever keeps others out. */
+    TETHERED("Tether", EffectRule.of(EffectCategory.SPOTTED).perStack(EnemyStat.STEALTH, StatModifier.setTo(0f))
+            .perStack(EnemyStat.AGILITY, StatModifier.capAtShareOfBase(0f)));
 
     /** The most stacks of a debuff that takes armor, magic resist, plating or insulation. */
     private static final int MOST_DEFENCE_STACKS = 20;

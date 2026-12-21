@@ -83,6 +83,7 @@ public class GameWorld {
         this.enemies.addWalkEndListener(new WalkSettlement(this.economy, this.playtestRules));
         this.enemies.addWalkEndListener(this.towers.experienceAwarder());
         this.spells = new PlayerSpells(this.towers, this.enemies, this.enemySelection, this::getBoard,
+                () -> this.level().spells(),
                 this.playtestRules::spellsCastThemselves);
     }
 

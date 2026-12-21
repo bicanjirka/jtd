@@ -187,14 +187,21 @@ holds one charge: its bar fills no further than its cost, kept or not, and the t
 Scorcher sets one captive loose at a time, and an Aerie casts again only once its eagles are home or its ring has
 crossed the board.
 
-The spell bar left of the tower tiles has a tile for each tower type with such a spell, in the order they were first
-built, keyed `1` to `9`. Its count is how many of those towers hold a charge; the tower that casts is the selected one if
-it is ready, else the one ready longest. A spell is aimed one of three ways: on an enemy (Long Shot, Effigy, Soul
-Hunt, Eagles), at a spot whose circle shows its reach (Storm Cloud, Whiteout), or along a lane from the tower towards
-the pointer (Dragon's Flight). A spell that takes no aim (Ice Shockwave) casts as soon as its key or tile is pressed.
+A level may give spells of its own, apart from the towers': The Rift gives the Tether. The Tether is a stock, not a
+bar: the level starts with one cast, each round won adds one, at most two are held, and a save keeps them. Cast on an
+enemy, a hidden one too, it holds it for 3 s: Daze, if the enemy doesn't shrug it off, and Priority and Tether, which
+hold on any enemy, a Boss too. Cast on a tower that attacks, it gives Frenzy for 9 s.
+
+The spell bar left of the tower tiles has a tile for each of the level's spells, keyed `1` and `2`, then one for each
+tower type with such a spell, in the order they were first built, keyed `3` on in the toolbar's order. Its count is how
+many of those towers hold a charge, or how many casts a level's stock holds; the tower that casts is the selected one if
+it is ready, else the one ready longest. A spell is aimed one of four ways: on an enemy (Long Shot, Effigy, Soul
+Hunt, Eagles), on an enemy or a tower (Tether), at a spot whose circle shows its reach (Storm Cloud, Whiteout), or
+along a lane from the tower towards the pointer (Dragon's Flight). A spell that takes no aim (Ice Shockwave) casts as
+soon as its key or tile is pressed.
 
 - **Hold** a spell's key, point, and let go: it casts there.
-- **Tap** it: a spell cast on an enemy casts on the selected enemy if it can; otherwise, as after a click on its tile,
+- **Tap** it: a spell cast on an enemy casts on the selected enemy if it can, the Tether on the selected tower too; otherwise, as after a click on its tile,
   it waits in hand for a click on the board. The same key or tile again passes it to the next ready tower of that type.
 - An aim it cannot land shows red, and a click there casts nothing and flashes the tile; so does the key of a spell with
   no charge ready. A cast the game refuses when it comes keeps its charge and flashes the tile too.
@@ -348,7 +355,7 @@ strikes. A demon's head dives onto an enemy as its Doom comes due and bites as i
   healing and Irradiated show larger the stronger they are.
 - **Gripping it**: what holds it back — a blue tint and a rim of ice for a Chill, a pool of tar, chains for an anchor, tendrils for the
   Obelisk's drag.
-- **A belt at its feet**: weaknesses and marks (Toll, Expose, Vulnerable, Priority, Sunder, Crack and the like) as
+- **A belt at its feet**: weaknesses and marks (Toll, Expose, Vulnerable, Priority, Tether, Sunder, Crack and the like) as
   symbols in a fixed order, three in a row and the rest piled. A stacking mark fills from below as it stacks and is
   full, edged white, at its cap. Where a neighbour leaves no room for symbols the belt shows as small beads,
   told apart by colour and shape.
@@ -380,6 +387,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Sunder | Weakness | Debuff | Each stack: Armor -5, up to 20 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
 | Expose | Mark | Debuff | Each stack: Agility and Resilience -25, more and stronger crits on it, up to 3 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Priority | Mark | Debuff | Physical damage taken and Magic damage taken +15%, and a tower that picks one target picks it. |
+| Tether | Mark | Debuff | It can't hide or gain Invisibility, and it can't dodge: its Agility counts as none unless it is lower still. Held past Tenacity and every immunity. |
 | Daze | Control | Debuff | Stops it, keeps its abilities from firing and breaks what it is casting, like Freeze; it can't dodge: its Agility counts as none unless it is lower still. |
 | Doom | Hex | Debuff | When it ends, it takes a share of all the damage it took while it lasted, as true shadow damage: no resist or debuff changes it. A Hexer holds one at a time for each enemy a cast curses. |
 | Blight | Hex | Debuff | It has Poison for as long as this lasts, and a slow that grows to its strongest as it ends. |
@@ -410,7 +418,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Term | Side | What it does |
 |---|---|---|
 | Steady Aim | Buff | Each shot adds a stack, kept across targets and kills; 3 s after the last shot a stack fades, then the next. |
-| Frenzy | Buff | Faster attacks for the next few shots; a second one starts them over. |
+| Frenzy | Buff | Faster attacks for the next few shots, or for a while; a second one starts it over. |
 | Haste | Buff | Faster attacks for a while. |
 | Fourth Shot | Buff | A shot that is sure to crit. |
 | Silver Round | Buff | A shot of magic damage that ignores some magic resist. |

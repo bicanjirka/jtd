@@ -74,6 +74,8 @@ import td.save.SpellsSave;
 import td.save.TowerSave;
 import td.spell.AimInput;
 import td.spell.CastRequest;
+import td.spell.LevelSpell;
+import td.spell.LevelSpellSet;
 import td.spell.SpellSource;
 import td.stat.DisruptionAura;
 import td.stat.TowerFreeze;
@@ -322,6 +324,35 @@ class GameEngineTest {
 
         assertThat(castBetweenWaves).isFalse();
         assertThat(caster.casts()).hasSize(1);
+    }
+
+    @Test
+    void theTethersStockIsSavedWithTheRoundAndARestartPutsBackACastSpentInIt() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("slow"), RoundDefinition.of("slow")), 1000)
+                .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("slow").withBaseSpeed(0.1f)))
+                .withSpells(LevelSpellSet.basic(LevelSpell.TETHER)));
+        engine.getGameWorld().playtestRules().setSpellsCastThemselves(false);
+        engine.nextWave();
+        engine.doTick(1);
+        engine.getGameWorld().enemies().getEnemies()[0].doDamage(Damage.physical(1_000_000));
+        engine.doTick(2);
+        int afterARound = engine.getGameWorld().spells().stock();
+        GameSave beforeSending = engine.save().orElseThrow();
+        engine.nextWave();
+        engine.doTick(3000);
+        EnemyMob walking = engine.getGameWorld().enemies().getEnemies()[0];
+        engine.getGameWorld().spells().request(new CastRequest(new SpellSource.OfLevel(LevelSpell.TETHER), 0,
+                new AimInput.AtPoint(new Vec2(walking.getX(), walking.getY()))));
+        engine.doTick(3001);
+        int afterACast = engine.getGameWorld().spells().stock();
+
+        engine.restartWave();
+
+        assertThat(afterARound).isEqualTo(2);
+        assertThat(beforeSending.spells().stock()).isEqualTo(2);
+        assertThat(afterACast).isEqualTo(1);
+        assertThat(engine.getGameWorld().spells().stock()).isEqualTo(2);
     }
 
     @Test

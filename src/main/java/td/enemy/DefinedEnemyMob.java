@@ -335,6 +335,13 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
     }
 
+    @Override
+    public void impose(Effect effect) {
+        if (!this.life.errand().isAway()) {
+            this.effects.impose(effect, this.trace.observer());
+        }
+    }
+
     /**
      * Lays {@code own}, a debuff a rule of its fight gives it, at its full length whatever its tenacity; what its traits
      * keep out they keep out of this too.

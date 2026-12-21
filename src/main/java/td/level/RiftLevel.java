@@ -29,6 +29,8 @@ import td.enemy.SpawnEnemiesAction;
 import td.path.PathColor;
 import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
+import td.spell.LevelSpell;
+import td.spell.LevelSpellSet;
 import td.wave.PathDefinition;
 import td.wave.RoundDefinition;
 import td.zone.Zone;
@@ -197,7 +199,8 @@ final class RiftLevel {
             .withGround(BoardGround.of(0x22172E, GroundMotif.FISSURES, 0x2D1C3F)
                     .withLight(BoardLight.of(0xE0C8FF, 0x0C0818, 0x5A4878)).withHaze(0.18f)
                     .withSign(GroundSign.SEAM, "monolith"))
-            .withCustomRankedEnemies(List.of(ECHO, MIRAGE, HERALD, ECLIPSE, MonolithEnemy.monolith()));
+            .withCustomRankedEnemies(List.of(ECHO, MIRAGE, HERALD, ECLIPSE, MonolithEnemy.monolith()))
+            .withSpells(LevelSpellSet.basic(LevelSpell.TETHER));
 
     private RiftLevel() {
     }

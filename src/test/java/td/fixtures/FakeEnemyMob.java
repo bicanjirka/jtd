@@ -333,6 +333,12 @@ public final class FakeEnemyMob implements EnemyMob {
     }
 
     @Override
+    public void impose(Effect effect) {
+        this.appliedEffects.add(effect);
+        this.live.apply(effect);
+    }
+
+    @Override
     public void applyEffect(Effect effect) {
         if (!effect.isKeptOffBy(this.immunities)) {
             this.appliedEffects.add(effect);

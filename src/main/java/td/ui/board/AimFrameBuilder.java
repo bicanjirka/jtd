@@ -29,6 +29,8 @@ final class AimFrameBuilder {
     private static final float UNIT_RING_MIN = 9f;
     /** A share of a cell: how far out of the tower's middle the ring round the casting tower stands. */
     private static final float CASTER_RING_SHARE = 0.55f;
+    /** A share of a cell: how far out of a tower's middle the ring round a tower the spell takes stands. */
+    private static final float ALLY_RING_SHARE = 0.45f;
     /** A share of a cell: how wide a stretch of a path is drawn. */
     private static final float TRAIL_SHARE = 0.6f;
     /** A share of a cell: how far above the unit its name stands. */
@@ -59,6 +61,15 @@ final class AimFrameBuilder {
                     units.add(ring);
                     if (label.isEmpty()) {
                         label = Optional.of(new AimDraw.Label(nameOf(unit.enemy()), ring.x(),
+                                ring.y() - ring.radius() - LABEL_RISE_SHARE * scale));
+                    }
+                }
+                case AimMark.Ally ally -> {
+                    AimDraw.Circle ring = new AimDraw.Circle((float) ally.at().x(), (float) ally.at().y(),
+                            ALLY_RING_SHARE * scale);
+                    units.add(ring);
+                    if (label.isEmpty()) {
+                        label = Optional.of(new AimDraw.Label(ally.name(), ring.x(),
                                 ring.y() - ring.radius() - LABEL_RISE_SHARE * scale));
                     }
                 }

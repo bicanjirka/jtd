@@ -4,6 +4,7 @@ import td.board.BoardGeometry;
 import td.cell.CellHighlight;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
+import td.path.Path;
 import td.projectile.Projectile;
 import td.spell.CastRequest;
 import td.stat.StatWording;
@@ -166,9 +167,11 @@ public final class BoardRenderer {
         List<TowerSpriteDraw> sprites = spriteFrameBuilder.build();
         List<PlacedDraw> numbers = this.damageNumbers.placed(board.scale(), interpolationAlpha, animationSeconds);
         Optional<CastRequest> aiming = this.aiming.get();
+        List<Path> paths = level.paths().stream().map(PathRuntime::path).toList();
         List<PlacedDraw> aim = aiming.isPresent() ? AimFrameBuilder.build(this.world.spells().sight(aiming.get(),
-                highlight), level.paths().stream().map(PathRuntime::path).toList(), board.scale(), interpolationAlpha,
-                board.maxY()) : List.of();
+                highlight), paths, board.scale(), interpolationAlpha, board.maxY()) : List.of();
+        aim = withLevelSpells(aim, LevelSpellFrameBuilder.build(this.world.spells().tethers(), paths, board.scale(),
+                interpolationAlpha));
         List<BoardDraw> scene = scene(board.scale(), sprites, enemyFrameBuilder.placed(sprites, board.scale()), zones,
                 effectFrameBuilder.build(), spriteFrameBuilder.worn(), lanes.placed(), spriteFrameBuilder.departures(),
                 projectileFrameBuilder.placed(), numbers, aim);
@@ -178,6 +181,16 @@ public final class BoardRenderer {
                 shadowsOf(sprites), this.lightClock.next(effectFrameBuilder.nukeFlashes(), animationSeconds),
                 this.darkClock.next(enemies, level.ground(), gameTime, animationSeconds),
                 lanes.plan());
+    }
+
+    /** {@code aim} and {@code held}, what the player's spells show, as one list. */
+    private static List<PlacedDraw> withLevelSpells(List<PlacedDraw> aim, List<PlacedDraw> held) {
+        if (held.isEmpty()) {
+            return aim;
+        }
+        List<PlacedDraw> both = new ArrayList<>(aim);
+        both.addAll(held);
+        return both;
     }
 
     /**

@@ -1,6 +1,7 @@
 package td.ui.tower;
 
 import td.effect.EffectKind;
+import td.spell.LevelSpell;
 import td.term.Term;
 import td.tower.TowerTerm;
 import td.ui.render.SpellLook;
@@ -26,7 +27,8 @@ public final class SpellTermLooks {
             Map.entry(TowerTerm.DRAGON_FLIGHT, SpellLook.DRAGON_FLIGHT),
             Map.entry(TowerTerm.WHITEOUT, SpellLook.WHITEOUT),
             Map.entry(TowerTerm.EAGLES, SpellLook.EAGLES),
-            Map.entry(TowerTerm.ICE_SHOCKWAVE, SpellLook.ICE_SHOCKWAVE));
+            Map.entry(TowerTerm.ICE_SHOCKWAVE, SpellLook.ICE_SHOCKWAVE),
+            Map.entry(LevelSpell.TETHER, SpellLook.TETHER));
 
     private SpellTermLooks() {
     }

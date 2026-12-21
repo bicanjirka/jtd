@@ -285,7 +285,7 @@ public class GameEngine {
         // in its turn below.
         boolean enemiesOut = this.round.phase() == RoundState.Phase.RUNNING
                 || this.round.phase() == RoundState.Phase.OCCUPIED;
-        this.gameWorld.spells().castDue(!over && enemiesOut, this.placement.highlight());
+        this.gameWorld.spells().castDue(time, !over && enemiesOut, this.placement.highlight());
         for (Tower tower : towers) {
             if (over) {
                 tower.standDown(time);
@@ -330,6 +330,7 @@ public class GameEngine {
             this.gameWorld.zones().endWave();
             this.gameWorld.towers().endWave();
             this.gameWorld.waves().ended(this.tickTime);
+            this.gameWorld.spells().roundWon();
             if (bonus > 0) {
                 this.gameWorld.economy().apply(EconomyDelta.clearBonus(bonus));
                 LOG.info("Round {} cleared with no leak, {} bonus credits", after.wave(), bonus);

@@ -4,6 +4,7 @@ import td.board.BoardGround;
 import td.enemy.EnemyDefinition;
 import td.enemy.RankedEnemy;
 import td.path.PathColor;
+import td.spell.LevelSpellSet;
 import td.wave.PathDefinition;
 import td.wave.RoundDefinition;
 
@@ -17,6 +18,8 @@ import java.util.List;
  * once, and clears once all of them are gone.
  * A definition that breaks a rule throws {@link IllegalArgumentException}: a level is authored code, not loaded
  * content.
+ * <p>
+ * {@code spells} are the spells the level itself gives the player; most levels give none.
  * <p>
  * {@code customEnemies} and {@code customRankedEnemies} are registered into the level's catalog
  * after the built-ins and before any wave is parsed, so wave scripts name them like built-ins.
@@ -33,7 +36,8 @@ public record LevelDefinition(
         int startingCredits,
         int startingLives,
         BoardGround ground,
-        PathColor cardColor) {
+        PathColor cardColor,
+        LevelSpellSet spells) {
 
     public LevelDefinition {
         paths = List.copyOf(paths);
@@ -62,51 +66,58 @@ public record LevelDefinition(
     public static LevelDefinition of(String name, int width, int height, List<PathDefinition> paths,
                                      List<RoundDefinition> rounds) {
         return new LevelDefinition(name, "", width, height, paths, rounds, List.of(), List.of(), 100, 5, BoardGround.plain(),
-                paths.getFirst().color());
+                paths.getFirst().color(), LevelSpellSet.none());
     }
 
     public LevelDefinition withDescription(String description) {
         return new LevelDefinition(this.name, description, this.width, this.height, this.paths, this.rounds,
-                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor);
+                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor, this.spells);
     }
 
     public LevelDefinition withStartingCredits(int startingCredits) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.paths, this.rounds,
-                this.customEnemies, this.customRankedEnemies, startingCredits, this.startingLives, this.ground, this.cardColor);
+                this.customEnemies, this.customRankedEnemies, startingCredits, this.startingLives, this.ground, this.cardColor, this.spells);
     }
 
     public LevelDefinition withStartingLives(int startingLives) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.paths, this.rounds,
-                this.customEnemies, this.customRankedEnemies, this.startingCredits, startingLives, this.ground, this.cardColor);
+                this.customEnemies, this.customRankedEnemies, this.startingCredits, startingLives, this.ground, this.cardColor, this.spells);
     }
 
     /** Single-rank enemies this level adds to its catalog. */
     public LevelDefinition withCustomEnemies(List<EnemyDefinition> customEnemies) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.paths, this.rounds,
-                customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor);
+                customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor, this.spells);
     }
 
     /** Ranked enemies this level adds to its catalog. */
     public LevelDefinition withCustomRankedEnemies(List<RankedEnemy> customRankedEnemies) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.paths, this.rounds,
-                this.customEnemies, customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor);
+                this.customEnemies, customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor, this.spells);
     }
 
     /** Other rounds down the same lanes. */
     public LevelDefinition withRounds(List<RoundDefinition> rounds) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.paths, rounds,
-                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor);
+                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor, this.spells);
     }
 
     /** What the board is painted on. */
     public LevelDefinition withGround(BoardGround ground) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.paths, this.rounds,
-                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, ground, this.cardColor);
+                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, ground, this.cardColor, this.spells);
     }
 
     /** The lane colour that stands for this level on its card and in the HUD. */
     public LevelDefinition withCardColor(PathColor cardColor) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.paths, this.rounds,
-                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, cardColor);
+                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, cardColor, this.spells);
+    }
+
+    /** The spells the level gives the player, apart from the towers'. */
+    public LevelDefinition withSpells(LevelSpellSet spells) {
+        return new LevelDefinition(this.name, this.description, this.width, this.height, this.paths, this.rounds,
+                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground,
+                this.cardColor, spells);
     }
 }

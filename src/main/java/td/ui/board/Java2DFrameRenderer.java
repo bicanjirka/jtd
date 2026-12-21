@@ -16,6 +16,7 @@ import td.ui.render.CritSparkDraw;
 import td.ui.render.DamageNumberDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyOverlayDraw;
+import td.ui.render.LevelSpellDraw;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.RenderFrame;
 import td.ui.render.TowerEffectDraw;
@@ -157,6 +158,7 @@ public final class Java2DFrameRenderer {
             case ProjectileDraw projectile -> ProjectilePainter.paint(g2, projectile, scale);
             case DamageNumberDraw number -> DamageNumberPainter.paint(g2, number, scale);
             case AimDraw aim -> AimPainter.paint(g2, aim);
+            case LevelSpellDraw spell -> LevelSpellPainter.paint(g2, spell);
         }
     }
 

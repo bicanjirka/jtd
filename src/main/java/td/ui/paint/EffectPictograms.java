@@ -23,6 +23,8 @@ final class EffectPictograms {
             Map.entry("effect.vulnerable", "F M12 20.8C5 15.8 2.5 11.6 2.5 8.4A4.9 4.9 0 0 1 12 6.6A4.9 4.9 0 0 1 21.5 8.4C21.5 11.6 19 15.8 12 20.8Z ; X M12.2 6.4L10.4 10.4L13.6 13L11.4 17.4"),
             // Reveal
             Map.entry("effect.revealed", "S M2.5 12C6 6.2 18 6.2 21.5 12C18 17.8 6 17.8 2.5 12Z ; F O12 12 3.2"),
+            // Tether
+            Map.entry("effect.tethered", "S O12 8 4.6 ; S M12 12.6V21.4"),
             // Poison
             Map.entry("effect.poison", "S M9.5 2.8H14.5 M10.5 2.8V9L5.2 17.6C4.2 19.4 5.4 21.2 7.4 21.2H16.6C18.6 21.2 19.8 19.4 18.8 17.6L13.5 9V2.8 ; F M7.6 15H16.4L18.8 18.4C19.4 19.8 18.4 21.2 16.6 21.2H7.4C5.6 21.2 4.6 19.8 5.2 18.4Z ; F O10.5 11.8 1.1 O13.4 9.4 0.8"),
             // Radiation

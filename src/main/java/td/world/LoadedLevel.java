@@ -8,6 +8,7 @@ import td.enemy.Rank;
 import td.path.Lane;
 import td.path.Path;
 import td.path.PathColor;
+import td.spell.LevelSpellSet;
 import td.wave.Wave;
 
 import java.util.ArrayList;
@@ -25,16 +26,19 @@ import java.util.stream.IntStream;
  * {@link #wavesAt(int)} is everything round N starts. {@link #none()} means no level is loaded.
  */
 public record LoadedLevel(CellGrid cells, BoardGeometry board, List<PathRuntime> paths, EnemyCatalog catalog,
-                          BoardGround ground, int startingLives) {
+                          BoardGround ground, int startingLives, LevelSpellSet spells) {
 
     /** Copies the list, so the caller cannot change it after publication. */
     public LoadedLevel {
         paths = List.copyOf(paths);
     }
 
-    /** On a plain ground, with no lives: {@link #withGround} and {@link #withStartingLives} say otherwise. */
+    /**
+     * On a plain ground, with no lives and no spells of its own: {@link #withGround}, {@link #withStartingLives} and
+     * {@link #withSpells} say otherwise.
+     */
     public LoadedLevel(CellGrid cells, BoardGeometry board, List<PathRuntime> paths, EnemyCatalog catalog) {
-        this(cells, board, paths, catalog, BoardGround.plain(), 0);
+        this(cells, board, paths, catalog, BoardGround.plain(), 0, LevelSpellSet.none());
     }
 
     /** Fresh each call: a catalog takes registrations, so no two worlds may share one. */
@@ -88,7 +92,7 @@ public record LoadedLevel(CellGrid cells, BoardGeometry board, List<PathRuntime>
     /** This level with one wave-less path replacing all others, for previews and tests. */
     public LoadedLevel withSinglePath(Path path) {
         return new LoadedLevel(this.cells, this.board, List.of(new PathRuntime(path, List.of(), PathColor.DEFAULT)),
-                this.catalog, this.ground, this.startingLives);
+                this.catalog, this.ground, this.startingLives, this.spells);
     }
 
     /** This level with lane {@code pathIndex} running as {@code lane} does; this one if it already does. */
@@ -98,7 +102,7 @@ public record LoadedLevel(CellGrid cells, BoardGeometry board, List<PathRuntime>
         }
         List<PathRuntime> changed = new ArrayList<>(this.paths);
         changed.set(pathIndex, this.paths.get(pathIndex).withLane(lane));
-        return new LoadedLevel(this.cells, this.board, changed, this.catalog, this.ground, this.startingLives);
+        return new LoadedLevel(this.cells, this.board, changed, this.catalog, this.ground, this.startingLives, this.spells);
     }
 
     /** This level with every lane running as {@code change} makes it; this one if no lane changes, so nothing is republished for it. */
@@ -109,23 +113,28 @@ public record LoadedLevel(CellGrid cells, BoardGeometry board, List<PathRuntime>
         }
         return new LoadedLevel(this.cells, this.board,
                 IntStream.range(0, lanes.size()).mapToObj(i -> this.paths.get(i).withLane(lanes.get(i))).toList(), this.catalog,
-                this.ground, this.startingLives);
+                this.ground, this.startingLives, this.spells);
     }
 
     public LoadedLevel withGround(BoardGround ground) {
-        return new LoadedLevel(this.cells, this.board, this.paths, this.catalog, ground, this.startingLives);
+        return new LoadedLevel(this.cells, this.board, this.paths, this.catalog, ground, this.startingLives, this.spells);
     }
 
     /** This level as one that starts with {@code lives}; the {@code EconomyLedger} holds what is left of them. */
     public LoadedLevel withStartingLives(int lives) {
-        return new LoadedLevel(this.cells, this.board, this.paths, this.catalog, this.ground, lives);
+        return new LoadedLevel(this.cells, this.board, this.paths, this.catalog, this.ground, lives, this.spells);
     }
 
     public LoadedLevel withBoard(BoardGeometry board) {
-        return new LoadedLevel(this.cells, board, this.paths, this.catalog, this.ground, this.startingLives);
+        return new LoadedLevel(this.cells, board, this.paths, this.catalog, this.ground, this.startingLives, this.spells);
     }
 
     public LoadedLevel withCatalog(EnemyCatalog catalog) {
-        return new LoadedLevel(this.cells, this.board, this.paths, catalog, this.ground, this.startingLives);
+        return new LoadedLevel(this.cells, this.board, this.paths, catalog, this.ground, this.startingLives, this.spells);
+    }
+
+    /** This level giving the player {@code spells} of its own. */
+    public LoadedLevel withSpells(LevelSpellSet spells) {
+        return new LoadedLevel(this.cells, this.board, this.paths, this.catalog, this.ground, this.startingLives, spells);
     }
 }

@@ -31,6 +31,8 @@ import java.util.function.Supplier;
 public final class PlayerSpells {
 
     private final TowerRoster towers;
+    private final Supplier<LevelSpellSet> levelSpells;
+    private final TetherSpell tether;
     private final CastResolver resolver;
     private final BooleanSupplier castThemselves;
     private final Queue<CastRequest> requests = new ConcurrentLinkedQueue<>();
@@ -42,16 +44,29 @@ public final class PlayerSpells {
     private volatile List<SpellSource> order = List.of();
     private volatile SpellBar bar = SpellBar.empty();
     private volatile boolean lastAimLands;
+    // The tick the last castDue ran on: what a level's spell is cast on.
+    private int now;
 
     /**
-     * The spells of {@code towers}, cast on {@code enemies} on {@code board}, with {@code enemySelection} what a tap
-     * casts on; while {@code castThemselves} says so, every ready tower casts at its own aim.
+     * The spells of {@code towers} and the ones {@code levelSpells} gives, cast on {@code enemies} on {@code board},
+     * with {@code enemySelection} what a tap casts on; while {@code castThemselves} says so, every ready caster casts
+     * at its own aim.
      */
     public PlayerSpells(TowerRoster towers, EnemyRegistry enemies, EnemySelection enemySelection,
-                        Supplier<BoardGeometry> board, BooleanSupplier castThemselves) {
+                        Supplier<BoardGeometry> board, Supplier<LevelSpellSet> levelSpells,
+                        BooleanSupplier castThemselves) {
         this.towers = towers;
-        this.resolver = new CastResolver(towers, enemies, enemySelection, board);
+        this.levelSpells = levelSpells;
+        this.tether = new TetherSpell(enemies, towers, board, () -> this.now);
+        this.resolver = new CastResolver(towers, enemies, enemySelection, board, this::casterOf);
         this.castThemselves = castThemselves;
+    }
+
+    /** What casts the level's spell {@code spell}. */
+    private SpellCaster casterOf(LevelSpell spell) {
+        return switch (spell) {
+            case TETHER -> this.tether;
+        };
     }
 
     /** Any thread: asks for {@code cast}, which lands on the next tick with enemies out. */
@@ -60,10 +75,13 @@ public final class PlayerSpells {
     }
 
     /**
-     * Each tick, before the towers' turns: every cast asked for lands, or is dropped when {@code enemiesOut} is false;
-     * then, while the rule says so, every ready tower casts at its own aim. {@code selection} is the selected cell.
+     * Each tick, before the towers' turns: what the level's spells hold lets go once its time is over; every cast asked
+     * for lands, or is dropped when {@code enemiesOut} is false; then, while the rule says so, every ready caster casts
+     * at its own aim. {@code gameTime} is the tick, {@code selection} the selected cell.
      */
-    public void castDue(boolean enemiesOut, CellHighlight selection) {
+    public void castDue(int gameTime, boolean enemiesOut, CellHighlight selection) {
+        this.now = gameTime;
+        this.tether.settle(gameTime);
         this.noteSlots();
         for (CastRequest cast = this.requests.poll(); cast != null; cast = this.requests.poll()) {
             if (enemiesOut && !this.land(cast, selection)) {
@@ -80,9 +98,12 @@ public final class PlayerSpells {
                 .orElse(false);
     }
 
-    /** Every ready tower casts where its own targeting would: the balance tools' caster. */
+    /** Every ready caster casts where its own targeting would: the balance tools' caster. */
     private void castOwnAims() {
         this.towers.all().forEach(AutoCaster::castAtOwnAim);
+        LevelSpellSet level = this.levelSpells.get();
+        level.basic().ifPresent(spell -> AutoCaster.castAtOwnAim(this.casterOf(spell)));
+        level.advanced().ifPresent(spell -> AutoCaster.castAtOwnAim(this.casterOf(spell)));
     }
 
     /**
@@ -92,7 +113,7 @@ public final class PlayerSpells {
     public AimSight sight(CastRequest aiming, CellHighlight selection) {
         AimSight sight = this.resolver.resolve(aiming, selection).map(resolved -> {
             AimPreview preview = resolved.caster().preview(resolved.aim());
-            return new AimSight(preview.valid(), Optional.of(resolved.tower()), preview.marks());
+            return new AimSight(preview.valid(), resolved.tower(), preview.marks());
         }).orElse(AimSight.none());
         this.lastAimLands = sight.valid();
         return sight;
@@ -127,20 +148,64 @@ public final class PlayerSpells {
             return SpellBar.Slot.empty(source);
         }
         SpellOffer offer = shown.get().offer();
-        boolean onSelection = offer.shape().takesOneUnit() && !ready.isEmpty()
-                && this.resolver.onSelection().filter(aim -> shown.get().preview(aim).valid()).isPresent();
-        return SpellBar.Slot.offering(source, offer.spell(), offer.shape()).withReady(ready.size())
+        boolean onSelection = offer.shape().takesOneUnit() && !ready.isEmpty() && this.resolver
+                .onSelection(offer.shape(), selection).filter(aim -> shown.get().preview(aim).valid()).isPresent();
+        int count = switch (source) {
+            case SpellSource.OfLevel level -> ready.isEmpty() ? 0 : this.castsHeld(level.spell());
+            case SpellSource.OfTower _ -> ready.size();
+        };
+        return SpellBar.Slot.offering(source, offer.spell(), offer.shape()).withReady(count)
                 .withCastsOnSelection(onSelection);
     }
 
-    /** Gives every tower type that owns a spell now a slot, at the bar's end, if it has none yet. */
+    /** How many casts of the level's spell {@code spell} are held now: its stock. */
+    private int castsHeld(LevelSpell spell) {
+        return switch (spell) {
+            case TETHER -> this.tether.stock();
+        };
+    }
+
+    /**
+     * Gives the level's spells their slots ahead of every other, and every tower type that owns a spell now a slot, at
+     * the bar's end, if it has none yet.
+     */
     private void noteSlots() {
+        if (this.slots.isEmpty()) {
+            this.noteLevelSlots();
+        }
         for (Tower tower : this.towers.all()) {
             if (tower.spellCaster().isPresent()
                     && this.slots.putIfAbsent(new SpellSource.OfTower(tower.getType()), 0) == null) {
                 this.order = List.copyOf(this.slots.keySet());
             }
         }
+    }
+
+    private void noteLevelSlots() {
+        LevelSpellSet level = this.levelSpells.get();
+        level.basic().ifPresent(this::noteLevelSlot);
+        level.advanced().ifPresent(this::noteLevelSlot);
+    }
+
+    private void noteLevelSlot(LevelSpell spell) {
+        if (this.slots.putIfAbsent(new SpellSource.OfLevel(spell), 0) == null) {
+            this.order = List.copyOf(this.slots.keySet());
+        }
+    }
+
+    /** A round won: the Tether gains a cast in stock, and what the level's spells hold lets go. */
+    public void roundWon() {
+        this.tether.roundWon();
+    }
+
+    /** Any thread: the Tether's casts in stock, which a save keeps. */
+    public int stock() {
+        return this.tether.stock();
+    }
+
+    /** Game loop: what the Tether holds now, for the board. */
+    public List<TetherMark> tethers() {
+        return this.tether.marks();
     }
 
     /** Any thread: the bar as the last render pulse published it. */
@@ -153,19 +218,25 @@ public final class PlayerSpells {
         return this.order;
     }
 
-    /** Puts {@code saved} back: those slots, in their order, none refused; a cast asked for before is dropped. */
-    public void restore(List<SpellSource> saved) {
+    /**
+     * Puts {@code saved} back: the level's slots first, then those, in their order, none refused, and {@code stock}
+     * casts of the Tether; a cast asked for before is dropped.
+     */
+    public void restore(List<SpellSource> saved, int stock) {
         this.requests.clear();
         this.slots.clear();
-        saved.forEach(source -> this.slots.put(source, 0));
+        this.noteLevelSlots();
+        saved.forEach(source -> this.slots.putIfAbsent(source, 0));
         this.order = List.copyOf(this.slots.keySet());
+        this.tether.restore(stock);
     }
 
-    /** A level unloaded: no slot, no cast waiting, an empty bar. */
+    /** A level unloaded: no slot, no cast waiting, an empty bar, the Tether's stock as a level starts it. */
     public void clear() {
         this.requests.clear();
         this.slots.clear();
         this.order = List.of();
         this.bar = SpellBar.empty();
+        this.tether.restore(TetherSpell.STOCK_AT_START);
     }
 }

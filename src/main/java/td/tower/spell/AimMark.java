@@ -18,6 +18,10 @@ public sealed interface AimMark {
     record Unit(EnemyMob enemy) implements AimMark {
     }
 
+    /** A tower the spell would take, standing at {@code at}, named {@code name}. */
+    record Ally(Vec2 at, String name) implements AimMark {
+    }
+
     /** One board cell the spell would fall on. */
     record Cell(int cellX, int cellY) implements AimMark {
     }

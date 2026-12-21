@@ -164,6 +164,10 @@
         <disallow pkg="td.projectile"/>
         <disallow pkg="td.cell"/>
         <disallow pkg="td.save"/>
+        <!-- A level names the spells it gives, and knows nothing else of the book. -->
+        <allow class="td.spell.LevelSpell"/>
+        <allow class="td.spell.LevelSpellSet"/>
+        <disallow pkg="td.spell"/>
     </subpackage>
     <!-- The player's spell book: it reaches the towers through their port, never a kind of tower or the world. -->
     <subpackage name="spell">
@@ -172,7 +176,12 @@
         <allow class="td.tower.Tower"/>
         <allow class="td.tower.TowerFactory"/>
         <allow class="td.tower.TowerRoster"/>
+        <!-- What a level's spell gives a tower. -->
+        <allow class="td.tower.TowerModifiers"/>
+        <allow class="td.tower.TowerStatus"/>
+        <allow class="td.tower.TowerTerm"/>
         <allow pkg="td.enemy"/>
+        <allow pkg="td.effect"/>
         <allow pkg="td.board"/>
         <allow pkg="td.cell"/>
         <allow pkg="td.path"/>

@@ -1,6 +1,7 @@
 package td.spell;
 
 import td.tower.Tower;
+import td.tower.spell.SpellCaster;
 
 /**
  * The house caster: a tower casts its player's spell itself, where its own targeting would, as soon as a charge is
@@ -13,7 +14,13 @@ public final class AutoCaster {
 
     /** {@code tower} casts its spell at its own aim, if a charge is ready and its aim finds a target. */
     public static void castAtOwnAim(Tower tower) {
-        tower.spellCaster().filter(caster -> caster.offer().ready())
-                .ifPresent(caster -> caster.ownAim().ifPresent(caster::cast));
+        tower.spellCaster().ifPresent(AutoCaster::castAtOwnAim);
+    }
+
+    /** {@code caster} casts at its own aim, if a charge is ready and its aim finds a target. */
+    public static void castAtOwnAim(SpellCaster caster) {
+        if (caster.offer().ready()) {
+            caster.ownAim().ifPresent(caster::cast);
+        }
     }
 }

@@ -55,7 +55,7 @@ public final class SniperUpgrades {
 
     /** Reads the same whichever node grants it. */
     private static final ProcPayload GRANTS_FRENZY = new ProcPayload.GrantStatus(TowerStatus.nextShots(TowerTerm.FRENZY, 3,
-            TowerModifiers.attackSpeed(0.30f)).lengthenedByBuffs());
+            TowerModifiers.frenzy()).lengthenedByBuffs());
 
     private static final HitBonus STEADY_AIM_BONUS = perSteadyAimStack(
             HitAdjustment.attackSpeed(0.05f).plus(HitAdjustment.critChance(0.02f)).plus(HitAdjustment.accuracy(2f))

@@ -63,7 +63,7 @@ final class GameRestorer {
                 .withDamage(this.gameWorld.damageTally().count())
                 .withSold(everBuilt.sold())
                 .withBosses(this.gameWorld.enemies().bossLog().rows())
-                .withSpells(new SpellsSave(0, this.gameWorld.spells().slots().stream().map(SpellSource::word).toList()))
+                .withSpells(new SpellsSave(this.gameWorld.spells().stock(), this.gameWorld.spells().slots().stream().map(SpellSource::word).toList()))
                 .withMagazines(magazines)
                 .withBreaches(breachesOf(this.gameWorld.level()));
     }
@@ -91,7 +91,7 @@ final class GameRestorer {
         List<RestoreProblem> missing = new ArrayList<>();
         saved.slots().forEach(word -> SpellSource.ofWord(word).ifPresentOrElse(slots::add,
                 () -> missing.add(new RestoreProblem.NoSuchSpell(word))));
-        this.gameWorld.spells().restore(slots);
+        this.gameWorld.spells().restore(slots, saved.stock());
         return missing;
     }
 

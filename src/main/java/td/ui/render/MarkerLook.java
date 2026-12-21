@@ -46,6 +46,7 @@ public enum MarkerLook implements ColorRole {
     SUNDERED,
     EXPOSED,
     PRIORITY,
+    TETHERED,
     /** The ring around the enemy the player is inspecting. */
     SELECTION,
     /** An enemy's disruption ring and the mark on a tower it weakens. */

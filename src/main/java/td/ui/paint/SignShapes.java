@@ -71,6 +71,13 @@ final class SignShapes {
                         .createStrokedShape(new Line2D.Double(-0.34, -0.34, 0.34, 0.34))));
                 yield ring;
             }
+            case TETHERED -> {
+                // a ring on its thread
+                Area ring = new Area(disc(0, -0.16, 0.34));
+                ring.subtract(new Area(disc(0, -0.16, 0.18)));
+                ring.add(new Area(poly(-0.07, 0.14, 0.07, 0.14, 0.07, 0.56, -0.07, 0.56)));
+                yield ring;
+            }
             case REVEALED -> {
                 // an eye, its pupil cut through
                 Path2D.Double eye = new Path2D.Double();
@@ -98,7 +105,7 @@ final class SignShapes {
             case SINGED, SICKENED -> poly(0, -0.52, 0.52, 0.42, -0.52, 0.42);
             case PRIORITY, SUNDERED -> poly(-0.52, -0.42, 0.52, -0.42, 0, 0.52);
             case CRACKED, UNRAVELED, SCORCHED -> poly(-0.43, -0.43, 0.43, -0.43, 0.43, 0.43, -0.43, 0.43);
-            case VULNERABLE, TOLL, AGES, DEAD_ZONE,
+            case VULNERABLE, TOLL, AGES, DEAD_ZONE, TETHERED,
                     CHILL, BURN, FREEZE, DAZED, DOOM, BLIGHT, BACKLASH, EFFIGY, SILENCED, ANCHORED, DRAGGED, TARRED, BLEEDING, SOULFIRE,
                     SHIELD, INVISIBLE, SPRINTING, SPELLPROOF, UNYIELDING, HEAL, POISON, IRRADIATED, SELECTION, DISRUPTION,
                     SPAWN_BURST, CRIT_SPARK, AFFIXED, RANK_CHEVRON, RANK_ELITE, RANK_CHAMPION, RANK_BOSS,

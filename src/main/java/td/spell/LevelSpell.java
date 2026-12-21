@@ -1,0 +1,64 @@
+package td.spell;
+
+import td.effect.EffectKind;
+import td.term.Term;
+import td.term.TermNumbers;
+import td.term.TermText;
+import td.tower.TowerTerm;
+import td.tower.spell.AimShape;
+import td.util.TickRate;
+
+/**
+ * A spell a level gives the player, apart from any tower: what it is called and does, how it is aimed, and whether it
+ * is the level's basic spell or its advanced one.
+ */
+public enum LevelSpell implements Term {
+
+    TETHER("spell.tether", "Tether", AimShape.UNIT, false);
+
+    private final String key;
+    private final String title;
+    private final AimShape shape;
+    private final boolean advanced;
+
+    LevelSpell(String key, String title, AimShape shape, boolean advanced) {
+        this.key = key;
+        this.title = title;
+        this.shape = shape;
+        this.advanced = advanced;
+    }
+
+    @Override
+    public String key() {
+        return this.key;
+    }
+
+    @Override
+    public String title() {
+        return this.title;
+    }
+
+    /** How the player aims it. */
+    public AimShape shape() {
+        return this.shape;
+    }
+
+    /** Whether it is a level's advanced spell, on the second key, rather than its basic one on the first. */
+    public boolean advanced() {
+        return this.advanced;
+    }
+
+    @Override
+    public TermText describe() {
+        return switch (this) {
+            case TETHER -> TermText.of("the board holds an enemy, hidden or not, for "
+                            + TermNumbers.seconds(TetherSpell.HOLD_TICKS / TickRate.TICKS_PER_SECOND) + ": ")
+                    .plus(EffectKind.DAZED).plus(", ").plus(EffectKind.PRIORITY).plus(" and ").plus(EffectKind.TETHERED)
+                    .plus(", the last two whatever keeps others out")
+                    .plus("; or it gives a tower that attacks ").plus(TowerTerm.FRENZY).plus(" for "
+                            + TermNumbers.seconds(TetherSpell.FRENZY_TICKS / TickRate.TICKS_PER_SECOND)
+                            + "; a cast is kept in stock, " + TetherSpell.STOCK_AT_START + " as the level starts and one more "
+                            + "for each round won, at most " + TetherSpell.MOST_STOCK);
+        };
+    }
+}
