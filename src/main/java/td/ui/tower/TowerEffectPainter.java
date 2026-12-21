@@ -1,12 +1,12 @@
 package td.ui.tower;
 
 import td.ui.paint.SceneLight;
-import td.ui.render.AlarmBellDraw;
 import td.ui.render.BeamDraw;
 import td.ui.render.BlastDraw;
 import td.ui.render.CaptiveDraw;
 import td.ui.render.FlameDraw;
 import td.ui.render.FrostDraw;
+import td.ui.render.IceFrontDraw;
 import td.ui.render.IceWakeDraw;
 import td.ui.render.LaneEndDraw;
 import td.ui.render.LightEdgeDraw;
@@ -52,10 +52,10 @@ public final class TowerEffectPainter {
             case BlastDraw blast -> BlastArt.paint(g2, blast);
             case SpellDraw spell -> this.spells.paint(g2, spell, scale, light);
             case IceWakeDraw wake -> this.strokes.paintIceWake(g2, wake);
+            case IceFrontDraw front -> IceFrontArt.paint(g2, front);
             case RefundMarkDraw mark -> TowerGroundPainter.paintRefundCoin(g2, mark);
             case TowerGaugeDraw gauge -> TowerGaugeArt.paint(g2, gauge, scale);
             case FrostDraw frost -> FrostArt.paint(g2, frost, scale);
-            case AlarmBellDraw bell -> AlarmArt.bell(g2, bell);
             case LaneEndDraw end -> AlarmArt.laneEnd(g2, end);
             case CaptiveDraw captive -> CaptiveArt.paint(g2, captive);
             case ShatterDraw shatter -> ShatterArt.paint(g2, shatter);

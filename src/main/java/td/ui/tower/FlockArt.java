@@ -3,6 +3,7 @@ package td.ui.tower;
 import td.ui.being.BeingPainter;
 import td.ui.paint.Easing;
 import td.ui.paint.Stamps;
+import td.ui.render.EagleFlightDraw;
 import td.ui.render.FlockDraw;
 import td.ui.render.FlockLook;
 
@@ -51,8 +52,22 @@ final class FlockArt {
     private static final Color EMBER_HOT = new Color(0xffd07a);
     private static final Color EMBER_DEEP = new Color(0xc8401c);
     private static final Color EMBER_CORE = new Color(0xfff4d8);
-    /** A Moonstone eagle's trailing feathers and tail: the blue of its tower's roofs. */
-    private static final Color MOON_TRAILING = new Color(0x5f7fb8);
+    /**
+     * A spell's eagles: their span over their enemy, in cells, kept in steps of {@link #SPAN_STEP}; how high they fly
+     * and hold it, and how far apart, in cells; how far each turns out from their heading as they carry, in radians.
+     */
+    private static final double CARRY_SPAN = 0.7;
+    private static final double SPAN_STEP = 0.05;
+    private static final double SPELL_RISE = 0.95;
+    private static final double SPELL_APART = 0.5;
+    private static final double CARRY_SPLAY = 0.3;
+    /** How fast they beat their wings, how far, and in how many kept poses from up to down. */
+    private static final double SPELL_FLAP_HZ = 2.4;
+    private static final double SPELL_BEAT = 0.65;
+    private static final int BEAT_STEPS = 6;
+    /** Their talons: how thick, and the top of what they carry, in cells over the ground. */
+    private static final double TALON_CELLS = 0.06;
+    private static final double CARRIED_TOP = 0.6;
     /** Birds come down one after another: the last starts this share of the way later than the first. */
     private static final double PERCH_STAGGER = 0.6;
     /**
@@ -88,8 +103,7 @@ final class FlockArt {
         TERNS(new Color(0xe8f4f8), 0.24, 0.13, new Color(0x23272e), 3.2, 0.85, 1, false, false),
         EMBERS(new Color(0xff8a52), 0.19, 0.15, EMBER_CORE, 5.0, 1.35, 1, false, false),
         CROWS(new Color(0x7c8696), 0.26, 0.18, new Color(0x30343c), 2.4, 0.7, -1, true, false),
-        EAGLES(new Color(0xd8b878), 0.38, 0.24, new Color(0xf4f0e6), 1.1, 0.45, 1, true, true),
-        MOON_EAGLES(new Color(0xe6eaf2), 0.62, 0.26, new Color(0x8fa9d6), 1.1, 0.45, 1, true, true);
+        EAGLES(new Color(0xb8843e), 0.38, 0.24, new Color(0xf4f0e6), 1.1, 0.45, 1, true, true);
 
         private final Color color;
         private final double span;
@@ -122,6 +136,9 @@ final class FlockArt {
     private record ShadowLook(int size, int scale) {
     }
 
+    private record SpellEagleLook(int pose, int step, int spanSteps, int scale) {
+    }
+
     private record SittingLook(FlockLook look, boolean right, int scale) {
     }
 
@@ -134,7 +151,6 @@ final class FlockArt {
             case EMBERS -> Flock.EMBERS;
             case CROWS -> Flock.CROWS;
             case EAGLES -> Flock.EAGLES;
-            case MOON_EAGLES -> Flock.MOON_EAGLES;
         };
     }
 
@@ -207,6 +223,46 @@ final class FlockArt {
     }
 
     /**
+     * A spell's two eagles side by side, growing from the flock's size to their size over their enemy and back: they
+     * fly along their heading, and carrying they splay apart over their enemy, talons down to its top, so that it hangs
+     * between them; their wings beat through every pose between up and down, so a beat never strobes.
+     */
+    static void eagles(Graphics2D g2, EagleFlightDraw eagles) {
+        Flock flock = Flock.EAGLES;
+        int scale = Math.max(1, Math.round(eagles.cellPixels()));
+        double spanCells = flock.span + (CARRY_SPAN - flock.span) * Math.clamp(eagles.grown(), 0f, 1f);
+        int spanSteps = (int) Math.round(spanCells / SPAN_STEP);
+        double span = spanSteps * SPAN_STEP * scale;
+        double heading = eagles.heading();
+        double rise = SPELL_RISE * scale * TowerAnchors.LIFT;
+        double apart = SPELL_APART / 2 * scale * eagles.grown() + span * 0.35;
+        double sideX = -Math.sin(heading) * apart;
+        double sideY = Math.cos(heading) * apart;
+        double beats = SPELL_FLAP_HZ * eagles.seconds();
+        for (int side = -1; side <= 1; side += 2) {
+            float x = (float) (eagles.x() + side * sideX);
+            float ground = (float) (eagles.y() + side * sideY * TowerLifeArt.ORBIT_SQUASH);
+            float y = (float) (ground - rise);
+            shadow(g2, x, ground, flock, SIZE_STEPS - 1, scale, 1f);
+            if (eagles.carrying()) {
+                g2.setColor(BeingPainter.mix(flock.color, DUSK, 0.6));
+                g2.setStroke(new BasicStroke((float) (TALON_CELLS * scale), BasicStroke.CAP_ROUND,
+                        BasicStroke.JOIN_ROUND));
+                double top = eagles.y() - CARRIED_TOP * scale * TowerAnchors.LIFT;
+                g2.draw(new Line2D.Double(x, y, eagles.x() + side * 0.1 * scale, top));
+            }
+            int step = stepOf(heading + (eagles.carrying() ? side * CARRY_SPLAY : 0));
+            double wave = Math.sin(2 * Math.PI * (beats + (side > 0 ? 0.15 : 0)));
+            int pose = (int) Math.round((wave + 1) / 2 * BEAT_STEPS);
+            double beat = (pose * 2.0 / BEAT_STEPS - 1) * SPELL_BEAT;
+            Stamps.paint(g2, new SpellEagleLook(pose, step, spanSteps, scale), x, y, span * REACH, g -> {
+                g.rotate(step * 2 * Math.PI / HEADINGS);
+                draw(g, flock, beat, span);
+            });
+        }
+    }
+
+    /**
      * A bird sitting with its wings folded, seen from the side and facing out, {@code right} or left, its feet at
      * ({@code x}, {@code y}).
      */
@@ -237,7 +293,7 @@ final class FlockArt {
      * its folded wing and tail dark down its back, its head over its breast.
      */
     private static void drawSitting(Graphics2D g, Flock flock, double s) {
-        Color dark = flock == Flock.MOON_EAGLES ? MOON_TRAILING : BeingPainter.mix(flock.color, DUSK, 0.42);
+        Color dark = BeingPainter.mix(flock.color, DUSK, 0.42);
         Color body = flock == Flock.EMBERS ? EMBER_HOT : flock.color;
         Path2D.Double breast = new Path2D.Double();
         breast.moveTo(0.02 * s, 0);
@@ -363,7 +419,7 @@ final class FlockArt {
 
     /** One bird along {@code +x}, {@code s} pixels across, its wings at {@code beat} (1 up, 0 level, -1 down). */
     private static void draw(Graphics2D g, Flock flock, double beat, double s) {
-        Color dark = flock == Flock.MOON_EAGLES ? MOON_TRAILING : BeingPainter.mix(flock.color, DUSK, 0.42);
+        Color dark = BeingPainter.mix(flock.color, DUSK, 0.42);
         if (flock == Flock.EMBERS) {
             TowerLifeArt.glow(g, -0.1 * s, 0, 0.7 * s, EMBER_GLOW, 0.55);
             for (int i = 1; i <= 3; i++) {
@@ -415,7 +471,7 @@ final class FlockArt {
                 tail.lineTo(-0.4 * s, 0.1 * s);
                 tail.lineTo(-0.15 * s, 0.035 * s);
             }
-            case EAGLES, MOON_EAGLES -> {
+            case EAGLES -> {
                 tail.moveTo(-0.15 * s, -0.05 * s);
                 tail.lineTo(-0.34 * s, -0.1 * s);
                 tail.quadTo(-0.38 * s, 0, -0.34 * s, 0.1 * s);

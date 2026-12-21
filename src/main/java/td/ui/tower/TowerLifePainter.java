@@ -1,6 +1,7 @@
 package td.ui.tower;
 
 import td.ui.paint.SceneLight;
+import td.ui.render.EagleFlightDraw;
 import td.ui.render.FlockDraw;
 import td.ui.render.TowerCutDraw;
 import td.ui.render.TowerDarkDraw;
@@ -21,6 +22,7 @@ final class TowerLifePainter {
     static void paint(Graphics2D g2, TowerLifeDraw life, int scale, SceneLight light) {
         switch (life) {
             case FlockDraw flock -> FlockArt.birds(g2, flock);
+            case EagleFlightDraw eagles -> FlockArt.eagles(g2, eagles);
             case TowerDepartDraw depart -> TowerDepartureArt.paint(g2, depart, scale, light);
             case TowerCutDraw cut -> TowerCutArt.paint(g2, cut, scale, light);
             case TowerDarkDraw dark -> TowerDarkArt.paint(g2, dark, scale);

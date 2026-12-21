@@ -77,7 +77,6 @@ public final class Symbols {
         PLUS,
         ARROW,
         COIN,
-        BELL,
         SIGN,
         DIGIT,
         LETTER
@@ -248,12 +247,6 @@ public final class Symbols {
             Glows.paint(g2, x - h * COIN_GLINT_OFFSET, y - h * COIN_GLINT_OFFSET, h * COIN_GLINT_REACH, Color.WHITE,
                     COIN_GLINT_ALPHA * glint);
         }
-    }
-
-    /** A bell of {@code color}, {@code h} pixels tall, solid in the symbols' fixed light: an alarm that sounds. */
-    public static void bell(Graphics2D g2, Color color, float x, float y, float h) {
-        paintKept(g2, new Look(Kind.BELL, color.getRGB(), 0, steps(h)), x, y, h, 1f,
-                u -> solid(u, SignShapes.bell(), color));
     }
 
     /**

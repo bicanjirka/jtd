@@ -10,12 +10,12 @@ import td.tower.aerie.IceWakeMark;
 import td.tower.aerie.RingMark;
 import td.tower.aerie.SpellMarks;
 import td.ui.paint.MomentLength;
-import td.ui.render.AlarmBellDraw;
+import td.ui.render.EagleFlightDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.FlockDraw;
 import td.ui.render.FlockLook;
+import td.ui.render.IceFrontDraw;
 import td.ui.render.IceWakeDraw;
-import td.ui.render.RingDraw;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 import td.util.ThreadConfined;
@@ -35,15 +35,12 @@ import java.util.OptionalInt;
 final class AerieEffectFrameBuilder {
 
     /**
-     * The Alarm's bell: its height, and its centre from the tower's, in cells; at the tower's right shoulder, clear of
-     * the upgrade arrow over it.
+     * How many eagles a Moonstone Aerie sends; up the board, the way they face as they carry; over what share of their
+     * flight home they turn from it toward home.
      */
-    private static final float BELL_CELLS = 0.52f;
-    private static final float BELL_X_CELLS = 0.44f;
-    private static final float BELL_Y_CELLS = -0.3f;
-    /** How many eagles a Moonstone Aerie sends, and how strongly its ring of ice shows. */
     private static final int EAGLES_SENT = 2;
-    private static final float RING_ALPHA = 0.85f;
+    private static final double UP = -Math.PI / 2;
+    private static final float TURN_HOME = 0.3f;
     /** Birds rise this fast as their tower stirs, stay up this long after its last stir, and come down over this long. */
     private static final int STIR_RISE_TICKS = MomentLength.BEAT.ticks();
     private static final int STIR_HOLD_TICKS = MomentLength.SLOW.ticks();
@@ -79,14 +76,12 @@ final class AerieEffectFrameBuilder {
 
     /**
      * The frost round every enemy an Ice Wake holds, the shards of ice that just burst, the
-     * birds over it, and its bell while its Alarm sounds; the missile in flight is a projectile.
+     * birds over it, and whether its Alarm sounds; the missile in flight is a projectile.
      */
     void add(Tower tower, AerieTower aerie) {
         TowerLook look = TowerBodyLooks.kindLookOf(aerie);
         if (aerie.alarmSounds()) {
             this.alarmSounds = true;
-            this.frame.add(new AlarmBellDraw(look, (float) tower.getX() + BELL_X_CELLS * this.scale,
-                    (float) tower.getY() + BELL_Y_CELLS * this.scale, BELL_CELLS * this.scale));
         }
         for (IceWakeMark wake : aerie.iceWakes()) {
             this.wakes.add(new HeldWake(wake, aerie.iceWakeRadius()));
@@ -94,11 +89,20 @@ final class AerieEffectFrameBuilder {
         for (ShatterMark mark : aerie.shatterMarks()) {
             this.frame.shatter(mark);
         }
-        this.spells(tower, aerie);
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
         Vec2 top = TowerAnchors.of(look, tier, TowerPose.idle()).topAt(tower.getX(), tower.getY(), this.scale);
+        List<FlockDraw.Perch> perches = TowerAnchors.perchesAt(look, tier, (float) tower.getX(), (float) tower.getY(),
+                this.scale);
+        int out = this.spells(tower, aerie, perches.size() < 2 ? top : perchesMiddle(perches));
         this.launches.put(new Vec2(tower.getX(), tower.getY()), top);
-        this.flock(tower, aerie, tier, top, TowerSpriteFrameBuilder.lifeSeconds(tower, this.animationSeconds));
+        this.flock(tower, aerie, tier, top, perches, out, TowerSpriteFrameBuilder.lifeSeconds(tower, this.animationSeconds));
+    }
+
+    /** Between the first two perches, on the ground under them, where a spell's eagles leave from and come home to. */
+    private static Vec2 perchesMiddle(List<FlockDraw.Perch> perches) {
+        FlockDraw.Perch left = perches.get(0);
+        FlockDraw.Perch right = perches.get(1);
+        return new Vec2((left.x() + right.x()) / 2.0, (left.floor() + right.floor()) / 2.0);
     }
 
     /** Every wake added, as one draw, the weakest ice first so that a stronger lies over it, as it would take it over. */
@@ -133,30 +137,50 @@ final class AerieEffectFrameBuilder {
                 SharedEffectFrameBuilder.iceLookOf(held.mark().ice()), variant);
     }
 
-    /** Its eagles where they fly or carry, and its rings of ice as far as they have grown. */
-    private void spells(Tower tower, AerieTower aerie) {
+    /**
+     * Its eagles where they fly or carry, leaving from and coming home to {@code home} rather than the tower's middle,
+     * and its fronts of ice as far as they have gone; how many of its eagles are out.
+     */
+    private int spells(Tower tower, AerieTower aerie, Vec2 home) {
         SpellMarks marks = aerie.spellMarks();
+        Vec2 middle = new Vec2(tower.getX(), tower.getY());
         for (EaglesMark eagles : marks.eagles()) {
+            boolean carrying = eagles.leftAt() == eagles.arrivesAt() && eagles.from().equals(eagles.to());
+            boolean leaving = eagles.from().equals(middle);
+            boolean returning = eagles.to().equals(middle);
+            Vec2 from = leaving ? home : eagles.from();
+            Vec2 to = returning ? home : eagles.to();
             int length = eagles.arrivesAt() - eagles.leftAt();
             float progress = length <= 0 ? 1f
                     : Math.clamp((this.gameTime - eagles.leftAt() + (float) this.interpolationAlpha) / length, 0f, 1f);
-            float x = (float) (eagles.from().x() + (eagles.to().x() - eagles.from().x()) * progress);
-            float y = (float) (eagles.from().y() + (eagles.to().y() - eagles.from().y()) * progress);
-            this.frame.add(FlockDraw.flying(FlockLook.MOON_EAGLES, EAGLES_SENT, x, y, this.scale,
-                    (float) this.animationSeconds, TowerSpriteFrameBuilder.seedOf(tower), this.frame.windOver(tower)));
+            float x = (float) (from.x() + (to.x() - from.x()) * progress);
+            float y = (float) (from.y() + (to.y() - from.y()) * progress);
+            // Carrying, they hang over their enemy facing up the board; going home, they turn from that toward it.
+            double heading = Math.atan2(to.y() - from.y(), to.x() - from.x());
+            if (carrying) {
+                heading = UP;
+            } else if (returning) {
+                double turn = Math.atan2(Math.sin(heading - UP), Math.cos(heading - UP));
+                heading = UP + turn * Math.min(1f, progress / TURN_HOME);
+            }
+            float grown = leaving ? progress : returning ? 1f - progress : 1f;
+            this.frame.add(new EagleFlightDraw(x, y, (float) heading, grown, carrying, this.scale,
+                    (float) this.animationSeconds));
         }
         for (RingMark ring : marks.rings()) {
             float radius = (this.gameTime - ring.castAt() + (float) this.interpolationAlpha) * ring.pixelsPerTick();
-            this.frame.add(new RingDraw(EffectLook.RUBY, (float) ring.center().x(), (float) ring.center().y(),
-                    Math.max(0f, radius), RING_ALPHA));
+            this.frame.add(new IceFrontDraw(EffectLook.RUBY, (float) ring.center().x(), (float) ring.center().y(),
+                    Math.max(0f, radius), this.scale));
         }
+        return marks.eagles().size() * EAGLES_SENT;
     }
 
     /**
      * The birds of an Aerie: they come in once, as it is placed; between waves they circle its top, in a fight they sit
-     * on its footing, and they take wing while it stirs.
+     * on its footing, and they take wing while it stirs. The {@code out} its spell sent are not among them.
      */
-    private void flock(Tower tower, AerieTower aerie, int tier, Vec2 top, float lifeSeconds) {
+    private void flock(Tower tower, AerieTower aerie, int tier, Vec2 top, List<FlockDraw.Perch> perches, int out,
+            float lifeSeconds) {
         FlockPresence presence = FlockPresence.of(tower.ticksSincePlaced(this.gameTime, FlockPresence.ARRIVE_TICKS),
                 this.interpolationAlpha);
         float perched = (1f - this.calm.calmOf(tower)) * (1f - this.roused(aerie));
@@ -166,9 +190,11 @@ final class AerieEffectFrameBuilder {
             case SHADE, BLOODSTONE -> FlockLook.CROWS;
             case MOONSTONE -> FlockLook.EAGLES;
         };
-        List<FlockDraw.Perch> perches = TowerAnchors.perchesAt(TowerBodyLooks.kindLookOf(aerie), tier,
-                (float) tower.getX(), (float) tower.getY(), this.scale);
-        this.frame.add(new FlockDraw(look, birdCount(look, tier), (float) top.x(), (float) top.y(), this.scale,
+        int count = Math.max(0, birdCount(look, tier) - out);
+        if (count == 0) {
+            return;
+        }
+        this.frame.add(new FlockDraw(look, count, (float) top.x(), (float) top.y(), this.scale,
                 lifeSeconds, TowerSpriteFrameBuilder.seedOf(tower), (float) presence.arrived(),
                 this.frame.windOver(tower), perched, perches));
     }
@@ -194,7 +220,7 @@ final class AerieEffectFrameBuilder {
      */
     static int birdCount(FlockLook look, int tier) {
         return switch (look) {
-            case EAGLES, MOON_EAGLES -> tier >= WorkPose.TIERS - 1 ? 2 : 1;
+            case EAGLES -> tier >= WorkPose.TIERS - 1 ? 2 : 1;
             case CROWS -> 2 + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0);
             case TERNS, EMBERS -> 1 + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0);
         };

@@ -23,11 +23,11 @@ under "Decided". `FEATURE-board-clarity.md`, section 6, settled that the eggs go
 | III | Shatter | pick | Ten slivers (`AerieEffectFrameBuilder:217`), the Scorcher's too | explains | redraw once for both: done with the Scorcher's shots (`ShatterArt`) | shots |
 | III | Rich Brood | ability | More coloured eggs | acts | in the gauge | cues |
 | III | Quick Brood, Sharp Sting II | pick | Nothing | none | keep: alike | |
-| IV | Alarm | free | A bell beside the tower and lit lane ends while it sounds (`AlarmArt:34-54`); the lane ends always the plain Aerie's blue | tier | **add** the bell to the body, still until it rings, E4; redraw both in one colour | body, abilities |
+| IV | Alarm | free | A bell beside the tower and lit lane ends while it sounds (`AlarmArt:34-54`); the lane ends always the plain Aerie's blue | tier | the window lights, E8, E10; **remove** the bell, E17 | body, cues, abilities |
 | IV | Moonstone | pick | A white tower with a blue cap and a needle (`AerieWorks:345`); its missile | apart | redraw; the missile shipped | body |
 | IV | Bloodstone | pick | The Shade's tower out of the Ruby's geode, a red heart between the horns (`AerieWorks:385`) | apart | redraw | body |
-| IV | Eagles | ability | Two gold eagles fly and carry (`AerieEffectFrameBuilder:114`); whether they are ready, nowhere | acts | **add** the pip, A2: done; redraw | abilities |
-| IV | Ice Shockwave | ability | One thin ring over the board (`AerieEffectFrameBuilder:123`); whether it is ready, nowhere | acts | **add** the pip, A2: done; redraw as a front of ice | cues, abilities |
+| IV | Eagles | ability | Two gold eagles fly and carry (`AerieEffectFrameBuilder:114`); whether they are ready, nowhere | acts | **add** the pip, A2: done; redraw, E15 | abilities |
+| IV | Ice Shockwave | ability | One thin ring over the board (`AerieEffectFrameBuilder:123`); whether it is ready, nowhere | acts | **add** the pip, A2: done; redraw as a front of ice, E16 | cues, abilities |
 
 ## Not a node
 
@@ -151,6 +151,29 @@ films in `old/` and `new/` (`film.sh`, `crowd.sh`).
 - **Not checked:** the look checks under every level's light and `squint`.
 - **Left to the abilities:** the Ice Shockwave, which leaves no ground of its own.
 
+## Done with the abilities
+
+Films in `abil/` beside the worktree (`abil.sh`: level 0, a tier IV Aerie at the exit, sixteen walkers): `old-close-*.gif`
+the old spells, `r5-carry-z.png` the eagles out, carrying and home, `r6-z.png` the front at 2x, `r4-1x.png` at 1x.
+
+- **The eagles (E15)** are the Moonstone's own two, the flock's bronze eagles with white heads: they leave from between
+  its perches, so the flock lacks them while they are out, and grow on the way out to their carrying size and shrink on
+  the way home, without a pop. Carrying, they hang either side of the enemy, splayed apart, talons down to its top, so it
+  hangs between them; home, they turn from that toward the tower. Their wings beat through every pose between up and
+  down, so the beat does not strobe. The bronze answers the cues' "pale on pale marble": the white MOON_EAGLES are gone.
+- **The Ice Shockwave (E16)** is a front of ruby ice in place of the thin ring: clusters of faceted crystals root behind
+  the edge, over a band of dark ice, with a bright edge at the true reach. Crystals show from the first frame and stand
+  denser as the front grows long, so it reads at 1x as a wall, not a dial.
+- **The Alarm (E17)** has no bell: the window up the spire lights, and the lane ends light in the Aerie's blue.
+- **Cost** (`pick=aerie.ice_wake --draws`, against the base before the grounds): the front is 0.07 ms a frame at 2x in play
+  and 1.2 ms (p99 1.8) in a boss's held frames, where it stands at its widest on the board. Its edge and band are
+  opaque and stroked only where they cross the board. Paint is 16 % faster than the base at p50; the run found nothing
+  slower.
+- **Weakest:** in a crowd the carried enemy is told by the talons alone, since the eagles' wings cover its neighbours;
+  a perched eagle on the Moonstone's spire still reads as a hilt from some headings.
+- **Not checked:** the spells on the lightest level; the look checks; a second review round after the fixes to the first.
+- **Left to the wrap-up:** the Fable review, which should look at the carrying eagles in a crowd.
+
 ## Decided
 
 By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".
@@ -196,6 +219,17 @@ By the requester on 2026-12-21, in the grounds' draft:
 - **E14** Overlapping wakes are one frost: one rim, nothing crossing, a stronger ice over a weaker. The sheet goes, since
   merging it cost more than the Aerie's whole share of the paint. Turned down: the sheet kept and merged; merged rims over
   sheets that still double; the overlap left as it was.
+
+By the requester on 2026-12-21, in the abilities' draft:
+
+- **E15** The Moonstone's Eagles are the tower's own two: they leave its perches, which stay empty while they are out,
+  fly straight to the enemy, hang over it with their talons down while they carry it back, and fly home, growing to
+  their carrying size as they leave and shrinking back to the flock's as they return. The flock and the spell wear one
+  eagle, bronze-gold with a white head, so that it shows on the white marble. Turned down: the spell's white and blue.
+- **E16** The Ice Shockwave is a front of ruby ice: clusters of crystals growing out to its true edge, with a thin bright
+  line on it. Turned down: today's thin ring.
+- **E17** No bell by the tower: the lit window and the birds taking wing tell that the Alarm sounds, and the lit lane
+  ends, in the Aerie's blue whichever look sounds it, tell why. Turned down: the bell in the lanes' blue.
 
 ## Lore
 

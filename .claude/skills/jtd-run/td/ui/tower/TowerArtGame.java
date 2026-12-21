@@ -86,8 +86,8 @@ public final class TowerArtGame {
             case "eagles" -> td.ui.render.FlockLook.EAGLES;
             default -> td.ui.render.FlockLook.TERNS;
         };
-        PICTURES.paint(() -> FlockArt.birds(g, td.ui.render.FlockDraw.flying(look, count, (float) x, (float) y,
-                (float) cellPixels, (float) seconds, seed, 0f)));
+        PICTURES.paint(() -> FlockArt.birds(g, new td.ui.render.FlockDraw(look, count, (float) x, (float) y,
+                (float) cellPixels, (float) seconds, seed, 1f, 0f, 0f, java.util.List.of())));
     }
 
     /** How many birds of {@code flock} the game sends to a tower of {@code tier}. */

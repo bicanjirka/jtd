@@ -25,9 +25,9 @@ enum DrawHeight {
             case TowerSpriteDraw _, EnemyBodyDraw _ -> STANDING;
             case EnemyBarsDraw _, RankBadgeDraw _, AffixPipsDraw _, MissMarkDraw _,
                  SilenceMarkDraw _, RuneSignDraw _, RefundMarkDraw _, TowerGaugeDraw _, UpgradeArrowDraw _,
-                 EnemyBeltDraw _, AlarmBellDraw _ -> SIGNAL;
+                 EnemyBeltDraw _ -> SIGNAL;
             case EnemyRingDraw ring -> ring.look() == MarkerLook.SELECTION ? SIGNAL : GROUND;
-            case BlastGroundDraw _, ShotLaneDraw _, RingDraw _, ShadowDraw _, WardOutlineDraw _, IceWakeDraw _,
+            case BlastGroundDraw _, ShotLaneDraw _, RingDraw _, ShadowDraw _, WardOutlineDraw _, IceWakeDraw _, IceFrontDraw _,
                  SpellBlastGroundDraw _, LightEdgeDraw _, AuraBreathDraw _ -> GROUND;
             // A daze's beads circle over the ice that may enclose the body, as the egg round both does.
             case EnemyEmissionDraw emission -> emission.look() == EnemyEmissionLook.DAZE ? LOW_AIR : STANDING;
@@ -45,7 +45,7 @@ enum DrawHeight {
             case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
             // A Storm Cloud lasts over the crowd: what the player reads off enemies and towers stands over it.
             case StormCloudDraw _ -> LOW_AIR;
-            case FlockDraw _, MissileDraw _, ThunderboltDraw _ -> HIGH_AIR;
+            case FlockDraw _, EagleFlightDraw _, MissileDraw _, ThunderboltDraw _ -> HIGH_AIR;
             case CaptiveDraw captive -> captive.flies() ? HIGH_AIR : LOW_AIR;
             case ShatterDraw _ -> LOW_AIR;
             case TowerIceDraw _ -> LOW_AIR;

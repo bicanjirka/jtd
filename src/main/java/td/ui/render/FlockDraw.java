@@ -18,12 +18,6 @@ public record FlockDraw(FlockLook look, int count, float centerX, float centerY,
         perches = List.copyOf(perches);
     }
 
-    /** Birds that only fly, as a spell's: none of them sits. */
-    public static FlockDraw flying(FlockLook look, int count, float centerX, float centerY, float cellPixels,
-            float seconds, int seed, float wind) {
-        return new FlockDraw(look, count, centerX, centerY, cellPixels, seconds, seed, 1f, wind, 0f, List.of());
-    }
-
     /**
      * Where a bird sits, in board pixels: its feet at ({@code x}, {@code y}), the ground under it at row {@code floor},
      * facing {@code right} or left.
