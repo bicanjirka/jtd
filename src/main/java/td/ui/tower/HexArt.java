@@ -1,5 +1,6 @@
 package td.ui.tower;
 
+import td.ui.being.BeingPainter;
 import td.ui.enemy.EnemySprites;
 import td.ui.paint.Stamps;
 import td.ui.render.DoomHeadDraw;
@@ -39,15 +40,14 @@ final class HexArt {
     private static final Color JAW_LIT = new Color(0x9a5ad0);
     /** How deep the jaw's lit edge is, in the head's sizes. */
     private static final double JAW_EDGE = 0.09;
-    /** The Effigy's doll: its sacking's tones; its size from its middle, how high it hovers and its veil, in cells. */
-    private static final Color DOLL_BASE = new Color(0x6e5880);
-    private static final Color DOLL_LIT = new Color(0xa18cb8);
+    /** The Effigy's doll: its cloth's tones, in the Effigy's gold; its size from its middle, in cells. */
+    private static final Color DOLL_BASE = BeingPainter.mix(SpellArt.hexColor(HexGlyph.EFFIGY), new Color(0x3a2610), 0.6);
+    private static final Color DOLL_LIT = SpellArt.hexColor(HexGlyph.EFFIGY);
+    private static final Color DOLL_THREAD = new Color(0x2e1d0c);
     private static final Color DOLL_PIN = new Color(0xc8c8d0);
-    private static final int DOLL_STITCHES = 4;
     /** Each pin from where it is in the doll to its head, in the doll's sizes. */
-    private static final double[][] DOLL_PINS = {{-0.1, -0.7, -0.5, -1.05}, {0.12, -0.55, 0.55, -0.95}};
-    private static final double DOLL_SIZE = 0.24;
-    private static final double DOLL_LIFT = 0.55;
+    private static final double[][] DOLL_PINS = {{-0.08, -0.7, -0.5, -1.0}, {0.1, -0.1, 0.6, -0.35}};
+    private static final double DOLL_SIZE = 0.25;
     /** A hex's aura: how far it reaches out of the outline, in body radii, weakest to strongest, and in how many steps. */
     private static final float AURA_REACH_LEAST = 0.55f;
     private static final float AURA_REACH_MOST = 0.85f;
@@ -121,8 +121,9 @@ final class HexArt {
     }
 
     /**
-     * An Effigy's doll: a small cloth figure hovering by its enemy's shoulder, clear of the crowd's row, lit along its
-     * upper left, sewn up its front in gold, two gold-headed pins in its head. It is still: it lasts, among the enemies.
+     * An Effigy's doll: a small poppet of gold cloth pinned to the front of its enemy, lit along its upper left, a dark
+     * cross stitched on its chest, two pins through it. A peg with stub arms and no legs, so that it is a thing and not
+     * a creature, and on its enemy, so that it never stands on another. It is still: it lasts, among the enemies.
      */
     static void doll(Graphics2D g2, EffigyDollDraw doll) {
         double cell = doll.scale();
@@ -134,41 +135,33 @@ final class HexArt {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, doll.alpha()));
         }
         double size = cell * DOLL_SIZE;
-        Stamps.paint(g2, new DollLook(doll.scale()), doll.x(), (float) (doll.y() - cell * DOLL_LIFT), size * 1.1,
+        Stamps.paint(g2, new DollLook(doll.scale()), doll.x(), doll.y(), size * 1.1,
                 g -> dollCut(g, size));
         g2.setComposite(composite);
     }
 
     private static void dollCut(Graphics2D g, double size) {
-        Area figure = new Area(new Ellipse2D.Double(-0.4 * size, -0.98 * size, 0.8 * size, 0.8 * size));
-        figure.add(new Area(new RoundRectangle2D.Double(-0.3 * size, -0.3 * size, 0.6 * size, 1.25 * size, 0.3 * size,
-                0.3 * size)));
-        for (int side = -1; side <= 1; side += 2) {
-            AffineTransform arm = AffineTransform.getTranslateInstance(side * 0.3 * size, -0.12 * size);
-            arm.rotate(side * -0.6);
-            figure.add(new Area(arm.createTransformedShape(new RoundRectangle2D.Double(-0.1 * size, 0, 0.2 * size,
-                    0.55 * size, 0.2 * size, 0.2 * size))));
-        }
+        Area figure = new Area(new Ellipse2D.Double(-0.36 * size, -1.02 * size, 0.72 * size, 0.72 * size));
+        figure.add(new Area(new RoundRectangle2D.Double(-0.34 * size, -0.45 * size, 0.68 * size, 1.3 * size, 0.45 * size,
+                0.45 * size)));
+        figure.add(new Area(new RoundRectangle2D.Double(-0.6 * size, -0.36 * size, 1.2 * size, 0.24 * size, 0.24 * size,
+                0.24 * size)));
         g.setColor(DOLL_BASE);
         g.fill(figure);
         Area lit = new Area(figure);
         lit.subtract(figure.createTransformedArea(AffineTransform.getTranslateInstance(size * 0.12, size * 0.1)));
         g.setColor(DOLL_LIT);
         g.fill(lit);
-        Color gold = SpellArt.hexColor(HexGlyph.EFFIGY);
-        g.setColor(gold);
-        g.setStroke(new BasicStroke((float) (size * 0.08), BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
-        g.draw(new Line2D.Double(0, -0.2 * size, 0, 0.85 * size));
-        for (int i = 0; i < DOLL_STITCHES; i++) {
-            double y = -0.05 * size + i * size * 0.25;
-            g.draw(new Line2D.Double(-size * 0.1, y, size * 0.1, y));
-        }
+        g.setColor(DOLL_THREAD);
+        g.setStroke(new BasicStroke((float) (size * 0.09), BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
+        g.draw(new Line2D.Double(-0.15 * size, 0.0, 0.15 * size, 0.3 * size));
+        g.draw(new Line2D.Double(0.15 * size, 0.0, -0.15 * size, 0.3 * size));
         // Pins: it suffers what is done round it.
         for (double[] pin : DOLL_PINS) {
             g.setColor(DOLL_PIN);
             g.setStroke(new BasicStroke((float) (size * 0.07)));
             g.draw(new Line2D.Double(pin[0] * size, pin[1] * size, pin[2] * size, pin[3] * size));
-            g.setColor(gold);
+            g.setColor(DOLL_THREAD);
             g.fill(new Ellipse2D.Double((pin[2] - 0.11) * size, (pin[3] - 0.11) * size, 0.22 * size, 0.22 * size));
         }
     }

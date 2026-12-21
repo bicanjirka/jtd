@@ -28,17 +28,26 @@ import java.util.Optional;
  */
 final class HexerDesign implements WorkDesign {
 
-    /** The claws open while a shot has thrown them back past this. */
-    private static final float OPEN_PAST = 0.25f;
+    /** The claws spring open with a shot, and settle half open while it has thrown them back past this. */
+    private static final float OPEN_PAST = 0.5f;
+    private static final float SETTLE_PAST = 0.15f;
+    private static final int CLAW_STEPS = 3;
+    /** A cast's hex rises into the glass over the first share of its beat and drains out from the second, in steps. */
+    private static final float CAST_RISEN = 0.2f;
+    private static final float CAST_DRAINS = 0.45f;
+    private static final int CAST_LEVELS = 3;
+    private static final int HEXES = 4;
     /** A cast turns the glass this far to the hex's colour. */
-    private static final double CAST_TINT = 0.8;
-    /** A spell full and waiting tints the glass this far to its colour, and lights round it this far. */
-    private static final double READY_TINT = 0.3;
+    private static final double CAST_TINT = 0.35;
+    /** A spell full and waiting lightens the glass this far, and lights round it this far in its own colour. */
+    private static final double READY_TINT = 0.6;
     private static final double READY_REACH = 0.3;
     private static final int READY_STRENGTH = 120;
-    /** A step's share of what it shows: the claws open or shut and the hex a cast flares the glass in, for no spell
-     * ready or for each one. */
-    private static final int MOMENTS = 10;
+    /**
+     * A step's share of what it shows: how far the claws are open, and the hex a cast flares the glass in and how
+     * strongly, for no spell ready or for each one.
+     */
+    private static final int MOMENTS = CLAW_STEPS * (1 + HEXES * CAST_LEVELS);
     private static final int SPELLS = SpellLook.values().length;
     /** The steps from this on are its movement between waves, one for each beat of it. */
     private static final int IDLE_FROM = MOMENTS * (SPELLS + 1);
@@ -47,6 +56,8 @@ final class HexerDesign implements WorkDesign {
     private static final double MOTE_SIZE = 0.2;
     /** The glass is this opaque, and sorted this far nearer the eye than its middle, so what is in it shows under it. */
     private static final double GLASS_ALPHA = 0.5;
+    /** The seat the glass rests in, as a share of the glass. */
+    private static final double SEAT = 1.15;
     private static final double GLASS_AHEAD = 0.3;
     /** The hex curls in the glass as this many wisps, round a ring this share of it out, from this turn, this far. */
     private static final int WISPS = 3;
@@ -67,6 +78,8 @@ final class HexerDesign implements WorkDesign {
 
     private static final Color HEXER = TowerLooks.color(TowerLook.HEXER);
     private static final Color GLASS = BeingPainter.mix(HEXER, new Color(0x5a2ca0), 0.45);
+    /** A lit glass is its own violet, brighter: toward white it greys. */
+    private static final Color LIT_GLASS = BeingPainter.mix(HEXER, Color.WHITE, 0.2);
     private static final Color DARK = new Color(0x4a4260);
     private static final Color SOUL = BeingPainter.mix(HEXER, Color.WHITE, 0.3);
     private static final Color DOOM = MarkerLooks.color(MarkerLook.DOOM);
@@ -100,16 +113,33 @@ final class HexerDesign implements WorkDesign {
         if (pose.beat() >= BurstPoses.IDLE) {
             return IDLE_FROM + pose.beat() - BurstPoses.IDLE;
         }
-        return (pose.recoil() > OPEN_PAST ? 1 : 0) + 2 * pose.beat()
-                + MOMENTS * pose.ready().map(spell -> spell.ordinal() + 1).orElse(0);
+        int claws = pose.recoil() > OPEN_PAST ? 2 : pose.recoil() > SETTLE_PAST ? 1 : 0;
+        int cast = pose.beat() == 0 ? 0 : 1 + (pose.beat() - 1) * CAST_LEVELS + castLevel(pose.reload()) - 1;
+        return claws + CLAW_STEPS * cast + MOMENTS * pose.ready().map(spell -> spell.ordinal() + 1).orElse(0);
     }
 
-    private static boolean openAt(int step) {
-        return step < IDLE_FROM && step % 2 > 0;
+    /** How strongly a cast shows {@code progress} into its beat, 1 to {@link #CAST_LEVELS}. */
+    private static int castLevel(float progress) {
+        double strength = progress < CAST_RISEN ? progress / CAST_RISEN
+                : progress < CAST_DRAINS ? 1 : (1 - progress) / (1 - CAST_DRAINS);
+        return Math.max(1, Math.min(CAST_LEVELS, (int) Math.ceil(strength * CAST_LEVELS)));
     }
 
+    /** How far the claws are open at {@code step}: 0 shut, 1 open. */
+    private static double openAt(int step) {
+        return step < IDLE_FROM ? step % CLAW_STEPS / (double) (CLAW_STEPS - 1) : 0;
+    }
+
+    /** The hex a cast flares the glass in at {@code step}, as its beat names it; 0 for none. */
     private static int castOf(int step) {
-        return step < IDLE_FROM ? step % MOMENTS / 2 : 0;
+        int cast = step < IDLE_FROM ? step % MOMENTS / CLAW_STEPS : 0;
+        return cast == 0 ? 0 : 1 + (cast - 1) / CAST_LEVELS;
+    }
+
+    /** How strongly the cast at {@code step} shows, 0..1. */
+    private static double castShareOf(int step) {
+        int cast = step < IDLE_FROM ? step % MOMENTS / CLAW_STEPS : 0;
+        return cast == 0 ? 0 : (1 + (cast - 1) % CAST_LEVELS) / (double) CAST_LEVELS;
     }
 
     private static Optional<SpellLook> readyOf(int step) {
@@ -123,8 +153,11 @@ final class HexerDesign implements WorkDesign {
         WorkFooting.lay(body, o.tier(), HEXER, HEXER);
         double k = o.k();
         WorkCut.post(body, 0, 0, o.z(), 0.17 * k, o.foot(), 0.11 * k, WorkCut.GREAT_SIDES, DARK);
-        WorkCut.post(body, 0, 0, o.foot(), 0.05 * k, o.middle() - o.ball() * 0.9, 0.04 * k, WorkCut.GREAT_SIDES, DARK);
+        WorkCut.post(body, 0, 0, o.foot(), 0.05 * k, o.middle() - o.ball() * 1.1, 0.04 * k, WorkCut.GREAT_SIDES, DARK);
         WorkCut.post(body, 0, 0, o.foot(), 0.135 * k, o.foot() + 0.03, 0.12 * k, WorkCut.GREAT_SIDES, WorkFooting.BRASS);
+        // A dark seat under the glass: through it, the stem's end and the cup's rim below would read as an eye.
+        WorkCut.post(body, 0, 0, o.middle() - o.ball() * 1.1, 0.06 * k, o.middle() - o.ball() * 0.7, o.ball() * SEAT,
+                WorkCut.GREAT_SIDES, DARK);
         if (pose.great()) {
             for (int side = -1; side <= 1; side += 2) {
                 urn(body, 0.3 * side, 0.14, o.z());
@@ -151,7 +184,7 @@ final class HexerDesign implements WorkDesign {
      * How the claws hold the glass: thrown open by a shot, closed over its crown when every hex chokes, thick for a
      * faster blast, in {@code brass}.
      */
-    private record Grip(boolean open, boolean choking, boolean thick, Color brass) {
+    private record Grip(double open, boolean choking, boolean thick, Color brass) {
     }
 
     /** A claw out of the foot at {@code a}, holding the glass from its side. */
@@ -162,10 +195,10 @@ final class HexerDesign implements WorkDesign {
         double sin = Math.sin(a);
         double root = 0.1 * k;
         double hug = o.ball() + r * 0.6;
-        boolean shut = grip.choking() && !grip.open();
-        double reach = grip.open() ? 1.2 : shut ? 0.42 : 0.8;
-        double tip = o.ball() * reach + r * 0.6;
-        double high = grip.open() ? 0.55 : shut ? 0.95 : 0.62;
+        double rests = grip.choking() ? 0.42 : 0.8;
+        double restsHigh = grip.choking() ? 0.95 : 0.62;
+        double tip = o.ball() * (rests + (1.2 - rests) * grip.open()) + r * 0.6;
+        double high = restsHigh + (0.55 - restsHigh) * grip.open();
         BeingPoint from = new BeingPoint(root * cos, root * sin, o.foot() + 0.01);
         BeingPoint under = new BeingPoint(hug * 0.75 * cos, hug * 0.75 * sin, o.middle() - o.ball() * 0.7);
         BeingPoint side = new BeingPoint(hug * cos, hug * sin, o.middle() + o.ball() * 0.05);
@@ -215,12 +248,14 @@ final class HexerDesign implements WorkDesign {
         WorkCut.post(body, x, y, z + 0.255, 0.068, z + 0.257, 0.068, WorkCut.GREAT_SIDES, SOUL);
     }
 
-    /** The colour of the glass: the cast hex's, a spell's full and waiting, or its own; dimmer asleep. */
+    /**
+     * The colour of the glass: its own, lighter with a spell full and waiting, leaning to the cast hex's; dimmer asleep.
+     * A spell's hue is in its glow, never mixed into the glass: gold into violet makes brown.
+     */
     private static Color glassColour(WorkPose pose) {
         int cast = castOf(pose.step());
-        Color glass = cast > 0 ? BeingPainter.mix(GLASS, castColour(cast), CAST_TINT)
-                : readyOf(pose.step()).map(spell -> BeingPainter.mix(GLASS, SpellLooks.color(spell), READY_TINT))
-                .orElse(GLASS);
+        Color glass = cast > 0 ? BeingPainter.mix(GLASS, castColour(cast), CAST_TINT * castShareOf(pose.step()))
+                : readyOf(pose.step()).isPresent() ? BeingPainter.mix(GLASS, LIT_GLASS, READY_TINT) : GLASS;
         return asleep(pose, glass);
     }
 
@@ -230,7 +265,8 @@ final class HexerDesign implements WorkDesign {
         List<Lamp> lamps = new ArrayList<>(work.lamps());
         int cast = castOf(pose.step());
         if (cast > 0) {
-            lamps.add(Lamp.glow(0, 0, o.middle(), CAST_REACH * o.k(), castColour(cast)).withFlame(Lamp.Flame.STEADY));
+            lamps.add(Lamp.glow(0, 0, o.middle(), CAST_REACH * o.k(),
+                    Lamp.strength(castColour(cast), (int) (255 * castShareOf(pose.step())))).withFlame(Lamp.Flame.STEADY));
         } else if (pose.stance() == WorkPose.Stance.AWAKE) {
             readyOf(pose.step()).ifPresent(spell -> lamps.add(Lamp.glow(0, 0, o.middle(), READY_REACH * o.k(),
                     Lamp.strength(SpellLooks.color(spell), READY_STRENGTH)).withFlame(Lamp.Flame.STEADY)));

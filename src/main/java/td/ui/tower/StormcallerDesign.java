@@ -24,22 +24,29 @@ import java.util.Optional;
  */
 final class StormcallerDesign implements WorkDesign {
 
-    /** The ball is drawn in this many steps: at rest, gathering, letting go. */
-    private static final int GATHERING = 1;
-    private static final int LETTING_GO = 2;
-    /** It gathers over the last part of its reload and lets go over the first. */
-    private static final float GATHER_FROM = 0.75f;
-    private static final float LET_GO_UNTIL = 0.2f;
-    private static final double GATHERED = 0.7;
-    /** A step's share of what it shows: at rest, gathering or letting go, for no spell ready or for each one. */
-    private static final int PHASES = 3;
+    /**
+     * The ball's size at each step of a shot: at rest, drawing in over the end of its reload and holding drawn in while
+     * the shot waits, letting go in a flash larger than rest, settling back. One beat: it never returns to rest
+     * between drawing in and letting go.
+     */
+    private static final double[] SIZES = {1, 0.93, 0.86, 0.78, 0.7, 1.12, 1.08, 1.05, 1.02};
+    private static final int GATHER_STEPS = 4;
+    private static final int LETTING_GO = 1 + GATHER_STEPS;
+    private static final int SETTLE_STEPS = 3;
+    /** It draws in over the last part of its reload, lets go at its start and settles until this far into it. */
+    private static final float GATHER_FROM = 0.7f;
+    private static final float LET_GO_UNTIL = 0.06f;
+    private static final float SETTLED_AT = 0.25f;
+    /** A step's share of what it shows: its place in a shot, for no spell ready or for each one. */
+    private static final int PHASES = SIZES.length;
     private static final int SPELLS = SpellLook.values().length;
+    /** The steps of a fight, for each place in a shot and spell waiting; as many again while a storm is cast. */
+    private static final int FIGHT = PHASES * (SPELLS + 1);
     /** The steps from this on are its movement between waves, one for each beat of it. */
-    private static final int IDLE_FROM = PHASES * (SPELLS + 1);
+    private static final int IDLE_FROM = 2 * FIGHT;
     /** Between waves the ball floats this far over its neck at the top of its rise. */
     private static final double FLOATS = 0.1;
-    /** A spell full and waiting tints the ball this far to its colour, and lights round it this far. */
-    private static final double READY_TINT = 0.3;
+    /** A spell full and waiting lights round the ball this far, in its colour. */
     private static final double READY_REACH = 0.34;
     private static final int READY_STRENGTH = 200;
     private static final double CALL_REACH = 0.18;
@@ -51,10 +58,16 @@ final class StormcallerDesign implements WorkDesign {
     private static final int WIDER_FROM = 2;
     private static final int FASTER_FROM = 3;
     /** Thunderstrike's rod wears iron rings this far up it. */
-    private static final double[] COLLARS = {0.15, 0.5};
+    private static final double[] COLLARS = {0.3, 0.65};
+    /** How far the rod stands from the ball's side, and behind it. */
+    private static final double ROD_ASIDE = 0.07;
+    private static final double ROD_BACK = -0.04;
 
     private static final Color STORMCALLER = TowerLooks.color(TowerLook.STORMCALLER);
+    /** The flash as it lets go is near white: a glow in the coil's blue over the ball reads darker than the ball. */
+    private static final Color LET_GO_LIGHT = BeingPainter.mix(STORMCALLER, Color.WHITE, 0.6);
     private static final Color COPPER = new Color(0xc98a52);
+    private static final Color ROD = BeingPainter.mix(COPPER, Color.WHITE, 0.25);
     private static final Color IRON = WorkMaterials.IRON_DARK;
     private static final Color WINDING = BeingPainter.mix(STORMCALLER, IRON, 0.3);
     private static final Color LIGHT = new Color(0xe6ecff);
@@ -80,9 +93,9 @@ final class StormcallerDesign implements WorkDesign {
             return new Coil(laid, z, k, foot, top, top + 0.075 + ball * 0.9, ball);
         }
 
-        /** The forked rod's tip over the ball. */
+        /** The rod's tip, over the ball. */
         double tip() {
-            return this.middle + this.ball + 0.55;
+            return this.middle + this.ball + 0.3;
         }
     }
 
@@ -92,9 +105,29 @@ final class StormcallerDesign implements WorkDesign {
         if (pose.beat() >= BurstPoses.IDLE) {
             return IDLE_FROM + pose.beat() - BurstPoses.IDLE;
         }
-        float reload = pose.reload();
-        int phase = reload < LET_GO_UNTIL ? LETTING_GO : reload >= GATHER_FROM && reload < 1f ? GATHERING : 0;
-        return phase + PHASES * pose.ready().map(spell -> spell.ordinal() + 1).orElse(0);
+        // A cast's beat carries its progress as the reload: it lets go and settles, and never draws in at its end.
+        int phase = pose.beat() > 0 && pose.reload() >= SETTLED_AT ? 0 : phaseAt(pose.reload());
+        return phase + PHASES * pose.ready().map(spell -> spell.ordinal() + 1).orElse(0)
+                + (pose.beat() > 0 ? FIGHT : 0);
+    }
+
+    /** Whether a storm is being cast at {@code step}. */
+    private static boolean castingAt(int step) {
+        return step >= FIGHT && step < IDLE_FROM;
+    }
+
+    private static int phaseAt(float reload) {
+        if (reload < LET_GO_UNTIL) {
+            return LETTING_GO;
+        }
+        if (reload < SETTLED_AT) {
+            return LETTING_GO + 1 + Math.min(SETTLE_STEPS - 1,
+                    (int) ((reload - LET_GO_UNTIL) / (SETTLED_AT - LET_GO_UNTIL) * SETTLE_STEPS));
+        }
+        if (reload < GATHER_FROM) {
+            return 0;
+        }
+        return 1 + Math.min(GATHER_STEPS - 1, (int) ((reload - GATHER_FROM) / (1 - GATHER_FROM) * GATHER_STEPS));
     }
 
     private static int phaseOf(int step) {
@@ -103,7 +136,8 @@ final class StormcallerDesign implements WorkDesign {
 
     /** The spell the ball waits with at {@code step}, if any. */
     private static Optional<SpellLook> readyOf(int step) {
-        return step < PHASES || step >= IDLE_FROM ? Optional.empty() : Optional.of(SpellLook.values()[step / PHASES - 1]);
+        int spell = step >= IDLE_FROM ? 0 : step % FIGHT / PHASES;
+        return spell == 0 ? Optional.empty() : Optional.of(SpellLook.values()[spell - 1]);
     }
 
     /** How far into its movement between waves {@code step} is, 0..1; 0 for a step of the fight. */
@@ -136,7 +170,7 @@ final class StormcallerDesign implements WorkDesign {
         double lift = FLOATS * idleOf(step);
         ball(body, c, lift, phaseOf(step), readyOf(step), pose.stance());
         if (pose.has(TowerCue.THUNDERSTRIKE)) {
-            rod(body, c);
+            rod(body, c, castingAt(step));
         }
         Lamp call = Lamp.call(0, 0.15 * k, c.z() + 0.04, CALL_REACH * k, WorkFooting.GOLD);
         return Work.of(WorkFooting.finished(body), WorkAnchors.topped(c.middle() + c.ball()),
@@ -167,27 +201,32 @@ final class StormcallerDesign implements WorkDesign {
     }
 
     /**
-     * The ball of light, {@code lift} over its place: dim asleep, tinted by a spell full and waiting, shrunk white as
-     * it gathers, white as it lets go.
+     * The ball of light, {@code lift} over its place: dim asleep, white with a spell full and waiting (whose hue is its
+     * glow, never the ball's: a grey spell would dim it), shrunk white as it gathers, white as it lets go.
      */
     private static void ball(BeingSketch body, Coil c, double lift, int phase, Optional<SpellLook> ready,
                              WorkPose.Stance stance) {
         Color resting = stance == WorkPose.Stance.ASLEEP ? BeingPainter.mix(LIGHT, STORMCALLER, ASLEEP_BALL)
-                : ready.map(spell -> BeingPainter.mix(Color.WHITE, SpellLooks.color(spell), READY_TINT)).orElse(LIGHT);
-        BurstCut.bead(body, 0, 0, c.middle() + lift, c.ball() * (phase == GATHERING ? GATHERED : 1), BALL_SIDES,
+                : ready.isPresent() ? Color.WHITE : LIGHT;
+        BurstCut.bead(body, 0, 0, c.middle() + lift, c.ball() * SIZES[phase], BALL_SIDES,
                 phase == 0 ? resting : Color.WHITE);
     }
 
-    /** Thunderstrike: an iron spike over the ball, ringed with copper. */
-    private static void rod(BeingSketch body, Coil c) {
-        double from = c.middle() + c.ball() * 0.9;
+    /**
+     * Thunderstrike: a copper rod raised beside the ball, past it, ringed pale, its tip lit white while the sky answers.
+     * It stands apart from the ball so that neither cuts the other.
+     */
+    private static void rod(BeingSketch body, Coil c, boolean casting) {
+        double x = -(c.ball() + ROD_ASIDE) * c.k();
+        double from = c.top() + 0.02;
         double tip = c.tip();
-        WorkCut.post(body, 0, 0, from, 0.04 * c.k(), tip, 0.006, WorkCut.SMALL_SIDES, IRON);
+        WorkCut.post(body, x, ROD_BACK, from, 0.032 * c.k(), tip, 0.014 * c.k(), WorkCut.SMALL_SIDES, ROD);
         for (double share : COLLARS) {
             double at = from + (tip - from) * share;
-            double r = 0.04 * c.k() * (1 - share) + 0.016;
-            WorkCut.post(body, 0, 0, at - 0.014, r, at + 0.014, r, WorkCut.SMALL_SIDES, COPPER);
+            double r = 0.032 * c.k() * (1 - share) + 0.02 * c.k();
+            WorkCut.post(body, x, ROD_BACK, at - 0.014, r, at + 0.014, r, WorkCut.SMALL_SIDES, FULL);
         }
+        BurstCut.bead(body, x, ROD_BACK, tip, 0.028 * c.k(), BALL_SIDES, casting ? Color.WHITE : FULL);
     }
 
     @Override
@@ -195,12 +234,12 @@ final class StormcallerDesign implements WorkDesign {
         Coil c = Coil.of(pose.tier());
         List<Lamp> lamps = new ArrayList<>(work.lamps());
         int step = pose.step();
-        if (pose.stance() == WorkPose.Stance.AWAKE && phaseOf(step) == 0) {
+        if (pose.stance() == WorkPose.Stance.AWAKE && phaseOf(step) != LETTING_GO) {
             readyOf(step).ifPresent(spell -> lamps.add(Lamp.glow(0, 0, c.middle(), READY_REACH * c.k(),
                     Lamp.strength(SpellLooks.color(spell), READY_STRENGTH)).withFlame(Lamp.Flame.STEADY)));
         }
         if (phaseOf(step) == LETTING_GO) {
-            lamps.add(Lamp.glow(0, 0, c.middle(), LET_GO_REACH * c.k(), STORMCALLER).withFlame(Lamp.Flame.STEADY));
+            lamps.add(Lamp.glow(0, 0, c.middle(), LET_GO_REACH * c.k(), LET_GO_LIGHT).withFlame(Lamp.Flame.STEADY));
         }
         return WorkDress.of(List.of(), lamps);
     }

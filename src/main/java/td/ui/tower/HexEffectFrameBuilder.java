@@ -46,7 +46,9 @@ final class HexEffectFrameBuilder {
     private static final float EFFIGY_RING_ALPHA = 0.6f;
     private static final float EFFIGY_FADE_TICKS = MomentLength.BEAT.ticks();
     /** How far the doll stands aside of its enemy's outline, in cells. */
-    private static final float DOLL_ASIDE_CELLS = 0.12f;
+    /** The doll is pinned to the front of its enemy, this far right of and up from its middle, in its radii. */
+    private static final float DOLL_ACROSS = 0.45f;
+    private static final float DOLL_UP = 0.35f;
     /** Lifts a head over a shock and the ice at the same spot. */
     private static final float OVER_SHOCK = 0.01f;
     /** Sinks an aura under the ice round its enemy, which stands at the enemy's own row, so the ice keeps its facets. */
@@ -102,15 +104,18 @@ final class HexEffectFrameBuilder {
         }
     }
 
-    /** {@code hold}'s enemy glows as long as its Effigy has to run, its area is ringed and its doll hovers by it, fading as it ends. */
+    /**
+     * {@code hold}'s enemy glows as long as its Effigy has to run, its area is ringed and its doll is pinned to it,
+     * fading as it ends.
+     */
     private void effigy(EffigyHold hold) {
         float left = Math.min(1f, (float) hold.ticksLeft() / Math.max(1, hold.castTicks()));
         this.glow(hold.enemy(), new HexAuraDraw.Glow(HexGlyph.EFFIGY, left, 0f));
         EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(hold.enemy(), this.interpolationAlpha);
         float fade = Math.min(1f, hold.ticksLeft() / EFFIGY_FADE_TICKS);
         this.frame.add(new RingDraw(MarkerLook.EFFIGY, body.x(), body.y(), hold.radius(), EFFIGY_RING_ALPHA * fade));
-        float doll = body.x() - body.scale() - DOLL_ASIDE_CELLS * this.scale;
-        this.frame.addAt(new EffigyDollDraw(doll, body.y(), fade, this.scale), body.row());
+        this.frame.addAt(new EffigyDollDraw(body.x() + body.scale() * DOLL_ACROSS, body.y() - body.scale() * DOLL_UP, fade,
+                this.scale), body.row());
     }
 
     /** The glow of each hex laid with no Hexer behind it, and a Doom's head as it rises. */

@@ -32,11 +32,18 @@ final class SpellShotArt {
     /** The storm a Thunderstrike falls from: how high over its enemy, how far it may drift aside, how large, in cells. */
     private static final double STORM_HEIGHT = 3;
     private static final double STORM_DRIFT = 0.6;
+    /** How far a homecoming's tail swings to its sides at most, in its head's radii, and how often a soul's curls. */
+    private static final double WISP_SWING = 1.1;
+    private static final double WISP_CURLS = 3;
+
     private static final double STORM_SIZE = 1.45;
     /** A Storm Cloud's size, in cells. */
     private static final double CLOUD_SIZE = StormCloudDraw.SIZE_CELLS;
     /** How opaque a Storm Cloud hangs between strikes, so the enemies it hangs over are seen through it. */
     private static final double CLOUD_RESTS = 0.8;
+    /** A Storm Cloud builds up from this share of its size; a storm keeps whole until its last share as it breaks up. */
+    private static final double CLOUD_FORMS_FROM = 0.45;
+    private static final double STORM_KEEPS = 1.6;
     /** The share of a Thunderstrike's moment its storm grows in, from when it thins. */
     private static final double STORM_GROWS = 0.08;
     private static final double STORM_THINS = 0.45;
@@ -214,8 +221,8 @@ final class SpellShotArt {
                     ballLightning(pen, orb.trail(), scale, r);
                 }
                 case ARCANE_ORB -> arcaneOrb(pen, orb.trail(), scale, r);
-                case SPARK -> wisp(pen, orb, scale, r, EffectLook.STORM_BLAST, EffectLook.ARC);
-                case SOUL -> wisp(pen, orb, scale, r, EffectLook.HEX_LIT, EffectLook.SOUL_EMBER);
+                case SPARK -> wisp(pen, orb, scale, r, EffectLook.STORM_BLAST, true);
+                case SOUL -> wisp(pen, orb, scale, r, EffectLook.HEX_LIT, false);
             }
         });
     }
@@ -256,22 +263,36 @@ final class SpellShotArt {
     }
 
     /**
-     * A spark or soul flying home: a point of light trailing a little smooth tail, so a spark is never the jagged ball
-     * that leaves the crown as it lands. Many fly at once, so the tail is laid on the trail's own points in one fill and
-     * the head is one more.
+     * A spark or soul flying home: a small head in its fork's own mid tone and a tail in that tone, zigzag for a spark
+     * and curling for a soul, the forks' languages. It comes on every kill, so it is the calmest thing the tower sends:
+     * no bead brighter than its orb, and no straight tail, which made it a pin thrown at the tower. Many fly at once, so
+     * the tail is laid on the trail's own points in one fill and the head is one more.
      */
-    private static void wisp(BlastPen pen, SpellOrbDraw orb, double unit, double r, EffectLook tail, EffectLook head) {
+    private static void wisp(BlastPen pen, SpellOrbDraw orb, double unit, double r, EffectLook tone, boolean jagged) {
         List<FlightTrail.Point> points = orb.trail().points();
-        if (points.size() > 1 && orb.trail().reach() > 0) {
-            double[][] joints = new double[points.size()][];
+        if (points.size() > 2 && orb.trail().reach() > 0) {
+            int n = points.size();
+            double[][] joints = new double[n][];
             double headY = orb.y() - orb.lift();
-            for (int i = 0; i < points.size(); i++) {
-                FlightTrail.Point point = points.get(points.size() - 1 - i);
+            for (int i = 0; i < n; i++) {
+                FlightTrail.Point point = points.get(n - 1 - i);
                 joints[i] = new double[] {(point.x() - orb.x()) / unit, (point.y() - headY) / unit};
             }
-            pen.fill(BoltShapes.band(joints, t -> r * 0.6 * t), tail, 1);
+            double[][] laid = new double[n][];
+            for (int i = 0; i < n; i++) {
+                double[] before = joints[Math.max(0, i - 1)];
+                double[] after = joints[Math.min(n - 1, i + 1)];
+                double dx = after[0] - before[0];
+                double dy = after[1] - before[1];
+                double length = Math.max(1e-6, Math.hypot(dx, dy));
+                double t = (double) i / (n - 1);
+                double wave = jagged ? (i % 2 == 0 ? 1 : -1) : Math.sin(t * Math.PI * WISP_CURLS);
+                double aside = i == n - 1 ? 0 : wave * r * WISP_SWING * t * (1 - t) * 4;
+                laid[i] = new double[] {joints[i][0] - dy / length * aside, joints[i][1] + dx / length * aside};
+            }
+            pen.fill(BoltShapes.band(laid, t -> r * 0.5 * t), tone, 1);
         }
-        pen.disc(r, head, 1);
+        pen.disc(r, tone, 1);
     }
 
     /** A white ball bristling with short points that grow and sink as it flies. */
@@ -389,7 +410,7 @@ final class SpellShotArt {
             }
         });
         double fades = p < STORM_THINS ? 1 : 1 - (p - STORM_THINS) / (1 - STORM_THINS);
-        StormCloudArt.paint(g2, stormX, stormY, size, struck, fades, bolt.seed());
+        StormCloudArt.paint(g2, stormX, stormY, size, struck, Math.min(1, fades * STORM_KEEPS), 1 - fades, bolt.seed());
     }
 
     /** The bolt's joints from {@code fromX, fromY} to the ground point, in cells round it: swinging less near the ground. */
@@ -418,12 +439,15 @@ final class SpellShotArt {
     }
 
     /**
-     * A Storm Cloud hanging over its ground point, lit beneath as it strikes and a little see-through between strikes;
-     * it is still, since it lasts.
+     * A Storm Cloud hanging over its ground point: it builds up as it comes and breaks up as it goes, lit beneath as it
+     * strikes and a little see-through between strikes; it is still, since it lasts.
      */
     static void stormCloud(Graphics2D g2, StormCloudDraw cloud) {
         double cell = cloud.scale();
-        StormCloudArt.paint(g2, cloud.x(), cloud.y() - cell * StormCloudDraw.HEIGHT_CELLS, cell * CLOUD_SIZE,
-                cloud.lit(), cloud.alpha() * (CLOUD_RESTS + (1 - CLOUD_RESTS) * cloud.lit()), cloud.seed());
+        double grown = 1 - (1 - cloud.formed()) * (1 - cloud.formed());
+        double alpha = Math.min(1, cloud.formed() * 2) * Math.min(1, cloud.left() * STORM_KEEPS);
+        StormCloudArt.paint(g2, cloud.x(), cloud.y() - cell * StormCloudDraw.HEIGHT_CELLS,
+                cell * CLOUD_SIZE * (CLOUD_FORMS_FROM + (1 - CLOUD_FORMS_FROM) * grown), cloud.lit(),
+                alpha * (CLOUD_RESTS + (1 - CLOUD_RESTS) * cloud.lit()), 1 - cloud.left(), cloud.seed());
     }
 }

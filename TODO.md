@@ -168,6 +168,24 @@ allocates on a full board.
 **Approach:** the roster as one immutable list behind its `volatile`, replaced whole when a mob comes or goes, as
 `TowerRoster.all` is; only if the tick's time needs it, since the tick has no allocation budget.
 
+### The Hexer's picks are told apart by colour alone
+
+At 1x the plain Hexer and its four picks squint to one shape: Doom and Blight differ by the wisps' colour, Backlash by its
+claws' red, and Choking Hexes' shut claws sit behind the half-clear glass, a few pixels of muddy brass.
+
+- **Where:** `HexerDesign` (`claw`, `Grip`), the two Tier III picks.
+- **Approach:** each Tier III pick changes the claws' outline against the floor its own way, the brass in front of the
+  glass where it must be seen; judge it by `tower_sheets.py BURST`, the tiers' squints. A redraw by `jtd-visual-polish`.
+
+### The Stormcaller reads as a light bulb
+
+A pale ball on windings that taper down like a screw's thread reads as a bulb in its socket, the shade on the ball as a
+crack; the Shockwave's pale ring under the ball reads as a collar, and at Tier IV it runs into the jars' tops.
+
+- **Where:** `StormcallerDesign` (`windings`, the Shockwave ring, `jar`).
+- **Approach:** windings that read as turns round a core, a smooth shade on the ball, a ring that stands clear of the
+  coil and the jars at every tier; judge it on the tiers sheet and at 1x in play. A redraw by `jtd-visual-polish`.
+
 ### An enemy caster's strike at the towers is the last stamped bolt
 
 When a caster blinds the towers round it, a thin zigzag of one width runs to each: the older stamped lightning, beside

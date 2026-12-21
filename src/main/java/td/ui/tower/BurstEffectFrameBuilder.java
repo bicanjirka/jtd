@@ -54,7 +54,7 @@ final class BurstEffectFrameBuilder {
     private static final double TAIL_BURNS_OFF = 0.55;
     private static final double TAIL_BURNS_OFF_FROM = 0.65;
     /** A spark or soul flying home: its head's radius, its tail's length, and how high it leaves its enemy, in cells. */
-    private static final float WISP_CELLS = 0.065f;
+    private static final float WISP_CELLS = 0.045f;
     private static final float WISP_TRAIL_CELLS = 0.55f;
     private static final float WISP_RISE_CELLS = 0.35f;
     /** How many turns a thrown stone tumbles over its flight. */
@@ -63,7 +63,7 @@ final class BurstEffectFrameBuilder {
     private static final float STONE_SIZE = 0.8f;
     /** A Storm Cloud fades in and out over this many ticks; the ring of the ground it strikes shows this strong. */
     private static final float CLOUD_FADE_TICKS = MomentLength.BEAT.ticks();
-    private static final float CLOUD_RING_ALPHA = 0.45f;
+    private static final float CLOUD_RING_ALPHA = 0.6f;
     /** A Shockwave's ring runs out to its reach in this many ticks, this strong at first. */
     private static final float SHOCK_RING_TICKS = MomentLength.SHORT.ticks();
     private static final float SHOCK_RING_ALPHA = 0.7f;
@@ -142,17 +142,17 @@ final class BurstEffectFrameBuilder {
             y = body.y();
         }
         double now = this.gameTime + this.interpolationAlpha;
-        float alpha = (float) Math.clamp(Math.min((now - cloud.formedAt()) / CLOUD_FADE_TICKS,
-                (cloud.endsAt() - now) / CLOUD_FADE_TICKS), 0, 1);
+        float formed = (float) Math.clamp((now - cloud.formedAt()) / CLOUD_FADE_TICKS, 0, 1);
+        float left = (float) Math.clamp((cloud.endsAt() - now) / CLOUD_FADE_TICKS, 0, 1);
         float lit = 0f;
         for (Bolt bolt : bolts) {
             if (bolt.kind() == BoltKind.CLOUD && Math.hypot(bolt.from().x() - cloud.at().x(), bolt.from().y() - cloud.at().y()) < this.scale) {
                 lit = Math.max(lit, 1f - (float) ((now - bolt.tick()) / CLOUD_LIT_TICKS));
             }
         }
-        this.frame.addAt(new StormCloudDraw(x, y, alpha, Math.clamp(lit, 0f, 1f), this.scale,
+        this.frame.addAt(new StormCloudDraw(x, y, formed, left, Math.clamp(lit, 0f, 1f), this.scale,
                 cloud.formedAt() * 13 + order), y);
-        this.frame.add(new RingDraw(EffectLook.ARC, x, y, cloud.radius(), CLOUD_RING_ALPHA * alpha));
+        this.frame.add(new RingDraw(EffectLook.STORM_BLAST, x, y, cloud.radius(), CLOUD_RING_ALPHA * Math.min(formed, left)));
     }
 
     /** A Shockwave's ring running out over the ground from the coil to its reach as its bolts strike. */
