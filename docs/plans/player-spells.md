@@ -4,6 +4,11 @@
 > Written for one builder who implements every phase in order on the branch `player-spells`, and one reviewer who
 > accepts each phase. **This file and the files in `docs/plans/player-spells/` are all a reader needs.**
 
+**Progress:** phases 1 and 2 are done and reviewed by Fable, its findings answered (`cbda0a71f`); the branch is
+rebased onto main with `polish-aerie` and the Obelisk's polish in it. Next: phase 3. Worktree
+`C:\Users\juras\AppData\Local\Temp\claude\spells\work`; the harness base for the branch is stored (taken before
+phase 2). Phase 2's deviations are in its commit body.
+
 ## How to read this plan
 
 | You are | Read |
