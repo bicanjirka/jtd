@@ -19,7 +19,7 @@ final class ScorcherPoses {
     private static final double NORTH_ASIDE = 0.65;
     /** Nearer straight up than this, as a cosine, the turn aside eases over to the other side. */
     private static final double NORTH_CROSSING = 0.5;
-    private static final int SCORCHER_CUES = 6;
+    private static final int SCORCHER_CUES = 7;
     /** Past this share of its Strain a captive's eyes light: it breaks loose the moment the rest is in. */
     private static final float STIRS = 0.75f;
 
@@ -29,7 +29,7 @@ final class ScorcherPoses {
     /**
      * The pose a Scorcher's nozzle is in, its stream looking as {@code look} and aimed at {@code heading}: the refill
      * it cools over, with no throw and no flash; its beat how far a nozzle aimed up the screen is turned aside; its
-     * nozzle, fire and captive, and whether that captive is about to break loose.
+     * nozzle, fire and captive, whether that captive is about to break loose and whether it is loose.
      */
     static TowerPose poseOf(ScorcherTower tower, StreamLook look, double heading) {
         List<TowerCue> held = new ArrayList<>(SCORCHER_CUES);
@@ -37,6 +37,7 @@ final class ScorcherPoses {
         TowerPoses.hold(held, TowerCue.CHARGED, tower.strainShare() >= STIRS);
         TowerPoses.hold(held, TowerCue.DRAGONS_BREATH, look.fuel() == ScorcherFuel.DRAGONS_BREATH);
         TowerPoses.hold(held, TowerCue.YETIS_BREATH, look.fuel() == ScorcherFuel.YETIS_BREATH);
+        TowerPoses.hold(held, TowerCue.CAPTIVE_LOOSE, !tower.looseCaptives().isEmpty());
         TowerPoses.hold(held, TowerCue.LONG_BARREL, tower.reachesPastItsBase());
         TowerPoses.hold(held, TowerCue.WIDE_NOZZLE, tower.wideNozzle());
         TowerPose pose = TowerPose.holding(held).withBeat(northStep(heading));

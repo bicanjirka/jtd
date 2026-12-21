@@ -31,8 +31,8 @@ final class ScorcherBodies {
     private static final Color HOOP = BeingPainter.mix(OIL, Color.BLACK, 0.5);
     private static final Color SOUL_INLAY = new Color(0x8a6ad8);
 
-    private static final Color DAEMON_SKIN = new Color(0x6e40bc);
-    private static final Color DAEMON_WING = new Color(0x432878);
+    static final Color DAEMON_SKIN = new Color(0x6e40bc);
+    static final Color DAEMON_WING = new Color(0x432878);
     /** Every captive's horns, spikes and fangs. */
     static final Color HORN = new Color(0xe6dcf0);
     /** Every captive's eye, pale and cold, never warm: a lit eye is kept for the moment it may break loose. */
@@ -49,11 +49,18 @@ final class ScorcherBodies {
     private ScorcherBodies() {
     }
 
-    /** The footing and what stands on it under the gun, with the mount and its hose. */
-    static Being of(Kind kind, ScorcherCut c) {
+    /**
+     * The footing and what stands on it under the gun, with the mount and its hose; while its captive is {@code loose}, a
+     * bare stand with the chains it broke.
+     */
+    static Being of(Kind kind, boolean loose, ScorcherCut c) {
         BeingSketch b = new BeingSketch();
         Color inlay = kind == Kind.DAEMON ? SOUL_INLAY : OIL;
         WorkFooting.lay(b, c.tier(), inlay, inlay);
+        if (loose) {
+            stand(b, c);
+            return WorkFooting.finished(b);
+        }
         switch (kind) {
             case OIL -> drum(b, c);
             case DAEMON -> daemon(b, c);
@@ -87,6 +94,20 @@ final class ScorcherBodies {
             d.chain(b, new BeingPoint(spare.x() + sr * 0.3, spare.y() + sr * 0.95, z + (st - z) * 0.5), d.at(0.22, 0.04, 0));
         }
         c.mount(b, top, new BeingPoint(at.x() + r * 0.85, at.y() + r * 0.45, z + (top - z) * 0.6));
+    }
+
+    /** An iron stand where the captive knelt, the gun on it, and the two chains it broke lying on the footing. */
+    private static void stand(BeingSketch b, ScorcherCut c) {
+        double z = c.z();
+        double top = top(c);
+        CaptiveCut d = CaptiveCut.of(c, FACING, top);
+        for (int s = -1; s <= 1; s += 2) {
+            WorkCut.bar(b, d.at(0.13, 0.13 * s, 0), c.wide(0.022), new BeingPoint(0, 0, z + (top - z) * 0.55), c.wide(0.018),
+                    WorkCut.SMALL_SIDES, ScorcherCut.GUN_DARK);
+            d.chain(b, d.at(0.1, 0.2 * s, 0), d.at(0.24, 0.08 * s, 0));
+        }
+        WorkCut.post(b, 0, 0, z, c.wide(0.045), top, c.wide(0.035), WorkCut.SMALL_SIDES, ScorcherCut.GUN_DARK);
+        c.mount(b, top, d.at(0.12, 0.05, 0));
     }
 
     /** A drum of oil on ({@code x, y}) from {@code z} to {@code top}, {@code r} wide, hooped {@code hoops} of the way up. */

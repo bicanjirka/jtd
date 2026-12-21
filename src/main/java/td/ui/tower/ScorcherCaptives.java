@@ -20,12 +20,12 @@ final class ScorcherCaptives {
     private static final int LUMP_SIDES = ScorcherBodies.LUMP_SIDES;
     private static final int LIMB_SIDES = ScorcherBodies.LIMB_SIDES;
 
-    private static final Color DRAGON = new Color(0xc2443a);
-    private static final Color DRAGON_DARK = new Color(0x862a2c);
+    static final Color DRAGON = new Color(0xc2443a);
+    static final Color DRAGON_DARK = new Color(0x862a2c);
 
-    private static final Color FUR = new Color(0xceecff);
+    static final Color FUR = new Color(0xceecff);
     private static final Color TUFT = new Color(0xe2f4ff);
-    private static final Color YETI_FACE = new Color(0x34507e);
+    static final Color YETI_FACE = new Color(0x34507e);
     private static final Color MITT = new Color(0x6080b0);
 
     private ScorcherCaptives() {

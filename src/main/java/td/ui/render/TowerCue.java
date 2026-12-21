@@ -29,6 +29,8 @@ public enum TowerCue {
     DRAGONS_BREATH,
     /** A yeti under the gun, the gun strapped to its back. */
     YETIS_BREATH,
+    /** A Scorcher's captive out on the board: the gun on a bare stand, its chains broken. */
+    CAPTIVE_LOOSE,
     /** A release that waits: the tip turns white and glows. */
     RELEASE_READY,
     /** A whiter light. */

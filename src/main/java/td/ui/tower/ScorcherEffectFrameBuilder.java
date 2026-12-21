@@ -21,6 +21,7 @@ import td.ui.render.FlameDraw;
 import td.ui.render.RingDraw;
 import td.ui.render.SteamDraw;
 import td.util.ThreadConfined;
+import td.util.TickRate;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
@@ -50,6 +51,9 @@ final class ScorcherEffectFrameBuilder {
     private static final float LEAP_ARC_CELLS = 0.5f;
     private static final float RISE_CELLS = 0.45f;
     private static final int LEAP_TICKS = MomentLength.BLINK.ticks();
+    /** A longer leap flies this fast, and arcs this share of its length high. */
+    private static final float LEAP_CELLS_PER_TICK = 12f / TickRate.TICKS_PER_SECOND;
+    private static final float LEAP_ARC_SHARE = 0.2f;
     private static final int TERROR_RING_TICKS = MomentLength.BEAT.ticks();
     private static final float BIGGER_PER_SOUL = 0.15f;
     /** A yeti is this many times as big as a daemon's head before its first soul, and swells as it roars. */
@@ -173,12 +177,15 @@ final class ScorcherEffectFrameBuilder {
         LooseMark.Landing landing = hunt.landing();
         float landed = Math.max(0f, landing.ticks() - 1 + (float) this.interpolationAlpha);
         Vec2 prey = this.between(hunt.from(), hunt.at());
-        float leapt = Math.min(1f, landed / LEAP_TICKS);
         Vec2 leaptFrom = landing.leaptFrom();
+        float cells = (float) Math.hypot(prey.x() - leaptFrom.x(), prey.y() - leaptFrom.y()) / this.scale;
+        // A leap from its chains is long: it takes longer and arcs higher than one from prey to prey.
+        float leapTicks = Math.max(LEAP_TICKS, cells / LEAP_CELLS_PER_TICK);
+        float leapt = Math.min(1f, landed / leapTicks);
+        float arc = this.scale * Math.max(LEAP_ARC_CELLS, LEAP_ARC_SHARE * cells);
         Vec2 head = new Vec2(leaptFrom.x() + (prey.x() - leaptFrom.x()) * leapt,
-                leaptFrom.y() + (prey.y() - leaptFrom.y()) * leapt
-                        - this.scale * LEAP_ARC_CELLS * 4f * leapt * (1f - leapt));
-        float terror = (landed - LEAP_TICKS) / TERROR_RING_TICKS;
+                leaptFrom.y() + (prey.y() - leaptFrom.y()) * leapt - arc * 4f * leapt * (1f - leapt));
+        float terror = (landed - leapTicks) / TERROR_RING_TICKS;
         if (terror > 0f && terror < 1f) {
             this.ring(EffectLook.SOUL_FIRE, prey, landing.terrorReach() * (float) Easing.out(terror), 1f - terror);
         }

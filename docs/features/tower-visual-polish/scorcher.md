@@ -120,6 +120,19 @@ Every body puts the gun at the same height at a tier, so the stream's anchors do
 - **The glow at the nozzle** is smaller and weaker (C7), and so is the white-hot tip that cools over the refill.
 - `grounds` has nothing left: Scorched Earth shipped.
 
+## Done with the abilities
+
+- **While its captive is loose** the gun stands on a bare iron post, the two chains it broke lying on the footing, the hose
+  hanging loose; its eyes no longer light and it no longer breathes (C4). It is back on its chains the moment its time is
+  over.
+- **Soul Hunt:** the Daemon's head as it is under the gun, faceted, horned, with a dark brow over lit slits and two fangs,
+  riding its prey on a tongue of Soulfire. Its first leap is from the tower, longer and higher than one from prey to prey.
+- **The Whiteout:** the Yeti's furred head with its dark blue face, lit eyes and roaring mouth, over the ground its storm
+  reaches; the gusts' rings as they shipped.
+- **The Dragon's flight:** the red Dragon seen from above, wings spread, tail barbed, horned, over the swath it burns,
+  as wide as it burns, fading behind it in steps.
+- Weakest: a captive's way back is not drawn; it fades where it was and is on its chains again.
+
 ## Decided
 
 By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".

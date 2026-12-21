@@ -63,7 +63,7 @@ final class LooseCaptives {
     private LooseCaptive captive(Breakout breakout, ScorcherSpec spec, TowerStats stats, Vec2 over) {
         return switch (breakout) {
             case HEAD -> new SoulHunt(this.touch, this.enemies, spec, stats, this.site.cellPixels(),
-                    WEAKEST.selectFrom(this.visibleRound(over)).orElseThrow());
+                    new Vec2(this.site.centerX(), this.site.centerY()), WEAKEST.selectFrom(this.visibleRound(over)).orElseThrow());
             case DRAGON -> new DragonFlight(this.site, this.touch, this.enemies, this.ground, this.board.get(), spec,
                     stats, over);
             case YETI -> new Whiteout(this.touch, this.enemies, spec, stats, this.site.cellPixels(), over);

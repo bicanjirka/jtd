@@ -54,15 +54,18 @@ final class SoulHunt implements LooseCaptive {
     private int ticks;
     private int souls;
 
-    /** The head lands on {@code first}, pouring with {@code spec} and {@code stats} until the hunt is over. */
-    SoulHunt(FlameTouch touch, EnemyRegistry enemies, ScorcherSpec spec, TowerStats stats, int cellPixels,
+    /**
+     * The head leaps from its {@code chains} onto {@code first}, pouring with {@code spec} and {@code stats} until the hunt
+     * is over.
+     */
+    SoulHunt(FlameTouch touch, EnemyRegistry enemies, ScorcherSpec spec, TowerStats stats, int cellPixels, Vec2 chains,
              EnemyMob first) {
         this.touch = touch;
         this.enemies = enemies;
         this.spec = spec;
         this.stats = stats;
         this.cellPixels = cellPixels;
-        this.at = first.position();
+        this.at = chains;
         this.landOn(first);
     }
 

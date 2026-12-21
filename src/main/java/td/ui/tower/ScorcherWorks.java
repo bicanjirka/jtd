@@ -27,7 +27,7 @@ final class ScorcherWorks implements WorkDesign {
     /** The tip cools over the reload in this many colours, white first; past the last it is iron. */
     private static final int COOLING_STEPS = 4;
     /** A captive's eyes light in its fire's colour as it is about to break loose; the drum has none. */
-    private static final Map<ScorcherBodies.Kind, Color> EYES_LIT = Map.of(ScorcherBodies.Kind.DAEMON, new Color(0xc8a0ff),
+    static final Map<ScorcherBodies.Kind, Color> EYES_LIT = Map.of(ScorcherBodies.Kind.DAEMON, new Color(0xc8a0ff),
             ScorcherBodies.Kind.DRAGON, new Color(0xffb040), ScorcherBodies.Kind.YETI, new Color(0x9fe0ff));
     private static final double EYES_REACH = 0.13;
     private static final int EYES_STRENGTH = 255;
@@ -77,7 +77,8 @@ final class ScorcherWorks implements WorkDesign {
     @Override
     public Work built(WorkPose pose) {
         ScorcherCut cut = ScorcherCut.of(pose, northOf(pose));
-        return Work.of(ScorcherBodies.of(this.kindOf(pose), cut), cut.anchors(), WorkFooting.footprint(pose.tier()))
+        return Work.of(ScorcherBodies.of(this.kindOf(pose), pose.has(TowerCue.CAPTIVE_LOOSE), cut), cut.anchors(),
+                        WorkFooting.footprint(pose.tier()))
                 .withHead(this.gun(pose, cut), FACINGS);
     }
 
@@ -106,7 +107,7 @@ final class ScorcherWorks implements WorkDesign {
             lamps.add(Lamp.glow(tip.x(), 0, tip.z(), (0.15 - 0.02 * cooling) * cut.k(), Lamp.strength(COOLING[cooling], TIP_STRENGTH))
                     .withFlame(Lamp.Flame.STEADY).carried());
         }
-        if (live.has(TowerCue.CHARGED)) {
+        if (live.has(TowerCue.CHARGED) && !pose.has(TowerCue.CAPTIVE_LOOSE)) {
             ScorcherBodies.Kind kind = this.kindOf(pose);
             ScorcherBodies.eyesOf(kind, cut).ifPresent(eyes -> lamps.add(Lamp.glow(eyes.x(), eyes.y(), eyes.z(),
                     EYES_REACH * cut.k(), Lamp.strength(EYES_LIT.get(kind), EYES_STRENGTH)).withFlame(Lamp.Flame.STEADY)));
@@ -116,7 +117,7 @@ final class ScorcherWorks implements WorkDesign {
 
     /** How far the gun is lifted by its captive's breath now, below 0 raised: a slow rise that fades as the tower wakes. */
     private double breath(WorkPose pose, TowerSpriteDraw tower) {
-        if (this.kindOf(pose) == ScorcherBodies.Kind.OIL) {
+        if (this.kindOf(pose) == ScorcherBodies.Kind.OIL || pose.has(TowerCue.CAPTIVE_LOOSE)) {
             return 0;
         }
         double asleep = 1 - tower.life().wake();
