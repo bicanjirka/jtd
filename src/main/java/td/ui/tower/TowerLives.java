@@ -20,10 +20,6 @@ import java.util.OptionalInt;
  */
 final class TowerLives {
 
-    /** A tower wakes as a wave starts and falls asleep as one ends over this long, neighbours a step apart. */
-    private static final int WAKE_TICKS = MomentLength.LONG.ticks();
-    private static final int RIPPLE_STEPS = 8;
-    private static final int RIPPLE_TICKS = Math.max(1, MomentLength.FLICKER.ticks() / 2);
     /** A node's glint, and a pick's change of look, run this long. */
     private static final int GLINT_TICKS = MomentLength.LONG.ticks();
     /** A tower this far toward its next tier's XP has that tier near. */
@@ -34,6 +30,7 @@ final class TowerLives {
     private final double interpolationAlpha;
     private final double animationSeconds;
     private final BeaconPoses lights;
+    private final TowerCalm calm;
 
     TowerLives(GameWorld world, int gameTime, double interpolationAlpha, double animationSeconds, BeaconPoses lights) {
         this.world = world;
@@ -41,6 +38,7 @@ final class TowerLives {
         this.interpolationAlpha = interpolationAlpha;
         this.animationSeconds = animationSeconds;
         this.lights = lights;
+        this.calm = new TowerCalm(world, gameTime, interpolationAlpha);
     }
 
     /**
@@ -52,7 +50,7 @@ final class TowerLives {
     TowerLife of(Tower tower, TowerLook body, int tier, boolean tierWaiting) {
         int scale = this.world.level().board().scale();
         BeaconPoses.LitBy light = this.lights.on(tower);
-        TowerLife rest = TowerLife.awake().withWake(this.wakeOf(tower))
+        TowerLife rest = TowerLife.awake().withWake(this.calm.wakeOf(tower))
                 .withJam(tower.disruptionStrength(), tower.isBlinded())
                 .withLight(this.lights.lights(tower), light.answer(), light.taught(), light.sanctuary())
                 .withNextTierNear(nextTierNear(tower, tier))
@@ -61,26 +59,9 @@ final class TowerLives {
         return tower.nodeBought().map(bought -> this.withNode(rest, tower, body, bought)).orElse(rest);
     }
 
-    /**
-     * How awake the wave clock has made {@code tower}: it wakes as a wave starts and falls asleep as one ends, a step
-     * after or before its neighbours, so a row of towers wakes as a ripple, never as one. Ice puts it to sleep.
-     */
-    private float wakeOf(Tower tower) {
-        float iced = TowerFrost.grown(this.world, tower, this.gameTime, this.interpolationAlpha);
-        if (iced > 0f) {
-            return 1f - iced;
-        }
-        int ripple = TowerSpriteFrameBuilder.seedOf(tower) % RIPPLE_STEPS * RIPPLE_TICKS;
-        OptionalInt sinceEnd = this.world.waves().ticksSinceWaveEnded(this.gameTime);
-        if (sinceEnd.isEmpty()) {
-            return this.ramp(this.world.waves().tickOfWave(this.gameTime) - ripple, WAKE_TICKS);
-        }
-        return 1f - this.ramp(sinceEnd.getAsInt() - ripple, WAKE_TICKS);
-    }
-
     /** How far {@code tower} has settled into the calm between waves, 0..1: never while ice holds it. */
     float calmOf(Tower tower) {
-        return TowerFrost.grown(this.world, tower, this.gameTime, this.interpolationAlpha) > 0f ? 0f : 1f - this.wakeOf(tower);
+        return this.calm.calmOf(tower);
     }
 
     /** How far a moment {@code ticks} in has run over {@code window}, 0..1; 0 before it begins. */
