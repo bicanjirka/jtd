@@ -7,18 +7,20 @@ import td.ui.paint.BossLooks;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 /**
- * The bull-man of the maze, hewn in flat planes and leaning into its stride: a man's heavy shoulders and long arms with
- * great fists, a bull's legs on dark hooves, and a bull's head carried low before the shoulders, red eyes, a pale muzzle
- * with a gold ring in it and long pale horns swept out and forward. It comes in a cloak of dark oxhide over its back,
- * the ring's chain hanging to its knees. Its first Bloodlust tears the cloak off and lights one horn from within; its
- * second breaks the chain and lights both; each reddens its eyes and the roots of its horns. In a charge it wears a
- * stitched mantle of hide while that holds, and leans and drops its head lower with each step of speed, both horns lit at
- * the last; as the hide breaks it stumbles, head thrown up. Each charge it is stopped in breaks a horn's tip off. As it
- * casts it drops its head and snorts; it dies on its knees, sinking.
+ * The bull-man of the maze, hewn in flat planes and standing upright: a man's heavy trunk and humped shoulders, long arms
+ * with great fists pumping as it strides, a bull's legs on dark hooves, and a bull's head over its shoulders, red eyes,
+ * a pale muzzle with a gold ring in it and long pale horns swept out, forward and up. It comes in a cloak of dark oxhide
+ * hung down its back, the ring's chain hanging to its knees. Its first Bloodlust tears the cloak off and lights one horn
+ * from within; its second breaks the chain and lights both; each reddens its eyes and the roots of its horns. In a
+ * charge it wears a stitched mantle of hide while that holds, and leans further forward and drops its head lower with
+ * each step of speed, its stride lengthening, both horns lit at the last; as the hide breaks it stumbles, pitched forward
+ * over a buckled knee, arms flung out and head thrown up. Each charge it is stopped in snaps a horn off short, a jagged
+ * pale break. As it casts it drops its head and snorts steam; it dies on its knees, sinking.
  */
 final class MinotaurBeing {
 
@@ -33,9 +35,10 @@ final class MinotaurBeing {
     private static final Color HUMP = new Color(122, 64, 40);
     private static final Color HOOF = new Color(36, 26, 24);
     private static final Color MUZZLE = new Color(190, 132, 100);
-    private static final Color OXHIDE = new Color(66, 46, 34);
-    private static final Color OXHIDE_LIT = new Color(104, 76, 56);
-    private static final Color OXHIDE_DARK = new Color(50, 36, 28);
+    private static final Color OXHIDE = new Color(84, 54, 38);
+    private static final Color OXHIDE_LIT = new Color(112, 74, 50);
+    /** The raw bone where a horn snapped, duller than the horn's polished face. */
+    private static final Color BROKEN = new Color(226, 206, 168);
     private static final Color BLOOD = BossLooks.of(EnemyLook.MINOTAUR).light(false);
     private static final int GREAT = 8;
     /** Its trunk has more sides than its other masses, so it reads as muscle rather than a box. */
@@ -57,86 +60,98 @@ final class MinotaurBeing {
         int rush = stumbles ? 0 : worn.stance();
         double kneel = Math.min(1, 2 * pose.death());
         // A charge drops its head like a cast does, lower with each step of speed; dying, it sinks to its knees head down.
-        double cast = Math.max(pose.cast(), Math.max(0.35 * rush, kneel));
-        double lean = 0.18 + 0.1 * rush - (stumbles ? 0.2 : 0);
-        double bob = 0.05 * Math.abs(step) - 0.3 * kneel;
-        double sway = 0.04 * step;
-        double stride = 1 + 0.25 * rush;
+        double cast = Math.max(pose.cast(), Math.max(0.3 * rush, kneel));
+        // Upright as a man, it leans further into each step of speed; stumbling, it pitches forward over a buckled knee.
+        double lean = 0.13 * rush + (stumbles ? 0.42 : 0) + 0.3 * kneel;
+        double bob = 0.06 * Math.abs(step) - 0.3 * kneel - (stumbles ? 0.26 : 0);
+        double sway = 0.05 * step + (stumbles ? 0.16 : 0);
+        double stride = 1 + 0.3 * rush;
         BeingSketch b = new BeingSketch();
         BoneSketch bones = new BoneSketch();
         for (int side = -1; side <= 1; side += 2) {
-            leg(b, bones, side, step * stride);
+            leg(b, bones, side, step * stride, stumbles && side > 0);
         }
-        double sx = 0.02 + lean;
-        double sz = 1.9 + bob - 0.3 * lean;
-        b.cut(new double[] {-0.2, sway * 0.5, 0.86 + bob}, new double[] {-0.14, sway * 0.5, 1.2 + bob}, new double[] {0.44, 0.44},
-                new double[] {0.34, 0.36}, GREAT, DARK);
-        b.cut(new double[] {-0.16, sway, 1.12 + bob}, new double[] {sx, sway, sz}, new double[] {0.46, 0.8}, new double[] {0.38, 0.52}, ROUND,
+        double sx = lean;
+        double sz = 2.22 + bob - 0.4 * lean;
+        b.cut(new double[] {-0.06, sway * 0.5, 0.92 + bob}, new double[] {-0.04, sway * 0.5, 1.24 + bob}, new double[] {0.42, 0.44},
+                new double[] {0.32, 0.34}, GREAT, DARK);
+        b.cut(new double[] {-0.04, sway, 1.16 + bob}, new double[] {sx, sway, sz}, new double[] {0.4, 0.78}, new double[] {0.34, 0.46}, ROUND,
                 HIDE);
         // The hump of its shoulders, so their top is slopes the light runs over rather than one flat lid.
-        b.cut(new double[] {sx, sway, sz - 0.02}, new double[] {sx - 0.12, sway, sz + 0.22}, new double[] {0.8, 0.4}, new double[] {0.52, 0.28},
-                ROUND, HUMP);
-        bones.cage(0.8, 0.46, sx, sway, sz - 0.1, -0.16, sway, 1.0 + bob);
+        b.cut(new double[] {sx - 0.04, sway, sz - 0.04}, new double[] {sx - 0.1, sway, sz + 0.2}, new double[] {0.78, 0.36},
+                new double[] {0.46, 0.26}, ROUND, HUMP);
+        bones.cage(0.78, 0.44, sx, sway, sz - 0.1, -0.04, sway, 1.1 + bob);
         for (int side = -1; side <= 1; side += 2) {
-            arm(b, bones, side, step, cast, sx, sway, sz);
+            arm(b, bones, side, step * stride, cast, stumbles, sx, sway, sz);
         }
         if (worn.phase() == 0) {
-            cloak(b, sx, sway, sz);
+            cloak(b, sx, sway, sz, bob);
         }
         if (worn.hide()) {
             mantle(b, sx, sway, sz);
         }
-        double hx = sx + 0.42 + 0.14 * cast;
-        double hy = sway * 1.4 + (stumbles ? 0.26 : 0);
-        double hz = sz - 0.08 - 0.3 * cast + (stumbles ? 0.34 : 0);
-        double tilt = stumbles ? -0.3 : 0.12 + 0.22 * cast;
+        double hx = sx + 0.14 + 0.26 * cast + (stumbles ? 0.14 : 0);
+        double hy = sway * 1.4;
+        double hz = sz + 0.36 - 0.32 * cast + (stumbles ? 0.2 : 0);
+        double tilt = stumbles ? -0.6 : 0.1 + 0.3 * cast;
         head(b, bones, worn, hx, hy, hz, tilt, cast, rush);
         return b.bones(bones.done()).shadow(1.1).sinking(pose.death());
     }
 
-    /** A bull's leg on {@code side}: a thick thigh, a shin and a dark hoof, stepping with the stride. */
-    private static void leg(BeingSketch b, BoneSketch bones, int side, double step) {
-        double hoof = 0.12 + side * 0.32 * step;
-        double knee = 0.1 + side * 0.18 * step;
-        double y = side * 0.36;
-        b.cut(-0.16, side * 0.3, 1.0, 0.27, knee, y, 0.56, 0.22, LIMB, DARK)
-                .cut(knee, y, 0.56, 0.22, hoof - 0.04, y, 0.18, 0.16, LIMB, DARK)
-                .cut(hoof - 0.1, y, 0.2, 0.18, hoof + 0.08, y, 0.04, 0.18, LIMB, HOOF);
-        bones.bone(0.13, -0.16, side * 0.36, 1.0, knee, y, 0.56, hoof, y, 0.1);
-    }
-
-    /** A long arm on {@code side} from its shoulder to a great fist, swinging against the stride, brought forward as it casts. */
-    private static void arm(BeingSketch b, BoneSketch bones, int side, double step, double cast, double sx, double sway, double sz) {
-        double swing = -side * 0.22 * step;
-        double ex = sx + 0.06 + 0.5 * swing + 0.1 * cast;
-        double ey = side * 0.96 + sway;
-        double ez = sz - 0.62;
-        double fx = sx + 0.3 + swing + 0.24 * cast;
-        double fy = side * 0.9 + sway;
-        double fz = 0.62 + 0.18 * cast;
-        b.cut(sx - 0.04, side * 0.56 + sway, sz - 0.02, 0.32, sx - 0.06, side * 0.92 + sway, sz - 0.18, 0.27, LIMB, HIDE)
-                .cut(sx - 0.06, side * 0.94 + sway, sz - 0.16, 0.23, ex, ey, ez, 0.2, LIMB, HIDE)
-                .cut(ex, ey, ez, 0.19, fx, fy, fz + 0.12, 0.17, LIMB, HIDE)
-                .cut(fx - 0.02, fy, fz + 0.2, 0.22, fx + 0.06, fy, fz - 0.12, 0.22, LIMB, DARK);
-        bones.bone(0.12, sx - 0.06, side * 0.92 + sway, sz - 0.2, ex, ey, ez, fx, fy, fz).hand(fx, fy, fz, 0.24, 0);
+    /**
+     * A bull's leg on {@code side}: a thick thigh, a shin and a dark hoof, the leading knee raised high with the stride, or
+     * {@code buckled} to the ground.
+     */
+    private static void leg(BeingSketch b, BoneSketch bones, int side, double step, boolean buckled) {
+        double ahead = side * step;
+        double hoof = buckled ? -0.5 : 0.06 + 0.46 * ahead;
+        double hoofZ = buckled ? 0.08 : 0.04 + 0.22 * Math.max(0, ahead);
+        double knee = buckled ? 0.34 : 0.14 + 0.36 * ahead;
+        double kneeZ = buckled ? 0.16 : 0.6 + 0.2 * Math.max(0, ahead);
+        double y = side * 0.34;
+        b.cut(-0.06, side * 0.28, 1.04, 0.26, knee, y, kneeZ, 0.21, LIMB, DARK)
+                .cut(knee, y, kneeZ, 0.21, hoof - 0.04, y, hoofZ + 0.16, 0.16, LIMB, DARK)
+                .cut(hoof - 0.1, y, hoofZ + 0.16, 0.18, hoof + 0.08, y, hoofZ, 0.18, LIMB, HOOF);
+        bones.bone(0.13, -0.06, side * 0.34, 1.04, knee, y, kneeZ, hoof, y, hoofZ);
     }
 
     /**
-     * Its bull's head at ({@code hx, hy, hz}), its muzzle tipped {@code tilt} down: red eyes, the gold ring and its chain
-     * until the second Bloodlust, and horns swept out and forward, lit by Bloodlust or a full charge, broken by stopped charges.
+     * A long arm on {@code side} from its shoulder to a great fist, pumping against the stride, brought forward as it casts,
+     * flung out as it stumbles.
+     */
+    private static void arm(BeingSketch b, BoneSketch bones, int side, double step, double cast, boolean stumbles, double sx, double sway,
+            double sz) {
+        double swing = -side * 0.4 * step;
+        double ex = sx + 0.04 + 0.5 * swing + 0.1 * cast + (stumbles ? 0.3 : 0);
+        double ey = side * (0.96 + (stumbles ? 0.2 : 0)) + sway;
+        double ez = sz - 0.6 + (stumbles ? 0.2 : 0);
+        double fx = sx + 0.24 + swing + 0.26 * cast + (stumbles ? 0.56 : 0);
+        double fy = side * (0.88 + (stumbles ? 0.4 : 0)) + sway;
+        double fz = 1.0 + 0.36 * Math.max(0, swing) + 0.2 * cast + (stumbles ? 0.5 : 0);
+        b.cut(sx - 0.04, side * 0.54 + sway, sz - 0.02, 0.3, sx - 0.06, side * 0.9 + sway, sz - 0.16, 0.26, LIMB, HUMP)
+                .cut(sx - 0.06, side * 0.92 + sway, sz - 0.14, 0.22, ex, ey, ez, 0.19, LIMB, HIDE)
+                .cut(ex, ey, ez, 0.18, fx, fy, fz + 0.12, 0.16, LIMB, HIDE)
+                .cut(fx - 0.02, fy, fz + 0.2, 0.21, fx + 0.06, fy, fz - 0.12, 0.21, LIMB, DARK);
+        bones.bone(0.12, sx - 0.06, side * 0.9 + sway, sz - 0.18, ex, ey, ez, fx, fy, fz).hand(fx, fy, fz, 0.24, 0);
+    }
+
+    /**
+     * Its bull's head at ({@code hx, hy, hz}) over its shoulders, its muzzle tipped {@code tilt} down: red eyes, the gold
+     * ring and its chain until the second Bloodlust, and horns swept out, forward and up, lit by Bloodlust or a full charge, broken
+     * by stopped charges; as it casts, two jets of breath from its nostrils.
      */
     private static void head(BeingSketch b, BoneSketch bones, MinotaurPoses worn, double hx, double hy, double hz, double tilt, double cast,
             int rush) {
-        double mx = hx + 0.5;
-        double mz = hz - 0.5 * tilt - 0.12;
-        b.cut(new double[] {hx - 0.24, hy, hz + 0.14}, new double[] {hx + 0.24, hy, hz - 0.24 * tilt}, new double[] {0.38, 0.34},
-                new double[] {0.36, 0.34}, GREAT, HIDE)
-                .cut(new double[] {hx + 0.2, hy, hz - 0.24 * tilt - 0.04}, new double[] {mx, hy, mz}, new double[] {0.3, 0.24},
-                        new double[] {0.26, 0.2}, GREAT, MUZZLE);
-        bones.skull(hx + 0.1, hy, hz, 0.36);
+        double mx = hx + 0.46;
+        double mz = hz - 0.46 * tilt - 0.14;
+        b.cut(new double[] {hx - 0.22, hy, hz + 0.12}, new double[] {hx + 0.22, hy, hz - 0.22 * tilt}, new double[] {0.36, 0.32},
+                new double[] {0.34, 0.32}, GREAT, HIDE)
+                .cut(new double[] {hx + 0.18, hy, hz - 0.22 * tilt - 0.04}, new double[] {mx, hy, mz}, new double[] {0.28, 0.23},
+                        new double[] {0.24, 0.19}, GREAT, MUZZLE);
+        bones.skull(hx + 0.1, hy, hz, 0.34);
         Color eyes = BeingPainter.mix(RED_EYES, BLOOD, 0.3 * worn.phase());
         for (int side = -1; side <= 1; side += 2) {
-            b.lamp(hx + 0.16, hy + side * 0.3, hz + 0.08 - 0.2 * tilt, 0.07, eyes);
+            b.lamp(hx + 0.16, hy + side * 0.28, hz + 0.08 - 0.2 * tilt, 0.07, eyes);
         }
         if (worn.phase() < 2) {
             ring(b, mx + 0.06, hy, mz - 0.12);
@@ -148,29 +163,38 @@ final class MinotaurBeing {
         }
         if (cast > 0) {
             for (int side = -1; side <= 1; side += 2) {
-                b.sheer(mx + 0.22 + 0.14 * cast, hy + side * (0.1 + 0.1 * cast), mz - 0.1, 0.06 + 0.14 * cast, BREATH, 0.6);
+                b.halo(mx + 0.2 + 0.2 * cast, hy + side * (0.12 + 0.12 * cast), mz - 0.14, 0.12 + 0.22 * cast, BREATH, 0.7);
             }
         }
     }
 
-    /** A long pale horn on {@code side}: out from the poll, then forward and up to a point, or to a jagged stub once broken. */
+    /**
+     * A long pale horn on {@code side}: out from the poll, then forward and up to a point, lower as it lowers its head, or
+     * snapped off short past its bend, the break a jagged pale end.
+     */
     private static void horn(BeingSketch b, int side, double hx, double hy, double hz, double cast, boolean lit, boolean broken, int phase) {
         Color color = lit ? BeingPainter.mix(HORN, LIT, 0.6) : HORN;
-        double[] root = {hx - 0.12, hy + side * 0.3, hz + 0.24};
-        double[] bend = {hx - 0.02, hy + side * 0.86, hz + 0.34};
-        double[] tip = {hx + 0.46 + 0.16 * cast, hy + side * 1.14, hz + 0.64 - 0.2 * cast};
-        b.cut(root[0], root[1], root[2], 0.17, bend[0], bend[1], bend[2], 0.12, HORN_SIDES,
+        double[] root = {hx - 0.1, hy + side * 0.28, hz + 0.22};
+        double[] bend = {hx - 0.02, hy + side * 0.84, hz + 0.28};
+        double[] tip = {hx + 0.34 + 0.2 * cast, hy + side * 1.14, hz + 0.66 - 0.24 * cast};
+        b.cut(root[0], root[1], root[2], 0.16, bend[0], bend[1], bend[2], 0.12, HORN_SIDES,
                 phase > 0 ? BeingPainter.mix(color, BLOOD, 0.3 * phase) : color);
         if (broken) {
-            b.cut(bend[0], bend[1], bend[2], 0.12, bend[0] + 0.12, bend[1] + side * 0.06, bend[2] + 0.08, 0.1, HORN_SIDES, color)
-                    .facet(BeingPainter.mix(color, HOOF, 0.3), false, bend[0], bend[1], bend[2], List.of(
-                            new double[] {bend[0] + 0.12, bend[1] + side * 0.16, bend[2] + 0.1}, new double[] {bend[0] + 0.2, bend[1], bend[2] + 0.12},
-                            new double[] {bend[0] + 0.1, bend[1] + side * 0.04, bend[2] + 0.2}));
+            double[] snap = {bend[0] + 0.02, bend[1] + side * 0.04, bend[2] + 0.16};
+            b.cut(bend[0], bend[1], bend[2], 0.12, snap[0], snap[1], snap[2], 0.11, HORN_SIDES, color);
+            List<double[]> jag = new ArrayList<>();
+            // Begun and ended on an inner corner, so its first three corners and its last three both turn as the whole does.
+            for (int i = 0; i < 9; i++) {
+                double a = Math.PI * 2 * i / 9;
+                double r = i % 2 == 0 ? 0.07 : 0.14;
+                jag.add(new double[] {snap[0] + r * Math.cos(a), snap[1] + side * r * Math.sin(a), snap[2] + (i % 2 == 0 ? 0 : 0.08)});
+            }
+            b.facet(BROKEN, false, snap[0], snap[1], snap[2] - 1, jag);
         } else {
             b.cut(bend[0], bend[1], bend[2], 0.12, tip[0], tip[1], tip[2], 0.03, HORN_SIDES, color);
         }
         if (lit) {
-            b.halo(bend[0] + 0.1, bend[1], bend[2] + 0.1, 0.6, LIT, 0.55);
+            b.halo(bend[0] + 0.04, bend[1], bend[2] + (broken ? 0.1 : 0.3), broken ? 0.4 : 0.6, LIT, 0.55);
         }
     }
 
@@ -190,17 +214,15 @@ final class MinotaurBeing {
         b.limb(x - 0.02, y, z - r, 0.03, x - 0.2, y, z - 0.7, 0.03, GOLD).limb(x - 0.2, y, z - 0.7, 0.03, x - 0.46, y + 0.1, 0.4, 0.03, GOLD);
     }
 
-    /** The dark oxhide over its back, laid over its hump and hung down to its hips in tatters. */
-    private static void cloak(BeingSketch b, double sx, double sway, double sz) {
-        double[][] top = {{sx - 0.42, -0.36 + sway, sz + 0.1}, {sx - 0.5, -0.12 + sway, sz + 0.14}, {sx - 0.5, 0.12 + sway, sz + 0.14},
-            {sx - 0.42, 0.36 + sway, sz + 0.1}};
-        double[][] back = {{sx - 0.56, -0.62 + sway, sz - 0.12}, {sx - 0.64, -0.22 + sway, sz - 0.06}, {sx - 0.64, 0.22 + sway, sz - 0.06},
-            {sx - 0.56, 0.62 + sway, sz - 0.12}};
-        double[][] hem = {{-0.6, -0.56 + sway, 0.9}, {-0.7, -0.2 + sway * 2, 0.98}, {-0.7, 0.2 + sway * 2, 0.98}, {-0.6, 0.56 + sway, 0.9}};
-        double[][] tatters = {{-0.68, -0.4 + sway * 2, 0.74}, {-0.76, sway * 2, 0.78}, {-0.68, 0.4 + sway * 2, 0.74}};
+    /** The dark oxhide hung from its shoulders down its back to its hips, ending in tatters. */
+    private static void cloak(BeingSketch b, double sx, double sway, double sz, double bob) {
+        double[][] top = {{sx - 0.3, -0.7 + sway, sz - 0.04}, {sx - 0.4, -0.24 + sway, sz + 0.06}, {sx - 0.4, 0.24 + sway, sz + 0.06},
+            {sx - 0.3, 0.7 + sway, sz - 0.04}};
+        double[][] hem = {{-0.46, -0.64 + sway, 1.0 + bob}, {-0.52, -0.22 + sway * 2, 0.92 + bob}, {-0.52, 0.22 + sway * 2, 0.92 + bob},
+            {-0.46, 0.64 + sway, 1.0 + bob}};
+        double[][] tatters = {{-0.52, -0.44 + sway * 2, 0.76 + bob}, {-0.56, sway * 2, 0.7 + bob}, {-0.52, 0.44 + sway * 2, 0.76 + bob}};
         for (int i = 0; i + 1 < top.length; i++) {
-            b.facet(i == 1 ? OXHIDE_LIT : OXHIDE, false, sx, sway, sz - 0.4, List.of(top[i], top[i + 1], back[i + 1], back[i]))
-                    .facet(i == 1 ? OXHIDE : OXHIDE_DARK, false, sx, sway, sz - 0.4, List.of(back[i], back[i + 1], hem[i + 1], tatters[i], hem[i]));
+            b.facet(i == 1 ? OXHIDE_LIT : OXHIDE, false, sx, sway, sz - 0.6, List.of(top[i], top[i + 1], hem[i + 1], tatters[i], hem[i]));
         }
     }
 

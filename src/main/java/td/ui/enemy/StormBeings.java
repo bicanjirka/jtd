@@ -24,8 +24,6 @@ final class StormBeings {
     /** The storm's one bright accent: the quick twin's body, the slow twin's bolt and eyes. */
     private static final Color BOLT = new Color(255, 225, 80);
     private static final Color RAIN = new Color(95, 150, 240);
-    /** The slow twin's slate, which the quick twin's eyes share. */
-    private static final Color SLATE = new Color(108, 120, 172);
     /** The slow twin's dark thunderhead, its darker base and brow, and its anvil, which its light shows pale on top. */
     private static final Color THUNDERHEAD = new Color(58, 64, 104);
     private static final Color THUNDERHEAD_BASE = new Color(40, 44, 76);
@@ -166,26 +164,25 @@ final class StormBeings {
 
     /**
      * The slow twin, a thunderhead of its own: a dark flat-bottomed base under a tower of dark puffs, its two eyes of the
-     * quick twin's yellow glowing low under a heavy brow, and over it all a level, round anvil of cloud, lit pale on
-     * top. Under it a short curtain of rain falls through the stride and one bolt of its twin's yellow hangs before it. It
+     * quick twin's yellow glowing low under a heavy brow, and over it all an anvil: a level slab of cloud spread out
+     * wider than the tower, pale on top over a dark edge. Under it a short curtain of rain falls through the stride and one bolt of its twin's yellow hangs before it. It
      * swells and its bolt flares as it casts; it drifts apart as it dies.
      */
     private static Being thunder(BeingPose pose) {
         double gone = pose.death();
         double cast = pose.cast();
-        int flicker = (int) Math.round(pose.gait() * 6) % 6;
         double rumble = 0.03 * pose.step();
         double apart = 1 + 0.8 * gone;
         double size = (1 - 0.4 * gone) * (1 + 0.06 * cast);
         BeingSketch b = new BeingSketch().hover(0.85 + 0.04 * swell(pose, 0));
         if (gone == 0) {
             rain(b, pose);
-            bolt(b, flicker, cast, pose.atLeast(RankLook.CHAMPION));
+            bolt(b, cast, pose.atLeast(RankLook.CHAMPION));
         }
         b.cut(new double[] {rumble, 0, 0.7}, new double[] {rumble, 0, 1.02}, new double[] {0.8 * size * apart, 0.86 * size * apart},
                 new double[] {0.72 * size * apart, 0.78 * size * apart}, 16, THUNDERHEAD_BASE);
-        double[][] puffs = {{-0.46, 0.42, 1.24, 0.48}, {-0.5, -0.4, 1.3, 0.46}, {-0.2, 0.08, 1.7, 0.54}, {0.12, -0.28, 1.86, 0.42},
-            {-0.42, 0.3, 1.96, 0.36}};
+        double[][] puffs = {{-0.46, 0.42, 1.24, 0.48}, {-0.5, -0.4, 1.3, 0.46}, {-0.2, 0.08, 1.66, 0.46}, {0.02, -0.22, 1.86, 0.34},
+            {-0.36, 0.24, 1.94, 0.32}};
         for (int i = 0; i < puffs.length; i++) {
             double[] p = puffs[i];
             b.ball(p[0] * apart + rumble, p[1] * apart, p[2], p[3] * size * (1 + 0.05 * swell(pose, i / 5.0)), THUNDERHEAD);
@@ -193,17 +190,35 @@ final class StormBeings {
         if (pose.atLeast(RankLook.VETERAN)) {
             b.ball(-0.1 * apart, -0.62 * apart, 1.02, 0.36 * size, THUNDERHEAD);
         }
-        double anvil = 2.14 + 0.1 * (1 - apart);
-        // Level and round, so its top takes the full light and keeps its shape whichever way the cloud drifts.
-        b.cut(new double[] {-0.16 * apart + rumble, 0, anvil}, new double[] {-0.16 * apart + rumble, 0, anvil + 0.14},
-                new double[] {0.38 * size, 0.5 * size}, new double[] {0.38 * size, 0.5 * size}, 16, ANVIL);
-        if (pose.atLeast(RankLook.ELITE)) {
-            b.ball(-0.62 * apart, -0.1, 2.42, 0.26 * size, ANVIL);
-        }
+        anvil(b, rumble, 2.2 + 0.1 * (1 - apart), size, pose.atLeast(RankLook.ELITE));
         double eyes = 0.075 * (1 + 0.35 * cast);
         b.head(0.34 * apart + rumble, 0, 1.18, 0.66 * size, THUNDERHEAD,
                 Face.hooded(BROW, 0.46, Face.Eyes.glowing(eyes, 0.38, 0.4 - 0.08 * cast, BOLT)));
         return b.shadow(1.05 * apart).done();
+    }
+
+    /**
+     * The anvil over the slow twin's tower: a flat slab of cloud spread out from the tower's top, wider than the tower
+     * beneath it, pale on its level top over a thick dark edge; a stronger twin's slab is thicker.
+     */
+    private static void anvil(BeingSketch b, double x, double z, double size, boolean thick) {
+        double rise = thick ? 0.42 : 0.34;
+        // A ragged round, so it reads as cloud spread flat rather than a turned disc, whichever way the cloud drifts.
+        double[] reach = {0.9, 0.78, 0.88, 0.8, 0.92, 0.76, 0.86, 0.8, 0.84};
+        List<double[]> top = new ArrayList<>(reach.length);
+        double cx = x - 0.12 * size;
+        for (int i = 0; i < reach.length; i++) {
+            double a = TAU * i / reach.length;
+            top.add(new double[] {cx + reach[i] * size * Math.cos(a), reach[i] * size * Math.sin(a), z + rise});
+        }
+        for (int i = 0; i < reach.length; i++) {
+            double[] p = top.get(i);
+            double[] q = top.get((i + 1) % reach.length);
+            b.facet(THUNDERHEAD_BASE, false, cx, 0, z + rise / 2,
+                    List.of(new double[] {p[0], p[1], z + rise}, new double[] {q[0], q[1], z + rise}, new double[] {q[0], q[1], z},
+                            new double[] {p[0], p[1], z}));
+        }
+        b.facet(ANVIL, false, cx, 0, z - 1, top);
     }
 
     /** A short curtain of rain under the slow twin's base, falling through the stride and slanting back as it drifts on. */
@@ -235,73 +250,54 @@ final class StormBeings {
         }
     }
 
-    /** The slow twin's bolt, hanging from under its brow in one zigzag that changes with every pose of the stride. */
-    private static void bolt(BeingSketch b, int flicker, double cast, boolean champion) {
-        double side = flicker % 2 == 0 ? 1 : -1;
-        double reach = flicker % 3 == 0 ? 1 : 0.85;
-        double[][] path = {{0.82, 0, 0.5}, {1.08, 0.24 * side, 0.1}, {0.8, -0.14 * side, -0.3}, {1.1, 0.16 * side, -0.8 * reach}};
+    /** The slow twin's bolt, hanging from under its brow in one still zigzag that thickens as it casts. */
+    private static void bolt(BeingSketch b, double cast, boolean champion) {
+        double[][] path = {{0.82, 0, 0.5}, {1.08, 0.24, 0.1}, {0.8, -0.14, -0.3}, {1.1, 0.16, -0.8}};
         tapered(b, path, 0.18 * (1 + 0.3 * cast), 0.03, BOLT);
         if (champion || cast > 0) {
-            b.halo(0.95, 0, -0.15, 0.6 + 0.6 * cast + 0.12 * (flicker % 2), BOLT, 0.3 + 0.3 * cast);
+            b.halo(0.95, 0, -0.15, 0.6 + 0.6 * cast, BOLT, 0.3 + 0.3 * cast);
         }
     }
 
     /**
-     * The quick twin, a bolt of lightning come alive: its body the bolt's own sign, a great jagged zigzag of yellow lying
-     * nearly flat under a deeper gold edge, so it reads as a bolt whichever way it runs, a white-hot core down its middle,
-     * a small round head with eyes of the slow twin's slate at its broad end, and a fork thrown out from each of its two
-     * notches; it flips through the stride. Its forks flick up and its light whitens as it casts; its light goes out as it
-     * dies.
+     * The quick twin, a bolt of lightning come alive: the bolt's own sign, a great jagged zigzag of yellow lying flat
+     * over the ground under a deeper gold edge, so it reads as a bolt whichever way it runs, a white-hot core down its
+     * middle and a short fork from each of its notches, lying in its plane. It glides still, its broad end first. Its
+     * forks flick up and its light whitens as it casts; it dwindles and its light goes out as it dies.
      */
     private static Being lightning(BeingPose pose) {
         double gone = pose.death();
         double cast = pose.cast();
-        double step = pose.step();
-        int flicker = (int) Math.round(pose.gait() * 6) % 6;
-        double side = flicker % 2 == 0 ? 1 : -1;
         Color yellow = BeingPainter.mix(new Color(255, 222, 84), Color.WHITE, 0.45 * cast);
-        Color light = BeingPainter.mix(yellow, SLATE, 0.7 * gone);
-        Color edge = BeingPainter.mix(BeingPainter.mix(new Color(232, 158, 36), yellow, 0.3 * cast), SLATE, 0.7 * gone);
-        Color core = BeingPainter.mix(new Color(255, 253, 236), SLATE, 0.7 * gone);
-        Color eye = BeingPainter.mix(SLATE, Color.BLACK, 0.5);
-        double fade = 1 - 0.3 * gone;
-        BeingSketch b = new BeingSketch().hover(0.5 + 0.06 * step);
-        b.facet(edge, true, 0, 0, 0, sign(side, 1.07 * fade, 1.1 * fade, 0.98))
-                .facet(light, true, 0, 0, 0, sign(side, fade, fade, 1.0))
-                .facet(core, true, 0, 0, 0, sign(side, 0.86 * fade, (pose.atLeast(RankLook.VETERAN) ? 0.42 : 0.32) * fade, 1.02));
-        double flick = 0.5 * cast;
-        double[][][] forks = {{at(side, -0.33, 0.56, 1), at(side, -0.62, 0.7, 1 + flick), at(side, -0.52, 0.86, 1 + flick),
-            at(side, -0.74, 1.0, 1 + flick)}, {at(side, 0.33, 0.4, 1), at(side, 0.62, 0.3, 1 + flick), at(side, 0.56, 0.48, 1 + flick),
-            at(side, 0.8, 0.6, 1 + flick)}};
+        Color edge = BeingPainter.mix(new Color(232, 158, 36), yellow, 0.3 * cast);
+        Color core = new Color(255, 253, 236);
+        double fade = 1 - 0.8 * gone;
+        double coreWide = pose.atLeast(RankLook.ELITE) ? 0.5 : pose.atLeast(RankLook.VETERAN) ? 0.42 : 0.32;
+        BeingSketch b = new BeingSketch().hover(0.5 + 0.03 * swell(pose, 0));
+        b.facet(edge, true, 0, 0, 0, sign(1.07 * fade, 1.1 * fade, 0.98))
+                .facet(yellow, true, 0, 0, 0, sign(fade, fade, 1.0))
+                .facet(core, true, 0, 0, 0, sign(0.86 * fade, coreWide * fade, 1.02));
+        double flick = 0.6 * cast;
+        double[][][] forks = {{at(-0.33 * fade, 0.56, 1), at(-0.56 * fade, 0.68, 1 + flick), at(-0.48 * fade, 0.8, 1 + flick)},
+            {at(0.33 * fade, 0.4, 1), at(0.56 * fade, 0.3, 1 + flick), at(0.52 * fade, 0.44, 1 + flick)}};
         for (double[][] fork : forks) {
-            tapered(b, fork, 0.08 * fade, 0.02, light);
-        }
-        double hx = 1.12;
-        double hz = 1.4;
-        double hr = 0.3 * (1 - 0.15 * gone);
-        b.head(hx, 0.08 * side, hz, hr, light, Face.bare(Face.Eyes.dark(0.11, 0.42, 0.3, eye)));
-        if (pose.atLeast(RankLook.ELITE)) {
-            double tip = 0.06 * side;
-            Color crest = BeingPainter.mix(SLATE, light, 0.3);
-            b.limb(hx - 0.05, 0, hz + hr * 0.8, 0.1 * fade, hx - 0.3, tip, hz + hr + 0.4, 0.07 * fade, crest)
-                    .limb(hx - 0.3, tip, hz + hr + 0.4, 0.07 * fade, hx - 0.18, -tip, hz + hr + 0.7, 0.03 * fade, crest);
+            tapered(b, fork, 0.07 * fade, 0.02, yellow);
         }
         double glow = (pose.atLeast(RankLook.CHAMPION) ? 0.4 : 0.26) * (1 - gone) + 0.25 * cast;
-        b.halo(0, 0, 0.9, 1.3 + 0.6 * cast, light, glow);
-        return b.shadow(0.9).done();
+        b.halo(0, 0, 0.9, 1.3 + 0.6 * cast, yellow, glow);
+        return b.shadow(0.9 * fade).done();
     }
 
     /**
      * The bolt's sign, broad end first: its corners {@code across} of its width aside and {@code along} of the way from
-     * its broad end to its point, mirrored by {@code side}, {@code wide} and {@code tall} of its full size, {@code lift} of
-     * its height.
+     * its broad end to its point, {@code wide} and {@code tall} of its full size, {@code lift} of its height.
      */
-    private static List<double[]> sign(double side, double tall, double wide, double lift) {
+    private static List<double[]> sign(double tall, double wide, double lift) {
         // Begun at its point, so that its first three corners and its last three both turn as the whole sign does.
         double[][] corners = {{-0.15, 1}, {0.33, 0.4}, {0.03, 0.4}, {0.21, 0}, {0.11, 0}, {-0.33, 0.56}, {-0.03, 0.56}};
         List<double[]> sign = new ArrayList<>(corners.length);
         for (double[] corner : corners) {
-            double[] point = at(side, corner[0] * wide, 0.5 + (corner[1] - 0.5) * tall, lift);
+            double[] point = at(corner[0] * wide, 0.5 + (corner[1] - 0.5) * tall, lift);
             sign.add(point);
         }
         return sign;
@@ -309,10 +305,10 @@ final class StormBeings {
 
     /**
      * A point on the quick twin's sign, {@code across} of its width aside and {@code along} of the way from its broad end to
-     * its point, mirrored by {@code side}, at {@code lift} of its height there: it lies tipped, its broad end the higher.
+     * its point, at {@code lift} of its height there: it lies nearly flat, its broad end a little higher.
      */
-    private static double[] at(double side, double across, double along, double lift) {
-        double z = 0.6 + 0.5 * (1 - along);
-        return new double[] {1.1 - 2.3 * along, side * 1.5 * across, z * lift};
+    private static double[] at(double across, double along, double lift) {
+        double z = 0.7 + 0.12 * (1 - along);
+        return new double[] {1.1 - 2.3 * along, 1.5 * across, z * lift};
     }
 }

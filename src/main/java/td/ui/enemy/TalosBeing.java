@@ -6,20 +6,25 @@ import td.ui.being.BeingSketch;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
  * The bronze guardian, a giant cast in flat planes: broad shoulders over a heavy chest and a narrow waist, a Corinthian
  * helm whose dark visor holds two pale eyes under a red crest, and the one vein of ichor running from its neck down the
- * front of its body and its right leg to the nail at its heel. In its shell it is polished bronze and the vein only glints
- * through the seam; bare, it is dull and dark, the vein runs bright and the nail glints. Hits drain the vein from the neck
+ * front of its body and its right leg to its heel. In its shell it is polished bronze, gleaming gold where the light
+ * strikes it, the vein only glints through the seam and a bronze nail at the heel closes it; bare, it is dull and dark,
+ * the nail is out, the vein runs bright and ichor runs from its heel to the ground. Hits drain the vein from the neck
  * down. It sways as it strides. As it casts its shield anew it raises its fists and the vein flares; it dies at once, for
  * its fall is drawn lying on the floor.
  */
 final class TalosBeing {
 
-    private static final Color SHELL = new Color(154, 90, 28);
-    private static final Color SHELL_DEEP = new Color(94, 52, 20);
+    private static final Color SHELL = new Color(150, 80, 22);
+    private static final Color SHELL_DEEP = new Color(90, 46, 16);
+    /** Where polished bronze catches the light: a gold its flat tones alone would wash out to tan. */
+    private static final Color GLINT = new Color(255, 206, 110);
     /** What bare bronze dulls toward. */
     private static final Color DULL = new Color(84, 62, 42);
     private static final Color CREST = new Color(196, 44, 38);
@@ -28,7 +33,7 @@ final class TalosBeing {
     private static final Color EYES = new Color(255, 230, 170);
     private static final Color ICHOR = new Color(200, 25, 30);
     private static final Color ICHOR_HOT = new Color(255, 150, 110);
-    private static final Color NAIL = new Color(255, 246, 228);
+    private static final Color NAIL = new Color(236, 200, 120);
     /** How many flat sides its great masses and its limbs have. */
     private static final int GREAT = 8;
     private static final int LIMB = 6;
@@ -64,9 +69,12 @@ final class TalosBeing {
             leg[(side + 1) / 2] = leg(b, side, step, deep, bronze);
         }
         b.cut(new double[] {0, sway * 0.5, 1.32 + bob}, new double[] {0, sway * 0.5, 1.82 + bob}, new double[] {0.48, 0.46},
-                new double[] {0.36, 0.34}, GREAT, deep);
+                new double[] {0.42, 0.4}, GREAT, deep);
         b.cut(new double[] {0.02, sway, 1.76 + bob}, new double[] {0.04, sway, 2.86 + bob}, new double[] {0.44, 0.82},
-                new double[] {0.38, 0.56}, GREAT, bronze);
+                new double[] {0.5, 0.72}, GREAT, bronze);
+        if (!worn.bare()) {
+            polish(b, sway, bob);
+        }
         for (int side = -1; side <= 1; side += 2) {
             arm(b, side, step, cast, sway, bob, deep, bronze);
         }
@@ -101,40 +109,63 @@ final class TalosBeing {
                 .cut(ex, ey, ez, 0.21, fx, fy, fz, 0.19, LIMB, bronze)
                 .cut(fx - 0.04 * (1 - cast), fy, fz + 0.1 - 0.2 * cast, 0.21, fx + 0.04 * (1 - cast), fy, fz - 0.14 + 0.32 * cast, 0.19,
                         LIMB, deep)
-                .cut(0, side * 0.58 + sway, 2.82 + bob, 0.3, 0, side * 1.1 + sway, 2.66 + bob, 0.28, LIMB, bronze);
+                .cut(new double[] {0, side * 0.58 + sway, 2.82 + bob}, new double[] {0, side * 1.1 + sway, 2.66 + bob}, new double[] {0.3, 0.28},
+                        new double[] {0.44, 0.4}, LIMB, bronze);
     }
 
-    /** Its neck and helm from {@code neck} up: a Corinthian helm, the T of its visor dark with two pale eyes, a red crest. */
+    /**
+     * Its neck and helm from {@code neck} up: a Corinthian helm, the dark T of its visor cut into its front with two pale
+     * eyes in the slit, and a red crest.
+     */
     private static void helm(BeingSketch b, double y, double neck, Color bronze, Color deep) {
         double low = neck + 0.16;
-        double high = neck + 0.8;
-        b.cut(0.02, y, neck - 0.04, 0.22, 0.04, y, low + 0.06, 0.2, LIMB, deep)
-                .cut(new double[] {0.05, y, low}, new double[] {0.02, y, high}, new double[] {0.4, 0.36}, new double[] {0.5, 0.44}, GREAT,
+        double high = neck + 0.84;
+        b.cut(0.02, y, neck - 0.04, 0.24, 0.04, y, low + 0.06, 0.22, LIMB, deep)
+                .cut(new double[] {0.05, y, low}, new double[] {0.02, y, high}, new double[] {0.44, 0.4}, new double[] {0.54, 0.48}, GREAT,
                         bronze);
-        double front = 0.05 + 0.5 * 0.92;
-        double eye = low + 0.44;
+        double front = 0.05 + 0.54 * 0.93;
+        double eye = low + 0.42;
+        double half = 0.19;
+        double stem = 0.07;
+        // Begun at a corner of its bar, so its first three corners and its last three both turn as the whole T does.
+        double[][] t = {{half, eye + 0.06}, {half, eye - 0.06}, {stem, eye - 0.06}, {stem, low + 0.04}, {-stem, low + 0.04},
+            {-stem, eye - 0.06}, {-half, eye - 0.06}, {-half, eye + 0.06}};
+        List<double[]> visor = new ArrayList<>(t.length);
+        for (double[] corner : t) {
+            visor.add(new double[] {front + 0.01, y + corner[0], corner[1]});
+        }
         double[] out = {1, 0, 0.1};
-        b.mark(VISOR, 0.11, out, front, y - 0.28, eye, front + 0.02, y, eye, front, y + 0.28, eye)
-                .mark(VISOR, 0.09, out, front + 0.01, y, eye, front - 0.02, y, low + 0.04)
-                .mark(EYES, 0.05, out, front + 0.02, y - 0.22, eye + 0.01, front + 0.02, y - 0.1, eye + 0.01)
-                .mark(EYES, 0.05, out, front + 0.02, y + 0.1, eye + 0.01, front + 0.02, y + 0.22, eye + 0.01);
+        b.facet(VISOR, false, 0.05, y, eye, visor)
+                .mark(EYES, 0.05, out, front + 0.03, y - 0.16, eye, front + 0.03, y - 0.08, eye)
+                .mark(EYES, 0.05, out, front + 0.03, y + 0.08, eye, front + 0.03, y + 0.16, eye);
         double[][] crest = {{0.34, y, high - 0.02}, {0.14, y, high + 0.48}, {-0.26, y, high + 0.5}, {-0.56, y, high + 0.02},
             {-0.56, y, high - 0.42}};
         for (int i = 0; i + 1 < crest.length; i++) {
             double[] p = crest[i];
             double[] q = crest[i + 1];
             Color tone = i == 0 ? CREST_DARK : CREST;
-            b.cut(p, q, new double[] {0.06, 0.06}, new double[] {0.2, 0.2}, 4, tone);
+            b.cut(p, q, new double[] {0.1, 0.1}, new double[] {0.2, 0.2}, 4, tone);
+        }
+    }
+
+    /** The gleam of a polished shell: gold strokes along the tops of its shoulders and across its chest. */
+    private static void polish(BeingSketch b, double sway, double bob) {
+        double[] up = {0, 0, 1};
+        double[] chest = {1, 0, 0.6};
+        for (int side = -1; side <= 1; side += 2) {
+            b.mark(GLINT, 0.08, up, -0.06, side * 0.66 + sway, 3.14 + bob, 0.1, side * 1.02 + sway, 3.0 + bob)
+                    .mark(GLINT, 0.07, chest, 0.62, side * 0.16 + sway, 2.78 + bob, 0.5, side * 0.58 + sway, 2.72 + bob);
         }
     }
 
     /**
      * The ichor's vein from the neck down the chest, the waist and the front of its right leg to the heel, as much of it
-     * as is still full, draining from the top, over the dark seam it runs in; the nail at its heel once its shell is gone.
+     * as is still full, draining from the top, over the dark seam it runs in. In the shell a nail at its heel closes it;
+     * bare, the nail is out and the ichor runs from the heel.
      */
     private static void vein(BeingSketch b, TalosPoses worn, double cast, double sway, double bob, double[] leg, Color deep) {
-        double[][] all = {{0.26, sway, 2.98 + bob}, {0.54, sway, 2.8 + bob}, {0.48, sway + 0.06, 2.3 + bob},
-            {0.38, sway + 0.12, 1.8 + bob}, {0.3, 0.26, 1.5 + TALL}, {leg[0] + 0.19, leg[1] + 0.1, 0.84 + TALL / 2}, {leg[2] + 0.14, leg[3] + 0.12, 0.26}};
+        double[][] all = {{0.36, sway, 2.98 + bob}, {0.74, sway, 2.8 + bob}, {0.64, sway + 0.06, 2.3 + bob},
+            {0.52, sway + 0.12, 1.8 + bob}, {0.3, 0.26, 1.5 + TALL}, {leg[0] + 0.19, leg[1] + 0.1, 0.84 + TALL / 2}, {leg[2] + 0.14, leg[3] + 0.12, 0.26}};
         double flare = worn.bare() ? 0.4 : 0;
         // Its shell closes plates over the seam, so the ichor only glints through, a thread, until it breaks.
         double plated = worn.bare() ? 0 : 0.35;
@@ -144,7 +175,6 @@ final class TalosBeing {
         double top = all[0][2];
         double bottom = all[all.length - 1][2];
         double reach = bottom + Math.max(0.08, worn.vein()) * (top - bottom);
-        double[] bead = all[all.length - 1];
         for (int i = all.length - 1; i > 0; i--) {
             double[] low = all[i];
             double[] high = all[i - 1];
@@ -152,14 +182,21 @@ final class TalosBeing {
             b.mark(seam, worn.bare() ? 0.15 : 0.1, facing, low[0], low[1], low[2], high[0], high[1], high[2]);
             if (low[2] < reach) {
                 double t = Math.min(1, (reach - low[2]) / (high[2] - low[2]));
-                bead = new double[] {low[0] + t * (high[0] - low[0]), low[1] + t * (high[1] - low[1]), low[2] + t * (high[2] - low[2])};
-                b.mark(ichor, width, facing, low[0], low[1], low[2], bead[0], bead[1], bead[2]);
+                b.mark(ichor, width, facing, low[0], low[1], low[2], low[0] + t * (high[0] - low[0]), low[1] + t * (high[1] - low[1]),
+                        low[2] + t * (high[2] - low[2]));
             }
         }
-        b.lamp(bead[0], bead[1], bead[2], 0.07, BeingPainter.mix(EYES, ichor, plated))
-                .halo(0.6, sway, 2.2 + bob, 0.85 + 0.9 * cast, ICHOR, (0.4 + 0.3 * Math.max(cast, flare)) * worn.vein() * (worn.bare() ? 1 : 0.3));
+        b.halo(0.6, sway, 2.2 + bob, 0.85 + 0.9 * cast, ICHOR, (0.4 + 0.3 * Math.max(cast, flare)) * worn.vein() * (worn.bare() ? 1 : 0.3));
+        double[] heel = all[all.length - 1];
         if (worn.bare()) {
-            b.lamp(leg[2] + 0.08, leg[3] + 0.2, 0.24, 0.08, NAIL).halo(leg[2] + 0.08, leg[3] + 0.2, 0.24, 0.4, NAIL, 0.5);
+            // The nail is out: what is left in the vein runs from the heel to the ground, thinner as it empties.
+            double run = 0.05 + 0.07 * worn.vein();
+            b.flow(heel[0], heel[1], heel[2], run, heel[0] + 0.06, heel[1] + 0.1, 0.02, run * 0.8, ichor)
+                    .cut(heel[0] + 0.08, heel[1] + 0.12, 0, 0.12 + 0.1 * worn.vein(), heel[0] + 0.08, heel[1] + 0.12, 0.02,
+                            0.12 + 0.1 * worn.vein(), LIMB, ICHOR);
+        } else {
+            b.cut(heel[0], heel[1], heel[2], 0.09, heel[0] + 0.05 * SHIN[0], heel[1] + 0.05 * SHIN[1], heel[2] + 0.05 * SHIN[2], 0.09, LIMB,
+                    NAIL);
         }
     }
 
