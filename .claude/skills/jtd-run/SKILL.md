@@ -240,6 +240,26 @@ EOF
 
 A tower reaches only so far: `enemies` says whether a hit landed before any picture is read.
 
+## LookFilm - one look over its progress, with no fight
+
+For what the game cannot bring to a chosen moment: a blast at a given progress, every kind of a family in one row, a
+look at sizes no node gives. The paint is a Java body on stdin, run once a frame inside `KeptPictures` as the board's
+painter runs it, compiled into the package `in=` names, so the package-private painters and records are in reach:
+
+```bash
+cat <<'EOF' | java -cp "$CP" LookFilm <films> SHATTER in=td.ui.tower frames=16 seeds=3 size=3 zoom=3 floor=3
+import td.ui.render.ShatterDraw;
+import td.ui.render.EffectLook;
+ShatterArt.paint(g, new ShatterDraw(cx, cy, cell * 0.6f, EffectLook.FROST, p, seed, cell));
+EOF
+```
+
+In scope: `g` (board pixels, zoomed), `cx` and `cy` (the picture's centre), `p` (0 at the first frame, 1 at the last),
+`frame`, `seed` (1 up to `seeds`) and `cell` (pixels a cell). It writes `<films>/<KIND>/000.png...`, or a
+`<KIND>-s<seed>` folder a seed, on the floor colour of level `floor=`, `size` cells a side, for `films.py`. A body that
+does not compile prints the compiler's error. Run with the classpath of `<job>/before`, the same body films the old
+build. Several kinds are one run each into the same `<films>`.
+
 ## tower_sheets.py - every picture a tower is judged by
 
 `python .claude/skills/jtd-run/tower_sheets.py <TOWER> <out dir> [sheets=tiers,nodes,states,fire,block] [old=<worktree>] [only=<text>]`,

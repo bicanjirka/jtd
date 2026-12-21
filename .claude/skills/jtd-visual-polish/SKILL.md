@@ -66,10 +66,9 @@ by one.
 **Films come from the game.** What shows on an enemy, a shot, a hit or a ground is filmed on a stage (`jtd-run`, "The
 stage"): `stage`, `put` the enemy, `place` the tower, `follow` it and `record ... frames=<job>/new/<KIND>`; several `put`
 of one enemy are its seeds. A film of a standing enemy is the one `motion` reads well, since a walker scrolls the floor.
-Only a look the game cannot bring to a chosen moment (a blast at a given progress, each kind of a family in one row) gets
-a small scratch film tool that paints its draw record a frame at a time into `<dir>/<KIND>/000.png`
-(`<KIND>-s<seed>` for several seeds). Lay films and single pictures out with `films.py` here, never with PIL code of
-your own:
+A look the game cannot bring to a chosen moment (a blast at a given progress, each kind of a family in one row) is
+filmed by `LookFilm` (`jtd-run`) from the one line that paints its draw record, over its progress and its seeds, never
+by a scratch film tool. Lay films and single pictures out with `films.py` here, never with PIL code of your own:
 
 ```bash
 python .claude/skills/jtd-visual-polish/films.py motion <films> [kinds=A,B] [jump=4]                    # text: where it jumps
@@ -80,8 +79,7 @@ python .claude/skills/jtd-visual-polish/films.py tile <out.png> <pictures or glo
 python .claude/skills/jtd-visual-polish/films.py clean <job>                                         # step 7 only
 ```
 
-A painter that keeps pictures must run inside `KeptPictures`; scratch tools reach it by reflection, and nothing scratch
-is committed.
+`LookFilm` paints inside `KeptPictures`, as a painter that keeps pictures must; nothing scratch is committed.
 
 ## What to ask of every frame
 
