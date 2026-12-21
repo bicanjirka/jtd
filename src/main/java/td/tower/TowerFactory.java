@@ -1,5 +1,6 @@
 package td.tower;
 
+import td.tower.aerie.AerieFactory;
 import td.tower.aerie.AerieTower;
 import td.tower.aerie.AerieUpgrades;
 import td.tower.beacon.BeaconTower;
@@ -49,8 +50,9 @@ public class TowerFactory {
 
     public static ComposedTower<AerieTower> aerie(GameWorld c, int x, int y, int paid) {
         return new ComposedTower<>(new TowerBlueprint<>(Type.AERIE, AerieUpgrades.TREE, AerieTower.BASE,
-                parts -> AerieTower.of(parts, new OwnedMechanics<>(AerieUpgrades.MECHANICS),
-                        c.enemies(), c.watches().exits(), c.projectiles(), c.getBoard())), c, x, y, paid);
+                parts -> AerieFactory.of(parts, new OwnedMechanics<>(AerieUpgrades.MECHANICS),
+                        c.enemies(), c.watches().exits(), c.projectiles(), c.getBoard(),
+                        () -> c.level().paths().stream().map(PathRuntime::path).toList())), c, x, y, paid);
     }
 
     public static ComposedTower<BeaconTower> beacon(GameWorld c, int x, int y, int paid) {

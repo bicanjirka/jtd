@@ -3,6 +3,8 @@ package td.ui.board;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
+import td.path.ArcLengthPath;
+import td.path.Path;
 import td.spell.AimSight;
 import td.tower.Tower;
 import td.tower.spell.AimMark;
@@ -27,16 +29,20 @@ final class AimFrameBuilder {
     private static final float UNIT_RING_MIN = 9f;
     /** A share of a cell: how far out of the tower's middle the ring round the casting tower stands. */
     private static final float CASTER_RING_SHARE = 0.55f;
+    /** A share of a cell: how wide a stretch of a path is drawn. */
+    private static final float TRAIL_SHARE = 0.6f;
     /** A share of a cell: how far above the unit its name stands. */
     private static final float LABEL_RISE_SHARE = 0.75f;
 
     private AimFrameBuilder() {
     }
 
-    /** The aim's draws, placed; none for a sight that shows nothing. */
-    static List<PlacedDraw> build(AimSight sight, int scale, double interpolationAlpha, float nearestFoot) {
+    /** The aim's draws, placed, a stretch on {@code paths}; none for a sight that shows nothing. */
+    static List<PlacedDraw> build(AimSight sight, List<Path> paths, int scale, double interpolationAlpha,
+                                  float nearestFoot) {
         List<AimDraw.Circle> rings = new ArrayList<>();
         List<AimDraw.Band> lanes = new ArrayList<>();
+        List<AimDraw.Trail> trails = new ArrayList<>();
         List<AimDraw.Square> cells = new ArrayList<>();
         List<AimDraw.Circle> units = new ArrayList<>();
         Optional<AimDraw.Label> label = Optional.empty();
@@ -56,21 +62,39 @@ final class AimFrameBuilder {
                                 ring.y() - ring.radius() - LABEL_RISE_SHARE * scale));
                     }
                 }
-                // A stretch of a path is drawn once a spell shows one.
-                case AimMark.Stretch _ -> {
+                case AimMark.Stretch stretch -> {
+                    Optional<AimDraw.Trail> trail = trailOf(stretch, paths, scale);
+                    if (trail.isPresent()) {
+                        trails.add(trail.get());
+                    }
                 }
             }
         }
         Optional<AimDraw.Circle> caster = sight.caster().isPresent()
                 ? Optional.of(casterRing(sight.caster().get(), scale)) : Optional.empty();
         List<PlacedDraw> placed = new ArrayList<>(2);
-        if (!rings.isEmpty() || !lanes.isEmpty() || !cells.isEmpty()) {
-            placed.add(PlacedDraw.of(new AimGroundDraw(sight.valid(), rings, lanes, cells), 0f));
+        if (!rings.isEmpty() || !lanes.isEmpty() || !trails.isEmpty() || !cells.isEmpty()) {
+            placed.add(PlacedDraw.of(new AimGroundDraw(sight.valid(), rings, lanes, trails, cells), 0f));
         }
         if (!units.isEmpty() || caster.isPresent()) {
             placed.add(PlacedDraw.of(new AimSignDraw(sight.valid(), units, label, caster), nearestFoot));
         }
         return placed;
+    }
+
+    /** The stretch of its path {@code stretch} names, if that path is still there. */
+    private static Optional<AimDraw.Trail> trailOf(AimMark.Stretch stretch, List<Path> paths, int scale) {
+        if (stretch.pathIndex() >= paths.size()) {
+            return Optional.empty();
+        }
+        Optional<ArcLengthPath> lane = ArcLengthPath.of(paths.get(stretch.pathIndex()));
+        if (lane.isEmpty()) {
+            return Optional.empty();
+        }
+        ArcLengthPath path = lane.get();
+        double length = path.totalLength();
+        return Optional.of(new AimDraw.Trail(new ArcLengthPath.Stretch(path, Math.min(stretch.from(), length),
+                Math.min(stretch.to(), length)).points(), TRAIL_SHARE * scale));
     }
 
     private static AimDraw.Circle unitRing(EnemyMob enemy, double alpha) {

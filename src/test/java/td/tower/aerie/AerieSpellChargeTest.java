@@ -13,6 +13,7 @@ import td.fixtures.FakeEnemyMob;
 import td.fixtures.FakeTerm;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.spell.AutoCaster;
 import td.term.TermText;
 import td.tower.ComposedTower;
 import td.tower.ability.Ability;
@@ -112,6 +113,8 @@ class AerieSpellChargeTest {
         EnemyFixtures.spawn(this.world, passed);
 
         for (int i = 0; i < 200 && !passed.hasEffect(EffectKind.FREEZE); i++) {
+            tower.beginTick(this.tick);
+            AutoCaster.castAtOwnAim(tower);
             tower.doTick(this.tick++);
         }
 
@@ -133,7 +136,7 @@ class AerieSpellChargeTest {
         private final boolean listens;
         private final Optional<AbilityCharge> ability = Optional.of(new AbilityCharge(Ability.of(
                 new FakeTerm("fake.ring", "Ring", TermText.of("a fake spell")), FakeAbilityMechanic.SPARK,
-                AbilityBar.CAPACITY).keptBetweenWaves()));
+                AbilityBar.CAPACITY).keptBetweenWaves().castByPlayer()));
 
         TestStone(boolean listens) {
             this.listens = listens;
@@ -151,8 +154,8 @@ class AerieSpellChargeTest {
         }
 
         @Override
-        public boolean cast(SpellActions actions) {
-            return actions.ring(RING_CELLS_PER_SECOND, RING_POINTS);
+        public <R> Optional<R> spell(SpellActions<R> actions) {
+            return Optional.of(actions.ring(RING_CELLS_PER_SECOND, RING_POINTS));
         }
 
         @Override

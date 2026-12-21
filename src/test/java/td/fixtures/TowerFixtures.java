@@ -11,6 +11,7 @@ import td.tower.TowerKind;
 import td.tower.TowerRecord;
 import td.tower.TowerStat;
 import td.tower.TowerTally;
+import td.tower.aerie.AerieFactory;
 import td.tower.aerie.AerieMechanic;
 import td.tower.aerie.AerieTower;
 import td.tower.beacon.BeaconMechanic;
@@ -195,8 +196,9 @@ public final class TowerFixtures {
     public static ComposedTower<AerieTower> aerieOwning(GameWorld world, int x, int y, UpgradeTree tree,
                                                         MechanicCatalogue<AerieMechanic> mechanics) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.AERIE, tree,
-                AerieTower.BASE, parts -> AerieTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies(),
-                world.watches().exits(), world.projectiles(), world.getBoard())));
+                AerieTower.BASE, parts -> AerieFactory.of(parts, new OwnedMechanics<>(mechanics), world.enemies(),
+                world.watches().exits(), world.projectiles(), world.getBoard(),
+                () -> world.level().paths().stream().map(PathRuntime::path).toList())));
     }
 
     /** Fresh mechanics for a tower of the one-node tree, its node bringing {@code mechanic}. */

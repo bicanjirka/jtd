@@ -24,13 +24,11 @@ public final class AbilityCharge {
 
     /**
      * Adds what the tower earned at {@code gameTime}; what the bar cannot hold is lost. A bar the player casts from holds
-     * one charge: it takes nothing past its cost.
+     * one charge: it takes nothing past its cost, earned, kept or restored.
      */
     public void earn(AbilityUnits earned, int gameTime) {
         boolean wasReady = this.bar.isReady();
-        AbilityBar next = this.bar.earning(earned);
-        this.bar = this.ability.byPlayer() ? next.holding(next.fill().atMost(AbilityUnits.whole(this.ability.cost())))
-                : next;
+        this.bar = this.held(this.bar.earning(earned).fill());
         if (!wasReady && this.bar.isReady()) {
             this.readySince = gameTime;
         }
@@ -54,13 +52,18 @@ public final class AbilityCharge {
     /** Takes over what {@code renewed}, the charge this one renews, holds, when the bar is kept; else nothing. */
     public void keepFrom(AbilityCharge renewed) {
         if (this.ability.kept()) {
-            this.bar = this.bar.holding(renewed.bar.fill());
+            this.bar = this.held(renewed.bar.fill());
         }
     }
 
     /** Holds {@code fill}, as a save kept it, or as much of it as the bar holds. */
     public void restore(AbilityUnits fill) {
-        this.bar = this.bar.holding(fill);
+        this.bar = this.held(fill);
+    }
+
+    /** The bar holding {@code fill}, or as much of it as it holds: one charge, for a bar the player casts from. */
+    private AbilityBar held(AbilityUnits fill) {
+        return this.bar.holding(this.ability.byPlayer() ? fill.atMost(AbilityUnits.whole(this.ability.cost())) : fill);
     }
 
     public AbilityState state() {

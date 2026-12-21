@@ -93,7 +93,9 @@ A tile whose press can't be taken, or whose cast the game refused, flashes its b
 
 **Aiming a spell.** While a spell is in hand the board shows what it would do where the pointer is, in hairlines with
 faint fills, in the foreground's white, or in the problem red where it would not land: rings round the units it would
-take, the circle of its reach, the lane it would fly along. A dashed ring marks the tower that would cast, and the
+take, the circle of its reach, the lane it would fly along, the end of every lane where it may take an enemy (a faint
+band along the path with a hairline down its middle). A spell that takes no aim casts as its key goes down and shows
+nothing. A dashed ring marks the tower that would cast, and the
 name of the unit it would take hangs on a dark backing beside the pointer. These are drafts; the spells' own looks
 replace them.
 

@@ -34,6 +34,7 @@ import td.ui.tower.TowerSpriteFrameBuilder;
 import td.ui.tower.ZoneFrameBuilder;
 import td.world.GameWorld;
 import td.world.LoadedLevel;
+import td.world.PathRuntime;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -166,7 +167,8 @@ public final class BoardRenderer {
         List<PlacedDraw> numbers = this.damageNumbers.placed(board.scale(), interpolationAlpha, animationSeconds);
         Optional<CastRequest> aiming = this.aiming.get();
         List<PlacedDraw> aim = aiming.isPresent() ? AimFrameBuilder.build(this.world.spells().sight(aiming.get(),
-                highlight), board.scale(), interpolationAlpha, board.maxY()) : List.of();
+                highlight), level.paths().stream().map(PathRuntime::path).toList(), board.scale(), interpolationAlpha,
+                board.maxY()) : List.of();
         List<BoardDraw> scene = scene(board.scale(), sprites, enemyFrameBuilder.placed(sprites, board.scale()), zones,
                 effectFrameBuilder.build(), spriteFrameBuilder.worn(), lanes.placed(), spriteFrameBuilder.departures(),
                 projectileFrameBuilder.placed(), numbers, aim);

@@ -11,8 +11,8 @@ import td.tower.ability.AbilityCharge;
 import java.util.Optional;
 
 /**
- * Bloodstone: the dark takes the nest, and both Ruby and Shade have a place in it. Its spell sends a ring of ice over
- * the whole board.
+ * Bloodstone: the dark takes the nest, and both Ruby and Shade have a place in it. Its spell, the player's, sends a
+ * ring of ice over the whole board.
  */
 public final class BloodstoneMechanic implements AerieMechanic {
 
@@ -27,7 +27,7 @@ public final class BloodstoneMechanic implements AerieMechanic {
             .withSecond(MissileKind.SHADE);
 
     private final Optional<AbilityCharge> ability = Optional.of(new AbilityCharge(
-            Ability.of(TowerTerm.ICE_SHOCKWAVE, EffectKind.FREEZE, AbilityBar.CAPACITY).keptBetweenWaves()));
+            Ability.of(TowerTerm.ICE_SHOCKWAVE, EffectKind.FREEZE, AbilityBar.CAPACITY).keptBetweenWaves().castByPlayer()));
 
     @Override
     public AerieSpec refineSpec(AerieSpec spec) {
@@ -41,8 +41,8 @@ public final class BloodstoneMechanic implements AerieMechanic {
     }
 
     @Override
-    public boolean cast(SpellActions actions) {
-        return actions.ring(RING_CELLS_PER_SECOND, RING_POINTS);
+    public <R> Optional<R> spell(SpellActions<R> actions) {
+        return Optional.of(actions.ring(RING_CELLS_PER_SECOND, RING_POINTS));
     }
 
     @Override
@@ -50,8 +50,7 @@ public final class BloodstoneMechanic implements AerieMechanic {
         return TermText.of("the ").plus(TowerTerm.NEST).plus(" makes ").plus(TowerTerm.FROST_MISSILE).plus(", ")
                 .plus(TowerTerm.RUBY).plus(" and ").plus(TowerTerm.SHADE).plus(" missiles in turn, each one in "
                         + BOTH.oneIn() + "; with the node that makes them come one in " + BOTH.richer().oneIn() + ", ")
-                .plus(TowerTerm.RUBY).plus(" and ").plus(TowerTerm.SHADE).plus(" alone; with an enemy in range a full "
-                        + "bar sends an ").plus(TowerTerm.ICE_SHOCKWAVE).plus(" over the board for "
+                .plus(TowerTerm.RUBY).plus(" and ").plus(TowerTerm.SHADE).plus(" alone; the player sends an ").plus(TowerTerm.ICE_SHOCKWAVE).plus(" over the board for "
                         + TermNumbers.number(RING_POINTS) + " magic damage; ")
                 .plus(AerieCharging.words(FREEZES_PER_UNIT));
     }

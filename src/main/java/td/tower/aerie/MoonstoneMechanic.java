@@ -1,7 +1,6 @@
 package td.tower.aerie;
 
 import td.effect.EffectKind;
-import td.path.FinishLine;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
@@ -12,13 +11,15 @@ import td.tower.ability.AbilityCharge;
 import java.util.Optional;
 
 /**
- * Moonstone: the tower is cleansed, and every special place of its nest holds a Moonstone missile. Its spell sends
- * eagles for the enemy nearest its exit, to carry it back along its lane.
+ * Moonstone: the tower is cleansed, and every special place of its nest holds a Moonstone missile. Its spell, the
+ * player's, sends eagles for an enemy near its exit, to carry it back along its lane.
  */
 public final class MoonstoneMechanic implements AerieMechanic {
 
     /** The freezes it lands for a unit of its bar. */
     public static final int FREEZES_PER_UNIT = 16;
+    /** How near its exit, along its lane, an enemy the eagles take stands. */
+    public static final float NEAR_EXIT_CELLS = 6f;
     /** Cells a second the eagles fly to their enemy. */
     public static final float EAGLE_CELLS_PER_SECOND = 12f;
     /** Cells the eagles carry their enemy back. */
@@ -27,7 +28,7 @@ public final class MoonstoneMechanic implements AerieMechanic {
     public static final float EAGLE_CARRY_CELLS_PER_SECOND = 3f;
 
     private final Optional<AbilityCharge> ability = Optional.of(new AbilityCharge(
-            Ability.of(TowerTerm.EAGLES, EffectKind.FREEZE, AbilityBar.CAPACITY).keptBetweenWaves()));
+            Ability.of(TowerTerm.EAGLES, EffectKind.FREEZE, AbilityBar.CAPACITY).keptBetweenWaves().castByPlayer()));
 
     @Override
     public AerieSpec refineSpec(AerieSpec spec) {
@@ -41,18 +42,18 @@ public final class MoonstoneMechanic implements AerieMechanic {
     }
 
     @Override
-    public boolean cast(SpellActions actions) {
-        return actions.eagles(EAGLE_CELLS_PER_SECOND, EAGLE_BACK_CELLS, EAGLE_CARRY_CELLS_PER_SECOND);
+    public <R> Optional<R> spell(SpellActions<R> actions) {
+        return Optional.of(actions.eagles(NEAR_EXIT_CELLS, EAGLE_CELLS_PER_SECOND, EAGLE_BACK_CELLS,
+                EAGLE_CARRY_CELLS_PER_SECOND));
     }
 
     @Override
     public TermText describe() {
         return TermText.of("every place of the ").plus(TowerTerm.NEST).plus(" that held a ").plus(TowerTerm.RUBY)
                 .plus(" or ").plus(TowerTerm.SHADE).plus(" missile holds a ").plus(TowerTerm.MOONSTONE)
-                .plus(" missile instead; a full bar waits for an enemy the tower may see, but a Boss, that has walked "
-                        + TermNumbers.percent(FinishLine.SHARE) + " of its lane or is within "
-                        + TermNumbers.cells(FinishLine.REACH_CELLS) + " of its exit, then sends ").plus(TowerTerm.EAGLES)
-                .plus(" for the one nearest its exit, to carry it " + TermNumbers.cells(EAGLE_BACK_CELLS) + " back; ")
+                .plus(" missile instead; the player sends ").plus(TowerTerm.EAGLES).plus(" for an enemy the tower may"
+                        + " see within " + TermNumbers.cells(NEAR_EXIT_CELLS) + " of its exit, but a Boss, to carry it "
+                        + TermNumbers.cells(EAGLE_BACK_CELLS) + " back; ")
                 .plus(AerieCharging.words(FREEZES_PER_UNIT));
     }
 }

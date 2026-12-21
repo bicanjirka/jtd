@@ -1,10 +1,8 @@
 package td.tower.aerie;
 
-import td.board.BoardGeometry;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
-import td.enemy.ExitWatch;
 import td.projectile.MissileGuide;
 import td.projectile.MissileProjectile;
 import td.projectile.ProjectileRoster;
@@ -17,12 +15,12 @@ import td.tower.Tower;
 import td.tower.TowerBaseStats;
 import td.tower.TowerFactory;
 import td.tower.TowerKind;
-import td.tower.TowerParts;
 import td.tower.TowerSheetContent;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
 import td.tower.TowerStats;
 import td.tower.TowerVisitor;
+import td.tower.spell.SpellCaster;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
@@ -54,7 +52,7 @@ public final class AerieTower implements TowerKind {
     public static final double RING_RADIANS_PER_TICK = 0.08;
 
     /** A load every 2 s. */
-    private static final int COOLDOWN_MAX = 39;
+    static final int COOLDOWN_MAX = 39;
     private static final float FREEZE_TICKS = 20f;
     private static final float NEST_SIZE = 3f;
     /** How far around itself a missile that lost its enemy looks for another. */
@@ -75,6 +73,7 @@ public final class AerieTower implements TowerKind {
     private final AerieIce ice;
     private final AerieImpact impact;
     private final AerieSpells spells;
+    private final AerieSpellCaster caster;
     private final AerieSheet sheet;
     /** The first and the last tick of its latest stir: a Release, a spell, its Alarm's ticks one after another. */
     private OptionalInt stirBegan = OptionalInt.empty();
@@ -82,7 +81,7 @@ public final class AerieTower implements TowerKind {
 
     AerieTower(TowerSite site, EnemyRegistry enemies, ProjectileRoster projectiles, ShotArming arming,
                OwnedMechanics<AerieMechanic> mechanics, AerieSpecCache specs, AerieBrood brood, AerieIce ice,
-               AerieImpact impact, AerieSpells spells, AerieSheet sheet) {
+               AerieImpact impact, AerieSpells spells, AerieSpellCaster caster, AerieSheet sheet) {
         this.site = site;
         this.enemies = enemies;
         this.projectiles = projectiles;
@@ -93,26 +92,8 @@ public final class AerieTower implements TowerKind {
         this.ice = ice;
         this.impact = impact;
         this.spells = spells;
+        this.caster = caster;
         this.sheet = sheet;
-    }
-
-    /**
-     * Its behaviour from {@code parts}, holding {@code mechanics}: it hunts {@code enemies} with missiles it adds to
-     * {@code projectiles}, its Alarm and its eagles ask {@code exitWatch}, and its ring of ice crosses {@code board}.
-     */
-    public static AerieTower of(TowerParts parts, OwnedMechanics<AerieMechanic> mechanics, EnemyRegistry enemies,
-                                ExitWatch exitWatch, ProjectileRoster projectiles, BoardGeometry board) {
-        AerieSpecCache specs = new AerieSpecCache(parts.site(), parts.published(), mechanics);
-        AerieBrood brood = new AerieBrood(parts.published(), COOLDOWN_MAX, exitWatch);
-        AerieIce ice = new AerieIce(parts.site(), parts.clock(), enemies, parts.hits());
-        AerieSpells spells = new AerieSpells(parts.site(), parts.clock(), enemies, exitWatch, parts.hits(),
-                parts.published(), parts.abilityBars(), ice, brood, board, specs::now);
-        AerieImpact impact = new AerieImpact(parts.arming(), parts.hits(), ice, brood, spells, specs::now);
-        AerieSpec bare = AerieSpec.from(parts.site().viewpoint(0f));
-        AerieSheet sheet = new AerieSheet(parts.site(), parts.published(), brood, specs::now,
-                () -> mechanics.nodeBringing(mechanic -> mechanic.refineSpec(bare).releases()));
-        return new AerieTower(parts.site(), enemies, projectiles, parts.arming(), mechanics, specs, brood, ice, impact,
-                spells, sheet);
     }
 
     @Override
@@ -162,6 +143,11 @@ public final class AerieTower implements TowerKind {
     }
 
     @Override
+    public Optional<SpellCaster> spellCaster() {
+        return this.caster.owned() ? Optional.of(this.caster) : Optional.empty();
+    }
+
+    @Override
     public void standDown(int gameTime) {
         this.brood.standDown();
     }
@@ -189,7 +175,7 @@ public final class AerieTower implements TowerKind {
             this.spells.earnAlarmTick(spec);
             this.stir(gameTime);
         }
-        if (this.spells.castReady(this.mechanics.all(), spec, inReach)) {
+        if (this.spells.castOn(gameTime)) {
             this.stir(gameTime);
         }
     }
@@ -232,7 +218,7 @@ public final class AerieTower implements TowerKind {
 
     /** Whether an enemy it may aim at stands in its range. Game loop only. */
     public boolean seesAnEnemy() {
-        return this.spec().reach().seesAnyOf(this.enemies);
+        return this.spells.seesAnEnemy();
     }
 
     /** The missiles it holds ready, the next to leave first, each of its kind. */

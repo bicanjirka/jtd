@@ -18,7 +18,6 @@ import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerStats;
 import td.tower.TurnClock;
-import td.tower.ability.AbilityCharge;
 import td.util.ThreadConfined;
 
 import java.util.ArrayList;
@@ -26,13 +25,13 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
- * The spell of an Aerie's stone: what charges its bar, the cast once the bar is full, and the eagles and rings of ice
- * on their way, which go on while the tower is frozen. What is on its way is fight state, which {@link #endFight}
+ * The spell of an Aerie's stone: what charges its bar, the cast the player makes, and the eagles and rings of ice on
+ * their way, which go on while the tower is frozen. What is on its way is fight state, which {@link #endFight}
  * replaces whole; the bar is the stone's own, kept from wave to wave.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
@@ -53,12 +52,9 @@ final class AerieSpells implements SpellMarks {
     /** How far a ring grows before it has passed every place on the board, in pixels. */
     private final float boardReach;
     private final Supplier<AerieSpec> spec;
-    private final SpellActions trial = new Trial();
-    private final SpellActions casting = new Casting();
-    private final Predicate<AerieMechanic> cast = mechanic -> mechanic.cast(this.casting);
     private Flights flights = new Flights();
-    /** The enemies in range on the turn a spell is tried; none between turns. */
-    private List<EnemyMob> inReach = List.of();
+    /** The tick a spell was last cast on, while this fight lasts. */
+    private OptionalInt castOn = OptionalInt.empty();
 
     AerieSpells(TowerSite site, TurnClock clock, EnemyRegistry enemies, ExitWatch exitWatch, TowerHits hits,
                 TowerStatPublisher published, AbilityBars abilityBars, AerieIce ice, AerieBrood brood,
@@ -96,36 +92,57 @@ final class AerieSpells implements SpellMarks {
         }
     }
 
+    /** Whether what a spell sent is still out: eagles flying or carrying, or a ring growing. */
+    boolean atWork() {
+        return !this.flights.eagles.isEmpty() || !this.flights.rings.isEmpty();
+    }
+
+    /** Whether a spell was cast on {@code tick}. */
+    boolean castOn(int tick) {
+        return this.castOn.isPresent() && this.castOn.getAsInt() == tick;
+    }
+
+    /** Whether an enemy the tower may aim at stands in its range now. */
+    boolean seesAnEnemy() {
+        return this.spec.get().reach().seesAnyOf(this.enemies);
+    }
+
     /**
-     * Casts the spell in {@code owned} whose bar is full, if it finds its target; {@code inReach} are the enemies in
-     * range. A full bar waits for its target on every turn, so it is first tried by a trial that makes nothing.
-     * Returns whether a spell was cast.
+     * Whether eagles may take {@code enemy}: one a tower may aim at, as a visible query asks, within {@code nearCells}
+     * of its exit along its lane, of a rank others may sway, and none another tower's eagles carry already.
      */
-    boolean castReady(List<AerieMechanic> owned, AerieSpec spec, List<EnemyMob> inReach) {
-        if (!spec.charge().charges()) {
-            return false;
-        }
-        this.inReach = inReach;
-        boolean casts = this.anyReadyFindsItsTarget(owned);
-        if (casts) {
-            this.abilityBars.castReady(owned, this.cast);
-        }
-        this.inReach = List.of();
-        return casts;
+    boolean eaglesMayTake(EnemyMob enemy, float nearCells) {
+        return enemy.canBeTargeted() && enemy.getRank().swayedByOthers() && !enemy.isCarried()
+                && enemy.distanceToExit() <= nearCells * this.site.cellPixels();
     }
 
-    private boolean anyReadyFindsItsTarget(List<AerieMechanic> owned) {
-        for (AerieMechanic mechanic : owned) {
-            if (mechanic.ability().filter(AbilityCharge::isReady).isPresent() && mechanic.cast(this.trial)) {
-                return true;
-            }
-        }
-        return false;
+    /** The enemy the tower's own eye would send eagles for: the nearest its exit of those at their lane's end. */
+    Optional<EnemyMob> prey(float nearCells) {
+        return this.exitWatch.nearestItsExit(this.clock.now(), enemy -> this.eaglesMayTake(enemy, nearCells));
     }
 
-    /** The enemy eagles would take now: the nearest its exit of those they may take at their lane's end. */
-    private Optional<EnemyMob> prey() {
-        return this.exitWatch.nearestItsExit(this.clock.now(), AerieSpells::mayBeTaken);
+    /**
+     * Sends eagles at {@code flyCells} cells a second for {@code prey}, to carry it back {@code backCells} along its
+     * lane at {@code carryCells} a second.
+     */
+    void sendEagles(EnemyMob prey, float flyCells, float backCells, float carryCells) {
+        int tick = this.clock.now();
+        Vec2 nest = new Vec2(this.site.centerX(), this.site.centerY());
+        float flies = this.site.pixelsPerTick(flyCells);
+        int ticks = Math.max(1, (int) Math.ceil(distance(nest, prey.position()) / flies));
+        // Taken on its own advance the tick the eagles come, which runs before the tower's turn.
+        prey.carryBack(ticks - 1, backCells * this.site.cellPixels(), this.site.pixelsPerTick(carryCells));
+        this.flights.eagles.add(new Eagles(prey, nest, tick, tick + ticks, flies));
+        this.castOn = OptionalInt.of(tick);
+    }
+
+    /** Sends a ring growing at {@code cellsPerSecond} from the tower, dealing {@code points} to each enemy it passes. */
+    void sendRing(float cellsPerSecond, float points) {
+        int tick = this.clock.now();
+        this.flights.rings.add(new Ring(new Vec2(this.site.centerX(), this.site.centerY()), tick,
+                this.site.pixelsPerTick(cellsPerSecond), Damage.magic(DamageUnits.ofPoints(points)),
+                this.published.stats()));
+        this.castOn = OptionalInt.of(tick);
     }
 
     /**
@@ -198,60 +215,7 @@ final class AerieSpells implements SpellMarks {
     /** A wave's end: nothing on its way. */
     void endFight() {
         this.flights = new Flights();
-    }
-
-    /**
-     * May eagles take {@code enemy}: one a tower may aim at, as a visible query asks, of a rank others may sway, and
-     * none another tower's eagles fly for already.
-     */
-    private static boolean mayBeTaken(EnemyMob enemy) {
-        return enemy.canBeTargeted() && enemy.getRank().swayedByOthers() && !enemy.isCarried();
-    }
-
-    /** Whether a spell would find its target on the enemies in range this tick; it does nothing. */
-    private final class Trial implements SpellActions {
-
-        @Override
-        public boolean eagles(float flyCells, float backCells, float carryCells) {
-            return AerieSpells.this.prey().isPresent();
-        }
-
-        @Override
-        public boolean ring(float cellsPerSecond, float points) {
-            return !AerieSpells.this.inReach.isEmpty();
-        }
-    }
-
-    /** What a spell does when it casts, on the enemies in range this tick. */
-    private final class Casting implements SpellActions {
-
-        @Override
-        public boolean eagles(float flyCells, float backCells, float carryCells) {
-            AerieSpells spells = AerieSpells.this;
-            int tick = spells.clock.now();
-            Optional<EnemyMob> prey = spells.prey();
-            prey.ifPresent(enemy -> {
-                Vec2 nest = new Vec2(spells.site.centerX(), spells.site.centerY());
-                float flies = spells.site.pixelsPerTick(flyCells);
-                int ticks = Math.max(1, (int) Math.ceil(distance(nest, enemy.position()) / flies));
-                // Taken on its own advance the tick the eagles come, which runs before the tower's turn.
-                enemy.carryBack(ticks - 1, backCells * spells.site.cellPixels(), spells.site.pixelsPerTick(carryCells));
-                spells.flights.eagles.add(new Eagles(enemy, nest, tick, tick + ticks, flies));
-            });
-            return prey.isPresent();
-        }
-
-        @Override
-        public boolean ring(float cellsPerSecond, float points) {
-            AerieSpells spells = AerieSpells.this;
-            if (spells.inReach.isEmpty()) {
-                return false;
-            }
-            spells.flights.rings.add(new Ring(new Vec2(spells.site.centerX(), spells.site.centerY()),
-                    spells.clock.now(), spells.site.pixelsPerTick(cellsPerSecond),
-                    Damage.magic(DamageUnits.ofPoints(points)), spells.published.stats()));
-            return true;
-        }
+        this.castOn = OptionalInt.empty();
     }
 
     private static double distance(Vec2 from, Vec2 to) {

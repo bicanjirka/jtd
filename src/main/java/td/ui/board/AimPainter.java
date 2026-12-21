@@ -1,5 +1,6 @@
 package td.ui.board;
 
+import td.path.Vec2;
 import td.ui.paint.Hud;
 import td.ui.render.AimDraw;
 import td.ui.render.AimGroundDraw;
@@ -12,12 +13,14 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Shape;
+import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
+import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 
 /**
- * Paints the spell in the player's hand plainly: hairline rings, bands and cells with a faint fill, in the text colour,
+ * Paints the spell in the player's hand plainly: hairline rings, bands, stretches and cells with a faint fill, in the text colour,
  * or in the problem colour where a cast would not land.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
@@ -53,9 +56,31 @@ final class AimPainter {
         for (AimDraw.Band lane : ground.lanes()) {
             fillAndDraw(g2, band(lane), line, fill);
         }
+        for (AimDraw.Trail trail : ground.trails()) {
+            paintTrail(g2, trail, line, fill);
+        }
         for (AimDraw.Square cell : ground.cells()) {
             fillAndDraw(g2, new Rectangle2D.Float(cell.x(), cell.y(), cell.side(), cell.side()), line, fill);
         }
+    }
+
+    /** A stretch of a lane: a faint band its width across, a hairline down its middle. */
+    private static void paintTrail(Graphics2D g2, AimDraw.Trail trail, Color line, Color fill) {
+        if (trail.points().size() < 2) {
+            return;
+        }
+        Path2D.Float along = new Path2D.Float();
+        along.moveTo(trail.points().getFirst().x(), trail.points().getFirst().y());
+        for (Vec2 point : trail.points().subList(1, trail.points().size())) {
+            along.lineTo(point.x(), point.y());
+        }
+        Stroke kept = g2.getStroke();
+        g2.setColor(fill);
+        g2.setStroke(new BasicStroke(trail.width(), BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
+        g2.draw(along);
+        g2.setColor(line);
+        g2.setStroke(kept);
+        g2.draw(along);
     }
 
     private static void paintSign(Graphics2D g2, AimSignDraw sign, Color line) {

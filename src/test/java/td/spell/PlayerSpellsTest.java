@@ -198,6 +198,20 @@ class PlayerSpellsTest {
     }
 
     @Test
+    void aSpellThatTakesNoAimLandsAsAskedWithNoAim() {
+        FakeSpellCaster global = FakeSpellCaster.readySince(AimShape.GLOBAL, 0);
+        this.built(global, 2, 2);
+        CastRequest noAim = new CastRequest(SOURCE, 0, new AimInput.None());
+
+        boolean valid = this.spells.sight(noAim, CellHighlight.none()).valid();
+        this.spells.request(noAim);
+        this.spells.castDue(true, CellHighlight.none());
+
+        assertThat(valid).isTrue();
+        assertThat(global.casts()).hasSize(1);
+    }
+
+    @Test
     void whileTheRuleSaysSoAReadyTowerCastsAtItsOwnAimAndOtherwiseHoldsItsCharge() {
         SpellAim own = SpellAim.at(cell(8, 8));
         FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.CIRCLE, 0).aimingItselfAt(own);

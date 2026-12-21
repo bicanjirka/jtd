@@ -182,14 +182,16 @@ which only a spell that takes aim holds silent meanwhile. A bar starts every wav
 Full Bars), but the Aerie's: that one is kept from wave to wave and in a save, and a switch of its stone empties it. A
 spell's own hits charge no bar, but for two of the Burst's: a crit of an Arc gives charge back, and the Static a Storm
 Cloud's bolts leave earns Sparks when it discharges. A spell already cast goes on while its tower is frozen.
-A spell the player casts (Long Shot, Storm Cloud, Effigy, Soul Hunt, Dragon's Flight, Whiteout) holds one charge: its
-bar fills no further than its cost, and the tower never casts it by itself. A Scorcher sets one captive loose at a time.
+A spell the player casts (Long Shot, Storm Cloud, Effigy, Soul Hunt, Dragon's Flight, Whiteout, Eagles, Ice Shockwave)
+holds one charge: its bar fills no further than its cost, kept or not, and the tower never casts it by itself. A
+Scorcher sets one captive loose at a time, and an Aerie casts again only once its eagles are home or its ring has
+crossed the board.
 
 The spell bar left of the tower tiles has a tile for each tower type with such a spell, in the order they were first
 built, keyed `1` to `9`. Its count is how many of those towers hold a charge; the tower that casts is the selected one if
 it is ready, else the one ready longest. A spell is aimed one of three ways: on an enemy (Long Shot, Effigy, Soul
-Hunt), at a spot whose circle shows its reach (Storm Cloud, Whiteout), or along a lane from the tower towards the
-pointer (Dragon's Flight).
+Hunt, Eagles), at a spot whose circle shows its reach (Storm Cloud, Whiteout), or along a lane from the tower towards
+the pointer (Dragon's Flight). A spell that takes no aim (Ice Shockwave) casts as soon as its key or tile is pressed.
 
 - **Hold** a spell's key, point, and let go: it casts there.
 - **Tap** it: a spell cast on an enemy casts on the selected enemy if it can; otherwise, as after a click on its tile,
@@ -438,8 +440,8 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Release | Buff | As many missiles as the Nest holds, at once, one at each enemy in range, soonest out first, and round again while missiles are left. |
 | Alarm | Buff | An enemy is close to its exit: the Nest loads faster. |
 | Ice Wake | Buff | While a Freeze the tower landed holds, every enemy walking close past the ice gains Chill. |
-| Eagles | Buff | A Moonstone Aerie's spell: eagles fly fast to the enemy nearest its exit, but a Boss, take it up and carry it back along its lane, Airborne and open to every tower meanwhile; two Aeries never send them for one enemy. |
-| Ice Shockwave | Buff | A Bloodstone Aerie's spell: a ring grows slowly from the tower over the whole board, and each enemy it passes takes magic damage, one Unravel and a Freeze that holds the immune and passes a Shield, with Wither for as long. |
+| Eagles | Buff | A Moonstone Aerie's spell, cast on a visible enemy near its exit along its lane, but a Boss: eagles fly fast to it, take it up and carry it back along its lane, Airborne and open to every tower meanwhile; the aim lights the end of each lane where they may take one, and two Aeries never send them for one enemy. |
+| Ice Shockwave | Buff | A Bloodstone Aerie's spell, cast at once with no aim, an enemy in range or not: a ring grows slowly from the tower over the whole board, and each enemy it passes takes magic damage, one Unravel and a Freeze that holds the immune and passes a Shield, with Wither for as long. |
 | Light | Buff | A Beacon's circle: every enemy in it gains Reveal, while inside and a moment after, and the Beacon and every tower but another Beacon whose centre is in it takes less of the jam; lights that overlap stack. |
 | Lit | Buff | In a Beacon's Light: it takes less of the jam and the blinding enemies put on it. |
 | Spotlight | Buff | The lantern's beam holds one enemy in the light until it dies or leaves, then picks again; the held enemy has Priority, so every tower that picks one target turns to it. |

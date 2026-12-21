@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import td.fixtures.FakeTerm;
 import td.term.TermText;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class AbilityChargeTest {
@@ -45,5 +47,20 @@ class AbilityChargeTest {
         charge.earn(AbilityUnits.whole(1), 8);
 
         assertThat(charge.readySince()).isEqualTo(5);
+    }
+
+    @Test
+    void aKeptBarThePlayerCastsFromHoldsNoMoreThanItsCostWhenRenewedOrRestored() {
+        Ability kept = Ability.of(SPELL, SPARK, COST).keptBetweenWaves().castByPlayer();
+        AbilityCharge renewed = new AbilityCharge(kept);
+        renewed.earn(AbilityUnits.whole(AbilityBar.CAPACITY), 1);
+        AbilityCharge carried = new AbilityCharge(kept);
+        AbilityCharge restored = new AbilityCharge(kept);
+
+        carried.keepFrom(renewed);
+        restored.restore(AbilityUnits.whole(AbilityBar.CAPACITY));
+
+        assertThat(List.of(renewed, carried, restored)).allSatisfy(charge ->
+                assertThat(charge.state().bar().fill()).isEqualTo(AbilityUnits.whole(COST)));
     }
 }
