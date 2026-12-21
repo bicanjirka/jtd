@@ -177,7 +177,8 @@ public final class DevEffects {
                  SHATTER, SPLASH, ARC, HEX, STATIC, SOULBRAND, SPARK, SOUL, SHOCKWAVE,
                  THUNDERSTRIKE, STORM_CLOUD, TRUE_DAMAGE, SUNDIAL, FRAILTY, SHADOW,
                  PATIENCE, SNAP_SHOT, LONG_SHOT, PURSUIT -> new Refuses<>(FROM_AN_UPGRADE);
-            case LIGHT, LIT, SPOTLIGHT, KINSHIP, MENTOR, BREAKTHROUGH, DAYLIGHT, PRISM, WATCHMAN -> new Refuses<>("comes from a Beacon");
+            case LIGHT, LIT, SPOTLIGHT, KINSHIP, MENTOR, BREAKTHROUGH, DAYLIGHT, PRISM, WATCHMAN, LIGHTFALL, RADIANCE ->
+                    new Refuses<>("comes from a Beacon");
         };
     }
 

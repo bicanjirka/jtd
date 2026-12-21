@@ -82,6 +82,9 @@ public final class SpellLooks {
                 WINGS));
         rows.put(SpellLook.ICE_SHOCKWAVE, row(new Color(0x96dcff),
                 ICE_CRYSTAL));
+        // A lamp's round light coming down: the disc, the beam it falls along.
+        rows.put(SpellLook.LIGHTFALL, row(new Color(255, 235, 170),
+                "O12 15.6 4.8 M10.9 2.6H13.1V9.6H10.9Z"));
         // A ring on its thread.
         rows.put(SpellLook.TETHER, row(new Color(0xA05AE6), "O12 7.6 4.6 M10.9 11.6H13.1V21.2H10.9Z"));
         // A hole in the floor, a crack running out of it each way.

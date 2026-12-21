@@ -6,6 +6,7 @@ import td.term.Side;
 import td.term.Term;
 import td.term.TermNumbers;
 import td.term.TermText;
+import td.tower.beacon.LightfallMechanic;
 import td.tower.sniper.AimFocus;
 import td.tower.sniper.SniperFlights;
 
@@ -75,6 +76,13 @@ public enum TowerTerm implements Term {
             + "the Beacon and every tower but another Beacon whose centre is in it takes less of the jam; lights that "
             + "overlap stack", EffectKind.REVEALED),
     LIT("Lit", Side.BUFF, "in a Beacon's {}: it takes less of the jam and the blinding enemies put on it", LIGHT),
+    LIGHTFALL("Lightfall", Side.BUFF, "a Beacon's spell: its {} thrown anywhere for a few seconds; every tower in it "
+            + "is {} and every enemy in it takes what the Beacon's own light gives, but its beam, its watch and its "
+            + "lessons; as it lands, the jamming and blinding fields over the towers it lights are cut to the share "
+            + "its light lets through", LIGHT, LIT),
+    RADIANCE("Radiance", Side.BUFF, "the Beacon's currency: every " + LightfallMechanic.HITS_PER_UNIT + " hits that "
+            + "land from the towers in its own light earn one, damage that ticks none; a tower lit only by the light it "
+            + "threw earns it nothing"),
     SPOTLIGHT("Spotlight", Side.BUFF, "the lantern's beam holds one enemy in the light until it dies or leaves, then "
             + "picks again; the held enemy has {}, so every tower that picks one target turns to it",
             EffectKind.PRIORITY),

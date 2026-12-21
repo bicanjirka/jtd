@@ -48,6 +48,10 @@ final class TowerTermPictograms {
             Map.entry("tower.lit", "F O12 12 3.4 ; S O12 12 6.8 ; T M12 1.6V3.6 M12 20.4V22.4 M1.6 12H3.6 M20.4 12H22.4 M4.6 4.6L6 6 M18 18L19.4 19.4 M4.6 19.4L6 18 M18 6L19.4 4.6"),
             // Light
             Map.entry("tower.light", "=tower.lit"),
+            // Lightfall
+            Map.entry("tower.lightfall", "S O12 15.4 6.2 ; F O12 15.4 2.6 ; T M12 1.6V6.6 M9.4 4.4L12 7L14.6 4.4"),
+            // Radiance
+            Map.entry("tower.radiance", "F O12 12 2.6 ; T M12 3V7 M12 17V21 M3 12H7 M17 12H21"),
             // Spotlight
             Map.entry("tower.spotlight", "=effect.priority"),
             // Mentor

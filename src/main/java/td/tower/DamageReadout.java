@@ -6,4 +6,7 @@ public interface DamageReadout {
     long getDamageDealt();
 
     int getKillCount();
+
+    /** How many of its hits have landed since it was built, damage that ticks not counted. */
+    int hitsLanded();
 }

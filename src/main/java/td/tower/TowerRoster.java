@@ -182,6 +182,11 @@ public class TowerRoster {
         }
     }
 
+    /** Game loop, once a light that a tower gives others fell or went out anywhere: every tower's stats again. */
+    public void lightChanged() {
+        this.recalculateAllStats();
+    }
+
     /** Game loop, when the wave's last enemy is gone: {@link TowerLifecycle#endWave} for every tower. */
     public void endWave() {
         this.settle(Tower::endWave);

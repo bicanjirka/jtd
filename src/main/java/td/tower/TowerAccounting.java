@@ -14,6 +14,8 @@ final class TowerAccounting {
     private final WaveAnnouncer waves;
     private final IntSupplier tick;
     private volatile TowerAccount account = TowerAccount.none();
+    // Read alone, by a Beacon that counts what landed since it last looked, so not part of the account.
+    private volatile int hitsLanded;
 
     /** @param tick the tick of the tower's latest turn, which stamps what it deals */
     TowerAccounting(WaveAnnouncer waves, IntSupplier tick) {
@@ -26,11 +28,19 @@ final class TowerAccounting {
         return this.account;
     }
 
+    /** How many hits it has landed since it was built: attacks, never what ticks. */
+    int hitsLanded() {
+        return this.hitsLanded;
+    }
+
     /**
      * Credits {@code credited}, dealt by {@code delivery}, that may have {@code killed}, in the wave now out. Game loop
      * only.
      */
     void credit(long credited, boolean killed, Delivery delivery) {
+        if (delivery == Delivery.HIT) {
+            this.hitsLanded++;
+        }
         TowerAccount before = this.account;
         TowerAccount after = before.hit(credited, killed, this.waves.started(), this.tick.getAsInt());
         this.publish(before, delivery == Delivery.HIT ? after.withBests(after.bests().afterHit(credited)) : after);

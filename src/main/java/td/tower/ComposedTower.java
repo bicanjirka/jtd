@@ -391,4 +391,9 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     public int getKillCount() {
         return this.made.accounting().now().kills();
     }
+
+    @Override
+    public int hitsLanded() {
+        return this.made.accounting().hitsLanded();
+    }
 }

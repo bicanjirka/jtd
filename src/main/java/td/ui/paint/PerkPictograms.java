@@ -267,6 +267,8 @@ final class PerkPictograms {
             Map.entry("beacon.prism", "=tower.prism"),
             // Watchman
             Map.entry("beacon.watchman", "=tower.watchman"),
+            // Lightfall
+            Map.entry("beacon.lightfall", "=tower.lightfall"),
             // Deep Freeze
             Map.entry("aerie.deep_freeze", "=effect.freeze"),
             // Wide Comb

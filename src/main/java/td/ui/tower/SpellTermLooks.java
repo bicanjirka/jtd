@@ -28,6 +28,7 @@ public final class SpellTermLooks {
             Map.entry(TowerTerm.WHITEOUT, SpellLook.WHITEOUT),
             Map.entry(TowerTerm.EAGLES, SpellLook.EAGLES),
             Map.entry(TowerTerm.ICE_SHOCKWAVE, SpellLook.ICE_SHOCKWAVE),
+            Map.entry(TowerTerm.LIGHTFALL, SpellLook.LIGHTFALL),
             Map.entry(LevelSpell.TETHER, SpellLook.TETHER),
             Map.entry(LevelSpell.BREACH, SpellLook.BREACH));
 

@@ -2,6 +2,7 @@ package td.zone;
 
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
+import td.path.Vec2;
 import td.stat.DisruptionPenalty;
 import td.tower.targeting.InRangeTargetQuery;
 import td.util.ThreadConfined;
@@ -67,6 +68,18 @@ public final class ZoneRoster {
         this.zones.clear();
         this.clearing = false;
         this.waveStart = gameTime;
+    }
+
+    /**
+     * Every field over a tower that stands at one of {@code points} does only {@code share} of what it did, from now
+     * on: a field over two of them is cut once.
+     */
+    public void easeOver(List<Vec2> points, float share) {
+        for (Zone zone : this.zones) {
+            if (zone.kind().facesTowers() && points.stream().anyMatch(at -> zone.covers(at.x(), at.y()))) {
+                zone.ease(share);
+            }
+        }
     }
 
     /**

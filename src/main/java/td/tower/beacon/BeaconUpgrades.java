@@ -37,6 +37,8 @@ public final class BeaconUpgrades {
 
     private static final UpgradeNode PRISM = UpgradeNode.of("beacon.prism", "Prism", 20).inTier(4);
     private static final UpgradeNode WATCHMAN = UpgradeNode.of("beacon.watchman", "Watchman", 15).inTier(4);
+    /** Lightfall's price. */
+    private static final UpgradeNode LIGHTFALL = UpgradeNode.of("beacon.lightfall", "Lightfall", 30).inTier(4);
 
     public static final UpgradeTree TREE = UpgradeTree.of(
             List.of(UpgradeTier.open().withMechanics(),
@@ -49,7 +51,7 @@ public final class BeaconUpgrades {
                     SEARCHLIGHT, LAST_LIGHT, RINGLEADER, MENTOR, BREAKTHROUGH,
                     DAYLIGHT, GLARE,
                     SANCTUARY,
-                    PRISM, WATCHMAN),
+                    PRISM, WATCHMAN, LIGHTFALL),
             List.of(UpgradeCluster.of("Spotlight", SEARCHLIGHT, LAST_LIGHT, RINGLEADER),
                     UpgradeCluster.of("Lessons", MENTOR, BREAKTHROUGH),
                     UpgradeCluster.of("Edge of light", DAYLIGHT, GLARE)));
@@ -67,7 +69,8 @@ public final class BeaconUpgrades {
             entry(DAYLIGHT.id(), DaylightMechanic::new),
             entry(GLARE.id(), GlareMechanic::new),
             entry(PRISM.id(), PrismMechanic::new),
-            entry(WATCHMAN.id(), WatchmanMechanic::new));
+            entry(WATCHMAN.id(), WatchmanMechanic::new),
+            entry(LIGHTFALL.id(), LightfallMechanic::new));
 
     private BeaconUpgrades() {
     }

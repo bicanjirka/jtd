@@ -9,7 +9,6 @@ import td.term.Term;
 import td.tower.BuffEmitter;
 import td.tower.MomentMemory;
 import td.tower.PrismMark;
-import td.tower.TierRise;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
 import td.tower.TowerFactory;
@@ -22,16 +21,16 @@ import td.tower.TowerSite;
 import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerVisitor;
+import td.tower.spell.SpellCaster;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.upgrade.OwnedMechanics;
-import td.tower.upgrade.UpgradeTree;
 import td.util.ThreadConfined;
 import td.util.TickRate;
+import td.zone.ZoneRoster;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.EnumSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Optional;
@@ -72,6 +71,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     private final BeaconPrism prism;
     private final BeaconSheet sheet;
     private final BeaconSpotlight spotlight;
+    private final BeaconLightfall lightfall;
     /** The Lit towers with what they were derived from; the roster is compared by identity, since it publishes anew. */
     private volatile LitTowers lit = new LitTowers(List.of(), 0f, List.of());
     private volatile BeaconFight fight = BeaconFight.ready();
@@ -83,7 +83,8 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     private LightSpec specBefore = LightSpec.bare();
 
     BeaconTower(TowerSite site, TowerStatPublisher published, TowerHits hits, TowerRoster towers, DaylightField daylight,
-                EnemyRegistry enemies, OwnedMechanics<BeaconMechanic> mechanics) {
+                EnemyRegistry enemies, OwnedMechanics<BeaconMechanic> mechanics, BeaconLight light,
+                BeaconLightfall lightfall) {
         this.mechanics = mechanics;
         this.site = site;
         this.published = published;
@@ -91,19 +92,22 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         this.towers = towers;
         this.daylight = daylight;
         this.enemies = enemies;
-        this.light = new BeaconLight(this.mechanics, published);
+        this.light = light;
         this.prism = new BeaconPrism(site, hits);
         this.sheet = new BeaconSheet(this.light);
         this.spotlight = new BeaconSpotlight(site, hits, LINGER_TICKS);
+        this.lightfall = lightfall;
     }
 
     /**
-     * Its behaviour from {@code parts}, holding {@code mechanics}: it lights {@code towers}, adds to {@code daylight}
-     * and shines on {@code enemies}.
+     * Its behaviour from {@code parts}, holding {@code mechanics}: it lights {@code towers}, adds to {@code daylight},
+     * shines on {@code enemies} and eases the fields in {@code zones} where its thrown light lands.
      */
     public static BeaconTower of(TowerParts parts, OwnedMechanics<BeaconMechanic> mechanics, TowerRoster towers,
-                                 DaylightField daylight, EnemyRegistry enemies) {
-        return new BeaconTower(parts.site(), parts.published(), parts.hits(), towers, daylight, enemies, mechanics);
+                                 DaylightField daylight, EnemyRegistry enemies, ZoneRoster zones) {
+        BeaconLight light = new BeaconLight(mechanics, parts.published());
+        return new BeaconTower(parts.site(), parts.published(), parts.hits(), towers, daylight, enemies, mechanics, light,
+                new BeaconLightfall(mechanics, parts, light, towers, enemies, zones));
     }
 
     @Override
@@ -151,22 +155,54 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         return this.light.given();
     }
 
-    /** Itself, and another tower whose centre is in the light. Never another Beacon. */
+    /** Itself, and another tower whose centre is in its own light. Never another Beacon. */
     private boolean lights(Tower other) {
+        return this.reaches(other, false);
+    }
+
+    /** Whether {@code other} is Lit by it: in its own light, or in the light it threw while that stands. */
+    public boolean shinesOn(Tower other) {
+        return this.reaches(other, true);
+    }
+
+    /** Whether the Beacon whose hits are {@code own} may light {@code other} at all: itself, and never another Beacon. */
+    static boolean mayLight(Tower other, TowerHits own) {
+        return other.origin() == own.origin() || other.getType() != TowerFactory.Type.BEACON;
+    }
+
+    private boolean reaches(Tower other, boolean thrownToo) {
         if (other.origin() == this.hits.origin()) {
             return true;
         }
-        if (other.getType() == TowerFactory.Type.BEACON) {
+        if (!mayLight(other, this.hits)) {
             return false;
         }
         int dx = this.site.centerX() - other.getX();
         int dy = this.site.centerY() - other.getY();
-        return (dx * dx + dy * dy) < this.published.stats().rangeReal2();
+        if ((dx * dx + dy * dy) < this.published.stats().rangeReal2()) {
+            return true;
+        }
+        return thrownToo && this.lightfall.covers(other.getX(), other.getY());
     }
 
     @Override
     public StatModifiers<TowerStat> buffFor(Tower other) {
-        return this.lights(other) ? this.light() : StatModifiers.none();
+        return this.shinesOn(other) ? this.light() : StatModifiers.none();
+    }
+
+    /** Every tower it lights, in its own light or the one it threw, in the order they were built. */
+    private List<Tower> allLit() {
+        return this.lightfall.thrown().isEmpty() ? this.litTowers() : this.towers.all().stream().filter(this::shinesOn).toList();
+    }
+
+    @Override
+    public Optional<SpellCaster> spellCaster() {
+        return this.lightfall.caster();
+    }
+
+    /** Its Lightfall: the light it threw, while that stands. */
+    public BeaconLightfall lightfall() {
+        return this.lightfall;
     }
 
     /** The towers in the light, in the order they were built, derived again only when the roster or the light changed. */
@@ -188,29 +224,12 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         if (!this.lights(earner)) {
             return 0f;
         }
-        LightSpec spec = this.light.spec();
-        float kinship = spec.kinship() ? KinshipMechanic.xpFor(this.otherTypesFor(earner)) : 0f;
-        float lesson = switch (spec.lesson()) {
-            case MENTOR -> this.apprentice().filter(apprentice -> apprentice == earner).isPresent() ? MentorMechanic.XP : 0f;
-            case NONE, BREAKTHROUGH -> 0f;
-        };
-        return kinship + lesson;
-    }
-
-    /** The tower types in the light other than {@code earner}'s. */
-    private int otherTypesFor(Tower earner) {
-        // Membership only: the count is all that is read.
-        Set<TowerFactory.Type> types = EnumSet.noneOf(TowerFactory.Type.class);
-        for (Tower tower : this.litTowers()) {
-            types.add(tower.getType());
-        }
-        types.remove(earner.getType());
-        return types.size();
+        return BeaconLessons.xpFor(earner, this.light.spec(), this.litTowers());
     }
 
     /** The Lit tower with the least XP, the earliest built on a tie; empty when the light holds none. */
     public Optional<Tower> apprentice() {
-        return this.litTowers().stream().min(Comparator.comparingInt(tower -> tower.experience().xp()));
+        return BeaconLessons.apprentice(this.litTowers());
     }
 
     /** Whether the light reads which tower types it holds (Kinship, Prism), so the lantern shows them. */
@@ -296,7 +315,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
 
     /** The marks Prism carries now, one per Lit tower type that leaves one, in the pane's order; none without it. */
     public List<PrismMark> prismMarks() {
-        return this.prism.marks(this.light.spec(), this.litTowers());
+        return this.prism.marks(this.light.spec(), this.allLit());
     }
 
     /** What {@code tower}'s light carries onto the enemies in it now: Prism's marks; nothing for any other tower. */
@@ -311,18 +330,22 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
      */
     @Override
     public void settle(int gameTime) {
-        // Its light falls anew each turn.
+        // Its own light falls anew each turn; the light it threw goes out by its time, frozen or not.
+        this.lightfall.settle(gameTime);
     }
 
     @Override
     public void act(int gameTime) {
         LightSpec spec = this.light.spec();
         List<Tower> lit = this.litTowers();
+        this.lightfall.earn(lit);
         if (spec.edge() == LightSpec.Edge.DAYLIGHT) {
             this.daylight.add(this.site.centerX(), this.site.centerY(), this.published.stats().rangeReal());
+            this.lightfall.addDaylight(this.daylight);
         }
         List<EnemyMob> inside = InRangeTargetQuery.everyone(this.site.centerX(), this.site.centerY(), this.published.stats().rangeReal())
                 .matching(this.enemies);
+        List<EnemyMob> shone = this.lightfall.withThrownLight(inside);
         int revealTicks = Math.round(this.published.stats().value(TowerStat.REVEAL_TIME));
         List<RevealedEnemy> revealed = new ArrayList<>();
         for (RevealedEnemy earlier : this.fight.reveals) {
@@ -330,9 +353,9 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
                 revealed.add(earlier);
             }
         }
-        List<PrismMark> marks = this.prism.marks(this.light.spec(), lit);
+        List<PrismMark> marks = this.prism.marks(this.light.spec(), this.allLit());
         Set<EnemyMob> nowInside = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (EnemyMob enemy : inside) {
+        for (EnemyMob enemy : shone) {
             nowInside.add(enemy);
             boolean entered = !this.fight.lastInside.contains(enemy);
             if (spec.reveals()) {
@@ -347,13 +370,14 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
             marks.forEach(mark -> this.prism.carry(mark, enemy, entered, LINGER_TICKS));
         }
         this.fight.lastInside = nowInside;
-        this.fight.inLight = this.touchesEnemies(spec) ? List.copyOf(inside) : List.of();
+        this.fight.inLight = this.touchesEnemies(spec) ? List.copyOf(shone) : List.of();
         this.fight.reveals = List.copyOf(revealed);
         this.fight.held = this.spotlight.hold(spec.spotlight(), this.fight.held, inside);
         this.watch(spec, lit, revealTicks);
-        boolean taught = spec.lesson() == LightSpec.Lesson.BREAKTHROUGH && this.teachBreakthroughs(gameTime, lit);
+        boolean taught = spec.lesson() == LightSpec.Lesson.BREAKTHROUGH
+                && BeaconLessons.teachBreakthroughs(gameTime, lit, spec.xpFloor());
         this.fight.arcs = this.prism.arcs(spec, lit);
-        if ((spec.xpFloor() > 0 && this.liftToFloor(spec.xpFloor(), lit)) || taught) {
+        if ((spec.xpFloor() > 0 && BeaconLessons.liftToFloor(spec.xpFloor(), lit)) || taught) {
             this.pulsedAt = OptionalInt.of(gameTime);
         }
         if (this.stirredAt.isEmpty() || !lit.equals(this.litBefore) || !spec.equals(this.specBefore)) {
@@ -361,22 +385,6 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         }
         this.litBefore = lit;
         this.specBefore = spec;
-    }
-
-    /**
-     * Head Start: a Lit tower under the floor earns what it lacks, every tick, so one built or lit later is lifted too.
-     * Whether it lifted any.
-     */
-    private boolean liftToFloor(int floor, List<Tower> lit) {
-        boolean lifted = false;
-        for (Tower tower : lit) {
-            int lacking = floor - tower.experience().xp();
-            if (lacking > 0) {
-                tower.earnXp(lacking);
-                lifted = true;
-            }
-        }
-        return lifted;
     }
 
     /**
@@ -404,36 +412,19 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         return InRangeTargetQuery.everyone(tower.getX(), tower.getY(), tower.getRangeReal()).matching(this.enemies);
     }
 
-    /**
-     * Breakthrough: a Lit tower whose tier rose this tick, beyond what Head Start gives, teaches every other Lit tower.
-     * Only a tier that gives or holds a node teaches. Each tower opens each tier once, so the chain ends by itself.
-     * Whether any taught.
-     */
-    private boolean teachBreakthroughs(int gameTime, List<Tower> lit) {
-        int floor = this.light.spec().xpFloor();
-        boolean any = false;
-        for (Tower opener : lit) {
-            TierRise rise = opener.tierRise();
-            UpgradeTree tree = opener.upgradeTree();
-            int taught = Math.min(rise.to(), tree.lastGivingTier());
-            // A tier the light's own XP floor opens teaches no one, or building and selling towers would farm XP.
-            if (rise.ticksSince(gameTime, 0).isPresent() && taught > rise.from() && tree.tiers().get(taught).xp() > floor) {
-                lit.stream().filter(tower -> tower != opener).forEach(tower -> tower.earnXp(BreakthroughMechanic.XP));
-                any = true;
-            }
-        }
-        return any;
-    }
-
     /** Whether the light does anything to an enemy in it, which is what shows it lit. */
     private boolean touchesEnemies(LightSpec spec) {
         return spec.reveals() || spec.edge() != LightSpec.Edge.NONE || spec.prism() || spec.spotlight().isActive();
     }
 
-    /** Its light is out, so it holds nothing that stood in it. */
+    /**
+     * Its light is out, so it holds nothing that stood in it, and what the towers in it land meanwhile earns nothing; a
+     * light it threw stands on to its time.
+     */
     @Override
     public void standDown(int gameTime) {
-        this.endFight();
+        this.lightfall.overlook(this.litTowers());
+        this.fight = BeaconFight.ready();
         this.spotlight.rest();
     }
 
@@ -441,6 +432,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     @Override
     public void endFight() {
         this.fight = BeaconFight.ready();
+        this.lightfall.endFight();
     }
 
     @Override

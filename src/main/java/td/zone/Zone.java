@@ -28,7 +28,7 @@ public final class Zone {
     private final ZonePulse pulse;
     private final ZoneOwner owner;
     private final ZoneTrigger trigger;
-    private final DisruptionPenalty penalty;
+    private DisruptionPenalty penalty;
     /** How long the ground takes to clear once a wave is over. */
     static final int SETTLE_TICKS = Math.round(TickRate.TICKS_PER_SECOND / 2f);
 
@@ -157,6 +157,11 @@ public final class Zone {
     /** What the towers within {@code radius} suffer; nothing for a kind that works on the enemies. */
     public DisruptionPenalty penalty() {
         return this.penalty;
+    }
+
+    /** What it does to the towers from now on is cut to {@code share} of what it did. */
+    void ease(float share) {
+        this.penalty = this.penalty.times(share);
     }
 
     /** Whether it holds until the wave is over rather than for a time. */

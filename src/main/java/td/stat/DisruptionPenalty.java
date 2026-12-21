@@ -27,6 +27,11 @@ public record DisruptionPenalty(float attackSpeed, float rangeCells, float missC
                 1f - (1f - this.missChance) * (1f - other.missChance));
     }
 
+    /** This penalty cut to {@code share} of itself: each part, and the chance of a miss, scaled alike. */
+    public DisruptionPenalty times(float share) {
+        return new DisruptionPenalty(this.attackSpeed * share, this.rangeCells * share, this.missChance * share);
+    }
+
     public boolean isNone() {
         return this.attackSpeed == 0f && this.rangeCells == 0f && this.missChance == 0f;
     }

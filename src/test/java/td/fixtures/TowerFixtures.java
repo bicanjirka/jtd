@@ -105,7 +105,8 @@ public final class TowerFixtures {
     public static ComposedTower<BeaconTower> beaconBringing(GameWorld world, int x, int y,
                                                             Supplier<? extends BeaconMechanic> mechanic) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.BEACON, ONE_NODE_TREE, BeaconTower.BASE,
-                parts -> BeaconTower.of(parts, oneNode(mechanic), world.towers(), world.daylight(), world.enemies())));
+                parts -> BeaconTower.of(parts, oneNode(mechanic), world.towers(), world.daylight(), world.enemies(),
+                        world.zones())));
     }
 
     /**
@@ -116,7 +117,7 @@ public final class TowerFixtures {
                                                           MechanicCatalogue<BeaconMechanic> mechanics) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.BEACON, tree,
                 BeaconTower.BASE, parts -> BeaconTower.of(parts, new OwnedMechanics<>(mechanics), world.towers(),
-                world.daylight(), world.enemies())));
+                world.daylight(), world.enemies(), world.zones())));
     }
 
     /**

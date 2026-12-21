@@ -66,7 +66,7 @@ import java.util.Set;
 public final class GameSaveText {
 
     /** The version this game writes and reads. */
-    static final int FORMAT = 24;
+    static final int FORMAT = 25;
     private static final int TOWER_FIELDS = 7;
     private static final int BREACH_FIELDS = 7;
     private static final int SOLD_FIELDS = 5;

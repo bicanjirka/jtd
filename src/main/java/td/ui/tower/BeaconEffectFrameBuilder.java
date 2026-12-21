@@ -8,6 +8,7 @@ import td.tower.beacon.BeaconTower;
 import td.tower.beacon.PrismArc;
 import td.tower.beacon.RevealedEnemy;
 import td.tower.beacon.SpotlightPick;
+import td.tower.beacon.ThrownLight;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.MomentLength;
 import td.ui.render.BeamDraw;
@@ -48,6 +49,8 @@ final class BeaconEffectFrameBuilder {
     /** How long the light's edge shows when it stirs, and how far inside it an enemy is fully lit, in cells. */
     private static final float LIGHT_STIR_TICKS = Math.round(1.5f * TickRate.TICKS_PER_SECOND);
     private static final float LIT_ENEMY_EDGE_CELLS = 0.3f;
+    /** A thrown light's edge stays at this point of the stirring moment while it stands: grown, at its full glow. */
+    private static final float THROWN_HELD_AT = 0.5f;
 
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
@@ -102,7 +105,25 @@ final class BeaconEffectFrameBuilder {
                     over.getY(), this.scale * WATCH_BEAM_WIDTH_CELLS));
         }
         this.lightEdge(tower, beacon);
+        Optional<ThrownLight> thrown = beacon.lightfall().thrown();
+        if (thrown.isPresent()) {
+            this.thrownLight(thrown.get());
+        }
         this.litEnemies(tower, beacon, spotlight);
+    }
+
+    /**
+     * A light Lightfall threw, as a draft: the light's edge at its centre, grown and held while it stands, fading as it
+     * goes out.
+     */
+    private void thrownLight(ThrownLight light) {
+        float age = this.gameTime - light.landedAt() + (float) this.interpolationAlpha;
+        float left = light.endsAt() - this.gameTime - (float) this.interpolationAlpha;
+        float fade = LIGHT_STIR_TICKS * (1f - THROWN_HELD_AT);
+        float progress = left < fade ? 1f - (1f - THROWN_HELD_AT) * Math.max(0f, left) / fade
+                : Math.min(THROWN_HELD_AT, age / LIGHT_STIR_TICKS);
+        this.frame.add(new LightEdgeDraw((float) light.at().x(), (float) light.at().y(), light.radius(), progress,
+                List.of()));
     }
 
     /** The colour of the beam of a Spotlight pick: none without one. */
@@ -143,10 +164,22 @@ final class BeaconEffectFrameBuilder {
             return;
         }
         float edge = LIT_ENEMY_EDGE_CELLS * this.scale;
+        Optional<ThrownLight> thrown = beacon.lightfall().thrown();
         for (EnemyMob enemy : inside) {
             double dx = enemy.getX() - tower.getX();
             double dy = enemy.getY() - tower.getY();
             float depth = (tower.getRangeReal() - (float) Math.sqrt(dx * dx + dy * dy)) / edge;
+            if (thrown.isPresent()) {
+                ThrownLight light = thrown.get();
+                double tx = enemy.getX() - light.at().x();
+                double ty = enemy.getY() - light.at().y();
+                float thrownDepth = (light.radius() - (float) Math.sqrt(tx * tx + ty * ty)) / edge;
+                if (thrownDepth > depth) {
+                    depth = thrownDepth;
+                    dx = tx;
+                    dy = ty;
+                }
+            }
             float light = Math.clamp(depth, 0f, 1f);
             if (light > 0f && !enemy.isDead() && !enemy.isHidden() && this.litDrawn.add(enemy)) {
                 EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);

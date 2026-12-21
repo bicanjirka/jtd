@@ -182,10 +182,19 @@ which only a spell that takes aim holds silent meanwhile. A bar starts every wav
 Full Bars), but the Aerie's: that one is kept from wave to wave and in a save, and a switch of its stone empties it. A
 spell's own hits charge no bar, but for two of the Burst's: a crit of an Arc gives charge back, and the Static a Storm
 Cloud's bolts leave earns Sparks when it discharges. A spell already cast goes on while its tower is frozen.
-A spell the player casts (Long Shot, Storm Cloud, Effigy, Soul Hunt, Dragon's Flight, Whiteout, Eagles, Ice Shockwave)
-holds one charge: its bar fills no further than its cost, kept or not, and the tower never casts it by itself. A
+A spell the player casts (Long Shot, Storm Cloud, Effigy, Soul Hunt, Dragon's Flight, Whiteout, Eagles, Ice Shockwave,
+Lightfall) holds one charge: its bar fills no further than its cost, kept or not, and the tower never casts it by itself. A
 Scorcher sets one captive loose at a time, and an Aerie casts again only once its eagles are home or its ring has
 crossed the board.
+
+The Beacon's Lightfall is charged by Radiance: every 20 hits that land from the towers in its own light, the Beacon too,
+earn one, damage that ticks none, and a tower lit only by the light it threw earns it nothing. Cast on a circle
+anywhere, it throws the Beacon's light there for 5 s: every tower in it is Lit, and every enemy in it takes what the
+Beacon's light gives by the nodes it owns (Reveal, Daylight or Glare, Prism's marks), but its Spotlight, its Watchman
+and its Lessons, which stay with the Beacon. As it lands, every jamming or blinding field over a tower it lights does
+from then on only the share of the jam its light lets through (none with Sanctuary). It casts again only once that
+light is out, and the wave's end puts it out. While its Beacon is frozen or dark, the light it threw gives nothing, as
+its own light gives nothing, and its time runs on.
 
 A level may give spells of its own, apart from the towers': The Rift gives the Tether, and the Breach once its
 eighth round is won. The Tether is a stock, not a
@@ -202,7 +211,7 @@ The spell bar left of the tower tiles has a tile for each of the level's spells,
 tower type with such a spell, in the order they were first built, keyed `3` on in the toolbar's order. Its count is how
 many of those towers hold a charge, or how many casts a level's stock holds; the tower that casts is the selected one if
 it is ready, else the one ready longest. A spell is aimed one of four ways: on an enemy (Long Shot, Effigy, Soul
-Hunt, Eagles), on an enemy or a tower (Tether), at a spot whose circle shows its reach (Storm Cloud, Whiteout, Breach), or
+Hunt, Eagles), on an enemy or a tower (Tether), at a spot whose circle shows its reach (Storm Cloud, Whiteout, Breach, Lightfall), or
 along a lane from the tower towards the pointer (Dragon's Flight). A spell that takes no aim (Ice Shockwave) casts as
 soon as its key or tile is pressed.
 
@@ -482,6 +491,8 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Daylight | Buff | An enemy in the light gives its allies no aura: no shroud, command, mending, ward or jam reaches out of it. |
 | Prism | Buff | The light carries the mark of every kind of tower it lights: every enemy inside holds that tower's debuff, which fades by its own rule once it leaves. |
 | Watchman | Buff | The light also rests on one Lit tower that aims single shots and has an enemy that hides in its range, the one that reaches furthest: every enemy in that tower's range gains Reveal; the light stays on it while an enemy that hides stands there. |
+| Lightfall | Buff | A Beacon's spell: its Light thrown anywhere for a few seconds; every tower in it is Lit and every enemy in it takes what the Beacon's own light gives, but its beam, its watch and its lessons; as it lands, the jamming and blinding fields over the towers it lights are cut to the share its light lets through. |
+| Radiance | Buff | The Beacon's currency: every 20 hits that land from the towers in its own light earn one, damage that ticks none; a tower lit only by the light it threw earns it nothing. |
 | Shatter | Buff | As a Freeze the tower landed ends, the ice bursts on the enemies around it. |
 | Arc | Buff | Lightning a primed stone carries from where it lands, jumping from enemy to enemy as magic. |
 | Spark | Buff | The Stormcaller's currency: its stones earn it by the damage they deal, its passive by the damage its discharges deal, as their spark lands at the tower; all of it goes into each of its abilities at once. |
