@@ -23,8 +23,8 @@ final class ScorcherCaptives {
     static final Color DRAGON = new Color(0xc2443a);
     static final Color DRAGON_DARK = new Color(0x862a2c);
 
-    static final Color FUR = new Color(0xceecff);
-    private static final Color TUFT = new Color(0xe2f4ff);
+    static final Color FUR = new Color(0x9cbedc);
+    private static final Color TUFT = new Color(0xb0d0ea);
     static final Color YETI_FACE = new Color(0x34507e);
     private static final Color MITT = new Color(0x6080b0);
 
@@ -94,7 +94,7 @@ final class ScorcherCaptives {
             ScorcherBodies.eye(b, d, skull, 30 * s, 22);
         }
         d.chain(b, collar, d.at(0.26, 0.1, 0));
-        c.mount(b, d.at(0, 0, 0.39).z(), d.at(-0.04, 0.15, 0.3));
+        c.mount(b, d.at(0, 0, 0.39).z());
     }
 
     /** A spike on the coil's back at {@code on}, {@code r} thick there, {@code size} of a full one, leaning toward {@code next}. */
@@ -163,7 +163,7 @@ final class ScorcherCaptives {
             CaptiveCut.limb(b, face.point(0.9, 0.3 * s, -0.25), d.r(0.013), face.point(1.0, 0.32 * s, -0.95), d.r(0.002), 4,
                     ScorcherBodies.HORN);
         }
-        c.mount(b, d.at(0, 0, 0.48).z(), d.at(-0.06, 0.16, 0.4));
+        c.mount(b, d.at(0, 0, 0.48).z());
     }
 
     /** A belt round the front of {@code m}, {@code up} of its reach above its middle: its back is never seen. */

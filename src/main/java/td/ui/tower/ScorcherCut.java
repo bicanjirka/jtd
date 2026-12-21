@@ -12,7 +12,8 @@ import java.util.List;
  * A Scorcher's one gun and the measures its body is built on, in cells: how high its footing stands, how thick Tier IV
  * makes its masses, how much the tier grows it, how high the gun rides, how far out its tip lies and how far it drops
  * there as it aims up the screen. The gun lies along {@code +x} and is measured along it, across it and up from its
- * middle. Each tier changes one part: a copper ring at the nozzle, a thicker hose, a bigger body, a second ring.
+ * middle. Each tier changes one part: a finned copper collar at the nozzle, a broad pump under the gun, a bigger body,
+ * a second collar.
  */
 record ScorcherCut(int tier, double z, double k, double g, double h, double tip, double drop, boolean wide) {
 
@@ -20,10 +21,9 @@ record ScorcherCut(int tier, double z, double k, double g, double h, double tip,
     static final Color GUN_DARK = new Color(0x353a47);
     static final Color STEEL = MortarWorks.STEEL;
     private static final Color COPPER = new Color(0xb86c40);
-    private static final Color HOSE = new Color(0x4a3a34);
 
     private static final int FIRST_RING = 1;
-    private static final int THICK_HOSE = 2;
+    private static final int PUMP = 2;
     /** The tier whose bigger tank, or bigger captive, its body grows by. */
     static final int BIG = 3;
     private static final int SECOND_RING = 4;
@@ -33,6 +33,11 @@ record ScorcherCut(int tier, double z, double k, double g, double h, double tip,
     private static final double BREECH = -0.09;
     private static final double PIPE = 0.05;
     private static final double MOUTH = 0.1;
+    /** A collar's fins: how many, how far apart along the gun, how thick each and how far out. */
+    private static final int FINS = 3;
+    private static final double FIN_STEP = 0.036;
+    private static final double FIN = 0.012;
+    private static final double FIN_OUT = 0.085;
 
     static ScorcherCut of(int tier, boolean longNozzle, boolean wide, int north) {
         double g = 1 + 0.06 * Math.min(tier, WorkPose.TIERS - 2);
@@ -77,10 +82,10 @@ record ScorcherCut(int tier, double z, double k, double g, double h, double tip,
         WorkCut.steadyBar(b, at(PIPE, 0, 0), wide(0.042), at(this.tip - MOUTH, 0, 0), wide(0.04), WorkCut.GREAT_SIDES,
                 GUN_DARK);
         if (this.tier >= FIRST_RING) {
-            ring(b, this.tip - MOUTH - 0.07);
+            collar(b, this.tip - MOUTH - 0.08);
         }
         if (this.tier >= SECOND_RING) {
-            ring(b, this.tip - MOUTH - 0.17);
+            collar(b, this.tip - MOUTH - 0.2);
         }
         if (this.wide) {
             fan(b);
@@ -92,9 +97,12 @@ record ScorcherCut(int tier, double z, double k, double g, double h, double tip,
         return WorkFooting.finished(b);
     }
 
-    private void ring(BeingSketch b, double along) {
-        WorkCut.steadyBar(b, at(along, 0, 0), wide(0.068), at(along + 0.04, 0, 0), wide(0.068), WorkCut.GREAT_SIDES,
-                COPPER);
+    /** A collar of copper fins round the pipe, from {@code along} toward the mouth. */
+    private void collar(BeingSketch b, double along) {
+        for (int i = 0; i < FINS; i++) {
+            double at = along + i * FIN_STEP;
+            WorkCut.steadyBar(b, at(at, 0, 0), wide(FIN_OUT), at(at + FIN, 0, 0), wide(FIN_OUT), WorkCut.GREAT_SIDES, COPPER);
+        }
     }
 
     /** A flat fan of a mouth, flaring from the pipe to its slot. */
@@ -106,10 +114,10 @@ record ScorcherCut(int tier, double z, double k, double g, double h, double tip,
         List<double[]> under = List.of(p(from, -spread[0][0], -spread[0][1]), p(this.tip, -spread[1][0], -spread[1][1]),
                 p(this.tip, spread[1][0], -spread[1][1]), p(from, spread[0][0], -spread[0][1]));
         BeingPoint middle = at(this.tip - MOUTH / 2, 0, 0);
-        b.litFacet(STEEL, middle, top);
-        b.flatFacet(STEEL, middle, under);
+        b.flatFacet(GUN, middle, top);
+        b.flatFacet(GUN_DARK, middle, under);
         for (int side = -1; side <= 1; side += 2) {
-            b.flatFacet(STEEL, middle, List.of(p(from, side * spread[0][0], spread[0][1]), p(this.tip, side * spread[1][0], spread[1][1]),
+            b.flatFacet(GUN_DARK, middle, List.of(p(from, side * spread[0][0], spread[0][1]), p(this.tip, side * spread[1][0], spread[1][1]),
                     p(this.tip, side * spread[1][0], -spread[1][1]), p(from, side * spread[0][0], -spread[0][1])));
         }
         b.facet(MortarWorks.BORE, true, middle.x(), middle.y(), middle.z(), List.of(p(this.tip + 0.002, -spread[1][0] * 0.85, spread[1][1] * 0.4),
@@ -122,27 +130,19 @@ record ScorcherCut(int tier, double z, double k, double g, double h, double tip,
         return new double[] {point.x(), point.y(), point.z()};
     }
 
-    /** The mount the gun turns on, from {@code from} up, and the hose from {@code hose} on the body to the mount's right. */
-    void mount(BeingSketch b, double from, BeingPoint hose) {
+    /** The mount the gun turns on, from {@code from} up: a post and a ring, or from the pump's tier a broad squat drum. */
+    void mount(BeingSketch b, double from) {
         double ring = this.h - wide(0.07);
-        WorkCut.post(b, 0, 0, from, wide(0.08), ring - 0.03, wide(0.075), WorkCut.GREAT_SIDES, GUN_DARK);
-        WorkCut.post(b, 0, 0, ring - 0.03, wide(0.115), ring + 0.005, wide(0.105), WorkCut.GREAT_SIDES, GUN);
-        double r = this.tier >= THICK_HOSE ? 0.045 : 0.018;
-        BeingPoint end = new BeingPoint(wide(0.07), wide(0.06), ring - 0.05);
-        BeingPoint bend = new BeingPoint(Math.max(hose.x(), end.x()) + wide(0.07), (hose.y() + end.y()) / 2, (hose.z() + end.z()) / 2);
-        BeingPoint last = hose;
-        int lengths = 10;
-        for (int i = 1; i <= lengths; i++) {
-            double t = i / (double) lengths;
-            BeingPoint next = bezier(hose, bend, end, t);
-            WorkCut.steadySides(b, last, wide(r), next, wide(r), WorkCut.GREAT_SIDES, HOSE);
-            last = next;
+        boolean pump = this.tier >= PUMP;
+        double r = pump ? 0.14 : 0.115;
+        double low = ring - (pump ? 0.08 : 0.03);
+        WorkCut.post(b, 0, 0, from, wide(0.08), low, wide(0.075), WorkCut.GREAT_SIDES, GUN_DARK);
+        if (pump) {
+            WorkCut.post(b, 0, 0, low, wide(r), ring - 0.02, wide(r), WorkCut.GREAT_SIDES, STEEL);
+            WorkCut.post(b, 0, 0, low + 0.02, wide(r + 0.006), low + 0.032, wide(r + 0.006), WorkCut.GREAT_SIDES, GUN_DARK);
+            WorkCut.post(b, 0, 0, ring - 0.02, wide(r - 0.02), ring + 0.005, wide(r - 0.03), WorkCut.GREAT_SIDES, GUN);
+        } else {
+            WorkCut.post(b, 0, 0, low, wide(r), ring + 0.005, wide(r - 0.01), WorkCut.GREAT_SIDES, GUN);
         }
-    }
-
-    private static BeingPoint bezier(BeingPoint a, BeingPoint c, BeingPoint e, double t) {
-        double u = 1 - t;
-        return new BeingPoint(u * u * a.x() + 2 * u * t * c.x() + t * t * e.x(), u * u * a.y() + 2 * u * t * c.y() + t * t * e.y(),
-                u * u * a.z() + 2 * u * t * c.z() + t * t * e.z());
     }
 }

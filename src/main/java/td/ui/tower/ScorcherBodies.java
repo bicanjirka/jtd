@@ -33,6 +33,7 @@ final class ScorcherBodies {
 
     static final Color DAEMON_SKIN = new Color(0x6e40bc);
     static final Color DAEMON_WING = new Color(0x432878);
+    private static final Color MEMBRANE = new Color(0x6a44a8);
     /** Every captive's horns, spikes and fangs. */
     static final Color HORN = new Color(0xe6dcf0);
     /** Every captive's eye, pale and cold, never warm: a lit eye is kept for the moment it may break loose. */
@@ -93,7 +94,7 @@ final class ScorcherBodies {
             can(b, spare.x(), spare.y(), z, st, sr, new double[] {0.3, 0.7});
             d.chain(b, new BeingPoint(spare.x() + sr * 0.3, spare.y() + sr * 0.95, z + (st - z) * 0.5), d.at(0.22, 0.04, 0));
         }
-        c.mount(b, top, new BeingPoint(at.x() + r * 0.85, at.y() + r * 0.45, z + (top - z) * 0.6));
+        c.mount(b, top);
     }
 
     /** An iron stand where the captive knelt, the gun on it, and the two chains it broke lying on the footing. */
@@ -107,7 +108,7 @@ final class ScorcherBodies {
             d.chain(b, d.at(0.1, 0.2 * s, 0), d.at(0.24, 0.08 * s, 0));
         }
         WorkCut.post(b, 0, 0, z, c.wide(0.045), top, c.wide(0.035), WorkCut.SMALL_SIDES, ScorcherCut.GUN_DARK);
-        c.mount(b, top, d.at(0.12, 0.05, 0));
+        c.mount(b, top);
     }
 
     /** A drum of oil on ({@code x, y}) from {@code z} to {@code top}, {@code r} wide, hooped {@code hoops} of the way up. */
@@ -145,19 +146,18 @@ final class ScorcherBodies {
         }
         CaptiveCut.Mass head = daemonHead(d);
         CaptiveCut.lump(b, head, LUMP_SIDES, DAEMON_SKIN);
+        CaptiveCut.lump(b, head.part(0.55, 0, -0.8, 0.45, 0.3, 0.45), LIMB_SIDES, DAEMON_SKIN);
         for (int s = -1; s <= 1; s += 2) {
-            horn(b, d, head, s, 1, 0);
-            if (big) {
-                horn(b, d, head, s, 0.6, 0.35);
-            }
-            eye(b, d, head, 27 * s, 12);
+            horn(b, d, head, s, big ? 1.25 : 1, 0);
+            eye(b, d, head, 30 * s, 8, 24 * s);
+            CaptiveCut.eye(b, head, 26 * s, 30, d.r(0.034), d.r(0.007), 4, DAEMON_WING, 1, 32 * s);
         }
-        c.mount(b, d.at(0, 0, 0.42).z(), d.at(-0.04, 0.15, 0.34));
+        c.mount(b, d.at(0, 0, 0.42).z());
     }
 
     /** The Daemon's head, turned toward the viewer. */
     private static CaptiveCut.Mass daemonHead(CaptiveCut d) {
-        return d.mass(0.17, -0.01, 0.23, new double[] {0.085, 0.08, 0.08}, FACING, 28);
+        return d.mass(0.23, -0.06, 0.24, new double[] {0.08, 0.085, 0.085}, FACING, 20);
     }
 
     /** Between its eyes, a little before them: where they light while it may break loose. Oil has no eyes. */
@@ -173,30 +173,50 @@ final class ScorcherBodies {
 
     /** Every captive's eye, laid on {@code head} {@code lon} degrees round from ahead and {@code lat} up, its pupil over it. */
     static void eye(BeingSketch b, CaptiveCut d, CaptiveCut.Mass head, double lon, double lat) {
-        CaptiveCut.eye(b, head, lon, lat, d.r(0.028), d.r(0.015), 4, EYE);
-        CaptiveCut.eye(b, head, lon, lat, d.r(0.006), d.r(0.013), 4, PUPIL, 2);
+        eye(b, d, head, lon, lat, 0);
     }
 
-    /** A daemon's horn on side {@code s} of its head, {@code size} of a full one, rooted {@code ahead} toward its brow. */
+    /** An {@link #eye} slanted {@code tilt} degrees, its outer corner up when the tilt is toward the outside. */
+    static void eye(BeingSketch b, CaptiveCut d, CaptiveCut.Mass head, double lon, double lat, double tilt) {
+        CaptiveCut.eye(b, head, lon, lat, d.r(0.03), d.r(0.014), 4, EYE, 1, tilt);
+        CaptiveCut.eye(b, head, lon, lat, d.r(0.006), d.r(0.012), 4, PUPIL, 2, 0);
+    }
+
+    /**
+     * A daemon's horn on side {@code s} of its head, {@code size} of a full one, rooted {@code ahead} toward its brow: up
+     * and a little out, sweeping back to its point, a devil's and not a bull's.
+     */
     private static void horn(BeingSketch b, CaptiveCut d, CaptiveCut.Mass head, int s, double size, double ahead) {
-        CaptiveCut.spine(b, List.of(head.point(ahead - 0.1, 0.55 * s, 0.75), head.point(ahead - 0.1, (0.55 + 0.8 * size) * s, 0.75 + 0.45 * size),
-                head.point(ahead - 0.25 * size, (0.55 + 1.25 * size) * s, 0.75 + 1.25 * size),
-                head.point(ahead - 0.45 * size, (0.55 + 1.15 * size) * s, 0.75 + 2.1 * size)),
-                new double[] {d.r(0.036 * size), d.r(0.03 * size), d.r(0.018 * size), d.r(0.002)}, LIMB_SIDES, HORN);
+        CaptiveCut.spine(b, List.of(head.point(ahead - 0.05, 0.5 * s, 0.7), head.point(ahead - 0.12, (0.5 + 0.2 * size) * s, 0.7 + 0.45 * size),
+                head.point(ahead - 0.25, (0.5 + 0.3 * size) * s, 0.7 + 0.85 * size),
+                head.point(ahead - 0.45, (0.5 + 0.28 * size) * s, 0.7 + 1.15 * size)),
+                new double[] {d.r(0.03 * size), d.r(0.022 * size), d.r(0.013 * size), d.r(0.002)}, LIMB_SIDES, HORN);
     }
 
-    /** A daemon's wing on side {@code s}, folded high over its back, or half spread when it is bigger. */
+    /**
+     * A daemon's bat wing on side {@code s}, spread out and back from its shoulder nearly flat, as the board is seen from
+     * above: an arm out to a clawed wrist, three fingers fanning back from it, and the skin between them cut in scallops,
+     * lighter than its bones so it reads as skin.
+     */
     private static void wing(BeingSketch b, CaptiveCut d, int s, boolean big) {
-        BeingPoint shoulder = wingAt(d, s, -0.02, 0.12, 0.4);
-        BeingPoint wrist = big ? wingAt(d, s, -0.02, 0.3, 0.68) : wingAt(d, s, -0.04, 0.25, 0.64);
-        BeingPoint hip = wingAt(d, s, -0.15, 0.16, 0.18);
-        BeingPoint finger = big ? wingAt(d, s, -0.1, 0.36, 0.28) : wingAt(d, s, -0.12, 0.31, 0.26);
-        CaptiveCut.sheet(b, DAEMON_WING, List.of(xyz(shoulder), xyz(wrist), xyz(finger)));
-        CaptiveCut.sheet(b, DAEMON_WING, List.of(xyz(shoulder), xyz(finger), xyz(hip)));
-        CaptiveCut.limb(b, shoulder, d.r(0.032), wrist, d.r(0.024), LIMB_SIDES, DAEMON_SKIN);
-        CaptiveCut.limb(b, wrist, d.r(0.016), finger, d.r(0.01), 4, DAEMON_SKIN);
-        BeingPoint claw = big ? wingAt(d, s, -0.01, 0.31, 0.76) : wingAt(d, s, -0.03, 0.26, 0.72);
-        CaptiveCut.limb(b, wrist, d.r(0.022), claw, d.r(0.002), 4, HORN);
+        double spread = big ? 1.15 : 1;
+        BeingPoint shoulder = wingAt(d, s, -0.03, 0.12, 0.38);
+        BeingPoint wrist = wingAt(d, s, 0.02, 0.3 * spread, 0.46);
+        BeingPoint hip = wingAt(d, s, -0.17, 0.12, 0.3);
+        List<BeingPoint> fingers = List.of(wingAt(d, s, -0.05, 0.44 * spread, 0.4), wingAt(d, s, -0.16, 0.38 * spread, 0.36),
+                wingAt(d, s, -0.25, 0.25 * spread, 0.32));
+        BeingPoint last = fingers.getLast();
+        CaptiveCut.sheet(b, MEMBRANE, List.of(xyz(shoulder), xyz(wrist), xyz(last), xyz(hip)));
+        for (int i = 0; i + 1 < fingers.size(); i++) {
+            BeingPoint dip = WorkCut.between(WorkCut.between(fingers.get(i), fingers.get(i + 1), 0.5), wrist, 0.3);
+            CaptiveCut.sheet(b, MEMBRANE, List.of(xyz(wrist), xyz(fingers.get(i)), xyz(dip)));
+            CaptiveCut.sheet(b, MEMBRANE, List.of(xyz(wrist), xyz(dip), xyz(fingers.get(i + 1))));
+        }
+        CaptiveCut.limb(b, shoulder, d.r(0.03), wrist, d.r(0.022), LIMB_SIDES, DAEMON_WING);
+        for (BeingPoint finger : fingers) {
+            CaptiveCut.limb(b, wrist, d.r(0.014), finger, d.r(0.006), 4, DAEMON_WING);
+        }
+        CaptiveCut.limb(b, wrist, d.r(0.02), wingAt(d, s, 0.08, 0.34 * spread, 0.5), d.r(0.002), 4, HORN);
     }
 
     /**

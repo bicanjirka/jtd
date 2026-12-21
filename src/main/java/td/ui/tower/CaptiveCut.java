@@ -154,6 +154,12 @@ record CaptiveCut(ScorcherCut c, double fx, double fy, double span, double rise,
     /** An {@link #eye} laid {@code ahead} times as far over the skin, as a pupil over its eye. */
     static void eye(BeingSketch b, Mass m, double lon, double lat, double wide, double tall, int points, Color color,
             double ahead) {
+        eye(b, m, lon, lat, wide, tall, points, color, ahead, 0);
+    }
+
+    /** An {@link #eye} laid {@code ahead} times as far over the skin, its outline turned {@code tilt} degrees on it. */
+    static void eye(BeingSketch b, Mass m, double lon, double lat, double wide, double tall, int points, Color color,
+            double ahead, double tilt) {
         double l = Math.toRadians(lon);
         double p = Math.toRadians(lat);
         double[] at = on(m, l, p);
@@ -166,9 +172,13 @@ record CaptiveCut(ScorcherCut c, double fx, double fy, double span, double rise,
         double[] side = unit(cross(new double[] {0, 0, 1}, n));
         double[] up = cross(n, side);
         List<double[]> corners = new ArrayList<>(points);
+        double t = Math.toRadians(tilt);
         for (int i = 0; i < points; i++) {
             double a = 2 * Math.PI * i / points;
-            corners.add(add(add(at, scale(n, EYE_AHEAD * ahead)),add(scale(side, wide * Math.cos(a)), scale(up, tall * Math.sin(a)))));
+            double across = wide * Math.cos(a);
+            double high = tall * Math.sin(a);
+            corners.add(add(add(at, scale(n, EYE_AHEAD * ahead)), add(scale(side, across * Math.cos(t) - high * Math.sin(t)),
+                    scale(up, across * Math.sin(t) + high * Math.cos(t)))));
         }
         b.facet(color, true, at[0] - n[0], at[1] - n[1], at[2] - n[2], corners);
     }
