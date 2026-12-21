@@ -7,6 +7,8 @@ import td.key.Shortcut;
 import td.tower.TowerFactory;
 import td.util.TickSpeed;
 
+import java.util.OptionalInt;
+
 /**
  * What a key means in the state play is in: the window reads the key and the state, and runs the {@link KeyCommand}
  * this returns. A function of values, so every key in every state can be tried without a window.
@@ -17,7 +19,7 @@ final class KeyInterpreter {
     }
 
     /**
-     * A character typed in the window: a tower's key, an upgrade's digit, or on the menu a level's digit. An Alt or
+     * A character typed in the window: a tower's key, a tier's letter, or on the menu a level's digit. An Alt or
      * Ctrl chord also types its letter; that letter is not a bare shortcut.
      */
     static KeyCommand typed(char key, Modifiers modifiers, KeyContext context) {
@@ -30,9 +32,9 @@ final class KeyInterpreter {
         if (context.level() != KeyContext.Level.PLAYING) {
             return KeyCommand.Act.PASS;
         }
-        // A digit buys a tier's singles for the selected tower; no placement key is a digit.
-        if (key >= '0' && key <= '9') {
-            return new KeyCommand.BuySingles(key - '0');
+        OptionalInt tier = Key.singlesTier(key);
+        if (tier.isPresent()) {
+            return new KeyCommand.BuySingles(tier.getAsInt());
         }
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
             if (type.placementKey == key) {

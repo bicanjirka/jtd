@@ -43,7 +43,7 @@ gates off                 # every tier's nodes buyable at once
 place aerie               # by the entrance, placed, checked and selected
 node aerie.release        # node ids only; tiers need no buying with gates off
 pointer 300 300           # off the node, or its popup covers the board
-script 20 knight          # enemies at the entrance now; never `key d` and a wait for a wave
+script 20 knight          # enemies at the entrance now; never `key h` and a wait for a wave
 waitfor ticks 120
 ```
 

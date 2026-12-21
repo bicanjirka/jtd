@@ -37,8 +37,8 @@ mvn verify                # formatting, Checkstyle and the whole test suite
 |-----------------------------|---------------------------------------------------|
 | `q` `w` `e` `r` `t` `y` `u` | Pick a tower, then click a cell to place it       |
 | `Space`                     | Pause, or send the next wave                      |
-| `d` `f` `g`                 | Normal, fast, super fast                          |
-| `0`–`4`                     | Buy the selected tower's affordable tier upgrades |
+| `h` `j` `k`                 | Normal, fast, super fast                          |
+| `a` `s` `d` `f` `g`         | Buy the selected tower's affordable tier upgrades |
 | `Delete`                    | Sell the selected tower                           |
 
 The full controls are in [`docs/GAMEPLAY.md`](docs/GAMEPLAY.md#controls).

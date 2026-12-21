@@ -40,9 +40,9 @@ Every button shows its key on a chip in its top-left corner.
 |---------------------------------|------------------------------------------------------------------------------------------------------|
 | `q` `w` `e` `r` `t` `y` `u`     | Select tower 1–7 for placement                                                                       |
 | `Esc`                           | Cancel tower placement; cancel a question; lift the results sheet or bring it back                   |
-| `0`–`4`                         | Buy the selected tower's tier 0 to IV singles (nodes in no cluster) it can afford, left to right     |
+| `a` `s` `d` `f` `g`             | Buy the selected tower's tier 0 to IV singles (nodes in no cluster) it can afford, left to right     |
 | `Space` or `P`                  | Pause; while paused or between waves, play on at the last speed and send the next wave; while a boss holds the game still, skip that; in a won level, skip to the results |
-| `d` `f` `g`                     | Normal, fast, super fast speed; each also sends the next wave if it is waiting; not in a won level    |
+| `h` `j` `k`                     | Normal, fast, super fast speed; each also sends the next wave if it is waiting; not in a won level    |
 | `Delete`                        | Sell the selected tower                                                                              |
 | `m`                             | Back to the level-select menu (asks to confirm mid-level)                                            |
 | `z`                             | Restart the last wave sent, back to how it was sent (asks to confirm mid-level)                      |
@@ -57,7 +57,7 @@ Mouse: move to preview placement, click to place or to select a placed tower. In
 hovering a node shows what it does and what a click would do; a click buys it with every node it
 needs first, in one payment or not at all, and a right-click on an owned node downgrades it (after a
 confirmation, unless all of it refunds in full) with every node that depends on it. Between waves, a click on a
-cluster's other member switches to it, after a confirmation when the switch carries or sells anything. A click on an open tier's numeral strip, whose foot shows its digit key, does
+cluster's other member switches to it, after a confirmation when the switch carries or sells anything. A click on an open tier's numeral strip, whose foot shows its letter key, does
 what that key does: it buys, left to right, each of the tier's nodes in no cluster that is on offer and affordable. Click a moving enemy, invisible ones too (when not placing a
 tower), to inspect it: the side panel shows its live health, stats, effects, traits and casts, updating even while paused,
 and keeps a "Killed" or "Leaked" line after it's gone until your next click. Hovering an enemy in

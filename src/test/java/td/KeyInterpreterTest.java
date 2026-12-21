@@ -68,7 +68,7 @@ class KeyInterpreterTest {
     @EnumSource(names = {"ENDING", "WON", "LOST"})
     void onceTheLevelIsOverTheMenuTheRetryTheRestartAndTheViewKeysWorkAndNothingIsBoughtSoldOrPlaced(KeyContext.Level over) {
         Map<Key, KeyCommand> pressed = everyKeyPressedIn(at(over));
-        KeyCommand digit = KeyInterpreter.typed('1', BARE, at(over));
+        KeyCommand tierKey = KeyInterpreter.typed('a', BARE, at(over));
         KeyCommand towerKey = KeyInterpreter.typed(TowerFactory.Type.values()[0].placementKey, BARE, at(over));
 
         assertThat(pressed).containsEntry(Key.MENU, KeyCommand.Act.RETURN_TO_MENU)
@@ -77,7 +77,7 @@ class KeyInterpreterTest {
                 .containsEntry(Key.NUMBERS, KeyCommand.Act.CYCLE_DAMAGE_NUMBERS)
                 .containsEntry(Key.BOARD_READOUTS, KeyCommand.Act.CYCLE_READOUTS)
                 .containsEntry(Key.SELL, KeyCommand.Act.PASS);
-        assertThat(digit).isEqualTo(KeyCommand.Act.PASS);
+        assertThat(tierKey).isEqualTo(KeyCommand.Act.PASS);
         assertThat(towerKey).isEqualTo(KeyCommand.Act.PASS);
     }
 
@@ -118,10 +118,14 @@ class KeyInterpreterTest {
     }
 
     @Test
-    void aDigitBuysThatTiersSinglesAndEveryTowersKeyStartsPlacingIt() {
-        KeyCommand digit = KeyInterpreter.typed('3', BARE, PLAYING);
-
-        assertThat(digit).isEqualTo(new KeyCommand.BuySingles(3));
+    void eachTiersLetterBuysItsSinglesADigitDoesNothingAndEveryTowersKeyStartsPlacingIt() {
+        String letters = "asdfg";
+        for (int tier = 0; tier < letters.length(); tier++) {
+            assertThat(KeyInterpreter.typed(letters.charAt(tier), BARE, PLAYING)).isEqualTo(new KeyCommand.BuySingles(tier));
+        }
+        for (char digit = '0'; digit <= '9'; digit++) {
+            assertThat(KeyInterpreter.typed(digit, BARE, PLAYING)).isEqualTo(KeyCommand.Act.PASS);
+        }
         assertThat(TowerFactory.Type.values()).allSatisfy(type ->
                 assertThat(KeyInterpreter.typed(type.placementKey, BARE, PLAYING))
                         .isEqualTo(new KeyCommand.PlaceTower(type)));
@@ -156,8 +160,8 @@ class KeyInterpreterTest {
         Modifiers ctrl = new Modifiers(false, true, false);
         Modifiers meta = new Modifiers(false, false, true);
 
-        assertThat(KeyInterpreter.typed('1', alt, PLAYING)).isEqualTo(KeyCommand.Act.PASS);
-        assertThat(KeyInterpreter.typed('1', ctrl, PLAYING)).isEqualTo(KeyCommand.Act.PASS);
+        assertThat(KeyInterpreter.typed('a', alt, PLAYING)).isEqualTo(KeyCommand.Act.PASS);
+        assertThat(KeyInterpreter.typed('a', ctrl, PLAYING)).isEqualTo(KeyCommand.Act.PASS);
         assertThat(KeyInterpreter.pressed(Key.PAUSE, alt, PLAYING)).isEqualTo(KeyCommand.Act.PASS);
         assertThat(KeyInterpreter.pressed(Key.PAUSE, ctrl, PLAYING)).isEqualTo(KeyCommand.Act.PASS);
         assertThat(KeyInterpreter.pressed(Key.PAUSE, meta, PLAYING)).isEqualTo(KeyCommand.Act.PASS);

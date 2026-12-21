@@ -91,7 +91,7 @@ final class TierBandPainter {
     }
 
     /**
-     * The tier's digit key in the one chip: plain while it buys singles (red ink when the credits cover none), a tick
+     * The tier's letter key in the one chip: plain while it buys singles (red ink when the credits cover none), a tick
      * in the tower's colour once they are all owned, disabled while the tier is locked, and absent when there is
      * nothing to buy.
      */

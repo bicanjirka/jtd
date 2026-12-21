@@ -8,14 +8,14 @@ import java.util.Optional;
 
 /**
  * The game's keys besides a tower's ({@code TowerFactory.Type.placementKey}) and an upgrade's
- * (a tier's digit, {@link #singlesKey}): what the frame runs on a key press, and the label the control it presses shows on its
+ * (a tier's letter, {@link #singlesKey}): what the frame runs on a key press, and the label the control it presses shows on its
  * chip, from one place so the two never drift apart. A key may answer to more than one code; its chip names the first.
  */
 public enum GameKey {
     PAUSE("Space", KeyEvent.VK_SPACE, KeyEvent.VK_P),
-    PLAY("D", KeyEvent.VK_D),
-    FAST("F", KeyEvent.VK_F),
-    SUPER_FAST("G", KeyEvent.VK_G),
+    PLAY("H", KeyEvent.VK_H),
+    FAST("J", KeyEvent.VK_J),
+    SUPER_FAST("K", KeyEvent.VK_K),
     SELL("Del", KeyEvent.VK_DELETE),
     MENU("M", KeyEvent.VK_M),
     RESTART("Z", KeyEvent.VK_Z),
@@ -33,9 +33,9 @@ public enum GameKey {
         this.keyCodes = keyCodes.clone();
     }
 
-    /** The digit that buys tier {@code tier}'s singles for the selected tower. */
+    /** The letter, as its chip shows it, that buys tier {@code tier}'s singles for the selected tower. */
     public static char singlesKey(int tier) {
-        return (char) ('0' + tier);
+        return Character.toUpperCase(Key.singlesKey(tier));
     }
 
     /** The key a key press with this code means, if any. */
