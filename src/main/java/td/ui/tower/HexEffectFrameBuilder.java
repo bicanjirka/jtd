@@ -10,10 +10,11 @@ import td.tower.burst.HexHold;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.MomentLength;
 import td.ui.render.DoomHeadDraw;
-import td.ui.render.EffectLook;
+import td.ui.render.EffigyDollDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.HexAuraDraw;
 import td.ui.render.HexGlyph;
+import td.ui.render.MarkerLook;
 import td.ui.render.RingDraw;
 import td.util.ThreadConfined;
 import td.util.TickRate;
@@ -27,14 +28,14 @@ import java.util.Optional;
 
 /**
  * Builds what a Hexer's hexes show on the enemies that carry them: each hexed enemy's aura, one for every Hexer on it,
- * and a Doom's head as it dives, bites and fades, which covers the shield's egg for the bite; and tells each enemy's
+ * and a Doom's head as it rises, bites and fades, which covers the shield's egg for the bite; and tells each enemy's
  * health bar what its Dooms will take.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class HexEffectFrameBuilder {
 
-    /** A Doom's head dives this long before its bite; a quick bite, of a Doom ended early, lasts this long. */
-    private static final float DIVE_SECONDS = 0.75f;
+    /** A Doom's head rises this long before its bite; a quick bite, of a Doom ended early, lasts this long. */
+    private static final float RISE_SECONDS = 0.75f;
     private static final float QUICK_BITE_SECONDS = 0.3f;
     /** A Backlash strike's flare dies away over this; strikes adding up to this share of its health flare it full. */
     private static final float FLARE_SECONDS = 0.35f;
@@ -44,6 +45,8 @@ final class HexEffectFrameBuilder {
     /** An Effigy's ring shows this strong, and fades over its last ticks. */
     private static final float EFFIGY_RING_ALPHA = 0.6f;
     private static final float EFFIGY_FADE_TICKS = MomentLength.BEAT.ticks();
+    /** How far the doll stands aside of its enemy's outline, in cells. */
+    private static final float DOLL_ASIDE_CELLS = 0.12f;
     /** Lifts a head over a shock and the ice at the same spot. */
     private static final float OVER_SHOCK = 0.01f;
     /** Sinks an aura under the ice round its enemy, which stands at the enemy's own row, so the ice keeps its facets. */
@@ -52,6 +55,7 @@ final class HexEffectFrameBuilder {
 
     private final SharedEffectFrameBuilder frame;
     private final EnemyFrameBuilder.HexMarks marks;
+    private final int scale;
     private final int gameTime;
     private final double interpolationAlpha;
     /** Each hexed enemy's glows, from every Hexer, until the frame is finished. */
@@ -60,6 +64,7 @@ final class HexEffectFrameBuilder {
     HexEffectFrameBuilder(SharedEffectFrameBuilder frame, EnemyFrameBuilder.HexMarks marks) {
         this.frame = frame;
         this.marks = marks;
+        this.scale = frame.scale();
         this.gameTime = frame.gameTime();
         this.interpolationAlpha = frame.interpolationAlpha();
     }
@@ -75,7 +80,7 @@ final class HexEffectFrameBuilder {
     }
 
     /**
-     * The glow of each hex {@code burst} holds, and a Doom's head as it dives, bites and fades; each enemy it binds in an
+     * The glow of each hex {@code burst} holds, and a Doom's head as it rises, bites and fades; each enemy it binds in an
      * Effigy glows too, and the ground whose losses it shares is ringed round it.
      */
     void add(BurstTower burst) {
@@ -91,27 +96,29 @@ final class HexEffectFrameBuilder {
                 if (since < QUICK_BITE_SECONDS) {
                     this.head(bite.enemy(), bite.strength(), since / QUICK_BITE_SECONDS, true);
                 }
-            } else if (DIVE_SECONDS + since < headLife()) {
-                this.head(bite.enemy(), bite.strength(), (DIVE_SECONDS + since) / headLife(), false);
+            } else if (RISE_SECONDS + since < headLife()) {
+                this.head(bite.enemy(), bite.strength(), (RISE_SECONDS + since) / headLife(), false);
             }
         }
     }
 
-    /** {@code hold}'s enemy glows as long as its Effigy has to run, and its area is ringed, fading as it ends. */
+    /** {@code hold}'s enemy glows as long as its Effigy has to run, its area is ringed and its doll hovers by it, fading as it ends. */
     private void effigy(EffigyHold hold) {
         float left = Math.min(1f, (float) hold.ticksLeft() / Math.max(1, hold.castTicks()));
         this.glow(hold.enemy(), new HexAuraDraw.Glow(HexGlyph.EFFIGY, left, 0f));
         EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(hold.enemy(), this.interpolationAlpha);
         float fade = Math.min(1f, hold.ticksLeft() / EFFIGY_FADE_TICKS);
-        this.frame.add(new RingDraw(EffectLook.CAST, body.x(), body.y(), hold.radius(), EFFIGY_RING_ALPHA * fade));
+        this.frame.add(new RingDraw(MarkerLook.EFFIGY, body.x(), body.y(), hold.radius(), EFFIGY_RING_ALPHA * fade));
+        float doll = body.x() - body.scale() - DOLL_ASIDE_CELLS * this.scale;
+        this.frame.addAt(new EffigyDollDraw(doll, body.y(), fade, this.scale), body.row());
     }
 
-    /** The glow of each hex laid with no Hexer behind it, and a Doom's head as it dives. */
+    /** The glow of each hex laid with no Hexer behind it, and a Doom's head as it rises. */
     void addTowerless(List<HexHold> holds) {
         this.hold(holds, List.of(), this.gameTime + this.interpolationAlpha);
     }
 
-    /** The glow of each of {@code holds}, a Backlash's flared by {@code strikes}, and a Doom's head as it dives. */
+    /** The glow of each of {@code holds}, a Backlash's flared by {@code strikes}, and a Doom's head as it rises. */
     private void hold(List<HexHold> holds, List<BacklashStrike> strikes, double now) {
         for (HexHold hold : holds) {
             Optional<HexGlyph> rune = HexRunes.runeFor(hold.kind());
@@ -123,15 +130,15 @@ final class HexEffectFrameBuilder {
                 this.marks.doom(hold.enemy(), hold.strength());
             }
             double toBite = (hold.ticksLeft() - this.interpolationAlpha) / TickRate.TICKS_PER_SECOND;
-            if (hold.kind() == EffectKind.DOOM && hold.strength() > 0 && toBite < DIVE_SECONDS) {
-                this.head(hold.enemy(), hold.strength(), (DIVE_SECONDS - Math.max(0, toBite)) / headLife(), false);
+            if (hold.kind() == EffectKind.DOOM && hold.strength() > 0 && toBite < RISE_SECONDS) {
+                this.head(hold.enemy(), hold.strength(), (RISE_SECONDS - Math.max(0, toBite)) / headLife(), false);
             }
         }
     }
 
-    /** A Doom's head lives from the start of its dive to the end of its fade, the bite where its draw says. */
+    /** A Doom's head lives from the start of its rise to the end of its fade, the bite where its draw says. */
     private static double headLife() {
-        return DIVE_SECONDS / DoomHeadDraw.BITE;
+        return RISE_SECONDS / DoomHeadDraw.BITE;
     }
 
     /** {@code glow} on {@code enemy}; where two Hexers hold the same hex on it, the stronger shows. */

@@ -4,6 +4,7 @@ import td.path.Vec2;
 import td.tower.ShotFlight;
 import td.tower.Tower;
 import td.tower.burst.Bolt;
+import td.tower.burst.BoltKind;
 import td.tower.burst.BurstTower;
 import td.tower.burst.Curse;
 import td.tower.burst.HexHold;
@@ -63,6 +64,11 @@ final class BurstEffectFrameBuilder {
     /** A Storm Cloud fades in and out over this many ticks; the ring of the ground it strikes shows this strong. */
     private static final float CLOUD_FADE_TICKS = MomentLength.BEAT.ticks();
     private static final float CLOUD_RING_ALPHA = 0.45f;
+    /** A Shockwave's ring runs out to its reach in this many ticks, this strong at first. */
+    private static final float SHOCK_RING_TICKS = MomentLength.SHORT.ticks();
+    private static final float SHOCK_RING_ALPHA = 0.7f;
+    /** A bolt lights its cloud beneath for this many ticks. */
+    private static final float CLOUD_LIT_TICKS = MomentLength.QUICK.ticks();
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
     private final int scale;
@@ -112,21 +118,22 @@ final class BurstEffectFrameBuilder {
         if (burst.fork() == BurstTower.Fork.HEXER) {
             this.hexes.add(burst);
         }
+        List<Bolt> bolts = burst.recentBolts();
         List<StormCloud> clouds = burst.cloudsOverhead();
         for (int i = 0; i < clouds.size(); i++) {
-            this.cloud(clouds.get(i), i);
+            this.cloud(clouds.get(i), i, bolts);
         }
-        List<Bolt> bolts = burst.recentBolts();
         for (int i = 0; i < bolts.size(); i++) {
             this.impacts.bolt(bolts.get(i), i, this.crownHeight(tower, burst, tier));
         }
+        this.shockwave(tower, bolts);
     }
 
     /**
      * A Storm Cloud over the enemy it follows, between the last two ticks, or where it stays, fading in as it forms and
-     * out as it goes, and the ground its bolts reach as a ring under it.
+     * out as it goes, lit beneath by a bolt it just let go, and the ground its bolts reach as a ring under it.
      */
-    private void cloud(StormCloud cloud, int order) {
+    private void cloud(StormCloud cloud, int order, List<Bolt> bolts) {
         float x = (float) cloud.at().x();
         float y = (float) cloud.at().y();
         if (cloud.over().isPresent() && !cloud.over().get().isDead()) {
@@ -137,8 +144,32 @@ final class BurstEffectFrameBuilder {
         double now = this.gameTime + this.interpolationAlpha;
         float alpha = (float) Math.clamp(Math.min((now - cloud.formedAt()) / CLOUD_FADE_TICKS,
                 (cloud.endsAt() - now) / CLOUD_FADE_TICKS), 0, 1);
-        this.frame.addAt(new StormCloudDraw(x, y, alpha, this.scale, cloud.formedAt() * 13 + order), y);
+        float lit = 0f;
+        for (Bolt bolt : bolts) {
+            if (bolt.kind() == BoltKind.CLOUD && Math.hypot(bolt.from().x() - cloud.at().x(), bolt.from().y() - cloud.at().y()) < this.scale) {
+                lit = Math.max(lit, 1f - (float) ((now - bolt.tick()) / CLOUD_LIT_TICKS));
+            }
+        }
+        this.frame.addAt(new StormCloudDraw(x, y, alpha, Math.clamp(lit, 0f, 1f), this.scale,
+                cloud.formedAt() * 13 + order), y);
         this.frame.add(new RingDraw(EffectLook.ARC, x, y, cloud.radius(), CLOUD_RING_ALPHA * alpha));
+    }
+
+    /** A Shockwave's ring running out over the ground from the coil to its reach as its bolts strike. */
+    private void shockwave(Tower tower, List<Bolt> bolts) {
+        int latest = Integer.MIN_VALUE;
+        for (Bolt bolt : bolts) {
+            if (bolt.kind() == BoltKind.SHOCKWAVE) {
+                latest = Math.max(latest, bolt.tick());
+            }
+        }
+        double now = this.gameTime + this.interpolationAlpha;
+        float progress = (float) ((now - latest) / SHOCK_RING_TICKS);
+        if (latest > Integer.MIN_VALUE && progress < 1f) {
+            float out = (float) Easing.out(progress);
+            this.frame.add(new RingDraw(EffectLook.STORM_BLAST, tower.getX(), tower.getY(), tower.getRangeReal() * out,
+                    SHOCK_RING_ALPHA * (1 - progress)));
+        }
     }
 
     /** The hexes laid with no Hexer behind them, shown as a Hexer's are. */

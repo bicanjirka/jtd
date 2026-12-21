@@ -168,6 +168,15 @@ allocates on a full board.
 **Approach:** the roster as one immutable list behind its `volatile`, replaced whole when a mob comes or goes, as
 `TowerRoster.all` is; only if the tick's time needs it, since the tick has no allocation budget.
 
+### An enemy caster's strike at the towers is the last stamped bolt
+
+When a caster blinds the towers round it, a thin zigzag of one width runs to each: the older stamped lightning, beside
+the Burst's flat jumps and storms.
+
+- **Where:** `HexReleaseFrameBuilder`, through `BurstImpactEffectFrameBuilder.lightning` and `BeamDraw` (`HEX_BOLT`).
+- **Approach:** cut it from `BoltShapes` as the Arc's jump is, in the caster's colour, by `jtd-visual-polish`; the
+  owner judges it with the enemies' casts, whose family shipped.
+
 ### A crit's star steps once a tick
 
 Every tower's crit shows four shards round the enemy and a soft glow. They jump from tick to tick, and the glow is of the

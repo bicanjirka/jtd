@@ -38,7 +38,7 @@ final class HexerDesign implements WorkDesign {
     private static final int READY_STRENGTH = 120;
     /** A step's share of what it shows: the claws open or shut and the hex a cast flares the glass in, for no spell
      * ready or for each one. */
-    private static final int MOMENTS = 8;
+    private static final int MOMENTS = 10;
     private static final int SPELLS = SpellLook.values().length;
     /** The steps from this on are its movement between waves, one for each beat of it. */
     private static final int IDLE_FROM = MOMENTS * (SPELLS + 1);
@@ -246,6 +246,9 @@ final class HexerDesign implements WorkDesign {
         if (beat == BurstPoses.BLIGHT_CAST) {
             return BLIGHT;
         }
-        return beat == BurstPoses.BACKLASH_CAST ? BACKLASH : HEXER;
+        if (beat == BurstPoses.BACKLASH_CAST) {
+            return BACKLASH;
+        }
+        return beat == BurstPoses.EFFIGY_CAST ? SpellLooks.color(SpellLook.EFFIGY) : HEXER;
     }
 }

@@ -33,7 +33,8 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The Scorcher's touch-up: a new Daemon, tiers told apart, its captives' break-out and return, the flame leaving the nozzle | Shipped 2026-12-21 |
 | The bodies of four bosses: Talos, the Storm Twins, the Minotaur, the Warden | Shipped 2026-12-21 |
 | The Burst's shots: the stone in flight, the Arc's forked tail and its jumps (the Shockwave's and the Storm Cloud's bolts with them), the Hexer's orb, sparks and souls flying home | Shipped 2026-12-21 |
-| The three families below it | Not started, in their order |
+| The Burst's spells: the Thunderstrike's and the Storm Cloud's storm, the Shockwave's ring, the Effigy's doll, the Doom's bite | Shipped 2026-12-21 |
+| The Aerie's nest and birds, and what is left over | Not started |
 
 Status marks: ✅ settled by the requester, ❔ needs the requester's answer, ⭐ the proposed answer.
 
@@ -77,20 +78,22 @@ Shipped; what the requester settled, all on 2026-12-20:
 
 ### 4. The Burst's lightning and clouds
 
-- The jumps of an Arc and the bolts of a Shockwave and a Storm Cloud are thin zigzags of one width, weak beside the
-  lightning of the Stormcaller's hit.
-- The Thunderstrike's and the Storm Cloud's clouds are shaded puffs of the older set, and so is the Burst's stone in flight.
+Shipped by the tower polish (`tower-visual-polish/burst.md`, shots and abilities):
+
+- ✅ The jumps of an Arc and the bolts of a Shockwave and a Storm Cloud are one flat jagged band with a white heart.
+- ✅ The Thunderstrike's and the Storm Cloud's clouds are one flat storm cut, lit beneath as it strikes; the stone in
+  flight is flat.
 
 ### 5. Hex of Doom
 
-**Today:** a demon's head dives in from above and bites.
+Shipped 2026-12-21 by the tower polish (`tower-visual-polish/burst.md`, abilities).
 
 - ✅ **The head grows out of the rim** in the last moment before the Doom pays out: horns rise from the aura, jaws form
   round the enemy, snap shut and fade. No bones and no daze. A Doom ended early snaps at once.
-- ❔ Outline only, or flat masses with eyes: ⭐ whichever still reads as a head at 1x on a render. An outline of two
-  crescents was turned down before as "neither a mouth nor a creature".
-- ❔ How a stronger Doom shows: ⭐ a brighter flash at the snap, hardly its size.
-- ❔ The other hexes' sectors meanwhile: ⭐ they stay.
+- ✅ Flat masses with eyes, in three dark tones, the jaw's upper edge lit in the hex's violet (2026-12-21). An outline of
+  two crescents was turned down before as "neither a mouth nor a creature"; lighter tones were lost in the Hexer's violet.
+- ✅ A stronger Doom shows in a bigger flash at the snap, hardly its size.
+- ✅ The other hexes' sectors stay.
 
 ### 6. The Aerie's nest and birds, and what is left over
 

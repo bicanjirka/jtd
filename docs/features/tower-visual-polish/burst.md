@@ -129,6 +129,37 @@ On branch `polish-burst`, worktree `C:/Users/juras/AppData/Local/Temp/claude/bur
 - **Not checked:** the live game; the harness with `--full`, which the default run asked for (paint p50 near its limit,
   no slower than the base); the held frames of a boss's turn beyond the default board's.
 
+## Done with the abilities
+
+The grounds part had no row and was skipped.
+
+- **One storm cut** (`StormCloudArt`): rounded heads over a level base, lit along their upper left and dark beneath,
+  where the lightning leaves. A strike lights the base blue. Both clouds use it; the old shaded puffs are gone.
+- **Thunderstrike:** the storm hangs 3 cells over its enemy, wider than a Storm Cloud since it is rarer. The bolt is a
+  flat jagged band with a white heart and one branch, the jump's language but heavier. It strikes, strikes again on new
+  jags, narrows and goes as one picture. Where it lands a flat white flash shrinks away and a ring of its light runs out.
+  The storm's light falls with the bolt, and the storm thins after.
+- **Storm Cloud:** the same cut hanging over its enemy, a little see-through between strikes so that the enemies under
+  it are seen, lit beneath and whole for each strike. Its bolts leave from its base. The ring at its true radius stays.
+  The ball lets go as it casts (B5).
+- **Shockwave:** as the bolts strike, one pale ring runs over the ground from the coil out to the tower's reach (B12).
+- **Effigy:** the glass flares in the Effigy's gold at the cast (B5). The ring at its true radius is in that gold
+  (B13). By the bound enemy's shoulder, clear of the crowd's row, hovers a lilac cloth doll sewn up its front in gold,
+  with two gold-headed pins in its head. It is still.
+- **Doom's bite** (board clarity, section 5): the head rises out of the rim on its enemy, with no dive. Its jaw opens
+  round the enemy, snaps shut as the Doom pays out, and the head fades. It is cut flat in three dark tones, and its
+  jaw's upper edge is lit in the hex's violet so that the shut jaw is not lost on the body (B14). A stronger Doom shows
+  only in a bigger flash at the snap. The soft glows round the jaw and the eyes are gone.
+- **Gone:** the shaded puffs and the soft glow-stroke bolt, the Effigy's violet ring, the dive, the painted head.
+- **Speed** (machine 1.1 to 1.3x slow, so only same-sitting pairs count): the Thunderstrike costs 0.04 ms a frame,
+  the Storm Cloud 0.02, the Doom head 0.09. With a Storm Cloud on the board, paint p50 was 7.8 ms against today's 8.2.
+- **Weakest:** the shut head still reads partly as a horned hood at 1x. A Storm Cloud on a lane running up the screen
+  lies over the enemies ahead. The doll is a few pixels at 1x. The Shockwave's ring crosses the orb's blast when a
+  cast and a throw fall together.
+- **Not checked:** the live game; the Effigy's pictogram (spread arms) beside the new doll, for the wrap-up; `--full`.
+- **Neighbour:** an enemy caster's strike at blinded towers is still the old stamped lightning
+  (`HexReleaseFrameBuilder`); it is in `TODO.md`.
+
 ## Findings
 
 - **What the bare Burst shows of its stats, a fork forgets:** three nodes, one drawn only until Tier I.
@@ -160,6 +191,14 @@ By the requester on 2026-12-21, with the shots:
 - **B10** The Hexer's orb keeps the shots' redraw past B7: a smaller ball in three tones and a narrower tail. Changes a
   shipped look.
 - **B11** The Shockwave's and the Storm Cloud's bolts keep the Arc's new jump, and its shorter moment.
+
+By the requester on 2026-12-21, with the abilities:
+
+- **B12** A Shockwave also runs one ring over the ground out to the tower's reach.
+- **B13** The Effigy's ring is in its gold, and a pinned cloth doll hovers by the bound enemy.
+- **B14** The Doom's head is cut flat (chosen over today's painted head, both rising out of the rim). Changes a look
+  board clarity had not yet redrawn.
+- Both clouds from one flat storm cut, lit beneath as it strikes; the Thunderstrike's storm 3 cells up.
 
 ## Lore
 

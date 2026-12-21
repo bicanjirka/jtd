@@ -30,8 +30,9 @@ final class BurstPoses {
     static final int DOOM_CAST = 1;
     static final int BLIGHT_CAST = 2;
     static final int BACKLASH_CAST = 3;
+    static final int EFFIGY_CAST = 4;
     /** A fork's beat from this on is a step of its movement between waves, counted from it. */
-    static final int IDLE = 4;
+    static final int IDLE = 5;
     /** Between waves the Stormcaller's ball floats up and down once in this many seconds, kept at this many heights. */
     private static final double FLOATS_IN = 4.5;
     static final int FLOAT_STEPS = 5;
@@ -60,7 +61,8 @@ final class BurstPoses {
             case STORMCALLER -> {
                 TowerPoses.hold(held, TowerCue.SHOCKWAVE, tower.casts(TowerTerm.SHOCKWAVE));
                 TowerPoses.hold(held, TowerCue.THUNDERSTRIKE, tower.casts(TowerTerm.THUNDERSTRIKE));
-                beat = last.isPresent() && (last.get() == TowerTerm.SHOCKWAVE || last.get() == TowerTerm.THUNDERSTRIKE) ? 1 : 0;
+                beat = last.isPresent() && (last.get() == TowerTerm.SHOCKWAVE || last.get() == TowerTerm.THUNDERSTRIKE
+                        || last.get() == TowerTerm.STORM_CLOUD) ? 1 : 0;
             }
             case HEXER -> {
                 TowerPoses.hold(held, TowerCue.HEX_DOOM, tower.casts(EffectKind.DOOM));
@@ -115,7 +117,10 @@ final class BurstPoses {
         if (ability == EffectKind.BLIGHT) {
             return BLIGHT_CAST;
         }
-        return ability == EffectKind.BACKLASH ? BACKLASH_CAST : 0;
+        if (ability == EffectKind.BACKLASH) {
+            return BACKLASH_CAST;
+        }
+        return ability == EffectKind.EFFIGY ? EFFIGY_CAST : 0;
     }
 
     /**

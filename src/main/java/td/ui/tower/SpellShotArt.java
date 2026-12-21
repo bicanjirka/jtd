@@ -1,8 +1,6 @@
 package td.ui.tower;
 
-import td.ui.being.BeingStamps;
 import td.ui.paint.BoltShapes;
-import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.ArcJumpDraw;
 import td.ui.render.CurseDraw;
@@ -11,7 +9,6 @@ import td.ui.render.FlightTrail;
 import td.ui.render.HexGlyph;
 import td.ui.render.SpellOrbDraw;
 import td.ui.render.SpellOrbLook;
-import td.ui.render.StandingMotif;
 import td.ui.render.StormCloudDraw;
 import td.ui.render.ThunderboltDraw;
 
@@ -19,11 +16,11 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Shape;
-import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Arc2D;
+import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
-import java.awt.geom.Path2D;
+import java.awt.geom.Rectangle2D;
 import java.util.List;
 
 /**
@@ -32,21 +29,36 @@ import java.util.List;
  */
 final class SpellShotArt {
 
-    private static final Color STORM_DEEP = new Color(0x1c3c9a);
-    /** The small storm a Thunderstrike falls from: how high over its enemy, how far it may drift aside, in cells. */
-    private static final double STORM_HEIGHT = 2.2;
-    /** The strike's glow on the ground and its white flash where the bolt lands, in cells, and how strong. */
-    private static final double STRIKE_GLOW = 0.6;
-    private static final double STRIKE_GLOW_ALPHA = 0.55;
-    private static final double STRIKE_FLASH = 0.3;
-    private static final double STRIKE_FLASH_ALPHA = 0.6;
+    /** The storm a Thunderstrike falls from: how high over its enemy, how far it may drift aside, how large, in cells. */
+    private static final double STORM_HEIGHT = 3;
     private static final double STORM_DRIFT = 0.6;
-    /** The storm's puffs round its middle, each its x, y and size in cells. */
-    private static final double[][] STORM_PUFFS = {{-0.2, -0.03, 0.18}, {0.18, -0.02, 0.17}, {0, -0.12, 0.22}};
-    /** A Storm Cloud's puffs round its middle, each its x, y and size in cells. */
-    private static final double[][] CLOUD_PUFFS = {{-0.46, 0.04, 0.26}, {0.46, 0.05, 0.25}, {-0.2, -0.1, 0.34},
-            {0.22, -0.08, 0.32}, {0, 0.1, 0.3}};
-    private static final int BOLT_JOINTS = 5;
+    private static final double STORM_SIZE = 1.45;
+    /** A Storm Cloud's size, in cells. */
+    private static final double CLOUD_SIZE = StormCloudDraw.SIZE_CELLS;
+    /** How opaque a Storm Cloud hangs between strikes, so the enemies it hangs over are seen through it. */
+    private static final double CLOUD_RESTS = 0.8;
+    /** The share of a Thunderstrike's moment its storm grows in, from when it thins. */
+    private static final double STORM_GROWS = 0.08;
+    private static final double STORM_THINS = 0.45;
+    /** Its bolt: how broad and how far each joint swings, in cells, when it strikes again, holds, and is gone. */
+    private static final int BOLT_JOINTS = 9;
+    private static final double BOLT_HALF = 0.11;
+    private static final double BOLT_SWING = 0.3;
+    private static final double BOLT_RESTRIKE = 0.22;
+    private static final double BOLT_HOLDS = 0.4;
+    private static final double BOLT_GONE = 0.75;
+    private static final double BOLT_NARROWS = 0.4;
+    /** Its branch: how broad and how far it runs, in cells. */
+    private static final int BRANCH_JOINTS = 4;
+    private static final double BRANCH_HALF = 0.05;
+    private static final double BRANCH_REACH = 0.75;
+    /** Where it lands: the flash's radius, the ring's way out and its share of the moment, in cells. */
+    private static final double LANDING_FLASH = 0.3;
+    private static final double LANDING_FLAT = 0.4;
+    private static final double LANDING_HOLDS = 0.1;
+    private static final double LANDING_RING_FROM = 0.25;
+    private static final double LANDING_RING_TO = 0.85;
+    private static final double LANDING_RING_FOR = 0.4;
     private static final Color KERNEL = new Color(0x140a1e);
     private static final Color DEMON = new Color(0x1a0d29);
 
@@ -330,64 +342,88 @@ final class SpellShotArt {
         });
     }
 
-    // ---- the Thunderstrike -----------------------------------------------------------------------------------------
+    // ---- the Thunderstrike and the Storm Cloud ----------------------------------------------------------------------
 
     /**
-     * A Thunderstrike: one broad painted stroke from a small storm over its enemy down onto it, a glow round a lit core
-     * with its shaded side down the screen, striking twice as it fades, and a modest glow where it lands.
+     * A Thunderstrike: a storm high over its enemy and one bolt from it onto the ground there, cut as the Arc's jump but
+     * heavier, with a branch: it strikes whole, strikes again on new jags, narrows and is gone, and the storm, lit
+     * beneath while it strikes, thins after. Where it lands, a white flash shrinks away and a ring of its light runs out.
      */
-    static void thunderbolt(Graphics2D g2, ThunderboltDraw bolt, int scale, SceneLight light) {
+    static void thunderbolt(Graphics2D g2, ThunderboltDraw bolt) {
         double p = bolt.progress();
         double cell = bolt.scale();
-        double restrike = p > 0.32 && p < 0.42 ? 1 : 0;
-        double strength = Math.max(restrike, p < SpellArt.FLASH_SHARE ? 1 : 1 - (p - SpellArt.FLASH_SHARE) / (1 - SpellArt.FLASH_SHARE));
         double x = bolt.x();
         double y = bolt.y();
-        double ground = 1 - p;
-        TowerLifeArt.glow(g2, x, y, cell * STRIKE_GLOW, SpellArt.STORM_GLOW, STRIKE_GLOW_ALPHA * ground);
-        double stormY = y - cell * STORM_HEIGHT;
         double stormX = x + (ParticleArt.hash(bolt.seed(), 99) - 0.5) * cell * STORM_DRIFT;
-        if (strength > 0.02) {
-            Stroke stroke = g2.getStroke();
-            Path2D.Double main = boltPath(stormX, stormY, x, y, cell, bolt.seed() + (p > 0.32 ? 1 : 0));
-            SpellArt.stroke(g2, main, cell * 0.22, SpellArt.STORM_GLOW, 0.25 * strength);
-            AffineTransform shade = AffineTransform.getTranslateInstance(cell * 0.03, cell * 0.025);
-            SpellArt.stroke(g2, shade.createTransformedShape(main), cell * 0.09, STORM_DEEP, 0.85 * strength);
-            SpellArt.stroke(g2, main, cell * 0.08, SpellArt.STORM_BODY, strength);
-            SpellArt.stroke(g2, main, cell * 0.035, Color.WHITE, strength);
-            TowerLifeArt.glow(g2, x, y, cell * STRIKE_FLASH, Color.WHITE, STRIKE_FLASH_ALPHA * strength);
-            g2.setStroke(stroke);
-        }
-        float storm = (float) Math.min(1, ground * 2.5);
-        for (int k = 0; k < STORM_PUFFS.length; k++) {
-            BeingStamps.paint(g2, StandingMotif.PUFF, EffectLook.STORM_CLOUD, 0, (float) (stormX + STORM_PUFFS[k][0] * cell),
-                    (float) (stormY + STORM_PUFFS[k][1] * cell), (float) STORM_PUFFS[k][2], scale,
-                    light, storm, k);
-        }
+        double stormY = y - cell * STORM_HEIGHT;
+        double size = cell * STORM_SIZE * (p < STORM_GROWS ? 0.85 + 0.15 * p / STORM_GROWS : 1);
+        double struck = p < BOLT_HOLDS ? 1 : Math.max(0, 1 - (p - BOLT_HOLDS) / (BOLT_GONE - BOLT_HOLDS));
+        BlastPen.round(g2, x, y, cell, pen -> {
+            double ring = Math.min(1, p / LANDING_RING_FOR);
+            if (ring < 1) {
+                pen.ring(LANDING_RING_FROM + (LANDING_RING_TO - LANDING_RING_FROM) * ring, 0.05 * (1 - ring),
+                        BlastPen.color(EffectLook.STORM_BLAST), 1 - ring);
+            }
+            double flash = p < LANDING_HOLDS ? 1 : Math.max(0, 1 - (p - LANDING_HOLDS) / (BOLT_GONE - LANDING_HOLDS));
+            double across = LANDING_FLASH * flash;
+            pen.fill(new Ellipse2D.Double(-across, -across * LANDING_FLAT, across * 2, across * 2 * LANDING_FLAT),
+                    EffectLook.STORM_LIT, 1);
+            if (struck > 0) {
+                // It narrows a little and goes as one picture: the heart half gone would show the band through it.
+                double breadth = 1 - (1 - struck) * BOLT_NARROWS;
+                int seed = bolt.seed() + (p > BOLT_RESTRIKE ? 1 : 0);
+                double fromX = (stormX - x) / cell;
+                double fromY = (stormY - y) / cell + StormCloudArt.BASE * STORM_SIZE;
+                double[][] laid = boltJoints(fromX, fromY, seed);
+                double[][] branch = branchJoints(laid, seed);
+                Rectangle2D reach = new Rectangle2D.Double(Math.min(fromX, 0) - 1, fromY - 0.2, Math.abs(fromX) + 2,
+                        -fromY + 0.4);
+                ThinningLayer.fade(pen.g(), reach, struck, g -> {
+                    BlastPen bolted = new BlastPen(g);
+                    bolted.fill(BoltShapes.band(branch, t -> BRANCH_HALF * breadth * (1 - 0.6 * t)),
+                            EffectLook.STORM_BLAST, 1);
+                    bolted.fill(BoltShapes.band(laid, t -> BOLT_HALF * breadth * (0.7 + 0.3 * t)), EffectLook.STORM_BLAST, 1);
+                    bolted.fill(BoltShapes.band(laid, t -> BOLT_HALF * JUMP_HEART * breadth * (0.7 + 0.3 * t)),
+                            EffectLook.STORM_LIT, 1);
+                });
+            }
+        });
+        double fades = p < STORM_THINS ? 1 : 1 - (p - STORM_THINS) / (1 - STORM_THINS);
+        StormCloudArt.paint(g2, stormX, stormY, size, struck, fades, bolt.seed());
     }
 
-    /** A Storm Cloud: a few dark puffs, as the Thunderstrike's storm but wider, hanging over its ground point. */
-    static void stormCloud(Graphics2D g2, StormCloudDraw cloud, int scale, SceneLight light) {
-        double cell = cloud.scale();
-        double y = cloud.y() - cell * StormCloudDraw.HEIGHT_CELLS;
-        for (int k = 0; k < CLOUD_PUFFS.length; k++) {
-            BeingStamps.paint(g2, StandingMotif.PUFF, EffectLook.STORM_CLOUD, 0, (float) (cloud.x() + CLOUD_PUFFS[k][0] * cell),
-                    (float) (y + CLOUD_PUFFS[k][1] * cell), (float) CLOUD_PUFFS[k][2], scale, light, cloud.alpha(),
-                    Math.floorMod(cloud.seed() + k, BeingStamps.POSES));
-        }
-    }
-
-    /** The bolt from its storm down to the ground at {@code x, y}: a few straight joints, swinging less near the ground. */
-    private static Path2D.Double boltPath(double fromX, double fromY, double x, double y, double cell, int seed) {
-        Path2D.Double path = new Path2D.Double();
-        path.moveTo(fromX, fromY);
-        for (int i = 1; i < BOLT_JOINTS; i++) {
+    /** The bolt's joints from {@code fromX, fromY} to the ground point, in cells round it: swinging less near the ground. */
+    private static double[][] boltJoints(double fromX, double fromY, int seed) {
+        double[][] laid = new double[BOLT_JOINTS + 1][];
+        for (int i = 0; i <= BOLT_JOINTS; i++) {
             double t = (double) i / BOLT_JOINTS;
-            double swing = cell * 0.4 * (1 - t * 0.6);
-            path.lineTo(fromX + (x - fromX) * t + (ParticleArt.hash(seed, i) - 0.5) * 2 * swing,
-                    fromY + (y - fromY) * t);
+            double swing = i == 0 || i == BOLT_JOINTS ? 0 : BOLT_SWING * (1 - t * 0.6) * (ParticleArt.hash(seed, i) - 0.5) * 2;
+            laid[i] = new double[] {fromX * (1 - t) + swing, fromY * (1 - t)};
         }
-        path.lineTo(x, y);
-        return path;
+        return laid;
+    }
+
+    /** A short branch off the bolt's upper half, down to one side. */
+    private static double[][] branchJoints(double[][] laid, int seed) {
+        int from = 1 + (int) (ParticleArt.hash(seed, 50) * 2);
+        double side = ParticleArt.hash(seed, 51) < 0.5 ? 1 : -1;
+        double[][] branch = new double[BRANCH_JOINTS + 1][];
+        for (int i = 0; i <= BRANCH_JOINTS; i++) {
+            double t = (double) i / BRANCH_JOINTS;
+            double jag = i == 0 ? 0 : (ParticleArt.hash(seed, 60 + i) - 0.5) * 0.12;
+            branch[BRANCH_JOINTS - i] = new double[] {laid[from][0] + side * BRANCH_REACH * t * 0.7 + jag,
+                    laid[from][1] + BRANCH_REACH * t};
+        }
+        return branch;
+    }
+
+    /**
+     * A Storm Cloud hanging over its ground point, lit beneath as it strikes and a little see-through between strikes;
+     * it is still, since it lasts.
+     */
+    static void stormCloud(Graphics2D g2, StormCloudDraw cloud) {
+        double cell = cloud.scale();
+        StormCloudArt.paint(g2, cloud.x(), cloud.y() - cell * StormCloudDraw.HEIGHT_CELLS, cell * CLOUD_SIZE,
+                cloud.lit(), cloud.alpha() * (CLOUD_RESTS + (1 - CLOUD_RESTS) * cloud.lit()), cloud.seed());
     }
 }

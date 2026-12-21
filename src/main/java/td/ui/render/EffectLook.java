@@ -140,8 +140,6 @@ public enum EffectLook implements ColorRole {
     /** An execution's blade: its glow and its edge. */
     EXECUTION_GLOW,
     EXECUTION_EDGE,
-    /** The small storm a Thunderstrike falls from. */
-    STORM_CLOUD,
     /** What marks a zone: fallout's hazard tape, and the motes a Stillness field draws in. */
     FALLOUT_TAPE,
     STILLNESS_MOTE,

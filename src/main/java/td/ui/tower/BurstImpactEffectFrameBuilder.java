@@ -90,7 +90,7 @@ final class BurstImpactEffectFrameBuilder {
     private void jump(Bolt bolt, int order, float crownHeight, float progress) {
         float lift = switch (bolt.kind()) {
             case SHOCKWAVE -> crownHeight;
-            case CLOUD -> StormCloudDraw.HEIGHT_CELLS * this.scale;
+            case CLOUD -> (StormCloudDraw.HEIGHT_CELLS - StormCloudDraw.SIZE_CELLS * StormCloudDraw.BASE_SHARE) * this.scale;
             case ARC, THUNDERSTRIKE -> JUMP_RISE_CELLS * this.scale;
         };
         float struck = bolt.shocked().isPresent() ? JUMP_RISE_CELLS * this.scale : 0f;

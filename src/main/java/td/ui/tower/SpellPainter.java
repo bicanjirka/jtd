@@ -4,6 +4,7 @@ import td.ui.paint.SceneLight;
 import td.ui.render.ArcJumpDraw;
 import td.ui.render.CurseDraw;
 import td.ui.render.DoomHeadDraw;
+import td.ui.render.EffigyDollDraw;
 import td.ui.render.HexAuraDraw;
 import td.ui.render.ShockDraw;
 import td.ui.render.SpellBlastDraw;
@@ -24,12 +25,13 @@ public final class SpellPainter {
             case ArcJumpDraw jump -> SpellShotArt.arcJump(g2, jump);
             case CurseDraw curse -> SpellShotArt.curse(g2, curse, scale);
             case ShockDraw shock -> SpellBlastArt.shock(g2, shock, scale);
-            case ThunderboltDraw bolt -> SpellShotArt.thunderbolt(g2, bolt, scale, light);
-            case StormCloudDraw cloud -> SpellShotArt.stormCloud(g2, cloud, scale, light);
+            case ThunderboltDraw bolt -> SpellShotArt.thunderbolt(g2, bolt);
+            case StormCloudDraw cloud -> SpellShotArt.stormCloud(g2, cloud);
             case SpellBlastDraw blast -> SpellBlastArt.standing(g2, blast);
             case SpellBlastGroundDraw ground -> SpellBlastArt.ground(g2, ground);
             case HexAuraDraw aura -> HexArt.aura(g2, aura);
             case DoomHeadDraw head -> HexArt.doomHead(g2, head);
+            case EffigyDollDraw doll -> HexArt.doll(g2, doll);
         }
     }
 }
