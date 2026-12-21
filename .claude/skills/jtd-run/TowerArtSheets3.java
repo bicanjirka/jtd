@@ -129,9 +129,9 @@ final class TowerArtSheets3 {
                 streaming("soulfire", 2, st(), 2.0, 30, "soul"), streaming("scorcher", 3, st(), 2.0, 30, ""),
                 tower("aerie", 1, st()), tower("aerie", 2, st().stacks(2)), tower("aerie", 2, st().stacks(2).cue("release")),
                 tower("aerie", 3, st().cue("swarm")), tower("ruby", 3, st().stacks(3).cue("release")));
-        y = row(g, y, "Aerie: Shade; Obelisk: the rune (the only part that glows)", null,
-                new String[] {"Shade|wisps, green crown", "Plain rune|in its tier colour", "Ages|rings within rings", "Stillness|four marks round a still point",
-                    "Shadow|an eclipsed disc", "Full Toll inside|brighter, not bigger", "Knell|the stone is thrown, runes white", "Beacon: steady glow",
+        y = row(g, y, "Aerie: Shade; Obelisk: the rune, cut dark, lit at all its Toll", null,
+                new String[] {"Shade|wisps, green crown", "Plain rune|an arrow cut dark", "Ages|rings within rings", "Stillness|four marks round a still point",
+                    "Shadow|an eclipsed disc", "All its Toll inside|rune and grooves lit", "Knell|it shakes, its grooves ring", "Beacon: steady glow",
                     "Kinship or Prism|a pane per Lit type", "Daylight|a whiter glow"},
                 tower("shade", 3, st().stacks(3)), tower("obelisk", 1, st()), tower("obelisk", 1, st().look("ages")),
                 tower("obelisk", 1, st().look("stillness")), tower("obelisk", 1, st().look("shadow")),
@@ -173,8 +173,8 @@ final class TowerArtSheets3 {
         Object[][] alive = {{"sniper", 2, 0.22, "Sniper|the lens glints"}, {"mortar", 2, 0.22, "Mortar|nothing moves"},
             {"scorcher", 2, 0.3, "Scorcher|a flickering pilot"}, {"stormcaller", 2, 0.85, "Stormcaller|the ball breathes"},
             {"hexer", 2, 0.85, "Hexer|the brew breathes"}, {"aerie", 2, 0.85, "Aerie|its tip breathes"},
-            {"obelisk", 1, 0.85, "Obelisk|the rune breathes"}, {"beacon", 2, 0.5, "Beacon|a turning ray"},
-            {"beacon", 2, 2.2, "Beacon|a quarter turn later"}, {"obelisk", 1, 2.55, "Obelisk|the breath at its lowest"}};
+            {"obelisk", 1, 4.0, "Obelisk|its shadow tells the hour"}, {"beacon", 2, 0.5, "Beacon|a turning ray"},
+            {"beacon", 2, 2.2, "Beacon|a quarter turn later"}, {"obelisk", 1, 10.0, "Obelisk|six seconds on"}};
         Art[] lights = new Art[alive.length];
         String[] names = new String[alive.length];
         for (int i = 0; i < alive.length; i++) {
@@ -183,7 +183,8 @@ final class TowerArtSheets3 {
             lights[i] = g2 -> {
                 g2.translate(0, 0.24);
                 td.ui.render.TowerLook look = TowerArt.look((String) a[0], st());
-                td.ui.tower.TowerArtGame.paintLive(g2, look, (int) a[1], td.ui.render.TowerPose.idle(), -35, 1, 1, (double) a[2]);
+                td.ui.tower.TowerArtGame.paintLive(g2, look, (int) a[1], td.ui.tower.TowerArtGame.idleAt(look, (double) a[2]), -35, 1, 1,
+                        (double) a[2]);
             };
         }
         return row(g, y, "Idle life, on the wall clock: the one part of a still tower that moves", null, names, lights);
@@ -524,7 +525,7 @@ final class TowerArtSheets3 {
             TowerArt.paintCell(gg, TowerArt.build("beacon", 3, st()), px);
         });
         y += h + 22 + 44;
-        tile(g, 340, y, w, h, px, "Knell: the stone rocks and one ring|runs out to the field's edge", gg -> {
+        tile(g, 340, y, w, h, px, "Knell: the stone rocks and three ripples|run out to the field's edge", gg -> {
             gg.setColor(TowerArt.alpha(TowerArt.OBELISK, 0.12));
             gg.fill(TowerArt.circ(0, 0, 1.05));
             gg.setColor(TowerArt.alpha(TowerArt.OBELISK, 0.45));

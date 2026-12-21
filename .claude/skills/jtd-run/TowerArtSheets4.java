@@ -249,8 +249,8 @@ final class TowerArtSheets4 {
         Graphics2D g = TowerArtSheets.pen(img);
         double px = 32 * zoom;
         String[] looks = {"plain", "ward", "ages", "stillness", "shadow"};
-        String[] captions = {"Plain field: one patch for both stones", "Ward: a rune circle inside the outline", "Burden: a denser, heavier fill",
-            "Gravity: darker toward each stone", "Umbra: the Sundial is darker inside the patch"};
+        String[] captions = {"Plain field: one patch for both stones", "Hush: a quiet rune line inside the outline", "Ages: tan, as strong",
+            "Stillness: blue, as strong", "Shadow: dusk violet; the Sundial inside the patch"};
         double[] xs = {2.0, 5.3, 8.6, 11.9, 15.2};
         for (int i = 0; i < looks.length; i++) {
             String look = looks[i];

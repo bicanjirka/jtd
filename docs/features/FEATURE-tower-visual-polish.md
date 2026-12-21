@@ -1,8 +1,7 @@
 # Feature Request: Tower visual polish
 
-> **Status: in progress, one tower at a time,** by the `jtd-visual-polish-of-tower` skill. The Mortar, the
-> Sniper, the Scorcher, the Beacon, the Burst and the Aerie are done, and every tower's inventory is taken and approved.
-> The Obelisk is last.
+> **Status: implemented.** All seven towers are done by the `jtd-visual-polish-of-tower` skill, the Obelisk last
+> (2026-12-21); what their reviews left is in `TODO.md`.
 
 ## Summary
 
@@ -21,7 +20,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 | Burst, Stormcaller, Hexer | ✅ | ✅ | ✅ | ✅ | none | ✅ | ✅ |
 | Scorcher | ✅ | ✅ | ✅ | ✅ | none | ✅ | ✅ |
 | Aerie | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Obelisk | ✅ | ✅ | ✅ | none | ✅ | ✅ | |
+| Obelisk | ✅ | ✅ | ✅ | none | ✅ | ✅ | ✅ |
 | Beacon | ✅ | ✅ | ✅ | none | ✅ | ✅ | ✅ |
 
 **Shipped before this request,** and built round, not redone:
@@ -143,8 +142,10 @@ By the requester on 2026-12-20.
 - ✅ **Between waves the Stormcaller's ball floats, and a mote circles in the Hexer's glass,** which is a round
   see-through ball with the hex inside it (2026-12-21, `tower-visual-polish/burst.md`, B8 and B9). Turned down: a spark
   up the coil, claws that flex.
+- ✅ **Between waves the Obelisk's shadow tells the hour,** one sun for every stone, laid down the steps of its footing
+  (2026-12-21, `tower-visual-polish/obelisk.md`, A1), **and a Scorcher on oil stands still,** since oil does not
+  breathe (`tower-visual-polish/scorcher.md`). Turned down for the Obelisk: a gleam down the rune, grit from the grooves.
 
 ## Open questions
 
-- ❔ What moves between waves on the towers the decision does not name: the Obelisk and a Scorcher on oil. Each is
-  proposed with its tower's cues.
+None.

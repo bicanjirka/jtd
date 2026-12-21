@@ -121,6 +121,11 @@ public final class TowerArtGame {
         paintAtCell(g, draw);
     }
 
+    /** A tower settled between waves {@code seconds} into the wall clock: an Obelisk's shadow tells the hour then. */
+    public static TowerPose idleAt(TowerLook look, double seconds) {
+        return look == TowerLook.OBELISK ? TowerPose.idle().withBeat(ObeliskWorks.hourBeat(seconds, 1f)) : TowerPose.idle();
+    }
+
     /**
      * One frame of the game's own moving picture of a tower: {@code rise} of the way up to {@code tier}, {@code build} of the way through settling onto its cell (1 for neither), its lights at
      * {@code seconds} on the wall clock.

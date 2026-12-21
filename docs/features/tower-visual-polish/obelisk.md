@@ -2,19 +2,16 @@
 
 Made for `docs/features/FEATURE-tower-visual-polish.md`, which holds the rules. The Test column's words are in
 `mortar.md`. "Shows today" is main at `bb9bef094`; files without a path are in `td.ui.tower`. An ID such as O3 is settled
-under "Decided".
+under "Decided". Cut in the wrap-up to the rows whose verdict changed something; the rest kept what they showed.
 
 ## Nodes
 
 | Tier | Node | Kind | Shows today | Test | Verdict | Part |
 |---|---|---|---|---|---|---|
 | 0 | The field | free | A faint patch with a thin rim, at its true radius (`ZoneFrameBuilder:92`) | explains | redraw with its siblings | grounds |
-| 0, III | Wide Field, II | stat | A wider field | explains | keep | |
-| 0 | Hum | stat | Nothing | none | keep | |
 | I | Toll | free | The rune turns white while an enemy holds 5 stacks (`ObeliskWorks:158`); the enemy wears the bell | tier, acts | **add** grooves round the crown, O7; the lit rune and grooves, O2 | body, cues |
 | I | Sundial | ability | The shadow in its band of light (`ObeliskGroundArt:57`); the chips line up with it (`ObeliskWorks:186`); a ring on whom it hits | acts | redraw the shadow and the hit; **remove** the chips' line, O1 | grounds, cues |
 | I | Hush | ability | A bright violet line with runes inside the field's edge (`WardLineArt:191`) | apart | redraw quieter: the loudest lasting line on the board | grounds |
-| I | Quick Toll, Deep Pull | stat | Nothing | none | keep | |
 | II | +5 damage a second | free | Nothing | tier | **add** a heavier shaft, O4 | body |
 | II | Rune of Stillness | pick | Its glyph; a strong blue field; motes drifting in; the chips snap inward (`ObeliskWorks:183`, `ZonePieces:287`) | apart | keep glyph and colour; **remove** motes and snap, O1 | cues, grounds |
 | II | Rune of Ages | pick | Its glyph; a tan field twice as strong; three pale lumps in it (`ZonePieces:285`) | apart | keep glyph and colour; **remove** the lumps, O1 | cues, grounds |
@@ -30,14 +27,10 @@ under "Decided".
 
 | Thing | Shows today | Test | Verdict | Part |
 |---|---|---|---|---|
-| Footing | The shared ladder | tier | keep | |
 | Body | A leaning grey slab on a grey slab, the weakest of the seven at true size | | redraw flat in the Obelisk's violet-grey | body |
 | Loose chips | One to five; they circle and bob while a wave is out (`ObeliskWorks:196`) | none | **remove**, O1 | body |
 | The rune's light | A light climbs it every 2.4 s, the glow breathes (`ObeliskWorks:161`) | none | **remove**, A1 | cues |
 | The shadow between waves | Turns on though no enemy is out | none | **remove**: it fades until the next wave, O3 | grounds |
-| The field between waves | Still | explains | keep | |
-| Several fields | Those of one rune join into one outline | | keep | |
-| Shots | None | | no part but the shadow's hit | |
 
 ## Findings
 

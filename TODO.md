@@ -192,12 +192,13 @@ The whole-tower review found these and none blocked: the lit rune snaps on and o
 Yesterday's pink at once; the hour shadow turns against the body's fixed drop shadow to the lower right; Tier IV is no
 taller than III; Stillness reads as an "X"; the plain field is the faintest on the darkest floors; the Shadow field, the
 Hush line, the Sundial's band and the lit rune are four violets on one tower; a jammed stone shows nothing of its own.
+Off the board, the buy tile and the Info pane still show a slim pointed obelisk, not the round menhir.
 
-- **Where:** `ObeliskWorks` (`rune`, the notches, `hourShadow`), `MenhirCut` (the tiers, the runes), `ZoneLooks`
+- **Where:** `ObeliskWorks` (`rune`, the notches, `hourShadow`), `TowerMarks` (the Obelisk's mark), `MenhirCut` (the tiers, the runes), `ZoneLooks`
   (`FIELD_PLAIN`, `FIELD_SHADOW`), `WardLineArt`.
 - **Approach:** the rune lights over a few kept steps as the Knell's grooves die down; the notches cross over as the
   Sundial's band does; the four violets spread toward one lighter and one deeper; the owner judges each at 1x in play,
-  by `jtd-visual-polish`.
+  by `jtd-visual-polish`; the mark takes the menhir's outline, its pictograms kept.
 
 ### An enemy caster's strike at the towers is the last stamped bolt
 
