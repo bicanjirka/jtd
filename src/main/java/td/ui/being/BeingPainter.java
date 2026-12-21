@@ -165,8 +165,15 @@ public final class BeingPainter {
                     reach.add(new Rectangle2D.Double(halo.at().x() * radius - out, halo.at().screenY() * radius - out, out * 2,
                             out * 2));
                 }
-                case BeingPart.Ball _, BeingPart.Limb _, BeingPart.Plate _, BeingPart.Veil _, BeingPart.Mark _,
-                     BeingPart.Facet _ -> {
+                // A mark lies on a surface and so inside the silhouette, unless a picture holds marks alone.
+                case BeingPart.Mark mark -> {
+                    double half = Math.max(0.5, mark.width() * radius) / 2;
+                    for (BeingPoint point : mark.path()) {
+                        reach.add(new Rectangle2D.Double(point.x() * radius - half, point.screenY() * radius - half, half * 2,
+                                half * 2));
+                    }
+                }
+                case BeingPart.Ball _, BeingPart.Limb _, BeingPart.Plate _, BeingPart.Veil _, BeingPart.Facet _ -> {
                 }
             }
         }
