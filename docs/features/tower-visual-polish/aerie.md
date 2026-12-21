@@ -129,6 +129,22 @@ Films in `shots/` beside the worktree: `draft.gif` (old above new, every kind), 
 - **Not measured:** see-through layers over the same areas as before. The tower's speed run comes after its last drawing
   part.
 
+## Done with the grounds
+
+Films in `grounds/` beside the worktree: `draft.gif` (old above new, every ice), `round3.png`, `crowd-close.png` (Bloodstone
+wakes overlapping on level 5), and the in-play films in `old/` and `new/` (`film.sh`, `crowd.sh`).
+
+- **The Ice Wake (E13)** is frost lying on the ground round the enemy, in place of the blue ring with specks. A faint
+  sheet goes out to the true reach, with an uneven rim, and three clumps of rime grow in from the rim. The middle is left
+  to the enemy's own ice. It wears the ice the enemy wears (`IceWakeMark`, the Shatter's tones): frost blue, ruby red, shade
+  grey. A stronger ice that takes the freeze over turns its wake too. Each cell an enemy stands in picks one of three lies
+  of the rime, so neighbours differ.
+- **Kept:** it comes with the freeze's hit and goes as the enemy's ice breaks off, without growing or melting (E13).
+- **Weakest:** where several overlap, their sheets add up to a paler patch and their rims cross.
+- **Not checked:** the look checks under every level's light, `squint`, and the cost. It is one kept picture per ice and
+  lie. The tower's speed run comes after its last drawing part.
+- **Left to the abilities:** the Ice Shockwave, which leaves no ground of its own.
+
 ## Decided
 
 By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".
@@ -165,6 +181,12 @@ By the requester on 2026-12-21, in the shots:
 
 - **E12** The missiles' tails were too dominant: each tail layer is see-through, at 40% of the floor hidden. Turned down:
   fainter still, a fainter Ruby alone, a milder change.
+
+By the requester on 2026-12-21, in the grounds' draft:
+
+- **E13** The Ice Wake is frost on the ground: a faint sheet to its reach, rime in clumps from the rim, in the colour of
+  the enemy's ice. It shows and goes with the freeze. Turned down: today's ring, recoloured; a wake that grows and melts,
+  which would need the engine to record when each freeze began.
 
 ## Lore
 

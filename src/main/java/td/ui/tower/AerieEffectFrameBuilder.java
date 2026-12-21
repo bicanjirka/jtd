@@ -5,6 +5,7 @@ import td.tower.ShatterMark;
 import td.tower.Tower;
 import td.tower.aerie.AerieTower;
 import td.tower.aerie.EaglesMark;
+import td.tower.aerie.IceWakeMark;
 import td.tower.aerie.RingMark;
 import td.tower.aerie.SpellMarks;
 import td.ui.paint.MomentLength;
@@ -79,8 +80,12 @@ final class AerieEffectFrameBuilder {
             this.frame.add(new AlarmBellDraw(look, (float) tower.getX() + BELL_X_CELLS * this.scale,
                     (float) tower.getY() + BELL_Y_CELLS * this.scale, BELL_CELLS * this.scale));
         }
-        for (Vec2 held : aerie.iceWakes()) {
-            this.frame.add(new IceWakeDraw((float) held.x(), (float) held.y(), aerie.iceWakeRadius(), this.scale));
+        for (IceWakeMark wake : aerie.iceWakes()) {
+            Vec2 at = wake.at();
+            // By the cell it stands in: a frozen enemy stands still, so its rime keeps its lie, and neighbours differ.
+            int variant = Math.floorDiv((int) at.x(), this.scale) * 7 + Math.floorDiv((int) at.y(), this.scale) * 3;
+            this.frame.add(new IceWakeDraw((float) at.x(), (float) at.y(), aerie.iceWakeRadius(),
+                    SharedEffectFrameBuilder.iceLookOf(wake.ice()), variant, this.scale));
         }
         for (ShatterMark mark : aerie.shatterMarks()) {
             this.frame.shatter(mark);

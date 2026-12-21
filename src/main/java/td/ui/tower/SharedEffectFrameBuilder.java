@@ -102,8 +102,8 @@ final class SharedEffectFrameBuilder {
         this.addAt(new ShatterDraw(x, y, mark.radius(), iceLookOf(mark.ice()), progress, seed, this.scale), y);
     }
 
-    /** The tone of {@code ice}'s shards: the tone of the missile whose freeze is of that ice. */
-    private static EffectLook iceLookOf(IceKind ice) {
+    /** The tone of {@code ice}'s shards and wake: the tone of the missile whose freeze is of that ice. */
+    static EffectLook iceLookOf(IceKind ice) {
         return switch (ice) {
             case FROST -> LoadedMissile.FROST.look();
             case RUBY -> LoadedMissile.RUBY.look();

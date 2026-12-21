@@ -5,7 +5,6 @@ import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.enemy.ExitWatch;
-import td.path.Vec2;
 import td.projectile.MissileGuide;
 import td.projectile.MissileProjectile;
 import td.projectile.ProjectileRoster;
@@ -241,8 +240,8 @@ public final class AerieTower implements TowerKind {
         return this.brood.missiles();
     }
 
-    /** Where every enemy it holds frozen stands while it has an Ice Wake; none without one. */
-    public List<Vec2> iceWakes() {
+    /** Where every enemy it holds frozen stands, in the ice it wears, while it has an Ice Wake; none without one. */
+    public List<IceWakeMark> iceWakes() {
         return this.ice.wakes(this.spec());
     }
 

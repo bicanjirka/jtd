@@ -29,6 +29,7 @@ import td.tower.aerie.AerieTower;
 import td.tower.aerie.AlarmMechanic;
 import td.tower.aerie.BloodstoneMechanic;
 import td.tower.aerie.FeedingMechanic;
+import td.tower.aerie.IceWakeMark;
 import td.tower.aerie.IceWakeMechanic;
 import td.tower.aerie.MissileKind;
 import td.tower.aerie.MoonstoneMechanic;
@@ -632,12 +633,12 @@ class AerieTowerTest {
         this.enemies(frozen);
         this.landOne(tower);
         tower.doTick(this.tick++);
-        List<Vec2> held = tower.kind().iceWakes();
+        List<IceWakeMark> held = tower.kind().iceWakes();
 
         frozen.expire(EffectKind.FREEZE);
         tower.doTick(this.tick++);
 
-        assertThat(held).containsExactly(new Vec2(frozen.getX(), frozen.getY()));
+        assertThat(held).containsExactly(new IceWakeMark(new Vec2(frozen.getX(), frozen.getY()), IceKind.FROST));
         assertThat(tower.kind().iceWakes()).isEmpty();
     }
     @Test

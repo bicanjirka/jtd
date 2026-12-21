@@ -5,7 +5,6 @@ import td.effect.Effect;
 import td.effect.IceKind;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
-import td.path.Vec2;
 import td.tower.IceLedger;
 import td.tower.ShatterBurst;
 import td.tower.ShatterMark;
@@ -94,12 +93,17 @@ final class AerieIce {
                 freeze.made().kind().profileOf(stats, HitAdjustment.none()), ShatterMechanic.RADIUS_CELLS);
     }
 
-    /** Where every enemy it holds frozen stands while {@code spec} has an Ice Wake; none without one. */
-    List<Vec2> wakes(AerieSpec spec) {
+    /**
+     * Where every enemy it holds frozen stands, in the ice it wears, while {@code spec} has an Ice Wake; none without
+     * one. A stronger ice landing on a freeze turns it, so the wake asks the enemy rather than the hit that froze it.
+     */
+    List<IceWakeMark> wakes(AerieSpec spec) {
         if (spec.ice() != IceRider.ICE_WAKE) {
             return List.of();
         }
-        return this.frozen.holding().stream().map(EnemyMob::position).toList();
+        return this.frozen.holding().stream()
+                .flatMap(enemy -> IceLedger.iceOn(enemy).map(ice -> new IceWakeMark(enemy.position(), ice)).stream())
+                .toList();
     }
 
     /** How far an Ice Wake reaches round the ice, in pixels. */
