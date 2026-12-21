@@ -184,22 +184,25 @@ final class EnemyStateFrameBuilder {
 
     /** The ice breaking along its facets, for a moment after it thawed, its pieces falling to {@code mob}'s feet. */
     static EnemyBurstDraw thaw(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, float eggWidth,
-                               float eggHeight, int gameTime) {
+                               float eggHeight, int gameTime, double interpolationAlpha) {
         OptionalInt thawed = mob.moments().effectLostWithin(EffectKind.FREEZE, gameTime, ICE_SHARDS_DURATION_TICKS);
         if (thawed.isPresent() && !active.contains(EffectKind.FREEZE)) {
             return new EnemyBurstDraw(shardsOf(mob.appearance().lastIce()), at.x(), at.middle(),
                     IceShape.radius(iceScale(at.hull())), (float) mob.getY() - at.middle(),
-                    (float) thawed.getAsInt() / ICE_SHARDS_DURATION_TICKS, iceVariant(mob), at.signAlpha());
+                    (float) (thawed.getAsInt() + interpolationAlpha) / ICE_SHARDS_DURATION_TICKS, iceVariant(mob),
+                    at.signAlpha());
         }
         return null;
     }
 
     /** A ripple running out over the ground from {@code mob}'s feet {@code footY}, for a moment after it gained a stack of Toll. */
-    static EnemyBurstDraw tollRipple(DefinedEnemyMob mob, EnemyStatusSpot at, float footY, int gameTime) {
+    static EnemyBurstDraw tollRipple(DefinedEnemyMob mob, EnemyStatusSpot at, float footY, int gameTime,
+                                     double interpolationAlpha) {
         OptionalInt rang = mob.moments().ticksSinceStackGained(EffectKind.TOLL, gameTime);
         if (EnemyMomentFrameBuilder.within(rang, TOLL_RIPPLE_DURATION_TICKS)) {
             return new EnemyBurstDraw(EnemyBurstLook.TOLL_RIPPLE, at.x(), footY, at.hull(), at.hull(),
-                    (float) rang.getAsInt() / TOLL_RIPPLE_DURATION_TICKS, at.seed(), at.signAlpha());
+                    (float) (rang.getAsInt() + interpolationAlpha) / TOLL_RIPPLE_DURATION_TICKS, at.seed(),
+                    at.signAlpha());
         }
         return null;
     }
