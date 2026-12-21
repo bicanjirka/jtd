@@ -34,7 +34,6 @@ import java.util.List;
  */
 final class TowerMomentArt {
 
-
     /** The steam off a nozzle: so many blades, each so far behind the last and so long, as shares of the moment. */
     private static final int STEAM_BLADES = 3;
     private static final double STEAM_STAGGER = 0.18;
@@ -43,7 +42,7 @@ final class TowerMomentArt {
     private static final double STEAM_RISE = 0.2;
     private static final double STEAM_LEAN = 0.14;
     private static final double STEAM_WIND = 0.06;
-    private static final double STEAM_WIDE = 0.045;
+    private static final double STEAM_WIDE = 0.08;
 
     /** A carried shell rises out of its store over this share of its way, and sinks into the barrel over the last. */
     private static final double SHELL_RISES = 0.18;
@@ -66,7 +65,6 @@ final class TowerMomentArt {
     private static final int WISPS = 3;
     private static final int WISP_STEPS = 14;
     private static final Color SHADOW = Color.BLACK;
-
 
     private TowerMomentArt() {
     }

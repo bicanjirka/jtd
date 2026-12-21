@@ -21,7 +21,6 @@ import td.ui.render.FlameDraw;
 import td.ui.render.RingDraw;
 import td.ui.render.SteamDraw;
 import td.util.ThreadConfined;
-import td.util.TickRate;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
@@ -51,8 +50,7 @@ final class ScorcherEffectFrameBuilder {
     private static final float LEAP_ARC_CELLS = 0.5f;
     private static final float RISE_CELLS = 0.45f;
     private static final int LEAP_TICKS = MomentLength.BLINK.ticks();
-    /** A longer leap flies this fast, and arcs this share of its length high. */
-    private static final float LEAP_CELLS_PER_TICK = 12f / TickRate.TICKS_PER_SECOND;
+    /** A longer leap arcs this share of its length high. */
     private static final float LEAP_ARC_SHARE = 0.2f;
     private static final int TERROR_RING_TICKS = MomentLength.BEAT.ticks();
     private static final float BIGGER_PER_SOUL = 0.15f;
@@ -66,8 +64,9 @@ final class ScorcherEffectFrameBuilder {
      * Possession's leap: how long it takes; an arc no higher than this share of its length; it swells out over its first
      * share and sinks in over its last; its heading is read this far either side.
      */
-    private static final int POSSESSION_LEAP_TICKS = MomentLength.QUICK.ticks();
+    private static final int POSSESSION_LEAP_TICKS = MomentLength.SHORT.ticks();
     private static final float POSSESSION_ARC_SHARE = 0.4f;
+    private static final float POSSESSION_ARC_CELLS = 0.4f;
     private static final float LIFT_OFF = 0.18f;
     private static final float SINK_IN = 0.22f;
     private static final float HEADING_STEP = 0.03f;
@@ -179,13 +178,13 @@ final class ScorcherEffectFrameBuilder {
         Vec2 prey = this.between(hunt.from(), hunt.at());
         Vec2 leaptFrom = landing.leaptFrom();
         float cells = (float) Math.hypot(prey.x() - leaptFrom.x(), prey.y() - leaptFrom.y()) / this.scale;
-        // A leap from its chains is long: it takes longer and arcs higher than one from prey to prey.
-        float leapTicks = Math.max(LEAP_TICKS, cells / LEAP_CELLS_PER_TICK);
-        float leapt = Math.min(1f, landed / leapTicks);
+        // Every leap is quick, a long one from its chains too, since it pours from the moment it leaps: a prey can fall
+        // before a slower head would reach it. A long one arcs higher.
+        float leapt = Math.min(1f, landed / LEAP_TICKS);
         float arc = this.scale * Math.max(LEAP_ARC_CELLS, LEAP_ARC_SHARE * cells);
         Vec2 head = new Vec2(leaptFrom.x() + (prey.x() - leaptFrom.x()) * leapt,
                 leaptFrom.y() + (prey.y() - leaptFrom.y()) * leapt - arc * 4f * leapt * (1f - leapt));
-        float terror = (landed - leapTicks) / TERROR_RING_TICKS;
+        float terror = (landed - LEAP_TICKS) / TERROR_RING_TICKS;
         if (terror > 0f && terror < 1f) {
             this.ring(EffectLook.SOUL_FIRE, prey, landing.terrorReach() * (float) Easing.out(terror), 1f - terror);
         }
@@ -267,7 +266,8 @@ final class ScorcherEffectFrameBuilder {
             Vec2 from = new Vec2(leap.from().x(), leap.from().y() + below);
             Vec2 to = new Vec2(this.frame.lerp(mob.appearance().prevX(), mob.getX()),
                     this.frame.lerp(mob.appearance().prevY(), mob.getY()) + below);
-            float arc = Math.min(this.scale * LEAP_ARC_CELLS,
+            // However near its heir, it arcs over clear of both, so that it is seen to pass on.
+            float arc = Math.max(this.scale * POSSESSION_ARC_CELLS,
                     POSSESSION_ARC_SHARE * (float) Math.hypot(to.x() - from.x(), to.y() - from.y()));
             Vec2 ahead = arcAt(from, to, arc, Math.min(1f, t + HEADING_STEP));
             Vec2 behind = arcAt(from, to, arc, Math.max(0f, t - HEADING_STEP));

@@ -33,7 +33,8 @@ final class PossessionLeaps {
             return List.of();
         }
         int now = this.clock.now();
-        return this.leaps.stream().filter(leap -> !MomentMemory.forgets(leap.startedAtTick(), now)).toList();
+        this.leaps.removeIf(leap -> MomentMemory.forgets(leap.startedAtTick(), now));
+        return List.copyOf(this.leaps);
     }
 
     /** A wave's end: no leap is left to draw. */

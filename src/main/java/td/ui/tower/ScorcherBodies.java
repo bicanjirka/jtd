@@ -155,7 +155,7 @@ final class ScorcherBodies {
         c.mount(b, d.at(0, 0, 0.42).z(), d.at(-0.04, 0.15, 0.34));
     }
 
-    /** Every captive's eye, laid on {@code head} {@code lon} degrees round from ahead and {@code lat} up, its pupil over it. */
+    /** The Daemon's head, turned toward the viewer. */
     private static CaptiveCut.Mass daemonHead(CaptiveCut d) {
         return d.mass(0.17, -0.01, 0.23, new double[] {0.085, 0.08, 0.08}, FACING, 28);
     }
@@ -171,6 +171,7 @@ final class ScorcherBodies {
         };
     }
 
+    /** Every captive's eye, laid on {@code head} {@code lon} degrees round from ahead and {@code lat} up, its pupil over it. */
     static void eye(BeingSketch b, CaptiveCut d, CaptiveCut.Mass head, double lon, double lat) {
         CaptiveCut.eye(b, head, lon, lat, d.r(0.028), d.r(0.015), 4, EYE);
         CaptiveCut.eye(b, head, lon, lat, d.r(0.006), d.r(0.013), 4, PUPIL, 2);

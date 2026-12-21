@@ -36,7 +36,7 @@ final class ScorcherWorks implements WorkDesign {
     /** A lamp's colour carries how strong it burns at full wake, as its alpha. */
     private static final int TIP_STRENGTH = 230;
     /** Between waves a captive breathes: the gun on its back rises this far, in cells of height, at this pace. */
-    private static final double BREATH_DEPTH = 0.1;
+    private static final double BREATH_DEPTH = 0.25;
     private static final double BREATH_PACE = 1.5;
 
     private final boolean soul;

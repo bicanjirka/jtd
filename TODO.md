@@ -455,6 +455,29 @@ the owner approved, so they wait for the owner:
 - **Approach:** the body's only if the owner asks, with a sheet of today's beside the change. The pool: trace a lit enemy
   through the frame build at the light's edge before changing anything.
 
+### Weak spots of the polished Scorcher
+
+Seen while its looks were redrawn (`docs/features/tower-visual-polish/scorcher.md`); the first five are the body's, which
+the owner approved, so they wait for the owner:
+
+- the Daemon under the gun is the weakest of the three: one pale horn shows and its wings read as two dark sticks, and
+  its round face with wide eyes and no mouth is gentler than the head it hunts with;
+- tiers 0 to II differ only on the footing when squinted: the collar and the thicker hose do not change the outline;
+- the hose reads as a jug's handle on the drum, and as a tail on the empty stand;
+- Wide Nozzle's fan is a flat pale triangle, the brightest part of the tower;
+- a Tier III Yeti is the brightest mass in a dense block squinted;
+- a captive is swapped for the empty stand in one frame and appears on the board away from it, and is back on its
+  chains as its time ends: nothing is seen to leave the chains or come back to them;
+- by rule the tower pours its captive's fire while the captive is loose, so the empty stand stands beside a gun still
+  pouring the Daemon's, Dragon's or Yeti's fire;
+- Shatter's shards lie round the enemy almost evenly, like a dial.
+
+- **Where:** `ScorcherBodies`, `ScorcherCaptives`, `ScorcherCut` (the body, the hose, the nozzle), `ScorcherEffectFrameBuilder`
+  (`loose`, `gone`), `CaptiveArt`, `ShatterArt`.
+- **Approach:** the body's only if the owner asks, with a sheet of today's beside the change. The break-out: a short
+  snap at the stand in the fire's colour, the captive's first frames drawn leaving it; ask the owner whether the gun should
+  rest while its captive is out before drawing it.
+
 ### A Scorcher's gun stands upright when it aims straight up the screen
 
 Aimed up the screen, its gun is drawn turned aside so that it never stands on its body like a candle's wick; but the turn

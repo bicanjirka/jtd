@@ -25,6 +25,7 @@ import java.util.List;
 final class SharedEffectFrameBuilder {
 
     private static final int SHATTER_TICKS = MomentLength.BEAT.ticks();
+    private static final int SEED_MIX = 31;
 
     /** What is drawn, in the order it was added, each with its place in the board's paint order. */
     private final List<PlacedDraw> draws = new ArrayList<>();
@@ -94,9 +95,11 @@ final class SharedEffectFrameBuilder {
         if (progress < 0f || progress >= 1f) {
             return;
         }
+        float x = (float) mark.at().x();
         float y = (float) mark.at().y();
-        this.addAt(new ShatterDraw((float) mark.at().x(), y, mark.radius(), iceLookOf(mark.ice()), progress,
-                mark.startedAtTick(), this.scale), y);
+        // Where it burst is in the seed: enemies burst by one stream's end on one tick each scatter their own way.
+        int seed = mark.startedAtTick() * SEED_MIX + Math.round(x) * SEED_MIX * SEED_MIX + Math.round(y);
+        this.addAt(new ShatterDraw(x, y, mark.radius(), iceLookOf(mark.ice()), progress, seed, this.scale), y);
     }
 
     /** The tone of {@code ice}'s shards: the tone of the missile whose freeze is of that ice. */

@@ -1,20 +1,17 @@
 # The Scorcher's visual inventory
 
-Made for `docs/features/FEATURE-tower-visual-polish.md`, which holds the rules. The Test column's words are in
-`mortar.md`. "Shows today" is main at `bb9bef094`; files without a path are in `td.ui.tower`. An ID such as C3 is settled
-under "Decided".
+One row per node and per thing the tower shows whose verdict changed something; what is not listed was kept. Made for
+`docs/features/FEATURE-tower-visual-polish.md`, which holds the rules; the Test column's words are in `mortar.md`. "Shows
+today" is what it showed before, on main at `bb9bef094`; files without a path are in `td.ui.tower`. An ID such as C3 is
+settled under "Decided".
 
 ## Nodes
 
 | Tier | Node | Kind | Shows today | Test | Verdict | Part |
 |---|---|---|---|---|---|---|
 | 0 | Oil | free | An orange ball, furnace and tank in one, with a nozzle (`ScorcherWorks:206`); its fire | apart | **add** an oil drum as the body, the gun on top, C1; the fire shipped | body |
-| 0, II | Hot Flame, II | stat | Nothing | none | keep | |
-| 0 | Long Stream | stat | Nothing but a slower bar | none | keep | |
 | I | Singe | free | Nothing | tier | **add** a hot copper ring at the nozzle, C6 | body |
 | I | Wide Nozzle | stat | A flat fan of a nozzle (`ScorcherWorks:271`), none on the Dragon; a wider fire | explains | keep, on every captive, which the one gun of C1 gives | body |
-| I | Long Nozzle | stat | A longer nozzle (`ScorcherWorks:105`); a longer fire | explains | keep | body |
-| I | Core | ability | A pale middle in the fire (`FlameArt:196`) | explains | shipped | |
 | II | Faster refill | free | Nothing | tier | **add** a thicker hose from the body to the gun, C6 | body |
 | II | Daemon's Blood | pick | A dark tank and footing, a violet bead (`ScorcherWorks:210`, `278`); violet fire | apart | **add** the Daemon as the body, C1; the dark tank goes | body |
 | II | Dragon's Breath | pick | A dragon's head in the nozzle's place (`ScorcherWorks:297`); scaled fire | apart | **add** the Dragon as the body, **remove** the head, C1 | body |
@@ -26,7 +23,6 @@ under "Decided".
 | III | Cold Snap | pick | A frost canister on a pipe (`ScorcherWorks:247`) | none | **remove**, C3 | body |
 | IV | Singe doubled | free | Nothing | tier | **add** a second ring, C6 | body |
 | IV | Possession | pick | Nothing: an enemy catches Soulfire with no cause seen | explains | **add** a flame that leaps from the dead to the next, C5 | shots |
-| IV | Scorched Earth | pick | Burning ground, the Mortar's (`ZoneFrameBuilder:155`) | explains | shipped | |
 | IV | Shatter | pick | Ten frost slivers (`ScorcherEffectFrameBuilder:231`), the Aerie's too | explains | redraw once for both | shots |
 | IV | Unchained | ability | Whether it is ready, nowhere; the captive appears over a crowd, the tower as before (`CaptiveArt`) | acts | **add** readiness on the creature, the empty stand and its way there and back, C4; its pip, A2: done; redraw the three | cues, abilities |
 
@@ -34,12 +30,10 @@ under "Decided".
 
 | Thing | Shows today | Test | Verdict | Part |
 |---|---|---|---|---|
-| Footing | The shared ladder | tier | keep | |
 | Body | A ball with a joint and a pipe; at Tier IV two more balls (`ScorcherWorks:215`) | | redraw flat: one gun on four bodies, C1; **remove** the balls, C6 | body |
 | Nozzle | 64 facings, turned aside and shorter up the screen | | keep; redraw | body |
 | Pilot flame | A bead asleep, a flame awake, in five colours by node (`ScorcherWorks:181-195`) | none | **remove**, A1: the tip is dark until it pours | cues |
 | While it pours | The belly swells, two orange vents light in front (`ScorcherWorks:221`): two eyes in a round face | explains | redraw: the drum or the creature is seen drained; no eyes but a creature's | cues |
-| The tip cools as the tank refills | White, gold, orange, iron (`ScorcherPoses:46`) | acts | keep, for every captive | cues |
 | Tank's bar | Orange for every fuel (`TowerGaugeArt:81`) | acts | redraw in the fuel's colour | cues |
 | Steam as the stream ends | Puffs of the older set | explains | redraw, the Mortar's | shots |
 | Glow at the nozzle | A white halo over nozzle and fire's foot (`FlameArt:226`) | | shipped; smaller and weaker, as the Mortar's is now, C7 | shots |
@@ -125,13 +119,24 @@ Every body puts the gun at the same height at a tier, so the stream's anchors do
 - **While its captive is loose** the gun stands on a bare iron post, the two chains it broke lying on the footing, the hose
   hanging loose; its eyes no longer light and it no longer breathes (C4). It is back on its chains the moment its time is
   over.
-- **Soul Hunt:** the Daemon's head as it is under the gun, faceted, horned, with a dark brow over lit slits and two fangs,
-  riding its prey on a tongue of Soulfire. Its first leap is from the tower, longer and higher than one from prey to prey.
-- **The Whiteout:** the Yeti's furred head with its dark blue face, lit eyes and roaring mouth, over the ground its storm
-  reaches; the gusts' rings as they shipped.
-- **The Dragon's flight:** the red Dragon seen from above, wings spread, tail barbed, horned, over the swath it burns,
-  as wide as it burns, fading behind it in steps.
+- **Soul Hunt:** the Daemon's head as it is under the gun, faceted and horned, its eyes lit, riding its prey on a tongue
+  of Soulfire. Its first leap is from the tower; every leap is quick, since it pours from the moment it leaps, and a long
+  one arcs higher.
+- **The Whiteout:** the Yeti's head, its fur in tufts, with its dark blue face, lit eyes and roaring mouth, over the
+  ground its storm reaches; the gusts' rings as they shipped.
+- **The Dragon's flight:** the red Dragon seen from above, wings spread, tail barbed, horned, over the fire it leaves, as
+  wide as it burns where it is and narrowing behind it, its edges in tongues.
 - Weakest: a captive's way back is not drawn; it fades where it was and is on its chains again.
+
+## Wrap-up
+
+- **The Fable review** of the whole tower found a Soul Hunt seen for a moment only, a Possession leap too small to see in
+  play, a Dragon's swath of boxes, a breath and a steam under a pixel at 1x, a loose Daemon and Yeti unlike the ones
+  under the gun, and Shatters alike on every enemy one stream burst: all fixed. What it found in the approved body, and
+  the weak spots left, are in `TODO.md`, "Weak spots of the polished Scorcher".
+- **Speed:** within every limit with `--full`; a Possession Scorcher placed is no slower than before the work, and a loose
+  captive, a leap or a Shatter costs about a hundredth of a millisecond a frame.
+- **Live:** see the commit that closes it.
 
 ## Decided
 

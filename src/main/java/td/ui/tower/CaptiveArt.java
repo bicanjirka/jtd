@@ -13,7 +13,6 @@ import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
-import java.awt.geom.Rectangle2D;
 
 /**
  * A captive broken loose, flat and faceted as it is under the gun, its eyes lit as they were before it broke free: the
@@ -34,12 +33,19 @@ final class CaptiveArt {
     /** A dragon's length and half its wingspan, in cells. */
     private static final float DRAGON_CELLS = 1.1f;
     private static final float WING_CELLS = 0.8f;
-    /** The swath behind a dragon: so many steps, each so long in cells, each fainter than the last from this. */
-    private static final int SWATH_STEPS = 3;
-    private static final float SWATH_STEP_CELLS = 0.6f;
+    /**
+     * The swath burning behind a dragon: so long in cells, its edges ragged in so many tongues, as narrow at its end as
+     * this share of where it starts; its outer fire and its hotter middle, so far out of the whole width, this opaque.
+     */
+    private static final float SWATH_CELLS = 1.8f;
+    private static final int SWATH_TONGUES = 4;
+    private static final float SWATH_END = 0.35f;
+    private static final float TONGUE_DEPTH = 0.4f;
+    private static final float SWATH_MIDDLE = 0.55f;
     private static final float SWATH_ALPHA = 0.2f;
+    private static final float MIDDLE_ALPHA = 0.25f;
     /** A leaping tongue of Soulfire's head, in cells; its tail is this many heads long. */
-    private static final float FLAME_HEAD_CELLS = 0.09f;
+    private static final float FLAME_HEAD_CELLS = 0.13f;
     private static final float FLAME_TAIL_HEADS = 3.2f;
     /** How much darker a face turned from the light is. */
     private static final double SHADE = 0.3;
@@ -47,18 +53,18 @@ final class CaptiveArt {
     private static final float[] DAEMON_HEAD = {0, -0.9f, 0.62f, -0.62f, 0.8f, 0, 0.5f, 0.62f, 0, 0.82f, -0.5f, 0.62f,
         -0.8f, 0, -0.62f, -0.62f};
     private static final float[] DAEMON_JAW = {-0.8f, 0, 0.8f, 0, 0.5f, 0.62f, 0, 0.82f, -0.5f, 0.62f};
-    private static final float[] DAEMON_BROW = {-0.78f, -0.3f, 0.78f, -0.3f, 0.7f, -0.12f, 0, -0.02f, -0.7f, -0.12f};
     private static final float[] DAEMON_HORN = {-0.55f, -0.55f, -1.0f, -0.95f, -0.85f, -1.55f, -0.72f, -1.0f,
         -0.28f, -0.78f};
-    private static final float[] DAEMON_EYE = {-0.58f, -0.12f, -0.14f, 0.02f, -0.5f, 0.16f};
-    private static final float[] DAEMON_MOUTH = {-0.32f, 0.36f, 0.32f, 0.36f, 0.2f, 0.52f, -0.2f, 0.52f};
-    private static final float[] FANG = {-0.28f, 0.36f, -0.16f, 0.36f, -0.22f, 0.56f};
+    private static final float[] DAEMON_EYE = {-0.64f, -0.08f, -0.4f, -0.26f, -0.16f, -0.08f, -0.4f, 0.1f};
+    private static final float[] DAEMON_PUPIL = {-0.46f, -0.08f, -0.4f, -0.17f, -0.34f, -0.08f, -0.4f, 0.01f};
     private static final float[] SOUL_TONGUES = {-0.55f, 0.45f, -0.3f, 1.25f, -0.08f, 0.9f, 0.12f, 1.35f, 0.3f, 0.95f,
         0.55f, 0.45f};
 
-    private static final float[] YETI_HEAD = {0, -1.0f, 0.38f, -0.82f, 0.78f, -0.78f, 0.98f, -0.1f, 0.78f, 0.62f, 0, 0.92f,
-        -0.78f, 0.62f, -0.98f, -0.1f, -0.78f, -0.78f, -0.38f, -0.82f};
-    private static final float[] YETI_SHADE = {0.98f, -0.1f, 0.78f, 0.62f, 0, 0.92f, 0.1f, 0.6f, 0.62f, 0.3f};
+    /** A yeti's head: its fur ends in so many tufts, cut in so deep between them. */
+    private static final int YETI_TUFTS = 11;
+    private static final float TUFT_CUT = 0.8f;
+    private static final float[] YETI_HEAD = tufted(YETI_TUFTS, 1f, TUFT_CUT);
+    private static final float[] YETI_SHADE = tufted(YETI_TUFTS, 0.78f, 0.78f * TUFT_CUT);
     private static final float[] YETI_FACE = {-0.55f, -0.38f, 0.55f, -0.38f, 0.62f, 0.25f, 0.32f, 0.62f, -0.32f, 0.62f,
         -0.62f, 0.25f};
     private static final float[] YETI_EYE = {-0.4f, -0.12f, -0.27f, -0.24f, -0.14f, -0.12f, -0.27f, 0};
@@ -106,7 +112,7 @@ final class CaptiveArt {
         g2.draw(ground);
     }
 
-    /** The Daemon's head over its prey: horns swept up, a dark brow over lit slits, fangs, Soulfire licking down from it. */
+    /** The Daemon's head over its prey as it is under the gun: horns swept up, lit eyes, Soulfire licking down from it. */
     private static void daemon(Graphics2D g2, CaptiveDraw captive) {
         float alpha = captive.alpha();
         float r = HEAD_CELLS * captive.size() * captive.unit();
@@ -117,23 +123,21 @@ final class CaptiveArt {
         pair(g2, DAEMON_HORN, ScorcherBodies.HORN, BeingPainter.mix(ScorcherBodies.HORN, Color.BLACK, SHADE), alpha);
         fill(g2, DAEMON_HEAD, ScorcherBodies.DAEMON_SKIN, alpha);
         fill(g2, DAEMON_JAW, BeingPainter.mix(ScorcherBodies.DAEMON_SKIN, Color.BLACK, SHADE), alpha);
-        fill(g2, DAEMON_BROW, ScorcherBodies.DAEMON_WING, alpha);
         Color lit = ScorcherWorks.EYES_LIT.get(ScorcherBodies.Kind.DAEMON);
         pair(g2, DAEMON_EYE, lit, lit, alpha);
-        fill(g2, DAEMON_MOUTH, ScorcherBodies.PUPIL, alpha);
-        pair(g2, FANG, ScorcherBodies.HORN, ScorcherBodies.HORN, alpha);
+        pair(g2, DAEMON_PUPIL, ScorcherBodies.PUPIL, ScorcherBodies.PUPIL, alpha);
         g2.setTransform(before);
     }
 
-    /** The Yeti's head roaring in its storm: furred, its dark blue face with lit eyes and an open mouth with two fangs. */
+    /** The Yeti's head roaring in its storm: its fur in tufts, darker at their tips, its dark blue face with lit eyes and an open mouth with two fangs. */
     private static void yeti(Graphics2D g2, CaptiveDraw captive) {
         float alpha = captive.alpha();
         float r = HEAD_CELLS * captive.size() * captive.unit();
         AffineTransform before = g2.getTransform();
         g2.translate(captive.x(), captive.y() - CHIN_CELLS * captive.unit() - r * 0.9f);
         g2.scale(r, r);
-        fill(g2, YETI_HEAD, ScorcherCaptives.FUR, alpha);
-        fill(g2, YETI_SHADE, BeingPainter.mix(ScorcherCaptives.FUR, Color.BLACK, SHADE * 0.6), alpha);
+        fill(g2, YETI_HEAD, BeingPainter.mix(ScorcherCaptives.FUR, Color.BLACK, SHADE * 0.5), alpha);
+        fill(g2, YETI_SHADE, ScorcherCaptives.FUR, alpha);
         fill(g2, YETI_FACE, ScorcherCaptives.YETI_FACE, alpha);
         Color lit = ScorcherWorks.EYES_LIT.get(ScorcherBodies.Kind.YETI);
         pair(g2, YETI_EYE, lit, lit, alpha);
@@ -152,12 +156,11 @@ final class CaptiveArt {
         AffineTransform before = g2.getTransform();
         g2.translate(captive.x(), captive.y());
         g2.rotate(captive.heading());
-        Color fire = EffectLooks.color(EffectLook.DRAGON_FIRE);
-        float step = SWATH_STEP_CELLS * captive.unit();
-        for (int i = 0; i < SWATH_STEPS; i++) {
-            g2.setColor(faded(fire, SWATH_ALPHA * (SWATH_STEPS - i) / SWATH_STEPS * alpha));
-            g2.fill(new Rectangle2D.Float(-step * (i + 1), -captive.reach(), step, captive.reach() * 2));
-        }
+        float swath = SWATH_CELLS * captive.unit();
+        g2.setColor(faded(EffectLooks.color(EffectLook.DRAGON_FIRE), SWATH_ALPHA * alpha));
+        g2.fill(swath(swath, captive.reach()));
+        g2.setColor(faded(EffectLooks.color(EffectLook.DRAGON_FIRE), MIDDLE_ALPHA * alpha));
+        g2.fill(swath(swath * SWATH_MIDDLE, captive.reach() * SWATH_MIDDLE));
         AffineTransform flying = g2.getTransform();
         g2.scale(length, WING_CELLS * captive.unit());
         sides(g2, DRAGON_WING, ScorcherCaptives.DRAGON_DARK, alpha);
@@ -175,6 +178,52 @@ final class CaptiveArt {
         sides(g2, DRAGON_HORN, ScorcherBodies.HORN, alpha);
         fill(g2, DRAGON_SKULL, ScorcherCaptives.DRAGON, alpha);
         g2.setTransform(before);
+    }
+
+    /**
+     * The fire behind a dragon flying along +x: {@code half} each side where it is, narrowing over {@code length} behind,
+     * its two edges ragged in tongues that lick back.
+     */
+    private static Path2D.Float swath(float length, float half) {
+        Path2D.Float shape = new Path2D.Float();
+        shape.moveTo(0, -half);
+        for (int side = -1; side <= 1; side += 2) {
+            for (int i = 1; i <= SWATH_TONGUES; i++) {
+                int k = side < 0 ? i : SWATH_TONGUES + 1 - i;
+                float x = -length * k / SWATH_TONGUES;
+                float wide = half * (1 - (1 - SWATH_END) * k / SWATH_TONGUES);
+                float back = length / SWATH_TONGUES;
+                float notch = x + back * 0.5f;
+                float cut = side * wide * (1 - TONGUE_DEPTH);
+                // Behind each notch the tongue's tip: met after it along the top, which runs back, and before it along
+                // the bottom, which runs forward.
+                if (side < 0) {
+                    shape.lineTo(notch, cut);
+                    shape.lineTo(x, side * wide);
+                } else {
+                    shape.lineTo(x, side * wide);
+                    shape.lineTo(notch, cut);
+                }
+            }
+            if (side < 0) {
+                shape.lineTo(-length, 0);
+            }
+        }
+        shape.lineTo(0, half);
+        shape.closePath();
+        return shape;
+    }
+
+    /** The points, x and y in turn, round a head {@code out} wide whose rim dips to {@code in} between {@code tufts}. */
+    private static float[] tufted(int tufts, float out, float in) {
+        float[] points = new float[tufts * 4];
+        for (int k = 0; k < tufts * 2; k++) {
+            double angle = -Math.PI / 2 + k * Math.PI / tufts;
+            float r = k % 2 == 0 ? out : in;
+            points[k * 2] = (float) Math.cos(angle) * r;
+            points[k * 2 + 1] = (float) Math.sin(angle) * r;
+        }
+        return points;
     }
 
     /** A tongue of Soulfire along its heading: a faceted head with a point drawn out behind it, its core paler. */
