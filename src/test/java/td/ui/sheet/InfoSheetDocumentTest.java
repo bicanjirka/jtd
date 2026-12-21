@@ -1,7 +1,9 @@
 package td.ui.sheet;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import td.effect.EffectKind;
+import td.fixtures.EventDispatchThreadExtension;
 import td.term.TermText;
 import td.ui.paint.Hud;
 import td.ui.paint.TermIconPainter;
@@ -16,6 +18,7 @@ import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 
 import javax.swing.Icon;
+import javax.swing.JLabel;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Element;
@@ -25,8 +28,10 @@ import javax.swing.text.StyledDocument;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +39,7 @@ import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@ExtendWith(EventDispatchThreadExtension.class)
 class InfoSheetDocumentTest {
 
     private static StyledDocument layOut(Row... rows) {
@@ -132,12 +138,13 @@ class InfoSheetDocumentTest {
         FontMetrics metrics = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics()
                 .getFontMetrics(new Font(Font.DIALOG, Font.PLAIN, 12));
         List<InfoSheet> sheets = List.of(
-                sheetOf("3", "1", "5", "applies "),
-                sheetOf("4", "1", "6", "applies "),
-                sheetOf("4", "2", "6", "now applies "),
-                sheetOf("12", "2", "7", "now applies "),
+                sheetOf("3", "1", "5", "applies ", 0.25f),
+                sheetOf("4", "1", "6", "applies ", 0.25f),
+                sheetOf("4", "1", "6", "applies ", 0.75f),
+                sheetOf("4", "2", "6", "now applies ", 0.5f),
+                sheetOf("12", "2", "7", "now applies ", 0.5f),
                 new InfoSheet(List.of(Row.plain(Glyph.RING, "Range", "4"), new SheetLine.Gap())),
-                sheetOf("5", "3", "8", "applies "));
+                sheetOf("5", "3", "8", "applies ", 1f));
 
         for (int width : List.of(170, InfoSheetDocument.TWO_COLUMN_WIDTH)) {
             InfoSheetDocument.Pen pen = new InfoSheetDocument.Pen(new GlyphPainter(), width, metrics);
@@ -151,8 +158,11 @@ class InfoSheetDocumentTest {
         }
     }
 
-    /** An odd stat run, a gap, a row that says what it means, a rule, a sentence naming a term, an icon row and a last row. */
-    private static InfoSheet sheetOf(String range, String blast, String kills, String sentence) {
+    /**
+     * An odd stat run, a gap, a row that says what it means, a rule, a sentence naming a term, an icon row, a bar wound
+     * up as far as {@code cast} and a last row.
+     */
+    private static InfoSheet sheetOf(String range, String blast, String kills, String sentence, float cast) {
         IconFace face = TermLooks.faceOf(EffectKind.CHILL);
         return new InfoSheet(List.of(
                 Row.plain(Glyph.RING, "Range", range), Row.plain(Glyph.DOT, "Blast", blast),
@@ -162,6 +172,8 @@ class InfoSheetDocumentTest {
                 SheetLine.Sentence.of(TermText.of(sentence).plus(EffectKind.UNRAVELED)),
                 new SheetLine.IconRow("Debuffs", List.of(new SheetIcon(face, TooltipKey.of("effect", "e"),
                         new InfoSheet(List.of())))),
+                new SheetLine.CastRow(face, "Winding", cast, "", new SheetTooltip(TooltipKey.of("cast", "c"),
+                        new InfoSheet(List.of()))),
                 Row.plain(Glyph.SKULL, "Kills", kills)));
     }
 
@@ -181,6 +193,14 @@ class InfoSheetDocumentTest {
         return lines;
     }
 
+    private static int picture(Icon icon) {
+        BufferedImage image = new BufferedImage(icon.getIconWidth(), icon.getIconHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = image.createGraphics();
+        icon.paintIcon(new JLabel(), g2, 0, 0);
+        g2.dispose();
+        return Arrays.hashCode(image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth()));
+    }
+
     private static String textOf(StyledDocument doc, Element run) {
         try {
             return "'" + doc.getText(run.getStartOffset(), run.getEndOffset() - run.getStartOffset()) + "'";
@@ -189,13 +209,14 @@ class InfoSheetDocumentTest {
         }
     }
 
-    /** The run's attributes by name; an icon by its size, since each writing paints it with a fresh one. */
+    /** The run's attributes by name; an icon by its size and what it paints, since each writing makes a fresh one. */
     private static String carried(AttributeSet attributes) {
         List<String> carried = new ArrayList<>();
         for (Enumeration<?> names = attributes.getAttributeNames(); names.hasMoreElements(); ) {
             Object name = names.nextElement();
             Object value = attributes.getAttribute(name);
-            carried.add(name + "=" + (value instanceof Icon icon ? icon.getIconWidth() + "x" + icon.getIconHeight() : value));
+            carried.add(name + "=" + (value instanceof Icon icon ? icon.getIconWidth() + "x" + icon.getIconHeight()
+                    + " painting " + picture(icon) : value));
         }
         return carried.stream().sorted().toList().toString();
     }

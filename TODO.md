@@ -331,16 +331,6 @@ the shock's arcs as pictures per still-pose body outline in a few sets (about a 
 marks into the ground's kept picture. Profile each with `--jfr` first. If play ever brings several Nukes at once, let all
 but the newest few leave out their glows, coals and climbing puffs and paint the burnt disc alone once their wall has gone.
 
-### The Info pane's slowest pulses rewrite many of its lines
-
-**Where:** `td.ui.sheet.InfoSheetDocument.over` writes each block that changed anew, removing it and inserting it, and
-Swing lays each such paragraph out again. The slowest panel pulses are such rewrites (`PerformanceHarness --pulses`,
-2026-12-21: 0.6 to 0.9 ms writing the sheet, 0.4 to 0.5 ms laying it out; "Panel pulse" p99 1.04 ms of 2). A fresh
-document comes in 2 % of pulses and is no slower. Half of the blocks rewritten write the very text they had: a gauge or
-icon row whose picture holds the figure that changed.
-**Approach:** a block whose text comes out the same keeps it and changes only its pictures, which leaves its layout
-alone.
-
 ### The Landslide's turn is over the paint budget at 2x
 
 **Where:** `td.PerformanceHarness boss=golem --full`, 2026-12-20: 12.1 ms of 8 in the typical frame (p50) while its turn
