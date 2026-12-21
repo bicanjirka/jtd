@@ -17,7 +17,8 @@ import java.awt.geom.Rectangle2D;
 
 /**
  * Paints the places of an Aerie's nest in its gauge: an upright crystal a place, in the colour of the missile it holds,
- * dark while it is empty; the next to load fills from its foot in the colour of the missile it will hold.
+ * hollow while it is empty; the next to load fills from its foot in the colour of the missile it will hold.
+
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class NestGaugeArt {
@@ -27,8 +28,13 @@ final class NestGaugeArt {
     private static final float WIDTH = 0.48f;
     private static final float HEIGHT = 0.9f;
     private static final float EDGE = 0.09f;
-    /** An empty place keeps this much of the light. */
-    private static final float EMPTY = 0.22f;
+    /**
+     * An empty place is one neutral hollow on every look, rimmed this thick, so that no missile's colour, however dark,
+     * reads as empty.
+     */
+    private static final Color HOLLOW = new Color(0x262a31);
+    private static final Color HOLLOW_RIM = new Color(0x737c8c);
+    private static final float RIM = 0.06f;
     /** The lit face of a held crystal: its left half this much lighter. */
     private static final float LIT_FACE = 0.3f;
     private static final int FILL_STEPS = 12;
@@ -60,7 +66,7 @@ final class NestGaugeArt {
         }
     }
 
-    /** A crystal standing in its place, lit on its left face; an empty one dark, filling from its foot as it loads. */
+    /** A crystal standing in its place, lit on its left face; an empty one hollow, filling from its foot as it loads. */
     private static void drawPlace(Graphics2D g, PlaceLook look, float h) {
         float w = WIDTH * h / 2f;
         float t = HEIGHT * h / 2f;
@@ -78,8 +84,11 @@ final class NestGaugeArt {
             g.fill(lit);
             return;
         }
-        g.setColor(BeingPainter.mix(Color.BLACK, color, EMPTY));
+        float r = RIM * h;
+        g.setColor(HOLLOW_RIM);
         g.fill(inner);
+        g.setColor(HOLLOW);
+        g.fill(crystal(w - r, t - r * 1.4f));
         if (look.fillSteps() > 0) {
             float top = t - 2 * t * look.fillSteps() / FILL_STEPS;
             Area filled = new Area(inner);

@@ -55,8 +55,12 @@ final class FlockArt {
     private static final Color MOON_TRAILING = new Color(0x5f7fb8);
     /** Birds come down one after another: the last starts this share of the way later than the first. */
     private static final double PERCH_STAGGER = 0.6;
-    /** A bird coming down spreads its wings to glide this far into its landing, and turns to its perch this fast. */
-    private static final double LANDING_GLIDE = 0.7;
+    /**
+     * A bird coming down spreads its wings to glide this far into its landing, and turns to its perch this fast; from
+     * {@link #LANDING_FOLD} on it raises its wings to fold them and fades into the bird sitting there.
+     */
+    private static final double LANDING_GLIDE = 0.6;
+    private static final double LANDING_FOLD = 0.8;
     private static final double LANDING_TURN = 3;
     /** A sitting bird is this share of its span tall; an eagle, which glides, a smaller share. */
     private static final double SITTING = 0.8;
@@ -183,12 +187,19 @@ final class FlockArt {
                 }
                 double e = Easing.inOut(settle);
                 double flying = far > 0 ? turnToward(along(a, turn), inward(a), 0.6 * far) : along(a, turn);
-                double toward = Math.atan2(py - y, px - x);
+                float middle = (float) (py - sittingHeight(flock, scale) / 2);
+                double toward = Math.atan2(middle - y, px - x);
                 heading = stepOf(turnToward(flying, toward, Math.min(1, settle * LANDING_TURN)));
                 x = (float) (x + (px - x) * e);
-                y = (float) (y + (py - y) * e);
+                y = (float) (y + (middle - y) * e);
                 shade = (float) (shade + (floor - shade) * e);
                 wing = settle > LANDING_GLIDE ? Wing.GLIDE : wing;
+                if (settle > LANDING_FOLD) {
+                    float folded = (float) ((settle - LANDING_FOLD) / (1 - LANDING_FOLD));
+                    sitting(g2, birds.look(), flock, px, py, perch.right(), scale, alpha * folded);
+                    alpha *= 1 - folded;
+                    wing = Wing.UP;
+                }
             }
             shadow(g2, x, shade, flock, size, scale, alpha);
             bird(g2, birds.look(), flock, x, y, heading, wing, size, scale, alpha);
@@ -201,7 +212,7 @@ final class FlockArt {
      */
     private static void sitting(Graphics2D g2, FlockLook look, Flock flock, float x, float y, boolean right, int scale,
             float alpha) {
-        double s = flock.span * scale * (flock.glides ? SITTING_LARGE : SITTING);
+        double s = sittingHeight(flock, scale);
         Composite composite = g2.getComposite();
         if (alpha < 1f) {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
@@ -215,8 +226,14 @@ final class FlockArt {
         g2.setComposite(composite);
     }
 
+    /** How tall a bird of {@code flock} sits, in pixels. */
+    private static double sittingHeight(Flock flock, int scale) {
+        return flock.span * scale * (flock.glides ? SITTING_LARGE : SITTING);
+    }
+
     /**
-     * A sitting bird facing {@code +x}, {@code s} pixels tall, its feet at the origin: upright, its breast in its colour,
+     * A sitting bird facing {@code +x}, {@code s} pixels tall,
+ its feet at the origin: upright, its breast in its colour,
      * its folded wing and tail dark down its back, its head over its breast.
      */
     private static void drawSitting(Graphics2D g, Flock flock, double s) {

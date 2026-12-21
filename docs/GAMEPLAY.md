@@ -76,7 +76,7 @@ shows as mood, and only while it has something to tell:
   every spell is ready and no enemy is in range. An Aerie's Release has a pip of its own in front of them, its rim
   filling with the freezes toward it, all alight once the next freeze sets it off.
 - **Nest**, the Aerie's missiles: an upright crystal a place, the next to leave first, each in its missile's colour,
-  the empty ones dark and the next to load filling from its foot in the colour of the missile it will hold. More than
+  the empty ones hollow, alike on every Aerie, and the next to load filling from its foot in the colour of the missile it will hold. More than
   seven places run on in a second row, the pips beside it. Hidden while the nest is full, no enemy is in range, every
   spell is ready and no freeze counts toward a Release.
 - **Rounds**, a Sniper's shots up to its Fourth: a cartridge a shot, brass once fired, the last in its round's colour
