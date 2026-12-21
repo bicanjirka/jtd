@@ -7,6 +7,12 @@ only the part named.
 **Answered by the owner on 2026-12-21:** ⭐ for every question but Q8, which is B (the bar as wide as its tiles).
 Q15 confirmed as A.
 
+**What a spell's hits use and feed (asked by the owner on 2026-12-21, answered "as today"):** a player spell is cast
+by its tower and does what it does today. Its hits charge no bar but for the Burst's two (an Arc's crit with Feedback,
+the Static an Arc or a Storm Cloud's bolt leaves); a Sniper spell's shot counts for Steady Aim and the every-4th shot
+and fires every proc, but never ricochets; the Ice Shockwave's freezes count for Release, Feeding and Shatter. Burst
+and Aerie spells keep their flat damage; whether they should scale with the tower is for the balance iteration.
+
 ## Sequencing
 
 | # | Question | A | B | Pick and why |
