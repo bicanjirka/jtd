@@ -4,6 +4,9 @@ The request's own open questions come first, then every gap found while planning
 one this plan is written for. Answering "⭐ all" starts the build as written. An answer for the other option changes
 only the part named.
 
+**Answered by the owner on 2026-12-21:** ⭐ for every question but Q8, which is B (the bar as wide as its tiles).
+Q15 confirmed as A.
+
 ## Sequencing
 
 | # | Question | A | B | Pick and why |

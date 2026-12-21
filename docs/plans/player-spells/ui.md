@@ -14,7 +14,8 @@
   - A flash is the tile's border in the warning role for 300 ms, driven by a Swing timer; it runs when `refusals` rose
     or the player pressed a spell that is not ready.
 - **Layout** (Q8): row 3 of `GameScreen`'s grid holds a row panel: `PanelSpellBar`, a gap, `PanelTowerSelector`, the
-  same gap. The spell bar keeps the width of nine tiles whatever it shows, so the tower tiles never move.
+  same gap. The spell bar is as wide as its tiles, so the tower tiles shift right as a spell appears (the owner's
+  answer to Q8); with no spell tile the gap goes too.
 - **Room:** a tile takes 46 px (40, plus 6 between). Sixteen tiles take 736 px, the two borders about 30; the board's
   column is 850 px at the window's opening size on every board, the 9×9 one too. So about 40 px is left for each gap.
   A window narrowed below that clips the row at its right end, as it clips the tower tiles today.
