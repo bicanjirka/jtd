@@ -183,9 +183,10 @@ public sealed interface SheetLine {
      * next to the most any upgrade gives.
      *
      * @param perSecond what it gains a second, below 0 what it loses, which the bar marks off
-     * @param tooltip what hovering it opens
+     * @param tone      the bar's colour, the board's own for what it holds
+     * @param tooltip   what hovering it opens
      */
-    record FillRow(IconFace face, String name, float held, float capacity, float most, float perSecond,
+    record FillRow(IconFace face, String name, float held, float capacity, float most, float perSecond, ColorRole tone,
                    SheetTooltip tooltip) implements SheetLine {
 
         @Override

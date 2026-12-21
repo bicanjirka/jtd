@@ -40,15 +40,21 @@ final class ScorcherEffectFrameBuilder {
     private static final float LIGHTING_TICKS = 4f;
     private static final int SPENT_TICKS = 5;
     /**
+     * Aimed this far down the board, as a sine, its flame is painted over its own tower too, inside a round this many cells
+     * wide round its footing, a pixel nearer the eye than the tower.
+     */
+    private static final double NECK_FROM = 0.15;
+    private static final float NECK_CELLS = 0.6f;
+    private static final float NECK_AFTER = 1f;
+    /**
      * The fuel a second, in points, every Scorcher on an enemy pours into it together, from which its rim is a rung
      * hotter: one at its peak turns it white, only several pass that.
      */
     private static final float[] RUNGS = {28, 45, 72, 105, 184, 294};
     /** Steam is let off for this long once a reload starts. */
     private static final int STEAM_TICKS = MomentLength.LONG.ticks();
-    /** A daemon's head leaps to its next prey this high, and rises this far as it goes, in cells. */
+    /** A captive's leap arcs at least this high, in cells. */
     private static final float LEAP_ARC_CELLS = 0.5f;
-    private static final float RISE_CELLS = 0.45f;
     private static final int LEAP_TICKS = MomentLength.BLINK.ticks();
     /** A longer leap arcs this share of its length high. */
     private static final float LEAP_ARC_SHARE = 0.2f;
@@ -60,6 +66,24 @@ final class ScorcherEffectFrameBuilder {
     private static final int STORM_RISE_TICKS = MomentLength.QUICK.ticks();
     private static final float GUST_ALPHA = 0.7f;
     private static final int CAPTIVE_GONE_TICKS = MomentLength.BEAT.ticks();
+    /** A captive breaking loose bursts off its stand in a ring of its fire, from its footing's edge out this far, over this long. */
+    private static final int SNAP_TICKS = MomentLength.BEAT.ticks();
+    private static final float SNAP_FROM_CELLS = 0.4f;
+    private static final float SNAP_CELLS = 0.95f;
+    /** The burst is a band of rings this far apart, in cells, each fainter inward. */
+    private static final float SNAP_BAND_CELLS = 0.05f;
+    private static final float[] SNAP_BAND = {1f, 0.75f, 0.5f};
+    /** The Dragon takes off from its stand and catches up with its flight over this long. */
+    private static final int TAKE_OFF_TICKS = MomentLength.SHORT.ticks();
+    /**
+     * A captive whose time is over goes back to its chains, its stand bare until it lands: a head or a yeti leaps there
+     * this quickly, the Dragon flies back from the edge it left by over this long; each lands this share of its size.
+     */
+    private static final int HOME_TICKS = MomentLength.SHORT.ticks();
+    private static final int FLIGHT_HOME_TICKS = MomentLength.LONG.ticks();
+    private static final float LANDING_SIZE = 0.45f;
+    /** A yeti flies at no less than this share of its size, so it never shrinks to a badge. */
+    private static final float YETI_FLYING_SIZE = 0.75f;
     /**
      * Possession's leap: how long it takes; an arc no higher than this share of its length; it swells out over its first
      * share and sinks in over its last; its heading is read this far either side.
@@ -103,7 +127,7 @@ final class ScorcherEffectFrameBuilder {
      * each enemy it fed; the cone's tail and the steam once it stops.
      */
     void add(Tower tower, ScorcherTower scorcher) {
-        this.loose(scorcher);
+        this.loose(new Vec2(tower.getX(), tower.getY()), scorcher);
         this.shatters(scorcher);
         this.possessions(scorcher);
         if (!scorcher.isStreaming()) {
@@ -144,30 +168,71 @@ final class ScorcherEffectFrameBuilder {
         float inner = (float) Math.max(0, ((float) muzzle.x() - tower.getX()) * Math.cos(heading)
                 + ((float) muzzle.y() - tower.getY()) * Math.sin(heading));
         float half = (float) scorcher.shownHalfWidthRadians();
-        this.streams.add(new FlameDraw.Stream(tower.getX(), tower.getY(), (float) heading, inner, scorcher.shownReach(),
-                half, look.middle().halfWidthIn(half), look.middleHeat(), look.core().halfWidthIn(half),
-                fireOf(look.fuel()), lit, spent,
-                poured / ScorcherFuel.PULSE_TICKS));
+        // The cone lies on the ground; the nozzle stands up on the tower, so the flame leaves it there and comes down.
+        float liftX = (float) (muzzle.x() - tower.getX() - inner * Math.cos(heading));
+        float liftY = (float) (muzzle.y() - tower.getY() - inner * Math.sin(heading));
+        FlameDraw.Stream stream = new FlameDraw.Stream(tower.getX(), tower.getY(), (float) heading, inner,
+                scorcher.shownReach(), half, look.middle().halfWidthIn(half), look.middleHeat(), look.core().halfWidthIn(half),
+                fireOf(look.fuel()), lit, spent, poured / ScorcherFuel.PULSE_TICKS, liftX, liftY);
+        this.streams.add(stream);
+        // Aimed down the board its nozzle stands before its body, and so must the flame where it leaves it.
+        if (Math.sin(heading) > NECK_FROM) {
+            this.frame.addAt(FlameDraw.neck(stream, this.scale, this.frame.tickSeconds(),
+                    new FlameDraw.Neck(tower.getX(), tower.getY(), NECK_CELLS * this.scale)), tower.getY() + NECK_AFTER);
+        }
         return muzzle;
     }
 
-    /** Every captive it broke loose, and the end of each whose time was over a moment ago. */
-    private void loose(ScorcherTower scorcher) {
+    /**
+     * Every captive it broke loose from its {@code chains}, the links it snapped as it went, and the end and the way back
+     * of each whose time was over a moment ago.
+     */
+    private void loose(Vec2 chains, ScorcherTower scorcher) {
         List<LooseMark> marks = scorcher.looseCaptives();
         for (int i = 0; i < marks.size(); i++) {
-            switch (marks.get(i)) {
+            LooseMark mark = marks.get(i);
+            this.snap(chains, mark);
+            switch (mark) {
                 case LooseMark.Hunt hunt -> this.hunt(hunt);
-                case LooseMark.Storm storm -> this.storm(storm);
-                case LooseMark.Flight flight -> this.captive(CaptiveDraw.Creature.DRAGON,
-                        this.between(flight.from(), flight.at()), (float) flight.heading(), flight.reach(), 1f, 1f);
+                case LooseMark.Storm storm -> this.storm(chains, storm);
+                case LooseMark.Flight flight -> this.flight(chains, flight);
             }
         }
         List<SpentCaptive> spent = scorcher.spentCaptives();
         for (int i = 0; i < spent.size(); i++) {
-            float gone = this.frame.progressOf(this.gameTime - spent.get(i).endedAtTick(), CAPTIVE_GONE_TICKS);
-            if (gone >= 0f && gone < 1f) {
-                this.gone(spent.get(i).last(), gone);
+            // Counted as the bare stand's pose counts it, so the captive lands on the frame before the stand holds it again.
+            int ticks = this.gameTime - spent.get(i).endedAtTick();
+            int away = awayFor(spent.get(i).last());
+            if (ticks >= 0 && ticks < away) {
+                this.gone(chains, spent.get(i).last(), Math.min(away, ticks + (float) this.interpolationAlpha));
             }
+        }
+    }
+
+    /** How many ticks a captive whose time is over, showing {@code last}, takes to be back on its chains. */
+    static int awayFor(LooseMark last) {
+        return switch (last) {
+            case LooseMark.Hunt _ -> HOME_TICKS;
+            case LooseMark.Storm _ -> CAPTIVE_GONE_TICKS + HOME_TICKS;
+            case LooseMark.Flight _ -> FLIGHT_HOME_TICKS;
+        };
+    }
+
+    /** {@code mark}'s captive bursting off its stand at its {@code chains} as it breaks loose, in a ring of its fire. */
+    private void snap(Vec2 chains, LooseMark mark) {
+        float snapped = (mark.ticks() + (float) this.interpolationAlpha) / SNAP_TICKS;
+        if (snapped < 0f || snapped >= 1f) {
+            return;
+        }
+        EffectLook[] fire = switch (mark) {
+            case LooseMark.Hunt _ -> new EffectLook[] {EffectLook.SOUL_HEAT, EffectLook.SOUL_FIRE};
+            case LooseMark.Storm _ -> new EffectLook[] {EffectLook.COLD_BREATH_CORE, EffectLook.COLD_BREATH};
+            case LooseMark.Flight _ -> new EffectLook[] {EffectLook.FIRE, EffectLook.DRAGON_FIRE};
+        };
+        float out = SNAP_FROM_CELLS + (SNAP_CELLS - SNAP_FROM_CELLS) * (float) Easing.out(snapped);
+        for (int i = 0; i < SNAP_BAND.length; i++) {
+            this.ring(fire[Math.min(i, 1)], chains, this.scale * Math.max(SNAP_FROM_CELLS, out - i * SNAP_BAND_CELLS),
+                    SNAP_BAND[i] * (1f - snapped));
         }
     }
 
@@ -177,11 +242,10 @@ final class ScorcherEffectFrameBuilder {
         float landed = Math.max(0f, landing.ticks() - 1 + (float) this.interpolationAlpha);
         Vec2 prey = this.between(hunt.from(), hunt.at());
         Vec2 leaptFrom = landing.leaptFrom();
-        float cells = (float) Math.hypot(prey.x() - leaptFrom.x(), prey.y() - leaptFrom.y()) / this.scale;
         // Every leap is quick, a long one from its chains too, since it pours from the moment it leaps: a prey can fall
         // before a slower head would reach it. A long one arcs higher.
         float leapt = Math.min(1f, landed / LEAP_TICKS);
-        float arc = this.scale * Math.max(LEAP_ARC_CELLS, LEAP_ARC_SHARE * cells);
+        float arc = this.leapArc(leaptFrom, prey);
         Vec2 head = new Vec2(leaptFrom.x() + (prey.x() - leaptFrom.x()) * leapt,
                 leaptFrom.y() + (prey.y() - leaptFrom.y()) * leapt - arc * 4f * leapt * (1f - leapt));
         float terror = (landed - LEAP_TICKS) / TERROR_RING_TICKS;
@@ -195,34 +259,90 @@ final class ScorcherEffectFrameBuilder {
         return 1f + BIGGER_PER_SOUL * hunt.souls();
     }
 
-    /** A yeti in the storm it blows, out as far as it has grown, a ring running out with each gust. */
-    private void storm(LooseMark.Storm storm) {
+    /**
+     * A yeti in the storm it blows, out as far as it has grown, a ring running out with each gust; first it leaps there
+     * from its {@code chains} as the storm rises.
+     */
+    private void storm(Vec2 chains, LooseMark.Storm storm) {
         float blown = Math.max(0f, storm.ticks() - 1 + (float) this.interpolationAlpha);
         float reach = (float) (storm.reachBefore()
                 + (storm.reach() - storm.reachBefore()) * this.interpolationAlpha);
         float shown = Math.min(1f, blown / STORM_RISE_TICKS);
         float gust = blown % ScorcherFuel.PULSE_TICKS / ScorcherFuel.PULSE_TICKS;
-        this.captive(CaptiveDraw.Creature.YETI, storm.at(), 0f, reach, YETI_SIZE, shown);
+        if (shown < 1f) {
+            // The storm is blown by the yeti, so its ground spreads only as the yeti comes down into it.
+            this.captive(CaptiveDraw.Creature.YETI, storm.at(), 0f, reach * shown * shown, 0f, shown);
+            this.captive(CaptiveDraw.Creature.YETI, arcAt(chains, storm.at(), this.leapArc(chains, storm.at()), shown), 0f, 0f,
+                    YETI_SIZE * (YETI_FLYING_SIZE + (1 - YETI_FLYING_SIZE) * shown), 1f);
+        } else {
+            this.captive(CaptiveDraw.Creature.YETI, storm.at(), 0f, reach, YETI_SIZE, 1f);
+        }
         if (blown >= ScorcherFuel.PULSE_TICKS) {
             this.ring(EffectLook.COLD_BREATH, storm.at(), reach * (float) Easing.out(gust), GUST_ALPHA * (1f - gust));
         }
     }
 
-    /** A captive {@code gone} of the way back to its chains: a head fades as it rises, a yeti roars its frost out. */
-    private void gone(LooseMark last, float gone) {
+    /**
+     * A captive {@code since} ticks after its time was over, on its way back to its {@code chains}: a head leaps home
+     * from its last prey, a yeti roars its frost out first, the Dragon flies back in from the edge it left by.
+     */
+    private void gone(Vec2 chains, LooseMark last, float since) {
         switch (last) {
-            case LooseMark.Hunt hunt -> this.captive(CaptiveDraw.Creature.DAEMON_HEAD,
-                    new Vec2(hunt.at().x(), hunt.at().y() - this.scale * RISE_CELLS * gone), 0f, 0f,
-                    sizeOf(hunt), 1f - gone);
+            case LooseMark.Hunt hunt -> this.home(CaptiveDraw.Creature.DAEMON_HEAD, hunt.at(), chains, sizeOf(hunt),
+                    since / HOME_TICKS);
             case LooseMark.Storm storm -> {
-                this.captive(CaptiveDraw.Creature.YETI, storm.at(), 0f, storm.reach(),
-                        YETI_SIZE * (1f + ROAR_SWELL * (float) Easing.out(gone)), 1f - gone);
-                this.ring(EffectLook.CRYO_BRIGHT, storm.at(), storm.reach() * (float) Easing.out(gone), 1f - gone);
-                this.ring(EffectLook.CRYO_BRIGHT, storm.at(), storm.reach() * (float) Easing.out(gone * gone), 1f - gone);
+                float roar = since / CAPTIVE_GONE_TICKS;
+                if (roar < 1f) {
+                    this.captive(CaptiveDraw.Creature.YETI, storm.at(), 0f, storm.reach(), 0f, 1f - roar);
+                    this.captive(CaptiveDraw.Creature.YETI, storm.at(), 0f, 0f,
+                            YETI_SIZE * (1f + ROAR_SWELL * (float) Math.sin(Math.PI * roar)), 1f);
+                    this.ring(EffectLook.CRYO_BRIGHT, storm.at(), storm.reach() * (float) Easing.out(roar), 1f - roar);
+                    this.ring(EffectLook.CRYO_BRIGHT, storm.at(), storm.reach() * (float) Easing.out(roar * roar), 1f - roar);
+                } else {
+                    float t = (since - CAPTIVE_GONE_TICKS) / HOME_TICKS;
+                    this.captive(CaptiveDraw.Creature.YETI, arcAt(storm.at(), chains, this.leapArc(storm.at(), chains), t), 0f, 0f,
+                            YETI_SIZE * (1f - (1f - YETI_FLYING_SIZE) * t), 1f);
+                }
             }
-            case LooseMark.Flight _ -> {
+            case LooseMark.Flight flight -> {
+                float t = (float) Easing.out(since / FLIGHT_HOME_TICKS);
+                Vec2 at = new Vec2(flight.at().x() + (chains.x() - flight.at().x()) * t,
+                        flight.at().y() + (chains.y() - flight.at().y()) * t);
+                this.captive(CaptiveDraw.Creature.DRAGON, at,
+                        (float) Math.atan2(chains.y() - flight.at().y(), chains.x() - flight.at().x()), 0f,
+                        1f - (1f - LANDING_SIZE) * t * t, 1f);
             }
         }
+    }
+
+    /**
+     * The Dragon on its flight, its swath behind it; just loose, it takes off from its {@code chains} and catches up with
+     * the flight, growing to its size.
+     */
+    private void flight(Vec2 chains, LooseMark.Flight flight) {
+        Vec2 at = this.between(flight.from(), flight.at());
+        float off = (flight.ticks() + (float) this.interpolationAlpha) / TAKE_OFF_TICKS;
+        if (off >= 1f) {
+            this.captive(CaptiveDraw.Creature.DRAGON, at, (float) flight.heading(), flight.reach(), 1f, 1f);
+            return;
+        }
+        this.captive(CaptiveDraw.Creature.DRAGON, at, (float) flight.heading(), flight.reach(), 0f, 1f);
+        float t = (float) Easing.inOut(off);
+        Vec2 up = arcAt(chains, at, this.leapArc(chains, at), t);
+        this.captive(CaptiveDraw.Creature.DRAGON, up, (float) Math.atan2(at.y() - chains.y(), at.x() - chains.x()), 0f,
+                LANDING_SIZE + (1f - LANDING_SIZE) * t, 1f);
+    }
+
+    /** A {@code creature} {@code t} of its leap home from {@code at} to its {@code chains}, shrinking as it lands. */
+    private void home(CaptiveDraw.Creature creature, Vec2 at, Vec2 chains, float size, float t) {
+        this.captive(creature, arcAt(at, chains, this.leapArc(at, chains), t), 0f, 0f,
+                size * (1f - (1f - LANDING_SIZE) * t * t), 1f);
+    }
+
+    /** How high a captive's leap from {@code from} to {@code to} arcs, in pixels: higher the longer it is. */
+    private float leapArc(Vec2 from, Vec2 to) {
+        float cells = (float) Math.hypot(to.x() - from.x(), to.y() - from.y()) / this.scale;
+        return this.scale * Math.max(LEAP_ARC_CELLS, LEAP_ARC_SHARE * cells);
     }
 
     private void captive(CaptiveDraw.Creature creature, Vec2 at, float heading, float reach, float size, float alpha) {
@@ -338,7 +458,7 @@ final class ScorcherEffectFrameBuilder {
     /** Every stream of the frame as one flame; the enemies in it burn as enemies. */
     void finish() {
         if (!this.streams.isEmpty()) {
-            this.frame.addAt(new FlameDraw(this.streams, this.scale, this.frame.tickSeconds()), 0f);
+            this.frame.addAt(FlameDraw.of(this.streams, this.scale, this.frame.tickSeconds()), 0f);
         }
     }
 }

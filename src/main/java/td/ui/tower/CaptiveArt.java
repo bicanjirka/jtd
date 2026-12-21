@@ -93,8 +93,12 @@ final class CaptiveArt {
         switch (captive.creature()) {
             case DAEMON_HEAD -> daemon(g2, captive);
             case YETI -> {
-                storm(g2, captive, EffectLooks.color(EffectLook.COLD_BREATH));
-                yeti(g2, captive);
+                if (captive.reach() > 0f) {
+                    storm(g2, captive, EffectLooks.color(EffectLook.COLD_BREATH));
+                }
+                if (captive.size() > 0f) {
+                    yeti(g2, captive);
+                }
             }
             case DRAGON -> dragon(g2, captive);
             case SOUL_FLAME -> soulFlame(g2, captive);
@@ -152,17 +156,23 @@ final class CaptiveArt {
      */
     private static void dragon(Graphics2D g2, CaptiveDraw captive) {
         float alpha = captive.alpha();
-        float length = DRAGON_CELLS * captive.unit();
+        float length = DRAGON_CELLS * captive.size() * captive.unit();
         AffineTransform before = g2.getTransform();
         g2.translate(captive.x(), captive.y());
         g2.rotate(captive.heading());
-        float swath = SWATH_CELLS * captive.unit();
-        g2.setColor(faded(EffectLooks.color(EffectLook.DRAGON_FIRE), SWATH_ALPHA * alpha));
-        g2.fill(swath(swath, captive.reach()));
-        g2.setColor(faded(EffectLooks.color(EffectLook.DRAGON_FIRE), MIDDLE_ALPHA * alpha));
-        g2.fill(swath(swath * SWATH_MIDDLE, captive.reach() * SWATH_MIDDLE));
+        if (captive.reach() > 0f) {
+            float swath = SWATH_CELLS * captive.unit();
+            g2.setColor(faded(EffectLooks.color(EffectLook.DRAGON_FIRE), SWATH_ALPHA * alpha));
+            g2.fill(swath(swath, captive.reach()));
+            g2.setColor(faded(EffectLooks.color(EffectLook.DRAGON_FIRE), MIDDLE_ALPHA * alpha));
+            g2.fill(swath(swath * SWATH_MIDDLE, captive.reach() * SWATH_MIDDLE));
+        }
+        if (captive.size() <= 0f) {
+            g2.setTransform(before);
+            return;
+        }
         AffineTransform flying = g2.getTransform();
-        g2.scale(length, WING_CELLS * captive.unit());
+        g2.scale(length, WING_CELLS * captive.size() * captive.unit());
         sides(g2, DRAGON_WING, ScorcherCaptives.DRAGON_DARK, alpha);
         sides(g2, DRAGON_WING_EDGE, ScorcherCaptives.DRAGON, alpha);
         g2.setTransform(flying);

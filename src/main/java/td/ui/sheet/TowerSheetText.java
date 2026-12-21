@@ -19,8 +19,10 @@ import td.tower.beacon.BeaconTower;
 import td.tower.mortar.MortarTower;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.TankLevel;
+import td.ui.render.ColorRole;
 import td.ui.render.IconFace;
 import td.ui.render.InfoSheet;
+import td.ui.render.Palette;
 import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Glyph;
@@ -202,10 +204,19 @@ public final class TowerSheetText {
 
     private static SheetLine.FillRow tankRow(TankLevel tank) {
         TowerTerm fuel = tank.fuel();
-        return new SheetLine.FillRow(TermLooks.faceOf(fuel), fuel.title(), tank.held(), tank.capacity(),
-                tank.most(), tank.perSecond(),
+        IconFace face = TermLooks.faceOf(fuel);
+        return new SheetLine.FillRow(face, fuel.title(), tank.held(), tank.capacity(), tank.most(), tank.perSecond(),
+                tankTone(fuel, face),
                 new SheetTooltip(TooltipKey.ofTerm("tank", fuel),
                         TermSheets.of(fuel, fuel.describe(), List.of())));
+    }
+
+    /** The colour a tank of {@code fuel} fills in on the board: the fire it burns as. */
+    private static ColorRole tankTone(TowerTerm fuel, IconFace face) {
+        if (fuel == TowerTerm.DAEMONS_BLOOD) {
+            return Palette.TOWER_TANK_SOUL;
+        }
+        return fuel == TowerTerm.YETIS_BREATH ? Palette.TOWER_TANK_COLD : face.tone();
     }
 
     private static List<SheetIcon> appliesIcons(List<AppliedEffect> applies) {

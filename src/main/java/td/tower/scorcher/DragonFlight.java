@@ -115,6 +115,6 @@ final class DragonFlight implements LooseCaptive {
 
     @Override
     public LooseMark mark() {
-        return new LooseMark.Flight(this.from, this.at, this.heading, this.width());
+        return LooseMark.Flight.of(this.from, this.at, this.heading, this.width()).withTicks(this.ticks);
     }
 }

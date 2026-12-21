@@ -30,8 +30,8 @@ final class ShatterArt {
     /** By this share of the burst every shard has landed; past this one they fade. */
     private static final float LANDED = 0.6f;
     private static final float FADES_FROM = 0.7f;
-    /** A shard lands this share of the reach out at least: the nearest still lie inside it. */
-    private static final float NEAREST = 0.7f;
+    /** A shard lands this share of the reach out at least: the nearest lie well inside it, the farthest on its edge. */
+    private static final float NEAREST = 0.4f;
     /** How many turns a shard makes in flight, at most. */
     private static final float SPIN = 0.6f;
     private static final double LIT_FACE = 0.45;
@@ -52,8 +52,10 @@ final class ShatterArt {
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.clamp(fade, 0f, 1f)));
         AffineTransform before = g2.getTransform();
         for (int i = 0; i < SHARDS; i++) {
-            double angle = (i + 0.6 * (TowerLifeArt.hash(burst.seed(), i) - 0.5)) * 2 * Math.PI / SHARDS + burst.seed();
-            float reach = burst.radius() * (NEAREST + (1 - NEAREST) * (float) TowerLifeArt.hash(burst.seed(), i + SHARDS));
+            // Each anywhere in its own share of the round: ice breaks unevenly, and evenly spaced shards lie like a dial,
+            // while angles drawn freely can leave half the round empty, a blow from one side.
+            double angle = (i + TowerLifeArt.hash(burst.seed(), i)) / SHARDS * 2 * Math.PI;
+            float reach = burst.radius() * (NEAREST + (1 - NEAREST) * (float) Math.sqrt(TowerLifeArt.hash(burst.seed(), i + SHARDS)));
             float length = (SHARD_CELLS + SHARD_MORE_CELLS * (float) TowerLifeArt.hash(burst.seed(), i + 2 * SHARDS))
                     * burst.unit();
             float height = burst.unit() * (START_CELLS * (1 - flight) + HOP_CELLS * 4 * flight * (1 - flight));

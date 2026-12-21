@@ -4,6 +4,7 @@ import td.ui.paint.StillPictures;
 import td.ui.render.FlameDraw;
 
 import java.awt.Graphics2D;
+import java.awt.Shape;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
@@ -39,7 +40,16 @@ final class FlameArt {
     }
 
     static void paint(Graphics2D g2, FlameDraw flame) {
-        StillPictures.paint(g2, flame, () -> reach(flame), g -> burn(g, flame));
+        flame.neck().ifPresentOrElse(neck -> {
+            Ellipse2D round = new Ellipse2D.Float(neck.x() - neck.radius(), neck.y() - neck.radius(), neck.radius() * 2,
+                    neck.radius() * 2);
+            StillPictures.paint(g2, flame, round::getBounds2D, g -> {
+                Shape clip = g.getClip();
+                g.clip(round);
+                burn(g, flame);
+                g.setClip(clip);
+            });
+        }, () -> StillPictures.paint(g2, flame, () -> reach(flame), g -> burn(g, flame)));
     }
 
     /** The part of the board any of it may lie on: its streams' wedges, with what their tongues and sparks overshoot. */
@@ -59,6 +69,9 @@ final class FlameArt {
             }
         }
         double room = THROWN_OFF_CELLS * flame.cellPixels();
+        for (FlameDraw.Stream s : flame.streams()) {
+            room = Math.max(room, THROWN_OFF_CELLS * flame.cellPixels() + Math.hypot(s.liftX(), s.liftY()));
+        }
         return all == null ? new Rectangle2D.Double() : new Rectangle2D.Double(all.x - room, all.y - room, all.width + room * 2, all.height + room * 2);
     }
 

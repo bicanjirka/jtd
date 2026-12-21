@@ -263,7 +263,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     public Void visitScorcherTower(Tower tower, ScorcherTower scorcher) {
         StreamLook look = scorcher.streamLook();
         double heading = scorcher.getTurretAim().radiansAt(this.turned(tower));
-        this.sprite(tower, TowerBodyLooks.kindLookOf(look), ScorcherPoses.poseOf(scorcher, look, heading),
+        this.sprite(tower, TowerBodyLooks.kindLookOf(look), ScorcherPoses.poseOf(scorcher, look, heading, this.gameTime),
                 ScorcherPoses.drawnHeading(heading));
         return null;
     }

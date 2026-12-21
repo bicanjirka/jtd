@@ -116,7 +116,7 @@ final class SoulHunt implements LooseCaptive {
 
     @Override
     public LooseMark mark() {
-        return new LooseMark.Hunt(this.from, this.at,
-                new LooseMark.Landing(this.leaptFrom, this.landedTicks, TERROR_CELLS * this.cellPixels), this.souls);
+        return LooseMark.Hunt.of(this.from, this.at,
+                new LooseMark.Landing(this.leaptFrom, this.landedTicks, TERROR_CELLS * this.cellPixels), this.souls).withTicks(this.ticks);
     }
 }

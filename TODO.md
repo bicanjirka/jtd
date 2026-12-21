@@ -434,36 +434,19 @@ Seen while its looks were redrawn (`docs/features/tower-visual-polish/sniper.md`
 - **Approach:** the gauge is every tower's and so the owner's decision: a dark plate behind it was drafted, and beside each other the
   plates of a block read as one black bar. The others only if the owner asks.
 
-### The Info pane's tank bar is one colour for every fuel
-
-A Scorcher's tank bar on the board fills in its fire's colour, violet for the Daemon, cold blue for the Yeti; the same
-tank's bar in the Info pane is tan for every fuel, so the two bars of one tank disagree.
-
-- **Where:** `td.ui.sheet.TowerSheetText`, where the Info pane's tank bar is made.
-- **Approach:** take the board's tone (`TowerGaugeArt.toneOf`) for the pane's fill, if the owner wants the pane to follow.
-
 ### Weak spots of the polished Scorcher
 
-Seen while its looks were redrawn (`docs/features/tower-visual-polish/scorcher.md`); the first five are the body's, which
-the owner approved, so they wait for the owner:
+Left after the touch-up round (`docs/features/tower-visual-polish/scorcher.md`):
 
-- the Daemon under the gun is the weakest of the three: one pale horn shows and its wings read as two dark sticks, and
-  its round face with wide eyes and no mouth is gentler than the head it hunts with;
-- tiers 0 to II differ only on the footing when squinted: the collar and the thicker hose do not change the outline;
-- the hose reads as a jug's handle on the drum, and as a tail on the empty stand;
-- Wide Nozzle's fan is a flat pale triangle, the brightest part of the tower;
-- a Tier III Yeti is the brightest mass in a dense block squinted;
-- a captive is swapped for the empty stand in one frame and appears on the board away from it, and is back on its
-  chains as its time ends: nothing is seen to leave the chains or come back to them;
-- by rule the tower pours its captive's fire while the captive is loose, so the empty stand stands beside a gun still
-  pouring the Daemon's, Dragon's or Yeti's fire;
-- Shatter's shards lie round the enemy almost evenly, like a dial.
+- the Yeti flies to its storm and back as its storm head, a flat spiky disc that can read as a badge, and turns from
+  the body on the stand into that head in one frame;
+- a Daemon aiming down the screen has its face covered by the gun;
+- a Dragon breaking loose takes off from its stand while its flight's swath already burns at the board's edge, a few
+  ticks before the Dragon reaches it.
 
-- **Where:** `ScorcherBodies`, `ScorcherCaptives`, `ScorcherCut` (the body, the hose, the nozzle), `ScorcherEffectFrameBuilder`
-  (`loose`, `gone`), `CaptiveArt`, `ShatterArt`.
-- **Approach:** the body's only if the owner asks, with a sheet of today's beside the change. The break-out: a short
-  snap at the stand in the fire's colour, the captive's first frames drawn leaving it; ask the owner whether the gun should
-  rest while its captive is out before drawing it.
+- **Where:** `CaptiveArt` (the Yeti's head), `ScorcherBodies` (the Daemon), `ScorcherEffectFrameBuilder` (`flight`).
+- **Approach:** the Yeti: draw its flight from the body on the stand, cut flat, if the owner wants the shipped head
+  changed. The Daemon: lower its head or turn it aside only if the owner finds it in play.
 
 ### A Scorcher's gun stands upright when it aims straight up the screen
 

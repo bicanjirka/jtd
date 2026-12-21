@@ -7,10 +7,11 @@ import java.awt.geom.Path2D;
 /**
  * The ground a stream burns, as its flame is drawn on it: places are a distance from its tower's centre and an angle off
  * its heading, so a band is as wide as it pours all the way out. From the nozzle's mouth it widens to the true cone.
- * {@code weight} is how much its colour tells where it meets others, less as it leaves.
+ * {@code weight} is how much its colour tells where it meets others, less as it leaves. Drawn, it leaves the nozzle where
+ * the tower holds it up, {@code liftX} and {@code liftY} off the cone's start, and comes down to the cone at its reach.
  */
 record FlameWedge(double x, double y, double heading, double from, double to, double half, double reach, double mouth,
-                  double bow, double weight, double cell, int seed) {
+                  double bow, double weight, double cell, int seed, double inner, double liftX, double liftY) {
 
     /** The nozzle's half-width, in cells. */
     private static final double MOUTH_CELLS = 0.07;
@@ -26,7 +27,8 @@ record FlameWedge(double x, double y, double heading, double from, double to, do
         double front = s.inner() + length * (1 - Math.pow(1 - s.lit(), 2));
         double tail = s.inner() + (front - s.inner()) * TAIL_OUT * Math.pow(s.spent(), 1.2);
         return new FlameWedge(s.x(), s.y(), s.headingRadians(), tail, front, s.halfWidthRadians() * widthLeft(s),
-                s.reach(), MOUTH_CELLS * cell * (1 - s.spent()), BOW + (TAIL_BOW - BOW) * s.spent(), 1 - s.spent(), cell, (int) Math.round(s.x() * 7 + s.y() * 13));
+                s.reach(), MOUTH_CELLS * cell * (1 - s.spent()), BOW + (TAIL_BOW - BOW) * s.spent(), 1 - s.spent(), cell, (int) Math.round(s.x() * 7 + s.y() * 13),
+                s.inner(), s.liftX(), s.liftY());
     }
 
     /** How much of a stream's width, and of each band's, is left as its tail leaves. */
@@ -52,11 +54,16 @@ record FlameWedge(double x, double y, double heading, double from, double to, do
     }
 
     double px(double r, double a) {
-        return this.x + r * Math.cos(this.heading + a);
+        return this.x + r * Math.cos(this.heading + a) + this.liftX * this.held(r);
     }
 
     double py(double r, double a) {
-        return this.y + r * Math.sin(this.heading + a);
+        return this.y + r * Math.sin(this.heading + a) + this.liftY * this.held(r);
+    }
+
+    /** How much of the nozzle's height the flame still has {@code r} from the tower's centre: all of it there, none at its reach. */
+    private double held(double r) {
+        return Math.clamp(1 - (r - this.inner) / Math.max(1, this.reach - this.inner), 0, 1);
     }
 
     void move(Path2D path, double r, double a) {

@@ -12,7 +12,7 @@ settled under "Decided".
 | 0 | Oil | free | An orange ball, furnace and tank in one, with a nozzle (`ScorcherWorks:206`); its fire | apart | **add** an oil drum as the body, the gun on top, C1; the fire shipped | body |
 | I | Singe | free | Nothing | tier | **add** a hot copper ring at the nozzle, C6 | body |
 | I | Wide Nozzle | stat | A flat fan of a nozzle (`ScorcherWorks:271`), none on the Dragon; a wider fire | explains | keep, on every captive, which the one gun of C1 gives | body |
-| II | Faster refill | free | Nothing | tier | **add** a thicker hose from the body to the gun, C6 | body |
+| II | Faster refill | free | Nothing | tier | **add** a steel pump under the gun, C6, C11 | body |
 | II | Daemon's Blood | pick | A dark tank and footing, a violet bead (`ScorcherWorks:210`, `278`); violet fire | apart | **add** the Daemon as the body, C1; the dark tank goes | body |
 | II | Dragon's Breath | pick | A dragon's head in the nozzle's place (`ScorcherWorks:297`); scaled fire | apart | **add** the Dragon as the body, **remove** the head, C1 | body |
 | II | Yeti's Breath | pick | Nothing on the tower; cold fire | apart | **add** the Yeti as the body, C1 | body |
@@ -68,15 +68,15 @@ the direction and no more: `scorcher-sketch.png`, with small copies at true size
 The gun, its mount and hose and the measures are `ScorcherCut`, what it stands on `ScorcherBodies`, the works `ScorcherWorks`.
 Every body puts the gun at the same height at a tier, so the stream's anchors do not depend on the captive.
 
-- **The gun:** a dark pipe to a steel mouth, a fan flaring from the pipe for Wide Nozzle. Tiers: a copper collar, a hose thin
-  until it turns fat, a bigger body, a second collar apart from the first. Aimed up the screen it turns aside and shortens,
+- **The gun:** a dark pipe to a steel mouth, a dark fan flaring from the pipe for Wide Nozzle. Tiers: a finned copper collar,
+  a broad steel pump under the gun, a bigger body, a second collar apart from the first. No hose. Aimed up the screen it turns aside and shortens,
   the Dragon's too now; straight up it still stands (`TODO.md`).
 - **One kit for all four.** Bodies of rounded faceted lumps, limbs and sheets (`CaptiveCut`), each creature turned toward the
   viewer's left so its face stays clear of the gun as it aims down the screen; one eye, pale and cold with a dark pupil
   (a lit eye is kept for Unchained ready, C4); one horn colour; one leather; one chain to a ring on the footing.
 - **The drum** is orange with dark hoops, chained to the footing; at Tier III a third hoop and a spare can in front.
-  **The Daemon** kneels, horns sweeping up and out, folded wings rising to a claw either side of the mount; at Tier III a
-  second pair of horns, wider wings and a tail. **The Dragon** lies in two turns, the lower one darker, rising to a saddle,
+  **The Daemon** kneels, its horns rising and sweeping back, slanted eyes under a scowling brow, bat wings spread out and
+  back either side of the mount; at Tier III bigger horns, wider wings and a tail. **The Dragon** lies in two turns, the lower one darker, rising to a saddle,
   three spikes on its back, its head in profile toward the viewer's left with a long snout and swept horns, chained by a
   collar; at Tier III a crest of six spikes and longer horns. **The Yeti** is the Yeti enemy's kin, pale blue with a dark
   blue face and two fangs, squatting on its fists, belted, a strap over its shoulder to the gun on its back; at Tier III a
@@ -116,9 +116,8 @@ Every body puts the gun at the same height at a tier, so the stream's anchors do
 
 ## Done with the abilities
 
-- **While its captive is loose** the gun stands on a bare iron post, the two chains it broke lying on the footing, the hose
-  hanging loose; its eyes no longer light and it no longer breathes (C4). It is back on its chains the moment its time is
-  over.
+- **While its captive is loose** the gun stands on a bare iron post, the two chains it broke lying on the footing; its eyes
+  no longer light and it no longer breathes (C4). Its way out and back is in "The touch-up round".
 - **Soul Hunt:** the Daemon's head as it is under the gun, faceted and horned, its eyes lit, riding its prey on a tongue
   of Soulfire. Its first leap is from the tower; every leap is quick, since it pours from the moment it leaps, and a long
   one arcs higher.
@@ -126,7 +125,27 @@ Every body puts the gun at the same height at a tier, so the stream's anchors do
   ground its storm reaches; the gusts' rings as they shipped.
 - **The Dragon's flight:** the red Dragon seen from above, wings spread, tail barbed, horned, over the fire it leaves, as
   wide as it burns where it is and narrowing behind it, its edges in tongues.
-- Weakest: a captive's way back is not drawn; it fades where it was and is on its chains again.
+
+## The touch-up round
+
+The owner reopened the approved body on 2026-12-21 (C11). An Opus reviewer read every film and sheet, and its findings
+were fixed: a return that stopped short of the stand, then a bare beat and a pop; a Dragon that swapped out in one frame; a
+burst that read as a range ring; a storm that spread before its Yeti landed; a pump that did not show.
+
+- **The Daemon:** both horns show, rising and sweeping back; slanted eyes under a brow; bat wings spread nearly flat, so
+  the board's view from above shows their skin.
+- **Tiers 0 to II:** Tier I a finned copper collar at the nozzle, Tier II a broad steel pump under the gun. The hose is gone.
+- **Calmer:** the Wide Nozzle fan is flat dark steel, and the Yeti's fur a step darker.
+- **Break-out:** a band of rings in the fire's colour bursts off the stand. The Daemon's head leaps from the stand to its
+  prey, the Yeti leaps to its storm, whose ground spreads as it comes down, and the Dragon takes off from the stand and
+  catches up with its flight.
+- **Return:** the head leaps home, the Yeti roars and leaps home, and the Dragon flies back from where it left the board.
+  Each shrinks as it lands, on the frame before the captive is back on its chains. The stand stays bare until then.
+- **Shatter:** each shard flies anywhere within its own share of the round, so the burst is uneven but never one-sided.
+- **The Info pane's tank bar** fills in the fire's colour, as the board's bar does.
+- **The flame leaves the nozzle:** the cone stays on the ground, but the drawn flame starts at the raised nozzle and comes
+  down to the cone at its reach. Aimed down the screen, its first stretch is painted over its own tower.
+- Speed: tick, frame build and paint level with the landed build, timed in turn, and within every limit with `--full`.
 
 ## Wrap-up
 
@@ -137,7 +156,7 @@ Every body puts the gun at the same height at a tier, so the stream's anchors do
 - **Speed:** within every limit with `--full`; a Possession Scorcher placed is no slower than before the work, and a loose
   captive, a leap or a Shatter costs about a hundredth of a millisecond a frame.
 - **Live:** a Daemon Scorcher's tile, Info pane and pictograms as before, which still fit; in play its head hunts across
-  the board while the stand stands empty. The Info pane's tank bar keeps one colour for every fuel: in `TODO.md`.
+  the board while the stand stands empty.
 
 ## Decided
 
@@ -153,6 +172,9 @@ By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's
 - **C8** The body's moving draft, as `Done with the body` describes it (2026-12-20).
 - **C9** Of two sets of captives, the second hand's Daemon and the first's Dragon and Yeti (2026-12-20).
 - **C10** The second hand's style for all four fuels; a third hand redraws the Dragon, the Yeti and the drum in it (2026-12-21).
+- **C11** The approved body is reopened: a new Daemon, tiers told apart, no hose, a calmer fan and Yeti, a drawn break-out
+  and return, Shatter's shards not like a dial, the Info pane's bar in the fire's colour, the flame leaving the nozzle. The
+  gun keeps pouring its captive's fire while the captive is loose (2026-12-21).
 
 ## Lore
 

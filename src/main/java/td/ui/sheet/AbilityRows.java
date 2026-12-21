@@ -6,6 +6,7 @@ import td.ui.paint.Easing;
 import td.ui.paint.Hud;
 import td.ui.paint.RoleColors;
 import td.ui.paint.TermIconPainter;
+import td.ui.render.ColorRole;
 import td.ui.render.IconFace;
 import td.ui.render.SheetLine;
 
@@ -91,7 +92,7 @@ final class AbilityRows {
         this.gaugeLine(fill.face(), fill.name(), column, g2 -> {
             float held = fill.held() / fill.capacity();
             float nextSecond = Math.clamp(held + fill.perSecond() / fill.capacity(), 0f, 1f);
-            paintFilled(g2, fill.face(), Math.max(held, nextSecond), barWidth);
+            paintFilled(g2, fill.tone(), Math.max(held, nextSecond), barWidth);
             paintShare(g2, held, nextSecond, barWidth);
             paintBorder(g2, barWidth);
             paintText(g2, TermNumbers.whole(fill.held()) + " / " + TermNumbers.whole(fill.capacity()), barWidth);
@@ -322,9 +323,13 @@ final class AbilityRows {
 
     /** A bar's ground with its top-left corner at the origin, {@code share} of it filled in {@code face}'s colour. */
     private static void paintFilled(Graphics2D g2, IconFace face, float share, int barWidth) {
+        paintFilled(g2, face.tone(), share, barWidth);
+    }
+
+    private static void paintFilled(Graphics2D g2, ColorRole role, float share, int barWidth) {
         g2.setColor(BAR_BACKGROUND);
         g2.fill(new Rectangle2D.Float(0, 0, barWidth, BAR_HEIGHT));
-        Color tone = TermIconPainter.ink(face.tone());
+        Color tone = TermIconPainter.ink(role);
         g2.setColor(new Color(tone.getRed(), tone.getGreen(), tone.getBlue(), FILL_ALPHA));
         g2.fill(new Rectangle2D.Float(0, 0, barWidth * Math.clamp(share, 0f, 1f), BAR_HEIGHT));
     }
