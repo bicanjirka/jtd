@@ -4,13 +4,15 @@
 > Written for one builder who implements every phase in order on the branch `player-spells`, and one reviewer who
 > accepts each phase. **This file and the files in `docs/plans/player-spells/` are all a reader needs.**
 
-**Progress:** phases 1 to 7 are done (phase 7: `a271dccc9`); phases 3 to 7 are not yet reviewed by Fable. The
-player casts the six tower spells, the Aerie's two, and the Rift's Tether and Breach, each with a draft look; towers
-cast them themselves only under the playtest rule, which the balance tools and the harness turn on. Next: phases 8 to
-10, starting with a rebase onto main. Worktree `C:\Users\juras\AppData\Local\Temp\claude\spells\work`; the
-harness base for the branch is stored (taken before phase 2); the `--full` run after phase 7 is within for tick, frame
-build and paint, and over only on the side panels' pulse, which the branch does not touch. Each phase's deviations are
-in its commit body.
+**Progress:** phases 1 to 8 are done (phase 8: `2cde8da90`); phases 3 to 8 are not yet reviewed by Fable. The
+player casts the six tower spells, the Aerie's two, the Rift's Tether and Breach, and the Beacon's Lightfall, each with
+a draft look; towers cast them themselves only under the playtest rule, which the balance tools and the harness turn
+on. Next: phases 9 and 10, starting with a rebase onto main; phase 9 opens with the Mortar's debt, whose split into
+`MortarGuns`, `MortarScene` and `MortarNodeWords` is drafted, not compiled, in
+`C:\Users\juras\AppData\Local\Temp\claude\spells\mortar-split` (a head start, not a decision). Worktree
+`C:\Users\juras\AppData\Local\Temp\claude\spells\work`; the harness base for the branch is stored (taken before
+phase 2); the `--full` run after phase 7 is within for tick, frame build and paint, and over only on the side panels'
+pulse, which the branch does not touch. Each phase's deviations are in its commit body.
 
 ## How to read this plan
 
