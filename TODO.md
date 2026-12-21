@@ -248,6 +248,15 @@ unnecessary, and every mutation lands on a deterministic tick boundary.
   the same way while the EDT mutates the world directly. If recorded human sessions become a goal,
   this stops being indirection and starts being the feature - do it then, and not before.
 
+### A second level in one preview run sleeps through its waves
+
+In one `PreviewBoard` run, the towers of a level loaded after another stay asleep while a wave walks: an Aerie's birds
+circle through the fight. Loaded alone, the same scene wakes them. Seen in the Aerie's wrap-up films; the cause, the
+wave clock or the game time carried over from the first level, is not found.
+
+- **Where:** `PreviewBoard`'s `level` (`jtd-run`) and what `TowerCalm.wakeOf` reads (`WaveAnnouncer.tickOfWave`).
+- **Approach:** find with the debugger which clock carries over; check that a level loaded in the game starts it afresh.
+
 ## Levels
 
 ### The Keeper's wind-up shows on its threads only
@@ -467,6 +476,24 @@ its face covered by the gun.
 
 - **Where:** `ScorcherBodies` (the Daemon).
 - **Approach:** lower its head or turn it aside, only if the owner finds it in play.
+
+### Weak spots of the polished Aerie
+
+Left by the owner after the wrap-up's review (`docs/features/tower-visual-polish/aerie.md`):
+
+- one ruby red and one spike carry four things: a Ruby wake inside an Ice Shockwave reads as a second, weaker front, and
+  a Ruby missile through the front is lost among its crystals;
+- the plain spire reads as a rocket on its pad: a straight shaft, a nose cone, blades splayed like fins;
+- a Moonstone's gauge of seven places is wider than its cell, a block hides the gauges of the towers behind, and a row
+  that empties as it loads is seven dark beads;
+- seen in the live pass: the Alarm's pictogram is still a ringing bell, which the board no longer has; the lit window
+  and the birds taking wing say it there. The Nest's crystals still stand in a bowl.
+
+- **Where:** `IceWakeArt`, `IceFrontArt` and the Ruby's missile; `AerieWorks.aerie` (`FROST_BLADES`, the crown);
+  `NestGaugeArt` and where `TowerGaugeFrameBuilder` places a gauge; `TowerTermPictograms` (`tower.alarm`, `tower.nest`).
+- **Approach:** frequent and rare told apart by more than size; blades and crown uneven enough to read as grown ice;
+  the gauge is every tower's and so the owner's decision, with the Sniper's above. For the Alarm, the owner decides
+  whether a bell still names it; if not, a lit arched window.
 
 ### A Scorcher's gun stands upright when it aims straight up the screen
 

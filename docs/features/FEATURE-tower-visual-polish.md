@@ -1,8 +1,8 @@
 # Feature Request: Tower visual polish
 
 > **Status: in progress, one tower at a time,** by the `jtd-visual-polish-of-tower` skill. The Mortar, the
-> Sniper, the Scorcher, the Beacon and the Burst are done, and every tower's inventory is taken and approved. The Obelisk
-> and the Aerie are next, side by side.
+> Sniper, the Scorcher, the Beacon, the Burst and the Aerie are done, and every tower's inventory is taken and approved.
+> The Obelisk is last.
 
 ## Summary
 
@@ -20,7 +20,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 | Sniper | ✅ | ✅ | ✅ | ✅ | none | none | ✅ |
 | Burst, Stormcaller, Hexer | ✅ | ✅ | ✅ | ✅ | none | ✅ | ✅ |
 | Scorcher | ✅ | ✅ | ✅ | ✅ | none | ✅ | ✅ |
-| Aerie | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | |
+| Aerie | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Obelisk | ✅ | | | | | | |
 | Beacon | ✅ | ✅ | ✅ | none | ✅ | ✅ | ✅ |
 
@@ -35,8 +35,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 
 ## Current state (what exists today)
 
-- The bodies of the towers done are flat; the Obelisk's and the Aerie's are the painted set of the tower revamp, on the new
-  footing.
+- The bodies of the towers done are flat; the Obelisk's is the painted set of the tower revamp, on the new footing.
 - Every tower shows its tier by the shared ladder in its footing. What a tier gave shows only on the towers done.
 - A node shows on a tower as a cue on one of its parts, or, where a fork or a pick remakes the tower, as a look of its
   own. No list says which node shows what, or why one shows and its sibling does not.
