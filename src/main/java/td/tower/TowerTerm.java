@@ -129,7 +129,8 @@ public enum TowerTerm implements Term {
     MENHIR("Menhir", Side.BUFF, "an Obelisk's spell: a stone dropped on a path cell that no enemy walks into while it "
             + "stands; the crowd waiting behind it gains {}, and a Boss waiting there soon breaks it", EffectKind.TOLL),
     TITHE("Tithe", Side.BUFF, "the Obelisk's currency: every " + MenhirMechanic.TOLLS_PER_UNIT + " {} the enemies in its "
-            + "field gain earn one; the {} its stone's own crowd gains earns none", EffectKind.TOLL, EffectKind.TOLL),
+            + "field gain earn one; the {} a stone gives, or its stone's own crowd gains, earns none",
+            EffectKind.TOLL, EffectKind.TOLL),
     FRAILTY("Frailty", Side.BUFF, "each stack of {} makes the enemy take more damage from every source", EffectKind.TOLL),
     KINSHIP("Kinship", Side.BUFF, "towers in a Beacon's {}, the Beacon too, learn faster for every other kind of tower "
             + "in the same light, the Beacon counted", LIGHT),

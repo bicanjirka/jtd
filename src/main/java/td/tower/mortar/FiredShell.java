@@ -29,6 +29,11 @@ record FiredShell(ShellKind kind, Optional<ShellKind> carried, TowerStats stats,
             this.calls = calls;
             this.charges = charges;
         }
+
+        /** Where a shell a Flare of this source calls comes from: a strike's Flare calls shells that charge nothing. */
+        Source answer() {
+            return this == STRUCK ? CALLED_BY_STRIKE : CALLED;
+        }
     }
 
     /** {@code held} fired at the Mortar's own aim, at {@code stats}. */
@@ -36,9 +41,9 @@ record FiredShell(ShellKind kind, Optional<ShellKind> carried, TowerStats stats,
         return new FiredShell(held.kind(), held.carried(), stats, Source.AIMED);
     }
 
-    /** {@code held} fired at a landing's call, at {@code stats}: it calls nothing; one a strike's Flare called charges nothing. */
-    static FiredShell called(HeldShell held, TowerStats stats, boolean byStrike) {
-        return new FiredShell(held.kind(), held.carried(), stats, byStrike ? Source.CALLED_BY_STRIKE : Source.CALLED);
+    /** {@code held} fired at a landing's call, at {@code stats}, from {@code source}, the call's answer. */
+    static FiredShell called(HeldShell held, TowerStats stats, Source source) {
+        return new FiredShell(held.kind(), held.carried(), stats, source);
     }
 
     /** {@code held} dropped by an Air Strike, at {@code stats}. */
@@ -54,11 +59,6 @@ record FiredShell(ShellKind kind, Optional<ShellKind> carried, TowerStats stats,
     /** Whether, landing on an enemy, it charges an Air Strike. */
     boolean charges() {
         return this.source.charges;
-    }
-
-    /** Whether an Air Strike dropped it. */
-    boolean struck() {
-        return this.source == Source.STRUCK;
     }
 
     /** How it goes off: a Normal that carries a payload goes off as that payload, at its own blast. */

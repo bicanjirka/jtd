@@ -55,8 +55,11 @@ record MobTick(DefinedEnemyMob mob, GameWorld world) {
 
     private void runLive(int gameTime) {
         this.mob.life().fight().fightsOn(gameTime);
-        // Read before its effects tick: one in its last tick must still slow this tick's movement.
-        float speed = this.mob.stats().speed();
+        // Read before its effects tick: one in its last tick must still slow this tick's movement. A stone's cap
+        // comes first too, so what goes by the ground walked goes by the step it may take.
+        LaneBlocks blocks = this.world.enemies().laneBlocks();
+        float own = this.mob.stats().speed();
+        float speed = blocks.isEmpty() ? own : (float) blocks.allowed(this.mob, own);
         this.tickEffects(speed, gameTime);
         if (this.mob.isDead()) {
             return;
@@ -64,8 +67,7 @@ record MobTick(DefinedEnemyMob mob, GameWorld world) {
         if (this.mob.life().followPhase(gameTime, this.mob.motion().piece())) {
             this.mob.stats().invalidate();
         }
-        LaneBlocks blocks = this.world.enemies().laneBlocks();
-        PathMotion.Step step = this.mob.motion().advance(blocks.isEmpty() ? speed : blocks.allowed(this.mob, speed));
+        PathMotion.Step step = this.mob.motion().advance(speed);
         this.mob.moments().past().addWalk(this.mob.motion().walked(1));
         if (step == PathMotion.Step.ENDED) {
             this.mob.life().fight().reached(this.mob.pathShare());

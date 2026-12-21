@@ -4,15 +4,16 @@
 > Written for one builder who implements every phase in order on the branch `player-spells`, and one reviewer who
 > accepts each phase. **This file and the files in `docs/plans/player-spells/` are all a reader needs.**
 
-**Progress:** phases 1 to 8 are done (phase 8: `2cde8da90`); phases 3 to 8 are not yet reviewed by Fable. The
-player casts the six tower spells, the Aerie's two, the Rift's Tether and Breach, and the Beacon's Lightfall, each with
-a draft look; towers cast them themselves only under the playtest rule, which the balance tools and the harness turn
-on. Next: phases 9 and 10, starting with a rebase onto main; phase 9 opens with the Mortar's debt, whose split into
-`MortarGuns`, `MortarScene` and `MortarNodeWords` is drafted, not compiled, in
-`C:\Users\juras\AppData\Local\Temp\claude\spells\mortar-split` (a head start, not a decision). Worktree
-`C:\Users\juras\AppData\Local\Temp\claude\spells\work`; the harness base for the branch is stored (taken before
-phase 2); the `--full` run after phase 7 is within for tick, frame build and paint, and over only on the side panels'
-pulse, which the branch does not touch. Each phase's deviations are in its commit body.
+**Progress:** phases 1 to 10 are done (phase 9: `74a1010c4`, phase 10: `da9ca9033`); phases 3 to 8 are not yet
+reviewed by Fable. The player casts the six tower spells, the Aerie's two, the Rift's Tether and Breach, and the new
+Lightfall, Air Strike and Menhir, each with a draft look; towers cast them themselves only under the playtest rule,
+which the balance tools and the harness turn on. Next: the polish phases 11 to 13, then phase 14. Worktree
+`C:\Users\juras\AppData\Local\Temp\claude\spells\work`. The short run after phase 10 is within every limit; it reads
+slower than the branch's base on the tick (p99 about +35 %), and as much already at phase 8: timed in turn in one
+sitting, phase 10 and phase 8 tick alike (p50 0.108 against 0.111 ms, p99 0.47 against 0.44 ms), while their games
+differ. Phase 14's `--full` run judges it. Bases with `pick=mortar.air_strike`, `pick=obelisk.menhir` and
+`pick=beacon.lightfall` are stored; `only=OBELISK` with the Menhir picked reads tick p99 0.25 ms, frame build p99
+0.24 ms, paint p99 9.8 ms. Each phase's deviations are in its commit body.
 
 ## How to read this plan
 

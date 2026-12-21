@@ -171,6 +171,7 @@ public final class ObeliskTower implements TowerKind {
         this.fight.fullTollInside = false;
         this.fight.inside = List.of();
         this.fight.under.clear();
+        this.fight.stonesReached = List.of();
     }
 
     @Override
@@ -184,6 +185,7 @@ public final class ObeliskTower implements TowerKind {
         if (menhir) {
             this.menhir.earn(inside);
         }
+        this.fight.stonesReached = this.menhir.reached();
         int due = inside.isEmpty() ? 0 : this.fight.clock.shotsDue();
         int pace = this.tollPace();
         List<TowerStats> shots = this.fight.shots;
@@ -360,7 +362,7 @@ public final class ObeliskTower implements TowerKind {
         for (int i = 0; i < under.size(); i++) {
             reached.add(under.get(i));
         }
-        reached.addAll(this.menhir.reached());
+        reached.addAll(this.fight.stonesReached);
     }
 
     /** The stones it dropped on the lanes. */
@@ -393,6 +395,8 @@ public final class ObeliskTower implements TowerKind {
         private final List<EnemyMob> under = new ArrayList<>();
         /** Who stood in the field this tick; replaced every tick. */
         private List<EnemyMob> inside = List.of();
+        /** Whom its Menhirs reached this tick, while it acted; none while it stands down. */
+        private List<EnemyMob> stonesReached = List.of();
         private boolean fullTollInside;
         private OptionalInt lastKnell = OptionalInt.empty();
 

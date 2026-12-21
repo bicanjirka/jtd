@@ -21,6 +21,33 @@ class ArcLengthPathTest {
     }
 
     @Test
+    void aPathRoundACornerInsideACircleRunsInItAsOneStretch() {
+        ArcLengthPath path = ArcLengthPath.of(new Path(List.of(new Vec2(0, 0), new Vec2(100, 0), new Vec2(100, 100))))
+                .orElseThrow();
+
+        List<ArcLengthPath.Span> spans = path.spansWithin(100, 0, 10);
+
+        assertThat(spans).hasSize(1);
+        assertThat(spans.getFirst().from()).isCloseTo(90, within(1e-9));
+        assertThat(spans.getFirst().to()).isCloseTo(110, within(1e-9));
+    }
+
+    @Test
+    void aPathThatCrossesACircleTwiceRunsInItTwiceInTheOrderItWalksAndOneThatPassesByNever() {
+        ArcLengthPath path = ArcLengthPath.of(new Path(List.of(new Vec2(0, 0), new Vec2(100, 0), new Vec2(100, 40),
+                new Vec2(0, 40)))).orElseThrow();
+
+        List<ArcLengthPath.Span> spans = path.spansWithin(50, 20, 25);
+
+        assertThat(spans).hasSize(2);
+        assertThat(spans.get(0).from()).isCloseTo(35, within(1e-9));
+        assertThat(spans.get(0).to()).isCloseTo(65, within(1e-9));
+        assertThat(spans.get(1).from()).isCloseTo(175, within(1e-9));
+        assertThat(spans.get(1).to()).isCloseTo(205, within(1e-9));
+        assertThat(path.spansWithin(50, 80, 25)).isEmpty();
+    }
+
+    @Test
     void aPathWithFewerThanTwoPointsHasNoArcLength() {
         Path path = new Path(List.of(new Vec2(5, 5)));
 

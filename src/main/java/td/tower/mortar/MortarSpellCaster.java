@@ -16,6 +16,7 @@ import td.util.ThreadConfined;
 import td.util.TickRate;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -94,7 +95,7 @@ final class MortarSpellCaster implements SpellCaster {
 
     private static List<HeldShell> plainLoad(MortarSpec spec) {
         HeldShell normal = MortarShells.asFired(HeldShell.behind(ShellKind.NORMAL, Optional.empty()), spec);
-        return List.of(normal, normal, normal).subList(0, AirStrikeMechanic.SHELLS);
+        return Collections.nCopies(AirStrikeMechanic.SHELLS, normal);
     }
 
     @Override

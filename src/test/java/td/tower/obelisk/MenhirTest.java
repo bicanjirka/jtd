@@ -4,15 +4,19 @@ import org.junit.jupiter.api.Test;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
+import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
 import td.enemy.Rank;
+import td.enemy.SpawnParameters;
 import td.fixtures.BoardFixtures;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
+import td.fixtures.LevelFixtures;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Path;
 import td.path.Vec2;
+import td.stat.TowerFreeze;
 import td.term.TermText;
 import td.tower.ComposedTower;
 import td.tower.ability.AbilityCharge;
@@ -86,13 +90,30 @@ class MenhirTest {
 
     /** Ticks the enemies, then the tower, as the engine orders them, for {@code ticks}. */
     private void play(ComposedTower<ObeliskTower> tower, int ticks) {
+        this.play(List.of(tower), ticks);
+    }
+
+    /** Ticks the enemies, then each tower in the order given, for {@code ticks}. */
+    private void play(List<ComposedTower<ObeliskTower>> towers, int ticks) {
         for (int end = this.tick + ticks; this.tick < end; this.tick++) {
             for (EnemyMob enemy : this.world.enemies().getEnemies()) {
                 enemy.doTick(this.tick);
             }
-            tower.beginTick(this.tick);
-            tower.doTick(this.tick);
+            for (ComposedTower<ObeliskTower> tower : towers) {
+                tower.beginTick(this.tick);
+                tower.doTick(this.tick);
+            }
         }
+    }
+
+    /** A walker on lane {@code lane} of the world's level. */
+    private DefinedEnemyMob walkerOn(int lane) {
+        EnemyDefinition definition = EnemyFixtures.simpleDefinition("walker").withBaseSpeed(SPEED);
+        DefinedEnemyMob mob = new DefinedEnemyMob(definition, this.world,
+                SpawnParameters.atSlot(0, definition.baseSpeed(), definition.baseHealth(), definition.price(), lane),
+                Rank.GRUNT);
+        this.world.enemies().add(mob);
+        return mob;
     }
 
     private static double along(DefinedEnemyMob mob) {
@@ -115,6 +136,27 @@ class MenhirTest {
         assertThat(first).isTrue();
         assertThat(onTheFirst).isFalse();
         assertThat(further).isTrue();
+    }
+
+    @Test
+    void aStoneOnACrossingHoldsBothLanesAndACellNearOneLanesStartIsRefused() {
+        double across = (20 + 0.5) * SCALE;
+        this.world.installLevel(LevelFixtures.lanes(SCALE,
+                new Path(List.of(new Vec2(0, (LANE_ROW + 0.5) * SCALE), new Vec2(40 * SCALE, (LANE_ROW + 0.5) * SCALE))),
+                new Path(List.of(new Vec2(across, 0), new Vec2(across, 20 * SCALE)))));
+        ComposedTower<ObeliskTower> tower = this.farObelisk();
+        DefinedEnemyMob along = this.walkerOn(0);
+        DefinedEnemyMob down = this.walkerOn(1);
+        tower.fillAbilityBars();
+
+        boolean nearTheStart = caster(tower).cast(SpellAim.at(cell(20, 1)));
+        boolean onTheCrossing = drop(tower, 20);
+        this.play(tower, (int) Math.ceil(20 * SCALE / SPEED) + SECOND);
+
+        assertThat(nearTheStart).isFalse();
+        assertThat(onTheCrossing).isTrue();
+        assertThat(along.position().x()).isBetween(20.0 * SCALE - SPREAD, 20.0 * SCALE);
+        assertThat(down.position().y()).isBetween(LANE_ROW * SCALE - SPREAD, (double) LANE_ROW * SCALE);
     }
 
     @Test
@@ -191,6 +233,41 @@ class MenhirTest {
     }
 
     @Test
+    void aStonesTimeRunsOnWhileItsObeliskIsFrozen() {
+        ComposedTower<ObeliskTower> tower = this.farObelisk();
+        this.walker(Rank.GRUNT);
+        drop(tower, STONE_CELL);
+
+        this.world.towerFreezes().freeze(tower.origin(),
+                TowerFreeze.onPicked(0, 0, this.tick, this.tick + 2 * MenhirMechanic.TICKS));
+        this.play(tower, MenhirMechanic.TICKS + 1);
+
+        assertThat(this.world.enemies().laneBlocks().isEmpty()).isTrue();
+    }
+
+    @Test
+    void theBurstChargesNoBarThoughAnotherObeliskWhoseFieldHoldsTheCrowdLooksFirst() {
+        ComposedTower<ObeliskTower> looksFirst = this.obelisk(STONE_CELL - 2, LANE_ROW - 1,
+                spec -> spec.withRune(StoneLook.STILLNESS, RuneStrike.dazing(SECOND)));
+        ComposedTower<ObeliskTower> tower = this.obelisk(STONE_CELL - 2, LANE_ROW + 1, spec -> spec);
+        DefinedEnemyMob waiting = this.walker(Rank.GRUNT);
+        drop(tower, STONE_CELL);
+        int endsAt = this.tick - 1 + MenhirMechanic.TICKS;
+        this.play(List.of(looksFirst, tower), endsAt - this.tick);
+        float before = bar(tower);
+        float otherBefore = bar(looksFirst);
+        int tally = waiting.tally(EffectKind.TOLL);
+
+        this.play(List.of(looksFirst, tower), 3);
+
+        double fromTower = Math.hypot(waiting.position().x() - tower.getX(), waiting.position().y() - tower.getY());
+        assertThat(fromTower).isLessThan(tower.getRangeReal());
+        assertThat(waiting.tally(EffectKind.TOLL)).isEqualTo(tally + MenhirMechanic.BURST_STACKS);
+        assertThat(bar(tower)).isEqualTo(before);
+        assertThat(bar(looksFirst)).isEqualTo(otherBefore);
+    }
+
+    @Test
     void itsObeliskSoldTheStoneIsGoneAtOnceWithNoBurst() {
         ComposedTower<ObeliskTower> tower = this.farObelisk();
         this.world.towers().add(tower);
@@ -220,7 +297,7 @@ class MenhirTest {
     }
 
     @Test
-    void tollGainedInItsFieldFillsItsBarATenthOfAUnitEach() {
+    void tollGainedInItsFieldFillsItsBarByTheTollsAUnitTakes() {
         ComposedTower<ObeliskTower> tower = this.obelisk(5, 15, spec -> spec);
         FakeEnemyMob inside = FakeEnemyMob.at(tower.getX(), tower.getY());
         this.world.enemies().setEnemies(new EnemyMob[] {inside});

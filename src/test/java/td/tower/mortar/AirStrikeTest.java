@@ -117,7 +117,7 @@ class AirStrikeTest {
     }
 
     @Test
-    void aPlainStrikeDropsItsShellsTwoCellsApartFromWhereTheLineStartsAlongIt() {
+    void aPlainStrikeDropsItsShellsAGapApartFromWhereTheLineStartsAlongIt() {
         ComposedTower<MortarTower> tower = this.mortar(AIR_STRIKE);
         Vec2 from = cell(8, 12);
 

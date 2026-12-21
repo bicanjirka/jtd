@@ -1,6 +1,7 @@
 package td.enemy;
 
 import org.junit.jupiter.api.Test;
+import td.damage.Damage;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.fixtures.BoardFixtures;
@@ -100,6 +101,34 @@ class LaneBlocksTest {
 
         assertThat(carried).isLessThan(ENTRY);
         assertThat(at(mob)).isBetween(ENTRY - SPREAD, ENTRY);
+    }
+
+    @Test
+    void aWalkerOnlyMarkedForACarryStillWaitsBehindTheStone() {
+        DefinedEnemyMob mob = this.walker();
+        this.stone();
+
+        mob.carryBack(10 * REACH_TICKS, SCALE, SPEED);
+        for (int i = 0; i < REACH_TICKS; i++) {
+            mob.holdUp();
+            this.walk(1);
+        }
+
+        assertThat(mob.isCarried()).isTrue();
+        assertThat(at(mob)).isBetween(ENTRY - SPREAD, ENTRY);
+    }
+
+    @Test
+    void aBleedingWalkerWaitingAtTheStoneLosesNothingWhileItStands() {
+        DefinedEnemyMob mob = this.walker();
+        this.stone();
+        this.walk(REACH_TICKS);
+        List<Damage> bled = new ArrayList<>();
+
+        mob.applyEffect(Effect.bleeding(100, 1000, bled::add));
+        this.walk(20);
+
+        assertThat(bled).isEmpty();
     }
 
     @Test

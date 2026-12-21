@@ -4,8 +4,8 @@ import td.path.ArcLengthPath;
 import td.path.Vec2;
 import td.util.ThreadConfined;
 
-import java.util.ArrayList;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalDouble;
@@ -32,10 +32,8 @@ public final class LaneBlock {
     private final BooleanSupplier stands;
     /** Where each course runs inside it, found once a course; a lookup, never walked. */
     private final Map<ArcLengthPath, List<ArcLengthPath.Span>> spans = new IdentityHashMap<>();
-    /** How far behind the entry each mob that came waits; a lookup, never walked. */
-    private final Map<DefinedEnemyMob, Double> backs = new IdentityHashMap<>();
-    /** Every mob that came, in the order it came. */
-    private final List<DefinedEnemyMob> came = new ArrayList<>();
+    /** Every mob that came, in the order it came, and how far behind the entry it waits. */
+    private final Map<DefinedEnemyMob, Double> came = new LinkedHashMap<>();
 
     /**
      * A stone at {@code centre} blocking {@code radius} round it, its crowd {@code spread} long behind it, in board
@@ -58,7 +56,10 @@ public final class LaneBlock {
 
     /** Where {@code course} runs inside it, the nearest first. */
     private List<ArcLengthPath.Span> spansOf(ArcLengthPath course) {
-        return this.spans.computeIfAbsent(course, path -> path.spansWithin(this.centre.x(), this.centre.y(), this.radius));
+        if (!this.spans.containsKey(course)) {
+            this.spans.put(course, course.spansWithin(this.centre.x(), this.centre.y(), this.radius));
+        }
+        return this.spans.get(course);
     }
 
     /**
@@ -74,14 +75,18 @@ public final class LaneBlock {
             if (at >= entry || at + step < entry - this.spread) {
                 return step;
             }
-            double back = this.backs.computeIfAbsent(mob, _ -> {
-                this.came.add(mob);
-                double share = this.came.size() * GOLDEN;
-                return this.spread * (share - Math.floor(share));
-            });
-            return Math.clamp(entry - back - at, 0.0, step);
+            return Math.clamp(entry - this.placeOf(mob) - at, 0.0, step);
         }
         return step;
+    }
+
+    /** How far behind the entry {@code mob} waits: given as it first comes, by the order it came alone. */
+    private double placeOf(DefinedEnemyMob mob) {
+        if (!this.came.containsKey(mob)) {
+            double share = (this.came.size() + 1) * GOLDEN;
+            this.came.put(mob, this.spread * (share - Math.floor(share)));
+        }
+        return this.came.get(mob);
     }
 
     /** The entry of the stretch inside it that {@code at} on {@code course} stands in, if it stands in one. */
@@ -112,8 +117,7 @@ public final class LaneBlock {
      * yet in the circle or past it.
      */
     public void addWaiting(List<EnemyMob> waiting) {
-        for (int i = 0; i < this.came.size(); i++) {
-            DefinedEnemyMob mob = this.came.get(i);
+        for (DefinedEnemyMob mob : this.came.keySet()) {
             if (mob.validTarget() && LaneBlocks.walks(mob)) {
                 mob.motion().course().filter(course -> this.waitsAt(course, mob.motion().distance()))
                         .ifPresent(_ -> waiting.add(mob));

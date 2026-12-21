@@ -16,6 +16,7 @@ import td.tower.TowerParts;
 import td.tower.TowerSite;
 import td.tower.TurnClock;
 import td.tower.ability.AbilityCharge;
+import td.tower.spell.AimMark;
 import td.tower.spell.SpellCaster;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.upgrade.OwnedMechanics;
@@ -50,10 +51,16 @@ public final class Menhir {
     private final ObeliskSpellCaster caster;
     /** The stones standing, then the fallen ones a frame still shows, in the order they fell. */
     private List<Stone> stones = new ArrayList<>();
-    /** Whom its stones reach this tick: those waiting behind them; refilled every tick. */
+    /**
+     * Whom its stones reach this tick: those waiting behind them, and those a stone's burst reached this tick or the
+     * one before, since the look that sees a burst may come a tick later; refilled every tick.
+     */
     private final List<EnemyMob> reached = new ArrayList<>();
-    /** The field as its Obelisk last settled it; replaced only when the spec is another. */
-    private Optional<ObeliskSpec> field = Optional.empty();
+    /** Whom a stone's burst reached this tick, for the next tick's reach. */
+    private List<EnemyMob> burst = new ArrayList<>();
+    private List<EnemyMob> burstBefore = new ArrayList<>();
+    /** The field as its Obelisk last settled it: bare, reaching nobody, before its first tick. */
+    private ObeliskSpec field;
 
     Menhir(OwnedMechanics<ObeliskMechanic> mechanics, TowerParts parts, EnemyRegistry enemies, LaneBlocks blocks,
            Supplier<List<Path>> paths, StoneSky sky) {
@@ -66,6 +73,7 @@ public final class Menhir {
         this.blocks = blocks;
         this.paths = paths;
         this.sky = sky;
+        this.field = ObeliskSpec.from(this.site.viewpoint(0f));
         this.caster = new ObeliskSpellCaster(this, this.site, enemies);
     }
 
@@ -118,12 +126,13 @@ public final class Menhir {
         double middleY = (cellY + 0.5) * this.cell();
         Optional<Vec2> place = Optional.empty();
         double nearest = this.cell() / 2;
+        double radius = LaneBlock.RADIUS_CELLS * this.cell();
         for (ArcLengthPath lane : this.lanes()) {
             ArcLengthPath.Nearest near = lane.nearest(middleX, middleY);
             if (near.distance() > this.cell() / 2) {
                 continue;
             }
-            if (near.along() < this.spread()) {
+            if (near.along() - radius < this.spread()) {
                 return Optional.empty();
             }
             if (near.distance() <= nearest) {
@@ -131,9 +140,27 @@ public final class Menhir {
                 place = Optional.of(lane.poseAt(near.along()).position());
             }
         }
-        boolean held = this.standing().anyMatch(stone -> (int) Math.floor(stone.block.centre().x() / this.cell()) == cellX
-                && (int) Math.floor(stone.block.centre().y() / this.cell()) == cellY);
+        boolean held = this.blocks.holdsSquare(cellX * this.cell(), cellY * this.cell(), this.cell());
         return held ? Optional.empty() : place;
+    }
+
+    /**
+     * Where the crowd of a stone that stood at {@code place} would wait: on each lane through its circle, the spread
+     * before where that lane enters it, by lane index and distance along it.
+     */
+    List<AimMark> crowdAt(Vec2 place) {
+        List<Path> paths = this.paths.get();
+        double radius = LaneBlock.RADIUS_CELLS * this.cell();
+        List<AimMark> stretches = new ArrayList<>();
+        for (int index = 0; index < paths.size(); index++) {
+            int lane = index;
+            ArcLengthPath.of(paths.get(index)).ifPresent(path -> {
+                for (ArcLengthPath.Span span : path.spansWithin(place.x(), place.y(), radius)) {
+                    stretches.add(new AimMark.Stretch(lane, Math.max(0, span.from() - this.spread()), span.from()));
+                }
+            });
+        }
+        return stretches;
     }
 
     private Stream<Stone> standing() {
@@ -145,20 +172,22 @@ public final class Menhir {
      * is shoved behind it and Dazed. Whether it fell.
      */
     boolean drop(Vec2 at) {
-        Optional<AbilityCharge> charge = this.charge().filter(AbilityCharge::isReady);
-        Optional<Vec2> place = this.placeFor(at);
-        if (charge.isEmpty() || place.isEmpty()) {
-            return false;
-        }
-        LaneBlock block = new LaneBlock(place.get(), LaneBlock.RADIUS_CELLS * this.cell(), this.spread(),
+        return this.charge().filter(AbilityCharge::isReady)
+                .flatMap(charge -> this.placeFor(at).map(place -> {
+                    this.standAt(place);
+                    charge.spend();
+                    return true;
+                })).orElse(false);
+    }
+
+    private void standAt(Vec2 place) {
+        LaneBlock block = new LaneBlock(place, LaneBlock.RADIUS_CELLS * this.cell(), this.spread(),
                 () -> !this.hits.zoneOwner().isGone());
         for (EnemyMob shoved : this.blocks.stand(block, this.enemies)) {
             this.hits.apply(shoved, sink -> Effect.dazed(MenhirMechanic.DAZE_TICKS, sink));
         }
         int now = this.clock.now();
         this.stones.add(new Stone(block, now, now + MenhirMechanic.TICKS));
-        charge.get().spend();
-        return true;
     }
 
     /**
@@ -191,10 +220,15 @@ public final class Menhir {
      * burst. A frame forgets a fallen one after a moment.
      */
     void settle(int gameTime, ObeliskSpec spec, int pace) {
-        if (this.field.filter(known -> known == spec).isEmpty()) {
-            this.field = Optional.of(spec);
-        }
+        this.field = spec;
         this.reached.clear();
+        List<EnemyMob> before = this.burstBefore;
+        this.burstBefore = this.burst;
+        this.burst = before;
+        this.burst.clear();
+        for (int i = 0; i < this.burstBefore.size(); i++) {
+            this.reach(this.burstBefore.get(i));
+        }
         if (this.stones.isEmpty()) {
             return;
         }
@@ -210,7 +244,9 @@ public final class Menhir {
             for (int i = from; i < this.reached.size(); i++) {
                 EnemyMob enemy = this.reached.get(i);
                 if (spec.tollCap() > 0) {
+                    int tally = enemy.tally(EffectKind.TOLL);
                     enemy.holdStacks(EffectKind.TOLL, pace, spec.tollCap(), spec.fadeTicks());
+                    this.sky.unearned(enemy, enemy.tally(EffectKind.TOLL) - tally);
                 }
                 stone.wear += MenhirMechanic.wearOf(enemy.getRank()) / TickRate.TICKS_PER_SECOND;
             }
@@ -223,7 +259,11 @@ public final class Menhir {
     /** {@code stone} ends: everyone near it, hidden or not, takes the burst, which counts past full Toll too. */
     private void end(Stone stone, int gameTime) {
         for (EnemyMob enemy : InRangeTargetQuery.everyone(stone.block.centre(), this.spread()).matching(this.enemies)) {
+            int tally = enemy.tally(EffectKind.TOLL);
             this.hits.apply(enemy, _ -> Effect.toll(MenhirMechanic.BURST_STACKS));
+            this.sky.unearned(enemy, enemy.tally(EffectKind.TOLL) - tally);
+            this.burst.add(enemy);
+            this.reach(enemy);
         }
         this.fall(stone, gameTime);
     }
@@ -244,8 +284,14 @@ public final class Menhir {
                 stone.standing ? OptionalInt.empty() : OptionalInt.of(stone.endsAt))).toList();
     }
 
-    /** The field as its Obelisk last settled it; empty before its first tick. */
-    Optional<ObeliskSpec> field() {
+    private void reach(EnemyMob enemy) {
+        if (!this.reached.contains(enemy)) {
+            this.reached.add(enemy);
+        }
+    }
+
+    /** The field as its Obelisk last settled it. */
+    ObeliskSpec field() {
         return this.field;
     }
 
@@ -254,6 +300,8 @@ public final class Menhir {
         this.standing().forEach(stone -> this.blocks.fall(stone.block));
         this.stones = new ArrayList<>();
         this.reached.clear();
+        this.burst.clear();
+        this.burstBefore.clear();
     }
 
     /** One stone as its Obelisk runs it. */

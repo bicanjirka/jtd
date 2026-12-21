@@ -6,7 +6,6 @@ import td.zone.ZoneKind;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.OptionalDouble;
 
 /**
@@ -64,21 +63,39 @@ public final class LaneBlocks {
                 break;
             }
         }
-        Optional<ArcLengthPath> course = mob.motion().course();
-        if (course.isEmpty() || !walks(mob)) {
+        if (!walks(mob)) {
             return step;
         }
+        return mob.motion().course().map(course -> this.allowedOn(mob, course, step)).orElse(step);
+    }
+
+    private double allowedOn(DefinedEnemyMob mob, ArcLengthPath course, double step) {
         double at = mob.motion().distance();
         double allowed = step;
         for (int i = 0; i < this.blocks.size(); i++) {
-            allowed = Math.min(allowed, this.blocks.get(i).allowed(mob, course.get(), at, step));
+            allowed = Math.min(allowed, this.blocks.get(i).allowed(mob, course, at, step));
         }
         return allowed;
     }
 
-    /** Whether {@code mob} walks its course on the ground: not flying, carried or Airborne. */
+    /** Whether a stone standing now has its centre in the square {@code size} wide from {@code left}, {@code top}. */
+    public boolean holdsSquare(double left, double top, double size) {
+        for (int i = 0; i < this.blocks.size(); i++) {
+            LaneBlock block = this.blocks.get(i);
+            double x = block.centre().x() - left;
+            double y = block.centre().y() - top;
+            if (block.stands() && x >= 0 && x < size && y >= 0 && y < size) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether {@code mob} walks its course on the ground. The ground it stands on tells: none reaches one that flies,
+     * is lifted on a carry or is Airborne, while one only marked for a carry still walks.
+     */
     static boolean walks(DefinedEnemyMob mob) {
-        // An Airborne enemy is told by the ground it floats over, which never reaches it.
-        return !mob.motion().isFlying() && !mob.motion().isCarried() && mob.standsOn(ZoneKind.TAR);
+        return mob.standsOn(ZoneKind.TAR);
     }
 }

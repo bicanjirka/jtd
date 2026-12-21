@@ -155,7 +155,7 @@ final class MortarGuns {
     private void fireCalledLeft() {
         while (!this.fight.calledLeft.isEmpty() && this.fight.calledLeft.getFirst().firesAt() <= this.clock.now()) {
             CalledShell next = this.fight.calledLeft.removeFirst();
-            this.launch(FiredShell.called(next.shell(), this.arming.beginShot(), next.flare().struck()), next.flare().at(), 0);
+            this.launch(FiredShell.called(next.shell(), this.arming.beginShot(), next.flare().answer()), next.flare().at(), 0);
         }
     }
 

@@ -7,6 +7,7 @@ import td.util.ThreadConfined;
 
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -36,6 +37,8 @@ public final class StoneSky {
     private final Map<EnemyMob, RuneCount> counts = new LinkedHashMap<>();
     /** Whom each rune struck at the noon it is, in the order it struck them. */
     private final Map<StoneLook, Set<EnemyMob>> knelled = new EnumMap<>(StoneLook.class);
+    /** Toll a Menhir gave each enemy since the last look, which earns no bar; a lookup, never walked. */
+    private final Map<EnemyMob, Integer> unearned = new IdentityHashMap<>();
     private OptionalInt day = OptionalInt.empty();
     private OptionalInt backwardDay = OptionalInt.empty();
     private OptionalInt lookedOn = OptionalInt.empty();
@@ -93,14 +96,26 @@ public final class StoneSky {
         boolean due = false;
         for (EnemyMob enemy : all) {
             RuneCount count = this.counts.computeIfAbsent(enemy, RuneCount::of);
-            count.see(enemy.tally(EffectKind.TOLL), gameTime);
+            count.see(enemy.tally(EffectKind.TOLL), this.unearned.isEmpty() ? 0 : this.unearned.getOrDefault(enemy, 0),
+                    gameTime);
             due |= count.strikes > 0;
         }
+        this.unearned.clear();
         this.anyDue = due;
         if (this.counts.size() > all.length) {
             this.counts.values().removeIf(count -> count.lookedOn != gameTime);
         }
         this.lookedOn = OptionalInt.of(gameTime);
+    }
+
+    /**
+     * {@code tolls} of {@code enemy}'s Toll came from a Menhir: the next look counts them toward the runes' strikes, as
+     * any Toll, but leaves them out of the rise a bar earns by, so a stone never pays for the next.
+     */
+    void unearned(EnemyMob enemy, int tolls) {
+        if (tolls > 0) {
+            this.unearned.merge(enemy, tolls, Integer::sum);
+        }
     }
 
     /**
@@ -131,6 +146,7 @@ public final class StoneSky {
         this.putBack.clear();
         this.counts.clear();
         this.knelled.clear();
+        this.unearned.clear();
         this.day = OptionalInt.empty();
         this.backwardDay = OptionalInt.empty();
         this.lookedOn = OptionalInt.empty();
@@ -171,10 +187,10 @@ public final class StoneSky {
             return new RuneCount(enemy.tally(EffectKind.TOLL));
         }
 
-        void see(int tally, int gameTime) {
+        void see(int tally, int unearned, int gameTime) {
             boolean seenBefore = this.lookedOn == gameTime - 1;
             this.strikes = seenBefore ? tally / TOLLS_PER_STRIKE - this.seen / TOLLS_PER_STRIKE : 0;
-            this.rose = seenBefore ? tally - this.seen : 0;
+            this.rose = seenBefore ? Math.max(0, tally - this.seen - unearned) : 0;
             this.seen = tally;
             this.lookedOn = gameTime;
             this.answered.clear();

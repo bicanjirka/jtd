@@ -57,6 +57,15 @@ Spells for the other levels stay out of scope, as the request says; nothing is b
 | Q27 | The Breach over nobody it can take | Refused, shown red | Cast, and spent | ⭐ A. It is once a wave. |
 | Q28 | Where an enemy born mid-lane returns | At the start of the lane it walks | Where it was born | ⭐ A. "The start of its own path". |
 
+## Found while building
+
+The phases ship ⭐; an answer for B changes only the part named.
+
+| # | Question | A | B | Pick and why |
+|---|---|---|---|---|
+| Q31 | The Menhir's burst reaches 2 cells round the stone, and its crowd waits up to 2 cells behind the stone's edge, so the back of the crowd gains no burst | Keep the reach round the stone, as written | The burst reaches everyone waiting, and everyone within 2 cells of the stone's edge | ⭐ A, as planned. B makes the burst what the crowd is for: worth the owner's look in play. |
+| Q32 | Those a falling Menhir shoves back all stand on one spot just outside it | Keep, as written | Each goes to its own place in the crowd, as one that walked up would | ⭐ A, as planned. B is small and looks looser in play. |
+
 ## What the hand-over changes for measurement
 
 | # | Question | A | B | Pick and why |

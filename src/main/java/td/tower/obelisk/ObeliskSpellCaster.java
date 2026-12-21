@@ -16,6 +16,7 @@ import td.tower.targeting.FurthestAlongPathSelector;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,15 +40,15 @@ final class ObeliskSpellCaster implements SpellCaster {
         return new SpellOffer(TowerTerm.MENHIR, AimShape.PATH_CELL, this.menhir.ready(), since);
     }
 
-    /** The cell pressed, and round the place the stone would stand the reach of its crowd and its burst. */
+    /** The cell pressed, and where the stone that stood there would hold its crowd on every lane it blocks. */
     @Override
     public AimPreview preview(SpellAim aim) {
         float cell = this.site.cellPixels();
         AimMark pressed = new AimMark.Cell((int) Math.floor(aim.at().x() / cell), (int) Math.floor(aim.at().y() / cell));
         Optional<Vec2> place = this.menhir.placeFor(aim.at());
-        List<AimMark> marks = place.<List<AimMark>>map(at -> List.of(pressed,
-                        new AimMark.Ring(at, MenhirMechanic.SPREAD_CELLS * cell, AimMark.Role.REACH)))
-                .orElse(List.of(pressed));
+        List<AimMark> marks = new ArrayList<>();
+        marks.add(pressed);
+        place.ifPresent(at -> marks.addAll(this.menhir.crowdAt(at)));
         return AimPreview.of(this.menhir.ready() && place.isPresent(), marks);
     }
 
@@ -59,8 +60,8 @@ final class ObeliskSpellCaster implements SpellCaster {
     /** One cell ahead of the visible enemy in its field furthest along, so the crowd behind it waits in the field. */
     @Override
     public Optional<SpellAim> ownAim() {
-        List<EnemyMob> inside = this.menhir.field().map(spec -> spec.reach().matching(this.enemies).stream()
-                .filter(EnemyMob::canBeTargeted).toList()).orElse(List.of());
+        List<EnemyMob> inside = this.menhir.field().reach().matching(this.enemies).stream()
+                .filter(EnemyMob::canBeTargeted).toList();
         return new FurthestAlongPathSelector().selectFrom(inside).map(enemy -> {
             Vec2 at = enemy.position();
             Vec2 ahead = enemy.positionAfter(Math.round(TickRate.TICKS_PER_SECOND));

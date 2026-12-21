@@ -146,10 +146,10 @@ final class AirStrike {
 
     /** The plane's turn: it flies on, drops each shell whose time has come, and is gone once it has left the board. */
     void settle() {
-        if (this.plane.isEmpty()) {
-            return;
-        }
-        Plane flying = this.plane.get();
+        this.plane.ifPresent(this::flyOn);
+    }
+
+    private void flyOn(Plane flying) {
         BoardGeometry on = this.board.get();
         float step = this.step();
         flying.flyOn(step);

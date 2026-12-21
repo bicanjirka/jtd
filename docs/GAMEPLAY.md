@@ -207,10 +207,10 @@ Mortar's own, with its stats as the strike was cast; a strike's Flare that lands
 Fire for Effect, wherever it lies. It casts again only once the plane is gone; the plane flies on while its Mortar is
 frozen, and the wave's end calls it off.
 
-The Obelisk's Menhir is charged by Tithe: every 10 Toll the enemies in its field gain, whatever gave it, earn one; the
-Toll gained by an enemy waiting at one of its own stones earns none. Cast on a path cell, it drops a stone like the
-Obelisk's onto the lane there, half a cell round, standing on every lane through that cell. It may not fall within 2
-cells of a lane's start along that lane, nor on a cell a stone holds; two stones on one lane are fine. Every enemy it
+The Obelisk's Menhir is charged by Tithe: every 10 Toll the enemies in its field gain, whatever gave it but a stone, earn one;
+the Toll gained by an enemy waiting at one of its own stones earns none. Cast on a path cell, it drops a stone like the
+Obelisk's onto the lane there, half a cell round, standing on every lane through that cell. It may not fall so near a
+lane's start that the 2 cells behind it would reach past it, nor on a cell any stone holds; two stones on one lane are fine. Every enemy it
 falls on that others may move is shoved back to just outside it and Dazed for 1 s; a Boss is neither, and walks out.
 While it stands no enemy walks into it, from either side: the crowd waits behind it, each at its own place within 2
 cells, in the order they came. Only a walk is stopped: an enemy that flies, is carried, Airborne, shoved, thrown or
@@ -238,8 +238,8 @@ many of those towers hold a charge, or how many casts a level's stock holds; the
 it is ready, else the one ready longest. A spell is aimed one of six ways: on an enemy (Long Shot, Effigy, Soul
 Hunt, Eagles), on an enemy or a tower (Tether), at a spot whose circle shows its reach (Storm Cloud, Whiteout, Breach, Lightfall),
 along a lane from the tower towards the pointer (Dragon's Flight), along a line pressed and dragged anywhere, whose
-rings show where each shell lands (Air Strike), or on a path cell, whose circle shows the reach of the stone's crowd
-and its Toll (Menhir). A spell that takes no aim (Ice Shockwave) casts as
+rings show where each shell lands (Air Strike), or on a path cell, which shows the stretch of each lane the stone's crowd
+would fill (Menhir). A spell that takes no aim (Ice Shockwave) casts as
 soon as its key or tile is pressed.
 
 - **Hold** a spell's key, point, and let go: it casts there.
@@ -515,7 +515,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Sundial | Buff | The stone's shadow, turning around it all the time, past the field; every enemy it passes, hidden ones too, takes a hit it cannot dodge, and one stack of Toll a turn from every stone together. |
 | Frailty | Buff | Each stack of Toll makes the enemy take more damage from every source. |
 | Menhir | Buff | An Obelisk's spell: a stone dropped on a path cell that no enemy walks into while it stands; the crowd waiting behind it gains Toll, and a Boss waiting there soon breaks it. |
-| Tithe | Buff | The Obelisk's currency: every 10 Toll the enemies in its field gain earn one; the Toll its stone's own crowd gains earns none. |
+| Tithe | Buff | The Obelisk's currency: every 10 Toll the enemies in its field gain earn one; the Toll a stone gives, or its stone's own crowd gains, earns none. |
 | Kinship | Buff | Towers in a Beacon's Light learn faster for every other kind of tower in the same light. |
 | Mentor | Buff | The tower in the light that has learned least learns twice as fast. |
 | Breakthrough | Buff | A tower in the light opening a tier teaches every other tower in it a little. |
