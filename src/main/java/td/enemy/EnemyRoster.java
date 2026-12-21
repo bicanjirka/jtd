@@ -29,6 +29,7 @@ public class EnemyRoster implements EnemyRegistry {
     private final List<WalkEndListener> walkEndListeners = new CopyOnWriteArrayList<>();
     private final TurnOfTimeMark turnOfTime = new TurnOfTimeMark();
     private final BossLog bossLog = new BossLog();
+    private final LaneBlocks laneBlocks = new LaneBlocks();
     // Swapped whole in one write, so a reader never sees a half-filled roster.
     private volatile List<EnemyMob> enemies = new CopyOnWriteArrayList<>();
 
@@ -114,6 +115,11 @@ public class EnemyRoster implements EnemyRegistry {
     /** How the level's Boss fights ended. */
     public BossLog bossLog() {
         return this.bossLog;
+    }
+
+    /** The stones standing on the lanes, which no enemy walks into. */
+    public LaneBlocks laneBlocks() {
+        return this.laneBlocks;
     }
 
     /**
@@ -250,6 +256,7 @@ public class EnemyRoster implements EnemyRegistry {
         this.enemies.clear();
         this.intakes.incrementAndGet();
         this.called.clear();
+        this.laneBlocks.clear();
     }
 
     /** Takes one mob off the board and pays nothing; a live one stops counting toward the wave. */

@@ -183,7 +183,7 @@ Full Bars), but the Aerie's: that one is kept from wave to wave and in a save, a
 spell's own hits charge no bar, but for two of the Burst's: a crit of an Arc gives charge back, and the Static a Storm
 Cloud's bolts leave earns Sparks when it discharges. A spell already cast goes on while its tower is frozen.
 A spell the player casts (Long Shot, Storm Cloud, Effigy, Soul Hunt, Dragon's Flight, Whiteout, Eagles, Ice Shockwave,
-Lightfall, Air Strike) holds one charge: its bar fills no further than its cost, kept or not, and the tower never casts it by itself. A
+Lightfall, Air Strike, Menhir) holds one charge: its bar fills no further than its cost, kept or not, and the tower never casts it by itself. A
 Scorcher sets one captive loose at a time, and an Aerie casts again only once its eagles are home or its ring has
 crossed the board.
 
@@ -207,6 +207,20 @@ Mortar's own, with its stats as the strike was cast; a strike's Flare that lands
 Fire for Effect, wherever it lies. It casts again only once the plane is gone; the plane flies on while its Mortar is
 frozen, and the wave's end calls it off.
 
+The Obelisk's Menhir is charged by Tithe: every 10 Toll the enemies in its field gain, whatever gave it, earn one; the
+Toll gained by an enemy waiting at one of its own stones earns none. Cast on a path cell, it drops a stone like the
+Obelisk's onto the lane there, half a cell round, standing on every lane through that cell. It may not fall within 2
+cells of a lane's start along that lane, nor on a cell a stone holds; two stones on one lane are fine. Every enemy it
+falls on that others may move is shoved back to just outside it and Dazed for 1 s; a Boss is neither, and walks out.
+While it stands no enemy walks into it, from either side: the crowd waits behind it, each at its own place within 2
+cells, in the order they came. Only a walk is stopped: an enemy that flies, is carried, Airborne, shoved, thrown or
+born past it goes where it goes. The crowd gains Toll as the Obelisk's field would give it, and the Obelisk's rune
+strikes them as it strikes those in its field, but they take none of the field's damage or drag. They wear the stone:
+an enemy below a Champion barely, a Champion hard, a Boss in a second. It stands 8 s, or until it is worn through, and
+as it ends everyone within 2 cells of it gains 5 Toll, past full Toll too. A second charge may drop a second stone. The
+stones fall at once, with no Toll, when their Obelisk is sold, and the wave's end takes them all; their time runs on
+while the Obelisk is frozen.
+
 A level may give spells of its own, apart from the towers': The Rift gives the Tether, and the Breach once its
 eighth round is won. The Tether is a stock, not a
 bar: the level starts with one cast, each round won adds one, at most two are held, and a save keeps them. Cast on an
@@ -221,10 +235,11 @@ at an enemy that hid. A circle over nobody it may take is refused, and `z` gives
 The spell bar left of the tower tiles has a tile for each of the level's spells, keyed `1` and `2`, then one for each
 tower type with such a spell, in the order they were first built, keyed `3` on in the toolbar's order. Its count is how
 many of those towers hold a charge, or how many casts a level's stock holds; the tower that casts is the selected one if
-it is ready, else the one ready longest. A spell is aimed one of five ways: on an enemy (Long Shot, Effigy, Soul
+it is ready, else the one ready longest. A spell is aimed one of six ways: on an enemy (Long Shot, Effigy, Soul
 Hunt, Eagles), on an enemy or a tower (Tether), at a spot whose circle shows its reach (Storm Cloud, Whiteout, Breach, Lightfall),
-along a lane from the tower towards the pointer (Dragon's Flight), or along a line pressed and dragged anywhere, whose
-rings show where each shell lands (Air Strike). A spell that takes no aim (Ice Shockwave) casts as
+along a lane from the tower towards the pointer (Dragon's Flight), along a line pressed and dragged anywhere, whose
+rings show where each shell lands (Air Strike), or on a path cell, whose circle shows the reach of the stone's crowd
+and its Toll (Menhir). A spell that takes no aim (Ice Shockwave) casts as
 soon as its key or tile is pressed.
 
 - **Hold** a spell's key, point, and let go: it casts there.
@@ -499,6 +514,8 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Whiteout | Buff | Unchained with a yeti in the tank: a storm grows where it is cast, its gusts cold on everyone inside, and ends in a roar that gives everyone still in it Freeze. |
 | Sundial | Buff | The stone's shadow, turning around it all the time, past the field; every enemy it passes, hidden ones too, takes a hit it cannot dodge, and one stack of Toll a turn from every stone together. |
 | Frailty | Buff | Each stack of Toll makes the enemy take more damage from every source. |
+| Menhir | Buff | An Obelisk's spell: a stone dropped on a path cell that no enemy walks into while it stands; the crowd waiting behind it gains Toll, and a Boss waiting there soon breaks it. |
+| Tithe | Buff | The Obelisk's currency: every 10 Toll the enemies in its field gain earn one; the Toll its stone's own crowd gains earns none. |
 | Kinship | Buff | Towers in a Beacon's Light learn faster for every other kind of tower in the same light. |
 | Mentor | Buff | The tower in the light that has learned least learns twice as fast. |
 | Breakthrough | Buff | A tower in the light opening a tier teaches every other tower in it a little. |

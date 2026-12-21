@@ -45,6 +45,10 @@ final class TowerTermPictograms {
             // Nuke
             // Air Strike: a plane over three falling shells
             Map.entry("tower.air_strike", "F M12 2.4L14.2 8.2L21 10V11.6L14.2 11L13.4 14.4L15.6 15.6V16.8L12 16L8.4 16.8V15.6L10.6 14.4L9.8 11L3 11.6V10L9.8 8.2Z ; F O6 20.4 1.4 O12 21.2 1.4 O18 20.4 1.4"),
+            // Menhir: a standing stone on a lane, the crowd's dots behind it
+            Map.entry("tower.menhir", "F M9.4 19.6L10 6.4L12 3.6L14 6.4L14.6 19.6Z ; S M2.4 21H21.6 ; F O4.4 17.6 1.3 O6.4 14.8 1.1"),
+            // Tithe: a stone's notch filling from a tally of strokes
+            Map.entry("tower.tithe", "S M4 6V16 M7 6V16 M10 6V16 M13 6V16 M2.6 14.4L14.4 7.6 ; F M16.4 20.4L17 9.4L18.6 7.2L20.2 9.4L20.8 20.4Z"),
             // Ranging: a shell's arc onto a mark
             Map.entry("tower.ranging", "T M3.4 18C6 7 15 5 19.4 14.8 ; S O19.6 18.4 2.6 ; F O19.6 18.4 1"),
             Map.entry("tower.nuke_shell", "F M6 9.6C6 6 8.6 3.4 12 3.4C15.4 3.4 18 6 18 9.6C18 11.4 16.6 12.6 15 12.6H14V17.2C14 18.4 15.6 19.6 18 20.8H6C8.4 19.6 10 18.4 10 17.2V12.6H9C7.4 12.6 6 11.4 6 9.6Z ; X M8.6 10.4C10.4 11.2 13.6 11.2 15.4 10.4"),

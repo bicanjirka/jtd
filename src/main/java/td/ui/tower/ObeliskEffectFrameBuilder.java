@@ -4,15 +4,19 @@ import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.path.Bearing;
 import td.tower.Tower;
+import td.tower.obelisk.MenhirMark;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.obelisk.ShadowHit;
+import td.tower.obelisk.StoneLook;
 import td.tower.obelisk.StoneSky;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.EffectLook;
+import td.ui.render.MenhirDraw;
 import td.ui.render.RingDraw;
 import td.ui.render.RuneMark;
 import td.ui.render.ShadowDraw;
+import td.ui.render.TowerLook;
 import td.ui.render.WardOutlineDraw;
 import td.ui.render.ZoneDraw;
 import td.util.ThreadConfined;
@@ -48,6 +52,9 @@ final class ObeliskEffectFrameBuilder {
     private static final int STRIKE_TICKS = MomentLength.QUICK.ticks();
     private static final float STRIKE_CELLS = 0.42f;
     private static final float STRIKE_OPENS_FROM = 0.35f;
+    /** A Menhir drops in over this long, and sinks away over this long once it ended. */
+    private static final int MENHIR_FALL_TICKS = MomentLength.QUICK.ticks();
+    private static final int MENHIR_SINK_TICKS = MomentLength.BEAT.ticks();
 
     private final SharedEffectFrameBuilder frame;
     private final TowerCalm calm;
@@ -102,6 +109,33 @@ final class ObeliskEffectFrameBuilder {
         }
         this.strikes(obelisk.shadowStrikes().recent());
         obelisk.addRuneReached(this.runeReached);
+        this.menhirs(obelisk.menhir().marks(), lookOf(obelisk.stoneLook()));
+    }
+
+    /** Each Menhir standing or just fallen: dropping in as it falls, sinking away once it ended. */
+    private void menhirs(List<MenhirMark> marks, TowerLook look) {
+        for (int i = 0; i < marks.size(); i++) {
+            MenhirMark mark = marks.get(i);
+            float now = this.gameTime + (float) this.interpolationAlpha;
+            float landed = Math.clamp((now - mark.fellAt()) / MENHIR_FALL_TICKS, 0f, 1f);
+            float gone = mark.ended().isPresent()
+                    ? Math.clamp((now - mark.ended().getAsInt()) / MENHIR_SINK_TICKS, 0f, 1f) : 0f;
+            if (gone >= 1f) {
+                continue;
+            }
+            float x = (float) mark.at().x();
+            float y = (float) mark.at().y();
+            this.frame.addAt(new MenhirDraw(x, y, this.scale, mark.worn(), landed, gone, look), y);
+        }
+    }
+
+    private static TowerLook lookOf(StoneLook rune) {
+        return switch (rune) {
+            case PLAIN -> TowerLook.OBELISK;
+            case STILLNESS -> TowerLook.RUNE_OF_STILLNESS;
+            case AGES -> TowerLook.RUNE_OF_AGES;
+            case SHADOW -> TowerLook.RUNE_OF_SHADOW;
+        };
     }
 
     /**

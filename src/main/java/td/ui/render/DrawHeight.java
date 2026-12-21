@@ -54,7 +54,7 @@ enum DrawHeight {
             case BossDraw boss -> boss.drawHeight();
             case DamageNumberDraw _ -> NUMBER;
             case TowerSeamDraw _, TowerWakeDraw _ -> HIGH_AIR;
-            case TowerDarkDraw _, TowerCutDraw _ -> STANDING;
+            case TowerDarkDraw _, TowerCutDraw _, MenhirDraw _ -> STANDING;
             case AimGroundDraw _ -> GROUND;
             case AimSignDraw _ -> SIGNAL;
             case TetherDraw _ -> SIGNAL;

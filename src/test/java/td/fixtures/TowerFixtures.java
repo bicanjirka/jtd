@@ -20,6 +20,7 @@ import td.tower.burst.BurstMechanic;
 import td.tower.burst.BurstTower;
 import td.tower.mortar.MortarMechanic;
 import td.tower.mortar.MortarTower;
+import td.tower.obelisk.ObeliskFactory;
 import td.tower.obelisk.ObeliskMechanic;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.scorcher.LingeringFire;
@@ -94,8 +95,9 @@ public final class TowerFixtures {
     public static ComposedTower<ObeliskTower> obeliskBringing(GameWorld world, int x, int y,
                                                               Supplier<? extends ObeliskMechanic> mechanic) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.OBELISK, ONE_NODE_TREE, ObeliskTower.BASE,
-                parts -> ObeliskTower.of(parts, oneNode(mechanic), world.enemies(), world.waves(),
-                        world.stoneSky())));
+                parts -> ObeliskFactory.of(parts, oneNode(mechanic), world.enemies(), world.waves(),
+                        world.stoneSky(), world.enemies().laneBlocks(),
+                        () -> world.level().paths().stream().map(PathRuntime::path).toList())));
     }
 
     /**

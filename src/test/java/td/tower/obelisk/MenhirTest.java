@@ -1,0 +1,274 @@
+package td.tower.obelisk;
+
+import org.junit.jupiter.api.Test;
+import td.effect.Effect;
+import td.effect.EffectKind;
+import td.enemy.DefinedEnemyMob;
+import td.enemy.EnemyMob;
+import td.enemy.Rank;
+import td.fixtures.BoardFixtures;
+import td.fixtures.EnemyFixtures;
+import td.fixtures.FakeEnemyMob;
+import td.fixtures.TowerFixtures;
+import td.fixtures.WorldFixtures;
+import td.path.Path;
+import td.path.Vec2;
+import td.term.TermText;
+import td.tower.ComposedTower;
+import td.tower.ability.AbilityCharge;
+import td.tower.spell.SpellAim;
+import td.tower.spell.SpellCaster;
+import td.util.TickRate;
+import td.world.GameWorld;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.function.UnaryOperator;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+/** The Obelisk's Menhir: where a stone may fall, whom it shoves, what its crowd gains, how it ends and what charges it. */
+class MenhirTest {
+
+    private static final int SCALE = BoardFixtures.SCALE;
+    private static final int SECOND = Math.round(TickRate.TICKS_PER_SECOND);
+    private static final float SPEED = 8f;
+    private static final int LANE_ROW = 5;
+    private static final int STONE_CELL = 15;
+    private static final double ENTRY = STONE_CELL * SCALE;
+    private static final double SPREAD = MenhirMechanic.SPREAD_CELLS * SCALE;
+    /** Long enough for a walker from the lane's start to reach its place behind the stone. */
+    private static final int REACH_TICKS = (int) Math.ceil(ENTRY / SPEED) + 10;
+    private static final int TOLL_CAP = 5;
+
+    private final GameWorld world = laneWorld();
+    private int tick = 1;
+
+    /** A board with one lane straight along a row, from its left edge to its right. */
+    private static GameWorld laneWorld() {
+        GameWorld world = WorldFixtures.newWorldOnBoard(SCALE, 40, 20);
+        double y = (LANE_ROW + 0.5) * SCALE;
+        world.setPath(new Path(List.of(new Vec2(0, y), new Vec2(40 * SCALE, y))));
+        return world;
+    }
+
+    private static Vec2 cell(double cellX, double cellY) {
+        return new Vec2((cellX + 0.5) * SCALE, (cellY + 0.5) * SCALE);
+    }
+
+    /** An Obelisk at cell {@code x}, {@code y} owning the Menhir, its spec reshaped by {@code refine}. */
+    private ComposedTower<ObeliskTower> obelisk(int x, int y, UnaryOperator<ObeliskSpec> refine) {
+        return TowerFixtures.obeliskBringing(this.world, x, y, () -> new StoneMechanic(refine, new MenhirMechanic()));
+    }
+
+    /** An Obelisk far from the lane, whose field builds Toll and reaches nobody on it. */
+    private ComposedTower<ObeliskTower> farObelisk() {
+        return this.obelisk(5, 15, spec -> spec.withTollCap(TOLL_CAP));
+    }
+
+    private DefinedEnemyMob walker(Rank rank) {
+        return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("walker").withBaseSpeed(SPEED), rank);
+    }
+
+    private static SpellCaster caster(ComposedTower<ObeliskTower> tower) {
+        return tower.spellCaster().orElseThrow();
+    }
+
+    private static boolean drop(ComposedTower<ObeliskTower> tower, int cellX) {
+        tower.fillAbilityBars();
+        return caster(tower).cast(SpellAim.at(cell(cellX, LANE_ROW)));
+    }
+
+    private static float bar(ComposedTower<ObeliskTower> tower) {
+        return tower.abilities().getFirst().bar().fill().inUnits();
+    }
+
+    /** Ticks the enemies, then the tower, as the engine orders them, for {@code ticks}. */
+    private void play(ComposedTower<ObeliskTower> tower, int ticks) {
+        for (int end = this.tick + ticks; this.tick < end; this.tick++) {
+            for (EnemyMob enemy : this.world.enemies().getEnemies()) {
+                enemy.doTick(this.tick);
+            }
+            tower.beginTick(this.tick);
+            tower.doTick(this.tick);
+        }
+    }
+
+    private static double along(DefinedEnemyMob mob) {
+        return mob.position().x();
+    }
+
+    @Test
+    void aStoneIsRefusedOffTheLaneOnACellAStoneHoldsAndWithinItsSpreadOfTheLanesStartButNotFurtherDown() {
+        ComposedTower<ObeliskTower> tower = this.farObelisk();
+        tower.fillAbilityBars();
+
+        boolean atTheStart = caster(tower).cast(SpellAim.at(cell(1, LANE_ROW)));
+        boolean offTheLane = caster(tower).cast(SpellAim.at(cell(STONE_CELL, LANE_ROW + 4)));
+        boolean first = drop(tower, STONE_CELL);
+        boolean onTheFirst = drop(tower, STONE_CELL);
+        boolean further = drop(tower, STONE_CELL + 6);
+
+        assertThat(atTheStart).isFalse();
+        assertThat(offTheLane).isFalse();
+        assertThat(first).isTrue();
+        assertThat(onTheFirst).isFalse();
+        assertThat(further).isTrue();
+    }
+
+    @Test
+    void thoseTheStoneFallsOnAreDazedAndABossAmongThemIsNot() {
+        ComposedTower<ObeliskTower> tower = this.farObelisk();
+        DefinedEnemyMob under = this.walker(Rank.GRUNT);
+        DefinedEnemyMob boss = this.walker(Rank.BOSS);
+        this.play(tower, (int) Math.round((STONE_CELL + 0.5) * SCALE / SPEED));
+
+        drop(tower, STONE_CELL);
+
+        assertThat(along(under)).isLessThan(ENTRY);
+        assertThat(under.hasEffect(EffectKind.DAZED)).isTrue();
+        assertThat(boss.hasEffect(EffectKind.DAZED)).isFalse();
+    }
+
+    @Test
+    void enemiesWaitingAtTheStoneGainTollAndNoneOfTheFieldsDamage() {
+        ComposedTower<ObeliskTower> tower = this.farObelisk();
+        DefinedEnemyMob waiting = this.walker(Rank.GRUNT);
+        int health = waiting.getHealth();
+        drop(tower, STONE_CELL);
+
+        this.play(tower, REACH_TICKS + 3 * SECOND);
+
+        assertThat(along(waiting)).isBetween(ENTRY - SPREAD, ENTRY);
+        assertThat(waiting.effectStacks(EffectKind.TOLL)).isPositive();
+        assertThat(waiting.getHealth()).isEqualTo(health);
+    }
+
+    /** How many ticks a stone stood with one enemy of {@code rank} waiting at it, dropped as the enemy set out. */
+    private static int stoodWith(Rank rank) {
+        MenhirTest run = new MenhirTest();
+        ComposedTower<ObeliskTower> tower = run.farObelisk();
+        run.walker(rank);
+        drop(tower, STONE_CELL);
+        int fell = run.tick;
+        while (!run.world.enemies().laneBlocks().isEmpty() && run.tick < fell + 2 * MenhirMechanic.TICKS) {
+            run.play(tower, 1);
+        }
+        return run.tick - fell;
+    }
+
+    @Test
+    void aBossWaitingBreaksTheStoneBeforeItsTimeAndAnOrdinaryEnemyWaitingNeverDoes() {
+        int withBoss = stoodWith(Rank.BOSS);
+        int withGrunt = stoodWith(Rank.GRUNT);
+
+        assertThat(withBoss).isLessThan(MenhirMechanic.TICKS);
+        assertThat(withGrunt).isCloseTo(MenhirMechanic.TICKS, within(1));
+    }
+
+    @Test
+    void asItEndsEveryoneNearGainsTheBurstPastFullTollAndItsRuneStrikesThem() {
+        ComposedTower<ObeliskTower> tower = this.obelisk(5, 15,
+                spec -> spec.withRune(StoneLook.STILLNESS, RuneStrike.dazing(SECOND)));
+        DefinedEnemyMob waiting = this.walker(Rank.GRUNT);
+        int full = EffectKind.TOLL.maxStacks();
+        waiting.applyEffect(Effect.toll(full));
+        drop(tower, STONE_CELL);
+        int endsAt = this.tick - 1 + MenhirMechanic.TICKS;
+        this.play(tower, endsAt - this.tick);
+        int stacks = waiting.effectStacks(EffectKind.TOLL);
+        int tally = waiting.tally(EffectKind.TOLL);
+        boolean dazedBefore = waiting.hasEffect(EffectKind.DAZED);
+
+        this.play(tower, 1);
+
+        assertThat(stacks + MenhirMechanic.BURST_STACKS).isGreaterThan(full);
+        assertThat(waiting.effectStacks(EffectKind.TOLL)).isEqualTo(full);
+        assertThat(waiting.tally(EffectKind.TOLL)).isEqualTo(tally + MenhirMechanic.BURST_STACKS);
+        assertThat(dazedBefore).isFalse();
+        assertThat(waiting.hasEffect(EffectKind.DAZED)).isTrue();
+    }
+
+    @Test
+    void itsObeliskSoldTheStoneIsGoneAtOnceWithNoBurst() {
+        ComposedTower<ObeliskTower> tower = this.farObelisk();
+        this.world.towers().add(tower);
+        DefinedEnemyMob waiting = this.walker(Rank.GRUNT);
+        drop(tower, STONE_CELL);
+        this.play(tower, REACH_TICKS);
+        int tally = waiting.tally(EffectKind.TOLL);
+
+        this.world.towers().sell(tower);
+        EnemyFixtures.tickEnemies(this.world, this.tick, this.tick + (int) Math.ceil(2 * SPREAD / SPEED));
+
+        assertThat(along(waiting)).isGreaterThan(ENTRY + SCALE);
+        assertThat(waiting.tally(EffectKind.TOLL)).isEqualTo(tally);
+    }
+
+    @Test
+    void theWaveOverTheStoneIsGone() {
+        ComposedTower<ObeliskTower> tower = this.farObelisk();
+        DefinedEnemyMob waiting = this.walker(Rank.GRUNT);
+        drop(tower, STONE_CELL);
+        this.play(tower, REACH_TICKS);
+
+        tower.endWave();
+        this.play(tower, (int) Math.ceil(2 * SPREAD / SPEED));
+
+        assertThat(along(waiting)).isGreaterThan(ENTRY + SCALE);
+    }
+
+    @Test
+    void tollGainedInItsFieldFillsItsBarATenthOfAUnitEach() {
+        ComposedTower<ObeliskTower> tower = this.obelisk(5, 15, spec -> spec);
+        FakeEnemyMob inside = FakeEnemyMob.at(tower.getX(), tower.getY());
+        this.world.enemies().setEnemies(new EnemyMob[] {inside});
+        tower.doTick(this.tick++);
+        float before = bar(tower);
+        for (int given = 0; given < TOLL_CAP; given++) {
+            inside.applyEffect(Effect.toll(1));
+            tower.doTick(this.tick++);
+            inside.tickEffects();
+        }
+        tower.doTick(this.tick++);
+
+        assertThat(bar(tower) - before).isCloseTo(TOLL_CAP / (float) MenhirMechanic.TOLLS_PER_UNIT, within(1e-3f));
+    }
+
+    @Test
+    void theTollItsOwnCrowdGainsInItsFieldEarnsNothing() {
+        ComposedTower<ObeliskTower> tower = this.obelisk(STONE_CELL - 2, LANE_ROW + 1, spec -> spec.withTollCap(TOLL_CAP));
+        DefinedEnemyMob waiting = this.walker(Rank.GRUNT);
+        drop(tower, STONE_CELL);
+        this.play(tower, REACH_TICKS + SECOND);
+        float before = bar(tower);
+        int tally = waiting.tally(EffectKind.TOLL);
+
+        this.play(tower, 2 * SECOND + SECOND / 2);
+
+        double fromTower = Math.hypot(waiting.position().x() - tower.getX(), waiting.position().y() - tower.getY());
+        assertThat(fromTower).isLessThan(tower.getRangeReal());
+        assertThat(waiting.tally(EffectKind.TOLL)).isGreaterThan(tally);
+        assertThat(bar(tower)).isEqualTo(before);
+    }
+
+    /** One node that reshapes the spec and brings the Menhir. */
+    private record StoneMechanic(UnaryOperator<ObeliskSpec> refine, MenhirMechanic menhir) implements ObeliskMechanic {
+
+        @Override
+        public ObeliskSpec refineSpec(ObeliskSpec spec) {
+            return this.refine.apply(spec);
+        }
+
+        @Override
+        public Optional<AbilityCharge> ability() {
+            return this.menhir.ability();
+        }
+
+        @Override
+        public TermText describe() {
+            return TermText.of("reshapes the spec and drops stones");
+        }
+    }
+}

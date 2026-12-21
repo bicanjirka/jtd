@@ -137,7 +137,7 @@ public final class TermLooks {
             case FLAME, OIL, CORE, DAEMONS_BLOOD, DRAGONS_BREATH, YETIS_BREATH, TORMENT, TERROR, COLD_SNAP, STRAIN,
                  UNCHAINED, SOUL_HUNT, DRAGON_FLIGHT, WHITEOUT ->
                     new TermLook(Palette.TOWER_STREAM_MIDDLE, Palette.TERM_FRAME_MECHANIC);
-            case SUNDIAL, FRAILTY, SHADOW -> new TermLook(Palette.TOWER_OBELISK_BODY, Palette.TERM_FRAME_MECHANIC);
+            case SUNDIAL, FRAILTY, SHADOW, MENHIR, TITHE -> new TermLook(Palette.TOWER_OBELISK_BODY, Palette.TERM_FRAME_MECHANIC);
             case KINSHIP, MENTOR, BREAKTHROUGH -> new TermLook(Palette.TERM_BEACON, Palette.TERM_FRAME_MECHANIC);
             case SHATTER -> new TermLook(Palette.FREEZE_CRYSTAL, Palette.TERM_FRAME_MECHANIC);
             case SPLASH -> new TermLook(Palette.TOWER_BURST_BODY, Palette.TERM_FRAME_MECHANIC);

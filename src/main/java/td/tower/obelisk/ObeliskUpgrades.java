@@ -61,6 +61,9 @@ public final class ObeliskUpgrades {
             .withRequires(UpgradeCondition.owns(SUNDIAL.id()))
             .inTier(4);
 
+    private static final UpgradeNode MENHIR = UpgradeNode.of("obelisk.menhir", "Menhir", 35)
+            .inTier(4);
+
     public static final UpgradeTree TREE = UpgradeTree.of(
             List.of(UpgradeTier.open().withMechanics(),
                     UpgradeTier.gated(60).withMechanics(),
@@ -70,7 +73,7 @@ public final class ObeliskUpgrades {
             List.of(WIDE_FIELD, HUM,
                     SUNDIAL, HUSH, QUICK_TOLL, DEEP_PULL,
                     RUNE_OF_STILLNESS, RUNE_OF_AGES, RUNE_OF_SHADOW,
-                    MOON_SHADOW, WIDE_FIELD_2, KNELL, DEEP_TOLL, YESTERDAY),
+                    MOON_SHADOW, WIDE_FIELD_2, KNELL, DEEP_TOLL, YESTERDAY, MENHIR),
             List.of(UpgradeCluster.of("Runestone", RUNE_OF_STILLNESS, RUNE_OF_AGES, RUNE_OF_SHADOW),
                     UpgradeCluster.of("Payoff", KNELL, DEEP_TOLL)));
 
@@ -86,6 +89,7 @@ public final class ObeliskUpgrades {
             entry(MOON_SHADOW.id(), MoonShadowMechanic::new),
             entry(DEEP_TOLL.id(), DeepTollMechanic::new),
             entry(YESTERDAY.id(), YesterdayMechanic::new),
+            entry(MENHIR.id(), MenhirMechanic::new),
             entry(UpgradeTree.tierNodeId(4), SlowFadeMechanic::new));
 
     private ObeliskUpgrades() {

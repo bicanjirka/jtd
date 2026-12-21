@@ -28,6 +28,8 @@ public enum SpellLook {
     ICE_SHOCKWAVE,
     /** A Mortar's plane over its line. */
     AIR_STRIKE,
+    /** An Obelisk's standing stone on a lane. */
+    MENHIR,
     /** A Beacon's light, thrown. */
     LIGHTFALL,
     /** A level's spell: the board holds an enemy or drives a tower. */

@@ -138,6 +138,15 @@ public final class StoneSky {
         this.anyDue = false;
     }
 
+    /**
+     * How much Toll {@code enemy}'s tally rose between the tick before the last {@link #look} and it; none for one
+     * that look saw first.
+     */
+    int riseOf(EnemyMob enemy) {
+        RuneCount count = this.counts.get(enemy);
+        return count != null && this.lookedOn.equals(OptionalInt.of(count.lookedOn)) ? count.rose : 0;
+    }
+
     /** How many times {@code rune} strikes {@code enemy} now: the strikes due on it, once for each rune. */
     int strikesFor(EnemyMob enemy, StoneLook rune) {
         RuneCount count = this.counts.get(enemy);
@@ -151,6 +160,7 @@ public final class StoneSky {
         private int seen;
         private int lookedOn;
         private int strikes;
+        private int rose;
 
         private RuneCount(int seen) {
             this.seen = seen;
@@ -162,8 +172,9 @@ public final class StoneSky {
         }
 
         void see(int tally, int gameTime) {
-            this.strikes = this.lookedOn == gameTime - 1
-                    ? tally / TOLLS_PER_STRIKE - this.seen / TOLLS_PER_STRIKE : 0;
+            boolean seenBefore = this.lookedOn == gameTime - 1;
+            this.strikes = seenBefore ? tally / TOLLS_PER_STRIKE - this.seen / TOLLS_PER_STRIKE : 0;
+            this.rose = seenBefore ? tally - this.seen : 0;
             this.seen = tally;
             this.lookedOn = gameTime;
             this.answered.clear();

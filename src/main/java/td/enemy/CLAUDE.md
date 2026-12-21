@@ -25,6 +25,8 @@
 - A mob that leaves the board and comes back, as between the pieces of its course (`Way`) or taken by the floor of the
   rift (`RiftErrands`, the player's Breach), is *away* (`MobErrand`): alive in the roster, no valid target, untouched
   and unticked. It is never taken out of the roster and put back, which reads as a cleared wave.
+- A stone on the lanes stops walking only: `MobTick` asks `LaneBlocks` how far a mob may walk, never `PathMotion`, and
+  waiting is no effect, so a mob's casts, traits and timers go on. A shove, throw, carry or flight ignores stones.
 
 ## Adding a mechanic, a trigger or an action
 

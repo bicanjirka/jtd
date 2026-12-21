@@ -1,0 +1,274 @@
+package td.tower.obelisk;
+
+import td.effect.Effect;
+import td.effect.EffectKind;
+import td.enemy.EnemyMob;
+import td.enemy.EnemyRegistry;
+import td.enemy.LaneBlock;
+import td.enemy.LaneBlocks;
+import td.path.ArcLengthPath;
+import td.path.Path;
+import td.path.Vec2;
+import td.tower.AbilityBars;
+import td.tower.MomentMemory;
+import td.tower.TowerHits;
+import td.tower.TowerParts;
+import td.tower.TowerSite;
+import td.tower.TurnClock;
+import td.tower.ability.AbilityCharge;
+import td.tower.spell.SpellCaster;
+import td.tower.targeting.InRangeTargetQuery;
+import td.tower.upgrade.OwnedMechanics;
+import td.util.ThreadConfined;
+import td.util.TickRate;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+
+/**
+ * An Obelisk's Menhir: the bar the Toll in its field fills, and the stones it dropped. A stone blocks the lanes through
+ * {@link LaneBlocks}; it holds the Toll of the crowd waiting behind it as the field holds it, wears by their ranks, and
+ * ends by its time or its wear with a burst of Toll on everyone near. A sold Obelisk's stones fall with no burst, and a
+ * wave's end takes them all.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
+public final class Menhir {
+
+    private final OwnedMechanics<ObeliskMechanic> mechanics;
+    private final AbilityBars bars;
+    private final TurnClock clock;
+    private final TowerSite site;
+    private final TowerHits hits;
+    private final EnemyRegistry enemies;
+    private final LaneBlocks blocks;
+    private final Supplier<List<Path>> paths;
+    private final StoneSky sky;
+    private final ObeliskSpellCaster caster;
+    /** The stones standing, then the fallen ones a frame still shows, in the order they fell. */
+    private List<Stone> stones = new ArrayList<>();
+    /** Whom its stones reach this tick: those waiting behind them; refilled every tick. */
+    private final List<EnemyMob> reached = new ArrayList<>();
+    /** The field as its Obelisk last settled it; replaced only when the spec is another. */
+    private Optional<ObeliskSpec> field = Optional.empty();
+
+    Menhir(OwnedMechanics<ObeliskMechanic> mechanics, TowerParts parts, EnemyRegistry enemies, LaneBlocks blocks,
+           Supplier<List<Path>> paths, StoneSky sky) {
+        this.mechanics = mechanics;
+        this.bars = parts.abilityBars();
+        this.clock = parts.clock();
+        this.site = parts.site();
+        this.hits = parts.hits();
+        this.enemies = enemies;
+        this.blocks = blocks;
+        this.paths = paths;
+        this.sky = sky;
+        this.caster = new ObeliskSpellCaster(this, this.site, enemies);
+    }
+
+    /** The player's way to drop its stones, while it owns the Menhir. */
+    Optional<SpellCaster> caster() {
+        return this.owned() ? Optional.of(this.caster) : Optional.empty();
+    }
+
+    /** The charge of the Menhir it owns, if it owns one. */
+    Optional<AbilityCharge> charge() {
+        for (ObeliskMechanic mechanic : this.mechanics.all()) {
+            Optional<AbilityCharge> charge = mechanic.ability().filter(held -> held.ability().byPlayer());
+            if (charge.isPresent()) {
+                return charge;
+            }
+        }
+        return Optional.empty();
+    }
+
+    boolean owned() {
+        return this.charge().isPresent();
+    }
+
+    /** Whether a charge is in: a stone standing never stops a second. */
+    boolean ready() {
+        return this.charge().filter(AbilityCharge::isReady).isPresent();
+    }
+
+    private float cell() {
+        return this.site.cellPixels();
+    }
+
+    private float spread() {
+        return MenhirMechanic.SPREAD_CELLS * this.cell();
+    }
+
+    private List<ArcLengthPath> lanes() {
+        return this.paths.get().stream().flatMap(path -> ArcLengthPath.of(path).stream()).toList();
+    }
+
+    /**
+     * Where a stone pressed at {@code at} would stand: on the lane through that cell nearest its centre, so a stone on a
+     * crossing holds both lanes. None off every lane, on a cell a stone holds, or within the crowd's spread of the
+     * start of a lane through it, where its crowd would have no ground to wait on.
+     */
+    Optional<Vec2> placeFor(Vec2 at) {
+        int cellX = (int) Math.floor(at.x() / this.cell());
+        int cellY = (int) Math.floor(at.y() / this.cell());
+        double middleX = (cellX + 0.5) * this.cell();
+        double middleY = (cellY + 0.5) * this.cell();
+        Optional<Vec2> place = Optional.empty();
+        double nearest = this.cell() / 2;
+        for (ArcLengthPath lane : this.lanes()) {
+            ArcLengthPath.Nearest near = lane.nearest(middleX, middleY);
+            if (near.distance() > this.cell() / 2) {
+                continue;
+            }
+            if (near.along() < this.spread()) {
+                return Optional.empty();
+            }
+            if (near.distance() <= nearest) {
+                nearest = near.distance();
+                place = Optional.of(lane.poseAt(near.along()).position());
+            }
+        }
+        boolean held = this.standing().anyMatch(stone -> (int) Math.floor(stone.block.centre().x() / this.cell()) == cellX
+                && (int) Math.floor(stone.block.centre().y() / this.cell()) == cellY);
+        return held ? Optional.empty() : place;
+    }
+
+    private Stream<Stone> standing() {
+        return this.stones.stream().filter(stone -> stone.standing);
+    }
+
+    /**
+     * Drops a stone pressed at {@code at} and spends the charge, if one is ready and it may stand there: whom it falls on
+     * is shoved behind it and Dazed. Whether it fell.
+     */
+    boolean drop(Vec2 at) {
+        Optional<AbilityCharge> charge = this.charge().filter(AbilityCharge::isReady);
+        Optional<Vec2> place = this.placeFor(at);
+        if (charge.isEmpty() || place.isEmpty()) {
+            return false;
+        }
+        LaneBlock block = new LaneBlock(place.get(), LaneBlock.RADIUS_CELLS * this.cell(), this.spread(),
+                () -> !this.hits.zoneOwner().isGone());
+        for (EnemyMob shoved : this.blocks.stand(block, this.enemies)) {
+            this.hits.apply(shoved, sink -> Effect.dazed(MenhirMechanic.DAZE_TICKS, sink));
+        }
+        int now = this.clock.now();
+        this.stones.add(new Stone(block, now, now + MenhirMechanic.TICKS));
+        charge.get().spend();
+        return true;
+    }
+
+    /**
+     * Whom its stones reached this tick, a stone's after the one before: those waiting behind one, whose Toll it held.
+     * A rune strikes them as it strikes those in the field.
+     */
+    List<EnemyMob> reached() {
+        return this.reached;
+    }
+
+    /**
+     * Earns by the Toll {@code inside}, the enemies in its field, gained since the tick before, as the sky read it; one
+     * waiting at its own stone earns nothing, or a stone would fill the bar for the next.
+     */
+    void earn(List<EnemyMob> inside) {
+        int rise = 0;
+        for (EnemyMob enemy : inside) {
+            if (!this.reached.contains(enemy)) {
+                rise += this.sky.riseOf(enemy);
+            }
+        }
+        if (rise > 0) {
+            this.bars.earn(MenhirMechanic.unitsFor(rise));
+        }
+    }
+
+    /**
+     * Its stones' time, frozen or not: each holds the Toll of the crowd waiting at it as {@code spec}'s field does, at
+     * {@code pace}, and wears by their ranks; one whose time is over or whose wear reached its strength ends, with its
+     * burst. A frame forgets a fallen one after a moment.
+     */
+    void settle(int gameTime, ObeliskSpec spec, int pace) {
+        if (this.field.filter(known -> known == spec).isEmpty()) {
+            this.field = Optional.of(spec);
+        }
+        this.reached.clear();
+        if (this.stones.isEmpty()) {
+            return;
+        }
+        for (Stone stone : List.copyOf(this.stones)) {
+            if (!stone.standing) {
+                if (MomentMemory.forgets(stone.endsAt, gameTime)) {
+                    this.stones.remove(stone);
+                }
+                continue;
+            }
+            int from = this.reached.size();
+            stone.block.addWaiting(this.reached);
+            for (int i = from; i < this.reached.size(); i++) {
+                EnemyMob enemy = this.reached.get(i);
+                if (spec.tollCap() > 0) {
+                    enemy.holdStacks(EffectKind.TOLL, pace, spec.tollCap(), spec.fadeTicks());
+                }
+                stone.wear += MenhirMechanic.wearOf(enemy.getRank()) / TickRate.TICKS_PER_SECOND;
+            }
+            if (gameTime >= stone.endsAt || stone.wear >= MenhirMechanic.STRENGTH) {
+                this.end(stone, gameTime);
+            }
+        }
+    }
+
+    /** {@code stone} ends: everyone near it, hidden or not, takes the burst, which counts past full Toll too. */
+    private void end(Stone stone, int gameTime) {
+        for (EnemyMob enemy : InRangeTargetQuery.everyone(stone.block.centre(), this.spread()).matching(this.enemies)) {
+            this.hits.apply(enemy, _ -> Effect.toll(MenhirMechanic.BURST_STACKS));
+        }
+        this.fall(stone, gameTime);
+    }
+
+    private void fall(Stone stone, int gameTime) {
+        this.blocks.fall(stone.block);
+        stone.standing = false;
+        stone.endsAt = gameTime;
+    }
+
+    /** Its stones as a frame draws them, standing or just fallen. */
+    public List<MenhirMark> marks() {
+        if (this.stones.isEmpty()) {
+            return List.of();
+        }
+        return this.stones.stream().map(stone -> new MenhirMark(stone.block.centre(),
+                Math.min(1f, stone.wear / MenhirMechanic.STRENGTH), stone.fellAt,
+                stone.standing ? OptionalInt.empty() : OptionalInt.of(stone.endsAt))).toList();
+    }
+
+    /** The field as its Obelisk last settled it; empty before its first tick. */
+    Optional<ObeliskSpec> field() {
+        return this.field;
+    }
+
+    /** A wave's end: every stone is gone, with no burst. */
+    void endFight() {
+        this.standing().forEach(stone -> this.blocks.fall(stone.block));
+        this.stones = new ArrayList<>();
+        this.reached.clear();
+    }
+
+    /** One stone as its Obelisk runs it. */
+    @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
+    private static final class Stone {
+        private final LaneBlock block;
+        private final int fellAt;
+        private int endsAt;
+        private float wear;
+        private boolean standing = true;
+
+        Stone(LaneBlock block, int fellAt, int endsAt) {
+            this.block = block;
+            this.fellAt = fellAt;
+            this.endsAt = endsAt;
+        }
+    }
+}

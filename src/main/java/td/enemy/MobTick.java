@@ -64,7 +64,8 @@ record MobTick(DefinedEnemyMob mob, GameWorld world) {
         if (this.mob.life().followPhase(gameTime, this.mob.motion().piece())) {
             this.mob.stats().invalidate();
         }
-        PathMotion.Step step = this.mob.motion().advance(speed);
+        LaneBlocks blocks = this.world.enemies().laneBlocks();
+        PathMotion.Step step = this.mob.motion().advance(blocks.isEmpty() ? speed : blocks.allowed(this.mob, speed));
         this.mob.moments().past().addWalk(this.mob.motion().walked(1));
         if (step == PathMotion.Step.ENDED) {
             this.mob.life().fight().reached(this.mob.pathShare());

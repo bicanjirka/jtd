@@ -3,6 +3,7 @@ package td.ui.tower;
 import td.ui.paint.SceneLight;
 import td.ui.render.EagleFlightDraw;
 import td.ui.render.FlockDraw;
+import td.ui.render.MenhirDraw;
 import td.ui.render.TowerCutDraw;
 import td.ui.render.TowerDarkDraw;
 import td.ui.render.TowerDepartDraw;
@@ -29,6 +30,7 @@ final class TowerLifePainter {
             case TowerWakeDraw wake -> TowerDarkArt.paint(g2, wake, scale);
             case TowerSeamDraw seam -> TowerCutArt.paintSeam(g2, seam, scale);
             case TowerGlowDraw glow -> TowerGlowArt.paint(g2, glow, scale, light);
+            case MenhirDraw menhir -> MenhirArt.paint(g2, menhir);
         }
     }
 }

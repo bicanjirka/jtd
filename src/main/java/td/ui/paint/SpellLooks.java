@@ -82,6 +82,9 @@ public final class SpellLooks {
                 WINGS));
         rows.put(SpellLook.ICE_SHOCKWAVE, row(new Color(0x96dcff),
                 ICE_CRYSTAL));
+        // A standing stone on the ground.
+        rows.put(SpellLook.MENHIR, row(new Color(150, 146, 168),
+                "M8.6 21L9.4 6.2L12 2.8L14.6 6.2L15.4 21Z"));
         // A plane seen from above, its wings across.
         rows.put(SpellLook.AIR_STRIKE, row(new Color(214, 206, 188),
                 "M12 2.6L13.6 9.2L21 11.4V13L13.6 12.4L13 18L15.4 19.6V21L12 20.2L8.6 21V19.6L11 18L10.4 12.4L3 13V11.4L10.4 9.2Z"));

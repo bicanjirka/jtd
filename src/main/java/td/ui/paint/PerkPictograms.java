@@ -176,6 +176,8 @@ final class PerkPictograms {
             Map.entry("mortar.fusion", "=tower.nuke_shell"),
             // Air Strike
             Map.entry("mortar.air_strike", "=tower.air_strike"),
+            // Menhir
+            Map.entry("obelisk.menhir", "=tower.menhir"),
             // Rich Mix
             Map.entry("mortar.rich_mix", "F O7.4 13 3.6 ; S O16.6 13 3.6 ; T M7.4 6.4V8 M16.6 6.4V8"),
             // Heavy Powder

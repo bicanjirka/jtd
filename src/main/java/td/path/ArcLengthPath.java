@@ -174,6 +174,49 @@ public final class ArcLengthPath {
         return false;
     }
 
+    /**
+     * Where it runs within {@code radius} of the point: each stretch it enters the circle and leaves it, by distance along
+     * it, the nearest first. Stretches that meet are one; the step between two pieces is no part of either.
+     */
+    public List<Span> spansWithin(double pointX, double pointY, double radius) {
+        List<Span> spans = new ArrayList<>();
+        double radius2 = radius * radius;
+        for (int i = 0; i < this.cumulative.length - 1; i++) {
+            double length = this.cumulative[i + 1] - this.cumulative[i];
+            if (length == 0.0) {
+                continue;
+            }
+            double dx = (this.xs[i + 1] - this.xs[i]) / length;
+            double dy = (this.ys[i + 1] - this.ys[i]) / length;
+            double fx = this.xs[i] - pointX;
+            double fy = this.ys[i] - pointY;
+            // Where along the segment, from its start, its line is radius from the point: s² + 2bs + c = 0.
+            double b = fx * dx + fy * dy;
+            double c = fx * fx + fy * fy - radius2;
+            double discriminant = b * b - c;
+            if (discriminant < 0.0) {
+                continue;
+            }
+            double root = Math.sqrt(discriminant);
+            double in = Math.max(0.0, -b - root);
+            double out = Math.min(length, -b + root);
+            if (in >= out) {
+                continue;
+            }
+            Span span = new Span(this.cumulative[i] + in, this.cumulative[i] + out);
+            if (!spans.isEmpty() && span.from() - spans.getLast().to() <= MEETS) {
+                spans.set(spans.size() - 1, new Span(spans.getLast().from(), span.to()));
+            } else {
+                spans.add(span);
+            }
+        }
+        return spans;
+    }
+
+    /** A stretch of it by distance along it, {@code from} before {@code to}. */
+    public record Span(double from, double to) {
+    }
+
     private static double distanceToSegment2(double px, double py, double ax, double ay, double bx, double by) {
         double dx = bx - ax;
         double dy = by - ay;

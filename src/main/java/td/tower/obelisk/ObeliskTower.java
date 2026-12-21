@@ -1,7 +1,6 @@
 package td.tower.obelisk;
 
 import td.damage.Damage;
-import td.damage.DamageUnits;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
@@ -24,6 +23,7 @@ import td.tower.TowerStats;
 import td.tower.TowerVisitor;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitKind;
+import td.tower.spell.SpellCaster;
 import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
 import td.util.TickRate;
@@ -72,32 +72,26 @@ public final class ObeliskTower implements TowerKind {
     private final TowerHits hits;
     private final OwnedMechanics<ObeliskMechanic> mechanics;
     private final ShadowCaster shadow;
+    private final RuneStriker striker;
+    private final Menhir menhir;
     private final ObeliskSheet sheet = new ObeliskSheet();
     private ObeliskFight fight = ObeliskFight.ready();
     private KeptSpec kept;
 
-    ObeliskTower(TowerSite site, TowerStatPublisher published, ShotArming arming, TowerHits hits, EnemyRegistry enemies,
-                 WaveAnnouncer waves, StoneSky sky, OwnedMechanics<ObeliskMechanic> mechanics) {
+    ObeliskTower(TowerParts parts, OwnedMechanics<ObeliskMechanic> mechanics, EnemyRegistry enemies,
+                 WaveAnnouncer waves, StoneSky sky, Menhir menhir) {
         this.mechanics = mechanics;
-        this.site = site;
-        this.published = published;
-        this.arming = arming;
-        this.hits = hits;
+        this.site = parts.site();
+        this.published = parts.published();
+        this.arming = parts.arming();
+        this.hits = parts.hits();
         this.enemies = enemies;
         this.waves = waves;
         this.sky = sky;
-        this.shadow = new ShadowCaster(site, enemies, waves, sky, arming, hits);
-        this.kept = this.made(mechanics.all(), published.stats().rangeReal());
-    }
-
-    /**
-     * Its behaviour from {@code parts}, holding {@code mechanics}: it strikes at {@code enemies}, keeps time by the
-     * waves {@code waves} sends and shares {@code sky} with every other stone.
-     */
-    public static ObeliskTower of(TowerParts parts, OwnedMechanics<ObeliskMechanic> mechanics, EnemyRegistry enemies,
-                                  WaveAnnouncer waves, StoneSky sky) {
-        return new ObeliskTower(parts.site(), parts.published(), parts.arming(), parts.hits(), enemies, waves, sky,
-                mechanics);
+        this.shadow = new ShadowCaster(this.site, enemies, waves, sky, this.arming, this.hits);
+        this.striker = new RuneStriker(this.published, this.arming, this.hits, sky);
+        this.menhir = menhir;
+        this.kept = this.made(mechanics.all(), this.published.stats().rangeReal());
     }
 
     @Override
@@ -160,6 +154,16 @@ public final class ObeliskTower implements TowerKind {
     @Override
     public void settle(int gameTime) {
         this.shadow.forgetOld(gameTime);
+        this.menhir.settle(gameTime, this.spec(this.mechanics.all()), this.tollPace());
+    }
+
+    private int tollPace() {
+        return Math.max(1, Math.round(this.published.stats().value(TowerStat.TOLL_PACE)));
+    }
+
+    @Override
+    public Optional<SpellCaster> spellCaster() {
+        return this.menhir.caster();
     }
 
     @Override
@@ -172,12 +176,16 @@ public final class ObeliskTower implements TowerKind {
     @Override
     public void act(int gameTime) {
         ObeliskSpec spec = this.spec(this.mechanics.all());
-        if (spec.bearsRune()) {
+        boolean menhir = this.menhir.owned();
+        if (spec.bearsRune() || menhir) {
             this.sky.look(this.enemies, gameTime);
         }
         List<EnemyMob> inside = spec.reach().matching(this.enemies);
+        if (menhir) {
+            this.menhir.earn(inside);
+        }
         int due = inside.isEmpty() ? 0 : this.fight.clock.shotsDue();
-        int pace = Math.max(1, Math.round(this.published.stats().value(TowerStat.TOLL_PACE)));
+        int pace = this.tollPace();
         List<TowerStats> shots = this.fight.shots;
         shots.clear();
         for (int shot = 0; shot < due; shot++) {
@@ -238,55 +246,29 @@ public final class ObeliskTower implements TowerKind {
     }
 
     /**
-     * The rune: every enemy in the field or in the shadow's reach takes the strikes its Toll has made due, which the
-     * sky lets each rune answer once; and at noon a knelling stone strikes everyone in its field besides, each rune once
+     * The rune: every enemy in the field, in the shadow's reach or reached by a Menhir takes the strikes its Toll has
+     * made due, which the sky lets each rune answer once; and at noon a knelling stone strikes everyone in its field besides, each rune once
      * as well.
      */
     private void strikeRunes(ObeliskSpec spec, List<EnemyMob> inside, List<EnemyMob> under, int tick, int gameTime) {
         if (this.sky.anyStrikeDue()) {
             for (EnemyMob enemy : inside) {
-                this.strikeDue(enemy, spec);
+                this.striker.strikeDue(enemy, spec);
             }
             for (EnemyMob enemy : under) {
-                this.strikeDue(enemy, spec);
+                this.striker.strikeDue(enemy, spec);
+            }
+            for (EnemyMob enemy : this.menhir.reached()) {
+                this.striker.strikeDue(enemy, spec);
             }
         }
         if (spec.knells() && SunClock.isNoon(tick) && !inside.isEmpty()) {
             for (EnemyMob enemy : inside) {
                 if (this.sky.takeKnell(enemy, spec.rune(), gameTime)) {
-                    this.strike(enemy, spec.strike());
+                    this.striker.strike(enemy, spec.strike());
                 }
             }
             this.fight.lastKnell = OptionalInt.of(gameTime);
-        }
-    }
-
-    private void strikeDue(EnemyMob enemy, ObeliskSpec spec) {
-        for (int owed = this.sky.strikesFor(enemy, spec.rune()); owed > 0 && !enemy.isDead(); owed--) {
-            this.strike(enemy, spec.strike());
-        }
-    }
-
-    /** One strike of the rune on {@code enemy}: what it puts on, then its Shadow damage. It takes no Toll away. */
-    private void strike(EnemyMob enemy, RuneStrike strike) {
-        if (strike.dazeTicks() > 0) {
-            this.hits.apply(enemy, sink -> Effect.dazed(strike.dazeTicks(), sink));
-        }
-        if (strike.agesTicks() > 0) {
-            this.hits.apply(enemy, sink -> Effect.aged(strike.agesTicks(), sink));
-        }
-        if (strike.crackStacks() > 0) {
-            this.hits.apply(enemy, sink -> Effect.cracked(strike.crackStacks(), strike.crackTicks(), sink));
-            this.hits.apply(enemy, sink -> Effect.shares(EffectKind.SINGED, strike.crackStacks(), strike.crackTicks(),
-                    sink));
-        }
-        if (strike.shadowPoints() > 0f) {
-            TowerStats shot = this.published.stats();
-            HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.FIELD, shot);
-            Damage hit = Damage.magic(DamageUnits.ofPoints(strike.shadowPoints())).scaledBy(adjustment.damageFactor());
-            if (!this.hits.land(enemy, hit, shot.attack().asShadow()).dodged()) {
-                this.arming.report(enemy, HitKind.FIELD, enemy.isDead());
-            }
         }
     }
 
@@ -294,6 +276,7 @@ public final class ObeliskTower implements TowerKind {
     public void endFight() {
         this.fight = ObeliskFight.ready();
         this.shadow.endFight();
+        this.menhir.endFight();
         this.sky.endWave();
     }
 
@@ -362,8 +345,8 @@ public final class ObeliskTower implements TowerKind {
     }
 
     /**
-     * Adds to {@code reached} whom its rune reached at the last tick, as its strikes do: who stood in its field or
-     * in its shadow's reach then, one in both twice; nobody while it is frozen or bears no rune.
+     * Adds to {@code reached} whom its rune reached at the last tick, as its strikes do: who stood in its field, in
+     * its shadow's reach or at one of its Menhirs then, one in two of them twice; nobody while it is frozen or bears no rune.
      */
     public void addRuneReached(Collection<EnemyMob> reached) {
         if (!this.bearsRune()) {
@@ -377,6 +360,12 @@ public final class ObeliskTower implements TowerKind {
         for (int i = 0; i < under.size(); i++) {
             reached.add(under.get(i));
         }
+        reached.addAll(this.menhir.reached());
+    }
+
+    /** The stones it dropped on the lanes. */
+    public Menhir menhir() {
+        return this.menhir;
     }
 
     /** Whether its field Silences what stands inside. */
