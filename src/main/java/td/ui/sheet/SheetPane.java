@@ -9,6 +9,7 @@ import td.util.ThreadConfined;
 import javax.swing.JTextPane;
 import javax.swing.Timer;
 import javax.swing.text.BadLocationException;
+import javax.swing.text.DefaultCaret;
 import javax.swing.text.Element;
 import javax.swing.text.Position;
 
@@ -56,6 +57,8 @@ public final class SheetPane extends JTextPane {
         this.setFont(Hud.BODY_FONT);
         this.setBorder(null);
         this.setFocusable(false);
+        // Nothing types here, and a caret that followed a sheet written over in place would scroll the pane to it.
+        ((DefaultCaret) this.getCaret()).setUpdatePolicy(DefaultCaret.NEVER_UPDATE);
     }
 
     /**
@@ -65,8 +68,11 @@ public final class SheetPane extends JTextPane {
     public void show(InfoSheet sheet, GlyphPainter renderer, int width) {
         this.followMagazine(sheet);
         InfoSheetDocument.Pen pen = new InfoSheetDocument.Pen(renderer, width, this.getFontMetrics(this.getFont()));
-        InfoSheetDocument.WrittenSheet next = this.written.filter(shown -> shown.document() == this.getStyledDocument())
-                .map(shown -> InfoSheetDocument.over(shown, sheet, pen, this.shift))
+        Optional<InfoSheetDocument.WrittenSheet> shown = this.written
+                .filter(before -> before.document() == this.getStyledDocument());
+        // Forgotten while it is written over, so a write that fails halfway is never written over again.
+        this.written = Optional.empty();
+        InfoSheetDocument.WrittenSheet next = shown.map(before -> InfoSheetDocument.over(before, sheet, pen, this.shift))
                 .orElseGet(() -> InfoSheetDocument.of(sheet, pen, this.shift));
         this.written = Optional.of(next);
         if (next.document() != this.getStyledDocument()) {

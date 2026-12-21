@@ -333,13 +333,15 @@ but the newest few leave out their glows, coals and climbing puffs and paint the
 
 ### The Info pane's slowest pulses write its whole sheet anew
 
-**Where:** `td.ui.sheet.InfoSheetDocument.over`, which writes a sheet over the one shown block by block only while both
-have as many blocks; any other change (a line comes or goes, another tower or an enemy is shown) builds a fresh
-`StyledDocument` that Swing lays out whole. Those are likely the harness's slowest "Panel pulse"s: 2026-12-21, about 0.64 ms
-p50 and 1.4 to 1.5 ms p99 of 2, and over the limit on some boards (a `--full` run read 2.2 ms).
-**Approach:** first learn which pulses make the p99 (a fresh build, the first pulse of another selection, or a stall).
-For a line that comes or goes, keep the blocks the two sheets share at their start and end and write only the ones
-between. For a fresh build, find what of the document's text layout can be spared.
+**Where:** `td.ui.sheet.InfoSheetDocument.over` writes a sheet over the one shown block by block only while both have as
+many blocks. When the selected tower's sheet gains or loses a line, it builds a fresh `StyledDocument` that Swing lays
+out whole. In a harness pass that is 16 of 258 timed pulses (2026-12-21, counted, not timed), so the "Panel pulse" p99
+is very likely one of them: 0.64 ms p50 and 1.4 to 1.5 ms p99 of 2, 2.2 ms in one `--full` run. Half of the blocks
+rewritten in place also write the very runs they had (a gauge or icon row whose painter holds the changed figure).
+**Approach:** align the old and new blocks (the longest run of equal blocks in order; a sheet has 14 to 18) and write
+only the blocks between them: about two fifths of a fresh build's blocks. Keeping only the blocks shared at the start
+and end saves a third, as several lines change in one pulse. Make the plan of what to keep, remove and write a function
+on plain values, tested there. A block whose runs are the same needs only its icon's attributes replaced.
 
 ### The Landslide's turn is over the paint budget at 2x
 
