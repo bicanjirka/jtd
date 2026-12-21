@@ -34,9 +34,13 @@ final class ObeliskEffectFrameBuilder {
     private static final float WARD_INSET_CELLS = 0.07f;
     /** The knell's ring runs out to the field's edge in this long. */
     private static final int KNELL_RING_TICKS = MomentLength.BEAT.ticks();
-    /** A knell rings out as this many ripples, so far apart in cells, each fainter than the one before it. */
-    private static final int KNELL_RIPPLES = 3;
-    private static final float KNELL_RIPPLE_APART_CELLS = 0.14f;
+    /**
+     * A knell rings out as a front of a few close lines, so it reads as a band, and ripples behind it, each so far
+     * behind it in cells and so strong.
+     */
+    private static final float[] KNELL_FRONT_CELLS = {0f, 0.03f, 0.06f};
+    private static final float[] KNELL_RIPPLE_CELLS = {0.22f, 0.44f};
+    private static final float[] KNELL_RIPPLE_STRENGTH = {0.55f, 0.3f};
     /** Yesterday's colour crosses over across this many moments, so many ticks apart. */
     private static final int YESTERDAY_SAMPLES = 9;
     private static final int YESTERDAY_SAMPLE_TICKS = 3;
@@ -76,12 +80,13 @@ final class ObeliskEffectFrameBuilder {
         int rang = obelisk.ticksSinceKnell(this.gameTime);
         if (rang < KNELL_RING_TICKS) {
             float progress = Math.min(1f, (rang + (float) this.interpolationAlpha) / KNELL_RING_TICKS);
-            for (int i = 0; i < KNELL_RIPPLES; i++) {
-                float r = field * progress - i * this.scale * KNELL_RIPPLE_APART_CELLS;
-                if (r > 0f) {
-                    this.frame.add(new RingDraw(ZoneFrameBuilder.fieldLookFor(obelisk.stoneLook()), x, y, r,
-                            (1f - progress) / (1 + i)));
-                }
+            float front = field * progress;
+            for (float behind : KNELL_FRONT_CELLS) {
+                this.knellRing(x, y, front - behind * this.scale, 1f - progress);
+            }
+            for (int i = 0; i < KNELL_RIPPLE_CELLS.length; i++) {
+                this.knellRing(x, y, front - KNELL_RIPPLE_CELLS[i] * this.scale,
+                        (1f - progress) * KNELL_RIPPLE_STRENGTH[i]);
             }
         }
         float shadowReach = obelisk.shadowReach();
@@ -116,6 +121,12 @@ final class ObeliskEffectFrameBuilder {
             }
         }
         return marks;
+    }
+
+    private void knellRing(float x, float y, float radius, float alpha) {
+        if (radius > 0f) {
+            this.frame.add(new RingDraw(EffectLook.KNELL, x, y, radius, alpha));
+        }
     }
 
     /**

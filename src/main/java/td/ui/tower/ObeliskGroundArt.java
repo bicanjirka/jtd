@@ -22,13 +22,13 @@ final class ObeliskGroundArt {
      * The Sundial: the band of sun-lit ground and the shadow in it, as half-widths in cells at the stone's foot and at
      * the shadow's tip, each one flat shape fading only along its length.
      */
-    private static final double SUNDIAL_LIGHT_ROOT = 0.22;
-    private static final double SUNDIAL_LIGHT_TIP = 0.42;
+    private static final double SUNDIAL_LIGHT_ROOT = 0.2;
+    private static final double SUNDIAL_LIGHT_TIP = 0.34;
     private static final double SUNDIAL_SHADE_ROOT = 0.13;
     private static final double SUNDIAL_SHADE_TIP = 0.09;
     private static final Color SUNDIAL_DARK = new Color(0x0d0a16);
-    private static final float SUNDIAL_DARK_ALPHA = 0.85f;
-    private static final float SUNDIAL_LIGHT_ALPHA = 0.5f;
+    private static final float SUNDIAL_DARK_ALPHA = 0.5f;
+    private static final float SUNDIAL_LIGHT_ALPHA = 0.45f;
     private static final float SUNDIAL_LIGHT_TIP_ALPHA = 0.08f;
     private static final float SUNDIAL_EDGE_ALPHA = 0.2f;
     private static final double SUNDIAL_EDGE_CELLS = 0.02;

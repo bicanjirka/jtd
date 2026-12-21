@@ -78,21 +78,24 @@ final class WorkFooting {
      * colour, or the tower's own); returns the height of its top, in cells.
      */
     static double lay(BeingSketch sketch, int tier, Color tower, Color inlay) {
-        Color top = BeingPainter.mix(STONE, tower, TOP_TINT);
-        Color low = BeingPainter.mix(STONE, tower, LOW_TINT);
         int laid = Math.clamp(tier, 0, WorkPose.TIERS - 1);
         for (Step step : STEPS.get(laid)) {
-            Color color = switch (step.kind()) {
-                case PAVING -> BeingPainter.mix(low, Color.BLACK, PAVING_SHADE);
-                case LOW -> low;
-                case INLAY -> BeingPainter.mix(inlay, Color.WHITE, STEP_LIGHT);
-                case GOLD -> GOLD_STEP;
-                case TOP -> top;
-            };
             WorkCut.post(sketch, 0, 0, step.from(), step.wide(), step.to(), step.wide() - STEP_LEAN, WorkCut.GREAT_SIDES,
-                    color);
+                    colorOf(step, tower, inlay));
         }
         return TOP[laid];
+    }
+
+    /** The colour {@code step} is laid in for a tower in {@code tower}'s colour, Tier III's step in {@code inlay}. */
+    private static Color colorOf(Step step, Color tower, Color inlay) {
+        Color low = BeingPainter.mix(STONE, tower, LOW_TINT);
+        return switch (step.kind()) {
+            case PAVING -> BeingPainter.mix(low, Color.BLACK, PAVING_SHADE);
+            case LOW -> low;
+            case INLAY -> BeingPainter.mix(inlay, Color.WHITE, STEP_LIGHT);
+            case GOLD -> GOLD_STEP;
+            case TOP -> BeingPainter.mix(STONE, tower, TOP_TINT);
+        };
     }
 
     /** How far out the foot of {@code tier} reaches on the ground, to its corners, in cells. */
@@ -121,15 +124,16 @@ final class WorkFooting {
 
     /**
      * What a line out from the middle of the footing of {@code tier} along {@code radians} crosses of the steps' tops,
-     * the highest first: the stretch of each step it runs over, from and to so far out, and how high that step stands.
+     * the highest first: the stretch of each step it runs over, from and to so far out, how high that step stands and
+     * its colour, laid as {@link #lay} lays it.
      */
-    static List<Tread> treads(int tier, double radians) {
+    static List<Tread> treads(int tier, double radians, Color tower, Color inlay) {
         List<Step> steps = STEPS.get(Math.clamp(tier, 0, WorkPose.TIERS - 1));
         List<Tread> treads = new ArrayList<>(steps.size());
         for (int i = steps.size() - 1; i >= 0; i--) {
             Step step = steps.get(i);
             double from = i == steps.size() - 1 ? 0 : across(steps.get(i + 1).wide(), radians);
-            treads.add(new Tread(from, across(step.wide() - STEP_LEAN, radians), step.to()));
+            treads.add(new Tread(from, across(step.wide() - STEP_LEAN, radians), step.to(), colorOf(step, tower, inlay)));
         }
         return treads;
     }
@@ -141,8 +145,8 @@ final class WorkFooting {
         return corner * Math.cos(side / 2) / Math.cos(off);
     }
 
-    /** A stretch of a step's top a line crosses, {@code from} and {@code to} cells out, {@code z} high. */
-    record Tread(double from, double to, double z) {
+    /** A stretch of a step's top a line crosses, {@code from} and {@code to} cells out, {@code z} high, in {@code color}. */
+    record Tread(double from, double to, double z, Color color) {
     }
 
     /** How high Tier IV's gold step stands, in cells. */

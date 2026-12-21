@@ -86,7 +86,8 @@ On branch `polish-obelisk`, worktree `C:/Users/juras/AppData/Local/Temp/claude/o
   crown; a dark rim on the slab parts it from the footing. The chips, the climbing light and the idle glow are gone (O1,
   A1).
 - O6: the rune is a dark groove with a lit lip, filling the broad face: the plain arrow; Stillness four strokes round a
-  still point; Ages three off-centre rings, as a tree's; Shadow a ring with a disc over it. It lies over the stone as a
+  still point; Ages three off-centre rings, as a tree's; Shadow an eclipse's crescent (a full disc, redrawn in the
+  wrap-up, read as an eye under Tier IV's grooves). It lies over the stone as a
   kept mark, since a short low stroke in the stone's own picture sorted behind the face it is cut into.
 - O4, O7: Tier I two grooves round the crown, Tier II a heavier stone, Tier III its foot flared into the slab, Tier IV
   four small stones in a loose circle, two at the sides and two behind.
@@ -116,18 +117,30 @@ On branch `polish-obelisk`, worktree `C:/Users/juras/AppData/Local/Temp/claude/o
   Ages chips are gone, and with them the fields' pool and the pieces' inward motion, which nothing else used.
 - **Hush:** a hairline at half strength with small flat runes, no halo and no glow.
 - **The Sundial and the Moon:** each band one flat lit wedge with the stone's shadow down its middle, fading only along
-  its length; no stripes, and its middle no longer the darkest lasting thing on the board. It fades as the wave's end
+  its length; no stripes, its shadowed middle half as dark as the floor it lies on, so that several stones' bands don't
+  wall off a lane. It fades as the wave's end
   settles the stone (O3) and comes back with the next; while Yesterday turns the sun back, sun and moon both take
   Yesterday's dawn pink, crossing over at the day's ends, and the days' notches turn pink with them.
-- **Left as it was:** the ring where the shadow strikes; not seen in this part's films.
-- **Weakest:** the plain field is the faintest of the four on the darkest floors; the Sundial's dark middle is faint.
+- **Left as it was:** the ring where the shadow strikes; filmed in the wrap-up on walkers in the field, where it reads.
+- **Weakest:** the plain field is the faintest of the four on the darkest floors.
 
 ## Done with the abilities
 
-- **Knell:** as it rings, the grooves round the crown light for its first part while the stone shakes and its rune
-  flares, and three ripples run out to the field's edge in the field's colour, each fainter than the one before (O7,
-  O4).
+- **Knell:** as it rings, the grooves round the crown light and die down in steps over the knell while the stone shakes
+  and its rune flares; a pale band of three close lines in the lit rune's light runs out to the field's edge, with two
+  fainter ripples behind it (O7, O4).
 - **Reviewed** with the cues and grounds by Opus: the ring too thin, Yesterday's colour swapping in a frame and the
   hour shadow too faint blocked, and were redrawn; the Sundial's middle darkened, Yesterday's rose turned pink, apart
   from the path's salmon, and the lit rune more violet.
 - **Weakest:** the days' notches still turn pink at once; the hour shadow is small at 1x.
+
+## Done with the wrap-up
+
+- **Reviewed** as a whole tower by Fable. Blocking, and redrawn:
+  - the Knell's ripples, navy on a navy floor, became the pale band above, and its grooves fade out in steps;
+  - the Sundial's middle was again the darkest lasting thing on the board, and is now half as dark;
+  - the hour shadow beaded where its tread pieces overlapped and was lost at Tier IV: its pieces now meet edge to edge,
+    each the step it lies on darkened, from the stone's foot out over the flare, at twice as many steps a turn;
+  - the strike was never filmed: filmed, kept;
+  - the Shadow rune read as a hooded head with one eye: now a crescent.
+- **To `TODO.md`:** what the review found that blocks nothing (the Obelisk's entry there).

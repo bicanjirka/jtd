@@ -186,6 +186,19 @@ crack; the Shockwave's pale ring under the ball reads as a collar, and at Tier I
 - **Approach:** windings that read as turns round a core, a smooth shade on the ball, a ring that stands clear of the
   coil and the jars at every tier; judge it on the tiers sheet and at 1x in play. A redraw by `jtd-visual-polish`.
 
+### The Obelisk's light swaps where it should move
+
+The whole-tower review found these and none blocked: the lit rune snaps on and off with full Toll; the days' notches turn
+Yesterday's pink at once; the hour shadow turns against the body's fixed drop shadow to the lower right; Tier IV is no
+taller than III; Stillness reads as an "X"; the plain field is the faintest on the darkest floors; the Shadow field, the
+Hush line, the Sundial's band and the lit rune are four violets on one tower; a jammed stone shows nothing of its own.
+
+- **Where:** `ObeliskWorks` (`rune`, the notches, `hourShadow`), `MenhirCut` (the tiers, the runes), `ZoneLooks`
+  (`FIELD_PLAIN`, `FIELD_SHADOW`), `WardLineArt`.
+- **Approach:** the rune lights over a few kept steps as the Knell's grooves die down; the notches cross over as the
+  Sundial's band does; the four violets spread toward one lighter and one deeper; the owner judges each at 1x in play,
+  by `jtd-visual-polish`.
+
 ### An enemy caster's strike at the towers is the last stamped bolt
 
 When a caster blinds the towers round it, a thin zigzag of one width runs to each: the older stamped lightning, beside

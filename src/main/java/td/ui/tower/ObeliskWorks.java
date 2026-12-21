@@ -1,5 +1,6 @@
 package td.ui.tower;
 
+import td.ui.being.BeingPainter;
 import td.ui.being.BeingPoint;
 import td.ui.being.BeingSketch;
 import td.ui.paint.TowerLooks;
@@ -42,19 +43,19 @@ final class ObeliskWorks implements WorkDesign {
     /** A knell throws the stone from side to side this far, in cells, this fast. */
     private static final double SHAKE = 0.014;
     private static final double SHAKE_RATE = 60;
-    /** The grooves ring lit for the first part of a knell, while it is still this strong. */
-    private static final double RINGS_ABOVE = 0.45;
+    /** A knell's light in the grooves dies down over the knell in this many steps. */
+    private static final int RING_STEPS = 4;
 
     /** Between waves the stone's shadow turns round it once in this long, kept at this many turns and lengths. */
     private static final double HOUR_SECONDS = 24;
-    private static final int HOUR_STEPS = 72;
+    private static final int HOUR_STEPS = 144;
     private static final int HOUR_LENGTHS = 4;
     /** The shadow reaches this share of the footing's breadth, as wide as this share of the stone. */
     private static final double HOUR_REACH = 0.95;
     private static final double HOUR_LIFT = 0.004;
-    private static final double[] UP = {0, 0, 1};
     private static final double HOUR_WIDE = 0.9;
-    private static final Color HOUR_SHADE = new Color(0x17, 0x15, 0x1f, 150);
+    private static final Color HOUR_SHADE = new Color(0x17151f);
+    private static final double HOUR_DEPTH = 0.42;
     /** The shadow narrows to this share of its width at its tip, as a stone's shadow does. */
     private static final double HOUR_TIP = 0.4;
 
@@ -62,11 +63,11 @@ final class ObeliskWorks implements WorkDesign {
     private final WorkMarks<HourKey> hours = new WorkMarks<>();
 
     /** A rune as it is kept: the look whose rune it is, at a tier, cut dark or lit. */
-    private record RuneKey(TowerLook look, int tier, boolean lit, boolean ringing) {
+    private record RuneKey(TowerLook look, int tier, boolean lit, int ringing) {
     }
 
     /** The stone's shadow between waves as it is kept: at a tier, turned so far, grown so long. */
-    private record HourKey(int tier, int turn, int length) {
+    private record HourKey(TowerLook look, int tier, int turn, int length) {
     }
 
     /** The Obelisk's and its runes' line in {@link TowerWorks}. */
@@ -100,10 +101,10 @@ final class ObeliskWorks implements WorkDesign {
         List<Lamp> lamps = new ArrayList<>(3);
         lamps.add(work.lamps().getFirst());
         BeingPoint rune = cut.rune();
-        marks.add(this.rune(pose, lit, knell > RINGS_ABOVE));
+        marks.add(this.rune(pose, lit, (int) Math.ceil(knell * RING_STEPS)));
         if (live.beat() > 0) {
             int hour = live.beat() - 1;
-            marks.add(this.hours.of(new HourKey(pose.tier(), hour / HOUR_LENGTHS, hour % HOUR_LENGTHS + 1),
+            marks.add(this.hours.of(new HourKey(pose.look(), pose.tier(), hour / HOUR_LENGTHS, hour % HOUR_LENGTHS + 1),
                     ObeliskWorks::hourShadow));
         }
         if (lit) {
@@ -130,34 +131,65 @@ final class ObeliskWorks implements WorkDesign {
     }
 
     /**
-     * The stone's shadow, from under it out over its footing as far as {@code key} has grown it, laid down each step it
-     * crosses as a low sun's shadow falls down a stair.
+     * The stone's shadow, from its foot out over its flare and its footing as far as {@code key} has grown it, narrowing
+     * to its tip, laid on each step it crosses as a low sun's shadow falls down a stair. Its pieces meet edge to edge, so
+     * no two lie over one another; toward the viewer it lies over the stone's foot, away from the viewer under it.
      */
     private static WorkMark hourShadow(HourKey key) {
         MenhirCut cut = MenhirCut.of(key.tier());
         double a = 2 * Math.PI * key.turn() / HOUR_STEPS;
-        double cos = Math.cos(a);
-        double sin = Math.sin(a);
-        double wide = cut.wide() * HOUR_WIDE;
-        double reach = WorkFooting.footprint(key.tier()) * HOUR_REACH * key.length() / HOUR_LENGTHS;
-        BeingSketch m = new BeingSketch();
         double whole = WorkFooting.footprint(key.tier()) * HOUR_REACH;
-        for (WorkFooting.Tread tread : WorkFooting.treads(key.tier(), a)) {
-            double across = wide * (1 - (1 - HOUR_TIP) * Math.min(1, tread.from() / whole));
-            double to = Math.min(tread.to() - across / 2, reach);
-            if (to > tread.from()) {
-                double z = tread.z() + HOUR_LIFT;
-                m.mark(HOUR_SHADE, across, UP, tread.from() * cos, tread.from() * sin, z, to * cos, to * sin, z);
+        double reach = whole * key.length() / HOUR_LENGTHS;
+        double wide = cut.wide() * HOUR_WIDE;
+        Shade shade = new Shade(a, whole, wide);
+        BeingSketch m = new BeingSketch();
+        double foot = cut.footAt(a);
+        double waist = cut.waistAt(a);
+        if (foot > waist) {
+            shade.lay(m, MenhirCut.STONE, waist, cut.waistZ(), Math.min(foot, reach), cut.z());
+        }
+        for (WorkFooting.Tread tread : WorkFooting.treads(key.tier(), a, OBELISK,
+                INLAYS.getOrDefault(key.look(), OBELISK))) {
+            double from = Math.max(tread.from(), foot);
+            double to = Math.min(tread.to(), reach);
+            if (to > from) {
+                shade.lay(m, tread.color(), from, tread.z(), to, tread.z());
             }
         }
-        return new WorkMark(WorkFooting.finished(m), WorkMark.Layer.BEHIND, 0, 0, 0);
+        WorkMark.Layer layer = Math.sin(a) > 0 ? WorkMark.Layer.OVER : WorkMark.Layer.BEHIND;
+        return new WorkMark(WorkFooting.finished(m), layer, 0, 0, 0);
+    }
+
+    /** The hour shadow along {@code radians}, {@code wide} at the stone and narrowing to its tip {@code whole} out. */
+    private record Shade(double radians, double whole, double wide) {
+
+        /**
+         * Its piece on ground of {@code ground}'s colour, from {@code from} cells out at {@code fromZ} high to {@code to}
+         * out at {@code toZ}: that ground darkened, so it falls on each step in the light the step is laid in.
+         */
+        void lay(BeingSketch m, Color ground, double from, double fromZ, double to, double toZ) {
+            double cos = Math.cos(this.radians);
+            double sin = Math.sin(this.radians);
+            double near = this.across(from) / 2;
+            double far = this.across(to) / 2;
+            double low = Math.min(fromZ, toZ) + HOUR_LIFT;
+            m.flatFacet(BeingPainter.mix(ground, HOUR_SHADE, HOUR_DEPTH), new BeingPoint(0, 0, low - 1), List.of(
+                    new double[] {from * cos + near * sin, from * sin - near * cos, fromZ + HOUR_LIFT},
+                    new double[] {to * cos + far * sin, to * sin - far * cos, toZ + HOUR_LIFT},
+                    new double[] {to * cos - far * sin, to * sin + far * cos, toZ + HOUR_LIFT},
+                    new double[] {from * cos - near * sin, from * sin + near * cos, fromZ + HOUR_LIFT}));
+        }
+
+        private double across(double out) {
+            return this.wide * (1 - (1 - HOUR_TIP) * Math.min(1, out / this.whole));
+        }
     }
 
     /**
-     * The stone's rune: cut dark, or lit with its grooves while it holds all the Toll it can give; its grooves lit alone
-     * while a knell rings in them.
+     * The stone's rune: cut dark, or lit with its grooves while it holds all the Toll it can give; its grooves lit alone,
+     * {@code ringing} steps of {@link #RING_STEPS} strong, while a knell rings in them.
      */
-    private WorkMark rune(WorkPose pose, boolean lit, boolean ringing) {
+    private WorkMark rune(WorkPose pose, boolean lit, int ringing) {
         return this.runes.of(new RuneKey(pose.look(), pose.tier(), lit, ringing), key -> {
             BeingSketch m = new BeingSketch();
             MenhirCut cut = MenhirCut.of(key.tier());
@@ -168,8 +200,8 @@ final class ObeliskWorks implements WorkDesign {
                 }
             } else {
                 cut.cutRune(m, key.look());
-                if (key.ringing() && key.tier() >= MenhirCut.GIRDLE_TIER) {
-                    cut.litGrooves(m, RUNE_LIT);
+                if (key.ringing() > 0 && key.tier() >= MenhirCut.GIRDLE_TIER) {
+                    cut.litGrooves(m, BeingPainter.mix(MenhirCut.GROOVE, RUNE_LIT, key.ringing() / (double) RING_STEPS));
                 }
             }
             return WorkMark.over(WorkFooting.finished(m));

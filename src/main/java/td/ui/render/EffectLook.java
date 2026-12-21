@@ -207,6 +207,8 @@ public enum EffectLook implements ColorRole {
     SOUL_EMBER,
     /** Where the Sundial's shadow strikes an enemy. */
     SHADOW_STRIKE,
+    /** An Obelisk's knell ringing out over its field, in its lit rune's light. */
+    KNELL,
     /** A dodged shot slipping past its enemy, and its dark edge. */
     MISS,
     MISS_EDGE,

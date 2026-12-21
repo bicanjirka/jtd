@@ -24,7 +24,7 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
     private static final Color OBELISK = TowerLooks.color(TowerLook.OBELISK);
     static final Color STONE = BeingPainter.mix(new Color(0x4e4b5c), OBELISK, 0.3);
     /** The rune is cut dark into the stone, its lower lip catching the light. */
-    private static final Color GROOVE = new Color(0x17151f);
+    static final Color GROOVE = new Color(0x17151f);
     private static final Color LIP = BeingPainter.mix(STONE, Color.WHITE, 0.2);
     private static final double LIP_DROP = 0.45;
 
@@ -76,6 +76,9 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
     private static final double RUNE_ACROSS = 0.99;
     private static final double STROKE = 0.034;
     /** From Tier III the stone flares this much wider into the slab, from this share of the way up it. */
+    /** How much of the Shadow rune's disc is eclipsed, and how finely its curves are cut. */
+    private static final double ECLIPSED = 0.4;
+    private static final int ARC_STEPS = 10;
     private static final double FLARE = 1.46;
     private static final double FOOT_HIGH = 0.08;
 
@@ -156,8 +159,7 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
             g.line(0.9, -0.85, 0.4, -0.38);
             g.dot(0, 0, stroke * 1.6, ink);
         } else if (look == TowerLook.RUNE_OF_SHADOW) {
-            g.arc(0.98, 0.92, 0.2, 0.62);
-            g.disc(0.08, -0.04, 0.78);
+            g.crescent(0.95, ECLIPSED);
         } else {
             g.line(0, -1, 0, 1);
             g.line(-0.8, 0.4, 0, 1, 0.8, 0.4);
@@ -212,6 +214,26 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
             lo = hi;
         }
         b.flatFacet(STONE, middle, lo);
+    }
+
+    /**
+     * How far out along {@code radians} the stone meets its slab, in cells: past its flare from Tier III. Its section
+     * is taken as the ellipse its corners lie near.
+     */
+    double footAt(double radians) {
+        return this.waistAt(radians) * (this.tier >= FOOT_TIER ? FLARE : 1);
+    }
+
+    /** How far out along {@code radians} the stone stands above its flare, or on its slab without one, in cells. */
+    double waistAt(double radians) {
+        double c = Math.cos(radians) / this.wide;
+        double s = Math.sin(radians) / this.deep;
+        return 1 / Math.sqrt(c * c + s * s);
+    }
+
+    /** How high the stone's flare meets it, in cells: on its slab without one. */
+    double waistZ() {
+        return this.z + (this.tier >= FOOT_TIER ? this.height * FOOT_HIGH : 0);
     }
 
     /** A flat dark rim on the slab round a stone's foot, {@code wide} and {@code deep} out. */
@@ -291,17 +313,6 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
             this.b.mark(this.ink, this.stroke, new double[] {0, 1, 0.25}, path);
         }
 
-        /** An arc of a ring round the middle, {@code u} by {@code v}, from {@code from} to {@code to} of a turn. */
-        void arc(double u, double v, double from, double to) {
-            double[] uv = new double[2 * 9];
-            for (int i = 0; i <= 8; i++) {
-                double a = 2 * Math.PI * (from + (to - from) * i / 8);
-                uv[2 * i] = u * Math.cos(a);
-                uv[2 * i + 1] = v * Math.sin(a);
-            }
-            line(uv);
-        }
-
         void ring(double u, double v, double u0, double v0) {
             double[] uv = new double[2 * 17];
             for (int i = 0; i <= 16; i++) {
@@ -312,9 +323,23 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
             line(uv);
         }
 
-        /** A filled disc, {@code r} of the rune's half breadth round its middle. */
-        void disc(double u, double v, double r) {
-            dot(u, v, 2 * r * this.across, this.ink);
+        /**
+         * What a disc {@code r} out leaves lit when one as large covers it from the right, {@code covered} of its rim
+         * hidden: its own rim round the open side, then back along the covering disc's rim, which passes both tips.
+         */
+        void crescent(double r, double covered) {
+            double tip = Math.PI * covered;
+            double over = 2 * r * Math.cos(tip);
+            double[] uv = new double[4 * (ARC_STEPS + 1)];
+            for (int i = 0; i <= ARC_STEPS; i++) {
+                double out = tip + 2 * (Math.PI - tip) * i / ARC_STEPS;
+                uv[2 * i] = r * Math.cos(out);
+                uv[2 * i + 1] = r * Math.sin(out);
+                double in = Math.PI + tip - 2 * tip * i / ARC_STEPS;
+                uv[2 * (ARC_STEPS + 1 + i)] = over + r * Math.cos(in);
+                uv[2 * (ARC_STEPS + 1 + i) + 1] = r * Math.sin(in);
+            }
+            line(uv);
         }
 
         void dot(double u, double v, double width, Color color) {

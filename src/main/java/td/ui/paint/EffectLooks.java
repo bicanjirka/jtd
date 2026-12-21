@@ -263,6 +263,7 @@ public final class EffectLooks {
         colors.put(EffectLook.EMBER, new Color(0xfff0a0));
         colors.put(EffectLook.SOUL_EMBER, new Color(0xeef4ff));
         colors.put(EffectLook.SHADOW_STRIKE, new Color(0xd8ccff));
+        colors.put(EffectLook.KNELL, new Color(0xc9b8ff));
         colors.put(EffectLook.MISS, new Color(0xf2eee4));
         colors.put(EffectLook.MISS_EDGE, new Color(0x1c1a18));
         colors.put(EffectLook.REFUND_COIN, new Color(0xf2c660));
