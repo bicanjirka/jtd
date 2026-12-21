@@ -262,7 +262,7 @@ class BoardRendererTest {
         ComposedTower<BurstTower> hexer = doomCaster(world);
         world.towers().add(hexer);
         int t = 0;
-        for (; t < PATIENCE && !(enemy.hasEffect(EffectKind.DOOM) && hexer.kind().stonesInFlight().isEmpty()); t++) {
+        for (; t < PATIENCE && !(enemy.hasEffect(EffectKind.DOOM) && hexer.kind().scene().stonesInFlight().isEmpty()); t++) {
             hexer.doTick(t);
             enemy.doTick(t);
         }

@@ -57,7 +57,7 @@ final class BurstImpactEffectFrameBuilder {
     /** Each blast where it landed: the bare tower's stone cracking, or a fork's impact. */
     void add(BurstTower burst) {
         SpellBlastLook look = blastLookOf(burst.fork());
-        for (Blast blast : burst.recentBlasts()) {
+        for (Blast blast : burst.scene().recentBlasts()) {
             float progress = this.momentProgress(blast.tick(), BLAST_TICKS);
             if (progress < 1f) {
                 SpellBlastDraw drawn = new SpellBlastDraw(look, (float) blast.at().x(), (float) blast.at().y(), blast.core(),

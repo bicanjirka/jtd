@@ -87,12 +87,12 @@ final class HexEffectFrameBuilder {
      */
     void add(BurstTower burst) {
         double now = this.gameTime + this.interpolationAlpha;
-        this.hold(burst.heldHexes(), burst.recentBacklashStrikes(), now);
-        List<EffigyHold> effigies = burst.effigies();
+        this.hold(burst.scene().heldHexes(), burst.scene().recentBacklashStrikes(), now);
+        List<EffigyHold> effigies = burst.scene().effigies();
         for (int i = 0; i < effigies.size(); i++) {
             this.effigy(effigies.get(i));
         }
-        for (DoomBite bite : burst.recentDoomBites()) {
+        for (DoomBite bite : burst.scene().recentDoomBites()) {
             double since = (now - bite.tick()) / TickRate.TICKS_PER_SECOND;
             if (!bite.ranItsTime()) {
                 if (since < QUICK_BITE_SECONDS) {

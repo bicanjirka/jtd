@@ -5,12 +5,15 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.enemy.HitResult;
 import td.path.Vec2;
+import td.tower.Arrivals;
 import td.tower.MomentMemory;
 import td.tower.ShotArming;
 import td.tower.TowerHits;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
 import td.tower.TowerStats;
+import td.tower.TowerStatuses;
+import td.tower.TowerTerm;
 import td.tower.TurnClock;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitKind;
@@ -21,28 +24,35 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Where a Burst's stone lands: a hit on everyone within its edge, the core in full, whose damage tags for the passive,
- * sets off the stacks it reaches under Static's line and earns the currency; a charged stone's Arc starts there, and
- * the blast is drawn a moment. The blasts drawn are fight state, which {@link #endFight()} replaces whole.
+ * A Burst's stones, thrown and landed: a hit on everyone within its edge, the core in full, whose damage tags for the
+ * passive, sets off the stacks it reaches under Static's line and earns the currency; a charged stone's Arc starts
+ * there, and the blast is drawn a moment. The stones in flight and the blasts drawn are fight state, which
+ * {@link #endFight()} replaces whole.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BurstBlasts {
+
+    /** How far a stone flies over the ground in a tick, in cells: a walking enemy is still in the core when it lands. */
+    private static final float STONE_CELLS_PER_TICK = 0.2f;
 
     private final TowerSite site;
     private final TurnClock clock;
     private final EnemyRegistry enemies;
     private final ShotArming arming;
+    private final TowerStatuses statuses;
     private final TowerHits hits;
     private final BurstPassive passive;
     private final BurstLightning lightning;
+    private List<Stone> stones = new ArrayList<>();
     private List<Blast> blasts = new ArrayList<>();
 
-    BurstBlasts(TowerSite site, TurnClock clock, EnemyRegistry enemies, ShotArming arming, TowerHits hits,
-                BurstPassive passive, BurstLightning lightning) {
+    BurstBlasts(TowerSite site, TurnClock clock, EnemyRegistry enemies, ShotArming arming, TowerStatuses statuses,
+                TowerHits hits, BurstPassive passive, BurstLightning lightning) {
         this.site = site;
         this.clock = clock;
         this.enemies = enemies;
         this.arming = arming;
+        this.statuses = statuses;
         this.hits = hits;
         this.passive = passive;
         this.lightning = lightning;
@@ -53,12 +63,32 @@ final class BurstBlasts {
         this.blasts.removeIf(blast -> MomentMemory.forgets(blast.tick(), this.clock.now()));
     }
 
+    /** Throws a stone at where {@code target} stands: it flies with the stats it was thrown with, charged or not. */
+    void throwAt(EnemyMob target) {
+        boolean charged = this.statuses.holds(TowerTerm.ARC);
+        TowerStats stats = this.arming.beginShot();
+        Vec2 to = target.position();
+        this.stones.add(new Stone(to, stats, charged, BurstFlight.over(this.clock, this.site,
+                BurstFlight.centerOf(this.site), to, STONE_CELLS_PER_TICK)));
+    }
+
+    /** Lands every stone whose flight ends now. */
+    void landArrived(BurstSpec spec) {
+        Arrivals.takeDue(this.stones, stone -> stone.flight().landsAt(), this.clock.now())
+                .forEach(stone -> this.land(stone, spec));
+    }
+
+    /** The stones in flight, oldest first. */
+    List<Stone> inFlight() {
+        return List.copyOf(this.stones);
+    }
+
     /**
      * {@code stone} lands with the stats it was thrown with: everything within its edge takes a hit, the core at full
      * damage; what it damaged carries the passive's stack, what it struck badly hurt discharges at once, and what it dealt
      * earns the currency. A charged stone starts its Arc from there.
      */
-    void land(Stone stone, BurstSpec spec) {
+    private void land(Stone stone, BurstSpec spec) {
         TowerStats stats = stone.stats();
         float core = stats.value(TowerStat.AREA_RADIUS) * this.site.cellPixels();
         float edge = Math.max(core, stats.value(TowerStat.BLAST_EDGE) * this.site.cellPixels());
@@ -98,8 +128,9 @@ final class BurstBlasts {
         return List.copyOf(this.blasts);
     }
 
-    /** A wave's end: no blast to draw. */
+    /** A wave's end: no stone in flight and no blast to draw. */
     void endFight() {
+        this.stones = new ArrayList<>();
         this.blasts = new ArrayList<>();
     }
 }

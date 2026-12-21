@@ -98,7 +98,7 @@ final class BurstEffectFrameBuilder {
     void add(Tower tower, BurstTower burst) {
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
         Optional<SpellOrbLook> orb = orbOf(burst.fork());
-        for (Stone stone : burst.stonesInFlight()) {
+        for (Stone stone : burst.scene().stonesInFlight()) {
             if (orb.isPresent()) {
                 // An orb carrying an Arc shows it: where it lands, lightning leaps on.
                 SpellOrbLook look = stone.charged() && orb.get() == SpellOrbLook.BALL_LIGHTNING
@@ -108,18 +108,18 @@ final class BurstEffectFrameBuilder {
                 this.stone(tower, burst, tier, stone);
             }
         }
-        for (Curse curse : burst.cursesInFlight()) {
+        for (Curse curse : burst.scene().cursesInFlight()) {
             this.curse(tower, burst, tier, curse);
         }
-        for (Wisp wisp : burst.wispsInFlight()) {
+        for (Wisp wisp : burst.scene().wispsInFlight()) {
             this.wisp(tower, burst, tier, wisp);
         }
         this.impacts.add(burst);
         if (burst.fork() == BurstTower.Fork.HEXER) {
             this.hexes.add(burst);
         }
-        List<Bolt> bolts = burst.recentBolts();
-        List<StormCloud> clouds = burst.cloudsOverhead();
+        List<Bolt> bolts = burst.scene().recentBolts();
+        List<StormCloud> clouds = burst.scene().cloudsOverhead();
         for (int i = 0; i < clouds.size(); i++) {
             this.cloud(clouds.get(i), i, bolts);
         }

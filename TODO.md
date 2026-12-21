@@ -279,15 +279,15 @@ effect.
 The structural entries below are scheduled in `docs/quality/`, one document per module; an entry here says what
 is wrong, the document says in which order it is paid.
 
-### Four files still owe a Checkstyle rule
+### Three files still owe a Checkstyle rule
 
 **Where:** `checkstyle-debts.xml`. No line may be added; each is paid by the change named here, when that code is next
 worked on, not as a job of its own. The delegates' findings are in `docs/plans/shipped/quality/reports/`.
 **Approach:**
-- **With the next Burst or Mortar work:** `td.tower.burst.BurstTower` (`fanOut` 37) and `td.tower.mortar.MortarTower`
-  (43). What is left is the kind's fixed surface: the records `td.ui` reads, the statics the save and the bench call,
-  the collaborators its blueprint hands over. They fall when the UI and the save read a part's records from the part
-  instead of from the kind. `reports/Package_23B.md`.
+- **With the next Mortar work:** `td.tower.mortar.MortarTower` (`fanOut` 43). What is left is the kind's fixed
+  surface: the records `td.ui` reads, the statics the save and the bench call, the collaborators its blueprint hands
+  over. They fall when the UI and the save read a part's records from the part instead of from the kind, as the
+  Burst's frame reads its `BurstScene`. `reports/Package_23B.md`.
 - **Accepted, not to be paid:** `td.TowerDefense` (`fanOut` 40): it is the composition root of the window and what
   is left is wiring. `td.ui.render.DrawHeight` (`fanOut` 59): one exhaustive switch over every draw record is its
   job. Their lines stay as the record of the exception; do not add to either.

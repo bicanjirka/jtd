@@ -218,14 +218,14 @@ class BurstTowerTest {
     /** Ticks until {@code count} more of its stones have landed. */
     private void landStones(ComposedTower<BurstTower> tower, int count) {
         for (int i = 0; i < count; i++) {
-            this.runUntil(tower, () -> !tower.kind().stonesInFlight().isEmpty());
-            this.runUntil(tower, () -> tower.kind().stonesInFlight().isEmpty());
+            this.runUntil(tower, () -> !tower.kind().scene().stonesInFlight().isEmpty());
+            this.runUntil(tower, () -> tower.kind().scene().stonesInFlight().isEmpty());
         }
     }
 
     /** Ticks until its Storm Cloud has formed over {@code under}, then moves that enemy to {@code x, y}, out of range. */
     private void cloudOver(ComposedTower<BurstTower> tower, FakeEnemyMob under, double x, double y) {
-        this.runUntil(tower, () -> !tower.kind().cloudsOverhead().isEmpty());
+        this.runUntil(tower, () -> !tower.kind().scene().cloudsOverhead().isEmpty());
         under.moveTo(x, y);
         this.run(tower, 1);
     }
@@ -244,7 +244,7 @@ class BurstTowerTest {
     /** Ticks until its first stone has landed, and no further. */
     private void landFirstStone(ComposedTower<BurstTower> tower) {
         this.run(tower, 1);
-        this.runUntil(tower, () -> tower.kind().stonesInFlight().isEmpty());
+        this.runUntil(tower, () -> tower.kind().scene().stonesInFlight().isEmpty());
     }
 
     private static FakeEnemyMob near(ComposedTower<BurstTower> tower, float dxCells, float dyCells) {
@@ -319,7 +319,7 @@ class BurstTowerTest {
 
         this.run(tower, 1);
 
-        assertThat(tower.kind().stonesInFlight()).extracting(stone -> stone.flight().firedAt()).containsExactly(sent);
+        assertThat(tower.kind().scene().stonesInFlight()).extracting(stone -> stone.flight().firedAt()).containsExactly(sent);
     }
 
     @Test
@@ -331,7 +331,7 @@ class BurstTowerTest {
 
         this.run(tower, 1);
         target.moveTo(target.getX(), target.getY() + 3 * BurstTower.EDGE_CELLS * S);
-        this.runUntil(tower, () -> tower.kind().stonesInFlight().isEmpty());
+        this.runUntil(tower, () -> tower.kind().scene().stonesInFlight().isEmpty());
 
         assertThat(target.hits()).isEmpty();
         assertThat(left.hits()).hasSize(1);
@@ -345,7 +345,7 @@ class BurstTowerTest {
 
         this.run(tower, 1);
 
-        assertThat(tower.kind().stonesInFlight()).hasSize(1);
+        assertThat(tower.kind().scene().stonesInFlight()).hasSize(1);
         assertThat(target.hits()).isEmpty();
     }
 
@@ -374,7 +374,7 @@ class BurstTowerTest {
 
         this.run(tower, 1);
         TowerFixtures.buffed(tower, this.context, TowerModifiers.damageTimes(2f));
-        this.runUntil(tower, () -> tower.kind().stonesInFlight().isEmpty());
+        this.runUntil(tower, () -> tower.kind().scene().stonesInFlight().isEmpty());
 
         assertThat(target.onlyHitAmount()).isEqualTo(full);
     }
@@ -390,8 +390,8 @@ class BurstTowerTest {
         target.atHealthFraction(StaticMechanic.DISCHARGE_AT / 2);
         this.run(tower, 1);
         List<Damage> onceHurt = magicHits(target);
-        this.runUntil(tower, () -> !tower.kind().stonesInFlight().isEmpty());
-        this.runUntil(tower, () -> tower.kind().stonesInFlight().isEmpty());
+        this.runUntil(tower, () -> !tower.kind().scene().stonesInFlight().isEmpty());
+        this.runUntil(tower, () -> tower.kind().scene().stonesInFlight().isEmpty());
         List<Damage> asTheNextStoneLands = magicHits(target);
 
         assertThat(whileWhole).isEmpty();
@@ -410,7 +410,7 @@ class BurstTowerTest {
         this.landFirstStone(tower);
         int dischargesDealt = magicHits(hurt).size();
         float whenDealt = barFill(tower);
-        this.runUntil(tower, () -> tower.kind().wispsInFlight().isEmpty());
+        this.runUntil(tower, () -> tower.kind().scene().wispsInFlight().isEmpty());
         float whenHome = barFill(tower);
 
         assertThat(dischargesDealt).isEqualTo(1);
@@ -431,7 +431,7 @@ class BurstTowerTest {
         this.run(tower, 1);
         int burstsDealt = magicHits(close).size();
         float whenDealt = barFill(tower);
-        this.runUntil(tower, () -> tower.kind().wispsInFlight().isEmpty());
+        this.runUntil(tower, () -> tower.kind().scene().wispsInFlight().isEmpty());
         float whenHome = barFill(tower);
 
         assertThat(burstsDealt).isEqualTo(1);
@@ -570,7 +570,7 @@ class BurstTowerTest {
         FakeEnemyMob ahead = near(tower, -1, 0).withProgression(900);
         this.enemies(behind, ahead);
 
-        this.runUntil(tower, () -> !tower.kind().cursesInFlight().isEmpty());
+        this.runUntil(tower, () -> !tower.kind().scene().cursesInFlight().isEmpty());
         boolean cursedAtCast = ahead.hasEffect(EffectKind.DOOM);
         this.runUntil(tower, () -> ahead.hasEffect(EffectKind.DOOM));
 
@@ -645,12 +645,12 @@ class BurstTowerTest {
         enemy.doDamage(Damage.physical(10_000), AttackProfile.none());
         float share = Math.round(10_000 * DOOM_SHARE) / 100_000f;
 
-        float held = tower.kind().heldHexes().getFirst().strength();
+        float held = tower.kind().scene().heldHexes().getFirst().strength();
         enemy.expire(EffectKind.DOOM);
         this.run(tower, 1);
 
         assertThat(held).isEqualTo(share);
-        assertThat(tower.kind().recentDoomBites()).singleElement()
+        assertThat(tower.kind().scene().recentDoomBites()).singleElement()
                 .extracting(DoomBite::enemy, DoomBite::strength).containsExactly(enemy, share);
     }
 
@@ -663,7 +663,7 @@ class BurstTowerTest {
 
         enemy.activeEffect(EffectKind.BACKLASH).orElseThrow().sink().apply(Damage.magic(5_000));
 
-        assertThat(tower.kind().recentBacklashStrikes()).singleElement()
+        assertThat(tower.kind().scene().recentBacklashStrikes()).singleElement()
                 .extracting(BacklashStrike::enemy, BacklashStrike::share).containsExactly(enemy, 0.05f);
     }
 
@@ -674,9 +674,9 @@ class BurstTowerTest {
         FakeEnemyMob second = near(tower, -1, 0).withHealth(900);
         this.enemies(first, second);
 
-        this.runUntil(tower, () -> !tower.kind().cursesInFlight().isEmpty());
+        this.runUntil(tower, () -> !tower.kind().scene().cursesInFlight().isEmpty());
 
-        assertThat(tower.kind().cursesInFlight()).extracting(Curse::target).containsExactlyInAnyOrder(first, second);
+        assertThat(tower.kind().scene().cursesInFlight()).extracting(Curse::target).containsExactlyInAnyOrder(first, second);
     }
 
     @ParameterizedTest
@@ -737,7 +737,7 @@ class BurstTowerTest {
         this.enemies(target, close, apart);
 
         this.runUntil(tower, () -> target.hasEffect(EffectKind.BLIGHT));
-        this.runUntil(tower, () -> tower.kind().cursesInFlight().isEmpty());
+        this.runUntil(tower, () -> tower.kind().scene().cursesInFlight().isEmpty());
 
         assertThat(close.hasEffect(EffectKind.BLIGHT)).isTrue();
         assertThat(apart.hasEffect(EffectKind.BLIGHT)).isFalse();
@@ -750,9 +750,9 @@ class BurstTowerTest {
         FakeEnemyMob close = ghostBeside(target, HexSpec.CLOUD_CELLS / 2);
         this.enemies(target, close);
 
-        this.runUntil(tower, () -> tower.kind().cursesInFlight().stream().anyMatch(curse -> curse.target() == close));
+        this.runUntil(tower, () -> tower.kind().scene().cursesInFlight().stream().anyMatch(curse -> curse.target() == close));
 
-        assertThat(tower.kind().cursesInFlight()).anyMatch(curse -> curse.target() == close);
+        assertThat(tower.kind().scene().cursesInFlight()).anyMatch(curse -> curse.target() == close);
         assertThat(target.hasEffect(EffectKind.BLIGHT)).isFalse();
     }
 
@@ -767,7 +767,7 @@ class BurstTowerTest {
         this.enemies(Stream.concat(Stream.of(target), crowd.stream()).toArray(FakeEnemyMob[]::new));
 
         this.runUntil(tower, () -> target.hasEffect(EffectKind.BLIGHT));
-        this.runUntil(tower, () -> tower.kind().cursesInFlight().isEmpty());
+        this.runUntil(tower, () -> tower.kind().scene().cursesInFlight().isEmpty());
 
         assertThat(crowd.stream().filter(enemy -> enemy.hasEffect(EffectKind.BLIGHT)).toList())
                 .isEqualTo(crowd.subList(0, HexSpec.CLOUD_TARGETS));
@@ -785,7 +785,7 @@ class BurstTowerTest {
         this.run(tower, PATIENCE);
 
         assertThat(Stream.of(first, second, third).filter(enemy -> enemy.hasEffect(EffectKind.DOOM))).hasSize(most);
-        assertThat(tower.kind().cursesInFlight()).isEmpty();
+        assertThat(tower.kind().scene().cursesInFlight()).isEmpty();
     }
 
     @Test
@@ -999,9 +999,9 @@ class BurstTowerTest {
                 FakeEnemyMob.ghostAt(amongGhosts.getX(), amongGhosts.getY() - 0.3f * S),
                 amongTwo, near(tower, 1 - apart, 1), near(tower, 1 + apart, 1));
 
-        this.runUntil(tower, () -> !tower.kind().cloudsOverhead().isEmpty());
+        this.runUntil(tower, () -> !tower.kind().scene().cloudsOverhead().isEmpty());
 
-        assertThat(tower.kind().cloudsOverhead()).singleElement().extracting(StormCloud::over)
+        assertThat(tower.kind().scene().cloudsOverhead()).singleElement().extracting(StormCloud::over)
                 .isEqualTo(Optional.of(amongTwo));
     }
 
@@ -1046,17 +1046,17 @@ class BurstTowerTest {
     void aBurstCallsNoSecondStormCloudWhileOneStandsAndItsBarWaitsFull() {
         ComposedTower<BurstTower> tower = this.casting("Storm Cloud");
         this.enemies(near(tower, 1, 0), near(tower, -1, 0));
-        this.runUntil(tower, () -> !tower.kind().cloudsOverhead().isEmpty());
-        int formedAt = tower.kind().cloudsOverhead().getFirst().formedAt();
+        this.runUntil(tower, () -> !tower.kind().scene().cloudsOverhead().isEmpty());
+        int formedAt = tower.kind().scene().cloudsOverhead().getFirst().formedAt();
 
         this.run(tower, Math.round(CLOUD_SECONDS * TickRate.TICKS_PER_SECOND) - 1);
-        List<StormCloud> standing = tower.kind().cloudsOverhead();
+        List<StormCloud> standing = tower.kind().scene().cloudsOverhead();
         float barWhileItStands = barFill(tower);
-        this.runUntil(tower, () -> tower.kind().cloudsOverhead().stream().anyMatch(cloud -> cloud.formedAt() != formedAt));
+        this.runUntil(tower, () -> tower.kind().scene().cloudsOverhead().stream().anyMatch(cloud -> cloud.formedAt() != formedAt));
 
         assertThat(standing).singleElement().extracting(StormCloud::formedAt).isEqualTo(formedAt);
         assertThat(barWhileItStands).isEqualTo(AbilityBar.CAPACITY);
-        assertThat(tower.kind().cloudsOverhead()).singleElement().extracting(StormCloud::formedAt)
+        assertThat(tower.kind().scene().cloudsOverhead()).singleElement().extracting(StormCloud::formedAt)
                 .isNotEqualTo(formedAt);
     }
 
@@ -1114,7 +1114,7 @@ class BurstTowerTest {
 
         this.runAll(SETTLE * 3, hexers);
 
-        assertThat(hexers.stream().flatMap(hexer -> hexer.kind().effigies().stream()).map(EffigyHold::enemy))
+        assertThat(hexers.stream().flatMap(hexer -> hexer.kind().scene().effigies().stream()).map(EffigyHold::enemy))
                 .containsExactlyInAnyOrder(champion, grunt);
     }
 
@@ -1179,7 +1179,7 @@ class BurstTowerTest {
         grunt.doDamage(Damage.physical(LOSS), AttackProfile.none());
         this.runAll(SETTLE, List.of(second, first));
 
-        assertThat(second.kind().effigies()).extracting(EffigyHold::enemy).contains(champion);
+        assertThat(second.kind().scene().effigies()).extracting(EffigyHold::enemy).contains(champion);
         assertThat(champion.hits().subList(before, champion.hits().size())).containsExactly(PASSED);
     }
 
@@ -1195,7 +1195,7 @@ class BurstTowerTest {
 
         assertThat(champion.hits()).isNotEmpty();
         assertThat(champion.hasEffect(EffectKind.EFFIGY)).isFalse();
-        assertThat(tower.kind().effigies()).isEmpty();
+        assertThat(tower.kind().scene().effigies()).isEmpty();
         assertThat(barFill(tower)).isEqualTo(AbilityBar.CAPACITY);
     }
 
@@ -1207,9 +1207,9 @@ class BurstTowerTest {
         FakeEnemyMob grunt = near(tower, 1, -EFFIGY_RADIUS_CELLS / 2).withHealth(5_000);
         this.enemies(weaker, healthier, grunt);
 
-        this.runUntil(tower, () -> !tower.kind().effigies().isEmpty());
+        this.runUntil(tower, () -> !tower.kind().scene().effigies().isEmpty());
 
-        assertThat(tower.kind().effigies()).extracting(EffigyHold::enemy).containsExactly(healthier);
+        assertThat(tower.kind().scene().effigies()).extracting(EffigyHold::enemy).containsExactly(healthier);
     }
 
     @Test

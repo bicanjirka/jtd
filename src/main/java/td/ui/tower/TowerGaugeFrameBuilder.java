@@ -159,7 +159,7 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
 
     @Override
     public List<TowerGaugeDraw.Row> visitBurstTower(Tower tower, BurstTower burst) {
-        return row(charges(tower.abilities(), burst.seesAnEnemy()));
+        return row(charges(tower.abilities(), burst.scene().seesAnEnemy()));
     }
 
     @Override

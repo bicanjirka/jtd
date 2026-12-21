@@ -4,23 +4,31 @@ import td.enemy.EnemyMob;
 import td.stat.StatModifiers;
 import td.term.Term;
 import td.tower.AbilityBars;
+import td.tower.MomentMemory;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerStatus;
 import td.tower.TowerStatuses;
 import td.tower.TowerTerm;
+import td.tower.TurnClock;
+import td.tower.ability.AbilityBar;
 import td.tower.ability.AbilityCharge;
+import td.tower.ability.AbilityUnits;
+import td.util.ThreadConfined;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
  * What a Burst's abilities do when their bars are full: prime the next stone with an Arc, strike with the
  * Stormcaller's lightning or call its Storm Cloud, or send the Hexer's hexes or bind its Effigy, on the enemies in
- * reach; each casts only when it finds a target.
+ * reach; each casts only when it finds a target. It remembers the last cast of the fight.
  */
+@ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BurstCasts {
 
+    private final TurnClock clock;
     private final TowerStatPublisher published;
     private final TowerStatuses statuses;
     private final AbilityBars abilityBars;
@@ -28,9 +36,11 @@ final class BurstCasts {
     private final BurstHexes hexes;
     private final BurstClouds clouds;
     private final BurstEffigies effigies;
+    private Optional<CastMoment> lastCast = Optional.empty();
 
-    BurstCasts(TowerStatPublisher published, TowerStatuses statuses, AbilityBars abilityBars,
+    BurstCasts(TurnClock clock, TowerStatPublisher published, TowerStatuses statuses, AbilityBars abilityBars,
                BurstLightning lightning, BurstHexes hexes, BurstClouds clouds, BurstEffigies effigies) {
+        this.clock = clock;
         this.published = published;
         this.statuses = statuses;
         this.abilityBars = abilityBars;
@@ -53,9 +63,9 @@ final class BurstCasts {
 
     /**
      * Every full ability in {@code owned} casts, in purchase order, on {@code inReach} as {@code spec} makes it; the
-     * ability that cast last, if one did.
+     * last that cast is remembered.
      */
-    Optional<Term> castReady(List<BurstMechanic> owned, BurstSpec spec, List<EnemyMob> inReach) {
+    void castReady(List<BurstMechanic> owned, BurstSpec spec, List<EnemyMob> inReach) {
         List<Term> cast = new ArrayList<>(1);
         this.abilityBars.castReady(owned, mechanic -> {
             boolean casts = mechanic.cast(new Casting(spec, inReach,
@@ -66,7 +76,28 @@ final class BurstCasts {
             }
             return casts;
         });
-        return cast.isEmpty() ? Optional.empty() : Optional.of(cast.getLast());
+        if (!cast.isEmpty()) {
+            this.lastCast = Optional.of(new CastMoment(cast.getLast(), this.clock.now()));
+        }
+    }
+
+    /** The ability cast last this fight, if any. */
+    Optional<Term> lastCast() {
+        return this.lastCast.map(CastMoment::ability);
+    }
+
+    /** The ticks since the last cast, if it was no more than {@code window} ticks before {@code gameTime}. */
+    OptionalInt ticksSinceCast(int gameTime, int window) {
+        return this.lastCast.map(cast -> MomentMemory.ticksSince(OptionalInt.of(cast.atTick()), gameTime, window))
+                .orElse(OptionalInt.empty());
+    }
+
+    /** A wave's end: the last cast is forgotten, and with {@code barsStartFull} every spell bar is full. */
+    void endFight(boolean barsStartFull) {
+        this.lastCast = Optional.empty();
+        if (barsStartFull) {
+            this.abilityBars.earn(AbilityUnits.whole(AbilityBar.CAPACITY));
+        }
     }
 
     /**
@@ -140,5 +171,9 @@ final class BurstCasts {
                         Casting.this.marks);
             }
         }
+    }
+
+    /** The ability cast last, and the tick it was cast on. */
+    private record CastMoment(Term ability, int atTick) {
     }
 }
