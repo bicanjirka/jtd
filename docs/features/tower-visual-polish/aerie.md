@@ -131,18 +131,24 @@ Films in `shots/` beside the worktree: `draft.gif` (old above new, every kind), 
 
 ## Done with the grounds
 
-Films in `grounds/` beside the worktree: `draft.gif` (old above new, every ice), `round3.png`, `crowd-close.png` (Bloodstone
-wakes overlapping on level 5), and the in-play films in `old/` and `new/` (`film.sh`, `crowd.sh`).
+Films in `grounds/` beside the worktree: `draft.gif` (old above new, every ice), `round6.png`, `crowd-final.png` (Bloodstone
+wakes overlapping on level 5; `crowd-close.png` and `crowd-groups.png` are the turned-down looks of E14), and the in-play
+films in `old/` and `new/` (`film.sh`, `crowd.sh`).
 
-- **The Ice Wake (E13)** is frost lying on the ground round the enemy, in place of the blue ring with specks. A faint
-  sheet goes out to the true reach, with an uneven rim, and three clumps of rime grow in from the rim. The middle is left
-  to the enemy's own ice. It wears the ice the enemy wears (`IceWakeMark`, the Shatter's tones): frost blue, ruby red, shade
-  grey. A stronger ice that takes the freeze over turns its wake too. Each cell an enemy stands in picks one of three lies
-  of the rime, so neighbours differ.
+- **The Ice Wake (E13, E14)** is frost on the ground round the enemy, in place of the blue ring with specks: an uneven
+  rim at the true reach, and three clumps of rime growing in from it. The middle is left to the enemy's own ice. It wears
+  the ice the enemy wears (`IceWakeMark`, the Shatter's tones): frost blue, ruby red, shade grey. A stronger ice that takes
+  the freeze over turns its wake too. Each cell an enemy stands in picks one of three lies of the rime, so neighbours
+  differ.
+- **Wakes that overlap are one frost (E14):** every wake on the board is one draw (`IceWakeDraw`). A rim or rime that the
+  reach of its own ice or a stronger one covers is left out, so rims never cross, and a stronger ice lies over a weaker.
 - **Kept:** it comes with the freeze's hit and goes as the enemy's ice breaks off, without growing or melting (E13).
-- **Weakest:** where several overlap, their sheets add up to a paler patch and their rims cross.
-- **Not checked:** the look checks under every level's light, `squint`, and the cost. It is one kept picture per ice and
-  lie. The tower's speed run comes after its last drawing part.
+- **Cost** (`pick=aerie.ice_wake --draws`, every Aerie with the wake): 0.089 ms a frame at 2x, its own p99 0.33, against
+  0.045 and 0.25 for the per-wake pictures it replaces. It is drawn live: freezes and thaws in a crowd change the wakes
+  almost every tick, so a kept picture of overlapping wakes was drawn again nearly every frame. The run found it no
+  slower than its base.
+- **Weakest:** without a sheet the rim alone carries the reach; on the warm floor the frost rim is a cool grey.
+- **Not checked:** the look checks under every level's light and `squint`.
 - **Left to the abilities:** the Ice Shockwave, which leaves no ground of its own.
 
 ## Decided
@@ -187,6 +193,9 @@ By the requester on 2026-12-21, in the grounds' draft:
 - **E13** The Ice Wake is frost on the ground: a faint sheet to its reach, rime in clumps from the rim, in the colour of
   the enemy's ice. It shows and goes with the freeze. Turned down: today's ring, recoloured; a wake that grows and melts,
   which would need the engine to record when each freeze began.
+- **E14** Overlapping wakes are one frost: one rim, nothing crossing, a stronger ice over a weaker. The sheet goes, since
+  merging it cost more than the Aerie's whole share of the paint. Turned down: the sheet kept and merged; merged rims over
+  sheets that still double; the overlap left as it was.
 
 ## Lore
 

@@ -59,6 +59,8 @@ final class TowerStrokePainter {
     private static final float SLIVER_WIDTH = 0.7f;
     private static final float SLIVER_WAIST = 0.3f;
 
+    private final IceWakeArt iceWakes = new IceWakeArt();
+
     /** How a beam is drawn: a plain line, a ray over a halo, a widening beam of light, or a ribbon of lightning. */
     private enum BeamStyle {
         LINE,
@@ -67,8 +69,8 @@ final class TowerStrokePainter {
         LIGHTNING
     }
 
-    void paintIceWake(Graphics2D g2, IceWakeDraw wake) {
-        IceWakeArt.paint(g2, wake);
+    void paintIceWake(Graphics2D g2, IceWakeDraw wakes) {
+        this.iceWakes.paint(g2, wakes);
     }
 
     /** A ring on the ground, kept as a picture per radius step, a cell of {@code scale} pixels. */

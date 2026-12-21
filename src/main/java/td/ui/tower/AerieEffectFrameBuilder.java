@@ -1,5 +1,6 @@
 package td.ui.tower;
 
+import td.effect.IceKind;
 import td.path.Vec2;
 import td.tower.ShatterMark;
 import td.tower.Tower;
@@ -20,6 +21,7 @@ import td.ui.render.TowerPose;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,8 +58,14 @@ final class AerieEffectFrameBuilder {
     private final double animationSeconds;
     /** Where each Aerie's missiles leave its spire and come home to it, in board pixels, by the Aerie's centre. */
     private final Map<Vec2, Vec2> launches = new LinkedHashMap<>();
+    /** Every Aerie's wakes, drawn together once every tower is added, since wakes of several towers lie as one frost. */
+    private final List<HeldWake> wakes = new ArrayList<>();
     /** Whether any Aerie's Alarm sounds in this frame. */
     private boolean alarmSounds;
+
+    /** A wake an Aerie's ice lays, and how far it reaches, in board pixels. */
+    private record HeldWake(IceWakeMark mark, float radius) {
+    }
 
     AerieEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world) {
         this.frame = frame;
@@ -81,11 +89,7 @@ final class AerieEffectFrameBuilder {
                     (float) tower.getY() + BELL_Y_CELLS * this.scale, BELL_CELLS * this.scale));
         }
         for (IceWakeMark wake : aerie.iceWakes()) {
-            Vec2 at = wake.at();
-            // By the cell it stands in: a frozen enemy stands still, so its rime keeps its lie, and neighbours differ.
-            int variant = Math.floorDiv((int) at.x(), this.scale) * 7 + Math.floorDiv((int) at.y(), this.scale) * 3;
-            this.frame.add(new IceWakeDraw((float) at.x(), (float) at.y(), aerie.iceWakeRadius(),
-                    SharedEffectFrameBuilder.iceLookOf(wake.ice()), variant, this.scale));
+            this.wakes.add(new HeldWake(wake, aerie.iceWakeRadius()));
         }
         for (ShatterMark mark : aerie.shatterMarks()) {
             this.frame.shatter(mark);
@@ -95,6 +99,38 @@ final class AerieEffectFrameBuilder {
         Vec2 top = TowerAnchors.of(look, tier, TowerPose.idle()).topAt(tower.getX(), tower.getY(), this.scale);
         this.launches.put(new Vec2(tower.getX(), tower.getY()), top);
         this.flock(tower, aerie, tier, top, TowerSpriteFrameBuilder.lifeSeconds(tower, this.animationSeconds));
+    }
+
+    /** Every wake added, as one draw, the weakest ice first so that a stronger lies over it, as it would take it over. */
+    void finish() {
+        if (this.wakes.isEmpty()) {
+            return;
+        }
+        List<HeldWake> weakestFirst = new ArrayList<>();
+        for (HeldWake wake : this.wakes) {
+            int at = weakestFirst.size();
+            for (int i = 0; i < weakestFirst.size(); i++) {
+                IceKind other = weakestFirst.get(i).mark().ice();
+                if (other != wake.mark().ice() && other.strongerOf(wake.mark().ice()) == other) {
+                    at = i;
+                    break;
+                }
+            }
+            weakestFirst.add(at, wake);
+        }
+        List<IceWakeDraw.Wake> wakes = new ArrayList<>(weakestFirst.size());
+        for (HeldWake wake : weakestFirst) {
+            wakes.add(this.wakeOf(wake));
+        }
+        this.frame.add(new IceWakeDraw(wakes, this.scale));
+    }
+
+    private IceWakeDraw.Wake wakeOf(HeldWake held) {
+        Vec2 at = held.mark().at();
+        // By the cell it stands in: a frozen enemy stands still, so its rime keeps its lie, and neighbours differ.
+        int variant = Math.floorDiv((int) at.x(), this.scale) * 7 + Math.floorDiv((int) at.y(), this.scale) * 3;
+        return new IceWakeDraw.Wake((float) at.x(), (float) at.y(), held.radius(),
+                SharedEffectFrameBuilder.iceLookOf(held.mark().ice()), variant);
     }
 
     /** Its eagles where they fly or carry, and its rings of ice as far as they have grown. */
