@@ -80,7 +80,8 @@ Balance is settled in a fixed order, each stage reading what the one before it s
 enemies, then towers, then waves, then the play check: a level's economy is set against what towers hold. The order
 is for a whole rebalance; a single change runs only what the table above names. No player casts in a measured play:
 every tool turns on the playtest rule by which each tower casts its player's spell itself, at its own aim, as soon as
-a charge is ready (`GameEngine.housePlayed`). A stage stores a tab-separated sheet for the next stage and an HTML page for a
+a charge is ready (`GameEngine.housePlayed`); in play the rule is off, and only the player casts. Measured so, a spell
+is worth what a tower casting at its own aim makes of it, the floor of what a player makes of it. A stage stores a tab-separated sheet for the next stage and an HTML page for a
 person (`ReportPage` writes both).
 
 | Stage | Tool | Stores | Page |

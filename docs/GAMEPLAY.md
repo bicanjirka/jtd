@@ -39,7 +39,8 @@ Every button shows its key on a chip in its top-left corner.
 | Key                             | Action                                                                                               |
 |---------------------------------|------------------------------------------------------------------------------------------------------|
 | `q` `w` `e` `r` `t` `y` `u`     | Select tower 1–7 for placement                                                                       |
-| `Esc`                           | Cancel tower placement; cancel a question; lift the results sheet or bring it back                   |
+| `1`–`9` in play                 | Take the spell on that key of the spell bar: tap it, or hold it and let go where it is cast (see Spells) |
+| `Esc`                           | Put a spell down; cancel tower placement; cancel a question; lift the results sheet or bring it back |
 | `a` `s` `d` `f` `g`             | Buy the selected tower's tier 0 to IV singles (nodes in no cluster) it can afford, left to right     |
 | `Space` or `P`                  | Pause; while paused or between waves, play on at the last speed and send the next wave; while a boss holds the game still, skip that; in a won level, skip to the results |
 | `h` `j` `k`                     | Normal, fast, super fast speed; each also sends the next wave if it is waiting; not in a won level    |
@@ -53,7 +54,8 @@ Every button shows its key on a chip in its top-left corner.
 | `1`–`9` on the menu             | Start that level                                                                                     |
 | `Ctrl`+`Shift`+`D`              | Open or close the dev panel (playtesting controls; hold `Alt` to see their keys)                     |
 
-Mouse: move to preview placement, click to place or to select a placed tower. In the Upgrades panel,
+Mouse: move to preview placement, click to place or to select a placed tower. With a spell in hand, a click casts it
+and a right-click puts it down. In the Upgrades panel,
 hovering a node shows what it does and what a click would do; a click buys it with every node it
 needs first, in one payment or not at all, and a right-click on an owned node downgrades it (after a
 confirmation, unless all of it refunds in full) with every node that depends on it. Between waves, a click on a
@@ -180,8 +182,24 @@ which only a spell that takes aim holds silent meanwhile. A bar starts every wav
 Full Bars), but the Aerie's: that one is kept from wave to wave and in a save, and a switch of its stone empties it. A
 spell's own hits charge no bar, but for two of the Burst's: a crit of an Arc gives charge back, and the Static a Storm
 Cloud's bolts leave earns Sparks when it discharges. A spell already cast goes on while its tower is frozen.
-A spell the player casts (Long Shot, Storm Cloud, Effigy, Unchained) holds one charge: its bar fills no further than
-its cost. A Scorcher sets one captive loose at a time.
+A spell the player casts (Long Shot, Storm Cloud, Effigy, Soul Hunt, Dragon's Flight, Whiteout) holds one charge: its
+bar fills no further than its cost, and the tower never casts it by itself. A Scorcher sets one captive loose at a time.
+
+The spell bar left of the tower tiles has a tile for each tower type with such a spell, in the order they were first
+built, keyed `1` to `9`. Its count is how many of those towers hold a charge; the tower that casts is the selected one if
+it is ready, else the one ready longest. A spell is aimed one of three ways: on an enemy (Long Shot, Effigy, Soul
+Hunt), at a spot whose circle shows its reach (Storm Cloud, Whiteout), or along a lane from the tower towards the
+pointer (Dragon's Flight).
+
+- **Hold** a spell's key, point, and let go: it casts there.
+- **Tap** it: a spell cast on an enemy casts on the selected enemy if it can; otherwise, as after a click on its tile,
+  it waits in hand for a click on the board. The same key or tile again passes it to the next ready tower of that type.
+- An aim it cannot land shows red, and a click there casts nothing and flashes the tile; so does the key of a spell with
+  no charge ready. A cast the game refuses when it comes keeps its charge and flashes the tile too.
+- A spell in hand ends tower placement. `Esc`, a right-click, a tower's key, the window losing focus and the level
+  ending put it down.
+- A cast lands on the next tick that has enemies on the board: one asked for while paused waits for play, one asked
+  for with no enemy out, or once the level is decided, is dropped.
 
 ### Towers in ice
 
@@ -398,7 +416,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Grudge | Buff | More damage against Elites, Champions and Bosses: each hit on one that does not crit adds to it, and the first crit of a shot it aimed, at any enemy, spends it all; it raises every shot, whichever it hits, and lasts until the wave ends. |
 | Patience | Buff | The Sniper's currency: every hit of its shots that lands earns some, a spell's own hits none; all of it goes into each of its abilities at once. |
 | Snap Shot | Buff | A shot outside the reload at the first enemy in range that starts a cast: sure to crit, it breaks the cast, and no two Snipers spend one on the same cast. |
-| Long Shot | Buff | The rifle falls silent and aims at the healthiest enemy in sight anywhere, following it; then one shot hits it many times over, and every other enemy in sight near its line for a share. A Freeze, or the enemy dying or hiding, breaks the aim and keeps the cost. |
+| Long Shot | Buff | The rifle falls silent and aims at the enemy it is cast on, which must be in sight anywhere, following it; then one shot hits it many times over, and every other enemy in sight near its line for a share. A Freeze, or the enemy dying or hiding, breaks the aim and keeps the cost. |
 | Pursuit | Buff | A target that walks out of range alive and in sight is shot at a few more times, at the normal reload, before any other target; it ends when the enemy dies or hides or the tower is stopped. |
 | Splash | Buff | Where a shot lands it bursts: every enemy within the blast's edge takes a share of its hit, every enemy within its radius all of it. |
 | Heavy | Buff | A shell that hits harder than a Normal one and flies slower. |
@@ -457,7 +475,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Soulbrand | Buff | Every enemy its stones damage carries a stack, one per Hexer unless a node lets each hit add more; when it dies it bursts for each stack, and what the burst deals flies home to each Hexer that tagged it as Soul. |
 | Shockwave | Buff | A discharge into every enemy in range, as magic. |
 | Thunderstrike | Buff | Lightning onto the healthiest enemy in range, as magic, and leaves it Dazed. |
-| Storm Cloud | Buff | A cloud that follows an enemy and strikes the healthiest enemy under it again and again, as magic, leaving Static. A Burst holds one at a time: its bar waits full until the cloud ends. |
+| Storm Cloud | Buff | A cloud that follows the enemy nearest where it is cast and strikes the healthiest enemy under it again and again, as magic, leaving Static. A Burst holds one at a time: its bar waits full until the cloud ends. |
 
 Stacks wear off one per second once nothing adds more, and every other debuff runs out on its own clock, whatever the enemy's spirit. Effects don't change one another, with two exceptions: a pool earns its marks while it lasts, and a Reveal keeps Invisibility out.
 

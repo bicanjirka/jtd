@@ -1,5 +1,6 @@
 package td.fixtures;
 
+import td.enemy.EnemyMob;
 import td.term.Term;
 import td.term.TermText;
 import td.tower.spell.AimPreview;
@@ -14,7 +15,7 @@ import java.util.Optional;
 
 /**
  * A player's spell for testing the book apart from any tower: it holds one charge or none, takes the aims it is cast at,
- * and lands only where an aim is valid, which for a spell that takes one unit means on an enemy.
+ * and lands only where an aim is valid, which for a spell that takes one unit means on an enemy it does not refuse.
  */
 public final class FakeSpellCaster implements SpellCaster {
 
@@ -23,6 +24,7 @@ public final class FakeSpellCaster implements SpellCaster {
     private final AimShape shape;
     private final List<SpellAim> cast = new ArrayList<>();
     private Optional<SpellAim> ownAim = Optional.empty();
+    private Optional<EnemyMob> refused = Optional.empty();
     private Term spell = SPELL;
     private boolean ready;
     private int readySince;
@@ -50,6 +52,12 @@ public final class FakeSpellCaster implements SpellCaster {
         return this;
     }
 
+    /** It cannot take {@code enemy}, as a spell cannot take one it may not touch. */
+    public FakeSpellCaster refusing(EnemyMob enemy) {
+        this.refused = Optional.of(enemy);
+        return this;
+    }
+
     /** It offers {@code offered} as its spell. */
     public FakeSpellCaster offering(Term offered) {
         this.spell = offered;
@@ -68,7 +76,8 @@ public final class FakeSpellCaster implements SpellCaster {
 
     @Override
     public AimPreview preview(SpellAim aim) {
-        return AimPreview.of(this.ready && (!this.shape.takesOneUnit() || aim.enemy().isPresent()), List.of());
+        boolean takes = aim.enemy().filter(enemy -> !this.refused.equals(Optional.of(enemy))).isPresent();
+        return AimPreview.of(this.ready && (!this.shape.takesOneUnit() || takes), List.of());
     }
 
     @Override

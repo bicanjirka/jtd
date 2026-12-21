@@ -21,12 +21,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 class KeyInterpreterTest {
 
     private static final Modifiers BARE = new Modifiers(false, false, false);
-    private static final KeyContext PLAYING = new KeyContext(false, KeyContext.Level.PLAYING, false, false);
-    private static final KeyContext PLACING = new KeyContext(false, KeyContext.Level.PLAYING, false, true);
-    private static final KeyContext ASKING_WHILE_PLACING = new KeyContext(false, KeyContext.Level.PLAYING, true, true);
+    private static final KeyContext PLAYING = KeyContext.of(false, KeyContext.Level.PLAYING, false, false);
+    private static final KeyContext PLACING = KeyContext.of(false, KeyContext.Level.PLAYING, false, true);
+    private static final KeyContext ASKING_WHILE_PLACING = KeyContext.of(false, KeyContext.Level.PLAYING, true, true);
 
     private static KeyContext at(KeyContext.Level level) {
-        return new KeyContext(false, level, false, false);
+        return KeyContext.of(false, level, false, false);
     }
 
     private static Map<Key, KeyCommand> everyKeyPressedIn(KeyContext context) {
@@ -133,7 +133,7 @@ class KeyInterpreterTest {
 
     @Test
     void onTheMenuATypedKeyGoesToTheLevelSelect() {
-        KeyContext menu = new KeyContext(true, KeyContext.Level.NONE, false, false);
+        KeyContext menu = KeyContext.of(true, KeyContext.Level.NONE, false, false);
 
         KeyCommand typed = KeyInterpreter.typed('2', BARE, menu);
 
@@ -143,7 +143,7 @@ class KeyInterpreterTest {
     @Test
     void theNumbersKeyCyclesTheNumbersAndWithAltItIsNotTheGames() {
         Modifiers alt = new Modifiers(true, false, false);
-        KeyContext menu = new KeyContext(true, KeyContext.Level.NONE, false, false);
+        KeyContext menu = KeyContext.of(true, KeyContext.Level.NONE, false, false);
 
         KeyCommand playing = KeyInterpreter.pressed(Key.NUMBERS, BARE, PLAYING);
         KeyCommand withAlt = KeyInterpreter.pressed(Key.NUMBERS, alt, PLAYING);
@@ -196,5 +196,28 @@ class KeyInterpreterTest {
 
         assertThat(pressed).isEqualTo(KeyCommand.Act.OFFER_TO_DEV_PANEL);
         assertThat(typed).isEqualTo(KeyCommand.Act.PASS);
+    }
+
+    @Test
+    void aSpellKeyGoesDownOnlyInALevelInPlayWithNoModifierAndAlwaysComesUp() {
+        Modifiers ctrl = new Modifiers(false, true, false);
+        KeyContext menu = KeyContext.of(true, KeyContext.Level.NONE, false, false);
+
+        KeyCommand inPlay = KeyInterpreter.spell(4, Phase.PRESSED, BARE, PLAYING);
+        KeyCommand withCtrl = KeyInterpreter.spell(4, Phase.PRESSED, ctrl, PLAYING);
+        KeyCommand onTheMenu = KeyInterpreter.spell(4, Phase.PRESSED, BARE, menu);
+        KeyCommand won = KeyInterpreter.spell(4, Phase.PRESSED, BARE, at(KeyContext.Level.WON));
+        KeyCommand letGoOnTheMenu = KeyInterpreter.spell(4, Phase.RELEASED, BARE, menu);
+
+        assertThat(inPlay).isEqualTo(new KeyCommand.SpellKey(4, Phase.PRESSED));
+        assertThat(List.of(withCtrl, onTheMenu, won)).containsOnly(KeyCommand.Act.PASS);
+        assertThat(letGoOnTheMenu).isEqualTo(new KeyCommand.SpellKey(4, Phase.RELEASED));
+    }
+
+    @Test
+    void escPutsTheSpellInHandDownBeforeItEndsPlacing() {
+        KeyCommand esc = KeyInterpreter.pressed(Key.CANCEL, BARE, PLACING.withAiming(true));
+
+        assertThat(esc).isEqualTo(KeyCommand.Act.CANCEL_AIM);
     }
 }

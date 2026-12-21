@@ -49,8 +49,7 @@ final class CastResolver {
             return Optional.empty();
         }
         Ready caster = ready.get(Math.floorMod(cast.skip(), ready.size()));
-        return this.aimOf(cast.aim(), caster.offer().shape())
-                .map(aim -> new Resolved(caster.tower(), caster.caster(), aim));
+        return this.aimOf(cast.aim(), caster).map(aim -> new Resolved(caster.tower(), caster.caster(), aim));
     }
 
     /** The towers of {@code source} with a charge ready and their casters, in the order they cast. */
@@ -86,28 +85,32 @@ final class CastResolver {
         return this.enemySelection.selectedAlive().map(SpellAim::on);
     }
 
-    /** The aim {@code input} makes for a spell of {@code shape}, if it is on the board. */
-    private Optional<SpellAim> aimOf(AimInput input, AimShape shape) {
+    /** The aim {@code input} makes for the spell {@code caster} casts, if it is on the board. */
+    private Optional<SpellAim> aimOf(AimInput input, Ready caster) {
+        AimShape shape = caster.offer().shape();
         BoardGeometry on = this.board.get();
         return switch (input) {
             case AimInput.None _ -> shape == AimShape.GLOBAL ? Optional.of(SpellAim.at(new Vec2(0, 0)))
                     : Optional.empty();
             case AimInput.AtSelection _ -> this.onSelection();
             case AimInput.AtPoint point -> on.containsPoint(point.at().x(), point.at().y())
-                    ? Optional.of(this.pointed(point.at(), shape)) : Optional.empty();
+                    ? Optional.of(this.pointed(point.at(), caster)) : Optional.empty();
             case AimInput.Drawn drawn -> on.containsPoint(drawn.from().x(), drawn.from().y())
                     ? Optional.of(shape == AimShape.LINE_FREE ? SpellAim.drawn(drawn.from(), drawn.to())
-                    : this.pointed(drawn.to(), shape)) : Optional.empty();
+                    : this.pointed(drawn.to(), caster)) : Optional.empty();
         };
     }
 
-    /** An aim at {@code at}: a spell that takes one unit takes the enemy a click there would pick, if one. */
-    private SpellAim pointed(Vec2 at, AimShape shape) {
-        if (!shape.takesOneUnit()) {
+    /**
+     * An aim at {@code at}: a spell that takes one unit takes the enemy a click there would pick among those it may be
+     * cast on, if one, so an enemy it may not take nearer the point hides none behind it.
+     */
+    private SpellAim pointed(Vec2 at, Ready caster) {
+        if (!caster.offer().shape().takesOneUnit()) {
             return SpellAim.at(at);
         }
-        return EnemySelection.nearest(this.enemies.getEnemies(), (int) Math.round(at.x()), (int) Math.round(at.y()))
-                .map(SpellAim::on).orElse(SpellAim.at(at));
+        return EnemySelection.nearest(this.enemies.getEnemies(), (int) Math.round(at.x()), (int) Math.round(at.y()),
+                enemy -> caster.caster().preview(SpellAim.on(enemy)).valid()).map(SpellAim::on).orElse(SpellAim.at(at));
     }
 
     /** A cast resolved: the tower, its spell, and the aim. */

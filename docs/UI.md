@@ -89,6 +89,13 @@ tile hangs its price, the count of ready charges. With none ready the tile is di
 of a price that can't be paid; a slot with no tower left is dimmed with no count. The tile shows the spell of the tower
 that would cast next, so a Scorcher's names its captive's. A tower holding a ready charge of a player's spell always
 shows its pip, enemy in sight or not: the charge is the player's to spend.
+A tile whose press can't be taken, or whose cast the game refused, flashes its border in the problem red for a moment.
+
+**Aiming a spell.** While a spell is in hand the board shows what it would do where the pointer is, in hairlines with
+faint fills, in the foreground's white, or in the problem red where it would not land: rings round the units it would
+take, the circle of its reach, the lane it would fly along. A dashed ring marks the tower that would cast, and the
+name of the unit it would take hangs on a dark backing beside the pointer. These are drafts; the spells' own looks
+replace them.
 
 **Free nodes and the buy popup.** A tier's free node is a rhombus, not a tile, in every tier, Tier 0 too: it carries
 the glyph of what it gives (the pictogram of its mechanic or perk, the icon of its stat for a tier that gives only

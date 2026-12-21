@@ -55,6 +55,8 @@ enum DrawHeight {
             case DamageNumberDraw _ -> NUMBER;
             case TowerSeamDraw _, TowerWakeDraw _ -> HIGH_AIR;
             case TowerDarkDraw _, TowerCutDraw _ -> STANDING;
+            case AimGroundDraw _ -> GROUND;
+            case AimSignDraw _ -> SIGNAL;
         };
     }
 }

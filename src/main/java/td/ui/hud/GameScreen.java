@@ -2,7 +2,6 @@ package td.ui.hud;
 
 import td.level.LevelDefinition;
 import td.result.LevelResult;
-import td.ui.control.ClickListener;
 import td.ui.control.HudControls;
 import td.ui.paint.Hud;
 import td.ui.sheet.TooltipDelays;
@@ -21,9 +20,6 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseMotionAdapter;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.List;
@@ -61,6 +57,9 @@ public final class GameScreen {
     private final PanelLevelSelect levelSelect;
     private final DevPanelPlacement devPlacement;
     private final TooltipLayer tooltips;
+    private final BoardPanelPointer pointer;
+    private Runnable windowLeft = () -> {
+    };
 
     /**
      * Builds the panels on {@code window}'s content pane, the menu card showing.
@@ -91,17 +90,8 @@ public final class GameScreen {
 
         this.boardPanel.setBackground(Hud.BACKGROUND);
         this.boardPanel.setForeground(Hud.FOREGROUND);
-        this.boardPanel.addMouseListener(new ClickListener(press -> boardClicked.accept(board.boardPixelAt(press))));
-        this.boardPanel.addMouseListener(new MouseAdapter() {
-            public void mouseExited(MouseEvent evt) {
-                GameScreen.this.dev.clearPointerCell();
-            }
-        });
-        this.boardPanel.addMouseMotionListener(new MouseMotionAdapter() {
-            public void mouseMoved(MouseEvent evt) {
-                pointerMoved.accept(board.boardPixelAt(evt));
-            }
-        });
+        this.pointer = new BoardPanelPointer(this.boardPanel, board, boardClicked, pointerMoved,
+                this.dev::clearPointerCell);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -161,8 +151,19 @@ public final class GameScreen {
             @Override
             public void windowDeactivated(WindowEvent evt) {
                 GameScreen.this.dev.revealChips(false);
+                GameScreen.this.windowLeft.run();
             }
         });
+    }
+
+    /** What the pointer does on the board. */
+    public BoardPanelPointer pointer() {
+        return this.pointer;
+    }
+
+    /** What the window losing the focus does, besides hiding the dev panel's chips. */
+    public void onWindowLeft(Runnable left) {
+        this.windowLeft = left;
     }
 
     /** Puts the board on the board panel, all of it. */

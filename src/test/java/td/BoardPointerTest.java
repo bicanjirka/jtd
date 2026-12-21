@@ -4,10 +4,15 @@ import org.junit.jupiter.api.Test;
 import td.dev.CellReadout;
 import td.fixtures.BoardFixtures;
 import td.fixtures.FakeGameHost;
+import td.fixtures.FakeSpellCaster;
+import td.fixtures.FakeTower;
 import td.fixtures.LevelFixtures;
+import td.spell.SpellSource;
+import td.tower.ComposedTower;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.sniper.SniperTower;
+import td.tower.spell.AimShape;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +46,9 @@ class BoardPointerTest {
 
     private BoardPointer pointerOn(GameEngine engine) {
         return new BoardPointer(engine, new SilentCellReadout(), this.selected::add,
-                this.placingEnded::incrementAndGet, this.placingGoesOn::incrementAndGet);
+                this.placingEnded::incrementAndGet, this.placingGoesOn::incrementAndGet, engine::unSelectTower, _ -> {
+                }, () -> {
+                });
     }
 
     private static GameEngine engineWith(int credits) {
@@ -85,5 +92,29 @@ class BoardPointerTest {
         assertThat(this.placingGoesOn).hasValue(1);
         assertThat(this.placingEnded).hasValue(0);
         assertThat(pointer.isInspectingEnemy()).isFalse();
+    }
+
+    @Test
+    void aClickThatCastsTheSpellInHandLeavesTheSelectionAsItIsAndAsksForNoEnemy() {
+        GameEngine engine = engineWith(1000);
+        BoardPointer pointer = this.pointerOn(engine);
+        engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
+        pointer.click(BoardFixtures.cellCenter(4), BoardFixtures.cellCenter(4));
+        Tower tower = engine.getTowers().getFirst();
+        ComposedTower<FakeTower> caster = FakeTower.casting(engine.getGameWorld(), 6, 4,
+                FakeSpellCaster.readySince(AimShape.CIRCLE, 0));
+        engine.getGameWorld().towers().add(caster);
+        engine.getGameWorld().spells().publishBar(engine.cellHighlight());
+        pointer.spells().button(new SpellSource.OfTower(caster.getType()));
+        pointer.spells().moved(FREE_X, FREE_Y);
+        pointer.spells().shown().ifPresent(aim -> engine.getGameWorld().spells().sight(aim, engine.cellHighlight()));
+
+        pointer.press(FREE_X, FREE_Y, true);
+        pointer.release(FREE_X, FREE_Y, true);
+        pointer.click(FREE_X, FREE_Y);
+
+        assertThat(engine.cellHighlight().selects(tower, BoardFixtures.SCALE)).isTrue();
+        assertThat(pointer.isInspectingEnemy()).isFalse();
+        assertThat(pointer.spells().aiming()).isFalse();
     }
 }

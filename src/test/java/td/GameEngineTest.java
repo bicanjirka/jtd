@@ -2072,12 +2072,28 @@ class GameEngineTest {
         SpellAim own = SpellAim.at(new Vec2(BoardFixtures.cellCenter(4), BoardFixtures.cellCenter(4)));
         FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.CIRCLE, 0).aimingItselfAt(own);
         engine.getGameWorld().towers().add(FakeTower.casting(engine.getGameWorld(), 2, 2, caster));
+        engine.getGameWorld().playtestRules().setSpellsCastThemselves(true);
         EnemyFixtures.plainMob(engine.getGameWorld(), 100, 0);
 
         engine.applyRequests();
         engine.doTick(1);
 
         assertThat(caster.casts()).containsExactly(own);
+    }
+
+    @Test
+    void inPlayATowerHoldingAReadyChargeCastsNothingByItselfOverAWholeWave() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("2 walker")), 1000));
+        SpellAim own = SpellAim.at(new Vec2(BoardFixtures.cellCenter(4), BoardFixtures.cellCenter(4)));
+        FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.CIRCLE, 0).aimingItselfAt(own);
+        engine.getGameWorld().towers().add(FakeTower.casting(engine.getGameWorld(), 2, 2, caster));
+
+        engine.nextWave();
+        tickUntilWaveCleared(engine);
+
+        assertThat(caster.casts()).isEmpty();
+        assertThat(caster.offer().ready()).isTrue();
     }
 
     @Test

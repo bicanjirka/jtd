@@ -4,6 +4,7 @@ import td.util.ThreadConfined;
 
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Predicate;
 
 /**
  * The enemy the player is inspecting. The EDT only posts a request ({@link #requestAt},
@@ -57,6 +58,11 @@ public final class EnemySelection {
 
     /** The enemy in {@code roster} a click at {@code x}, {@code y} picks: the nearest whose body it is close to. */
     public static Optional<EnemyMob> nearest(EnemyMob[] roster, int x, int y) {
+        return nearest(roster, x, y, _ -> true);
+    }
+
+    /** The same, among the enemies {@code among} accepts. */
+    public static Optional<EnemyMob> nearest(EnemyMob[] roster, int x, int y, Predicate<EnemyMob> among) {
         Optional<EnemyMob> nearest = Optional.empty();
         double nearestDistance2 = Double.MAX_VALUE;
         for (EnemyMob mob : roster) {
@@ -67,7 +73,7 @@ public final class EnemySelection {
             double dy = mob.getY() - y;
             double distance2 = dx * dx + dy * dy;
             float reach = Math.max(CLICK_RADIUS_FACTOR * mob.getBodyScale(), MIN_CLICK_RADIUS);
-            if (distance2 <= reach * reach && distance2 < nearestDistance2) {
+            if (distance2 <= reach * reach && distance2 < nearestDistance2 && among.test(mob)) {
                 nearest = Optional.of(mob);
                 nearestDistance2 = distance2;
             }

@@ -36,6 +36,7 @@ import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStreamReader;
+import java.util.Optional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -607,7 +608,7 @@ public class PreviewBoard {
             return;
         }
         if (numbersRenderer == null) {
-            numbersRenderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, List::of, engine::getCurrentWaveIndex);
+            numbersRenderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, Optional::empty, List::of, engine::getCurrentWaveIndex);
             wallClock = Math.max(wallClock, gameTime / (double) TickRate.TICKS_PER_SECOND);
         }
         td.ui.number.DamageNumberTuning tuning = td.ui.number.DamageNumberTuning.defaults();
@@ -643,7 +644,7 @@ public class PreviewBoard {
             numbersRenderer.setCellGridShown(cellGrid);
             return numbersRenderer;
         }
-        BoardRenderer boardRenderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, List::of, engine::getCurrentWaveIndex);
+        BoardRenderer boardRenderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, Optional::empty, List::of, engine::getCurrentWaveIndex);
         boardRenderer.setCellGridShown(cellGrid);
         return boardRenderer;
     }

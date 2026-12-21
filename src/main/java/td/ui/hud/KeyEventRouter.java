@@ -29,6 +29,7 @@ public final class KeyEventRouter {
 
     private final Typed typed;
     private final Pressed pressed;
+    private final SpellKeys spells;
     private final Shortcuts shortcuts;
     private final Predicate<KeyStroke> devShortcut;
 
@@ -44,6 +45,15 @@ public final class KeyEventRouter {
         void pressed(Key key, Modifiers modifiers, BooleanSupplier offerToDevPanel);
     }
 
+    /**
+     * A spell's key, {@code 1} to {@code 9} on the digit row or the numpad, read by the key and not by the character it
+     * types, which needs Shift on some layouts.
+     */
+    @FunctionalInterface
+    public interface SpellKeys {
+        void spell(int digit, Phase phase, Modifiers modifiers, BooleanSupplier offerToDevPanel);
+    }
+
     /** A key anywhere in the focused window, before the component with the focus sees it; answers whether it is used up. */
     @FunctionalInterface
     public interface Shortcuts {
@@ -51,9 +61,11 @@ public final class KeyEventRouter {
     }
 
     /** @param devShortcut runs the dev panel's shortcut for a stroke, and answers whether one took it */
-    public KeyEventRouter(Typed typed, Pressed pressed, Shortcuts shortcuts, Predicate<KeyStroke> devShortcut) {
+    public KeyEventRouter(Typed typed, Pressed pressed, SpellKeys spells, Shortcuts shortcuts,
+                          Predicate<KeyStroke> devShortcut) {
         this.typed = typed;
         this.pressed = pressed;
+        this.spells = spells;
         this.shortcuts = shortcuts;
         this.devShortcut = devShortcut;
     }
@@ -69,11 +81,34 @@ public final class KeyEventRouter {
             public void keyPressed(KeyEvent evt) {
                 GameKey.of(evt.getKeyCode()).ifPresent(key -> KeyEventRouter.this.pressed.pressed(key.key(),
                         modifiersOf(evt), KeyEventRouter.this.offer(evt)));
+                KeyEventRouter.this.spellKey(evt, Phase.PRESSED);
+            }
+
+            public void keyReleased(KeyEvent evt) {
+                KeyEventRouter.this.spellKey(evt, Phase.RELEASED);
             }
         });
         // A dispatcher, not a key binding: the frame itself usually holds the focus, and a
         // Window runs no bindings. It also sees keys while a dev panel field has the focus.
         KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(this::dispatchShortcut);
+    }
+
+    private void spellKey(KeyEvent evt, Phase phase) {
+        int digit = digitOf(evt.getKeyCode());
+        if (digit > 0) {
+            this.spells.spell(digit, phase, modifiersOf(evt), this.offer(evt));
+        }
+    }
+
+    /** The digit {@code code} is, on the digit row or the numpad, from one to nine; zero for any other key. */
+    static int digitOf(int code) {
+        if (code >= KeyEvent.VK_1 && code <= KeyEvent.VK_9) {
+            return code - KeyEvent.VK_0;
+        }
+        if (code >= KeyEvent.VK_NUMPAD1 && code <= KeyEvent.VK_NUMPAD9) {
+            return code - KeyEvent.VK_NUMPAD0;
+        }
+        return 0;
     }
 
     /** Ctrl+Shift+D anywhere in the window, Alt, and any other key, for the dev panel's own shortcuts. */

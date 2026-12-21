@@ -1,5 +1,6 @@
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.util.Optional;
 import java.util.List;
 import java.util.Set;
 import td.GameEngine;
@@ -65,7 +66,7 @@ final class TowerArtSheets2 {
     /** The level as the game paints it, {@code zoom} times the board's own scale. */
     static BufferedImage ground(double zoom) {
         GameWorld world = engine.getGameWorld();
-        BoardRenderer renderer = new BoardRenderer(world, engine::cellHighlight, List::of, engine::getCurrentWaveIndex);
+        BoardRenderer renderer = new BoardRenderer(world, engine::cellHighlight, Optional::empty, List::of, engine::getCurrentWaveIndex);
         RenderFrame frame = renderer.buildFrame(gameTime, 1.0, gameTime / TickRate.TICKS_PER_SECOND);
         BufferedImage img = TowerArtSheets.image((int) Math.round(frame.maxX() * zoom),
                 (int) Math.round(frame.maxY() * zoom), TowerArtSheets.FLOOR);

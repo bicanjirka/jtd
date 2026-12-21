@@ -176,7 +176,7 @@ public final class PerformanceHarness {
     /** Plays the loadout once, {@code before} ticks into the pass; how many ticks it took. */
     private int play(int before, Measured measured) {
         GameEngine engine = HarnessLoadout.newGame();
-        BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, List::of, engine::getCurrentWaveIndex);
+        BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, Optional::empty, List::of, engine::getCurrentWaveIndex);
         renderer.damageNumbers().setMode(this.flags.numbers());
         HarnessPlay play = this.loadout.begin(engine);
         this.panels.begin(engine.getGameWorld());

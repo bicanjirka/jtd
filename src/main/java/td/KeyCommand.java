@@ -1,5 +1,6 @@
 package td;
 
+import td.key.Phase;
 import td.tower.TowerFactory;
 import td.util.TickSpeed;
 
@@ -16,6 +17,8 @@ sealed interface KeyCommand {
         RESTART_WAVE,
         RESTART_LEVEL,
         CANCEL_PLACING,
+        /** Puts the spell in hand down. */
+        CANCEL_AIM,
         /** Pause, or play on if there is nothing to pause: the transport decides which. */
         PAUSE,
         /** The results of a won level, without the rest of its ending. */
@@ -44,6 +47,10 @@ sealed interface KeyCommand {
 
     /** Start placing a tower of {@code type}. */
     record PlaceTower(TowerFactory.Type type) implements KeyCommand {
+    }
+
+    /** Spell key {@code digit} went down or came up. */
+    record SpellKey(int digit, Phase phase) implements KeyCommand {
     }
 
     /** Play at {@code speed}, sending the next wave if one is ready. */

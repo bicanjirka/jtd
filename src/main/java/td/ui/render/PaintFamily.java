@@ -29,7 +29,7 @@ public enum PaintFamily {
             case EnemyDraw _ -> ENEMIES;
             case EnemyOverlayDraw overlay -> OverlayFamilies.of(overlay);
             case TowerEffectDraw effect -> TowerEffectFamilies.of(effect);
-            case UpgradeArrowDraw _, DamageNumberDraw _ -> SIGNALS;
+            case UpgradeArrowDraw _, DamageNumberDraw _, AimDraw _ -> SIGNALS;
             case ZoneStandingDraw _ -> ON_ZONES;
             case ProjectileDraw _, CritSparkDraw _, BlastGroundDraw _ -> SHOTS_IMPACTS_FIRE;
         };

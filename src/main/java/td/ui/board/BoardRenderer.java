@@ -5,6 +5,7 @@ import td.cell.CellHighlight;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
 import td.projectile.Projectile;
+import td.spell.CastRequest;
 import td.stat.StatWording;
 import td.tower.Tower;
 import td.tower.burst.HexHold;
@@ -55,6 +56,7 @@ public final class BoardRenderer {
 
     private final GameWorld world;
     private final Supplier<CellHighlight> highlight;
+    private final Supplier<Optional<CastRequest>> aiming;
     private final Supplier<List<HexHold>> towerlessHexes;
     private final IntSupplier roundsSent;
     private final EnemyStatText.LiveCache enemySheetCache = new EnemyStatText.LiveCache();
@@ -68,13 +70,15 @@ public final class BoardRenderer {
     private volatile BoardReadouts readouts = BoardReadouts.ON;
 
     /**
-     * {@code towerlessHexes} are the hexes laid with no Hexer behind them, and {@code roundsSent} how many of the level's
-     * rounds have been sent, both read on the frame's thread.
+     * {@code aiming} is the cast the spell in the player's hand would ask for, {@code towerlessHexes} the hexes laid with
+     * no Hexer behind them, and {@code roundsSent} how many of the level's rounds have been sent, all read on the frame's
+     * thread.
      */
-    public BoardRenderer(GameWorld world, Supplier<CellHighlight> highlight, Supplier<List<HexHold>> towerlessHexes,
-            IntSupplier roundsSent) {
+    public BoardRenderer(GameWorld world, Supplier<CellHighlight> highlight, Supplier<Optional<CastRequest>> aiming,
+            Supplier<List<HexHold>> towerlessHexes, IntSupplier roundsSent) {
         this.world = world;
         this.highlight = highlight;
+        this.aiming = aiming;
         this.towerlessHexes = towerlessHexes;
         this.roundsSent = roundsSent;
         this.damageNumbers = new DamageNumbers(world.hitFeed());
@@ -160,9 +164,12 @@ public final class BoardRenderer {
 
         List<TowerSpriteDraw> sprites = spriteFrameBuilder.build();
         List<PlacedDraw> numbers = this.damageNumbers.placed(board.scale(), interpolationAlpha, animationSeconds);
+        Optional<CastRequest> aiming = this.aiming.get();
+        List<PlacedDraw> aim = aiming.isPresent() ? AimFrameBuilder.build(this.world.spells().sight(aiming.get(),
+                highlight), board.scale(), interpolationAlpha, board.maxY()) : List.of();
         List<BoardDraw> scene = scene(board.scale(), sprites, enemyFrameBuilder.placed(sprites, board.scale()), zones,
                 effectFrameBuilder.build(), spriteFrameBuilder.worn(), lanes.placed(), spriteFrameBuilder.departures(),
-                projectileFrameBuilder.placed(), numbers);
+                projectileFrameBuilder.placed(), numbers, aim);
         return new RenderFrame(board.scale(), board.maxX(), board.maxY(), cells, zones,
                 lanes.markers(), scene,
                 enemySheet, towerSheet, CellFrameBuilder.grid(level.cells(), this.cellGridShown), level.ground(),
@@ -178,7 +185,7 @@ public final class BoardRenderer {
     private static List<BoardDraw> scene(int scale, List<TowerSpriteDraw> sprites, List<PlacedDraw> enemies,
             List<ZonePatchDraw> zones, List<PlacedDraw> effects, List<PlacedDraw> worn, List<PlacedDraw> signals,
             List<PlacedDraw> departures,
-            List<PlacedDraw> projectiles, List<PlacedDraw> numbers) {
+            List<PlacedDraw> projectiles, List<PlacedDraw> numbers, List<PlacedDraw> aim) {
         List<PlacedDraw> placed = new ArrayList<>(sprites.size() * 3 + enemies.size() + effects.size()
                 + departures.size() + projectiles.size() + numbers.size());
         for (TowerSpriteDraw sprite : sprites) {
@@ -201,6 +208,7 @@ public final class BoardRenderer {
         placed.addAll(departures);
         placed.addAll(projectiles);
         placed.addAll(numbers);
+        placed.addAll(aim);
         return PlacedDraw.inOrder(placed);
     }
 

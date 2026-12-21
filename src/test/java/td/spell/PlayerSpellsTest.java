@@ -90,6 +90,23 @@ class PlayerSpellsTest {
     }
 
     @Test
+    void aCastAtAPointLandsOnTheNearestEnemyTheSpellCanTakePassingOneItCannotThatIsNearer() {
+        EnemyMob untakeable = this.enemy();
+        EnemyMob takeable = this.enemy();
+        for (int t = 1; t <= 3; t++) {
+            takeable.doTick(t);
+        }
+        FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.ENEMY, 0).refusing(untakeable);
+        this.built(caster, 2, 2);
+        this.spells.publishBar(CellHighlight.none());
+
+        this.spells.request(at(untakeable.position()));
+        this.spells.castDue(true, CellHighlight.none());
+
+        assertThat(caster.casts()).singleElement().extracting(SpellAim::enemy).isEqualTo(Optional.of(takeable));
+    }
+
+    @Test
     void aCastAskedForOutsideARunningRoundIsDroppedNotKept() {
         FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.CIRCLE, 0);
         this.built(caster, 2, 2);

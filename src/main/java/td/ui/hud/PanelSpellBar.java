@@ -23,6 +23,7 @@ import td.ui.tower.TowerBodyLooks;
 import td.util.ThreadConfined;
 
 import javax.swing.JPanel;
+import javax.swing.Timer;
 
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
@@ -47,12 +48,16 @@ public final class PanelSpellBar extends JPanel {
     private static final int MOST_SLOTS = 2 + TowerFactory.Type.values().length;
     private static final int ICON_SIZE = Math.round(BuyTileLook.SIZE);
     private static final int TILE_GAP = 6;
+    /** How long a tile's border shows a press it could not take, or a cast the engine refused. */
+    private static final int FLASH_MILLIS = 300;
     /** The spells only one fork of a tower casts, and that fork's look. */
     private static final Map<SpellLook, TowerLook> FORKS = Map.of(SpellLook.STORM_CLOUD, TowerLook.STORMCALLER,
             SpellLook.EFFIGY, TowerLook.HEXER);
 
     private final HudToggleButton[] tiles = new HudToggleButton[MOST_SLOTS];
     private final SpellLook[] looks = new SpellLook[MOST_SLOTS];
+    private final boolean[] flashing = new boolean[MOST_SLOTS];
+    private final Timer[] flashEnds = new Timer[MOST_SLOTS];
     private transient SpellBar shown = SpellBar.empty();
     private transient Consumer<SpellSource> onSpell = _ -> {
     };
@@ -71,6 +76,9 @@ public final class PanelSpellBar extends JPanel {
             tile.setPreferredSize(size);
             tile.setMinimumSize(size);
             tile.setVisible(false);
+            Timer flashEnd = new Timer(FLASH_MILLIS, _ -> this.endFlash(slot));
+            flashEnd.setRepeats(false);
+            this.flashEnds[i] = flashEnd;
             GridBagConstraints at = new GridBagConstraints();
             at.gridx = i;
             at.gridy = 0;
@@ -94,14 +102,21 @@ public final class PanelSpellBar extends JPanel {
         }
     }
 
-    /** Shows {@code bar}; a bar already shown changes nothing. */
+    /** Shows {@code bar}, flashing a tile whose cast the engine refused since; a bar already shown changes nothing. */
     public void show(SpellBar bar) {
         if (bar == this.shown) {
             return;
         }
         List<SpellBar.Slot> slots = bar.slots();
-        boolean sized = slots.size() != this.shown.slots().size();
+        List<SpellBar.Slot> before = this.shown.slots();
+        boolean sized = slots.size() != before.size();
         this.shown = bar;
+        for (int i = 0; i < slots.size() && i < before.size(); i++) {
+            if (slots.get(i).source().equals(before.get(i).source())
+                    && slots.get(i).refusals() > before.get(i).refusals()) {
+                this.startFlash(i);
+            }
+        }
         for (int i = 0; i < MOST_SLOTS; i++) {
             HudToggleButton tile = this.tiles[i];
             if (i < slots.size()) {
@@ -116,6 +131,29 @@ public final class PanelSpellBar extends JPanel {
         repaint();
     }
 
+    /** Flashes {@code source}'s tile, for a press it could not take. */
+    public void flash(SpellSource source) {
+        List<SpellBar.Slot> slots = this.shown.slots();
+        for (int i = 0; i < slots.size(); i++) {
+            if (slots.get(i).source().equals(source)) {
+                this.startFlash(i);
+                this.showSlot(i, slots.get(i));
+            }
+        }
+    }
+
+    private void startFlash(int i) {
+        this.flashing[i] = true;
+        this.flashEnds[i].restart();
+    }
+
+    private void endFlash(int i) {
+        this.flashing[i] = false;
+        if (i < this.shown.slots().size()) {
+            this.showSlot(i, this.shown.slots().get(i));
+        }
+    }
+
     private void showSlot(int i, SpellBar.Slot slot) {
         HudToggleButton tile = this.tiles[i];
         SpellLook look = slot.offering().map(offer -> SpellTermLooks.of(offer.spell())).orElse(SpellLook.UNMARKED);
@@ -123,7 +161,7 @@ public final class PanelSpellBar extends JPanel {
             this.looks[i] = look;
             tile.setIcon(new PaintedIcon(ICON_SIZE, ICON_SIZE, g2 -> SpellTileMarks.paint(g2, look, ICON_SIZE)));
         }
-        ControlFace face = ControlFace.tile(TowerLooks.color(casterOf(slot.source(), look)))
+        ControlFace face = ControlFace.tile(this.flashing[i] ? Hud.SHORT : TowerLooks.color(casterOf(slot.source(), look)))
                 .withChip(String.valueOf(slot.source().key())).withDimmed(slot.state() != SpellBar.State.READY);
         tile.setFace(slot.state() == SpellBar.State.EMPTY ? face : face.withTag(TileTag.ofCount(slot.ready())));
     }

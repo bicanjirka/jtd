@@ -1,5 +1,6 @@
 package td;
 
+import td.key.Phase;
 import td.tower.TowerFactory;
 import td.util.ThreadConfined;
 import td.util.TickSpeed;
@@ -23,9 +24,10 @@ final class KeyCommandRunner {
     private final DevKeys dev;
     private final ShopKeys shop;
     private final EndKeys end;
+    private final SpellInput spells;
 
     KeyCommandRunner(GameEngine engine, LevelLifecycle lifecycle, TransportControl transport, LevelKeys level,
-            DevKeys dev, ShopKeys shop, EndKeys end) {
+            DevKeys dev, ShopKeys shop, EndKeys end, SpellInput spells) {
         this.engine = engine;
         this.lifecycle = lifecycle;
         this.transport = transport;
@@ -33,6 +35,7 @@ final class KeyCommandRunner {
         this.dev = dev;
         this.shop = shop;
         this.end = end;
+        this.spells = spells;
     }
 
     /**
@@ -80,7 +83,8 @@ final class KeyCommandRunner {
 
     /** Where play stands, for what a key means. */
     KeyContext context(boolean levelSelectShowing, boolean questionOpen) {
-        return new KeyContext(levelSelectShowing, this.level(), questionOpen, this.engine.isPlacingTower());
+        return KeyContext.of(levelSelectShowing, this.level(), questionOpen, this.engine.isPlacingTower())
+                .withAiming(this.spells.aiming());
     }
 
     private KeyContext.Level level() {
@@ -112,6 +116,14 @@ final class KeyCommandRunner {
                 this.shop.placeTower().accept(type);
                 yield true;
             }
+            case KeyCommand.SpellKey(int digit, Phase phase) -> {
+                if (phase == Phase.PRESSED) {
+                    this.spells.keyDown(digit);
+                } else {
+                    this.spells.keyUp(digit);
+                }
+                yield true;
+            }
             case KeyCommand.Play(TickSpeed speed) -> {
                 this.transport.playAt(speed);
                 yield true;
@@ -131,6 +143,7 @@ final class KeyCommandRunner {
             }
             case RETURN_TO_MENU -> this.level.returnToMenu().run();
             case RESTART_WAVE -> this.level.restartWave().run();
+            case CANCEL_AIM -> this.spells.cancel();
             case CANCEL_PLACING -> {
                 this.engine.cancelPlacing();
                 this.shop.placingCancelled().run();

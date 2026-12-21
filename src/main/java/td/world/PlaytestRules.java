@@ -7,7 +7,7 @@ package td.world;
 public final class PlaytestRules {
 
     /** Whether towers cast their players' spells themselves in a game just started, as the dev panel first shows. */
-    public static final boolean SPELLS_CAST_THEMSELVES_AT_START = true;
+    public static final boolean SPELLS_CAST_THEMSELVES_AT_START = false;
 
     private static final float PERCENT = 100f;
 

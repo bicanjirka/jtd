@@ -41,6 +41,7 @@ public final class PlayerSpells {
     // The slots' order as a save reads it, from any thread; replaced whole as a slot is added.
     private volatile List<SpellSource> order = List.of();
     private volatile SpellBar bar = SpellBar.empty();
+    private volatile boolean lastAimLands;
 
     /**
      * The spells of {@code towers}, cast on {@code enemies} on {@code board}, with {@code enemySelection} what a tap
@@ -84,12 +85,25 @@ public final class PlayerSpells {
         this.towers.all().forEach(AutoCaster::castAtOwnAim);
     }
 
-    /** Frame build: what a cast of {@code aiming} would do now, without casting. */
+    /**
+     * Frame build: what a cast of {@code aiming} would do now, without casting. Whether it would land is kept for
+     * {@link #lastAimLands}.
+     */
     public AimSight sight(CastRequest aiming, CellHighlight selection) {
-        return this.resolver.resolve(aiming, selection).map(resolved -> {
+        AimSight sight = this.resolver.resolve(aiming, selection).map(resolved -> {
             AimPreview preview = resolved.caster().preview(resolved.aim());
             return new AimSight(preview.valid(), Optional.of(resolved.tower()), preview.marks());
         }).orElse(AimSight.none());
+        this.lastAimLands = sight.valid();
+        return sight;
+    }
+
+    /**
+     * Any thread: whether a cast of the aim the last frame showed would have landed. The window reads it as a click ends
+     * an aim, so a click on a spot shown invalid keeps the aim; the cast it posts is still checked as it lands.
+     */
+    public boolean lastAimLands() {
+        return this.lastAimLands;
     }
 
     /**

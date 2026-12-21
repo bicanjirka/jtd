@@ -6,5 +6,5 @@ package td.ui.render;
  */
 public sealed interface BoardDraw permits EnemyDraw, EnemyOverlayDraw, TowerEffectDraw, ProjectileDraw, TowerSpriteDraw,
         TowerGroundDraw, UpgradeArrowDraw, CritSparkDraw, BlastGroundDraw,
-        ZoneStandingDraw, DamageNumberDraw {
+        ZoneStandingDraw, DamageNumberDraw, AimDraw {
 }

@@ -94,12 +94,22 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.engine = new GameEngine(this);
         this.gameWorld = this.engine.getGameWorld();
         this.devControls = new DevControls(this.gameWorld, this.engine::cellHighlight);
-        this.boardRenderer = new BoardRenderer(this.gameWorld, this.engine::cellHighlight, this.devControls::heldHexes,
-                this.engine::getCurrentWaveIndex);
+        this.gameWorld.economy().addEconomyListener(this);
+        this.gameWorld.playtestHooks().add(this.devControls::doTick);
+        this.gameBoard = new GameBoard(this.gameWorld);
+        this.gameBoard.onPaint(this::paintBoard);
+        this.screen = new GameScreen(this, this.gameBoard, new BuiltInLevelCatalog().levels(), this::startSelectedLevel,
+                this::onBoardClicked, this::onBoardMouseMoved);
+        this.pointer = new BoardPointer(this.engine, this.screen.dev(), this.screen.console()::selectTower,
+                this.screen.toolbar().shop()::stopPlacing, this.screen.toolbar().shop()::showPlacingSheet,
+                this::unSelectTower, this.screen.toolbar().spells()::flash, this::endPlacing);
+        // After the pointer, whose spell in hand the frame shows.
+        this.boardRenderer = new BoardRenderer(this.gameWorld, this.engine::cellHighlight,
+                this.pointer.spells()::shown, this.devControls::heldHexes, this.engine::getCurrentWaveIndex);
         AsciiBoardRenderer asciiBoard = new AsciiBoardRenderer();
         // The dump builds through a renderer of its own, so its frames at second zero move none of the board's clocks.
-        BoardRenderer dumped = new BoardRenderer(this.gameWorld, this.engine::cellHighlight, this.devControls::heldHexes,
-                this.engine::getCurrentWaveIndex);
+        BoardRenderer dumped = new BoardRenderer(this.gameWorld, this.engine::cellHighlight, Optional::empty,
+                this.devControls::heldHexes, this.engine::getCurrentWaveIndex);
         this.driver = new LoopDriver<>(this.engine, this.devControls::runPending, this.boardRenderer::buildFrame,
                 time -> asciiBoard.render(dumped.buildFrame(time, 0.0, 0.0)), SwingUtilities::invokeLater,
                 new LoopDriver.Reactions(this::showNewWave, this::showRoundChange,
@@ -111,14 +121,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.transport = new TransportControl(this::showPace, this.driver.loop()::requestStep,
                 this.engine::isWaveReady, this.engine::requestNextWave, this.gameWorld.phaseTurn()::skip,
                 this.driver::skipToResults);
-        this.gameWorld.economy().addEconomyListener(this);
-        this.gameWorld.playtestHooks().add(this.devControls::doTick);
-        this.gameBoard = new GameBoard(this.gameWorld);
-        this.gameBoard.onPaint(this::paintBoard);
-        this.screen = new GameScreen(this, this.gameBoard, new BuiltInLevelCatalog().levels(), this::startSelectedLevel,
-                this::onBoardClicked, this::onBoardMouseMoved);
-        this.pointer = new BoardPointer(this.engine, this.screen.dev(), this.screen.console()::selectTower,
-                this.screen.toolbar().shop()::stopPlacing, this.screen.toolbar().shop()::showPlacingSheet);
         this.devSession = new DevSession(this.engine, this.devControls, this.screen.dev(), this::unSelectTower,
                 this.screen.console()::selectTower, this::restoreGame);
         this.questions = new LevelQuestions(this.getLayeredPane(), this.gameBoard, this.screen.tooltips(),
@@ -133,7 +135,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                         type -> this.screen.toolbar().shop().doPlace(type.ordinal()), this::cancelPlacing,
                         this.screen.console().getTowerInfo()::sellSelected),
                 new KeyCommandRunner.EndKeys(this.screen.results()::haveCome, this.driver::skipToResults,
-                        this.screen.results()::toggle, this::restartLevel));
+                        this.screen.results()::toggle, this::restartLevel), this.pointer.spells());
         this.screen.console().setGameWorld(this.gameWorld);
         this.screen.header().onPause(this.transport::pausePressed);
         this.screen.header().onPlay(() -> this.transport.playAt(TickSpeed.NORMAL));
@@ -156,7 +158,14 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.results().onRestartLevel(this::restartLevel);
         this.screen.results().onBackToMenu(this::requestReturnToMenu);
         this.screen.toolbar().shop().doInit(this.gameWorld);
-        this.screen.toolbar().shop().onStartPlacing(this.engine::startPlacing);
+        this.screen.toolbar().shop().onStartPlacing((type, range) -> {
+            this.pointer.spells().cancel();
+            this.engine.startPlacing(type, range);
+        });
+        this.screen.toolbar().spells().onSpell(this.pointer.spells()::button);
+        this.screen.pointer().onButtons((at, primary) -> this.pointer.press(at.x, at.y, primary),
+                at -> this.pointer.drag(at.x, at.y), (at, primary) -> this.pointer.release(at.x, at.y, primary));
+        this.screen.onWindowLeft(this.pointer.spells()::focusLost);
         this.screen.toolbar().shop().onShowSheet(this::showInfoSheet);
         this.screen.toolbar().shop().setTooltips(this.screen.tooltips());
         this.screen.dev().setGameWorld(this.gameWorld, this.devControls);
@@ -175,6 +184,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         new KeyEventRouter(
                 (key, modifiers, offer) -> this.keys.run(KeyInterpreter.typed(key, modifiers, this.keyContext()), offer),
                 (key, modifiers, offer) -> this.keys.run(KeyInterpreter.pressed(key, modifiers, this.keyContext()), offer),
+                (digit, phase, modifiers, offer) -> this.keys.run(KeyInterpreter.spell(digit, phase, modifiers,
+                        this.keyContext()), offer),
                 (key, phase, offer) -> this.keys.run(KeyInterpreter.shortcut(key, phase, this.isFocused(),
                         this.screen.dev().isShowing()), offer),
                 this.screen.dev()::runShortcut).listenOn(this);
@@ -242,6 +253,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.results().reset();
         this.unSelectTower();
         this.screen.toolbar().shop().stopPlacing();
+        this.pointer.spells().cancel();
         this.driver.reset();
         this.screen.header().reset();
         this.screen.showVoiceOf(level);
@@ -285,6 +297,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.console().getWaveInfo().clearWaves();
         this.screen.header().reset();
         this.screen.toolbar().shop().stopPlacing();
+        this.pointer.spells().cancel();
         this.screen.dev().setVisible(false);
         this.boardRenderer.setCellGridShown(false);
         this.screen.devPlacement().forgetSize();
@@ -340,6 +353,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         }
         this.unSelectTower();
         this.screen.toolbar().shop().stopPlacing();
+        this.pointer.spells().cancel();
     }
 
     public void setInfoText(String s) {
@@ -421,10 +435,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         } else {
             this.transport.runEnding();
         }
-        if (this.engine.isPlacingTower()) {
-            this.engine.cancelPlacing();
-            this.cancelPlacing();
-        }
+        this.endPlacing();
+        this.pointer.spells().cancel();
         this.setWavePreview();
         this.screen.console().setLevelEnded(true);
     }
@@ -478,6 +490,14 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         });
     }
 
+    /** Ends the placing of a tower, if one is being placed: a spell taken in hand, or the level's end, takes over. */
+    private void endPlacing() {
+        if (this.engine.isPlacingTower()) {
+            this.engine.cancelPlacing();
+            this.cancelPlacing();
+        }
+    }
+
     /** The shop and the selection let go of a placing the player cancelled. */
     private void cancelPlacing() {
         this.screen.toolbar().shop().stopPlacing();
@@ -501,7 +521,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
             return;
         }
         this.requestFocusInWindow();
-        this.unSelectTower();
         this.pointer.click(boardPixel.x, boardPixel.y);
     }
 

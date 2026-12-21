@@ -104,7 +104,10 @@ flowchart LR
   stops the loop instead ([0022](adr/0022-rebuilding-the-level-stops-the-loop.md)). The hover and
   selection highlight crosses as one `CellHighlight`, which `TowerPlacement` publishes. A player's cast crosses as a
   request of board points the next tick with enemies out resolves, and the spell bar comes back as one `SpellBar`
-  the game loop publishes ([0053](adr/0053-a-players-cast-is-a-request-the-engine-resolves.md)). A view setting the frame
+  the game loop publishes ([0053](adr/0053-a-players-cast-is-a-request-the-engine-resolves.md)). The spell in hand
+  crosses the other way as one `Optional<CastRequest>` behind one `volatile` (`SpellInput.shown()`), which the frame
+  build resolves through `PlayerSpells.sight` exactly as a cast would; whether that last aim would land comes back as an
+  independent scalar, so a click on a red aim casts nothing. A view setting the frame
   build reads (the cell grid, the damage numbers' mode, the board readouts) is an independent scalar the EDT sets.
 - Records: [0007](adr/0007-owner-publishes-snapshots.md).
 
@@ -174,6 +177,7 @@ A builder and the painter of what it describes sit in one package and meet only 
 | `TowerEffectFrameBuilder` | beams, blasts, pulses, auras, cones, each through its kind's `*EffectFrameBuilder`; the gauge at a tower's foot (`TowerGaugeFrameBuilder`) | `TowerVisitor` |
 | `ProjectileFrameBuilder` | shells and missiles in flight | a `switch` over the sealed `Projectile` |
 | `PathMarkerFrameBuilder` | the path trail and moving chevrons | geometry only |
+| `AimFrameBuilder` | the spell in hand: its marks on the ground, the units it would take, the tower that would cast | one `AimSight` |
 
 - All art is vector, keyed by a role, each role a table of rows: `EnemyLook` for enemy bodies (a being per look,
   `EnemyBeings`, and `EnemyLooks` for what every look shares),

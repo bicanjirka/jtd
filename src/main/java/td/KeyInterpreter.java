@@ -62,7 +62,7 @@ final class KeyInterpreter {
                 case ENDING, WON, LOST -> KeyCommand.Act.RESTART_LEVEL;
                 case PLAYING, NONE -> KeyCommand.Act.PASS;
             };
-            case CANCEL -> switch (context.level()) {
+            case CANCEL -> context.aiming() ? KeyCommand.Act.CANCEL_AIM : switch (context.level()) {
                 case WON, LOST -> KeyCommand.Act.TOGGLE_RESULTS;
                 case PLAYING, ENDING, NONE -> context.placing() ? KeyCommand.Act.CANCEL_PLACING : KeyCommand.Act.PASS;
             };
@@ -76,6 +76,21 @@ final class KeyInterpreter {
                 case WON, NONE -> KeyCommand.Act.PASS;
             };
         };
+    }
+
+    /**
+     * A spell's key: it goes down only in a level in play, with no modifier held and no question open. It always comes
+     * up, so a key let go after the level ended leaves no spell in hand.
+     */
+    static KeyCommand spell(int digit, Phase phase, Modifiers modifiers, KeyContext context) {
+        if (phase == Phase.RELEASED) {
+            return new KeyCommand.SpellKey(digit, phase);
+        }
+        if (phase != Phase.PRESSED || modifiers.alt() || modifiers.ctrl() || modifiers.meta() || context.menuShowing()
+                || context.level() != KeyContext.Level.PLAYING || context.questionOpen()) {
+            return KeyCommand.Act.PASS;
+        }
+        return new KeyCommand.SpellKey(digit, phase);
     }
 
     private static KeyCommand playKey(Key key) {

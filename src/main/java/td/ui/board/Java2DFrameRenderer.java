@@ -8,6 +8,7 @@ import td.ui.paint.BodyPicturesTally;
 import td.ui.paint.KeptPatches;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
+import td.ui.render.AimDraw;
 import td.ui.render.BlastGroundDraw;
 import td.ui.render.BoardDraw;
 import td.ui.render.CellDraw;
@@ -155,6 +156,7 @@ public final class Java2DFrameRenderer {
             case TowerEffectDraw effect -> this.towerEffects.paint(g2, effect, scale, this.light);
             case ProjectileDraw projectile -> ProjectilePainter.paint(g2, projectile, scale);
             case DamageNumberDraw number -> DamageNumberPainter.paint(g2, number, scale);
+            case AimDraw aim -> AimPainter.paint(g2, aim);
         }
     }
 
