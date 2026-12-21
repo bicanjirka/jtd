@@ -16,7 +16,7 @@ import java.util.List;
  * A Beacon's lighthouse cut in flat faces, and the measures it is built on, in cells: how high its footing stands, how
  * thick Tier IV makes its masses, where its gallery stands, how wide and tall its lantern room is and where its roof
  * ends. A tapering stone tower with a red band carries a dark iron gallery and a lantern room of the tower's own warm
- * light under a brass roof. Each tier changes one part: a ring of panes in the gallery's floor, shutters round its rim, a
+ * light under a red roof. Each tier changes one part: a ring of panes in the gallery's floor, shutters round its rim, a
  * bell hung from it, a bigger lantern room.
  */
 record LighthouseCut(int tier, double z, double k, double gallery, double room, double glassTop, double roofTop) {

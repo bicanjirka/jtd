@@ -116,12 +116,15 @@ On branch `polish-beacon`, worktree `C:/Users/juras/AppData/Local/Temp/claude/be
 - **The Fable review** of the whole tower found a pick at rest that showed nothing, Glare asleep like a plain Tier II,
   Daylight's glass gone grey with a Spotlight, a faint Watchman, a cone fogging the body it holds, a pool lost on warm
   floors with too slight a lean, side rays ending in mid-air and a beam that jumped on a new target: all fixed. What it
-  found in the approved body, and the weak spots left, are in `TODO.md`, "Weak spots of the polished Beacon".
+  found in the approved body, and the weak spots left, the owner dismissed: the Beacon stands as it is.
 - **Speed:** within every limit with `--full`; the short run no slower than the base stored before the body.
 - **Live:** the pools, the Spotlight's beam and the Info pane's mark as on the sheets; the buy tile and the pictograms
   still fit.
 
 ## Decided
+
+- **Accepted as it is** (the requester, 2026-12-21): the tiers' likeness below Tier III, Prism's crystal dome, the red dome
+  and the bell, which the whole tower's review questioned, stay.
 
 By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".
 
