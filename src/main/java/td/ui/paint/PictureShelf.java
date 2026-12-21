@@ -20,6 +20,7 @@ public final class PictureShelf<K> {
     /** The one shown least lately first. */
     private final Map<K, Picture> kept = new LinkedHashMap<>(256, 0.75f, true);
     private long keptPixels;
+    private long drops;
 
     private PictureShelf(int mostKept, long pixelBudget) {
         this.mostKept = mostKept;
@@ -56,6 +57,16 @@ public final class PictureShelf<K> {
             }
             this.keptPixels -= dropped.pixels();
             eldest.remove();
+            this.drops++;
         }
+    }
+
+    /** What it holds now against its budget of pixels, and how many it has dropped since it was made. */
+    public Tally tally() {
+        return new Tally(this.kept.size(), this.keptPixels, this.pixelBudget, this.drops);
+    }
+
+    /** What a shelf holds, for a report. */
+    public record Tally(int pictures, long pixels, long pixelBudget, long dropped) {
     }
 }

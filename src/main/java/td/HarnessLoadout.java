@@ -33,11 +33,12 @@ import java.util.stream.IntStream;
  * {@code boss <id>} does. The towers are whole up to the lowest tier at which nothing gets past them: a boss that walks
  * off the board never shows its later phases, and one that falls at once shows little of any;
  * <li>{@code zones}, {@code beacons}, {@code hexes}, {@code nukes} and {@code only=<TYPE>}: the {@link CrowdedTowers} of
- * that name.
+ * that name;
+ * <li>{@code enemies}: the {@link EnemyCrowd} against two of every tower with only their free nodes.
  * </ul>
  * With any of them, {@code pick=<node id>[,<node id>]} has those nodes bought before any other. Every loadout but a
  * boss's plays the last rounds of the built-in level with the most cells to build on, the rounds with the most on the
- * board; {@code rounds=all} plays the whole level.
+ * board; {@code rounds=all} plays the whole level, but for a boss and the crowd of enemies.
  *
  * @param plays starts what comes against the towers, once they stand
  */
@@ -59,12 +60,13 @@ record HarnessLoadout(String name, LevelDefinition level, HarnessBoard board, Ha
     private static final int LAST_ROUNDS = 6;
     private static final String ONLY = "only=";
     private static final String BOSS = "boss=";
+    private static final String ENEMIES = "enemies";
     private static final String PICK = "pick=";
     private static final String ALL_ROUNDS = "rounds=all";
     private static final int TOP_TIER = UpgradeTier.standard().size() - 1;
     private static final String PAIRED = "two of every tower";
-    private static final String USAGE = "; give at most one of boss=<id>, only=<TYPE>, zones, beacons, hexes and nukes, with"
-            + " pick=<node id>[,<node id>] and, but for a boss, rounds=all; flags: --full, --store, --shares, --draws, --jfr,"
+    private static final String USAGE = "; give at most one of boss=<id>, enemies, only=<TYPE>, zones, beacons, hexes and nukes,"
+            + " with pick=<node id>[,<node id>] and, but for a boss and enemies, rounds=all; flags: --full, --store, --shares, --draws, --jfr,"
             + " numbers=auto, numbers=all, observe=one and observe=all";
 
     /** The loadout {@code asked} names: every argument of the run but its flags. */
@@ -74,7 +76,7 @@ record HarnessLoadout(String name, LevelDefinition level, HarnessBoard board, Ha
                 .collect(Collectors.toCollection(TreeSet::new));
         boolean whole = asked.contains(ALL_ROUNDS);
         List<String> boards = asked.stream().filter(arg -> !arg.startsWith(PICK) && !arg.equals(ALL_ROUNDS)).toList();
-        if (boards.size() > 1 || whole && boards.stream().anyMatch(board -> board.startsWith(BOSS))) {
+        if (boards.size() > 1 || whole && boards.stream().anyMatch(board -> board.startsWith(BOSS) || board.equals(ENEMIES))) {
             throw new IllegalArgumentException("Not one loadout: " + String.join(" ", asked) + USAGE);
         }
         HarnessLoadout loadout = boards.stream().findFirst().map(board -> named(board, picks, whole))
@@ -107,6 +109,9 @@ record HarnessLoadout(String name, LevelDefinition level, HarnessBoard board, Ha
         if (asked.startsWith(BOSS)) {
             return boss(asked.substring(BOSS.length()), picks);
         }
+        if (asked.equals(ENEMIES)) {
+            return enemies(picks);
+        }
         CrowdedTowers towers = asked.startsWith(ONLY) ? CrowdedTowers.only(asked.substring(ONLY.length())) : switch (asked) {
             case "zones" -> CrowdedTowers.zones();
             case "beacons" -> CrowdedTowers.beacons();
@@ -127,6 +132,14 @@ record HarnessLoadout(String name, LevelDefinition level, HarnessBoard board, Ha
         int first = whole ? 0 : level.rounds().size() - LAST_ROUNDS;
         return new HarnessLoadout(name + (whole ? ", every round" : ", the last " + LAST_ROUNDS + " rounds"), level, board,
                 whole ? HarnessSpan.WHOLE_LEVEL : HarnessSpan.LAST_ROUNDS, judged, engine -> HarnessPlay.from(engine, first));
+    }
+
+    private static HarnessLoadout enemies(Set<String> picks) {
+        LevelDefinition level = mostBuildable();
+        EnemyCrowd crowd = EnemyCrowd.of(new BuiltInLevelCatalog().levels().stream()
+                .map(each -> loaded(each).getGameWorld().getEnemyCatalog()).toList());
+        return new HarnessLoadout("a crowd of enemies", level, PairedTowers.of(funded(level), 0, picks), HarnessSpan.FIGHT,
+                Judged.NONE, crowd::sent);
     }
 
     private static HarnessLoadout boss(String id, Set<String> picks) {

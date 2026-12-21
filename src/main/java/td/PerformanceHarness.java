@@ -56,7 +56,9 @@ import java.util.stream.Collectors;
  * While a boss's turn holds the game still, its frames are built as the live loop builds them and reported on rows of
  * their own ("Held") against the same budget: they come at the pace of the screen and not of the ticks, and would
  * outweigh the play's beside them. Nothing is measured before the towers have landed. The report names the nodes no
- * tower of the board has, of whose looks the run says nothing, and the {@link GameProof} of what was played.
+ * tower of the board has, of whose looks the run says nothing, the {@link GameProof} of what was played, and what the
+ * judged painters keep of the enemies' bodies: how many pictures and pixels, how many they dropped, how often a stand-in
+ * answered for one not kept yet.
  * <p>
  * Further flags, with any loadout: {@code observe=one} keeps one enemy observed and {@code observe=all} every enemy, each
  * writing its trace to the log as the dev panel's Observe does. Only unobserved play must keep the budget: an observed
@@ -301,6 +303,10 @@ public final class PerformanceHarness {
         this.measured.held.drawKinds.lines("Held (2x)").forEach(System.out::println);
         if (this.flags.byPulse()) {
             this.measured.pulses.lines().forEach(System.out::println);
+        }
+        System.out.println("Enemy bodies kept (2x), since the run began: " + this.largeWindowPainter.enemyBodiesKept().describe());
+        if (this.flags.full()) {
+            System.out.println("Enemy bodies kept (1x), since the run began: " + this.painter.enemyBodiesKept().describe());
         }
         System.out.println(this.measured.game.describe() + base.map(earlier -> earlier.game().equals(this.measured.game.describe())
                 ? ", as the base" : "; the base played another (" + earlier.game() + "), so what differs may be the game").orElse(""));

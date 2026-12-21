@@ -2,7 +2,9 @@ package td.ui.board;
 
 import td.board.BoardLight;
 import td.ui.enemy.EnemyPainter;
+import td.ui.enemy.EnemySprites;
 import td.ui.number.DamageNumberPainter;
+import td.ui.paint.BodyPicturesTally;
 import td.ui.paint.KeptPatches;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
@@ -82,6 +84,11 @@ public final class Java2DFrameRenderer {
     /** What the last {@link #paintBoard} spent on pictures it had not kept yet. */
     public long firstSightNanos() {
         return this.pictures.allowance().spentNanos();
+    }
+
+    /** What it keeps of the enemies' bodies, for a report. */
+    public BodyPicturesTally enemyBodiesKept() {
+        return EnemySprites.tallyOf(this.pictures);
     }
 
     private void paintFrame(Graphics2D g2, RenderFrame frame) {

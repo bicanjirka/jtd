@@ -3,6 +3,8 @@ package td.ui.enemy;
 import td.ui.being.BodyExtent;
 import td.ui.being.Heat;
 import td.ui.being.Lit;
+import td.ui.paint.BodyPicturesTally;
+import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyLook;
@@ -22,6 +24,11 @@ public final class EnemySprites {
     private static final double ICON_FACING = Math.PI / 3;
 
     private EnemySprites() {
+    }
+
+    /** What {@code kept} holds of the enemies' bodies, for a report; read on the thread that paints with it. */
+    public static BodyPicturesTally tallyOf(KeptPictures kept) {
+        return BeingSprites.tally(kept);
     }
 
     /**

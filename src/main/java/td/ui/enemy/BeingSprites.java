@@ -9,6 +9,7 @@ import td.ui.being.Lit;
 import td.ui.being.Placement;
 import td.ui.being.Rimmed;
 import td.ui.being.Skin;
+import td.ui.paint.BodyPicturesTally;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
 import td.ui.render.EnemyBodyDraw;
@@ -35,7 +36,7 @@ final class BeingSprites {
     /** A being turns in this many steps; between two of them it shows the nearer. */
     private static final int FACINGS = 32;
     /** One stride is this many poses. */
-    private static final int GAIT_POSES = 6;
+    static final int GAIT_POSES = 6;
     /** A cast's wind-up shows in this many steps past none. */
     private static final int CAST_STEPS = 3;
     /** A death shows in this many steps before it is gone. */
@@ -150,6 +151,11 @@ final class BeingSprites {
         return pictures().outline(art, BeingPictures.scaleSteps(body.scale()), facing(body.headingRadians()), FACINGS);
     }
 
+    /** What {@code kept} holds of beings. */
+    static BodyPicturesTally tally(KeptPictures kept) {
+        return kept.part(KEPT).pictures().tally();
+    }
+
     /** A number for the picture {@code body} is drawn from now, the same for every body drawn from that picture. */
     static long pictureId(EnemyBodyDraw body, BeingDesign design) {
         long art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
@@ -220,8 +226,13 @@ final class BeingSprites {
 
     /** Where in its stride {@code body} is, as a step: a function of how far it has walked, so standing holds it. */
     private static int gaitStep(EnemyBodyDraw body) {
-        double strides = body.walked() / (Math.max(body.scale(), 1f) * STRIDE_RADII);
+        double strides = body.walked() / strideLength(body.scale());
         return Math.floorMod((int) Math.floor(strides * GAIT_POSES), GAIT_POSES);
+    }
+
+    /** How far a being of body radius {@code scale} walks in one stride, in the same pixels. */
+    static float strideLength(float scale) {
+        return Math.max(scale, 1f) * STRIDE_RADII;
     }
 
     private static int castStep(EnemyBodyDraw body) {

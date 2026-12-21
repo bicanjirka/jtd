@@ -2,6 +2,7 @@ package td.ui.being;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import td.ui.paint.BodyPicturesTally;
 import td.ui.paint.FirstSightAllowance;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.Picture;
@@ -95,6 +96,7 @@ public final class BeingPictures {
     /** The id of the first art kept since the ids were last forgotten. */
     private int firstId;
     private int idsForgotten;
+    private long standIns;
 
     BeingPictures(long pixelBudget, long coatPixelBudget, FirstSightAllowance allowance) {
         this.allowance = allowance;
@@ -271,7 +273,7 @@ public final class BeingPictures {
         if (key.coat() != Skin.SOLID) {
             this.refusals.merge(key, 1, Integer::sum);
         }
-        return near.or(() -> this.waiting(key, device));
+        return near.map(this::stoodIn).or(() -> this.waiting(key, device));
     }
 
     /**
@@ -319,9 +321,21 @@ public final class BeingPictures {
             case Skin _ -> Optional.of(this.drawn(key, device));
             case Rimmed _, Heat _ -> {
                 PictureKey plain = key.coated(Skin.SOLID);
-                yield this.kept(plain).or(() -> this.nearestFacing(plain)).or(() -> Optional.of(this.drawn(key, device)));
+                yield this.kept(plain).or(() -> this.nearestFacing(plain)).map(this::stoodIn)
+                        .or(() -> Optional.of(this.drawn(key, device)));
             }
         };
+    }
+
+    /** {@code picture}, counted as standing in for one not kept yet. */
+    private Picture stoodIn(Picture picture) {
+        this.standIns++;
+        return picture;
+    }
+
+    /** What these pictures hold, against their budgets, and how often a stand-in answered for one not kept yet. */
+    public BodyPicturesTally tally() {
+        return new BodyPicturesTally(this.bodies.tally(), this.coats.tally(), this.standIns);
     }
 
     private Optional<Picture> kept(PictureKey key) {

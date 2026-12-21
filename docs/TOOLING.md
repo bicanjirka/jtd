@@ -38,6 +38,7 @@ Every run is `mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness -D
 | `pick=<node id>` | the same, the first tower of that type taking the node | 35 s | when the run names what you changed as "Not on this board"; store a base with the same `pick=` |
 | `boss=<id>` | that boss's fight, at the same length | 30 s to 2 min | when you changed that boss, its spells or what its fight paints |
 | `only=<TYPE>`, `zones`, `hexes`, `nukes`, `beacons` | a tower on every cell, most of one kind; never judged | 1 to 2 min | to learn what a look costs in a crowd: report it, don't tune to it |
+| `enemies` | every enemy body but a boss's at every rank it has, far more on the board at once than a round sends, against two of every tower at tier 0; never judged | 2 to 4 min (estimate) | to learn what enemy bodies cost in a crowd (more stride poses, more body variants): read its `Enemy bodies kept` line beside the times |
 | `--full` | the same board and rounds at 1x and 2x, five long passes | 2.5 min | once a feature, in the background, before its last commit; and when a short run says `CLOSE` |
 | `rounds=all` | the whole level, judged on p99 only | 35 s | when you changed an enemy the last rounds do not send |
 | `--draws`, `--shares`, `--pulses`, `--jfr` | any of them, and where the time went | adds to it | only after a run said `SLOWER`, `CLOSE` or `OVER` |
@@ -88,6 +89,14 @@ The crowds (with `pick=<node id>` every tower of that type takes the node):
 | `hexes` | Hexers casting Doom and Backlash among towers that burn and shoot |
 | `nukes` | Mortars that fire Barrages and fuse Heavies into Nukes |
 | `only=<TYPE>` | one tower type (a `TowerFactory.Type` name), each with every node |
+
+`enemies` sends, between rounds and on every lane, one enemy of every body an enemy that is no boss is drawn as, at
+every rank its ladder has short of Boss, a share of them with one of the affixes a body is to show (each Kind,
+Armored, Plated, Exalted, in turn), against two towers of every type with their tier-0 nodes, so many live long enough
+to crowd the board and some die. It takes the enemies of every built-in level, so whatever they spawn or turn into is
+there too. Its line `Enemy bodies kept` says what the painter keeps of enemy bodies by the end of the run, plain and
+coated: pictures, pixels against each budget, how many it dropped, and how many times a picture not kept yet was
+answered by a stand-in (another facing, or the plain body under a coat). Every run prints the line.
 
 `boss=<id>` plays a boss's whole fight in the first round that sends it, or the boss alone where no level does, against the
 default board bought up to the lowest tier that lets nothing by.

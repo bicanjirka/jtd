@@ -2,6 +2,7 @@ package td.ui.hud;
 
 import td.ui.board.Java2DFrameRenderer;
 import td.ui.board.PaintClock;
+import td.ui.paint.BodyPicturesTally;
 import td.ui.render.RenderFrame;
 import td.util.ThreadConfined;
 
@@ -11,6 +12,8 @@ import javax.swing.Timer;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 
 /**
@@ -26,7 +29,6 @@ public final class FramePaintTimer {
 
     private final BoardZoom zoom;
     private final Java2DFrameRenderer painter;
-    private final long[] lastNanos = new long[1];
     private BufferedImage canvas = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);
 
     private FramePaintTimer(BoardZoom zoom, PaintClock told) {
@@ -61,31 +63,43 @@ public final class FramePaintTimer {
 
     /** Paints {@code frame} and returns the nanoseconds the paint alone took. */
     public long paint(RenderFrame frame) {
-        try {
-            SwingUtilities.invokeAndWait(() -> {
-                int width = this.zoom.toView(frame.maxX());
-                int height = this.zoom.toView(frame.maxY());
-                if (this.canvas.getWidth() != width || this.canvas.getHeight() != height) {
-                    this.canvas = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-                }
-                Graphics2D g2 = this.canvas.createGraphics();
-                g2.scale(this.zoom.factor(), this.zoom.factor());
-                long start = System.nanoTime();
-                this.painter.paintBoard(g2, frame);
-                this.lastNanos[0] = System.nanoTime() - start;
-                g2.dispose();
-            });
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrupted while painting", e);
-        } catch (InvocationTargetException e) {
-            throw new IllegalStateException("Painting a frame failed", e.getCause());
-        }
-        return this.lastNanos[0];
+        return onEventThread(() -> {
+            int width = this.zoom.toView(frame.maxX());
+            int height = this.zoom.toView(frame.maxY());
+            if (this.canvas.getWidth() != width || this.canvas.getHeight() != height) {
+                this.canvas = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+            }
+            Graphics2D g2 = this.canvas.createGraphics();
+            g2.scale(this.zoom.factor(), this.zoom.factor());
+            long start = System.nanoTime();
+            this.painter.paintBoard(g2, frame);
+            long nanos = System.nanoTime() - start;
+            g2.dispose();
+            return nanos;
+        });
+    }
+
+    /** What its painter keeps of the enemies' bodies, after the paints so far. */
+    public BodyPicturesTally enemyBodiesKept() {
+        return onEventThread(this.painter::enemyBodiesKept);
     }
 
     /** What of the last {@link #paint} went to pictures seen for the first time. */
     public long lastFirstSightNanos() {
         return this.painter.firstSightNanos();
+    }
+
+    /** What {@code work} gives, run on the event dispatch thread while this one waits. */
+    private static <T> T onEventThread(Supplier<T> work) {
+        List<T> given = new ArrayList<>(1);
+        try {
+            SwingUtilities.invokeAndWait(() -> given.add(work.get()));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while the event thread worked", e);
+        } catch (InvocationTargetException e) {
+            throw new IllegalStateException("What the event thread ran failed", e.getCause());
+        }
+        return given.getFirst();
     }
 }

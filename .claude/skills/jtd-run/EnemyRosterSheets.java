@@ -8,6 +8,7 @@ import td.ui.EnemyArtGame;
 import td.ui.being.BodyExtent;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.enemy.EnemyExtents;
+import td.ui.enemy.EnemyStrides;
 import td.ui.paint.SceneLight;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyDraw;
@@ -32,7 +33,7 @@ import java.util.Set;
 
 /**
  * Roster sheets of the enemies' looks, painted by the game's own painter: for each look a strip on its level's floor
- * (eight facings at 1x and 3x, its five ranks, six stride poses, a cast winding up, a death, its cloaked ghost), and one
+ * (eight facings at 1x and 3x, its five ranks, the poses of a stride, a cast winding up, a death, its cloaked ghost), and one
  * line-up of every given look side by side at 1x and 2x at their real body sizes. Lab code.
  * {@code EnemyRosterSheets <outDir> <LOOK,LOOK,...|all> [gif] [floor=<level index>]}
  */
@@ -44,9 +45,6 @@ public final class EnemyRosterSheets {
     private static final Font TITLE_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 14);
     private static final Font LABEL_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 11);
     private static final int WIDTH = 1240;
-    /** How far a being walks in one stride, in body radii, as the game's sprites count it. */
-    private static final float STRIDE_RADII = 2.4f;
-    private static final int GAIT_POSES = 6;
     private static final Set<EnemyLook> HIVE = Set.of(EnemyLook.WARDEN, EnemyLook.HORNET, EnemyLook.DRONE,
             EnemyLook.HIVE_GUARD, EnemyLook.NURSE, EnemyLook.LARVA, EnemyLook.COCOON);
     private static final Set<EnemyLook> BRONZE = Set.of(EnemyLook.BRONZE_BULL, EnemyLook.TALOS, EnemyLook.MINOTAUR);
@@ -188,7 +186,7 @@ public final class EnemyRosterSheets {
     /** The body as the board draws it at ({@code x}, {@code y}), walked to stride pose {@code gait}. */
     private static EnemyBodyDraw body(EnemyLook look, RankLook rank, double facing, int gait, float cast, float cloak) {
         float r = radius(look, rank);
-        float walked = (gait + 0.5f) / GAIT_POSES * r * STRIDE_RADII;
+        float walked = (gait + 0.5f) / EnemyStrides.gaitPoses() * EnemyStrides.strideLength(r);
         return new EnemyBodyDraw(look, 0f, 0f, facing, r, cloak, rank, walked, cast, 0);
     }
 
@@ -238,12 +236,12 @@ public final class EnemyRosterSheets {
         }
         sheet.row(three[1], three[2], ranks);
 
-        sheet.title("One stride in six poses, walking east, at 3x and 1x");
+        sheet.title("One stride in " + EnemyStrides.gaitPoses() + " poses, walking east, at 3x and 1x");
         List<Cell> gait = new ArrayList<>();
-        for (int i = 0; i < GAIT_POSES; i++) {
+        for (int i = 0; i < EnemyStrides.gaitPoses(); i++) {
             gait.add(new Cell(i == 0 ? "3x" : "", three[0], place, drawn(body(look, RankLook.GRUNT, 0, i, 0f, 0f), 3)));
         }
-        for (int i = 0; i < GAIT_POSES; i++) {
+        for (int i = 0; i < EnemyStrides.gaitPoses(); i++) {
             gait.add(new Cell(i == 0 ? "1x" : "", one[0], place, drawn(body(look, RankLook.GRUNT, 0, i, 0f, 0f), 1)));
         }
         sheet.row(three[1], three[2], gait);

@@ -289,6 +289,18 @@ write a scratch class that registers a `RankedEnemy.cloneAs` copy with `EnemyCat
 cast winding up, a death and the cloaked ghost; `line-up.png`, every given look as Grunt and Champion at 1x and 2x side by
 side; with `gif`, `walk.gif`, the first eight walking a ring.
 
+`java -Djava.awt.headless=true -cp "$CP" td.ui.enemy.EnemyStrides` prints how each look that is no boss's moves, one line
+a look, worst first, read from the game's own stride constants and designs (the roster sheets take theirs from it too):
+
+- `poses/s` at its lowest and highest rank: how often a second its picture changes as it walks at normal speed, its
+  speed over its stride length (body radius times the stride's body radii) times the poses of a stride that differ.
+  `(n of m poses differ)`: a design that draws two neighbouring poses alike shows one picture for both.
+- `slip`: how far the foot bearing the body (the lowest; of feet as low, the one moving back fastest) moves back
+  against the body over a stride, over the distance walked. 1.00 is planted; below 1 the foot slides forward with the
+  body, above 1 it slides back. `shown` is the same at the poses the game shows. `n/a (flies)` hovers all stride long;
+  `n/a (no feet)` has no ball or limb end near the ground that moves along the stride. The class's Javadoc holds the
+  whole rule.
+
 ## PreviewIcons - every term's face
 
 `java -cp "$CP" PreviewIcons [out.png]` (default `shots/icons.png`). A contact sheet of every effect, tower
