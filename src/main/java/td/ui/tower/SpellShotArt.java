@@ -1,13 +1,16 @@
 package td.ui.tower;
 
 import td.ui.being.BeingStamps;
+import td.ui.paint.BoltShapes;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
+import td.ui.render.ArcJumpDraw;
 import td.ui.render.CurseDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.FlightTrail;
 import td.ui.render.HexGlyph;
 import td.ui.render.SpellOrbDraw;
+import td.ui.render.SpellOrbLook;
 import td.ui.render.StandingMotif;
 import td.ui.render.StormCloudDraw;
 import td.ui.render.ThunderboltDraw;
@@ -21,10 +24,11 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
+import java.util.List;
 
 /**
- * What the spellcasting Bursts send flying and strike with: the Stormcaller's ball lightning and its Thunderstrike,
- * the Hexer's orb and its curses.
+ * What the spellcasting Bursts send flying and strike with: the Stormcaller's ball lightning, its Arc and its
+ * Thunderstrike, the Hexer's orb and its curses, and the sparks and souls flying home.
  */
 final class SpellShotArt {
 
@@ -50,8 +54,10 @@ final class SpellShotArt {
     private static final double ORB_HALO = 2.6;
     private static final double ORB_HALO_ALPHA = 0.5;
     private static final double CRACKLE = 9;
-    /** How broad the smoke leaves an orb, in its radius: broader than the orb, so the orb burns in it and has no tail stuck on. */
-    private static final double ORB_SMOKE = 1.35;
+    /** How broad the smoke leaves an orb, in its radius: narrower than the orb, so the orb reads round and none rings it. */
+    private static final double ORB_SMOKE = 0.55;
+    /** How strongly the light lies on the Hexer orb's lit side. */
+    private static final double ORB_LIT = 0.55;
     private static final double ORB_SHADOW = 0.8;
 
     /** From what zoom a curse wears its rune ring; below it the kernel and glyph grow into the ring's room. */
@@ -75,6 +81,34 @@ final class SpellShotArt {
 
     private SpellShotArt() {
     }
+
+    /**
+     * The fork in an Arc's tail: at which of the tail's points it branches, how far it turns off, in radians, how long it
+     * runs, in the ball's radius, and at how many joints.
+     */
+    private static final int FORK_FROM = 1;
+    private static final double FORK_TURN = 0.5;
+    private static final double FORK_REACH = 4.2;
+    private static final int FORK_JOINTS = 3;
+    /**
+     * An Arc's jump: a jag every this many cells, between these many; how far its whole wanders aside and how far each jag
+     * swings, in cells and at most a share of its length.
+     */
+    private static final double JUMP_JAG_CELLS = 0.1;
+    private static final int JUMP_FEWEST_JOINTS = 5;
+    private static final int JUMP_MOST_JOINTS = 18;
+    private static final double JUMP_WANDER_CELLS = 0.22;
+    private static final double JUMP_WANDER_SHARE = 0.2;
+    private static final double JUMP_JAG_SWING_CELLS = 0.06;
+    private static final double JUMP_JAG_SHARE = 0.06;
+    /** How broad the band is, in cells, until which share of its moment it holds that, and how much it narrows after. */
+    private static final double JUMP_HALF_CELLS = 0.065;
+    private static final double JUMP_HOLDS = 0.55;
+    private static final double JUMP_NARROWS = 0.5;
+    /** The white heart's share of the band. */
+    private static final double JUMP_HEART = 0.45;
+    /** When in its moment a jump strikes onto new jags. */
+    private static final double JUMP_RESTRIKE = 0.35;
 
     // ---- curses ----------------------------------------------------------------------------------------------------
 
@@ -150,16 +184,82 @@ final class SpellShotArt {
 
     // ---- orbs ------------------------------------------------------------------------------------------------------
 
-    /** A spell in flight: its shadow, the light it gives off, its tail, then its head. */
+    /**
+     * A spell in flight: its shadow, the light it gives off, its tail, then its head. A spark or soul flying home is too
+     * small to throw a shadow.
+     */
     static void orb(Graphics2D g2, SpellOrbDraw orb, int scale) {
-        LobShadow.paint(g2, orb.x(), orb.y(), orb.radius() * ORB_SHADOW, 1);
+        boolean thrown = orb.look() != SpellOrbLook.SPARK && orb.look() != SpellOrbLook.SOUL;
+        if (thrown) {
+            LobShadow.paint(g2, orb.x(), orb.y(), orb.radius() * ORB_SHADOW, 1);
+        }
         BlastPen.round(g2, orb.x(), orb.y() - orb.lift(), scale, pen -> {
             double r = orb.radius() / scale;
             switch (orb.look()) {
                 case BALL_LIGHTNING -> ballLightning(pen, orb.trail(), scale, r);
+                case ARCING_BALL_LIGHTNING -> {
+                    fork(pen, orb, scale, r);
+                    ballLightning(pen, orb.trail(), scale, r);
+                }
                 case ARCANE_ORB -> arcaneOrb(pen, orb.trail(), scale, r);
+                case SPARK -> wisp(pen, orb, scale, r, EffectLook.STORM_BLAST, EffectLook.ARC);
+                case SOUL -> wisp(pen, orb, scale, r, EffectLook.HEX_LIT, EffectLook.SOUL_EMBER);
             }
         });
+    }
+
+    /**
+     * The Arc a ball of lightning carries: its tail forks right behind the ball, a thinner bolt branching off to one
+     * side, so the ball keeps its own outline and loudness and its wake tells, where the eye follows it, that lightning
+     * will leap on. Arcs round the ball made a ring, a badge; arcs off it, or a fork to each side, legs.
+     */
+    private static void fork(BlastPen pen, SpellOrbDraw orb, double unit, double r) {
+        List<FlightTrail.Point> points = orb.trail().points();
+        if (points.size() < FORK_FROM + 2 || orb.trail().reach() <= 0) {
+            return;
+        }
+        double headY = orb.y() - orb.lift();
+        FlightTrail.Point from = points.get(FORK_FROM);
+        FlightTrail.Point back = points.get(points.size() - 1);
+        double fx = (from.x() - orb.x()) / unit;
+        double fy = (from.y() - headY) / unit;
+        double bx = (back.x() - from.x()) / unit;
+        double by = (back.y() - from.y()) / unit;
+        double length = Math.hypot(bx, by);
+        if (length <= 0) {
+            return;
+        }
+        double reach = Math.min(length, r * FORK_REACH);
+        double side = ParticleArt.hash(orb.trail().seed(), 3) < 0.5 ? 1 : -1;
+        double turn = side * FORK_TURN;
+        double ux = (bx * Math.cos(turn) - by * Math.sin(turn)) / length;
+        double uy = (bx * Math.sin(turn) + by * Math.cos(turn)) / length;
+        double[][] joints = new double[FORK_JOINTS + 1][];
+        for (int i = 0; i <= FORK_JOINTS; i++) {
+            double t = (double) i / FORK_JOINTS;
+            double aside = i == 0 || i == FORK_JOINTS ? 0 : (i % 2 == 0 ? side : -side) * r * 0.45;
+            joints[FORK_JOINTS - i] = new double[] {fx + ux * reach * t - uy * aside, fy + uy * reach * t + ux * aside};
+        }
+        pen.fill(BoltShapes.band(joints, t -> r * 0.45 * t), EffectLook.STORM_BLAST, 1);
+    }
+
+    /**
+     * A spark or soul flying home: a point of light trailing a little smooth tail, so a spark is never the jagged ball
+     * that leaves the crown as it lands. Many fly at once, so the tail is laid on the trail's own points in one fill and
+     * the head is one more.
+     */
+    private static void wisp(BlastPen pen, SpellOrbDraw orb, double unit, double r, EffectLook tail, EffectLook head) {
+        List<FlightTrail.Point> points = orb.trail().points();
+        if (points.size() > 1 && orb.trail().reach() > 0) {
+            double[][] joints = new double[points.size()][];
+            double headY = orb.y() - orb.lift();
+            for (int i = 0; i < points.size(); i++) {
+                FlightTrail.Point point = points.get(points.size() - 1 - i);
+                joints[i] = new double[] {(point.x() - orb.x()) / unit, (point.y() - headY) / unit};
+            }
+            pen.fill(BoltShapes.band(joints, t -> r * 0.6 * t), tail, 1);
+        }
+        pen.disc(r, head, 1);
     }
 
     /** A white ball bristling with short points that grow and sink as it flies. */
@@ -170,14 +270,64 @@ final class SpellShotArt {
         pen.disc(r * 0.74, EffectLook.STORM_LIT, 1);
     }
 
-    /** A dark ball lit from the upper left, the souls it holds winding out behind it. */
+    /**
+     * A ball of the Hexer's violet lit from the upper left, in three tones: its shaded side a crescent down the screen,
+     * its lit side broad. A ring or a pupil made it an eye, a glint a bead, a curl inside it a smile or a sweet, two
+     * tones a tube's mouth, as did a tail as broad as the ball. The souls it holds wind out behind it.
+     */
     private static void arcaneOrb(BlastPen pen, FlightTrail trail, double unit, double r) {
         pen.glow(0, 0, r * ORB_HALO, EffectLook.HEX_SMOKE, ORB_HALO_ALPHA);
         SpellTails.smoke(pen, trail, unit, r, ORB_SMOKE, BlastPen.color(EffectLook.HEX_SMOKE), BlastPen.color(EffectLook.HEX_LIT));
-        pen.disc(r * ORB_SMOKE, EffectLook.HEX_SMOKE, 1);
-        pen.disc(r * 1.05, EffectLook.HEX_SHADE, 1);
-        pen.fill(BlastPen.circle(-r * 0.13, -r * 0.16, r * 0.82), EffectLook.HEX_SMOKE, 1);
-        pen.fill(BlastPen.circle(-r * 0.3, -r * 0.36, r * 0.42), EffectLook.HEX_LIT, 1);
+        // Discs laid over one another, each inside the ball: an Area cut costs the orb twice over.
+        pen.disc(r, EffectLook.HEX_SHADE, 1);
+        pen.fill(BlastPen.circle(-r * 0.15, -r * 0.15, r * 0.8), EffectLook.HEX_SMOKE, 1);
+        // A broad lit side, not a point: a ball's light falls off across it, where a point made it a bead.
+        pen.fill(BlastPen.circle(-r * 0.3, -r * 0.3, r * 0.42), EffectLook.HEX_LIT, ORB_LIT);
+    }
+
+    // ---- the Arc ---------------------------------------------------------------------------------------------------
+
+    /**
+     * Lightning jumping from enemy to enemy, cut as the ball's own tail: a flat jagged band as broad as that tail, with a
+     * white heart, its jags uneven as a strike's. It strikes whole and bright, flickers onto new jags once, and narrows
+     * away. It never fades through: a see-through band costs twice an opaque one, and many strike at once.
+     */
+    static void arcJump(Graphics2D g2, ArcJumpDraw jump) {
+        double cell = jump.scale();
+        double dx = (jump.toX() - jump.fromX()) / cell;
+        double dy = (jump.toY() - jump.fromY()) / cell;
+        double length = Math.hypot(dx, dy);
+        double p = jump.progress();
+        if (length <= 0 || p >= 1) {
+            return;
+        }
+        int joints = (int) Math.clamp(Math.round(length / JUMP_JAG_CELLS), JUMP_FEWEST_JOINTS, JUMP_MOST_JOINTS);
+        int seed = jump.seed() + (p > JUMP_RESTRIKE ? 1 : 0);
+        double[][] laid = new double[joints + 1][];
+        double nx = -dy / length;
+        double ny = dx / length;
+        // Two sizes, as a strike has: a wide wander of the whole and fine uneven jags along it. Jags alone read as a
+        // spring, a few bends alone as bent wire.
+        double wander = Math.min(JUMP_WANDER_CELLS, length * JUMP_WANDER_SHARE);
+        double once = (ParticleArt.hash(seed, 1) - 0.5) * 2;
+        double twice = (ParticleArt.hash(seed, 2) - 0.5);
+        double jag = Math.min(JUMP_JAG_SWING_CELLS, length * JUMP_JAG_SHARE);
+        for (int i = 0; i <= joints; i++) {
+            double t = i == 0 || i == joints ? (double) i / joints
+                    : (i + (ParticleArt.hash(seed, i + 40) - 0.5) * 0.6) / joints;
+            double side = ParticleArt.hash(seed, i + 80) < 0.25 ? 1 : (i % 2 == 0 ? 1 : -1);
+            double aside = i == 0 || i == joints ? 0
+                    : wander * (once * Math.sin(Math.PI * t) + twice * Math.sin(2 * Math.PI * t))
+                            + side * jag * (0.3 + 0.7 * ParticleArt.hash(seed, i));
+            laid[i] = new double[] {dx * t + nx * aside, dy * t + ny * aside};
+        }
+        // It holds its breadth and goes while still broad: a band that thins away lingers as a thread.
+        double breadth = p < JUMP_HOLDS ? 1 : 1 - (p - JUMP_HOLDS) / (1 - JUMP_HOLDS) * JUMP_NARROWS;
+        BlastPen.round(g2, jump.fromX(), jump.fromY(), cell, pen -> {
+            pen.fill(BoltShapes.band(laid, t -> JUMP_HALF_CELLS * breadth * (1 - 0.4 * t)), EffectLook.STORM_BLAST, 1);
+            pen.fill(BoltShapes.band(laid, t -> JUMP_HALF_CELLS * JUMP_HEART * breadth * (1 - 0.4 * t)),
+                    EffectLook.STORM_LIT, 1);
+        });
     }
 
     // ---- the Thunderstrike -----------------------------------------------------------------------------------------

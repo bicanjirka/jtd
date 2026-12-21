@@ -38,7 +38,6 @@ import td.util.ThreadConfined;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 
@@ -78,7 +77,6 @@ public final class BurstTower implements TowerKind {
     private final TowerStatuses statuses;
     private final AbilityBars abilityBars;
     private final OwnedMechanics<BurstMechanic> mechanics;
-    private final Map<String, StoneKind> stones;
     private final TargetSelector randomAim;
     private final BurstLightning lightning;
     private final BurstPassive passive;
@@ -95,9 +93,8 @@ public final class BurstTower implements TowerKind {
 
     BurstTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
                TowerStatuses statuses, AbilityBars abilityBars, EnemyRegistry enemies, RandomSource random,
-               OwnedMechanics<BurstMechanic> mechanics, Map<String, StoneKind> stones) {
+               OwnedMechanics<BurstMechanic> mechanics) {
         this.mechanics = mechanics;
-        this.stones = stones;
         this.site = site;
         this.clock = clock;
         this.published = published;
@@ -118,13 +115,12 @@ public final class BurstTower implements TowerKind {
     }
 
     /**
-     * Its behaviour from {@code parts}, holding {@code mechanics} and throwing the stone {@code stones} names for the
-     * stone node it bought last: it blasts {@code enemies} and rolls on {@code random}.
+     * Its behaviour from {@code parts}, holding {@code mechanics}: it blasts {@code enemies} and rolls on {@code random}.
      */
-    public static BurstTower of(TowerParts parts, OwnedMechanics<BurstMechanic> mechanics, Map<String, StoneKind> stones,
-                                EnemyRegistry enemies, RandomSource random) {
+    public static BurstTower of(TowerParts parts, OwnedMechanics<BurstMechanic> mechanics, EnemyRegistry enemies,
+                                RandomSource random) {
         return new BurstTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(),
-                parts.statuses(), parts.abilityBars(), enemies, random, mechanics, stones);
+                parts.statuses(), parts.abilityBars(), enemies, random, mechanics);
     }
 
     @Override
@@ -321,11 +317,6 @@ public final class BurstTower implements TowerKind {
     public boolean seesAnEnemy() {
         return InRangeTargetQuery.visible(this.site.centerX(), this.site.centerY(), this.published.stats().rangeReal())
                 .anyIn(this.enemies);
-    }
-
-    /** The stone the stone node it bought last makes it throw. */
-    public StoneKind stoneKind() {
-        return StoneKind.lastBought(this.published.upgrades().owned(), this.stones);
     }
 
     /** Whether every hex it casts also Silences. */

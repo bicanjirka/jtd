@@ -125,7 +125,7 @@ public final class TowerFixtures {
     public static ComposedTower<BurstTower> burstOwning(GameWorld world, int x, int y, UpgradeTree tree,
                                                         MechanicCatalogue<BurstMechanic> mechanics) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.BURST, tree, BurstTower.BASE,
-                parts -> BurstTower.of(parts, new OwnedMechanics<>(mechanics), Map.of(), world.enemies(),
+                parts -> BurstTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies(),
                         world.random())));
     }
 

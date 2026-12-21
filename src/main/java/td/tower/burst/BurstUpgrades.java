@@ -10,7 +10,6 @@ import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
 
 import java.util.List;
-import java.util.Map;
 
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
@@ -166,11 +165,6 @@ public final class BurstUpgrades {
             entry(STORM_CLOUD.id(), () -> new StormCloudMechanic(CLOUD_BOLT_POINTS, CLOUD_SECONDS, CLOUD_PACE_SECONDS,
                     CLOUD_RADIUS_CELLS)),
             entry(EFFIGY.id(), () -> new EffigyMechanic(EFFIGY_SECONDS, EFFIGY_SHARE, EFFIGY_RADIUS_CELLS)));
-
-    /** The stone each stone node makes the Burst throw; the one bought last is the one it throws. */
-    public static final Map<String, StoneKind> STONES = Map.of(
-            FLINT_STONES.id(), StoneKind.FLINT,
-            HARD_STONES.id(), StoneKind.HARD);
 
     private BurstUpgrades() {
     }

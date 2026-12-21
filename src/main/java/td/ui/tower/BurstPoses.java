@@ -7,7 +7,6 @@ import td.tower.TowerTerm;
 import td.tower.ability.AbilityState;
 import td.tower.burst.BurstTower;
 import td.ui.paint.MomentLength;
-import td.ui.render.EffectLook;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerPose;
 
@@ -45,7 +44,7 @@ final class BurstPoses {
 
     /**
      * The pose a Burst is in: its arm or its ball reloading, or for a beat after a fork's hex or storm the act of its
-     * cast, its beat naming the hex; lit for a spell that is full and waits; its next stone primed with an Arc; its
+     * cast, its beat naming the hex; lit for a spell that is full and waits; its
      * picks.
      * Between waves, once {@code calm} is whole, its beat is its movement on its own wall clock at {@code lifeSeconds}:
      * the onager's arm creaks, a fork's own; awake it shows a spell full and waiting.
@@ -53,7 +52,6 @@ final class BurstPoses {
     static TowerPose poseOf(Tower whole, BurstTower tower, int gameTime, float lifeSeconds, float calm) {
         BurstTower.Fork fork = tower.fork();
         List<TowerCue> held = new ArrayList<>(BURST_CUES);
-        TowerPoses.hold(held, TowerCue.ARC_PRIMED, tower.arcPrimed());
         Optional<Term> last = tower.lastCast();
         int beat = 0;
         switch (fork) {
@@ -126,14 +124,5 @@ final class BurstPoses {
      */
     static TowerAnchors anchorsOf(BurstTower tower, int tier) {
         return TowerAnchors.of(TowerBodyLooks.kindLookOf(tower), tier, TowerPose.idle());
-    }
-
-    /** How the stone a Burst throws looks in flight. */
-    static EffectLook stoneLookOf(BurstTower tower) {
-        return switch (tower.stoneKind()) {
-            case PLAIN -> EffectLook.STONE;
-            case FLINT -> EffectLook.FLINT_STONE;
-            case HARD -> EffectLook.HARD_STONE;
-        };
     }
 }

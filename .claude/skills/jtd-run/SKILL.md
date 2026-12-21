@@ -177,7 +177,7 @@ there, as the dev panel's Fill bars does, so its spells cast on its next turns),
 `spawn <id> [rank]`, `script <wave script>` (spawns it on the first path as the dev spawn box does, so affixes and shapes show), `effect <kind> [ticks]` (on every enemy), `zone <kind> <x> <y> [radiusCells] [ticks]`
 (a ground zone no tower owns, of any `ZoneKind`: `burning_ground`, `rain`, `jamming_field`...), `wave`, `jump <n>` (clears the board and makes round `n` the next to send, as the dev panel's jump does), `tick <n>`, `kill [id]` (every enemy, or every one of that id),
 `grid [off]` (the dev cell grid), `hoverplace <tower> <x> <y> [range cells]` (the placement highlight on a cell, with its range circle),
-`render <path>`, `record <path.gif> <ticks> [frames per tick]`, `zoom <z>`, `crop <x> <y> <w> <h>|off` (board
+`render <path>`, `record <path.gif> <ticks> [frames per tick] [frames=<dir>]` (`frames=` also writes every frame as `<dir>/000.png`..., a film for `films.py`), `zoom <z>`, `crop <x> <y> <w> <h>|off` (board
 pixels), `squint [off]`, `numbers <off|auto|all> [word=value ...]` (damage numbers in that mode, with dev panel knobs),
 `pace <p>` (the speed the numbers' wall clock sees: 1, 2 or 3), `still <seconds>` (frames with no tick, as a pause
 shows them), `state`, `quit`. `tick` advances

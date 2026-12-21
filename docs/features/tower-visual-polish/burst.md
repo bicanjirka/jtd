@@ -105,13 +105,37 @@ On branch `polish-burst`, worktree `C:/Users/juras/AppData/Local/Temp/claude/bur
   the cues add is kept steps of the bodies and one small steady light, but the frame build now asks a Hexer whether it
   chokes and a Burst which of its spells is full in every frame.
 
+## Done with the shots
+
+- **The stone in flight** is a flat lump in the tans of the onager's cup and the blast's chips, tumbling as it flies,
+  its shadow on the ground under it. Flint and Hard Stones show nothing in flight (B1): every stone is one stone, and
+  the stone kinds behind them are gone from the code.
+- **An Arc** shows on the orb in flight, not round the ball (B2): its tail forks once right behind the ball. Its
+  jumps from enemy to enemy are the ball's own tail cut short: a flat jagged band with a white heart, wandering wide
+  with fine jags along it, from body to body and stopping at their outlines; between two bodies that stand on one
+  another it is not drawn, and the shock tells the hit. It strikes, flickers onto new jags once, and goes while still
+  broad, in less time than the old bolt.
+- **The Shockwave's and the Storm Cloud's bolts** take the same jump, from the crown or the cloud. They were thin
+  stamped bolts before; they change through the shared jump, and the abilities part looks at them again.
+- **The Hexer's orb** is a violet ball in three tones lit from the upper left, its shaded side a crescent, with a tail
+  narrower than it (B7). A ring made it an eye; a glint, a bead; a curl inside it, a sweet; two tones, a tube's end.
+- **A spark or soul flying home** is a small point of light with a short smooth tail, blue for a spark and pale violet
+  for a soul, so it is never the jagged ball leaving the crown as it lands.
+- **Speed:** the Arc was the cost. Its jump is a live band, not six kept pictures a jump: about a third of the old cost
+  per jump, and in the Burst crowd half of what the Arc took before. The orbs and the stone cost what they did.
+- **Gone:** the crawling arcs round a primed ball (B2), the charged stone, the tracer line of a spark or soul.
+- **Weakest:** at 1x among stacked enemies the Arc is hard to tell: the fork is a few pixels and the jumps are short
+  between bodies. A soul was seen close up but not picked out in play.
+- **Not checked:** the live game; the harness with `--full`, which the default run asked for (paint p50 near its limit,
+  no slower than the base); the held frames of a boss's turn beyond the default board's.
+
 ## Findings
 
 - **What the bare Burst shows of its stats, a fork forgets:** three nodes, one drawn only until Tier I.
 - **At the fullest set the Stormcaller is a white ball and the Hexer's colour is gone.**
 - **The Hexer's orb reads as an eyeball:** a dark ring round a light middle with a glint.
-- **Dead drawings:** a charged stone (`StoneArt:58`) and the Effigy's doll. The first goes with the shots.
-- `TowerStrokePainter.paintBeam` is the Arc's and the Beacon's: never both towers at once.
+- **A dead drawing:** the Effigy's doll.
+- `TowerStrokePainter.paintBeam` draws a Hexer's hex release as lightning, the last bolt in the old stamped style.
 
 ## Decided
 

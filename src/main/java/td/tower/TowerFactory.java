@@ -68,8 +68,8 @@ public class TowerFactory {
 
     public static ComposedTower<BurstTower> burst(GameWorld c, int x, int y, int paid) {
         return new ComposedTower<>(new TowerBlueprint<>(Type.BURST, BurstUpgrades.TREE, BurstTower.BASE,
-                parts -> BurstTower.of(parts, new OwnedMechanics<>(BurstUpgrades.MECHANICS), BurstUpgrades.STONES,
-                        c.enemies(), c.random())), c, x, y, paid);
+                parts -> BurstTower.of(parts, new OwnedMechanics<>(BurstUpgrades.MECHANICS), c.enemies(),
+                        c.random())), c, x, y, paid);
     }
 
     public static ComposedTower<ObeliskTower> obelisk(GameWorld c, int x, int y, int paid) {

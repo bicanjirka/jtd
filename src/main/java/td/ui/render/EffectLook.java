@@ -206,9 +206,6 @@ public enum EffectLook implements ColorRole {
     /** Embers shed off a fire, hot to spent. */
     EMBER,
     SOUL_EMBER,
-    /** A Burst's stone in flight as its stone nodes make it: a dark knapped shard, larger and darker. */
-    FLINT_STONE,
-    HARD_STONE,
     /** Where the Sundial's shadow strikes an enemy. */
     SHADOW_STRIKE,
     /** A dodged shot slipping past its enemy, and its dark edge. */

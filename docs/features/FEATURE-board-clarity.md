@@ -32,6 +32,7 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The Scorcher's loose captives: the empty stand, Soul Hunt's head, the Whiteout's Yeti, the Dragon over the fire it leaves | Shipped 2026-12-21 |
 | The Scorcher's touch-up: a new Daemon, tiers told apart, its captives' break-out and return, the flame leaving the nozzle | Shipped 2026-12-21 |
 | The bodies of four bosses: Talos, the Storm Twins, the Minotaur, the Warden | Shipped 2026-12-21 |
+| The Burst's shots: the stone in flight, the Arc's forked tail and its jumps (the Shockwave's and the Storm Cloud's bolts with them), the Hexer's orb, sparks and souls flying home | Shipped 2026-12-21 |
 | The three families below it | Not started, in their order |
 
 Status marks: ✅ settled by the requester, ❔ needs the requester's answer, ⭐ the proposed answer.

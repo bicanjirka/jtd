@@ -24,7 +24,6 @@ import td.ui.render.SpellOrbDraw;
 import td.ui.render.SpellOrbLook;
 import td.ui.render.StoneDraw;
 import td.ui.render.StormCloudDraw;
-import td.ui.render.TracerDraw;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
@@ -41,7 +40,6 @@ import java.util.function.DoubleFunction;
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class BurstEffectFrameBuilder {
 
-    private static final float TRACER_WIDTH_CELLS = 0.028f;
     /** A fork's spell: its head's radius, and how high its flight bows, in cells. */
     private static final float ORB_CELLS = 0.14f;
     private static final float ORB_BOW_CELLS = 0.18f;
@@ -54,8 +52,12 @@ final class BurstEffectFrameBuilder {
     /** How much of its tail a shot has lost as it lands, and from what share of its way on. */
     private static final double TAIL_BURNS_OFF = 0.55;
     private static final double TAIL_BURNS_OFF_FROM = 0.65;
-    /** How much of its way a spark or soul in flight trails behind it. */
-    private static final float STREAK_SHARE = 0.25f;
+    /** A spark or soul flying home: its head's radius, its tail's length, and how high it leaves its enemy, in cells. */
+    private static final float WISP_CELLS = 0.065f;
+    private static final float WISP_TRAIL_CELLS = 0.55f;
+    private static final float WISP_RISE_CELLS = 0.35f;
+    /** How many turns a thrown stone tumbles over its flight. */
+    private static final float STONE_TUMBLES = 1.5f;
     /** The Burst's thrown stone is drawn at this share of a lobbed shot's size, its shadow with it. */
     private static final float STONE_SIZE = 0.8f;
     /** A Storm Cloud fades in and out over this many ticks; the ring of the ground it strikes shows this strong. */
@@ -85,14 +87,17 @@ final class BurstEffectFrameBuilder {
      * Each stone on its lob with its shadow under it, or a fork's spell flying almost straight off its crown; each
      * blast as a detonation that spreads as a ring to its edge and darkens as it grows, or a fork's impact; each bolt
      * that struck as jagged lightning, a Thunderstrike as one great bolt from the sky, and the enemy it hit shocked;
-     * each curse as its rune flying to its enemy, and each spark and soul as a streak flying home.
+     * each curse as its rune flying to its enemy, and each spark and soul flying home onto its crown.
      */
     void add(Tower tower, BurstTower burst) {
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
         Optional<SpellOrbLook> orb = orbOf(burst.fork());
         for (Stone stone : burst.stonesInFlight()) {
             if (orb.isPresent()) {
-                this.spellOrb(tower, burst, tier, stone, orb.get());
+                // An orb carrying an Arc shows it: where it lands, lightning leaps on.
+                SpellOrbLook look = stone.charged() && orb.get() == SpellOrbLook.BALL_LIGHTNING
+                        ? SpellOrbLook.ARCING_BALL_LIGHTNING : orb.get();
+                this.spellOrb(tower, burst, tier, stone, look);
             } else {
                 this.stone(tower, burst, tier, stone);
             }
@@ -101,8 +106,7 @@ final class BurstEffectFrameBuilder {
             this.curse(tower, burst, tier, curse);
         }
         for (Wisp wisp : burst.wispsInFlight()) {
-            EffectLook tone = wisp.passive() == Passive.STATIC ? EffectLook.ARC : EffectLook.CAST;
-            this.streak(tone, wisp.from(), new Vec2(tower.getX(), tower.getY()), wisp.flight());
+            this.wisp(tower, burst, tier, wisp);
         }
         this.impacts.add(burst);
         if (burst.fork() == BurstTower.Fork.HEXER) {
@@ -176,7 +180,7 @@ final class BurstEffectFrameBuilder {
         float launch = this.crownHeight(tower, burst, tier);
         Vec2 at = along(from, stone.to(), flown);
         double length = Math.hypot(stone.to().x() - from.x(), stone.to().y() - from.y());
-        FlightTrail trail = this.tail(stone.flight(), length, flown, share -> {
+        FlightTrail trail = this.tail(stone.flight(), SPELL_TRAIL_CELLS, length, flown, share -> {
             Vec2 point = along(from, stone.to(), share);
             return new Vec2(point.x(), point.y() - this.orbLift(launch, share));
         });
@@ -191,11 +195,11 @@ final class BurstEffectFrameBuilder {
     }
 
     /**
-     * The tail behind a shot {@code flown} of a way {@code length} pixels long, each point where {@code at} puts that share
+     * The tail {@code cells} long behind a shot {@code flown} of a way {@code length} pixels long, each point where {@code at} puts that share
      * of the way; never longer than the way flown.
      */
-    private FlightTrail tail(ShotFlight flight, double length, double flown, DoubleFunction<Vec2> at) {
-        double whole = length > 0 ? SPELL_TRAIL_CELLS * this.scale / length : 1;
+    private FlightTrail tail(ShotFlight flight, float cells, double length, double flown, DoubleFunction<Vec2> at) {
+        double whole = length > 0 ? cells * this.scale / length : 1;
         double reach = Math.min(flown / whole, 1 - TAIL_BURNS_OFF * Easing.inOut(TAIL_BURNS_OFF_FROM, 1, flown));
         List<FlightTrail.Point> points = new ArrayList<>(SPELL_TRAIL_POINTS);
         for (int i = 0; i < SPELL_TRAIL_POINTS; i++) {
@@ -227,7 +231,7 @@ final class BurstEffectFrameBuilder {
             return new Vec2(point.x(), point.y() - (launch * (1 - share) + hover * share));
         };
         Vec2 head = at.apply(flown);
-        FlightTrail trail = this.tail(curse.flight(), Math.hypot(to.x() - from.x(), to.y() - from.y()), flown, at);
+        FlightTrail trail = this.tail(curse.flight(), SPELL_TRAIL_CELLS, Math.hypot(to.x() - from.x(), to.y() - from.y()), flown, at);
         this.frame.addAt(new CurseDraw(glyph, (float) head.x(), (float) head.y(), CURSE_CELLS * this.scale,
                 trail, (float) this.animationSeconds), (float) head.y());
     }
@@ -253,17 +257,28 @@ final class BurstEffectFrameBuilder {
         float peak = ProjectileFrameBuilder.lobPeak(Math.hypot(stone.to().x() - tower.getX(),
                 stone.to().y() - tower.getY()) / this.scale, this.scale);
         float lift = ProjectileFrameBuilder.lobLift(launch, peak, flown);
-        // A charged stone shows its charge over its kind: the Arc it carries is what the player must see.
-        EffectLook tone = stone.charged() ? EffectLook.ARC : BurstPoses.stoneLookOf(burst);
-        this.frame.addAt(new StoneDraw(tone, x, y, lift, ProjectileFrameBuilder.lobShadowScale(flown), STONE_SIZE), y);
+        this.frame.addAt(new StoneDraw(x, y, lift, ProjectileFrameBuilder.lobShadowScale(flown), STONE_SIZE,
+                (float) flown * STONE_TUMBLES), y);
     }
 
-    /** Something flying straight to where it lands, its streak trailing behind its head. */
-    private void streak(EffectLook tone, Vec2 from, Vec2 to, ShotFlight flight) {
-        double flown = this.flown(flight);
-        double tail = Math.max(0, flown - STREAK_SHARE);
-        this.frame.add(new TracerDraw(tone, tone, (float) (from.x() + (to.x() - from.x()) * tail),
-                (float) (from.y() + (to.y() - from.y()) * tail), (float) (from.x() + (to.x() - from.x()) * flown),
-                (float) (from.y() + (to.y() - from.y()) * flown), TRACER_WIDTH_CELLS * this.scale, 1f));
+    /**
+     * A spark or soul flying home: from over the enemy that set it free, rising onto the crown of its tower, its short tail
+     * behind it.
+     */
+    private void wisp(Tower tower, BurstTower burst, int tier, Wisp wisp) {
+        double flown = this.flown(wisp.flight());
+        Vec2 home = new Vec2(tower.getX(), tower.getY());
+        float rise = WISP_RISE_CELLS * this.scale;
+        float crown = this.crownHeight(tower, burst, tier);
+        DoubleFunction<Vec2> at = share -> {
+            Vec2 point = along(wisp.from(), home, share);
+            return new Vec2(point.x(), point.y() - (rise * (1 - share) + crown * share));
+        };
+        Vec2 ground = along(wisp.from(), home, flown);
+        FlightTrail trail = this.tail(wisp.flight(), WISP_TRAIL_CELLS,
+                Math.hypot(home.x() - wisp.from().x(), home.y() - wisp.from().y()), flown, at);
+        SpellOrbLook look = wisp.passive() == Passive.STATIC ? SpellOrbLook.SPARK : SpellOrbLook.SOUL;
+        this.frame.addAt(new SpellOrbDraw(look, (float) ground.x(), (float) ground.y(),
+                (float) (rise * (1 - flown) + crown * flown), WISP_CELLS * this.scale, trail), (float) ground.y());
     }
 }

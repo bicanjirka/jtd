@@ -386,14 +386,17 @@ public class PreviewBoard {
     }
 
     /**
-     * {@code record <path.gif> <ticks> [frames per tick]}: plays that many ticks and paints every frame between them,
-     * as the live board would at 1x, into a looping GIF and a strip of evenly picked frames beside it.
+     * {@code record <path.gif> <ticks> [frames per tick] [frames=<dir>]}: plays that many ticks and paints every frame
+     * between them, as the live board would at 1x, into a looping GIF and a strip of evenly picked frames beside it; with
+     * {@code frames=}, every frame also as {@code <dir>/000.png, 001.png, ...}, the film {@code films.py} lays out.
      */
     private static void record(String args) throws Exception {
         String[] parts = args.split("\\s+");
         String path = parts[0];
         int ticks = Integer.parseInt(parts[1]);
-        int perTick = parts.length > 2 ? Integer.parseInt(parts[2]) : 2;
+        int perTick = parts.length > 2 && !parts[2].startsWith("frames=") ? Integer.parseInt(parts[2]) : 2;
+        String frameDir = java.util.Arrays.stream(parts).filter(p -> p.startsWith("frames="))
+                .map(p -> p.substring("frames=".length())).findFirst().orElse(null);
         BoardRenderer boardRenderer = renderer();
         List<BufferedImage> frames = new ArrayList<>();
         List<String> labels = new ArrayList<>();
@@ -418,6 +421,11 @@ public class PreviewBoard {
         }
         int delayMillis = Math.round(1000 / (TickRate.TICKS_PER_SECOND * perTick));
         Film.gif(new File(path), frames, delayMillis);
+        if (frameDir != null) {
+            for (int i = 0; i < frames.size(); i++) {
+                Film.png(new File(frameDir, String.format(Locale.ROOT, "%03d.png", i)), frames.get(i));
+            }
+        }
         String strip = path.replaceFirst("\\.gif$", "") + "-strip.png";
         Film.png(new File(strip), Film.strip(frames, labels, 18));
         System.out.println("OK recorded " + frames.size() + " frames to " + path + " and " + strip

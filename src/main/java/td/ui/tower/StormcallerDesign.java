@@ -20,8 +20,7 @@ import java.util.Optional;
  * light. The ball shrinks white as it gathers and lets go in a flash. A wider blast makes the ball bigger, a faster
  * one the windings thicker, and with full bars two jars stand full beside it. Shockwave spreads a wide ring round the
  * coil, Thunderstrike raises a spike over it. The foot calls for a tier that waits. A spell full and waiting tints
- * the ball its colour and lights round it. An Arc primed crawls round the ball as jagged arcs. Between waves the ball
- * floats up off its neck and settles.
+ * the ball its colour and lights round it. Between waves the ball floats up off its neck and settles.
  */
 final class StormcallerDesign implements WorkDesign {
 
@@ -32,12 +31,6 @@ final class StormcallerDesign implements WorkDesign {
     private static final float GATHER_FROM = 0.75f;
     private static final float LET_GO_UNTIL = 0.2f;
     private static final double GATHERED = 0.7;
-    /** Arcs crawl round the ball in this many kept poses, this many a second; each runs through this many joints. */
-    private static final int ARC_POSES = 6;
-    private static final double ARC_RATE = 7;
-    private static final int ARC_JOINTS = 7;
-    private static final int PRIMED_ARCS = 3;
-    private static final double ARC_WIDTH = 0.008;
     /** A step's share of what it shows: at rest, gathering or letting go, for no spell ready or for each one. */
     private static final int PHASES = 3;
     private static final int SPELLS = SpellLook.values().length;
@@ -67,11 +60,8 @@ final class StormcallerDesign implements WorkDesign {
     private static final Color LIGHT = new Color(0xe6ecff);
     private static final Color FULL = BeingPainter.mix(STORMCALLER, Color.WHITE, 0.25);
     private static final Color GLASS = BeingPainter.mix(STORMCALLER, IRON, 0.15);
-    private static final Color ARC = new Color(0xd8e6ff);
-    private static final Color ARC_GLOW = Lamp.strength(new Color(0x9ab8ff), 128);
     private static final double ASLEEP_BALL = 0.5;
 
-    private final WorkMarks<ArcKey> marks = new WorkMarks<>();
 
     /**
      * The coil's measures at a tier, in cells: its footing's top, how thick, where its windings start and end, its
@@ -94,10 +84,6 @@ final class StormcallerDesign implements WorkDesign {
         double tip() {
             return this.middle + this.ball + 0.55;
         }
-    }
-
-    /** Which arcs: how many crawl round the ball, in which pose, round the ball of which tier. */
-    private record ArcKey(int tier, int arcs, int pose) {
     }
 
     /** What the ball shows, as one step: where it stands in its reload and the spell it waits with, or its movement. */
@@ -206,10 +192,8 @@ final class StormcallerDesign implements WorkDesign {
 
     @Override
     public WorkDress dressed(Work work, WorkPose pose, TowerSpriteDraw tower) {
-        TowerPose live = tower.pose();
         Coil c = Coil.of(pose.tier());
         List<Lamp> lamps = new ArrayList<>(work.lamps());
-        List<WorkMark> on = new ArrayList<>(1);
         int step = pose.step();
         if (pose.stance() == WorkPose.Stance.AWAKE && phaseOf(step) == 0) {
             readyOf(step).ifPresent(spell -> lamps.add(Lamp.glow(0, 0, c.middle(), READY_REACH * c.k(),
@@ -218,34 +202,6 @@ final class StormcallerDesign implements WorkDesign {
         if (phaseOf(step) == LETTING_GO) {
             lamps.add(Lamp.glow(0, 0, c.middle(), LET_GO_REACH * c.k(), STORMCALLER).withFlame(Lamp.Flame.STEADY));
         }
-        if (pose.stance() == WorkPose.Stance.AWAKE && live.has(TowerCue.ARC_PRIMED)) {
-            on.add(this.arcs(c, PRIMED_ARCS, (int) (tower.lifeSeconds() * ARC_RATE) % ARC_POSES));
-            lamps.add(Lamp.glow(0, 0, c.middle(), 0.48, ARC_GLOW).withFlame(Lamp.Flame.STEADY));
-        }
-        return WorkDress.of(on, lamps);
-    }
-
-    private WorkMark arcs(Coil c, int count, int arcPose) {
-        return this.marks.of(new ArcKey(c.tier(), count, arcPose), StormcallerDesign::arcsBuilt);
-    }
-
-    /** Jagged arcs of light crawling round the ball, as lit bars, since a kept picture is cropped to its masses. */
-    private static WorkMark arcsBuilt(ArcKey key) {
-        Coil c = Coil.of(key.tier());
-        BeingSketch m = new BeingSketch();
-        double turn = 2 * Math.PI * key.pose() / ARC_POSES;
-        for (int arc = 0; arc < key.arcs(); arc++) {
-            double[] last = {};
-            for (int i = 0; i < ARC_JOINTS; i++) {
-                double a = turn + arc * 2.1 + i * 0.32;
-                double out = (0.17 + 0.04 * (i % 2)) * c.k();
-                double[] at = {out * Math.cos(a), out * Math.sin(a), c.middle() + 0.06 * Math.sin(a * 1.7 + arc)};
-                if (last.length > 0) {
-                    m.flow(last[0], last[1], last[2], ARC_WIDTH, at[0], at[1], at[2], ARC_WIDTH, ARC);
-                }
-                last = at;
-            }
-        }
-        return WorkMark.over(WorkFooting.finished(m));
+        return WorkDress.of(List.of(), lamps);
     }
 }
