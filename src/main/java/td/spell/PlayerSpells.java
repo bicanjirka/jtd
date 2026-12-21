@@ -4,7 +4,6 @@ import td.board.BoardGeometry;
 import td.cell.CellHighlight;
 import td.enemy.EnemyRegistry;
 import td.enemy.EnemySelection;
-import td.save.SpellsSave;
 import td.tower.Tower;
 import td.tower.TowerRoster;
 import td.tower.spell.AimPreview;
@@ -24,7 +23,7 @@ import java.util.function.Supplier;
 
 /**
  * The player's spells: the bar's slots, the casts the window asks for, and who casts them. A cast lands on the first
- * tick of a running round after it was asked for; the engine alone decides which tower casts it and on what, and a
+ * tick with enemies out after it was asked for, a wave's or ones no wave sent; the engine alone decides which tower casts it and on what, and a
  * cast with nothing valid to land on is refused and spends nothing. Only the game loop works it, but for
  * {@link #request}, {@link #bar} and {@link #save}.
  */
@@ -52,29 +51,30 @@ public final class PlayerSpells {
         this.castThemselves = castThemselves;
     }
 
-    /** Any thread: asks for {@code cast}, which lands on the next tick of a running round. */
+    /** Any thread: asks for {@code cast}, which lands on the next tick with enemies out. */
     public void request(CastRequest cast) {
         this.requests.add(cast);
     }
 
     /**
-     * Each tick, before the towers' turns: every cast asked for lands, or is dropped when {@code roundRuns} is false;
+     * Each tick, before the towers' turns: every cast asked for lands, or is dropped when {@code enemiesOut} is false;
      * then, while the rule says so, every ready tower casts at its own aim. {@code selection} is the selected cell.
      */
-    public void castDue(boolean roundRuns, CellHighlight selection) {
+    public void castDue(boolean enemiesOut, CellHighlight selection) {
+        this.noteSlots();
         for (CastRequest cast = this.requests.poll(); cast != null; cast = this.requests.poll()) {
-            if (roundRuns && !this.land(cast, selection)) {
+            if (enemiesOut && !this.land(cast, selection)) {
                 this.slots.computeIfPresent(cast.source(), (_, refused) -> refused + 1);
             }
         }
-        if (roundRuns && this.castThemselves.getAsBoolean()) {
+        if (enemiesOut && this.castThemselves.getAsBoolean()) {
             this.castOwnAims();
         }
     }
 
     private boolean land(CastRequest cast, CellHighlight selection) {
-        return this.resolver.resolve(cast, selection).filter(resolved -> resolved.caster().cast(resolved.aim()))
-                .isPresent();
+        return this.resolver.resolve(cast, selection).map(resolved -> resolved.caster().cast(resolved.aim()))
+                .orElse(false);
     }
 
     /** Every ready tower casts where its own targeting would: the balance tools' caster. */
@@ -105,8 +105,8 @@ public final class PlayerSpells {
     }
 
     private SpellBar.Slot slotOf(SpellSource source, CellHighlight selection) {
-        List<Tower> ready = this.resolver.readyTowers(source, selection);
-        Optional<SpellCaster> shown = ready.stream().findFirst().flatMap(Tower::spellCaster)
+        List<CastResolver.Ready> ready = this.resolver.ready(source, selection);
+        Optional<SpellCaster> shown = ready.stream().findFirst().map(CastResolver.Ready::caster)
                 .or(() -> this.resolver.anyCaster(source));
         if (shown.isEmpty()) {
             return SpellBar.Slot.empty(source);
@@ -133,16 +133,16 @@ public final class PlayerSpells {
         return this.bar;
     }
 
-    /** Any thread: what a save keeps, the slots in their order as the last render pulse found them. */
-    public SpellsSave save() {
-        return new SpellsSave(0, this.order.stream().map(SpellSource::word).toList());
+    /** Any thread: the slots in their order as the game loop last found them, which a save keeps. */
+    public List<SpellSource> slots() {
+        return this.order;
     }
 
-    /** Puts {@code saved} back: its slots, in their order, none refused; a cast asked for before is dropped. */
-    public void restore(SpellsSave saved) {
+    /** Puts {@code saved} back: those slots, in their order, none refused; a cast asked for before is dropped. */
+    public void restore(List<SpellSource> saved) {
         this.requests.clear();
         this.slots.clear();
-        saved.slots().forEach(word -> SpellSource.ofWord(word).ifPresent(source -> this.slots.put(source, 0)));
+        saved.forEach(source -> this.slots.put(source, 0));
         this.order = List.copyOf(this.slots.keySet());
     }
 

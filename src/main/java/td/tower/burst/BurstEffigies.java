@@ -58,13 +58,17 @@ final class BurstEffigies {
     }
 
     /** Whether an Effigy may bind {@code enemy}: one a tower may aim at that carries none yet. */
+    /**
+     * Whether an Effigy may be cast on {@code enemy}. An enemy may still keep the effect off as it lands, as a held
+     * shield keeps every debuff off; no enemy can be asked that beforehand, so the cast learns it in {@link #bind}.
+     */
     static boolean bindable(EnemyMob enemy) {
         return enemy.canBeTargeted() && !enemy.hasEffect(EffectKind.EFFIGY);
     }
 
     /**
      * Binds {@code enemy} as {@code spell} says, if it is {@link #bindable}: it loses its share of what those round it
-     * lose; {@code marks} as a spell. Tells whether it bound it.
+     * lose; {@code marks} as a spell. Tells whether it bound it: not when the enemy kept the effect off.
      */
     boolean bind(EnemyMob enemy, BurstSpell.Effigy spell, boolean marks) {
         if (!bindable(enemy)) {
@@ -73,13 +77,14 @@ final class BurstEffigies {
         int ticks = Math.round(spell.seconds() * TickRate.TICKS_PER_SECOND);
         float radius = spell.radiusCells() * this.site.cellPixels();
         this.hits.apply(enemy, sink -> Effect.timed(EffectKind.EFFIGY, ticks, sink));
-        enemy.activeEffect(EffectKind.EFFIGY).ifPresent(effigy -> {
+        Optional<Effect> taken = enemy.activeEffect(EffectKind.EFFIGY);
+        taken.ifPresent(effigy -> {
             this.bindings.add(new Binding(enemy, effigy.sink(), spell.share(), radius, ticks));
             if (marks) {
                 this.hits.apply(enemy, sink -> Effect.vulnerable(1, ticks, sink));
             }
         });
-        return true;
+        return taken.isPresent();
     }
 
     /** Whether an enemy other than {@code enemy} stands within {@code radius} of it where a tower may see it. */

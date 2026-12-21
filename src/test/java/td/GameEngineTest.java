@@ -70,6 +70,7 @@ import td.result.TypeTotals;
 import td.save.BreachSave;
 import td.save.GameSave;
 import td.save.GameSaveText;
+import td.save.SpellsSave;
 import td.save.TowerSave;
 import td.spell.AimInput;
 import td.spell.CastRequest;
@@ -96,6 +97,7 @@ import td.tower.mortar.ShellKind;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.sniper.SniperTower;
 import td.tower.spell.AimShape;
+import td.tower.spell.SpellAim;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
@@ -2043,6 +2045,39 @@ class GameEngineTest {
                 .contains(chain.getLast().id()));
         assertThat(loaded.getTowers()).singleElement().satisfies(rebuilt -> assertThat(rebuilt.upgrades().owns(
                 chain.getLast().id())).isFalse());
+    }
+
+    @Test
+    void aSaveNamingASpellThereIsNotLoadsTheOtherSlotsAndNamesIt() {
+        EnemyDefinition still = EnemyFixtures.simpleDefinition("still");
+        LevelDefinition level = LevelFixtures.levelWith(List.of(RoundDefinition.of("still")), 100)
+                .withCustomEnemies(List.of(still));
+        GameEngine loaded = FakeGameHost.newBoundEngine();
+        loaded.loadLevel(level);
+        GameSave save = GameSave.of(level.name(), 1, new EconomyState(100, 0, 5), List.of())
+                .withSpells(new SpellsSave(0, List.of("CATAPULT", "SNIPER")));
+
+        Optional<String> problem = loaded.restore(save);
+
+        assertThat(problem).hasValueSatisfying(text -> assertThat(text).contains("CATAPULT"));
+        assertThat(loaded.getGameWorld().spells().slots())
+                .containsExactly(new SpellSource.OfTower(TowerFactory.Type.SNIPER));
+    }
+
+    @Test
+    void underTheRuleATowerCastsOnEnemiesNoWaveSent() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("still")), 1000)
+                .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("still"))));
+        SpellAim own = SpellAim.at(new Vec2(BoardFixtures.cellCenter(4), BoardFixtures.cellCenter(4)));
+        FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.CIRCLE, 0).aimingItselfAt(own);
+        engine.getGameWorld().towers().add(FakeTower.casting(engine.getGameWorld(), 2, 2, caster));
+        EnemyFixtures.plainMob(engine.getGameWorld(), 100, 0);
+
+        engine.applyRequests();
+        engine.doTick(1);
+
+        assertThat(caster.casts()).containsExactly(own);
     }
 
     @Test

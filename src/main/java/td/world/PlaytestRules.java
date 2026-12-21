@@ -6,13 +6,16 @@ package td.world;
  */
 public final class PlaytestRules {
 
+    /** Whether towers cast their players' spells themselves in a game just started, as the dev panel first shows. */
+    public static final boolean SPELLS_CAST_THEMSELVES_AT_START = true;
+
     private static final float PERCENT = 100f;
 
     private volatile boolean upgradeGatesIgnored;
     private volatile boolean tiersGranted;
     private volatile boolean livesUnlimited;
     private volatile int enemyHealthPercent = 100;
-    private volatile boolean spellsCastThemselves = true;
+    private volatile boolean spellsCastThemselves = SPELLS_CAST_THEMSELVES_AT_START;
 
     /** Whether a tower may buy an offered node without its XP or gate condition. */
     public boolean upgradeGatesIgnored() {

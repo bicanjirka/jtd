@@ -34,6 +34,7 @@ import td.tower.ability.AbilityBar;
 import td.tower.ability.AbilityUnits;
 import td.tower.proc.Proc;
 import td.tower.proc.ProcPayload;
+import td.tower.spell.SpellAim;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
@@ -373,6 +374,29 @@ class SniperSpellsTest {
         assertThat(fill(tower)).isEqualTo(AbilityUnits.none());
         assertThat(tower.kind().bulletsInFlight()).filteredOn(bullet -> bullet.shot().cast())
                 .extracting(Bullet::target).containsExactly(far);
+    }
+
+    @Test
+    void aLongShotTheCasterAimsGoesToTheEnemyItChoseAndNotTheHealthiest() {
+        GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 40, 40);
+        ComposedTower<SniperTower> tower = longShooter(world, () -> new LongShotMechanic(LONG_COST, longShot()));
+        FakeEnemyMob healthiest = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() * 4, tower.getY())
+                .withHealth(5000);
+        FakeEnemyMob chosen = FakeEnemyMob.at(tower.getX(), tower.getY() + tower.getRangeReal() * 4).withHealth(100);
+        world.enemies().setEnemies(new EnemyMob[]{healthiest, chosen});
+        tower.fillAbilityBars();
+        tower.beginTick(1);
+
+        boolean cast = tower.spellCaster().orElseThrow().cast(SpellAim.on(chosen));
+        tower.doTick(1);
+        int tick = 2;
+        for (int aimed = 1; aimed <= AIM_TICKS; aimed++) {
+            tick = ticks(tower, tick);
+        }
+
+        assertThat(cast).isTrue();
+        assertThat(tower.kind().bulletsInFlight()).filteredOn(bullet -> bullet.shot().cast())
+                .extracting(Bullet::target).containsExactly(chosen);
     }
 
     @Test

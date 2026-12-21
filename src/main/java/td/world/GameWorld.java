@@ -10,6 +10,7 @@ import td.enemy.EnemyRoster;
 import td.enemy.EnemySelection;
 import td.enemy.EnemyWatches;
 import td.enemy.HitFeed;
+import td.enemy.ObserveLog;
 import td.enemy.PhaseTurn;
 import td.enemy.WalkSettlement;
 import td.path.Lane;
@@ -19,7 +20,6 @@ import td.spell.PlayerSpells;
 import td.stat.DaylightField;
 import td.stat.DisruptionField;
 import td.stat.TowerFreezes;
-import td.tower.ExperienceAwarder;
 import td.tower.TowerRoster;
 import td.tower.obelisk.StoneSky;
 import td.util.RandomSource;
@@ -79,9 +79,9 @@ public class GameWorld {
         this.zones = new ZoneRoster(this.enemies);
         this.watches = new EnemyWatches(this.enemies, () -> this.getBoard().scale());
         this.towers = new TowerRoster(mainApp, this.economy, this::getBoard);
-        this.enemyObservation = EnemyObservation.toSessionLog(this.towers::attackerName);
+        this.enemyObservation = new EnemyObservation(ObserveLog.toSessionLog(), this.towers::attackerName);
         this.enemies.addWalkEndListener(new WalkSettlement(this.economy, this.playtestRules));
-        this.enemies.addWalkEndListener(ExperienceAwarder.awarding(this.towers));
+        this.enemies.addWalkEndListener(this.towers.experienceAwarder());
         this.spells = new PlayerSpells(this.towers, this.enemies, this.enemySelection, this::getBoard,
                 this.playtestRules::spellsCastThemselves);
     }

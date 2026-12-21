@@ -37,11 +37,6 @@ public final class EnemyObservation {
     private String cause = NO_CAUSE;
 
     /** {@code attackers} names the tower behind an origin, as {@code Sniper@7,4}. */
-    /** Observation written to the session's log, naming each attacker as {@code attackers} does. */
-    public static EnemyObservation toSessionLog(Function<AttackOrigin, Optional<String>> attackers) {
-        return new EnemyObservation(ObserveLog.toSessionLog(), attackers);
-    }
-
     public EnemyObservation(ObserveLog log, Function<AttackOrigin, Optional<String>> attackers) {
         this.log = log;
         this.attackers = attackers;

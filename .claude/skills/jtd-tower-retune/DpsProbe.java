@@ -50,7 +50,7 @@ public class DpsProbe {
     static double dps(TowerFactory.Type type, Set<String> wanted) {
         double sum = 0; int n = 0;
         for (long seed = 1; seed <= 3; seed++) {
-            GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(seed));
+            GameEngine engine = GameEngine.housePlayed(GameHost.noOp(), RandomSource.seeded(seed));
             BenchScenarios.Scenario sc = BenchScenarios.Scenario.lone("single", BenchEnemy.PLAIN).slowedTo(0.08);
             engine.loadLevel(sc.lane(300000));
             engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);

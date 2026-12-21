@@ -14,7 +14,10 @@ public interface SpellCaster {
     /** What a cast at {@code aim} would do, without casting. */
     AimPreview preview(SpellAim aim);
 
-    /** Casts at {@code aim} if the aim is valid and a charge is ready; whether it did. It spends a charge only then. */
+    /**
+     * Casts at {@code aim} if the aim is valid and a charge is ready; whether it did. A charge is spent only for a cast
+     * that took: at once, or for a spell that takes aim first, as its shot fires.
+     */
     boolean cast(SpellAim aim);
 
     /** Where the tower's own targeting would cast now, if anywhere: the balance tools' caster alone uses it. */

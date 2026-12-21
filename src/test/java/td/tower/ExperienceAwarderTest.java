@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ExperienceAwarderTest {
 
     private final GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 20, 20);
-    private final ExperienceAwarder awarder = ExperienceAwarder.awarding(this.world.towers());
+    private final ExperienceAwarder awarder = new ExperienceAwarder(this.world.towers());
 
     private <T extends Tower> T place(T tower) {
         this.world.towers().add(tower);

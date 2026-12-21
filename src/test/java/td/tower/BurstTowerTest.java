@@ -54,6 +54,8 @@ import td.tower.burst.StormCloudMechanic;
 import td.tower.burst.ThunderstrikeMechanic;
 import td.tower.burst.TwinHexMechanic;
 import td.tower.burst.WildArcMechanic;
+import td.tower.spell.SpellAim;
+import td.tower.spell.SpellCaster;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
@@ -1047,6 +1049,74 @@ class BurstTowerTest {
 
         assertThat(magicHits(hidden)).isEmpty();
         assertThat(magicHits(followed)).hasSize(followedBefore + 2);
+    }
+
+    /** {@code tower} with its player's spell charged, its tick begun; what casts it. */
+    private SpellCaster charged(ComposedTower<BurstTower> tower) {
+        tower.fillAbilityBars();
+        tower.beginTick(this.now);
+        return tower.spellCaster().orElseThrow();
+    }
+
+    @Test
+    void aPlayersStormCloudTakesTheVisibleEnemyNearestWhereItIsCastAnywhereOnTheBoard() {
+        ComposedTower<BurstTower> tower = this.casting("Storm Cloud");
+        FakeEnemyMob far = FakeEnemyMob.at(pastRange(tower, 4), tower.getY());
+        FakeEnemyMob hidden = FakeEnemyMob.ghostAt(far.getX() + S / 2.0, far.getY());
+        this.enemies(far, hidden);
+
+        boolean cast = this.charged(tower).cast(SpellAim.at(new Vec2(far.getX() + S, far.getY())));
+
+        assertThat(cast).isTrue();
+        assertThat(tower.kind().scene().cloudsOverhead()).singleElement()
+                .satisfies(cloud -> assertThat(cloud.over()).containsSame(far));
+    }
+
+    @Test
+    void aPlayersStormCloudCastFarFromEveryEnemyStandsWhereItWasCast() {
+        ComposedTower<BurstTower> tower = this.casting("Storm Cloud");
+        this.enemies(near(tower, 1, 0));
+        Vec2 bare = new Vec2(pastRange(tower, 4), tower.getY());
+
+        boolean cast = this.charged(tower).cast(SpellAim.at(bare));
+
+        assertThat(cast).isTrue();
+        assertThat(tower.kind().scene().cloudsOverhead()).singleElement().satisfies(cloud -> {
+            assertThat(cloud.over()).isEmpty();
+            assertThat(cloud.at()).isEqualTo(bare);
+        });
+    }
+
+    @Test
+    void aPlayersEffigyBindsALoneEnemyFarOutOfReach() {
+        ComposedTower<BurstTower> tower = this.casting("Effigy");
+        FakeEnemyMob lone = FakeEnemyMob.at(pastRange(tower, 6), tower.getY());
+        this.enemies(lone);
+
+        boolean cast = this.charged(tower).cast(SpellAim.on(lone));
+
+        assertThat(cast).isTrue();
+        assertThat(lone.hasEffect(EffectKind.EFFIGY)).isTrue();
+    }
+
+    @Test
+    void anEffigyOnAHiddenEnemyOneAlreadyBoundOrOneThatKeepsItOffIsRefusedAndSpendsNothing() {
+        ComposedTower<BurstTower> tower = this.casting("Effigy");
+        FakeEnemyMob hidden = FakeEnemyMob.ghostAt(pastRange(tower, 2), tower.getY());
+        FakeEnemyMob bound = near(tower, 1, 0);
+        FakeEnemyMob warded = near(tower, -1, 0).immuneTo(EffectKind.EFFIGY);
+        this.enemies(hidden, bound, warded);
+        SpellCaster caster = this.charged(tower);
+        caster.cast(SpellAim.on(bound));
+        caster = this.charged(tower);
+        float full = barFill(tower);
+
+        List<Boolean> casts = List.of(caster.cast(SpellAim.on(hidden)), caster.cast(SpellAim.on(bound)),
+                caster.cast(SpellAim.on(warded)));
+
+        assertThat(casts).containsOnly(false);
+        assertThat(barFill(tower)).isEqualTo(full);
+        assertThat(tower.kind().scene().effigies()).extracting(EffigyHold::enemy).containsExactly(bound);
     }
 
     @Test

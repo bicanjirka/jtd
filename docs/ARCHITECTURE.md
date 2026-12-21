@@ -103,8 +103,8 @@ flowchart LR
   requests the tick applies ([0019](adr/0019-edt-commands-are-requests.md)); a rebuild of the level
   stops the loop instead ([0022](adr/0022-rebuilding-the-level-stops-the-loop.md)). The hover and
   selection highlight crosses as one `CellHighlight`, which `TowerPlacement` publishes. A player's cast crosses as a
-  request of board points the next tick of a running round resolves, and the spell bar comes back as one `SpellBar`
-  the render pulse publishes ([0053](adr/0053-a-players-cast-is-a-request-the-engine-resolves.md)). A view setting the frame
+  request of board points the next tick with enemies out resolves, and the spell bar comes back as one `SpellBar`
+  the game loop publishes ([0053](adr/0053-a-players-cast-is-a-request-the-engine-resolves.md)). A view setting the frame
   build reads (the cell grid, the damage numbers' mode, the board readouts) is an independent scalar the EDT sets.
 - Records: [0007](adr/0007-owner-publishes-snapshots.md).
 

@@ -145,7 +145,7 @@ public final class ScorcherTower implements TowerKind {
 
     @Override
     public Optional<SpellCaster> spellCaster() {
-        return this.caster.owned() ? Optional.of(this.caster) : Optional.empty();
+        return this.caster.now();
     }
 
     @Override

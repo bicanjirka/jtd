@@ -1,6 +1,6 @@
 # Player spells: the phases
 
-Every phase: merge nothing but main; finish with `mvn verify`; one commit; the docs named are in that commit. Tests
+Every phase: rebase onto main, never merge; finish with `mvn verify`; one commit; the docs named are in that commit. Tests
 follow ADR 0025 and `src/test/java/td/CLAUDE.md`: on fixtures, explicit ticks, only what does harm when it breaks.
 
 ## Phase 1: keys move (S)
@@ -72,6 +72,9 @@ follow ADR 0025 and `src/test/java/td/CLAUDE.md`: on fixtures, explicit ticks, o
 
 ## Phase 4: aiming and casting (L)
 
+- **From the review of phase 2:** `CastResolver.pointed` picks by the click's rule, which also takes a hidden enemy, so
+  a hidden enemy nearer the cursor than a visible one makes the cast refused: pick among the enemies the spell can
+  take. `publishBar` builds into a reused list and publishes only what differs (no garbage per pulse).
 - **Scope:** spell keys as codes with press and release; `SpellAimMachine`, `SpellInput`; mouse press, drag,
   release and secondary click from the board; the aim published, `sight`, `AimFrameBuilder`, the two draw records and
   their plain painter; flashes; the casting click leaves the selection; **`spellsCastThemselves` off by default**.
@@ -197,7 +200,9 @@ follow ADR 0025 and `src/test/java/td/CLAUDE.md`: on fixtures, explicit ticks, o
 ## Phases 11, 12, 13: polish (M, M, L)
 
 - **Scope:** each through `jtd-visual-polish`, from its table in `looks.md`: "before" worktree, brief, drafts in one
-  sheet, rounds, the strict reviewer for the families, speed, `mvn verify`, one live pass. The owner sees a moving
+  sheet, rounds, the strict Opus reviewer for the families from ready films, `mvn verify`, one live pass. Speed is
+  measured for the three phases together, as `jtd-visual-polish-of-tower` measures a tower: `--store --draws` before
+  the first drawing, the same run after the last, `--full` in phase 14. Each polish phase is its own session. The owner sees a moving
   draft before any look is polished far.
 - **Files:** painters, art classes and role tables in `td.ui`; no rule of the game, no radius, no timing.
 - **Tests:** none new, but a frame-builder test where a draw record's content changed.
@@ -207,7 +212,8 @@ follow ADR 0025 and `src/test/java/td/CLAUDE.md`: on fixtures, explicit ticks, o
 
 ## Phase 14: wrap-up (S)
 
-- **Scope:** `td.PerformanceHarness --full`; the live pass of the main file; fixes it brings; a docs sweep.
+- **Scope:** rebase onto main; the Fable review of the whole branch and its fixes; `td.PerformanceHarness --full`; the
+  live pass of the main file; fixes it brings; a docs sweep.
 - **Docs:** `TODO.md`: the "Player spells" idea goes; a new entry "Balance the player spells" names `values.md` and
   what moved (D3); `docs/features/FEATURE-player-spells.md` moves to `docs/features/shipped/` with its open questions
   answered from `questions.md`; this plan moves to `docs/plans/shipped/`; `docs/BALANCE.md`, "Which run a change

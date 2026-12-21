@@ -283,8 +283,9 @@ public class GameEngine {
         }
         // Every tower has begun its tick, so a cast sees it frozen or not as its turn will; the caster acts on it
         // in its turn below.
-        this.gameWorld.spells().castDue(!over && this.round.phase() == RoundState.Phase.RUNNING,
-                this.placement.highlight());
+        boolean enemiesOut = this.round.phase() == RoundState.Phase.RUNNING
+                || this.round.phase() == RoundState.Phase.OCCUPIED;
+        this.gameWorld.spells().castDue(!over && enemiesOut, this.placement.highlight());
         for (Tower tower : towers) {
             if (over) {
                 tower.standDown(time);

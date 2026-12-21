@@ -54,7 +54,8 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
   `receiveStatus`); a cast that primes the next shot grants `TowerStatus.primedShot`. A named buff, debuff or mechanic
   is a `TowerTerm`.
 - An ability's bar fills only through `abilityBars.earn` and is spent only through `abilityBars.castReady`, or for a
-  player's spell (`Ability.castByPlayer`) only through the kind's `SpellCaster.cast`, but for a bar its mechanic
+  player's spell (`Ability.castByPlayer`) only through what its `SpellCaster.cast` started (an aimed spell spends as it
+  fires), but for a bar its mechanic
   replaces as the tower changes (the Scorcher's Strain, renewed with each captive): that mechanic
   earns into it itself, on the game loop, from what the tower reports. A cast
   never takes the place of the normal attack, but a spell that takes aim holds it silent while it aims. A bar is

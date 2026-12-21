@@ -24,7 +24,7 @@ import java.util.function.Supplier;
  * other charge is ready.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-final class ScorcherSpellCaster implements SpellCaster {
+final class ScorcherSpellCaster {
 
     private final OwnedMechanics<ScorcherMechanic> mechanics;
     private final Supplier<ScorcherSpec> spec;
@@ -41,15 +41,18 @@ final class ScorcherSpellCaster implements SpellCaster {
         this.captives = captives;
     }
 
-    /** Whether it owns Unchained with a captive in the tank now. */
-    boolean owned() {
-        return this.charge().isPresent() && this.spec.get().fuel().breakout().isPresent();
-    }
-
-    @Override
-    public SpellOffer offer() {
-        AbilityCharge charge = this.charge().orElseThrow();
-        return new SpellOffer(TowerTerm.UNCHAINED, shape(this.breakout()), this.ready(charge), charge.readySince());
+    /**
+     * The caster of Unchained for the captive the tank holds, if it owns Unchained and the tank holds one: bound to that
+     * captive and the charge as read now, so a change of its mechanics between two questions never makes them disagree.
+     */
+    Optional<SpellCaster> now() {
+        Optional<Breakout> breakout = this.spec.get().fuel().breakout();
+        for (ScorcherMechanic mechanic : this.mechanics.all()) {
+            if (mechanic.breaksLoose()) {
+                return mechanic.ability().flatMap(charge -> breakout.map(held -> new Held(held, charge)));
+            }
+        }
+        return Optional.empty();
     }
 
     /** How the player aims the captive {@code breakout} sets loose. */
@@ -61,49 +64,57 @@ final class ScorcherSpellCaster implements SpellCaster {
         };
     }
 
-    @Override
-    public AimPreview preview(SpellAim aim) {
-        boolean ready = this.charge().filter(this::ready).isPresent();
-        return switch (this.breakout()) {
-            case HEAD -> AimPreview.of(ready && aim.enemy().filter(EnemyMob::canBeTargeted).isPresent(),
-                    aim.enemy().<AimMark>map(AimMark.Unit::new).stream().toList());
-            case DRAGON -> AimPreview.of(ready, List.of(DragonFlight.lane(this.site, this.captives.board(), aim.at())));
-            case YETI -> AimPreview.of(ready, List.of(new AimMark.Ring(aim.at(),
-                    Whiteout.LAST_REACH_CELLS * this.site.cellPixels(), AimMark.Role.REACH)));
-        };
-    }
+    /** One captive and the charge that sets it loose. */
+    private final class Held implements SpellCaster {
 
-    @Override
-    public boolean cast(SpellAim aim) {
-        Optional<AbilityCharge> charge = this.charge().filter(this::ready);
-        boolean cast = charge.isPresent()
-                && this.captives.breakLooseAt(this.spec.get(), this.published.stats(), aim.at(), aim.enemy());
-        if (cast) {
-            charge.get().spend();
+        private final Breakout breakout;
+        private final AbilityCharge charge;
+
+        private Held(Breakout breakout, AbilityCharge charge) {
+            this.breakout = breakout;
+            this.charge = charge;
         }
-        return cast;
-    }
 
-    @Override
-    public Optional<SpellAim> ownAim() {
-        return this.charge().filter(this::ready).flatMap(_ -> this.captives.ownAim(this.breakout()));
-    }
+        @Override
+        public SpellOffer offer() {
+            return new SpellOffer(TowerTerm.UNCHAINED, shape(this.breakout), this.ready(), this.charge.readySince());
+        }
 
-    private Breakout breakout() {
-        return this.spec.get().fuel().breakout().orElseThrow();
-    }
+        @Override
+        public AimPreview preview(SpellAim aim) {
+            boolean ready = this.ready();
+            TowerSite site = ScorcherSpellCaster.this.site;
+            return switch (this.breakout) {
+                case HEAD -> AimPreview.of(ready && aim.enemy().filter(EnemyMob::canBeTargeted).isPresent(),
+                        aim.enemy().<AimMark>map(AimMark.Unit::new).stream().toList());
+                case DRAGON -> AimPreview.of(ready,
+                        List.of(DragonFlight.lane(site, ScorcherSpellCaster.this.captives.board(), aim.at())));
+                case YETI -> AimPreview.of(ready, List.of(new AimMark.Ring(aim.at(),
+                        Whiteout.LAST_REACH_CELLS * site.cellPixels(), AimMark.Role.REACH)));
+            };
+        }
 
-    private boolean ready(AbilityCharge charge) {
-        return charge.isReady() && !this.captives.anyLoose();
-    }
-
-    /** Unchained's charge, for the captive the tank holds, if it owns Unchained and the tank holds one. */
-    private Optional<AbilityCharge> charge() {
-        for (ScorcherMechanic mechanic : this.mechanics.all()) {
-            if (mechanic.breaksLoose()) {
-                return mechanic.ability();
+        @Override
+        public boolean cast(SpellAim aim) {
+            if (!this.preview(aim).valid()) {
+                return false;
             }
+            boolean cast = ScorcherSpellCaster.this.captives.breakLooseAt(ScorcherSpellCaster.this.spec.get(),
+                    ScorcherSpellCaster.this.published.stats(), aim.at(), aim.enemy());
+            if (cast) {
+                this.charge.spend();
+            }
+            return cast;
         }
-        return Optional.empty();
+
+        @Override
+        public Optional<SpellAim> ownAim() {
+            return this.ready() ? ScorcherSpellCaster.this.captives.ownAim(this.breakout) : Optional.empty();
+        }
+
+        /** Whether a charge is ready and no captive is loose: one breaks loose at a time. */
+        private boolean ready() {
+            return this.charge.isReady() && !ScorcherSpellCaster.this.captives.anyLoose();
+        }
     }
 }

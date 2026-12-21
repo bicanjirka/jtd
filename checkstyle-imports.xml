@@ -167,8 +167,18 @@
     </subpackage>
     <!-- The player's spell book: it reaches the towers through their port, never a kind of tower or the world. -->
     <subpackage name="spell">
-        <disallow pkg="td.world"/>
-        <disallow pkg="td\.tower\.(beacon|scorcher|mortar|obelisk|aerie|sniper|burst)" regex="true"/>
+        <allow pkg="td.spell"/>
+        <allow pkg="td.tower.spell"/>
+        <allow class="td.tower.Tower"/>
+        <allow class="td.tower.TowerFactory"/>
+        <allow class="td.tower.TowerRoster"/>
+        <allow pkg="td.enemy"/>
+        <allow pkg="td.board"/>
+        <allow pkg="td.cell"/>
+        <allow pkg="td.path"/>
+        <allow pkg="td.term"/>
+        <allow pkg="td.util"/>
+        <disallow pkg="td"/>
     </subpackage>
     <subpackage name="save">
         <disallow pkg="td.world"/>

@@ -16,8 +16,8 @@ on what the board holds when it lands, and a frame shows beforehand whether it w
   nothing and is counted refused.
 - **The frame's preview runs the same check** (`PlayerSpells.sight`, at frame build), so what the board shows as
   valid is what a cast lands.
-- **A request lands only on a tick of a running round.** One met between rounds, after the outcome or across a load
-  is dropped, not kept.
+- **A request lands only on a tick with enemies out**, a wave's or ones no wave sent (the dev panel's). One met on a
+  clear board between rounds, after the outcome or across a load is dropped, not kept.
 
 ## Consequences
 - A cast aimed one frame ago may be refused when the board has moved since; it spends nothing.

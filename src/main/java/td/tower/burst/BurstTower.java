@@ -16,7 +16,6 @@ import td.tower.TowerSite;
 import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerVisitor;
-import td.tower.TurnClock;
 import td.tower.spell.SpellCaster;
 import td.tower.targeting.PreferringSelector;
 import td.tower.targeting.RandomSelector;
@@ -55,7 +54,6 @@ public final class BurstTower implements TowerKind {
             .with(TowerStat.ARMOR_PENETRATION_FLAT, 0f);
 
     private final TowerSite site;
-    private final TurnClock clock;
     private final EnemyRegistry enemies;
     private final TowerStatPublisher published;
     private final OwnedMechanics<BurstMechanic> mechanics;
@@ -73,7 +71,6 @@ public final class BurstTower implements TowerKind {
                        RandomSource random) {
         this.mechanics = mechanics;
         this.site = parts.site();
-        this.clock = parts.clock();
         this.published = parts.published();
         this.enemies = enemies;
         this.randomAim = PreferringSelector.priority(new RandomSelector(random));
@@ -122,9 +119,8 @@ public final class BurstTower implements TowerKind {
 
     @Override
     public Optional<SpellCaster> spellCaster() {
-        return this.caster.owned() ? Optional.of(this.caster) : Optional.empty();
+        return this.caster.now();
     }
-
 
     /** What its fork, Arc and hexes are like, as the mechanics in {@code owned} make them. */
     private BurstSpec spec(List<BurstMechanic> owned) {

@@ -180,6 +180,8 @@ which only a spell that takes aim holds silent meanwhile. A bar starts every wav
 Full Bars), but the Aerie's: that one is kept from wave to wave and in a save, and a switch of its stone empties it. A
 spell's own hits charge no bar, but for two of the Burst's: a crit of an Arc gives charge back, and the Static a Storm
 Cloud's bolts leave earns Sparks when it discharges. A spell already cast goes on while its tower is frozen.
+A spell the player casts (Long Shot, Storm Cloud, Effigy, Unchained) holds one charge: its bar fills no further than
+its cost. A Scorcher sets one captive loose at a time.
 
 ### Towers in ice
 

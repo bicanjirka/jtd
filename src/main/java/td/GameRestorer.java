@@ -9,7 +9,9 @@ import td.save.BreachSave;
 import td.save.GameSave;
 import td.save.MagazineLoad;
 import td.save.RoundHistory;
+import td.save.SpellsSave;
 import td.save.TowerSave;
+import td.spell.SpellSource;
 import td.tower.BuiltTowers;
 import td.tower.Tower;
 import td.tower.TowerRecord;
@@ -61,7 +63,7 @@ final class GameRestorer {
                 .withDamage(this.gameWorld.damageTally().count())
                 .withSold(everBuilt.sold())
                 .withBosses(this.gameWorld.enemies().bossLog().rows())
-                .withSpells(this.gameWorld.spells().save())
+                .withSpells(new SpellsSave(0, this.gameWorld.spells().slots().stream().map(SpellSource::word).toList()))
                 .withMagazines(magazines)
                 .withBreaches(breachesOf(this.gameWorld.level()));
     }
@@ -83,6 +85,16 @@ final class GameRestorer {
         return new Point(board.cellX(tower.getX()), board.cellY(tower.getY()));
     }
 
+    /** Puts the spell bar's slots back in their order; a word that names no spell is a problem. */
+    private List<RestoreProblem> restoreSpells(SpellsSave saved) {
+        List<SpellSource> slots = new ArrayList<>();
+        List<RestoreProblem> missing = new ArrayList<>();
+        saved.slots().forEach(word -> SpellSource.ofWord(word).ifPresentOrElse(slots::add,
+                () -> missing.add(new RestoreProblem.NoSuchSpell(word))));
+        this.gameWorld.spells().restore(slots);
+        return missing;
+    }
+
     /**
      * Puts {@code save}'s walls, towers, economy and what was counted so far on a board emptied for it. The towers are
      * rebuilt in the order they were built, own their upgrades whatever the gates, and record what the save says they were
@@ -94,7 +106,6 @@ final class GameRestorer {
         this.gameWorld.damageTally().restore(save.damage());
         this.gameWorld.towers().restoreSold(save.sold());
         this.gameWorld.enemies().bossLog().restore(save.bosses());
-        this.gameWorld.spells().restore(save.spells());
         PlaytestRules rules = this.gameWorld.playtestRules();
         boolean gatesIgnored = rules.upgradeGatesIgnored();
         rules.setUpgradeGatesIgnored(true);
@@ -106,6 +117,7 @@ final class GameRestorer {
             rules.setUpgradeGatesIgnored(gatesIgnored);
         }
         save.magazines().forEach(magazine -> this.reload(magazine).ifPresent(missing::add));
+        missing.addAll(this.restoreSpells(save.spells()));
         this.gameWorld.economy().startEconomy(save.economy().credits(), save.economy().lives());
         this.gameWorld.economy().apply(EconomyDelta.score(save.economy().score()));
         return List.copyOf(missing);

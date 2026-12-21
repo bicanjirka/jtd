@@ -12,7 +12,6 @@ import td.fixtures.FakeSpellCaster;
 import td.fixtures.FakeTower;
 import td.fixtures.WorldFixtures;
 import td.path.Vec2;
-import td.save.SpellsSave;
 import td.stat.TowerFreeze;
 import td.tower.ComposedTower;
 import td.tower.TowerFactory;
@@ -20,6 +19,7 @@ import td.tower.spell.AimShape;
 import td.tower.spell.SpellAim;
 import td.world.GameWorld;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -198,14 +198,14 @@ class PlayerSpellsTest {
         FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.CIRCLE, 0);
         this.built(caster, 2, 2);
         this.spells.publishBar(CellHighlight.none());
-        SpellsSave saved = this.spells.save();
+        List<SpellSource> saved = this.spells.slots();
 
         this.spells.request(at(cell(8, 8)));
         this.spells.restore(saved);
         this.spells.castDue(true, CellHighlight.none());
 
-        assertThat(saved.slots()).containsExactly(SOURCE.word());
-        assertThat(this.spells.save()).isEqualTo(saved);
+        assertThat(saved).containsExactly(SOURCE);
+        assertThat(this.spells.slots()).isEqualTo(saved);
         assertThat(caster.casts()).isEmpty();
     }
 

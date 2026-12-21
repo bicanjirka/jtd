@@ -17,6 +17,7 @@ import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.path.Vec2;
 import td.spell.AutoCaster;
 import td.stat.TowerFreeze;
 import td.tower.scorcher.Aftermath;
@@ -32,6 +33,8 @@ import td.tower.scorcher.ScorcherMechanic;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.SingeMechanic;
 import td.tower.scorcher.UnchainedMechanic;
+import td.tower.spell.SpellAim;
+import td.tower.spell.SpellCaster;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
@@ -422,6 +425,48 @@ class ScorcherCaptiveTest {
         tickThrough(tower, 2, 2);
         tickUntil(tower, 3, () -> tower.kind().lingering().looseCaptives().isEmpty());
         return away.appliedEffects();
+    }
+
+    /** {@code tower} with Unchained charged and tick 2 begun; what casts it. */
+    private static SpellCaster charged(ComposedTower<ScorcherTower> tower) {
+        tickThrough(tower, 1, 1);
+        tower.fillAbilityBars();
+        tower.beginTick(2);
+        return tower.spellCaster().orElseThrow();
+    }
+
+    @Test
+    void aDragonTheCasterAimsFliesFromItsTowerTowardThePointFarPastItsReach() {
+        ComposedTower<ScorcherTower> tower = this.tower(DRAGON, BURN_ON, LOOSE);
+        float reach = tower.parts().published().stats().rangeReal();
+        Vec2 below = new Vec2(tower.getX(), tower.getY() + 3 * reach);
+
+        boolean cast = charged(tower).cast(SpellAim.at(below));
+        tower.doTick(2);
+        tickUntil(tower, 3, () -> tower.kind().lingering().looseCaptives().isEmpty());
+
+        assertThat(cast).isTrue();
+        assertThat(this.burningGround()).isNotEmpty()
+                .allSatisfy(zone -> assertThat(zone.x()).isCloseTo(tower.getX(), within(1d)));
+        assertThat(this.burningGround()).anySatisfy(zone -> assertThat(zone.y()).isGreaterThan(tower.getY() + 2 * reach));
+    }
+
+    @Test
+    void aHuntTheCasterAimsTakesOnlyPreyTheTowerMayAimAtAndARefusedOneSpendsNothing() {
+        ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
+        FakeEnemyMob hidden = FakeEnemyMob.ghostAt(400, 112);
+        FakeEnemyMob seen = FakeEnemyMob.at(400, 300);
+        EnemyFixtures.spawn(this.board, hidden, seen);
+        SpellCaster caster = charged(tower);
+        float full = strain(tower);
+
+        boolean onHidden = caster.cast(SpellAim.on(hidden));
+        float afterRefusal = strain(tower);
+        boolean onSeen = caster.cast(SpellAim.on(seen));
+
+        assertThat(onHidden).isFalse();
+        assertThat(afterRefusal).isEqualTo(full);
+        assertThat(onSeen).isTrue();
     }
 
     @Test

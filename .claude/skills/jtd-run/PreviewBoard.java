@@ -77,7 +77,7 @@ public class PreviewBoard {
 
     public static void main(String[] args) throws Exception {
         // Seeded, so the same commands show the same fight: an old look beside a new one.
-        engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(1));
+        engine = GameEngine.housePlayed(GameHost.noOp(), RandomSource.seeded(1));
 
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
         String line;

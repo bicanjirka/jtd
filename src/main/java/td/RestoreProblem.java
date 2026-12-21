@@ -61,6 +61,14 @@ sealed interface RestoreProblem {
         }
     }
 
+    /** The spell bar's slot names no spell there is. */
+    record NoSuchSpell(String word) implements RestoreProblem {
+        @Override
+        public String text() {
+            return "Spell " + this.word + " (no such spell)";
+        }
+    }
+
     /** No Mortar took the saved magazine. */
     record MagazineNotLoaded(Point mortar) implements RestoreProblem {
         @Override

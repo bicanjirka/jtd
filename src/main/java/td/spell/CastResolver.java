@@ -27,7 +27,7 @@ import java.util.function.Supplier;
 final class CastResolver {
 
     private static final Comparator<Ranked> CAST_ORDER = Comparator.comparing(Ranked::selected).reversed()
-            .thenComparingInt(Ranked::readySince).thenComparingInt(Ranked::built);
+            .thenComparingInt(ranked -> ranked.ready().offer().readySince()).thenComparingInt(Ranked::built);
 
     private final TowerRoster towers;
     private final EnemyRegistry enemies;
@@ -44,17 +44,17 @@ final class CastResolver {
 
     /** The ready tower that casts {@code cast}, and its aim, if a ready tower and an aim on the board are there. */
     Optional<Resolved> resolve(CastRequest cast, CellHighlight selection) {
-        List<Tower> ready = this.readyTowers(cast.source(), selection);
+        List<Ready> ready = this.ready(cast.source(), selection);
         if (ready.isEmpty()) {
             return Optional.empty();
         }
-        Tower tower = ready.get(Math.floorMod(cast.skip(), ready.size()));
-        SpellCaster caster = tower.spellCaster().orElseThrow();
-        return this.aimOf(cast.aim(), caster.offer().shape()).map(aim -> new Resolved(tower, caster, aim));
+        Ready caster = ready.get(Math.floorMod(cast.skip(), ready.size()));
+        return this.aimOf(cast.aim(), caster.offer().shape())
+                .map(aim -> new Resolved(caster.tower(), caster.caster(), aim));
     }
 
-    /** The towers of {@code source} with a charge ready, in the order they cast. */
-    List<Tower> readyTowers(SpellSource source, CellHighlight selection) {
+    /** The towers of {@code source} with a charge ready and their casters, in the order they cast. */
+    List<Ready> ready(SpellSource source, CellHighlight selection) {
         List<Tower> all = this.towers.all();
         int scale = this.board.get().scale();
         List<Ranked> ready = new ArrayList<>();
@@ -63,12 +63,16 @@ final class CastResolver {
             if (!source.castBy(tower)) {
                 continue;
             }
-            Optional<SpellOffer> offer = tower.spellCaster().map(SpellCaster::offer).filter(SpellOffer::ready);
-            if (offer.isPresent()) {
-                ready.add(new Ranked(tower, selection.selects(tower, scale), offer.get().readySince(), built));
+            Optional<SpellCaster> caster = tower.spellCaster();
+            if (caster.isEmpty()) {
+                continue;
+            }
+            SpellOffer offer = caster.get().offer();
+            if (offer.ready()) {
+                ready.add(new Ranked(new Ready(tower, caster.get(), offer), selection.selects(tower, scale), built));
             }
         }
-        return ready.stream().sorted(CAST_ORDER).map(Ranked::tower).toList();
+        return ready.stream().sorted(CAST_ORDER).map(Ranked::ready).toList();
     }
 
     /** The first tower of {@code source} that owns its spell, ready or not. */
@@ -110,6 +114,10 @@ final class CastResolver {
     record Resolved(Tower tower, SpellCaster caster, SpellAim aim) {
     }
 
-    private record Ranked(Tower tower, boolean selected, int readySince, int built) {
+    /** A tower with a charge ready, its caster as read once, and what that caster offered. */
+    record Ready(Tower tower, SpellCaster caster, SpellOffer offer) {
+    }
+
+    private record Ranked(Ready ready, boolean selected, int built) {
     }
 }

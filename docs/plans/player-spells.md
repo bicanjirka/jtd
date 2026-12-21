@@ -55,8 +55,20 @@ comes after (`TODO.md` gets its entry in phase 14).
 
 ## Phases
 
-Each phase ends green on `mvn verify`, is one commit on `player-spells`, and is accepted by the reviewer before the
-next starts.
+Each phase ends green on `mvn verify`, is one commit on `player-spells`, and is accepted before the next starts.
+
+How the work runs, for speed and price (adapted from `jtd-visual-polish` and `jtd-visual-polish-of-tower`):
+- **Reviews.** The builder accepts each engine phase by its own strict review against the phase's "Check" and the
+  decisions. Fable reviews twice: the foundation (phases 1 and 2, done) and the whole branch once in phase 14, a
+  Fable that saw none of the rest, before the live pass. A polish phase's rounds are reviewed by an Opus reviewer that
+  did not draw them, from films made ready for it.
+- **Agents.** A build, a test run, a render or a speed run is a command, never an agent. A Sonnet agent may gather
+  facts or render; drawing and judging stay with the builder.
+- **Sessions.** A long session pays again at every step for what it has read. Each group of phases (3–4, 5–7, 8–10,
+  each polish phase, 14) may start a fresh session: end a group with this plan's "Progress" line current and the
+  line that starts the next one given to the owner. After a compaction, finish the phase and hand over the same way.
+- **Pictures.** About ten a polish round, as sheets, never numbered frames one by one; old beside new only at the
+  draft and at the end.
 
 ```mermaid
 flowchart LR
@@ -229,7 +241,9 @@ Short records. Only D1 becomes a record in `docs/adr/` (0053, phase 2); the rest
 ## Performance
 
 - **Before phase 2**, on unchanged code: `td.PerformanceHarness --store`. It is the base for the whole branch.
-- **After phases 2, 3, 4, 5, 8, 9, 10 and each polish phase:** the short run with no flag; do what its last lines say.
+- **The short run with no flag** after phase 2 (done), after phase 4 (the aim at frame build), after phase 10 (the
+  last engine phase) and after the last polish phase; do what its last lines say. A phase between measures only when
+  it adds something that moves and is filled live. One session measures at a time, on an idle PC: ask the others.
 - The harness turns `spellsCastThemselves` on (phase 2), so its board casts and paints the spells. For the new nodes:
   `pick=mortar.air_strike`, `pick=obelisk.menhir`, `pick=beacon.lightfall`, each with a base stored with the same
   `pick=`.

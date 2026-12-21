@@ -5,6 +5,7 @@ import td.ui.control.HudButton;
 import td.ui.control.HudTextField;
 import td.ui.control.HudToggleButton;
 import td.util.ThreadConfined;
+import td.world.PlaytestRules;
 
 import javax.swing.JComponent;
 
@@ -20,6 +21,7 @@ import static td.ui.hud.DevParts.parsed;
 import static td.ui.hud.DevParts.row;
 import static td.ui.hud.DevParts.toggle;
 import static td.ui.hud.DevShortcuts.alt;
+import static td.ui.hud.DevShortcuts.altShift;
 
 /**
  * The dev panel's Economy row: the credits and lives to set, the toggles that lift a rule of the economy, and the one
@@ -46,7 +48,7 @@ final class DevEconomySection {
         HudToggleButton ignoreGates = toggle("Ignore gates");
         ignoreGates.addActionListener(_ -> dev.get().setUpgradeGatesIgnored(ignoreGates.isSelected()));
         HudToggleButton selfCast = toggle("Spells cast themselves");
-        selfCast.setSelected(true);
+        selfCast.setSelected(PlaytestRules.SPELLS_CAST_THEMSELVES_AT_START);
         selfCast.addActionListener(_ -> dev.get().setSpellsCastThemselves(selfCast.isSelected()));
         this.component = row(label("Credits"), this.credits, setCredits, gap(),
                 label("Lives"), this.lives, setLives, gap(), infiniteLives, freeBuild, ignoreGates, selfCast);
@@ -60,6 +62,7 @@ final class DevEconomySection {
         shortcuts.bind("Economy", alt(KeyEvent.VK_I), "infinite lives", infiniteLives);
         shortcuts.bind("Economy", alt(KeyEvent.VK_B), "free build", freeBuild);
         shortcuts.bind("Economy", alt(KeyEvent.VK_U), "ignore upgrade gates", ignoreGates);
+        shortcuts.bind("Economy", altShift(KeyEvent.VK_C), "spells cast themselves", selfCast);
     }
 
     JComponent component() {
