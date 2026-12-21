@@ -28,8 +28,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The Hush's rune line in Silence's colour, round every warded field at once: a hairline over a faint halo, with runes
- * glowing along it.
+ * The Hush's rune line in Silence's colour, round every warded field at once: a quiet hairline with small flat runes
+ * along it.
  * <p>
  * The wards stand from frame to frame, so the line is one kept picture, seen as tiles: only those the line crosses are
  * placed, since it runs round most of a full board and leaves nearly all of it clear, and when a jam or a sale changes a
@@ -38,13 +38,11 @@ import java.util.Set;
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class WardLineArt {
 
-    private static final float WARD_STROKE_CELLS = 0.035f;
-    private static final float WARD_HALO_CELLS = 0.15f;
-    private static final float WARD_HALO_ALPHA = 0.14f;
-    private static final float WARD_LINE_ALPHA = 0.85f;
+    private static final float WARD_STROKE_CELLS = 0.025f;
+    private static final float WARD_LINE_ALPHA = 0.5f;
     private static final float WARD_RUNE_APART_CELLS = 1.6f;
-    private static final float WARD_RUNE_CELLS = 0.09f;
-    private static final float WARD_RUNE_ALPHA = 0.9f;
+    private static final float WARD_RUNE_CELLS = 0.05f;
+    private static final float WARD_RUNE_ALPHA = 0.7f;
     /** In device pixels. */
     private static final int TILE = 32;
     /** The line is followed in steps of this many device pixels to find the tiles it crosses. */
@@ -146,7 +144,7 @@ final class WardLineArt {
     /** The tiles the line along {@code arcs} touches, each with the arcs that reach it. */
     private static Map<Tile, List<ZoneArcDraw>> crossedBy(List<ZoneArcDraw> arcs, Seen seen) {
         double zoom = seen.zoom();
-        double reach = Math.max(WARD_HALO_CELLS / 2, WARD_RUNE_CELLS) * seen.ward().unit() * zoom + STEP / 2 + 2;
+        double reach = Math.max(WARD_STROKE_CELLS / 2, WARD_RUNE_CELLS) * seen.ward().unit() * zoom + STEP / 2 + 2;
         Map<Tile, List<ZoneArcDraw>> crossed = new HashMap<>();
         for (ZoneArcDraw arc : arcs) {
             int steps = Math.max(1, (int) Math.ceil(Math.abs(arc.sweepRadians()) * arc.radius() * zoom / STEP));
@@ -196,9 +194,6 @@ final class WardLineArt {
             edge.append(new Arc2D.Float(arc.centerX() - r, arc.centerY() - r, r * 2, r * 2,
                     (float) -Math.toDegrees(arc.startRadians()), (float) -Math.toDegrees(arc.sweepRadians()), Arc2D.OPEN), false);
         }
-        g2.setStroke(new BasicStroke(WARD_HALO_CELLS * unit, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
-        g2.setColor(TowerLifeArt.faded(silence, WARD_HALO_ALPHA));
-        g2.draw(edge);
         g2.setStroke(new BasicStroke(Math.max(1f, WARD_STROKE_CELLS * unit), BasicStroke.CAP_ROUND,
                 BasicStroke.JOIN_ROUND));
         g2.setColor(TowerLifeArt.faded(silence, WARD_LINE_ALPHA));
@@ -208,10 +203,21 @@ final class WardLineArt {
             int runes = (int) (Math.abs(arc.sweepRadians()) * arc.radius() / apart);
             for (int i = 0; i < runes; i++) {
                 double angle = arc.startRadians() + arc.sweepRadians() * (i + 0.5) / runes;
-                TowerLifeArt.glow(g2, arc.centerX() + Math.cos(angle) * arc.radius(),
-                        arc.centerY() + Math.sin(angle) * arc.radius(), WARD_RUNE_CELLS * unit, silence,
-                        WARD_RUNE_ALPHA);
+                rune(g2, arc.centerX() + Math.cos(angle) * arc.radius(), arc.centerY() + Math.sin(angle) * arc.radius(),
+                        WARD_RUNE_CELLS * unit, TowerLifeArt.faded(silence, WARD_RUNE_ALPHA));
             }
         }
+    }
+
+    /** A small flat rune on the line: a diamond {@code r} from its middle to each point. */
+    private static void rune(Graphics2D g2, double x, double y, float r, Color color) {
+        Path2D.Float d = new Path2D.Float();
+        d.moveTo(x, y - r);
+        d.lineTo(x + r * 0.7, y);
+        d.lineTo(x, y + r);
+        d.lineTo(x - r * 0.7, y);
+        d.closePath();
+        g2.setColor(color);
+        g2.fill(d);
     }
 }

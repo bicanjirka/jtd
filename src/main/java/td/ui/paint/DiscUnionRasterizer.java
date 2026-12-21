@@ -35,8 +35,7 @@ final class DiscUnionRasterizer {
         short[] byDistance = this.tableFor(radius, ramp);
         int middle = ramp.middle();
         double outer = radius + 0.5;
-        // A pool's entries lie above the middle, so only a field without one may fill its middle unasked.
-        double core = ramp.poolSteps() > 0 ? 0 : outer - (double) middle / FieldRule.STEPS_PER_PIXEL;
+        double core = outer - (double) middle / FieldRule.STEPS_PER_PIXEL;
         int left = part.x;
         int right = part.x + part.width - 1;
         int top = Math.max(part.y, (int) Math.ceil(centreY - outer - 0.5));
@@ -114,7 +113,7 @@ final class DiscUnionRasterizer {
      * changes slowly or not at all.
      */
     private short[] tableFor(float radius, FieldRule.Ramp ramp) {
-        Table key = new Table(radius, ramp.middle(), ramp.poolSteps(), ramp.poolReach());
+        Table key = new Table(radius, ramp.middle());
         short[] kept = this.tables.get(key);
         if (kept != null) {
             return kept;
@@ -123,25 +122,19 @@ final class DiscUnionRasterizer {
             this.tables.clear();
         }
         double outer = radius + 0.5;
-        // A pool keeps inside the even middle, so a small disc's pool has no step where its band begins.
-        double poolRadius = Math.min(ramp.poolReach() * radius, outer - (double) ramp.middle() / FieldRule.STEPS_PER_PIXEL);
         short[] table = new short[(int) (outer * outer) + 2];
         for (int i = 0; i < table.length; i++) {
             double distance = Math.sqrt(i + 0.5);
             if (distance >= outer) {
                 break;
             }
-            int depth = Math.min(ramp.middle(), (int) ((outer - distance) * FieldRule.STEPS_PER_PIXEL) + 1);
-            if (depth == ramp.middle() && distance < poolRadius) {
-                depth += (int) ((1 - distance / poolRadius) * ramp.poolSteps());
-            }
-            table[i] = (short) depth;
+            table[i] = (short) Math.min(ramp.middle(), (int) ((outer - distance) * FieldRule.STEPS_PER_PIXEL) + 1);
         }
         this.tables.put(key, table);
         return table;
     }
 
     /** What a distance table is made for: a disc's radius in pixels and the shape of the ramp it indexes. */
-    private record Table(float radius, int middle, int poolSteps, double poolReach) {
+    private record Table(float radius, int middle) {
     }
 }

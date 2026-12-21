@@ -38,10 +38,6 @@ final class ZonePieces {
     private static final double FLAT_STRAYS = 0.5;
     private static final float FIRST_FLAT = 1.25f;
     private static final float LAST_FLAT = 0.55f;
-    /** How far out a drawn-in mote starts and ends, in shares of the radius. */
-    private static final float INWARD_FROM = 0.95f;
-    private static final float INWARD_TO = 0.15f;
-    private static final float INWARD_TURN = 2.5f;
     /** What sets a look's second scattered piece in other places than its first. */
     private static final int KIND_SEED = 31;
 
@@ -53,9 +49,7 @@ final class ZonePieces {
 
     /** How a piece moves, read from its phase when it is painted; where a moving piece stands is already its place. */
     enum Motion {
-        STILL,
-        /** It spirals in toward the middle. */
-        INWARD
+        STILL
     }
 
     /** One kind of piece standing on a look's ground. */
@@ -181,10 +175,6 @@ final class ZonePieces {
             double angle = k * TURN + (flat ? Noise.of(seed, 0) * Math.TAU + FLAT_STRAYS * (Noise.of(seed, k) * 2 - 1)
                     : Noise.of(seed, k) * Math.TAU);
             double out = disc.radius() * scattered.spread() * Math.sqrt((k + 0.5) / count);
-            if (piece.moving().motion() == Motion.INWARD) {
-                out = disc.radius() * scattered.spread() * (INWARD_FROM - (INWARD_FROM - INWARD_TO) * phase);
-                angle += phase * INWARD_TURN;
-            }
             double x = disc.centerX() + Math.cos(angle) * out;
             double y = disc.centerY() + Math.sin(angle) * out;
             if (!coveredEarlier(discs, index, x, y)) {
@@ -246,10 +236,8 @@ final class ZonePieces {
         rows.put(ZoneLook.BLINDING, Row.scattered(new Flat(FlatPiece.MIRROR, 0.46f, 0.35f), 0.82f, 5));
         rows.put(ZoneLook.JAMMING, Row.scattered(new Flat(FlatPiece.STING, 0.55f, 0.6f), 0.6f, 3));
         rows.put(ZoneLook.FIELD, Row.none());
-        rows.put(ZoneLook.FIELD_AGES, Row.scattered(
-                new Stamp(StandingMotif.CHIP, EffectLook.STONE, 0.07f, Moving.still()), 0.6f, 3));
-        rows.put(ZoneLook.FIELD_STILLNESS, Row.scattered(
-                new Stamp(StandingMotif.BEAD, EffectLook.STILLNESS_MOTE, 0.03f, new Moving(Motion.INWARD, 0.3f, 0.05f)), 1f, 6));
+        rows.put(ZoneLook.FIELD_AGES, Row.none());
+        rows.put(ZoneLook.FIELD_STILLNESS, Row.none());
         rows.put(ZoneLook.FIELD_SHADOW, Row.none());
         return rows;
     }

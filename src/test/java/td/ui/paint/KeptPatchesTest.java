@@ -16,7 +16,7 @@ class KeptPatchesTest {
 
     private static final int UNIT = 32;
     private static final KeptPatches.Layer LAYER = KeptPatches.Layer.of(FieldRule.of(new Color(200, 90, 40), 120)
-            .withRim(new Color(90, 30, 10), 160).withPool(new Color(255, 220, 120), 0.6, 0.5));
+            .withRim(new Color(90, 30, 10), 160));
 
     @Test
     void aPatchFilledAgainWhereDiscsCameAndWentMatchesOneFilledWhole() {

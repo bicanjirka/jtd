@@ -27,6 +27,8 @@ public enum EffectLook implements ColorRole {
     CAST,
     /** An Obelisk's sundial shadow. */
     SUNDIAL,
+    /** The Sundial's light, and its days' notches, while Yesterday turns the sun back. */
+    YESTERDAY,
     /** A Heavy, a Napalm and a frost, as the panel and what they leave on an enemy show them. */
     HEAVY,
     NAPALM,
@@ -140,9 +142,8 @@ public enum EffectLook implements ColorRole {
     /** An execution's blade: its glow and its edge. */
     EXECUTION_GLOW,
     EXECUTION_EDGE,
-    /** What marks a zone: fallout's hazard tape, and the motes a Stillness field draws in. */
+    /** What marks a zone: fallout's hazard tape. */
     FALLOUT_TAPE,
-    STILLNESS_MOTE,
     /** What stands on the grounds enemies leave, each lit, plain and shaded: healing ground's leaves... */
     LEAF_LIT,
     LEAF,

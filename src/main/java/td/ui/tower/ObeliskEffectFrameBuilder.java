@@ -40,6 +40,7 @@ final class ObeliskEffectFrameBuilder {
     private static final float STRIKE_OPENS_FROM = 0.35f;
 
     private final SharedEffectFrameBuilder frame;
+    private final TowerCalm calm;
     private final int scale;
     private final int gameTime;
     private final double interpolationAlpha;
@@ -47,14 +48,18 @@ final class ObeliskEffectFrameBuilder {
     /** Whom the runes of this frame's stones reach, as each stone says; one that two reach is here twice. */
     private final List<EnemyMob> runeReached = new ArrayList<>();
 
-    ObeliskEffectFrameBuilder(SharedEffectFrameBuilder frame) {
+    ObeliskEffectFrameBuilder(SharedEffectFrameBuilder frame, TowerCalm calm) {
         this.frame = frame;
+        this.calm = calm;
         this.scale = frame.scale();
         this.gameTime = frame.gameTime();
         this.interpolationAlpha = frame.interpolationAlpha();
     }
 
-    /** The field itself is a ground patch; over it a Hush's rune circle, the knell's ring and the Sundial's veil. */
+    /**
+     * The field itself is a ground patch; over it a Hush's rune circle, the knell's ring and the Sundial's veil, which
+     * fades as a wave's end settles the stone and comes back with the next.
+     */
     void add(Tower tower, ObeliskTower obelisk) {
         float x = tower.getX();
         float y = tower.getY();
@@ -69,13 +74,14 @@ final class ObeliskEffectFrameBuilder {
                     1f - progress));
         }
         float shadowReach = obelisk.shadowReach();
-        if (shadowReach > 0f) {
+        float awake = 1f - this.calm.calmOf(tower);
+        if (shadowReach > 0f && awake > 0f) {
             double heading = obelisk.shadowRadians(this.gameTime, this.interpolationAlpha);
             boolean backward = obelisk.shadowRunsBackward(this.gameTime, this.interpolationAlpha);
-            this.frame.add(new ShadowDraw(x, y, (float) heading, shadowReach, this.scale, 1f, false, backward));
+            this.frame.add(new ShadowDraw(x, y, (float) heading, shadowReach, this.scale, awake, false, backward));
             if (obelisk.raisesMoon()) {
                 this.frame.add(new ShadowDraw(x, y, (float) Bearing.normalized(heading + Math.PI), shadowReach,
-                        this.scale, 1f, true, backward));
+                        this.scale, awake, true, backward));
             }
         }
         this.strikes(obelisk.shadowStrikes().recent());

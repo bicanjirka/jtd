@@ -109,14 +109,9 @@ public final class ZonePainter {
     /** A motif's stamp, moved as its row says by where it is in its motion. */
     private static void paintStamp(Graphics2D g2, StandingMotif motif, ZoneStandingDraw standing, int scale, SceneLight light) {
         ZonePieces.Stamp piece = ZonePieces.stampOf(standing.look(), motif);
-        float alpha = standing.fade();
-        int pose = BeingStamps.POSES / 2;
-        switch (piece.moving().motion()) {
-            case STILL -> pose = standing.variant() % BeingStamps.POSES;
-            case INWARD -> alpha *= (float) Math.sin(Math.PI * standing.phase());
-        }
         BeingStamps.paint(g2, motif, piece.tone(), 0, standing.x(),
-                standing.y() - piece.moving().liftCells() * scale, standing.sizeCells(), scale, light, alpha, pose);
+                standing.y() - piece.moving().liftCells() * scale, standing.sizeCells(), scale, light, standing.fade(),
+                standing.variant() % BeingStamps.POSES);
     }
 
     /** Which way a piece leans, its neighbour the other. */

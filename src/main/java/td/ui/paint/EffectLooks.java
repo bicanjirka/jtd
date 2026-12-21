@@ -130,6 +130,8 @@ public final class EffectLooks {
         colors.put(EffectLook.STONE, new Color(236, 214, 168));
         colors.put(EffectLook.CAST, new Color(200, 120, 255));
         colors.put(EffectLook.SUNDIAL, TowerLooks.color(TowerLook.OBELISK));
+        // Dawn's rose, the day before's light.
+        colors.put(EffectLook.YESTERDAY, new Color(0xe0a088));
         colors.put(EffectLook.HEAVY, new Color(242, 210, 138));
         colors.put(EffectLook.NAPALM, new Color(255, 130, 30));
         colors.put(EffectLook.FROST, new Color(170, 225, 255));
@@ -238,7 +240,6 @@ public final class EffectLooks {
         colors.put(EffectLook.STING_LIT, new Color(0xf2a8e0));
         colors.put(EffectLook.STING, new Color(0x9c4a8c));
         colors.put(EffectLook.STING_SHADE, new Color(0x4c2850));
-        colors.put(EffectLook.STILLNESS_MOTE, Tones.toward(ZoneLooks.color(ZoneLook.FIELD_STILLNESS), Color.WHITE, 0.45f));
         colors.put(EffectLook.OIL_STREAM, new Color(0xc8401c));
         colors.put(EffectLook.DRAGON_STREAM, new Color(0x7a1216));
         colors.put(EffectLook.SOUL_STREAM, new Color(0x4a26a8));

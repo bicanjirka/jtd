@@ -76,7 +76,7 @@ final class TowerGaugeArt {
     private static final float NOTCH_HEIGHT = 0.7f;
     private static final float NOTCH_STEP = 0.36f;
     private static final float NOTCH_EMPTY = 0.3f;
-    private static final Color BACKWARD = EffectLooks.color(EffectLook.SUNDIAL);
+    private static final Color BACKWARD = EffectLooks.color(EffectLook.YESTERDAY);
     /** Rows one under another are this share of a lone one's height, and so far apart in their own. */
     private static final float ROW_HEIGHT = 0.75f;
     private static final float ROW_GAP = 0.16f;

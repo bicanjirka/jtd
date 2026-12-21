@@ -5,7 +5,6 @@ import td.ui.paint.KeptPatches;
 import td.ui.paint.ZoneLooks;
 import td.ui.render.ZoneLook;
 
-import java.awt.Color;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Map;
@@ -17,10 +16,6 @@ import java.util.Set;
  */
 final class ZoneDetails {
 
-    /** A Stillness field darkens toward its stone. */
-    private static final Color STILLNESS_WELL = new Color(0x1c2c5c);
-    private static final double STILLNESS_WELL_STRENGTH = 0.84;
-    private static final double STILLNESS_WELL_REACH = 0.8;
 
     private static final Map<ZoneLook, KeptPatches.Layer> ROWS = checkedComplete(rows());
 
@@ -58,8 +53,7 @@ final class ZoneDetails {
         rows.put(ZoneLook.JAMMING, KeptPatches.Layer.of(LeftGroundArt.JAMMING));
         rows.put(ZoneLook.FIELD, KeptPatches.Layer.of(plain(ZoneLook.FIELD)));
         rows.put(ZoneLook.FIELD_AGES, KeptPatches.Layer.of(plain(ZoneLook.FIELD_AGES)));
-        rows.put(ZoneLook.FIELD_STILLNESS, KeptPatches.Layer.of(
-                plain(ZoneLook.FIELD_STILLNESS).withPool(STILLNESS_WELL, STILLNESS_WELL_STRENGTH, STILLNESS_WELL_REACH)));
+        rows.put(ZoneLook.FIELD_STILLNESS, KeptPatches.Layer.of(plain(ZoneLook.FIELD_STILLNESS)));
         rows.put(ZoneLook.FIELD_SHADOW, KeptPatches.Layer.of(plain(ZoneLook.FIELD_SHADOW)));
         return rows;
     }

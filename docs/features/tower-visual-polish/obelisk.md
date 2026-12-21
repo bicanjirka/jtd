@@ -108,3 +108,16 @@ On branch `polish-obelisk`, worktree `C:/Users/juras/AppData/Local/Temp/claude/o
   of a tier; `WorkFooting.treads` says what a line out from the middle crosses of the steps.
 - **Weakest:** the hour shadow is faint at 1x on the lightest slabs and hides behind the stone a third of its turn; at
   Tiers III and IV the flare leaves it only the lower steps.
+
+## Done with the grounds
+
+- **The fields:** one family, each a flat patch at its true radius with its rim, all equally strong (O1): the plain
+  stone's grey violet, Stillness blue, Ages tan, Shadow a dusk violet of its own. The Stillness well and motes and the
+  Ages chips are gone, and with them the fields' pool and the pieces' inward motion, which nothing else used.
+- **Hush:** a hairline at half strength with small flat runes, no halo and no glow.
+- **The Sundial and the Moon:** each band one flat lit wedge with the stone's shadow down its middle, fading only along
+  its length; no stripes, and its middle no longer the darkest lasting thing on the board. It fades as the wave's end
+  settles the stone (O3) and comes back with the next; while Yesterday turns the sun back, sun and moon both take
+  Yesterday's dawn rose, as do the days' notches.
+- **Left as it was:** the ring where the shadow strikes; not seen in this part's films.
+- **Weakest:** the plain field is the faintest of the four on the darkest floors; the Sundial's dark middle is faint.
