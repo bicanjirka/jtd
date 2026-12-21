@@ -8,8 +8,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 
 ## Feature ideas
 
-- **Player spells**: spells beside the tower buy buttons that the player charges, aims and casts while a wave walks,
-  from the level and from the towers. Requested in `docs/features/FEATURE-player-spells.md`.
 - **Statistics per tower per node**: what each ability or node of a tower did over the level, in the tower panel and
   the end sheet of `docs/features/shipped/FEATURE-level-end.md`, so a player sees what a node is worth in their play. Needs a
   rule for who is credited with damage a node only raises (a crit, a debuff). Idea only.
@@ -621,6 +619,19 @@ each set to what one application dealt under the old decaying rule.
   has no cap; `td.PerformanceHarness zones` (Mortars with Barrage, Napalm and Flare) peaks at
   95 zones and sits at about a fifth of the tick budget, so a cap is not needed yet. Re-run it after raising
   a zone's lifetime or radius.
+
+### Balance the player spells
+
+Every number of the player spells is a starting guess: the new spells' costs, what charges them, their reach, time and
+strength (Air Strike, Lightfall, Menhir and its Tithe), the Rift's Tether and Breach, and the snap and reach the
+handed-over spells gained. Two things moved the old spells' measured worth a little: the towers no longer cast for
+themselves in play, so the benches measure them cast by the house caster just before the towers' turns under the
+playtest rule, and a spell's bar no longer banks past its cost.
+
+- **Where:** `docs/plans/shipped/player-spells/values.md` lists each number, its source and the constant it lives in.
+- **Approach:** a tower's spell through `BuildBench` and `TowerBench`, as `docs/BALANCE.md`, "Which run a change needs",
+  says for a spell's number; the Rift's two through `PlayCheck` on the Rift. Weigh what the bench cannot: the player's
+  aim, against the house caster's.
 
 ### The Daemon's and the Yeti's Unchained add little to a team
 

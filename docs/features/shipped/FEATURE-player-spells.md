@@ -1,5 +1,8 @@
 # Feature Request: Player Spells
 
+Status: implemented. Spells for the other levels are the next steps; balance is open in `TODO.md`, "Balance the player
+spells".
+
 ## Summary
 
 Put spells in the player's hands. Today the player decides only what to build and which nodes to buy; once a wave
@@ -271,10 +274,15 @@ cannot move and takes double damage for a while (the opposite of the Keeper's St
 - Sequencing: step 1, the spell bar, keys, aiming and markers, with the existing tower spells moved to the player;
   step 2, the Rift's two spells; step 3, the Air Strike, the Menhir and Lightfall; then one level at a time.
 
-## Open questions
+## Questions answered while building
 
-- Spells for every other level.
-- Menhir: a stone on a lane's first or last cell; enemies born, shoved or carried past it; a lane turned over, where
-  "behind" flips (ADR 0048, 0050); its Obelisk sold while it stands.
-- Breach: whether damage over time keeps ticking while an enemy is away.
-- How the bench's caster plays the new spells.
+The plan's questions (`docs/plans/shipped/player-spells/questions.md`) answered these:
+
+- Spells for every other level: a later step, one level at a time.
+- Menhir: refused where its crowd's 2 cells would reach back past a lane's start, allowed up to the last cell. It stops
+  a walk only; whatever is born past it, shoved, thrown, carried or flown lands where it lands and walks on. It stops
+  whoever walks into it from either side, so on a lane turned over the crowd waits on the side it came from. Its
+  Obelisk sold, it falls at once, without its burst.
+- Breach: nothing ticks on an enemy while it is away; everything goes on as it returns.
+- The bench's caster plays every spell by fixed rules at its own aim, under the playtest rule; in play only the player
+  casts.

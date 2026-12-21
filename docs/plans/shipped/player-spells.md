@@ -1,8 +1,8 @@
 # Plan: Player spells
 
-> Implements `docs/features/FEATURE-player-spells.md`, all three steps.
+> Implements `docs/features/shipped/FEATURE-player-spells.md`, all three steps.
 > Written for one builder who implements every phase in order on the branch `player-spells`, and one reviewer who
-> accepts each phase. **This file and the files in `docs/plans/player-spells/` are all a reader needs.**
+> accepts each phase. **This file and the files in `docs/plans/shipped/player-spells/` are all a reader needs.**
 
 **Progress:** phases 1 to 10 are done (phase 9: `74a1010c4`, phase 10: `da9ca9033`); phases 3 to 8 are not yet
 reviewed by Fable. The player casts the six tower spells, the Aerie's two, the Rift's Tether and Breach, and the new

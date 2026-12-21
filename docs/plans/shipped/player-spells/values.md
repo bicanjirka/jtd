@@ -1,6 +1,6 @@
 # Player spells: every number the balance will move
 
-"Request" is `docs/features/FEATURE-player-spells.md`. "Today" is a value the code already has, unchanged. "Plan" is a
+"Request" is `docs/features/shipped/FEATURE-player-spells.md`. "Today" is a value the code already has, unchanged. "Plan" is a
 starting value this plan picks because the request gives none; it is a guess to build with, not a tuned number.
 
 ## Input

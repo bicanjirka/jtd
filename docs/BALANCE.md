@@ -53,6 +53,8 @@ Run the narrowest one that can answer the question, and the long ones once, when
 | A price only | nothing: a price moves no power, so the stored worth still holds | `TowerBench --towers <it>`, `TowerReport` |
 | A tower or a node | `TowerBench --towers <it> --nodes <ids>`, then `TowerReport --tower <it>`: under a minute, stored; without `--nodes` when a base stat changed: a minute | `TowerBench --towers <it> --teams`, `TowerReport`: four minutes |
 | Which of two builds, or what a node is worth to a team | `BuildBench --builds <tower>=<build>`, with `--each-node` for every node of it: half a minute a build | nothing more |
+| A spell's number (a tower's spell, its cost or what charges it) | `BuildBench --builds <tower>=<build with the spell's node>`, with `--each-node`: the house caster casts it at its own aim | `TowerBench --towers <it> --teams`, `TowerReport` |
+| A level's own spell (the Rift's Tether and Breach) | `PlayCheck --level <it> --replay`: seconds | `PlayCheck --level <it> --players best` |
 | An enemy | `EnemyPowerReport --kinds <it>`: seconds | `EnemyPowerReport`; nothing after it unless the owner asks |
 | A wave or a level's pay | `WavePowerReport --levels <it>`: half a minute; then `PlayCheck --level <it> --replay`: seconds | `WavePowerReport --full`: six minutes; then `PlayCheck --level <it> --players best`: twenty minutes, more than an hour where the best player leaks and goes back for another way |
 | A base stat, or the node Deep Freeze, of a tower the others are weighed beside (Sniper, Burst, Obelisk, Scorcher, Aerie) | as for a tower, reading only its own rows | `TowerBench --full`, `TowerReport`: eight minutes; both say `OLD ROWS` until then |
