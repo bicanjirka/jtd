@@ -7,6 +7,7 @@ import td.ui.paint.Stamps;
 import td.ui.paint.SymbolSize;
 import td.ui.paint.Symbols;
 import td.ui.render.EffectLook;
+import td.ui.render.FlameDraw;
 import td.ui.render.LoadedShell;
 import td.ui.render.Palette;
 import td.ui.render.TowerGaugeDraw;
@@ -71,7 +72,6 @@ final class TowerGaugeArt {
     private static final float BAR_EMPTY = 0.3f;
     private static final float BAR_GLINT = 0.35f;
     private static final int BAR_STEPS = 40;
-    private static final Color OIL = RoleColors.colorFor(Palette.TOWER_STREAM_MIDDLE);
     /** A day's notch in gauge heights: so tall, so far from the next; an empty one keeps this much of its strength. */
     private static final float NOTCH_HEIGHT = 0.7f;
     private static final float NOTCH_STEP = 0.36f;
@@ -94,7 +94,7 @@ final class TowerGaugeArt {
     private record DotLook(LoadedShell kind, int heightSteps) {
     }
 
-    private record BarLook(int fillSteps, int heightSteps) {
+    private record BarLook(int fillSteps, FlameDraw.Fire fire, int heightSteps) {
     }
 
     private record NotchLook(int days, int full, boolean backward, int heightSteps) {
@@ -371,17 +371,27 @@ final class TowerGaugeArt {
         float tall = BAR_HEIGHT * h;
         float e = BAR_EDGE * h;
         float reach = w / 2f + h;
-        Stamps.paint(g2, new BarLook(fillSteps, steps), x, y, -reach, -h, reach, h, g -> {
+        Stamps.paint(g2, new BarLook(fillSteps, fill.fire(), steps), x, y, -reach, -h, reach, h, g -> {
             g.setColor(Symbols.EDGE);
             g.fill(new Rectangle2D.Float(-w / 2f - e, -tall / 2f - e, w + 2 * e, tall + 2 * e));
-            g.setColor(BeingPainter.mix(Color.BLACK, OIL, BAR_EMPTY));
+            Color tone = RoleColors.colorFor(toneOf(fill.fire()));
+            g.setColor(BeingPainter.mix(Color.BLACK, tone, BAR_EMPTY));
             g.fill(new Rectangle2D.Float(-w / 2f, -tall / 2f, w, tall));
             float filled = w * fillSteps / BAR_STEPS;
-            g.setColor(OIL);
+            g.setColor(tone);
             g.fill(new Rectangle2D.Float(-w / 2f, -tall / 2f, filled, tall));
             g.setColor(SHELL_GLINT);
             g.fill(new Rectangle2D.Float(-w / 2f, -tall / 2f, filled, tall * BAR_GLINT));
         });
+    }
+
+    /** A tank's colour: the fire it burns as, the Dragon's in the oil's orange. */
+    private static Palette toneOf(FlameDraw.Fire fire) {
+        return switch (fire) {
+            case SOUL -> Palette.TOWER_TANK_SOUL;
+            case COLD -> Palette.TOWER_TANK_COLD;
+            case FLAME, DRAGON -> Palette.TOWER_STREAM_MIDDLE;
+        };
     }
 
     private static Shape capsule(float x, float y, float w, float h) {

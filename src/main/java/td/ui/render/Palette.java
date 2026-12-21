@@ -30,6 +30,10 @@ public enum Palette implements ColorRole {
     HEX_RUNE,
     /** The flame terms' tone. */
     TOWER_STREAM_MIDDLE,
+    /** A Soulfire tank's bar. */
+    TOWER_TANK_SOUL,
+    /** A cold breath's tank's bar. */
+    TOWER_TANK_COLD,
     /** A Normal shell's iron, in a magazine's strip. */
     SHELL_NORMAL,
     /** A Nuke shell's tone in a magazine's strip, its glow's green. */

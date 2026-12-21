@@ -79,8 +79,9 @@ public record TowerGaugeDraw(float x, float y, List<Row> rows) implements TowerE
      * A bar of what the tower uses up.
      *
      * @param share how full it is, 0 to 1
+     * @param fire  the fire what fills it burns as, whose colour it is drawn in
      */
-    public record Fill(float share) implements Gauge {
+    public record Fill(float share, FlameDraw.Fire fire) implements Gauge {
     }
 
     /** A notch for each of {@code days}, {@code full} of them full; all of them lit while the day runs {@code backward}. */

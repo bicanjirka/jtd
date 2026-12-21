@@ -251,7 +251,7 @@ final class ScorcherEffectFrameBuilder {
     }
 
     /** The fire a stream of {@code fuel} is drawn in. */
-    private static FlameDraw.Fire fireOf(ScorcherFuel fuel) {
+    static FlameDraw.Fire fireOf(ScorcherFuel fuel) {
         return switch (fuel) {
             case OIL -> FlameDraw.Fire.FLAME;
             case DAEMONS_BLOOD -> FlameDraw.Fire.SOUL;

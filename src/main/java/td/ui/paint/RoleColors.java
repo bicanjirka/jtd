@@ -47,6 +47,8 @@ public final class RoleColors {
             case HEX_RUNE -> new Color(225, 170, 255);
             case SHELL_NORMAL -> new Color(123, 132, 150);
             case TOWER_STREAM_MIDDLE -> new Color(0xff8a2a);
+            case TOWER_TANK_SOUL -> new Color(0xac70ff);
+            case TOWER_TANK_COLD -> new Color(0x8ccaf0);
             case BLAST_NUKE_RING -> new Color(200, 240, 74);
             case STATUS_MARKER_CHARGED -> new Color(140, 200, 255);
             case FREEZE_CRYSTAL -> new Color(220, 245, 255);

@@ -19,10 +19,12 @@ import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
 import td.tower.proc.Proc;
 import td.tower.proc.ProcPayload;
+import td.tower.scorcher.ScorcherFuel;
 import td.tower.scorcher.TankLevel;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.UpgradeNode;
 import td.ui.render.BulletRound;
+import td.ui.render.FlameDraw;
 import td.ui.render.LoadedShell;
 import td.ui.render.PlacedDraw;
 import td.ui.render.SpellLook;
@@ -115,9 +117,11 @@ class TowerGaugeFrameBuilderTest {
         TankLevel partFull = TankLevel.of(15f, 60f, 60f, 0f);
         TankLevel full = TankLevel.of(60f, 60f, 60f, 0f);
 
-        assertThat(TowerGaugeFrameBuilder.fill(partFull, false)).isEqualTo(new TowerGaugeDraw.Fill(0.25f));
-        assertThat(TowerGaugeFrameBuilder.fill(full, true)).isEqualTo(new TowerGaugeDraw.Fill(1f));
-        assertThat(TowerGaugeFrameBuilder.fill(full, false)).isNull();
+        assertThat(TowerGaugeFrameBuilder.fill(partFull, ScorcherFuel.OIL, false)).isEqualTo(
+                new TowerGaugeDraw.Fill(0.25f, FlameDraw.Fire.FLAME));
+        assertThat(TowerGaugeFrameBuilder.fill(full, ScorcherFuel.OIL, true)).isEqualTo(
+                new TowerGaugeDraw.Fill(1f, FlameDraw.Fire.FLAME));
+        assertThat(TowerGaugeFrameBuilder.fill(full, ScorcherFuel.OIL, false)).isNull();
     }
 
     @Test

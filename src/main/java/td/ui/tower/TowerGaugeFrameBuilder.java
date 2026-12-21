@@ -13,6 +13,7 @@ import td.tower.burst.BurstTower;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
 import td.tower.obelisk.ObeliskTower;
+import td.tower.scorcher.ScorcherFuel;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.TankLevel;
 import td.tower.sniper.SniperTells;
@@ -89,9 +90,13 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
         return special ? new TowerGaugeDraw.Queue(List.of(shells), Math.min(loading, shells.length)) : null;
     }
 
-    /** How full the tank is; none while it is full and its tower is not {@code engaged}, so it waits with nothing to say. */
-    static TowerGaugeDraw.Gauge fill(TankLevel tank, boolean engaged) {
-        return tank.isFull() && !engaged ? null : new TowerGaugeDraw.Fill(tank.share());
+    /**
+     * How full the tank is, in the colour of the {@code fuel} it holds; none while it is full and its tower is not
+     * {@code engaged}, so it waits with nothing to say.
+     */
+    static TowerGaugeDraw.Gauge fill(TankLevel tank, ScorcherFuel fuel, boolean engaged) {
+        return tank.isFull() && !engaged ? null
+                : new TowerGaugeDraw.Fill(tank.share(), ScorcherEffectFrameBuilder.fireOf(fuel));
     }
 
     /** A row of what is there of {@code left} and {@code right}; no row of neither. */
@@ -172,7 +177,7 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
     @Override
     public List<TowerGaugeDraw.Row> visitScorcherTower(Tower tower, ScorcherTower scorcher) {
         boolean tells = scorcher.seesAnEnemy() || !scorcher.tank().isFull() || !allReady(tower.abilities());
-        return row(fill(scorcher.tank(), tells), charges(tower.abilities(), tells));
+        return row(fill(scorcher.tank(), scorcher.streamLook().fuel(), tells), charges(tower.abilities(), tells));
     }
 
     private static boolean allReady(List<AbilityState> abilities) {
