@@ -127,8 +127,8 @@ body radius, every state and mark, its light and its colours; the masses are fla
   broken horns and the snort each read on their own.
 - **The Warden:** dark amber wax wings no drone wears and an amber-banded abdomen, so she is found among her brood; her
   seal, cracks, broken shell, reborn and frenzy forms are the same body.
-- ❔ **The Thunder's anvil** still reads as a pale round cap from the board's camera, since a level top shows whole:
-  ⭐ keep it, as it parts the Thunder from its own light; or darker, pale only at its front edge.
+- ✅ **The Thunder's anvil** stays a pale level shelf, though from the board's camera a level top shows whole as a
+  round cap: it parts the Thunder from its own light (2026-12-21).
 
 ## Out of scope
 
