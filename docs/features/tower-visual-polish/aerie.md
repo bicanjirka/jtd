@@ -115,6 +115,20 @@ Films and sheets in `new/` beside the worktree: `land.gif`, `alarm-window.gif`, 
 - **Left to the shots:** the missiles leave the tip unchanged. **Left to the abilities:** the bell and the lit lane ends,
   in one colour; the eagles and the Ice Shockwave.
 
+## Done with the shots
+
+Films in `shots/` beside the worktree: `draft.gif` (old above new, every kind), `cmp-ruby.png`, `cmp-moon.png`,
+`frost-cmp.png`, and `l0-close.png` on the warm floor.
+
+- **The tails (E12):** every layer of every missile's tail lets the floor through (`MissileTails.SHEER`). Where layers lie
+  over each other, just behind the stone, the tail is densest; past that it is a mist. The stone is the one solid thing,
+  and a volley reads as stones, not as one bright chain. Shapes, colours and timing are the shipped ones.
+- **Kept:** the missiles leave every look's point, done with the body (E1). The Shatter's slivers shipped with the
+  Scorcher's shots. The hit is the ice the enemy wears.
+- **Weakest:** the Ruby's red blades still pull the eye most of the four; the Shade's dark veil is faint on a dark floor.
+- **Not measured:** see-through layers over the same areas as before. The tower's speed run comes after its last drawing
+  part.
+
 ## Decided
 
 By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".
@@ -146,6 +160,11 @@ By the requester on 2026-12-21, in the cues' draft:
   both together. The birds keep today's numbers by tier. Turned down: two at most; one more each.
 - **E11** The nest's places are upright crystals, and the gauge counts the freezes toward a Release as a pip of its own.
   Turned down: round pips like a spell's. The Release's pip was the requester's ask; its look is the cues' draft's.
+
+By the requester on 2026-12-21, in the shots:
+
+- **E12** The missiles' tails were too dominant: each tail layer is see-through, at 40% of the floor hidden. Turned down:
+  fainter still, a fainter Ruby alone, a milder change.
 
 ## Lore
 

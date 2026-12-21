@@ -318,7 +318,7 @@ enemy in a Beacon's light stands in a pool of lamplight that leans toward that B
 see-through cone shaped as its lamp, and the enemy it holds stands in a soft spot of the pick's colour.
 A Mortar's shell and an Aerie's missile trail one tail each, a `TrailShape` along the way they came that closes to a
 point. No tail and no smoke at a muzzle has a lump of the shot's own size, shape or tone, so one shot always reads as
-one. A shell foreshortens as it turns over the top of its arc, down to a disc where it flies
+one. A missile's tail is see-through and its stone solid, so a volley reads as stones, not as a chain. A shell foreshortens as it turns over the top of its arc, down to a disc where it flies
 along the eye's line (`ShellBody`), so it never flips. Whatever is lobbed casts the one veil of `LobShadow` on the ground.
 
 **A ground an enemy leaves** has one thing standing on it, told by its shape (`LeftGroundArt`): leaves heal, stone

@@ -9,8 +9,8 @@ import java.awt.geom.Path2D;
 import java.util.function.DoubleUnaryOperator;
 
 /**
- * What an Aerie's missile leaves along its curve, in cells round it: bright and full just behind it, then a hair of its
- * deep tone, so each of many flying in a row has dark before it and stands alone.
+ * What an Aerie's missile leaves along its curve, in cells round it: full just behind it, then a hair of its deep tone,
+ * so each of many flying in a row has dark before it and stands alone. It is see-through, so the stone it follows leads.
  */
 final class MissileTails {
 
@@ -19,6 +19,11 @@ final class MissileTails {
     private static final double HAIR = 0.011;
     /** A tail this long on screen, in cells, has room for all that grows from it. */
     private static final double ROOMY_CELLS = 0.6;
+    /**
+     * How much of the floor each of a tail's layers hides: where they lie over each other, just behind the missile, it
+     * is densest, so the stone stays the one solid thing and a volley does not read as a chain.
+     */
+    private static final double SHEER = 0.4;
 
     private final BlastPen pen;
     private final TrailShape way;
@@ -33,8 +38,8 @@ final class MissileTails {
     }
 
     /**
-     * The tail of a missile of {@code kind}, {@code r} to each side, and the light round a Moonstone, which it leaves
-     * its nest with.
+     * The tail of a missile of {@code kind}, {@code r} to each side, and the light round a Moonstone, which it
+     * flies in.
      */
     static void paint(BlastPen pen, LoadedMissile kind, TrailShape way, double r) {
         if (kind == LoadedMissile.MOONSTONE) {
@@ -69,22 +74,22 @@ final class MissileTails {
     }
 
     private void whole(double wide, EffectLook tone) {
-        this.pen.fill(this.way.band(1, t -> full(wide, t)), tone, 1);
+        this.pen.fill(this.way.band(1, t -> full(wide, t)), tone, SHEER);
     }
 
     private void frost() {
         this.needles(0.27, 3.2, 0.37, EffectLook.CRYO_SHEET);
         this.whole(this.r * 0.66, EffectLook.CRYO_EDGE);
-        this.pen.fill(this.way.band(FULL, taper(this.r * 0.36)), EffectLook.CRYO_BRIGHT, 1);
+        this.pen.fill(this.way.band(FULL, taper(this.r * 0.36)), EffectLook.CRYO_BRIGHT, SHEER);
     }
 
     /** Three blades in a fan, split right behind the diamond: a long one between two short, broad ones. */
     private void ruby() {
-        this.pen.fill(both(this.blade(-1, 1), this.blade(1, 1)), EffectLook.RUBY_DARK, 1);
-        this.pen.fill(both(this.blade(-1, 0.6), this.blade(1, 0.6)), EffectLook.RUBY_STONE, 1);
+        this.pen.fill(both(this.blade(-1, 1), this.blade(1, 1)), EffectLook.RUBY_DARK, SHEER);
+        this.pen.fill(both(this.blade(-1, 0.6), this.blade(1, 0.6)), EffectLook.RUBY_STONE, SHEER);
         this.whole(this.r * 0.62, EffectLook.RUBY_DARK);
-        this.pen.fill(this.way.band(FULL, taper(this.r * 0.42)), EffectLook.RUBY_STONE, 1);
-        this.pen.fill(this.way.band(FULL * 0.6, taper(this.r * 0.24)), EffectLook.RUBY_LIT, 1);
+        this.pen.fill(this.way.band(FULL, taper(this.r * 0.42)), EffectLook.RUBY_STONE, SHEER);
+        this.pen.fill(this.way.band(FULL * 0.6, taper(this.r * 0.24)), EffectLook.RUBY_LIT, SHEER);
     }
 
     /**
@@ -114,7 +119,7 @@ final class MissileTails {
                 foot.x() + (foot.backX() * along - side * foot.backY() * out) * length,
                 foot.y() + (foot.backY() * along + side * foot.backX() * out) * length}, hip.xy()), false);
         });
-        this.pen.fill(needles, tone, 1);
+        this.pen.fill(needles, tone, SHEER);
     }
 
     /**
@@ -122,8 +127,8 @@ final class MissileTails {
      * wisps.
      */
     private void shade() {
-        this.pen.fill(both(this.wisp(0.97, 1, 0.86, 0), this.wisp(0.75, -1, 0.86, 0)), EffectLook.SHADE_RIM, 1);
-        this.pen.fill(both(this.wisp(1, 1, 0.52, 0.2), this.wisp(0.77, -1, 0.52, 0.2)), EffectLook.SHADE_VEIL, 1);
+        this.pen.fill(both(this.wisp(0.97, 1, 0.86, 0), this.wisp(0.75, -1, 0.86, 0)), EffectLook.SHADE_RIM, SHEER);
+        this.pen.fill(both(this.wisp(1, 1, 0.52, 0.2), this.wisp(0.77, -1, 0.52, 0.2)), EffectLook.SHADE_VEIL, SHEER);
     }
 
     /**
@@ -147,6 +152,6 @@ final class MissileTails {
     /** A blade of white edged in gold, the two closing to one thread. */
     private void moonstone() {
         this.whole(this.r * 0.8, EffectLook.PEARL_GOLD);
-        this.pen.fill(this.way.band(FULL * 1.1, taper(this.r * 0.5)), EffectLook.PEARL, 1);
+        this.pen.fill(this.way.band(FULL * 1.1, taper(this.r * 0.5)), EffectLook.PEARL, SHEER);
     }
 }

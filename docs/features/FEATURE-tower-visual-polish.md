@@ -20,7 +20,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 | Sniper | ✅ | ✅ | ✅ | ✅ | none | none | ✅ |
 | Burst, Stormcaller, Hexer | ✅ | ✅ | ✅ | ✅ | none | ✅ | ✅ |
 | Scorcher | ✅ | ✅ | ✅ | ✅ | none | ✅ | ✅ |
-| Aerie | ✅ | ✅ | ✅ | | | | |
+| Aerie | ✅ | ✅ | ✅ | ✅ | | | |
 | Obelisk | ✅ | | | | | | |
 | Beacon | ✅ | ✅ | ✅ | none | ✅ | ✅ | ✅ |
 
@@ -29,7 +29,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 | Tower | Look |
 |---|---|
 | Mortar | The Nuke, the seven blasts, the burning, tar, frost and flare ground, the shells in flight and their trails, the fire and smoke at the muzzle, the dust at the feet, the steam off the pump, the aftershock |
-| Aerie | The missiles in flight and their trails |
+| Aerie | The missiles in flight and their trails, the tails made see-through in its shots part |
 | Scorcher | The four fires, how their colours merge, the burn rim |
 | Burst | The Stormcaller's and the Hexer's shots and hits, the curses' tails, the bare Burst's hit |
 
