@@ -9,6 +9,7 @@ import td.tower.upgrade.UpgradeTree;
 import td.ui.control.BuyTileLook;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.Hud;
+import td.ui.paint.Stamps;
 import td.ui.paint.Symbols;
 import td.ui.paint.TermIconPainter;
 import td.ui.render.EffectLook;
@@ -25,12 +26,14 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Paints a node in the look of its state, with its price tag: a circle for one that changes a number, a square for
@@ -58,6 +61,8 @@ final class TreeNodePainter {
     private static final float RHOMBUS_REACH = 4f;
     /** A row glyph's size for its box's side: its shapes reach about this share of their box. */
     private static final float ROW_GLYPH_SHARE = 0.42f;
+    /** How far past its box a node's picture reaches: a rhombus's points, a hovered path's glow, the refund coin. */
+    private static final float STAMP_MARGIN = 14f;
 
     private final UpgradeTree tree;
     private final TowerFactory.Type type;
@@ -81,7 +86,38 @@ final class TreeNodePainter {
         RHOMBUS
     }
 
+    /**
+     * Paints {@code node} as a kept picture: a tree is painted whole whenever anything on it changes, and most of its
+     * nodes look as they did the paint before.
+     */
     void paintNode(Graphics2D g, UpgradeNode node, Spot spot, UpgradeNodeState state, UpgradeHighlight highlight) {
+        boolean free = this.tree.isGranted(node);
+        TermMark glyph = free ? this.markOf(node) : TermMark.ofFace(this.faceOf(node));
+        Pointed pointed = new Pointed(highlight.hovered().filter(node::equals).isPresent(),
+                Optional.ofNullable(highlight.marks().get(node)));
+        Spot centred = new Spot(0f, 0f, spot.size(), spot.rowTop() - spot.y());
+        Stamps.paint(g, new NodeLook(state, new Ink(glyph, this.tower), spot.size(), pointed), spot.x(), spot.y(),
+                spot.size() / 2 + STAMP_MARGIN, picture -> {
+                    picture.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+                            RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                    this.paintNodeAt(picture, node, centred, state, highlight, glyph);
+                });
+    }
+
+    /** What a node's picture shows besides its state: its glyph in the tower's colour. */
+    private record Ink(TermMark glyph, Color tower) {
+    }
+
+    /** Whether the pointer is on a node, and what the hovered node marks on it. */
+    private record Pointed(boolean hovered, Optional<Mark> mark) {
+    }
+
+    /** All a node's picture depends on: two nodes with equal looks paint alike. */
+    private record NodeLook(UpgradeNodeState state, Ink ink, float size, Pointed pointed) {
+    }
+
+    private void paintNodeAt(Graphics2D g, UpgradeNode node, Spot spot, UpgradeNodeState state,
+                             UpgradeHighlight highlight, TermMark glyph) {
         Look look = state.look();
         boolean hovered = highlight.hovered().filter(node::equals).isPresent();
         boolean free = this.tree.isGranted(node);
@@ -101,11 +137,7 @@ final class TreeNodePainter {
         float size = spot.size() - 2 * inset;
         Color ink = this.inkOf(look);
         Color under = look == Look.SWITCHABLE ? HATCH_FILL : fill;
-        if (free) {
-            this.paintMark(g, this.markOf(node), spot, size, ink, under);
-        } else {
-            this.paintGlyph(g, this.faceOf(node), spot.x() - size / 2, spot.y() - size / 2, size, ink, under);
-        }
+        this.paintMark(g, glyph, spot, size, ink, under);
         IconFace face = this.faceOf(node);
         if (!free && !face.numeral().isEmpty()) {
             g.setColor(ink);

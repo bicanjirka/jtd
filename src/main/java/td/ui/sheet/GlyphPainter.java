@@ -7,9 +7,12 @@ import td.ui.paint.GlyphShapes;
 import td.ui.paint.Hud;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.RoleColors;
+import td.ui.paint.Stamps;
+import td.ui.paint.TermIconPainter;
 import td.ui.paint.TowerMarks;
 import td.ui.render.ColorRole;
 import td.ui.render.EnemyLook;
+import td.ui.render.IconFace;
 import td.ui.render.LoadedShell;
 import td.ui.render.RankBadge;
 import td.ui.render.SheetLine;
@@ -41,6 +44,8 @@ public final class GlyphPainter {
     private static final float DOT_GLYPH_SIZE_FRACTION = 0.4f;
     /** How far a tower's mark reaches from its centre, as a share of its tile. */
     private static final float MARK_REACH = 0.36f;
+    /** How far past its square a face's outline and the outlines of its numbers reach. */
+    private static final double FACE_MARGIN = 2.0;
 
     private final KeptPictures pictures = new KeptPictures();
 
@@ -53,6 +58,23 @@ public final class GlyphPainter {
     /** An enemy's body centred on the origin, upright and at full health. */
     void paintEnemyGlyph(Graphics2D g2, EnemyLook body, float size) {
         this.pictures.paint(() -> EnemySprites.paintIcon(g2, body, size));
+    }
+
+    /**
+     * A term's face with its top-left corner at the origin, {@code size} pixels square, kept as a picture unless it
+     * shows a time running or carries a label under it: a sheet is painted again whenever any of its figures changes.
+     */
+    void paintFace(Graphics2D g2, IconFace face, int size) {
+        if (face.elapsed() > 0f || face.bar().isPresent() || !face.below().isEmpty()) {
+            TermIconPainter.paint(g2, face, size);
+            return;
+        }
+        this.pictures.paint(() -> Stamps.paint(g2, new FaceLook(face, size), 0f, 0f, -FACE_MARGIN, -FACE_MARGIN,
+                size + FACE_MARGIN, size + FACE_MARGIN, picture -> TermIconPainter.paint(picture, face, size)));
+    }
+
+    /** A face at one size: two equal ones paint alike. */
+    private record FaceLook(IconFace face, int size) {
     }
 
     /** A tower's mark as an info-panel glyph, centred on the origin and reaching {@code size} from it. */

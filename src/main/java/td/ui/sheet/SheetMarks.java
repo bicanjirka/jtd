@@ -36,7 +36,7 @@ final class SheetMarks {
     void face(IconFace face) {
         this.writer.icon(new PaintedIcon(TermIconPainter.MENTION, TermIconPainter.MENTION, g2 -> {
             g2.translate(-TermIconPainter.MENTION / 2.0, -TermIconPainter.MENTION / 2.0);
-            TermIconPainter.paint(g2, face, TermIconPainter.MENTION);
+            this.renderer.paintFace(g2, face, TermIconPainter.MENTION);
         }));
     }
 }

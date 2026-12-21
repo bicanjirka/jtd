@@ -331,6 +331,17 @@ the shock's arcs as pictures per still-pose body outline in a few sets (about a 
 marks into the ground's kept picture. Profile each with `--jfr` first. If play ever brings several Nukes at once, let all
 but the newest few leave out their glows, coals and climbing puffs and paint the burnt disc alone once their wall has gone.
 
+### The Info pane writes its whole sheet anew for each figure that changes
+
+**Where:** `td.ui.hud.PanelTowerInfo.replaceSheet`, `td.ui.sheet.SheetPane.show`, `InfoSheetDocument.of`. A fighting
+tower's sheet changes in nearly every pulse (its damage dealt, its bars, its buffs' time), and each change builds a fresh
+`StyledDocument` that Swing then lays out whole. That is most of the harness's "Panel pulse": 2026-12-21, about 0.85 ms
+p50 and 1.25 to 1.6 ms p99 of 2, nearly half of it building the document, nearly half laying out its text, the rest
+the Upgrades panel's states.
+**Approach:** when the new sheet has the old one's lines and only values differ, replace those lines' text in the document
+in place, so Swing lays out only the changed paragraphs; build anew only when a line comes or goes. The hover runs and
+open tooltips that hang on the sheet's lines must follow.
+
 ### The Landslide's turn is over the paint budget at 2x
 
 **Where:** `td.PerformanceHarness boss=golem --full`, 2026-12-20: 12.1 ms of 8 in the typical frame (p50) while its turn

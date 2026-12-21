@@ -21,10 +21,12 @@ final class TermRows {
 
     private final SheetDocumentWriter writer;
     private final SheetMarks marks;
+    private final GlyphPainter renderer;
 
-    TermRows(SheetDocumentWriter writer, SheetMarks marks) {
+    TermRows(SheetDocumentWriter writer, SheetMarks marks, GlyphPainter renderer) {
         this.writer = writer;
         this.marks = marks;
+        this.renderer = renderer;
     }
 
     /** Text that explains, dim and small. */
@@ -49,7 +51,7 @@ final class TermRows {
                 ? IconRowLayout.unlabelled(row.icons().size(), anyBelow, width)
                 : IconRowLayout.of(row.icons().size(), anyBelow, width);
         this.writer.hovering(new HoverRun.IconRowRun(row, layout));
-        this.writer.icon(new PaintedIcon(width, layout.height(), g2 -> paintIcons(g2, row, layout, width)));
+        this.writer.icon(new PaintedIcon(width, layout.height(), g2 -> this.paintIcons(g2, row, layout, width)));
         this.writer.hoverEnds();
     }
 
@@ -79,7 +81,7 @@ final class TermRows {
         });
     }
 
-    private static void paintIcons(Graphics2D g2, SheetLine.IconRow row, IconRowLayout layout, int width) {
+    private void paintIcons(Graphics2D g2, SheetLine.IconRow row, IconRowLayout layout, int width) {
         g2.translate(-width / 2.0, -layout.height() / 2.0);
         g2.setFont(Hud.LABEL_FONT);
         FontMetrics labelMetrics = g2.getFontMetrics();
@@ -90,7 +92,7 @@ final class TermRows {
             SheetIcon icon = row.icons().get(i);
             Graphics2D cell = (Graphics2D) g2.create();
             cell.translate(layout.cell(i).x, layout.cell(i).y);
-            TermIconPainter.paint(cell, icon.face(), TermIconPainter.ROW);
+            this.renderer.paintFace(cell, icon.face(), TermIconPainter.ROW);
             cell.dispose();
         }
     }

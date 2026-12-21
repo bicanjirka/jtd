@@ -35,7 +35,7 @@ final class InfoSheetDocument {
         this.headings = new HeadingRows(writer, marks, renderer);
         this.stats = new StatRows(writer, marks);
         this.health = new HealthRows(writer, marks);
-        this.terms = new TermRows(writer, marks);
+        this.terms = new TermRows(writer, marks, renderer);
         this.abilities = new AbilityRows(writer, renderer, shift);
         this.wide = wide;
     }
