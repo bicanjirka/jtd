@@ -331,16 +331,15 @@ the shock's arcs as pictures per still-pose body outline in a few sets (about a 
 marks into the ground's kept picture. Profile each with `--jfr` first. If play ever brings several Nukes at once, let all
 but the newest few leave out their glows, coals and climbing puffs and paint the burnt disc alone once their wall has gone.
 
-### The Info pane writes its whole sheet anew for each figure that changes
+### The Info pane's slowest pulses write its whole sheet anew
 
-**Where:** `td.ui.hud.PanelTowerInfo.replaceSheet`, `td.ui.sheet.SheetPane.show`, `InfoSheetDocument.of`. A fighting
-tower's sheet changes in nearly every pulse (its damage dealt, its bars, its buffs' time), and each change builds a fresh
-`StyledDocument` that Swing then lays out whole. That is most of the harness's "Panel pulse": 2026-12-21, about 0.85 ms
-p50 and 1.25 to 1.6 ms p99 of 2, nearly half of it building the document, nearly half laying out its text, the rest
-the Upgrades panel's states.
-**Approach:** when the new sheet has the old one's lines and only values differ, replace those lines' text in the document
-in place, so Swing lays out only the changed paragraphs; build anew only when a line comes or goes. The hover runs and
-open tooltips that hang on the sheet's lines must follow.
+**Where:** `td.ui.sheet.InfoSheetDocument.over`, which writes a sheet over the one shown block by block only while both
+have as many blocks; any other change (a line comes or goes, another tower or an enemy is shown) builds a fresh
+`StyledDocument` that Swing lays out whole. Those are likely the harness's slowest "Panel pulse"s: 2026-12-21, about 0.64 ms
+p50 and 1.4 to 1.5 ms p99 of 2, and over the limit on some boards (a `--full` run read 2.2 ms).
+**Approach:** first learn which pulses make the p99 (a fresh build, the first pulse of another selection, or a stall).
+For a line that comes or goes, keep the blocks the two sheets share at their start and end and write only the ones
+between. For a fresh build, find what of the document's text layout can be spared.
 
 ### The Landslide's turn is over the paint budget at 2x
 

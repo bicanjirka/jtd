@@ -2,11 +2,11 @@ package td.ui.sheet;
 
 import td.ui.control.PaintedIcon;
 import td.ui.paint.Hud;
+import td.ui.sheet.InfoSheetDocument.Block;
 import td.util.ThreadConfined;
 
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
-import javax.swing.text.DefaultStyledDocument;
 import javax.swing.text.SimpleAttributeSet;
 import javax.swing.text.StyleConstants;
 import javax.swing.text.StyledDocument;
@@ -22,8 +22,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * A sheet's styled document as it is written: runs of text in the pane's font, embedded icons, the hover each run
- * opens, and the tab stops values align on.
+ * A sheet's styled document as it is written, from one place in it on: runs of text in the pane's font, embedded
+ * icons, the hover each run opens, and the tab stops values align on.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class SheetDocumentWriter {
@@ -35,17 +35,23 @@ final class SheetDocumentWriter {
     private static final int RULE_HEIGHT = 7;
     static final int COLUMN_GAP = 24;
 
-    private final DefaultStyledDocument doc = new DefaultStyledDocument();
+    private final StyledDocument doc;
+    private final int from;
     private final int width;
     private final FontMetrics metrics;
     private final List<int[]> pairedParagraphs = new ArrayList<>();
     private Optional<HoverRun> hover = Optional.empty();
+    private int at;
 
     /**
+     * @param doc     what it writes into, from {@code from} on, where a paragraph starts
      * @param width   the text width, where values align
      * @param metrics the pane's font, so text measures as it draws
      */
-    SheetDocumentWriter(int width, FontMetrics metrics) {
+    SheetDocumentWriter(StyledDocument doc, int from, int width, FontMetrics metrics) {
+        this.doc = doc;
+        this.from = from;
+        this.at = from;
         this.width = width - EDGE_MARGIN;
         this.metrics = metrics;
     }
@@ -127,38 +133,67 @@ final class SheetDocumentWriter {
 
     /** Where the next run starts. */
     int position() {
-        return this.doc.getLength();
+        return this.at;
     }
 
     /** Ends a line written from {@code start} whose two halves, a tab between them, stand in two columns. */
     void endColumnsLine(int start) {
         this.text("\n");
-        this.pairedParagraphs.add(new int[]{start, this.doc.getLength() - start});
+        this.pairedParagraphs.add(new int[]{start, this.at - start});
     }
 
-    /** Drops the last line's newline and sets the value tab stop on every paragraph. */
-    StyledDocument finish() {
-        try {
-            if (this.doc.getLength() > 0) {
-                this.doc.remove(this.doc.getLength() - 1, 1);
+    /** Ends the document with what was written: drops the last line's newline, then {@link #finish}es. */
+    void finishDocument() {
+        if (this.at > this.from) {
+            try {
+                this.doc.remove(this.at - 1, 1);
+            } catch (BadLocationException e) {
+                throw new IllegalStateException("Removing the document's last character", e);
             }
-        } catch (BadLocationException e) {
-            throw new IllegalStateException("Removing the document's last character", e);
+            this.at--;
         }
-        SimpleAttributeSet paragraph = new SimpleAttributeSet();
-        StyleConstants.setTabSet(paragraph, new TabSet(new TabStop[]{new TabStop(this.width, TabStop.ALIGN_RIGHT, TabStop.LEAD_NONE)}));
-        this.doc.setParagraphAttributes(0, this.doc.getLength(), paragraph, false);
+        this.finish();
+    }
+
+    /** Sets the value tab stop on every paragraph written, the columns' stops on those of two columns. */
+    void finish() {
+        if (this.at > this.from) {
+            this.doc.setParagraphAttributes(this.from, this.at - this.from, this.valueTabs(), false);
+        }
+        SimpleAttributeSet paired = this.columnTabs();
+        for (int[] range : this.pairedParagraphs) {
+            this.doc.setParagraphAttributes(range[0], Math.max(0, Math.min(range[1], this.at - range[0])), paired, false);
+        }
+    }
+
+    /**
+     * Gives the paragraph at {@code offset}, the first of {@code block}, which another writer wrote, its own tab stops
+     * back: a paragraph a removal joined to it may have left it with its own.
+     */
+    void mendTabsAt(int offset, Block block) {
+        SimpleAttributeSet tabs = block.paired() ? this.columnTabs() : this.valueTabs();
+        Object now = this.doc.getParagraphElement(offset).getAttributes().getAttribute(StyleConstants.TabSet);
+        if (!StyleConstants.getTabSet(tabs).equals(now)) {
+            this.doc.setParagraphAttributes(offset, 0, tabs, false);
+        }
+    }
+
+    /** The value tab stop. */
+    private SimpleAttributeSet valueTabs() {
+        SimpleAttributeSet tabs = new SimpleAttributeSet();
+        StyleConstants.setTabSet(tabs, new TabSet(new TabStop[]{new TabStop(this.width, TabStop.ALIGN_RIGHT, TabStop.LEAD_NONE)}));
+        return tabs;
+    }
+
+    /** The stops of two columns and of their values. */
+    private SimpleAttributeSet columnTabs() {
+        SimpleAttributeSet tabs = new SimpleAttributeSet();
         float middle = this.width / 2f;
-        SimpleAttributeSet paired = new SimpleAttributeSet();
-        StyleConstants.setTabSet(paired, new TabSet(new TabStop[]{
+        StyleConstants.setTabSet(tabs, new TabSet(new TabStop[]{
                 new TabStop(middle - COLUMN_GAP / 2f, TabStop.ALIGN_RIGHT, TabStop.LEAD_NONE),
                 new TabStop(middle + COLUMN_GAP / 2f, TabStop.ALIGN_LEFT, TabStop.LEAD_NONE),
                 new TabStop(this.width, TabStop.ALIGN_RIGHT, TabStop.LEAD_NONE)}));
-        for (int[] range : this.pairedParagraphs) {
-            this.doc.setParagraphAttributes(range[0], Math.max(0, Math.min(range[1], this.doc.getLength() - range[0])),
-                    paired, false);
-        }
-        return this.doc;
+        return tabs;
     }
 
     private static SimpleAttributeSet thin() {
@@ -190,9 +225,10 @@ final class SheetDocumentWriter {
             StyleConstants.setFontSize(withFont, this.metrics.getFont().getSize());
         }
         try {
-            this.doc.insertString(this.doc.getLength(), text, withFont);
+            this.doc.insertString(this.at, text, withFont);
         } catch (BadLocationException e) {
-            throw new IllegalStateException("Appending to the end of the document", e);
+            throw new IllegalStateException("Writing past the end of the document", e);
         }
+        this.at += text.length();
     }
 }

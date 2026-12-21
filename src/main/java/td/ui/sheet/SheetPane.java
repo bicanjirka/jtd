@@ -46,6 +46,8 @@ public final class SheetPane extends JTextPane {
     private Optional<HoverTarget> highlighted = Optional.empty();
     private Optional<SheetLine.MagazineRow> lastMagazine = Optional.empty();
     private Optional<MagazineShift> shift = Optional.empty();
+    /** The sheet last shown, while the pane still shows its document. */
+    private Optional<InfoSheetDocument.WrittenSheet> written = Optional.empty();
 
     public SheetPane() {
         this.setEditable(false);
@@ -56,11 +58,20 @@ public final class SheetPane extends JTextPane {
         this.setFocusable(false);
     }
 
-    /** Lays {@code sheet} out for {@code width}; a pointer at rest keeps its highlight on the new sheet. */
+    /**
+     * Lays {@code sheet} out for {@code width}, over the sheet shown where only some of its lines changed; a pointer at
+     * rest keeps its highlight on the new sheet.
+     */
     public void show(InfoSheet sheet, GlyphPainter renderer, int width) {
         this.followMagazine(sheet);
-        this.setStyledDocument(InfoSheetDocument.of(sheet, renderer, width, this.getFontMetrics(this.getFont()),
-                this.shift));
+        InfoSheetDocument.Pen pen = new InfoSheetDocument.Pen(renderer, width, this.getFontMetrics(this.getFont()));
+        InfoSheetDocument.WrittenSheet next = this.written.filter(shown -> shown.document() == this.getStyledDocument())
+                .map(shown -> InfoSheetDocument.over(shown, sheet, pen, this.shift))
+                .orElseGet(() -> InfoSheetDocument.of(sheet, pen, this.shift));
+        this.written = Optional.of(next);
+        if (next.document() != this.getStyledDocument()) {
+            this.setStyledDocument(next.document());
+        }
         this.setCaretPosition(0);
         this.highlight(this.lastPoint.flatMap(this::hoverAt));
     }

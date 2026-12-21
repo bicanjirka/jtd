@@ -26,6 +26,8 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -37,7 +39,7 @@ class InfoSheetDocumentTest {
     private static StyledDocument layOut(Row... rows) {
         FontMetrics metrics = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics()
                 .getFontMetrics(new Font(Font.DIALOG, Font.PLAIN, 12));
-        return InfoSheetDocument.of(new InfoSheet(List.of(rows)), new GlyphPainter(), 170, metrics, Optional.empty());
+        return InfoSheetDocument.of(new InfoSheet(List.of(rows)), new InfoSheetDocument.Pen(new GlyphPainter(), 170, metrics), Optional.empty()).document();
     }
 
     private static Color colourOf(StyledDocument doc, String text) throws BadLocationException {
@@ -60,7 +62,7 @@ class InfoSheetDocumentTest {
     private static StyledDocument layOutLines(SheetLine... lines) {
         FontMetrics metrics = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics()
                 .getFontMetrics(new Font(Font.DIALOG, Font.PLAIN, 12));
-        return InfoSheetDocument.of(new InfoSheet(List.of(lines)), new GlyphPainter(), 170, metrics, Optional.empty());
+        return InfoSheetDocument.of(new InfoSheet(List.of(lines)), new InfoSheetDocument.Pen(new GlyphPainter(), 170, metrics), Optional.empty()).document();
     }
 
     @Test
@@ -70,8 +72,9 @@ class InfoSheetDocumentTest {
         InfoSheet sheet = new InfoSheet(List.of(Row.plain(Glyph.RING, "Range", "3"), Row.plain(Glyph.DOT, "Blast", "1"),
                 new SheetLine.Gap(), Row.plain(Glyph.CHEVRON, "Fire rate", "2")));
 
-        StyledDocument wide = InfoSheetDocument.of(sheet, new GlyphPainter(),
-                InfoSheetDocument.TWO_COLUMN_WIDTH, metrics, Optional.empty());
+        StyledDocument wide = InfoSheetDocument.of(sheet,
+                new InfoSheetDocument.Pen(new GlyphPainter(), InfoSheetDocument.TWO_COLUMN_WIDTH, metrics), Optional.empty())
+                .document();
         StyledDocument narrow = layOutLines(sheet.lines().toArray(SheetLine[]::new));
 
         List<String> wideLines = wide.getText(0, wide.getLength()).lines().toList();
@@ -122,5 +125,78 @@ class InfoSheetDocumentTest {
         Object next = doc.getCharacterElement(2).getAttributes().getAttribute(HoverKey.INSTANCE);
         assertThat(bar).isEqualTo(new HoverRun.RowRun(tooltip)).isSameAs(end);
         assertThat(next).isNull();
+    }
+
+    @Test
+    void aSheetWrittenOverTheOneShownReadsAsTheSameSheetWrittenAlone() {
+        FontMetrics metrics = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics()
+                .getFontMetrics(new Font(Font.DIALOG, Font.PLAIN, 12));
+        List<InfoSheet> sheets = List.of(
+                sheetOf("3", "1", "5", "applies "),
+                sheetOf("4", "1", "6", "applies "),
+                sheetOf("4", "2", "6", "now applies "),
+                sheetOf("12", "2", "7", "now applies "),
+                new InfoSheet(List.of(Row.plain(Glyph.RING, "Range", "4"), new SheetLine.Gap())),
+                sheetOf("5", "3", "8", "applies "));
+
+        for (int width : List.of(170, InfoSheetDocument.TWO_COLUMN_WIDTH)) {
+            InfoSheetDocument.Pen pen = new InfoSheetDocument.Pen(new GlyphPainter(), width, metrics);
+            InfoSheetDocument.WrittenSheet shown = InfoSheetDocument.of(sheets.getFirst(), pen, Optional.empty());
+            for (InfoSheet next : sheets) {
+                shown = InfoSheetDocument.over(shown, next, pen, Optional.empty());
+
+                assertThat(describe(shown.document()))
+                        .isEqualTo(describe(InfoSheetDocument.of(next, pen, Optional.empty()).document()));
+            }
+        }
+    }
+
+    /** An odd stat run, a gap, a row that says what it means, a rule, a sentence naming a term, an icon row and a last row. */
+    private static InfoSheet sheetOf(String range, String blast, String kills, String sentence) {
+        IconFace face = TermLooks.faceOf(EffectKind.CHILL);
+        return new InfoSheet(List.of(
+                Row.plain(Glyph.RING, "Range", range), Row.plain(Glyph.DOT, "Blast", blast),
+                Row.plain(Glyph.PIERCE, "Pierce", "1"), new SheetLine.Gap(),
+                Row.plain(Glyph.CHEVRON, "Fire rate", "2").withGloss("/s", "per second"),
+                new SheetLine.Divider(),
+                SheetLine.Sentence.of(TermText.of(sentence).plus(EffectKind.UNRAVELED)),
+                new SheetLine.IconRow("Debuffs", List.of(new SheetIcon(face, TooltipKey.of("effect", "e"),
+                        new InfoSheet(List.of())))),
+                Row.plain(Glyph.SKULL, "Kills", kills)));
+    }
+
+    /** Every paragraph with its tab stops, and every run in it with its text and what it carries. */
+    private static List<String> describe(StyledDocument doc) {
+        List<String> lines = new ArrayList<>();
+        Element root = doc.getDefaultRootElement();
+        for (int p = 0; p < root.getElementCount(); p++) {
+            Element paragraph = root.getElement(p);
+            lines.add("paragraph " + paragraph.getStartOffset() + "-" + paragraph.getEndOffset() + " "
+                    + StyleConstants.getTabSet(paragraph.getAttributes()));
+            for (int r = 0; r < paragraph.getElementCount(); r++) {
+                Element run = paragraph.getElement(r);
+                lines.add("  " + textOf(doc, run) + " " + carried(run.getAttributes()));
+            }
+        }
+        return lines;
+    }
+
+    private static String textOf(StyledDocument doc, Element run) {
+        try {
+            return "'" + doc.getText(run.getStartOffset(), run.getEndOffset() - run.getStartOffset()) + "'";
+        } catch (BadLocationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** The run's attributes by name; an icon by its size, since each writing paints it with a fresh one. */
+    private static String carried(AttributeSet attributes) {
+        List<String> carried = new ArrayList<>();
+        for (Enumeration<?> names = attributes.getAttributeNames(); names.hasMoreElements(); ) {
+            Object name = names.nextElement();
+            Object value = attributes.getAttribute(name);
+            carried.add(name + "=" + (value instanceof Icon icon ? icon.getIconWidth() + "x" + icon.getIconHeight() : value));
+        }
+        return carried.stream().sorted().toList().toString();
     }
 }
