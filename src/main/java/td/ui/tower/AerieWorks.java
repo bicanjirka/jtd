@@ -40,7 +40,7 @@ final class AerieWorks implements WorkDesign {
     private static final Color SHADE_DARKER = new Color(0x1a1c24);
     private static final Color SHADE_LIGHT = new Color(0xc8fadf);
     private static final Color MARBLE_SHADOW = new Color(0x5a6480);
-    private static final Color MOONSTONE = new Color(0xb6c6e6);
+    private static final Color MOONSTONE = new Color(0x5c8fe0);
     private static final Color RUBY_DEEP = new Color(0x3a0818);
 
     /**
@@ -53,6 +53,13 @@ final class AerieWorks implements WorkDesign {
     private static final double[][] RUBY_SHARDS = {{30, 34, 0.14}, {150, 30, 0.18}, {230, 26, 0.2}, {320, 32, 0.16}};
     /** The rubies breaking out at Bloodstone's foot, past its walls: bearing and lean in degrees, length in cells. */
     private static final double[][] BLOOD_SHARDS = {{30, 16, 0.24}, {150, 12, 0.3}, {225, 18, 0.22}, {320, 14, 0.27}};
+    /**
+     * A dark tower's horns: how far out from the middle they root at its crown and bend, and how high the bend, in cells;
+     * they turn in over the point, so that they crown it rather than splay like arms.
+     */
+    private static final double HORN_ROOT = 0.1;
+    private static final double HORN_BEND = 0.17;
+    private static final double HORN_BEND_HIGH = 0.22;
     /** How high the Moonstone's raised foot stands over its footing. */
     private static final double MOON_FOOT = 0.1;
     /** How high the Ruby's geode rises at its front corners, where birds sit, in cells. */
@@ -67,7 +74,7 @@ final class AerieWorks implements WorkDesign {
     /** A tip's lamp, dark until a tier waits, reaches this far, in cells. */
     private static final double CALL_REACH = 0.2;
     /** A ringing Alarm's window glows this far, in cells. */
-    private static final double WINDOW_REACH = 0.16;
+    private static final double WINDOW_REACH = 0.08;
 
     private final Function<WorkPose, Work> build;
     private final Function<AerieCut, Pane> pane;
@@ -178,7 +185,7 @@ final class AerieWorks implements WorkDesign {
 
     /** The bends of a dark tower's two horns. */
     private static List<BeingPoint> hornPerches(AerieCut c) {
-        return sides(0.25 * c.k(), 0, c.z() + shadeHeight(c) + 0.3 * c.k() + 0.02);
+        return sides(HORN_BEND * c.k(), 0, c.z() + shadeHeight(c) + HORN_BEND_HIGH * c.k() + 0.02);
     }
 
     private static double aerieHeight(AerieCut c) {
@@ -206,7 +213,7 @@ final class AerieWorks implements WorkDesign {
     }
 
     private static Pane moonstonePane(AerieCut c) {
-        return new Pane(c.z() + MOON_FOOT + moonstoneHeight(c) * 0.36, 0.112 * c.k(), WorkFooting.GOLD);
+        return new Pane(c.z() + MOON_FOOT + moonstoneHeight(c) * 0.5, 0.112 * c.k(), WorkFooting.GOLD);
     }
 
     private static Pane bloodstonePane(AerieCut c) {
@@ -243,7 +250,7 @@ final class AerieWorks implements WorkDesign {
         BeingPoint tip = c.crystal(w, new BeingPoint(0, 0, crown + 0.06), 0, 0, 0.05 * k,
                 0.2 + c.grown() * 0.35 + (c.fine() ? 0.1 : 0), 0.26, AerieCut.ICE_SIDES, true, frost, pale);
         Pane pane = aeriePane(c);
-        c.window(w, pane.at(), pane.wide(), mix(AERIE, AERIE_DEEP, 0.85), pale);
+        c.window(w, pane.at(), pane.wide(), mix(AERIE, AERIE_DEEP, 0.55), pale);
         return finished(w, p.tier(), tip, AERIE, sides(0.145 * k, 0.01, c.z() + aerieHeight(c) + 0.06));
     }
 
@@ -272,7 +279,7 @@ final class AerieWorks implements WorkDesign {
         BeingPoint tip = c.crystal(w, new BeingPoint(0, 0, cup + high), 0, 0, 0.07 * k, 0.001,
                 0.3 + (c.fine() ? 0.04 : 0), AerieCut.ICE_SIDES, true, RUBY, rose);
         Pane pane = rubyPane(c);
-        c.window(w, pane.at(), pane.wide(), RUBY_DEEP, RUBY_ROSE);
+        c.window(w, pane.at(), pane.wide(), mix(RUBY, RUBY_DEEP, 0.6), rose);
         return finished(w, p.tier(), tip, RUBY,
                 sides(0.21 * c.k(), 0.09 * c.k(), c.z() + RUBY_ROCK_POINT * c.k()));
     }
@@ -296,7 +303,7 @@ final class AerieWorks implements WorkDesign {
         BeingPoint tip = c.crystal(w, new BeingPoint(0, 0, top), 0, 0, 0.035 * k, 0.05, 0.14, AerieCut.ICE_SIDES, true,
                 SHADE_DARK, SHADE_LIGHT);
         Pane pane = shadePane(c);
-        c.window(w, pane.at(), pane.wide(), SHADE_DARKER, SHADE_LIGHT);
+        c.window(w, pane.at(), pane.wide(), SHADE_DARKER, mix(SHADE_STONE, Color.WHITE, 0.35));
         return finished(w, p.tier(), tip, SHADE_LIGHT, hornPerches(c));
     }
 
@@ -327,9 +334,9 @@ final class AerieWorks implements WorkDesign {
                     h + 0.05);
         }
         for (int s = -1; s <= 1; s += 2) {
-            BeingPoint root = new BeingPoint(s * 0.11 * k, 0, crown + 0.08);
-            BeingPoint bend = new BeingPoint(s * 0.25 * k, 0, crown + 0.3 * k);
-            BeingPoint end = new BeingPoint(s * 0.19 * k, 0, crown + 0.62 * k);
+            BeingPoint root = new BeingPoint(s * HORN_ROOT * k, 0, crown + 0.08);
+            BeingPoint bend = new BeingPoint(s * HORN_BEND * k, 0, crown + HORN_BEND_HIGH * k);
+            BeingPoint end = new BeingPoint(s * 0.05 * k, 0, crown + 0.44 * k);
             WorkCut.bar(w, root, 0.044 * k, bend, 0.032 * k, 4, horn);
             WorkCut.bar(w, bend, 0.032 * k, end, 0.003, 4, horn);
         }
@@ -381,9 +388,9 @@ final class AerieWorks implements WorkDesign {
     private static Work moonstone(WorkPose p) {
         BeingSketch w = new BeingSketch();
         AerieCut c = AerieCut.of(p.tier());
-        double z = WorkFooting.lay(w, p.tier(), mix(MARBLE, MARBLE_SHADOW, 0.3), MARBLE);
+        double z = WorkFooting.lay(w, p.tier(), mix(MARBLE, MARBLE_SHADOW, 0.55), MARBLE);
         double k = c.k();
-        Color stone = mix(MOONSTONE, Color.WHITE, 0.35);
+        Color stone = mix(MOONSTONE, Color.WHITE, 0.3);
         Color white = mix(MARBLE, Color.WHITE, 0.3);
         c.rime(w, 0.28 * k, MOONSTONE, stone);
         WorkCut.post(w, 0, 0, z, 0.2 * k, z + 0.08, 0.19 * k, WorkCut.GREAT_SIDES, mix(MARBLE, MARBLE_SHADOW, 0.25));
@@ -434,7 +441,7 @@ final class AerieWorks implements WorkDesign {
         BeingPoint tip = c.crystal(w, new BeingPoint(0, 0, top), 0, 0, 0.05 * k, 0.07, 0.14, AerieCut.ICE_SIDES, true, RUBY,
                 RUBY_ROSE);
         Pane pane = bloodstonePane(c);
-        c.window(w, pane.at(), pane.wide(), mix(stone, Color.BLACK, 0.45), RUBY_ROSE);
+        c.window(w, pane.at(), pane.wide(), mix(stone, Color.BLACK, 0.45), mix(stone, Color.WHITE, 0.35));
         return finished(w, p.tier(), tip, RUBY, hornPerches(c));
     }
 }

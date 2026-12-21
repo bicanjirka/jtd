@@ -31,6 +31,10 @@ record AerieCut(int tier, double z, double k) {
     /** The rime's crystals stand round the foot at these bearings, in degrees, the front (+y) open for the gauge. */
     private static final double[] RIME_BEARINGS = {20, 150, 205, 270, 335};
     private static final double[] RIME_HIGH = {0.15, 0.17, 0.13, 0.19, 0.12};
+    /** Tier IV's window: how wide its frame and its glass, and half its height, in cells. */
+    private static final double WINDOW_FRAME = 0.062;
+    private static final double WINDOW_GLASS = 0.034;
+    private static final double WINDOW_HALF = 0.1;
 
     static AerieCut of(int tier) {
         return new AerieCut(tier, WorkFooting.top(tier), WorkFooting.thick(tier));
@@ -98,17 +102,19 @@ record AerieCut(int tier, double z, double k) {
     }
 
     /**
-     * Tier IV's window up a mass whose face stands {@code wide} out toward the viewer at {@code at}: dark in {@code stone},
-     * with a sill of {@code sill} under it; it is lit only while the Alarm rings.
+     * Tier IV's window up a mass whose face stands {@code wide} out toward the viewer at {@code at}: an arched pane of
+     * {@code glass} in a frame of {@code frame}, alike on every look so that the tier reads alike; lit, the glass takes
+     * the frame's light. Only Tier IV has it.
      */
-    void window(BeingSketch b, double at, double wide, Color stone, Color sill) {
+    void window(BeingSketch b, double at, double wide, Color glass, Color frame) {
         if (!alarmed()) {
             return;
         }
         double[] normal = {0, 1, 0.05};
-        double half = 0.034 * this.k;
-        b.mark(stone, 0.055 * this.k, normal, 0, wide + 0.004, at - 0.14, 0, wide + 0.004, at + 0.14);
-        b.mark(sill, 0.016 * this.k, normal, -half, wide + 0.008, at - 0.17, half, wide + 0.008, at - 0.17);
+        b.mark(frame, WINDOW_FRAME * this.k, normal, 0, wide + 0.004, at - WINDOW_HALF, 0, wide + 0.004,
+                at + WINDOW_HALF);
+        double inner = WINDOW_HALF - (WINDOW_FRAME - WINDOW_GLASS) / 2 * this.k;
+        b.mark(glass, WINDOW_GLASS * this.k, normal, 0, wide + 0.008, at - inner, 0, wide + 0.008, at + inner);
     }
 
     /**

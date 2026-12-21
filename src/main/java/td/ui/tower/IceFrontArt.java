@@ -33,8 +33,8 @@ final class IceFrontArt {
     private static final int FIRST = 8;
     /** A clump grows in over this share of the front's growth since it began to show. */
     private static final double GROWS_IN = 0.2;
-    /** A clump's middle shard reaches back from the edge between these lengths, and is this wide at its root, in cells. */
-    private static final double SHORTEST = 0.2;
+    /** A clump's middle shard reaches out toward the edge between these lengths, and is this wide at its root, in cells. */
+    private static final double SHORTEST = 0.32;
     private static final double LONGEST = 0.42;
     private static final double ROOT_CELLS = 0.11;
     /** A side shard is at least this share of the longest, and the clump fans out by up to this, in radians. */
@@ -42,8 +42,8 @@ final class IceFrontArt {
     private static final double FAN = 0.4;
     private static final float EDGE_CELLS = 0.045f;
     private static final double EDGE_LIT = 0.6;
-    /** A band of the ice just inside the edge, under the crystals, this wide, in cells. */
-    private static final float BAND_CELLS = 0.1f;
+    /** The band of ice the crystals root in, behind the edge, this wide, in cells. */
+    private static final float BAND_CELLS = 0.14f;
     /** The edge is drawn in straight steps this long, in cells, and never fewer than so many round. */
     private static final double STEP_CELLS = 0.25;
     private static final int MIN_STEPS = 24;
@@ -80,12 +80,12 @@ final class IceFrontArt {
                 continue;
             }
             double grown = Math.min(1, (shown - h) / (shown * GROWS_IN));
-            double longest = Math.min(radius,
-                    unit * (SHORTEST + (LONGEST - SHORTEST) * TowerLifeArt.hash(37, c)) * grown);
-            // Grown from behind the edge, the longest reaching it, the rest a little short of it and leaning apart
-            // unevenly: a cluster of crystals, not an arrowhead.
-            double baseX = cx + Math.cos(middle) * (radius - longest);
-            double baseY = cy + Math.sin(middle) * (radius - longest);
+            double deep = Math.min(radius, LONGEST * unit);
+            double longest = deep * (SHORTEST / LONGEST + (1 - SHORTEST / LONGEST) * TowerLifeArt.hash(37, c)) * grown;
+            // Rooted in the band of ice the front drags behind it and pointing out the way it goes, the longest reaching
+            // its edge, the rest short of it and leaning apart unevenly: ice breaking outward, not teeth turned inward.
+            double baseX = cx + Math.cos(middle) * (radius - deep);
+            double baseY = cy + Math.sin(middle) * (radius - deep);
             int shards = FEWEST + (int) (TowerLifeArt.hash(47, c) * (SHARDS - FEWEST + 1));
             double tilt = (TowerLifeArt.hash(53, c) - 0.5) * FAN;
             for (int s = 0; s < shards; s++) {
@@ -109,7 +109,7 @@ final class IceFrontArt {
         }
         Color ice = EffectLooks.color(front.ice());
         double band = Math.min(radius, BAND_CELLS * unit);
-        double inner = radius - band / 2;
+        double inner = Math.max(band / 2, radius - Math.min(radius, LONGEST * unit));
         g2.setColor(BeingPainter.mix(ice, Color.BLACK, SHADED));
         g2.setStroke(new BasicStroke((float) band));
         g2.draw(arcOnBoard(cx, cy, inner, clip, margin, unit));

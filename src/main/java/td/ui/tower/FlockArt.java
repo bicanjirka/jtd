@@ -58,16 +58,16 @@ final class FlockArt {
      */
     private static final double CARRY_SPAN = 0.7;
     private static final double SPAN_STEP = 0.05;
-    private static final double SPELL_RISE = 0.95;
-    private static final double SPELL_APART = 0.5;
-    private static final double CARRY_SPLAY = 0.3;
+    private static final double SPELL_RISE = 2.1;
+    private static final double SPELL_APART = 0.75;
+    private static final double CARRY_SPLAY = 0.45;
     /** How fast they beat their wings, how far, and in how many kept poses from up to down. */
     private static final double SPELL_FLAP_HZ = 2.4;
     private static final double SPELL_BEAT = 0.65;
     private static final int BEAT_STEPS = 6;
     /** Their talons: how thick, and the top of what they carry, in cells over the ground. */
-    private static final double TALON_CELLS = 0.06;
-    private static final double CARRIED_TOP = 0.6;
+    private static final double TALON_CELLS = 0.08;
+    private static final double CARRIED_TOP = 1.55;
     /** Birds come down one after another: the last starts this share of the way later than the first. */
     private static final double PERCH_STAGGER = 0.6;
     /**
@@ -78,8 +78,11 @@ final class FlockArt {
     private static final double LANDING_FOLD = 0.8;
     private static final double LANDING_TURN = 3;
     /** A sitting bird is this share of its span tall; an eagle, which glides, a smaller share. */
-    private static final double SITTING = 0.8;
-    private static final double SITTING_LARGE = 0.6;
+    private static final double SITTING = 1.0;
+    private static final double SITTING_LARGE = 0.8;
+    /** How far a sitting bird leans out over its perch, in radians, and how thick its dark edge is, a share of its height. */
+    private static final double SITTING_LEAN = 0.3;
+    private static final double SITTING_EDGE = 0.1;
 
     /** Up, level, down, and gliding: seen from above a raised or lowered wing is shorter. */
     private enum Wing {
@@ -102,7 +105,7 @@ final class FlockArt {
     private enum Flock {
         TERNS(new Color(0xe8f4f8), 0.24, 0.13, new Color(0x23272e), 3.2, 0.85, 1, false, false),
         EMBERS(new Color(0xff8a52), 0.19, 0.15, EMBER_CORE, 5.0, 1.35, 1, false, false),
-        CROWS(new Color(0x7c8696), 0.26, 0.18, new Color(0x30343c), 2.4, 0.7, -1, true, false),
+        CROWS(new Color(0x586070), 0.26, 0.18, new Color(0x30343c), 2.4, 0.7, -1, true, false),
         EAGLES(new Color(0xb8843e), 0.38, 0.24, new Color(0xf4f0e6), 1.1, 0.45, 1, true, true);
 
         private final Color color;
@@ -139,7 +142,7 @@ final class FlockArt {
     private record SpellEagleLook(int pose, int step, int spanSteps, int scale) {
     }
 
-    private record SittingLook(FlockLook look, boolean right, int scale) {
+    private record SittingLook(FlockLook look, boolean right, boolean upright, int scale) {
     }
 
     private FlockArt() {
@@ -198,7 +201,7 @@ final class FlockArt {
                 float py = perch.y();
                 float floor = perch.floor();
                 if (settle >= 1) {
-                    sitting(g2, birds.look(), flock, px, py, perch.right(), scale, alpha);
+                    sitting(g2, birds.look(), flock, px, py, perch.right(), i % 2 == 1, scale, alpha);
                     continue;
                 }
                 double e = Easing.inOut(settle);
@@ -212,7 +215,7 @@ final class FlockArt {
                 wing = settle > LANDING_GLIDE ? Wing.GLIDE : wing;
                 if (settle > LANDING_FOLD) {
                     float folded = (float) ((settle - LANDING_FOLD) / (1 - LANDING_FOLD));
-                    sitting(g2, birds.look(), flock, px, py, perch.right(), scale, alpha * folded);
+                    sitting(g2, birds.look(), flock, px, py, perch.right(), i % 2 == 1, scale, alpha * folded);
                     alpha *= 1 - folded;
                     wing = Wing.UP;
                 }
@@ -234,10 +237,13 @@ final class FlockArt {
         int spanSteps = (int) Math.round(spanCells / SPAN_STEP);
         double span = spanSteps * SPAN_STEP * scale;
         double heading = eagles.heading();
-        double rise = SPELL_RISE * scale * TowerAnchors.LIFT;
-        double apart = SPELL_APART / 2 * scale * eagles.grown() + span * 0.35;
-        double sideX = -Math.sin(heading) * apart;
-        double sideY = Math.cos(heading) * apart;
+        double grown = Math.clamp(eagles.grown(), 0f, 1f);
+        // From their perches, side by side across the board at their height, out to where they fly abreast of their
+        // heading, high, and back: they leave from and settle onto their own perches, never across the spire.
+        double rise = eagles.homeRise() + (SPELL_RISE * scale * TowerAnchors.LIFT - eagles.homeRise()) * grown;
+        double apart = SPELL_APART / 2 * scale + span * 0.35;
+        double sideX = eagles.homeApart() + (-Math.sin(heading) * apart - eagles.homeApart()) * grown;
+        double sideY = Math.cos(heading) * apart * grown;
         double beats = SPELL_FLAP_HZ * eagles.seconds();
         for (int side = -1; side <= 1; side += 2) {
             float x = (float) (eagles.x() + side * sideX);
@@ -266,17 +272,19 @@ final class FlockArt {
      * A bird sitting with its wings folded, seen from the side and facing out, {@code right} or left, its feet at
      * ({@code x}, {@code y}).
      */
-    private static void sitting(Graphics2D g2, FlockLook look, Flock flock, float x, float y, boolean right, int scale,
-            float alpha) {
+    private static void sitting(Graphics2D g2, FlockLook look, Flock flock, float x, float y, boolean right,
+            boolean upright, int scale, float alpha) {
         double s = sittingHeight(flock, scale);
         Composite composite = g2.getComposite();
         if (alpha < 1f) {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
         }
-        Stamps.paint(g2, new SittingLook(look, right, scale), x, y, s, g -> {
+        Stamps.paint(g2, new SittingLook(look, right, upright, scale), x, y, s, g -> {
             if (!right) {
                 g.scale(-1, 1);
             }
+            // Two birds side by side, one leaning out and one upright, so that a pair is never a mirrored ornament.
+            g.rotate(upright ? 0 : SITTING_LEAN);
             drawSitting(g, flock, s);
         });
         g2.setComposite(composite);
@@ -301,28 +309,38 @@ final class FlockArt {
         breast.lineTo(-0.12 * s, -0.56 * s);
         breast.curveTo(-0.2 * s, -0.36 * s, -0.18 * s, -0.12 * s, 0.02 * s, 0);
         breast.closePath();
-        g.setColor(body);
-        g.fill(breast);
+        // The tail sticks out past the perch, down and back: what makes the outline a bird's and no lobe or bean.
         Path2D.Double back = new Path2D.Double();
         back.moveTo(-0.08 * s, -0.6 * s);
-        back.curveTo(-0.22 * s, -0.4 * s, -0.24 * s, -0.16 * s, -0.3 * s, 0.1 * s);
-        back.lineTo(-0.2 * s, 0.12 * s);
+        back.curveTo(-0.22 * s, -0.4 * s, -0.26 * s, -0.16 * s, -0.42 * s, 0.22 * s);
+        back.lineTo(-0.3 * s, 0.24 * s);
         back.curveTo(-0.06 * s, -0.12 * s, 0.04 * s, -0.36 * s, 0.06 * s, -0.5 * s);
         back.closePath();
-        g.setColor(dark);
-        g.fill(back);
-        double r = 0.13 * s;
-        double hx = 0.08 * s;
-        double hy = -0.7 * s;
+        double r = 0.14 * s;
+        double hx = 0.1 * s;
+        double hy = -0.72 * s;
         Path2D.Double beak = new Path2D.Double();
         beak.moveTo(hx + r * 0.6, hy - r * 0.35);
-        beak.lineTo(hx + r * (flock.fingered ? 1.7 : 2.2), hy + r * 0.1);
+        beak.lineTo(hx + r * (flock.fingered ? 1.8 : 2.3), hy + r * 0.1);
         beak.lineTo(hx + r * 0.6, hy + r * 0.4);
         beak.closePath();
+        Ellipse2D.Double head = new Ellipse2D.Double(hx - r, hy - r, 2 * r, 2 * r);
+        // A dark edge round the whole bird parts it from whatever it sits on, pale marble or dark horn alike.
+        g.setColor(DUSK);
+        g.setStroke(new BasicStroke((float) Math.max(1, SITTING_EDGE * s), BasicStroke.CAP_ROUND,
+                BasicStroke.JOIN_ROUND));
+        g.draw(breast);
+        g.draw(back);
+        g.draw(beak);
+        g.draw(head);
+        g.setColor(body);
+        g.fill(breast);
+        g.setColor(dark);
+        g.fill(back);
         g.setColor(flock == Flock.CROWS ? DUSK : WorkFooting.GOLD);
         g.fill(beak);
         g.setColor(flock.head);
-        g.fill(new Ellipse2D.Double(hx - r, hy - r, 2 * r, 2 * r));
+        g.fill(head);
     }
 
     /**

@@ -60,6 +60,13 @@ final class AerieEffectFrameBuilder {
     /** Whether any Aerie's Alarm sounds in this frame. */
     private boolean alarmSounds;
 
+    /**
+     * Where a spell's eagles leave from and come home to: the ground under the middle of their two perches, how far each
+     * perch stands to the side of it and how high over it, in board pixels.
+     */
+    private record Nest(Vec2 middle, float apart, float rise) {
+    }
+
     /** A wake an Aerie's ice lays, and how far it reaches, in board pixels. */
     private record HeldWake(IceWakeMark mark, float radius) {
     }
@@ -93,16 +100,18 @@ final class AerieEffectFrameBuilder {
         Vec2 top = TowerAnchors.of(look, tier, TowerPose.idle()).topAt(tower.getX(), tower.getY(), this.scale);
         List<FlockDraw.Perch> perches = TowerAnchors.perchesAt(look, tier, (float) tower.getX(), (float) tower.getY(),
                 this.scale);
-        int out = this.spells(tower, aerie, perches.size() < 2 ? top : perchesMiddle(perches));
+        int out = this.spells(tower, aerie, perches.size() < 2 ? new Nest(top, 0f, 0f) : nestOf(perches));
         this.launches.put(new Vec2(tower.getX(), tower.getY()), top);
         this.flock(tower, aerie, tier, top, perches, out, TowerSpriteFrameBuilder.lifeSeconds(tower, this.animationSeconds));
     }
 
-    /** Between the first two perches, on the ground under them, where a spell's eagles leave from and come home to. */
-    private static Vec2 perchesMiddle(List<FlockDraw.Perch> perches) {
+    /** The first two perches, where a spell's eagles leave from and come home to. */
+    private static Nest nestOf(List<FlockDraw.Perch> perches) {
         FlockDraw.Perch left = perches.get(0);
         FlockDraw.Perch right = perches.get(1);
-        return new Vec2((left.x() + right.x()) / 2.0, (left.floor() + right.floor()) / 2.0);
+        Vec2 middle = new Vec2((left.x() + right.x()) / 2.0, (left.floor() + right.floor()) / 2.0);
+        float rise = ((left.floor() - left.y()) + (right.floor() - right.y())) / 2f;
+        return new Nest(middle, Math.abs(right.x() - left.x()) / 2f, rise);
     }
 
     /** Every wake added, as one draw, the weakest ice first so that a stronger lies over it, as it would take it over. */
@@ -138,10 +147,11 @@ final class AerieEffectFrameBuilder {
     }
 
     /**
-     * Its eagles where they fly or carry, leaving from and coming home to {@code home} rather than the tower's middle,
+     * Its eagles where they fly or carry, leaving from and coming home to their perches in {@code nest},
      * and its fronts of ice as far as they have gone; how many of its eagles are out.
      */
-    private int spells(Tower tower, AerieTower aerie, Vec2 home) {
+    private int spells(Tower tower, AerieTower aerie, Nest nest) {
+        Vec2 home = nest.middle();
         SpellMarks marks = aerie.spellMarks();
         Vec2 middle = new Vec2(tower.getX(), tower.getY());
         for (EaglesMark eagles : marks.eagles()) {
@@ -164,7 +174,7 @@ final class AerieEffectFrameBuilder {
                 heading = UP + turn * Math.min(1f, progress / TURN_HOME);
             }
             float grown = leaving ? progress : returning ? 1f - progress : 1f;
-            this.frame.add(new EagleFlightDraw(x, y, (float) heading, grown, carrying, this.scale,
+            this.frame.add(new EagleFlightDraw(x, y, (float) heading, grown, carrying, nest.apart(), nest.rise(), this.scale,
                     (float) this.animationSeconds));
         }
         for (RingMark ring : marks.rings()) {

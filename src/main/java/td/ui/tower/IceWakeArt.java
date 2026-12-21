@@ -34,19 +34,22 @@ final class IceWakeArt {
     private static final int CORNERS = 30;
     /** A corner of the rim lies this share of the radius inside the reach at most. */
     private static final double NOTCH = 0.05;
-    private static final float RIM_CELLS = 0.03f;
-    private static final int RIM_ALPHA = 140;
+    /** The rim: a lit line over a wider shaded one, so that at true size it has the body of frost and not of a wire. */
+    private static final float RIM_CELLS = 0.035f;
+    private static final int RIM_ALPHA = 210;
+    private static final float RIM_SHADE_CELLS = 0.085f;
+    private static final int RIM_SHADE_ALPHA = 150;
     /** A stretch of rim shorter than this many edges is left out: it is the tip of a wake that frost all but covers. */
     private static final int LEAST_STRETCH = 3;
     /** Rime grows in clumps round the rim, a few spikes each, the clumps spread unevenly so no dial forms. */
-    private static final int CLUMPS = 3;
+    private static final int CLUMPS = 4;
     private static final int CLUMP_SPIKES = 3;
     private static final double CLUMP_SPREAD = 0.42;
     /** A spike reaches in from the rim between these shares of the radius, and is this wide at its root, in cells. */
     private static final double SHORTEST = 0.12;
     private static final double LONGEST = 0.34;
-    private static final double SPIKE_CELLS = 0.05;
-    private static final int SPIKE_ALPHA = 175;
+    private static final double SPIKE_CELLS = 0.075;
+    private static final int SPIKE_ALPHA = 215;
     private static final double LIT = 0.5;
     private static final double SHADED = 0.3;
 
@@ -63,10 +66,16 @@ final class IceWakeArt {
             this.frost = frostOf(wakes);
             this.drawn = wakes;
         }
-        g2.setStroke(new BasicStroke(Math.max(1f, RIM_CELLS * wakes.unit()), BasicStroke.CAP_ROUND,
-                BasicStroke.JOIN_ROUND));
+        BasicStroke shade = new BasicStroke(Math.max(1f, RIM_SHADE_CELLS * wakes.unit()), BasicStroke.CAP_ROUND,
+                BasicStroke.JOIN_ROUND);
+        BasicStroke line = new BasicStroke(Math.max(1f, RIM_CELLS * wakes.unit()), BasicStroke.CAP_ROUND,
+                BasicStroke.JOIN_ROUND);
         for (Frost frost : this.frost) {
             Color ice = EffectLooks.color(frost.ice());
+            g2.setStroke(shade);
+            g2.setColor(ColorAlpha.withAlpha(BeingPainter.mix(ice, Color.BLACK, SHADED), RIM_SHADE_ALPHA));
+            g2.draw(frost.rim());
+            g2.setStroke(line);
             g2.setColor(ColorAlpha.withAlpha(BeingPainter.mix(ice, Color.WHITE, LIT), RIM_ALPHA));
             g2.draw(frost.rim());
             g2.setColor(ColorAlpha.withAlpha(BeingPainter.mix(ice, Color.WHITE, LIT), SPIKE_ALPHA));
