@@ -118,12 +118,16 @@ On branch `polish-obelisk`, worktree `C:/Users/juras/AppData/Local/Temp/claude/o
 - **The Sundial and the Moon:** each band one flat lit wedge with the stone's shadow down its middle, fading only along
   its length; no stripes, and its middle no longer the darkest lasting thing on the board. It fades as the wave's end
   settles the stone (O3) and comes back with the next; while Yesterday turns the sun back, sun and moon both take
-  Yesterday's dawn rose, as do the days' notches.
+  Yesterday's dawn pink, crossing over at the day's ends, and the days' notches turn pink with them.
 - **Left as it was:** the ring where the shadow strikes; not seen in this part's films.
 - **Weakest:** the plain field is the faintest of the four on the darkest floors; the Sundial's dark middle is faint.
 
 ## Done with the abilities
 
 - **Knell:** as it rings, the grooves round the crown light for its first part while the stone shakes and its rune
-  flares, and the ring runs out to the field's edge in the field's colour (O7, O4).
-- **Weakest:** the ring is thin and faint for something this rare.
+  flares, and three ripples run out to the field's edge in the field's colour, each fainter than the one before (O7,
+  O4).
+- **Reviewed** with the cues and grounds by Opus: the ring too thin, Yesterday's colour swapping in a frame and the
+  hour shadow too faint blocked, and were redrawn; the Sundial's middle darkened, Yesterday's rose turned pink, apart
+  from the path's salmon, and the lit rune more violet.
+- **Weakest:** the days' notches still turn pink at once; the hour shadow is small at 1x.

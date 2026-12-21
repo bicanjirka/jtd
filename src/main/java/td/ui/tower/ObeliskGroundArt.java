@@ -24,13 +24,13 @@ final class ObeliskGroundArt {
      */
     private static final double SUNDIAL_LIGHT_ROOT = 0.22;
     private static final double SUNDIAL_LIGHT_TIP = 0.42;
-    private static final double SUNDIAL_SHADE_ROOT = 0.11;
-    private static final double SUNDIAL_SHADE_TIP = 0.07;
+    private static final double SUNDIAL_SHADE_ROOT = 0.13;
+    private static final double SUNDIAL_SHADE_TIP = 0.09;
     private static final Color SUNDIAL_DARK = new Color(0x0d0a16);
-    private static final float SUNDIAL_DARK_ALPHA = 0.7f;
+    private static final float SUNDIAL_DARK_ALPHA = 0.85f;
     private static final float SUNDIAL_LIGHT_ALPHA = 0.5f;
     private static final float SUNDIAL_LIGHT_TIP_ALPHA = 0.08f;
-    private static final float SUNDIAL_EDGE_ALPHA = 0.35f;
+    private static final float SUNDIAL_EDGE_ALPHA = 0.2f;
     private static final double SUNDIAL_EDGE_CELLS = 0.02;
     /** The moon's light is cold, and its shadow in it fainter than the sun's. */
     private static final Color MOON_LIGHT = new Color(0x8fb4ff);
@@ -52,7 +52,17 @@ final class ObeliskGroundArt {
      * back, the stones it turns are turned alike apart from the rest, from the same pictures.
      */
     static void sundial(Graphics2D g2, ShadowDraw shadow) {
-        float strength = shadow.alpha();
+        float yesterday = shadow.yesterday();
+        if (yesterday < 1f) {
+            sundial(g2, shadow, shadow.alpha() * (1f - yesterday), false);
+        }
+        if (yesterday > 0f) {
+            sundial(g2, shadow, shadow.alpha() * yesterday, true);
+        }
+    }
+
+    /** {@code shadow} at {@code strength}, in its own light or, {@code backward}, in Yesterday's. */
+    private static void sundial(Graphics2D g2, ShadowDraw shadow, float strength, boolean backward) {
         if (strength <= 0f) {
             return;
         }
@@ -64,7 +74,6 @@ final class ObeliskGroundArt {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, strength));
         }
         boolean moon = shadow.moon();
-        boolean backward = shadow.backward();
         SundialLook look = new SundialLook(shadow.reach(), shadow.cellPixels(), moon, backward);
         Stamps.paintTurnedAlike(g2, look, look, shadow.originX(), shadow.originY(), shadow.headingRadians(),
                 -scale * SUNDIAL_LIGHT_ROOT, -half, reach + half, half, g -> cast(g, reach, scale, moon, backward));

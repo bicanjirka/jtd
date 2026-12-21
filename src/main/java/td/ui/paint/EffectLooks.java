@@ -130,8 +130,8 @@ public final class EffectLooks {
         colors.put(EffectLook.STONE, new Color(236, 214, 168));
         colors.put(EffectLook.CAST, new Color(200, 120, 255));
         colors.put(EffectLook.SUNDIAL, TowerLooks.color(TowerLook.OBELISK));
-        // Dawn's rose, the day before's light.
-        colors.put(EffectLook.YESTERDAY, new Color(0xe0a088));
+        // Dawn's pink, the day before's light, apart from the path's and the Ages field's warm tones.
+        colors.put(EffectLook.YESTERDAY, new Color(0xd98cc8));
         colors.put(EffectLook.HEAVY, new Color(242, 210, 138));
         colors.put(EffectLook.NAPALM, new Color(255, 130, 30));
         colors.put(EffectLook.FROST, new Color(170, 225, 255));

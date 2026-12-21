@@ -26,7 +26,7 @@ import java.util.Map;
 final class ObeliskWorks implements WorkDesign {
 
     private static final Color OBELISK = TowerLooks.color(TowerLook.OBELISK);
-    private static final Color RUNE_LIT = new Color(0xebe4ff);
+    private static final Color RUNE_LIT = new Color(0xc9b8ff);
     private static final Color AGES_FIELD = new Color(0xa08a60);
     private static final Color STILLNESS_FIELD = new Color(0x6a7ac0);
     private static final Color SHADOW_FIELD = new Color(0x494366);
@@ -54,7 +54,9 @@ final class ObeliskWorks implements WorkDesign {
     private static final double HOUR_LIFT = 0.004;
     private static final double[] UP = {0, 0, 1};
     private static final double HOUR_WIDE = 0.9;
-    private static final Color HOUR_SHADE = new Color(0x17, 0x15, 0x1f, 110);
+    private static final Color HOUR_SHADE = new Color(0x17, 0x15, 0x1f, 150);
+    /** The shadow narrows to this share of its width at its tip, as a stone's shadow does. */
+    private static final double HOUR_TIP = 0.4;
 
     private final WorkMarks<RuneKey> runes = new WorkMarks<>();
     private final WorkMarks<HourKey> hours = new WorkMarks<>();
@@ -139,11 +141,13 @@ final class ObeliskWorks implements WorkDesign {
         double wide = cut.wide() * HOUR_WIDE;
         double reach = WorkFooting.footprint(key.tier()) * HOUR_REACH * key.length() / HOUR_LENGTHS;
         BeingSketch m = new BeingSketch();
+        double whole = WorkFooting.footprint(key.tier()) * HOUR_REACH;
         for (WorkFooting.Tread tread : WorkFooting.treads(key.tier(), a)) {
-            double to = Math.min(tread.to() - wide / 2, reach);
+            double across = wide * (1 - (1 - HOUR_TIP) * Math.min(1, tread.from() / whole));
+            double to = Math.min(tread.to() - across / 2, reach);
             if (to > tread.from()) {
                 double z = tread.z() + HOUR_LIFT;
-                m.mark(HOUR_SHADE, wide, UP, tread.from() * cos, tread.from() * sin, z, to * cos, to * sin, z);
+                m.mark(HOUR_SHADE, across, UP, tread.from() * cos, tread.from() * sin, z, to * cos, to * sin, z);
             }
         }
         return new WorkMark(WorkFooting.finished(m), WorkMark.Layer.BEHIND, 0, 0, 0);

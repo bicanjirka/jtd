@@ -34,6 +34,12 @@ final class ObeliskEffectFrameBuilder {
     private static final float WARD_INSET_CELLS = 0.07f;
     /** The knell's ring runs out to the field's edge in this long. */
     private static final int KNELL_RING_TICKS = MomentLength.BEAT.ticks();
+    /** A knell rings out as this many ripples, so far apart in cells, each fainter than the one before it. */
+    private static final int KNELL_RIPPLES = 3;
+    private static final float KNELL_RIPPLE_APART_CELLS = 0.14f;
+    /** Yesterday's colour crosses over across this many moments, so many ticks apart. */
+    private static final int YESTERDAY_SAMPLES = 9;
+    private static final int YESTERDAY_SAMPLE_TICKS = 3;
     /** A strike's flash opens from this share of its reach to all of it as it fades. */
     private static final int STRIKE_TICKS = MomentLength.QUICK.ticks();
     private static final float STRIKE_CELLS = 0.42f;
@@ -70,18 +76,23 @@ final class ObeliskEffectFrameBuilder {
         int rang = obelisk.ticksSinceKnell(this.gameTime);
         if (rang < KNELL_RING_TICKS) {
             float progress = Math.min(1f, (rang + (float) this.interpolationAlpha) / KNELL_RING_TICKS);
-            this.frame.add(new RingDraw(ZoneFrameBuilder.fieldLookFor(obelisk.stoneLook()), x, y, field * progress,
-                    1f - progress));
+            for (int i = 0; i < KNELL_RIPPLES; i++) {
+                float r = field * progress - i * this.scale * KNELL_RIPPLE_APART_CELLS;
+                if (r > 0f) {
+                    this.frame.add(new RingDraw(ZoneFrameBuilder.fieldLookFor(obelisk.stoneLook()), x, y, r,
+                            (1f - progress) / (1 + i)));
+                }
+            }
         }
         float shadowReach = obelisk.shadowReach();
         float awake = 1f - this.calm.calmOf(tower);
         if (shadowReach > 0f && awake > 0f) {
             double heading = obelisk.shadowRadians(this.gameTime, this.interpolationAlpha);
-            boolean backward = obelisk.shadowRunsBackward(this.gameTime, this.interpolationAlpha);
-            this.frame.add(new ShadowDraw(x, y, (float) heading, shadowReach, this.scale, awake, false, backward));
+            float yesterday = this.yesterdayOf(obelisk);
+            this.frame.add(new ShadowDraw(x, y, (float) heading, shadowReach, this.scale, awake, false, yesterday));
             if (obelisk.raisesMoon()) {
                 this.frame.add(new ShadowDraw(x, y, (float) Bearing.normalized(heading + Math.PI), shadowReach,
-                        this.scale, awake, true, backward));
+                        this.scale, awake, true, yesterday));
             }
         }
         this.strikes(obelisk.shadowStrikes().recent());
@@ -105,6 +116,21 @@ final class ObeliskEffectFrameBuilder {
             }
         }
         return marks;
+    }
+
+    /**
+     * How far {@code obelisk}'s shadow has taken Yesterday's colour: the share of the moments round this one at which its
+     * sun runs back, so the colour crosses over at a backward day's ends.
+     */
+    private float yesterdayOf(ObeliskTower obelisk) {
+        int back = 0;
+        for (int i = 0; i < YESTERDAY_SAMPLES; i++) {
+            int at = this.gameTime + (i - YESTERDAY_SAMPLES / 2) * YESTERDAY_SAMPLE_TICKS;
+            if (obelisk.shadowRunsBackward(at, this.interpolationAlpha)) {
+                back++;
+            }
+        }
+        return back / (float) YESTERDAY_SAMPLES;
     }
 
     /** A flash round each enemy the shadow struck a moment ago, opening, holding its strength, then fading. */
