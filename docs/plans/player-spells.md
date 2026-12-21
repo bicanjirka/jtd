@@ -4,11 +4,13 @@
 > Written for one builder who implements every phase in order on the branch `player-spells`, and one reviewer who
 > accepts each phase. **This file and the files in `docs/plans/player-spells/` are all a reader needs.**
 
-**Progress:** phases 1 to 4 are done (phase 4: `66e5a90f8`); phases 3 and 4 are not yet reviewed by Fable. The
-player casts the six tower spells; towers cast them themselves only under the playtest rule, which the balance tools
-and the harness turn on. Next: phase 5, which starts with a rebase onto main (`polish-aerie` is on main). Worktree
-`C:\Users\juras\AppData\Local\Temp\claude\spells\work`; the harness base for the branch is stored (taken before
-phase 2); the short run after phase 4 is within it. Each phase's deviations are in its commit body.
+**Progress:** phases 1 to 7 are done (phase 7: `a271dccc9`); phases 3 to 7 are not yet reviewed by Fable. The
+player casts the six tower spells, the Aerie's two, and the Rift's Tether and Breach, each with a draft look; towers
+cast them themselves only under the playtest rule, which the balance tools and the harness turn on. Next: phases 8 to
+10, starting with a rebase onto main. Worktree `C:\Users\juras\AppData\Local\Temp\claude\spells\work`; the
+harness base for the branch is stored (taken before phase 2); the `--full` run after phase 7 is within for tick, frame
+build and paint, and over only on the side panels' pulse, which the branch does not touch. Each phase's deviations are
+in its commit body.
 
 ## How to read this plan
 
