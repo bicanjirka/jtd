@@ -135,6 +135,7 @@ public final class EffectLooks {
         colors.put(EffectLook.HEAVY, new Color(242, 210, 138));
         colors.put(EffectLook.NAPALM, new Color(255, 130, 30));
         colors.put(EffectLook.FROST, new Color(170, 225, 255));
+        colors.put(EffectLook.FROST_DEEP, new Color(0x3a86c8));
         colors.put(EffectLook.FLARE, ZoneLooks.color(ZoneLook.FLARE));
         colors.put(EffectLook.LOB_SHADOW, new Color(0x6a, 0x70, 0x84, 125));
         colors.put(EffectLook.MISSILE, new Color(0x5c, 0xc4, 0xe2));

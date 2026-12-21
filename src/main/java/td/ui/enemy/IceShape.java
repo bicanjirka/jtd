@@ -18,7 +18,15 @@ final class IceShape {
     private static final double TOP_SHIFT_X = 0.05;
     private static final double TOP_SHIFT_Y = 0.06;
 
+    /** By this share of the thaw its top has melted, and the tint it laid on the body with it. */
+    private static final float TOP_MELTED = 0.4f;
+
     private IceShape() {
+    }
+
+    /** How much of the top is left at {@code thawed}, the share of the thaw gone by. */
+    static float topLeft(float thawed) {
+        return Math.max(0f, 1f - thawed / TOP_MELTED);
     }
 
     /** How many blocks of ice there are to choose from. */

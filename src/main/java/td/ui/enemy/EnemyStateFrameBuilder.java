@@ -138,11 +138,14 @@ final class EnemyStateFrameBuilder {
                 : null;
     }
 
-    /** The tint the ice lays on the body it holds. */
-    static EnemyTintDraw frozen(DefinedEnemyMob mob, Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at) {
-        return active.contains(EffectKind.FREEZE)
-                ? new EnemyTintDraw(body, tintOf(mob.appearance().lastIce()), 1f, at.signAlpha())
-                : null;
+    /**
+     * The tint the ice lays on the body it holds, fading as the top of the ice melts while {@code thaw}, the ice's
+     * breaking or {@code null}, runs.
+     */
+    static EnemyTintDraw frozen(DefinedEnemyMob mob, Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at,
+                                EnemyBurstDraw thaw) {
+        float left = active.contains(EffectKind.FREEZE) ? 1f : thaw == null ? 0f : IceShape.topLeft(thaw.progress());
+        return left > 0f ? new EnemyTintDraw(body, tintOf(mob.appearance().lastIce()), 1f, at.signAlpha() * left) : null;
     }
 
     static EnemyIceDraw ice(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, int iceVariant,

@@ -34,6 +34,7 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The bodies of four bosses: Talos, the Storm Twins, the Minotaur, the Warden | Shipped 2026-12-21 |
 | The Burst's shots: the stone in flight, the Arc's forked tail and its jumps (the Shockwave's and the Storm Cloud's bolts with them), the Hexer's orb, sparks and souls flying home | Shipped 2026-12-21 |
 | The Burst's spells: the Thunderstrike's and the Storm Cloud's storm, the Shockwave's ring, the Effigy's doll, the Doom's bite | Shipped 2026-12-21 |
+| The ice on a frozen enemy, in all three ices, and its breaking: the colour pass | Shipped 2026-12-21 |
 | The Aerie's nest and birds, and what is left over | Not started |
 
 Status marks: ✅ settled by the requester, ❔ needs the requester's answer, ⭐ the proposed answer.

@@ -16,6 +16,7 @@ import td.ui.render.BoardReadouts;
 import td.ui.render.BossDraw;
 import td.ui.render.EnemyBeltDraw;
 import td.ui.render.EnemyBodyDraw;
+import td.ui.render.EnemyBurstDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyEggDraw;
 import td.ui.render.EnemyFadeDraw;
@@ -444,7 +445,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.poisoned(mob, active, body, at));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.poison(mob, active, at, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.chill(mob, active, body, at, this.gameTime));
-        this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.frozen(mob, active, body, at));
+        EnemyBurstDraw thaw = EnemyStateFrameBuilder.thaw(mob, active, at, eggWidth, eggHeight, this.gameTime);
+        this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.frozen(mob, active, body, at, thaw));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.ice(mob, active, at, iceVariant, iceScale));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.burn(mob, active, at, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.soulfire(mob, active, at, this.gameTime));
@@ -455,7 +457,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addBoss(before);
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.shieldBreak(mob, at, eggWidth, eggHeight, this.gameTime,
                 this.interpolationAlpha));
-        this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.thaw(mob, active, at, eggWidth, eggHeight, this.gameTime));
+        this.addIfAny(this.overlayDraws, thaw);
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.tollRipple(mob, at, y, this.gameTime));
         this.placeIfAny(EnemyMomentFrameBuilder.critSpark(mob, x, middle, this.gameTime));
         this.overlays(mob, x, y, ringRadius, supportAura, at.signAlpha());

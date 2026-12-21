@@ -2,11 +2,13 @@ package td.ui.enemy;
 
 import td.ui.being.BeingPainter;
 import td.ui.paint.Easing;
+import td.ui.paint.EffectLooks;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
+import td.ui.render.EffectLook;
 import td.ui.render.EnemyBurstDraw;
 import td.ui.render.EnemyIceDraw;
 import td.ui.render.EnemyRimDraw;
@@ -23,6 +25,7 @@ import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
+import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
 
@@ -41,14 +44,18 @@ final class EnemyStateArt {
     /** The tint the ice lays on the body seen through it: pale ice adds little, dark ice more. */
     private static final float FROST_TINT_ALPHA = 0.25f;
     private static final float DARK_ICE_TINT_ALPHA = 0.34f;
+    /** Smoky ice dims the body it holds rather than colouring it. */
+    private static final float SMOKY_ICE_TINT_ALPHA = 0.45f;
 
     /** Where the one fixed light falls from on the ice: the top left, in screen space. */
     private static final double LIGHT_X = -0.6;
     private static final double LIGHT_Y = -0.8;
-    private static final Color ICE_DEEP = new Color(0x16243a);
-    private static final double ICE_TOP_ALPHA = 0.42;
-    private static final double ICE_FACET_ALPHA = 0.42;
-    private static final double ICE_FACET_LIT_ALPHA = 0.3;
+    /** How much more a facet square to the light hides than one turned away. */
+    private static final double ICE_FACET_LIT_ALPHA = 0.25;
+    /** The lit edge round the ice's lit side: how wide, as a share of the ice, and from what light a facet carries it. */
+    private static final double ICE_EDGE_WIDTH = 0.07;
+    private static final double ICE_EDGE_FROM = 0.6;
+    private static final double ICE_EDGE_ALPHA = 0.85;
     /** The glint on the ice's lit side, where it sits and its arm, as shares of the ice. */
     private static final double ICE_GLINT_X = -0.5;
     private static final double ICE_GLINT_Y = -0.42;
@@ -58,10 +65,6 @@ final class EnemyStateArt {
     private static final float ICE_GLINT_LEAST = 2.6f;
     /** Kept ice is sized in steps of this many to a board pixel. */
     private static final float ICE_STEPS_PER_PIXEL = 2f;
-    private static final Color FROST = MarkerLooks.color(MarkerLook.FREEZE);
-    private static final Color RUBY = new Color(0xD0, 0x40, 0x5A);
-    private static final Color SHADE = new Color(0x5A, 0x60, 0x74);
-    private static final Color SHADE_GLINT = new Color(0xA6, 0xE8, 0xC8);
 
     /** The Toll ripple: how far past the body it runs, and how strong it starts. */
     private static final float RIPPLE_REACH = 1.8f;
@@ -93,15 +96,35 @@ final class EnemyStateArt {
     private EnemyStateArt() {
     }
 
-    /** One ice in the fixed light: its own colour and the glint on its lit side. */
-    private record Ice(Color color, Color glint) {
+    /**
+     * One ice in the fixed light: the tone of its facets turned away, its own and its lit; the edge and glint on its lit
+     * side; how much its top and its facets hide of the body inside.
+     */
+    private record Ice(Color deep, Color body, Color lit, Color edge, double topAlpha, double facetAlpha) {
 
         static Ice of(IceLook look) {
             return switch (look) {
-                case FROST -> new Ice(FROST, Color.WHITE);
-                case RUBY -> new Ice(RUBY, Color.WHITE);
-                case SHADE -> new Ice(SHADE, SHADE_GLINT);
+                // Clear ice: a see-through top, so the body inside stays known, and facets that turn a true blue away
+                // from the light, where a grey one reads as stone.
+                case FROST -> new Ice(EffectLooks.color(EffectLook.FROST_DEEP), EffectLooks.color(EffectLook.FROST),
+                        BeingPainter.mix(EffectLooks.color(EffectLook.FROST), Color.WHITE, 0.6), Color.WHITE, 0.3, 0.55);
+                case RUBY -> new Ice(EffectLooks.color(EffectLook.RUBY_DARK), EffectLooks.color(EffectLook.RUBY),
+                        EffectLooks.color(EffectLook.RUBY_LIT), Color.WHITE, 0.38, 0.5);
+                // Smoked glass: dark enough to tell from frost by value alone, lit in the Shade's own pale green.
+                case SHADE -> new Ice(EffectLooks.color(EffectLook.SHADE_DARK), EffectLooks.color(EffectLook.SHADE_STONE),
+                        EffectLooks.color(EffectLook.SHADE), EffectLooks.color(EffectLook.SHADE_RIM), 0.5, 0.62);
             };
+        }
+
+        /** The top's tone, between its own and its lit. */
+        Color top() {
+            return BeingPainter.mix(this.body, this.lit, 0.35);
+        }
+
+        /** A facet's tone at {@code light}: deep turned away, its own colour half lit, its lit tone square to the light. */
+        Color facet(double light) {
+            return light < 0.5 ? BeingPainter.mix(this.deep, this.body, light * 2)
+                    : BeingPainter.mix(this.body, this.lit, (light - 0.5) * 2);
         }
     }
 
@@ -182,21 +205,38 @@ final class EnemyStateArt {
         g2.setComposite(composite);
     }
 
-    /** Six facets round a flat top, each toned by how it faces the fixed light, and a glint on the lit side. */
+    /**
+     * Six facets round a flat top, each toned by how it faces the fixed light, a crisp edge along the lit side and a glint
+     * there.
+     */
     private static void drawIce(Graphics2D g, Ice ice, int variant, double r) {
         double[][] outer = IceShape.corners(variant, r);
         double[][] inner = IceShape.topCorners(variant, r);
-        Color deep = BeingPainter.mix(ice.color(), ICE_DEEP, 0.4);
-        Color pale = BeingPainter.mix(ice.color(), Color.WHITE, 0.62);
-        g.setColor(EnemyEffects.faded(BeingPainter.mix(ice.color(), Color.WHITE, 0.3), ICE_TOP_ALPHA));
+        g.setColor(EnemyEffects.faded(ice.top(), ice.topAlpha()));
         g.fill(FlatShapes.polygon(inner));
         for (int i = 0; i < IceShape.SIDES; i++) {
             double lit = facetLight(i);
-            g.setColor(EnemyEffects.faded(BeingPainter.mix(deep, pale, lit), ICE_FACET_ALPHA + ICE_FACET_LIT_ALPHA * lit));
+            g.setColor(EnemyEffects.faded(ice.facet(lit), ice.facetAlpha() + ICE_FACET_LIT_ALPHA * lit));
             g.fill(facet(outer, inner, i));
         }
-        g.setColor(EnemyEffects.faded(ice.glint(), ICE_GLINT_ALPHA));
+        Stroke stroke = g.getStroke();
+        edge(g, ice, r, ICE_EDGE_ALPHA);
+        for (int i = 0; i < IceShape.SIDES; i++) {
+            if (facetLight(i) >= ICE_EDGE_FROM) {
+                int j = (i + 1) % IceShape.SIDES;
+                g.draw(new Line2D.Double(outer[i][0], outer[i][1], outer[j][0], outer[j][1]));
+            }
+        }
+        g.setStroke(stroke);
+        g.setColor(EnemyEffects.faded(ice.edge(), ICE_GLINT_ALPHA));
         g.fill(glint(r * ICE_GLINT_X, r * ICE_GLINT_Y, Math.max(ICE_GLINT_LEAST / deviceZoom(g), ICE_GLINT_ARM * r)));
+    }
+
+    /** Sets up the lit edge of {@code ice} at {@code r}, as strong as {@code alpha}. */
+    private static void edge(Graphics2D g, Ice ice, double r, double alpha) {
+        g.setStroke(new BasicStroke((float) Math.max(1 / deviceZoom(g), ICE_EDGE_WIDTH * r), BasicStroke.CAP_ROUND,
+                BasicStroke.JOIN_ROUND));
+        g.setColor(EnemyEffects.faded(ice.edge(), alpha));
     }
 
     /** How much facet {@code i} faces the fixed light: 0 turned away, 1 square to it. */
@@ -255,13 +295,12 @@ final class EnemyStateArt {
         int variant = Math.floorMod((int) burst.seed(), IceShape.variants());
         double[][] outer = IceShape.corners(variant, r);
         double[][] inner = IceShape.topCorners(variant, r);
-        Color deep = BeingPainter.mix(ice.color(), ICE_DEEP, 0.4);
-        Color pale = BeingPainter.mix(ice.color(), Color.WHITE, 0.62);
-        double top = burst.alpha() * Math.max(0, 1 - apart * 2.5);
+        double top = burst.alpha() * IceShape.topLeft(apart);
         AffineTransform save = g2.getTransform();
+        Stroke stroke = g2.getStroke();
         g2.translate(burst.x(), burst.y());
         if (top > 0) {
-            g2.setColor(EnemyEffects.faded(BeingPainter.mix(ice.color(), Color.WHITE, 0.3), ICE_TOP_ALPHA * top));
+            g2.setColor(EnemyEffects.faded(ice.top(), ice.topAlpha() * top));
             g2.fill(FlatShapes.polygon(inner));
         }
         double shown = burst.alpha() * Math.min(1, (1 - apart) * 1.6);
@@ -279,14 +318,19 @@ final class EnemyStateArt {
             double size = 1 - 0.6 * apart;
             at.scale(size, size);
             at.translate(-cx, -cy);
-            g2.setColor(EnemyEffects.faded(BeingPainter.mix(deep, pale, lit), (ICE_FACET_ALPHA + ICE_FACET_LIT_ALPHA * lit) * shown));
+            g2.setColor(EnemyEffects.faded(ice.facet(lit), (ice.facetAlpha() + ICE_FACET_LIT_ALPHA * lit) * shown));
             g2.fill(at.createTransformedShape(facet(outer, inner, i)));
+            if (lit >= ICE_EDGE_FROM) {
+                edge(g2, ice, r, ICE_EDGE_ALPHA * shown);
+                g2.draw(at.createTransformedShape(new Line2D.Double(outer[i][0], outer[i][1], outer[j][0], outer[j][1])));
+            }
             if (i % 2 == 0) {
                 Point2D spark = at.transform(new Point2D.Double(outer[i][0] * 0.7 + outer[j][0] * 0.3,
                         outer[i][1] * 0.7 + outer[j][1] * 0.3), null);
-                Glows.paint(g2, spark.getX(), spark.getY(), Math.max(2, 0.3 * r), ice.glint(), 0.7 * shown);
+                Glows.paint(g2, spark.getX(), spark.getY(), Math.max(2, 0.3 * r), ice.edge(), 0.7 * shown);
             }
         }
+        g2.setStroke(stroke);
         g2.setTransform(save);
     }
 
@@ -314,15 +358,15 @@ final class EnemyStateArt {
                 g2.fill(body);
             }
             case FREEZE -> {
-                g2.setColor(EnemyEffects.faded(FROST, FROST_TINT_ALPHA * tint.alpha()));
+                g2.setColor(EnemyEffects.faded(EffectLooks.color(EffectLook.FROST), FROST_TINT_ALPHA * tint.alpha()));
                 g2.fill(body);
             }
             case RUBY_FREEZE -> {
-                g2.setColor(EnemyEffects.faded(RUBY, DARK_ICE_TINT_ALPHA * tint.alpha()));
+                g2.setColor(EnemyEffects.faded(EffectLooks.color(EffectLook.RUBY), DARK_ICE_TINT_ALPHA * tint.alpha()));
                 g2.fill(body);
             }
             case SHADE_FREEZE -> {
-                g2.setColor(EnemyEffects.faded(SHADE, DARK_ICE_TINT_ALPHA * tint.alpha()));
+                g2.setColor(EnemyEffects.faded(EffectLooks.color(EffectLook.SHADE_DARK), SMOKY_ICE_TINT_ALPHA * tint.alpha()));
                 g2.fill(body);
             }
         }

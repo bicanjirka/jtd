@@ -33,6 +33,8 @@ public enum EffectLook implements ColorRole {
     HEAVY,
     NAPALM,
     FROST,
+    /** A frost's ice where it turns from the light. */
+    FROST_DEEP,
     /** A flare, in its ground's colour. */
     FLARE,
     /** The veil a lobbed shot casts on the ground: lighter than the floors, so it shows on the darkest of them. */
