@@ -300,7 +300,7 @@ flowchart LR
   wave tick for tick. The engine keeps one as each wave is sent, the checkpoint a restart puts
   back, and the balance tools start plays from saves.
 - **Previews.** The `jtd-run` skill's `PreviewBoard` and `PreviewEnemy` render a board or an enemy
-  to PNG, headless.
+  to PNG, headless; `PreviewBoard` also films a stage of its own, and `LookFilm` one look over its progress.
 - Logs: one file per run under `logs/`. Tests log quietly.
 - Records: [0039](adr/0039-balance-is-measured-in-stages-on-one-scale.md),
   [0021](adr/0021-a-wave-starts-from-its-save.md),

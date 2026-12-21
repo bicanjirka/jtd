@@ -59,8 +59,8 @@ run the part as one of its families. The style is `docs/UI.md`, "The flat style"
   otherwise.
 - **One worktree a tower,** made by its first drawing part and kept to its wrap-up, with `before` beside it. The tower's
   document names both paths and the commit of `before`.
-- **Pictures come from `tower_sheets.py`** (`jtd-run`). A scratch script is for what it cannot show; what a second tower
-  would need as well goes into it.
+- **Pictures come from `tower_sheets.py`** (`jtd-run`). What it cannot show is filmed on a stage or by `LookFilm` (`jtd-run`),
+  never by a scratch script; what a second tower would need as well goes into `tower_sheets.py`.
 - **Who does what.** Opus draws, judges and talks to the owner. Sonnet gathers the inventory's facts and renders. Opus
   reviews `body`, and `cues` with `shots`, from ready films. Fable reviews the whole tower once, in `wrapup`, before the
   owner's last look. A build, a test run, a render or a speed run is a command, never an agent.
