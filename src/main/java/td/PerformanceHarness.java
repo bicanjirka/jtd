@@ -14,6 +14,7 @@ import td.ui.hud.DrawKindPaintClock;
 import td.ui.hud.DrawKindReport;
 import td.ui.hud.FamilyPaintClock;
 import td.ui.hud.FramePaintTimer;
+import td.ui.hud.PanelPulseReport;
 import td.ui.hud.PanelPulseTimer;
 import td.ui.number.DamageNumberMode;
 import td.ui.render.PaintFamily;
@@ -43,8 +44,10 @@ import java.util.stream.Collectors;
  * so its passes differ only by what else the machine does: a figure is judged by the median of the passes' p99, printed
  * with their spread. A tool run on demand, not a test.
  * <p>
- * With each painted frame it times a pulse of the side panels on the event dispatch thread and the paint of them
- * ({@link PanelPulseTimer}), with a tower of each type and then an enemy selected in turn.
+ * Every few ticks, about as often as the live game's render pulse comes at super-fast speed, it times a pulse of the side
+ * panels on the event dispatch thread and the paint of them ({@link PanelPulseTimer}), with a tower of each type and
+ * then an enemy selected in turn. A pass holds too few of their slowest for its own p99, so theirs is that of every
+ * pulse of the run. {@code --pulses} prints their time by how each showed the Info pane's sheet, and the slowest.
  * <p>
  * A plain run is brief: it paints at 2x only, and its {@link HarnessVerdict} sends what comes near a limit to
  * {@code --full}, which plays the same board and rounds for longer and paints at 1x too. {@code --store} keeps a run as
@@ -92,6 +95,8 @@ public final class PerformanceHarness {
     // Painting is slower than building, and the run's length is the paint's; a pass's p99 still rests on several of its
     // slowest painted frames.
     private static final int PAINT_EVERY = 20;
+    // A render pulse sees as much of the game change as the ticks of one 60 fps frame at super-fast speed.
+    private static final int PULSE_EVERY = 6;
     // Each selection stays for several painted frames, and a play comes to every tower type and the enemy.
     private static final int TICKS_PER_SELECTION = 10 * PAINT_EVERY;
     private static final double SECONDS_PER_HELD_FRAME = 1.0 / 60;
@@ -197,9 +202,12 @@ public final class PerformanceHarness {
             }
             if ((before + tick) % PAINT_EVERY == 0) {
                 this.paint(frame, tick, measured.plays, measured.played);
+            }
+            if ((before + tick) % PULSE_EVERY == 0) {
                 PanelPulseTimer.Taken pulse = this.panels.pulse(frame);
                 measured.panelRefreshes.add(pulse.refresh());
                 measured.panelPaints.add(pulse.paint());
+                measured.pulses.add(measured.plays + 1, tick, pulse);
             }
             measured.notePeaks(engine, renderer);
             while (standstill.isOn() && measured.mayHoldMore()) {
@@ -291,6 +299,9 @@ public final class PerformanceHarness {
                 List.of(OptionalDouble.empty(), OptionalDouble.of(PANEL_PAINT_P99_BUDGET_MILLIS)), base).ifPresent(figures::addAll);
         this.measured.played.drawKinds.lines("Paint (2x)").forEach(System.out::println);
         this.measured.held.drawKinds.lines("Held (2x)").forEach(System.out::println);
+        if (this.flags.byPulse()) {
+            this.measured.pulses.lines().forEach(System.out::println);
+        }
         System.out.println(this.measured.game.describe() + base.map(earlier -> earlier.game().equals(this.measured.game.describe())
                 ? ", as the base" : "; the base played another (" + earlier.game() + "), so what differs may be the game").orElse(""));
         if (!this.measured.lacking.isEmpty()) {
@@ -345,7 +356,7 @@ public final class PerformanceHarness {
                 .within(this.loadout.judged() == HarnessLoadout.Judged.NONE ? OptionalDouble.empty() : limits.get(1));
         System.out.printf(Locale.ROOT, "%-12s p50 %8.3f %s%s  p99 %8.3f %s%s (passes %.3f-%.3f)  max %8.3f %s%n", name,
                 typical.value(), word, beside(typical, base), worst.value(), word, beside(worst, base),
-                taken.passP99s().getFirst() / unit, taken.passP99s().getLast() / unit, taken.max() / unit, word);
+                taken.passes().p99s().getFirst() / unit, taken.passes().p99s().getLast() / unit, taken.max() / unit, word);
         return Optional.of(List.of(typical, worst));
     }
 
@@ -381,7 +392,8 @@ public final class PerformanceHarness {
         private static final String PROFILED = "--jfr";
         private static final String BY_FAMILY = "--shares";
         private static final String BY_DRAW_KIND = "--draws";
-        private static final Set<String> SWITCHES = Set.of(FULL, STORED, PROFILED, BY_FAMILY, BY_DRAW_KIND);
+        private static final String BY_PULSE = "--pulses";
+        private static final Set<String> SWITCHES = Set.of(FULL, STORED, PROFILED, BY_FAMILY, BY_DRAW_KIND, BY_PULSE);
         private static final String NUMBERS = "numbers=";
         private static final Map<String, Observed> OBSERVED = Map.of("observe=one", Observed.ONE, "observe=all", Observed.ALL);
 
@@ -416,6 +428,10 @@ public final class PerformanceHarness {
             return this.switches.contains(BY_DRAW_KIND);
         }
 
+        boolean byPulse() {
+            return this.switches.contains(BY_PULSE);
+        }
+
         /** The damage numbers' mode the board is loaded with: Off unless {@code numbers=} names another. */
         private static DamageNumberMode numbersOf(List<String> given) {
             return given.stream().filter(arg -> arg.startsWith(NUMBERS)).findFirst()
@@ -429,12 +445,12 @@ public final class PerformanceHarness {
     /** What the frames of one kind took: to build, and those painted to paint. */
     private static final class FrameSamples {
 
-        private final PassSamples builds = new PassSamples();
-        private final PassSamples bytes = new PassSamples();
-        private final PassSamples paints = new PassSamples();
-        private final PassSamples largeWindowPaints = new PassSamples();
+        private final PassSamples builds = PassSamples.byPass();
+        private final PassSamples bytes = PassSamples.byPass();
+        private final PassSamples paints = PassSamples.byPass();
+        private final PassSamples largeWindowPaints = PassSamples.byPass();
         private final Map<PaintFamily, PassSamples> families = Arrays.stream(PaintFamily.values()).collect(Collectors
-                .toMap(Function.identity(), _ -> new PassSamples(), (one, _) -> one, () -> new EnumMap<>(PaintFamily.class)));
+                .toMap(Function.identity(), _ -> PassSamples.byPass(), (one, _) -> one, () -> new EnumMap<>(PaintFamily.class)));
         private final DrawKindReport drawKinds = new DrawKindReport();
 
         private void endPass() {
@@ -446,12 +462,14 @@ public final class PerformanceHarness {
     /** What the passes of a run came to. */
     private static final class Measured {
 
-        private final PassSamples ticks = new PassSamples();
+        private final PassSamples ticks = PassSamples.byPass();
         private final FrameSamples played = new FrameSamples();
         /** The frames of the game held still by a boss's turn. */
         private final FrameSamples held = new FrameSamples();
-        private final PassSamples panelRefreshes = new PassSamples();
-        private final PassSamples panelPaints = new PassSamples();
+        // A pass holds too few of their slowest pulses for its own p99 to stand still from run to run.
+        private final PassSamples panelRefreshes = PassSamples.pooled();
+        private final PassSamples panelPaints = PassSamples.pooled();
+        private final PanelPulseReport pulses = new PanelPulseReport();
         private final GameProof game = new GameProof();
         private int heldBeforePass;
         private int plays;

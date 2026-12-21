@@ -24,7 +24,8 @@ p50 of every sample or the median of the measured passes' p99, printed with thei
 still have rows of their own (Held), against the same budget. "Panel pulse" is what one render pulse has the EDT do for the
 side panels (the Upgrades panel's states, the Info pane's sheet and its layout), "Panel paint" the paint of both whole, which
 the game does only where something changed; a tower of each type and then an enemy is selected in turn. The click that
-selects is not timed.
+selects is not timed. A pulse comes every six ticks, as often as at super-fast speed, and a pass holds too few of the
+slowest for a p99 of its own: the panels' p99 is that of every pulse of the run.
 
 ### Which run when
 
@@ -39,7 +40,7 @@ Every run is `mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness -D
 | `only=<TYPE>`, `zones`, `hexes`, `nukes`, `beacons` | a tower on every cell, most of one kind; never judged | 1 to 2 min | to learn what a look costs in a crowd: report it, don't tune to it |
 | `--full` | the same board and rounds at 1x and 2x, five long passes | 2.5 min | once a feature, in the background, before its last commit; and when a short run says `CLOSE` |
 | `rounds=all` | the whole level, judged on p99 only | 35 s | when you changed an enemy the last rounds do not send |
-| `--draws`, `--shares`, `--jfr` | any of them, and where the time went | adds to it | only after a run said `SLOWER`, `CLOSE` or `OVER` |
+| `--draws`, `--shares`, `--pulses`, `--jfr` | any of them, and where the time went | adds to it | only after a run said `SLOWER`, `CLOSE` or `OVER` |
 
 The last lines of a run say what it comes to:
 
@@ -97,6 +98,7 @@ Further flags, with any loadout:
 |---|---|
 | `--shares` | paints each painted frame once more at 2x, timed family by family (`td.ui.render.PaintFamily`: ground and fields, what stands on zones, towers, enemies, shots with impacts and fire, signals), and reports each family's p50 and p99; the judged paints stay untimed inside |
 | `--draws` | paints each painted frame once more at 2x, timed by the kind of draw (a draw record's class, or one of `td.ui.board.BoardStage`), and prints a table for the frames in play and one for the held: each kind's mean over all frames, over the middle fifth and over the slowest 2 %, its own p99, and what filled the twelve slowest frames. `(first sights)` is what pictures painted for the first time took, counted in their kinds too; `(outside the kinds)` is mostly pictures painted ahead in the time a cheap frame leaves |
+| `--pulses` | prints the panel pulses' time by how each showed the Info pane's sheet (the same sheet, written over the one shown, or a fresh document), and the twelve slowest pulses split into the Upgrades panel's refresh, the sheet, the layout and the paint |
 | `--jfr` | records the measured passes with Flight Recorder to `target/perf.jfr` and prints the top CPU and allocation per phase; for the EDT's stacks, `jfr print --stack-depth 300` |
 | `numbers=auto`, `numbers=all` | loads the board with damage numbers in that mode (they are Off otherwise); the report gives the most on screen at once |
 | `observe=one`, `observe=all` | keeps one enemy, or every enemy, observed as the dev panel's Observe does, each writing its trace to the log: what a trace costs, not what the budget is for |

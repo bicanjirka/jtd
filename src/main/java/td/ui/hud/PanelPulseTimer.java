@@ -1,11 +1,13 @@
 package td.ui.hud;
 
 import td.tower.Tower;
+import td.ui.render.InfoSheet;
 import td.ui.render.RenderFrame;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
 import javax.swing.SwingUtilities;
+import javax.swing.text.Document;
 
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -24,15 +26,37 @@ public final class PanelPulseTimer {
 
     private final BufferedImage canvas = new BufferedImage(PanelGameConsole.WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
     private Optional<PanelGameConsole> console = Optional.empty();
-    private Taken last = new Taken(0, 0);
+    private Taken last = new Taken(0, 0, new Refresh(0, 0, 0, SheetWrite.UNCHANGED));
 
     /**
      * What one pulse took, in nanoseconds.
      *
      * @param refresh reading the selected tower's tree or the enemy anew, showing the sheet and laying it out
      * @param paint   the paint of the whole console, which the game paints only where something changed
+     * @param parts   what the refresh went to
      */
-    public record Taken(long refresh, long paint) {
+    public record Taken(long refresh, long paint, Refresh parts) {
+    }
+
+    /**
+     * What a pulse's refresh went to, in nanoseconds.
+     *
+     * @param tree    reading the Upgrades panel's node states
+     * @param sheet   showing the Info pane's sheet
+     * @param layout  laying the console out
+     * @param written how the sheet was shown
+     */
+    public record Refresh(long tree, long sheet, long layout, SheetWrite written) {
+    }
+
+    /** How a pulse showed the Info pane's sheet. */
+    public enum SheetWrite {
+        /** It was the sheet shown already. */
+        UNCHANGED,
+        /** Written over the sheet shown. */
+        IN_PLACE,
+        /** Written into a document of its own. */
+        FRESH
     }
 
     /** Shows {@code world}, with nothing selected, in the one console of every play. */
@@ -60,10 +84,10 @@ public final class PanelPulseTimer {
         onEventThread(() -> {
             PanelGameConsole shown = this.console.orElseThrow();
             long start = System.nanoTime();
-            refresh(shown, frame);
+            Refresh parts = refresh(shown, frame);
             long refreshed = System.nanoTime();
             this.paint(shown);
-            this.last = new Taken(refreshed - start, System.nanoTime() - refreshed);
+            this.last = new Taken(refreshed - start, System.nanoTime() - refreshed, parts);
         });
         return this.last;
     }
@@ -76,14 +100,23 @@ public final class PanelPulseTimer {
         return console;
     }
 
-    private static void refresh(PanelGameConsole console, RenderFrame frame) {
+    private static Refresh refresh(PanelGameConsole console, RenderFrame frame) {
+        long start = System.nanoTime();
         console.refreshSelected();
+        long tree = System.nanoTime();
         PanelTowerInfo info = console.getTowerInfo();
+        InfoSheet before = info.shownSheet();
+        Document document = info.sheetDocument();
         frame.towerSheet().ifPresent(info::showTowerSheet);
         if (!info.hasSelectedTower()) {
             frame.enemyInspection().ifPresent(info::showSheet);
         }
+        long sheet = System.nanoTime();
         console.validate();
+        long laidOut = System.nanoTime();
+        SheetWrite written = info.shownSheet() == before ? SheetWrite.UNCHANGED
+                : info.sheetDocument() == document ? SheetWrite.IN_PLACE : SheetWrite.FRESH;
+        return new Refresh(tree - start, sheet - tree, laidOut - sheet, written);
     }
 
     private void paint(PanelGameConsole console) {

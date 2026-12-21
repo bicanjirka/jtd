@@ -31,6 +31,7 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import javax.swing.text.DefaultStyledDocument;
+import javax.swing.text.Document;
 
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
@@ -127,6 +128,11 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
 
     InfoSheet shownSheet() {
         return this.lastSheet;
+    }
+
+    /** The document the sheet is shown in: a sheet written over the one shown keeps it. */
+    Document sheetDocument() {
+        return this.sheetPane.getDocument();
     }
 
     /** Skips an identical sheet, as {@link #setText} does. */

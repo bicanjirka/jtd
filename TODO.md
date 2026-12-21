@@ -331,17 +331,15 @@ the shock's arcs as pictures per still-pose body outline in a few sets (about a 
 marks into the ground's kept picture. Profile each with `--jfr` first. If play ever brings several Nukes at once, let all
 but the newest few leave out their glows, coals and climbing puffs and paint the burnt disc alone once their wall has gone.
 
-### The Info pane's slowest pulses write its whole sheet anew
+### The Info pane's slowest pulses rewrite many of its lines
 
-**Where:** `td.ui.sheet.InfoSheetDocument.over` writes a sheet over the one shown block by block only while both have as
-many blocks. When the selected tower's sheet gains or loses a line, it builds a fresh `StyledDocument` that Swing lays
-out whole. In a harness pass that is 16 of 258 timed pulses (2026-12-21, counted, not timed), so the "Panel pulse" p99
-is very likely one of them: 0.64 ms p50 and 1.4 to 1.5 ms p99 of 2, 2.2 ms in one `--full` run. Half of the blocks
-rewritten in place also write the very runs they had (a gauge or icon row whose painter holds the changed figure).
-**Approach:** align the old and new blocks (the longest run of equal blocks in order; a sheet has 14 to 18) and write
-only the blocks between them: about two fifths of a fresh build's blocks. Keeping only the blocks shared at the start
-and end saves a third, as several lines change in one pulse. Make the plan of what to keep, remove and write a function
-on plain values, tested there. A block whose runs are the same needs only its icon's attributes replaced.
+**Where:** `td.ui.sheet.InfoSheetDocument.over` writes each block that changed anew, removing it and inserting it, and
+Swing lays each such paragraph out again. The slowest panel pulses are such rewrites (`PerformanceHarness --pulses`,
+2026-12-21: 0.6 to 0.9 ms writing the sheet, 0.4 to 0.5 ms laying it out; "Panel pulse" p99 1.04 ms of 2). A fresh
+document comes in 2 % of pulses and is no slower. Half of the blocks rewritten write the very text they had: a gauge or
+icon row whose picture holds the figure that changed.
+**Approach:** a block whose text comes out the same keeps it and changes only its pictures, which leaves its layout
+alone.
 
 ### The Landslide's turn is over the paint budget at 2x
 

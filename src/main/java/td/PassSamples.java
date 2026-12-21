@@ -8,36 +8,56 @@ import java.util.List;
 
 /**
  * One measure of a harness run, sample by sample, told apart by the pass it was taken in: every pass plays the same
- * game, so what the machine did beside one of them shows as a spread between passes rather than in the figure.
+ * game, so what the machine did beside one of them shows as a spread between passes rather than in the figure. Its p99
+ * is the middle pass's, or, for a measure whose slowest samples are too few in a pass to stand alone, that of every
+ * sample.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class PassSamples {
 
     private static final int FIRST_ROOM = 1 << 12;
 
+    private final Judged judged;
+    private final List<Integer> ends = new ArrayList<>();
     /** One pass's, and grown for the next: a run takes as many as its passes happen to give. */
     private long[] samples = new long[FIRST_ROOM];
     private int count;
-    private final List<Integer> ends = new ArrayList<>();
+
+    private enum Judged {
+        MIDDLE_PASS, EVERY_SAMPLE
+    }
+
+    private PassSamples(Judged judged) {
+        this.judged = judged;
+    }
+
+    /** A measure whose p99 is the middle pass's. */
+    static PassSamples byPass() {
+        return new PassSamples(Judged.MIDDLE_PASS);
+    }
+
+    /** A measure whose p99 is that of every sample of every pass. */
+    static PassSamples pooled() {
+        return new PassSamples(Judged.EVERY_SAMPLE);
+    }
 
     /**
      * What the samples come to.
      *
-     * @param p50      of every sample
-     * @param max      of every sample
-     * @param passP50s the p50 of each pass that has a sample, lowest first
-     * @param passP99s the p99 of each, lowest first
+     * @param p50    of every sample
+     * @param p99    the one judged
+     * @param max    of every sample
+     * @param passes each pass's own
      */
-    record Summary(long p50, long max, List<Long> passP50s, List<Long> passP99s) {
+    record Summary(long p50, long p99, long max, Passes passes) {
+    }
 
-        Summary {
-            passP50s = List.copyOf(passP50s);
-            passP99s = List.copyOf(passP99s);
-        }
+    /** Each pass's p50 and p99, of the passes that have a sample, lowest first. */
+    record Passes(List<Long> p50s, List<Long> p99s) {
 
-        /** The figure judged: the p99 of the middle pass. */
-        long p99() {
-            return this.passP99s.get(this.passP99s.size() / 2);
+        Passes {
+            p50s = List.copyOf(p50s);
+            p99s = List.copyOf(p99s);
         }
     }
 
@@ -75,7 +95,11 @@ final class PassSamples {
         }
         p50s.sort(null);
         p99s.sort(null);
-        return new Summary(percentile(all, 0.50), all[all.length - 1], p50s, p99s);
+        long p99 = switch (this.judged) {
+            case MIDDLE_PASS -> p99s.get(p99s.size() / 2);
+            case EVERY_SAMPLE -> percentile(all, 0.99);
+        };
+        return new Summary(percentile(all, 0.50), p99, all[all.length - 1], new Passes(p50s, p99s));
     }
 
     private static long percentile(long[] sorted, double p) {

@@ -40,9 +40,9 @@ record HarnessFigure(String row, Statistic statistic, Kind kind, double value, d
     /** Of {@code row}, whose samples came to {@code taken}, in units of {@code unit}; it has no limit. */
     static HarnessFigure of(String row, Statistic statistic, Kind kind, PassSamples.Summary taken, double unit) {
         return switch (statistic) {
-            case P50 -> new HarnessFigure(row, statistic, kind, taken.p50() / unit, taken.passP50s().getFirst() / unit,
+            case P50 -> new HarnessFigure(row, statistic, kind, taken.p50() / unit, taken.passes().p50s().getFirst() / unit,
                     OptionalDouble.empty());
-            case P99 -> new HarnessFigure(row, statistic, kind, taken.p99() / unit, taken.passP99s().getFirst() / unit,
+            case P99 -> new HarnessFigure(row, statistic, kind, taken.p99() / unit, taken.passes().p99s().getFirst() / unit,
                     OptionalDouble.empty());
         };
     }
