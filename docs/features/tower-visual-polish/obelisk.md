@@ -121,3 +121,9 @@ On branch `polish-obelisk`, worktree `C:/Users/juras/AppData/Local/Temp/claude/o
   Yesterday's dawn rose, as do the days' notches.
 - **Left as it was:** the ring where the shadow strikes; not seen in this part's films.
 - **Weakest:** the plain field is the faintest of the four on the darkest floors; the Sundial's dark middle is faint.
+
+## Done with the abilities
+
+- **Knell:** as it rings, the grooves round the crown light for its first part while the stone shakes and its rune
+  flares, and the ring runs out to the field's edge in the field's colour (O7, O4).
+- **Weakest:** the ring is thin and faint for something this rare.

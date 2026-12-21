@@ -42,6 +42,8 @@ final class ObeliskWorks implements WorkDesign {
     /** A knell throws the stone from side to side this far, in cells, this fast. */
     private static final double SHAKE = 0.014;
     private static final double SHAKE_RATE = 60;
+    /** The grooves ring lit for the first part of a knell, while it is still this strong. */
+    private static final double RINGS_ABOVE = 0.45;
 
     /** Between waves the stone's shadow turns round it once in this long, kept at this many turns and lengths. */
     private static final double HOUR_SECONDS = 24;
@@ -58,7 +60,7 @@ final class ObeliskWorks implements WorkDesign {
     private final WorkMarks<HourKey> hours = new WorkMarks<>();
 
     /** A rune as it is kept: the look whose rune it is, at a tier, cut dark or lit. */
-    private record RuneKey(TowerLook look, int tier, boolean lit) {
+    private record RuneKey(TowerLook look, int tier, boolean lit, boolean ringing) {
     }
 
     /** The stone's shadow between waves as it is kept: at a tier, turned so far, grown so long. */
@@ -96,7 +98,7 @@ final class ObeliskWorks implements WorkDesign {
         List<Lamp> lamps = new ArrayList<>(3);
         lamps.add(work.lamps().getFirst());
         BeingPoint rune = cut.rune();
-        marks.add(this.rune(pose, lit));
+        marks.add(this.rune(pose, lit, knell > RINGS_ABOVE));
         if (live.beat() > 0) {
             int hour = live.beat() - 1;
             marks.add(this.hours.of(new HourKey(pose.tier(), hour / HOUR_LENGTHS, hour % HOUR_LENGTHS + 1),
@@ -147,9 +149,12 @@ final class ObeliskWorks implements WorkDesign {
         return new WorkMark(WorkFooting.finished(m), WorkMark.Layer.BEHIND, 0, 0, 0);
     }
 
-    /** The stone's rune: cut dark, or lit with its grooves, while it holds all the Toll it can give. */
-    private WorkMark rune(WorkPose pose, boolean lit) {
-        return this.runes.of(new RuneKey(pose.look(), pose.tier(), lit), key -> {
+    /**
+     * The stone's rune: cut dark, or lit with its grooves while it holds all the Toll it can give; its grooves lit alone
+     * while a knell rings in them.
+     */
+    private WorkMark rune(WorkPose pose, boolean lit, boolean ringing) {
+        return this.runes.of(new RuneKey(pose.look(), pose.tier(), lit, ringing), key -> {
             BeingSketch m = new BeingSketch();
             MenhirCut cut = MenhirCut.of(key.tier());
             if (key.lit()) {
@@ -159,6 +164,9 @@ final class ObeliskWorks implements WorkDesign {
                 }
             } else {
                 cut.cutRune(m, key.look());
+                if (key.ringing() && key.tier() >= MenhirCut.GIRDLE_TIER) {
+                    cut.litGrooves(m, RUNE_LIT);
+                }
             }
             return WorkMark.over(WorkFooting.finished(m));
         });
