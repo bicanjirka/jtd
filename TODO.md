@@ -54,6 +54,226 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **A frozen bonus for the Yeti's cold**: the Yeti's Breath hurts a frozen enemy no more, where the Mortar's frost
   ground hurts it three times as hard. Idea only.
 
+## The board's look
+
+What is left of the visual polish, in the order the owner plans it: the effects first, the enemies last.
+
+### A tower's own moments were never redrawn flat
+
+Every tower shares three looks that predate the flat style: the glow round a jammed or blinded tower and its spark
+(2026-12-02), a tower leaving its cell when sold or replaced (2026-12-03), and the placement hover, range circle and
+selection outline, repainted on 2026-12-02 and only calmed in the board's pass of 2026-12-20. Every build and every
+jam shows them.
+
+- **Where:** `TowerGlowArt`, `TowerDepartureArt`, `GroundMarkPainter` and `TowerSelection`.
+- **Approach:** one family by `jtd-visual-polish`, judged beside the polished towers at 1x in play; shipped with the
+  crit's star and the caster's bolt below if a day holds all three.
+
+### A crit's star steps once a tick
+
+Every tower's crit shows four shards round the enemy and a soft glow. They jump from tick to tick, and the glow is of the
+older, painted set, beside hits that are flat and move in every frame.
+
+- **Where:** `EnemyMomentFrameBuilder.critSpark`, whose progress counts whole ticks; `HitMomentArt.crit`.
+- **Approach:** add the interpolation to its progress, then redraw it flat by `jtd-visual-polish`; every tower shares it, so
+  it is a small request of its own.
+
+### An enemy caster's strike at the towers is the last stamped bolt
+
+When a caster blinds the towers round it, a thin zigzag of one width runs to each: the older stamped lightning, beside
+the Burst's flat jumps and storms.
+
+- **Where:** `HexReleaseFrameBuilder`, through `BurstImpactEffectFrameBuilder.lightning` and `BeamDraw` (`HEX_BOLT`).
+- **Approach:** cut it from `BoltShapes` as the Arc's jump is, in the caster's colour, by `jtd-visual-polish`; the
+  owner judges it with the enemies' casts, whose family shipped.
+
+### The Obelisk's light swaps where it should move
+
+The whole-tower review found these and none blocked: the lit rune snaps on and off with full Toll; the days' notches turn
+Yesterday's pink at once; the hour shadow turns against the body's fixed drop shadow to the lower right; Tier IV is no
+taller than III; Stillness reads as an "X"; the plain field is the faintest on the darkest floors; the Shadow field, the
+Hush line, the Sundial's band and the lit rune are four violets on one tower; a jammed stone shows nothing of its own.
+Off the board, the buy tile and the Info pane still show a slim pointed obelisk, not the round menhir.
+
+- **Where:** `ObeliskWorks` (`rune`, the notches, `hourShadow`), `TowerMarks` (the Obelisk's mark), `MenhirCut` (the tiers, the runes), `ZoneLooks`
+  (`FIELD_PLAIN`, `FIELD_SHADOW`), `WardLineArt`.
+- **Approach:** the rune lights over a few kept steps as the Knell's grooves die down; the notches cross over as the
+  Sundial's band does; the four violets spread toward one lighter and one deeper; the owner judges each at 1x in play,
+  by `jtd-visual-polish`; the mark takes the menhir's outline, its pictograms kept.
+
+### The Stormcaller reads as a light bulb
+
+A pale ball on windings that taper down like a screw's thread reads as a bulb in its socket, the shade on the ball as a
+crack; the Shockwave's pale ring under the ball reads as a collar, and at Tier IV it runs into the jars' tops.
+
+- **Where:** `StormcallerDesign` (`windings`, the Shockwave ring, `jar`).
+- **Approach:** windings that read as turns round a core, a smooth shade on the ball, a ring that stands clear of the
+  coil and the jars at every tier; judge it on the tiers sheet and at 1x in play. A redraw by `jtd-visual-polish`.
+
+### The Hexer's picks are told apart by colour alone
+
+At 1x the plain Hexer and its four picks squint to one shape: Doom and Blight differ by the wisps' colour, Backlash by its
+claws' red, and Choking Hexes' shut claws sit behind the half-clear glass, a few pixels of muddy brass.
+
+- **Where:** `HexerDesign` (`claw`, `Grip`), the two Tier III picks.
+- **Approach:** each Tier III pick changes the claws' outline against the floor its own way, the brass in front of the
+  glass where it must be seen; judge it by `tower_sheets.py BURST`, the tiers' squints. A redraw by `jtd-visual-polish`.
+
+### Weak spots of the polished Aerie
+
+Left by the owner after the wrap-up's review (`docs/features/shipped/tower-visual-polish/aerie.md`):
+
+- one ruby red and one spike carry four things: a Ruby wake inside an Ice Shockwave reads as a second, weaker front, and
+  a Ruby missile through the front is lost among its crystals;
+- the plain spire reads as a rocket on its pad: a straight shaft, a nose cone, blades splayed like fins;
+- a Moonstone's gauge of seven places is wider than its cell, a block hides the gauges of the towers behind, and a row
+  that empties as it loads is seven dark beads;
+- seen in the live pass: the Alarm's pictogram is still a ringing bell, which the board no longer has; the lit window
+  and the birds taking wing say it there. The Nest's crystals still stand in a bowl.
+
+- **Where:** `IceWakeArt`, `IceFrontArt` and the Ruby's missile; `AerieWorks.aerie` (`FROST_BLADES`, the crown);
+  `NestGaugeArt` and where `TowerGaugeFrameBuilder` places a gauge; `TowerTermPictograms` (`tower.alarm`, `tower.nest`).
+- **Approach:** frequent and rare told apart by more than size; blades and crown uneven enough to read as grown ice;
+  the gauge is every tower's and so the owner's decision, with the Sniper's above. For the Alarm, the owner decides
+  whether a bell still names it; if not, a lit arched window.
+
+### Weak spots of the polished Sniper
+
+Seen while its looks were redrawn (`docs/features/shipped/tower-visual-polish/sniper.md`), none of them hides what the player acts on:
+
+- in a block a tower's gauge lies on the tower below it, every type's, and the Sniper's two rows worst;
+- a Grudge's bands, and a Frenzy's red, go out at once with the shot that ends them;
+- the hit of a Silver Round is a white star, near a crit's; judge it when the crit's star is redrawn;
+- when a spell's shot is the Fourth, it flies as the spell's, so the round the gauge promised is not seen;
+- the rifle ends its turn within the tick it fires.
+
+- **Where:** `TowerGaugeArt` and the place `TowerGaugeFrameBuilder` gives a gauge; `SniperWorks.dressed`; `SniperHitArt`;
+  `SniperEffectFrameBuilder.roundOf`; `SniperPoses.headingOf`.
+- **Approach:** the gauge is every tower's and so the owner's decision: a dark plate behind it was drafted, and beside each other the
+  plates of a block read as one black bar. The others only if the owner asks.
+
+### Weak spots of the polished Mortar
+
+Seen while its looks were redrawn (`docs/features/shipped/tower-visual-polish/mortar.md`): a Nuke on its way from the crate to the
+barrel looks like a lollipop, a ball on the arm's thin rod.
+
+- **Where:** `td.ui.tower.TowerMomentArt` (the carried shell).
+- **Approach:** only if the owner asks: a shorter rod or a hand under the shell.
+
+### Weak spots of the polished Scorcher
+
+Left after the touch-up round (`docs/features/shipped/tower-visual-polish/scorcher.md`): a Daemon aiming down the screen has
+its face covered by the gun.
+
+- **Where:** `ScorcherBodies` (the Daemon).
+- **Approach:** lower its head or turn it aside, only if the owner finds it in play.
+
+### A Scorcher's gun stands upright when it aims straight up the screen
+
+Aimed up the screen, its gun is drawn turned aside so that it never stands on its body like a candle's wick; but the turn
+eases from one side to the other, so within a few degrees of straight up it still stands. Any turn that changes smoothly
+with the aim must pass there; avoiding it needs either a jump or memory of the side it came from, and a frame keeps none.
+
+- **Where:** `ScorcherPoses.drawnHeading`.
+- **Approach:** the side it was last turned to, kept on the tower in the domain as a fact the frame reads (an aim's sign
+  that changes only past a margin), if the owner finds the moment worth a field.
+
+### A spell's mark on the board is not its node's pictogram
+
+A Snap Shot's pip under the tower is a chevron and a Long Shot's a cross of four points; their nodes, terms and Info pane
+bars show other pictures, so the player has to learn each spell twice. Look at the Burst's, the Aerie's and the Scorcher's as well.
+
+- **Where:** `td.ui.paint.SpellLooks` (the pips), `PerkPictograms` and the tower terms' pictograms.
+- **Approach:** put both side by side at their true sizes for the owner; then one of the two takes the other's shape.
+
+### Board clarity waits for four answers
+
+`docs/features/FEATURE-board-clarity.md` has one row left, "The Aerie's nest and birds, and what is left over", most of
+which the Aerie's polish of 2026-12-21 did (the gauge of crystals, hollow empty places, missiles from the tip).
+
+- **Where:** the request's section 6 and its table.
+- **Approach:** the owner answers: whether the nest's count shows with the readouts Off (the code hides it, as every
+  gauge); whether the Ruby's ember birds now read as birds (render them at 1x in play first); whether the Aerie's
+  weak spots above belong to the request or stay here; and whether the bosses' fight effects below are in its scope
+  or out of it. Then fill the row and move the request to `shipped/`.
+
+### The bosses' fight effects predate the flat style
+
+Each boss's light and the moments of its fight (entrance, turn, shield break, fall) were redrawn on 2026-12-20, and
+four bosses' bodies on 2026-12-21; what each boss draws in its fight besides was last drawn between 2026-12-11 and
+2026-12-16, from the shared shapes that came before the flat style. About a hundred draws:
+
+- Caldera: lava, crust, trail. Citadel: walls, plan, siege tracks, fall. Long Winter: winter, the board's frost,
+  spikes, and the ice on towers, its trail and the blizzard. Landslide: land, rocks, links, lamps, stars, mountain,
+  forest. Untouchable: scores, seconds, fall, the cut through towers. Vigil: window, candles, panes. Grandmaster:
+  board, field, plates, pieces, shield. Pilgrimage: train, lights, toll, thread, road, lanterns. Regrowth: tails,
+  lane, cord. Last Lap: line, tail, shadow, burst, fall. Haunting: seams, mist, track. Blackout: arms, lost arm, light,
+  beam, pulse, touch, shield, wreck, and towers going dark and their wake. Immaculate: lotus, petals. Keeper: time
+  tail, sand rise, glass turn, turn-about, sand burst, stasis dial and pane, scorch, turned body, wind dial. Minotaur:
+  thread, horn, charge, impact. Monolith: stones, seams, mass. Talos: the shell. Storm Twins. Colossus: heat. Warden:
+  comb, thread, cord, amber, drop, flight.
+- With them: what breaks off a boss (`BossDebrisArt`) and the marks a boss's level lays in its ground (crack, star,
+  soot plate, husks, sand, stand; `GroundSignPainter`).
+
+- **Where:** each boss's `*Art` in `td.ui.enemy` (`KeeperArt`, `BlackoutArt`, ...), `FrostArt`, `TowerDarkArt` and
+  `TowerCutArt` in `td.ui.tower`, `BossDebrisArt`, `GroundSignPainter`.
+- **Approach:** one boss a family by `jtd-visual-polish`, built round its shipped light and body, the bosses players
+  meet most first; the Landslide's with its turn's paint budget below. Each judged in its fight, at its darkest phase.
+
+### The Keeper's wind-up shows on its threads only
+
+The plan for its look also runs every lane's chevrons backwards while it winds up, and marks on its health bar the
+health it will go back to; neither is built.
+
+- **Where:** where the lanes' markers are built and `PathMarkerFrameBuilder` (which way they run);
+  `EnemyBarsFrameBuilder.bars` for the mark.
+- **Approach:** the chevrons read a board-wide "time turning" share from the casting Keeper as `BoardDarkClock` reads
+  a boss's mood; the mark is a `BarMark` at `MobHealth`'s health of the window ago, exposed like `stepsBack`.
+
+### The Keeper's glass leaves the ground as it was
+
+The plan for the glass also turns the arches of the dunes' ripples over as the lanes turn; the ground stays as it is.
+
+- **Where:** `GroundPainter`'s dunes, opened by the fight's ground.
+- **Approach:** one repaint of the ground as the glass turns, keyed by whether the level's lanes run backwards, as a
+  mood step repaints it.
+
+### Damage number density is on dev knobs until the live review
+
+**Where:** `td.ui.number.DamageNumberKnob` and `DamageNumberTuning`, the dev panel's `DevNumbersSection`, and the
+request's open questions Q7 and Q8 (`docs/features/FEATURE-floating-damage-numbers.md`). Every parameter of the
+density rule, the size share and the least height on screen is a typed knob, so the requester can try each shape live.
+**Approach:** after the review, the chosen shape's knobs become constants of the rule; the other knobs, the code only
+they reach and its tests are deleted, with `DevNumbersSection` if nothing is left to tune. The request records the
+outcome as decisions and moves to `shipped/`, and `docs/GAMEPLAY.md` says what Auto does in the player's words.
+
+### No report measures dark things on dark ground
+
+`docs/UI.md`, section 8, rule 8 says how a dark thing stays visible on a dark ground, but only the eye checks it.
+
+**Where:** `LookChecks` reports the contrast of towers, enemies and chevrons on each level's floor; none of an effect, a
+shot or a shadow, and nothing on the ground of a boss's phase (`GroundMoods`).
+**Approach:** report `EffectLooks`' tones against every floor, and everything again on each phase's ground. Until then
+judge on all six floors side by side and in a boss's darkest phase, at 1x and squinted: one floor hides every fault.
+
+### Enemies on top of each other in a vertical file cannot be counted
+
+**Where:** `td.ui.enemy`: small enemies packed on a lane that runs up or down the screen (late rounds of Iron Crossing). Their
+chevrons fade and bars side by side step apart (`EnemyCrowdFrameBuilder`), but bodies and bars that lie over one another do not.
+**Approach:** not more marks. Look first at how far apart a file walks on such a lane, or at showing one bar of several that
+lie over each other at full strength and the rest fainter; judge at 1x in a late round.
+
+### The enemies' bodies predate the flat style
+
+Every enemy look but four bosses' is the being drawn before the flat style; `FEATURE-board-clarity.md` cut their
+redraw on 2026-12-20 and changed only their size. The owner keeps them for the end of the visual polish, after every
+effect.
+
+- **Where:** `td.ui.enemy`: the families' `*Beings` and `*Being` files, `td.ui.being.BeingSketch`; judged on
+  `EnemyRosterSheets` and in play.
+- **Approach:** a request of its own when the effects are done, one family at a time by `jtd-visual-polish`, each
+  body's radius, states and marks kept, as the four bosses' bodies were redrawn (`FEATURE-board-clarity.md`, section 8).
+
 ## Architecture and correctness
 
 The structural entries below are scheduled in `docs/quality/`, one document per module; an entry here says what
@@ -92,22 +312,6 @@ its role's table (`td.ui` `CLAUDE.md`). Only the wood and iron every family buil
 **Approach:** not mechanical, since each tone needs a role to be named: with the next look change of a family, move
 its tones into rows of `TowerLooks` or `EffectLooks` by role (a lamp's colour, a cue's mark, a shot's core), and
 share a row where two families already paint the same tone; render the art sheets after, which must not change.
-
-### No report measures dark things on dark ground
-
-`docs/UI.md`, section 8, rule 8 says how a dark thing stays visible on a dark ground, but only the eye checks it.
-
-**Where:** `LookChecks` reports the contrast of towers, enemies and chevrons on each level's floor; none of an effect, a
-shot or a shadow, and nothing on the ground of a boss's phase (`GroundMoods`).
-**Approach:** report `EffectLooks`' tones against every floor, and everything again on each phase's ground. Until then
-judge on all six floors side by side and in a boss's darkest phase, at 1x and squinted: one floor hides every fault.
-
-### Enemies on top of each other in a vertical file cannot be counted
-
-**Where:** `td.ui.enemy`: small enemies packed on a lane that runs up or down the screen (late rounds of Iron Crossing). Their
-chevrons fade and bars side by side step apart (`EnemyCrowdFrameBuilder`), but bodies and bars that lie over one another do not.
-**Approach:** not more marks. Look first at how far apart a file walks on such a lane, or at showing one bar of several that
-lie over each other at full strength and the rest fainter; judge at 1x in a late round.
 
 ### What takes most of the 2x paint
 
@@ -168,65 +372,6 @@ allocates on a full board.
 **Approach:** the roster as one immutable list behind its `volatile`, replaced whole when a mob comes or goes, as
 `TowerRoster.all` is; only if the tick's time needs it, since the tick has no allocation budget.
 
-### The Hexer's picks are told apart by colour alone
-
-At 1x the plain Hexer and its four picks squint to one shape: Doom and Blight differ by the wisps' colour, Backlash by its
-claws' red, and Choking Hexes' shut claws sit behind the half-clear glass, a few pixels of muddy brass.
-
-- **Where:** `HexerDesign` (`claw`, `Grip`), the two Tier III picks.
-- **Approach:** each Tier III pick changes the claws' outline against the floor its own way, the brass in front of the
-  glass where it must be seen; judge it by `tower_sheets.py BURST`, the tiers' squints. A redraw by `jtd-visual-polish`.
-
-### The Stormcaller reads as a light bulb
-
-A pale ball on windings that taper down like a screw's thread reads as a bulb in its socket, the shade on the ball as a
-crack; the Shockwave's pale ring under the ball reads as a collar, and at Tier IV it runs into the jars' tops.
-
-- **Where:** `StormcallerDesign` (`windings`, the Shockwave ring, `jar`).
-- **Approach:** windings that read as turns round a core, a smooth shade on the ball, a ring that stands clear of the
-  coil and the jars at every tier; judge it on the tiers sheet and at 1x in play. A redraw by `jtd-visual-polish`.
-
-### The Obelisk's light swaps where it should move
-
-The whole-tower review found these and none blocked: the lit rune snaps on and off with full Toll; the days' notches turn
-Yesterday's pink at once; the hour shadow turns against the body's fixed drop shadow to the lower right; Tier IV is no
-taller than III; Stillness reads as an "X"; the plain field is the faintest on the darkest floors; the Shadow field, the
-Hush line, the Sundial's band and the lit rune are four violets on one tower; a jammed stone shows nothing of its own.
-Off the board, the buy tile and the Info pane still show a slim pointed obelisk, not the round menhir.
-
-- **Where:** `ObeliskWorks` (`rune`, the notches, `hourShadow`), `TowerMarks` (the Obelisk's mark), `MenhirCut` (the tiers, the runes), `ZoneLooks`
-  (`FIELD_PLAIN`, `FIELD_SHADOW`), `WardLineArt`.
-- **Approach:** the rune lights over a few kept steps as the Knell's grooves die down; the notches cross over as the
-  Sundial's band does; the four violets spread toward one lighter and one deeper; the owner judges each at 1x in play,
-  by `jtd-visual-polish`; the mark takes the menhir's outline, its pictograms kept.
-
-### An enemy caster's strike at the towers is the last stamped bolt
-
-When a caster blinds the towers round it, a thin zigzag of one width runs to each: the older stamped lightning, beside
-the Burst's flat jumps and storms.
-
-- **Where:** `HexReleaseFrameBuilder`, through `BurstImpactEffectFrameBuilder.lightning` and `BeamDraw` (`HEX_BOLT`).
-- **Approach:** cut it from `BoltShapes` as the Arc's jump is, in the caster's colour, by `jtd-visual-polish`; the
-  owner judges it with the enemies' casts, whose family shipped.
-
-### A crit's star steps once a tick
-
-Every tower's crit shows four shards round the enemy and a soft glow. They jump from tick to tick, and the glow is of the
-older, painted set, beside hits that are flat and move in every frame.
-
-- **Where:** `EnemyMomentFrameBuilder.critSpark`, whose progress counts whole ticks; `HitMomentArt.crit`.
-- **Approach:** add the interpolation to its progress, then redraw it flat by `jtd-visual-polish`; every tower shares it, so
-  it is a small request of its own.
-
-### Damage number density is on dev knobs until the live review
-
-**Where:** `td.ui.number.DamageNumberKnob` and `DamageNumberTuning`, the dev panel's `DevNumbersSection`, and the
-request's open questions Q7 and Q8 (`docs/features/FEATURE-floating-damage-numbers.md`). Every parameter of the
-density rule, the size share and the least height on screen is a typed knob, so the requester can try each shape live.
-**Approach:** after the review, the chosen shape's knobs become constants of the rule; the other knobs, the code only
-they reach and its tests are deleted, with `DevNumbersSection` if nothing is left to tune. The request records the
-outcome as decisions and moves to `shipped/`, and `docs/GAMEPLAY.md` says what Auto does in the player's words.
-
 Findings from the architecture audits of 2026-09-17, highest-severity first. The threading
 group and the external audit's critical/high/moderate findings have landed; what remains is
 listed below.
@@ -272,24 +417,6 @@ wave clock or the game time carried over from the first level, is not found.
 - **Approach:** find with the debugger which clock carries over; check that a level loaded in the game starts it afresh.
 
 ## Levels
-
-### The Keeper's wind-up shows on its threads only
-
-The plan for its look also runs every lane's chevrons backwards while it winds up, and marks on its health bar the
-health it will go back to; neither is built.
-
-- **Where:** where the lanes' markers are built and `PathMarkerFrameBuilder` (which way they run);
-  `EnemyBarsFrameBuilder.bars` for the mark.
-- **Approach:** the chevrons read a board-wide "time turning" share from the casting Keeper as `BoardDarkClock` reads
-  a boss's mood; the mark is a `BarMark` at `MobHealth`'s health of the window ago, exposed like `stepsBack`.
-
-### The Keeper's glass leaves the ground as it was
-
-The plan for the glass also turns the arches of the dunes' ripples over as the lanes turn; the ground stays as it is.
-
-- **Where:** `GroundPainter`'s dunes, opened by the fight's ground.
-- **Approach:** one repaint of the ground as the glass turns, keyed by whether the level's lanes run backwards, as a
-  mood step repaints it.
 
 ### The late game is over-supplied: the order of work
 
@@ -460,65 +587,6 @@ Feature 7's balance pass sets the final numbers.
   constant, not embedded in logic. `TowerBench` and `TowerReport` (each node's worth, fair price and verdict) and the
   dev panel (`README.md`) make this cheap to actually do.
 
-### Weak spots of the polished Mortar
-
-Seen while its looks were redrawn (`docs/features/shipped/tower-visual-polish/mortar.md`): a Nuke on its way from the crate to the
-barrel looks like a lollipop, a ball on the arm's thin rod.
-
-- **Where:** `td.ui.tower.TowerMomentArt` (the carried shell).
-- **Approach:** only if the owner asks: a shorter rod or a hand under the shell.
-
-### Weak spots of the polished Sniper
-
-Seen while its looks were redrawn (`docs/features/shipped/tower-visual-polish/sniper.md`), none of them hides what the player acts on:
-
-- in a block a tower's gauge lies on the tower below it, every type's, and the Sniper's two rows worst;
-- a Grudge's bands, and a Frenzy's red, go out at once with the shot that ends them;
-- the hit of a Silver Round is a white star, near a crit's; judge it when the crit's star is redrawn;
-- when a spell's shot is the Fourth, it flies as the spell's, so the round the gauge promised is not seen;
-- the rifle ends its turn within the tick it fires.
-
-- **Where:** `TowerGaugeArt` and the place `TowerGaugeFrameBuilder` gives a gauge; `SniperWorks.dressed`; `SniperHitArt`;
-  `SniperEffectFrameBuilder.roundOf`; `SniperPoses.headingOf`.
-- **Approach:** the gauge is every tower's and so the owner's decision: a dark plate behind it was drafted, and beside each other the
-  plates of a block read as one black bar. The others only if the owner asks.
-
-### Weak spots of the polished Scorcher
-
-Left after the touch-up round (`docs/features/shipped/tower-visual-polish/scorcher.md`): a Daemon aiming down the screen has
-its face covered by the gun.
-
-- **Where:** `ScorcherBodies` (the Daemon).
-- **Approach:** lower its head or turn it aside, only if the owner finds it in play.
-
-### Weak spots of the polished Aerie
-
-Left by the owner after the wrap-up's review (`docs/features/shipped/tower-visual-polish/aerie.md`):
-
-- one ruby red and one spike carry four things: a Ruby wake inside an Ice Shockwave reads as a second, weaker front, and
-  a Ruby missile through the front is lost among its crystals;
-- the plain spire reads as a rocket on its pad: a straight shaft, a nose cone, blades splayed like fins;
-- a Moonstone's gauge of seven places is wider than its cell, a block hides the gauges of the towers behind, and a row
-  that empties as it loads is seven dark beads;
-- seen in the live pass: the Alarm's pictogram is still a ringing bell, which the board no longer has; the lit window
-  and the birds taking wing say it there. The Nest's crystals still stand in a bowl.
-
-- **Where:** `IceWakeArt`, `IceFrontArt` and the Ruby's missile; `AerieWorks.aerie` (`FROST_BLADES`, the crown);
-  `NestGaugeArt` and where `TowerGaugeFrameBuilder` places a gauge; `TowerTermPictograms` (`tower.alarm`, `tower.nest`).
-- **Approach:** frequent and rare told apart by more than size; blades and crown uneven enough to read as grown ice;
-  the gauge is every tower's and so the owner's decision, with the Sniper's above. For the Alarm, the owner decides
-  whether a bell still names it; if not, a lit arched window.
-
-### A Scorcher's gun stands upright when it aims straight up the screen
-
-Aimed up the screen, its gun is drawn turned aside so that it never stands on its body like a candle's wick; but the turn
-eases from one side to the other, so within a few degrees of straight up it still stands. Any turn that changes smoothly
-with the aim must pass there; avoiding it needs either a jump or memory of the side it came from, and a frame keeps none.
-
-- **Where:** `ScorcherPoses.drawnHeading`.
-- **Approach:** the side it was last turned to, kept on the tower in the domain as a fact the frame reads (an aim's sign
-  that changes only past a margin), if the owner finds the moment worth a field.
-
 ### A tower's bars miss a charge its mechanic replaces
 
 `AbilityBars` reads the charges again only when the tower's mechanics change; Unchained makes a new charge when its captive
@@ -527,14 +595,6 @@ the game is right, but the preview's `bars` and the `states` sheet's "spells ful
 
 - **Where:** `AbilityBars.charges`, `UnchainedMechanic.serve`.
 - **Approach:** keep one charge in Unchained and start it over when the captive changes, or key the cache on the charges too.
-
-### A spell's mark on the board is not its node's pictogram
-
-A Snap Shot's pip under the tower is a chevron and a Long Shot's a cross of four points; their nodes, terms and Info pane
-bars show other pictures, so the player has to learn each spell twice. Look at the Burst's, the Aerie's and the Scorcher's as well.
-
-- **Where:** `td.ui.paint.SpellLooks` (the pips), `PerkPictograms` and the tower terms' pictograms.
-- **Approach:** put both side by side at their true sizes for the owner; then one of the two takes the other's shape.
 
 ### The Info pane's Targets value runs into its label
 
