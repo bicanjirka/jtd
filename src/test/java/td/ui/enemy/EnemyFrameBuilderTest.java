@@ -248,7 +248,7 @@ class EnemyFrameBuilderTest {
         EnemyBarsDraw.Bar shield = barsOf(enemy, 0).getFirst().bars().stream()
                 .filter(bar -> bar.look() == EnemyBarLook.SHIELD).findFirst().orElseThrow();
 
-        assertThat(EnemyBarArt.filledSteps(shield.fill())).isPositive();
+        assertThat(EnemyBarArt.filledPixels(shield.fill(), 2)).isPositive();
     }
 
     private static DefinedEnemyMob bossOfTwoPhases(GameWorld world) {

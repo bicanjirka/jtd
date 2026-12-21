@@ -32,8 +32,6 @@ import java.util.List;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class EnemyBarArt {
 
-    /** A bar's fill is kept in this many steps. */
-    static final int FILL_STEPS = 16;
     /** In board pixels, as is every size here; each is raised to whole screen pixels, and a cast's to its least. */
     static final float HEALTH_HEIGHT = EnemyBarsDraw.HEALTH_HEIGHT;
     private static final float SHIELD_HEIGHT = 1.25f;
@@ -83,19 +81,22 @@ final class EnemyBarArt {
     private record Dots(EnemyBarsDraw.PhaseDots phases, float radius, float stroke) {
     }
 
-    /** How wide a bar is in screen pixels, how much of it is filled and doomed in steps, and where it is notched. */
+    /** How wide a bar is in screen pixels, how many of them are filled and doomed, and where it is notched. */
     private record Steps(int width, int filled, int doomed, List<Float> notches) {
     }
 
     private EnemyBarArt() {
     }
 
-    /** How many of {@link #FILL_STEPS} a bar {@code fill} full shows: any fill at all shows at least one. */
-    static int filledSteps(float fill) {
+    /**
+     * How many of a bar's {@code width} screen pixels a {@code fill} full shows: every pixel, so a slow loss shows as it
+     * goes, and any fill at all at least one.
+     */
+    static int filledPixels(float fill, int width) {
         if (fill <= 0f) {
             return 0;
         }
-        return Math.clamp(Math.round(fill * FILL_STEPS), 1, FILL_STEPS);
+        return Math.clamp(Math.round(fill * width), 1, width);
     }
 
     static void paint(Graphics2D g2, EnemyBarsDraw bars) {
@@ -132,8 +133,8 @@ final class EnemyBarArt {
     private static void row(Graphics2D g2, EnemyBarsDraw bars, EnemyBarsDraw.Bar bar, int width, float top, float height) {
         float half = (float) (width / zoomOf(g2) / 2);
         float middle = top + height / 2f;
-        int filled = filledSteps(bar.fill());
-        int doomed = bar.doom().kills() ? filled : Math.min(filled, filledSteps(bar.doom().share()));
+        int filled = filledPixels(bar.fill(), width);
+        int doomed = bar.doom().kills() ? filled : Math.min(filled, filledPixels(bar.doom().share(), width));
         Look look = new Look(bar.look(), EnemyLooks.barColor(bar).getRGB(), new Steps(width, filled, doomed, bar.notches()),
                 bar.mark());
         float reach = reachOf(bar.look(), half);
@@ -228,7 +229,7 @@ final class EnemyBarArt {
 
     /** A row's fill from the origin down, {@code height} tall, and what is marked on it. */
     private static void draw(Graphics2D g, Look look, float half, float height) {
-        float fill = look.steps().filled() / (float) FILL_STEPS;
+        float fill = look.steps().filled() / (float) look.steps().width();
         boolean released = look.look() == EnemyBarLook.CAST_RELEASED;
         Color ink = released ? Color.WHITE : new Color(look.rgb(), true);
         double zoom = zoomOf(g);
@@ -238,7 +239,7 @@ final class EnemyBarArt {
         g.setColor(ink);
         g.fill(new Rectangle2D.Float(-half, 0, end + half, height));
         if (look.steps().doomed() > 0) {
-            float from = onPixel(-half + half * 2 * (look.steps().filled() - look.steps().doomed()) / FILL_STEPS, zoom);
+            float from = onPixel(-half + half * 2 * (look.steps().filled() - look.steps().doomed()) / look.steps().width(), zoom);
             g.setColor(DOOM);
             g.fill(new Rectangle2D.Float(from, 0, end - from, height));
         }
