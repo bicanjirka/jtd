@@ -46,7 +46,7 @@ public record MobErrand(List<DefinedEnemyMob> sent, Optional<Absence> absence) {
 
     /** Whether it is off the board until those it sent have ended, not crossing to the next piece of its course alone. */
     public boolean waitsForSent() {
-        return this.absence.isPresent() && this.absence.get().homecoming().isPresent();
+        return !this.sent.isEmpty() && this.absence.isPresent() && this.absence.get().homecoming().isPresent();
     }
 
     /** The damage that reached the health of those it sent last. */
@@ -57,6 +57,11 @@ public record MobErrand(List<DefinedEnemyMob> sent, Optional<Absence> absence) {
     /** {@code others} were sent in its mob's place, which is away until they have ended and then has {@code back} come of it. */
     static MobErrand sending(List<DefinedEnemyMob> others, Homecoming back) {
         return new MobErrand(List.copyOf(others), Optional.of(new Absence(0, Optional.of(back))));
+    }
+
+    /** Off the board for {@code ticks}, sending none, and then has {@code back} come of it. */
+    static MobErrand away(int ticks, Homecoming back) {
+        return new MobErrand(List.of(), Optional.of(new Absence(ticks, Optional.of(back))));
     }
 
     /** Off the board for {@code ticks}, and for as long as any it sent still fights. */

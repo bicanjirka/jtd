@@ -73,6 +73,7 @@ import td.save.GameSaveText;
 import td.save.SpellsSave;
 import td.save.TowerSave;
 import td.spell.AimInput;
+import td.spell.BreachSpell;
 import td.spell.CastRequest;
 import td.spell.LevelSpell;
 import td.spell.LevelSpellSet;
@@ -353,6 +354,43 @@ class GameEngineTest {
         assertThat(beforeSending.spells().stock()).isEqualTo(2);
         assertThat(afterACast).isEqualTo(1);
         assertThat(engine.getGameWorld().spells().stock()).isEqualTo(2);
+    }
+
+    @Test
+    void aRoundIsNotWonWhileAnEnemyTheBreachTookIsAwayAndARestartGivesItsCastBack() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("slow"), RoundDefinition.of("slow")), 1000)
+                .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("slow").withBaseSpeed(0.1f)))
+                .withSpells(LevelSpellSet.none().withAdvanced(LevelSpell.BREACH, 0)));
+        engine.getGameWorld().playtestRules().setSpellsCastThemselves(false);
+        engine.nextWave();
+        engine.doTick(1);
+        EnemyMob taken = engine.getGameWorld().enemies().getEnemies()[0];
+        CastRequest under = new CastRequest(new SpellSource.OfLevel(LevelSpell.BREACH), 0,
+                new AimInput.AtPoint(new Vec2(taken.getX(), taken.getY())));
+        engine.getGameWorld().spells().request(under);
+        engine.doTick(2);
+        boolean away = !taken.validTarget();
+        for (int t = 3; t < 3 + BreachSpell.AWAY_TICKS; t++) {
+            engine.doTick(t);
+        }
+        boolean wonWhileAway = engine.isWaveReady();
+        taken.doDamage(Damage.physical(1_000_000));
+        engine.doTick(3 + BreachSpell.AWAY_TICKS);
+        boolean wonOnceDead = engine.isWaveReady();
+
+        engine.restartWave();
+        engine.nextWave();
+        engine.doTick(1);
+        EnemyMob again = engine.getGameWorld().enemies().getEnemies()[0];
+        engine.getGameWorld().spells().request(new CastRequest(new SpellSource.OfLevel(LevelSpell.BREACH), 0,
+                new AimInput.AtPoint(new Vec2(again.getX(), again.getY()))));
+        engine.doTick(2);
+
+        assertThat(away).isTrue();
+        assertThat(wonWhileAway).isFalse();
+        assertThat(wonOnceDead).isTrue();
+        assertThat(again.validTarget()).as("cast again after the restart").isFalse();
     }
 
     @Test

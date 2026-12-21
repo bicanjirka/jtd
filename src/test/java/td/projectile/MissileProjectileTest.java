@@ -1,8 +1,13 @@
 package td.projectile;
 
 import org.junit.jupiter.api.Test;
+import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
+import td.enemy.RiftErrands;
+import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
+import td.fixtures.WorldFixtures;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +26,22 @@ class MissileProjectileTest {
         for (int t = 1; t <= 300 && !missile.isFinished(); t++) {
             missile.doTick(t);
         }
+    }
+
+    @Test
+    void anEnemyTakenOffTheBoardWhileItFliesIsNotHit() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob target = EnemyFixtures.plainMob(world, 1000, 0);
+        EnemyFixtures.tickEnemies(world, 1, 60);
+        FakeMissileGuide guide = new FakeMissileGuide();
+        MissileProjectile missile = missileAt(target, 0, guide);
+
+        missile.doTick(1);
+        boolean taken = RiftErrands.take(target, 1000);
+        fly(missile);
+
+        assertThat(taken).isTrue();
+        assertThat(guide.landed()).doesNotContain(target);
     }
 
     @Test

@@ -172,6 +172,8 @@ public final class BoardRenderer {
                 highlight), paths, board.scale(), interpolationAlpha, board.maxY()) : List.of();
         aim = withLevelSpells(aim, LevelSpellFrameBuilder.build(this.world.spells().tethers(), paths, board.scale(),
                 interpolationAlpha));
+        aim = withLevelSpells(aim, LevelSpellFrameBuilder.breaches(this.world.spells().breaches(), gameTime,
+                interpolationAlpha));
         List<BoardDraw> scene = scene(board.scale(), sprites, enemyFrameBuilder.placed(sprites, board.scale()), zones,
                 effectFrameBuilder.build(), spriteFrameBuilder.worn(), lanes.placed(), spriteFrameBuilder.departures(),
                 projectileFrameBuilder.placed(), numbers, aim);

@@ -22,10 +22,7 @@ import java.util.function.Supplier;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class PathMotion {
 
-    /**
-     * Scale of {@link #progression()}: fine enough that mobs a fraction of a percent apart still
-     * compare distinctly.
-     */
+    /** Scale of {@link #progression()}: fine enough that mobs a fraction of a percent apart compare distinctly. */
     private static final int PROGRESSION_SCALE = 1_000_000;
     private static final double THROW_STEP = 1;
 
@@ -223,7 +220,7 @@ final class PathMotion {
     }
 
     /** Whether its course is its lane, once; not while it flies a cut of it. */
-    private boolean walksItsLane() {
+    boolean walksItsLane() {
         return this.flight.isEmpty() && this.course().filter(path -> path.pieces() == 1).isPresent();
     }
 
@@ -370,9 +367,10 @@ final class PathMotion {
         return true;
     }
 
-    /** It has yet to enter, and will by {@code lane} as that runs now, from its start, if it walks its lane once. */
+    /** It enters, or enters again, by {@code lane} as that runs now, from its start with no past, if it walks it once. */
     void enterBy(Lane lane) {
         if (this.walksItsLane()) {
+            this.past.clear();
             this.lane = lane;
             this.course = Course.of(lane.course(), lane.path().points());
             this.measure = this.course().map(ArcLengthPath::totalLength).orElse(0.0);

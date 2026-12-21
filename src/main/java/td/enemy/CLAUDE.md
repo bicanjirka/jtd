@@ -22,7 +22,8 @@
 - A new immunity or effect scaling is a rule in `EffectAdmission`, never a check in the mob.
 - An ability that leaves ground behind it is a `LeaveZoneAction` (`td.zone` does the rest); never a new mob or a
   hand-rolled tick.
-- A mob that leaves the board and comes back, as between the pieces of its course (`Way`), is *away* (`MobErrand`): alive in the roster, no valid target, untouched
+- A mob that leaves the board and comes back, as between the pieces of its course (`Way`) or taken by the floor of the
+  rift (`RiftErrands`, the player's Breach), is *away* (`MobErrand`): alive in the roster, no valid target, untouched
   and unticked. It is never taken out of the roster and put back, which reads as a cleared wave.
 
 ## Adding a mechanic, a trigger or an action

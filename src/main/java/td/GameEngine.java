@@ -233,6 +233,7 @@ public class GameEngine {
                 totalEnemies += w.enemyCount();
             }
             this.round = state.begun(this.gameWorld.enemies().leaks());
+            this.gameWorld.spells().roundSent(state.wave());
             this.gameWorld.enemies().setEnemies(spawned.toArray(new EnemyMob[0]));
             this.gameWorld.startWave(starting, this.tickTime);
             LOG.info("Round {}/{} started, {} paths, {} enemies", state.wave() + 1, installed.waveCount(),

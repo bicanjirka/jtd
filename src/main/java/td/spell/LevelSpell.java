@@ -14,7 +14,8 @@ import td.util.TickRate;
  */
 public enum LevelSpell implements Term {
 
-    TETHER("spell.tether", "Tether", AimShape.UNIT, false);
+    TETHER("spell.tether", "Tether", AimShape.UNIT, false),
+    BREACH("spell.breach", "Breach", AimShape.CIRCLE, true);
 
     private final String key;
     private final String title;
@@ -59,6 +60,11 @@ public enum LevelSpell implements Term {
                             + TermNumbers.seconds(TetherSpell.FRENZY_TICKS / TickRate.TICKS_PER_SECOND)
                             + "; a cast is kept in stock, " + TetherSpell.STOCK_AT_START + " as the level starts and one more "
                             + "for each round won, at most " + TetherSpell.MOST_STOCK);
+            case BREACH -> TermText.of("the floor opens and takes every enemy within "
+                    + TermNumbers.cells(BreachSpell.RADIUS_CELLS) + " that walks on its feet, hidden or not, but a Boss;"
+                    + " each walks in again from the start of its lane after " + TermNumbers.seconds(
+                    BreachSpell.AWAY_TICKS / TickRate.TICKS_PER_SECOND) + ", with the health and every effect it left"
+                    + " with; once a round, from the round after the level opens it");
         };
     }
 }

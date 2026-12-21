@@ -84,6 +84,9 @@ public final class SpellLooks {
                 ICE_CRYSTAL));
         // A ring on its thread.
         rows.put(SpellLook.TETHER, row(new Color(0xA05AE6), "O12 7.6 4.6 M10.9 11.6H13.1V21.2H10.9Z"));
+        // A hole in the floor, a crack running out of it each way.
+        rows.put(SpellLook.BREACH, row(new Color(0xA05AE6),
+                "O12 12 5.2 M2.6 11.2L6.4 10.4L6.8 12.6L3 13.4Z M21.4 12.8L17.6 13.6L17.2 11.4L21 10.6Z"));
         // Missiles let go all at once, fanning out from one point.
         rows.put(SpellLook.RELEASE, row(new Color(0xdff6ff),
                 "M12 2.8L14.2 8.6L12 14L9.8 8.6Z M4.2 6.2L9 9.6L10.6 15.2L5.6 12Z M19.8 6.2L18.4 12L13.4 15.2L15 9.6Z "

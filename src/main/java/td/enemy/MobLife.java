@@ -155,6 +155,11 @@ final class MobLife {
         return this.sentInPlace;
     }
 
+    /** It is taken off the board for {@code ticks}, as {@link MobErrand#away} says. */
+    void goesAway(int ticks, Homecoming back) {
+        this.errand = MobErrand.away(ticks, back);
+    }
+
     /** It steps off the board for {@code ticks}. */
     void stepsOff(int ticks) {
         this.errand = this.errand.steppingOff(ticks);

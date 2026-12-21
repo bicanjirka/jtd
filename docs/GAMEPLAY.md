@@ -187,16 +187,22 @@ holds one charge: its bar fills no further than its cost, kept or not, and the t
 Scorcher sets one captive loose at a time, and an Aerie casts again only once its eagles are home or its ring has
 crossed the board.
 
-A level may give spells of its own, apart from the towers': The Rift gives the Tether. The Tether is a stock, not a
+A level may give spells of its own, apart from the towers': The Rift gives the Tether, and the Breach once its
+eighth round is won. The Tether is a stock, not a
 bar: the level starts with one cast, each round won adds one, at most two are held, and a save keeps them. Cast on an
 enemy, a hidden one too, it holds it for 3 s: Daze, if the enemy doesn't shrug it off, and Priority and Tether, which
-hold on any enemy, a Boss too. Cast on a tower that attacks, it gives Frenzy for 9 s.
+hold on any enemy, a Boss too. Cast on a tower that attacks, it gives Frenzy for 9 s. The Breach is cast once a round,
+on a circle of 2 cells' radius: the floor opens and takes every enemy inside that walks on its feet, a Champion and a
+hidden one too, but never a Boss, an Airborne enemy or one in flight or carried. A taken enemy is away for 2 s, no
+target and untouched, its effects standing still, and still of its round, which isn't won while it is away; then it
+walks in again from the start of its lane with the health and every effect it left with. A shot flying at it does as
+at an enemy that hid. A circle over nobody it may take is refused, and `z` gives the round's cast back.
 
 The spell bar left of the tower tiles has a tile for each of the level's spells, keyed `1` and `2`, then one for each
 tower type with such a spell, in the order they were first built, keyed `3` on in the toolbar's order. Its count is how
 many of those towers hold a charge, or how many casts a level's stock holds; the tower that casts is the selected one if
 it is ready, else the one ready longest. A spell is aimed one of four ways: on an enemy (Long Shot, Effigy, Soul
-Hunt, Eagles), on an enemy or a tower (Tether), at a spot whose circle shows its reach (Storm Cloud, Whiteout), or
+Hunt, Eagles), on an enemy or a tower (Tether), at a spot whose circle shows its reach (Storm Cloud, Whiteout, Breach), or
 along a lane from the tower towards the pointer (Dragon's Flight). A spell that takes no aim (Ice Shockwave) casts as
 soon as its key or tile is pressed.
 
