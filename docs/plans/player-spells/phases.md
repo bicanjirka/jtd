@@ -60,7 +60,7 @@ follow ADR 0025 and `src/test/java/td/CLAUDE.md`: on fixtures, explicit ticks, o
   panel needs it); `td/ui/paint/SpellTileMarks.java` (new), `TowerMarks.java`, `SpellLooks.java`;
   `td/ui/render/SpellLook.java`; `td/ui/tower/TowerGaugeFrameBuilder.java`; `td/TowerDefense.java`
   (`repaintPublishedFrame` hands the bar on), `td/LoopDriver.java` (the pulse calls `publishBar`).
-- **If `polish-aerie` is on main, merge main first:** it edits `SpellLook`, `SpellLooks` and
+- **If `polish-aerie` is on main, rebase onto main first:** it edits `SpellLook`, `SpellLooks` and
   `TowerGaugeFrameBuilder`. If not, keep the gauge's edit inside `charges` and `allReady`.
 - **Tests:** the bar's slots stand in the order of first appearance, level spells first; a type's tile shows the
   spell of the tower that would cast next; the count is the ready towers; `publishBar` publishes the same value
@@ -98,7 +98,7 @@ follow ADR 0025 and `src/test/java/td/CLAUDE.md`: on fixtures, explicit ticks, o
 
 ## Phase 5: the Aerie's stones (M) — waits for `polish-aerie` on main
 
-- **Scope:** merge main. `AerieSpellCaster`: Eagles (`ENEMY`, near its exit, with the stretch in the preview) and
+- **Scope:** rebase onto main. `AerieSpellCaster`: Eagles (`ENEMY`, near its exit, with the stretch in the preview) and
   Ice Shockwave (`GLOBAL`). The Aerie's kept bar now stops at its cost. A cast also stirs the Aerie
   (`polish-aerie`'s `stir`).
 - **Files:** `td/tower/aerie/AerieSpells.java`, `AerieTower.java`, `MoonstoneMechanic.java`,
@@ -173,7 +173,7 @@ follow ADR 0025 and `src/test/java/td/CLAUDE.md`: on fixtures, explicit ticks, o
 
 ## Phase 10: Menhir (L) — waits for `polish-obelisk` on main
 
-- **Scope:** merge main. `LaneBlocks`, the step's cap in `MobTick`, `ArcLengthPath`'s crossing query; `Menhir`,
+- **Scope:** rebase onto main. `LaneBlocks`, the step's cap in `MobTick`, `ArcLengthPath`'s crossing query; `Menhir`,
   `MenhirMechanic`, the Obelisk's caster; node `obelisk.menhir`; the `PATH_CELL` shape; the draft stone from
   `MenhirCut`; `FORMAT` raised.
 - **Files:** `td/enemy/LaneBlocks.java`, `LaneBlock.java` (new), `MobTick.java`; `td/path/ArcLengthPath.java`;
