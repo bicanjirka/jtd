@@ -455,6 +455,14 @@ the owner approved, so they wait for the owner:
 - **Approach:** the body's only if the owner asks, with a sheet of today's beside the change. The pool: trace a lit enemy
   through the frame build at the light's edge before changing anything.
 
+### The Info pane's tank bar is one colour for every fuel
+
+A Scorcher's tank bar on the board fills in its fire's colour, violet for the Daemon, cold blue for the Yeti; the same
+tank's bar in the Info pane is tan for every fuel, so the two bars of one tank disagree.
+
+- **Where:** `td.ui.sheet.TowerSheetText`, where the Info pane's tank bar is made.
+- **Approach:** take the board's tone (`TowerGaugeArt.toneOf`) for the pane's fill, if the owner wants the pane to follow.
+
 ### Weak spots of the polished Scorcher
 
 Seen while its looks were redrawn (`docs/features/tower-visual-polish/scorcher.md`); the first five are the body's, which

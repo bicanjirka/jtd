@@ -136,7 +136,8 @@ Every body puts the gun at the same height at a tier, so the stream's anchors do
   the weak spots left, are in `TODO.md`, "Weak spots of the polished Scorcher".
 - **Speed:** within every limit with `--full`; a Possession Scorcher placed is no slower than before the work, and a loose
   captive, a leap or a Shatter costs about a hundredth of a millisecond a frame.
-- **Live:** see the commit that closes it.
+- **Live:** a Daemon Scorcher's tile, Info pane and pictograms as before, which still fit; in play its head hunts across
+  the board while the stand stands empty. The Info pane's tank bar keeps one colour for every fuel: in `TODO.md`.
 
 ## Decided
 

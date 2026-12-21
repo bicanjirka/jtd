@@ -29,6 +29,7 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | Each boss's light and the moments of its fight, cut from its own matter: entrance, turn, shield break, fall | Shipped 2026-12-20 |
 | The Beacon's light on the enemies in it, its Spotlight's beams and the spot it holds an enemy in, its Watchman's band | Shipped 2026-12-21 |
 | The Scorcher's shots: Possession's leap, the Shatter's shards (the Aerie's too), the steam off a nozzle, a calmer glow at it | Shipped 2026-12-21 |
+| The Scorcher's loose captives: the empty stand, Soul Hunt's head, the Whiteout's Yeti, the Dragon over the fire it leaves | Shipped 2026-12-21 |
 | The three families below it | Not started, in their order |
 
 Status marks: ✅ settled by the requester, ❔ needs the requester's answer, ⭐ the proposed answer.
