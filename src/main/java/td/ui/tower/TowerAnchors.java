@@ -8,10 +8,10 @@ import td.ui.render.TowerPose;
 /**
  * Where a look, at a tier and in a pose, has the points its transients start from, in cells: how high its top stands,
  * how high a ring round it circles, how far out along its aim and how high a shot leaves it, and how far a shot throws it back. A work's design
- * measures it as it builds a look; a frame builder places shots, spells and nests by it, in board pixels,
+ * measures it as it builds a look; a frame builder places shots, spells and birds by it, in board pixels,
  * without a painter.
  */
-record TowerAnchors(double top, double nest, double muzzle, double muzzleHeight, double recoil) {
+record TowerAnchors(double top, double muzzle, double muzzleHeight, double recoil) {
 
     /** How far up the screen a part's top is lifted, as a share of its height: the board is seen from the south. */
     static final double LIFT = BoardProjection.LIFT;
@@ -23,9 +23,9 @@ record TowerAnchors(double top, double nest, double muzzle, double muzzleHeight,
         return of(TowerWorks.anchorsOf(TowerWorks.designOf(look), look, tier, pose));
     }
 
-    /** A work's anchors, a ring round it circling its top. */
+    /** A work's anchors. */
     private static TowerAnchors of(WorkAnchors work) {
-        return new TowerAnchors(work.top(), work.top(), work.muzzle(), work.muzzleHeight(), work.recoilSlide());
+        return new TowerAnchors(work.top(), work.muzzle(), work.muzzleHeight(), work.recoilSlide());
     }
 
     /**
@@ -43,8 +43,8 @@ record TowerAnchors(double top, double nest, double muzzle, double muzzleHeight,
         return new Vec2(centerX, (float) (centerY - LIFT * (this.top - CROWN_DROP) * scale));
     }
 
-    /** The centre of the ring a nest circles on, in board pixels: its top. */
-    Vec2 nestAt(float centerX, float centerY, int scale) {
-        return new Vec2(centerX, (float) (centerY - LIFT * this.nest * scale));
+    /** Its very top, in board pixels: where an Aerie's missiles leave its spire and its birds circle. */
+    Vec2 topAt(float centerX, float centerY, int scale) {
+        return new Vec2(centerX, (float) (centerY - LIFT * this.top * scale));
     }
 }

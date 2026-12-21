@@ -10,7 +10,7 @@ public enum PaintFamily {
     GROUND_AND_FIELDS,
     /** What stands on a zone. */
     ON_ZONES,
-    /** Towers and their life: grounds, kept pictures, moments, the nest and its birds. */
+    /** Towers and their life: grounds, kept pictures, moments, an Aerie's birds. */
     TOWERS,
     /** Enemies and what is on them: bodies, corpses, statuses, casts, hexes. */
     ENEMIES,

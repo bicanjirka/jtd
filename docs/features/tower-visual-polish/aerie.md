@@ -52,6 +52,41 @@ under "Decided". `FEATURE-board-clarity.md`, section 6, settled that the eggs go
 - `docs/GAMEPLAY.md` says why the Aerie wears no gauge; that line changes with the cues.
 - Ruby and Bloodstone stand on soft grey lumps, their geode: they read as rubble.
 
+## Done with the body
+
+On branch `polish-aerie`, worktree `C:/Users/juras/AppData/Local/Temp/claude/aerie/work`. Beside it are `before` (commit
+`2971c0d5a`), `old/` and `new/` with the sheets, and `brief.md`. The parts every look is cut from are in `AerieCut`; the
+looks are in `AerieWorks`.
+
+- **The plain Aerie (E6)** is a spire of frost. Its round shaft of ice carries uneven blades of frost, two of them
+  starting partway up. A crown wider than the shaft has icicles hanging from it, and a needle rises out of the crown.
+- **The tiers (E4):**
+  - Tier I lengthens the shaft and the needle.
+  - Tier II grows rime: crystals on the footing in each look's own matter. The Ruby's ruby shards stand in for it.
+  - Tier III draws the needle finer and longer.
+  - Tier IV adds a dark window up the spire with a sill in the look's light (E8).
+- **Ruby:** a six-faced ruby shaft out of a jagged geode of dark rock, tapering into a faceted point, with a shorter
+  twin grown against it.
+- **Shade:** a square dark tower with its corner to the viewer and blades at its foot. It has a flaring dark crown, two
+  horns in its stone's tone that splay and turn in round a pale green point, and green slits on its left face.
+- **Bloodstone:** that tower in blood-dark stone. Rubies break out past its walls, and a ruby heart sits between the horns.
+- **Moonstone:** a white marble spire, over a greyer footing, on a raised foot, parted by a dark joint and banded in gold at the foot. Four gold prongs
+  hold a blue moonstone cut round.
+- **E1:** the nest is gone, along with its eggs and its code. The missiles leave every look's point (`TowerAnchors.topAt`).
+  Its test of places and eggs went with it; the gauge's test comes with the cues.
+- Ice grows in six faces, against the eight of `docs/UI.md`'s rule for a body.
+- **Turned down on the way:** a needle with perches, stepped drums after the flat set, and clusters of freeze crystals
+  (E6, E7). For Tier IV: a bell, raised masonry and a mark (E8).
+- **Accepted:** a front-row spire's point rises into the back row's footing in a block (E9).
+- **Not seen:** a sold Aerie sinking into its footing, which only the live game shows; it is for the wrap-up's live pass.
+  Asleep is the idle row: the Aerie's bodies do not change with the stance.
+- **Left to the cues:**
+  - The tip's glow and flash (A1, E5).
+  - The notches (E3).
+  - The gauge.
+  - The birds, which a sheet draws across the Shade (E2, E7).
+  - The window lit against a shaking tower whose birds take wing (E8).
+
 ## Decided
 
 By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's "Decisions made".
@@ -64,8 +99,20 @@ By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's
 - **E4** Tiers: a longer spire, crystals at the foot, a sharper tip, the bell. In place of today's shards and buttresses.
 - **E5** No flash at a launch.
 
+By the requester on 2026-12-21, in the body's drafts:
+
+- **E6** Every look is a spire, crafted from its matter, each carrying its lore and the look of its mechanics: frost for the
+  Aerie, ruby, the Shade's dark tower, Bloodstone's blood-dark stone, the Moonstone's marble. Turned down: an ice needle
+  with crystal branches as perches (it read as a sword); stacked stepped drums after the flat set; a cluster of freeze
+  crystals.
+- **E7** No perches on the body. E2's birds sit on it in a fight wherever the cues find room.
+- **E8** No bell: Tier IV marks the Alarm with a window up the spire for now. In cues, a window lit while the Alarm rings is
+  filmed against the whole tower shaking while its birds take wing, and the requester chooses. Turned down: a bell (it did
+  not read as one); raised masonry round the foot; a mark on the face.
+- **E9** A front-row spire's point may rise into the footing behind it in a block: tall bodies under the board's camera
+  do, as today's did. Shorter spires would work against the tiers reading taller.
+
 ## Lore
 
 Moonstone's line changed in `docs/CONTENT.md`: it promised more birds than ever, and has the fewest. Ruby's, Shade's and
-Bloodstone's fit. ❔ The base line, "Nest whose birds catch whoever would escape", and the two that name the nest, now that
-none is drawn: the body's session proposes new ones, or keeps them for the birds' sake.
+Bloodstone's fit. With the body, the three lines that named a nest now name the spire of ice (requester, 2026-12-21).

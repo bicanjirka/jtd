@@ -192,16 +192,9 @@ public final class TowerArtSheets {
         g.setTransform(save);
     }
 
-    /** A tower with what always stands around it: the Aerie's nest. */
+    /** A tower. */
     static void tower(Graphics2D g, String id, int tier, TowerArt.State s, double cx, double cy, double px) {
-        TowerArt.Build b = TowerArt.build(id, tier, s);
-        boolean nest = id.equals("aerie") || id.equals("ruby") || id.equals("shade");
-        int count = s.has("swarm") ? 7 : s.stacks > 0 ? s.stacks : tier <= 1 ? 1 : tier;
-        String kind = id.equals("aerie") ? "frost" : id;
-        TowerArt.paint(g, b, cx, cy, px);
-        if (nest) {
-            cell(g, cx, cy, px, () -> TowerArt.nest(g, b.look(), b.tier(), count, kind, s.has("release")));
-        }
+        TowerArt.paint(g, TowerArt.build(id, tier, s), cx, cy, px);
     }
 
     static final String[][] ROWS = {

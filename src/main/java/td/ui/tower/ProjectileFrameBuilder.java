@@ -29,7 +29,7 @@ import java.util.Optional;
  */
 public final class ProjectileFrameBuilder {
 
-    /** How long a missile of the standard size is drawn, in cells: the same in the nest as in flight. */
+    /** How long a missile of the standard size is drawn, in cells. */
     static final float MISSILE_LENGTH_CELLS = 0.36f;
     /**
      * The one steep arc of every lobbed shot, in cells: it climbs this high over its launch, and this much more for
@@ -71,27 +71,27 @@ public final class ProjectileFrameBuilder {
     /** A shell's shadow comes in once it is this far out, in cells: clear of its own tower. */
     private static final double SHADOW_LEAVES_CELLS = 0.5;
 
-    /** A missile leaves its nest for its flight, and comes back into it, over this many cells round its tower. */
-    private static final float NEST_DROP_CELLS = 1f;
+    /** A missile drops from its spire's tip to its flight, and back, over this many cells round its tower. */
+    private static final float LAUNCH_DROP_CELLS = 1f;
 
     private final List<ProjectileDraw> draws = new ArrayList<>();
     private final double interpolationAlpha;
     private final int scale;
     private final int tick;
-    private final Map<Vec2, Vec2> nestLaunches;
+    private final Map<Vec2, Vec2> launches;
     private final Map<Vec2, List<BeingPoint>> mouths;
 
     /**
      * A builder for the frame at {@code tick}, which the tails of missiles move with. Both maps are by the centre of
-     * the tower a shot left, in board pixels: {@code nestLaunches} says where an Aerie's missiles leave its nest,
+     * the tower a shot left, in board pixels: {@code launches} says where an Aerie's missiles leave its spire,
      * {@code mouths} how far ahead of its centre, aside and up a Mortar's mouths lie, in the order they fire.
      */
-    public ProjectileFrameBuilder(int tick, double interpolationAlpha, int scale, Map<Vec2, Vec2> nestLaunches,
+    public ProjectileFrameBuilder(int tick, double interpolationAlpha, int scale, Map<Vec2, Vec2> launches,
                                   Map<Vec2, List<BeingPoint>> mouths) {
         this.tick = tick;
         this.interpolationAlpha = interpolationAlpha;
         this.scale = scale;
-        this.nestLaunches = Map.copyOf(nestLaunches);
+        this.launches = Map.copyOf(launches);
         this.mouths = Map.copyOf(mouths);
     }
 
@@ -107,7 +107,7 @@ public final class ProjectileFrameBuilder {
         return (float) (from + (to - from) * alpha);
     }
 
-    /** The drawing of a missile of {@code look}: the same in the nest as in flight. */
+    /** The drawing of a missile of {@code look}. */
     static LoadedMissile loadedMissileOf(MissileLook look) {
         return switch (look) {
             case STANDARD -> LoadedMissile.FROST;
@@ -297,16 +297,16 @@ public final class ProjectileFrameBuilder {
         };
     }
 
-    /** How far from its home a missile's nest sends it off, in board pixels: none for a missile with no nest. */
+    /** How far from its home a missile's tower sends it off, in board pixels: none for a missile no Aerie sent. */
     private Vec2 launchOffset(MissileProjectile projectile) {
         Vec2 home = new Vec2(projectile.homeX(), projectile.homeY());
-        Vec2 launch = this.nestLaunches.get(home);
+        Vec2 launch = this.launches.get(home);
         return launch == null ? new Vec2(0, 0) : new Vec2(launch.x() - home.x(), launch.y() - home.y());
     }
 
-    /** How much of its nest's offset a missile at ({@code x}, {@code y}) is drawn with: all of it at home, none a cell away. */
-    private float nestShareAt(MissileProjectile projectile, double x, double y) {
-        double away = Math.hypot(x - projectile.homeX(), y - projectile.homeY()) / (NEST_DROP_CELLS * this.scale);
+    /** How much of its launch's offset a missile at ({@code x}, {@code y}) is drawn with: all of it at home, none a cell away. */
+    private float launchShareAt(MissileProjectile projectile, double x, double y) {
+        double away = Math.hypot(x - projectile.homeX(), y - projectile.homeY()) / (LAUNCH_DROP_CELLS * this.scale);
         return (float) Math.max(0.0, 1.0 - away);
     }
 
@@ -346,10 +346,10 @@ public final class ProjectileFrameBuilder {
         return then + Math.IEEEremainder(now - then, 2 * Math.PI) * this.interpolationAlpha;
     }
 
-    /** A point a missile passed, drawn with as much of its nest's height as it has there. */
+    /** A point a missile passed, drawn with as much of its launch's height as it has there. */
     private FlightTrail.Point onScreen(MissileProjectile projectile, double x, double y, double age) {
         Vec2 launch = this.launchOffset(projectile);
-        float share = this.nestShareAt(projectile, x, y);
+        float share = this.launchShareAt(projectile, x, y);
         return new FlightTrail.Point(x + launch.x() * share, y + launch.y() * share, age);
     }
 }

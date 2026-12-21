@@ -20,7 +20,7 @@ A part is done when it is committed; a tower's inventory is `tower-visual-polish
 | Sniper | ✅ | ✅ | ✅ | ✅ | none | none | ✅ |
 | Burst, Stormcaller, Hexer | ✅ | ✅ | ✅ | ✅ | none | ✅ | ✅ |
 | Scorcher | ✅ | ✅ | ✅ | ✅ | none | ✅ | ✅ |
-| Aerie | ✅ | | | | | | |
+| Aerie | ✅ | ✅ | | | | | |
 | Obelisk | ✅ | | | | | | |
 | Beacon | ✅ | ✅ | ✅ | none | ✅ | ✅ | ✅ |
 
@@ -149,4 +149,3 @@ By the requester on 2026-12-20.
 
 - ❔ What moves between waves on the towers the decision does not name: the Obelisk and a Scorcher on oil. Each is
   proposed with its tower's cues.
-- ❔ The Aerie's lore lines that say "nest", now that none is drawn (`tower-visual-polish/aerie.md`).

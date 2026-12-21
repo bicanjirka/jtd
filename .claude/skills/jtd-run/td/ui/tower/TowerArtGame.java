@@ -74,13 +74,6 @@ public final class TowerArtGame {
         g.setTransform(save);
     }
 
-    /** The nest at the foot of {@code look} at {@code tier} on the pen's origin, {@code count} places each holding one. */
-    public static void paintNest(Graphics2D g, TowerLook look, int tier, int count, String kind, boolean bright) {
-        PICTURES.paint(() -> NestArt.paint(g, new td.ui.render.NestDraw(look, tier, 0f, 0f,
-                java.util.Collections.nCopies(count, new td.ui.render.NestEgg(missile(kind),
-                        td.ui.render.NestEgg.State.HELD, 0f)), bright), 1, SceneLight.none()));
-    }
-
     /**
      * The game's birds of {@code flock} ("terns", "embers", "crows", "eagles") circling ({@code x}, {@code y}) in pixels,
      * a cell {@code cellPixels} wide, settled in, at {@code seconds} on the wall clock.
@@ -207,11 +200,6 @@ public final class TowerArtGame {
     /** How high the tower's top stands, in cells of height. */
     public static double top(TowerLook look, int tier) {
         return TowerAnchors.of(look, tier, TowerPose.idle()).top();
-    }
-
-    /** How high the ring round the tower circles, in cells of height. */
-    public static double nest(TowerLook look, int tier) {
-        return TowerAnchors.of(look, tier, TowerPose.idle()).nest();
     }
 
     /** How far out along its aim a shot leaves the head, in cells. */

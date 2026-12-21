@@ -177,7 +177,7 @@ A builder and the painter of what it describes sit in one package and meet only 
 - **A tower is a work.** `TowerWorks` names one family per look, checked when it loads; the family's `WorkDesign`
   builds the `Work` of each `WorkPose` (tier, stance, the cues it has bought), and `WorkSprites` paints it in layers of
   kept pictures: shadow, body with its footing, the head turned to its aim, cue marks, lamps. A moment moves a picture
-  rather than making one. `TowerAnchors` places what moves round a tower (muzzle, top, nest), and `TowerLives` derives
+  rather than making one. `TowerAnchors` places what moves round a tower (muzzle, top), and `TowerLives` derives
   its life in the frame build: awake by the wave clock, drained, lit.
 - **Kept pictures.** What is drawn alike again and again is drawn once into an image and placed whole: beings and the
   effects' motifs per pose, tone and light (`BeingStamps`), shared small pictures and symbols (`Stamps`), still ground

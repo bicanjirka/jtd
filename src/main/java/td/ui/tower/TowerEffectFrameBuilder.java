@@ -168,9 +168,9 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         return this.aerie.alarmSounds();
     }
 
-    /** Where each Aerie's missiles leave its nest, in board pixels, keyed by the Aerie's centre. */
-    public Map<Vec2, Vec2> nestLaunches() {
-        return this.aerie.nestLaunches();
+    /** Where each Aerie's missiles leave its spire, in board pixels, keyed by the Aerie's centre. */
+    public Map<Vec2, Vec2> launches() {
+        return this.aerie.launches();
     }
 
     /**

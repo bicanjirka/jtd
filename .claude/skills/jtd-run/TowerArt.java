@@ -24,7 +24,7 @@ import java.util.Set;
 /**
  * The art sheets' pen (docs/art). Every tower is drawn by the game itself, through
  * td.ui.tower.TowerArtGame: a sheet names a tower, a tier and a State, and the game's own tables build and paint it. What is
- * drawn here with plain shapes is only what the game does not paint yet: shots in flight, the nest's missiles, the
+ * drawn here with plain shapes is only what the game does not paint yet: shots in flight, the
  * stream. Nothing here is game code; TowerArtSheets renders the sheets.
  */
 final class TowerArt {
@@ -213,7 +213,7 @@ final class TowerArt {
     }
 
     /** A tower the game builds: which look, tier and pose, and where its head aims. */
-    record Build(TowerLook look, int tier, TowerPose pose, double aim, double top, double nest, double footprint) {
+    record Build(TowerLook look, int tier, TowerPose pose, double aim, double top, double footprint) {
 
         /** How many parts the game builds it from. */
         int count() {
@@ -223,7 +223,7 @@ final class TowerArt {
 
     static Build build(String tower, int tier, State s) {
         TowerLook look = look(tower, s);
-        return new Build(look, tier, s.pose(), s.aim, TowerArtGame.top(look, tier), TowerArtGame.nest(look, tier),
+        return new Build(look, tier, s.pose(), s.aim, TowerArtGame.top(look, tier),
                 TowerArtGame.footprint(tier));
     }
 
@@ -351,11 +351,6 @@ final class TowerArt {
             }
             return pose;
         }
-    }
-
-    /** The nest at a tower's foot, as the game draws it, {@code count} places each holding a missile of {@code kind}. */
-    static void nest(Graphics2D g, TowerLook look, int tier, int count, String kind, boolean bright) {
-        td.ui.tower.TowerArtGame.paintNest(g, look, tier, count, kind, bright);
     }
 
     static Color missileColour(String kind) {

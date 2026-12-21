@@ -84,7 +84,7 @@ shows as mood, and only while it has something to tell:
 - **Notches**, an Obelisk's days toward Yesterday: a notch a day, the full ones lit, every one lit while its sun runs
   backward.
 
-An Aerie without a spell (its nest shows its missiles), the Beacon and an Obelisk without Yesterday wear none.
+An Aerie without a spell, the Beacon and an Obelisk without Yesterday wear none.
 
 A Beacon's light shows on the footing of every tower it reaches: a warm edge along its front, closed all the way round
 where Sanctuary shelters it. From Tier I a ring of panes round its lantern lights one for each other kind of tower in

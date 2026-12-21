@@ -270,7 +270,7 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
 the ground (zone patches, path marks, range circles, a tower's shadow) stays flat. A tower's footing and body never turn:
 only a head aims. A painted being faces along its path
 and steps as it walks, holding still when it stands. An Aerie's
-nest lies at its foot; its birds and the missiles in flight are in the high air, so no missile is drawn behind a tower. A rank badge is painted upright, not turned with its enemy, and is
+birds and the missiles in flight are in the high air, so no missile is drawn behind a tower. A rank badge is painted upright, not turned with its enemy, and is
 one size on every enemy, but for the chevrons, which shrink with a small body and go
 where they would lie on a neighbour's. In a crowd a health bar that would touch the one beside it steps down a row.
 

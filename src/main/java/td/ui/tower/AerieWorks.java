@@ -1,6 +1,7 @@
 package td.ui.tower;
 
 import td.ui.being.BeingPainter;
+import td.ui.being.BeingPoint;
 import td.ui.being.BeingSketch;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.TowerLooks;
@@ -17,45 +18,45 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * The works of the Aerie and its crystals: the plain Aerie's faceted spire out of a dark socket, the Ruby's geode
- * broken open round its ember, the Shade's dark stepped tower, and the two stones of Tier IV, the Moonstone's white
- * tower and Bloodstone, the Shade's tower grown out of the Ruby's geode. Nothing of theirs aims. Their nest is not part
- * of the work: it lies at the foot as eggs of its own. Each lamp flashes white as a missile leaves and while a Release
- * waits; the plain Aerie's socket counts the freezes toward a Release in notches.
+ * The works of the Aerie: a spire in each look's own matter, the plain one of frost, the Ruby's of ruby out of a broken
+ * geode, the Shade's a dark horned tower, Bloodstone that tower in blood-dark stone, the Moonstone's of white marble
+ * holding its stone. Nothing of theirs aims; the missiles leave each spire's point. Each lamp flashes white as a missile
+ * leaves and while a Release waits; the plain Aerie counts the freezes toward a Release in notches.
  */
 final class AerieWorks implements WorkDesign {
 
-    static final Color AERIE = TowerLooks.color(TowerLook.AERIE);
+    private static final Color AERIE = TowerLooks.color(TowerLook.AERIE);
     /** The gem on the board, its missile's red: the look's own colour is softer, as it fills a panel. */
-    static final Color RUBY = EffectLooks.color(EffectLook.RUBY);
+    private static final Color RUBY = EffectLooks.color(EffectLook.RUBY);
     /** The Shade's dark stone: its biggest mass, under the pale green of its lights. */
-    static final Color SHADE_STONE = new Color(0x5a5e70);
-    static final Color MARBLE = new Color(0xd8d6cc);
-    static final Color HOLLOW = new Color(0x0b1a2c);
-    static final Color AERIE_DEEP = new Color(0x10202c);
-    static final Color RUBY_ROCK = new Color(0x3a2c34);
-    static final Color RUBY_EMBER = new Color(0xff7a5a);
-    static final Color RUBY_ROSE = new Color(0xffd0d8);
-    static final Color RUBY_CUP = new Color(0x3a0a16);
-    static final Color SHADE_DARK = new Color(0x2e3240);
-    static final Color SHADE_DARKER = new Color(0x1a1c24);
-    static final Color SHADE_TOP = new Color(0x5e6479);
-    static final Color SHADE_LIGHT = new Color(0xc8fadf);
-    /** The lit edges that keep the Shade's dark stone apart from a dark ground. */
-    private static final Color SHADE_EDGE = mix(SHADE_TOP, SHADE_LIGHT, 0.4);
-    static final Color MARBLE_SHADOW = new Color(0x5a6480);
-    private static final Color MOONSTONE_ROOF = new Color(0x8fa9d6);
-    private static final Color MOONSTONE_LIGHT = new Color(0xfff4d6);
-    private static final Color WINDOW = new Color(0x4a5a80);
-    private static final Color TIP = new Color(0xeaffff);
+    private static final Color SHADE_STONE = new Color(0x6c7086);
+    private static final Color MARBLE = new Color(0xd8d6cc);
+    private static final Color AERIE_DEEP = new Color(0x10202c);
+    private static final Color RUBY_ROCK = new Color(0x4a4050);
+    private static final Color RUBY_ROSE = new Color(0xffd0d8);
+    private static final Color RUBY_CUP = new Color(0x3a0a16);
+    private static final Color SHADE_DARK = new Color(0x2e3240);
+    private static final Color SHADE_DARKER = new Color(0x1a1c24);
+    private static final Color SHADE_LIGHT = new Color(0xc8fadf);
+    private static final Color MARBLE_SHADOW = new Color(0x5a6480);
+    private static final Color MOONSTONE = new Color(0xb6c6e6);
     private static final Color RUBY_DEEP = new Color(0x3a0818);
     private static final Color NOTCH_LIT = new Color(0xdff6ff);
     private static final Color NOTCH_DARK = new Color(0x1c2c3a);
 
+    /**
+     * The blades frost grew on the plain spire: bearing in degrees, where on the shaft it starts and how far it climbs, as
+     * shares of its height, and how far out it reaches, in cells.
+     */
+    private static final double[][] FROST_BLADES = {{20, 0, 0.32, 0.22}, {115, 0, 0.46, 0.2}, {200, 0, 0.24, 0.2},
+        {300, 0, 0.38, 0.21}, {55, 0.38, 0.26, 0.16}, {240, 0.5, 0.22, 0.15}};
+    /** The ruby shards at the Ruby's foot: bearing and lean in degrees, length in cells. */
+    private static final double[][] RUBY_SHARDS = {{30, 34, 0.14}, {150, 30, 0.18}, {230, 26, 0.2}, {320, 32, 0.16}};
+    /** The rubies breaking out at Bloodstone's foot, past its walls: bearing and lean in degrees, length in cells. */
+    private static final double[][] BLOOD_SHARDS = {{30, 16, 0.24}, {150, 12, 0.3}, {225, 18, 0.22}, {320, 14, 0.27}};
+
     /** How high the plain Aerie's socket stands over its footing. */
     private static final double SOCKET = 0.07;
-    /** The socket's lip is the tier's trim from Tier II. */
-    private static final int TRIM_FROM = 2;
     /** A tip flashes while a shot has thrown it back this far: the first moments after a missile left. */
     private static final float FLASH_RECOIL = 0.6f;
     /** A tip that flashes or waits on a Release glows this far, and its white core is this wide, in cells. */
@@ -66,9 +67,6 @@ final class AerieWorks implements WorkDesign {
     private static final double NOTCH = 0.02;
     /** A notch behind the spire is hidden by it: it lies this far or less to either side of the spire's middle. */
     private static final double HIDDEN_ACROSS = 0.6;
-    /** The ember's light kept in the Ruby's cup, and the horns' tips' own light. */
-    private static final double EMBER_LIGHT = 0.25;
-    private static final double HORN_LIGHT = 0.5;
 
     private final Function<WorkPose, Work> build;
     private final boolean notched;
@@ -175,224 +173,221 @@ final class AerieWorks implements WorkDesign {
     }
 
     /**
-     * A crystal spire of pale blue that narrows as it climbs, out of a small dark socket, a light at its tip; from
-     * Tier II small shards ring its foot, at Tier IV four great shards lean in on it as buttresses, turned off the
-     * diagonals so none stands in the clutch.
+     * A spire built of frost: a round shaft of ice that frost has grown blades on, unevenly and up its sides, a crown wider
+     * than the shaft with icicles hanging from it, and out of the crown a needle of ice whose point the missiles leave
+     * from.
      */
     private static Work aerie(WorkPose p) {
         BeingSketch w = new BeingSketch();
+        AerieCut c = AerieCut.of(p.tier());
         double z = WorkFooting.lay(w, p.tier(), AERIE, AERIE);
-        double k = WorkFooting.thick(p.tier());
-        Color deep = mix(AERIE, AERIE_DEEP, 0.55);
-        w.lamp(0, 0, z + 0.004, 0.19 * k, HOLLOW);
-        w.drum(0, 0, z, z + SOCKET, 0.15 * k, 0.13 * k, deep, mix(deep, Color.WHITE, 0.12));
-        if (p.tier() >= TRIM_FROM) {
-            w.limb(0, 0, z + SOCKET - 0.012, 0.134 * k, 0, 0, z + SOCKET + 0.004, 0.132 * k, WorkFooting.trim(p.tier()));
+        double k = c.k();
+        Color frost = mix(AERIE, Color.WHITE, 0.45);
+        Color pale = mix(AERIE, Color.WHITE, 0.7);
+        c.rime(w, 0.25 * k, frost, pale);
+        double high = 0.56 + c.grown() * 1.25;
+        WorkCut.post(w, 0, 0, z, 0.12 * k, z + high, 0.078 * k, WorkCut.GREAT_SIDES, AERIE);
+        for (double[] blade : FROST_BLADES) {
+            double low = z + high * blade[1];
+            double wall = (0.12 - 0.042 * blade[1]) * k * 0.92;
+            blade(w, Math.toRadians(blade[0]), wall, blade[3] * k, low, low + high * blade[2], 0.012 * k, frost);
         }
-        z += SOCKET;
-        if (p.tier() >= 2) {
-            int ring = p.tier() >= 3 ? 6 : 4;
-            for (int i = 0; i < ring; i++) {
-                double a = Math.toRadians(60 + 360.0 * i / ring);
-                w.shard(0.17 * k * Math.cos(a), 0.17 * k * Math.sin(a), z - 0.03, (0.2 + 0.05 * (i % 2)) * k, 0.045 * k,
-                        0.35, a, mix(AERIE, Color.WHITE, 0.2), 1);
-            }
+        double crown = z + high;
+        WorkCut.post(w, 0, 0, crown, 0.078 * k, crown + 0.06, 0.13 * k, WorkCut.GREAT_SIDES, frost);
+        for (int i = 0; i < WorkCut.GREAT_SIDES; i++) {
+            double a = 2 * Math.PI * (i + 0.5) / WorkCut.GREAT_SIDES;
+            c.crystal(w, new BeingPoint(0.115 * k * Math.cos(a), 0.115 * k * Math.sin(a), crown + 0.05), Math.toRadians(172),
+                    a, 0.017 * k, 0.02, i % 2 == 0 ? 0.13 : 0.08, AerieCut.ICE_SIDES, false, Color.WHITE, Color.WHITE);
         }
-        if (p.great()) {
-            for (int i = 0; i < 4; i++) {
-                double a = Math.toRadians(20 + 90 * i);
-                w.shard(0.33 * Math.cos(a), 0.33 * Math.sin(a), z - 0.05, 0.62, 0.065, -0.28, a, mix(AERIE, deep, 0.25),
-                        2);
-            }
-        }
-        double h = 0.95 + 0.38 * p.tall();
-        w.shard(0, 0, z, h, 0.11 * k, 0, 0, AERIE, 3);
-        w.shard(0, 0, z + h * 0.62, h * 0.4, 0.06 * k, 0, 0, mix(AERIE, Color.WHITE, 0.45), 1);
-        double tip = z + h + 0.02;
-        w.lamp(0, 0, tip, 0.04 * k, TIP);
-        return finished(w, p.tier(), Lamp.glow(0, 0, tip, idle(0.2 * k), AERIE));
+        BeingPoint tip = c.crystal(w, new BeingPoint(0, 0, crown + 0.06), 0, 0, 0.05 * k,
+                0.2 + c.grown() * 0.35 + (c.fine() ? 0.1 : 0), 0.26, AerieCut.ICE_SIDES, true, frost, pale);
+        c.window(w, z + high * 0.5, 0.112 * k, mix(AERIE, AERIE_DEEP, 0.85), pale);
+        return finished(w, p.tier(), Lamp.glow(tip.x(), tip.y(), tip.z(), idle(0.2 * k), AERIE));
     }
 
     /**
-     * A geode broken open, seen from above: a bowl of dark rock, its back broken into jagged pieces of shell, its cup
-     * lined with small ruby crystals round an ember held deep inside; one great shard rises out of the cup, joined by a
-     * second and a third as it grows.
+     * A spire carved from ruby where a red gem took root: it broke the foot of the ice open like a geode, jagged dark rock
+     * round it, shards of ruby breaking out at its foot where the others grow rime, a shorter twin grown against it, and
+     * it rises in six faces tapering into the faceted point the missiles leave from.
      */
     private static Work ruby(WorkPose p) {
         BeingSketch w = new BeingSketch();
-        double z = WorkFooting.lay(w, p.tier(), RUBY, RUBY);
-        double k = WorkFooting.thick(p.tier());
-        geode(w, z, k, p.tall(), 3 + p.tall() * 2);
-        double h = 0.74 + 0.28 * p.tall();
-        double floor = z + 0.035;
-        if (p.tier() >= 2) {
-            w.shard(-0.06 * k, -0.04, floor, h * 0.5, 0.06 * k, 0.32, Math.toRadians(205), mix(RUBY, RUBY_DEEP, 0.25),
-                    1);
+        AerieCut c = AerieCut.of(p.tier());
+        WorkFooting.lay(w, p.tier(), RUBY, RUBY);
+        double k = c.k();
+        Color rose = mix(RUBY, RUBY_ROSE, 0.45);
+        Color deep = mix(RUBY, RUBY_DEEP, 0.25);
+        double cup = c.geode(w, 0.23 * k, 1.3, RUBY_ROCK, RUBY_CUP, mix(RUBY_CUP, RUBY, 0.3));
+        double high = 0.62 + c.grown() * 1.1;
+        for (double[] shard : RUBY_SHARDS) {
+            double a = Math.toRadians(shard[0]);
+            c.crystal(w, new BeingPoint(0.1 * k * Math.cos(a), 0.1 * k * Math.sin(a), cup), Math.toRadians(shard[1]), a,
+                    0.05 * k, shard[2], 0.14, AerieCut.ICE_SIDES, false, deep, rose);
         }
-        if (p.tier() >= 3) {
-            w.shard(0.06 * k, -0.05, floor, h * 0.42, 0.055 * k, 0.32, Math.toRadians(-25), mix(RUBY, RUBY_ROSE, 0.25),
-                    1);
-        }
-        double lean = 0.07;
-        double bearing = Math.toRadians(-70);
-        w.shard(0, 0, floor, h, 0.1 * k, lean, bearing, RUBY, 3);
-        double tipX = Math.cos(bearing) * lean * h;
-        double tipY = Math.sin(bearing) * lean * h;
-        double tip = floor + h - 0.02;
-        w.lamp(tipX, tipY, tip, 0.032 * k, RUBY_ROSE);
-        return finished(w, p.tier(), Lamp.glow(tipX, tipY, tip, idle(0.2 * k), RUBY));
+        c.crystal(w, new BeingPoint(-0.075 * k, -0.035 * k, cup), Math.toRadians(12), Math.toRadians(200), 0.065 * k,
+                high * 0.45, 0.2, AerieCut.ICE_SIDES, false, deep, rose);
+        WorkCut.post(w, 0, 0, cup, 0.15 * k, cup + high, 0.07 * k, AerieCut.ICE_SIDES, RUBY);
+        BeingPoint tip = c.crystal(w, new BeingPoint(0, 0, cup + high), 0, 0, 0.07 * k, 0.001,
+                0.3 + (c.fine() ? 0.04 : 0), AerieCut.ICE_SIDES, true, RUBY, rose);
+        c.window(w, cup + high * 0.5, 0.12 * k, RUBY_DEEP, RUBY_ROSE);
+        return finished(w, p.tier(), Lamp.glow(tip.x(), tip.y(), tip.z(), idle(0.2 * k), RUBY));
+    }
+
+    private static double shadeHeight(AerieCut c) {
+        return 0.9 + c.grown();
     }
 
     /**
-     * The geode's bowl from {@code z}: a ring of dark rock, broken jagged at the back, a dark cup inside lined with
-     * {@code crystals} small ruby points that lean in, and the ember low in the middle, its light kept in the cup.
-     */
-    private static void geode(BeingSketch w, double z, double k, int tall, int crystals) {
-        double rim = 0.2 * k;
-        int stones = 14;
-        for (int i = 0; i < stones; i++) {
-            double a0 = 2 * Math.PI * i / stones;
-            double a1 = 2 * Math.PI * (i + 1) / stones;
-            Color rock = mix(RUBY_ROCK, Color.WHITE, 0.05 * (i % 3));
-            w.stoneLimb(rim * Math.cos(a0), rim * Math.sin(a0), z + 0.045, 0.044 * k, rim * Math.cos(a1),
-                    rim * Math.sin(a1), z + 0.045, 0.044 * k, rock);
-        }
-        w.lamp(0, 0, z + 0.03, 0.16 * k, RUBY_CUP);
-        w.lamp(0, 0.01, z + 0.032, 0.1 * k, mix(RUBY_EMBER, RUBY_CUP, 0.55));
-        w.halo(0, 0.01, z + 0.04, 0.17 * k, RUBY_EMBER, EMBER_LIGHT);
-        double[] shell = {200, 236, 270, 304, 340};
-        double[] high = {0.13, 0.2, 0.16, 0.22, 0.12};
-        for (int i = 0; i < shell.length; i++) {
-            double a = Math.toRadians(shell[i]);
-            w.shard(rim * Math.cos(a), rim * Math.sin(a), z + 0.05, high[i] * (0.8 + 0.12 * tall) * k, 0.05 * k, 0.22, a,
-                    mix(RUBY_ROCK, Color.WHITE, 0.08 * (i % 2)), 1);
-        }
-        for (int i = 0; i < crystals; i++) {
-            double a = Math.toRadians(170 + 200.0 * i / Math.max(1, crystals - 1));
-            Color tone = i % 2 == 0 ? mix(RUBY, RUBY_ROSE, 0.3) : RUBY;
-            w.shard(0.13 * k * Math.cos(a), 0.13 * k * Math.sin(a), z + 0.035, 0.1 + 0.02 * (i % 3), 0.026 * k, -0.3, a,
-                    tone, 1);
-        }
-    }
-
-    private static double shadeHeight(int tall) {
-        return 0.86 + 0.32 * tall;
-    }
-
-    /**
-     * A dark tower: four fins at its foot, a square shaft stepping in with spikes on its ledges, two horns at its top
-     * with nothing between them. Its only light is pale green: slits down its face, the tips of its horns.
+     * The spire turned to dark stone where a dark gem took root: a sheer tower of smoky stone, square and turned a corner
+     * to the viewer, buttressed by blades at its foot, flaring at its crown, pale green slits down its faces, and two
+     * horns rising and turning in toward a green point the missiles leave from.
      */
     private static Work shade(WorkPose p) {
         BeingSketch w = new BeingSketch();
+        AerieCut c = AerieCut.of(p.tier());
         double z = WorkFooting.lay(w, p.tier(), SHADE_STONE, SHADE_STONE);
-        double k = WorkFooting.thick(p.tier());
-        double reach = p.great() ? 0.3 : 0.24;
-        for (int i = 0; i < 4; i++) {
-            double a = Math.toRadians(45 + 90 * i);
-            double c = Math.cos(a);
-            double s = Math.sin(a);
-            w.plate(c * reach * 0.55, s * reach * 0.55, z + 0.08, new double[] {c * reach * 0.5 * k, s * reach * 0.5 * k, 0},
-                    new double[] {0, 0, 0.13}, 1.7, SHADE_DARK, SHADE_DARKER);
-        }
-        double top = shaft(w, z + 0.1, k, shadeHeight(p.tall()), p.tier() >= 2);
-        horns(w, top, k, p.tall(), SHADE_LIGHT);
-        w.lamp(0, 0.02, top + 0.005, 0.035 * k, SHADE_LIGHT);
-        return finished(w, p.tier(), Lamp.glow(0, 0.02, top + 0.06, idle(0.22 * k), SHADE_LIGHT));
-    }
-
-    /** The square shaft in three steps from {@code z}, {@code height} tall; spikes on its ledges. Returns its top. */
-    private static double shaft(BeingSketch w, double from, double k, double height, boolean spikes) {
-        double[] half = {0.13, 0.096, 0.064};
-        double[] share = {0.46, 0.32, 0.22};
-        double[] normal = {0, 1, 0.1};
-        double z = from;
-        for (int i = 0; i < half.length; i++) {
-            double z1 = z + height * share[i];
-            double hw = half[i] * k;
-            w.block(0, 0, z, z1, hw, mix(SHADE_DARK, Color.WHITE, 0.04 * i), SHADE_TOP);
-            w.mark(SHADE_LIGHT, 0.024 * k, normal, 0, hw + 0.002, z + (z1 - z) * 0.3, 0, hw + 0.002, z + (z1 - z) * 0.72);
-            w.mark(SHADE_EDGE, 0.018 * k, normal, -hw + 0.008, hw + 0.002, z, -hw + 0.008, hw + 0.002, z1);
-            if (spikes && i < 2) {
-                for (int c = 0; c < 4; c++) {
-                    double a = Math.toRadians(45 + 90 * c);
-                    double x = Math.signum(Math.cos(a)) * hw * 0.85;
-                    double y = Math.signum(Math.sin(a)) * hw * 0.85;
-                    w.limb(x, y, z1, 0.026 * k, x * 1.15, y * 1.15, z1 + 0.11, 0.004, SHADE_DARKER);
-                }
-            }
-            z = z1;
-        }
-        return z;
-    }
-
-    /** Two horns rising from the shaft's top, curving out and up, lit at their tips. */
-    private static void horns(BeingSketch w, double top, double k, int tall, Color light) {
-        double horn = (0.3 + 0.05 * tall) * k;
-        for (int s = -1; s <= 1; s += 2) {
-            w.limb(s * 0.05 * k, 0, top - 0.01, 0.04 * k, s * 0.12 * k, 0, top + horn * 0.45, 0.028 * k, SHADE_DARK);
-            w.limb(s * 0.12 * k, 0, top + horn * 0.45, 0.028 * k, s * 0.09 * k, 0, top + horn, 0.004, SHADE_DARK);
-            w.lamp(s * 0.09 * k, 0, top + horn + 0.012, 0.016 * k, light);
-            w.halo(s * 0.09 * k, 0, top + horn + 0.012, 0.08, light, HORN_LIGHT);
-        }
+        double k = c.k();
+        c.rime(w, 0.26 * k, mix(SHADE_STONE, Color.WHITE, 0.12), mix(SHADE_STONE, SHADE_LIGHT, 0.45));
+        double top = tower(w, z, k, shadeHeight(c), SHADE_STONE, SHADE_LIGHT);
+        BeingPoint tip = c.crystal(w, new BeingPoint(0, 0, top), 0, 0, 0.035 * k, 0.05, 0.14, AerieCut.ICE_SIDES, true,
+                SHADE_DARK, SHADE_LIGHT);
+        c.window(w, z + shadeHeight(c) * 0.5, 0.135 * k, SHADE_DARKER, SHADE_LIGHT);
+        return finished(w, p.tier(), Lamp.glow(tip.x(), tip.y(), tip.z(), idle(0.22 * k), SHADE_LIGHT));
     }
 
     /**
-     * The Moonstone's white tower: a slender marble shaft over a ring of small pointed turrets, a balcony banded in gold, a lit
-     * lantern room under a tall silver-blue roof drawn to a gold needle with a pennant. Its base keeps the shaft's
-     * slender width, leaving the footing room for the clutch.
+     * The dark tower from {@code from}, {@code height} tall to its crown, in {@code stone}, its slits in {@code light}:
+     * four blades at its foot, a sheer square shaft, a flaring crown, two horns. Returns the height of its crown.
+     */
+    private static double tower(BeingSketch w, double from, double k, double height, Color stone, Color light) {
+        Color dark = mix(stone, Color.BLACK, 0.35);
+        Color horn = mix(stone, Color.WHITE, 0.16);
+        for (int i = 0; i < 4; i++) {
+            double a = Math.toRadians(90 * i);
+            blade(w, a, 0.14 * k, 0.24 * k, from, from + height * 0.26, 0.014 * k, stone);
+        }
+        double waist = from + height * 0.6;
+        double crown = from + height;
+        diamond(w, from, waist, 0.17 * k, 0.125 * k, stone);
+        diamond(w, waist, crown, 0.125 * k, 0.095 * k, stone);
+        diamond(w, crown, crown + 0.1, 0.1 * k, 0.14 * k, dark);
+        for (double[] corner : new double[][] {{1, 0}, {-1, 0}, {0, 1}}) {
+            WorkCut.post(w, corner[0] * 0.125 * k, corner[1] * 0.125 * k, crown + 0.1, 0.022 * k, crown + 0.22, 0.002, 4, dark);
+        }
+        double[] slant = {-1, 1, 0.05};
+        for (double at : new double[] {0.22, 0.48, 0.74}) {
+            double half = (0.17 - 0.075 * at) * k;
+            double h = from + height * at;
+            w.mark(light, 0.016 * k, slant, -half * 0.64, half * 0.36 + 0.003, h - 0.05, -half * 0.64, half * 0.36 + 0.003,
+                    h + 0.05);
+        }
+        for (int s = -1; s <= 1; s += 2) {
+            BeingPoint root = new BeingPoint(s * 0.11 * k, 0, crown + 0.08);
+            BeingPoint bend = new BeingPoint(s * 0.25 * k, 0, crown + 0.3 * k);
+            BeingPoint end = new BeingPoint(s * 0.19 * k, 0, crown + 0.62 * k);
+            WorkCut.bar(w, root, 0.044 * k, bend, 0.032 * k, 4, horn);
+            WorkCut.bar(w, bend, 0.032 * k, end, 0.003, 4, horn);
+        }
+        return crown + 0.1;
+    }
+
+    /**
+     * A blade of stone standing out from a wall along bearing {@code a}: from {@code in} at its foot out to {@code out},
+     * and up the wall to {@code high}, {@code thick} through.
+     */
+    private static void blade(BeingSketch w, double a, double in, double out, double low, double high, double thick,
+            Color color) {
+        double c = Math.cos(a);
+        double s = Math.sin(a);
+        double px = -s * thick;
+        double py = c * thick;
+        double[][] edge = {{in * c, in * s, high}, {out * c, out * s, low}, {in * 0.6 * c, in * 0.6 * s, low}};
+        for (int side = -1; side <= 1; side += 2) {
+            List<double[]> face = new ArrayList<>(edge.length);
+            for (double[] p : edge) {
+                face.add(new double[] {p[0] + side * px, p[1] + side * py, p[2]});
+            }
+            w.flatFacet(color, new BeingPoint(edge[0][0] - side * px, edge[0][1] - side * py, (low + high) / 2), face);
+        }
+        w.flatFacet(color, new BeingPoint(0, 0, low), List.of(new double[] {edge[0][0] + px, edge[0][1] + py, high},
+                new double[] {edge[1][0] + px, edge[1][1] + py, low}, new double[] {edge[1][0] - px, edge[1][1] - py, low},
+                new double[] {edge[0][0] - px, edge[0][1] - py, high}));
+    }
+
+    /** A square mass turned a corner toward the viewer, from {@code half0} to each corner at {@code z0} to {@code half1}. */
+    private static void diamond(BeingSketch w, double z0, double z1, double half0, double half1, Color color) {
+        double[][] plan = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
+        BeingPoint middle = new BeingPoint(0, 0, (z0 + z1) / 2);
+        List<double[]> top = new ArrayList<>(plan.length);
+        for (int i = 0; i < plan.length; i++) {
+            double[] p = plan[i];
+            double[] q = plan[(i + 1) % plan.length];
+            top.add(new double[] {p[0] * half1, p[1] * half1, z1});
+            w.flatFacet(color, middle, List.of(new double[] {p[0] * half0, p[1] * half0, z0},
+                    new double[] {q[0] * half0, q[1] * half0, z0}, new double[] {q[0] * half1, q[1] * half1, z1}, top.get(i)));
+        }
+        w.flatFacet(color, middle, top);
+    }
+
+    /**
+     * The Moonstone: the spire made pure, carved from white marble on a raised foot, parted by a dark joint and banded in
+     * gold at its foot, four gold prongs at its top holding a moonstone, whose point the missiles leave from.
      */
     private static Work moonstone(WorkPose p) {
         BeingSketch w = new BeingSketch();
-        double z = WorkFooting.lay(w, p.tier(), MARBLE, MARBLE);
-        double k = WorkFooting.thick(p.tier());
-        Color shadow = mix(MARBLE, MARBLE_SHADOW, 0.35);
-        w.drum(0, 0, z, z + 0.08, 0.27, 0.25, shadow, MARBLE);
-        z += 0.08;
-        for (int i = 0; i < 6; i++) {
-            double a = Math.toRadians(30 + 60 * i);
-            double x = 0.205 * Math.cos(a);
-            double y = 0.205 * Math.sin(a);
-            w.limb(x, y, z, 0.036, x, y, z + 0.34, 0.032, MARBLE);
-            w.limb(x, y, z + 0.33, 0.044, x, y, z + 0.52, 0.003, MOONSTONE_ROOF);
+        AerieCut c = AerieCut.of(p.tier());
+        double z = WorkFooting.lay(w, p.tier(), mix(MARBLE, MARBLE_SHADOW, 0.3), MARBLE);
+        double k = c.k();
+        Color stone = mix(MOONSTONE, Color.WHITE, 0.35);
+        Color white = mix(MARBLE, Color.WHITE, 0.3);
+        c.rime(w, 0.28 * k, MOONSTONE, stone);
+        WorkCut.post(w, 0, 0, z, 0.2 * k, z + 0.08, 0.19 * k, WorkCut.GREAT_SIDES, mix(MARBLE, MARBLE_SHADOW, 0.25));
+        WorkCut.post(w, 0, 0, z + 0.08, 0.135 * k, z + 0.1, 0.13 * k, WorkCut.GREAT_SIDES, MARBLE_SHADOW);
+        double foot = z + 0.1;
+        for (int i = 0; i < 4; i++) {
+            blade(w, Math.toRadians(45 + 90 * i), 0.1 * k, 0.17 * k, foot, foot + 0.3, 0.014 * k, white);
         }
-        w.limb(0, 0, z, 0.085 * k, 0, 0, z + 1.3, 0.07 * k, MARBLE);
-        double[] normal = {0, 1, 0.1};
-        for (int i = 0; i < 3; i++) {
-            double v = z + 0.42 + 0.26 * i;
-            w.mark(WINDOW, 0.02, normal, 0, 0.08 * k, v, 0, 0.08 * k, v + 0.1);
+        double high = 1.0 + c.grown() * 0.6;
+        double top = foot + high;
+        WorkCut.post(w, 0, 0, foot + 0.03, 0.118 * k, top, 0.072 * k, WorkCut.GREAT_SIDES, white);
+        WorkCut.post(w, 0, 0, foot, 0.125 * k, foot + 0.03, 0.123 * k, WorkCut.GREAT_SIDES, WorkFooting.GOLD);
+        WorkCut.post(w, 0, 0, top, 0.075 * k, top + 0.025, 0.088 * k, WorkCut.GREAT_SIDES, WorkFooting.GOLD);
+        for (int i = 0; i < 4; i++) {
+            double a = Math.toRadians(45 + 90 * i);
+            BeingPoint root = new BeingPoint(0.08 * k * Math.cos(a), 0.08 * k * Math.sin(a), top + 0.025);
+            BeingPoint end = new BeingPoint(0.1 * k * Math.cos(a), 0.1 * k * Math.sin(a), top + 0.2);
+            WorkCut.bar(w, root, 0.03 * k, end, 0.008, 4, WorkFooting.GOLD);
         }
-        z += 1.3;
-        w.limb(0, 0, z, 0.115 * k, 0, 0, z + 0.03, 0.115 * k, MARBLE);
-        w.limb(0, 0, z + 0.026, 0.117 * k, 0, 0, z + 0.04, 0.117 * k, WorkFooting.GOLD);
-        z += 0.04;
-        w.limb(0, 0, z, 0.058 * k, 0, 0, z + 0.24, 0.056 * k, MARBLE);
-        w.flow(0, 0.056 * k, z + 0.05, 0.026, 0, 0.056 * k, z + 0.18, 0.026, MOONSTONE_LIGHT);
-        double lantern = z + 0.12;
-        z += 0.24;
-        w.limb(0, 0, z - 0.02, 0.085 * k, 0, 0, z + 0.5, 0.005, MOONSTONE_ROOF);
-        w.limb(0, 0, z + 0.46, 0.011, 0, 0, z + 0.66, 0.005, WorkFooting.GOLD);
-        w.plate(0.055, 0, z + 0.62, new double[] {0.05, 0, 0}, new double[] {0, 0, 0.022}, 1.6, WorkFooting.GOLD,
-                mix(WorkFooting.GOLD, Color.BLACK, 0.3));
-        return finished(w, p.tier(), Lamp.glow(0, 0.056 * k, lantern, 0.2, MOONSTONE_LIGHT));
+        WorkCut.bar(w, new BeingPoint(0, 0, top + 0.025), 0.06 * k, new BeingPoint(0, 0, top + 0.1), 0.1 * k,
+                WorkCut.GREAT_SIDES, MOONSTONE);
+        BeingPoint tip = c.crystal(w, new BeingPoint(0, 0, top + 0.1), 0, 0, 0.1 * k, 0.04, 0.13 + (c.fine() ? 0.05 : 0),
+                WorkCut.GREAT_SIDES, true, MOONSTONE, stone);
+        c.window(w, foot + high * 0.36, 0.112 * k, MARBLE_SHADOW, WorkFooting.GOLD);
+        return finished(w, p.tier(), Lamp.glow(tip.x(), tip.y(), tip.z(), 0.2, MOONSTONE));
     }
 
     /**
-     * Bloodstone, the Ruby and the Shade grown into one work: the Shade's dark tower grows out of the Ruby's broken
-     * geode, the ember's light at its root, and between its horns the Ruby's heart, a small shard glowing rose. No fins,
-     * no spikes, no great shards round it: the geode is its foot.
+     * Bloodstone: the dark tower and the ruby in one, an evil spire of blood-dark stone, ruby crystals breaking out at
+     * its foot, red slits down it, and between its horns the ruby heart, the point the missiles leave from.
      */
     private static Work bloodstone(WorkPose p) {
         BeingSketch w = new BeingSketch();
+        AerieCut c = AerieCut.of(p.tier());
         Color blend = mix(RUBY, SHADE_STONE, 0.5);
-        double z = WorkFooting.lay(w, p.tier(), blend, blend);
-        double k = WorkFooting.thick(p.tier());
-        geode(w, z, k * 1.05, p.tall(), 4);
-        double top = shaft(w, z + 0.035, k * 0.9, shadeHeight(p.tall()), false);
-        horns(w, top, k, p.tall(), RUBY_ROSE);
-        w.shard(0, 0.01, top - 0.02, 0.24 * k, 0.05 * k, 0, 0, RUBY, 1);
-        double tip = top + 0.22 * k;
-        w.lamp(0, 0.01, tip, 0.03 * k, RUBY_ROSE);
-        return finished(w, p.tier(), Lamp.glow(0, 0.01, tip - 0.08, idle(0.24 * k), RUBY));
+        WorkFooting.lay(w, p.tier(), blend, blend);
+        double k = c.k();
+        Color rose = mix(RUBY, RUBY_ROSE, 0.45);
+        c.rime(w, 0.27 * k, mix(RUBY, RUBY_DEEP, 0.25), rose);
+        Color stone = mix(SHADE_STONE, RUBY_DEEP, 0.5);
+        double top = tower(w, c.z(), k, shadeHeight(c), stone, RUBY_ROSE);
+        for (double[] shard : BLOOD_SHARDS) {
+            double a = Math.toRadians(shard[0]);
+            c.crystal(w, new BeingPoint(0.17 * k * Math.cos(a), 0.17 * k * Math.sin(a), c.z()), Math.toRadians(shard[1]), a,
+                    0.045 * k, shard[2], 0.14, AerieCut.ICE_SIDES, false, RUBY, rose);
+        }
+        BeingPoint tip = c.crystal(w, new BeingPoint(0, 0, top), 0, 0, 0.05 * k, 0.07, 0.14, AerieCut.ICE_SIDES, true, RUBY,
+                RUBY_ROSE);
+        c.window(w, c.z() + shadeHeight(c) * 0.5, 0.135 * k, mix(stone, Color.BLACK, 0.45), RUBY_ROSE);
+        return finished(w, p.tier(), Lamp.glow(tip.x(), tip.y(), tip.z(), idle(0.24 * k), RUBY));
     }
 }

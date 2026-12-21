@@ -13,7 +13,7 @@ enum DrawHeight {
     LOW_AIR,
     /** What the player reads off an enemy or a tower: bars, badges, marks. */
     SIGNAL,
-    /** What towers over the board: the nest and its birds, missiles, a bolt from the sky, a nuke's cloud. */
+    /** What towers over the board: an Aerie's birds, missiles, a bolt from the sky, a nuke's cloud. */
     HIGH_AIR,
     /** What the player reads above everything: the damage a hit dealt. */
     NUMBER;
@@ -34,7 +34,7 @@ enum DrawHeight {
             case EnemyFadeDraw _, EnemyTintDraw _,
                  EnemyBurstDraw _, ArrivalDraw _, CastReleaseDraw _, CritSparkDraw _,
                  LitEnemyDraw _, CasingDraw _, SteamDraw _, ShellCarryDraw _, MuzzleBlastDraw _, MuzzleFlameDraw _,
-                 FootDustDraw _, PumpSteamDraw _, TowerDepartDraw _, TowerGlowDraw _, NestDraw _,
+                 FootDustDraw _, PumpSteamDraw _, TowerDepartDraw _, TowerGlowDraw _,
                  EnemyHoldDraw _, EnemyShieldMouthDraw _, EnemyHeatDraw _, EnemyRimDraw _, CastGatherDraw _,
                  FlameDraw _, ShovedDraw _ -> STANDING;
             case BeamDraw _, TracerDraw _, BulletDraw _, BulletHitDraw _, ExecutionDraw _, LaserDraw _, StoneDraw _, ShellDraw _,

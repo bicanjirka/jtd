@@ -21,7 +21,7 @@
 - Every kept picture of a work comes from the `BeingPictures` `WorkSprites` keeps in the painter's `KeptPictures`; a
   board paint draws first sights from one allowance with the enemies'. A lamp is a `LampArt` stamp, in strength
   steps, never a gradient per frame.
-- What moves round a tower (a nest, birds, a flame, a casing, a beam) is a `TowerEffectDraw`, placed by
+- What moves round a tower (birds, a flame, a casing, a beam) is a `TowerEffectDraw`, placed by
   `TowerAnchors`, which reads a work's anchors.
 - A zone is a patch (`ZoneFrameBuilder`), not an enemy overlay or a tower effect; what stands on it is a scene draw
   of its own at its foot.
