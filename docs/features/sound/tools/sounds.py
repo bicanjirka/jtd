@@ -1,9 +1,9 @@
 """Looks at sounds for someone who cannot hear them: text first, a picture second, the owner's ear last.
 Run it with the job's own Python: docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/sounds.py ...
 
-sounds.py stats <file, folder or glob>... [kind=...] [family=all] [rate=44100]     one line a sound, its flags last
+sounds.py stats <file, folder or glob>... [kind=...] [seconds=...] [family=all] [rate=44100]   one line a sound, its flags last
 sounds.py readout <sound> [slices=14]                         one sound as a table: level of each octave over time, its tones
-sounds.py compare <old> <new> [kind=...]                      what changed between two rounds, sounds matched by file name
+sounds.py compare <old> <new> [kind=...] [seconds=...]        what changed between two rounds, sounds matched by file name
 sounds.py sheet <file, folder or glob>... <out.png> [kind=...] [from=0] [to=end]   a row a sound: waveform and spectrogram,
                                                               one time, level and colour scale; out-1.png, ... past one picture
 sounds.py seam <loop> <out.png>                               the wrap enlarged, the end joined to the start, with its numbers
@@ -16,8 +16,11 @@ kind= is frequent, rare, interface, loop, ambience or music. Without it a word o
 decides (loop, amb, ambience, music, ui, interface, frequent, rare). A sound of no known kind (kind "any") is checked for
 faults only, never for loudness or length. Loops, ambience and music are measured as they play, end joined to start, so
 a musical sting that plays once is kind=rare.
-Variants of one sound (arrow-1, arrow-2, arrow-3: names alike up to the number) are compared with each other from three
-up; family=all takes all the given sounds as one family.
+seconds= is the length the brief sets: at most that for a sound that plays once, that length for a loop. Without it the
+usual length of the kind counts (sounds.py limits). stats, compare and sheet take it.
+Variants of one sound (arrow-1, arrow-2 or arrow.1, arrow.2: names alike up to a number after - _ . or a space, in one
+folder) are compared with each other: two for a copy, three for one that stands out. A bare number (t07, t08) makes no
+family; family=all takes all the given sounds as one.
 
 Reading a stats line
   peak, tp    highest sample and true peak between the samples, dB of full scale
@@ -31,10 +34,28 @@ Reading a stats line
   width       side against mid, dB, and the correlation of left and right (below 0 it thins out in mono)
   seam        step and slope at the wrap as multiples of the largest within 20 ms of it; spectrum: change across the wrap in dB
               against the most usual elsewhere (99 of 100 places); hole: how far the level falls below the loop's quietest
+  pulse       the strongest regular cycle in a bed's level, top to bottom; repeat: likeness of its two most alike seconds
+
+What the flags on a sound's character mean, and what they cannot tell apart
+  PULSE         a bed swells on one steady beat, whole or in one band. Not seen: a cycle with under 8 rounds in the file.
+                A machine that is meant to throb raises it too.
+  REPEAT        a second or more of a bed comes again. A layer that repeats well under fresh sound is not seen.
+  LONE BAND     a whistle, hum or strip of static stands out of a broad bed all the time.
+  RINGS         one bare note goes on in a broad, noisy hit. A soft note meant to follow a loud knock looks the same. A
+                sound made of notes, or a dull thunk of a few low tones, never raises these two, so a wrong note in it is
+                not seen; nor is a chord of ringing notes, a ring under 250 Hz, or one that the rest covers.
+  SPED COPY     two variants are one sound at two speeds. Notes made alike at several pitches raise it: it is what they are.
+  PRESSED       crests held against a soft ceiling. Mild drive passes: up to about 3 dB on a tone, 6 dB on a noisy hit.
+                An organ-like tone with square shoulders raises it undriven.
+  HIGHS APART   more in 4-8 kHz than in 2-4 kHz, by more than white noise has: a hiss or tick laid over a duller sound.
+                Highs raised less than that are not seen, and glass, sparks or a cymbal may have it by nature.
+  BASS ONLY     a small speaker plays hardly any of it. Thunder that is meant to be low raises it: say so and let it stand.
+Where one fault brings others with it (an offset the jumps at both ends, a cut tail a click, a repeat a pulse) only the
+first is flagged, and its line says what follows.
 
 What nothing here can tell: whether a sound fits its brief, is pleasant, real or tiring, or is in tune with the music it
 plays over, and how it sits in a full mix. No flag means no known fault, never "good": only the owner's ear says that.
-Known blind spots: soft distortion and hoarse synthesis, clipping of high tones (flat tops under 3 samples), a tone at
+Known blind spots: mild distortion and hoarse synthesis, clipping of high tones (flat tops under 4 samples), a tone at
 the wrong pitch, a file whose rate is mislabelled. A square wave reads as clipped, a crackle as clicks.
 """
 import glob
@@ -48,6 +69,10 @@ import soundfile
 from PIL import Image, ImageDraw, ImageFont
 from scipy import signal
 from scipy.ndimage import maximum_filter1d
+
+# The makers import this file as sounds and as tools.sounds: its neighbour must be found either way.
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import character  # noqa: E402
 
 KINDS = ("frequent", "rare", "interface", "loop", "ambience", "music")
 LOOPED = ("loop", "ambience", "music")
@@ -72,7 +97,7 @@ LIMITS = {
     "rate": Limit("Hz", "one rate for the whole game, no resampling while it plays",
                   "proposal: 44100 as in java_playback; 48000 if the game takes Opus", {"all": 44100}),
     "clipped": Limit("samples at most", "a flat top is distortion", "proposal (ai_practice 1 counts samples at full scale; this finds "
-                     "tops clipped at any level)", {"all": 2}),
+                     "tops clipped at any level); three equal samples are also how 16 bits round one smooth crest", {"all": 3}),
     "dc": Limit("of full scale at most", "an offset clicks at both ends and eats headroom",
                 "ai_practice 1 (-50 dB in one skill, -60 in the other)", {"all": 0.003}),
     "click": Limit("bend of the wave, share of the peak", "a lone sharp bend is heard as a tick; a far smaller one drowns in the sound",
@@ -90,7 +115,8 @@ LIMITS = {
                       "proposal; ai_practice 1 asks -40, which also flags a soft low decay that nobody hears stop",
                       {"all": -30.0, "loop": None, "ambience": None, "music": None}),
     "laptop": Limit("dB lost under 200 Hz at most", "small speakers play little bass, so the sound vanishes on them",
-                    "craft_principles 2 and ai_practice 1 (all-low); the figures: proposal", {"frequent": 10.0, "interface": 10.0, "rare": 15.0}),
+                    "craft_principles 2 and ai_practice 1 (all-low); the figure: proposal, 10 dB less is heard as half as loud",
+                    {"frequent": 10.0, "interface": 10.0, "rare": 10.0}),
     "harsh": Limit("% of the energy in 2-5 kHz at most", "the ear is keenest there and tires first",
                    "claude_ears 7 (harsh is 2.5-5 kHz); the figure: proposal", {"frequent": 60, "interface": 60}),
     "bright": Limit("% of the energy over 5 kHz at most", "bright and often is what grates",
@@ -98,6 +124,29 @@ LIMITS = {
     "squashed": Limit("dB of crest at least", "music with no peaks left tires and buries the effects",
                       "ai_practice 4 (under about 8 dB)", {"music": 8.0}),
     "out of phase": Limit("correlation at least", "it thins out or vanishes on one speaker", "ai_practice 1", {"all": -0.2}),
+    "pulse": Limit("dB from top to bottom at most", "a bed that swells on a beat is heard as a machine; about 1 dB is the least tremolo "
+                   "the ear finds in a noise", "first-set.md 3 (nothing in a bed on a regular cycle); the figure: textbook hearing, not in the notes",
+                   {"loop": 1.0, "ambience": 1.0}),
+    "pulse alone": Limit("times the cycles near it", "chance moves a level at every rate at once, a machine at one", "proposal", {"all": 5.0}),
+    "repeat": Limit("likeness of two seconds of the loop at most", "a stretch heard twice gives the loop away; two stretches of true noise "
+                    "stay under 0.1", "music_ambience_direction (short beds are caught repeating); the figure: proposal, the repeated layer "
+                    "about 4 dB under the rest", {"loop": 0.3, "ambience": 0.3}),
+    "lone band": Limit("dB over both sides, in a 48th of an octave", "a tone is heard through noise from about 4 dB under the noise of its "
+                       "critical band, which is about 5 dB here", "textbook hearing (masking of a tone by noise), not in the notes",
+                       {"loop": 5.0, "ambience": 5.0}),
+    "ring": Limit("s of one bare note at most", "in a noisy hit it reads as a bell; a tenth of a second is about what a note needs to be heard "
+                  "as one", "first-set.md 3 (long ringing partials read as a bell); the figure: proposal",
+                  {"all": 0.1, "loop": None, "ambience": None, "music": None}),
+    "broad": Limit("twelfths of an octave filled at least", "only in a sound two octaves broad is a tone a stranger; made of notes, it is the "
+                   "sound", "proposal: sounds of notes fill under 20, noisy ones over 30", {"all": 24}),
+    "lone share": Limit("of the energy at most", "a tone that holds most of the energy is the sound itself", "proposal", {"all": 0.5}),
+    "pressed": Limit("% of the samples within 1 dB of the peak at most", "a hit that dies away spends 1-2% there; more is a wave held at "
+                     "a ceiling", "proposal", {"all": 4}),
+    "pressed crests": Limit("width near the top against half way down at most", "a steady tone also stays near its peak, but its crests are "
+                            "round (a sine 0.43); 3 dB of soft drive makes 0.56", "proposal, from the shape of a driven sine", {"all": 0.55}),
+    "highs apart": Limit("dB of 4-8 kHz over 2-4 kHz at most", "struck things and weather fall with height, white noise rises 3 dB: more is a "
+                         "layer of its own on top", "proposal, white noise and half a dB for chance", {"all": 3.5, "music": None}),
+    "highs heard": Limit("dB of 4-8 kHz against the whole sound at least", "fainter highs are not heard over the rest", "proposal", {"all": -30.0}),
     "seam click": Limit("times the largest step or bend of the 20 ms either side", "a jump at the wrap ticks once a round",
                         "ai_practice 1 (2x the largest step)", {"all": 2.0}),
     "seam click floor": Limit("share of the peak", "a smaller jump is not heard; lossy files always have one",
@@ -115,7 +164,10 @@ LIMITS = {
                             {"frequent": 20, "interface": 20, "any": 20}),
     "sibling copy": Limit("likeness of the waves", "a variant that is a copy hides no repetition", "claude_ears 7 (variant similarity); "
                           "the figure: proposal", {"all": 0.98}),
+    "sibling speed": Limit("likeness of the waves at the best speed", "variants that differ by pitch alone are heard as one sound; at 0.95 a "
+                           "tenth of the energy is new", "first-set.md 4 (differ by more than pitch alone); the figure: proposal", {"all": 0.95}),
 }
+SAME_PITCH = 5  # cents
 
 BANDS = (200, 600, 2000, 5000)
 EXTENSIONS = (".wav", ".flac", ".ogg", ".opus", ".mp3", ".aif", ".aiff")
@@ -340,7 +392,7 @@ def seam_numbers(x, rate):
     }
 
 
-def measure(path, wanted=None, rate_wanted=None):
+def measure(path, wanted=None, rate_wanted=None, seconds=None):
     x, rate = load(path)
     kind = kind_of(path, wanted)
     looped = kind in LOOPED
@@ -362,6 +414,13 @@ def measure(path, wanted=None, rate_wanted=None):
     m["clip"] = sum(last - first for first, last in m["clipped"])
     m["bands"], m["centre"] = spectrum(x, rate)
     m["onsets"] = onsets(x, rate, looped)
+    # The edges are judged without the offset, or it would pass for a cut head, a cut tail and a click as well.
+    level = x - x.mean(axis=0)
+    m["shifted"] = abs(m["dc"]) > limit("dc", kind) and np.abs(level[[0, -1]]).max() < np.abs(x[[0, -1]]).max()
+    if m["shifted"]:
+        x, loudest = level, np.abs(level).max(axis=1)
+        peak = loudest.max()
+    m["head"] = float(db(loudest[0] / peak))
     audible, alive = np.flatnonzero(loudest >= 0.01 * peak), np.flatnonzero(loudest >= max(SILENT, 0.001 * peak))
     m["before"], m["after"] = audible[0] / rate * 1000, (len(x) - 1 - alive[-1]) / rate * 1000
     m["lands"] = np.argmax(loudest >= 0.7 * peak) / rate * 1000
@@ -380,13 +439,24 @@ def measure(path, wanted=None, rate_wanted=None):
         m["correlation"] = float(np.mean(left * right) / max(1e-20, np.sqrt(np.mean(left ** 2) * np.mean(right ** 2))))
     if looped:
         m["seam"] = seam_numbers(x, rate)
-    m["flags"] = flags(m, rate_wanted)
+    m |= character_of(x, rate, kind)
+    m["flags"] = flags(m, rate_wanted, float(seconds) if seconds else None)
     return m
+
+
+def character_of(x, rate, kind):
+    c = {"broad": character.breadth(x, rate) >= limit("broad", kind), "pressed": character.pressed(x), "highs": character.highs(x, rate)}
+    if limit("pulse", kind):
+        c["pulse"], c["repeat"] = character.pulse(x, rate, limit("pulse alone", kind)), character.repeat(x, rate)
+        c["bands standing"] = character.standing_bands(x, rate, limit("lone band", kind))
+    if limit("ring", kind):
+        c["ring"] = character.bare_ring(x, rate)
+    return c
 
 
 # ---- Flags: a fault's name in capitals, the number, the limit in brackets
 
-def flags(m, rate_wanted=None):
+def flags(m, rate_wanted=None, seconds=None):
     kind, found = m["kind"], []
 
     def check(name, value, text, over=True, bound=None):
@@ -396,15 +466,17 @@ def flags(m, rate_wanted=None):
 
     check("clipped", m["clip"], f"CLIPPED {m['clip']} samples, first at {m['clipped'][0][0] / m['rate']:.3f}s" if m["clipped"] else "")
     check("true peak", m["true_peak"], f"HOT true peak {m['true_peak']:.1f} dBTP")
-    check("dc", abs(m["dc"]), f"DC OFFSET {m['dc']:+.3f}")
-    if m["clicks"]:
-        times = ", ".join(f"{t:.3f}s" for t in m["clicks"][:3])
-        found.append(f"CLICK {len(m['clicks'])}x at {times}{', ...' if len(m['clicks']) > 3 else ''}"
+    check("dc", abs(m["dc"]), f"DC OFFSET {m['dc']:+.3f}{', so it starts or ends with a jump' if m['shifted'] else ''}")
+    cut = limit("cut tail", kind) is not None and m["end"] > limit("cut tail", kind)
+    lone = [t for t in m["clicks"] if not (cut and t > m["seconds"] - 0.002)]
+    if lone:
+        times = ", ".join(f"{t:.3f}s" for t in lone[:3])
+        found.append(f"CLICK {len(lone)}x at {times}{', ...' if len(lone) > 3 else ''}"
                      f" (bend over {limit('click', kind):g} of the peak, alone {limit('click alone', kind):g}x)")
     check("silence before", m["before"], f"LATE {m['before']:.0f} ms of silence in front")
-    check("cut head", db(np.abs(m["x"][0]).max()) - m["peak"], f"CUT HEAD first sample {db(np.abs(m['x'][0]).max()) - m['peak']:.0f} dB of the peak")
+    check("cut head", m["head"], f"CUT HEAD first sample {m['head']:.0f} dB of the peak")
     check("silence after", m["after"], f"IDLE {m['after']:.0f} ms of silence behind")
-    check("cut tail", m["end"], f"CUT TAIL ends at {m['end']:.0f} dB of its loudest")
+    check("cut tail", m["end"], f"CUT TAIL ends at {m['end']:.0f} dB of its loudest{', with a click' if len(lone) < len(m['clicks']) else ''}")
     rate = int(rate_wanted or limit("rate", kind))
     if m["rate"] != rate:
         found.append(f"RATE {m['rate']} Hz (want {rate})")
@@ -412,16 +484,58 @@ def flags(m, rate_wanted=None):
     if bounds:
         check("loudness", m["loudness"], f"LOUD {m['loudness']:.1f} LUFS {m['measure']}", bound=bounds[1])
         check("loudness", m["loudness"], f"FAINT {m['loudness']:.1f} LUFS {m['measure']}", over=False, bound=bounds[0])
-    check("longest", m["seconds"], f"LONG {m['seconds']:.2f}s")
-    check("shortest", m["seconds"], f"SHORT {m['seconds']:.1f}s", over=False)
+    # Bars of music rarely come to a round figure: a loop may miss the asked length by a hundredth.
+    longest = seconds * (1.01 if m["looped"] else 1) if seconds else limit("longest", kind)
+    rings = ring_flags(m)
+    if rings and longest and m["ring"][1] < longest < m["seconds"]:
+        rings = [f"{rings[0]}, which alone makes it LONG: {m['seconds']:.2f}s (max {longest:g})"]
+    else:
+        check("longest", m["seconds"], f"LONG {m['seconds']:.2f}s", bound=longest)
+    check("shortest", m["seconds"], f"SHORT {m['seconds']:.1f}s", over=False, bound=seconds * 0.99 if seconds and m["looped"] else None)
     check("laptop", -m["laptop"], f"BASS ONLY loses {-m['laptop']:.0f} dB on a laptop")
     check("harsh", m["bands"][3], f"HARSH {m['bands'][3]:.0f}% in 2-5 kHz")
     check("bright", m["bands"][4], f"BRIGHT {m['bands'][4]:.0f}% over 5 kHz")
     check("squashed", m["crest"], f"SQUASHED crest {m['crest']:.1f} dB", over=False)
     if "correlation" in m:
         check("out of phase", m["correlation"], f"OUT OF PHASE correlation {m['correlation']:.2f}", over=False)
+    if m["highs"][1] > limit("highs heard", kind):
+        check("highs apart", m["highs"][0], f"HIGHS APART 4-8 kHz {m['highs'][0]:.1f} dB over 2-4 kHz")
+    if m["pressed"][1] > limit("pressed crests", kind) and m["clip"] <= limit("clipped", kind):
+        check("pressed", m["pressed"][0] * 100, f"PRESSED {m['pressed'][0] * 100:.0f}% of the samples held near the peak")
+    found += rings + bed_flags(m)
     if m["looped"]:
         found += seam_flags(m)
+    return found
+
+
+def ring_flags(m):
+    kind = m["kind"]
+    if "ring" not in m or m["ring"][0] <= limit("ring", kind):
+        return []
+    seconds, _, hz, share = m["ring"]
+    if share > limit("lone share", kind) or character.breadth(m["x"], m["rate"], [hz]) < limit("broad", kind):
+        return []
+    return [f"RINGS a bare note at {hertz(hz)}Hz for {seconds:.2f}s (max {limit('ring', kind):g})"]
+
+
+def bed_flags(m):
+    """Only a broad bed can repeat or hold a stranger: a steady hum repeats at every round and is a band by itself."""
+    if "pulse" not in m:
+        return []
+    kind, found, again = m["kind"], [], 0
+    if m["broad"] and m["repeat"][0] > limit("repeat", kind):
+        alike, at, again = m["repeat"]
+        found.append(f"REPEAT the second at {at:.1f}s comes again {again:.2f}s later, {alike:.2f} alike (max {limit('repeat', kind):g})")
+    hz, swing = m["pulse"]
+    # A stretch that comes round and round brings its own beat: a pulse in step with it is no second fault.
+    in_step = again and abs(hz * again - round(hz * again)) < 0.1
+    if swing > limit("pulse", kind) and not in_step:
+        found.append(f"PULSE {swing:.1f} dB at {hz:.2f} Hz (max {limit('pulse', kind):g})")
+    bands = m["bands standing"]
+    if m["broad"] and bands and sum(share for _, _, share in bands) <= limit("lone share", kind):
+        strongest = sorted(bands, key=lambda band: -band[1])[:3]
+        found.append(f"LONE BAND at {', '.join(f'{hertz(hz)}Hz {over:.0f} dB' for hz, over, _ in strongest)} over its sides"
+                     f" (max {limit('lone band', kind):g})")
     return found
 
 
@@ -443,7 +557,7 @@ def seam_flags(m):
 
 def family_name(path):
     stem = os.path.splitext(os.path.basename(path))[0]
-    return os.path.join(os.path.dirname(os.path.abspath(path)), re.sub(r"[-_ .]?(v?\d+|(?<=[-_ .])[a-h])$", "", stem))
+    return os.path.join(os.path.dirname(os.path.abspath(path)), re.sub(r"[-_ .]\d+$", "", stem))
 
 
 def likeness(a, b):
@@ -454,6 +568,21 @@ def likeness(a, b):
     return float(np.abs(product).max() / max(1e-20, np.linalg.norm(a) * np.linalg.norm(b)))
 
 
+def copy_flag(m, other):
+    if os.path.splitext(m["name"])[0] == os.path.splitext(other["name"])[0]:
+        return []  # one sound in two formats
+    if m["rate"] != other["rate"] or max(m["seconds"], other["seconds"]) >= 10:
+        return []
+    alike, most = likeness(m["x"], other["x"]), limit("sibling copy", m["kind"])
+    if alike > most:
+        return [f"COPY of {other['name']}, {alike:.3f} alike (max {most:g})"]
+    alike, cents = character.speed_likeness(m["x"], other["x"], m["rate"])
+    most = limit("sibling speed", m["kind"])
+    if alike > most and abs(cents) >= SAME_PITCH:
+        return [f"SPED COPY of {other['name']}, {alike:.3f} alike when played {-cents:+.0f} cents (max {most:g})"]
+    return []
+
+
 def flag_siblings(measured, family=None):
     families = {}
     for m in measured:
@@ -461,13 +590,7 @@ def flag_siblings(measured, family=None):
             families.setdefault("all" if family == "all" else family_name(m["path"]), []).append(m)
     for members in families.values():
         for i, m in enumerate(members):
-            for other in members[:i]:
-                if os.path.splitext(m["name"])[0] == os.path.splitext(other["name"])[0]:
-                    continue  # one sound in two formats
-                if m["rate"] == other["rate"] and max(m["seconds"], other["seconds"]) < 10:
-                    alike, most = likeness(m["x"], other["x"]), limit("sibling copy", m["kind"])
-                    if alike > most:
-                        m["flags"].append(f"COPY of {other['name']}, {alike:.3f} alike (max {most:g})")
+            m["flags"] += next(filter(None, (copy_flag(m, other) for other in members[:i])), [])
         if len(members) < 3:
             continue
         middle = {key: np.median([m[key] for m in members]) for key in ("l200", "centre", "lands")}
@@ -501,6 +624,8 @@ def line(m):
         if "width" in m:
             parts.append(f"width {m['width']:.0f}dB corr {m['correlation']:.2f}")
         parts.append(f"onsets {len(m['onsets'])}")
+        if "pulse" in m:
+            parts.append(f"pulse {m['pulse'][1]:.1f}dB repeat {m['repeat'][0]:.2f}")
         if m["looped"]:
             parts.append(seam_text(m["seam"]))
     return " | ".join(parts) + " | " + ("!! " + "; ".join(m["flags"]) if m["flags"] else "no flags")
@@ -511,8 +636,8 @@ def seam_text(seam):
             f"hole {seam['hole']:.0f}dB")
 
 
-def stats(*paths, kind=None, family=None, rate=None):
-    measured = [measure(path, kind, rate) for path in sound_files(paths)]
+def stats(*paths, kind=None, family=None, rate=None, seconds=None):
+    measured = [measure(path, kind, rate, seconds) for path in sound_files(paths)]
     flag_siblings(measured, family)
     for m in measured:
         print(line(m))
@@ -618,7 +743,7 @@ def fault(flag):
     return re.match(r"[A-Z0-9 ]*[A-Z]\b", flag).group()
 
 
-def compare(old, new, kind=None):
+def compare(old, new, kind=None, seconds=None):
     before, after = sound_files([old]), sound_files([new])
     gone, added = [], []
     if os.path.isfile(old) and os.path.isfile(new):
@@ -628,7 +753,7 @@ def compare(old, new, kind=None):
         olds, news = {stem(p): p for p in before}, {stem(p): p for p in after}
         pairs = [(olds[n], news[n]) for n in olds if n in news]
         gone, added = [n for n in olds if n not in news], [n for n in news if n not in olds]
-    olds, news = [measure(a, kind) for a, _ in pairs], [measure(b, kind) for _, b in pairs]
+    olds, news = ([measure(pair[side], kind, seconds=seconds) for pair in pairs] for side in (0, 1))
     flag_siblings(olds)
     flag_siblings(news)
     same = []
@@ -765,11 +890,11 @@ def wrapped(draw, text, face, width, most):
     return lines if len(lines) <= most else lines[:most - 1] + [lines[most - 1] + " ..."]
 
 
-def sheet(*args, kind=None, start=0, end=None, family=None, rate=None):
+def sheet(*args, kind=None, start=0, end=None, family=None, rate=None, seconds=None):
     if len(args) < 2 or not args[-1].lower().endswith(".png"):
         sys.exit("sheet <file, folder or glob>... <out.png>")
     out = args[-1]
-    measured = [measure(path, kind, rate) for path in sound_files(args[:-1])]
+    measured = [measure(path, kind, rate, seconds) for path in sound_files(args[:-1])]
     flag_siblings(measured, family)
     lengths = [m["seconds"] for m in measured]
     if end is None and max(lengths) > 8 * min(lengths):
@@ -842,7 +967,7 @@ def main(arguments):
     commands = {"stats": stats, "readout": readout, "compare": compare, "sheet": sheet, "seam": seam, "limits": limits}
     if not arguments or arguments[0] not in commands:
         sys.exit(__doc__)
-    option = re.compile(r"(kind|family|rate|from|to|slices)=(.+)")
+    option = re.compile(r"(kind|family|rate|from|to|slices|seconds)=(.+)")
     positional = [a for a in arguments[1:] if not option.fullmatch(a)]
     named = dict(option.fullmatch(a).groups() for a in arguments[1:] if option.fullmatch(a))
     renamed = {"from": "start", "to": "end"}
