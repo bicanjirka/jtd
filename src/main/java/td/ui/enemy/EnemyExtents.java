@@ -28,7 +28,7 @@ public final class EnemyExtents {
         for (EnemyLook look : EnemyLook.values()) {
             BodyExtent[] byRank = new BodyExtent[RankLook.values().length];
             for (RankLook rank : RankLook.values()) {
-                byRank[rank.ordinal()] = EnemyBeings.of(look).drawn(BeingPose.standing(rank)).extent();
+                byRank[rank.ordinal()] = EnemyBeings.of(look).standing(rank).extent();
             }
             extents.put(look, byRank);
         }

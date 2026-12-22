@@ -19,11 +19,26 @@ public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingP
         SHEER
     }
 
+    /** The point it lies round. */
+    BeingPoint middle();
+
     /** This part with the being turned {@code cos, sin} in plan and raised {@code by}. */
     BeingPart turned(double cos, double sin, double by);
 
     /** This part with every height the being has scaled by {@code height}, and every length in plan by {@code width}. */
     BeingPart squashed(double height, double width);
+
+    private static BeingPoint meanOf(List<BeingPoint> points) {
+        double x = 0;
+        double y = 0;
+        double z = 0;
+        for (BeingPoint point : points) {
+            x += point.x() / points.size();
+            y += point.y() / points.size();
+            z += point.z() / points.size();
+        }
+        return new BeingPoint(x, y, z);
+    }
 
     /**
      * A round mass of {@code radius}, with a face if it is a head, {@code alpha} opaque, and with a round {@code bite}
@@ -46,6 +61,11 @@ public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingP
 
         public Ball withBite(Bite taken) {
             return new Ball(this.at, this.radius, this.color, this.material, this.face, this.alpha, Optional.of(taken));
+        }
+
+        @Override
+        public BeingPoint middle() {
+            return this.at;
         }
 
         @Override
@@ -91,6 +111,12 @@ public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingP
         }
 
         @Override
+        public BeingPoint middle() {
+            return new BeingPoint(this.from.x() + (this.to.x() - this.from.x()) / 2,
+                    this.from.y() + (this.to.y() - this.from.y()) / 2, this.from.z() + (this.to.z() - this.from.z()) / 2);
+        }
+
+        @Override
         public Limb turned(double cos, double sin, double by) {
             if (!this.upright) {
                 return new Limb(this.from.turned(cos, sin, by), this.fromRadius, this.to.turned(cos, sin, by), this.toRadius,
@@ -99,7 +125,7 @@ public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingP
             double hx = (this.to.x() - this.from.x()) / 2;
             double hy = (this.to.y() - this.from.y()) / 2;
             double hz = (this.to.z() - this.from.z()) / 2;
-            BeingPoint middle = new BeingPoint(this.from.x() + hx, this.from.y() + hy, this.from.z() + hz).turned(cos, sin, by);
+            BeingPoint middle = this.middle().turned(cos, sin, by);
             return new Limb(new BeingPoint(middle.x() - hx, middle.y() - hy, middle.z() - hz), this.fromRadius,
                     new BeingPoint(middle.x() + hx, middle.y() + hy, middle.z() + hz), this.toRadius, this.color, this.material,
                     this.alpha, true);
@@ -169,6 +195,11 @@ public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingP
     record Halo(BeingPoint at, double radius, Color color, double alpha) implements BeingPart {
 
         @Override
+        public BeingPoint middle() {
+            return this.at;
+        }
+
+        @Override
         public Halo turned(double cos, double sin, double by) {
             return new Halo(this.at.turned(cos, sin, by), this.radius, this.color, this.alpha);
         }
@@ -187,6 +218,11 @@ public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingP
 
         public Mark {
             path = List.copyOf(path);
+        }
+
+        @Override
+        public BeingPoint middle() {
+            return meanOf(this.path);
         }
 
         @Override
@@ -235,16 +271,9 @@ public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingP
                     this.finish);
         }
 
+        @Override
         public BeingPoint middle() {
-            double x = 0;
-            double y = 0;
-            double z = 0;
-            for (BeingPoint corner : this.corners) {
-                x += corner.x() / this.corners.size();
-                y += corner.y() / this.corners.size();
-                z += corner.z() / this.corners.size();
-            }
-            return new BeingPoint(x, y, z);
+            return meanOf(this.corners);
         }
 
         /** The way its outer side faces. */

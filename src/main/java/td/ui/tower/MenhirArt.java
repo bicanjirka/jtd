@@ -38,6 +38,7 @@ final class MenhirArt {
 
     private static final long SEED = 7;
     private static final long PIXEL_BUDGET = 4_000_000L;
+    private static final long COAT_PIXEL_BUDGET = 8_000_000L;
     private static final KeptPictures.Part<Kept> KEPT = KeptPictures.Part.of(Kept::new);
 
     /** The Obelisk's stone of Tier 0, standing on the ground rather than on a footing. */
@@ -133,7 +134,7 @@ final class MenhirArt {
         private int idsForgotten;
 
         Kept(KeptPictures in) {
-            this.pictures = BeingPictures.keptIn(in, PIXEL_BUDGET);
+            this.pictures = BeingPictures.keptIn(in, PIXEL_BUDGET, COAT_PIXEL_BUDGET);
         }
 
         int artOf(Being being) {

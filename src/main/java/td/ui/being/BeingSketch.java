@@ -19,7 +19,8 @@ import java.util.stream.Stream;
  * {@link #sheerHead} are see-through (glass, a cloud, a ghost's sheet, a mirror image); {@link #wing} is a see-through
  * oval; {@link #head} and {@link #stoneHead} carry a face; {@link #crescent} is a ball with a round bite out of it;
  * {@link #mark} paints a flat line on a surface (a clock's hands, a rune, a cross); {@link #halo} is light over
- * everything. Each is depth-sorted with the rest; a part never needs to be faked from others.
+ * everything; {@link #shed} is what falls or flies off the body, grains, rain or sparks. Each is depth-sorted with the
+ * rest; a part never needs to be faked from others.
  *
  * <p>A tower's work adds the masses of stone and craft: {@link #stoneLimb}, {@link #drum} and {@link #block} are solid;
  * {@link #glass} is a see-through ball that holds what is inside it;
@@ -53,8 +54,14 @@ public final class BeingSketch {
     private static final double SHARD_FACET_AHEAD = 0.02;
     /** How far along the being a {@link #cut} bar runs to be lying rather than standing. */
     private static final double CUT_LYING = 0.7;
+    /** The shares of its life in which what is shed grows in and shrinks away. */
+    private static final double SHED_IN = 0.2;
+    private static final double SHED_OUT = 0.3;
+    /** Too small to be seen, yet there: every pose of a stride then has as many pieces, and each keeps its own paint. */
+    private static final double SHED_SPECK = 0.01;
 
     private final List<BeingPart> parts = new ArrayList<>();
+    private final List<BeingPart> shed = new ArrayList<>();
     private Optional<List<Bone>> bones = Optional.empty();
     private double hover;
     private double shadow = USUAL_SHADOW;
@@ -356,7 +363,28 @@ public final class BeingSketch {
         double cos = Math.cos(radians);
         double sin = Math.sin(radians);
         built.parts.forEach(each -> this.parts.add(each.turned(cos, sin, 0)));
+        built.shed.forEach(each -> this.shed.add(each.turned(cos, sin, 0)));
         return this;
+    }
+
+    /**
+     * What falls or flies off the body, {@code life} of the way from leaving it (0) to gone (1): what {@code piece} builds
+     * where it is now, which grows in and shrinks away round its middle over that life, so it is never seen to start or to
+     * end. It is no part of the body: nothing that hangs on the body's reach is placed by it, and an x-ray shows none of it.
+     */
+    public BeingSketch shed(double life, Consumer<BeingSketch> piece) {
+        BeingSketch built = this.inner(1, 0);
+        piece.accept(built);
+        double size = Math.clamp(Math.min(life / SHED_IN, (1 - life) / SHED_OUT), SHED_SPECK, 1);
+        built.parts.stream().map(each -> shrunk(each, size)).forEach(this.shed::add);
+        return this;
+    }
+
+    private static BeingPart shrunk(BeingPart part, double size) {
+        return switch (grown(part, size, part.middle())) {
+            case BeingPart.Halo halo -> new BeingPart.Halo(halo.at(), halo.radius() * size, halo.color(), halo.alpha());
+            case BeingPart other -> other;
+        };
     }
 
     /** How many masses it has so far: where {@link #grow} starts from. */
@@ -370,7 +398,7 @@ public final class BeingSketch {
      */
     public BeingSketch grow(int from, double by, double base) {
         for (int i = from; i < this.parts.size(); i++) {
-            this.parts.set(i, grown(this.parts.get(i), by, base));
+            this.parts.set(i, grown(this.parts.get(i), by, new BeingPoint(0, 0, base)));
         }
         return this;
     }
@@ -394,7 +422,7 @@ public final class BeingSketch {
     }
 
     public Being done() {
-        return new Being(this.parts, this.hover, this.shadow, this.bones);
+        return new Being(this.parts, this.shed, this.hover, this.shadow, this.bones);
     }
 
     /**
@@ -404,7 +432,8 @@ public final class BeingSketch {
     public Being sinking(double gone) {
         double height = 1 - SINK * gone;
         double width = 1 + SPREAD * gone;
-        return new Being(this.parts.stream().map(part -> part.squashed(height, width)).toList(), this.hover * height,
+        return new Being(this.parts.stream().map(part -> part.squashed(height, width)).toList(),
+                this.shed.stream().map(part -> part.squashed(height, width)).toList(), this.hover * height,
                 this.shadow * width, this.bones.map(declared -> declared.stream()
                         .map(bone -> bone.moved(point -> point.squashed(height, width), 1)).toList()));
     }
@@ -416,28 +445,29 @@ public final class BeingSketch {
         return built;
     }
 
-    private static BeingPoint grown(BeingPoint point, double by, double base) {
-        return new BeingPoint(point.x() * by, point.y() * by, base + (point.z() - base) * by);
+    private static BeingPoint grown(BeingPoint point, double by, BeingPoint round) {
+        return new BeingPoint(round.x() + (point.x() - round.x()) * by, round.y() + (point.y() - round.y()) * by,
+                round.z() + (point.z() - round.z()) * by);
     }
 
     private static BeingPoint scaled(BeingPoint vector, double by) {
         return new BeingPoint(vector.x() * by, vector.y() * by, vector.z() * by);
     }
 
-    private static BeingPart grown(BeingPart part, double by, double base) {
+    private static BeingPart grown(BeingPart part, double by, BeingPoint round) {
         return switch (part) {
-            case BeingPart.Ball b -> new BeingPart.Ball(grown(b.at(), by, base), b.radius() * by, b.color(), b.material(),
+            case BeingPart.Ball b -> new BeingPart.Ball(grown(b.at(), by, round), b.radius() * by, b.color(), b.material(),
                     b.face(), b.alpha(), b.bite());
-            case BeingPart.Limb l -> new BeingPart.Limb(grown(l.from(), by, base), l.fromRadius() * by,
-                    grown(l.to(), by, base), l.toRadius() * by, l.color(), l.material(), l.alpha(), l.upright());
-            case BeingPart.Plate p -> new BeingPart.Plate(grown(p.middle(), by, base), scaled(p.across(), by),
+            case BeingPart.Limb l -> new BeingPart.Limb(grown(l.from(), by, round), l.fromRadius() * by,
+                    grown(l.to(), by, round), l.toRadius() * by, l.color(), l.material(), l.alpha(), l.upright());
+            case BeingPart.Plate p -> new BeingPart.Plate(grown(p.middle(), by, round), scaled(p.across(), by),
                     scaled(p.up(), by), p.squareness(), p.front(), p.back());
-            case BeingPart.Veil v -> new BeingPart.Veil(grown(v.middle(), by, base), scaled(v.across(), by),
+            case BeingPart.Veil v -> new BeingPart.Veil(grown(v.middle(), by, round), scaled(v.across(), by),
                     scaled(v.up(), by), v.color(), v.alpha());
-            case BeingPart.Halo h -> new BeingPart.Halo(grown(h.at(), by, base), h.radius(), h.color(), h.alpha());
-            case BeingPart.Mark m -> new BeingPart.Mark(m.path().stream().map(point -> grown(point, by, base)).toList(),
+            case BeingPart.Halo h -> new BeingPart.Halo(grown(h.at(), by, round), h.radius(), h.color(), h.alpha());
+            case BeingPart.Mark m -> new BeingPart.Mark(m.path().stream().map(point -> grown(point, by, round)).toList(),
                     m.normal(), m.width() * by, m.color());
-            case BeingPart.Facet f -> new BeingPart.Facet(f.corners().stream().map(point -> grown(point, by, base)).toList(),
+            case BeingPart.Facet f -> new BeingPart.Facet(f.corners().stream().map(point -> grown(point, by, round)).toList(),
                     f.color(), f.finish());
         };
     }

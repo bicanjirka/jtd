@@ -25,14 +25,14 @@ final class HostBeastBeings {
     private HostBeastBeings() {
     }
 
-    static Map<EnemyLook, BeingDesign> designs() {
+    static Map<EnemyLook, WalkingDesign> designs() {
         return Map.of(
-                EnemyLook.GOLEM, HostBeastBeings::golem,
-                EnemyLook.GHOST, HostBeastBeings::ghost,
-                EnemyLook.MITE, HostBeastBeings::mite,
-                EnemyLook.SALAMANDER, HostBeastBeings::salamander,
-                EnemyLook.YETI, HostBeastBeings::yeti,
-                EnemyLook.MAGMA, HostBeastBeings::magma);
+                EnemyLook.GOLEM, new WalkingDesign(HostBeastBeings::golem, Gait.of(1.8, 0.14)),
+                EnemyLook.GHOST, new WalkingDesign(HostBeastBeings::ghost, Gait.of(2.4, 0)),
+                EnemyLook.MITE, new WalkingDesign(HostBeastBeings::mite, Gait.of(2.4, 0)),
+                EnemyLook.SALAMANDER, new WalkingDesign(HostBeastBeings::salamander, Gait.of(2.4, 0)),
+                EnemyLook.YETI, new WalkingDesign(HostBeastBeings::yeti, Gait.of(2.4, 0)),
+                EnemyLook.MAGMA, new WalkingDesign(HostBeastBeings::magma, Gait.of(2.4, 0)));
     }
 
     /** A boulder with a face: small bright eyes under a heavy brow, big fists, moss on its back, and it falls to stones. */

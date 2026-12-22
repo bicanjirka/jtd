@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import td.ui.being.Being;
 import td.ui.being.BeingPictures;
+import td.ui.being.Coat;
 import td.ui.being.Flat;
 import td.ui.being.Halo;
 import td.ui.being.Heat;
@@ -24,6 +25,7 @@ import java.awt.geom.AffineTransform;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Turns an enemy's pose into the art its pictures are kept by: its stride in a few poses chosen by the distance walked,
@@ -34,18 +36,16 @@ import java.util.Map;
 final class BeingSprites {
 
     /** A being turns in this many steps; between two of them it shows the nearer. */
-    private static final int FACINGS = 32;
-    /** One stride is this many poses. */
-    static final int GAIT_POSES = 6;
+    static final int FACINGS = 32;
     /** A cast's wind-up shows in this many steps past none. */
     private static final int CAST_STEPS = 3;
     /** A death shows in this many steps before it is gone. */
     private static final int DEATH_STEPS = 4;
-    /** One stride covers this many body radii walked. */
-    private static final float STRIDE_RADII = 2.4f;
     /** Past this many kept skeletons the one used least lately is dropped. */
     private static final int SKELETON_BUDGET = 4096;
     private static final long PIXEL_BUDGET = 16_000_000L;
+    /** More coated pictures than bodies: a body shows one plain picture a pose, and one more for each rim, glow and fire on it. */
+    private static final long COAT_PIXEL_BUDGET = 16_000_000L;
 
     private static final KeptPictures.Part<Kept> KEPT = KeptPictures.Part.of(Kept::in);
 
@@ -75,7 +75,7 @@ final class BeingSprites {
         }
 
         static Kept in(KeptPictures kept) {
-            return new Kept(BeingPictures.keptIn(kept, PIXEL_BUDGET));
+            return new Kept(BeingPictures.keptIn(kept, PIXEL_BUDGET, COAT_PIXEL_BUDGET));
         }
 
         BeingPictures pictures() {
@@ -107,59 +107,61 @@ final class BeingSprites {
     }
 
     /** The live {@code body} as {@code design} draws it, ghosted by its cloak. */
-    static void paint(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, SceneLight light) {
-        int art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
-        paintArt(g2, body, art, light, 1f - body.cloakProgress(), 1f);
+    static void paint(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, SceneLight light) {
+        Placement at = placement(body);
+        float visibility = 1f - body.cloakProgress();
+        if (visibility > 0f) {
+            placed(g2, body, design, at, Skin.SOLID, light, visibility);
+        }
+        if (visibility < 1f) {
+            placed(g2, body, design, at, Skin.GHOST, light, 1f - visibility);
+        }
     }
 
     /**
      * {@code body} turned over by {@code radians} round its ground point and at {@code size} of itself, {@code darkness}
      * of the way to {@code dark}: one kept picture for all of it.
      */
-    static void paintTumbling(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, float radians, float size,
+    static void paintTumbling(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, float radians, float size,
                               SceneLight light, Color dark, float darkness) {
-        int art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
         Placement at = placement(body).squashed(size, size).turned(radians);
-        pictures().paint(g2, art, at, Skin.SOLID, light, 1f - body.cloakProgress());
-        pictures().paint(g2, art, at, Flat.of(dark), SceneLight.none(), darkness * (1f - body.cloakProgress()));
+        placed(g2, body, design, at, Skin.SOLID, light, 1f - body.cloakProgress());
+        placed(g2, body, design, at, Flat.of(dark), SceneLight.none(), darkness * (1f - body.cloakProgress()));
     }
 
     /** {@code body} {@code gone} of the way through dying (0 to 1), fading as it goes. */
-    static void paintDeath(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, SceneLight light, float gone) {
+    static void paintDeath(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, SceneLight light, float gone) {
         int step = Math.clamp((int) (gone * DEATH_STEPS) + 1, 1, DEATH_STEPS);
-        int art = art(design, body, GAIT_POSES * (CAST_STEPS + 1) * step);
-        paintArt(g2, body, art, light, 1f, 1f - gone * gone);
+        int art = art(design, body, Gait.STEPS * (CAST_STEPS + 1) * step);
+        pictures().paint(g2, art, placement(body), Skin.SOLID, light, 1f - gone * gone);
     }
 
     /**
      * A soft glow of {@code color} round {@code body}'s outline and never over it, reaching {@code reach} body radii out,
      * {@code alpha} opaque.
      */
-    static void paintHalo(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, Color color, float reach, float alpha) {
-        int art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
-        pictures().paint(g2, art, placement(body), Halo.of(color, reach), SceneLight.none(), alpha);
+    static void paintHalo(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, Color color, float reach, float alpha) {
+        placed(g2, body, design, placement(body), Halo.of(color, reach), SceneLight.none(), alpha);
     }
 
     /** {@code body}'s outline in one flat {@code color}, {@code alpha} opaque, as it is drawn now. */
-    static void paintFlat(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, Color color, float alpha) {
-        int art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
-        pictures().paint(g2, art, placement(body), Flat.of(color), SceneLight.none(), alpha);
+    static void paintFlat(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, Color color, float alpha) {
+        placed(g2, body, design, placement(body), Flat.of(color), SceneLight.none(), alpha);
     }
 
     /** {@code body} burning in {@code heat}, in the pose it is drawn in now, laid over its own picture. */
-    static void paintHeat(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, Heat heat, SceneLight light) {
-        int art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
-        pictures().paint(g2, art, placement(body), heat, light, 1f);
+    static void paintHeat(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, Heat heat, SceneLight light) {
+        placed(g2, body, design, placement(body), heat, light, 1f);
     }
 
     /** What {@code body} covers on the board, in board pixels, for what is laid over it. */
-    static Shape silhouette(EnemyBodyDraw body, BeingDesign design) {
+    static Shape silhouette(EnemyBodyDraw body, WalkingDesign design) {
         return AffineTransform.getTranslateInstance(body.x(), body.y()).createTransformedShape(outline(body, design));
     }
 
     /** {@code body}'s silhouette round the point it stands on: one shape for as long as it is kept, so it names itself. */
-    static Shape outline(EnemyBodyDraw body, BeingDesign design) {
-        int art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
+    static Shape outline(EnemyBodyDraw body, WalkingDesign design) {
+        int art = art(design, body);
         return pictures().outline(art, BeingPictures.scaleSteps(body.scale()), facing(body.headingRadians()), FACINGS);
     }
 
@@ -169,14 +171,14 @@ final class BeingSprites {
     }
 
     /** A number for the picture {@code body} is drawn from now, the same for every body drawn from that picture. */
-    static long pictureId(EnemyBodyDraw body, BeingDesign design) {
-        long art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
+    static long pictureId(EnemyBodyDraw body, WalkingDesign design) {
+        long art = art(design, body);
         return art << 32 | (long) BeingPictures.scaleSteps(body.scale()) << 8 | facing(body.headingRadians());
     }
 
     /** {@code body}'s bones as an x-ray shows them, in board pixels, facing as its picture does. */
-    static Shape skeleton(EnemyBodyDraw body, BeingDesign design) {
-        int art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
+    static Shape skeleton(EnemyBodyDraw body, WalkingDesign design) {
+        int art = art(design, body);
         int scaleSteps = BeingPictures.scaleSteps(body.scale());
         int facing = facing(body.headingRadians());
         Bones key = new Bones(art, scaleSteps, facing);
@@ -194,34 +196,38 @@ final class BeingSprites {
      * {@code body} in the pose it is drawn in now, its solid picture with a rim of {@code rgb} on its outline, laid over
      * its own picture {@code alpha} opaque.
      */
-    static void paintRimmed(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, int rgb, SceneLight light, float alpha) {
-        int art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
-        pictures().paint(g2, art, placement(body), new Rimmed(rgb), light, alpha);
+    static void paintRimmed(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, int rgb, SceneLight light, float alpha) {
+        placed(g2, body, design, placement(body), new Rimmed(rgb), light, alpha);
     }
 
     /** The rim of {@code body} as it is drawn now on its side toward a light at {@code lit}, laid over its own picture. */
-    static void paintLit(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, Lit lit, float alpha) {
-        int art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
-        pictures().paint(g2, art, placement(body), lit, SceneLight.none(), alpha);
+    static void paintLit(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, Lit lit, float alpha) {
+        placed(g2, body, design, placement(body), lit, SceneLight.none(), alpha);
     }
 
     /** {@code body} as it is drawn now, shifted {@code dx, dy}: a picture of it left behind as it moves. */
-    static void paintEcho(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, float dx, float dy, SceneLight light,
+    static void paintEcho(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, float dx, float dy, SceneLight light,
             float alpha) {
-        int art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
+        int art = art(design, body);
         pictures().paint(g2, art, placement(body).slid(dx, dy), Skin.SOLID, light, alpha);
     }
 
-    /** The art at {@code body}: {@code visibility} of it solid and the rest its ghost, all {@code alpha} opaque. */
-    private static void paintArt(Graphics2D g2, EnemyBodyDraw body, int art, SceneLight light, float visibility, float alpha) {
-        Placement at = placement(body);
-        BeingPictures pictures = pictures();
-        if (visibility > 0f) {
-            pictures.paint(g2, art, at, Skin.SOLID, light, visibility * alpha);
-        }
-        if (visibility < 1f) {
-            pictures.paint(g2, art, at, Skin.GHOST, light, (1f - visibility) * alpha);
-        }
+    /**
+     * Places {@code body}'s picture in {@code coat} as it is drawn now; while that picture waits, the nearest pose of its
+     * stride that is kept.
+     */
+    private static void placed(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, Placement at, Coat coat,
+            SceneLight light, float alpha) {
+        pictures().paint(g2, art(design, body), at, coat, light, alpha, () -> neighbours(design, body));
+    }
+
+    /** The arts of the other poses {@code body} goes through as it walks on, those named so far, the nearest first. */
+    private static int[] neighbours(WalkingDesign design, EnemyBodyDraw body) {
+        Map<Pose, Integer> arts = KeptPictures.current().part(KEPT).arts();
+        int cast = Gait.STEPS * castStep(body);
+        return design.gait().othersByNearness(gaitStep(design, body))
+                .mapToObj(step -> arts.get(new Pose(body.look(), body.rank(), body.body(), step + cast)))
+                .filter(Objects::nonNull).mapToInt(Integer::intValue).toArray();
     }
 
     private static Placement placement(EnemyBodyDraw body) {
@@ -237,31 +243,30 @@ final class BeingSprites {
     }
 
     /** Where in its stride {@code body} is, as a step: a function of how far it has walked, so standing holds it. */
-    private static int gaitStep(EnemyBodyDraw body) {
-        double strides = body.walked() / strideLength(body.scale());
-        return Math.floorMod((int) Math.floor(strides * GAIT_POSES), GAIT_POSES);
-    }
-
-    /** How far a being of body radius {@code scale} walks in one stride, in the same pixels. */
-    static float strideLength(float scale) {
-        return Math.max(scale, 1f) * STRIDE_RADII;
+    private static int gaitStep(WalkingDesign design, EnemyBodyDraw body) {
+        return design.gait().stepAt(body.walked(), body.scale());
     }
 
     private static int castStep(EnemyBodyDraw body) {
         return Math.clamp(Math.round(body.cast() * CAST_STEPS), 0, CAST_STEPS);
     }
 
+    /** The art of {@code body} as it is drawn now, alive. */
+    private static int art(WalkingDesign design, EnemyBodyDraw body) {
+        return art(design, body, gaitStep(design, body) + Gait.STEPS * castStep(body));
+    }
+
     /**
      * The one id of the art {@code design} draws in this pose, shared by every pose it draws alike; painted from the
      * look's own seed.
      */
-    private static int art(BeingDesign design, EnemyBodyDraw body, int steps) {
+    private static int art(WalkingDesign design, EnemyBodyDraw body, int steps) {
         Kept kept = KeptPictures.current().part(KEPT);
         return kept.arts().computeIfAbsent(new Pose(body.look(), body.rank(), body.body(), steps), pose -> {
-            int gait = pose.steps() % GAIT_POSES;
-            int cast = pose.steps() / GAIT_POSES % (CAST_STEPS + 1);
-            int death = pose.steps() / (GAIT_POSES * (CAST_STEPS + 1));
-            Being being = design.drawn(BeingPose.standing(pose.rank()).withBody(pose.body()).withGait((double) gait / GAIT_POSES)
+            int gait = pose.steps() % Gait.STEPS;
+            int cast = pose.steps() / Gait.STEPS % (CAST_STEPS + 1);
+            int death = pose.steps() / (Gait.STEPS * (CAST_STEPS + 1));
+            Being being = design.drawn(design.pose(pose.rank()).withBody(pose.body()).withGait((double) gait / Gait.STEPS)
                     .withCast((double) cast / CAST_STEPS).withDeath((double) death / (DEATH_STEPS + 1)));
             return kept.pictures().art(being, pose.look().ordinal());
         });

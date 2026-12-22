@@ -24,9 +24,9 @@ final class BronzeBeings {
     private BronzeBeings() {
     }
 
-    static Map<EnemyLook, BeingDesign> designs() {
+    static Map<EnemyLook, WalkingDesign> designs() {
         return Map.of(
-                EnemyLook.BRONZE_BULL, BronzeBeings::bronzeBull);
+                EnemyLook.BRONZE_BULL, new WalkingDesign(BronzeBeings::bronzeBull, Gait.of(2.4, 0).fine()));
     }
 
     /**

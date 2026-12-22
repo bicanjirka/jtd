@@ -203,10 +203,14 @@ public final class EnemyRosterSheets {
         throw new IllegalArgumentException("No body is drawn as " + look);
     }
 
-    /** The body as the board draws it at ({@code x}, {@code y}), walked to stride pose {@code gait}. */
-    private static EnemyBodyDraw body(EnemyLook look, RankLook rank, double facing, int gait, float cast, float cloak) {
+    /** The body as the board draws it at ({@code x}, {@code y}), {@code sixths} of a stride walked: as many show alike in every look. */
+    private static EnemyBodyDraw body(EnemyLook look, RankLook rank, double facing, int sixths, float cast, float cloak) {
+        return walked(look, rank, facing, sixths / 6f + 0.02f, cast, cloak);
+    }
+
+    private static EnemyBodyDraw walked(EnemyLook look, RankLook rank, double facing, float strides, float cast, float cloak) {
         float r = radius(look, rank);
-        float walked = (gait + 0.5f) / EnemyStrides.gaitPoses() * EnemyStrides.strideLength(r);
+        float walked = strides * EnemyStrides.strideLength(look, r);
         return new EnemyBodyDraw(look, 0f, 0f, facing, r, cloak, rank, walked, cast, 0);
     }
 
@@ -256,13 +260,14 @@ public final class EnemyRosterSheets {
         }
         sheet.row(three[1], three[2], ranks);
 
-        sheet.title("One stride in " + EnemyStrides.gaitPoses() + " poses, walking east, at 3x and 1x");
+        int poses = EnemyStrides.gaitPoses(look);
+        sheet.title("One stride in " + poses + " poses, walking east, at 3x and 1x");
         List<Cell> gait = new ArrayList<>();
-        for (int i = 0; i < EnemyStrides.gaitPoses(); i++) {
-            gait.add(new Cell(i == 0 ? "3x" : "", three[0], place, drawn(body(look, RankLook.GRUNT, 0, i, 0f, 0f), 3)));
+        for (int i = 0; i < poses; i++) {
+            gait.add(new Cell(i == 0 ? "3x" : "", three[0], place, drawn(walked(look, RankLook.GRUNT, 0, (i + 0.5f) / poses, 0f, 0f), 3)));
         }
-        for (int i = 0; i < EnemyStrides.gaitPoses(); i++) {
-            gait.add(new Cell(i == 0 ? "1x" : "", one[0], place, drawn(body(look, RankLook.GRUNT, 0, i, 0f, 0f), 1)));
+        for (int i = 0; i < poses; i++) {
+            gait.add(new Cell(i == 0 ? "1x" : "", one[0], place, drawn(walked(look, RankLook.GRUNT, 0, (i + 0.5f) / poses, 0f, 0f), 1)));
         }
         sheet.row(three[1], three[2], gait);
 

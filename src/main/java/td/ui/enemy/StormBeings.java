@@ -33,13 +33,13 @@ final class StormBeings {
     private StormBeings() {
     }
 
-    static Map<EnemyLook, BeingDesign> designs() {
+    static Map<EnemyLook, WalkingDesign> designs() {
         return Map.of(
-                EnemyLook.RAINCLOUD, StormBeings::raincloud,
-                EnemyLook.RAINDROP, StormBeings::raindrop,
-                EnemyLook.GALE, StormBeings::gale,
-                EnemyLook.THUNDER, StormBeings::thunder,
-                EnemyLook.LIGHTNING, StormBeings::lightning);
+                EnemyLook.RAINCLOUD, new WalkingDesign(StormBeings::raincloud, Gait.of(2.4, 0)),
+                EnemyLook.RAINDROP, new WalkingDesign(StormBeings::raindrop, Gait.of(2.4, 0)),
+                EnemyLook.GALE, new WalkingDesign(StormBeings::gale, Gait.of(2.4, 0).fine()),
+                EnemyLook.THUNDER, new WalkingDesign(StormBeings::thunder, Gait.of(2.4, 0)),
+                EnemyLook.LIGHTNING, new WalkingDesign(StormBeings::lightning, Gait.of(2.4, 0)));
     }
 
     /** A swell from -1 to 1 that goes round once a stride, {@code phase} of a stride later than another. */
@@ -66,8 +66,8 @@ final class StormBeings {
             double fall = (pose.gait() + i * 0.41) % 1;
             double top = 0.3 - (hover + 0.1) * fall;
             double length = 0.36 + 0.2 * gone;
-            b.beam(ring * Math.cos(a), ring * Math.sin(a), top, ring * Math.cos(a) - 0.04, ring * Math.sin(a), top - length, drop,
-                    RAIN);
+            b.shed(fall, streak -> streak.beam(ring * Math.cos(a), ring * Math.sin(a), top, ring * Math.cos(a) - 0.04,
+                    ring * Math.sin(a), top - length, drop, RAIN));
         }
         if (pose.atLeast(RankLook.VETERAN)) {
             b.ball(-0.1 * s, 0.32 * s, 0.6, 0.34 * s, belly).ball(-0.1 * s, -0.32 * s, 0.6, 0.34 * s, belly);

@@ -34,7 +34,7 @@ final class BossCovers {
         int at = look.ordinal() * WAYS + way;
         Ellipse kept = ELLIPSES.get(at);
         if (kept == null) {
-            kept = measure(BeingPainter.silhouette(EnemyBeings.of(look).drawn(BeingPose.standing(RankLook.GRUNT)),
+            kept = measure(BeingPainter.silhouette(EnemyBeings.of(look).standing(RankLook.GRUNT),
                     way * Math.TAU / WAYS, 1, 0));
             ELLIPSES.set(at, kept);
         }

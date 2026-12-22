@@ -77,7 +77,8 @@ final class CaptiveArt {
         private int idsForgotten;
 
         Kept(KeptPictures in) {
-            this.pictures = BeingPictures.keptIn(in, PIXEL_BUDGET);
+            // A captive wears no coat.
+            this.pictures = BeingPictures.keptIn(in, PIXEL_BUDGET, 0L);
         }
 
         private int artOf(Being being) {

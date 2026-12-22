@@ -2,25 +2,36 @@ package td.ui.being;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
- * A being as it stands in one pose, facing {@code +x} on its ground centre: its masses, how far it hovers over its
- * shadow, how wide that shadow is, and the bones it declares, all in body radii. One may declare that it has none, where
+ * A being as it stands in one pose, facing {@code +x} on its ground centre: its masses, what falls or flies off it
+ * ({@code shed}, painted with it but no part of its body), how far it hovers over its shadow, how wide that shadow is, and
+ * the bones it declares, all in body radii. One may declare that it has none, where
  * one that declares nothing shows bones read off its masses.
  */
-public record Being(List<BeingPart> parts, double hover, double shadow, Optional<List<Bone>> bones) {
+public record Being(List<BeingPart> parts, List<BeingPart> shed, double hover, double shadow, Optional<List<Bone>> bones) {
 
     public Being {
         parts = List.copyOf(parts);
+        shed = List.copyOf(shed);
         bones = bones.map(List::copyOf);
     }
 
-    /** A being whose bones are read off its masses. */
+    /** A being that sheds nothing, whose bones are read off its masses. */
     public Being(List<BeingPart> parts, double hover, double shadow) {
-        this(parts, hover, shadow, Optional.empty());
+        this(parts, List.of(), hover, shadow, Optional.empty());
     }
 
-    /** How far this being reaches round its point, whichever way it faces, in body radii. */
+    /** All that is painted of it: its own masses, then what it sheds. */
+    List<BeingPart> painted() {
+        return this.shed.isEmpty() ? this.parts : Stream.concat(this.parts.stream(), this.shed.stream()).toList();
+    }
+
+    /**
+     * How far this being reaches round its point, whichever way it faces, in body radii: its body alone, since what it
+     * sheds comes and goes.
+     */
     public BodyExtent extent() {
         double reach = this.shadow;
         double above = 0;

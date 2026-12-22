@@ -19,6 +19,10 @@ record PictureKey(int art, int scaleSteps, int deviceSteps, int facing, int faci
                 this.coat, this.light);
     }
 
+    PictureKey showing(int other) {
+        return new PictureKey(other, this.scaleSteps, this.deviceSteps, this.facing, this.facings, this.coat, this.light);
+    }
+
     PictureKey coated(Coat other) {
         return new PictureKey(this.art, this.scaleSteps, this.deviceSteps, this.facing, this.facings, other, this.light);
     }

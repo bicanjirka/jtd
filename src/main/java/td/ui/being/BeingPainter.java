@@ -76,9 +76,10 @@ public final class BeingPainter {
     private static List<Placed> placed(Being being, double facing, double radius, long seed) {
         double cos = Math.cos(facing);
         double sin = Math.sin(facing);
-        List<Placed> placed = new ArrayList<>(being.parts().size());
-        for (int i = 0; i < being.parts().size(); i++) {
-            BeingPart part = being.parts().get(i).turned(cos, sin, being.hover());
+        List<BeingPart> parts = being.painted();
+        List<Placed> placed = new ArrayList<>(parts.size());
+        for (int i = 0; i < parts.size(); i++) {
+            BeingPart part = parts.get(i).turned(cos, sin, being.hover());
             long partSeed = seed * 104_729L + 7919L * (i + 1);
             placed.add(new Placed(part, BeingOutlines.outline(part, radius, facing, partSeed), partSeed, depth(part)));
         }
@@ -158,7 +159,7 @@ public final class BeingPainter {
                 wide * 2 * SHADOW_SQUASH));
         double cos = Math.cos(facing);
         double sin = Math.sin(facing);
-        for (BeingPart part : being.parts()) {
+        for (BeingPart part : being.painted()) {
             switch (part.turned(cos, sin, being.hover())) {
                 case BeingPart.Halo halo -> {
                     double out = halo.radius() * radius;
@@ -198,7 +199,7 @@ public final class BeingPainter {
     }
 
     /** Nearer the eye is later: further down the board, or higher. */
-    private static double depth(BeingPart part) {
+    static double depth(BeingPart part) {
         return switch (part) {
             case BeingPart.Ball ball -> ball.at().y() + ball.at().z();
             case BeingPart.Limb limb -> (limb.fromRadius() * (limb.from().y() + limb.from().z())
@@ -229,7 +230,7 @@ public final class BeingPainter {
         return new double[] {middle.x() * radius, middle.screenY() * radius, 0};
     }
 
-    private static boolean facesTheEye(BeingPoint across, BeingPoint up) {
+    static boolean facesTheEye(BeingPoint across, BeingPoint up) {
         double normalY = across.z() * up.x() - across.x() * up.z();
         double normalZ = across.x() * up.y() - across.y() * up.x();
         return normalY * LIFT + normalZ >= 0;
@@ -402,7 +403,7 @@ public final class BeingPainter {
     }
 
     /** The tone {@code facet} shows, its outer side facing {@code normal}. */
-    private static Color toneOf(BeingPart.Facet facet, BeingPoint normal, SceneLight light) {
+    static Color toneOf(BeingPart.Facet facet, BeingPoint normal, SceneLight light) {
         Color tone = facet.color();
         if (facet.finish() == BeingPart.Facet.Finish.SHINING) {
             return tone;

@@ -27,17 +27,17 @@ final class HostSoldierBeings {
     private HostSoldierBeings() {
     }
 
-    static Map<EnemyLook, BeingDesign> designs() {
+    static Map<EnemyLook, WalkingDesign> designs() {
         return Map.of(
-                EnemyLook.CIRCLE, HostSoldierBeings::walker,
-                EnemyLook.SQUARE, HostSoldierBeings::knight,
-                EnemyLook.MENDER, HostSoldierBeings::mender,
-                EnemyLook.TRIANGLE, HostSoldierBeings::runner,
-                EnemyLook.JUGGERNAUT, HostSoldierBeings::juggernaut,
-                EnemyLook.COURIER, HostSoldierBeings::courier,
-                EnemyLook.SKIRMISHER, HostSoldierBeings::skirmisher,
-                EnemyLook.TEMPLAR, HostSoldierBeings::templar,
-                EnemyLook.RELAY, HostSoldierBeings::relay);
+                EnemyLook.CIRCLE, new WalkingDesign(HostSoldierBeings::walker, Gait.of(1.5, 0.2)),
+                EnemyLook.SQUARE, new WalkingDesign(HostSoldierBeings::knight, Gait.of(2.4, 0).fine()),
+                EnemyLook.MENDER, new WalkingDesign(HostSoldierBeings::mender, Gait.of(2.4, 0).fine()),
+                EnemyLook.TRIANGLE, new WalkingDesign(HostSoldierBeings::runner, Gait.of(2.4, 0).fine()),
+                EnemyLook.JUGGERNAUT, new WalkingDesign(HostSoldierBeings::juggernaut, Gait.of(2.4, 0)),
+                EnemyLook.COURIER, new WalkingDesign(HostSoldierBeings::courier, Gait.of(2.4, 0).fine()),
+                EnemyLook.SKIRMISHER, new WalkingDesign(HostSoldierBeings::skirmisher, Gait.of(2.4, 0).fine()),
+                EnemyLook.TEMPLAR, new WalkingDesign(HostSoldierBeings::templar, Gait.of(2.4, 0).fine()),
+                EnemyLook.RELAY, new WalkingDesign(HostSoldierBeings::relay, Gait.of(2.4, 0).fine()));
     }
 
     /** The host's trim: steel, gold on a Champion. */

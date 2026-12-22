@@ -37,7 +37,7 @@ public final class TowerArtGame {
 
     /** What the sheets' paints keep, as a renderer keeps its own: the game's art is painted only inside one. */
     private static final KeptPictures PICTURES = new KeptPictures();
-    private static final BeingPictures FOOTINGS = BeingPictures.keptIn(PICTURES, 4_000_000);
+    private static final BeingPictures FOOTINGS = BeingPictures.keptIn(PICTURES, 4_000_000, 0);
     /** No footing's paving is higher than this, in cells. */
     private static final double PAVING = 0.02;
 

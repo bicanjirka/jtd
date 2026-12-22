@@ -29,12 +29,12 @@ final class RiftBeings {
     private RiftBeings() {
     }
 
-    static Map<EnemyLook, BeingDesign> designs() {
+    static Map<EnemyLook, WalkingDesign> designs() {
         return Map.of(
-                EnemyLook.MIRAGE, RiftBeings::mirage,
-                EnemyLook.MIRROR_IMAGE, RiftBeings::mirrorImage,
-                EnemyLook.HERALD, RiftBeings::herald,
-                EnemyLook.ECLIPSE, RiftBeings::eclipse);
+                EnemyLook.MIRAGE, new WalkingDesign(RiftBeings::mirage, Gait.of(2.4, 0)),
+                EnemyLook.MIRROR_IMAGE, new WalkingDesign(RiftBeings::mirrorImage, Gait.of(2.4, 0)),
+                EnemyLook.HERALD, new WalkingDesign(RiftBeings::herald, Gait.of(2.4, 0).fine()),
+                EnemyLook.ECLIPSE, new WalkingDesign(RiftBeings::eclipse, Gait.of(2.4, 0)));
     }
 
     private static Face riftFace(double size, double spread, double lift) {

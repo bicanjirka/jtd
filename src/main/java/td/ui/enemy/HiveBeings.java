@@ -29,14 +29,14 @@ final class HiveBeings {
     private HiveBeings() {
     }
 
-    static Map<EnemyLook, BeingDesign> designs() {
+    static Map<EnemyLook, WalkingDesign> designs() {
         return Map.of(
-                EnemyLook.HORNET, HiveBeings::hornet,
-                EnemyLook.DRONE, HiveBeings::drone,
-                EnemyLook.HIVE_GUARD, HiveBeings::hiveGuard,
-                EnemyLook.NURSE, HiveBeings::nurse,
-                EnemyLook.LARVA, HiveBeings::larva,
-                EnemyLook.COCOON, HiveBeings::cocoon);
+                EnemyLook.HORNET, new WalkingDesign(HiveBeings::hornet, Gait.of(2.4, 0).fine()),
+                EnemyLook.DRONE, new WalkingDesign(HiveBeings::drone, Gait.of(2.4, 0).fine()),
+                EnemyLook.HIVE_GUARD, new WalkingDesign(HiveBeings::hiveGuard, Gait.of(2.4, 0)),
+                EnemyLook.NURSE, new WalkingDesign(HiveBeings::nurse, Gait.of(2.4, 0).fine()),
+                EnemyLook.LARVA, new WalkingDesign(HiveBeings::larva, Gait.of(2.4, 0)),
+                EnemyLook.COCOON, new WalkingDesign(HiveBeings::cocoon, Gait.of(2.4, 0)));
     }
 
     /**

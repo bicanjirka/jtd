@@ -27,11 +27,11 @@ final class ForgeBeings {
     private ForgeBeings() {
     }
 
-    static Map<EnemyLook, BeingDesign> designs() {
+    static Map<EnemyLook, WalkingDesign> designs() {
         return Map.of(
-                EnemyLook.COLOSSUS, ForgeBeings::colossus,
-                EnemyLook.MOLTEN_CORE, ForgeBeings::moltenCore,
-                EnemyLook.EMBER, ForgeBeings::ember);
+                EnemyLook.COLOSSUS, new WalkingDesign(ForgeBeings::colossus, Gait.of(2.4, 0).fine()),
+                EnemyLook.MOLTEN_CORE, new WalkingDesign(ForgeBeings::moltenCore, Gait.of(2.4, 0).fine()),
+                EnemyLook.EMBER, new WalkingDesign(ForgeBeings::ember, Gait.of(2.4, 0)));
     }
 
     /**

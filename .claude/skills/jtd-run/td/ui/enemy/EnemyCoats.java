@@ -26,7 +26,7 @@ public final class EnemyCoats {
     }
 
     public static Color coatOf(EnemyLook look) {
-        List<Color> colours = EnemyBeings.of(look).drawn(BeingPose.standing(RankLook.GRUNT)).parts().stream()
+        List<Color> colours = EnemyBeings.of(look).standing(RankLook.GRUNT).parts().stream()
                 .map(EnemyCoats::colourOf).distinct().toList();
         int side = ICON_SIZE * 3;
         BufferedImage image = new BufferedImage(side, side, BufferedImage.TYPE_INT_ARGB);

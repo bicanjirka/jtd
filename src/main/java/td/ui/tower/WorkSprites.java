@@ -34,6 +34,7 @@ import java.util.Map;
 final class WorkSprites {
 
     private static final long PIXEL_BUDGET = 16_000_000L;
+    private static final long COAT_PIXEL_BUDGET = 8_000_000L;
     /** Every work's picture is painted from one seed. */
     private static final long SEED = 7;
     /** Past this many beings known by their identity the memo starts over. */
@@ -75,7 +76,7 @@ final class WorkSprites {
 
         Kept(KeptPictures in) {
             this.in = in;
-            this.pictures = BeingPictures.keptIn(in, PIXEL_BUDGET);
+            this.pictures = BeingPictures.keptIn(in, PIXEL_BUDGET, COAT_PIXEL_BUDGET);
         }
 
         int artOf(Being being) {

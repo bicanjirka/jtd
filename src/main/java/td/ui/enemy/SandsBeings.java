@@ -32,13 +32,13 @@ final class SandsBeings {
     private SandsBeings() {
     }
 
-    static Map<EnemyLook, BeingDesign> designs() {
+    static Map<EnemyLook, WalkingDesign> designs() {
         return Map.of(
-                EnemyLook.SANDLING, SandsBeings::sandling,
-                EnemyLook.TIMEKEEPER, SandsBeings::timekeeper,
-                EnemyLook.GLASS_SENTINEL, SandsBeings::sentinel,
-                EnemyLook.REAVER, SandsBeings::reaver,
-                EnemyLook.KEEPER, SandsBeings::keeper);
+                EnemyLook.SANDLING, new WalkingDesign(SandsBeings::sandling, Gait.of(2.4, 0)),
+                EnemyLook.TIMEKEEPER, new WalkingDesign(SandsBeings::timekeeper, Gait.of(2.4, 0).fine()),
+                EnemyLook.GLASS_SENTINEL, new WalkingDesign(SandsBeings::sentinel, Gait.of(2.4, 0)),
+                EnemyLook.REAVER, new WalkingDesign(SandsBeings::reaver, Gait.of(2.4, 0).fine()),
+                EnemyLook.KEEPER, new WalkingDesign(SandsBeings::keeper, Gait.of(2.4, 0).fine()));
     }
 
     private static Face sandsFace(double size, double spread, double lift) {
@@ -50,7 +50,7 @@ final class SandsBeings {
             Color color) {
         for (int i = 0; i < count; i++) {
             double fall = (phase + (double) i / count) % 1;
-            b.ball(x + drift * fall, y, Math.max(r, z * (1 - fall * fall)), r, color);
+            b.shed(fall, grain -> grain.ball(x + drift * fall, y, Math.max(r, z * (1 - fall * fall)), r, color));
         }
     }
 

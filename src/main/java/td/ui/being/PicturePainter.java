@@ -239,12 +239,11 @@ final class PicturePainter {
     }
 
     /**
-     * A being's plain picture {@code body} with a crisp line of colour on the lit top of its {@code outline}, on the inner
-     * edge so a glow round the outline never covers it: strongest at its top, gone before the flanks turn down, so it
-     * reads as a lit edge, never a ring.
+     * A crisp line of colour alone, on the lit top of {@code outline}, on the inner edge so a glow round the outline never
+     * covers it: strongest at its top, gone before the flanks turn down, so it reads as a lit edge, never a ring.
      */
-    static Picture rimmed(Picture body, Shape outline, Rimmed rimmed, float device) {
-        Canvas canvas = Canvas.holding(body, outline, 0, device);
+    static Picture rimmed(Shape outline, Rimmed rimmed, float device) {
+        Canvas canvas = Canvas.over(outline.getBounds2D(), device);
         Graphics2D g = canvas.g();
         Color color = new Color(rimmed.rgb());
         Rectangle2D box = outline.getBounds2D();
@@ -260,7 +259,7 @@ final class PicturePainter {
                 (float) (box.getMinY() + box.getHeight() * RIM_TO_DOWN), RIM_STOPS,
                 new Color[] {lit, lit, new Color(lit.getRed(), lit.getGreen(), lit.getBlue(), 0)}));
         g.draw(outline);
-        return canvas.done();
+        return cropped(canvas.done());
     }
 
     /**

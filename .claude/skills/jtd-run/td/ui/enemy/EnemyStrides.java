@@ -1,36 +1,22 @@
 package td.ui.enemy;
 
-import td.GameEngine;
-import td.enemy.EnemyCatalog;
-import td.enemy.Rank;
-import td.enemy.RankedEnemy;
-import td.level.BuiltInLevelCatalog;
-import td.level.LevelDefinition;
 import td.ui.being.Being;
 import td.ui.being.BeingPart;
 import td.ui.being.BeingPoint;
 import td.ui.render.EnemyLook;
 import td.ui.render.RankLook;
-import td.util.RandomSource;
 import td.util.TickRate;
-import td.world.GameHost;
-import td.world.GameWorld;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
-import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.stream.IntStream;
 
 /**
- * The stride as the game draws it, read from its own constants ({@link BeingSprites}) and designs ({@link EnemyBeings}),
- * for the tools: {@link #gaitPoses()} and {@link #strideLength} for anything that walks a body to a pose, and a motion
+ * The stride as the game draws it, read from each look's own gait and design ({@link EnemyBeings}),
+ * for the tools: {@link #gaitPoses} and {@link #strideLength} for anything that walks a body to a pose, and a motion
  * print, one line a look, worst first. Lab code.
  * <p>
  * {@code java -cp "$CP" td.ui.enemy.EnemyStrides} prints, for every look an enemy that is no boss is drawn as, sent as
@@ -66,14 +52,14 @@ public final class EnemyStrides {
     private EnemyStrides() {
     }
 
-    /** One stride is this many poses. */
-    public static int gaitPoses() {
-        return BeingSprites.GAIT_POSES;
+    /** One stride of {@code look} is this many poses. */
+    public static int gaitPoses(EnemyLook look) {
+        return EnemyBeings.of(look).gait().poses();
     }
 
-    /** How far a being of body radius {@code scale} walks in one stride, in the same pixels. */
-    public static float strideLength(float scale) {
-        return BeingSprites.strideLength(scale);
+    /** How far a being of {@code look} and body radius {@code scale} walks in one stride, in the same pixels. */
+    public static float strideLength(EnemyLook look, float scale) {
+        return (float) EnemyBeings.of(look).gait().strideLength(scale);
     }
 
     /** One look's motion, as the print gives it. */
@@ -87,9 +73,9 @@ public final class EnemyStrides {
         String line() {
             String slipped = this.slip.map(s -> String.format(Locale.ROOT, "slip %5.2f  shown %5.2f", s.fine(), s.shown()))
                     .orElse("slip   n/a (" + this.noSlip + ")");
-            return String.format(Locale.ROOT, "%-15s %-16s poses/s %5.1f .. %5.1f  (%d of %d poses differ)  %s",
-                    this.look.name().toLowerCase(Locale.ROOT), this.enemy, this.lowPoses, this.highPoses, this.differing,
-                    gaitPoses(), slipped);
+            return String.format(Locale.ROOT, "%-15s %-16s stride %.2f  poses/s %5.1f .. %5.1f  (%d of %d poses differ)  %s",
+                    this.look.name().toLowerCase(Locale.ROOT), this.enemy, strideLength(this.look, 1f),
+                    this.lowPoses, this.highPoses, this.differing, gaitPoses(this.look), slipped);
         }
     }
 
@@ -101,68 +87,38 @@ public final class EnemyStrides {
     }
 
     public static void main(String[] args) {
-        Map<EnemyLook, RankedEnemy> ladders = new EnumMap<>(EnemyLook.class);
-        Map<String, GameWorld> worlds = new HashMap<>();
-        for (LevelDefinition level : new BuiltInLevelCatalog().levels()) {
-            GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(1));
-            engine.loadLevel(level);
-            EnemyCatalog catalog = engine.getGameWorld().getEnemyCatalog();
-            for (String id : catalog.ids()) {
-                RankedEnemy ladder = catalog.ranked(id);
-                if (ladder.isUnique()) {
-                    continue;
-                }
-                worlds.putIfAbsent(id, engine.getGameWorld());
-                ladders.merge(EnemyFrameBuilder.lookFor(ladder.definitionFor(Rank.GRUNT).archetype()), ladder,
-                        (kept, other) -> ranksOf(other).size() > ranksOf(kept).size() ? other : kept);
-            }
-        }
-        ladders.keySet().removeAll(EnemyBodyLooks.bosses());
-        List<Motion> motions = new ArrayList<>();
-        ladders.forEach((look, ladder) -> motions.add(motion(look, ladder, worlds.get(ladder.id()))));
-        motions.sort(Comparator.comparingDouble(Motion::badness).reversed());
-        System.out.printf(Locale.ROOT, "Stride: %d poses over %.1f body radii; normal speed, %.0f ticks a second%n", gaitPoses(),
-                strideLength(1f), TickRate.TICKS_PER_SECOND);
+        List<Motion> motions = EnemyLadders.ofEnemies().stream().map(EnemyStrides::motion)
+                .sorted(Comparator.comparingDouble(Motion::badness).reversed()).toList();
+        System.out.printf(Locale.ROOT, "Strides in body radii; normal speed, %.0f ticks a second%n", TickRate.TICKS_PER_SECOND);
         motions.forEach(motion -> System.out.println(motion.line()));
     }
 
-    private static Motion motion(EnemyLook look, RankedEnemy ladder, GameWorld world) {
-        BeingDesign design = EnemyBeings.of(look);
-        List<Rank> ranks = ranksOf(ladder);
-        int differing = (int) IntStream.range(0, gaitPoses())
-                .filter(pose -> !drawn(design, RankLook.GRUNT, pose, gaitPoses()).equals(drawn(design, RankLook.GRUNT, pose + 1, gaitPoses())))
-                .count();
-        double low = posesPerSecond(ladder, ranks.getFirst(), world, differing);
-        double high = posesPerSecond(ladder, ranks.getLast(), world, differing);
-        List<Being> fine = IntStream.rangeClosed(0, FINE).mapToObj(step -> drawn(design, RankLook.GRUNT, step, FINE)).toList();
+    private static Motion motion(EnemyLadders.Ladder ladder) {
+        EnemyLook look = ladder.look();
+        WalkingDesign design = EnemyBeings.of(look);
+        int poses = gaitPoses(look);
+        int differing = (int) IntStream.range(0, poses)
+                .filter(pose -> !drawn(design, pose, poses).equals(drawn(design, pose + 1, poses))).count();
+        double low = ladder.lowSpeed() / strideLength(look, ladder.lowRadius()) * differing;
+        double high = ladder.highSpeed() / strideLength(look, ladder.highRadius()) * differing;
+        List<Being> fine = IntStream.rangeClosed(0, FINE).mapToObj(step -> drawn(design, step, FINE)).toList();
         if (fine.stream().allMatch(being -> being.hover() > 0)) {
-            return new Motion(look, ladder.id(), low, high, differing, Optional.empty(), "flies");
+            return new Motion(look, ladder.enemy(), low, high, differing, Optional.empty(), "flies");
         }
         if (fine.stream().map(being -> being.parts().size()).distinct().count() > 1) {
-            return new Motion(look, ladder.id(), low, high, differing, Optional.empty(), "parts vary along the stride");
+            return new Motion(look, ladder.enemy(), low, high, differing, Optional.empty(), "parts vary along the stride");
         }
         List<Integer> feet = feetOf(fine);
         if (feet.isEmpty()) {
-            return new Motion(look, ladder.id(), low, high, differing, Optional.empty(), "no feet");
+            return new Motion(look, ladder.enemy(), low, high, differing, Optional.empty(), "no feet");
         }
-        List<Being> shown = IntStream.rangeClosed(0, gaitPoses()).mapToObj(pose -> drawn(design, RankLook.GRUNT, pose, gaitPoses()))
-                .toList();
-        return new Motion(look, ladder.id(), low, high, differing, Optional.of(new Slip(slip(fine, feet), slip(shown, feet))), "");
+        List<Being> shown = IntStream.rangeClosed(0, poses).mapToObj(pose -> drawn(design, pose, poses)).toList();
+        return new Motion(look, ladder.enemy(), low, high, differing, Optional.of(new Slip(slip(fine, feet, look), slip(shown, feet, look))), "");
     }
 
     /** {@code look}'s being at {@code step} of a stride cut in {@code steps}, as {@link BeingSprites} poses it. */
-    private static Being drawn(BeingDesign design, RankLook rank, int step, int steps) {
-        return design.drawn(BeingPose.standing(rank).withGait((double) (step % steps) / steps));
-    }
-
-    private static double posesPerSecond(RankedEnemy ladder, Rank rank, GameWorld world, int differing) {
-        float radius = world.getEnemyCatalog().spawn(ladder.id(), world, 0, 1, 0, rank).getBodyScale();
-        double pixelsPerSecond = ladder.definitionFor(rank).baseSpeed() * TickRate.TICKS_PER_SECOND;
-        return pixelsPerSecond / strideLength(radius) * differing;
-    }
-
-    private static List<Rank> ranksOf(RankedEnemy ladder) {
-        return Arrays.stream(Rank.values()).filter(rank -> rank != Rank.BOSS && ladder.effectiveRank(rank) == rank).toList();
+    private static Being drawn(WalkingDesign design, int step, int steps) {
+        return design.drawn(design.pose(RankLook.GRUNT).withGait((double) (step % steps) / steps));
     }
 
     /** The feet among the points of {@code stride}'s parts: each a part's index times two, plus one for a limb's far end. */
@@ -197,7 +153,7 @@ public final class EnemyStrides {
     }
 
     /** How far the bearing foot moves back over {@code stride}, sampled evenly, against the stride walked. */
-    private static double slip(List<Being> stride, List<Integer> feet) {
+    private static double slip(List<Being> stride, List<Integer> feet, EnemyLook look) {
         double back = 0;
         for (int step = 0; step + 1 < stride.size(); step++) {
             Being from = stride.get(step);
@@ -206,7 +162,7 @@ public final class EnemyStrides {
                     (footPoint(from, foot).orElseThrow().bottom() + footPoint(to, foot).orElseThrow().bottom()) / 2,
                     footPoint(from, foot).orElseThrow().x() - footPoint(to, foot).orElseThrow().x()}).toList());
         }
-        return back / strideLength(1f);
+        return back / strideLength(look, 1f);
     }
 
     /** Of feet given as {height, distance moved back}, what the one bearing the body moved back. */
