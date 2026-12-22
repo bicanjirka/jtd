@@ -17,9 +17,9 @@ import java.util.Map;
  * The brood's queen, cut in flat planes: a crimson head under a gold crown of five points round a gem, a dark thorax,
  * a long crimson abdomen banded in dark amber, six jointed legs, and two pairs of veined wings of old dark wax held
  * open, a darker amber than any of her brood wears, so she stands out wide and dark among them. Her escort lays white
- * wax cells down the middle of her back. Sealed, she lies curled, her crown bowed and her wings folded, a dark shape in
- * one round drop of amber lit from within, a paler rim round it while it is whole, cracking as it gives; in a broken shell
- * she lies curled the same in her own colours. Reborn she stands taller, her wings of fresh pale wax spread wide; in her
+ * wax cells down the middle of her back. Sealed, she lies outstretched, a
+ * flat red shape under a pale crown deep in a flat-cut lump of amber that cracks as it gives; in a broken shell she lies curled up in her own
+ * colours. Reborn she stands taller, her wings of fresh pale wax spread wide; in her
  * frenzy she is lean and scorched, her wings beating and her crown burning. She dies sinking fast, the amber closing
  * over her.
  */
@@ -39,14 +39,31 @@ final class WardenBeing {
     private static final Color CURLED = new Color(52, 22, 30);
     /** How much darker her frenzy burns her. */
     private static final double SCORCHED = 0.45;
-    /** The paler rim of a whole shell round the drop's swell, which its cracks lie on: its middle's height and its radius. */
-    private static final double RIM_Z = 0.62;
-    private static final double RIM_R = 1.03;
-    /** How far nearer the eye the drop's swell is sorted than where it shows, so what is inside it is painted under it. */
-    private static final double AHEAD = 0.35;
-    /** How far round the rim each crack after the one before begins, and how far each jag of one runs, in radians. */
-    private static final double CRACK_TURN = 2.4;
-    private static final double CRACK_STEP = 0.2;
+    /** How far its outline stands out past the lump she is sealed in, and its middle. */
+    private static final double OUTLINE = 1.09;
+    private static final double INSIDE_Z = 0.7;
+    /**
+     * What she is in it, each mass one tone, already as amber dims it, since the planes before her are thin; how large, and how high
+     * in it she lies.
+     */
+    private static final Color HELD = new Color(140, 32, 24);
+    private static final Color HELD_WING = new Color(145, 78, 25);
+    private static final Color HELD_CROWN = new Color(252, 232, 152);
+    private static final Color HELD_EDGE = new Color(119, 57, 24);
+    private static final double HELD_SIZE = 0.75;
+    static final double HELD_Z = 0.75;
+    private static final double HELD_LINE = 0.04;
+    /** One side of her shape in it from above, head to sting, and a wing and half a crown beside it: along her and out from her middle. */
+    private static final double[][] HELD_BODY = {{0.44, 0.1}, {0.36, 0.18}, {0.2, 0.18}, {0.12, 0.12}, {0.04, 0.2}, {-0.1, 0.18}, {-0.16, 0.13},
+        {-0.32, 0.27}, {-0.52, 0.26}, {-0.7, 0.14}, {-0.84, 0.03}};
+    private static final double[][] HELD_FOLDED = {{0.0, 0.24}, {-0.06, 0.4}, {-0.36, 0.66}, {-0.64, 0.7}, {-0.7, 0.54}, {-0.5, 0.36}, {-0.22, 0.3}};
+    private static final double[][] HELD_POINTS = {{0.45, 0.21}, {0.78, 0.33}, {0.63, 0.12}, {0.86, 0}};
+    /** How far below a crack its lit lower lip shows. */
+    private static final double CRACK_EDGE = 0.09;
+    /** How much further up it the first two run, at her flanks, where only its top is not seen edge-on whichever way she lies. */
+    private static final double FIRST_REACH = 1.35;
+    /** A crack's jags, each so many sides round the lump and so many bands up it. */
+    private static final double[][] CRACK = {{0, 0.3}, {0.2, 0.8}, {-0.12, 1.1}, {0.14, 1.6}, {-0.04, 1.95}};
 
     private WardenBeing() {
     }
@@ -58,8 +75,8 @@ final class WardenBeing {
     private static Being drawn(BeingPose pose) {
         WardenPoses worn = WardenPoses.numbered(pose.body());
         BeingSketch b = switch (worn.form()) {
-            case SEALED -> curled(true, worn.marks());
-            case BARE -> curled(false, 0);
+            case SEALED -> sealed(0, worn.marks());
+            case BARE -> curled();
             case FRENZY -> frenzy(pose);
             case GUARD -> walking(pose, worn.marks(), false);
             case REBORN -> walking(pose, worn.marks(), true);
@@ -183,79 +200,187 @@ final class WardenBeing {
     }
 
     /**
-     * Curled up as her walking self lies down: her head bowed under its crown, her banded abdomen tucked under her, her
-     * wings folded close along her back and her legs drawn in; dark inside one round drop of whole amber lit from within,
-     * under a paler rim and {@code cracks} pairs of cracks, or in her own colours where the shell broke.
+     * Curled up as her walking self lies down where her shell broke: her head bowed under its crown, her banded abdomen tucked
+     * under her, her wings folded close along her back and her legs drawn in.
      */
-    private static BeingSketch curled(boolean whole, int cracks) {
-        Color red = whole ? BeingPainter.mix(RED, CURLED, 0.7) : RED;
-        Color deep = whole ? CURLED : DEEP;
-        Color band = whole ? BeingPainter.mix(LOOK.material().dark(), CURLED, 0.5) : LOOK.material().dark();
-        Color wing = whole ? BeingPainter.mix(WING, CURLED, 0.6) : WING;
-        Color gold = whole ? BeingPainter.mix(GOLD, CURLED, 0.5) : GOLD;
+    private static BeingSketch curled() {
         BeingSketch b = new BeingSketch();
         for (int side = -1; side <= 1; side += 2) {
             for (int i = 0; i < 3; i++) {
                 double x = 0.2 - 0.2 * i;
-                b.limb(x, side * 0.22, 0.34, 0.07, x + 0.1, side * 0.42, 0.08, 0.05, whole ? CURLED : LEG);
+                b.limb(x, side * 0.22, 0.34, 0.07, x + 0.1, side * 0.42, 0.08, 0.05, LEG);
             }
         }
-        b.cut(new double[] {0.26, 0, 0.42}, new double[] {-0.16, 0, 0.44}, new double[] {0.3, 0.34}, new double[] {0.28, 0.32}, 8, deep);
+        b.cut(new double[] {0.26, 0, 0.42}, new double[] {-0.16, 0, 0.44}, new double[] {0.3, 0.34}, new double[] {0.28, 0.32}, 8, DEEP);
         double[][] rings = {{-0.14, 0.44, 0.36, 0.34}, {-0.4, 0.36, 0.38, 0.32}, {-0.42, 0.14, 0.3, 0.12}, {-0.16, 0.08, 0.1, 0.06}};
         for (int i = 0; i + 1 < rings.length; i++) {
             double[] p = rings[i];
             double[] q = rings[i + 1];
-            b.cut(new double[] {p[0], 0, p[1]}, new double[] {q[0], 0, q[1]}, new double[] {p[2], q[2]}, new double[] {p[3], q[3]}, 8, red);
+            b.cut(new double[] {p[0], 0, p[1]}, new double[] {q[0], 0, q[1]}, new double[] {p[2], q[2]}, new double[] {p[3], q[3]}, 8, RED);
             if (i < 2) {
                 b.cut(new double[] {q[0] + 0.03, 0, q[1] + 0.03}, new double[] {q[0] - 0.03, 0, q[1] - 0.03},
-                        new double[] {q[2] + 0.03, q[2] + 0.03}, new double[] {q[3] + 0.03, q[3] + 0.03}, 8, band);
+                        new double[] {q[2] + 0.03, q[2] + 0.03}, new double[] {q[3] + 0.03, q[3] + 0.03}, 8, LOOK.material().dark());
             }
         }
         for (int side = -1; side <= 1; side += 2) {
-            wing(b, side, 0.82, 0.42, 0.56, -0.08, wing);
+            wing(b, side, 0.82, 0.42, 0.56, -0.08, WING);
         }
         double hx = 0.4;
         double hz = 0.32;
-        b.head(hx, 0, hz, 0.32, red, Face.bare(Face.Eyes.dark(0.07, 0.5, 0.3, CURLED)));
-        crown(b, hx - 0.06, hz - 0.08, 0.72, gold, gold, whole ? 0 : 0.3);
-        if (!whole) {
-            return b.shadow(0.9);
+        b.head(hx, 0, hz, 0.32, RED, Face.bare(Face.Eyes.dark(0.07, 0.5, 0.3, CURLED)));
+        crown(b, hx - 0.06, hz - 0.08, 0.72, GOLD, GOLD, 0.3);
+        return b.shadow(0.9);
+    }
+
+    /** She lying headed {@code facing} in the amber that has closed over her for good. */
+    static Being entombed(double facing) {
+        return sealed(facing, 0).done();
+    }
+
+    /** She lying there as she fell, in her own colours, before the amber has come over her. */
+    static Being uncovered(double facing) {
+        return new BeingSketch().turned(facing, her -> held(her, RED, WING, CURLED)).shadow(0.6).done();
+    }
+
+    /** The outline of the lump alone. */
+    static Being lump() {
+        BeingSketch b = new BeingSketch();
+        for (int band = 0; band < AmberLump.BANDS; band++) {
+            for (int side = 0; side < AmberLump.SIDES; side++) {
+                outlined(b, band, side);
+            }
         }
-        Color amber = LOOK.material().lit();
-        b.lamp(-0.1, 0, 0.7, 0.22, LOOK.light(false))
-                .halo(-0.1, 0, 0.7, 1.1, LOOK.light(false), 0.45)
-                .glass(0, 0, RIM_Z, 0.98, amber, 0.5, AHEAD)
-                .glass(0, 0, RIM_Z, RIM_R, BeingPainter.mix(amber, Color.WHITE, 0.55), 0.2, AHEAD);
+        return skirted(b).done();
+    }
+
+    /**
+     * Held in a whole lump of amber: the planes of its far side behind her, a dark outline standing out past them, and its near
+     * ones before her, see-through, so that she shows in it, and {@code cracks} pairs of cracks over them. A plane shows
+     * only the side turned to the eye, so each is laid as it is seen from outside and as it is seen from within. She lies
+     * {@code facing} from where the lump does.
+     */
+    private static BeingSketch sealed(double facing, int cracks) {
+        BeingSketch b = new BeingSketch().turned(facing, her -> held(her, HELD, HELD_WING, HELD_EDGE));
+        for (int band = 0; band < AmberLump.BANDS; band++) {
+            for (int side = 0; side < AmberLump.SIDES; side++) {
+                outlined(b, band, side);
+                within(b, AmberLump.BODY, AmberLump.lapping(band, side));
+                without(b, AmberLump.sheer(AmberLump.tone(band, side)), AmberLump.plane(band, side, 1));
+            }
+        }
+        skirted(b);
+        b.facet(AmberLump.BODY, true, 0, 0, -1, AmberLump.foot());
+        without(b, AmberLump.sheer(AmberLump.BODY), AmberLump.top());
         cracked(b, cracks);
         return b.shadow(1.1);
     }
 
+    /** The dark that stands out past the lump's plane on {@code side} of {@code band}. */
+    private static void outlined(BeingSketch b, int band, int side) {
+        within(b, AmberLump.DARK, AmberLump.plane(band, side, OUTLINE));
+    }
+
+    /** The dark that stands out past its foot. */
+    private static BeingSketch skirted(BeingSketch b) {
+        for (int side = 0; side < AmberLump.SIDES; side++) {
+            b.facet(AmberLump.DARK, true, 0, 0, -1, AmberLump.skirt(side, OUTLINE));
+        }
+        return b;
+    }
+
     /**
-     * Cracks over the rim, two a step, each a short jag on the face turned one way, spread round it so some face the eye
-     * whichever way she lies: a dark seam with a bright edge along it.
+     * Her shape in the amber as she lies at rest, seen from above: head, waist and long abdomen in one crimson, her wings
+     * folded beside it and her crown before it. No two masses lie over each other, since which is nearer turns with her.
      */
-    private static void cracked(BeingSketch b, int cracks) {
-        Color seam = BeingPainter.mix(LOOK.material().dark(), CURLED, 0.4);
-        Color edge = BeingPainter.mix(LOOK.material().lit(), Color.WHITE, 0.7);
-        for (int i = 0; i < 2 * cracks; i++) {
-            double lon = CRACK_TURN * i;
-            double lat = Math.toRadians(i % 3 == 0 ? 8 : i % 3 == 1 ? 30 : -12);
-            double[] path = new double[12];
-            for (int p = 0; p < 4; p++) {
-                double along = p * CRACK_STEP;
-                double[] at = onRim(lon + along * (p % 2 == 0 ? 0.6 : -0.6), lat + along);
-                System.arraycopy(at, 0, path, 3 * p, 3);
+    private static void held(BeingSketch b, Color red, Color folded, Color line) {
+        List<double[]> body = new ArrayList<>();
+        List<double[]> crown = new ArrayList<>();
+        for (int side = -1; side <= 1; side += 2) {
+            List<double[]> wing = new ArrayList<>();
+            for (double[] p : HELD_FOLDED) {
+                wing.add(new double[] {p[0], side * p[1], HELD_Z});
             }
-            double[] normal = onRim(lon, lat + 1.5 * CRACK_STEP);
-            double[] facing = {normal[0], normal[1] - AHEAD, normal[2] - RIM_Z - AHEAD / BeingPainter.LIFT};
-            b.mark(seam, 0.1, facing, path).mark(edge, 0.045, facing, path);
+            b.facet(folded, true, 0, 0, -1, wing);
+        }
+        round(body, HELD_BODY);
+        round(crown, HELD_POINTS);
+        b.facet(red, true, 0, 0, -1, body);
+        b.facet(HELD_CROWN, true, 0, 0, -1, crown);
+        for (double[] band : new double[][] {{-0.34, 0.25}, {-0.54, 0.23}}) {
+            b.mark(line, HELD_LINE, new double[] {0, 0, 1}, band[0], -band[1], HELD_Z, band[0], band[1], HELD_Z);
+        }
+        double[] edge = new double[3 * crown.size() + 3];
+        for (int i = 0; i <= crown.size(); i++) {
+            System.arraycopy(crown.get(i % crown.size()), 0, edge, 3 * i, 3);
+        }
+        b.mark(line, HELD_LINE, new double[] {0, 0, 1}, edge);
+        b.grow(0, HELD_SIZE, HELD_Z);
+    }
+
+    /** Adds the outline whose one side is {@code half}, from its front back and forward again on the other side. */
+    private static void round(List<double[]> outline, double[][] half) {
+        for (double[] p : half) {
+            outline.add(new double[] {p[0], p[1], HELD_Z});
+        }
+        for (int i = half.length - 1; i >= 0; i--) {
+            if (half[i][1] > 0) {
+                outline.add(new double[] {half[i][0], -half[i][1], HELD_Z});
+            }
         }
     }
 
-    /** A point on the paler rim at {@code lon} round it and {@code lat} up from its middle, where the rim is sorted. */
-    private static double[] onRim(double lon, double lat) {
-        return new double[] {RIM_R * Math.cos(lat) * Math.cos(lon), AHEAD + RIM_R * Math.cos(lat) * Math.sin(lon),
-            RIM_Z + AHEAD / BeingPainter.LIFT + RIM_R * Math.sin(lat)};
+    /** The outer side of the plane through {@code corners}. */
+    private static void without(BeingSketch b, Color color, List<double[]> corners) {
+        b.facet(color, true, 0, 0, INSIDE_Z, corners);
+    }
+
+    /** The inner side of that plane. */
+    private static void within(BeingSketch b, Color color, List<double[]> corners) {
+        double[] past = new double[3];
+        for (double[] corner : corners) {
+            for (int i = 0; i < past.length; i++) {
+                past[i] += 2 * corner[i] / corners.size();
+            }
+        }
+        b.facet(color, true, past[0], past[1], past[2] - INSIDE_Z, corners);
+    }
+
+    /**
+     * Cracks over the lump, two a step, spread round it so some face the eye whichever way she lies: each a jag from its rim
+     * up to a shoulder, the first two on over it, round her and not over her, a dark seam with a bright edge along it.
+     */
+    private static void cracked(BeingSketch b, int cracks) {
+        for (int i = 0; i < 2 * cracks; i++) {
+            int side = 1 + i % 2 * AmberLump.SIDES / 2 + i / 2;
+            // A second one on a side runs beside the first.
+            double across = (i < AmberLump.SIDES ? 0.25 : 0.7) + 0.1 * (i % 2);
+            double[] path = new double[3 * CRACK.length];
+            for (int p = 0; p < CRACK.length; p++) {
+                double[] at = onLump(side + across + CRACK[p][0], (CRACK[p][1] + 0.1 * (i % 3)) * (i < 2 ? FIRST_REACH : 1));
+                System.arraycopy(at, 0, path, 3 * p, 3);
+            }
+            double angle = 2 * Math.PI * (side + across) / AmberLump.SIDES;
+            double[] facing = {Math.cos(angle), Math.sin(angle), 0.7};
+            double[] below = path.clone();
+            for (int z = 2; z < below.length; z += 3) {
+                below[z] -= CRACK_EDGE;
+            }
+            b.mark(AmberLump.LIGHT, 0.05, facing, below).mark(AmberLump.DARK, 0.065, facing, path);
+        }
+    }
+
+    /** A point on the lump {@code around} it in sides and {@code up} it in bands. */
+    private static double[] onLump(double around, double up) {
+        int side = (int) Math.floor(around);
+        int band = Math.min((int) up, AmberLump.BANDS - 1);
+        List<double[]> plane = AmberLump.plane(band, side, 1);
+        double s = around - side;
+        double t = up - band;
+        double[] at = new double[3];
+        for (int i = 0; i < at.length; i++) {
+            at[i] = (1 - t) * ((1 - s) * plane.get(0)[i] + s * plane.get(1)[i]) + t * ((1 - s) * plane.get(3)[i] + s * plane.get(2)[i]);
+        }
+        return at;
     }
 
     /** Lean and scorched dark: her wings beating up and down as she runs, her crown burning in her last light. */

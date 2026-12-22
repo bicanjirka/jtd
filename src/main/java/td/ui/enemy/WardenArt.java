@@ -1,12 +1,13 @@
 package td.ui.enemy;
 
 import td.ui.being.BeingPainter;
+import td.ui.paint.BoltShapes;
 import td.ui.paint.BossLook;
 import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
-import td.ui.paint.Glows;
 import td.ui.paint.MarkerLooks;
+import td.ui.paint.SceneLight;
 import td.ui.paint.StillPictures;
 import td.ui.render.EnemyLook;
 import td.ui.render.MarkerLook;
@@ -16,6 +17,7 @@ import td.ui.render.WardenCombDraw;
 import td.ui.render.WardenCordDraw;
 import td.ui.render.WardenDropDraw;
 import td.ui.render.WardenFlightDraw;
+import td.ui.render.WardenHoneyDraw;
 import td.ui.render.WardenThreadDraw;
 import td.util.ThreadConfined;
 
@@ -24,12 +26,14 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.Stroke;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
-import java.awt.geom.QuadCurve2D;
 import java.awt.geom.Rectangle2D;
 import java.util.Comparator;
+import java.util.function.DoubleUnaryOperator;
 import java.util.stream.IntStream;
 
 /**
@@ -46,14 +50,39 @@ final class WardenArt {
     private static final Color FED = MarkerLooks.color(MarkerLook.BLEEDING);
     private static final Color HUSK = BeingPainter.mix(AMBER_EDGE, LOOK.dark(), 0.55);
     private static final Color SHINE = BeingPainter.mix(AMBER, Color.WHITE, 0.6);
+    private static final Color POOLED = BeingPainter.mix(AMBER, Color.WHITE, 0.14);
     private static final Color WAX = LOOK.lastLight();
     private static final Color SPENT = BeingPainter.mix(AMBER_EDGE, LOOK.dark(), 0.5);
     /** Where each cell of the ring stands beside the one she lies on, in cell widths, clockwise from the top. */
     private static final double[][] CELLS = ring();
     private static final double SQRT3 = Math.sqrt(3);
-    private static final float LINE_WIDTH = 0.035f;
     private static final float THREAD_WIDTH = 0.03f;
-    private static final float BEAD = 0.13f;
+    /** A cord's half breadth at the feeder and at the shell, and its dark edge past that, in cells. */
+    private static final double CORD_THIN = 0.018;
+    private static final double CORD_BROAD = 0.028;
+    private static final double CORD_EDGE = 0.026;
+    /** How flat honey on the shell or on the ground shows. */
+    private static final double LIES = 0.55;
+    private static final int POOL_SEED = 5;
+    private static final int CORD_JOINTS = 48;
+    private static final double CORD_LEAST = 0.02;
+    /** The drops down a cord, how far each runs before and behind its middle as a share of the cord, and how much it swells and lights it. */
+    private static final int CORD_DROPS = 2;
+    private static final double DROP_HEAD = 0.05;
+    private static final double DROP_TAIL = 0.22;
+    private static final double DROP_SWELLS = 0.05;
+    private static final double DROP_LIT = 0.05;
+    /** The outline of the lump that closes over her, in its own radii round the middle of its foot. */
+    private static final Area LUMP = new Area(BeingPainter.silhouette(WardenBeing.lump(), 0, 1, 0));
+    /** The amber's front along her, from her sting to past her crown: where it stands at first and at last. */
+    private static final double FRONT_FROM = -0.7;
+    private static final double FRONT_TO = 1.5;
+    /** Its corners, each how far behind its foremost and how far across her; it lies back to {@link #FRONT_WIDE} either side. */
+    private static final double[][] FRONT = {{0.6, -1.7}, {0, -0.34}, {0.08, 0.42}, {0.6, 1.7}};
+    private static final double FRONT_WIDE = 1.7;
+    /** The front's lit edge and the dark one before it. */
+    private static final double FRONT_LIT = 0.07;
+    private static final double FRONT_DARK = 0.06;
 
     private WardenArt() {
     }
@@ -63,7 +92,8 @@ final class WardenArt {
             case WardenCombDraw comb -> StillPictures.paint(g2, comb, () -> reach(comb), g -> paintComb(g, comb));
             case WardenThreadDraw thread -> paintThread(g2, thread, scale);
             case WardenCordDraw cord -> paintCord(g2, cord, scale);
-            case WardenAmberDraw block -> paintBlock(g2, block);
+            case WardenHoneyDraw honey -> paintHoney(g2, honey, scale);
+            case WardenAmberDraw block -> StillPictures.paint(g2, block, () -> reach(block), g -> paintBlock(g, block));
             case WardenDropDraw drop -> paintDrop(g2, drop);
             case WardenFlightDraw flight -> paintFlight(g2, flight);
         }
@@ -127,79 +157,121 @@ final class WardenArt {
     }
 
     /**
-     * A cord sagging from the feeder to the shell with its beads running down it to her; a cut one gone dark, its free end
-     * whipping back towards the feeder.
+     * A cord of honey sagging from the feeder to the shell, thin at the feeder and broader at the shell, with long drops swelling it on their way down to her; a cut one gone dark, its free end whipping back towards the feeder.
      */
     private static void paintCord(Graphics2D g2, WardenCordDraw cord, int scale) {
         double dx = cord.toX() - cord.fromX();
         double dy = cord.toY() - cord.fromY();
         double length = Math.hypot(dx, dy);
-        if (length < 1) {
+        double reach = Easing.out(cord.drawn()) * (1 - Easing.out(cord.cut()));
+        if (length < 1 || reach < CORD_LEAST) {
             return;
         }
-        double reach = 1 - Easing.out(cord.cut());
-        double whip = Math.sin(Math.PI * cord.cut()) * length * 0.3;
-        double out = whip + cord.bow() * reach;
-        double midX = cord.fromX() + dx * 0.5 * reach - dy / length * out;
-        double midY = cord.fromY() + dy * 0.5 * reach + dx / length * out;
-        double endX = cord.fromX() + dx * reach;
-        double endY = cord.fromY() + dy * reach;
-        Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, LINE_WIDTH * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        boolean held = cord.cut() <= 0f;
-        g2.setColor(EnemyEffects.faded(held ? AMBER : SPENT, (held ? 0.85f : 0.9f * (1f - cord.cut())) * cord.alpha()));
-        g2.draw(new QuadCurve2D.Double(cord.fromX(), cord.fromY(), midX, midY, endX, endY));
-        g2.setStroke(stroke);
-        if (!held) {
-            return;
-        }
-        int beads = Math.clamp(Math.round(length / (0.3 * scale)), 3, WardenCordDraw.BEADS);
-        double r = BEAD * scale;
-        for (int i = 0; i < beads; i++) {
-            double t = (i + cord.flow()) / beads;
+        double out = Math.sin(Math.PI * cord.cut()) * length * 0.3 + cord.bow();
+        double midX = cord.fromX() + dx * 0.5 - dy / length * out;
+        double midY = cord.fromY() + dy * 0.5 + dx / length * out;
+        double[][] line = new double[CORD_JOINTS + 1][];
+        for (int i = 0; i <= CORD_JOINTS; i++) {
+            double t = reach * i / CORD_JOINTS;
             double u = 1 - t;
-            double bx = u * u * cord.fromX() + 2 * u * t * midX + t * t * endX;
-            double by = u * u * cord.fromY() + 2 * u * t * midY + t * t * endY;
-            g2.setColor(EnemyEffects.faded(i == beads - 1 ? SHINE : AMBER, cord.alpha() * (0.5f + 0.5f * (float) t)));
-            g2.fill(new Ellipse2D.Double(bx - r, by - r, 2 * r, 2 * r));
+            line[i] = new double[] {u * u * cord.fromX() + 2 * u * t * midX + t * t * cord.toX(), u * u * cord.fromY() + 2 * u * t * midY + t * t * cord.toY()};
+        }
+        boolean held = cord.cut() <= 0f;
+        double thin = held ? 1 : 1 - cord.cut();
+        double edge = CORD_EDGE * scale * thin;
+        DoubleUnaryOperator half = t -> thin * scale * (cordHalf(t * reach) + (held ? DROP_SWELLS * drop(t * reach, cord.flow()) : 0));
+        fill(g2, HUSK, cord.alpha(), BoltShapes.band(line, t -> half.applyAsDouble(t) + edge));
+        fill(g2, BeingPainter.mix(AMBER, SPENT, cord.cut()), cord.alpha(), BoltShapes.band(line, half));
+        if (held) {
+            fill(g2, SHINE, cord.alpha(), BoltShapes.band(line, t -> scale * DROP_LIT * Math.max(0, drop(t * reach, cord.flow()) - 0.25)));
         }
     }
 
-    /** A tall six-sided block of amber welling up from her foot, her curled shape dark inside, lit from behind. */
-    private static void paintBlock(Graphics2D g2, WardenAmberDraw block) {
-        double w = block.size();
-        double risen = Easing.out(block.share());
-        double h = w * 1.7 * risen;
-        if (h <= 0) {
-            return;
+    /** A flat puddle of honey with a dark edge; on the shell, where it lies on amber, it is lighter than that. */
+    private static void paintHoney(Graphics2D g2, WardenHoneyDraw honey, int scale) {
+        double reach = honey.reach() * Easing.out(Math.min(1, honey.share())) * Math.max(1, honey.share());
+        double edge = Math.min(reach, CORD_EDGE * scale);
+        fill(g2, HUSK, honey.alpha(), puddle(honey, reach));
+        fill(g2, honey.fed() ? POOLED : AMBER, honey.alpha(), puddle(honey, reach - edge));
+    }
+
+    private static Shape puddle(WardenHoneyDraw honey, double reach) {
+        Path2D.Double puddle = AuraShapes.path();
+        AuraShapes.addPool(puddle, 0, 0, reach, POOL_SEED);
+        AffineTransform flat = AffineTransform.getTranslateInstance(honey.x(), honey.y());
+        flat.scale(1, LIES);
+        return flat.createTransformedShape(puddle);
+    }
+
+    /** Half a cord's breadth {@code t} of the way to her, in cells. */
+    private static double cordHalf(double t) {
+        return CORD_THIN + (CORD_BROAD - CORD_THIN) * t;
+    }
+
+    /** How much of a drop is {@code t} of the way down a cord, 0 to 1: long, its head blunt towards her and its tail drawn out. */
+    private static double drop(double t, float flow) {
+        double most = 0;
+        for (int i = 0; i < CORD_DROPS; i++) {
+            double ahead = t - (i + flow) / CORD_DROPS;
+            double far = ahead > 0 ? ahead / DROP_HEAD : -ahead / DROP_TAIL;
+            most = Math.max(most, far < 1 ? (1 - far * far) * (1 - far * far) : 0);
         }
-        double x = block.x();
-        double y = block.y() + w * 0.12;
-        Path2D.Double front = FlatShapes.polygon(new double[] {x - w * 0.5, y - w * 0.1}, new double[] {x - w * 0.5, y - h},
-                new double[] {x - w * 0.22, y - h - w * 0.16}, new double[] {x + w * 0.22, y - h - w * 0.16},
-                new double[] {x + w * 0.5, y - h}, new double[] {x + w * 0.5, y - w * 0.1}, new double[] {x, y});
-        g2.setColor(EnemyEffects.faded(AMBER_EDGE, 0.92 * block.alpha()));
-        g2.fill(front);
-        Shape clip = g2.getClip();
-        g2.clip(front);
-        Glows.paint(g2, x, y - h * 0.55, w * 0.9, AMBER, 0.95 * block.alpha());
-        Glows.paint(g2, x - w * 0.1, y - h * 0.6, w * 0.45, LOOK.light(false), 0.5 * block.alpha() * risen);
-        // Her shape shows once the amber has risen over her.
-        float shape = (float) Math.clamp((risen - 0.5) * 2, 0, 1);
-        g2.setColor(EnemyEffects.faded(LOOK.dark(), 0.8 * shape * block.alpha()));
-        double mid = y - w * 0.55;
-        g2.fill(new Ellipse2D.Double(x - w * 0.26, mid - w * 0.17, w * 0.44, w * 0.34));
-        g2.fill(new Ellipse2D.Double(x + w * 0.08, mid - w * 0.3, w * 0.24, w * 0.24));
-        g2.fill(new Ellipse2D.Double(x - w * 0.36, mid - w * 0.02, w * 0.22, w * 0.18));
-        g2.setClip(clip);
-        Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, (float) w * 0.035f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(EnemyEffects.faded(SHINE, 0.75 * block.alpha()));
-        g2.draw(new Line2D.Double(x - w * 0.22, y - h - w * 0.16, x + w * 0.22, y - h - w * 0.16));
-        g2.draw(new Line2D.Double(x - w * 0.36, y - h + w * 0.05, x - w * 0.36, y - h * 0.4));
-        g2.setColor(EnemyEffects.faded(AMBER_EDGE, block.alpha()));
-        g2.draw(front);
-        g2.setStroke(stroke);
+        // One comes out of the feeder and goes into the shell small.
+        return most * Math.min(1, Math.min(t, 1 - t) * 8);
+    }
+
+    private static void fill(Graphics2D g2, Color color, double alpha, Shape shape) {
+        g2.setColor(EnemyEffects.faded(color, alpha));
+        g2.fill(shape);
+    }
+
+    /**
+     * The lump of amber she lay sealed in, coming over her from her sting to her crown: behind its front it is as it will stay, before
+     * it she lies bare.
+     */
+    private static void paintBlock(Graphics2D g2, WardenAmberDraw block) {
+        double radius = block.size() / 2;
+        AffineTransform board = g2.getTransform();
+        g2.translate(block.x(), block.y());
+        if (block.share() < 1f) {
+            BeingPainter.paint(g2, WardenBeing.uncovered(block.heading()), 0, radius, SceneLight.none(), 0);
+            double front = FRONT_FROM + (FRONT_TO - FRONT_FROM) * block.share();
+            Shape clip = g2.getClip();
+            g2.clip(come(front, -FRONT_WIDE, block.heading(), radius));
+            BeingPainter.paint(g2, WardenBeing.entombed(block.heading()), 0, radius, SceneLight.none(), 0);
+            g2.setClip(clip);
+            fill(g2, AmberLump.DARK, 1, edge(front + FRONT_DARK, front, block.heading(), radius));
+            fill(g2, AmberLump.LIGHT, 1, edge(front, front - FRONT_LIT, block.heading(), radius));
+        } else {
+            BeingPainter.paint(g2, WardenBeing.entombed(block.heading()), 0, radius, SceneLight.none(), 0);
+        }
+        g2.setTransform(board);
+    }
+
+    /** What of the lump lies between a front at {@code to} and one at {@code from}. */
+    private static Shape edge(double to, double from, double heading, double radius) {
+        Area strip = new Area(come(to, from, heading, 1));
+        strip.intersect(LUMP);
+        return AffineTransform.getScaleInstance(radius, radius).createTransformedShape(strip);
+    }
+
+    /** Where the amber has come between a front at {@code from} and one at {@code to}, over one who lies headed {@code heading}. */
+    private static Shape come(double to, double from, double heading, double radius) {
+        double[][] corners = new double[2 * FRONT.length][];
+        for (int i = 0; i < FRONT.length; i++) {
+            corners[i] = new double[] {to - FRONT[i][0], FRONT[i][1]};
+            corners[corners.length - 1 - i] = new double[] {from - FRONT[i][0], FRONT[i][1]};
+        }
+        AffineTransform along = AffineTransform.getScaleInstance(radius, radius);
+        along.translate(0, -BeingPainter.LIFT * WardenBeing.HELD_Z);
+        along.rotate(heading);
+        return along.createTransformedShape(FlatShapes.polygon(corners));
+    }
+
+    /** The box round {@code block} and its shadow. */
+    private static Rectangle2D reach(WardenAmberDraw block) {
+        double s = block.size();
+        return new Rectangle2D.Double(block.x() - s, block.y() - s * 1.2, s * 2, s * 2.2);
     }
 
     /**

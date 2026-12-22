@@ -14,6 +14,7 @@ import td.ui.render.WardenCombDraw;
 import td.ui.render.WardenCordDraw;
 import td.ui.render.WardenDropDraw;
 import td.ui.render.WardenFlightDraw;
+import td.ui.render.WardenHoneyDraw;
 import td.ui.render.WardenThreadDraw;
 
 import java.util.ArrayList;
@@ -23,7 +24,7 @@ import java.util.OptionalInt;
 
 /**
  * Describes what the Warden brings with her: a thread of wax to each attendant that walks in step behind her; round each seal
- * a ring of comb that fills with amber as its clock, a cord of beads from each feeder tied to it and red cells for what
+ * a ring of comb that fills with amber as its clock, a cord of honey from each feeder tied to it and red cells for what
  * they fed, and the shards of its shell as it breaks; husks where she lay once she is
  * out; drops of amber behind her frenzy; and, as she is killed, amber closing over her for good.
  */
@@ -31,20 +32,29 @@ final class WardenFrameBuilder implements BossBody {
 
     /** Red cells a whole feed turns. */
     private static final int CELLS_A_FEED = 3;
-    /** How long a bead takes to run to the next one's place. */
-    private static final int BEAD_TICKS = MomentLength.LONG.ticks();
+    /** How long a drop takes to run to the next one's place. */
+    private static final int DROP_TICKS = MomentLength.SLOW.ticks();
+    private static final int DRAWN_TICKS = MomentLength.BEAT.ticks();
     private static final int WHIP_TICKS = MomentLength.BEAT.ticks();
     private static final int BURST_TICKS = MomentLength.LONG.ticks();
     private static final int DRAIN_TICKS = MomentLength.SLOW.ticks();
     private static final int CLOSE_TICKS = MomentLength.SLOW.ticks();
     private static final float BURST_CELLS = 2f;
     private static final float COMB_CELLS = 0.36f;
-    private static final float BLOCK_CELLS = 1.2f;
-    /** Where a cord meets the shell, above the spot she lies on. */
-    private static final float CORD_HIGH_CELLS = 0.3f;
+    private static final float BLOCK_CELLS = 1.9f;
+    /**
+     * Where the middle of her shell shows, above the spot she lies on, and where on it the cords run in: how far out, and how
+     * far round from where the first feeder stands.
+     */
+    private static final float SHELL_HIGH_CELLS = 0.3f;
+    private static final double SHELL_CELLS = 0.52;
+    private static final double SHELL_ROUND = Math.toRadians(60);
+    /** How far the honey at a feeder's feet reaches, and the pool on her shell for each feeder. */
+    private static final float PUDDLE_CELLS = 0.5f;
+    private static final float POOL_CELLS = 0.095f;
     private static final float THREAD_ALPHA = 0.45f;
-    /** How far the first two cords bow out, in cells, and how much further each pair after them. */
-    private static final float BOW_CELLS = 2.6f;
+    /** How far the first cord bows out, in cells, and how much further each after it: all to one side, or they make limbs of the shell. */
+    private static final float BOW_CELLS = 0.55f;
     private static final float BOW_STEP_CELLS = 0.4f;
     /** How a husk ring shows once drained, beside a live one. */
     private static final float HUSK_ALPHA = 0.7f;
@@ -147,13 +157,22 @@ final class WardenFrameBuilder implements BossBody {
         float filled = Math.clamp((until - egg.sealedAt()) / seal.term(), 0f, 1f);
         float husk = Math.max(drained, egg.hatchedAt().isPresent() ? Math.min(1f, (now - egg.hatchedAt().getAsInt()) / DRAIN_TICKS) : 0f);
         float fed = 0f;
+        float feeding = 0f;
+        // One pool for them all, where the first of them came to: cut, it is still known where it stood, so the pool stays.
+        Vec2 first = egg.ties().isEmpty() ? egg.at() : egg.ties().getFirst().at();
+        double round = Math.atan2(first.y() - y, first.x() - x) - SHELL_ROUND;
+        float poolX = x + (float) (Math.cos(round) * SHELL_CELLS * cell);
+        float poolY = y - SHELL_HIGH_CELLS * cell + (float) (Math.sin(round) * SHELL_CELLS * cell);
         for (int i = 0; i < egg.ties().size(); i++) {
             MobSeal.Tie tie = egg.ties().get(i);
             float end = tie.cutAt().isPresent() ? tie.cutAt().getAsInt() : egg.hatchedAt().isPresent() ? egg.hatchedAt().getAsInt() : now;
             fed += Math.clamp((end - tie.tick()) / seal.term(), 0f, 1f);
             if (egg.hatchedAt().isEmpty() || tie.cutAt().isPresent()) {
-                addCord(draws, tie, x, y - CORD_HIGH_CELLS * cell, (i % 2 == 0 ? 1 : -1) * (BOW_CELLS + BOW_STEP_CELLS * (i / 2)) * cell, now, alpha);
+                feeding += addCord(draws, tie, i, poolX, poolY, cell, now, alpha);
             }
+        }
+        if (feeding > 0f) {
+            draws.add(new WardenHoneyDraw(poolX, poolY, POOL_CELLS * cell, (float) Math.sqrt(feeding), true, alpha));
         }
         draws.add(new WardenCombDraw(x, y, COMB_CELLS * cell, filled, CELLS_A_FEED * fed, egg.brokenAt().isPresent(), husk,
                 alpha * (1f - (1f - HUSK_ALPHA) * husk)));
@@ -165,18 +184,27 @@ final class WardenFrameBuilder implements BossBody {
         }
     }
 
-    /** A tied feeder's cord, its beads running to the shell; a cut one whipping back, for a moment, then gone. */
-    private static void addCord(List<BossDraw> draws, MobSeal.Tie tie, float x, float y, float bow, float now, float alpha) {
+    /**
+     * The {@code nth} feeder's cord to the pool on the shell at ({@code x, y}), run out to it and its drops running down it,
+     * and the honey at its feet; a cut one whipping back, for a moment, then gone. Returns how much of it feeds the pool.
+     */
+    private static float addCord(List<BossDraw> draws, MobSeal.Tie tie, int nth, float x, float y, float cell, float now, float alpha) {
         float cut = 0f;
         if (tie.cutAt().isPresent()) {
-            cut = (now - tie.cutAt().getAsInt()) / WHIP_TICKS;
+            cut = Math.max(0f, (now - tie.cutAt().getAsInt()) / WHIP_TICKS);
             if (cut >= 1f) {
-                return;
+                return 0f;
             }
         }
-        float flow = (now - tie.tick()) / BEAD_TICKS;
-        draws.add(new WardenCordDraw((float) tie.at().x(), (float) tie.at().y(), x, y, bow, flow - (float) Math.floor(flow), Math.max(0f, cut),
-                alpha));
+        float fromX = (float) tie.at().x();
+        float fromY = (float) tie.at().y();
+        float flow = (now - tie.tick()) / DROP_TICKS;
+        float drawn = Math.clamp((now - tie.tick()) / DRAWN_TICKS, 0f, 1f);
+        float whole = drawn * (1f - cut);
+        draws.add(new WardenHoneyDraw(fromX, fromY, PUDDLE_CELLS * cell, whole, false, alpha));
+        draws.add(new WardenCordDraw(fromX, fromY, x, y, (BOW_CELLS + BOW_STEP_CELLS * nth) * cell, drawn,
+                flow - (float) Math.floor(flow), cut, alpha));
+        return whole;
     }
 
     /**
@@ -217,7 +245,7 @@ final class WardenFrameBuilder implements BossBody {
             }
         }
         if (since.isPresent()) {
-            draws.add(new WardenAmberDraw(x, footY, BLOCK_CELLS * mob.cellSize(), closed, 1f));
+            draws.add(new WardenAmberDraw(x, footY, BLOCK_CELLS * mob.cellSize(), mob.appearance().headingRadians(), closed));
         }
         return draws;
     }
