@@ -1,0 +1,8 @@
+# python -m venv docs/features/sound/audition/.venv, then its pip install -r docs/features/sound/tools/requirements.txt
+numpy==2.5.5
+scipy==1.18.1
+soundfile==0.14.0
+pillow==13.0.0
+cffi==2.1.1
+pycparser==3.12
+typing_extensions==4.16.0
