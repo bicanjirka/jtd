@@ -15,8 +15,11 @@ import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.BossDraw;
 import td.ui.render.SandBurstDraw;
+import td.ui.render.SandBurstDraw.Place;
+import td.ui.render.SandHumpsDraw;
+import td.ui.render.SandPoolDraw;
+import td.ui.render.SandRiseDraw;
 import td.ui.render.StandScorchDraw;
-import td.ui.render.StasisDialDraw;
 import td.ui.render.TimeTailDraw;
 
 import java.util.ArrayList;
@@ -25,19 +28,16 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * Describes the Keeper's stand: while it stands a dial of hours round it that lights toward the next wave of its horde,
- * sand bursting up where each wave comes in, and a thread from every enemy near it that winds up a rewind on it;
+ * Describes the Keeper's stand: while it stands how near the next wave of its horde is, sand bursting up where each wave comes in, and a stream from every enemy near it that winds up a rewind on it;
  * the place scorched pale once it walks on or falls, sand bursting up once more where the wave that parts as it walks
  * again comes in; and as it falls, its sand running out of it into the nearest place it might have stood.
  */
 final class KeeperStandFrameBuilder {
 
-    private static final float DIAL_CELLS = 1.2f;
-    private static final int DIAL_TICKS = 12;
     private static final float MOUTH_CELLS = 1.0f;
     private static final float SCORCH_CELLS = 0.9f;
-    private static final float THREAD_CELLS = 0.05f;
-    private static final int MOST_THREADS = 8;
+    private static final float STREAM_CELLS = 0.1f;
+    private static final int MOST_STREAMS = 8;
     /** How long a wave's flare and burst run, and how long its sand runs out of it as it falls. */
     private static final int WAVE_TICKS = MomentLength.SLOW.ticks();
     private static final int RUN_TICKS = 2 * MomentLength.SLOW.ticks();
@@ -47,8 +47,8 @@ final class KeeperStandFrameBuilder {
     private KeeperStandFrameBuilder() {
     }
 
-    /** Adds to {@code under} what of its stand lies under the Keeper, whose foot is at {@code footY}, among those {@code onBoard}. */
-    static void addUnder(BossFight fight, List<DefinedEnemyMob> onBoard, EnemyStatusSpot at, float footY, List<BossDraw> under) {
+    /** Adds to {@code under} what of its stand lies round the Keeper, among those {@code onBoard}. */
+    static void addUnder(BossFight fight, List<DefinedEnemyMob> onBoard, EnemyStatusSpot at, List<BossDraw> under) {
         DefinedEnemyMob keeper = fight.mob();
         Optional<MobStand> found = keeper.appearance().mechanic(MobStand.class);
         if (found.isEmpty()) {
@@ -60,8 +60,8 @@ final class KeeperStandFrameBuilder {
             case MobStand.Stand.Walking _ -> {
             }
             case MobStand.Stand.Standing _ -> {
-                addHorde(fight, at, footY, under);
-                addThreads(keeper, onBoard, at, under);
+                addBursts(fight, at, under);
+                addStreams(keeper, onBoard, at, under);
             }
             case MobStand.Stand.Done done -> {
                 addScorch(stand, done.stood(), cell, at.signAlpha(), under);
@@ -70,23 +70,37 @@ final class KeeperStandFrameBuilder {
         }
     }
 
-    /** The dial round it, lit toward the next wave, and the sand where the last one came in, while that runs. */
-    private static void addHorde(BossFight fight, EnemyStatusSpot at, float footY, List<BossDraw> under) {
-        DefinedEnemyMob keeper = fight.mob();
-        Optional<MobHorde> found = keeper.appearance().mechanic(MobHorde.class);
-        if (found.isEmpty()) {
-            return;
-        }
-        MobHorde horde = found.get();
-        under.add(new StasisDialDraw(at.x(), footY, DIAL_CELLS * keeper.cellSize(), DIAL_TICKS, horde.towardNext(), burst(fight, horde),
-                at.signAlpha()));
-        addBursts(fight, at, under);
+    /** How far the next wave of its horde has come, 0 to 1. */
+    static float towardNext(DefinedEnemyMob keeper) {
+        Optional<MobHorde> horde = keeper.appearance().mechanic(MobHorde.class);
+        return horde.isEmpty() ? 0f : horde.get().towardNext();
+    }
+
+    /** How strongly the last wave's coming still flares, 1 as it comes to 0. */
+    static float flare(BossFight fight) {
+        Optional<MobHorde> horde = fight.mob().appearance().mechanic(MobHorde.class);
+        return horde.isEmpty() ? 0f : 1f - burst(fight, horde.get());
     }
 
     /** How far the last wave's flare has run, 0 to 1; 1 before the first. */
     private static float burst(BossFight fight, MobHorde horde) {
         float since = horde.brought() == 0 ? WAVE_TICKS : fight.gameTime() - horde.broughtAt() + fight.into();
         return Math.min(1f, Math.max(0f, since / WAVE_TICKS));
+    }
+
+    /** Adds {@code burst} and the pool it breaks up out of, which sinks as it ends. */
+    static void addBurst(List<BossDraw> draws, SandBurstDraw burst) {
+        double lies = Easing.out(burst.share() * 2.5) * (1 - Easing.inOut(0.7, 1, burst.share()));
+        draws.add(new SandPoolDraw(burst.x(), burst.y(), 0.62f * burst.reach() * (float) lies, burst.alpha()));
+        draws.add(new SandHumpsDraw(burst));
+        draws.add(burst);
+    }
+
+    /** Adds {@code rise} and the pool it draws up. */
+    static void addRise(List<BossDraw> draws, SandRiseDraw rise) {
+        double lies = Easing.out(rise.share() * 6) * (1 - Easing.inOut(0.1, 0.85, rise.share()));
+        draws.add(new SandPoolDraw(rise.x(), rise.y(), 0.55f * rise.reach() * (float) lies, rise.alpha()));
+        draws.add(rise);
     }
 
     /** Sand bursting up where the last wave came in, the one that parts as it walks again too, while that runs. */
@@ -98,16 +112,17 @@ final class KeeperStandFrameBuilder {
         float burst = burst(fight, found.get());
         if (burst < 1f) {
             for (Vec2 mouth : found.get().mouths()) {
-                under.add(new SandBurstDraw((float) mouth.x(), (float) mouth.y(), MOUTH_CELLS * fight.mob().cellSize(), burst, at.signAlpha()));
+                addBurst(under, new SandBurstDraw((float) mouth.x(), (float) mouth.y(), MOUTH_CELLS * fight.mob().cellSize(), burst, Place.ROUND,
+                        at.signAlpha()));
             }
         }
     }
 
-    /** A thread from each enemy within reach of it that winds up a rewind, which would turn its health back. */
-    private static void addThreads(DefinedEnemyMob keeper, List<DefinedEnemyMob> onBoard, EnemyStatusSpot at, List<BossDraw> under) {
-        int threads = 0;
+    /** A stream from each enemy within reach of it that winds up a rewind, which would turn its health back. */
+    private static void addStreams(DefinedEnemyMob keeper, List<DefinedEnemyMob> onBoard, EnemyStatusSpot at, List<BossDraw> under) {
+        int streams = 0;
         for (DefinedEnemyMob other : onBoard) {
-            if (threads >= MOST_THREADS) {
+            if (streams >= MOST_STREAMS) {
                 return;
             }
             Optional<CastWindUp> windUp = other.moments().casting().windUp();
@@ -121,8 +136,8 @@ final class KeeperStandFrameBuilder {
             };
             if (Math.hypot(other.getX() - keeper.getX(), other.getY() - keeper.getY()) < reach) {
                 under.add(new TimeTailDraw(List.of(new Vec2(keeper.getX(), keeper.getY()), new Vec2(other.getX(), other.getY())),
-                        THREAD_CELLS * keeper.cellSize(), (float) Easing.inOut(windUp.get().fill()), at.signAlpha()));
-                threads++;
+                        STREAM_CELLS * keeper.cellSize(), (float) Easing.inOut(windUp.get().fill()), at.signAlpha()));
+                streams++;
             }
         }
     }
@@ -157,9 +172,10 @@ final class KeeperStandFrameBuilder {
         Vec2 place = nearest(stand.places(), x, footY, Math.round(cell));
         float reached = (float) Easing.inOut(Math.min(1f, run / RUN_ARRIVES));
         Vec2 head = new Vec2(x + (place.x() - x) * reached, footY + (place.y() - footY) * reached);
-        fallen.add(new TimeTailDraw(List.of(new Vec2(x, footY), head), THREAD_CELLS * 2 * cell, 1f - run, 1f - run * run));
+        fallen.add(new TimeTailDraw(List.of(new Vec2(x, footY), head), STREAM_CELLS * 2 * cell * (1f - run * run), 1f - run, 1f));
         if (run >= RUN_ARRIVES) {
-            fallen.add(new SandBurstDraw((float) place.x(), (float) place.y(), MOUTH_CELLS * cell, (run - RUN_ARRIVES) / (1f - RUN_ARRIVES), 1f));
+            addBurst(fallen, new SandBurstDraw((float) place.x(), (float) place.y(), MOUTH_CELLS * cell, (run - RUN_ARRIVES) / (1f - RUN_ARRIVES),
+                    Place.BEHIND, 1f));
         }
         return fallen;
     }

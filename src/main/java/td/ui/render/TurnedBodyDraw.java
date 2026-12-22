@@ -1,23 +1,24 @@
 package td.ui.render;
 
-import java.util.List;
-
 /**
- * A body moved through time by the Keeper: its outline in one flat tone, grey where time turned it back or held it, gold
- * where it wound itself forward, and fainter outlines where it came from, each fainter than the one before.
+ * A body moved through time by the Keeper, or a copy of it where it was: its outline in one flat tone of sand.
  *
- * @param echoes   where it came from, the nearest first
- * @param strength how strong the tone over the body is, 0 to 1
- * @param forward  whether it went forward through time, not back
+ * @param strength how strong the tone is, 0 to 1
  */
-public record TurnedBodyDraw(EnemyBodyDraw body, List<EnemyBodyDraw> echoes, float strength, boolean forward) implements KeeperBossDraw {
+public record TurnedBodyDraw(EnemyBodyDraw body, float strength, Sand sand) implements KeeperBossDraw {
 
-    public TurnedBodyDraw {
-        echoes = List.copyOf(echoes);
+    /** What the sand is to the body, each in its own tone. */
+    public enum Sand {
+        /** A copy of it where it was, in the shade of the bodies it passes under. */
+        COPY,
+        /** Sand over it where time put it back. */
+        CAST,
+        /** The gold of its run forward through time. */
+        FORWARD
     }
 
     @Override
     public DrawHeight drawHeight() {
-        return DrawHeight.LOW_AIR;
+        return this.sand == Sand.COPY ? DrawHeight.GROUND : DrawHeight.LOW_AIR;
     }
 }

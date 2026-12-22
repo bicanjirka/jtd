@@ -315,11 +315,28 @@ class TurnBackTimeTest {
         assertThat(told).isNotEmpty().containsOnly((long) turner.getHealth());
     }
 
+    @Test
+    void ofSeveralTurnsOfTimeTheOneBeingWoundUpIsTold() {
+        DefinedEnemyMob turner = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("turner").withAbilities(List.of(
+                turnEvery(4 * TURN, WINDOW), turnEvery(TURN, 2 * WINDOW))), Rank.BOSS);
+        assertThat(turner.moments().casting().turnOfTime()).isEmpty();
+
+        for (int tick = 1; tick <= TURN; tick++) {
+            EnemyFixtures.tickEnemies(this.world, tick, tick);
+        }
+
+        assertThat(turner.moments().casting().turnOfTime()).map(TurnBackTimeAction::windowTicks).contains(2 * WINDOW);
+    }
+
+    private static Ability turnEvery(int ticks, int window) {
+        return new Ability(AbilityTerm.TURN_BACK_TIME, new PeriodicTrigger(ticks), TurnBackTimeAction.regular(window))
+                .withCast(CastTime.focused(WIND_UP));
+    }
+
     /** Begins to wind up a turn {@code window} back at {@link #TURN}. */
     private DefinedEnemyMob winding(int window) {
         return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("turner").withAbilities(List.of(
-                new Ability(AbilityTerm.TURN_BACK_TIME, new PeriodicTrigger(TURN), TurnBackTimeAction.regular(window))
-                        .withCast(CastTime.focused(WIND_UP)))), Rank.BOSS);
+                turnEvery(TURN, window))), Rank.BOSS);
     }
 
     private static Offset<Double> within() {

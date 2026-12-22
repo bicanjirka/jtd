@@ -156,8 +156,8 @@ public final class MobCasting {
         return this.running != null && this.running.stance() == CastStance.FOCUSED;
     }
 
-    /** The turn of time it is winding up now. */
-    Optional<TurnBackTimeAction> turnOfTime() {
+    /** The turn of time it is winding up now, among those it may have. */
+    public Optional<TurnBackTimeAction> turnOfTime() {
         return this.running == null ? Optional.empty() : this.running.turnOfTime;
     }
 

@@ -4,14 +4,18 @@ import td.path.Vec2;
 import td.ui.being.BeingPainter;
 import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
+import td.ui.paint.Noise;
 import td.ui.render.EnemyLook;
 import td.ui.render.GlassTurnDraw;
 import td.ui.render.KeeperBossDraw;
 import td.ui.render.SandBurstDraw;
+import td.ui.render.SandBurstDraw.Place;
+import td.ui.render.SandHumpsDraw;
+import td.ui.render.SandPoolDraw;
 import td.ui.render.SandRiseDraw;
 import td.ui.render.StandScorchDraw;
-import td.ui.render.StasisDialDraw;
 import td.ui.render.StasisPaneDraw;
 import td.ui.render.TimeTailDraw;
 import td.ui.render.TurnAboutDraw;
@@ -22,44 +26,45 @@ import td.util.ThreadConfined;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Shape;
 import java.awt.Stroke;
-import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Paints the Keeper's time: threads of sand along the lanes, sand drawn back up into what fell, its glass held up and
- * turned over, the sand curling round those that turned about with it, the sand thrown up where what it calls comes in,
- * what time turns back veiled grey and smeared, itself wound forward in gold under a spinning clock face, and its
- * stand: the pane it is held in and the dial round it while it stands, the place scorched pale after.
+ * Paints the Keeper's time as sand: streams of it along the lanes, sand drawn back up into what fell and curling round what
+ * turned about, sand breaking up where what it calls comes in, what time turns back cast in it, the Keeper wound forward
+ * in gold under a spinning clock face, and the place it stood scorched pale after. The frame it stands in and its glass
+ * are {@link KeeperGlassArt}'s.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class KeeperArt {
 
-    private static final Color SAND = BossLooks.of(EnemyLook.KEEPER).light(false);
-    private static final Color GRAIN = BeingPainter.mix(BossLooks.of(EnemyLook.KEEPER).lastLight(), Color.WHITE, 0.35);
+    static final Color SAND = BossLooks.of(EnemyLook.KEEPER).light(false);
+    static final Color GRAIN = BeingPainter.mix(BossLooks.of(EnemyLook.KEEPER).lastLight(), Color.WHITE, 0.35);
+    /** Sand in its own shade. */
+    static final Color DEEP = BeingPainter.mix(SAND, BossLooks.of(EnemyLook.KEEPER).material().dark(), 0.7);
     /** Time run forward, in the full gold of the last light. */
     private static final Color FORWARD = BossLooks.of(EnemyLook.KEEPER).lastLight();
-    /** Sand gone grey: what is out of time. */
-    private static final Color VEIL = BeingPainter.mix(BossLooks.of(EnemyLook.KEEPER).material().lit(), Color.GRAY, 0.6);
-    /** The soft band under a thread, as wide as this many threads. */
-    private static final float BAND = 3.2f;
-    private static final int RISING_GRAINS = 16;
-    /** Spreads the grains round the column, so no two climb in line. */
+    /** Spreads clods round a spot, so no two fly or climb in line. */
     private static final double GOLDEN = 0.618034;
-    /** How wide the sand lies on the ground as it starts to gather, and the column it gathers into, as shares of its reach. */
-    private static final double SPREAD = 0.5;
-    private static final double COLUMN = 0.16;
-    /** How many points a curl is drawn through, and how many grains spill from the glass as it turns. */
+    /** How high what lies round a spot looks, to a unit across. */
+    private static final double FLAT = 0.5;
     private static final int CURL_POINTS = 14;
-    private static final int SPILLED_GRAINS = 9;
-    private static final int BURST_GRAINS = 14;
+    private static final int CLODS = 8;
+    private static final double CLODS_LAND = 0.6;
+    /** How far out clods start that fly up round what comes in, clear of it, as a share of their reach. */
+    private static final double CLEAR = 0.35;
+    /** The edge of spilt sand, {@link #FLAT} not yet in it: how far it lies in each direction, three tongues run out. */
+    private static final double[] SPILT = {0.84, 1.02, 0.96, 0.76, 0.78, 1.0, 1.1, 0.92, 0.74, 0.86, 0.98, 0.94};
     private static final int DIAL_HOURS = 12;
-    /** How many steps a thread thins to nothing in. */
-    private static final int TAIL_STEPS = 5;
+    /** Where along a stream it is thickest, and how far out of its middle its lit side begins. */
+    private static final double SWELLS = 0.12;
+    private static final double LIT_FROM = 0.15;
+    /** A stream along few points is cut in this many steps, so it still swells and thins. */
+    private static final int LEAST_STEPS = 14;
 
     private KeeperArt() {
     }
@@ -67,68 +72,25 @@ final class KeeperArt {
     static void paintOf(Graphics2D g2, KeeperBossDraw draw, int scale) {
         switch (draw) {
             case TimeTailDraw tail -> paintTail(g2, tail);
-            case SandRiseDraw rise -> paintRise(g2, rise, scale);
-            case GlassTurnDraw glass -> paintGlass(g2, glass, scale);
+            case SandRiseDraw rise -> paintRise(g2, rise);
+            case GlassTurnDraw glass -> KeeperGlassArt.paintTurn(g2, glass);
             case TurnAboutDraw curl -> paintCurl(g2, curl);
-            case SandBurstDraw burst -> paintBurst(g2, burst, scale);
-            case StasisDialDraw dial -> paintDial(g2, dial, scale);
+            case SandBurstDraw burst -> paintBurst(g2, burst);
+            case SandHumpsDraw humps -> paintHumps(g2, humps.burst());
+            case SandPoolDraw pool -> paintPool(g2, pool);
             case StandScorchDraw scorch -> paintScorch(g2, scorch, scale);
-            case TurnedBodyDraw turned -> paintTurned(g2, turned);
-            case StasisPaneDraw pane -> paintPane(g2, pane, scale);
+            case TurnedBodyDraw turned -> EnemySprites.paintFlat(g2, turned.body(), toneOf(turned.sand()), turned.strength());
+            case StasisPaneDraw pane -> KeeperGlassArt.paintPane(g2, pane);
             case WindDialDraw dial -> paintWindDial(g2, dial, scale);
         }
     }
 
-    /**
-     * Its outline in one flat tone, grey out of time or gold wound forward, and the fainter outlines it came from behind
-     * it, the farthest faintest.
-     */
-    private static void paintTurned(Graphics2D g2, TurnedBodyDraw draw) {
-        Color tone = draw.forward() ? FORWARD : VEIL;
-        float strength = draw.strength();
-        float fades = draw.forward() ? 0.65f : 0.5f;
-        for (int i = draw.echoes().size(); i > 0; i--) {
-            EnemySprites.paintFlat(g2, draw.echoes().get(i - 1), tone, strength * (float) Math.pow(fades, i));
-        }
-        EnemySprites.paintFlat(g2, draw.body(), tone, strength);
-    }
-
-    /**
-     * A tall flat many-sided pane round it, barely filled: its left facets in the sand's pale tone, its right in the
-     * grain's, its upper left edge bright where the one light catches it, and the prism's front edge down its middle.
-     * As it closes its edges rise one after another round from its top, and its fill and front edge come with the last.
-     */
-    private static void paintPane(Graphics2D g2, StasisPaneDraw pane, int scale) {
-        double x = pane.x();
-        double shoulder = (pane.foot() - pane.top()) * 0.2;
-        double[] xs = {x, x + pane.reach(), x + pane.reach(), x, x - pane.reach(), x - pane.reach()};
-        double[] ys = {pane.top(), pane.top() + shoulder, pane.foot() - shoulder, pane.foot(), pane.foot() - shoulder, pane.top() + shoulder};
-        double edges = pane.closed() * xs.length;
-        double whole = Math.clamp(edges - (xs.length - 1), 0.0, 1.0);
-        if (whole > 0) {
-            Path2D.Double outline = new Path2D.Double();
-            outline.moveTo(xs[0], ys[0]);
-            for (int i = 1; i < xs.length; i++) {
-                outline.lineTo(xs[i], ys[i]);
-            }
-            outline.closePath();
-            g2.setColor(EnemyEffects.faded(GRAIN, 0.1 * whole * pane.alpha()));
-            g2.fill(outline);
-        }
-        Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, scale * 0.04f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        for (int i = 0; i < xs.length && i < edges; i++) {
-            int next = (i + 1) % xs.length;
-            double drawn = Math.min(1.0, edges - i);
-            boolean lit = i == xs.length - 1;
-            g2.setColor(EnemyEffects.faded(i < 3 || lit ? GRAIN : SAND, (lit ? 0.95 : 0.6) * pane.alpha()));
-            g2.draw(new Line2D.Double(xs[i], ys[i], xs[i] + (xs[next] - xs[i]) * drawn, ys[i] + (ys[next] - ys[i]) * drawn));
-        }
-        if (whole > 0) {
-            g2.setColor(EnemyEffects.faded(SAND, 0.25 * whole * pane.alpha()));
-            g2.draw(new Line2D.Double(x, ys[0], x, ys[3]));
-        }
-        g2.setStroke(stroke);
+    private static Color toneOf(TurnedBodyDraw.Sand sand) {
+        return switch (sand) {
+            case COPY -> DEEP;
+            case CAST -> SAND;
+            case FORWARD -> FORWARD;
+        };
     }
 
     /** A flat clock face: a faint disc, a bright rim, the hours as short ticks, and two hands spun on round it. */
@@ -157,32 +119,6 @@ final class KeeperArt {
         g2.setStroke(stroke);
     }
 
-    /**
-     * Brass ticks round it like the hours of a dial, those already lit burning in the last light; as a wave comes the
-     * whole dial flares and goes dark again.
-     */
-    private static void paintDial(Graphics2D g2, StasisDialDraw dial, int scale) {
-        double flare = (1 - dial.burst()) * dial.alpha();
-        Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, scale * 0.02f)));
-        g2.setColor(EnemyEffects.faded(SAND, (0.22 + 0.5 * flare) * dial.alpha()));
-        double rim = dial.reach() * 0.78;
-        g2.draw(new Ellipse2D.Double(dial.x() - rim, dial.y() - rim, 2 * rim, 2 * rim));
-        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, scale * 0.05f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        double lit = dial.lit() * dial.ticks();
-        for (int i = 0; i < dial.ticks(); i++) {
-            double angle = 2 * Math.PI * i / dial.ticks() - Math.PI / 2;
-            double cos = Math.cos(angle);
-            double sin = Math.sin(angle);
-            double on = Math.clamp(lit - i, 0.0, 1.0);
-            g2.setColor(on > 0 || flare > 0 ? EnemyEffects.faded(GRAIN, Math.max(on, flare) * dial.alpha())
-                    : EnemyEffects.faded(SAND, 0.45 * dial.alpha()));
-            g2.draw(new Line2D.Double(dial.x() + cos * rim * 1.08, dial.y() + sin * rim * 1.08, dial.x() + cos * dial.reach(),
-                    dial.y() + sin * dial.reach()));
-        }
-        g2.setStroke(stroke);
-    }
-
     /** A pale scar of fused sand where it stood. */
     private static void paintScorch(Graphics2D g2, StandScorchDraw scorch, int scale) {
         Glows.paint(g2, scorch.x(), scorch.y(), scorch.reach(), GRAIN, 0.16 * scorch.alpha());
@@ -195,153 +131,171 @@ final class KeeperArt {
     }
 
     /**
-     * Grains thrown up and out from the spot in a low arc, each its own way and as far, settling into a ring on the
-     * ground; a pool of light under them and a faint ring running out with them, all fading as they settle.
-     */
-    private static void paintBurst(Graphics2D g2, SandBurstDraw burst, int scale) {
-        double fade = (1 - Math.pow(burst.share(), 3)) * burst.alpha();
-        double out = Easing.inOut(Math.min(1.0, burst.share() * 1.6));
-        double flight = Math.sin(Math.PI * Math.min(1.0, burst.share() * 1.6));
-        Glows.paint(g2, burst.x(), burst.y(), burst.reach() * 0.9, SAND, 0.22 * fade);
-        Stroke stroke = g2.getStroke();
-        double ring = burst.reach() * out;
-        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, scale * 0.025f)));
-        g2.setColor(EnemyEffects.faded(SAND, 0.35 * fade * (1 - out)));
-        g2.draw(new Ellipse2D.Double(burst.x() - ring, burst.y() - ring * 0.5, 2 * ring, ring));
-        g2.setStroke(stroke);
-        double grain = Math.max(1.0, scale * 0.03);
-        for (int i = 0; i < BURST_GRAINS; i++) {
-            double turn = (i * GOLDEN % 1.0) * 2 * Math.PI;
-            double far = burst.reach() * out * (0.45 + 0.55 * ((i * 0.37) % 1.0));
-            double x = burst.x() + Math.cos(turn) * far;
-            double y = burst.y() + Math.sin(turn) * far * 0.5 - flight * burst.reach() * (0.25 + 0.2 * ((i * 0.61) % 1.0));
-            g2.setColor(EnemyEffects.faded(i % 3 == 0 ? GRAIN : SAND, fade));
-            g2.fill(new Ellipse2D.Double(x - grain, y - grain, 2 * grain, 2 * grain));
-        }
-    }
-
-    /**
-     * A pale outline of an hourglass swung end over end about its waist, as strong as it is shown, and a thread of sand
-     * spilling straight down from the waist as it goes.
-     */
-    private static void paintGlass(Graphics2D g2, GlassTurnDraw glass, int scale) {
-        double strength = glass.strength() * glass.alpha();
-        double reach = glass.reach();
-        Path2D.Double outline = new Path2D.Double();
-        for (int end = -1; end <= 1; end += 2) {
-            outline.moveTo(0, 0);
-            outline.curveTo(0.5 * reach, end * 0.15 * reach, 0.5 * reach, end * 0.85 * reach, 0.4 * reach, end * reach);
-            outline.lineTo(-0.4 * reach, end * reach);
-            outline.curveTo(-0.5 * reach, end * 0.85 * reach, -0.5 * reach, end * 0.15 * reach, 0, 0);
-        }
-        AffineTransform turned = AffineTransform.getTranslateInstance(glass.x(), glass.y());
-        turned.rotate(Math.PI * Easing.inOut(glass.share()));
-        Shape shape = turned.createTransformedShape(outline);
-        Glows.paint(g2, glass.x(), glass.y(), reach * 1.2, SAND, 0.12 * strength);
-        g2.setColor(EnemyEffects.faded(GRAIN, 0.12 * strength));
-        g2.fill(shape);
-        Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, scale * 0.03f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(EnemyEffects.faded(GRAIN, 0.8 * strength));
-        g2.draw(shape);
-        g2.setStroke(stroke);
-        double grain = Math.max(1.0, scale * 0.03);
-        for (int i = 0; i < SPILLED_GRAINS; i++) {
-            double fall = (glass.seconds() * 0.9 + i * GOLDEN) % 1.0;
-            double y = glass.y() + fall * reach * 0.9;
-            g2.setColor(EnemyEffects.faded(i % 3 == 0 ? GRAIN : SAND, strength * (1 - fall)));
-            g2.fill(new Ellipse2D.Double(glass.x() - grain, y - grain, 2 * grain, 2 * grain));
-        }
-    }
-
-    /**
-     * A thread of sand round the enemy, from the way it went to the way it goes now, swept {@code share} of the way round
-     * with a bright grain at its head; it fades out as the turn ends.
+     * A stream of sand round the enemy, from the way it went to the way it goes now, swept {@code share} of the way round,
+     * thickest at its head; it runs dry as the turn ends.
      */
     private static void paintCurl(Graphics2D g2, TurnAboutDraw curl) {
         double swept = Math.PI * Easing.inOut(Math.min(1.0, curl.share() * 1.4));
-        double strength = Math.min(1.0, curl.share() * 6) * (1 - Math.pow(curl.share(), 4)) * curl.alpha();
+        double left = Math.min(1.0, curl.share() * 6) * (1 - Math.pow(curl.share(), 3));
         double from = curl.heading() + Math.PI;
-        Path2D.Double line = new Path2D.Double();
-        double headX = curl.x() + curl.radius() * Math.cos(from);
-        double headY = curl.y() + curl.radius() * Math.sin(from);
-        line.moveTo(headX, headY);
-        for (int i = 1; i <= CURL_POINTS; i++) {
+        List<Vec2> line = new ArrayList<>(CURL_POINTS + 1);
+        for (int i = CURL_POINTS; i >= 0; i--) {
             double angle = from + swept * i / CURL_POINTS;
-            headX = curl.x() + curl.radius() * Math.cos(angle);
-            headY = curl.y() + curl.radius() * Math.sin(angle);
-            line.lineTo(headX, headY);
+            line.add(new Vec2(curl.x() + curl.radius() * Math.cos(angle), curl.y() + curl.radius() * Math.sin(angle)));
         }
-        Stroke stroke = g2.getStroke();
-        float width = curl.radius() * 0.16f;
-        g2.setStroke(new BasicStroke(width * BAND, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(EnemyEffects.faded(SAND, 0.12 * strength));
-        g2.draw(line);
-        g2.setStroke(new BasicStroke(BossShapes.stroke(g2, width), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(EnemyEffects.faded(SAND, 0.75 * strength));
-        g2.draw(line);
-        g2.setStroke(stroke);
-        double r = width * 1.2;
-        g2.setColor(EnemyEffects.faded(GRAIN, strength));
-        g2.fill(new Ellipse2D.Double(headX - r, headY - r, 2 * r, 2 * r));
+        paintStream(g2, line, curl.radius() * 0.42 * left, curl.alpha());
     }
 
-    /**
-     * A soft band and a thin bright thread over it, both thinning to nothing at the far end in a few steps, and the grain
-     * there.
-     */
     private static void paintTail(Graphics2D g2, TimeTailDraw tail) {
-        List<Vec2> line = tail.line();
-        Stroke stroke = g2.getStroke();
-        int segments = line.size() - 1;
-        int steps = Math.min(TAIL_STEPS, segments);
-        Color band = EnemyEffects.faded(SAND, 0.1 * tail.alpha());
-        Color thread = EnemyEffects.faded(SAND, 0.7 * tail.alpha());
-        Path2D.Double piece = new Path2D.Double();
-        for (int step = 0; step < steps; step++) {
-            int from = segments * step / steps;
-            int to = segments * (step + 1) / steps;
-            float thin = 1f - (from + to) / (2f * segments);
-            piece.reset();
-            piece.moveTo(line.get(from).x(), line.get(from).y());
-            for (int i = from + 1; i <= to; i++) {
-                piece.lineTo(line.get(i).x(), line.get(i).y());
-            }
-            g2.setStroke(new BasicStroke(tail.width() * BAND * thin, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g2.setColor(band);
-            g2.draw(piece);
-            g2.setStroke(new BasicStroke(BossShapes.stroke(g2, tail.width() * thin), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g2.setColor(thread);
-            g2.draw(piece);
+        paintStream(g2, tail.line(), tail.width(), tail.alpha());
+        Vec2 end = tail.line().getLast();
+        double r = tail.width() * 0.95 * tail.grain();
+        AuraShapes.fill(g2, DEEP, tail.alpha(), FlatShapes.diamond(end.x(), end.y(), r, r));
+        AuraShapes.fill(g2, GRAIN, tail.alpha(), FlatShapes.polygon(new double[] {end.x(), end.y() - r}, new double[] {end.x() + r, end.y()},
+                new double[] {end.x() - r, end.y()}));
+    }
+
+    /** Sand running along {@code line}, {@code wide} just past its start and thinning to nothing at its end, one side of it lit. */
+    private static void paintStream(Graphics2D g2, List<Vec2> line, double wide, double alpha) {
+        int steps = Math.max(LEAST_STEPS, line.size() - 1);
+        double[][] left = new double[steps + 1][];
+        double[][] middle = new double[steps + 1][];
+        double[][] right = new double[steps + 1][];
+        for (int i = 0; i <= steps; i++) {
+            Vec2 at = along(line, (double) i / steps);
+            Vec2 before = along(line, (i - 1.0) / steps);
+            Vec2 after = along(line, (i + 1.0) / steps);
+            double dx = after.x() - before.x();
+            double dy = after.y() - before.y();
+            double length = Math.max(1e-6, Math.hypot(dx, dy));
+            double half = wide / 2 * thickness((double) i / steps) / length;
+            left[i] = new double[] {at.x() - dy * half, at.y() + dx * half};
+            middle[i] = new double[] {at.x() + dy * half * LIT_FROM, at.y() - dx * half * LIT_FROM};
+            right[i] = new double[] {at.x() + dy * half, at.y() - dx * half};
         }
-        g2.setStroke(stroke);
-        Vec2 end = line.getLast();
-        float grain = tail.grain() * tail.alpha();
-        if (grain > 0f) {
-            Glows.paint(g2, end.x(), end.y(), tail.width() * 4, SAND, 0.3 * grain);
-            double r = tail.width() * 1.1;
-            g2.setColor(EnemyEffects.faded(GRAIN, grain));
-            g2.fill(new Ellipse2D.Double(end.x() - r, end.y() - r, 2 * r, 2 * r));
+        AuraShapes.fill(g2, SAND, alpha, between(left, right));
+        AuraShapes.fill(g2, GRAIN, alpha, between(middle, right));
+    }
+
+    /** The place {@code share} of the way through {@code line}'s points. */
+    private static Vec2 along(List<Vec2> line, double share) {
+        double at = Easing.clamp01(share) * (line.size() - 1);
+        int i = Math.min((int) at, line.size() - 2);
+        Vec2 from = line.get(i);
+        Vec2 to = line.get(i + 1);
+        return new Vec2(from.x() + (to.x() - from.x()) * (at - i), from.y() + (to.y() - from.y()) * (at - i));
+    }
+
+    /** How thick a stream is {@code along} its way, 0 to 1. */
+    private static double thickness(double along) {
+        return along < SWELLS ? Math.sqrt(along / SWELLS) : Math.pow((1 - along) / (1 - SWELLS), 0.75);
+    }
+
+    private static Path2D.Double between(double[][] one, double[][] other) {
+        Path2D.Double band = AuraShapes.path();
+        for (double[] at : one) {
+            FlatShapes.to(band, at[0], at[1]);
+        }
+        for (int i = other.length - 1; i >= 0; i--) {
+            band.lineTo(other[i][0], other[i][1]);
+        }
+        band.closePath();
+        return band;
+    }
+
+    /** Clods fly out of sand breaking up in a low arc and lie, then sink with the pool they lie in. */
+    private static void paintBurst(Graphics2D g2, SandBurstDraw burst) {
+        double t = burst.share();
+        double reach = burst.reach();
+        double sunk = 1 - Easing.inOut(0.7, 1, t);
+        SolidPieces clods = new SolidPieces();
+        double flown = Math.min(1, t / CLODS_LAND);
+        double from = burst.place() == Place.ROUND ? CLEAR : 0;
+        for (int i = 0; i < CLODS; i++) {
+            double turn = i * GOLDEN % 1.0 * EnemyEffects.TAU;
+            double far = reach * (from + (0.45 + 0.5 * Noise.of(i + 11) - from) * Easing.out(flown));
+            double high = Math.sin(Math.PI * flown) * reach * (0.3 + 0.35 * Noise.of(i + 41));
+            double r = reach * (0.035 + 0.06 * Noise.of(i + 51)) * Math.min(1, t * 8) * sunk;
+            addClod(clods, burst.x() + Math.cos(turn) * far, burst.y() + Math.sin(turn) * far * FLAT - high, r, turn + 5 * flown, i);
+        }
+        clods.paint(g2, SAND, DEEP, burst.alpha());
+    }
+
+    /** The ground breaking up: sand leaps in a few humps and falls back, highest to the sides where something comes in. */
+    private static void paintHumps(Graphics2D g2, SandBurstDraw burst) {
+        boolean round = burst.place() == Place.ROUND;
+        double leap = Math.sin(Math.PI * Math.sqrt(Math.min(1, burst.share() * 1.7)));
+        AuraShapes.fill(g2, DEEP, burst.alpha(), round ? splash(burst, 0.8, 0.46 * leap, 5, 17) : splash(burst, 0.4, 0.6 * leap, 3, 17));
+        AuraShapes.fill(g2, SAND, burst.alpha(), round ? splash(burst, 0.68, 0.3 * leap, 4, 44) : splash(burst, 0.32, 0.38 * leap, 2, 44));
+    }
+
+    /** Sand thrown up in {@code humps} unlike one another, {@code wide} to each side of the spot and up to {@code high}. */
+    private static Path2D.Double splash(SandBurstDraw burst, double wide, double high, int humps, int seed) {
+        double reach = burst.reach();
+        boolean round = burst.place() == Place.ROUND;
+        double leans = round ? 0.9 : 1 + 0.7 * high;
+        Path2D.Double sheet = AuraShapes.path();
+        sheet.moveTo(burst.x() - wide * reach, burst.y());
+        double foot = -1;
+        for (int i = 1; i <= humps; i++) {
+            double next = i == humps ? 1 : 2 * (i - 0.25 + 0.5 * Noise.of(seed, i)) / humps - 1;
+            double top = (foot + next) / 2;
+            double peak = high * (0.35 + 1.1 * Noise.of(seed, i + 9)) * (round ? 0.6 + 0.8 * top * top : 1 - 0.4 * top * top);
+            double notch = i == humps ? 0 : high * 0.3;
+            sheet.quadTo(burst.x() + top * wide * leans * reach, burst.y() - 1.6 * peak * reach, burst.x() + next * wide * reach,
+                    burst.y() - notch * reach);
+            foot = next;
+        }
+        sheet.quadTo(burst.x(), burst.y() + Math.min(wide * FLAT, high) * reach, burst.x() - wide * reach, burst.y());
+        sheet.closePath();
+        return sheet;
+    }
+
+    /** Sand climbs it clod by clod out of the pool at its foot, each lost in it as it comes up. */
+    private static void paintRise(Graphics2D g2, SandRiseDraw rise) {
+        double t = rise.share();
+        double reach = rise.reach();
+        SolidPieces clods = new SolidPieces();
+        for (int i = 0; i < CLODS; i++) {
+            double climbed = Easing.clamp01((t - 0.4 * i / CLODS) / 0.6);
+            double turn = i * GOLDEN % 1.0 * EnemyEffects.TAU + 3.5 * climbed;
+            double out = reach * (0.5 - 0.3 * Easing.inOut(climbed));
+            double r = reach * (0.05 + 0.06 * Noise.of(i + 61)) * Math.sin(Math.PI * Math.sqrt(climbed));
+            addClod(clods, rise.x() + Math.cos(turn) * out, rise.y() + Math.sin(turn) * out * FLAT - reach * climbed * climbed * (0.6 + 0.4 * Noise.of(i)),
+                    r, turn, i);
+        }
+        clods.paint(g2, SAND, DEEP, rise.alpha());
+    }
+
+    private static void addClod(SolidPieces clods, double x, double y, double r, double turn, int seed) {
+        if (r > 0) {
+            clods.add(r * 0.7, AuraShapes.stone(x, y, r, turn, seed));
         }
     }
 
-    /**
-     * Grains lying round its foot climb into a column as tall as the body, the lowest first, and fade once it stands;
-     * a pool of light under them goes out with them.
-     */
-    private static void paintRise(Graphics2D g2, SandRiseDraw rise, int scale) {
-        float fade = 1f - (float) Math.pow(rise.share(), 3);
-        Glows.paint(g2, rise.x(), rise.y(), rise.reach() * 0.6, SAND, 0.2 * fade * rise.alpha());
-        double grain = Math.max(1.0, scale * 0.035);
-        for (int i = 0; i < RISING_GRAINS; i++) {
-            double turn = (i * GOLDEN % 1.0) * 2 * Math.PI;
-            double height = (double) i / RISING_GRAINS;
-            double climbed = Easing.inOut(Math.clamp(rise.share() * 1.6 - height * 0.6, 0.0, 1.0));
-            double spread = rise.reach() * (SPREAD + (COLUMN - SPREAD) * climbed);
-            double x = rise.x() + Math.cos(turn + rise.seconds() * 0.7) * spread * 0.5;
-            double y = rise.y() + Math.sin(turn) * spread * 0.18 - climbed * height * rise.reach();
-            g2.setColor(EnemyEffects.faded(i % 3 == 0 ? GRAIN : SAND, fade * rise.alpha()));
-            g2.fill(new Ellipse2D.Double(x - grain, y - grain, 2 * grain, 2 * grain));
+    /** Sand spilt flat, its light lying to one side of it, so no even rim shows. */
+    private static void paintPool(Graphics2D g2, SandPoolDraw pool) {
+        double r = pool.reach();
+        AuraShapes.fill(g2, DEEP, pool.alpha(), spill(pool.x(), pool.y(), r, 0));
+        AuraShapes.fill(g2, SAND, pool.alpha(), spill(pool.x() - r * 0.1, pool.y() - r * 0.07, r * 0.8, 1));
+    }
+
+    /** A spill about {@code r} wide, its edge begun {@code turned} steps round. */
+    private static Path2D.Double spill(double x, double y, double r, int turned) {
+        int n = SPILT.length;
+        double[][] on = new double[n][];
+        for (int i = 0; i < n; i++) {
+            double angle = i * EnemyEffects.TAU / n;
+            double far = r * SPILT[(i + turned) % n];
+            on[i] = new double[] {x + Math.cos(angle) * far, y + Math.sin(angle) * far * FLAT};
         }
+        Path2D.Double edge = AuraShapes.path();
+        edge.moveTo((on[n - 1][0] + on[0][0]) / 2, (on[n - 1][1] + on[0][1]) / 2);
+        for (int i = 0; i < n; i++) {
+            double[] next = on[(i + 1) % n];
+            edge.quadTo(on[i][0], on[i][1], (on[i][0] + next[0]) / 2, (on[i][1] + next[1]) / 2);
+        }
+        edge.closePath();
+        return edge;
     }
 }

@@ -7,7 +7,7 @@ package td.ui.render;
  * @param reach how tall the column of sand stands at its most, in board pixels
  * @param share how far it has gathered, 0 as it starts to 1 once the body stands
  */
-public record SandRiseDraw(float x, float y, float reach, float share, float seconds, float alpha) implements KeeperBossDraw {
+public record SandRiseDraw(float x, float y, float reach, float share, float alpha) implements KeeperBossDraw {
 
     @Override
     public DrawHeight drawHeight() {

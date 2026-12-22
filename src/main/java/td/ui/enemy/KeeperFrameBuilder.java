@@ -2,8 +2,8 @@ package td.ui.enemy;
 
 import td.enemy.AbilityCast;
 import td.enemy.CastFamily;
-import td.enemy.CastWindUp;
 import td.enemy.DefinedEnemyMob;
+import td.enemy.MobCasting;
 import td.enemy.MobMoments.Moment;
 import td.enemy.MobPackCalls;
 import td.enemy.MobPackCalls.PackCall;
@@ -16,11 +16,13 @@ import td.ui.render.BossDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.GlassTurnDraw;
 import td.ui.render.SandBurstDraw;
+import td.ui.render.SandBurstDraw.Place;
 import td.ui.render.SandRiseDraw;
 import td.ui.render.StasisPaneDraw;
 import td.ui.render.TimeTailDraw;
 import td.ui.render.TurnAboutDraw;
 import td.ui.render.TurnedBodyDraw;
+import td.ui.render.TurnedBodyDraw.Sand;
 import td.ui.render.WindDialDraw;
 
 import java.util.ArrayList;
@@ -29,42 +31,40 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Describes the Keeper turning time back. As it winds up, a thread of sand lies back from every enemy it will turn
- * along its lane to where it will stand; as time turns, each stands at the end of its thread, veiled grey and smeared
- * toward where it was, and the thread runs in after it, and those that fell gather up out of the sand. Every turn runs
- * by its standstill's share. The far turn at its stand first shows it winding itself forward: the board stands frozen,
- * a clock face spins on over its glass and sand climbs round it, then it runs along its lane in gold to where it stands,
- * lands in a flash, and the pane closes round it facet by facet as its sand stops; only then does the board run back.
- * The far turn into its last phase runs in beats of its standstill: the board slides back into the glass, the glass
- * hangs full and bright over it, then swings end over end while a thread of sand curls round every enemy that turned
- * about. While it stands it is held in a still pane, faintly grey.
- * Where it calls a pack in, sand bursts up out of the ground. Its stand is {@link KeeperStandFrameBuilder}'s.
+ * Describes the Keeper turning time back. As it winds up, a stream of sand lies back from every enemy it will turn along
+ * its lane to where it will stand; as time turns, each stands there cast in sand while a copy of it runs back to it from
+ * where it was, its stream running in with it, and those that fell gather up out of the sand. Every turn runs by its
+ * standstill's share. The far turn at its stand first shows it winding itself forward: the board stands frozen, a clock
+ * face spins on over its glass and sand climbs round it, then it runs along its lane in gold to where it stands, lands in
+ * a flash, and a brass frame closes round it; only then does the board run back. The far turn into its last phase runs in
+ * beats of its standstill: as the board slides back that frame closes to an hourglass and fills, hangs full over it, then
+ * swings end over end while sand curls round every enemy that turned about, and sinks into it.
+ * Where it calls a pack in, sand breaks up out of the ground. Its stand is {@link KeeperStandFrameBuilder}'s.
  */
 final class KeeperFrameBuilder implements BossBody {
 
-    /** How far apart the points of a thread are, and how wide it is at the enemy, in cells. */
+    /** How far apart the points of a stream are, and how wide it is at the enemy, in cells. */
     private static final double TAIL_STEP_CELLS = 0.2;
-    private static final float TAIL_WIDTH_CELLS = 0.09f;
+    private static final float TAIL_WIDTH_CELLS = 0.17f;
+    /** How wide it is as it runs in, between bodies and copies in the same sand. */
+    private static final float RUNS_IN_CELLS = 0.08f;
     private static final float RISE_CELLS = 1.1f;
     /** How wide the curl round an enemy that turned about swings, in cells. */
     private static final float CURL_CELLS = 0.45f;
-    /** How far each bulb of the glass it turns over reaches, as a share of how far what wraps its body reaches. */
-    private static final float GLASS_REACH = 1.6f;
+    /** How much larger than the frame it stood in its glass grows before it swings, and where in the swing it starts to sink. */
+    private static final float GLASS_GROWS = 1.3f;
+    private static final float GLASS_SINKS = 0.7f;
     private static final int BURST_TICKS = MomentLength.SLOW.ticks();
     private static final float BURST_CELLS = 0.9f;
-    /** The most threads, and the most risings, drawn as time turns: the threads nearest it. */
+    /** The most streams, and the most risings, drawn as time turns: the streams nearest it. */
     private static final int MOST_TAILS = 40;
     /** Where the far turn into its last phase ends its slide back and where its glass starts to tip, as shares of it. */
     private static final float SLID = 0.45f;
     private static final float TIPS = 0.6f;
-    /** How strong the grey over a body turned back is, and over the Keeper held in its stasis. */
-    private static final float VEIL = 0.6f;
-    private static final float HELD_VEIL = 0.25f;
-    /** Where in a turn the grey starts to fade. */
-    private static final float VEIL_FADES = 0.75f;
-    /** How far apart the outlines a turned body is smeared from stand, in cells, and how many show it winding forward. */
-    private static final double SMEAR_CELLS = 0.3;
-    private static final int WIND_ECHOES = 4;
+    /** How strongly sand covers a body turned back, where in the turn it starts to clear, and how strong its copy is where it was. */
+    private static final float CAST = 0.62f;
+    private static final float CLEARS = 0.6f;
+    private static final float COPY = 0.9f;
     /**
      * Through the far turn at its stand, as shares of it: where it sets off along its lane, where it lands, and where the
      * pane has closed round it and the board starts to run back.
@@ -74,10 +74,10 @@ final class KeeperFrameBuilder implements BossBody {
     private static final float CLOSED = 0.62f;
     /** How long its landing's flash lasts, as a share of that turn. */
     private static final float FLASH = 0.1f;
-    /** How strong the gold over it is as it runs, how far apart its outlines trail it, in cells, and how often the clock's
-     * long hand goes round before it lands. */
-    private static final float GOLD = 0.7f;
-    private static final double TRAIL_CELLS = 0.5;
+    /** How strong the gold over it is as it runs, how wide the stream it leaves, in cells, and how often the clock's long
+     * hand goes round before it lands. */
+    private static final float GOLD = 0.75f;
+    private static final float WIND_WIDTH_CELLS = 0.3f;
     private static final float DIAL_TURNS = 4f;
     /** How far the clock face reaches, as a share of what wraps its body, and how high over its foot it hangs. */
     private static final float DIAL_REACH = 0.5f;
@@ -85,8 +85,10 @@ final class KeeperFrameBuilder implements BossBody {
     /** How tall the sand climbs round it, as a share of how far its middle stands above its foot. */
     private static final float CLIMB = 2.2f;
     private static final float LANDING_CELLS = 1.6f;
-    /** How far the pane it is held in stands out from it, as a share of what wraps its body, and how tall it is. */
+    /** How far the pane it is held in stands out from it, as a share of what wraps its body, how tall it is and how far its
+     * foot reaches below its own. */
     private static final float PANE_REACH = 1.35f;
+    private static final float PANE_FOOT = 0.4f;
     private static final float PANE_TALL = 3.4f;
 
     /** Its sand falls on until it lands from winding itself forward. */
@@ -168,15 +170,15 @@ final class KeeperFrameBuilder implements BossBody {
         }
     }
 
-    /** The glass over it through the far turn: gathering as the board slides in, hanging full, then tipping. */
+    /** The frame round it while it stands, the clock over it as it winds forward and the glass through the far turn. */
     @Override
     public List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
         List<BossDraw> before = new ArrayList<>(1);
         Stance stance = Stance.of(fight.mob());
         float wind = stance.wind();
         if (stance.closed() > 0f) {
-            before.add(new StasisPaneDraw(at.x(), footY + 0.2f * at.hull(), footY - PANE_TALL * (footY - at.middle()),
-                    PANE_REACH * at.hull(), (float) Easing.out(stance.closed()), at.signAlpha()));
+            before.add(new StasisPaneDraw(at.x(), paneFoot(at, footY), paneTop(at, footY), PANE_REACH * at.hull(), stance.closed(),
+                    KeeperStandFrameBuilder.towardNext(fight.mob()), stance.isWinding() ? 0f : KeeperStandFrameBuilder.flare(fight), at.signAlpha()));
         }
         if (wind >= 0f && wind < LANDS + FLASH) {
             float shown = Math.min(1f, wind / FLASH) * Math.clamp((LANDS + FLASH - wind) / FLASH, 0f, 1f);
@@ -186,11 +188,30 @@ final class KeeperFrameBuilder implements BossBody {
         }
         float share = glassTurning(fight);
         if (share >= 0f) {
-            float tipped = share < TIPS ? 0f : (share - TIPS) / (1f - TIPS);
-            float strength = share < SLID ? share / SLID : 1f - tipped * tipped * tipped;
-            before.add(new GlassTurnDraw(at.x(), at.middle(), GLASS_REACH * at.hull(), tipped, strength, at.seconds(), at.signAlpha()));
+            before.add(glass(share, at, footY));
         }
         return before;
+    }
+
+    private static float paneFoot(EnemyStatusSpot at, float footY) {
+        return footY + PANE_FOOT * at.hull();
+    }
+
+    private static float paneTop(EnemyStatusSpot at, float footY) {
+        return footY - PANE_TALL * (footY - at.middle());
+    }
+
+    /** The frame it stood in become its glass, {@code share} of the way through the turn: it grows, swings and sinks into it. */
+    private static GlassTurnDraw glass(float share, EnemyStatusSpot at, float footY) {
+        float foot = paneFoot(at, footY);
+        float top = paneTop(at, footY);
+        float gathered = Math.min(1f, share / SLID);
+        float grown = (float) Easing.inOut(gathered);
+        float tipped = share < TIPS ? 0f : (share - TIPS) / (1f - TIPS);
+        float left = 1f - Math.max(0f, (tipped - GLASS_SINKS) / (1f - GLASS_SINKS));
+        float reach = (foot - top) / 2f * (1f + (GLASS_GROWS - 1f) * grown) * left;
+        return new GlassTurnDraw(at.x(), (foot + top) / 2f, reach, PANE_REACH * at.hull() * (1f + (GLASS_GROWS - 1f) * grown) * left,
+                gathered, tipped, at.signAlpha());
     }
 
     @Override
@@ -206,16 +227,12 @@ final class KeeperFrameBuilder implements BossBody {
         } else if (glass >= TIPS) {
             addTurnedAbout(under, fight, onBoard, (glass - TIPS) / (1f - TIPS), at);
         }
-        BossDraw burst = packCalled(fight, at);
+        SandBurstDraw burst = packCalled(fight, at);
         if (burst != null) {
-            under.add(burst);
-        }
-        if (stance.closed() > 0f && stance.wind() < CLOSED) {
-            under.add(new TurnedBodyDraw(EnemyFrameBuilder.bodyOf(fight.mob(), fight.into()), List.of(),
-                    HELD_VEIL * stance.closed() * at.signAlpha(), false));
+            KeeperStandFrameBuilder.addBurst(under, burst);
         }
         if (!stance.isWinding()) {
-            KeeperStandFrameBuilder.addUnder(fight, onBoard, at, footY, under);
+            KeeperStandFrameBuilder.addUnder(fight, onBoard, at, under);
         }
         return under;
     }
@@ -226,7 +243,7 @@ final class KeeperFrameBuilder implements BossBody {
     }
 
     /** Sand bursting up where the last pack it called comes in, while it runs; null with none. */
-    private static BossDraw packCalled(BossFight fight, EnemyStatusSpot at) {
+    private static SandBurstDraw packCalled(BossFight fight, EnemyStatusSpot at) {
         Optional<MobPackCalls> calls = fight.mob().appearance().mechanic(MobPackCalls.class);
         if (calls.isEmpty()) {
             return null;
@@ -237,20 +254,17 @@ final class KeeperFrameBuilder implements BossBody {
         }
         PackCall call = last.get();
         return new SandBurstDraw((float) call.at().x(), (float) call.at().y(), BURST_CELLS * fight.mob().cellSize(),
-                Math.max(0f, (fight.gameTime() - call.tick() + fight.into()) / BURST_TICKS), at.signAlpha());
+                Math.max(0f, (fight.gameTime() - call.tick() + fight.into()) / BURST_TICKS), Place.ROUND, at.signAlpha());
     }
 
     /** Adds what lies under it, whose foot is at {@code footY}, as it turns time back. */
     private static void addTime(List<BossDraw> draws, BossFight fight, Stance stance, List<DefinedEnemyMob> onBoard,
             EnemyStatusSpot at, float footY) {
         DefinedEnemyMob keeper = fight.mob();
-        Optional<TurnBackTimeAction> turn = keeper.definition().action(TurnBackTimeAction.class);
-        if (turn.isEmpty()) {
-            return;
-        }
-        Optional<CastWindUp> windUp = keeper.moments().casting().windUp();
-        if (windUp.isPresent() && windUp.get().family() == CastFamily.REWIND) {
-            addWindingUp(draws, keeper, turn.get(), (float) Easing.inOut(windUp.get().fill()), at);
+        MobCasting casting = keeper.moments().casting();
+        Optional<TurnBackTimeAction> turn = casting.turnOfTime();
+        if (turn.isPresent()) {
+            addWindingUp(draws, keeper, turn.get(), (float) Easing.inOut(casting.woundUpAt(fight.gameTime(), fight.into())), at);
             return;
         }
         if (stance.isWinding()) {
@@ -266,7 +280,7 @@ final class KeeperFrameBuilder implements BossBody {
 
     /**
      * It winds itself forward at its stand, with the board held as time turned it: sand climbs round it where it was; it
-     * runs in gold along its lane, its fainter outlines and a thread of sand trailing it, to where it stands; and it lands
+     * runs in gold along its lane, a stream of sand and a fading copy of it left behind, to where it stands; and it lands
      * there in a flash, sand thrown up round it.
      */
     private static void addWoundForward(List<BossDraw> draws, BossFight fight, Stance stance, EnemyStatusSpot at, float footY) {
@@ -275,28 +289,23 @@ final class KeeperFrameBuilder implements BossBody {
         float wind = stance.wind();
         EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(keeper, fight.into());
         if (stance.isAfield()) {
-            draws.add(new SandRiseDraw(at.x(), footY, CLIMB * (footY - at.middle()), Math.min(1f, wind / LANDS), at.seconds(),
-                    at.signAlpha()));
+            KeeperStandFrameBuilder.addRise(draws, new SandRiseDraw(at.x(), footY, CLIMB * (footY - at.middle()), Math.min(1f, wind / LANDS), at.signAlpha()));
             double head = stance.woundLeft();
             float run = Math.max(0f, (wind - RUNS) / (LANDS - RUNS));
-            double trail = TRAIL_CELLS * keeper.cellSize() * Math.sin(Math.PI * run);
-            List<EnemyBodyDraw> echoes = new ArrayList<>(WIND_ECHOES - 1);
-            for (int i = 1; i < WIND_ECHOES && trail > 0; i++) {
-                echoes.add(placed(body, keeper.appearance().stoodBack(Math.min(wound, head + i * trail))));
-            }
             if (head < wound) {
-                draws.add(new TimeTailDraw(stretch(keeper, head, wound), 1.5f * TAIL_WIDTH_CELLS * keeper.cellSize(), 0f,
-                        (1f - run) * at.signAlpha()));
+                draws.add(new TimeTailDraw(stretch(keeper, head, wound), WIND_WIDTH_CELLS * (1f - run) * keeper.cellSize(), 0f, at.signAlpha()));
+                draws.add(new TurnedBodyDraw(placed(body, keeper.appearance().stoodBack(wound)), COPY * (1f - run) * at.signAlpha(), Sand.COPY));
             }
             float gold = wind < RUNS ? GOLD * wind / RUNS : GOLD;
-            draws.add(new TurnedBodyDraw(placed(body, keeper.appearance().stoodBack(head)), echoes, gold * at.signAlpha(), true));
+            draws.add(new TurnedBodyDraw(placed(body, keeper.appearance().stoodBack(head)), gold * at.signAlpha(), Sand.FORWARD));
             return;
         }
         float landed = (wind - LANDS) / FLASH;
         if (landed < 1f) {
-            draws.add(new TurnedBodyDraw(body, List.of(), (1f - landed) * (1f - landed) * at.signAlpha(), true));
+            draws.add(new TurnedBodyDraw(body, (1f - landed) * (1f - landed) * at.signAlpha(), Sand.FORWARD));
         }
-        draws.add(new SandBurstDraw(body.x(), body.y(), LANDING_CELLS * keeper.cellSize(), (wind - LANDS) / (CLOSED - LANDS), at.signAlpha()));
+        KeeperStandFrameBuilder.addBurst(draws, new SandBurstDraw(body.x(), body.y(), LANDING_CELLS * keeper.cellSize(), (wind - LANDS) / (CLOSED - LANDS), Place.OVER,
+                at.signAlpha()));
     }
 
     /** {@code body} as it is drawn now, standing at {@code at}. */
@@ -306,7 +315,7 @@ final class KeeperFrameBuilder implements BossBody {
     }
 
     /**
-     * The threads that lie back from the others it would turn if it cast now, those nearest it, as far as {@code fill} of
+     * The streams that lie back from the others it would turn if it cast now, those nearest it, as far as {@code fill} of
      * the way.
      */
     private static void addWindingUp(List<BossDraw> draws, DefinedEnemyMob keeper, TurnBackTimeAction turn, float fill,
@@ -314,14 +323,14 @@ final class KeeperFrameBuilder implements BossBody {
         for (DefinedEnemyMob mob : nearest(keeper, turn.othersTakenBack(keeper))) {
             double back = mob.appearance().stepsBack(turn.windowTicks());
             if (back > 0) {
-                draws.add(tail(mob, back * fill, fill, at));
+                draws.add(tail(mob, back * fill, TAIL_WIDTH_CELLS, fill, at));
             }
         }
     }
 
     /**
-     * {@code share} of the way through the turn: each thread runs in after its enemy, those nearest it first, and the
-     * fallen gather.
+     * {@code share} of the way through the turn: each stream and the copy at its end run in to its enemy, those nearest it
+     * first, and the fallen gather.
      */
     private static void addTurned(List<BossDraw> draws, BossFight fight, List<DefinedEnemyMob> onBoard, float share,
             EnemyStatusSpot at) {
@@ -338,35 +347,32 @@ final class KeeperFrameBuilder implements BossBody {
             }
         }
         for (DefinedEnemyMob mob : rose.subList(0, Math.min(rose.size(), MOST_TAILS))) {
-            draws.add(new SandRiseDraw((float) mob.getX(), (float) mob.getY(), RISE_CELLS * mob.cellSize(), share,
-                    at.seconds(), at.signAlpha()));
+            KeeperStandFrameBuilder.addRise(draws, new SandRiseDraw((float) mob.getX(), (float) mob.getY(), RISE_CELLS * mob.cellSize(), share,
+                    at.signAlpha()));
         }
-        float veil = VEIL * at.signAlpha() * (share < VEIL_FADES ? 1f : (1f - share) / (1f - VEIL_FADES));
+        float cast = CAST * at.signAlpha() * (1f - (float) Easing.inOut(CLEARS, 1, share));
         List<DefinedEnemyMob> nearest = nearest(fight.mob(), taken);
         for (DefinedEnemyMob mob : nearest) {
-            draws.add(tail(mob, -mob.appearance().turnedBackBy() * left, left, at));
+            draws.add(tail(mob, -mob.appearance().turnedBackBy() * left, RUNS_IN_CELLS, mob.isHidden() ? left : 0f, at));
+        }
+        for (DefinedEnemyMob mob : nearest) {
             if (!mob.isHidden()) {
-                draws.add(smeared(mob, fight.into(), veil));
+                double back = -mob.appearance().turnedBackBy() * left;
+                EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(mob, fight.into());
+                draws.add(new TurnedBodyDraw(placed(body, mob.appearance().stoodBack(back)), COPY * Math.min(1f, 2f * left) * at.signAlpha(), Sand.COPY));
+                draws.add(new TurnedBodyDraw(body, cast, Sand.CAST));
             }
         }
-        int veiled = nearest.size();
+        int covered = nearest.size();
         for (DefinedEnemyMob mob : rose) {
-            if (veiled < MOST_TAILS && !mob.isHidden()) {
-                draws.add(new TurnedBodyDraw(EnemyFrameBuilder.bodyOf(mob, fight.into()), List.of(), veil, false));
-                veiled++;
+            if (covered < MOST_TAILS && !mob.isHidden()) {
+                draws.add(new TurnedBodyDraw(EnemyFrameBuilder.bodyOf(mob, fight.into()), cast, Sand.CAST));
+                covered++;
             }
         }
     }
 
-    /** {@code mob} veiled grey, smeared ahead along its lane toward where it stood before time turned it back. */
-    private static TurnedBodyDraw smeared(DefinedEnemyMob mob, float into, float veil) {
-        EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(mob, into);
-        double smear = Math.min(SMEAR_CELLS * mob.cellSize(), mob.appearance().turnedBackBy() / 2);
-        return new TurnedBodyDraw(body, List.of(placed(body, mob.appearance().stoodBack(-smear)),
-                placed(body, mob.appearance().stoodBack(-2 * smear))), veil, false);
-    }
-
-    /** Those of {@code mobs} nearest {@code keeper}, as many as threads are drawn for, nearest first. */
+    /** Those of {@code mobs} nearest {@code keeper}, as many as streams are drawn for, nearest first. */
     private static List<DefinedEnemyMob> nearest(DefinedEnemyMob keeper, List<DefinedEnemyMob> mobs) {
         DefinedEnemyMob[] nearest = new DefinedEnemyMob[Math.min(mobs.size(), MOST_TAILS)];
         double[] apart = new double[nearest.length];
@@ -431,9 +437,9 @@ final class KeeperFrameBuilder implements BossBody {
         return still.isEmpty() || still.get() >= 1f ? -1f : still.get();
     }
 
-    /** A thread from {@code mob} to {@code back} along its lane behind it, or ahead of it if negative. */
-    private static TimeTailDraw tail(DefinedEnemyMob mob, double back, float grain, EnemyStatusSpot at) {
-        return new TimeTailDraw(stretch(mob, 0, back), TAIL_WIDTH_CELLS * mob.cellSize(), grain, at.signAlpha());
+    /** A stream from {@code mob} to {@code back} along its lane behind it, or ahead of it if negative. */
+    private static TimeTailDraw tail(DefinedEnemyMob mob, double back, float wide, float grain, EnemyStatusSpot at) {
+        return new TimeTailDraw(stretch(mob, 0, back), wide * mob.cellSize(), grain, at.signAlpha());
     }
 
     /** {@code mob}'s lane from {@code from} back from where it stands to {@code to}, in points. */
