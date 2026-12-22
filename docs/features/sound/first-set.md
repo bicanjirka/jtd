@@ -45,8 +45,9 @@ The level ends with **the storm's twins**: the Thunder, slow and heavy, whose ru
 and who, badly hurt, blinds them with a Thunderclap; and the Lightning, quick, sprinting after every dodge.
 Their Bond is the fight: **as one falls the game stands still, the board goes black and the rain stops.** If
 the other still stands ten seconds later, it calls the fallen one back, reborn, quicker or louder, and the
-rain returns over a dark board. Both must fall within ten seconds. As the fight ends the game stands still
-once more.
+rain returns over a dark board. Both must fall within ten seconds. The ten seconds are game time (200 ticks):
+they stand while the game is paused or stands still, and pass in 3 s at fast and 0.6 s at super fast speed.
+This fight has no standstill at its end: as the second twin falls it is over at once.
 
 Between waves the player builds in calm: towers sleep, and wake in a ripple as a wave starts.
 

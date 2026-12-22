@@ -28,7 +28,7 @@ set running on one clock.
 |---|---|---|---|
 | **A boss's health drives the music** (owner) | The boss's music grows as its health falls: a layer joins at each step | The boss's music written as three or four layers that each sound finished with those under them; the layers fade in at thresholds of health or at the boss's own phases | A boss that heals makes the layers come and go ("pumping"): a layer that has joined stays. More than four steps are not heard as steps |
 | **Pause calms the sound** (owner) | On pause everything dulls as under water or behind covered ears and the effects stop; or the music slows down and sinks, as a tape that stops, and spins up again on resume | Dulled: one low-pass filter and a drop in level on the whole mix, a few lines. Slowed: the mixer reads the music slower, pitch falling with it; all stems share the clock, so they stay in step | The slowed form must not be taken for a boss's standstill, which is its own moment (near silence). Slowing without the pitch falling is not practical |
-| **Time turned back plays the sound backwards** (owner) | On The Last Hour, as the boss turns time back, the last seconds of everything heard run backwards, then the music goes on from where time now stands; so for the player's own Yesterday | The mixer keeps the last few seconds of its own output and reads them backwards for as long as the game stands still; no extra music is written | Fit for what is rare and large (the boss's every fifteen seconds, a spell). The small Timekeepers rewind every seven seconds each: they get a short sound made backwards, not the music |
+| **Time turned back plays the sound backwards** (owner) | On The Last Hour, as the boss turns time back, the last seconds of everything heard run backwards, then the music goes on from where time now stands | The mixer keeps the last few seconds of its own output and reads them backwards for as long as the game stands still; no extra music is written | Fit for what is rare and large and holds the game still (the boss's turn every fifteen seconds). The small Timekeepers rewind every seven seconds each, and the Obelisk's Yesterday (a passive upgrade, no standstill) sets single enemies back: they get a short sound made backwards, not the music |
 | The level's music follows the wave | Building: the bed. A wave: bed and pulse. Late rounds or lives being lost: all three | Three layers a level (first set) | A thin bed; a full mix that buries the effects |
 | The game stands still | A boss's standstill drops the music to near nothing and returns on the event | The states of a boss's music (first set, the twins' table) | Mistaken for pause if both sound alike |
 | A raised game speed | Effects come closer together and are thinned by the limits; the music keeps its tempo and pitch | Limits counted in real time | Sped-up music or effects tire at once |
@@ -175,7 +175,7 @@ Which levels offer which towers is not said; all seven are counted for every lev
 | Sundial shadow hits (and Moon Shadow) | A hit on every enemy the shadow passes | every few seconds | crowd | `tw.obelisk.shadow` | CONTENT, Towers |
 | Rune strike (Stillness, Ages, Shadow) | The rune strikes at every 5th Toll | every few seconds | crowd | `tw.obelisk.rune` | CONTENT, Towers |
 | Knell | The stone rings at noon and strikes everyone in the field | every 5 s (inferred: each turn) | crowd | `tw.obelisk.knell` | CONTENT, Towers |
-| Yesterday | The sun runs backward and enemies are put back | every 7th turn | crowd | `tw.obelisk.yesterday` | CONTENT, Towers |
+| Yesterday | A passive upgrade: every 7th sun day (35 s of game time) the stone's shadow runs backward and sets back each enemy it passes; no standstill | every 35 s a stone | crowd | `tw.obelisk.yesterday` | CONTENT, Towers |
 | Menhir cast: the stone drops | A stone lands on the path and shoves enemies | rare | own act | `sp.menhir` | GAMEPLAY, Spells |
 | Menhir worn through or ending | The stone goes; those near gain Toll | rare; 8 s at most | crowd | `sp.menhir.end` | GAMEPLAY, Spells |
 
@@ -321,7 +321,7 @@ a phase change or the end of the fight, so it has no sound of its own.
 |---|---|---|---|---|---|
 | A boss phase dims the board | The ground darkens; light returns when the boss falls | rare | silent | — | GAMEPLAY, Boss fights (covered by the phase sound) |
 | Last phase standstill | The game stands still 2.4 s | once a fight | always | `boss.phase` | GAMEPLAY, Boss fights |
-| Ending standstill | The game stands still 3.6 s as the fight ends | once a fight | always | `boss.down` | GAMEPLAY, Boss fights |
+| Ending standstill | Only five fights have one (the Golem type boss, the Colossus family, the Keeper, the Minotaur, the Warden): the game stands still 3.6 s as the fight ends | once a fight | always | `boss.down` | code study, `study/flow_and_bosses.md` |
 | A boss gets through | It takes every life | rare | always | `sig.defeat` * | GAMEPLAY, Boss fights |
 
 ### Type bosses
@@ -487,7 +487,7 @@ The documents name no level for any of these but the Haunting (The Rift).
 | One twin falls | The game stands still, the board goes black, the rain stops | rare | always | `boss.twin.falls` * | CONTENT, Enemies |
 | The ten seconds | The standing twin counts toward calling the other back: one pulse for each counted second, ten in order; a Freeze or Silence holds the count | rare; one a counted second | always | `boss.bond.count` * | first-set, 5 |
 | Rebirth | The fallen twin returns, stronger; the rain comes back | rare | always | `boss.reborn` * | CONTENT, Enemies |
-| Both down | The game stands still; the rain stops | once | always | `boss.end` * | first-set, 5 |
+| Both down | The fight is over at once, with no standstill; the rain stops | once | always | `boss.end` * | first-set, 5 |
 
 #### The Keeper of Hours (The Last Hour)
 
@@ -619,3 +619,22 @@ Of the whole game's sounds, 41 are first-set ids. The shared arrival, phase chan
   Monolith, the Caldera and the Landslide is the one that stands still.
 - Ground, weather, light and mood for The Amber Hive, The Labyrinth, The Last Hour, The Rift and Iron Crossing
   beyond the few words in section 4.
+
+## 9. Answered since by the code study
+
+The study of the code (`study/`, Dec 23) settles some of section 8 and corrects this map in two places.
+
+- **Speeds.** A tick is 50 ms of game time at every speed; fast runs 3.33 times and super fast 16.7 times as
+  many ticks a second.
+- **Game time** (stops in pause and in a standstill, runs faster at raised speed): the twins' ten seconds (200
+  ticks), casts, the durations of effects and spells, the Keeper's turns, the towers' waking.
+- **Real time** (the same at every speed, runs on in pause): a boss's standstill (1.2 to 4.8 s by its occasion),
+  the board's dark coming and going, damage numbers. A player's pause does not stop a standstill's clock.
+- **Standstills.** Only a fight's last loud phase stands still, and only five fights stand still at their end.
+  The twins' fight does not (corrected in section 5).
+- **Yesterday** is a passive upgrade of the Obelisk, not a spell of the player's (corrected in the mechanics
+  table and in section 2).
+- **Not in the game at all:** a notion of "few lives left", and weather: the rain is the ground's pattern, and
+  thunder and wind have no source in the code.
+- **Refusals.** A refused purchase flashes the cash icon; a click on a cell that cannot be built on ends placing
+  with no sign.
