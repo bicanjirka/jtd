@@ -19,7 +19,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
- * Unchained as the player casts it: the captive the tank holds breaks loose where it is cast, the Daemon's head on one
+ * Unchained as the player casts it: the captive the tank holds breaks loose where it is cast, the Daemon on one
  * enemy, the Dragon through the tower toward the cursor, the Yeti's storm in a circle. While a captive is loose no
  * other charge is ready.
  */

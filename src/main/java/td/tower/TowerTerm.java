@@ -114,10 +114,10 @@ public enum TowerTerm implements Term {
     UNCHAINED("Unchained", Side.BUFF, "a cast with the {} the stream earned: the captive breaks loose on the biggest "
             + "crowd the tower may see, anywhere on the board, its own reach too, and pours the tower's {}, with what "
             + "the tower's nodes put on an enemy but none of its stream's bands, and stops whom it reaches; the "
-            + "daemon's head hunts from prey to prey, the dragon flies across the board, the yeti blows a storm that "
+            + "daemon hunts from prey to prey, the dragon flies across the board, the yeti blows a storm that "
             + "ends in a freezing roar",
             STRAIN, FLAME),
-    SOUL_HUNT("Soul Hunt", Side.BUFF, "{} with a daemon in the tank: its head rides the enemy it is cast on and pours "
+    SOUL_HUNT("Soul Hunt", Side.BUFF, "{} with a daemon in the tank: it rides the enemy it is cast on and pours "
             + "into that one alone; each time its prey is killed it grows fiercer and leaps to the nearest enemy",
             UNCHAINED),
     DRAGON_FLIGHT("Dragon's Flight", Side.BUFF, "{} with a dragon in the tank: it flies across the whole board through "

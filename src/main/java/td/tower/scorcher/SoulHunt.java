@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The Daemon's Soul Hunt: its head rides one enemy and pours into it alone. When that prey is killed, whoever killed it,
+ * The Daemon's Soul Hunt: it rides one enemy and pours into it alone. When that prey is killed, whoever killed it,
  * the head eats its soul, burns hotter and leaps to the nearest enemy; where it lands, terror Dazes. It is over once a
  * prey outlives its stay or ends its walk unkilled, nobody is near enough to leap to, or the whole hunt has lasted its
  * longest, which stops a hunt through a swarm.

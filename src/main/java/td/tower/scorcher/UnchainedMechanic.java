@@ -89,7 +89,7 @@ public final class UnchainedMechanic implements ScorcherMechanic {
     }
 
     private static TermText hunt() {
-        return TermText.of("its head goes hunting: it lands on the weakest enemy of the crowd and pours "
+        return TermText.of("it goes hunting: it lands on the weakest enemy of the crowd and pours "
                         + TermNumbers.times(SoulHunt.HEAT) + " the tower's ").plus(TowerTerm.FLAME)
                 .plus(" into it alone, for " + TermNumbers.seconds(SoulHunt.STAY_SECONDS) + " at most. When its prey is "
                         + "killed, whoever killed it, it eats the soul, pours " + TermNumbers.percent(SoulHunt.MORE_PER_SOUL)

@@ -12,7 +12,7 @@ public sealed interface LooseMark {
     int ticks();
 
     /**
-     * The Daemon's head on its prey.
+     * The Daemon on its prey.
      *
      * @param from    where its prey was a tick ago
      * @param landing how it came onto this prey

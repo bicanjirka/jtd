@@ -2,7 +2,7 @@ package td.tower.scorcher;
 
 /** How a captive Unchained breaks loose, and what its cast costs. What it pours is the tower's own fire. */
 public enum Breakout {
-    /** The Daemon's head, hunting from prey to prey. */
+    /** The Daemon, hunting from prey to prey. */
     HEAD(Breakout.DAEMON_COST),
     /** The Dragon, across the board through the tower and the crowd. */
     DRAGON(Breakout.DRAGON_COST),

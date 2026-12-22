@@ -56,7 +56,7 @@ final class LooseCaptives {
     }
 
     /**
-     * The captive of {@code spec}'s fuel breaks loose at {@code over}, pouring with {@code stats}: the Daemon's head
+     * The captive of {@code spec}'s fuel breaks loose at {@code over}, pouring with {@code stats}: the Daemon
      * on {@code prey}, which it needs, the Dragon through the tower toward {@code over}, the Yeti's storm over it.
      * Whether it broke loose.
      */
@@ -69,7 +69,7 @@ final class LooseCaptives {
     }
 
     /**
-     * Where the tower's own aim breaks {@code breakout} loose: on the biggest crowd on the board, the Daemon's head on
+     * Where the tower's own aim breaks {@code breakout} loose: on the biggest crowd on the board, the Daemon on
      * its weakest enemy; empty while there is none.
      */
     Optional<SpellAim> ownAim(Breakout breakout) {

@@ -59,9 +59,9 @@ final class ScorcherEffectFrameBuilder {
     /** A longer leap arcs this share of its length high. */
     private static final float LEAP_ARC_SHARE = 0.2f;
     private static final int TERROR_RING_TICKS = MomentLength.BEAT.ticks();
-    private static final float BIGGER_PER_SOUL = 0.15f;
-    /** A yeti is this many times as big as a daemon's head before its first soul, and swells as it roars. */
-    private static final float YETI_SIZE = 1.3f;
+    private static final float BIGGER_PER_SOUL = CaptiveDraw.SIZE_STEP;
+    /** How big a yeti is, and how much bigger it swells as it roars. */
+    private static final float YETI_SIZE = 1f + 2 * CaptiveDraw.SIZE_STEP;
     private static final float ROAR_SWELL = 0.5f;
     private static final int STORM_RISE_TICKS = MomentLength.QUICK.ticks();
     private static final float GUST_ALPHA = 0.7f;
@@ -75,15 +75,19 @@ final class ScorcherEffectFrameBuilder {
     private static final float[] SNAP_BAND = {1f, 0.75f, 0.5f};
     /** The Dragon takes off from its stand and catches up with its flight over this long. */
     private static final int TAKE_OFF_TICKS = MomentLength.QUICK.ticks();
-    /** A leaping yeti's body draws up into its head over this last share of its leap into its storm, and out of it over the first share of its leap home. */
-    private static final float BODY_TUCK = 0.4f;
+    /** From this share of its take-off on it turns into the heading of its flight. */
+    private static final float BANKS_FROM = 0.3f;
     /**
-     * A captive whose time is over goes back to its chains, its stand bare until it lands: a head or a yeti leaps there
-     * this quickly, the Dragon flies back from the edge it left by over this long; each lands this share of its size.
+     * A captive whose time is over goes back to its chains, its stand bare until it lands: a daemon or a yeti leaps there
+     * this quickly, the Dragon flies back from the edge it left by over this long; the Dragon, stretched out, lands this share of its
+     * size, as long as it is coiled, and a daemon at the size it has on its chains, however big it grew.
      */
     private static final int HOME_TICKS = MomentLength.SHORT.ticks();
     private static final int FLIGHT_HOME_TICKS = MomentLength.LONG.ticks();
-    private static final float LANDING_SIZE = 0.45f;
+    private static final float DRAGON_LANDING_SIZE = 0.45f;
+    private static final float DAEMON_LANDING_SIZE = 1f;
+    /** How far down the screen from the middle of its stand a chained captive's feet are, in cells. */
+    private static final float SEAT_CELLS = 0.3f;
     /** A yeti flies at no less than this share of its size, so it never shrinks to a badge. */
     private static final float YETI_FLYING_SIZE = 0.75f;
     /**
@@ -195,7 +199,7 @@ final class ScorcherEffectFrameBuilder {
             LooseMark mark = marks.get(i);
             this.snap(chains, mark);
             switch (mark) {
-                case LooseMark.Hunt hunt -> this.hunt(hunt);
+                case LooseMark.Hunt hunt -> this.hunt(chains, hunt);
                 case LooseMark.Storm storm -> this.storm(chains, storm);
                 case LooseMark.Flight flight -> this.flight(chains, flight);
             }
@@ -238,23 +242,23 @@ final class ScorcherEffectFrameBuilder {
         }
     }
 
-    /** A daemon's head over its prey, bigger with each soul: it leaps there in an arc, and its terror rings out. */
-    private void hunt(LooseMark.Hunt hunt) {
+    /** A daemon over its prey, bigger with each soul: it leaps there in an arc, and its terror rings out. */
+    private void hunt(Vec2 chains, LooseMark.Hunt hunt) {
         LooseMark.Landing landing = hunt.landing();
         float landed = Math.max(0f, landing.ticks() - 1 + (float) this.interpolationAlpha);
         Vec2 prey = this.between(hunt.from(), hunt.at());
-        Vec2 leaptFrom = landing.leaptFrom();
+        Vec2 leaptFrom = landing.leaptFrom().equals(chains) ? this.seat(chains) : landing.leaptFrom();
         // Every leap is quick, a long one from its chains too, since it pours from the moment it leaps: a prey can fall
-        // before a slower head would reach it. A long one arcs higher.
+        // before a slower one would reach it. A long one arcs higher.
         float leapt = Math.min(1f, landed / LEAP_TICKS);
         float arc = this.leapArc(leaptFrom, prey);
-        Vec2 head = new Vec2(leaptFrom.x() + (prey.x() - leaptFrom.x()) * leapt,
+        Vec2 daemon = new Vec2(leaptFrom.x() + (prey.x() - leaptFrom.x()) * leapt,
                 leaptFrom.y() + (prey.y() - leaptFrom.y()) * leapt - arc * 4f * leapt * (1f - leapt));
         float terror = (landed - LEAP_TICKS) / TERROR_RING_TICKS;
         if (terror > 0f && terror < 1f) {
             this.ring(EffectLook.SOUL_FIRE, prey, landing.terrorReach() * (float) Easing.out(terror), 1f - terror);
         }
-        this.captive(CaptiveDraw.Creature.DAEMON_HEAD, head, 0f, 0f, sizeOf(hunt), 1f);
+        this.captive(CaptiveDraw.Creature.DAEMON, daemon, 0f, 0f, sizeOf(hunt), 1f);
     }
 
     private static float sizeOf(LooseMark.Hunt hunt) {
@@ -274,8 +278,8 @@ final class ScorcherEffectFrameBuilder {
         if (shown < 1f) {
             // The storm is blown by the yeti, so its ground spreads only as the yeti comes down into it.
             this.captive(CaptiveDraw.Creature.YETI, storm.at(), 0f, reach * shown * shown, 0f, shown);
-            this.leapingYeti(arcAt(chains, storm.at(), this.leapArc(chains, storm.at()), shown),
-                    YETI_SIZE * (YETI_FLYING_SIZE + (1 - YETI_FLYING_SIZE) * shown), (1f - shown) / BODY_TUCK);
+            this.captive(CaptiveDraw.Creature.YETI, this.leapAt(this.seat(chains), storm.at(), shown), 0f, 0f,
+                    YETI_SIZE * (YETI_FLYING_SIZE + (1 - YETI_FLYING_SIZE) * shown), 1f);
         } else {
             this.captive(CaptiveDraw.Creature.YETI, storm.at(), 0f, reach, YETI_SIZE, 1f);
         }
@@ -285,13 +289,17 @@ final class ScorcherEffectFrameBuilder {
     }
 
     /**
-     * A captive {@code since} ticks after its time was over, on its way back to its {@code chains}: a head leaps home
+     * A captive {@code since} ticks after its time was over, on its way back to its {@code chains}: a daemon leaps home
      * from its last prey, a yeti roars its frost out first, the Dragon flies back in from the edge it left by.
      */
     private void gone(Vec2 chains, LooseMark last, float since) {
         switch (last) {
-            case LooseMark.Hunt hunt -> this.home(CaptiveDraw.Creature.DAEMON_HEAD, hunt.at(), chains, sizeOf(hunt),
-                    since / HOME_TICKS);
+            case LooseMark.Hunt hunt -> {
+                float t = since / HOME_TICKS;
+                float size = sizeOf(hunt);
+                this.captive(CaptiveDraw.Creature.DAEMON, this.leapAt(hunt.at(), this.seat(chains), t), 0f, 0f,
+                        size + (DAEMON_LANDING_SIZE - size) * t * t, 1f);
+            }
             case LooseMark.Storm storm -> {
                 float roar = since / CAPTIVE_GONE_TICKS;
                 if (roar < 1f) {
@@ -302,8 +310,8 @@ final class ScorcherEffectFrameBuilder {
                     this.ring(EffectLook.CRYO_BRIGHT, storm.at(), storm.reach() * (float) Easing.out(roar * roar), 1f - roar);
                 } else {
                     float t = (since - CAPTIVE_GONE_TICKS) / HOME_TICKS;
-                    this.leapingYeti(arcAt(storm.at(), chains, this.leapArc(storm.at(), chains), t),
-                            YETI_SIZE * (1f - (1f - YETI_FLYING_SIZE) * t), t / BODY_TUCK);
+                    this.captive(CaptiveDraw.Creature.YETI, this.leapAt(storm.at(), this.seat(chains), t), 0f, 0f,
+                            YETI_SIZE * (1f - (1f - YETI_FLYING_SIZE) * t), 1f);
                 }
             }
             case LooseMark.Flight flight -> {
@@ -312,7 +320,7 @@ final class ScorcherEffectFrameBuilder {
                         flight.at().y() + (chains.y() - flight.at().y()) * t);
                 this.captive(CaptiveDraw.Creature.DRAGON, at,
                         (float) Math.atan2(chains.y() - flight.at().y(), chains.x() - flight.at().x()), 0f,
-                        1f - (1f - LANDING_SIZE) * t * t, 1f);
+                        1f - (1f - DRAGON_LANDING_SIZE) * t * t, 1f);
             }
         }
     }
@@ -323,29 +331,31 @@ final class ScorcherEffectFrameBuilder {
      */
     private void flight(Vec2 chains, LooseMark.Flight flight) {
         Vec2 at = this.between(flight.from(), flight.at());
-        float off = (flight.ticks() + (float) this.interpolationAlpha) / TAKE_OFF_TICKS;
-        if (off >= 1f) {
+        float share = (flight.ticks() + (float) this.interpolationAlpha) / TAKE_OFF_TICKS;
+        if (share >= 1f) {
             this.captive(CaptiveDraw.Creature.DRAGON, at, (float) flight.heading(), flight.reach(), 1f, 1f);
             return;
         }
-        float t = (float) Easing.inOut(off);
+        float t = (float) Easing.inOut(share);
         // What it burns shows as the Dragon comes to it, not before.
         this.captive(CaptiveDraw.Creature.DRAGON, at, (float) flight.heading(), flight.reach(), 0f, t);
         Vec2 up = arcAt(chains, at, this.leapArc(chains, at), t);
-        this.captive(CaptiveDraw.Creature.DRAGON, up, (float) Math.atan2(at.y() - chains.y(), at.x() - chains.x()), 0f,
-                LANDING_SIZE + (1f - LANDING_SIZE) * t, 1f);
+        double off = Math.atan2(at.y() - chains.y(), at.x() - chains.x());
+        // It banks into its flight as it comes up with it: its line may run the other way.
+        double turn = Math.IEEEremainder(flight.heading() - off, 2 * Math.PI)
+                * Easing.inOut(Math.max(0, (share - BANKS_FROM) / (1 - BANKS_FROM)));
+        this.captive(CaptiveDraw.Creature.DRAGON, up, (float) (off + turn), 0f,
+                DRAGON_LANDING_SIZE + (1f - DRAGON_LANDING_SIZE) * t, 1f);
     }
 
-    /** A yeti leaping {@code size} big, its body {@code body} grown out from under its head. */
-    private void leapingYeti(Vec2 at, float size, float body) {
-        this.captive(CaptiveDraw.Creature.YETI_BODY, at, 0f, 0f, size, Math.clamp(body, 0f, 1f));
-        this.captive(CaptiveDraw.Creature.YETI, at, 0f, 0f, size, 1f);
+    /** The spot whose leap starts or ends as deep in the stand as the captive sat there: what it leaps on it stands clear above. */
+    private Vec2 seat(Vec2 chains) {
+        return new Vec2(chains.x(), chains.y() + SEAT_CELLS * this.scale);
     }
 
-    /** A {@code creature} {@code t} of its leap home from {@code at} to its {@code chains}, shrinking as it lands. */
-    private void home(CaptiveDraw.Creature creature, Vec2 at, Vec2 chains, float size, float t) {
-        this.captive(creature, arcAt(at, chains, this.leapArc(at, chains), t), 0f, 0f,
-                size * (1f - (1f - LANDING_SIZE) * t * t), 1f);
+    /** Where a leap from {@code from} to {@code to} is, {@code t} of the way. */
+    private Vec2 leapAt(Vec2 from, Vec2 to, float t) {
+        return arcAt(from, to, this.leapArc(from, to), t);
     }
 
     /** How high a captive's leap from {@code from} to {@code to} arcs, in pixels: higher the longer it is. */

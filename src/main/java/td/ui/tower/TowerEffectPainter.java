@@ -57,7 +57,7 @@ public final class TowerEffectPainter {
             case TowerGaugeDraw gauge -> TowerGaugeArt.paint(g2, gauge, scale);
             case FrostDraw frost -> FrostArt.paint(g2, frost, scale);
             case LaneEndDraw end -> AlarmArt.laneEnd(g2, end);
-            case CaptiveDraw captive -> CaptiveArt.paint(g2, captive);
+            case CaptiveDraw captive -> CaptiveArt.paint(g2, captive, light);
             case ShatterDraw shatter -> ShatterArt.paint(g2, shatter);
         }
     }
