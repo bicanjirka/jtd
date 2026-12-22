@@ -7,6 +7,7 @@ import td.enemy.AbilityTerm;
 import td.enemy.Affix;
 import td.enemy.Rank;
 import td.enemy.TraitTerm;
+import td.spell.LevelSpell;
 import td.term.Side;
 import td.term.Term;
 import td.tower.TowerFactory;
@@ -94,7 +95,13 @@ public final class TermLooks {
         Affix.all().forEach(affix -> looks.put(affix.key(), affix()));
         Arrays.stream(ShapeKeyword.values()).forEach(shape -> looks.put(shape.key(), shape()));
         Arrays.stream(Rank.values()).forEach(rank -> looks.put(rank.key(), rank(rank)));
+        Arrays.stream(LevelSpell.values()).forEach(spell -> looks.put(spell.key(), levelSpell()));
         return Map.copyOf(looks);
+    }
+
+    /** A level's own spells share the tone their tiles and cords are drawn in. */
+    private static TermLook levelSpell() {
+        return new TermLook(MarkerLook.TETHERED, Palette.TERM_FRAME_MECHANIC);
     }
 
     /** A kind that helps its carrier reads as a boon, whatever its category. */

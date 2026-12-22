@@ -4,16 +4,15 @@
 > Written for one builder who implements every phase in order on the branch `player-spells`, and one reviewer who
 > accepts each phase. **This file and the files in `docs/plans/shipped/player-spells/` are all a reader needs.**
 
-**Progress:** phases 1 to 10 are done (phase 9: `74a1010c4`, phase 10: `da9ca9033`); phases 3 to 8 are not yet
-reviewed by Fable. The player casts the six tower spells, the Aerie's two, the Rift's Tether and Breach, and the new
-Lightfall, Air Strike and Menhir, each with a draft look; towers cast them themselves only under the playtest rule,
-which the balance tools and the harness turn on. Next: the polish phases 11 to 13, then phase 14. Worktree
-`C:\Users\juras\AppData\Local\Temp\claude\spells\work`. The short run after phase 10 is within every limit; it reads
-slower than the branch's base on the tick (p99 about +35 %), and as much already at phase 8: timed in turn in one
-sitting, phase 10 and phase 8 tick alike (p50 0.108 against 0.111 ms, p99 0.47 against 0.44 ms), while their games
-differ. Phase 14's `--full` run judges it. Bases with `pick=mortar.air_strike`, `pick=obelisk.menhir` and
-`pick=beacon.lightfall` are stored; `only=OBELISK` with the Menhir picked reads tick p99 0.25 ms, frame build p99
-0.24 ms, paint p99 9.8 ms. Each phase's deviations are in its commit body.
+**Progress:** done, all fourteen phases. The engine phases 1 to 10 and the polish phases 11 to 13 each have their
+commit; Fable reviewed the foundation and, in phase 14, the whole branch, and its findings were fixed in one commit
+(the house caster's Breach, a save naming a spell its level lacks, a silent drop between rounds, the two Frenzies, the
+spell book's allocations, a locked Breach). The `--full` run is WITHIN every limit (tick p99 0.40 ms, frame build p99
+0.54 ms, paint at 2x p99 12.2 ms); the short runs after the polish, with each new node picked, were no slower than
+their bases. The live pass found that a level's spell tile had no tooltip (fixed) and the Menhir's single-file crowd
+(Q33). Not seen live: the system's key repeat and the tap's feel, a non-US layout, and a cast during a boss's turn (no
+boss can be staged from the driver); a cast while paused waited and landed as play resumed. What is left is in
+`TODO.md`: "Balance the player spells" and "Weak spots of the player spells' looks".
 
 ## How to read this plan
 

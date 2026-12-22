@@ -65,6 +65,7 @@ The phases ship ⭐; an answer for B changes only the part named.
 |---|---|---|---|---|
 | Q31 | The Menhir's burst reaches 2 cells round the stone, and its crowd waits up to 2 cells behind the stone's edge, so the back of the crowd gains no burst | Keep the reach round the stone, as written | The burst reaches everyone waiting, and everyone within 2 cells of the stone's edge | ⭐ A, as planned. B makes the burst what the crowd is for: worth the owner's look in play. |
 | Q32 | Those a falling Menhir shoves back all stand on one spot just outside it | Keep, as written | Each goes to its own place in the crowd, as one that walked up would | ⭐ A, as planned. B is small and looks looser in play. |
+| Q33 | Seen in the live pass: a wave that came in single file waits behind a Menhir in one column two cells long, its bodies overlapping, so it reads as a stack, not a loose crowd | Keep: the crowd spreads along the lane only, and each keeps the offset across the lane it walked with, as written | Spread the waiting crowd across the lane as well | ⭐ A, as planned. B moves who a splash hits, so it is the owner's rule; worth a look in play with a real wave. |
 
 ## What the hand-over changes for measurement
 

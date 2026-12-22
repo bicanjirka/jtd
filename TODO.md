@@ -172,14 +172,17 @@ Left after the player spells' polish (`docs/plans/shipped/player-spells/looks.md
 `docs/features/FEATURE-board-clarity.md`, sections 9 and 10):
 
 - every Menhir cracks alike, and its last wear step darkens it more than its rune's light explains;
+- a wave that came in single file waits behind a Menhir in one tight column, its bodies overlapping
+  (`docs/plans/shipped/player-spells/questions.md`, Q33);
 - a Menhir stands at twice its Obelisk's cut so that crown and rune clear a held knight; true size is the owner's call;
 - a Menhir, like the Obelisk's own stones, is gone at once when a wave ends or its Obelisk is sold;
 - the Breach's return opens over the Rift's slate stones without parting them.
 
 - **Where:** `MenhirArt` (cracks per seed, the wear steps, its size); the domain's end of a stone, which no frame sees;
   the Breach's return hole in `td.ui` and the Rift's tear.
-- **Approach:** the owner looks in play first. A stone that ends gets a short sinking as a domain fact the frame reads,
-  the same for the Obelisk's own stones; the cracks vary by the stone's seed.
+- **Approach:** the owner looks in play first, and answers Q33 (a spread across the lane is a rule). A stone that
+  ends gets a short sinking as a domain fact the frame reads, the same for the Obelisk's own stones; the cracks vary by
+  the stone's seed.
 
 ### A Scorcher's gun stands upright when it aims straight up the screen
 
