@@ -119,9 +119,14 @@ public final class TowerArtGame {
         paintAtCell(g, draw);
     }
 
-    /** A tower settled between waves {@code seconds} into the wall clock: an Obelisk's shadow tells the hour then. */
-    public static TowerPose idleAt(TowerLook look, double seconds) {
-        return look == TowerLook.OBELISK ? TowerPose.idle().withBeat(ObeliskWorks.hourBeat(seconds, 1f)) : TowerPose.idle();
+    /** An Obelisk settled between waves {@code seconds} into the wall clock: its shadow tells the hour then. */
+    public static TowerPose hourAt(double seconds) {
+        return TowerPose.idle().withBeat(ObeliskWorks.hourBeat(seconds, 1f));
+    }
+
+    /** A Burst's fork settled between waves, {@code step} into its own movement. */
+    public static TowerPose idleStep(int step) {
+        return TowerPose.idle().withBeat(BurstPoses.IDLE + step);
     }
 
     /**

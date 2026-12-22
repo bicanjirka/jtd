@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import td.damage.Damage;
 import td.effect.EffectCategory;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
@@ -34,7 +35,7 @@ final class TowerArtSheets4 {
 
     private static final int MARKS_IN_A_ROW = 14;
 
-    /** Every effect on an enemy of its own, as the game paints it. A hex is left out: its aura is the casting Hexer's. */
+    /** Every effect on an enemy of its own, as the game paints it. The hexes and the Effigy are left out: the casting Hexer paints them. */
     static void marks() throws Exception {
         List<String> effects = new ArrayList<>();
         for (EffectKind kind : EffectKind.values()) {
@@ -69,7 +70,12 @@ final class TowerArtSheets4 {
         TowerArtSheets2.tick(8);
         List<EnemyMob> mobs = Arrays.stream(TowerArtSheets2.enemies()).sorted(Comparator.comparingDouble(EnemyMob::getX)).toList();
         for (int i = 0; i < effects.size(); i++) {
-            EffectCommand.apply(effects.get(i), new EnemyMob[] {mobs.get(i)});
+            EnemyMob mob = mobs.get(i);
+            if (effects.get(i).equals(EffectKind.HEAL.name())) {
+                // only a wounded enemy heals
+                mob.doDamage(Damage.physical(mob.getHealth() / 2));
+            }
+            EffectCommand.apply(effects.get(i), new EnemyMob[] {mob});
         }
         TowerArtSheets2.tick(6);
         double px = 32 * zoom;

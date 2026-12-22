@@ -1,5 +1,6 @@
 import td.ui.tower.TowerArtGame;
 import td.ui.render.LoadedShell;
+import td.ui.render.SpellLook;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
@@ -10,13 +11,13 @@ import java.awt.geom.AffineTransform;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
  * The art sheets' pen (docs/art). Every tower is drawn by the game itself, through
- * td.ui.tower.TowerArtGame: a sheet names a tower, a tier and a State, and the game's own tables build and paint it. What is
- * drawn here with plain shapes is only what the game does not paint yet: shots in flight, the
- * stream. Nothing here is game code; TowerArtSheets renders the sheets.
+ * td.ui.tower.TowerArtGame: a sheet names a tower, a tier and a State, and the game's own tables build and paint it.
+ * Nothing here is game code; TowerArtSheets renders the sheets.
  */
 final class TowerArt {
 
@@ -34,9 +35,6 @@ final class TowerArt {
     static final int BEACON = rgb(TowerLook.BEACON);
     static final int RUBY = rgb(TowerLook.RUBY);
     static final int SHADE = rgb(TowerLook.SHADE);
-    static final int SOUL = 0x7a54d8;
-    static final int UPGRADE = 0x6ee08a;
-    static final Color PAPER_GAP = new Color(0x0d0e10);
 
     /** Tier colours for the Upgrades panel and the unlock ring: Tier 0, I, II, III, a row per look. */
     static final TowerLook[] TIER_LOOKS = {TowerLook.SNIPER, TowerLook.BURST, TowerLook.STORMCALLER, TowerLook.HEXER,
@@ -64,14 +62,6 @@ final class TowerArt {
 
     static Color col(int rgb) {
         return new Color(rgb);
-    }
-
-    static Color alpha(Color c, double a) {
-        return new Color(c.getRed(), c.getGreen(), c.getBlue(), (int) Math.round(Math.clamp(a, 0, 1) * 255));
-    }
-
-    static Color alpha(int rgb, double a) {
-        return alpha(new Color(rgb), a);
     }
 
     // ---- towers: the game's own -----------------------------------------------------------------------------
@@ -137,6 +127,10 @@ final class TowerArt {
         double fire;
         /** 0 just fired, 1 ready. */
         double reload = 1;
+        /** Whether the reload follows a throw, the part easing forward again, and is no refill. */
+        boolean thrown;
+        /** The spell its part is lit for, full and waiting. */
+        Optional<SpellLook> ready = Optional.empty();
         int stacks;
         /** The step of a running motion: Frenzy's shake, the Mortar's moment. */
         int beat;
@@ -162,6 +156,17 @@ final class TowerArt {
 
         State reload(double r) {
             this.reload = r;
+            return this;
+        }
+
+        /** {@code r} of the way through the reload after a throw. */
+        State thrown(double r) {
+            this.thrown = true;
+            return this.reload(r);
+        }
+
+        State ready(SpellLook spell) {
+            this.ready = Optional.of(spell);
             return this;
         }
 
@@ -205,12 +210,14 @@ final class TowerArt {
             if (this.fire > 0.5) {
                 pose = pose.fired();
             } else if (this.reload < 1) {
-                pose = pose.refilling((float) this.reload);
+                pose = this.thrown ? pose.reloading((float) this.reload) : pose.refilling((float) this.reload);
             }
             pose = pose.withStacks(this.stacks).withBeat(this.beat).withLoad(java.util.List.of(LoadedShell.valueOf(this.shell.toUpperCase())));
+            if (this.ready.isPresent()) {
+                pose = pose.withReady(this.ready.get());
+            }
             for (String cue : this.cues) {
                 switch (cue) {
-                    case "long" -> pose = pose.with(TowerCue.LONG_BARREL);
                     case "heavy" -> pose = pose.with(TowerCue.HEAVY_BARREL);
                     case "magazine" -> pose = pose.with(TowerCue.MAGAZINE);
                     case "ribbon" -> pose = pose.with(TowerCue.RIBBON);

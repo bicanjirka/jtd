@@ -4,18 +4,19 @@ The living sheets of the board's art: every tower, enemy, mark and ground as the
 view. What the look must keep (palette, light, values, saturation, motion) is in `docs/UI.md`, "The board's look".
 The sheets under `docs/features/shipped/` are the record of what each feature shipped and are never rendered again.
 
-Everything on a sheet is painted by the game: a tower by its family's work (`td.ui.tower.TowerWorks` names the family
-that draws each look) through `td.ui.tower.WorkSprites`, a shot, an enemy or a ground by the game's own painter.
-The sheets hold no drawing of their own, so a sheet cannot show a thing the game would draw differently, and what the
-game paints only in a fight (a tracer, a bolt, a blast, a spell) is on no sheet but the benchmark: record it.
+Every tower, shot, enemy and ground on a sheet is painted by the game: a tower by its family's work
+(`td.ui.tower.TowerWorks` names the family that draws each look) through `td.ui.tower.WorkSprites`, the rest by the
+game's own painters. A sheet's own pen draws only its frame: tiles, captions and, on `icons.png`, the panel's rows. So a
+sheet cannot show a thing the game would draw differently. What needs a tower at work (a tracer, a bolt, a blast, a
+spell, a hex, a rune's field, the Sundial) is on no sheet but the benchmark: record it.
 
 | Sheet | Shows |
 |---|---|
 | `board.png` | All seven towers at Tiers 0 to III and every identity look on Iron Crossing, over the game's own frame, at 0.5x, 1x and 2.5x |
 | `catalogue.png` | Every tower and identity at each tier: 3.5x, 1x and 0.5x, with its mass count |
-| `heads.png` | Moving parts: idle, firing, reloading, every cue; then the tier unlock, a placed tower settling and idle life, frame by frame |
+| `heads.png` | Moving parts: idle, firing, reloading and what else shows on them; then the tier unlock, a placed tower settling and the life between waves, frame by frame |
 | `shots.png` | Every Mortar shell and every Aerie missile in flight |
-| `marks.png` | What an enemy wears under each effect, but for the hexes, whose aura is the casting Hexer's |
+| `marks.png` | What an enemy wears under each effect, but for the hexes and the Effigy, which the casting Hexer paints |
 | `icons.png` | Toolbar icons, the upgrade arrow, the panel's tier thumbnails, the tier colours |
 | `theme.png` | What the game itself paints in the same look: every enemy look, every ground zone, the towers at Tier I |
 | `benchmark-blasts.png` | The Mortar's seven blasts over their lives, a row each: the bar every new look is held to (`docs/UI.md`, "The flat style"). Not written by the tool |

@@ -5,6 +5,10 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import td.ui.render.SpellLook;
+import td.ui.render.TowerLook;
+import td.ui.render.TowerPose;
+import td.ui.tower.TowerArtGame;
 
 /** Heads and their cues, and the shots the game can paint alone, in flight. Throwaway lab code. */
 final class TowerArtSheets3 {
@@ -99,15 +103,15 @@ final class TowerArtSheets3 {
                 tower("sniper", 3, st()), tower("sniper", 3, st().cue("heavy")), tower("sniper", 3, st().cue("ribbon")),
                 tower("sniper", 3, st().cue("ribbon", "frenzy").stacks(4)), tower("sniper", 4, st()));
         y = row(g, y, "Sniper, continued; Burst, Stormcaller, Hexer", null,
-                new String[] {"Headhunter|aiming at Elite or Boss", "Long Barrel", "Burst: loaded", "Burst: thrown", "Burst: reloading",
-                    "Stormcaller: idle", "Stormcaller: thrown", "Stormcaller: ability full", "Hexer: idle", "Hexer: cast"},
-                tower("sniper", 4, st().cue("heavy", "grudge", "singles out")), tower("sniper", 2, st().cue("long")), tower("burst", 0, st()),
-                tower("burst", 0, st().fire(1)), tower("burst", 0, st().reload(0.2)), tower("stormcaller", 2, st()),
-                tower("stormcaller", 2, st().fire(1)), tower("stormcaller", 2, st().cue("full")), tower("hexer", 2, st()),
-                tower("hexer", 2, st().fire(1)));
+                new String[] {"Headhunter|aiming at Elite or Boss", "Burst: loaded", "Burst: thrown", "Burst: reloading",
+                    "Stormcaller: idle", "Stormcaller: thrown", "Stormcaller|Shockwave full", "Hexer: idle", "Hexer: casting Doom"},
+                tower("sniper", 4, st().cue("heavy", "grudge", "singles out")), tower("burst", 0, st()),
+                tower("burst", 0, st().fire(1)), tower("burst", 0, st().thrown(0.2)), tower("stormcaller", 2, st()),
+                tower("stormcaller", 2, st().fire(1)), tower("stormcaller", 2, st().ready(SpellLook.SHOCKWAVE)), tower("hexer", 2, st()),
+                tower("hexer", 2, st().beat(1).thrown(0.4)));
         y = row(g, y, "Hexer, continued; Mortar: a shot, and each shell loaded", null,
-                new String[] {"Hexer: ability full", "Mortar: cocked", "Mortar: fired", "Mortar: just after", "Heavy", "Nuke", "Napalm", "Tar", "Cryo", "Flare"},
-                tower("hexer", 2, st().cue("full")), tower("mortar", 2, st().beat(10)), tower("mortar", 2, st().fire(1).beat(1)),
+                new String[] {"Hexer|Doom full", "Mortar: cocked", "Mortar: fired", "Mortar: just after", "Heavy", "Nuke", "Napalm", "Tar", "Cryo", "Flare"},
+                tower("hexer", 2, st().ready(SpellLook.DOOM)), tower("mortar", 2, st().beat(10)), tower("mortar", 2, st().fire(1).beat(1)),
                 tower("mortar", 2, st().reload(0.05).beat(2)), tower("mortar", 2, st().shell("heavy")), tower("mortar", 2, st().shell("nuke")),
                 tower("mortar", 2, st().shell("napalm")), tower("mortar", 2, st().shell("tar")), tower("mortar", 2, st().shell("cryo")),
                 tower("mortar", 2, st().shell("flare")));
@@ -136,7 +140,7 @@ final class TowerArtSheets3 {
         TowerArtSheets.save(img.getSubimage(0, 0, img.getWidth(), (int) y), "heads.png");
     }
 
-    /** The game's own moving pictures, frame by frame: a tier's unlock, a tower settling onto its cell, an idle tower's lights. */
+    /** The game's own moving pictures, frame by frame: a tier's unlock, a tower settling onto its cell, its life between waves. */
     static double unlock(Graphics2D g, double y) {
         double[] times = {0, 0.2, 0.4, 0.6, 0.8, 1.0};
         String[] captions = {"Tier I|before the unlock", "0.1 s", "0.2 s", "0.3 s", "0.4 s", "0.5 s|Tier II"};
@@ -161,24 +165,21 @@ final class TowerArtSheets3 {
             };
         }
         y = row(g, y, "A tower placed, on the tick clock: it settles onto its cell", null, settling, placed);
-        Object[][] alive = {{"sniper", 2, 0.22, "Sniper"}, {"mortar", 2, 0.22, "Mortar"},
-            {"scorcher", 2, 0.3, "Scorcher"}, {"stormcaller", 2, 0.85, "Stormcaller"},
-            {"hexer", 2, 0.85, "Hexer"}, {"aerie", 2, 0.85, "Aerie"},
-            {"obelisk", 1, 4.0, "Obelisk"}, {"beacon", 2, 0.5, "Beacon"},
-            {"beacon", 2, 2.2, "Beacon|1.7 s later"}, {"obelisk", 1, 10.0, "Obelisk|6 s later"}};
-        Art[] lights = new Art[alive.length];
-        String[] names = new String[alive.length];
-        for (int i = 0; i < alive.length; i++) {
-            Object[] a = alive[i];
-            names[i] = (String) a[3];
-            lights[i] = g2 -> {
-                g2.translate(0, 0.24);
-                td.ui.render.TowerLook look = TowerArt.look((String) a[0], st());
-                td.ui.tower.TowerArtGame.paintLive(g2, look, (int) a[1], td.ui.tower.TowerArtGame.idleAt(look, (double) a[2]), -35, 1, 1,
-                        (double) a[2]);
-            };
-        }
-        return row(g, y, "Idle life, on the wall clock", null, names, lights);
+        TowerLook storm = TowerLook.STORMCALLER;
+        TowerLook hexer = TowerLook.HEXER;
+        TowerLook obelisk = TowerLook.OBELISK;
+        return row(g, y, "Life between waves, on the wall clock", null,
+                new String[] {"Stormcaller|its ball at rest", "Stormcaller|its ball afloat", "Hexer|a mote in the glass", "Hexer|the mote gone round",
+                    "Obelisk|its shadow tells time", "Obelisk|6 s later"},
+                alive(storm, 2, TowerArtGame.idleStep(0)), alive(storm, 2, TowerArtGame.idleStep(4)), alive(hexer, 2, TowerArtGame.idleStep(0)),
+                alive(hexer, 2, TowerArtGame.idleStep(8)), alive(obelisk, 1, TowerArtGame.hourAt(4)), alive(obelisk, 1, TowerArtGame.hourAt(10)));
+    }
+
+    private static Art alive(TowerLook look, int tier, TowerPose pose) {
+        return g -> {
+            g.translate(0, 0.24);
+            TowerArtGame.paintLive(g, look, tier, pose, -35, 1, 1, 0);
+        };
     }
 
     // ---- shots -----------------------------------------------------------------------------------

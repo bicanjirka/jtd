@@ -15,9 +15,7 @@ enemy casts as rings. This request repaints all of it in the same minimalist, pa
 place, and gives every status and every enemy ability a visible sign, so the player sees what is happening and why. It
 also raises the performance budgets this needs, from the game's own timing.
 
-![Today's shots and casts](../../art/shots.png)
-
-![Today's grounds](../../art/theme.png)
+The pictures of that day are in git: `docs/art/shots.png` and `docs/art/grounds.png` at `8567df4b2`.
 
 ## Current state (what exists today)
 
@@ -82,7 +80,7 @@ gait, wind-up poses and deaths by material (the enemy revamp); the hex auras and
 2026-12-01). The tower revamp repaints the towers' own puffs, dust and flashes and leaves "tracers, bolts, shells,
 blasts and the flame" to later: this request is that later.
 
-**The art sheets** of today's look are `docs/art/shots.png`, `marks.png` and `theme.png`.
+**The art sheets** of today's look are `docs/art/shots.png`, `marks.png`, `grounds.png` and `theme.png`.
 
 ## What this feature adds
 
