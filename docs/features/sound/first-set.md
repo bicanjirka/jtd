@@ -2,8 +2,13 @@
 
 The brief for everyone who makes a sound of the first set, and the scope the owner hears first. One whole
 level: its ambience, its music in layers, its boss fight, its big moments and the common effects with
-variants. The owner listens to all of it in the catalogue and gives feedback in rounds; nothing here is
-final until the owner keeps it.
+variants. The owner listens in the catalogue and gives feedback in rounds; nothing here is final until the
+owner keeps it.
+
+**Round 1 is a pilot.** It holds the cues that could fail and a few that stand for their class (the "R"
+column of section 5), the risky ones by two ways, and both directions of the music. The rest of the set is
+made after the owner's verdicts on round 1, on what those verdicts keep: a sound the owner kept is the
+benchmark for its class.
 
 ## 1. Rules for every maker
 
@@ -23,7 +28,10 @@ final until the owner keeps it.
   levelling and its way of making variants are what makes the set one family. A recipe that needs more asks
   for it there; it does not bring its own.
 - **`ledger.md` gets a line for every file from the first one on**: file, source (recipe path or URL), licence,
-  author. Only CC0 and CC-BY sources and code written here; nothing whose terms forbid a public repository.
+  author. A recording from outside: CC0 only, until the owner decides on credits. An instrument set: one
+  whose licence allows the rendered music in a game and a public repository (the research names the MIT and
+  CC0 ones). A tool that is not shipped (a renderer, a library) may carry any free licence. Nothing whose
+  terms forbid a public repository.
 - Each package writes `manifest.json` beside its renders (section 7). Run no git command that writes.
 
 ## 2. The place
@@ -52,8 +60,9 @@ Between waves the player builds in calm: towers sleep, and wake in a ripple as a
   faint howl. Distant thunder: nearly all under 120 Hz, irregular bumps over ten seconds and more, no
   separate crack. Nothing in a bed moves on a regular cycle: random targets and random holds, never a sine.
 - **Thunder means one thing at a time.** Before the twins come, thunder is weather, far and soft. While they
-  live the weather's thunder is silent: every thunder the player then hears is the boss's.
-- **What is heavy must survive a laptop's speakers**, which play little under 150 Hz: thunder, blasts and the
+  live the weather's thunder is silent: every thunder the player then hears is the boss's. A tower's
+  lightning is a dry crack with no rolling boom, for the same reason.
+- **What is heavy must survive a laptop's speakers**, which play little under 250 Hz: thunder, blasts and the
   slow twin's drums carry a part above that, quieter than the low one. The owner checks both on speakers and
   on headphones.
 - **Effects are few clean layers**: a transient (2 to 20 ms), a body (50 to 400 ms), sometimes a low part for
@@ -61,9 +70,14 @@ Between waves the player builds in calm: towers sleep, and wake in a ripple as a
 - **One key: D.** The level's music is in D Dorian at 90 BPM, the twins' in D minor at 120 BPM (both give
   whole samples a beat at 44.1 kHz). Signals, stingers and pitched interface sounds take their notes from D
   Dorian, so nothing clashes with the music under it. Unpitched sounds stay unpitched.
-- **Two directions for the level's music**, for the owner to pick by ear; both must carry an epic boss fight:
-  **B, a small patterned ensemble** (plucked and mallet patterns like rain on stone, soft pads, little
-  percussion) and **C, a hybrid score** (low strings, horns, drums and a synthesizer pulse).
+- **Three directions for the level's music**, for the owner to pick by ear; each must carry an epic boss
+  fight: **A, the place alone** (no music in the level, only its ambience; music for the boss and the big
+  moments; nothing to make: it is the scene with the music off), **B, a small patterned ensemble** (plucked
+  and mallet patterns like rain on stone, soft pads, little percussion) and **C, a hybrid score** (low
+  strings, horns, drums and a synthesizer pulse).
+- **Invented or real is the owner's to pick too.** The effects are invented sounds from code, like the flat
+  art. Whether thunder, rain, wind and a blast should be real recordings instead is what round 1's blind
+  comparisons ask.
 
 ## 4. Format and levels
 
@@ -73,67 +87,82 @@ Between waves the player builds in calm: towers sleep, and wake in a ripple as a
 - A loop is seamless by construction, its tail already mixed into its start. Stems of one music set share
   tempo, key, length in samples and loop points, and each subset the game can play sounds finished: check the
   thinnest one.
-- Levels are a starting proposal that the owner's gain sliders overrule. One-shots by their loudest 200 ms
-  (K-weighted): interface about -27 LUFS, shots and hits -24, deaths -22, signals -20, blasts and big moments
-  -16. Loops by integrated loudness: ambience -30, the level's music -22 with all stems, the twins' -18. True
-  peak at most -1 dB. A rumble levelled by LUFS comes out too strong: level thunder by its peak instead.
+- Levels are starting values that the owner's gain sliders overrule. Three of them are one community
+  skill's (interface -20, repeated -24, a rare impact -16); the others are steps between those. One-shots
+  are levelled by their loudest 200 ms (K-weighted), loops by integrated loudness, thunder by its peak (a
+  rumble levelled by LUFS comes out too strong). True peak at most -1 dB.
+
+  | Class | Which | Target |
+  |---|---|---|
+  | The player's acts | `ui.*` | -20 LUFS |
+  | Many a second | heard **m** | -24 LUFS |
+  | Every few seconds | heard **f**, and `tw.mortar.blast` at -20 | -22 LUFS |
+  | Signals and spells | `sig.*`, `sp.*` | -18 LUFS |
+  | Big moments | `boss.*` one-shots, `sig.victory`, `sig.defeat` | -16 LUFS |
+  | Thunder | `amb.thunder.far`; `boss.thunder.rumble`; `boss.thunder.clap` | peak -14; -16; -3 dBFS |
+  | Loops | ambience; a tower's loop; the level's music, all stems; the twins' | -30; -28; -22; -18 LUFS |
+- **Round 1's loops are sketch lengths**, enough to judge the way and the direction. The final ones: the
+  level's music two to three minutes in two alternating sections, a boss loop of a minute and more, ambience
+  beds of 45 to 90 seconds whose lengths share no divisor.
 - Variants of one sound lie within 0.5 dB of each other and differ by more than pitch alone.
 
 ## 5. The sounds
 
 "Heard": **m** many a second, **f** every few seconds, **n** now and then, **r** rare. "Var" is the number
-of variants. Ids are stable; a version is its round folder.
+of variants. "R" is the round a sound is first made in: **1** the pilot, **1+** the pilot and there by a
+second way (found in a CC0 bank and edited, package F1), **2** after the owner's verdicts. Ids are stable; a
+version is its round folder.
 
 ### Package E1: ambience, signals and the boss's moments (made from code)
 
-| Id | What it must say | Heard | Kind | Var |
-|---|---|---|---|---|
-| `amb.rain` | Steady rain on rock; the level's bed | always | loop, 20 s | 1 |
-| `amb.wind` | Wind over a ridge, gusts that come and go | always | loop, 30 s | 1 |
-| `amb.thunder.far` | Distant thunder rolling away; laid over the bed at random, never while the twins live | r | one-shot, 8 to 14 s | 4 |
-| `sig.wave.start` | A wave begins, the towers wake: a short rising call | r | one-shot, about 1 s | 2 |
-| `sig.wave.clear` | The wave is over, the board settles: the call answered, falling | r | one-shot, about 1 s | 1 |
-| `sig.bonus` | The round's bonus pays: small and bright | r | one-shot, under 0.5 s | 1 |
-| `sig.life.lost` | An enemy got through and a life is gone: low, dull, unmistakable, never harsh | n | one-shot, under 0.8 s | 3 |
-| `sig.life.last` | One life is left: a warning heard once | r | one-shot, about 1.5 s | 1 |
-| `sig.victory` | The level is won: a cadence that resolves in D | r | one-shot, 4 to 6 s | 1 |
-| `sig.defeat` | The level is lost: a short fall that does not resolve | r | one-shot, 3 to 4 s | 1 |
-| `boss.arrive` | The twins enter and the board darkens: a low swell under a bright crackle | r | one-shot, 3 to 4 s | 1 |
-| `boss.thunder.rumble` | The Thunder's rumble jams the towers near it: a low growl under everything | while it lasts | loop, 8 s | 1 |
-| `boss.thunder.clap` | The Thunderclap that blinds the towers: one huge near clap, the level's loudest sound | r | one-shot, 4 to 6 s | 1 |
-| `boss.lightning.sprint` | The Lightning sprints after a dodge: a quick zip and crackle | f | one-shot, under 0.5 s | 3 |
-| `boss.twin.falls` | One twin falls: a hit, then everything is gone; the rain has stopped | r | one-shot, 2.5 s, ending in near silence | 1 |
-| `boss.bond.count` | The standing twin counts ten seconds toward calling the other back: one pulse on D for each second counted, each a step tighter than the last, the same whichever way they end. The game plays one a counted second, since a Freeze or a Silence on the twin holds its count | r | ten one-shots played in order, each under 0.6 s | 10, in order |
-| `boss.reborn` | The fallen twin is called back, stronger: a swell drawn backwards into a strike | r | one-shot, 2 to 3 s | 1 |
-| `boss.end` | Both are down, the storm breaks: thunder rolling off, the rain thinning | r | one-shot, 4 s | 1 |
+| Id | What it must say | Heard | Kind | Var | R |
+|---|---|---|---|---|---|
+| `amb.rain` | Steady rain on rock; the level's bed | always | loop, 20 s | 1 | 1+ |
+| `amb.wind` | Wind over a ridge, gusts that come and go | always | loop, 30 s | 1 | 1+ |
+| `amb.thunder.far` | Distant thunder rolling away; laid over the bed at random, never while the twins live | r | one-shot, 14 to 20 s | 4 | 1+ |
+| `sig.wave.start` | A wave begins, the towers wake: a short rising call | r | one-shot, about 1 s | 2 | 1 |
+| `sig.wave.clear` | The wave is over, the board settles: the call answered, falling | r | one-shot, about 1 s | 1 | 2 |
+| `sig.bonus` | The round's bonus pays: small and bright | r | one-shot, under 0.5 s | 1 | 2 |
+| `sig.life.lost` | An enemy got through and a life is gone: low, dull, unmistakable, never harsh | n | one-shot, under 0.8 s | 3 | 1 |
+| `sig.life.last` | One life is left: a warning heard once | r | one-shot, about 1.5 s | 1 | 2 |
+| `sig.victory` | The level is won: a cadence that resolves in D | r | one-shot, 4 to 6 s | 1 | 2 |
+| `sig.defeat` | The level is lost: a short fall that does not resolve | r | one-shot, 3 to 4 s | 1 | 2 |
+| `boss.arrive` | The twins enter and the board darkens: a low swell under a bright crackle | r | one-shot, 3 to 4 s | 1 | 2 |
+| `boss.thunder.rumble` | The Thunder's rumble jams the towers near it: a low growl under everything | while it lasts | loop, 8 s | 1 | 2 |
+| `boss.thunder.clap` | The Thunderclap that blinds the towers: one huge near clap, the level's loudest sound | r | one-shot, 4 to 6 s | 1 | 1+ |
+| `boss.lightning.sprint` | The Lightning sprints after a dodge: a quick zip and crackle | f | one-shot, under 0.5 s | 3 | 2 |
+| `boss.twin.falls` | One twin falls: a hit, then everything is gone; the rain has stopped | r | one-shot, 2.5 s, ending in near silence | 1 | 1 |
+| `boss.bond.count` | The standing twin counts ten seconds toward calling the other back: one pulse on D for each second counted, each a step tighter than the last, the same whichever way they end. The game plays one a counted second, since a Freeze or a Silence on the twin holds its count | r | ten one-shots played in order, each under 0.6 s | 10, in order | 1 |
+| `boss.reborn` | The fallen twin is called back, stronger: a strike at once, as the game's event comes, then a rising tail under which the music returns | r | one-shot, 2 to 3 s | 1 | 1 |
+| `boss.end` | Both are down, the storm breaks: thunder rolling off, the rain thinning | r | one-shot, 4 s | 1 | 2 |
 
 ### Package E2: towers, enemies and the player's actions (made from code)
 
-| Id | What it must say | Heard | Kind | Var |
-|---|---|---|---|---|
-| `tw.sniper.shot` | One aimed shot: a dry crack and a short air tail | f | one-shot, under 0.4 s | 4 |
-| `tw.burst.throw` | A stone thrown: a short whoosh | m | one-shot, under 0.2 s | 4 |
-| `tw.burst.splash` | The stone bursts on the ground: stony, small | m | one-shot, under 0.25 s | 5 |
-| `tw.mortar.launch` | A shell leaves the tube: a hollow thump | f | one-shot, under 0.3 s | 3 |
-| `tw.mortar.blast` | The shell lands: a low blast with falling debris; the towers' heaviest sound | f | one-shot, under 0.9 s | 4 |
-| `tw.scorcher.flame` | A flamethrower's stream, with its lighting and its dying away | while it fires | loop, 4 s, with a start and an end | 1 |
-| `tw.aerie.launch` | A small homing missile leaves its nest: a hiss | m | one-shot, under 0.25 s | 4 |
-| `tw.aerie.hit` | The missile hits: a small pop | m | one-shot, under 0.2 s | 4 |
-| `tw.obelisk.field` | A magic field that hurts what stands in it: a low hum, barely there | while enemies are in it | loop, 6 s | 1 |
-| `sp.thunderstrike` | A tower's spell: lightning onto one enemy, a near crack with its boom | n | one-shot, under 1.5 s | 3 |
-| `sp.lightfall` | The Beacon throws its light onto a place: a bright bloom | r | one-shot, about 1.2 s | 2 |
-| `en.death.small` | A small enemy is gone: a soft puff, never gory | m | one-shot, under 0.2 s | 5 |
-| `en.death.big` | A strong enemy is gone: fuller, with a little weight | f | one-shot, under 0.5 s | 3 |
-| `en.raincloud.burst` | A Raincloud bursts into drops: a wet burst and a patter | f | one-shot, under 0.6 s | 3 |
-| `en.raindrop.death` | A Raindrop is gone: a tiny plip | m | one-shot, under 0.15 s | 4 |
-| `en.gale.gust` | A Gale shoves its neighbours forward: a short gust | f | one-shot, under 0.5 s | 3 |
-| `ui.build` | A tower is placed: a soft thunk on wet stone | n | one-shot, under 0.3 s | 3 |
-| `ui.upgrade` | An upgrade is bought: the thunk and a small rise | n | one-shot, under 0.4 s | 3 |
-| `ui.tier` | A tower opens a new tier: a brighter rise, rarer and larger than an upgrade | r | one-shot, under 0.8 s | 1 |
-| `ui.sell` | A tower is sold: the rise turned downward | n | one-shot, under 0.4 s | 2 |
-| `ui.refuse` | Not enough money: a short dull double tap, never an alarm | n | one-shot, under 0.25 s | 2 |
-| `ui.spell.ready` | A spell is ready to cast: a soft chime on D | n | one-shot, under 0.5 s | 1 |
-| `ui.click` | A button: the smallest sound of the set | n | one-shot, under 0.08 s | 2 |
+| Id | What it must say | Heard | Kind | Var | R |
+|---|---|---|---|---|---|
+| `tw.sniper.shot` | One aimed shot: a dry crack and a short air tail | f | one-shot, under 0.4 s | 4 | 1 |
+| `tw.burst.throw` | A stone thrown: a short whoosh | m | one-shot, under 0.2 s | 4 | 1 |
+| `tw.burst.splash` | The stone bursts on the ground: stony, small | m | one-shot, under 0.25 s | 5 | 1 |
+| `tw.mortar.launch` | A shell leaves the tube: a hollow thump | f | one-shot, under 0.3 s | 3 | 2 |
+| `tw.mortar.blast` | The shell lands: a low blast with falling debris; the towers' heaviest sound | f | one-shot, under 0.9 s | 4 | 1+ |
+| `tw.scorcher.flame` | A flamethrower's stream, with its lighting and its dying away | while it fires | loop, 4 s, with a start and an end | 1 | 2 |
+| `tw.aerie.launch` | A small homing missile leaves its nest: a hiss | m | one-shot, under 0.25 s | 4 | 2 |
+| `tw.aerie.hit` | The missile hits: a small pop | m | one-shot, under 0.2 s | 4 | 2 |
+| `tw.obelisk.field` | A magic field that hurts what stands in it: a low hum, barely there | while enemies are in it | loop, 6 s | 1 | 2 |
+| `sp.thunderstrike` | A tower's spell: lightning onto one enemy, a dry electric crack with no rolling boom | n | one-shot, under 1 s | 3 | 1 |
+| `sp.lightfall` | The Beacon throws its light onto a place: a bright bloom | r | one-shot, about 1.2 s | 2 | 2 |
+| `en.death.small` | A small enemy is gone: a soft puff, never gory | m | one-shot, under 0.2 s | 5 | 1 |
+| `en.death.big` | A strong enemy is gone: fuller, with a little weight | f | one-shot, under 0.5 s | 3 | 2 |
+| `en.raincloud.burst` | A Raincloud bursts into drops: a wet burst and a patter | f | one-shot, under 0.6 s | 3 | 2 |
+| `en.raindrop.death` | A Raindrop is gone: a tiny plip | m | one-shot, under 0.15 s | 4 | 2 |
+| `en.gale.gust` | A Gale shoves its neighbours forward: a short gust | f | one-shot, under 0.5 s | 3 | 2 |
+| `ui.build` | A tower is placed: a soft thunk on wet stone | n | one-shot, under 0.3 s | 3 | 1 |
+| `ui.upgrade` | An upgrade is bought: the thunk and a small rise | n | one-shot, under 0.4 s | 3 | 2 |
+| `ui.tier` | A tower opens a new tier: a brighter rise, rarer and larger than an upgrade | r | one-shot, under 0.8 s | 1 | 2 |
+| `ui.sell` | A tower is sold: the rise turned downward | n | one-shot, under 0.4 s | 2 | 2 |
+| `ui.refuse` | Not enough money: a short dull double tap, never an alarm | n | one-shot, under 0.25 s | 2 | 2 |
+| `ui.spell.ready` | A spell is ready to cast: a soft chime on D | n | one-shot, under 0.5 s | 1 | 2 |
+| `ui.click` | A button: the smallest sound of the set | n | one-shot, under 0.08 s | 2 | 2 |
 
 Silent on purpose in this set: damage over time, a status put on or worn off, a heal, an enemy's steps, the
 money of a kill, hover, selection.
@@ -157,23 +186,40 @@ the piece's identity, where its high point is and by what means, what each secti
 | | `end` | The cadence that resolves the fight | both down |
 
 The two voices interlock over one rhythm, so that the player hears a twin's part fall away as it falls and
-return as it is reborn. The ten seconds have no fixed length (a Freeze or a Silence on the standing twin
-holds its count), so `hold` is a loop with no pulse of its own and the other stems run on under it, unheard:
-a rebirth or the end can come at any moment, `boss.reborn` or `end` covers the join and the layers fade
-back in. Nothing in `hold` tells which way they will end. One motif of four to eight notes is stated in the level's music and comes back,
+return as it is reborn. One motif of four to eight notes is stated in the level's music and comes back,
 inverted or broken, in the twins': it is written down in the score, for the other levels to restate later.
 
-### Later packages of this set
+The fight is driven by the game's events, never by a clock of the music's: the count has no fixed length (a
+Freeze or a Silence on the standing twin holds it), the other twin may fall at any moment, and the player
+may skip a standstill. So every stem runs on in step from the intro to the end, heard or not, and a state
+only fades stems in and out:
 
-Where the way of making a sound is in doubt, the same cue comes by another way for a blind comparison:
-thunder, rain, the mortar's blast and one piece of music, **found** in CC0 banks and edited (package F1)
-and **made by a small open model** run locally (package L1).
+| The game says | What plays |
+|---|---|
+| The twins' round begins | `boss.arrive`; on the next bar line `intro`, then `base` + `thunder` + `lightning`; the weather's thunder is off |
+| One twin falls | `boss.twin.falls`; the stems and the rain fade out under it; `hold` |
+| A second is counted | `hold`, the standing twin's voice quietly over it, and the next `boss.bond.count` pulse |
+| The other falls too | `end`, `boss.end`, then `sig.victory`; nothing before this moment tells it from the other ending |
+| The count runs out | `boss.reborn`; the rain returns; `base` + both voices + `fury` fade in at once |
+| A twin falls again | as above (the documents do not say whether the Bond repeats; the cues do not depend on it) |
+
+Round 1 of `mus.twins` is the open bet of the whole approach, an epic boss theme from a score: eight
+sketches of the twins' theme (`mus.twins.sketch.1` to `.8`, eight bars each, a melody over a bass on plain
+instruments, for the owner to pick a tune), and the full set of stems on the sketch its composer ranks
+first.
+
+### By a second way
+
+Where the way of making a sound is in doubt, the same cue comes by another way under the same id, for a
+blind comparison: the rows marked **1+**, **found** in CC0 banks and edited to the palette and the levels
+(package F1, `"way": "found"`), in round 1; and later the same rows **made by a small open model** run
+locally (package L1), once the owner has opened its download.
 
 ## 6. What the catalogue must let the owner do
 
-Hear every sound and every variant; hear a frequent sound eight times in a row with random variants, as the
-game would play it; loop a loop and hear its join; start a music set and switch its states (building, wave,
-danger; the twins' fight from its intro through a fall, the ten seconds, a rebirth and the end); lay
+See the whole set listed, made or not yet; hear every sound and every variant; hear a frequent sound eight
+times in a row with random variants, as the game would play it; loop a loop and hear its join; start a music set and switch its states (building, wave,
+danger, and no music at all; the twins' fight through the states of section 5's table); lay
 ambience, music and effects over each other with a volume each; play a busy wave; compare the same cue made
 by two ways without knowing which is which; set a level and write a verdict (keep, change, drop) and a note
 for each sound.
