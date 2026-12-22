@@ -254,10 +254,11 @@ def strike(hz, ratios=STONE, hard=0.5, damp=1.0):
     return make
 
 
-def grains(rate, hz, fall, spread=24.0, q=0.7, tonal=0.0, wide=0.0):
+def grains(rate, hz, fall, spread=24.0, q=0.7, tonal=0.0, wide=0.0, rise=0.0012):
     """A cloud of small events, `rate` a second: drops, debris, crackle. Each is a burst of noise round a pitch within `hz`,
     dying within `fall` = (shortest, longest), up to `spread` dB under the loudest, at its own place across `wide`. Keep q
-    under 1: a narrow band beeps. `tonal`, 0 to 1, turns noise into a blip that rises, for water."""
+    under 1: a narrow band beeps. `tonal`, 0 to 1, turns noise into a blip that rises, for water. `rise` is each event's own
+    attack: long events that swell are the surges of thunder."""
     def make(n, take):
         chance = rng(*take.names, "grains")
         density = np.broadcast_to(np.maximum(0, curve(rate, n, take, "rate")), n) / RATE
@@ -273,7 +274,7 @@ def grains(rate, hz, fall, spread=24.0, q=0.7, tonal=0.0, wide=0.0):
             if tonal:
                 burst = burst * (1 - tonal) + tonal * 1.4 * np.sin(2 * np.pi * pitch * now * (1 + 0.15 * now / size))
             # A burst that begins at once is a key being pressed.
-            soft = np.sin(np.pi / 2 * np.minimum(1, now / min(0.0012, size / 4))) ** 2
+            soft = np.sin(np.pi / 2 * np.minimum(1, now / min(rise, size / 4))) ** 2
             burst *= soft * silenced(SILENCE ** (now / size)) * amplitude(-chance.uniform(0, spread))
             lay(out, place, burst[:, None] * panned(chance.uniform(-wide, wide), take.channels), take.wrap)
         return out

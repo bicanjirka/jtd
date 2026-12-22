@@ -61,7 +61,7 @@ def render(path, spec, number, again):
     measured = [sounds.measure(str(name), kind_of(spec, name), kernel.RATE) for name in names]
     if not spec["order"]:
         sounds.flag_siblings(measured)
-    whole = [m for m in measured if not is_edge(m["path"])]
+    whole = [m for m in measured if not is_edge(spec, m["path"])]
     measure, target = kernel.aim(spec)
     levels = [kernel.level_of(m["x"], measure, m["looped"]) for m in whole]
     for m in measured:
@@ -69,7 +69,7 @@ def render(path, spec, number, again):
     print(f"    {spec['id']}{' ' + spec['version'] if spec['version'] else ''}: {measure} {min(levels):.2f} to {max(levels):.2f},"
           f" target {target:g}")
     flags = [f"{m['name']}: {explained(flag, spec)}" for m in measured for flag in m["flags"]
-             if not (is_edge(m["path"]) and flag.startswith(JOINED))]
+             if not (is_edge(spec, m["path"]) and flag.startswith(JOINED))]
     if held > 0.05:
         flags.append(explained(f"HELD {held:.1f} dB under its target by the true-peak ceiling", spec))
     if number:
@@ -86,7 +86,7 @@ def render(path, spec, number, again):
 
 def kind_of(spec, name):
     """The kind sounds.py judges by: none for the edges of a loop, which are checked for faults only."""
-    if is_edge(name):
+    if is_edge(spec, name):
         return None
     if spec["loop"]:
         return "ambience" if spec["id"].startswith("amb.") else "loop"
@@ -95,8 +95,8 @@ def kind_of(spec, name):
     return "frequent" if spec["heard"] == "m" else "rare"
 
 
-def is_edge(name):
-    return re.search(r"\.(start|end)(\.\d+)?\.wav$", str(name)) is not None
+def is_edge(spec, name):
+    return spec["loop"] is not None and re.search(r"\.(start|end)(\.\d+)?\.wav$", str(name)) is not None
 
 
 def save(name, x, keep):

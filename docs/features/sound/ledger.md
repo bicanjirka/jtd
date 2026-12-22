@@ -9,3 +9,31 @@ decides on credits; instruments and tools as `first-set.md` section 1 allows; co
 | `set1/E1/r*/sig.life.lost*` | `recipes/E1/signals.py` | Apache-2.0 | jTD |
 | `set1/E2/r*/tw.burst.splash*` | `recipes/E2/towers.py` | Apache-2.0 | jTD |
 | `set1/E2/r*/ui.build*` | `recipes/E2/ui.py` | Apache-2.0 | jTD |
+| `set1/F1/r1/boss.thunder.clap.wav` | https://archive.org/details/Vancouver_Thunder_September-5-2013 | CC0 1.0 Universal | Lee Rosevere |
+| `set1/M1/r*/**/mus.ridge.B*` | `recipes/M1/ridge_b.py`, with `recipes/music/`; no sample file | Apache-2.0 | jTD |
+| `set1/M1/r*/**/mus.ridge.C*` | `recipes/M1/ridge_c.py`, with `recipes/music/` and the soundfont below | Apache-2.0; its sampled instruments MIT, whose notices go with the sound | jTD; sounds by Frank Wen, Michael Cowgill, S. Christian Collins and others |
+| `soundfonts/MuseScore_General/MuseScore_General.sf3` (0.2, 38 MB, sha256 5b85b6c2…6fa3) | https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/ | MIT, licence file beside it | Frank Wen, Michael Cowgill, S. Christian Collins; temple blocks Ethan Winer, drumline cymbals Michael Schorsch |
+| `tools/fluidsynth/` (2.6.4, win10-x64-cpp11, 9 MB) | https://github.com/FluidSynth/fluidsynth/releases/tag/v2.6.4 | LGPL-2.1-or-later; run as a separate program | Peter Hanappe and others |
+| `set1/F1/r1/amb.thunder.far.1.wav` | https://commons.wikimedia.org/wiki/File:Tonitrus.ogg | Public domain, released by its author | Mysid |
+| `set1/F1/r1/amb.thunder.far.2.wav` | https://www.nps.gov/romo/learn/photosmultimedia/sounds-ambient-soundscapes.htm | Public domain (National Park Service; credit asked for where appropriate) | J. Job, National Park Service |
+| `set1/F1/r1/amb.thunder.far.3.wav` | https://www.nps.gov/romo/learn/photosmultimedia/sounds-ambient-soundscapes.htm | Public domain (National Park Service; credit asked for where appropriate) | J. Job, National Park Service |
+| `set1/F1/r1/amb.thunder.far.4.wav` | https://www.nps.gov/romo/learn/photosmultimedia/sounds-ambient-soundscapes.htm | Public domain (National Park Service; credit asked for where appropriate) | J. Job, National Park Service |
+| `set1/F1/r1/amb.rain.wav` | https://archive.org/details/aporee_71321_83209 | Public Domain Mark 1.0, weaker than CC0: replace before anything ships | jmfosterpdx |
+| `set1/F1/r1/amb.wind.wav` | https://www.nps.gov/romo/learn/photosmultimedia/sounds-ambient-soundscapes.htm | Public domain (National Park Service; credit asked for where appropriate) | J. Job, National Park Service |
+| `set1/F1/r1/tw.mortar.blast.1.wav` | https://opengameart.org/content/25-cc0-bang-firework-sfx | CC0 | rubberduck |
+| `set1/F1/r1/tw.mortar.blast.2.wav` | https://opengameart.org/content/25-cc0-bang-firework-sfx | CC0 | rubberduck |
+| `set1/F1/r1/tw.mortar.blast.3.wav` | https://opengameart.org/content/25-cc0-bang-firework-sfx | CC0 | rubberduck |
+| `set1/F1/r1/tw.mortar.blast.4.wav` | https://opengameart.org/content/25-cc0-bang-firework-sfx | CC0 | rubberduck |
+| `set1/F1/r1/mus.ref.boss.wav` | https://opengameart.org/content/determined-pursuit-epic-orchestra-loop | CC0 | Emma_MA |
+| `set1/E1/r*/amb.wind*` | `recipes/E1/ambience.py` | Apache-2.0 | jTD |
+| `set1/E1/r*/amb.thunder.far*` | `recipes/E1/ambience.py` | Apache-2.0 | jTD |
+| `set1/E1/r*/boss.thunder.clap*` | `recipes/E1/boss.py` | Apache-2.0 | jTD |
+| `set1/E1/r*/boss.twin.falls*` | `recipes/E1/boss.py` | Apache-2.0 | jTD |
+| `set1/E1/r*/boss.bond.count*` | `recipes/E1/boss.py` | Apache-2.0 | jTD |
+| `set1/E1/r*/boss.reborn*` | `recipes/E1/boss.py` | Apache-2.0 | jTD |
+| `set1/E1/r*/sig.wave.start*` | `recipes/E1/signals.py` | Apache-2.0 | jTD |
+| `set1/E2/r*/en.death.small*` | `recipes/E2/enemies.py` | Apache-2.0 | jTD |
+| `set1/E2/r*/sp.thunderstrike*` | `recipes/E2/spells.py` | Apache-2.0 | jTD |
+| `set1/E2/r*/tw.burst.throw*` | `recipes/E2/towers.py` | Apache-2.0 | jTD |
+| `set1/E2/r*/tw.sniper.shot*` | `recipes/E2/towers.py` | Apache-2.0 | jTD |
+| `set1/E2/r*/tw.mortar.blast*` | `recipes/E2/towers.py` | Apache-2.0 | jTD |

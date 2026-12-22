@@ -1,5 +1,5 @@
 """The signals of a wave, the lives and the level's end. Pitched ones take their notes from D Dorian and never vary in pitch."""
-from kernel import MALLET, layer, noise, note, sound, strike, tone
+from kernel import MALLET, grains, layer, noise, note, sound, strike, tone
 
 LIFE_LOST = sound(
     "sig.life.lost",
@@ -12,4 +12,20 @@ LIFE_LOST = sound(
     vary=dict(gain=2, time=8, colour=20),
     listen_for="Two low notes falling, F to D: whether it is known at once for a loss in the middle of a wave, and never harsh.")
 
-SOUNDS = [LIFE_LOST]
+HORN = dict(shape="saw", voices=(-5, 4))
+
+WAVE_START = sound(
+    "sig.wave.start",
+    layer("one", tone(note("D4"), **HORN), below=[(0, 700), (0.05, 1500), (0.2, 900)], attack=0.012, hold=0.07, fall=0.3, gain=-4),
+    layer("two", tone(note("G4"), **HORN), at=0.14, below=[(0, 800), (0.05, 1800), (0.2, 1000)], attack=0.012, hold=0.07, fall=0.3,
+          gain=-3),
+    layer("three", tone(note("A4"), **HORN), at=0.28, below=[(0, 800), (0.18, 2400), (0.7, 900)], attack=0.018, hold=0.24, fall=0.6,
+          gain=0),
+    layer("under", tone(note("D3"), "triangle"), at=0.28, attack=0.03, hold=0.2, fall=0.6, gain=-7),
+    # The towers wake in a ripple under the last note.
+    layer("wake", grains([(0, 14), (0.5, 26), (0.6, 0)], hz=(700, 2600), fall=(0.015, 0.05), spread=10), at=0.2, fall=1.6, gain=-15),
+    heard="r", level="signal", seconds=1.15, variants=2, air=-17, drive=2, vary=dict(gain=2, time=7, colour=25),
+    listen_for="Three notes rising, D, G, A, the last one held: whether it calls without alarming, and whether it can be "
+               "heard twenty times in a level.")
+
+SOUNDS = [LIFE_LOST, WAVE_START]

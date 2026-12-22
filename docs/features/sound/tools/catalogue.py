@@ -189,7 +189,7 @@ class Audio:
         # The page takes a loop's end from the master, not from what the decoder returns.
         file = {"src": served.as_posix(), "seconds": round(seconds, 6), "rate": rate}
         part = re.search(r"\.(start|end)(\.\d+)?$", master.stem)
-        return file | ({"part": part[1]} if part else {})
+        return file | ({"part": part[1]} if part and record["kind"] == "loop" else {})
 
     def write(self, master, target, packed):
         target.parent.mkdir(parents=True, exist_ok=True)
