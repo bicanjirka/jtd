@@ -459,7 +459,7 @@ const Engine = (() => {
   function writeOut(scene) {
     const random = seeded(scene.seed), events = [];
     const add = (rule, at) => {
-      events.push({id: rule.id, at, pick: random(), pitch: random() * 2 - 1});
+      events.push({id: rule.id, stand_in: rule.stand_in, at, pick: random(), pitch: random() * 2 - 1});
       for (const next of rule.then || []) events.push({id: next.id, at: at + next.after, pick: random(), pitch: random() * 2 - 1});
     };
     for (const rule of scene.effects) {
@@ -474,6 +474,9 @@ const Engine = (() => {
     }
     return events.filter(event => event.at < scene.seconds).sort((a, b) => a.at - b.at);
   }
+
+  /** The sound an event plays: its own, or the one the script lets stand in until its own is made. */
+  const playedAs = (event, find) => find(event.id) ? event.id : event.stand_in;
 
   /** What a game would refuse or turn down when one sound plays too often at once. */
   class Limits {
@@ -498,7 +501,7 @@ const Engine = (() => {
       this.crew = new Crew();
     }
     files() {
-      return this.events.flatMap(event => this.find(event.id)?.files || []);
+      return this.events.flatMap(event => this.find(playedAs(event, this.find))?.files || []);
     }
     start(loaded, {volume = 1, to = master} = {}) {
       this.loaded = loaded;
@@ -531,23 +534,23 @@ const Engine = (() => {
       }
     }
     fire(event, when) {
-      const found = this.find(event.id);
+      const id = playedAs(event, this.find), found = this.find(id);
       if (!found) return;
       if (event.until) {
         hold(found.files, this.loaded, {when, gain: found.gain, to: this.out, crew: this.crew}).stop(this.base + event.until);
         return;
       }
-      const share = this.limits.admit(event.id, when);
+      const share = this.limits.admit(id, when);
       if (this.limited && !share) {
         this.refused++;
         return;
       }
-      const index = pick(found.files.length, this.last.get(event.id) ?? -1, () => event.pick);
-      this.last.set(event.id, index);
+      const index = pick(found.files.length, this.last.get(id) ?? -1, () => event.pick);
+      this.last.set(id, index);
       const played = voice(this.loaded.get(found.files[index].src), {
         when, gain: found.gain * (this.limited ? share : 1), rate: Math.pow(2, event.pitch * 30 / 1200), to: this.out, crew: this.crew
       });
-      this.limits.took(event.id, played);
+      this.limits.took(id, played);
       this.played++;
     }
   }

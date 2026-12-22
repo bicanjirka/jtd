@@ -1,6 +1,6 @@
 """Builds the sound catalogue's site from the makers' manifests: python docs/features/sound/tools/catalogue.py
 
-Needs ffmpeg on the path and nothing from requirements.txt. Exit code 1 means that something listed was left out.
+Needs ffmpeg on the path and the libraries of requirements.txt, which measure the loudness of rival takes. Exit code 1 means that something listed was left out.
 """
 import argparse
 import json
@@ -12,6 +12,8 @@ import wave
 from collections import Counter
 from pathlib import Path
 
+import sounds
+
 SOUND = Path(__file__).resolve().parent.parent
 AUDITION = SOUND / "audition"
 SET = AUDITION / "set1"
@@ -19,6 +21,7 @@ SOURCE = SOUND / "catalogue"
 SITE = AUDITION / "catalogue" / "site"
 FIXTURE = "fixture"
 LONGEST_WAV_SECONDS = 2.0
+INTEGRATED_FROM_SECONDS = 3.0
 MIB = 1024 * 1024
 MOST_FILES, MOST_BYTES, MOST_FILE_BYTES = 256, 64 * MIB, 32 * MIB
 NEEDED = ("id", "package", "round", "category", "heard", "kind", "way", "files")
@@ -49,6 +52,7 @@ def main():
     ways = Counter(entry["id"] for entry in entries)
     for entry in entries:
         entry["second_way_coming"] = entry.pop("first_round", "").endswith("+") and ways[entry["id"]] == 1
+    match_loudness(entries, audio.masters)
     waiting = list(unmade(plan, entries))
     write_lines("catalogue.json", entries)
     write_lines("unmade.json", waiting)
@@ -147,6 +151,30 @@ def unmade(plan, entries):
             yield {"id": key, "category": categories.get(prefix, prefix), **told}
 
 
+def match_loudness(entries, masters):
+    """Gives every file of a sound made in several ways the gain that brings it to the quietest file's loudness."""
+    rivals = {}
+    for entry in entries:
+        rivals.setdefault(entry["id"], []).append(entry)
+    for name, ways in rivals.items():
+        if len(ways) < 2:
+            continue
+        files = [(way, file) for way in ways for file in way["files"] if "part" not in file]
+        integrated = min(file["seconds"] for _, file in files) >= INTEGRATED_FROM_SECONDS
+        measured = [loudness_of(masters[file["src"]], way["kind"] == "loop", integrated) for way, file in files]
+        quietest = min(measured)
+        for (_, file), level in zip(files, measured):
+            file["match_db"] = round(quietest - level, 1) + 0.0  # never "-0.0"
+        print(f"{name}, matched at {quietest:.1f} LUFS ({'integrated' if integrated else 'loudest 200 ms'}):",
+              "; ".join(f"{way['way']} {[file.get('match_db') for file in way['files']]} dB" for way in ways))
+
+
+def loudness_of(master, looped, integrated):
+    samples, rate = sounds.load(str(master))
+    loudest, whole = sounds.loudness(samples, rate, looped)
+    return whole if integrated and whole is not None else loudest
+
+
 def page_entry(record, before, plan, audio):
     files = audio.serve(record)
     if not files:
@@ -165,7 +193,7 @@ def page_entry(record, before, plan, audio):
 class Audio:
     def __init__(self, keep_wav, problems):
         self.keep_wav, self.problems = keep_wav, problems
-        self.served = {}
+        self.served, self.masters = {}, {}
 
     def serve(self, record):
         files = [self.serve_file(record, name) for name in record["files"]]
@@ -186,6 +214,7 @@ class Audio:
             self.served[served] = self.write(master, SITE / served, packed)
         if not self.served[served]:
             return None
+        self.masters[served.as_posix()] = master
         # The page takes a loop's end from the master, not from what the decoder returns.
         file = {"src": served.as_posix(), "seconds": round(seconds, 6), "rate": rate}
         part = re.search(r"\.(start|end)(\.\d+)?$", master.stem)

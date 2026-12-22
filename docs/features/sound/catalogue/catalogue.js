@@ -7,7 +7,11 @@ const GROUPS = {
   boss: 'The boss fight', tower: 'Towers', spell: 'Spells', enemy: 'Enemies', signal: 'Signals', ambience: 'Rain, wind and thunder',
   ui: 'Buttons and building', interface: 'Buttons and building', music: 'Music in one piece'
 };
-const MINUTES = {scene: 2, set: 3, tunes: 3, idea: 1, comparison: 0.7, sound: 0.4};
+/** What a part of the work takes, listening twice and answering; a comparison's and the tunes' own come from their lengths. */
+const MINUTES = {scene: 3, set: 2.5, silent: 0.5, fight: 4, idea: 1, sound: 0.5};
+const SITTING = 15;
+const MADE = {code: 'written as code', found: 'cut from a recording', score: 'written as notes and played by a program'};
+const TOO_LOUD = 'The mix went over full volume, which can crackle: ';
 const TRIES = ['boss-health', 'pause', 'time-back'].map(name => ({id: 'mech.' + name, way: 'tryout', round: 1}));
 const SHORT = 2, OFF = -30;
 
@@ -19,7 +23,7 @@ function h(tag, props, ...children) {
     else if (name in element && name !== 'list') element[name] = value;
     else element.setAttribute(name, value);
   }
-  element.append(...children.flat().filter(child => child !== null && child !== undefined && child !== false));
+  element.append(...children.flat(9).filter(child => child !== null && child !== undefined && child !== false));
   return element;
 }
 const button = (text, onclick, className = '') => h('button', {type: 'button', onclick, className}, text);
@@ -60,7 +64,7 @@ function answer(path, change, wait = 0) {
   answers.docs[path] = {...answers.docs[path], ...change, listening_on: $('ears').value, saved_at: new Date().toISOString()};
   answers.unsent.add(path);
   remember();
-  showLeft();
+  showPlan();
   clearTimeout(answers.timers[path]);
   answers.timers[path] = setTimeout(() => send(path), wait);
   showSaving();
@@ -116,7 +120,7 @@ async function connect() {
       if (news) {
         remember();
         showGeneral();
-        showLeft();
+        showPlan();
         if (!stage && !$('view').contains(document.activeElement)) render();
       }
       if (snapshot.metadata.fromCache) return;
@@ -128,7 +132,7 @@ async function connect() {
 }
 
 /* The catalogue: takes (one sound made one way), music sets, and comparisons of takes that share an id. */
-let takes = [], tunes = [], unmade = [], sets = [], comparisons = [], machines = [], world = null, scene = null;
+let takes = [], tunes = [], references = [], unmade = [], sets = [], comparisons = [], machines = [], world = null, scene = null;
 const pathOf = subject => 'ratings/' + asId([subject.id, subject.way, 'r' + subject.round].join('_'));
 const rating = subject => answers.docs[pathOf(subject)] || {};
 const gainOf = subject => rating(subject).gain_db || 0;
@@ -142,10 +146,11 @@ function shuffled(ways) {
   return ways.toSorted((a, b) => hash(a.id + a.way + a.round) - hash(b.id + b.way + b.round));
 }
 function arrange(records) {
-  const stems = records.filter(record => record.stem);
-  tunes = records.filter(record => record.category === 'sketch')
+  tunes = records.filter(record => record.category === 'sketch' || /\.sketch\.\d+$/.test(record.id))
     .sort((a, b) => a.id.localeCompare(b.id, 'en', {numeric: true}));
-  takes = records.filter(record => !record.stem && !tunes.includes(record));
+  references = records.filter(record => record.category === 'reference');
+  const stems = records.filter(record => record.stem && !tunes.includes(record));
+  takes = records.filter(record => ![...stems, ...tunes, ...references].includes(record));
   sets = [...group(stems, stem => stem.set + '|' + stem.way).values()].map(list => ({
     id: list[0].set, way: list[0].way, stems: list, round: Math.max(...list.map(stem => stem.round)),
     changed: list.some(stem => stem.before)
@@ -155,6 +160,8 @@ function arrange(records) {
     set.table = machines.find(machine => machine.sets.includes(set.id)) || {
       start: 'all', free: true, about: {}, short: {}, states: {all: {label: 'All layers', stems: set.stems.map(stem => stem.stem)}}
     };
+    const order = Object.values(set.table.states).flatMap(state => [...state.once || [], ...state.stems]);
+    set.stems.sort((a, b) => order.indexOf(a.stem) - order.indexOf(b.stem));
     set.others = sets.filter(other => other.id === set.id).length > 1;
   });
   comparisons = [...group(takes, take => take.id).values()].filter(ways => ways.length > 1).map(ways => {
@@ -164,6 +171,19 @@ function arrange(records) {
   comparisons.forEach(comparison => comparison.ways.forEach(take => { take.comparison = comparison; }));
   scene = {...world.scenes[0], way: 'scene', round: Math.max(...records.map(record => record.round))};
 }
+const madeBy = way => {
+  const [first, ...rest] = way.split(', ');
+  return [MADE[first] || first, ...rest].join(', ');
+};
+/** Whose recording it is and on what terms, word for word as its maker recorded them; null for what was made for this game. */
+function origin(record, what = 'A recording by ') {
+  const links = String(record.source || '').split('; ').filter(part => /^https?:\/\//.test(part));
+  if (!links.length) return null;
+  return h('p', {className: 'soft'}, what + (record.author || 'an author not named') + '. Licence: ' + (record.licence || 'not named') + '. From ',
+    links.map((link, i) => [i > 0 && ', ', h('a', {href: link}, new URL(link).hostname)]));
+}
+const stoodOut = (flags, of = '') => flags.length > 0 && h('details', {className: 'soft'},
+  h('summary', {}, 'What stood out in the measurements' + of + ' (' + flags.length + ')'), flags.map(flag => h('p', {}, flag)));
 const best = comparison => answers.docs[comparison.path]?.best;
 /** Of a sound made in several ways only the one the owner prefers still needs a rating. */
 const toRate = take => !take.comparison || best(take.comparison) === take.way;
@@ -184,37 +204,73 @@ const ranking = () => answers.docs[rankingPath()]?.favourites || [];
 const tunesJudged = () => Boolean(ranking()[0]) || tunes.every(rated);
 const anchor = name => 'sounds-' + name.toLowerCase().replace(/[^a-z]+/g, '-');
 
-function showLeft() {
-  const first = sets.filter(set => set.table.free), later = sets.filter(set => !set.table.free);
+/** The whole listening in its order, cut into sittings. Built from what exists and not from what is answered, so a sitting keeps its content. */
+function sittings() {
+  const levels = sets.filter(set => set.table.free), fights = sets.filter(set => !set.table.free);
+  const part = (name, link, minutes, done) => ({name, link, minutes, done});
   const parts = [
-    ['Busy wave', 'wave', [scene], MINUTES.scene, rated], ['The level\'s music', 'music', first, MINUTES.set, rated],
-    ['The boss\'s music', 'music', later, MINUTES.set, rated],
-    ['A tune for the twins', 'music-tunes', tunes.length ? [tunes] : [], MINUTES.tunes, tunesJudged],
-    ['Mechanics to try', 'music-tries', TRIES, MINUTES.idea, rated], ['Made in several ways', 'compare', comparisons, MINUTES.comparison, best],
-    ...takeGroups().map(([name, list]) => [name, anchor(name), list.filter(toRate), MINUTES.sound, rated])
-  ].filter(([, , list]) => list.length);
-  let minutes = 0, count = 0;
-  const bars = parts.map(([name, link, list, each, done]) => {
-    const left = list.filter(item => !done(item)).length;
-    minutes += left * each;
-    count += left;
-    return h('a', {href: '#' + link}, h('span', {}, name + ': ' + (left ? left + ' left' : 'done')),
-      h('i', {}, h('b', {style: 'width:' + 100 * (list.length - left) / list.length + '%'})));
-  });
-  const sittings = Math.ceil(minutes / 15);
-  $('left').replaceChildren(h('p', {}, !count ? 'Everything is rated. Thank you.' : count + ' left to rate, about ' + Math.ceil(minutes) + ' minutes'
-    + (sittings > 1 ? ', in ' + sittings + ' sittings.' : '.') + (rated(scene) ? '' : ' Begin with the busy wave and the level\'s music.')), ...bars);
+    part('The busy wave' + (levels.length > 1 ? ', once with each of ' + levels.length + ' choices of music' : ''), 'wave', MINUTES.scene, () => rated(scene)),
+    ...levels.map(set => part('The level\'s music, each choice by itself', 'music', set.stems.length ? MINUTES.set : MINUTES.silent, () => rated(set))),
+    ...comparisons.map(comparison => part('Blind comparisons', 'compare', comparisonMinutes(comparison), () => best(comparison))),
+    ...fights.map(set => part('The twins\' fight', 'music-fight', MINUTES.fight, () => rated(set))),
+    ...(tunes.length ? [part('A tune for the twins', 'music-tunes', tunes.reduce((sum, tune) => sum + tune.files[0].seconds * 1.5 + 8, 0) / 60, tunesJudged)] : []),
+    ...TRIES.map(idea => part('Mechanics to try', 'music-tries', MINUTES.idea, () => rated(idea))),
+    ...takeGroups().flatMap(([name, list]) => [...group(list, take => take.id).values()].map(ways => part(name, anchor(name), MINUTES.sound, () => settled(ways))))
+  ];
+  const first = cut(parts, SITTING)[0], rest = parts.slice(first.length), total = minutesOf(rest);
+  return [first, ...(rest.length ? cut(rest, total / Math.ceil(total / SITTING)) : [])];
+}
+const minutesOf = parts => parts.reduce((sum, part) => sum + part.minutes, 0);
+/** In order, each sitting as near to `share` as its parts allow and never over the most a sitting may take. */
+function cut(parts, share) {
+  const made = [[]];
+  for (const next of parts) {
+    const spent = minutesOf(made.at(-1)), over = share < SITTING && spent + next.minutes / 2 > share;
+    if (made.at(-1).length && (over || spent + next.minutes > SITTING)) made.push([]);
+    made.at(-1).push(next);
+  }
+  return made;
+}
+/** Each way heard one and a half times, a long one for its first twenty seconds, a short one often, and a moment to choose. */
+function comparisonMinutes({ways}) {
+  const heard = ways.reduce((sum, way) => sum + Math.min(20, Math.max(4, way.files.find(file => !file.part).seconds)), 0);
+  return (heard * 1.5 + 20) / 60;
+}
+const settled = ways => {
+  const comparison = ways[0].comparison;
+  return comparison ? Boolean(best(comparison)) && ways.filter(toRate).every(rated) : rated(ways[0]);
+};
+function showPlan() {
+  const all = sittings(), left = parts => parts.filter(part => !part.done()), minutes = parts => Math.max(1, Math.round(minutesOf(parts)));
+  const at = all.findIndex(parts => left(parts).length);
+  const steps = parts => h('ol', {}, [...group(parts, part => part.name)].map(([name, same]) => {
+    const open = left(same);
+    return h('li', {}, h('a', {href: '#' + same[0].link}, h('span', {}, name),
+      h('small', {}, open.length ? open.length + (open.length < same.length ? ' of ' + same.length : '') + ' to answer, about ' + minutes(open) + ' min' : 'done'),
+      h('i', {}, h('b', {style: 'width:' + 100 * (same.length - open.length) / same.length + '%'}))));
+  }));
+  if (at < 0) {
+    $('plan').replaceChildren(h('p', {}, 'Everything is answered. Thank you.'));
+    return;
+  }
+  const begun = left(all[at]).length < all[at].length;
+  $('plan').replaceChildren(
+    h('h2', {}, (at === 0 && !begun ? 'Your first sitting: about ' : 'Sitting ' + (at + 1) + ' of ' + all.length + ': about ') + minutes(left(all[at])) + ' minutes' + (begun ? ' left' : '')),
+    h('p', {}, 'Go through these in order.'), steps(all[at]),
+    ...all.slice(at + 1).map((parts, i) => h('details', {}, h('summary', {}, 'Later, sitting ' + (at + i + 2) + ' of ' + all.length + ': about ' + minutes(left(parts)) + ' minutes'), steps(parts))));
 }
 
 /* One long thing plays at a time (a loop, a row of eight, a set, the wave); a single sound plays over it. */
-let stage = null, single = null, turn = 0;
+let stage = null, single = null, turn = 0, asked = 0;
 function clearStage() {
   turn++;
+  asked++;
   stage?.stop();
   stage = null;
 }
 async function perform(files, begin, owner) {
   clearStage();
+  endSingle();
   const mine = turn;
   try {
     await Engine.open(takes[0]?.files[0].rate || sets[0]?.stems[0].files[0].rate || 44100);
@@ -227,12 +283,19 @@ async function perform(files, begin, owner) {
     if (mine === turn) say('That did not play: ' + fault.message, true);
   }
 }
-async function playOnce(file, gain, note = '', owner = null) {
+function endSingle() {
+  single?.stop();
+  single?.over?.();
+  single = null;
+}
+async function playOnce(file, gain, note = '', owner = null, over = null) {
+  const mine = ++asked;
   try {
     await Engine.open(file.rate);
     const buffer = await Engine.load(file);
-    single?.stop();
-    single = Object.assign(Engine.voice(buffer, {gain}), {owner});
+    if (mine !== asked) return null;
+    endSingle();
+    single = Object.assign(Engine.voice(buffer, {gain}), {owner, over});
     say(note);
     return single;
   } catch (fault) {
@@ -242,10 +305,15 @@ async function playOnce(file, gain, note = '', owner = null) {
 let refreshTries = null;
 setInterval(() => {
   stage?.tick?.();
+  if (single && single.ends < Engine.now()) {
+    endSingle();
+    say('');
+  }
   refreshTries?.();
 }, 100);
 function silenceAll() {
   clearStage();
+  endSingle();
   Engine.silence();
   say('');
 }
@@ -345,10 +413,11 @@ function soundCard(take) {
   return h('article', {},
     h('h3', {}, take.say || take.id),
     h('p', {className: 'soft'}, [take.id, 'heard: ' + (HEARD[take.heard] || take.heard), take.files.find(f => !f.part)?.seconds.toFixed(2) + ' s', 'round ' + take.round,
-      take.comparison && 'made by: ' + take.way].filter(Boolean).join(' · ')),
+      madeBy(take.way)].filter(Boolean).join(' · ')),
     take.listen_for && h('p', {}, 'Listen for: ' + take.listen_for),
     take.second_way_coming && h('p', {className: 'soft'}, 'A second way of making this is coming, to compare with this one.'),
-    take.flags.map(flag => h('p', {className: 'soft'}, 'A measurement stood out: ' + flag)),
+    origin(take),
+    stoodOut(take.flags),
     take.before && [lastTime(take, take.before.round), h('p', {className: 'soft'}, 'Before, round ' + take.before.round + ':'),
       ...(loops ? play(take.before.files, 'the old one') : [h('div', {className: 'row'}, take.before.files.map((file, i) => button('Old ' + (i + 1), () => playOnce(file, gain(), '', take))))]),
       h('p', {className: 'soft'}, 'Now, round ' + take.round + ':')],
@@ -383,7 +452,7 @@ function soundsView() {
   return [h('div', {className: 'row'}, pickers), !count && h('p', {}, 'Nothing here is left to rate. Choose All to hear everything again.'), ...groups];
 }
 
-const shortName = set => (set.table?.short?.[set.id] || set.id) + (set.others ? ', ' + set.way : '');
+const shortName = set => (set.table?.short?.[set.id] || set.id) + (set.others ? ', ' + madeBy(set.way) : '');
 /** The set's table with one more state, in which a boss's health brings the layers in, if the set has layers enough. */
 function tableOf(set, states = set.table.states) {
   const health = set.table.health, has = name => set.stems.some(stem => stem.stem === name);
@@ -420,7 +489,11 @@ function musicPanel(set) {
       return {
         deck,
         level: value => Engine.glide(machine.music, value),
-        tick: () => { deck.tick(); show(); },
+        tick() {
+          deck.tick();
+          show();
+          if (Engine.peak() >= 1) say(TOO_LOUD + 'turn this music down.', true);
+        },
         stop: () => { machine = null; Engine.silence(); show(); }
       };
     });
@@ -451,7 +524,7 @@ function musicPanel(set) {
   const silentShots = [...Engine.shotIds(set.table), ...(first ? [] : world.ambience.loops)].filter(id => !takes.some(take => take.id === id));
   const element = h('article', {className: 'wide'},
     h('h3', {}, about),
-    h('p', {className: 'soft'}, [set.id, first && 'round ' + set.round, first?.key, first?.bpm && first.bpm + ' beats a minute', set.others && 'made by: ' + set.way].filter(Boolean).join(' · ')),
+    h('p', {className: 'soft'}, [set.id, first && 'round ' + set.round, first?.key, first?.bpm && first.bpm + ' beats a minute', set.others && madeBy(set.way), first && 'licence: ' + [...new Set(set.stems.map(stem => stem.licence))].join('; ')].filter(Boolean).join(' · ')),
     set.changed && lastTime(set, set.round - 1),
     h('div', {className: 'row'}, button('Start', () => begin(set.table.start), 'go'), button('Stop', silenceAll),
       tick('Rain and wind under it', ambience, on => { ambience = on; if (machine) Engine.glide(machine.beds, on ? 1 : 0); }),
@@ -465,12 +538,13 @@ function musicPanel(set) {
       mark.value = heard(stem.stem).verdict;
       mark.addEventListener('change', () => saveStem(stem.stem, {verdict: mark.value}));
       return h('div', {className: 'stem'},
-        h('p', {className: 'soft'}, [stem.say, stem.listen_for && 'Listen for: ' + stem.listen_for, ...stem.flags.map(flag => 'A measurement stood out: ' + flag)].filter(Boolean).join('. ')),
+        h('p', {className: 'soft'}, [stem.say, stem.listen_for && 'Listen for: ' + stem.listen_for].filter(Boolean).join('. ')),
         slider(stem.stem, {min: OFF, max: 6, value: heard(stem.stem).gain_db, show: inDb, change: db => {
           machine?.volume(stem.stem, loud(db));
           saveStem(stem.stem, {gain_db: db}, 600);
         }}), mark);
     }),
+    stoodOut(set.stems.flatMap(stem => stem.flags.map(flag => stem.stem + ': ' + flag))),
     unmadeStems(set.id),
     rateBlock(set, first && (value => machine && Engine.glide(machine.music, value))));
   return {element, begin, set, state: () => machine?.status().name};
@@ -559,7 +633,7 @@ function tunesPanel() {
   const places = ['First', 'Second', 'Third'], shows = [], players = [];
   const play = async (tune, i) => {
     clearStage();
-    const played = await playOnce(tune.files[0], Engine.amp(gainOf(tune)), 'Tune ' + (i + 1) + ' is playing.', tune);
+    const played = await playOnce(tune.files[0], Engine.amp(gainOf(tune)), 'Tune ' + (i + 1) + ' is playing.', tune, () => players[i].classList.remove('on'));
     if (played) players.forEach((b, at) => b.classList.toggle('on', at === i));
   };
   const rank = (id, at) => {
@@ -574,7 +648,7 @@ function tunesPanel() {
     shows.push(() => marks.forEach((mark, at) => mark.setAttribute('aria-pressed', ranking()[at] === tune.id)));
     return h('article', {}, h('h3', {}, 'Tune ' + (i + 1)), h('p', {className: 'soft'}, tune.id + ' · round ' + tune.round),
       tune.listen_for && h('p', {}, 'Listen for: ' + tune.listen_for),
-      tune.flags.map(flag => h('p', {className: 'soft'}, 'A measurement stood out: ' + flag)),
+      stoodOut(tune.flags),
       h('div', {className: 'row'}, 'Your choice:', marks),
       rateBlock(tune, value => { if (single?.owner === tune) Engine.glide(single.level, value); }));
   });
@@ -585,14 +659,24 @@ function tunesPanel() {
     h('p', {}, 'Short sketches on plain instruments: judge the tune, not the sound. Name your first choice, and a second and third if you have them. A verdict on each is welcome, not needed.'),
     h('div', {className: 'row'}, players), h('div', {className: 'cards'}, cards));
 }
+/** Music by people, to hold the game's own against. It is no candidate, so nothing here asks for a verdict. */
+function referencesPanel() {
+  return h('section', {id: 'music-reference'}, h('h2', {}, 'For reference: a boss piece by a human composer'),
+    h('p', {}, 'Not made for this game and not a candidate for it, so there is nothing to rate. It shows what a finished piece of this kind is, to hold the game\'s own music against.'),
+    references.map(piece => h('article', {className: 'wide'}, h('h3', {}, 'By ' + (piece.author || 'an author not named')),
+      h('p', {className: 'soft'}, piece.id + ' · ' + piece.files[0].seconds.toFixed(0) + ' s'),
+      piece.listen_for && h('p', {}, 'Listen for: ' + piece.listen_for), origin(piece, 'A piece by '), stoodOut(piece.flags),
+      h('div', {className: 'row'}, loopButtons(piece.files, () => 1, 'it', piece)))));
+}
 function musicView() {
   const level = directions(sets.filter(set => set.table.free)), fights = sets.filter(set => !set.table.free).map(musicPanel);
   return [h('h2', {}, 'The music, as the game would switch it'),
   h('p', {}, 'All layers of a piece run together from its start; the game only turns them up and down.'),
   level.elements,
-  tunes.length > 0 && tunesPanel(),
-  sets.some(set => !set.table.free) && h('h2', {}, 'The twins\' fight'),
+  sets.some(set => !set.table.free) && h('h2', {id: 'music-fight'}, 'The twins\' fight'),
   fights.map(panel => panel.element),
+  references.length > 0 && referencesPanel(),
+  tunes.length > 0 && tunesPanel(),
   triesPanel('music', [...level.starters(), ...fights.filter(({set}) => tableOf(set).states.health).map(({set, begin}) => ({label: shortName(set), start: () => begin('health')}))]),
   [...new Set(unmade.filter(stem => stem.set && !sets.some(set => set.id === stem.set)).map(stem => stem.set))].map(id =>
     h('section', {}, h('h3', {}, id + ', not made yet'), unmadeStems(id)))];
@@ -604,7 +688,10 @@ function waveView() {
   let chosen = levels[0], heard = null, limited = true, running = null, over = 0;
   const now = h('p', {className: 'now'}, 'Stopped'), counts = h('p', {className: 'soft'});
   const needs = [...new Set([...world.ambience.loops, ...world.ambience.sometimes.map(rule => rule.id), ...scene.effects.flatMap(rule => [rule.id, ...(rule.then || []).map(next => next.id)])])];
-  const missing = needs.filter(id => !takes.some(take => take.id === id));
+  const made = id => takes.some(take => take.id === id), missing = needs.filter(id => !made(id));
+  const saying = id => unmade.find(sound => sound.id === id)?.say || id;
+  const stoodFor = scene.effects.filter(rule => rule.stand_in && !made(rule.id) && made(rule.stand_in));
+  const unsettled = comparisons.filter(comparison => needs.includes(comparison.id) && !best(comparison));
 
   function begin() {
     const stems = Object.fromEntries((chosen?.stems || []).map(stem => [stem.stem, {file: stem.files[0], seconds: stem.files[0].seconds}]));
@@ -630,7 +717,7 @@ function waveView() {
           if (!deck.paused) second = Math.max(0, Math.floor(Engine.now() - effects.base));
           now.textContent = 'Second ' + second + ' of ' + scene.seconds + (deck.paused ? ', paused' : '');
           counts.textContent = effects.played + ' effects played, ' + effects.refused + ' held back by the limits.'
-            + (over ? ' The mix went over full volume, which can crackle: turn All down.' : '');
+            + (over ? ' ' + TOO_LOUD + 'turn All down.' : '');
         },
         stop() { running = null; Engine.silence(); now.textContent = 'Stopped'; }
       };
@@ -638,7 +725,8 @@ function waveView() {
   }
   const mixer = {all: 'All', music: 'Music', ambience: 'Rain, wind, thunder', effects: 'Effects'};
   return [h('h2', {}, scene.name + ', with everything at once'),
-    h('p', {}, 'Start here. Set your computer\'s volume once so that this is comfortable, and leave it there for the whole sitting. The wave lasts ' + scene.seconds + ' seconds and starts again, always the same.'),
+    h('p', {}, 'Set your computer\'s volume once so that this is comfortable, and leave it there for the whole sitting. The wave lasts ' + scene.seconds + ' seconds and starts again with the same effects; only the far thunder comes at random.'),
+    levels.length > 1 && h('p', {}, 'Hear it once with each choice of music. The verdict here is on the whole mix; each choice of music has its own verdict under Music.'),
     h('article', {className: 'wide'},
       h('div', {className: 'row'}, button('Play the wave', begin, 'go'), button('Stop', silenceAll),
         levels.length > 1 && h('select', {id: 'wave-music', 'aria-label': 'Which music', onchange: event => { chosen = levels[event.target.value]; if (running) begin(); }},
@@ -653,27 +741,37 @@ function waveView() {
         if (running) Engine.glide(running[part], loud(db));
         answer(mixPath, {mix: {...mix}}, 600);
       }})),
-      missing.length > 0 && h('p', {className: 'soft'}, 'Not made yet, so silent here: ' + missing.join(', ') + '.'),
+      unsettled.length > 0 && h('p', {className: 'soft'}, unsettled.length + ' of its sounds are made in several ways. The wave plays one of them until you choose under Compare, then the one you chose.'),
+      missing.length > 0 && h('details', {}, h('summary', {}, missing.length + ' sounds that a later round will add to this wave'),
+        stoodFor.length > 0 && h('p', {}, 'Until then the sound of ' + [...new Set(stoodFor.map(rule => rule.stand_in))].join(', ') + ' plays in place of ' + stoodFor.map(rule => rule.id).join(', ') + '. The others are silent.'),
+        h('ul', {className: 'unmade'}, missing.map(id => h('li', {}, id + ': ' + saying(id))))),
       rateBlock(scene, null, () => ({music: heard}))),
     triesPanel('wave', [])];
 }
 
 function comparePanel(comparison) {
-  const letters = comparison.ways.map((_, i) => String.fromCharCode(65 + i)), measured = comparison.ways.every(way => typeof way.level === 'number');
-  const floor = Math.min(...comparison.ways.map(way => way.level));
+  const letters = comparison.ways.map((_, i) => String.fromCharCode(65 + i)), matched = file => Engine.amp(file.match_db || 0);
   const last = comparison.ways.map(() => -1), names = h('div', {});
-  const play = i => {
-    const way = comparison.ways[i], gain = measured ? Engine.amp(floor - way.level) : 1;
+  const mark = i => players.forEach((b, at) => b.classList.toggle('on', at === i));
+  const play = async i => {
+    const way = comparison.ways[i];
     if (way.kind === 'loop') {
       return perform(way.files, loaded => {
-        const held = Engine.hold(way.files, loaded, {gain});
+        const held = Engine.hold(way.files, loaded, {gain: matched(way.files.find(file => !file.part))});
         say(letters[i] + ' is looping.');
-        return {stop: () => held.stop()};
+        mark(i);
+        return {stop: () => { held.stop(); mark(-1); }};
       });
     }
     clearStage();
     last[i] = Engine.pick(way.files.length, last[i]);
-    return playOnce(way.files[last[i]], gain, letters[i] + ' is playing.');
+    const played = await playOnce(way.files[last[i]], matched(way.files[last[i]]), letters[i] + ' is playing.', way, () => mark(-1));
+    if (played) mark(i);
+  };
+  const players = letters.map((letter, i) => button('Play ' + letter, () => play(i), 'go'));
+  const turnedDown = way => {
+    const by = way.files.filter(file => !file.part).map(file => -file.match_db), low = Math.min(...by).toFixed(1), high = Math.max(...by).toFixed(1);
+    return high === '0.0' ? 'Played here at its own level.' : 'Turned down here by ' + (low === high ? low : low === '0.0' ? 'up to ' + high : low + ' to ' + high) + ' dB, to match the quietest.';
   };
   const save = (change, wait) => answer(comparison.path, {
     id: comparison.id, ways: comparison.ways.map(({way, round}, i) => ({shown_as: letters[i], way, round})), best: '', note: '', ...answers.docs[comparison.path], ...change
@@ -686,35 +784,34 @@ function comparePanel(comparison) {
     const known = answers.docs[comparison.path] || {};
     buttons.forEach((b, i) => b.setAttribute('aria-pressed', known.best === options[i][1]));
     if (document.activeElement !== note) note.value = known.note || '';
-    names.replaceChildren(...(known.best ? [...comparison.ways.map((way, i) => h('p', {}, letters[i] + ' was made by: ' + way.way + '. ' + (way.listen_for || ''))), h('a', {href: '#sounds'}, 'Rate the one you chose under Sounds')] : []));
+    names.replaceChildren(...(known.best ? [...comparison.ways.map((way, i) => h('div', {}, h('p', {}, h('strong', {}, letters[i] + ' was ' + madeBy(way.way) + '. '), way.listen_for || ''), origin(way), h('p', {className: 'soft'}, turnedDown(way)))),
+      comparison.ways.some(({way}) => way === known.best) && h('a', {href: '#sounds'}, 'Rate the one you chose under Sounds')].filter(Boolean) : []));
   }
   show();
   answers.watchers.set(comparison.path, show);
   return h('article', {}, h('h3', {}, comparison.say || comparison.id), h('p', {className: 'soft'}, comparison.id),
-    h('div', {className: 'row'}, letters.map((letter, i) => button('Play ' + letter, () => play(i), 'go'))),
-    !measured && h('p', {className: 'soft'}, 'Their loudness was not measured, so the louder one may seem better than it is.'),
+    h('div', {className: 'row'}, players),
+    comparison.ways.some(way => way.files.length > 1) && h('p', {className: 'soft'}, 'Each has several variants: press again to hear another.'),
     h('div', {className: 'rate'}, h('div', {className: 'row'}, buttons), note, names));
 }
 const compareView = () => [h('h2', {}, 'The same sound, made in different ways'),
-  h('p', {}, 'They play at the same loudness. How each was made appears after you choose.'),
+  h('p', {}, 'You do not see which is which: how each was made appears after you choose. They play at matched loudness, measured and brought down to the quietest one, so that none wins by being louder. Under Sounds each plays at its maker\'s level.'),
   comparisons.length ? h('div', {className: 'cards'}, comparisons.map(comparePanel)) : h('p', {}, 'Nothing has been made in more than one way yet.')];
 
 const VIEWS = {wave: waveView, music: musicView, sounds: soundsView, compare: compareView};
 function firstView() {
-  if (!rated(scene)) return 'wave';
-  if (sets.some(set => !rated(set)) || tunes.length && !tunesJudged()) return 'music';
-  return takes.some(take => toRate(take) && !rated(take)) ? 'sounds' : 'compare';
+  return (sittings().flat().find(part => !part.done()) || {link: 'wave'}).link.split('-')[0];
 }
 let opened = null;
 function render() {
   const hash = location.hash.slice(1), name = hash.split('-')[0], view = VIEWS[name] ? name : opened || firstView();
   opened = view;
-  clearStage();
+  silenceAll();
   refreshTries = null;
   answers.watchers.clear();
   $('view').replaceChildren(...VIEWS[view]().flat(9).filter(Boolean));
   document.querySelectorAll('nav a').forEach(link => link.setAttribute('aria-current', link.hash === '#' + view ? 'page' : 'false'));
-  showLeft();
+  showPlan();
 }
 function route(event) {
   render();
