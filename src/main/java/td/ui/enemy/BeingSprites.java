@@ -112,6 +112,18 @@ final class BeingSprites {
         paintArt(g2, body, art, light, 1f - body.cloakProgress(), 1f);
     }
 
+    /**
+     * {@code body} turned over by {@code radians} round its ground point and at {@code size} of itself, {@code darkness}
+     * of the way to {@code dark}: one kept picture for all of it.
+     */
+    static void paintTumbling(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, float radians, float size,
+                              SceneLight light, Color dark, float darkness) {
+        int art = art(design, body, gaitStep(body) + GAIT_POSES * castStep(body));
+        Placement at = placement(body).squashed(size, size).turned(radians);
+        pictures().paint(g2, art, at, Skin.SOLID, light, 1f - body.cloakProgress());
+        pictures().paint(g2, art, at, Flat.of(dark), SceneLight.none(), darkness * (1f - body.cloakProgress()));
+    }
+
     /** {@code body} {@code gone} of the way through dying (0 to 1), fading as it goes. */
     static void paintDeath(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, SceneLight light, float gone) {
         int step = Math.clamp((int) (gone * DEATH_STEPS) + 1, 1, DEATH_STEPS);

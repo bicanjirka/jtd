@@ -5,409 +5,410 @@ import td.ui.enemy.EnemySprites;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.Easing;
 import td.ui.paint.Glows;
+import td.ui.paint.KeptPictures;
 import td.ui.paint.Noise;
 import td.ui.paint.SceneLight;
 import td.ui.paint.SpellLooks;
+import td.ui.paint.StillPictures;
 import td.ui.paint.Tones;
 import td.ui.render.BreachDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.SpellLook;
-import td.util.ThreadConfined;
 
-import java.awt.BasicStroke;
+import java.awt.AlphaComposite;
 import java.awt.Color;
+import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Shape;
-import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
-import java.awt.geom.Area;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
+import java.util.function.Consumer;
 
 /**
- * Paints a breach: cracks run out from the middle, the floor tears open in a narrow hole under each taken and it sinks
- * through, and the floor gapes after them to the true radius, its far wall lit from below by the rift. Once they are
- * gone it closes; where each walks in again, the floor tears open a moment before and it climbs out of it.
+ * Paints a breach: the floor shatters like a shell under a weight, over all of the true radius at once, the rift's light
+ * in every crack; its shards drop from the middle out, and what it took is dragged down the middle, turning and shrinking.
+ * Behind them new crust grows from the rim inward, white-hot at its points, until the hole is shut; then it cools and
+ * sinks back into the floor.
  */
-@ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class BreachArt {
 
     private static final Color RIFT = SpellLooks.color(SpellLook.BREACH);
-    private static final Color DEEP = Tones.toward(RIFT, Color.BLACK, 0.9f);
-    private static final Color WALL = Tones.toward(RIFT, Color.BLACK, 0.7f);
-    private static final Color WALL_LIT = Tones.toward(RIFT, Color.BLACK, 0.45f);
-    private static final Color LIP = Tones.toward(RIFT, Color.WHITE, 0.5f);
-    /** The pit's torn edge: its corners, and how far in from the true radius its notches and its teeth lie. */
-    private static final int CORNERS = 22;
-    private static final double NOTCH = 0.16;
-    private static final double TOOTH = 0.04;
-    /** How deep the pit shows its far wall, as a share of the radius, and the share of it the light reaches. */
-    private static final double WALL_DEEP = 0.3;
-    private static final double WALL_LIGHT = 0.45;
-    private static final int CRACKS = 5;
-    /** In cells: the lip's line and the cracks'. */
-    private static final double LIP_LINE = 0.04;
-    /** The share of the lip's line a hole's lip takes. */
-    private static final double SMALL_LIP = 0.6;
-    private static final double CRACK_LINE = 0.035;
-    private static final double HALO = 0.14;
-    /** The share of the cracks' time they take to run out. */
-    private static final double CRACKS_RUN = 0.6;
-    /** The share of the fall from which the floor gapes after the taken. */
-    private static final double PIT_FROM = 0.4;
-    /** The share of the healing spent closing. */
-    private static final double CLOSES = 0.4;
-    /**
-     * A hole under a body: a torn lens lying flat at its feet, as wide as the body against its reach, its height against
-     * its width, how many corners its edge has and how far in at most a corner lies, and its far wall against its height.
-     */
-    private static final double HOLE_WIDE = 1.5;
-    private static final double HOLE_FLAT = 0.42;
-    private static final int HOLE_CORNERS = 14;
-    private static final double HOLE_TORN = 0.12;
-    private static final double HOLE_WALL = 0.8;
-    /** How far apart, against their widths, holes may lie and still tear as one. */
-    private static final double JOIN = 0.25;
-    /** The least width of holes torn as one, against their height. */
-    private static final double ROUND_AT_LEAST = 0.8;
-    /** The shares of the fall: the holes open, the bodies sink from and to, and the holes close after them. */
-    private static final double HOLE_OPENS = 0.15;
-    private static final double SINK_FROM = 0.05;
-    private static final double SINK_TO = 0.6;
-    private static final double HOLES_SHUT = 0.9;
-    /** How dark a body is as it is all but gone down. */
-    private static final double DARKEN = 0.9;
-    /** How far round a body its cut reaches, against its reach: past any of its art. */
-    private static final double CUT_ROOM = 4;
-    /** Shapes kept for frames that draw the same again: a breach held through a boss's turn repaints unchanged. */
-    private static final int KEPT_SHAPES = 48;
-    private static final Map<Object, Object> KEPT = new LinkedHashMap<>(KEPT_SHAPES, 0.75f, true) {
+    private static final Color DEEP = Tones.toward(RIFT, Color.BLACK, 0.92f);
+    private static final Color SLAB = Tones.toward(RIFT, Color.BLACK, 0.8f);
+    private static final Color WALL_LIT = Tones.toward(RIFT, Color.BLACK, 0.25f);
+    private static final Color WALL = Tones.toward(RIFT, Color.BLACK, 0.55f);
+    private static final Color HOT = Tones.toward(RIFT, Color.WHITE, 0.62f);
+    private static final Color[] CRUST = {Tones.toward(RIFT, Color.BLACK, 0.58f), Tones.toward(RIFT, Color.BLACK, 0.63f),
+            Tones.toward(RIFT, Color.BLACK, 0.68f)};
+    /** How much darker than new crust the old floor's shards are: all but the floor they broke out of. */
+    private static final float OLD = 0.35f;
+    /** The share of the crack's time its front takes from the middle to the rim. */
+    private static final double RUN = 0.6;
+    /** How much of its size a cracked shard keeps, and how far a shard's face lies in from its bright edge. */
+    private static final double PARTED = 0.93;
+    private static final double FACE = 0.86;
+    /** The shares of the fall: the middle drops from, the last shard's later by, each takes, and a shard's own luck. */
+    private static final double DROP_FROM = 0.1;
+    private static final double DROP_LATER = 0.14;
+    private static final double DROPS = 0.24;
+    private static final double DROP_LUCK = 0.05;
+    /** The shares of the growth: the shards at the middle start by, each takes, and each then cools for. */
+    private static final double GROWS_BY = 0.64;
+    private static final double GROWS = 0.24;
+    private static final double GROW_LUCK = 0.12;
+    private static final double COOLS = 0.3;
+    /** How white a new shard is, and how much darker the side of it turned from the light. */
+    private static final float HEAT = 0.62f;
+    private static final float FACET = 0.24f;
+    /** How far out the outermost shards that drop lie. */
+    private static final double RIM = 0.75;
+    /** Shares of the radius: how thick the crust is, and how low the deep's middle lies. */
+    private static final double THICK = 0.1;
+    private static final double SUNK = 0.12;
+    /** The taken: the last sets out at, how far each is swung round, how often it turns over, and its size at the end. */
+    private static final double PULL_LATER = 0.12;
+    private static final double SWING = 2.4;
+    private static final double TURNS = 1.4;
+    private static final double SMALL = 0.1;
+    /** The steps of heat and of dark a shard walks, so shards filled as one are many. */
+    private static final int STEPS = 14;
+    private static final int FLAMES = 11;
+    private static final double FLAME_LASTS = 0.42;
+    private static final double FLAME_HIGH = 0.5;
+    /** How far out of the radius a flame or a glow may reach. */
+    private static final double ROOM = 1.6;
+
+    private static final KeptPictures.Part<Map<CrustKey, BreachCrust>> CRUSTS = KeptPictures.Part.of(_ -> new LinkedHashMap<>() {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<Object, Object> eldest) {
-            return this.size() > KEPT_SHAPES;
+        protected boolean removeEldestEntry(Map.Entry<CrustKey, BreachCrust> eldest) {
+            return this.size() > 4;
         }
-    };
+    });
 
     private BreachArt() {
     }
 
     static void paint(Graphics2D g2, BreachDraw b, SceneLight light) {
-        double c = b.cell();
-        Stroke stroke = g2.getStroke();
-        Pit pit = kept(new PitKey(b.seed(), Math.round(b.radius())), key -> Pit.of(key.seed(), key.radius()));
-        double tear = Easing.out(Math.clamp((b.fall() - PIT_FROM) / (1 - PIT_FROM), 0, 1));
-        double size = tear * (1 - Easing.inOut(Math.min(1, b.shut() / CLOSES)));
-        if (tear < 1) {
-            cracks(g2, b, pit, Easing.out(Math.min(1, b.open() / CRACKS_RUN)), 1 - tear);
+        BreachCrust crust = KeptPictures.current().part(CRUSTS).computeIfAbsent(new CrustKey(b.seed(), b.radius()),
+                key -> BreachCrust.of(key.seed(), key.radius()));
+        if (b.fade() < 1) {
+            // Shut, the crust stands still, so it fades as the one picture it is by then.
+            Composite solid = g2.getComposite();
+            if (b.fade() > 0) {
+                g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) (1 - Easing.inOut(b.fade()))));
+            }
+            still(g2, b, false, g -> floor(g, b, crust));
+            if (b.fall() < 1) {
+                b.falling().forEach(body -> dragged(g2, b, body, light));
+            }
+            still(g2, b, true, g -> grown(g, b, crust));
+            g2.setComposite(solid);
         }
-        double opened = Easing.out(Math.clamp(b.fall() / HOLE_OPENS, 0, 1))
-                * (1 - Easing.inOut(Math.clamp((b.fall() - SINK_TO) / (HOLES_SHUT - SINK_TO), 0, 1)));
-        if (opened > 0) {
-            // The floor gives way only within the breach's reach.
-            Shape clip = g2.getClip();
-            g2.translate(b.x(), b.y());
-            g2.clip(pit.outline());
-            g2.translate(-b.x(), -b.y());
-            holes(g2, new HolesKey(b.seed(), false, (float) opened, b.cell()), b.falling(), opened, c);
-            g2.setClip(clip);
+        BreachReturnArt.paint(g2, b, light);
+    }
+
+    private static void still(Graphics2D g2, BreachDraw b, boolean fresh, Consumer<Graphics2D> painting) {
+        double out = ROOM * b.radius();
+        StillPictures.paint(g2, Layer.of(b, fresh), () -> new Rectangle2D.Double(b.x() - out, b.y() - out, 2 * out, 2 * out), g -> {
+            AffineTransform was = g.getTransform();
+            g.translate(b.x(), b.y());
+            painting.accept(g);
+            g.setTransform(was);
+        });
+    }
+
+    /** The pit, and the shards of the old floor: standing, dropping, and the rim's. */
+    private static void floor(Graphics2D g2, BreachDraw b, BreachCrust crust) {
+        double r = b.radius();
+        double front = b.crack() / RUN;
+        if (b.fall() > DROP_FROM && b.grow() < 1) {
+            pit(g2, b, crust, r);
         }
-        if (size > 0) {
-            pit(g2, b.x(), b.y(), b.radius(), pit, size, glow(b), c);
-        }
-        double sunk = Easing.inOut(Math.clamp((b.fall() - SINK_FROM) / (SINK_TO - SINK_FROM), 0, 1));
-        if (sunk < 1) {
-            for (EnemyBodyDraw body : b.falling()) {
-                through(g2, body, opened, sunk, light);
+        Fills fills = new Fills();
+        for (BreachCrust.Shard shard : crust.shards()) {
+            double drop = shard.rim() ? 0 : Easing.clamp01((b.fall() - DROP_FROM - DROP_LATER * shard.out() / RIM - DROP_LUCK * shard.luck()) / DROPS);
+            if (shard.out() <= front && drop < 1) {
+                double sag = drop * drop;
+                AffineTransform at = new AffineTransform();
+                at.translate(-0.45 * sag * shard.x(), -0.45 * sag * shard.y() + SUNK * r * sag);
+                at.rotate((shard.luck() - 0.5) * 2.4 * sag, shard.x(), shard.y());
+                double left = 1 - 0.7 * sag;
+                double heat = 0.22 * (1 - Easing.inOut(b.crack()));
+                fills.add(new Tone(toneOf(shard), true, step(heat), step(sag)), corners(shard, at, left));
             }
         }
-        if (b.mouth() > 0) {
-            holes(g2, new HolesKey(b.seed(), true, b.mouth(), b.cell()), b.rising(), b.mouth(), c);
-            if (b.rise() < 1) {
-                double down = 1 - Easing.out(b.rise());
-                for (EnemyBodyDraw body : b.rising()) {
-                    through(g2, body, b.mouth(), down, light);
-                }
-            }
-        }
-        g2.setStroke(stroke);
+        fills.paint(g2, seam(b));
+        double burst = Math.sin(Math.PI * Easing.clamp01((b.crack() + b.fall() * 2) / 2));
+        Glows.paint(g2, 0, 0, 0.45 * r, HOT, 0.8 * burst);
     }
 
-    /** The rift's light in the pit: strongest as the taken go down. */
-    private static double glow(BreachDraw b) {
-        return 0.5 + 0.5 * Math.sin(Math.PI * Math.min(1, b.fall()));
+    /** The light in the cracks: hot as they run, low once the hole is open, out as the crust has shut. */
+    private static double seam(BreachDraw b) {
+        return (1 - 0.45 * Easing.inOut(b.fall())) * (1 - Easing.inOut(0.75, 1, b.grow()));
     }
 
-    /** What {@code key} names, made by {@code make} the first time; {@code make} may keep shapes of its own. */
-    @SuppressWarnings("unchecked")
-    private static <K, V> V kept(K key, Function<K, V> make) {
-        V shape = (V) KEPT.get(key);
-        if (shape == null) {
-            shape = make.apply(key);
-            KEPT.put(key, shape);
-        }
-        return shape;
-    }
-
-    /** Jagged cracks from the middle toward the rim, {@code share} of the way, at {@code alpha}. */
-    private static void cracks(Graphics2D g2, BreachDraw b, Pit pit, double share, double alpha) {
-        if (alpha <= 0 || share <= 0) {
-            return;
-        }
-        Shape lines = kept(new CracksKey(b.seed(), b.x(), b.y(), (float) share), key -> crackLines(key, pit));
-        double c = b.cell();
-        g2.setStroke(round(HALO * c));
-        g2.setColor(ColorAlpha.faded(RIFT, 0.3 * alpha));
-        g2.draw(lines);
-        g2.setStroke(round(CRACK_LINE * c));
-        g2.setColor(ColorAlpha.faded(LIP, alpha));
-        g2.draw(lines);
-    }
-
-    private static Shape crackLines(CracksKey key, Pit pit) {
-        Scatter random = new Scatter(key.seed() * 7 + 3);
-        Path2D.Double lines = new Path2D.Double();
-        for (int k = 0; k < CRACKS; k++) {
-            double[] corner = pit.edge()[(k * pit.edge().length / CRACKS) % pit.edge().length];
-            lines.moveTo(key.x(), key.y());
-            int steps = 4;
-            for (int s = 1; s <= steps; s++) {
-                double along = key.share() * s / steps;
-                double aside = s == steps ? 0 : random.between(-0.13, 0.13);
-                lines.lineTo(key.x() + (corner[0] + corner[1] * aside) * along, key.y() + (corner[1] - corner[0] * aside) * along);
-            }
-        }
-        return lines;
-    }
-
-    /**
-     * The pit, {@code size} of its full width round {@code x}, {@code y}: its dark, its far wall, the deep part of the wall
-     * lit from below, the rift's light at {@code glow}, and the lip.
-     */
-    private static void pit(Graphics2D g2, double x, double y, double r, Pit pit, double size, double glow, double c) {
-        AffineTransform was = g2.getTransform();
-        g2.translate(x, y);
-        g2.scale(size, size);
-        hollow(g2, pit.outline(), WALL_DEEP * r);
-        g2.setTransform(was);
-        Glows.paint(g2, x, y + 0.2 * r * size, 0.62 * r * size, RIFT, 0.85 * glow);
-        g2.translate(x, y);
-        g2.scale(size, size);
-        g2.setStroke(round(LIP_LINE * c / size));
-        g2.setColor(LIP);
-        g2.draw(pit.outline());
-        g2.setTransform(was);
-    }
-
-    /** {@code hole} opened in the floor, its far wall {@code deep} high: lit deep down, dark up at the lip. */
-    private static void hollow(Graphics2D g2, Shape hole, double deep) {
-        Shape clip = g2.getClip();
-        g2.clip(hole);
-        g2.setColor(WALL);
-        g2.fill(hole);
-        g2.translate(0, deep * (1 - WALL_LIGHT));
+    /** The hole: its far wall lit from below, slabs hanging down it, the dark, and the rift's light deep in it. */
+    private static void pit(Graphics2D g2, BreachDraw b, BreachCrust crust, double r) {
         g2.setColor(WALL_LIT);
-        g2.fill(hole);
-        g2.translate(0, deep * WALL_LIGHT);
+        g2.fill(crust.hole());
+        g2.setColor(WALL);
+        g2.fill(crust.wall());
         g2.setColor(DEEP);
-        g2.fill(hole);
-        g2.translate(0, -deep);
-        g2.setClip(clip);
+        g2.fill(crust.deep());
+        g2.setColor(SLAB);
+        g2.fill(crust.teeth());
+        double glow = 0.55 + 0.45 * Math.sin(Math.PI * b.fall());
+        Glows.paint(g2, 0, SUNK * r, 0.78 * r, RIFT, 0.8 * glow);
+        Glows.paint(g2, 0, SUNK * r, 0.34 * r, HOT, 0.45 * glow);
     }
 
-    /**
-     * A hole at the feet of each of {@code bodies}, {@code opened} of its width: those that meet tear as one. Only the far
-     * lip catches the light; the near one is an edge over the dark.
-     */
-    private static void holes(Graphics2D g2, HolesKey key, List<EnemyBodyDraw> bodies, double opened, double c) {
-        if (bodies.isEmpty()) {
-            return;
-        }
-        Holes holes = kept(key, k -> Holes.of(k.seed(), bodies, opened));
-        hollow(g2, holes.outline(), HOLE_WALL * holes.tall());
-        Shape clip = g2.getClip();
-        g2.clip(holes.far());
-        g2.setStroke(round(LIP_LINE * c * SMALL_LIP));
-        g2.setColor(LIP);
-        g2.draw(holes.outline());
-        g2.setClip(clip);
-    }
-
-    /** A torn oval, a unit wide each way from its middle: its notches shallow. */
-    private static Shape lens(int seed) {
-        Scatter random = new Scatter(seed);
-        Path2D.Double edge = new Path2D.Double();
-        for (int i = 0; i < HOLE_CORNERS; i++) {
-            double angle = (i + (i % (HOLE_CORNERS / 2) == 0 ? 0 : random.between(-0.3, 0.3))) * 2 * Math.PI / HOLE_CORNERS;
-            double in = i % (HOLE_CORNERS / 2) == 0 ? 0 : random.between(0, HOLE_TORN);
-            double sin = Math.sin(angle);
-            double x = Math.cos(angle) * (1 - in);
-            double y = HOLE_FLAT * Math.signum(sin) * Math.abs(sin) * (1 - in);
-            if (i == 0) {
-                edge.moveTo(x, y);
-            } else {
-                edge.lineTo(x, y);
-            }
-        }
-        edge.closePath();
-        return edge;
-    }
-
-    /**
-     * {@code body} {@code down} of the way gone down through the hole at its feet, {@code opened} of that hole's width:
-     * cut at the hole's near lip and darkening as it goes.
-     */
-    private static void through(Graphics2D g2, EnemyBodyDraw body, double opened, double down, SceneLight light) {
-        if (opened <= 0) {
-            return;
-        }
-        Hole hole = Hole.under(body, opened);
-        double room = CUT_ROOM * hole.reach();
-        double depth = down * (hole.y() - body.y() + hole.above() + Hole.under(body, 1).tall());
-        // What lies above the ground line, and what of the hole's near half shows below it.
-        Path2D.Double cut = new Path2D.Double();
-        cut.moveTo(hole.x() - room, hole.y() - room);
-        cut.lineTo(hole.x() + room, hole.y() - room);
-        cut.lineTo(hole.x() + room, hole.y());
-        cut.lineTo(hole.x() + hole.wide(), hole.y());
-        cut.quadTo(hole.x(), hole.y() + 2 * hole.tall(), hole.x() - hole.wide(), hole.y());
-        cut.lineTo(hole.x() - room, hole.y());
-        cut.closePath();
-        Shape clip = g2.getClip();
-        g2.clip(cut);
-        g2.translate(0, depth);
-        EnemySprites.paint(g2, body, light);
-        if (down > 0) {
-            EnemySprites.paintFlat(g2, body, DEEP, (float) (DARKEN * Math.sqrt(down)));
-        }
-        g2.translate(0, -depth);
-        g2.setClip(clip);
-    }
-
-    private static BasicStroke round(double width) {
-        return kept(new StrokeKey((float) width), key -> new BasicStroke(key.width(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-    }
-
-    /** The hole at a body's feet: its middle on the ground, its half-width and half-height, the body's reach and height above its point. */
-    private record Hole(double x, double y, double wide, double tall, double reach, double above) {
-
-        static Hole under(EnemyBodyDraw body, double opened) {
-            double scale = body.scale();
-            double reach = EnemyExtents.of(body.look(), body.rank()).reach() * scale;
-            double feet = EnemyExtents.of(body.look(), body.rank()).feet() * scale;
-            double above = EnemyExtents.of(body.look(), body.rank()).above() * scale;
-            double wide = HOLE_WIDE * reach * opened;
-            return new Hole(body.x(), body.y() + feet, wide, wide * HOLE_FLAT, reach, above);
-        }
-    }
-
-    /** The pit's torn edge, its corners and its outline round its middle at its full radius. */
-    private record Pit(double[][] edge, Path2D.Double outline) {
-
-        static Pit of(int seed, double r) {
-            Scatter random = new Scatter(seed);
-            double turn = random.between(0, Math.PI * 2);
-            double[][] points = new double[CORNERS][];
-            Path2D.Double outline = new Path2D.Double();
-            for (int i = 0; i < CORNERS; i++) {
-                double angle = turn + (i + random.between(-0.35, 0.35)) * 2 * Math.PI / CORNERS;
-                double in = i % 3 == 1 ? random.between(NOTCH * 0.5, NOTCH) : random.between(0, TOOTH);
-                double out = r * (1 - in);
-                points[i] = new double[] {out * Math.cos(angle), out * Math.sin(angle)};
-                if (i == 0) {
-                    outline.moveTo(points[i][0], points[i][1]);
-                } else {
-                    outline.lineTo(points[i][0], points[i][1]);
-                }
-            }
-            outline.closePath();
-            return new Pit(points, outline);
-        }
-    }
-
-    /** Holes torn as one: their outline, what lies above the middle of each, and the tallest's half-height. */
-    private record Holes(Area outline, Path2D.Double far, double tall) {
-
-        /** The holes under {@code bodies}: those that meet, or all but meet, torn as one opening round them all. */
-        static Holes of(int seed, List<EnemyBodyDraw> bodies, double opened) {
-            List<double[]> spans = new ArrayList<>(bodies.size());
-            double tall = 0;
-            for (EnemyBodyDraw body : bodies) {
-                Hole hole = Hole.under(body, opened);
-                spans.add(new double[] {hole.x() - hole.wide(), hole.y() - hole.tall(), hole.x() + hole.wide(), hole.y() + hole.tall()});
-                tall = Math.max(tall, hole.tall());
-            }
-            joined(spans);
-            Area outline = new Area();
-            Path2D.Double far = new Path2D.Double();
-            for (int i = 0; i < spans.size(); i++) {
-                double[] span = spans.get(i);
-                double high = (span[3] - span[1]) / 2;
-                // A crowd standing in a file tears a ragged hole round it, never a pod along it.
-                double wide = Math.max((span[2] - span[0]) / 2, ROUND_AT_LEAST * high);
-                double x = span[0] + wide;
-                double y = span[1] + high;
-                Area one = new Area(kept(new LensKey(seed * 31 + i), lens -> lens(lens.seed())));
-                one.transform(new AffineTransform(wide, 0, 0, high / HOLE_FLAT, x, y));
-                outline.add(one);
-                far.append(new Rectangle2D.Double(x - 2 * wide, y - 2 * high, 4 * wide, 2 * high), false);
-            }
-            return new Holes(outline, far, tall);
-        }
-
-        /** Merges {@code spans}, each {minX, minY, maxX, maxY}, that meet once each is widened a little, until none do. */
-        private static void joined(List<double[]> spans) {
-            boolean merged = true;
-            while (merged) {
-                merged = false;
-                for (int i = 0; i < spans.size() && !merged; i++) {
-                    for (int j = i + 1; j < spans.size() && !merged; j++) {
-                        double[] a = spans.get(i);
-                        double[] b = spans.get(j);
-                        double padX = JOIN * ((a[2] - a[0]) + (b[2] - b[0])) / 2;
-                        double padY = JOIN * ((a[3] - a[1]) + (b[3] - b[1])) / 2;
-                        if (a[0] - padX < b[2] && b[0] - padX < a[2] && a[1] - padY < b[3] && b[1] - padY < a[3]) {
-                            spans.set(i, new double[] {Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])});
-                            spans.remove(j);
-                            merged = true;
-                        }
+    /** The new crust, each shard shot inward from its root at the rim's side, over what went down; and the flames. */
+    private static void grown(Graphics2D g2, BreachDraw b, BreachCrust crust) {
+        double r = b.radius();
+        if (b.grow() > 0) {
+            Path2D.Double sides = new Path2D.Double();
+            for (BreachCrust.Shard shard : crust.shards()) {
+                double grown = grown(b, shard);
+                if (grown > 0 && b.grow() < starts(shard) + 0.5 * GROWS + COOLS) {
+                    double[][] corners = shot(shard, grown);
+                    for (int k = 1; k <= 2; k++) {
+                        sides.append(BreachCrust.outline(moved(corners, THICK * r * grown * k / 2)), false);
                     }
                 }
             }
+            Shape clip = g2.getClip();
+            g2.clip(crust.hole());
+            sides.setWindingRule(Path2D.WIND_NON_ZERO);
+            g2.setColor(SLAB);
+            g2.fill(sides);
+            g2.setClip(clip);
+            Fills fills = new Fills();
+            for (BreachCrust.Shard shard : crust.shards()) {
+                double grown = grown(b, shard);
+                if (grown > 0) {
+                    double cooled = Easing.inOut((b.grow() - starts(shard) - 0.5 * GROWS) / COOLS);
+                    double[][] corners = shot(shard, grown);
+                    Tone tone = new Tone(toneOf(shard), false, step(1 - cooled), 0);
+                    fills.add(tone, corners);
+                    fills.addFacet(tone, facet(shard, shrunk(corners, PARTED * FACE, 0.02)));
+                }
+            }
+            fills.paint(g2, seam(b));
+        }
+        flames(g2, b, crust, r);
+    }
+
+    private static int toneOf(BreachCrust.Shard shard) {
+        return (int) (shard.luck() * CRUST.length) % CRUST.length;
+    }
+
+    private static int step(double share) {
+        return (int) Math.round(share * STEPS);
+    }
+
+    private static double starts(BreachCrust.Shard shard) {
+        return GROWS_BY * Math.max(0, 1 - shard.out() / RIM) + GROW_LUCK * shard.luck();
+    }
+
+    private static double grown(BreachDraw b, BreachCrust.Shard shard) {
+        return shard.rim() ? 0 : Easing.out((b.grow() - starts(shard)) / GROWS);
+    }
+
+    /** The shard's corners at {@code size} of it, moved as {@code at} says. */
+    private static double[][] corners(BreachCrust.Shard shard, AffineTransform at, double size) {
+        double[][] corners = shrunk(shard.corners(), size, 0);
+        for (double[] corner : corners) {
+            at.transform(corner, 0, corner, 0, 1);
+        }
+        return corners;
+    }
+
+    /** The shard {@code grown} of the way out of its root: a needle first, which then fills. */
+    private static double[][] shot(BreachCrust.Shard shard, double grown) {
+        double[] root = shard.corners()[shard.root()];
+        double far = 0;
+        for (double[] corner : shard.corners()) {
+            far = Math.max(far, Math.hypot(corner[0] - root[0], corner[1] - root[1]));
+        }
+        double[][] shot = new double[shard.corners().length][];
+        for (int i = 0; i < shot.length; i++) {
+            double[] corner = shard.corners()[i];
+            double share = Math.hypot(corner[0] - root[0], corner[1] - root[1]) / far;
+            double here = Math.pow(grown, 1 + 3.5 * (1 - share));
+            shot[i] = new double[] {root[0] + (corner[0] - root[0]) * here, root[1] + (corner[1] - root[1]) * here};
+        }
+        return shot;
+    }
+
+    /** The side of a shard, its corners now at {@code corners}, past the ridge from its root over its middle to its tip. */
+    private static double[][] facet(BreachCrust.Shard shard, double[][] corners) {
+        int count = Math.floorMod(shard.tip() - shard.root(), corners.length) + 1;
+        double[][] facet = new double[count + 1][];
+        for (int i = 0; i < count; i++) {
+            facet[i] = corners[(shard.root() + i) % corners.length];
+        }
+        double x = 0;
+        double y = 0;
+        for (double[] corner : corners) {
+            x += corner[0] / corners.length;
+            y += corner[1] / corners.length;
+        }
+        facet[count] = new double[] {x, y};
+        return facet;
+    }
+
+    /** {@code corners} at {@code size} round their middle, that lifted by {@code up} of its height. */
+    private static double[][] shrunk(double[][] corners, double size, double up) {
+        double x = 0;
+        double y = 0;
+        for (double[] corner : corners) {
+            x += corner[0] / corners.length;
+            y += corner[1] / corners.length;
+        }
+        double[][] shrunk = new double[corners.length][];
+        for (int i = 0; i < corners.length; i++) {
+            shrunk[i] = new double[] {x + (corners[i][0] - x) * size, y + (corners[i][1] - y) * (size + up)};
+        }
+        return shrunk;
+    }
+
+    private static double[][] moved(double[][] corners, double down) {
+        double[][] moved = new double[corners.length][];
+        for (int i = 0; i < corners.length; i++) {
+            moved[i] = new double[] {corners[i][0], corners[i][1] + down};
+        }
+        return moved;
+    }
+
+    /** Tongues of the rift's light out of the cracks as the floor breaks: each up, and gone. */
+    private static void flames(Graphics2D g2, BreachDraw b, BreachCrust crust, double r) {
+        for (int i = 0; i < FLAMES; i++) {
+            BreachCrust.Shard shard = crust.shards().get((int) (Noise.of(b.seed(), i + 330) * crust.shards().size()));
+            double[] at = shard.corners()[0];
+            // Never before the crack it comes out of is there.
+            double t = (b.fall() - 0.12 - 0.32 * Noise.of(b.seed(), i + 300)) / FLAME_LASTS;
+            if (t <= 0 || t >= 1) {
+                continue;
+            }
+            double high = r * FLAME_HIGH * (0.5 + 0.5 * Noise.of(b.seed(), i + 390)) * Math.sin(Math.PI * Math.sqrt(t));
+            double x = at[0];
+            double y = at[1] - 0.25 * high * t;
+            tongue(g2, x, y, high, 0.14 * high, i, ColorAlpha.faded(RIFT, 0.7 * (1 - t * t)));
+            tongue(g2, x, y, 0.6 * high, 0.07 * high, i, ColorAlpha.faded(HOT, 0.9 * (1 - t * t)));
         }
     }
 
-    private record PitKey(int seed, int radius) {
+    private static void tongue(Graphics2D g2, double x, double y, double high, double wide, int i, Color color) {
+        double lean = (i % 2 == 0 ? 0.5 : -0.5) * wide;
+        Path2D.Double tongue = new Path2D.Double();
+        tongue.moveTo(x, y);
+        tongue.curveTo(x - 1.4 * wide, y - 0.25 * high, x - 0.3 * wide + lean, y - 0.55 * high, x + lean, y - high);
+        tongue.curveTo(x + 0.5 * wide - lean, y - 0.5 * high, x + 1.4 * wide, y - 0.2 * high, x, y);
+        g2.setColor(color);
+        g2.fill(tongue);
     }
 
-    private record CracksKey(int seed, float x, float y, float share) {
+    /** {@code body} on its way from where it stood down the middle: swung round it, turning over, smaller and darker. */
+    private static void dragged(Graphics2D g2, BreachDraw b, EnemyBodyDraw body, SceneLight light) {
+        double fromX = body.x() - b.x();
+        double fromY = body.y() - b.y();
+        double far = Math.hypot(fromX, fromY);
+        double later = DROP_FROM + PULL_LATER * Math.min(1, far / b.radius());
+        double t = Easing.clamp01((b.fall() - later) / (1 - later));
+        if (t <= 0) {
+            EnemySprites.paint(g2, body, light);
+            return;
+        }
+        double pull = Math.pow(t, 1.6);
+        double left = 1 - pull;
+        double angle = Math.atan2(fromY, fromX) + SWING * pull;
+        double turn = 2 * Math.PI * TURNS * pull;
+        double lift = EnemyExtents.of(body.look(), body.rank()).centre() * body.scale();
+        double size = SMALL + (1 - SMALL) * Math.pow(1 - t, 0.8);
+        // It turns round its own middle, which stands above the point it is placed by.
+        double x = b.x() + far * left * Math.cos(angle) - lift * size * Math.sin(turn);
+        double y = b.y() + far * left * Math.sin(angle) + SUNK * b.radius() * pull - lift * left + lift * size * Math.cos(turn);
+        EnemyBodyDraw there = new EnemyBodyDraw(body.look(), (float) x, (float) y, body.headingRadians(), body.scale(),
+                body.cloakProgress(), body.rank(), body.walked(), body.cast(), body.body());
+        EnemySprites.paintTumbling(g2, there, turn, size, light, DEEP, 0.92 * t * t);
     }
 
-    private record HolesKey(int seed, boolean back, float opened, float cell) {
-    }
+    /**
+     * What colours a shard: which of the crust's tones it is, whether it is of the old floor, and in {@link #STEPS} how hot
+     * a crack or its growth leaves it and how deep in the dark it is.
+     */
+    private record Tone(int crust, boolean old, int heat, int dark) {
 
-    private record LensKey(int seed) {
-    }
-
-    private record StrokeKey(float width) {
-    }
-
-    /** The same numbers for the same seed, one after another: a breach keeps its shape from frame to frame. */
-    private static final class Scatter {
-
-        private final int seed;
-        private int drawn;
-
-        Scatter(int seed) {
-            this.seed = seed;
+        Color face() {
+            Color cold = this.old ? Tones.toward(CRUST[this.crust], Color.BLACK, OLD) : CRUST[this.crust];
+            return Tones.toward(Tones.toward(cold, HOT, this.whiteness()), DEEP, (float) this.dark / STEPS);
         }
 
-        double between(double low, double high) {
-            return low + (high - low) * Noise.of(this.seed, this.drawn++);
+        Color edge() {
+            return Tones.toward(this.face(), HOT, (0.16f + 0.5f * this.whiteness()) * (1 - (float) this.dark / STEPS));
+        }
+
+        Color light(double seam) {
+            return Tones.toward(SLAB, HOT, (float) (this.old ? seam : Math.max(seam, (double) this.heat / STEPS)));
+        }
+
+        private float whiteness() {
+            return (this.old ? 1f : HEAT) * this.heat / STEPS;
+        }
+    }
+
+    /** The shards of one paint, those of a tone filled as one: the light in the cracks round them, their edges, their faces. */
+    private static final class Fills {
+
+        private final Map<Tone, Parts> parts = new LinkedHashMap<>();
+
+        void add(Tone tone, double[][] corners) {
+            Parts of = this.parts.computeIfAbsent(tone, _ -> new Parts());
+            of.whole().append(BreachCrust.outline(corners), false);
+            of.edge().append(BreachCrust.outline(shrunk(corners, PARTED, 0)), false);
+            of.face().append(BreachCrust.outline(shrunk(corners, PARTED * FACE, 0.02)), false);
+        }
+
+        void addFacet(Tone tone, double[][] corners) {
+            this.parts.get(tone).facet().append(BreachCrust.outline(corners), false);
+        }
+
+        void paint(Graphics2D g2, double seam) {
+            this.parts.forEach((tone, of) -> {
+                if (tone.dark() == 0) {
+                    g2.setColor(tone.light(seam));
+                    g2.fill(of.whole());
+                }
+            });
+            this.parts.forEach((tone, of) -> {
+                g2.setColor(tone.edge());
+                g2.fill(of.edge());
+                g2.setColor(tone.face());
+                g2.fill(of.face());
+                g2.setColor(Tones.toward(tone.face(), Color.BLACK, FACET));
+                g2.fill(of.facet());
+            });
+        }
+
+        private record Parts(Path2D.Double whole, Path2D.Double edge, Path2D.Double face, Path2D.Double facet) {
+
+            Parts() {
+                this(new Path2D.Double(), new Path2D.Double(), new Path2D.Double(), new Path2D.Double());
+            }
+        }
+    }
+
+    private record CrustKey(int seed, float radius) {
+    }
+
+    /** One of a breach's two layers, the new crust or what lies under it, by all its painting reads. */
+    private record Layer(int seed, float x, float y, float radius, float crack, float fall, float grow, boolean fresh) {
+
+        static Layer of(BreachDraw b, boolean fresh) {
+            return new Layer(b.seed(), b.x(), b.y(), b.radius(), b.crack(), b.fall(), b.grow(), fresh);
         }
     }
 }

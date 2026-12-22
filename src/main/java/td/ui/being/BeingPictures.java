@@ -463,15 +463,17 @@ public final class BeingPictures {
             long deviceX = Math.round(board.getTranslateX() + board.getScaleX() * x);
             long deviceY = Math.round(board.getTranslateY() + board.getScaleY() * y);
             g2.setTransform(new AffineTransform());
-            if (at.isSquashed()) {
+            if (at.isWarped()) {
                 g2.translate(deviceX, deviceY);
+                g2.rotate(at.turn());
                 g2.scale(at.scaleX(), at.scaleY());
                 g2.drawImage(picture.image(), -picture.centreX(), -picture.centreY(), null);
             } else {
                 g2.drawImage(picture.image(), (int) deviceX - picture.centreX(), (int) deviceY - picture.centreY(), null);
             }
-        } else if (at.isSquashed()) {
+        } else if (at.isWarped()) {
             g2.translate(x, y);
+            g2.rotate(at.turn());
             g2.scale(at.scaleX(), at.scaleY());
             g2.drawImage(picture.image(), -picture.centreX(), -picture.centreY(), null);
         } else {

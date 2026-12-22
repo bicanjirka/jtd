@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * Describes what a level's own spells hold: each Tether as a cord from the tear the lanes pour out of to a loop round
- * what it holds, and each breach as the floor opening, the taken going down where they stood, the floor healing, and
+ * what it holds, and each breach as the floor shattering, the taken dragged down its middle, the crust growing back, and
  * each coming up again where it walks in. Keeps nothing between frames.
  */
 final class LevelSpellFrameBuilder {
@@ -36,16 +36,20 @@ final class LevelSpellFrameBuilder {
     /** How long the cord takes to run out as it is cast, and to let go at the end of its time. */
     private static final int RUN_TICKS = MomentLength.QUICK.ticks();
     private static final int RELEASE_TICKS = MomentLength.SHORT.ticks();
-    /** How long a breach's cracks take to run out, and the taken to climb out where they come back. */
-    private static final float OPENING_TICKS = MomentLength.QUICK.ticks();
+    /** How long a breach takes to shatter the floor, and to drag what it took down its middle. */
+    private static final float CRACK_TICKS = MomentLength.FLICKER.ticks();
+    private static final float FALL_TICKS = MomentLength.LONG.ticks();
+    /** When the crust starts to grow back, ahead of whoever walks up to the hole next, how long it takes, and to fade. */
+    private static final float GROW_FROM_TICKS = MomentLength.QUICK.ticks();
+    private static final float GROW_TICKS = MomentLength.SLOW.ticks();
+    private static final float FADE_TICKS = MomentLength.BEAT.ticks();
+    /** How long the taken take to climb out where they come back. */
     private static final float RISE_TICKS = MomentLength.SHORT.ticks();
     /** How long before they climb out the floor there opens, and how long after it takes to close. */
     private static final float MOUTH_LEAD_TICKS = MomentLength.FLICKER.ticks();
     private static final float MOUTH_CLOSE_TICKS = MomentLength.BEAT.ticks();
     /** As far as they rise while still away. */
     private static final float ALL_BUT_RISEN = 0.999f;
-    /** The share of the time away the taken take to go down and the floor to gape after them. */
-    private static final float FALL_SHARE = 0.4f;
 
     private LevelSpellFrameBuilder() {
     }
@@ -96,10 +100,10 @@ final class LevelSpellFrameBuilder {
         for (BreachMark breach : breaches) {
             float since = (float) (gameTime - breach.from() + interpolationAlpha);
             float away = breach.until() - breach.from();
-            float fallen = FALL_SHARE * away;
-            float open = Math.clamp(since / OPENING_TICKS, 0f, 1f);
-            float fall = Math.clamp(since / fallen, 0f, 1f);
-            float shut = Math.clamp((since - fallen) / (away - fallen), 0f, 1f);
+            float crack = Math.clamp(since / CRACK_TICKS, 0f, 1f);
+            float fall = Math.clamp(since / FALL_TICKS, 0f, 1f);
+            float grow = Math.clamp((since - GROW_FROM_TICKS) / GROW_TICKS, 0f, 1f);
+            float fade = Math.clamp((since - away) / FADE_TICKS, 0f, 1f);
             // Risen in full only once they are back among the walkers, never a frame early or late.
             float rise = anyAway(breach) ? Math.clamp((since - away + RISE_TICKS) / RISE_TICKS, 0f, ALL_BUT_RISEN) : 1f;
             // The floor opens where they come back a moment before they climb out, and closes after them.
@@ -124,7 +128,7 @@ final class LevelSpellFrameBuilder {
             }
             int seed = breach.from() * 31 + (int) breach.at().x() * 7 + (int) breach.at().y();
             placed.add(PlacedDraw.of(new BreachDraw((float) breach.at().x(), (float) breach.at().y(), breach.radius(),
-                    seed, open, fall, shut, mouth, rise, falling, rising, board.scale()), (float) breach.at().y()));
+                    seed, crack, fall, grow, fade, mouth, rise, falling, rising, board.scale()), (float) breach.at().y()));
         }
         return placed;
     }

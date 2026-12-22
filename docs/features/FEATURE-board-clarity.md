@@ -37,7 +37,7 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The ice on a frozen enemy, in all three ices, and its breaking: the colour pass | Shipped 2026-12-21 |
 | The player's spells in hand: every aim, its marks and the casting tower, the spells' tiles, a spell's pip on every tower that casts one | Shipped 2026-12-22 |
 | The towers' new spells: the Air Strike's plane and the shells it drops, Lightfall's thrown light, the Menhir's stone | Shipped 2026-12-22 |
-| The Rift's spells: the Tether's cord and loop on an enemy and on a tower, the Breach's pit, the holes it takes and gives back through | Built 2026-12-22, reviewed and fixed |
+| The Rift's spells: the Tether's cord and loop on an enemy and on a tower, the Breach's shattered floor and regrowing crust, the holes it gives back through | Built 2026-12-22, reviewed and fixed; the Breach redrawn the same day |
 | The Bloodstone Aerie's Ice Shockwave: a swell of ruby ice that swallows what it passes | Shipped 2026-12-22 |
 | The Aerie's nest and birds, and what is left over | Not started |
 
@@ -161,9 +161,13 @@ review the same day.
 
 - **The Tether** is a cord on the ground out of a tear at the lanes' start, to a loop round the foot of what it holds:
   taut and still on an enemy, carrying light into a tower it drives, whose loop unwinds with the Frenzy's time.
-- **The Breach** is a pit at its true radius, not a disc: cracks, a flat torn hole at the feet of the taken (one round
-  a crowd) that each body sinks through, the pit gaping after them and closing, and a hole at the start of each one's
-  own lane that it climbs out of; none where a lane starts off the board.
+- **The Breach** shatters the floor over its whole true radius at once, whoever stands on it (redrawn 2026-12-22 on the
+  requester's ask, after a hole in cracked ground and broken glass): shards drop from the middle out, the taken are swung
+  down the middle, turning and shrinking, and the rift's crust grows back from the rim inward ahead of whoever walks up
+  next, then sinks into the floor. Each comes back out of a hole at the start of its own lane; none where a lane starts
+  off the board.
+- ✅ **The shatter takes about five frames**, and the hole stays at the spell's reach (2026-12-22).
+- Weak: a tower inside the circle stands over the open pit on nothing until the crust is back.
 - Weak neighbours seen: the Rift's tear is a heap of slate stones the return opens over without parting them; a held
   enemy wears the daze's stars, Priority's red glow and flag and the Tether's own belt sign besides the loop, crowded
   at 1x; only the Sniper shows a Frenzy on its body, so another tower driven by the Tether shows it by the cord alone.

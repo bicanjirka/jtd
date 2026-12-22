@@ -101,6 +101,16 @@ public final class EnemySprites {
         BeingSprites.paint(g2, body, EnemyBeings.of(body.look()), light);
     }
 
+    /**
+     * {@code body} turned over by {@code radians} round its ground point and at {@code size} of itself, {@code darkness}
+     * of the way to {@code dark}: a body falling away.
+     */
+    public static void paintTumbling(Graphics2D g2, EnemyBodyDraw body, double radians, double size, SceneLight light,
+                                     Color dark, double darkness) {
+        BeingSprites.paintTumbling(g2, body, EnemyBeings.of(body.look()), (float) radians, (float) size, light, dark,
+                (float) darkness);
+    }
+
     /** {@code look} as an icon centred on the origin, reaching about {@code size} from it, unlit, turned toward the eye. */
     public static void paintIcon(Graphics2D g2, EnemyLook look, float size) {
         BodyExtent extent = EnemyExtents.of(look, RankLook.GRUNT);

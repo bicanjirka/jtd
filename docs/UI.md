@@ -371,16 +371,20 @@ columns harden, drops and rings are rain, whirlwinds hasten; a dome in a plate i
 coming up as it arms; broken panes of mirror blind towers and hooked stings jam them, clear of
 the towers they stand among. Its field is dark under a rim in the colour of what it gives. It moves only for those it works on (`ZoneStir`); rain alone always falls.
 
-**A level's own spells** lie on the floor and come out of the rift (`TetherArt`, `BreachArt`). The Tether is a cord on
+**A level's own spells** lie on the floor and come out of the rift (`TetherArt`, `BreachArt`, `BreachReturnArt`). The Tether is a cord on
 the ground from a small tear where the lanes start to a loop round the foot of what it holds, so what it holds stands in
 the loop: it lashes out within a moment of the cast, winds and draws tight, lies still on an enemy, carries the rift's
 light into a tower it drives while that loop unwinds with the time left, and is drawn back into the tear as it lets go.
-The Breach is an opening, never a blast: cracks run first, then the floor tears in a flat, ragged hole at the feet of the
-taken, one hole round a crowd and never past the true radius, lit only at its far lip, and each body sinks through it,
-cut at the near lip and darkening; then a pit gapes after them to the true radius, dark, its far wall lit from below,
-and closes. Where each comes back, at the start of its own lane as the engine named it at the cast, the floor tears
-again a moment before it climbs out of it; a lane that starts off the board shows no hole, its returned walk in as any
-arrival. What it does not take (a Boss, a flyer) stands over the pit.
+The Breach is an opening, never a blast: the floor shatters at once over all of the true radius, like a shell under a
+weight, whoever stands on it: cracks from the middle out, broken across at uneven depths, full of the rift's light, with
+tongues of it rising out of them. The shards drop from the middle out into a pit whose far wall is lit from below, and the
+outermost stay as its jagged rim. The taken are dragged down the middle, swung round it, turning over, shrinking and
+darkening. Before they are gone new crust grows back from the rim inward, ahead of whoever walks up next, so nobody is
+seen to walk on air: each shard shoots out as a white-hot needle, fills, and cools to a faceted crust that sinks back into
+the floor once the taken are back. Where each comes back, at the start of its own lane as the engine named it at the cast,
+the floor tears a moment before it climbs out of a flat, ragged hole at its feet, one hole round a crowd; a lane that
+starts off the board shows no hole, its returned walk in as any arrival. What it does not take (a Boss, a flyer, a tower)
+stands over the pit.
 
 What a tool can measure is measured, not tested (ADR 0025): `TowerArtSheets docs/art looks` prints `LookChecks`'
 report: rule 6 for towers, enemies (each by its being's base coat) and lane chevrons on every level, rule 5 for enemy bodies and zone colours, and
