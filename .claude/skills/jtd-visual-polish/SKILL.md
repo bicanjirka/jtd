@@ -34,10 +34,14 @@ hold up.
    and `final.gif`; a variant dropped is kept on a side branch, not as a copy of files.
 5. **A strict reviewer who did not draw it** reads the builder's worktree and `<job>/old/` and `<job>/new/`, never a copy
    of the repo; it sees the films, the in-play records, the brief and the owner's decisions, never the drawer's opinion.
-   It is the picture judge (Opus unless a test on our own pictures chose another), at effort `high`, and writes each
-   finding in full. It gets every film ready made, frame by frame: a reviewer that renders its own costs many times more. A
+   It is the picture judge: Opus, until a blind test on our own pictures names another; its effort `high`, passed on the
+   Agent call. It reads `films.py motion` and the sheets it is given first, opens single frames only round a moment
+   they name, and reads neither `TODO.md` nor earlier findings. A finding: kind, seed, film and frame, what is seen, the
+   cause where the films or the file show it (else "cause unknown"), the change, the frame that will show it fixed, its
+   weight (hides what the player acts on, short of the bar, taste); a fresh fixer who saw none of the pictures works
+   from it alone. It gets every film ready made, frame by frame: a reviewer that renders its own costs many times more. A
    loading, a shot and a change of state are always among them, since a swap or a jump shows nowhere else.
-   Its findings name kind, seed and moment and go to the builder; whoever runs the work looks only at the final sheet
+   Its findings go to a fresh fixer, never back to a cold builder; whoever runs the work looks only at the final sheet
    and GIF.
 6. **Speed last** (below), then `mvn verify`, art sheets, one live pass.
 7. **Clear up after the owner's yes.** Ask the owner at the end whether the films can go; on yes run
