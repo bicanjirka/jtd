@@ -17,7 +17,7 @@ import java.awt.Graphics2D;
 import java.awt.Stroke;
 import java.awt.geom.Path2D;
 
-/** Paints the Citadel's walls: eight flat panes of pale light standing on the ground round it, a merlon on each. */
+/** Paints the Citadel's walls: eight solid panes standing on the ground round it, a merlon on each. */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class CitadelArt {
 
@@ -32,6 +32,12 @@ final class CitadelArt {
     private static final double MERLON_HEIGHT = 0.3;
     private static final double LOW_MERLON_HEIGHT = 0.16;
     private static final double SPIKE_HEIGHT = 0.8;
+    private static final double MERLON_END = 0.68;
+    /** How high a Bulwark's near side stands beside its far one, low enough to leave the keep and its fire in sight; and a spike on it. */
+    private static final double PARAPET = 0.42;
+    private static final double NEAR_SPIKE = 0.6;
+    /** The least it stands beside how far out it is, so that the lowest Bulwark's near side is a wall too. */
+    private static final double PARAPET_LEAST = 0.17;
     /** How far apart in the rising the first pane and the last start. */
     private static final double RISE_SPREAD = 0.65;
     private static final double OVERSHOOT = 0.25;
@@ -39,6 +45,9 @@ final class CitadelArt {
     private static final Color RUIN = new Color(0x8B95A8);
     private static final Color DEEP = new Color(0x39435E);
     private static final Color LAST_DEEP = new Color(0x8A4A14);
+    /** What the inner faces of a Bulwark's far side sink to, away from the light, before the last and in it. */
+    private static final Color INNER_DEEP = new Color(0x4A2E1C);
+    private static final Color LAST_INNER_DEEP = new Color(0x6A3812);
 
     private CitadelArt() {
     }
@@ -97,31 +106,49 @@ final class CitadelArt {
         boolean ruin = wall.kind() == CitadelWallDraw.Kind.RUIN;
         boolean rampart = wall.kind() == CitadelWallDraw.Kind.RAMPART;
         Color light = ruin || rampart ? RUIN : BossArt.lightOf(EnemyLook.CITADEL, last);
-        Color deep = last ? LAST_DEEP : DEEP;
+        boolean bulwark = !ruin && !rampart;
+        boolean inside = bulwark && wall.behind();
+        boolean parapet = bulwark && !wall.behind();
+        Color shade = last ? LAST_DEEP : DEEP;
+        Color innerShade = last ? LAST_INNER_DEEP : INNER_DEEP;
+        Color deep = inside ? innerShade : shade;
         double gone = wall.fallen();
         double alpha = wall.alpha() * (1 - gone * gone);
         Pane at = new Pane(ring.pane(pane, flight(wall, pane), 0));
-        double high = wall.height() * up;
+        double high = high(wall, ring, bulwark ? toward(pane, 0) : pane);
+        double end = high(wall, ring, bulwark ? toward(pane, 1) : pane);
 
         // Its face toward the eye, outside on the near half and inside on the far one, then its walk, then its merlon.
         double lit = ring.lit(pane);
-        Color face = BeingPainter.mix(BeingPainter.mix(deep, light, 0.35 + 0.35 * lit), Color.WHITE, 0.5 * wall.flash());
-        double solid = rampart ? 1 : ruin ? 0.85 : wall.behind() ? 0.62 : 0.5 + 0.2 * wall.flash();
+        double bright = (inside ? 0.12 : 0.35) + 0.35 * lit;
+        Color face = BeingPainter.mix(BeingPainter.mix(deep, light, bright), Color.WHITE, 0.5 * wall.flash());
         double inner = 1 - THICKNESS;
         double front = wall.behind() ? inner : 1;
-        double drop = ruin || wall.left() < 0.5 ? (ruin ? 0.9 : 0.35) * chip(pane, 5) * high : 0;
-        g2.setColor(EnemyEffects.faded(face, solid * alpha));
-        g2.fill(at.quad(front, 0, 1, 0, 0, high, high - drop));
+        double drop = ruin || wall.left() < 0.5 ? (ruin ? 0.9 : 0.35) * chip(pane, 5) * end : 0;
+        g2.setColor(EnemyEffects.faded(face, (ruin ? 0.85 : 1) * alpha));
+        g2.fill(at.quad(front, 0, 1, 0, 0, high, end - drop));
         g2.setColor(EnemyEffects.faded(BeingPainter.mix(light, Color.WHITE, 0.6 * wall.flash()), (ruin ? 0.8 : 0.92) * alpha));
-        g2.fill(at.walk(inner, high, high - drop));
+        g2.fill(at.walk(inner, high, end - drop));
         if (ruin) {
             return;
         }
-        double tip = wall.radius() * (last ? SPIKE_HEIGHT : rampart ? LOW_MERLON_HEIGHT : MERLON_HEIGHT) * up;
+        double tip = wall.radius() * (last ? SPIKE_HEIGHT * (parapet ? NEAR_SPIKE : 1) : rampart ? LOW_MERLON_HEIGHT : MERLON_HEIGHT) * up;
         g2.setColor(EnemyEffects.faded(BeingPainter.mix(light, Color.WHITE, 0.25 + 0.5 * wall.flash()), 0.95 * alpha));
-        g2.fill(last ? at.spike(0.3, 0.7, high, high + tip) : at.quad((1 + inner) / 2, 0.32, 0.68, high, high, high + tip, high + tip));
+        g2.fill(last ? at.spike(0.3, 0.7, high, end, tip) : at.merlon((1 + inner) / 2, 0.32, high, end, tip));
         g2.setColor(EnemyEffects.faded(BeingPainter.mix(light, deep, 0.35), 0.95 * alpha));
-        g2.fill(last ? at.spike(0.5, 0.7, high, high + tip) : at.quad((1 + inner) / 2, 0.5, 0.68, high, high, high + tip, high + tip));
+        g2.fill(last ? at.spike(0.5, 0.7, high, end, tip) : at.merlon((1 + inner) / 2, 0.5, high, end, tip));
+    }
+
+    /** The pane whose height a Bulwark's {@code pane} has at one {@code end} of it: where its two halves meet, that of the near one's. */
+    private static int toward(int pane, int end) {
+        return pane == PANES / 2 && end == 0 ? pane - 1 : pane == PANES - 1 && end == 1 ? 0 : pane;
+    }
+
+    /** How high the {@code pane}th of {@code wall} stands now. */
+    private static double high(CitadelWallDraw wall, PaneRing ring, int pane) {
+        boolean parapet = ring.bearing(pane) < Math.PI && (wall.kind() == CitadelWallDraw.Kind.BULWARK || wall.kind() == CitadelWallDraw.Kind.LAST_BULWARK);
+        double whole = parapet ? Math.max(wall.height() * PARAPET, wall.radius() * PARAPET_LEAST) : wall.height();
+        return whole * standing(wall, pane, ring.bearing(pane));
     }
 
     /** How much of its height a pane stands at: how far it has risen, less what hits have taken off it. */
@@ -157,8 +184,16 @@ final class CitadelArt {
             return FlatShapes.polygon(this.on.at(1, 0, high0), this.on.at(1, 1, high1), this.on.at(inner, 1, high1), this.on.at(inner, 0, high0));
         }
 
-        Path2D.Double spike(double left, double right, double low, double high) {
-            return FlatShapes.polygon(this.on.at(0.95, left, low), this.on.at(0.95, right, low), this.on.at(0.95, 0.5, high));
+        /** A merlon {@code tall} on a walk that runs from {@code high} to {@code end}, from {@code left} to where every one ends. */
+        Path2D.Double merlon(double out, double left, double high, double end, double tall) {
+            double from = high + (end - high) * left;
+            double to = high + (end - high) * MERLON_END;
+            return this.quad(out, left, MERLON_END, from, to, from + tall, to + tall);
+        }
+
+        Path2D.Double spike(double left, double right, double high, double end, double tall) {
+            return FlatShapes.polygon(this.on.at(0.95, left, high + (end - high) * left), this.on.at(0.95, right, high + (end - high) * right),
+                    this.on.at(0.95, 0.5, (high + end) / 2 + tall));
         }
     }
 }

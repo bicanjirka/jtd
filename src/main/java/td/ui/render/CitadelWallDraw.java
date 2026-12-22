@@ -20,6 +20,7 @@ public record CitadelWallDraw(Kind kind, float x, float y, float radius, float h
 
     @Override
     public DrawHeight drawHeight() {
-        return DrawHeight.STANDING;
+        // Its far half is solid, so it lies under what stands inside it.
+        return this.behind ? DrawHeight.GROUND : DrawHeight.STANDING;
     }
 }

@@ -24,6 +24,7 @@ final class VigilCandlesArt {
     private static final double WIDE = 0.16;
     private static final int SMOKE_BENDS = 8;
     private static final double EMBER = 0.35;
+    private static final Color WICK = new Color(0x4A3528);
 
     private VigilCandlesArt() {
     }
@@ -42,19 +43,27 @@ final class VigilCandlesArt {
         VigilFlame flame = ring.flames().get(i);
         double size = ring.size();
         double w = size * WIDE;
-        double top = y - size * ring.tall();
+        double tall = size * ring.tall();
+        double top = y - tall;
+        double neck = w * 0.86;
+        double foot = w * 1.5;
+        // The wax that ran down it has set round its foot.
+        double set = y - Math.min(tall * 0.3, w * 0.9);
         Color color = VigilArt.colorOf(flame);
         double burns = Math.max(flame.lit(), EMBER * flame.catching());
         Color wax = BeingPainter.mix(WAX, color, 0.25 * flame.lit());
+        Color shade = BeingPainter.mix(WAX_SHADE, color, 0.3 * flame.lit());
         g2.setColor(EnemyEffects.faded(wax, ring.alpha()));
-        g2.fill(FlatShapes.polygon(new double[] {x - w, top}, new double[] {x, top + w * 0.5}, new double[] {x, y + w},
-                new double[] {x - w, y + w * 0.4}));
-        g2.setColor(EnemyEffects.faded(BeingPainter.mix(WAX_SHADE, color, 0.3 * flame.lit()), ring.alpha()));
-        g2.fill(FlatShapes.polygon(new double[] {x + w, top}, new double[] {x, top + w * 0.5}, new double[] {x, y + w},
-                new double[] {x + w, y + w * 0.4}));
+        g2.fill(FlatShapes.polygon(new double[] {x - neck, top}, new double[] {x, top + w * 0.5}, new double[] {x, y + w},
+                new double[] {x - foot, y + w * 0.3}, new double[] {x - w, set}));
+        g2.setColor(EnemyEffects.faded(shade, ring.alpha()));
+        g2.fill(FlatShapes.polygon(new double[] {x + neck, top}, new double[] {x, top + w * 0.5}, new double[] {x, y + w},
+                new double[] {x + foot, y + w * 0.3}, new double[] {x + w, set}));
         g2.setColor(EnemyEffects.faded(BeingPainter.mix(wax, Color.WHITE, 0.4), ring.alpha()));
-        g2.fill(FlatShapes.polygon(new double[] {x - w, top}, new double[] {x, top - w * 0.5}, new double[] {x + w, top},
-                new double[] {x, top + w * 0.5}));
+        g2.fill(FlatShapes.diamond(x, top, neck, w * 0.5));
+        g2.setColor(EnemyEffects.faded(WICK, ring.alpha()));
+        g2.fill(FlatShapes.polygon(new double[] {x - w * 0.34, top + w * 0.12}, new double[] {x - w * 0.24, top - w * 1.5},
+                new double[] {x + w * 0.3, top - w * 1.7}, new double[] {x + w * 0.34, top + w * 0.12}));
         if (burns > 0) {
             double leap = flame.lit() > 0 ? 0.6 + 0.4 * flame.lit() + 0.9 * Math.sin(Math.PI * flame.lit()) : 1;
             double beat = flame.lit() > 0 ? 1 : 0.8 + 0.2 * Math.sin(ring.seconds() * 14);

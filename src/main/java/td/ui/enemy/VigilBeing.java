@@ -2,7 +2,6 @@ package td.ui.enemy;
 
 import td.ui.being.Being;
 import td.ui.being.BeingSketch;
-import td.ui.being.Face;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
@@ -18,8 +17,9 @@ final class VigilBeing {
 
     private static final Color IVORY = new Color(240, 234, 218);
     private static final Color SHADE = new Color(176, 168, 152);
-    private static final Color MAIL = new Color(72, 70, 98);
+    private static final Color MAIL = new Color(48, 46, 68);
     private static final Color MAIL_DARK = new Color(44, 42, 64);
+    private static final Color BARE_DARK = new Color(32, 30, 48);
     private static final Color CLOAK = new Color(40, 50, 112);
     private static final Color CLOAK_DARK = new Color(26, 32, 78);
     private static final Color CLOAK_LIT = new Color(74, 92, 176);
@@ -36,6 +36,8 @@ final class VigilBeing {
     /** How far round to its left its shield is turned. */
     private static final double SHIELD_TURN = Math.toRadians(58);
     private static final int SIDES = 8;
+    private static final int LIMB_SIDES = 5;
+    private static final double PLATE_TOP = 1.3;
 
     private VigilBeing() {
     }
@@ -66,12 +68,12 @@ final class VigilBeing {
         if (damage < LEFT_SHOULDER) {
             b.crag(-0.02, 0.84 + sway, 1.2, 0.5, 1.95, 0.24, 6, IVORY);
         } else {
-            b.ball(-0.02, 0.72 + sway, 1.5, 0.3, MAIL);
+            shoulder(b, -0.02, 0.76 + sway, 1.22);
         }
         if (damage < RIGHT_SHOULDER) {
             b.crag(-0.02, -0.84 + sway, 1.2, 0.5, 1.95, 0.24, 6, IVORY);
         } else {
-            b.ball(-0.02, -0.72 + sway, 1.5, 0.3, MAIL);
+            shoulder(b, -0.02, -0.76 + sway, 1.22);
         }
         shield(b, sway, damage);
         sword(b, 0.72, -0.62 + sway, 0.9, 3.5);
@@ -150,39 +152,106 @@ final class VigilBeing {
     private static void running(BeingSketch b, double step) {
         double sway = 0.1 * step;
         double lean = 0.3;
-        b.limb(0, 0.26, 0.9, 0.2, 0.1 + 0.6 * step, 0.3, 0.16, 0.2, MAIL_DARK)
-                .limb(0, -0.26, 0.9, 0.2, 0.1 - 0.6 * step, -0.3, 0.16, 0.2, MAIL_DARK);
-        cloak(b, sway * 2, 1.9 + 0.1 * step, 0.7);
-        b.crag(lean * 0.4, 0, 0.7, 0.5, 1.2, 0.42, SIDES, MAIL_DARK);
+        b.cut(0, 0.26, 0.9, 0.2, 0.1 + 0.6 * step, 0.3, 0.02, 0.18, LIMB_SIDES, BARE_DARK)
+                .cut(0, -0.26, 0.9, 0.2, 0.1 - 0.6 * step, -0.3, 0.02, 0.18, LIMB_SIDES, BARE_DARK);
+        tornCloak(b, sway * 2, 1.9 + 0.1 * step, 0.75);
+        b.crag(lean * 0.4, 0, 0.7, 0.5, 1.2, 0.42, SIDES, BARE_DARK);
         b.crag(lean * 0.8, sway, 1.1, 0.42, 1.75, 0.58, SIDES, MAIL);
-        b.ball(lean * 0.8, 0.62 + sway, 1.6, 0.27, MAIL).ball(lean * 0.8, -0.62 + sway, 1.6, 0.27, MAIL);
+        lastPlate(b, lean * 0.8, sway);
+        shoulder(b, lean * 0.8, 0.64 + sway, 1.32);
+        shoulder(b, lean * 0.8, -0.64 + sway, 1.32);
         // The hand it holds its flame up in.
-        b.limb(lean, -0.6 + sway, 1.65, 0.17, 0.05, -0.12, VigilPoses.HAND_UP - 0.25, 0.14, MAIL)
+        b.cut(lean, -0.6 + sway, 1.65, 0.18, 0.05, -0.12, VigilPoses.HAND_UP - 0.25, 0.13, LIMB_SIDES, MAIL)
                 .limb(0.02, -0.08, VigilPoses.HAND_UP - 0.2, 0.12, 0, 0, VigilPoses.HAND_UP, 0.1, IVORY)
-                .limb(lean, 0.62 + sway, 1.6, 0.16, -0.25, 0.75, 1, 0.13, MAIL);
+                .cut(lean, 0.62 + sway, 1.6, 0.17, -0.25, 0.75, 1, 0.12, LIMB_SIDES, MAIL);
         b.limb(-0.2, 0.78, 1, 0.08, -1.3, 1, 0.35, 0.03, STEEL).limb(-0.16, 0.56, 1.02, 0.06, -0.2, 0.98, 1.02, 0.06, SHADE);
         BoneSketch bones = trunk(lean + 0.18, sway * 1.2, 2.25, lean * 0.6, sway, 1.4, lean * 0.2, 0, 0.5);
         bones.bone(0.1, lean, -0.5 + sway, 1.6, 0.15, -0.4 + sway, 2.2, 0, 0, VigilPoses.HAND_UP - 0.1)
                 .hand(0, 0, VigilPoses.HAND_UP - 0.1, 0.2, -1.5).bone(0.1, lean, 0.5 + sway, 1.6, 0.1, 0.8 + sway, 1.2, -0.25, 0.75, 1);
         b.bones(legs(bones, 0.1 + 0.6 * step, 0.1 - 0.6 * step).done());
-        b.head(lean + 0.16, sway * 1.2, 2.1, 0.44, MAIL_DARK, Face.hooded(VISOR, 0.62, Face.Eyes.glowing(0.12, 0.42, 0.3, EYES)));
+        hood(b, lean + 0.16, sway * 1.2, 2.1);
     }
 
     private static void kneeling(BeingSketch b) {
-        cloak(b, 0, 1.45, 1);
-        b.ball(0.35, 0.36, 0.4, 0.26, MAIL_DARK).ball(-0.1, -0.36, 0.2, 0.28, MAIL_DARK);
-        b.crag(0, 0, 0.15, 0.62, 0.7, 0.46, SIDES, MAIL_DARK);
+        rentCloak(b);
+        b.crag(0.35, 0.36, 0, 0.26, 0.62, 0.22, LIMB_SIDES, BARE_DARK).crag(-0.1, -0.36, 0, 0.3, 0.42, 0.22, LIMB_SIDES, BARE_DARK);
+        b.crag(0, 0, 0.15, 0.62, 0.7, 0.46, SIDES, BARE_DARK);
         b.crag(0.06, 0, 0.6, 0.42, 1.2, 0.56, SIDES, MAIL);
-        b.ball(0.06, 0.6, 1.1, 0.27, MAIL).ball(0.06, -0.6, 1.1, 0.27, MAIL);
+        shoulder(b, 0.06, 0.62, 0.82);
+        shoulder(b, 0.06, -0.62, 0.82);
         double x = 0.86;
         b.limb(x, 0, 0, 0.05, x, 0, 1.35, 0.11, STEEL).limb(x, -0.34, 1.4, 0.08, x, 0.34, 1.4, 0.08, IVORY)
                 .limb(x, 0, 1.4, 0.07, x, 0, 1.9, 0.07, SHADE).ball(x, 0, 1.95, 0.12, IVORY);
-        b.limb(0.06, 0.6, 1.1, 0.16, x - 0.05, 0.08, 1.6, 0.12, MAIL).limb(0.06, -0.6, 1.1, 0.16, x - 0.05, -0.08, 1.6, 0.12, MAIL);
+        for (int side = -1; side <= 1; side += 2) {
+            b.cut(0.06, side * 0.6, 1.1, 0.17, x - 0.05, side * 0.08, 1.6, 0.12, LIMB_SIDES, MAIL);
+        }
         BoneSketch bones = trunk(0.3, 0, 1.6, 0.1, 0, 0.8, 0, 0, 0);
         for (int side = -1; side <= 1; side += 2) {
             bones.bone(0.1, 0.06, side * 0.5, 1.15, 0.45, side * 0.62, 1.1, x - 0.05, side * 0.08, 1.55);
         }
         b.bones(bones.bone(0.12, 0, 0.26, 0.4, 0.5, 0.4, 0.5, 0.4, 0.4, 0).bone(0.12, 0, -0.26, 0.4, 0.1, -0.5, 0.1, -0.4, -0.4, 0.05).done());
-        b.head(0.34, 0, 1.45, 0.42, MAIL_DARK, Face.hooded(VISOR, 0.5, Face.Eyes.glowing(0.09, 0.4, -0.1, EYES)));
+        hood(b, 0.34, 0, 1.45);
+    }
+
+    /** A shoulder with its plate off: a cut lump of mail from {@code low} up. */
+    private static void shoulder(BeingSketch b, double x, double y, double low) {
+        b.crag(x, y, low, 0.36, low + 0.5, 0.2, 6, MAIL);
+    }
+
+    /** The one plate of its armor it runs in, broken off below and to one side, low on its breast so that its face stays dark over it. */
+    private static void lastPlate(BeingSketch b, double x, double y) {
+        double[] low = {0.95, 0.72, 1.12};
+        for (int i = 0; i + 1 < low.length; i++) {
+            double from = (i - 0.5) * Math.PI / 4;
+            double to = (i + 0.5) * Math.PI / 4;
+            b.facet(IVORY, false, x, y, 1.1, List.of(onBreast(x, y, from, low[i]), onBreast(x, y, to, low[i + 1]),
+                    onBreast(x, y, to, PLATE_TOP), onBreast(x, y, from, PLATE_TOP)));
+        }
+    }
+
+    private static double[] onBreast(double x, double y, double angle, double z) {
+        double out = 0.6 + 0.15 * (PLATE_TOP - z);
+        return new double[] {x + Math.cos(angle) * out, y + Math.sin(angle) * out, z};
+    }
+
+    /** Its head in a pointed hood of mail, the point drawn back off its brow, its eyes two slits in the dark of it. */
+    private static void hood(BeingSketch b, double x, double y, double z) {
+        b.crag(x, y, z - 0.38, 0.46, z + 0.16, 0.42, SIDES, BARE_DARK)
+                .cut(x - 0.02, y, z + 0.14, 0.43, x - 0.84, y, z + 1.05, 0.03, SIDES, MAIL);
+        new HelmVisor(x, y, new HelmVisor.Edge(z - 0.2, 0.48), new HelmVisor.Edge(z + 0.14, 0.45)).cut(b, VISOR, EYES);
+    }
+
+    /** Its cloak as it kneels, spread whole behind it so that its outline is one line, a dark rent from the hem up in each breadth. */
+    private static void rentCloak(BeingSketch b) {
+        double[][] hem = {{-1.36, -1.15, 0.12}, {-1.6, -0.4, 0.1}, {-1.47, 0.35, 0.1}, {-1.36, 1.15, 0.12}};
+        double[][] neck = {{-0.2, -0.5, 1.3}, {-0.34, -0.17, 1.4}, {-0.34, 0.17, 1.4}, {-0.2, 0.5, 1.3}};
+        double[][] rents = {{0.5, 0.74, 0.5}, {0.28, 0.5, 0.66}, {0.42, 0.68, 0.58}};
+        for (int i = 0; i < rents.length; i++) {
+            double[] from = between(hem[i], hem[i + 1], rents[i][0]);
+            double[] to = between(hem[i], hem[i + 1], rents[i][1]);
+            double[] top = between(between(hem[i], hem[i + 1], 0.5), between(neck[i], neck[i + 1], 0.5), rents[i][2]);
+            Color tone = i == 1 ? CLOAK : CLOAK_DARK;
+            b.facet(tone, false, 1, 0, 0, List.of(hem[i], from, top, neck[i])).facet(tone, false, 1, 0, 0, List.of(to, hem[i + 1], neck[i + 1], top))
+                    .facet(tone, false, 1, 0, 0, List.of(top, neck[i + 1], neck[i])).facet(VISOR, true, 1, 0, 0, List.of(from, to, top));
+        }
+    }
+
+    private static double[] between(double[] from, double[] to, double share) {
+        return new double[] {from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share, from[2] + (to[2] - from[2]) * share};
+    }
+
+    /** What its fight has left of its cloak: strips of unlike lengths, each torn to a point. */
+    private static void tornCloak(BeingSketch b, double sway, double length, double wide) {
+        double[] far = {0.72, 1, 0.62, 0.9};
+        for (int i = 0; i < far.length; i++) {
+            double from = -1 + 2.0 * i / far.length;
+            double to = from + 2.0 / far.length;
+            double back = -length * far[i];
+            double mid = back * 0.55;
+            b.facet(i % 2 == 0 ? CLOAK_DARK : CLOAK, false, 1, 0, 0, List.of(new double[] {-0.24, from * 0.5, 1.72},
+                    new double[] {mid, from * wide * 0.85 + sway * 0.5, 0.85},
+                    new double[] {back, (from * 0.65 + to * 0.35) * wide + sway, 0.12},
+                    new double[] {mid * 0.92, to * wide * 0.85 + sway * 0.5, 0.88}, new double[] {-0.24, to * 0.5, 1.72}));
+        }
     }
 }

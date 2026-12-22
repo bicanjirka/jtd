@@ -89,6 +89,7 @@ final class VigilFrameBuilder implements BossBody {
         }
         this.addAbsolved(draws, fight, at, footY);
         this.addPanes(draws, fight, at, new Half(footY, ring.turn(), true));
+        this.addFlame(draws, Piece.FLAME_LIGHT, fight, at, footY);
         return draws;
     }
 
@@ -97,10 +98,7 @@ final class VigilFrameBuilder implements BossBody {
         List<BossDraw> draws = new ArrayList<>();
         DefinedEnemyMob mob = fight.mob();
         Ring ring = Ring.of(fight, at, footY);
-        if (fight.isLast() && !mob.hasEffect(EffectKind.KNEELING)) {
-            draws.add(this.piece(Piece.FLAME, fight, at, footY - (float) (VigilPoses.HAND_UP * BoardProjection.LIFT * mob.getBodyScale()),
-                    FLAME_CELLS, (float) Easing.out(fight.turned())));
-        }
+        this.addFlame(draws, Piece.FLAME, fight, at, footY);
         this.addPanes(draws, fight, at, new Half(footY, ring.turn(), false));
         if (ring.stands()) {
             draws.add(ring.candles(false));
@@ -151,6 +149,15 @@ final class VigilFrameBuilder implements BossBody {
         }
         draws.add(new VigilDraw(Piece.SWORD, x, footY, SWORD_CELLS * cell, 0, gone, seconds, 1f, fight.isLast()));
         return draws;
+    }
+
+    /** The flame it carries as a martyr, or that flame's light, over its hand. */
+    private void addFlame(List<BossDraw> draws, Piece piece, BossFight fight, EnemyStatusSpot at, float footY) {
+        DefinedEnemyMob mob = fight.mob();
+        if (fight.isLast() && !mob.hasEffect(EffectKind.KNEELING)) {
+            draws.add(this.piece(piece, fight, at, footY - (float) (VigilPoses.HAND_UP * BoardProjection.LIFT * mob.getBodyScale()),
+                    FLAME_CELLS, (float) Easing.out(fight.turned())));
+        }
     }
 
     /** The light of its Absolution, or of its rising from a kneel, running out over the board. */

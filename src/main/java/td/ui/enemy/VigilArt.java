@@ -36,9 +36,19 @@ final class VigilArt {
     private static final Color STEEL = new Color(0xD8DCE8);
     private static final Color STEEL_SHADE = new Color(0x8A90A8);
     private static final Color HILT = new Color(0x5A5470);
-    /** The arms of its cross, right, down, left and up, each in bands one inside another. */
+    /** The arms of its cross, right, down, left and up. */
     private static final double[][] ARMS = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
-    private static final double[] BANDS = {1, 0.7, 0.45, 0.25};
+    /** What its two bands are lit in; how wide each is to a side where it is widest, and how far out that is, as shares of its reach. */
+    private static final Color CROSS_RIM = new Color(0xFFE6A2);
+    private static final Color CROSS_HEART = new Color(0xFFF1C4);
+    private static final double RIM_WIDE = 0.022;
+    private static final double HEART_WIDE = 0.0075;
+    private static final double WIDEST = 0.3;
+    /** How strongly its hearts shine. */
+    private static final double HEART = 0.62;
+    /** The heart of an arm that lies along the way it runs: a thread, so that the lane's signs stand out on it. */
+    private static final double LANE_HEART = 0.42;
+    private static final double LANE_HEART_WIDE = 0.0026;
     /** When in its fall its sword has come down, and when it goes. */
     private static final double SWORD_DOWN = 0.06;
     private static final double SWORD_GOES = 0.9;
@@ -70,6 +80,7 @@ final class VigilArt {
             case ABSOLVED -> absolved(g2, draw, scale);
             case PILLARS -> pillars(g2, draw);
             case CROSS -> cross(g2, draw);
+            case FLAME_LIGHT -> flameLight(g2, draw);
             case FLAME -> carried(g2, draw);
             case DAWN -> dawn(g2, draw);
             case SWORD -> sword(g2, draw);
@@ -115,35 +126,42 @@ final class VigilArt {
         }
     }
 
-    /** Four arms of light out over the ground to the board's edges, a bright line down the middle of each. */
+    /** Four arms of light out over the ground to the board's edges, each drawn out to a point. */
     private static void cross(Graphics2D g2, VigilDraw draw) {
         double breath = 0.85 + 0.15 * Math.sin(draw.seconds() * 2.2);
         for (double[] arm : ARMS) {
-            for (int band = 0; band < BANDS.length; band++) {
-                double far = draw.reach() * draw.share() * BANDS[band];
-                double wide = draw.reach() * 0.045 * BANDS[band];
-                g2.setColor(EnemyEffects.faded(light(draw.last()), 0.085 * breath * draw.alpha()));
-                g2.fill(ray(draw, arm, far, wide));
-            }
-            g2.setColor(EnemyEffects.faded(Color.WHITE, 0.3 * breath * draw.alpha()));
-            g2.fill(ray(draw, arm, draw.reach() * draw.share(), draw.reach() * 0.004));
+            double along = Math.cos(draw.heading()) * arm[0] + Math.sin(draw.heading()) * arm[1];
+            double lane = along * along;
+            g2.setColor(EnemyEffects.faded(CROSS_RIM, 0.2 * breath * draw.alpha()));
+            g2.fill(ray(draw, arm, RIM_WIDE));
+            g2.setColor(EnemyEffects.faded(CROSS_HEART, (HEART + (LANE_HEART - HEART) * lane) * breath * draw.alpha()));
+            g2.fill(ray(draw, arm, HEART_WIDE + (LANE_HEART_WIDE - HEART_WIDE) * lane));
         }
     }
 
-    private static Path2D.Double ray(VigilDraw draw, double[] arm, double far, double wide) {
-        double near = draw.reach() * 0.003;
-        return FlatShapes.polygon(
-                new double[] {draw.x() - arm[1] * near, draw.y() + arm[0] * near},
-                new double[] {draw.x() + arm[0] * far - arm[1] * wide, draw.y() + arm[1] * far + arm[0] * wide},
-                new double[] {draw.x() + arm[0] * far + arm[1] * wide, draw.y() + arm[1] * far - arm[0] * wide},
-                new double[] {draw.x() + arm[1] * near, draw.y() - arm[0] * near});
+    /** One arm, {@code wide} to each side where it is widest. */
+    private static Path2D.Double ray(VigilDraw draw, double[] arm, double wide) {
+        double far = draw.reach() * draw.share();
+        double aside = far * wide;
+        double x = draw.x() + arm[0] * far * WIDEST;
+        double y = draw.y() + arm[1] * far * WIDEST;
+        return FlatShapes.polygon(new double[] {draw.x(), draw.y()}, new double[] {x - arm[1] * aside, y + arm[0] * aside},
+                new double[] {draw.x() + arm[0] * far, draw.y() + arm[1] * far}, new double[] {x + arm[1] * aside, y - arm[0] * aside});
+    }
+
+    /** What its one flame lights, painted behind it so that it runs dark before its own light. */
+    private static void flameLight(Graphics2D g2, VigilDraw draw) {
+        double r = draw.reach() * draw.share();
+        Glows.paint(g2, draw.x(), draw.y() - r * 0.3, r * 2.6, light(draw.last()), 0.55 * beat(draw) * draw.alpha());
+    }
+
+    private static double beat(VigilDraw draw) {
+        return 0.92 + 0.08 * Math.sin(draw.seconds() * 11);
     }
 
     /** Its one flame, streaming back as it runs. */
     private static void carried(Graphics2D g2, VigilDraw draw) {
         double r = draw.reach() * draw.share();
-        double beat = 0.92 + 0.08 * Math.sin(draw.seconds() * 11);
-        Glows.paint(g2, draw.x(), draw.y() - r * 0.3, r * 2.6, light(draw.last()), 0.55 * beat * draw.alpha());
         double bx = -Math.cos(draw.heading());
         double by = -Math.sin(draw.heading());
         for (int k = 0; k < 3; k++) {

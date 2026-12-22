@@ -21,6 +21,8 @@ public record VigilDraw(Piece piece, float x, float y, float reach, double headi
         PILLARS,
         /** The cross of light it runs in, laid over the board. */
         CROSS,
+        /** The light of the flame it carries, behind it. */
+        FLAME_LIGHT,
         /** The one flame it carries. */
         FLAME,
         /** Where it fell, the night giving way to its window in every colour. */
@@ -38,7 +40,7 @@ public record VigilDraw(Piece piece, float x, float y, float reach, double headi
     public DrawHeight drawHeight() {
         return switch (this.piece) {
             case ABSOLVED, CROSS, DAWN -> DrawHeight.GROUND;
-            case FLAME, SWORD -> DrawHeight.STANDING;
+            case FLAME_LIGHT, FLAME, SWORD -> DrawHeight.STANDING;
             case PILLARS -> DrawHeight.LOW_AIR;
         };
     }

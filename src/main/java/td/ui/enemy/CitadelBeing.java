@@ -3,7 +3,6 @@ package td.ui.enemy;
 import td.ui.being.Being;
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingSketch;
-import td.ui.being.Face;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
@@ -36,12 +35,15 @@ final class CitadelBeing {
     private static final int BANNER_DOWN = 8;
     private static final int FLAMES = 7;
     private static final Color FLAME = new Color(255, 112, 40);
+    private static final Color VISOR = new Color(16, 18, 30);
     private static final Color ROOF = new Color(52, 68, 118);
     private static final Color BANNER = new Color(196, 58, 72);
     private static final Color[] STEEL = {new Color(142, 154, 178), new Color(128, 138, 162), new Color(112, 120, 146),
         new Color(98, 102, 126)};
     private static final Color[] FIRE = {new Color(255, 200, 104), new Color(255, 178, 72), new Color(255, 160, 58),
         new Color(255, 214, 140)};
+    /** How much paler than its fire its eyes burn, to be told from the flames beside them. */
+    private static final double[] EYES_PALER = {0, 0, 0.6, 0.6};
     private static final double[] FIRELIGHT = {0.06, 0.3, 0.5, 0.65};
 
     private CitadelBeing() {
@@ -82,10 +84,15 @@ final class CitadelBeing {
         merlons(b, sway, Math.min(BREAKING.length, (damage + 1) / 2), pale, dark);
         seams(b, sway, phase, fire);
         flames(b, pose, phase, fire);
-        Face visor = Face.hooded(new Color(16, 18, 30), 0.6, Face.Eyes.glowing(0.12, 0.4, 0.3, fire));
-        return b.head(sway + 0.04, 0, 2.06, 0.5, BeingPainter.mix(steel, dark, 0.55), visor)
-                .halo(sway, 0, 1.8, 1.5, fire, 0.4 * FIRELIGHT[phase] * (1 - pose.death()))
+        helm(b, sway + 0.04, BeingPainter.mix(steel, dark, 0.55), BeingPainter.mix(fire, Color.WHITE, EYES_PALER[phase]));
+        return b.halo(sway, 0, 1.8, 1.5, fire, 0.4 * FIRELIGHT[phase] * (1 - pose.death()))
                 .bones(bones.done()).shadow(1.15).sinking(pose.death());
+    }
+
+    /** The helm of what wears it: a drum of eight cut sides under a flat crown, two slits burning in the dark across its front. */
+    private static void helm(BeingSketch b, double x, Color steel, Color eyes) {
+        b.crag(x, 0, 1.3, 0.58, 2.42, 0.46, SIDES, steel).crag(x, 0, 2.42, 0.46, 2.52, 0.35, SIDES, BeingPainter.mix(steel, Color.WHITE, 0.14));
+        new HelmVisor(x, 0, new HelmVisor.Edge(1.94, 0.54), new HelmVisor.Edge(2.32, 0.5)).cut(b, VISOR, eyes);
     }
 
     /** What wears the keep, but for its legs: its arms up in the towers before it. */

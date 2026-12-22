@@ -22,6 +22,9 @@ final class VigilWindowArt {
     private static final double WAIST = 0.62;
     private static final double WAIST_ROUND = 0.44;
     private static final double CATCHING = 0.4;
+    /** A petal with no candle lit: one pane of dull glass, clear enough to leave the light it lies in its strength. */
+    private static final Color DULL_GLASS = new Color(0xD8D09A);
+    private static final double UNLIT = 0.22;
 
     /** Where a petal starts, how far out it reaches and the way it points. */
     record Petal(double x, double y, double reach, double angle) {
@@ -33,7 +36,7 @@ final class VigilWindowArt {
     static void paint(Graphics2D g2, VigilWindowDraw window) {
         Stroke stroke = g2.getStroke();
         Color lead = VigilArt.light(false);
-        float line = window.radius() * 0.014f;
+        g2.setStroke(new BasicStroke(window.radius() * 0.0224f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         double whole = 1 - window.flown();
         for (int i = 0; i < window.petals().size(); i++) {
             VigilFlame flame = window.petals().get(i);
@@ -42,14 +45,17 @@ final class VigilWindowArt {
             Petal at = new Petal(window.x() + Math.cos(angle) * fly, window.y() + Math.sin(angle) * fly * VigilArt.TILT,
                 window.radius(), angle + window.flown() * (i % 2 == 0 ? 0.6 : -0.6));
             double lit = Math.max(flame.lit(), CATCHING * flame.catching() * flame.catching());
-            petal(g2, at, lead, 0.07 * whole * window.alpha());
-            if (lit > 0) {
-                petal(g2, at, VigilArt.colorOf(flame), 0.62 * lit * whole * window.alpha());
+            if (flame.lit() < 1) {
+                g2.setColor(EnemyEffects.faded(DULL_GLASS, UNLIT * (1 - flame.lit()) * whole * window.alpha()));
+                g2.fill(outline(at));
             }
-            g2.setStroke(new BasicStroke(line * (lit > 0 ? 1.6f : 1f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g2.setColor(EnemyEffects.faded(flame.lit() > 0 ? BeingPainter.mix(VigilArt.colorOf(flame), Color.WHITE, 0.45) : lead,
-                    (0.3 + 0.65 * flame.lit()) * whole * window.alpha()));
-            g2.draw(outline(at));
+            if (lit > 0) {
+                Color color = VigilArt.colorOf(flame);
+                petal(g2, at, lead, 0.07 * flame.lit() * whole * window.alpha());
+                petal(g2, at, color, 0.62 * lit * whole * window.alpha());
+                g2.setColor(EnemyEffects.faded(BeingPainter.mix(color, Color.WHITE, 0.45), 0.95 * flame.lit() * whole * window.alpha()));
+                g2.draw(outline(at));
+            }
         }
         g2.setStroke(stroke);
     }

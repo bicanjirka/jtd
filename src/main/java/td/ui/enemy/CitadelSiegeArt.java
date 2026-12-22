@@ -12,11 +12,8 @@ import td.ui.render.CitadelTracksDraw.Print;
 import td.ui.render.EnemyLook;
 import td.util.ThreadConfined;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Stroke;
-import java.awt.geom.Path2D;
 import java.util.List;
 
 /** Paints what the Citadel's march breaks and what its fall leaves: the ground it trod, its heap and the flag on that. */
@@ -24,14 +21,21 @@ import java.util.List;
 final class CitadelSiegeArt {
 
     private static final Color PIT = BossLooks.of(EnemyLook.CITADEL).dark();
-    private static final Color LIP = new Color(0x6E748C);
+    /** What the wedges of a trodden slab show, by how each lies to the light. */
+    private static final Color[] PRESSED = {new Color(0x565C70), new Color(0x33384A), new Color(0x484E61)};
+    /** The same wedges where the ground burns. */
+    private static final Color[] CHARRED = {new Color(0x2B2A33), new Color(0x17161D), new Color(0x22212A)};
+    /** How far toward its rim a burning slab's cracks reach, how wide they are at its middle, and the share of its life it fades out in. */
+    private static final double CRACK = 0.86;
+    private static final double CRACK_WIDE = 0.15;
+    private static final double BURNT_OUT = 0.25;
     private static final Color STONE = new Color(0x8E9AB2);
     private static final Color SHADE = new Color(0x4A5168);
     private static final Color POLE = new Color(0xE8DCC0);
     private static final Color FLAG = new Color(0xFFC93C);
     private static final Color FOLD = new Color(0xE0922A);
-    private static final int PRINT_POINTS = 6;
-    private static final int SHARDS = 5;
+    private static final int SLAB_CORNERS = 5;
+    private static final double WEDGE_SHARE = 0.76;
     /** Where a stone lies, and its size. */
     private record Stone(double x, double y, double size) {
     }
@@ -53,28 +57,89 @@ final class CitadelSiegeArt {
     /** The ground broken under its feet, cooling where it burns. */
     static void paintTracks(Graphics2D g2, CitadelTracksDraw tracks) {
         Color light = BossArt.lightOf(EnemyLook.CITADEL, true);
-        Stroke stroke = g2.getStroke();
         for (Print print : tracks.prints()) {
-            double left = (1 - print.gone()) * tracks.alpha();
-            Color lip = tracks.hot() ? BeingPainter.mix(LIP, light, 1 - print.gone()) : LIP;
-            g2.setStroke(new BasicStroke((float) (print.size() * 0.09), BasicStroke.CAP_ROUND, BasicStroke.JOIN_MITER));
-            g2.setColor(EnemyEffects.faded(lip, 0.75 * left));
-            for (int i = 0; i < SHARDS; i++) {
-                double angle = i * EnemyEffects.TAU / SHARDS + Noise.of(print.seed() + i) * 1.2;
-                double far = print.size() * (1.2 + 0.7 * Noise.of(print.seed() + i + 20));
-                Path2D.Double crack = new Path2D.Double();
-                crack.moveTo(print.x(), print.y());
-                crack.lineTo(print.x() + Math.cos(angle - 0.2) * far * 0.6, print.y() + Math.sin(angle - 0.2) * far * 0.45);
-                crack.lineTo(print.x() + Math.cos(angle) * far, print.y() + Math.sin(angle) * far * 0.72);
-                g2.draw(crack);
+            if (tracks.hot()) {
+                burning(g2, print, BeingPainter.mix(PIT, light, 1 - print.gone() * print.gone()), Math.min(1, (1 - print.gone()) / BURNT_OUT) * tracks.alpha());
+            } else {
+                slab(g2, print, (1 - print.gone()) * tracks.alpha());
             }
-            Path2D.Double pit = BossShapes.jagged(print.x(), print.y(), print.size(), PRINT_POINTS, 0.6);
-            g2.setColor(EnemyEffects.faded(PIT, 0.9 * left));
-            g2.fill(pit);
-            g2.setColor(EnemyEffects.faded(lip, 0.8 * left));
-            g2.draw(pit);
         }
-        g2.setStroke(stroke);
+    }
+
+    /** A slab of the ground trodden in: broken from off its middle into three wedges of unlike size. */
+    private static void slab(Graphics2D g2, Print print, double alpha) {
+        double[] heel = heel(print);
+        double[][] rim = rim(print);
+        g2.setColor(EnemyEffects.faded(PIT, 0.9 * alpha));
+        g2.fill(FlatShapes.polygon(rim));
+        wedge(g2, PRESSED[0], alpha, heel, rim[0], rim[1], rim[2]);
+        wedge(g2, PRESSED[1], alpha, heel, rim[2], rim[3]);
+        wedge(g2, PRESSED[2], alpha, heel, rim[3], rim[4], rim[0]);
+    }
+
+    /** The same slab charred, a fire of {@code light} in its cracks, widest where they meet and closed at its rim. */
+    private static void burning(Graphics2D g2, Print print, Color light, double alpha) {
+        double[] heel = heel(print);
+        double[][] rim = rim(print);
+        double[][][] wedges = {{heel, rim[0], rim[1], rim[2]}, {heel, rim[2], rim[3]}, {heel, rim[3], rim[4], rim[0]}};
+        for (int i = 0; i < wedges.length; i++) {
+            g2.setColor(EnemyEffects.faded(CHARRED[i], alpha));
+            g2.fill(FlatShapes.polygon(wedges[i]));
+        }
+        g2.setColor(EnemyEffects.faded(light, alpha));
+        g2.fill(FlatShapes.polygon(between(heel, rim[0], CRACK), into(heel, rim[1]), between(heel, rim[2], CRACK), into(heel, middle(rim[2], rim[3])),
+                between(heel, rim[3], CRACK), into(heel, rim[4])));
+    }
+
+    private static double[] into(double[] heel, double[] toward) {
+        return between(heel, toward, CRACK_WIDE);
+    }
+
+    private static double[] middle(double[] one, double[] other) {
+        return between(one, other, 0.5);
+    }
+
+    private static double[] between(double[] from, double[] to, double share) {
+        return new double[] {from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share};
+    }
+
+    /** Where a slab broke from. */
+    private static double[] heel(Print print) {
+        return onGround(print, turn(print) + 1, 0.4);
+    }
+
+    private static double[][] rim(Print print) {
+        double[][] rim = new double[SLAB_CORNERS][];
+        for (int i = 0; i < rim.length; i++) {
+            rim[i] = onGround(print, turn(print) + (i + 0.6 * Noise.of(print.seed() + i + 7)) * EnemyEffects.TAU / rim.length,
+                    0.95 + 0.6 * Noise.of(print.seed() + i + 20));
+        }
+        return rim;
+    }
+
+    private static double turn(Print print) {
+        return Noise.of(print.seed()) * EnemyEffects.TAU;
+    }
+
+    /** One wedge, drawn in from {@code corners} toward its own middle. */
+    private static void wedge(Graphics2D g2, Color tone, double alpha, double[]... corners) {
+        double x = 0;
+        double y = 0;
+        for (double[] corner : corners) {
+            x += corner[0] / corners.length;
+            y += corner[1] / corners.length;
+        }
+        double[][] drawn = new double[corners.length][];
+        for (int i = 0; i < corners.length; i++) {
+            drawn[i] = new double[] {x + (corners[i][0] - x) * WEDGE_SHARE, y + (corners[i][1] - y) * WEDGE_SHARE};
+        }
+        g2.setColor(EnemyEffects.faded(tone, alpha));
+        g2.fill(FlatShapes.polygon(drawn));
+    }
+
+    /** The point {@code out} of a print's size from its middle toward {@code angle}, on the ground as the eye sees it. */
+    private static double[] onGround(Print print, double angle, double out) {
+        return new double[] {print.x() + Math.cos(angle) * out * print.size(), print.y() + Math.sin(angle) * out * print.size() * 0.72};
     }
 
     /** Its stones come down in a heap, the fire dies in it, and a flag goes up over it. */
