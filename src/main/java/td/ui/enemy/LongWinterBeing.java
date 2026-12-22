@@ -7,22 +7,28 @@ import td.ui.being.Face;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 /**
- * A hunched mass of packed snow, its small dark face low between mountainous
+ * A hunched mass of fur, snow-white until winter takes it, its small dark face low between mountainous
  * shoulders, its fists near the ground. Winter takes it over phase by phase: ice stands up along its back, then over its
  * shoulders and brow, and in its last its fur is night-dark and only its ice and eyes are bright.
  */
 final class LongWinterBeing {
 
-    private static final Color NIGHT = new Color(44, 60, 92);
     private static final Color ICE = new Color(150, 212, 250);
     private static final Color SHADOW = new Color(92, 152, 206);
     private static final Color BRIGHT_ICE = new Color(196, 238, 255);
-    /** How far into the night its fur is in each phase. */
-    private static final double[] NIGHTFALL = {0, 0.2, 0.45, 0.78};
+    /** Its coat in each phase, each deeper into the night: snow only until winter takes it, then dark on its own bright ice. */
+    private static final List<Coat> COATS = List.of(
+        new Coat(new Color(0xE4F1FC), new Color(0x92BBE0), new Color(0x5478AA), 0),
+        new Coat(new Color(0x2C3D63), new Color(0x1D2945), new Color(0x131B30), 0.62),
+        new Coat(new Color(0x2C3D63), new Color(0x1D2945), new Color(0x131B30), 0.28),
+        new Coat(new Color(0x1E2743), new Color(0x11172B), new Color(0x0A0E1B), 0));
+    /** The snow still lying on its back and shoulders once its coat is dark. */
+    private static final Color FROST = new Color(0xD2E4F2);
     /** How tall its ice stands in each phase. */
     private static final double[] GROWN = {0.95, 1.05, 1.15, 1.3};
 
@@ -38,8 +44,8 @@ final class LongWinterBeing {
     private record Point(Foot foot, Spike spike, int fromPhase) {
     }
 
-    /** The tones of its coat from its shoulder down. */
-    private record Coat(Color snow, Color flank, Color under) {
+    /** The tones of its coat from its shoulder down, and how far down from its crowns snow still lies on it, 0 to 1. */
+    private record Coat(Color snow, Color flank, Color under, double frost) {
     }
 
     /** Its points of ice in the order hits break them off. */
@@ -56,6 +62,8 @@ final class LongWinterBeing {
     /** How much of a point hits leave. */
     private static final double STUB = 0.35;
     private static final int CRYSTAL_SIDES = 4;
+    /** The joints of a coat's edge, every other one a tuft. */
+    private static final int TUFTS = 14;
 
     private LongWinterBeing() {
     }
@@ -69,28 +77,25 @@ final class LongWinterBeing {
         int phase = worn.phase();
         double step = pose.step();
         double cast = pose.cast();
-        double night = inPhase(NIGHTFALL, phase);
         double sway = 0.05 * step;
-        Color snow = BeingPainter.mix(new Color(222, 238, 250), NIGHT, night);
-        Color flank = BeingPainter.mix(new Color(168, 200, 230), NIGHT, night);
-        Color under = BeingPainter.mix(new Color(98, 128, 172), new Color(34, 46, 72), night);
+        Coat coat = COATS.get(Math.min(phase, COATS.size() - 1));
         Color ice = phase > 2 ? BRIGHT_ICE : ICE;
         BeingSketch b = new BeingSketch();
         BoneSketch bones = new BoneSketch();
-        foot(b, bones, 1, step, under);
-        foot(b, bones, -1, step, under);
-        b.limb(-0.05, sway * 0.5, 0.62, 0.66, -0.16, sway, 1.3, 0.84, flank)
-                .stone(-0.24, sway, 1.5, 0.82, snow);
+        foot(b, bones, 1, step, coat.under());
+        foot(b, bones, -1, step, coat.under());
+        fur(b, new Foot(-0.06, sway * 0.6, 0.25), 0.8, 1.0, 0.6, coat.flank(), coat.under(), 0);
+        fur(b, new Foot(-0.24, sway, 1.0), 0.86, 1.3, 0.34, coat.snow(), coat.flank(), coat.frost());
         for (int side = -1; side <= 1; side += 2) {
-            arm(b, bones, side, pose, sway, new Coat(snow, flank, under));
+            arm(b, bones, side, pose, sway, coat);
         }
         ice(b, bones, worn, sway, ice);
         // It lifts its head out of its shoulders to breathe.
-        double hx = 0.66 + 0.06 * cast;
-        double hz = 1.3 + 0.36 * cast;
-        Color eyes = BeingPainter.mix(new Color(120, 214, 255), Color.WHITE, Math.max(cast, phase > 2 ? 0.6 : 0.1));
-        b.head(hx, sway, hz, 0.52, flank, Face.hooded(new Color(22, 32, 58), 0.74,
-                Face.Eyes.glowing(phase > 2 ? 0.17 : 0.13, 0.42, 0.56, eyes)));
+        double hx = 0.86 + 0.06 * cast;
+        double hz = 1.26 + 0.36 * cast;
+        Color eyes = BeingPainter.mix(new Color(120, 214, 255), Color.WHITE, Math.max(cast, phase > 0 ? 0.6 : 0.1));
+        b.head(hx, sway, hz, 0.54, coat.flank(), Face.hooded(new Color(22, 32, 58), 0.86,
+                Face.Eyes.glowing(phase > 0 ? 0.2 : 0.16, 0.5, 0.52, eyes)));
         if (phase > 0) {
             for (int side = -1; side <= 1; side += 2) {
                 b.shard(hx - 0.02, sway + side * 0.26, hz + 0.3, 0.5, 0.12, 0.5, side * 2.2, ice, 1);
@@ -107,13 +112,55 @@ final class LongWinterBeing {
         return b.bones(bones.done()).shadow(1.15).sinking(pose.death());
     }
 
+    /**
+     * A coat of fur over {@code foot}, {@code wide} round and {@code tall} up to a crown {@code crown} round: tufts that stand
+     * out and hang all round it, the coat {@code below} them, and snow lying {@code frost} of the way down to them.
+     */
+    private static void fur(BeingSketch b, Foot foot, double wide, double tall, double crown, Color color, Color below, double frost) {
+        double middle = foot.up() + tall * 0.4;
+        List<double[]> top = new ArrayList<>();
+        for (int i = 0; i < TUFTS; i++) {
+            double[] here = tuft(foot, i, wide, tall);
+            double[] next = tuft(foot, i + 1, wide, tall);
+            double[] over = round(foot, i, crown, tall);
+            double[] nextOver = round(foot, i + 1, crown, tall);
+            top.add(over);
+            if (frost > 0) {
+                double[] edge = melted(over, here, i, frost);
+                double[] nextEdge = melted(nextOver, next, i + 1, frost);
+                b.facet(FROST, true, foot.x(), foot.y(), middle, List.of(edge, nextEdge, nextOver, over));
+                over = edge;
+                nextOver = nextEdge;
+            }
+            b.facet(color, true, foot.x(), foot.y(), middle, List.of(here, next, nextOver, over));
+            b.facet(below, true, foot.x(), foot.y(), middle, List.of(here, next, round(foot, i + 1, wide * 0.7, 0), round(foot, i, wide * 0.7, 0)));
+        }
+        b.facet(frost > 0 ? FROST : color, true, foot.x(), foot.y(), middle, top);
+    }
+
+    /** Where the snow on it ends between its crown and its edge at its {@code i}th joint, lower on every other one. */
+    private static double[] melted(double[] crown, double[] edge, int i, double frost) {
+        double down = i % 2 == 0 ? frost : frost * 0.55;
+        return new double[] {crown[0] + (edge[0] - crown[0]) * down, crown[1] + (edge[1] - crown[1]) * down, crown[2] + (edge[2] - crown[2]) * down};
+    }
+
+    /** The edge of the coat at its {@code i}th joint: every other one a tuft that hangs out and down. */
+    private static double[] tuft(Foot foot, int i, double wide, double tall) {
+        return i % 2 == 0 ? round(foot, i, wide * 1.12, tall * 0.14) : round(foot, i, wide * 0.84, tall * 0.5);
+    }
+
+    private static double[] round(Foot foot, int i, double wide, double up) {
+        double angle = i * EnemyEffects.TAU / TUFTS;
+        return new double[] {foot.x() + Math.cos(angle) * wide, foot.y() + Math.sin(angle) * wide, foot.up() + up};
+    }
+
     private static double inPhase(double[] byPhase, int phase) {
         return byPhase[Math.min(phase, byPhase.length - 1)];
     }
 
     private static void foot(BeingSketch b, BoneSketch bones, int side, double step, Color under) {
         double x = 0.16 + 0.2 * step * side;
-        b.stone(x, side * 0.5, 0.2, 0.32, under);
+        b.crag(x, side * 0.5, 0, 0.36, 0.4, 0.26, 6, under);
         bones.bone(0.14, 0, side * 0.3, 0.5, x, side * 0.5, 0.1);
     }
 
@@ -123,9 +170,10 @@ final class LongWinterBeing {
         double x = 0.34 + swing;
         double y = side * (1.04 + 0.1 * pose.cast()) + sway;
         double z = 0.36 + 0.5 * pose.cast();
-        b.stone(-0.16, side * 0.78 + sway, 1.56, 0.46, coat.snow())
-                .limb(-0.06, side * 0.92 + sway, 1.34, 0.34, x, y, z + 0.26, 0.28, coat.flank())
-                .stone(x + 0.06, y, z, 0.34, coat.under());
+        fur(b, new Foot(-0.1, side * 0.86 + sway, 1.0), 0.46, 0.76, 0.2, coat.flank(), coat.under(), coat.frost());
+        new TwoToneMass(b, coat.flank(), coat.under())
+                .bar(new double[] {-0.06, side * 0.92 + sway, 1.3}, 0.3, new double[] {x, y, z + 0.2}, 0.28, 6)
+                .bar(new double[] {x - 0.04, y, z + 0.3}, 0.34, new double[] {x + 0.12, y, z - 0.22}, 0.26, 6);
         double elbow = 0.95 + z * 0.3;
         bones.bone(0.15, -0.1, sway, 1.9, -0.14, side * 0.74 + sway, 1.6)
                 .bone(0.14, -0.14, side * 0.82 + sway, 1.5, 0.14, side * 1.06 + sway, elbow)

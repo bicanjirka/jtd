@@ -43,7 +43,9 @@ final class RegrowthArt {
     private static final int GREAT_TAILS = 9;
     private static final int SCRAPS = 4;
     private static final int SNAP_SCRAPS = 14;
-    private static final int BEADS = 7;
+    private static final int SLIPS = 5;
+    /** How near its middle, as a share of their reach, the slips come before they are gone into its flanks. */
+    private static final double CLOSED = 0.34;
 
     private RegrowthArt() {
     }
@@ -199,15 +201,24 @@ final class RegrowthArt {
         }
     }
 
-    /** Beads of new flesh drawn in, and its whole body alight with them for a moment. */
+    /** Slips of new flesh curling in and closing on it like the lips of a cut, and its whole body alight with them for a moment. */
     private static void paintFed(Graphics2D g2, RegrowthDraw draw) {
         double left = 1 - draw.share();
         Glows.paint(g2, draw.x(), draw.y(), draw.reach() * 1.1, NEW, 0.4 * left);
-        for (int i = 0; i < BEADS; i++) {
-            double angle = (i + 0.4) * EnemyEffects.TAU / BEADS + draw.share();
-            double far = draw.reach() * left * left;
-            dot(g2, draw.x() + Math.cos(angle) * far, draw.y() + Math.sin(angle) * far * 0.8, draw.reach() * 0.075 * (0.4 + left), LIGHT);
+        Path2D.Double whole = new Path2D.Double(Path2D.WIND_NON_ZERO);
+        Path2D.Double core = new Path2D.Double(Path2D.WIND_NON_ZERO);
+        for (int i = 0; i < SLIPS; i++) {
+            double angle = (i + 0.4) * EnemyEffects.TAU / SLIPS + draw.share();
+            double far = draw.reach() * (CLOSED + (1 - CLOSED) * left * left);
+            RegrowthTailShape slip = new RegrowthTailShape(draw.x() + Math.cos(angle) * far, draw.y() + Math.sin(angle) * far * 0.8,
+                    new Way(angle + 0.9, 1.3, 0, 0), new Build(draw.reach() * 0.42 * Math.sqrt(left), draw.reach() * 0.22 * left, 0.8, JOINTS));
+            slip.addTo(whole, -1, 1, 0);
+            slip.addTo(core, -0.35, 0.35, 0);
         }
+        g2.setColor(NEW);
+        g2.fill(whole);
+        g2.setColor(LIGHT);
+        g2.fill(core);
     }
 
     private static void paintBud(Graphics2D g2, RegrowthDraw draw) {

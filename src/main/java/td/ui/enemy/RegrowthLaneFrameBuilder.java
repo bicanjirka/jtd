@@ -22,7 +22,11 @@ final class RegrowthLaneFrameBuilder {
     private static final double[] AHEAD = {-0.6, -0.6, 5, 1000};
     /** By phase: how tall what grows there is, in cells. */
     private static final double[] TALL = {0.55, 0.65, 0.8, 0.95};
+    /** What one of them is to that height: each a third taller than the one before. */
+    private static final double[] SIZES = {0.6, 0.8, 1.07, 1.42};
     private static final double APART = 0.46;
+    /** The share of their places where none came up. */
+    private static final double BARE = 0.16;
     private static final double ASIDE = 0.4;
     private static final double LIT_CELLS = 1.2;
     private static final double WITHERS_OVER_CELLS = 3;
@@ -81,13 +85,16 @@ final class RegrowthLaneFrameBuilder {
         State state = this.state(distance);
         for (int side = -1; side <= 1; side += 2) {
             int seed = n * 2 + (side + 1) / 2;
-            double out = side * this.cell * ASIDE * (0.85 + 0.4 * Noise.of(seed));
+            if (Noise.of(seed + 61) < BARE) {
+                continue;
+            }
+            double out = side * this.cell * ASIDE * (0.75 + 0.55 * Noise.of(seed));
+            double along = this.cell * APART * 0.7 * (Noise.of(seed + 47) - 0.5);
             double dx = here.y() - on.y();
             double dy = on.x() - here.x();
-            double lush = Noise.of(seed + 9);
             boolean right = Math.abs(dx) > 0.3 ? dx * side > 0 : n % 2 == 0;
-            sprouts.add(new Sprout((float) (here.x() + dx * out), (float) (here.y() + dy * out),
-                    (float) (grown * TALL[this.phase()] * (0.6 + 0.8 * lush * lush)), right, seed, state));
+            sprouts.add(new Sprout((float) (here.x() + dx * out + dy * along), (float) (here.y() + dy * out - dx * along),
+                    (float) (grown * TALL[this.phase()] * SIZES[(int) (Noise.of(seed + 9) * SIZES.length)]), right, seed, state));
         }
     }
 

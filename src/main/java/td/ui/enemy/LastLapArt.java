@@ -19,13 +19,10 @@ import td.util.ThreadConfined;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
-import java.awt.GradientPaint;
 import java.awt.Graphics2D;
-import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
-import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.util.List;
@@ -40,13 +37,10 @@ final class LastLapArt {
     private static final Color CLOTH_DARK = new Color(0x97832C);
     private static final Color GHOST = new Color(0xDDEFE6);
     private static final Color HEAL = new Color(0x6CE08A);
-    /** By the heat of the line, each stroke of it from the widest: how wide, as a share of a cell, how strong, and whether it is white. */
-    private static final float[][] WIDTHS = {{0.34375f, 0.10625f}, {0.6875f, 0.3125f, 0.125f}, {1.375f, 0.46875f, 0.15f}, {0.8125f, 0.4375f, 0.21875f}};
-    private static final float[][] ALPHAS = {{0.24f, 0.9f}, {0.13f, 0.34f, 1f}, {0.17f, 0.6f, 1f}, {0.3f, 0.6f, 1f}};
-    /** In cells: how far a cut across the line reaches, how wide it and a ring are drawn, and a sliver of light is. */
-    private static final double CUT = 0.21875;
-    private static final float CUT_WIDE = 0.08125f;
-    private static final float RING_WIDE = 0.10625f;
+    /** How far a crescent is thick at its middle, against how far it reaches, and how many corners each half of its edge has. */
+    private static final double CRESCENT_THICK = 0.3;
+    private static final int CRESCENT_STEPS = 14;
+    /** In cells: how wide the shadow's edge is drawn, and a sliver of light. */
     private static final float EDGE_WIDE = 0.04375f;
     private static final double SLIVER_WIDE = 0.125;
     private static final int STRIPS = 7;
@@ -63,55 +57,13 @@ final class LastLapArt {
     static void paintOf(Graphics2D g2, LastLapBossDraw draw, int scale, SceneLight light) {
         Stroke stroke = g2.getStroke();
         switch (draw) {
-            case LastLapLineDraw line -> line(g2, line, scale);
+            case LastLapLineDraw line -> LastLapLineArt.paint(g2, line, scale);
             case LastLapTailDraw tail -> tail(g2, tail);
             case LastLapShadowDraw shadow -> shadow(g2, shadow, scale, light);
             case LastLapBurstDraw burst -> burst(g2, burst, scale);
             case LastLapFallDraw fall -> fall(g2, fall, scale, light);
         }
         g2.setStroke(stroke);
-    }
-
-    private static void line(Graphics2D g2, LastLapLineDraw draw, int scale) {
-        Path2D.Double line = new Path2D.Double();
-        for (List<Vec2> stretch : draw.stretches()) {
-            line.moveTo(stretch.getFirst().x(), stretch.getFirst().y());
-            for (Vec2 at : stretch.subList(1, stretch.size())) {
-                line.lineTo(at.x(), at.y());
-            }
-        }
-        Vec2 first = draw.stretches().getFirst().getFirst();
-        Vec2 last = draw.stretches().getLast().getLast();
-        float[] widths = WIDTHS[draw.heat()];
-        Object smooth = g2.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
-        for (int i = 0; i < widths.length; i++) {
-            g2.setStroke(new BasicStroke(widths[i] * scale, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
-            Color color = EnemyEffects.faded(i == widths.length - 1 ? CORE : LINE, ALPHAS[draw.heat()][i]);
-            g2.setPaint(draw.isCut() ? color : new GradientPaint((float) first.x(), (float) first.y(), EnemyEffects.faded(color, 0),
-                    (float) last.x(), (float) last.y(), color));
-            // So faint an edge shows no steps, and a smooth one as long as the lane costs most of what the line does.
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, i == 0 && widths.length > 2 ? RenderingHints.VALUE_ANTIALIAS_OFF : smooth);
-            g2.draw(line);
-        }
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, smooth);
-        if (draw.isCut()) {
-            Path2D.Double cuts = new Path2D.Double();
-            for (List<Vec2> stretch : draw.stretches()) {
-                cut(cuts, stretch.getFirst(), stretch.get(1), CUT * scale);
-                cut(cuts, stretch.getLast(), stretch.get(stretch.size() - 2), CUT * scale);
-            }
-            g2.setStroke(new BasicStroke(CUT_WIDE * scale));
-            g2.draw(cuts);
-        }
-    }
-
-    /** A bar across where the line ends at {@code end}, the line coming from {@code from}. */
-    private static void cut(Path2D.Double cuts, Vec2 end, Vec2 from, double reach) {
-        double length = Math.max(1e-6, Math.hypot(end.x() - from.x(), end.y() - from.y()));
-        double nx = -(end.y() - from.y()) / length * reach;
-        double ny = (end.x() - from.x()) / length * reach;
-        cuts.moveTo(end.x() - nx, end.y() - ny);
-        cuts.lineTo(end.x() + nx, end.y() + ny);
     }
 
     private static void tail(Graphics2D g2, LastLapTailDraw draw) {
@@ -149,13 +101,8 @@ final class LastLapArt {
         double r = body.scale();
         double beat = draw.near() * (0.5 + 0.5 * Math.sin(draw.seconds() * 14));
         Glows.paint(g2, body.x(), body.y() - r * 0.4, r * (2.2 + beat), HEAL, 0.25 + 0.35 * draw.worth() + 0.2 * beat);
-        double wide = r * (1.35 + 0.15 * beat);
-        Ellipse2D.Double ring = new Ellipse2D.Double(body.x() - wide, body.y() - wide * 0.72, wide * 2, wide * 1.44);
-        g2.setStroke(new BasicStroke(RING_WIDE * scale, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
-        g2.setColor(EnemyEffects.faded(Color.BLACK, 0.5));
-        g2.draw(ring);
         g2.setColor(HEAL);
-        g2.draw(new Arc2D.Double(ring.getBounds2D(), 90, 360 * draw.worth(), Arc2D.OPEN));
+        g2.fill(crescent(body.x(), body.y(), r * (1.45 + 0.15 * beat), draw.worth()));
         for (int i = draw.echoes().size(); i > 0; i--) {
             g2.setColor(EnemyEffects.faded(GHOST, 0.2 / i));
             g2.fill(EnemySprites.silhouette(draw.echoes().get(i - 1)));
@@ -167,6 +114,19 @@ final class LastLapArt {
         g2.setStroke(new BasicStroke(EDGE_WIDE * scale, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(Color.WHITE);
         g2.draw(cut);
+    }
+
+    /** A crescent round the feet at ({@code x, y}), its horns as near to meeting behind them as it is worth. */
+    private static Path2D.Double crescent(double x, double y, double reach, double worth) {
+        double[][] corners = new double[4 * CRESCENT_STEPS][];
+        for (int i = 0; i < corners.length / 2; i++) {
+            double along = 2.0 * i / (corners.length / 2 - 1) - 1;
+            double angle = Math.PI / 2 + along * Math.PI * worth;
+            double inner = reach * (1 - CRESCENT_THICK * Math.cos(along * Math.PI / 2));
+            corners[i] = new double[] {x + Math.cos(angle) * reach, y + Math.sin(angle) * reach * 0.72};
+            corners[corners.length - 1 - i] = new double[] {x + Math.cos(angle) * inner, y + Math.sin(angle) * inner * 0.72};
+        }
+        return FlatShapes.polygon(corners);
     }
 
     private static void burst(Graphics2D g2, LastLapBurstDraw draw, int scale) {

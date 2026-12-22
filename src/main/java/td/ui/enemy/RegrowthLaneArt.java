@@ -3,8 +3,8 @@ package td.ui.enemy;
 import td.path.Vec2;
 import td.ui.enemy.RegrowthTailShape.Build;
 import td.ui.enemy.RegrowthTailShape.Way;
-import td.ui.paint.FlatShapes;
-import td.ui.paint.Glows;
+import td.ui.paint.BoltShapes;
+import td.ui.paint.Noise;
 import td.ui.paint.Stamps;
 import td.ui.render.RegrowthCordDraw;
 import td.ui.render.RegrowthLaneDraw;
@@ -12,10 +12,8 @@ import td.ui.render.RegrowthLaneDraw.Sprout;
 import td.ui.render.RegrowthLaneDraw.State;
 import td.util.ThreadConfined;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Stroke;
 import java.awt.geom.Path2D;
 import java.util.List;
 
@@ -27,19 +25,26 @@ final class RegrowthLaneArt {
     private static final Color LEAF = new Color(0x9CC42C);
     private static final Color STILL = new Color(0x6E7A80);
     private static final int JOINTS = 9;
-    private static final int KINDS = 3;
+    /** A hook, one curled over to its root, and a spear that only leans. */
+    private static final List<Kind> KINDS = List.of(new Kind(1.9, 0.35, 1, 0.19), new Kind(4.1, 0.2, 1.15, 0.15), new Kind(0.7, 0.55, 0.9, 0.17));
     private static final int SWAYS = 8;
     private static final int SIZE_STEPS = 12;
-    private static final int BEADS = 5;
+    /** How many joints the cord has between two points of its course, and how far what swells it reaches either way, in those points. */
+    private static final int CORD_JOINTS = 4;
+    private static final double BULGE = 2.4;
 
     private RegrowthLaneArt() {
+    }
+
+    /** How a sprout grows: how far it bends, how far it leans back from there at its root, and how tall and wide it is for its size. */
+    private record Kind(double bend, double back, double tall, double wide) {
     }
 
     /** What one sprout's picture is of. */
     private record Blade(int kind, boolean right, State state, int size, int sway, int cell) {
 
         static Blade of(Sprout sprout, RegrowthLaneDraw lane, int scale) {
-            return new Blade(sprout.seed() / 2 % KINDS, sprout.right(), sprout.state(), Math.round(sprout.size() * SIZE_STEPS),
+            return new Blade((int) (Noise.of(sprout.seed() + 31) * KINDS.size()), sprout.right(), sprout.state(), Math.round(sprout.size() * SIZE_STEPS),
                     swayOf(sprout, lane.seconds()), scale);
         }
 
@@ -67,9 +72,10 @@ final class RegrowthLaneArt {
     private static void draw(Graphics2D g, Blade blade) {
         int lean = blade.right() ? 1 : -1;
         double tall = blade.cell() * blade.cells();
+        Kind kind = KINDS.get(blade.kind());
         RegrowthTailShape tail = new RegrowthTailShape(0, 0,
-                new Way(-Math.PI / 2 - lean * 0.35, lean * (1.9 + 0.8 * blade.kind()), 0.4, blade.sway() * EnemyEffects.TAU / SWAYS),
-                new Build(tall, blade.cell() * 0.2 * Math.sqrt(blade.cells()), 1, JOINTS));
+                new Way(-Math.PI / 2 - lean * kind.back(), lean * kind.bend(), 0.4, blade.sway() * EnemyEffects.TAU / SWAYS),
+                new Build(tall * kind.tall(), blade.cell() * kind.wide() * Math.sqrt(blade.cells()), 1, JOINTS));
         Path2D.Double stem = new Path2D.Double();
         tail.addTo(stem, -1, 1, 0);
         Path2D.Double tip = new Path2D.Double();
@@ -87,37 +93,36 @@ final class RegrowthLaneArt {
         });
         g.fill(tip);
         if (blade.state() == State.LIT) {
-            RegrowthArt.dot(g, tail.tipX(), tail.tipY(), blade.cell() * 0.05, RegrowthArt.LIGHT);
+            Path2D.Double end = new Path2D.Double();
+            tail.addTo(end, -1, 1, 0.75);
+            g.setColor(RegrowthArt.LIGHT);
+            g.fill(end);
         }
     }
 
-    /** A sinuous cord, and beads of what feeds the boss running up it. */
+    /** A sinew that thickens toward the boss, and what feeds the boss swelling it on its way up. */
     static void paintCord(Graphics2D g2, RegrowthCordDraw cord, int scale) {
-        List<Vec2> course = cord.course();
-        int first = (int) ((1 - cord.left()) * (course.size() - 1));
-        Path2D.Double line = new Path2D.Double();
-        for (int i = first; i < course.size(); i++) {
-            double[] at = at(cord, i, scale);
-            FlatShapes.to(line, at[0], at[1]);
+        int last = cord.course().size() - 1;
+        double first = (1 - cord.left()) * last;
+        double[][] joints = new double[(int) Math.ceil((last - first) * CORD_JOINTS) + 2][];
+        for (int i = 0; i < joints.length; i++) {
+            joints[i] = at(cord, first + (last - first) * i / (joints.length - 1), scale);
         }
-        Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(scale * 0.11f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(EnemyEffects.faded(cord.held() ? STILL : STEM, 0.9 * cord.alpha()));
-        g2.draw(line);
-        g2.setStroke(new BasicStroke(scale * 0.045f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        double fed = cord.pulse() >= 0 && cord.pulse() <= 1 && cord.left() >= 1 ? cord.pulse() * last : -1;
+        g2.setColor(EnemyEffects.faded(cord.held() ? STILL : STEM, cord.alpha()));
+        g2.fill(BoltShapes.band(joints, share -> scale * (0.035 + 0.045 * share + 0.17 * swell(fed, (first + (last - first) * share), BULGE))));
         g2.setColor(EnemyEffects.faded(cord.held() ? STILL.brighter() : RegrowthArt.NEW, cord.alpha()));
-        g2.draw(line);
-        g2.setStroke(stroke);
-        if (cord.pulse() >= 0 && cord.pulse() <= 1 && cord.left() >= 1) {
-            for (int k = 0; k < BEADS; k++) {
-                double along = cord.pulse() * (course.size() - 1) - k * 0.75;
-                if (along >= 0) {
-                    double[] at = at(cord, along, scale);
-                    Glows.paint(g2, at[0], at[1], scale * 0.5, RegrowthArt.NEW, 0.7);
-                    RegrowthArt.dot(g2, at[0], at[1], scale * (0.15 - 0.02 * k), RegrowthArt.LIGHT);
-                }
-            }
+        g2.fill(BoltShapes.band(joints, share -> scale * (0.012 + 0.026 * share + 0.145 * swell(fed, (first + (last - first) * share), BULGE * 0.85))));
+        if (fed >= 0) {
+            g2.setColor(EnemyEffects.faded(RegrowthArt.LIGHT, cord.alpha()));
+            g2.fill(BoltShapes.band(joints, share -> scale * 0.11 * swell(fed, (first + (last - first) * share), BULGE * 0.6)));
         }
+    }
+
+    /** How swollen the cord is {@code along} its course by what is at {@code fed}, below 0 for nothing: 1 there, 0 from {@code reach} off. */
+    private static double swell(double fed, double along, double reach) {
+        double off = Math.abs(along - fed) / reach;
+        return fed < 0 || off >= 1 ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * off);
     }
 
     /** The point {@code along} its course, by its bends, swaying a little about the lane. */

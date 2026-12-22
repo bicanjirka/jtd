@@ -61,12 +61,14 @@ final class RegrowthBeing {
                 this.leg(-1.0, side, -1.1, step * side, DEEP, NEW);
             }
         }
-        Color flesh = phase == 0 ? HIDE : BeingPainter.mix(HIDE, NEW, 0.25 * phase);
-        this.slab(0.14, 0.5, 0.86, BeingPainter.mix(DARK, DEEP, phase / 4.0), -1.2, 0.22, -0.85, 0.6, -0.2, 0.44, 0.4, 0.68, 0.85, 0.4);
+        // Its old hide holds out on its head and down its spine, and in the shade under it.
+        Color flesh = BeingPainter.mix(HIDE, NEW, 0.07 * phase);
+        this.slab(0.14, 0.5, 0.86, DARK, -1.2, 0.22, -0.85, 0.6, -0.2, 0.44, 0.4, 0.68, 0.85, 0.4);
         // Under the plates it is new all through.
         this.slab(0.46, 0.64, 0.82, NEW, -1.05, 0.16, -0.8, 0.46, -0.2, 0.34, 0.4, 0.52, 0.75, 0.3);
         for (int i = 0; i < 4; i++) {
-            this.flat(DEEP, 0.5 - 0.36 * i, 0, 0.66, 0.4 - 0.36 * i, 0.12, 0.66, 0.28 - 0.36 * i, 0, 0.66, 0.4 - 0.36 * i, -0.12, 0.66);
+            this.ridge(0.4 - 0.36 * i, DARK, 0.2, 0.66);
+            this.ridge(0.42 - 0.36 * i, HIDE, 0.14, 0.7);
         }
         int bare = phase == 3 ? 2 : Math.min(phase, 1);
         int left = PLATES.length - bare - Math.max(0, worn.wear() - bare);
@@ -77,6 +79,11 @@ final class RegrowthBeing {
         this.gills(phase, pose.cast());
         this.head(phase, flesh);
         return this.sketch.bones(this.bones.grown(this.scale).done()).shadow(1.15 * this.scale).sinking(pose.death());
+    }
+
+    /** What stays of a torn plate: its keel, a diamond on the spine {@code wide} aside. */
+    private void ridge(double x, Color color, double wide, double z) {
+        this.flat(color, x + 0.17, 0, z, x, wide, z, x - 0.19, 0, z, x, -wide, z);
     }
 
     /** Its backbone and ribs, under the plates. */

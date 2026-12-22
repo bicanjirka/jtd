@@ -108,7 +108,7 @@ final class LastLapFrameBuilder implements BossBody {
         List<BossDraw> draws = new ArrayList<>();
         List<Vec2> burning = new ArrayList<>();
         if (left > 0) {
-            List<List<Vec2>> line = new ArrayList<>(line(fight, lies - lies * left, lies));
+            List<LastLapLineDraw.Stretch> line = new ArrayList<>(line(fight, lies - lies * left, lies));
             line.addAll(line(fight, lies, lies + (lap - lies) * left));
             add(draws, line, heat(fight), true);
             double start = course.pieceStart(seen.piece());
@@ -137,7 +137,7 @@ final class LastLapFrameBuilder implements BossBody {
         add(draws, line(fight, caught * lap - fight.mob().cellSize(), caught * lap), heat + 1, false);
     }
 
-    private static void add(List<BossDraw> draws, List<List<Vec2>> line, int heat, boolean isCut) {
+    private static void add(List<BossDraw> draws, List<LastLapLineDraw.Stretch> line, int heat, boolean isCut) {
         if (!line.isEmpty()) {
             draws.add(new LastLapLineDraw(line, heat, isCut));
         }
@@ -165,7 +165,7 @@ final class LastLapFrameBuilder implements BossBody {
     }
 
     /** The stretches of its line between two distances into its lap, in pixels. */
-    private static List<List<Vec2>> line(BossFight fight, double from, double to) {
+    private static List<LastLapLineDraw.Stretch> line(BossFight fight, double from, double to) {
         Optional<ArcLengthPath> course = fight.mob().appearance().course();
         if (course.isEmpty()) {
             return List.of();
@@ -174,8 +174,8 @@ final class LastLapFrameBuilder implements BossBody {
         return trail.isPresent() ? line(fight, course.get(), trail.get(), from, to) : List.of();
     }
 
-    private static List<List<Vec2>> line(BossFight fight, ArcLengthPath course, RunTrail trail, double from, double to) {
-        List<List<Vec2>> lines = new ArrayList<>();
+    private static List<LastLapLineDraw.Stretch> line(BossFight fight, ArcLengthPath course, RunTrail trail, double from, double to) {
+        List<LastLapLineDraw.Stretch> lines = new ArrayList<>();
         int lap = fight.mob().appearance().piece();
         double start = course.pieceStart(lap);
         double most = Math.min(to, lapOf(course, lap));
@@ -189,7 +189,8 @@ final class LastLapFrameBuilder implements BossBody {
                 ends = stands;
             }
             if (ends - begins > 1) {
-                lines.add(new ArcLengthPath.Stretch(course, start + begins, course.heldOnPiece(lap, start + ends)).points());
+                lines.add(new LastLapLineDraw.Stretch(
+                        new ArcLengthPath.Stretch(course, start + begins, course.heldOnPiece(lap, start + ends)).points(), begins));
             }
         }
         return lines;
