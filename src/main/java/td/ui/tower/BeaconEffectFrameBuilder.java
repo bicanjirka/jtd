@@ -18,6 +18,7 @@ import td.ui.render.LightArc;
 import td.ui.render.LightEdgeDraw;
 import td.ui.render.LitEnemyDraw;
 import td.ui.render.MarkerLook;
+import td.ui.render.ThrownLightDraw;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 import td.util.ThreadConfined;
@@ -49,8 +50,9 @@ final class BeaconEffectFrameBuilder {
     /** How long the light's edge shows when it stirs, and how far inside it an enemy is fully lit, in cells. */
     private static final float LIGHT_STIR_TICKS = Math.round(1.5f * TickRate.TICKS_PER_SECOND);
     private static final float LIT_ENEMY_EDGE_CELLS = 0.3f;
-    /** A thrown light's edge stays at this point of the stirring moment while it stands: grown, at its full glow. */
-    private static final float THROWN_HELD_AT = 0.5f;
+    /** A thrown light lands over this long, and goes out over the last this long of its time. */
+    private static final int THROWN_LANDS_TICKS = MomentLength.LONG.ticks();
+    private static final int THROWN_OUT_TICKS = MomentLength.LONG.ticks();
 
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
@@ -107,23 +109,20 @@ final class BeaconEffectFrameBuilder {
         this.lightEdge(tower, beacon);
         Optional<ThrownLight> thrown = beacon.lightfall().thrown();
         if (thrown.isPresent()) {
-            this.thrownLight(thrown.get());
+            this.thrownLight(thrown.get(), lanternX, lanternY);
         }
         this.litEnemies(tower, beacon, spotlight);
     }
 
-    /**
-     * A light Lightfall threw, as a draft: the light's edge at its centre, grown and held while it stands, fading as it
-     * goes out.
-     */
-    private void thrownLight(ThrownLight light) {
-        float age = this.gameTime - light.landedAt() + (float) this.interpolationAlpha;
-        float left = light.endsAt() - this.gameTime - (float) this.interpolationAlpha;
-        float fade = LIGHT_STIR_TICKS * (1f - THROWN_HELD_AT);
-        float progress = left < fade ? 1f - (1f - THROWN_HELD_AT) * Math.max(0f, left) / fade
-                : Math.min(THROWN_HELD_AT, age / LIGHT_STIR_TICKS);
-        this.frame.add(new LightEdgeDraw((float) light.at().x(), (float) light.at().y(), light.radius(), progress,
-                List.of()));
+    /** A light Lightfall threw from the lantern at ({@code lanternX}, {@code lanternY}): landing, standing, going out. */
+    private void thrownLight(ThrownLight light, float lanternX, float lanternY) {
+        float now = this.gameTime + (float) this.interpolationAlpha;
+        float lasts = Math.max(1, light.endsAt() - light.landedAt());
+        float landed = Math.clamp((now - light.landedAt()) / THROWN_LANDS_TICKS, 0f, 1f);
+        float left = Math.clamp((light.endsAt() - now) / lasts, 0f, 1f);
+        float out = Math.clamp(1f - (light.endsAt() - now) / THROWN_OUT_TICKS, 0f, 1f);
+        this.frame.add(new ThrownLightDraw((float) light.at().x(), (float) light.at().y(), light.radius(), lanternX,
+                lanternY, landed, left, out));
     }
 
     /** The colour of the beam of a Spotlight pick: none without one. */

@@ -27,13 +27,13 @@ import java.util.Map;
 final class ObeliskWorks implements WorkDesign {
 
     private static final Color OBELISK = TowerLooks.color(TowerLook.OBELISK);
-    private static final Color RUNE_LIT = new Color(0xc9b8ff);
+    static final Color RUNE_LIT = new Color(0xc9b8ff);
     private static final Color AGES_FIELD = new Color(0xa08a60);
     private static final Color STILLNESS_FIELD = new Color(0x6a7ac0);
     private static final Color SHADOW_FIELD = new Color(0x494366);
     private static final Map<TowerLook, Color> INLAYS = Map.of(TowerLook.RUNE_OF_AGES, AGES_FIELD, TowerLook.RUNE_OF_STILLNESS,
             STILLNESS_FIELD, TowerLook.RUNE_OF_SHADOW, SHADOW_FIELD);
-    private static final Color GLOW = new Color(0xb9a8ff);
+    static final Color GLOW = new Color(0xb9a8ff);
     private static final Color[] FLARE = strengths(GLOW);
 
     /** How far the lit rune's glow and a knell's flare reach, in cells. */

@@ -2,6 +2,7 @@ package td.ui.tower;
 
 import td.ui.render.MissileDraw;
 import td.ui.render.PlaneDraw;
+import td.ui.render.PlaneShadowDraw;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.ShellDraw;
 
@@ -21,6 +22,7 @@ public final class ProjectilePainter {
             case ShellDraw shell -> ShellArt.paint(g2, shell, scale);
             case MissileDraw missile -> MissileArt.paint(g2, missile, scale);
             case PlaneDraw plane -> PlaneArt.paint(g2, plane);
+            case PlaneShadowDraw shadow -> PlaneArt.paintShadow(g2, shadow);
         }
     }
 }

@@ -171,7 +171,9 @@ no logpoint can show, and prefer a test, where nothing runs against the clock. M
 `credits <n>`, `lives <n>`, `place <tower> <x> <y>` (a `TowerFactory.Type` name, any case),
 `upgrade <x> <y> <node name>` (buys it with every node and tier unlock it needs through the real mechanism, so tick a fight to meet its tier's XP first,
 or `gates off` to waive every tier's XP as the dev panel does), `bars <x> <y>` (fills the ability bars of the tower
-there, as the dev panel's Fill bars does, so its spells cast on its next turns),
+there, as the dev panel's Fill bars does, so its spells cast on its next turns), `cast <tower> <x> <y> [<x2> <y2>]` (the
+player casts the spell of that tower type (its bar full), at the cell `x y`, or drawn from it to `x2 y2`;
+give `bars` and `cast` before the next `tick`, or the tower casts it at its own aim first),
 `tier <x> <y> <n>` (gives the tower there the XP of tier `n`, so it looks and acts as one that earned it; `gates off` only waives the gates),
 `nodes <x> <y>` (its nodes to buy: tier, name, cluster, what each needs first), `unselect` (drops the outline a click or a purchase leaves),
 `spawn <id> [rank]`, `script <wave script>` (spawns it on the first path as the dev spawn box does, so affixes and shapes show), `effect` and `enemies` (as the Driver's), `zone <kind> <x> <y> [radiusCells] [ticks]`

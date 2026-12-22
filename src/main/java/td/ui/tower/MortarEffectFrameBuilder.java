@@ -16,6 +16,7 @@ import td.ui.render.BlastLook;
 import td.ui.render.FootDustDraw;
 import td.ui.render.MuzzleBlastDraw;
 import td.ui.render.PlaneDraw;
+import td.ui.render.PlaneShadowDraw;
 import td.ui.render.PumpSteamDraw;
 import td.ui.render.ShellCarryDraw;
 import td.ui.render.TowerPose;
@@ -59,9 +60,8 @@ final class MortarEffectFrameBuilder {
     private static final float NAPALM_SETTLED_HEAT = 0.1f;
     private static final float NAPALM_FLASH_HEAT = 2f / 3f - NAPALM_SETTLED_HEAT;
     private static final float NAPALM_LICKING_FLASH = 0.3f;
-    /** An Air Strike's plane from wingtip to wingtip, and how high its shadow falls below it, in cells. */
-    private static final float PLANE_SPAN_CELLS = 1.6f;
-    private static final float PLANE_HIGH_CELLS = 0.9f;
+    /** An Air Strike's plane from wingtip to wingtip, in cells. */
+    private static final float PLANE_SPAN_CELLS = 1.7f;
 
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
@@ -100,13 +100,21 @@ final class MortarEffectFrameBuilder {
         }
     }
 
-    /** An Air Strike's plane where it flies between ticks, its shadow below it. */
+    /**
+     * An Air Strike's plane where it flies between ticks, over its shadow. Over the board's near edge its shadow is on
+     * the board while it is drawn high above, so there it comes in and goes out of sight rather than at once.
+     */
     private void plane(PlaneMark plane) {
         float t = (float) this.interpolationAlpha;
         float x = (float) (plane.from().x() + (plane.at().x() - plane.from().x()) * t);
         float y = (float) (plane.from().y() + (plane.at().y() - plane.from().y()) * t);
-        float high = PLANE_HIGH_CELLS * this.scale;
-        this.frame.addAt(new PlaneDraw(x, y, (float) plane.heading(), PLANE_SPAN_CELLS * this.scale, high), y + high);
+        float high = PlaneDraw.HIGH_CELLS * this.scale;
+        double across = Math.abs(Math.sin(plane.heading()));
+        float shown = across == 0 ? 1f
+                : (float) Math.clamp((this.world.getBoard().pixelHeight() - y) / across / high, 0, 1);
+        float span = PLANE_SPAN_CELLS * this.scale;
+        this.frame.addAt(new PlaneShadowDraw(x, y, (float) plane.heading(), span), y);
+        this.frame.addAt(new PlaneDraw(x, y, (float) plane.heading(), span, high, shown), y);
     }
 
     /** {@code mark} as {@code look}, while the {@code lasts} ticks it is drawn for run. */

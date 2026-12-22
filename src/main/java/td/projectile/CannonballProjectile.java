@@ -17,7 +17,7 @@ public final class CannonballProjectile implements Projectile {
     private final ProjectileStats stats;
     private final ShellLook look;
     private final Optional<ShellLook> carried;
-    private final int barrel;
+    private final ShellLaunch launch;
     private final PointImpact impact;
 
     public CannonballProjectile(double startX, double startY, double destinationX, double destinationY,
@@ -27,16 +27,16 @@ public final class CannonballProjectile implements Projectile {
 
     public CannonballProjectile(double startX, double startY, double destinationX, double destinationY,
                                 ProjectileStats stats, ShellLook look, PointImpact impact) {
-        this(startX, startY, destinationX, destinationY, stats, look, Optional.empty(), 0, impact);
+        this(startX, startY, destinationX, destinationY, stats, look, Optional.empty(), ShellLaunch.barrel(0), impact);
     }
 
     /**
-     * A shell of {@code look} out of its tower's {@code barrel}, counted in the order they fire, that also carries a share
-     * of a {@code carried} payload, drawn as that payload's tail.
+     * A shell of {@code look} that starts as {@code launch} says and also carries a share of a {@code carried} payload,
+     * drawn as that payload's tail.
      */
     public CannonballProjectile(double startX, double startY, double destinationX, double destinationY,
                                 ProjectileStats stats, ShellLook look, Optional<ShellLook> carried,
-                                int barrel, PointImpact impact) {
+                                ShellLaunch launch, PointImpact impact) {
         this.flight = new Flight(startX, startY);
         this.startX = startX;
         this.startY = startY;
@@ -45,7 +45,7 @@ public final class CannonballProjectile implements Projectile {
         this.stats = stats;
         this.look = look;
         this.carried = carried;
-        this.barrel = barrel;
+        this.launch = launch;
         this.impact = impact;
     }
 
@@ -63,12 +63,12 @@ public final class CannonballProjectile implements Projectile {
         return this.carried;
     }
 
-    /** Which of its tower's barrels it left, counted in the order they fire: only its drawing starts there. */
-    public int barrel() {
-        return this.barrel;
+    /** Where it starts, out of a barrel or from above: only its drawing tells. */
+    public ShellLaunch launch() {
+        return this.launch;
     }
 
-    /** Where it was fired from, on the ground: its tower's centre. */
+    /** Where it was fired from, on the ground: its tower's centre, or where the plane that let it go flew over. */
     public double startX() {
         return this.startX;
     }

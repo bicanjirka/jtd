@@ -28,7 +28,7 @@ public final class MenhirMechanic implements ObeliskMechanic {
     static final float STRENGTH = 100f;
     static final int DAZE_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
     /** How long its crowd waits behind it, and how far round it its burst reaches, in cells. */
-    static final float SPREAD_CELLS = 2f;
+    public static final float SPREAD_CELLS = 2f;
     public static final int BURST_STACKS = 5;
 
     private static final float CHAMPION_WEAR = 16f;

@@ -345,6 +345,14 @@ A Mortar's shell and an Aerie's missile trail one tail each, a `TrailShape` alon
 point. No tail and no smoke at a muzzle has a lump of the shot's own size, shape or tone, so one shot always reads as
 one. A missile's tail is see-through and its stone solid, so a volley reads as stones, not as a chain. A shell foreshortens as it turns over the top of its arc, down to a disc where it flies
 along the eye's line (`ShellBody`), so it never flips. Whatever is lobbed casts the one veil of `LobShadow` on the ground.
+What flies over the board is drawn high above its own shadow, the shadow in the same veil and in its own shape, lying
+on the ground under what stands, so the eye reads its height; what it lets go falls from its belly onto that shadow,
+its tail never longer than the height it has lost, so it streaks along the fall and not back along the flight. A
+tower's spell is cut from that tower's own matter: a light thrown from a Beacon is the same lamplight as round its
+lamp, with its soft rim, and tells its time left as a brighter arc running round that rim; a stone a tower drops is
+that tower's own stone, stood tall enough that its crown and mark clear an enemy it holds, its wear cut into its face
+as cracks wide enough to read on a small board and as chips off its outline while its mark's light sinks, never out,
+and it ends falling apart along those cracks or sinking into the ground.
 
 **A ground an enemy leaves** has one thing standing on it, told by its shape (`LeftGroundArt`): leaves heal, stone
 columns harden, drops and rings are rain, whirlwinds hasten; a dome in a plate is a ward mine and a tied box a parcel, each

@@ -4,6 +4,7 @@ import td.enemy.EnemyMob;
 import td.path.Vec2;
 import td.projectile.CannonballProjectile;
 import td.projectile.ProjectileRoster;
+import td.projectile.ShellLaunch;
 import td.tower.FireClock;
 import td.tower.MomentMemory;
 import td.tower.ShotArming;
@@ -169,8 +170,8 @@ final class MortarGuns {
         this.firedAt = OptionalInt.of(this.clock.now());
         this.firedFrom = barrel;
         this.projectiles.add(new CannonballProjectile(this.site.centerX(), this.site.centerY(), aim.x(), aim.y(),
-                this.shells.flight(shell), shell.kind().look(), shell.carried().map(ShellKind::look), barrel,
-                (x, y, gameTime) -> this.impact.land(x, y, shell, gameTime)));
+                this.shells.flight(shell), shell.kind().look(), shell.carried().map(ShellKind::look),
+                ShellLaunch.barrel(barrel), (x, y, gameTime) -> this.impact.land(x, y, shell, gameTime)));
     }
 
     /** How much of the reload under way is still to run, however long: 1 as a shell leaves, 0 once the next is ready. */

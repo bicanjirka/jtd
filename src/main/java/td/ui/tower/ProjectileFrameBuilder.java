@@ -5,6 +5,7 @@ import td.projectile.CannonballProjectile;
 import td.projectile.MissileLook;
 import td.projectile.MissileProjectile;
 import td.projectile.Projectile;
+import td.projectile.ShellLaunch;
 import td.projectile.ShellLook;
 import td.ui.being.BeingPoint;
 import td.ui.paint.Easing;
@@ -14,6 +15,7 @@ import td.ui.render.LoadedShell;
 import td.ui.render.MissileDraw;
 import td.ui.render.PlacedDraw;
 import td.ui.render.PlaneDraw;
+import td.ui.render.PlaneShadowDraw;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.ShellAim;
 import td.ui.render.ShellDraw;
@@ -149,7 +151,8 @@ public final class ProjectileFrameBuilder {
             case ShellDraw shell -> shell.y();
             case MissileDraw missile -> missile.y();
             // A plane is placed by its shadow, which lies on the ground under it.
-            case PlaneDraw plane -> plane.y() + plane.high();
+            case PlaneDraw plane -> plane.y();
+            case PlaneShadowDraw shadow -> shadow.y();
         };
     }
 
@@ -187,15 +190,28 @@ public final class ProjectileFrameBuilder {
         private final double launch;
         private final double peak;
         private final BeingPoint mouth;
+        private final boolean dropped;
 
         Arc(CannonballProjectile shell) {
             this.start = new Vec2(shell.startX(), shell.startY());
             this.distance = Math.max(1, shell.distance());
             this.wayX = (shell.destinationX() - shell.startX()) / this.distance;
             this.wayY = (shell.destinationY() - shell.startY()) / this.distance;
-            this.launch = SHELL_LAUNCH_CELLS * this.scale;
-            this.peak = lobPeak(this.distance / this.scale, this.scale);
-            this.mouth = ProjectileFrameBuilder.this.mouthAt(this.start, shell.barrel());
+            switch (shell.launch()) {
+                case ShellLaunch.Barrel barrel -> {
+                    this.dropped = false;
+                    this.launch = SHELL_LAUNCH_CELLS * this.scale;
+                    this.peak = lobPeak(this.distance / this.scale, this.scale);
+                    this.mouth = ProjectileFrameBuilder.this.mouthAt(this.start, barrel.n());
+                }
+                case ShellLaunch.FromAbove _ -> {
+                    // A shell a plane lets go starts at the plane's belly and only falls, keeping on under the plane.
+                    this.dropped = true;
+                    this.launch = PlaneDraw.HIGH_CELLS * this.scale;
+                    this.peak = 0;
+                    this.mouth = new BeingPoint(0, 0, this.launch);
+                }
+            }
         }
 
         /** Where the shell is drawn once it has flown {@code flown}. */
@@ -209,7 +225,16 @@ public final class ProjectileFrameBuilder {
         }
 
         double lift(double flown) {
+            if (this.dropped) {
+                double share = Math.clamp(flown / this.distance, 0, 1);
+                return this.launch * (1 - share * share);
+            }
             return lobLift((float) this.launch, (float) this.peak, flown / this.distance);
+        }
+
+        /** How small its shadow is once it has flown {@code share} of its way: smallest where it is highest. */
+        float shadowScale(double share) {
+            return this.dropped ? (float) (1 - SHADOW_SHRINK * (1 - share * share)) : lobShadowScale(share);
         }
 
         /** How the shell stands to the eye, which looks down the board from the south. */
@@ -227,9 +252,14 @@ public final class ProjectileFrameBuilder {
         /**
          * How much of a tail of {@code tail} pixels that is {@code reach} long shows. A shell lobbed up or down the
          * screen comes to fly along the eye's line near the top of its arc and then turns back over its own way: its
-         * tail draws in behind it as it does and is laid anew from there, so it never comes out of its nose.
+         * tail draws in behind it as it does and is laid anew from there, so it never comes out of its nose. A dropped
+         * shell keeps on under its plane, nearly level at first: its tail is no longer than the height it has lost, so
+         * it streaks along the fall rather than back along the flight.
          */
         double shown(double reach, double flown, double tail, double seen) {
+            if (this.dropped) {
+                return Math.min(reach, (this.launch - this.lift(flown)) / tail);
+            }
             double turnsAt = this.distance * (1 - (this.wayY * this.distance + this.launch) / (4 * this.peak)) / 2;
             double narrowest = Math.sqrt(2) * Math.abs(this.wayX) / Math.hypot(1, this.wayY);
             double tight = Easing.inOut(OPEN_TURN, TIGHT_TURN, narrowest);
@@ -274,7 +304,7 @@ public final class ProjectileFrameBuilder {
         Optional<LoadedShell> carried = projectile.carried().isPresent()
                 ? Optional.of(loadedShellOf(projectile.carried().get())) : Optional.empty();
         this.draws.add(new ShellDraw(kind, carried, x, y,
-                (float) arc.lift(flown), aim, lobShadowScale(share),
+                (float) arc.lift(flown), aim, arc.shadowScale(share),
                 (float) Easing.inOut(SHADOW_LEAVES_CELLS, SHADOW_LEAVES_CELLS * 2, flown / this.scale), size,
                 new FlightTrail(List.copyOf(points), flown / tail, reach, arc.seed())));
     }

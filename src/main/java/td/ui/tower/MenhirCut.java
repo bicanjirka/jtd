@@ -25,7 +25,7 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
     static final Color STONE = BeingPainter.mix(new Color(0x4e4b5c), OBELISK, 0.3);
     /** The rune is cut dark into the stone, its lower lip catching the light. */
     static final Color GROOVE = new Color(0x17151f);
-    private static final Color LIP = BeingPainter.mix(STONE, Color.WHITE, 0.2);
+    static final Color LIP = BeingPainter.mix(STONE, Color.WHITE, 0.2);
     private static final double LIP_DROP = 0.45;
 
     static final int GIRDLE_TIER = 1;
@@ -39,7 +39,7 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
      * and the third, and how far out each lies against the ellipse, so that the stone is worn and not turned.
      */
     private static final double[] CORNERS = {-15, 15, 55, 125, 165, 195, 235, 305};
-    private static final double FACE_FROM = 55;
+    static final double FACE_FROM = 55;
     private static final double FACE_TO = 125;
     /** The wear changes up the stone by this much, so that no edge runs straight from foot to crown. */
     private static final double WEATHER = 0.07;
@@ -74,7 +74,7 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
     private static final double RUNE_FROM = 0.16;
     private static final double RUNE_TO = 0.7;
     private static final double RUNE_ACROSS = 0.99;
-    private static final double STROKE = 0.034;
+    static final double STROKE = 0.034;
     /** From Tier III the stone flares this much wider into the slab, from this share of the way up it. */
     /** How much of the Shadow rune's disc is eclipsed, and how finely its curves are cut. */
     private static final double ECLIPSED = 0.4;

@@ -59,6 +59,8 @@ enum DrawHeight {
             case AimSignDraw _ -> SIGNAL;
             case TetherDraw _ -> SIGNAL;
             case BreachDraw _ -> GROUND;
+            case ThrownLightDraw _ -> GROUND;
+            case PlaneShadowDraw _ -> GROUND;
         };
     }
 }

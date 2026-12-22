@@ -5,6 +5,7 @@ import td.enemy.EnemyMob;
 import td.path.Bearing;
 import td.tower.Tower;
 import td.tower.obelisk.MenhirMark;
+import td.tower.obelisk.MenhirMechanic;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.obelisk.ShadowHit;
 import td.tower.obelisk.StoneLook;
@@ -52,9 +53,14 @@ final class ObeliskEffectFrameBuilder {
     private static final int STRIKE_TICKS = MomentLength.QUICK.ticks();
     private static final float STRIKE_CELLS = 0.42f;
     private static final float STRIKE_OPENS_FROM = 0.35f;
-    /** A Menhir drops in over this long, and sinks away over this long once it ended. */
-    private static final int MENHIR_FALL_TICKS = MomentLength.QUICK.ticks();
-    private static final int MENHIR_SINK_TICKS = MomentLength.BEAT.ticks();
+    /**
+     * A Menhir drops in over this long and settles over this long once down; once it ended it sinks, or splits when it was
+     * worn through, over this long, and its burst rings out to its reach.
+     */
+    private static final int MENHIR_FALL_TICKS = MomentLength.BLINK.ticks();
+    private static final int MENHIR_SETTLE_TICKS = MomentLength.BEAT.ticks();
+    private static final int MENHIR_END_TICKS = MomentLength.LONG.ticks();
+    private static final int MENHIR_BURST_TICKS = MomentLength.BEAT.ticks();
 
     private final SharedEffectFrameBuilder frame;
     private final TowerCalm calm;
@@ -86,15 +92,7 @@ final class ObeliskEffectFrameBuilder {
         }
         int rang = obelisk.ticksSinceKnell(this.gameTime);
         if (rang < KNELL_RING_TICKS) {
-            float progress = Math.min(1f, (rang + (float) this.interpolationAlpha) / KNELL_RING_TICKS);
-            float front = field * progress;
-            for (float behind : KNELL_FRONT_CELLS) {
-                this.knellRing(x, y, front - behind * this.scale, 1f - progress);
-            }
-            for (int i = 0; i < KNELL_RIPPLE_CELLS.length; i++) {
-                this.knellRing(x, y, front - KNELL_RIPPLE_CELLS[i] * this.scale,
-                        (1f - progress) * KNELL_RIPPLE_STRENGTH[i]);
-            }
+            this.knell(x, y, field, Math.min(1f, (rang + (float) this.interpolationAlpha) / KNELL_RING_TICKS));
         }
         float shadowReach = obelisk.shadowReach();
         float awake = 1f - this.calm.calmOf(tower);
@@ -112,20 +110,28 @@ final class ObeliskEffectFrameBuilder {
         this.menhirs(obelisk.menhir().marks(), lookOf(obelisk.stoneLook()));
     }
 
-    /** Each Menhir standing or just fallen: dropping in as it falls, sinking away once it ended. */
+    /**
+     * Each Menhir standing or just fallen: dropping in and settling as it falls, sinking or splitting once it ended, its
+     * burst ringing out to everyone it reaches.
+     */
     private void menhirs(List<MenhirMark> marks, TowerLook look) {
+        float now = this.gameTime + (float) this.interpolationAlpha;
         for (int i = 0; i < marks.size(); i++) {
             MenhirMark mark = marks.get(i);
-            float now = this.gameTime + (float) this.interpolationAlpha;
-            float landed = Math.clamp((now - mark.fellAt()) / MENHIR_FALL_TICKS, 0f, 1f);
-            float gone = mark.ended().isPresent()
-                    ? Math.clamp((now - mark.ended().getAsInt()) / MENHIR_SINK_TICKS, 0f, 1f) : 0f;
-            if (gone >= 1f) {
-                continue;
-            }
             float x = (float) mark.at().x();
             float y = (float) mark.at().y();
-            this.frame.addAt(new MenhirDraw(x, y, this.scale, mark.worn(), landed, gone, look), y);
+            float since = now - mark.fellAt();
+            float fall = Math.clamp(since / MENHIR_FALL_TICKS, 0f, 1f);
+            float settle = Math.clamp((since - MENHIR_FALL_TICKS) / MENHIR_SETTLE_TICKS, 0f, 1f);
+            float ended = mark.ended().isPresent() ? now - mark.ended().getAsInt() : -1f;
+            if (ended >= 0f && ended < MENHIR_BURST_TICKS) {
+                this.knell(x, y, MenhirMechanic.SPREAD_CELLS * this.scale, ended / MENHIR_BURST_TICKS);
+            }
+            float gone = ended >= 0f ? Math.clamp(ended / MENHIR_END_TICKS, 0f, 1f) : 0f;
+            if (gone < 1f) {
+                this.frame.addAt(new MenhirDraw(x, y, this.scale, mark.worn(), fall, settle, gone, mark.worn() >= 1f, look),
+                        y);
+            }
         }
     }
 
@@ -155,6 +161,17 @@ final class ObeliskEffectFrameBuilder {
             }
         }
         return marks;
+    }
+
+    /** A knell's rings {@code progress} 0..1 of the way out to {@code reach}: a front of close lines, ripples behind. */
+    private void knell(float x, float y, float reach, float progress) {
+        float front = reach * progress;
+        for (float behind : KNELL_FRONT_CELLS) {
+            this.knellRing(x, y, front - behind * this.scale, 1f - progress);
+        }
+        for (int i = 0; i < KNELL_RIPPLE_CELLS.length; i++) {
+            this.knellRing(x, y, front - KNELL_RIPPLE_CELLS[i] * this.scale, (1f - progress) * KNELL_RIPPLE_STRENGTH[i]);
+        }
     }
 
     private void knellRing(float x, float y, float radius, float alpha) {

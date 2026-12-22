@@ -6,6 +6,7 @@ import td.path.Vec2;
 import td.projectile.CannonballProjectile;
 import td.projectile.ProjectileRoster;
 import td.projectile.ProjectileStats;
+import td.projectile.ShellLaunch;
 import td.tower.TowerSite;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
@@ -172,7 +173,8 @@ final class AirStrike {
         ProjectileStats flight = this.shells.flight(shell);
         this.projectiles.add(new CannonballProjectile(at.x(), at.y(), lands.x(), lands.y(),
                 new ProjectileStats(speed, flight.size(), flight.look()), shell.kind().look(),
-                shell.carried().map(ShellKind::look), 0, (x, y, gameTime) -> this.impact.land(x, y, shell, gameTime)));
+                shell.carried().map(ShellKind::look), ShellLaunch.fromAbove(),
+                (x, y, gameTime) -> this.impact.land(x, y, shell, gameTime)));
     }
 
     private float step() {

@@ -166,9 +166,13 @@ public class PreviewBoard {
             case "hoverplace" -> hoverPlace(rest.trim());
             case "aim" -> aim(rest.trim());
             case "cast" -> {
-                aiming.ifPresent(engine.getGameWorld().spells()::request);
-                aiming = Optional.empty();
-                System.out.println("OK cast, lands on the next tick");
+                if (rest.isBlank()) {
+                    aiming.ifPresent(engine.getGameWorld().spells()::request);
+                    aiming = Optional.empty();
+                    System.out.println("OK cast, lands on the next tick");
+                } else {
+                    castSpell(rest.trim());
+                }
             }
             case "state" -> state();
             case "numbers" -> numbers(rest.trim());
@@ -328,7 +332,7 @@ public class PreviewBoard {
     // highlight radius, never the built tower's own stats (see TowerPlacement.start).
     private static void placeTower(String args) {
         String[] parts = args.split("\\s+");
-        TowerFactory.Type type = TowerFactory.Type.valueOf(parts[0].toUpperCase());
+        TowerFactory.Type type = TowerFactory.Type.valueOf(parts[0].toUpperCase(Locale.ROOT));
         int cellX = Integer.parseInt(parts[1]);
         int cellY = Integer.parseInt(parts[2]);
         int scale = engine.getGameWorld().getBoard().scale();
@@ -437,6 +441,24 @@ public class PreviewBoard {
         System.out.println("OK bars " + tower.abilities().size() + " abilities filled");
     }
 
+    /**
+     * {@code cast <tower> <x> <y> [<x2> <y2>]}: the player casts the spell of a tower type at a cell's middle, or along a
+     * line from one cell's middle to another's; it lands on the next tick with enemies out.
+     */
+    private static void castSpell(String args) {
+        String[] parts = args.split("\\s+");
+        int scale = engine.getGameWorld().getBoard().scale();
+        td.path.Vec2 at = new td.path.Vec2(Float.parseFloat(parts[1]) * scale + scale / 2f,
+                Float.parseFloat(parts[2]) * scale + scale / 2f);
+        td.spell.AimInput aim = parts.length > 4
+                ? new td.spell.AimInput.Drawn(at, new td.path.Vec2(Float.parseFloat(parts[3]) * scale + scale / 2f,
+                        Float.parseFloat(parts[4]) * scale + scale / 2f))
+                : new td.spell.AimInput.AtPoint(at);
+        engine.getGameWorld().spells().request(new td.spell.CastRequest(
+                new td.spell.SpellSource.OfTower(td.tower.TowerFactory.Type.valueOf(parts[0].toUpperCase(Locale.ROOT))), 0, aim));
+        System.out.println("OK cast " + args);
+    }
+
     /** {@code tier <x> <y> <n>}: gives the tower at a cell the XP that opens tier {@code n}, so it looks and acts as one that earned it. */
     private static void openTier(String args) {
         String[] parts = args.split("\\s+");
@@ -467,7 +489,7 @@ public class PreviewBoard {
     private static void hoverPlace(String args) {
         String[] parts = args.split("\s+");
         int scale = engine.getGameWorld().getBoard().scale();
-        engine.startPlacing(td.tower.TowerFactory.Type.valueOf(parts[0].toUpperCase()), parts.length > 3 ? Float.parseFloat(parts[3]) : 0f);
+        engine.startPlacing(td.tower.TowerFactory.Type.valueOf(parts[0].toUpperCase(Locale.ROOT)), parts.length > 3 ? Float.parseFloat(parts[3]) : 0f);
         engine.highlightCell(Integer.parseInt(parts[1]) * scale + scale / 2, Integer.parseInt(parts[2]) * scale + scale / 2);
         System.out.println("OK hoverplace " + args);
     }
