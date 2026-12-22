@@ -17,9 +17,9 @@ import java.util.Map;
  * hung down its back, the ring's chain hanging to its knees. Its first Bloodlust tears the cloak off and lights one horn
  * from within; its second breaks the chain and lights both; each reddens its eyes and the roots of its horns. In a
  * charge it wears a stitched mantle of hide while that holds, and leans further forward and drops its head lower with
- * each step of speed, its stride lengthening, both horns lit at the last; as the hide breaks it stumbles, pitched forward
- * over a buckled knee, arms flung out and head thrown up. Each charge it is stopped in snaps a horn off short, a jagged
- * pale break. As it casts it drops its head and snorts a puff of steam; it dies on its knees, sinking.
+ * each step of speed, its knees driving higher and its arms wider, both horns lit at the last; as the hide breaks it
+ * stumbles, pitched forward over a buckled knee, arms flung out and head thrown up. Each charge it is stopped in snaps a
+ * horn off short, a jagged pale break. As it casts it drops its head and snorts a puff of steam; it dies on its knees, sinking.
  */
 final class MinotaurBeing {
 
@@ -44,6 +44,13 @@ final class MinotaurBeing {
     private static final int ROUND = 12;
     private static final int LIMB = 6;
     private static final int HORN_SIDES = 5;
+    private static final double THIGH = 0.51;
+    private static final double SHIN = 0.46;
+    private static final double HIP = 1.04;
+    /** How long after a hoof lands its weight has sunk onto it, in strides. */
+    private static final double SINKS_AFTER = 0.02;
+    /** How far behind its place at rest a hoof counts as trailing the whole way. */
+    private static final double TRAILS = 1.05;
 
     private MinotaurBeing() {
     }
@@ -62,13 +69,20 @@ final class MinotaurBeing {
         double cast = Math.max(pose.cast(), Math.max(0.3 * rush, kneel));
         // Upright as a man, it leans further into each step of speed; stumbling, it pitches forward over a buckled knee.
         double lean = 0.13 * rush + (stumbles ? 0.42 : 0) + 0.3 * kneel;
-        double bob = 0.06 * Math.abs(step) - 0.3 * kneel - (stumbles ? 0.26 : 0);
+        double dip = dip(pose.gait()) * (1 + 0.15 * rush);
+        double bob = -dip - 0.3 * kneel - (stumbles ? 0.26 : 0);
         double sway = 0.05 * step + (stumbles ? 0.16 : 0);
-        double stride = 1 + 0.3 * rush;
         BeingSketch b = new BeingSketch();
         BoneSketch bones = new BoneSketch();
         for (int side = -1; side <= 1; side += 2) {
-            leg(b, bones, side, step * stride, stumbles && side > 0);
+            if (stumbles && side > 0) {
+                buckled(b, bones, side);
+            } else {
+                // The hooves pass each other as the stride starts, so what stands still stands over one of them.
+                BeingPose.Foot foot = pose.foot(side > 0 ? 0.75 : 0.25);
+                double ahead = foot.ahead() - kick(pose, foot, rush);
+                leg(b, bones, side, ahead, foot.up() * (1 + 0.2 * rush) * (1 - 0.32 * rush * trailing(ahead)), HIP - dip);
+            }
         }
         double sx = lean;
         double sz = 2.22 + bob - 0.4 * lean;
@@ -81,7 +95,7 @@ final class MinotaurBeing {
                 new double[] {0.46, 0.26}, ROUND, HUMP);
         bones.cage(0.78, 0.44, sx, sway, sz - 0.1, -0.04, sway, 1.1 + bob);
         for (int side = -1; side <= 1; side += 2) {
-            arm(b, bones, side, step * stride, cast, stumbles, sx, sway, sz);
+            arm(b, bones, side, step * (1 + 0.25 * rush), cast, stumbles, sx, sway, sz, 1 - dip);
         }
         if (worn.phase() == 0) {
             cloak(b, sx, sway, sz, bob);
@@ -98,35 +112,82 @@ final class MinotaurBeing {
     }
 
     /**
-     * A bull's leg on {@code side}: a thick thigh, a shin and a dark hoof, the leading knee raised high with the stride, or
-     * {@code buckled} to the ground.
+     * How far its body has sunk {@code gait} of a stride in: lowest just after each hoof lands, highest as it passes over
+     * the hoof that bears it.
      */
-    private static void leg(BeingSketch b, BoneSketch bones, int side, double step, boolean buckled) {
-        double ahead = side * step;
-        double hoof = buckled ? -0.5 : 0.06 + 0.46 * ahead;
-        double hoofZ = buckled ? 0.08 : 0.04 + 0.22 * Math.max(0, ahead);
-        double knee = buckled ? 0.34 : 0.14 + 0.36 * ahead;
-        double kneeZ = buckled ? 0.16 : 0.6 + 0.2 * Math.max(0, ahead);
-        double y = side * 0.34;
-        b.cut(-0.06, side * 0.28, 1.04, 0.26, knee, y, kneeZ, 0.21, LIMB, DARK)
-                .cut(knee, y, kneeZ, 0.21, hoof - 0.04, y, hoofZ + 0.16, 0.16, LIMB, DARK)
-                .cut(hoof - 0.1, y, hoofZ + 0.16, 0.18, hoof + 0.08, y, hoofZ, 0.18, LIMB, HOOF);
-        bones.bone(0.13, -0.06, side * 0.34, 1.04, knee, y, kneeZ, hoof, y, hoofZ);
+    private static double dip(double gait) {
+        return 0.055 * (Math.cos(4 * Math.PI * SINKS_AFTER) - Math.cos(4 * Math.PI * (gait - SINKS_AFTER)));
     }
 
     /**
-     * A long arm on {@code side} from its shoulder to a great fist, pumping against the stride, brought forward as it casts,
-     * flung out as it stumbles.
+     * How far behind its path {@code foot} trails while it is off the ground, thrown out behind the body in each step of
+     * speed of a charge: nothing as it leaves the ground and as it lands, so what it bears on never slides.
+     */
+    private static double kick(BeingPose pose, BeingPose.Foot foot, int rush) {
+        return 0.14 * rush * Math.pow(foot.up() / pose.walk().lift(), 1.4);
+    }
+
+    /**
+     * How far a hoof {@code ahead} of its place at rest trails behind it, 0 to 1. One thrown out behind in a charge goes
+     * low: from the front, height and distance both raise it on the screen, and it would stand over the hump like an ear.
+     */
+    private static double trailing(double ahead) {
+        double behind = Math.clamp(-ahead / TRAILS, 0, 1);
+        return behind * behind * (3 - 2 * behind);
+    }
+
+    /**
+     * A bull's leg on {@code side} from its hip, {@code hipZ} high: its hoof {@code ahead} of where it stands at rest and
+     * {@code up} off the ground, hanging toe down as it is lifted, its knee bent forward by what the thigh and the shin
+     * leave over.
+     */
+    private static void leg(BeingSketch b, BoneSketch bones, int side, double ahead, double up, double hipZ) {
+        // The hip goes with its leg, a pelvis turning, so the knee is still bent as the hoof lands: a leg that straightens
+        // there tips its thigh back for one pose, and a face of it changes its tone and back.
+        double hip = -0.06 + 0.3 * ahead;
+        double hoof = 0.06 + ahead;
+        double hoofZ = 0.04 + up;
+        double ankle = hoof - 0.04;
+        double ankleZ = hoofZ + 0.16;
+        double reach = Math.hypot(ankle - hip, hipZ - ankleZ);
+        double along = (THIGH * THIGH - SHIN * SHIN + reach * reach) / (2 * reach);
+        double bend = Math.sqrt(Math.max(0, THIGH * THIGH - along * along));
+        double knee = hip + (along * (ankle - hip) + bend * (hipZ - ankleZ)) / reach;
+        double kneeZ = hipZ + (along * (ankleZ - hipZ) + bend * (ankle - hip)) / reach;
+        limbs(b, bones, side, hip, hipZ, knee, kneeZ, hoof, hoofZ, 0.3 * up);
+    }
+
+    /** The leg that gave way under it as it stumbles, its knee on the ground. */
+    private static void buckled(BeingSketch b, BoneSketch bones, int side) {
+        limbs(b, bones, side, -0.06, HIP, 0.34, 0.16, -0.5, 0.08, 0);
+    }
+
+    /** A leg on {@code side} through its joints: a thick thigh, a shin and a dark hoof, its toe turned {@code hangs} back. */
+    private static void limbs(BeingSketch b, BoneSketch bones, int side, double hip, double hipZ, double knee, double kneeZ, double hoof,
+            double hoofZ, double hangs) {
+        double y = side * 0.34;
+        b.cut(hip, y, hipZ, 0.26, knee, y, kneeZ, 0.21, LIMB, DARK)
+                .cut(knee, y, kneeZ, 0.21, hoof - 0.04, y, hoofZ + 0.16, 0.16, LIMB, DARK)
+                .cut(hoof - 0.1, y, hoofZ + 0.16, 0.18, hoof + 0.08 - hangs, y, hoofZ, 0.18, LIMB, HOOF);
+        bones.bone(0.13, hip, y, hipZ, knee, y, kneeZ, hoof, y, hoofZ);
+    }
+
+    /**
+     * A long arm on {@code side} from its shoulder to a great fist, {@code fistZ} high as it hangs, pumping against the
+     * stride, brought forward as it casts, flung out as it stumbles.
      */
     private static void arm(BeingSketch b, BoneSketch bones, int side, double step, double cast, boolean stumbles, double sx, double sway,
-            double sz) {
+            double sz, double fistZ) {
         double swing = -side * 0.4 * step;
-        double ex = sx + 0.04 + 0.5 * swing + 0.1 * cast + (stumbles ? 0.3 : 0);
+        double forward = Math.max(0, swing);
+        // In a charge the fist swings further than the elbow: an upper arm that tips forward past the slope where a cut bar
+        // turns its sides over changes the tone of a face for one pose.
+        double ex = sx + 0.04 + 0.5 * swing - 0.4 * Math.max(0, swing - 0.4) + 0.1 * cast + (stumbles ? 0.3 : 0);
         double ey = side * (0.96 + (stumbles ? 0.2 : 0)) + sway;
         double ez = sz - 0.6 + (stumbles ? 0.2 : 0);
         double fx = sx + 0.24 + swing + 0.26 * cast + (stumbles ? 0.56 : 0);
         double fy = side * (0.88 + (stumbles ? 0.4 : 0)) + sway;
-        double fz = 1.0 + 0.36 * Math.max(0, swing) + 0.2 * cast + (stumbles ? 0.5 : 0);
+        double fz = fistZ + 0.45 * forward * forward + 0.2 * cast + (stumbles ? 0.5 : 0);
         b.cut(sx - 0.04, side * 0.54 + sway, sz - 0.02, 0.3, sx - 0.06, side * 0.9 + sway, sz - 0.16, 0.26, LIMB, HUMP)
                 .cut(sx - 0.06, side * 0.92 + sway, sz - 0.14, 0.22, ex, ey, ez, 0.19, LIMB, HIDE)
                 .cut(ex, ey, ez, 0.18, fx, fy, fz + 0.12, 0.16, LIMB, HIDE)

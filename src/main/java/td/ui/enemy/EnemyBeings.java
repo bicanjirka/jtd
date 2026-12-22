@@ -42,7 +42,7 @@ final class EnemyBeings {
                     EnemyLook.SHADE, Gait.of(2.4, 0).fine())),
             walking(BlackoutBeing.designs(), Map.of(EnemyLook.BLACKOUT, Gait.of(2.4, 0).fine())),
             walking(ImmaculateBeing.designs(), Map.of(EnemyLook.IMMACULATE, Gait.of(2.4, 0))),
-            walking(MinotaurBeing.designs(), Map.of(EnemyLook.MINOTAUR, Gait.of(2.4, 0).fine())),
+            walking(MinotaurBeing.designs(), Map.of(EnemyLook.MINOTAUR, Gait.of(2.3, 0.22).fine())),
             walking(WardenBeing.designs(), Map.of(EnemyLook.WARDEN, Gait.of(2.4, 0).fine()))));
 
     private EnemyBeings() {
