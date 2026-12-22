@@ -166,6 +166,21 @@ its face covered by the gun.
 - **Where:** `ScorcherBodies` (the Daemon).
 - **Approach:** lower its head or turn it aside, only if the owner finds it in play.
 
+### Weak spots of the player spells' looks
+
+Left after the player spells' polish (`docs/plans/shipped/player-spells/looks.md`; the aims' and the Rift's are in
+`docs/features/FEATURE-board-clarity.md`, sections 9 and 10):
+
+- every Menhir cracks alike, and its last wear step darkens it more than its rune's light explains;
+- a Menhir stands at twice its Obelisk's cut so that crown and rune clear a held knight; true size is the owner's call;
+- a Menhir, like the Obelisk's own stones, is gone at once when a wave ends or its Obelisk is sold;
+- the Breach's return opens over the Rift's slate stones without parting them.
+
+- **Where:** `MenhirArt` (cracks per seed, the wear steps, its size); the domain's end of a stone, which no frame sees;
+  the Breach's return hole in `td.ui` and the Rift's tear.
+- **Approach:** the owner looks in play first. A stone that ends gets a short sinking as a domain fact the frame reads,
+  the same for the Obelisk's own stones; the cracks vary by the stone's seed.
+
 ### A Scorcher's gun stands upright when it aims straight up the screen
 
 Aimed up the screen, its gun is drawn turned aside so that it never stands on its body like a candle's wick; but the turn
