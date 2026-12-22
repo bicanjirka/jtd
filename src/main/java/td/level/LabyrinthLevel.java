@@ -45,21 +45,30 @@ final class LabyrinthLevel {
                     .withAdditionalTraits(List.of(IdentifiedTrait.named("bronze",
                             new ImmunityTrait(EffectKind.BURN)))));
 
-    /** Square corners, as a maze's are: a rounded one would leave a corner cell buildable. */
     private static final PathColor STONE_COLOR = PathColor.of(200, 170, 120);
+
+    /**
+     * Square corners, as a maze's are: a rounded one would leave a corner cell buildable. No shortcut skips ground another
+     * begins or ends on, so every wall is met whichever of the others are down, each at the end of a straight.
+     */
     private static final PathDefinition MAZE_PATH = PathDefinition.of(
                     List.of(
-                            new Point(1, -1), new Point(1, 5), new Point(2, 5), new Point(2, 2), new Point(7, 2),
-                            new Point(7, 1), new Point(2, 1), new Point(2, 0), new Point(8, 0), new Point(8, 8),
-                            new Point(7, 8), new Point(7, 3), new Point(6, 3), new Point(6, 6), new Point(1, 6),
-                            new Point(1, 7), new Point(6, 7), new Point(6, 8), new Point(0, 8), new Point(0, 0),
-                            new Point(-1, 0)))
+                            new Point(1, -1), new Point(1, 0), new Point(6, 0), new Point(6, 2), new Point(7, 2),
+                            new Point(7, 0), new Point(8, 0), new Point(8, 3), new Point(6, 3), new Point(6, 4),
+                            new Point(8, 4), new Point(8, 5), new Point(6, 5), new Point(6, 6), new Point(3, 6),
+                            new Point(3, 7), new Point(7, 7), new Point(7, 6), new Point(8, 6), new Point(8, 8),
+                            new Point(2, 8), new Point(2, 6), new Point(1, 6), new Point(1, 8), new Point(0, 8),
+                            new Point(0, 5), new Point(2, 5), new Point(2, 4), new Point(0, 4), new Point(0, 3),
+                            new Point(2, 3), new Point(2, 2), new Point(5, 2), new Point(5, 1), new Point(1, 1),
+                            new Point(1, 2), new Point(0, 2), new Point(0, 0), new Point(-1, 0)))
             .withColor(STONE_COLOR)
             .withShortcuts(List.of(
-                    new ShortcutDefinition(new Point(7, 2), new Point(8, 2)),
-                    new ShortcutDefinition(new Point(6, 6), new Point(6, 7)),
-                    new ShortcutDefinition(new Point(1, 6), new Point(0, 6)),
-                    new ShortcutDefinition(new Point(2, 2), new Point(2, 1))));
+                    new ShortcutDefinition(new Point(6, 0), new Point(7, 0)),
+                    new ShortcutDefinition(new Point(8, 3), new Point(8, 4)),
+                    new ShortcutDefinition(new Point(7, 7), new Point(8, 7)),
+                    new ShortcutDefinition(new Point(2, 8), new Point(1, 8)),
+                    new ShortcutDefinition(new Point(0, 5), new Point(0, 4)),
+                    new ShortcutDefinition(new Point(1, 1), new Point(0, 1))));
 
     /** The waves down the one lane, round by round. Each round is headed by its number. */
     private static final List<RoundDefinition> ROUNDS = List.of(
