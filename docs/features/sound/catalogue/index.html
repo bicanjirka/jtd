@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jTD sound catalogue</title>
+<meta name="claude:search" content="A listening page for the sounds of the jTD tower defense game. It plays a busy wave with rain, music and effects, lets the listener walk through layered music as the game would switch it, plays every effect with its variants, compares sounds made in different ways without naming them, and saves keep, change or drop with a note. A blue and yellow tool page, also called a sound audition page or soundboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="catalogue.css">
+</head>
+<body>
+<header>
+  <div class="in">
+    <h1>The Storm Ridge, by ear</h1>
+    <p>Play, then say keep, change or drop. Your answers go back to the makers, who cannot hear. A sitting is fifteen minutes at most: stop whenever you like, nothing is lost.</p>
+    <p id="fixture" hidden>These are test tones, not the game's sounds. The page shows them until the makers deliver.</p>
+    <div id="left" aria-label="What is left to rate"></div>
+  </div>
+</header>
+<nav>
+  <div class="in">
+    <a href="#wave">Busy wave</a><a href="#music">Music</a><a href="#sounds">Sounds</a><a href="#compare">Compare</a>
+    <button id="stop">Stop all sound</button>
+  </div>
+</nav>
+<main class="in">
+  <p id="said" role="status"></p>
+  <div id="view"><p>Loading the list of sounds.</p></div>
+</main>
+<footer>
+  <div class="in">
+    <h2>Anything about the whole</h2>
+    <label for="general">A note that belongs to no single sound</label>
+    <textarea id="general" rows="3"></textarea>
+    <label for="ears">You are listening on</label>
+    <select id="ears"><option value="">not said</option><option>headphones</option><option>laptop speakers</option><option>other speakers</option></select>
+    <p id="saving" role="status">Looking for the place where answers are kept.</p>
+    <button id="copy">Copy all answers as text</button>
+    <textarea id="copied" rows="6" readonly hidden aria-label="All answers as text"></textarea>
+  </div>
+</footer>
+<script src="engine.js"></script>
+<script src="catalogue.js"></script>
+</body>
+</html>

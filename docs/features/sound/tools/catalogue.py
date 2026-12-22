@@ -1,0 +1,221 @@
+"""Builds the sound catalogue's site from the makers' manifests: python docs/features/sound/tools/catalogue.py
+
+Needs ffmpeg on the path and nothing from requirements.txt. Exit code 1 means that something listed was left out.
+"""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+import wave
+from collections import Counter
+from pathlib import Path
+
+SOUND = Path(__file__).resolve().parent.parent
+AUDITION = SOUND / "audition"
+SET = AUDITION / "set1"
+SOURCE = SOUND / "catalogue"
+SITE = AUDITION / "catalogue" / "site"
+FIXTURE = "fixture"
+LONGEST_WAV_SECONDS = 2.0
+MIB = 1024 * 1024
+MOST_FILES, MOST_BYTES, MOST_FILE_BYTES = 256, 64 * MIB, 32 * MIB
+NEEDED = ("id", "package", "round", "category", "heard", "kind", "way", "files")
+COPIED = ("id", "way", "package", "round", "category", "heard", "kind", "set", "stem", "bars", "bpm", "key",
+          "level", "order", "listen_for", "source", "licence", "author")
+
+
+SOUND_COLUMNS = {"Id": None, "What it must say": "say", "Heard": "heard", "Kind": "kind", "R": "first_round"}
+STEM_COLUMNS = {"Set": None, "Stem": None, "What it carries": "say", "When the game plays it": "when"}
+PREFIXES = {"amb": "ambience", "sig": "signal", "boss": "boss", "tw": "tower", "sp": "spell", "en": "enemy", "ui": "ui"}
+
+
+def main():
+    options = argparse.ArgumentParser(description=__doc__)
+    options.add_argument("--wav", action="store_true", help="keep loops, stems and long sounds as WAV too")
+    options.add_argument("--fixture", action="store_true", help="show the test tones instead of the makers' sounds")
+    options = options.parse_args()
+
+    problems = []
+    records = newest_with_before(read_manifests(options.fixture, problems), problems)
+    # Emptied, not removed: Windows keeps a folder that a local web server stands in.
+    for old in SITE.iterdir() if SITE.exists() else ():
+        shutil.rmtree(old) if old.is_dir() else old.unlink()
+    shutil.copytree(SOURCE, SITE, dirs_exist_ok=True)
+    audio = Audio(options.wav, problems)
+    plan = read_plan(problems)
+    entries = [entry for entry in (page_entry(new, old, plan, audio) for new, old in records) if entry]
+    ways = Counter(entry["id"] for entry in entries)
+    for entry in entries:
+        entry["second_way_coming"] = entry.pop("first_round", "").endswith("+") and ways[entry["id"]] == 1
+    waiting = list(unmade(plan, entries))
+    write_lines("catalogue.json", entries)
+    write_lines("unmade.json", waiting)
+
+    print(f"{len(entries)} records and {len(waiting)} not made yet in {SITE}")
+    print_limits()
+    for problem in problems:
+        print("LEFT OUT:", problem)
+    return 1 if problems else 0
+
+
+def write_lines(name, records):
+    lines = ",\n".join(json.dumps(record, ensure_ascii=False) for record in records)
+    (SITE / "data" / name).write_text(f"[\n{lines}\n]\n", encoding="utf-8", newline="\n")
+
+
+def read_manifests(fixture, problems):
+    paths = sorted(SET.glob("*/manifest.json"))
+    made = [path for path in paths if path.parent.name != FIXTURE]
+    chosen = made if made and not fixture else [path for path in paths if path.parent.name == FIXTURE]
+    records = []
+    for path in chosen:
+        try:
+            listed = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError as fault:
+            problems.append(f"{path}: not readable as JSON ({fault})")
+            continue
+        for record in listed:
+            missing = [field for field in NEEDED if field not in record]
+            if missing:
+                problems.append(f"{path}: {record.get('id', 'a record')} lacks {', '.join(missing)}")
+            else:
+                records.append({**record, "folder": path.parent})
+    print("Read", ", ".join(path.parent.name for path in chosen) or "no manifest")
+    return records
+
+
+def newest_with_before(records, problems):
+    takes = {}
+    for record in records:
+        rounds = takes.setdefault((record["id"], record.get("stem"), record["way"]), {})
+        if record["round"] in rounds:
+            problems.append(f"{record['folder'].name}: {record['id']}, way '{record['way']}', round {record['round']} "
+                            "is listed twice; two versions of one sound need two values of 'way'")
+        else:
+            rounds[record["round"]] = record
+    pairs = []
+    for rounds in takes.values():
+        newest = sorted(rounds, reverse=True)
+        pairs.append((rounds[newest[0]], rounds[newest[1]] if len(newest) > 1 else None))
+    return pairs
+
+
+def read_plan(problems):
+    """The whole set from first-set.md's tables: {sound id or (set, stem): what the page says of it}."""
+    plan = {}
+    for header, rows in tables((SOUND / "first-set.md").read_text(encoding="utf-8")):
+        columns = SOUND_COLUMNS if "Id" in header else STEM_COLUMNS if "Stem" in header else {}
+        missing = [name for name in columns if name not in header]
+        if missing:
+            problems.append(f"first-set.md: the table | {' | '.join(header)} | lacks {', '.join(missing)}")
+            continue
+        sets = []
+        for row in rows if columns else ():
+            cells = dict(zip(header, row))
+            told = {field: cells[name].replace("`", "") for name, field in columns.items() if field}
+            if "Id" in header:
+                plan[cells["Id"].strip("`")] = told
+            else:
+                sets = re.findall(r"`(mus\.[^`]+)`", cells["Set"]) or sets
+                plan |= {(name, cells["Stem"].strip("`")): told for name in sets}
+    return plan
+
+
+def tables(text):
+    block = []
+    for line in [*text.splitlines(), ""]:
+        if line.startswith("|"):
+            block.append([cell.strip() for cell in line.strip("|").split("|")])
+        elif block:
+            yield block[0], block[2:]
+            block = []
+
+
+def unmade(plan, entries):
+    """What the plan names and no manifest holds yet."""
+    made = {entry["id"] for entry in entries} | {(entry.get("set"), entry.get("stem")) for entry in entries}
+    categories = PREFIXES | {entry["id"].split(".")[0]: entry["category"] for entry in entries}
+    for key, told in plan.items():
+        if key in made:
+            continue
+        if isinstance(key, tuple):
+            yield {"set": key[0], "stem": key[1], **told}
+        else:
+            prefix = key.split(".")[0]
+            yield {"id": key, "category": categories.get(prefix, prefix), **told}
+
+
+def page_entry(record, before, plan, audio):
+    files = audio.serve(record)
+    if not files:
+        return None
+    told = plan.get((record.get("set"), record.get("stem"))) or plan.get(record["id"]) or {}
+    entry = told | {field: record[field] for field in COPIED if field in record}
+    entry["flags"] = [flag if isinstance(flag, str) else json.dumps(flag, ensure_ascii=False)
+                      for flag in record.get("flags", [])]
+    entry["files"] = files
+    earlier = audio.serve(before) if before else []
+    if earlier:
+        entry["before"] = {"round": before["round"], "level": before.get("level"), "files": earlier}
+    return entry
+
+
+class Audio:
+    def __init__(self, keep_wav, problems):
+        self.keep_wav, self.problems = keep_wav, problems
+        self.served = {}
+
+    def serve(self, record):
+        files = [self.serve_file(record, name) for name in record["files"]]
+        return [file for file in files if file]
+
+    def serve_file(self, record, name):
+        master = (record["folder"] / name).resolve()
+        try:
+            with wave.open(str(master), "rb") as sound:
+                rate, seconds = sound.getframerate(), sound.getnframes() / sound.getframerate()
+        except (OSError, EOFError, wave.Error) as fault:
+            self.problems.append(f"{record['id']}: {master} ({fault})")
+            return None
+        packed = not self.keep_wav and (record["kind"] == "loop" or "stem" in record or seconds > LONGEST_WAV_SECONDS)
+        inside = master.relative_to(SET if master.is_relative_to(SET) else AUDITION)
+        served = Path("audio") / (inside.with_suffix(".ogg") if packed else inside)
+        if served not in self.served:
+            self.served[served] = self.write(master, SITE / served, packed)
+        if not self.served[served]:
+            return None
+        # The page takes a loop's end from the master, not from what the decoder returns.
+        file = {"src": served.as_posix(), "seconds": round(seconds, 6), "rate": rate}
+        part = re.search(r"\.(start|end)(\.\d+)?$", master.stem)
+        return file | ({"part": part[1]} if part else {})
+
+    def write(self, master, target, packed):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not packed:
+            shutil.copyfile(master, target)
+            return True
+        run = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(master), "-map_metadata", "-1",
+                              "-c:a", "libvorbis", "-q:a", "5", str(target)], capture_output=True, text=True)
+        if run.returncode:
+            self.problems.append(f"ffmpeg could not convert {master}: {run.stderr.strip()}")
+        return run.returncode == 0
+
+
+def print_limits():
+    sizes = {path: path.stat().st_size for path in SITE.rglob("*") if path.is_file()}
+    largest = max(sizes, key=sizes.get)
+    print(f"{len(sizes)} files of {MOST_FILES}, {sum(sizes.values()) / MIB:.2f} MiB of {MOST_BYTES // MIB}, "
+          f"largest {largest.relative_to(SITE).as_posix()} with {sizes[largest] / MIB:.2f} MiB of "
+          f"{MOST_FILE_BYTES // MIB}")
+    for what, used, most in (("file count", len(sizes), MOST_FILES), ("total size", sum(sizes.values()), MOST_BYTES),
+                             ("largest file", sizes[largest], MOST_FILE_BYTES)):
+        if used > most:
+            print(f"WARNING: the {what} is over the limit of one publish")
+        elif used > 0.85 * most:
+            print(f"WARNING: the {what} is near the limit of one publish")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

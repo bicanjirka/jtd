@@ -1,0 +1,35 @@
+{
+  "ambience": {
+    "loops": ["amb.rain", "amb.wind"],
+    "sometimes": [{"id": "amb.thunder.far", "first": [3, 8], "every": [20, 50]}]
+  },
+  "limits": {"voices": 4, "gap_ms": 50},
+  "scenes": [
+    {
+      "id": "scene.busy-wave",
+      "name": "A busy wave",
+      "seconds": 30,
+      "seed": 7,
+      "music": {"sets": ["mus.ridge.B", "mus.ridge.C", "mus.ridge.A"], "state": "wave"},
+      "effects": [
+        {"id": "sig.wave.start", "at": [0.3]},
+        {"id": "tw.burst.throw", "every": 0.42, "jitter": 0.06, "from": 1.5, "to": 29, "then": [{"id": "tw.burst.splash", "after": 0.3}]},
+        {"id": "tw.burst.throw", "every": 0.55, "jitter": 0.06, "from": 3, "to": 29, "then": [{"id": "tw.burst.splash", "after": 0.35}]},
+        {"id": "tw.sniper.shot", "every": 1.6, "jitter": 0.05, "from": 2, "to": 29},
+        {"id": "tw.mortar.launch", "every": 3.2, "jitter": 0.1, "from": 2.6, "to": 28, "then": [{"id": "tw.mortar.blast", "after": 0.9}]},
+        {"id": "tw.aerie.launch", "every": 0.7, "jitter": 0.08, "from": 5, "to": 29, "then": [{"id": "tw.aerie.hit", "after": 0.6}]},
+        {"id": "tw.scorcher.flame", "hold": [[6, 10], [14, 19], [22, 28]]},
+        {"id": "tw.obelisk.field", "hold": [[4, 29]]},
+        {"id": "en.death.small", "per_second": [1.2, 3.6], "from": 3, "to": 29.5},
+        {"id": "en.raindrop.death", "per_second": [0.6, 1.6], "from": 5, "to": 29.5},
+        {"id": "en.raincloud.burst", "per_second": [0.15, 0.5], "from": 4, "to": 29},
+        {"id": "en.death.big", "per_second": [0.1, 0.3], "from": 8, "to": 29},
+        {"id": "en.gale.gust", "every": 4, "jitter": 0.1, "from": 5, "to": 29},
+        {"id": "ui.upgrade", "at": [9.4]},
+        {"id": "ui.spell.ready", "at": [12]},
+        {"id": "sp.thunderstrike", "at": [17.2]},
+        {"id": "sig.life.lost", "at": [27.3]}
+      ]
+    }
+  ]
+}
