@@ -1,26 +1,21 @@
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.LinearGradientPaint;
-import java.awt.Shape;
 import java.awt.geom.AffineTransform;
-import java.awt.geom.Area;
-import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Set;
-import td.effect.DamageSink;
+import td.effect.EffectCategory;
+import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.zone.Zone;
 import td.zone.ZoneKind;
 
-/** Enemy marks, grounds, icons and panel thumbnails. Throwaway lab code. */
+/** Enemy marks, icons and panel thumbnails. Throwaway lab code. */
 final class TowerArtSheets4 {
-
-    static final Color SILENCE = new Color(170, 120, 255);
-    static final Color TOLL = new Color(255, 170, 70);
-    static final Color DOOM = new Color(190, 90, 255);
-    static final Color BLIGHT = new Color(140, 200, 60);
-    static final Color BACKLASH = new Color(255, 70, 120);
 
     private TowerArtSheets4() {
     }
@@ -28,9 +23,6 @@ final class TowerArtSheets4 {
     static void run(Set<String> only) throws Exception {
         if (only.isEmpty() || only.contains("marks")) {
             marks();
-        }
-        if (only.isEmpty() || only.contains("grounds")) {
-            grounds();
         }
         if (only.isEmpty() || only.contains("icons")) {
             icons();
@@ -40,279 +32,66 @@ final class TowerArtSheets4 {
 
     // ---- enemy marks -----------------------------------------------------------------------------------------
 
-    /** Silence: a small struck-out speech mark over the head. */
-    static void silence(Graphics2D g) {
-        Shape bubble = new Area(new java.awt.geom.RoundRectangle2D.Double(-0.11, -0.09, 0.22, 0.15, 0.08, 0.08));
-        ((Area) bubble).add(new Area(TowerArt.poly(-0.05, 0.05, -0.01, 0.05, -0.06, 0.11)));
-        g.setColor(new Color(0x0d0e10));
-        TowerArtSheets3.stroke(g, 0.04);
-        g.draw(bubble);
-        g.setColor(SILENCE);
-        g.fill(bubble);
-        g.setColor(new Color(0x0d0e10));
-        TowerArtSheets3.stroke(g, 0.035);
-        g.draw(TowerArt.line(-0.075, 0.035, 0.075, -0.075));
-    }
+    private static final int MARKS_IN_A_ROW = 14;
 
-    /** Toll: five segments round the enemy fill as stacks land; a ripple runs out on each stack gained. */
-    static void toll(Graphics2D g, int stacks, boolean ripple) {
-        double r = 0.33;
-        for (int i = 0; i < 5; i++) {
-            g.setColor(i < stacks ? TOLL : TowerArt.alpha(TOLL, 0.22));
-            g.setStroke(new BasicStroke(stacks == 5 ? 0.05f : 0.036f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
-            g.draw(new java.awt.geom.Arc2D.Double(-r, -r, r * 2, r * 2, 90 - i * 72 - 6, -60, java.awt.geom.Arc2D.OPEN));
-        }
-        if (ripple) {
-            g.setColor(TowerArt.alpha(TOLL, 0.5));
-            TowerArtSheets3.stroke(g, 0.018);
-            g.draw(TowerArt.circ(0, 0, 0.47));
-        }
-    }
-
-    /** A hex worn as a curse: three arcs of a broken rune circle in the hex's colour, its sign over the head. */
-    static void hex(Graphics2D g, Color c, String sign, double weight) {
-        double r = 0.34;
-        if (weight > 1) {
-            g.setColor(TowerArt.alpha(c, 0.14 * weight));
-            g.fill(TowerArt.circ(0, 0, r));
-        }
-        g.setColor(TowerArt.alpha(c, 0.9));
-        g.setStroke(new BasicStroke((float) (0.022 * weight), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        for (int i = 0; i < 3; i++) {
-            g.draw(new java.awt.geom.Arc2D.Double(-r, -r, r * 2, r * 2, 100 + i * 120, 80, java.awt.geom.Arc2D.OPEN));
-            double a = -(100 + i * 120) - 90;
-            g.draw(TowerArt.line(TowerArt.cos(a) * (r - 0.04), TowerArt.sin(a) * (r - 0.04), TowerArt.cos(a) * (r + 0.04), TowerArt.sin(a) * (r + 0.04)));
-        }
-        AffineTransform save = g.getTransform();
-        g.translate(0, -0.47);
-        g.setColor(c);
-        switch (sign) {
-            case "doom" -> g.fill(TowerArt.poly(-0.07, -0.05, 0.07, -0.05, 0, 0.06));
-            case "blight" -> {
-                g.fill(TowerArt.circ(0, 0.015, 0.05));
-                g.fill(TowerArt.poly(-0.043, -0.005, 0, -0.085, 0.043, -0.005));
-            }
-            default -> {
-                g.fill(TowerArt.poly(-0.075, -0.012, -0.03, -0.075, 0.015, -0.012));
-                g.fill(TowerArt.poly(-0.015, 0.012, 0.03, 0.075, 0.075, 0.012));
-            }
-        }
-        g.setTransform(save);
-    }
-
-    /** Today's freeze block in another colour: the same shape, facets and rim. */
-    static void crystal(Graphics2D g, Color top, Color middle, Color bottom, Color rim, double fill) {
-        double r = 0.36;
-        Shape block = TowerArt.poly(-0.2 * r / 0.36, -r, 0.24, -r * 0.9, r, -0.1, r * 0.8, r * 0.85, -0.1, r, -r, r * 0.5, -r * 0.95, -0.2);
-        g.setPaint(new LinearGradientPaint(0f, (float) -r * 2, 0f, (float) r * 1.6f, new float[] {0f, 0.55f, 1f},
-                new Color[] {TowerArt.alpha(top, 0.72 * fill), TowerArt.alpha(middle, 0.46 * fill), TowerArt.alpha(bottom, 0.62 * fill)}));
-        g.fill(block);
-        g.setColor(TowerArt.alpha(rim, 0.5));
-        TowerArtSheets3.stroke(g, 0.012);
-        for (double[] p : new double[][] {{-0.2, -r}, {r, -0.1}, {-0.1, r}, {-r * 0.95, -0.2}}) {
-            g.draw(TowerArt.line(-0.07, -0.11, p[0], p[1]));
-        }
-        g.setColor(TowerArt.alpha(rim, 0.95));
-        TowerArtSheets3.stroke(g, 0.02);
-        g.draw(block);
-    }
-
-    static void shards(Graphics2D g, Color c, Color edge) {
-        for (int i = 0; i < 8; i++) {
-            Shape s = TowerArt.at(TowerArt.poly(-0.05, -0.025, 0.07, 0, -0.05, 0.025), i * 45 + 12, 0.36 + (i % 3) * 0.05);
-            g.setColor(c);
-            g.fill(s);
-            g.setColor(edge);
-            TowerArtSheets3.stroke(g, 0.01);
-            g.draw(s);
-        }
-    }
-
+    /** Every effect on an enemy of its own, as the game paints it. A hex is left out: its aura is the casting Hexer's. */
     static void marks() throws Exception {
-        double zoom = 3;
-        String[] names = {"Glare|a glint on an|Exposed enemy", "Shade thaw|dark shards", "Shade freeze|smoky dark, pale|green edge", "Ruby thaw|red shards",
-            "Ruby freeze|today's block in|ruby red", "Freeze|today's, unchanged", "Backlash", "Blight, grown|thicker with the slow", "Blight|a fresh one",
-            "Doom|a hex worn as a|curse", "Toll, full|5 of 5, bolder", "Toll, 3 stacks", "Toll, 1 stack|one ripple per|stack gained",
-            "Silence|a mark over the|head, new"};
-        String[] walkers = new String[names.length];
-        java.util.Arrays.fill(walkers, "walker");
-        walkers[4] = "knight";
-        walkers[9] = "knight";
-        TowerArtSheets2.level(walkers);
-        TowerArtSheets2.tick(8);
-        EnemyMob[] mobs = TowerArtSheets2.enemies();
-        System.out.println(EffectCommand.apply("FREEZE 400", new EnemyMob[] {mobs[5]}));
-        TowerArtSheets2.tick(2);
-        BufferedImage ground = TowerArtSheets2.ground(zoom);
-        Graphics2D g = TowerArtSheets.pen(ground);
-        double px = 32 * zoom;
-        for (int i = 0; i < mobs.length; i++) {
-            int index = i;
-            TowerArtSheets.cell(g, mobs[i].getX() * zoom, mobs[i].getY() * zoom, px, () -> {
-                switch (index) {
-                    case 0 -> {
-                        g.setColor(Color.WHITE);
-                        g.fill(TowerArt.star(0.16, -0.16, 4, 0.2, 0.035, 0));
-                    }
-                    case 1 -> shards(g, new Color(0x2a2e3a), TowerArt.col(TowerArt.SHADE));
-                    case 2 -> crystal(g, new Color(96, 108, 118), new Color(30, 34, 44), new Color(12, 14, 22), TowerArt.col(TowerArt.SHADE), 1.35);
-                    case 3 -> shards(g, TowerArt.col(TowerArt.RUBY), new Color(0xffd6de));
-                    case 4 -> crystal(g, new Color(255, 214, 222), new Color(224, 72, 104), new Color(150, 24, 60), new Color(0xffeef2), 1.0);
-                    case 6 -> hex(g, BACKLASH, "backlash", 1);
-                    case 7 -> hex(g, BLIGHT, "blight", 2.2);
-                    case 8 -> hex(g, BLIGHT, "blight", 1);
-                    case 9 -> hex(g, DOOM, "doom", 1);
-                    case 10 -> toll(g, 5, false);
-                    case 11 -> toll(g, 3, false);
-                    case 12 -> toll(g, 1, true);
-                    case 13 -> {
-                        g.translate(0, -0.46);
-                        silence(g);
-                    }
-                    default -> {
-                    }
-                }
-            });
-        }
-        g.dispose();
-        double left = Math.max(0, mobs[mobs.length - 1].getX() / 32 - 0.8);
-        double right = Math.min(17.9, mobs[0].getX() / 32 + 0.8);
-        BufferedImage strip = TowerArtSheets2.crop(ground, zoom, left, 0.25, right, 1.75);
-        BufferedImage img = TowerArtSheets.image(strip.getWidth() + 40, strip.getHeight() + 120, TowerArtSheets.PAPER);
-        Graphics2D p = TowerArtSheets.pen(img);
-        TowerArtSheets.title(p, "Enemy marks the new towers need (3x), on the game's own enemies walking Iron Crossing", 20, 26);
-        p.drawImage(strip, 20, 40, null);
-        for (int i = 0; i < mobs.length; i++) {
-            String[] lines = names[i].split("\\|");
-            double x = 20 + (mobs[i].getX() / 32 - left) * px - 40;
-            for (int l = 0; l < lines.length; l++) {
-                TowerArtSheets.text(p, lines[l], x, 40 + strip.getHeight() + 16 + l * 13, l == 0 ? TowerArtSheets.TEXT : TowerArtSheets.DIM, 11, false);
+        List<String> effects = new ArrayList<>();
+        for (EffectKind kind : EffectKind.values()) {
+            if (kind.category() != EffectCategory.HEX && kind != EffectKind.EFFIGY) {
+                effects.add(kind.name());
             }
+        }
+        effects.add("FREEZE ice=ruby");
+        effects.add("FREEZE ice=shade");
+        List<BufferedImage> rows = new ArrayList<>();
+        for (int from = 0; from < effects.size(); from += MARKS_IN_A_ROW) {
+            rows.add(marksRow(effects.subList(from, Math.min(effects.size(), from + MARKS_IN_A_ROW))));
+        }
+        int width = rows.stream().mapToInt(BufferedImage::getWidth).max().orElseThrow();
+        int height = rows.getFirst().getHeight();
+        BufferedImage img = TowerArtSheets.image(width + 40, 40 + rows.size() * (height + 10) + 10, TowerArtSheets.PAPER);
+        Graphics2D p = TowerArtSheets.pen(img);
+        TowerArtSheets.title(p, "What an enemy wears under each effect (3x), painted by the game on Iron Crossing", 20, 26);
+        for (int i = 0; i < rows.size(); i++) {
+            p.drawImage(rows.get(i), 20, 40 + i * (height + 10), null);
         }
         p.dispose();
         TowerArtSheets.save(img, "marks.png");
     }
 
-    // ---- grounds ---------------------------------------------------------------------------------------------
-
-    /** One Obelisk field look: every field of the look as one patch, an even fill and one outline round them all. */
-    static void patch(Graphics2D g, String look, double[][] stones, double r) {
-        Area area = new Area();
-        for (double[] s : stones) {
-            area.add(new Area(TowerArt.circ(s[0], s[1], r)));
+    /** One row of enemies on the path, the first effect leftmost, each named under its enemy. */
+    private static BufferedImage marksRow(List<String> effects) throws Exception {
+        double zoom = 3;
+        String[] walkers = new String[MARKS_IN_A_ROW];
+        java.util.Arrays.fill(walkers, "walker");
+        TowerArtSheets2.level(walkers);
+        TowerArtSheets2.tick(8);
+        List<EnemyMob> mobs = Arrays.stream(TowerArtSheets2.enemies()).sorted(Comparator.comparingDouble(EnemyMob::getX)).toList();
+        for (int i = 0; i < effects.size(); i++) {
+            EffectCommand.apply(effects.get(i), new EnemyMob[] {mobs.get(i)});
         }
-        Color c = switch (look) {
-            case "ages" -> new Color(0x7a6a52);
-            case "stillness" -> new Color(0x4d6fb8);
-            case "shadow" -> new Color(0x5a4f8a);
-            default -> TowerArt.col(TowerArt.OBELISK);
-        };
-        g.setColor(TowerArt.alpha(c, look.equals("ages") ? 0.34 : 0.16));
-        g.fill(area);
-        if (look.equals("stillness")) {
-            Shape clip = g.getClip();
-            g.clip(area);
-            for (double[] s : stones) {
-                g.setPaint(new java.awt.RadialGradientPaint((float) s[0], (float) s[1], (float) (r * 0.8), new float[] {0f, 1f},
-                        new Color[] {TowerArt.alpha(0x1c2c5c, 0.85), TowerArt.alpha(0x1c2c5c, 0)}));
-                g.fill(TowerArt.circ(s[0], s[1], r * 0.8));
-            }
-            g.setClip(clip);
+        TowerArtSheets2.tick(6);
+        double px = 32 * zoom;
+        double left = Math.max(0, mobs.getFirst().getX() / 32 - 0.8);
+        double right = Math.min(17.9, mobs.getLast().getX() / 32 + 0.8);
+        BufferedImage strip = TowerArtSheets2.crop(TowerArtSheets2.ground(zoom), zoom, left, 0.2, right, 2.0);
+        BufferedImage row = TowerArtSheets.image(strip.getWidth(), strip.getHeight() + 22, TowerArtSheets.PAPER);
+        Graphics2D g = TowerArtSheets.pen(row);
+        g.drawImage(strip, 0, 0, null);
+        for (int i = 0; i < effects.size(); i++) {
+            String[] words = effects.get(i).split(" ice=");
+            String name = EffectKind.valueOf(words[0]).title() + (words.length > 1 ? ", " + words[1] : "");
+            TowerArtSheets.text(g, name, (mobs.get(i).getX() / 32 - left) * px - 24, strip.getHeight() + 15, TowerArtSheets.TEXT, 11, false);
         }
-        g.setColor(TowerArt.alpha(TowerArt.mix(c, Color.WHITE, 0.25), 0.7));
-        TowerArtSheets3.stroke(g, 0.022);
-        g.draw(area);
-        if (look.equals("ward")) {
-            Area inner = new Area();
-            for (double[] s : stones) {
-                inner.add(new Area(TowerArt.circ(s[0], s[1], r - 0.07)));
-            }
-            g.setColor(TowerArt.alpha(SILENCE, 0.85));
-            g.setStroke(new BasicStroke(0.014f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1f, new float[] {0.16f, 0.05f, 0.03f, 0.05f}, 0f));
-            g.draw(inner);
-        }
+        g.dispose();
+        return row;
     }
+
+    // ---- ground zones, for the theme sheet -------------------------------------------------------------------
 
     static void zone(ZoneKind kind, double cellX, double cellY, double radius) {
         TowerArtSheets2.engine.getGameWorld().zones().add(new Zone(kind, cellX * 32, cellY * 32, (float) (radius * 32), 400, td.zone.ZonePulse.of(100), td.zone.ZoneOwner.nobody()));
-    }
-
-    static void grounds() throws Exception {
-        double zoom = 2.5;
-        TowerArtSheets2.level("walker", "walker", "knight", "walker", "walker");
-        zone(ZoneKind.BURNING_GROUND, 2.0, 9.0, 0.9);
-        zone(ZoneKind.TAR, 4.5, 9.0, 0.9);
-        zone(ZoneKind.FROST_GROUND, 7.0, 9.0, 0.9);
-        zone(ZoneKind.FALLOUT, 9.5, 9.0, 0.9);
-        TowerArtSheets2.tick(60);
-        BufferedImage img = TowerArtSheets2.ground(zoom);
-        Graphics2D g = TowerArtSheets.pen(img);
-        double px = 32 * zoom;
-        String[] looks = {"plain", "ward", "ages", "stillness", "shadow"};
-        String[] captions = {"Plain field: one patch for both stones", "Hush: a quiet rune line inside the outline", "Ages: tan, as strong",
-            "Stillness: blue, as strong", "Shadow: dusk violet; the Sundial inside the patch"};
-        double[] xs = {2.0, 5.3, 8.6, 11.9, 15.2};
-        for (int i = 0; i < looks.length; i++) {
-            String look = looks[i];
-            double x = xs[i];
-            double[][] stones = {{-0.55, 0}, {0.55, 0.3}};
-            TowerArtSheets.cell(g, x * px, 3.6 * px, px, () -> {
-                patch(g, look, stones, 1.0);
-                if (look.equals("shadow")) {
-                    AffineTransform save = g.getTransform();
-                    Shape clip = g.getClip();
-                    g.translate(stones[1][0], stones[1][1]);
-                    Area field = new Area();
-                    for (double[] s : stones) {
-                        field.add(new Area(TowerArt.circ(s[0] - stones[1][0], s[1] - stones[1][1], 1.0)));
-                    }
-                    TowerArtSheets3.sundial(g, -150, 4.0, false);
-                    g.clip(field);
-                    TowerArtSheets3.sundial(g, -150, 4.0, true);
-                    g.setClip(clip);
-                    g.setTransform(save);
-                }
-                for (double[] s : stones) {
-                    AffineTransform save = g.getTransform();
-                    g.translate(s[0], s[1]);
-                    String rune = look.equals("plain") || look.equals("ward") ? "" : look;
-                    TowerArt.paintCell(g, TowerArt.build("obelisk", 1, TowerArt.State.idle().look(rune)), px);
-                    g.setTransform(save);
-                }
-            });
-            TowerArtSheets.text(g, captions[i], (x - 1.55) * px, 5.25 * px, TowerArtSheets.TEXT, 11, false);
-        }
-        // the flare and the Ice Wake, beside the payload grounds the game already paints
-        TowerArtSheets.cell(g, 12.0 * px, 9.0 * px, px, () -> {
-            g.setPaint(new java.awt.RadialGradientPaint(0f, 0f, 0.9f, new float[] {0f, 0.6f, 1f},
-                    new Color[] {TowerArt.alpha(0xfff2a8, 0.30), TowerArt.alpha(0xfff2a8, 0.10), TowerArt.alpha(0xfff2a8, 0)}));
-            g.fill(TowerArt.circ(0, 0, 0.9));
-            g.setColor(new Color(0xfffbe0));
-            g.fill(TowerArt.star(0, 0, 4, 0.09, 0.025, 45));
-        });
-        EnemyMob[] mobs = TowerArtSheets2.enemies();
-        TowerArtSheets.cell(g, 14.6 * px, 9.0 * px, px, () -> {
-            g.setColor(TowerArt.alpha(0xd6f1ff, 0.10));
-            g.fill(TowerArt.circ(0, 0, 0.85));
-            g.setColor(TowerArt.alpha(0xd6f1ff, 0.55));
-            g.setStroke(new BasicStroke(0.02f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1f, new float[] {0.09f, 0.07f}, 0f));
-            g.draw(TowerArt.circ(0, 0, 0.85));
-            crystal(g, new Color(225, 246, 255), new Color(120, 195, 245), new Color(70, 140, 215), new Color(240, 251, 255), 1.0);
-        });
-        String[] low = {"Burning ground (today's)", "Tar (today's)", "Frost ground (today's)", "Fallout (today's)", "Flare: a faint, calm light",
-            "Ice Wake: a frost ring round the ice block"};
-        double[] lowX = {2.0, 4.5, 7.0, 9.5, 12.0, 14.6};
-        for (int i = 0; i < low.length; i++) {
-            TowerArtSheets.text(g, low[i], (lowX[i] - 0.95) * px, 10.25 * px, TowerArtSheets.TEXT, 11, false);
-        }
-        g.dispose();
-        BufferedImage cut = TowerArtSheets2.crop(img, zoom, 0, 1.9, 17.95, 10.6);
-        BufferedImage out = TowerArtSheets.image(cut.getWidth() + 40, cut.getHeight() + 60, TowerArtSheets.PAPER);
-        Graphics2D p = TowerArtSheets.pen(out);
-        TowerArtSheets.title(p, "The ground the towers leave (2.5x, Iron Crossing). Nothing here moves while it holds nobody.", 20, 26);
-        p.drawImage(cut, 20, 40, null);
-        p.dispose();
-        TowerArtSheets.save(out, "grounds.png");
     }
 
     // ---- toolbar icons, the upgrade arrow, panel thumbnails -------------------------------------------------

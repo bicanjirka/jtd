@@ -4,21 +4,12 @@ import td.ui.render.TowerCue;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.RadialGradientPaint;
-import java.awt.Shape;
 import java.awt.geom.AffineTransform;
-import java.awt.geom.Area;
-import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
-import java.awt.geom.Path2D;
-import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Random;
 import java.util.Set;
 
 /**
@@ -71,12 +62,6 @@ final class TowerArt {
 
     // ---- colour ----------------------------------------------------------------------------------------------
 
-    static Color mix(Color a, Color b, double t) {
-        return new Color((int) Math.round(a.getRed() + (b.getRed() - a.getRed()) * t),
-                (int) Math.round(a.getGreen() + (b.getGreen() - a.getGreen()) * t),
-                (int) Math.round(a.getBlue() + (b.getBlue() - a.getBlue()) * t));
-    }
-
     static Color col(int rgb) {
         return new Color(rgb);
     }
@@ -87,102 +72,6 @@ final class TowerArt {
 
     static Color alpha(int rgb, double a) {
         return alpha(new Color(rgb), a);
-    }
-
-    // ---- shapes, in cell units, centre of the cell at 0,0 ----------------------------------------------------
-
-    static Shape circ(double x, double y, double r) {
-        return new Ellipse2D.Double(x - r, y - r, r * 2, r * 2);
-    }
-
-    static Shape ell(double x, double y, double rx, double ry) {
-        return new Ellipse2D.Double(x - rx, y - ry, rx * 2, ry * 2);
-    }
-
-    static Shape box(double x, double y, double w, double h) {
-        return new Rectangle2D.Double(x - w / 2, y - h / 2, w, h);
-    }
-
-    /** A regular polygon, its first corner at {@code deg} (0 is east, -90 north). */
-    static Shape ngon(double x, double y, int n, double r, double deg) {
-        Path2D.Double p = new Path2D.Double();
-        for (int i = 0; i < n; i++) {
-            double a = Math.toRadians(deg + 360.0 * i / n);
-            if (i == 0) {
-                p.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-            } else {
-                p.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-            }
-        }
-        p.closePath();
-        return p;
-    }
-
-    static Shape star(double x, double y, int n, double outer, double inner, double deg) {
-        Path2D.Double p = new Path2D.Double();
-        for (int i = 0; i < n * 2; i++) {
-            double a = Math.toRadians(deg + 180.0 * i / n);
-            double r = i % 2 == 0 ? outer : inner;
-            if (i == 0) {
-                p.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-            } else {
-                p.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-            }
-        }
-        p.closePath();
-        return p;
-    }
-
-    static Shape poly(double... xy) {
-        Path2D.Double p = new Path2D.Double();
-        p.moveTo(xy[0], xy[1]);
-        for (int i = 2; i < xy.length; i += 2) {
-            p.lineTo(xy[i], xy[i + 1]);
-        }
-        p.closePath();
-        return p;
-    }
-
-    static Shape open(double... xy) {
-        Path2D.Double p = new Path2D.Double();
-        p.moveTo(xy[0], xy[1]);
-        for (int i = 2; i < xy.length; i += 2) {
-            p.lineTo(xy[i], xy[i + 1]);
-        }
-        return p;
-    }
-
-    static Shape ring(double x, double y, double outer, double inner) {
-        Area a = new Area(circ(x, y, outer));
-        a.subtract(new Area(circ(x, y, inner)));
-        return a;
-    }
-
-    static Shape minus(Shape a, Shape b) {
-        Area area = new Area(a);
-        area.subtract(new Area(b));
-        return area;
-    }
-
-    static Shape rot(Shape s, double deg) {
-        return AffineTransform.getRotateInstance(Math.toRadians(deg)).createTransformedShape(s);
-    }
-
-    static Shape mv(Shape s, double dx, double dy) {
-        return AffineTransform.getTranslateInstance(dx, dy).createTransformedShape(s);
-    }
-
-    static Shape at(Shape s, double deg, double r) {
-        double a = Math.toRadians(deg);
-        return mv(rot(s, deg), Math.cos(a) * r, Math.sin(a) * r);
-    }
-
-    static double cos(double deg) {
-        return Math.cos(Math.toRadians(deg));
-    }
-
-    static double sin(double deg) {
-        return Math.sin(Math.toRadians(deg));
     }
 
     // ---- towers: the game's own -----------------------------------------------------------------------------
@@ -353,21 +242,6 @@ final class TowerArt {
         }
     }
 
-    static Color missileColour(String kind) {
-        return switch (kind) {
-            case "ruby" -> col(RUBY);
-            case "shade" -> col(SHADE);
-            case "white" -> Color.WHITE;
-            default -> col(AERIE);
-        };
-    }
-
-    /** One missile flying straight at {@code heading} from the pen's origin, as the game draws it. */
-    static void missile(Graphics2D g, String kind, double heading) {
-        td.ui.tower.TowerArtGame.paintMissile(g, kind, java.util.stream.IntStream.rangeClosed(0, 8).mapToObj(i -> new double[] {
-            -Math.cos(heading) * MISSILE_TAIL * i / 8, -Math.sin(heading) * MISSILE_TAIL * i / 8}).toList());
-    }
-
     /** How long a missile's tail is at its full speed, in cells. */
     static final double MISSILE_TAIL = 0.75;
 
@@ -378,7 +252,4 @@ final class TowerArt {
         td.ui.tower.TowerArtGame.paintUpgradeArrow(g);
     }
 
-    static Line2D line(double x0, double y0, double x1, double y1) {
-        return new Line2D.Double(x0, y0, x1, y1);
-    }
 }

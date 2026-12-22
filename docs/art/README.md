@@ -4,18 +4,18 @@ The living sheets of the board's art: every tower, enemy, mark and ground as the
 view. What the look must keep (palette, light, values, saturation, motion) is in `docs/UI.md`, "The board's look".
 The sheets under `docs/features/shipped/` are the record of what each feature shipped and are never rendered again.
 
-Every tower on a sheet is painted by the game: its family's work (`td.ui.tower.TowerWorks` names the family that
-draws each look) builds it and `td.ui.tower.WorkSprites` paints it.
-The sheets hold no tower drawing of their own, so a sheet cannot show a tower the game would draw differently.
+Everything on a sheet is painted by the game: a tower by its family's work (`td.ui.tower.TowerWorks` names the family
+that draws each look) through `td.ui.tower.WorkSprites`, a shot, an enemy or a ground by the game's own painter.
+The sheets hold no drawing of their own, so a sheet cannot show a thing the game would draw differently, and what the
+game paints only in a fight (a tracer, a bolt, a blast, a spell) is on no sheet but the benchmark: record it.
 
 | Sheet | Shows |
 |---|---|
 | `board.png` | All seven towers at Tiers 0 to III and every identity look on Iron Crossing, over the game's own frame, at 0.5x, 1x and 2.5x |
 | `catalogue.png` | Every tower and identity at each tier: 3.5x, 1x and 0.5x, with its mass count |
 | `heads.png` | Moving parts: idle, firing, reloading, every cue; then the tier unlock, a placed tower settling and idle life, frame by frame |
-| `shots.png` | Shots and casts in flight |
-| `marks.png` | Enemy marks, on the game's own enemies |
-| `grounds.png` | The Obelisk's field patches and Sundial, the payload grounds, the flare, Ice Wake |
+| `shots.png` | Every Mortar shell and every Aerie missile in flight |
+| `marks.png` | What an enemy wears under each effect, but for the hexes, whose aura is the casting Hexer's |
 | `icons.png` | Toolbar icons, the upgrade arrow, the panel's tier thumbnails, the tier colours |
 | `theme.png` | What the game itself paints in the same look: every enemy look, every ground zone, the towers at Tier I |
 | `benchmark-blasts.png` | The Mortar's seven blasts over their lives, a row each: the bar every new look is held to (`docs/UI.md`, "The flat style"). Not written by the tool |

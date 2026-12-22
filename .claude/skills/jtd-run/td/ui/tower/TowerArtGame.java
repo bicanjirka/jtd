@@ -6,7 +6,6 @@ import td.tower.mortar.ShellKind;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
-import td.ui.paint.Tones;
 import td.ui.paint.TowerLooks;
 import td.ui.paint.TowerMarks;
 
@@ -19,7 +18,6 @@ import td.ui.render.TowerSpriteDraw;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.util.List;
 import java.util.Map;
@@ -160,35 +158,16 @@ public final class TowerArtGame {
     }
 
     /**
-     * The game's flame from a nozzle at the pen's origin along +x, {@code range} cells long and {@code halfDegrees}
-     * either side, its middle burning blue if {@code white}; {@code flicker} picks its moment.
+     * The game's {@code fire} from a nozzle at the pen's origin along +x, {@code range} cells long and {@code halfDegrees}
+     * either side, its middle burning blue if {@code blue}; {@code flicker} picks its moment.
      */
-    public static void paintStream(Graphics2D g, double range, double halfDegrees, boolean soulfire, boolean white,
+    public static void paintStream(Graphics2D g, double range, double halfDegrees, td.ui.render.FlameDraw.Fire fire, boolean blue,
                                    float coreHalfWidth, int flicker) {
         float half = (float) Math.toRadians(halfDegrees);
         PICTURES.paint(() -> FlameArt.paint(g, td.ui.render.FlameDraw.of(List.of(new td.ui.render.FlameDraw.Stream(0f,
-                0f, 0f, 0f, (float) range, half, white ? half * 0.6f : 0f, white ? 2 : 0, coreHalfWidth,
-                soulfire ? td.ui.render.FlameDraw.Fire.SOUL : td.ui.render.FlameDraw.Fire.FLAME, 1f, 0f, 0f, 0f, 0f)), 1f,
+                0f, 0f, 0f, (float) range, half, blue ? half * 0.6f : 0f, blue ? 2 : 0, coreHalfWidth,
+                fire, 1f, 0f, 0f, 0f, 0f)), 1f,
                 flicker * 0.15f)));
-    }
-
-    /** One lit part: {@code shape} standing {@code height} tall in the three tones of {@code body}. */
-    public static void paintSolid(Graphics2D g, Shape shape, double height, Color body, double pixels) {
-        Tones tones = Tones.of(body);
-        double top = -TowerAnchors.LIFT * height;
-        int steps = Math.max(1, (int) Math.ceil(Math.abs(top) * pixels / 0.5));
-        g.setColor(tones.shade());
-        for (int i = 0; i <= steps; i++) {
-            g.fill(AffineTransform.getTranslateInstance(0, top * i / steps).createTransformedShape(shape));
-        }
-        Shape lid = AffineTransform.getTranslateInstance(0, top).createTransformedShape(shape);
-        g.setColor(tones.highlight());
-        g.fill(lid);
-        Shape clip = g.getClip();
-        g.clip(lid);
-        g.setColor(tones.body());
-        g.fill(AffineTransform.getTranslateInstance(0.024, 0.024).createTransformedShape(lid));
-        g.setClip(clip);
     }
 
     /** How many masses the game's work of {@code look} at {@code tier} in {@code pose} is built from. */

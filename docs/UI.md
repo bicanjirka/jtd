@@ -130,24 +130,24 @@ pane write them. Lifted, it leaves one button at the top of the board's room.
 | Head slot | `#FFC83C` | 12.5:1 | Upgrades in the Head slot |
 | Special slot | `#C864FF` | 6.2:1 | Upgrades in the Special slot. A border and shape colour, not for small text |
 | Affixed | `#00C391` | 8.5:1 | An enemy's affixes: its pips on the board and their icons. One colour for all of them; the pictogram says which. Nearest is the Mender, 10.2 |
-| Disruption | `#EB5AC8` | 6.3:1 | Something hostile working on a tower: a jammed or blinded tower's glow round its body (wider the stronger, never a corner mark), a jamming enemy's aura and a hex cast. 3.4:1 on the lightest floor stop |
-| Hidden | `#C4CCE0` | 12.0:1 | An invisible enemy's ghost, whatever made it invisible: one pale tone for every body, so the shape says what it is and the tone says towers can't see it. 6.5:1 on the lightest floor stop |
+| Disruption | `#EB5AC8` | 6.3:1 | Something hostile working on a tower: a jammed or blinded tower's glow round its body (wider the stronger, never a corner mark), a jamming enemy's aura and a hex cast. 4.4:1 on the lightest floor stop |
+| Hidden | `#C4CCE0` | 12.0:1 | An invisible enemy's ghost, whatever made it invisible: one pale tone for every body, so the shape says what it is and the tone says towers can't see it. 8.4:1 on the lightest floor stop |
 
 ## 5. Identities
 
 **Towers.** "Nearest" is the closest other tower by CIEDE2000 distance (section 7).
 
-| Tower | Value | On the lightest floor stop (`#4D3D2A`) | Nearest | Note |
+| Tower | Value | On the lightest floor stop (`#3B2B1B`) | Nearest | Note |
 |---|---|---|---|---|
-| Sniper | `#A6D674` | 6.2:1 | Beacon, 20.4 | 13.7 from a heal's green, its healing ground's too |
-| Burst | `#E2746C` | 3.4:1 | Mortar, 19.1 | 5.1 from Problem red, which is only ever text |
-| Stormcaller | `#8496FF` | 3.9:1 | Hexer, 14.1 | |
-| Hexer | `#B88AE8` | 3.9:1 | Obelisk, 11.1 | |
-| Mortar | `#C39062` | 3.7:1 | Scorcher, 10.8 | 8.6 from Physical orange, which is text and numbers |
-| Scorcher | `#EA862A` | 3.9:1 | Mortar, 10.8 | 4.9 from Physical orange |
-| Aerie | `#5CC4E2` | 5.2:1 | Stormcaller, 22.9 | 9.8 from Magic blue |
-| Obelisk | `#8F86B8` | 3.1:1 | Hexer, 11.1 | |
-| Beacon | `#D8B866` | 5.4:1 | Mortar, 15.2 | |
+| Sniper | `#A6D674` | 8.1:1 | Beacon, 20.4 | 13.7 from a heal's green, its healing ground's too |
+| Burst | `#E2746C` | 4.5:1 | Mortar, 19.1 | 5.1 from Problem red, which is only ever text |
+| Stormcaller | `#8496FF` | 5.0:1 | Hexer, 14.1 | |
+| Hexer | `#B88AE8` | 5.1:1 | Obelisk, 11.1 | |
+| Mortar | `#C39062` | 4.8:1 | Scorcher, 10.8 | 8.6 from Physical orange, which is text and numbers |
+| Scorcher | `#EA862A` | 5.1:1 | Mortar, 10.8 | 4.9 from Physical orange |
+| Aerie | `#5CC4E2` | 6.8:1 | Stormcaller, 22.9 | 9.8 from Magic blue |
+| Obelisk | `#8F86B8` | 4.1:1 | Hexer, 11.1 | |
+| Beacon | `#D8B866` | 7.1:1 | Mortar, 15.2 | |
 
 The weakest bodies (Obelisk, Burst) also read by their lit rim; section 8's report measures body and rim under each
 level's light. The three misses against text colours (Burst, Mortar, Scorcher) are accepted: a tower's art and a line
@@ -158,11 +158,11 @@ here is among towers and these looks together.
 
 | Look | Value | On the lightest floor stop | Nearest | Note |
 |---|---|---|---|---|
-| Ruby (Aerie) | `#D06A84` | 3.0:1 | Bloodstone, 6.2; Burst, 12.0 | For the panel, mark and selection, where its gem's red glares. On the board the gem keeps its missile's `#D0405A`. 13.5 from Problem red |
-| Shade (Aerie) | `#A6E8C8` | 7.4:1 | Sniper, 16.1 | Its light, not its dark stone, which no panel could show |
-| Moonstone (Aerie) | `#C8D4EA` | 7.0:1 | Soulfire, 12.8 | 9.1 from Text: any whiter and its panel reads as uncoloured |
-| Bloodstone (Aerie) | `#B4707C` | 2.8:1 | Ruby, 6.2; Burst, 12.6 | Close to Ruby on purpose: it grows out of it. On the board its heart is the Ruby's gem red |
-| Soulfire (Scorcher) | `#C8B4FF` | 5.7:1 | Hexer, 10.9 | |
+| Ruby (Aerie) | `#D06A84` | 3.9:1 | Bloodstone, 6.2; Burst, 12.0 | For the panel, mark and selection, where its gem's red glares. On the board the gem keeps its missile's `#D0405A`. 13.5 from Problem red |
+| Shade (Aerie) | `#A6E8C8` | 9.7:1 | Sniper, 16.1 | Its light, not its dark stone, which no panel could show |
+| Moonstone (Aerie) | `#C8D4EA` | 9.1:1 | Soulfire, 12.8 | 9.1 from Text: any whiter and its panel reads as uncoloured |
+| Bloodstone (Aerie) | `#B4707C` | 3.6:1 | Ruby, 6.2; Burst, 12.6 | Close to Ruby on purpose: it grows out of it. On the board its heart is the Ruby's gem red |
+| Soulfire (Scorcher) | `#C8B4FF` | 7.4:1 | Hexer, 10.9 | |
 
 The Obelisk's runes keep the Obelisk's colour.
 
@@ -186,12 +186,12 @@ speed button and the XP bar. Every panel stays Graphite.
 
 | Level | Card lane | Lane colour | Text tint | Floor |
 |---|---|---|---|---|
-| The Amber Hive | Honey | `#F0AF28` | same (10.0:1) | `#33251A`, far `#4D3D2A` |
-| The Labyrinth | Stone | `#C8AA78` | same (8.7:1) | `#2E2A22`, far `#3E392F` |
-| The Last Hour | Glass | `#8CD7E1` | same (11.9:1) | `#1E2A2C`, far `#2C3D40` |
-| The Storm Ridge | Thunder | `#5F73EB` | `#8796F0` (7.0:1) | `#1C2230`, far `#2C3446` |
-| The Rift | Violet | `#A05AE6` | `#B985EC` (7.0:1) | `#22182E`, far `#302441` |
-| Iron Crossing | Rush | `#EB5F2D` | `#EF7C53` (7.1:1) | `#24262A`, far `#2F3032` |
+| The Amber Hive | Honey | `#F0AF28` | same (10.0:1) | `#27190E`, far `#3B2B1B` |
+| The Labyrinth | Stone | `#C8AA78` | same (8.7:1) | `#201C14`, far `#2C281F` |
+| The Last Hour | Glass | `#8CD7E1` | same (11.9:1) | `#131F21`, far `#1F2E31` |
+| The Storm Ridge | Thunder | `#5F73EB` | `#8796F0` (7.0:1) | `#161D2B`, far `#212A3A` |
+| The Rift | Violet | `#A05AE6` | `#B985EC` (7.0:1) | `#22172E`, far `#2C203B` |
+| Iron Crossing | Rush | `#EB5F2D` | `#EF7C53` (7.1:1) | `#1B1D21`, far `#242528` |
 
 ## 6. What each hue already means
 
@@ -231,7 +231,7 @@ their name and lane shape. Honey and stone share a hue and differ by strength (1
 | Fine print beside a value | at least 5.5:1 | Secondary, and always beside something brighter |
 | A shape on the board | its body or its key-lit rim at least 3:1 on each level's lightest floor stop, under that level's light | It has to read in play. `LookChecks` (section 8) measures it |
 | Distance from its nearest sibling | at least 10 (CIEDE2000) | Under that, two towers or two effects look like one at a glance |
-| Primaries | no channel at 0 paired with one at 255 | Rule 4 |
+| Primaries | no channel at 0 paired with one at 255 | Section 3, rule 4 |
 
 Then look at it in the game, beside the things it will appear with: `PreviewBoard` for the board, one `jtd-run` screenshot
 for a panel. Numbers rule colours out; they don't choose one.
@@ -305,20 +305,28 @@ drawn or redrawn is put beside them, and the `jtd-visual-polish` skill is how it
 benchmark for a tower (`docs/art/benchmark-tower.png`): cut from eight-sided masses with straight edges (`WorkCut`), its
 own colour at the part the eye goes to, dark where a mass must part from its neighbour. A head that turns keeps its tones:
 its top is always the light one (`WorkCut.steadyBar`), so no broad face changes its tone in the middle of a fight; the Sniper's rifle
-is the benchmark for one (`docs/art/catalogue.png`).
+is the benchmark for one (`docs/art/catalogue.png`). Its rules go on from the twelve above, so a number names one rule of this section.
 
-1. **Few large masses, each in two or three flat tones** with a crisp edge: shade, body, light. No texture, no grey
-   see-through smoke, no scatter of specks. A puff may be round; a soft glow is for light alone, under or round a
-   shape, never its body.
-2. **One silhouette a kind**, told from its siblings without colour, and never like something else: a face, a badge, a
-   plate, a string of beads.
-3. **It means something.** Reach is drawn as area at its true radius. The rarer and stronger, the larger, taller and
-   longer; what lands many a second is small, calm and soon gone.
-4. **Motion has weight**: light first, then the body, a fast throw, a slow settling, the ground last. Every part moves
-   in every frame, by less than a pixel where it is slow; nothing steps, pops, swaps or ends at once, and nothing shows before its cause.
-5. **It ends whole**: it sinks, shrinks, burns out or falls apart. Two flat tones half gone show through each other, so
-   what must thin goes as one picture (`ThinningLayer`).
-6. **No two alike**: shapes vary with the seed, the meaning never.
+13. **Few large masses, each in two or three flat tones** with a crisp edge: shade, body, light. No texture, no grey
+    see-through smoke, no scatter of specks. A puff may be round; a soft glow is for light alone, under or round a
+    shape, never its body.
+14. **One silhouette a kind**, told from its siblings without colour, and never like something else: a face, a badge, a
+    plate, a string of beads.
+15. **It means something.** Reach is drawn as area at its true radius. The rarer and stronger, the larger, taller and
+    longer; what lands many a second is small, calm and soon gone.
+16. **Motion has weight**: light first, then the body, a fast throw, a slow settling, the ground last. Every part moves
+    in every frame, by less than a pixel where it is slow; nothing steps, pops, swaps or ends at once, and nothing shows before its cause.
+17. **It ends whole**: it sinks, shrinks, burns out or falls apart. Two flat tones half gone show through each other, so
+    what must thin goes as one picture (`ThinningLayer`).
+18. **No two alike**: shapes vary with the seed, the meaning never.
+
+The benchmark blasts depart from three of these rules, each for a moment:
+
+- Rule 9: a blast's front is a broad band while it runs out. The edge of the ground it leaves is the hairline.
+- Rule 13: a puff has three tones at a time, but the fire cools through a longer ramp (`FireballArt.COOLING`), so a
+  fireball shows more of them at once.
+- Rule 14: a powder blast begins as a round lobed ball, which reads as a flower, and the last puffs of the normal one can
+  read as a face over its dark core.
 
 **A tower's tier stands in its footing**, the same ladder under every tower (`WorkFooting`): a bare slab, one step, two
 steps, a step in the tower's colour, and at Tier IV a gold step on the widest foot. Above it each tier changes one part of
