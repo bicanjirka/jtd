@@ -1,12 +1,12 @@
 # The owner's pick: how the enemies look
 
 Picked on 2026-12-22 from the reworked draft (branch `draft/enemy-direction`: Walker, Golem, Drone), after marking 42
-review findings. It binds every family; the Walker, the Golem and the Drone of N0b, once the owner accepts them, become
-the bar beside it. The pictures here show the **draft, before the corrections below**: they are the direction, not the
-bar.
+review findings. It binds every family. **The Walker, the Golem and the Drone as drawn (`HostSoldierBeings`,
+`HostBeastBeings`, `HiveBeings`) were accepted by the owner on 2026-12-22 and are the bar beside it.** The pictures here
+show the **draft, before the corrections below**: they are the direction, not the bar.
 
-A number marked *draft* was seen by the owner. One marked *target* corrects a fault and has not been drawn yet: N0b
-draws it, and may move it when the picture asks for it.
+A number marked *draft* was seen by the owner. One marked *target* corrected a fault before it was drawn; where the
+pilots moved it, "As the pilots were drawn" below says so, and that number holds.
 
 ## The material
 
@@ -66,11 +66,16 @@ the belly.
 At most one a body, by priority **Iron, then Armored, then Exalted**; the pip tells the rest. The creature is seen first,
 the affix second. On the Golem:
 
-- **Iron:** a helm that reads as one: wider than the head, flat on top, a brim over the eyes, a light plane (*target*; the
-  draft's read as a dark stone or a hole).
-- **Armored:** a steel plate with stone seen all round it, grey rather than ice blue, about 0.4 by 0.55 (*target*; the
-  draft's 0.56 by 0.74 was a white window).
-- **Exalted:** a jade patch in place of its moss (*draft*).
+- **Iron:** a helm that reads as one: a dome wider than the head with a brim forward over the eyes and **a crimson
+  crest**, a colour no metal has (a grey bar over a round dome read as a screw's slot). **A crimson crest means Iron and
+  nothing else** (owner, 2026-12-22): no creature wears one as its rank's part or its own mark.
+- **Armored:** a steel plate with the body seen all round it, grey rather than ice blue, about 0.4 by 0.55, with its own
+  dark edge, a bright and a dark tone: steel in one grey on stone or cloth is taken for the body. It lies where the
+  rank's grown part does not cover it.
+- **Exalted:** a jade patch in place of the creature's own mark (the Golem's moss).
+
+A look whose back is hidden by its head wears plate and jade on its shoulders (the Walker). The patch leaves the
+creature's own pattern seen on both sides of it (the Drone's stripes run on past it).
 
 ## Must-fix faults of the draft
 
@@ -85,6 +90,25 @@ out; a wing that hangs under the belly.
 
 No fault, not to be spent on: a grain's small pop where the stride wraps; feet hard to see under a long cloak; a rank part
 small from behind; eyes seen at the rim from behind.
+
+## As the pilots were drawn
+
+Where a target above and the accepted pilots differ, the pilots hold:
+
+- **Walker:** the mantle is one piece from shoulder to shoulder, passing before the chest. The peak curls forward over the
+  brow, never aside, so both sides of a lane show one shape; a Champion's is highest at about 3.4, and gold is its last
+  eighth.
+- **Golem:** a crag is a broad blunt block with a broken stump beside it, top at about 2.3 at Elite and 2.6 at Champion.
+- **Drone:** the raised sting bends up in the bee's own plane, 0.94 over the body's middle at Elite and 1.52 at Champion.
+  Its dark stripes start narrow at Grunt and widen with rank, so the lowest ranks stay a honey bee at 1x. Twelve poses a
+  stride: its wing beat and its hover read the stride's phase in whole steps.
+- **Veil:** 0.46 to the right and 0.62 down. A Grunt Drone keeps 1.5 px of floor in one facing; every other rank and
+  facing 2 px or more.
+- **A raised part curls forward or back, never aside**, and one that must look alike on both sides of a lane stays in the
+  body's plane.
+
+Known weak, accepted: the Armored plate on a Golem Champion walking sideways (the pip tells it); the Golem's face from the
+side at Elite and Champion; a Champion Drone's spike walking down; the helm from straight behind.
 
 ## Pictures
 

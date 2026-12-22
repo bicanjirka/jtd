@@ -32,17 +32,22 @@ public record Face(Optional<Color> patch, double patchSize, Opening opening, Eye
 
     /**
      * A pair of eyes: how big against the head, how far apart (radians round the head either side of its facing), how
-     * high up the head (radians above its middle), their colour, and whether they shine as a light does or are dark
-     * eyes with a glint.
+     * high up the head (radians above its middle), their colour, whether they shine as a light does or are dark
+     * eyes with a glint, and whether they are narrowed, their inner ends leaning down: a fiercer look.
      */
-    public record Eyes(double size, double spread, double lift, Color color, boolean glowing) {
+    public record Eyes(double size, double spread, double lift, Color color, boolean glowing, boolean narrowed) {
 
         public static Eyes glowing(double size, double spread, double lift, Color color) {
-            return new Eyes(size, spread, lift, color, true);
+            return new Eyes(size, spread, lift, color, true, false);
         }
 
         public static Eyes dark(double size, double spread, double lift, Color color) {
-            return new Eyes(size, spread, lift, color, false);
+            return new Eyes(size, spread, lift, color, false, false);
+        }
+
+        /** These eyes, narrowed or wide open. Only a {@link Being.Style#SMOOTH} being narrows them. */
+        public Eyes narrowed(boolean fierce) {
+            return new Eyes(this.size, this.spread, this.lift, this.color, this.glowing, fierce);
         }
     }
 }

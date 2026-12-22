@@ -10,6 +10,7 @@ import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.enemy.EnemyExtents;
 import td.ui.enemy.EnemyStrides;
 import td.ui.paint.SceneLight;
+import td.ui.render.AffixLook;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyFadeDraw;
@@ -33,7 +34,7 @@ import java.util.Set;
 
 /**
  * Roster sheets of the enemies' looks, painted by the game's own painter: for each look a strip on its level's floor
- * (eight facings at 1x and 3x, its five ranks, the poses of a stride, a cast winding up, a death, its cloaked ghost), and one
+ * (eight facings at 1x and 3x, its turn at 2x as Grunt and Champion, its five ranks, the poses of a stride, a cast winding up, a death, its cloaked ghost), and one
  * line-up of every given look side by side at 1x and 2x at their real body sizes. Lab code.
  * {@code EnemyRosterSheets <outDir> <LOOK,LOOK,...|all> [gif] [floor=<level index>] [line-up=<width at 1x>]}: with
  * {@code line-up=}, only the line-up, a picture a zoom, each that many pixels wide times its zoom.
@@ -48,6 +49,8 @@ public final class EnemyRosterSheets {
     private static final int WIDTH = 1240;
     /** The zooms a line-up is seen at. */
     private static final int[] ZOOMS = {1, 2};
+    /** What a rank may have grown past the extent its marks go by, in body radii. */
+    private static final double GROWN = 0.5;
     private static final Set<EnemyLook> HIVE = Set.of(EnemyLook.WARDEN, EnemyLook.HORNET, EnemyLook.DRONE,
             EnemyLook.HIVE_GUARD, EnemyLook.NURSE, EnemyLook.LARVA, EnemyLook.COCOON);
     private static final Set<EnemyLook> BRONZE = Set.of(EnemyLook.BRONZE_BULL, EnemyLook.TALOS, EnemyLook.MINOTAUR);
@@ -211,7 +214,7 @@ public final class EnemyRosterSheets {
     private static EnemyBodyDraw walked(EnemyLook look, RankLook rank, double facing, float strides, float cast, float cloak) {
         float r = radius(look, rank);
         float walked = strides * EnemyStrides.strideLength(look, r);
-        return new EnemyBodyDraw(look, 0f, 0f, facing, r, cloak, rank, walked, cast, 0);
+        return new EnemyBodyDraw(look, 0f, 0f, facing, r, cloak, rank, walked, cast, 0, AffixLook.NONE);
     }
 
     private static Art drawn(EnemyDraw draw, double zoom) {
@@ -225,8 +228,8 @@ public final class EnemyRosterSheets {
     private static int[] cellOf(EnemyLook look, double zoom) {
         BodyExtent extent = EnemyExtents.of(look, RankLook.CHAMPION);
         float r = radius(look, RankLook.CHAMPION);
-        int wide = (int) Math.ceil(2 * extent.reach() * r * zoom) + 24;
-        int above = (int) Math.ceil((extent.above() + 0.4) * r * zoom) + 10;
+        int wide = (int) Math.ceil(2 * (extent.reach() + GROWN) * r * zoom) + 24;
+        int above = (int) Math.ceil((extent.above() + 0.4 + GROWN) * r * zoom) + 10;
         int below = (int) Math.ceil((extent.beneath() + 0.3) * r * zoom) + 10;
         return new int[] {Math.max(wide, 56), above + below, above};
     }
@@ -248,6 +251,17 @@ public final class EnemyRosterSheets {
             facings.add(new Cell(i == 0 ? "3x" : "", three[0], place, drawn(body(look, RankLook.GRUNT, i * Math.PI / 4, 1, 0f, 0f), 3)));
         }
         sheet.row(three[1], three[2], facings);
+
+        int[] two = cellOf(look, 2);
+        sheet.title("The turn at 2x, Grunt then Champion: does every part keep its place and every face its tone?");
+        for (RankLook rank : List.of(RankLook.GRUNT, RankLook.CHAMPION)) {
+            List<Cell> turn = new ArrayList<>();
+            for (int i = 0; i < 8; i++) {
+                turn.add(new Cell(i == 0 ? rank.name().toLowerCase(Locale.ROOT) : "", two[0], place,
+                        drawn(body(look, rank, i * Math.PI / 4, 1, 0f, 0f), 2)));
+            }
+            sheet.row(two[1], two[2], turn);
+        }
 
         sheet.title("Ranks, Grunt to Boss, each at its own body size, walking south-east");
         List<Cell> ranks = new ArrayList<>();
@@ -349,7 +363,7 @@ public final class EnemyRosterSheets {
             double heading = turn + Math.PI / 2;
             float walked = (float) (turn * radius / zoom);
             EnemyBodyDraw body = new EnemyBodyDraw(look, 0f, 0f, heading, radius(look, RankLook.GRUNT), 0f, RankLook.GRUNT,
-                    walked, 0f, 0);
+                    walked, 0f, 0, AffixLook.NONE);
             walkers.add(new Walker(body, cx + radius * Math.cos(turn), cy + radius * Math.sin(turn)));
         }
         walkers.sort(java.util.Comparator.comparingDouble(Walker::y));

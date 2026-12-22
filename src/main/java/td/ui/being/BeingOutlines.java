@@ -19,6 +19,8 @@ final class BeingOutlines {
 
     /** How many points go round a mass's outline before it is smoothed. */
     static final int ROUND = 28;
+    /** The same for each stretch of a bend: their many corners make it round together. */
+    private static final int BEND_ROUND = 18;
     static final double TAU = 2 * Math.PI;
     private static final double SOFT_WOBBLE = 0.025;
     private static final double STONE_WOBBLE = 0.075;
@@ -26,15 +28,16 @@ final class BeingOutlines {
     private BeingOutlines() {
     }
 
-    /** A mass's outline on the screen; none for a halo, which is light, or a mark, which lies on a mass. */
-    static Shape outline(BeingPart part, double radius, double facing, long seed) {
+    /** A mass's outline on the screen; none for a halo, which is light, or a mark or a band, which lie on a mass. */
+    static Shape outline(BeingPart part, Being.Style style, double radius, double facing, long seed) {
         return switch (part) {
-            case BeingPart.Ball ball -> ballOutline(ball, radius, facing, seed);
+            case BeingPart.Ball ball -> ballOutline(ball, style, radius, facing, seed);
             case BeingPart.Limb limb -> limbOutline(limb, radius);
             case BeingPart.Plate plate -> ovalOutline(plate.middle(), plate.across(), plate.up(), plate.squareness(), radius);
             case BeingPart.Veil veil -> ovalOutline(veil.middle(), veil.across(), veil.up(), 1, radius);
             case BeingPart.Facet facet -> facetOutline(facet, radius);
-            case BeingPart.Halo _, BeingPart.Mark _ -> null;
+            case BeingPart.Bend bend -> bendOutline(bend.limbs(), radius);
+            case BeingPart.Halo _, BeingPart.Mark _, BeingPart.Band _ -> null;
         };
     }
 
@@ -45,7 +48,8 @@ final class BeingOutlines {
             case BeingPart.Ball ball -> ball.bite().isEmpty();
             // Seen nearly edge-on, a facet may cross itself.
             case BeingPart.Facet _ -> !turnsBothWays(outline);
-            case BeingPart.Limb _, BeingPart.Plate _, BeingPart.Veil _, BeingPart.Halo _, BeingPart.Mark _ -> true;
+            case BeingPart.Limb _, BeingPart.Plate _, BeingPart.Veil _, BeingPart.Halo _, BeingPart.Mark _,
+                 BeingPart.Band _, BeingPart.Bend _ -> true;
         };
     }
 
@@ -67,13 +71,13 @@ final class BeingOutlines {
         return left && right;
     }
 
-    private static Shape ballOutline(BeingPart.Ball ball, double radius, double facing, long seed) {
+    private static Shape ballOutline(BeingPart.Ball ball, Being.Style style, double radius, double facing, long seed) {
         double cx = ball.at().x() * radius;
         double cy = ball.at().screenY() * radius;
         double r = ball.radius() * radius;
         boolean stone = ball.material() == BeingPart.Material.STONE;
         double wobble = switch (ball.material()) {
-            case SOFT -> SOFT_WOBBLE;
+            case SOFT -> style == Being.Style.SMOOTH ? 0 : SOFT_WOBBLE;
             case STONE -> STONE_WOBBLE;
             case LAMP, SHEER -> 0;
         };
@@ -102,19 +106,35 @@ final class BeingOutlines {
     }
 
     private static Shape limbOutline(BeingPart.Limb limb, double radius) {
+        return smooth(limbHull(limb, radius, ROUND));
+    }
+
+    private static List<double[]> limbHull(BeingPart.Limb limb, double radius, int round) {
         double ax = limb.from().x() * radius;
         double ay = limb.from().screenY() * radius;
         double bx = limb.to().x() * radius;
         double by = limb.to().screenY() * radius;
         double ar = limb.fromRadius() * radius;
         double br = limb.toRadius() * radius;
-        List<double[]> points = new ArrayList<>(ROUND * 2);
-        for (int i = 0; i < ROUND; i++) {
-            double a = TAU * i / ROUND;
+        List<double[]> points = new ArrayList<>(round * 2);
+        for (int i = 0; i < round; i++) {
+            double a = TAU * i / round;
             points.add(new double[] {ax + ar * Math.cos(a), ay + ar * Math.sin(a)});
             points.add(new double[] {bx + br * Math.cos(a), by + br * Math.sin(a)});
         }
-        return smooth(hull(points));
+        return hull(points);
+    }
+
+    /** All round what the {@code stretches} of a bend cover together. */
+    static Shape bendOutline(List<BeingPart.Limb> stretches, double radius) {
+        Path2D.Double whole = new Path2D.Double(Path2D.WIND_NON_ZERO);
+        for (BeingPart.Limb stretch : stretches) {
+            List<double[]> hull = limbHull(stretch, radius, BEND_ROUND);
+            whole.moveTo(hull.getFirst()[0], hull.getFirst()[1]);
+            hull.stream().skip(1).forEach(corner -> whole.lineTo(corner[0], corner[1]));
+            whole.closePath();
+        }
+        return whole;
     }
 
     private static Shape ovalOutline(BeingPoint middle, BeingPoint across, BeingPoint up, double squareness, double radius) {
@@ -129,6 +149,57 @@ final class BeingOutlines {
             points.add(new double[] {px * radius, (py - BeingPainter.LIFT * pz) * radius});
         }
         return smooth(points);
+    }
+
+    /** The side of {@code band} turned to the eye, whole where it shows all round, null where none does. */
+    static Shape bandShown(BeingPart.Band band, double radius) {
+        BeingPoint from = band.from().at();
+        BeingPoint to = band.to().at();
+        BeingPoint along = new BeingPoint(to.x() - from.x(), to.y() - from.y(), to.z() - from.z());
+        double length = along.length();
+        double plan = Math.hypot(along.x(), along.y());
+        BeingPoint side = plan < length * 1e-6 ? new BeingPoint(1, 0, 0) : new BeingPoint(-along.y() / plan, along.x() / plan, 0);
+        BeingPoint up = new BeingPoint((along.y() * side.z() - along.z() * side.y()) / length,
+                (along.z() * side.x() - along.x() * side.z()) / length, (along.x() * side.y() - along.y() * side.x()) / length);
+        double bySide = towardTheEye(side);
+        double byUp = towardTheEye(up);
+        double turned = (band.to().radius() - band.from().radius()) * towardTheEye(along) / length / (length * Math.hypot(bySide, byUp));
+        if (turned >= 1) {
+            return null;
+        }
+        double half = turned <= -1 ? Math.PI : Math.acos(turned);
+        double middle = Math.atan2(byUp, bySide);
+        Path2D.Double shown = new Path2D.Double(Path2D.WIND_EVEN_ODD);
+        for (int i = 0; i <= ROUND; i++) {
+            onRing(shown, i == 0, from, band.from().radius(), side, up, middle - half + 2 * half * i / ROUND, radius);
+        }
+        if (half == Math.PI) {
+            shown.closePath();
+        }
+        for (int i = ROUND; i >= 0; i--) {
+            onRing(shown, i == ROUND && half == Math.PI, to, band.to().radius(), side, up, middle - half + 2 * half * i / ROUND,
+                    radius);
+        }
+        shown.closePath();
+        return shown;
+    }
+
+    private static double towardTheEye(BeingPoint way) {
+        return way.y() * BeingPainter.LIFT + way.z();
+    }
+
+    private static void onRing(Path2D.Double path, boolean first, BeingPoint middle, double ring, BeingPoint side, BeingPoint up,
+            double angle, double radius) {
+        double c = ring * Math.cos(angle);
+        double s = ring * Math.sin(angle);
+        double x = (middle.x() + side.x() * c + up.x() * s) * radius;
+        // A mass is painted as round as it is, not as tall as its height would make it: so is what goes round it.
+        double y = (middle.screenY() + (side.screenY() * c + up.screenY() * s) / BeingPainter.VIEW_LENGTH) * radius;
+        if (first) {
+            path.moveTo(x, y);
+        } else {
+            path.lineTo(x, y);
+        }
     }
 
     private static Shape facetOutline(BeingPart.Facet facet, double radius) {

@@ -284,7 +284,7 @@ final class UntouchableSeconds {
     private EnemyBodyDraw drawn(Step step, int i, boolean lunges) {
         int pose = lunges ? UntouchablePoses.lunging() : step.pace() < STANDS_PACE ? UntouchablePoses.standing(i) : UntouchablePoses.walking(i);
         return new EnemyBodyDraw(this.boss.look(), (float) step.at().x(), (float) step.at().y(), step.heading(), this.boss.scale() * SIZE,
-                this.boss.cloakProgress(), this.boss.rank(), (float) step.walked() + i * this.boss.scale(), 0f, pose);
+                this.boss.cloakProgress(), this.boss.rank(), (float) step.walked() + i * this.boss.scale(), 0f, pose, this.boss.affix());
     }
 
     private static double bearing(Vec2 from, Vec2 to) {

@@ -37,8 +37,6 @@ public final class EnemyBadgeFrameBuilder {
     /** Chevrons shrink with a body smaller than this, so a swarm is not one band of them; a rarer badge never does. */
     private static final float CHEVRON_FULL_BODY_SCALE = 13f;
     private static final float CHEVRON_LEAST_SHARE = 0.5f;
-    /** A long tail or antenna shouldn't lift the badge off the body it belongs to. */
-    private static final float RANK_BADGE_REACH_LIMIT = 1.3f;
     /** The least percent of a stat affix's strong value its pip shows as medium. */
     private static final int MEDIUM_AFFIX_PERCENT = 50;
     /** What a hidden enemy's badge row keeps of itself. */
@@ -52,8 +50,7 @@ public final class EnemyBadgeFrameBuilder {
      * badge row stands, from its centre.
      */
     public static float badgeRowTop(BodyArchetype archetype, float scale, float cell) {
-        return badgeLift(scale * EnemyExtents.of(EnemyBodyLooks.lookFor(archetype), RankLook.GRUNT).above(), scale)
-                + rowHeight(cell);
+        return scale * EnemyExtents.of(EnemyBodyLooks.lookFor(archetype), RankLook.GRUNT).signs() + rowHeight(cell);
     }
 
     /** From the head to the top of the badge row, on a board of {@code cell} pixels a cell. */
@@ -64,10 +61,6 @@ public final class EnemyBadgeFrameBuilder {
     /** A badge's and a full pip's height as the row is laid out: a belt symbol's at 1x. */
     private static float laidOut(float cell) {
         return BeltDetail.laidOut(BeltDetail.symbolHeightInCells(cell));
-    }
-
-    static float badgeLift(float reach, float scale) {
-        return Math.min(reach, scale * RANK_BADGE_REACH_LIMIT);
     }
 
     public static RankBadge badgeFor(Rank rank) {

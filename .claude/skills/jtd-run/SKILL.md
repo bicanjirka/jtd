@@ -216,9 +216,9 @@ EOF
 For how an effect, a shot or a hit looks on an enemy, build a stage rather than a level: no crop is guessed, nothing
 walks out of the picture and no wave gets in the way.
 
-- `stage <w> <h> [floor=<level>]`: a board of its own, `w` by `h` cells, one straight lane along its middle row, that
+- `stage <w> <h> [floor=<level>] [enemies=<level>]`: a board of its own, `w` by `h` cells, one straight lane along its middle row, that
   level's floor and light. Every other cell takes a tower (`place`, `upgrade`, `bars`, `tier` work as on a level); money
-  and lives don't run out. It knows every level's own enemies, and has the spells Tether and Breach. Its luck starts over,
+  and lives don't run out. It knows every level's own enemies (with `enemies=` that level's alone, where two levels give one id), and has the spells Tether and Breach. Its luck starts over,
   so a stage plays the same whatever came before it.
 - `put <id> [rank] [at=<cells>] [side=<cells>] [speed=<share>]`: an enemy `at` cells along the lane, `side` cells off it,
   at that share of its speed. 0, the default, stands still and holds one stride pose. Several `put` of one enemy make a
@@ -301,7 +301,7 @@ write a scratch class that registers a `RankedEnemy.cloneAs` copy with `EnemyCat
 
 `java -Djava.awt.headless=true -cp "$CP" EnemyRosterSheets <outDir> <LOOK,LOOK,...|all> [gif] [floor=<level index>]`
 (`EnemyLook` names). Painted through the game's own painter, at each look's real body radius on its level's floor
-(`floor=` picks another; `line-up=<width>` writes only `line-up-1x.png` and `line-up-2x.png`, wrapped at that width): one `<look>.png` each with eight facings at 1x and 3x, the five ranks, every kept pose of its stride, a
+(`floor=` picks another; `line-up=<width>` writes only `line-up-1x.png` and `line-up-2x.png`, wrapped at that width): one `<look>.png` each with eight facings at 1x and 3x, the same at 2x as Grunt and as Champion (the turn sheet), the five ranks, every kept pose of its stride, a
 cast winding up, a death and the cloaked ghost; `line-up.png`, every given look as Grunt and Champion at 1x and 2x side by
 side; with `gif`, `walk.gif`, the first eight walking a ring.
 

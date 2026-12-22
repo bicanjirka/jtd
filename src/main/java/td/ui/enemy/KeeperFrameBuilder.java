@@ -310,8 +310,7 @@ final class KeeperFrameBuilder implements BossBody {
 
     /** {@code body} as it is drawn now, standing at {@code at}. */
     private static EnemyBodyDraw placed(EnemyBodyDraw body, Vec2 at) {
-        return new EnemyBodyDraw(body.look(), (float) at.x(), (float) at.y(), body.headingRadians(), body.scale(), body.cloakProgress(),
-                body.rank(), body.walked(), body.cast(), body.body());
+        return body.at((float) at.x(), (float) at.y(), body.headingRadians());
     }
 
     /**

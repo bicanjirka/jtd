@@ -5,14 +5,15 @@
   never painted live; a new kind of mass goes into `td.ui.being.BeingSketch`. What changes with every step is a function of the distance
   walked (`EnemyBodyDraw.walked`), never of a clock. What lies over a body takes its outline from
   `EnemySprites.silhouette`, what shows through it from `EnemySprites.skeleton`, what is centred on it or stacked above
-  it from `EnemyExtents.of`.
+  it from `EnemyExtents.of`. A smooth being's extent is its Grunt's at every rank: what a rank grows moves no bar, sign or aim.
 - A being is drawn by its family's file (`HostSoldierBeings`, `HiveBeings`, ...): one entry in its `designs()` map
   and one design method. `EnemyBeings` lists the families once; a look drawn by none or by two throws at start-up.
-- A design is a pure function of its `BeingPose` (rank, stride, cast wind-up, death): no clock, no random, no state.
+- A design is a pure function of its `BeingPose` (rank, the affix it shows, stride, cast wind-up, death): no clock, no random, no state.
   It is drawn in body radii round its ground centre facing `+x`, sized so the body radius (`BodyArchetype`) is what
-  is seen. Every pose it draws differently is another set of kept pictures (32 facings each): what a rank, stride or
+  is seen. Every pose it draws differently is another set of kept pictures (32 facings each): what a rank, affix, stride or
   cast changes must be visible, and a pose it draws alike must build an equal `Being`. What spins, swings or pulses is
-  a part moving within the stride, never a turn or size of the whole body.
+  a part moving within the stride, never a turn or size of the whole body; what repeats within a stride reads
+  `BeingPose.phase`, so its poses come out equal. An affix lies on a body only through `AffixLooks`.
 - A being dies by its material (stones apart, a soft body sinking, wings fading), within its own pose: no live
   drawing. A boss may fall in its frame builder's `fallen` draws instead, its being drawing nothing once it dies.
 - What an effect draws on an enemy is built by the frame builder of its place (`SignPlace.of`) and painted by that

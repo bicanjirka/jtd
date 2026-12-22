@@ -10,6 +10,7 @@ import td.path.PathPose;
 import td.path.Vec2;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
+import td.ui.render.AffixLook;
 import td.ui.render.BossDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyLook;
@@ -250,7 +251,7 @@ final class LastLapFrameBuilder implements BossBody {
         int lap = fight.mob().appearance().piece();
         PathPose pose = course.poseAt(course.heldOnPiece(lap, course.pieceStart(lap) + Math.max(0, into)));
         return new EnemyBodyDraw(EnemyLook.LAST_LAP, (float) pose.position().x(), (float) pose.position().y(), pose.facingRadians(),
-                fight.mob().getBodyScale(), 0f, RankLook.CHAMPION, (float) stride, 0f, 0);
+                fight.mob().getBodyScale(), 0f, RankLook.CHAMPION, (float) stride, 0f, 0, AffixLook.NONE);
     }
 
     private static void addLost(List<BossDraw> draws, BossFight fight, ArcLengthPath course) {
@@ -266,6 +267,6 @@ final class LastLapFrameBuilder implements BossBody {
 
     private static EnemyBodyDraw moved(EnemyBodyDraw body, Vec2 to) {
         return new EnemyBodyDraw(body.look(), (float) to.x(), (float) to.y(), body.headingRadians(), body.scale(), 0f, body.rank(),
-                body.walked(), 0f, body.body());
+                body.walked(), 0f, body.body(), body.affix());
     }
 }

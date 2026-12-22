@@ -331,9 +331,7 @@ final class BreachArt {
         // It turns round its own middle, which stands above the point it is placed by.
         double x = b.x() + far * left * Math.cos(angle) - lift * size * Math.sin(turn);
         double y = b.y() + far * left * Math.sin(angle) + SUNK * b.radius() * pull - lift * left + lift * size * Math.cos(turn);
-        EnemyBodyDraw there = new EnemyBodyDraw(body.look(), (float) x, (float) y, body.headingRadians(), body.scale(),
-                body.cloakProgress(), body.rank(), body.walked(), body.cast(), body.body());
-        EnemySprites.paintTumbling(g2, there, turn, size, light, DEEP, 0.92 * t * t);
+        EnemySprites.paintTumbling(g2, body.at((float) x, (float) y, body.headingRadians()), turn, size, light, DEEP, 0.92 * t * t);
     }
 
     /**

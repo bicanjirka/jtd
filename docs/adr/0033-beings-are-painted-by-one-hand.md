@@ -41,6 +41,11 @@ one frame.
   pictures after it wait. A body in a coat that waits shows its plain picture, so it never vanishes; only what lies
   over a being waits a frame. Coated pictures are kept on a shelf of their own, so a crowd in coats never evicts
   bodies, and `Stamps` is bounded by pixels as well as by count: more memory at worst, no hitch from either.
+- Amended with the enemies' picked look: there are two hands. A being names its own (`Being.Style`): gouache for
+  towers, effects and the enemies not yet redrawn, smooth for the round enemies of the pick. `BeingPainter` only picks
+  the hand; `GouachePainter` and `SmoothPainter` do not know each other and share `FlatMasses`. Both paint into the
+  same kept pictures under the same keys, so nothing above the painter tells them apart. The one decision the package
+  hides is unchanged: how a set of masses is painted and kept.
 
 ## Rejected
 - *Into `td.ui.paint`*: no new block, but some thirty files there would see the painter's internals, and the shared

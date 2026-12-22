@@ -66,7 +66,7 @@ final class BeingSkeleton {
                 case BeingPart.Ball ball -> ball(bones, lines, ball, isChest, facing, radius);
                 case BeingPart.Limb limb -> limb(bones, lines, limb, radius);
                 case BeingPart.Veil veil -> veins(veins, veil, radius);
-                case BeingPart.Plate _, BeingPart.Halo _, BeingPart.Mark _, BeingPart.Facet _ -> {
+                case BeingPart.Plate _, BeingPart.Halo _, BeingPart.Mark _, BeingPart.Facet _, BeingPart.Band _, BeingPart.Bend _ -> {
                 }
             }
         }

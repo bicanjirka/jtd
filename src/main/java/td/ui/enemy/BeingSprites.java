@@ -13,6 +13,7 @@ import td.ui.being.Skin;
 import td.ui.paint.BodyPicturesTally;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
+import td.ui.render.AffixLook;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyLook;
 import td.ui.render.RankLook;
@@ -97,10 +98,14 @@ final class BeingSprites {
     }
 
     /**
-     * One pose of one look's being: its rank, which of its bodies it wears, and its stride, cast and death steps packed into one
+     * One pose of one look's being: its rank, the affix it shows, which of its bodies it wears, and its stride, cast and death steps packed into one
      * number.
      */
-    private record Pose(EnemyLook look, RankLook rank, int body, int steps) {
+    private record Pose(EnemyLook look, RankLook rank, AffixLook affix, int body, int steps) {
+
+        static Pose of(EnemyBodyDraw body, int steps) {
+            return new Pose(body.look(), body.rank(), body.affix(), body.body(), steps);
+        }
     }
 
     private record Bones(int art, int scaleSteps, int facing) {
@@ -230,7 +235,7 @@ final class BeingSprites {
         Map<Pose, Integer> arts = KeptPictures.current().part(KEPT).arts();
         int cast = Gait.STEPS * castStep(body);
         return design.gait().stepsLike(gaitStep(design, body))
-                .mapToObj(step -> arts.get(new Pose(body.look(), body.rank(), body.body(), step + cast)))
+                .mapToObj(step -> arts.get(Pose.of(body, step + cast)))
                 .filter(Objects::nonNull).mapToInt(Integer::intValue).toArray();
     }
 
@@ -266,12 +271,12 @@ final class BeingSprites {
      */
     private static int art(WalkingDesign design, EnemyBodyDraw body, int steps) {
         Kept kept = KeptPictures.current().part(KEPT);
-        return kept.arts().computeIfAbsent(new Pose(body.look(), body.rank(), body.body(), steps), pose -> {
+        return kept.arts().computeIfAbsent(Pose.of(body, steps), pose -> {
             int gait = pose.steps() % Gait.STEPS;
             int cast = pose.steps() / Gait.STEPS % (CAST_STEPS + 1);
             int death = pose.steps() / (Gait.STEPS * (CAST_STEPS + 1));
-            Being being = design.drawn(design.pose(pose.rank()).withBody(pose.body()).withGait((double) gait / Gait.STEPS)
-                    .withCast((double) cast / CAST_STEPS).withDeath((double) death / (DEATH_STEPS + 1)));
+            Being being = design.drawn(design.pose(pose.rank()).withAffix(pose.affix()).withBody(pose.body())
+                    .withGait((double) gait / Gait.STEPS).withCast((double) cast / CAST_STEPS).withDeath((double) death / (DEATH_STEPS + 1)));
             return kept.pictures().art(being, pose.look().ordinal());
         });
     }

@@ -59,31 +59,60 @@ final class HostSoldierBeings {
         return Face.hooded(patch, patchSize, Face.Eyes.glowing(eyeSize, spread, lift, HOST_EYES));
     }
 
-    /** A small pilgrim in a round cyan hood far too big for it: two bright eyes in the dark of the hood, a pack, quick feet. */
+    /**
+     * A small pilgrim in a round cyan hood far too big for it: two bright eyes in the dark of the hood, a pack, quick feet.
+     * Its rank grows its cowl: a pale mantle over its shoulders, then a broader one and narrowed eyes, then the hood's peak
+     * bends up, gold at its tip on a Champion.
+     */
     static Being walker(BeingPose pose) {
         double step = pose.step();
-        double bob = 0.07 * Math.abs(step);
+        double bob = 0.06 * Math.abs(step);
         double sway = 0.05 * step;
         Color hood = new Color(72, 200, 212);
-        Color cloak = new Color(52, 164, 184);
-        Color pack = new Color(196, 150, 96);
-        Color boot = new Color(40, 78, 96);
+        Color cloak = new Color(48, 156, 178);
+        Color mantle = new Color(176, 236, 236);
+        Color pack = new Color(206, 158, 100);
+        Color boot = new Color(150, 106, 72);
         Color dark = new Color(22, 50, 62);
-        BeingSketch b = new BeingSketch()
-                .ball(0.36 + 0.3 * step, 0.3, 0.16, 0.2, boot)
-                .ball(0.36 - 0.3 * step, -0.3, 0.16, 0.2, boot)
-                .limb(0, 0, 0.42, 0.66, 0.02, sway, 1.08 + bob, 0.42, cloak)
-                .ball(-0.58, 0, 0.82 + bob, 0.3, pack);
-        if (pose.atLeast(RankLook.VETERAN)) {
-            b.limb(-0.02, -0.34, 1.12 + bob, 0.12, -0.02, 0.34, 1.12 + bob, 0.12, pose.atLeast(RankLook.CHAMPION) ? GOLD : STEEL);
+        double shoulders = pose.ranked(0, 0.36, 0.5, 0.5, 0.5);
+        double thick = pose.ranked(0, 0.42, 0.45, 0.45, 0.45);
+        double hz = 1.52 + bob;
+        BeingSketch b = BeingSketch.smooth();
+        for (int side = -1; side <= 1; side += 2) {
+            BeingPose.Foot foot = pose.foot(side > 0 ? 0 : 0.5);
+            b.ball(0.03 + foot.ahead(), side * 0.32, 0.19 + foot.up(), 0.21, boot);
         }
-        if (pose.atLeast(RankLook.ELITE)) {
-            b.ball(-0.04, 0.42, 1.06 + bob, 0.2, STEEL).ball(-0.04, -0.42, 1.06 + bob, 0.2, STEEL);
+        // Far enough back to pass beside the body, never through it, as the being turns.
+        b.ball(-0.85, 0, 0.84 + bob, 0.27, pack);
+        b.seated(0, 0, 0.78, on -> {
+            on.limb(0, 0, 0.6, 0.57, 0.02, sway, 1.08 + bob, 0.5, cloak);
+            if (pose.atLeast(RankLook.SOLDIER)) {
+                on.limb(0, sway - shoulders, 0.8 + bob, thick, 0, sway + shoulders, 0.8 + bob, thick, mantle);
+            }
+            AffixLooks.onShoulders(on, pose, new double[] {0, sway, 1.1 + bob}, 0.72, 0.24, 0.2);
+            on.head(0.08, sway, hz, 0.62, hood, Face.hooded(dark, 0.76,
+                    Face.Eyes.glowing(0.165, 0.44, 0.44, HOST_EYES).narrowed(pose.atLeast(RankLook.VETERAN))));
+            peak(on, pose, sway, hz, hood);
+            AffixLooks.onHead(on, pose, 0.06, sway, hz + 0.16, 0.5);
+        });
+        return b.shadow(0.72).sinking(pose.death());
+    }
+
+    /**
+     * The Walker's peak: a soft tip hanging back, on the highest ranks bent up and curled over its brow. Never aside: then it
+     * would stand up on one side of a lane and lie flat on the other. A Champion's curls on until its gold hangs before the
+     * brow: then cloth, and never that gold, meets the badge over it.
+     */
+    private static void peak(BeingSketch b, BeingPose pose, double sway, double hz, Color hood) {
+        if (!pose.atLeast(RankLook.ELITE)) {
+            b.bend(new double[] {-0.26, sway, hz + 0.2, 0.33}, new double[] {-0.5, sway * 1.5, hz + 0.42, 0.21},
+                    new double[] {-0.78, sway * 2, hz + 0.46, 0.07}, hood, 0, hood);
+            return;
         }
-        b.limb(-0.2, sway, 1.94 + bob, 0.22, -0.62, sway * 2, 2.04 + bob * 2, 0.07, hood)
-                .head(0.08, sway, 1.52 + bob, 0.56, hood, hostFace(dark, 0.6, 0.14, 0.5, 0.42))
-                .shadow(0.78);
-        return b.sinking(pose.death());
+        b.bend(new double[] {-0.2, sway, hz + 0.2, 0.42},
+                new double[] {pose.ranked(0, 0, 0, -0.42, -0.16), sway * 1.5, pose.ranked(0, 0, 0, 2.6, 3.35), pose.ranked(0, 0, 0, 0.27, 0.2)},
+                new double[] {pose.ranked(0, 0, 0, 0.02, 0.54), sway * 2, pose.ranked(0, 0, 0, 3.5, 2.95), 0.06}, hood,
+                pose.atLeast(RankLook.CHAMPION) ? 0.15 : 0, GOLD);
     }
 
     /** A stout little knight peering over the square pink shield: a bucket helm, two eyes in its visor. */

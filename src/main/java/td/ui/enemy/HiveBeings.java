@@ -24,7 +24,12 @@ final class HiveBeings {
     private static final Color QUEEN = new Color(173, 60, 52);
     private static final Color AMBER = new Color(214, 140, 50);
     private static final Color DARK = new Color(64, 40, 28);
+    /** What is hard on a bee: seen on the darkest floor and the lightest. */
+    private static final Color CHITIN = new Color(178, 98, 42);
+    private static final Color FEELER = new Color(128, 76, 34);
     private static final Color EYE = new Color(40, 24, 18);
+    /** How far behind the middle of the Drone's body its sting leaves it. */
+    private static final double STING_ROOT = 0.74;
 
     private HiveBeings() {
     }
@@ -73,35 +78,83 @@ final class HiveBeings {
         return b.shadow(0.6).done();
     }
 
-    /** A round honey-yellow bee: dark stripes over its back, big eyes, small wings buzzing. */
+    /**
+     * A round honey-yellow bee: dark stripes over its back, big eyes, small wings buzzing. Its rank grows its sting and its
+     * jaws: a pale ruff, then a broader one with jaws and a long sting, then the sting a claw bent up behind it, gold at its
+     * point on a Champion.
+     */
     private static Being drone(BeingPose pose) {
         double gone = pose.death();
-        double beat = gone > 0 ? 0.6 : Math.cos(4 * Math.PI * pose.gait());
+        double beat = gone > 0 ? 0.6 : Math.cos(pose.phase(2));
         Color honey = new Color(242, 191, 62);
-        Color face = new Color(250, 214, 110);
-        Color stripe = new Color(70, 40, 10);
+        Color face = new Color(246, 200, 84);
+        Color ruff = new Color(250, 206, 112);
+        Color stripe = new Color(62, 34, 10);
         double bx = -0.16;
-        double bz = 0.46;
+        double bz = 0.5;
         double r = 0.62;
-        BeingSketch b = new BeingSketch()
-                .hover((0.4 + 0.07 * Math.sin(2 * Math.PI * pose.gait())) * (1 - gone))
-                .limb(bx - 0.5, 0, bz - 0.04, 0.12, bx - 0.8, 0, bz - 0.08, 0.02, pose.atLeast(RankLook.CHAMPION) ? GOLD : DARK)
-                .ball(bx, 0, bz, r, honey);
-        band(b, stripe, 0.17, bx, 0.06, bz, r);
-        band(b, stripe, 0.17, bx, -0.28, bz, r);
-        if (pose.atLeast(RankLook.ELITE)) {
-            band(b, stripe, 0.13, bx, -0.53, bz, r);
-        }
-        if (pose.atLeast(RankLook.VETERAN)) {
-            b.ball(bx + 0.4, 0, bz + 0.3, 0.26, pose.atLeast(RankLook.CHAMPION) ? QUEEN : WAX);
-        }
         double hx = 0.5;
-        double hz = 0.58;
-        b.head(hx, 0, hz, 0.4, face, Face.bare(Face.Eyes.dark(0.17, 0.62, 0.42, EYE)));
-        feelers(b, hx, hz, 0.4, pose.atLeast(RankLook.ELITE) ? (pose.atLeast(RankLook.CHAMPION) ? QUEEN : AMBER) : DARK);
-        wings(b, bx + 0.1, bz + 0.5, 0.36 * (pose.atLeast(RankLook.ELITE) ? 1.2 : 1), Math.toRadians(20 + 28 * beat),
-                0.6 * (1 - gone));
-        return b.shadow(0.62).done();
+        double hz = 0.6;
+        // A low rank has little or no pale ruff to give back the light its stripes take, so more of its honey shows.
+        double broader = pose.ranked(0, 0.02, 0.1, 0.1, 0.1);
+        BeingSketch b = BeingSketch.smooth().hover(pose.hover());
+        sting(b, pose, bx, bz);
+        b.seated(bx, 0, bz, on -> {
+            stingRoot(on, bx, bz);
+            on.ball(bx, 0, bz, r, honey)
+                    .stripe(bx, 0, bz, r, -0.38 - broader, -0.22, stripe)
+                    .stripe(bx, 0, bz, r, 0.05 - broader, 0.2 + 0.4 * broader, stripe);
+            AffixLooks.onBack(on, pose, new double[] {bx - 0.18, 0, bz + r * 0.96}, 0.2, 0.2, 0.3);
+            on.wings(new double[] {bx + 0.2, 0.2, bz + 0.52}, 0.92, 0.27, Math.toRadians(50 + 11 * beat), WAX, 0.46 * (1 - gone));
+            if (pose.atLeast(RankLook.SOLDIER)) {
+                double out = pose.ranked(0, 0.46, 0.59, 0.59, 0.59);
+                on.limb(0.3, -out, bz + 0.06, 0.14, 0.3, out, bz + 0.06, 0.14, ruff);
+            }
+            if (pose.atLeast(RankLook.VETERAN)) {
+                for (int side = -1; side <= 1; side += 2) {
+                    on.horn(new double[] {hx + 0.24, side * 0.2, hz - 0.1}, 0.1, new double[] {hx + 0.54, side * 0.07, hz + 0.12}, 0.02,
+                            4, CHITIN, 0.3, CHITIN);
+                }
+            }
+            for (int side = -1; side <= 1; side += 2) {
+                // Laid under the head, so that they never cross it as a brow would.
+                on.flow(hx + 0.1, side * 0.14, hz + 0.3, 0.03, hx + 0.17, side * 0.32, hz + 0.6, 0.035, FEELER)
+                        .flow(hx + 0.17, side * 0.32, hz + 0.6, 0.035, hx + 0.36, side * 0.5, hz + 0.74, 0.06, FEELER);
+            }
+            on.head(hx, 0, hz, 0.4, face, Face.bare(Face.Eyes.dark(0.17, 0.6, 0.46, EYE).narrowed(pose.atLeast(RankLook.VETERAN))));
+            AffixLooks.onHead(on, pose, hx - 0.03, 0, hz + 0.05, 0.36);
+        });
+        return b.shadow(0.31 * (1 - 0.5 * gone)).done();
+    }
+
+    /**
+     * The Drone's sting: a short point behind it, a long one, then a claw that bends up behind it. It never leans aside, so it
+     * is one shape on both sides of a lane, and it reaches further back than up, so that from behind its point shows past the
+     * body and never over the stripes. It is sorted alone, and begins where the body ends: the order of the two changes as it
+     * turns through a side view, where only the {@link #stingRoot} that belongs to the body lies on it.
+     */
+    private static void sting(BeingSketch b, BeingPose pose, double bx, double bz) {
+        double root = bx - STING_ROOT;
+        double[] from = {root, 0, bz + 0.1, pose.ranked(0.12, 0.12, 0.12, 0.15, 0.15)};
+        switch (pose.rank()) {
+            case GRUNT, SOLDIER, VETERAN -> {
+                double length = pose.ranked(0.17, 0.17, 0.32, 0, 0);
+                sting(b, from, new double[] {root - 0.6 * length, 0, bz + 0.4, 0.07}, new double[] {root - length, 0, bz + 0.5 + length, 0.01}, 0);
+            }
+            // Its point ends under the badge, which would hide it.
+            case ELITE -> sting(b, from, new double[] {root - 0.19, 0, bz + 0.52, 0.1}, new double[] {root - 0.1, 0, bz + 0.94, 0.01}, 0);
+            // Its point stands clear over the badge.
+            case CHAMPION -> sting(b, from, new double[] {root - 0.35, 0, bz + 0.8, 0.08}, new double[] {root - 0.54, 0, bz + 1.52, 0.01}, 0.42);
+        }
+    }
+
+    private static void sting(BeingSketch b, double[] from, double[] middle, double[] point, double gold) {
+        b.seated(from[0], 0, from[2] - 0.1, sting -> sting.bend(from, middle, point, CHITIN, gold, GOLD));
+    }
+
+    /** Where the sting leaves the body, laid under it. */
+    private static void stingRoot(BeingSketch on, double bx, double bz) {
+        on.flow(bx - 0.4, 0, bz, 0.2, bx - STING_ROOT, 0, bz + 0.1, 0.15, CHITIN);
     }
 
     /**
@@ -279,15 +332,6 @@ final class HiveBeings {
     private static void feelers(BeingSketch b, double x, double z, double r, Color color) {
         for (int side = -1; side <= 1; side += 2) {
             b.limb(x + 0.1 * r, side * 0.3 * r, z + 0.85 * r, 0.04, x + 0.7 * r, side * 0.8 * r, z + 2.3 * r, 0.035, color);
-        }
-    }
-
-    /** Two small wings over the back, {@code tilt} up from flat, {@code length} long. */
-    private static void wings(BeingSketch b, double x, double z, double length, double tilt, double alpha) {
-        for (int side = -1; side <= 1; side += 2) {
-            double[] out = {-0.16, side * length * Math.cos(tilt), length * Math.sin(tilt)};
-            double[] along = {0.2, side * 0.06, 0};
-            b.wing(x + out[0], side * 0.24 + out[1], z + out[2], out, along, WAX, alpha);
         }
     }
 

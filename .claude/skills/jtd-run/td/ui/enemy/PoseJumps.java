@@ -183,6 +183,8 @@ public final class PoseJumps {
             case BeingPart.Halo halo -> new Kind(BeingPart.Halo.class, halo.color(), "");
             case BeingPart.Mark mark -> new Kind(BeingPart.Mark.class, mark.color(), "");
             case BeingPart.Facet facet -> new Kind(BeingPart.Facet.class, facet.color(), facet.finish().name());
+            case BeingPart.Band band -> new Kind(BeingPart.Band.class, band.color(), "");
+            case BeingPart.Bend bend -> new Kind(BeingPart.Bend.class, bend.color(), "");
         };
     }
 
@@ -195,6 +197,8 @@ public final class PoseJumps {
             case BeingPart.Plate plate -> Math.max(plate.across().length(), plate.up().length());
             case BeingPart.Veil veil -> Math.max(veil.across().length(), veil.up().length());
             case BeingPart.Mark mark -> mark.width();
+            case BeingPart.Band band -> Math.max(band.from().radius(), band.to().radius());
+            case BeingPart.Bend bend -> bend.path().getFirst().radius();
             case BeingPart.Facet facet -> facet.corners().stream()
                     .mapToDouble(corner -> Math.hypot(corner.x() - facet.middle().x(), corner.z() - facet.middle().z())).max().orElse(0);
         };
@@ -210,6 +214,8 @@ public final class PoseJumps {
             case BeingPart.Halo halo -> List.of(halo.at());
             case BeingPart.Mark mark -> mark.path();
             case BeingPart.Facet facet -> facet.corners();
+            case BeingPart.Band band -> List.of(band.from().at(), band.to().at());
+            case BeingPart.Bend bend -> bend.path().stream().map(BeingPart.Knot::at).toList();
         };
         return points.stream().map(point -> new BeingPoint(point.x(), point.y(), point.z() + hover)).toList();
     }

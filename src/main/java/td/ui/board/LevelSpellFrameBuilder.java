@@ -144,8 +144,7 @@ final class LevelSpellFrameBuilder {
 
     /** {@code body} standing at {@code x}, {@code y}, facing {@code heading}. */
     private static EnemyBodyDraw at(EnemyBodyDraw body, double x, double y, double heading) {
-        return new EnemyBodyDraw(body.look(), (float) x, (float) y, heading, body.scale(), body.cloakProgress(), body.rank(),
-                body.walked(), body.cast(), body.body());
+        return body.at((float) x, (float) y, heading);
     }
 
     /** Where the lane whose start on the board lies nearest {@code x}, {@code y} starts: the tear the lanes pour out of. */

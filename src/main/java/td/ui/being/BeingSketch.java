@@ -4,6 +4,7 @@ import td.util.ThreadConfined;
 
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +22,12 @@ import java.util.stream.Stream;
  * {@link #mark} paints a flat line on a surface (a clock's hands, a rune, a cross); {@link #halo} is light over
  * everything; {@link #shed} is what falls or flies off the body, grains, rain or sparks. Each is depth-sorted with the
  * rest; a part never needs to be faked from others.
+ *
+ * <p>A being is painted by one hand, chosen as it is begun: {@code new BeingSketch()} in gouache, {@link #smooth} round
+ * in flat tones. The masses are the same: a design says what each is made of, never how it takes the light. What a smooth
+ * being is made of besides: {@link #horn} is a hard point whose tip may be of another tone, {@link #bend} soft matter that
+ * bends, {@link #slab} a flat piece laid on a mass, {@link #band} and {@link #stripe} go round one. {@link #seated} holds
+ * what sits on a body to it however the being turns.
  *
  * <p>A tower's work adds the masses of stone and craft: {@link #stoneLimb}, {@link #drum} and {@link #block} are solid;
  * {@link #glass} is a see-through ball that holds what is inside it;
@@ -60,14 +67,40 @@ public final class BeingSketch {
     /** Too small to be seen, yet there: every pose of a stride then has as many pieces, and each keeps its own paint. */
     private static final double SHED_SPECK = 0.01;
 
-    private final List<BeingPart> parts = new ArrayList<>();
-    private final List<BeingPart> shed = new ArrayList<>();
+    /** A slab's edge: how dark against its face, how wide a share of it, and how far the face stands over it. */
+    private static final double SLAB_EDGE = 0.45;
+    private static final double SLAB_FACE = 0.78;
+    private static final double SLAB_RISE = 0.05;
+    private static final int SLAB_CORNERS = 8;
+    private static final int BEND_STEPS = 8;
+    /** How far back a wing leans for how far it reaches out. */
+    private static final double WING_SWEEP = 0.5;
+
+    private final Being.Style style;
+    private final List<Being.Mass> parts = new ArrayList<>();
+    private final List<Being.Mass> shed = new ArrayList<>();
+    /** Where the masses added now are sorted. */
+    private Optional<BeingPoint> seat = Optional.empty();
     private Optional<List<Bone>> bones = Optional.empty();
     private double hover;
     private double shadow = USUAL_SHADOW;
     /** What {@link #upright} stretches the heights of the masses added inside it by, and from which height. */
     private double stretch = 1;
     private double stretchedFrom;
+
+    /** A being painted in gouache. */
+    public BeingSketch() {
+        this(Being.Style.PAINTED);
+    }
+
+    private BeingSketch(Being.Style style) {
+        this.style = style;
+    }
+
+    /** A being round and smooth in a few flat tones, whose hard faces keep their tones as it turns. */
+    public static BeingSketch smooth() {
+        return new BeingSketch(Being.Style.SMOOTH);
+    }
 
     private BeingPoint at(double x, double y, double z) {
         return new BeingPoint(x, y, this.stretchedFrom + (z - this.stretchedFrom) * this.stretch);
@@ -190,18 +223,31 @@ public final class BeingSketch {
     }
 
     /**
-     * A face as {@link #flatFacet} lays it on a being that never turns: cut in {@code lit} where it faces the light and in
+     * A face as {@link #flatFacet} lays it on a painted being that never turns: cut in {@code lit} where it faces the light and in
      * {@code shaded} where it is turned from it, for a matter whose two sides lie further apart than one colour's tones.
      */
     public BeingSketch flatFacet(Color lit, Color shaded, BeingPoint from, List<double[]> corners) {
         BeingPoint inside = at(from.x(), from.y(), from.z());
         BeingPart.Facet laid = turnedFrom(inside, lit, BeingPart.Facet.Finish.FLAT, corners);
-        return this.add(BeingPainter.isShaded(laid) ? turnedFrom(inside, shaded, BeingPart.Facet.Finish.FLAT, corners) : laid);
+        return this.add(GouachePainter.isShaded(laid) ? turnedFrom(inside, shaded, BeingPart.Facet.Finish.FLAT, corners) : laid);
     }
 
     /** A face as {@link #flatFacet} lays it, in the light one of its tones however it is turned. */
     public BeingSketch litFacet(Color color, BeingPoint from, List<double[]> corners) {
         return this.facet(color, BeingPart.Facet.Finish.LIT, at(from.x(), from.y(), from.z()), corners);
+    }
+
+    /**
+     * The masses {@code sitting} adds go before or behind their neighbours all together, as if they stood at one point
+     * ({@code x, y, z}), the later in front of the earlier. Give a body and all that sits on it (its shoulders, then its
+     * head) the body's own middle: then nothing on it ever jumps in front of another as it turns.
+     */
+    public BeingSketch seated(double x, double y, double z, Consumer<BeingSketch> sitting) {
+        Optional<BeingPoint> before = this.seat;
+        this.seat = before.or(() -> Optional.of(at(x, y, z)));
+        sitting.accept(this);
+        this.seat = before;
+        return this;
     }
 
     private BeingSketch facet(Color color, BeingPart.Facet.Finish finish, BeingPoint from, List<double[]> corners) {
@@ -254,12 +300,31 @@ public final class BeingSketch {
      * {@code deep} the other way across the bar, so a chest is broad and flat and a hull long and low.
      */
     public BeingSketch cut(double[] from, double[] to, double[] wide, double[] deep, int sides, Color color) {
+        if (Arrays.equals(from, to)) {
+            throw new IllegalArgumentException("A cut bar from " + Arrays.toString(from) + " to itself has no way to lie");
+        }
         double[] along = unit(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
         // Across is the being's breadth for a bar that stands and for one that lies along it alike.
         double[] side = Math.abs(along[0]) < CUT_LYING ? unit(0, along[2], -along[1]) : unit(along[1], -along[0], 0);
         double[] front = {side[1] * along[2] - side[2] * along[1], side[2] * along[0] - side[0] * along[2],
             side[0] * along[1] - side[1] * along[0]};
         BeingPoint middle = new BeingPoint((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2);
+        return this.whole(middle, bar -> bar.faces(from, to, wide, deep, sides, color, new double[][] {side, front}, middle));
+    }
+
+    /** What {@code cut} lays, on a smooth being sorted as the one mass it is. */
+    private BeingSketch whole(BeingPoint middle, Consumer<BeingSketch> cut) {
+        if (this.style == Being.Style.SMOOTH) {
+            return this.seated(middle.x(), middle.y(), middle.z(), cut);
+        }
+        cut.accept(this);
+        return this;
+    }
+
+    private void faces(double[] from, double[] to, double[] wide, double[] deep, int sides, Color color, double[][] round,
+            BeingPoint middle) {
+        double[] side = round[0];
+        double[] front = round[1];
         List<double[]> start = new ArrayList<>(sides);
         List<double[]> end = new ArrayList<>(sides);
         for (int i = 0; i < sides; i++) {
@@ -271,7 +336,98 @@ public final class BeingSketch {
                     round(to, side, front, wide[1], deep[1], c), end.get(i)));
         }
         this.flatFacet(color, middle, start);
-        return this.flatFacet(color, middle, end);
+        this.flatFacet(color, middle, end);
+    }
+
+    /**
+     * A hard point of {@code sides} flat walls from {@code from}, {@code r0} round, to {@code to}, {@code r1} round, the last
+     * {@code tipShare} of it in {@code tip}, none of it at 0: a horn, a crag, a sting.
+     */
+    public BeingSketch horn(double[] from, double r0, double[] to, double r1, int sides, Color color, double tipShare, Color tip) {
+        if (tipShare <= 0 || tipShare >= 1) {
+            return this.cut(from[0], from[1], from[2], r0, to[0], to[1], to[2], r1, sides, tipShare <= 0 ? color : tip);
+        }
+        double[] neck = new double[3];
+        for (int i = 0; i < neck.length; i++) {
+            neck[i] = to[i] + (from[i] - to[i]) * tipShare;
+        }
+        double r = r1 + (r0 - r1) * tipShare;
+        return this.whole(new BeingPoint((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2), horn -> horn
+                .cut(from[0], from[1], from[2], r0, neck[0], neck[1], neck[2], r, sides, color)
+                .cut(neck[0], neck[1], neck[2], r, to[0], to[1], to[2], r1, sides, tip));
+    }
+
+    /**
+     * Soft matter that bends smoothly from {@code root} through {@code middle} to {@code end} ({@code x, y, z} and how thick
+     * it is there), its last {@code tipShare} in {@code tip}, none of it at 0: a hood's peak, a tail, a sting. It grows out of
+     * what its root lies in without an edge there.
+     */
+    public BeingSketch bend(double[] root, double[] middle, double[] end, Color color, double tipShare, Color tip) {
+        List<BeingPart.Knot> path = new ArrayList<>(BEND_STEPS + 1);
+        for (int i = 0; i <= BEND_STEPS; i++) {
+            double t = (double) i / BEND_STEPS;
+            double[] knot = new double[root.length];
+            for (int k = 0; k < knot.length; k++) {
+                // The curve that is at the middle point half way.
+                double pull = 2 * middle[k] - (root[k] + end[k]) / 2;
+                knot[k] = (1 - t) * (1 - t) * root[k] + 2 * t * (1 - t) * pull + t * t * end[k];
+            }
+            path.add(new BeingPart.Knot(at(knot[0], knot[1], knot[2]), Math.max(0, knot[3])));
+        }
+        return this.add(new BeingPart.Bend(path, color, tip, (int) Math.round(BEND_STEPS * (1 - Math.clamp(tipShare, 0, 1)))));
+    }
+
+    /**
+     * A pair of see-through wings rooted at {@code root} on either side of the middle, swept back, {@code length} long and
+     * half {@code width} wide, {@code flap} radians up from flat: always over the back and never edge-on to the eye while it
+     * stays under a right angle's half.
+     */
+    public BeingSketch wings(double[] root, double length, double width, double flap, Color color, double alpha) {
+        for (int side = -1; side <= 1; side += 2) {
+            double[] out = {-WING_SWEEP * length / 2, side * Math.cos(flap) * length / 2, Math.sin(flap) * length / 2};
+            this.wing(root[0] + out[0], side * root[1] + out[1], root[2] + out[2], out,
+                    new double[] {width, side * WING_SWEEP * width, 0}, color, alpha);
+        }
+        return this;
+    }
+
+    /**
+     * A flat piece laid on a mass round {@code middle}, its face turned {@code lean} radians back from straight up,
+     * reaching {@code along} the being and {@code across} it, with a dark edge: a plate, a patch.
+     */
+    public BeingSketch slab(double[] middle, double lean, double along, double across, Color color) {
+        double[] ahead = {Math.cos(lean), Math.sin(lean)};
+        double[] up = {-Math.sin(lean), Math.cos(lean)};
+        List<double[]> edge = new ArrayList<>(SLAB_CORNERS);
+        List<double[]> face = new ArrayList<>(SLAB_CORNERS);
+        for (int i = 0; i < SLAB_CORNERS; i++) {
+            double a = 2 * Math.PI * (i + 0.5) / SLAB_CORNERS;
+            double c = along * Math.cos(a);
+            double y = middle[1] + across * Math.sin(a);
+            double cf = c * SLAB_FACE;
+            edge.add(new double[] {middle[0] + ahead[0] * c, y, middle[2] + ahead[1] * c});
+            face.add(new double[] {middle[0] + ahead[0] * cf + up[0] * SLAB_RISE, middle[1] + (y - middle[1]) * SLAB_FACE,
+                middle[2] + ahead[1] * cf + up[1] * SLAB_RISE});
+        }
+        BeingPoint under = new BeingPoint(middle[0] - up[0], middle[1], middle[2] - up[1]);
+        return this.whole(new BeingPoint(middle[0], middle[1], middle[2]), slab -> slab
+                .facet(BeingPainter.mix(color, Color.BLACK, SLAB_EDGE), true, under.x(), under.y(), under.z(), edge)
+                .flatFacet(color, under, face));
+    }
+
+    /** A stripe round a mass between two rings, {@code r0} wide round {@code from} and {@code r1} wide round {@code to}. */
+    public BeingSketch band(Color color, double[] from, double r0, double[] to, double r1) {
+        return this.add(new BeingPart.Band(new BeingPart.Knot(at(from[0], from[1], from[2]), r0),
+                new BeingPart.Knot(at(to[0], to[1], to[2]), r1), color));
+    }
+
+    /**
+     * A stripe across the back of a ball of {@code r} round ({@code x}, {@code y}, {@code z}), from {@code behind} to
+     * {@code ahead} of its middle.
+     */
+    public BeingSketch stripe(double x, double y, double z, double r, double behind, double ahead, Color color) {
+        return this.band(color, new double[] {x + behind, y, z}, Math.sqrt(Math.max(0, r * r - behind * behind)),
+                new double[] {x + ahead, y, z}, Math.sqrt(Math.max(0, r * r - ahead * ahead)));
     }
 
     private static double[] round(double[] at, double[] side, double[] front, double wide, double deep, double angle) {
@@ -362,7 +518,7 @@ public final class BeingSketch {
         part.accept(built);
         double cos = Math.cos(radians);
         double sin = Math.sin(radians);
-        built.parts.forEach(each -> this.parts.add(each.turned(cos, sin, 0)));
+        built.parts.forEach(each -> this.take(each.turned(cos, sin, 0)));
         built.shed.forEach(each -> this.shed.add(each.turned(cos, sin, 0)));
         return this;
     }
@@ -376,15 +532,14 @@ public final class BeingSketch {
         BeingSketch built = this.inner(1, 0);
         piece.accept(built);
         double size = Math.clamp(Math.min(life / SHED_IN, (1 - life) / SHED_OUT), SHED_SPECK, 1);
-        built.parts.stream().map(each -> shrunk(each, size)).forEach(this.shed::add);
+        built.parts.stream().map(each -> new Being.Mass(PartGrowth.shrunk(each.part(), size), Optional.empty(), true))
+                .forEach(this.shed::add);
         return this;
     }
 
-    private static BeingPart shrunk(BeingPart part, double size) {
-        return switch (grown(part, size, part.middle())) {
-            case BeingPart.Halo halo -> new BeingPart.Halo(halo.at(), halo.radius() * size, halo.color(), halo.alpha());
-            case BeingPart other -> other;
-        };
+    /** Adds a mass built apart: where this sketch seats its masses now, it is seated too. */
+    private void take(Being.Mass built) {
+        this.parts.add(new Being.Mass(built.part(), this.seat.or(built::seat), built.shed()));
     }
 
     /** How many masses it has so far: where {@link #grow} starts from. */
@@ -398,7 +553,11 @@ public final class BeingSketch {
      */
     public BeingSketch grow(int from, double by, double base) {
         for (int i = from; i < this.parts.size(); i++) {
-            this.parts.set(i, grown(this.parts.get(i), by, new BeingPoint(0, 0, base)));
+            BeingPoint round = new BeingPoint(0, 0, base);
+            Being.Mass mass = this.parts.get(i);
+            this.parts.set(i, new Being.Mass(PartGrowth.grown(mass.part(), by, round),
+                    mass.seat().map(point -> PartGrowth.grown(point, by, round)),
+                    mass.shed()));
         }
         return this;
     }
@@ -422,7 +581,7 @@ public final class BeingSketch {
     }
 
     public Being done() {
-        return new Being(this.parts, this.shed, this.hover, this.shadow, this.bones);
+        return new Being(this.style, this.masses().toList(), this.hover, this.shadow, this.bones);
     }
 
     /**
@@ -432,48 +591,25 @@ public final class BeingSketch {
     public Being sinking(double gone) {
         double height = 1 - SINK * gone;
         double width = 1 + SPREAD * gone;
-        return new Being(this.parts.stream().map(part -> part.squashed(height, width)).toList(),
-                this.shed.stream().map(part -> part.squashed(height, width)).toList(), this.hover * height,
+        return new Being(this.style, this.masses().map(mass -> mass.squashed(height, width)).toList(), this.hover * height,
                 this.shadow * width, this.bones.map(declared -> declared.stream()
                         .map(bone -> bone.moved(point -> point.squashed(height, width), 1)).toList()));
     }
 
+    /** What it is made of, what it sheds last, whenever that was added. */
+    private Stream<Being.Mass> masses() {
+        return Stream.concat(this.parts.stream(), this.shed.stream());
+    }
+
     private BeingSketch inner(double by, double base) {
-        BeingSketch built = new BeingSketch();
+        BeingSketch built = new BeingSketch(this.style);
         built.stretch = this.stretch * by;
         built.stretchedFrom = by == 1 ? this.stretchedFrom : base;
         return built;
     }
 
-    private static BeingPoint grown(BeingPoint point, double by, BeingPoint round) {
-        return new BeingPoint(round.x() + (point.x() - round.x()) * by, round.y() + (point.y() - round.y()) * by,
-                round.z() + (point.z() - round.z()) * by);
-    }
-
-    private static BeingPoint scaled(BeingPoint vector, double by) {
-        return new BeingPoint(vector.x() * by, vector.y() * by, vector.z() * by);
-    }
-
-    private static BeingPart grown(BeingPart part, double by, BeingPoint round) {
-        return switch (part) {
-            case BeingPart.Ball b -> new BeingPart.Ball(grown(b.at(), by, round), b.radius() * by, b.color(), b.material(),
-                    b.face(), b.alpha(), b.bite());
-            case BeingPart.Limb l -> new BeingPart.Limb(grown(l.from(), by, round), l.fromRadius() * by,
-                    grown(l.to(), by, round), l.toRadius() * by, l.color(), l.material(), l.alpha(), l.upright());
-            case BeingPart.Plate p -> new BeingPart.Plate(grown(p.middle(), by, round), scaled(p.across(), by),
-                    scaled(p.up(), by), p.squareness(), p.front(), p.back());
-            case BeingPart.Veil v -> new BeingPart.Veil(grown(v.middle(), by, round), scaled(v.across(), by),
-                    scaled(v.up(), by), v.color(), v.alpha());
-            case BeingPart.Halo h -> new BeingPart.Halo(grown(h.at(), by, round), h.radius(), h.color(), h.alpha());
-            case BeingPart.Mark m -> new BeingPart.Mark(m.path().stream().map(point -> grown(point, by, round)).toList(),
-                    m.normal(), m.width() * by, m.color());
-            case BeingPart.Facet f -> new BeingPart.Facet(f.corners().stream().map(point -> grown(point, by, round)).toList(),
-                    f.color(), f.finish());
-        };
-    }
-
     private BeingSketch add(BeingPart part) {
-        this.parts.add(part);
+        this.parts.add(new Being.Mass(part, this.seat, false));
         return this;
     }
 }

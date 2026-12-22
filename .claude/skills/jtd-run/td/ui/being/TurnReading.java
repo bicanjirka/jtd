@@ -41,7 +41,7 @@ public final class TurnReading {
             List<Seen> from = seen(being, BeingPictures.facingRadians(facing, facings), radius);
             List<Seen> to = seen(being, BeingPictures.facingRadians(facing + 1, facings), radius);
             for (int i = 0; i < from.size(); i++) {
-                tone(facing, i, from.get(i), to.get(i), least).ifPresent(changes::add);
+                tone(being.style(), facing, i, from.get(i), to.get(i), least).ifPresent(changes::add);
                 for (int k = i + 1; k < from.size(); k++) {
                     swap(facing, i, k, List.of(from.get(i), from.get(k), to.get(i), to.get(k)), least).ifPresent(changes::add);
                 }
@@ -52,9 +52,9 @@ public final class TurnReading {
 
     private static List<Seen> seen(Being being, double facing, double radius) {
         List<Seen> seen = new ArrayList<>();
-        for (BeingPart part : being.parts()) {
-            BeingPart turned = part.turned(Math.cos(facing), Math.sin(facing), being.hover());
-            seen.add(new Seen(turned, BeingOutlines.outline(turned, radius, facing, 0), BeingPainter.depth(turned)));
+        for (Being.Mass mass : being.masses().stream().filter(mass -> !mass.shed()).toList()) {
+            Being.Mass turned = mass.turned(Math.cos(facing), Math.sin(facing), being.hover());
+            seen.add(new Seen(turned.part(), BeingOutlines.outline(turned.part(), being.style(), radius, facing, 0), turned.depth()));
         }
         return seen;
     }
@@ -75,12 +75,12 @@ public final class TurnReading {
                 + " jumps in front of " + named(firstComesForward ? k : i, pair.get(firstComesForward ? 1 : 0).part())));
     }
 
-    private static Optional<Change> tone(int facing, int i, Seen from, Seen to, double least) {
+    private static Optional<Change> tone(Being.Style style, int facing, int i, Seen from, Seen to, double least) {
         if (from.outline() == null || turnedAway(from.part()) || turnedAway(to.part())) {
             return Optional.empty();
         }
-        Color before = toneOf(from.part());
-        Color after = toneOf(to.part());
+        Color before = toneOf(style, from.part());
+        Color after = toneOf(style, to.part());
         int moved = Math.abs(before.getRed() - after.getRed()) + Math.abs(before.getGreen() - after.getGreen())
                 + Math.abs(before.getBlue() - after.getBlue());
         double area = Math.min(covered(new Area(from.outline())), covered(new Area(to.outline())));
@@ -89,11 +89,15 @@ public final class TurnReading {
     }
 
     /** The one tone a flat plane is painted in; any other part's own colour, which its turn does not change. */
-    private static Color toneOf(BeingPart part) {
+    private static Color toneOf(Being.Style style, BeingPart part) {
         return switch (part) {
             case BeingPart.Plate plate -> BeingPainter.facesTheEye(plate.across(), plate.up()) ? plate.front() : plate.back();
-            case BeingPart.Facet facet -> BeingPainter.toneOf(facet, facet.normal(), SceneLight.none());
-            case BeingPart.Ball _, BeingPart.Limb _, BeingPart.Veil _, BeingPart.Halo _, BeingPart.Mark _ -> colorOf(part);
+            case BeingPart.Facet facet -> switch (style) {
+                case PAINTED -> GouachePainter.toneOf(facet, facet.normal(), SceneLight.none());
+                case SMOOTH -> SmoothPainter.toneOf(facet, facet.normal(), SceneLight.none());
+            };
+            case BeingPart.Ball _, BeingPart.Limb _, BeingPart.Veil _, BeingPart.Halo _, BeingPart.Mark _,
+                 BeingPart.Band _, BeingPart.Bend _ -> colorOf(part);
         };
     }
 
@@ -106,6 +110,8 @@ public final class TurnReading {
             case BeingPart.Halo halo -> halo.color();
             case BeingPart.Mark mark -> mark.color();
             case BeingPart.Facet facet -> facet.color();
+            case BeingPart.Band band -> band.color();
+            case BeingPart.Bend bend -> bend.color();
         };
     }
 

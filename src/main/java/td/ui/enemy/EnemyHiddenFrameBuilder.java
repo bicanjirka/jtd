@@ -140,7 +140,7 @@ final class EnemyHiddenFrameBuilder {
         }
         float through = behindGreat / hidden;
         EnemyBodyDraw standing = new EnemyBodyDraw(body.look(), body.x(), body.y(), body.headingRadians(), body.scale(), 0f,
-                body.rank(), 0f, 0f, body.body());
+                body.rank(), 0f, 0f, body.body(), body.affix());
         return new EnemyHiddenDraw(standing, seen * (BEHIND_NEIGHBOURS + (1f - BEHIND_NEIGHBOURS) * through), through);
     }
 }

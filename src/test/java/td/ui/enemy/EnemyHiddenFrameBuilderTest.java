@@ -1,6 +1,7 @@
 package td.ui.enemy;
 
 import org.junit.jupiter.api.Test;
+import td.ui.render.AffixLook;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyLook;
 import td.ui.render.PlacedDraw;
@@ -14,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class EnemyHiddenFrameBuilderTest {
 
     private static EnemyHiddenFrameBuilder.Living cloaked(float cloakProgress) {
-        EnemyBodyDraw body = new EnemyBodyDraw(EnemyLook.CIRCLE, 50, 50, 0, 10, cloakProgress, RankLook.GRUNT, 0, 0, 0);
+        EnemyBodyDraw body = new EnemyBodyDraw(EnemyLook.CIRCLE, 50, 50, 0, 10, cloakProgress, RankLook.GRUNT, 0, 0, 0, AffixLook.NONE);
         return new EnemyHiddenFrameBuilder.Living(body, body.row());
     }
 

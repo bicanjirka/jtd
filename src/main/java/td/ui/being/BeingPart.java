@@ -1,12 +1,15 @@
 package td.ui.being;
 
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
 
 /** One mass of a being, in its own space ({@link BeingPoint}); a being is a handful of them. */
 public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingPart.Plate, BeingPart.Veil, BeingPart.Halo,
-        BeingPart.Mark, BeingPart.Facet {
+        BeingPart.Mark, BeingPart.Facet, BeingPart.Band,
+        BeingPart.Bend {
 
     /**
      * How a part's paint takes the light: soft and round, lumpy stone, a light that shines in one flat tone, or sheer (a
@@ -24,6 +27,11 @@ public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingP
 
     /** This part with the being turned {@code cos, sin} in plan and raised {@code by}. */
     BeingPart turned(double cos, double sin, double by);
+
+    /** The masses it is made of where it is swept through more than two places, else itself alone. */
+    default List<BeingPart> stretches() {
+        return List.of(this);
+    }
 
     /** This part with every height the being has scaled by {@code height}, and every length in plan by {@code width}. */
     BeingPart squashed(double height, double width);
@@ -235,6 +243,87 @@ public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingP
         public Mark squashed(double height, double width) {
             return new Mark(this.path.stream().map(point -> point.squashed(height, width)).toList(), this.normal, this.width,
                     this.color);
+        }
+    }
+
+    /** A place on the way of a mass and how far round it the mass reaches there. */
+    record Knot(BeingPoint at, double radius) {
+
+        Knot moved(UnaryOperator<BeingPoint> move) {
+            return new Knot(move.apply(this.at), this.radius);
+        }
+    }
+
+    /**
+     * A stripe round a mass, between two rings about the axis through their middles. Only the side of it turned to the eye
+     * shows.
+     */
+    record Band(Knot from, Knot to, Color color) implements BeingPart {
+
+        @Override
+        public BeingPoint middle() {
+            return meanOf(List.of(this.from.at(), this.to.at()));
+        }
+
+        @Override
+        public Band turned(double cos, double sin, double by) {
+            return this.moved(point -> point.turned(cos, sin, by));
+        }
+
+        @Override
+        public Band squashed(double height, double width) {
+            return this.moved(point -> point.squashed(height, width));
+        }
+
+        private Band moved(UnaryOperator<BeingPoint> move) {
+            return new Band(this.from.moved(move), this.to.moved(move), this.color);
+        }
+    }
+
+    /**
+     * One soft mass swept through many places, from the {@code tipFrom}th on in another tone: a tail, a tongue, a hood's
+     * peak. It has no edge at its root, which lies in the mass it grows out of.
+     */
+    record Bend(List<Knot> path, Color color, Color tip, int tipFrom) implements BeingPart {
+
+        public Bend {
+            path = List.copyOf(path);
+        }
+
+        /** The stretches between its places, from its root on. */
+        List<Limb> limbs() {
+            List<Limb> stretches = new ArrayList<>(this.path.size());
+            for (int i = 0; i + 1 < this.path.size(); i++) {
+                Knot a = this.path.get(i);
+                Knot b = this.path.get(i + 1);
+                stretches.add(Limb.soft(a.at(), a.radius(), b.at(), b.radius(), i < this.tipFrom ? this.color : this.tip));
+            }
+            return stretches;
+        }
+
+        @Override
+        public List<BeingPart> stretches() {
+            return List.copyOf(this.limbs());
+        }
+
+        @Override
+        public BeingPoint middle() {
+            return this.path.get(this.path.size() / 2).at();
+        }
+
+        @Override
+        public Bend turned(double cos, double sin, double by) {
+            return this.moved(point -> point.turned(cos, sin, by));
+        }
+
+        @Override
+        public Bend squashed(double height, double width) {
+            return this.moved(point -> point.squashed(height, width));
+        }
+
+        private Bend moved(UnaryOperator<BeingPoint> move) {
+            return new Bend(this.path.stream().map(knot -> knot.moved(move)).toList(), this.color,
+                    this.tip, this.tipFrom);
         }
     }
 

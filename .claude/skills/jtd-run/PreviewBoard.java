@@ -211,7 +211,7 @@ public class PreviewBoard {
         followed = null;
         List<LevelDefinition> levels = new BuiltInLevelCatalog().levels();
         LevelDefinition level = levels.get(index);
-        engine.loadLevel(level.withGround(levels.get(floorOf(parts, index)).ground()));
+        engine.loadLevel(level.withGround(levels.get(levelOf(parts, "floor=").orElse(index)).ground()));
         painter = new Java2DFrameRenderer(PaintClock.none());
         gameTime = 0;
         GameWorld world = engine.getGameWorld();
@@ -221,22 +221,23 @@ public class PreviewBoard {
 
     // Same absolute-value-via-delta shape as Driver.java's setCredits/setLives.
     /**
-     * {@code stage <w> <h> [floor=<level>]}: a board of its own, {@code w} by {@code h} cells, with one straight lane along
-     * its middle row, that level's floor and light, and every level's own enemies and spells. Its one round sends nothing, so only what is put or spawned walks,
+     * {@code stage <w> <h> [floor=<level>] [enemies=<level>]}: a board of its own, {@code w} by {@code h} cells, with one straight lane along
+     * its middle row, that level's floor and light, every level's own enemies (with {@code enemies=} that level's alone) and spells. Its one round sends nothing, so only what is put or spawned walks,
      * and every other cell takes a tower.
      */
     private static void stage(String args) {
         String[] parts = args.split("\\s+");
         int width = Integer.parseInt(parts[0]);
         int height = Integer.parseInt(parts[1]);
-        int floor = floorOf(parts, 0);
+        int floor = levelOf(parts, "floor=").orElse(0);
         int row = height / 2;
         List<LevelDefinition> levels = new BuiltInLevelCatalog().levels();
         LevelDefinition looks = levels.get(floor);
         LevelDefinition stage = LevelDefinition.of("Stage", width, height,
                         List.of(td.wave.PathDefinition.of(List.of(new td.path.Point(0, row), new td.path.Point(width - 1, row)))),
                         List.of(td.wave.RoundDefinition.of("e")))
-                .withCustomRankedEnemies(levels.stream().flatMap(level -> level.customRankedEnemies().stream()).toList())
+                .withCustomRankedEnemies(levelOf(parts, "enemies=").stream().mapToObj(levels::get).findFirst().map(List::of).orElse(levels)
+                        .stream().flatMap(level -> level.customRankedEnemies().stream()).toList())
                 .withSpells(td.spell.LevelSpellSet.basic(td.spell.LevelSpell.TETHER).withAdvanced(td.spell.LevelSpell.BREACH, 0))
                 .withGround(looks.ground()).withStartingCredits(999_999).withStartingLives(999_999);
         levelIndex = floor;
@@ -258,10 +259,9 @@ public class PreviewBoard {
         return GameEngine.housePlayed((x, y) -> engine.clearCell(x, y), RandomSource.seeded(1));
     }
 
-    /** The level named by {@code floor=} in {@code parts}, or {@code otherwise}. */
-    private static int floorOf(String[] parts, int otherwise) {
-        return java.util.Arrays.stream(parts).filter(part -> part.startsWith("floor=")).map(part -> part.substring(6))
-                .mapToInt(Integer::parseInt).findFirst().orElse(otherwise);
+    /** The level named after {@code word} (as {@code floor=}) in {@code parts}, if any. */
+    private static java.util.OptionalInt levelOf(String[] parts, String word) {
+        return java.util.Arrays.stream(parts).filter(p -> p.startsWith(word)).mapToInt(p -> Integer.parseInt(p.substring(word.length()))).findFirst();
     }
 
     /**

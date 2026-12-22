@@ -45,7 +45,7 @@ final class OutlineTracer {
 
     /** The outline of {@code being} turned to {@code facing}, a body radius {@code radius}, round its ground centre. */
     static Shape outline(Being being, double facing, double radius, long seed) {
-        List<Shape> masses = BeingPainter.fills(being, facing, radius, seed);
+        List<Shape> masses = PlacedMass.fills(PlacedMass.of(being, facing, radius, seed));
         if (masses.isEmpty()) {
             return new Path2D.Float();
         }

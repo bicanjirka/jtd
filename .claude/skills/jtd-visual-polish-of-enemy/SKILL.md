@@ -27,7 +27,7 @@ accepted.
   foundation's numbers. A fast walker runs, a slow one plods; a wiggle is a part within the stride, never a turn of the
   whole body.
 - **Smooth at every zoom**, by the motion the owner picked; `films.py motion` cannot read a walker, the print can.
-- **Fliers fly low.** One height band for all fliers, their bob inside it, the shadow under them.
+- **Fliers fly low.** One height band for all fliers, their bob inside it, a faint veil below and right of them with floor seen between.
 - **Ranks by the foundation's bands:** three readable at 1x, five steps at 2x, each toward Champion more able and
   dangerous, agreeing with the badge. A family places the bands on its beings; it never invents its own.
 - **Affixes on the body agree with the pip,** by the foundation's priority, at most one body look per enemy. An

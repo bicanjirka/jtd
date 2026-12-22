@@ -415,7 +415,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         float iceScale = EnemyStateFrameBuilder.iceScale(hull);
         int iceVariant = EnemyStateFrameBuilder.iceVariant(mob);
         float above = EnemyStateFrameBuilder.above(active, EnemyStateFrameBuilder.aboveFire(mob, active,
-                EnemyBadgeFrameBuilder.badgeLift(scale * extent.above(), scale), hull), iceVariant, iceScale, eggHeight);
+                scale * extent.signs(), hull), iceVariant, iceScale, eggHeight);
         float beneath = EnemyStateFrameBuilder.beneath(active, scale * extent.beneath(), iceVariant, iceScale, eggHeight);
         float ringRadius = EnemyStateFrameBuilder.ringRadius(active, scale * SELECTION_RING_SCALE_FRACTION, iceVariant,
                 iceScale, eggWidth, eggHeight);

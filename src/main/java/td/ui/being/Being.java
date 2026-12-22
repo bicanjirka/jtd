@@ -2,41 +2,79 @@ package td.ui.being;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 /**
- * A being as it stands in one pose, facing {@code +x} on its ground centre: its masses, what falls or flies off it
- * ({@code shed}, painted with it but no part of its body), how far it hovers over its shadow, how wide that shadow is, and
- * the bones it declares, all in body radii. One may declare that it has none, where
- * one that declares nothing shows bones read off its masses.
+ * A being as it stands in one pose, facing {@code +x} on its ground centre: the hand it is painted by, its masses in the
+ * order they were laid, how far it hovers over its shadow, how wide that shadow is, and the bones it declares, all in body
+ * radii. One may declare that it has none, where one that declares nothing shows bones read off its masses.
  */
-public record Being(List<BeingPart> parts, List<BeingPart> shed, double hover, double shadow, Optional<List<Bone>> bones) {
+public record Being(Style style, List<Mass> masses, double hover, double shadow, Optional<List<Bone>> bones) {
 
-    public Being {
-        parts = List.copyOf(parts);
-        shed = List.copyOf(shed);
-        bones = bones.map(List::copyOf);
-    }
+    /** A long tail or antenna shouldn't lift the signs off the body they belong to. */
+    private static final double SIGNS_LIMIT = 1.3;
 
-    /** A being that sheds nothing, whose bones are read off its masses. */
-    public Being(List<BeingPart> parts, double hover, double shadow) {
-        this(parts, List.of(), hover, shadow, Optional.empty());
-    }
-
-    /** All that is painted of it: its own masses, then what it sheds. */
-    List<BeingPart> painted() {
-        return this.shed.isEmpty() ? this.parts : Stream.concat(this.parts.stream(), this.shed.stream()).toList();
+    /** The hand a being is painted by: how each of its matters (soft, stone, cut faces, light) takes the light. */
+    public enum Style {
+        /** Gouache: planes of shade and light with brush dabs over them. */
+        PAINTED,
+        /** Round and smooth in two or three flat tones with crisp edges; a cut face keeps its tone as the being turns. */
+        SMOOTH
     }
 
     /**
-     * How far this being reaches round its point, whichever way it faces, in body radii: its body alone, since what it
-     * sheds comes and goes.
+     * One part of a being. One with a {@code seat} lies before or behind its neighbours as if it stood at that point, so
+     * what sits on a body goes with the body however the being turns; of two on one seat the later laid is in front.
+     * One that is {@code shed} has fallen or flown off it.
+     */
+    record Mass(BeingPart part, Optional<BeingPoint> seat, boolean shed) {
+
+        static Mass of(BeingPart part) {
+            return new Mass(part, Optional.empty(), false);
+        }
+
+        Mass turned(double cos, double sin, double by) {
+            return new Mass(this.part.turned(cos, sin, by), this.seat.map(point -> point.turned(cos, sin, by)), this.shed);
+        }
+
+        Mass squashed(double height, double width) {
+            return new Mass(this.part.squashed(height, width), this.seat.map(point -> point.squashed(height, width)), this.shed);
+        }
+
+        /** Nearer the eye is later: further down the board, or higher. */
+        double depth() {
+            return this.seat.map(point -> point.y() + point.z()).orElseGet(() -> PlacedMass.depth(this.part));
+        }
+    }
+
+    public Being {
+        masses = List.copyOf(masses);
+        bones = bones.map(List::copyOf);
+    }
+
+    /** A being painted in gouache that sheds nothing, whose bones are read off its masses. */
+    public Being(List<BeingPart> parts, double hover, double shadow) {
+        this(Style.PAINTED, parts.stream().map(Mass::of).toList(), hover, shadow, Optional.empty());
+    }
+
+    /** Its own parts, without what it sheds. */
+    public List<BeingPart> parts() {
+        return this.masses.stream().filter(mass -> !mass.shed()).map(Mass::part).toList();
+    }
+
+    /** What falls or flies off it: painted with it but no part of its body. */
+    public List<BeingPart> shed() {
+        return this.masses.stream().filter(Mass::shed).map(Mass::part).toList();
+    }
+
+    /**
+     * How far this being reaches round its point, whichever way it faces, in body radii: its body alone, since what
+     * it sheds comes and goes.
      */
     public BodyExtent extent() {
         double reach = this.shadow;
         double above = 0;
         double beneath = 0;
-        for (BeingPart part : this.parts) {
+        for (BeingPart part : this.masses.stream().filter(mass -> !mass.shed()).flatMap(mass -> mass.part().stretches().stream()).toList()) {
             double radius = radiusOf(part);
             for (BeingPoint corner : corners(part)) {
                 double plan = Math.hypot(corner.x(), corner.y()) + radius;
@@ -47,7 +85,11 @@ public record Being(List<BeingPart> parts, List<BeingPart> shed, double hover, d
             }
         }
         // What wraps a standing being must also reach from its feet to its top.
-        return BodyExtent.of(Math.max(reach, (above + beneath) / 2), above, beneath, 0, (above - beneath) / 2);
+        boolean smooth = this.style == Style.SMOOTH;
+        // What hangs under a flier leaves its veil, and the floor between the two, to be seen.
+        double lowest = smooth && this.hover > 0 ? Math.max(beneath, SmoothPainter.shadowOf(this, 1).getMaxY()) : beneath;
+        return BodyExtent.of(Math.max(reach, (above + beneath) / 2), above, lowest, 0, (above - beneath) / 2,
+                Math.min(above, SIGNS_LIMIT + (smooth ? BeingPainter.LIFT * this.hover : 0)));
     }
 
     private static List<BeingPoint> corners(BeingPart part) {
@@ -58,8 +100,9 @@ public record Being(List<BeingPart> parts, List<BeingPart> shed, double hover, d
             case BeingPart.Limb limb -> List.of(limb.from(), limb.to());
             case BeingPart.Plate plate -> spread(plate.middle(), plate.across(), plate.up());
             case BeingPart.Veil veil -> spread(veil.middle(), veil.across(), veil.up());
-            // A halo is light, not body: nothing measures round it.
-            case BeingPart.Halo _ -> List.of();
+            // A halo is light, not body, and a band lies on a mass: nothing measures round them.
+            case BeingPart.Halo _, BeingPart.Band _ -> List.of();
+            case BeingPart.Bend bend -> bend.path().stream().map(BeingPart.Knot::at).toList();
             case BeingPart.Mark mark -> mark.path();
             case BeingPart.Facet facet -> facet.corners();
         };
@@ -71,7 +114,9 @@ public record Being(List<BeingPart> parts, List<BeingPart> shed, double hover, d
             case BeingPart.Limb limb when limb.upright() -> Math.max(limb.fromRadius(), limb.toRadius())
                     + Math.hypot(limb.to().x() - limb.from().x(), limb.to().y() - limb.from().y()) / 2;
             case BeingPart.Limb limb -> Math.max(limb.fromRadius(), limb.toRadius());
-            case BeingPart.Plate _, BeingPart.Veil _, BeingPart.Halo _, BeingPart.Mark _, BeingPart.Facet _ -> 0;
+            case BeingPart.Plate _, BeingPart.Veil _, BeingPart.Halo _, BeingPart.Mark _, BeingPart.Facet _,
+                 BeingPart.Band _ -> 0;
+            case BeingPart.Bend bend -> bend.path().stream().mapToDouble(BeingPart.Knot::radius).max().orElse(0);
         };
     }
 
