@@ -36,7 +36,7 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The Burst's spells: the Thunderstrike's and the Storm Cloud's storm, the Shockwave's ring, the Effigy's doll, the Doom's bite | Shipped 2026-12-21 |
 | The ice on a frozen enemy, in all three ices, and its breaking: the colour pass | Shipped 2026-12-21 |
 | The player's spells in hand: every aim, its marks and the casting tower, the spells' tiles, a spell's pip on every tower that casts one | Shipped 2026-12-22 |
-| The towers' new spells: the Air Strike's plane and the shells it drops, Lightfall's thrown light, the Menhir's stone | Polished 2026-12-22, strict review's findings fixed, owner's review open |
+| The towers' new spells: the Air Strike's plane and the shells it drops, Lightfall's thrown light, the Menhir's stone | Shipped 2026-12-22 |
 | The Rift's spells: the Tether's cord and loop on an enemy and on a tower, the Breach's pit, the holes it takes and gives back through | Built 2026-12-22, reviewed and fixed |
 | The Aerie's nest and birds, and what is left over | Not started |
 

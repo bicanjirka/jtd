@@ -10,7 +10,7 @@ commit; Fable reviewed the foundation and, in phase 14, the whole branch, and it
 spell book's allocations, a locked Breach). The `--full` run is WITHIN every limit (tick p99 0.40 ms, frame build p99
 0.54 ms, paint at 2x p99 12.2 ms); the short runs after the polish, with each new node picked, were no slower than
 their bases. The live pass found that a level's spell tile had no tooltip (fixed) and the Menhir's single-file crowd
-(Q33). Not seen live: the system's key repeat and the tap's feel, a non-US layout, and a cast during a boss's turn (no
+(Q33, kept by the owner). Not seen live: the system's key repeat and the tap's feel, a non-US layout, and a cast during a boss's turn (no
 boss can be staged from the driver); a cast while paused waited and landed as play resumed. What is left is in
 `TODO.md`: "Balance the player spells" and "Weak spots of the player spells' looks".
 
