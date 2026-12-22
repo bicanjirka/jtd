@@ -18,13 +18,13 @@ THUNDER_CLAP = sound(
           below=150, fall=9, gain=-7),
     heard="r", level=("peak", -3), seconds=6.0, space="thunder", air=-15, drive=3,
     standing={"LOUD": "meant as the level's loudest sound, and set by its peak like all thunder"},
-    listen_for="One huge clap right above, then its roll: whether it is one event and not a crack with a rumble beside it, on "
-               "headphones and on the laptop.")
+    listen_for="On headphones, then on the laptop: is it one event, or a crack with a rumble beside it? Is it near, and huge enough "
+               "for the level's loudest moment?")
 
 THUNDER_CLAP_HEAVIER = version(
     THUNDER_CLAP, "heavier", low=dict(gain=0), air=-10,
-    listen_for="The same clap with 7 dB more under 150 Hz and a longer roll: whether the weight helps on headphones, and whether "
-               "the clap loses its edge.")
+    listen_for="Against the first take, on headphones and on the laptop: does more weight in the lows help, or does the clap lose "
+               "its edge?")
 
 TWIN_FALLS = sound(
     "boss.twin.falls",
@@ -37,8 +37,7 @@ TWIN_FALLS = sound(
     layer("drops", grains([(0, 45), (0.5, 14), (1.3, 5), (2, 0)], hz=(1100, 3200), fall=(0.01, 0.035), spread=14), at=0.15, fall=6,
           gain=-18),
     heard="r", level="big", seconds=2.5, air=-17, drive=3,
-    listen_for="A hit, then everything is gone: the last drops of the rain stop and a low D is left. Whether the silence "
-               "after it is felt, and whether the hit is heavy without being a drum.")
+    listen_for="To its very end: is it felt that everything is gone, the rain too? Is the hit heavy, or is it a drum?")
 
 
 def pulse(i):
@@ -55,8 +54,8 @@ def pulse(i):
 BOND_COUNT = sequence(
     "boss.bond.count", [pulse(i) for i in range(10)],
     heard="r", level="big", seconds=0.6, air=-18, drive=2, trim=[round(-7 + 7 * i / 9, 2) for i in range(10)],
-    listen_for="All ten in order, a second apart: whether each is a step tighter than the last, whether the tenth makes you "
-               "hurry, and that none of them tells how it ends.")
+    listen_for="All ten in order, a second apart: is each a step tighter than the last? Does the tenth make you hurry? Does any of "
+               "them tell how it ends?")
 
 REBORN = sound(
     "boss.reborn",
@@ -65,12 +64,12 @@ REBORN = sound(
     layer("low", tone(note("D2")), attack=0.004, hold=0.12, fall=0.7, gain=-5, drive=6),
     layer("rise", noise("pink"), at=0.1, around=[(0, 250), (1.6, 2200), (2.4, 3200)], q=0.8,
           level=[(0, -24), (1.5, 0), (1.8, -3), (2.7, -60)], gain=-13),
-    layer("call", tone([(0, note("D3")), (0.5, note("D3")), (1.5, note("D4")), (2.7, note("D4"))], "saw", voices=(-7, 6)), at=0.1,
+    layer("call", tone([(0, note("D3")), (0.5, note("D3")), (1.5, note("D4")), (2.7, note("D4"))], "saw"), at=0.1,
           below=[(0, 300), (1.5, 2400), (2.7, 900)], level=[(0, -20), (1.5, 0), (1.9, -4), (2.7, -60)], gain=-11),
-    layer("fifth", tone(note("A3"), "saw", voices=(-5, 7)), at=0.6, below=[(0, 300), (1.0, 1800), (2.2, 700)],
+    layer("fifth", tone(note("A3"), "saw"), at=0.6, below=[(0, 300), (1.0, 1800), (2.2, 700)],
           level=[(0, -30), (1.0, 0), (1.4, -4), (2.2, -60)], gain=-15),
     heard="r", level="big", seconds=3.0, air=-15, drive=3,
-    listen_for="A strike at once, then something rising to D while the music returns: whether it says stronger and not only "
-               "again, and whether the rise leaves room for the music.")
+    listen_for="With the music returning under it: does it say stronger, or only again? Do strike and rise belong together? Does the "
+               "rise leave room for the music?")
 
 SOUNDS = [THUNDER_CLAP, THUNDER_CLAP_HEAVIER, TWIN_FALLS, BOND_COUNT, REBORN]

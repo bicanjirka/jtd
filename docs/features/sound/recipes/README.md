@@ -21,6 +21,7 @@ Any of these that moves takes points `[(seconds, value), ...]` or `wander(low, h
 - Variant 1 is the recipe as written; `vary` spreads the others. A pitched signal leaves `pitch` out, so it stays in key.
 - Every random number hangs on the id, the variant and the layer's name (a named `wander`: on its name). Change one layer and
   the others stay; rename it and it is drawn anew.
+- Detuned `voices` start at chance phases and can cancel a note's lowest partial for its whole length: a signal takes one voice.
 - A layer without `fall` in a loop is a bed. Detuned `voices` in a loop beat in a regular cycle: use one voice whose pitch wanders.
 - Two wanderers with the same name and hold move together: a gust's `level` and its `below`.
 - `version(SOUND, "heavier", low=dict(gain=0))` is the second take to offer; `sequence(id, [layers, layers...])` is played in order.

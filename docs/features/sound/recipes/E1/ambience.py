@@ -14,7 +14,7 @@ RAIN_LOOP = sound(
     layer("mid", grains(wander(10, 60, (0.2, 1.6)), hz=(1200, 4000), fall=(0.01, 0.035), wide=0.7), below=6500, gain=-9),
     layer("near", grains(wander(0.5, 9, (0.3, 2.5)), hz=(700, 3000), fall=(0.012, 0.045), spread=14, wide=0.95), below=6500, gain=-13),
     heard="always", level="ambience", loop=20.0, stereo=True, air=-9,
-    listen_for="Rain on rock against a hiss: the single drops near you, whether anything repeats, and the join.",
+    listen_for="Is it rain on rock, or a hiss? Can single drops be told near you? Does anything repeat, and is the join heard?",
     standing={"SHORT": "a sketch length, enough to judge the way; the final bed is 45 to 90 s"})
 
 # Level from 125 Hz to 2 kHz; each layer's own filter takes the highs away, and a gust gives them back.
@@ -32,8 +32,7 @@ WIND_LOOP = sound(
     layer("edge", noise(WIND, wide=0.8), above=600, below=wander(1200, 5000, (0.4, 2.2)), level=wander(-15, 4, SHAKE), gain=-4,
           dry=True),
     heard="always", level="ambience", loop=30.0, stereo=True, air=None,
-    listen_for="Gusts over bare rock: whether they come and go by chance or on a beat, whether anything whistles or hisses "
-               "like static, and the join.")
+    listen_for="Do the gusts come and go by chance, or on a beat? Does anything whistle, or hiss like static? Is the join heard?")
 
 # Recorded rolls never glide: they jump by 4 to 6 dB several times a second inside slow surges of 10 dB and more. So many short
 # swells lie under one uneven motion that lows and highs share.
@@ -45,15 +44,14 @@ THUNDER_FAR = sound(
     layer("laptop", grains(7, hz=(200, 520), fall=(0.15, 1.2), spread=24, rise=0.03, wide=0.5), above=200, below=600, gain=-6, **SURGE),
     heard="r", level=("peak", -14), seconds=20.0, variants=4, stereo=True, space="thunder", air=-14, drive=2,
     vary=dict(gain=1, time=5, colour=8),
-    listen_for="Thunder far behind the ridge, rolling away: whether the surges are uneven like weather, and whether anything is "
-               "left of it on the laptop's own speakers.",
+    listen_for="Is it far behind the ridge, and does it roll away? Are its surges uneven like weather? Is enough left of it on the "
+               "laptop's own speakers?",
     standing={"LATE": "a far roll swells out of nothing, and nothing on the screen waits for it",
-              "LONG": "far thunder rolls for 14 s and more, plays rarely and lies under everything",
-              "BASS ONLY": "recorded far thunder is nearly all low; this take asks whether that is worth losing it on a laptop"})
+              "LONG": "far thunder rolls for 14 s and more, plays rarely and lies under everything"})
 
 THUNDER_FAR_HEAVIER = version(
-    THUNDER_FAR, "heavier", laptop=None, roll=dict(below=110),
-    listen_for="The same rolls with nearly everything over 200 Hz taken away: whether they lie farther off and heavier on "
-               "headphones, and whether anything is left on the laptop.")
+    THUNDER_FAR, "heavier", laptop=dict(gain=-10), roll=dict(below=110, hold=14.0, fall=6.0),
+    listen_for="Against the first take, on headphones and on the laptop: is it heavier and farther off, or only duller? Does it stay "
+               "too long?")
 
 SOUNDS = [RAIN_LOOP, WIND_LOOP, THUNDER_FAR, THUNDER_FAR_HEAVIER]
