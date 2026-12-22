@@ -63,6 +63,7 @@ input[type=checkbox] { width: 20px; height: 20px; }
 .stem { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 4px 14px; align-items: center; border-top: 1px solid var(--line); padding-top: 8px; }
 .stem > p { grid-column: 1 / -1; }
 .now { font-size: 20px; font-weight: 500; }
+.tries { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; margin-top: 12px; }
 .unmade { margin: 12px 0 0; padding: 0; list-style: none; color: var(--soft); font-size: 14px; columns: 340px; column-gap: 24px; }
 .unmade li { break-inside: avoid; padding: 5px 0; }
 .wide { max-width: 860px; margin-top: 14px; }

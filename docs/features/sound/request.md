@@ -26,3 +26,16 @@ Fable orchestrates and judges.)
 
 (Sent after a note that the Fable verifier of the plan had seen only the journal's summary of the request,
 not the request itself.)
+
+> RE: and all reviewers will read that request file from now on - no it is not needed, as far as no important detail got lost, your transcription is surely better
+
+(Sent after the Opus comparison. Reviewers work from the journal's section 1.)
+
+> sound mechanics ideas, you tell me if doable:
+> - music intensifying with boss health decreasing
+> - during pause, music is calming, either slowing and becoming ambient, or like to dive underwater or to cover one's ears
+> - sand time-related level have boss and enemies with time rewind abilities, music may go backwards (or sound like it is going backwards) (similar sound mechanic was in the game Braid where time reversal was the main mechanic of the game)
+> - ...
+
+(Sent on Dec 22 at about 23:35, while round 1 of the first set was being made. Answered: all three are
+doable; each is in `sound-map.md` under "Mechanics" and can be tried in the catalogue.)

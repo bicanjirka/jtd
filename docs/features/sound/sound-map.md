@@ -17,6 +17,25 @@ working names. A rank is the same sound made lower, longer or fuller, so it adds
 
 **Source.** GAMEPLAY, CONTENT and WAVE-SCRIPTS are in `docs/`; first-set is `docs/features/sound/first-set.md`.
 
+## Mechanics: what the music and the mix do with the game
+
+Not events with a sound of their own, but ways the whole sound follows the game's state. The first three are the
+owner's ideas (Dec 22); the rest come from the research or from this map. Each can be tried in the catalogue before
+it is decided. All of them ask for one thing of the game's playback: a mixer of its own, with every stem of a music
+set running on one clock.
+
+| Mechanic | What the player hears | What it takes | How it can fail |
+|---|---|---|---|
+| **A boss's health drives the music** (owner) | The boss's music grows as its health falls: a layer joins at each step | The boss's music written as three or four layers that each sound finished with those under them; the layers fade in at thresholds of health or at the boss's own phases | A boss that heals makes the layers come and go ("pumping"): a layer that has joined stays. More than four steps are not heard as steps |
+| **Pause calms the sound** (owner) | On pause everything dulls as under water or behind covered ears and the effects stop; or the music slows down and sinks, as a tape that stops, and spins up again on resume | Dulled: one low-pass filter and a drop in level on the whole mix, a few lines. Slowed: the mixer reads the music slower, pitch falling with it; all stems share the clock, so they stay in step | The slowed form must not be taken for a boss's standstill, which is its own moment (near silence). Slowing without the pitch falling is not practical |
+| **Time turned back plays the sound backwards** (owner) | On The Last Hour, as the boss turns time back, the last seconds of everything heard run backwards, then the music goes on from where time now stands; so for the player's own Yesterday | The mixer keeps the last few seconds of its own output and reads them backwards for as long as the game stands still; no extra music is written | Fit for what is rare and large (the boss's every fifteen seconds, a spell). The small Timekeepers rewind every seven seconds each: they get a short sound made backwards, not the music |
+| The level's music follows the wave | Building: the bed. A wave: bed and pulse. Late rounds or lives being lost: all three | Three layers a level (first set) | A thin bed; a full mix that buries the effects |
+| The game stands still | A boss's standstill drops the music to near nothing and returns on the event | The states of a boss's music (first set, the twins' table) | Mistaken for pause if both sound alike |
+| A raised game speed | Effects come closer together and are thinned by the limits; the music keeps its tempo and pitch | Limits counted in real time | Sped-up music or effects tire at once |
+| Where on the board | A sound is heard left or right as its place on the board is | A pan from the cell's column, never fully to one side | Wide pans tire on headphones |
+| A tower that is stopped sounds stopped | A jammed, blinded or iced tower's own shots are duller or absent, so the ear tells which towers still fight | A second, duller take of a shot, or a filter on that tower's voice | One more thing to tell apart in a busy wave |
+| The blinding clap dulls the player's ears too | After the Thunderclap the whole mix is dull for a moment, then clears | The pause's filter, driven by the event | Used often it tires; one boss only |
+
 ## 1. The player's acts
 
 | Event | What happens | How often | Proposed | Shares | Source |

@@ -2,10 +2,11 @@
 /* Plays the catalogue's sounds: single voices, loops, layered music that follows a table of states, a scripted wave.
    It knows no page element; catalogue.js hands it files and reads its state. */
 const Engine = (() => {
-  const CACHE_BYTES = 350e6;
+  const CACHE_BYTES = 350e6, BLOCK = 4096, KEPT_SECONDS = 5;
   const buffers = new Map();
   const live = new Set();
-  let ctx = null, master = null, meter = null, samples = null;
+  const blocks = [];
+  let ctx = null, master = null, filter = null, output = null, recorder = null, meter = null, samples = null, pressed = null;
 
   async function open(rate) {
     if (!ctx) {
@@ -15,8 +16,22 @@ const Engine = (() => {
       meter = ctx.createAnalyser();
       meter.fftSize = 8192;
       samples = new Float32Array(meter.fftSize);
-      master.connect(ctx.destination);
-      master.connect(meter);
+      filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = ctx.sampleRate / 2;
+      // For a low-pass this is in decibels: no bump at the cut-off.
+      filter.Q.value = -3;
+      output = ctx.createGain();
+      master.connect(filter).connect(output).connect(ctx.destination);
+      output.connect(meter);
+      // Deprecated, but it needs no module file, which the host's sandbox may refuse. It only listens: a block it
+      // misses is missing when time is turned back and nowhere else.
+      recorder = ctx.createScriptProcessor(BLOCK, 2, 2);
+      recorder.onaudioprocess = ({inputBuffer: input}) => {
+        blocks.push([input.getChannelData(0).slice(), input.getChannelData(1).slice()]);
+        if (blocks.length * BLOCK > KEPT_SECONDS * ctx.sampleRate) blocks.shift();
+      };
+      master.connect(recorder).connect(ctx.destination);
     }
     if (ctx.state !== 'running') await ctx.resume();
   }
@@ -65,47 +80,145 @@ const Engine = (() => {
     return new Map(loaded);
   }
 
-  function voice(buffer, {when = now(), offset = 0, gain = 1, rate = 1, loopSeconds = 0, to = master} = {}) {
-    const source = ctx.createBufferSource(), level = bus(gain, to);
-    source.buffer = buffer;
-    source.playbackRate.value = rate;
-    if (loopSeconds) {
-      source.loop = true;
-      source.loopEnd = Math.min(loopSeconds, buffer.duration);
+  /**
+   * One sound that plays. A voice of a crew can be cut off and sounded again later from another place: its times are
+   * those of the music it belongs to, and shift with it.
+   */
+  class Voice {
+    constructor(buffer, {when, offset, gain, rate, loopSeconds, to}) {
+      Object.assign(this, {buffer, offset, gain, rate, to, starts: when, made: now(), stops: []});
+      this.loop = loopSeconds && Math.min(loopSeconds, buffer.duration);
+      this.ends = this.natural();
+      this.sound(when, offset);
     }
-    source.connect(level);
-    source.start(when, offset);
-    const played = {
-      level, starts: when,
-      ends: loopSeconds ? Infinity : when + (buffer.duration - offset) / rate,
-      stop(at = now(), fade = 0.02) {
-        const from = Math.max(at, now());
-        level.gain.setTargetAtTime(0, from, fade / 4);
-        source.stop(from + fade);
-        played.ends = Math.min(played.ends, from + fade);
+    natural() {
+      return this.loop ? Infinity : this.starts + (this.buffer.duration - this.offset) / this.rate;
+    }
+    sound(when, offset, climb = 0) {
+      const source = ctx.createBufferSource(), level = bus(this.gain, this.to);
+      source.buffer = this.buffer;
+      source.playbackRate.value = this.rate;
+      if (this.loop) {
+        source.loop = true;
+        source.loopEnd = this.loop;
       }
-    };
-    live.add(played);
-    source.onended = () => { live.delete(played); level.disconnect(); };
+      if (climb) {
+        source.playbackRate.setValueAtTime(0.001, when);
+        source.playbackRate.linearRampToValueAtTime(this.rate, when + climb);
+      }
+      if (offset !== this.offset) {
+        level.gain.setValueAtTime(0, when);
+        level.gain.linearRampToValueAtTime(this.gain, when + 0.01);
+      }
+      source.connect(level);
+      source.start(when, offset);
+      Object.assign(this, {source, level});
+      live.add(this);
+      source.onended = () => {
+        level.disconnect();
+        if (this.source === source) live.delete(this);
+      };
+    }
+    stop(at = now(), fade = 0.02) {
+      const from = Math.max(at, now());
+      this.stops.push({made: now(), at: from, fade});
+      this.fall(from, fade);
+      this.ends = Math.min(this.ends, from + fade);
+    }
+    fall(from, fade) {
+      this.level.gain.setTargetAtTime(0, from, fade / 4);
+      this.source.stop(from + fade);
+    }
+    /** Silences it for now, without ending it: at once, or sinking to a standstill as a tape does. */
+    freeze(sink) {
+      const time = now();
+      if (this.ends <= time) return;
+      if (this.starts > time) this.source.stop();
+      else if (sink) {
+        this.source.playbackRate.setValueAtTime(this.rate, time);
+        this.source.playbackRate.linearRampToValueAtTime(0.001, time + sink);
+        this.fall(time + sink - 0.15, 0.15);
+      } else this.fall(time, 0.03);
+    }
+    /** Sounds again as it stood at `memory`, its times moved by `shift`; the clock of the music reaches full speed after `climb`. */
+    revive(memory, shift, when, climb) {
+      this.starts += shift;
+      this.made += shift;
+      this.stops = this.stops.filter(stop => stop.made <= memory).map(stop => ({made: stop.made + shift, at: stop.at + shift, fade: stop.fade}));
+      this.ends = Math.min(this.natural(), ...this.stops.map(stop => stop.at + stop.fade));
+      const played = when + climb / 2 - this.starts;
+      if (this.ends <= when + climb / 2) return;
+      if (played <= 0) this.sound(Math.max(this.starts, when), this.offset);
+      else {
+        const offset = this.offset + played * this.rate;
+        this.sound(when, this.loop ? offset % this.loop : offset, climb);
+      }
+      for (const {at, fade} of this.stops) this.fall(Math.max(at, when), fade);
+    }
+  }
+  function voice(buffer, {when = now(), offset = 0, gain = 1, rate = 1, loopSeconds = 0, to = master, crew = null} = {}) {
+    const played = new Voice(buffer, {when, offset, gain, rate, loopSeconds, to});
+    crew?.add(played);
     return played;
+  }
+  /** The voices of one part of the mix, those that ended a moment ago too, since time may be turned back to them. */
+  class Crew {
+    constructor() {
+      this.voices = [];
+    }
+    add(played) {
+      this.voices = this.voices.filter(v => v.ends > now() - KEPT_SECONDS);
+      this.voices.push(played);
+    }
+    freeze(sink) {
+      this.voices.forEach(v => v.freeze(sink));
+    }
+    revive(memory, shift, when, climb) {
+      this.voices = this.voices.filter(v => v.made <= memory);
+      this.voices.forEach(v => v.revive(memory, shift, when, climb));
+    }
   }
   function silence() {
     for (const played of live) played.stop();
+    if (ctx) dull(null);
+  }
+  /** One low-pass filter and a drop in level on the whole mix; null opens it again. */
+  function dull(form) {
+    const time = now(), seconds = (form || pressed)?.seconds;
+    if (form === pressed) return;
+    const values = by => [by ? by.hz : ctx.sampleRate / 2, amp(by ? by.db : 0)], from = values(pressed), to = values(form);
+    [filter.frequency, output.gain].forEach((param, i) => {
+      param.cancelScheduledValues(0);
+      param.setValueAtTime(from[i], time);
+      param.exponentialRampToValueAtTime(to[i], time + seconds);
+    });
+    pressed = form;
+  }
+  /** The last seconds of the whole mix, as they were heard. */
+  function heard(seconds) {
+    const length = Math.min(Math.round(seconds * ctx.sampleRate), blocks.length * BLOCK);
+    const buffer = ctx.createBuffer(2, Math.max(length, 1), ctx.sampleRate);
+    for (let side = 0; side < 2; side++) {
+      const all = new Float32Array(blocks.length * BLOCK);
+      blocks.forEach((block, i) => all.set(block[side], i * BLOCK));
+      buffer.copyToChannel(all.subarray(all.length - length), side);
+    }
+    return buffer;
   }
 
   /** A loop with its start and its dying away, if it has them. `loaded` maps a file's src to its buffer. */
-  function hold(files, loaded, {when = now() + 0.02, gain = 1, to = master, offset = 0} = {}) {
+  function hold(files, loaded, {when = now() + 0.02, gain = 1, to = master, offset = 0, crew = null} = {}) {
     const part = name => files.find(file => file.part === name), body = files.find(file => !file.part);
     const first = part('start'), last = part('end');
     const begins = first ? when + first.seconds : when;
-    const voices = first ? [voice(loaded.get(first.src), {when, gain, to})] : [];
-    if (body) voices.push(voice(loaded.get(body.src), {when: begins, offset, gain, to, loopSeconds: body.seconds}));
+    const voices = first ? [voice(loaded.get(first.src), {when, gain, to, crew})] : [];
+    if (body) voices.push(voice(loaded.get(body.src), {when: begins, offset, gain, to, crew, loopSeconds: body.seconds}));
     return {
       begins,
       level: value => voices.forEach(v => glide(v.level, value)),
       stop(at = now()) {
         voices.forEach(v => v.stop(at, last ? 0.06 : 0.03));
-        if (last) voices.push(voice(loaded.get(last.src), {when: Math.max(at, now()), gain, to}));
+        if (last) voices.push(voice(loaded.get(last.src), {when: Math.max(at, now()), gain, to, crew}));
       }
     };
   }
@@ -122,7 +235,7 @@ const Engine = (() => {
       return time >= ramp.end ? ramp.to : ramp.from + (ramp.to - ramp.from) * (time - ramp.start) / (ramp.end - ramp.start);
     }
     move(value, when, seconds) {
-      const from = this.at(when), time = now();
+      const from = this.at(when);
       this.ramps = this.ramps.filter(r => r.start < when);
       const last = this.ramps.at(-1);
       if (last.end > when) {
@@ -130,6 +243,17 @@ const Engine = (() => {
         last.end = when;
       }
       this.ramps.push({from, to: value, start: when, end: when + Math.max(seconds, 0.005)});
+      this.write();
+    }
+    aim() {
+      return this.ramps.at(-1).to;
+    }
+    recall(ramps, shift) {
+      this.ramps = ramps.map(ramp => ({...ramp, start: ramp.start + shift, end: ramp.end + shift}));
+      this.write();
+    }
+    write() {
+      const time = now();
       this.param.cancelScheduledValues(0);
       this.param.setValueAtTime(this.at(time), time);
       for (const ramp of this.ramps.filter(r => r.end > time)) {
@@ -160,6 +284,8 @@ const Engine = (() => {
       Object.assign(this, {table, stems, ambience, find, bar: 240 / (bpm || 120)});
       this.steps = [];
       this.passing = [];
+      this.reached = 1;
+      this.crew = new Crew();
       this.sometimes = ambience.sometimes.map(rule => ({...rule, voice: null}));
     }
     files() {
@@ -177,12 +303,12 @@ const Engine = (() => {
         const volume = bus(1, this.music);
         if (once.has(stem)) return {stem, volume, file};
         const gate = bus(0, volume);
-        voice(loaded.get(file.src), {when: this.origin, loopSeconds: file.seconds, to: gate});
+        voice(loaded.get(file.src), {when: this.origin, loopSeconds: file.seconds, to: gate, crew: this.crew});
         return {stem, volume, fader: new Fader(gate.gain, 0)};
       });
       this.under = this.ambience.loops.filter(id => this.find(id)).map(id => {
         const {files, gain} = this.find(id), gate = bus(0, this.beds);
-        hold(files, loaded, {when: opening, gain, to: gate});
+        hold(files, loaded, {when: opening, gain, to: gate, crew: this.crew});
         return {id, fader: new Fader(gate.gain, 0)};
       });
       this.sometimes.forEach(rule => { rule.next = opening + between(rule.first); });
@@ -203,7 +329,7 @@ const Engine = (() => {
       const seconds = fade ?? (state.fade_bars ?? 1) * this.bar;
       for (const gate of this.gates) {
         if (gate.fader) gate.fader.move(state.stems.includes(gate.stem) ? amp(state.quieter_db?.[gate.stem] || 0) : 0, when, seconds);
-        else if (state.once?.includes(gate.stem)) voice(this.loaded.get(gate.file.src), {when, to: gate.volume});
+        else if (state.once?.includes(gate.stem)) voice(this.loaded.get(gate.file.src), {when, to: gate.volume, crew: this.crew});
       }
       for (const bed of this.under) bed.fader.move(silent.includes(bed.id) ? 0 : 1, when, Math.max(seconds, 0.1));
       for (const rule of this.sometimes) if (silent.includes(rule.id)) rule.voice?.stop(when, 0.5);
@@ -214,7 +340,7 @@ const Engine = (() => {
         if (!found) continue;
         const wait = shot.at_end_of ? this.stems[shot.at_end_of]?.seconds || 0 : 0;
         const file = found.files[pick(found.files.length, -1)];
-        voice(this.loaded.get(file.src), {when: when + wait, gain: found.gain, to: this.music});
+        voice(this.loaded.get(file.src), {when: when + wait, gain: found.gain, to: this.music, crew: this.crew});
       }
       this.steps.push({name, when});
       this.next = null;
@@ -222,7 +348,7 @@ const Engine = (() => {
       if (state.after) {
         const {stem, seconds: rest, go} = state.after;
         const length = stem ? this.stems[stem]?.seconds || 0 : rest;
-        this.next = {name: go, at: this.landing(go, when + length)};
+        this.next = {name: go, at: this.landing(go, when + length), byGame: !stem};
       }
     }
     /** The owner's choice: lands at once or on the next bar line, as the state asks. */
@@ -230,6 +356,51 @@ const Engine = (() => {
       const time = now() + 0.03;
       if (this.steps.at(-1).when > time) this.steps.pop();
       this.enter(name, this.landing(name, time));
+    }
+    /** The layers a boss's health has brought in: at the start those of its value, later more, or fewer if `stays` is off. */
+    followHealth(value, stays) {
+      const state = this.table.states.health, steps = state.steps;
+      const reached = steps.filter(step => value <= step.at).length;
+      const going = this.steps.at(-1).name === 'health';
+      this.reached = stays && going ? Math.max(this.reached, reached) : reached;
+      state.stems = steps.slice(0, this.reached).flatMap(step => step.stems);
+      if (!going) this.enter('health', Math.max(now() + 0.03, this.origin));
+    }
+    layHealth() {
+      const {name, stems} = {name: this.status().name, ...this.table.states.health};
+      if (name !== 'health') return;
+      for (const {stem, fader} of this.gates) {
+        const wanted = stems.includes(stem) ? 1 : 0;
+        if (fader && fader.aim() !== wanted) fader.move(wanted, now(), this.bar);
+      }
+    }
+    /** What only the game moves (a count, a standstill) waits while the music goes on. */
+    holdGame(held) {
+      if (held) {
+        this.heldAt = now();
+        this.countHeld = this.count?.held === null;
+        if (this.countHeld) this.holdCount(true);
+        return;
+      }
+      if (this.countHeld) this.holdCount(false);
+      if (this.next?.byGame) this.next.at += now() - Math.max(this.heldAt, this.steps.at(-1).when);
+      this.heldAt = null;
+    }
+    remember() {
+      return {
+        time: now(), origin: this.origin, steps: [...this.steps], next: this.next, count: this.count && {...this.count}, passing: [...this.passing],
+        ramps: [...this.gates, ...this.under].map(({fader}) => fader && fader.ramps.map(ramp => ({...ramp}))), weather: this.sometimes.map(rule => ({...rule}))
+      };
+    }
+    recall(memory, shift) {
+      const later = (thing, field) => thing && {...thing, [field]: thing[field] + shift};
+      this.origin = memory.origin + shift;
+      this.steps = memory.steps.map(step => later(step, 'when'));
+      this.next = later(memory.next, 'at');
+      this.count = later(memory.count, 'next');
+      this.passing = memory.passing;
+      this.sometimes = memory.weather.map(rule => later(rule, 'next'));
+      [...this.gates, ...this.under].forEach(({fader}, i) => fader?.recall(memory.ramps[i], shift));
     }
     holdCount(held) {
       if (!this.count || held === (this.count.held !== null)) return;
@@ -246,14 +417,15 @@ const Engine = (() => {
         return;
       }
       const found = this.find(count.id), file = found?.files[count.done];
-      if (file) this.passing.push(voice(this.loaded.get(file.src), {when, gain: found.gain, to: this.music}));
+      if (file) this.passing.push(voice(this.loaded.get(file.src), {when, gain: found.gain, to: this.music, crew: this.crew}));
       count.done++;
       count.next = when + 1;
     }
     tick() {
       const time = now();
       if (this.count) this.pulse(time);
-      if (this.next && time >= this.next.at - lead()) this.enter(this.next.name, Math.max(this.next.at, time));
+      this.layHealth();
+      if (this.next && !(this.heldAt && this.next.byGame) && time >= this.next.at - lead()) this.enter(this.next.name, Math.max(this.next.at, time));
       const state = this.table.states[this.status().name];
       for (const rule of this.sometimes) {
         const found = this.find(rule.id);
@@ -261,7 +433,7 @@ const Engine = (() => {
         rule.next = time + between(rule.every);
         if (state.silence?.includes(rule.id)) continue;
         rule.last = pick(found.files.length, rule.last ?? -1);
-        rule.voice = voice(this.loaded.get(found.files[rule.last].src), {gain: found.gain, to: this.beds});
+        rule.voice = voice(this.loaded.get(found.files[rule.last].src), {gain: found.gain, to: this.beds, crew: this.crew});
       }
     }
     status() {
@@ -323,6 +495,7 @@ const Engine = (() => {
     constructor({scene, limits, find}) {
       Object.assign(this, {events: writeOut(scene), seconds: scene.seconds, rules: limits, find});
       this.limited = true;
+      this.crew = new Crew();
     }
     files() {
       return this.events.flatMap(event => this.find(event.id)?.files || []);
@@ -331,9 +504,17 @@ const Engine = (() => {
       this.loaded = loaded;
       this.out = bus(volume, to);
       this.base = now() + 0.1;
-      this.rewind();
+      this.startOver();
     }
-    rewind() {
+    remember() {
+      const {base, index, played, refused} = this;
+      return {time: now(), base, index, played, refused, last: new Map(this.last), playing: new Map(this.limits.playing)};
+    }
+    recall({base, index, played, refused, last, playing}, shift) {
+      Object.assign(this, {base: base + shift, index, played, refused, last});
+      this.limits.playing = playing;
+    }
+    startOver() {
       Object.assign(this, {index: 0, played: 0, refused: 0, last: new Map(), limits: new Limits(this.rules)});
     }
     tick() {
@@ -341,7 +522,7 @@ const Engine = (() => {
         if (this.index === this.events.length) {
           if (now() < this.base + this.seconds - 0.05) return;
           this.base += this.seconds;
-          this.rewind();
+          this.startOver();
         }
         const event = this.events[this.index];
         if (this.base + event.at > now() + lead()) return;
@@ -353,7 +534,7 @@ const Engine = (() => {
       const found = this.find(event.id);
       if (!found) return;
       if (event.until) {
-        hold(found.files, this.loaded, {when, gain: found.gain, to: this.out}).stop(this.base + event.until);
+        hold(found.files, this.loaded, {when, gain: found.gain, to: this.out, crew: this.crew}).stop(this.base + event.until);
         return;
       }
       const share = this.limits.admit(event.id, when);
@@ -364,12 +545,77 @@ const Engine = (() => {
       const index = pick(found.files.length, this.last.get(event.id) ?? -1, () => event.pick);
       this.last.set(event.id, index);
       const played = voice(this.loaded.get(found.files[index].src), {
-        when, gain: found.gain * (this.limited ? share : 1), rate: Math.pow(2, event.pitch * 30 / 1200), to: this.out
+        when, gain: found.gain * (this.limited ? share : 1), rate: Math.pow(2, event.pitch * 30 / 1200), to: this.out, crew: this.crew
       });
       this.limits.took(event.id, played);
       this.played++;
     }
   }
 
-  return {open, now, amp, bus, glide, peak, load, loadAll, voice, silence, hold, pick, shotIds, Fader, Machine, writeOut, Limits, Effects};
+  /**
+   * What plays, as the game's own mixer would hold it: `music` goes on under a dulled pause, `effects` (none, or the
+   * wave's) stop with the game. Both keep a memory of the last seconds, so that time can be turned back.
+   */
+  class Deck {
+    constructor({music, effects = null, numbers}) {
+      Object.assign(this, {music, effects, numbers, parts: effects ? [music, effects] : [music], past: [], paused: null, busyUntil: 0});
+    }
+    tick() {
+      if (this.paused?.form === 'slowed') return;
+      const running = this.paused ? [this.music] : this.parts;
+      running.forEach(part => part.tick());
+      if (this.paused || this.busy()) return;
+      this.past.push({time: now(), parts: this.parts.map(part => part.remember())});
+      while (this.past[0].time < now() - this.numbers.back.seconds - 0.5) this.past.shift();
+    }
+    busy() {
+      return now() < this.busyUntil;
+    }
+    pause(form) {
+      if (this.paused || this.busy()) return;
+      const stopped = form === 'slowed' ? this.parts : this.parts.slice(1), sink = form === 'slowed' ? this.numbers.slowed.seconds : 0;
+      this.paused = {form, time: now(), stopped: stopped.map(part => ({part, memory: part.remember()}))};
+      stopped.forEach(part => part.crew.freeze(sink));
+      this.past = [];
+      this.busyUntil = now() + (sink || this.numbers.dulled.seconds);
+      if (form === 'slowed') return;
+      dull(this.numbers.dulled);
+      this.music.holdGame(true);
+    }
+    resume() {
+      if (!this.paused || this.busy()) return;
+      const {form, time, stopped} = this.paused, climb = form === 'slowed' ? this.numbers.slowed.seconds : 0;
+      const when = now() + 0.05;
+      // A rate falling evenly to nothing covers half its time.
+      this.wake(stopped, time + climb / 2, when, climb);
+      this.paused = null;
+      this.busyUntil = when + climb;
+      if (form === 'slowed') return;
+      dull(null);
+      this.music.holdGame(false);
+    }
+    wake(stopped, position, when, climb = 0) {
+      const shift = when + climb / 2 - position;
+      for (const {part, memory} of stopped) {
+        part.crew.revive(memory.time, shift, when, climb);
+        part.recall(memory, shift);
+      }
+    }
+    canTurnBack() {
+      return !this.paused && !this.busy() && this.past.length > 0 && this.past[0].time <= now() - this.numbers.back.seconds;
+    }
+    turnBack() {
+      if (!this.canTurnBack()) return;
+      const {seconds, plays} = this.numbers.back, position = now() - seconds, when = now() + 0.03 + plays;
+      const memory = this.past.findLast(m => m.time <= position), last = heard(seconds);
+      for (let side = 0; side < last.numberOfChannels; side++) last.getChannelData(side).reverse();
+      this.parts.forEach(part => part.crew.freeze(0));
+      voice(last, {when: now() + 0.03, rate: seconds / plays});
+      this.wake(this.parts.map((part, i) => ({part, memory: memory.parts[i]})), position, when);
+      this.past = [];
+      this.busyUntil = when;
+    }
+  }
+
+  return {open, now, amp, bus, glide, peak, load, loadAll, voice, silence, hold, pick, shotIds, Fader, Machine, writeOut, Limits, Effects, Deck, heard};
 })();

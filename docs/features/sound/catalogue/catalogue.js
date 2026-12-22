@@ -7,7 +7,8 @@ const GROUPS = {
   boss: 'The boss fight', tower: 'Towers', spell: 'Spells', enemy: 'Enemies', signal: 'Signals', ambience: 'Rain, wind and thunder',
   ui: 'Buttons and building', interface: 'Buttons and building', music: 'Music in one piece'
 };
-const MINUTES = {scene: 2, set: 3, tunes: 3, comparison: 0.7, sound: 0.4};
+const MINUTES = {scene: 2, set: 3, tunes: 3, idea: 1, comparison: 0.7, sound: 0.4};
+const TRIES = ['boss-health', 'pause', 'time-back'].map(name => ({id: 'mech.' + name, way: 'tryout', round: 1}));
 const SHORT = 2, OFF = -30;
 
 const $ = id => document.getElementById(id);
@@ -188,7 +189,8 @@ function showLeft() {
   const parts = [
     ['Busy wave', 'wave', [scene], MINUTES.scene, rated], ['The level\'s music', 'music', first, MINUTES.set, rated],
     ['The boss\'s music', 'music', later, MINUTES.set, rated],
-    ['A tune for the twins', 'music-tunes', tunes.length ? [tunes] : [], MINUTES.tunes, tunesJudged], ['Made in several ways', 'compare', comparisons, MINUTES.comparison, best],
+    ['A tune for the twins', 'music-tunes', tunes.length ? [tunes] : [], MINUTES.tunes, tunesJudged],
+    ['Mechanics to try', 'music-tries', TRIES, MINUTES.idea, rated], ['Made in several ways', 'compare', comparisons, MINUTES.comparison, best],
     ...takeGroups().map(([name, list]) => [name, anchor(name), list.filter(toRate), MINUTES.sound, rated])
   ].filter(([, , list]) => list.length);
   let minutes = 0, count = 0;
@@ -237,7 +239,11 @@ async function playOnce(file, gain, note = '', owner = null) {
     say('That did not play: ' + fault.message, true);
   }
 }
-setInterval(() => stage?.tick?.(), 100);
+let refreshTries = null;
+setInterval(() => {
+  stage?.tick?.();
+  refreshTries?.();
+}, 100);
 function silenceAll() {
   clearStage();
   Engine.silence();
@@ -378,6 +384,17 @@ function soundsView() {
 }
 
 const shortName = set => (set.table?.short?.[set.id] || set.id) + (set.others ? ', ' + set.way : '');
+/** The set's table with one more state, in which a boss's health brings the layers in, if the set has layers enough. */
+function tableOf(set, states = set.table.states) {
+  const health = set.table.health, has = name => set.stems.some(stem => stem.stem === name);
+  const enough = health && health.steps.flatMap(step => step.stems).filter(has).length >= 3;
+  return {...set.table, states: enough
+    ? {...states, health: {label: 'The boss\'s health drives the music', ...health, stems: health.steps[0].stems}} : states};
+}
+const pausedNow = () => {
+  if (stage?.deck?.paused) say('This is paused: play on first.');
+  return Boolean(stage?.deck?.paused);
+};
 function musicPanel(set) {
   const about = set.table.about[set.id] || set.id, first = set.stems[0], path = pathOf(set);
   const now = h('p', {className: 'now'}, 'Stopped'), coming = h('p', {className: 'soft', role: 'status'});
@@ -394,35 +411,37 @@ function musicPanel(set) {
       const file = (old && stem.before || stem).files[0];
       return [stem.stem, {file, seconds: stem.bars && stem.bpm ? stem.bars * 240 / stem.bpm : file.seconds}];
     }));
-    const starting = new Engine.Machine({table: set.table, stems, ambience: world.ambience, bpm: first?.bpm, find});
+    const starting = new Engine.Machine({table: tableOf(set), stems, ambience: world.ambience, bpm: first?.bpm, find});
     perform(starting.files(), loaded => {
       machine = starting;
       machine.start(loaded, name, {music: Engine.amp(gainOf(set)), beds: ambience ? 1 : 0});
       set.stems.forEach(stem => machine.volume(stem.stem, loud(heard(stem.stem).gain_db)));
+      const deck = new Engine.Deck({music: machine, numbers: world.mechanics});
       return {
+        deck,
         level: value => Engine.glide(machine.music, value),
-        tick: () => { machine.tick(); show(); },
+        tick: () => { deck.tick(); show(); },
         stop: () => { machine = null; Engine.silence(); show(); }
       };
     });
   }
   function show() {
-    const status = machine?.status(), state = status && set.table.states[status.name];
-    now.textContent = state ? state.label : 'Stopped';
-    coming.textContent = !status ? '' : status.pending ? 'Next: ' + set.table.states[status.pending].label + ', in ' + status.lands.toFixed(1) + ' s'
+    const status = machine?.status(), state = status && machine.table.states[status.name];
+    now.textContent = state ? state.label + (stage?.deck?.paused ? ', paused' : '') : 'Stopped';
+    coming.textContent = !status ? '' : status.pending ? 'Next: ' + machine.table.states[status.pending].label + ', in ' + status.lands.toFixed(1) + ' s'
       : state.count ? Math.ceil(status.left) + ' seconds until the fallen twin returns' : '';
     const key = status ? status.name + '|' + status.pending : 'stopped';
     if (key === drawn) return;
     drawn = key;
     if (set.table.free) {
       choices.replaceChildren(...Object.entries(set.table.states).map(([name, {label}]) => {
-        const choice = button(label, () => { if (machine) { machine.choose(name); show(); } else begin(name); });
+        const choice = button(label, () => { if (pausedNow()) return; if (machine) { machine.choose(name); show(); } else begin(name); });
         choice.setAttribute('aria-pressed', Boolean(status) && (status.pending || status.name) === name);
         return choice;
       }));
     } else {
       choices.replaceChildren(...(!status || status.pending ? [] : [
-        ...(state.choices || []).map(({label, go}) => button(label, () => { machine.choose(go); show(); }, 'go')),
+        ...(state.choices || []).map(({label, go}) => button(label, () => { if (pausedNow()) return; machine.choose(go); show(); }, 'go')),
         ...(state.count ? [tick('Hold the count, as a Freeze or a Silence on the standing twin does', false, on => machine.holdCount(on))] : [])
       ]));
     }
@@ -454,7 +473,7 @@ function musicPanel(set) {
     }),
     unmadeStems(set.id),
     rateBlock(set, first && (value => machine && Engine.glide(machine.music, value))));
-  return {element, begin, state: () => machine?.status().name};
+  return {element, begin, set, state: () => machine?.status().name};
 }
 function unmadeStems(id) {
   const rows = unmade.filter(stem => stem.set === id).map(stem => h('li', {}, 'Layer ' + stem.stem + ', not made yet: ' + stem.say));
@@ -469,7 +488,7 @@ function directions(options) {
     const playing = panel.state();
     asked = playing && playing in (options.find(option => option.stems.length)?.table.states || {}) ? playing : asked;
     choose(set);
-    if (playing) panel.begin(asked in set.table.states ? asked : set.table.start);
+    if (playing) panel.begin(playing === 'health' && tableOf(set).states.health ? 'health' : asked in set.table.states ? asked : set.table.start);
   }));
   function choose(set) {
     panel = musicPanel(set);
@@ -477,8 +496,64 @@ function directions(options) {
     buttons.forEach((b, i) => b.setAttribute('aria-pressed', options[i] === set));
   }
   choose(options[0]);
-  return [h('h3', {}, 'Which direction for the level?'),
-    h('div', {className: 'row'}, buttons, absent.map(set => { const b = button(shortName(set) + ', not made yet'); b.disabled = true; return b; })), place];
+  const starters = () => options.filter(set => tableOf(set).states.health).map(set => ({label: shortName(set), start: () => { choose(set); panel.begin('health'); }}));
+  return {starters, elements: [h('h3', {}, 'Which direction for the level?'),
+    h('div', {className: 'row'}, buttons, absent.map(set => { const b = button(shortName(set) + ', not made yet'); b.disabled = true; return b; })), place]};
+}
+/** Three ways the whole sound could follow the game, tried on whatever plays. `starters` start a set in its health state. */
+function triesPanel(view, starters) {
+  const {dulled, slowed, back} = world.mechanics, deck = () => stage?.deck, name = id => TRIES.find(idea => idea.id === 'mech.' + id);
+  let value = 100, stays = true, form = 'dulled';
+  const follow = () => {
+    const music = deck()?.music;
+    if (!music?.table.states.health || pausedNow()) return;
+    music.followHealth(value, stays);
+  };
+  const layers = h('p', {className: 'soft'}), standing = h('p', {className: 'soft'});
+  const health = slider('Boss health', {min: 0, max: 100, value, show: percent => percent + ' %', change: percent => { value = percent; follow(); }});
+  const input = health.querySelector('input'), startButtons = starters.map(({label, start}) => button('Start ' + label, () => {
+    value = 100;
+    health.show(value);
+    start();
+  }));
+  const leave = button('Back to the game\'s own layers', () => {
+    if (!pausedNow()) deck().music.choose(deck().music.table.states.health.back_to);
+  });
+  const forms = h('select', {id: 'pause-form', 'aria-label': 'How a pause sounds', onchange: event => { form = event.target.value; }},
+    h('option', {value: 'dulled'}, 'Dulled, as under water'), h('option', {value: 'slowed'}, 'Slowed, as a tape that stops'));
+  const pause = button('Pause', () => {
+    if (deck()?.paused) deck().resume();
+    else deck()?.pause(form);
+    refreshTries();
+  }, 'go');
+  const turn = button('Turn time back ' + back.seconds + ' s', () => { deck()?.turnBack(); refreshTries(); }, 'go');
+  refreshTries = () => {
+    const now = deck(), music = now?.music, able = Boolean(music?.table.states.health), driven = able && music.steps.at(-1).name === 'health';
+    input.disabled = !able;
+    leave.hidden = !driven;
+    layers.textContent = driven ? 'Layers in: ' + music.table.states.health.stems.join(', ') + '.'
+      : able ? 'Move the slider: the health then takes over the layers.' : 'This needs music with three layers or more that is playing.';
+    pause.textContent = now?.paused ? 'Play on' : 'Pause';
+    pause.disabled = !now || now.busy();
+    forms.disabled = Boolean(now?.paused);
+    turn.disabled = !now?.canTurnBack();
+    standing.textContent = !now ? 'Start something first.' : turn.disabled && !now.paused ? 'Ready once ' + back.seconds + ' seconds have been heard.' : '';
+  };
+  refreshTries();
+  return h('section', {id: view + '-tries'}, h('h2', {}, 'Mechanics to try'),
+    h('p', {}, 'Three ideas for how the sound could follow the game. Start something ' + (starters.length ? 'above' : 'in this view') + ', then try them on it. The verdict is on the idea, not on the sounds.'),
+    h('div', {className: 'tries'},
+      h('article', {}, h('h3', {}, 'A boss\'s health drives the music'),
+        h('p', {}, 'As the health falls, layers join, each over one bar. Move it down, then up again as if the boss healed, with the switch on and off.'),
+        startButtons.length > 0 && h('div', {className: 'row'}, startButtons), health,
+        tick('A layer that joined stays (off: layers follow the health both ways)', stays, on => { stays = on; if (deck()?.music.steps.at(-1).name === 'health') follow(); }),
+        layers, leave, rateBlock(name('boss-health'), null, () => ({layers_stay: stays}))),
+      h('article', {}, h('h3', {}, 'Pause calms the sound'),
+        h('p', {}, 'Dulled: everything loses its brightness in a third of a second and gets quieter, and the effects stop. Slowed: everything sinks to a stop in ' + slowed.seconds + ' seconds, and climbs back as you play on.'),
+        h('div', {className: 'row'}, forms, pause), rateBlock(name('pause'), null, () => ({form}))),
+      h('article', {}, h('h3', {}, 'Time turned back'),
+        h('p', {}, 'The last ' + back.seconds + ' seconds you heard run backwards in ' + back.plays + ' seconds. Then all goes on from where it was ' + back.seconds + ' seconds before.'),
+        h('div', {className: 'row'}, turn), standing, rateBlock(name('time-back')))));
 }
 function tunesPanel() {
   const places = ['First', 'Second', 'Third'], shows = [], players = [];
@@ -510,14 +585,18 @@ function tunesPanel() {
     h('p', {}, 'Short sketches on plain instruments: judge the tune, not the sound. Name your first choice, and a second and third if you have them. A verdict on each is welcome, not needed.'),
     h('div', {className: 'row'}, players), h('div', {className: 'cards'}, cards));
 }
-const musicView = () => [h('h2', {}, 'The music, as the game would switch it'),
+function musicView() {
+  const level = directions(sets.filter(set => set.table.free)), fights = sets.filter(set => !set.table.free).map(musicPanel);
+  return [h('h2', {}, 'The music, as the game would switch it'),
   h('p', {}, 'All layers of a piece run together from its start; the game only turns them up and down.'),
-  directions(sets.filter(set => set.table.free)),
+  level.elements,
   tunes.length > 0 && tunesPanel(),
   sets.some(set => !set.table.free) && h('h2', {}, 'The twins\' fight'),
-  sets.filter(set => !set.table.free).map(set => musicPanel(set).element),
+  fights.map(panel => panel.element),
+  triesPanel('music', [...level.starters(), ...fights.filter(({set}) => tableOf(set).states.health).map(({set, begin}) => ({label: shortName(set), start: () => begin('health')}))]),
   [...new Set(unmade.filter(stem => stem.set && !sets.some(set => set.id === stem.set)).map(stem => stem.set))].map(id =>
     h('section', {}, h('h3', {}, id + ', not made yet'), unmadeStems(id)))];
+}
 
 function waveView() {
   const mixPath = 'notes/scene-mix', mix = {all: 0, music: 0, ambience: 0, effects: 0, ...answers.docs[mixPath]?.mix};
@@ -530,7 +609,7 @@ function waveView() {
   function begin() {
     const stems = Object.fromEntries((chosen?.stems || []).map(stem => [stem.stem, {file: stem.files[0], seconds: stem.files[0].seconds}]));
     const state = chosen?.table.states[scene.music.state] || {stems: []};
-    const machine = new Engine.Machine({table: {states: {[scene.music.state]: state}}, stems, ambience: world.ambience, bpm: chosen?.stems[0]?.bpm, find});
+    const machine = new Engine.Machine({table: chosen ? tableOf(chosen, {[scene.music.state]: state}) : {states: {[scene.music.state]: state}}, stems, ambience: world.ambience, bpm: chosen?.stems[0]?.bpm, find});
     const effects = new Engine.Effects({scene, limits: world.limits, find});
     perform([...machine.files(), ...effects.files()], loaded => {
       const all = Engine.bus(loud(mix.all)), music = Engine.bus(loud(mix.music), all), ambience = Engine.bus(loud(mix.ambience), all);
@@ -541,12 +620,15 @@ function waveView() {
       over = 0;
       heard = chosen && {id: chosen.id, way: chosen.way, round: chosen.round};
       running = {all, music, ambience, effects: effects.out, script: effects};
+      const deck = new Engine.Deck({music: machine, effects, numbers: world.mechanics});
+      let second = 0;
       return {
+        deck,
         tick() {
-          machine.tick();
-          effects.tick();
+          deck.tick();
           if (Engine.peak() >= 1) over++;
-          now.textContent = 'Second ' + Math.max(0, Math.floor(Engine.now() - effects.base)) + ' of ' + scene.seconds;
+          if (!deck.paused) second = Math.max(0, Math.floor(Engine.now() - effects.base));
+          now.textContent = 'Second ' + second + ' of ' + scene.seconds + (deck.paused ? ', paused' : '');
           counts.textContent = effects.played + ' effects played, ' + effects.refused + ' held back by the limits.'
             + (over ? ' The mix went over full volume, which can crackle: turn All down.' : '');
         },
@@ -572,7 +654,8 @@ function waveView() {
         answer(mixPath, {mix: {...mix}}, 600);
       }})),
       missing.length > 0 && h('p', {className: 'soft'}, 'Not made yet, so silent here: ' + missing.join(', ') + '.'),
-      rateBlock(scene, null, () => ({music: heard})))];
+      rateBlock(scene, null, () => ({music: heard}))),
+    triesPanel('wave', [])];
 }
 
 function comparePanel(comparison) {
@@ -627,6 +710,7 @@ function render() {
   const hash = location.hash.slice(1), name = hash.split('-')[0], view = VIEWS[name] ? name : opened || firstView();
   opened = view;
   clearStage();
+  refreshTries = null;
   answers.watchers.clear();
   $('view').replaceChildren(...VIEWS[view]().flat(9).filter(Boolean));
   document.querySelectorAll('nav a').forEach(link => link.setAttribute('aria-current', link.hash === '#' + view ? 'page' : 'false'));

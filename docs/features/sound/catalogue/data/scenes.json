@@ -3,6 +3,11 @@
     "loops": ["amb.rain", "amb.wind"],
     "sometimes": [{"id": "amb.thunder.far", "first": [3, 8], "every": [20, 50]}]
   },
+  "mechanics": {
+    "dulled": {"hz": 500, "seconds": 0.33, "db": -6},
+    "slowed": {"seconds": 1.5},
+    "back": {"seconds": 3, "plays": 1.5}
+  },
   "limits": {"voices": 4, "gap_ms": 50},
   "scenes": [
     {

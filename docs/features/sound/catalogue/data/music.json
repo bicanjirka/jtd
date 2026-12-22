@@ -9,6 +9,10 @@
     "start": "building",
     "free": true,
     "ambience_on": false,
+    "health": {
+      "steps": [{"at": 100, "stems": ["bed"]}, {"at": 66, "stems": ["pulse"]}, {"at": 33, "stems": ["danger"]}],
+      "back_to": "wave", "silence": []
+    },
     "states": {
       "building": {"label": "Building, between waves", "stems": ["bed"]},
       "wave": {"label": "A wave runs", "stems": ["bed", "pulse"]},
@@ -28,8 +32,13 @@
   {
     "sets": ["mus.twins"],
     "about": {"mus.twins": "The storm's twins: the fight from its intro to its end. Walk through it with the buttons."},
+    "short": {"mus.twins": "the twins' music"},
     "start": "intro",
     "ambience_on": true,
+    "health": {
+      "steps": [{"at": 100, "stems": ["base"]}, {"at": 66, "stems": ["thunder", "lightning"]}, {"at": 33, "stems": ["fury"]}],
+      "back_to": "both", "silence": ["amb.thunder.far"]
+    },
     "states": {
       "intro": {
         "label": "The twins arrive", "stems": [], "once": ["intro"], "silence": ["amb.thunder.far"],
