@@ -75,11 +75,12 @@ final class BurstSpellCaster {
         @Override
         public AimPreview preview(SpellAim aim) {
             float cell = BurstSpellCaster.this.parts.clouds().cellPixels();
-            List<AimMark> marks = new ArrayList<>(2);
+            List<AimMark> marks = new ArrayList<>(3);
             boolean valid = this.ready();
             switch (this.spell) {
                 case BurstSpell.Cloud cloud -> {
                     marks.add(new AimMark.Ring(aim.at(), cloud.radiusCells() * cell, AimMark.Role.REACH));
+                    marks.add(new AimMark.Ring(aim.at(), StormCloudMechanic.SNAP_CELLS * cell, AimMark.Role.SNAP));
                     cloudTakes(aim).ifPresent(enemy -> marks.add(new AimMark.Unit(enemy)));
                 }
                 case BurstSpell.Effigy effigy -> {

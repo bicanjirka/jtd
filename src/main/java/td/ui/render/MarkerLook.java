@@ -61,5 +61,9 @@ public enum MarkerLook implements ColorRole {
     RANK_CHEVRON,
     RANK_ELITE,
     RANK_CHAMPION,
-    RANK_BOSS
+    RANK_BOSS,
+    /** The spell in the player's hand: what it would reach, take and land on. */
+    AIM,
+    /** Where nothing goes: a placement that builds nothing and an aim that would cast nothing. */
+    BLOCKED
 }

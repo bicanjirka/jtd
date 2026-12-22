@@ -156,7 +156,8 @@ public final class Menhir {
             int lane = index;
             ArcLengthPath.of(paths.get(index)).ifPresent(path -> {
                 for (ArcLengthPath.Span span : path.spansWithin(place.x(), place.y(), radius)) {
-                    stretches.add(new AimMark.Stretch(lane, Math.max(0, span.from() - this.spread()), span.from()));
+                    stretches.add(new AimMark.Stretch(lane, Math.max(0, span.from() - this.spread()), span.from(),
+                            AimMark.StretchRole.CROWD));
                 }
             });
         }

@@ -6,9 +6,11 @@ import td.ui.paint.ColorAlpha;
 import td.ui.paint.Glows;
 import td.ui.paint.GroundMarks;
 import td.ui.paint.Hud;
+import td.ui.paint.MarkerLooks;
 import td.ui.paint.Stamps;
 import td.ui.render.CellDraw;
 import td.ui.render.CellGridDraw;
+import td.ui.render.MarkerLook;
 import td.ui.render.PathMarkerBrightness;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.PathMarkerShape;
@@ -34,7 +36,7 @@ public final class GroundMarkPainter {
     /** A placement hover: green where a tower builds, amber where the credits fall short, red where nothing builds. */
     private static final Color CELL_BUILD = new Color(0x9cff8a);
     private static final Color CELL_SHORT = new Color(0xffb44a);
-    private static final Color CELL_BLOCKED_TONE = new Color(0xff6a5a);
+    private static final Color CELL_BLOCKED_TONE = MarkerLooks.color(MarkerLook.BLOCKED);
     private static final float PLACE_GLOW_REACH = 0.6f;
     private static final float PLACE_GLOW_ALPHA = 0.3f;
     private static final float PLACE_FILL_ALPHA = 0.14f;

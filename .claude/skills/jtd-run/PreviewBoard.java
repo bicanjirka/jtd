@@ -10,6 +10,10 @@ import td.enemy.EnemyMob;
 import td.enemy.Rank;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
+import td.path.Vec2;
+import td.spell.AimInput;
+import td.spell.CastRequest;
+import td.spell.SpellSource;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeCluster;
@@ -75,6 +79,8 @@ public class PreviewBoard {
     private static BoardRenderer numbersRenderer = null;
     private static double wallClock = 0;
     private static double pace = 1;
+    // The spell in the player's hand, as the window hands it to the board.
+    private static Optional<CastRequest> aiming = Optional.empty();
 
     public static void main(String[] args) throws Exception {
         // Seeded, so the same commands show the same fight: an old look beside a new one.
@@ -152,7 +158,18 @@ public class PreviewBoard {
                 engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(waived);
                 System.out.println("OK gates " + (waived ? "off" : "on"));
             }
+            case "selfcast" -> {
+                boolean themselves = !rest.trim().equals("off");
+                engine.getGameWorld().playtestRules().setSpellsCastThemselves(themselves);
+                System.out.println("OK selfcast " + (themselves ? "on" : "off"));
+            }
             case "hoverplace" -> hoverPlace(rest.trim());
+            case "aim" -> aim(rest.trim());
+            case "cast" -> {
+                aiming.ifPresent(engine.getGameWorld().spells()::request);
+                aiming = Optional.empty();
+                System.out.println("OK cast, lands on the next tick");
+            }
             case "state" -> state();
             case "numbers" -> numbers(rest.trim());
             case "pace" -> {
@@ -455,6 +472,29 @@ public class PreviewBoard {
         System.out.println("OK hoverplace " + args);
     }
 
+    /**
+     * {@code aim <source> <x> <y> [<x2> <y2>]} or {@code aim off}: the spell of {@code source} (as a save names it,
+     * {@code MORTAR} or {@code level.breach}) in the player's hand, aimed at that spot in cells, or drawn from the first
+     * spot to the second.
+     */
+    private static void aim(String args) {
+        String[] parts = args.split("\\s+");
+        if (parts[0].equals("off")) {
+            aiming = Optional.empty();
+            System.out.println("OK aim off");
+            return;
+        }
+        SpellSource source = SpellSource.ofWord(parts[0])
+                .orElseThrow(() -> new IllegalArgumentException("no spell source " + parts[0]));
+        int scale = engine.getGameWorld().getBoard().scale();
+        Vec2 at = new Vec2(Double.parseDouble(parts[1]) * scale, Double.parseDouble(parts[2]) * scale);
+        AimInput input = parts.length > 4
+                ? new AimInput.Drawn(at, new Vec2(Double.parseDouble(parts[3]) * scale, Double.parseDouble(parts[4]) * scale))
+                : new AimInput.AtPoint(at);
+        aiming = Optional.of(new CastRequest(source, 0, input));
+        System.out.println("OK aim " + args);
+    }
+
     /** {@code hurt <percent>}: hits every enemy, shields included, until no more than that share of its health is left. */
     private static void hurtEnemies(float share) {
         int held = 0;
@@ -608,7 +648,7 @@ public class PreviewBoard {
             return;
         }
         if (numbersRenderer == null) {
-            numbersRenderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, Optional::empty, List::of, engine::getCurrentWaveIndex);
+            numbersRenderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, () -> aiming, List::of, engine::getCurrentWaveIndex);
             wallClock = Math.max(wallClock, gameTime / (double) TickRate.TICKS_PER_SECOND);
         }
         td.ui.number.DamageNumberTuning tuning = td.ui.number.DamageNumberTuning.defaults();
@@ -644,7 +684,7 @@ public class PreviewBoard {
             numbersRenderer.setCellGridShown(cellGrid);
             return numbersRenderer;
         }
-        BoardRenderer boardRenderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, Optional::empty, List::of, engine::getCurrentWaveIndex);
+        BoardRenderer boardRenderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, () -> aiming, List::of, engine::getCurrentWaveIndex);
         boardRenderer.setCellGridShown(cellGrid);
         return boardRenderer;
     }

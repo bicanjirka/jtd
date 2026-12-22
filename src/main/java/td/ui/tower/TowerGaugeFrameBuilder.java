@@ -140,21 +140,26 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
         return row(charges(tower.abilities(), burst.scene().seesAnEnemy()));
     }
 
+    /** Its magazine and its spell beside it. */
     @Override
     public List<TowerGaugeDraw.Row> visitMortarTower(Tower tower, MortarTower mortar) {
-        return row(queue(mortar.scene().magazine().shells(), mortar.scene().loadingCount()));
+        return row(queue(mortar.scene().magazine().shells(), mortar.scene().loadingCount()),
+                charges(tower.abilities(), false));
     }
 
+    /** Its day and its spell beside it. */
     @Override
     public List<TowerGaugeDraw.Row> visitObeliskTower(Tower tower, ObeliskTower obelisk) {
         int days = obelisk.dayNotches();
-        return days > 0 ? row(new TowerGaugeDraw.Notches(days, obelisk.fullNotches(this.gameTime),
-                obelisk.shadowRunsBackward(this.gameTime, 0.0))) : List.of();
+        TowerGaugeDraw.Gauge notches = days > 0 ? new TowerGaugeDraw.Notches(days, obelisk.fullNotches(this.gameTime),
+                obelisk.shadowRunsBackward(this.gameTime, 0.0)) : null;
+        return row(notches, charges(tower.abilities(), false));
     }
 
+    /** Its spell, the only thing it counts. */
     @Override
     public List<TowerGaugeDraw.Row> visitBeaconTower(Tower tower, BeaconTower beacon) {
-        return List.of();
+        return row(charges(tower.abilities(), false));
     }
 
     /**

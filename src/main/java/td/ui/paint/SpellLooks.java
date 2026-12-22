@@ -74,14 +74,23 @@ public final class SpellLooks {
         rows.put(SpellLook.UNCHAINED, row(new Color(0xffb45c),
                 "M8.4 4.5C9.6 10 8.4 15 4.4 19C5.2 14 5.4 9.4 8.4 4.5Z M14 3.5C15.4 10 14 16 9.4 20.5C10.6 15 10.8 9 14 3.5Z "
                         + "M19.4 4.5C20.6 10 19.4 15 15.4 19C16.2 14 16.4 9.4 19.4 4.5Z"));
-        // The captives as the bar names them, drafts that borrow other rows' marks: a skull, spread wings, a crystal of ice.
-        rows.put(SpellLook.SOUL_HUNT, row(new Color(0xff7a4a), DOOM_SKULL));
-        rows.put(SpellLook.DRAGON_FLIGHT, row(new Color(0xffb45c), WINGS));
-        rows.put(SpellLook.WHITEOUT, row(new Color(0xd6f0ff), ICE_CRYSTAL));
-        rows.put(SpellLook.EAGLES, row(new Color(0xf6f0e2),
-                WINGS));
-        rows.put(SpellLook.ICE_SHOCKWAVE, row(new Color(0x96dcff),
-                ICE_CRYSTAL));
+        // The captives as the bar names them: a horned head, a dragon's ribbed wings, a yeti's footprint.
+        rows.put(SpellLook.SOUL_HUNT, row(new Color(0xff7a4a), "M6.6 4L9.2 8.4C10.1 8 11 7.9 12 7.9C13 7.9 13.9 8 14.8 8.4"
+                + "L17.4 4L17.6 10.3C18.5 11.4 19 12.7 19 14.2C19 17.6 15.8 19.8 12 19.8C8.2 19.8 5 17.6 5 14.2"
+                + "C5 12.7 5.5 11.4 6.4 10.3Z"));
+        rows.put(SpellLook.DRAGON_FLIGHT, row(new Color(0xffb45c), "M12 8.8L20.4 5L18.8 14.6L16.8 12.6L15.4 16.2"
+                + "L13.6 13.6L12 16.6L10.4 13.6L8.6 16.2L7.2 12.6L5.2 14.6L3.6 5Z M11 6.8H13L13.6 18.6H10.4Z O12 6.2 1.7"));
+        rows.put(SpellLook.WHITEOUT, row(new Color(0xd6f0ff), "M12 9.2C15.4 9.2 16.8 11.9 16.4 15C16.1 18 14.2 20 11.8 20"
+                + "C9.4 20 7.7 18.1 7.7 15.2C7.7 12 9 9.2 12 9.2Z O7.4 8.6 1.4 O9.6 6.2 1.5 O12.6 5.4 1.6 O15.7 6.1 1.4"
+                + " O17.6 8.6 1.3"));
+        // An eagle's hooked head; shards of ice bursting out of a ring.
+        rows.put(SpellLook.EAGLES, row(new Color(0xf6f0e2), "M5.4 20.4C5.4 13.6 7 7.4 12.5 5.3C15.5 4.1 18.2 4.8 19.6 6.8"
+                + "L16.1 8C14.8 8.3 14.3 9.2 14.3 10.4C14.3 13.6 15.8 15.8 18.4 20.4Z M19.6 6.8C21 8.3 21.1 10.7 19.7 12.4"
+                + "C19.6 10.7 18.1 9.4 16.1 9.5V8Z"));
+        rows.put(SpellLook.ICE_SHOCKWAVE, row(new Color(0x96dcff), "M12 7.4A4.6 4.6 0 1 1 12 16.6A4.6 4.6 0 1 1 12 7.4Z"
+                + " M12 9.4A2.6 2.6 0 1 0 12 14.6A2.6 2.6 0 1 0 12 9.4Z M18 13.5L21.2 12L18 10.5Z M13.7 17.9L16.6 20"
+                + "L16.3 16.4Z M7.7 16.4L7.4 20L10.3 17.9Z M6 10.5L2.8 12L6 13.5Z M10.3 6.1L7.4 4L7.7 7.6Z M16.3 7.6"
+                + "L16.6 4L13.7 6.1Z"));
         // A standing stone on the ground.
         rows.put(SpellLook.MENHIR, row(new Color(150, 146, 168),
                 "M8.6 21L9.4 6.2L12 2.8L14.6 6.2L15.4 21Z"));

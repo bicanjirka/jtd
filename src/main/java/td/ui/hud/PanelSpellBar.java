@@ -51,9 +51,9 @@ public final class PanelSpellBar extends JPanel {
     private static final int TILE_GAP = 6;
     /** How long a tile's border shows a press it could not take, or a cast the engine refused. */
     private static final int FLASH_MILLIS = 300;
-    /** The spells only one fork of a tower casts, and that fork's look. */
     /** What a level's own spells wear, apart from every tower's colour. */
     private static final Color LEVEL_ACCENT = new Color(0xA05AE6);
+    /** The spells only one fork of a tower casts, and that fork's look. */
     private static final Map<SpellLook, TowerLook> FORKS = Map.of(SpellLook.STORM_CLOUD, TowerLook.STORMCALLER,
             SpellLook.EFFIGY, TowerLook.HEXER);
 

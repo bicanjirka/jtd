@@ -75,7 +75,7 @@ final class MortarSpellCaster implements SpellCaster {
 
     /**
      * A ring per shell where it lands, at its blast: the kinds a plain strike will draw are not known yet, so its rings
-     * are a Normal's. A Flare that will call the magazine onto itself is marked as called.
+     * are a Normal's. A Flare that will call the magazine onto itself is marked as called, and a Nuke as a Nuke.
      */
     @Override
     public AimPreview preview(SpellAim aim) {
@@ -87,7 +87,8 @@ final class MortarSpellCaster implements SpellCaster {
         List<AimMark> marks = new ArrayList<>();
         for (int i = 0; i < load.size(); i++) {
             FiredShell shell = FiredShell.struck(load.get(i), this.published.stats());
-            AimMark.Role role = calls && shell.kind().callsFire() ? AimMark.Role.CALLED : AimMark.Role.LANDING;
+            AimMark.Role role = shell.kind() == ShellKind.NUKE ? AimMark.Role.NUKE
+                    : calls && shell.kind().callsFire() ? AimMark.Role.CALLED : AimMark.Role.LANDING;
             marks.add(new AimMark.Ring(landings.get(i), this.shells.blastOf(shell).edge(), role));
         }
         return AimPreview.of(this.ready(), marks);

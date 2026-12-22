@@ -124,7 +124,7 @@ final class AerieSpellCaster implements SpellCaster {
         for (int lane = 0; lane < all.size(); lane++) {
             int index = lane;
             ArcLengthPath.of(all.get(lane)).ifPresent(path -> stretches.add(new AimMark.Stretch(index,
-                    Math.max(0, path.totalLength() - near), path.totalLength())));
+                    Math.max(0, path.totalLength() - near), path.totalLength(), AimMark.StretchRole.PREY)));
         }
         return stretches;
     }

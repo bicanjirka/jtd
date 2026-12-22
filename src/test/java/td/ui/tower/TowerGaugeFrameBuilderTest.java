@@ -5,16 +5,22 @@ import td.enemy.EnemyMob;
 import td.fixtures.BoardFixtures;
 import td.fixtures.FakeAbilityMechanic;
 import td.fixtures.FakeEnemyMob;
+import td.fixtures.FakeTerm;
 import td.fixtures.MagazineFixtures;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.StatModifiers;
+import td.term.TermText;
 import td.tower.ComposedTower;
 import td.tower.TowerStatus;
 import td.tower.TowerTerm;
+import td.tower.ability.Ability;
 import td.tower.ability.AbilityBar;
+import td.tower.ability.AbilityCharge;
 import td.tower.ability.AbilityState;
 import td.tower.ability.AbilityUnits;
+import td.tower.beacon.BeaconMechanic;
+import td.tower.beacon.BeaconTower;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
 import td.tower.proc.Proc;
@@ -35,6 +41,7 @@ import td.world.GameWorld;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -163,6 +170,37 @@ class TowerGaugeFrameBuilderTest {
                 .isEqualTo(new TowerGaugeDraw.Pip(SpellLook.RELEASE, 0.25f));
         assertThat(TowerGaugeFrameBuilder.release(11, 12, true)).isEqualTo(new TowerGaugeDraw.Pip(SpellLook.RELEASE, 1f));
         assertThat(TowerGaugeFrameBuilder.release(0, 0, false)).isNull();
+    }
+
+    @Test
+    void aTowerHoldingTheChargeOfAPlayersSpellShowsItsPipWithNoEnemyNear() {
+        GameWorld world = WorldFixtures.newWorld();
+        AbilityCharge charge = new AbilityCharge(Ability.of(new FakeTerm("fake.spell", "Spell", TermText.of("a spell")),
+                FakeAbilityMechanic.SPARK, 2).castByPlayer());
+        ComposedTower<BeaconTower> beacon = TowerFixtures.beaconBringing(world, 0, 0, () -> new SpellMechanic(charge));
+        TowerEffectFrameBuilder effects = new TowerEffectFrameBuilder(world, 0, 0.0, 0.0);
+        charge.earn(AbilityUnits.whole(2), 0);
+
+        effects.addGauge(beacon);
+
+        assertThat(effects.build()).extracting(PlacedDraw::draw).singleElement()
+                .isEqualTo(new TowerGaugeDraw((float) beacon.getX(),
+                        (float) beacon.getY() + world.level().board().scale() * TowerGaugeDraw.TOP_CELLS,
+                        List.of(TowerGaugeDraw.Row.of(pips(1f)))));
+    }
+
+    /** A Beacon's mechanic that only brings a spell the player casts. */
+    private record SpellMechanic(AbilityCharge charge) implements BeaconMechanic {
+
+        @Override
+        public Optional<AbilityCharge> ability() {
+            return Optional.of(this.charge);
+        }
+
+        @Override
+        public TermText describe() {
+            return TermText.of("brings a spell");
+        }
     }
 
     @Test

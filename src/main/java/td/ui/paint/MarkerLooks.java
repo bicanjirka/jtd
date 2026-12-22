@@ -117,6 +117,8 @@ public final class MarkerLooks {
         colors.put(MarkerLook.RANK_ELITE, new Color(230, 190, 60));
         colors.put(MarkerLook.RANK_CHAMPION, new Color(0xf2c660));
         colors.put(MarkerLook.RANK_BOSS, RoleColors.colorFor(Palette.ROUND_SKULL_BOSS));
+        colors.put(MarkerLook.AIM, new Color(234, 234, 239));
+        colors.put(MarkerLook.BLOCKED, new Color(0xff6a5a));
         return colors;
     }
 }

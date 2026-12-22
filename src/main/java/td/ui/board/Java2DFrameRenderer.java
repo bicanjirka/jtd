@@ -157,7 +157,7 @@ public final class Java2DFrameRenderer {
             case TowerEffectDraw effect -> this.towerEffects.paint(g2, effect, scale, this.light);
             case ProjectileDraw projectile -> ProjectilePainter.paint(g2, projectile, scale);
             case DamageNumberDraw number -> DamageNumberPainter.paint(g2, number, scale);
-            case AimDraw aim -> AimPainter.paint(g2, aim);
+            case AimDraw aim -> AimPainter.paint(g2, aim, scale);
             case LevelSpellDraw spell -> LevelSpellPainter.paint(g2, spell);
         }
     }

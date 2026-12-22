@@ -91,13 +91,20 @@ that would cast next, so a Scorcher's names its captive's. A tower holding a rea
 shows its pip, enemy in sight or not: the charge is the player's to spend.
 A tile whose press can't be taken, or whose cast the game refused, flashes its border in the problem red for a moment.
 
-**Aiming a spell.** While a spell is in hand the board shows what it would do where the pointer is, in hairlines with
-faint fills, in the foreground's white, or in the problem red where it would not land: rings round the units it would
-take, the circle of its reach, the lane it would fly along, the end of every lane where it may take an enemy (a faint
-band along the path with a hairline down its middle). A spell that takes no aim casts as its key goes down and shows
-nothing. A dashed ring marks the tower that would cast, and the
-name of the unit it would take hangs on a dark backing beside the pointer. These are drafts; the spells' own looks
-replace them.
+**Aiming a spell.** While a spell is in hand the board shows what it would do where the pointer is. The aim is the
+player's hand, not the spell: hairlines over a faint halo in the foreground's white, flat and facing the viewer, never a
+field in the spell's colour. Where the cast would not land, the same marks turn the problem red and break into dashes,
+and an X stands over each place it was aimed (a reach's middle, a strike's first landing, a flight's middle, the near
+end of a stretch where an enemy must be, a cell, a unit), its arms running well past what it crosses; the casting
+tower's ring stays white, since the tower is not what fails. Each shape says one thing, and no shape says two:
+a ring with four ticks pointing in is the reach of a spell cast at a spot, a dotted ring how far it looks for what it
+takes;
+a headed line is the way something flies, through a strike's landings (each a ring on the ground with a dark-edged
+mark at its heart over the bodies: a dot, a Nuke's double ring and larger dot, a called Flare's four-pointed star) and down the middle of a flight's band;
+four corners frame the unit a spell would take, its name without its affixes on a dark pill above it; a rounded square is a cell;
+two edges along a lane are a stretch of it, lit where an enemy must be and faint where a crowd would wait, ending in a
+bar across the lane where it is held; a crisp ring with a faint echo is the tower that would cast. The aim steps with
+the pointer and nothing in it moves on its own. A spell that takes no aim casts as its key goes down and shows nothing.
 
 **Free nodes and the buy popup.** A tier's free node is a rhombus, not a tile, in every tier, Tier 0 too: it carries
 the glyph of what it gives (the pictogram of its mechanic or perk, the icon of its stat for a tier that gives only

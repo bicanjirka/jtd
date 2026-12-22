@@ -35,6 +35,7 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The Burst's shots: the stone in flight, the Arc's forked tail and its jumps (the Shockwave's and the Storm Cloud's bolts with them), the Hexer's orb, sparks and souls flying home | Shipped 2026-12-21 |
 | The Burst's spells: the Thunderstrike's and the Storm Cloud's storm, the Shockwave's ring, the Effigy's doll, the Doom's bite | Shipped 2026-12-21 |
 | The ice on a frozen enemy, in all three ices, and its breaking: the colour pass | Shipped 2026-12-21 |
+| The player's spells in hand: every aim, its marks and the casting tower, the spells' tiles, a spell's pip on every tower that casts one | Shipped 2026-12-22 |
 | The Aerie's nest and birds, and what is left over | Not started |
 
 Status marks: ✅ settled by the requester, ❔ needs the requester's answer, ⭐ the proposed answer.
@@ -134,6 +135,18 @@ body radius, every state and mark, its light and its colours; the masses are fla
   seal, cracks, broken shell, reborn and frenzy forms are the same body.
 - ✅ **The Thunder's anvil** stays a pale level shelf, though from the board's camera a level top shows whole as a
   round cap: it parts the Thunder from its own light (2026-12-21).
+
+### 9. The player's spells in hand
+
+Shipped 2026-12-22. Every aim is the player's hand in one pale ink, hairlines over a halo, red and broken where it fails
+(`docs/UI.md` §4, "Aiming a spell"); each spell's tile is a mark of its own; every tower that casts a player's spell
+counts it on its gauge. The marks at a landing's heart and every X stand over the bodies; the rings stay on the ground.
+
+- **An aim on a unit with no enemy under it** shows only the casting tower's ring: nothing marks the pointer.
+- **A stretch of lane** sits on the path's own dashes and chevrons; only its field and the X at its near end part it
+  from the lane when it fails.
+- **The Tether's tile**, a belted body on a slack rope to a stake, can still read as a ball on a string at bar size.
+- **The Charge gauge** holds the spell's pip after the other gauges, so a Mortar's row grows by one beside its shells.
 
 ## Out of scope
 
