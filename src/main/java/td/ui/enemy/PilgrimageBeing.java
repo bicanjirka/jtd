@@ -6,6 +6,8 @@ import td.ui.being.Face;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -33,14 +35,36 @@ final class PilgrimageBeing {
     private static final double[] GROWN = {0.92, 1.06, 1.22, 1.3};
     private static final int LEAST_ROOFS = 2;
     private static final int MOST_ROOFS = 4;
-    /** How many of its eyes a step of wear shuts. */
-    private static final int EYES_A_STEP = 2;
-    /** Where more eyes open in its hood on its last mile, radians aside and up from where it faces, the first to shut last. */
-    private static final double[][] OPEN_EYES = {{0, 0.5}, {-0.62, 0.3}, {0.62, 0.3}, {-0.3, 0.72}, {0.32, 0.74}, {0, 0.06},
-        {-0.5, -0.04}, {0.52, -0.02}, {0, 0.92}, {-0.78, 0.02}, {0.8, 0.0}};
+    /** A pair of eyes in its open hood: where each stands, radians aside and up from where it faces, and how long and how high it is. */
+    private record OpenEyes(double aside, double up, double lengthwise, double high) {
+    }
+
+    /** What looks out of its hood on its last mile, the first to shut last. */
+    private static final List<OpenEyes> OPEN_EYES = List.of(new OpenEyes(0.38, 0.42, 0.3, 0.17), new OpenEyes(0.3, 0.92, 0.26, 0.15),
+            new OpenEyes(0.84, 0.44, 0.13, 0.09), new OpenEyes(0.5, 1.18, 0.28, 0.09));
+    /** How far an eye's outer corner is drawn up, as a share of its length. */
+    private static final double SLANT = 0.55;
     private static final double OPEN_X = 0.5;
     private static final double OPEN_Z = 2.15;
     private static final double OPEN_R = 1.12;
+    /** How far out in its hood its eyes stand: short of the rim, which hides them from behind. */
+    private static final double IN_HOOD = 0.97;
+    /** How far up an eye looks, radians: as far as it may before it shows on the back of the hood. */
+    private static final double LOOKS_UP = 0.28;
+    /** The way the eye on each side of its hood looks, radians from ahead: so far round that it shows only from that side. */
+    private static final double SIDELONG = 2.4;
+    /**
+     * Where that eye stands from the middle of the hood, ahead and aside, and its corners, the inner first: along its side
+     * and up. The last closes it on the first, which changes no shape but counts its low end twice: deep enough for the back
+     * of the hood to cover it as the dark it looks out of turns away.
+     */
+    private static final double[] SIDE_EYE = {0.4, 0.2};
+    private static final double[][] SIDE_ALMOND = {{0.4, -0.2}, {0.12, 0.38}, {-0.2, 0.62}, {-0.42, 0.65}, {-0.1, -0.12}, {0.4, -0.2}};
+    /** How far ahead what shines past the rim of the hood stands, seen from behind, and how far it leans back over its height: what hides it from beside the hood. */
+    private static final double RIM = 0.95;
+    private static final double RIM_LEANS = 0.165;
+    /** How far aside and up each of its corners stands. */
+    private static final double[][] PAST_RIM = {{0.14, 0.5}, {0.3, 1.04}, {0.5, 1.04}, {0.76, 0.25}, {0.6, -0.33}, {0.3, 0}};
 
     private PilgrimageBeing() {
     }
@@ -65,6 +89,10 @@ final class PilgrimageBeing {
             wideHood(b, bones, 0.08 * step, worn);
         }
         staff(b, 0.1 * step, last);
+        if (last) {
+            sidelong(b, 0.08 * step, -1);
+            sidelong(b, 0.08 * step, 1);
+        }
         b.grow(0, GROWN[worn.stage()], 0).bones(bones.grown(GROWN[worn.stage()]).done());
         return b.shadow(1.25).sinking(pose.death());
     }
@@ -136,16 +164,47 @@ final class PilgrimageBeing {
         b.limb(-0.6, 0, 1.6, 0.5, -2.7, -3 * sway, 1.5, 0.05, CLOAK);
         bones.cage(0.42, 0.04, -0.6, 0, 1.6, -2.5, -3 * sway, 1.5).skull(OPEN_X + 0.1, sway, OPEN_Z + 0.15, 0.82);
         b.crag(0.2, sway, 1.3, 0.95, 1.9, 1.05, SIDES, HOOD_SHADE);
-        b.head(OPEN_X, sway, OPEN_Z, OPEN_R, HOOD, Face.hooded(DARK, 0.82, Face.Eyes.glowing(0.13, 0.3, 0.22, EYES)));
+        b.head(OPEN_X, sway, OPEN_Z, OPEN_R, HOOD, Face.hooded(DARK, 0.82, Face.Eyes.glowing(0, 0, 0, EYES)));
         b.limb(0, sway, 2.95, 0.5, -1.1, sway * 2, 3.3, 0.28, HOOD).limb(-1.1, sway * 2, 3.3, 0.28, -2.2, sway * 4, 2.9, 0.04, HOOD_SHADE);
         bones.shaft(0.2, 0.06, 0, sway, 2.95, -1.1, sway * 2, 3.3, -2, sway * 4, 2.95);
-        for (int i = 0; i < OPEN_EYES.length - EYES_A_STEP * worn.worn(); i++) {
-            double aside = OPEN_EYES[i][0];
-            double up = OPEN_EYES[i][1];
-            b.lamp(OPEN_X + OPEN_R * 1.02 * Math.cos(aside) * Math.cos(up), sway + OPEN_R * 1.02 * Math.sin(aside) * Math.cos(up),
-                    OPEN_Z + OPEN_R * Math.sin(up), 0.13, EYES);
-            bones.socket(OPEN_X + 0.35 * Math.cos(aside) * Math.cos(up), sway + 0.85 * Math.sin(aside), OPEN_Z + 1.3 * Math.sin(up), 0.085);
+        for (OpenEyes pair : OPEN_EYES.subList(0, OPEN_EYES.size() - worn.worn())) {
+            for (int side = -1; side <= 1; side += 2) {
+                eye(b, sway, pair, side);
+                double aside = side * pair.aside();
+                bones.socket(OPEN_X + 0.35 * Math.cos(aside) * Math.cos(pair.up()), sway + 0.85 * Math.sin(aside),
+                        OPEN_Z + 1.3 * Math.sin(pair.up()), 0.5 * pair.lengthwise());
+            }
         }
+    }
+
+    /** What of its gaze is seen from {@code side}, and past the rim from behind, however many eyes have shut. */
+    private static void sidelong(BeingSketch b, double sway, int side) {
+        double looksX = Math.cos(SIDELONG);
+        double looksY = Math.sin(SIDELONG) * side;
+        double x = OPEN_X + SIDE_EYE[0];
+        double y = sway + side * SIDE_EYE[1];
+        b.facet(EYES, true, x - looksX, y - looksY, OPEN_Z, Arrays.stream(SIDE_ALMOND)
+                .map(at -> new double[] {x + looksY * side * at[0], y - looksX * side * at[0], OPEN_Z + at[1]}).toList());
+        b.facet(EYES, true, OPEN_X + OPEN_R * 2, sway, OPEN_Z, Arrays.stream(PAST_RIM)
+                .map(at -> new double[] {OPEN_X + RIM - RIM_LEANS * at[1], sway + side * at[0], OPEN_Z + at[1]}).toList());
+    }
+
+    /** One eye of {@code pair} on its {@code side}: a flat almond in the dark of the hood, its inner corner low. */
+    private static void eye(BeingSketch b, double sway, OpenEyes pair, int side) {
+        double inner = -pair.lengthwise();
+        double outer = pair.lengthwise();
+        double lift = SLANT * pair.lengthwise();
+        b.facet(EYES, true, OPEN_X, sway, OPEN_Z, List.of(inHood(sway, pair, side, inner, -lift),
+                inHood(sway, pair, side, 0.35 * inner, pair.high() - 0.2 * lift), inHood(sway, pair, side, 0.4 * outer, pair.high() + 0.3 * lift),
+                inHood(sway, pair, side, outer, lift), inHood(sway, pair, side, 0.1 * outer, -pair.high())));
+    }
+
+    /** A point {@code out} further aside than the middle of an eye, in radians, and {@code up} its face from there. */
+    private static double[] inHood(double sway, OpenEyes pair, int side, double out, double up) {
+        double aside = side * (pair.aside() + out);
+        double forth = OPEN_R * (IN_HOOD * Math.cos(pair.up()) - Math.sin(LOOKS_UP) * up);
+        return new double[] {OPEN_X + forth * Math.cos(aside), sway + forth * Math.sin(aside),
+            OPEN_Z + OPEN_R * (IN_HOOD * Math.sin(pair.up()) + Math.cos(LOOKS_UP) * up)};
     }
 
     /** Its staff, the bell it tolls hung from its crook. */

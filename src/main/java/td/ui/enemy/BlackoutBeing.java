@@ -21,6 +21,7 @@ final class BlackoutBeing {
     private static final Color EYE = new Color(206, 172, 255);
     private static final int LEGS = 4;
     private static final int SIDES = 8;
+    private static final int LEG_SIDES = 6;
     private static final double HIP = 1.9;
     /** Where the tower stands on its legs, and its gallery is. */
     private static final double FOOT = HIP + 0.4;
@@ -62,8 +63,10 @@ final class BlackoutBeing {
         double footY = Math.sin(at) * 1.95;
         double hipX = Math.cos(at) * 0.8;
         double hipY = Math.sin(at) * 0.8;
-        b.limb(hipX, hipY, HIP - 0.1, 0.36, kneeX, kneeY, kneeZ, 0.34, IRON).ball(kneeX, kneeY, kneeZ, 0.42, PALE)
-                .limb(kneeX, kneeY, kneeZ, 0.34, footX, footY, 0.35 + up, 0.26, IRON)
+        b.cut(hipX, hipY, HIP - 0.1, 0.4, kneeX, kneeY, kneeZ, 0.32, LEG_SIDES, IRON)
+                .cut(kneeX, kneeY, kneeZ, 0.36, footX, footY, 0.35 + up, 0.22, LEG_SIDES, IRON)
+                .crag(kneeX, kneeY, kneeZ - 0.38, 0.24, kneeZ + 0.1, 0.45, LEG_SIDES, PALE)
+                .crag(kneeX, kneeY, kneeZ + 0.1, 0.45, kneeZ + 0.4, 0.24, LEG_SIDES, PALE)
                 .crag(footX, footY, up, 0.5, up + 0.4, 0.3, 6, PALE);
         bones.bone(0.22, hipX, hipY, HIP, kneeX, kneeY, kneeZ).shaft(0.2, 0.12, kneeX, kneeY, kneeZ, footX, footY, 0.1 + up)
                 .hand(footX, footY, 0.1 + up, 0.4, at);

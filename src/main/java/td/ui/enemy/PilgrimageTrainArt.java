@@ -23,12 +23,17 @@ final class PilgrimageTrainArt {
     private static final Color[] OLD_FOLDS = {new Color(0x15394F), new Color(0x1F5A70), new Color(0x184758)};
     private static final Color TRIM = PilgrimageBeing.BELL;
     private static final Color LAMP = new Color(0xFFE9AE);
-    private static final Color LAMP_GLOW = new Color(0xFFBE55);
     private static final Color DEAD_LAMP = new Color(0x0C2233);
     private static final int STEPS_A_BAND = 4;
     private static final int COLUMNS = 3;
     private static final int ROWS = PilgrimagePoses.LAMPS_A_BAND / COLUMNS;
     private static final double HEM_WIDER = 1.45;
+    /** How large a lamp is, as a share of the train's width: at the cloak, and what is left of that at the hem. */
+    private static final double LAMP_SIZE = 0.106;
+    private static final double LEFT_AT_HEM = 0.66;
+    /** How large the lamps down its middle and those by its edges are, beside that. */
+    private static final double LEADS = 1.2;
+    private static final double FOLLOWS = 0.84;
 
     private PilgrimageTrainArt() {
     }
@@ -125,11 +130,10 @@ final class PilgrimageTrainArt {
     private static void lamps(Graphics2D g2, PilgrimageTrainDraw train, Rib[] ribs) {
         Path2D.Double dead = new Path2D.Double();
         Path2D.Double burning = new Path2D.Double();
-        Path2D.Double glow = new Path2D.Double();
         int bands = (train.lamps() + PilgrimagePoses.LAMPS_A_BAND - 1) / PilgrimagePoses.LAMPS_A_BAND;
-        double size = train.width() * 0.085;
         for (int lamp = 0; lamp < bands * PilgrimagePoses.LAMPS_A_BAND; lamp++) {
-            double along = (lamp / COLUMNS + 0.6) / ROWS * STEPS_A_BAND;
+            boolean leads = lamp % COLUMNS == COLUMNS / 2;
+            double along = (lamp / COLUMNS + (leads ? 0.35 : 0.85)) / ROWS * STEPS_A_BAND;
             int rib = (int) along;
             if (rib + 1 >= ribs.length) {
                 break;
@@ -140,19 +144,15 @@ final class PilgrimageTrainArt {
             double y = a[1] + (b[1] - a[1]) * (along - rib);
             double far = lamp / (double) PilgrimagePoses.LAMPS;
             boolean lit = lamp < train.lamps() && far < train.lit();
-            double swell = 1 + 1.1 * Math.max(0, 1 - Math.abs(far - train.toll()) * 7) + (train.lit() < 1 ? Math.max(0, 1 - Math.abs(far - train.lit()) * 5) : 0);
+            double size = train.width() * LAMP_SIZE * (1 - (1 - LEFT_AT_HEM) * far) * (leads ? LEADS : FOLLOWS);
+            double swell = 1 + Math.max(0, 1 - Math.abs(far - train.toll()) * 7) + (train.lit() < 1 ? Math.max(0, 1 - Math.abs(far - train.lit()) * 5) : 0);
             diamond(lit ? burning : dead, x, y, size * (lit ? swell : 0.9));
-            if (lit) {
-                diamond(glow, x, y, size * 1.9 * swell);
-            }
             if (lamp == train.lamps() && train.lost() < 1f) {
                 pop(g2, x, y, train);
             }
         }
         g2.setColor(EnemyEffects.faded(DEAD_LAMP, train.alpha()));
         g2.fill(dead);
-        g2.setColor(EnemyEffects.faded(LAMP_GLOW, 0.22 * train.alpha()));
-        g2.fill(glow);
         g2.setColor(EnemyEffects.faded(LAMP, train.alpha()));
         g2.fill(burning);
     }

@@ -1,8 +1,11 @@
 package td.ui.enemy;
 
 import td.effect.EffectKind;
+import td.enemy.Ability;
 import td.enemy.AbilityCast;
+import td.enemy.AbilityTerm;
 import td.enemy.DefinedEnemyMob;
+import td.enemy.IdentifiedAbility;
 import td.enemy.MobAppearance;
 import td.enemy.MobMoments.Moment;
 import td.enemy.Rank;
@@ -38,12 +41,15 @@ final class PilgrimageFrameBuilder implements BossBody {
     private static final float WIDE_CELLS = 1f;
     private static final float STEP_CELLS = 0.25f;
     private static final float NECK_CELLS = 0.1f;
-    /** A toll: how long it runs, and how much of the road it lights. */
+    /** A toll: how long it runs, unless the bell calls again sooner, and how much of the road it lights. */
     private static final int TOLL_TICKS = MomentLength.SLOW.ticks();
     private static final float TOLL_CELLS = 2.2f;
     private static final float TOLL_WIDE_CELLS = 1.1f;
     /** How far down the train a toll has run as it ends, its length as 1: well past the hem. */
     private static final float TOLL_DOWN_TRAIN = 3f;
+    /** Over how many cells a toll that has left the train comes clear of it, and the last of its ticks, in which it dies: more for one that runs faster. */
+    private static final float TOLL_CLEARS_CELLS = 2f;
+    private static final float TOLL_DIES_TICKS = 0.08f * TOLL_TICKS;
     /** How far ahead of it a toll runs on its last mile. */
     private static final float AHEAD_CELLS = 14f;
     private static final int SNAPS_TICKS = MomentLength.SHORT.ticks();
@@ -80,8 +86,8 @@ final class PilgrimageFrameBuilder implements BossBody {
             draws.add(this.road(fight, 0f, ROAD_CELLS[phase] * risen, at.signAlpha()));
             this.addGate(draws, fight, GATE_OPEN[phase] * risen, toll);
         }
-        this.addTolls(draws, fight, toll);
         draws.add(this.train(fight, worn, at, toll));
+        this.addTolls(draws, fight);
         draws.add(new PilgrimageLightsDraw(this.lights(fight, 0f), true));
         float bare = fight.since(Moment.CALLED_FELL, BARE_TICKS) / BARE_TICKS;
         if (worn.bare() && mob.appearance().called().killed() == PilgrimagePoses.faith(mob) && bare >= 0f && bare < 1f) {
@@ -171,32 +177,57 @@ final class PilgrimageFrameBuilder implements BossBody {
         return course;
     }
 
-    /** How far the last toll of its bell for another pilgrim has run, 0 to 1; 1 once none runs. */
+    /** How far the last sound of its bell for another pilgrim has rung out, 0 to 1; 1 once it has. */
     private static float tolled(BossFight fight) {
+        return Math.min(1f, sinceBell(fight) / TOLL_TICKS);
+    }
+
+    /** The ticks since its bell called another pilgrim; a whole toll's if it never did. */
+    private static float sinceBell(BossFight fight) {
         Optional<AbilityCast> last = fight.mob().moments().lastAbilityCast();
-        return last.isEmpty() ? 1f : Math.min(1f, (fight.gameTime() - last.get().tick() + fight.into()) / TOLL_TICKS);
+        return last.isEmpty() ? TOLL_TICKS : fight.gameTime() - last.get().tick() + fight.into();
+    }
+
+    /** The ticks from the end of this one until its bell calls again, as its march in the phase it shows has it; as many as a toll's if nothing does. */
+    private static float untilBell(BossFight fight) {
+        MobAppearance seen = fight.mob().appearance();
+        int phase = seen.phase().shown();
+        for (IdentifiedAbility slot : fight.mob().definition().abilitySlots()) {
+            Ability ability = slot.ability();
+            if (ability.term() == AbilityTerm.MARCH && ability.phases().first() <= phase && phase <= ability.phases().last().orElse(phase)) {
+                return (1f - seen.waited(AbilityTerm.MARCH)) * ability.trigger().firstWaitTicks();
+            }
+        }
+        return TOLL_TICKS;
     }
 
     /** The toll that runs back to the head of the lane, and on its last mile the one that runs on ahead. */
-    private void addTolls(List<BossDraw> draws, BossFight fight, float toll) {
-        if (toll >= 1f) {
+    private void addTolls(List<BossDraw> draws, BossFight fight) {
+        float since = sinceBell(fight);
+        float runs = Math.min(TOLL_TICKS, since - fight.into() + untilBell(fight));
+        if (since >= runs) {
             return;
         }
+        float toll = since / runs;
         double walked = fight.mob().appearance().walked(fight.into());
-        draws.add(this.toll(fight, walked * toll, 1, 1f - 0.6f * toll));
+        double past = walked * toll / fight.mob().cellSize() - TRAIN_CELLS - TOLL_CELLS;
+        float clear = (float) Easing.inOut(past / TOLL_CLEARS_CELLS);
+        float faded = 1f - 0.6f * toll;
+        float dies = Math.min(1f, (runs - since) / (TOLL_DIES_TICKS * TOLL_TICKS / runs));
+        draws.add(this.toll(fight, walked * toll, 1, dies * (faded + (1f - faded) * clear), clear));
         if (fight.isLast()) {
-            draws.add(this.toll(fight, -AHEAD_CELLS * fight.mob().cellSize() * toll, -1, 1f - toll));
+            draws.add(this.toll(fight, -AHEAD_CELLS * fight.mob().cellSize() * toll, -1, 1f - toll, 0f));
         }
     }
 
     /** One whose front is {@code back} along the road behind it, running {@code way}: 1 back, -1 on. */
-    private PilgrimageTollDraw toll(BossFight fight, double back, int way, float strength) {
+    private PilgrimageTollDraw toll(BossFight fight, double back, int way, float strength, float clear) {
         float cell = fight.mob().cellSize();
         List<Vec2> course = new ArrayList<>();
         for (double tail = 0; tail <= Math.min(TOLL_CELLS * cell, Math.abs(back)); tail += STEP_CELLS * cell) {
             course.add(fight.mob().appearance().stoodBack(back - way * tail));
         }
-        return new PilgrimageTollDraw(course, TOLL_WIDE_CELLS * cell, strength);
+        return new PilgrimageTollDraw(course, TOLL_WIDE_CELLS * cell, strength, clear);
     }
 
     /** The hood at the head of the lane, {@code open} 0 to 1, swelling as a toll of the bell begins. */

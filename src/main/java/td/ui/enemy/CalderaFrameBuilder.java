@@ -12,6 +12,7 @@ import td.ui.render.CalderaTrailDraw;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Describes what the Caldera has round it: its crust ({@link CalderaCrust}), the lava it leaves on its path, the smoke
@@ -35,6 +36,10 @@ final class CalderaFrameBuilder implements BossBody {
     private static final int BENDS_ERUPTED = 22;
     private static final float TRAIL_CELLS = 0.55f;
     private static final float TRAIL_ERUPTED_CELLS = 1.1f;
+    private static final float SIGNS_CELLS = 0.22f;
+    /** How much shorter than the lane the straight way between two bends is where the lane turns a corner, and into how many steps it is looked for. */
+    private static final double CUTS_CORNER = 0.01;
+    private static final int KNEE_STEPS = 9;
 
     @Override
     public int wears(DefinedEnemyMob mob) {
@@ -107,8 +112,34 @@ final class CalderaFrameBuilder implements BossBody {
         for (int i = 0; i < (isErupted ? BENDS_ERUPTED : BENDS) && i <= first; i++) {
             course.add(mob.appearance().stoodBack(walked - (first - i) * apart));
         }
-        return new CalderaTrailDraw(course, first + 1, (float) (bends - first),
-                (isErupted ? TRAIL_ERUPTED_CELLS : TRAIL_CELLS) * mob.cellSize(), at.signAlpha());
+        List<Optional<Vec2>> knees = new ArrayList<>();
+        knees.add(Optional.empty());
+        for (int i = 1; i < course.size() - 1; i++) {
+            knees.add(knee(mob, course.get(i), course.get(i + 1), walked - (first - i + 1) * apart, apart));
+        }
+        return new CalderaTrailDraw(course, knees, first + 1, (float) (bends - first),
+                (isErupted ? TRAIL_ERUPTED_CELLS : TRAIL_CELLS) * mob.cellSize(), SIGNS_CELLS * mob.cellSize(), at.signAlpha());
+    }
+
+    /** Where the lane is farthest from the straight way between two bends that are {@code apart} on it, the nearer {@code back} from where it stands; empty where it hardly leaves it. */
+    private static Optional<Vec2> knee(DefinedEnemyMob mob, Vec2 bend, Vec2 next, double back, double apart) {
+        double dx = next.x() - bend.x();
+        double dy = next.y() - bend.y();
+        double straight = Math.hypot(dx, dy);
+        if (straight > (1 - CUTS_CORNER) * apart) {
+            return Optional.empty();
+        }
+        Vec2 knee = bend;
+        double farthest = 0;
+        for (int step = 1; step < KNEE_STEPS; step++) {
+            Vec2 at = mob.appearance().stoodBack(back + step * apart / KNEE_STEPS);
+            double off = Math.abs((at.x() - bend.x()) * dy - (at.y() - bend.y()) * dx);
+            if (off > farthest) {
+                farthest = off;
+                knee = at;
+            }
+        }
+        return farthest > 0 ? Optional.of(knee) : Optional.empty();
     }
 
     private static CalderaDraw piece(Piece piece, BossFight fight, EnemyStatusSpot at, float y, float cells, float share) {

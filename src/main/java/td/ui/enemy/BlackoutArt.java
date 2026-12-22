@@ -42,6 +42,10 @@ final class BlackoutArt {
     private static final double BEAM = 0.62;
     private static final double BEAM_OVER = 0.2;
     private static final float[] BEAM_FADES = {0f, 0.35f, 1f};
+    /** The shield's pane in its own height, its foot at 0: the half in the light, the other, and the edge that is lit. */
+    private static final double[][] PANE_LIT = {{-0.42, -0.86}, {0, -1}, {0, 0.08}, {-0.42, -0.4}};
+    private static final double[][] PANE_SHADED = {{0, -1}, {0.42, -0.86}, {0.42, -0.4}, {0, 0.08}};
+    private static final double[][] PANE_EDGE = {{-0.42, -0.38}, {-0.42, -0.86}, {0, -1}, {0.42, -0.86}, {0, -0.972}, {-0.387, -0.842}};
     private static final int WRECK_BLOCKS = 5;
     private static final int SIDES = 8;
 
@@ -59,7 +63,7 @@ final class BlackoutArt {
             case BlackoutLostArmDraw arm -> paint(g2, arm, scale);
             case BlackoutLightDraw pool -> paint(g2, pool);
             case BlackoutPulseDraw pulse -> paint(g2, pulse, scale);
-            case BlackoutShieldDraw shield -> paint(g2, shield, scale);
+            case BlackoutShieldDraw shield -> paint(g2, shield);
             case BlackoutTouchDraw touch -> paint(g2, touch, scale);
             case BlackoutWreckDraw wreck -> paint(g2, wreck, scale);
         }
@@ -227,24 +231,16 @@ final class BlackoutArt {
         g2.setStroke(stroke);
     }
 
-    /** The shield on it, a pane of one lamp's light standing behind it. */
-    private static void paint(Graphics2D g2, BlackoutShieldDraw shield, int scale) {
-        double h = shield.height();
-        double w = h * 0.42;
-        Path2D.Double pane = FlatShapes.polygon(new double[] {shield.x() - w, shield.y() - h * 0.86}, new double[] {shield.x(), shield.y() - h},
-                new double[] {shield.x() + w, shield.y() - h * 0.86}, new double[] {shield.x() + w, shield.y() - h * 0.4},
-                new double[] {shield.x(), shield.y() + h * 0.08}, new double[] {shield.x() - w, shield.y() - h * 0.4});
-        Path2D.Double half = FlatShapes.polygon(new double[] {shield.x() - w, shield.y() - h * 0.86}, new double[] {shield.x(), shield.y() - h},
-                new double[] {shield.x(), shield.y() + h * 0.08}, new double[] {shield.x() - w, shield.y() - h * 0.4});
+    /** The shield on it, a pane of one lamp's light standing behind it: two flat halves, its edge lit where the light falls. */
+    private static void paint(Graphics2D g2, BlackoutShieldDraw shield) {
         Color light = BossLooks.lamp(BlackoutBossDraw.SHIELD_LAMP);
-        g2.setColor(EnemyEffects.faded(light, (0.1 + 0.4 * shield.flash()) * shield.strength()));
-        g2.fill(pane);
-        g2.fill(half);
-        Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(0.04375f * scale));
-        g2.setColor(EnemyEffects.faded(light, 0.75 * shield.strength()));
-        g2.draw(pane);
-        g2.setStroke(stroke);
+        double h = shield.height();
+        g2.setColor(EnemyEffects.faded(BeingPainter.mix(light, Color.WHITE, 0.3 + 0.35 * shield.flash()), (0.7 + 0.3 * shield.flash()) * shield.strength()));
+        g2.fill(FlatShapes.polygonAt(PANE_LIT, shield.x(), shield.y(), h, 1));
+        g2.setColor(EnemyEffects.faded(BeingPainter.mix(light, GLASS, 0.25), (0.6 + 0.3 * shield.flash()) * shield.strength()));
+        g2.fill(FlatShapes.polygonAt(PANE_SHADED, shield.x(), shield.y(), h, 1));
+        g2.setColor(EnemyEffects.faded(BeingPainter.mix(light, Color.WHITE, 0.55), shield.strength()));
+        g2.fill(FlatShapes.polygonAt(PANE_EDGE, shield.x(), shield.y(), h, 1));
     }
 
     private static void paint(Graphics2D g2, BlackoutTouchDraw touch, int c) {
