@@ -32,7 +32,8 @@
 
 1. Fill its family's `*Works.designs()` with one `WorkDesign` per look. `built(pose)` lays `WorkFooting.lay` first, then the
    work; it returns `Work.of(body, anchors, WorkFooting.footprint(tier))`, `withHead` for what aims (its facings),
-   `withFront`, `withLamps`. Grow Tiers I-III taller and Tier IV thicker (`pose.tall()`, `pose.great()`). A flat body is
+   `withFront`, `withLamps`. Grow Tiers I-III taller and Tier IV thicker (`pose.tall()`, `pose.great()`); only a body
+   that is one plain stone, with nothing else to tell its tier by, grows taller at Tier IV too. A flat body is
    cut with `WorkCut`; a head's bars are `steadyBar` and a face that points down the aim is a `cap`: both keep their tones, or
    they flicker as the head turns. What lies on a long part of a head is laid in lengths as short as its own.
 2. Override `stepOf` for a motion drawn in a few kept steps, and `dressed` for the marks and lamps of its toggling

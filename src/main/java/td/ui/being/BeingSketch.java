@@ -182,21 +182,36 @@ public final class BeingSketch {
         return this.facet(color, BeingPart.Facet.Finish.FLAT, at(from.x(), from.y(), from.z()), corners);
     }
 
+    /**
+     * A face as {@link #flatFacet} lays it on a being that never turns: cut in {@code lit} where it faces the light and in
+     * {@code shaded} where it is turned from it, for a matter whose two sides lie further apart than one colour's tones.
+     */
+    public BeingSketch flatFacet(Color lit, Color shaded, BeingPoint from, List<double[]> corners) {
+        BeingPoint inside = at(from.x(), from.y(), from.z());
+        BeingPart.Facet laid = turnedFrom(inside, lit, BeingPart.Facet.Finish.FLAT, corners);
+        return this.add(BeingPainter.isShaded(laid) ? turnedFrom(inside, shaded, BeingPart.Facet.Finish.FLAT, corners) : laid);
+    }
+
     /** A face as {@link #flatFacet} lays it, in the light one of its tones however it is turned. */
     public BeingSketch litFacet(Color color, BeingPoint from, List<double[]> corners) {
         return this.facet(color, BeingPart.Facet.Finish.LIT, at(from.x(), from.y(), from.z()), corners);
     }
 
     private BeingSketch facet(Color color, BeingPart.Facet.Finish finish, BeingPoint from, List<double[]> corners) {
+        return this.add(turnedFrom(from, color, finish, corners));
+    }
+
+    /** The face through {@code corners}, its outer side turned away from {@code from}. */
+    private BeingPart.Facet turnedFrom(BeingPoint from, Color color, BeingPart.Facet.Finish finish, List<double[]> corners) {
         List<BeingPoint> points = new ArrayList<>(corners.stream().map(corner -> at(corner[0], corner[1], corner[2])).toList());
         BeingPart.Facet facet = new BeingPart.Facet(points, color, finish);
         BeingPoint middle = facet.middle();
         BeingPoint normal = facet.normal();
         if (normal.x() * (middle.x() - from.x()) + normal.y() * (middle.y() - from.y()) + normal.z() * (middle.z() - from.z()) < 0) {
             Collections.reverse(points);
-            return this.add(new BeingPart.Facet(points, color, finish));
+            return new BeingPart.Facet(points, color, finish);
         }
-        return this.add(facet);
+        return facet;
     }
 
     /**

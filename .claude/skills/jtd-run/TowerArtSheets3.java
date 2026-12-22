@@ -132,7 +132,7 @@ final class TowerArtSheets3 {
                     "Kinship or Prism|a pane per Lit type", "Daylight"},
                 tower("shade", 3, st()), tower("obelisk", 1, st()), tower("obelisk", 1, st().look("ages")),
                 tower("obelisk", 1, st().look("stillness")), tower("obelisk", 1, st().look("shadow")),
-                tower("obelisk", 1, st().look("stillness").cue("full")), tower("obelisk", 1, st().look("ages").fire(1)),
+                tower("obelisk", 1, st().look("stillness").stacks(8)), tower("obelisk", 1, st().look("ages").fire(1)),
                 tower("beacon", 2, st()), tower("beacon", 2, st().panes(TowerArt.SNIPER, TowerArt.MORTAR, TowerArt.SCORCHER, TowerArt.AERIE,
                         TowerArt.OBELISK, TowerArt.BURST)), tower("beacon", 2, st().cue("daylight")));
         y = unlock(g, y);

@@ -78,7 +78,7 @@ On branch `polish-obelisk`, worktree `C:/Users/juras/AppData/Local/Temp/claude/o
 - O5: a menhir of eight worn faces, broad to the front, leaning left, its top sloping down to the right over a blunt
   crown; a dark rim on the slab parts it from the footing. The chips, the climbing light and the idle glow are gone (O1,
   A1).
-- O6: the rune is a dark groove with a lit lip, filling the broad face: the plain arrow; Stillness four strokes round a
+- O6: the rune is a dark groove with a lit lip, filling the broad face: the plain arrow; Stillness four wedges round a
   still point; Ages three off-centre rings, as a tree's; Shadow an eclipse's crescent (a full disc, redrawn in the
   wrap-up, read as an eye under Tier IV's grooves). It lies over the stone as a
   kept mark, since a short low stroke in the stone's own picture sorted behind the face it is cut into.

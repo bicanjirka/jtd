@@ -26,7 +26,7 @@ Every tower climbs the same tiers, each opened by its XP alone:
 
 A tower shows its tier in its footing, alike under every tower: a bare slab at tier 0, one step, two steps, a step in the
 tower's colour, a gold step at Tier IV. Its body stands taller with each of Tiers I to III, and at Tier IV, no taller,
-thicker.
+thicker; the Obelisk, one bare stone, stands taller there too.
 
 ### Tower lore
 

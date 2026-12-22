@@ -46,9 +46,6 @@ final class ObeliskEffectFrameBuilder {
     private static final float[] KNELL_FRONT_CELLS = {0f, 0.03f, 0.06f};
     private static final float[] KNELL_RIPPLE_CELLS = {0.22f, 0.44f};
     private static final float[] KNELL_RIPPLE_STRENGTH = {0.55f, 0.3f};
-    /** Yesterday's colour crosses over across this many moments, so many ticks apart. */
-    private static final int YESTERDAY_SAMPLES = 9;
-    private static final int YESTERDAY_SAMPLE_TICKS = 3;
     /** A strike's flash opens from this share of its reach to all of it as it fades. */
     private static final int STRIKE_TICKS = MomentLength.QUICK.ticks();
     private static final float STRIKE_CELLS = 0.42f;
@@ -98,7 +95,7 @@ final class ObeliskEffectFrameBuilder {
         float awake = 1f - this.calm.calmOf(tower);
         if (shadowReach > 0f && awake > 0f) {
             double heading = obelisk.shadowRadians(this.gameTime, this.interpolationAlpha);
-            float yesterday = this.yesterdayOf(obelisk);
+            float yesterday = ObeliskPoses.yesterdayOf(obelisk, this.gameTime, this.interpolationAlpha);
             this.frame.add(new ShadowDraw(x, y, (float) heading, shadowReach, this.scale, awake, false, yesterday));
             if (obelisk.raisesMoon()) {
                 this.frame.add(new ShadowDraw(x, y, (float) Bearing.normalized(heading + Math.PI), shadowReach,
@@ -178,21 +175,6 @@ final class ObeliskEffectFrameBuilder {
         if (radius > 0f) {
             this.frame.add(new RingDraw(EffectLook.KNELL, x, y, radius, alpha));
         }
-    }
-
-    /**
-     * How far {@code obelisk}'s shadow has taken Yesterday's colour: the share of the moments round this one at which its
-     * sun runs back, so the colour crosses over at a backward day's ends.
-     */
-    private float yesterdayOf(ObeliskTower obelisk) {
-        int back = 0;
-        for (int i = 0; i < YESTERDAY_SAMPLES; i++) {
-            int at = this.gameTime + (i - YESTERDAY_SAMPLES / 2) * YESTERDAY_SAMPLE_TICKS;
-            if (obelisk.shadowRunsBackward(at, this.interpolationAlpha)) {
-                back++;
-            }
-        }
-        return back / (float) YESTERDAY_SAMPLES;
     }
 
     /** A flash round each enemy the shadow struck a moment ago, opening, holding its strength, then fading. */

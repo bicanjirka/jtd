@@ -76,6 +76,8 @@ final class TowerGaugeArt {
     private static final float NOTCH_HEIGHT = 0.7f;
     private static final float NOTCH_STEP = 0.36f;
     private static final float NOTCH_EMPTY = 0.3f;
+    /** A notch fills and takes the backward day's colour in this many steps. */
+    private static final int NOTCH_STEPS = 9;
     private static final Color BACKWARD = EffectLooks.color(EffectLook.YESTERDAY);
     /** Rows one under another are this share of a lone one's height, and so far apart in their own. */
     private static final float ROW_HEIGHT = 0.75f;
@@ -97,7 +99,7 @@ final class TowerGaugeArt {
     private record BarLook(int fillSteps, FlameDraw.Fire fire, int heightSteps) {
     }
 
-    private record NotchLook(int days, int full, boolean backward, int heightSteps) {
+    private record NotchLook(int days, int fullSteps, int backwardSteps, int heightSteps) {
     }
 
     private TowerGaugeArt() {
@@ -177,24 +179,25 @@ final class TowerGaugeArt {
     }
 
     /**
-     * A short stroke for each day, the full ones bright and the rest faint; on the day the sun runs backward all of
-     * them in the shadow's own colour.
+     * A short stroke for each day, the full ones bright and the rest faint; as the day comes that the sun runs backward
+     * all of them cross over to the shadow's own colour, and back as it goes.
      */
     private static void paintNotches(Graphics2D g2, TowerGaugeDraw.Notches notches, float x, float y, float h,
             int steps) {
         float reach = (notches.days() - 1) * NOTCH_STEP * h / 2f + h;
-        Stamps.paint(g2, new NotchLook(notches.days(), notches.full(), notches.backward(), steps), x, y, -reach, -h,
+        int fullSteps = Math.round(notches.full() * NOTCH_STEPS);
+        int backwardSteps = Math.round(notches.backward() * NOTCH_STEPS);
+        Stamps.paint(g2, new NotchLook(notches.days(), fullSteps, backwardSteps, steps), x, y, -reach, -h,
                 reach, h, g -> {
                 float left = -(notches.days() - 1) * NOTCH_STEP * h / 2f;
                 float half = NOTCH_HEIGHT * h / 2f;
+                float backward = backwardSteps / (float) NOTCH_STEPS;
+                Color ink = BeingPainter.mix(INK, BACKWARD, backward);
                 for (int i = 0; i < notches.days(); i++) {
                     float at = left + i * NOTCH_STEP * h;
                     Line2D notch = new Line2D.Float(at, -half, at, half);
-                    if (notches.backward()) {
-                        edgedLine(g, notch, h, 1f, BACKWARD);
-                    } else {
-                        edgedLine(g, notch, h, i < notches.full() ? 1f : NOTCH_EMPTY, INK);
-                    }
+                    float filled = Math.max(backward, Math.clamp(fullSteps / (float) NOTCH_STEPS - i, 0f, 1f));
+                    edgedLine(g, notch, h, NOTCH_EMPTY + (1f - NOTCH_EMPTY) * filled, ink);
                 }
             });
     }

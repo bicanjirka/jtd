@@ -17,22 +17,28 @@ import java.util.stream.DoubleStream;
  * thick Tier IV makes its masses, how tall the stone stands and how broad and deep it is at its foot. An old standing
  * stone, broad to the front and rounded over the top, its rune cut large and dark into its broad face. Each tier changes
  * one part: two grooves round the crown, as if the stone had rung; a heavier stone; a broad foot sunk into the slab; four
- * small stones round it.
+ * small stones round a taller one.
  */
 record MenhirCut(int tier, double z, double k, double height, double wide, double deep) {
 
     private static final Color OBELISK = TowerLooks.color(TowerLook.OBELISK);
     static final Color STONE = BeingPainter.mix(new Color(0x4e4b5c), OBELISK, 0.3);
+    /** Its planes that face the light: the same stone, light enough to stand off a dark floor. */
+    static final Color LIT_STONE = new Color(0x8a83a8);
     /** The rune is cut dark into the stone, its lower lip catching the light. */
     static final Color GROOVE = new Color(0x17151f);
     static final Color LIP = BeingPainter.mix(STONE, Color.WHITE, 0.2);
     private static final double LIP_DROP = 0.45;
+    /** A dark rune is this much narrower than a lit one, so that its lip shows. */
+    private static final double DARK_WIDTH = 0.9;
 
     static final int GIRDLE_TIER = 1;
     static final int HEAVY_TIER = 2;
     static final int FOOT_TIER = 3;
     /** Tier IV thickens the stone by this share of how much it thickens the footing, so that it stays taller than broad. */
     private static final double GREAT_SHARE = 0.4;
+    /** How tall the stone stands at each tier, in cells: Tier IV's clear of Tier III's, so the last is the greatest. */
+    private static final double[] TALL = {0.8, 0.92, 1.04, 1.16, 1.42};
 
     /**
      * The stone's section: eight corners round its middle in plan, the broad face toward the viewer between the second
@@ -53,6 +59,14 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
     private static final double GROOVE_IN = 0.84;
     /** Lit, a groove shines along this share of its floor, so that the two stay two. */
     private static final double LIT_SHARE = 0.6;
+    /**
+     * Lit less than this, a groove's light is no brighter than its pale edges. It then fills only what is seen of the floor:
+     * this share of its height, on the faces between these two corners.
+     */
+    private static final double BRIGHT = 0.75;
+    private static final double FLOOR_SEEN = 0.5;
+    private static final int SEEN_FROM = 1;
+    private static final int SEEN_TO = 3;
     /** How far a groove's lips lie from its floor's edges, up and down the stone. */
     private static final double GROOVE_LIP = 0.005;
     private static final double[] LEAN = {0, 0.022, 0.045, 0.07, 0.085};
@@ -73,20 +87,42 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
     /** The rune stands between these shares of the stone's height, and this share of its face's breadth either side. */
     private static final double RUNE_FROM = 0.16;
     private static final double RUNE_TO = 0.7;
+    /** On a stone taller than this, in cells, a rune grows no taller, so that its rings stay rings. */
+    private static final double RUNE_TALLEST = 1.16;
     private static final double RUNE_ACROSS = 0.99;
     static final double STROKE = 0.034;
-    /** From Tier III the stone flares this much wider into the slab, from this share of the way up it. */
+    /**
+     * A cord's turns round the stone, as shares of its height at the middle of its face, how high it is, how much of that
+     * lies in shade, how far it stands off the stone and how much it slants.
+     */
+    private static final double[] CORD_TURNS = {0.29, 0.44};
+    private static final double CORD_HIGH = 0.075;
+    private static final double CORD_SHADED = 0.35;
+    private static final double CORD_OUT = 1.06;
+    private static final double CORD_SLANT = 0.06;
+    /**
+     * The Stillness rune's four wedges, alike on screen, in shares of how far a rune reaches to a side: how far out the
+     * ones at its sides start and the ones over and under its dot, how far each runs in to its point, half its width
+     * there, and how broad the dot is.
+     */
+    private static final double WEDGE_ASIDE = 0.94;
+    private static final double WEDGE_ABOVE = 1.1;
+    private static final double WEDGE_LONG = 0.49;
+    private static final double WEDGE_HALF = 0.48;
+    private static final double STILL_POINT = 0.48;
+    /** Seen from the board's camera, a rune stands this much taller than it is broad. */
+    private static final double RUNE_TALLER = 1.22;
     /** How much of the Shadow rune's disc is eclipsed, and how finely its curves are cut. */
     private static final double ECLIPSED = 0.4;
     private static final int ARC_STEPS = 10;
+    /** From Tier III the stone flares this much wider into the slab, from this share of the way up it. */
     private static final double FLARE = 1.46;
     private static final double FOOT_HIGH = 0.08;
 
     static MenhirCut of(int tier) {
-        int tall = Math.min(tier, WorkPose.TIERS - 2);
         double k = WorkFooting.thick(tier);
         double heavy = (tier >= HEAVY_TIER ? 1.24 : 1) * (1 + (k - 1) * GREAT_SHARE);
-        return new MenhirCut(tier, WorkFooting.top(tier), k, 0.8 + 0.12 * tall, 0.15 * heavy, 0.105 * heavy);
+        return new MenhirCut(tier, WorkFooting.top(tier), k, TALL[tier], 0.15 * heavy, 0.105 * heavy);
     }
 
     /** Where the rune's middle is: on the broad face, half way up the rune. */
@@ -117,30 +153,66 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
     }
 
     /**
-     * {@code look}'s rune cut into the broad face, a dark groove over its lit lip. It lies over the stone, never in its
-     * picture: a short low stroke would sort behind the tall face it is cut into.
+     * {@code look}'s rune cut into the broad face in {@code ink}, over its lit lip, which it covers as it is {@code lit}, 0
+     * dark to 1. It lies over the stone, never in its picture: a short low stroke would sort behind the tall face it is
+     * cut into.
      */
-    void cutRune(BeingSketch b, TowerLook look) {
+    void rune(BeingSketch b, TowerLook look, Color ink, double lit) {
         double stroke = STROKE * this.k;
-        runes(b, look, LIP, stroke, -stroke * LIP_DROP);
-        runes(b, look, GROOVE, stroke * 0.9, 0);
+        if (lit < 1) {
+            runes(b, look, LIP, stroke, -stroke * LIP_DROP * (1 - lit));
+        }
+        runes(b, look, ink, stroke * (DARK_WIDTH + (1 - DARK_WIDTH) * lit), 0);
     }
 
-    /** The grooves' floors lit in {@code color}, laid over the stone. */
-    void litGrooves(BeingSketch b, Color color) {
+    /**
+     * A cord wound aslant round the stone over its rune, {@code lit} on the sides the viewer sees first and along its
+     * upper edge, {@code shade} below and round the side.
+     */
+    void cord(BeingSketch b, Color lit, Color shade) {
+        for (int turn = 0; turn < CORD_TURNS.length; turn++) {
+            double low = CORD_TURNS[turn];
+            coil(b, low, CORD_HIGH * CORD_SHADED, shade, shade);
+            coil(b, low + CORD_HIGH * CORD_SHADED, CORD_HIGH * (1 - CORD_SHADED), lit, shade);
+        }
+    }
+
+    /** One strip of a cord from {@code low} up the stone, {@code high}, both shares of its height at the middle of its face. */
+    private void coil(BeingSketch b, double low, double high, Color front, Color side) {
+        BeingPoint middle = new BeingPoint(0, 0, this.z + this.height * low);
+        for (int i = 0; i < CORNERS.length; i++) {
+            int j = (i + 1) % CORNERS.length;
+            b.facet(CORNERS[i] < FACE_FROM ? side : front, true, middle.x(), middle.y(), middle.z(), List.of(cordAt(i, low),
+                    cordAt(j, low), cordAt(j, low + high), cordAt(i, low + high)));
+        }
+    }
+
+    private double[] cordAt(int corner, double share) {
+        double up = share - CORD_SLANT * Math.cos(Math.toRadians(CORNERS[corner]));
+        return ring(0, 0, this.z, this.height, this.wide * CORD_OUT, this.deep * CORD_OUT, up, 0).get(corner);
+    }
+
+    /**
+     * The grooves lit in {@code color}, {@code lit} of the way, laid over the stone: first their floors, then as wide as
+     * light spills over their edges, which a light still darker than those would dim.
+     */
+    void litGrooves(BeingSketch b, Color color, double lit) {
+        boolean bright = lit >= BRIGHT;
+        double in = bright ? 1 : GROOVE_IN;
         BeingPoint middle = new BeingPoint(0, 0, this.z + this.height * 0.5);
         for (double from : GROOVES) {
-            double inset = GROOVE_HIGH * (1 - LIT_SHARE) / 2;
-            List<double[]> lo = ring(0, 0, this.z, this.height, this.wide, this.deep, from + inset, 0);
-            List<double[]> hi = ring(0, 0, this.z, this.height, this.wide, this.deep, from + GROOVE_HIGH - inset, 0);
-            for (int i = 0; i < CORNERS.length; i++) {
+            double low = from + (bright ? GROOVE_HIGH * (1 - LIT_SHARE) / 2 : 0);
+            double high = low + GROOVE_HIGH * (bright ? LIT_SHARE : FLOOR_SEEN);
+            List<double[]> lo = ring(0, 0, this.z, this.height, this.wide * in, this.deep * in, low, 0);
+            List<double[]> hi = ring(0, 0, this.z, this.height, this.wide * in, this.deep * in, high, 0);
+            for (int i = bright ? 0 : SEEN_FROM; i < (bright ? CORNERS.length : SEEN_TO); i++) {
                 int j = (i + 1) % CORNERS.length;
                 b.facet(color, true, middle.x(), middle.y(), middle.z(), List.of(lo.get(i), lo.get(j), hi.get(j), hi.get(i)));
             }
         }
     }
 
-    /** {@code look}'s rune lit in {@code color}, as wide as it is cut. */
+    /** {@code look}'s rune lit in {@code color} on a stone set down on the lane, as wide as it is cut. */
     void litRune(BeingSketch b, TowerLook look, Color color) {
         runes(b, look, color, STROKE * this.k, 0);
     }
@@ -153,11 +225,13 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
             g.ring(0.62, 0.6, -0.12, -0.1);
             g.ring(0.3, 0.3, -0.2, -0.17);
         } else if (look == TowerLook.RUNE_OF_STILLNESS) {
-            g.line(-0.9, 0.85, -0.4, 0.38);
-            g.line(0.9, 0.85, 0.4, 0.38);
-            g.line(-0.9, -0.85, -0.4, -0.38);
-            g.line(0.9, -0.85, 0.4, -0.38);
-            g.dot(0, 0, stroke * 1.6, ink);
+            for (int side = -1; side <= 1; side += 2) {
+                double aside = side * WEDGE_ASIDE;
+                double above = side * WEDGE_ABOVE / RUNE_TALLER;
+                g.fill(aside, WEDGE_HALF / RUNE_TALLER, aside, -WEDGE_HALF / RUNE_TALLER, aside - side * WEDGE_LONG, 0);
+                g.fill(-WEDGE_HALF, above, WEDGE_HALF, above, 0, above - side * WEDGE_LONG / RUNE_TALLER);
+            }
+            g.dot(0, 0, g.across() * STILL_POINT);
         } else if (look == TowerLook.RUNE_OF_SHADOW) {
             g.crescent(0.95, ECLIPSED);
         } else {
@@ -203,17 +277,17 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
         if (footed) {
             List<double[]> foot = ring(x, y, z0, tall, wide, deep, FOOT_HIGH, worn);
             // the flare faces up and out, so its inside lies under the slab, not in the stone above it
-            sides(b, new BeingPoint(x, y, z0 - tall), lo, foot, STONE);
+            sides(b, new BeingPoint(x, y, z0 - tall), lo, foot, LIT_STONE, STONE);
             lo = foot;
         }
         for (int r = 1; r < shares.length; r++) {
             boolean floor = girdled && isFloor(shares[r - 1]);
             double in = floor || girdled && isFloor(shares[r]) ? GROOVE_IN : 1;
             List<double[]> hi = ring(x, y, z0, tall, wide * in, deep * in, shares[r], worn);
-            sides(b, middle, lo, hi, floor ? GROOVE : STONE);
+            sides(b, middle, lo, hi, floor ? GROOVE : LIT_STONE, floor ? GROOVE : STONE);
             lo = hi;
         }
-        b.flatFacet(STONE, middle, lo);
+        b.flatFacet(LIT_STONE, STONE, middle, lo);
     }
 
     /**
@@ -231,6 +305,12 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
         return 1 / Math.sqrt(c * c + s * s);
     }
 
+    /** Where round the stone its broad face begins, in radians: its edge toward the right. */
+    double frontFrom() {
+        double corner = Math.toRadians(FACE_FROM);
+        return Math.atan2(this.deep * Math.sin(corner), this.wide * Math.cos(corner));
+    }
+
     /** How high the stone's flare meets it, in cells: on its slab without one. */
     double waistZ() {
         return this.z + (this.tier >= FOOT_TIER ? this.height * FOOT_HIGH : 0);
@@ -246,11 +326,11 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
         b.flatFacet(RIM_SHADE, new BeingPoint(x, y, z - 1), ring);
     }
 
-    /** The faces between two rings of a stone. */
-    private static void sides(BeingSketch b, BeingPoint middle, List<double[]> lo, List<double[]> hi, Color color) {
+    /** The faces between two rings of a stone, {@code lit} where they face the light, {@code shaded} where they don't. */
+    private static void sides(BeingSketch b, BeingPoint middle, List<double[]> lo, List<double[]> hi, Color lit, Color shaded) {
         for (int i = 0; i < CORNERS.length; i++) {
             int j = (i + 1) % CORNERS.length;
-            b.flatFacet(color, middle, List.of(lo.get(i), lo.get(j), hi.get(j), hi.get(i)));
+            b.flatFacet(lit, shaded, middle, List.of(lo.get(i), lo.get(j), hi.get(j), hi.get(i)));
         }
     }
 
@@ -296,10 +376,10 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
 
         /** The rune's strokes in {@code ink} on {@code cut}'s broad face, {@code drop} lower than the rune stands. */
         static Glyph on(MenhirCut cut, BeingSketch b, Color ink, double stroke, double drop) {
-            double from = cut.z() + cut.height() * RUNE_FROM + drop;
-            double to = cut.z() + cut.height() * RUNE_TO + drop;
+            double mid = cut.z() + cut.height() * (RUNE_FROM + RUNE_TO) / 2 + drop;
+            double up = Math.min(cut.height(), RUNE_TALLEST) * (RUNE_TO - RUNE_FROM) / 2;
             double across = cut.wide() * Math.cos(Math.toRadians(FACE_FROM)) * RUNE_ACROSS;
-            return new Glyph(cut, b, ink, stroke, across, (from + to) / 2, (to - from) / 2);
+            return new Glyph(cut, b, ink, stroke, across, mid, up);
         }
 
         void line(double... uv) {
@@ -342,11 +422,21 @@ record MenhirCut(int tier, double z, double k, double height, double wide, doubl
             line(uv);
         }
 
-        void dot(double u, double v, double width, Color color) {
+        /** A shape filled whole through its corners, {@code uv} each: sharp where a stroke would round it. */
+        void fill(double... uv) {
+            List<double[]> corners = new ArrayList<>(uv.length / 2);
+            for (int i = 0; i < uv.length / 2; i++) {
+                double z = this.mid + this.up * uv[2 * i + 1];
+                corners.add(new double[] {this.across * uv[2 * i] - this.cut.lean(z), this.cut.faceY(z) + 0.004, z});
+            }
+            this.b.facet(this.ink, true, 0, 0, this.mid, corners);
+        }
+
+        void dot(double u, double v, double width) {
             double z = this.mid + this.up * v;
             double x = this.across * u - this.cut.lean(z);
             double y = this.cut.faceY(z) + 0.005;
-            this.b.mark(color, width, new double[] {0, 1, 0.25}, x, y, z,
+            this.b.mark(this.ink, width, new double[] {0, 1, 0.25}, x, y, z,
                     x + 0.001, y, z + 0.001);
         }
     }

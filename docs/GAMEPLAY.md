@@ -150,7 +150,7 @@ Tier I cluster like any other, and its pick makes it a Stormcaller or a Hexer; s
 between waves and sells those of the old side's upgrades it does not carry. A downgrade takes a node back with everything that needs it, refunds three quarters of what
 they cost (selling afterwards pays what selling would have) and reopens the choices they made. Upgrade
 prices are multiples of the tower's price. A tower stands taller on a wider, richer footing with each tier it has open,
-and Tier IV, no taller, thicker, with a lit ring in its footing; when a tier opens, the tower dips squat, rises past
+and Tier IV, no taller, thicker (an Obelisk's stone taller once more), with a lit ring in its footing; when a tier opens, the tower dips squat, rises past
 its height and settles, raising dust. A green arrow in a tower's top-left corner says it can buy an upgrade now. The Upgrades panel shows the tower's XP on
 its title line, each tier as a band with its numeral, and under a locked tier's band a line filling with the XP
 toward its gate. The Info pane shows a tier's free stats apart from the tower's base, as it shows an upgrade's.

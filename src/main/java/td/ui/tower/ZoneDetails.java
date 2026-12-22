@@ -16,6 +16,11 @@ import java.util.Set;
  */
 final class ZoneDetails {
 
+    /**
+     * The rim of the plain stone's field, stronger than its kin's: its colour is nearly grey, so on a dark floor only its
+     * light tells it. The rim and not the fill, which would lighten the ground the stone itself stands out from.
+     */
+    private static final int GREY_RIM_ALPHA = 150;
 
     private static final Map<ZoneLook, KeptPatches.Layer> ROWS = checkedComplete(rows());
 
@@ -51,7 +56,8 @@ final class ZoneDetails {
         rows.put(ZoneLook.PARCEL, KeptPatches.Layer.of(LeftGroundArt.PARCEL));
         rows.put(ZoneLook.BLINDING, KeptPatches.Layer.of(LeftGroundArt.BLINDING));
         rows.put(ZoneLook.JAMMING, KeptPatches.Layer.of(LeftGroundArt.JAMMING));
-        rows.put(ZoneLook.FIELD, KeptPatches.Layer.of(plain(ZoneLook.FIELD)));
+        rows.put(ZoneLook.FIELD, KeptPatches.Layer.of(plain(ZoneLook.FIELD)
+                .withRim(ZoneLooks.color(ZoneLook.FIELD), GREY_RIM_ALPHA)));
         rows.put(ZoneLook.FIELD_AGES, KeptPatches.Layer.of(plain(ZoneLook.FIELD_AGES)));
         rows.put(ZoneLook.FIELD_STILLNESS, KeptPatches.Layer.of(plain(ZoneLook.FIELD_STILLNESS)));
         rows.put(ZoneLook.FIELD_SHADOW, KeptPatches.Layer.of(plain(ZoneLook.FIELD_SHADOW)));

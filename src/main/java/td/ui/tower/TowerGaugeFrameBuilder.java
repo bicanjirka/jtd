@@ -150,9 +150,7 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
     /** Its day and its spell beside it. */
     @Override
     public List<TowerGaugeDraw.Row> visitObeliskTower(Tower tower, ObeliskTower obelisk) {
-        int days = obelisk.dayNotches();
-        TowerGaugeDraw.Gauge notches = days > 0 ? new TowerGaugeDraw.Notches(days, obelisk.fullNotches(this.gameTime),
-                obelisk.shadowRunsBackward(this.gameTime, 0.0)) : null;
+        TowerGaugeDraw.Gauge notches = obelisk.dayNotches() > 0 ? ObeliskPoses.notchesOf(obelisk, this.gameTime) : null;
         return row(notches, charges(tower.abilities(), false));
     }
 

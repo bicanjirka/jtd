@@ -390,14 +390,24 @@ public final class BeingPainter {
         g.draw(line);
     }
 
+    /** How squarely a face turned to {@code normal} faces the light: 1 straight at it, 0 along it, below 0 off it. */
+    private static double litShare(BeingPoint normal) {
+        return (normal.x() * FACET_LIGHT.x() + normal.y() * FACET_LIGHT.y() + normal.z() * FACET_LIGHT.z())
+                / (normal.length() * FACET_LIGHT.length());
+    }
+
+    /** Whether {@code facet}, as it stands, shows its colour's shaded tone when it is flat. */
+    static boolean isShaded(BeingPart.Facet facet) {
+        return litShare(facet.normal()) <= FLAT_SHADED;
+    }
+
     /** The tone {@code facet} shows, its outer side facing {@code normal}. */
     private static Color toneOf(BeingPart.Facet facet, BeingPoint normal, SceneLight light) {
         Color tone = facet.color();
         if (facet.finish() == BeingPart.Facet.Finish.SHINING) {
             return tone;
         }
-        double lit = (normal.x() * FACET_LIGHT.x() + normal.y() * FACET_LIGHT.y() + normal.z() * FACET_LIGHT.z())
-                / (normal.length() * FACET_LIGHT.length());
+        double lit = litShare(normal);
         Tones tones = light.on(Tones.of(tone));
         if (facet.finish() == BeingPart.Facet.Finish.LIT) {
             return mix(tone, tones.highlight(), FLAT_LIGHT);

@@ -45,11 +45,11 @@ public final class TowerMarks {
                             + "C15 16 16 17 18 18C19 13 19 9 22 4Z"),
                     layer(Tone.LIGHT, "M21 18C22 22 26 24 25 27.5C24 31 22 31.5 20 31.5C17 31.5 14.5 29.5 14.5 26"
                             + "C14.5 23 20 22 21 18Z"))),
-            // A cut stone with its rune.
+            // A standing stone, worn round over its top and leaning a little, with its rune.
             Map.entry(TowerLook.OBELISK, List.of(
-                    layer(Tone.SHADE, "M22.5 31V4L27 9L29 31Z M10 30H33V33H10Z"),
-                    layer(Tone.BODY, "M14.5 31L16 9L22.5 4V31Z"),
-                    layer(Tone.LIGHT, "M18.5 16H20.3V24H18.5Z M19.4 12.6L22 16.8H16.8Z"))),
+                    layer(Tone.SHADE, "M23.6 31L22.4 11.5L20.6 4.6L25.4 8.8L27.2 17L30 31Z M8.5 30H33V33H8.5Z"),
+                    layer(Tone.BODY, "M10.6 31L11.4 17L13.2 8.2L16.6 4L20.6 4.6L22.4 11.5L23.6 31Z"),
+                    layer(Tone.LIGHT, "M16.2 16.4H18.2V25.5H16.2Z M17.1 11.6L20.3 17H13.9Z"))),
             // A lighthouse and its beam.
             Map.entry(TowerLook.BEACON, List.of(
                     layer(Tone.SHADE, "M23 10L36.5 5V18L23 13Z"),

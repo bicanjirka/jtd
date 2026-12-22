@@ -84,8 +84,13 @@ public record TowerGaugeDraw(float x, float y, List<Row> rows) implements TowerE
     public record Fill(float share, FlameDraw.Fire fire) implements Gauge {
     }
 
-    /** A notch for each of {@code days}, {@code full} of them full; all of them lit while the day runs {@code backward}. */
-    public record Notches(int days, int full, boolean backward) implements Gauge {
+    /**
+     * A notch for each of {@code days}.
+     *
+     * @param full     how many of them are full, the last of these in part while it fills
+     * @param backward how far all of them are lit in the backward day's colour, 0..1
+     */
+    public record Notches(int days, float full, float backward) implements Gauge {
     }
 
     /**

@@ -1,7 +1,5 @@
 package td.tower.obelisk;
 
-import td.damage.Damage;
-import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
@@ -21,8 +19,6 @@ import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerStats;
 import td.tower.TowerVisitor;
-import td.tower.proc.HitAdjustment;
-import td.tower.proc.HitKind;
 import td.tower.spell.SpellCaster;
 import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
@@ -69,12 +65,14 @@ public final class ObeliskTower implements TowerKind {
     private final StoneSky sky;
     private final TowerStatPublisher published;
     private final ShotArming arming;
-    private final TowerHits hits;
     private final OwnedMechanics<ObeliskMechanic> mechanics;
+    private final FieldStriker field;
     private final ShadowCaster shadow;
     private final RuneStriker striker;
     private final Menhir menhir;
     private final ObeliskSheet sheet = new ObeliskSheet();
+    /** Outlives the fight, so that the stone's light dies down after a wave's last enemy. */
+    private final FullTollTicks fullToll = new FullTollTicks();
     private ObeliskFight fight = ObeliskFight.ready();
     private KeptSpec kept;
 
@@ -84,12 +82,13 @@ public final class ObeliskTower implements TowerKind {
         this.site = parts.site();
         this.published = parts.published();
         this.arming = parts.arming();
-        this.hits = parts.hits();
+        TowerHits hits = parts.hits();
+        this.field = new FieldStriker(this.published, this.arming, hits);
         this.enemies = enemies;
         this.waves = waves;
         this.sky = sky;
-        this.shadow = new ShadowCaster(this.site, enemies, waves, sky, this.arming, this.hits);
-        this.striker = new RuneStriker(this.published, this.arming, this.hits, sky);
+        this.shadow = new ShadowCaster(this.site, enemies, waves, sky, this.arming, hits);
+        this.striker = new RuneStriker(this.published, this.arming, hits, sky);
         this.menhir = menhir;
         this.kept = this.made(mechanics.all(), this.published.stats().rangeReal());
     }
@@ -168,7 +167,6 @@ public final class ObeliskTower implements TowerKind {
 
     @Override
     public void standDown(int gameTime) {
-        this.fight.fullTollInside = false;
         this.fight.inside = List.of();
         this.fight.under.clear();
         this.fight.stonesReached = List.of();
@@ -198,11 +196,11 @@ public final class ObeliskTower implements TowerKind {
             if (spec.tollCap() > 0) {
                 enemy.holdStacks(EffectKind.TOLL, pace, spec.tollCap(), spec.fadeTicks());
             }
-            this.holdInside(enemy, spec);
+            this.field.hold(enemy, spec);
             full |= spec.tollCap() > 0 && enemy.effectStacks(EffectKind.TOLL) >= spec.tollCap();
-            this.fieldHits(enemy, shots);
+            this.field.hit(enemy, shots);
         }
-        this.fight.fullTollInside = full;
+        this.fullToll.note(gameTime, full);
         this.fight.inside = inside;
         for (int hit = 0; hit < due; hit++) {
             this.fight.clock.spend();
@@ -214,36 +212,6 @@ public final class ObeliskTower implements TowerKind {
         this.shadow.cast(spec, under, this.published.stats(), tick, gameTime);
         if (spec.bearsRune()) {
             this.strikeRunes(spec, inside, under, tick, gameTime);
-        }
-    }
-
-    /**
-     * This tick's shots on {@code enemy}, each with the stats it began with: a charge one shot spent is not the next
-     * shot's. Shots that began alike fold their hit bonuses once, before the first of them lands.
-     */
-    private void fieldHits(EnemyMob enemy, List<TowerStats> shots) {
-        HitAdjustment adjustment = HitAdjustment.none();
-        for (int hit = 0; hit < shots.size() && !enemy.isDead(); hit++) {
-            TowerStats shot = shots.get(hit);
-            if (hit == 0 || shot != shots.get(hit - 1)) {
-                adjustment = this.arming.adjustment(enemy, HitKind.FIELD, shot);
-            }
-            int perTick = Math.round(shot.damage() / TickRate.TICKS_PER_SECOND * adjustment.damageFactor());
-            this.hits.deal(enemy, Damage.magic(perTick), shot.attack().asPeriodic());
-        }
-    }
-
-    /**
-     * What holds while an enemy is inside: the drag Toll deepens, as long after it leaves as the stone says, and Hush's
-     * Silence. Each is refreshed every tick it stays.
-     */
-    private void holdInside(EnemyMob enemy, ObeliskSpec spec) {
-        float drag = Math.min(ObeliskSpec.DRAG_CAP,
-                this.published.stats().value(TowerStat.DRAG)
-                        + this.published.stats().value(TowerStat.DRAG_PER_TOLL) * enemy.effectStacks(EffectKind.TOLL));
-        this.hits.apply(enemy, sink -> Effect.dragged(drag, spec.dragLingerTicks(), sink));
-        if (spec.silences()) {
-            this.hits.apply(enemy, sink -> Effect.silenced(ObeliskSpec.LINGER_TICKS, sink));
         }
     }
 
@@ -282,9 +250,12 @@ public final class ObeliskTower implements TowerKind {
         this.sky.endWave();
     }
 
-    /** Whether an enemy holding all the Toll this stone can give stood in its field at the last tick, which lights it. */
-    public boolean holdsFullToll() {
-        return this.fight.fullTollInside;
+    /**
+     * At what share of the last {@code ticks} ticks to {@code gameTime} an enemy holding all the Toll this stone can give
+     * stood in its field, which lights it.
+     */
+    public float fullTollShare(int ticks, int gameTime) {
+        return this.fullToll.shareOf(ticks, gameTime);
     }
 
     /** Where the shadow struck a moment ago. */
@@ -397,7 +368,6 @@ public final class ObeliskTower implements TowerKind {
         private List<EnemyMob> inside = List.of();
         /** Whom its Menhirs reached this tick, while it acted; none while it stands down. */
         private List<EnemyMob> stonesReached = List.of();
-        private boolean fullTollInside;
         private OptionalInt lastKnell = OptionalInt.empty();
 
         static ObeliskFight ready() {
