@@ -213,19 +213,23 @@ final class BeingSprites {
     }
 
     /**
-     * Places {@code body}'s picture in {@code coat} as it is drawn now; while that picture waits, the nearest pose of its
-     * stride that is kept.
+     * Places {@code body}'s picture in {@code coat} as it is drawn now; while that picture waits, a pose of its stride much
+     * like it that is kept.
      */
     private static void placed(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, Placement at, Coat coat,
             SceneLight light, float alpha) {
-        pictures().paint(g2, art(design, body), at, coat, light, alpha, () -> neighbours(design, body));
+        BeingPictures pictures = pictures();
+        int art = art(design, body);
+        if (!pictures.paintKept(g2, art, at, coat, light, alpha)) {
+            pictures.paint(g2, art, at, coat, light, alpha, neighbours(design, body));
+        }
     }
 
-    /** The arts of the other poses {@code body} goes through as it walks on, those named so far, the nearest first. */
+    /** The arts of the poses {@code body} goes through just before and after this one, those named so far, the nearest first. */
     private static int[] neighbours(WalkingDesign design, EnemyBodyDraw body) {
         Map<Pose, Integer> arts = KeptPictures.current().part(KEPT).arts();
         int cast = Gait.STEPS * castStep(body);
-        return design.gait().othersByNearness(gaitStep(design, body))
+        return design.gait().stepsLike(gaitStep(design, body))
                 .mapToObj(step -> arts.get(new Pose(body.look(), body.rank(), body.body(), step + cast)))
                 .filter(Objects::nonNull).mapToInt(Integer::intValue).toArray();
     }

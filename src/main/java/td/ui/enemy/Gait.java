@@ -12,6 +12,8 @@ record Gait(double strideRadii, double lift, int poses) {
     /** Where a stride is, is told in steps of this many, of which a look shows each or each second one. */
     static final int STEPS = 24;
     private static final int USUAL_POSES = STEPS / 2;
+    /** Poses farther apart than this many steps look like another moment of the walk, not like the same one a little off. */
+    private static final int ALIKE_WITHIN = 3;
 
     Gait {
         if (strideRadii <= 0 || lift < 0 || poses <= 0 || STEPS % poses != 0) {
@@ -44,10 +46,13 @@ record Gait(double strideRadii, double lift, int poses) {
         return pose * STEPS / this.poses;
     }
 
-    /** The other steps this look shows, the nearest to {@code step} first and of two as near the one just walked through. */
-    IntStream othersByNearness(int step) {
+    /**
+     * The few steps this look shows that look much like {@code step}, the nearest first and of two as near the one just
+     * walked through.
+     */
+    IntStream stepsLike(int step) {
         int apart = STEPS / this.poses;
-        return IntStream.range(2, this.poses + 1)
-                .map(i -> Math.floorMod(step + (i % 2 == 0 ? -1 : 1) * (i / 2) * apart, STEPS));
+        return IntStream.rangeClosed(1, ALIKE_WITHIN / apart).map(away -> away * apart)
+                .flatMap(away -> IntStream.of(step - away, step + away)).map(near -> Math.floorMod(near, STEPS));
     }
 }

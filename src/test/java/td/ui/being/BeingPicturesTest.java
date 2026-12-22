@@ -35,7 +35,7 @@ class BeingPicturesTest {
         BufferedImage board = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = board.createGraphics();
         pictures.paint(g2, art, Placement.at(SIZE / 2f, SIZE / 2f, 12f, facing, FACINGS), coat, SceneLight.none(), 1f,
-                () -> likest);
+                likest);
         g2.dispose();
         return board.getRGB(0, 0, SIZE, SIZE, null, 0, SIZE);
     }
@@ -122,6 +122,39 @@ class BeingPicturesTest {
         int[] answered = paintedAt(pictures, art, 5, coat, neverShown, shown);
 
         assertThat(answered).isEqualTo(paintedAt(pictures, shown, 5, coat));
+    }
+
+    @ParameterizedTest
+    @MethodSource("coats")
+    void itsOwnPoseTurnedAnotherWayStandsInBeforeAnotherPoseTurnedAnotherWay(Coat coat) {
+        FirstSightAllowance allowance = new FirstSightAllowance();
+        BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, allowance);
+        int art = pictures.art(LOPSIDED, 1L);
+        int like = pictures.art(STEPPED, 1L);
+        allowance.open(Long.MAX_VALUE);
+        paintedAt(pictures, art, 9, coat);
+        paintedAt(pictures, like, 4, coat);
+        allowance.open(0L);
+
+        int[] answered = paintedAt(pictures, art, 5, coat, like);
+
+        assertThat(answered).isEqualTo(paintedAt(pictures, art, 9, coat));
+    }
+
+    @ParameterizedTest
+    @MethodSource("coats")
+    void anotherPoseTurnedAnotherWayStandsInForOneNeverShown(Coat coat) {
+        FirstSightAllowance allowance = new FirstSightAllowance();
+        BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, allowance);
+        int art = pictures.art(LOPSIDED, 1L);
+        int like = pictures.art(STEPPED, 1L);
+        allowance.open(Long.MAX_VALUE);
+        paintedAt(pictures, like, 4, coat);
+        allowance.open(0L);
+
+        int[] answered = paintedAt(pictures, art, 5, coat, like);
+
+        assertThat(answered).isEqualTo(paintedAt(pictures, like, 4, coat));
     }
 
     private static Stream<Coat> coats() {

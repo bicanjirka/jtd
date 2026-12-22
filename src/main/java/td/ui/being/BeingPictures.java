@@ -17,7 +17,6 @@ import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -25,7 +24,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SequencedSet;
-import java.util.function.IntFunction;
 import java.util.function.Supplier;
 
 /**
@@ -55,8 +53,11 @@ public final class BeingPictures {
      * pictures of the old ones are never asked for, so they age out of their shelves.
      */
     private static final int ARTS_EXPECTED = 32_768;
-    /** Past this many kept outlines the one used least lately is dropped. */
-    private static final int OUTLINE_BUDGET = 4096;
+    /**
+     * Past this many kept outlines the one used least lately is dropped. More than a crowd of every enemy asks for: an
+     * outline is dear to trace and small to keep, and what is kept by it is made again with it.
+     */
+    private static final int OUTLINE_BUDGET = 16_384;
     /** Past this many wanted pictures the one wanted first is forgotten: what was wanted lately matters more. */
     private static final int WANTED_BUDGET = 1024;
     /** A coat refused this many times is painted late, whatever else the paints were spent on. */
@@ -64,7 +65,7 @@ public final class BeingPictures {
     /** Past this many refused coats the one refused first is forgotten: it is no longer asked for. */
     private static final int REFUSED_BUDGET = 256;
 
-    private static final Supplier<int[]> NOTHING_LIKE_IT = () -> new int[0];
+    private static final int[] NOTHING_LIKE_IT = {};
 
     /** Each art's id; asked by the art, never walked. */
     private final Map<Art, Integer> artIds = new HashMap<>();
@@ -117,8 +118,12 @@ public final class BeingPictures {
         return pictures;
     }
 
-    /** A being and the seed its uneven paint comes from: what one set of pictures shows. */
-    private record Art(Being being, long seed) {
+    /** A being and the seed its uneven paint comes from: what one set of pictures shows; and how far the being reaches. */
+    private record Art(Being being, long seed, double reach) {
+
+        static Art of(Being being, long seed) {
+            return new Art(being, seed, being.extent().reach());
+        }
     }
 
     private record OutlineKey(int art, int scaleSteps, int facing, int facings) {
@@ -157,7 +162,7 @@ public final class BeingPictures {
      * {@link #idsForgotten} stays.
      */
     public int art(Being being, long seed) {
-        Art art = new Art(being, seed);
+        Art art = Art.of(being, seed);
         Integer known = this.artIds.get(art);
         if (known != null) {
             return known;
@@ -208,16 +213,33 @@ public final class BeingPictures {
 
     /**
      * As {@link #paint(Graphics2D, int, Placement, Coat, SceneLight, float)}, and while the picture waits a kept one of
-     * {@code likest} may answer for it: other arts like this one, the likest first, such as the neighbouring poses of a
-     * stride. It is asked only for a picture not kept.
+     * {@code likest} may answer for it: other arts like this one, the likest first, such as the nearest poses of a stride.
+     * A waiting picture asks for each of them in every paint, so they are a few.
      */
-    public void paint(Graphics2D g2, int art, Placement at, Coat coat, SceneLight light, float alpha, Supplier<int[]> likest) {
+    public void paint(Graphics2D g2, int art, Placement at, Coat coat, SceneLight light, float alpha, int[] likest) {
         AffineTransform board = g2.getTransform();
         boolean plain = KeptPictures.plain(board);
         float device = keptDevice(board, plain);
-        PictureKey key = PictureKey.of(art, at, coat, light, Math.round(device * DEVICE_STEPS_PER_UNIT));
-        this.lastDeviceSteps = key.deviceSteps();
-        this.picture(key, device, likest).ifPresent(picture -> place(g2, picture, at, plain, alpha));
+        PictureKey key = this.asked(art, at, coat, light, device);
+        this.kept(key).or(() -> this.unkept(key, device, likest)).ifPresent(picture -> place(g2, picture, at, plain, alpha));
+    }
+
+    /**
+     * Places the picture of {@code art} as {@link #paint(Graphics2D, int, Placement, Coat, SceneLight, float)} does if it is
+     * kept, and says whether it was: what a caller asks first where finding the arts like this one takes work.
+     */
+    public boolean paintKept(Graphics2D g2, int art, Placement at, Coat coat, SceneLight light, float alpha) {
+        AffineTransform board = g2.getTransform();
+        boolean plain = KeptPictures.plain(board);
+        Optional<Picture> kept = this.kept(this.asked(art, at, coat, light, keptDevice(board, plain)));
+        kept.ifPresent(picture -> place(g2, picture, at, plain, alpha));
+        return kept.isPresent();
+    }
+
+    /** The key of a picture asked for at a zoom of {@code device}, which wanted pictures are painted at from now. */
+    private PictureKey asked(int art, Placement at, Coat coat, SceneLight light, float device) {
+        this.lastDeviceSteps = Math.round(device * DEVICE_STEPS_PER_UNIT);
+        return PictureKey.of(art, at, coat, light, this.lastDeviceSteps);
     }
 
     /**
@@ -267,25 +289,29 @@ public final class BeingPictures {
         return outline;
     }
 
-    private Optional<Picture> picture(PictureKey key, float device, Supplier<int[]> likest) {
-        return this.kept(key).or(() -> this.unkept(key, device, likest.get()));
-    }
-
     /**
      * A picture not kept: painted now if the paint can afford it, else the nearest kept one of it and {@code likest}, else
-     * what its coat allows.
+     * what its coat allows. The nearest is looked for only once the paint can't afford it.
      */
     private Optional<Picture> unkept(PictureKey key, float device, int[] likest) {
+        if (this.affordable(key, device, false)) {
+            return Optional.of(this.drawn(key, device));
+        }
         Optional<Picture> near = this.nearest(key, likest);
         // A coat nothing stands in for would go and come again as its being steps, so it doesn't wait its turn either.
         boolean late = near.isEmpty() || this.refusals.getOrDefault(key, 0) >= MOST_REFUSALS;
-        if (this.madeReady(key, device, late) && this.affords(this.paceOf(key.coat()).expected(this.area(key, device)), late)) {
+        if (late && this.affordable(key, device, true)) {
             return Optional.of(this.drawn(key, device));
         }
         if (key.coat() != Skin.SOLID) {
             this.refusals.merge(key, 1, Integer::sum);
         }
         return near.map(this::stoodIn).or(() -> this.waiting(key, device, likest));
+    }
+
+    /** Whether the paint can afford the picture of {@code key} and all it is made from, which is kept after a yes. */
+    private boolean affordable(PictureKey key, float device, boolean late) {
+        return this.madeReady(key, device, late) && this.affords(this.paceOf(key.coat()).expected(this.area(key, device)), late);
     }
 
     /**
@@ -356,16 +382,21 @@ public final class BeingPictures {
 
     /**
      * The kept picture most like {@code key}'s: one of {@code likest} turned as it is, else its own art turned another way,
-     * else one of {@code likest} turned another way.
+     * else one of {@code likest} turned another way, since painting a body anyway costs far more than looking for one.
      */
     private Optional<Picture> nearest(PictureKey key, int[] likest) {
         PictureShelf<PictureKey> shelf = this.shelfOf(key.coat());
-        return firstOf(likest, art -> shelf.shown(key.showing(art))).or(() -> this.nearestFacing(key))
-                .or(() -> firstOf(likest, art -> this.nearestFacing(key.showing(art))));
-    }
-
-    private static Optional<Picture> firstOf(int[] arts, IntFunction<Optional<Picture>> kept) {
-        return Arrays.stream(arts).mapToObj(kept).flatMap(Optional::stream).findFirst();
+        for (int art : likest) {
+            Optional<Picture> near = shelf.shown(key.showing(art));
+            if (near.isPresent()) {
+                return near;
+            }
+        }
+        Optional<Picture> turned = this.nearestFacing(key);
+        for (int i = 0; turned.isEmpty() && i < likest.length; i++) {
+            turned = this.nearestFacing(key.showing(likest[i]));
+        }
+        return turned;
     }
 
     /** The kept picture of {@code key}'s art turned the fewest steps from its facing, now the one shown most lately. */
@@ -458,14 +489,14 @@ public final class BeingPictures {
      * being reaches, whichever way it faces, and its coat.
      */
     private double area(PictureKey key, float device) {
-        double side = 2 * (this.being(key.art()).extent().reach() + key.coat().reach()) * keptScale(key.scaleSteps())
+        double side = 2 * (this.artAt(key.art()).reach() + key.coat().reach()) * keptScale(key.scaleSteps())
                 * device + 1;
         return side * side;
     }
 
     /** The square of board pixels round all that the being of {@code key} reaches, whichever way it faces. */
     private double area(OutlineKey key) {
-        double side = 2 * this.being(key.art()).extent().reach() * keptScale(key.scaleSteps()) + 1;
+        double side = 2 * this.artAt(key.art()).reach() * keptScale(key.scaleSteps()) + 1;
         return side * side;
     }
 

@@ -45,11 +45,16 @@ class GaitTest {
     }
 
     @Test
-    void thePosesStandingInForOneAreAllTheOthersNearestFirst() {
-        Gait gait = new Gait(2, 0, 4);
+    void thePosesStandingInForOneAreAFewOnEachSideNearestFirst() {
+        List<Integer> alike = USUAL.fine().stepsLike(1).boxed().toList();
 
-        List<Integer> others = gait.othersByNearness(0).boxed().toList();
+        assertThat(alike).containsExactly(0, 2, 23, 3, 22, 4);
+    }
 
-        assertThat(others).containsExactly(18, 6, 12);
+    @Test
+    void onlyPosesTheLookShowsStandInForOne() {
+        List<Integer> alike = USUAL.stepsLike(0).boxed().toList();
+
+        assertThat(alike).isNotEmpty().isSubsetOf(stepsShown(USUAL, 0));
     }
 }
