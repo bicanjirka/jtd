@@ -8,12 +8,15 @@ import td.path.PathPose;
 import td.path.Vec2;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
+import td.ui.paint.Noise;
 import td.ui.render.BossDebrisDraw;
 import td.ui.render.BossDraw;
 import td.ui.render.BossLightDraw;
 import td.ui.render.BossWaveDraw;
+import td.ui.render.ColossusBossDraw;
 import td.ui.render.ColossusDraw;
 import td.ui.render.ColossusDraw.Piece;
+import td.ui.render.ColossusSlagDraw;
 import td.ui.render.EnemyLook;
 
 import java.util.ArrayList;
@@ -23,25 +26,38 @@ import java.util.OptionalInt;
 
 /**
  * Describes what the Molten Core brings with it out of the shell it bursts from: the plates flying off, the flash, and
- * the lower shell left standing cold where it burst, for as long as the core lies listed; a trail of slag drops behind
- * it, cooling the further back they lie and lying where they fell; a gout of fire torn off its back each time it bleeds;
- * and as the core is killed, its light drawing back into it and going out, its last swarm tearing free and its trail
- * going dark from the far end. A core that came from no shell has none of the shell.
+ * the lower shell left standing cold where it burst, for as long as the core lies listed; a trail of slag behind it,
+ * cooling the further back it lies and lying where it spilled; a gout of fire torn off its back each time it bleeds;
+ * and as the core is killed, its light drawing back into the lump it leaves and going out, and its trail going dark
+ * from the far end. A core that came from no shell has none of the shell.
  */
 final class MoltenCoreFrameBuilder implements BossBody {
 
     private static final int BURST_TICKS = MomentLength.SLOW.ticks();
     private static final int COOL_TICKS = MomentLength.SLOW.ticks() * 6;
-    private static final int OUT_TICKS = MomentLength.SLOW.ticks() * 2;
+    /** How long after the standstill its slag is gone, and how much of its cooling the slag does with the dying light. */
+    private static final int OUT_TICKS = MomentLength.SLOW.ticks();
+    private static final float COOLS_WITH_LIGHT = 0.5f;
+    /** The share of its bursting over which its light still stands whole. */
+    private static final double LIGHT_STAYS = 0.33;
     private static final float LANDS = 0.45f;
     private static final float BURST_CELLS = 3.4f;
     private static final float FLASH_CELLS = 5f;
-    private static final float SHELL_CELLS = 1.5f;
+    private static final float SHELL_CELLS = 1.3f;
     private static final float GLOW_CELLS = 3.2f;
-    /** The most drops of slag behind it. */
-    private static final int DROPS = 12;
-    private static final float DROP_STEP_CELLS = 0.45f;
-    private static final float DROP_CELLS = 0.16f;
+    /** The most puddles of slag behind it, how far back the last lies and how far apart they fall. */
+    private static final int PUDDLES = 11;
+    private static final float SLAG_CELLS = 5.4f;
+    private static final float PUDDLE_STEP_CELLS = 0.6f;
+    /** By how much of a step a splash fell nearer the puddle before it. */
+    private static final float SPLASH_NEARS = 0.4f;
+    /** How much further aside of its way than it must a puddle falls at most, and how far on along it says which way it went. */
+    private static final float ASIDE_CELLS = 0.16f;
+    private static final float WAY_CELLS = 0.15f;
+    /** How far along a lane from where it is nearest a puddle its bends are held against that. */
+    private static final float NEAR_CELLS = 1.5f;
+    /** The share of the slag's length over which a puddle wells out from under the core. */
+    private static final double WELLS = 0.12;
     private static final int GOUT_TICKS = MomentLength.SLOW.ticks();
     private static final float GOUT_CELLS = 1.8f;
     private static final float GOUT_BACK_CELLS = 0.4f;
@@ -54,9 +70,10 @@ final class MoltenCoreFrameBuilder implements BossBody {
 
     @Override
     public List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {
-        List<BossDraw> draws = new ArrayList<>(DROPS + 4);
-        draws.addAll(this.shell(fight, true));
+        List<BossDraw> draws = new ArrayList<>(6);
+        // Its slag lies under the shell, which stands.
         slag(draws, fight.mob(), fight.into(), 0f);
+        draws.addAll(this.shell(fight, true));
         DefinedEnemyMob mob = fight.mob();
         Optional<MobShedding> shedding = mob.appearance().mechanic(MobShedding.class);
         if (shedding.isPresent()) {
@@ -71,42 +88,130 @@ final class MoltenCoreFrameBuilder implements BossBody {
     }
 
     /**
-     * Its slag drops, laid at even steps of what it walked so each lies where it fell, the furthest back the coolest;
-     * {@code dark} of them gone dark from the far end.
+     * Its slag, spilled aside of its way now and then as it walked, two puddles near each other and then none for a while, so
+     * each lies where it fell and keeps its shape, the furthest back the coolest; {@code dark} of it gone dark from the far
+     * end, sinking away at the last.
      */
     private static void slag(List<BossDraw> draws, DefinedEnemyMob mob, float into, float dark) {
         float cell = mob.cellSize();
-        double step = DROP_STEP_CELLS * cell;
         double walked = mob.appearance().walked(into);
-        double first = walked % step;
-        for (int i = 0; i < DROPS; i++) {
-            double back = first + (i + 1) * step;
-            if (back > walked) {
-                return;
+        double stands = mob.appearance().walked(1);
+        int last = (int) (walked / (PUDDLE_STEP_CELLS * cell)) + 1;
+        List<ArcLengthPath> lanes = lanesNear(mob, stands - walked);
+        List<ColossusSlagDraw.Puddle> puddles = new ArrayList<>(PUDDLES);
+        for (int laid = last; laid >= 0 && laid > last - PUDDLES; laid--) {
+            boolean splash = laid % 2 == 1;
+            double fell = (laid - (splash ? SPLASH_NEARS : 0) + 0.35 * Noise.of(laid, 1)) * PUDDLE_STEP_CELLS * cell;
+            float far = (float) ((walked - fell) / (SLAG_CELLS * cell));
+            if (far <= 0f || far >= 1f) {
+                continue;
             }
-            float cooled = Math.clamp(dark * DROPS - (DROPS - 1 - i), 0f, 1f);
-            float heat = (1f - (float) (back / (step * (DROPS + 1)))) * (1f - cooled);
-            Vec2 at = mob.appearance().stoodBack(back);
-            draws.add(new ColossusDraw(Piece.SLAG, (float) at.x(), (float) at.y(), DROP_CELLS * cell, 0f, 0f, heat));
+            float heat = (1f - far) * (1f - Math.clamp(dark * 2f - (1f - far), 0f, 1f));
+            float shows = (float) ((1 - Easing.inOut(0.75, 1, far)) * (1 - Easing.inOut(0.7, 1, dark)));
+            int shape = 2 * (int) (Noise.of(laid, 4) * ColossusSlagDraw.SHAPES / 2) + (splash ? 1 : 0);
+            Optional<Vec2> lies = lies(mob, lanes, stands - fell, laid, shape);
+            if (lies.isPresent()) {
+                puddles.add(new ColossusSlagDraw.Puddle((float) lies.get().x(), (float) lies.get().y(), shape, (float) Easing.inOut(0, WELLS, far), heat, shows));
+            }
         }
+        if (!puddles.isEmpty()) {
+            draws.add(new ColossusSlagDraw(puddles, (int) cell));
+        }
+    }
+
+    /**
+     * The stretches of every lane that a puddle of its trail could touch the signs of, the trail beginning {@code from}
+     * behind it: cut out once, so that no puddle is held against a whole lane.
+     */
+    private static List<ArcLengthPath> lanesNear(DefinedEnemyMob mob, double from) {
+        float cell = mob.cellSize();
+        double half = SLAG_CELLS * cell / 2;
+        Vec2 middle = mob.appearance().stoodBack(from + half);
+        double reaches = half + (2 * (ColossusBossDraw.SIGNS_CELLS + SlagPoses.FURTHEST) + ASIDE_CELLS) * cell;
+        List<ArcLengthPath> near = new ArrayList<>(4);
+        for (ArcLengthPath lane : mob.appearance().laneCourses()) {
+            for (ArcLengthPath.Span span : lane.spansWithin(middle.x(), middle.y(), reaches)) {
+                near.add(lane.around(span));
+            }
+        }
+        return near;
+    }
+
+    /**
+     * Where puddle {@code laid} of {@code shape} lies that fell {@code back} behind it: aside of its way by no less than keeps
+     * all of it off the lane's signs, on the other side if another lane's are there; nowhere if they are there too.
+     */
+    private static Optional<Vec2> lies(DefinedEnemyMob mob, List<ArcLengthPath> lanes, double back, int laid, int shape) {
+        float cell = mob.cellSize();
+        Vec2 at = mob.appearance().stoodBack(back);
+        Vec2 on = mob.appearance().stoodBack(back - WAY_CELLS * cell);
+        double way = Math.hypot(on.x() - at.x(), on.y() - at.y());
+        if (way < 1e-6) {
+            return Optional.empty();
+        }
+        double side = Noise.of(laid, 2) < 0.5 ? -1 : 1;
+        for (int turn = 0; turn < 2; turn++) {
+            double nx = -side * (on.y() - at.y()) / way;
+            double ny = side * (on.x() - at.x()) / way;
+            double reaches = 0;
+            for (SlagPoses.Pool pool : SlagPoses.pools(shape)) {
+                reaches = Math.max(reaches, pool.radius() * SlagPoses.WAVERS - pool.x() * nx - pool.y() * ny);
+            }
+            double aside = (ColossusBossDraw.SIGNS_CELLS + reaches + ASIDE_CELLS * Noise.of(laid, 3)) * cell;
+            Vec2 place = new Vec2(at.x() + nx * aside, at.y() + ny * aside);
+            if (isClear(place, shape, lanes, cell)) {
+                return Optional.of(place);
+            }
+            side = -side;
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Whether a puddle of {@code shape} at {@code place} leaves the signs of every lane clear. Its pools are held against a
+     * lane one by one only where that comes near enough to tell.
+     */
+    private static boolean isClear(Vec2 place, int shape, List<ArcLengthPath> lanes, float cell) {
+        for (ArcLengthPath lane : lanes) {
+            ArcLengthPath.Nearest nearest = lane.nearest(place.x(), place.y());
+            if (nearest.distance() <= (SlagPoses.reach(shape) + ColossusBossDraw.SIGNS_CELLS) * cell && !isClear(place, shape, lane, nearest.along(), cell)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isClear(Vec2 place, int shape, ArcLengthPath lane, double along, float cell) {
+        for (SlagPoses.Pool pool : SlagPoses.pools(shape)) {
+            // A little less than it was laid by, or a bend it hugs would turn it away.
+            double keeps = (pool.radius() * SlagPoses.WAVERS + ColossusBossDraw.SIGNS_CELLS * 0.97) * cell;
+            if (lane.passesWithin(place.x() + pool.x() * cell, place.y() + pool.y() * cell, keeps, along - NEAR_CELLS * cell, along + NEAR_CELLS * cell)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY, float seconds) {
-        List<BossDraw> draws = new ArrayList<>(this.shell(fight, false));
+        List<BossDraw> draws = new ArrayList<>(4);
         DefinedEnemyMob mob = fight.mob();
         OptionalInt died = mob.moments().ticksSince(Moment.DEATH, fight.gameTime());
         float since = died.isEmpty() ? 0f : died.getAsInt() + fight.into();
-        // The game stands still as it falls: the light draws in by the turn's share, else by ticks.
-        float out = mob.appearance().phase().fellStill() ? 1f - BossFight.gathered(mob) : Math.min(1f, since / OUT_TICKS);
+        // The game stands still as it bursts: its light is gone by the end of that, and its slag, cooling with it, soon after.
+        float out = (float) Easing.inOut(LIGHT_STAYS, 1, fight.broken());
         if (out < 1f) {
-            float left = 1f - (float) Easing.inOut(out);
+            float left = 1f - out;
             draws.add(new BossLightDraw(EnemyLook.MOLTEN_CORE, x, footY, GLOW_CELLS * mob.cellSize() * left, true, 1f, left, 0f));
-            slag(draws, mob, 0f, out);
-            BossDebrisDraw tear = fight.burst(EnemyLook.MOLTEN_CORE, x, footY, TEAR_CELLS, out * 2f);
-            if (tear != null) {
-                draws.add(tear);
-            }
+        }
+        float cooled = COOLS_WITH_LIGHT * out + (1f - COOLS_WITH_LIGHT) * since / OUT_TICKS;
+        if (cooled < 1f) {
+            slag(draws, mob, 0f, cooled);
+        }
+        draws.addAll(this.shell(fight, false));
+        BossDebrisDraw lump = fight.burst(EnemyLook.MOLTEN_CORE, x, footY, TEAR_CELLS, 0f);
+        if (lump != null) {
+            draws.add(lump);
         }
         return draws;
     }

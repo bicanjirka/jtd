@@ -78,7 +78,7 @@ public final class DefinedEnemyMob implements EnemyMob {
                 gameWorld::getBoard);
         this.trace = new MobTrace(this.id, definition, rank, this.life.health(), this.stats, this.stats.live(), this.life);
         this.appearance = new MobAppearance(this.motion, this.life, this.effects, this.recovery, this.moments,
-                this.abilities, this.mechanics);
+                this.abilities, this.mechanics, gameWorld::level);
     }
 
     public <R> R accept(EnemyMobVisitor<R> visitor) {

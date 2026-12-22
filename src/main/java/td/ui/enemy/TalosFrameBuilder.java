@@ -39,7 +39,7 @@ final class TalosFrameBuilder implements BossBody, BossRemains {
     private static final float BURST_CELLS = 2.2f;
     /** How tall it kneels and how wide its shell is, in cells. */
     private static final float STATUE_CELLS = 1.3f;
-    private static final float SHELL_CELLS = 0.7f;
+    private static final float SHELL_CELLS = 0.85f;
     /** The shell lands this far short of the wall, back towards where it was thrown from. */
     private static final float SHORT_CELLS = 0.45f;
 
@@ -65,20 +65,20 @@ final class TalosFrameBuilder implements BossBody, BossRemains {
         float share = ticks.getAsInt() == 0 ? mob.appearance().phase().stillFor(fight.gameTime()).orElse(1f) : 1f;
         float cell = mob.cellSize();
         float facing = (float) mob.appearance().headingRadians();
+        float heat = 1f - (float) Math.min(COOL_STEPS, (int) (since / COOL_STEP_TICKS)) / COOL_STEPS;
         List<BossDraw> draws = new ArrayList<>();
         Optional<MobWallBreak> breaks = mob.appearance().mechanic(MobWallBreak.class);
         if (breaks.isPresent() && breaks.get().aimed().isPresent()) {
             Shortcut wall = breaks.get().aimed().get();
             float flown = Math.clamp((share - DRAINED) / (THROWN - DRAINED), 0f, 1f);
             if (flown > 0f) {
-                draws.add(shell(x, footY, wall, flown, cell));
+                draws.add(shell(x, footY, wall, flown, heat, cell));
             }
             BossDebrisDraw burst = fight.burst(EnemyLook.TALOS, wall.middle().x(), wall.middle().y(), BURST_CELLS, (since - 1) / BURST_TICKS);
             if (burst != null) {
                 draws.add(burst);
             }
         }
-        float heat = 1f - (float) Math.min(COOL_STEPS, (int) (since / COOL_STEP_TICKS)) / COOL_STEPS;
         draws.add(new TalosDraw(x, footY, STATUE_CELLS * cell, facing, Math.min(1f, share / KNELT),
                 1f - Math.clamp((share - KNELT) / (DRAINED - KNELT), 0f, 1f), heat));
         return draws;
@@ -90,20 +90,20 @@ final class TalosFrameBuilder implements BossBody, BossRemains {
         float y = (float) left.at().y();
         List<BossDraw> draws = new ArrayList<>();
         if (left.broke().isPresent()) {
-            draws.add(shell(x, y, left.broke().get(), 1f, cell));
+            draws.add(shell(x, y, left.broke().get(), 1f, 0f, cell));
         }
         draws.add(new TalosDraw(x, y, STATUE_CELLS * cell, (float) left.facingRadians(), 1f, 0f, 0f));
         return draws;
     }
 
     /** Its shell thrown from ({@code x, y}) to land just short of {@code wall}, {@code flown} of the way. */
-    private static TalosShellDraw shell(float x, float y, Shortcut wall, float flown, float cell) {
+    private static TalosShellDraw shell(float x, float y, Shortcut wall, float flown, float heat, float cell) {
         Vec2 middle = wall.middle();
         double dx = x - middle.x();
         double dy = y - middle.y();
         double far = Math.max(1e-6, Math.hypot(dx, dy));
         double back = Math.min(far, SHORT_CELLS * cell);
         return new TalosShellDraw(x, y, (float) (middle.x() + dx / far * back), (float) (middle.y() + dy / far * back), SHELL_CELLS * cell,
-                flown);
+                flown, heat);
     }
 }

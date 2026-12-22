@@ -18,6 +18,24 @@ final class BossShapes {
     }
 
     /**
+     * A band along {@code line}, {@code half} as wide to either side of each of its points, wound as
+     * {@link AuraShapes#addPool} is, so one path may hold both.
+     */
+    static Path2D.Double band(double[][] line, double[] half) {
+        double[][] corners = new double[line.length * 2][];
+        for (int i = 0; i < line.length; i++) {
+            double[] before = line[Math.max(0, i - 1)];
+            double[] after = line[Math.min(line.length - 1, i + 1)];
+            double length = Math.max(1e-6, Math.hypot(after[0] - before[0], after[1] - before[1]));
+            double nx = -(after[1] - before[1]) / length * half[i];
+            double ny = (after[0] - before[0]) / length * half[i];
+            corners[i] = new double[] {line[i][0] - nx, line[i][1] - ny};
+            corners[corners.length - 1 - i] = new double[] {line[i][0] + nx, line[i][1] + ny};
+        }
+        return FlatShapes.polygon(corners);
+    }
+
+    /**
      * A jagged outline on the ground round ({@code x, y}): {@code points} tips about {@code reach} out, the notches
      * between them {@code notch} of the way.
      */

@@ -20,26 +20,18 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 
 /**
- * Paints Talos fallen: kneeling as a bronze statue that cools, the nail out of its ankle, and its cuirass thrown over
- * the maze. Both are cut in flat planes, each toned by how it faces one fixed light, so they turn without the light
- * turning with them.
+ * Paints Talos fallen: kneeling as a bronze statue that cools, the nail out of its ankle. It is cut in flat planes, each
+ * toned by how it faces one fixed light, as the cuirass it throws is ({@link TalosShellArt}).
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class TalosArt {
 
     private static final BossLook LOOK = BossLooks.of(EnemyLook.TALOS);
-    /** How high the shell flies at the top of its arc, beside how wide it is. */
-    private static final double ARC = 4.5;
-    private static final double SPINS = 0.75;
     /** The way to the light on the board, and how squarely a plane facing it shows the middle tone. */
     private static final double LIGHT_X = -0.6;
     private static final double LIGHT_Y = -0.35;
     private static final double LIGHT_Z = 0.75;
     private static final double BODY = 0.65;
-    /** How the cuirass lies once landed, turned from square. */
-    private static final double LAID = 0.4;
-    /** Where the rivets sit along its hem, x and y beside its width. */
-    private static final double[] RIVETS = {-0.24, 0.3, -0.13, 0.39, 0, 0.42, 0.13, 0.39, 0.24, 0.3};
     private static final double HAIRLINE = 0.6;
 
     private TalosArt() {
@@ -48,12 +40,12 @@ final class TalosArt {
     static void paintOf(Graphics2D g2, TalosBossDraw draw, int scale) {
         switch (draw) {
             case TalosDraw statue -> paintStatue(g2, statue);
-            case TalosShellDraw shell -> paintShell(g2, shell);
+            case TalosShellDraw shell -> TalosShellArt.paint(g2, shell);
         }
     }
 
     /** The bronze's three tones, warmed towards its last light by {@code heat}, the turn it is drawn at, and -1 when mirrored. */
-    private record Bronze(Color shade, Color mid, Color lit, double facing, double mirror, Stroke edge) {
+    record Bronze(Color shade, Color mid, Color lit, double facing, double mirror, Stroke edge) {
 
         static Bronze of(double heat, double facing, double mirror) {
             Color hot = LOOK.light(true);
@@ -194,72 +186,6 @@ final class TalosArt {
         g2.fill(sliverAt(s, x - 0.07, 0.05, x + 0.07, 0.05, 0.03));
         g2.setColor(LOOK.material().lit());
         g2.fill(sliverAt(s, x - 0.07, y + 0.02, x + 0.07, y - 0.01, 0.035));
-    }
-
-    /**
-     * On a high arc while it flies, its shadow crossing the ground below, tumbling over once so its hollow shows; once
-     * landed, lying breast up and tilted where it fell, its edge propped dark against the rubble.
-     */
-    private static void paintShell(Graphics2D g2, TalosShellDraw shell) {
-        double t = shell.flown();
-        double x = shell.fromX() + (shell.toX() - shell.fromX()) * t;
-        double y = shell.fromY() + (shell.toY() - shell.fromY()) * t;
-        double lift = 4 * t * (1 - t);
-        double w = shell.size();
-        double high = ARC * w * lift;
-        g2.setColor(EnemyEffects.faded(Color.BLACK, 0.35 * (1 - 0.5 * lift)));
-        double shadow = w * (1 - 0.4 * lift);
-        g2.fill(new Ellipse2D.Double(x - shadow / 2, y - shadow * 0.3, shadow, shadow * 0.6));
-        AffineTransform board = g2.getTransform();
-        Stroke stroke = g2.getStroke();
-        double turn = t < 1 ? t * SPINS * EnemyEffects.TAU : LAID;
-        double flip = t < 1 ? Math.cos(t * EnemyEffects.TAU) : 1;
-        g2.translate(x, y - high - w * 0.15);
-        g2.rotate(turn);
-        Path2D.Double outline = cuirass(w);
-        if (t >= 1) {
-            AffineTransform lying = g2.getTransform();
-            g2.translate(w * 0.05, w * 0.07);
-            g2.setColor(LOOK.dark());
-            g2.fill(outline);
-            g2.setTransform(lying);
-        }
-        g2.scale(Math.max(0.15, Math.abs(flip)), 1);
-        Bronze bronze = Bronze.of(0, turn, 1);
-        if (flip < 0) {
-            g2.setColor(bronze.shade());
-            g2.fill(outline);
-            g2.setColor(BeingPainter.mix(bronze.shade(), LOOK.dark(), 0.6));
-            AffineTransform rimmed = g2.getTransform();
-            g2.scale(0.8, 0.84);
-            g2.fill(outline);
-            g2.setTransform(rimmed);
-        } else {
-            // Breast and belly either side of the ridge down its middle.
-            bronze.plane(g2, w, -0.9, -0.5, 0.6, 0, -0.32, -0.14, -0.42, -0.3, -0.46, -0.26, -0.22, -0.34, -0.05, -0.33, 0.04, 0, 0.04);
-            bronze.plane(g2, w, 0.9, -0.5, 0.6, 0, -0.32, 0.14, -0.42, 0.3, -0.46, 0.26, -0.22, 0.34, -0.05, 0.33, 0.04, 0, 0.04);
-            bronze.plane(g2, w, -0.9, 0.4, 0.6, 0, 0.04, -0.33, 0.04, -0.3, 0.3, -0.18, 0.44, 0, 0.48);
-            bronze.plane(g2, w, 0.9, 0.4, 0.6, 0, 0.04, 0.33, 0.04, 0.3, 0.3, 0.18, 0.44, 0, 0.48);
-            g2.setColor(bronze.shade());
-            for (int i = 0; i < RIVETS.length; i += 2) {
-                g2.fill(new Ellipse2D.Double((RIVETS[i] - 0.03) * w, (RIVETS[i + 1] - 0.03) * w, 0.06 * w, 0.06 * w));
-            }
-        }
-        g2.setStroke(stroke);
-        g2.setTransform(board);
-    }
-
-    /** The cuirass's edge, breast up, {@code w} across: the neck cut at its top, an arm hole either side, a rounded hem. */
-    private static Path2D.Double cuirass(double w) {
-        double[] edge = {0, -0.32, 0.14, -0.42, 0.3, -0.46, 0.26, -0.22, 0.34, -0.05, 0.3, 0.3, 0.18, 0.44, 0, 0.48, -0.18, 0.44,
-            -0.3, 0.3, -0.34, -0.05, -0.26, -0.22, -0.3, -0.46, -0.14, -0.42};
-        Path2D.Double path = new Path2D.Double();
-        path.moveTo(edge[0] * w, edge[1] * w);
-        for (int i = 2; i < edge.length; i += 2) {
-            path.lineTo(edge[i] * w, edge[i + 1] * w);
-        }
-        path.closePath();
-        return path;
     }
 
     /** A sliver from ({@code x0, y0}) to ({@code x1, y1}), {@code wide} in its middle, in units of {@code s}. */

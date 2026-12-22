@@ -1,6 +1,7 @@
 package td.path;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -106,6 +107,18 @@ public final class ArcLengthPath {
             points.add(this.lane.poseAt(this.to).position());
             return points;
         }
+    }
+
+    /** The part of it that {@code span} lies on, by whole segments: from the corner before it to the corner after it, in one piece. */
+    public ArcLengthPath around(Span span) {
+        int first = this.segmentAt(span.from());
+        int end = this.segmentAt(span.to()) + 2;
+        double[] distances = Arrays.copyOfRange(this.cumulative, first, end);
+        for (int i = 0; i < distances.length; i++) {
+            distances[i] -= this.cumulative[first];
+        }
+        return new ArcLengthPath(Arrays.copyOfRange(this.xs, first, end), Arrays.copyOfRange(this.ys, first, end), distances,
+                new double[] {distances[distances.length - 1]});
     }
 
     /** How many pieces it is in: one, unless it was {@link #stitched} of more. */

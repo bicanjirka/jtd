@@ -30,6 +30,8 @@ final class ColossusFrameBuilder implements BossBody {
 
     private static final int OPEN_TICKS = MomentLength.BEAT.ticks();
     private static final int BLOW_TICKS = MomentLength.SLOW.ticks();
+    /** How long its heat along a lane takes to cool once its door has shut. */
+    private static final float COOL_TICKS = MomentLength.SLOW.ticks();
     private static final float RING_CELLS = 0.5f;
     private static final float RING_SHOWS = 0.8f;
     private static final float WEDGE_CELLS = 3.4f;
@@ -74,7 +76,7 @@ final class ColossusFrameBuilder implements BossBody {
                     RING_CELLS * cell, 0f, emptied, RING_SHOWS * at.signAlpha()));
         }
         float open = open(stops, fight);
-        this.heat(draws, stops, mob, open);
+        heat(draws, stops, fight);
         OptionalInt opened = stops.lastOpened();
         if (open > 0f && opened.isPresent()) {
             CrossingStation station = stops.stations().get(opened.getAsInt());
@@ -98,56 +100,65 @@ final class ColossusFrameBuilder implements BossBody {
         return draws;
     }
 
-    /** The line of heat toward the crossing it stops at next, from a few cells before it until its door shuts there. */
-    private void heat(List<BossDraw> draws, MobCrossingStops stops, DefinedEnemyMob mob, float open) {
-        int station;
-        float reach;
-        float heat;
+    /**
+     * The line of heat toward the crossing it stops at next, from a few cells before it until its door shuts there, and
+     * cooling after that.
+     */
+    private static void heat(List<BossDraw> draws, MobCrossingStops stops, BossFight fight) {
+        OptionalInt opened = stops.lastOpened();
+        float cooled = (fight.gameTime() + fight.into() - stops.shutAt()) / COOL_TICKS;
+        if (opened.isPresent() && !stops.isOpen() && cooled < 1f) {
+            heat(draws, stops, fight.mob(), opened.getAsInt(), 1f, 1f - cooled);
+        }
         switch (stops.stand()) {
             case MobCrossingStops.Stand.Walking(int next) when next < stops.stations().size() -> {
-                Vec2 there = stops.stations().get(next).at().position();
-                float apart = (float) Math.hypot(there.x() - mob.getX(), there.y() - mob.getY());
-                station = next;
-                reach = Math.clamp(1f - apart / (WARNS_CELLS * mob.cellSize()), 0f, 1f);
-                heat = reach;
+                float reach = nears(stops, next, fight.mob());
+                heat(draws, stops, fight.mob(), next, reach, reach);
             }
-            case MobCrossingStops.Stand.Waiting(int at) -> {
-                station = at;
-                reach = 1f;
-                heat = 1f;
-            }
-            case MobCrossingStops.Stand.Open(int at, int _) -> {
-                station = at;
-                reach = 1f;
-                heat = open;
+            case MobCrossingStops.Stand.Waiting(int at) -> heat(draws, stops, fight.mob(), at, 1f, 1f);
+            case MobCrossingStops.Stand.Open(int at, int _) -> heat(draws, stops, fight.mob(), at, 1f, 1f);
+            // Emptied on its way there, it stops no more: what had run goes out with its old light.
+            case MobCrossingStops.Stand.Emptied(int next) when next < stops.stations().size() && (opened.isEmpty() || opened.getAsInt() != next) -> {
+                float reach = nears(stops, next, fight.mob());
+                heat(draws, stops, fight.mob(), next, reach, reach * (1f - fight.lightChanged()));
             }
             case MobCrossingStops.Stand.Walking _, MobCrossingStops.Stand.Emptied _, MobCrossingStops.Stand.GaveWay _ -> {
-                return;
             }
         }
+    }
+
+    /** How near {@code mob} has come to {@code station}: 0 where its heat begins to run, 1 there. */
+    private static float nears(MobCrossingStops stops, int station, DefinedEnemyMob mob) {
+        Vec2 there = stops.stations().get(station).at().position();
+        float apart = (float) Math.hypot(there.x() - mob.getX(), there.y() - mob.getY());
+        return Math.clamp(1f - apart / (WARNS_CELLS * mob.cellSize()), 0f, 1f);
+    }
+
+    private static void heat(List<BossDraw> draws, MobCrossingStops stops, DefinedEnemyMob mob, int station, float reach, float heat) {
         Optional<CrossingStopRule.StopSquad> plan = stops.planAt(station);
-        if (reach <= 0f || plan.isEmpty()) {
+        if (reach <= 0f || heat <= 0f || plan.isEmpty()) {
             return;
         }
         CrossingStopRule.From from = plan.get().from();
         ArcLengthPath course = stops.crossingCourse(station);
-        double start = stops.stations().get(station).laneDistance();
-        float cell = mob.cellSize();
-        BoardGeometry board = mob.appearance().board();
         if (from != CrossingStopRule.From.END) {
-            draws.add(line(course, start, course.totalLength(), reach, heat, cell, board));
+            draws.add(line(course, stops.stations(), station, course.totalLength(), reach, heat, mob));
         }
         if (from != CrossingStopRule.From.START) {
-            draws.add(line(course, start, 0, reach, heat, cell, board));
+            draws.add(line(course, stops.stations(), station, 0, reach, heat, mob));
         }
     }
 
     /**
-     * The heat along {@code course} from {@code start} toward {@code end}, ending where the lane leaves the board, where
-     * its exit glows.
+     * The heat along {@code course} from where it crosses at {@code station} toward {@code end}, ending where the lane
+     * leaves the board, where its exit glows, and broken where it crosses again.
      */
-    private static ColossusHeatDraw line(ArcLengthPath course, double start, double end, float reach, float heat, float cell,
-                                         BoardGeometry board) {
+    private static ColossusHeatDraw line(ArcLengthPath course, List<CrossingStation> stations, int station, double end, float reach,
+                                         float heat, DefinedEnemyMob mob) {
+        CrossingStation from = stations.get(station);
+        double start = from.laneDistance();
+        float cell = mob.cellSize();
+        BoardGeometry board = mob.appearance().board();
         double step = HEAT_STEP_CELLS * cell;
         int most = (int) Math.ceil(Math.abs(end - start) / step) + 1;
         List<Vec2> line = new ArrayList<>(most);
@@ -160,7 +171,14 @@ final class ColossusFrameBuilder implements BossBody {
             }
             line.add(point);
         }
-        return new ColossusHeatDraw(line, reach, heat, GLOW_CELLS * cell);
+        List<Double> broken = new ArrayList<>(stations.size());
+        for (CrossingStation other : stations) {
+            double on = (other.laneDistance() - start) * sign / step;
+            if (other != from && other.lane() == from.lane() && on > 0) {
+                broken.add(on);
+            }
+        }
+        return new ColossusHeatDraw(line, broken, reach, heat, GLOW_CELLS * cell);
     }
 
     /** The tick its door last opened on, while it stands open; far in the past once it is shut. */
