@@ -88,21 +88,24 @@ Owner, 2026-12-21:
   towers' did.
 - A defect the owner leaves out of scope stays in `TODO.md` as it is.
 
-Owner, 2026-12-22, after the speed study and the first draft:
+Owner, 2026-12-22, after the speed study and the drafts:
 
-- **Material H:** soft creatures round in flat tones, as the blasts' puffs; hard matter (stone, armour, affix plates) cut
-  in planes, as the towers.
+- **Material: round and smooth in two or three clear tones**, stone too, as a smooth boulder with a lit top and a shaded
+  underside; planes only for horns, metal, plates and glass. The enemy family may differ from the towers' faceted design by
+  cuteness and round forms.
 - **A rank is growth of the body:** each rank grows the creature's own dangerous part, one part a rank; gold only at
   Champion. What a body wears is an affix's.
 - **Motion:** 12 stride poses with a stride fitted to each design, 24 where the stride is long on screen; 32 facings;
   the room for coated pictures raised to fit them.
-- **The owner picks from the reworked draft** before the session starts; then the session does everything, the owner steering while awake.
+- **The Minotaur's walk** gets the planted stride too; the rest of it stays as shipped.
+- **The pick** is written as numbers in `docs/features/enemy-look-polish/pick.md` on `enemy-look`, with the must-fix faults and
+  what is no fault; the session does everything, the owner steering while awake.
 
 Measured on 2026-12-21 (`td.PerformanceHarness`, the `enemies` crowd and the speed study's spikes): the flat material
 costs nothing in a frame and its first sight is about 40 % cheaper; 12 or 24 poses and 64 facings cost nothing
 measurable on a board a game has; 24 poses cost about 14 % of the slowest frames in a crowd of 235; the room for coated
-pictures, not time, is what more poses use up. Five looks (Relay, Sand Reaver, Sandling, Gale, Raincloud) have a part that
-jumps at any pose count.
+pictures, not time, is what more poses use up. The Sandling's grains and the Raincloud's rain pop where the stride wraps,
+at any pose count; the Sand Reaver's half as much.
 
 ## Families
 

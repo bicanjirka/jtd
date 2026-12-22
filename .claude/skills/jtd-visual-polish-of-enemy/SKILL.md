@@ -12,8 +12,8 @@ spots it names are touched. Each part is committed alone, ends in a report and u
 
 This skill says what an enemy must keep, what it may gain and in which order. How a piece is drawn, filmed, reviewed,
 timed and reported is `jtd-visual-polish`: load it with every part that draws. The request's decisions bind and are
-not restated here; the owner's direction pick and its sheets (`docs/features/enemy-look-polish/`) are the bar for every
-being.
+not restated here. The bar for every being is the owner's direction pick (`docs/features/enemy-look-polish/pick.md`: its
+numbers, the must-fix faults, what is no fault) and the pilots the owner accepted.
 
 ## Fixed rules
 
@@ -35,7 +35,7 @@ being.
   every user of `BeingPainter`. A tower sheet before and after the foundation is identical.
 - **Build round what shipped:** the crowd's bars, belts, badges, signs, statuses and shields
   (`FEATURE-board-clarity.md`) stay where they are; a body that moves them is wrong. The flat bosses (Talos, the Storm
-  Twins, the Minotaur, the Warden) are not touched by their family's pass.
+  Twins, the Minotaur, the Warden) are not touched by their family's pass, except where the pick says so.
 
 ## Stops
 
@@ -88,7 +88,7 @@ What three review rounds leave short of the bar ships with its weak spots in `TO
 
 ## Agents and cost
 
-Sonnet gathers and renders the audit. Opus draws the foundation and each family, one builder a family; the picture
+Sonnet gathers and renders the audit. Opus draws, one builder a family: the foundation at effort `high`, a family at `medium`; the picture
 judge of `jtd-visual-polish` step 5 reviews each from ready films, the turn print and the turn sheet, and names the
 weak spots of the audit and the bosses' triage, whose touch and redraw rows the owner confirms. Fable reviews the whole
 once, in wrapup, with the picture judge beside it for the final sheets. Effort is passed on every Agent call. A build, a render or a speed run is a command, never an agent.
