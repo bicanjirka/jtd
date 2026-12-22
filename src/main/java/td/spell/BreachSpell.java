@@ -77,15 +77,15 @@ public final class BreachSpell implements SpellCaster {
             return false;
         }
         int gameTime = this.now.getAsInt();
-        List<Vec2> from = new ArrayList<>();
+        List<BreachMark.Taken> taken = new ArrayList<>();
         for (EnemyMob enemy : this.takenAt(aim.at(), this.radius())) {
             Vec2 stood = enemy.position();
             if (RiftErrands.take(enemy, AWAY_TICKS)) {
-                from.add(stood);
+                taken.add(new BreachMark.Taken(enemy, stood, RiftErrands.comesBackAt(enemy)));
             }
         }
         this.castThisRound = true;
-        this.opened.add(new BreachMark(aim.at(), this.radius(), from, gameTime));
+        this.opened.add(new BreachMark(aim.at(), this.radius(), taken, gameTime));
         this.marks = List.copyOf(this.opened);
         return true;
     }

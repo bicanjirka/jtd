@@ -261,6 +261,12 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.motion.enterBy(this.gameWorld.level().laneAt(this.pathIndex));
     }
 
+    /** Where it would walk in again now: the start of its lane as that runs now, its formation standing there. */
+    Vec2 entryAt() {
+        return this.gameWorld.level().laneAt(this.pathIndex).course()
+                .map(course -> this.motion.standingAt(course.poseAt(0).position())).orElse(this.position());
+    }
+
     /** Where it is on its course. */
     PathMotion motion() {
         return this.motion;

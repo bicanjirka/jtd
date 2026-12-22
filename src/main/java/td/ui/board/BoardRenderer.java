@@ -170,9 +170,9 @@ public final class BoardRenderer {
         List<Path> paths = level.paths().stream().map(PathRuntime::path).toList();
         List<PlacedDraw> aim = aiming.isPresent() ? AimFrameBuilder.build(this.world.spells().sight(aiming.get(),
                 highlight), paths, board.scale(), interpolationAlpha, board.maxY()) : List.of();
-        aim = withLevelSpells(aim, LevelSpellFrameBuilder.build(this.world.spells().tethers(), paths, board.scale(),
+        aim = withLevelSpells(aim, LevelSpellFrameBuilder.build(this.world.spells().tethers(), paths, board, gameTime,
                 interpolationAlpha));
-        aim = withLevelSpells(aim, LevelSpellFrameBuilder.breaches(this.world.spells().breaches(), gameTime,
+        aim = withLevelSpells(aim, LevelSpellFrameBuilder.breaches(this.world.spells().breaches(), board, gameTime,
                 interpolationAlpha));
         List<BoardDraw> scene = scene(board.scale(), sprites, enemyFrameBuilder.placed(sprites, board.scale()), zones,
                 effectFrameBuilder.build(), spriteFrameBuilder.worn(), lanes.placed(), spriteFrameBuilder.departures(),

@@ -37,6 +37,7 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The ice on a frozen enemy, in all three ices, and its breaking: the colour pass | Shipped 2026-12-21 |
 | The player's spells in hand: every aim, its marks and the casting tower, the spells' tiles, a spell's pip on every tower that casts one | Shipped 2026-12-22 |
 | The towers' new spells: the Air Strike's plane and the shells it drops, Lightfall's thrown light, the Menhir's stone | Polished 2026-12-22, strict review's findings fixed, owner's review open |
+| The Rift's spells: the Tether's cord and loop on an enemy and on a tower, the Breach's pit, the holes it takes and gives back through | Built 2026-12-22, reviewed and fixed |
 | The Aerie's nest and birds, and what is left over | Not started |
 
 Weak neighbours seen while the towers' new spells were polished: a Mortar blast's ground covers a Menhir standing in
@@ -151,6 +152,20 @@ counts it on its gauge. The marks at a landing's heart and every X stand over th
   from the lane when it fails.
 - **The Tether's tile**, a belted body on a slack rope to a stake, can still read as a ball on a string at bar size.
 - **The Charge gauge** holds the spell's pip after the other gauges, so a Mortar's row grows by one beside its shells.
+
+### 10. The Rift's spells
+
+Built 2026-12-22 by the player spells' polish (`plans/shipped/player-spells/looks.md`, phase 12), and fixed after its strict
+review the same day.
+
+- **The Tether** is a cord on the ground out of a tear at the lanes' start, to a loop round the foot of what it holds:
+  taut and still on an enemy, carrying light into a tower it drives, whose loop unwinds with the Frenzy's time.
+- **The Breach** is a pit at its true radius, not a disc: cracks, a flat torn hole at the feet of the taken (one round
+  a crowd) that each body sinks through, the pit gaping after them and closing, and a hole at the start of each one's
+  own lane that it climbs out of; none where a lane starts off the board.
+- Weak neighbours seen: the Rift's tear is a heap of slate stones the return opens over without parting them; a held
+  enemy wears the daze's stars, Priority's red glow and flag and the Tether's own belt sign besides the loop, crowded
+  at 1x; only the Sniper shows a Frenzy on its body, so another tower driven by the Tether shows it by the cord alone.
 
 ## Out of scope
 

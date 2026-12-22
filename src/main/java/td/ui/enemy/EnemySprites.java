@@ -96,7 +96,8 @@ public final class EnemySprites {
         BeingSprites.paintEcho(g2, body, EnemyBeings.of(body.look()), dx, dy, light, alpha);
     }
 
-    static void paint(Graphics2D g2, EnemyBodyDraw body, SceneLight light) {
+    /** {@code body} as it stands, in {@code light}: also what a spell draws of a body it holds out of the body layer. */
+    public static void paint(Graphics2D g2, EnemyBodyDraw body, SceneLight light) {
         BeingSprites.paint(g2, body, EnemyBeings.of(body.look()), light);
     }
 

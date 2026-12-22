@@ -7,11 +7,15 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
+import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
 import td.enemy.GroundTrait;
 import td.enemy.Rank;
+import td.enemy.SpawnParameters;
 import td.fixtures.EnemyFixtures;
+import td.fixtures.LevelFixtures;
 import td.fixtures.WorldFixtures;
+import td.path.Path;
 import td.path.Vec2;
 import td.tower.spell.SpellAim;
 import td.world.GameWorld;
@@ -19,6 +23,7 @@ import td.world.GameWorld;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 class BreachSpellTest {
 
@@ -26,6 +31,8 @@ class BreachSpellTest {
     private static final int OPEN_AFTER = 3;
     /** How long an effect put on before the breach lasts: past the time away, not past it and the time after. */
     private static final int EFFECT_TICKS = BreachSpell.AWAY_TICKS + 20;
+    /** A cell of the crossing lanes' board, in pixels. */
+    private static final int CELL = 40;
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
     private int tick;
@@ -75,6 +82,34 @@ class BreachSpellTest {
         assertThat(enemy.getHealth()).isEqualTo(health);
         assertThat(enemy.activeEffectKinds()).as("an effect's time stands still away").contains(EffectKind.PRIORITY);
         assertThat(enemy.getX()).isLessThan(leftAt / 4);
+    }
+
+    @Test
+    void eachTakenIsMarkedToComeBackAtTheStartOfItsOwnLaneWhereLanesCross() {
+        Vec2 acrossStart = new Vec2(0, 500);
+        Vec2 downStart = new Vec2(500, 0);
+        this.world.installLevel(LevelFixtures.lanes(CELL, new Path(List.of(acrossStart, new Vec2(1000, 500))),
+                new Path(List.of(downStart, new Vec2(500, 1000)))));
+        DefinedEnemyMob across = this.onLane(0);
+        DefinedEnemyMob down = this.onLane(1);
+        while (across.getX() < 500 - CELL) {
+            this.walk(1);
+        }
+        this.open();
+
+        boolean cast = this.breach.cast(SpellAim.at(new Vec2(500 - CELL / 2f, 500 - CELL / 2f)));
+
+        assertThat(cast).isTrue();
+        assertThat(this.breach.marks().getFirst().taken()).extracting(BreachMark.Taken::enemy, taken -> taken.back().position())
+                .containsExactlyInAnyOrder(tuple(across, acrossStart), tuple(down, downStart));
+    }
+
+    private DefinedEnemyMob onLane(int lane) {
+        EnemyDefinition definition = EnemyFixtures.simpleDefinition("walker").withHealthAndPrice(1000, 0);
+        DefinedEnemyMob mob = new DefinedEnemyMob(definition, this.world,
+                SpawnParameters.atSlot(0, definition.baseSpeed(), 1000, 0, lane), Rank.GRUNT);
+        this.world.enemies().add(mob);
+        return mob;
     }
 
     @Test

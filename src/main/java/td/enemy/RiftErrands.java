@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.path.PathPose;
 import td.zone.ZoneKind;
 
 /**
@@ -29,5 +30,13 @@ public final class RiftErrands {
         }
         enemy.accept(EnemyMobVisitor.AS_DEFINED).life().goesAway(ticks, FROM_THE_START);
         return true;
+    }
+
+    /** Where, and facing which way, {@code enemy} would walk in again were it back now: the start of its own lane. */
+    public static PathPose comesBackAt(EnemyMob enemy) {
+        DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
+        double facing = mob.appearance().lane().course().map(course -> course.poseAt(0).facingRadians())
+                .orElse(mob.appearance().headingRadians());
+        return new PathPose(mob.entryAt(), facing);
     }
 }

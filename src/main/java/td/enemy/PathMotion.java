@@ -197,9 +197,7 @@ final class PathMotion {
             case Course.Along(ArcLengthPath path) -> {
                 PathPose pose = path.poseAt(path.heldOnPiece(path.pieceAt(this.distanceAlong),
                         this.distanceAlong + distance));
-                BoardGeometry geometry = this.board.get();
-                yield new Vec2(clampOntoBoard(pose.position().x(), this.offsetX, geometry.maxX()),
-                        clampOntoBoard(pose.position().y(), this.offsetY, geometry.maxY()));
+                yield this.standingAt(pose.position());
             }
             case Course.Standing _ -> new Vec2(this.x, this.y);
         };
@@ -549,11 +547,6 @@ final class PathMotion {
         return before <= middle && this.distanceAlong > middle ? Step.HALF_WAY : Step.WALKED;
     }
 
-    /**
-     * The offset is clamped to the board only while the path point is on the board: clamping keeps
-     * a formation member targetable, and skipping it off-board lets enemies walk in from and out to
-     * off-screen.
-     */
     private void updatePosition() {
         switch (this.course) {
             case Course.Along(ArcLengthPath path) -> {
@@ -568,6 +561,15 @@ final class PathMotion {
                 this.y = at.y() + this.offsetY;
             }
         }
+    }
+
+    /**
+     * Where it stands at {@code onPath}, its formation offset added: held on the board only while that point is on it, so
+     * a formation member stays targetable and enemies still walk in from and out to off-screen.
+     */
+    Vec2 standingAt(Vec2 onPath) {
+        return new Vec2(clampOntoBoard(onPath.x(), this.offsetX, this.board.get().maxX()),
+                clampOntoBoard(onPath.y(), this.offsetY, this.board.get().maxY()));
     }
 
     private static double clampOntoBoard(double pathPosition, double offset, int max) {
