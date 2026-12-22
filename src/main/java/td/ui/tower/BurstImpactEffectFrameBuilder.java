@@ -7,8 +7,6 @@ import td.tower.burst.BurstTower;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.MomentLength;
 import td.ui.render.ArcJumpDraw;
-import td.ui.render.BeamDraw;
-import td.ui.render.EffectLook;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.ShockDraw;
 import td.ui.render.SpellBlastDraw;
@@ -35,12 +33,6 @@ final class BurstImpactEffectFrameBuilder {
     private static final float JUMP_LEAST_SHOWN = 0.75f;
     /** How long an Arc's jump shows: lightning is struck, then gone. */
     private static final int JUMP_TICKS = MomentLength.QUICK.ticks();
-    /** How long a bolt's arcs stay drawn. */
-    private static final float DETONATION_TICKS = MomentLength.SHORT.ticks();
-    /** An arc is drawn as this many zigzag segments, swinging out this share of its length. */
-    private static final int ARC_SEGMENTS = 4;
-    private static final float ARC_SWING = 0.12f;
-    private static final float ARC_MAX_SWING_PIXELS = 6f;
 
     private final SharedEffectFrameBuilder frame;
     private final int scale;
@@ -142,34 +134,6 @@ final class BurstImpactEffectFrameBuilder {
             EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(bolt.shocked().get(), this.interpolationAlpha);
             this.frame.addAt(new ShockDraw(body, bolt.critical() || bolt.kind() == BoltKind.THUNDERSTRIKE, shocked,
                     bolt.tick() * 7 + order, EnemyFrameBuilder.standsOverShock(body)), body.row());
-        }
-    }
-
-    /**
-     * One bolt as a zigzag in {@code look}, {@code alpha} opaque; which way each segment swings alternates, starting by
-     * the bolt's {@code order}.
-     */
-    static void lightning(SharedEffectFrameBuilder frame, EffectLook look, float fromX, float fromY, float toX, float toY,
-            int order, float alpha) {
-        float dx = toX - fromX;
-        float dy = toY - fromY;
-        float length = (float) Math.hypot(dx, dy);
-        if (length == 0f) {
-            return;
-        }
-        float swing = Math.min(ARC_MAX_SWING_PIXELS, length * ARC_SWING);
-        float normalX = -dy / length * swing;
-        float normalY = dx / length * swing;
-        float x = fromX;
-        float y = fromY;
-        for (int i = 1; i <= ARC_SEGMENTS; i++) {
-            float t = (float) i / ARC_SEGMENTS;
-            float side = i == ARC_SEGMENTS ? 0f : ((i + order) % 2 == 0 ? 1f : -1f);
-            float nextX = fromX + dx * t + normalX * side;
-            float nextY = fromY + dy * t + normalY * side;
-            frame.add(new BeamDraw(look, x, y, nextX, nextY, 2f, alpha));
-            x = nextX;
-            y = nextY;
         }
     }
 }

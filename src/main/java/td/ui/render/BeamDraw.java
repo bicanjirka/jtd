@@ -1,8 +1,7 @@
 package td.ui.render;
 
 /**
- * A line from a tower to its target, or from a splash centre to a mob it caught.
- * {@code strokeWidth} thins as the tower recharges; {@code alpha} (0..1) fades the look's colour.
+ * A line of light from a tower to an enemy. {@code alpha} (0..1) fades the look's colour.
  */
 public record BeamDraw(EffectLook look, float fromX, float fromY, float toX, float toY,
                        float strokeWidth, float alpha) implements TowerEffectDraw {

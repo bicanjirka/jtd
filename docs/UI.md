@@ -356,7 +356,9 @@ skeletons (`DigitShapes`), never a font; what streams leans with `Wind`. A famil
 The Mortar's blasts are one family with the Nuke at its head, and share `FlatPieces` with the ground a payload leaves,
 which comes up as the blast over it dies down. What a blast lays on the ground shows its full-damage core and its edge
 at their true radii, a Burst's too. The Stormcaller's lightning is cut from `BoltShapes`, jagged and branching; the Hexer's
-smoke curls and winds: jag against curl tells the two apart in the hit and in the tail. A dodge is two crisp lines slipping
+smoke curls and winds: jag against curl tells the two apart in the hit and in the tail. An enemy's bolt at a tower is
+neither (`CasterBoltArt`): a few long strides hooked back in the disruption colour, dark-edged, with no white heart; it
+thickens toward the tower and runs into it. A dodge is two crisp lines slipping
 round the body, never over it.
 A Sniper's round is told by its head and by the edge of its streak: a needle, a broad slug, a torn one, a star, two
 arrowheads, a spear with rings. Each place of a streak thins from when the bullet passed it, so the streak closes from the

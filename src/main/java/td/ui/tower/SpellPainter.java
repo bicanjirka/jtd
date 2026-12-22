@@ -2,6 +2,7 @@ package td.ui.tower;
 
 import td.ui.paint.SceneLight;
 import td.ui.render.ArcJumpDraw;
+import td.ui.render.CasterBoltDraw;
 import td.ui.render.CurseDraw;
 import td.ui.render.DoomHeadDraw;
 import td.ui.render.EffigyDollDraw;
@@ -16,13 +17,14 @@ import td.ui.render.ThunderboltDraw;
 
 import java.awt.Graphics2D;
 
-/** Paints a Burst's spells and where its shots land, each in its own art. */
+/** Paints a Burst's spells, where its shots land and an enemy's strike at the towers, each in its own art. */
 public final class SpellPainter {
 
     void paint(Graphics2D g2, SpellDraw spell, int scale, SceneLight light) {
         switch (spell) {
             case SpellOrbDraw orb -> SpellShotArt.orb(g2, orb, scale);
             case ArcJumpDraw jump -> SpellShotArt.arcJump(g2, jump);
+            case CasterBoltDraw bolt -> CasterBoltArt.paint(g2, bolt);
             case CurseDraw curse -> SpellShotArt.curse(g2, curse, scale);
             case ShockDraw shock -> SpellBlastArt.shock(g2, shock, scale);
             case ThunderboltDraw bolt -> SpellShotArt.thunderbolt(g2, bolt);

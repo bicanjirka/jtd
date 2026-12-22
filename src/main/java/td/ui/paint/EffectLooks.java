@@ -234,7 +234,7 @@ public final class EffectLooks {
         colors.put(EffectLook.PARCEL_SHADE, new Color(0x8a6234));
         colors.put(EffectLook.PARCEL_RIBBON, MarkerLooks.color(MarkerLook.SPRINTING));
         colors.put(EffectLook.PARCEL_RIBBON_LIT, Tones.toward(MarkerLooks.color(MarkerLook.SPRINTING), Color.WHITE, 0.5f));
-        colors.put(EffectLook.HEX_BOLT, Tones.toward(MarkerLooks.color(MarkerLook.DISRUPTION), Color.WHITE, 0.25f));
+        colors.put(EffectLook.HEX_BOLT, MarkerLooks.color(MarkerLook.DISRUPTION));
         colors.put(EffectLook.CRIT_LIT, new Color(0xfff6dc));
         colors.put(EffectLook.CRIT, new Color(0xffc648));
         colors.put(EffectLook.MIRROR_LIT, Tones.toward(MarkerLooks.color(MarkerLook.DISRUPTION), Color.WHITE, 0.85f));

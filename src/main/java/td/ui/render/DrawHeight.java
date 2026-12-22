@@ -37,7 +37,7 @@ enum DrawHeight {
                  FootDustDraw _, PumpSteamDraw _, TowerDepartDraw _, TowerBandDraw _, TowerSnagDraw _,
                  EnemyHoldDraw _, EnemyShieldMouthDraw _, EnemyHeatDraw _, EnemyRimDraw _, CastGatherDraw _,
                  FlameDraw _, ShovedDraw _ -> STANDING;
-            case BeamDraw _, TracerDraw _, BulletDraw _, BulletHitDraw _, ExecutionDraw _, LaserDraw _, StoneDraw _, ShellDraw _,
+            case BeamDraw _, CasterBoltDraw _, TracerDraw _, BulletDraw _, BulletHitDraw _, ExecutionDraw _, LaserDraw _, StoneDraw _, ShellDraw _,
                  SpellOrbDraw _, ArcJumpDraw _, SpellBlastDraw _, CurseDraw _, HexAuraDraw _, EnemyIceDraw _, EnemyEggDraw _, EnemyShieldBreakDraw _,
                  DoomHeadDraw _, EffigyDollDraw _, EnemyHiddenDraw _ -> LOW_AIR;
             case ZoneStandingDraw piece -> piece.lies() ? GROUND : STANDING;
