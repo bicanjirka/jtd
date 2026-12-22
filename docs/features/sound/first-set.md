@@ -19,6 +19,9 @@ final until the owner keeps it.
   (`audition/set1/<package>/r<round>/`). Rendered audio is never committed.
 - **The source of a sound is text** and is kept: a recipe or a score under `recipes/<package>/`, from which the
   same file renders again (fixed seeds). A sound taken from outside is kept by its ledger line instead.
+- **Every effect comes from one kernel**, `recipes/kernel.py`: its generators, its one shared space, its
+  levelling and its way of making variants are what makes the set one family. A recipe that needs more asks
+  for it there; it does not bring its own.
 - **`ledger.md` gets a line for every file from the first one on**: file, source (recipe path or URL), licence,
   author. Only CC0 and CC-BY sources and code written here; nothing whose terms forbid a public repository.
 - Each package writes `manifest.json` beside its renders (section 7). Run no git command that writes.
@@ -48,6 +51,11 @@ Between waves the player builds in calm: towers sleep, and wake in a ripple as a
   under, little above 10 kHz. Wind: flat from 125 Hz to 2 kHz, a gust grows brighter and not only louder, no
   faint howl. Distant thunder: nearly all under 120 Hz, irregular bumps over ten seconds and more, no
   separate crack. Nothing in a bed moves on a regular cycle: random targets and random holds, never a sine.
+- **Thunder means one thing at a time.** Before the twins come, thunder is weather, far and soft. While they
+  live the weather's thunder is silent: every thunder the player then hears is the boss's.
+- **What is heavy must survive a laptop's speakers**, which play little under 150 Hz: thunder, blasts and the
+  slow twin's drums carry a part above that, quieter than the low one. The owner checks both on speakers and
+  on headphones.
 - **Effects are few clean layers**: a transient (2 to 20 ms), a body (50 to 400 ms), sometimes a low part for
   weight and a short tail. What is heavy is not pitched: long ringing partials read as a bell.
 - **One key: D.** The level's music is in D Dorian at 90 BPM, the twins' in D minor at 120 BPM (both give
@@ -60,6 +68,8 @@ Between waves the player builds in calm: towers sleep, and wake in a ripple as a
 ## 4. Format and levels
 
 - Masters: WAV, 44.1 kHz, 16 bit. Effects, signals and interface sounds mono; ambience and music stereo.
+  A recipe or a score holds the sample rate as one named value: the rate the game plays at is decided later,
+  with its playback, and a set must then render again at that rate by one edit.
 - A loop is seamless by construction, its tail already mixed into its start. Stems of one music set share
   tempo, key, length in samples and loop points, and each subset the game can play sounds finished: check the
   thinnest one.
@@ -80,7 +90,7 @@ of variants. Ids are stable; a version is its round folder.
 |---|---|---|---|---|
 | `amb.rain` | Steady rain on rock; the level's bed | always | loop, 20 s | 1 |
 | `amb.wind` | Wind over a ridge, gusts that come and go | always | loop, 30 s | 1 |
-| `amb.thunder.far` | Distant thunder rolling away; laid over the bed at random | r | one-shot, 8 to 14 s | 4 |
+| `amb.thunder.far` | Distant thunder rolling away; laid over the bed at random, never while the twins live | r | one-shot, 8 to 14 s | 4 |
 | `sig.wave.start` | A wave begins, the towers wake: a short rising call | r | one-shot, about 1 s | 2 |
 | `sig.wave.clear` | The wave is over, the board settles: the call answered, falling | r | one-shot, about 1 s | 1 |
 | `sig.bonus` | The round's bonus pays: small and bright | r | one-shot, under 0.5 s | 1 |
@@ -93,7 +103,7 @@ of variants. Ids are stable; a version is its round folder.
 | `boss.thunder.clap` | The Thunderclap that blinds the towers: one huge near clap, the level's loudest sound | r | one-shot, 4 to 6 s | 1 |
 | `boss.lightning.sprint` | The Lightning sprints after a dodge: a quick zip and crackle | f | one-shot, under 0.5 s | 3 |
 | `boss.twin.falls` | One twin falls: a hit, then everything is gone; the rain has stopped | r | one-shot, 2.5 s, ending in near silence | 1 |
-| `boss.bond.count` | Ten seconds to bring the other down: a slow pulse on D that tightens | r | one-shot, 10 s | 1 |
+| `boss.bond.count` | The standing twin counts ten seconds toward calling the other back: one pulse on D for each second counted, each a step tighter than the last, the same whichever way they end. The game plays one a counted second, since a Freeze or a Silence on the twin holds its count | r | ten one-shots played in order, each under 0.6 s | 10, in order |
 | `boss.reborn` | The fallen twin is called back, stronger: a swell drawn backwards into a strike | r | one-shot, 2 to 3 s | 1 |
 | `boss.end` | Both are down, the storm breaks: thunder rolling off, the rain thinning | r | one-shot, 4 s | 1 |
 
@@ -142,12 +152,15 @@ the piece's identity, where its high point is and by what means, what each secti
 | | `base` | 16 bars: harmony, pulse and drums; finished alone | the whole fight |
 | | `thunder` | The Thunder's voice: low, slow, heavy (16 bars) | while the Thunder stands |
 | | `lightning` | The Lightning's voice: high, quick, bright (16 bars) | while the Lightning stands |
-| | `hold` | Near silence: one held tone; no rain, no drums | a twin has fallen, the game stands still, then the ten seconds |
+| | `hold` | Near silence: one held tone, a loop of 8 bars with no pulse; no rain, no drums | a twin has fallen, the game stands still, then the count |
 | | `fury` | A layer that makes everything larger: the reborn twin is stronger (16 bars) | after a rebirth, with its twin's voice back |
 | | `end` | The cadence that resolves the fight | both down |
 
 The two voices interlock over one rhythm, so that the player hears a twin's part fall away as it falls and
-return as it is reborn. One motif of four to eight notes is stated in the level's music and comes back,
+return as it is reborn. The ten seconds have no fixed length (a Freeze or a Silence on the standing twin
+holds its count), so `hold` is a loop with no pulse of its own and the other stems run on under it, unheard:
+a rebirth or the end can come at any moment, `boss.reborn` or `end` covers the join and the layers fade
+back in. Nothing in `hold` tells which way they will end. One motif of four to eight notes is stated in the level's music and comes back,
 inverted or broken, in the twins': it is written down in the score, for the other levels to restate later.
 
 ### Later packages of this set
@@ -165,9 +178,13 @@ ambience, music and effects over each other with a volume each; play a busy wave
 by two ways without knowing which is which; set a level and write a verdict (keep, change, drop) and a note
 for each sound.
 
+A sitting is fifteen minutes at most, at one loudness. The first is the busy wave and the music's two
+directions, the next ones the effects by category: the page opens on what is new and shows what is left.
+
 ## 7. `manifest.json`
 
-One array, a record per line, written by each package beside its renders:
+One file per package, `audition/set1/<package>/manifest.json`, holding the records of all its rounds: one
+array, a record per line, `files` relative to the package's folder.
 
 ```json
 {"id": "tw.burst.splash", "package": "E2", "round": 1, "category": "tower", "heard": "m", "kind": "one-shot",
