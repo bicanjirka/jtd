@@ -320,13 +320,14 @@ is the benchmark for one (`docs/art/catalogue.png`). Its rules go on from the tw
     what must thin goes as one picture (`ThinningLayer`).
 18. **No two alike**: shapes vary with the seed, the meaning never.
 
-The benchmark blasts depart from three of these rules, each for a moment:
+The benchmark blasts depart from three of these rules, each for a moment. Any look may do as they do in the first two,
+none in the third:
 
 - Rule 9: a blast's front is a broad band while it runs out. The edge of the ground it leaves is the hairline.
 - Rule 13: a puff has three tones at a time, but the fire cools through a longer ramp (`FireballArt.COOLING`), so a
   fireball shows more of them at once.
 - Rule 14: a powder blast begins as a round lobed ball, which reads as a flower, and the last puffs of the normal one can
-  read as a face over its dark core.
+  read as a face over its dark core. Anything else that reads as one is redrawn.
 
 **A tower's tier stands in its footing**, the same ladder under every tower (`WorkFooting`): a bare slab, one step, two
 steps, a step in the tower's colour, and at Tier IV a gold step on the widest foot. Above it each tier changes one part of
