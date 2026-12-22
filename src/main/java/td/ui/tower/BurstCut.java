@@ -5,7 +5,7 @@ import td.ui.being.BeingSketch;
 import java.awt.Color;
 
 /**
- * The flat mass the Burst's works share: a ball cut in flat bands, the onager's stone and the coil's light.
+ * The flat mass the Burst's works share: a ball cut in flat bands, the onager's stone and the beads of the coil's rod.
  */
 final class BurstCut {
 
@@ -21,7 +21,7 @@ final class BurstCut {
         bead(b, x, y, z, r, WorkCut.GREAT_SIDES, color);
     }
 
-    /** A {@link #bead} of {@code sides} flat sides: more for a ball of light, which a cut stone's eight would make a gem of. */
+    /** A {@link #bead} of {@code sides} flat sides: more for a light, which a cut stone's eight would make a gem of. */
     static void bead(BeingSketch b, double x, double y, double z, double r, int sides, Color color) {
         int girdle = RING_Z.length / 2;
         for (int i = girdle - 1; i >= 0; i--) {

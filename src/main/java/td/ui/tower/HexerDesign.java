@@ -21,8 +21,8 @@ import java.util.Optional;
 /**
  * The Hexer's work, cut flat round a ball of see-through violet glass held in brass claws on a dark stem. The first
  * hex it owns curls in the glass as wisps of its colour, and between waves a mote circles in it. A spell full and
- * waiting tints the glass and lights round it, and a cast turns it the hex's colour for a beat; Backlash reddens the
- * claws, Choking Hexes closes them over the glass. On a shot the claws open. A
+ * waiting tints the glass and lights round it, and a cast turns it the hex's colour for a beat. What its claws do says
+ * which hexes it throws, by their outline alone ({@link Hold}); Backlash also reddens them. On a shot they open. A
  * wider blast makes the glass bigger, a faster one the claws thicker, and with full bars two urns stand full of souls
  * beside it. The foot calls for a tier that waits.
  */
@@ -41,8 +41,8 @@ final class HexerDesign implements WorkDesign {
     private static final double CAST_TINT = 0.35;
     /** A spell full and waiting lightens the glass this far, and lights round it this far in its own colour. */
     private static final double READY_TINT = 0.6;
-    private static final double READY_REACH = 0.3;
-    private static final int READY_STRENGTH = 120;
+    private static final double READY_REACH = 0.42;
+    private static final int READY_STRENGTH = 140;
     /**
      * A step's share of what it shows: how far the claws are open, and the hex a cast flares the glass in and how
      * strongly, for no spell ready or for each one.
@@ -72,6 +72,32 @@ final class HexerDesign implements WorkDesign {
      * the glass would show standing over its crown.
      */
     private static final double[] IN_FRONT = {Math.toRadians(30), Math.toRadians(150)};
+    /** The claws before the glass are this much nearer the eye than its middle, and open this far a joint with a shot. */
+    private static final double CLAWS_NEARER = 1.2;
+    private static final double OPENS = 0.12;
+    /** Shut claws part by a slit and turned back ones hardly stir: wider, the first bite as a Doom's do. */
+    private static final double OPENS_LITTLE = 0.04;
+    /**
+     * Each claw before the glass from its root to its tip: a Doom's, a Blight's two, a shut one, one turned back and the spike
+     * it throws out beside its tip. None rises past the front edge of a footing in the row above.
+     */
+    private static final List<Joint> FANG = List.of(new Joint(0.55, -0.85, 0.5), new Joint(1.25, 0.05, 1),
+            new Joint(1.4, 0.7, 1), new Joint(1.2, 1.12, 0.8), new Joint(0.65, 1.02, 0.1));
+    private static final List<Joint> STUB = List.of(new Joint(0.55, -0.85, 0.5), new Joint(1.12, -0.1, 1),
+            new Joint(1.05, 0.45, 0.4));
+    private static final List<Joint> CROOK = List.of(new Joint(0.55, -0.85, 0.5), new Joint(1.35, 0, 1),
+            new Joint(1.5, 0.7, 0.9), new Joint(1.2, 1.12, 0.8), new Joint(0.7, 0.98, 0.6), new Joint(0.35, 0.65, 0.4));
+    private static final List<Joint> SHUTTER = List.of(new Joint(0.55, -0.85, 0.5), new Joint(1.15, -0.1, 0.9),
+            new Joint(1.02, 0.45, 0.8), new Joint(0.55, 0.88, 0.65), new Joint(0.02, 1.28, 0.12));
+    private static final List<Joint> BARB = List.of(new Joint(0.55, -0.85, 0.5), new Joint(1.12, -0.1, 1),
+            new Joint(1.08, 0.2, 0.9), new Joint(2, 0.45, 0.05));
+    private static final List<Joint> THORN = List.of(new Joint(1.1, -0.2, 0.9), new Joint(2, -0.45, 0.05));
+    /**
+     * Shut claws round the great tier's glass, whose crown is as high as a claw may rise: they stand wide of it and meet
+     * before it.
+     */
+    private static final List<Joint> GREAT_SHUTTER = List.of(new Joint(0.55, -0.85, 0.5), new Joint(1.4, -0.15, 0.9),
+            new Joint(1.25, 0.25, 0.8), new Joint(0.7, 0.66, 0.6), new Joint(0.02, 0.93, 0.12));
     /** The tiers that give a bigger glass, thicker claws and the two urns. */
     private static final int WIDER_FROM = 2;
     private static final int FASTER_FROM = 3;
@@ -86,6 +112,8 @@ final class HexerDesign implements WorkDesign {
     /** A Doom curls in the glass darker than its colour: a demon's shadow, which stands out of the violet. */
     private static final Color DOOM_WISP = BeingPainter.mix(DOOM, new Color(0x120818), 0.65);
     private static final Color BLIGHT = MarkerLooks.color(MarkerLook.BLIGHT);
+    /** Blight's drop hangs before wisps of its own colour: paler, it stands out of them. */
+    private static final Color DROP = BeingPainter.mix(BLIGHT, Color.WHITE, 0.4);
     private static final Color BACKLASH = MarkerLooks.color(MarkerLook.BACKLASH);
     private static final Color BACKLASH_BRASS = BeingPainter.mix(WorkFooting.BRASS, BACKLASH, 0.6);
     private static final double ASLEEP_GLASS = 0.35;
@@ -164,7 +192,7 @@ final class HexerDesign implements WorkDesign {
             }
         }
         int step = pose.step();
-        Grip grip = new Grip(openAt(step), pose.has(TowerCue.CHOKING_HEXES), o.tier() >= FASTER_FROM,
+        Grip grip = new Grip(openAt(step), o.tier() >= FASTER_FROM,
                 pose.has(TowerCue.HEX_BACKLASH) ? BACKLASH_BRASS : WorkFooting.BRASS);
         Color glass = glassColour(pose);
         hexOf(pose).ifPresent(hex -> wisps(body, o, asleep(pose, hex)));
@@ -172,8 +200,18 @@ final class HexerDesign implements WorkDesign {
             mote(body, o, step - IDLE_FROM, hexOf(pose).map(hex -> BeingPainter.mix(hex, SOUL, 0.5)).orElse(SOUL));
         }
         body.glass(0, 0, o.middle(), o.ball(), glass, GLASS_ALPHA, GLASS_AHEAD);
-        for (double a : IN_FRONT) {
-            claw(body, o, a, grip);
+        switch (Hold.of(pose)) {
+            case CUPPED -> cupped(body, o, grip);
+            case BITING -> pair(body, o, FANG, OPENS, grip);
+            case HOOKED -> {
+                claw(body, o, -1, STUB, OPENS, grip);
+                drop(body, o, claw(body, o, 1, CROOK, OPENS, grip), asleep(pose, DROP));
+            }
+            case SHUT -> pair(body, o, pose.great() ? GREAT_SHUTTER : SHUTTER, OPENS_LITTLE, grip);
+            case TURNED_BACK -> {
+                pair(body, o, THORN, OPENS_LITTLE, grip);
+                pair(body, o, BARB, OPENS_LITTLE, grip);
+            }
         }
         Lamp call = Lamp.call(0, 0.13 * k, o.z() + 0.04, CALL_REACH * k, WorkFooting.GOLD);
         return Work.of(WorkFooting.finished(body), WorkAnchors.topped(o.middle() + o.ball()),
@@ -181,24 +219,56 @@ final class HexerDesign implements WorkDesign {
     }
 
     /**
-     * How the claws hold the glass: thrown open by a shot, closed over its crown when every hex chokes, thick for a
-     * faster blast, in {@code brass}.
+     * What the claws do with the glass, each its own outline against the floor: cup it from below while no hex is owned,
+     * bite over it for a Doom, hang a drop over it for a Blight; and whatever the hex, shut over it when every hex
+     * chokes, or turn back outward for a Backlash.
      */
-    private record Grip(double open, boolean choking, boolean thick, Color brass) {
+    private enum Hold {
+        CUPPED,
+        BITING,
+        HOOKED,
+        SHUT,
+        TURNED_BACK;
+
+        static Hold of(WorkPose pose) {
+            if (pose.has(TowerCue.CHOKING_HEXES)) {
+                return SHUT;
+            }
+            if (pose.has(TowerCue.HEX_BACKLASH)) {
+                return TURNED_BACK;
+            }
+            return pose.has(TowerCue.HEX_DOOM) ? BITING : pose.has(TowerCue.HEX_BLIGHT) ? HOOKED : CUPPED;
+        }
+    }
+
+    /** How far a shot has thrown the claws open, whether they are thick for a faster blast, and their brass. */
+    private record Grip(double open, boolean thick, Color brass) {
+    }
+
+    /**
+     * A joint of a claw that stands before the glass, as the eye sees it: how far to its side and how far up the screen
+     * from the glass's middle, in glass radii, and its share of the claw's thickness.
+     */
+    private record Joint(double aside, double up, double share) {
+    }
+
+    /** The two claws that hold the glass from below, behind it. */
+    private static void cupped(BeingSketch body, Orb o, Grip grip) {
+        for (double a : IN_FRONT) {
+            cup(body, o, a, grip);
+        }
     }
 
     /** A claw out of the foot at {@code a}, holding the glass from its side. */
-    private static void claw(BeingSketch body, Orb o, double a, Grip grip) {
+    private static void cup(BeingSketch body, Orb o, double a, Grip grip) {
         double k = o.k();
         double r = (grip.thick() ? 0.055 : 0.026) * k;
         double cos = Math.cos(a);
         double sin = Math.sin(a);
         double root = 0.1 * k;
         double hug = o.ball() + r * 0.6;
-        double rests = grip.choking() ? 0.42 : 0.8;
-        double restsHigh = grip.choking() ? 0.95 : 0.62;
-        double tip = o.ball() * (rests + (1.2 - rests) * grip.open()) + r * 0.6;
-        double high = restsHigh + (0.55 - restsHigh) * grip.open();
+        double tip = o.ball() * (0.8 + 0.4 * grip.open()) + r * 0.6;
+        double high = 0.62 - 0.07 * grip.open();
         BeingPoint from = new BeingPoint(root * cos, root * sin, o.foot() + 0.01);
         BeingPoint under = new BeingPoint(hug * 0.75 * cos, hug * 0.75 * sin, o.middle() - o.ball() * 0.7);
         BeingPoint side = new BeingPoint(hug * cos, hug * sin, o.middle() + o.ball() * 0.05);
@@ -206,6 +276,41 @@ final class HexerDesign implements WorkDesign {
         WorkCut.bar(body, from, r, under, r, 4, grip.brass());
         WorkCut.bar(body, under, r, side, r * 0.85, 4, grip.brass());
         WorkCut.bar(body, side, r * 0.85, end, r * 0.5, 4, grip.brass());
+    }
+
+    /** Two claws alike before the glass, one at each side. */
+    private static void pair(BeingSketch body, Orb o, List<Joint> joints, double opens, Grip grip) {
+        claw(body, o, -1, joints, opens, grip);
+        claw(body, o, 1, joints, opens, grip);
+    }
+
+    /** One claw before the glass on {@code side}, thrown {@code opens} further open a joint toward its tip, which it returns. */
+    private static BeingPoint claw(BeingSketch body, Orb o, int side, List<Joint> joints, double opens, Grip grip) {
+        double r = (grip.thick() ? 0.05 : 0.036) * o.k();
+        BeingPoint last = before(o, side, joints.getFirst(), 0);
+        for (int i = 1; i < joints.size(); i++) {
+            BeingPoint next = before(o, side, joints.get(i), opens * grip.open() * i);
+            WorkCut.bar(body, last, r * joints.get(i - 1).share(), next, r * joints.get(i).share(), WorkCut.SMALL_SIDES,
+                    grip.brass());
+            last = next;
+        }
+        return last;
+    }
+
+    /**
+     * Where {@code joint} shows, {@code open} further aside and down. It lies level, near enough to the eye that the glass
+     * never covers it: its lit top is what the eye sees of it.
+     */
+    private static BeingPoint before(Orb o, int side, Joint joint, double open) {
+        return new BeingPoint(side * (joint.aside() + open) * o.ball(),
+                CLAWS_NEARER * BeingPainter.LIFT - (joint.up() - open * 0.5) * o.ball(), o.middle() + CLAWS_NEARER);
+    }
+
+    /** A drop of a Blight hanging from the crook's {@code tip}. */
+    private static void drop(BeingSketch body, Orb o, BeingPoint tip, Color color) {
+        double hangs = o.ball() * 0.3;
+        body.flow(tip.x(), tip.y(), tip.z() + 0.05, o.ball() * 0.06, tip.x(), tip.y() + hangs, tip.z() + 0.05,
+                o.ball() * 0.22, color);
     }
 
     /** Wisps of the hex curling round inside the glass. */

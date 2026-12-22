@@ -1,6 +1,7 @@
 package td.ui.tower;
 
 import td.ui.being.BeingPainter;
+import td.ui.being.BeingPoint;
 import td.ui.being.BeingSketch;
 import td.ui.paint.SpellLooks;
 import td.ui.paint.TowerLooks;
@@ -16,10 +17,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The Stormcaller's coil, cut flat: windings of its blue round a copper core on an iron foot, under a ball of pale
- * light. The ball shrinks white as it gathers and lets go in a flash. A wider blast makes the ball bigger, a faster
- * one the windings thicker, and with full bars two jars stand full beside it. Shockwave spreads a wide ring round the
- * coil, Thunderstrike raises a spike over it. The foot calls for a tier that waits. A spell full and waiting tints
+ * The Stormcaller's coil, cut flat: wire of its blue wound round a copper core on an iron foot, a wide dish on it and
+ * in the dish a ball of pale light. The ball shrinks white as it gathers and lets go in a flash. A wider blast makes the ball bigger, a faster
+ * one the wire heavier, and with full bars two jars stand full beside it. Shockwave hangs a leaning hoop round the
+ * ball, Thunderstrike raises a spike over it. The foot calls for a tier that waits. A spell full and waiting tints
  * the ball its colour and lights round it. Between waves the ball floats up off its neck and settles.
  */
 final class StormcallerDesign implements WorkDesign {
@@ -30,6 +31,8 @@ final class StormcallerDesign implements WorkDesign {
      * between drawing in and letting go.
      */
     private static final double[] SIZES = {1, 0.93, 0.86, 0.78, 0.7, 1.12, 1.08, 1.05, 1.02};
+    /** How much nearer the eye than the ball a tone on it lies, for how far it is off the ball's middle. */
+    private static final double TONES_NEARER = 0.4;
     private static final int GATHER_STEPS = 4;
     private static final int LETTING_GO = 1 + GATHER_STEPS;
     private static final int SETTLE_STEPS = 3;
@@ -47,11 +50,13 @@ final class StormcallerDesign implements WorkDesign {
     /** Between waves the ball floats this far over its neck at the top of its rise. */
     private static final double FLOATS = 0.1;
     /** A spell full and waiting lights round the ball this far, in its colour. */
-    private static final double READY_REACH = 0.34;
+    private static final double READY_REACH = 0.4;
     private static final int READY_STRENGTH = 200;
+    /** Over that light, the ball itself is lit white this far past its size: a grey spell's light would dim it. */
+    private static final double READY_BALL = 1.8;
     private static final double CALL_REACH = 0.18;
-    /** A ball of light is round: cut in eight, it reads as a bolt's head. */
-    private static final int BALL_SIDES = 12;
+    /** The rod's tip is round: cut in eight, it reads as a bolt's head. */
+    private static final int TIP_SIDES = 12;
     /** Letting go lights round the ball this far, and no further: wider, its glow lies over the coil. */
     private static final double LET_GO_REACH = 0.3;
     /** The tiers that give a bigger ball, thicker windings and the two jars. */
@@ -70,11 +75,39 @@ final class StormcallerDesign implements WorkDesign {
     private static final Color ROD = BeingPainter.mix(COPPER, Color.WHITE, 0.25);
     private static final Color IRON = WorkMaterials.IRON_DARK;
     private static final Color WINDING = BeingPainter.mix(STORMCALLER, IRON, 0.3);
+    /** The dish is dark inside: near the ball's own tone, the two run into one round head at true size. */
+    private static final Color DISH = BeingPainter.mix(STORMCALLER, Color.BLACK, 0.68);
     private static final Color LIGHT = new Color(0xe6ecff);
     private static final Color FULL = BeingPainter.mix(STORMCALLER, Color.WHITE, 0.25);
     private static final Color GLASS = BeingPainter.mix(STORMCALLER, IRON, 0.15);
     private static final double ASLEEP_BALL = 0.5;
-
+    /** The dish's least width on a heavy coil and on a light one, how far it stands out past a wide coil, and its rim's breadth. */
+    private static final double DISH_WIDE = 0.225;
+    private static final double SMALL_DISH = 0.205;
+    private static final double DISH_LIP = 0.02;
+    private static final double DISH_RIM = 0.035;
+    /**
+     * Shockwave's hoop: how far clear of the dish it hangs, its breadth, how high it is, how far under the ball's middle
+     * it hangs, how steeply its near side stands over its far one, so that the eye sees it narrow and it clears the
+     * footing in the row above, and how steeply it slants across.
+     */
+    private static final double RING_CLEAR = 0.06;
+    private static final double RING_WIDE = 0.042;
+    private static final double RING_HIGH = 0.04;
+    private static final double RING_LOW = 0.12;
+    private static final double RING_LEANS = 0.7 / BeingPainter.LIFT;
+    private static final double RING_SLANTS = 0.3 / BeingPainter.LIFT;
+    /** The hoop is round: in eight, its narrow far ends are blunt blocks. */
+    private static final int RING_SIDES = 20;
+    /** A light coil is wound this much further up toward the ball: the dish over it hides a good part of so short a coil. */
+    private static final double LIGHT_COIL_UP = 0.05;
+    private static final int TURNS = 2;
+    /** How much of a turn's height the wire rises across the front. */
+    private static final double TURN_RISES = 0.5;
+    private static final double WIRE_DEEP = 0.02;
+    /** The front of the coil, as the eye sees it: this many of its eight sides, from this corner. */
+    private static final int FRONT_SIDES = 5;
+    private static final int FRONT_FROM = 4;
 
     /**
      * The coil's measures at a tier, in cells: its footing's top, how thick, where its windings start and end, its
@@ -88,9 +121,25 @@ final class StormcallerDesign implements WorkDesign {
             double z = WorkFooting.top(laid);
             double k = WorkFooting.thick(laid);
             double foot = z + 0.08;
-            double top = foot + 0.34 + 0.07 * tall;
+            double seat = foot + 0.34 + 0.07 * tall;
+            double top = laid >= FASTER_FROM ? seat : seat + LIGHT_COIL_UP;
             double ball = (laid >= WIDER_FROM ? 0.15 : 0.125) * (k > 1 ? 1.08 : 1);
-            return new Coil(laid, z, k, foot, top, top + 0.075 + ball * 0.9, ball);
+            return new Coil(laid, z, k, foot, top, seat + 0.075 + ball * 0.9, ball);
+        }
+
+        /** How wide the coil is wound: wider for a faster blast. */
+        double coil() {
+            return (this.tier >= FASTER_FROM ? 0.185 : 0.17) * this.k;
+        }
+
+        /** How much of a turn's height the wire is tall: heavier wire for a faster blast. */
+        double wire() {
+            return this.tier >= FASTER_FROM ? 0.55 : 0.36;
+        }
+
+        /** How wide the dish is that the ball rests in: wider than coil and ball, or the two read as a bulb in its socket. */
+        double dish() {
+            return Math.max(this.tier >= FASTER_FROM ? DISH_WIDE : SMALL_DISH, this.coil() + DISH_LIP);
         }
 
         /** The rod's tip, over the ball. */
@@ -152,12 +201,13 @@ final class StormcallerDesign implements WorkDesign {
         WorkFooting.lay(body, c.tier(), STORMCALLER, STORMCALLER);
         double k = c.k();
         WorkCut.post(body, 0, 0, c.z(), 0.19 * k, c.foot(), 0.17 * k, WorkCut.GREAT_SIDES, IRON);
-        windings(body, c, c.tier() >= FASTER_FROM);
-        WorkCut.post(body, 0, 0, c.top(), 0.1 * k, c.top() + 0.025, 0.085 * k, WorkCut.GREAT_SIDES, COPPER);
+        windings(body, c);
+        double rim = c.top() + 0.04;
+        double hollow = c.dish() - DISH_RIM;
+        WorkCut.post(body, 0, 0, c.top(), c.dish(), rim, c.dish(), WorkCut.GREAT_SIDES, WINDING);
+        WorkCut.post(body, 0, 0, rim, hollow, rim + 0.002, hollow, WorkCut.GREAT_SIDES, DISH);
         if (pose.has(TowerCue.SHOCKWAVE)) {
-            double ring = c.foot() + (c.top() - c.foot()) * 0.55;
-            WorkCut.post(body, 0, 0, ring - 0.018, 0.29 * k, ring + 0.018, 0.29 * k, WorkCut.GREAT_SIDES, FULL);
-            WorkCut.post(body, 0, 0, ring + 0.018, 0.21 * k, ring + 0.02, 0.21 * k, WorkCut.GREAT_SIDES, IRON);
+            ring(body, c);
         }
         WorkCut.post(body, 0, 0, c.top() + 0.03, 0.045 * k, c.middle() - c.ball() * 0.8, 0.03 * k, WorkCut.GREAT_SIDES,
                 COPPER);
@@ -177,19 +227,80 @@ final class StormcallerDesign implements WorkDesign {
                 WorkFooting.footprint(c.tier())).withLamps(List.of(call));
     }
 
-    /** The windings of its blue round the copper core, from the foot to the top; thicker for a faster blast. */
-    private static void windings(BeingSketch body, Coil c, boolean thick) {
-        double k = c.k();
-        WorkCut.post(body, 0, 0, c.foot(), 0.09 * k, c.top(), 0.075 * k, WorkCut.GREAT_SIDES, COPPER);
-        int turns = thick ? 4 : 5;
-        double each = (c.top() - c.foot() - 0.02) / turns;
-        double high = each * (thick ? 0.62 : 0.45);
-        for (int i = 0; i < turns; i++) {
-            double from = c.foot() + 0.02 + each * i;
-            double share = i / (double) turns;
-            double r = ((thick ? 0.19 : 0.145) - 0.035 * share) * k;
-            WorkCut.post(body, 0, 0, from, r, from + high, r, WorkCut.GREAT_SIDES, WINDING);
+    /**
+     * The wire wound round the copper core: turns all as wide as each other, each rising across the front as a wound
+     * wire does, the copper showing between them and the last closed under the dish; wider and heavier for a faster blast.
+     */
+    private static void windings(BeingSketch body, Coil c) {
+        double r = c.coil();
+        double core = r - WIRE_DEEP;
+        double each = (c.top() - c.foot()) / (TURNS + TURN_RISES + c.wire());
+        Band wire = new Band(core, r, each * c.wire());
+        Band bare = new Band(core - WIRE_DEEP, core, each - wire.high());
+        WorkCut.post(body, 0, 0, c.foot(), core, c.foot() + each * TURN_RISES, core, WorkCut.GREAT_SIDES, COPPER);
+        for (int turn = 0; turn <= TURNS; turn++) {
+            double from = c.foot() + each * turn;
+            for (int side = 0; side < FRONT_SIDES; side++) {
+                double low = from + each * TURN_RISES * side / FRONT_SIDES;
+                double high = from + each * TURN_RISES * (side + 1) / FRONT_SIDES;
+                band(body, FRONT_FROM - side, wire, low, high, WINDING);
+                if (turn < TURNS) {
+                    band(body, FRONT_FROM - side, bare, low + wire.high(), high + wire.high(), COPPER);
+                }
+            }
         }
+    }
+
+    /** A flat band round the coil's axis: from {@code in} out to {@code out}, {@code high} tall. */
+    private record Band(double in, double out, double high) {
+    }
+
+    /** One of {@code band}'s eight sides: from {@code corner}, {@code low} up, to the corner before it, {@code next} up. */
+    private static void band(BeingSketch body, int corner, Band band, double low, double next, Color color) {
+        band(body, turnOf(corner), turnOf(corner - 1), band, low, next, color);
+    }
+
+    /** A straight piece of {@code band}: from {@code a} round the axis, {@code low} up, to {@code b}, {@code next} up. */
+    private static void band(BeingSketch body, double a, double b, Band band, double low, double next, Color color) {
+        double middle = (band.in() + band.out()) / 2;
+        double[] from = at(a, middle, low);
+        double[] to = at(b, middle, next);
+        BeingPoint inside = new BeingPoint((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (low + next + band.high()) / 2);
+        for (double r : new double[] {band.in(), band.out()}) {
+            body.flatFacet(color, inside, List.of(at(a, r, low), at(b, r, next), at(b, r, next + band.high()),
+                    at(a, r, low + band.high())));
+        }
+        body.flatFacet(color, inside, List.of(at(a, band.in(), low + band.high()), at(a, band.out(), low + band.high()),
+                at(b, band.out(), next + band.high()), at(b, band.in(), next + band.high())));
+    }
+
+    /** The place at {@code a} round the coil's axis, {@code r} out and {@code z} up. */
+    private static double[] at(double a, double r, double z) {
+        return new double[] {r * Math.cos(a), r * Math.sin(a), z};
+    }
+
+    /** Where round the coil's axis the {@code corner}th of its eight corners stands. */
+    private static double turnOf(int corner) {
+        return 2 * Math.PI * (corner + 0.5) / WorkCut.GREAT_SIDES;
+    }
+
+    /** Shockwave: a hoop hung round the ball, clear of the ball, the coil under it and the jars. */
+    private static void ring(BeingSketch body, Coil c) {
+        double in = c.dish() + RING_CLEAR;
+        Band hoop = new Band(in, in + RING_WIDE, RING_HIGH);
+        double turn = 2 * Math.PI / RING_SIDES;
+        for (int side = 0; side < RING_SIDES; side++) {
+            band(body, turn * side, turn * (side + 1), hoop, hung(c, in, turn * side), hung(c, in, turn * (side + 1)),
+                    STORMCALLER);
+        }
+    }
+
+    /**
+     * How high the hoop, {@code r} wide, hangs at {@code a}: it crosses before the ball low on it and passes behind
+     * it, since a hoop the eye sees whole round the ball makes a target of the two.
+     */
+    private static double hung(Coil c, double r, double a) {
+        return c.middle() - RING_LOW + r * (RING_LEANS * Math.sin(a) + RING_SLANTS * Math.cos(a));
     }
 
     /** A jar beside the coil on a copper foot, full of its light to the copper rim. */
@@ -201,15 +312,28 @@ final class StormcallerDesign implements WorkDesign {
     }
 
     /**
-     * The ball of light, {@code lift} over its place: dim asleep, white with a spell full and waiting (whose hue is its
+     * The ball of light in three round tones, {@code lift} over its place: dim asleep, white with a spell full and waiting (whose hue is its
      * glow, never the ball's: a grey spell would dim it), shrunk white as it gathers, white as it lets go.
      */
     private static void ball(BeingSketch body, Coil c, double lift, int phase, Optional<SpellLook> ready,
                              WorkPose.Stance stance) {
         Color resting = stance == WorkPose.Stance.ASLEEP ? BeingPainter.mix(LIGHT, STORMCALLER, ASLEEP_BALL)
                 : ready.isPresent() ? Color.WHITE : LIGHT;
-        BurstCut.bead(body, 0, 0, c.middle() + lift, c.ball() * SIZES[phase], BALL_SIDES,
-                phase == 0 ? resting : Color.WHITE);
+        Color light = phase == 0 ? resting : Color.WHITE;
+        double z = c.middle() + lift;
+        double r = c.ball() * SIZES[phase];
+        body.lamp(0, 0, z, r, BeingPainter.mix(light, STORMCALLER, 0.5));
+        tone(body, z, r, 0.1, 0.86, light);
+        tone(body, z, r, 0.26, 0.5, BeingPainter.mix(light, Color.WHITE, 0.6));
+    }
+
+    /**
+     * A round tone on the ball {@code r} wide at {@code z}, {@code size} of it, shown {@code off} of it toward the light
+     * and laid nearer the eye by as much, so a lighter one lies over a darker.
+     */
+    private static void tone(BeingSketch body, double z, double r, double off, double size, Color color) {
+        double nearer = off * TONES_NEARER;
+        body.lamp(-off * r, nearer, z + (nearer + off * r) / BeingPainter.LIFT, r * size, color);
     }
 
     /**
@@ -226,7 +350,7 @@ final class StormcallerDesign implements WorkDesign {
             double r = 0.032 * c.k() * (1 - share) + 0.02 * c.k();
             WorkCut.post(body, x, ROD_BACK, at - 0.014, r, at + 0.014, r, WorkCut.SMALL_SIDES, FULL);
         }
-        BurstCut.bead(body, x, ROD_BACK, tip, 0.028 * c.k(), BALL_SIDES, casting ? Color.WHITE : FULL);
+        BurstCut.bead(body, x, ROD_BACK, tip, 0.028 * c.k(), TIP_SIDES, casting ? Color.WHITE : FULL);
     }
 
     @Override
@@ -235,8 +359,12 @@ final class StormcallerDesign implements WorkDesign {
         List<Lamp> lamps = new ArrayList<>(work.lamps());
         int step = pose.step();
         if (pose.stance() == WorkPose.Stance.AWAKE && phaseOf(step) != LETTING_GO) {
-            readyOf(step).ifPresent(spell -> lamps.add(Lamp.glow(0, 0, c.middle(), READY_REACH * c.k(),
-                    Lamp.strength(SpellLooks.color(spell), READY_STRENGTH)).withFlame(Lamp.Flame.STEADY)));
+            readyOf(step).ifPresent(spell -> {
+                lamps.add(Lamp.glow(0, 0, c.middle(), READY_REACH * c.k(),
+                        Lamp.strength(SpellLooks.color(spell), READY_STRENGTH)).withFlame(Lamp.Flame.STEADY));
+                lamps.add(Lamp.glow(0, 0, c.middle(), c.ball() * SIZES[phaseOf(step)] * READY_BALL, Color.WHITE)
+                        .withFlame(Lamp.Flame.STEADY));
+            });
         }
         if (phaseOf(step) == LETTING_GO) {
             lamps.add(Lamp.glow(0, 0, c.middle(), LET_GO_REACH * c.k(), LET_GO_LIGHT).withFlame(Lamp.Flame.STEADY));
