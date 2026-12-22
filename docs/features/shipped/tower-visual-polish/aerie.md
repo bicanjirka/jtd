@@ -102,8 +102,8 @@ The parts every look is cut from are in `AerieCut`; the looks are in `AerieWorks
   enemy at the shoulders on short talons, splayed either side so that it hangs between them; home, they shrink and settle
   onto their own perches, never across the spire (E18). Their wings beat through every pose between up and down.
 - **The Ice Shockwave (E16)** is a front of ruby ice: clusters of faceted crystals root in a band of dark ice behind the
-  front and point out the way it goes, the longest to a bright edge at the true reach (E18). Crystals show from the first
-  frame and stand denser as the front grows long. Its edge and band are opaque and stroked only where they cross the board.
+  front and point out the way it goes, the longest to a bright edge at the true reach (E18). Redrawn on 2026-12-22 as a
+  swell that goes over what it passes (E19).
 - **The Alarm (E17)** has no bell: the window lights, and the lane ends light in the Aerie's blue.
 
 ## Wrap-up
@@ -187,6 +187,12 @@ By the requester on 2026-12-21, from the wrap-up's review:
   breaks outward from a band of ice; the eagles fly high, hold their enemy at the shoulders and come home onto their
   perches; the wake's rim and rime have body in two tones. Left in `TODO.md`: the ruby red that carries four things, the
   plain spire that reads as a rocket, and a gauge wider than its cell.
+
+By the requester on 2026-12-22, on the Ice Shockwave alone:
+
+- **E19** It is a nova in the way of World of Warcraft's fire and frost novas, a wave that swallows everything it passes,
+  in the ruby, the Shade's green and dark, and the Bloodstone's blood red. The crystals may go for it, and went. In place of
+  E16's front of crystals. A ring whose round ends rolls on off the board, spent, instead of vanishing.
 
 ## Lore
 

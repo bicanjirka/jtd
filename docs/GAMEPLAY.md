@@ -185,7 +185,7 @@ Cloud's bolts leave earns Sparks when it discharges. A spell already cast goes o
 A spell the player casts (Long Shot, Storm Cloud, Effigy, Soul Hunt, Dragon's Flight, Whiteout, Eagles, Ice Shockwave,
 Lightfall, Air Strike, Menhir) holds one charge: its bar fills no further than its cost, kept or not, and the tower never casts it by itself. A
 Scorcher sets one captive loose at a time, and an Aerie casts again only once its eagles are home or its ring has
-crossed the board.
+crossed the board. A ring still growing as the round ends rolls on, but strikes nobody and holds up no cast.
 
 The Beacon's Lightfall is charged by Radiance: every 20 hits that land from the towers in its own light, the Beacon too,
 earn one, damage that ticks none, and a tower lit only by the light it threw earns it nothing. Cast on a circle

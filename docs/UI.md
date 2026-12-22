@@ -352,7 +352,10 @@ tower's spell is cut from that tower's own matter: a light thrown from a Beacon 
 lamp, with its soft rim, and tells its time left as a brighter arc running round that rim; a stone a tower drops is
 that tower's own stone, stood tall enough that its crown and mark clear an enemy it holds, its wear cut into its face
 as cracks wide enough to read on a small board and as chips off its outline while its mark's light sinks, never out,
-and it ends falling apart along those cracks or sinking into the ground.
+and it ends falling apart along those cracks or sinking into the ground. An Ice Shockwave is one swell of ruby ice, not a
+ring: its foot is the true reach, its crest breaks forward in pale teeth, and streaks of ruby and of the Shade's green
+trail behind it over the Shade's dark. It goes over what stands, so a body is swallowed and comes out in its ice, and
+under the signals, so a bar in it still reads.
 
 **A ground an enemy leaves** has one thing standing on it, told by its shape (`LeftGroundArt`): leaves heal, stone
 columns harden, drops and rings are rain, whirlwinds hasten; a dome in a plate is a ward mine and a tied box a parcel, each

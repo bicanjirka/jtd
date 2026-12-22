@@ -11,7 +11,6 @@ import td.tower.aerie.RingMark;
 import td.tower.aerie.SpellMarks;
 import td.ui.paint.MomentLength;
 import td.ui.render.EagleFlightDraw;
-import td.ui.render.EffectLook;
 import td.ui.render.FlockDraw;
 import td.ui.render.FlockLook;
 import td.ui.render.IceFrontDraw;
@@ -41,6 +40,11 @@ final class AerieEffectFrameBuilder {
     private static final int EAGLES_SENT = 2;
     private static final double UP = -Math.PI / 2;
     private static final float TURN_HOME = 0.3f;
+    /**
+     * Over its last cells a front draws in all that it drags behind it: it is gone at its reach, just past the farthest
+     * corner, and nothing of it may still lie on the board then.
+     */
+    private static final float TAIL_GATHERS_CELLS = 4f;
     /** Birds rise this fast as their tower stirs, stay up this long after its last stir, and come down over this long. */
     private static final int STIR_RISE_TICKS = MomentLength.BEAT.ticks();
     private static final int STIR_HOLD_TICKS = MomentLength.SLOW.ticks();
@@ -179,8 +183,11 @@ final class AerieEffectFrameBuilder {
         }
         for (RingMark ring : marks.rings()) {
             float radius = (this.gameTime - ring.castAt() + (float) this.interpolationAlpha) * ring.pixelsPerTick();
-            this.frame.add(new IceFrontDraw(EffectLook.RUBY, (float) ring.center().x(), (float) ring.center().y(),
-                    Math.max(0f, radius), this.scale));
+            float tail = Math.clamp((ring.reach() - radius) / (TAIL_GATHERS_CELLS * this.scale), 0f, 1f);
+            for (IceFrontDraw.Layer layer : IceFrontDraw.Layer.values()) {
+                this.frame.add(new IceFrontDraw(layer, (float) ring.center().x(), (float) ring.center().y(),
+                        Math.max(0f, radius), this.scale, tail));
+            }
         }
         return marks.eagles().size() * EAGLES_SENT;
     }

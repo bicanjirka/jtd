@@ -121,8 +121,9 @@ claws' red, and Choking Hexes' shut claws sit behind the half-clear glass, a few
 
 Left by the owner after the wrap-up's review (`docs/features/shipped/tower-visual-polish/aerie.md`):
 
-- one ruby red and one spike carry four things: a Ruby wake inside an Ice Shockwave reads as a second, weaker front, and
-  a Ruby missile through the front is lost among its crystals;
+- a Ruby missile that crosses an Ice Shockwave is ruby on ruby, lost for a moment;
+- an Ice Shockwave at its largest is the dearest effect to paint, and two at once in a full fight, which no run has timed,
+  may pass the paint limit;
 - the plain spire reads as a rocket on its pad: a straight shaft, a nose cone, blades splayed like fins;
 - a Moonstone's gauge of seven places is wider than its cell, a block hides the gauges of the towers behind, and a row
   that empties as it loads is seven dark beads;

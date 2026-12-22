@@ -28,6 +28,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 /**
  * The spell of an Aerie's stone: what charges its bar, the cast the player makes, and the eagles and rings of ice on
@@ -53,6 +54,8 @@ final class AerieSpells implements SpellMarks {
     private final float boardReach;
     private final Supplier<AerieSpec> spec;
     private Flights flights = new Flights();
+    /** Rings whose fight ended while they grew: they go on off the board, where they are seen, and do nothing more. */
+    private final List<Ring> spent = new ArrayList<>();
     /** The tick a spell was last cast on, while this fight lasts. */
     private OptionalInt castOn = OptionalInt.empty();
 
@@ -151,10 +154,11 @@ final class AerieSpells implements SpellMarks {
      */
     void settle() {
         Flights now = this.flights;
-        if (now.rings.isEmpty() && now.eagles.isEmpty()) {
+        if (now.rings.isEmpty() && now.eagles.isEmpty() && this.spent.isEmpty()) {
             return;
         }
         int tick = this.clock.now();
+        this.spent.removeIf(ring -> ring.radiusAt(tick) >= this.boardReach);
         AerieSpec spec = this.spec.get();
         now.rings.removeIf(ring -> this.grow(ring, tick, spec));
         now.eagles.removeIf(eagles -> eagles.settle(tick));
@@ -162,7 +166,7 @@ final class AerieSpells implements SpellMarks {
 
     /** {@code ring} at {@code tick}: it strikes everyone it has come to; whether it has passed the whole board. */
     private boolean grow(Ring ring, int tick, AerieSpec spec) {
-        float radius = (tick - ring.castAt) * ring.pixelsPerTick;
+        float radius = ring.radiusAt(tick);
         float reach2 = radius * radius;
         // One walk over the enemies, with no list of them: a ring grows on every tick until it has crossed the board.
         for (EnemyMob enemy : this.enemies.getEnemies()) {
@@ -208,12 +212,13 @@ final class AerieSpells implements SpellMarks {
     @Override
     public List<RingMark> rings() {
         List<Ring> rings = this.flights.rings;
-        return rings.isEmpty() ? List.of()
-                : rings.stream().map(ring -> new RingMark(ring.center, ring.castAt, ring.pixelsPerTick)).toList();
+        return rings.isEmpty() && this.spent.isEmpty() ? List.of()
+                : Stream.concat(this.spent.stream(), rings.stream()).map(ring -> new RingMark(ring.center, ring.castAt, ring.pixelsPerTick, this.boardReach)).toList();
     }
 
-    /** A wave's end: nothing on its way. */
+    /** A wave's end: nothing on its way but a ring, which goes on spent. */
     void endFight() {
+        this.spent.addAll(this.flights.rings);
         this.flights = new Flights();
         this.castOn = OptionalInt.empty();
     }
@@ -246,6 +251,10 @@ final class AerieSpells implements SpellMarks {
             this.pixelsPerTick = pixelsPerTick;
             this.damage = damage;
             this.stats = stats;
+        }
+
+        float radiusAt(int tick) {
+            return (tick - this.castAt) * this.pixelsPerTick;
         }
     }
 

@@ -38,6 +38,7 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The player's spells in hand: every aim, its marks and the casting tower, the spells' tiles, a spell's pip on every tower that casts one | Shipped 2026-12-22 |
 | The towers' new spells: the Air Strike's plane and the shells it drops, Lightfall's thrown light, the Menhir's stone | Shipped 2026-12-22 |
 | The Rift's spells: the Tether's cord and loop on an enemy and on a tower, the Breach's pit, the holes it takes and gives back through | Built 2026-12-22, reviewed and fixed |
+| The Bloodstone Aerie's Ice Shockwave: a swell of ruby ice that swallows what it passes | Shipped 2026-12-22 |
 | The Aerie's nest and birds, and what is left over | Not started |
 
 Weak neighbours seen while the towers' new spells were polished: a Mortar blast's ground covers a Menhir standing in

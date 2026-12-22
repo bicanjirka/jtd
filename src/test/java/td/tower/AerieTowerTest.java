@@ -1066,6 +1066,28 @@ class AerieTowerTest {
     }
 
     @Test
+    void aRingWhoseFightEndedStrikesNobodyAndKeepsNoSpellWaiting() {
+        ComposedTower<AerieTower> tower = this.towerWith(BLOODSTONE);
+        tower.fillAbilityBars();
+        this.enemies(this.enemyAt(tower, OUT, 0));
+        turn(tower, this.tick++);
+        List<RingMark> cast = tower.kind().spellMarks().rings();
+        tower.kind().endFight();
+        FakeEnemyMob next = this.enemyAt(tower, 10 * SCALE, 0).movingAt(0f);
+        this.enemies(next);
+        tower.fillAbilityBars();
+
+        for (int i = 0; i < 1000 && !tower.kind().spellMarks().rings().isEmpty(); i++) {
+            turn(tower, this.tick++);
+        }
+
+        assertThat(cast).hasSize(1);
+        assertThat(tower.kind().spellMarks().rings()).isEmpty();
+        assertThat(next.hasEffect(EffectKind.FREEZE)).isFalse();
+        assertThat(tower.spellCaster().orElseThrow().offer().ready()).isTrue();
+    }
+
+    @Test
     void eaglesAlreadySentKeepCarryingTheirEnemyWhileTheirTowerIsFrozen() {
         GameWorld world = WorldFixtures.newWorldOnStraightPath();
         DefinedEnemyMob runner = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("runner"));
