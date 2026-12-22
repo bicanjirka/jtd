@@ -74,7 +74,8 @@ shows as mood, and only while it has something to tell:
   runs out. At low zoom, and wherever the strokes would be wider than a gauge may be, a pip per full five and a stroke
   per stack past it; never digits.
 - **Charge**, the spells of a Sniper, a Burst fork, an Aerie and a Scorcher: a pip each, in its spell's colour with its
-  mark, its rim filling as the spell charges; once ready it is all alight and edged white, until it casts. Hidden while
+  mark, a small cut of its tile on the spell bar (a Scorcher's is its captive's) or, where it casts itself, of its node's
+  picture, its rim filling as the spell charges; once ready it is all alight and edged white, until it casts. Hidden while
   every spell is ready and no enemy is in range. An Aerie's Release has a pip of its own in front of them, its rim
   filling with the freezes toward it, all alight once the next freeze sets it off.
 - **Nest**, the Aerie's missiles: an upright crystal a place, the next to leave first, each in its missile's colour,

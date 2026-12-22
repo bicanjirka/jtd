@@ -1,5 +1,6 @@
 package td.ui.tower;
 
+import td.term.Term;
 import td.tower.ShotCount;
 import td.tower.Tower;
 import td.tower.TowerTerm;
@@ -17,6 +18,7 @@ import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.TankLevel;
 import td.tower.sniper.SniperTells;
 import td.tower.sniper.SniperTower;
+import td.tower.spell.SpellCaster;
 import td.ui.render.LoadedMissile;
 import td.ui.render.LoadedShell;
 import td.ui.render.SpellLook;
@@ -52,14 +54,19 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
      * spend.
      */
     static TowerGaugeDraw.Gauge charges(List<AbilityState> abilities, boolean engaged) {
+        return charges(abilities, engaged, Optional.empty());
+    }
+
+    /** The same, the spell the player casts wearing the pip of {@code cast} where that is there. */
+    private static TowerGaugeDraw.Gauge charges(List<AbilityState> abilities, boolean engaged, Optional<SpellCaster> cast) {
         if (abilities.isEmpty() || allReady(abilities) && !engaged && !holdsPlayersCharge(abilities)) {
             return null;
         }
         TowerGaugeDraw.Pip[] pips = new TowerGaugeDraw.Pip[abilities.size()];
         for (int i = 0; i < pips.length; i++) {
             AbilityState state = abilities.get(i);
-            pips[i] = new TowerGaugeDraw.Pip(SpellTermLooks.of(state.ability().term()),
-                    state.bar().readyShare());
+            Term spell = cast.isPresent() && state.ability().byPlayer() ? cast.get().offer().spell() : state.ability().term();
+            pips[i] = new TowerGaugeDraw.Pip(SpellTermLooks.of(spell), state.bar().readyShare());
         }
         return new TowerGaugeDraw.Charges(List.of(pips));
     }
@@ -230,11 +237,11 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
                         split < first ? 0f : loading));
     }
 
-    /** Its tank and its spell beside it: both while either has something to tell. */
+    /** Its tank and its spell beside it, named by its captive as on the spell bar: both while either has something to tell. */
     @Override
     public List<TowerGaugeDraw.Row> visitScorcherTower(Tower tower, ScorcherTower scorcher) {
         boolean tells = scorcher.seesAnEnemy() || !scorcher.tank().isFull() || !allReady(tower.abilities());
-        return row(fill(scorcher.tank(), scorcher.streamLook().fuel(), tells), charges(tower.abilities(), tells));
+        return row(fill(scorcher.tank(), scorcher.streamLook().fuel(), tells), charges(tower.abilities(), tells, scorcher.spellCaster()));
     }
 
     /** Whether a charge the player casts is ready in {@code abilities}. */

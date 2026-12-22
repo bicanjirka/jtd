@@ -11,7 +11,9 @@ import java.util.Map;
 
 /**
  * The table of spell looks, checked complete when this class loads: the colour a spell is known by and its mark, one bold
- * silhouette that is told at the size of a pip. A mark is drawn round the origin, a pip's radius being one.
+ * silhouette that is told at the size of a pip. It is the one telling shape of what the player learns the spell by: its tile
+ * on the spell bar ({@link SpellTileMarks}), or the pictogram of its node where it casts itself and has no tile. A mark is
+ * drawn round the origin, a pip's radius being one.
  */
 public final class SpellLooks {
 
@@ -20,10 +22,6 @@ public final class SpellLooks {
 
     private static final String DOOM_SKULL = "M12 4C16.8 4 19.4 7 19.4 10.8C19.4 13.4 18 15 16 15.8V19.6H8V15.8C6 15 4.6 13.4 "
             + "4.6 10.8C4.6 7 7.2 4 12 4Z M9 9.4A2 2 0 0 0 9 13.4A2 2 0 0 0 9 9.4Z M15 9.4A2 2 0 0 0 15 13.4A2 2 0 0 0 15 9.4Z";
-    private static final String WINGS = "M2.8 9.4C6.6 6.4 9.8 7.6 12 11.2C14.2 7.6 17.4 6.4 21.2 9.4C17.6 10 15.4 12.4 14 17H10"
-            + "C8.6 12.4 6.4 10 2.8 9.4Z";
-    private static final String ICE_CRYSTAL = "M10.6 3.5H13.4V9.6L18.7 6.5L20.1 8.9L14.8 12L20.1 15.1L18.7 17.5L13.4 14.4"
-            + "V20.5H10.6V14.4L5.3 17.5L3.9 15.1L9.2 12L3.9 8.9L5.3 6.5L10.6 9.6Z";
 
     private static final Map<SpellLook, Row> ROWS = checkedComplete(rows());
 
@@ -50,56 +48,64 @@ public final class SpellLooks {
     private static Map<SpellLook, Row> rows() {
         Map<SpellLook, Row> rows = new EnumMap<>(SpellLook.class);
         rows.put(SpellLook.UNMARKED, row(new Color(0xd8dce6), ""));
-        // A head of an arrow, quick; the four ticks of a sight.
-        rows.put(SpellLook.SNAP_SHOT, row(new Color(0x4fdcf5), "M6.5 5H11.5L18 12L11.5 19H6.5L13 12Z"));
+        // A bullet through a broken ring; a bullet in flight.
+        rows.put(SpellLook.SNAP_SHOT, row(new Color(0x4fdcf5),
+                "M14.4 2.5A9.8 9.8 0 0 0 2.5 14.4L5.2 13.7A7 7 0 0 1 13.7 5.2Z M9.6 21.5A9.8 9.8 0 0 0 21.5 "
+                        + "9.6L18.8 10.3A7 7 0 0 1 10.3 18.8Z M3.6 17.6L17.6 3.6L20.4 6.4L6.4 20.4Z"));
         rows.put(SpellLook.LONG_SHOT, row(new Color(0xb9c8ff),
-                "M10.4 3.5H13.6V9H10.4Z M10.4 15H13.6V20.5H10.4Z M3.5 10.4H9V13.6H3.5Z M15 10.4H20.5V13.6H15Z"));
-        // Lightning from one to the next; a ring going out; a bolt down; a cloud.
+                "M6.6 10.5L10.6 7.9C14 5.8 18 5.7 20.5 6.7C20.3 9.4 18.5 12.9 15.1 15L11 17.6Z M2 13.3L4.7 "
+                        + "11.6L9.1 18.7L6.4 20.4Z"));
+        // A sparking coil; a bolt between two waves; a bolt down; a cloud.
         rows.put(SpellLook.ARC, row(new Color(0x9fd0ff),
-                "O6 15.5 3.1 O18 15.5 3.1 M4.6 13.5C5.5 2.5 18.5 2.5 19.4 13.5L16.2 13.5C15 7.2 9 7.2 7.8 13.5Z"));
+                "O12 7.2 3.9 M10 10.6H14V17.6H17.6V20.8H6.4V17.6H10Z M16.8 9L18.6 4.8L19.4 7.2L21.8 7.2L18.8 "
+                        + "12L18.2 9.4Z M7.2 9L5.4 4.8L4.6 7.2L2.2 7.2L5.2 12L5.8 9.4Z"));
         rows.put(SpellLook.SHOCKWAVE, row(new Color(0x8496ff),
-                "M12 4A8 8 0 0 1 12 20A8 8 0 0 1 12 4Z M12 7.4A4.6 4.6 0 0 0 12 16.6A4.6 4.6 0 0 0 12 7.4Z"));
+                "M13.8 3L7.8 13H11L10.2 21L16.2 10.6H12.8Z M19.7 5.6A10 10 0 0 1 19.7 18.4L17.5 16.6A7.2 7.2 "
+                        + "0 0 0 17.5 7.4Z M4.3 5.6A10 10 0 0 0 4.3 18.4L6.5 16.6A7.2 7.2 0 0 1 6.5 7.4Z"));
         rows.put(SpellLook.THUNDERSTRIKE, row(new Color(0xf4ecb0), "M14.5 3L6.5 13.4H11L9 21L17.5 10.4H12.8Z"));
         rows.put(SpellLook.STORM_CLOUD, row(new Color(0x8fa3c4),
                 "M7 18A4 4 0 0 1 6.6 10.2A5.4 5.4 0 0 1 16.6 8.8A4.7 4.7 0 0 1 17 18Z"));
         rows.put(SpellLook.DOOM, row(MarkerLooks.color(MarkerLook.DOOM),
                 DOOM_SKULL));
         rows.put(SpellLook.BLIGHT, row(MarkerLooks.color(MarkerLook.BLIGHT),
-                "M12 3.4C15.2 8 17.8 11 17.8 14.4A5.8 5.8 0 0 1 6.2 14.4C6.2 11 8.8 8 12 3.4Z"));
+                "M4.8 17.2C3.6 9.4 9 4.2 19.4 4.6C19.8 15 15 20.2 6.8 19.2L15 9Z"));
         rows.put(SpellLook.BACKLASH, row(MarkerLooks.color(MarkerLook.BACKLASH),
-                "M10.6 19L4.8 12.8C1.6 8.4 7 3.6 10.8 7L9 11L12 13Z M13.4 19L14.2 12.4L11.4 10.4L13.2 7C17 3.6 22.4 8.4 19.2 12.8Z"));
+                "M19.5 7A9 9 0 0 0 6.7 4.7L5.5 3.1L3 12.3L10.2 9.6L8.5 7.1A6 6 0 0 1 17 8.6Z M4.5 17A9 9 0 0 "
+                        + "0 17.3 19.3L18.5 20.9L21 11.7L13.8 14.4L15.5 16.9A6 6 0 0 1 7 15.4Z"));
         rows.put(SpellLook.EFFIGY, row(MarkerLooks.color(MarkerLook.EFFIGY),
-                "O12 6.6 3.4 M4.4 10.6H19.6V14H15V20.4H12.8V16.6H11.2V20.4H9V14H4.4Z"));
-        // Three claws; wings spread; a crystal of ice.
+                "O12 5.6 3.6 M3.4 10H20.6V13.6H15.2V14.6L17.6 20.4H13.8L12 16.2L10.2 20.4H6.4L8.8 "
+                        + "14.6V13.6H3.4Z"));
+        // Three claws.
         rows.put(SpellLook.UNCHAINED, row(new Color(0xffb45c),
                 "M8.4 4.5C9.6 10 8.4 15 4.4 19C5.2 14 5.4 9.4 8.4 4.5Z M14 3.5C15.4 10 14 16 9.4 20.5C10.6 15 10.8 9 14 3.5Z "
                         + "M19.4 4.5C20.6 10 19.4 15 15.4 19C16.2 14 16.4 9.4 19.4 4.5Z"));
-        // The captives as the bar names them: a horned head, a dragon's ribbed wings, a yeti's footprint.
-        rows.put(SpellLook.SOUL_HUNT, row(new Color(0xff7a4a), "M6.6 4L9.2 8.4C10.1 8 11 7.9 12 7.9C13 7.9 13.9 8 14.8 8.4"
-                + "L17.4 4L17.6 10.3C18.5 11.4 19 12.7 19 14.2C19 17.6 15.8 19.8 12 19.8C8.2 19.8 5 17.6 5 14.2"
-                + "C5 12.7 5.5 11.4 6.4 10.3Z"));
-        rows.put(SpellLook.DRAGON_FLIGHT, row(new Color(0xffb45c), "M12 8.8L20.4 5L18.8 14.6L16.8 12.6L15.4 16.2"
-                + "L13.6 13.6L12 16.6L10.4 13.6L8.6 16.2L7.2 12.6L5.2 14.6L3.6 5Z M11 6.8H13L13.6 18.6H10.4Z O12 6.2 1.7"));
-        rows.put(SpellLook.WHITEOUT, row(new Color(0xd6f0ff), "M12 9.2C15.4 9.2 16.8 11.9 16.4 15C16.1 18 14.2 20 11.8 20"
-                + "C9.4 20 7.7 18.1 7.7 15.2C7.7 12 9 9.2 12 9.2Z O7.4 8.6 1.4 O9.6 6.2 1.5 O12.6 5.4 1.6 O15.7 6.1 1.4"
-                + " O17.6 8.6 1.3"));
-        // An eagle's hooked head; shards of ice bursting out of a ring.
+        // The captives as the bar shows them: a daemon's clawed shade, a dragon's ribbed wings, a yeti's footprint.
+        rows.put(SpellLook.SOUL_HUNT, row(new Color(0xff7a4a),
+                "M5 21V10A7 7.4 0 0 1 18.4 7L12.4 10.8L13.4 12.6L19 9.2V11.8L14.4 14.6L15.4 16.4L19 "
+                        + "14.2V21L15.6 17L12 21L8.4 17Z"));
+        rows.put(SpellLook.DRAGON_FLIGHT, row(new Color(0xffb45c),
+                "M12 11L20.6 5L19.4 15.4L16.8 13L15.2 16.6L12 14L8.8 16.6L7.2 13L4.6 15.4L3.4 5Z M10.8 "
+                        + "6.4H13.2L13.6 20.4H10.4Z O12 5.6 2"));
+        rows.put(SpellLook.WHITEOUT, row(new Color(0xd6f0ff),
+                "M12.2 10C15.8 10 17 12.8 16.6 16C16.2 19 14.4 21.4 12 21.4C9.6 21.4 7.8 19.2 7.6 16C7.4 "
+                        + "12.8 8.8 10 12.2 10Z O5.6 9.6 1.9 O8.8 5.6 2 O13.4 4.3 2.1 O17.8 6.8 2"));
+        // An eagle's hooked head; shards of ice bursting out round a hollow.
         rows.put(SpellLook.EAGLES, row(new Color(0xf6f0e2), "M5.4 20.4C5.4 13.6 7 7.4 12.5 5.3C15.5 4.1 18.2 4.8 19.6 6.8"
                 + "L16.1 8C14.8 8.3 14.3 9.2 14.3 10.4C14.3 13.6 15.8 15.8 18.4 20.4Z M19.6 6.8C21 8.3 21.1 10.7 19.7 12.4"
                 + "C19.6 10.7 18.1 9.4 16.1 9.5V8Z"));
-        rows.put(SpellLook.ICE_SHOCKWAVE, row(new Color(0x96dcff), "M12 7.4A4.6 4.6 0 1 1 12 16.6A4.6 4.6 0 1 1 12 7.4Z"
-                + " M12 9.4A2.6 2.6 0 1 0 12 14.6A2.6 2.6 0 1 0 12 9.4Z M18 13.5L21.2 12L18 10.5Z M13.7 17.9L16.6 20"
-                + "L16.3 16.4Z M7.7 16.4L7.4 20L10.3 17.9Z M6 10.5L2.8 12L6 13.5Z M10.3 6.1L7.4 4L7.7 7.6Z M16.3 7.6"
-                + "L16.6 4L13.7 6.1Z"));
+        rows.put(SpellLook.ICE_SHOCKWAVE, row(new Color(0x96dcff),
+                "M22.4 9.2L15.7 8.3L14.8 1.6L10.7 7L4.4 4.4L7 10.7L1.6 14.8L8.3 15.7L9.2 22.4L13.3 17L19.6 "
+                        + "19.6L17 13.3Z M12 9A3 3 0 0 1 12 15A3 3 0 0 1 12 9Z"));
         // A standing stone on the ground.
         rows.put(SpellLook.MENHIR, row(new Color(150, 146, 168),
                 "M8.6 21L9.4 6.2L12 2.8L14.6 6.2L15.4 21Z"));
         // A plane seen from above, its wings across.
         rows.put(SpellLook.AIR_STRIKE, row(new Color(214, 206, 188),
                 "M12 2.6L13.6 9.2L21 11.4V13L13.6 12.4L13 18L15.4 19.6V21L12 20.2L8.6 21V19.6L11 18L10.4 12.4L3 13V11.4L10.4 9.2Z"));
-        // A lamp's round light coming down: the disc, the beam it falls along.
+        // A sparkle coming down on a pool of light.
         rows.put(SpellLook.LIGHTFALL, row(new Color(255, 235, 170),
-                "O12 15.6 4.8 M10.9 2.6H13.1V9.6H10.9Z"));
+                "M12 0.8L14.6 8L20.6 10.8L14.6 13.4L12 18L9.4 13.4L3.4 10.8L9.4 8Z M8 19H16C17.8 19 18.6 19.6 18.6 "
+                        + "20.4C18.6 21.2 17.8 21.8 16 21.8H8C6.2 21.8 5.4 21.2 5.4 20.4C5.4 19.6 6.2 19 8 19Z"));
         // A ring on its thread.
         rows.put(SpellLook.TETHER, row(new Color(0xA05AE6), "O12 7.6 4.6 M10.9 11.6H13.1V21.2H10.9Z"));
         // A hole in the floor, a crack running out of it each way.
