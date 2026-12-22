@@ -12,11 +12,21 @@ import soundfile
 from tools import sounds
 
 from . import circle
-from .clock import Clock
+from .clock import BEATS_PER_BAR, Clock
 from .sampler import LEAD_IN, Sampled
 
 SET = Path(__file__).resolve().parents[2] / 'audition/set1'
 HEADROOM = 0.8
+STILL = 0.001
+
+
+@dataclass(frozen=True)
+class Once:
+    """A piece that is played once: its file ends after `beats`, faded over the last `fade` of them. The score's clock
+    holds spare bars after that, so that what still rings there never comes round to the start."""
+
+    beats: float
+    fade: float = 0.02
 
 
 @dataclass(frozen=True)
@@ -52,6 +62,20 @@ class Score:
     seed: int
     claims: list
     answers: dict
+    once: Once | None = None
+
+
+def cut(sound, score):
+    """The file of a piece that is played once. An early attack at the first beat lies at the circle's end and is dropped."""
+    clock, once = score.clock, score.once
+    spare = np.abs(sound[-clock.beat : -clock.beat // 2]).max()
+    if spare > STILL:
+        raise RuntimeError(f'{score.id} still rings at {spare:.4f} where its clock ends: give it more spare bars')
+    sound = sound[: clock.at(once.beats)].copy()
+    opening, fade = clock.rate // 1000, clock.at(once.fade)
+    sound[:opening] *= np.linspace(0, 1, opening)[:, None]
+    sound[-fade:] *= np.cos(np.linspace(0, np.pi / 2, fade))[:, None] ** 2
+    return sound
 
 
 def integrated(sound, rate):
@@ -103,30 +127,34 @@ def write(path, sound, rate, seed):
     soundfile.write(path, np.round(sound * 32767 + dither).astype(np.int16), rate, subtype='PCM_16')
 
 
-def publish(score, package, number, records):
-    """Writes the stems and the mixes the game can play; `records` adds what the manifest says of each stem."""
+def publish(score, package, number, records, mixes=None):
+    """Writes the stems and the `mixes` of them the game can play, by default each stem over those before it; `records`
+    adds what the manifest says of each stem."""
     folder = SET / package
     stems, alone = render(score)
+    if score.once:
+        stems = {name: cut(sound, score) for name, sound in stems.items()}
     rate = score.clock.rate
+    bars = score.once.beats / BEATS_PER_BAR if score.once else score.clock.bars
     entries = []
     for i, (stem, sound) in enumerate(stems.items()):
         file = f'r{number}/{score.id}.{stem}.wav'
         write(folder / file, sound, rate, [score.seed, i])
         entry = {'id': f'{score.id}.{stem}', 'package': package, 'round': number, 'category': 'music'}
-        entry |= {'heard': 'always', 'kind': 'loop', 'way': 'score', 'files': [file]}
-        entry |= {'seconds': round(score.clock.length / rate, 3)}
+        entry |= {'heard': 'r' if score.once else 'always', 'kind': 'one-shot' if score.once else 'loop', 'way': 'score', 'files': [file]}
+        entry |= {'seconds': round(len(sound) / rate, 3)}
         entry |= {'level': round(float(integrated(sound, rate)), 1)}
-        entry |= {'set': score.id, 'stem': stem, 'bars': score.clock.bars, 'bpm': score.clock.bpm, 'key': score.key}
+        entry |= {'set': score.id, 'stem': stem, 'bars': bars, 'bpm': score.clock.bpm, 'key': score.key}
         entries.append(entry | {'author': 'jTD'} | records[stem])
     names = list(stems)
-    for count in range(1, len(names) + 1):
-        mix = sum(stems[n] for n in names[:count])
-        write(folder / f'r{number}/preview/{score.id}.{count}-{"+".join(names[:count])}.wav', mix, rate, [score.seed, 9])
-    _record(folder / 'manifest.json', entries)
+    for count, mix in enumerate([names[:n] for n in range(1, len(names) + 1)] if mixes is None else mixes, 1):
+        file = folder / f'r{number}/preview/{score.id}.{count}-{"+".join(mix)}.wav'
+        write(file, sum(stems[n] for n in mix), rate, [score.seed, 9])
+    record(folder / 'manifest.json', entries)
     return stems, alone
 
 
-def _record(path, entries):
+def record(path, entries):
     kept = json.loads(path.read_text(encoding='utf-8')) if path.exists() else []
     ours = {(e['id'], e['round']) for e in entries}
     kept = [e for e in kept if (e['id'], e['round']) not in ours] + entries

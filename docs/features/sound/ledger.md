@@ -37,3 +37,5 @@ decides on credits; instruments and tools as `first-set.md` section 1 allows; co
 | `set1/E2/r*/tw.burst.throw*` | `recipes/E2/towers.py` | Apache-2.0 | jTD |
 | `set1/E2/r*/tw.sniper.shot*` | `recipes/E2/towers.py` | Apache-2.0 | jTD |
 | `set1/E2/r*/tw.mortar.blast*` | `recipes/E2/towers.py` | Apache-2.0 | jTD |
+| `set1/M2/r*/mus.twins.sketch.*` | `recipes/M2/sketches.py`, with `recipes/music/` and the soundfont above | Apache-2.0; its piano MIT, whose notices go with the sound | jTD; sounds by Frank Wen, Michael Cowgill, S. Christian Collins and others |
+| `set1/M2/r*/**/mus.twins.*` but the sketches | `recipes/M2/twins.py`, with `recipes/music/` and the soundfont above | Apache-2.0; its sampled instruments MIT, whose notices go with the sound | jTD; sounds by Frank Wen, Michael Cowgill, S. Christian Collins and others |

@@ -18,6 +18,7 @@ DIVISION = 960
 LEAD_IN = 4
 RING_OUT = 6
 BREATH = 2
+DRUM_BANK, DRUMS = 128, 9
 
 
 @dataclass(frozen=True)
@@ -43,11 +44,14 @@ class Sampled:
         return samples[:, :2]
 
     def _midi(self, notes, clock):
-        events = [(0, 0, bytes([0xB0, 0, self.bank])), (0, 1, bytes([0xC0, self.program]))]
+        channel = DRUMS if self.bank == DRUM_BANK else 0
+        events = [(0, 1, bytes([0xC0 | channel, self.program]))]
+        if channel != DRUMS:
+            events.append((0, 0, bytes([0xB0, 0, self.bank])))
         ticks = lambda beats: round((beats + LEAD_IN) * DIVISION)
         for n in notes:
-            events.append((ticks(n.start), 4, bytes([0x90, n.pitch, max(1, min(127, round(n.velocity * 127)))])))
-            events.append((ticks(n.end), 3, bytes([0x80, n.pitch, 0])))
+            events.append((ticks(n.start), 4, bytes([0x90 | channel, n.pitch, max(1, min(127, round(n.velocity * 127)))])))
+            events.append((ticks(n.end), 3, bytes([0x80 | channel, n.pitch, 0])))
         if self.curve:
             bars, values = zip(*self.curve)
             last = None

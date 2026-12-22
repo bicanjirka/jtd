@@ -1,4 +1,5 @@
-"""Time of a piece: beats to samples, on a timeline that is a circle, since every stem is a loop."""
+"""Time of a piece: beats to samples, on a timeline that is a circle, since most stems are loops; for a piece played
+once see `score.Once`."""
 
 from dataclasses import dataclass
 

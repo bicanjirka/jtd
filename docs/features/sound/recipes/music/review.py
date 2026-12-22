@@ -9,9 +9,8 @@ melody that never restates itself.
 from itertools import combinations
 
 from .clock import BEATS_PER_BAR
-from .notation import name
+from .notation import name, pitch
 
-PITCH_CLASS = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 LOW_LIMITS = {1: 52, 2: 51, 3: 48, 4: 46, 5: 46, 6: 47, 7: 34, 8: 43, 9: 41, 10: 41, 11: 41}
 
 
@@ -20,7 +19,7 @@ def place(beat):
 
 
 def _tones(text):
-    return {PITCH_CLASS[c] for c in text.split('/')[0].split()}
+    return {pitch(tone + '4') % 12 for tone in text.split()}
 
 
 def chord_at(score, beat):
