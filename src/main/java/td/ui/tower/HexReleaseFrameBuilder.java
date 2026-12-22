@@ -1,8 +1,8 @@
 package td.ui.tower;
 
 import td.enemy.AbilityCast;
-import td.enemy.CastFamily;
 import td.enemy.EnemyMob;
+import td.enemy.EnemyMobVisitor;
 import td.tower.Tower;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.MomentLength;
@@ -14,9 +14,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Builds a caster's strike at the towers as it lands: for as long as its release lasts, a bolt from the caster to each
- * tower in its reach that is blinded. The strike names no tower of its own: it blinds every tower in its reach, so a
- * blinded tower there is one it reached.
+ * Builds a caster's strike at the towers as it lands: for a bolt's time, whatever the caster casts next and though it
+ * dies, a bolt from where it stands or fell to each tower in its reach that is blinded. The strike names no tower of
+ * its own: it blinds every tower in its reach, so a blinded tower there is one it reached.
  */
 final class HexReleaseFrameBuilder {
 
@@ -36,16 +36,13 @@ final class HexReleaseFrameBuilder {
     static void add(SharedEffectFrameBuilder frame, GameWorld world) {
         List<Tower> towers = world.towers().all();
         for (EnemyMob enemy : world.enemies().getEnemies()) {
-            Optional<AbilityCast> last = enemy.accept(mob -> mob.moments().lastAbilityCast());
-            if (last.isEmpty() || last.get().family() != CastFamily.HEX) {
+            Optional<AbilityCast> strike = enemy.accept(EnemyMobVisitor.AS_DEFINED).moments()
+                    .strikeWithin(frame.gameTime(), BOLT_TICKS - 1);
+            if (strike.isEmpty()) {
                 continue;
             }
-            AbilityCast cast = last.get();
-            int since = frame.gameTime() - cast.tick();
-            if (since < 0 || since >= BOLT_TICKS) {
-                continue;
-            }
-            float progress = frame.progressOf(since, BOLT_TICKS);
+            AbilityCast cast = strike.get();
+            float progress = frame.progressOf(frame.gameTime() - cast.tick(), BOLT_TICKS);
             EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, frame.interpolationAlpha());
             for (int i = 0; i < towers.size(); i++) {
                 Tower tower = towers.get(i);

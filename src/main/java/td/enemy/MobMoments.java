@@ -16,7 +16,8 @@ import java.util.Set;
 
 /**
  * The tick each {@link Moment} last happened to one mob, when each effect kind was last gained or lost or gained a
- * stack, its last cast and what it is casting now, and how much of its shield the last hit on one took. A moment that happens where no game time is known (a hit lands from another phase of the tick) is marked
+ * stack, its last cast, its last strike at the towers and what it is casting now, and how much of its shield the last
+ * hit on one took. A moment that happens where no game time is known (a hit lands from another phase of the tick) is marked
  * pending and stamped by the next {@link #capturePending}. So is a death: a tower can kill a mob after the mob's own
  * tick ran, and what fires on death reads the stamp on the tick it is made, so it fires exactly once and never during
  * the fade. Until then the death moment is empty, like any moment that hasn't happened.
@@ -43,6 +44,8 @@ public final class MobMoments {
 
     // Null until the first cast; never exposed as null.
     private AbilityCast lastAbilityCast;
+    // Null until the first; never exposed as null.
+    private AbilityCast lastStrike;
     private ShieldHit lastShieldHit = ShieldHit.none();
     private int ticksInPhase;
 
@@ -75,11 +78,15 @@ public final class MobMoments {
 
     void recordAbilityCast(AbilityCast cast) {
         this.lastAbilityCast = cast;
+        if (cast.family() == CastFamily.HEX) {
+            this.lastStrike = cast;
+        }
     }
 
-    /** Takes over the cast of the caster this mob replaces, so its release shows on the replacement. */
-    void inherit(AbilityCast cast) {
-        this.lastAbilityCast = cast;
+    /** Takes over the last casts of {@code replaced}, the caster this mob replaces, so they show on the replacement. */
+    void inherit(MobMoments replaced) {
+        this.lastAbilityCast = replaced.lastAbilityCast;
+        this.lastStrike = replaced.lastStrike;
     }
 
     void recordShieldHit(ShieldHit hit) {
@@ -173,6 +180,12 @@ public final class MobMoments {
 
     public Optional<AbilityCast> lastAbilityCast() {
         return Optional.ofNullable(this.lastAbilityCast);
+    }
+
+    /** Its last strike at the towers, whatever it cast since, if no more than {@code ticks} before {@code gameTime}. */
+    public Optional<AbilityCast> strikeWithin(int gameTime, int ticks) {
+        AbilityCast strike = this.lastStrike;
+        return strike != null && gameTime - strike.tick() <= ticks ? Optional.of(strike) : Optional.empty();
     }
 
     /**

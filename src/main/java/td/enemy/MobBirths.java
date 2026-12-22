@@ -34,7 +34,7 @@ final class MobBirths {
         for (DefinedEnemyMob spawned : built) {
             if (spawn.consumesSelf()) {
                 caster.markHatched();
-                caster.moments().lastAbilityCast().ifPresent(spawned.moments()::inherit);
+                spawned.moments().inherit(caster.moments());
                 roster.replace(caster, spawned);
             } else {
                 roster.addBorn(spawned);
