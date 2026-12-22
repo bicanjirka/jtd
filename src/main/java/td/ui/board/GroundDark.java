@@ -5,7 +5,9 @@ import td.ui.board.GroundMotifs.Opening;
 import td.ui.paint.ColorAlpha;
 import td.util.ThreadConfined;
 
+import java.awt.AlphaComposite;
 import java.awt.Color;
+import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.util.Optional;
@@ -20,6 +22,8 @@ final class GroundDark {
     private static final float BLACKEST = 0.95f;
     /** What is left of the floor's colour in the black. */
     private static final float HUE_LEFT = 0.14f;
+    /** How much of a motif turned over stays seen in the black: what turned with the lanes must not sink with the floor. */
+    private static final float TURNED_LEFT = 0.6f;
 
     private GroundDark() {
     }
@@ -32,12 +36,20 @@ final class GroundDark {
 
         static Dark of(GroundPainter.Layout layout, BoardMood mood) {
             float share = mood.darkness().share();
-            Opening opening = mood.groundOpened() ? GroundMotifs.opened(layout, share) : new Opening.Kept();
+            Opening opening = openingOf(layout, mood);
             Optional<GroundTears> tears = switch (opening) {
                 case Opening.Torn(Shape lines, double mouth) when share > 0f -> Optional.of(new GroundTears(layout, lines, mouth, share));
-                case Opening.Torn _, Opening.Washed _, Opening.Unwalled _, Opening.Kept _ -> Optional.empty();
+                case Opening.Torn _, Opening.Washed _, Opening.Unwalled _, Opening.TurnedOver _, Opening.Kept _ ->
+                        Optional.empty();
             };
             return new Dark(mood, opening, tears);
+        }
+
+        private static Opening openingOf(GroundPainter.Layout layout, BoardMood mood) {
+            if (mood.groundOpened()) {
+                return GroundMotifs.opened(layout, mood.darkness().share());
+            }
+            return mood.groundTurned() ? GroundMotifs.turnedOver(layout.ground()) : new Opening.Kept();
         }
 
         /** Works it out one step further; whether nothing of that is left. */
@@ -51,6 +63,7 @@ final class GroundDark {
         float share = dark.mood().darkness().share();
         switch (dark.opening()) {
             case Opening.Washed _ -> GroundPainter.paintWashed(g2, layout);
+            case Opening.TurnedOver _ -> GroundPainter.paintTurnedOver(g2, layout);
             case Opening.Unwalled _ -> GroundPainter.paintUnwalled(g2, layout);
             case Opening.Torn _, Opening.Kept _ -> {
             }
@@ -64,5 +77,17 @@ final class GroundDark {
         g2.setColor(ColorAlpha.withAlpha(black, Math.round(255 * BLACKEST * share * (1.5f - 0.5f * share))));
         g2.fillRect(0, 0, layout.width() + 1, layout.height() + 1);
         dark.tears().ifPresent(tears -> tears.paint(g2));
+        switch (dark.opening()) {
+            case Opening.TurnedOver _ -> layTurnedMotif(g2, layout, share);
+            case Opening.Torn _, Opening.Washed _, Opening.Unwalled _, Opening.Kept _ -> {
+            }
+        }
+    }
+
+    private static void layTurnedMotif(Graphics2D g2, GroundPainter.Layout layout, float share) {
+        Composite composite = g2.getComposite();
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, TURNED_LEFT * share));
+        GroundPainter.paintMotif(g2, layout, true);
+        g2.setComposite(composite);
     }
 }

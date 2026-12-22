@@ -2,15 +2,23 @@ package td.enemy;
 
 import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import td.damage.Damage;
+import td.effect.DamageSink;
+import td.effect.Effect;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Vec2;
 import td.util.TickRate;
 import td.world.GameWorld;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -19,6 +27,7 @@ class TurnBackTimeTest {
 
     private static final int WINDOW = 20;
     private static final int TURN = 3 * WINDOW;
+    private static final int WIND_UP = 12;
     private static final int REMEMBERED_SECONDS = 15;
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
@@ -250,6 +259,67 @@ class TurnBackTimeTest {
         assertThat(marcher.distanceToExit()).isCloseTo(startMarcher - marcher.getSpeed() * (TURN - WINDOW), within());
         assertThat(this.risen(marcher, fallen, turner)).singleElement()
                 .satisfies(body -> assertThat(body.definition()).isEqualTo(fallen.definition()));
+    }
+
+    /**
+     * Its health changed, as a share of its full health lost or healed before each tick named; a turn {@code window} back, {@code worn} on it.
+     */
+    private record Fight(String name, int window, Optional<Effect> worn, Map<Integer, Float> changes) {
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
+    }
+
+    private static List<Fight> fights() {
+        return List.of(
+                new Fight("never hurt", WINDOW, Optional.empty(), Map.of()),
+                new Fight("hurt before the window", WINDOW, Optional.empty(), Map.of(TURN - WINDOW, -0.25f)),
+                new Fight("hurt within the window", WINDOW, Optional.empty(), Map.of(TURN - WINDOW, -0.25f, TURN - 3, -0.25f)),
+                new Fight("hurt as it winds up", WINDOW, Optional.empty(), Map.of(TURN - WINDOW, -0.25f, TURN + 2, -0.25f, TURN + 4, -0.125f)),
+                new Fight("healed within the window", WINDOW, Optional.empty(), Map.of(TURN - WINDOW, -0.5f, TURN - 3, 0.25f)),
+                new Fight("a window longer than the fight", 3 * TURN, Optional.empty(), Map.of(2, -0.25f, TURN - 3, -0.25f)),
+                new Fight("a window shorter than the wind-up", WIND_UP / 2, Optional.empty(), Map.of(TURN - 3, -0.25f)),
+                new Fight("a turn worth half", WINDOW, Optional.of(Effect.sickened(50)), Map.of(TURN - 3, -0.5f)),
+                new Fight("a hex that takes all of it", WINDOW, Optional.of(Effect.backlash(2 * TURN, Float.MAX_VALUE, DamageSink.none())),
+                        Map.of(TURN - 3, -0.5f)),
+                new Fight("a hex that takes some of it", WINDOW, Optional.of(Effect.backlash(2 * TURN, 1f, DamageSink.none())),
+                        Map.of(TURN - 3, -0.5f)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("fights")
+    void fromItsLastHitOnATurnBeingWoundUpTellsTheHealthItWillLeaveItsCasterWith(Fight fight) {
+        DefinedEnemyMob turner = this.winding(fight.window());
+        fight.worn().ifPresent(turner::applyEffect);
+        int full = turner.getHealth();
+        int lastChange = fight.changes().keySet().stream().reduce(0, Math::max);
+        List<Long> told = new ArrayList<>();
+
+        for (int tick = 1; tick <= TURN || turner.moments().casting().turnsTime(); tick++) {
+            float change = fight.changes().getOrDefault(tick, 0f);
+            if (change < 0) {
+                turner.doDamage(Damage.physical(Math.round(-change * full)));
+            } else if (change > 0) {
+                turner.mend(change, "healed");
+            }
+            EnemyFixtures.tickEnemies(this.world, tick, tick);
+            OptionalDouble to = turner.appearance().turnsBackTo();
+            assertThat(to.isPresent()).isEqualTo(turner.moments().casting().turnsTime());
+            if (tick >= lastChange) {
+                to.ifPresent(share -> told.add(Math.round(share * full)));
+            }
+        }
+
+        assertThat(told).isNotEmpty().containsOnly((long) turner.getHealth());
+    }
+
+    /** Begins to wind up a turn {@code window} back at {@link #TURN}. */
+    private DefinedEnemyMob winding(int window) {
+        return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("turner").withAbilities(List.of(
+                new Ability(AbilityTerm.TURN_BACK_TIME, new PeriodicTrigger(TURN), TurnBackTimeAction.regular(window))
+                        .withCast(CastTime.focused(WIND_UP)))), Rank.BOSS);
     }
 
     private static Offset<Double> within() {

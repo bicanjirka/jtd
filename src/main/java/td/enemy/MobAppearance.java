@@ -146,6 +146,14 @@ public final class MobAppearance {
         return this.motion.stepsBack(ticks);
     }
 
+    /**
+     * The share of its full health the turn of time it winds up will leave it with, as {@link MobRecovery#turnsBackTo}
+     * says; empty while it winds up none.
+     */
+    public OptionalDouble turnsBackTo() {
+        return this.life.isDead() ? OptionalDouble.empty() : this.recovery.turnsBackTo(this.moments.casting(), this.life);
+    }
+
     /** How far it was taken back the last time time was turned back for it. */
     public double turnedBackBy() {
         return this.motion.turnedBackBy();

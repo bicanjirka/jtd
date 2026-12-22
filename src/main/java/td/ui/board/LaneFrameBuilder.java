@@ -21,8 +21,8 @@ final class LaneFrameBuilder {
 
     private LaneSketch sketch = LaneSketch.of(LoadedLevel.none());
 
-    /** What a frame shows of the lanes. */
-    record Lanes(List<PathMarkerDraw> markers, List<PlacedDraw> placed, GroundPlanDraw plan) {
+    /** What a frame shows of the lanes, and whether they run {@code turned} over. */
+    record Lanes(List<PathMarkerDraw> markers, List<PlacedDraw> placed, GroundPlanDraw plan, boolean turned) {
     }
 
     /**
@@ -36,11 +36,13 @@ final class LaneFrameBuilder {
         }
         int scale = level.board().scale();
         SignalLaneFrameBuilder signals = new SignalLaneFrameBuilder(this.sketch, enemies, gameTime, interpolationAlpha);
-        return new Lanes(signals.lit(PathMarkerFrameBuilder.build(this.sketch, scale, animationSeconds)),
+        return new Lanes(signals.lit(PathMarkerFrameBuilder.build(this.sketch, scale, animationSeconds,
+                        PathMarkerFrameBuilder.ranBack(enemies, gameTime, interpolationAlpha))),
                 placed(signals.signals(), RemainsFrameBuilder.build(this.sketch.remains(), enemies, sent),
                         LaneEndFrameBuilder.build(this.sketch, alarmed, scale, animationSeconds)),
                 new GroundPlanDraw(this.sketch.walls(), this.sketch.signs(sent),
-                        WallFrameBuilder.build(this.sketch, enemies, gameTime, interpolationAlpha, animationSeconds)));
+                        WallFrameBuilder.build(this.sketch, enemies, gameTime, interpolationAlpha, animationSeconds)),
+                this.sketch.turned());
     }
 
     private static List<PlacedDraw> placed(List<PlacedDraw> signals, List<PlacedDraw> remains, List<PlacedDraw> ends) {

@@ -172,6 +172,11 @@ final class MobEffects {
         return this.restores.turns();
     }
 
+    /** How many of {@code units} of health coming back would land now. */
+    int restoreLanding(int units) {
+        return units - this.restores.wouldTake(units);
+    }
+
     /** Strikes it for what an effect on it takes of {@code units} of health coming back; the units left to land. */
     int restoreLeft(int units, MobObserver observer) {
         RestoreGate.Turn turn = this.restores.health(units);

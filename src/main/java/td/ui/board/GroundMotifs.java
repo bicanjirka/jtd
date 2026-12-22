@@ -39,6 +39,10 @@ final class GroundMotifs {
         record Washed() implements Opening {
         }
 
+        /** Every mark of the motif turned over. */
+        record TurnedOver() implements Opening {
+        }
+
         /** The walls sunk into the floor, which runs on over where they stood. */
         record Unwalled() implements Opening {
         }
@@ -50,6 +54,11 @@ final class GroundMotifs {
 
     /** The motif of {@code ground} over a board of {@code width} by {@code height} pixels. */
     static void paint(Graphics2D g2, BoardGround ground, int scale, int width, int height) {
+        paint(g2, ground, false, scale, width, height);
+    }
+
+    /** The same, turned over where {@code turned}: {@link #turnedOver} says which motif shows it. */
+    static void paint(Graphics2D g2, BoardGround ground, boolean turned, int scale, int width, int height) {
         if (ground.motif() == GroundMotif.NONE || scale <= 0) {
             return;
         }
@@ -57,7 +66,7 @@ final class GroundMotifs {
             case NONE -> new GeneralPath();
             case COMB -> comb(scale, width, height);
             case RAIN -> rain(scale, width, height);
-            case DUNES -> dunes(scale, width, height, 0);
+            case DUNES -> dunes(scale, width, height, turned ? 1 : 0, false);
             case PLATES -> plates(scale, width, height);
             case FISSURES -> fissures(scale, width, height, 0);
             case FLAGSTONES -> flagstones(scale, width, height);
@@ -77,11 +86,16 @@ final class GroundMotifs {
         return switch (layout.ground().motif()) {
             case FISSURES -> new Opening.Torn(fissures(scale, layout.width(), layout.height(), share), CRACKS_MOUTH);
             case PLATES -> new Opening.Torn(seams(scale, layout.width(), layout.height()), 0);
-            case DUNES -> new Opening.Torn(dunes(scale, layout.width(), layout.height(), share), 0);
+            case DUNES -> new Opening.Torn(dunes(scale, layout.width(), layout.height(), share, share > 0), 0);
             case RAIN -> new Opening.Washed();
             case FLAGSTONES -> new Opening.Unwalled();
             case NONE, COMB -> new Opening.Kept();
         };
+    }
+
+    /** What a fight that turns the lanes over makes of {@code ground}'s motif: only ripples have a way to lie. */
+    static Opening turnedOver(BoardGround ground) {
+        return ground.motif() == GroundMotif.DUNES ? new Opening.TurnedOver() : new Opening.Kept();
     }
 
     /** Flat-topped hexagons, each half a cell across. */
@@ -136,10 +150,10 @@ final class GroundMotifs {
     }
 
     /**
-     * Short arched ripples in loose rows, like sand ripple marks, each row's gaps off the last's. Turned at all, by
-     * {@code turned}, 0 to 1, only those that tear are drawn, each turned over that far.
+     * Short arched ripples in loose rows, like sand ripple marks, each row's gaps off the last's, each turned over
+     * by {@code turned}, 0 to 1; only those that tear where {@code torn}.
      */
-    private static GeneralPath dunes(int scale, int width, int height, double turned) {
+    private static GeneralPath dunes(int scale, int width, int height, double turned, boolean torn) {
         GeneralPath p = new GeneralPath();
         float rowStep = scale * 0.6f;
         float rise = scale * 0.1f * (float) (1 - 2 * turned);
@@ -151,7 +165,7 @@ final class GroundMotifs {
             while (x < width) {
                 float length = scale * (0.9f + 0.35f * (float) jitter(row, ripple + 1));
                 float dy = scale * 0.08f * (float) jitter(row, ripple + 100);
-                if (turned == 0 || tears(row, ripple + 300, x + length / 2, y, width, height)) {
+                if (!torn || tears(row, ripple + 300, x + length / 2, y, width, height)) {
                     p.moveTo(x, y + dy);
                     for (int i = 1; i <= pieces; i++) {
                         float t = i / (float) pieces;

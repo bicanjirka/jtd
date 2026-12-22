@@ -228,6 +228,11 @@ final class MobLife {
         return false;
     }
 
+    /** How often its health is written down in the {@code ticks} live ticks to come. */
+    int writtenDownIn(int ticks) {
+        return (this.ticksLived + ticks) / TickSamples.EVERY_TICKS - this.ticksLived / TickSamples.EVERY_TICKS;
+    }
+
     /** Whether it may stand again, killed and not risen yet; if so, it is risen from now on. */
     boolean rises() {
         if (this.fate != Fate.KILLED || this.rose) {

@@ -37,8 +37,12 @@ final class BoardDarkClock {
     private float x;
     private float y;
 
-    /** The dark over {@code ground} at {@code gameTime} and {@code nowSeconds}, while {@code enemies} are on it. */
-    BoardDark next(EnemyMob[] enemies, BoardGround ground, int gameTime, double nowSeconds) {
+    /**
+     * The dark over {@code ground} at {@code gameTime} and {@code nowSeconds}, while {@code enemies} are on it and its
+     * lanes run {@code turned} over or not. The ground turns after them with the mood, not before the boss that turns
+     * them breaks into its phase.
+     */
+    BoardDark next(EnemyMob[] enemies, BoardGround ground, boolean turned, int gameTime, double nowSeconds) {
         if (gameTime < this.lastGameTime) {
             this.over = Optional.empty();
         }
@@ -48,7 +52,11 @@ final class BoardDarkClock {
         }
         BoardMood mood = BoardMood.calm();
         boolean quietly = false;
+        boolean groundTurned = turned;
         for (EnemyMob enemy : enemies) {
+            if (enemy.accept(EnemyMobVisitor.AS_DEFINED).appearance().phase().turnShare() < PhaseTurn.BREAK_SHARE) {
+                groundTurned = this.dark.mood().groundTurned();
+            }
             BoardMood darker = mood.darker(this.moodOf(enemy.accept(EnemyMobVisitor.AS_DEFINED), gameTime, nowSeconds));
             if (darker != mood) {
                 mood = darker;
@@ -57,6 +65,7 @@ final class BoardDarkClock {
                 this.y = (float) enemy.getY();
             }
         }
+        mood = mood.withGroundTurned(groundTurned);
         if (quietly && this.dark.isSettled() && !this.dark.mood().equals(mood)) {
             this.dark = BoardDark.settled(mood);
         }

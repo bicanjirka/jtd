@@ -118,10 +118,21 @@ public final class GroundPainter {
         paintGround(g2, Layout.of(ground, scale, width, height));
     }
 
-    /** Between walls the floor is bare: the motif lies only on the cells they run round. */
     private static void paintGround(Graphics2D g2, Layout layout) {
+        paintGround(g2, layout, false);
+    }
+
+    private static void paintGround(Graphics2D g2, Layout layout, boolean turned) {
         g2.setColor(new Color(layout.ground().floorRgb()));
         g2.fillRect(0, 0, layout.width(), layout.height());
+        paintMotif(g2, layout, turned);
+        GroundSignPainter.paint(g2, layout.signs(), layout.ground(), layout.scale());
+        WallPainter.paint(g2, layout);
+        paintHaze(g2, layout.ground(), layout.width(), layout.height());
+    }
+
+    /** Between walls the floor is bare: the motif, {@code turned} over or not, lies only on the cells they run round. */
+    static void paintMotif(Graphics2D g2, Layout layout, boolean turned) {
         Shape clip = g2.getClip();
         if (!layout.walls().isNone()) {
             Path2D.Double free = new Path2D.Double();
@@ -129,11 +140,8 @@ public final class GroundPainter {
             layout.walls().free().forEach(cell -> free.append(new Rectangle(cell.x() * scale, cell.y() * scale, scale, scale), false));
             g2.clip(free);
         }
-        GroundMotifs.paint(g2, layout.ground(), layout.scale(), layout.width(), layout.height());
+        GroundMotifs.paint(g2, layout.ground(), turned, layout.scale(), layout.width(), layout.height());
         g2.setClip(clip);
-        GroundSignPainter.paint(g2, layout.signs(), layout.ground(), layout.scale());
-        WallPainter.paint(g2, layout);
-        paintHaze(g2, layout.ground(), layout.width(), layout.height());
     }
 
     /**
@@ -152,6 +160,11 @@ public final class GroundPainter {
     /** {@code layout}'s floor, its motif and its air, with no walls on it. */
     static void paintUnwalled(Graphics2D g2, Layout layout) {
         paintGround(g2, layout.withWalls(WallPlan.none()));
+    }
+
+    /** {@code layout}'s ground with its motif turned over. */
+    static void paintTurnedOver(Graphics2D g2, Layout layout) {
+        paintGround(g2, layout, true);
     }
 
     /** {@code layout}'s floor, its walls and its air, with no motif on it. */

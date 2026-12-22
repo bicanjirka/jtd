@@ -343,7 +343,9 @@ of its own:
   restores as any enemy's: no more than the hex's points, so one cast never takes more than that off it.
 - **Phases:** it may fight in several. A row of dots past its health bar counts them, filled for those it has come to
   and hollow for those ahead, whatever begins them. Gold notches on its health bar mark the health at which the ones ahead begin, and
-  healing undoes none; a gold lock marks one no heal takes it back past. Each phase may darken the board's ground, whose
+  healing undoes none; a gold lock marks one no heal takes it back past. While a boss winds up a turn of time
+  for the whole board, a blue pin on the bar marks the health it will go back to if nothing more hits it, and every lane's
+  chevrons run backwards. Each phase may darken the board's ground, whose
   light returns when the boss falls, or a moment after. What it does only in some of its phases it never does in another: a cast it was
   winding up as such a phase ended is lost.
 - **The standstill:** as its last phase begins the game stands still for 2.4 seconds, or once it is out of the ice if it

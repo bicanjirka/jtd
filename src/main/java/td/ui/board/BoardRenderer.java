@@ -185,7 +185,7 @@ public final class BoardRenderer {
                 lanes.markers(), scene,
                 enemySheet, towerSheet, CellFrameBuilder.grid(level.cells(), this.cellGridShown), level.ground(),
                 shadowsOf(sprites), this.lightClock.next(effectFrameBuilder.nukeFlashes(), animationSeconds),
-                this.darkClock.next(enemies, level.ground(), gameTime, animationSeconds),
+                this.darkClock.next(enemies, level.ground(), lanes.turned(), gameTime, animationSeconds),
                 lanes.plan());
     }
 

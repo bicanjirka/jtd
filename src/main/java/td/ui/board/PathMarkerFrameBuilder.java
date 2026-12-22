@@ -1,25 +1,36 @@
 package td.ui.board;
 
+import td.enemy.CastEnd;
+import td.enemy.EnemyMob;
+import td.enemy.EnemyMobVisitor;
+import td.enemy.MobCasting;
 import td.path.ArcLengthPath;
 import td.path.PathColor;
 import td.path.PathPose;
+import td.ui.paint.Easing;
+import td.ui.paint.MomentLength;
 import td.ui.render.PathMarkerBrightness;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.PathMarkerShape;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Describes each path as a dim dash trail tracing its whole course and chevrons travelling along it, placed by arc length
  * along its real geometry - the same {@link ArcLengthPath} enemies walk. Each layer's look is one {@link MarkerStyle}
- * constant, and every marker has a facing.
+ * constant, and every marker has a facing. While a boss winds time up the chevrons run back, by one gap between two of
+ * them in all: they are alike, so the marks stand where they would have stood without it once it is wound up.
  */
 final class PathMarkerFrameBuilder {
 
     // Half a baseline enemy's pace at normal speed; deliberately not derived from simulation
     // constants.
     private static final float MOVING_CELLS_PER_SECOND = 0.4f;
+
+    /** How long they take to run on to where they would be when a turn of time is broken half wound up. */
+    private static final int FREED_TICKS = MomentLength.LONG.ticks();
 
     private static final MarkerStyle STATIC =
             MarkerStyle.of(PathMarkerShape.DASH, PathMarkerBrightness.STATIC, 0.5f, 0.053f);
@@ -29,25 +40,50 @@ final class PathMarkerFrameBuilder {
     private PathMarkerFrameBuilder() {
     }
 
-    /** The markers of every lane {@code lanes} has, in their order. */
-    static List<PathMarkerDraw> build(LaneSketch lanes, int scale, double animationSeconds) {
+    /**
+     * The markers of every lane {@code lanes} has, in their order, the chevrons run back by {@code ranBack} of the gap
+     * between two.
+     */
+    static List<PathMarkerDraw> build(LaneSketch lanes, int scale, double animationSeconds, double ranBack) {
         List<PathMarkerDraw> draws = new ArrayList<>();
         for (LaneSketch.Course course : lanes.courses()) {
-            addLayer(draws, course.line(), course.color(), scale, STATIC, 0.0);
-            addLayer(draws, course.line(), course.color(), scale, MOVING, animationSeconds * MOVING_CELLS_PER_SECOND * scale);
+            addLayer(draws, course.line(), course.color(), scale, STATIC, 0.0, 0.0);
+            addLayer(draws, course.line(), course.color(), scale, MOVING, animationSeconds * MOVING_CELLS_PER_SECOND * scale,
+                    ranBack);
         }
         return draws;
     }
 
+    /**
+     * How far the chevrons have run back, in gaps between two of them, as {@code enemies} wind time up: from 0 as a
+     * wind-up begins to 1, which looks the same, as it is whole, and from wherever it was broken on to 0 again.
+     */
+    static double ranBack(EnemyMob[] enemies, int gameTime, double interpolationAlpha) {
+        double back = 0;
+        for (EnemyMob enemy : enemies) {
+            MobCasting casting = enemy.accept(EnemyMobVisitor.AS_DEFINED).moments().casting();
+            if (casting.turnsTime()) {
+                back += Easing.inOut(casting.woundUpAt(gameTime, interpolationAlpha));
+                continue;
+            }
+            Optional<CastEnd> cut = casting.turnCutWithin(gameTime, FREED_TICKS);
+            if (cut.isPresent()) {
+                double freed = (gameTime - cut.get().tick() + interpolationAlpha) / FREED_TICKS;
+                back += Easing.inOut(cut.get().windUp().fill()) * (1 - Easing.inOut(freed));
+            }
+        }
+        return back;
+    }
+
     private static void addLayer(List<PathMarkerDraw> draws, ArcLengthPath polyline, PathColor color, int scale,
-            MarkerStyle style, double offset) {
+            MarkerStyle style, double offset, double ranBack) {
         float targetSpacing = style.spacingCells() * scale;
         int count = Math.max(1, (int) Math.round(polyline.totalLength() / targetSpacing));
         // Total length over count keeps spacing uniform with no seam at the wrap.
         double spacing = polyline.totalLength() / (double) count;
         float size = style.sizeCells() * scale;
         for (int i = 0; i < count; i++) {
-            double along = mod(i * spacing + offset, polyline.totalLength());
+            double along = mod((i - ranBack) * spacing + offset, polyline.totalLength());
             PathPose pose = polyline.poseAt(along);
             draws.add(new PathMarkerDraw(style.shape(), style.brightness(), color, (float) pose.position().x(),
                     (float) pose.position().y(), pose.facingRadians(), size, 1f));

@@ -86,7 +86,9 @@ final class EnemyBarsFrameBuilder {
     }
 
     private static EnemyBarsDraw.Bar healthBar(DefinedEnemyMob mob, float health, int gameTime, double interpolationAlpha) {
-        EnemyBarsDraw.Bar bar = new EnemyBarsDraw.Bar(EnemyBarLook.HEALTH, health);
+        OptionalDouble backTo = mob.appearance().turnsBackTo();
+        EnemyBarsDraw.Bar plain = new EnemyBarsDraw.Bar(EnemyBarLook.HEALTH, health);
+        EnemyBarsDraw.Bar bar = backTo.isPresent() ? plain.withBackTo(backTo) : plain;
         List<Float> ahead = withSheddingAhead(mob, mob.appearance().phase().marksAhead());
         EnemyBarsDraw.Bar notched = ahead.isEmpty() ? bar : bar.withNotches(ahead);
         OptionalDouble sealed = mob.appearance().phase().sealedAt();

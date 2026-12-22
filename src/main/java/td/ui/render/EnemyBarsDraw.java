@@ -2,6 +2,7 @@ package td.ui.render;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 /**
  * The bars under a live enemy, stacked downward on one track.
@@ -54,9 +55,10 @@ public record EnemyBarsDraw(float x, float y, float width, float alpha, List<Bar
      * @param seal  the lock on it, if there is one
      * @param notches where along it something waits, as shares of its width: the phases still ahead of a boss
      * @param doom    the part of it a Doom will take as it ends; none on every bar but health
+     * @param backTo  where along it a turn of time being wound up will bring it back to; empty but on such a caster's health
      */
     public record Bar(EnemyBarLook look, float fill, BarMark mark, Optional<MarkerLook> gives, List<Float> notches,
-                      Optional<Seal> seal, Doom doom) {
+                      Optional<Seal> seal, Doom doom, OptionalDouble backTo) {
 
         public Bar {
             notches = List.copyOf(notches);
@@ -74,19 +76,23 @@ public record EnemyBarsDraw(float x, float y, float width, float alpha, List<Bar
 
         /** A cast's bar. */
         public Bar(EnemyBarLook look, float fill, BarMark mark, Optional<MarkerLook> gives) {
-            this(look, fill, mark, gives, List.of(), Optional.empty(), Doom.none());
+            this(look, fill, mark, gives, List.of(), Optional.empty(), Doom.none(), OptionalDouble.empty());
         }
 
         public Bar withNotches(List<Float> at) {
-            return new Bar(this.look, this.fill, this.mark, this.gives, at, this.seal, this.doom);
+            return new Bar(this.look, this.fill, this.mark, this.gives, at, this.seal, this.doom, this.backTo);
         }
 
         public Bar withSeal(Seal on) {
-            return new Bar(this.look, this.fill, this.mark, this.gives, this.notches, Optional.of(on), this.doom);
+            return new Bar(this.look, this.fill, this.mark, this.gives, this.notches, Optional.of(on), this.doom, this.backTo);
         }
 
         public Bar withDoom(Doom taken) {
-            return new Bar(this.look, this.fill, this.mark, this.gives, this.notches, this.seal, taken);
+            return new Bar(this.look, this.fill, this.mark, this.gives, this.notches, this.seal, taken, this.backTo);
+        }
+
+        public Bar withBackTo(OptionalDouble at) {
+            return new Bar(this.look, this.fill, this.mark, this.gives, this.notches, this.seal, this.doom, at);
         }
     }
 

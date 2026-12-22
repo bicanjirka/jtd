@@ -26,6 +26,11 @@ public final class RestoreGate {
         return this.live.has(EffectKind.BACKLASH);
     }
 
+    /** What {@link #health} would take of {@code units} now; nothing is spent. */
+    public int wouldTake(int units) {
+        return units <= 0 ? 0 : this.live.find(EffectKind.BACKLASH).map(hex -> poolOf(hex).taking(units).struck()).orElse(0);
+    }
+
     /** What is taken of {@code units} of health about to come back. */
     public Turn health(int units) {
         // Asked for every regenerating enemy every tick: with no hex on it nothing is built.

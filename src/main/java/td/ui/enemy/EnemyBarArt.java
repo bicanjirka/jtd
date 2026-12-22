@@ -21,11 +21,13 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 import java.util.List;
+import java.util.OptionalInt;
 
 /**
  * Paints the bars under an enemy as symbols, flat and in their own light, on one dark plate with cut corners, whose rim
  * is what keeps the bars of two enemies side by side apart. Health comes first, its doomed part, at its end, in the
- * Doom's colour, with the Doom's skull before it when that is all of it; then a shield, then a cast in its own colour.
+ * Doom's colour, with the Doom's skull before it when that is all of it, and what a turn of time wound up will bring back, past
+ * its end, in that cast's colour up to a pin; then a shield, then a cast in its own colour.
  * What is lost keeps a dark tone of its own, so it is never taken for the plate of a neighbour. Every height and edge is a whole number of screen pixels, so a row never blurs; a
  * plate and a row are each a kept picture, so a crowd of bars is placed, not filled.
  */
@@ -61,6 +63,13 @@ final class EnemyBarArt {
     private static final Color HEALTH_LOST = new Color(0x6e3530);
     /** How far the empty part of any other row leans from its fill to the plate. */
     private static final float LOST_LEAN = 0.72f;
+    private static final Color BACK = EnemyLooks.barColor(new EnemyBarsDraw.Bar(EnemyBarLook.CAST_REWIND, 0f));
+    /** How far what is to come back leans to the plate: it is not there yet. */
+    private static final float BACK_LEAN = 0.4f;
+    private static final float PIN_WIDTH = 0.8f;
+    /** How wide its head is to each side, and how high it stands over the row. */
+    private static final float PIN_HEAD = 1.7f;
+    private static final float PIN_HIGH = 1.6f;
     private static final Color DOOM = MarkerLooks.color(MarkerLook.DOOM);
     /** The skull before a health bar its Doom will empty, as tall as this many health bars. */
     private static final float SKULL_HEIGHTS = 2.2f;
@@ -81,8 +90,12 @@ final class EnemyBarArt {
     private record Dots(EnemyBarsDraw.PhaseDots phases, float radius, float stroke) {
     }
 
-    /** How wide a bar is in screen pixels, how many of them are filled and doomed, and where it is notched. */
-    private record Steps(int width, int filled, int doomed, List<Float> notches) {
+    /** How wide a bar is in screen pixels, what fills it, and where it is notched. */
+    private record Steps(int width, Filling filling, List<Float> notches) {
+    }
+
+    /** How many of a bar's screen pixels are filled, how many of those are doomed, and how many will be filled once turned back. */
+    private record Filling(int filled, int doomed, OptionalInt back) {
     }
 
     private EnemyBarArt() {
@@ -135,7 +148,9 @@ final class EnemyBarArt {
         float middle = top + height / 2f;
         int filled = filledPixels(bar.fill(), width);
         int doomed = bar.doom().kills() ? filled : Math.min(filled, filledPixels(bar.doom().share(), width));
-        Look look = new Look(bar.look(), EnemyLooks.barColor(bar).getRGB(), new Steps(width, filled, doomed, bar.notches()),
+        OptionalInt back = bar.backTo().isPresent() ? OptionalInt.of(filledPixels((float) bar.backTo().getAsDouble(), width))
+                : OptionalInt.empty();
+        Look look = new Look(bar.look(), EnemyLooks.barColor(bar).getRGB(), new Steps(width, new Filling(filled, doomed, back), bar.notches()),
                 bar.mark());
         float reach = reachOf(bar.look(), half);
         Stamps.paint(g2, look, bars.x(), top, -half - reach, -reach, half + reach + MARK_GAP + MARK_RADIUS * 2, height + reach,
@@ -229,7 +244,7 @@ final class EnemyBarArt {
 
     /** A row's fill from the origin down, {@code height} tall, and what is marked on it. */
     private static void draw(Graphics2D g, Look look, float half, float height) {
-        float fill = look.steps().filled() / (float) look.steps().width();
+        float fill = look.steps().filling().filled() / (float) look.steps().width();
         boolean released = look.look() == EnemyBarLook.CAST_RELEASED;
         Color ink = released ? Color.WHITE : new Color(look.rgb(), true);
         double zoom = zoomOf(g);
@@ -238,12 +253,20 @@ final class EnemyBarArt {
         g.fill(new Rectangle2D.Float(end, 0, half - end, height));
         g.setColor(ink);
         g.fill(new Rectangle2D.Float(-half, 0, end + half, height));
-        if (look.steps().doomed() > 0) {
-            float from = onPixel(-half + half * 2 * (look.steps().filled() - look.steps().doomed()) / look.steps().width(), zoom);
+        if (look.steps().filling().doomed() > 0) {
+            float from = onPixel(-half + half * 2 * (look.steps().filling().filled() - look.steps().filling().doomed()) / look.steps().width(), zoom);
             g.setColor(DOOM);
             g.fill(new Rectangle2D.Float(from, 0, end - from, height));
         }
+        float back = -half + half * 2 * look.steps().filling().back().orElse(0) / look.steps().width();
+        if (look.steps().filling().back().isPresent() && back > end) {
+            g.setColor(Tones.toward(BACK, PLATE, BACK_LEAN));
+            g.fill(new Rectangle2D.Float(end, 0, back - end, height));
+        }
         look.steps().notches().forEach(at -> notch(g, -half + half * 2 * at, height));
+        if (look.steps().filling().back().isPresent()) {
+            pin(g, back, height);
+        }
         if (released) {
             Glows.paint(g, 0, height / 2, half * RELEASE_GLOW_SHARE * 2, Color.WHITE, RELEASE_GLOW_ALPHA);
         }
@@ -275,6 +298,24 @@ final class EnemyBarArt {
         g.fill(new Rectangle2D.Float(x - wide, -NOTCH_STANDS_OUT, wide * 2, height + NOTCH_STANDS_OUT * 2));
         g.setColor(NOTCH);
         g.fill(new Rectangle2D.Float(x - wide / 2, -NOTCH_STANDS_OUT, wide, height + NOTCH_STANDS_OUT * 2));
+    }
+
+    /** A pin through a row {@code height} tall, its head pointing down on the row: where it will be filled to. */
+    private static void pin(Graphics2D g, float x, float height) {
+        float half = (float) Math.max(PIN_WIDTH, 1 / zoomOf(g)) / 2;
+        Path2D.Float pin = new Path2D.Float();
+        pin.moveTo(x - PIN_HEAD, -PIN_HIGH);
+        pin.lineTo(x + PIN_HEAD, -PIN_HIGH);
+        pin.lineTo(x + half, 0);
+        pin.lineTo(x + half, height);
+        pin.lineTo(x - half, height);
+        pin.lineTo(x - half, 0);
+        pin.closePath();
+        g.setStroke(new BasicStroke(RIM, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
+        g.setColor(EDGE);
+        g.draw(pin);
+        g.setColor(BACK);
+        g.fill(pin);
     }
 
     /** A diamond past the thread's end: hollow while the caster walks as it casts, filled while it stands. */

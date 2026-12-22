@@ -18,7 +18,8 @@
 - What an effect draws on an enemy is built by the frame builder of its place (`SignPlace.of`) and painted by that
   place's art, one draw record per effect.
 - A bar is a row in `EnemyBarsFrameBuilder.bars` and a colour in `EnemyLooks.barColor`; what may be drawn on it is its
-  `BarMark`, its notches, its seal and the phase dots beside a boss's health bar, each a component of `EnemyBarsDraw`.
+  `BarMark`, its notches, its seal, its Doom, where a turn of time brings it back to and the phase dots beside a boss's
+  health bar, each a component of `EnemyBarsDraw`.
 - An effect kind's look: its place in `SignPlace.of`, its case in `EffectMarkerLooks.of`, its row in
   `td.ui.paint.MarkerLooks` and its icon a row in `td.ui.paint.EffectPictograms`. A kind on the belt also takes its
   place in `SignBelt`'s order and its silhouette in `td.ui.paint.SignShapes`; which signs show, in what order, dimmed or

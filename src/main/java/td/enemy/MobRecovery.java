@@ -5,6 +5,10 @@ import td.stat.EnemyStat;
 import td.stat.StatCurves;
 import td.util.ThreadConfined;
 
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
+
 /**
  * What one live mob gets back on its own: a tick of regeneration, worth what spirit makes it, or a crumble when the
  * stat is below zero, and a rewind towards health it had before. Under Backlash what it would restore is dealt to it
@@ -88,6 +92,24 @@ final class MobRecovery {
         if (this.restore(this.health.rewindGain(windowTicks, this.restoreFactor()), "rewind", observer)) {
             this.moments.markPending(Moment.REWIND);
         }
+    }
+
+    /**
+     * The share of its full health that the turn of time {@code casting} winds up will leave it with, if nothing else
+     * changes its health until then; empty while it winds up none. What a Backlash on it takes does not come back; what
+     * that strikes it for is left out.
+     */
+    OptionalDouble turnsBackTo(MobCasting casting, MobLife life) {
+        Optional<TurnBackTimeAction> turn = casting.turnOfTime();
+        if (turn.isEmpty()) {
+            return OptionalDouble.empty();
+        }
+        OptionalInt left = casting.ticksLeft(this.stats.value(EnemyStat.CAST_SPEED));
+        if (left.isEmpty()) {
+            return OptionalDouble.empty();
+        }
+        int gain = this.health.rewindGainAfter(life.writtenDownIn(left.getAsInt()), turn.get().windowTicks(), this.restoreFactor());
+        return OptionalDouble.of((double) this.health.healedBy(this.effects.restoreLanding(gain)) / this.health.max());
     }
 
     /** Whether any of {@code gain} units came back at once, rather than none or all of it a strike of Backlash. */

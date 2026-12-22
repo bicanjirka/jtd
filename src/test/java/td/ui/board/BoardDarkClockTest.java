@@ -42,12 +42,12 @@ class BoardDarkClockTest {
         DefinedEnemyMob boss = EnemyFixtures.liveMob(WorldFixtures.newWorldOnStraightPath(), EnemyFixtures.simpleDefinition("boss")
                 .withPhases(Phases.startingIn(BLACK)).withMoodHeld(HELD_TICKS));
         EnemyMob[] enemies = {boss};
-        this.clock.next(enemies, GROUND, 1, 0);
+        this.clock.next(enemies, GROUND, false, 1, 0);
         boss.doDamage(Damage.physical(boss.getHealth()));
         boss.doTick(2);
 
-        BoardDark held = this.clock.next(enemies, GROUND, 2, HELD_SECONDS / 2);
-        BoardDark stopped = this.clock.next(enemies, GROUND, 2, 2 * HELD_SECONDS);
+        BoardDark held = this.clock.next(enemies, GROUND, false, 2, HELD_SECONDS / 2);
+        BoardDark stopped = this.clock.next(enemies, GROUND, false, 2, 2 * HELD_SECONDS);
 
         assertThat(held).isEqualTo(BoardDark.settled(BLACK));
         assertThat(stopped.mood()).isEqualTo(BoardMood.calm());

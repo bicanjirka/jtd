@@ -124,12 +124,26 @@ final class MobHealth {
 
     /** What turning health back to what it was {@code windowTicks} ago gives, worth {@code worth} times the difference. */
     int rewindGain(int windowTicks, float worth) {
-        return Math.round((this.ticksAgo(windowTicks) - this.current) * worth);
+        return this.gainTowards(this.ticksAgo(windowTicks), worth);
+    }
+
+    /** What {@link #rewindGain} will be once it was written down {@code more} times, if nothing changes it until then. */
+    int rewindGainAfter(int more, int windowTicks, float worth) {
+        return this.gainTowards((int) this.past.agoAfter(windowTicks, more).orElse(this.current), worth);
+    }
+
+    private int gainTowards(int then, float worth) {
+        return Math.round((then - this.current) * worth);
     }
 
     /** Adds {@code units} to health, never above what {@link #capHeals} allows; what does not fit is lost. */
     void heal(int units) {
-        this.current = Math.max(this.current, Math.min(this.ceiling, this.current + units));
+        this.current = this.healedBy(units);
+    }
+
+    /** What {@link #heal} would make it. */
+    int healedBy(int units) {
+        return Math.max(this.current, Math.min(this.ceiling, this.current + units));
     }
 
     /** Writes down health as it is now; called every {@link TickSamples#EVERY_TICKS} live ticks. */

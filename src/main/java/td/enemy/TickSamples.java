@@ -2,6 +2,7 @@ package td.enemy;
 
 import td.util.ThreadConfined;
 
+import java.util.OptionalDouble;
 import java.util.function.DoubleUnaryOperator;
 
 /**
@@ -36,6 +37,13 @@ final class TickSamples {
     double ago(int ticks) {
         int oldest = Math.max(0, this.written - this.kept.length);
         return this.kept[Math.max(oldest, this.indexOf(ticks)) % this.kept.length];
+    }
+
+    /** What {@link #ago} will say once {@code more} are written down; empty where that is one of those still to come. */
+    OptionalDouble agoAfter(int ticks, int more) {
+        int oldest = Math.max(0, this.written + more - this.kept.length);
+        int index = Math.max(oldest, this.indexOf(ticks) + more);
+        return index < this.written ? OptionalDouble.of(this.kept[index % this.kept.length]) : OptionalDouble.empty();
     }
 
     /** Each sample becomes what {@code as} makes of it. */

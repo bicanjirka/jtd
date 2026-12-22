@@ -25,6 +25,8 @@ public final class MobCasting {
     private Running running;
     // Null until a cast first ends; never exposed as null.
     private CastEnd lastEnd;
+    // Null until a turn of time was first let go before it was wound up; never exposed as null.
+    private CastEnd turnCut;
     private boolean breakPending;
 
     MobCasting() {
@@ -106,6 +108,9 @@ public final class MobCasting {
         Running ended = this.running;
         this.running = null;
         this.lastEnd = new CastEnd(ended.shown(), outcome, gameTime);
+        if (outcome == CastOutcome.BROKEN && ended.turnsTime()) {
+            this.turnCut = this.lastEnd;
+        }
         return ended.index;
     }
 
@@ -136,8 +141,11 @@ public final class MobCasting {
         return Optional.of(() -> claimed.claimed = false);
     }
 
-    /** Forgets every cast, as a mob that died does; nothing is said to have ended. */
-    void drop() {
+    /** Forgets every cast, as a mob that died by {@code gameTime} does; nothing but a turn of time is said to have ended. */
+    void drop(int gameTime) {
+        if (this.running != null && this.running.turnsTime()) {
+            this.turnCut = new CastEnd(this.running.shown(), CastOutcome.BROKEN, gameTime);
+        }
         this.running = null;
         this.waiting.clear();
         this.breakPending = false;
@@ -146,6 +154,33 @@ public final class MobCasting {
     /** Whether it stands still to cast. */
     boolean isFocused() {
         return this.running != null && this.running.stance() == CastStance.FOCUSED;
+    }
+
+    /** The turn of time it is winding up now. */
+    Optional<TurnBackTimeAction> turnOfTime() {
+        return this.running == null ? Optional.empty() : this.running.turnOfTime;
+    }
+
+    /** Whether it winds up a turn of time for the whole board. */
+    public boolean turnsTime() {
+        return this.running != null && this.running.turnsTime();
+    }
+
+    /**
+     * The last turn of time it wound up in part only, broken or lost with its life, if that ended no more than {@code
+     * ticks} before {@code gameTime}.
+     */
+    public Optional<CastEnd> turnCutWithin(int gameTime, int ticks) {
+        CastEnd cut = this.turnCut;
+        return cut != null && gameTime - cut.tick() <= ticks ? Optional.of(cut) : Optional.empty();
+    }
+
+    /** In how many ticks, each winding it up by {@code perTick}, the running cast is released; empty if none runs or none would. */
+    OptionalInt ticksLeft(float perTick) {
+        if (this.running == null || perTick <= 0f) {
+            return OptionalInt.empty();
+        }
+        return OptionalInt.of((int) Math.ceil((this.running.ability.cast().windUpTicks() - this.running.progressTicks) / perTick));
     }
 
     /** The cast it is winding up now. */
@@ -174,6 +209,8 @@ public final class MobCasting {
 
         private final int index;
         private final Ability ability;
+        /** What it does, if that is to turn time back for the whole board. */
+        private final Optional<TurnBackTimeAction> turnOfTime;
         private float progressTicks;
         // How much of that the last tick that wound it up brought, and which tick it was: a held cast has none this tick.
         private float lastTicks;
@@ -184,6 +221,11 @@ public final class MobCasting {
         private Running(int index, Ability ability) {
             this.index = index;
             this.ability = ability;
+            this.turnOfTime = Optional.of(ability.action()).filter(TurnBackTimeAction.class::isInstance).map(TurnBackTimeAction.class::cast);
+        }
+
+        private boolean turnsTime() {
+            return this.turnOfTime.isPresent();
         }
 
         private CastStance stance() {
