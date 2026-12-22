@@ -25,12 +25,13 @@ public final class AirStrikeMechanic implements MortarMechanic {
     static final int SHELLS = 3;
     static final float GAP_CELLS = 2f;
 
-    private final AbilityCharge charge = new AbilityCharge(
-            Ability.of(TowerTerm.AIR_STRIKE, TowerTerm.RANGING, COST).castByPlayer());
+    // Asked for every tick: one kept, so asking builds nothing.
+    private final Optional<AbilityCharge> charge = Optional.of(new AbilityCharge(
+            Ability.of(TowerTerm.AIR_STRIKE, TowerTerm.RANGING, COST).castByPlayer()));
 
     @Override
     public Optional<AbilityCharge> ability() {
-        return Optional.of(this.charge);
+        return this.charge;
     }
 
     @Override

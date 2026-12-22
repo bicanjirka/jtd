@@ -17,11 +17,15 @@ final class ActiveTowerStatuses {
 
     /**
      * Grants {@code status} at {@code nowTick}: a running copy of a status that adds takes its shots on top,
-     * any other is replaced. A timed status lasts its duration times {@code buffLength}; a shot status
-     * its shots, times {@code buffLength} when it is lengthened.
+     * any other is replaced, but a timed one by shots: what runs for a time is never cut short by a count of shots.
+     * A timed status lasts its duration times {@code buffLength}; a shot status its shots, times {@code buffLength}
+     * when it is lengthened.
      */
     void grant(TowerStatus status, int nowTick, float buffLength) {
         int running = this.indexOf(status.term());
+        if (running >= 0 && status.shots() > 0 && this.held.get(running).status().shots() == 0) {
+            return;
+        }
         int since = running >= 0 ? this.held.get(running).since() : nowTick;
         Held next = status.shots() > 0
                 ? Held.ofShots(status, since, status.lengthened() ? Math.round(status.shots() * buffLength) : status.shots())
@@ -109,6 +113,13 @@ final class ActiveTowerStatuses {
             }
         }
         return -1;
+    }
+
+    /** The tick a timed status of {@code term} ends; empty while it holds none, or one that lasts for shots. */
+    OptionalInt endsAt(TowerTerm term) {
+        int at = this.indexOf(term);
+        return at < 0 || this.held.get(at).status().shots() > 0 ? OptionalInt.empty()
+                : OptionalInt.of(this.held.get(at).endsAt());
     }
 
     /** Each held status as its pane shows it: a shot status by its shots left, a timed one by its clock. */

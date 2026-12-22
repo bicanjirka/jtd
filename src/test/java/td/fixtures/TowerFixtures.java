@@ -97,7 +97,7 @@ public final class TowerFixtures {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.OBELISK, ONE_NODE_TREE, ObeliskTower.BASE,
                 parts -> ObeliskFactory.of(parts, oneNode(mechanic), world.enemies(), world.waves(),
                         world.stoneSky(), world.enemies().laneBlocks(),
-                        () -> world.level().paths().stream().map(PathRuntime::path).toList())));
+                        () -> world.level().paths().stream().map(PathRuntime::lane).toList())));
     }
 
     /**
@@ -201,7 +201,7 @@ public final class TowerFixtures {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.AERIE, tree,
                 AerieTower.BASE, parts -> AerieFactory.of(parts, new OwnedMechanics<>(mechanics), world.enemies(),
                 world.watches().exits(), world.projectiles(), world.getBoard(),
-                () -> world.level().paths().stream().map(PathRuntime::path).toList())));
+                () -> world.level().paths().stream().map(PathRuntime::lane).toList())));
     }
 
     /** Fresh mechanics for a tower of the one-node tree, its node bringing {@code mechanic}. */

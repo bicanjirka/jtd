@@ -27,12 +27,13 @@ public final class LightfallMechanic implements BeaconMechanic {
     /** How long a thrown light stands. */
     static final int TICKS = Math.round(5f * TickRate.TICKS_PER_SECOND);
 
-    private final AbilityCharge charge = new AbilityCharge(
-            Ability.of(TowerTerm.LIGHTFALL, TowerTerm.RADIANCE, COST).castByPlayer());
+    // Asked for every tick: one kept, so asking builds nothing.
+    private final Optional<AbilityCharge> charge = Optional.of(new AbilityCharge(
+            Ability.of(TowerTerm.LIGHTFALL, TowerTerm.RADIANCE, COST).castByPlayer()));
 
     @Override
     public Optional<AbilityCharge> ability() {
-        return Optional.of(this.charge);
+        return this.charge;
     }
 
     @Override

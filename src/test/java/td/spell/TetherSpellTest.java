@@ -117,22 +117,27 @@ class TetherSpellTest {
     }
 
     @Test
-    void theStockStartsAtOneGrowsByARoundWonNeverPastTwoAndIsSpentOnlyByACastThatLanded() {
+    void theStockGrowsByARoundWonUpToItsCapAndIsSpentOnlyByACastThatLanded() {
         int atStart = this.tether.stock();
         this.tether.roundWon();
-        this.tether.roundWon();
+        int afterARound = this.tether.stock();
+        for (int round = 0; round < TetherSpell.MOST_STOCK; round++) {
+            this.tether.roundWon();
+        }
         int capped = this.tether.stock();
         DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 0);
         this.tether.cast(atCell(6, 6));
         int afterRefused = this.tether.stock();
-        this.tether.cast(SpellAim.on(enemy));
-        this.tether.cast(SpellAim.on(enemy));
-        boolean third = this.tether.cast(SpellAim.on(enemy));
+        for (int cast = 0; cast < TetherSpell.MOST_STOCK; cast++) {
+            this.tether.cast(SpellAim.on(enemy));
+        }
+        boolean pastTheStock = this.tether.cast(SpellAim.on(enemy));
 
-        assertThat(atStart).isEqualTo(1);
-        assertThat(capped).isEqualTo(2);
-        assertThat(afterRefused).isEqualTo(2);
-        assertThat(third).isFalse();
+        assertThat(atStart).isEqualTo(TetherSpell.STOCK_AT_START);
+        assertThat(afterARound).isEqualTo(Math.min(TetherSpell.MOST_STOCK, TetherSpell.STOCK_AT_START + 1));
+        assertThat(capped).isEqualTo(TetherSpell.MOST_STOCK);
+        assertThat(afterRefused).isEqualTo(TetherSpell.MOST_STOCK);
+        assertThat(pastTheStock).isFalse();
         assertThat(this.tether.stock()).isZero();
     }
 
@@ -151,6 +156,7 @@ class TetherSpellTest {
         assertThat(none).isEmpty();
         assertThat(plain.slots()).first().isEqualTo(new SpellSource.OfLevel(LevelSpell.TETHER));
         assertThat(plain.slots()).hasSize(2);
-        assertThat(plain.bar().slots().getFirst().ready()).as("the casts its stock holds").isEqualTo(2);
+        assertThat(plain.bar().slots().getFirst().ready()).as("the casts its stock holds")
+                .isEqualTo(Math.min(TetherSpell.MOST_STOCK, TetherSpell.STOCK_AT_START + 1));
     }
 }

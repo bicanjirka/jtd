@@ -3,7 +3,7 @@ package td.projectile;
 import org.junit.jupiter.api.Test;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
-import td.enemy.RiftErrands;
+import td.enemy.FloorErrands;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.WorldFixtures;
@@ -37,7 +37,7 @@ class MissileProjectileTest {
         MissileProjectile missile = missileAt(target, 0, guide);
 
         missile.doTick(1);
-        boolean taken = RiftErrands.take(target, 1000);
+        boolean taken = FloorErrands.take(target, 1000);
         fly(missile);
 
         assertThat(taken).isTrue();

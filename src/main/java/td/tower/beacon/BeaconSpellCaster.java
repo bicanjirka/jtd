@@ -38,6 +38,11 @@ final class BeaconSpellCaster implements SpellCaster {
     }
 
     @Override
+    public boolean ready() {
+        return this.lightfall.ready();
+    }
+
+    @Override
     public SpellOffer offer() {
         int since = this.lightfall.charge().map(AbilityCharge::readySince).orElse(0);
         return new SpellOffer(TowerTerm.LIGHTFALL, AimShape.CIRCLE, this.lightfall.ready(), since);

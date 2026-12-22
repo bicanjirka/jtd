@@ -12,4 +12,7 @@ public interface SpellHolder {
      * charge and casts nothing.
      */
     Optional<SpellCaster> spellCaster();
+
+    /** Whether it owns a spell with a charge ready to cast now: asked before its caster, it builds nothing. */
+    boolean spellReady();
 }

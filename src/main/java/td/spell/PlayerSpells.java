@@ -19,12 +19,14 @@ import java.util.Optional;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
  * The player's spells: the bar's slots, the casts the window asks for, and who casts them. A cast lands on the first
- * tick with enemies out after it was asked for, a wave's or ones no wave sent; the engine alone decides which tower casts it and on what, and a
- * cast with nothing valid to land on is refused and spends nothing. Only the game loop works it, but for
+ * tick after it was asked for if that tick has enemies out, a wave's or ones no wave sent, and is refused otherwise; the
+ * engine alone decides which tower casts it and on what, and a cast with nothing valid to land on is refused too. A
+ * refused cast spends nothing. Only the game loop works it, but for
  * {@link #request}, {@link #bar} and {@link #save}.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
@@ -37,6 +39,8 @@ public final class PlayerSpells {
     private final CastResolver resolver;
     private final BooleanSupplier castThemselves;
     private final Queue<CastRequest> requests = new ConcurrentLinkedQueue<>();
+    // Made once: the house caster runs on every tick.
+    private final Consumer<LevelSpell> castAtOwnAim = spell -> AutoCaster.castAtOwnAim(this.casterOf(spell));
     // In the order each source first had a spell to offer, with the casts refused so far.
     private final Map<SpellSource, Integer> slots = new LinkedHashMap<>();
     // The render pulse's slots, filled again each pulse and copied only into a bar that differs from the published one.
@@ -47,6 +51,8 @@ public final class PlayerSpells {
     private volatile boolean lastAimLands;
     // The tick the last castDue ran on: what a level's spell is cast on.
     private int now;
+    // The rounds over before the next, or the one out: what opens the level's advanced spell.
+    private int roundsDone;
 
     /**
      * The spells of {@code towers} and the ones {@code levelSpells} gives, cast on {@code enemies} on {@code board},
@@ -79,8 +85,8 @@ public final class PlayerSpells {
 
     /**
      * Each tick, before the towers' turns: what the level's spells hold lets go once its time is over; every cast asked
-     * for lands, or is dropped when {@code enemiesOut} is false; then, while the rule says so, every ready caster casts
-     * at its own aim. {@code gameTime} is the tick, {@code selection} the selected cell.
+     * for lands, or is refused, and so dropped, when {@code enemiesOut} is false; then, while the rule says so, every
+     * ready caster casts at its own aim. {@code gameTime} is the tick, {@code selection} the selected cell.
      */
     public void castDue(int gameTime, boolean enemiesOut, CellHighlight selection) {
         this.now = gameTime;
@@ -88,7 +94,7 @@ public final class PlayerSpells {
         this.breach.settle(gameTime);
         this.noteSlots();
         for (CastRequest cast = this.requests.poll(); cast != null; cast = this.requests.poll()) {
-            if (enemiesOut && !this.land(cast, selection)) {
+            if (!enemiesOut || !this.land(cast, selection)) {
                 this.slots.computeIfPresent(cast.source(), (_, refused) -> refused + 1);
             }
         }
@@ -104,10 +110,13 @@ public final class PlayerSpells {
 
     /** Every ready caster casts where its own targeting would: the balance tools' caster. */
     private void castOwnAims() {
-        this.towers.all().forEach(AutoCaster::castAtOwnAim);
+        List<Tower> all = this.towers.all();
+        for (int i = 0; i < all.size(); i++) {
+            AutoCaster.castAtOwnAim(all.get(i));
+        }
         LevelSpellSet level = this.levelSpells.get();
-        level.basic().ifPresent(spell -> AutoCaster.castAtOwnAim(this.casterOf(spell)));
-        level.advanced().ifPresent(spell -> AutoCaster.castAtOwnAim(this.casterOf(spell)));
+        level.basic().ifPresent(this.castAtOwnAim);
+        level.advanced().ifPresent(this.castAtOwnAim);
     }
 
     /**
@@ -158,8 +167,21 @@ public final class PlayerSpells {
             case SpellSource.OfLevel level -> ready.isEmpty() ? 0 : this.castsHeld(level.spell());
             case SpellSource.OfTower _ -> ready.size();
         };
-        return SpellBar.Slot.offering(source, offer.spell(), offer.shape()).withReady(count)
+        boolean locked = switch (source) {
+            case SpellSource.OfLevel level -> this.locked(level.spell());
+            case SpellSource.OfTower _ -> false;
+        };
+        SpellBar.Slot slot = SpellBar.Slot.offering(source, offer.spell(), offer.shape()).withReady(count)
                 .withCastsOnSelection(onSelection);
+        return locked ? slot.withOpensWith(this.levelSpells.get().advancedAfterWave() + 1) : slot;
+    }
+
+    /** Whether the level's spell {@code spell} waits for its round to be won before it opens. */
+    private boolean locked(LevelSpell spell) {
+        return switch (spell) {
+            case TETHER -> false;
+            case BREACH -> this.breach.locked();
+        };
     }
 
     /** How many casts of the level's spell {@code spell} are held now: its stock. */
@@ -172,15 +194,19 @@ public final class PlayerSpells {
 
     /**
      * Gives the level's spells their slots ahead of every other, and every tower type that owns a spell now a slot, at
-     * the bar's end, if it has none yet.
+     * the bar's end, if it has none yet. It runs on every tick and builds nothing but a slot: a tower of a type with a
+     * slot is not asked again.
      */
     private void noteSlots() {
-        if (this.slots.isEmpty()) {
+        if (this.slots.isEmpty() && this.levelSpells.get().offersAny()) {
             this.noteLevelSlots();
         }
-        for (Tower tower : this.towers.all()) {
-            if (tower.spellCaster().isPresent()
-                    && this.slots.putIfAbsent(new SpellSource.OfTower(tower.getType()), 0) == null) {
+        List<Tower> all = this.towers.all();
+        for (int i = 0; i < all.size(); i++) {
+            Tower tower = all.get(i);
+            SpellSource source = SpellSource.OfTower.of(tower.getType());
+            if (!this.slots.containsKey(source) && tower.spellCaster().isPresent()) {
+                this.slots.put(source, 0);
                 this.order = List.copyOf(this.slots.keySet());
             }
         }
@@ -198,13 +224,19 @@ public final class PlayerSpells {
         }
     }
 
-    /** A round won: the Tether gains a cast in stock, and what the level's spells hold lets go. */
+    /**
+     * A round won: the Tether gains a cast in stock, what the level's spells hold lets go, and the Breach opens once
+     * enough rounds are won.
+     */
     public void roundWon() {
         this.tether.roundWon();
+        this.roundsDone++;
+        this.breach.roundsDone(this.roundsDone, this.levelSpells.get().advancedAfterWave());
     }
 
     /** Round {@code round}, counted from 0, is sent: the Breach opens once enough rounds are won, and renews. */
     public void roundSent(int round) {
+        this.roundsDone = round;
         this.breach.roundSent(round, this.levelSpells.get().advancedAfterWave());
     }
 
@@ -234,10 +266,10 @@ public final class PlayerSpells {
     }
 
     /**
-     * Puts {@code saved} back: the level's slots first, then those, in their order, none refused, and {@code stock}
-     * casts of the Tether; a cast asked for before is dropped.
+     * Puts {@code saved} back: the level's slots first, then those, in their order, none refused, {@code stock} casts
+     * of the Tether, and the Breach as {@code roundsDone} rounds over leave it; a cast asked for before is dropped.
      */
-    public void restore(List<SpellSource> saved, int stock) {
+    public void restore(List<SpellSource> saved, int stock, int roundsDone) {
         this.requests.clear();
         this.slots.clear();
         this.noteLevelSlots();
@@ -245,6 +277,8 @@ public final class PlayerSpells {
         this.order = List.copyOf(this.slots.keySet());
         this.tether.restore(stock);
         this.breach.clear();
+        this.roundsDone = roundsDone;
+        this.breach.roundsDone(roundsDone, this.levelSpells.get().advancedAfterWave());
     }
 
     /** A level unloaded: no slot, no cast waiting, an empty bar, the Tether's stock as a level starts it. */
@@ -255,5 +289,6 @@ public final class PlayerSpells {
         this.bar = SpellBar.empty();
         this.tether.restore(TetherSpell.STOCK_AT_START);
         this.breach.clear();
+        this.roundsDone = 0;
     }
 }

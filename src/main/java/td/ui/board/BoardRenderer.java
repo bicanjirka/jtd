@@ -169,7 +169,8 @@ public final class BoardRenderer {
         Optional<CastRequest> aiming = this.aiming.get();
         List<Path> paths = level.paths().stream().map(PathRuntime::path).toList();
         List<PlacedDraw> aim = aiming.isPresent() ? AimFrameBuilder.build(this.world.spells().sight(aiming.get(),
-                highlight), paths, board.scale(), interpolationAlpha, board.maxY()) : List.of();
+                highlight), level.paths().stream().map(PathRuntime::lane).toList(), board.scale(), interpolationAlpha,
+                board.maxY()) : List.of();
         aim = withLevelSpells(aim, LevelSpellFrameBuilder.build(this.world.spells().tethers(), paths, board, gameTime,
                 interpolationAlpha));
         aim = withLevelSpells(aim, LevelSpellFrameBuilder.breaches(this.world.spells().breaches(), board, gameTime,

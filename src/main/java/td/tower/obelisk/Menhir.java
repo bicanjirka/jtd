@@ -7,7 +7,7 @@ import td.enemy.EnemyRegistry;
 import td.enemy.LaneBlock;
 import td.enemy.LaneBlocks;
 import td.path.ArcLengthPath;
-import td.path.Path;
+import td.path.Lane;
 import td.path.Vec2;
 import td.tower.AbilityBars;
 import td.tower.MomentMemory;
@@ -46,9 +46,11 @@ public final class Menhir {
     private final TowerHits hits;
     private final EnemyRegistry enemies;
     private final LaneBlocks blocks;
-    private final Supplier<List<Path>> paths;
+    private final Supplier<List<Lane>> paths;
     private final StoneSky sky;
     private final ObeliskSpellCaster caster;
+    // Asked for every tick: one kept, so asking builds nothing.
+    private final Optional<SpellCaster> offered;
     /** The stones standing, then the fallen ones a frame still shows, in the order they fell. */
     private List<Stone> stones = new ArrayList<>();
     /**
@@ -63,7 +65,7 @@ public final class Menhir {
     private ObeliskSpec field;
 
     Menhir(OwnedMechanics<ObeliskMechanic> mechanics, TowerParts parts, EnemyRegistry enemies, LaneBlocks blocks,
-           Supplier<List<Path>> paths, StoneSky sky) {
+           Supplier<List<Lane>> paths, StoneSky sky) {
         this.mechanics = mechanics;
         this.bars = parts.abilityBars();
         this.clock = parts.clock();
@@ -75,17 +77,19 @@ public final class Menhir {
         this.sky = sky;
         this.field = ObeliskSpec.from(this.site.viewpoint(0f));
         this.caster = new ObeliskSpellCaster(this, this.site, enemies);
+        this.offered = Optional.of(this.caster);
     }
 
     /** The player's way to drop its stones, while it owns the Menhir. */
     Optional<SpellCaster> caster() {
-        return this.owned() ? Optional.of(this.caster) : Optional.empty();
+        return this.owned() ? this.offered : Optional.empty();
     }
 
     /** The charge of the Menhir it owns, if it owns one. */
     Optional<AbilityCharge> charge() {
-        for (ObeliskMechanic mechanic : this.mechanics.all()) {
-            Optional<AbilityCharge> charge = mechanic.ability().filter(held -> held.ability().byPlayer());
+        List<ObeliskMechanic> all = this.mechanics.all();
+        for (int i = 0; i < all.size(); i++) {
+            Optional<AbilityCharge> charge = all.get(i).ability().filter(held -> held.ability().byPlayer());
             if (charge.isPresent()) {
                 return charge;
             }
@@ -111,7 +115,7 @@ public final class Menhir {
     }
 
     private List<ArcLengthPath> lanes() {
-        return this.paths.get().stream().flatMap(path -> ArcLengthPath.of(path).stream()).toList();
+        return this.paths.get().stream().flatMap(lane -> lane.course().stream()).toList();
     }
 
     /**
@@ -149,12 +153,12 @@ public final class Menhir {
      * before where that lane enters it, by lane index and distance along it.
      */
     List<AimMark> crowdAt(Vec2 place) {
-        List<Path> paths = this.paths.get();
+        List<Lane> paths = this.paths.get();
         double radius = LaneBlock.RADIUS_CELLS * this.cell();
         List<AimMark> stretches = new ArrayList<>();
         for (int index = 0; index < paths.size(); index++) {
             int lane = index;
-            ArcLengthPath.of(paths.get(index)).ifPresent(path -> {
+            paths.get(index).course().ifPresent(path -> {
                 for (ArcLengthPath.Span span : path.spansWithin(place.x(), place.y(), radius)) {
                     stretches.add(new AimMark.Stretch(lane, Math.max(0, span.from() - this.spread()), span.from(),
                             AimMark.StretchRole.CROWD));

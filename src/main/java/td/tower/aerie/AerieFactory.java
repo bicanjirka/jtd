@@ -3,7 +3,7 @@ package td.tower.aerie;
 import td.board.BoardGeometry;
 import td.enemy.EnemyRegistry;
 import td.enemy.ExitWatch;
-import td.path.Path;
+import td.path.Lane;
 import td.projectile.ProjectileRoster;
 import td.tower.TowerParts;
 import td.tower.upgrade.OwnedMechanics;
@@ -24,7 +24,7 @@ public final class AerieFactory {
      */
     public static AerieTower of(TowerParts parts, OwnedMechanics<AerieMechanic> mechanics, EnemyRegistry enemies,
                                 ExitWatch exitWatch, ProjectileRoster projectiles, BoardGeometry board,
-                                Supplier<List<Path>> lanes) {
+                                Supplier<List<Lane>> lanes) {
         AerieSpecCache specs = new AerieSpecCache(parts.site(), parts.published(), mechanics);
         AerieBrood brood = new AerieBrood(parts.published(), AerieTower.COOLDOWN_MAX, exitWatch);
         AerieIce ice = new AerieIce(parts.site(), parts.clock(), enemies, parts.hits());

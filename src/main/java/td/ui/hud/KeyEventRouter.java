@@ -14,6 +14,7 @@ import java.awt.KeyboardFocusManager;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.util.OptionalInt;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
@@ -94,21 +95,18 @@ public final class KeyEventRouter {
     }
 
     private void spellKey(KeyEvent evt, Phase phase) {
-        int digit = digitOf(evt.getKeyCode());
-        if (digit > 0) {
-            this.spells.spell(digit, phase, modifiersOf(evt), this.offer(evt));
-        }
+        digitOf(evt.getKeyCode()).ifPresent(digit -> this.spells.spell(digit, phase, modifiersOf(evt), this.offer(evt)));
     }
 
-    /** The digit {@code code} is, on the digit row or the numpad, from one to nine; zero for any other key. */
-    static int digitOf(int code) {
+    /** The digit {@code code} is, on the digit row or the numpad, from one to nine; empty for any other key. */
+    static OptionalInt digitOf(int code) {
         if (code >= KeyEvent.VK_1 && code <= KeyEvent.VK_9) {
-            return code - KeyEvent.VK_0;
+            return OptionalInt.of(code - KeyEvent.VK_0);
         }
         if (code >= KeyEvent.VK_NUMPAD1 && code <= KeyEvent.VK_NUMPAD9) {
-            return code - KeyEvent.VK_NUMPAD0;
+            return OptionalInt.of(code - KeyEvent.VK_NUMPAD0);
         }
-        return 0;
+        return OptionalInt.empty();
     }
 
     /** Ctrl+Shift+D anywhere in the window, Alt, and any other key, for the dev panel's own shortcuts. */

@@ -8,7 +8,7 @@ import java.util.List;
  * What a frame shows of the spell in the player's hand, in board pixels: what it would reach on the ground, and over it
  * what it would take and which tower would cast it. Red where a cast would not land.
  */
-public sealed interface AimDraw extends BoardDraw permits AimGroundDraw, AimSignDraw {
+public sealed interface AimDraw extends PlayerSpellDraw permits AimGroundDraw, AimSignDraw {
 
     /** Whether a cast there would land. */
     boolean valid();

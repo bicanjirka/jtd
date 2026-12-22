@@ -4,7 +4,7 @@ import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
 import td.path.ArcLengthPath;
-import td.path.Path;
+import td.path.Lane;
 import td.path.Vec2;
 import td.spell.AimSight;
 import td.tower.Tower;
@@ -42,8 +42,8 @@ final class AimFrameBuilder {
     private AimFrameBuilder() {
     }
 
-    /** The aim's draws, placed, a stretch on {@code paths}; none for a sight that shows nothing. */
-    static List<PlacedDraw> build(AimSight sight, List<Path> paths, int scale, double interpolationAlpha,
+    /** The aim's draws, placed, a stretch on its lane of {@code paths}; none for a sight that shows nothing. */
+    static List<PlacedDraw> build(AimSight sight, List<Lane> paths, int scale, double interpolationAlpha,
                                   float nearestFoot) {
         List<AimDraw.Ring> rings = new ArrayList<>();
         List<AimDraw.Ring> landings = new ArrayList<>();
@@ -139,11 +139,11 @@ final class AimFrameBuilder {
     }
 
     /** The stretch of its path {@code stretch} names, if that path is still there. */
-    private static Optional<AimDraw.Trail> trailOf(AimMark.Stretch stretch, List<Path> paths, int scale) {
+    private static Optional<AimDraw.Trail> trailOf(AimMark.Stretch stretch, List<Lane> paths, int scale) {
         if (stretch.pathIndex() >= paths.size()) {
             return Optional.empty();
         }
-        Optional<ArcLengthPath> lane = ArcLengthPath.of(paths.get(stretch.pathIndex()));
+        Optional<ArcLengthPath> lane = paths.get(stretch.pathIndex()).course();
         if (lane.isEmpty()) {
             return Optional.empty();
         }

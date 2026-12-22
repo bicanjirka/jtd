@@ -48,8 +48,9 @@ final class MortarSpellCaster implements SpellCaster {
 
     /** The charge of the Air Strike it owns, if it owns one. */
     private Optional<AbilityCharge> charge() {
-        for (MortarMechanic mechanic : this.mechanics.all()) {
-            Optional<AbilityCharge> charge = mechanic.ability().filter(held -> held.ability().byPlayer());
+        List<MortarMechanic> all = this.mechanics.all();
+        for (int i = 0; i < all.size(); i++) {
+            Optional<AbilityCharge> charge = all.get(i).ability().filter(held -> held.ability().byPlayer());
             if (charge.isPresent()) {
                 return charge;
             }
@@ -63,7 +64,8 @@ final class MortarSpellCaster implements SpellCaster {
     }
 
     /** Whether a charge is in and no strike is in the air. */
-    private boolean ready() {
+    @Override
+    public boolean ready() {
         return !this.strike.flying() && this.charge().filter(AbilityCharge::isReady).isPresent();
     }
 

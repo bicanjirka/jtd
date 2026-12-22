@@ -46,6 +46,8 @@ public final class BeaconLightfall {
     private final EnemyRegistry enemies;
     private final ZoneRoster zones;
     private final SpellCaster caster;
+    // Asked for every tick: one kept, so asking builds nothing.
+    private final Optional<SpellCaster> offered;
     /** The light it threw, while it stands; seen by the frame build, so published. */
     private volatile Optional<ThrownLight> thrown = Optional.empty();
     /** The hits each tower in its own light had landed when it last looked; a lookup, never walked. */
@@ -68,17 +70,19 @@ public final class BeaconLightfall {
         this.enemies = enemies;
         this.zones = zones;
         this.caster = new BeaconSpellCaster(this, this.published, towers);
+        this.offered = Optional.of(this.caster);
     }
 
     /** The player's caster of its Lightfall, while it owns one. */
     Optional<SpellCaster> caster() {
-        return this.owned() ? Optional.of(this.caster) : Optional.empty();
+        return this.owned() ? this.offered : Optional.empty();
     }
 
     /** The charge of the Lightfall it owns, if it owns one. */
     Optional<AbilityCharge> charge() {
-        for (BeaconMechanic mechanic : this.mechanics.all()) {
-            Optional<AbilityCharge> charge = mechanic.ability().filter(held -> held.ability().byPlayer());
+        List<BeaconMechanic> all = this.mechanics.all();
+        for (int i = 0; i < all.size(); i++) {
+            Optional<AbilityCharge> charge = all.get(i).ability().filter(held -> held.ability().byPlayer());
             if (charge.isPresent()) {
                 return charge;
             }

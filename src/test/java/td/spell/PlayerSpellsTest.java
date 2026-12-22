@@ -109,17 +109,18 @@ class PlayerSpellsTest {
     }
 
     @Test
-    void aCastAskedForOutsideARunningRoundIsDroppedNotKept() {
+    void aCastAskedForOutsideARunningRoundIsRefusedAndDroppedAndChangesNothingElse() {
         FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.CIRCLE, 0);
         this.built(caster, 2, 2);
-        this.spells.publishBar(CellHighlight.none());
+        SpellBar.Slot before = this.slot();
 
         this.spells.request(at(cell(8, 8)));
         this.spells.castDue(TICK, false, CellHighlight.none());
         this.spells.castDue(TICK, true, CellHighlight.none());
 
         assertThat(caster.casts()).isEmpty();
-        assertThat(this.slot().refusals()).isZero();
+        assertThat(caster.offer().ready()).isTrue();
+        assertThat(this.slot()).isEqualTo(before.withRefusals(before.refusals() + 1));
     }
 
     @Test
@@ -237,7 +238,7 @@ class PlayerSpellsTest {
         List<SpellSource> saved = this.spells.slots();
 
         this.spells.request(at(cell(8, 8)));
-        this.spells.restore(saved, 0);
+        this.spells.restore(saved, 0, 0);
         this.spells.castDue(TICK, true, CellHighlight.none());
 
         assertThat(saved).containsExactly(SOURCE);

@@ -53,7 +53,7 @@ public class TowerFactory {
         return new ComposedTower<>(new TowerBlueprint<>(Type.AERIE, AerieUpgrades.TREE, AerieTower.BASE,
                 parts -> AerieFactory.of(parts, new OwnedMechanics<>(AerieUpgrades.MECHANICS),
                         c.enemies(), c.watches().exits(), c.projectiles(), c.getBoard(),
-                        () -> c.level().paths().stream().map(PathRuntime::path).toList())), c, x, y, paid);
+                        () -> c.level().paths().stream().map(PathRuntime::lane).toList())), c, x, y, paid);
     }
 
     public static ComposedTower<BeaconTower> beacon(GameWorld c, int x, int y, int paid) {
@@ -79,7 +79,7 @@ public class TowerFactory {
         return new ComposedTower<>(new TowerBlueprint<>(Type.OBELISK, ObeliskUpgrades.TREE, ObeliskTower.BASE,
                 parts -> ObeliskFactory.of(parts, new OwnedMechanics<>(ObeliskUpgrades.MECHANICS),
                         c.enemies(), c.waves(), c.stoneSky(), c.enemies().laneBlocks(),
-                        () -> c.level().paths().stream().map(PathRuntime::path).toList())), c, x, y, paid);
+                        () -> c.level().paths().stream().map(PathRuntime::lane).toList())), c, x, y, paid);
     }
 
     public static ComposedTower<ScorcherTower> scorcher(GameWorld c, int x, int y, int paid) {

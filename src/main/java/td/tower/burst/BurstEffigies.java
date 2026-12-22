@@ -57,10 +57,10 @@ final class BurstEffigies {
                 .max(HIGHEST_RANK_THEN_HEALTHIEST);
     }
 
-    /** Whether an Effigy may bind {@code enemy}: one a tower may aim at that carries none yet. */
     /**
-     * Whether an Effigy may be cast on {@code enemy}. An enemy may still keep the effect off as it lands, as a held
-     * shield keeps every debuff off; no enemy can be asked that beforehand, so the cast learns it in {@link #bind}.
+     * Whether an Effigy may be cast on {@code enemy}: one a tower may aim at that carries none yet. An enemy may still
+     * keep the effect off as it lands, as a held shield keeps every debuff off; no enemy can be asked that beforehand,
+     * so the cast learns it in {@link #bind}.
      */
     static boolean bindable(EnemyMob enemy) {
         return enemy.canBeTargeted() && !enemy.hasEffect(EffectKind.EFFIGY);

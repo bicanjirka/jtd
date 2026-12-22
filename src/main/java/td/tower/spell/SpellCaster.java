@@ -11,6 +11,12 @@ public interface SpellCaster {
     /** What it offers now: its spell, its shape, and whether a charge is ready. */
     SpellOffer offer();
 
+    /**
+     * Whether a charge is ready to cast now, as {@link #offer} says: asked every tick, it builds nothing, so a caster with
+     * none ready costs nothing.
+     */
+    boolean ready();
+
     /** What a cast at {@code aim} would do, without casting. */
     AimPreview preview(SpellAim aim);
 

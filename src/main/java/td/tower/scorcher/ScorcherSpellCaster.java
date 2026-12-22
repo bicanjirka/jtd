@@ -31,6 +31,11 @@ final class ScorcherSpellCaster {
     private final TowerStatPublisher published;
     private final TowerSite site;
     private final LooseCaptives captives;
+    // The caster made last and the captive and charge it was made of: asked for every tick, it is made again only for
+    // others.
+    private Optional<Breakout> madeFor = Optional.empty();
+    private Optional<AbilityCharge> madeWith = Optional.empty();
+    private Optional<SpellCaster> made = Optional.empty();
 
     ScorcherSpellCaster(OwnedMechanics<ScorcherMechanic> mechanics, Supplier<ScorcherSpec> spec,
                         TowerStatPublisher published, TowerSite site, LooseCaptives captives) {
@@ -46,13 +51,23 @@ final class ScorcherSpellCaster {
      * captive and the charge as read now, so a change of its mechanics between two questions never makes them disagree.
      */
     Optional<SpellCaster> now() {
-        Optional<Breakout> breakout = this.spec.get().fuel().breakout();
-        for (ScorcherMechanic mechanic : this.mechanics.all()) {
-            if (mechanic.breaksLoose()) {
-                return mechanic.ability().flatMap(charge -> breakout.map(held -> new Held(held, charge)));
+        List<ScorcherMechanic> all = this.mechanics.all();
+        for (int i = 0; i < all.size(); i++) {
+            if (all.get(i).breaksLoose()) {
+                return this.madeOf(this.spec.get().fuel().breakout(), all.get(i).ability());
             }
         }
         return Optional.empty();
+    }
+
+    /** The caster of {@code breakout} paid by {@code charge}: the one made last, while it is of the same two. */
+    private Optional<SpellCaster> madeOf(Optional<Breakout> breakout, Optional<AbilityCharge> charge) {
+        if (!breakout.equals(this.madeFor) || !charge.equals(this.madeWith)) {
+            this.madeFor = breakout;
+            this.madeWith = charge;
+            this.made = charge.flatMap(held -> breakout.map(captive -> new Held(captive, held)));
+        }
+        return this.made;
     }
 
     /** How the player aims the captive {@code breakout} sets loose. */
@@ -122,7 +137,8 @@ final class ScorcherSpellCaster {
         }
 
         /** Whether a charge is ready and no captive is loose: one breaks loose at a time. */
-        private boolean ready() {
+        @Override
+        public boolean ready() {
             return this.charge.isReady() && !ScorcherSpellCaster.this.captives.anyLoose();
         }
     }

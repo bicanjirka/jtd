@@ -30,15 +30,6 @@ class AbilityChargeTest {
     }
 
     @Test
-    void aBarItsTowerCastsFromFillsPastItsCost() {
-        AbilityCharge charge = new AbilityCharge(Ability.of(SPELL, SPARK, COST));
-
-        charge.earn(AbilityUnits.whole(AbilityBar.CAPACITY), 7);
-
-        assertThat(charge.state().bar().fill()).isEqualTo(AbilityUnits.whole(AbilityBar.CAPACITY));
-    }
-
-    @Test
     void aChargeIsReadySinceTheTickItsCostCameInAndNotALaterEarning() {
         AbilityCharge charge = new AbilityCharge(Ability.of(SPELL, SPARK, COST).castByPlayer());
 

@@ -75,6 +75,11 @@ public final class FakeSpellCaster implements SpellCaster {
     }
 
     @Override
+    public boolean ready() {
+        return this.ready;
+    }
+
+    @Override
     public AimPreview preview(SpellAim aim) {
         boolean takes = aim.enemy().filter(enemy -> !this.refused.equals(Optional.of(enemy))).isPresent();
         return AimPreview.of(this.ready && (!this.shape.takesOneUnit() || takes), List.of());

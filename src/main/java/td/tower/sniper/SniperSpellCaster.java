@@ -34,7 +34,12 @@ final class SniperSpellCaster implements SpellCaster {
 
     /** Whether it owns a Long Shot now. */
     boolean owned() {
-        return this.longShot().isPresent();
+        return this.charge().isPresent();
+    }
+
+    @Override
+    public boolean ready() {
+        return this.charge().filter(AbilityCharge::isReady).isPresent() && !this.spells.aiming();
     }
 
     @Override
@@ -65,7 +70,19 @@ final class SniperSpellCaster implements SpellCaster {
     }
 
     private boolean ready(Owned owned) {
-        return owned.charge().isReady() && this.spells.aimedAt().isEmpty();
+        return owned.charge().isReady() && !this.spells.aiming();
+    }
+
+    /** The charge of the Long Shot it owns, if it owns one: read without building anything, as it is asked every tick. */
+    private Optional<AbilityCharge> charge() {
+        List<SniperMechanic> all = this.mechanics.all();
+        for (int i = 0; i < all.size(); i++) {
+            SniperMechanic mechanic = all.get(i);
+            if (mechanic.longShot().isPresent() && mechanic.ability().isPresent()) {
+                return mechanic.ability();
+            }
+        }
+        return Optional.empty();
     }
 
     /** The Long Shot it owns and the charge that pays for it, if it owns one. */

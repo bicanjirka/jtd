@@ -17,23 +17,27 @@ final class LongShotMechanic implements SniperMechanic {
 
     private final int cost;
     private final LongShot shot;
-    private final AbilityCharge charge;
+    // Asked for every tick: kept, so asking builds nothing.
+    private final Optional<LongShot> owned;
+    private final Optional<AbilityCharge> charge;
 
     /** Costs {@code cost} whole units of its bar and aims and deals as {@code shot} says. */
     LongShotMechanic(int cost, LongShot shot) {
         this.cost = cost;
         this.shot = shot;
-        this.charge = new AbilityCharge(Ability.of(TowerTerm.LONG_SHOT, TowerTerm.PATIENCE, cost).castByPlayer());
+        this.owned = Optional.of(shot);
+        this.charge = Optional.of(new AbilityCharge(Ability.of(TowerTerm.LONG_SHOT, TowerTerm.PATIENCE, cost)
+                .castByPlayer()));
     }
 
     @Override
     public Optional<AbilityCharge> ability() {
-        return Optional.of(this.charge);
+        return this.charge;
     }
 
     @Override
     public Optional<LongShot> longShot() {
-        return Optional.of(this.shot);
+        return this.owned;
     }
 
     @Override

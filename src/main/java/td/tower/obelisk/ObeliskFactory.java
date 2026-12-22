@@ -2,7 +2,7 @@ package td.tower.obelisk;
 
 import td.enemy.EnemyRegistry;
 import td.enemy.LaneBlocks;
-import td.path.Path;
+import td.path.Lane;
 import td.tower.TowerParts;
 import td.tower.upgrade.OwnedMechanics;
 import td.wave.WaveAnnouncer;
@@ -22,7 +22,7 @@ public final class ObeliskFactory {
      * {@code paths} gives.
      */
     public static ObeliskTower of(TowerParts parts, OwnedMechanics<ObeliskMechanic> mechanics, EnemyRegistry enemies,
-                                  WaveAnnouncer waves, StoneSky sky, LaneBlocks lanes, Supplier<List<Path>> paths) {
+                                  WaveAnnouncer waves, StoneSky sky, LaneBlocks lanes, Supplier<List<Lane>> paths) {
         return new ObeliskTower(parts, mechanics, enemies, waves, sky,
                 new Menhir(mechanics, parts, enemies, lanes, paths, sky));
     }

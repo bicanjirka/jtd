@@ -49,12 +49,12 @@ public class TowerRoster {
         this.board = board;
     }
 
-    /** A snapshot; later additions and removals don't show in it. */
     /** What pays these towers their XP for every walk that ends, to hand to the enemies. */
     public ExperienceAwarder experienceAwarder() {
         return new ExperienceAwarder(this);
     }
 
+    /** A snapshot; later additions and removals don't show in it. */
     public List<Tower> all() {
         return this.built.standing();
     }

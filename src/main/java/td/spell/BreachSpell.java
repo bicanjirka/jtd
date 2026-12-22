@@ -3,7 +3,8 @@ package td.spell;
 import td.board.BoardGeometry;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
-import td.enemy.RiftErrands;
+import td.enemy.FloorErrands;
+import td.path.FinishLine;
 import td.path.Vec2;
 import td.tower.spell.AimMark;
 import td.tower.spell.AimPreview;
@@ -23,7 +24,7 @@ import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 /**
- * The Breach: the floor of the rift opens in a circle and every enemy inside that walks on its feet, a Boss never, is
+ * The Breach: the floor opens in a circle and every enemy inside that walks on its feet, a Boss never, is
  * away for a while and then walks in again from the start of its lane. Locked until the level's advanced spell opens,
  * then once a round. Whether it was cast this round is fight state: a round sent again renews it.
  */
@@ -57,7 +58,8 @@ public final class BreachSpell implements SpellCaster {
         return new SpellOffer(LevelSpell.BREACH, AimShape.CIRCLE, this.ready(), 0);
     }
 
-    private boolean ready() {
+    @Override
+    public boolean ready() {
         return this.open && !this.castThisRound;
     }
 
@@ -80,8 +82,8 @@ public final class BreachSpell implements SpellCaster {
         List<BreachMark.Taken> taken = new ArrayList<>();
         for (EnemyMob enemy : this.takenAt(aim.at(), this.radius())) {
             Vec2 stood = enemy.position();
-            if (RiftErrands.take(enemy, AWAY_TICKS)) {
-                taken.add(new BreachMark.Taken(enemy, stood, RiftErrands.comesBackAt(enemy)));
+            if (FloorErrands.take(enemy, AWAY_TICKS)) {
+                taken.add(new BreachMark.Taken(enemy, stood, FloorErrands.comesBackAt(enemy)));
             }
         }
         this.castThisRound = true;
@@ -90,10 +92,14 @@ public final class BreachSpell implements SpellCaster {
         return true;
     }
 
-    /** Where the house caster opens it: under the enemy furthest along that it may take. */
+    /**
+     * Where the house caster opens it: once an enemy it may take is past the finish line, under the one furthest along,
+     * so it sends back the enemies about to leak.
+     */
     @Override
     public Optional<SpellAim> ownAim() {
-        return Arrays.stream(this.enemies.getEnemies()).filter(RiftErrands::mayTake)
+        return Arrays.stream(this.enemies.getEnemies())
+                .filter(enemy -> FinishLine.isPassedAt(enemy.pathShare()) && FloorErrands.mayTake(enemy))
                 .min(Comparator.comparingDouble(EnemyMob::distanceToExit)).map(enemy -> SpellAim.at(enemy.position()));
     }
 
@@ -120,7 +126,17 @@ public final class BreachSpell implements SpellCaster {
         this.marks = List.of();
     }
 
-    /** A level unloaded or put back: locked until a round is sent, nothing open. */
+    /** {@code done} rounds are over, the last of them won: it opens once {@code openAfter} are. */
+    void roundsDone(int done, int openAfter) {
+        this.open = done >= openAfter;
+    }
+
+    /** Any thread: whether the level has not opened it yet. */
+    boolean locked() {
+        return !this.open;
+    }
+
+    /** A level unloaded or put back: locked until it learns how many rounds are over, nothing open. */
     void clear() {
         this.open = false;
         this.castThisRound = false;
@@ -135,7 +151,7 @@ public final class BreachSpell implements SpellCaster {
     /** Every enemy the floor would take, whose centre is within {@code radius} of {@code at}. */
     private List<EnemyMob> takenAt(Vec2 at, float radius) {
         return Arrays.stream(this.enemies.getEnemies())
-                .filter(enemy -> Math.hypot(enemy.getX() - at.x(), enemy.getY() - at.y()) <= radius && RiftErrands.mayTake(enemy))
+                .filter(enemy -> Math.hypot(enemy.getX() - at.x(), enemy.getY() - at.y()) <= radius && FloorErrands.mayTake(enemy))
                 .toList();
     }
 }

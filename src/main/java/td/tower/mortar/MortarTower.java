@@ -69,6 +69,8 @@ public final class MortarTower implements TowerKind {
     private final MortarGuns guns;
     private final AirStrike strike;
     private final MortarSpellCaster caster;
+    // Asked for every tick: one kept, so asking builds nothing.
+    private final Optional<SpellCaster> offered;
     private final MortarScene scene;
     private final MortarSheet sheet;
     private final MortarNodeWords words;
@@ -81,6 +83,7 @@ public final class MortarTower implements TowerKind {
         this.guns = parts.guns();
         this.strike = parts.strike();
         this.caster = parts.caster();
+        this.offered = Optional.of(this.caster);
         this.scene = parts.scene();
         this.sheet = parts.sheet();
         this.words = parts.words();
@@ -163,7 +166,7 @@ public final class MortarTower implements TowerKind {
 
     @Override
     public Optional<SpellCaster> spellCaster() {
-        return this.caster.owned() ? Optional.of(this.caster) : Optional.empty();
+        return this.caster.owned() ? this.offered : Optional.empty();
     }
 
     @Override

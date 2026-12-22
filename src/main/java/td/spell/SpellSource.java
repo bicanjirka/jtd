@@ -4,8 +4,11 @@ import td.tower.Tower;
 import td.tower.TowerFactory;
 
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /** Where a spell on the bar comes from: the level itself, or one type of tower, whichever of its towers casts. */
 public sealed interface SpellSource {
@@ -19,12 +22,15 @@ public sealed interface SpellSource {
     /** Whether {@code tower} casts this source's spell, if it owns one. */
     boolean castBy(Tower tower);
 
+    /** Whether a level that gives {@code level} has this source: a tower's always, a level's spell only if it gives it. */
+    boolean offeredBy(LevelSpellSet level);
+
     /** The source a save named {@code word}, if it names one. */
     static Optional<SpellSource> ofWord(String word) {
         return Arrays.stream(LevelSpell.values()).map(OfLevel::new).<SpellSource>map(source -> source)
                 .filter(source -> source.word().equals(word)).findFirst()
                 .or(() -> Arrays.stream(TowerFactory.Type.values()).filter(type -> type.name().equals(word)).findFirst()
-                        .map(OfTower::new));
+                        .map(OfTower::of));
     }
 
     /** A spell the level gives. */
@@ -45,6 +51,11 @@ public sealed interface SpellSource {
         public boolean castBy(Tower tower) {
             return false;
         }
+
+        @Override
+        public boolean offeredBy(LevelSpellSet level) {
+            return level.offers(this.spell);
+        }
     }
 
     /** Every tower of {@code type}. */
@@ -52,6 +63,14 @@ public sealed interface SpellSource {
 
         /** The key of the first tower type, after the level's two. */
         private static final char FIRST_KEY = '3';
+        private static final Map<TowerFactory.Type, OfTower> EVERY = Arrays.stream(TowerFactory.Type.values())
+                .collect(Collectors.toMap(type -> type, OfTower::new, (first, _) -> first,
+                        () -> new EnumMap<>(TowerFactory.Type.class)));
+
+        /** The source of every tower of {@code type}, one kept for each type: asked for on every tick. */
+        public static OfTower of(TowerFactory.Type type) {
+            return EVERY.get(type);
+        }
 
         @Override
         public char key() {
@@ -66,6 +85,11 @@ public sealed interface SpellSource {
         @Override
         public boolean castBy(Tower tower) {
             return tower.getType() == this.type;
+        }
+
+        @Override
+        public boolean offeredBy(LevelSpellSet level) {
+            return true;
         }
     }
 }

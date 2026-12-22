@@ -28,6 +28,9 @@ final class BurstSpellCaster {
     private final Supplier<BurstSpec> spec;
     private final EnemyRegistry enemies;
     private final BurstParts parts;
+    // The caster made of the mechanics last read: asked for every tick, it is made again only once they change.
+    private List<BurstMechanic> madeFrom = List.of();
+    private Optional<SpellCaster> made = Optional.empty();
 
     BurstSpellCaster(OwnedMechanics<BurstMechanic> mechanics, Supplier<BurstSpec> spec, EnemyRegistry enemies,
                      BurstParts parts) {
@@ -38,18 +41,18 @@ final class BurstSpellCaster {
     }
 
     /**
-     * The caster of the player's spell it owns now, if it owns one: bound to that spell and its charge as read now, so
-     * a change of its mechanics between two questions never makes them disagree.
+     * The caster of the player's spell it owns now, if it owns one: bound to that spell and its charge as its mechanic
+     * holds them, so a change of its mechanics between two questions never makes them disagree.
      */
     Optional<SpellCaster> now() {
-        for (BurstMechanic mechanic : this.mechanics.all()) {
-            Optional<BurstSpell> spell = mechanic.playerSpell();
-            Optional<AbilityCharge> charge = mechanic.ability();
-            if (spell.isPresent() && charge.isPresent()) {
-                return Optional.of(new Held(spell.get(), charge.get()));
-            }
+        List<BurstMechanic> all = this.mechanics.all();
+        if (all != this.madeFrom) {
+            this.madeFrom = all;
+            this.made = all.stream().flatMap(mechanic -> mechanic.playerSpell()
+                    .flatMap(spell -> mechanic.ability().<SpellCaster>map(charge -> new Held(spell, charge))).stream())
+                    .findFirst();
         }
-        return Optional.empty();
+        return this.made;
     }
 
     /** One spell and the charge that pays for it. */
@@ -128,7 +131,8 @@ final class BurstSpellCaster {
         }
 
         /** Whether a charge is ready and the spell is free to cast: while a cloud stands, none other forms. */
-        private boolean ready() {
+        @Override
+        public boolean ready() {
             boolean atWork = switch (this.spell) {
                 case BurstSpell.Cloud _ -> BurstSpellCaster.this.parts.clouds().standing();
                 case BurstSpell.Effigy _ -> false;

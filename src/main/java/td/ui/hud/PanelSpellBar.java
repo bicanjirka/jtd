@@ -2,6 +2,7 @@ package td.ui.hud;
 
 import td.spell.SpellBar;
 import td.spell.SpellSource;
+import td.term.TermText;
 import td.tower.TowerFactory;
 import td.ui.control.BuyTileLook;
 import td.ui.control.ControlFace;
@@ -12,6 +13,7 @@ import td.ui.control.TileTag;
 import td.ui.paint.Hud;
 import td.ui.paint.SpellTileMarks;
 import td.ui.paint.TowerLooks;
+import td.ui.render.SheetLine;
 import td.ui.render.SheetTooltip;
 import td.ui.render.SpellLook;
 import td.ui.render.TooltipKey;
@@ -38,7 +40,8 @@ import java.util.function.Consumer;
 
 /**
  * The spell bar: one tile per slot of the book, in the slots' order, drawn as a tower tile is. A tile wears its spell's
- * mark, its key on the chip and its count of ready charges on the tag; with none ready it is dimmed. The bar is as wide
+ * mark, its key on the chip and its count of ready charges on the tag; with none ready it is dimmed, and a spell the
+ * level has not opened yet or no tower is left to cast shows no count. The bar is as wide
  * as its tiles and hidden while it has none. It shows what the engine published and never reads the engine.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
@@ -166,7 +169,8 @@ public final class PanelSpellBar extends JPanel {
         }
         ControlFace face = ControlFace.tile(this.flashing[i] ? Hud.SHORT : accentOf(slot.source(), look))
                 .withChip(String.valueOf(slot.source().key())).withDimmed(slot.state() != SpellBar.State.READY);
-        tile.setFace(slot.state() == SpellBar.State.EMPTY ? face : face.withTag(TileTag.ofCount(slot.ready())));
+        boolean counted = slot.state() == SpellBar.State.READY || slot.state() == SpellBar.State.CHARGING;
+        tile.setFace(counted ? face.withTag(TileTag.ofCount(slot.ready())) : face);
     }
 
     /**
@@ -194,7 +198,9 @@ public final class PanelSpellBar extends JPanel {
             return Optional.empty();
         }
         SpellBar.Slot shownSlot = slots.get(slot);
+        List<SheetLine> locked = shownSlot.opensWith().stream().<SheetLine>mapToObj(round -> SheetLine.Sentence.of(
+                TermText.of("locked until round " + round).asSentence())).toList();
         return shownSlot.offering().map(offer -> new SheetTooltip(TooltipKey.of("spell", shownSlot.source().word()),
-                TermSheets.of(offer.spell(), offer.spell().describe(), List.of())));
+                TermSheets.of(offer.spell(), offer.spell().describe(), locked)));
     }
 }

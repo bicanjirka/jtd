@@ -35,6 +35,11 @@ final class ObeliskSpellCaster implements SpellCaster {
     }
 
     @Override
+    public boolean ready() {
+        return this.menhir.ready();
+    }
+
+    @Override
     public SpellOffer offer() {
         int since = this.menhir.charge().map(AbilityCharge::readySince).orElse(0);
         return new SpellOffer(TowerTerm.MENHIR, AimShape.PATH_CELL, this.menhir.ready(), since);

@@ -90,6 +90,11 @@ final class SniperSpells implements SniperCasts {
         }
     }
 
+    /** Whether a Long Shot aims now, which holds the rifle silent. */
+    boolean aiming() {
+        return this.aim.isPresent();
+    }
+
     /** The enemy a Long Shot aims at now, which holds the rifle silent; empty while none does. */
     Optional<EnemyMob> aimedAt() {
         return this.aim.map(LongShotAim::target);

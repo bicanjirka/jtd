@@ -14,7 +14,7 @@ final class TowerAccounting {
     private final WaveAnnouncer waves;
     private final IntSupplier tick;
     private volatile TowerAccount account = TowerAccount.none();
-    // Read alone, by a Beacon that counts what landed since it last looked, so not part of the account.
+    // Read alone, by a tower that counts what others landed since it last looked, so not part of the account.
     private volatile int hitsLanded;
 
     /** @param tick the tick of the tower's latest turn, which stamps what it deals */

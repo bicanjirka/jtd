@@ -69,6 +69,14 @@ sealed interface RestoreProblem {
         }
     }
 
+    /** The level gives no such spell of its own. */
+    record NoSuchLevelSpell(String word) implements RestoreProblem {
+        @Override
+        public String text() {
+            return "Spell " + this.word + " (the level gives no such spell)";
+        }
+    }
+
     /** No Mortar took the saved magazine. */
     record MagazineNotLoaded(Point mortar) implements RestoreProblem {
         @Override

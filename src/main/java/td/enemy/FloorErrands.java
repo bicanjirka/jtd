@@ -4,15 +4,15 @@ import td.path.PathPose;
 import td.zone.ZoneKind;
 
 /**
- * The floor of the rift opening under enemies: one it takes is away for a while, alive and of its round but nowhere,
+ * The floor opening under enemies: one it takes is away for a while, alive and of its round but nowhere,
  * and then walks in again from the start of its lane with the health and every effect it left with. Only one that
  * walks its lane on its feet goes: never a Boss, nor one flying, Airborne or carried.
  */
-public final class RiftErrands {
+public final class FloorErrands {
 
     private static final Homecoming FROM_THE_START = (mob, _, _) -> mob.entersAgain();
 
-    private RiftErrands() {
+    private FloorErrands() {
     }
 
     /** Whether the floor would take {@code enemy} now: on the board, hidden or not, and walking its lane on its feet. */

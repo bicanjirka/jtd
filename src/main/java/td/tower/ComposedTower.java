@@ -226,7 +226,13 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
 
     @Override
     public Optional<SpellCaster> spellCaster() {
-        return this.made.kind().spellCaster().map(caster -> this.frozen ? new IcedSpellCaster(caster) : caster);
+        Optional<SpellCaster> held = this.made.kind().spellCaster();
+        return this.frozen ? held.map(IcedSpellCaster::new) : held;
+    }
+
+    @Override
+    public boolean spellReady() {
+        return !this.frozen && this.made.kind().spellCaster().filter(SpellCaster::ready).isPresent();
     }
 
     @Override
@@ -347,6 +353,11 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     @Override
     public void receiveStatus(TowerStatus status) {
         this.made.parts().statuses().grant(status);
+    }
+
+    @Override
+    public OptionalInt timedStatusEnd(TowerTerm term) {
+        return this.made.parts().statuses().endsAt(term);
     }
 
     @Override

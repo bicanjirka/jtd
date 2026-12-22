@@ -33,8 +33,9 @@ public final class MenhirMechanic implements ObeliskMechanic {
 
     private static final float CHAMPION_WEAR = 16f;
 
-    private final AbilityCharge charge = new AbilityCharge(
-            Ability.of(TowerTerm.MENHIR, TowerTerm.TITHE, COST).castByPlayer());
+    // Asked for every tick: one kept, so asking builds nothing.
+    private final Optional<AbilityCharge> charge = Optional.of(new AbilityCharge(
+            Ability.of(TowerTerm.MENHIR, TowerTerm.TITHE, COST).castByPlayer()));
 
     /** How much one enemy of {@code rank} waiting at it wears it a second: a Boss breaks it soon, the rest barely. */
     static float wearOf(Rank rank) {
@@ -52,7 +53,7 @@ public final class MenhirMechanic implements ObeliskMechanic {
 
     @Override
     public Optional<AbilityCharge> ability() {
-        return Optional.of(this.charge);
+        return this.charge;
     }
 
     @Override

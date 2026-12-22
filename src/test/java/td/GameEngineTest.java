@@ -78,6 +78,7 @@ import td.spell.CastRequest;
 import td.spell.LevelSpell;
 import td.spell.LevelSpellSet;
 import td.spell.SpellSource;
+import td.spell.TetherSpell;
 import td.stat.DisruptionAura;
 import td.stat.TowerFreeze;
 import td.stat.TowerFreezes;
@@ -328,6 +329,30 @@ class GameEngineTest {
     }
 
     @Test
+    void aCastAskedForOnceTheLevelIsDecidedIsRefusedThoughAnEnemyStillWalks() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("leaker")), 1000)
+                .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("leaker"))).withStartingLives(1));
+        engine.getGameWorld().playtestRules().setSpellsCastThemselves(false);
+        FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.CIRCLE, 0);
+        engine.getGameWorld().towers().add(FakeTower.casting(engine.getGameWorld(), 2, 2, caster));
+        CastRequest cast = new CastRequest(new SpellSource.OfTower(TowerFactory.Type.SNIPER), 0,
+                new AimInput.AtPoint(new Vec2(BoardFixtures.cellCenter(4), BoardFixtures.cellCenter(4))));
+        engine.nextWave();
+        int decided = tickUntilOver(engine, 2000);
+        EnemyFixtures.plainMob(engine.getGameWorld(), 100, 0);
+        engine.getGameWorld().spells().publishBar(CellHighlight.none());
+
+        engine.getGameWorld().spells().request(cast);
+        engine.doTick(decided + 1);
+        engine.getGameWorld().spells().publishBar(CellHighlight.none());
+
+        assertThat(engine.outcome()).isEqualTo(LevelOutcome.LOST);
+        assertThat(caster.casts()).isEmpty();
+        assertThat(engine.getGameWorld().spells().bar().slots().getFirst().refusals()).isEqualTo(1);
+    }
+
+    @Test
     void theTethersStockIsSavedWithTheRoundAndARestartPutsBackACastSpentInIt() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("slow"), RoundDefinition.of("slow")), 1000)
@@ -350,10 +375,10 @@ class GameEngineTest {
 
         engine.restartWave();
 
-        assertThat(afterARound).isEqualTo(2);
-        assertThat(beforeSending.spells().stock()).isEqualTo(2);
-        assertThat(afterACast).isEqualTo(1);
-        assertThat(engine.getGameWorld().spells().stock()).isEqualTo(2);
+        assertThat(afterARound).isEqualTo(Math.min(TetherSpell.MOST_STOCK, TetherSpell.STOCK_AT_START + 1));
+        assertThat(beforeSending.spells().stock()).isEqualTo(afterARound);
+        assertThat(afterACast).isEqualTo(afterARound - 1);
+        assertThat(engine.getGameWorld().spells().stock()).isEqualTo(afterARound);
     }
 
     @Test
@@ -2134,6 +2159,24 @@ class GameEngineTest {
     }
 
     @Test
+    void aSaveNamingASpellOfALevelsOwnThatTheLevelDoesNotGiveLoadsTheOtherSlotsAndNamesIt() {
+        LevelDefinition level = LevelFixtures.levelWith(List.of(RoundDefinition.of("still")), 100)
+                .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("still")))
+                .withSpells(LevelSpellSet.basic(LevelSpell.TETHER));
+        GameEngine loaded = FakeGameHost.newBoundEngine();
+        loaded.loadLevel(level);
+        String notGiven = new SpellSource.OfLevel(LevelSpell.BREACH).word();
+        GameSave save = GameSave.of(level.name(), 1, new EconomyState(100, 0, 5), List.of())
+                .withSpells(new SpellsSave(0, List.of(notGiven, "SNIPER")));
+
+        Optional<String> problem = loaded.restore(save);
+
+        assertThat(problem).hasValueSatisfying(text -> assertThat(text).contains(notGiven));
+        assertThat(loaded.getGameWorld().spells().slots()).containsExactly(new SpellSource.OfLevel(LevelSpell.TETHER),
+                new SpellSource.OfTower(TowerFactory.Type.SNIPER));
+    }
+
+    @Test
     void underTheRuleATowerCastsOnEnemiesNoWaveSent() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("still")), 1000)
@@ -2153,7 +2196,8 @@ class GameEngineTest {
     @Test
     void inPlayATowerHoldingAReadyChargeCastsNothingByItselfOverAWholeWave() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("2 walker")), 1000));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("2 plain")), 1000)
+                .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("plain"))));
         SpellAim own = SpellAim.at(new Vec2(BoardFixtures.cellCenter(4), BoardFixtures.cellCenter(4)));
         FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.CIRCLE, 0).aimingItselfAt(own);
         engine.getGameWorld().towers().add(FakeTower.casting(engine.getGameWorld(), 2, 2, caster));

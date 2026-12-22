@@ -1,6 +1,7 @@
 package td.spell;
 
 import org.junit.jupiter.api.Test;
+import td.cell.CellHighlight;
 import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.effect.DamageSink;
@@ -15,6 +16,7 @@ import td.enemy.SpawnParameters;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.LevelFixtures;
 import td.fixtures.WorldFixtures;
+import td.path.FinishLine;
 import td.path.Path;
 import td.path.Vec2;
 import td.tower.spell.SpellAim;
@@ -31,6 +33,8 @@ class BreachSpellTest {
     private static final int OPEN_AFTER = 3;
     /** How long an effect put on before the breach lasts: past the time away, not past it and the time after. */
     private static final int EFFECT_TICKS = BreachSpell.AWAY_TICKS + 20;
+    /** How long one enemy walks before a second sets out, so the breach under the first is far from the second. */
+    private static final int BEHIND_TICKS = 200;
     /** A cell of the crossing lanes' board, in pixels. */
     private static final int CELL = 40;
 
@@ -147,6 +151,27 @@ class BreachSpellTest {
     }
 
     @Test
+    void theHouseCasterOpensItOnlyOnceAnEnemyIsPastTheFinishLineAndUnderTheOneFurthestAlong() {
+        DefinedEnemyMob ahead = this.mob("ahead", Rank.GRUNT);
+        this.walk(BEHIND_TICKS);
+        DefinedEnemyMob behind = this.mob("behind", Rank.GRUNT);
+        this.open();
+        boolean castBefore = false;
+        while (!FinishLine.isPassedAt(ahead.pathShare())) {
+            AutoCaster.castAtOwnAim(this.breach);
+            castBefore |= !this.breach.marks().isEmpty();
+            this.walk(1);
+        }
+
+        AutoCaster.castAtOwnAim(this.breach);
+
+        assertThat(castBefore).isFalse();
+        assertThat(this.breach.marks()).singleElement().satisfies(mark -> assertThat(mark.taken())
+                .extracting(BreachMark.Taken::enemy).containsExactly(ahead));
+        assertThat(behind.validTarget()).isTrue();
+    }
+
+    @Test
     void itIsLockedUntilEnoughRoundsAreWonThenCastOnceARoundAndAgainTheRoundAfter() {
         DefinedEnemyMob enemy = this.walked(this.mob("walker", Rank.GRUNT));
         this.breach.roundSent(OPEN_AFTER - 1, OPEN_AFTER);
@@ -163,5 +188,35 @@ class BreachSpellTest {
         assertThat(first).isTrue();
         assertThat(second).isFalse();
         assertThat(nextRound).isTrue();
+    }
+
+    @Test
+    void itsSlotIsLockedWithTheRoundItOpensWithUntilEnoughRoundsAreWonAndOnceCastIsSpentNotLocked() {
+        this.world.installLevel(this.world.level()
+                .withSpells(LevelSpellSet.none().withAdvanced(LevelSpell.BREACH, OPEN_AFTER)));
+        PlayerSpells spells = this.world.spells();
+        DefinedEnemyMob enemy = this.walked(this.mob("walker", Rank.GRUNT));
+        spells.roundSent(OPEN_AFTER - 1);
+        SpellBar.Slot beforeItsRound = this.breachSlot();
+        spells.roundWon();
+        SpellBar.Slot onceWon = this.breachSlot();
+        spells.restore(spells.slots(), 0, OPEN_AFTER);
+        SpellBar.Slot putBack = this.breachSlot();
+        spells.roundSent(OPEN_AFTER);
+
+        spells.request(new CastRequest(new SpellSource.OfLevel(LevelSpell.BREACH), 0,
+                new AimInput.AtPoint(enemy.position())));
+        spells.castDue(this.tick, true, CellHighlight.none());
+
+        assertThat(beforeItsRound.state()).isEqualTo(SpellBar.State.LOCKED);
+        assertThat(beforeItsRound.opensWith()).hasValue(OPEN_AFTER + 1);
+        assertThat(List.of(onceWon, putBack)).extracting(SpellBar.Slot::state)
+                .containsOnly(SpellBar.State.READY);
+        assertThat(this.breachSlot().state()).isEqualTo(SpellBar.State.CHARGING);
+    }
+
+    private SpellBar.Slot breachSlot() {
+        this.world.spells().publishBar(CellHighlight.none());
+        return this.world.spells().bar().slots().getFirst();
     }
 }

@@ -12,7 +12,8 @@ import java.util.function.IntSupplier;
 
 /**
  * The statuses a tower holds, timed ones and shot charges: every change to them publishes what they add as one layer
- * of its stats. The same term restarts, a primed shot queues one more, different terms stack.
+ * of its stats. The same term restarts, but shots never cut a timed one short; a primed shot queues one more, different
+ * terms stack.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class TowerStatuses {
@@ -41,6 +42,11 @@ public final class TowerStatuses {
     /** The tick it began to hold a status of {@code term}, however often granted again since; empty while it holds none. */
     public OptionalInt heldSince(TowerTerm term) {
         return this.held.heldSince(term);
+    }
+
+    /** The tick a timed status of {@code term} ends, as long as it was granted for; empty while it holds none timed. */
+    public OptionalInt endsAt(TowerTerm term) {
+        return this.held.endsAt(term);
     }
 
     /** Spends one shot of every shot status, as an attack that begins does. */

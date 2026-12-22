@@ -1,8 +1,7 @@
 package td.tower.aerie;
 
 import td.enemy.EnemyMob;
-import td.path.ArcLengthPath;
-import td.path.Path;
+import td.path.Lane;
 import td.path.Vec2;
 import td.tower.TowerSite;
 import td.tower.ability.AbilityCharge;
@@ -44,7 +43,7 @@ final class AerieSpellCaster implements SpellCaster {
     private final OwnedMechanics<AerieMechanic> mechanics;
     private final AerieSpells spells;
     private final TowerSite site;
-    private final Supplier<List<Path>> lanes;
+    private final Supplier<List<Lane>> lanes;
 
     /** Where the tower's own eye would cast: eagles for the enemy nearest its exit, a ring while one is in range. */
     private final SpellActions<Optional<SpellAim>> ownAim = new SpellActions<>() {
@@ -62,7 +61,7 @@ final class AerieSpellCaster implements SpellCaster {
     };
 
     AerieSpellCaster(OwnedMechanics<AerieMechanic> mechanics, AerieSpells spells, TowerSite site,
-                     Supplier<List<Path>> lanes) {
+                     Supplier<List<Lane>> lanes) {
         this.mechanics = mechanics;
         this.spells = spells;
         this.site = site;
@@ -71,7 +70,12 @@ final class AerieSpellCaster implements SpellCaster {
 
     /** Whether it owns a stone with a spell now. */
     boolean owned() {
-        return this.stone().isPresent();
+        return this.charge().isPresent();
+    }
+
+    @Override
+    public boolean ready() {
+        return this.charge().filter(AbilityCharge::isReady).isPresent() && !this.spells.atWork();
     }
 
     @Override
@@ -105,6 +109,18 @@ final class AerieSpellCaster implements SpellCaster {
         return stone.charge().isReady() && !this.spells.atWork();
     }
 
+    /** The charge of the stone it owns whose spell the player casts: read without building anything, as it is asked every tick. */
+    private Optional<AbilityCharge> charge() {
+        List<AerieMechanic> all = this.mechanics.all();
+        for (int i = 0; i < all.size(); i++) {
+            Optional<AbilityCharge> charge = all.get(i).ability().filter(held -> held.ability().byPlayer());
+            if (charge.isPresent()) {
+                return charge;
+            }
+        }
+        return Optional.empty();
+    }
+
     /** The stone it owns whose spell the player casts, and its charge. */
     private Optional<Stone> stone() {
         for (AerieMechanic mechanic : this.mechanics.all()) {
@@ -118,12 +134,12 @@ final class AerieSpellCaster implements SpellCaster {
 
     /** The end of each lane within {@code nearCells} of its exit, where eagles may take an enemy. */
     private List<AimMark> nearExits(float nearCells) {
-        List<Path> all = this.lanes.get();
+        List<Lane> all = this.lanes.get();
         double near = nearCells * this.site.cellPixels();
         List<AimMark> stretches = new ArrayList<>(all.size());
         for (int lane = 0; lane < all.size(); lane++) {
             int index = lane;
-            ArcLengthPath.of(all.get(lane)).ifPresent(path -> stretches.add(new AimMark.Stretch(index,
+            all.get(lane).course().ifPresent(path -> stretches.add(new AimMark.Stretch(index,
                     Math.max(0, path.totalLength() - near), path.totalLength(), AimMark.StretchRole.PREY)));
         }
         return stretches;

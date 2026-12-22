@@ -16,6 +16,11 @@ record IcedSpellCaster(SpellCaster held) implements SpellCaster {
     }
 
     @Override
+    public boolean ready() {
+        return false;
+    }
+
+    @Override
     public AimPreview preview(SpellAim aim) {
         return AimPreview.invalid(this.held.preview(aim).marks());
     }

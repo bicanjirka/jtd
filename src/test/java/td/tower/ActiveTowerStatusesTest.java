@@ -9,6 +9,10 @@ class ActiveTowerStatusesTest {
     private static final TowerStatus HASTE = TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(1f), 100);
     private static final TowerStatus FRENZY = TowerStatus.nextShots(TowerTerm.FRENZY, 3, TowerModifiers.attackSpeed(1f));
 
+    private static final int TIMED_TICKS = 100;
+    /** A tick a second grant comes on, after the first and before it would end. */
+    private static final int LATER = 10;
+
     private final ActiveTowerStatuses statuses = new ActiveTowerStatuses();
 
     @Test
@@ -100,5 +104,23 @@ class ActiveTowerStatusesTest {
             assertThat(state.remainingTicks()).hasValue(150);
             assertThat(state.clockTicks()).isEqualTo(200);
         });
+    }
+
+    @Test
+    void shotsGrantedNeverCutATimedStatusOfTheirTermShortWhileOneTimedReplacesTheShots() {
+        TowerStatus timed = TowerStatus.timed(TowerTerm.FRENZY, TowerModifiers.attackSpeed(1f), TIMED_TICKS);
+        ActiveTowerStatuses shotsOverTimed = new ActiveTowerStatuses();
+        shotsOverTimed.grant(timed, 0, 2f);
+        shotsOverTimed.grant(FRENZY, LATER, 1f);
+        this.statuses.grant(FRENZY, 0, 1f);
+        this.statuses.grant(timed, LATER, 2f);
+
+        for (int shot = 0; shot < 3; shot++) {
+            shotsOverTimed.spendShot();
+            this.statuses.spendShot();
+        }
+
+        assertThat(shotsOverTimed.endsAt(TowerTerm.FRENZY)).hasValue(2 * TIMED_TICKS);
+        assertThat(this.statuses.endsAt(TowerTerm.FRENZY)).hasValue(LATER + 2 * TIMED_TICKS);
     }
 }

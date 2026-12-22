@@ -64,6 +64,8 @@ public final class SniperTower implements TowerKind {
     private final SniperRifle rifle;
     private final SniperSpells spells;
     private final SniperSpellCaster caster;
+    // Asked for every tick: one kept, so asking builds nothing.
+    private final Optional<SpellCaster> offered;
     private final SniperChase chase;
     private final SniperSheet sheet;
     private final SniperTells tells;
@@ -81,6 +83,7 @@ public final class SniperTower implements TowerKind {
         this.rifle = rifle;
         this.spells = spells;
         this.caster = caster;
+        this.offered = Optional.of(this.caster);
         this.chase = chase;
         this.sheet = sheet;
         this.tells = tells;
@@ -174,7 +177,7 @@ public final class SniperTower implements TowerKind {
 
     @Override
     public Optional<SpellCaster> spellCaster() {
-        return this.caster.owned() ? Optional.of(this.caster) : Optional.empty();
+        return this.caster.owned() ? this.offered : Optional.empty();
     }
 
     @Override

@@ -49,7 +49,7 @@ comes after (`TODO.md` gets its entry in phase 14).
 - **A cast is a request** the next tick consumes (ADR 0019). It is consumed inside `GameEngine.doTick`, never from
   `applyRequests`, which also runs while paused.
 - **Casts land only while a round runs.** A request met by a tick outside a running round, or after the outcome, is
-  dropped and spends nothing. What a spell left on the board ends with the wave.
+  refused and dropped, and spends nothing. What a spell left on the board ends with the wave.
 - **One player spell per tower, one charge per tower.** A player spell's bar stops at its cost.
 - **Keys:** `1` `2` the level's basic and advanced spell, `3`–`9` Sniper, Burst, Mortar, Scorcher, Aerie, Obelisk,
   Beacon. Tier buys `a s d f g`. Speeds `h j k`. On the menu `1`–`9` still start levels.

@@ -62,30 +62,30 @@ final class CastResolver {
         return switch (source) {
             case SpellSource.OfLevel level -> {
                 SpellCaster caster = this.levelSpells.apply(level.spell());
-                SpellOffer offer = caster.offer();
-                yield offer.ready() ? List.of(new Ready(Optional.empty(), caster, offer)) : List.of();
+                yield caster.ready() ? List.of(new Ready(Optional.empty(), caster, caster.offer())) : List.of();
             }
             case SpellSource.OfTower _ -> this.readyTowers(source, selection);
         };
     }
 
+    /** The towers of {@code source} with a charge ready, in casting order; with none ready, it builds nothing. */
     private List<Ready> readyTowers(SpellSource source, CellHighlight selection) {
         List<Tower> all = this.towers.all();
+        int first = 0;
+        while (first < all.size() && !(source.castBy(all.get(first)) && all.get(first).spellReady())) {
+            first++;
+        }
+        if (first == all.size()) {
+            return List.of();
+        }
         int scale = this.board.get().scale();
         List<Ranked> ready = new ArrayList<>();
-        for (int built = 0; built < all.size(); built++) {
+        for (int built = first; built < all.size(); built++) {
             Tower tower = all.get(built);
-            if (!source.castBy(tower)) {
-                continue;
-            }
-            Optional<SpellCaster> caster = tower.spellCaster();
-            if (caster.isEmpty()) {
-                continue;
-            }
-            SpellOffer offer = caster.get().offer();
-            if (offer.ready()) {
-                ready.add(new Ranked(new Ready(Optional.of(tower), caster.get(), offer), selection.selects(tower, scale),
-                        built));
+            int order = built;
+            if (source.castBy(tower) && tower.spellReady()) {
+                tower.spellCaster().ifPresent(caster -> ready.add(new Ranked(new Ready(Optional.of(tower), caster,
+                        caster.offer()), selection.selects(tower, scale), order)));
             }
         }
         return ready.stream().sorted(CAST_ORDER).map(Ranked::ready).toList();

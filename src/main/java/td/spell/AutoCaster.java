@@ -12,14 +12,19 @@ public final class AutoCaster {
     private AutoCaster() {
     }
 
-    /** {@code tower} casts its spell at its own aim, if a charge is ready and its aim finds a target. */
+    /**
+     * {@code tower} casts its spell at its own aim, if a charge is ready and its aim finds a target. A tower with none
+     * ready costs nothing: it runs for every tower on every tick.
+     */
     public static void castAtOwnAim(Tower tower) {
-        tower.spellCaster().ifPresent(AutoCaster::castAtOwnAim);
+        if (tower.spellReady()) {
+            tower.spellCaster().ifPresent(AutoCaster::castAtOwnAim);
+        }
     }
 
     /** {@code caster} casts at its own aim, if a charge is ready and its aim finds a target. */
     public static void castAtOwnAim(SpellCaster caster) {
-        if (caster.offer().ready()) {
+        if (caster.ready()) {
             caster.ownAim().ifPresent(caster::cast);
         }
     }

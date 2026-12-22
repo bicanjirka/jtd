@@ -13,8 +13,8 @@ import java.util.Set;
 
 /**
  * A buff a tower holds for a time or for its next shots. Granting the same term again restarts it, or adds to a primed
- * shot. A timed status lasts longer with the tower's buff duration; a shot status
- * only when it says so.
+ * shot, but a shot status never cuts a timed one of its term short. A timed status lasts longer with the tower's buff
+ * duration; a shot status only when it says so.
  *
  * @param term          what identifies it, so granting it again restarts it rather than stacking
  * @param modifiers     what it does to the tower's stats while it lasts

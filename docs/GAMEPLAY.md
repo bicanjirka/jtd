@@ -234,7 +234,8 @@ at an enemy that hid. A circle over nobody it may take is refused, and `z` gives
 
 The spell bar left of the tower tiles has a tile for each of the level's spells, keyed `1` and `2`, then one for each
 tower type with such a spell, in the order they were first built, keyed `3` on in the toolbar's order. Its count is how
-many of those towers hold a charge, or how many casts a level's stock holds; the tower that casts is the selected one if
+many of those towers hold a charge, or how many casts a level's stock holds; a level's spell not open yet shows no
+count, and its tooltip says the round it opens with. The tower that casts is the selected one if
 it is ready, else the one ready longest. A spell is aimed one of six ways: on an enemy (Long Shot, Effigy, Soul
 Hunt, Eagles), on an enemy or a tower (Tether), at a spot whose circle shows its reach (Storm Cloud, Whiteout, Breach, Lightfall),
 along a lane from the tower towards the pointer (Dragon's Flight), along a line pressed and dragged anywhere, whose
@@ -250,7 +251,7 @@ soon as its key or tile is pressed.
 - A spell in hand ends tower placement. `Esc`, a right-click, a tower's key, the window losing focus and the level
   ending put it down.
 - A cast lands on the next tick that has enemies on the board: one asked for while paused waits for play, one asked
-  for with no enemy out, or once the level is decided, is dropped.
+  for with no enemy out, or once the level is decided, is refused and flashes the tile.
 
 ### Towers in ice
 
@@ -460,7 +461,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Term | Side | What it does |
 |---|---|---|
 | Steady Aim | Buff | Each shot adds a stack, kept across targets and kills; 3 s after the last shot a stack fades, then the next. |
-| Frenzy | Buff | Faster attacks for the next few shots, or for a while; a second one starts it over. |
+| Frenzy | Buff | Faster attacks for the next few shots, or for a while; a second one starts it over, but one for shots never cuts one for a while short. |
 | Haste | Buff | Faster attacks for a while. |
 | Fourth Shot | Buff | A shot that is sure to crit. |
 | Silver Round | Buff | A shot of magic damage that ignores some magic resist. |

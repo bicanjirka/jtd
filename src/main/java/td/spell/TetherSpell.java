@@ -31,7 +31,7 @@ import java.util.function.Supplier;
 
 /**
  * The Tether: the board holds one enemy, hidden or not, so it stops, every tower that picks one target picks it, and
- * it can neither hide nor dodge; or it drives one tower that attacks into a Frenzy. Its casts are a stock: one as the
+ * it can neither hide nor dodge; or it drives one tower that attacks into a Frenzy. Its casts are a stock: some as the
  * level starts, one more for each round won, up to a cap, kept in the save. What it holds is fight state.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
@@ -62,12 +62,17 @@ public final class TetherSpell implements SpellCaster {
 
     @Override
     public SpellOffer offer() {
-        return new SpellOffer(LevelSpell.TETHER, AimShape.UNIT, this.stock > 0, 0);
+        return new SpellOffer(LevelSpell.TETHER, AimShape.UNIT, this.ready(), 0);
+    }
+
+    @Override
+    public boolean ready() {
+        return this.stock > 0;
     }
 
     @Override
     public AimPreview preview(SpellAim aim) {
-        boolean ready = this.stock > 0;
+        boolean ready = this.ready();
         Optional<EnemyMob> enemy = aim.enemy();
         if (enemy.isPresent()) {
             return AimPreview.of(ready && enemy.get().validTarget(), List.of(new AimMark.Unit(enemy.get())));
@@ -93,7 +98,7 @@ public final class TetherSpell implements SpellCaster {
         } else {
             Tower tower = this.towerAt(aim.at()).orElseThrow();
             tower.receiveStatus(TowerStatus.timed(TowerTerm.FRENZY, TowerModifiers.frenzy(), FRENZY_TICKS));
-            this.held.add(TetherMark.onTower(tower, gameTime, gameTime + FRENZY_TICKS));
+            this.held.add(TetherMark.onTower(tower, gameTime, tower.timedStatusEnd(TowerTerm.FRENZY).orElseThrow()));
         }
         this.stock--;
         this.marks = List.copyOf(this.held);

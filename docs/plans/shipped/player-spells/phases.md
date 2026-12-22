@@ -35,7 +35,7 @@ follow ADR 0025 and `src/test/java/td/CLAUDE.md`: on fixtures, explicit ticks, o
 - **Tests:**
   - A request made while no tick runs casts on the first tick after, and not before.
   - A request with no valid target spends nothing and raises the slot's refusals.
-  - A request met between waves, or after the outcome, is dropped.
+  - A request met between waves, or after the outcome, is refused and dropped.
   - A player's bar stops at its cost; after a cast it charges again.
   - A frozen tower with a full bar is not counted ready and refuses a cast; a tower whose cloud stands likewise.
   - The caster is the selected ready tower, else the one ready longest.

@@ -108,7 +108,7 @@ public record SpellBar(List<Slot> slots) {
 | Method | Called by | Does |
 |---|---|---|
 | `request(CastRequest)` | EDT | adds to a `ConcurrentLinkedQueue` |
-| `castDue(int gameTime, boolean roundRuns)` | `GameEngine.doTick` | drains the queue; drops everything unless the round runs and the ledger is open; else resolves and casts each; then runs `AutoCaster` if the rule is on |
+| `castDue(int gameTime, boolean roundRuns)` | `GameEngine.doTick` | drains the queue; refuses and drops everything unless the round runs and the ledger is open; else resolves and casts each; then runs `AutoCaster` if the rule is on |
 | `sight(SpellAiming)` | frame build | the same resolving and checking as a cast, without casting |
 | `publishBar(CellHighlight selection)` | render pulse, game loop | builds the bar; replaces the published one only if it differs |
 | `bar()` | EDT | the published `SpellBar`, one `volatile` |
