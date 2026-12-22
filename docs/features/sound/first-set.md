@@ -39,7 +39,8 @@ benchmark for its class.
 A ridge in the rain. A long blue road hooks back on itself; a short yellow lane cuts across it twice; pale
 stars lie where they cross. The enemies are small, cute beings with faces, never gory: Rainclouds (slow; one
 bursts into Raindrops as it dies), Raindrops (tiny and quick), Gales (a wind spirit that shoves those beside
-it forward every four seconds), and the game's common walkers, knights and ghosts.
+it forward every four seconds), and the game's common Walkers, Knights, Runners, Couriers, Skirmishers, Relays, Yetis, Juggernauts, Golems and
+Mites (no Ghosts).
 
 The level ends with **the storm's twins**: the Thunder, slow and heavy, whose rumble jams the towers near it
 and who, badly hurt, blinds them with a Thunderclap; and the Lightning, quick, sprinting after every dodge.
@@ -128,7 +129,7 @@ version is its round folder.
 | `sig.life.last` | One life is left: a warning heard once | r | one-shot, about 1.5 s | 1 | 2 |
 | `sig.victory` | The level is won: a cadence that resolves in D | r | one-shot, 4 to 6 s | 1 | 2 |
 | `sig.defeat` | The level is lost: a short fall that does not resolve | r | one-shot, 3 to 4 s | 1 | 2 |
-| `boss.arrive` | The twins enter and the board darkens: a low swell under a bright crackle | r | one-shot, 3 to 4 s | 1 | 2 |
+| `boss.arrive` | The Thunder opens the last round and the Lightning follows it in; the board stays calm while both stand: a low swell under a bright crackle | r | one-shot, 3 to 4 s | 1 | 2 |
 | `boss.thunder.rumble` | The Thunder's rumble jams the towers near it: a low growl under everything | while it lasts | loop, 8 s | 1 | 2 |
 | `boss.thunder.clap` | The Thunderclap that blinds the towers: one huge near clap, the level's loudest sound | r | one-shot, 4 to 6 s | 1 | 1+ |
 | `boss.lightning.sprint` | The Lightning sprints after a dodge: a quick zip and crackle | f | one-shot, under 0.5 s | 3 | 2 |
@@ -202,7 +203,7 @@ only fades stems in and out:
 | A second is counted | `hold`, the standing twin's voice quietly over it, and the next `boss.bond.count` pulse |
 | The other falls too | `end`, `boss.end`, then `sig.victory`; nothing before this moment tells it from the other ending |
 | The count runs out | `boss.reborn`; the rain returns; `base` + both voices + `fury` fade in at once |
-| A twin falls again | as above (the documents do not say whether the Bond repeats; the cues do not depend on it) |
+| A twin falls after the rebirth | its voice falls away; no count and no standstill follow, since the Bond acts once a fight; the other's fall ends the fight |
 
 Round 1 of `mus.twins` is the open bet of the whole approach, an epic boss theme from a score: eight
 sketches of the twins' theme (`mus.twins.sketch.1` to `.8`, eight bars each, a melody over a bass on plain

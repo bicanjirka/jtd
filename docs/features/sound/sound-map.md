@@ -480,7 +480,7 @@ The documents name no level for any of these but the Haunting (The Rift).
 
 | Event | What happens | How often | Proposed | Shares | Source |
 |---|---|---|---|---|---|
-| Arrival | The twins enter and the board darkens | once | always | `boss.arrive` * | first-set, 5 |
+| Arrival | The Thunder opens the last round, the Lightning follows it in; the board stays calm while both stand | once | always | `boss.arrive` * | first-set, 5 |
 | Thunder's rumble | Jams the towers near it | continuous | loop | `boss.thunder.rumble` * | first-set, 5 |
 | Thunderclap (signature) | Once badly hurt, it blinds towers until the wave ends | once a life | always | `boss.thunder.clap` * | CONTENT, Enemies |
 | Lightning's sprint | It sprints after every dodge | every few seconds | crowd | `boss.lightning.sprint` * | CONTENT, Enemies |
@@ -636,5 +636,8 @@ The study of the code (`study/`, Dec 23) settles some of section 8 and corrects 
   table and in section 2).
 - **Not in the game at all:** a notion of "few lives left", and weather: the rain is the ground's pattern, and
   thunder and wind have no source in the code.
+- **The Storm Ridge** sends Walkers, Knights, Runners, Couriers, Skirmishers, Relays, Yetis, Juggernauts, Golems
+  and Mites beside its own three, and no Ghosts. Its board stays calm while both twins stand, goes black as one
+  falls and is dark after the rebirth; the Bond acts once a fight (corrected in section 5 and in the first set).
 - **Refusals.** A refused purchase flashes the cash icon; a click on a cell that cannot be built on ends placing
   with no sign.
