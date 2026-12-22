@@ -3,6 +3,11 @@ package td.ui.tower;
 import td.projectile.CannonballProjectile;
 import td.projectile.ProjectileStats;
 import td.tower.mortar.ShellKind;
+import td.ui.being.Being;
+import td.ui.being.BeingPart;
+import td.ui.being.BeingPictures;
+import td.ui.being.Placement;
+import td.ui.being.Skin;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
@@ -32,6 +37,9 @@ public final class TowerArtGame {
 
     /** What the sheets' paints keep, as a renderer keeps its own: the game's art is painted only inside one. */
     private static final KeptPictures PICTURES = new KeptPictures();
+    private static final BeingPictures FOOTINGS = BeingPictures.keptIn(PICTURES, 4_000_000);
+    /** No footing's paving is higher than this, in cells. */
+    private static final double PAVING = 0.02;
 
     /** Shots fly on a board of this many pixels to a cell, a Normal shell this many cells a tick. */
     private static final int CELL = 40;
@@ -139,6 +147,36 @@ public final class TowerArtGame {
                 (float) Math.toRadians(aimDegrees), false, (float) rise, (float) build, (float) seconds,
                 td.ui.render.TowerLife.awake());
         paintAtCell(g, draw);
+    }
+
+    /**
+     * The tower awake and at rest at the pen's origin, under {@code light} and without its shadow, a cell {@code cell}
+     * pixels wide: what stands, for a measure of its pixels.
+     */
+    public static void paintBody(Graphics2D g, TowerLook look, int tier, int cell, SceneLight light) {
+        TowerSpriteDraw draw = TowerSpriteDraw.still(look, tier, 0, 0, 0f, 0f, 0f);
+        PICTURES.paint(() -> TowerSprites.paint(g, draw, cell, light));
+    }
+
+    /** The bare footing of the tower {@link #paintBody} paints, alone at the same place: what every tower stands on alike. */
+    public static void paintFooting(Graphics2D g, TowerLook look, int tier, int cell, SceneLight light) {
+        Work work = TowerWorks.of(WorkPose.of(look, tier, TowerPose.idle(), WorkPose.Stance.AWAKE, TowerWorks.designOf(look)));
+        double top = Math.max(WorkFooting.top(tier), PAVING) + 1e-6;
+        List<BeingPart> steps = work.body().parts().stream().filter(part -> part instanceof BeingPart.Facet facet
+                && facet.corners().stream().allMatch(corner -> corner.z() <= top)).toList();
+        Being footing = new Being(steps, 0, WorkFooting.UNSHADOWED);
+        // Through kept pictures, as the whole tower: painted straight, its edges would round to other pixels.
+        PICTURES.paint(() -> FOOTINGS.paint(g, FOOTINGS.art(footing, 0), Placement.at(0, 0, cell, 0, 1), Skin.SOLID, light, 1f));
+    }
+
+    /** The first tier a tower can wear {@code look} at: its type's own, or that of the pick that gives it. */
+    public static int firstTier(TowerLook look) {
+        return switch (look) {
+            case SNIPER, BURST, OBELISK, BEACON, MORTAR, AERIE, SCORCHER -> 0;
+            case STORMCALLER, HEXER -> 1;
+            case RUNE_OF_STILLNESS, RUNE_OF_AGES, RUNE_OF_SHADOW, RUBY, SHADE, SOULFIRE -> 2;
+            case MOONSTONE, BLOODSTONE -> 4;
+        };
     }
 
     /** Paints in the game's pixels, not in cells: an outline has a least width in pixels, which a cell would blow up. */

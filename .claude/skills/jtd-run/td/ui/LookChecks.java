@@ -1,28 +1,45 @@
 package td.ui;
 
+import td.ui.board.PhaseFloor;
 import td.ui.enemy.EnemyCoats;
 
+import td.ui.paint.EffectLooks;
 import td.ui.paint.RoleColors;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Tones;
 import td.ui.paint.TowerLooks;
 
 import td.board.BoardGround;
+import td.board.Darkness;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
+import td.ui.render.EffectLook;
 import td.ui.render.EnemyLook;
 import td.ui.render.ZoneLook;
 import td.ui.render.TowerLook;
+import td.ui.tower.TowerArtGame;
 
 import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.ToDoubleFunction;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * The checkable part of the board's look (docs/UI.md, "The board's look"), printed as a report rather than kept as a
  * test: what stands must read on every level's floor under that level's light, what persists stays in the saturation
- * band, and sibling identities stay apart. Run with the art sheets ({@code TowerArtSheets docs/art looks}).
+ * band, and sibling identities stay apart. After the checks comes what only measures and fails nothing: the same in every
+ * boss's phase, how much of each tower's painted body reads, and the tones of effects that sink. Run with the art sheets ({@code TowerArtSheets docs/art looks}).
  */
 public final class LookChecks {
 
@@ -35,6 +52,9 @@ public final class LookChecks {
     private static final List<TowerLook> IDENTITIES = List.of(TowerLook.SNIPER, TowerLook.BURST,
             TowerLook.STORMCALLER, TowerLook.HEXER, TowerLook.MORTAR, TowerLook.SCORCHER, TowerLook.AERIE,
             TowerLook.OBELISK, TowerLook.BEACON);
+    private static final int TIERS = 5;
+    /** Pixels a cell a body is measured at: enough that its soft edges, left out, are a small part of it. */
+    private static final int MEASURED_CELL = 128;
     private static final List<ZoneLook> FIELDS = List.of(ZoneLook.BURNING, ZoneLook.TAR, ZoneLook.FROST,
             ZoneLook.FALLOUT, ZoneLook.FLARE, ZoneLook.HEALING, ZoneLook.HARDENING, ZoneLook.RAIN, ZoneLook.HASTE,
             ZoneLook.WARD, ZoneLook.PARCEL, ZoneLook.BLINDING, ZoneLook.JAMMING, ZoneLook.FIELD, ZoneLook.FIELD_AGES, ZoneLook.FIELD_STILLNESS,
@@ -58,49 +78,211 @@ public final class LookChecks {
         }
         failures += saturation(out, band);
         failures += distances(out);
+        measures(out);
         out.append(failures == 0 ? "All look checks pass." : failures + " look check(s) fail.");
         return out.toString();
     }
 
     private static int readability(StringBuilder out, LevelDefinition level) {
         BoardGround ground = level.ground();
-        SceneLight light = SceneLight.of(ground.light());
         Color lightest = lighter(new Color(ground.floorRgb()), new Color(ground.farFloorRgb()));
         out.append(String.format(Locale.ROOT, "%n%s: floor #%06X, far #%06X (luminance %.3f)%n", level.name(),
                 ground.floorRgb(), ground.farFloorRgb(), luminance(lightest)));
-        List<String> failing = new ArrayList<>();
-        double weakestTower = Double.MAX_VALUE;
-        for (TowerLook look : IDENTITIES) {
-            Color body = TowerLooks.color(look);
-            double best = Math.max(contrast(body, lightest), contrast(light.on(Tones.of(body)).highlight(), lightest));
-            weakestTower = Math.min(weakestTower, best);
-            if (best < READABLE) {
-                failing.add(String.format(Locale.ROOT, "tower %s %.2f", look, best));
-            }
-        }
-        double weakestEnemy = Double.MAX_VALUE;
-        for (EnemyLook look : EnemyLook.values()) {
-            Tones tones = light.on(Tones.of(EnemyCoats.coatOf(look)));
-            double best = Math.max(contrast(tones.body(), lightest), contrast(tones.highlight(), lightest));
-            weakestEnemy = Math.min(weakestEnemy, best);
-            if (best < READABLE) {
-                failing.add(String.format(Locale.ROOT, "enemy %s %.2f", look, best));
-            }
-        }
+        Reading reading = Reading.of(level, lightest);
         out.append(String.format(Locale.ROOT, "  weakest tower %.2f, weakest enemy %.2f (body or lit rim, need %.1f)%n",
-                weakestTower, weakestEnemy, READABLE));
-        double weakestLane = Double.MAX_VALUE;
-        for (var path : level.paths()) {
-            Color lane = new Color(path.color().r(), path.color().g(), path.color().b());
-            double c = contrast(over(lane, CHEVRON_ALPHA, lightest), lightest);
-            weakestLane = Math.min(weakestLane, c);
-            if (c < LANE_READABLE) {
-                failing.add(String.format(Locale.ROOT, "lane #%06X %.2f", lane.getRGB() & 0xFFFFFF, c));
+                reading.tower(), reading.enemy(), READABLE));
+        out.append(String.format(Locale.ROOT, "  weakest lane chevron %.2f (need %.1f)%n", reading.lane(), LANE_READABLE));
+        reading.failing().forEach(line -> out.append("  FAIL ").append(line).append('\n'));
+        return reading.failing().size();
+    }
+
+    /** How the weakest of what stands or lies on {@code level} reads on a floor, and each that reads too little. */
+    private record Reading(double tower, double enemy, double lane, List<String> failing) {
+
+        static Reading of(LevelDefinition level, Color floor) {
+            SceneLight light = SceneLight.of(level.ground().light());
+            List<String> failing = new ArrayList<>();
+            double weakestTower = Double.MAX_VALUE;
+            for (TowerLook look : IDENTITIES) {
+                Color body = TowerLooks.color(look);
+                double best = Math.max(contrast(body, floor), contrast(light.on(Tones.of(body)).highlight(), floor));
+                weakestTower = Math.min(weakestTower, best);
+                if (best < READABLE) {
+                    failing.add(String.format(Locale.ROOT, "tower %s %.2f", look, best));
+                }
             }
+            double weakestEnemy = Double.MAX_VALUE;
+            for (EnemyLook look : EnemyLook.values()) {
+                Tones tones = light.on(Tones.of(EnemyCoats.coatOf(look)));
+                double best = Math.max(contrast(tones.body(), floor), contrast(tones.highlight(), floor));
+                weakestEnemy = Math.min(weakestEnemy, best);
+                if (best < READABLE) {
+                    failing.add(String.format(Locale.ROOT, "enemy %s %.2f", look, best));
+                }
+            }
+            double weakestLane = Double.MAX_VALUE;
+            for (var path : level.paths()) {
+                Color lane = new Color(path.color().r(), path.color().g(), path.color().b());
+                double c = contrast(over(lane, CHEVRON_ALPHA, floor), floor);
+                weakestLane = Math.min(weakestLane, c);
+                if (c < LANE_READABLE) {
+                    failing.add(String.format(Locale.ROOT, "lane #%06X %.2f", lane.getRGB() & 0xFFFFFF, c));
+                }
+            }
+            return new Reading(weakestTower, weakestEnemy, weakestLane, failing);
         }
-        out.append(String.format(Locale.ROOT, "  weakest lane chevron %.2f (need %.1f)%n", weakestLane, LANE_READABLE));
-        failing.forEach(line -> out.append("  FAIL ").append(line).append('\n'));
-        return failing.size();
+    }
+
+    // ---- measures: a report, never a failure -------------------------------------------------------------------
+
+    /** A level's floor in the level's own light or in a boss's phase, at its lightest stop. */
+    private record Floor(LevelDefinition level, Darkness darkness, Color lightest) {
+
+        static List<Floor> all() {
+            return new BuiltInLevelCatalog().levels().stream().flatMap(level -> Arrays.stream(Darkness.values())
+                    .map(darkness -> new Floor(level, darkness, PhaseFloor.lightest(level.ground(), darkness, LookChecks::luminance))))
+                    .toList();
+        }
+    }
+
+    /** A line of a table: a figure a floor, and what else is said of it at its end. */
+    private record Row(String name, double[] figures, String note) {
+
+        static Row of(String name, List<Floor> floors, ToDoubleFunction<Floor> figure, String note) {
+            return new Row(name, floors.stream().mapToDouble(figure).toArray(), note);
+        }
+
+        double least() {
+            return Arrays.stream(this.figures).min().orElseThrow();
+        }
+    }
+
+    private static void measures(StringBuilder out) {
+        List<Floor> floors = Floor.all();
+        out.append("\nMeasured, not checked: on each level's lightest floor stop in its own light, then in a boss's phase\n")
+                .append("(dim, dark, black), where only the ground darkens. Nothing below fails.\n");
+        Map<Floor, Reading> readings = new LinkedHashMap<>();
+        floors.forEach(floor -> readings.put(floor, Reading.of(floor.level(), floor.lightest())));
+        out.append(String.format(Locale.ROOT, "%nThe checks above in every phase (contrast, need %.1f; a lane %.1f):%n", READABLE,
+                LANE_READABLE));
+        table(out, floors, 1, List.of(
+                Row.of("weakest tower", floors, floor -> readings.get(floor).tower(), ""),
+                Row.of("weakest enemy", floors, floor -> readings.get(floor).enemy(), ""),
+                Row.of("weakest chevron", floors, floor -> readings.get(floor).lane(), "")));
+        readings.forEach((floor, reading) -> {
+            if (floor.darkness() != Darkness.NONE) {
+                reading.failing().forEach(line -> out.append(String.format(Locale.ROOT, "  under it: %s on %s, %s%n", line,
+                        floor.level().name(), floor.darkness().name().toLowerCase(Locale.ROOT))));
+            }
+        });
+        bodies(out, floors);
+        effects(out, floors);
+        out.append('\n');
+    }
+
+    /** Of each tower's painted body, at every tier it can stand at, how much reads on each floor. */
+    private static void bodies(StringBuilder out, List<Floor> floors) {
+        out.append(String.format(Locale.ROOT, "%nPainted bodies: %% of a tower's opaque pixels at %.0f:1 or more, footing and all, the mean of its%n"
+                + "tiers. At the end what stands on the footing alone, on the floor where it is least: the mean, then tier by tier:%n",
+                READABLE));
+        List<Row> rows = new ArrayList<>();
+        for (TowerLook look : TowerLook.values()) {
+            List<Body> tiers = IntStream.range(TowerArtGame.firstTier(look), TIERS).mapToObj(tier -> Body.of(look, tier, floors)).toList();
+            double[] whole = IntStream.range(0, floors.size()).mapToDouble(floor -> tiers.stream()
+                    .mapToDouble(body -> body.whole()[floor]).average().orElseThrow()).toArray();
+            double above = IntStream.range(0, floors.size()).mapToDouble(floor -> tiers.stream()
+                    .mapToDouble(body -> body.above()[floor]).average().orElseThrow()).min().orElseThrow();
+            rows.add(new Row(look.name(), whole, String.format(Locale.ROOT, "%3.0f:  ", above) + tiers.stream()
+                    .map(body -> String.format(Locale.ROOT, "T%d %.0f", body.tier(), Arrays.stream(body.above()).min().orElseThrow()))
+                    .collect(Collectors.joining("  "))));
+        }
+        table(out, floors, 0, rows);
+    }
+
+    /** How much of a tower's body at one tier reads, in % of its opaque pixels, on each floor: all of it, and what is no footing. */
+    private record Body(int tier, double[] whole, double[] above) {
+
+        static Body of(TowerLook look, int tier, List<Floor> floors) {
+            double[] whole = new double[floors.size()];
+            double[] above = new double[floors.size()];
+            for (int i = 0; i < whole.length; i++) {
+                Floor floor = floors.get(i);
+                SceneLight light = SceneLight.of(floor.level().ground().light());
+                int[] body = pixels(g -> TowerArtGame.paintBody(g, look, tier, MEASURED_CELL, light));
+                int[] footing = pixels(g -> TowerArtGame.paintFooting(g, look, tier, MEASURED_CELL, light));
+                whole[i] = share(IntStream.of(body), floor);
+                above[i] = share(IntStream.range(0, body.length).filter(at -> body[at] != footing[at]).map(at -> body[at]), floor);
+            }
+            return new Body(tier, whole, above);
+        }
+
+        private static double share(IntStream pixels, Floor floor) {
+            return 100 * pixels.filter(argb -> argb >>> 24 == 255)
+                    .mapToDouble(argb -> contrast(new Color(argb), floor.lightest()) >= READABLE ? 1 : 0).average().orElseThrow();
+        }
+
+        private static int[] pixels(Consumer<Graphics2D> paint) {
+            int side = MEASURED_CELL * 3;
+            BufferedImage image = new BufferedImage(side, side, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g = image.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.translate(side / 2, side * 2 / 3);
+            paint.accept(g);
+            g.dispose();
+            return image.getRGB(0, 0, side, side, null, 0, side);
+        }
+    }
+
+    /** The tones of what towers and enemies send and leave, a see-through one as it shows on the floor. */
+    private static void effects(StringBuilder out, List<Floor> floors) {
+        List<Row> tones = new ArrayList<>();
+        for (EffectLook look : EffectLook.values()) {
+            Color own = EffectLooks.color(look);
+            Map<Color, String> named = new LinkedHashMap<>();
+            named.put(own, look.name());
+            for (int step = 0; step < EffectLooks.TONE_STEPS; step++) {
+                Color tone = EffectLooks.tone(look, step);
+                if ((tone.getRGB() & 0xFFFFFF) != (own.getRGB() & 0xFFFFFF)) {
+                    named.putIfAbsent(tone, look.name() + " step " + step);
+                }
+            }
+            named.forEach((tone, name) -> tones.add(Row.of(name, floors, floor ->
+                    contrast(over(tone, tone.getAlpha(), floor.lightest()), floor.lightest()), String.format(Locale.ROOT, "#%06X%s",
+                    tone.getRGB() & 0xFFFFFF, tone.getAlpha() < 255 ? " at alpha " + tone.getAlpha() : ""))));
+        }
+        List<Row> sinking = tones.stream().filter(row -> row.least() < READABLE).toList();
+        out.append(String.format(Locale.ROOT, "%nEffects' tones (contrast): %d of %d are under %.0f:1 on some floor. A dark side beside a light one is%n"
+                + "among them, so a line here is a place to look, not a fault:%n", sinking.size(), tones.size(), READABLE));
+        table(out, floors, 1, sinking);
+    }
+
+    /** {@code rows} with a column a floor, the worst first. */
+    private static void table(StringBuilder out, List<Floor> floors, int decimals, List<Row> rows) {
+        int wide = rows.stream().mapToInt(row -> row.name().length()).max().orElse(0);
+        String margin = "  " + " ".repeat(wide);
+        int moods = Darkness.values().length;
+        out.append(margin);
+        for (int i = 0; i < floors.size(); i += moods) {
+            out.append(String.format(Locale.ROOT, "  %-" + moods * 5 + "s", floors.get(i).level().name()));
+        }
+        out.append('\n').append(margin);
+        for (int i = 0; i < floors.size(); i++) {
+            String mood = switch (floors.get(i).darkness()) {
+                case NONE -> "own";
+                case DIM -> "dim";
+                case DARK -> "dark";
+                case BLACK -> "blk";
+            };
+            out.append(i % moods == 0 ? "  " : "").append(String.format(Locale.ROOT, "%5s", mood));
+        }
+        out.append('\n');
+        rows.stream().sorted(Comparator.comparingDouble(Row::least)).forEach(row -> {
+            out.append(String.format(Locale.ROOT, "  %-" + wide + "s", row.name()));
+            for (int i = 0; i < row.figures().length; i++) {
+                out.append(i % moods == 0 ? "  " : "").append(String.format(Locale.ROOT, "%5." + decimals + "f", row.figures()[i]));
+            }
+            out.append(row.note().isEmpty() ? "" : "   " + row.note()).append('\n');
+        });
     }
 
     private static int saturation(StringBuilder out, double band) {

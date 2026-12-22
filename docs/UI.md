@@ -388,5 +388,8 @@ stands over the pit.
 
 What a tool can measure is measured, not tested (ADR 0025): `TowerArtSheets docs/art looks` prints `LookChecks`'
 report: rule 6 for towers, enemies (each by its being's base coat) and lane chevrons on every level, rule 5 for enemy bodies and zone colours, and
-rule 7 for towers. The rest of rules 5 and 7 (idle life, what stands on a zone, effects) is judged by eye. Read the
-report after any change to a colour, a floor or a light.
+rule 7 for towers. The rest of rules 5 and 7 (idle life, what stands on a zone) is judged by eye. The report also
+measures, and fails nothing by it: rule 6 again on the ground of each phase a boss can bring, the share of each tower's
+painted picture that is 3:1 from each floor (whole, and what stands on its footing alone, since a light footing hides a
+dark body in the whole), and the tones of the effects on each floor. A low share is a question for the eye, not a
+fault: a dark part may be held by a light rim. Read the report after any change to a colour, a floor or a light.

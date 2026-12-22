@@ -174,3 +174,4 @@ several times over so that its picture is kept, and compare the pixels. A differ
 Films of old beside new, a sheet of seeds, one clip in play; what each kind says now; times before and after; what is
 weakest; what was not checked; weak neighbours seen on the way. `docs/features/FEATURE-board-clarity.md`, "Redrawn one family at a
 time", takes the family's new state and those neighbours.
+Give the family its cells in `jtd-run`'s `families.py` (`ROWS`), run it, and judge the family on that sheet of all that shipped.

@@ -167,7 +167,8 @@ no logpoint can show, and prefer a test, where nothing runs against the clock. M
 
 ## PreviewBoard - a board scene, headless
 
-`java -cp "$CP" PreviewBoard` reads commands the same way: `levels`, `level <n>`,
+`java -cp "$CP" PreviewBoard` reads commands the same way: `levels` (with each floor's colour), `level <n> [floor=<level>]` (on another level's floor),
+`say <text>` (prints `SAID <text>`, to tell scenes apart in the output),
 `credits <n>`, `lives <n>`, `place <tower> <x> <y>` (a `TowerFactory.Type` name, any case),
 `upgrade <x> <y> <node name>` (buys it with every node and tier unlock it needs through the real mechanism, so tick a fight to meet its tier's XP first,
 or `gates off` to waive every tier's XP as the dev panel does), `bars <x> <y>` (fills the ability bars of the tower
@@ -217,7 +218,8 @@ walks out of the picture and no wave gets in the way.
 
 - `stage <w> <h> [floor=<level>]`: a board of its own, `w` by `h` cells, one straight lane along its middle row, that
   level's floor and light. Every other cell takes a tower (`place`, `upgrade`, `bars`, `tier` work as on a level); money
-  and lives don't run out.
+  and lives don't run out. It knows every level's own enemies, and has the spells Tether and Breach. Its luck starts over,
+  so a stage plays the same whatever came before it.
 - `put <id> [rank] [at=<cells>] [side=<cells>] [speed=<share>]`: an enemy `at` cells along the lane, `side` cells off it,
   at that share of its speed. 0, the default, stands still and holds one stride pose. Several `put` of one enemy make a
   seeds sheet: an enemy's look varies by its id, not by the game's luck. The first `put` sends the stage's round, so
@@ -275,6 +277,17 @@ Whole, it takes about two minutes. It also says which nodes leave the standing t
 strips whose name holds the text: use it in a round, and the whole set at a part's end. The single pictures stay in
 `<out dir>/raw`. Read the sheets, not those.
 
+## families.py - every polished family on one sheet
+
+`python .claude/skills/jtd-run/families.py <out dir> [floor=<level index>] [only=<text>,<text>]`, run from the root of a
+compiled worktree after "Build"; well under a minute. It writes `families-1x.png` and `families-2x.png`: the Mortar's
+blasts first, then every family that shipped, the towers' bodies with their picks, the bosses and every enemy as Grunt and
+Champion, all at one scale on one floor, the darkest unless `floor=` names another. Each cell is a scene of the game at a
+chosen tick, listed in `ROWS`. An agent reads `rows/<row>-1x.png` and `-2x.png`; the whole at 2x is for a person. `only=`
+renders just the rows whose title holds a text and leaves the whole sheets as they are. `NOT FILMED` lines name the cells
+whose scene was refused, most often by a renamed node or enemy. A scene that plays but misses its moment is not noticed:
+after a change of timing, look at the cell and set its ticks anew.
+
 ## PreviewEnemy - one enemy's body and rank badge
 
 `java -cp "$CP" PreviewEnemy <id> [rank] [out.png] [scale=64]`. It draws no markers or rings;
@@ -288,7 +301,7 @@ write a scratch class that registers a `RankedEnemy.cloneAs` copy with `EnemyCat
 
 `java -Djava.awt.headless=true -cp "$CP" EnemyRosterSheets <outDir> <LOOK,LOOK,...|all> [gif] [floor=<level index>]`
 (`EnemyLook` names). Painted through the game's own painter, at each look's real body radius on its level's floor
-(`floor=` picks another): one `<look>.png` each with eight facings at 1x and 3x, the five ranks, six stride poses, a
+(`floor=` picks another; `line-up=<width>` writes only `line-up-1x.png` and `line-up-2x.png`, wrapped at that width): one `<look>.png` each with eight facings at 1x and 3x, the five ranks, six stride poses, a
 cast winding up, a death and the cloaked ghost; `line-up.png`, every given look as Grunt and Champion at 1x and 2x side by
 side; with `gif`, `walk.gif`, the first eight walking a ring.
 

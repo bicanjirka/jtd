@@ -26,6 +26,7 @@ import td.ui.enemy.TurnLengths;
 import td.ui.render.RenderFrame;
 import td.world.GameHost;
 import td.world.GameWorld;
+import td.world.PlaytestRules;
 import td.util.RandomSource;
 import td.util.TickRate;
 import td.wave.Wave;
@@ -83,8 +84,7 @@ public class PreviewBoard {
     private static Optional<CastRequest> aiming = Optional.empty();
 
     public static void main(String[] args) throws Exception {
-        // Seeded, so the same commands show the same fight: an old look beside a new one.
-        engine = GameEngine.housePlayed(GameHost.noOp(), RandomSource.seeded(1));
+        engine = newEngine();
 
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
         String line;
@@ -107,12 +107,13 @@ public class PreviewBoard {
         String cmd = parts[0];
         String rest = parts.length > 1 ? parts[1] : "";
         switch (cmd) {
+            case "say" -> System.out.println("SAID " + rest);
             case "levels" -> listLevels();
             case "stage" -> stage(rest.trim());
             case "put" -> put(rest.trim());
             case "follow" -> follow(rest.trim());
             case "enemies" -> enemies();
-            case "level" -> loadLevel(Integer.parseInt(rest.trim()));
+            case "level" -> loadLevel(rest.trim());
             case "credits" -> setCredits(rest.trim());
             case "lives" -> setLives(rest.trim());
             case "place" -> placeTower(rest.trim());
@@ -191,17 +192,23 @@ public class PreviewBoard {
     private static void listLevels() {
         List<LevelDefinition> levels = new BuiltInLevelCatalog().levels();
         for (int i = 0; i < levels.size(); i++) {
-            System.out.println(i + ": " + levels.get(i).name());
+            System.out.println(i + ": " + levels.get(i).name()
+                    + String.format(Locale.ROOT, ", floor #%06X", levels.get(i).ground().floorRgb()));
         }
     }
 
     private static int levelIndex = 0;
 
-    private static void loadLevel(int index) {
+    /** {@code level <n> [floor=<level>]}: level {@code n}, on another's floor and in its light if one is named. */
+    private static void loadLevel(String args) {
+        String[] parts = args.split("\\s+");
+        int index = Integer.parseInt(parts[0]);
         levelIndex = index;
         onStage = false;
-        LevelDefinition level = new BuiltInLevelCatalog().levels().get(index);
-        engine.loadLevel(level);
+        followed = null;
+        List<LevelDefinition> levels = new BuiltInLevelCatalog().levels();
+        LevelDefinition level = levels.get(index);
+        engine.loadLevel(level.withGround(levels.get(floorOf(parts, index)).ground()));
         painter = new Java2DFrameRenderer(PaintClock.none());
         gameTime = 0;
         GameWorld world = engine.getGameWorld();
@@ -212,28 +219,46 @@ public class PreviewBoard {
     // Same absolute-value-via-delta shape as Driver.java's setCredits/setLives.
     /**
      * {@code stage <w> <h> [floor=<level>]}: a board of its own, {@code w} by {@code h} cells, with one straight lane along
-     * its middle row and that level's floor and light. Its one round sends nothing, so only what is put or spawned walks,
+     * its middle row, that level's floor and light, and every level's own enemies and spells. Its one round sends nothing, so only what is put or spawned walks,
      * and every other cell takes a tower.
      */
     private static void stage(String args) {
         String[] parts = args.split("\\s+");
         int width = Integer.parseInt(parts[0]);
         int height = Integer.parseInt(parts[1]);
-        int floor = java.util.Arrays.stream(parts).filter(p -> p.startsWith("floor=")).map(p -> p.substring(6))
-                .mapToInt(Integer::parseInt).findFirst().orElse(0);
+        int floor = floorOf(parts, 0);
         int row = height / 2;
-        LevelDefinition looks = new BuiltInLevelCatalog().levels().get(floor);
+        List<LevelDefinition> levels = new BuiltInLevelCatalog().levels();
+        LevelDefinition looks = levels.get(floor);
         LevelDefinition stage = LevelDefinition.of("Stage", width, height,
                         List.of(td.wave.PathDefinition.of(List.of(new td.path.Point(0, row), new td.path.Point(width - 1, row)))),
                         List.of(td.wave.RoundDefinition.of("e")))
+                .withCustomRankedEnemies(levels.stream().flatMap(level -> level.customRankedEnemies().stream()).toList())
+                .withSpells(td.spell.LevelSpellSet.basic(td.spell.LevelSpell.TETHER).withAdvanced(td.spell.LevelSpell.BREACH, 0))
                 .withGround(looks.ground()).withStartingCredits(999_999).withStartingLives(999_999);
         levelIndex = floor;
+        // An engine of its own, so a stage's luck does not hang on what was played before it.
+        PlaytestRules rules = engine.getGameWorld().playtestRules();
+        engine = newEngine();
+        engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(rules.upgradeGatesIgnored());
+        engine.getGameWorld().playtestRules().setSpellsCastThemselves(rules.spellsCastThemselves());
         engine.loadLevel(stage);
         painter = new Java2DFrameRenderer(PaintClock.none());
         gameTime = 0;
         followed = null;
         onStage = true;
         System.out.println("OK stage " + width + "x" + height + ", lane on row " + row + ", floor of " + looks.name());
+    }
+
+    /** Seeded, so the same commands show the same fight: an old look beside a new one. */
+    private static GameEngine newEngine() {
+        return GameEngine.housePlayed(GameHost.noOp(), RandomSource.seeded(1));
+    }
+
+    /** The level named by {@code floor=} in {@code parts}, or {@code otherwise}. */
+    private static int floorOf(String[] parts, int otherwise) {
+        return java.util.Arrays.stream(parts).filter(part -> part.startsWith("floor=")).map(part -> part.substring(6))
+                .mapToInt(Integer::parseInt).findFirst().orElse(otherwise);
     }
 
     /**

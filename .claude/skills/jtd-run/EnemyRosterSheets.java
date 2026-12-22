@@ -35,7 +35,8 @@ import java.util.Set;
  * Roster sheets of the enemies' looks, painted by the game's own painter: for each look a strip on its level's floor
  * (eight facings at 1x and 3x, its five ranks, the poses of a stride, a cast winding up, a death, its cloaked ghost), and one
  * line-up of every given look side by side at 1x and 2x at their real body sizes. Lab code.
- * {@code EnemyRosterSheets <outDir> <LOOK,LOOK,...|all> [gif] [floor=<level index>]}
+ * {@code EnemyRosterSheets <outDir> <LOOK,LOOK,...|all> [gif] [floor=<level index>] [line-up=<width at 1x>]}: with
+ * {@code line-up=}, only the line-up, a picture a zoom, each that many pixels wide times its zoom.
  */
 public final class EnemyRosterSheets {
 
@@ -45,6 +46,8 @@ public final class EnemyRosterSheets {
     private static final Font TITLE_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 14);
     private static final Font LABEL_FONT = new Font(Font.SANS_SERIF, Font.PLAIN, 11);
     private static final int WIDTH = 1240;
+    /** The zooms a line-up is seen at. */
+    private static final int[] ZOOMS = {1, 2};
     private static final Set<EnemyLook> HIVE = Set.of(EnemyLook.WARDEN, EnemyLook.HORNET, EnemyLook.DRONE,
             EnemyLook.HIVE_GUARD, EnemyLook.NURSE, EnemyLook.LARVA, EnemyLook.COCOON);
     private static final Set<EnemyLook> BRONZE = Set.of(EnemyLook.BRONZE_BULL, EnemyLook.TALOS, EnemyLook.MINOTAUR);
@@ -82,16 +85,18 @@ public final class EnemyRosterSheets {
     private static final class Sheet {
         private final BufferedImage image;
         private final Graphics2D g;
+        private final int width;
         private int y = 12;
 
-        Sheet(int height) {
-            this.image = new BufferedImage(WIDTH, height, BufferedImage.TYPE_INT_RGB);
+        Sheet(int width, int height) {
+            this.width = width;
+            this.image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
             this.g = this.image.createGraphics();
             this.g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             this.g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             this.g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
             this.g.setColor(BACK);
-            this.g.fillRect(0, 0, WIDTH, height);
+            this.g.fillRect(0, 0, width, height);
         }
 
         void title(String text) {
@@ -107,7 +112,7 @@ public final class EnemyRosterSheets {
             int x = 16;
             int tallest = height;
             for (Cell cell : cells) {
-                if (x + cell.width() > WIDTH - 8) {
+                if (x + cell.width() > this.width - 8) {
                     this.y += tallest + 22;
                     x = 16;
                 }
@@ -133,7 +138,7 @@ public final class EnemyRosterSheets {
         void write(File file) throws Exception {
             this.g.dispose();
             file.getParentFile().mkdirs();
-            ImageIO.write(this.image.getSubimage(0, 0, WIDTH, Math.min(this.image.getHeight(), this.y + 8)), "png", file);
+            ImageIO.write(this.image.getSubimage(0, 0, this.width, Math.min(this.image.getHeight(), this.y + 8)), "png", file);
             System.out.println("OK wrote " + file);
         }
     }
@@ -143,18 +148,33 @@ public final class EnemyRosterSheets {
         List<EnemyLook> looks = args.length < 2 || args[1].equalsIgnoreCase("all") ? List.of(EnemyLook.values())
                 : Arrays.stream(args[1].split(",")).map(name -> EnemyLook.valueOf(name.trim().toUpperCase(Locale.ROOT))).toList();
         boolean gif = false;
+        int lineUp = 0;
         for (int i = 2; i < args.length; i++) {
             if (args[i].equals("gif")) {
                 gif = true;
             } else if (args[i].startsWith("floor=")) {
                 floorOverride = Integer.parseInt(args[i].substring("floor=".length()));
+            } else if (args[i].startsWith("line-up=")) {
+                lineUp = Integer.parseInt(args[i].substring("line-up=".length()));
             }
         }
         levels = new BuiltInLevelCatalog().levels();
+        if (lineUp > 0) {
+            for (int zoom : ZOOMS) {
+                Sheet sheet = new Sheet(lineUp * zoom, 4000 * zoom);
+                lineUp(sheet, looks, zoom);
+                sheet.write(new File(out, "line-up-" + zoom + "x.png"));
+            }
+            return;
+        }
         for (EnemyLook look : looks) {
             strip(look, new File(out, look.name().toLowerCase(Locale.ROOT) + ".png"));
         }
-        lineUp(looks, new File(out, "line-up.png"));
+        Sheet both = new Sheet(WIDTH, 3200);
+        for (int zoom : ZOOMS) {
+            lineUp(both, looks, zoom);
+        }
+        both.write(new File(out, "line-up.png"));
         if (gif) {
             walk(looks, new File(out, "walk.gif"));
         }
@@ -209,7 +229,7 @@ public final class EnemyRosterSheets {
 
     private static void strip(EnemyLook look, File file) throws Exception {
         Place place = placeOf(look);
-        Sheet sheet = new Sheet(2600);
+        Sheet sheet = new Sheet(WIDTH, 2600);
         String name = look.name().toLowerCase(Locale.ROOT).replace('_', ' ');
         int[] one = cellOf(look, 1);
         int[] three = cellOf(look, 3);
@@ -274,26 +294,22 @@ public final class EnemyRosterSheets {
         sheet.write(file);
     }
 
-    /** Every given look side by side, Grunt and Boss, at 1x and 2x, each on its own floor. */
-    private static void lineUp(List<EnemyLook> looks, File file) throws Exception {
-        Sheet sheet = new Sheet(3200);
-        for (double zoom : new double[] {1, 2}) {
-            sheet.title("Line-up at " + (int) zoom + "x, Grunt then Boss, walking south-east, each at its real body size");
-            int height = 0;
-            int foot = 0;
-            List<Cell> cells = new ArrayList<>();
-            for (EnemyLook look : looks) {
-                int[] cell = cellOf(look, zoom);
-                height = Math.max(height, cell[1]);
-                foot = Math.max(foot, cell[2]);
-                Place place = placeOf(look);
-                String name = look.name().toLowerCase(Locale.ROOT).replace('_', ' ');
-                cells.add(new Cell(name, cell[0], place, drawn(body(look, RankLook.GRUNT, Math.PI / 4, 1, 0f, 0f), zoom)));
-                cells.add(new Cell("champion", cell[0], place, drawn(body(look, RankLook.CHAMPION, Math.PI / 4, 1, 0f, 0f), zoom)));
-            }
-            sheet.row(height, foot, cells);
+    /** Every given look side by side, Grunt and Champion, each on its own floor. */
+    private static void lineUp(Sheet sheet, List<EnemyLook> looks, int zoom) {
+        sheet.title("Line-up at " + zoom + "x, Grunt then Champion, walking south-east, each at its real body size");
+        int height = 0;
+        int foot = 0;
+        List<Cell> cells = new ArrayList<>();
+        for (EnemyLook look : looks) {
+            int[] cell = cellOf(look, zoom);
+            height = Math.max(height, cell[1]);
+            foot = Math.max(foot, cell[2]);
+            Place place = placeOf(look);
+            String name = look.name().toLowerCase(Locale.ROOT).replace('_', ' ');
+            cells.add(new Cell(name, cell[0], place, drawn(body(look, RankLook.GRUNT, Math.PI / 4, 1, 0f, 0f), zoom)));
+            cells.add(new Cell("champion", cell[0], place, drawn(body(look, RankLook.CHAMPION, Math.PI / 4, 1, 0f, 0f), zoom)));
         }
-        sheet.write(file);
+        sheet.row(height, foot, cells);
     }
 
     /** The looks walking a ring at 2.5x and at 1x, so stride and turning show together. */

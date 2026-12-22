@@ -41,14 +41,19 @@ FIRE_FRAMES = 20
 STILL = 3000
 
 
+def classpath(root="."):
+    """The classes of the worktree at {@code root} under this worktree's tools and libraries, wherever the tools were built to."""
+    with open("target/runtime-classpath.txt", encoding="utf-8") as f:
+        libraries = f.read().strip()
+    return os.pathsep.join([os.path.join(root, "target", "classes"), os.path.join("target", "tools"), HERE, libraries])
+
+
 class Scenes:
     """Builds the preview's command list and runs it, with the classes of one worktree."""
 
     def __init__(self, root, out, tag, level, at, tower):
         self.out, self.tag, self.level, self.at, self.tower = out, tag, level, at, tower
-        with open("target/runtime-classpath.txt", encoding="utf-8") as f:
-            libraries = f.read().strip()
-        self.classpath = os.pathsep.join([os.path.join(root, "target", "classes"), HERE, libraries])
+        self.classpath = classpath(root)
         self.lines = []
         self.board = None
 

@@ -15,7 +15,7 @@ import math
 import os
 import sys
 
-from PIL import Image, ImageChops, ImageDraw, ImageStat
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
 
 BACK = (0x2A, 0x24, 0x1E)
 LABEL = (170, 170, 170)
@@ -105,6 +105,32 @@ def tile(out, *pictures, crop=None, zoom=1, labels=None, columns=6):
         sheet_.paste(image, (x, y + 16))
     sheet_.save(out)
     print(out, sheet_.size)
+
+
+def rows(out, titled, wide=WIDEST, scale=1):
+    """Pictures at their own size in titled rows, {@code titled} of (title, [(label, picture), ...]), each row wrapped at
+    {@code wide}; its text and gaps {@code scale} times as large. families.py lays its sheets with it."""
+    gap, text = 4 * scale, 14 * scale
+    font = ImageFont.load_default(11 * scale)
+    placed, y = [], 0
+    for title, cells in titled:
+        placed.append((title, 2 * scale, y + 6 * scale, None))
+        y += text + 8 * scale
+        x = high = 0
+        for label, picture in cells:
+            image = Image.open(picture).convert("RGB")
+            if x and x + image.width > wide:
+                x, y, high = 0, y + text + high + gap, 0
+            placed.append((label, x, y, image))
+            x, high = x + image.width + gap, max(high, image.height)
+        y += text + high + gap
+    sheet_ = Image.new("RGB", (wide, y), BACK)
+    pen = ImageDraw.Draw(sheet_)
+    for words, x, y, image in placed:
+        pen.text((x + 2 * scale, y), words, fill=LABEL if image else (255, 220, 140), font=font)
+        if image:
+            sheet_.paste(image, (x, y + text))
+    sheet_.save(out)
 
 
 def frames(films, out, kinds_=None, start=0, end=None, tile=260):
