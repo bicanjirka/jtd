@@ -4,7 +4,7 @@ package td.ui.render;
 public enum FlockLook {
     /** Pale, quick snow terns. */
     TERNS,
-    /** Small fast ember birds, each trailing a glow. */
+    /** Small quick birds of flat fire. */
     EMBERS,
     /** Ragged crows in a loose crowd, some circling the other way. */
     CROWS,

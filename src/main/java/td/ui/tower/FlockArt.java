@@ -48,10 +48,6 @@ final class FlockArt {
     private static final Color DUSK = new Color(0x141820);
     /** The shadow's darkest, at its middle: a soft patch, kept faint so it never reads as a hole. */
     private static final Color SHADOW = new Color(0, 0, 0, 41);
-    private static final Color EMBER_GLOW = new Color(0xff7a2a);
-    private static final Color EMBER_HOT = new Color(0xffd07a);
-    private static final Color EMBER_DEEP = new Color(0xc8401c);
-    private static final Color EMBER_CORE = new Color(0xfff4d8);
     /**
      * A spell's eagles: their span over their enemy, in cells, kept in steps of {@link #SPAN_STEP}; how high they fly
      * and hold it, and how far apart, in cells; how far each turns out from their heading as they carry, in radians.
@@ -77,7 +73,7 @@ final class FlockArt {
     private static final double LANDING_GLIDE = 0.6;
     private static final double LANDING_FOLD = 0.8;
     private static final double LANDING_TURN = 3;
-    /** A sitting bird is this share of its span tall; an eagle, which glides, a smaller share. */
+    /** A sitting bird is this share of its span tall; one whose wings are broad for its body a smaller share. */
     private static final double SITTING = 1.0;
     private static final double SITTING_LARGE = 0.8;
     /** How far a sitting bird leans out over its perch, in radians, and how thick its dark edge is, a share of its height. */
@@ -87,7 +83,9 @@ final class FlockArt {
     /** Up, level, down, and gliding: seen from above a raised or lowered wing is shorter. */
     private enum Wing {
         UP(1),
+        HIGH(0.5),
         LEVEL(0),
+        LOW(-0.5),
         DOWN(-1),
         GLIDE(0.15);
 
@@ -100,11 +98,14 @@ final class FlockArt {
 
     /** One beat of the wings walks these poses. */
     private static final Wing[] BEAT = {Wing.UP, Wing.LEVEL, Wing.DOWN, Wing.LEVEL};
+    /** An ember's wings are broad for its size, so its beat walks more poses, or it would flicker. */
+    private static final Wing[] EMBER_BEAT = {Wing.UP, Wing.HIGH, Wing.LEVEL, Wing.LOW, Wing.DOWN, Wing.LOW, Wing.LEVEL,
+            Wing.HIGH};
 
     /** How a flock looks and flies: its colour, its span in cells, its head, how fast it beats and circles. */
     private enum Flock {
         TERNS(new Color(0xe8f4f8), 0.24, 0.13, new Color(0x23272e), 3.2, 0.85, 1, false, false),
-        EMBERS(new Color(0xff8a52), 0.19, 0.15, EMBER_CORE, 5.0, 1.35, 1, false, false),
+        EMBERS(EmberCut.FLAME, 0.36, 0.15, EmberCut.CORE, 4.0, 1.35, 1, false, false),
         CROWS(new Color(0x586070), 0.26, 0.18, new Color(0x30343c), 2.4, 0.7, -1, true, false),
         EAGLES(new Color(0xb8843e), 0.38, 0.24, new Color(0xf4f0e6), 1.1, 0.45, 1, true, true);
 
@@ -292,17 +293,15 @@ final class FlockArt {
 
     /** How tall a bird of {@code flock} sits, in pixels. */
     private static double sittingHeight(Flock flock, int scale) {
-        return flock.span * scale * (flock.glides ? SITTING_LARGE : SITTING);
+        return flock.span * scale * (flock.glides || flock == Flock.EMBERS ? SITTING_LARGE : SITTING);
     }
 
     /**
-     * A sitting bird facing {@code +x}, {@code s} pixels tall,
- its feet at the origin: upright, its breast in its colour,
+     * A sitting bird facing {@code +x}, {@code s} pixels tall, its feet at the origin: upright, its breast in its colour,
      * its folded wing and tail dark down its back, its head over its breast.
      */
     private static void drawSitting(Graphics2D g, Flock flock, double s) {
-        Color dark = BeingPainter.mix(flock.color, DUSK, 0.42);
-        Color body = flock == Flock.EMBERS ? EMBER_HOT : flock.color;
+        Color dark = flock == Flock.EMBERS ? EmberCut.DEEP : BeingPainter.mix(flock.color, DUSK, 0.42);
         Path2D.Double breast = new Path2D.Double();
         breast.moveTo(0.02 * s, 0);
         breast.curveTo(0.26 * s, -0.08 * s, 0.26 * s, -0.5 * s, 0.1 * s, -0.66 * s);
@@ -333,7 +332,7 @@ final class FlockArt {
         g.draw(back);
         g.draw(beak);
         g.draw(head);
-        g.setColor(body);
+        g.setColor(flock.color);
         g.fill(breast);
         g.setColor(dark);
         g.fill(back);
@@ -362,7 +361,8 @@ final class FlockArt {
             return Wing.GLIDE;
         }
         double beats = flock.flapHz * seconds + h1;
-        return BEAT[(int) Math.floorMod((long) Math.floor(beats * BEAT.length), BEAT.length)];
+        Wing[] beat = flock == Flock.EMBERS ? EMBER_BEAT : BEAT;
+        return beat[(int) Math.floorMod((long) Math.floor(beats * beat.length), beat.length)];
     }
 
     /** The heading of a bird circling {@code turn}-wise at {@code a} round its ring, along the squashed ring. */
@@ -437,15 +437,11 @@ final class FlockArt {
 
     /** One bird along {@code +x}, {@code s} pixels across, its wings at {@code beat} (1 up, 0 level, -1 down). */
     private static void draw(Graphics2D g, Flock flock, double beat, double s) {
-        Color dark = BeingPainter.mix(flock.color, DUSK, 0.42);
         if (flock == Flock.EMBERS) {
-            TowerLifeArt.glow(g, -0.1 * s, 0, 0.7 * s, EMBER_GLOW, 0.55);
-            for (int i = 1; i <= 3; i++) {
-                g.setColor(TowerLifeArt.faded(BeingPainter.mix(EMBER_HOT, EMBER_DEEP, i / 3.0), 1 - 0.25 * i));
-                double r = s * (0.05 - 0.01 * i);
-                g.fill(new Ellipse2D.Double(-0.3 * s - 0.17 * s * i - r, Math.sin(i * 2.1) * 0.05 * s - r, r * 2, r * 2));
-            }
+            EmberCut.flying(g, beat, s);
+            return;
         }
+        Color dark = BeingPainter.mix(flock.color, DUSK, 0.42);
         double chord = s * flock.chord;
         double reach = s / 2 * (1 - 0.38 * Math.abs(beat));
         double sweep = s * (0.05 + 0.13 * beat);
@@ -472,13 +468,13 @@ final class FlockArt {
         }
         g.setColor(dark);
         g.fill(tail(flock, s));
-        g.setColor(flock == Flock.EMBERS ? EMBER_HOT : BeingPainter.mix(flock.color, Color.WHITE, 0.12));
+        g.setColor(BeingPainter.mix(flock.color, Color.WHITE, 0.12));
         g.fill(new Ellipse2D.Double(-0.2 * s, -0.05 * s, 0.38 * s, 0.1 * s));
         g.setColor(flock.head);
         g.fill(new Ellipse2D.Double(0.15 * s, -0.05 * s, 0.1 * s, 0.1 * s));
     }
 
-    /** A tern's forked tail, an eagle's fan, a crow's wedge, an ember's spike. */
+    /** A tern's forked tail, an eagle's fan, a crow's wedge; an ember brings its own. */
     private static Path2D tail(Flock flock, double s) {
         Path2D.Double tail = new Path2D.Double();
         switch (flock) {
@@ -500,11 +496,6 @@ final class FlockArt {
                 tail.lineTo(-0.33 * s, -0.07 * s);
                 tail.quadTo(-0.36 * s, 0, -0.33 * s, 0.07 * s);
                 tail.lineTo(-0.15 * s, 0.04 * s);
-            }
-            case EMBERS -> {
-                tail.moveTo(-0.15 * s, -0.03 * s);
-                tail.lineTo(-0.3 * s, 0);
-                tail.lineTo(-0.15 * s, 0.03 * s);
             }
         }
         tail.closePath();
