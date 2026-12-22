@@ -51,12 +51,13 @@ tones, hard matter cut in planes), **ranks as growth of the body**, and **12 pos
 screen**. A second round reworks the draft to H only, with ranks as growth, clearer affixes, a Drone that reads as
 flying and films labelled by pose count; smoothness is judged in the live game from the draft branch.
 
-The owner picked on 2026-12-22, after marking the merged findings of four blind reviews: **round and smooth in few tones**,
-stone too, planes only for horns, metal and plates; **12 poses, 24 for long strides**; the risen rank parts at **two
-thirds** of the draft's height; the affixes as drafted, the Iron helm and the Armored plate redrawn. The pick and its sheets become the first commit of `enemy-look`, under
-`docs/features/enemy-look-polish/`: the bar every reviewer compares to. The pick is written as numbers too, so no
-builder guesses: the poses by the stride's screen size, the flier's height band and its shadow's size and tone, the
-affixes with a body look and their priority, each rank's grown part per pilot.
+The owner picked on 2026-12-22, after marking the merged findings of four blind reviews: **round and smooth in few
+tones**, stone too, planes only for horns, metal and plates; **12 poses, 24 for long strides**; the risen rank parts
+at **two thirds** of the draft's height; the affixes as drafted, the Iron helm and the Armored plate redrawn. The pick
+and its sheets become the first commit of `enemy-look`, under `docs/features/enemy-look-polish/`: the bar every
+reviewer compares to. The pick is written as numbers too, so no builder guesses: the poses by the stride's screen
+size, the flier's height band and its shadow's size and tone, the affixes with a body look and their priority, each
+rank's grown part per pilot.
 
 ## 4. The speed study (D2)
 
@@ -83,25 +84,25 @@ p99 0.56 of 2. The crowd's Paint p99 is 24.8 ms, already over 24.
 | Id | Package | Route | Owned files (main ones) | Branch |
 |---|---|---|---|---|
 | P0 | Preflight: `player-spells` merged; the plan, skills and pick committed; `mvn verify` green; branch `session` and worktree `before` at `main`; worktree `enemy-look`; the bases of section 7; the start in the journal | orchestrator | none | |
-| T1 | Dark on dark: `LookChecks` reports effects' tones on every floor and each boss phase's ground, and of each tower's painted body the share at 3:1 or more against each floor's lightest stop (a report, no failure: the best tone alone passed an Obelisk mostly under 1.5:1); a sheet of every polished family at one scale, 1x and 2x (a start: memory `archive/enemy-look-2026-12-22/theme/family.py`) | Opus, tool | `.claude/skills/jtd-run/td/ui/LookChecks.java`, the sheet's tool | `session` |
+| T1 | Dark on dark: `LookChecks` reports effects' tones on every floor and each boss phase's ground, and of each tower's painted body the share at 3:1 or more against each floor's lightest stop (a report, no failure: the best tone alone passed an Obelisk mostly under 1.5:1); the **all-families sheet**, every polished family at one scale, 1x and 2x, rendered on `session` after each wave and in W with the enemies after the rebase (a start: memory `archive/enemy-look-2026-12-22/theme/family.py`), and one line in `jtd-visual-polish` that puts each finished family on it | Opus, tool | `.claude/skills/jtd-run/td/ui/LookChecks.java`, the sheet's tool, `.claude/skills/jtd-visual-polish/SKILL.md` | `session` |
 | E1 | A tower's own moments (jammed glow and spark, leaving the cell, placement hover, range, selection) and a crit's star (moving every frame, flat) | family + reviewer | `TowerGlowArt`, `TowerDepartureArt`, `GroundMarkPainter`, `TowerSelection`, `EnemyMomentFrameBuilder.critSpark`, `HitMomentArt.crit` | `session` |
 | E2 | An enemy caster's bolt | single look | `HexReleaseFrameBuilder`, `BeamDraw` | `session` |
 | E3 | The Stormcaller's windings and ring; the Hexer's picks told by outline | family + reviewer | `StormcallerDesign`, `HexerDesign` | `session` |
-| E4 | The Obelisk: rune, notches, hour shadow, Tier IV height, Stillness, the plain field's faintness, a jammed stone, its mark; the planes that face the light lighter, the main one (`#625d78`) first, hue, dark front, rune and shape kept (owner, 2026-12-22); **not** the four violets | family + reviewer | `ObeliskWorks`, `MenhirCut`, `TowerMarks` (Obelisk), `ZoneLooks.FIELD_PLAIN` | `session` |
-| E5 | The Scorcher's loose captives redrawn as the creatures on the stand: faceted in several tones, seen as a body and not a mask; the Dragon's fire behind it in one layer, not two see-through ones. Their break-out, return and what they do stay (owner, 2026-12-22) | family + reviewer | `CaptiveArt` | `session` |
+| E4 | The Obelisk: rune, notches, hour shadow, Tier IV height, Stillness, the plain field's faintness, a jammed stone, its mark; the planes that face the light lighter, the main one (`#625d78`) first, hue, dark front, rune and shape kept (owner, 2026-12-22), done when T1's share at 3:1 is clearly up, measured on the stone in its own field, which lightens the ground under it and so works against a stronger plain field; `MenhirCut` also draws the player's Menhir (`MenhirArt`), which keeps its tones unless the owner says it follows; **not** the four violets | family + reviewer | `ObeliskWorks`, `MenhirCut`, `TowerMarks` (Obelisk), `ZoneLooks.FIELD_PLAIN` | `session` |
+| E5 | The Scorcher's loose captives redrawn as the creatures on the stand: faceted in several tones, seen as a body and not a mask; the Dragon's fire behind it in one layer, not two see-through ones; the body comes and goes as one picture (`ThinningLayer`), never facet by facet (`docs/UI.md` section 8, rule 17). No harness board shows a loose captive: `report.md` lists it as not timed. Reads, not changes: `ScorcherBodies`, `ScorcherCaptives`, `CaptiveCut`. Their break-out, return and what they do stay (owner, 2026-12-22) | family + reviewer | `CaptiveArt` | `session` |
 | S1 | Sheets for the owner, nothing changed: a spell's mark beside its node's pictogram at true size; the Ruby's birds at 1x in play; the Aerie's missile count with the readouts Off | Sonnet | none | |
 | K1 | The Keeper: its health bar marks the health its wind-up returns to (with a test: a figure the player decides on); its glass turns the dunes, laid over a few paints; the chevrons run backwards, from a share the frame build reads as it reads a boss's mood, without frame state kept between frames | single look ×2 | `EnemyBarsFrameBuilder`, `GroundPainter`, `PathMarkerFrameBuilder` | `session`, after E1 |
 | A2 | Enemy audit of every family, each look with the ranks its levels let it have | Sonnet gathers; the picture judge names the weak spots; the orchestrator writes the verdict rows from that text; the owner confirms the touch and redraw rows (section 8) | `docs/features/enemy-look-polish/audit.md` | `enemy-look` |
 | A3 | Boss triage: one contact sheet a boss, each phase at 1x and 2x, body and fight effects; keep, touch or redraw | the picture judge names the weak spots; the orchestrator writes the rows; the owner confirms them with A2's | `docs/features/enemy-look-polish/bosses.md` | `session` |
 | BB | Boss bodies where A3 says, in their own `*Being` files, never `td.ui.being`; a boss drawn in a family's file goes with that family's package | Opus per boss or two | the boss's own `*Being` | `session` |
 | BE | Boss fight effects where A3 says, every boss, those players meet most first; packages of one or two bosses that fill any free slot from wave 2 on | Opus per boss or two, reviewer | the boss's `*Art`, `*Aura` | `session` |
-| N0a | Enemy foundation, the mechanics on today's art: one gait row a look (stride, foot lift, poses), read by `BeingSprites` and the design alike, a look without one throwing at start-up; a planted-foot helper on `BeingPose`; shed matter (grains, rain, sparks) as a mass of its own that grows in and shrinks away and that `EnemyExtents` and `BeingSkeleton` skip, since icons, aim, eggs and bars hang on the body's extent; the picked poses, the 12 among the 24; an unkept pose answered by its neighbour, under coats too; a rim kept as its line alone; the coat shelf sized by the counted demand (16 Mpx), the outline, skeleton and art counts checked against 24 poses; the study's tools `PictureDemand`, `PoseJumps` (matching a part to the nearest of its kind, never by its index, which reports jumps nobody sees), `PictureCost` as `jtd-run` tools; a turn print beside `PoseJumps`: parts that overlap and swap order, and planes that change tone, between neighbouring facings | Opus alone, reviewer | `td.ui.being`, `BeingSprites`, `BeingPose`, `EnemyStrides.java`, the three tools | `enemy-look` |
-| N0b | Enemy foundation, the looks on the three pilots: material H chosen by the being; tones of cut planes steady through a turn (by height band, tops light); the rank ladder as growth, its shared pieces once (the narrowed eyes, a spike and a limb with a tip of another tone); the rule by which a head sorts over the body it sits on; the affix look as its own key of the pose, one a body, by its priority; the flier's height band and its shadow; `EnemyRosterSheets` draws the facings at 2x too, for the turn sheet. **The owner accepts the pilots before any family starts** | Opus alone, reviewer | `td.ui.being` (looks), the pilots in their families' files, `EnemyRosterSheets.java` | `enemy-look`, after N0a |
+| N0a | Enemy foundation, the mechanics on today's art: one gait row a look (stride, foot lift, poses), read by `BeingSprites` and the design alike, a look without one throwing at start-up, a boss's row beside its entry in `EnemyBeings` and not in its `*Being` file, which BB edits; a planted-foot helper on `BeingPose`; shed matter (grains, rain, sparks) as a mass of its own that grows in and shrinks away and that `EnemyExtents` and `BeingSkeleton` skip, since icons, aim, eggs and bars hang on the body's extent; the picked poses, the 12 among the 24; an unkept pose answered by its neighbour, under coats too; a rim kept as its line alone; the coat shelf sized by the counted demand (16 Mpx), the outline, skeleton and art counts checked against 24 poses; the study's tools `PictureDemand`, `PoseJumps` (matching a part to the nearest of its kind, never by its index, which reports jumps nobody sees), `PictureCost` as `jtd-run` tools; a turn print beside `PoseJumps`: parts that overlap and swap order, and planes that change tone, between neighbouring facings | Opus alone, reviewer | `td.ui.being`, `BeingSprites`, `BeingPose`, `EnemyStrides.java`, the three tools | `enemy-look` |
+| N0b | Enemy foundation, the looks on the three pilots, drawn anew in their families' files from the pick's numbers; `draft/enemy-direction` is read for how it was done, never merged: the picked material (round and smooth, stone too; planes for horns, metal, plates and glass) chosen by the being; tones of cut planes steady through a turn (by height band, tops light); the rank ladder as growth, its shared pieces once (the narrowed eyes, a spike and a limb with a tip of another tone); the rule by which a head sorts over the body it sits on; the affix look as its own key of the pose, one a body, by its priority; the flier's height band and its shadow; `EnemyRosterSheets` draws the facings at 2x too, for the turn sheet. **The owner accepts the pilots before any family starts** | Opus alone, reviewer | `td.ui.being` (looks), the pilots in their families' files, `EnemyRosterSheets.java` | `enemy-look`, after N0a |
 | M1 | The Minotaur's walk: its hooves on the planted stride instead of a pendulum, no leg leaping in one pose; its shape, colours and size stay (owner, 2026-12-22) | Opus, reviewer | `MinotaurBeing` | `enemy-look`, after N0a |
 | N1 | Soldiers (`HostSoldierBeings`) | Opus, reviewer | its file | `enemy-look` |
 | N2 | Beasts and the Bronze Bull (`HostBeastBeings`, `BronzeBeings`) | Opus, reviewer | its files | `enemy-look` |
 | N3 | Hive (`HiveBeings`) | Opus, reviewer | its file | `enemy-look` |
-| N4 | Sands, with the Keeper's body as A3 says (`SandsBeings`) | Opus, reviewer | its file | `enemy-look` |
+| N4 | Sands, with the Keeper's body as A3 says (`SandsBeings`); the rehearsal's Sandling and Sand Reaver are on `draft/sands-medium` and `draft/sands-high`, drafts from before the pick to look at, not to merge | Opus, reviewer | its file | `enemy-look` |
 | N5 | Storm (not the flat Twins), Rift and Forge, with the Colossus's and Molten Core's bodies as A3 says (`StormBeings`, `RiftBeings`, `ForgeBeings`) | Opus, reviewer | its files | `enemy-look` |
 | W | Wrap-up, and board clarity closed | fresh Fable + orchestrator | docs | both |
 
@@ -278,7 +279,7 @@ fixed. Every look is built by "How a look is made fast" (`jtd-visual-polish`).
   - the crowd: Paint (2x) p50 and p99 (24.8 ms on `main`), the means of `EnemyBodyDraw`, `EnemyRimDraw` and
     `(first sights)`, coated pictures dropped;
   - the judged board: every figure, pictures dropped, the counted coat demand at 2.19x (`PictureDemand`) against 16 Mpx;
-  - a body's first sight in material H against today's (about 2.3 ms, `PictureCost`); the towers' sheets identical.
+  - a body's first sight in the picked material against today's (about 2.3 ms, `PictureCost`); the towers' sheets identical.
 - **A regression the owner does not accept:** a fresh fixer gets the draw kind, the numbers and the speed list; after
   two failed fixes the look is simplified or its commit dropped, with a `TODO.md` entry. The session goes on.
 - A run that reads 3x slow: throttling first, then once more; twice `NO VERDICT`: section 8.
@@ -312,7 +313,8 @@ reads true.
   green, one commit each; `main` only fast-forwards to a tip of `session` that passed `mvn verify` and its measure
   point. Stage by name; never `git add -A`; no footer lines; never push.
 - **`enemy-look`:** the owner's pick first, then A2, N0a, N0b, N1 to N5, each measured as section 7 says; rebased onto
-  `main` in W. At every merge the files changed on `enemy-look` and on `session` are checked for overlap; BB never
+  `main` in W. Packages of one wave may each add a row to `EffectLook` or a palette enum: they are rebased one at a time and both
+  rows kept. At every merge the files changed on `enemy-look` and on `session` are checked for overlap; BB never
   touches `td.ui.being`.
 - **Shared files** (`TODO.md`, the feature tables, `docs/art`, `report.md`) are the orchestrator's alone: it writes the
   builders' entries from their hand-backs.
@@ -343,10 +345,11 @@ You lead the visual polish session of jTD until every package of the plan is don
 maintainer of jTD; its design is yours. Technical debt paid today multiplies in value over time.
 
 Read first: docs/plans/visual-polish-session.md (this plan; it binds), docs/features/FEATURE-enemy-look-polish.md and
-the owner's pick (docs/features/enemy-look-polish/pick.md on the branch enemy-look), docs/features/FEATURE-board-clarity.md, the skills
-jtd-visual-polish, jtd-visual-polish-of-tower (its rules on what shipped) and jtd-visual-polish-of-enemy, and the
-section "The board's look" of TODO.md. Memory: agent-cluster-roles, visual-polish-go-to, jtd-art-style-the-witness,
-jtd-boss-visual-threshold, jtd-runs-and-checks, jtd-paint-is-outside-the-harness, jtd-git-rules.
+the owner's pick (docs/features/enemy-look-polish/pick.md on the branch enemy-look),
+docs/features/FEATURE-board-clarity.md, the skills jtd-visual-polish, jtd-visual-polish-of-tower (its rules on what
+shipped) and jtd-visual-polish-of-enemy, and the section "The board's look" of TODO.md. Memory: agent-cluster-roles,
+visual-polish-go-to, jtd-art-style-the-witness, jtd-boss-visual-threshold, jtd-runs-and-checks,
+jtd-paint-is-outside-the-harness, jtd-git-rules.
 
 The bar is the Mortar's blasts and the polished towers; for enemies it is the pick, rounder and smoother than the
 towers, and then the three pilots the owner accepts. Every look is built by "How a look is made fast" in
@@ -355,11 +358,11 @@ section 8 names as one question each, with its pictures and your pick, and work 
 N0b are the only stop. Finish everything: no package is left undone. What three review rounds leave short of the bar
 ships with its weak spots as TODO.md entries, as the towers' did. The main checkout is yours until report.md exists.
 
-Run P0; the preparation (section 2) is done, so don't repeat it. Work the waves of section 5, at most four Opus builders at once and one Fable subagent at a time, every agent
-briefed by section 6, its effort passed on every Agent call (builders and fixers medium; N0a, N0b, the picture judge
-and Fable high). Measure only between waves, with no agent alive (section 7). Keep the journal current after
-every step and compact at each wave's end; the journal is your memory. Write a short progress line at every package's
-end, with the health of every agent and run.
+Run P0; the preparation (section 2) is done, so don't repeat it. Work the waves of section 5, at most four Opus
+builders at once and one Fable subagent at a time, every agent briefed by section 6, its effort passed on every Agent
+call (builders and fixers medium; N0a, N0b, the picture judge and Fable high). Measure only between waves, with no
+agent alive (section 7). Keep the journal current after every step and compact at each wave's end; the journal is your
+memory. Write a short progress line at every package's end, with the health of every agent and run.
 
 End with report.md (section 10).
 ```

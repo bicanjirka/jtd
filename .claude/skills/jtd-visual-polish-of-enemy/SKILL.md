@@ -13,7 +13,8 @@ spots it names are touched. Each part is committed alone, ends in a report and u
 This skill says what an enemy must keep, what it may gain and in which order. How a piece is drawn, filmed, reviewed,
 timed and reported is `jtd-visual-polish`: load it with every part that draws. The request's decisions bind and are
 not restated here. The bar for every being is the owner's direction pick (`docs/features/enemy-look-polish/pick.md`: its
-numbers, the must-fix faults, what is no fault) and the pilots the owner accepted.
+numbers, the must-fix faults, what is no fault; on the branch `enemy-look` until that merges) and the pilots the owner
+accepted.
 
 ## Fixed rules
 
@@ -35,7 +36,7 @@ numbers, the must-fix faults, what is no fault) and the pilots the owner accepte
   every user of `BeingPainter`. A tower sheet before and after the foundation is identical.
 - **Build round what shipped:** the crowd's bars, belts, badges, signs, statuses and shields
   (`FEATURE-board-clarity.md`) stay where they are; a body that moves them is wrong. The flat bosses (Talos, the Storm
-  Twins, the Minotaur, the Warden) are not touched by their family's pass, except where the pick says so.
+  Twins, the Minotaur, the Warden) are not touched by their family's pass, but for the Minotaur's walk (the request).
 
 ## Stops
 

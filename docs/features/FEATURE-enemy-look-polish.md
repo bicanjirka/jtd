@@ -78,7 +78,7 @@ Owner, 2026-12-21:
 - Keep the current feeling (cute, faces, facing their way, steps, a little wiggle) and about the current size.
 - Repaint before redraw; a deeper redraw only where the audit argues for it, within the direction the owner picked.
 - Every enemy with ranks shows its rank on the body: three bands readable at 1x, all five steps at 2x; the badge exact.
-- Affix looks: a few affixes (the Kind family, Armored or Plated, Exalted), at most one body look per enemy, the others
+- Affix looks: Iron, then Armored, then Exalted, at most one body look per enemy, the others
   stay pips, and only if the measured cost fits.
 - Bosses: a light review of bodies, a short review and validation of their fight effects.
 - Feasibility is measured first, by day: measuring tools, a speed study and a direction draft on the Walker, the Golem
@@ -122,5 +122,5 @@ at any pose count; the Sand Reaver's half as much.
 
 ## Open questions
 
-- The owner's look at the reworked draft: ranks, affix accents, the flier, smoothness in the live game.
-- Which affixes get a body look, and their priority when an enemy carries several.
+None: the owner's pick answers the ranks, the affixes and their priority, the flier and the poses. The three pilots are
+judged in the session, before any family starts.
