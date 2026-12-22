@@ -6,7 +6,9 @@ import td.ui.render.EnemyLook;
 import td.util.ThreadConfined;
 
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -22,10 +24,16 @@ final class HauntingShroud {
     private static final Color NOTHING = BossLooks.of(EnemyLook.HAUNTING).dark();
     private static final int SIDES = 8;
     private static final int STRIPS = 11;
-    private static final double[] STRIPS_LOW = {0.9, -0.1, 1.3, 0.3};
+    private static final double[] STRIPS_LOW = {0.1, -0.5, 1.0, 0.25, -0.35, 0.7, -0.1};
     /** The rim of the hood, aside and up from its foot, and what it is drawn back to. */
     private static final double[][] RIM = {{-0.4, 0}, {-0.66, 0.62}, {-0.5, 1.2}, {0, 1.9}, {0.5, 1.2}, {0.66, 0.62}, {0.4, 0}};
     private static final double[][] BACK = {{-0.36, -0.1}, {-0.56, 0.35}, {-0.4, 0.85}, {0, 1.45}, {0.4, 0.85}, {0.56, 0.35}, {0.36, -0.1}};
+
+    /** The rim of a hood drawn back at its sides, its brow and its foot ahead of them: aside, up from its foot and ahead. */
+    private static final double[][] COWL = {{-0.34, 0, 0.55}, {-0.7, 0.6, -0.12}, {-0.54, 1.25, 0.05}, {0, 1.95, 0.26}, {0.54, 1.25, 0.05},
+        {0.7, 0.6, -0.12}, {0.34, 0, 0.55}};
+    private static final int BROW = 3;
+    private static final int FOOT = 3;
 
     private final BeingSketch being;
     private final double tall;
@@ -66,10 +74,11 @@ final class HauntingShroud {
         for (int i = 0; i < STRIPS; i++) {
             double low = STRIPS_LOW[i % STRIPS_LOW.length];
             double turn = (i + 0.5) * SIDES / STRIPS;
-            this.sheet(i % 2 == 0 ? MANTLE : SKIRT, round(turn - 0.3, 0.36, 0.5, 0, 2.9), round(turn + 0.3, 0.36, 0.5, 0, 2.9),
-                    round(turn + 0.27, 0.62, 0.9, swing * 0.3, 2.2), round(turn + 0.24, 0.9, 0.95, swing * 1.6, low + 0.3),
-                    round(turn, 1, 1.05, swing * 2, low), round(turn - 0.14, 0.95, 1, swing * 1.8, low + 0.35),
-                    round(turn - 0.24, 0.62, 0.9, swing * 0.3, 2.1));
+            this.sheet(i % 2 == 0 ? HOOD_SHADE : MANTLE, round(turn - 0.34, 0.36, 0.5, 0, 2.9), round(turn + 0.34, 0.36, 0.5, 0, 2.9),
+                    round(turn + 0.42, 0.62, 0.78, swing * 0.3, 2.1), round(turn + 0.38, 0.86, 0.9, swing * 1.6, low + 0.5),
+                    round(turn + 0.1, 0.98, 1, swing * 2, low), round(turn - 0.1, 0.92, 0.94, swing * 1.8, low + 0.45),
+                    round(turn - 0.22, 0.94, 0.96, swing * 2, low + 0.3), round(turn - 0.38, 0.84, 0.88, swing * 1.6, low + 0.8),
+                    round(turn - 0.42, 0.62, 0.78, swing * 0.3, 2.1));
         }
     }
 
@@ -92,6 +101,83 @@ final class HauntingShroud {
             this.sheet(MANTLE, new double[] {0.15, side * 0.55, shoulder + 0.1}, hand, cuff, elbow);
             this.sheet(RAG, cuff, elbow, new double[] {-0.15, side * 0.85 + swing, shoulder - 1.3}, new double[] {hand[0] * 0.4, side * 0.95 + swing, shoulder - 1.6 + 0.4 * held});
         }
+    }
+
+    /** Its sleeves hanging a little before it: thin at the shoulder, their cloth longer to the hand, open there on nothing. */
+    void arms(double swing, double shoulder) {
+        for (int side = -1; side <= 1; side += 2) {
+            double[] elbow = {0, side * 1.1 + swing, shoulder - 1.25};
+            double[] hand = {0.48, side * 1.18 + swing, shoulder - 1.75};
+            this.sleeve(new double[] {0, side * 0.45, shoulder - 0.4}, elbow, 0.14, 0.17, MANTLE);
+            this.being.facet(MANTLE, false, -9, 0, 0, this.hung(from(hand, -0.04, -0.2, -0.4), from(hand, -0.04, 0.2, -0.4), from(hand, -0.04, 0.27, -0.6),
+                    from(hand, -0.1, 0.18 + swing, -1.15), from(hand, -0.06, 0.04, -0.66), from(hand, -0.1, -0.14 + swing, -1.35), from(hand, -0.05, -0.27, -0.62)));
+            this.being.facet(NOTHING, false, -9, 0, 0, this.hung(from(hand, 0.02, -0.08, 0.04), from(hand, 0.02, 0.08, 0.04), from(hand, 0, 0.17, -0.42),
+                    from(hand, 0, 0.02, -0.62), from(hand, 0, -0.17, -0.42)));
+            this.sheet(MANTLE, from(elbow, -0.12, -0.1, 0.14), from(elbow, -0.12, 0.1, 0.14), from(hand, 0, 0.14, 0.1), from(hand, 0, -0.14, 0.1));
+            for (int half = -1; half <= 1; half += 2) {
+                double lower = half * side > 0 ? 0 : 0.25;
+                List<double[]> cloth = this.hung(from(elbow, -0.12, half * 0.1, 0.14), from(hand, 0, half * 0.14, 0.1), from(hand, 0.05, half * 0.27, -0.5),
+                        from(hand, -0.04, half * 0.27 + swing, -1.3 + lower), from(hand, -0.16, half * 0.25, -0.5),
+                        from(hand, -0.32, half * 0.22 + swing, -0.85 - lower * 0.5), from(hand, -0.35, half * 0.18, -0.2),
+                        from(elbow, -0.05, half * 0.15, -0.35),
+                        from(elbow, -0.13, half * 0.12, 0));
+                Color color = half * side > 0 ? HOOD_SHADE : MANTLE;
+                this.being.facet(color, false, 0, -9, 0, cloth).facet(color, false, 0, 9, 0, cloth);
+            }
+        }
+    }
+
+    private static double[] from(double[] place, double ahead, double aside, double up) {
+        return new double[] {place[0] + ahead, place[1] + aside, place[2] + up};
+    }
+
+    private void sleeve(double[] from, double[] to, double wide, double wideTo, Color color) {
+        this.being.cut(from[0] * this.wide, from[1] * this.wide, from[2] * this.tall, wide, to[0] * this.wide, to[1] * this.wide, to[2] * this.tall,
+                wideTo, 5, color);
+    }
+
+    /** A hood drawn back at both sides, so that the nothing in it is seen from the side too. */
+    void cowl(double swing, double up, double size) {
+        double[] peak = {-1.05 * size, swing * 3, up + 0.45 * size};
+        for (int i = 0; i + 1 < COWL.length; i++) {
+            double[] a = cowl(i, 1, swing, up, size);
+            double[] b = cowl(i + 1, 1, swing, up, size);
+            double[] c = back(i + 1, swing, up, size);
+            double[] d = back(i, swing, up, size);
+            this.face(i == 0 || i == COWL.length - 2 ? HOOD_SHADE : HOOD, a, b, c, d);
+            this.face(HOOD_SHADE, d, c, peak);
+            double[] in = cowl(i, 0.84, swing, up, size);
+            double[] next = cowl(i + 1, 0.84, swing, up, size);
+            this.face(MANTLE, a, b, next, in);
+        }
+        this.nothing(swing, up, size);
+    }
+
+    /** One sheet from rim to rim, dark however the head turns. */
+    private void nothing(double swing, double up, double size) {
+        double[][] corners = new double[COWL.length + FOOT][];
+        for (int i = 0; i < COWL.length; i++) {
+            int rim = (BROW + i) % COWL.length;
+            corners[rim < BROW ? i + FOOT : i] = cowl(rim, 0.84, swing, up, size);
+        }
+        // Its foot counts often, so that it sorts under the flame.
+        int left = COWL.length - 1 - BROW;
+        for (int i = 1; i <= FOOT; i++) {
+            corners[left + i] = between(corners[left], corners[left + FOOT + 1], i / (FOOT + 1.0));
+        }
+        List<double[]> ahead = this.hung(corners);
+        // It is bent, and a face goes by its first three corners: from behind by the same three, so that one of the two always shows.
+        List<double[]> behind = new ArrayList<>(ahead.reversed());
+        Collections.rotate(behind, 3);
+        this.being.facet(NOTHING, true, 9, 0, 0, ahead).facet(NOTHING, true, -9, 0, 0, behind);
+    }
+
+    private static double[] between(double[] from, double[] to, double share) {
+        return new double[] {from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share, from[2] + (to[2] - from[2]) * share};
+    }
+
+    private static double[] cowl(int i, double share, double swing, double up, double size) {
+        return new double[] {COWL[i][2] * size, swing + COWL[i][0] * share * size, up + (0.7 + (COWL[i][1] - 0.7) * share) * size};
     }
 
     /** The hood, its foot at {@code up}, and the nothing in it, {@code open} of the way to its rim. */

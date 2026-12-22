@@ -13,10 +13,12 @@ public record HauntingDraw(Piece piece, float x, float y, float reach, float toX
 
     /** What it is. */
     public enum Piece {
-        /** The ring where it comes back next, waiting. */
+        /** The ground torn open across the way it points, where it comes back next, waiting. */
         NEXT,
-        /** The ring as it closes on it. */
+        /** The same as it opens wide. */
         RETURNS,
+        /** The same as it closes behind it, its share how far open it still is. */
+        SHUTS,
         /** What goes there ahead of it, from where it left. */
         WISP,
         /** Its lamp, seen all at once. */
@@ -32,7 +34,7 @@ public record HauntingDraw(Piece piece, float x, float y, float reach, float toX
     @Override
     public DrawHeight drawHeight() {
         return switch (this.piece) {
-            case NEXT, RETURNS, TRAIL, SHROUD -> DrawHeight.GROUND;
+            case NEXT, RETURNS, SHUTS, TRAIL, SHROUD -> DrawHeight.GROUND;
             case HOOD -> DrawHeight.STANDING;
             case WISP -> DrawHeight.HIGH_AIR;
             case FLASH -> DrawHeight.LOW_AIR;

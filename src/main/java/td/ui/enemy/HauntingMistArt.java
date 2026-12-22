@@ -13,19 +13,32 @@ import java.awt.Graphics2D;
 import java.awt.geom.Path2D;
 import java.util.List;
 
-/** Paints the mist the Haunting leaves: low wisps along the lanes in a few flat tones, that stand up all at once. */
+/** Paints the mist the Haunting leaves: low banks along the lanes in two flat tones, that stand up all at once. */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class HauntingMistArt {
 
-    /** From the ground up. */
-    private static final Color[] TONES = {new Color(0x5E7A72), new Color(0x8FA89E), new Color(0xC4D8CD)};
-    private static final double[] ALPHAS = {0.5, 0.42, 0.4};
-    /** By tone, its wisps: where along the stretch, how long and how far aside and wide, as shares of the stretch and of a cell. */
-    private static final double[][][] WISPS = {
-        {{0.24, 0.26, -0.14, 0.4}, {0.52, 0.3, 0.16, 0.42}, {0.78, 0.25, -0.12, 0.38}},
-        {{0.34, 0.24, 0.16, 0.24}, {0.76, 0.2, -0.16, 0.24}},
-        {{0.22, 0.17, -0.12, 0.11}, {0.64, 0.2, 0.08, 0.12}}};
-    private static final int ROUND = 7;
+    private static final Color MIST = new Color(0x587088);
+    static final Color MIST_LIT = new Color(0x93ABC0);
+    /** Drawn up off its lane. */
+    private static final Color[] STANDING = {new Color(0x7F98B0), new Color(0xB7C9D9)};
+    /** How much of the lane under it a bank hides, and how much more its crowns do. */
+    private static final double THICK = 0.5;
+    private static final double THICK_LIT = 0.5;
+    /** How wide a lump is to a side, at least, and how much wider at most, and how far off the middle of the lane it lies, in cells. */
+    private static final double SMALL = 0.42;
+    private static final double BIGGER = 0.3;
+    private static final double OFF = 0.16;
+    /** How tall a lump is to its width: flat along a level lane, and nearly round where lumps lie one over another up the screen. */
+    private static final double FLAT = 0.46;
+    private static final double ROUND = 0.85;
+    /** How much an upright bank narrows to its ends. */
+    private static final double THINS = 0.4;
+    private static final double LUMPS_A_CELL = 4.4;
+    /** Corners a lump is cut with. */
+    private static final int CUT = 12;
+    /** A crown on a lump: round as the lump is, flat under. */
+    private static final double[][] CROWN = {{-0.98, -0.12}, {-0.82, -0.55}, {-0.45, -0.88}, {0, -1}, {0.45, -0.88}, {0.82, -0.55}, {0.98, -0.12},
+        {0.4, -0.3}, {-0.5, -0.22}};
     private static final double SLIVERS_A_CELL = 3;
     private static final double STEPS_A_CELL = 4;
 
@@ -41,44 +54,65 @@ final class HauntingMistArt {
     }
 
     private static void lie(Graphics2D g2, HauntingMistDraw draw, int scale) {
-        for (int tone = 0; tone < TONES.length; tone++) {
-            g2.setColor(EnemyEffects.faded(TONES[tone], ALPHAS[tone]));
-            for (Bank bank : draw.banks()) {
-                double grown = Easing.out(bank.share());
-                for (int i = 0; i < WISPS[tone].length && grown > 0; i++) {
-                    double[] wisp = WISPS[tone][i];
-                    double drift = 0.07 * Math.sin(draw.seconds() * 0.4 + bank.seed() * 1.7 + i * 2 + tone * 4);
-                    g2.fill(lens(bank.course(), wisp[0] + drift, wisp[1] * grown, wisp[2] * scale, wisp[3] * scale * grown));
+        // Wound one way round, lumps that meet are one mass, no thicker where they overlap.
+        Path2D.Double lumps = new Path2D.Double(Path2D.WIND_NON_ZERO);
+        Path2D.Double crowns = new Path2D.Double(Path2D.WIND_NON_ZERO);
+        for (Bank bank : draw.banks()) {
+            double grown = Easing.out(bank.share());
+            if (grown > 0) {
+                heap(lumps, crowns, bank, grown, scale, draw.seconds() * 0.4 + bank.seed() * 1.7);
+            }
+        }
+        g2.setColor(EnemyEffects.faded(MIST, THICK));
+        g2.fill(lumps);
+        g2.setColor(EnemyEffects.faded(MIST_LIT, THICK_LIT));
+        g2.fill(crowns);
+    }
+
+    /** One bank, gathered {@code grown} of the way out from its middle; its lumps swell and sink with {@code stirs}. */
+    private static void heap(Path2D.Double lumps, Path2D.Double crowns, Bank bank, double grown, double cell, double stirs) {
+        List<Vec2> course = bank.course();
+        int count = (int) Math.round(course.size() / STEPS_A_CELL * LUMPS_A_CELL);
+        double end = SMALL * STEPS_A_CELL / course.size();
+        boolean rises = course.getLast().y() < course.getFirst().y();
+        for (int i = 0; i < count; i++) {
+            int seed = i + bank.seed() * 13;
+            double along = end + (1 - 2 * end) * (i + 0.35 * (Noise.of(seed + 5) - 0.5)) / (count - 1);
+            double share = 0.5 + (along - 0.5) * grown;
+            Vec2 at = HauntingTrackArt.at(course, share);
+            Vec2 off = HauntingTrackArt.normal(course, (int) Math.round(Easing.clamp01(share) * (course.size() - 1)));
+            int side = i / 2 % 2 == 0 ? 1 : -1;
+            double upright = Easing.inOut(0.3, 0.95, Math.abs(off.x()));
+            double thin = 1 - upright * THINS * Math.pow(2 * along - 1, 2);
+            double r = cell * grown * thin * (SMALL + BIGGER * Noise.of(seed) + 0.02 * Math.sin(stirs + i * 2.4));
+            double x = at.x() + off.x() * side * OFF * cell;
+            double y = at.y() + off.y() * side * OFF * cell;
+            double flat = FLAT + (ROUND - FLAT) * upright;
+            lumps.append(lump(x, y, r, flat, seed), false);
+            // Lit off the middle of the lane, so that what runs there stays clear; an upright bank at its top and once below it.
+            boolean lit = upright > 0.5 ? i == (rises ? count - 1 : 0) || i == (rises ? count / 3 : count * 2 / 3)
+                    : off.y() * side < 0.3 && Noise.of(seed + 3) > 0.62;
+            if (lit) {
+                double wide = r * (0.62 + 0.3 * Noise.of(seed + 8));
+                double aside = side * (r - wide) * (1 - 0.6 * upright);
+                double[][] corners = new double[CROWN.length][];
+                for (int k = 0; k < corners.length; k++) {
+                    corners[k] = new double[] {x + off.x() * aside + CROWN[k][0] * wide,
+                        y - r * flat + wide * FLAT + CROWN[k][1] * wide * FLAT};
                 }
+                crowns.append(FlatShapes.polygon(corners), false);
             }
         }
     }
 
-    /** A wisp along the lane round {@code middle} of it, {@code aside} of its middle, drawn out to a point at both ends. */
-    private static Path2D.Double lens(List<Vec2> course, double middle, double half, double aside, double wide) {
-        double[][] corners = new double[2 * ROUND][];
-        for (int i = 0; i < ROUND; i++) {
-            double u = i / (ROUND - 1.0);
-            double share = Easing.clamp01(middle + (2 * u - 1) * half);
-            Vec2 at = HauntingArt.at(course, share);
-            Vec2 off = HauntingArt.normal(course, (int) Math.round(share * (course.size() - 1)));
-            double out = wide * Math.sin(Math.PI * u);
-            corners[i] = new double[] {at.x() + off.x() * (aside + out), at.y() + off.y() * (aside + out)};
-            corners[2 * ROUND - 1 - i] = new double[] {at.x() + off.x() * (aside - out * 0.6), at.y() + off.y() * (aside - out * 0.6)};
+    private static Path2D.Double lump(double x, double y, double r, double flat, int seed) {
+        double[][] corners = new double[CUT][];
+        for (int i = 0; i < CUT; i++) {
+            double angle = EnemyEffects.TAU * (i + 0.4 * Noise.of(seed)) / CUT;
+            double far = r * (0.93 + 0.1 * Noise.of(seed * 7 + i));
+            corners[i] = new double[] {x + Math.cos(angle) * far, y + Math.sin(angle) * far * flat};
         }
         return FlatShapes.polygon(corners);
-    }
-
-    /** One lump by itself. */
-    static void puff(Graphics2D g2, double x, double y, double r, int seed, double alpha) {
-        double[][] corners = new double[7][];
-        for (int i = 0; i < corners.length; i++) {
-            double a = EnemyEffects.TAU * i / corners.length;
-            double far = r * (0.75 + 0.4 * Noise.of(seed * 13 + i));
-            corners[i] = new double[] {x + Math.cos(a) * far, y + Math.sin(a) * far * 0.6};
-        }
-        g2.setColor(EnemyEffects.faded(TONES[seed % TONES.length], alpha));
-        g2.fill(FlatShapes.polygon(corners));
     }
 
     /** The banks drawn up off their lanes, sliver by sliver from one end to the other. */
@@ -89,7 +123,7 @@ final class HauntingMistArt {
                 double share = (i + 0.5) / slivers;
                 double t = (bank.share() - 0.4 * share) / 0.6;
                 if (t > 0 && t < 1) {
-                    g2.setColor(EnemyEffects.faded(TONES[1 + i % 2], 0.6));
+                    g2.setColor(EnemyEffects.faded(STANDING[i % 2], 0.6));
                     g2.fill(sliver(bank, share, t, i, scale));
                 }
             }
@@ -98,8 +132,8 @@ final class HauntingMistArt {
 
     /** One drawn up {@code share} of the way along its bank, {@code t} of the way through going. */
     private static Path2D.Double sliver(Bank bank, double share, double t, int number, double cell) {
-        Vec2 at = HauntingArt.at(bank.course(), share);
-        Vec2 off = HauntingArt.normal(bank.course(), (int) (share * (bank.course().size() - 1)));
+        Vec2 at = HauntingTrackArt.at(bank.course(), share);
+        Vec2 off = HauntingTrackArt.normal(bank.course(), (int) (share * (bank.course().size() - 1)));
         double aside = (Noise.of(number + bank.seed() * 9) - 0.5) * cell * 0.8;
         double x = at.x() + off.x() * aside;
         double foot = at.y() + off.y() * aside - Easing.inOut(t) * cell * 1.2 + cell * 0.2;

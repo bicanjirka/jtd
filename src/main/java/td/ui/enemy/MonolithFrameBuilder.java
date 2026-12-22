@@ -54,7 +54,10 @@ final class MonolithFrameBuilder implements BossBody, BossRemains {
     private static final int DRAGGED_AFTER_TICKS = FALL_TICKS * 9 / 10;
     private static final int DRAG_TICKS = MomentLength.LINGER.ticks();
     private static final int DRAG_STAGGER_TICKS = MomentLength.SHORT.ticks();
-    /** The masses its stones fall into, wedged in the mouth: across the lane and along it, in cells, and how long each is. */
+    /**
+     * The masses its stones fall into, the nearest first, wedged in the mouth: across the lane and along it, in cells, and
+     * how long each is.
+     */
     private static final float[][] WEDGE = {{-0.36f, 0.1f, 0.86f}, {0.34f, 0f, 0.78f}, {0f, -0.3f, 0.7f}};
     /** How wide the mouth stays round them, in cells. */
     private static final float SEALED_CELLS = 0.8f;
@@ -130,7 +133,7 @@ final class MonolithFrameBuilder implements BossBody, BossRemains {
     public List<BossDraw> remains(Left left, float cell) {
         List<BossDraw> draws = new ArrayList<>();
         draws.add(new MonolithDraw(Piece.WEDGED, (float) left.at().x(), (float) left.at().y(), SEALED_CELLS * cell, 1f, 0f, true, 1f));
-        for (int i = 0; i < WEDGE.length; i++) {
+        for (int i = WEDGE.length - 1; i >= 0; i--) {
             draws.add(mass(i, left.at(), left.facingRadians(), 1f, cell));
         }
         return draws;
@@ -144,7 +147,7 @@ final class MonolithFrameBuilder implements BossBody, BossRemains {
     /** The masses {@code since} ticks after it fell {@code fell} along {@code course}: rising from the rift, dragged, wedged. */
     private static void addMasses(List<BossDraw> draws, ArcLengthPath course, double fell, float since, float cell) {
         PathPose mouth = course.poseAt(course.totalLength());
-        for (int i = 0; i < WEDGE.length; i++) {
+        for (int i = WEDGE.length - 1; i >= 0; i--) {
             float t = dragged(since, i);
             if (t <= 0f) {
                 continue;

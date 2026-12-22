@@ -1,5 +1,6 @@
 package td.ui.enemy;
 
+import td.ui.being.BeingPainter;
 import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
@@ -35,6 +36,10 @@ final class MonolithArt {
     private static final Color STONE = new Color(0x6E6A92);
     private static final Color STONE_LIT = new Color(0xA39EC6);
     private static final Color STONE_DARK = new Color(0x3C3856);
+    /** The same stone stood up as a gate, against its light. */
+    private static final Color GATE_STONE = new Color(0x3E3A5C);
+    private static final Color GATE_STONE_LIT = new Color(0x5E5985);
+    private static final Color GATE_STONE_DARK = new Color(0x201C34);
     private static final Color VOID = BossLooks.of(EnemyLook.MONOLITH).dark();
     private static final Color VIOLET = new Color(0xA46BFF);
     private static final int SLAB_SHAPES = 4;
@@ -55,8 +60,11 @@ final class MonolithArt {
     private static final double LEAST_EDGE = 0.0125;
     private static final float ROOM_CELLS = 0.0625f;
 
-    /** A splinter of stone in one of its shapes; if {@code lit}, {@code light} burns in its vein and round its edge. */
-    private record Slab(int shape, boolean lit, Color light) {
+    /**
+     * A splinter of stone in one of its shapes, {@code gate} of the way from the circling stones' tones to the gate's; if
+     * {@code lit}, {@code light} burns in its vein and round its edge.
+     */
+    private record Slab(int shape, boolean lit, Color light, double gate) {
     }
 
     /** How a stone stands in the ring: at what angle, and how far out of the ground. */
@@ -119,7 +127,7 @@ final class MonolithArt {
         // Nearer is a little larger.
         int size = Math.max(2, (int) Math.round(stones.size() * stands.grown() * (1 + 0.16 * sin * (1 - stones.gate()))
                 * (lit ? 1.08 : 0.94)));
-        Slab slab = new Slab(i % SLAB_SHAPES, lit, light);
+        Slab slab = new Slab(i % SLAB_SHAPES, lit, light, stones.gate());
         if (stones.gate() <= 0f) {
             Stamps.paint(g2, new SlabPicture(slab, size, scale), x, y, size / 2f + ROOM_CELLS * scale,
                     g -> drawSlab(g, slab, size, scale));
@@ -143,10 +151,10 @@ final class MonolithArt {
             corners[i] = new double[] {stones.x() + Math.cos(angle) * r, stones.y() + Math.sin(angle) * r * GATE_TILT};
         }
         Path2D.Double mouth = FlatShapes.polygon(corners);
-        g2.setColor(EnemyEffects.faded(VOID, 0.72 * shown));
+        // It is black from the first: what grows is the hole.
+        g2.setColor(EnemyEffects.faded(VOID, Math.min(1, 4 * stones.gate()) * stones.alpha()));
         g2.fill(mouth);
-        edge(g2, mouth, r * 0.1, EnemyEffects.faded(VIOLET, 0.35 * shown));
-        edge(g2, mouth, r * 0.03, EnemyEffects.faded(light, 0.8 * shown));
+        edge(g2, mouth, r * 0.045, EnemyEffects.faded(light, shown));
     }
 
     private static void edge(Graphics2D g2, Path2D path, double width, Color color) {
@@ -204,7 +212,7 @@ final class MonolithArt {
         AffineTransform board = g2.getTransform();
         g2.translate(draw.x() + Math.cos(angle) * far, draw.y() + Math.sin(angle) * far * 0.75 - hop);
         g2.rotate(Noise.of(i + 9) * 4 + out * 2.5 + drawn * 4);
-        drawSlab(g2, new Slab(i % SLAB_SHAPES, true, BossArt.lightOf(EnemyLook.MONOLITH, true)), cell * (0.55 + 0.4 * Noise.of(i + 20)) * (1 - 0.75 * drawn),
+        drawSlab(g2, new Slab(i % SLAB_SHAPES, true, BossArt.lightOf(EnemyLook.MONOLITH, true), 1 - out), cell * (0.55 + 0.4 * Noise.of(i + 20)) * (1 - 0.75 * drawn),
                 scale);
         g2.setTransform(board);
     }
@@ -233,12 +241,12 @@ final class MonolithArt {
         double ridge = w * (shape < 2 ? -0.1 : 0.15);
         double[][] outline = {{lean, -h / 2}, {w / 2 + lean, -h * 0.28}, {w / 2, h * 0.26}, {-lean * 0.5, h / 2}, {-w / 2, h * 0.3},
             {-w / 2 + lean, -h * 0.22}};
-        g.setColor(STONE_DARK);
+        g.setColor(BeingPainter.mix(STONE_DARK, GATE_STONE_DARK, slab.gate()));
         g.fill(FlatShapes.polygon(outline));
-        g.setColor(STONE);
+        g.setColor(BeingPainter.mix(STONE, GATE_STONE, slab.gate()));
         g.fill(FlatShapes.polygon(outline[0], new double[] {ridge + lean, -h * 0.2}, new double[] {ridge, h * 0.3}, outline[3],
                 outline[4], outline[5]));
-        g.setColor(STONE_LIT);
+        g.setColor(BeingPainter.mix(STONE_LIT, GATE_STONE_LIT, slab.gate()));
         g.fill(FlatShapes.polygon(outline[0], new double[] {ridge + lean, -h * 0.2}, outline[5]));
         if (slab.lit()) {
             g.setStroke(new BasicStroke((float) Math.max(LEAST_VEIN * scale, h * 0.08), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));

@@ -8,6 +8,7 @@ import td.enemy.MobHaunt;
 import td.enemy.MobHaunt.Edge;
 import td.enemy.MobMoments.Moment;
 import td.path.Vec2;
+import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.BossDraw;
 import td.ui.render.HauntingDraw;
@@ -33,6 +34,10 @@ final class HauntingFrameBuilder implements BossBody {
     private static final float SEAM_CELLS = 0.42f;
     private static final float SEAM_LIGHT = 0.45f;
     private static final float NEXT_CELLS = 0.55f;
+    /** How far the ground where it comes back next is torn open once it leaves for there, 0 to 1. */
+    static final float WAITS_OPEN = 0.6f;
+    /** How far it is open as it first cracks. */
+    static final float CRACKS_OPEN = 0.12f;
     private static final int GATHERS_TICKS = MomentLength.SLOW.ticks();
     private static final int STANDS_TICKS = MomentLength.SLOW.ticks();
     private static final int WHOLE_TICKS = MomentLength.LONG.ticks();
@@ -40,6 +45,9 @@ final class HauntingFrameBuilder implements BossBody {
     /** How long it takes the last of those that rise to come up. */
     private static final int RISES_TICKS = MomentLength.BEAT.ticks();
     private static final int RETURNS_TICKS = 3 * MomentLength.BEAT.ticks();
+    /** How long at most it stands open before what comes back is there. */
+    private static final int HELD_TICKS = 5;
+    private static final int SHUTS_TICKS = MomentLength.SHORT.ticks();
     private static final int FLASH_TICKS = MomentLength.BEAT.ticks();
     private static final float FLASH_CELLS = 2f;
     private static final float HOOD_CELLS = 1f;
@@ -150,7 +158,7 @@ final class HauntingFrameBuilder implements BossBody {
             draws.add(this.track(fight, haunt, seen.piece(), haunt.covered(fight.mob()), 0f));
         }
         this.addClosing(draws, fight, haunt, seen.piece() - 1);
-        this.addNext(draws, fight, haunt.stretches(), seconds);
+        this.addNext(draws, fight, haunt, seconds);
     }
 
     private static boolean goesOnIntoOneFrom(int first, List<HauntedStretch> stretches, HauntedStretch stretch) {
@@ -238,22 +246,36 @@ final class HauntingFrameBuilder implements BossBody {
         }
     }
 
-    /** Where it comes back next, once half of where it is lies behind it, and what goes there ahead of it. */
-    private void addNext(List<BossDraw> draws, BossFight fight, List<HauntedStretch> stretches, float seconds) {
+    /**
+     * Where it comes back next, the ground there tearing open once half of where it is lies behind it, what goes there
+     * ahead of it, and the ground closing again behind it.
+     */
+    private void addNext(List<BossDraw> draws, BossFight fight, MobHaunt haunt, float seconds) {
         MobAppearance seen = fight.mob().appearance();
         int here = seen.piece();
         boolean away = seen.errand().isAway();
-        float crossed = fight.since(Moment.CROSSED, RETURNS_TICKS) / RETURNS_TICKS;
-        if (away && here > 0 && crossed >= 0f && crossed < 1f) {
-            Vec2 left = stretches.get(here - 1).end();
-            Vec2 to = stretches.get(here).start();
-            float cell = fight.mob().cellSize();
-            draws.add(piece(Piece.RETURNS, fight, (float) to.x(), (float) to.y(), NEXT_CELLS, crossed, seconds));
-            draws.add(new HauntingDraw(Piece.WISP, (float) left.x(), (float) left.y(), cell, (float) to.x(), (float) to.y(), crossed, 1, seconds));
-        } else if (!away && seen.isPastHalfOfPiece() && here + 1 < stretches.size()) {
-            Vec2 to = stretches.get(here + 1).start();
-            draws.add(piece(Piece.NEXT, fight, (float) to.x(), (float) to.y(), NEXT_CELLS, 0f, seconds));
+        float since = fight.since(Moment.CROSSED, RETURNS_TICKS + HELD_TICKS) / RETURNS_TICKS;
+        if (away && here > 0 && since >= 0f) {
+            float crossed = Math.min(1f, since);
+            Vec2 left = haunt.end(here - 1).at();
+            Vec2 to = haunt.start(here).at();
+            draws.add(tear(Piece.RETURNS, fight, haunt.start(here), crossed, seconds));
+            draws.add(new HauntingDraw(Piece.WISP, (float) left.x(), (float) left.y(), fight.mob().cellSize(), (float) to.x(), (float) to.y(),
+                    crossed, 1, seconds));
+        } else if (!away && seen.isPastHalfOfPiece() && here + 1 < haunt.stretches().size()) {
+            float walked = (float) (seen.walkedInPiece() / haunt.stretches().get(here).length());
+            draws.add(tear(Piece.NEXT, fight, haunt.start(here + 1), CRACKS_OPEN + (WAITS_OPEN - CRACKS_OPEN) * Math.clamp(2 * walked - 1, 0f, 1f), seconds));
         }
+        float back = fight.since(Moment.CAME_BACK, SHUTS_TICKS) / SHUTS_TICKS;
+        if (!away && back >= 0f && back < 1f) {
+            draws.add(tear(Piece.SHUTS, fight, haunt.start(here), 1f - (float) Easing.inOut(back), seconds));
+        }
+    }
+
+    /** The ground torn across its lane at {@code at}. */
+    private static HauntingDraw tear(Piece piece, BossFight fight, Edge at, float share, float seconds) {
+        return new HauntingDraw(piece, (float) at.at().x(), (float) at.at().y(), NEXT_CELLS * fight.mob().cellSize(), (float) at.across().x(),
+                (float) at.across().y(), share, 1, seconds);
     }
 
     private static HauntingDraw piece(Piece piece, BossFight fight, float x, float y, float cells, float share, float seconds) {
