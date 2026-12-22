@@ -34,7 +34,8 @@ hold up.
    and `final.gif`; a variant dropped is kept on a side branch, not as a copy of files.
 5. **A strict reviewer who did not draw it** reads the builder's worktree and `<job>/old/` and `<job>/new/`, never a copy
    of the repo; it sees the films, the in-play records, the brief and the owner's decisions, never the drawer's opinion.
-   It is Opus, and gets every film ready made, frame by frame: a reviewer that renders its own costs many times more. A
+   It is the picture judge (Opus unless a test on our own pictures chose another), at effort `high`, and writes each
+   finding in full. It gets every film ready made, frame by frame: a reviewer that renders its own costs many times more. A
    loading, a shot and a change of state are always among them, since a swap or a jump shows nowhere else.
    Its findings name kind, seed and moment and go to the builder; whoever runs the work looks only at the final sheet
    and GIF.
@@ -112,9 +113,36 @@ A tower, an enemy, anything that lasts is judged from stills in a sheet and one 
 
 Look first, then speed. Run `td.PerformanceHarness --store` before the first change, with `pick=<node id>` for a node the
 default board lacks; after each round the same run without `--store`, and do what its last lines say; `--full` once at the
-end (`docs/TOOLING.md`, "Which run when"). A crowd loadout (`only=`, `nukes`) tells what a look costs among many of its
-kind: report it, don't limit a look by it. What is alike in many frames is a kept picture; what must move smoothly is
-filled live; decide by measuring.
+end (`docs/TOOLING.md`, "Which run when"). A crowd loadout (`only=`, `nukes`, `enemies`) tells what a look costs among
+many of its kind; its 24 ms is not a limit, but a figure slower in it than the base counts as any other.
+What is alike in many frames is a kept picture; what must move smoothly is filled live; decide by measuring.
+
+**No slower figure unsaid** (owner, 2026-12-22): a figure slower than the base, in any run, is fixed or brought to the
+owner with its size and what it buys; the owner accepts it or not. Trades the owner holds good, within the budget: a boss
+fight's majesty, a player spell's big effect, smooth enemy motion. The harness calls a run slower only past about a
+tenth, so a small loss is found by running base and new in turn.
+
+**How a look is made fast**: the ways the polished towers, effects and bosses were made cheap. Use each that fits, and
+say in the report, per kind, which it uses and whether it is kept or live.
+
+1. What is alike in many frames is a kept picture, keyed by everything it shows and by the level's light; never by how
+   strongly it shows: a fade is the composite's alpha (`Stamps`, `Glows`, `KeptPatches`).
+2. A being or a tower's work is one placed picture. A new part goes into that picture, never painted live; motion is a
+   few kept steps or a placement of the whole; poses alike build an equal key (`BeingPictures`, `WorkSprites`).
+3. Pictures seen for the first time share one allowance a paint (`FirstSightAllowance`); each has a stand-in until
+   painted; a picture known to come next is asked for ahead (`want`); a picture is as large as its marks, no larger.
+4. A coat (outline, rim, halo) is made from the kept body and its outline, not painted again.
+5. A look on the tick clock that costs more than a placed picture goes through `StillPictures` in a boss's turn and a
+   pause, its box holding its widest glow, checked by the pixel compare above.
+6. A moment moves between ticks: it adds the frame's `interpolationAlpha` to its tick count, so it doesn't step.
+7. Still ground goes into the ground's kept picture; a new ground is laid over a few paints, never whole in one frame.
+8. A light is kept and its box fitted to its content; many alike shapes are one fill; shapes turned alike are turned once
+   a paint (`Stamps.paintTurnedAlike`).
+9. Live where a picture is no cheaper (what widens every step, a jump between targets), with the cost table below.
+10. A frame build makes no lambda, reads level constants once, asks the world by window, keeps no state of its own.
+11. A panel paints the board's art through `Stamps` and a `GlyphPainter`; a sheet written over the one shown repaints
+    only the lines that changed.
+12. A lamp or a glow in steps of strength is a stamp a step, not a live fill.
 
 `--draws` says what each kind of draw takes, in play and in the held frames of a boss's turn, when no tick runs and every
 shot, blast and flame stands still. Judge both tables: an effect that is cheap in play because it is short can be held for

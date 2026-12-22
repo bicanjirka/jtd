@@ -48,7 +48,8 @@ The last lines of a run say what it comes to:
 - `WITHIN`: every figure is well inside its limit. Go on.
 - `CLOSE`: run it again with `--full`; that run decides. If it is within, judge later short runs by the base.
 - `OVER`: fix it, or report it if the cause is not yours.
-- `SLOWER THAN THE BASE`: a tick or a frame build gets a fix; a paint is reported with its size.
+- `SLOWER THAN THE BASE`: it gets a fix, or the owner accepts it as the price of a look (a boss fight, a player
+  spell's big effect, smooth enemy motion), within the budget; it is never merged unsaid.
 - `NO VERDICT`: the machine reads slow. Run it again; twice in a row, stop and say so.
 - `Not on this board`: the run says nothing about how those nodes look.
 

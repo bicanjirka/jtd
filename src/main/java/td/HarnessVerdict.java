@@ -106,7 +106,7 @@ record HarnessVerdict(List<String> lines, Outcome outcome) {
                     + " times slow: run it again.", String.join(", ", rows), conditions.slowness())), Outcome.NO_VERDICT);
         }
         return new HarnessVerdict(List.of("SLOWER THAN THE BASE: " + String.join(", ", rows) + " (" + beside
-                + "): a tick or a frame build gets a fix; report a paint with its size."), Outcome.SLOWER);
+                + "): it gets a fix, or the owner accepts it as the price of a look."), Outcome.SLOWER);
     }
 
     private static String named(List<HarnessFigure> figures) {

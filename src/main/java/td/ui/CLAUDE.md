@@ -43,6 +43,8 @@
 - Every colour, shape and stroke of board content is keyed by a role, never by a domain type: its row in its role's
   table (`EnemyBeings`, `TowerLooks`, `MarkerLooks`, `ZoneLooks`, `EffectLooks`). `Palette` holds only interface tones.
   Before choosing a colour, read `docs/UI.md`.
+- The ways a look is made fast are listed in the `jtd-visual-polish` skill, "How a look is made fast"; what is on the
+  figure slower than the base is fixed, or accepted by the owner as the price of a look.
 - Painting is gated in the performance harness: what many things draw alike every frame is a kept picture (`Stamps`,
   `Glows`, `KeptPatches`, a `BeingPictures`), keyed by everything its drawing reads, the level's `SceneLight`
   included. Only what moves is filled live.
