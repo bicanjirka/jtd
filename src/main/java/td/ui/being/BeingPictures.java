@@ -307,7 +307,7 @@ public final class BeingPictures {
     private static boolean liesOnBody(Coat coat) {
         return switch (coat) {
             case Rimmed _, Heat _ -> true;
-            case Skin _, Halo _, Lit _, Flat _ -> false;
+            case Skin _, Halo _, Edged _, Lit _, Flat _ -> false;
         };
     }
 
@@ -317,7 +317,7 @@ public final class BeingPictures {
      */
     private Optional<Picture> waiting(PictureKey key, float device) {
         return switch (key.coat()) {
-            case Halo _, Lit _, Flat _ -> Optional.empty();
+            case Halo _, Edged _, Lit _, Flat _ -> Optional.empty();
             case Skin _ -> Optional.of(this.drawn(key, device));
             case Rimmed _, Heat _ -> {
                 PictureKey plain = key.coated(Skin.SOLID);
@@ -358,7 +358,7 @@ public final class BeingPictures {
     private PictureShelf<PictureKey> shelfOf(Coat coat) {
         return switch (coat) {
             case Skin _ -> this.bodies;
-            case Halo _, Rimmed _, Heat _, Lit _, Flat _ -> this.coats;
+            case Halo _, Edged _, Rimmed _, Heat _, Lit _, Flat _ -> this.coats;
         };
     }
 
@@ -377,6 +377,10 @@ public final class BeingPictures {
             case Halo halo -> {
                 Shape outline = this.outline(OutlineKey.of(key));
                 yield this.timed(key, device, () -> PicturePainter.halo(outline, halo, scale, device));
+            }
+            case Edged edged -> {
+                Shape outline = this.outline(OutlineKey.of(key));
+                yield this.timed(key, device, () -> PicturePainter.edged(outline, edged, scale, device));
             }
             case Lit lit -> {
                 Shape outline = this.outline(OutlineKey.of(key));

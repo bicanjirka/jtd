@@ -34,7 +34,7 @@ enum DrawHeight {
             case EnemyFadeDraw _, EnemyTintDraw _,
                  EnemyBurstDraw _, ArrivalDraw _, CastReleaseDraw _, CritSparkDraw _,
                  LitEnemyDraw _, CasingDraw _, SteamDraw _, ShellCarryDraw _, MuzzleBlastDraw _, MuzzleFlameDraw _,
-                 FootDustDraw _, PumpSteamDraw _, TowerDepartDraw _, TowerGlowDraw _,
+                 FootDustDraw _, PumpSteamDraw _, TowerDepartDraw _, TowerBandDraw _, TowerSnagDraw _,
                  EnemyHoldDraw _, EnemyShieldMouthDraw _, EnemyHeatDraw _, EnemyRimDraw _, CastGatherDraw _,
                  FlameDraw _, ShovedDraw _ -> STANDING;
             case BeamDraw _, TracerDraw _, BulletDraw _, BulletHitDraw _, ExecutionDraw _, LaserDraw _, StoneDraw _, ShellDraw _,

@@ -172,6 +172,8 @@ public enum EffectLook implements ColorRole {
     PARCEL_RIBBON,
     PARCEL_RIBBON_LIT,
     /** ...a blinding field's shards of mirror, and a jamming field's sting. */
+    CRIT_LIT,
+    CRIT,
     MIRROR_LIT,
     MIRROR,
     MIRROR_SHADE,

@@ -1,5 +1,5 @@
 package td.ui.render;
 
-/** A tower leaving its cell, sold or replaced: {@code progress} runs 0 to 1 as it goes. */
-public record TowerDepartDraw(TowerLook look, int tier, float x, float y, float progress) implements TowerLifeDraw {
+/** A tower leaving its cell, sold: {@code tower} as it stood, and {@code progress}, which runs 0 to 1 as it goes. */
+public record TowerDepartDraw(TowerSpriteDraw tower, float progress) implements TowerLifeDraw {
 }

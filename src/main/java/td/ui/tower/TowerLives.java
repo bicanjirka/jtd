@@ -51,7 +51,7 @@ final class TowerLives {
         int scale = this.world.level().board().scale();
         BeaconPoses.LitBy light = this.lights.on(tower);
         TowerLife rest = TowerLife.awake().withWake(this.calm.wakeOf(tower))
-                .withJam(tower.disruptionStrength(), tower.isBlinded())
+                .withDisruption(tower.disruptionStrength(), tower.isJammed(), tower.isBlinded())
                 .withLight(this.lights.lights(tower), light.answer(), light.taught(), light.sanctuary())
                 .withNextTierNear(nextTierNear(tower, tier))
                 .withWind(Wind.at(tower.getX() / scale, tower.getY() / scale, this.animationSeconds))

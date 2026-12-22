@@ -162,14 +162,10 @@ final class WorkLifeArt {
                 : (float) (tower.centerY() + (lamp.y() - LIFT * lamp.z()) * scale);
     }
 
-    /** The moments round the work: dust as it lands, the Tier IV ring, and a node's glint. */
-    static void moments(Graphics2D g2, TowerSpriteDraw tower, Work work, Placement head, int scale, SceneLight light) {
-        float landing = Math.min(tower.buildProgress(), tower.riseProgress());
-        if (landing < 1f) {
-            dust(g2, tower, work, landing, scale, light);
-            if (tower.riseProgress() < 1f && tower.tier() == WorkPose.TIERS - 1) {
-                ringRound(g2, tower, scale);
-            }
+    /** The moments round the work: the Tier IV ring and a node's glint. */
+    static void moments(Graphics2D g2, TowerSpriteDraw tower, Work work, Placement head, int scale) {
+        if (tower.riseProgress() < 1f && tower.tier() == WorkPose.TIERS - 1) {
+            ringRound(g2, tower, scale);
         }
         TowerLife life = tower.life();
         if (life.glint() < 1f) {
@@ -264,9 +260,10 @@ final class WorkLifeArt {
         }
     }
 
-    private static void dust(Graphics2D g2, TowerSpriteDraw tower, Work work, float landing, int scale,
-                             SceneLight light) {
-        double ring = work.footprint() * (1 + PUFF_SPREAD * landing) * scale;
+    /** The dust {@code tower} throws up round its foot as it lands on its cell or into a tier, for under it. */
+    static void dust(Graphics2D g2, TowerSpriteDraw tower, int scale, SceneLight light) {
+        float landing = Math.min(tower.buildProgress(), tower.riseProgress());
+        double ring = WorkFooting.footprint(tower.tier()) * (1 + PUFF_SPREAD * landing) * scale;
         float alpha = PUFF_ALPHA * (1f - landing);
         for (int i = 0; i < PUFFS; i++) {
             double bearing = 2 * Math.PI * (i + 0.5) / PUFFS;

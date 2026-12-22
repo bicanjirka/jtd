@@ -163,26 +163,38 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return this.worn;
     }
 
-    /** Each tower sold, sinking into its footing; one not yet seen by a render pulse has not begun to sink. */
+    /** Each tower sold whose cell is still empty, sinking into its footing; one not yet seen by a render pulse has not begun to sink. */
     public List<PlacedDraw> departures() {
         List<Departure> departed = this.world.towers().departed();
         if (departed.isEmpty()) {
             return List.of();
         }
         List<PlacedDraw> going = new ArrayList<>(departed.size());
+        // a tower sold turns no more, so it stands at the end of its last turn
+        TowerSpriteFrameBuilder standing = new TowerSpriteFrameBuilder(this.world, TowerSelection.none(), this.gameTime,
+                1, this.animationSeconds);
         for (Departure departure : departed) {
             OptionalDouble at = departure.atSeconds();
             float gone = at.isPresent()
                     ? (float) Math.clamp((this.animationSeconds - at.getAsDouble()) / DEPART_SECONDS, 0.0, 1.0)
                     : 0f;
-            if (gone < 1f) {
-                Tower tower = departure.tower();
-                going.add(PlacedDraw.of(new TowerDepartDraw(TowerBodyLooks.bodyLookOf(tower),
-                        tower.upgradeTree().highestOpenTier(tower, this.world), tower.getX(), tower.getY(), gone),
-                        tower.getY()));
+            Tower tower = departure.tower();
+            if (gone < 1f && !this.isBuiltOver(tower)) {
+                tower.accept(standing);
+                going.add(PlacedDraw.of(new TowerDepartDraw(standing.draws.getLast(), gone), tower.getY()));
             }
         }
         return going;
+    }
+
+    /** Whether a tower drawn in this frame stands where {@code left} stood. */
+    private boolean isBuiltOver(Tower left) {
+        for (TowerSpriteDraw standing : this.draws) {
+            if (standing.centerX() == left.getX() && standing.centerY() == left.getY()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The wall clock {@code tower}'s own lights and idle motion run on, which a frozen tower's do not. */

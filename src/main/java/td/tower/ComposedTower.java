@@ -220,6 +220,11 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     }
 
     @Override
+    public boolean isJammed() {
+        return this.made.parts().published().stats().isJammed();
+    }
+
+    @Override
     public boolean isBlinded() {
         return this.made.parts().published().stats().missChance() > 0f;
     }

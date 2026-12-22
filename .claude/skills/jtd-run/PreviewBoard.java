@@ -14,6 +14,7 @@ import td.path.Vec2;
 import td.spell.AimInput;
 import td.spell.CastRequest;
 import td.spell.SpellSource;
+import td.stat.DisruptionPenalty;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeCluster;
@@ -24,7 +25,6 @@ import td.ui.board.Java2DFrameRenderer;
 import td.ui.board.PaintClock;
 import td.ui.enemy.TurnLengths;
 import td.ui.render.RenderFrame;
-import td.world.GameHost;
 import td.world.GameWorld;
 import td.world.PlaytestRules;
 import td.util.RandomSource;
@@ -121,6 +121,9 @@ public class PreviewBoard {
             case "bars" -> fillBars(rest.trim());
             case "tier" -> openTier(rest.trim());
             case "nodes" -> listNodes(rest.trim());
+            case "select" -> selectTower(rest.trim());
+            case "sell" -> sellTower(rest.trim());
+            case "crit" -> critEnemies();
             case "unselect" -> {
                 engine.unSelectTower();
                 System.out.println("OK unselect");
@@ -250,9 +253,9 @@ public class PreviewBoard {
         System.out.println("OK stage " + width + "x" + height + ", lane on row " + row + ", floor of " + looks.name());
     }
 
-    /** Seeded, so the same commands show the same fight: an old look beside a new one. */
+    /** Seeded, so the same commands show the same fight: an old look beside a new one. A sold tower's cell is cleared as the window does it. */
     private static GameEngine newEngine() {
-        return GameEngine.housePlayed(GameHost.noOp(), RandomSource.seeded(1));
+        return GameEngine.housePlayed((x, y) -> engine.clearCell(x, y), RandomSource.seeded(1));
     }
 
     /** The level named by {@code floor=} in {@code parts}, or {@code otherwise}. */
@@ -410,7 +413,11 @@ public class PreviewBoard {
         double y = Integer.parseInt(parts[2]) * scale + scale / 2.0;
         float radius = (parts.length > 3 ? Float.parseFloat(parts[3]) : 1f) * scale;
         int ticks = parts.length > 4 ? Integer.parseInt(parts[4]) : 200;
-        engine.getGameWorld().zones().add(new Zone(kind, x, y, radius, ticks, td.zone.ZonePulse.of(100), td.zone.ZoneOwner.nobody()));
+        engine.getGameWorld().zones().add(switch (kind) {
+            case JAMMING_FIELD -> Zone.jamming(x, y, radius, ticks, new DisruptionPenalty(0.4f, 0.8f), td.zone.ZoneOwner.nobody());
+            case BLINDING_FIELD -> Zone.blinding(x, y, radius, ticks, DisruptionPenalty.blinding(0.75f), td.zone.ZoneOwner.nobody());
+            default -> new Zone(kind, x, y, radius, ticks, td.zone.ZonePulse.of(100), td.zone.ZoneOwner.nobody());
+        });
         System.out.println("OK zone " + kind);
     }
 
@@ -540,6 +547,30 @@ public class PreviewBoard {
                 : new AimInput.AtPoint(at);
         aiming = Optional.of(new CastRequest(source, 0, input));
         System.out.println("OK aim " + args);
+    }
+
+    /** {@code select <x> <y>}: selects the tower at a cell, as a click on it does. */
+    private static void selectTower(String args) {
+        String[] parts = args.split("\\s+");
+        int scale = engine.getGameWorld().getBoard().scale();
+        engine.mouseClicked(Integer.parseInt(parts[0]) * scale + scale / 2, Integer.parseInt(parts[1]) * scale + scale / 2);
+        System.out.println("OK select " + args);
+    }
+
+    /** {@code sell <x> <y>}: sells the tower at a cell; the next frame painted is the first of its leaving. */
+    private static void sellTower(String args) {
+        String[] parts = args.split("\\s+");
+        engine.getGameWorld().towers().sell(engine.cells().at(Integer.parseInt(parts[0]), Integer.parseInt(parts[1])).tower()
+                .orElseThrow());
+        System.out.println("OK sell " + args);
+    }
+
+    /** {@code crit}: hits every enemy with a crit that takes next to nothing. */
+    private static void critEnemies() {
+        for (EnemyMob mob : engine.getGameWorld().enemies().getEnemies()) {
+            mob.doDamage(new Damage(1, Damage.physical(1).type(), true));
+        }
+        System.out.println("OK crit");
     }
 
     /** {@code hurt <percent>}: hits every enemy, shields included, until no more than that share of its health is left. */
@@ -739,6 +770,7 @@ public class PreviewBoard {
     /** The frame at {@code tick} and {@code alpha}, at the preview's zoom and crop, squinted if asked. */
     private static BufferedImage paint(BoardRenderer boardRenderer, int tick, double alpha) {
         double animationSeconds = numbersRenderer != null ? wallClock : (tick - 1 + alpha) / TickRate.TICKS_PER_SECOND;
+        engine.getGameWorld().towers().noteDepartures(animationSeconds);
         RenderFrame frame = boardRenderer.buildFrame(tick, alpha, animationSeconds);
         double x = crop == null ? 0 : crop[0];
         double y = crop == null ? 0 : crop[1];

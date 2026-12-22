@@ -3,8 +3,8 @@ package td.ui.tower;
 import td.ui.being.BeingPainter;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.EffectLooks;
-import td.ui.paint.Glows;
 import td.ui.paint.GroundMarks;
+import td.ui.paint.HandMarks;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Symbols;
 import td.ui.paint.TowerLooks;
@@ -19,7 +19,7 @@ import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
 
 /**
- * Paints what a tower lays on the ground and the symbols over it: a selected tower's lit footing, its reach a hairline in
+ * Paints what a tower lays on the ground and the symbols over it: a selected tower's reach a hairline in
  * its own colour and its dead zone a darker field, its shadow, the upgrade arrow over it and the refund coin at its foot.
  */
 public final class TowerGroundPainter {
@@ -31,30 +31,27 @@ public final class TowerGroundPainter {
     /** It bobs this share of its height, at this pace in radians a second. */
     private static final float UPGRADE_ARROW_BOB = 0.06f;
     private static final float UPGRADE_ARROW_PACE = 3f;
-    /** The lit footing of a selected tower: as far as a share of a cell, how strong, how pale. */
-    private static final float FOOTING_LIGHT_REACH = 0.75f;
-    private static final float FOOTING_LIGHT_ALPHA = 0.3f;
-    private static final float FOOTING_LIGHT_PALE = 0.5f;
-    private static final float REACH_PALE = 0.25f;
-    private static final float REACH_ALPHA = 0.95f;
+    private static final float REACH_PALE = 0.4f;
     private static final Color DEAD_ZONE_FLOOR = new Color(0x0a0c10);
     private static final float DEAD_ZONE_ALPHA = 0.22f;
     private static final float DEAD_ZONE_EDGE_DARK = 0.2f;
     private static final float DEAD_ZONE_EDGE_ALPHA = 0.35f;
 
-    /** What a tower lays on the ground: when selected its lit footing, its reach and its dead zone; its moving shadow. */
+    /**
+     * What a tower lays on the ground: when selected its reach and its dead zone; as it lands or rises its moving shadow
+     * and the dust it throws up.
+     */
     public void paintTowerGround(Graphics2D g2, TowerGroundDraw ground, int scale, SceneLight light) {
         TowerSpriteDraw sprite = ground.sprite();
         if (sprite.selected()) {
             Color identity = TowerLooks.color(sprite.look());
-            Glows.paint(g2, sprite.centerX(), sprite.centerY(), scale * FOOTING_LIGHT_REACH,
-                    BeingPainter.mix(identity, Color.WHITE, FOOTING_LIGHT_PALE), FOOTING_LIGHT_ALPHA);
             paintDeadZone(g2, sprite, scale, identity);
-            GroundMarks.reach(g2, sprite.centerX(), sprite.centerY(), sprite.rangeReal() / scale, scale,
-                    BeingPainter.mix(identity, Color.WHITE, REACH_PALE), REACH_ALPHA);
+            HandMarks.reach(g2, sprite.centerX(), sprite.centerY(), sprite.rangeReal() / scale, scale,
+                    BeingPainter.mix(identity, Color.WHITE, REACH_PALE), true);
         }
         if (ground.castsShadow()) {
             TowerSprites.paintShadow(g2, sprite, scale, light);
+            WorkLifeArt.dust(g2, sprite, scale, light);
         }
     }
 

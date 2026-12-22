@@ -29,7 +29,7 @@ import td.ui.sheet.TowerSheetCache;
 import td.ui.sheet.TowerSheetText;
 import td.ui.tower.ProjectileFrameBuilder;
 import td.ui.tower.TowerEffectFrameBuilder;
-import td.ui.tower.TowerGlowFrameBuilder;
+import td.ui.tower.TowerHoldFrameBuilder;
 import td.ui.tower.TowerSelection;
 import td.ui.tower.TowerSpriteFrameBuilder;
 import td.ui.tower.ZoneFrameBuilder;
@@ -117,8 +117,10 @@ public final class BoardRenderer {
         CellHighlight highlight = this.highlight.get();
         TowerSelection selection = TowerSelection.of(highlight, level.board().scale());
         CellDraw highlighted = CellFrameBuilder.build(highlight, level.cells(), this.world.economy());
+        List<PlacedDraw> refused = List.of();
         if (highlighted != null) {
             cells.add(highlighted);
+            refused = CellFrameBuilder.refusal(highlighted, level.board().scale());
         }
 
         TowerSpriteFrameBuilder spriteFrameBuilder = new TowerSpriteFrameBuilder(this.world, selection, gameTime,
@@ -175,6 +177,7 @@ public final class BoardRenderer {
                 interpolationAlpha));
         aim = withLevelSpells(aim, LevelSpellFrameBuilder.breaches(this.world.spells().breaches(), board, gameTime,
                 interpolationAlpha));
+        aim = withLevelSpells(aim, refused);
         List<BoardDraw> scene = scene(board.scale(), sprites, enemyFrameBuilder.placed(sprites, board.scale()), zones,
                 effectFrameBuilder.build(), spriteFrameBuilder.worn(), lanes.placed(), spriteFrameBuilder.departures(),
                 projectileFrameBuilder.placed(), numbers, aim);
@@ -212,9 +215,10 @@ public final class BoardRenderer {
             }
         }
         placed.addAll(enemies);
+        // under what is built in its cell while it still leaves
+        placed.addAll(departures);
         for (TowerSpriteDraw sprite : sprites) {
-            placed.add(PlacedDraw.of(sprite, sprite.centerY()));
-            TowerGlowFrameBuilder.addGlow(sprite, placed);
+            TowerHoldFrameBuilder.add(sprite, placed);
             if (sprite.upgradeReady()) {
                 placed.add(PlacedDraw.of(new UpgradeArrowDraw(sprite), sprite.centerY()));
             }
@@ -223,7 +227,6 @@ public final class BoardRenderer {
         placed.addAll(effects);
         placed.addAll(worn);
         placed.addAll(signals);
-        placed.addAll(departures);
         placed.addAll(projectiles);
         placed.addAll(numbers);
         placed.addAll(aim);

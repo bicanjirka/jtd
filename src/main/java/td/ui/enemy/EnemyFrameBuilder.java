@@ -64,6 +64,9 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     /** Under the furthest the body's art or its belt reaches, with room left for a pulsing body. */
     private static final float BAR_GAP = 3f;
 
+    /** Where a crit bursts off a bare body, as a share of its radius. */
+    private static final float CRIT_FROM = 0.85f;
+
     /** Nearer the eye than any effect laid on the body, by too little to come before what stands nearer. */
     private static final float BEFORE_BODY = 0.015f;
 
@@ -461,7 +464,10 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.overlayDraws, thaw);
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.tollRipple(mob, at, y, this.gameTime,
                 this.interpolationAlpha));
-        this.placeIfAny(EnemyMomentFrameBuilder.critSpark(mob, x, middle, this.gameTime));
+        this.placeIfAny(EnemyMomentFrameBuilder.critSpark(mob, x, middle,
+                EnemyStateFrameBuilder.wrapEdge(active, scale * CRIT_FROM, iceScale, egg, eggWidth),
+                EnemyStateFrameBuilder.wrapEdge(active, scale * CRIT_FROM, iceScale, egg, eggHeight), this.gameTime,
+                this.interpolationAlpha));
         this.overlays(mob, x, y, ringRadius, supportAura, at.signAlpha());
         this.addIfAny(this.markDraws, EnemySignFrameBuilder.silence(mob, active, x, y, above, visibility, this.gameTime, this.interpolationAlpha));
         this.addIfAny(this.markDraws, EnemySignFrameBuilder.rune(mob, this.runes.get(mob), active, x, y, above, visibility));

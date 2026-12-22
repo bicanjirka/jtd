@@ -87,7 +87,7 @@ public final class EnemyPainter {
         }
     }
 
-    /** Four shards of light bursting off where a critical hit landed. */
+    /** Three spikes leaping off the body where a critical hit landed. */
     public void paintCritSpark(Graphics2D g2, CritSparkDraw spark) {
         HitMomentArt.crit(g2, spark);
     }

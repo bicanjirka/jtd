@@ -5,12 +5,13 @@ import td.ui.render.EagleFlightDraw;
 import td.ui.render.FlockDraw;
 import td.ui.render.MenhirDraw;
 import td.ui.render.ThrownLightDraw;
+import td.ui.render.TowerBandDraw;
 import td.ui.render.TowerCutDraw;
 import td.ui.render.TowerDarkDraw;
 import td.ui.render.TowerDepartDraw;
-import td.ui.render.TowerGlowDraw;
 import td.ui.render.TowerLifeDraw;
 import td.ui.render.TowerSeamDraw;
+import td.ui.render.TowerSnagDraw;
 import td.ui.render.TowerWakeDraw;
 
 import java.awt.Graphics2D;
@@ -30,7 +31,8 @@ final class TowerLifePainter {
             case TowerDarkDraw dark -> TowerDarkArt.paint(g2, dark, scale);
             case TowerWakeDraw wake -> TowerDarkArt.paint(g2, wake, scale);
             case TowerSeamDraw seam -> TowerCutArt.paintSeam(g2, seam, scale);
-            case TowerGlowDraw glow -> TowerGlowArt.paint(g2, glow, scale, light);
+            case TowerBandDraw band -> TowerHoldArt.bands(g2, band.sprite(), scale);
+            case TowerSnagDraw snag -> TowerHoldArt.snag(g2, snag.sprite(), scale);
             case MenhirDraw menhir -> MenhirArt.paint(g2, menhir, light);
             case ThrownLightDraw thrown -> LightfallArt.paint(g2, thrown, scale);
         }

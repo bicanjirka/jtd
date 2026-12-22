@@ -31,8 +31,9 @@ final class EnemyMomentFrameBuilder {
     static final int CAST_RELEASE_DURATION_TICKS = MomentLength.BEAT.ticks();
     static final int SHOVED_DURATION_TICKS = MomentLength.LONG.ticks();
     static final int ARRIVAL_DURATION_TICKS = MomentLength.SHORT.ticks();
-    /** A share of a cell, the same on every enemy, so a crit grows and shrinks with the board. */
-    private static final float CRIT_SPARK_CELLS = 0.25f;
+    /** The way a crit bursts off the body and how far to either side of it that varies, in radians. */
+    private static final float CRIT_TOWARD = -0.38f;
+    private static final float CRIT_VARIES = 0.2f;
     /** How far a release with no reach of its own rings out, relative to the body: round it, not out among its allies. */
     private static final float SELF_RELEASE_RADIUS_FRACTION = 2.4f;
     /** How often an aura breathes, and how long one breath takes, on the wall clock. */
@@ -116,13 +117,15 @@ final class EnemyMomentFrameBuilder {
         return new ArrivalDraw(x, y, scale, (float) (spawned.getAsInt() + interpolationAlpha) / ARRIVAL_DURATION_TICKS);
     }
 
-    static CritSparkDraw critSpark(DefinedEnemyMob mob, float x, float y, int gameTime) {
+    /** A crit's burst off what reaches {@code wide} to either side of {@code x, y} and {@code high} above it, up and toward its right, where no sign of the enemy's stands. */
+    static CritSparkDraw critSpark(DefinedEnemyMob mob, float x, float y, float wide, float high, int gameTime,
+            double interpolationAlpha) {
         OptionalInt crit = mob.moments().ticksSince(Moment.CRITICAL_HIT, gameTime);
         if (!within(crit, CRIT_SPARK_DURATION_TICKS)) {
             return null;
         }
-        return new CritSparkDraw(MarkerLook.CRIT_SPARK, x, y, mob.cellSize() * CRIT_SPARK_CELLS,
-                sparkRotation(mob.id(), gameTime - crit.getAsInt()), (float) crit.getAsInt() / CRIT_SPARK_DURATION_TICKS);
+        return new CritSparkDraw(x, y, wide, high, mob.cellSize(), critToward(mob.id(), gameTime - crit.getAsInt()),
+                (float) (crit.getAsInt() + interpolationAlpha) / CRIT_SPARK_DURATION_TICKS);
     }
 
     /** Beside the body, since the badge and whatever an effect draws fill the space above it. */
@@ -146,10 +149,11 @@ final class EnemyMomentFrameBuilder {
         return Math.sin(Math.min(1.0, progress * 2) * Math.PI) * MISS_LEAN_RADIANS;
     }
 
-    /** How a crit's star is turned, from the enemy and the moment alone, so no draw of it can touch a game's results. */
-    private static float sparkRotation(long id, int tick) {
+    /** Which way a crit bursts, from the enemy and the moment alone, so no draw of it can touch a game's results. */
+    private static float critToward(long id, int tick) {
         long mixed = (id * 0x9E3779B97F4A7C15L) ^ (tick * 0xC2B2AE3D27D4EB4FL);
-        return ((mixed ^ (mixed >>> 29)) & Long.MAX_VALUE) % 628 / 100f;
+        float share = ((mixed ^ (mixed >>> 29)) & Long.MAX_VALUE) % 1000 / 1000f;
+        return CRIT_TOWARD + CRIT_VARIES * (share * 2 - 1);
     }
 
     /**

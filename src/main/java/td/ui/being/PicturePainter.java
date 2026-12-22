@@ -192,6 +192,23 @@ final class PicturePainter {
         return canvas.done();
     }
 
+    /** A flat band alone round {@code outline}, as wide as {@code edged} reaches: its shaded side, then the lit one inside it. */
+    static Picture edged(Shape outline, Edged edged, float scale, float device) {
+        float reach = edged.reach() * scale;
+        Canvas canvas = Canvas.over(grown(outline.getBounds2D(), reach + 1), device);
+        Graphics2D g = canvas.g();
+        g.setStroke(new BasicStroke(reach * 2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(new Color(edged.shadeRgb()));
+        g.draw(outline);
+        g.setStroke(new BasicStroke(edged.lit() * scale * 2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(new Color(edged.rgb()));
+        g.draw(outline);
+        g.setComposite(AlphaComposite.DstOut);
+        g.setColor(Color.BLACK);
+        g.fill(outline);
+        return canvas.done();
+    }
+
     /**
      * A burning being: its plain picture {@code body} darkened by char, the hotter the darker, and ringed by its heat's
      * rim, a soft wide stroke under a crisp one, as wide on every body.

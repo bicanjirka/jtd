@@ -96,6 +96,11 @@ public record TowerStats(ResolvedStats<TowerStat> values, float rangeReal, float
         return this.disruption.missChance() * this.value(TowerStat.DISRUPTION_TAKEN);
     }
 
+    /** Whether enemies slow the tower's fire or shorten its reach, after what reaches it. */
+    public boolean isJammed() {
+        return (this.disruption.attackSpeed() + this.disruption.rangeCells()) * this.value(TowerStat.DISRUPTION_TAKEN) > 0f;
+    }
+
     /**
      * How hard enemies disrupt the tower, from 0 to 1, after what reaches it: the largest of the share of its attack speed
      * taken, the share of its reach taken and the chance its hits miss.

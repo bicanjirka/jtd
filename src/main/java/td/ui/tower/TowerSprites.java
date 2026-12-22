@@ -1,5 +1,6 @@
 package td.ui.tower;
 
+import td.ui.being.Edged;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.LoadedShell;
@@ -36,9 +37,9 @@ public final class TowerSprites {
         WorkSprites.paintShadow(g2, tower, scale, light);
     }
 
-    /** A glow of colour {@code rgb} reaching {@code reachSteps} of a halo round the outline of {@code tower}'s work, at {@code alpha}. */
-    static void paintGlow(Graphics2D g2, TowerSpriteDraw tower, int rgb, int reachSteps, float alpha, int scale) {
-        WorkSprites.paintGlow(g2, tower, TowerWorks.designOf(tower.look()), rgb, reachSteps, alpha, scale);
+    /** {@code band} round the outline of {@code tower}'s work. */
+    static void paintBand(Graphics2D g2, TowerSpriteDraw tower, Edged band, int scale) {
+        WorkSprites.paintBand(g2, tower, TowerWorks.designOf(tower.look()), band, scale);
     }
 
     /**
@@ -56,9 +57,9 @@ public final class TowerSprites {
 
     /**
      * {@code look} at {@code tier} sinking into its footing {@code gone} of the way (0 standing, 1 gone) at {@code x, y},
-     * its head to {@code heading}: a tower sold, or the look a pick left.
+     * its head to {@code heading}: the look a pick left.
      */
-    static void paintSinking(Graphics2D g2, TowerLook look, int tier, float x, float y, double heading, float gone,
+    private static void paintSinking(Graphics2D g2, TowerLook look, int tier, float x, float y, double heading, float gone,
                              int scale, SceneLight light) {
         WorkSprites.paintSinking(g2, look, TowerWorks.designOf(look), tier, x, y, heading, gone, scale, light);
     }

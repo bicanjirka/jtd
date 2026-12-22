@@ -106,6 +106,12 @@ two edges along a lane are a stretch of it, lit where an enemy must be and faint
 bar across the lane where it is held; a crisp ring with a faint echo is the tower that would cast. The aim steps with
 the pointer and nothing in it moves on its own. A spell that takes no aim casts as its key goes down and shows nothing.
 
+**A tower in the player's hand and under it.** A tower about to be placed is marked in the lines a spell is aimed with
+(`HandPen`): the eight-sided foot it would stand on, and one plain ring, without a sight's ticks, at its true reach. Where
+nothing builds both are red and broken under the aim's X; where only the credits fall short both are amber and broken. A
+selected tower keeps its colour and wears a thin band of the hand's white round its outline, outside the enemies' band and
+broader where they hold it, its reach a ring in its own colour, paled.
+
 **Free nodes and the buy popup.** A tier's free node is a rhombus, not a tile, in every tier, Tier 0 too: it carries
 the glyph of what it gives (the pictogram of its mechanic or perk, the icon of its stat for a tier that gives only
 stats) and never a numeral. The numerals I to IV stand only in the tier band's strip, all one size and on one line. A
@@ -130,7 +136,7 @@ pane write them. Lifted, it leaves one button at the top of the board's room.
 | Head slot | `#FFC83C` | 12.5:1 | Upgrades in the Head slot |
 | Special slot | `#C864FF` | 6.2:1 | Upgrades in the Special slot. A border and shape colour, not for small text |
 | Affixed | `#00C391` | 8.5:1 | An enemy's affixes: its pips on the board and their icons. One colour for all of them; the pictogram says which. Nearest is the Mender, 10.2 |
-| Disruption | `#EB5AC8` | 6.3:1 | Something hostile working on a tower: a jammed or blinded tower's glow round its body (wider the stronger, never a corner mark), a jamming enemy's aura and a hex cast. 4.4:1 on the lightest floor stop |
+| Disruption | `#EB5AC8` | 6.3:1 | Something hostile working on a tower: a jammed or blinded tower's band round its body (wider the stronger, never a corner mark) and what holds it at its foot, a jamming enemy's aura and a hex cast. 4.4:1 on the lightest floor stop |
 | Hidden | `#C4CCE0` | 12.0:1 | An invisible enemy's ghost, whatever made it invisible: one pale tone for every body, so the shape says what it is and the tone says towers can't see it. 8.4:1 on the lightest floor stop |
 
 ## 5. Identities
@@ -262,7 +268,8 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
 8. **Shapes separate by value, not outlines. A round mark lying on the ground means an area that acts**, so the path
    trail is dashes and its moving marks chevrons, few and steady: they travel, and neither pulse nor leave a wake. What
    stands may be round. A dark thing that would sink into a dark ground or a boss's phase gets a thin pale rim in its own
-   hue on its lit side, over a body of a mid tone; a full outline is only for an enemy hidden behind another. A shadow
+   hue on its lit side, over a body of a mid tone; a full outline is only for an enemy hidden behind another
+   and for a tower the player selected or the enemies hold. A shadow
    that tells the player something is a veil lighter than every floor (`LobShadow`).
 9. **Fields get gradients, objects stay flat.** A lasting zone or a field is fainter in its middle and soft along its thin,
    quiet edge. Every line on the ground (an edge, a range, a ring) is a hairline over a faint halo of its colour,
@@ -333,10 +340,17 @@ none in the third:
 steps, a step in the tower's colour, and at Tier IV a gold step on the widest foot. Above it each tier changes one part of
 the body toward what the tier gave.
 
+**What happens to a tower as a tower.** Jammed or blinded, it stands in a crisp band of the disruption colour, and what holds it
+stands still at its foot, cut as it stands in the ground that does it: hooked stings grip it from outside its outline and jam, broken
+panes of mirror blind, one of each where both do. Sold, it goes as it stood: a barrel turns
+away from the viewer while an eight-sided opening shows under the footing, then it is let down whole, dark once it is under the
+ground's edge, and the ground closes over it from the edge in; built over at once, it is gone. A tower placed is solid from its first frame, its dust on the ground behind it. A
+crit is three gold spikes that leap off the body, or the shell or ice round it, up and to its right, never a star.
+
 **One vocabulary for effects.** What is drawn flat is filled through `BlastPen` from `BlastShapes`, `FlatPuff`,
 `FlatPieces` and `Beat`; a mass one of them has is not drawn again. What is not yet redrawn uses the older, painted set,
 and a new look does not join it: what stands is built from `BeingStamps`' motifs (puff, bead,
-chip, shard) in a tone of an `EffectLooks` ramp; what lies from `GroundMarks` (ring, reach); a signal
+chip, shard) in a tone of an `EffectLooks` ramp; what lies from `GroundMarks` (ring, dead zone) and `HandMarks`; a signal
 from `Symbols`, flat and in their own fixed light, a damage number among them, built from the game's own digit
 skeletons (`DigitShapes`), never a font; what streams leans with `Wind`. A family never paints its own puff.
 The Mortar's blasts are one family with the Nuke at its head, and share `FlatPieces` with the ground a payload leaves,

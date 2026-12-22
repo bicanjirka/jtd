@@ -131,6 +131,12 @@ final class EnemyStateFrameBuilder {
         return ringRadius;
     }
 
+    /** How far the outermost thing round the body reaches one way: its {@code egg}, reaching {@code eggReach}, its ice, or the body, {@code bare}. */
+    static float wrapEdge(Set<EffectKind> active, float bare, float iceScale, EnemyEggDraw egg, float eggReach) {
+        float iced = active.contains(EffectKind.FREEZE) ? Math.max(bare, IceShape.radius(iceScale)) : bare;
+        return egg == null ? iced : Math.max(iced, eggReach);
+    }
+
     static EnemyTintDraw poisoned(DefinedEnemyMob mob, Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at) {
         return active.contains(EffectKind.POISON)
                 ? new EnemyTintDraw(body, EnemyTintLook.POISON, 1f,

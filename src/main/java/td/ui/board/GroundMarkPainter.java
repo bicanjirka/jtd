@@ -2,15 +2,12 @@ package td.ui.board;
 
 import td.cell.CellHighlight;
 import td.path.PathColor;
-import td.ui.paint.ColorAlpha;
 import td.ui.paint.Glows;
-import td.ui.paint.GroundMarks;
+import td.ui.paint.HandMarks;
 import td.ui.paint.Hud;
-import td.ui.paint.MarkerLooks;
 import td.ui.paint.Stamps;
 import td.ui.render.CellDraw;
 import td.ui.render.CellGridDraw;
-import td.ui.render.MarkerLook;
 import td.ui.render.PathMarkerBrightness;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.PathMarkerShape;
@@ -33,16 +30,9 @@ import java.util.List;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class GroundMarkPainter {
 
-    /** A placement hover: green where a tower builds, amber where the credits fall short, red where nothing builds. */
-    private static final Color CELL_BUILD = new Color(0x9cff8a);
+    /** Where the credits fall short of the tower in hand: neither the hand's own ink nor the red of a refusal. */
     private static final Color CELL_SHORT = new Color(0xffb44a);
-    private static final Color CELL_BLOCKED_TONE = MarkerLooks.color(MarkerLook.BLOCKED);
-    private static final float PLACE_GLOW_REACH = 0.6f;
-    private static final float PLACE_GLOW_ALPHA = 0.3f;
-    private static final float PLACE_FILL_ALPHA = 0.14f;
-    private static final float PLACE_CORNER = 0.25f;
-    private static final float REACH_ALPHA = 0.6f;
-    private static final float BLOCKED_REACH_ALPHA = 0.35f;
+    private static final double FOOT_CELLS = 0.46;
     private static final Color GUIDE = new Color(255, 255, 255, 31);
     /** The HUD's own border, so the dev grid reads as part of the panel chrome. */
     private static final Color CELL_GRID_LINE = Hud.BORDER_DISABLED;
@@ -85,29 +75,27 @@ public final class GroundMarkPainter {
     }
 
     /**
-     * Where a tower would go: guides along the cell's row and column, its footing lit green, amber or red, and its reach
-     * a hairline on every cell it hovers, so a blocked cell still shows what a tower there would reach.
+     * Where a tower would go, in the hand's own lines: guides along the cell's row and column, the foot it would stand
+     * on and its reach, both broken unless it can be built now; on every cell it hovers, so a blocked cell still shows
+     * what a tower there would reach.
      */
     private static void paintPlaceHighlight(Graphics2D g2, CellDraw cell, RenderFrame frame) {
         int scale = frame.scale();
         Placing placing = Placing.of(cell);
-        Color tone = toneOf(placing);
+        Color ink = inkOf(placing);
+        boolean whole = placing == Placing.BUILD;
         float cx = cell.x() + scale / 2f;
         float cy = cell.y() + scale / 2f;
         paintGuides(g2, cell, frame);
-        Glows.paint(g2, cx, cy, scale * PLACE_GLOW_REACH, tone, PLACE_GLOW_ALPHA);
-        g2.setColor(ColorAlpha.withAlpha(tone, Math.round(255 * PLACE_FILL_ALPHA)));
-        float corner = scale * PLACE_CORNER;
-        g2.fill(new RoundRectangle2D.Float(cell.x(), cell.y(), scale, scale, corner, corner));
-        GroundMarks.reach(g2, cx, cy, cell.rangeCells(), scale, tone,
-                placing == Placing.BLOCKED ? BLOCKED_REACH_ALPHA : REACH_ALPHA);
+        HandMarks.foot(g2, cx, cy, FOOT_CELLS, scale, ink, whole);
+        HandMarks.reach(g2, cx, cy, cell.rangeCells(), scale, ink, whole);
     }
 
-    private static Color toneOf(Placing placing) {
+    private static Color inkOf(Placing placing) {
         return switch (placing) {
-            case BUILD -> CELL_BUILD;
+            case BUILD -> AimPainter.INK;
             case SHORT -> CELL_SHORT;
-            case BLOCKED -> CELL_BLOCKED_TONE;
+            case BLOCKED -> AimPainter.BLOCKED;
         };
     }
 

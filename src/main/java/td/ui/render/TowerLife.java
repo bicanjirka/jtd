@@ -8,6 +8,7 @@ import java.util.Optional;
  *
  * @param wake         how far the tower has woken: 0 asleep, 1 awake
  * @param drained      how much of its strength something takes from it: 0 none
+ * @param jammed       whether something slows its fire or shortens its reach
  * @param blinded      whether something has put out its sight
  * @param lit          whether a light stands on it
  * @param answer       how far its answer to what just happened has run
@@ -21,11 +22,11 @@ import java.util.Optional;
  * @param sanctuary    whether a light that lights it keeps every jam and blinding off it
  * @param tierWaiting  whether a tier it has opened waits with nothing bought in it
  */
-public record TowerLife(float wake, float drained, boolean blinded, boolean lit, float answer, float glint,
+public record TowerLife(float wake, float drained, boolean jammed, boolean blinded, boolean lit, float answer, float glint,
                         GlintPart glintPart, float change, Optional<TowerLook> changedFrom, boolean nextTierNear,
                         float wind, boolean taught, boolean sanctuary, boolean tierWaiting) {
 
-    private static final TowerLife AWAKE = new TowerLife(1f, 0f, false, false, 1f, 1f, GlintPart.FOOTING, 1f,
+    private static final TowerLife AWAKE = new TowerLife(1f, 0f, false, false, false, 1f, 1f, GlintPart.FOOTING, 1f,
             Optional.empty(), false, 0f, false, false, false);
 
     /** A tower awake and at rest: nothing runs. */
@@ -42,14 +43,14 @@ public record TowerLife(float wake, float drained, boolean blinded, boolean lit,
     }
 
     public TowerLife withWake(float woken) {
-        return woken == this.wake ? this : new TowerLife(woken, this.drained, this.blinded, this.lit, this.answer,
+        return woken == this.wake ? this : new TowerLife(woken, this.drained, this.jammed, this.blinded, this.lit, this.answer,
                 this.glint, this.glintPart, this.change, this.changedFrom, this.nextTierNear, this.wind, this.taught,
                 this.sanctuary, this.tierWaiting);
     }
 
-    /** This life with {@code taken} of its strength drained, its sight put out when {@code blind}. */
-    public TowerLife withJam(float taken, boolean blind) {
-        return taken == this.drained && blind == this.blinded ? this : new TowerLife(this.wake, taken, blind, this.lit,
+    /** This life with {@code taken} of its strength drained, by a jam ({@code jam}), its sight put out ({@code blind}) or both. */
+    public TowerLife withDisruption(float taken, boolean jam, boolean blind) {
+        return taken == this.drained && jam == this.jammed && blind == this.blinded ? this : new TowerLife(this.wake, taken, jam, blind, this.lit,
                 this.answer, this.glint, this.glintPart, this.change, this.changedFrom, this.nextTierNear, this.wind,
                 this.taught, this.sanctuary, this.tierWaiting);
     }
@@ -57,37 +58,37 @@ public record TowerLife(float wake, float drained, boolean blinded, boolean lit,
     /** This life as the lights that stand on it show it: lit, answering, teaching or sheltering it. */
     public TowerLife withLight(boolean shone, float answered, boolean apprentice, boolean sheltered) {
         return shone == this.lit && answered == this.answer && apprentice == this.taught
-                && sheltered == this.sanctuary ? this : new TowerLife(this.wake, this.drained, this.blinded, shone,
+                && sheltered == this.sanctuary ? this : new TowerLife(this.wake, this.drained, this.jammed, this.blinded, shone,
                 answered, this.glint, this.glintPart, this.change, this.changedFrom, this.nextTierNear, this.wind,
                 apprentice, sheltered, this.tierWaiting);
     }
 
     /** This life with a glint {@code run} of the way over {@code part}. */
     public TowerLife withGlint(float run, GlintPart part) {
-        return new TowerLife(this.wake, this.drained, this.blinded, this.lit, this.answer, run, part, this.change,
+        return new TowerLife(this.wake, this.drained, this.jammed, this.blinded, this.lit, this.answer, run, part, this.change,
                 this.changedFrom, this.nextTierNear, this.wind, this.taught, this.sanctuary, this.tierWaiting);
     }
 
     /** This life with a change of look {@code run} of the way from {@code from}, while one runs. */
     public TowerLife withChange(float run, Optional<TowerLook> from) {
-        return new TowerLife(this.wake, this.drained, this.blinded, this.lit, this.answer, this.glint, this.glintPart,
+        return new TowerLife(this.wake, this.drained, this.jammed, this.blinded, this.lit, this.answer, this.glint, this.glintPart,
                 run, from, this.nextTierNear, this.wind, this.taught, this.sanctuary, this.tierWaiting);
     }
 
     public TowerLife withNextTierNear(boolean near) {
-        return near == this.nextTierNear ? this : new TowerLife(this.wake, this.drained, this.blinded, this.lit,
+        return near == this.nextTierNear ? this : new TowerLife(this.wake, this.drained, this.jammed, this.blinded, this.lit,
                 this.answer, this.glint, this.glintPart, this.change, this.changedFrom, near, this.wind, this.taught,
                 this.sanctuary, this.tierWaiting);
     }
 
     public TowerLife withWind(float pull) {
-        return pull == this.wind ? this : new TowerLife(this.wake, this.drained, this.blinded, this.lit, this.answer,
+        return pull == this.wind ? this : new TowerLife(this.wake, this.drained, this.jammed, this.blinded, this.lit, this.answer,
                 this.glint, this.glintPart, this.change, this.changedFrom, this.nextTierNear, pull, this.taught,
                 this.sanctuary, this.tierWaiting);
     }
 
     public TowerLife withTierWaiting(boolean waiting) {
-        return waiting == this.tierWaiting ? this : new TowerLife(this.wake, this.drained, this.blinded, this.lit,
+        return waiting == this.tierWaiting ? this : new TowerLife(this.wake, this.drained, this.jammed, this.blinded, this.lit,
                 this.answer, this.glint, this.glintPart, this.change, this.changedFrom, this.nextTierNear, this.wind,
                 this.taught, this.sanctuary, waiting);
     }

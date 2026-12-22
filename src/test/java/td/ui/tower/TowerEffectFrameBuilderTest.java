@@ -16,10 +16,12 @@ import td.ui.render.BoardReadouts;
 import td.ui.render.EnemyHeatDraw;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
+import td.ui.render.TowerSnagDraw;
 import td.world.GameWorld;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -69,7 +71,7 @@ class TowerEffectFrameBuilderTest {
     }
 
     @Test
-    void aDisruptedTowerGlowsAndAnUndisruptedOneDoesNot() {
+    void aDisruptedTowerShowsItsHoldAndAnUndisruptedOneDoesNot() {
         GameWorld context = WorldFixtures.newWorld();
         Tower jammed = TowerFixtures.tower(TowerFactory.Type.SNIPER, context, 0, 0);
         Tower clear = TowerFixtures.tower(TowerFactory.Type.SNIPER, context, 10, 10);
@@ -82,7 +84,11 @@ class TowerEffectFrameBuilderTest {
         jammed.accept(sprites);
         clear.accept(sprites);
 
-        assertThat(sprites.build()).extracting(TowerGlowFrameBuilder::glowOf).filteredOn(Objects::nonNull)
-                .singleElement().satisfies(glow -> assertThat(glow.sprite().boardX()).isEqualTo(jammed.getBoardX()));
+        List<PlacedDraw> placed = new ArrayList<>();
+        sprites.build().forEach(sprite -> TowerHoldFrameBuilder.add(sprite, placed));
+
+        assertThat(placed).extracting(PlacedDraw::draw).filteredOn(TowerSnagDraw.class::isInstance)
+                .map(TowerSnagDraw.class::cast)
+                .singleElement().satisfies(snag -> assertThat(snag.sprite().boardX()).isEqualTo(jammed.getBoardX()));
     }
 }

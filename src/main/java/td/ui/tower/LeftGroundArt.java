@@ -271,7 +271,7 @@ final class LeftGroundArt {
      * A broken pane of mirror standing out of the ground, one corner of it broken away and two bars of light slanting
      * across it; while it dazzles someone the bars run to and fro.
      */
-    private static void mirror(BlastPen pen, double size, int variant, double phase, double stir) {
+    static void mirror(BlastPen pen, double size, int variant, double phase, double stir) {
         if (size <= 0.02) {
             return;
         }
@@ -310,8 +310,7 @@ final class LeftGroundArt {
         }
         pen.fill(hook(size, side, 0, 1), EffectLook.STING_SHADE, 1);
         pen.fill(hook(size, side, 0, 0.5), EffectLook.STING, 1);
-        pen.fill(FlatShapes.polygon(new double[] {-side * size * 0.29, -size * 0.2}, new double[] {side * size * 0.2, -size * 0.14},
-                new double[] {side * size * 0.185, -size * 0.27}, new double[] {-side * size * 0.27, -size * 0.34}), EffectLook.STING_LIT, 1);
+        pen.fill(rootBand(size, side), EffectLook.STING_LIT, 1);
         double strength = stir * Math.sin(Math.PI * Math.min(1, phase * 2.2));
         if (strength > 0.05) {
             spark(pen, side * size * 0.6, -size * 0.92, side, size * 0.5, strength);
@@ -319,7 +318,7 @@ final class LeftGroundArt {
     }
 
     /** A sting's outline from its back, {@code from} across it, to {@code to}: broad at the root, its point hooked to {@code side}. */
-    private static Path2D.Double hook(double size, int side, double from, double to) {
+    static Path2D.Double hook(double size, int side, double from, double to) {
         Path2D.Double hook = new Path2D.Double();
         double back = -0.3 + 0.5 * from;
         double front = -0.3 + 0.5 * to;
@@ -328,6 +327,12 @@ final class LeftGroundArt {
         hook.curveTo(side * size * (0.2 + 0.1 * to), -size * (0.95 - 0.2 * to), side * size * (front + 0.0), -size * 0.5, side * size * front, size * (0.04 + 0.04 * Math.sin(Math.PI * to)));
         hook.closePath();
         return hook;
+    }
+
+    /** The band across a sting's root. */
+    static Path2D.Double rootBand(double size, int side) {
+        return FlatShapes.polygon(new double[] {-side * size * 0.29, -size * 0.2}, new double[] {side * size * 0.2, -size * 0.14},
+                new double[] {side * size * 0.185, -size * 0.27}, new double[] {-side * size * 0.27, -size * 0.34});
     }
 
     /** A crooked spark jumping from {@code x, y} out to {@code side}, thinner as it dies. */

@@ -23,6 +23,13 @@ public record TowerSpriteDraw(TowerLook look, int tier, TowerPose pose, int boar
                 false, 1f, 1f, 0f, TowerLife.awake());
     }
 
+    /** This tower {@code down} board pixels lower, its head turned to {@code heading}. */
+    public TowerSpriteDraw lowered(float down, float heading) {
+        return new TowerSpriteDraw(this.look, this.tier, this.pose, this.boardX, this.boardY, this.selected, this.centerX,
+                this.centerY + down, this.rangeReal, this.minimumRangeReal, heading, this.upgradeReady, this.riseProgress,
+                this.buildProgress, this.lifeSeconds, this.life);
+    }
+
     /** Whether it stands as it will: neither landing on its cell nor rising to its tier, so its shadow holds still. */
     public boolean settled() {
         return this.buildProgress >= 1f && this.riseProgress >= 1f;

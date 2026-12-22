@@ -1,37 +1,33 @@
 package td.ui.enemy;
 
-import td.ui.being.BeingPainter;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.Easing;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.FlatShapes;
-import td.ui.paint.Glows;
-import td.ui.paint.MarkerLooks;
 import td.ui.render.CritSparkDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.MissMarkDraw;
 
-import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Path2D;
 
 /**
- * Paints what a hit was, as a moment at the body: a crit's four shards of light bursting off it, gone in a beat; a miss,
+ * Paints what a hit was, as a moment at the body: a crit's three spikes leaping off it, gone in a beat; a miss,
  * the shot slipping round it and off. Both are sized by the board's cell, so they keep their size
  * against the body at every zoom.
  */
 final class HitMomentArt {
 
-    private static final int SHARDS = 4;
-    /** A crit's shards, in its own scale: how far they start out and fly, how long and how wide they are. */
-    private static final float SHARD_FROM = 0.45f;
-    private static final float SHARD_FLIGHT = 1.5f;
-    private static final float SHARD_LENGTH = 0.6f;
-    private static final float SHARD_WIDTH = 0.2f;
-    private static final float FLASH_REACH = 1.6f;
-    private static final float FLASH_ALPHA = 0.7f;
-    private static final float WARM = 0.25f;
-    private static final Color WARM_LIGHT = new Color(0xffe6a0);
+    /** A crit's three spikes: how far apart they point, in radians, and how long and wide each is, in cells. */
+    private static final double SPIKE_SPREAD = 0.56;
+    private static final double[] SPIKE_LONG = {0.2, 0.32, 0.2};
+    private static final double[] SPIKE_WIDE = {0.085, 0.115, 0.085};
+    /** How far they fly off what they start at, in cells. */
+    private static final double SPIKE_FLIGHT = 0.16;
+    /** The shares of the moment they leap out over and thin over, and how much of a spike its light core is. */
+    private static final double SPIKE_LEAPS = 0.3;
+    private static final double SPIKE_THINS = 0.2;
+    private static final double SPIKE_CORE = 0.5;
 
     /** A miss: how far off the body the shot passes and how broad it is, in cells, and its way round the body, in radians. */
     private static final double SLIP_OFF = 0.13;
@@ -53,24 +49,41 @@ final class HitMomentArt {
     private HitMomentArt() {
     }
 
+    /** A crit: three spikes that leap off the body in a fan, the middle one longest, and thin to nothing as they fly. */
     static void crit(Graphics2D g2, CritSparkDraw spark) {
-        float progress = Math.clamp(spark.fadeProgress(), 0f, 1f);
-        float fade = 1f - progress;
-        Color light = MarkerLooks.color(spark.look());
-        Glows.paint(g2, spark.x(), spark.y(), spark.scale() * FLASH_REACH * (0.6f + 0.4f * fade), WARM_LIGHT,
-                FLASH_ALPHA * fade * fade);
-        float out = (float) Easing.out(progress);
-        float length = spark.scale() * SHARD_LENGTH * (1f - 0.5f * progress);
-        float width = length * SHARD_WIDTH / SHARD_LENGTH;
-        Color shard = ColorAlpha.withAlpha(BeingPainter.mix(light, WARM_LIGHT, WARM), Math.round(255 * fade * fade));
-        g2.setColor(shard);
-        for (int i = 0; i < SHARDS; i++) {
-            double angle = spark.rotation() + i * Math.PI * 2 / SHARDS;
-            float cos = (float) Math.cos(angle);
-            float sin = (float) Math.sin(angle);
-            float near = spark.scale() * (SHARD_FROM + SHARD_FLIGHT * out);
-            g2.fill(sliver(spark.x() + cos * near, spark.y() + sin * near, cos, sin, length, width));
+        double progress = Easing.clamp01(spark.progress());
+        double left = 1 - Easing.inOut(SPIKE_THINS, 1, progress);
+        if (left <= 0) {
+            return;
         }
+        double leap = 0.55 + 0.45 * Easing.out(progress / SPIKE_LEAPS);
+        double flown = SPIKE_FLIGHT * spark.cell() * Easing.out(progress);
+        Path2D.Double whole = new Path2D.Double(Path2D.WIND_NON_ZERO);
+        Path2D.Double core = new Path2D.Double(Path2D.WIND_NON_ZERO);
+        for (int i = 0; i < SPIKE_LONG.length; i++) {
+            double angle = spark.toward() + (i - 1) * SPIKE_SPREAD;
+            double off = flown + 1 / Math.hypot(Math.cos(angle) / spark.wide(), Math.sin(angle) / spark.high());
+            double length = SPIKE_LONG[i] * spark.cell() * leap * (0.4 + 0.6 * left);
+            double wide = SPIKE_WIDE[i] * spark.cell() * left;
+            whole.append(spike(spark, angle, off, length, wide), false);
+            core.append(spike(spark, angle, off, length * 0.72, wide * SPIKE_CORE), false);
+        }
+        g2.setColor(EffectLooks.color(EffectLook.CRIT));
+        g2.fill(whole);
+        g2.setColor(EffectLooks.color(EffectLook.CRIT_LIT));
+        g2.fill(core);
+    }
+
+    /** One spike {@code off} the body's middle along {@code angle}: broad near its foot, drawn out to a point. */
+    private static Path2D.Double spike(CritSparkDraw spark, double angle, double off, double length, double wide) {
+        double cos = Math.cos(angle);
+        double sin = Math.sin(angle);
+        double x = spark.x() + cos * off;
+        double y = spark.y() + sin * off;
+        double bx = x + cos * length * 0.25;
+        double by = y + sin * length * 0.25;
+        return FlatShapes.polygon(new double[] {x, y}, new double[] {bx - sin * wide / 2, by + cos * wide / 2},
+                new double[] {x + cos * length, y + sin * length}, new double[] {bx + sin * wide / 2, by - cos * wide / 2});
     }
 
     /** A dodged shot: one crisp line that slips round the body on its right and off, and a shorter one outside it. */
@@ -113,20 +126,4 @@ final class HitMomentArt {
         path.closePath();
         return path;
     }
-
-    /** A thin shard {@code length} long round {@code x, y} along ({@code cos}, {@code sin}), widest in its middle. */
-    private static Path2D.Float sliver(float x, float y, float cos, float sin, float length, float width) {
-        float hx = cos * length / 2;
-        float hy = sin * length / 2;
-        float wx = -sin * width / 2;
-        float wy = cos * width / 2;
-        Path2D.Float path = new Path2D.Float();
-        path.moveTo(x - hx, y - hy);
-        path.lineTo(x + wx, y + wy);
-        path.lineTo(x + hx, y + hy);
-        path.lineTo(x - wx, y - wy);
-        path.closePath();
-        return path;
-    }
-
 }

@@ -2,6 +2,7 @@ package td.ui.board;
 
 import td.path.Vec2;
 import td.ui.paint.ColorAlpha;
+import td.ui.paint.HandPen;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.Stamps;
 import td.ui.render.AimDraw;
@@ -33,13 +34,6 @@ final class AimPainter {
     /** The hand's ink, and the blocked placement's where a cast would land nothing. */
     static final Color INK = MarkerLooks.color(MarkerLook.AIM);
     static final Color BLOCKED = MarkerLooks.color(MarkerLook.BLOCKED);
-    /** In shares of a cell: a hairline, the halo under it, and the least of each in device pixels. */
-    private static final float HAIRLINE = 0.022f;
-    private static final float HALO = 0.075f;
-    private static final float HAIRLINE_LEAST = 1.1f;
-    private static final float HALO_LEAST = 2.6f;
-    private static final float LINE_ALPHA = 0.9f;
-    private static final float HALO_ALPHA = 0.16f;
     /** A reach's inner band: how far in from its ring it fades, and how strong it is at the ring. */
     private static final float BAND_WIDTH = 0.32f;
     private static final float BAND_ALPHA = 0.1f;
@@ -47,9 +41,6 @@ final class AimPainter {
     /** A reach's four ticks, pointing in from its ring, and a ring's radius steps a cell. */
     private static final float TICK_LENGTH = 0.3f;
     private static final int STEPS_PER_CELL = 128;
-    /** A broken line's dash and gap, in cells. */
-    private static final float DASH = 0.2f;
-    private static final float GAP = 0.13f;
     /** A landing's ring where many lie together, a Nuke's second ring inside it, and the snap's fainter ring. */
     private static final float LANDING_RING_ALPHA = 0.7f;
     private static final float NUKE_RING_IN = 0.16f;
@@ -80,31 +71,6 @@ final class AimPainter {
     private record RingLook(AimDraw.RingRole role, boolean valid, int radiusSteps, int scale) {
     }
 
-    /** The strokes every line of one paint shares: a hairline and its halo, whole and broken. */
-    private record Pen(BasicStroke halo, BasicStroke hair, BasicStroke brokenHalo, BasicStroke brokenHair) {
-
-        static Pen of(Graphics2D g2, int scale) {
-            double device = device(g2);
-            float halo = (float) Math.max(HALO_LEAST / device, scale * HALO);
-            float hair = (float) Math.max(HAIRLINE_LEAST / device, scale * HAIRLINE);
-            float[] dash = {scale * DASH, scale * GAP};
-            return new Pen(new BasicStroke(halo, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND),
-                    new BasicStroke(hair, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND),
-                    new BasicStroke(halo, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1f, dash, 0f),
-                    new BasicStroke(hair, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1f, dash, 0f));
-        }
-
-        /** {@code shape}'s outline as a hairline over a faint halo, broken where {@code whole} is false. */
-        void line(Graphics2D g2, Shape shape, Color ink, boolean whole, float alpha) {
-            g2.setStroke(whole ? this.halo : this.brokenHalo);
-            g2.setColor(ColorAlpha.withAlpha(ink, Math.round(255 * alpha * HALO_ALPHA)));
-            g2.draw(shape);
-            g2.setStroke(whole ? this.hair : this.brokenHair);
-            g2.setColor(ColorAlpha.withAlpha(ink, Math.round(255 * alpha * LINE_ALPHA)));
-            g2.draw(shape);
-        }
-    }
-
     private AimPainter() {
     }
 
@@ -123,7 +89,7 @@ final class AimPainter {
         Stroke kept = g2.getStroke();
         boolean valid = ground.valid();
         Color ink = inkOf(valid);
-        Pen pen = Pen.of(g2, scale);
+        HandPen pen = HandPen.of(g2, scale);
         List<AimDraw.Ring> landings = new ArrayList<>();
         for (AimDraw.Ring ring : ground.rings()) {
             paintRing(g2, ring, valid, scale);
@@ -159,12 +125,12 @@ final class AimPainter {
             case SNAP, LANDING, CALLED -> 0f;
         };
         Stamps.paintRing(g2, new RingLook(ring.role(), valid, steps, scale), ring.x(), ring.y(),
-                Math.max(0, radius - inner - scale * HALO), radius + scale * HALO,
+                Math.max(0, radius - inner - scale * HandPen.HALO), radius + scale * HandPen.HALO,
                 g -> drawRing(g, ring.role(), valid, radius, scale));
     }
 
     private static void drawRing(Graphics2D g, AimDraw.RingRole role, boolean valid, float radius, int scale) {
-        Pen pen = Pen.of(g, scale);
+        HandPen pen = HandPen.of(g, scale);
         Color ink = inkOf(valid);
         switch (role) {
             case REACH -> {
@@ -193,7 +159,7 @@ final class AimPainter {
      * All a spell reaches: a ring at its true radius, a band inside it that fades toward the middle, and four ticks in
      * from it, a sight's; the middle is left clear, so the enemies in it are seen and it reads as no field.
      */
-    private static void drawReach(Graphics2D g, Pen pen, float radius, int scale) {
+    private static void drawReach(Graphics2D g, HandPen pen, float radius, int scale) {
         float band = Math.min(radius, scale * BAND_WIDTH);
         for (int i = 0; i < BAND_STEPS; i++) {
             float width = band * (i + 1) / BAND_STEPS;
@@ -204,7 +170,7 @@ final class AimPainter {
         pen.line(g, circle(0, 0, radius), INK, true, 1f);
         float tick = Math.min(radius / 2, scale * TICK_LENGTH);
         g.setStroke(new BasicStroke(pen.hair().getLineWidth(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.setColor(ColorAlpha.withAlpha(INK, Math.round(255 * LINE_ALPHA)));
+        g.setColor(ColorAlpha.withAlpha(INK, Math.round(255 * HandPen.LINE_ALPHA)));
         for (int quarter = 0; quarter < 4; quarter++) {
             double angle = quarter * Math.PI / 2;
             float dx = (float) Math.cos(angle);
@@ -214,7 +180,7 @@ final class AimPainter {
     }
 
     /** The line a strike's landings fall along, in the order they fall, with a head past the last. */
-    private static void paintFall(Graphics2D g2, Pen pen, AimDraw.Ring first, AimDraw.Ring last, Color ink,
+    private static void paintFall(Graphics2D g2, HandPen pen, AimDraw.Ring first, AimDraw.Ring last, Color ink,
             boolean valid, int scale) {
         double length = Math.hypot(last.x() - first.x(), last.y() - first.y());
         if (length <= 0) {
@@ -236,7 +202,7 @@ final class AimPainter {
      * A flight from one edge of the board to the other: its two edges at its true width, and its middle headed the way
      * it flies.
      */
-    private static void paintFlight(Graphics2D g2, Pen pen, AimDraw.Band band, Color ink, boolean valid, int scale) {
+    private static void paintFlight(Graphics2D g2, HandPen pen, AimDraw.Band band, Color ink, boolean valid, int scale) {
         double dx = band.toX() - band.fromX();
         double dy = band.toY() - band.fromY();
         double length = Math.hypot(dx, dy);
@@ -266,7 +232,7 @@ final class AimPainter {
     }
 
     /** An arrowhead with its tip at the point, flying along the unit direction. */
-    private static void head(Graphics2D g2, Pen pen, float x, float y, float ux, float uy, Color ink, int scale) {
+    private static void head(Graphics2D g2, HandPen pen, float x, float y, float ux, float uy, Color ink, int scale) {
         float head = scale * FLIGHT_HEAD;
         Path2D.Float arrow = new Path2D.Float();
         arrow.moveTo(x - ux * head - uy * head * HEAD_SPREAD, y - uy * head + ux * head * HEAD_SPREAD);
@@ -279,7 +245,7 @@ final class AimPainter {
      * A stretch of a lane: a field its width across between two edges. Lit where an enemy must be; faint where a crowd
      * would wait, with a bar across the lane where the stone stops it.
      */
-    private static void paintTrail(Graphics2D g2, Pen pen, AimDraw.Trail trail, Color ink, boolean valid, int scale) {
+    private static void paintTrail(Graphics2D g2, HandPen pen, AimDraw.Trail trail, Color ink, boolean valid, int scale) {
         List<Vec2> points = trail.points();
         Path2D.Float along = new Path2D.Float();
         along.moveTo(points.getFirst().x(), points.getFirst().y());
@@ -330,7 +296,7 @@ final class AimPainter {
     }
 
     /** The cell a spell falls on: its outline and a faint field in it. */
-    private static void paintCell(Graphics2D g2, Pen pen, AimDraw.Square cell, Color ink, boolean valid) {
+    private static void paintCell(Graphics2D g2, HandPen pen, AimDraw.Square cell, Color ink, boolean valid) {
         float corner = cell.side() * CELL_CORNER;
         Shape square = new RoundRectangle2D.Float(cell.x(), cell.y(), cell.side(), cell.side(), corner, corner);
         g2.setColor(ColorAlpha.withAlpha(ink, Math.round(255 * CELL_ALPHA)));

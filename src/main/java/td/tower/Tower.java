@@ -5,6 +5,6 @@ package td.tower;
  * that part's interface. What one kind of tower holds is reached only through {@link TowerVisitor}.
  */
 public interface Tower extends TowerPosition, TowerIdentity, TowerReach, UpgradeHolder, UpgradeOffers, UpgradeBuyer,
-        TowerRefunds, SheetSource, TowerAppearance, TowerMoments, TowerTurn, TowerLifecycle, BuffEmitter, BuffReceiver,
+        TowerRefunds, SheetSource, TowerAppearance, TowerHindrance, TowerMoments, TowerTurn, TowerLifecycle, BuffEmitter, BuffReceiver,
         XpEarner, TowerRecordKeeper, DamageReadout, SpellHolder {
 }
