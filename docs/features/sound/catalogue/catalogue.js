@@ -132,7 +132,7 @@ async function connect() {
 }
 
 /* The catalogue: takes (one sound made one way), music sets, and comparisons of takes that share an id. */
-let takes = [], tunes = [], references = [], unmade = [], sets = [], comparisons = [], machines = [], world = null, scene = null;
+let takes = [], tunes = [], composerOrder = [], references = [], unmade = [], sets = [], comparisons = [], machines = [], world = null, scene = null;
 const pathOf = subject => 'ratings/' + asId([subject.id, subject.way, 'r' + subject.round].join('_'));
 const rating = subject => answers.docs[pathOf(subject)] || {};
 const gainOf = subject => rating(subject).gain_db || 0;
@@ -148,6 +148,9 @@ function shuffled(ways) {
 function arrange(records) {
   tunes = records.filter(record => record.category === 'sketch' || /\.sketch\.\d+$/.test(record.id))
     .sort((a, b) => a.id.localeCompare(b.id, 'en', {numeric: true}));
+  const told = machines.map(machine => machine.sketches).find(sketches => tunes.length && sketches?.round === tuneRound());
+  if (told) tunes.sort((a, b) => told.shown.indexOf(a.id) - told.shown.indexOf(b.id));
+  composerOrder = (told?.composer || []).filter(id => tunes.some(tune => tune.id === id));
   references = records.filter(record => record.category === 'reference');
   const stems = records.filter(record => record.stem && !tunes.includes(record));
   takes = records.filter(record => ![...stems, ...tunes, ...references].includes(record));
@@ -201,7 +204,9 @@ function takeGroups() {
 const tuneRound = () => Math.max(...tunes.map(tune => tune.round));
 const rankingPath = () => 'ratings/' + asId('mus.twins.sketch_ranking_r' + tuneRound());
 const ranking = () => answers.docs[rankingPath()]?.favourites || [];
-const tunesJudged = () => Boolean(ranking()[0]) || tunes.every(rated);
+const choiceSaved = () => Boolean(answers.docs[rankingPath()]?.saved_choice);
+const tuneName = i => 'Tune ' + String.fromCharCode(65 + i);
+const tunesJudged = () => choiceSaved() || tunes.every(rated);
 const anchor = name => 'sounds-' + name.toLowerCase().replace(/[^a-z]+/g, '-');
 
 /** The whole listening in its order, cut into sittings. Built from what exists and not from what is answered, so a sitting keeps its content. */
@@ -212,20 +217,20 @@ function sittings() {
     part('The busy wave' + (levels.length > 1 ? ', once with each of ' + levels.length + ' choices of music' : ''), 'wave', MINUTES.scene, () => rated(scene)),
     ...levels.map(set => part('The level\'s music, each choice by itself', 'music', set.stems.length ? MINUTES.set : MINUTES.silent, () => rated(set))),
     ...comparisons.map(comparison => part('Blind comparisons', 'compare', comparisonMinutes(comparison), () => best(comparison))),
-    ...fights.map(set => part('The twins\' fight', 'music-fight', MINUTES.fight, () => rated(set))),
     ...(tunes.length ? [part('A tune for the twins', 'music-tunes', tunes.reduce((sum, tune) => sum + tune.files[0].seconds * 1.5 + 8, 0) / 60, tunesJudged)] : []),
+    ...fights.map(set => part('The twins\' fight', 'music-fight', MINUTES.fight, () => rated(set))),
     ...TRIES.map(idea => part('Mechanics to try', 'music-tries', MINUTES.idea, () => rated(idea))),
     ...takeGroups().flatMap(([name, list]) => [...group(list, take => take.id).values()].map(ways => part(name, anchor(name), MINUTES.sound, () => settled(ways))))
   ];
-  const first = cut(parts, SITTING)[0], rest = parts.slice(first.length), total = minutesOf(rest);
-  return [first, ...(rest.length ? cut(rest, total / Math.ceil(total / SITTING)) : [])];
+  const first = cut(parts, 1)[0], rest = parts.slice(first.length);
+  return [first, ...(rest.length ? cut(rest, Math.ceil(minutesOf(rest) / SITTING)) : [])];
 }
 const minutesOf = parts => parts.reduce((sum, part) => sum + part.minutes, 0);
-/** In order, each sitting as near to `share` as its parts allow and never over the most a sitting may take. */
-function cut(parts, share) {
-  const made = [[]];
+/** In order, into `count` sittings of about one length; into more only where one would take longer than a sitting may. */
+function cut(parts, count) {
+  const made = [[]], share = minutesOf(parts) / count;
   for (const next of parts) {
-    const spent = minutesOf(made.at(-1)), over = share < SITTING && spent + next.minutes / 2 > share;
+    const spent = minutesOf(made.at(-1)), over = made.length < count && spent + next.minutes / 2 > share;
     if (made.at(-1).length && (over || spent + next.minutes > SITTING)) made.push([]);
     made.at(-1).push(next);
   }
@@ -255,9 +260,9 @@ function showPlan() {
   }
   const begun = left(all[at]).length < all[at].length;
   $('plan').replaceChildren(
-    h('h2', {}, (at === 0 && !begun ? 'Your first sitting: about ' : 'Sitting ' + (at + 1) + ' of ' + all.length + ': about ') + minutes(left(all[at])) + ' minutes' + (begun ? ' left' : '')),
+    h('h2', {}, (at === 0 && !begun ? 'Your first sitting: about ' : 'Sitting ' + (at + 1) + ' of ' + all.length + ': about ') + minutes(left(all[at])) + ' min' + (begun ? ' left' : '')),
     h('p', {}, 'Go through these in order.'), steps(all[at]),
-    ...all.slice(at + 1).map((parts, i) => h('details', {}, h('summary', {}, 'Later, sitting ' + (at + i + 2) + ' of ' + all.length + ': about ' + minutes(left(parts)) + ' minutes'), steps(parts))));
+    ...all.slice(at + 1).map((parts, i) => h('details', {}, h('summary', {}, 'Later, sitting ' + (at + i + 2) + ' of ' + all.length + ': about ' + minutes(left(parts)) + ' min'), steps(parts))));
 }
 
 /* One long thing plays at a time (a loop, a row of eight, a set, the wave); a single sound plays over it. */
@@ -290,6 +295,7 @@ function endSingle() {
 }
 async function playOnce(file, gain, note = '', owner = null, over = null) {
   const mine = ++asked;
+  say('Loading.');
   try {
     await Engine.open(file.rate);
     const buffer = await Engine.load(file);
@@ -629,35 +635,72 @@ function triesPanel(view, starters) {
         h('p', {}, 'The last ' + back.seconds + ' seconds you heard run backwards in ' + back.plays + ' seconds. Then all goes on from where it was ' + back.seconds + ' seconds before.'),
         h('div', {className: 'row'}, turn), standing, rateBlock(name('time-back')))));
 }
+/** The sketches in a fixed order that is not their composer's, whose own ranking shows once the owner has saved a choice. */
 function tunesPanel() {
-  const places = ['First', 'Second', 'Third'], shows = [], players = [];
+  const places = ['First', 'Second', 'Third'], shows = [], players = [], PAUSE = 1;
+  const mark = i => players.forEach((b, at) => b.classList.toggle('on', at === i));
   const play = async (tune, i) => {
     clearStage();
-    const played = await playOnce(tune.files[0], Engine.amp(gainOf(tune)), 'Tune ' + (i + 1) + ' is playing.', tune, () => players[i].classList.remove('on'));
-    if (played) players.forEach((b, at) => b.classList.toggle('on', at === i));
+    const played = await playOnce(tune.files[0], Engine.amp(gainOf(tune)), tuneName(i) + ' is playing.', tune, () => mark(-1));
+    if (played) mark(i);
   };
-  const rank = (id, at) => {
-    const favourites = places.map((_, i) => ranking()[i] || '');
-    const had = favourites[at] === id;
-    answer(rankingPath(), {id: 'mus.twins.sketch', way: 'ranking', round: tuneRound(),
-      favourites: favourites.map((other, i) => i === at ? (had ? '' : id) : other === id ? '' : other)});
+  const playAll = () => perform(tunes.map(tune => tune.files[0]), loaded => {
+    let when = Engine.now() + 0.05;
+    const voices = tunes.map(tune => {
+      const voice = Engine.voice(loaded.get(tune.files[0].src), {when, gain: Engine.amp(gainOf(tune))});
+      when = voice.ends + PAUSE;
+      return voice;
+    });
+    let heard = null;
+    return {
+      tick() {
+        const at = voices.findLastIndex(voice => voice.starts <= Engine.now());
+        if (Engine.now() > voices.at(-1).ends) silenceAll();
+        else if (at >= 0 && at !== heard) {
+          heard = at;
+          mark(at);
+          say(tuneName(at) + ' is playing.');
+        }
+      },
+      stop() { voices.forEach(voice => voice.stop()); mark(-1); }
+    };
+  });
+  const save = change => {
+    answer(rankingPath(), {id: 'mus.twins.sketch', way: 'ranking', round: tuneRound(), favourites: ranking(), ...change});
     shows.forEach(show => show());
   };
+  const rank = (id, at) => {
+    const favourites = places.map((_, i) => ranking()[i] || ''), had = favourites[at] === id;
+    save({favourites: favourites.map((other, i) => i === at ? (had ? '' : id) : other === id ? '' : other)});
+  };
   const cards = tunes.map((tune, i) => {
-    const marks = places.map((name, at) => button(name, () => rank(tune.id, at)));
-    shows.push(() => marks.forEach((mark, at) => mark.setAttribute('aria-pressed', ranking()[at] === tune.id)));
-    return h('article', {}, h('h3', {}, 'Tune ' + (i + 1)), h('p', {className: 'soft'}, tune.id + ' · round ' + tune.round),
+    const marks = places.map((name, at) => button(name, () => rank(tune.id, at))), id = h('p', {className: 'soft'});
+    shows.push(() => {
+      marks.forEach((b, at) => b.setAttribute('aria-pressed', ranking()[at] === tune.id));
+      id.textContent = 'round ' + tune.round + (choiceSaved() ? ' · ' + tune.id : '');
+    });
+    return h('article', {}, h('h3', {}, tuneName(i)), id,
       tune.listen_for && h('p', {}, 'Listen for: ' + tune.listen_for),
       stoodOut(tune.flags),
       h('div', {className: 'row'}, 'Your choice:', marks),
       rateBlock(tune, value => { if (single?.owner === tune) Engine.glide(single.level, value); }));
   });
-  players.push(...tunes.map((tune, i) => button('Tune ' + (i + 1), () => play(tune, i))));
+  players.push(...tunes.map((tune, i) => button(tuneName(i), () => play(tune, i))));
+  // What was chosen before the composer's order was seen is kept, whatever changes after.
+  const settle = button('Save my choice', () => save({saved_choice: ranking()}), 'go'), verdict = h('p', {role: 'status'});
+  shows.push(() => {
+    settle.hidden = choiceSaved();
+    settle.disabled = !ranking()[0];
+    verdict.textContent = !choiceSaved() ? 'Name a first choice, then save it. The composer has an order too: it shows only after you save, so that it does not lead you.'
+      : 'Your choice is saved.' + (composerOrder.length ? ' The composer, who cannot hear either, put them in this order: '
+        + composerOrder.map(id => tuneName(tunes.findIndex(tune => tune.id === id))).join(', ') + '. The twins\' fight below is built on the first of these.' : '');
+  });
   shows.forEach(show => show());
   answers.watchers.set(rankingPath(), () => shows.forEach(show => show()));
   return h('section', {id: 'music-tunes'}, h('h2', {}, 'Which tune for the twins?'),
-    h('p', {}, 'Short sketches on plain instruments: judge the tune, not the sound. Name your first choice, and a second and third if you have them. A verdict on each is welcome, not needed.'),
-    h('div', {className: 'row'}, players), h('div', {className: 'cards'}, cards));
+    h('p', {}, 'Short sketches on plain instruments, in no order of merit: judge the tune, not the sound. Name your first choice, and a second and third if you have them. A verdict on each is welcome, not needed.'),
+    h('div', {className: 'row'}, players), h('div', {className: 'row'}, button('Play all, one after another', playAll)),
+    h('div', {className: 'cards'}, cards), h('div', {className: 'row'}, settle), verdict);
 }
 /** Music by people, to hold the game's own against. It is no candidate, so nothing here asks for a verdict. */
 function referencesPanel() {
@@ -673,10 +716,10 @@ function musicView() {
   return [h('h2', {}, 'The music, as the game would switch it'),
   h('p', {}, 'All layers of a piece run together from its start; the game only turns them up and down.'),
   level.elements,
+  tunes.length > 0 && tunesPanel(),
   sets.some(set => !set.table.free) && h('h2', {id: 'music-fight'}, 'The twins\' fight'),
   fights.map(panel => panel.element),
   references.length > 0 && referencesPanel(),
-  tunes.length > 0 && tunesPanel(),
   triesPanel('music', [...level.starters(), ...fights.filter(({set}) => tableOf(set).states.health).map(({set, begin}) => ({label: shortName(set), start: () => begin('health')}))]),
   [...new Set(unmade.filter(stem => stem.set && !sets.some(set => set.id === stem.set)).map(stem => stem.set))].map(id =>
     h('section', {}, h('h3', {}, id + ', not made yet'), unmadeStems(id)))];
@@ -726,6 +769,7 @@ function waveView() {
   const mixer = {all: 'All', music: 'Music', ambience: 'Rain, wind, thunder', effects: 'Effects'};
   return [h('h2', {}, scene.name + ', with everything at once'),
     h('p', {}, 'Set your computer\'s volume once so that this is comfortable, and leave it there for the whole sitting. The wave lasts ' + scene.seconds + ' seconds and starts again with the same effects; only the far thunder comes at random.'),
+    h('p', {className: 'soft'}, 'Every sound on this page plays ' + -Engine.HEADROOM_DB + ' dB under its file\'s level, all by the same amount, so that nothing distorts when everything sounds at once.'),
     levels.length > 1 && h('p', {}, 'Hear it once with each choice of music. The verdict here is on the whole mix; each choice of music has its own verdict under Music.'),
     h('article', {className: 'wide'},
       h('div', {className: 'row'}, button('Play the wave', begin, 'go'), button('Stop', silenceAll),
@@ -771,7 +815,7 @@ function comparePanel(comparison) {
   const players = letters.map((letter, i) => button('Play ' + letter, () => play(i), 'go'));
   const turnedDown = way => {
     const by = way.files.filter(file => !file.part).map(file => -file.match_db), low = Math.min(...by).toFixed(1), high = Math.max(...by).toFixed(1);
-    return high === '0.0' ? 'Played here at its own level.' : 'Turned down here by ' + (low === high ? low : low === '0.0' ? 'up to ' + high : low + ' to ' + high) + ' dB, to match the quietest.';
+    return high === '0.0' ? 'Not turned down here.' : 'Turned down here by ' + (low === high ? low : low === '0.0' ? 'up to ' + high : low + ' to ' + high) + ' dB, to match the quietest.';
   };
   const save = (change, wait) => answer(comparison.path, {
     id: comparison.id, ways: comparison.ways.map(({way, round}, i) => ({shown_as: letters[i], way, round})), best: '', note: '', ...answers.docs[comparison.path], ...change
@@ -795,7 +839,7 @@ function comparePanel(comparison) {
     h('div', {className: 'rate'}, h('div', {className: 'row'}, buttons), note, names));
 }
 const compareView = () => [h('h2', {}, 'The same sound, made in different ways'),
-  h('p', {}, 'You do not see which is which: how each was made appears after you choose. They play at matched loudness, measured and brought down to the quietest one, so that none wins by being louder. Under Sounds each plays at its maker\'s level.'),
+  h('p', {}, 'You do not see which is which: how each was made appears after you choose. They play at matched loudness, measured and brought down to the quietest one, so that none wins by being louder. Under Sounds each keeps the level its maker gave it against the others.'),
   comparisons.length ? h('div', {className: 'cards'}, comparisons.map(comparePanel)) : h('p', {}, 'Nothing has been made in more than one way yet.')];
 
 const VIEWS = {wave: waveView, music: musicView, sounds: soundsView, compare: compareView};

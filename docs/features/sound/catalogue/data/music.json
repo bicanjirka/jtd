@@ -33,6 +33,11 @@
     "sets": ["mus.twins"],
     "about": {"mus.twins": "The storm's twins: the fight from its intro to its end. Walk through it with the buttons."},
     "short": {"mus.twins": "the twins' music"},
+    "sketches": {
+      "round": 1,
+      "shown": ["mus.twins.sketch.8", "mus.twins.sketch.3", "mus.twins.sketch.5", "mus.twins.sketch.2", "mus.twins.sketch.6", "mus.twins.sketch.1", "mus.twins.sketch.7", "mus.twins.sketch.4"],
+      "composer": ["mus.twins.sketch.2", "mus.twins.sketch.1", "mus.twins.sketch.3", "mus.twins.sketch.4", "mus.twins.sketch.7", "mus.twins.sketch.8", "mus.twins.sketch.6", "mus.twins.sketch.5"]
+    },
     "start": "intro",
     "ambience_on": true,
     "health": {

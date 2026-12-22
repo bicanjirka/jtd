@@ -2,7 +2,7 @@
 /* Plays the catalogue's sounds: single voices, loops, layered music that follows a table of states, a scripted wave.
    It knows no page element; catalogue.js hands it files and reads its state. */
 const Engine = (() => {
-  const CACHE_BYTES = 350e6, BLOCK = 4096, KEPT_SECONDS = 5;
+  const CACHE_BYTES = 350e6, BLOCK = 4096, KEPT_SECONDS = 5, HEADROOM_DB = -4;
   const buffers = new Map();
   const live = new Set();
   const blocks = [];
@@ -22,8 +22,11 @@ const Engine = (() => {
       // For a low-pass this is in decibels: no bump at the cut-off.
       filter.Q.value = -3;
       output = ctx.createGain();
-      master.connect(filter).connect(output).connect(ctx.destination);
-      output.connect(meter);
+      // After everything that is recorded, or what is played backwards would be turned down twice.
+      const headroom = ctx.createGain();
+      headroom.gain.value = Math.pow(10, HEADROOM_DB / 20);
+      master.connect(filter).connect(output).connect(headroom).connect(ctx.destination);
+      headroom.connect(meter);
       // Deprecated, but it needs no module file, which the host's sandbox may refuse. It only listens: a block it
       // misses is missing when time is turned back and nowhere else.
       recorder = ctx.createScriptProcessor(BLOCK, 2, 2);
@@ -620,5 +623,5 @@ const Engine = (() => {
     }
   }
 
-  return {open, now, amp, bus, glide, peak, load, loadAll, voice, silence, hold, pick, shotIds, Fader, Machine, writeOut, Limits, Effects, Deck, heard};
+  return {HEADROOM_DB, open, now, amp, bus, glide, peak, load, loadAll, voice, silence, hold, pick, shotIds, Fader, Machine, writeOut, Limits, Effects, Deck, heard};
 })();
