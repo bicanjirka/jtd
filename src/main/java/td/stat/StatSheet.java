@@ -53,6 +53,12 @@ public final class StatSheet implements StatView {
         return this.resolved[stat.ordinal()];
     }
 
+    /** What {@code stat} would be if no cap held it down: what it has under something that stops its enemy, and will have after. */
+    public float uncapped(EnemyStat stat) {
+        this.value(stat);
+        return stat.clamp(this.summed(stat));
+    }
+
     private void resolve() {
         Arrays.fill(this.flat, 0f);
         Arrays.fill(this.percent, 0f);
@@ -70,11 +76,16 @@ public final class StatSheet implements StatView {
         if (this.setTo[i] != Float.POSITIVE_INFINITY) {
             return stat.clamp(this.setTo[i]);
         }
-        float value = (this.base.value(stat) + this.flat[i]) * (1f + this.percent[i]) * this.multiply[i];
+        float value = this.summed(stat);
         if (this.capShare[i] != Float.POSITIVE_INFINITY) {
             value = Math.min(value, this.base.value(stat) * this.capShare[i]);
         }
         return stat.clamp(value);
+    }
+
+    private float summed(EnemyStat stat) {
+        int i = stat.ordinal();
+        return (this.base.value(stat) + this.flat[i]) * (1f + this.percent[i]) * this.multiply[i];
     }
 
     private final class SheetAccumulator implements StatAccumulator<EnemyStat> {

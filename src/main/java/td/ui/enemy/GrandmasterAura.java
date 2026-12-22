@@ -13,7 +13,7 @@ import java.awt.Graphics2D;
 import java.awt.geom.Path2D;
 
 /**
- * The Grandmaster's light: a patch of chessboard under it, more of the board each phase. Its own
+ * The Grandmaster's light: a glow round the squares it stands on, which its fight lays on the board's own grid. Its
  * board over the whole ground is its turn and its fall.
  */
 final class GrandmasterAura implements BossAura {
@@ -25,20 +25,6 @@ final class GrandmasterAura implements BossAura {
     @Override
     public void lying(Graphics2D g2, double r, boolean last, double stage) {
         Glows.paint(g2, 0, 0, r, LOOK.light(last), 0.5);
-        // A patch of chessboard under it, whole squares of both tones, more of the board each phase.
-        Path2D.Double pale = AuraShapes.path();
-        Path2D.Double dark = AuraShapes.path();
-        double side = r * 0.22;
-        double reach = r * (0.5 + 0.4 * stage);
-        for (int row = -5; row <= 5; row++) {
-            for (int column = -5; column <= 5; column++) {
-                if (Math.hypot(row, column) * side < reach) {
-                    AuraShapes.add((row + column) % 2 == 0 ? pale : dark, AuraShapes.block(column * side, row * side, side * 0.5, side * 0.5, 0));
-                }
-            }
-        }
-        AuraShapes.fill(g2, last ? BeingPainter.mix(PLUM, LOOK.lastLight(), 0.35) : PLUM, 0.5, dark);
-        AuraShapes.fill(g2, IVORY, 0.45, pale);
     }
 
     @Override

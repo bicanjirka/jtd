@@ -22,8 +22,15 @@ public record GrandmasterPieceDraw(Piece piece, float x, float y, float tall, in
         CUT
     }
 
+    /** When a knight taken has come down on its side. */
+    public static final float TOPPLED = 0.45f;
+
     @Override
     public DrawHeight drawHeight() {
-        return DrawHeight.LOW_AIR;
+        return switch (this.piece) {
+            // One taken lies over the body it was, which fades under it.
+            case RISING_KNIGHT, TAKEN_KNIGHT -> DrawHeight.STANDING;
+            case KING, CUT -> DrawHeight.LOW_AIR;
+        };
     }
 }

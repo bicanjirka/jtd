@@ -76,6 +76,11 @@ public final class MobStats implements StatView {
         return this.sheet.value(stat);
     }
 
+    /** The same if nothing capped it: what a freeze leaves it to come back to. */
+    public float uncapped(EnemyStat stat) {
+        return this.sheet.uncapped(stat);
+    }
+
     /** Something a stat follows changed: its health, its phase, an effect, its cast stance. */
     void invalidate() {
         this.sheet.invalidate();

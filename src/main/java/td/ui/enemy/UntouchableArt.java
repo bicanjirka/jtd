@@ -4,10 +4,8 @@ import td.ui.being.BeingPainter;
 import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
-import td.ui.paint.Glows;
 import td.ui.paint.Noise;
 import td.ui.paint.SceneLight;
-import td.ui.paint.Stamps;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyLook;
 import td.ui.render.UntouchableBossDraw;
@@ -41,14 +39,16 @@ final class UntouchableArt {
     private static final double SWEEP = 2.5;
     private static final double DEPTH = 0.3;
     private static final int SIDES = 14;
-    /** How far from upright the blades of its guard stand, a pair of each. */
-    private static final double[] PAIRS = {0.72, 1.16};
-    private static final float SECOND_PICTURE = 0.72f;
+    /** Its guard's blades, the first pair a tone under the one in its hand and the second behind it: the lit half of each, and the other. */
+    private static final Color[] EDGE_LIT = {new Color(0xF6E4EC), new Color(0xC9789A)};
+    private static final Color[] EDGE_SHADE = {new Color(0xB9708F), new Color(0x8A3A5C)};
+    /** How far under its middle, as a share of their reach, they cross: under its chest, so that its face and hat stay clear. */
+    private static final double CROSS = 0.36;
+    /** How far from upright they stand, a pair of each. */
+    private static final double[] PAIRS = {0.88, 1.38};
+    private static final double[] PAIR_LONG = {1, 0.72};
     private static final float AFTER_PICTURE = 0.35f;
-    private static final int HALO_STEPS = 2;
-    /** In cells: a step of a double's halo and the room round it, the room a double half drawn has aside and its line, the lines of a cut. */
-    private static final float HALO_WIDE = 0.05625f;
-    private static final double HALO_ROOM = 0.15625;
+    /** In cells: the room a double half drawn has aside and its line, the lines of a cut. */
     private static final double CLIP_ROOM = 0.125;
     private static final double DRAWN_LINE = 0.05;
     private static final float LINE_WIDE = 0.0375f;
@@ -56,9 +56,6 @@ final class UntouchableArt {
 
     /** A cut in the ground colder than this shows no light in it. */
     private static final double HOT_ENOUGH = 0.2;
-
-    private record Outline(long picture, boolean last, int scale) {
-    }
 
     private UntouchableArt() {
     }
@@ -162,14 +159,13 @@ final class UntouchableArt {
 
     private static void guard(Graphics2D g2, UntouchableDraw draw) {
         Color light = lightOf(draw.last());
-        Glows.paint(g2, draw.x(), draw.y(), draw.reach(), light, 0.25 * draw.alpha());
         double held = draw.share() * PAIRS.length;
         for (int i = PAIRS.length - 1; i >= 0; i--) {
             double whole = Easing.clamp01(held - i);
             if (whole > 0) {
                 double alpha = (0.35 + 0.65 * whole) * draw.alpha();
-                blade(g2, draw.x(), draw.y() + draw.reach() * 0.25, PAIRS[i], draw.reach(), light, alpha);
-                blade(g2, draw.x(), draw.y() + draw.reach() * 0.25, -PAIRS[i], draw.reach(), light, alpha);
+                blade(g2, draw.x(), draw.y() + draw.reach() * CROSS, 1, i, 0, draw.reach(), light, alpha);
+                blade(g2, draw.x(), draw.y() + draw.reach() * CROSS, -1, i, 0, draw.reach(), light, alpha);
             }
         }
     }
@@ -180,27 +176,34 @@ final class UntouchableArt {
             double side = i % 2 == 0 ? 1 : -1;
             double to = -Math.PI / 2 + side * PAIRS[i / 2];
             double x = draw.x() + Math.cos(to) * draw.reach() * flown * 1.4;
-            double y = draw.y() + Math.sin(to) * draw.reach() * flown;
-            blade(g2, x, y, side * (PAIRS[i / 2] + flown * 4), draw.reach() * 0.9, lightOf(draw.last()),
+            double y = draw.y() + draw.reach() * CROSS + Math.sin(to) * draw.reach() * flown;
+            blade(g2, x, y, side, i / 2, flown * 4, draw.reach() * 0.9, lightOf(draw.last()),
                     (1 - draw.share()) * draw.alpha());
         }
     }
 
-    /** A blade through a point, {@code lean} from upright, reaching {@code reach} to its point. */
-    private static void blade(Graphics2D g2, double x, double y, double lean, double reach, Color light, double alpha) {
+    /**
+     * The blade of the {@code pair}th pair on {@code side} through a point, turned {@code flown} on from where it is held,
+     * {@code full} the reach of the longest, its upper face the lit one.
+     */
+    private static void blade(Graphics2D g2, double x, double y, double side, int pair, double flown, double full, Color light, double alpha) {
+        double lean = side * (PAIRS[pair] + flown);
+        double reach = full * PAIR_LONG[pair];
         AffineTransform board = g2.getTransform();
         g2.translate(x, y);
         g2.rotate(lean);
-        double wide = reach * 0.065;
-        g2.setColor(EnemyEffects.faded(light, 0.5 * alpha));
-        g2.fill(FlatShapes.sliver(0, reach * 0.75, 0, -reach * 1.08, wide * 2.2));
-        g2.setColor(EnemyEffects.faded(STEEL, alpha));
-        g2.fill(FlatShapes.polygon(new double[] {-wide / 2, reach * 0.5}, new double[] {-wide / 2, -reach * 0.8}, new double[] {0, -reach},
-                new double[] {wide / 2, -reach * 0.8}, new double[] {wide / 2, reach * 0.5}));
+        double wide = full * 0.05;
+        double up = lean > 0 ? -1 : 1;
+        g2.setColor(EnemyEffects.faded(EDGE_SHADE[pair], alpha));
+        g2.fill(FlatShapes.polygon(new double[] {-wide, reach * 0.5}, new double[] {-wide, -reach * 0.78}, new double[] {0, -reach},
+                new double[] {wide, -reach * 0.78}, new double[] {wide, reach * 0.5}));
+        g2.setColor(EnemyEffects.faded(EDGE_LIT[pair], alpha));
+        g2.fill(FlatShapes.polygon(new double[] {0, reach * 0.5}, new double[] {0, -reach}, new double[] {up * wide, -reach * 0.78},
+                new double[] {up * wide, reach * 0.5}));
         g2.setColor(EnemyEffects.faded(GRIP, alpha));
-        g2.fill(new Rectangle2D.Double(-wide * 0.4, reach * 0.5, wide * 0.8, reach * 0.24));
+        g2.fill(new Rectangle2D.Double(-wide * 0.6, reach * 0.5, wide * 1.2, reach * 0.24));
         g2.setColor(EnemyEffects.faded(light, alpha));
-        g2.fill(new Rectangle2D.Double(-wide * 1.8, reach * 0.46, wide * 3.6, wide * 0.8));
+        g2.fill(new Rectangle2D.Double(-wide * 2.6, reach * 0.46, wide * 5.2, wide * 1.2));
         g2.setTransform(board);
     }
 
@@ -218,46 +221,25 @@ final class UntouchableArt {
                         (float) Math.sin(body.headingRadians()) * back, light, AFTER_PICTURE);
             }
             if (second.drawn() < 1f) {
-                partSecond(g2, body, second.drawn(), draw.last(), scale, light);
+                partSecond(g2, body, second.drawn(), scale, light);
             } else {
-                figure(g2, body, draw.last(), scale, light);
+                EnemySprites.paintEcho(g2, body, 0f, 0f, light, 1f);
             }
         }
         g2.setComposite(composite);
     }
 
     /** A double drawn from its feet up as far as it is, under the line that draws it. */
-    private static void partSecond(Graphics2D g2, EnemyBodyDraw body, double drawn, boolean last, int scale, SceneLight light) {
+    private static void partSecond(Graphics2D g2, EnemyBodyDraw body, double drawn, int scale, SceneLight light) {
         Rectangle2D box = EnemySprites.silhouette(body).getBounds2D();
         double top = box.getMaxY() - box.getHeight() * drawn;
         Shape clip = g2.getClip();
         double aside = CLIP_ROOM * scale;
         g2.clip(new Rectangle2D.Double(box.getMinX() - aside, top, box.getWidth() + 2 * aside, box.getHeight()));
-        figure(g2, body, last, scale, light);
+        EnemySprites.paintEcho(g2, body, 0f, 0f, light, 1f);
         g2.setClip(clip);
         g2.setColor(STEEL);
         g2.fill(FlatShapes.sliver(body.x() - body.scale(), top, body.x() + body.scale(), top, DRAWN_LINE * scale));
     }
 
-    /** A double: a picture of it, a little fainter than it, in a glow of its light. */
-    private static void figure(Graphics2D g2, EnemyBodyDraw body, boolean last, int scale, SceneLight light) {
-        outline(g2, body, last, scale);
-        EnemySprites.paintEcho(g2, body, 0f, 0f, light, SECOND_PICTURE);
-    }
-
-    private static void outline(Graphics2D g2, EnemyBodyDraw body, boolean last, int scale) {
-        Stamps.paint(g2, new Outline(EnemySprites.pictureId(body), last, scale), body.x(), body.y(), () -> {
-            Rectangle2D box = EnemySprites.silhouette(body).getBounds2D();
-            double room = HALO_ROOM * scale;
-            return new Rectangle2D.Double(box.getX() - body.x() - room, box.getY() - body.y() - room, box.getWidth() + 2 * room, box.getHeight() + 2 * room);
-        }, g -> {
-            Shape shape = AffineTransform.getTranslateInstance(-body.x(), -body.y()).createTransformedShape(EnemySprites.silhouette(body));
-            Color light = lightOf(last);
-            for (int i = HALO_STEPS; i >= 1; i--) {
-                g.setStroke(new BasicStroke(i * HALO_WIDE * scale, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                g.setColor(EnemyEffects.faded(light, 0.12));
-                g.draw(shape);
-            }
-        });
-    }
 }

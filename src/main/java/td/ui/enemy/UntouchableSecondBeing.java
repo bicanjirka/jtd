@@ -4,20 +4,23 @@ import td.ui.being.Being;
 import td.ui.being.BeingSketch;
 
 import java.awt.Color;
+import java.util.List;
 
 /**
- * A double of its boss: the same duellist drawn taller than it stands, since the eye looks down on it, so that
- * its head, its wide hat, the cape over one shoulder and the blade in its hand tell a person at a few pixels.
+ * A double of its boss: the same duellist cut out of one dark rose, drawn taller than it stands, since the eye looks
+ * down on it, so that its wide hat, the cape over one shoulder and the blade in its hand tell a person at a few pixels.
+ * Only its hat's band and its blade are lit, its cape's edge half as much, and none of them white: that is the boss's own.
  */
 final class UntouchableSecondBeing {
 
-    private static final Color COAT = new Color(0xA63A62);
-    private static final Color CAPE = new Color(0xD65C82);
-    private static final Color BOOT = new Color(0x571B38);
-    private static final Color HAT = new Color(0x35101F);
-    private static final Color BAND = new Color(0xFF9DBB);
-    private static final Color MASK = UntouchableBeing.MASK;
-    private static final Color STEEL = UntouchableBeing.STEEL;
+    private static final Color COAT = new Color(0x7E2A4C);
+    private static final Color CAPE = new Color(0x98365E);
+    private static final Color FOLD = new Color(0x6B2140);
+    private static final Color EDGE = new Color(0xC4567F);
+    private static final Color BOOT = new Color(0x511832);
+    private static final Color HAT = new Color(0x3A1024);
+    private static final Color MASK = new Color(0xD98BA6);
+    private static final Color LIT = new Color(0xFF86AC);
     private static final double HIP = 1.9;
     private static final double SHOULDER = 3.5;
     private static final double HEAD = 4.35;
@@ -82,10 +85,11 @@ final class UntouchableSecondBeing {
         double[] hand = stance.blade().hand();
         double[] point = stance.blade().point();
         double side = Math.signum(stance.cape());
-        b.limb(lean * 0.8 - 0.15, 0.2 * side, SHOULDER, 0.24, lean - 0.75, stance.cape(), 1, 0.4, CAPE)
-                .limb(lean * 0.4, 0, HIP, 0.3, lean, 0, SHOULDER, 0.34, COAT)
-                .limb(lean, 0.3 * Math.signum(hand[1]), SHOULDER, 0.15, hand[0], hand[1], hand[2], 0.12, COAT)
-                .flow(hand[0], hand[1], hand[2], 0.11, point[0], point[1], point[2], 0.03, STEEL);
+        double hangs = Math.signum(hand[1]);
+        cape(b, lean, stance.cape());
+        b.flow(lean * 0.4, 0, HIP, 0.27, lean, 0, SHOULDER, 0.4, COAT)
+                .flow(lean, 0.32 * hangs, SHOULDER, 0.17, hand[0], hand[1], hand[2], 0.09, COAT)
+                .flow(hand[0], hand[1], hand[2], 0.1, point[0], point[1], point[2], 0.03, LIT);
         hat(b, lean, -0.22 * side);
         bones.skull(lean + 0.04, 0, HEAD - 0.05, 0.32).cage(0.34, 0.2, lean, 0, SHOULDER, lean * 0.4, 0, HIP + 0.1)
                 .bone(0.1, 0, -0.18, HIP, 0, 0.18, HIP).bone(0.1, lean, 0.3 * Math.signum(hand[1]), SHOULDER, hand[0], hand[1], hand[2])
@@ -94,16 +98,35 @@ final class UntouchableSecondBeing {
     }
 
     private static void leg(BeingSketch b, BoneSketch bones, Foot foot, double aside) {
-        b.limb(0, aside * 0.5, HIP, 0.18, foot.kneeAhead(), aside, foot.kneeUp(), 0.14, BOOT)
-                .limb(foot.kneeAhead(), aside, foot.kneeUp(), 0.14, foot.ahead(), aside, 0.12 + foot.lifted(), 0.15, BOOT);
+        double sole = 0.1 + foot.lifted();
+        b.flow(0, aside * 0.5, HIP, 0.24, foot.kneeAhead(), aside, foot.kneeUp(), 0.15, BOOT)
+                .flow(foot.kneeAhead(), aside, foot.kneeUp(), 0.17, foot.ahead(), aside, sole, 0.09, BOOT)
+                .flow(foot.ahead() - 0.08, aside, sole, 0.12, foot.ahead() + 0.36, aside, sole - 0.02, 0.05, BOOT);
         bones.bone(0.11, 0, aside * 0.5, HIP, foot.kneeAhead(), aside, foot.kneeUp(), foot.ahead(), aside, 0.12 + foot.lifted());
+    }
+
+    /** Its cape from its shoulders down {@code flies} aside and behind it: two flat panels that meet in a fold, the outer edge lit. */
+    private static void cape(BeingSketch b, double lean, double flies) {
+        double side = Math.signum(flies);
+        double[] neck = {lean - 0.1, -0.2 * side, SHOULDER + 0.2};
+        double[] shoulder = {lean, 0.46 * side, SHOULDER + 0.05};
+        double[] fold = {lean - 1.05, 0.55 * flies, 0.75};
+        double[] tip = {lean - 0.85, 1.35 * flies, 1.15};
+        double[] hem = {lean - 0.75, -0.15 * flies, 1};
+        for (int from = -1; from <= 1; from += 2) {
+            // Seen from before and from behind alike.
+            b.facet(CAPE, true, lean + 9 * from, 0, 2 + from, List.of(neck, shoulder, tip, fold))
+                    .facet(FOLD, true, lean + 9 * from, 0, 2 + from, List.of(neck, fold, hem));
+        }
+        b.flow(shoulder[0], shoulder[1], shoulder[2], 0.05, tip[0], tip[1], tip[2], 0.03, EDGE);
     }
 
     /** Its head under a brim that lies level to the eye whichever way it faces, as a hat's edge does from the side. */
     private static void hat(BeingSketch b, double x, double tilt) {
-        b.ball(x, 0, HEAD, 0.34, MASK)
-                .uprightBeam(x - 0.72, 0.1, HEAD + 0.55 - tilt, x + 0.72, 0.1, HEAD + 0.55 + tilt, 0.13, HAT)
-                .limb(x, 0, HEAD + 0.75, 0.34, x - 0.05, 0, HEAD + 1.3, 0.24, HAT)
-                .flow(x - 0.1, 0, HEAD + 1, 0.12, x - 0.85, 0.35, HEAD + 2, 0.03, BAND);
+        b.lamp(x, 0, HEAD, 0.33, MASK)
+                .uprightBeam(x - 0.8, 0, HEAD + 0.5 - tilt, x + 0.8, 0, HEAD + 0.5 + tilt, 0.13, HAT)
+                .flow(x, 0, HEAD + 0.75, 0.36, x, 0, HEAD + 1.35, 0.25, HAT)
+                .uprightBeam(x - 0.3, 0, HEAD + 1.08 - tilt * 0.4, x + 0.3, 0, HEAD + 1.08 + tilt * 0.4, 0.09, LIT)
+                .flow(x - 0.1, 0, HEAD + 0.8, 0.12, x - 0.85, 0.35, HEAD + 1.7, 0.03, LIT);
     }
 }

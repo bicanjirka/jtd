@@ -1,5 +1,7 @@
 package td.ui.enemy;
 
+import td.effect.EffectKind;
+import td.enemy.AbilityCast;
 import td.enemy.CutAttackersRule;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobAppearance;
@@ -7,6 +9,7 @@ import td.path.PathPose;
 import td.path.Vec2;
 import td.stat.EnemyStat;
 import td.ui.paint.Easing;
+import td.ui.paint.MomentLength;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.UntouchableSecondsDraw.Second;
 import td.util.TickRate;
@@ -14,6 +17,7 @@ import td.util.TickRate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
  * Places the Untouchable's doubles, each a man on a way of his own: the lane's, moved aside on the board and never
@@ -52,6 +56,12 @@ final class UntouchableSeconds {
     private static final double CLOSE = 0.25;
     /** By the share of its breaking out: he is back where he was, and then faces his way again. */
     private static final double FLUNG = 0.8;
+
+    /** What takes its agility whole for as long as it lasts, and them with it. */
+    private static final EffectKind[] HOLDS = {EffectKind.FREEZE, EffectKind.DAZED, EffectKind.TETHERED};
+    /** How long they take out of it and back into it as such a hold ends or begins, and one more to be drawn as it takes its stance. */
+    private static final int STEPS_OUT_TICKS = MomentLength.QUICK.ticks();
+    private static final int DRAWN_TICKS = MomentLength.SHORT.ticks();
 
     private final DefinedEnemyMob mob;
     private final double cell;
@@ -102,8 +112,49 @@ final class UntouchableSeconds {
 
     /** How many doubles it has the agility for, and what share of the next: one for each tower its Cut would take. */
     static float agile(DefinedEnemyMob mob) {
+        return doubles(mob, mob.stats().value(EnemyStat.AGILITY));
+    }
+
+    private static float doubles(DefinedEnemyMob mob, float agility) {
         Optional<CutAttackersRule> cut = mob.definition().fight().mechanic(CutAttackersRule.class);
-        return cut.isPresent() ? Math.min(cut.get().towersFor(mob.stats().value(EnemyStat.AGILITY)), MEN.length) : 0f;
+        return cut.isPresent() ? Math.min(cut.get().towersFor(agility), MEN.length) : 0f;
+    }
+
+    /** How many show whether something holds it or not: one a stance has just given it is drawn over a few ticks. */
+    private float shown(BossFight fight) {
+        float agility = this.mob.stats().uncapped(EnemyStat.AGILITY);
+        float all = doubles(this.mob, agility);
+        Optional<AbilityCast> cast = this.mob.moments().lastAbilityCast();
+        // The cast tells it on its very tick, the stack only on the next; another cast may have come since.
+        OptionalInt stance = cast.isPresent() && cast.get().gives().isPresent() && cast.get().gives().get() == EffectKind.EN_GARDE
+                ? OptionalInt.of(fight.gameTime() - cast.get().tick())
+                : this.mob.moments().ticksSinceStackGained(EffectKind.EN_GARDE, fight.gameTime());
+        if (!EnemyMomentFrameBuilder.within(stance, DRAWN_TICKS)) {
+            return all;
+        }
+        float before = doubles(this.mob, agility - EffectKind.EN_GARDE.modifiersAt(1).get(EnemyStat.AGILITY).flat());
+        return before + (all - before) * (float) Easing.inOut((stance.getAsInt() + this.into) / DRAWN_TICKS);
+    }
+
+    /** How far out of the boss they are, 0 to 1: on their way back into it as something takes hold of it, and out as it is let go. */
+    private float steppedOut(BossFight fight) {
+        float held = -1f;
+        float freed = STEPS_OUT_TICKS;
+        for (EffectKind kind : HOLDS) {
+            if (this.mob.hasEffect(kind)) {
+                held = Math.max(held, this.heldFor(kind, fight.gameTime()) + this.into);
+            } else {
+                freed = Math.min(freed, this.mob.moments().effectLostWithin(kind, fight.gameTime(), STEPS_OUT_TICKS).orElse(STEPS_OUT_TICKS) + this.into);
+            }
+        }
+        return held >= 0f ? 1f - (float) Easing.inOut(held / STEPS_OUT_TICKS) : (float) Easing.out(freed / STEPS_OUT_TICKS);
+    }
+
+    /** The ticks since {@code kind} took hold; none for one that came after its last tick, whose gain is yet to be stamped. */
+    private int heldFor(EffectKind kind, int gameTime) {
+        OptionalInt gained = this.mob.moments().ticksSinceEffectGained(kind, gameTime);
+        OptionalInt lost = this.mob.moments().effectLostWithin(kind, gameTime, BossFight.ANY_TIME);
+        return gained.isEmpty() || lost.isPresent() && lost.getAsInt() < gained.getAsInt() ? 0 : gained.getAsInt();
     }
 
     /** Them round the boss, drawn in as it gathers itself for a phase and flung out again as it breaks into it. */
@@ -111,12 +162,16 @@ final class UntouchableSeconds {
         double gathered = BossFight.gathered(this.mob);
         // In play they have had no time to be drawn in, so they go on as they were.
         double broken = this.mob.appearance().phase().brokeInPlay() ? 1 : fight.broken();
-        float agile = agile(this.mob);
+        float out = this.steppedOut(fight);
+        float shown = out > 0f ? this.shown(fight) : 0f;
         List<Second> seconds = new ArrayList<>();
         for (int i = MEN.length - 1; i >= 0; i--) {
-            float drawn = Math.min(1f, agile - i);
+            float drawn = Math.min(1f, shown - i);
             if (drawn > 0f) {
                 Step step = this.step(MEN[i]);
+                if (out < 1f) {
+                    step = step.towards(this.stands(), 1 - out, this.mob.stats().value(EnemyStat.AGILITY) <= 0f);
+                }
                 this.add(seconds, i, gathered >= 1 && broken >= 1 ? step : this.turned(step, gathered, broken), drawn);
             }
         }

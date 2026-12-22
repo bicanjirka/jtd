@@ -39,7 +39,7 @@ final class UntouchableFrameBuilder implements BossBody {
     private static final float[] SCORE_CELLS = {0.8f, 1.1f, 1.5f};
     private static final double SCORES_APART = 0.6;
     private static final double SCORES_ASIDE = 0.2;
-    private static final float GUARD_CELLS = 1.75f;
+    private static final float GUARD_CELLS = 1.45f;
     private static final int SALUTE_TICKS = MomentLength.SLOW.ticks();
     private static final int SCATTER_TICKS = MomentLength.LONG.ticks();
     private static final float SCATTER_CELLS = 2.4f;

@@ -23,11 +23,15 @@ final class UntouchableBeing {
     private static final Color LINING = new Color(0x3A1228);
     private static final Color DARK = new Color(0x1E0A18);
     static final Color HAT = new Color(0x4A1830);
-    static final Color MASK = new Color(0xFBEBF0);
-    static final Color STEEL = new Color(0xFFE6EE);
+    private static final Color MASK = new Color(0xFBEBF0);
+    private static final Color STEEL = new Color(0xFFE6EE);
     /** The blades of its wheel: how far round from straight behind each points. */
     private static final double[] WHEEL = {-1.35, -0.68, 0, 0.68, 1.35};
     private static final double HUB = -0.3;
+    /** Those blades, a tone under the one in its hand. */
+    private static final Color DULL = new Color(0xDC8FA9);
+    /** Its hat, one dark mass whichever way the light comes. */
+    private static final Color FELT = new Color(0x2C0B1C);
 
     private UntouchableBeing() {
     }
@@ -118,15 +122,19 @@ final class UntouchableBeing {
     private static void head(BeingSketch b, BossPoses worn, double up, Color light) {
         double z = 2.2 + up;
         b.head(0.1, 0, z, 0.36, MASK, Face.slit(DARK, 0.42, Face.Eyes.glowing(0.2, 0.42, 0.2, light)));
-        if (worn.wear() >= 2 || worn.phase() >= 2) {
-            // Bare, its hair streams behind it as light does.
+        boolean last = worn.phase() >= 2;
+        if (last || worn.wear() >= 2) {
+            // Its hair streams behind it as light does: once its hat is off, and in its last phase under it too.
             b.flow(-0.1, 0, z + 0.2, 0.2, -0.85, 0.1, z + 0.25, 0.03, light);
+        }
+        if (worn.wear() >= 2) {
             return;
         }
         double top = z + 0.22;
-        b.facet(HAT, false, 0, 0, 0, List.of(new double[] {0.72, 0, top - 0.08}, new double[] {-0.08, 0.82, top + 0.1},
-                new double[] {-0.52, 0, top}, new double[] {-0.08, -0.82, top + 0.1})).crag(-0.04, 0, top + 0.02, 0.42, top + 0.5, 0.3, 6, COAT)
-                .limb(0.34, -0.24, top + 0.1, 0.06, 0.34, 0.24, top + 0.1, 0.06, light);
+        // Level to the eye whichever way it faces, as from the side, so that its face shows under it.
+        b.uprightBeam(-0.84, 0, top + 0.2, 0.94, 0, top + 0.32, 0.19, FELT)
+                .flow(0.05, 0, top + 0.35, 0.46, 0.05, 0, top + 1.1, 0.32, FELT)
+                .uprightBeam(-0.31, 0, top + 0.74, 0.41, 0, top + 0.79, 0.09, light);
         if (worn.wear() < 1) {
             b.flow(-0.1, 0.32, top + 0.15, 0.13, -0.75, 0.62, top + 0.55, 0.1, light)
                     .flow(-0.75, 0.62, top + 0.55, 0.1, -1.2, 0.5, top + 0.3, 0.02, light);
@@ -153,7 +161,7 @@ final class UntouchableBeing {
             double x = -Math.cos(round);
             double y = Math.sin(round);
             double z = 1.7 + up;
-            b.flow(HUB + x * 0.75, y * 0.75, z, 0.11, HUB + x * 2.5, y * 2.5, z + 0.5, 0.02, STEEL)
+            b.flow(HUB + x * 0.75, y * 0.75, z, 0.11, HUB + x * 2.5, y * 2.5, z + 0.5, 0.02, DULL)
                     .lamp(HUB + x * 0.75, y * 0.75, z, 0.17, light);
         }
     }
