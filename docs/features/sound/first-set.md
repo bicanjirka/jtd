@@ -271,6 +271,10 @@ the piece's identity, where its high point is and by what means, what each secti
 | | `fury` | A layer that makes everything larger: the reborn twin is stronger (16 bars) | after a rebirth, with its twin's voice back |
 | | `end` | The cadence that resolves the fight | both down |
 
+This table is the order of round 1. What the game plays of the level's music is less: the one stem `bed` of direction C as
+round 2 made it (60 BPM, 32 bars, 128 s), near while no wave is out and far back under a wave, since the owner found music under a wave too much
+(`verdicts/`; `../../plans/sound/mix.md`, "The level's music"). `pulse`, `danger` and direction B are not shipped.
+
 The two voices interlock over one rhythm, so that the player hears a twin's part fall away as it falls and
 return as it is reborn. One motif of four to eight notes is stated in the level's music and comes back,
 inverted or broken, in the twins': it is written down in the score, for the other levels to restate later.

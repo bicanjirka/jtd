@@ -73,6 +73,16 @@ then, **r** rare:
 allow what it names. A flag left standing gets its reason, in the sound's recipe: `ledger.md` names the recipe of every file. The Ogg encoding can raise
 SEAM CLICK at a wrap whose source has none; the source is the take in `audition/set1/`, which only the worktree of the rounds has.
 
+What the tool does not tell, and the rounds needed:
+
+- `seam` takes the loop and the picture alone, no `kind=`.
+- It has no figure for one loud event of a loop, a loop's events a second, its slow swing or a lull beside the wrap, none for loops that
+  stand together, and none for two files joined in time. Who needs one measures it with a script of their own under `audition/` and says
+  how it is taken. PULSE does not see a swell slower than eight rounds a file.
+- LONE BAND on a short loop of noise is often no fault of that loop: plain noise of 4 to 7 s raises it, the kernel's "open" space
+  colours steady noise at fixed bands (a noisy loop is made with `air=None`), and the model's decoder leaves thin lines under 1.7 kHz too.
+- A cure that is only tried goes through `render.py` as well: CUT SHORT and HELD are printed nowhere else.
+
 ## Which way a sound is made
 
 - **Natural, realistic sounds: the local model. Game-like ones: code.** Where the first way fails by the owner's ear, the
@@ -115,8 +125,11 @@ sound can be measured, and nothing can be shipped.
    with the question. It also checks that rival takes are fair: equal loudness, and nothing that names the way. Faults go
    back to step 2.
 5. **The catalogue.** `docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/catalogue.py` (needs ffmpeg) builds
-   `<sound>/audition/catalogue/site`; exit code 1 means that something is missing or too large. Publish it over the same private page, whose
-   address is at the top of `FEATURE-sound.md`, so that the owner's answers stay. `listen_for` is a question or a
+   `<sound>/audition/catalogue/site`; exit code 1 means that something is missing or too large. Update the same private page, whose
+   address is at the top of `FEATURE-sound.md`, so that the owner's answers stay. The site holds more files than one update takes (256),
+   so the exit code is 1 for that alone, which is the usual state: update the page in patch mode with `data/catalogue.json` and the files
+   that are new, found by comparing the site with the page's own list of files. An older `.ogg` whose bytes differ is the same sound
+   encoded anew: leave it. `listen_for` is a question or a
    comparison, never a claim about the sound.
 6. **The owner's ear.** They rate each sound keep, change or drop, with a note and a gain. Their time is the scarce part: a sitting is fifteen
    minutes at most. Only their "keep" lets a sound in; silence is not a yes.
@@ -125,7 +138,8 @@ sound can be measured, and nothing can be shipped.
 8. **Ship.** `docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/ship.py` (needs ffmpeg with libvorbis). It is the only way
    into `src/main/resources/sound` (ADR 0054): never copy, encode or edit a file there. It ships the newest kept take of
    each id. What the ratings alone do not say is a row in its `EXCEPTIONS`: a keep given in a popup, one of two kept
-   versions, a keep the owner took back. It refuses rather than guesses; read what it names. An old file it calls a stray is deleted by hand
+   versions, a keep the owner took back. It refuses rather than guesses; read what it names. A sound of the
+   newest round that has neither a rating nor a row stops it for all: a row that names the id and the reason and no way leaves that one out. An old file it calls a stray is deleted by hand
    once its take was replaced.
 
    The owner's gain is not in the file: it is a number of the game's mix. A shipped sound plays only once the game's sound code names it.
@@ -199,7 +213,7 @@ java -cp "$CP" td.SoundPreview play round=1 rounds=2 line
 - **A script** is a class in `td/scripts/`, named by `scene=`: it says what each moment's scene holds. Copy one of those there; it needs no entry anywhere. Its first scene counts as heard already, as after a game was loaded, so begin with one that has a place and holds nothing (`SoundScene.silent` counts as no scene).
 - **`scene=PlayerActs`** is a script that is a play, not scenes built by hand: a real play of the player's acts (building, buying, tiers, selling, refused casts, ready spells), which prints each act with its time, to be read beside the list.
 - **The twins' fight** is four real plays of their round with nobody else in it, each twin brought down at a set moment: `TwinsFallInTime`, `TwinsCountRunsOut`, `TwinsCountIsHeld` and `TwinsAtSuperFast`. Each prints what the scenes say of the fight with its time, to be read beside the list. A fifth is a class of a few lines over `td/PlayedTwins.java`.
-- **A real play** takes `round=` (1), `rounds=` (2), `speed=normal|fast|superfast`, the towers' `tier=` (the highest) and `pick=<node id>,<node id>`. `name=` names the files.
+- **A real play** takes `round=` (1), `rounds=` (2), `speed=normal|fast|superfast`, the towers' `tier=` (the highest) and `pick=<node id>,<node id>`. `name=` names the files: a plain name, not a path.
 - **With `line`**, for a script or a play, it runs in its own time through the game's sound thread and opens the machine's audio
   line; it writes the list alone and prints each block that came late. Two things keep it unheard: the desk gets a master gain of zero, and the tool refuses to hand on a block that is not all zeros. Never weaken either. It ends with an error where the sound ends before the script, or where a sound cannot be loaded.
 - **To try a take in the game's mix**, lay it as `<sound>.1.wav` in a folder and name that folder with `-Djtd.sound.folder=`. It takes the place of all the game's takes of that sound.
