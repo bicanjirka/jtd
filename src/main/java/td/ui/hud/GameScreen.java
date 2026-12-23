@@ -16,6 +16,7 @@ import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.GraphicsEnvironment;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Point;
@@ -41,7 +42,8 @@ public final class GameScreen {
     private static final int BOARD_WIDTH = 850;
     private static final int GAME_WIDTH = BOARD_WIDTH + PanelGameConsole.WIDTH;
     /** The height a game window opens at, and the least it can be: the column's panels never shrink to fit. */
-    private static final int GAME_HEIGHT = 740;
+    private static final int GAME_HEIGHT = 800;
+    private static final int LEAST_GAME_HEIGHT = 740;
 
     private final PanelHeader header = new PanelHeader();
     private final PanelGameConsole console = new PanelGameConsole();
@@ -231,10 +233,11 @@ public final class GameScreen {
         this.cards.show(this.content, CARD_MENU);
     }
 
-    /** Opens the window at a game's size, which is also the least height it can have. */
+    /** Opens the window at a game's size, or as tall as the screen has room for. */
     public void sizeForGame() {
-        this.window.setMinimumSize(new Dimension(0, GAME_HEIGHT));
-        this.window.setSize(GAME_WIDTH, GAME_HEIGHT);
+        this.window.setMinimumSize(new Dimension(0, LEAST_GAME_HEIGHT));
+        int room = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds().height;
+        this.window.setSize(GAME_WIDTH, Math.max(LEAST_GAME_HEIGHT, Math.min(GAME_HEIGHT, room)));
     }
 
     /** Opens the window at the menu's size, with no least size. */

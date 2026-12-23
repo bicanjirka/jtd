@@ -21,8 +21,8 @@ import java.util.function.Supplier;
 /**
  * Where every node of a tree sits on the Upgrades panel, in pixels, {@value #WIDTH} wide, from the tower's
  * hand-made {@link UpgradeTreePlan}: a band per tier, bottom up, each one or more rows of nodes with its numeral and its
- * singles' key in a strip at its left. The gap under a band, as wide as the margin at the sides, holds that tier's gate
- * line while it is locked, high in the gap; below it, in the channel just above the next band down, a link runs. A link leaves the top of what a node needs,
+ * singles' key in a strip at its left. The gap under a band holds that tier's gate line
+ * while it is locked, high in the gap; below it, in the channel just above the next band down, a link runs. A link leaves the top of what a node needs,
  * runs in the channel above that row and climbs into the node's bottom; a cluster's frame stands in for its members where the rule names the cluster or
  * all of them share one need. A need more than a tier below is a badge on a top corner instead. Nodes that come after
  * different members of one cluster may share a slot, since only one of them can ever be bought: the slot shows the
@@ -43,26 +43,26 @@ public record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, 
 
     public static final int WIDTH = 400;
     /** The height the panel asks for before it knows its tree: five one-row tiers fit it. */
-    static final int HEIGHT = 400;
+    static final int HEIGHT = 320;
     static final float NODE = BuyTileLook.SIZE;
     static final float PITCH = 49f;
-    static final float ROW = 61f;
+    static final float ROW = 56f;
     static final float BAND_X = 8f;
     static final float NUMERAL_WIDTH = 20f;
     static final float BODY_X = BAND_X + NUMERAL_WIDTH + 2f;
     static final float FRAME_PAD = 5f;
     static final float BADGE = 8f;
 
-    /** The margin above, below and between the bands: the bands' own margin at the sides. */
-    static final float GAP = BAND_X;
+    /** The margin above, below and between the bands: room for a gate's line and a link's channel. */
+    static final float GAP = 6f;
     private static final float TOP = GAP;
     /** From a band's bottom down to its gate's line. */
     private static final float GATE_DROP = 2f;
     /** From a row's top up to the channel its links run along. */
-    private static final float CHANNEL_RISE = 2f;
+    private static final float CHANNEL_RISE = 1f;
     private static final float FIRST_SLOT = BODY_X + 5f + NODE / 2;
     /** From a row's top to its nodes' centre: the channel a link runs in sits above the nodes. */
-    private static final float NODE_DROP = 32f;
+    private static final float NODE_DROP = 30f;
     /** A frame's name, over its top edge, that an outgoing link keeps clear of: roughly its width per letter. */
     private static final float LABEL_LETTER = 5.8f;
     private static final float LABEL_PAD = 13f;
