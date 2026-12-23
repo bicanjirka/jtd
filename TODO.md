@@ -43,6 +43,9 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
   - The auras Hiding (allies near it are invisible) and Hurrying (allies near it Sprint).
 - **An affix sheet in the enemy power report**: each affix's power, unprepared and against its best answer. Idea only.
 - **A round's shared affix in the Waves panel**: the affix a round's enemies share, shown on its row. Idea only.
+- **Affixes as kept overlays**: an affix as a small kept overlay placed on a per-pose anchor, so an affixed body costs
+  its plain pictures plus one overlay. It would always lie on top of the body and breaks the rule that a new part goes
+  into the kept picture, so it needs an ADR. Idea only.
 - **Agility after Tier IV**: only the Sniper's and the Aerie's shots can still be dodged. Idea only.
 - **A jammed Obelisk's shadow**: a jam does not touch the shadow, which follows the shared clock; decide whether it
   should hit weaker. Idea only.
@@ -54,68 +57,25 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 
 ## The board's look
 
-What is left of the visual polish, in the order the owner plans it: the effects first, the enemies last.
+What is left of the visual polish.
 
-### A tower's own moments were never redrawn flat
+### A tower's landing and its change of look are not flat
 
-Every tower shares three looks that predate the flat style: the glow round a jammed or blinded tower and its spark
-(2026-12-02), a tower leaving its cell when sold or replaced (2026-12-03), and the placement hover, range circle and
-selection outline, repainted on 2026-12-02 and only calmed in the board's pass of 2026-12-20. Every build and every
-jam shows them.
+A tower placed throws up the older painted dust, and a pick's old look squashes and fades under the one that rises, each
+showing through the other.
 
-- **Where:** `TowerGlowArt`, `TowerDepartureArt`, `GroundMarkPainter` and `TowerSelection`.
-- **Approach:** one family by `jtd-visual-polish`, judged beside the polished towers at 1x in play; shipped with the
-  crit's star and the caster's bolt below if a day holds all three.
+- **Where:** `WorkLifeArt.dust`; `WorkSprites.paintSinking` and `Squash`.
+- **Approach:** dust from `FlatPuff`; the old look let down behind the new one as a sold tower is
+  (`TowerDepartureArt`), without the opening, since the footing stays.
 
-### A crit's star steps once a tick
+### Weak spots of a tower's own moments
 
-Every tower's crit shows four shards round the enemy and a soft glow. They jump from tick to tick, and the glow is of the
-older, painted set, beside hits that are flat and move in every frame.
+- the white band round a selected tower is broader while enemies hold it, and with the pink inside it is the loudest
+  thing in a block;
+- a crit's three spikes stand before the face of a small enemy walking right and can be taken for a cry.
 
-- **Where:** `EnemyMomentFrameBuilder.critSpark`, whose progress counts whole ticks; `HitMomentArt.crit`.
-- **Approach:** add the interpolation to its progress, then redraw it flat by `jtd-visual-polish`; every tower shares it, so
-  it is a small request of its own.
-
-### An enemy caster's strike at the towers is the last stamped bolt
-
-When a caster blinds the towers round it, a thin zigzag of one width runs to each: the older stamped lightning, beside
-the Burst's flat jumps and storms.
-
-- **Where:** `HexReleaseFrameBuilder`, through `BurstImpactEffectFrameBuilder.lightning` and `BeamDraw` (`HEX_BOLT`).
-- **Approach:** cut it from `BoltShapes` as the Arc's jump is, in the caster's colour, by `jtd-visual-polish`; the
-  owner judges it with the enemies' casts, whose family shipped.
-
-### The Obelisk's light swaps where it should move
-
-The whole-tower review found these and none blocked: the lit rune snaps on and off with full Toll; the days' notches turn
-Yesterday's pink at once; the hour shadow turns against the body's fixed drop shadow to the lower right; Tier IV is no
-taller than III; Stillness reads as an "X"; the plain field is the faintest on the darkest floors; the Shadow field, the
-Hush line, the Sundial's band and the lit rune are four violets on one tower; a jammed stone shows nothing of its own.
-Off the board, the buy tile and the Info pane still show a slim pointed obelisk, not the round menhir.
-
-- **Where:** `ObeliskWorks` (`rune`, the notches, `hourShadow`), `TowerMarks` (the Obelisk's mark), `MenhirCut` (the tiers, the runes), `ZoneLooks`
-  (`FIELD_PLAIN`, `FIELD_SHADOW`), `WardLineArt`.
-- **Approach:** the rune lights over a few kept steps as the Knell's grooves die down; the notches cross over as the
-  Sundial's band does; the four violets spread toward one lighter and one deeper; the owner judges each at 1x in play,
-  by `jtd-visual-polish`; the mark takes the menhir's outline, its pictograms kept.
-
-### The Stormcaller reads as a light bulb
-
-A pale ball on windings that taper down like a screw's thread reads as a bulb in its socket, the shade on the ball as a
-crack; the Shockwave's pale ring under the ball reads as a collar, and at Tier IV it runs into the jars' tops.
-
-- **Where:** `StormcallerDesign` (`windings`, the Shockwave ring, `jar`).
-- **Approach:** windings that read as turns round a core, a smooth shade on the ball, a ring that stands clear of the
-  coil and the jars at every tier; judge it on the tiers sheet and at 1x in play. A redraw by `jtd-visual-polish`.
-
-### The Hexer's picks are told apart by colour alone
-
-At 1x the plain Hexer and its four picks squint to one shape: Doom and Blight differ by the wisps' colour, Backlash by its
-claws' red, and Choking Hexes' shut claws sit behind the half-clear glass, a few pixels of muddy brass.
-
-- **Where:** `HexerDesign` (`claw`, `Grip`), the two Tier III picks.
-- **Approach:** each Tier III pick changes the claws' outline against the floor its own way, the brass in front of the
-  glass where it must be seen; judge it by `tower_sheets.py BURST`, the tiers' squints. A redraw by `jtd-visual-polish`.
+- **Where:** `TowerHoldArt` (`SELECTED_OVER_HELD`), `CritSparkDraw` (`toward`).
+- **Approach:** a narrower band over a held tower; the fan turned further up.
 
 ### Weak spots of the polished Aerie
 
@@ -128,10 +88,13 @@ Left by the owner after the wrap-up's review (`docs/features/shipped/tower-visua
 - a Moonstone's gauge of seven places is wider than its cell, a block hides the gauges of the towers behind, and a row
   that empties as it loads is seven dark beads;
 - seen in the live pass: the Alarm's pictogram is still a ringing bell, which the board no longer has; the lit window
-  and the birds taking wing say it there. The Nest's crystals still stand in a bowl.
+  and the birds taking wing say it there. The Nest's crystals still stand in a bowl;
+- a Ruby's ember bird flying diagonally with its wings half folded is a small notched shape at 1x for a moment;
+- a Ruby's ember bird passing in front of the spire is orange on ruby and parts from it least there.
 
 - **Where:** `IceWakeArt`, `IceFrontArt` and the Ruby's missile; `AerieWorks.aerie` (`FROST_BLADES`, the crown);
-  `NestGaugeArt` and where `TowerGaugeFrameBuilder` places a gauge; `TowerTermPictograms` (`tower.alarm`, `tower.nest`).
+  `NestGaugeArt` and where `TowerGaugeFrameBuilder` places a gauge; `TowerTermPictograms` (`tower.alarm`, `tower.nest`);
+  `EmberCut` and `FlockArt`.
 - **Approach:** frequent and rare told apart by more than size; blades and crown uneven enough to read as grown ice;
   the gauge is every tower's and so the owner's decision, with the Sniper's above. For the Alarm, the owner decides
   whether a bell still names it; if not, a lit arched window.
@@ -142,7 +105,7 @@ Seen while its looks were redrawn (`docs/features/shipped/tower-visual-polish/sn
 
 - in a block a tower's gauge lies on the tower below it, every type's, and the Sniper's two rows worst;
 - a Grudge's bands, and a Frenzy's red, go out at once with the shot that ends them;
-- the hit of a Silver Round is a white star, near a crit's; judge it when the crit's star is redrawn;
+- the hit of a Silver Round is a white star; whether it still parts from a crit's, now gold spikes, is not judged;
 - when a spell's shot is the Fourth, it flies as the spell's, so the round the gauge promised is not seen;
 - the rifle ends its turn within the tick it fires.
 
@@ -166,6 +129,45 @@ its face covered by the gun.
 
 - **Where:** `ScorcherBodies` (the Daemon).
 - **Approach:** lower its head or turn it aside, only if the owner finds it in play.
+
+### Weak spots of a Scorcher's loose captives
+
+- a tower sold while its captive is loose sinks, but the captive is gone in one frame;
+- the Daemon at 1x with few souls is violet on violet, and the flame of a burning prey lies over its feet;
+- the Yeti covers the crown of the frozen enemy it stands on.
+
+- **Where:** `ScorcherEffectFrameBuilder`, which sees only towers that stand; the domain's end of a loose captive;
+  `LooseCut`, `CaptiveArt`.
+- **Approach:** a short end as a fact the frame reads, together with the Menhir's ("Weak spots of the player spells'
+  looks"). The others only if the owner finds them in play.
+
+### Weak spots of the redrawn Obelisk
+
+- the stone of Tier 0 is still the faintest on the dark floors;
+- the cord of a jam comes and goes in one frame;
+- if a wave ends during a backward day, the notches snap to their waiting count;
+- at 1x the Stillness rune reads as a small figure, not as wedges;
+- the plain field's rim is clearer than those of its kin;
+- the pale crown of Tier IV reaches over the footing above;
+- the crown's light widens to a full collar in one frame, seen only enlarged;
+- the Menhir spell's pip is still a slim pointed stone, not the round menhir.
+
+- **Where:** `ObeliskWorks` (the cord, the notches), `MenhirCut` (`litGrooves`, the runes, the tiers), `ZoneLooks`
+  (`FIELD`), `SpellLooks` (`MENHIR`).
+- **Approach:** the light runs from the front round to the sides over a few steps; the pip takes the menhir's outline.
+  The others only if the owner finds them in play.
+
+### Weak spots of the redrawn Stormcaller and Hexer
+
+- at Tiers I and II the Stormcaller's ball and dish are a pale round top on a darker body under squint; only at true
+  size do the turns of the coil show;
+- at Tiers III and IV the Stormcaller's ball lies over the footing above, as before the redraw;
+- the outline of Choking Hexes at Tier IV is a low dome, the nearest to the plain Hexer's; the brass before the glass
+  tells the two apart.
+
+- **Where:** `StormcallerDesign` (`Coil`, the dish), `HexerDesign` (the Choking shutter).
+- **Approach:** a smaller ball or a darker dish inside at the low tiers, the height kept; shoulders drawn in so that the
+  Choking tips meet in a point, inside the present height; judge both on the tiers sheet at 1x and squinted.
 
 ### Weak spots of the player spells' looks
 
@@ -191,65 +193,298 @@ with the aim must pass there; avoiding it needs either a jump or memory of the s
 - **Approach:** the side it was last turned to, kept on the tower in the domain as a fact the frame reads (an aim's sign
   that changes only past a margin), if the owner finds the moment worth a field.
 
-### A spell's mark on the board is not its node's pictogram
+### Weak spots of the spells' pips
 
-A Snap Shot's pip under the tower is a chevron and a Long Shot's a cross of four points; their nodes, terms and Info pane
-bars show other pictures, so the player has to learn each spell twice. Look at the Burst's, the Aerie's and the Scorcher's as well.
+- Lightfall's pip, ready at 1x, reads as a plus over a line;
+- Backlash's arrowheads are clear only at 2x;
+- Lightfall, Arc and Soul Hunt are weak at 1x while charging;
+- Arc has two pictures: its node and pip show the Stormcaller's coil, its term two balls joined by lightning.
 
-- **Where:** `td.ui.paint.SpellLooks` (the pips), `PerkPictograms` and the tower terms' pictograms.
-- **Approach:** put both side by side at their true sizes for the owner; then one of the two takes the other's shape.
+- **Where:** `SpellLooks`, `PerkPictograms` (`burst.arc`), `UpgradeTree.artNodeOf`, `TowerTermPictograms` (`tower.arc`).
+- **Approach:** for Arc, give the node its own art, then cut the pip from it; the others only if the owner asks.
 
-### Board clarity waits for four answers
+### Weak spots of the Walker's, the Golem's and the Drone's look
+
+- the Walker's Soldier differs least from its Grunt at 1x;
+- from the side the Golem's face at Elite and Champion is less cute than it was;
+- in a turn a Golem's crag passes behind the badge for a facing or two at Elite and Champion;
+- a Golem Champion's head is among its fists;
+- a Drone of a low rank is less bright than the old bee, and a dense swarm a little softer;
+- walking down, a Champion Drone's sting stands as a tall spike behind the crown;
+- a Drone Grunt has hardly a pixel of floor over its veil in one facing.
+
+- **Where:** `td/ui/enemy/HostSoldierBeings.java`, `HostBeastBeings.java`, `HiveBeings.java`.
+- **Approach:** only if the owner finds one in play; the owner accepted the three as the bar.
+
+### Weak spots of the soldiers' look
+
+Left after the soldiers' redraw, none of them hides what the player acts on:
+
+- the Knight walking right or left shows its lid as a long pink oval, with the slit a dark gap between it and the
+  shield;
+- the Knight Champion is about twice as bright at 1x as before;
+- the Knight from behind shows its shield as a thin bar past the shoulders;
+- the Relay's wheel stands about one body radius over its head at Elite, past the two thirds the pick allows;
+- in a down-right bend the crown lies over the Champion Relay's wheel;
+- walking down, the crown covers the gold tip of the Runner Champion's hood;
+- walking right, the Courier's quill lies flat on the satchel, so Elite differs from Veteran by little but size, and a
+  Champion's gold is a dot not seen at 1x;
+- the Templar's slit is only a grey line at 1x;
+- at 1x the Juggernaut's Grunt and Soldier are a small step apart;
+- under ice the Knight's shield, the Relay's arms and the Skirmisher's blade stick out of the block.
+
+- **Where:** `td/ui/enemy/HostSoldierBeings.java`.
+- **Approach:** turn or shorten the part in the facing named (the Courier's quill straight back, the Runner's tip lower,
+  the Relay's mast nearer its back), and tone down the Knight's lid; only if the owner finds one in play.
+
+### Weak spots of the beasts' and the Bronze Bull's look
+
+- turning upward, a Ghost Champion's hand lies behind its crown, which covers much of the badge's field;
+- a Ghost Veteran is told from a Soldier by its broader blue hem and size only;
+- the Yeti's horns walking straight up part like a roof and read less as a ram's; from the side the near horn's lower
+  turn touches the belly;
+- at 1x walking down, the Magma's two fires on their chimneys can be taken for eyes on stalks;
+- in a bend the crown lies over one of the Magma Champion's chimneys;
+- the Bronze Bull's horns walking up read as raised arms;
+- walking up, the Bull's head and its badge cover each other, as before;
+- the Bull's snort as it casts is two solid grey balls, not breath.
+
+- **Where:** `td/ui/enemy/HostBeastBeings.java`, `td/ui/enemy/BronzeBeings.java`.
+- **Approach:** a small flame or a dark mouth in place of the Magma's flat discs, horn tips that show a hook from
+  behind, and a snort that leaves the muzzle and thins as it grows.
+
+### Weak spots of the hive's look
+
+- turning up from the left, the Hornet crosses the floor between body and veil: a Champion touches it, an Elite nearly;
+- walking down, the Hornet Champion's lance runs behind the crown; the barbs still tell the rank;
+- in a corner the crown covers much of a Champion Brood Nurse's bonnet, and less of a Hive Guard's fork;
+- walking down, the Hive Guard's fork flattens into a bar under its eyes;
+- walking down, the Nurse's cross lies well before her feet, so in a crowd it can lie over the enemy ahead;
+- a Cocoon's Soldier differs from its Veteran by one coil of silk only;
+- the Larva's spines nearly run into one stripe from the front;
+- the spinning Larva's silk turns into the whole case in one step.
+
+- **Where:** `td/ui/enemy/HiveBeings.java`.
+- **Approach:** a shorter Champion lance mends both Hornet faults; the fork's points should rise less than they reach
+  forward, and the case's coils could be wound in the last part of the spinning.
+
+### Weak spots of the sands' look and the Keeper's body
+
+- the Timekeeper's dial turns with its body, so walking sideways its eyes stand one over the other, and from behind it
+  reads as a clock first and a face second;
+- in a corner a Timekeeper Champion's bell passes under the badge for a facing or two;
+- at 1x the Timekeeper's Grunt, without bells, is a white face first and a clock second;
+- the Glass Sentinel's Soldier and Veteran blades are small from behind, and from the side its ranks differ by one
+  blade's height;
+- the Sand Reaver is about twice as bright at 1x as before, and a Champion stays a broad bright beast in a dense crowd;
+- walking up, the crown covers about a third of the Reaver Champion's horn, as before;
+- the gold at the Reaver's horn point is close to the horn's cream and is hardly seen;
+- the Sandling's sand mound can pass for a cap on the down diagonals, and at 1x Soldier differs from Veteran mostly by
+  size;
+- the Keeper walking sideways shows its far eye as a dot;
+- the Keeper walking straight up shows its crown as a plain ring.
+
+- **Where:** `td/ui/enemy/SandsBeings.java`.
+- **Approach:** darker hands for the Grunt's dial, a deeper gold on the horn, the Keeper's eyes closer with two low
+  points at the crown's front; each needs a look from every facing, since the closer eyes were tried once and changed
+  the front face.
+
+### Weak spots of the storm's, the rift's and the forge's look and the Colossus's and the Core's bodies
+
+- the Eclipse Champion and the small Gales stand over their veils with hardly a pixel of floor;
+- walking up, the Raincloud Champion's bolt lies beside the veil like a yellow bow; walking down only two pixels of it
+  show;
+- walking down, the crown covers the point of the Herald Champion's cap;
+- the Mirage Champion's near ear is hidden but for its gold tip, a loose gold drop on the first echo;
+- a Mirror Image's Soldier looks like its Grunt;
+- in grey at 1x the Grunts of the Raindrop, the Ember and the Mirror Image are small drops alike in outline;
+- in ice, a Champion's horns, echoes and streamers stand out of the block;
+- the Core walking sideways has its far eye small and near the rim, and walking up shows its eyes as slits at the top
+  edge;
+- an Ember passing the Core presses its health bar onto the Core's;
+- the Colossus's fist moves several pixels a pose, so its walk steps;
+- the Colossus's open door is a thin sliver walking right and up;
+- at 1x the Colossus's near fist and boots run into the grate's bars, close to them in tone.
+
+- **Where:** `td/ui/enemy/StormBeings.java`, `RiftBeings.java`, `ForgeBeings.java`.
+- **Approach:** lift the Eclipse's horns and the Gale's wisps off the veil and lay the Herald's cap point lower; a
+  smaller swing of the Colossus's fist.
+
+### An affix is told by its pip alone on the smallest bodies
+
+At 1x the part an affix lays on a body is not read on these, and the pip over the enemy tells it:
+
+- Iron: Mite, Raindrop, Ember, Salamander, Larva; a Grunt Hornet, Drone and Hive Guard;
+- Armored: Mite, Raindrop, Mirror Image, Sandling, Raincloud; a Grunt Gale, Juggernaut and Drone; a Timekeeper walking
+  down; a Golem Champion walking sideways;
+- Exalted: Raindrop, Mirror Image, and hardly a Grunt Skirmisher;
+- an Iron Templar Grunt loses its ivory to the helm and is told by its shield;
+- seen from behind, a Champion Skirmisher's and a Champion Relay's plate jumps before the part they carry in one step of
+  a turn;
+- the Shade and the Regrowth's tail draw no affix at all.
+
+- **Where:** `td/ui/enemy/AffixLooks.java` and the seat each look gives it.
+- **Approach:** leave the pip to tell it there, or the overlay under "Feature ideas"; a larger part would hide the
+  body's own.
+
+### Board clarity waits for two answers
 
 `docs/features/FEATURE-board-clarity.md` has one row left, "The Aerie's nest and birds, and what is left over", most of
 which the Aerie's polish of 2026-12-21 did (the gauge of crystals, hollow empty places, missiles from the tip).
 
 - **Where:** the request's section 6 and its table.
-- **Approach:** the owner answers: whether the nest's count shows with the readouts Off (the code hides it, as every
-  gauge); whether the Ruby's ember birds now read as birds (render them at 1x in play first); whether the Aerie's
-  weak spots above belong to the request or stay here; and whether the bosses' fight effects below are in its scope
-  or out of it. Then fill the row and move the request to `shipped/`.
+- **Approach:** the owner answers: whether the Aerie's weak spots above belong to the request or stay here; and whether
+  the bosses' fight effects below are in its scope or out of it. Then fill the row and move the request to `shipped/`.
 
 ### The bosses' fight effects predate the flat style
 
-Each boss's light and the moments of its fight (entrance, turn, shield break, fall) were redrawn on 2026-12-20, and
-four bosses' bodies on 2026-12-21; what each boss draws in its fight besides was last drawn between 2026-12-11 and
-2026-12-16, from the shared shapes that came before the flat style. About a hundred draws:
+The weak spots of each boss's fight were redrawn flat; what is left was judged to hold beside the flat style, or was on
+no sheet the judge saw, and is still cut from the older shared shapes:
 
-- Caldera: lava, crust, trail. Citadel: walls, plan, siege tracks, fall. Long Winter: winter, the board's frost,
-  spikes, and the ice on towers, its trail and the blizzard. Landslide: land, rocks, links, lamps, stars, mountain,
-  forest. Untouchable: scores, seconds, fall, the cut through towers. Vigil: window, candles, panes. Grandmaster:
-  board, field, plates, pieces, shield. Pilgrimage: train, lights, toll, thread, road, lanterns. Regrowth: tails,
-  lane, cord. Last Lap: line, tail, shadow, burst, fall. Haunting: seams, mist, track. Blackout: arms, lost arm, light,
-  beam, pulse, touch, shield, wreck, and towers going dark and their wake. Immaculate: lotus, petals. Keeper: time
-  tail, sand rise, glass turn, turn-about, sand burst, stasis dial and pane, scorch, turned body, wind dial. Minotaur:
-  thread, horn, charge, impact. Monolith: stones, seams, mass. Talos: the shell. Storm Twins. Colossus: heat. Warden:
-  comb, thread, cord, amber, drop, flight.
+- Caldera: lava, crust. Citadel: plan, fall. Long Winter: winter, the board's frost, spikes, and the ice on towers, its
+  trail and the blizzard. Landslide: land, links, lamps, stars, mountain, forest. Untouchable: scores, fall, the cut
+  through towers. Vigil: panes, the fall's candles. Grandmaster: board, shield. Pilgrimage: lights, thread, lanterns.
+  Regrowth: tails. Last Lap: tail, burst, fall. Haunting: seams. Blackout: arms, lost arm, light, beam, pulse, touch,
+  wreck, and towers going dark and their wake. Immaculate: lotus, petals. Keeper: scorch, wind dial. Minotaur: thread,
+  horn, charge, impact. Monolith: stones, seams. Warden: comb, thread, drop, flight.
 - With them: what breaks off a boss (`BossDebrisArt`) and the marks a boss's level lays in its ground (crack, star,
   soot plate, husks, sand, stand; `GroundSignPainter`).
 
 - **Where:** each boss's `*Art` in `td.ui.enemy` (`KeeperArt`, `BlackoutArt`, ...), `FrostArt`, `TowerDarkArt` and
   `TowerCutArt` in `td.ui.tower`, `BossDebrisArt`, `GroundSignPainter`.
-- **Approach:** one boss a family by `jtd-visual-polish`, built round its shipped light and body, the bosses players
-  meet most first; the Landslide's with its turn's paint budget below. Each judged in its fight, at its darkest phase.
+- **Approach:** only a draw found weak in its fight, at its darkest phase, by `jtd-visual-polish`, built round its
+  boss's light and body; the Landslide's within its turn's paint budget below.
 
-### The Keeper's wind-up shows on its threads only
+### Weak spots of the Keeper's fight
 
-The plan for its look also runs every lane's chevrons backwards while it winds up, and marks on its health bar the
-health it will go back to; neither is built.
+- at 1x the head of the pin on the health bar is about two pixels, and in the last phase the lock often covers the pin;
+- enemies rising side by side in sand merge with their pools into one gold patch for a moment at 1x;
+- the sand it spills as it lands at its stand goes in one frame;
+- behind it and its frame, the burst of sand as it stands is quiet.
 
-- **Where:** where the lanes' markers are built and `PathMarkerFrameBuilder` (which way they run);
-  `EnemyBarsFrameBuilder.bars` for the mark.
-- **Approach:** the chevrons read a board-wide "time turning" share from the casting Keeper as `BoardDarkClock` reads
-  a boss's mood; the mark is a `BarMark` at `MobHealth`'s health of the window ago, exposed like `stepsBack`.
+- **Where:** `EnemyBarArt`, `KeeperArt` (`paintPool`, `paintBurst`), `KeeperStandFrameBuilder`.
+- **Approach:** no inner sand on the pool of a rise; the landing's burst sinking over a few more frames; the pin only if
+  the owner finds it in play.
 
-### The Keeper's glass leaves the ground as it was
+### The Warden is hard to find under her brood
 
-The plan for the glass also turns the arches of the dunes' ripples over as the lanes turn; the ground stays as it is.
+In a full round her Nurses, with their eggs, bars and stars, lie over her in every phase, so the player may not find the
+boss to aim at; sealed, the file of Nurses covers the lower half of the seal.
 
-- **Where:** `GroundPainter`'s dunes, opened by the fight's ground.
-- **Approach:** one repaint of the ground as the glass turns, keyed by whether the level's lanes run backwards, as a
-  mood step repaints it.
+- **Where:** `WardenEnemy` (where her Nurses walk), `WardenArt`, `EnemyCrowdFrameBuilder`.
+- **Approach:** no drawing of hers mends it; decide whether her company walks apart from her or lies under her.
+
+### Weak spots of the Warden's amber
+
+- as she breaks out, the walking queen becomes the smaller bare queen in one frame, under the burst of light;
+- in the hold that follows she reads a little as an emblem;
+- at some facings the first crack touches her waist or a wing tip;
+- at some facings her abdomen under the amber turns a greyish mauve.
+
+- **Where:** `WardenBeing` (`uncovered`, `cracked`), `AmberLump`.
+- **Approach:** only if the owner asks, and without making her louder than the amber.
+
+### The twins' arc closes into a saw
+
+When the standing twin comes close to the fallen one, the arc keeps all its joints and closes up to a small even zigzag,
+like a saw blade.
+
+- **Where:** `StormTwinsArt`.
+- **Approach:** fewer, uneven joints as the arc shortens, without a jump of shape between frames; it needs the arc to
+  keep its joints' state.
+
+### Weak spots of the Haunting's last phase
+
+- exactly from the side the dark of its hood ends in a bare straight edge, like a black visor;
+- from the side the near sleeve can pass for a booted leg at 1x;
+- on a slanting bend the mist shows a few stepped lumps.
+
+- **Where:** `HauntingShroud.cowl` and `arms`, `HauntingMistArt`.
+- **Approach:** the band round the dark painted with `sheet()` in place of `face()`, untried, looked at in every facing;
+  the others only if the owner finds them in play.
+
+### Weak spots of the Grandmaster's squares
+
+The squares that took a colour come to the ledger's shares, which a test holds; how they come to it is rough:
+
+- as a second damage type first lands, the squares of the first give back some colour, so the ground's colour does not
+  grow at that hit;
+- between hits the coloured ground shrinks a little as the knights walk off a square;
+- a half-turned square is not told as orange or blue at once;
+- the squares of the second phase are a touch dimmer than before.
+
+- **Where:** `GrandmasterArt`, `GrandmasterFrameBuilder`.
+- **Approach:** ease each damage type by itself, or hold each one's shown part at its highest while the order lives;
+  paler taken squares only if the lane's dashes still read through.
+
+### Weak spots of the Vigil's and the Citadel's fights
+
+- on black floor the arm of the cross along the lane is a dim warm band;
+- from straight aside the hood of the Vigil's last phase is a dome with no point;
+- the Bulwark's last step of wear is hardly read in the second phase;
+- on some burning tracks the three cracks make a clean Y like an arrow, on a lane whose own signs are arrows.
+
+- **Where:** `VigilArt.cross`, `VigilBeing`, `CitadelArt.standing`, `CitadelSiegeArt.burning`.
+- **Approach:** a paler rim on the lane's arm; the hood's point further back; panes of unlike least height; three unlike
+  cracks.
+
+### Weak spots of the Last Lap
+
+- the room its bar and signs stand clear of is held by a mark that is never painted, since the extent is measured on
+  the first lap's body alone;
+- the arrow of the first lap is a small dark chevron at 1x;
+- the lines of the second and third laps are plain, without streaks;
+- the second lap's body still has soft rounded limbs beside two bodies cut flat.
+
+- **Where:** `LastLapBeing`, `LastLapLineArt`.
+- **Approach:** a boss of several bodies measures its extent over all of them, or a being states its room; an arrow that
+  follows the band's width.
+
+### Weak spots of the Pilgrimage and the Caldera
+
+- from the back diagonals one lid of light stands clear of the Pilgrimage's hood as a loose stick;
+- a side eye goes in one step with the hood's dark, which is painted whole or not at all;
+- on the last mile the toll runs faster than in the other phases and can read as hurried;
+- at a square corner the Caldera's lava still covers part of the lane's middle.
+
+- **Where:** `PilgrimageBeing.sidelong`, `BeingPainter`, `PilgrimageFrameBuilder`, `CalderaTrailArt`.
+- **Approach:** only if the owner finds one in play.
+
+### Weak spots of the Minotaur's walk
+
+- in the slow walk at full health a pose is held long enough that a hoof rides along with the body and is then put back;
+- in a charge a brown bump shows over the hump for a few poses seen from the front, and the narrow face of a shin
+  lightens for a pose or two.
+
+- **Where:** `MinotaurBeing`.
+- **Approach:** only if the owner finds it in play; more poses than a look keeps would be needed for the hoof.
+
+### A cut bar turns in one step as it tips over
+
+A limb whose sides are laid anew as it swings past a fixed slope jumps by a few pixels, and a face of it can change its
+tone for one pose; seen in the Minotaur's forearms in a charge and its upper arm as it stumbles.
+
+- **Where:** `BeingSketch.cut`, `CUT_LYING`.
+- **Approach:** let the sides turn over gradually round that slope, or let a design pass the way a limb's sides face;
+  compare every look that uses `cut` before and after, towers included. Then the bend `MinotaurBeing.arm` puts into the
+  elbow's swing can go.
+
+### Some bosses move a part too far from one pose to the next
+
+Even at the most poses a look keeps, a part of these moves so far between two of them that the walk steps.
+
+- **Where:** `LastLapBeing`, `MinotaurBeing`, `RegrowthBeing`, `RegrowthTailBeing`; `PoseJumps` prints each.
+- **Approach:** a smaller or slower swing in the design; Regrowth's tail curls by several radii a stride.
+
+### Weak neighbours of the bosses' fights
+
+- the white blurred disc under a health bar as a cast is released is larger and softer than anything round it, at the
+  boss's feet;
+- the ground's violet tears are one violet on every level, also in the Molten Core's orange fight, and on the Rift they
+  are busier than the boss on them.
+
+- **Where:** `EnemyBarArt`, `GroundTears`.
+- **Approach:** a small flat flash at the bar; the tears' tone taken from the level or the boss's fight.
 
 ### Damage number density is on dev knobs until the live review
 
@@ -275,17 +510,6 @@ judge on all six floors side by side and in a boss's darkest phase, at 1x and sq
 chevrons fade and bars side by side step apart (`EnemyCrowdFrameBuilder`), but bodies and bars that lie over one another do not.
 **Approach:** not more marks. Look first at how far apart a file walks on such a lane, or at showing one bar of several that
 lie over each other at full strength and the rest fainter; judge at 1x in a late round.
-
-### The enemies' bodies predate the flat style
-
-Every enemy look but four bosses' is the being drawn before the flat style; `FEATURE-board-clarity.md` cut their
-redraw on 2026-12-20 and changed only their size. The owner keeps them for the end of the visual polish, after every
-effect.
-
-- **Where:** `td.ui.enemy`: the families' `*Beings` and `*Being` files, `td.ui.being.BeingSketch`; judged on
-  `EnemyRosterSheets` and in play.
-- **Approach:** a request of its own when the effects are done, one family at a time by `jtd-visual-polish`, each
-  body's radius, states and marks kept, as the four bosses' bodies were redrawn (`FEATURE-board-clarity.md`, section 8).
 
 ## Architecture and correctness
 
@@ -354,7 +578,7 @@ one tone. Filling each band once saves 4 %, and painting it all into one picture
 
 **Where:** `td.ui.being.BeingPictures`, `FirstSightAllowance.affords` (a paint that has spent nothing affords one first
 sight of any size), `BeingPainter.paint`. At 2x, 2026-12-16: the Landslide 3.8 ms, the Pilgrimage 4.9, the Long Winter
-5.3, the Gale 5.4, the Blackout 9.5, the Citadel 9.7.
+5.3, the Blackout 9.5, the Citadel 9.7.
 **Approach:** paint a body's masses into its picture over several paints, as the ground of a coming mood is laid; until
 it is whole, the nearest heading stands in.
 
@@ -423,6 +647,12 @@ wave clock or the game time carried over from the first level, is not found.
 
 - **Where:** `PreviewBoard`'s `level` (`jtd-run`) and what `TowerCalm.wakeOf` reads (`WaveAnnouncer.tickOfWave`).
 - **Approach:** find with the debugger which clock carries over; check that a level loaded in the game starts it afresh.
+
+### The sheet of all families lacks a boss's turn, entrance and shield break
+
+- **Where:** `.claude/skills/jtd-run/families.py` (`ROWS`), `PreviewBoard` (`record`).
+- **Approach:** a `PreviewBoard` command that renders one still at a given moment of a boss's turn, then one cell for
+  each moment.
 
 ## Levels
 
