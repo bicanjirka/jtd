@@ -82,7 +82,7 @@ public final class UnchainedMechanic implements ScorcherMechanic {
     private static TermText cast(ScorcherFuel fuel, Breakout breakout) {
         TermText with = TermText.of("With ").plus(fuel.term()).plus(", for " + breakout.cost() + " units, ");
         return with.plus(switch (breakout) {
-            case HEAD -> hunt();
+            case DAEMON -> hunt();
             case DRAGON -> flight();
             case YETI -> whiteout();
         });

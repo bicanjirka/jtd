@@ -73,7 +73,7 @@ final class ScorcherSpellCaster {
     /** How the player aims the captive {@code breakout} sets loose. */
     static AimShape shape(Breakout breakout) {
         return switch (breakout) {
-            case HEAD -> AimShape.ENEMY;
+            case DAEMON -> AimShape.ENEMY;
             case DRAGON -> AimShape.LINE_FROM_CASTER;
             case YETI -> AimShape.CIRCLE;
         };
@@ -82,7 +82,7 @@ final class ScorcherSpellCaster {
     /** The spell Unchained is with the captive {@code breakout}. */
     static TowerTerm spell(Breakout breakout) {
         return switch (breakout) {
-            case HEAD -> TowerTerm.SOUL_HUNT;
+            case DAEMON -> TowerTerm.SOUL_HUNT;
             case DRAGON -> TowerTerm.DRAGON_FLIGHT;
             case YETI -> TowerTerm.WHITEOUT;
         };
@@ -109,7 +109,7 @@ final class ScorcherSpellCaster {
             boolean ready = this.ready();
             TowerSite site = ScorcherSpellCaster.this.site;
             return switch (this.breakout) {
-                case HEAD -> AimPreview.of(ready && aim.enemy().filter(EnemyMob::canBeTargeted).isPresent(),
+                case DAEMON -> AimPreview.of(ready && aim.enemy().filter(EnemyMob::canBeTargeted).isPresent(),
                         aim.enemy().<AimMark>map(AimMark.Unit::new).stream().toList());
                 case DRAGON -> AimPreview.of(ready,
                         List.of(DragonFlight.lane(site, ScorcherSpellCaster.this.captives.board(), aim.at())));

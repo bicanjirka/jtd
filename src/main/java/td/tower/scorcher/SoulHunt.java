@@ -16,7 +16,7 @@ import java.util.Set;
 
 /**
  * The Daemon's Soul Hunt: it rides one enemy and pours into it alone. When that prey is killed, whoever killed it,
- * the head eats its soul, burns hotter and leaps to the nearest enemy; where it lands, terror Dazes. It is over once a
+ * the Daemon eats its soul, burns hotter and leaps to the nearest enemy; where it lands, terror Dazes. It is over once a
  * prey outlives its stay or ends its walk unkilled, nobody is near enough to leap to, or the whole hunt has lasted its
  * longest, which stops a hunt through a swarm.
  */
@@ -55,7 +55,7 @@ final class SoulHunt implements LooseCaptive {
     private int souls;
 
     /**
-     * The head leaps from its {@code chains} onto {@code first}, pouring with {@code spec} and {@code stats} until the hunt
+     * The Daemon leaps from its {@code chains} onto {@code first}, pouring with {@code spec} and {@code stats} until the hunt
      * is over.
      */
     SoulHunt(FlameTouch touch, EnemyRegistry enemies, ScorcherSpec spec, TowerStats stats, int cellPixels, Vec2 chains,
@@ -101,7 +101,7 @@ final class SoulHunt implements LooseCaptive {
         return this.landedTicks >= STAY_TICKS || this.ticks >= LONGEST_TICKS;
     }
 
-    /** Its prey's walk is over: killed, its soul is eaten and the head lands on the nearest enemy; whether it did. */
+    /** Its prey's walk is over: killed, its soul is eaten and the Daemon lands on the nearest enemy; whether it did. */
     private boolean leaps() {
         if (!this.prey.wasKilled()) {
             return false;

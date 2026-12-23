@@ -62,7 +62,7 @@ final class LooseCaptives {
      */
     boolean breakLooseAt(ScorcherSpec spec, TowerStats stats, Vec2 over, Optional<EnemyMob> prey) {
         Optional<LooseCaptive> broken = spec.fuel().breakout()
-                .filter(breakout -> breakout != Breakout.HEAD || prey.filter(EnemyMob::canBeTargeted).isPresent())
+                .filter(breakout -> breakout != Breakout.DAEMON || prey.filter(EnemyMob::canBeTargeted).isPresent())
                 .map(breakout -> this.captive(breakout, spec, stats, over, prey));
         broken.ifPresent(captive -> this.loose.add(new Loose(spec.fuel(), captive)));
         return broken.isPresent();
@@ -73,7 +73,7 @@ final class LooseCaptives {
      * its weakest enemy; empty while there is none.
      */
     Optional<SpellAim> ownAim(Breakout breakout) {
-        return this.biggestCrowd().map(crowd -> breakout == Breakout.HEAD
+        return this.biggestCrowd().map(crowd -> breakout == Breakout.DAEMON
                 ? SpellAim.on(WEAKEST.selectFrom(this.visibleRound(crowd.position())).orElseThrow())
                 : SpellAim.at(crowd.position()));
     }
@@ -81,7 +81,7 @@ final class LooseCaptives {
     private LooseCaptive captive(Breakout breakout, ScorcherSpec spec, TowerStats stats, Vec2 over,
                                  Optional<EnemyMob> prey) {
         return switch (breakout) {
-            case HEAD -> new SoulHunt(this.touch, this.enemies, spec, stats, this.site.cellPixels(),
+            case DAEMON -> new SoulHunt(this.touch, this.enemies, spec, stats, this.site.cellPixels(),
                     new Vec2(this.site.centerX(), this.site.centerY()), prey.orElseThrow());
             case DRAGON -> new DragonFlight(this.site, this.touch, this.enemies, this.ground, this.board.get(), spec,
                     stats, over);

@@ -22,7 +22,7 @@ import java.util.function.Function;
 public enum ScorcherFuel {
     OIL(TowerTerm.OIL, Optional.of(Pool.of(EffectKind.BURN, false)), Optional.empty()),
     DAEMONS_BLOOD(TowerTerm.DAEMONS_BLOOD, Optional.of(Pool.of(EffectKind.SOULFIRE, true)),
-            Optional.of(Breakout.HEAD)),
+            Optional.of(Breakout.DAEMON)),
     DRAGONS_BREATH(TowerTerm.DRAGONS_BREATH, Optional.of(Pool.of(EffectKind.BURN, false)),
             Optional.of(Breakout.DRAGON)),
     YETIS_BREATH(TowerTerm.YETIS_BREATH, Optional.empty(), Optional.of(Breakout.YETI));

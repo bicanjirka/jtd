@@ -21,7 +21,7 @@ public sealed interface LooseMark {
      */
     record Hunt(Vec2 from, Vec2 at, Landing landing, int souls, int ticks) implements LooseMark {
 
-        /** The head moving {@code from} a tick ago to {@code at} now on its prey, as it broke loose. */
+        /** The Daemon moving {@code from} a tick ago to {@code at} now on its prey, as it broke loose. */
         static Hunt of(Vec2 from, Vec2 at, Landing landing, int souls) {
             return new Hunt(from, at, landing, souls, 0);
         }
@@ -33,7 +33,7 @@ public sealed interface LooseMark {
     }
 
     /**
-     * The head's landing on a prey.
+     * The Daemon's landing on a prey.
      *
      * @param leaptFrom   where it leapt from; where it landed for its first prey
      * @param ticks       how many ticks it has been on the prey since
