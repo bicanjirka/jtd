@@ -85,10 +85,9 @@ public final class HudControls {
     /**
      * Draws a control: a flat fill reacting to the mouse, its border, its icon or else its text, centred, and its
      * key chip in the top-left corner. A button has a neutral border; a tile is drawn as an upgrade node is, its accent
-     * for a border and its price on a tag hanging from its bottom edge. Hover brightens the border; selected, on a
-     * button and a tile alike, thickens it in the accent (a button's selected colour) and tints the fill toward it.
-     * A button with an icon and a
-     * row-style text (one with a tab) paints the icon first and the row beside it. Text keeps clear of a chip when
+     * for a border and its tag hanging from its bottom edge, one with none just as tall. Hover brightens the border;
+     * selected, on a button and a tile alike, thickens it in the accent (a button's selected colour) and tints the fill
+     * toward it. A button with an icon and a row-style text (one with a tab) paints the icon first and the row beside it. Text keeps clear of a chip when
      * there is room beside it.
      */
     static void paintControl(Graphics g, AbstractButton button, ControlFace face) {
@@ -103,7 +102,7 @@ public final class HudControls {
         g2.setColor(Hud.BACKGROUND);
         g2.fillRect(0, 0, width, height);
         float stroke = enabled && model.isSelected() ? Hud.STROKE_STRONG : Hud.STROKE;
-        int body = face.tag().isPresent() ? height - BuyTileLook.tagOverhang() : height;
+        int body = face.isTile() ? height - BuyTileLook.tagOverhang() : height;
         g2.setColor(fillFor(face, model, enabled));
         g2.fill(outline(width, body, 0f));
         g2.setColor(borderFor(face, model, enabled));

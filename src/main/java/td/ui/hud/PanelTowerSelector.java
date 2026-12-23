@@ -7,7 +7,6 @@ import td.tower.TowerFactory;
 import td.tower.TowerInspection;
 import td.ui.control.BuyTileLook;
 import td.ui.control.ControlFace;
-import td.ui.control.HudControls;
 import td.ui.control.HudToggleButton;
 import td.ui.control.PaintedIcon;
 import td.ui.paint.Hud;
@@ -40,7 +39,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
- * The tower toolbar: one tile per {@link TowerFactory.Type}, in enum order, bordered in the tower's colour with its
+ * The tower tiles of the toolbar: one per {@link TowerFactory.Type}, in enum order, bordered in the tower's colour with its
  * price on a tag on its bottom edge. A tower the player can't afford keeps its colours: its border dims and its price turns red. Its icon
  * is its {@link TowerMarks mark}.
  */
@@ -90,7 +89,7 @@ public class PanelTowerSelector extends JPanel implements EconomyListener {
             GridBagConstraints gridBagConstraints = new GridBagConstraints();
             gridBagConstraints.gridx = n;
             gridBagConstraints.gridy = 0;
-            gridBagConstraints.insets = new Insets(0, 0, 0, 6);
+            gridBagConstraints.insets = new Insets(0, n == 0 ? 0 : PanelToolbar.TILE_GAP, 0, 0);
             add(tile, gridBagConstraints);
         }
     }
@@ -193,7 +192,6 @@ public class PanelTowerSelector extends JPanel implements EconomyListener {
         setLayout(new GridBagLayout());
 
         setBackground(Hud.BACKGROUND);
-        setBorder(HudControls.panelBorder("Towers"));
         setForeground(Hud.FOREGROUND);
     }
 

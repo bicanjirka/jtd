@@ -261,8 +261,7 @@ public final class GameScreen {
         Color voice = Hud.voiceOf(level.cardColor());
         this.header.setVoice(voice);
         this.console.setVoice(voice);
-        HudControls.setPanelTitleColor(this.toolbar.shop(), voice);
-        HudControls.setPanelTitleColor(this.toolbar.spells(), voice);
+        HudControls.setPanelTitleColor(this.toolbar, voice);
         HudControls.setPanelTitleColor(this.dev, voice);
     }
 }

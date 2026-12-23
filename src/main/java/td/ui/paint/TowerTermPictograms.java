@@ -27,8 +27,8 @@ final class TowerTermPictograms {
             Map.entry("tower.patience", "F M7 3H17V4.6H7Z M7 19.4H17V21H7Z ; S M8 4.6C8 9 11.2 10.6 11.2 12C11.2 13.4 8 15 8 19.4 M16 4.6C16 9 12.8 10.6 12.8 12C12.8 13.4 16 15 16 19.4 ; F M9.4 19.2C9.4 17.2 12 16.4 12 15.2C12 16.4 14.6 17.2 14.6 19.2Z"),
             // Snap Shot: a bullet through a broken ring
             Map.entry("tower.snap_shot", "S M9.2 4.2A8.2 8.2 0 0 0 4.6 16.6 M14.8 19.8A8.2 8.2 0 0 0 19.4 7.4 ; F M3 19.6L16.8 7.2L19.4 9.6L5.4 21.4Z"),
-            // Long Shot: a long line to a reticle far off
-            Map.entry("tower.long_shot", "T M3.4 20.6L14.6 9.4 ; S O17.4 6.6 4.2 ; F O17.4 6.6 1.3 ; F M1.8 22.2L3.2 17.4L6.6 20.8Z"),
+            // Long Shot: a bullet in flight
+            Map.entry("tower.long_shot", "F " + SpellLooks.LONG_SHOT),
             // Pursuit: a reticle on a target running off
             Map.entry("tower.pursuit", "S O14.4 12 6 ; T M14.4 3.6V7 M14.4 17V20.4 M20.4 12H22.6 ; F O14.4 12 1.6 ; T M1.4 9.2H5.8 M1.4 14.8H5.8 M3 12H7.4"),
             Map.entry("tower.silver_round", "F M5.8 21V10C5.8 6.6 7.3 4.2 8.3 2.6C9.3 4.2 10.8 6.6 10.8 10V21Z ; X M5.8 13.4H10.8 ; F M17 3.4L18.2 7.3L22.1 8.5L18.2 9.7L17 13.6L15.8 9.7L11.9 8.5L15.8 7.3Z ; F M18.2 15.6L18.8 17.4L20.6 18L18.8 18.6L18.2 20.4L17.6 18.6L15.8 18L17.6 17.4Z"),
@@ -56,8 +56,8 @@ final class TowerTermPictograms {
             Map.entry("tower.lit", "F O12 12 3.4 ; S O12 12 6.8 ; T M12 1.6V3.6 M12 20.4V22.4 M1.6 12H3.6 M20.4 12H22.4 M4.6 4.6L6 6 M18 18L19.4 19.4 M4.6 19.4L6 18 M18 6L19.4 4.6"),
             // Light
             Map.entry("tower.light", "=tower.lit"),
-            // Lightfall
-            Map.entry("tower.lightfall", "S O12 15.4 6.2 ; F O12 15.4 2.6 ; T M12 1.6V6.6 M9.4 4.4L12 7L14.6 4.4"),
+            // Lightfall: a sparkle coming down on a pool of light
+            Map.entry("tower.lightfall", "F " + SpellLooks.LIGHTFALL),
             // Radiance
             Map.entry("tower.radiance", "F O12 12 2.6 ; T M12 3V7 M12 17V21 M3 12H7 M17 12H21"),
             // Spotlight
@@ -86,10 +86,10 @@ final class TowerTermPictograms {
             Map.entry("tower.alarm", "F M12 3.4C8.8 3.4 6.8 6 6.8 9.4V14L4.8 17.2H19.2L17.2 14V9.4C17.2 6 15.2 3.4 12 3.4Z ; F O12 19.4 1.9 ; T M2.6 5.4C2 7.6 2 9.8 2.6 12 M21.4 5.4C22 7.6 22 9.8 21.4 12"),
             // Ice Wake
             Map.entry("tower.ice_wake", "=effect.chill"),
-            // Eagles: a bird on wide wings
-            Map.entry("tower.eagles", "F M2 8.6C5.4 7 9 7.8 12 11.6C15 7.8 18.6 7 22 8.6C18.4 9.4 15.2 12 13.4 15.8L12 18.6L10.6 15.8C8.8 12 5.6 9.4 2 8.6Z"),
-            // Ice Shockwave: a ring going out round a stone
-            Map.entry("tower.ice_shockwave", "F O12 12 2.6 ; S O12 12 6.2 ; T O12 12 9.6"),
+            // Eagles: an eagle's hooked head
+            Map.entry("tower.eagles", "F " + SpellLooks.EAGLES),
+            // Ice Shockwave: shards bursting out round a hollow
+            Map.entry("tower.ice_shockwave", "F " + SpellLooks.ICE_SHOCKWAVE),
             // Flame
             Map.entry("tower.flame", "F M12 2C12 2 19.5 8 19.5 14.2A7.5 7.5 0 0 1 4.5 14.2C4.5 10.8 6.6 8.6 8.2 7.2C8.6 9.6 9.8 11 11 11.4C10.4 8.2 10.9 4.8 12 2Z ; K M12 9.6C12 9.6 16.2 13 16.2 16A4.2 4.2 0 0 1 7.8 16C7.8 13 12 9.6 12 9.6Z ; D M12 11.4C12 11.4 14.8 13.8 14.8 16A2.8 2.8 0 0 1 9.2 16C9.2 13.8 12 11.4 12 11.4Z"),
             // Oil

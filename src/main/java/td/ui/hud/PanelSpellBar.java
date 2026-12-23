@@ -6,7 +6,6 @@ import td.term.TermText;
 import td.tower.TowerFactory;
 import td.ui.control.BuyTileLook;
 import td.ui.control.ControlFace;
-import td.ui.control.HudControls;
 import td.ui.control.HudToggleButton;
 import td.ui.control.PaintedIcon;
 import td.ui.control.TileTag;
@@ -51,7 +50,6 @@ public final class PanelSpellBar extends JPanel {
     /** The most slots a level can have: its two spells and one per tower type. */
     private static final int MOST_SLOTS = 2 + TowerFactory.Type.values().length;
     private static final int ICON_SIZE = Math.round(BuyTileLook.SIZE);
-    private static final int TILE_GAP = 6;
     /** How long a tile's border shows a press it could not take, or a cast the engine refused. */
     private static final int FLASH_MILLIS = 300;
     /** What a level's own spells wear, apart from every tower's colour. */
@@ -72,7 +70,6 @@ public final class PanelSpellBar extends JPanel {
         setLayout(new GridBagLayout());
         setBackground(Hud.BACKGROUND);
         setForeground(Hud.FOREGROUND);
-        setBorder(HudControls.panelBorder("Spells"));
         int side = Math.round(BuyTileLook.SIZE);
         Dimension size = new Dimension(side, side + BuyTileLook.tagOverhang());
         for (int i = 0; i < MOST_SLOTS; i++) {
@@ -88,7 +85,7 @@ public final class PanelSpellBar extends JPanel {
             GridBagConstraints at = new GridBagConstraints();
             at.gridx = i;
             at.gridy = 0;
-            at.insets = new Insets(0, 0, 0, TILE_GAP);
+            at.insets = new Insets(0, i == 0 ? 0 : PanelToolbar.TILE_GAP, 0, 0);
             add(tile, at);
             this.tiles[i] = tile;
         }

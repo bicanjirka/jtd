@@ -221,7 +221,10 @@ Seen with every polished family on one floor at one scale, and in no package of 
 - Lightfall's pip, ready at 1x, reads as a plus over a line;
 - Backlash's arrowheads are clear only at 2x;
 - Lightfall, Arc and Soul Hunt are weak at 1x while charging;
-- Arc has two pictures: its node and pip show the Stormcaller's coil, its term two balls joined by lightning.
+- Arc has two pictures: its node and pip show the Stormcaller's coil, its term two balls joined by lightning;
+- Thunderstrike's pip is a bare bolt, its term and node a cloud with a bolt; Unchained's pip is three claws, its term and
+  node a broken chain;
+- Fourth Shot's node (three rounds and a spark) and its term (a round in a ring) are two pictures.
 
 - **Where:** `SpellLooks`, `PerkPictograms` (`burst.arc`), `UpgradeTree.artNodeOf`, `TowerTermPictograms` (`tower.arc`).
 - **Approach:** for Arc, give the node its own art, then cut the pip from it; the others only if the owner asks.

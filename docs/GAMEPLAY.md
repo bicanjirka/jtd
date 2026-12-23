@@ -175,7 +175,7 @@ the other right. Where the builds are the two members of a cluster (the Burst's 
 nodes share slots: a slot shows the picked side's node, the hovered side's while you hover one, and a dashed `?`
 before either is picked. The members of a cluster that follows another may stand so too, one slot each: a follow-up
 shows only once the member it follows is picked (the Scorcher's captives' nodes). Every numeral, I to IV, stands in
-the tier band's strip, never in a node. A tower in the Towers bar is drawn as a node is, its price on the tag at its foot. A small badge on a node's corner stands for a need more than a tier below. Selecting a Beacon marks every
+the tier band's strip, never in a node. A tower in the Spells & Towers panel is drawn as a node is, its price on the tag at its foot. A small badge on a node's corner stands for a need more than a tier below. Selecting a Beacon marks every
 tower in its light with a small gold diamond.
 
 ```mermaid
@@ -246,7 +246,7 @@ target and untouched, its effects standing still, and still of its round, which 
 walks in again from the start of its lane with the health and every effect it left with. A shot flying at it does as
 at an enemy that hid. A circle over nobody it may take is refused, and `z` gives the round's cast back.
 
-The spell bar left of the tower tiles has a tile for each of the level's spells, keyed `1` and `2`, then one for each
+The spell bar, left of the tower tiles in the Spells & Towers panel, has a tile for each of the level's spells, keyed `1` and `2`, then one for each
 tower type with such a spell, in the order they were first built, keyed `3` on in the toolbar's order. Its count is how
 many of those towers hold a charge, or how many casts a level's stock holds; a level's spell not open yet shows no
 count, and its tooltip says the round it opens with. The tower that casts is the selected one if
