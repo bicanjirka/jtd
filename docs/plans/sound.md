@@ -5,7 +5,7 @@
 > day and brought in step with a verification after it. No build, test or game was run for it. No agent can hear, so nothing here says that any sound is good.
 
 **Progress:** none. The owner has heard rounds 1 to 3, kept all 56 sounds of the first set and answered every question.
-Two things still wait for the owner: the pick between two placements of the sliders, which phase 8 needs, and the sounds of
+The owner picked placement A for the sliders ("The header's seam"). One thing still waits for the owner: the sounds of
 the rest of the level, which phase 11 needs once they are made and kept.
 
 Marks: ✅ settled, ❔ open, ⭐ the recommended option. "Q3" is a question of the request. **Every type name here is new
@@ -169,8 +169,8 @@ flowchart TD
 | `td.sound.mix` | what is heard of a scene: policy, music, arithmetic | `sound.scene`, `board`, `util` |
 | `td.sound.play` | the machine: thread, outputs, files, decoder | `sound.mix`, `sound.scene`, `util` |
 
-**71 types.** "Lines" are estimated one type at a time, with the trial's sizes as the measure (its mixer took 278 lines) and
-today's frame builders beside them (29 to 473 lines). "Ph." is the phase that makes the type.
+**72 types.** "Lines" are estimated one type at a time, with the trial's sizes as the measure (its mixer took 278 lines) and
+today's frame builders beside them (29 to 576 lines). "Ph." is the phase that makes the type.
 
 ### `td.sound.scene`: 11 types, 415 lines
 
@@ -261,7 +261,7 @@ fields of `SoundLog` that the EDT shares ("Threading"). None knows a thread, a f
 | `LineOutput` | class | the only file that names `javax.sound` for playing. Sound thread | 110 | 3 |
 | `NullOutput` | class | takes a block and waits for the 10 ms it lasts, since the line's own wait is the thread's only pace | 45 | 3 |
 
-### In today's packages: 7 types, 695 lines
+### In today's packages: 8 types, 785 lines
 
 | Type | Kind | Does | Lines | Ph. |
 |---|---|---|---|---|
@@ -270,7 +270,8 @@ fields of `SoundLog` that the EDT shares ("Threading"). None knows a thread, a f
 | `td.ui.hud.DevSoundSection` | class | the dev panel's Sound row, on plain strings and callbacks | 130 | 5 |
 | `td.ui.control.HudSlider` | class, a `JSlider` | the fourth kind of control | 130 | 8 |
 | `td.ui.control.SliderTrack` | record | a slider's value from a pixel and a pixel from a value | 60 | 8 |
-| `td.ui.hud.SoundSwitches` | class | the mute and the two sliders, on plain values and callbacks | 110 | 8 |
+| `td.ui.hud.SoundSwitches` | class | the "Sound" button, the mute and the two sliders, on plain values and callbacks | 110 | 8 |
+| `td.ui.hud.SoundPanel` | class, a `JPanel` | the opened panel: hangs under its anchor on the popup layer and takes itself down ("The header's seam") | 90 | 8 |
 | `td.tower.aerie.MissileHit` | record | `Vec2 at`, `int tick`: a hit kept for a moment | 15 | 6 |
 
 ## The seams
@@ -303,13 +304,13 @@ the mood of that frame, the scene. The first two are the calls `LoopDriver.rende
 
 ### Every existing file that changes
 
-**30 files, about 250 lines** for the first set, counted file by file with estimated lines: 25 files and 185 lines of the game's Java,
+**32 files, about 256 lines** for the first set, counted file by file with estimated lines: 27 files and 191 lines of the game's Java,
 5 of the build and the tools. The table counts `src/main`, the build's files and one tool. Beside it one test changes, `LoopDriverTest`, in three places (phase 1).
 
 | File, under `src/main/java/td/` unless it says otherwise | Change | Pattern it follows | Lines | Ph. |
 |---|---|---|---|---|
 | `LoopDriver` (245 lines) | takes a `RenderPulse<F>` in place of the `FrameSource<F>`; `render` calls `run` and publishes both; `scene()` beside `frame()`; `reset()` publishes the silent scene | `frame()` | ±14 | 1 |
-| `GameLoop` | `double speedMultiplier()`, any thread. The speed is kept nowhere else | `animationSeconds()` | +5 | 1 |
+| `GameLoop` | `double speedMultiplier()`, any thread. Sound keeps no copy of the speed | `animationSeconds()` | +5 | 1 |
 | `result/LevelResult` | a component `decidedAt`, and `withDecidedAt` | its other `withX` | ±12 | 1 |
 | `LevelResults` | passes the tick it is already given | | +1 | 1 |
 | `PerformanceHarness` (513) | `build` calls `RenderPulse.run(...).frame()` where it called `buildFrame` | | ±14 | 1 |
@@ -325,7 +326,8 @@ the mood of that frame, the scene. The first two are the calls `LoopDriver.rende
 | `tower/aerie/AerieTower` | passes the tick on from `Guide.land`, which has it; keeps the tick a missile last left, at both places that launch; `settle` forgets old hits; two accessors | `stirredAt` | +14 | 6 |
 | `tower/obelisk/ObeliskTower` | `boolean holdsAnyone()` over `fight.inside` | `addRuneReached`, which reads `fight.inside` for the frame build; in shape `silences()` | +4 | 6 |
 | `ui/hud/GameScreen` | `onWindowEntered`, and `windowActivated` in the listener that is there | `onWindowLeft` | +10 | 8 |
-| `ui/hud/ViewSwitches` | holds `SoundSwitches`. ❔ What it hands the header is open ("The header's seam") | its two switches | +14 | 8 |
+| `ui/hud/ViewSwitches` | holds `SoundSwitches`; `buttons()` hands out its button as the third; passes the voice on ("The header's seam") | its two switches | +14 | 8 |
+| `ui/hud/PanelHeader` (356), `ui/hud/PanelGameConsole` | the right part grows by the new button; `setVoice` passes the voice on to the switches; the console's comment on the speed buttons' width | `setVoice` | +5, ±1 | 8 |
 | `ui/control/HudControls` | the sentence that names the kinds of control | | ±3 | 8 |
 | `checkstyle-imports.xml` | the map ([`sound/phases.md`](sound/phases.md)) | | +50 | 1 to 3 |
 | `checkstyle.xml` | `uiOnly` and `frameBuildLambda` widened; the control rule bans `new JSlider` and names four kinds (the owner's yes) | | ±8 | 1, 8 |
@@ -337,35 +339,42 @@ the mood of that frame, the scene. The first two are the calls `LoopDriver.rende
   which `TowerDefense` already hears, passes the refusal on.
 - **The deciding tick** goes into `LevelResult`, whose figures are "as of the tick that decided it": `LevelResults.of` is given that
   tick today. `RoundState` was the other place; it is copied on every change of a round, so it would carry the tick through
-  eight copies for one reader.
+  six copies for one reader.
 - **`GameScreen.onWindowLeft` holds one `Runnable`**, which the spells use. `TowerDefense` hands it one that calls both.
 - **The Burst's change is seen as well:** the last blast and bolt of a wave are drawn, as the Mortar's already are. The owner wants it
   (Q21). No rule of ADR 0021 is touched, since nothing in the game reads a kept moment (ADR 0027). The line on fight state in
   `td/tower/CLAUDE.md` gets the exception.
 - **The rest of the level (phase 11)** adds six files and about 24 lines: `RuneStriker`, and for the five marks of Q21 `BurstHexes`,
-  `ShatterBurst`, `AerieIce`, `ScorcherIce`, `ShadowCaster`; `ObeliskTower` and `AerieTower` once more. In all 36 files, about 275 lines.
+  `ShatterBurst`, `AerieIce`, `ScorcherIce`, `ShadowCaster`; `ObeliskTower` and `AerieTower` once more. In all 38 files, about 281 lines.
 
 **How many other types a class may know (at most 30):**
 
 | Class | Knows today | What the plan does |
 |---|---|---|
 | `PerformanceHarness` | 29 | learns `RenderPulse`: 30, full. It names no type of `td.sound`, since it calls `.frame()` on what `run` returns |
-| `PanelHeader` | 30, full | ❔ open until the pick: "The header's seam". It has no room for another type |
+| `PanelHeader` | 30, full | stays at 30: the new button comes in the list of `HudButton`s it already loops over ("The header's seam") |
 | `AerieTower` | 28 | learns `MissileHit`: 29 |
 | `TowerSoundings` | new | about 20: the visitor's types, seven readers |
 | `BurstSoundings`, the widest reader | new | about 16 |
 | `TowerDefense` | 44, a listed debt | learns `RenderPulse` and `GameSound`. The debt list does not grow |
 
-### The header's seam ❔
+### The header's seam
 
-**Open until the owner picks between C's two placements.** It closes with the pick, before phase 8 is built: this section then names, for the picked
-placement, the type, its lines and `PanelHeader`'s count of known types. What the code says today: `ViewSwitches.buttons()` is a `List<HudButton>`,
-and `PanelHeader` loops over it by that type. `HudButton` and `HudToggleButton` are two final classes, neither a kind of the other.
+✅ **The owner picked placement A** (2026-12-23): a "Sound" button beside the two view switches, which opens a small panel with the mute and the
+two sliders. The facts are C's, read from the code (`controls-a.png` beside this plan shows it).
 
-| Placement | What fits | What is open |
-|---|---|---|
-| **A ⭐** a "Sound" button that opens a small panel | the button is a `HudButton`, so the header learns nothing | what holds the opened panel: a type, its owner and its lines, which no count here holds yet |
-| **B** all three in the header | not the list as it is: the mute is a `HudToggleButton`, the volumes are `HudSlider`s | what `buttons()` hands out instead, so that the header lays them out without learning a type |
+| What | How |
+|---|---|
+| The button | a `HudButton` that `SoundSwitches` makes; `ViewSwitches.buttons()`, still a `List<HudButton>`, hands it out as its third. `PanelHeader` loops over that list as today and learns no type: it knows 30 and stays at 30 |
+| Its words | "Sound", and "Sound Off" while muted, as the two view switches show their state; held at the wider text's width, as `ModeSwitch` holds its button |
+| The header's width | the right part is as wide as the console today and already over-full. It grows by the new button and its gap: `PanelHeader.speedButtons()` adds the button's preferred width to `PanelGameConsole.WIDTH`, so no chip covers a glyph. The comment in `PanelGameConsole` that says the speed buttons are as wide as the console is corrected |
+| The opened panel | a new type, `td.ui.hud.SoundPanel`: the mute and the two labelled sliders in the HUD's look. It hangs on the popup layer of its anchor's root pane (`SwingUtilities.getRootPane(anchor).getLayeredPane()`, as `td/ui/hud/SuggestionList.java` does), under the button, placed by `TooltipPlacement`; a press outside it, Escape or the button again takes it down, as `td/ui/sheet/ConfirmPopup.java` closes. Built once, shown and hidden |
+| Who owns it | `SoundSwitches` makes the button and the panel and holds the values and callbacks; `ViewSwitches` holds `SoundSwitches`. Neither `PanelHeader` nor `GameScreen` learns `SoundPanel` |
+| The keyboard | the sliders are reached with Tab while the panel is open; Enter, Escape or a Tab past the last slider takes the panel down and gives the focus back to the window, by the callback of `mix.md`, "The slider" |
+| The accent | `Hud` has no accent colour: the knob, the filled part and the lit mute take the level's voice, as the selected speed button does. `PanelHeader.setVoice` passes it on to `ViewSwitches`, which it already knows |
+
+- **What it covers:** the panel is about 203 by 92 pixels and lies over the top right of the Info pane, never over the board.
+- **How it looks is cheap to change** (the owner, 2026-12-23): the placement, the words and the sizes are decided here and listed in the build's report for the owner to look at together at the end.
 
 ### Start and stop
 
@@ -475,9 +484,9 @@ One place for each figure; other documents cite this table.
 
 | What | The first set, 56 sounds | All that is built for The Storm Ridge, 102 | How known |
 |---|---|---|---|
-| New types | 71 | 71, and one more if phase 11 needs a reader for zones and auras | counted above |
-| New Java | 5,745 lines | about 6,135 | estimated, a type at a time: scene 415, listen 1,440, mix 2,290, play 905, in today's packages 695. The rest adds 46 values, 46 rows and about 300 lines of reads |
-| Existing files changed | 30, about 250 lines | 36, about 275 lines | files counted, lines estimated |
+| New types | 72 | 72, and one more if phase 11 needs a reader for zones and auras | counted above |
+| New Java | 5,835 lines | about 6,225 | estimated, a type at a time: scene 415, listen 1,440, mix 2,290, play 905, in today's packages 785. The rest adds 46 values, 46 rows and about 300 lines of reads |
+| Existing files changed | 32, about 256 lines | 38, about 281 lines | files counted, lines estimated |
 | of them the game's rules code | 5 files in `td.tower`, about 52 lines, and `LevelResult`, 12 | 11 files in `td.tower`, about 76, and the same 12 | the same |
 | New tests | 10 classes, about 1,300 lines | the same | estimated, below |
 | Tools | `ship.py` 220 lines; the preview about 1,090: 580 in phase 2, then the mode `line` 40 (phase 3), a play's acts 30 (phase 7) and eleven more scene scripts of about 40 each (five in phase 4, two in 9, four in 10) | the same, and about 40 for each script phase 11 needs | estimated. The 580: `SoundPreview` 170, `SceneScripts` 40, `PlayScripts` 170, `WavOutput` 80, three scripts 120 |
@@ -643,12 +652,12 @@ flowchart LR
 | 5 | sounds are tried without a build | 1 | 130 | - | nothing |
 | 6 | every tower's shot and hit, enemies, ambience | 12 | 720 | 80 | nothing |
 | 7 | building, buying, selling, refusals; which spell is ready | 2 | 165 | - | nothing |
-| 8 | the mute and two sliders. **From here sound is on at the first start** | 3 | 300 | 50 | **the owner's pick between C's pictures**, and the header's seam written down after it |
+| 8 | the mute and two sliders. **From here sound is on at the first start** | 4 | 390 | 50 | nothing: the owner picked placement A, and the header's seam is written down |
 | 9 | the level's music | 5 | 500 | 90 | nothing |
 | 10 | the twins' fight | 1 | 190 | 260 | nothing |
 | 11 | every upgrade, spell and enemy of the level | - | about 390 | - | **the owner's keep**: a cue enters the table only with its files |
 | 12 | the docs, the live pass | - | - | - | the owner's last listening |
-| | **Together** | **71** | **5,745, then 390** | **1,300** | |
+| | **Together** | **72** | **5,835, then 390** | **1,300** | |
 
 **Side by side, once phase 1 stands:** 2 → 3, 4, 9 in `mix` and `play`, and 6 → 7 in `listen`, share no file but `TowerDefense`, the import map and the docs `DESIGN` and `TOOLING`. Within
 the first, 4 and 9 both add their own steps to `SoundDesk`, each at its numbered place ([`sound/mix.md`](sound/mix.md), "One block"). The

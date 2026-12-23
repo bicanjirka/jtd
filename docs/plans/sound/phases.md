@@ -86,7 +86,7 @@ output, the model-made files are left out and the owner is asked. The two texts 
 - **Makes:** `docs/plans/sound/controls-a.png`, `controls-b.png`: a mute and two sliders at real size, at the window's opening width and narrowed.
   **A ⭐** a "Sound" button beside the two view switches, which opens a small panel with the mute and the sliders. **B** all three in the header itself, whose buttons already fill the width.
 - **Edits:** nothing. A throwaway drawing over a real screenshot is enough.
-- **Proved by:** the owner's pick, which phase 8 waits for. After it `../sound.md`, "The header's seam", is written for the picked placement, before phase 8 is built.
+- **Proved by:** the owner's pick: **A** (2026-12-23). `../sound.md`, "The header's seam", is written for it.
 
 ## Phase 1: the scene
 
@@ -242,11 +242,11 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 ## Phase 8: the controls
 
 - **After it:** a mute and two sliders, silence while the window is not in front. **Sound is on at the first start.**
-- **❔ Open until the owner's pick of C:** what `ViewSwitches` hands the header, or what holds the opened panel (`../sound.md`, "The header's seam"). It is written there before this phase is built. The slider and its track wait for nothing.
-- **Makes** (3 types, 300 lines): `td/ui/control/HudSlider.java`, `td/ui/control/SliderTrack.java`, `td/ui/hud/SoundSwitches.java`; `SliderTrackTest` (50).
-- **Edits:** `td/ui/hud/ViewSwitches.java`, `td/ui/hud/GameScreen.java`, `td/ui/control/HudControls.java`, `td/TowerDefense.java`, `td/GameSound.java`, `td/PlayerSettings.java`,
+- **The owner picked placement A:** what `ViewSwitches` hands the header and what holds the opened panel is `../sound.md`, "The header's seam".
+- **Makes** (4 types, 390 lines): `td/ui/control/HudSlider.java`, `td/ui/control/SliderTrack.java`, `td/ui/hud/SoundSwitches.java`, `td/ui/hud/SoundPanel.java`; `SliderTrackTest` (50).
+- **Edits:** `td/ui/hud/ViewSwitches.java`, `td/ui/hud/PanelHeader.java`, `td/ui/hud/PanelGameConsole.java` (a comment), `td/ui/hud/GameScreen.java`, `td/ui/control/HudControls.java`, `td/TowerDefense.java`, `td/GameSound.java`, `td/PlayerSettings.java`,
   `checkstyle.xml` (the rule on controls: `JSlider` joins the pattern, and the message reads "Every control is a HudButton, a HudToggleButton, a HudTextField or a HudSlider."), `docs/GAMEPLAY.md`, `docs/UI.md`.
-- **Needs:** 3; C, the owner's pick and the header's seam written down after it.
+- **Needs:** 3; C.
 - **Proved by:** the test, and the panel rendered off screen to a picture at real size, dim and focused too. The live wiring waits for the end.
 
 ## Phase 9: the level's music

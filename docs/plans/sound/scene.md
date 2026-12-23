@@ -103,8 +103,8 @@ for the first pilot's rule there are two more throws of the Burst and the hits `
 | `boss.thunder.rumble` | a `THUNDER` with `validTarget()`, `definition().disruption()` present, not `inDaylight()` | `id()` | - | while | loop | as is |
 | `boss.thunder.clap` | the `THUNDER`'s `moments().lastAbilityCast()`, family `HEX` | `id()` | its `tick()` | while it lives | always | as is |
 | `boss.lightning.sprint` | the `LIGHTNING`'s `lastAbilityCast()`, family `BOON` | `id()` | its `tick()` | 20 ticks | crowd, few | as is |
-| `boss.twin.falls` | the survivor's `mechanic(MobKinCallBack.class)` with `rising()` present; `ticksSince(KIN_FELL, T)` | the survivor's `id()` | its tick | while rising | always | as is. Placed where the other fell |
-| `boss.bond.count` | the same, and `phaseTurn()` not on: `(int) (waited(BOND) × 10) + 1` | the survivor's `id()` | 1 to 10 | while rising | always | as is. The number picks the take, in order; with fewer than ten the last one repeats. Each number is the *start* of a second, since `waited(BOND)` reaches 1 only on the tick of the rebirth, when `rising()` is empty: so all ten are seen |
+| `boss.twin.falls` | the survivor's `appearance().mechanic(MobKinCallBack.class)` with `rising()` present; `ticksSince(KIN_FELL, T)` | the survivor's `id()` | its tick | while rising | always | as is. Placed where the other fell |
+| `boss.bond.count` | the same, and `phaseTurn()` not on: `(int) (appearance().waited(AbilityTerm.BOND) × 10) + 1` | the survivor's `id()` | 1 to 10 | while rising | always | as is. The number picks the take, in order; with fewer than ten the last one repeats. Each number is the *start* of a second, since `waited(BOND)` reaches 1 only on the tick of the rebirth, when `rising()` is empty: so all ten are seen |
 | `boss.reborn` | a living twin with a `caller()` | `id()` | - | while it lives | always | as is |
 | `boss.end` | every twin listed is dead, two at least, none `LEAKED` | the newest dead one's `id()` | its `DEATH` tick | until the next wave | always | as is |
 
@@ -147,8 +147,8 @@ The owner's rule: "the first pilot will be same for all towers, shooting sound, 
 
 | Id | Reads, through `TowerVisitor` | Number | Listed | Tier | Change |
 |---|---|---|---|---|---|
-| `tw.sniper.shot` | the newest `firedAt()` in `bulletsInFlight()`, and in `recentShots()` those with an empty `hop()`; both without shots whose `shot().cast()` is true, which are a Snap or a Long Shot and sound as such | that tick | 20 ticks | crowd, few | as is |
-| `tw.sniper.hit` | the newest of `recentShots()` with an empty `hop()`, `struck()` true and `shot().cast()` false | its `landedAt()` | 20 ticks | crowd, few | as is |
+| `tw.sniper.shot` | the newest `firedAt()` in `bulletsInFlight()`, and in `recentShots()` (a `ShotTrace`: its `bullet().firedAt()`) those with an empty `hop()`; both without shots whose `shot().cast()` is true (`bullet().shot().cast()` on a trace), which are a Snap or a Long Shot and sound as such | that tick | 20 ticks | crowd, few | as is |
+| `tw.sniper.hit` | the newest of `recentShots()` with an empty `hop()`, `struck()` true and `bullet().shot().cast()` false | its `landedAt()` | 20 ticks | crowd, few | as is |
 | `tw.burst.throw`, `.stormcaller`, `.hexer`: three cues | the last of `scene().stonesInFlight()`; `fork()` picks the cue | its `flight().firedAt()` | while the stone flies, 20 ticks at most | crowd, many | as is |
 | `tw.burst.splash` | the last of `scene().recentBlasts()` | its `tick()` | 20 ticks | crowd, many | `BurstBlasts.endFight` keeps the blasts |
 | `tw.burst.arc` | the same blast, while `fork()` is `STORMCALLER` | its `tick()` | 20 ticks | crowd, many | the splash's |
@@ -208,7 +208,7 @@ The source is the enemy's `id()`, which is never given twice (`EnemyRoster`). Th
 | `ui.upgrade` | `upgrades().owned().size()`, when above 0 | its cell | that count | while it stands | own act | as is. A tier's own node is never owned (`UpgradeTree.isGranted`), so a tier is not taken for a purchase |
 | `ui.tier` | `tierRise()`, once it has risen | its cell | `atTick()` | while the tower stands | announcement | as is: a tier opens by XP, not by a click |
 | `ui.sell` | `towers().departed()` | its cell | `atSeconds()` in milliseconds | 3 s, the roster's own | own act | as is: `noteDepartures` has stamped it before the frame |
-| `ui.refuse` | the payment: `EconomyListener.paymentRefused`, on either thread. A spell: `spells().bar()`, a slot's `refusals()` | game; the slot's `source().key()` | from the queue, not in the scene; that count | -; while the slot is there | own act | as is: `TowerDefense`, which hears the ledger already, calls a method of `GameSound`, and that puts `SoundRequest.Refused` into the queue. The payment sounds from phase 3 on, the spell from phase 7 |
+| `ui.refuse` | the payment: `EconomyListener.paymentRefused`, on either thread. A spell: `spells().bar()`, a slot's `refusals()` | game; the slot's `source().word()` | from the queue, not in the scene; that count | -; while the slot is there | own act | as is: `TowerDefense`, which hears the ledger already, calls a method of `GameSound`, and that puts `SoundRequest.Refused` into the queue. The payment sounds from phase 3 on, the spell from phase 7 |
 | `ui.spell.ready.<spell>`, eleven cues | `spellCaster()`: `offer().spell()` picks the cue; `offer().readySince()`, when above 0 | its cell | that tick | while the tower has it | announcement | as is |
 
 - A purchase of several nodes in one click raises the count once: one sound.
@@ -228,8 +228,8 @@ The source is the enemy's `id()`, which is never given twice (`EnemyRoster`). Th
 - **Two different spells ready at once are both heard**, since each cue has its own gap and cap. Two towers ready with the same spell within the
   gap are one sound.
 - A spell that casts itself, such as Snap Shot or Thunderstrike, is never announced as ready.
-- **The level's own spells.** The Storm Ridge has none. The Rift's two (the Tether, which `main` has since renamed Morale, and the Breach) are read from
-  `spells().bar()`: a slot of the level with `ready()` above 0, its source the slot's key, with no number. Their two cues come with that level.
+- **The level's own spells.** The Storm Ridge has none. The Rift's two (Morale and the Breach) are read from
+  `spells().bar()`: a slot of the level with `ready()` above 0, its source the slot's `source().word()`, with no number. Their two cues come with that level.
 - **A ready spell is the tick its charge filled** (`AbilityCharge.readySince`), not the bar's count. So a tower that thaws is
   silent, since its tick is the old one. A level's spell whose stock grows by one with each round won would be silent too: the level's spells
   count only as they become ready. A charge that a wave starts with has no tick, and is silent.

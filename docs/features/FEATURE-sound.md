@@ -19,8 +19,8 @@
 
   | | The first 56 sounds | All 102 that are built for The Storm Ridge |
   |---|---|---|
-  | Changed in today's code | 30 files, about 250 lines; 5 of the files and about 52 lines among the towers, one record of a level's result; the game's rules read none of it | 36 files, about 275 lines |
-  | New code | 71 types, about 5,700 lines, and 1,300 lines of tests | about 6,100 lines |
+  | Changed in today's code | 32 files, about 256 lines; 5 of the files and about 52 lines among the towers, one record of a level's result; the game's rules read none of it | 38 files, about 281 lines |
+  | New code | 72 types, about 5,800 lines, and 1,300 lines of tests | about 6,200 lines |
   | Audio files in the repository | 15.2 MiB in 152 files (measured) | about 25 to 27 MiB |
   | Memory, once a level with all its music has been played | 80 MB (counted); two more threads | about 126 to 149 MB |
 
@@ -36,7 +36,6 @@ Mark: ✅ settled. A path that starts with `study/` or `reports/`, or a bare nam
 
 | What | What it opens |
 |---|---|
-| Pick one of two placements of the volume sliders, once they are drawn | the plan's phase with the controls |
 | Play the game between the plan's phases and listen: first, whether a click sounds late | the next phase, and the numbers tuned by ear |
 | Judge the sounds of the rest of the level, as their rounds are made | those sounds; none is shipped without a "keep" |
 
@@ -387,7 +386,8 @@ estimates about 25 to 27 MiB for all of The Storm Ridge and would think again at
   come out the same again.
 
 **Q4 ✅ What can the player change?** A mute and two volumes: music; effects together with ambience. Each volume is a slider, the
-owner's choice after the review. The header's buttons already fill its width, so two placements are drawn first to pick from.
+owner's choice after the review. The header's buttons already fill its width, so two placements were drawn, and the owner picked the one with a
+"Sound" button that opens a small panel (Dec 23, 2026). How it looks is cheap to change and is looked at again at the end.
 
 **Q5 ✅ What does raised speed do to sound?** The music keeps its tempo, and the crowd is limited in real time. At super fast the sounds
 heard many times a second fall silent and the rarer ones are spaced wider.
