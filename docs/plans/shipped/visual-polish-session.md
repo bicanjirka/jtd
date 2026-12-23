@@ -397,3 +397,10 @@ End with report.md (section 10).
   Rejected: switching on published benchmarks alone; keeping Fable as the only judge of pictures.
 - **Ranks in bands.** Context: a Grunt is 10 to 14 px across at 1x. Decision (owner): three bands at 1x, five steps at
   2x, the badge exact. Rejected: five silhouettes at 1x.
+- **Every rank of the ladder is drawn** (owner, in the session). Context: the levels send only some ranks of some
+  looks. Decision: each redrawn look has all five ranks, judged on the ranks sent today and on the ladder's top.
+  Rejected: drawing only what a level sends.
+- **The session ended on its own** (owner, in the session: "continue autonomously by existing rules"). From the five
+  families on, what the plan, the pick and earlier answers settle was decided by the orchestrator and said in
+  `report.md`; the families and the enemies' foundation were joined with `session` on one branch and measured there,
+  and `main` was fast-forwarded to that tip.
