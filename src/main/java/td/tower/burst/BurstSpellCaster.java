@@ -3,7 +3,6 @@ package td.tower.burst;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.path.Vec2;
-import td.term.Term;
 import td.tower.AbilityBars;
 import td.tower.KeptAnswer;
 import td.tower.ability.AbilityCharge;
@@ -117,9 +116,8 @@ final class BurstSpellCaster {
                         ? Optional.of(enemy.position()) : Optional.empty());
             };
             shown.ifPresent(at -> {
-                Term term = this.charge.ability().term();
-                BurstSpellCaster.this.bars.payForPlayerCast(this.charge, term, at);
-                parts.casts().notePlayerCast(term);
+                BurstSpellCaster.this.bars.payForPlayerCast(this.charge, at);
+                parts.casts().notePlayerCast(this.charge.ability().term());
             });
             return shown.isPresent();
         }

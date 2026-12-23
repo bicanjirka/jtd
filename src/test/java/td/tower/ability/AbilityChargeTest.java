@@ -21,7 +21,7 @@ class AbilityChargeTest {
         charge.earn(AbilityUnits.whole(AbilityBar.CAPACITY), 7);
         AbilityUnits full = charge.state().bar().fill();
         int readySince = charge.readySince();
-        charge.spend();
+        charge.payCast();
         charge.earn(AbilityUnits.whole(1), 9);
 
         assertThat(full).isEqualTo(AbilityUnits.whole(COST));

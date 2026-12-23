@@ -42,6 +42,11 @@
         <property name="id" value="sealedSwitchDefault"/>
         <property name="files" value="[\\/]src[\\/]test[\\/]"/>
     </module>
+    <!-- The one place a cast is paid for. -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="castPayment"/>
+        <property name="files" value="[\\/]src[\\/]test[\\/]|[\\/]td[\\/]tower[\\/]AbilityBars\.java$"/>
+    </module>
     <!-- The one place a random number is made. -->
     <module name="SuppressionSingleFilter">
         <property name="id" value="randomSource"/>
@@ -243,6 +248,12 @@
             <property name="format" value="upgrades(\(\))?\.owns\("/>
             <property name="ignoreComments" value="true"/>
             <property name="message" value="Tower code never asks which node it owns; use stats, the spec, procs or hit bonuses."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="castPayment"/>
+            <property name="format" value="\.payCast\s*\(|::\s*payCast\b"/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="A cast is paid for through the tower''s bars: AbilityBars.payForPlayerCast for a player''s spell, castReady for the tower''s own."/>
         </module>
         <module name="RegexpSinglelineJava">
             <property name="id" value="towerViewpoint"/>

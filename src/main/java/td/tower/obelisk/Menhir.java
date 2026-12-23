@@ -14,7 +14,6 @@ import td.tower.MomentMemory;
 import td.tower.TowerHits;
 import td.tower.TowerParts;
 import td.tower.TowerSite;
-import td.tower.TowerTerm;
 import td.tower.TurnClock;
 import td.tower.ability.AbilityCharge;
 import td.tower.spell.AimMark;
@@ -181,7 +180,7 @@ public final class Menhir {
         return this.charge().filter(AbilityCharge::isReady)
                 .flatMap(charge -> this.placeFor(at).map(place -> {
                     this.standAt(place);
-                    this.bars.payForPlayerCast(charge, TowerTerm.MENHIR, place);
+                    this.bars.payForPlayerCast(charge, place);
                     return true;
                 })).orElse(false);
     }

@@ -45,10 +45,10 @@ public final class AbilityCharge {
     }
 
     /**
-     * Pays one cast's cost, for a cast that happened. Called only where the tower's bars are paid from: a player's
-     * cast paid for anywhere else is not remembered, so nothing presents it.
+     * Pays one cast's cost, for a cast that happened. Only the tower's bars call it, which remember what the player
+     * casts: Checkstyle rejects a call from anywhere else.
      */
-    public void spend() {
+    public void payCast() {
         this.bar = this.bar.afterCast();
     }
 

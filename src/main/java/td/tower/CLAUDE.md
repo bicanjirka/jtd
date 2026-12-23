@@ -23,8 +23,8 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
 - Every wave starts with every tower ready (ADR 0021): a kind's fight state (its `FireClock`, targets, counters,
   stores) is one `*Fight` holder that `endFight()` replaces whole, and a part of the kind with fight state of its own
   does the same in its own `endFight()`, which the kind's calls. Ready is what waiting with nothing in reach leaves (a
-  full nest), never what the wait's length leaves. A mark of what landed, kept by `MomentMemory`, is no fight state,
-  since nothing in the game reads it (ADR 0027): it may outlast `endFight()`.
+  full nest), never what the wait's length leaves. A mark of a moment the tower made, kept by `MomentMemory` for the
+  presentation, is no fight state, since nothing in the game reads it (ADR 0027): it may outlast `endFight()`.
 - A flat damage figure a shot or missile kind adds is a `TowerStat` in `StatUnit.DAMAGE_PER_HIT`, set through a
   `TowerModifiers` factory that takes points (as `HEAVY_DAMAGE`); never a field added to `stats.damage()`, which is in
   damage units.
@@ -55,8 +55,8 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
   `receiveStatus`); a cast that primes the next shot grants `TowerStatus.primedShot`. A named buff, debuff or mechanic
   is a `TowerTerm`.
 - An ability's bar fills only through `abilityBars.earn` and is spent only through `abilityBars.castReady`, or for a
-  player's spell (`Ability.castByPlayer`) only through what its `SpellCaster.cast` started (an aimed spell spends as it
-  fires), but for a bar its mechanic
+  player's spell (`Ability.castByPlayer`) through `abilityBars.payForPlayerCast` once the cast took (an aimed spell as
+  it fires), but for a bar its mechanic
   replaces as the tower changes (the Scorcher's Strain, renewed with each captive): that mechanic
   earns into it itself, on the game loop, from what the tower reports. A cast
   never takes the place of the normal attack, but a spell that takes aim holds it silent while it aims. A bar is

@@ -115,7 +115,7 @@ final class MortarSpellCaster implements SpellCaster {
             Vec2 from = aim.from().orElse(aim.at());
             double heading = this.strike.headingOf(from, aim.at());
             Vec2 entry = this.strike.fly(load, this.strike.landings(from, heading, load.size()), heading);
-            this.bars.payForPlayerCast(held, TowerTerm.AIR_STRIKE, entry);
+            this.bars.payForPlayerCast(held, entry);
         });
         return charge.isPresent();
     }

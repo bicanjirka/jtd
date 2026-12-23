@@ -122,8 +122,7 @@ final class AerieSpellCaster {
         public boolean cast(SpellAim aim) {
             boolean cast = this.ready() && this.stone.spell(new Casting(aim)).orElse(false);
             if (cast) {
-                AerieSpellCaster.this.bars.payForPlayerCast(this.charge, this.charge.ability().term(),
-                        AerieSpellCaster.this.nest());
+                AerieSpellCaster.this.bars.payForPlayerCast(this.charge, AerieSpellCaster.this.nest());
             }
             return cast;
         }

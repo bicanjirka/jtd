@@ -67,19 +67,28 @@ public final class AbilityBars {
         for (M mechanic : owned) {
             mechanic.ability().filter(AbilityCharge::isReady).filter(charge -> !charge.ability().byPlayer())
                     .filter(_ -> cast.test(mechanic))
-                    .ifPresent(AbilityCharge::spend);
+                    .ifPresent(AbilityCharge::payCast);
         }
     }
 
     /**
-     * Pays with {@code charge} for {@code spell}, which the player cast, and remembers the cast; call it only for a cast
-     * that happened. Every spell of the player's is paid for here and nowhere else.
+     * Pays with {@code charge} for the spell it charges, which the player cast, and remembers the cast; call it only for
+     * a cast that happened. No caster can pay past it: Checkstyle keeps the charge's own payment to this class.
      *
      * @param at where the board first shows the cast, which need not be where it was aimed: the tower, for what leaves
      *           from it or has no aim
      */
+    public void payForPlayerCast(AbilityCharge charge, Vec2 at) {
+        this.payForPlayerCast(charge, charge.ability().term(), at);
+    }
+
+    /**
+     * As {@link #payForPlayerCast(AbilityCharge, Vec2)}, for a charge that serves several spells.
+     *
+     * @param spell the one of them that was cast
+     */
     public void payForPlayerCast(AbilityCharge charge, Term spell, Vec2 at) {
-        charge.spend();
+        charge.payCast();
         this.lastPlayerCast = Optional.of(new CastMark(spell, at, this.now.getAsInt()));
     }
 

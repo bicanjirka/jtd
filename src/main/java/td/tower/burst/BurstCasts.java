@@ -23,7 +23,7 @@ import java.util.OptionalInt;
 /**
  * What a Burst's own abilities do when their bars are full: prime the next stone with an Arc, strike with the
  * Stormcaller's lightning, or send the Hexer's hexes, on the enemies in reach; each casts only when it finds a target.
- * It remembers the last cast of the fight, the player's spells too.
+ * It remembers the last cast, the player's spells too, past a wave's end, for the presentation alone.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BurstCasts {
@@ -77,12 +77,20 @@ final class BurstCasts {
         }
     }
 
-    /** Notes {@code spell}, cast by the player now, as the last cast. */
+    /**
+     * Notes {@code spell}, cast by the player now, as the last cast: the tower's pose shows its own casts and the
+     * player's alike.
+     */
     void notePlayerCast(Term spell) {
         this.lastCast = Optional.of(new CastMoment(spell, this.clock.now()));
     }
 
-    /** The ability cast last this fight, if any. */
+    /** Drops the last cast once it is past keeping. */
+    void forgetOld() {
+        this.lastCast = this.lastCast.filter(cast -> !MomentMemory.forgets(cast.atTick(), this.clock.now()));
+    }
+
+    /** The ability cast last, while the cast is kept. */
     Optional<Term> lastCast() {
         return this.lastCast.map(CastMoment::ability);
     }
@@ -93,9 +101,8 @@ final class BurstCasts {
                 .orElse(OptionalInt.empty());
     }
 
-    /** A wave's end: the last cast is forgotten, and with {@code barsStartFull} every spell bar is full. */
+    /** A wave's end: with {@code barsStartFull} every spell bar is full. */
     void endFight(boolean barsStartFull) {
-        this.lastCast = Optional.empty();
         if (barsStartFull) {
             this.abilityBars.earn(AbilityUnits.whole(AbilityBar.CAPACITY));
         }

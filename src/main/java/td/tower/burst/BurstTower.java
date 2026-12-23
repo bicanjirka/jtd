@@ -137,6 +137,7 @@ public final class BurstTower implements TowerKind {
         BurstSpec spec = this.spec(this.mechanics.all());
         this.parts.blasts().forgetOld();
         this.parts.lightning().forgetOldBolts();
+        this.parts.casts().forgetOld();
         this.parts.passive().settle(spec);
         this.parts.hexes().keep(spec.hexes());
         this.parts.hexes().forkClouds(spec.hexes());
@@ -246,7 +247,7 @@ public final class BurstTower implements TowerKind {
         return this.parts.casts().ticksSinceCast(gameTime, window);
     }
 
-    /** The ability it cast last this fight, if any. */
+    /** The ability it cast last, its own or the player's, while the cast is kept. */
     public Optional<Term> lastCast() {
         return this.parts.casts().lastCast();
     }

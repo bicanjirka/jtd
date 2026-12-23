@@ -91,8 +91,7 @@ final class SniperSpells implements SniperCasts {
         this.rifle.cast(held.target(), fired -> fired.scaledBy(held.shot().damageFactor()).castAs(TowerTerm.LONG_SHOT),
                 CastClaim.none());
         if (held.charge().isReady()) {
-            this.bars.payForPlayerCast(held.charge(), TowerTerm.LONG_SHOT,
-                    new Vec2(this.site.centerX(), this.site.centerY()));
+            this.bars.payForPlayerCast(held.charge(), new Vec2(this.site.centerX(), this.site.centerY()));
         }
     }
 
