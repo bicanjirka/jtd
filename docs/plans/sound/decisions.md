@@ -124,6 +124,7 @@ The numbers follow the order in which the records are written; the last on `main
 - Decision: `RenderPulse.run` takes the frame source and the function from frame to mood when it is made, and hands out frame and scene. The speed is asked from `GameLoop`.
 - Rejected: *`settle` and `scene` as two methods*: every caller must remember the order (`docs/DESIGN.md` section 5). *A second copy of the speed in `GameSound`*: two values that must agree.
 - Consequences: the harness's frame build rows cover the scene too, which has no budget of its own (`../sound.md`, "Performance"). `LoopDriver`'s constructor and three test sites change.
+  `PreviewBoard` draws pictures only and keeps its own two steps (the departures, the frame): whoever adds a step to `run` looks there too.
 
 **D8. Roles map to cues in `listen`, numbers to cues in `mix`.**
 - Context: an enemy's body, a ground's motif and a spell's term are the world's words; `mix` may not know the world.

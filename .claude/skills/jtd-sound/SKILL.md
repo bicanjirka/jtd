@@ -42,28 +42,36 @@ Then, with a sound that the game ships as the example:
 
 ```bash
 docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/sounds.py stats "src/main/resources/sound/tw.sniper.shot.*.wav" kind=few
-docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/sounds.py readout src/main/resources/sound/tw.sniper.shot.1.wav
+docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/sounds.py readout src/main/resources/sound/tw.sniper.shot.1.wav kind=few
 docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/sounds.py sheet "src/main/resources/sound/tw.sniper.shot.*.wav" docs/features/sound/audition/sniper-shot.png kind=few
 ```
 
 `stats` prints a line a file, its flags last, `readout` one sound as a table over time, `sheet` a picture of a family.
-`sounds.py --help` explains every figure and flag and what each cannot tell; `sounds.py limits` gives every threshold with its reason.
+For a loop there is also `seam <loop> <out.png>`: the wrap enlarged, the end joined to the start, with its numbers.
+The same command with no further word (`... sounds.py`) prints the help, with exit code 1: every figure and flag and what each cannot
+tell. `... sounds.py limits` gives every threshold with its reason.
 `sheet` and `seam` write a picture where they are told; under `audition/` git does not see it.
 
 **Always pass `kind=` for a file in `src/main/resources/sound`.** The tool takes the kind from a `manifest.json` beside the makers'
 files, and a shipped file has none: it would be measured as a sound of unknown kind, without the limits of length and loudness, or as the
-wrong one. The kind follows the sound's row in `first-set.md`, section 5:
+wrong one: a loop read as a sound that ends gets CUT HEAD and CUT TAIL, which are no faults of a loop. The kind follows the
+sound's row in `first-set.md`, section 5, whose "Heard" column holds **m** many a second, **f** every few seconds, **n** now and
+then, **r** rare:
 
 | The sound | `kind=` |
 |---|---|
-| plays once; heard **m**, **f**, or **n** and **r** | `frequent`, `few`, `rare` |
+| plays once, heard **m** | `frequent` |
+| plays once, heard **f** | `few` |
+| plays once, heard **n** or **r** | `rare` |
+| `tw.*` or `en.*`, plays once, heard **n** | `few` as well: its level is that class's, and `rare` checks no length, no HARSH or BRIGHT and no timing among variants |
 | `ui.*` | `interface` |
 | a loop: `amb.*`, any other | `ambience`, `loop` |
 | music: a stem that loops; one played once (`mus.twins.intro`, `mus.twins.end`) | `music`, `piece` |
 | `<loop>.start`, `<loop>.end` | `any` (faults only; CUT HEAD and CUT TAIL are meant there) |
 
 `amb.thunder.far` plays once in spite of its name and its `.ogg`: `rare`. A flag is a question, not a verdict: `first-set.md` may
-allow what it names. A flag left standing gets its reason, in the recipe. The Ogg encoding can raise SEAM CLICK at a wrap whose source has none.
+allow what it names. A flag left standing gets its reason, in the sound's recipe: `ledger.md` names the recipe of every file. The Ogg encoding can raise
+SEAM CLICK at a wrap whose source has none; the source is the take in `audition/set1/`, which only the worktree of the rounds has.
 
 ## Which way a sound is made
 
@@ -88,14 +96,19 @@ sound can be measured, and nothing can be shipped.
 
    ```bash
    docs/features/sound/audition/.venv/Scripts/python docs/features/sound/recipes/render.py ui.build             # code: a draft
-   docs/features/sound/audition/.venv/Scripts/python docs/features/sound/recipes/render.py ui.build --round 4   # code: round 4
+   docs/features/sound/audition/.venv/Scripts/python docs/features/sound/recipes/render.py ui.build --round 4   # code: round 4; every id that starts so
    (cd docs/features/sound && audition/.venv/Scripts/python -m recipes.M1.ridge_c2 draft)                       # a score; a number for a round
    ```
 
    The model's command is below. Each file gets its line in `ledger.md`: `render.py` and the model's script write theirs, a score's is
    written by hand.
 3. **Measure.** `stats` over the round's folder, `readout` of what is in doubt, `compare <old> <new>` for a changed sound, one
-   `sheet` a family. In the round's folders the manifest gives the kind.
+   `sheet` a family. In the round's folders the manifest gives the kind; a `tw.*` or `en.*` sound heard **n** is measured once more with
+   `kind=few`. `compare` matches by file name: for a new sound beside its kept relative give it one file and one file. CUT SHORT and HELD
+   are printed by `render.py` alone, never by `stats`: read them there (`recipes/README.md` says what they mean).
+   `stats` holds a sound to its row's longest length only when told it: `seconds=1.5`.
+   A kept relative may play under its class: its `gain_db` in `verdicts/` is not in its file. Make the new sound at its class's level
+   and say the relative's gain in the report, for the game's mix.
 4. **A blind judge**: a fresh agent that made none of it. It gets the order, the files, `sounds.py` and the recipes as text, never the
    makers' opinion, and takes measurements of its own, since in a trial with planted faults the script alone found 10 of 19
    and an agent with it all 19. It answers for each sound "no fault found", "fix", with the figure and the change, or "for the owner's ear",

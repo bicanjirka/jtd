@@ -2,7 +2,7 @@
 Run it with the job's own Python: docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/sounds.py ...
 
 sounds.py stats <file, folder or glob>... [kind=...] [seconds=...] [family=all] [rate=44100]   one line a sound, its flags last
-sounds.py readout <sound> [slices=14]                         one sound as a table: level of each octave over time, its tones
+sounds.py readout <sound> [kind=...] [slices=14]              one sound as a table: level of each octave over time, its tones
 sounds.py compare <old> <new> [kind=...] [seconds=...]        what changed between two rounds, sounds matched by file name
 sounds.py sheet <file, folder or glob>... <out.png> [kind=...] [from=0] [to=end]   a row a sound: waveform and spectrogram,
                                                               one time, level and colour scale; out-1.png, ... past one picture
@@ -708,8 +708,8 @@ def note_name(hz):
     return f"{('C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B')[note % 12]}{note // 12 - 1}{(steps - note) * 100:+.0f}"
 
 
-def readout(path, slices=14):
-    m = measure(path)
+def readout(path, kind=None, slices=14):
+    m = measure(path, kind)
     print(line(m))
     if m["silent"]:
         return

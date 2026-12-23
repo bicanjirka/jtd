@@ -167,10 +167,10 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
   `SoundBank`, `SoundLevels`, `SoundOutput`; in `td/sound/play` `SoundFiles`, `WavFile`, `VorbisFile`, `SampleLoader`; the tool `SoundPreview`, `SceneScripts` (the finder), `PlayScripts`, `WavOutput` in
   `.claude/skills/jtd-sound/td/` and three scene scripts in its folder `scripts/` (580 lines; the mode `line` comes in phase 3); tests `SceneFollowerTest`, `SoundMixerTest`, `SoundFilesTest` (340).
 - **A real play takes the round, how many rounds, the speed, and the towers' tier and picks as arguments**, so that phase 6's play is a call of it (`../sound.md`, "Tools").
-- **Edits:** `td/util/ThreadConfined.java`, `td/HarnessLoadout.java` (`funded` becomes package-private), `pom.xml` (the decoder), `checkstyle-imports.xml`, `docs/DESIGN.md` §2 and §11 (the loader's exception), `docs/TOOLING.md`,
+- **Edits:** `td/util/ThreadConfined.java`, `td/HarnessLoadout.java` (`funded` becomes package-private), `pom.xml` (the decoder), `checkstyle-imports.xml`, `td/sound/CLAUDE.md` (the line on what a cue is gains "a row in `CueRules`"), `docs/DESIGN.md` §2 and §11 (the loader's exception), `docs/TOOLING.md`,
   `docs/features/sound/tools/ship.py` (J-Ogg's sentence in its text) and with it `src/main/resources/sound/NOTICES.txt`, and the skill.
 - **Needs:** 1, A.
-- **Proved by:** the tests. A script of six waves, a cue every second and the rain, rendered twice, gives the same bytes; `sounds.py` finds each cue at the frame the list names. Every Vorbis file
+- **Proved by:** the tests. A script of six waves, a cue every second and the rain, rendered twice in two launches of the JVM, gives the same bytes; `sounds.py` finds each cue at the frame the list names. Every Vorbis file
   decoded has the frames its last page states. The preview prints each block's time and bytes, the loader its decoded sizes: figures to report, no gates (`../sound.md`, "Performance").
   - **A real play of two waves**, at normal speed, lists `sig.wave.start` and `sig.wave.clear` for each, twice the same. The other four signals are proved by `RenderPulseTest` and by a scene script that lists
     a bonus, the last life, a victory and, in another game, a defeat.
@@ -220,7 +220,7 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 - **After it:** every tower's shot and hit, deaths, leaks, a Gale's gust, thunderstrikes, Lightfall; rain, wind and far thunder.
 - **Makes** (12 types, 720 lines): in `td/sound/listen` `TowerSoundings`, `SniperSoundings`, `BurstSoundings`, `MortarSoundings`, `ScorcherSoundings`, `AerieSoundings`, `ObeliskSoundings`, `BeaconSoundings`,
   `EnemySoundings`, `EnemyVoices`, `GroundAmbience`; `td/tower/aerie/MissileHit.java`.
-- **Edits:** `SoundSceneBuilder`, `RoundSoundings` (the ambience); `td/tower/burst/BurstBlasts.java`, `td/tower/burst/BurstLightning.java` (their Javadoc says today that `endFight()` replaces the
+- **Edits:** `SoundSceneBuilder`, `RoundSoundings` (the ambience), `SoundingList` (the readers' shared helper: the crowd's window and the pulse's tick, with its test); `td/tower/burst/BurstBlasts.java`, `td/tower/burst/BurstLightning.java` (their Javadoc says today that `endFight()` replaces the
   fight state whole: what landed is no fight state, ADR 0021 and 0027), `td/tower/aerie/AerieImpact.java`, `td/tower/aerie/AerieTower.java`, `td/tower/obelisk/ObeliskTower.java`, `td/tower/CLAUDE.md`;
   `RenderPulseTest` (80 more).
 - **Needs:** 1. Its real play, below, is run once phase 2 stands; the lists are read before the gaps and caps of phase 4.

@@ -20,7 +20,8 @@ Any of these that moves takes points `[(seconds, value), ...]` or `wander(low, h
 
 - `gain` is measured after all shaping: 0 for the main layer, the others under it. The sound's own level is its class's.
 - `fall` is the way down by 60 dB: about a third of it is heard, so a body of 60 ms needs a `fall` near 0.18, or a `hold`.
-- Variant 1 is the recipe as written; `vary` spreads the others. A pitched signal leaves `pitch` out, so it stays in key.
+- Variant 1 is the recipe as written; `vary` spreads the others. Its `time` moves `at` too: layers that must land together drift
+  apart with it, so a sound with a late landing keeps `time` small. A pitched signal leaves `pitch` out, so it stays in key.
 - Every random number hangs on the id, the variant and the layer's name (a named `wander`: on its name). Change one layer and
   the others stay; rename it and it is drawn anew.
 - Detuned `voices` start at chance phases and can cancel a note's lowest partial for its whole length: a signal takes one voice.
