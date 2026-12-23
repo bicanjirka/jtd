@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -45,16 +46,21 @@ class GaitTest {
     }
 
     @Test
-    void thePosesStandingInForOneAreAFewOnEachSideNearestFirst() {
-        List<Integer> alike = USUAL.fine().stepsLike(1).boxed().toList();
+    void aFewOtherPosesTheLookShowsStandInForOneNearestFirst() {
+        for (Gait gait : List.of(USUAL, USUAL.fine())) {
+            List<Integer> shown = stepsShown(gait, 0);
+            for (int step : shown) {
+                List<Integer> alike = gait.stepsLike(step).boxed().toList();
 
-        assertThat(alike).containsExactly(0, 2, 23, 3, 22, 4);
+                assertThat(alike).isNotEmpty().hasSizeLessThan(gait.poses() / 2).doesNotHaveDuplicates()
+                        .isSubsetOf(shown).doesNotContain(step)
+                        .isSortedAccordingTo(Comparator.comparingInt(other -> stepsBetween(step, other)));
+            }
+        }
     }
 
-    @Test
-    void onlyPosesTheLookShowsStandInForOne() {
-        List<Integer> alike = USUAL.stepsLike(0).boxed().toList();
-
-        assertThat(alike).isNotEmpty().isSubsetOf(stepsShown(USUAL, 0));
+    /** How far apart two steps are, the shorter way round the stride. */
+    private static int stepsBetween(int step, int other) {
+        return Math.min(Math.floorMod(other - step, Gait.STEPS), Math.floorMod(step - other, Gait.STEPS));
     }
 }
