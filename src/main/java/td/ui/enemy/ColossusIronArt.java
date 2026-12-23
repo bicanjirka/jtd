@@ -24,11 +24,11 @@ import java.util.Arrays;
 final class ColossusIronArt {
 
     private static final BossLook LOOK = BossLooks.of(EnemyLook.COLOSSUS);
-    private static final Color TOP = new Color(0xA0958E);
-    private static final Color LEFT = new Color(0x5E575B);
-    private static final Color MIDDLE = new Color(0x4C464C);
-    private static final Color RIGHT = new Color(0x36323A);
-    private static final Color HOLLOW = new Color(0x17141A);
+    private static final Color TOP = ForgeBeings.IRON_TOP;
+    private static final Color LEFT = ForgeBeings.IRON_LEFT;
+    private static final Color MIDDLE = ForgeBeings.IRON_MIDDLE;
+    private static final Color RIGHT = ForgeBeings.IRON_RIGHT;
+    private static final Color HOLLOW = ForgeBeings.IRON_HOLLOW;
     /** The collar's pieces: from where to where each runs, how thick it is and how far it was pushed out. */
     private static final double[][] COLLAR = {{0.2, 1.42, 0.42, 0}, {1.72, 2.5, 0.3, 0.1}, {2.86, 4.5, 0.46, 0}, {4.86, 5.86, 0.34, 0.12}};
     private static final int COOLING_TONES = 32;

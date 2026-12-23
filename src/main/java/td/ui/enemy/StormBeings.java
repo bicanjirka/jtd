@@ -11,6 +11,7 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * The natives of the storm: weather spirits of soft cloud in greys and blues, with rain blue and lightning yellow as the
@@ -24,11 +25,17 @@ final class StormBeings {
     /** The storm's one bright accent: the quick twin's body, the slow twin's bolt and eyes. */
     private static final Color BOLT = new Color(255, 225, 80);
     private static final Color RAIN = new Color(95, 150, 240);
+    private static final Color STORM_EYE = new Color(26, 34, 66);
+    /** A Champion's one mark. */
+    private static final Color GOLD = new Color(255, 206, 74);
     /** The slow twin's dark thunderhead, its darker base and brow, and its anvil, which its light shows pale on top. */
     private static final Color THUNDERHEAD = new Color(58, 64, 104);
     private static final Color THUNDERHEAD_BASE = new Color(40, 44, 76);
     private static final Color BROW = new Color(30, 32, 58);
     private static final Color ANVIL = new Color(136, 148, 198);
+
+    /** A bolt's sign: each corner's place across it and along it from its broad end. Begun at its point, so that its first three corners and its last three both turn as the whole does. */
+    private static final double[][] SIGN = {{-0.15, 1}, {0.33, 0.4}, {0.03, 0.4}, {0.21, 0}, {0.11, 0}, {-0.33, 0.56}, {-0.03, 0.56}};
 
     private StormBeings() {
     }
@@ -47,126 +54,189 @@ final class StormBeings {
         return Math.sin(TAU * (pose.gait() + phase));
     }
 
-    /** A small sleepy cloud: puffs that swell in turn, small calm eyes, and blue rain falling under it; it rains itself out. */
+    /**
+     * A small sleepy cloud: a wide shaded base, puffs heaped behind and over a round face, blue rain falling under it. Its rank
+     * heaps its cloud: a pale bank to either side of it, a wider one and narrowed eyes, then a tower of puffs, a bolt
+     * out of the back of a Champion, gold at its end. It rains itself out.
+     */
     private static Being raincloud(BeingPose pose) {
         double gone = pose.death();
         double s = 1 - 0.5 * gone;
-        Color grey = new Color(150, 165, 192);
-        Color pale = BeingPainter.mix(grey, Color.WHITE, 0.2);
-        Color belly = BeingPainter.mix(grey, new Color(60, 72, 110), 0.4);
-        Color eye = new Color(36, 44, 70);
-        double hover = 0.95;
-        BeingSketch b = new BeingSketch().hover(hover + 0.05 * swell(pose, 0));
-        // Rain falls round the cloud's rim, where it shows below the cloud on the near side.
-        int streaks = 6 + (pose.atLeast(RankLook.ELITE) ? 2 : 0) + (int) Math.round(5 * gone);
-        double drop = pose.atLeast(RankLook.CHAMPION) ? 0.07 : 0.055;
-        for (int i = 0; i < streaks; i++) {
-            double a = TAU * i / streaks + 0.4;
-            double ring = (0.42 + 0.28 * ((i * 0.618) % 1)) * s;
-            double fall = (pose.gait() + i * 0.41) % 1;
-            double top = 0.3 - (hover + 0.1) * fall;
-            double length = 0.36 + 0.2 * gone;
-            b.shed(fall, streak -> streak.beam(ring * Math.cos(a), ring * Math.sin(a), top, ring * Math.cos(a) - 0.04,
-                    ring * Math.sin(a), top - length, drop, RAIN));
-        }
-        if (pose.atLeast(RankLook.VETERAN)) {
-            b.ball(-0.1 * s, 0.32 * s, 0.6, 0.34 * s, belly).ball(-0.1 * s, -0.32 * s, 0.6, 0.34 * s, belly);
-        }
-        b.ball(-0.48 * s, 0, 1.1, 0.5 * s * (1 + 0.06 * swell(pose, 0.1)), grey)
-                .ball(-0.3 * s, 0.6 * s, 0.85, 0.4 * s * (1 + 0.08 * swell(pose, 0.35)), grey)
-                .ball(-0.3 * s, -0.6 * s, 0.85, 0.4 * s * (1 + 0.08 * swell(pose, 0.6)), grey)
-                .ball(-0.38 * s, 0.05 * s, 1.6, 0.36 * s * (1 + 0.07 * swell(pose, 0.85)), pale);
-        if (pose.atLeast(RankLook.ELITE)) {
-            b.ball(-0.56 * s, -0.26 * s, 1.68, 0.26 * s, pale);
-        }
-        double hr = 0.68 * s;
-        double hz = 1.0;
-        b.head(0.06 * s, 0, hz, hr, grey, Face.bare(Face.Eyes.dark(0.12 * s, 0.42, 0.55, eye)));
-        if (pose.atLeast(RankLook.CHAMPION)) {
-            b.lamp(-0.42 * s, -0.3 * s, 1.95, 0.07 * s, BOLT).lamp(-0.3 * s, 0.32 * s, 1.85, 0.06 * s, BOLT)
-                    .halo(-0.36 * s, 0, 1.9, 0.4 * s, BOLT, 0.25);
-        }
-        return b.shadow(0.85 * s).done();
+        Color grey = new Color(172, 186, 212);
+        Color pale = new Color(224, 233, 248);
+        Color belly = new Color(122, 136, 170);
+        double z = 0.74;
+        BeingSketch b = BeingSketch.smooth().hover(pose.hover());
+        rain(b, pose, new double[] {0.28, 0.36 * s}, new double[] {0.06, 0.1 + pose.hover()});
+        // Seated over all of its rain, which never falls before its face.
+        b.seated(0, 0, 1.4, on -> {
+            double bank = pose.ranked(0, 0.56, 0.72, 0.72, 0.72) * s;
+            on.limb(-0.06 * s, -0.46 * s, z - 0.04, 0.37 * s, -0.06 * s, 0.46 * s, z - 0.04, 0.37 * s, belly);
+            if (pose.atLeast(RankLook.CHAMPION)) {
+                // Out of its back, lying in its own plane: under no badge, and never beneath the cloud.
+                on.facet(GOLD, true, 0, 0, -1, Stream.of(SIGN).map(corner -> new double[] {-(0.62 + 0.74 * corner[1]) * s, 1.3 * corner[0] * s, z - 0.06}).toList());
+            }
+            if (pose.atLeast(RankLook.SOLDIER)) {
+                double thick = pose.ranked(0, 0.34, 0.38, 0.38, 0.38) * s;
+                on.limb(-0.14 * s, -bank, z + 0.24, thick, -0.14 * s, bank, z + 0.24, thick, pale);
+            }
+            on.ball(-0.46 * s, 0, z + 0.06, 0.48 * s * (1 + 0.05 * swell(pose, 0.1)), grey);
+            for (int side = -1; side <= 1; side += 2) {
+                on.ball(-0.24 * s, side * 0.42 * s, z + 0.2, 0.38 * s * (1 + 0.06 * swell(pose, 0.35 + 0.15 * side)), grey);
+            }
+            on.head(0.14 * s, 0, z, 0.6 * s, grey,
+                    Face.bare(Face.Eyes.dark(0.15 * s, 0.5, 0.4, STORM_EYE).narrowed(pose.atLeast(RankLook.VETERAN))));
+            tower(on, pose, s, z, new Color[] {grey, pale});
+            double crown = pose.ranked(0.86, 0.86, 0.86, 1.4, 1.6) * s;
+            AffixLooks.onBack(on, pose, new double[] {-0.44 * s, 0, z + crown}, 0.25, 0.27 * s, 0.34 * s);
+            AffixLooks.onHead(on, pose, 0.14 * s, 0, z + 0.06, 0.54 * s);
+        });
+        return b.shadow(0.3 * s).done();
     }
 
-    /** One quick drop: a round blue body with two eyes, its tip trailing up behind it; it splashes flat. */
+    /** The cloud's crown: one puff, heaped into a tower that leans back on the highest ranks. */
+    private static void tower(BeingSketch b, BeingPose pose, double s, double z, Color[] tones) {
+        if (!pose.atLeast(RankLook.ELITE)) {
+            b.ball(-0.3 * s, 0, z + 0.46 * s, 0.4 * s * (1 + 0.05 * swell(pose, 0.85)), tones[0]);
+            return;
+        }
+        double top = z + pose.ranked(0, 0, 0, 0.98, 1.18) * s;
+        b.ball(-0.4 * s, 0, z + 0.6 * s, 0.46 * s, tones[0]);
+        for (int side = -1; side <= 1; side += 2) {
+            b.ball(-0.5 * s, side * 0.32 * s, top - 0.24 * s, 0.33 * s * (1 + 0.05 * swell(pose, 0.6 + 0.2 * side)), tones[0]);
+        }
+        b.ball(-0.42 * s, 0, top, 0.42 * s, tones[1]);
+    }
+
+    /**
+     * Rain under a cloud, {@code ring} its nearest and its furthest streak from the middle, from {@code fall}'s height down by
+     * its depth. As many streaks as leave two whole ones to be seen below the cloud from anywhere, whatever the moment.
+     */
+    private static void rain(BeingSketch b, BeingPose pose, double[] ring, double[] fall) {
+        int streaks = 10;
+        for (int i = 0; i < streaks; i++) {
+            double a = TAU * i / streaks;
+            double out = ring[0] + ring[1] * (0.6 + 0.4 * (i % 2));
+            double life = (pose.gait() + i * 0.3) % 1;
+            double x = out * Math.cos(a);
+            double y = out * Math.sin(a);
+            double top = fall[0] - fall[1] * life;
+            b.shed(life, streak -> streak.beam(x, y, top, x - 0.05, y, top - 0.42, 0.062, RAIN));
+        }
+    }
+
+    /**
+     * One quick drop: a round blue body, its pale face forward, its tip trailing up behind it. Its rank whips up its water: pale
+     * foam to either side of it, more of it and narrowed eyes, then its tip a breaking wave, a gold drop flung off a
+     * Champion's. It splashes flat.
+     */
     private static Being raindrop(BeingPose pose) {
         double gone = pose.death();
-        double step = pose.step();
-        Color water = new Color(110, 170, 255);
-        Color eye = new Color(20, 40, 92);
-        BeingSketch b = new BeingSketch()
-                .hover(0.5 + 0.15 * step)
-                .sheerLimb(-0.2, 0, 0.74, 0.5, -1.02, -0.14 * step, 1.08 - 0.1 * step, 0.05, water, 0.92)
-                .sheerHead(0.06, 0, 0.78, 0.64, water, 0.92, Face.bare(Face.Eyes.dark(0.17, 0.42, 0.4, eye)));
+        double sway = 0.12 * swell(pose, 0);
+        Color water = new Color(92, 156, 250);
+        Color foam = new Color(206, 228, 255);
+        double z = 0.5;
+        BeingSketch b = BeingSketch.smooth().hover(pose.hover());
+        b.seated(0, 0, z, on -> {
+            if (pose.atLeast(RankLook.SOLDIER)) {
+                double out = pose.ranked(0, 0.48, 0.62, 0.62, 0.62);
+                double thick = pose.ranked(0, 0.23, 0.26, 0.26, 0.26);
+                on.limb(-0.18, -out, z + 0.04, thick, -0.18, out, z + 0.04, thick, foam);
+            }
+            on.head(0.12, 0, z, 0.6, water, Face.hooded(foam, 0.8,
+                    Face.Eyes.dark(0.19, 0.5, 0.42, STORM_EYE).narrowed(pose.atLeast(RankLook.VETERAN))));
+            tip(on, pose, z, sway, new Color[] {water, foam});
+            AffixLooks.onBack(on, pose, new double[] {-0.42, 0, z + 0.42}, 0.6, 0.26, 0.36);
+            AffixLooks.onHead(on, pose, 0.1, 0, z + 0.08, 0.52);
+        });
         if (gone > 0) {
             for (int side = -1; side <= 1; side += 2) {
                 b.ball(0.1, side * (0.5 + 0.9 * gone), 0.5 + 0.6 * gone, 0.16 * (1 - gone), water);
             }
-            return b.shadow(0.6).sinking(Math.min(1, gone * 1.25));
+            return b.shadow(0.34).sinking(Math.min(1, gone * 1.25));
         }
-        return b.shadow(0.6).done();
+        return b.shadow(0.34).done();
+    }
+
+    /** The drop's tip behind it: a point, on the highest ranks a wave that rears up and curls over forward. */
+    private static void tip(BeingSketch b, BeingPose pose, double z, double sway, Color[] tones) {
+        if (!pose.atLeast(RankLook.ELITE)) {
+            b.bend(new double[] {-0.16, 0, z + 0.14, 0.46}, new double[] {-0.64, 0.5 * sway, z + 0.36, 0.25},
+                    new double[] {-1.1, sway, z + 0.66, 0.03}, tones[0], 0, tones[0]);
+            return;
+        }
+        double high = pose.ranked(0, 0, 0, 1.25, 1.75);
+        b.bend(new double[] {-0.2, 0, z + 0.2, 0.44}, new double[] {-0.94, 0.5 * sway, z + 0.75 * high, 0.19},
+                new double[] {-0.4, sway, z + 1.16 * high, 0.05}, tones[0], 0.4, tones[1]);
+        if (pose.atLeast(RankLook.CHAMPION)) {
+            b.lamp(-0.06, sway, z + 1.2 * high, 0.15, GOLD);
+        }
     }
 
     /**
-     * A little wind spirit: a round pale face on a small funnel of wind, three curled wisps wound round the funnel that
-     * turn through the stride, each coming round to where the next stood. They wind tighter and rise round the face as it
-     * gathers a gust; they unwind and thin away as it dies.
+     * A little wind spirit: a round pale face that leads, a thread of wind trailing behind it, and three long wisps curling out of
+     * it and turning round it, each coming round to where the next stood. Its rank grows its wind: a darker collar of it round the
+     * face, a wider one and narrowed eyes, then a lock of it that curls over the brow in a hook, gold at its end on a Champion. The wisps wind tighter
+     * and rise round the face as it gathers a gust; they unwind and thin away as it dies.
      */
     private static Being gale(BeingPose pose) {
         double gone = pose.death();
         double cast = pose.cast();
-        Color wind = new Color(180, 232, 222);
-        Color face = BeingPainter.mix(wind, Color.WHITE, 0.3);
-        Color deep = new Color(90, 160, 150);
-        Color eye = new Color(28, 76, 74);
-        double bob = 0.05 * swell(pose, 0);
+        Color wind = new Color(120, 208, 196);
+        Color pale = new Color(206, 246, 238);
+        Color face = new Color(226, 250, 244);
         double turn = TAU * pose.gait() / 3 + 0.9 * cast;
-        double gather = 1 - 0.16 * cast;
-        double spread = 1 + 0.9 * gone;
-        double thin = 1 - 0.7 * gone;
-        BeingSketch b = new BeingSketch().hover(0.3 + bob);
-        b.sheerLimb(0, 0, 0.95, 0.32 * thin, -0.06, 0.05 * pose.step(), 0.08, 0.06, wind, 0.85);
-        // Each wisp is a comma: thick at its root by the funnel, sweeping out and round to a thin tip.
-        int pieces = 7;
-        for (int k = 0; k < 3; k++) {
-            double a0 = turn + k * TAU / 3;
-            double z0 = 0.55 + 0.14 * k + 0.22 * cast + bob;
-            for (int j = 0; j < pieces; j++) {
-                double[] from = wisp((double) j / pieces, a0, z0, gather * spread);
-                double[] to = wisp((double) (j + 1) / pieces, a0, z0, gather * spread);
-                Color c = j + 2 >= pieces && pose.atLeast(RankLook.VETERAN) ? deep : wind;
-                b.limb(from[0], from[1], from[2], from[3] * thin, to[0], to[1], to[2], to[3] * thin, c);
+        double wide = (1 - 0.16 * cast) * (1 + 0.9 * gone);
+        double thin = 1 - 0.8 * gone;
+        double z = 0.55 + 0.1 * cast;
+        BeingSketch b = BeingSketch.smooth().hover(pose.hover());
+        b.seated(0, 0, z, on -> {
+            on.bend(new double[] {-0.1, 0, z, 0.2 * thin}, new double[] {-0.72, 0.1 * swell(pose, 0.1), z + 0.1, 0.14 * thin},
+                    new double[] {-1.08, 0.18 * swell(pose, 0), z + 0.46, 0.02}, wind, 0, wind);
+            for (int k = 0; k < 3; k++) {
+                double a = turn + k * TAU / 3;
+                on.bend(wisp(a, 0.3 * wide, z - 0.06, 0.24 * thin), wisp(a + 0.8, 0.82 * wide, z + 0.14 + 0.2 * cast, 0.19 * thin),
+                        wisp(a + 1.6, 1.12 * wide, z + 0.32 + 0.4 * cast, 0.03 * thin), pale, 0, pale);
             }
-            if (pose.atLeast(RankLook.CHAMPION) && gone == 0) {
-                double[] tip = wisp(1, a0, z0, gather);
-                b.lamp(tip[0], tip[1], tip[2] + 0.06, 0.08, BOLT);
+            if (pose.atLeast(RankLook.SOLDIER)) {
+                on.ball(0.1, 0, z + 0.04, pose.ranked(0, 0.54, 0.62, 0.62, 0.62) * (1 - 0.6 * gone), wind);
             }
-        }
-        double hz = 1.25 + 0.08 * cast + bob;
-        double hr = 0.56 * (1 - 0.3 * gone);
-        if (pose.atLeast(RankLook.ELITE)) {
-            b.limb(-0.1, 0, hz + 0.4, 0.13, -0.34, 0, hz + 0.64, 0.08, deep).limb(-0.34, 0, hz + 0.64, 0.08, -0.5, 0, hz + 0.5, 0.05, deep);
-        }
-        b.head(0.06, 0, hz, hr, face, Face.bare(Face.Eyes.dark(0.11, 0.42, 0.45, eye)));
+            on.head(0.2, 0, z + 0.12, 0.48 * (1 - 0.3 * gone), face,
+                    Face.bare(Face.Eyes.dark(0.14, 0.5, 0.42, new Color(20, 66, 70)).narrowed(pose.atLeast(RankLook.VETERAN))));
+            lock(on, pose, z, wind);
+            AffixLooks.onShoulders(on, pose, new double[] {0, 0, z + 0.2}, 0.62, 0.26, 0.22);
+            AffixLooks.onHead(on, pose, 0.18, 0, z + 0.18, 0.43);
+        });
         if (cast > 0) {
-            b.halo(0, 0, hz - 0.2, 0.9 + 0.5 * cast, wind, 0.4 * cast);
+            b.halo(0, 0, z + 0.4, 0.9 + 0.5 * cast, wind, 0.4 * cast);
         }
-        return b.shadow(0.7).done();
+        return b.shadow(0.4 * (1 - 0.5 * gone)).done();
     }
 
-    /** A point {@code t} of the way along a wind spirit's wisp rooted at {@code a0}, and its thickness there. */
-    private static double[] wisp(double t, double a0, double z0, double scale) {
-        double r = (0.3 + 0.72 * Math.sin(Math.PI * 0.62 * t)) * scale;
-        double a = a0 + 1.9 * t;
-        return new double[] {r * Math.cos(a), r * Math.sin(a), z0 + 0.25 * t * t, 0.21 - 0.14 * t};
+    /** The wind spirit's lock of wind off its brow: a wisp lying back, on the highest ranks one that rises and curls over. */
+    private static void lock(BeingSketch b, BeingPose pose, double z, Color wind) {
+        double shrunk = 1 - 0.7 * pose.death();
+        if (!pose.atLeast(RankLook.ELITE)) {
+            b.bend(new double[] {0.16, 0, z + 0.5, 0.13 * shrunk}, new double[] {-0.16, 0, z + 0.8, 0.1 * shrunk},
+                    new double[] {-0.44, 0, z + 0.62, 0.02}, wind, 0, wind);
+            return;
+        }
+        double high = pose.ranked(0, 0, 0, 0.95, 1.12) * shrunk;
+        b.bend(new double[] {0.06, 0, z + 0.5, 0.12 * shrunk}, new double[] {-0.5, 0, z + high, 0.1 * shrunk},
+                new double[] {0.16, 0, z + 1.16 * high, 0.03}, wind, pose.atLeast(RankLook.CHAMPION) ? 0.3 : 0, GOLD);
+    }
+
+    /** A place on a wind spirit's wisp, {@code a} radians round it and {@code out} from its middle, and how thick it is there. */
+    private static double[] wisp(double a, double out, double z, double thick) {
+        return new double[] {out * Math.cos(a) - 0.04, out * Math.sin(a), z, thick};
     }
 
     /**
      * The slow twin, a thunderhead of its own: a dark flat-bottomed base under a tower of a few great dark puffs, its two
      * eyes of the quick twin's yellow glowing low under a heavy brow, and over it all an anvil: one level shelf of cloud,
-     * pale on its flat top and soft at its rim, spread wider than the tower. Under it a short curtain of rain falls through the stride and one bolt of its twin's yellow strikes down from under one flank. It
-     * swells and its bolt flares as it casts; it drifts apart as it dies.
+     * pale on its flat top and soft at its rim, spread wider than the tower. Under it a short curtain of rain falls
+     * through the stride and one bolt of its twin's yellow strikes down from under one flank. It swells and its bolt flares as it
+     * casts; it drifts apart as it dies.
      */
     private static Being thunder(BeingPose pose) {
         double gone = pose.death();
@@ -176,7 +246,7 @@ final class StormBeings {
         double size = (1 - 0.4 * gone) * (1 + 0.06 * cast);
         BeingSketch b = new BeingSketch().hover(0.85 + 0.04 * swell(pose, 0));
         if (gone == 0) {
-            rain(b, pose);
+            curtain(b, pose);
             bolt(b, cast, pose.atLeast(RankLook.CHAMPION));
         }
         b.cut(new double[] {rumble, 0, 0.7}, new double[] {rumble, 0, 1.02}, new double[] {0.8 * size * apart, 0.86 * size * apart},
@@ -215,7 +285,7 @@ final class StormBeings {
     }
 
     /** A short curtain of rain under the slow twin's base, falling through the stride and slanting back as it drifts on. */
-    private static void rain(BeingSketch b, BeingPose pose) {
+    private static void curtain(BeingSketch b, BeingPose pose) {
         int streaks = 9;
         for (int i = 0; i < streaks; i++) {
             double a = TAU * i / streaks + 0.3;
@@ -224,7 +294,7 @@ final class StormBeings {
             double top = 0.5 - 0.9 * fall;
             double x = ring * Math.cos(a) - 0.1;
             double y = ring * Math.sin(a);
-            b.beam(x, y, top, x - 0.1, y, top - 0.48, 0.055, RAIN);
+            b.shed(fall, streak -> streak.beam(x, y, top, x - 0.1, y, top - 0.48, 0.055, RAIN));
         }
     }
 
@@ -290,10 +360,8 @@ final class StormBeings {
      * its broad end to its point, {@code wide} and {@code tall} of its full size, {@code lift} of its height.
      */
     private static List<double[]> sign(double tall, double wide, double lift) {
-        // Begun at its point, so that its first three corners and its last three both turn as the whole sign does.
-        double[][] corners = {{-0.15, 1}, {0.33, 0.4}, {0.03, 0.4}, {0.21, 0}, {0.11, 0}, {-0.33, 0.56}, {-0.03, 0.56}};
-        List<double[]> sign = new ArrayList<>(corners.length);
-        for (double[] corner : corners) {
+        List<double[]> sign = new ArrayList<>(SIGN.length);
+        for (double[] corner : SIGN) {
             double[] point = at(corner[0] * wide, 0.5 + (corner[1] - 0.5) * tall, lift);
             sign.add(point);
         }

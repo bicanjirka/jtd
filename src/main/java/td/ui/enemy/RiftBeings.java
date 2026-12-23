@@ -8,6 +8,8 @@ import td.ui.render.EnemyLook;
 import td.ui.render.RankLook;
 
 import java.awt.Color;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -17,14 +19,21 @@ import java.util.Map;
  */
 final class RiftBeings {
 
-    /** The rift's gold, in every native's eyes. */
+    /** The rift's gold, in every native's eyes, and a Champion's one mark. */
     private static final Color RIFT_GOLD = new Color(255, 212, 104);
     private static final Color LILAC = new Color(226, 214, 255);
-    private static final Color DEEP = new Color(62, 40, 104);
-    private static final Color MIRAGE_BODY = new Color(185, 155, 255);
-    private static final Color MIRAGE_HEAD = new Color(204, 182, 255);
-    private static final Color MIRROR = new Color(220, 210, 255);
-    private static final double TWIN_ALPHA = 0.5;
+    /** The dark of a native's face, which its gold eyes shine out of. */
+    private static final Color DEEP = new Color(54, 34, 96);
+    private static final Color MIRAGE_BODY = new Color(178, 144, 255);
+    private static final Color MIRAGE_DEEP = new Color(138, 102, 220);
+    private static final Color MIRAGE_ECHO = new Color(196, 178, 255);
+    private static final Color MIRROR = new Color(226, 220, 255);
+    private static final Color MIRROR_RUFF = new Color(176, 166, 220);
+    /** An echo's eyes: dim, so that no one takes it for the one it follows. */
+    private static final Color ECHO_EYE = new Color(222, 212, 250);
+
+    /** How many corners the round rim of the moon has. */
+    private static final int RIM_CORNERS = 14;
 
     private RiftBeings() {
     }
@@ -33,164 +42,239 @@ final class RiftBeings {
         return Map.of(
                 EnemyLook.MIRAGE, new WalkingDesign(RiftBeings::mirage, Gait.of(2.4, 0)),
                 EnemyLook.MIRROR_IMAGE, new WalkingDesign(RiftBeings::mirrorImage, Gait.of(2.4, 0)),
-                EnemyLook.HERALD, new WalkingDesign(RiftBeings::herald, Gait.of(2.4, 0).fine()),
+                EnemyLook.HERALD, new WalkingDesign(RiftBeings::herald, Gait.of(1.8, 0.24).fine()),
                 EnemyLook.ECLIPSE, new WalkingDesign(RiftBeings::eclipse, Gait.of(2.4, 0)));
     }
 
-    private static Face riftFace(double size, double spread, double lift) {
-        return Face.bare(Face.Eyes.glowing(size, spread, lift, RIFT_GOLD));
+    private static Face riftFace(BeingPose pose, double size, double dark) {
+        return Face.hooded(DEEP, dark, Face.Eyes.glowing(size, 0.52, 0.62, RIFT_GOLD).narrowed(pose.atLeast(RankLook.VETERAN)));
     }
 
-    /** A small round sprite with soft swept ears and a wisp for feet, its see-through twin half a step behind. */
+    /**
+     * A round-headed sprite with two long ears, floating, a see-through echo of it close behind. Its rank grows its echoes: a pale
+     * ruff to either side of it, a wider one and narrowed eyes, then a trail of them that tapers behind it, longer on a Champion, its
+     * ears tipped in gold. It fades with them.
+     */
     private static Being mirage(BeingPose pose) {
         double gone = pose.death();
-        BeingSketch b = new BeingSketch().hover(0.2 * (1 - gone));
-        figure(b, pose, new double[] {-0.62, 0.22}, pose.gait() - 1.0 / 6, MIRAGE_BODY, TWIN_ALPHA * (1 - gone), gone);
-        figure(b, pose, new double[] {0.3, -0.1}, pose.gait(), MIRAGE_BODY, gone > 0 ? 0.9 * (1 - gone) : 1, gone);
-        return b.shadow(0.85).done();
+        BeingSketch b = BeingSketch.smooth().hover(pose.hover());
+        b.seated(0, 0, 0.6, on -> {
+            trail(on, pose, gone);
+            if (gone > 0) {
+                echo(on, pose, new double[] {0.36, 0, 0.6 + 0.5 * gone, 1, 1}, MIRAGE_BODY, 1 - gone, true);
+            } else {
+                sprite(on, pose, 0.36, 0.6);
+            }
+        });
+        return b.shadow(0.3 * (1 - gone)).done();
     }
 
-    /** The copy a Mirage leaves: its figure alone, pale and see-through, without the rift's gold; it shatters. */
+    /** What follows a Mirage: where it was a moment before, on the highest ranks a moment before that too, each smaller and fainter. */
+    private static void trail(BeingSketch b, BeingPose pose, double gone) {
+        double apart = 1 + 0.6 * gone;
+        double left = 1 - gone;
+        if (pose.atLeast(RankLook.CHAMPION)) {
+            b.sheer(-0.96 * apart, 0, 0.96, 0.19, MIRAGE_ECHO, 0.24 * left);
+        }
+        if (pose.atLeast(RankLook.ELITE)) {
+            b.sheer(-0.82 * apart, 0, 0.86, 0.32, MIRAGE_ECHO, 0.32 * left);
+        }
+        echo(b, pose, new double[] {pose.ranked(-0.6, -0.6, -0.6, -0.42, -0.42) * apart, 0, 0.7, 0.86, 1}, MIRAGE_ECHO, 0.48 * left, false);
+    }
+
+    /**
+     * The copy a Mirage leaves: its shape alone, pale and see-through, without the rift's gold at any rank. It has the Mirage's ruff,
+     * then longer ears, on a Champion a faint echo behind it; it shatters.
+     */
     private static Being mirrorImage(BeingPose pose) {
         double gone = pose.death();
-        BeingSketch b = new BeingSketch().hover(0.2);
+        BeingSketch b = BeingSketch.smooth().hover(pose.hover());
         if (gone > 0) {
-            double[][] shards = {{0.2, 0.15, 1.3, 0.34}, {-0.2, -0.15, 1.2, 0.3}, {0.1, -0.3, 0.6, 0.24}, {-0.15, 0.3, 0.5, 0.22},
-                {0.05, 0, 1.9, 0.18}, {-0.5, 0.05, 0.4, 0.18}};
+            double out = 1 + 1.4 * gone;
+            double left = 1 - 0.6 * gone;
+            double[][] shards = {{0.35, 0.25, 0.8}, {0.1, -0.35, 0.9}, {-0.3, 0.3, 0.5}, {-0.35, -0.2, 0.7}, {0.4, -0.15, 0.4}};
             for (double[] s : shards) {
-                double out = 1 + 1.4 * gone;
-                b.sheer(s[0] * out, s[1] * out, s[2] * (1 - 0.6 * gone), s[3] * (1 - 0.5 * gone), MIRROR, 0.6 * (1 - gone));
+                double x = s[0] * out;
+                double y = s[1] * out;
+                double z = s[2] * left;
+                b.facet(MIRROR, true, x, y, z - 1, List.of(new double[] {x + 0.26 * left, y, z}, new double[] {x - 0.1, y + 0.2 * left, z},
+                        new double[] {x - 0.2 * left, y - 0.18 * left, z}));
             }
-            return b.shadow(0.6 * (1 - gone)).done();
+            return b.shadow(0.4 * (1 - gone)).done();
         }
-        figure(b, pose, new double[] {0.1, 0}, pose.gait(), MIRROR, 0.6, 0);
-        return b.shadow(0.6).done();
+        b.seated(0, 0, 0.6, on -> {
+            if (pose.atLeast(RankLook.CHAMPION)) {
+                on.sheer(-0.64, 0, 0.82, 0.36, MIRROR, 0.4);
+            }
+            ruff(on, pose, new double[] {0.02, 0.52, 1}, MIRROR_RUFF);
+            echo(on, pose, new double[] {0.2, 0, 0.55, 1.1, pose.ranked(1, 1, 1, 1.6, 1.9)}, MIRROR, 0.86, !pose.atLeast(RankLook.CHAMPION));
+            AffixLooks.onBack(on, pose, new double[] {-0.1, 0, 1.12}, 0.35, 0.24, 0.32);
+            AffixLooks.onHead(on, pose, 0.2, 0, 0.7, 0.5);
+        });
+        return b.shadow(0.4).done();
+    }
+
+    /** The Mirage itself, its head {@code x} ahead and {@code z} up, all of it solid, gold eyes in the dark of its face. */
+    private static void sprite(BeingSketch b, BeingPose pose, double x, double z) {
+        double sway = 0.1 * Math.sin(pose.phase(1));
+        b.bend(new double[] {x - 0.08, 0, z - 0.12, 0.42}, new double[] {x - 0.5, 0.4 * sway, z - 0.34, 0.24},
+                new double[] {x - 0.92, sway, z - 0.2, 0.03}, MIRAGE_DEEP, 0, MIRAGE_DEEP);
+        ruff(b, pose, new double[] {x - 0.14, z - 0.06, 1}, LILAC);
+        for (int side = -1; side <= 1; side += 2) {
+            ear(b, pose, new double[] {x - 0.1, side * 0.26, z + 0.34}, side, sway);
+        }
+        AffixLooks.onShoulders(b, pose, new double[] {x - 0.14, 0, z + 0.2}, 0.58, 0.24, 0.2);
+        b.head(x, 0, z + 0.06, 0.56, MIRAGE_BODY, riftFace(pose, 0.12, 0.84));
+        AffixLooks.onHead(b, pose, x - 0.02, 0, z + 0.14, 0.48);
+    }
+
+    /** A ruff to either side of a neck {@code at} (ahead, up, how large), from the second rank on. */
+    private static void ruff(BeingSketch b, BeingPose pose, double[] at, Color pale) {
+        if (pose.atLeast(RankLook.SOLDIER)) {
+            double out = pose.ranked(0, 0.46, 0.62, 0.62, 0.62) * at[2];
+            double thick = pose.ranked(0, 0.22, 0.27, 0.27, 0.27) * at[2];
+            b.limb(at[0], -out, at[1], thick, at[0], out, at[1], thick, pale);
+        }
+    }
+
+    /** A Mirage's ear, long and laid back, a Champion's tipped in gold. */
+    private static void ear(BeingSketch b, BeingPose pose, double[] root, double side, double sway) {
+        double[] from = {root[0], root[1], root[2], 0.17};
+        b.bend(from, new double[] {root[0] - 0.4, root[1] + side * 0.16, root[2] + 0.5, 0.19},
+                new double[] {root[0] - 0.84, root[1] + side * (0.2 + sway), root[2] + 0.56, 0.04}, MIRAGE_BODY,
+                pose.atLeast(RankLook.CHAMPION) ? 0.3 : 0, RIFT_GOLD);
     }
 
     /**
-     * One rift sprite round {@code at}, floating: a round head with two soft ears swept back, a small body tapering to
-     * a wisp. Opaque, it has the rift's gold eyes; see-through, pale ones.
+     * A sprite's shape seen through, round {@code at} ({@code x, y, z}, its size, how long its ears are), {@code alpha} opaque, with a tail
+     * if {@code tailed}: as few masses as show it, none over another, since each shows through the next.
      */
-    private static void figure(BeingSketch b, BeingPose pose, double[] at, double gait, Color tone, double alpha, double gone) {
-        double wave = Math.sin(2 * Math.PI * gait);
+    private static void echo(BeingSketch b, BeingPose pose, double[] at, Color tone, double alpha, boolean tailed) {
+        double sway = 0.1 * Math.sin(pose.phase(1) - 1);
         double x = at[0];
         double y = at[1];
-        double bob = 0.07 * wave + 0.4 * gone;
-        double sway = 0.05 * wave;
-        boolean solid = alpha >= 1;
-        Color head = tone == MIRAGE_BODY ? MIRAGE_HEAD : tone;
-        Face face = solid ? riftFace(0.12, 0.42, 0.12) : Face.bare(Face.Eyes.glowing(0.11, 0.42, 0.12, Color.WHITE));
-        double drift = 0.4 * gone;
-        mass(b, solid, new double[] {x - 0.46 - drift, y - sway * 2, 0.1 + bob * 0.5, 0.06}, new double[] {x - 0.06, y, 0.5 + bob, 0.32},
-                tone, alpha);
-        mass(b, solid, new double[] {x - 0.04, y, 0.5 + bob, 0.36}, new double[] {x, y + sway, 0.8 + bob, 0.34}, tone, alpha);
-        if (pose.atLeast(RankLook.VETERAN)) {
-            Color trim = pose.atLeast(RankLook.CHAMPION) && solid ? RIFT_GOLD : LILAC;
-            mass(b, solid, new double[] {x + 0.04, y - 0.32, 0.92 + bob, 0.09}, new double[] {x + 0.04, y + 0.32, 0.92 + bob, 0.09}, trim,
-                    alpha);
-        }
-        double hx = x + 0.08;
-        double hy = y + sway;
-        double hz = 1.3 + bob + drift;
+        double z = at[2];
+        double s = at[3];
+        double ear = at[4];
         for (int side = -1; side <= 1; side += 2) {
-            double flick = 0.05 * side * wave;
-            mass(b, solid, new double[] {hx - 0.1, hy + side * 0.28, hz + 0.24, 0.17},
-                    new double[] {hx - 0.42, hy + side * (0.46 + flick), hz + 0.6, 0.08}, head, alpha);
+            b.sheerLimb(x - 0.3 * s, y + side * 0.4 * s, z + 0.62 * s, 0.13 * s, x - (0.3 + 0.32 * ear) * s, y + side * (0.4 + 0.08 * ear + sway) * s,
+                    z + (0.62 + 0.18 * ear) * s, 0.06 * s, tone, alpha);
         }
-        if (solid) {
-            b.head(hx, hy, hz, 0.52, head, face);
-        } else {
-            b.sheerHead(hx, hy, hz, 0.52, head, alpha, face);
+        if (tailed) {
+            b.sheerLimb(x - 0.44 * s, y, z - 0.08 * s, 0.22 * s, x - 0.86 * s, y + sway * s, z - 0.1 * s, 0.03, tone, alpha);
         }
-        if (pose.atLeast(RankLook.ELITE)) {
-            b.sheerLimb(hx - 0.36, hy, hz + 0.4, 0.12, hx - 0.95, hy - sway, hz + 0.25, 0.03, LILAC, Math.min(alpha, 0.8));
-        }
-        if (pose.atLeast(RankLook.CHAMPION) && solid) {
-            b.lamp(hx, hy, hz + 0.95, 0.09, RIFT_GOLD).halo(hx, hy, hz + 0.95, 0.45, RIFT_GOLD, 0.5);
-        }
-    }
-
-    /** A swept mass, solid or see-through: each end {@code x, y, z, r}. */
-    private static void mass(BeingSketch b, boolean solid, double[] from, double[] to, Color color, double alpha) {
-        if (solid) {
-            b.limb(from[0], from[1], from[2], from[3], to[0], to[1], to[2], to[3], color);
-        } else {
-            b.sheerLimb(from[0], from[1], from[2], from[3], to[0], to[1], to[2], to[3], color, alpha);
-        }
+        b.sheerHead(x, y, z + 0.06 * s, 0.56 * s, tone, alpha, Face.bare(Face.Eyes.glowing(0.12 * s, 0.5, 0.5, tone == MIRROR ? Color.WHITE : ECHO_EYE)
+                .narrowed(pose.atLeast(RankLook.VETERAN))));
     }
 
     /**
-     * A little runner leaning hard into a long stride: a violet tabard, a gold cap over a pale face, and the cap's long
-     * gold point swept straight back with a lilac streamer under it.
+     * A little runner leaning into a long stride: a violet tabard, a cap over a pale face swept back to a point, and two lilac
+     * streamers flying from it. Its rank grows its colours: a pale mantle, a broader one and narrowed eyes, then longer
+     * streamers that drape to either side, gold at their ends on a Champion.
      */
     private static Being herald(BeingPose pose) {
-        double step = pose.step();
-        double bob = 0.08 * Math.abs(step);
-        double flutter = Math.sin(4 * Math.PI * pose.gait());
-        Color gold = new Color(252, 206, 78);
-        Color tabard = new Color(132, 92, 196);
-        Color glove = new Color(236, 178, 58);
+        double bob = 0.06 * Math.abs(pose.step());
+        double flutter = 0.12 * Math.sin(pose.phase(2));
+        Color cap = new Color(250, 194, 66);
+        Color tabard = new Color(140, 98, 206);
+        Color boot = new Color(104, 70, 164);
         Color face = new Color(255, 240, 204);
-        Color eyes = new Color(60, 34, 100);
-        BeingSketch b = new BeingSketch()
-                .ball(0.3 + 0.46 * step, 0.28, 0.16 + 0.16 * Math.max(0, step), 0.2, DEEP)
-                .ball(0.3 - 0.46 * step, -0.28, 0.16 + 0.16 * Math.max(0, -step), 0.2, DEEP)
-                .ball(0.14 - 0.3 * step, 0.56, 0.86 + bob, 0.14, glove)
-                .ball(0.14 + 0.3 * step, -0.56, 0.86 + bob, 0.14, glove)
-                .limb(-0.04, 0, 0.42 + bob, 0.62, 0.14, 0, 1.06 + bob, 0.42, tabard);
-        if (pose.atLeast(RankLook.VETERAN)) {
-            b.limb(0.14, -0.36, 1.12 + bob, 0.11, 0.14, 0.36, 1.12 + bob, 0.11, gold);
+        double hz = 1.3 + bob;
+        BeingSketch b = BeingSketch.smooth();
+        b.seated(0, 0, 0.8, on -> {
+            for (int side = -1; side <= 1; side += 2) {
+                BeingPose.Foot foot = pose.foot(side > 0 ? 0 : 0.5);
+                on.ball(foot.ahead(), side * 0.3, 0.22 + foot.up(), 0.24, boot);
+            }
+            on.limb(-0.1, 0, 0.5 + bob, 0.52, 0.06, 0, 1.0 + bob, 0.42, tabard);
+            ruff(on, pose, new double[] {0.02, 0.86 + bob, 1}, LILAC);
+            AffixLooks.onShoulders(on, pose, new double[] {-0.06, 0, 1.14 + bob}, 0.6, 0.22, 0.2);
+            on.head(0.2, 0, hz, 0.54, cap, Face.hooded(face, 0.76,
+                    Face.Eyes.dark(0.17, 0.46, 0.36, new Color(60, 34, 100)).narrowed(pose.atLeast(RankLook.VETERAN))));
+            for (int side = -1; side <= 1; side += 2) {
+                streamer(on, pose, side, hz, flutter);
+            }
+            on.bend(new double[] {0.04, 0, hz + 0.2, 0.42}, new double[] {-0.44, 0, hz + 0.5, 0.27},
+                    new double[] {-0.92, 0, hz + 0.38, 0.06}, cap, 0, cap);
+            AffixLooks.onHead(on, pose, 0.18, 0, hz + 0.1, 0.48);
+        });
+        return b.shadow(0.66).sinking(pose.death());
+    }
+
+    /** One of the two streamers forked from the point of the Herald's cap; long ones that drape to either side on the highest ranks. */
+    private static void streamer(BeingSketch b, BeingPose pose, double side, double z, double flutter) {
+        double[] root = {-0.72, side * 0.06, z + 0.32, 0.1};
+        if (!pose.atLeast(RankLook.ELITE)) {
+            b.bend(root, new double[] {-0.94, side * 0.3 + 0.5 * flutter, z + 0.1, 0.13}, new double[] {-1.14, side * 0.5 + flutter, z - 0.34, 0.05}, LILAC, 0, LILAC);
+            return;
         }
-        double hx = 0.24;
-        double hz = 1.5 + bob;
-        b.limb(hx - 0.3, 0, hz + 0.08, 0.13, hx - 1.05, 0.05 * flutter, hz - 0.3 + 0.12 * flutter, 0.03, LILAC);
-        if (pose.atLeast(RankLook.ELITE)) {
-            b.limb(hx - 0.3, 0, hz - 0.12, 0.11, hx - 0.9, -0.05 * flutter, hz - 0.6 - 0.12 * flutter, 0.03, LILAC);
-        }
-        b.limb(hx - 0.22, 0, hz + 0.36, 0.34, hx - 1.45, 0, hz + 0.2, 0.05, gold)
-                .head(hx, 0, hz, 0.56, gold, Face.hooded(face, 0.5, Face.Eyes.dark(0.13, 0.4, 0.3, eyes)));
-        if (pose.atLeast(RankLook.CHAMPION)) {
-            b.lamp(hx + 0.3, 0, hz + 0.5, 0.1, LILAC).halo(hx + 0.3, 0, hz + 0.5, 0.45, LILAC, 0.5);
-        }
-        return b.shadow(0.8).sinking(pose.death());
+        double full = pose.ranked(0, 0, 0, 0.7, 1);
+        b.bend(root, new double[] {-0.86, side * (0.36 + 0.24 * full) + 0.5 * flutter, z + 0.02 - 0.08 * full, 0.16},
+                new double[] {-0.96, side * (0.42 + 0.46 * full) + flutter, z - 0.36 - 0.34 * full, 0.05}, LILAC,
+                pose.atLeast(RankLook.CHAMPION) ? 0.28 : 0, RIFT_GOLD);
     }
 
     /**
-     * A small moon spirit floating in a violet crescent; its veil winds up as the crescent fills to a dark full moon
-     * in a pale ring of light, and it dies as the moon wanes to nothing.
+     * A small moon spirit riding in a violet crescent whose horns point the way it goes. Its rank grows the moon: a pale rim
+     * round its back, a wider one and narrowed eyes, then its horns grow long, gold at their points on a Champion. As it casts the
+     * crescent fills to a dark full moon in a pale ring; it dies as the moon wanes to nothing.
      */
     private static Being eclipse(BeingPose pose) {
         double gone = pose.death();
         double cast = pose.cast();
-        double wave = Math.sin(2 * Math.PI * pose.gait());
-        Color moon = BeingPainter.mix(new Color(120, 82, 180), new Color(38, 24, 70), cast);
-        Color rider = new Color(214, 198, 255);
-        double mz = 0.9;
-        double bite = 0.72 * (1 - 0.8 * cast) + 0.5 * gone;
-        double biteZ = mz + 1.0 * (1 - gone) + 0.3 * cast;
-        BeingSketch b = new BeingSketch().hover((0.34 + 0.07 * wave) * (1 - gone))
-                .crescent(0, 0, mz, 0.86, 0, 0, biteZ, bite, moon);
-        double ry = 0.08 * wave;
-        double rz = mz + 0.24;
-        double rise = 0.6 * gone;
-        for (int side = -1; side <= 1; side += 2) {
-            b.limb(-0.06, ry + side * 0.2, rz + 0.18 + rise, 0.12, -0.3, ry + side * 0.34, rz + 0.44 + rise, 0.06, rider);
-        }
-        if (gone > 0) {
-            b.sheerHead(0, ry, rz + rise, 0.36, rider, 1 - gone, riftFace(0.13, 0.5, 0.1));
-        } else {
-            b.head(0, ry, rz, 0.36, rider, riftFace(0.13, 0.5, 0.1));
-        }
-        if (pose.atLeast(RankLook.VETERAN)) {
-            Color cap = pose.atLeast(RankLook.CHAMPION) ? RIFT_GOLD : LILAC;
-            double reach = pose.atLeast(RankLook.ELITE) ? 0.95 : 0.7;
-            b.limb(-0.02, ry, rz + 0.3 + rise, 0.13, -0.08, ry, rz + reach + rise, 0.025, cap);
-            if (pose.atLeast(RankLook.ELITE)) {
-                Color star = pose.atLeast(RankLook.CHAMPION) ? RIFT_GOLD : LILAC;
-                b.lamp(-0.08, ry, rz + reach + 0.1 + rise, 0.07, star).halo(-0.08, ry, rz + reach + 0.1 + rise, 0.4, star, 0.5);
+        double wave = Math.sin(pose.phase(1));
+        Color moon = BeingPainter.mix(new Color(144, 96, 218), new Color(46, 30, 84), cast);
+        double z = 0.72;
+        BeingSketch b = BeingSketch.smooth().hover(pose.hover());
+        b.seated(0, 0, z, on -> {
+            if (cast > 0) {
+                on.lamp(0, 0, z, 0.55 + 0.56 * cast, LILAC).ball(0, 0, z, 0.95 * cast, moon);
             }
+            crescent(on, pose, z, moon);
+            AffixLooks.onBack(on, pose, new double[] {-0.5, 0, z + 0.3}, 0.5, 0.24, 0.4);
+            rider(on, pose, 0.05 * wave + z + 0.6 * gone, 1 - gone);
+        });
+        return b.shadow(0.32 * (1 - 0.6 * gone)).done();
+    }
+
+    /**
+     * The crescent, two halves that meet at its back and taper to its horns, which reach on past the rider on the highest
+     * ranks; from the second rank on in a pale rim. It thins away as it wanes.
+     */
+    private static void crescent(BeingSketch b, BeingPose pose, double z, Color moon) {
+        double left = 1 - pose.death();
+        double rim = pose.ranked(0, 0.12, 0.18, 0.18, 0.18) * left;
+        double reach = pose.ranked(0, 0, 0, 0.34, 0.54);
+        if (rim > 0) {
+            List<double[]> edge = new ArrayList<>(2 * RIM_CORNERS);
+            for (int i = 0; i < 2 * RIM_CORNERS; i++) {
+                boolean outer = i < RIM_CORNERS;
+                double a = Math.PI * (0.32 + 1.36 * (outer ? i : 2 * RIM_CORNERS - 1 - i) / (RIM_CORNERS - 1));
+                double r = (outer ? 0.98 : 0.98 - 0.4 * Math.sin((a / Math.PI - 0.32) * Math.PI / 1.36)) * left;
+                edge.add(new double[] {r * Math.cos(a) + 0.06 - rim, r * Math.sin(a), z});
+            }
+            b.facet(LILAC, true, 0, 0, 0, edge);
         }
-        b.halo(0, 0, mz, 1.0 + 1.0 * cast, LILAC, (0.1 + 0.22 * cast) * (1 - gone));
-        return b.shadow(0.8 * (1 - 0.6 * gone)).done();
+        for (int side = -1; side <= 1; side += 2) {
+            b.bend(new double[] {-0.56, 0, z, 0.34 * left}, new double[] {-0.22 + 0.3 * reach, side * (0.74 + 0.16 * reach), z, (0.25 + 0.04 * reach) * left},
+                    new double[] {0.66 + reach, side * (0.62 - 0.12 * reach), z + 0.9 * reach, 0.02}, moon, pose.atLeast(RankLook.CHAMPION) ? 0.3 : 0, RIFT_GOLD);
+        }
+    }
+
+    /** The moon's rider at height {@code z}, {@code shown} of it: a round lilac head with two small ears over a small body. */
+    private static void rider(BeingSketch b, BeingPose pose, double z, double shown) {
+        Color lilac = new Color(214, 198, 255);
+        double x = 0.24;
+        double hz = z + 0.42;
+        if (shown < 1) {
+            b.sheerHead(x, 0, hz, 0.42, lilac, shown, riftFace(pose, 0.1, 0.86));
+            return;
+        }
+        b.ball(x - 0.04, 0, z, 0.32, MIRAGE_DEEP);
+        for (int side = -1; side <= 1; side += 2) {
+            b.flow(x - 0.04, side * 0.22, hz + 0.2, 0.13, x - 0.2, side * 0.4, hz + 0.62, 0.05, lilac);
+        }
+        b.head(x, 0, hz, 0.42, lilac, riftFace(pose, 0.1, 0.86));
+        AffixLooks.onHead(b, pose, x - 0.02, 0, hz + 0.06, 0.36);
     }
 }
