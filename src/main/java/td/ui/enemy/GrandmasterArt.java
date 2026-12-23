@@ -13,6 +13,7 @@ import td.ui.render.GrandmasterFieldDraw;
 import td.ui.render.GrandmasterPieceDraw;
 import td.ui.render.GrandmasterPlatesDraw;
 import td.ui.render.GrandmasterShieldDraw;
+import td.ui.render.Ledger;
 import td.ui.render.Palette;
 import td.util.ThreadConfined;
 
@@ -84,6 +85,21 @@ final class GrandmasterArt {
 
     static Color tincture(boolean physical) {
         return RoleColors.colorFor(physical ? Palette.DAMAGE_PHYSICAL : Palette.DAMAGE_MAGIC);
+    }
+
+    /** How far physical damage has turned the square {@code i, j} to its colour at {@code ledger}, 0 to 1. */
+    static double physicalOn(Ledger ledger, int i, int j) {
+        return turned(ledger.filled() * ledger.physical(), late(i, j));
+    }
+
+    /** As {@link #physicalOn}, for magic damage: it takes the squares from the other end of their order, so none passes between the two. */
+    static double magicOn(Ledger ledger, int i, int j) {
+        return turned(ledger.filled() * (1 - ledger.physical()), 1 - late(i, j));
+    }
+
+    /** Where the square {@code i, j} comes in the order they take a colour, 0 to 1. */
+    private static double late(int i, int j) {
+        return (Math.floorMod(i * TAKES_ACROSS + j * TAKES_DOWN, TAKES_STEPS) + 0.5) / TAKES_STEPS;
     }
 
     /** How far a square {@code late} in their order has turned once {@code filled} of all have, 0 to 1. */
@@ -179,10 +195,8 @@ final class GrandmasterArt {
                 : new Tone(BeingPainter.mix(PALE.color(), GrandmasterBeing.IVORY, lit), PALE.shows() + lit * (FLARES * foot.flare() + BRIGHT * draw.bright()));
         // What ran up into a shield left the ground round its foot dark, so that the shield stands out from it.
         Tone tone = bare.towards(SPENT, draw.spent() * SPENT_DARK * Easing.clamp01((SPENT_WIDE - (1 - lit) * foot.reach() / scale) * 2));
-        // Physical damage takes them from one end of their order and magic from the other, so none passes between the two.
-        double late = (Math.floorMod(i * TAKES_ACROSS + j * TAKES_DOWN, TAKES_STEPS) + 0.5) / TAKES_STEPS;
-        double physical = turned(draw.ledger().filled() * draw.ledger().physical(), late);
-        double magic = turned(draw.ledger().filled() * (1 - draw.ledger().physical()), 1 - late);
+        double physical = physicalOn(draw.ledger(), i, j);
+        double magic = magicOn(draw.ledger(), i, j);
         double share = Math.min(1, physical + magic);
         if (share <= 0) {
             return tone;
