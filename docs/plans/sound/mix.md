@@ -113,8 +113,10 @@ the start: `tw.obelisk.field` -16 dB, `tw.scorcher.flame` -2 dB with its start a
 - **Loops:** one voice a kind, however many sources; its place is the mean of theirs. The voice goes on while any source is listed.
 - **Pitch and gain of a crowd voice** vary by ±1 semitone and ±1 dB (craft: ±1 to 2, ±1 to 3), from the hash; linear interpolation, as in the trial.
 - **Which take:** a hash of the cue's id, the source and the number picks among all but the last one played. A cue with one take repeats it.
-- **Weather thunder** (`SCATTERED`, in `CueAdmission`): real time is cut into slots of 40 s *start*. A hash of the game's number and the slot says when in it a
-  thunder falls, and in one of three slots that none does. It plays only while the cue is listed. Its row has the tier `CROWD_FEW` and the bus ambience; its kind, not its tier, says when it falls.
+- **Weather thunder** (`SCATTERED`, in `ScatterClock`, which `SoundDesk` asks before the starts are judged): the desk's time, counted in frames from its first
+  block, is cut into slots of 40 s *start*. A hash of the cue's id, the game's number and the slot says when in it a thunder falls, and in one of three slots that
+  none does; so a render gives the same times twice, and a game heard live does not. It falls only while the cue is listed, and one that has begun goes with its
+  cue: as the cue leaves the scene, what plays of it fades out as a loop of its bus does. Its row has the tier `CROWD_FEW` and the bus ambience; its kind, not its tier, says when it falls.
 - **`sig.victory` and `boss.end` can start together**, and both sound as their tier says. No rule orders them (`../sound.md`, "Not in it").
 
 **An always-heard cue that comes too close to its last waits out the gap**, so a flood of leaks is a run of sounds at the gap's pace, and after any leak
@@ -129,17 +131,18 @@ The owner: "0.2s of complete silence before it blasts, the moment of peace befor
 
 | | Value |
 |---|---|
-| When `tw.mortar.nuke` starts | all four buses go to nothing in 5 ms *start*: rain, wind, music, own acts and always-heard cues included |
+| When `tw.mortar.nuke` starts | the master, behind every bus and the pause's filter, goes to nothing in 5 ms *start*: rain, wind, music, own acts and always-heard cues included |
 | The Nuke's own voice | is on its bus as any other. Its file begins with the same 0.2 s of silence, so nothing of it is lost. The file's silence must be as long as `hush` |
 | How long | 8,820 frames, 0.2 s of real time |
 | Then | everything is back at once, as the blast begins |
-| A start that falls into it | an always-heard cue and an own act begin as it ends, so none is lost. Any other start is dropped *start* |
+| A start that falls into it | an always-heard cue and an own act begin as it ends, so none is lost. Any other start is dropped *start*, a loop's start and end sound too |
+| Another game begins in it | the silence is over with the game it belonged to |
 | How often | once for each Nuke that is heard. A second one is dropped while the first still sounds, so silences cannot follow each other closely |
 
 - **The mark is made as the shell lands, so the blast is heard 0.2 s after the flash is seen.** That is by design and no delay to cure. The other way
   reads the Nuke while it still flies and starts the silence 0.2 s before it lands: about 10 lines in `listen`, nothing in the domain, but at super
   fast the shell may land sooner than that. The simple way is built; the ear decides.
-- About 20 lines of `BusLevels` and one figure in the row.
+- A few lines of `BusLevels`, the clock of the silence in `CueAdmission`, and one figure in the row.
 
 ## The buses
 
@@ -199,7 +202,7 @@ moments and far back in a wave (Q2).
 
 | State | From the scene | `bed` | The change comes |
 |---|---|---|---|
-| `CALM` | `BUILDING`, and 3 s (132,300 frames) have passed since the last `RUNNING`; at once where none was heard yet | 0 dB | as the 3 s are over, with no wait for a bar; fade over 4 s |
+| `CALM` | `BUILDING`, and 3 s (132,300 frames) have passed since the last `RUNNING`; at once where none was heard since the music was last silent: a level that starts from the menu or after an ending is calm, and a wave started again in its course finds the music back | 0 dB | as the 3 s are over, with no wait for a bar; fade over 4 s |
 | `BACK` | `RUNNING`, and the 3 s after it | -18 dB | at once, over 1 s |
 | `SILENT` | an ending, the menu, or a place with no set | off | at once, over 1 s *start* |
 | the twins' states | a `Fight` | off | at once, over 1 s *start* |

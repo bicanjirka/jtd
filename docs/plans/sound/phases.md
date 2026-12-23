@@ -193,7 +193,7 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 ## Phase 4: who is heard
 
 - **After it:** gaps, caps, waiting, ducking, the pause, the standstill, the Nuke's silence, the far thunder's times.
-- **Makes** (3 types, 380 lines): `td/sound/mix/CueAdmission.java`, `BusLevels.java`, `LowPass.java`; `CueAdmissionTest` (130); five scene scripts, a file each, in the preview's `scripts/`.
+- **Makes** (4 types, 605 lines): `td/sound/mix/CueAdmission.java`, `ScatterClock.java`, `BusLevels.java`, `LowPass.java`; `CueAdmissionTest` (190); five scene scripts, a file each, in the preview's `scripts/`.
 - **Edits:** `SoundDesk` (steps 3 and 6), `SoundMixer` (the filter in step 7; a one-shot that is held, where a cap needs one), `SoundLog` (the reasons of `CueAdmission`), `LoopPlayer` (how loud the loops of the effects bus are for now, told by `BusLevels`), `SceneFollower` (one query: whether the scattered cue is listed).
 - **Needs:** 2. Scene scripts give it every case, so it needs no reader.
 - **Proved by:** the test, and five scripts:
@@ -234,7 +234,7 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 ## Phase 7: the player's acts
 
 - **After it:** building, buying, a tier, selling, refusals, and which spell is ready.
-- **Makes** (2 types, 165 lines): `td/sound/listen/TowerActSoundings.java`, `SpellCues.java`. **Edits:** `SoundSceneBuilder`, `RoundSoundings` (a refused cast); the preview's `PlayScripts` (the acts of the play below).
+- **Makes** (2 types, 165 lines): `td/sound/listen/TowerActSoundings.java`, `SpellCues.java`. **Edits:** `SoundSceneBuilder`, `RoundSoundings` (a refused cast); in the preview `PlayedActs`, run as `scene=PlayerActs` (the acts of the play below), and `PlayScripts` (what the two plays share).
 - **Needs:** 6; its play needs 2.
 - **Proved by:** the preview's real play with a tower built, upgraded and sold in a pause: three cues. A wave started again: none for the towers put back. Each of the eleven spells, made ready, gives its own cue.
   A tower that thaws gives none; if a real play of this level cannot reach that, a scene script shows the follower's half of it: the ready entry stands on under its old number, and no cue comes.
@@ -262,7 +262,11 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 
 - **After it:** the boss's sounds and the fight's music.
 - **Makes** (1 type, 190 lines): `td/sound/listen/TwinsFightReader.java`; `TwinsFightReaderTest` (220; **it holds the test that nothing is heard of an unborn body**, which phase 6 could not make fail: a standing cue of the fight is what such a body could list), and 40 lines more in `MusicDirectorTest`; four scene scripts.
-- **Edits:** `SoundSceneBuilder`, `SituationReader` (`fight`), `MusicSets`, `MusicDirector`.
+- **Edits:** `SoundSceneBuilder`, `SituationReader` (`fight`), `MusicSets`, `MusicDirector`, and `MusicSet` and `MusicPlayer`, which after phase 9 play one
+  looped set on a clock that starts as its place is first seen. The fight asks four things more of them: a set's clock that starts as the intro ends, or at
+  the fall that cuts it; a stem that plays once from its own start, on a hold, so that a fall can cut it (`intro`, `end`: the held one-shot of `SoundMixer`,
+  phase 4's or made here); a stem's level that follows which twin stands, not the state alone; `end` ringing out under `SILENT`. Each is an addition to the
+  set's and the player's parts, not a second player.
 - **Needs:** 6, 9.
 - **Proved by:** the tests: the reader's say that the game makes these scenes, the director's which state each gives. Three scene scripts: both fall in time; the count runs out; the count is held. For each the
   list is read against `mix.md`, and the ten pulses are counted. One at super fast: no pulse after the rebirth.

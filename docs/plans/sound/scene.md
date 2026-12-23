@@ -210,7 +210,7 @@ The source is the enemy's `id()`, which is never given twice (`EnemyRoster`). Th
 | `ui.tier` | `tierRise()`, once it has risen | its cell | `atTick()` | while the tower stands | announcement | as is: a tier opens by XP, not by a click |
 | `ui.sell` | `towers().departed()` | its cell | `atSeconds()` in milliseconds | 3 s, the roster's own | own act | as is: `noteDepartures` has stamped it before the frame |
 | `ui.refuse` | the payment: `EconomyListener.paymentRefused`, on either thread. A spell: `spells().bar()`, a slot's `refusals()` | game; the slot's `source().word()` | from the queue, not in the scene; that count | -; while the slot is there | own act | as is: `TowerDefense`, which hears the ledger already, calls a method of `GameSound`, and that puts `SoundRequest.Refused` into the queue. The payment sounds from phase 3 on, the spell from phase 7 |
-| `ui.spell.ready.<spell>`, eleven cues | `spellCaster()`: `offer().spell()` picks the cue; `offer().readySince()`, when above 0 | its cell | that tick | while the tower has it | announcement | as is |
+| `ui.spell.ready.<spell>`, eleven cues | `spellCaster()`: `offer().spell()` picks the cue; `offer().readySince()`, when above 0. The cue says that the charge is full: where the spell cannot be cast just then (the tower is frozen, or its last cast is still at work) it sounds as the charge fills, and nothing sounds when the cast becomes possible | its cell | that tick | while the tower has it | announcement | as is |
 
 - A purchase of several nodes in one click raises the count once: one sound.
 - **One ready sound for each spell** (the owner: "different sound per spell, based on the spell lore"). Every spell the player casts is a term
