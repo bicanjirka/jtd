@@ -1,5 +1,5 @@
 """The moments of the twins' fight, in the order they follow each other. Pitched parts are on D and A, under music in D minor."""
-from kernel import MALLET, grains, layer, noise, note, sequence, sound, strike, tone, version
+from kernel import MALLET, arc, grains, layer, noise, note, sequence, sound, strike, tone, version
 
 # Octaves after recorded near claps: loudest at 125 to 500 Hz, 1 kHz 6 to 13 dB under that, 4 kHz near 27.
 CLAP = {32: -16, 63: -9, 125: 0, 250: 0, 500: -3, 1000: -9, 2000: -18, 4000: -26, 8000: -38}
@@ -72,4 +72,32 @@ REBORN = sound(
     listen_for="With the music returning under it: does it say stronger, or only again? Do strike and rise belong together? Does the "
                "rise leave room for the music?")
 
-SOUNDS = [THUNDER_CLAP, THUNDER_CLAP_HEAVIER, TWIN_FALLS, BOND_COUNT, REBORN]
+# Kin to sp.thunderstrike, but it moves: the snaps run faster and higher, then break up.
+SPRINT = sound(
+    "boss.lightning.sprint",
+    layer("zip", arc([(0, 70), (0.16, 420), (0.24, 160), (0.4, 50)], hz=(450, 1800), fall=(0.002, 0.007), jitter=0.2, miss=0.08, spread=8), above=[(0, 300), (0.17, 900)],
+          below=5500, level=[(0, -16), (0.15, 0), (0.2, -4), (0.44, -60)], gain=0, drive=8),
+    layer("run", tone([(0, 150), (0.17, 620), (0.25, 480)], "saw"), above=350, below=[(0, 1200), (0.17, 4200), (0.3, 1500)],
+          level=[(0, -18), (0.15, 0), (0.18, -6), (0.3, -60)], attack=0.004, gain=-8),
+    layer("rush", noise("pink"), around=[(0, 500), (0.17, 2000), (0.35, 900)], q=0.8, level=[(0, -20), (0.15, 0), (0.34, -60)],
+          attack=0.004, gain=-7),
+    layer("spits", arc(45, hz=(1000, 2600), fall=(0.003, 0.009), jitter=0.8, miss=0.2, spread=10), at=0.2, above=600, below=5500,
+          fall=0.42, gain=-9, drive=4),
+    heard="f", level=("L200", -20), seconds=0.48, variants=3, air=-22, drive=8, vary=dict(pitch=120, gain=2, time=12, colour=20),
+    listen_for="Is it quick and electric, and told from the towers' thunderstrike? Does it tire when the twin sprints often?")
+
+# First the slow one, then the quick one over it. The swell is surges like far thunder's, not a held note.
+ARRIVE = sound(
+    "boss.arrive",
+    layer("swell", grains([(0, 14), (1.6, 14), (2.6, 9), (3.8, 0)], hz=(35, 95), fall=(0.3, 1.3), spread=14, rise=0.05), below=190,
+          level=[(0, -9), (1.5, -5), (2.1, 0), (2.7, -6), (3.8, -60)], attack=0.02, gain=0),
+    layer("growl", grains([(0, 20), (1.6, 22), (2.6, 12), (3.8, 0)], hz=(200, 560), fall=(0.12, 0.7), spread=16, rise=0.03), above=200,
+          below=[(0, 350), (2.1, 900), (3.8, 300)], level=[(0, -9), (1.5, -5), (2.1, 0), (2.7, -7), (3.8, -60)], attack=0.02, gain=-5),
+    layer("crackle", arc([(0, 25), (0.7, 130), (1.0, 85), (1.7, 30)], hz=(600, 2200), fall=(0.002, 0.008), jitter=0.6, spread=12), at=1.5,
+          above=450, below=5500, level=[(0, -20), (0.65, 0), (0.85, -7), (1.1, -3), (1.4, -12), (2.2, -60)], gain=0, drive=7),
+    layer("bright", noise("pink"), at=1.6, around=[(0, 700), (0.6, 2200), (1.6, 900)], q=0.8, level=[(0, -24), (0.55, 0), (1.7, -60)],
+          attack=0.01, gain=-10),
+    heard="r", level="big", seconds=3.9, air=-16, drive=3,
+    listen_for="Do two beings come in, one low and slow and then one bright and quick? Does it threaten, with the board still calm?")
+
+SOUNDS = [THUNDER_CLAP, THUNDER_CLAP_HEAVIER, TWIN_FALLS, BOND_COUNT, REBORN, SPRINT, ARRIVE]

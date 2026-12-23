@@ -281,6 +281,27 @@ def grains(rate, hz, fall, spread=24.0, q=0.7, tonal=0.0, wide=0.0, rise=0.0012)
     return make
 
 
+def arc(rate, hz, fall=(0.0008, 0.003), jitter=0.3, miss=0.15, spread=12.0):
+    """An electric discharge: snaps that come nearly, but not quite, on a beat of `rate` a second, some of them missing. Fast
+    enough they are a buzz, slower a sputter. Each is a bare burst of noise from `hz` = (low, high) up, dying within `fall`, up
+    to `spread` dB under the loudest; `jitter` is how far each interval strays, as a share of it."""
+    def make(n, take):
+        chance = rng(*take.names, "arc")
+        speed = np.broadcast_to(curve(rate, n, take, "rate", ratio=True), n)
+        out, at = np.zeros((n, take.channels)), 0.0
+        while at < n:
+            size = max(16, round(chance.uniform(*fall) * RATE))
+            low = min(np.exp(chance.uniform(*np.log(hz))) * take.colour, RATE * 0.4)
+            burst = signal.lfilter(*signal.butter(1, low, "highpass", fs=RATE), chance.standard_normal(size))
+            burst *= silenced(SILENCE ** (np.arange(size) / size)) * np.minimum(1, np.arange(1, size + 1) / 6)
+            if chance.random() >= miss:
+                burst *= amplitude(-chance.uniform(0, spread)) / (np.sqrt(np.mean(burst ** 2)) + 1e-9)
+                lay(out, int(at), np.repeat(burst[:, None], take.channels, axis=1), take.wrap)
+            at += RATE / speed[int(at)] * (1 + jitter * chance.uniform(-1, 1))
+        return out
+    return make
+
+
 def impulse(hz):
     """One smooth cycle and nothing after it: the dry front of a crack or a click."""
     def make(n, take):

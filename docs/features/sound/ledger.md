@@ -49,3 +49,24 @@ ships (the owner, Dec 23, 2026); a model's outputs ship with a notice beside the
 | `set1/L1/r*/tw.scorcher.flame*` | `recipes/L1/local_model.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b) | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
 | `set1/L1/r*/tw.aerie.launch*` | `recipes/L1/local_model.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b) | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
 | `set1/L1/r*/sig.victory*` | `recipes/L1/local_model.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b) | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
+| `set1/L1/r*/sp.thunderstrike*` | `recipes/L1/local_model.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b) | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
+| `set1/L1/r*/en.raincloud.burst*` | `recipes/L1/local_model.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b) | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
+| `set1/L1/r*/en.raindrop.death*` | `recipes/L1/local_model.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b) | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
+| `set1/L1/r*/ui.build*` | `recipes/L1/local_model.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b) | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
+| `set1/E1/r*/boss.lightning.sprint*` | `recipes/E1/boss.py` | Apache-2.0 | jTD |
+| `set1/E1/r*/boss.arrive*` | `recipes/E1/boss.py` | Apache-2.0 | jTD |
+| `set1/E1/r*/sig.wave.clear*` | `recipes/E1/signals.py` | Apache-2.0 | jTD |
+| `set1/E1/r*/sig.bonus*` | `recipes/E1/signals.py` | Apache-2.0 | jTD |
+| `set1/E1/r*/sig.life.last*` | `recipes/E1/signals.py` | Apache-2.0 | jTD |
+| `set1/E1/r*/sig.defeat*` | `recipes/E1/signals.py` | Apache-2.0 | jTD |
+| `set1/E2/r*/en.gale.gust*` | `recipes/E2/enemies.py` | Apache-2.0 | jTD |
+| `set1/E2/r*/sp.lightfall*` | `recipes/E2/spells.py` | Apache-2.0 | jTD |
+| `set1/E2/r*/tw.mortar.launch*` | `recipes/E2/towers.py` | Apache-2.0 | jTD |
+| `set1/E2/r*/tw.mortar.nuke*` | `recipes/E2/towers.py` | Apache-2.0 | jTD |
+| `set1/E2/r*/tw.aerie.hit*` | `recipes/E2/towers.py` | Apache-2.0 | jTD |
+| `set1/E2/r*/tw.obelisk.field*` | `recipes/E2/towers.py` | Apache-2.0 | jTD |
+| `set1/E2/r*/ui.tier*` | `recipes/E2/ui.py` | Apache-2.0 | jTD |
+| `set1/E2/r*/ui.sell*` | `recipes/E2/ui.py` | Apache-2.0 | jTD |
+| `set1/E2/r*/ui.refuse*` | `recipes/E2/ui.py` | Apache-2.0 | jTD |
+| `set1/E2/r*/ui.spell.ready*` | `recipes/E2/ui.py` | Apache-2.0 | jTD |
+| `set1/L1/r*/boss.end*` | `recipes/L1/local_model.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b); its coded layer Apache-2.0 | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |

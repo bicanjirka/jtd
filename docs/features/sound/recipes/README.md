@@ -15,7 +15,7 @@ After a change of the limits, `tools/sounds.py refresh <manifest.json>` brings t
 ## Writing one
 
 A recipe is a `sound(id, layers..., values)` in its file's `SOUNDS`; copy `E2/ui.py`. A layer is a source (`tone`, `noise`,
-`strike`, `grains`, `impulse`), a time (`at`, `attack`, `hold`, `fall`), a colour (`above`, `below`, `around`) and a `gain`.
+`strike`, `grains`, `arc`, `impulse`), a time (`at`, `attack`, `hold`, `fall`), a colour (`above`, `below`, `around`) and a `gain`.
 Any of these that moves takes points `[(seconds, value), ...]` or `wander(low, high, hold)`.
 
 - `gain` is measured after all shaping: 0 for the main layer, the others under it. The sound's own level is its class's.

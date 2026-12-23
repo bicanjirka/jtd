@@ -147,6 +147,7 @@ version is its round folder.
 | `tw.burst.splash` | The stone bursts on the ground: stony, small | m | one-shot, under 0.25 s | 5 | 1 |
 | `tw.mortar.launch` | A shell leaves the tube: a hollow thump | f | one-shot, under 0.3 s | 3 | 2 |
 | `tw.mortar.blast` | The shell lands: a low blast with falling debris; the towers' heaviest sound | f | one-shot, under 0.9 s | 4 | 1+ |
+| `tw.mortar.nuke` | Two fused shells land as one: a far wider, heavier blast and a flash over the whole board; a big moment | r | one-shot, under 3 s | 1 | 2 |
 | `tw.scorcher.flame` | A flamethrower's stream, with its lighting and its dying away | while it fires | loop, 4 s, with a start and an end | 1 | 2 |
 | `tw.aerie.launch` | A small homing missile leaves its nest: a hiss | m | one-shot, under 0.25 s | 4 | 2 |
 | `tw.aerie.hit` | The missile hits: a small pop | m | one-shot, under 0.2 s | 4 | 2 |
