@@ -297,10 +297,18 @@ class Filming:
                 self.missing.append((row, n, done.stderr.strip()[-300:] or "no picture"))
 
     def enemies(self):
-        done = java("EnemyRosterSheets", self.raw, "all", f"floor={self.floor}", f"line-up={SHEET}")
-        if done.returncode:
-            print(f"NOT FILMED: {ENEMIES}: {done.stderr.strip()[-300:]}")
-        return done.returncode == 0
+        """The line-up for the whole sheets, and for each zoom one as wide as a row's own file."""
+        for zoom in ZOOMS:
+            os.makedirs(self.line_ups(zoom), exist_ok=True)
+            done = java("EnemyRosterSheets", self.line_ups(zoom), "all", f"floor={self.floor}", f"line-up={SHEET // zoom}")
+            if done.returncode:
+                print(f"NOT FILMED: {ENEMIES}: {done.stderr.strip()[-300:]}")
+                return False
+        return True
+
+    def line_ups(self, zoom):
+        """The folder of the line-up whose picture at {@code zoom} is a row's file wide; the whole sheets take the first."""
+        return self.raw if zoom == 1 else f"{self.raw}/line-up-{zoom}"
 
 
 def slug(title):
@@ -327,10 +335,12 @@ def main(out, floor=None, only=None):
         laid = [(ROWS[r][0], [(ROWS[r][1][n].label, filming.file(r, n, zoom)) for n in range(len(ROWS[r][1])) if (r, n) not in lost])
                 for r in chosen]
         laid = [(title, row) for title, row in laid if row]
-        if with_enemies:
-            laid.append((ENEMIES, [("", f"{filming.raw}/line-up-{zoom}x.png")]))
         for title, row in laid:
             films.rows(os.path.join(out, "rows", f"{slug(title)}-{zoom}x.png"), [(title, row)], SHEET, zoom)
+        if with_enemies:
+            films.rows(os.path.join(out, "rows", f"{slug(ENEMIES)}-{zoom}x.png"),
+                       [(ENEMIES, [("", f"{filming.line_ups(zoom)}/line-up-{zoom}x.png")])], SHEET, zoom)
+            laid.append((ENEMIES, [("", f"{filming.raw}/line-up-{zoom}x.png")]))
         if not only:
             films.rows(whole := os.path.join(out, f"families-{zoom}x.png"), laid, SHEET * zoom, zoom)
             print(whole)
