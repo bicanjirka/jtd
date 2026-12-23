@@ -33,6 +33,25 @@ takes the last one repeats for the seconds left; with none the count is silent.
   thunder falls, and in one of three slots that none does.
 - **Order:** when `sig.victory` and `boss.end` start together, the first waits for the second's end, 4 s at most (set, the twins' table).
 
+**The Nuke's silence.** The owner wants "0.2s of complete silence before it blasts, the moment of peace before armageddon". The file holds that silence
+at its head, and the mixer makes room for it:
+
+| | Value |
+|---|---|
+| When `tw.mortar.nuke` starts | every other voice, on every bus, goes to nothing in 5 ms *start*, the interface and always-heard cues included |
+| How long | 0.2 s, 8,820 frames, of real time. The cue's row holds the figure (`hush`), 0 for every other cue. It must be the length of the silence in the file |
+| Then | everything is back at once, as the blast begins |
+| A start that falls into it | an always-heard cue and an own act begin as it ends, so none is lost. Any other start is dropped *start* |
+| How often | once for each Nuke that is heard. A second one is dropped while the first still sounds, so silences cannot follow each other closely, at super fast either |
+
+- **The price of the simple way:** the mark is made as the shell lands, so the blast is heard 0.2 s after the flash is seen. The other way reads the
+  Nuke while it still flies (its look, place, target and speed are all public) and starts the silence 0.2 s before it lands. That is about 10 lines in `listen` and
+  nothing in the domain, but at super fast the shell may land sooner than 0.2 s after it was fired. The simple way is built; the ear decides.
+- It is about 20 lines in `mix`, and comes with the Nuke in phase 5. Own acts, loops and music obey it when they come.
+
+**Gains the owner set in the catalogue:** `tw.obelisk.field` -16 dB, `tw.scorcher.flame` -2 dB with its start and end. They are the first values of
+those rows.
+
 ## The buses
 
 ```mermaid
@@ -67,23 +86,22 @@ try-out, and is not taken over.
 
 ## The level's music
 
-`MusicSets` maps a `GroundMotif` to a set. `mus.ridge` is direction C: 90 BPM, a bar is 2.67 s, 117,600 frames. It is heard in calm moments
-only (Q2), and starts with one stem, `bed`, which round 2 makes anew. C's `pulse` and `danger` were written for waves; they stay out
-unless the try-out finds a place for them.
+`MusicSets` maps a `GroundMotif` to a set. `mus.ridge` is direction C as round 2 made it: one stem, `bed`, a solo cello's lead, 60 BPM, 32 bars, 128 s. A bar is 4 s,
+176,400 frames. It is near in calm moments and far back in a wave (Q2). Round 1's `pulse` and `danger` are not used.
 
 | State | Read from | `bed` | The change comes |
 |---|---|---|---|
-| calm | `BUILDING` | on | next bar line; fade over one bar *start* |
-| busy | `RUNNING` *start*; the noise is the other measure (`../sound.md`, "The music") | off *start*; quiet or slowed are the other forms | at once, over 1 s *start* |
-| over | an ending | off | at once, over 1 s |
-| the twins' round | a `Fight` | off | at once, as busy; the twins' set starts on the next bar line |
+| calm | `BUILDING`, and 3 s have passed since the wave ended; at once where none was heard yet | 0 dB | as the 3 s are over, with no wait for a bar; fade over 4 s |
+| back | `RUNNING`, and the 3 s after it | -18 dB | at once, over 1 s |
+| over | an ending | off | at once, over 1 s *start* |
+| the twins' round | a `Fight` | off | at once, over 1 s *start*; the twins' set starts on the next bar line, up to 4 s later |
 
-Every *start* in this table waits for round 2's try-out: nobody has heard music give way yet. Its clock runs on while it is silent, so it goes
-on where it would be; whether it should begin anew is asked there too.
+The 1 s, 18 dB, 3 s and 4 s are the owner's settings from the try-out, and the wave as the signal is too. They are a starting point, to be heard again in the
+game. The set's clock runs on in every state, so the music goes on where it is and never begins anew. The 3 s are counted in samples.
 
 ## The twins' music
 
-120 BPM, a bar is 2 s, 88,200 frames. `Fight(set, stage, force, voices)`, told by `TwinsFightReader`: the first voice is the
+120 BPM, a bar is 2 s, 88,200 frames. The stems are round 1's, but for `fury`, whose fast figure round 2 halved; the owner: "it is fine now". `Fight(set, stage, force, voices)`, told by `TwinsFightReader`: the first voice is the
 Thunder's, the second the Lightning's. `MusicSets` maps each row to stems. The set's row says which stems come with which
 force, so another boss needs no code here.
 

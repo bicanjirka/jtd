@@ -10,12 +10,12 @@ Javadoc, or in `td/sound/CLAUDE.md`.
   Nothing says "this just happened": the few notifications leave out the place or the cause.
 - Decision: the game loop describes what can be heard as one immutable value after each frame, and a sound thread
   compares it with the last one it heard. The domain only keeps its stamps.
-- Rejected: *an event feed in the world, like `HitFeed`*: an emit site for each of 89 sounds and more later, a cost in every
+- Rejected: *an event feed in the world, like `HitFeed`*: an emit site for each of 97 sounds and more later, a cost in every
   headless play, and pause, restart and a skipped pulse to handle one by one. *New listeners or `GameHost` methods*: the
   engine needs nothing from sound. *The HitFeed itself*: it has one consumer, and is off while the numbers are.
   *Comparing in the builder*: a third thing kept from frame to frame, on the wrong thread. *Building the scene on the EDT*:
   it would read live state, and a slow window skips frames.
-- Consequences: 35 of the first 41 sounds need no change to the game, and 46 of the 48 that follow; pause, a standstill, a missed scene and a wave
+- Consequences: 44 of the first 50 sounds need no change to the game, and 46 of the 47 that follow; pause, a standstill, a missed scene and a wave
   started again need no code of their own; sound and picture read the same stamps. The price: a second walk over the board
   each pulse; happenings closer than a pulse merge; the player's acts are heard up to 17 ms later than an event would be;
   whatever is to be heard must leave a stamp.
@@ -64,7 +64,7 @@ Javadoc, or in `td/sound/CLAUDE.md`.
   model's 33 files 12 were rendered again and came out sample for sample; the rest were not tried. For its sounds the committed file is the
   original, and the recipe (the words, the seed, the cut) says how it came to be.
 - **Size:** about 23 MiB for the first version *(reckoned from the pilot: short sounds 10 MiB, the level's
-  one stem at two to three minutes 2 to 3, the twins' 5, ambience and loops 5)*. Each further stem of the level's music would add 2 to 3. A budget of **40 MiB**. **Think again**
+  one stem of 128 s 2, the twins' 5, ambience and loops 5)*. Each further stem of the level's music would add 2. A budget of **40 MiB**. **Think again**
   when the committed sound passes 100 MiB, replaced versions counted, or when one level needs more than 25 MiB of its own.
 
   | The pilot, one way of making each, Dec 23 | Files | Size |
@@ -88,5 +88,5 @@ Javadoc, or in `td/sound/CLAUDE.md`.
   layers, then the twins', which are not needed before the last round. A cue not there yet is silent, and a stem joins on
   the running clock. The set is dropped when another level loads.
 - Rejected: *streaming*: see T2.
-- Consequences: up to about 140 MB while a level is played, and about 18 s of one core after it starts *(reckoned from the trial's
-  rate and the planned lengths, with one stem of the level's music at three minutes)*. Each further stem adds about 32 MB and 4 s.
+- Consequences: up to about 130 MB while a level is played, and about 17 s of one core after it starts *(reckoned from the trial's
+  rate and the planned lengths, with one stem of the level's music at 128 s)*. Each further stem adds about 23 MB and 3 s.

@@ -125,7 +125,8 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 
 ## Phase 5: effects and signals
 
-- **Scope:** every cue of the first set that sounds once and is neither a twin's nor an own act; gaps, caps, waiting and ducking.
+- **Scope:** every cue of the first set that sounds once and is neither a twin's nor an own act; gaps, caps, waiting, ducking and
+  the Nuke's silence.
 - **Files, new:** `listen/TowerSoundings`, `listen/EnemySoundings`, `mix/CueAdmission`, `tower/aerie/MissileHit`.
 - **Files, changed:** `CueRules`, `Cue`, `RoundSoundings`, `SoundLog` (the reasons); `BurstBlasts`, `BurstLightning`, `AerieImpact`, `AerieFactory`, `AerieTower`;
   `.gitattributes`; ADR 0055; `resources/sound/NOTICES.txt` (new) and the `README`'s paragraph on who made the sound, since the first files the
@@ -133,7 +134,8 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 - **Tests:** `CueAdmissionTest`; in `SoundSceneBuilderTest` what always stands, and the enemy that has not entered.
 - **Check:** the preview of a late wave at normal, fast and super fast. In the cue list no crowd cue is nearer to its last than its gap,
   none of the "many" plays at super fast, and after every leak a `sig.life.lost` starts within its gap at each speed. A Snap Shot
-  and a Long Shot give no `tw.sniper.shot`. `sounds.py` on the WAV: peak at most -1 dB. A `PreviewBoard` film of a wave's last
+  and a Long Shot give no `tw.sniper.shot`. A nest that launches one by one gives no cue, and a Release gives one `tw.aerie.release`. In a WAV with a Nuke the
+  8,820 frames before its blast hold nothing but zeros after the 5 ms fade. `sounds.py` on the WAV: peak at most -1 dB. A `PreviewBoard` film of a wave's last
   blast, for the picture that changes. The harness with no flag.
 - **Waits for:** nothing. **Review after it:** the changes in the domain, the table, the rule for
   what waits, and that nothing hidden is told.
@@ -142,11 +144,12 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 
 - **Scope:** `ui.*`, the switches, the volumes, silence while the window is not in front. **From here sound is on at the first start.**
 - **Files, new:** `ui/hud/SoundSwitches`. **Changed:** `ViewSwitches`, `GameScreen`, `GameSound`, `TowerDefense`, `PlayerSettings`,
-  `TowerSoundings` (build, upgrade, tier, sell, a tower's spell ready), `RoundSoundings` (the level's spells, a refused cast),
+  `TowerSoundings` (build, upgrade, tier, sell, the eleven ready spells), `RoundSoundings` (a refused cast),
   `docs/GAMEPLAY.md`, `docs/UI.md`.
 - **Tests:** none new. `PlayerSettingsTest` covers keeping any key.
 - **Check:** a `jtd-run` picture of the controls at the window's opening size. With the dev row's log: a tower built, upgraded and sold in a
-  pause gives three cues; a wave started again gives none for the towers it puts back; a tower that thaws gives none.
+  pause gives three cues; a wave started again gives none for the towers it puts back; a tower that thaws gives none;
+  each of the eleven spells, made ready, gives its own cue.
 - **Waits for:** the owner's pick between phase 0's layouts.
 
 ## Phase 7: rain, loops and the pause
@@ -155,23 +158,22 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 - **Files, new:** `mix/LowPass`, `play/VorbisFile`. **Changed:** the notices (J-Ogg), `SceneFollower`, `SoundMixer`,
   `SampleLoader`, `TowerSoundings`, `RoundSoundings`, `ObeliskTower`, `pom.xml`, `docs/ARCHITECTURE.md`.
 - **Tests:** `SoundMixerTest` gains the loop's join.
-- **Check:** the preview through a pause and a wave's end: the flame ends, the rain goes on, darker (`sounds.py`, bands). A wave started
+- **Check:** the preview through a pause and a wave's end: the flame ends, the rain goes on, darker (`sounds.py`, bands). The Obelisk's field is listed only
+  while an enemy is inside. A wave started
   again leaves no dip in the rain. Every Vorbis file decoded has the frames its last page states. A flight recording of the live
   game while a level loads: the garbage the decoder makes, and no frame build over its limit because of it (T2).
 - **Waits for:** nothing. **Review after it:** the memory, the loading, and the pause against the standstill.
 
 ## Phase 8: the level's music
 
-- **Scope:** `mus.ridge`, heard in calm moments and giving way to the fight. It is built with the *start* values of `mix.md`: a wave is busy,
-  and the music goes silent.
+- **Scope:** `mus.ridge`, one stem: near in calm moments, 18 dB back in a wave, with the owner's settings (`mix.md`).
 - **Files, new:** `scene/WaveStage`, `listen/SituationReader`, `mix/MusicSet`, `mix/MusicSets`, `mix/MusicPlayer`. **Changed:** `Situation`,
   `SampleLoader`, the notices (the instruments).
-- **Tests:** `SoundMixerTest`: two stems stay in step across a fade. `CueRulesTest` reads `MusicSets` too.
-- **Check:** the preview's list names each change of state with its sample, each return lies on a bar line, a multiple of 117,600
-  frames, and each giving way begins within a block of the wave's start. While a wave is out and the fade is over, `mus.ridge` adds nothing to the
-  mix.
-- **Waits for:** nothing. Round 2's try-out decides the measure of calm, the form and the fades. Another measure is about 20 lines more, slowing
-  about 40; both stay in `mix`.
+- **Tests:** `SoundMixerTest`: a stem goes on at the right sample across a fade, and two stay in step. `CueRulesTest` reads `MusicSets` too.
+- **Check:** the preview's list names each change of state with its sample. Each giving way begins within a block of the wave's start and is over 1 s later; each
+  return begins 3 s, 132,300 frames, after the wave's end and is over 4 s later. While a wave is out and the fade is over, `mus.ridge` lies 18 dB under its calm
+  level. Across a whole wave its samples follow on without a jump.
+- **Waits for:** nothing. Whether the settings hold in the running game is for the owner's ear; changing one changes a number.
 
 ## Phase 9: the twins
 
@@ -185,12 +187,12 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 
 ## Phase 10: the rest of the level
 
-- **Scope:** the 48 further sounds of `scene.md` (Q16), as the owner keeps them, and the five marks that must outlast a wave's end (Q21). More than one commit if their rounds end apart.
-- **Files:** `Cue`, `CueRules`, `TowerSoundings`, `EnemySoundings`; `AerieTower`, `ObeliskTower`, `RuneStriker`; for the five marks also `BurstHexes`, `ShatterBurst`, `AerieIce`,
+- **Scope:** the 47 further sounds of `scene.md` (Q16), as the owner keeps them, and the five marks that must outlast a wave's end (Q21). More than one commit if their rounds end apart.
+- **Files:** `Cue`, `CueRules`, `TowerSoundings`, `EnemySoundings`; `ObeliskTower`, `RuneStriker`; for the five marks also `BurstHexes`, `ShatterBurst`, `AerieIce`,
   `ScorcherIce`, `ShadowCaster`; the three doubts settled in the code
   first. `TowerSoundings` is split by tower if it nears the size or the number of types a class may have.
 - **Tests:** none new.
-- **Check:** as phase 5, with a script that buys the upgrades in question. Every one of the 48 is in some preview's list at least once. A `PreviewBoard`
+- **Check:** as phase 5, with a script that buys the upgrades in question. Every one of the 47 is in some preview's list at least once. A `PreviewBoard`
   film of a wave's last moment for each of the five marks.
 - **Waits for:** nothing. **Review after it:** the whole feature, before the wrap-up.
 

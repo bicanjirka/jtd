@@ -44,10 +44,11 @@ After a loss only the rows marked ● are built, and the place's loops. **Once a
 most `decidedAt`.** Enemies walk on after a loss, and `MobLife.leaked` still marks one that walks out, though it costs no life (ADR
 0052). The leak that decided the level carries that very tick, since `settleDeaths` stamps it before `closeIfOver` runs.
 
-## The first set: 41 sounds
+## The first set: 50 sounds
 
-The brief's 41, less `ui.click` (left out, see "Not in it") and with `tw.mortar.nuke`, which the request names as a big moment.
-"As is": the game needs no change. 35 are; the other 6 name their change.
+The brief's 41, with these changes: `ui.click` is left out and `tw.burst.throw` is silent; `tw.mortar.nuke` is in; `tw.aerie.release` stands in for
+`tw.aerie.launch`; and `ui.spell.ready` is eleven sounds, one for each spell.
+"As is": the game needs no change. 44 are; the other 6 name their change.
 
 ### Ambience and signals
 
@@ -92,19 +93,25 @@ The brief's 41, less `ui.click` (left out, see "Not in it") and with `tw.mortar.
 | Id | Reads, through `TowerVisitor` | Number | Listed | Tier | Change |
 |---|---|---|---|---|---|
 | `tw.sniper.shot` | the newest `firedAt()` in `bulletsInFlight()`, and in `recentShots()` those with an empty `hop()`; both without shots whose `shot().cast()` is true, which are a Snap or a Long Shot and sound as such | that tick | 20 ticks | crowd, few | as is |
-| `tw.burst.throw` | the newest `flight().firedAt()` in `scene().stonesInFlight()` | that tick | while it flies | crowd, many | as is |
 | `tw.burst.splash` | the last of `scene().recentBlasts()` | its `tick()` | 20 ticks | crowd, many | `BurstBlasts.endFight` keeps the blasts |
 | `tw.mortar.launch` | `scene().ticksSinceFired(T, 20)` | the shot's tick | 20 ticks | crowd, few | as is |
-| `tw.mortar.nuke` | the last of `scene().getBlastMarks()` whose `look()` is `NUKE` | `startedAtTick()` | while the mark is kept, 60 ticks | announcement: rare, and heard at super fast. The map has it as crowd | as is |
+| `tw.mortar.nuke` | the last of `scene().getBlastMarks()` whose `look()` is `NUKE` | `startedAtTick()` | while the mark is kept, 60 ticks | announcement: rare, and heard at super fast. The map has it as crowd. It silences the rest for 0.2 s (`mix.md`) | as is |
 | `tw.mortar.blast` | the last of the same marks with another look | `startedAtTick()` | 20 ticks | crowd, few | as is |
 | `tw.scorcher.flame` | `isStreaming()` | 0 | while | loop | as is: the loop's end sound plays when the entry is gone, so a wave's end needs no stamp |
-| `tw.aerie.launch` | a new `ticksSinceLaunched(T, 20)`, as the Mortar's `ticksSinceFired` | the launch's tick | 20 ticks | crowd, many | `AerieTower.act` keeps the tick where it launches and where it releases |
+| `tw.aerie.release` | a new `ticksSinceReleased(T, 20)`, as the Mortar's `ticksSinceFired` | the Release's tick | 20 ticks | crowd, few | `AerieTower.act` keeps the tick where it calls `release`, about 5 lines |
 | `tw.aerie.hit` | the last of a new `recentHits()` | its tick | 20 ticks | crowd, many | `AerieImpact.land` keeps a mark of place and tick |
 | `tw.obelisk.field` | a new `holdsAnyone()` | 0 | while | loop | an accessor over `fight.inside` |
 | `sp.thunderstrike` | the last of `scene().recentBolts()` with kind `THUNDERSTRIKE` | its `tick()` | while the bolt is kept, 60 ticks | announcement | `BurstLightning.endFight` keeps the bolts |
 | `sp.lightfall` | `lightfall().thrown()`, once `T` has reached its `landedAt()` | `landedAt()` | while it stands | announcement | as is |
 
 - The source of every row is the tower's cell. The place is the tower's own, and the mark's for a blast, a hit or a bolt.
+- **The Aerie's launch is heard at a Release only.** The owner kept the sound made as `tw.aerie.launch` and wants it "only on release, not on
+  every missile leaving". So the game has one cue, `tw.aerie.release`, and that sound is its file; `tw.aerie.launch` is no cue. A Release lets the whole
+  nest go in one tick and is one sound. It comes with an upgrade, at every 14th freeze, and waits for an enemy in reach: an Aerie
+  without it is heard by its hits alone. The tick needs a mark of its own, since `ticksSinceStirred` also counts spells and the Alarm.
+- **The Obelisk's field is heard only while an enemy is inside**, as the owner asks. `fight.inside` holds whom the field touched at the last tick,
+  hidden enemies too. It is empty when nobody is in reach, when the stone is frozen and when the wave ends, so `holdsAnyone()` needs no rule of
+  its own.
 - **A missile's hit that a dodge turned away keeps no mark**, as `land` returns first.
 - Lost for good, and accepted: a Lightfall thrown on a wave's last tick, and the bullets still in the air then.
 - `MomentMemory` keeps a mark for 60 ticks: three seconds at normal, 0.18 s or about 11 pulses at super fast.
@@ -130,16 +137,33 @@ The source is the enemy's `id()`, which is never given twice (`EnemyRoster`). Th
 | `ui.tier` | `tierRise()`, once it has risen | its cell | `atTick()` | while the tower stands | announcement | as is: a tier opens by XP, not by a click |
 | `ui.sell` | `towers().departed()` | its cell | `atSeconds()` in milliseconds | 3 s, the roster's own | own act | as is: `noteDepartures` has stamped it before the frame |
 | `ui.refuse` | the payment: `EconomyListener.paymentRefused`, on either thread. A spell: `spells().bar()`, a slot's `refusals()` | 0; the slot's `source().key()` | from the queue; that count | -; while the slot is there | own act | as is: `GameSound` listens to the ledger |
-| `ui.spell.ready`, a tower's | `spellCaster()`: `offer().readySince()`, when above 0 | its cell | that tick | while the tower has it | announcement | as is |
-| `ui.spell.ready`, the level's | `spells().bar()`, a slot of the level with `ready()` above 0 | the slot's `source().key()`, negated, so that it is no tower's cell | 0 | while ready | announcement | as is |
+| `ui.spell.ready.<spell>`, eleven cues | `spellCaster()`: `offer().spell()` picks the cue; `offer().readySince()`, when above 0 | its cell | that tick | while the tower has it | announcement | as is |
 
 - A purchase of several nodes in one click raises the count once: one sound.
+- **One ready sound for each spell** (the owner: "different sound per spell, based on the spell lore"). Every spell the player casts is a term
+  that its tower already offers, so the game needs no change: one table from the term to its cue in `TowerSoundings`, and eleven rows.
+
+  | Tower | Its spells, each with a ready cue |
+  |---|---|
+  | Sniper | Long Shot |
+  | Burst | Storm Cloud, Effigy |
+  | Mortar | Air Strike |
+  | Scorcher | Soul Hunt, Dragon's Flight, Whiteout |
+  | Aerie | Eagles, Ice Shockwave |
+  | Obelisk | Menhir |
+  | Beacon | Lightfall |
+
+- **Two different spells ready at once are both heard**, since each cue has its own gap and cap. Two towers ready with the same spell within the
+  gap are one sound.
+- A spell that casts itself, such as Snap Shot or Thunderstrike, is never announced as ready.
+- **The level's own spells.** The Storm Ridge has none. The Rift's Tether and Breach are read from `spells().bar()`: a slot of the level with
+  `ready()` above 0, source `source().key()` negated, number 0. Their two cues come with that level.
 - **A ready spell is the tick its charge filled** (`AbilityCharge.readySince`), not the bar's count. So a tower that thaws is
-  silent, since its tick is the old one, and so is a Tether whose stock grows by one with each round won: the level's spells
+  silent, since its tick is the old one. A Tether whose stock grows by one with each round won would be silent too: the level's spells
   count only as they become ready. A charge that a wave starts with has no tick, and is silent.
 - Building and selling a tower on one cell within one pulse would be missed. No hand does that.
 
-## The rest The Storm Ridge can play: 48 more
+## The rest The Storm Ridge can play: 47 more
 
 Q16. What each reads, how long it stands and what tells one from the next is in
 [`cue_sources_rest.md`](../../features/sound/study/cue_sources_rest.md), with file and line; this table adds the tier.
@@ -148,11 +172,10 @@ Q16. What each reads, how long it stands and what tells one from the next is in
 |---|---|
 | Own act (the player's spells) | `sp.longshot.shot`, `sp.stormcloud`, `sp.effigy`, `sp.airstrike`, `sp.soulhunt`, `sp.dragonflight`, `sp.whiteout`, `sp.eagles`, `sp.iceshockwave`, `sp.menhir` |
 | Announcement | `tw.stopped`, one entry a tower while it is jammed, blinded or frozen |
-| Crowd, every few seconds | `tw.sniper.ricochet`, `tw.sniper.execute`, `tw.sniper.snap`, `tw.burst.arc`, `tw.burst.soul`, `tw.burst.doombite`, `tw.burst.backlash`, `tw.shatter`, `tw.scorcher.leap`, `tw.aerie.release`, `tw.obelisk.shadow`, `tw.obelisk.rune`, `tw.obelisk.knell`, `tw.obelisk.yesterday`, `sp.shockwave`, `sp.hex`, `sp.whiteout.roar`, `sp.menhir.end`, `en.split`, `en.call`, `en.dodge`, `en.shield.break`, `en.cast` |
+| Crowd, every few seconds | `tw.sniper.ricochet`, `tw.sniper.execute`, `tw.sniper.snap`, `tw.burst.arc`, `tw.burst.soul`, `tw.burst.doombite`, `tw.burst.backlash`, `tw.shatter`, `tw.scorcher.leap`, `tw.obelisk.shadow`, `tw.obelisk.rune`, `tw.obelisk.knell`, `tw.obelisk.yesterday`, `sp.shockwave`, `sp.hex`, `sp.whiteout.roar`, `sp.menhir.end`, `en.split`, `en.call`, `en.dodge`, `en.shield.break`, `en.cast` |
 | Loop | `sp.longshot.aim`, `loop.stormcloud`, `loop.scorcher.frost`, `loop.sundial`, `loop.zone.fire`, `loop.zone.tar`, `loop.zone.frost`, `loop.zone.fallout`, `loop.zone.flare`, `loop.jam`, `loop.enemy.aura`, `loop.blind`, `loop.zone.heal`, `loop.zone.haste` |
 
-- **Two need a change**, about 12 lines: `tw.aerie.release` a kept tick in `AerieTower`; `tw.obelisk.rune` a kept tick in
-  `ObeliskTower`, told by `RuneStriker`.
+- **One needs a change**, about 8 lines: `tw.obelisk.rune` a kept tick in `ObeliskTower`, told by `RuneStriker`.
 - **Rows of the first set change with them:** `tw.scorcher.flame` skips the fuel `YETIS_BREATH`, which is
   `loop.scorcher.frost`; `boss.thunder.rumble` and `loop.jam` divide the jammers by archetype.
 - **Five more marks are kept past a wave's end** (Q21), about 12 lines more: those of `tw.burst.doombite`, `tw.burst.backlash`,
