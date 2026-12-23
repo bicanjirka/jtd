@@ -32,7 +32,7 @@ final class PlayScripts implements SceneScripts.Script {
     private static final String LEVEL = "The Storm Ridge";
     /** The one level loaded. */
     private static final int GAME = 1;
-    private static final int PULSES_PER_SECOND = 60;
+    static final int PULSES_PER_SECOND = 60;
     /** How many ticks after a clear the next wave is sent. */
     private static final int PAUSE = Math.round(TickRate.TICKS_PER_SECOND);
     /** What was heard last rings out. */
@@ -58,8 +58,7 @@ final class PlayScripts implements SceneScripts.Script {
      * @param picks  the ids of nodes that the first tower of their kind takes before any other
      */
     PlayScripts(int round, int rounds, TickSpeed speed, int tier, Set<String> picks) {
-        LevelDefinition level = new BuiltInLevelCatalog().levels().stream().filter(each -> each.name().equals(LEVEL)).findFirst()
-                .orElseThrow();
+        LevelDefinition level = level();
         if (round < 1 || rounds < 1 || round + rounds - 1 > level.rounds().size() || speed.isPaused()) {
             throw new IllegalArgumentException("Rounds " + round + " to " + (round + rounds - 1) + " at speed " + speed.multiplier()
                     + ": the level has " + level.rounds().size() + ", and a pause plays none");
@@ -68,13 +67,31 @@ final class PlayScripts implements SceneScripts.Script {
                 HarnessSpan.FIGHT, HarnessLoadout.Judged.NONE, begun -> HarnessPlay.from(begun, round - 1));
         this.speed = speed;
         this.engine = HarnessLoadout.newGame();
-        BoardRenderer renderer = new BoardRenderer(this.engine.getGameWorld(), this.engine::cellHighlight, Optional::empty, List::of,
-                this.engine::getCurrentWaveIndex);
-        this.pulse = new RenderPulse<>(this.engine, renderer::buildFrame, RenderFrame::askedMood);
+        this.pulse = pulseOf(this.engine);
         this.play = loadout.begin(this.engine);
         this.standstill = new Standstill(this.engine.getGameWorld().phaseTurn(), TurnLengths::seconds);
         this.wavesBefore = this.waves().started();
         this.lastWave = this.wavesBefore + rounds;
+    }
+
+    /** The level every play is of. */
+    static LevelDefinition level() {
+        return new BuiltInLevelCatalog().levels().stream().filter(each -> each.name().equals(LEVEL)).findFirst().orElseThrow();
+    }
+
+    /** The game's own render pulse over {@code engine}. */
+    static RenderPulse<RenderFrame> pulseOf(GameEngine engine) {
+        BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, Optional::empty, List::of,
+                engine::getCurrentWaveIndex);
+        return new RenderPulse<>(engine, renderer::buildFrame, RenderFrame::askedMood);
+    }
+
+    /** {@code scene}, described after tick {@code time}, unless its pulse failed to make one. */
+    static SoundScene made(SoundScene scene, int time) {
+        if (scene.situation().place() == GroundMotif.NONE) {
+            throw new IllegalStateException("The scene could not be made after tick " + time + ": the log says why");
+        }
+        return scene;
     }
 
     /** Runs the ticks that are due by this pulse, and describes the moment. */
@@ -86,10 +103,8 @@ final class PlayScripts implements SceneScripts.Script {
         double seconds = this.pulses / (double) PULSES_PER_SECOND;
         this.pulses++;
         this.standstill.advance(seconds);
-        SoundScene scene = this.pulse.run(GAME, this.time, Math.min(this.due, 1), seconds, this.speed.multiplier()).scene();
-        if (scene.situation().place() == GroundMotif.NONE) {
-            throw new IllegalStateException("The scene could not be made after tick " + this.time + ": the log says why");
-        }
+        SoundScene scene = made(this.pulse.run(GAME, this.time, Math.min(this.due, 1), seconds, this.speed.multiplier()).scene(),
+                this.time);
         if (this.clearedAt.isEmpty() && this.isPlayed()) {
             this.clearedAt = OptionalLong.of(frame);
         }

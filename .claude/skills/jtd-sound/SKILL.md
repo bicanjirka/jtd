@@ -188,12 +188,14 @@ Then, in the same shell (`CP` is gone in the next one):
 
 ```bash
 java -cp "$CP" td.SoundPreview scene=SixWaves
+java -cp "$CP" td.SoundPreview scene=PlayerActs
 java -cp "$CP" td.SoundPreview play
 java -cp "$CP" td.SoundPreview play round=10 rounds=3 speed=superfast tier=2 name=late
 java -Djtd.sound.folder=target/sound/tried -cp "$CP" td.SoundPreview scene=TakeReloaded
 ```
 
 - **A script** is a class in `td/scripts/`, named by `scene=`: it says what each moment's scene holds. Copy one of those there; it needs no entry anywhere. Its first scene counts as heard already, as after a game was loaded, so begin with one that has a place and holds nothing (`SoundScene.silent` counts as no scene).
+- **`scene=PlayerActs`** is a script that is a play, not scenes built by hand: a real play of the player's acts (building, buying, tiers, selling, refused casts, ready spells), which prints each act with its time, to be read beside the list.
 - **A real play** takes `round=` (1), `rounds=` (2), `speed=normal|fast|superfast`, the towers' `tier=` (the highest) and `pick=<node id>,<node id>`. `name=` names the files.
 - **To try a take in the game's mix**, lay it as `<sound>.1.wav` in a folder and name that folder with `-Djtd.sound.folder=`. It takes the place of all the game's takes of that sound.
 - **Look at the render** with `sounds.py`, as at any WAV. Its flags are made for one sound: silence in front and behind is no fault here.

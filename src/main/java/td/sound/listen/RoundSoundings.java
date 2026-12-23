@@ -4,10 +4,14 @@ import td.sound.scene.Cue;
 import td.sound.scene.Ending;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
+import td.spell.SpellBar;
 import td.wave.WaveClock;
 import td.world.GameWorld;
 
-/** What the round and the level as a whole let be heard: the waves, the clear bonus, the last life and the end. */
+/**
+ * What the round and the level as a whole let be heard: the waves, the clear bonus, the casts refused, the last life and
+ * the end.
+ */
 final class RoundSoundings {
 
     private final GameWorld world;
@@ -21,10 +25,11 @@ final class RoundSoundings {
     }
 
     void list() {
-        // The enemies walk on after a loss, but the game says no more of its waves.
+        // The enemies walk on after a loss, but nothing more is said of its waves or of a cast refused.
         if (this.round.ending() != Ending.LOST) {
             this.listWave(this.world.waves().clock());
             this.listBonus();
+            this.listRefusedCasts();
         }
         this.listLastLife();
         this.listEnding();
@@ -41,6 +46,14 @@ final class RoundSoundings {
     private void listBonus() {
         if (this.round.bonusesPaid() > 0) {
             this.heard.add(Sounding.happened(Cue.SIG_BONUS, SoundSource.game(), this.round.bonusesPaid()));
+        }
+    }
+
+    private void listRefusedCasts() {
+        for (SpellBar.Slot slot : this.world.spells().bar().slots()) {
+            if (slot.refusals() > 0) {
+                this.heard.add(Sounding.happened(Cue.UI_REFUSE, new SoundSource.Slot(slot.source().word()), slot.refusals()));
+            }
         }
     }
 
