@@ -10,6 +10,11 @@ public interface WalkReach {
      */
     long entryOrdinal();
 
+    /** Whether the mob ever went live. One killed while it still waited did not, though it is dead and waits no longer. */
+    default boolean hasEntered() {
+        return this.entryOrdinal() > 0;
+    }
+
     /**
      * Whether the stretch of path this mob walked, from where it appeared to where it is now,
      * came within {@code radius} pixels of the point.

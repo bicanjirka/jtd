@@ -35,8 +35,8 @@ import java.util.Set;
 
 /**
  * The Stormcaller's lightning: an Arc's jumps from where a charged stone landed, each leaving the passive's stack, and a
- * cast's bolts, each leaving the bolt the board draws. What is on its way and drawn is fight state, which
- * {@link #endFight()} replaces whole.
+ * cast's bolts, each leaving the bolt the board draws. The jumps on their way are fight state, which
+ * {@link #endFight()} replaces whole; the bolts that struck outlast a wave's end.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BurstLightning {
@@ -53,7 +53,8 @@ final class BurstLightning {
     private final ShotArming arming;
     private final TowerHits hits;
     private final BurstPassive passive;
-    private Strikes strikes = new Strikes();
+    private final List<Bolt> bolts = new ArrayList<>();
+    private List<PendingHop> hops = new ArrayList<>();
 
     BurstLightning(TowerSite site, TurnClock clock, EnemyRegistry enemies, ShotArming arming, TowerHits hits,
                    BurstPassive passive) {
@@ -67,7 +68,7 @@ final class BurstLightning {
 
     /** Lets go of the bolts the board no longer draws. */
     void forgetOldBolts() {
-        this.strikes.bolts.removeIf(bolt -> MomentMemory.forgets(bolt.tick(), this.clock.now()));
+        this.bolts.removeIf(bolt -> MomentMemory.forgets(bolt.tick(), this.clock.now()));
     }
 
     /** An Arc of {@code arc} starts from {@code at}, where the stone thrown with {@code stats} landed. */
@@ -88,7 +89,7 @@ final class BurstLightning {
 
     /** Lands every jump whose pause ends now. */
     void landArrived(BurstSpec spec) {
-        Arrivals.takeDue(this.strikes.hops, hop -> hop.hop().flight().landsAt(), this.clock.now())
+        Arrivals.takeDue(this.hops, hop -> hop.hop().flight().landsAt(), this.clock.now())
                 .forEach(hop -> this.landHop(hop, spec));
     }
 
@@ -107,7 +108,7 @@ final class BurstLightning {
                 .toList();
         Optional<EnemyMob> next = new NearestSelector(from.x(), from.y()).selectFrom(near)
                 .or(() -> current.filter(stay -> run.spec().revisits() && stay.validTarget()));
-        next.ifPresent(to -> this.strikes.hops.add(new PendingHop(new Hop(from, to,
+        next.ifPresent(to -> this.hops.add(new PendingHop(new Hop(from, to,
                 ShotFlight.lasting(this.clock.now(), HOP_TICKS)), run)));
     }
 
@@ -138,7 +139,7 @@ final class BurstLightning {
             }
             this.passive.tag(target, hit, spec);
             this.passive.struck(List.of(target), at, spec);
-            this.strikes.bolts.add(Bolt.jump(hop.from(), target, this.clock.now(), hit.critical()));
+            this.bolts.add(Bolt.jump(hop.from(), target, this.clock.now(), hit.critical()));
             if (arc.spell() && spec.spellsMark()) {
                 this.leaveJolted(target);
             }
@@ -202,7 +203,7 @@ final class BurstLightning {
             this.arming.report(enemy, HitKind.ARC, enemy.isDead());
         }
         Bolt bolt = Bolt.cast(from, enemy, this.clock.now(), kind);
-        this.strikes.bolts.add(hit.dodged() ? bolt.missed() : bolt);
+        this.bolts.add(hit.dodged() ? bolt.missed() : bolt);
         return hit;
     }
 
@@ -214,12 +215,12 @@ final class BurstLightning {
 
     /** The bolts that struck in the last few ticks: the Arc's jumps and the casts. */
     List<Bolt> recentBolts() {
-        return List.copyOf(this.strikes.bolts);
+        return List.copyOf(this.bolts);
     }
 
-    /** A wave's end: no jump on its way and no bolt to draw. */
+    /** A wave's end: no jump on its way. */
     void endFight() {
-        this.strikes = new Strikes();
+        this.hops = new ArrayList<>();
     }
 
     /** One Arc on its way: what it was thrown with, how many jumps it has left and whom it has hit. */
@@ -269,12 +270,5 @@ final class BurstLightning {
     }
 
     private record PendingHop(Hop hop, ArcRun run) {
-    }
-
-    /** The jumps on their way and the bolts drawn; a wave's end replaces it whole. */
-    @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-    private static final class Strikes {
-        private final List<PendingHop> hops = new ArrayList<>();
-        private final List<Bolt> bolts = new ArrayList<>();
     }
 }

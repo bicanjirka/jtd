@@ -58,6 +58,23 @@ class SoundingListTest {
         assertThat(kept(held, ofAnotherSource, ofAnotherCue)).containsExactly(held, ofAnotherSource, ofAnotherCue);
     }
 
+    @Test
+    void oneOfManyAlikeIsListedFromItsTickUntilItsWindowIsOver() {
+        int tick = 100;
+
+        assertThat(recentAt(tick - 1, tick)).isEmpty();
+        assertThat(recentAt(tick, tick)).containsExactly(Sounding.happened(CUE, SOURCE, tick).at(0.5));
+        assertThat(recentAt(tick + SoundingList.CROWD_TICKS, tick)).hasSize(1);
+        assertThat(recentAt(tick + SoundingList.CROWD_TICKS + 1, tick)).isEmpty();
+    }
+
+    /** What the pulse at {@code time} lists of what happened at {@code tick} in the middle of a board. */
+    private static List<Sounding> recentAt(int time, int tick) {
+        SoundingList heard = new SoundingList(time, BoardGeometry.of(10, 4, 4));
+        heard.addRecent(CUE, SOURCE, tick, 20);
+        return heard.all();
+    }
+
     private static List<Sounding> kept(Sounding... added) {
         SoundingList heard = new SoundingList(0, BoardGeometry.empty());
         for (Sounding sounding : added) {

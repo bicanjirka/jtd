@@ -2,11 +2,25 @@ package td;
 
 import ch.qos.logback.classic.Level;
 import org.junit.jupiter.api.Test;
+import td.board.BoardGround;
 import td.board.BoardMood;
+import td.board.GroundMotif;
+import td.damage.Damage;
 import td.economy.EconomyDelta;
 import td.economy.EconomyState;
+import td.enemy.Ability;
+import td.enemy.AbilitySpawnShape;
+import td.enemy.AbilityTerm;
+import td.enemy.BodyArchetype;
 import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
+import td.enemy.EnemyMobVisitor;
+import td.enemy.FellCalledAction;
+import td.enemy.OnDeathTrigger;
+import td.enemy.OnceTrigger;
+import td.enemy.PeriodicTrigger;
+import td.enemy.ShoveAlliesAction;
+import td.enemy.SpawnEnemiesAction;
 import td.fixtures.CapturedLog;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeGameHost;
@@ -34,12 +48,16 @@ import java.util.Optional;
 import java.util.function.IntConsumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 class RenderPulseTest {
 
     private static final int GAME = 1;
     private static final int LAST_TICK = 3_000;
     private static final EnemyDefinition PLAIN = EnemyFixtures.simpleDefinition("plain");
+    /** Heard on every tick it is on the board. */
+    private static final EnemyDefinition LOUD = EnemyFixtures.simpleDefinition("loud").withArchetype(BodyArchetype.GALE)
+            .withAbilities(List.of(new Ability(AbilityTerm.GUST, new PeriodicTrigger(1), new ShoveAlliesAction(1f, 0.1f))));
 
     /** What a play came to: whatever its luck and its orders decide. */
     private record Played(EconomyState economy, List<Integer> enemyHealth, List<Vec2> enemiesAt, List<TowerTally> towers,
@@ -166,11 +184,68 @@ class RenderPulseTest {
         assertThat(heard(engine, 500)).containsExactly(Sounding.stands(Cue.SIG_DEFEAT, SoundSource.game()));
     }
 
-    /** A game of a few waves against towers that draw on its luck. */
+    @Test
+    void nothingIsHeardOfAnEnemyThatHasNotEntered() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        EnemyDefinition caller = EnemyFixtures.simpleDefinition("caller").withAbilities(List.of(
+                new Ability(AbilityTerm.GUARD, new OnceTrigger(1),
+                        new SpawnEnemiesAction(PLAIN.id(), new AbilitySpawnShape(2, 2.0), false)),
+                new Ability(AbilityTerm.GUARD, new OnDeathTrigger(), new FellCalledAction())));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("caller")), 100)
+                .withCustomEnemies(List.of(caller, PLAIN)));
+        engine.nextWave();
+        int tick = 0;
+        while (engine.getGameWorld().enemies().getEnemies().length < 3 && tick < LAST_TICK) {
+            engine.doTick(++tick);
+        }
+        EnemyMob[] sent = engine.getGameWorld().enemies().getEnemies();
+        List<Boolean> waiting = Arrays.stream(sent).map(EnemyMob::isInactive).toList();
+
+        sent[0].doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+        engine.doTick(++tick);
+
+        assertThat(waiting).containsExactly(false, false, true);
+        assertThat(sent).allMatch(EnemyMob::isDead);
+        assertThat(enemiesHeard(engine, tick)).containsExactly(idOf(sent[0]), idOf(sent[1]));
+    }
+
+    @Test
+    void aLeakIsListedUntilTheNextWaveHoweverManyTicksPassBeforeThePulse() {
+        GameEngine engine = loaded(2);
+        engine.nextWave();
+        long leaker = idOf(engine.getGameWorld().enemies().getEnemies()[0]);
+        int leakedAt = tickUntilLeaks(engine, 0, 1);
+
+        passTicks(engine, leakedAt + 1, leakedAt + 500);
+        List<Sounding> longAfter = leaksHeard(engine, leakedAt + 500);
+        engine.nextWave();
+
+        assertThat(longAfter).extracting(Sounding::source, sounding -> sounding.number().orElseThrow())
+                .containsExactly(tuple(new SoundSource.Enemy(leaker), (long) leakedAt));
+        assertThat(leaksHeard(engine, leakedAt + 500)).isEmpty();
+    }
+
+    @Test
+    void ofTheLeaksOfALostGameOnlyThoseUpToTheDecidingTickAreListed() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("3 plain")), 100)
+                .withCustomEnemies(List.of(PLAIN)).withStartingLives(2));
+        engine.nextWave();
+
+        int first = tickUntilLeaks(engine, 0, 1);
+        int deciding = tickUntilLeaks(engine, first, 2);
+        int afterwards = tickUntilLeaks(engine, deciding, 3);
+
+        assertThat(engine.outcome()).isEqualTo(LevelOutcome.LOST);
+        assertThat(leaksHeard(engine, afterwards)).extracting(sounding -> sounding.number().orElseThrow())
+                .containsExactly((long) first, (long) deciding);
+    }
+
+    /** A game of a few waves in a place that sounds, against towers that draw on its luck. */
     private static GameEngine defended() {
         GameEngine engine = FakeGameHost.newBoundEngine(RandomSource.seeded(11));
-        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("5 plain"), RoundDefinition.of("9 plain")), 100)
-                .withCustomEnemies(List.of(PLAIN)));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("5 plain"), RoundDefinition.of("9 plain 2 loud")), 100)
+                .withCustomEnemies(List.of(PLAIN, LOUD)).withGround(BoardGround.of(0, GroundMotif.RAIN, 0)));
         GameWorld world = engine.getGameWorld();
         int x = 0;
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
@@ -215,6 +290,29 @@ class RenderPulseTest {
         for (int tick = from; tick <= to; tick++) {
             engine.doTick(tick);
         }
+    }
+
+    /** Ticks on from {@code tick} until {@code leaks} enemies in all have got through; the tick the last of them did. */
+    private static int tickUntilLeaks(GameEngine engine, int tick, int leaks) {
+        int now = tick;
+        while (engine.getGameWorld().enemies().leaks() < leaks && now < LAST_TICK) {
+            engine.doTick(++now);
+        }
+        return now;
+    }
+
+    private static List<Sounding> leaksHeard(GameEngine engine, int tick) {
+        return heard(engine, tick).stream().filter(sounding -> sounding.cue() == Cue.SIG_LIFE_LOST).toList();
+    }
+
+    /** The ids of the enemies of which the pulse after {@code tick} lists anything. */
+    private static List<Long> enemiesHeard(GameEngine engine, int tick) {
+        return heard(engine, tick).stream().map(Sounding::source).filter(SoundSource.Enemy.class::isInstance)
+                .map(source -> ((SoundSource.Enemy) source).id()).distinct().toList();
+    }
+
+    private static long idOf(EnemyMob enemy) {
+        return enemy.accept(EnemyMobVisitor.AS_DEFINED).id();
     }
 
     private static void leaveLives(GameEngine engine, int lives) {

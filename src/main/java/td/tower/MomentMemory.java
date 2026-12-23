@@ -5,12 +5,12 @@ import td.util.TickRate;
 import java.util.OptionalInt;
 
 /**
- * How long a tower keeps a moment it made (a blast, a bolt, a shatter, a reveal) for the frame build to draw. How
- * long each moment is drawn is the presentation's choice, within this window; nothing in the game reads a kept moment.
+ * How long a tower keeps a moment it made (a blast, a bolt, a shatter, a reveal) for the presentation to tell of. How
+ * long each moment is told is the presentation's choice, within this window; nothing in the game reads a kept moment.
  */
 public final class MomentMemory {
 
-    /** Long enough for the longest moment the board draws. */
+    /** Long enough for the longest moment the presentation tells of. */
     public static final float SECONDS = 3f;
     public static final int TICKS = Math.round(TickRate.TICKS_PER_SECOND * SECONDS);
 

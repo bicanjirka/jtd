@@ -6,6 +6,7 @@ import td.effect.IceKind;
 import td.enemy.EnemyMob;
 import td.enemy.HitResult;
 import td.tower.IceLedger;
+import td.tower.MomentMemory;
 import td.tower.ShotArming;
 import td.tower.TowerHits;
 import td.tower.TowerStat;
@@ -14,12 +15,15 @@ import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitKind;
 import td.util.ThreadConfined;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
  * What an Aerie's missile does where it lands: its kind's hit, and a freeze unless a Shield took the whole of it, which
- * the ice watches, the brood counts and the spell is charged by.
+ * the ice watches, the brood counts and the spell is charged by. Each hit is kept for a moment, past a wave's end too,
+ * for the presentation to tell of; nothing in the game reads it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class AerieImpact {
@@ -30,6 +34,7 @@ final class AerieImpact {
     private final AerieBrood brood;
     private final AerieSpells spells;
     private final Supplier<AerieSpec> spec;
+    private final List<MissileHit> recent = new ArrayList<>();
 
     AerieImpact(ShotArming arming, TowerHits hits, AerieIce ice, AerieBrood brood, AerieSpells spells,
                 Supplier<AerieSpec> spec) {
@@ -41,8 +46,16 @@ final class AerieImpact {
         this.spec = spec;
     }
 
-    /** A missile of {@code kind} lands on {@code target} with the {@code stats} it was launched with; a dodge does nothing. */
-    void land(EnemyMob target, MissileKind kind, TowerStats stats) {
+    /** Lets go of the hits whose moment is over at {@code gameTime}. */
+    void forgetOld(int gameTime) {
+        this.recent.removeIf(hit -> MomentMemory.forgets(hit.tick(), gameTime));
+    }
+
+    /**
+     * A missile of {@code kind} lands on {@code target} at {@code gameTime} with the {@code stats} it was launched with; a
+     * dodge does nothing.
+     */
+    void land(EnemyMob target, MissileKind kind, TowerStats stats, int gameTime) {
         Optional<IceKind> iceBefore = IceLedger.iceOn(target);
         HitAdjustment adjustment = this.arming.adjustment(target, HitKind.MISSILE, stats);
         int amount = Math.round(kind.damageWith(stats) * adjustment.damageFactor());
@@ -50,6 +63,7 @@ final class AerieImpact {
         if (hit.dodged()) {
             return;
         }
+        this.recent.add(new MissileHit(target.position(), gameTime));
         boolean shieldTookAll = hit.absorbed() > 0 && hit.landed().amount() == 0;
         if (!shieldTookAll && !target.isDead()) {
             int ticks = Math.round(stats.value(TowerStat.FREEZE_DURATION));
@@ -64,5 +78,10 @@ final class AerieImpact {
             }
         }
         this.arming.report(target, HitKind.MISSILE, target.isDead());
+    }
+
+    /** The missiles that hit in the last moments, the newest last. */
+    List<MissileHit> recentHits() {
+        return List.copyOf(this.recent);
     }
 }

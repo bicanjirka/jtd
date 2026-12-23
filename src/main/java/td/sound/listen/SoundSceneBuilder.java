@@ -1,6 +1,7 @@
 package td.sound.listen;
 
 import td.board.BoardMood;
+import td.sound.scene.Ending;
 import td.sound.scene.SoundScene;
 import td.world.GameWorld;
 
@@ -11,6 +12,9 @@ import td.world.GameWorld;
 public final class SoundSceneBuilder {
 
     private final GameWorld world;
+    // Made here, so that one that cannot be built stops the start and not a pulse.
+    private final GroundAmbience ambience = GroundAmbience.builtIn();
+    private final EnemyVoices voices = EnemyVoices.builtIn();
 
     public SoundSceneBuilder(GameWorld world) {
         this.world = world;
@@ -20,6 +24,12 @@ public final class SoundSceneBuilder {
     public SoundScene build(PulseSight sight, BoardMood mood) {
         SoundingList heard = new SoundingList(sight.time(), this.world.getBoard());
         new RoundSoundings(this.world, sight.round(), heard).list();
+        new PlaceSoundings(this.world, sight.round(), mood, this.ambience, heard).list();
+        // After a loss what still flies and burns goes on unheard.
+        if (sight.round().ending() != Ending.LOST) {
+            new TowerSoundings(heard).list(this.world.towers().all());
+        }
+        new EnemySoundings(this.world.enemies(), this.voices, sight.round(), heard).list();
         return new SoundScene(sight.game(), new SituationReader(this.world).read(sight), heard.all());
     }
 }

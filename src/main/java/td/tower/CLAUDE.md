@@ -23,7 +23,8 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
 - Every wave starts with every tower ready (ADR 0021): a kind's fight state (its `FireClock`, targets, counters,
   stores) is one `*Fight` holder that `endFight()` replaces whole, and a part of the kind with fight state of its own
   does the same in its own `endFight()`, which the kind's calls. Ready is what waiting with nothing in reach leaves (a
-  full nest), never what the wait's length leaves.
+  full nest), never what the wait's length leaves. A mark of what landed, kept by `MomentMemory`, is no fight state,
+  since nothing in the game reads it (ADR 0027): it may outlast `endFight()`.
 - A flat damage figure a shot or missile kind adds is a `TowerStat` in `StatUnit.DAMAGE_PER_HIT`, set through a
   `TowerModifiers` factory that takes points (as `HEAVY_DAMAGE`); never a field added to `stats.damage()`, which is in
   damage units.

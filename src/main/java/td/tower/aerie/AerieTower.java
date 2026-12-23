@@ -80,6 +80,8 @@ public final class AerieTower implements TowerKind {
     /** The first and the last tick of its latest stir: a Release, a spell, its Alarm's ticks one after another. */
     private OptionalInt stirBegan = OptionalInt.empty();
     private OptionalInt stirredAt = OptionalInt.empty();
+    /** The tick a missile last left the nest. */
+    private OptionalInt launchedAt = OptionalInt.empty();
 
     AerieTower(TowerSite site, EnemyRegistry enemies, ProjectileRoster projectiles, ShotArming arming,
                OwnedMechanics<AerieMechanic> mechanics, AerieSpecCache specs, AerieBrood brood, AerieIce ice,
@@ -142,6 +144,7 @@ public final class AerieTower implements TowerKind {
     @Override
     public void settle(int gameTime) {
         this.ice.forget(gameTime);
+        this.impact.forgetOld(gameTime);
         this.spells.settle();
     }
 
@@ -163,6 +166,7 @@ public final class AerieTower implements TowerKind {
         List<EnemyMob> inReach = spec.reach().matching(this.enemies);
         if (!inReach.isEmpty() && this.brood.takeReleaseDue()) {
             this.release(spec, inReach);
+            this.launchedAt = OptionalInt.of(gameTime);
             this.stir(gameTime);
         }
         this.brood.load(spec);
@@ -171,6 +175,7 @@ public final class AerieTower implements TowerKind {
             if (this.brood.readyToLaunch()) {
                 EnemyMob target = MissileAim.soonestOut(inReach).orElseThrow();
                 this.launch(this.brood.launch(), target, ringRadians);
+                this.launchedAt = OptionalInt.of(gameTime);
             }
         }
         this.brood.advance(spec, gameTime);
@@ -280,6 +285,16 @@ public final class AerieTower implements TowerKind {
         return MomentMemory.ticksSince(this.stirredAt, gameTime, window);
     }
 
+    /** The ticks since a missile last left it, one of a Release included, while within {@code window}. */
+    public OptionalInt ticksSinceLaunched(int gameTime, int window) {
+        return MomentMemory.ticksSince(this.launchedAt, gameTime, window);
+    }
+
+    /** The missiles that hit in the last moments, the newest last. */
+    public List<MissileHit> recentHits() {
+        return this.impact.recentHits();
+    }
+
     /** How far the next missile it loads is toward its place, 0 to 1; 0 while the nest is full. */
     public float loadShare() {
         return this.brood.loadShare();
@@ -358,7 +373,7 @@ public final class AerieTower implements TowerKind {
 
         @Override
         public void land(EnemyMob target, int gameTime) {
-            AerieTower.this.impact.land(target, this.shot.kind(), this.shot.stats());
+            AerieTower.this.impact.land(target, this.shot.kind(), this.shot.stats(), gameTime);
         }
 
         @Override

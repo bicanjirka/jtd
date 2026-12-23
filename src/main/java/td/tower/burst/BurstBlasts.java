@@ -26,8 +26,8 @@ import java.util.List;
 /**
  * A Burst's stones, thrown and landed: a hit on everyone within its edge, the core in full, whose damage tags for the
  * passive, sets off the stacks it reaches under Static's line and flies home to charge the bars; a charged stone's Arc
- * starts there, and the blast is drawn a moment. The stones in flight and the blasts drawn are fight state, which
- * {@link #endFight()} replaces whole.
+ * starts there, and the blast is drawn a moment. The stones in flight are fight state, which {@link #endFight()}
+ * replaces whole; the blasts outlast a wave's end.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BurstBlasts {
@@ -43,8 +43,8 @@ final class BurstBlasts {
     private final TowerHits hits;
     private final BurstPassive passive;
     private final BurstLightning lightning;
+    private final List<Blast> blasts = new ArrayList<>();
     private List<Stone> stones = new ArrayList<>();
-    private List<Blast> blasts = new ArrayList<>();
 
     BurstBlasts(TowerSite site, TurnClock clock, EnemyRegistry enemies, ShotArming arming, TowerStatuses statuses,
                 TowerHits hits, BurstPassive passive, BurstLightning lightning) {
@@ -128,9 +128,8 @@ final class BurstBlasts {
         return List.copyOf(this.blasts);
     }
 
-    /** A wave's end: no stone in flight and no blast to draw. */
+    /** A wave's end: no stone in flight. */
     void endFight() {
         this.stones = new ArrayList<>();
-        this.blasts = new ArrayList<>();
     }
 }

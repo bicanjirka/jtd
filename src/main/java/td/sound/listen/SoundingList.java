@@ -1,8 +1,12 @@
 package td.sound.listen;
 
 import td.board.BoardGeometry;
+import td.sound.scene.Cue;
+import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
+import td.tower.TowerPosition;
 import td.util.ThreadConfined;
+import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +17,9 @@ import java.util.List;
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class SoundingList {
+
+    /** How long one of many alike stays listed, however much longer the game keeps its mark: a second at normal speed. */
+    static final int CROWD_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
 
     private final int time;
     private final BoardGeometry board;
@@ -40,9 +47,29 @@ final class SoundingList {
         this.heard.add(sounding);
     }
 
+    /**
+     * Adds what happened at {@code tick} on the board's pixel column {@code x}, one of many alike, unless that is longer
+     * ago than {@link #CROWD_TICKS}.
+     */
+    void addRecent(Cue cue, SoundSource source, long tick, double x) {
+        if (this.isRecent(tick)) {
+            this.add(Sounding.happened(cue, source, tick).at(this.across(x)));
+        }
+    }
+
+    /** Whether {@code tick} has come, and no longer ago than one of many alike stays listed. */
+    private boolean isRecent(long tick) {
+        return tick <= this.time && this.time - tick <= CROWD_TICKS;
+    }
+
     private static boolean isNewer(Sounding sounding, Sounding held) {
         return sounding.number().isPresent()
                 && (held.number().isEmpty() || sounding.number().getAsLong() > held.number().getAsLong());
+    }
+
+    /** The tick of the pulse, for a query that asks for it. */
+    int time() {
+        return this.time;
     }
 
     /**
@@ -56,6 +83,11 @@ final class SoundingList {
     /** How far across the board the pixel {@code x} is; what is past an edge is at the edge. */
     double across(double x) {
         return Math.clamp(x / this.board.pixelWidth(), 0.0, 1.0);
+    }
+
+    /** The tower that stands at {@code at}, as whose sound it is. */
+    SoundSource towerAt(TowerPosition at) {
+        return new SoundSource.TowerCell(this.board.cellX(at.getX()), this.board.cellY(at.getY()));
     }
 
     List<Sounding> all() {

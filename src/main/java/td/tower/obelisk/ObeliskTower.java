@@ -336,6 +336,11 @@ public final class ObeliskTower implements TowerKind {
         reached.addAll(this.fight.stonesReached);
     }
 
+    /** Whether anyone stood in its field at the last tick, hidden enemies too; nobody does while it is frozen. */
+    public boolean holdsAnyone() {
+        return !this.fight.inside.isEmpty();
+    }
+
     /** The stones it dropped on the lanes. */
     public Menhir menhir() {
         return this.menhir;

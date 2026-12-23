@@ -1,0 +1,69 @@
+package td.sound.listen;
+
+import td.enemy.BodyArchetype;
+import td.enemy.CastFamily;
+import td.enemy.Rank;
+import td.sound.scene.Cue;
+
+import java.util.Map;
+import java.util.Optional;
+
+import static java.util.Map.entry;
+
+/** How each kind of body sounds as it dies and as it casts. One without a row dies by its rank and casts in silence. */
+final class EnemyVoices {
+
+    private static final Rank BIG_FROM = Rank.ELITE;
+    private static final Voice PLAIN = Voice.byRank();
+
+    private final Map<BodyArchetype, Voice> rows;
+
+    private EnemyVoices(Map<BodyArchetype, Voice> rows) {
+        this.rows = rows;
+    }
+
+    static EnemyVoices builtIn() {
+        return new EnemyVoices(Map.ofEntries(
+                entry(BodyArchetype.RAINCLOUD, Voice.dyingAs(Cue.EN_RAINCLOUD_BURST)),
+                entry(BodyArchetype.RAINDROP, Voice.dyingAs(Cue.EN_RAINDROP_DEATH)),
+                entry(BodyArchetype.GALE, Voice.byRank().casting(Map.of(CastFamily.SHOVE, Cue.EN_GALE_GUST))),
+                entry(BodyArchetype.THUNDER, Voice.dyingElsewhere()),
+                entry(BodyArchetype.LIGHTNING, Voice.dyingElsewhere())));
+    }
+
+    /** What is heard as a {@code body} of {@code rank} is killed; empty for one whose death is told with its fight. */
+    Optional<Cue> deathOf(BodyArchetype body, Rank rank) {
+        Voice voice = this.voiceOf(body);
+        return rank.compareTo(BIG_FROM) < 0 ? voice.smallDeath() : voice.bigDeath();
+    }
+
+    /** What is heard as a {@code body} casts something of {@code family}. */
+    Optional<Cue> castOf(BodyArchetype body, CastFamily family) {
+        return Optional.ofNullable(this.voiceOf(body).casts().get(family));
+    }
+
+    private Voice voiceOf(BodyArchetype body) {
+        return this.rows.getOrDefault(body, PLAIN);
+    }
+
+    private record Voice(Optional<Cue> smallDeath, Optional<Cue> bigDeath, Map<CastFamily, Cue> casts) {
+
+        static Voice byRank() {
+            return new Voice(Optional.of(Cue.EN_DEATH_SMALL), Optional.of(Cue.EN_DEATH_BIG), Map.of());
+        }
+
+        /** Its own death, whatever its rank. */
+        static Voice dyingAs(Cue death) {
+            return new Voice(Optional.of(death), Optional.of(death), Map.of());
+        }
+
+        static Voice dyingElsewhere() {
+            return new Voice(Optional.empty(), Optional.empty(), Map.of());
+        }
+
+        /** This voice with {@code all} it casts aloud. */
+        Voice casting(Map<CastFamily, Cue> all) {
+            return new Voice(this.smallDeath, this.bigDeath, all);
+        }
+    }
+}
