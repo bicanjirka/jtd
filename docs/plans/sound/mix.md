@@ -40,7 +40,7 @@ entries, more than one scene lists on a full board (about 110), so no block can 
 | present, lower number | present, higher number | starts |
 | present | present, same or lower number, or no number | nothing. So a downgrade is not heard as a purchase |
 | present | absent | what plays, plays to its end |
-| any, of another `game` | any | **nothing starts**: every number is taken as heard. The one-shots that play fade out in 0.1 s, and those that wait are dropped; loops go by presence, below. A cue marked `neverRestored` starts all the same |
+| any, of another `game` | any | **nothing starts**: every number is taken as heard. The one-shots that play fade out in 0.1 s, and those that wait are dropped; loops go by presence, below. A cue marked `neverRestored` starts all the same. A game's silent scene, which `reset()` publishes, counts as no scene: the first that is not silent is its game's first, so what is heard does not hang on whether the silent one was read |
 
 A one-shot whose sample is not loaded yet does not start later: its number is taken as heard and the log says "not loaded". Late, it would be wrong.
 
@@ -311,7 +311,7 @@ stateDiagram-v2
 |---|---|---|
 | Format | WAV, 16 bit, mono | Ogg Vorbis, quality 5; ambience and music stereo, a tower's or an enemy's loop mono |
 | Which | every cue of kind `ONCE`; a loop's start and end | every `LOOP`, every `mus.*`, and `amb.thunder.far`, which sounds once but is 13 to 15 s of stereo |
-| Read by | `WavFile`, with the JDK | `VorbisFile`, with J-Ogg: `com.github.stephengold:j-ogg-vorbis:1.0.6`, 74 kB |
+| Read by | `WavFile`, which parses the file itself (below) | `VorbisFile`, with J-Ogg: `com.github.stephengold:j-ogg-vorbis:1.0.6`, 74 kB |
 | Loaded | at the desk's first block, all; tower and enemy loops with them | ambience as it is first listed, then the level's set, then its boss's set, once the scene names the place |
 
 **Names.** `src/main/resources/sound/<name>.<take>.<wav or ogg>`, takes from 1:
@@ -331,7 +331,7 @@ stateDiagram-v2
 - **Decoding** runs through two reused buffers into the final `short[]`, whose length the file states: the WAV header, or the position in the last Ogg page. What the
   decoder gives beyond it is dropped: J-Ogg gives 162 to 993 frames too many (trial). The start is exact.
 - **Kept for the application's life, by file** (D6): the same level started again decodes nothing.
-- J-Ogg registers itself with `AudioSystem`. We call it directly; `WavFile` checks that what it opened is a WAV.
+- J-Ogg registers a reader with `AudioSystem` that takes the start of every WAV, after which the JDK's own readers refuse the file (found in phase 2). So nothing of ours asks `AudioSystem` for a file: `VorbisFile` calls J-Ogg directly, and `WavFile` reads the header and the samples itself and refuses what is not 16-bit PCM.
 - Resources are copied without filtering (`pom.xml`), so Maven does not damage binary files.
 
 Sizes: `../sound.md`, "Counts and sizes". Notices: [`phases.md`](phases.md), preparation A.
@@ -352,7 +352,7 @@ An unreadable value counts as the first start's. `jtd.sound=off`, a system prope
 | Kind | a `JSlider` that paints itself through `HudControls`' colours, 0 to 100. Its own mouse listener takes the place of the look's, so that a click gives `SliderTrack`'s value |
 | `SliderTrack(int from, int length, int least, int most)` | `valueAt(x)`: the nearest value, and the ends beyond them. `pixelOf(value)`: the knob's middle. Plain values, tested |
 | Mouse | press and drag anywhere on the track; the volume follows while dragging; the setting is kept on release. A click never takes the keyboard's focus |
-| Keyboard | reached with Tab. Left and Right move by 5 *start*, Home and End go to the ends. **Enter, Escape or a further Tab past the last slider gives the focus back to the window**, by a callback, as `DevShortcuts.onReleaseFocus` does. While a slider has the focus, the game's own keys rest, as with a dev panel's field |
-| Look | the knob and the filled part in the accent, a border when focused, dim while muted |
+| Keyboard | reached with Tab. Left and Right move by 5 *start*, Home and End go to the ends. The slider binds no other key: **Enter, Escape and Tab are its owner's**, as a field's are `DevShortcuts`' (the sound panel binds Enter and Escape once and keeps Tab among its own controls). While a slider has the focus, the game's own keys rest, as with a dev panel's field |
+| Look | the knob and the filled part in the accent, a border when focused and none at rest, dim while muted. **Dim is a look of its own (`setDimmed`), not disabled:** a muted slider can still be set, so muting never takes the focus from it |
 
 **The mute** is a `HudToggleButton` and the key `V`. The plain key is free; Alt+V is the dev panel's save. Where button and sliders stand is preparation C's question.

@@ -20,7 +20,7 @@
   | | The first 56 sounds | All 102 that are built for The Storm Ridge |
   |---|---|---|
   | Changed in today's code | 33 files, about 260 lines; 5 of the files and about 52 lines among the towers, one record of a level's result; the game's rules read none of it | 39 files, about 285 lines |
-  | New code | 72 types, about 5,800 lines, and 1,400 lines of tests | about 6,200 lines |
+  | New code | 74 types, about 6,000 lines, and 1,400 lines of tests | about 6,200 lines |
   | Audio files in the repository | 15.2 MiB in 152 files (measured) | about 25 to 27 MiB |
   | Memory, once a level with all its music has been played | 80 MB (counted); two more threads | about 126 to 149 MB |
 

@@ -48,9 +48,6 @@ AIM_ENDLESS = version(sound(
     heard="r", level="loop", loop=2.0, air=-20,
     listen_for="Against the first take, which rises once and lets go: this one rises without an end. Which one is an aim?"), "endless")
 
-# In 6 s of plain noise the meter finds a lone band by chance: in 7 of 20 draws, and in none of 20 of 20 s.
-CHANCE = "chance in 6 s of noise, as no layer has a tone there; plain noise of that length raises it in 7 of 20 draws"
-
 # The flame's stream with its warmth taken out: less under 200 Hz, a cold band over it, and a push twice a second.
 PULSE = [(0.5 * i + at, db) for i in range(8) for at, db in ((0, -7), (0.09, 0), (0.22, -1.5), (0.42, -7))] + [(4.0, -7)]
 FROST = sound(
@@ -88,19 +85,21 @@ ZONE_FROST = sound(
     layer("glaze", noise("pink"), above=900, around=wander(1700, 2700, (0.5, 1.8)), q=2.0, below=4200, level=wander(-7, 1, (0.4, 1.7)), gain=-3),
     layer("light", tone(held("A5", 0.006, (0.2, 0.9))), level=wander(-14, 0, (0.3, 1.2)), gain=-20),
     layer("light2", tone(held("E6", 0.006, (0.2, 0.9))), level=wander(-14, 0, (0.3, 1.0)), gain=-22),
-    heard="n", level="loop", loop=6.0, air=-18,
-    standing={"LONE BAND": CHANCE + "; here the bands lie 24 dB and more under the whole"},
+    heard="n", level="loop", loop=6.3, air=-18,
+    standing={"LONE BAND": "874 Hz is the light, a quiet A5 that is meant, 22 dB under the whole; 245 and 491 Hz are chance, 42 dB and more under it: "
+                           "no layer has a tone there, and plain noise of this length raises the flag in 12 of 60 draws"},
     listen_for="Is it ice lying there, thin and cold? Under amb.rain: is it told from the rain? Is it ever sharp?")
 
 # E and F, a half step apart and each straying on its own, rub without a beat that comes round. What is under them is a square, as
-# it has no partial on E3 that would beat with the first.
+# it has no partial on E3 that would beat with the first. The rub's pitch has a name of its own for another draw: at this length
+# the first one held it at one distance for so long that the two did beat.
 FALLOUT = sound(
     "loop.zone.fallout",
     layer("sick", tone(wander(note("E3") * 0.975, note("E3") * 1.012, (0.35, 1.3)), "triangle"), level=wander(-4, 1, (0.6, 2.6)), gain=0),
-    layer("rub", tone(wander(note("F3") * 0.985, note("F3") * 1.03, (0.4, 1.7)), "triangle"), level=wander(-7, 1, (0.6, 2.4)), gain=-3),
+    layer("rub", tone(wander(note("F3") * 0.985, note("F3") * 1.03, (0.4, 1.7), "rub"), "triangle"), level=wander(-7, 1, (0.6, 2.4)), gain=-3),
     layer("under", tone(wander(note("E2") * 0.98, note("E2") * 1.01, (0.5, 1.6)), "square"), below=wander(160, 420, (0.6, 2.3)), gain=-7),
     layer("seep", noise("pink"), around=wander(330, 800, (0.4, 1.7)), q=2.0, level=wander(-7, 0, (0.3, 1.2)), gain=-6),
-    heard="n", level="loop", loop=7.0, air=-20,
+    heard="n", level="loop", loop=7.3, air=-20,
     listen_for="Is it ground that makes one unwell, low and wavering? Does it clash with the music more than a sick thing should?")
 
 JAM = sound(
@@ -112,7 +111,7 @@ JAM = sound(
     layer("grit", grains(wander(40, 190, (0.1, 0.6)), hz=(350, 1200), fall=(0.004, 0.014), spread=12), below=1700, gain=-9),
     layer("floor", noise("brown"), above=140, below=330, level=wander(-4, 1, (0.3, 1.2)), gain=-13),
     heard="n", level="loop", loop=6.0, air=-22,
-    standing={"LONE BAND": CHANCE},
+    standing={"LONE BAND": "chance in 6 s of noise, as no layer has a tone there; plain noise of that length raises it in 7 of 20 draws"},
     listen_for="Does something get in the towers' way? Beside loop.enemy.aura: is it told at once which of the two is trouble for you?")
 
 BLIND = sound(
@@ -120,8 +119,8 @@ BLIND = sound(
     layer("veil", noise("pink"), above=130, below=wander(330, 470, (0.7, 2.2)), level=wander(-2, 1, (0.7, 2.2)), gain=0),
     layer("cloth", noise("pink"), around=wander(240, 360, (0.6, 1.8)), q=1.6, level=wander(-3, 1, (0.6, 2)), gain=-4),
     layer("press", noise("brown"), above=70, below=160, level=wander(-3, 1, (0.6, 2)), gain=-5),
-    heard="n", level="loop", loop=6.0, air=None,
-    standing={"LONE BAND": CHANCE},
+    heard="n", level="loop", loop=6.7, air=None,
+    standing={"LONE BAND": "chance, 23 dB under the whole: no layer has a tone there, and plain noise of this length raises the flag in 11 of 60 draws"},
     listen_for="Is it a cloth over the towers' eyes, or only more wind? Beside loop.jam: two troubles, or one?")
 
 BLIND_HOLLOW = version(
@@ -144,7 +143,7 @@ AURA = sound(
     listen_for="After en.call: is it the same small beings, humming as they go? Can it stay for a whole wave?")
 
 # Two swells of unlike length and height, so that it breathes and does not beat.
-SWELL = [(0, -9), (1.1, 0), (1.7, -1), (2.7, -9), (3.6, -2.5), (4.1, -3), (5, -9)]
+SWELL = [(0, -9), (1.17, 0), (1.8, -1), (2.86, -9), (3.82, -2.5), (4.35, -3), (5.3, -9)]
 HEAL = sound(
     "loop.zone.heal",
     mouth("voice", "F3", low=380, high=620, level=SWELL, gain=-4),
@@ -153,15 +152,15 @@ HEAL = sound(
     layer("fifth", tone(held("C4")), level=SWELL, gain=-5),
     layer("top", tone(held("F4")), level=wander(-15, 0, (0.5, 1.6)), gain=-12),
     layer("breath", noise("pink"), around=wander(400, 700, (0.5, 1.7)), q=0.9, level=SWELL, gain=-13),
-    heard="n", level="loop", loop=5.0, air=-15,
+    heard="n", level="loop", loop=5.3, air=-15,
     listen_for="Is it warm, and is it theirs and not yours? Is it told from loop.enemy.aura, which is one tone that does not swell?")
 
 HASTE = sound(
     "loop.zone.haste",
-    mouth("voice", "F4", low=700, high=1150, level=flutter("haste", 4, 11, -13, stray=0.55), gain=1),
-    layer("wings", noise("pink"), above=350, around=wander(900, 1600, (0.2, 0.9)), q=1.0, below=3000, level=flutter("haste", 4, 11, -15, stray=0.55), gain=0),
+    mouth("voice", "F4", low=700, high=1150, level=flutter("haste", 4.3, 11, -13, stray=0.55), gain=1),
+    layer("wings", noise("pink"), above=350, around=wander(900, 1600, (0.2, 0.9)), q=1.0, below=3000, level=flutter("haste", 4.3, 11, -15, stray=0.55), gain=0),
     layer("air", noise("pink"), above=300, below=1800, level=wander(-5, 1, (0.3, 1.2)), gain=-10),
-    heard="n", level="loop", loop=4.0, air=-20,
+    heard="n", level="loop", loop=4.3, air=-20,
     standing={"PULSE": "its row asks for a quick flutter; each beat is up to 55 % longer or shorter than the middle one"},
     listen_for="Is it light and quick, as small wings? Is it told from loop.jam, which is broken too but dull? Does it tire?")
 

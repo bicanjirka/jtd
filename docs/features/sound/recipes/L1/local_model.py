@@ -16,6 +16,7 @@ import argparse
 import ctypes
 import hashlib
 import json
+import math
 import os
 import sys
 import threading
@@ -67,15 +68,30 @@ def shot(id, prompt, most, *, heard, level, rendered, reach=0.05, fade=0.4, chan
 
 def part(name, prompt, most, *, at, over, rendered, seeds, reach=0.05, fade=0.4, **more):
     """A further render laid into a shot's takes, for what one prompt does not give together: cut like a shot, `at` seconds after the
-    take's start (or a time for each take), `over` dB against the shot's own render by their loudest 200 ms. `seeds` has a seed for
+    take's start, `over` dB against the shot's own render by their loudest 200 ms (or a value for each take). `seeds` has a seed for
     each take."""
     return dict(name=name, prompt=prompt, most=most, at=at, over=over, rendered=rendered, seeds=seeds, reach=reach, fade=fade, **more)
 
 
 def loop(id, prompt, seconds, *, heard, level, cross, channels=1, **more):
-    """`seconds` long; `cross` seconds more fade out over its start. The render's first and last second are left out."""
-    return dict(id=id, prompt=prompt, loop=seconds, heard=heard, level=level, rendered=seconds + cross + 2, cross=cross,
+    """`seconds` long; `cross` seconds more fade out over its start. The render's first and last second are left out.
+    `below`, `unlined`, `slow`, `drive` and `version` are a shot's; `above` takes out what lies under it; `parts` are further beds.
+    `tamed` is (seconds, dB): no moment of that length stays more than so far over the loop's mean, so that no single event is
+    heard to come round. `turned` begins a bed so many seconds into its round: a render that thins out toward its end is filled
+    by another that does so elsewhere."""
+    return dict(id=id, prompt=prompt, loop=seconds, heard=heard, level=level, rendered=lasting(seconds, cross, more), cross=cross,
                 channels=channels, **more)
+
+
+def bed(name, prompt, seconds, *, over, cross, seeds, **more):
+    """A further render laid under a loop's takes for as long as the loop lasts and wrapped as the loop is, `over` dB against the
+    loop's own render by their integrated loudness."""
+    return dict(name=name, prompt=prompt, loop=seconds, over=over, cross=cross, seeds=seeds, rendered=lasting(seconds, cross, more), **more)
+
+
+def lasting(seconds, cross, more):
+    """The whole seconds to ask of the model for a loop, which may then be played slower."""
+    return math.ceil(round((seconds + cross + 2) / more.get("slow", 1), 6))
 
 
 RAIN_THINS = kernel.sound(
@@ -127,6 +143,35 @@ def missile(name, at, over, *takes):
     """One more missile of a volley: `takes` has the seed of a launch for each take, of which 1 to 4 are the kept tw.aerie.launch."""
     return part(name, [LAUNCHES[(seed - 1) % 4] for seed in takes], 0.16, at=at, over=over, rendered=3, seeds=takes, fade=0.8,
                 of="tw.aerie.launch", below=1800, attack=0.006)
+
+
+ARC = ("TrackType: SFX. An electric arc sputters softly, low irregular crackling and buzzing electricity that never stops. Close dry "
+       "recording, quiet.")
+CAMPFIRE = ("TrackType: SFX. A small campfire burns steadily on the ground, many soft even crackles over a gentle flutter of flames. Close "
+            "dry outdoor recording, constant.")
+TAR = ("TrackType: SFX. Thick hot tar bubbles slowly, many large soft viscous bubbles swell and burst one after another. Close dry "
+       "recording, low and dark, continuous.")
+
+
+def sparks(name, seed, **more):
+    """A crackle for inside a cloud: played at half speed, as sp.stormcloud's own, so that it lies as low as the cloud."""
+    return bed(name, ARC, 6.5, over=-11, cross=1.5, seeds=(seed,), slow=2, below=2500, tamed=(0.01, 9), of="loop.stormcloud.crackle", **more)
+
+
+# Every render of a campfire thins out toward its end, so a second one lies over it, half a round on.
+FIRE = loop("loop.zone.fire", CAMPFIRE, 5.6, heard="n", level="loop", cross=0.4, unlined=True, seeds=(4,), tamed=(0.01, 9),
+            parts=[bed("second crackle", CAMPFIRE, 5.6, over=0, cross=0.4, seeds=(3,), of="loop.zone.fire", tamed=(0.01, 9), turned=2.8)],
+            listen_for="Beside tw.scorcher.flame: is it a small fire on the ground, and not a stream? Does any one crackle come round?")
+FUSE = ("TrackType: SFX. A long fuse burns with a steady fizz, a soft dense sputter of sparks that never stops. Close dry recording, "
+        "constant.")
+
+
+def flare(below, listen_for, **more):
+    """Two fuses, half a round apart, as each sputters most in its first seconds. As they came, two thirds of the fizz lay over 5 kHz."""
+    shape = dict(above=500, below=below, tamed=(0.02, 2))
+    return loop("loop.zone.flare", FUSE, 5.9, heard="r", level="loop", cross=1, unlined=True, seeds=(1,), **shape,
+                parts=[bed("second fuse", FUSE, 5.9, over=0, cross=1, seeds=(4,), of="loop.zone.flare", turned=2.95, **shape)],
+                listen_for=listen_for, **more)
 
 
 SHATTER = shot("tw.shatter", "TrackType: SFX. A thin sheet of ice shatters, brittle ice cracks and small shards scatter on packed snow. "
@@ -247,7 +292,7 @@ CUES = [
          "crackling inside it. Outdoor recording, dark, short, fading out.",
          1.45, heard="r", level="signal", rendered=3, unlined=True, reach=0.8, seeds=(1, 2),
          parts=[part("crackle", "TrackType: SFX. An electric arc sputters softly, low irregular crackling and buzzing electricity that comes and "
-                     "goes. Close dry recording, quiet.", 1.0, at=0.3, over=-7, rendered=3, seeds=(1, 2), reach=0.4, slow=2, below=2500)],
+                     "goes. Close dry recording, quiet.", 1.0, at=0.3, over=(-11, -7), rendered=3, seeds=(3, 2), reach=0.4, slow=2, below=2500)],
          listen_for="Is it air that gathers, with a crackle inside? Beside sp.thunderstrike: is it the same storm?"),
     shot("sp.airstrike", "TrackType: SFX. An old propeller plane flies by very low overhead, its engine drone swells up, passes close and "
          "fades into the distance. Outdoor field recording.",
@@ -263,18 +308,18 @@ CUES = [
          listen_for="Are there great wings and fire in it, and does it pass by?"),
     shot("sp.whiteout.roar", "TrackType: SFX. A yeti roars, one long guttural animal roar like a big bear, hoarse and deep, then a last breath. "
          "Close recording, powerful, fading out.",
-         1.45, heard="r", level="signal", rendered=3, unlined=True, reach=0.15, seeds=(1, 4),
+         1.45, heard="r", level="signal", rendered=3, unlined=True, reach=0.15, attack=0.04, seeds=(1, 4),
          listen_for="Is it a Yeti that roars, and not a bear? Does it end the storm?"),
     # As it came the cry lay at 2.4 to 4 kHz, and nothing of the wings was in it: so it is played at half speed, over wings of their own.
     shot("sp.eagles", "TrackType: SFX. An eagle gives one high piercing cry while large feathered wings flap as it takes off. Outdoor field "
          "recording, close, short.",
-         0.95, heard="r", level="signal", rendered=3, unlined=True, reach=0.3, slow=2, drive=3, seeds=(1, 4),
+         0.95, heard="r", level="signal", rendered=3, unlined=True, reach=0.3, attack=0.06, slow=2, drive=3, seeds=(1, 4),
          parts=[part("wings", "TrackType: SFX. A large bird takes off, big feathered wings flap four times, soft strong whooshes of air. Close "
                      "outdoor recording, dry, short.", 1.3, at=0.12, over=-1, rendered=3, seeds=(1, 2), reach=0.3)],
          listen_for="Are both the cry and the wings in it? Is the cry low enough not to be sharp?"),
     shot("sp.menhir", "TrackType: SFX. One single deep thud of a massive boulder landing on soft wet earth, the ground shakes and mud squelches "
          "under its weight. Close dry outdoor recording, short.",
-         1.15, heard="r", level="signal", rendered=3, unlined=True, fade=0.85, drive=4, seeds=(2, 3),
+         1.15, heard="r", level="signal", rendered=3, unlined=True, reach=0.02, fade=0.85, drive=4, seeds=(2, 3),
          listen_for="Is it one heavy stone on wet ground? What is left of its weight on the laptop?"),
     shot("sp.menhir.end", "TrackType: SFX. A big stone cracks and breaks apart, heavy chunks of rock crumble and rubble falls to the ground. "
          "Close dry outdoor recording, short, fast decay.",
@@ -287,6 +332,22 @@ CUES = [
          parts=[bolt("second", (0.07, 0.06, 0.09), 0, 5, 6, 4), bolt("third", (0.13, 0.15, 0.16), -1, 3, 1, 2),
                 bolt("fourth", (0.22, 0.21, 0.24), -1, 6, 4, 5), bolt("fifth", (0.33, 0.35, 0.31), -3, 2, 3, 1)],
          listen_for="Beside sp.thunderstrike: is it the same electricity, several bolts at once and each smaller?"),
+    loop("loop.stormcloud", "TrackType: SFX. A small storm cloud rumbles without a pause, low rolling air and a soft dark growl. Outdoor "
+         "recording, steady.",
+         6.5, heard="r", level="loop", cross=1.5, unlined=True, seeds=(2,), tamed=(0.3, 1.5),
+         parts=[sparks("crackle", 1), sparks("second crackle", 3, turned=3.25)],
+         listen_for="Beside boss.thunder.rumble: the same storm, and smaller? Is a crackle heard inside the rumble?"),
+    FIRE,
+    FIRE | dict(version="flames", parts=FIRE["parts"] + [
+        bed("flames", "TrackType: SFX. A small low fire burns on the ground, a soft breathy flutter of flames without a pause. Close dry "
+            "outdoor recording, gentle, steady.", 5.6, over=-2, cross=0.4, seeds=(2,), of="loop.zone.fire", tamed=(0.1, 3))],
+        listen_for="Beside the plain version: a low flutter lies under the same crackle. Is it more of a fire, or too large a one?"),
+    loop("loop.zone.tar", TAR, 7.6, heard="n", level="loop", cross=0.4, unlined=True, seeds=(2,), below=1200, tamed=(0.03, 7),
+         parts=[bed("more bubbles", TAR, 7.6, over=-3, cross=0.4, seeds=(1,), of="loop.zone.tar", below=1200, tamed=(0.03, 7),
+                    turned=0.6)],
+         listen_for="Is it something thick that bubbles, and slowly enough? Does it stay in the background?"),
+    flare(5000, "Is it a flare that burns, or only a hiss? Under amb.rain: is it told from the rain? Is it ever sharp?"),
+    flare(2500, "Beside the plain version, the same fizz but brighter: which one can stay until the wave ends?", version="darker"),
 ]
 # The reason for a flag left standing, by its name.
 AS_IT_CAME = "the render's own, left in: nothing of this first batch is filtered but what lies under 25 Hz"
@@ -308,6 +369,7 @@ STANDING = {
     ("en.raindrop.death", "HIGHS APART"): "the render's own, left in: they hold 2% of its energy",
     ("ui.build", "HIGHS APART"): "the render's own, left in: a metal blade in stony ground",
     ("en.raindrop.death", "DULLER"): "its prompt asks for a low round drop, so that the four differ",
+    ("loop.zone.flare", "LONE BAND"): "what the filter leaves of the decoder's lines: the octave they lie in is 40 dB and more under the whole",
 }
 
 
@@ -473,11 +535,16 @@ def make(cue, rendered, take):
               if np.abs(wave).max() > BROKEN]
     for number, wave in enumerate(waves):
         x = played(cue, wave)
-        x = looped_cut(cue, x) if looped else event(cue, shaped(cue, x))
-        own = kernel.level_of(x, "L200", looped)
+        x = tamed(cue, looped_cut(cue, shaped(cue, x))) if looped else event(cue, shaped(cue, x))
+        own = kernel.level_of(x, "I" if looped else "L200", looped)
         for part in parts(cue):
-            layer = event(part, shaped(part, played(part | {"unlined": cue.get("unlined")}, rendered[part["id"]][number])))
-            x = joined(x, layer, own + part["over"], part["at"][number] if isinstance(part["at"], tuple) else part["at"])
+            layer = shaped(part, played(part | {"unlined": cue.get("unlined")}, rendered[part["id"]][number]))
+            if looped:
+                layer = turned(part, tamed(part, looped_cut(part, layer)))
+                x = x + layer * kernel.amplitude(own + part["over"] - kernel.level_of(layer, "I", True))
+            else:
+                at, over_it = (part[key][number] if isinstance(part[key], tuple) else part[key] for key in ("at", "over"))
+                x = joined(x, event(part, layer), own + over_it, at)
         if "added" in cue:
             x = joined(x, kernel.family(cue["added"])[0][0][""], own + cue["over"])
         x = kernel.driven(x, cue["drive"], looped) if "drive" in cue else x
@@ -503,15 +570,17 @@ def make(cue, rendered, take):
         "model": NAME, "prompt": cue["prompt"], "seeds": seeds, "steps": STEPS, "rendered_seconds": cue["rendered"]}
         | {part["id"].rsplit(".", 1)[1]: {"prompt": part["prompt"], "seeds": [seed for _, seed in asks(part)],
                                           "rendered_seconds": part["rendered"]} for part in edges(cue)}
-        | ({"parts": [{key: part[key] for key in ("name", "of", "prompt", "seeds", "rendered", "at", "over", "slow", "below") if key in part}
+        | ({"parts": [{key: part[key] for key in ("name", "of", "prompt", "seeds", "rendered", "cross", "at", "over", "slow", "above", "below", "tamed", "turned") if key in part}
                        for part in cue["parts"]]} if "parts" in cue else {})
         | ({"added": f"a layer from code, {cue['over']} dB against the render: {cue['adds']}"} if "added" in cue else {})
         | ({"driven": f"its crests rounded by a drive of {cue['drive']} dB"} if "drive" in cue else {})
         | ({"slowed": f"played {cue['slow']} times slower, and so lower"} if "slow" in cue else {})
+        | ({"thinned": f"high-pass at {cue['above']} Hz, 12 dB an octave"} if "above" in cue else {})
+        | ({"tamed": f"no {cue['tamed'][0]} s stay more than {cue['tamed'][1]} dB over the loop's mean"} if "tamed" in cue else {})
         | ({"unlined": f"6 to 12 Hz taken out at every multiple of {LINES:.1f} Hz over {LINED} Hz, where the model's decoder leaves steady lines"}
            if cue.get("unlined") else {})
         | ({"shaped": f"low-pass at {cue['below']} Hz, 12 dB an octave" + (f"; the first {cue['attack']} s fade in" if "attack" in cue else "")}
-           if "below" in cue else {}),
+           if "below" in cue else {"shaped": f"the first {cue['attack']} s fade in"} if "attack" in cue else {}),
         standing, notes + broken + cue.get("notes", []))
     print(f"    {family}: target {target:g} {measure}", flush=True)
     if take.number:
@@ -526,8 +595,10 @@ def played(cue, wave):
 
 
 def shaped(cue, x):
-    """The render under its cue's filter, if it has one: only for a sound whose renders miss the palette by measurement."""
-    return kernel.filtered(x, "below", cue["below"], 0.7, False) if "below" in cue else x
+    """The render within its cue's filters, if it has any: only for a sound whose renders miss the palette by measurement."""
+    for kind in ("above", "below"):
+        x = kernel.filtered(x, kind, cue[kind], 0.7, False) if kind in cue else x
+    return x
 
 
 def unlined(x):
@@ -591,6 +662,29 @@ def looped_cut(cue, x):
     out = whole[:size].copy()
     out[:cross] = out[:cross] * np.sin(way) + whole[size:] * np.cos(way)
     return out
+
+
+def tamed(cue, x):
+    """The loop with its loudest moments brought down to what `tamed` allows over the mean of what is left. It is gone round as it
+    plays, so the wrap stays as it was."""
+    if "tamed" not in cue:
+        return x
+    seconds, most = cue["tamed"]
+    window = np.hanning(round(2 * seconds * kernel.RATE) + 1)
+    around = np.fft.rfft(np.roll(np.pad(window / window.sum(), (0, len(x) - len(window))), -(len(window) // 2)))
+
+    def smooth(y):
+        return np.maximum(np.fft.irfft(np.fft.rfft(y) * around, len(y)), 1e-15)
+
+    power = np.mean(x ** 2, axis=1)
+    level, gain = smooth(power), np.ones(len(x))
+    for _ in range(20):
+        gain = np.minimum(1, np.sqrt(np.mean(power * gain ** 2) * 10 ** (most / 10) / level))
+    return x * smooth(gain)[:, None]
+
+
+def turned(cue, x):
+    return np.roll(x, -round(cue.get("turned", 0) * kernel.RATE), axis=0)
 
 
 def enter(line):

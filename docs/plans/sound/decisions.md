@@ -94,7 +94,7 @@ The numbers follow the order in which the records are written; the last on `main
   | The local model's sounds | files | files anyway | the model too, a gated download; only a part is shown to come out the same |
   | The repository | grows with each kept version | grows with the music only | does not grow |
 
-- Decision: A. **What sounds once is lossless** (WAV, which the JDK reads); Vorbis put a step at its start. **Music, ambience and
+- Decision: A. **What sounds once is lossless** (WAV, which some 70 lines of our own read); Vorbis put a step at its start. **Music, ambience and
   loops are Ogg Vorbis** at quality 5, decoded by J-Ogg and cut at the file's stated length. The far thunder sounds once but is 13 to 15 s of stereo, so it goes with the ambience.
   Only what the owner kept is committed, all of it in preparation A, through one tool, `ship.py`; takes are found by name.
 - **The committed file is the original** for every sound of the local model and for every Ogg. Of the model's 33 files of round 1, 12 were rendered again and came out sample for sample;

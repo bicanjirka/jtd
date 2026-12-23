@@ -121,7 +121,7 @@ sequenceDiagram
 - **Sound decides nothing.** It draws nothing from `RandomSource` and writes nothing the game reads. A take or a random
   thunder is picked from a hash of what sounds. The Checkstyle rule that bans the game's random in `td.ui` is widened to
   `td.sound`.
-- **Sound tells no more than the player may see.** An enemy that has not entered (`isInactive()`) or is unborn
+- **Sound tells no more than the player may see.** An enemy that never entered (`WalkReach.hasEntered()` is false: one that still waits, and one killed while it waited, as a caller's fall kills all it called) or is unborn
   (`MobPhase.isUnborn()`) gives no entry at all. An invisible enemy is drawn as a pale body and can be clicked
   (`docs/UI.md`, `docs/GAMEPLAY.md`), so hearing it tells nothing new.
 - **Sound never stops a game that runs.** Missing built-in audio stops the start instead ("Failure").
@@ -169,7 +169,7 @@ flowchart TD
 | `td.sound.mix` | what is heard of a scene: policy, music, arithmetic | `sound.scene`, `board`, `util` |
 | `td.sound.play` | the machine: thread, outputs, files, decoder | `sound.mix`, `sound.scene`, `util` |
 
-**72 types.** "Lines" are estimated one type at a time, with the trial's sizes as the measure (its mixer took 278 lines) and
+**74 types.** "Lines" are estimated one type at a time, with the trial's sizes as the measure (its mixer took 278 lines) and
 today's frame builders beside them (29 to 576 lines). "Ph." is the phase that makes the type.
 
 ### `td.sound.scene`: 11 types, 415 lines
@@ -207,6 +207,7 @@ builders are, so they keep nothing between pulses. The tables are built once by 
 | `RoundSight` | record | what only the engine knows: `Ending ending`, `OptionalInt decidedAt`, `int bonusesPaid` | 20 | 1 |
 | `SoundingList` | class | what this pulse has heard so far, **one entry for a cue and source, the newest**: a reader adds every mark it finds. Turns "ticks since" into the tick itself, a pixel into `across`; from phase 6 it holds the crowd's window and the pulse's tick for every reader | 80 | 1, 6 |
 | `RoundSoundings` | class | waves, bonus, last life, outcome; refused casts (phase 7) | 110 | 1 |
+| `PlaceSoundings` | class | what the place sounds like: the rows of `GroundAmbience` for the level's ground, with the board's mood and who is in the wave | 50 | 6 |
 | `SituationReader` | class | the `Situation` | 60 | 1 |
 | `TowerSoundings` | class, `TowerVisitor<Void>` | **only hands each tower to the reader of its kind**, as `td/ui/tower/TowerEffectFrameBuilder.java` does | 90 | 6 |
 | `SniperSoundings`, `BurstSoundings`, `MortarSoundings`, `ScorcherSoundings`, `AerieSoundings`, `ObeliskSoundings`, `BeaconSoundings` | 7 classes | one tower kind's shots, hits, loops and spells | 70, 85, 60, 40, 50, 40, 40 | 6 |
@@ -225,7 +226,7 @@ fields of `SoundLog` that the EDT shares ("Threading"). None knows a thread, a f
 | Type | Kind | Does | Lines | Ph. |
 |---|---|---|---|---|
 | `SoundDesk` | class | made with a `SampleSource` and a `SoundLog`. `next(SoundScene, SoundLevels, byte[] block)`: one block of 10 ms, everything below in order. **The sound thread and the preview both call it** | 170 | 2 |
-| `CueRule` | record | one cue's row: tier, bus, gain, and only where it has them `hush`, its own gap, `takeByNumber`, `neverRestored` | 90 | 2 |
+| `CueRule` | record | one cue's row: tier, bus, gain, how many voices it may have, and only where it has them `hush`, its own gap, `takeByNumber`, `neverRestored` | 90 | 2 |
 | `CueRules` | table | `Cue` → `CueRule`, checked complete when it loads | 130 | 2 |
 | `CueTier` | enum | the six tiers and their numbers, and from which speed on the crowd is thinned: the mixer's policy, no fact of the game | 70 | 2 |
 | `SoundBus` | enum | `MUSIC`, `AMBIENCE`, `EFFECTS`, `OWN` | 20 | 2 |
@@ -239,7 +240,7 @@ fields of `SoundLog` that the EDT shares ("Threading"). None knows a thread, a f
 | `SampleSource` | interface | where the desk's samples come from: `SoundBank bank()`, `void want(String name)`, `void reload()` | 15 | 2 |
 | `SoundLevels` | record | `boolean silent`, `int music`, `int effects` | 40 | 2 |
 | `SoundRequest` | sealed interface | `Refused`, `Play(Cue)`, `Reload` | 30 | 2 |
-| `SoundLog` | class | the last 128 cues, played or not, with the reason: "played" and "not loaded" in phase 2, those of `CueAdmission` from phase 4 on. Also whether anyone watches, and how many blocks came late | 90 | 2 |
+| `SoundLog` | class | the last 128 cues, played or not, with the reason: "played", "not loaded", "no voice free" and a loop's "ended" in phase 2, those of `CueAdmission` from phase 4 on. Also whether anyone watches, and how many blocks came late | 90 | 2 |
 | `CueAdmission` | class | which of the starts is heard, which waits, why one is not | 200 | 4 |
 | `BusLevels` | class | ducking, pause, standstill and the hush, bus by bus. It asks `Situation.isPaused()`, never the speed | 120 | 4 |
 | `LowPass` | class | the pause's filter | 60 | 4 |
@@ -268,8 +269,9 @@ fields of `SoundLog` that the EDT shares ("Threading"). None knows a thread, a f
 | `td.RenderPulse<F>` | class, package-private | one pulse; made by `TowerDefense`, by the harness and by the preview, each for its own thread | 90 | 1 |
 | `td.GameSound` | class, package-private | what `TowerDefense` holds: owns the thread, the loader's executor, the queue and the levels. EDT, but for the refused payment | 160 | 3 |
 | `td.ui.hud.DevSoundSection` | class | the dev panel's Sound row, on plain strings and callbacks | 130 | 5 |
-| `td.ui.control.HudSlider` | class, a `JSlider` | the fourth kind of control | 130 | 8 |
-| `td.ui.control.SliderTrack` | record | a slider's value from a pixel and a pixel from a value | 60 | 8 |
+| `td.ui.control.HudSlider` | class, a `JSlider` | the fourth kind of control; it brings its own pointer and keys, and takes no look-and-feel | 230 | 8 |
+| `td.ui.control.SliderTrack` | record | a slider's value from a pixel and a pixel from a value | 35 | 8 |
+| `td.ui.control.KeyBinder` | class, static | makes a key of a component run something: the one copy of what stood in `ChoiceButton` and `DevShortcuts` and would have stood in the slider a third time | 45 | 8 |
 | `td.ui.hud.SoundSwitches` | class | the "Sound" button, the mute and the two sliders, on plain values and callbacks | 110 | 8 |
 | `td.ui.hud.SoundPanel` | class, a `JPanel` | the opened panel: hangs under its anchor on the popup layer and takes itself down ("The header's seam") | 90 | 8 |
 | `td.tower.aerie.MissileHit` | record | `Vec2 at`, `int tick`: a hit kept for a moment | 15 | 6 |
@@ -371,7 +373,7 @@ two sliders. The facts are C's, read from the code (`controls-a.png` beside this
 | The header's width | the right part is as wide as the console today and already over-full. It grows by the new button and its gap: `PanelHeader.speedButtons()` adds the button's preferred width to `PanelGameConsole.WIDTH`, so no chip covers a glyph. The comment in `PanelGameConsole` that says the speed buttons are as wide as the console is corrected |
 | The opened panel | a new type, `td.ui.hud.SoundPanel`: the mute and the two labelled sliders in the HUD's look. It hangs on the popup layer of its anchor's root pane (`SwingUtilities.getRootPane(anchor).getLayeredPane()`, as `td/ui/hud/SuggestionList.java` does), under the button, placed by `TooltipPlacement`; a press outside it, Escape or the button again takes it down, as `td/ui/sheet/ConfirmPopup.java` closes. Built once, shown and hidden |
 | Who owns it | `SoundSwitches` makes the button and the panel and holds the values and callbacks; `ViewSwitches` holds `SoundSwitches`. Neither `PanelHeader` nor `GameScreen` learns `SoundPanel` |
-| The keyboard | the sliders are reached with Tab while the panel is open; Enter, Escape or a Tab past the last slider takes the panel down and gives the focus back to the window, by the callback of `mix.md`, "The slider" |
+| The keyboard | the sliders are reached with Tab while the panel is open; Enter or Escape takes the panel down and gives the focus back to the window: the panel binds both once, for whichever of its controls has the focus (`WHEN_ANCESTOR_OF_FOCUSED_COMPONENT`); the slider binds neither. Tab and Shift+Tab go round the panel's own controls (the panel is its focus cycle's root) |
 | The accent | `Hud` has no accent colour: the knob, the filled part and the lit mute take the level's voice, as the selected speed button does. `PanelHeader.setVoice` passes it on to `ViewSwitches`, which it already knows |
 
 - **What it covers:** the panel is about 203 by 92 pixels and lies over the top right of the Info pane, never over the board.
@@ -407,8 +409,8 @@ The rules in full, with their diagrams, are in [`sound/mix.md`](sound/mix.md), "
   raises `game`, so a wave that is out sounds as started once more. Accepted, as the dev panel's skip is. No other signal can happen within 5 ticks of a cleared board.
 - **Rain does not dip** as a wave is started again: the loop is listed in both scenes and goes on.
 - **`reset()` publishes a silent scene** until the first pulse. For a level started again that is a few tens of milliseconds, in which the
-  rain's fade of 3 s moves by about 2 %. That silent scene already carries the new `game`, so the first real scene is that game's second and its
-  one-shots would sound. That is safe because a level just loaded holds nothing.
+  rain's fade of 3 s moves by about 2 %. That silent scene already carries the new `game`, but the follower counts a game's silent scene as no scene: the first scene that is not
+  silent is that game's first, whether or not the sound thread happened to read the silent one, and nothing it holds sounds but what is `neverRestored`.
 
 ## The table of cues
 
@@ -486,7 +488,7 @@ One place for each figure; other documents cite this table.
 
 | What | The first set, 56 sounds | All that is built for The Storm Ridge, 102 | How known |
 |---|---|---|---|
-| New types | 72 | 72, and one more if phase 11 needs a reader for zones and auras | counted above |
+| New types | 74 | 74, and one more if phase 11 needs a reader for zones and auras | counted above |
 | New Java | 5,835 lines | about 6,225 | estimated, a type at a time: scene 415, listen 1,440, mix 2,290, play 905, in today's packages 785. The rest adds 46 values, 46 rows and about 300 lines of reads |
 | Existing files changed | 33, about 260 lines | 39, about 285 lines | files counted, lines estimated |
 | of them the game's rules code | 5 files in `td.tower`, about 52 lines, and `LevelResult`, 12 | 11 files in `td.tower`, about 76, and the same 12 | the same |
@@ -599,7 +601,7 @@ By ADR 0025: how a sound is chosen, mixed or timed is a look. Kept are the tests
 
 | Test | Proves | Lines | Ph. |
 |---|---|---|---|
-| `td.RenderPulseTest` | a seeded play with a whole pulse after every tick ends as one without; an enemy not yet entered or unborn has no entry; a leak and an ending stand however many ticks pass between two pulses; a leak after the deciding tick is not listed, the deciding one is; each of the six signals of the round is listed as its moment comes; a scene that cannot be built costs no frame and is silent for the rest of its game (the row "The scene's build throws" of "Failure": it guards the game loop, not a look) | 240 | 1, 6 |
+| `td.RenderPulseTest` | a seeded play with a whole pulse after every tick ends as one without; an enemy that never entered has no entry, one killed while it waited included (an unborn body's silence is `TwinsFightReaderTest`'s, where a standing cue can break it); a leak and an ending stand however many ticks pass between two pulses; a leak after the deciding tick is not listed, the deciding one is; each of the six signals of the round is listed as its moment comes; a scene that cannot be built costs no frame and is silent for the rest of its game (the row "The scene's build throws" of "Failure": it guards the game loop, not a look) | 240 | 1, 6 |
 | `sound.listen.SoundingListTest` | one entry for a cue and source: a higher number takes the held one's place, anything else is dropped; another cue or source is another entry. The one contract between the readers and the follower | 70 | 1, 6 |
 | `sound.mix.SceneFollowerTest` | every row of "Following", on plain values: change and presence, a sample that comes late, another game, `neverRestored`, a scene gone stale | 140 | 2 |
 | `sound.mix.SoundMixerTest` | a loop's join and a stem's step across blocks are exact to the sample | 130 | 2 |
@@ -609,7 +611,7 @@ By ADR 0025: how a sound is chosen, mixed or timed is a look. Kept are the tests
 | `sound.mix.CueAdmissionTest` | an always-heard cue starts within a gap of its last whatever their number; at every cap it and an own act still start | 130 | 4 |
 | `ui.control.SliderTrackTest` | value from pixel, pixel from value, the ends | 50 | 8 |
 | `sound.mix.MusicDirectorTest` | the tables of the level's music and of the fight's, a row a case | 130 | 9, 10 |
-| `sound.listen.TwinsFightReaderTest` | on fixtures: both fall in one tick, a kill during the intro, a skipped standstill, a frozen count, a rebirth | 220 | 10 |
+| `sound.listen.TwinsFightReaderTest` | on fixtures: nothing is heard of a body until it has broken out of the one before; both fall in one tick, a kill during the intro, a skipped standstill, a frozen count, a rebirth | 220 | 10 |
 
 **No test for "the same scenes give the same takes":** the harm would be a draw from the game's random, which the widened Checkstyle rule bans, and that a script renders to the same bytes twice is proved in phase 2.
 
@@ -653,14 +655,14 @@ flowchart LR
 | 3 | **the first sound in the game**: six signals of the round, and a refused payment. Off until `V` turns it on | 5 | 595 | 210 | nothing |
 | 4 | gaps, caps, waiting, ducking, the pause, the hush | 3 | 380 | 130 | nothing |
 | 5 | sounds are tried without a build | 1 | 130 | - | nothing |
-| 6 | every tower's shot and hit, enemies, ambience | 12 | 720 | 80 | nothing |
+| 6 | every tower's shot and hit, enemies, ambience | 13 | 770 | 80 | nothing |
 | 7 | building, buying, selling, refusals; which spell is ready | 2 | 165 | - | nothing |
-| 8 | the mute and two sliders. **From here sound is on at the first start** | 4 | 390 | 50 | nothing: the owner picked placement A, and the header's seam is written down |
+| 8 | the mute and two sliders. **From here sound is on at the first start** | 5 | 510 | 50 | nothing: the owner picked placement A, and the header's seam is written down |
 | 9 | the level's music | 5 | 500 | 90 | nothing |
 | 10 | the twins' fight | 1 | 190 | 260 | nothing |
 | 11 | every upgrade, spell and enemy of the level | - | about 390 | - | **the owner's keep**: a cue enters the table only with its files |
 | 12 | the docs, the live pass | - | - | - | the owner's last listening |
-| | **Together** | **72** | **5,835, then 390** | **1,400** | |
+| | **Together** | **74** | **6,005, then 390** | **1,400** | |
 
 **Side by side, once phase 1 stands:** 2 → 3, 4, 9 in `mix` and `play`, and 6 → 7 in `listen`, share no file but `TowerDefense`, the import map and the docs `DESIGN` and `TOOLING`. Within
 the first, 4 and 9 both add their own steps to `SoundDesk`, each at its numbered place ([`sound/mix.md`](sound/mix.md), "One block"). The

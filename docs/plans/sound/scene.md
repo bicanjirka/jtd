@@ -13,8 +13,8 @@ Part of [`../sound.md`](../sound.md). The facts behind the table, with file and 
 - **Number** is the tick it happened, or a count. "-" is an empty number: the entry only stands or does not.
 - **Listed** is how long the entry stays: 20 ticks for the crowd, which is one second at normal and 60 ms or about 3.6 pulses at super fast;
   for everything else as long as the state or the mark stands. That bounds the list as the dead pile up through a wave.
-- **mob** is `EnemyMob.accept(EnemyMobVisitor.AS_DEFINED)` over `world.enemies().getEnemies()`, skipping whoever is
-  `isInactive()` or `appearance().phase().isUnborn()` **before any row is asked, loops included**: the roster lists enemies that
+- **mob** is `EnemyMob.accept(EnemyMobVisitor.AS_DEFINED)` over `world.enemies().getEnemies()`, skipping whoever never entered
+  (`hasEntered()` is false, which a body killed while it waited keeps) or is `appearance().phase().isUnborn()` **before any row is asked, loops included**: the roster lists enemies that
   have not entered yet, and a jammer among them would be heard waiting. **A twin** is a mob of archetype `THUNDER` or `LIGHTNING`.
 - **across** is the place's x over `BoardGeometry.pixelWidth()`; empty for what has no place.
 - A twin's death sounds as `boss.*` and never as `en.*`. A Raincloud's and a Raindrop's have rows of their own.
@@ -27,7 +27,8 @@ when it has none. `at(across)` places either.
 ```mermaid
 flowchart TD
     pulse[RenderPulse: PulseSight and the mood] --> b[SoundSceneBuilder]
-    b --> r[RoundSoundings: clock, lives, outcome, the place, refused casts]
+    b --> r[RoundSoundings: clock, lives, outcome, refused casts]
+    b --> p[PlaceSoundings: the ground's ambience]
     b --> t[TowerSoundings: hands each tower on]
     t --> k[a reader per tower kind]
     b --> a[TowerActSoundings: built, bought, tier, sold, ready]

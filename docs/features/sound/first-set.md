@@ -216,7 +216,7 @@ section 4's by class; a sound heard **n** takes the class of **f**.
 | `sp.airstrike` | A plane flies in low along the drawn line and passes; the shells' blasts are `tw.mortar.blast` | r | one-shot, under 3 s | 2 | model | 4 |
 | `sp.soulhunt` | A daemon's head lands and pours into one enemy | r | one-shot, under 1.2 s | 2 | code | 4 |
 | `sp.dragonflight` | A dragon flies across the whole board: great wings and fire passing | r | one-shot, under 3 s | 2 | model | 4 |
-| `sp.whiteout` | A snowstorm grows over three seconds, until `sp.whiteout.roar` ends it | r | one-shot, 3 s | 1 | code | 4 |
+| `sp.whiteout` | A snowstorm grows over three seconds, until `sp.whiteout.roar` ends it. The game starts the roar on the tick the storm ends, three seconds in at normal speed, over this file's last tenth of a second: never at the file's end | r | one-shot, 3.1 s | 1 | code | 4 |
 | `sp.whiteout.roar` | The storm ends in a Yeti's roar and freezes those inside | r | one-shot, under 1.5 s | 2 | model | 4 |
 | `sp.eagles` | Eagles leave the nest to carry an enemy back: a cry and wings | r | one-shot, under 1.5 s | 2 | model | 4 |
 | `sp.iceshockwave` | A ring of ice grows over the whole board: the frost of `tw.aerie.hit`, spreading wide | r | one-shot, under 2 s | 2 | code | 4 |
@@ -229,25 +229,26 @@ section 4's by class; a sound heard **n** takes the class of **f**.
 
 The other 14 of the 46. Each plays for as long as its state stands and several may stand at once, under the rain, the wind and
 the music: every one is quiet and narrow, at a tower's loop level (-28 LUFS), mono, seamless by construction, and their lengths
-differ so that no two wrap together. With them the level's two beds grow to their final lengths: `amb.rain` to 90 s and
+differ so that no two wrap together: no two rows below have one length, and a length that the game does not fix (the aim's
+two seconds, the shadow's five, the stream's two pulses a second) is not a round one. With them the level's two beds grow to their final lengths: `amb.rain` to 90 s and
 `amb.wind` to 77 s, from the recipes the owner kept, rendered into round 5 for the owner to keep or not.
 
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
 | `sp.longshot.aim` | The Sniper holds its fire and follows one target for two seconds before the Long Shot: a held breath, tightening | while it aims | loop, 2 s | 1 | code | 5 |
-| `loop.stormcloud` | A storm cloud stands over the crowd: a low rumble with crackle inside, under `boss.thunder.rumble` | while it stands | loop, 6 s | 1 | model | 5 |
+| `loop.stormcloud` | A storm cloud stands over the crowd: a low rumble with crackle inside, under `boss.thunder.rumble` | while it stands | loop, 6.5 s | 1 | model | 5 |
 | `loop.scorcher.frost` | The Scorcher streams cold in place of fire: a cold stream that pulses twice a second, the kin of `tw.scorcher.flame` | while it fires | loop, 4 s, with a start and an end | 1 | code | 5 |
 | `loop.sundial` | The stone's shadow turns round it once in five seconds: slow, low, barely there | while the stone casts it | loop, 5 s | 1 | code | 5 |
-| `loop.zone.fire` | Ground left burning: a small fire crackling | while it burns | loop, 5 s | 1 | model | 5 |
-| `loop.zone.tar` | Ground left in tar: thick slow bubbling | while it lies | loop, 7 s | 1 | model | 5 |
-| `loop.zone.frost` | Ground left frozen: a thin icy shimmer | while it lies | loop, 6 s | 1 | code | 5 |
-| `loop.zone.fallout` | Ground that drains the spirit of who stands on it: a low sick hum that wavers | while it lies | loop, 7 s | 1 | code | 5 |
-| `loop.zone.flare` | A flare burns on the ground and shows what hides: a steady bright hiss | until the wave ends | loop, 5 s | 1 | model | 5 |
+| `loop.zone.fire` | Ground left burning: a small fire crackling | while it burns | loop, 5.6 s | 1 | model | 5 |
+| `loop.zone.tar` | Ground left in tar: thick slow bubbling | while it lies | loop, 7.6 s | 1 | model | 5 |
+| `loop.zone.frost` | Ground left frozen: a thin icy shimmer | while it lies | loop, 6.3 s | 1 | code | 5 |
+| `loop.zone.fallout` | Ground that drains the spirit of who stands on it: a low sick hum that wavers | while it lies | loop, 7.3 s | 1 | code | 5 |
+| `loop.zone.flare` | A flare burns on the ground and shows what hides: a steady bright hiss | until the wave ends | loop, 5.9 s | 1 | model | 5 |
 | `loop.jam` | Towers near an enemy are jammed: a dull interference the player learns as "my towers are slowed" | while a jammer is near | loop, 6 s | 1 | code | 5 |
 | `loop.enemy.aura` | An enemy carries an aura that helps its side: a soft carried tone, the enemies' side | while it lives | loop, 7 s | 1 | code | 5 |
-| `loop.blind` | Ground that blinds the towers on it: a dull veil | until the wave ends | loop, 6 s | 1 | code | 5 |
-| `loop.zone.heal` | Ground that heals the enemies on it: a soft warm swell, the enemies' side | while it lies | loop, 5 s | 1 | code | 5 |
-| `loop.zone.haste` | Ground that speeds the enemies over it: a light quick flutter | until the wave ends | loop, 4 s | 1 | code | 5 |
+| `loop.blind` | Ground that blinds the towers on it: a dull veil | until the wave ends | loop, 6.7 s | 1 | code | 5 |
+| `loop.zone.heal` | Ground that heals the enemies on it: a soft warm swell, the enemies' side | while it lies | loop, 5.3 s | 1 | code | 5 |
+| `loop.zone.haste` | Ground that speeds the enemies over it: a light quick flutter | until the wave ends | loop, 4.3 s | 1 | code | 5 |
 
 Silent on purpose in this set: damage over time, a status put on or worn off, a heal, an enemy's steps, the
 money of a kill, hover, selection.

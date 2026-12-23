@@ -218,9 +218,9 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 ## Phase 6: towers, enemies, ambience
 
 - **After it:** every tower's shot and hit, deaths, leaks, a Gale's gust, thunderstrikes, Lightfall; rain, wind and far thunder.
-- **Makes** (12 types, 720 lines): in `td/sound/listen` `TowerSoundings`, `SniperSoundings`, `BurstSoundings`, `MortarSoundings`, `ScorcherSoundings`, `AerieSoundings`, `ObeliskSoundings`, `BeaconSoundings`,
+- **Makes** (13 types, 770 lines): in `td/sound/listen` `PlaceSoundings`, `TowerSoundings`, `SniperSoundings`, `BurstSoundings`, `MortarSoundings`, `ScorcherSoundings`, `AerieSoundings`, `ObeliskSoundings`, `BeaconSoundings`,
   `EnemySoundings`, `EnemyVoices`, `GroundAmbience`; `td/tower/aerie/MissileHit.java`.
-- **Edits:** `SoundSceneBuilder`, `RoundSoundings` (the ambience), `SoundingList` (the readers' shared helper: the crowd's window and the pulse's tick, with its test); `td/tower/burst/BurstBlasts.java`, `td/tower/burst/BurstLightning.java` (their Javadoc says today that `endFight()` replaces the
+- **Edits:** `SoundSceneBuilder`, `td/enemy/WalkReach.java` (`hasEntered()`, a default query beside `entryOrdinal()`), `TODO.md` (the corpse the frame build draws of a body that never entered), `td/tower/MomentMemory.java` (its Javadoc: a mark is kept for the presentation, not for the picture alone), `SoundingList` (the readers' shared helper: the crowd's window and the pulse's tick, with its test); `td/tower/burst/BurstBlasts.java`, `td/tower/burst/BurstLightning.java` (their Javadoc says today that `endFight()` replaces the
   fight state whole: what landed is no fight state, ADR 0021 and 0027), `td/tower/aerie/AerieImpact.java`, `td/tower/aerie/AerieTower.java`, `td/tower/obelisk/ObeliskTower.java`, `td/tower/CLAUDE.md`;
   `RenderPulseTest` (80 more).
 - **Needs:** 1. Its real play, below, is run once phase 2 stands; the lists are read before the gaps and caps of phase 4.
@@ -243,7 +243,7 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 
 - **After it:** a mute and two sliders, silence while the window is not in front. **Sound is on at the first start.**
 - **The owner picked placement A:** what `ViewSwitches` hands the header and what holds the opened panel is `../sound.md`, "The header's seam".
-- **Makes** (4 types, 390 lines): `td/ui/control/HudSlider.java`, `td/ui/control/SliderTrack.java`, `td/ui/hud/SoundSwitches.java`, `td/ui/hud/SoundPanel.java`; `SliderTrackTest` (50).
+- **Makes** (5 types, 510 lines): `td/ui/control/HudSlider.java`, `td/ui/control/SliderTrack.java`, `td/ui/control/KeyBinder.java` (with it `td/ui/hud/ChoiceButton.java` and `DevShortcuts.java` lose their copies), `td/ui/hud/SoundSwitches.java`, `td/ui/hud/SoundPanel.java`; `SliderTrackTest` (50).
 - **Edits:** `td/ui/hud/ViewSwitches.java`, `td/ui/hud/PanelHeader.java`, `td/ui/hud/PanelGameConsole.java` (a comment), `td/ui/hud/GameScreen.java`, `td/ui/control/HudControls.java`, `td/TowerDefense.java`, `td/GameSound.java`, `td/PlayerSettings.java`,
   `checkstyle.xml` (the rule on controls: `JSlider` joins the pattern, and the message reads "Every control is a HudButton, a HudToggleButton, a HudTextField or a HudSlider."), `docs/GAMEPLAY.md`, `docs/UI.md`.
 - **Needs:** 3; C.
@@ -261,7 +261,7 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 ## Phase 10: the twins
 
 - **After it:** the boss's sounds and the fight's music.
-- **Makes** (1 type, 190 lines): `td/sound/listen/TwinsFightReader.java`; `TwinsFightReaderTest` (220), and 40 lines more in `MusicDirectorTest`; four scene scripts.
+- **Makes** (1 type, 190 lines): `td/sound/listen/TwinsFightReader.java`; `TwinsFightReaderTest` (220; **it holds the test that nothing is heard of an unborn body**, which phase 6 could not make fail: a standing cue of the fight is what such a body could list), and 40 lines more in `MusicDirectorTest`; four scene scripts.
 - **Edits:** `SoundSceneBuilder`, `SituationReader` (`fight`), `MusicSets`, `MusicDirector`.
 - **Needs:** 6, 9.
 - **Proved by:** the tests: the reader's say that the game makes these scenes, the director's which state each gives. Three scene scripts: both fall in time; the count runs out; the count is held. For each the

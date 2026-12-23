@@ -39,8 +39,12 @@ class Take:
             path.parent.mkdir(parents=True, exist_ok=True)
             fresh[path] = path.with_suffix(".new")
             soundfile.write(fresh[path], samples, rate, subtype="PCM_16", format="WAV")
+        manifest = self.folder.parent / "manifest.json"
+        # A sound whose id only adds ".start" or ".end" to this one is another sound, and keeps its files.
+        others = {record["id"] for record in (read(manifest) if manifest.exists() else [])}
+        parts = "|".join(part for part in ("start", "end") if f"{family}.{part}" not in others)
         stale = [path for path in self.folder.glob("*.wav") if family and path not in fresh
-                 and re.fullmatch(re.escape(family) + r"(\.(start|end))?(\.\d+)?\.wav", path.name)]
+                 and re.fullmatch(re.escape(family) + rf"(\.({parts}))?(\.\d+)?\.wav", path.name)]
         other = [path for path, new in fresh.items() if path.exists() and path.read_bytes() != new.read_bytes()]
         if self.number and not self.again and other + stale:
             for new in fresh.values():

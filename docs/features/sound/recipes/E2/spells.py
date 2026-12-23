@@ -82,21 +82,22 @@ SOULHUNT = sound(
     heard="r", level="signal", seconds=1.18, variants=2, air=-17, drive=4, vary=dict(pitch=90, gain=1.5, time=6, colour=16),
     listen_for="Does something heavy land and then pour itself into one enemy? Is it a daemon, or only a gust of fire?")
 
-# Uneven gusts, each above the last. It is at its fullest just before the roar and has nothing after it.
-GROWS = [(0, -15), (0.35, -8), (0.6, -13), (1.05, -5), (1.3, -9), (1.8, -4), (2.05, -8), (2.55, -1.5), (2.7, -4), (2.87, 0), (2.92, -38),
-         (2.96, -60)]
+# Uneven gusts, each above the last. It is at its fullest just before the roar, which the game starts
+# before this file ends: what is left of its fall lies under it.
+GROWS = [(0, -15), (0.35, -8), (0.6, -13), (1.05, -5), (1.3, -9), (1.8, -4), (2.05, -8), (2.55, -1.5), (2.7, -4), (2.97, 0), (3.0, -38),
+         (3.02, -60)]
 WHITEOUT = sound(
     "sp.whiteout",
     layer("wind", noise("pink"), around=[(0, 420), (0.35, 720), (0.6, 520), (1.05, 950), (1.3, 700), (1.8, 1250), (2.05, 950), (2.9, 1700)],
           q=0.8, level=GROWS, attack=0.02, gain=0),
     layer("deep", noise("brown"), above=90, below=[(0, 200), (2.9, 420)],
-          level=[(0, -20), (1.0, -11), (2.0, -5), (2.87, 0), (2.92, -38), (2.96, -60)],
+          level=[(0, -20), (1.0, -11), (2.0, -5), (2.97, 0), (3.0, -38), (3.02, -60)],
           attack=0.03, gain=-4, drive=3),
-    layer("snow", grains([(0, 60), (1.5, 420), (2.9, 1300), (2.95, 0)], hz=(1400, 4200), fall=(0.004, 0.014), spread=16), below=5500,
-          level=[(0, -20), (1.5, -8), (2.87, 0), (2.92, -38), (2.96, -60)], attack=0.02, gain=-9),
+    layer("snow", grains([(0, 60), (1.5, 420), (3.0, 1300), (3.05, 0)], hz=(1400, 4200), fall=(0.004, 0.014), spread=16), below=5500,
+          level=[(0, -20), (1.5, -8), (2.97, 0), (3.0, -38), (3.02, -60)], attack=0.02, gain=-9),
     layer("cold", tone([(0, note("D5")), (2.9, note("D5"))], fm=(1.414, [(0, 0.1), (2.9, 0.7)])),
-          level=[(0, -40), (0.9, -14), (1.4, -18), (2.3, -4), (2.87, 0), (2.92, -38), (2.96, -60)], attack=0.05, gain=-17),
-    heard="r", level="signal", seconds=3.0, air=-22, drive=2,
+          level=[(0, -40), (0.9, -14), (1.4, -18), (2.3, -4), (2.97, 0), (3.0, -38), (3.02, -60)], attack=0.05, gain=-17),
+    heard="r", level="signal", seconds=3.1, air=-22, drive=2,
     listen_for="Over amb.wind: is it a storm of its own that grows for three seconds? With sp.whiteout.roar at its end: does it lead into it?")
 
 # tw.aerie.hit first, then its frost running outward: it thins and darkens as the ring leaves, and the glimmer opens note by note.
