@@ -169,7 +169,7 @@ flowchart TD
 | `td.sound.mix` | what is heard of a scene: policy, music, arithmetic | `sound.scene`, `board`, `util` |
 | `td.sound.play` | the machine: thread, outputs, files, decoder | `sound.mix`, `sound.scene`, `util` |
 
-**74 types.** "Lines" are estimated one type at a time, with the trial's sizes as the measure (its mixer took 278 lines) and
+**77 types.** "Lines" are estimated one type at a time, with the trial's sizes as the measure (its mixer took 278 lines) and
 today's frame builders beside them (29 to 576 lines). "Ph." is the phase that makes the type.
 
 ### `td.sound.scene`: 11 types, 415 lines
@@ -218,7 +218,7 @@ builders are, so they keep nothing between pulses. The tables are built once by 
 | `SpellCues` | table | a spell's `Term` → its ready cue | 55 | 7 |
 | `TwinsFightReader` | class | the twins' cues and their `Fight` | 190 | 10 |
 
-### `td.sound.mix`: 25 types, 2,290 lines
+### `td.sound.mix`: 28 types, 2,505 lines
 
 All on the sound thread (`@ThreadConfined(SOUND)`, a new owner) but for the values and tables, which are immutable, and the three
 fields of `SoundLog` that the EDT shares ("Threading"). None knows a thread, a file or a device.
@@ -231,7 +231,10 @@ fields of `SoundLog` that the EDT shares ("Threading"). None knows a thread, a f
 | `CueTier` | enum | the six tiers and their numbers, and from which speed on the crowd is thinned: the mixer's policy, no fact of the game | 70 | 2 |
 | `SoundBus` | enum | `MUSIC`, `AMBIENCE`, `EFFECTS`, `OWN` | 20 | 2 |
 | `SceneFollower` | class | compares two scenes: what starts, what goes on, what stops | 150 | 2 |
-| `SoundMixer`, `Voice` | classes | sums the voices of each bus in `float` | 260, 130 | 2 |
+| `SoundMixer`, `Voice` | classes | sums the voices of each bus in `float`. The mixer gives a voice or says that none is free: `playOnce(...)` for what nobody holds, `loop(hold, ...)` for what is held | 260, 130 | 2 |
+| `VoiceHold` | class | what whoever keeps a voice over blocks has of it: made once, over by itself once its sound is, so no holder lets go in time. A voice counts its uses and the hold remembers its own | 50 | 2 |
+| `LoopPlayer` | class | has each loop sound for as long as the scenes list it, with its start and its end (`Cue.startId()`, `endId()`); the one user of the follower's loop queries | 130 | 2 |
+| `TakePicker` | class | which take a cue plays: any at first, then any but the one it played last; told only once a voice was given | 35 | 2 |
 | `GainRamp` | class | a gain on its way to another, by the sample | 50 | 2 |
 | `SoftClip` | class | the master's curve; counts the samples it bent | 40 | 2 |
 | `Sample` | record | `short[] frames`, `int channels` | 50 | 2 |
@@ -488,7 +491,7 @@ One place for each figure; other documents cite this table.
 
 | What | The first set, 56 sounds | All that is built for The Storm Ridge, 102 | How known |
 |---|---|---|---|
-| New types | 74 | 74, and one more if phase 11 needs a reader for zones and auras | counted above |
+| New types | 77 | 77, and one more if phase 11 needs a reader for zones and auras | counted above |
 | New Java | 5,835 lines | about 6,225 | estimated, a type at a time: scene 415, listen 1,440, mix 2,290, play 905, in today's packages 785. The rest adds 46 values, 46 rows and about 300 lines of reads |
 | Existing files changed | 33, about 260 lines | 39, about 285 lines | files counted, lines estimated |
 | of them the game's rules code | 5 files in `td.tower`, about 52 lines, and `LevelResult`, 12 | 11 files in `td.tower`, about 76, and the same 12 | the same |
@@ -651,7 +654,7 @@ flowchart LR
 | B | the skill `jtd-sound` | - | - | - | nothing |
 | C | two pictures of the sliders | - | - | - | nothing |
 | 1 | the game describes what can be heard; nothing plays | 18 | 885 | 140 | nothing |
-| 2 | scene scripts and a real play become a WAV and a list | 21 | 1,880, and the tool's 580 | 340 | A |
+| 2 | scene scripts and a real play become a WAV and a list | 24 | 2,095, and the tool's 580 | 340 | A |
 | 3 | **the first sound in the game**: six signals of the round, and a refused payment. Off until `V` turns it on | 5 | 595 | 210 | nothing |
 | 4 | gaps, caps, waiting, ducking, the pause, the hush | 3 | 380 | 130 | nothing |
 | 5 | sounds are tried without a build | 1 | 130 | - | nothing |
@@ -662,7 +665,7 @@ flowchart LR
 | 10 | the twins' fight | 1 | 190 | 260 | nothing |
 | 11 | every upgrade, spell and enemy of the level | - | about 390 | - | **the owner's keep**: a cue enters the table only with its files |
 | 12 | the docs, the live pass | - | - | - | the owner's last listening |
-| | **Together** | **74** | **6,005, then 390** | **1,400** | |
+| | **Together** | **77** | **6,220, then 390** | **1,400** | |
 
 **Side by side, once phase 1 stands:** 2 → 3, 4, 9 in `mix` and `play`, and 6 → 7 in `listen`, share no file but `TowerDefense`, the import map and the docs `DESIGN` and `TOOLING`. Within
 the first, 4 and 9 both add their own steps to `SoundDesk`, each at its numbered place ([`sound/mix.md`](sound/mix.md), "One block"). The

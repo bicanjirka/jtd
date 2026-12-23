@@ -2,8 +2,8 @@
 
 - Sound decides nothing: it writes nothing the game reads. Whatever is to be heard leaves a mark or a count in the
   world, never a call to sound.
-- A cue is a value in `Cue`, one read in `td.sound.listen` and its files in `src/main/resources/sound`; it never comes
-  without its files.
+- A cue is a value in `Cue`, one read in `td.sound.listen`, a row in `CueRules` and its files in
+  `src/main/resources/sound`; it never comes without its files.
 - What is timed for the ear (a gap, a fade) is counted in samples, never in ticks.
 
 ## Listening

@@ -163,7 +163,7 @@ flowchart LR
 | Ducking | while a voice of the tiers `ALWAYS` or `ANNOUNCE` sounds: music and ambience -8 dB *start*, down in 20 ms, back in 500 ms. **Never the effects.** One duck at a time, never summed | craft: -6 to -12 dB, 10 to 50, 300 to 800 ms |
 | Pause | low-pass at 500 Hz, second order, and -6 dB, moved over 0.4 s, on **everything but own acts**, what rings into the pause included | Q6; density: Mindustry; the -6 dB is *start* |
 | Standstill | a fight's music to its `HELD` stage, other music -24 dB; loops on the effects bus out; in 0.15 s. No filter | *start* |
-| Loops in a pause | on the effects bus out; on the ambience bus on, dulled | |
+| Loops in a pause | on the effects bus out; on the ambience bus on, dulled. "Out" in a pause and in a standstill is a gain of its own for the loops of the effects bus, which `BusLevels` gives and `LoopPlayer` applies, since one-shots ring on on that bus: the voice runs on at zero while its loop is listed, so no end sound plays and no start is repeated | |
 | Loops fading | in 0.3 s, out 0.15 s; ambience in and out 3 s, but out 0.15 s in a standstill | *start* |
 | Mute, or the window not in front (Q7) | the master to zero in 0.1 s, the line stays open; everything runs on underneath | *start* |
 | Master | -6 dB | the trial's busy wave peaked at -0.2 dBFS with six sounds missing, and at -6.2 dBFS with this gain |

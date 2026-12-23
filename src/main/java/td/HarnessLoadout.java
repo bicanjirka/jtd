@@ -211,7 +211,7 @@ record HarnessLoadout(String name, LevelDefinition level, HarnessBoard board, Ha
     }
 
     /** A new game of {@code level} in which every tower and node can be bought and no leak ends it. */
-    private static GameEngine funded(LevelDefinition level) {
+    static GameEngine funded(LevelDefinition level) {
         GameEngine engine = newGame();
         fund(engine, level);
         return engine;

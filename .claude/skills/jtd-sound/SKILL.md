@@ -175,4 +175,27 @@ cmd //c "start /b /wait /low /affinity FF000 docs\features\sound\audition\.venv\
 
 ## How to run the preview
 
-Not there yet: the tool that renders what the game would play, `.claude/skills/jtd-sound/td/SoundPreview`, comes with the game's sound code.
+`td.SoundPreview` sends scenes through the game's own mixer and writes `target/sound/<name>.wav`, and `<name>.cues.tsv` with every sound, its time, its source and what came of it. No speaker is used. Build it from the root of the checkout, in Git Bash, and again after a change of the game or of a script:
+
+```bash
+mvn -q compile dependency:build-classpath -Dmdep.outputFile=target/runtime-classpath.txt
+mkdir -p target/sound-preview
+javac -proc:none -cp "target/classes;$(cat target/runtime-classpath.txt)" -d target/sound-preview .claude/skills/jtd-sound/td/*.java .claude/skills/jtd-sound/td/scripts/*.java
+CP="target/classes;target/sound-preview;$(cat target/runtime-classpath.txt)"
+```
+
+Then, in the same shell (`CP` is gone in the next one):
+
+```bash
+java -cp "$CP" td.SoundPreview scene=SixWaves
+java -cp "$CP" td.SoundPreview play
+java -cp "$CP" td.SoundPreview play round=10 rounds=3 speed=superfast tier=2 name=late
+java -Djtd.sound.folder=target/sound/tried -cp "$CP" td.SoundPreview scene=TakeReloaded
+```
+
+- **A script** is a class in `td/scripts/`, named by `scene=`: it says what each moment's scene holds. Copy one of those there; it needs no entry anywhere. Its first scene counts as heard already, as after a game was loaded, so begin with one that has a place and holds nothing (`SoundScene.silent` counts as no scene).
+- **A real play** takes `round=` (1), `rounds=` (2), `speed=normal|fast|superfast`, the towers' `tier=` (the highest) and `pick=<node id>,<node id>`. `name=` names the files.
+- **To try a take in the game's mix**, lay it as `<sound>.1.wav` in a folder and name that folder with `-Djtd.sound.folder=`. It takes the place of all the game's takes of that sound.
+- **Look at the render** with `sounds.py`, as at any WAV. Its flags are made for one sound: silence in front and behind is no fault here.
+- **A loop in the list** has a line as it begins, as it comes back before it has faded, and as it ends; its start and its end have lines of their own, under the names of their files. One that finds no voice says so once, however long it waits.
+- `not loaded` in the list is a sound that plays once and whose file could not be read (the log above says why), or whose sample a script holds back. A loop without its file, or a start or an end without one, has no line.

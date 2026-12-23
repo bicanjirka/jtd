@@ -163,7 +163,7 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 ## Phase 2: the mixer and the preview
 
 - **After it:** a scene script, or a real play of the game, becomes a WAV and a list of cues, twice the same. Rain, one-shots and loops; everything that starts is heard.
-- **Makes** (21 types, 1,880 lines): in `td/sound/mix` `SoundDesk`, `SoundRequest`, `SoundLog` (the reasons "played" and "not loaded"; the flag and the count of `../sound.md`, "Threading"), `SampleSource`, `CueRule`, `CueRules` (56 rows), `CueTier`, `SoundBus`, `SceneFollower`, `SoundMixer`, `Voice`, `GainRamp`, `SoftClip`, `Sample`,
+- **Makes** (24 types, 2,095 lines): in `td/sound/mix` `SoundDesk`, `LoopPlayer`, `VoiceHold`, `TakePicker`, `SoundRequest`, `SoundLog` (the reasons "played" and "not loaded"; the flag and the count of `../sound.md`, "Threading"), `SampleSource`, `CueRule`, `CueRules` (56 rows), `CueTier`, `SoundBus`, `SceneFollower`, `SoundMixer`, `Voice`, `GainRamp`, `SoftClip`, `Sample`,
   `SoundBank`, `SoundLevels`, `SoundOutput`; in `td/sound/play` `SoundFiles`, `WavFile`, `VorbisFile`, `SampleLoader`; the tool `SoundPreview`, `SceneScripts` (the finder), `PlayScripts`, `WavOutput` in
   `.claude/skills/jtd-sound/td/` and three scene scripts in its folder `scripts/` (580 lines; the mode `line` comes in phase 3); tests `SceneFollowerTest`, `SoundMixerTest`, `SoundFilesTest` (340).
 - **A real play takes the round, how many rounds, the speed, and the towers' tier and picks as arguments**, so that phase 6's play is a call of it (`../sound.md`, "Tools").
@@ -194,7 +194,7 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 
 - **After it:** gaps, caps, waiting, ducking, the pause, the standstill, the Nuke's silence, the far thunder's times.
 - **Makes** (3 types, 380 lines): `td/sound/mix/CueAdmission.java`, `BusLevels.java`, `LowPass.java`; `CueAdmissionTest` (130); five scene scripts, a file each, in the preview's `scripts/`.
-- **Edits:** `SoundDesk` (steps 3 and 6), `SoundMixer` (the filter in step 7), `SoundLog` (the reasons of `CueAdmission`).
+- **Edits:** `SoundDesk` (steps 3 and 6), `SoundMixer` (the filter in step 7; a one-shot that is held, where a cap needs one), `SoundLog` (the reasons of `CueAdmission`), `LoopPlayer` (how loud the loops of the effects bus are for now, told by `BusLevels`), `SceneFollower` (one query: whether the scattered cue is listed).
 - **Needs:** 2. Scene scripts give it every case, so it needs no reader.
 - **Proved by:** the test, and five scripts:
 

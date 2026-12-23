@@ -105,6 +105,8 @@ What each package hides today:
 | `ui.hud` | how the game is operated: the screen, its panels, the readouts, the dev panel |
 | `sound.scene` | what a moment's sound consists of, as values |
 | `sound.listen` | where in the world each sound is read |
+| `sound.mix` | what is heard of a scene: policy, arithmetic |
+| `sound.play` | the machine: files, decoder |
 | `util` | thread, tick and chance primitives, and the startup failure |
 | `key` | the game's keys as values, apart from the keyboard events that carry them |
 | `world` | which collaborators exist, and the level they are loaded with |
@@ -404,7 +406,9 @@ parses it a second time.
 - Validate where data enters (parsing, loading, construction). Invariants go in constructors.
 - Bad built-in content fails at start-up with `GameStartupException`, which names what is wrong and
   where. It never fails mid-game. Only `Main` catches it, except two tools that probe content on purpose: the dev
-  panel's wave-script check and `BossMechanicWeigher`, which loads a fight with one part taken away.
+  panel's wave-script check and `BossMechanicWeigher`, which loads a fight with one part taken away. One fault is found
+  later: a sound file is there at start-up but decoded only on the loader, and one that cannot be is logged once and its
+  sound is silent.
 - Prefer a check the compiler or class loading makes (an exhaustive switch, a table checked complete
   when built) to one that throws in play.
 - Fail loudly: log or rethrow, never swallow.

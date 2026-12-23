@@ -70,16 +70,30 @@ public enum Cue {
     UI_UPGRADE("ui.upgrade", CueKind.ONCE);
 
     private final String id;
+    private final String startId;
+    private final String endId;
     private final CueKind kind;
 
     Cue(String id, CueKind kind) {
         this.id = id;
+        this.startId = id + ".start";
+        this.endId = id + ".end";
         this.kind = kind;
     }
 
     /** The name of its files, without the take. */
     public String id() {
         return this.id;
+    }
+
+    /** The name of the files it begins with, without the take. Only a loop can have them. */
+    public String startId() {
+        return this.startId;
+    }
+
+    /** The name of the files it ends with, without the take. Only a loop can have them. */
+    public String endId() {
+        return this.endId;
     }
 
     public CueKind kind() {

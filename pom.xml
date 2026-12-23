@@ -18,6 +18,7 @@
         <assertj.version>3.27.3</assertj.version>
         <slf4j.version>2.0.18</slf4j.version>
         <logback.version>1.5.37</logback.version>
+        <j-ogg.version>1.0.6</j-ogg.version>
         <pit.targetClasses>td.*</pit.targetClasses>
         <pit.targetTests>td.*</pit.targetTests>
     </properties>
@@ -32,6 +33,12 @@
             <groupId>ch.qos.logback</groupId>
             <artifactId>logback-classic</artifactId>
             <version>${logback.version}</version>
+        </dependency>
+        <!-- Reads the Ogg Vorbis files: the JDK reads none. -->
+        <dependency>
+            <groupId>com.github.stephengold</groupId>
+            <artifactId>j-ogg-vorbis</artifactId>
+            <version>${j-ogg.version}</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

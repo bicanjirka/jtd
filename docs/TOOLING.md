@@ -116,6 +116,17 @@ Further flags, with any loadout:
 | `numbers=auto`, `numbers=all` | loads the board with damage numbers in that mode (they are Off otherwise); the report gives the most on screen at once |
 | `observe=one`, `observe=all` | keeps one enemy, or every enemy, observed as the dev panel's Observe does, each writing its trace to the log: what a trace costs, not what the budget is for |
 
+## Sound preview
+
+`td.SoundPreview`, in the skill `jtd-sound` (its last section has the commands), renders what the game would play to
+`target/sound/<name>.wav` and lists every sound with its time, its source and what came of it in `<name>.cues.tsv`,
+a loop as it begins and as it ends, and its start and its end sound each on a line of its own. The scenes come from a script,
+or from a real play of a round. Nothing is heard, and two runs give the same bytes. It prints what a block takes in time and
+memory: figures to report, no limits.
+
+`-Djtd.sound.folder=<folder>` has takes tried without a build: where the folder holds `<sound>.1.wav` or `.ogg`, its takes
+of that sound are heard in place of all the game's own. One that cannot be read is logged, and the game's own are heard.
+
 ## Logging
 
 Each run writes its own log file under `logs/jTD-<timestamp>.log`, alongside console output.

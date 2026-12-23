@@ -122,6 +122,12 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
 
+The library that reads the Ogg files
+------------------------------------
+
+This software is based on or using the J-Ogg library available from http://www.j-ogg.de and copyrighted by Tor-Einar Jarnbjo.
+
+
 The sources of the Ogg files
 ----------------------------
 

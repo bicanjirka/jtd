@@ -1,0 +1,52 @@
+package td.sound.mix;
+
+import td.util.ThreadConfined;
+
+/** A gain, at rest or on its way to another in a straight line, sample by sample. */
+@ThreadConfined(value = ThreadConfined.Owner.SOUND)
+final class GainRamp {
+
+    private float from;
+    private float target;
+    private int length;
+    private int done;
+
+    /** At rest at {@code gain}. */
+    void set(float gain) {
+        this.from = gain;
+        this.target = gain;
+        this.length = 0;
+        this.done = 0;
+    }
+
+    /**
+     * Sets out in a straight line for {@code gain}, to be there after {@code frames}. Where it is on its way there already
+     * and will be there by then, it goes on as it does.
+     */
+    void moveTo(float gain, int frames) {
+        if (gain == this.target && this.length - this.done <= frames) {
+            return;
+        }
+        this.from = this.now();
+        this.target = gain;
+        this.length = frames;
+        this.done = 0;
+    }
+
+    /** The gain of this sample; the next call is the next sample's. */
+    float next() {
+        float gain = this.now();
+        if (this.done < this.length) {
+            this.done++;
+        }
+        return gain;
+    }
+
+    boolean isAtRest() {
+        return this.done >= this.length;
+    }
+
+    private float now() {
+        return this.isAtRest() ? this.target : this.from + (this.target - this.from) * ((float) this.done / this.length);
+    }
+}

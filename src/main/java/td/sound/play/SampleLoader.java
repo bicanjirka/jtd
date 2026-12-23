@@ -1,0 +1,98 @@
+package td.sound.play;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import td.sound.mix.Sample;
+import td.sound.mix.SampleSource;
+import td.sound.mix.SoundBank;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.Executor;
+
+/**
+ * Decodes the sounds that are wanted, name by name in the order they are asked for, and keeps them all. The executor does
+ * the work, one task at a time; whoever asks never waits.
+ */
+public final class SampleLoader implements SampleSource {
+
+    private static final Logger LOG = LoggerFactory.getLogger(SampleLoader.class);
+    private static final double BYTES_PER_MEGABYTE = 1_000_000;
+
+    private final SoundFiles files;
+    private final Executor executor;
+    /** Every name asked for so far; it stays with the thread that asks. */
+    private final Set<String> asked = new LinkedHashSet<>();
+    /** Published by the executor's tasks alone. */
+    private volatile SoundBank bank = SoundBank.empty();
+
+    /** @param executor runs one task after the other, in the order they come */
+    public SampleLoader(SoundFiles files, Executor executor) {
+        this.files = files;
+        this.executor = executor;
+    }
+
+    @Override
+    public SoundBank bank() {
+        return this.bank;
+    }
+
+    @Override
+    public void want(String name) {
+        if (this.asked.add(name)) {
+            this.executor.execute(() -> this.load(List.of(name)));
+        }
+    }
+
+    @Override
+    public void reload() {
+        List<String> names = List.copyOf(this.asked);
+        this.executor.execute(() -> this.load(names));
+    }
+
+    private void load(List<String> names) {
+        Map<String, List<Sample>> loaded = new HashMap<>();
+        names.forEach(name -> loaded.put(name, this.takesOf(name)));
+        SoundBank next = this.bank.with(loaded);
+        this.bank = next;
+        loaded.forEach((name, takes) -> {
+            if (!takes.isEmpty()) {
+                LOG.info("Loaded {}: takes {}, {} MB; {} MB in all", name, takes.size(),
+                        megabytes(takes.stream().mapToLong(Sample::bytes).sum()), megabytes(next.bytes()));
+            }
+        });
+    }
+
+    /** The takes to be tried where there are any and all can be read, or else the game's own; none where neither can. */
+    private List<Sample> takesOf(String name) {
+        List<SoundFiles.Take> tried = this.files.tried(name);
+        return Optional.of(tried).filter(takes -> !takes.isEmpty()).flatMap(SampleLoader::read)
+                .or(() -> read(this.files.builtIn(name))).orElse(List.of());
+    }
+
+    /** All of {@code takes} or nothing, since the number of a take can have a meaning. */
+    private static Optional<List<Sample>> read(List<SoundFiles.Take> takes) {
+        List<Sample> samples = new ArrayList<>();
+        for (SoundFiles.Take take : takes) {
+            try {
+                samples.add(take.read());
+            } catch (IOException | RuntimeException e) {
+                // The decoder answers a broken file with whatever its arithmetic runs into.
+                LOG.error("{} cannot be read, so its sound is not heard from it", take.file(), e);
+                return Optional.empty();
+            }
+        }
+        return Optional.of(samples);
+    }
+
+    private static String megabytes(long bytes) {
+        return String.format(Locale.ROOT, "%.1f", bytes / BYTES_PER_MEGABYTE);
+    }
+}

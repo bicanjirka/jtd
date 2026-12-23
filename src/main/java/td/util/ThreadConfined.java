@@ -26,6 +26,8 @@ public @interface ThreadConfined {
         GAME_LOOP,
         /** Swing's Event Dispatch Thread: components, input and the level lifecycle. */
         EVENT_DISPATCH_THREAD,
+        /** Whatever thread turns sound scenes into sound: the voices, the mix and what was heard last. */
+        SOUND,
         /** Whatever thread owns the containing object, for a helper with no lifetime of its own. */
         ENCLOSING
     }
