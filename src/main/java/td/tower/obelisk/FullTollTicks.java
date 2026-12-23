@@ -9,6 +9,9 @@ import td.util.ThreadConfined;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class FullTollTicks {
 
+    /** One short of the bits there are: a mask of them all would shift by nothing. */
+    private static final int KEPT_TICKS = Long.SIZE - 1;
+
     /** A bit a tick, the lowest the tick noted last. */
     private long held;
     private int notedAt;
@@ -18,9 +21,13 @@ final class FullTollTicks {
         this.notedAt = gameTime;
     }
 
-    /** The share of the last {@code ticks} ticks to {@code gameTime} at which it held one; {@code ticks} under 64. */
+    /**
+     * The share of the last {@code ticks} ticks to {@code gameTime} at which it held one; of all it keeps, when asked for
+     * more.
+     */
     float shareOf(int ticks, int gameTime) {
-        return Long.bitCount(this.heldBy(gameTime) & (1L << ticks) - 1) / (float) ticks;
+        int window = Math.min(ticks, KEPT_TICKS);
+        return Long.bitCount(this.heldBy(gameTime) & (1L << window) - 1) / (float) window;
     }
 
     private long heldBy(int gameTime) {
