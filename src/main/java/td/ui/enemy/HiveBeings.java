@@ -74,7 +74,7 @@ final class HiveBeings {
     private static Being hornet(BeingPose pose) {
         double gone = pose.death();
         double beat = gone > 0 ? 0.6 : Math.cos(pose.phase(2));
-        Color shell = new Color(236, 124, 48);
+        Color shell = new Color(231, 128, 61);
         Color face = new Color(250, 182, 80);
         Color ruff = new Color(255, 216, 140);
         Color stripe = new Color(74, 34, 16);

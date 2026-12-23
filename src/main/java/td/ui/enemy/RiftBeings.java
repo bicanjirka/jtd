@@ -24,8 +24,8 @@ final class RiftBeings {
     private static final Color LILAC = new Color(226, 214, 255);
     /** The dark of a native's face, which its gold eyes shine out of. */
     private static final Color DEEP = new Color(54, 34, 96);
-    private static final Color MIRAGE_BODY = new Color(178, 144, 255);
-    private static final Color MIRAGE_DEEP = new Color(138, 102, 220);
+    private static final Color MIRAGE_BODY = new Color(177, 146, 250);
+    private static final Color MIRAGE_DEEP = new Color(136, 107, 208);
     private static final Color MIRAGE_ECHO = new Color(196, 178, 255);
     private static final Color MIRROR = new Color(226, 220, 255);
     private static final Color MIRROR_RUFF = new Color(176, 166, 220);
@@ -223,7 +223,7 @@ final class RiftBeings {
         double gone = pose.death();
         double cast = pose.cast();
         double wave = Math.sin(pose.phase(1));
-        Color moon = BeingPainter.mix(new Color(144, 96, 218), new Color(46, 30, 84), cast);
+        Color moon = BeingPainter.mix(new Color(141, 104, 203), new Color(46, 30, 84), cast);
         double z = 0.72;
         BeingSketch b = BeingSketch.smooth().hover(pose.hover());
         b.seated(0, 0, z, on -> {

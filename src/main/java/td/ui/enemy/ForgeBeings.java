@@ -242,8 +242,8 @@ final class ForgeBeings {
         MoltenCorePoses worn = MoltenCorePoses.numbered(pose.body());
         double live = 1 - gone;
         double lean = 0.12 + 0.5 * worn.leaning();
-        Color fire = BeingPainter.mix(BeingPainter.mix(new Color(238, 116, 40), new Color(255, 176, 62), worn.leaning()), CRUST, gone);
-        Color flame = BeingPainter.mix(new Color(250, 142, 48), CRUST, gone);
+        Color fire = BeingPainter.mix(BeingPainter.mix(new Color(229, 123, 64), new Color(254, 177, 67), worn.leaning()), CRUST, gone);
+        Color flame = BeingPainter.mix(new Color(244, 146, 67), CRUST, gone);
         Color tip = BeingPainter.mix(new Color(255, 216, 112), CRUST, gone);
         Color heart = BeingPainter.mix(WHITE_HOT, FURNACE_LOW, gone);
         double z = 0.96;
@@ -327,8 +327,8 @@ final class ForgeBeings {
         double live = 1 - 0.6 * gone;
         double wave = Math.sin(pose.phase(1));
         Color ash = new Color(78, 68, 66);
-        Color body = BeingPainter.mix(new Color(252, 158, 52), ash, gone);
-        Color flame = BeingPainter.mix(new Color(238, 104, 46), ash, gone);
+        Color body = BeingPainter.mix(new Color(249, 160, 64), ash, gone);
+        Color flame = BeingPainter.mix(new Color(225, 115, 71), ash, gone);
         Color hot = BeingPainter.mix(new Color(255, 224, 130), ash, gone);
         double z = 0.5;
         BeingSketch b = BeingSketch.smooth().hover(pose.hover());

@@ -275,8 +275,8 @@ final class HostSoldierBeings {
         double step = pose.step();
         double bob = 0.1 * Math.abs(step);
         double sway = 0.04 * step;
-        Color coat = new Color(200, 236, 104);
-        Color cloth = new Color(134, 178, 62);
+        Color coat = new Color(201, 235, 117);
+        Color cloth = new Color(134, 178, 64);
         Color boot = new Color(92, 104, 40);
         Color dark = new Color(44, 58, 18);
         Color leather = new Color(186, 124, 72);
