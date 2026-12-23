@@ -48,13 +48,12 @@ public final class StormCloudMechanic implements BurstMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("costs " + COST + " ").plus(TowerTerm.SPARK).plus("s: a ").plus(TowerTerm.STORM_CLOUD)
-                .plus(" forms over the enemy in range with the most visible others within " + TermNumbers.cells(this.radiusCells)
-                        + " and follows it, out of range too, for " + TermNumbers.seconds(this.seconds) + "; every "
-                        + TermNumbers.seconds(this.paceSeconds) + " a bolt strikes the enemy under it with the most health"
-                        + " for " + TermNumbers.number(this.boltPoints) + " magic damage, leaving ")
-                .plus(TowerTerm.STATIC).plus("; if the tower owns the ").plus(TowerTerm.ARC).plus(", each bolt also sends one on from its"
-                        + " enemy, for no ").plus(TowerTerm.SPARK).plus(" and leaving a primed stone primed; one cloud at a"
-                        + " time: while it stands, the bar waits full");
+        return TermText.of("costs " + COST + " ").plus(TowerTerm.SPARK).plus("s: a cloud takes the enemy nearest where it is"
+                        + " cast, within " + TermNumbers.cells(SNAP_CELLS) + ", and follows it for "
+                        + TermNumbers.seconds(this.seconds) + "; every " + TermNumbers.seconds(this.paceSeconds)
+                        + " a bolt strikes the healthiest enemy within " + TermNumbers.cells(this.radiusCells) + " for "
+                        + TermNumbers.number(this.boltPoints) + " magic damage, leaving ")
+                .plus(TowerTerm.STATIC).plus(", and with ").plus(TowerTerm.ARC)
+                .plus(" owned jumps on as one, for free; one cloud at a time");
     }
 }

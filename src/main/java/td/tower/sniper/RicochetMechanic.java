@@ -31,8 +31,7 @@ final class RicochetMechanic implements SniperMechanic {
                     + ", as a shot of its own for " + share + " of its damage that can crit; a spell's shot never hops");
         }
         return TermText.of("a crit also hits another enemy in sight " + reach + ", as a shot of its own for " + share
-                + " of its damage that can crit; a hop that crits hops on, each for " + share
-                + " of the one before, up to " + this.ricochet.mostHops()
+                + " of its damage; a hop that crits hops on the same way, up to " + this.ricochet.mostHops()
                 + " hops, never back to an enemy already hit; a spell's shot never hops");
     }
 }

@@ -16,10 +16,9 @@ final class AerieCharging {
      * through a switch to the other stone.
      */
     static TermText words(int freezes) {
-        return TermText.of("the bar fills by a unit for every " + freezes + " enemies its missiles give a new ")
-                .plus(EffectKind.FREEZE).plus(", none for one held in ice already, and every "
-                        + TermNumbers.seconds(freezes / AlarmMechanic.CHARGE_FREEZES)
-                        + " its ").plus(TowerTerm.ALARM).plus(" sounds, and is kept from wave to wave; a switch of "
-                        + "stone empties it");
+        return TermText.of("its bar gains a unit for every " + freezes + " enemies its missiles give a new ")
+                .plus(EffectKind.FREEZE).plus(" and every " + TermNumbers.seconds(freezes / AlarmMechanic.CHARGE_FREEZES)
+                        + " its ").plus(TowerTerm.ALARM).plus(" sounds; it is kept from wave to wave, but not through a "
+                        + "switch of stone");
     }
 }

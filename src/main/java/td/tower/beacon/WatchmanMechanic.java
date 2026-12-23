@@ -22,10 +22,9 @@ public final class WatchmanMechanic implements BeaconMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of(TowerTerm.WATCHMAN).plus(": the light also rests on one ").plus(TowerTerm.LIT)
+        return TermText.of("the light also rests on one ").plus(TowerTerm.LIT)
                 .plus(" tower whose shots an enemy can dodge, the one that reaches furthest of those with an enemy that "
                         + "hides in range; every enemy in its range gains ").plus(EffectKind.REVEALED)
-                .plus(", kept as long after leaving that range as after leaving the light; it stays on that tower "
-                        + "while an enemy that hides is there");
+                .plus(", kept as long after leaving it as after leaving the light");
     }
 }

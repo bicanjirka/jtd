@@ -43,9 +43,9 @@ public final class LightfallMechanic implements BeaconMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("costs " + COST + " ").plus(TowerTerm.RADIANCE)
-                .plus(", earned by " + COST * HITS_PER_UNIT + " hits that land from the towers in its own light: ")
-                .plus(TowerTerm.LIGHTFALL).plus(", its light thrown where the player casts it for "
-                        + TermNumbers.seconds(TICKS / TickRate.TICKS_PER_SECOND));
+        return TermText.of("costs " + COST + " ").plus(TowerTerm.RADIANCE).plus(": throws its ").plus(TowerTerm.LIGHT)
+                .plus(" where the player casts it, for " + TermNumbers.seconds(TICKS / TickRate.TICKS_PER_SECOND)
+                        + ", without its ").plus(TowerTerm.SPOTLIGHT).plus(", its ").plus(TowerTerm.WATCHMAN)
+                .plus(" and its lessons");
     }
 }

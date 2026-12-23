@@ -20,13 +20,15 @@ public final class SpellLooks {
     private record Row(Color color, Shape mark) {
     }
 
-    /** The marks the terms of these spells are drawn with too, in {@link TowerTermPictograms}. */
+    /** The marks the terms of these spells are drawn with too. */
     static final String SOUL_HUNT = "M5 21V10A7 7.4 0 0 1 18.4 7L12.4 10.8L13.4 12.6L19 9.2V11.8L14.4 14.6L15.4 16.4L19 "
             + "14.2V21L15.6 17L12 21L8.4 17Z";
     static final String DRAGON_FLIGHT = "M12 11L20.6 5L19.4 15.4L16.8 13L15.2 16.6L12 14L8.8 16.6L7.2 13L4.6 15.4L3.4 5Z M10.8 "
             + "6.4H13.2L13.6 20.4H10.4Z O12 5.6 2";
     static final String WHITEOUT = "M12.2 10C15.8 10 17 12.8 16.6 16C16.2 19 14.4 21.4 12 21.4C9.6 21.4 7.8 19.2 7.6 16C7.4 "
             + "12.8 8.8 10 12.2 10Z O5.6 9.6 1.9 O8.8 5.6 2 O13.4 4.3 2.1 O17.8 6.8 2";
+    static final String MORALE = "M7.4 3L12 10H9.2V19H5.6V10H2.8Z M16.6 21L12 14H14.8V5H18.4V14H21.2Z";
+    static final String BREACH = "O12 12 5.2 M2.6 11.2L6.4 10.4L6.8 12.6L3 13.4Z M21.4 12.8L17.6 13.6L17.2 11.4L21 10.6Z";
     private static final String DOOM_SKULL = "M12 4C16.8 4 19.4 7 19.4 10.8C19.4 13.4 18 15 16 15.8V19.6H8V15.8C6 15 4.6 13.4 "
             + "4.6 10.8C4.6 7 7.2 4 12 4Z M9 9.4A2 2 0 0 0 9 13.4A2 2 0 0 0 9 9.4Z M15 9.4A2 2 0 0 0 15 13.4A2 2 0 0 0 15 9.4Z";
 
@@ -108,10 +110,10 @@ public final class SpellLooks {
                 "M12 0.8L14.6 8L20.6 10.8L14.6 13.4L12 18L9.4 13.4L3.4 10.8L9.4 8Z M8 19H16C17.8 19 18.6 19.6 18.6 "
                         + "20.4C18.6 21.2 17.8 21.8 16 21.8H8C6.2 21.8 5.4 21.2 5.4 20.4C5.4 19.6 6.2 19 8 19Z"));
         // An arrow up beside an arrow down.
-        rows.put(SpellLook.MORALE, row(new Color(0xA05AE6), "M7.4 3L12 10H9.2V19H5.6V10H2.8Z M16.6 21L12 14H14.8V5H18.4V14H21.2Z"));
+        rows.put(SpellLook.MORALE, row(new Color(0xA05AE6), MORALE));
         // A hole in the floor, a crack running out of it each way.
         rows.put(SpellLook.BREACH, row(new Color(0xA05AE6),
-                "O12 12 5.2 M2.6 11.2L6.4 10.4L6.8 12.6L3 13.4Z M21.4 12.8L17.6 13.6L17.2 11.4L21 10.6Z"));
+                BREACH));
         // Missiles let go all at once, fanning out from one point.
         rows.put(SpellLook.RELEASE, row(new Color(0xdff6ff),
                 "M12 2.8L14.2 8.6L12 14L9.8 8.6Z M4.2 6.2L9 9.6L10.6 15.2L5.6 12Z M19.8 6.2L18.4 12L13.4 15.2L15 9.6Z "

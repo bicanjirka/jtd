@@ -132,6 +132,11 @@ hairline running on from it, then each term as its face with its title beside it
 next group. Every entry is a term, so every one opens what it means, beside the popup. In a run of stats the values stand
 under each other, and so do the units after them.
 
+**What a popup explains.** A term's text says what the term does for the player in a sentence or two and names other terms
+without their inner rules: those open on their own hover, and the full rules stand in `docs/GAMEPLAY.md`. Under an
+upgrade's sentences stand only the tower's own terms (`TowerTerm`); what any enemy may carry, such as a Freeze, opens on
+hover. A spell's upgrade carries the spell's name as its title, so its text doesn't name the spell again.
+
 **Margins and flow.** Every popup, a tooltip or a question, has one padding (`TooltipPanel.PADDING_X`, `PADDING_Y`), and
 every row's words start at one edge, whether a glyph or a face stands before them. A term's face is never parted from its
 title by the end of a line.

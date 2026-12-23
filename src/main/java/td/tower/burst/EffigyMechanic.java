@@ -52,13 +52,11 @@ public final class EffigyMechanic implements BurstMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("costs " + COST + " ").plus(TowerTerm.SOUL).plus("s: binds the enemy in range of the highest"
-                + " rank, the healthiest among equals, with another visible enemy within "
-                + TermNumbers.cells(this.radiusCells) + " in an ").plus(EffectKind.EFFIGY).plus(" for "
-                + TermNumbers.seconds(this.seconds) + ": it also loses " + TermNumbers.percent(this.share)
-                + " of the health every other enemy within " + TermNumbers.cells(this.radiusCells) + " of it loses, as magic ")
-                .plus(TowerTerm.TRUE_DAMAGE).plus(" that goes past ").plus(EffectKind.SHIELD).plus("; what an ")
-                .plus(EffectKind.EFFIGY).plus(" passes on is never passed on again, and an enemy carries one; it is no ")
-                .plus(TowerTerm.HEX).plus(": an enemy it binds is not hexed");
+        return TermText.of("costs " + COST + " ").plus(TowerTerm.SOUL).plus("s: binds the enemy it is cast on, anywhere in"
+                        + " sight, for " + TermNumbers.seconds(this.seconds) + ": it also loses "
+                        + TermNumbers.percent(this.share) + " of the health every other enemy within "
+                        + TermNumbers.cells(this.radiusCells) + " of it loses, as magic ")
+                .plus(TowerTerm.TRUE_DAMAGE).plus(" that goes past ").plus(EffectKind.SHIELD)
+                .plus("; an enemy carries one ").plus(EffectKind.EFFIGY).plus(", which is no ").plus(TowerTerm.HEX);
     }
 }

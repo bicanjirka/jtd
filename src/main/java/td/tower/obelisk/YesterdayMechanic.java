@@ -25,10 +25,10 @@ final class YesterdayMechanic implements ObeliskMechanic {
     @Override
     public TermText describe() {
         return TermText.of("every " + TermNumbers.ordinal(EVERY_DAYS) + " turn the ").plus(TowerTerm.SUNDIAL)
-                .plus(" runs backward: every enemy its shadow passes then, but a Boss, is put back to where it stood "
+                .plus(" runs backward: every enemy its shadow passes, but a Boss, is put back to where it stood "
                         + seconds(STEP_TICKS) + " before for each stack of ").plus(EffectKind.TOLL)
-                .plus(" it carries, " + seconds(MOST_TICKS) + " at most, once that turn however many stones. "
-                        + "Notches on the stone count the turns, " + FULL_AT_START + " full as a wave starts");
+                .plus(" it carries, " + seconds(MOST_TICKS) + " at most; notches on the stone count the turns, "
+                        + FULL_AT_START + " full as a wave starts");
     }
 
     private static String seconds(int ticks) {

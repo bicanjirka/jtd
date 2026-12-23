@@ -32,9 +32,7 @@ final class SnapShotMechanic implements SniperMechanic {
     @Override
     public TermText describe() {
         return TermText.of("costs " + this.cost + " ").plus(TowerTerm.PATIENCE)
-                .plus(", earned by " + this.cost * SniperFlights.HITS_PER_UNIT + " hits that land: a ")
-                .plus(TowerTerm.SNAP_SHOT)
-                .plus(" at the first enemy in range that starts a cast, outside the reload; sure to crit, it breaks "
-                        + "the cast");
+                .plus(": a shot outside the reload at the first enemy in range that starts a cast; sure to crit, it breaks "
+                        + "the cast, and no two Snipers spend one on the same cast");
     }
 }

@@ -52,19 +52,18 @@ public enum LevelSpell implements Term {
     @Override
     public TermText describe() {
         return switch (this) {
-            case MORALE -> TermText.of("it breaks the morale of an enemy, hidden or not, for "
-                            + TermNumbers.seconds(MoraleSpell.HOLD_TICKS / TickRate.TICKS_PER_SECOND) + ": ")
-                    .plus(EffectKind.DAZED).plus(", ").plus(EffectKind.PRIORITY).plus(" and ").plus(EffectKind.REVEALED)
-                    .plus(", the last two whatever keeps others out")
-                    .plus("; or it lifts the morale of a tower that attacks: ").plus(TowerTerm.HASTE).plus(" for "
-                            + TermNumbers.seconds(MoraleSpell.HASTE_TICKS / TickRate.TICKS_PER_SECOND)
-                            + "; a cast is kept in stock, " + MoraleSpell.STOCK_AT_START + " as the level starts and one more "
-                            + "for each round won, at most " + MoraleSpell.MOST_STOCK);
-            case BREACH -> TermText.of("the floor opens and takes every enemy within "
+            case MORALE -> TermText.of("cast on an enemy, hidden or not: ").plus(EffectKind.DAZED).plus(", ")
+                    .plus(EffectKind.PRIORITY).plus(" and ").plus(EffectKind.REVEALED).plus(" for "
+                            + TermNumbers.seconds(MoraleSpell.HOLD_TICKS / TickRate.TICKS_PER_SECOND)
+                            + ", the last two on any enemy; cast on a tower that attacks: ").plus(TowerTerm.HASTE)
+                    .plus(" for " + TermNumbers.seconds(MoraleSpell.HASTE_TICKS / TickRate.TICKS_PER_SECOND)
+                            + "; the level starts with " + MoraleSpell.STOCK_AT_START + " cast and each round won adds one, "
+                            + "at most " + MoraleSpell.MOST_STOCK + " held");
+            case BREACH -> TermText.of("the floor opens under every enemy within "
                     + TermNumbers.cells(BreachSpell.RADIUS_CELLS) + " that walks on its feet, hidden or not, but a Boss;"
-                    + " each walks in again from the start of its lane after " + TermNumbers.seconds(
-                    BreachSpell.AWAY_TICKS / TickRate.TICKS_PER_SECOND) + ", with the health and every effect it left"
-                    + " with; once a round, from the round after the level opens it");
+                    + " after " + TermNumbers.seconds(BreachSpell.AWAY_TICKS / TickRate.TICKS_PER_SECOND)
+                    + " each walks in again from the start of its lane, with the health and effects it left with; once a"
+                    + " round, from the round after the level opens it");
         };
     }
 }

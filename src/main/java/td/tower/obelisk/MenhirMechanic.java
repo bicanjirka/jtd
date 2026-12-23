@@ -59,11 +59,9 @@ public final class MenhirMechanic implements ObeliskMechanic {
     @Override
     public TermText describe() {
         return TermText.of("costs " + COST + " ").plus(TowerTerm.TITHE)
-                .plus(", earned by " + COST * TOLLS_PER_UNIT + " ").plus(EffectKind.TOLL)
-                .plus(" the enemies in its field gain: ").plus(TowerTerm.MENHIR)
-                .plus(", a stone dropped on a path cell for " + TermNumbers.seconds(SECONDS)
-                        + "; no enemy walks into it, those it falls on are shoved behind it, and the crowd behind it gains ")
-                .plus(EffectKind.TOLL).plus(" as in its field; as it ends everyone within "
-                        + TermNumbers.cells(SPREAD_CELLS) + " gains " + BURST_STACKS + " ").plus(EffectKind.TOLL);
+                .plus(": a stone dropped on a path cell for " + TermNumbers.seconds(SECONDS)
+                        + "; no enemy walks into it, and the crowd behind it gains ").plus(EffectKind.TOLL)
+                .plus(" as in the field; as it ends everyone within " + TermNumbers.cells(SPREAD_CELLS) + " gains "
+                        + BURST_STACKS + " more; a Boss soon breaks it");
     }
 }

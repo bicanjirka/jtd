@@ -37,7 +37,7 @@ public final class FusionMechanic implements MortarMechanic {
     private TermText fuses(String hit) {
         return TermText.of("a ").plus(TowerTerm.HEAVY_SHELL).plus(" shell drawn right behind a ")
                 .plus(TowerTerm.HEAVY_SHELL).plus(" fuses with it into a ").plus(TowerTerm.NUKE_SHELL)
-                .plus(hit + ", which ").plus(ShellKind.NUKE.groundText())
-                .plus(" and whose flash gives every enemy on the board ").plus(ShellKind.NUKE.flashText());
+                .plus(hit + ": it ").plus(ShellKind.NUKE.groundText())
+                .plus(", and its flash gives every enemy on the board ").plus(ShellKind.NUKE.flashText());
     }
 }

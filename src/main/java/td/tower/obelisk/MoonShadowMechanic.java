@@ -21,9 +21,7 @@ final class MoonShadowMechanic implements ObeliskMechanic {
     public TermText describe() {
         return TermText.of("a second shadow turns opposite the ").plus(TowerTerm.SUNDIAL)
                 .plus("'s and hits as it does, with a stack of ").plus(EffectKind.TOLL)
-                .plus(" a turn of its own however many stones there are; an enemy that is ").plus(EffectKind.REVEALED)
-                .plus(" takes " + REVEALED_TOLL + " instead: each counts toward the rune, but it keeps only as many as the"
-                        + " stone builds. Only the effect counts: an enemy a ").plus(EffectKind.BURN)
-                .plus(" lets towers see takes one");
+                .plus(" a turn of its own, or " + REVEALED_TOLL + " for an enemy with ").plus(EffectKind.REVEALED)
+                .plus("; each counts toward the rune");
     }
 }

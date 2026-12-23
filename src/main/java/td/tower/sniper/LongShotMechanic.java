@@ -1,5 +1,6 @@
 package td.tower.sniper;
 
+import td.effect.EffectKind;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
@@ -50,12 +51,11 @@ final class LongShotMechanic implements SniperMechanic {
     @Override
     public TermText describe() {
         return TermText.of("costs " + this.cost + " ").plus(TowerTerm.PATIENCE)
-                .plus(", earned by " + this.cost * SniperFlights.HITS_PER_UNIT + " hits that land: a ")
-                .plus(TowerTerm.LONG_SHOT)
-                .plus(", aimed for " + TermNumbers.seconds(this.shot.aimTicks() / TickRate.TICKS_PER_SECOND)
-                        + " at the healthiest enemy in sight anywhere: " + TermNumbers.times(this.shot.damageFactor())
-                        + " the shot's damage to it, and " + TermNumbers.percent(this.shot.lineShare())
-                        + " of that to every other enemy in sight within " + TermNumbers.cells(this.shot.widthCells())
-                        + " of its line");
+                .plus(": aims for " + TermNumbers.seconds(this.shot.aimTicks() / TickRate.TICKS_PER_SECOND)
+                        + " at the enemy it is cast on, in sight anywhere, then hits it for "
+                        + TermNumbers.times(this.shot.damageFactor()) + " the shot's damage, and every other enemy in sight"
+                        + " within " + TermNumbers.cells(this.shot.widthCells()) + " of its line for "
+                        + TermNumbers.percent(this.shot.lineShare()) + " of that; a ").plus(EffectKind.FREEZE)
+                .plus(" on the tower, or the enemy dying or hiding, breaks the aim and keeps the charge");
     }
 }

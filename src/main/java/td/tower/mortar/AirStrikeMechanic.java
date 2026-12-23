@@ -37,10 +37,9 @@ public final class AirStrikeMechanic implements MortarMechanic {
     @Override
     public TermText describe() {
         return TermText.of("costs " + COST + " ").plus(TowerTerm.RANGING)
-                .plus(", earned by " + COST * SHELLS_PER_UNIT + " of its shells that hurt an enemy: ")
-                .plus(TowerTerm.AIR_STRIKE).plus(", a plane that flies the line the player draws and drops " + SHELLS
-                        + " shells drawn as its magazine draws them, " + TermNumbers.cells(GAP_CELLS)
-                        + " apart from where the line starts; one of each kind it owns while its kinds never repeat, and"
-                        + " while its Heavies fuse one ").plus(TowerTerm.NUKE_SHELL).plus(" where the line starts");
+                .plus(": a plane flies the line the player draws and drops " + SHELLS + " shells of the ")
+                .plus(TowerTerm.MAGAZINE).plus("'s kinds, " + TermNumbers.cells(GAP_CELLS) + " apart from where the line"
+                        + " starts; one of each kind it owns while its kinds never repeat, and while its Heavies fuse one ")
+                .plus(TowerTerm.NUKE_SHELL);
     }
 }

@@ -711,6 +711,15 @@ wave clock or the game time carried over from the first level, is not found.
 - **Approach:** a `PreviewBoard` command that renders one still at a given moment of a boss's turn, then one cell for
   each moment.
 
+### One name for two things
+
+Six names mean one thing on a tower or as an effect and another on an enemy: Whiteout, Shatter, Frenzy, Bleed, Martyr and
+En Garde. A player who has learned one reads the other wrong, and an enemy popup can show both.
+
+**Where**: the titles in `TowerTerm`, `EffectKind`, `AbilityTerm` and `TraitTerm`.
+**Approach**: rename the enemy's side of each pair, then let one test hold titles unique across the four enums, but for an
+ability named after the effect it gives.
+
 ## Levels
 
 ### The late game is over-supplied: the order of work

@@ -32,7 +32,7 @@ public final class PayloadMechanic implements MortarMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("adds ").plus(this.kind.mention()).plus(" shells to what it fires; each deals ")
+        return TermText.of("adds ").plus(this.kind.mention()).plus(" to what it fires: a shell that deals ")
                 .plus(this.kind.damageText() + " in its ").plus(TowerTerm.SPLASH).plus(" and ")
                 .plus(this.kind.groundText());
     }

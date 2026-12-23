@@ -49,11 +49,10 @@ public final class MoonstoneMechanic implements AerieMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("every place of the ").plus(TowerTerm.NEST).plus(" that held a ").plus(TowerTerm.RUBY)
-                .plus(" or ").plus(TowerTerm.SHADE).plus(" missile holds a ").plus(TowerTerm.MOONSTONE)
-                .plus(" missile instead; the player sends ").plus(TowerTerm.EAGLES).plus(" for an enemy the tower may"
-                        + " see within " + TermNumbers.cells(NEAR_EXIT_CELLS) + " of its exit, but a Boss, to carry it "
-                        + TermNumbers.cells(EAGLE_BACK_CELLS) + " back; ")
+        return TermText.of(TowerTerm.MOONSTONE).plus(" missiles take the place of every ").plus(TowerTerm.RUBY)
+                .plus(" and ").plus(TowerTerm.SHADE).plus(" in the ").plus(TowerTerm.NEST).plus("; the player's ")
+                .plus(TowerTerm.EAGLES).plus(" take an enemy within " + TermNumbers.cells(NEAR_EXIT_CELLS)
+                        + " of its exit " + TermNumbers.cells(EAGLE_BACK_CELLS) + " back; ")
                 .plus(AerieCharging.words(FREEZES_PER_UNIT));
     }
 }

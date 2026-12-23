@@ -325,8 +325,7 @@ bounty. A ladder tops out at Champion, and above it some types have a boss of th
 Sandling stop at Veteran, the Larva and the Cocoon at Elite), and a slot that asks for a rank above an enemy's top gets
 its top rank in full — its badge, stats, bounty, score and freeze drain — so a `boss courier` is a Champion Courier: the Courier has no boss.
 The higher its rank, the less of the time a Freeze can hold it (Status effects, Freeze). Hover the rank's badge or
-name in an enemy's sheet for its rules: what a kill scores, how each Freeze shortens the next and how much of the time
-one can hold it.
+name in an enemy's sheet for its rules: what a kill scores and how much of the time a Freeze can hold it.
 Every enemy gains traits or abilities as it climbs. What an ability calls in (Squires, Broodlings, Raindrops, Embers,
 Mirror Images, Knights of the Order) is a ladder of its own and comes at its caster's rank, held to its own top, unless the ability names a
 rank. The Sniper's Headhunter and its hunted-first aim reach Elites, Champions and Bosses; its Executioner spares

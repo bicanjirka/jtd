@@ -4,6 +4,7 @@ import td.economy.Refund;
 import td.economy.SellRefund;
 import td.term.TermNumbers;
 import td.term.TermText;
+import td.tower.TowerTerm;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradePath;
 import td.tower.upgrade.UpgradeTier;
@@ -102,13 +103,15 @@ final class UpgradeSheetText {
     }
 
     /**
-     * What each term the sentences mention means there, in the order they first name it: a node's sentence often
-     * only points at a term, and the term is what the player is buying. A mention repeated with the same meaning is
-     * defined once; the terms a definition mentions are left to their own hover.
+     * What each of the tower's own terms the sentences mention means there, in the order they first name it: a node's
+     * sentence often only points at such a term, and the term is what the player is buying. A mention repeated with the
+     * same meaning is defined once. What any tower or enemy may carry, and the terms a definition mentions, are left to
+     * their own hover.
      */
     private static List<SheetLine> definitions(List<TermText> sentences) {
         return sentences.stream().flatMap(text -> text.spans().stream())
                 .filter(TermText.Mention.class::isInstance).map(TermText.Mention.class::cast)
+                .filter(mention -> TowerTerm.class.isInstance(mention.term()))
                 .distinct()
                 .<SheetLine>map(mention -> new SheetLine.Prose(new TermText(List.of(mention)).plus(" — ")
                         .plus(mention.meaning().asSentence())))
