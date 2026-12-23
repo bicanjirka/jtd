@@ -81,18 +81,19 @@ final class BurstClouds {
 
     /**
      * A cloud forms at {@code at}, following {@code over} if anyone, as {@code spell} makes it, {@code marks} as a
-     * spell; for its time a bolt strikes at its pace, the first one pace after it forms. Tells whether it formed: none
-     * does while one stands.
+     * spell; for its time a bolt strikes at its pace, the first one pace after it forms. Tells where it hangs as it
+     * forms: none does while one stands.
      */
-    boolean formAt(Vec2 at, Optional<EnemyMob> over, BurstSpell.Cloud spell, boolean marks) {
+    Optional<Vec2> formAt(Vec2 at, Optional<EnemyMob> over, BurstSpell.Cloud spell, boolean marks) {
         if (this.cloud.isPresent()) {
-            return false;
+            return Optional.empty();
         }
         int now = this.clock.now();
         int pace = Math.max(1, Math.round(spell.paceSeconds() * TickRate.TICKS_PER_SECOND));
-        this.cloud = Optional.of(new Cloud(at, over, spell.radiusCells() * this.site.cellPixels(), spell.boltPoints(),
-                pace, marks, now, now + Math.round(spell.seconds() * TickRate.TICKS_PER_SECOND)));
-        return true;
+        Cloud formed = new Cloud(at, over, spell.radiusCells() * this.site.cellPixels(), spell.boltPoints(),
+                pace, marks, now, now + Math.round(spell.seconds() * TickRate.TICKS_PER_SECOND));
+        this.cloud = Optional.of(formed);
+        return Optional.of(formed.at);
     }
 
     /** How many enemies other than {@code enemy} stand within {@code radius} of it where a tower may see them. */

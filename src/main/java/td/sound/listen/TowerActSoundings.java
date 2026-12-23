@@ -2,6 +2,7 @@ package td.sound.listen;
 
 import td.sound.scene.Cue;
 import td.sound.scene.SoundSource;
+import td.tower.CastMark;
 import td.tower.Departure;
 import td.tower.TierRise;
 import td.tower.Tower;
@@ -12,7 +13,7 @@ import td.wave.WaveClock;
 
 import java.util.Optional;
 
-/** What every kind of tower lets be heard alike: that it was built, bought for or sold, opened a tier, has its spell ready, or is stopped. */
+/** What every kind of tower lets be heard alike: that it was built, bought for or sold, opened a tier, has its spell ready, cast it, or is stopped. */
 final class TowerActSoundings {
 
     private final TowerRoster towers;
@@ -55,6 +56,10 @@ final class TowerActSoundings {
         if (caster.isPresent()) {
             this.listReady(caster.get().offer(), source, x);
         }
+        Optional<CastMark> cast = tower.lastPlayerCast(this.heard.time());
+        if (cast.isPresent()) {
+            this.listCast(cast.get(), source);
+        }
     }
 
     /** A field that fades out after a wave's end hinders a tower once more, which is no news. */
@@ -67,9 +72,16 @@ final class TowerActSoundings {
      * its end is no news. A charge that was there from the start has no tick.
      */
     private void listReady(SpellOffer offer, SoundSource source, double x) {
-        Optional<Cue> cue = this.spells.readyOf(offer.spell());
-        if (cue.isPresent() && offer.readySince() > 0) {
-            this.heard.addKept(cue.get(), source, offer.readySince(), x);
+        Optional<SpellCues.Row> row = this.spells.of(offer.spell());
+        if (row.isPresent() && offer.readySince() > 0) {
+            this.heard.addKept(row.get().ready(), source, offer.readySince(), x);
+        }
+    }
+
+    private void listCast(CastMark cast, SoundSource source) {
+        Optional<SpellCues.Row> row = this.spells.of(cast.spell());
+        if (row.isPresent()) {
+            this.heard.addKept(row.get().cast(), source, cast.tick(), cast.at().x());
         }
     }
 

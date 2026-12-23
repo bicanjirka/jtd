@@ -295,11 +295,6 @@ public final class AerieTower implements TowerKind {
         return MomentMemory.ticksSince(this.releasedAt, gameTime, window);
     }
 
-    /** The ticks since its spell last sent eagles, while within {@code window}. */
-    public OptionalInt ticksSinceEaglesSent(int gameTime, int window) {
-        return this.spells.ticksSinceEaglesSent(gameTime, window);
-    }
-
     /** The missiles that hit in the last moments, the newest last. */
     public List<MissileHit> recentHits() {
         return this.impact.recentHits();

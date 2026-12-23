@@ -3,7 +3,9 @@ package td.tower.sniper;
 import td.enemy.CastClaim;
 import td.enemy.CastWatch;
 import td.enemy.EnemyMob;
+import td.path.Vec2;
 import td.tower.AbilityBars;
+import td.tower.TowerSite;
 import td.tower.TowerTerm;
 import td.tower.TurnClock;
 import td.tower.ability.AbilityCharge;
@@ -24,6 +26,7 @@ final class SniperSpells implements SniperCasts {
     private static final UnaryOperator<SniperShot> SNAP = shot -> shot
             .withAttack(attack -> attack.withGuaranteedCrit().interrupting()).castAs(TowerTerm.SNAP_SHOT);
 
+    private final TowerSite site;
     private final AbilityBars bars;
     private final TurnClock clock;
     private final CastWatch casts;
@@ -32,7 +35,9 @@ final class SniperSpells implements SniperCasts {
     private Optional<LongShotAim> aim = Optional.empty();
     private int aimedTicks;
 
-    SniperSpells(AbilityBars bars, TurnClock clock, CastWatch casts, SniperSights sights, SniperRifle rifle) {
+    SniperSpells(TowerSite site, AbilityBars bars, TurnClock clock, CastWatch casts, SniperSights sights,
+                 SniperRifle rifle) {
+        this.site = site;
         this.bars = bars;
         this.clock = clock;
         this.casts = casts;
@@ -86,7 +91,8 @@ final class SniperSpells implements SniperCasts {
         this.rifle.cast(held.target(), fired -> fired.scaledBy(held.shot().damageFactor()).castAs(TowerTerm.LONG_SHOT),
                 CastClaim.none());
         if (held.charge().isReady()) {
-            held.charge().spend();
+            this.bars.payForPlayerCast(held.charge(), TowerTerm.LONG_SHOT,
+                    new Vec2(this.site.centerX(), this.site.centerY()));
         }
     }
 

@@ -105,7 +105,8 @@ public final class SniperTower implements TowerKind {
                 parts.hits(), mechanics, parts.abilityBars());
         SniperRifle rifle = new SniperRifle(parts.published(), parts.arming(), aim, flights, mechanics);
         SniperSights sights = new SniperSights(parts.site(), parts.published(), enemies);
-        SniperSpells spells = new SniperSpells(parts.abilityBars(), parts.clock(), casts, sights, rifle);
+        SniperSpells spells = new SniperSpells(parts.site(), parts.abilityBars(), parts.clock(), casts, sights,
+                rifle);
         SniperChase chase = new SniperChase(sights, mechanics);
         return new SniperTower(parts.site(), parts.published(), mechanics, aim, flights, rifle, spells,
                 new SniperSpellCaster(mechanics, spells, sights), chase, new SniperSheet(aim, mechanics, sights::spec),

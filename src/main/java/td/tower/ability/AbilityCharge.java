@@ -44,7 +44,10 @@ public final class AbilityCharge {
         return this.bar.isReady();
     }
 
-    /** Pays one cast's cost; call it only for a cast that happened. */
+    /**
+     * Pays one cast's cost, for a cast that happened. Called only where the tower's bars are paid from: a player's
+     * cast paid for anywhere else is not remembered, so nothing presents it.
+     */
     public void spend() {
         this.bar = this.bar.afterCast();
     }

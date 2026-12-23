@@ -128,12 +128,14 @@ class MenhirTest {
         boolean atTheStart = caster(tower).cast(SpellAim.at(cell(1, LANE_ROW)));
         boolean offTheLane = caster(tower).cast(SpellAim.at(cell(STONE_CELL, LANE_ROW + 4)));
         boolean first = drop(tower, STONE_CELL);
+        float barAfterTheFirst = bar(tower);
         boolean onTheFirst = drop(tower, STONE_CELL);
         boolean further = drop(tower, STONE_CELL + 6);
 
         assertThat(atTheStart).isFalse();
         assertThat(offTheLane).isFalse();
         assertThat(first).isTrue();
+        assertThat(barAfterTheFirst).isZero();
         assertThat(onTheFirst).isFalse();
         assertThat(further).isTrue();
     }

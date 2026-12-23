@@ -13,7 +13,7 @@ import td.wave.WaveClock;
 
 import java.util.List;
 
-/** What the towers' fight lets be heard: it only hands each tower to the reader of its kind. */
+/** What the towers' fight lets be heard: it only hands each tower to the reader of its kind. A Beacon never fights. */
 final class TowerSoundings implements TowerVisitor<Void> {
 
     private final SniperSoundings sniper;
@@ -22,7 +22,6 @@ final class TowerSoundings implements TowerVisitor<Void> {
     private final ScorcherSoundings scorcher;
     private final AerieSoundings aerie;
     private final ObeliskSoundings obelisk;
-    private final BeaconSoundings beacon;
 
     TowerSoundings(WaveClock waves, SoundingList heard) {
         ShatterSoundings shatters = new ShatterSoundings(heard);
@@ -32,7 +31,6 @@ final class TowerSoundings implements TowerVisitor<Void> {
         this.scorcher = new ScorcherSoundings(shatters, heard);
         this.aerie = new AerieSoundings(shatters, heard);
         this.obelisk = new ObeliskSoundings(waves, heard);
-        this.beacon = new BeaconSoundings(heard);
     }
 
     void list(List<Tower> towers) {
@@ -61,7 +59,6 @@ final class TowerSoundings implements TowerVisitor<Void> {
 
     @Override
     public Void visitBeaconTower(Tower tower, BeaconTower beacon) {
-        this.beacon.list(tower, beacon);
         return null;
     }
 

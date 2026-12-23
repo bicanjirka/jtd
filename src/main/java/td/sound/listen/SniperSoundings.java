@@ -11,7 +11,7 @@ import td.tower.sniper.SniperTower;
 
 import java.util.List;
 
-/** A Sniper's shots, a spell's apart from the rifle's own, where they hit and hop on to, its executions and its aim. */
+/** A Sniper's shots, a Snap Shot apart from the rifle's own, where they hit and hop on to, its executions and its aim. */
 final class SniperSoundings {
 
     private final SoundingList heard;
@@ -41,11 +41,10 @@ final class SniperSoundings {
         }
     }
 
+    /** A shot the player cast is heard as the cast. */
     private void listShot(TowerPosition at, SoundSource source, Bullet bullet) {
         List<TowerTerm> rounds = bullet.shot().rounds();
-        if (rounds.contains(TowerTerm.LONG_SHOT)) {
-            this.heard.addKept(Cue.SP_LONGSHOT_SHOT, source, bullet.firedAt(), at.getX());
-        } else {
+        if (!rounds.contains(TowerTerm.LONG_SHOT)) {
             this.heard.addRecent(rounds.contains(TowerTerm.SNAP_SHOT) ? Cue.TW_SNIPER_SNAP : Cue.TW_SNIPER_SHOT, source,
                     bullet.firedAt(), at.getX());
         }

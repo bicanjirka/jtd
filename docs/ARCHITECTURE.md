@@ -308,8 +308,9 @@ count per effect kind, which only rise (the stacks of Toll that reached it, the 
 and raised through `TallyKeeper`; whoever acts on a count acts on the multiples it passes.
 
 Each of a tower's spells has its own bar (`td.tower.ability`): what the tower earns goes into every bar at once
-through `AbilityBars.earn`, and a bar is spent only through `castReady`, or, for a spell the player casts, by its
-`SpellCaster` for a cast that took. A bar is fight state, replaced as a wave
+through `AbilityBars.earn`, and a bar is spent only through `castReady`, or, for a spell the player casts, through
+`payForPlayerCast`, which its `SpellCaster` calls for a cast that took (an aimed one as it fires) and which remembers
+the cast for the presentation. A bar is fight state, replaced as a wave
 starts, unless its ability keeps it: then it is build state, kept between waves and written into the save as the
 tower's charge, as the Mortar's magazine is ([0024](adr/0024-the-mortars-magazine-is-build-state.md),
 [0051](adr/0051-a-kept-ability-bar-is-build-state.md)).

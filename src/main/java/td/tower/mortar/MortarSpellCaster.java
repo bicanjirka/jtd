@@ -1,6 +1,7 @@
 package td.tower.mortar;
 
 import td.path.Vec2;
+import td.tower.AbilityBars;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerTerm;
 import td.tower.ability.AbilityCharge;
@@ -31,16 +32,19 @@ final class MortarSpellCaster implements SpellCaster {
     private final MortarRules rules;
     private final RandomSource random;
     private final TowerStatPublisher published;
+    private final AbilityBars bars;
     private final MortarAim aim;
     private final MortarShells shells;
     private final AirStrike strike;
 
     MortarSpellCaster(OwnedMechanics<MortarMechanic> mechanics, MortarRules rules, RandomSource random,
-                      TowerStatPublisher published, MortarAim aim, MortarShells shells, AirStrike strike) {
+                      TowerStatPublisher published, AbilityBars bars, MortarAim aim, MortarShells shells,
+                      AirStrike strike) {
         this.mechanics = mechanics;
         this.rules = rules;
         this.random = random;
         this.published = published;
+        this.bars = bars;
         this.aim = aim;
         this.shells = shells;
         this.strike = strike;
@@ -110,8 +114,8 @@ final class MortarSpellCaster implements SpellCaster {
                     .map(shell -> FiredShell.struck(shell, this.published.stats())).toList();
             Vec2 from = aim.from().orElse(aim.at());
             double heading = this.strike.headingOf(from, aim.at());
-            this.strike.fly(load, this.strike.landings(from, heading, load.size()), heading);
-            held.spend();
+            Vec2 entry = this.strike.fly(load, this.strike.landings(from, heading, load.size()), heading);
+            this.bars.payForPlayerCast(held, TowerTerm.AIR_STRIKE, entry);
         });
         return charge.isPresent();
     }

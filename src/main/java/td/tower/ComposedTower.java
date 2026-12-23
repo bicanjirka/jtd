@@ -241,6 +241,11 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     }
 
     @Override
+    public Optional<CastMark> lastPlayerCast(int gameTime) {
+        return this.made.parts().abilityBars().lastPlayerCast(gameTime);
+    }
+
+    @Override
     public boolean isFrozen() {
         return this.frozen;
     }

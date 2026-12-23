@@ -173,6 +173,13 @@ class LightfallTest {
     }
 
     @Test
+    void theLightItThrowsSpendsItsCharge() {
+        this.throwOntoTheFarTower();
+
+        assertThat(this.bar()).isZero();
+    }
+
+    @Test
     void aSecondCastIsRefusedWhileTheLightItThrewStands() {
         this.throwOntoTheFarTower();
         this.beacon.fillAbilityBars();

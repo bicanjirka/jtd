@@ -12,7 +12,6 @@ import td.tower.burst.Bolt;
 import td.tower.burst.BurstScene;
 import td.tower.burst.BurstTower;
 import td.tower.burst.DoomBite;
-import td.tower.burst.EffigyHold;
 import td.tower.burst.Stone;
 import td.tower.burst.StormCloud;
 
@@ -21,7 +20,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 
-/** A Burst's throws, each as its fork throws, what they do where they land, and what its fork casts and what comes of it. */
+/** A Burst's throws, each as its fork throws, what they do where they land, what its fork casts of its own and what comes of it, and a cloud while it stands. */
 final class BurstSoundings {
 
     private static final Set<Term> HEXES = hexes();
@@ -40,7 +39,6 @@ final class BurstSoundings {
             this.listBolt(at, source, bolt);
         }
         for (StormCloud cloud : scene.cloudsOverhead()) {
-            this.heard.addKept(Cue.SP_STORMCLOUD, source, cloud.formedAt(), cloud.at().x());
             this.heard.addStanding(Cue.LOOP_STORMCLOUD, source, cloud.at().x());
         }
         this.listHexCast(at, source, burst);
@@ -49,9 +47,6 @@ final class BurstSoundings {
         }
         for (BacklashStrike strike : scene.recentBacklashStrikes()) {
             this.heard.addRecent(Cue.TW_BURST_BACKLASH, source, strike.tick(), strike.enemy().getX());
-        }
-        for (EffigyHold effigy : scene.effigies()) {
-            this.heard.addKept(Cue.SP_EFFIGY, source, effigy.boundAt(), effigy.enemy().getX());
         }
     }
 

@@ -2,6 +2,9 @@ package td.tower.burst;
 
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
+import td.path.Vec2;
+import td.term.Term;
+import td.tower.AbilityBars;
 import td.tower.KeptAnswer;
 import td.tower.ability.AbilityCharge;
 import td.tower.spell.AimMark;
@@ -29,16 +32,18 @@ final class BurstSpellCaster {
     private final OwnedMechanics<BurstMechanic> mechanics;
     private final Supplier<BurstSpec> spec;
     private final EnemyRegistry enemies;
+    private final AbilityBars bars;
     private final BurstParts parts;
     private final Function<List<BurstMechanic>, Optional<SpellCaster>> make = this::casterOf;
     // Asked for every tick: made again only once the mechanics change.
     private final KeptAnswer<List<BurstMechanic>, Optional<SpellCaster>> made = KeptAnswer.byIdentity();
 
     BurstSpellCaster(OwnedMechanics<BurstMechanic> mechanics, Supplier<BurstSpec> spec, EnemyRegistry enemies,
-                     BurstParts parts) {
+                     AbilityBars bars, BurstParts parts) {
         this.mechanics = mechanics;
         this.spec = spec;
         this.enemies = enemies;
+        this.bars = bars;
         this.parts = parts;
     }
 
@@ -106,16 +111,17 @@ final class BurstSpellCaster {
             BurstSpec spec = BurstSpellCaster.this.spec.get();
             boolean marks = spec.spellsMark() && SpellMarkMechanic.isSpell(this.charge.ability());
             BurstParts parts = BurstSpellCaster.this.parts;
-            boolean cast = switch (this.spell) {
+            Optional<Vec2> shown = switch (this.spell) {
                 case BurstSpell.Cloud cloud -> parts.clouds().formAt(aim.at(), cloudTakes(aim), cloud, marks);
-                case BurstSpell.Effigy effigy -> aim.enemy()
-                        .map(enemy -> parts.effigies().bind(enemy, effigy, marks)).orElse(false);
+                case BurstSpell.Effigy effigy -> aim.enemy().flatMap(enemy -> parts.effigies().bind(enemy, effigy, marks)
+                        ? Optional.of(enemy.position()) : Optional.empty());
             };
-            if (cast) {
-                this.charge.spend();
-                parts.casts().notePlayerCast(this.charge.ability().term());
-            }
-            return cast;
+            shown.ifPresent(at -> {
+                Term term = this.charge.ability().term();
+                BurstSpellCaster.this.bars.payForPlayerCast(this.charge, term, at);
+                parts.casts().notePlayerCast(term);
+            });
+            return shown.isPresent();
         }
 
         @Override

@@ -82,6 +82,11 @@ final class PulsedGame {
         }
     }
 
+    /** Called while a tick runs: the next one falls due at once, with no pulse between the two. */
+    void hurry() {
+        this.due++;
+    }
+
     /** The last tick that ran, or runs. */
     int time() {
         return this.time;

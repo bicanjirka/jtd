@@ -1177,6 +1177,7 @@ class BurstTowerTest {
         boolean cast = this.charged(tower).cast(SpellAim.at(bare));
 
         assertThat(cast).isTrue();
+        assertThat(barFill(tower)).isZero();
         assertThat(tower.kind().scene().cloudsOverhead()).singleElement().satisfies(cloud -> {
             assertThat(cloud.over()).isEmpty();
             assertThat(cloud.at()).isEqualTo(bare);
@@ -1192,6 +1193,7 @@ class BurstTowerTest {
         boolean cast = this.charged(tower).cast(SpellAim.on(lone));
 
         assertThat(cast).isTrue();
+        assertThat(barFill(tower)).isZero();
         assertThat(lone.hasEffect(EffectKind.EFFIGY)).isTrue();
     }
 

@@ -35,7 +35,7 @@ public sealed interface LooseMark {
     /**
      * The Daemon's landing on a prey.
      *
-     * @param leaptFrom   where it leapt from; where it landed for its first prey
+     * @param leaptFrom   where it leapt from: its chains, for its first prey
      * @param ticks       how many ticks it has been on the prey since
      * @param terrorReach how far round it it Dazed
      */

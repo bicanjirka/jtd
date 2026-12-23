@@ -89,19 +89,19 @@ public final class ScorcherTower implements TowerKind {
     private TowerStats streamStats;
     private OptionalInt streamEndedAt = OptionalInt.empty();
 
-    ScorcherTower(TowerSite site, TowerStatPublisher published, ShotArming arming, LingeringFire lingering,
-                  EnemyRegistry enemies, float mostTank, OwnedMechanics<ScorcherMechanic> mechanics) {
+    ScorcherTower(TowerParts parts, LingeringFire lingering, EnemyRegistry enemies, float mostTank,
+                  OwnedMechanics<ScorcherMechanic> mechanics) {
         this.mechanics = mechanics;
-        this.site = site;
-        this.published = published;
-        this.arming = arming;
+        this.site = parts.site();
+        this.published = parts.published();
+        this.arming = parts.arming();
         this.lingering = lingering;
         this.enemies = enemies;
-        this.turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, site.restHeading());
-        this.caster = new ScorcherSpellCaster(mechanics, () -> this.spec(this.mechanics.all()), published, site,
-                lingering.captives());
-        this.nearest = PreferringSelector.priority(new NearestSelector(site.centerX(), site.centerY()));
-        this.streamStats = published.stats();
+        this.turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.site.restHeading());
+        this.caster = new ScorcherSpellCaster(mechanics, () -> this.spec(this.mechanics.all()), this.published,
+                parts.abilityBars(), this.site, lingering.captives());
+        this.nearest = PreferringSelector.priority(new NearestSelector(this.site.centerX(), this.site.centerY()));
+        this.streamStats = this.published.stats();
         this.mostTank = mostTank;
         this.turn = this.spec(mechanics.all());
     }
@@ -109,8 +109,7 @@ public final class ScorcherTower implements TowerKind {
     /** Its behaviour from {@code parts}, holding {@code mechanics}: it pours into {@code enemies}, its fire lingering. */
     public static ScorcherTower of(TowerParts parts, OwnedMechanics<ScorcherMechanic> mechanics,
                                    EnemyRegistry enemies, LingeringFire lingering) {
-        return new ScorcherTower(parts.site(), parts.published(), parts.arming(), lingering, enemies,
-                TANK + parts.mostUpgrades(TowerStat.TANK), mechanics);
+        return new ScorcherTower(parts, lingering, enemies, TANK + parts.mostUpgrades(TowerStat.TANK), mechanics);
     }
 
     @Override

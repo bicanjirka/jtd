@@ -12,6 +12,7 @@ import td.tower.TowerRoster;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
+import td.tower.TowerTerm;
 import td.tower.TurnClock;
 import td.tower.ability.AbilityCharge;
 import td.tower.ability.AbilityUnits;
@@ -147,7 +148,7 @@ public final class BeaconLightfall {
             int now = this.clock.now();
             this.thrown = Optional.of(new ThrownLight(at, this.published.stats().rangeReal(), now,
                     now + LightfallMechanic.TICKS));
-            held.spend();
+            this.bars.payForPlayerCast(held, TowerTerm.LIGHTFALL, at);
             List<Vec2> under = this.towers.all().stream()
                     .filter(tower -> this.covers(tower.getX(), tower.getY()) && BeaconTower.mayLight(tower, this.hits)
                             && !this.inOwnLight(tower))

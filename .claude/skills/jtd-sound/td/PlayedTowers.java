@@ -8,7 +8,6 @@ import td.sound.mix.Sample;
 import td.sound.scene.SoundScene;
 import td.tower.Tower;
 import td.tower.TowerFactory.Type;
-import td.tower.spell.SpellCaster;
 import td.util.TickSpeed;
 import td.wave.RoundDefinition;
 
@@ -71,22 +70,35 @@ public abstract class PlayedTowers implements SceneScripts.Script {
         this.engine.getTowers().forEach(Tower::fillAbilityBars);
     }
 
-    /** Fills the bars, and ends the wave on the tick after: what is cast then has a tick and no more. */
-    protected final void fillBarsAsTheWaveEnds(double at) {
-        this.acts.plan(at, "every bar is filled, and the wave is over a tick later", () -> {
-            this.fillBars();
-            this.left = Optional.of(() -> {
-                this.tellSpent();
-                this.clearEnemies();
+    /**
+     * Has every tower cast on the last tick before the wave is over, with no pulse between the two: a rifle, which aims
+     * for {@code aimTicks} and pays as it fires, begins at {@code at}, and every other bar is filled as it fires.
+     */
+    protected final void fillBarsAsTheWaveEnds(double at, int aimTicks) {
+        this.acts.plan(at, "the rifles take aim", () -> {
+            this.engine.getTowers().stream().filter(tower -> tower.getType() == Type.SNIPER).forEach(Tower::fillAbilityBars);
+            this.leave(aimTicks - 1, () -> {
+                this.tell("every bar is filled, and the wave is over a tick later");
+                this.fillBars();
+                this.game.hurry();
+                this.leave(1, () -> {
+                    this.tellCasts();
+                    this.clearEnemies();
+                });
             });
         });
     }
 
-    /** Tells each tower whose bar was full and is not: it has cast its spell, whatever is to be heard of it. */
-    private void tellSpent() {
+    /** Leaves {@code act} for the tick that comes {@code ticks} after this one. */
+    private void leave(int ticks, Runnable act) {
+        this.left = Optional.of(ticks == 1 ? act : () -> this.leave(ticks - 1, act));
+    }
+
+    /** Tells of each tower the spell it cast last, or that it cast none lately, whatever is to be heard of it. */
+    private void tellCasts() {
         for (Tower tower : this.engine.getTowers()) {
-            tower.spellCaster().map(SpellCaster::offer).filter(offer -> !offer.ready())
-                    .ifPresent(offer -> this.tell("  cast: " + offer.spell() + " by " + tower.getBoardX() + "," + tower.getBoardY()));
+            this.tell(tower.lastPlayerCast(this.game.time()).map(cast -> "  cast at tick " + cast.tick() + ": " + cast.spell())
+                    .orElse("  no cast") + " by " + tower.getType() + " " + this.cellOf(tower));
         }
     }
 
@@ -116,13 +128,18 @@ public abstract class PlayedTowers implements SceneScripts.Script {
     }
 
     private void tellStopped(Tower tower) {
-        String name = tower.getBoardX() + "," + tower.getBoardY();
+        String name = this.cellOf(tower);
         boolean now = tower.isJammed() || tower.isBlinded() || tower.isFrozen();
         if (now && this.stopped.add(name)) {
             this.tell("  stopped: " + name);
         } else if (!now && this.stopped.remove(name)) {
             this.tell("  goes on: " + name);
         }
+    }
+
+    private String cellOf(Tower tower) {
+        int scale = this.engine.getGameWorld().getBoard().scale();
+        return tower.getBoardX() / scale + "," + tower.getBoardY() / scale;
     }
 
     private void tell(String words) {

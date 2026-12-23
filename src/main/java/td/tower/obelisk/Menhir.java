@@ -10,11 +10,11 @@ import td.path.ArcLengthPath;
 import td.path.Lane;
 import td.path.Vec2;
 import td.tower.AbilityBars;
-import td.tower.CastMark;
 import td.tower.MomentMemory;
 import td.tower.TowerHits;
 import td.tower.TowerParts;
 import td.tower.TowerSite;
+import td.tower.TowerTerm;
 import td.tower.TurnClock;
 import td.tower.ability.AbilityCharge;
 import td.tower.spell.AimMark;
@@ -62,8 +62,6 @@ public final class Menhir {
     /** Whom a stone's burst reached this tick, for the next tick's reach. */
     private List<EnemyMob> burst = new ArrayList<>();
     private List<EnemyMob> burstBefore = new ArrayList<>();
-    /** The last stone it dropped, as it fell; it outlasts a wave's end. */
-    private Optional<CastMark> lastDropped = Optional.empty();
     /** The field as its Obelisk last settled it: bare, reaching nobody, before its first tick. */
     private ObeliskSpec field;
 
@@ -183,7 +181,7 @@ public final class Menhir {
         return this.charge().filter(AbilityCharge::isReady)
                 .flatMap(charge -> this.placeFor(at).map(place -> {
                     this.standAt(place);
-                    charge.spend();
+                    this.bars.payForPlayerCast(charge, TowerTerm.MENHIR, place);
                     return true;
                 })).orElse(false);
     }
@@ -196,12 +194,6 @@ public final class Menhir {
         }
         int now = this.clock.now();
         this.stones.add(new Stone(block, now, now + MenhirMechanic.TICKS));
-        this.lastDropped = Optional.of(new CastMark(place, now));
-    }
-
-    /** The last stone it dropped, while that is within {@code window} ticks of {@code gameTime}, standing still or not. */
-    public Optional<CastMark> lastDropped(int gameTime, int window) {
-        return this.lastDropped.filter(cast -> cast.isWithin(gameTime, window));
     }
 
     /**

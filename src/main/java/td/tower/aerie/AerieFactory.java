@@ -35,6 +35,6 @@ public final class AerieFactory {
         AerieSheet sheet = new AerieSheet(parts.site(), parts.published(), brood, specs::now,
                 () -> mechanics.nodeBringing(mechanic -> mechanic.refineSpec(bare).releases()));
         return new AerieTower(parts.site(), enemies, projectiles, parts.arming(), mechanics, specs, brood, ice, impact,
-                spells, new AerieSpellCaster(mechanics, spells, parts.site(), lanes), sheet);
+                spells, new AerieSpellCaster(mechanics, spells, parts.abilityBars(), parts.site(), lanes), sheet);
     }
 }

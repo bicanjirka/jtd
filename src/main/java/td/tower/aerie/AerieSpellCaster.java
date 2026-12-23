@@ -3,6 +3,7 @@ package td.tower.aerie;
 import td.enemy.EnemyMob;
 import td.path.Lane;
 import td.path.Vec2;
+import td.tower.AbilityBars;
 import td.tower.KeptAnswer;
 import td.tower.TowerSite;
 import td.tower.ability.AbilityCharge;
@@ -44,6 +45,7 @@ final class AerieSpellCaster {
 
     private final OwnedMechanics<AerieMechanic> mechanics;
     private final AerieSpells spells;
+    private final AbilityBars bars;
     private final TowerSite site;
     private final Supplier<List<Lane>> lanes;
 
@@ -56,9 +58,8 @@ final class AerieSpellCaster {
 
         @Override
         public Optional<SpellAim> ring(float cellsPerSecond, float points) {
-            TowerSite site = AerieSpellCaster.this.site;
             return AerieSpellCaster.this.spells.seesAnEnemy()
-                    ? Optional.of(SpellAim.at(new Vec2(site.centerX(), site.centerY()))) : Optional.empty();
+                    ? Optional.of(SpellAim.at(AerieSpellCaster.this.nest())) : Optional.empty();
         }
     };
 
@@ -66,10 +67,11 @@ final class AerieSpellCaster {
     // Asked for every tick: made again only once the mechanics change.
     private final KeptAnswer<List<AerieMechanic>, Optional<SpellCaster>> made = KeptAnswer.byIdentity();
 
-    AerieSpellCaster(OwnedMechanics<AerieMechanic> mechanics, AerieSpells spells, TowerSite site,
-                     Supplier<List<Lane>> lanes) {
+    AerieSpellCaster(OwnedMechanics<AerieMechanic> mechanics, AerieSpells spells, AbilityBars bars,
+                     TowerSite site, Supplier<List<Lane>> lanes) {
         this.mechanics = mechanics;
         this.spells = spells;
+        this.bars = bars;
         this.site = site;
         this.lanes = lanes;
     }
@@ -120,7 +122,8 @@ final class AerieSpellCaster {
         public boolean cast(SpellAim aim) {
             boolean cast = this.ready() && this.stone.spell(new Casting(aim)).orElse(false);
             if (cast) {
-                this.charge.spend();
+                AerieSpellCaster.this.bars.payForPlayerCast(this.charge, this.charge.ability().term(),
+                        AerieSpellCaster.this.nest());
             }
             return cast;
         }
@@ -129,6 +132,11 @@ final class AerieSpellCaster {
         public Optional<SpellAim> ownAim() {
             return this.stone.spell(AerieSpellCaster.this.ownAim).flatMap(aim -> aim);
         }
+    }
+
+    /** Where the tower stands. */
+    private Vec2 nest() {
+        return new Vec2(this.site.centerX(), this.site.centerY());
     }
 
     /** The end of each lane within {@code nearCells} of its exit, where eagles may take an enemy. */

@@ -1,5 +1,7 @@
 package td.tower;
 
+import td.path.Vec2;
+import td.term.Term;
 import td.tower.ability.AbilityCharge;
 import td.tower.ability.AbilityState;
 import td.tower.ability.AbilityUnits;
@@ -7,6 +9,7 @@ import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.OwnedMechanics;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -14,7 +17,8 @@ import java.util.function.Supplier;
 /**
  * The bars of the abilities a tower owns: they fill together from one currency, and only a cast that found its
  * target pays its cost. The bars live with the mechanics that bring them, so they start over when those are renewed,
- * but for the bars of abilities that keep them, which a save keeps too.
+ * but for the bars of abilities that keep them, which a save keeps too. The last spell the player cast is remembered
+ * past a wave's end, for the presentation alone.
  */
 public final class AbilityBars {
 
@@ -23,6 +27,7 @@ public final class AbilityBars {
     // A bar may earn on every tick: the charges are read again only when the mechanics change, and one value replaced
     // whole holds them with the list they were read from.
     private volatile Charges charges = new Charges(List.of(), List.of());
+    private volatile Optional<CastMark> lastPlayerCast = Optional.empty();
 
     AbilityBars(Supplier<OwnedMechanics<? extends Mechanic>> mechanics, IntSupplier now) {
         this.mechanics = mechanics;
@@ -64,6 +69,23 @@ public final class AbilityBars {
                     .filter(_ -> cast.test(mechanic))
                     .ifPresent(AbilityCharge::spend);
         }
+    }
+
+    /**
+     * Pays with {@code charge} for {@code spell}, which the player cast, and remembers the cast; call it only for a cast
+     * that happened. Every spell of the player's is paid for here and nowhere else.
+     *
+     * @param at where the board first shows the cast, which need not be where it was aimed: the tower, for what leaves
+     *           from it or has no aim
+     */
+    public void payForPlayerCast(AbilityCharge charge, Term spell, Vec2 at) {
+        charge.spend();
+        this.lastPlayerCast = Optional.of(new CastMark(spell, at, this.now.getAsInt()));
+    }
+
+    /** The last spell the player cast through the tower, while a moment is kept at {@code gameTime}. */
+    Optional<CastMark> lastPlayerCast(int gameTime) {
+        return this.lastPlayerCast.filter(cast -> !MomentMemory.forgets(cast.tick(), gameTime));
     }
 
     /** What each owned ability whose bar is kept holds now, in the order bought: what a save keeps of the bars. */

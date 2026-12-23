@@ -3,16 +3,14 @@ package td.sound.listen;
 import td.projectile.ShellLook;
 import td.sound.scene.Cue;
 import td.sound.scene.SoundSource;
-import td.tower.CastMark;
 import td.tower.TowerPosition;
 import td.tower.mortar.BlastMark;
 import td.tower.mortar.MortarScene;
 import td.tower.mortar.MortarTower;
 
-import java.util.Optional;
 import java.util.OptionalInt;
 
-/** A Mortar's launches and blasts, a Nuke's apart from every other, and its Air Strike as it is called. */
+/** A Mortar's launches and blasts, a Nuke's apart from every other. */
 final class MortarSoundings {
 
     private final SoundingList heard;
@@ -27,10 +25,6 @@ final class MortarSoundings {
         OptionalInt sinceFired = scene.ticksSinceFired(this.heard.time(), SoundingList.CROWD_TICKS);
         if (sinceFired.isPresent()) {
             this.heard.addRecent(Cue.TW_MORTAR_LAUNCH, source, this.heard.tickOf(sinceFired.getAsInt()), at.getX());
-        }
-        Optional<CastMark> strike = scene.lastStrike(this.heard.time(), SoundingList.CROWD_TICKS);
-        if (strike.isPresent()) {
-            this.heard.addRecent(Cue.SP_AIRSTRIKE, source, strike.get().tick(), strike.get().at().x());
         }
         for (BlastMark mark : scene.getBlastMarks()) {
             if (mark.look() == ShellLook.NUKE) {

@@ -10,32 +10,36 @@ import java.util.Optional;
 
 import static java.util.Map.entry;
 
-/** How each spell the player casts says that it is ready. One without a row is ready in silence. */
+/** How each spell the player casts through a tower says that it is ready, and that it was cast. One without a row says neither. */
 final class SpellCues {
 
-    private final Map<Term, Cue> rows;
+    private final Map<Term, Row> rows;
 
-    private SpellCues(Map<Term, Cue> rows) {
+    private SpellCues(Map<Term, Row> rows) {
         this.rows = rows;
     }
 
     static SpellCues builtIn() {
         return new SpellCues(Map.ofEntries(
-                entry(TowerTerm.LONG_SHOT, Cue.UI_SPELL_READY_LONGSHOT),
-                entry(TowerTerm.STORM_CLOUD, Cue.UI_SPELL_READY_STORMCLOUD),
-                entry(EffectKind.EFFIGY, Cue.UI_SPELL_READY_EFFIGY),
-                entry(TowerTerm.AIR_STRIKE, Cue.UI_SPELL_READY_AIRSTRIKE),
-                entry(TowerTerm.SOUL_HUNT, Cue.UI_SPELL_READY_SOULHUNT),
-                entry(TowerTerm.DRAGON_FLIGHT, Cue.UI_SPELL_READY_DRAGONFLIGHT),
-                entry(TowerTerm.WHITEOUT, Cue.UI_SPELL_READY_WHITEOUT),
-                entry(TowerTerm.EAGLES, Cue.UI_SPELL_READY_EAGLES),
-                entry(TowerTerm.ICE_SHOCKWAVE, Cue.UI_SPELL_READY_ICESHOCKWAVE),
-                entry(TowerTerm.MENHIR, Cue.UI_SPELL_READY_MENHIR),
-                entry(TowerTerm.LIGHTFALL, Cue.UI_SPELL_READY_LIGHTFALL)));
+                entry(TowerTerm.LONG_SHOT, new Row(Cue.UI_SPELL_READY_LONGSHOT, Cue.SP_LONGSHOT_SHOT)),
+                entry(TowerTerm.STORM_CLOUD, new Row(Cue.UI_SPELL_READY_STORMCLOUD, Cue.SP_STORMCLOUD)),
+                entry(EffectKind.EFFIGY, new Row(Cue.UI_SPELL_READY_EFFIGY, Cue.SP_EFFIGY)),
+                entry(TowerTerm.AIR_STRIKE, new Row(Cue.UI_SPELL_READY_AIRSTRIKE, Cue.SP_AIRSTRIKE)),
+                entry(TowerTerm.SOUL_HUNT, new Row(Cue.UI_SPELL_READY_SOULHUNT, Cue.SP_SOULHUNT)),
+                entry(TowerTerm.DRAGON_FLIGHT, new Row(Cue.UI_SPELL_READY_DRAGONFLIGHT, Cue.SP_DRAGONFLIGHT)),
+                entry(TowerTerm.WHITEOUT, new Row(Cue.UI_SPELL_READY_WHITEOUT, Cue.SP_WHITEOUT)),
+                entry(TowerTerm.EAGLES, new Row(Cue.UI_SPELL_READY_EAGLES, Cue.SP_EAGLES)),
+                entry(TowerTerm.ICE_SHOCKWAVE, new Row(Cue.UI_SPELL_READY_ICESHOCKWAVE, Cue.SP_ICESHOCKWAVE)),
+                entry(TowerTerm.MENHIR, new Row(Cue.UI_SPELL_READY_MENHIR, Cue.SP_MENHIR)),
+                entry(TowerTerm.LIGHTFALL, new Row(Cue.UI_SPELL_READY_LIGHTFALL, Cue.SP_LIGHTFALL))));
     }
 
-    /** What is heard as {@code spell} becomes ready. */
-    Optional<Cue> readyOf(Term spell) {
+    /** What is heard of {@code spell}. */
+    Optional<Row> of(Term spell) {
         return Optional.ofNullable(this.rows.get(spell));
+    }
+
+    /** What is heard as a spell becomes ready, and as it is cast. */
+    record Row(Cue ready, Cue cast) {
     }
 }

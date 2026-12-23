@@ -1,6 +1,8 @@
 package td.tower.scorcher;
 
 import td.enemy.EnemyMob;
+import td.path.Vec2;
+import td.tower.AbilityBars;
 import td.tower.TowerSite;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerTerm;
@@ -29,6 +31,7 @@ final class ScorcherSpellCaster {
     private final OwnedMechanics<ScorcherMechanic> mechanics;
     private final Supplier<ScorcherSpec> spec;
     private final TowerStatPublisher published;
+    private final AbilityBars bars;
     private final TowerSite site;
     private final LooseCaptives captives;
     // The caster made last and the captive and charge it was made of: asked for every tick, it is made again only for
@@ -38,10 +41,12 @@ final class ScorcherSpellCaster {
     private Optional<SpellCaster> made = Optional.empty();
 
     ScorcherSpellCaster(OwnedMechanics<ScorcherMechanic> mechanics, Supplier<ScorcherSpec> spec,
-                        TowerStatPublisher published, TowerSite site, LooseCaptives captives) {
+                        TowerStatPublisher published, AbilityBars bars, TowerSite site,
+                        LooseCaptives captives) {
         this.mechanics = mechanics;
         this.spec = spec;
         this.published = published;
+        this.bars = bars;
         this.site = site;
         this.captives = captives;
     }
@@ -126,7 +131,10 @@ final class ScorcherSpellCaster {
             boolean cast = ScorcherSpellCaster.this.captives.breakLooseAt(ScorcherSpellCaster.this.spec.get(),
                     ScorcherSpellCaster.this.published.stats(), aim.at(), aim.enemy());
             if (cast) {
-                this.charge.spend();
+                // Every captive is first shown as it leaves its chains.
+                TowerSite site = ScorcherSpellCaster.this.site;
+                ScorcherSpellCaster.this.bars.payForPlayerCast(this.charge, spell(this.breakout),
+                        new Vec2(site.centerX(), site.centerY()));
             }
             return cast;
         }

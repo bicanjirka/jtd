@@ -15,4 +15,10 @@ public interface SpellHolder {
 
     /** Whether it owns a spell with a charge ready to cast now: asked before its caster, it builds nothing. */
     boolean spellReady();
+
+    /**
+     * The last spell the player cast through it, once its charge was paid, while a moment is kept at {@code gameTime}: it
+     * outlasts the wave it was cast in and what it sent out.
+     */
+    Optional<CastMark> lastPlayerCast(int gameTime);
 }

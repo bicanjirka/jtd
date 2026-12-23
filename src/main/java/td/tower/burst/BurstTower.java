@@ -76,7 +76,8 @@ public final class BurstTower implements TowerKind {
         this.randomAim = PreferringSelector.priority(new RandomSelector(random));
         this.parts = BurstParts.of(parts, enemies, () -> this.spec(this.mechanics.all()));
         this.scene = new BurstScene(this.site, this.published, enemies, this.parts, () -> this.spec(this.mechanics.all()));
-        this.caster = new BurstSpellCaster(mechanics, () -> this.spec(this.mechanics.all()), enemies, this.parts);
+        this.caster = new BurstSpellCaster(mechanics, () -> this.spec(this.mechanics.all()), enemies,
+                parts.abilityBars(), this.parts);
     }
 
     /**

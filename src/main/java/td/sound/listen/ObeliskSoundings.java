@@ -2,7 +2,6 @@ package td.sound.listen;
 
 import td.sound.scene.Cue;
 import td.sound.scene.SoundSource;
-import td.tower.CastMark;
 import td.tower.TowerPosition;
 import td.tower.obelisk.Menhir;
 import td.tower.obelisk.MenhirMark;
@@ -11,10 +10,9 @@ import td.tower.obelisk.ShadowHit;
 import td.tower.obelisk.SunClock;
 import td.wave.WaveClock;
 
-import java.util.Optional;
 import java.util.OptionalInt;
 
-/** An Obelisk's field while anyone stands in it, its shadow and its hours, and the Menhirs it dropped. */
+/** An Obelisk's field while anyone stands in it, its shadow and its hours, and the end of each Menhir. */
 final class ObeliskSoundings {
 
     private final WaveClock waves;
@@ -57,10 +55,6 @@ final class ObeliskSoundings {
     }
 
     private void listStones(Menhir menhir, SoundSource source) {
-        Optional<CastMark> dropped = menhir.lastDropped(this.heard.time(), SoundingList.CROWD_TICKS);
-        if (dropped.isPresent()) {
-            this.heard.addRecent(Cue.SP_MENHIR, source, dropped.get().tick(), dropped.get().at().x());
-        }
         for (MenhirMark stone : menhir.marks()) {
             if (stone.ended().isPresent()) {
                 this.heard.addRecent(Cue.SP_MENHIR_END, source, stone.ended().getAsInt(), stone.at().x());
