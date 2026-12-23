@@ -48,7 +48,12 @@ EXCEPTIONS = (
     Row("mus.twins.fury", "kept as a fight: mus.twins, round 2", "score", 2),
     Row("mus.twins.*", "kept as a fight: mus.twins, round 1", "score", 1),
     Row("tw.mortar.blast", "kept in its heavier take", "code, heavier", 1, ".heavier"),
+    Row("loop.blind", "kept in its hollow take", "code, hollow", 5, ".hollow"),
+    Row("sp.iceshockwave", "kept in its bare take", "code, bare", 4, ".bare"),
+    Row("tw.obelisk.yesterday", "kept in its take with the wheel", "code, wheel", 4, ".wheel"),
     Row("mus.ref.*", "a finished piece by a person, to compare with"),
+    Row("loop.zone.fire", "kept in the session after the round: the export's notes, session-2026-12-23; blind, no difference", "model", 5),
+    Row("sp.longshot.shot", "kept in the session after the round: the export's notes, session-2026-12-23; blind, no difference", "code", 4),
 )
 
 CODE, MODEL, SAMPLED = "code", "model", "sampled"
