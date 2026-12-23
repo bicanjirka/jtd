@@ -9,6 +9,7 @@ import td.ui.paint.SceneLight;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.util.List;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -158,6 +159,9 @@ class BeingPicturesTest {
     }
 
     private static Stream<Coat> coats() {
-        return Stream.of(Skin.SOLID, Skin.GHOST, new Rimmed(0xFFD040), new Halo(0x40D0FF, 2), new Flat(0xFFD040), Heat.of(1f, false));
+        List<Coat> coats = List.of(Skin.SOLID, Skin.GHOST, new Halo(0x40D0FF, 2), new Edged(0xFFD040, 0x806020, 4, 8),
+                new Rimmed(0xFFD040), Heat.of(1f, false), Lit.toward(0), new Flat(0xFFD040));
+        assertThat(coats).extracting(Object::getClass).as("a coat of every kind").contains(Coat.class.getPermittedSubclasses());
+        return coats.stream();
     }
 }
