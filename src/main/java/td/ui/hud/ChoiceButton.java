@@ -1,25 +1,22 @@
 package td.ui.hud;
 
 import td.ui.control.HudButton;
+import td.ui.control.KeyBinder;
 import td.ui.paint.Hud;
 import td.ui.sheet.TooltipLayer;
 import td.ui.sheet.TooltipSpot;
 import td.util.ThreadConfined;
 import td.wave.WaveScriptSuggestions.Candidate;
 
-import javax.swing.AbstractAction;
 import javax.swing.JComponent;
-import javax.swing.KeyStroke;
 
 import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Point;
-import java.awt.event.ActionEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import java.io.Serial;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -187,16 +184,6 @@ final class ChoiceButton<T> {
     }
 
     private void bind(int keyCode, Runnable action) {
-        String name = "choose-" + keyCode;
-        this.list.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(keyCode, 0), name);
-        this.list.getActionMap().put(name, new AbstractAction() {
-            @Serial
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            public void actionPerformed(ActionEvent evt) {
-                action.run();
-            }
-        });
+        KeyBinder.bind(this.list, JComponent.WHEN_FOCUSED, keyCode, action);
     }
 }

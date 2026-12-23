@@ -5,18 +5,16 @@ import td.ui.control.HudButton;
 import td.ui.control.HudControls;
 import td.ui.control.HudTextField;
 import td.ui.control.HudToggleButton;
+import td.ui.control.KeyBinder;
 import td.util.ThreadConfined;
 
-import javax.swing.AbstractAction;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
 
-import java.awt.event.ActionEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
-import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -127,16 +125,7 @@ final class DevShortcuts {
     }
 
     void releaseFocusOnEscape(HudTextField field) {
-        field.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "releaseFocus");
-        field.getActionMap().put("releaseFocus", new AbstractAction() {
-            @Serial
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            public void actionPerformed(ActionEvent evt) {
-                DevShortcuts.this.onReleaseFocus.run();
-            }
-        });
+        KeyBinder.bind(field, JComponent.WHEN_FOCUSED, KeyEvent.VK_ESCAPE, this::releaseFocus);
     }
 
     /** A shortcut that presses {@code control}; its chip shows on it. */

@@ -210,9 +210,9 @@
             <property name="message" value="A question is a ConfirmPopup on the popup layer, never a platform dialog."/>
         </module>
         <module name="RegexpSinglelineJava">
-            <property name="format" value="new J(Button|ToggleButton|TextField|CheckBox|RadioButton|ComboBox)\b"/>
+            <property name="format" value="new J(Button|ToggleButton|TextField|CheckBox|RadioButton|ComboBox|Slider)\b"/>
             <property name="ignoreComments" value="true"/>
-            <property name="message" value="Every control is a HudButton, a HudToggleButton or a HudTextField."/>
+            <property name="message" value="Every control is a HudButton, a HudToggleButton, a HudTextField or a HudSlider."/>
         </module>
         <module name="RegexpSinglelineJava">
             <property name="id" value="uiOnly"/>

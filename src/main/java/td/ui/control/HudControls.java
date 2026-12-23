@@ -25,20 +25,21 @@ import java.awt.geom.RoundRectangle2D;
 import java.io.Serial;
 
 /**
- * How every control paints itself, and the borders panels and controls wear.
+ * How the buttons are painted, what the other kinds of control share with them, and the borders panels
+ * and controls wear.
  * <p>
- * <strong>Controls paint themselves on purpose.</strong> Platform look-and-feels differ between
- * operating systems, and their disabled text has come out invisible on these dark panels.
- * {@link #paintControl} draws everything itself; the look-and-feel's listeners stay, so pressed,
- * rollover and selected states still work. New controls are {@link HudButton} or
- * {@link HudToggleButton}.
+ * <strong>No control is painted by the platform's look-and-feel, on purpose.</strong> Those differ
+ * between operating systems, and their disabled text has come out invisible on these dark panels.
+ * {@link #paintControl} draws the buttons whole; their look-and-feel's listeners stay, so pressed,
+ * rollover and selected states still work. A control of another kind brings its own painting and takes
+ * what it shares with the buttons from here.
  */
 public final class HudControls {
 
     private HudControls() {
     }
     /** Padding inside a control, since {@link #paintControl} draws the border. */
-    private static final Border CONTROL_PADDING = new EmptyBorder(3, 8, 3, 8);
+    static final Border CONTROL_PADDING = new EmptyBorder(3, 8, 3, 8);
     private static final float DIM_BORDER = 0.65f;
     private static final float HOVER_LIGHTEN = 0.35f;
     /** Inset and minimum gap of a row-style face's two parts. */
@@ -162,7 +163,7 @@ public final class HudControls {
     }
 
     /** A control's outline grown inward by {@code inset}, with the one corner of {@link Hud#ARC}. */
-    private static Shape outline(int width, int height, float inset) {
+    static Shape outline(int width, int height, float inset) {
         float arc = Math.max(0f, Hud.ARC - 2 * inset);
         return new RoundRectangle2D.Float(inset, inset, width - 2 * inset, height - 2 * inset, arc, arc);
     }
@@ -213,18 +214,31 @@ public final class HudControls {
     }
 
     private static Color accentBorderFor(ControlFace face, Color accent, ButtonModel model, boolean enabled, boolean hot) {
-        if (!enabled) {
-            return Hud.withAlpha(accent, DIM_BORDER / 2);
-        }
-        if (model.isSelected()) {
+        if (enabled && model.isSelected()) {
             return accent;
         }
-        if (hot) {
-            // Hover lightens a dimmed border the way it lightens a full one: part of the way toward opaque.
-            return face.dimmed() ? Hud.withAlpha(accent, DIM_BORDER + (1f - DIM_BORDER) * HOVER_LIGHTEN)
-                    : Hud.mix(accent, Color.WHITE, HOVER_LIGHTEN);
+        return enabled && !face.dimmed() ? fullAccent(accent, hot) : Hud.withAlpha(accent, dimShare(enabled, hot));
+    }
+
+    /**
+     * The accent of a control that shows a value in it, in the states of a tile's border but solid: what a border
+     * loses to transparency is mixed into {@code ground} here.
+     */
+    static Color accentFor(Color accent, Color ground, boolean enabled, boolean dimmed, boolean hot) {
+        return enabled && !dimmed ? fullAccent(accent, hot) : Hud.mix(ground, accent, dimShare(enabled, hot));
+    }
+
+    private static Color fullAccent(Color accent, boolean hot) {
+        return hot ? Hud.mix(accent, Color.WHITE, HOVER_LIGHTEN) : accent;
+    }
+
+    /** How much of its accent a disabled or a dimmed control keeps. */
+    private static float dimShare(boolean enabled, boolean hot) {
+        if (!enabled) {
+            return DIM_BORDER / 2;
         }
-        return face.dimmed() ? Hud.withAlpha(accent, DIM_BORDER) : accent;
+        // Hover lightens a dimmed accent the way it lightens a full one: part of the way toward opaque.
+        return hot ? DIM_BORDER + (1f - DIM_BORDER) * HOVER_LIGHTEN : DIM_BORDER;
     }
 
     private static Color chipBorderFor(boolean enabled) {
