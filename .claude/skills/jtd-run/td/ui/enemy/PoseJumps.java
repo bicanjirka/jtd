@@ -1,8 +1,11 @@
 package td.ui.enemy;
 
+import td.enemy.EnemyCatalog;
+import td.enemy.Rank;
 import td.ui.being.Being;
 import td.ui.being.BeingPart;
 import td.ui.being.BeingPoint;
+import td.ui.render.EnemyLook;
 import td.ui.render.RankLook;
 
 import java.awt.Color;
@@ -19,7 +22,7 @@ import java.util.stream.IntStream;
  * needs. Untimed. Lab code.
  * <p>
  * {@code PoseJumps [LOOK,LOOK,...] [zoom=2.16] [most=3]} (every look when none is named, bosses too; a boss in each body
- * its number can say). A part is matched with the nearest of its kind (the same shape, matter and colour) in the next
+ * {@link BossPoses} has a number for). A part is matched with the nearest of its kind (the same shape, matter and colour) in the next
  * pose, never by its index: parts alike that take each other's place move no further than the eye sees. What a being
  * sheds is matched piece by piece while it is large enough to be seen, and printed apart. A move that more poses do not
  * shorten is a pop, such as a part that ends where the stride wraps, and printed apart too: its design is at fault, not its
@@ -35,8 +38,6 @@ public final class PoseJumps {
     private static final double POP = 0.75;
     /** A light fainter than this is not seen to come or go. */
     private static final double FAINT = 0.03;
-    /** A boss's bodies are numbers from 0; past this many none is new. */
-    private static final int BODIES = 32;
 
     private PoseJumps() {
     }
@@ -113,21 +114,31 @@ public final class PoseJumps {
         return most * radius;
     }
 
-    /** The stride of each body {@code ladder}'s look wears, each once. */
+    /**
+     * The stride of each body {@code ladder}'s look wears, each once: numbers that come round to a body already drawn, where
+     * a boss has fewer, build equal beings.
+     */
     private static List<List<Being>> strides(EnemyLadders.Ladder ladder, RankLook rank, int poses) {
-        int bodies = EnemyBodyLooks.bosses().contains(ladder.look()) ? BODIES : 1;
-        return IntStream.range(0, bodies).mapToObj(body -> stride(EnemyBeings.of(ladder.look()), rank, body, poses))
-                .filter(stride -> !stride.isEmpty()).distinct().toList();
+        return IntStream.range(0, bodies(ladder)).mapToObj(body -> stride(EnemyBeings.of(ladder.look()), rank, body, poses))
+                .distinct().toList();
     }
 
-    /** One stride of the body numbered {@code body}, empty where the look has none by that number. */
-    private static List<Being> stride(WalkingDesign design, RankLook rank, int body, int poses) {
-        try {
-            return IntStream.range(0, poses)
-                    .mapToObj(pose -> design.drawn(design.pose(rank).withBody(body).withGait((double) pose / poses))).toList();
-        } catch (IndexOutOfBoundsException _) {
-            return List.of();
+    /** How many numbers {@code ladder}'s look has for its bodies, from 0. */
+    private static int bodies(EnemyLadders.Ladder ladder) {
+        if (!EnemyBodyLooks.bosses().contains(ladder.look())) {
+            return 1;
         }
+        // It has arms for the phases of its own fight and no more, where the others draw any number.
+        if (ladder.look() == EnemyLook.IMMACULATE) {
+            return (EnemyCatalog.builtIn().get(ladder.enemy(), Rank.BOSS).fight().phases().later().size() + 1) * BossPoses.WEARS;
+        }
+        return BossPoses.BODIES;
+    }
+
+    /** One stride of the body numbered {@code body}. */
+    private static List<Being> stride(WalkingDesign design, RankLook rank, int body, int poses) {
+        return IntStream.range(0, poses)
+                .mapToObj(pose -> design.drawn(design.pose(rank).withBody(body).withGait((double) pose / poses))).toList();
     }
 
     /** The farthest any part of {@code from} is from the nearest of its kind in {@code to}. */
