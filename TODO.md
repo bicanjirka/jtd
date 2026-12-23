@@ -556,6 +556,16 @@ a blink only, or a tick in which a blinded tower may act.
 - **Approach:** find it with the Observe traces in a real level first; if a blinded tower can act in that tick it is a
   rule's fault and gets a test in `GameEngineTest`.
 
+### A balance test runs into its time limit when the build is busy
+
+`BenchBuildsTest.everyNamedStrategyIsMeasuredAsABuildOwningEachOfItsNodes` takes about a second alone and passed its
+five-second limit six times in one night: right after a clean compile, and whenever another build ran on the machine.
+The build then fails on a test that proves nothing wrong.
+
+- **Where:** `src/test/java/td/balance/BenchBuildsTest.java`.
+- **Approach:** find what its first run waits for (the catalogue's first load, by the look of it) and load that once
+  for the class, outside the case's limit; not a longer limit.
+
 ### Two files are excused a Checkstyle rule
 
 **Where:** `checkstyle-debts.xml`. No line may be added. The delegates' findings are in
