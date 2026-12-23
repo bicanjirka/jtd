@@ -81,10 +81,10 @@ flowchart LR
 
 This section is the answer to "how big must the impact be". All line counts are estimates.
 
-| The impact, whole | The first set, 41 sounds | All that The Storm Ridge can play, 90 sounds (Q16 ⭐) |
+| The impact, whole | The first set, 41 sounds | All that is built for The Storm Ridge, 89 sounds (Q16 ⭐) |
 |---|---|---|
 | Files changed | 28, about 210 lines | 29, about 220 lines |
-| of them in the domain | 6 files, about 40 lines; the game's rules read none of it | 7 files, about 50 lines |
+| of them in the domain | 7 files, about 40 lines (six in `td.tower`, and `GameEngine`); the game's rules read none of it | 8 files, about 55 lines |
 | New code | 46 types, about 2,300 lines | the same types, about 2,600 lines: the rest is rows and reads |
 | New tests | about 700 lines | about the same: tests guard rules, not cues |
 | Audio in the repository | about 20 MiB | about 30 MiB; budget 40 (D5) |
@@ -92,9 +92,10 @@ This section is the answer to "how big must the impact be". All line counts are 
 | Threads | 2 more: `sound` for as long as the game runs, `sound-loader` while it loads | the same |
 | New dependency | one, a Vorbis decoder of 74 kB, from phase 7 | the same |
 
-The right column is from `study/cue_sources_rest.md`, which read the code for the other 49 sounds: 47 can be read as the
-code is, 2 need a kept mark (`tw.aerie.release`, `tw.obelisk.rune`), about 12 lines in three files. The map's count of 94
-holds four sounds the level cannot show.
+**How the sounds are counted.** The Storm Ridge can play 90 (the map's 94 hold four that the level cannot show). The button's
+click is left out, so **89 are built**. The first set is the brief's 41 less the click, plus the Nuke: again 41. **48 remain.**
+`study/cue_sources_rest.md` read the code for them (its 49 rows are these 48 and the Nuke): 46 can be read as the code is,
+2 need a kept mark (`tw.aerie.release`, `tw.obelisk.rune`), about 12 lines in three files.
 
 The table below is for **the first set**.
 
@@ -102,6 +103,7 @@ The table below is for **the first set**.
 |---|---|---|---|
 | `TowerDefense` (554 of 600) | builds the frame through a method of its own that also calls `GameSound.describe`; tells it the speed (`showPace`), the menu (`showMenu`), the window left and entered; wires the switches, the key and the dev row | the one class on both sides | +26 |
 | `LoopDriver` (245) | holds the `RenderPulse` in place of two calls; hands out it and `int game()` | one way to run a pulse; the scene must name its game | +8 |
+| `GameEngine` (567 of 600) | `closeIfOver` keeps the tick that decided the level, `decidedTick()` hands it to `td` | after a lost level the enemies walk on, and those that walk out then must not sound as lost lives | +4 |
 | `PlayerSettings` | three key names | kept choices | +6 |
 | `util/ThreadConfined`, `util/Threads` | owner `SOUND`, the thread's name | Checkstyle asks every mutable class for an owner | +4 |
 | `tower/burst/BurstBlasts`, `BurstLightning` | `endFight` drops what is in flight and **keeps the marks that landed** | the blast or bolt that ends a wave is neither seen nor heard today (Q21) | ±4 |
@@ -117,7 +119,7 @@ The table below is for **the first set**.
 | `pom.xml`, `.gitattributes` | the decoder; audio is binary | Ogg Vorbis | +8 |
 | `.claude/skills/jtd-run/Driver.java` | sets `jtd.sound=off` | a live pass must not sound on the owner's machine | +1 |
 
-No listener, no `GameHost` method, no change to `GameLoop` or `GameEngine`.
+No listener, no `GameHost` method, no change to `GameLoop`; `GameEngine` keeps one tick and no rule of it changes.
 
 **How many other types a class may know (at most 30).** Counted on today's code with the project's Checkstyle version:
 
@@ -163,7 +165,8 @@ The first kind is heard in the running game after "Reload"; for the others the p
 - **Real time limits the crowd, never ticks.** Gaps and fades are counted in samples.
 - **Only the crowd may be missed.** Every other cue reads state that stands far longer than the gap between two pulses.
 - **Only sounds the owner kept by ear are committed.** Until then the game reads them from a folder.
-- **Off until it can be controlled.** Until the phase with the controls, sound is off unless the player turns it on.
+- **Off until it can be controlled.** Until the phase with the controls, sound is off unless the player turned it on
+  with the mute key; that choice is kept between runs.
 - **Numbers live in tables** (`CueRules`, `MusicSets`, both *new*), reached by roles: `TowerFactory.Type`,
   `BodyArchetype`, `GroundMotif`.
 
@@ -294,7 +297,7 @@ Numbers and sources: [`sound/mix.md`](sound/mix.md). The six tiers in short:
 | Tier | At once | Too close to its last | Super fast (16.7×) | In a pause | In a standstill | After a loss |
 |---|---|---|---|---|---|---|
 | Always heard | 1 to 2 | **waits, never dropped** | the same | plays out | plays | plays |
-| Own act | 2 | dropped | the same | **starts, undulled** | starts | nothing left to do |
+| Own act | 2 | **answered by the one just begun** (40 ms) | the same | **starts, undulled** | starts | nothing left to do |
 | Announcement | 1 | dropped | the same | plays out | plays out | none |
 | Crowd, every few seconds | 2 a cue | dropped | wider gap | rings out | rings out | none |
 | Crowd, many a second | 3 a cue | dropped | **silent** (Q5 ⭐) | rings out | rings out | none |
@@ -307,8 +310,13 @@ the last that waits. So a flood of leaks is a run of sounds at the gap's pace, a
 gap. **One cue has a rule of its own**, `boss.bond.count`: a newer second takes the waiting one's place, and what waits
 is dropped as the count ends, so no pulse trails into the rebirth.
 
+**Every own act is answered, and the crowd's limits never hold one back.** The gap is each cue's own, so a build and a sale do
+not compete. It is 40 ms: only two acts of one kind in the same instant fall inside it, such as two casts of one spell ordered
+in a pause, which land on one tick. They are heard as one sound. Waiting would play the second as a stutter.
+
 After a **win** the board's last deaths and blasts sound as in play, under `sig.victory`. After a **loss** the enemies
-walk on in silence, since the player is not playing any more, and the pause a lost level sets does not dull
+walk on in silence, since the player is not playing any more. One that walks out then costs no life (ADR 0052), so only leaks
+stamped up to the tick that decided the level are listed (`RoundSight.decidedAt`). And the pause a lost level sets does not dull
 `sig.defeat`: the ending is asked before the pause.
 
 ## The music
@@ -404,7 +412,7 @@ sequenceDiagram
 |---|---|
 | No device at start | `LineUnavailableException` or `IllegalArgumentException` (the trial saw the second one on a Java without sound): one WARN, the thread ends, the game is silent |
 | A device lost in play | not measured by the trial. The line's position stops against the clock; after 2 s (*start*) one WARN, then silence until the game is started again |
-| A file missing or unreadable | one WARN naming all of them; those cues are silent. Not a `GameStartupException`: a sound decides nothing |
+| A file missing or unreadable | one WARN naming all of them; those cues are silent. It covers files the tables count and files in the folder; a cue or a set that counts none is silent without a warning. Not a `GameStartupException`: a sound decides nothing |
 | The scene's build throws | `GameSound.describe` catches it (`RuntimeException`), logs it once with its stack, publishes an empty scene and stays silent for the run. Without this the loop would log it 60 times a second (`GameLoop.runRender`) and lose the frame too |
 | The sound thread throws | caught at its top, logged once, the line closed. Nothing waits for that thread, so the game does not notice |
 | A block comes late | a gap is heard. The dev row counts gaps by the line's position against the clock, since `available()` misses them |
@@ -413,9 +421,9 @@ sequenceDiagram
 
 | Tool | Where | What it does and writes |
 |---|---|---|
-| **The Sound row** | `DevSoundSection`, dev panel | plays any cue; shows the last 12 cues played or held back and why; counts gaps; "Reload" reads the files again. It passes plain values through callbacks, as the other rows do. A state of the music is reached by the panel's own jump to a round |
+| **The Sound row** | `DevSoundSection`, dev panel | plays any cue; shows the last 12 cues played, and from phase 5 those held back and why; counts gaps; "Reload" reads the files again. It passes plain values through callbacks, as the other rows do. A state of the music is reached by the panel's own jump to a round |
 | **A folder instead of the jar** | system property `jtd.sound.folder` | the takes lying there replace the jar's for their cue. A folder can be listed, a jar cannot, so takes the table does not count yet play from here. A new take is heard after "Reload", with no build |
-| **The preview** | `.claude/skills/jtd-sound/SoundPreview.java`, compiled by `mvn verify` with the other skills' tools | plays a scripted level with `LevelPlay` and `ScriptedPlayer`, 60 pulses a second of made-up time, through the same `RenderPulse`, table and mixer. Writes `target/sound/<name>.wav` and `<name>.cues.tsv` (time, cue, source, played or the reason not). Arguments: level, script, seed, speed, rounds, or one cue. `LevelPlay` gives a million lives and never stands still, so the preview carries standstills through with a `Standstill` of its own, and a defeat and the last life are previewed as single cues only |
+| **The preview** | `.claude/skills/jtd-sound/SoundPreview.java`, compiled by `mvn verify` with the other skills' tools | plays a scripted level with `LevelPlay` and `ScriptedPlayer`, 60 pulses a second of made-up time, through the same `RenderPulse`, table and mixer. Writes `target/sound/<name>.wav` and `<name>.cues.tsv` (time, cue, source, played; from phase 5 also what was held back and why). Arguments: level, script, seed, speed, rounds, or one cue. `LevelPlay` gives a million lives and never stands still, so the preview carries standstills through with a `Standstill` of its own, and a defeat and the last life are previewed as single cues only. Its engine (`GameEngine.housePlayed`) also casts every tower's spell, and the level's, itself as soon as a charge is ready: those spells sound without being in the script, and earlier than a player would cast them. It does not matter for what the preview proves, since a cast leaves the same stamps whoever ordered it; a refused cast is never heard there and is tried as a single cue |
 | **The harness's rows** | `PerformanceHarness` | the scene's build: time and bytes |
 | **The `jtd-sound` skill** | `.claude/skills/jtd-sound/` | the process (brief, make, measure, blind judge, the owner's ear), the recipes, `sounds.py`, the catalogue, the ledger: moved from `docs/features/sound/`. The play scripts it previews lie there as text, since the balance tools' stored play is in `target/` and not tracked |
 
@@ -442,14 +450,14 @@ By ADR 0025. How a sound is chosen, mixed or timed is a look: checked once in th
 |---|---|
 | `SoundSceneBuilderTest`: a seeded play of a level built in the test, with a scene built after every tick, ends as one without | sound changing the game |
 | `SoundSceneBuilderTest`: an enemy not yet entered or unborn has no entry of any kind, moment or loop | telling what the player may not know |
-| `SoundSceneBuilderTest`: a leak, a last life and an ending are listed for as long as they stand, whatever ticks pass between two scenes | a lost life unheard at super fast |
+| `SoundSceneBuilderTest`: a leak, a last life and an ending are listed for as long as they stand, whatever ticks pass between two scenes; an enemy that walks out after the level is decided is not listed, while the leak that decided it is | a lost life unheard at super fast, or one told that was not lost |
 | `SceneFollowerTest`: the five rows of the rule above, on plain values | a pause or a restart that replays, a warning that does not come; too rare to meet in play |
 | `CueAdmissionTest`: starts of an always-heard cue closer than its gap: one sounds within a gap of the last of them, whatever their number; at the caps such a cue and an own act still start | a lost life unheard among others |
 | `SoundThreadTest`: an output that fails, a scene that throws in the follower: the thread ends, the caller goes on; closing ends it. A fake `SoundOutput`, no sleeping | a dead or hanging game, a suite over 60 s |
 | `SoundMixerTest`: a loop's join and a stem's step across blocks are exact to the sample | fiddly arithmetic, on plain values |
-| `CueRulesTest`: every take the table counts lies in `src/main/resources/sound/` and reads, and every file there is counted | a jar shipped with a silent cue that was meant to sound |
+| `CueRulesTest`: every file that `CueRules` and `MusicSets` count (takes, a loop's start and end, stems) lies in `src/main/resources/sound/` and reads, and every `.wav` and `.ogg` there is counted by one of them. Other files, such as the notices, are skipped | a jar shipped with a silent cue that was meant to sound |
 
-**The table counts committed takes only.** A cue with none is allowed, and silent in a jar: so the test is green from the
+**Both tables count committed files only.** A cue or a set with none is allowed, and silent in a jar: so the test is green from the
 first phase, while sounds nobody has kept yet play from the folder.
 
 The kept marks of the Burst and the Aerie get no test, since nothing in the game reads them. No test opens a line:
@@ -606,5 +614,6 @@ Q11 (invented ambience) changes rows of the table. Q14, Q15 and Q19 change nothi
   and the driver add is unknown. Phase 3 measures the whole.
 - How far the measuring script can be trusted is in `docs/features/sound/tool-validation.md`, written after this plan: it
   agrees with ffmpeg within 0.02 dB and caught 262 of 283 planted faults with 2 false alarms on 80 clean files. A check
-  of this plan that leans on `sounds.py` proves the absence of those faults, never that a sound is good.
+  of this plan that leans on `sounds.py` can show a fault of the kinds it catches, misses about one planted fault in
+  fourteen, and never shows that a sound is good.
 - The scene's build time and bytes, a device lost in play, and everything on Linux and macOS.

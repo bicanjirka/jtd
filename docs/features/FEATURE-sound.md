@@ -18,9 +18,9 @@
   fifth, the effects, waits for Q3, Q5 and Q21.
 - **What sound costs the codebase**, by the plan's estimate:
 
-  | | The first 41 sounds | All 90 that The Storm Ridge can play |
+  | | The first 41 sounds | All 89 that are built for The Storm Ridge |
   |---|---|---|
-  | Changed in today's code | 28 files, about 210 lines; 6 of the files and about 40 lines in the game's own rules code, which reads none of it | 29 files, about 220 lines |
+  | Changed in today's code | 28 files, about 210 lines; 7 of the files and about 40 lines in the game's own rules code, which reads none of it | 29 files, about 220 lines |
   | New code | 46 types, about 2,300 lines, and 700 lines of tests | about 2,600 lines |
   | Audio files in the repository | about 20 MiB | about 30 MiB |
   | While a level is played | up to 200 MB of memory, two more threads | the same |
@@ -110,7 +110,7 @@ Every happening is in one of these groups. The full list is `sound-map.md`.
 | Group | Examples | How it behaves |
 |---|---|---|
 | **Always heard** | a life lost, a boss's arrival and phases, victory, defeat | loudest; the rest may step back |
-| **The player's own acts** | building, buying, selling, a spell, a refusal | at once, never dropped |
+| **The player's own acts** | building, buying, selling, a spell, a refusal | at once, never held back by the crowd; two of one kind in the same instant are heard as one |
 | **Announcements** | a wave starts or ends, a spell is ready, a tower is stopped | once an occurrence |
 | **The crowd** | shots, blasts, small deaths, splits | short, quiet, several variants; many at once are heard as few |
 | **Continuous** | rain, a flame stream, burning ground, a jamming rumble | one sound a kind, however many sources |
@@ -254,8 +254,8 @@ Each holds unless the owner says otherwise; its number or name is enough.
 
 ## Open questions
 
-Sixteen. **Before listening:** Q12, since it decides whether three of the recorded rivals could be used at all. **Before the first
-building step:** Q3. **Easier after listening:** Q2, Q6, Q8, Q11, Q18, Q19. Q1, Q3, Q4 and Q16 shape the plan most.
+Sixteen. **Before listening:** Q12, since it decides whether three of the recorded rivals could be used at all. **Before the fifth
+building step, the effects:** Q3, Q5 and Q21. **Easier after listening:** Q2, Q6, Q8, Q11, Q18, Q19. Q1, Q3, Q4 and Q16 shape the plan most.
 
 **Q1 ❔ Does The Storm Ridge ship before the other levels have sound?** That it gets the first full set is decided. The sounds of
 towers, building and signals are shared by all levels; music, ambience and bosses are not.
@@ -334,12 +334,12 @@ the two must not be mistaken for each other.
 - B: the menu's order from the start.
 - *It changes* when the other two of the three wishes are heard in the game.
 
-**Q16 ❔ How full is the first set?** The brief holds 41 sounds. The Storm Ridge can play 49 more, mostly upgrades, spells and common
-enemies, and the Nuke is among them.
-- The other 49 were checked against the code after the first 41: two need a small change to the game, about 12 lines in all, and 47
-  need none (`study/cue_sources_rest.md`). The plan's figures under "Where we are" give both sizes.
+**Q16 ❔ How full is the first set?** The Storm Ridge can play 90 sounds; the button's click is left out, so 89 are built: a first
+set of 41 (the brief's 41 less the click, plus the Nuke) and 48 more, mostly upgrades, spells and common enemies.
+- The 48 were checked against the code: two need a small change to the game, about 12 lines, and 46 need none
+  (`study/cue_sources_rest.md`). The plan's figures under "Where we are" give both sizes.
 - A ⭐: all that the level can play, so that no spell or upgrade is silent beside one that sounds.
-- B: the 41 of the brief, less the click and with the Nuke; the rest is silent until later.
+- B: the first set of 41 only; the rest is silent until later.
 - *It changes* the first version's size: A has more than twice the effects to make and to hear.
 
 **Q18 ❔ Which of the three wishes belong to the first version?**

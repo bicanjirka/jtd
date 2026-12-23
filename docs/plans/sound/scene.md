@@ -33,18 +33,21 @@ flowchart TD
     s --> scene
 ```
 
-`GamePulse(int game, int time, double speed, RoundSight round)` and `RoundSight(Ending ending, int round, int
-bonusesPaid)`, both new, carry what `td.sound` cannot reach. `RenderPulse` fills them from `GameEngine.outcome()`,
+`GamePulse(int game, int time, double speed, RoundSight round)` and `RoundSight(Ending ending, OptionalInt decidedAt,
+int round, int bonusesPaid)`, both new, carry what `td.sound` cannot reach. `RenderPulse` fills them from `GameEngine.outcome()`, `decidedTick()` (*new*,
+read only once the level is over),
 `getCurrentWaveIndex()` and `round().bonusesPaid().size()`. The mood comes from the finished frame, `dark().mood()`: which
 mood wins over the board, and so whether the rain is washed away, is worked out in `td.ui.board.BoardDarkClock` alone, and
 rain heard and rain seen cannot differ.
 
-After a loss only the rows marked ● are built, and the place's loops.
+After a loss only the rows marked ● are built, and the place's loops. **Once a level is decided, a leak is listed only if its tick is at
+most `decidedAt`.** Enemies walk on after a loss, and `MobLife.leaked` still marks one that walks out, though it costs no life (ADR
+0052). The leak that decided the level carries that very tick, since `settleDeaths` stamps it before `closeIfOver` runs.
 
 ## The first set: 41 sounds
 
 The brief's 41, less `ui.click` (left out, see "Not in it") and with `tw.mortar.nuke`, which the request names as a big moment.
-"As is": the game needs no change. 36 rows are; the other 5 name their change.
+"As is": the game needs no change. 35 are; the other 6 name their change.
 
 ### Ambience and signals
 
@@ -56,7 +59,7 @@ The brief's 41, less `ui.click` (left out, see "Not in it") and with `tw.mortar.
 | `sig.wave.start` | `waves().clock()`: `out()` | 0 | `started()` | while the wave is out | announcement | as is |
 | `sig.wave.clear` | `clock()`: not `out()`, `endTick() > 0`, `Ending.NONE` | 0 | `started()` | until the next wave | announcement | as is |
 | `sig.bonus` | `RoundSight.bonusesPaid` above 0 | 0 | that count | while the game lasts | announcement | as is |
-| `sig.life.lost` ● | mob with `fate() == LEAKED`, `ticksSince(DEATH, T)` | `id()` | its tick | until the next wave | always | as is |
+| `sig.life.lost` ● | mob with `fate() == LEAKED`, `ticksSince(DEATH, T)`; once decided, its tick at most `decidedAt` | `id()` | its tick | until the next wave | always | `GameEngine.closeIfOver` keeps the deciding tick |
 | `sig.life.last` ● | `economy().state().lives() == 1` | 0 | 0 | while | always | as is |
 | `sig.victory` | `Ending.WON` | 0 | 0 | while | always | as is |
 | `sig.defeat` ● | `Ending.LOST` | 0 | 0 | while | always | as is |
@@ -73,7 +76,7 @@ The brief's 41, less `ui.click` (left out, see "Not in it") and with `tw.mortar.
 | `boss.thunder.clap` | the `THUNDER`'s `moments().lastAbilityCast()`, family `HEX` | `id()` | its `tick()` | while it lives | always | as is |
 | `boss.lightning.sprint` | the `LIGHTNING`'s `lastAbilityCast()`, family `BOON` | `id()` | its `tick()` | 20 ticks | crowd, few | as is |
 | `boss.twin.falls` | the survivor's `mechanic(MobKinCallBack.class)` with `rising()` present; `ticksSince(KIN_FELL, T)` | the survivor's `id()` | its tick | while rising | always | as is. Placed where the other fell |
-| `boss.bond.count` | the same, and `phaseTurn()` not on: `(int) (waited(BOND) × 10) + 1` | the survivor's `id()` | 1 to 10 | while rising | always | as is. The number picks the take, in order. Each number is the *start* of a second, since `waited(BOND)` reaches 1 only on the tick of the rebirth, when `rising()` is empty: so all ten are seen |
+| `boss.bond.count` | the same, and `phaseTurn()` not on: `(int) (waited(BOND) × 10) + 1` | the survivor's `id()` | 1 to 10 | while rising | always | as is. The number picks the take, in order; with fewer than ten the last one repeats. Each number is the *start* of a second, since `waited(BOND)` reaches 1 only on the tick of the rebirth, when `rising()` is empty: so all ten are seen |
 | `boss.reborn` | a living twin with a `caller()` | `id()` | 0 | while it lives | always | as is |
 | `boss.end` | every twin listed is dead, two at least, none `LEAKED` | the newest dead one's `id()` | its `DEATH` tick | until the next wave | always | as is |
 

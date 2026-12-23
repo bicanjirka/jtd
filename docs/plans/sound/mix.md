@@ -9,14 +9,15 @@ Part of [`../sound.md`](../sound.md). *start* marks a first value to tune by ear
 | Tier (`CueTier`) | Voices a cue | Least gap, real time | A start inside the gap | At its cap | At super fast |
 |---|---|---|---|---|---|
 | `ALWAYS` | 1; `sig.life.lost` 2 | 250 ms *start* | **waits**: two at most, a further one joins the last | its oldest gives way | the same |
-| `OWN_ACT` | 2 *start* | 40 ms *start* | dropped | its oldest gives way | the same |
+| `OWN_ACT` | 2 *start* | 40 ms *start*, each cue its own | the one just begun answers both | its oldest gives way | the same |
 | `ANNOUNCE` | 1 (craft: rare, 1; now and then, 1 to 2) | 250 ms *start* | dropped | dropped | the same |
 | `CROWD_FEW`, "every few seconds" | 2 (craft: 1 to 3) | 120 ms *start* | dropped | below | gap 400 ms *start* |
 | `CROWD_MANY`, "many a second" | 3 (craft: 2 to 4; density: 3 to 7 in shipped games) | 70 ms (density: 50 to 100 ms, an inference there) | dropped | below | not played (Q5 ⭐) |
 | `LOOP` | 1 (density: one loop a kind) | - | - | - | the same |
 
 **The one exception, `boss.bond.count`:** of the tier `ALWAYS`, with a gap of 150 ms *start*; a newer second replaces the
-one that waits, and what waits is dropped once the cue has left the scene.
+one that waits, and what waits is dropped once the cue has left the scene. Its number picks the take, in order. With fewer than ten
+takes the last one repeats for the seconds left; with none the count is silent.
 
 - **Super fast** is any speed above 8 times normal *start*, since the dev panel can set any. Fast is 3.33. The speed is
   the scene's.
@@ -27,7 +28,7 @@ one that waits, and what waits is dropped once the cue has left the scene.
 - **Loops:** one voice a kind at the cue's own gain, however many sources; its place is the mean of theirs.
 - **What waits** is dropped when another game begins.
 - **Pitch and gain of a crowd voice** vary by ±1 semitone and ±1 dB (craft: ±1 to 2, ±1 to 3), from the hash.
-- **Which take:** a hash of cue, source and number picks among all but the last one played.
+- **Which take:** a hash of cue, source and number picks among all but the last one played. A cue with one take repeats it.
 - **Weather thunder** (`SCATTERED`): real time is cut into slots of 40 s *start*. A hash of the game's number and the slot says when in it a
   thunder falls, and in one of three slots that none does.
 - **Order:** when `sig.victory` and `boss.end` start together, the first waits for the second's end, 4 s at most (set, the twins' table).
@@ -130,7 +131,10 @@ the two is read from the recording. It needs the owner's hand once.
 | From `jtd.sound.folder` | every take found there by its name, in place of the jar's takes of that cue | the same |
 
 - **`CueRules` counts the committed takes of a cue**, so every name in the jar is known: a jar cannot be listed, a folder can.
-  A cue that counts none is silent in a jar and plays from the folder.
+  A cue that counts none is silent in a jar, without a warning, and plays from the folder. A loop's row also says whether its
+  `.start` and `.end` are there.
+- **`MusicSets` counts the same way:** a set's row names those of its stems that are committed. A stem that is not is silent, and so is
+  a whole set with none, without a warning.
 - **The Vorbis cut:** read the position in the last Ogg page, drop what the decoder gives beyond it. The start is exact.
 - J-Ogg registers itself with `AudioSystem`. We call it directly, so the WAV reader is not affected.
 - `sound-loader` is a daemon thread at low priority. A load that a newer level overtakes drops itself, as
@@ -146,7 +150,7 @@ instruments, for each piece that uses them; a line for each recording. What is c
 
 | Key in `settings.properties` | Values | First start |
 |---|---|---|
-| `sound` | `on`, `off` | `off` until the controls ship, then `on` (Q17) |
+| `sound` | `on`, `off` | `off` until the controls ship, then `on` (Q17). The mute key and later the button write it, so the choice is kept between runs |
 | `musicVolume`, `effectsVolume` (ambience with it) | 0 to 100 | 70 *start* |
 
 An unreadable value counts as the first start's. `jtd.sound=off`, a system property for tools, beats the setting and opens no line.

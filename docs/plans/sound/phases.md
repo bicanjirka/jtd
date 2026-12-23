@@ -19,7 +19,8 @@ a table is taken as its ⭐ and changed later. Before phase 1, on unchanged code
 - **Files, new:** `td/sound/scene` (`SoundScene`, `Sounding`, `Cue`, `CueKind`, `Situation` with place, standstill, speed and
   ending, `Ending`, `GamePulse`, `RoundSight`); `td/sound/listen` (`SoundSceneBuilder`, `RoundSoundings`); `td/RenderPulse`;
   `td/sound/CLAUDE.md`.
-- **Files, changed:** `LoopDriver`, `PerformanceHarness` (two rows), `checkstyle-imports.xml`, `checkstyle.xml`; ADR 0054; root
+- **Files, changed:** `LoopDriver` (settles through `RenderPulse`, no more), `GameEngine` (the deciding tick), `PerformanceHarness` (two
+  rows, which ask for the scene), `checkstyle-imports.xml`, `checkstyle.xml`; ADR 0054; root
   `CLAUDE.md` (the budget), `docs/DESIGN.md`, `docs/TOOLING.md`.
 - **Tests:** `SoundSceneBuilderTest`, on a level built with `LevelFixtures`.
 - **Check:** the tests. The harness with no flag says `WITHIN`, and its `Game:` line is as before.
@@ -86,10 +87,12 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 - **Files, new:** `td/sound/mix` (`CueRule`, `CueRules`, `CueTier`, `SoundBus`, `SceneFollower`, `SoundMixer`, `Voice`,
   `Sample`, `SoundBank`, `SoundOutput`); `td/sound/play` (`SampleLoader`, `WavFile`); `.claude/skills/jtd-sound/SoundPreview.java`
   with its `WavOutput`, and a play script for The Storm Ridge as text (`PlayRecord.TimedAction.parse`).
-- **Files, changed:** `balance/LevelPlay` (the overload with a watcher), `docs/TOOLING.md`, `docs/DESIGN.md`.
+- **Files, changed:** `balance/LevelPlay` (the overload with a watcher), `ThreadConfined` (owner `SOUND`, for the mixer, its voices and the
+  follower), `docs/TOOLING.md`, `docs/DESIGN.md`.
 - **How:** after each tick the watcher runs as many pulses as the speed asks for: three at normal, one every five or six ticks at
   super fast. Each is `RenderPulse.settle`, a frame of its own `BoardRenderer` for the mood, and `RenderPulse.scene`. While
-  `phaseTurn().isOn()` it runs pulses with no tick and carries the turn with `Standstill`.
+  `phaseTurn().isOn()` it runs pulses with no tick and carries the turn with `Standstill`. The list shows what played; what is held
+  back, and why, comes with `CueAdmission` in phase 5. The engine casts every spell itself (see "Tools" in `../sound.md`).
 - **Tests:** `SceneFollowerTest`, `SoundMixerTest`, `CueRulesTest`.
 - **Check:** two runs give the same bytes. The list has a call for each wave, and `sounds.py` finds each at the sample the list
   names. The mixer's blocks stay in their budget.
@@ -97,11 +100,12 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 
 ## Phase 3: the line, and the first sound
 
-- **Scope:** the game plays **one cue**, `sig.wave.start`. Off at every start until the mute key turns it on; the choice is kept.
+- **Scope:** the game plays **one cue**, `sig.wave.start`. Off at the first start, until the mute key turns it on; that choice
+  is kept between runs.
   The delay to the ear is measured and the buffer settled (T1), since one cue is enough for both.
 - **Files, new:** `play/SoundThread`, `play/LineOutput`, `mix/SoundLevels`, `td/GameSound`.
-- **Files, changed:** `TowerDefense` (`buildFrame`, `showPace`, `showMenu`, the welcome text's line), `PlayerSettings`, `Threads`,
-  `ThreadConfined`; the key, `V`, which no key of the window uses: `Key`, `GameKey`, `KeyCommand`, `KeyInterpreter`,
+- **Files, changed:** `TowerDefense` (`buildFrame`, `showPace`, `showMenu`, the welcome text's line), `LoopDriver` (hands out the pulse and
+  `game()`, for `GameSound`), `PlayerSettings`, `Threads`; the key, `V`, which no key of the window uses: `Key`, `GameKey`, `KeyCommand`, `KeyInterpreter`,
   `KeyCommandRunner`; `Driver.java`; root `CLAUDE.md` (threading), `docs/ARCHITECTURE.md`, `docs/GAMEPLAY.md`.
 - **Tests:** `SoundThreadTest`.
 - **Check:** the log names the line that was opened. The line's position against the clock shows no gap in a play of five minutes
@@ -113,7 +117,7 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 
 ## Phase 4: the dev row
 
-- **Scope:** play any cue, the last cues with their reasons, the count of gaps, "Reload".
+- **Scope:** play any cue, the last cues played, the count of gaps, "Reload". What was held back, and why, joins the list in phase 5.
 - **Files, new:** `mix/SoundLog`, `ui/hud/DevSoundSection`. **Changed:** `PanelDev`, `DevHelpText`, `TowerDefense`, `docs/TOOLING.md`.
 - **Tests:** none: a tool's row.
 - **Check:** a file replaced in the folder and "Reload" pressed shows its new length in the log.
@@ -123,7 +127,7 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 
 - **Scope:** every cue of the first set that sounds once and is neither a twin's nor an own act; gaps, caps, waiting and ducking.
 - **Files, new:** `listen/TowerSoundings`, `listen/EnemySoundings`, `mix/CueAdmission`, `tower/aerie/MissileHit`.
-- **Files, changed:** `CueRules`, `Cue`, `RoundSoundings`; `BurstBlasts`, `BurstLightning`, `AerieImpact`, `AerieFactory`, `AerieTower`;
+- **Files, changed:** `CueRules`, `Cue`, `RoundSoundings`, `SoundLog` (the reasons); `BurstBlasts`, `BurstLightning`, `AerieImpact`, `AerieFactory`, `AerieTower`;
   `.gitattributes`; ADR 0055.
 - **Tests:** `CueAdmissionTest`; in `SoundSceneBuilderTest` what always stands, and the enemy that has not entered.
 - **Check:** the preview of a late wave at normal, fast and super fast. In the cue list no crowd cue is nearer to its last than its gap,
@@ -160,7 +164,7 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 - **Scope:** `mus.ridge` and its three states.
 - **Files, new:** `scene/WaveStage`, `listen/SituationReader`, `mix/MusicSet`, `mix/MusicSets`, `mix/MusicPlayer`. **Changed:** `Situation`,
   `SampleLoader`, the notices.
-- **Tests:** `SoundMixerTest`: two stems stay in step across a fade.
+- **Tests:** `SoundMixerTest`: two stems stay in step across a fade. `CueRulesTest` reads `MusicSets` too.
 - **Check:** the preview's list names each change of state with its sample, and each lies on a bar line: a multiple of 117,600 frames.
 - **Waits for:** Q2. With "no level music" this phase builds the player only, and phase 9 fills it.
 
