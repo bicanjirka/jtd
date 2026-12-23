@@ -21,7 +21,7 @@ seen, and prefer `ssboard` crops. When a step misbehaves, read `GOTCHAS.md` in t
 ```bash
 mvn -q package -DskipTests
 mvn -q dependency:build-classpath -Dmdep.outputFile=target/runtime-classpath.txt
-javac -cp target/classes -d .claude/skills/jtd-run .claude/skills/jtd-run/*.java .claude/skills/jtd-run/td/*.java .claude/skills/jtd-run/td/ui/*.java .claude/skills/jtd-run/td/ui/*/*.java
+javac -proc:none -cp "target/classes;$(cat target/runtime-classpath.txt)" -d .claude/skills/jtd-run .claude/skills/jtd-run/*.java .claude/skills/jtd-run/td/*.java .claude/skills/jtd-run/td/ui/*.java .claude/skills/jtd-run/td/ui/*/*.java
 CP="target/classes;.claude/skills/jtd-run;$(cat target/runtime-classpath.txt)"
 ```
 
