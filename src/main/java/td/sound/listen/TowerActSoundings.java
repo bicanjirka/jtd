@@ -41,7 +41,7 @@ final class TowerActSoundings {
         SoundSource source = this.heard.towerAt(tower);
         double x = tower.getX();
         this.heard.addStanding(Cue.UI_BUILD, source, x);
-        int owned = tower.upgrades().owned().size();
+        int owned = tower.upgrades().count();
         if (owned > 0) {
             this.heard.addKept(Cue.UI_UPGRADE, source, owned, x);
         }
@@ -72,8 +72,11 @@ final class TowerActSoundings {
      * its end is no news. A charge that was there from the start has no tick.
      */
     private void listReady(SpellOffer offer, SoundSource source, double x) {
+        if (offer.readySince() <= 0) {
+            return;
+        }
         Optional<SpellCues.Row> row = this.spells.of(offer.spell());
-        if (row.isPresent() && offer.readySince() > 0) {
+        if (row.isPresent()) {
             this.heard.addKept(row.get().ready(), source, offer.readySince(), x);
         }
     }

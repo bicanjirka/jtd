@@ -5,6 +5,7 @@ import td.enemy.EnemyRegistry;
 import td.path.Vec2;
 import td.stat.DaylightField;
 import td.tower.AbilityBars;
+import td.tower.KeptAnswer;
 import td.tower.Tower;
 import td.tower.TowerHits;
 import td.tower.TowerParts;
@@ -26,6 +27,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 /**
  * A Beacon's Lightfall: the bar the hits of the towers in its own light fill, and the light it threw, which stands for
@@ -34,6 +36,8 @@ import java.util.Optional;
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class BeaconLightfall {
+
+    private static final Function<List<BeaconMechanic>, Optional<AbilityCharge>> CHARGE_OF = BeaconLightfall::chargeOf;
 
     private final OwnedMechanics<BeaconMechanic> mechanics;
     private final AbilityBars bars;
@@ -48,6 +52,8 @@ public final class BeaconLightfall {
     private final SpellCaster caster;
     // Asked for every tick: one kept, so asking builds nothing.
     private final Optional<SpellCaster> offered;
+    // Asked for every tick: looked for again only once the mechanics change.
+    private final KeptAnswer<List<BeaconMechanic>, Optional<AbilityCharge>> keptCharge = KeptAnswer.byIdentity();
     /** The light it threw, while it stands; seen by the frame build, so published. */
     private volatile Optional<ThrownLight> thrown = Optional.empty();
     /** The hits each tower in its own light had landed when it last looked; a lookup, never walked. */
@@ -80,14 +86,12 @@ public final class BeaconLightfall {
 
     /** The charge of the Lightfall it owns, if it owns one. */
     Optional<AbilityCharge> charge() {
-        List<BeaconMechanic> all = this.mechanics.all();
-        for (int i = 0; i < all.size(); i++) {
-            Optional<AbilityCharge> charge = all.get(i).ability().filter(held -> held.ability().byPlayer());
-            if (charge.isPresent()) {
-                return charge;
-            }
-        }
-        return Optional.empty();
+        return this.keptCharge.get(this.mechanics.all(), CHARGE_OF);
+    }
+
+    private static Optional<AbilityCharge> chargeOf(List<BeaconMechanic> all) {
+        return all.stream().flatMap(mechanic -> mechanic.ability().stream())
+                .filter(held -> held.ability().byPlayer()).findFirst();
     }
 
     /** Whether it owns a Lightfall now. */

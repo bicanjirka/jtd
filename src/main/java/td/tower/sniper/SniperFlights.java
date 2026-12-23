@@ -167,7 +167,7 @@ public final class SniperFlights {
 
     /** The bullets on their way, oldest first. */
     List<Bullet> bullets() {
-        return this.inFlight.bullets.stream().map(Fired::bullet).toList();
+        return this.inFlight.bullets.isEmpty() ? List.of() : this.inFlight.bullets.stream().map(Fired::bullet).toList();
     }
 
     /** The ricochets on their way, oldest first. */

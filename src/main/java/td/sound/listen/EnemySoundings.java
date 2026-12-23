@@ -44,46 +44,45 @@ final class EnemySoundings {
     }
 
     private void list(DefinedEnemyMob mob) {
-        SoundSource source = new SoundSource.Enemy(mob.id());
-        this.listEnd(mob, source);
+        this.listEnd(mob);
         // The enemies walk on after a loss, unheard.
         if (this.round.ending() != Ending.LOST) {
-            this.listCast(mob, source);
-            this.listWindUp(mob, source);
-            this.listDodge(mob, source);
+            this.listCast(mob);
+            this.listWindUp(mob);
+            this.listDodge(mob);
         }
     }
 
-    private void listEnd(DefinedEnemyMob mob, SoundSource source) {
+    private void listEnd(DefinedEnemyMob mob) {
         OptionalInt sinceEnd = mob.moments().ticksSince(MobMoments.Moment.DEATH, this.heard.time());
         if (sinceEnd.isEmpty()) {
             return;
         }
         long tick = this.heard.tickOf(sinceEnd.getAsInt());
         switch (mob.fate()) {
-            case LEAKED -> this.listLeak(mob, source, tick);
-            case KILLED -> this.listDeath(mob, source, tick);
+            case LEAKED -> this.listLeak(mob, tick);
+            case KILLED -> this.listDeath(mob, tick);
             case ALIVE, HATCHED -> {
             }
         }
     }
 
     /** One that gets through once the level is decided costs no life. */
-    private void listLeak(DefinedEnemyMob mob, SoundSource source, long tick) {
+    private void listLeak(DefinedEnemyMob mob, long tick) {
         OptionalInt decidedAt = this.round.decidedAt();
         if (decidedAt.isEmpty() || tick <= decidedAt.getAsInt()) {
-            this.heard.addKept(Cue.SIG_LIFE_LOST, source, tick, mob.getX());
+            this.heard.addKept(Cue.SIG_LIFE_LOST, sourceOf(mob), tick, mob.getX());
         }
     }
 
-    private void listDeath(DefinedEnemyMob mob, SoundSource source, long tick) {
+    private void listDeath(DefinedEnemyMob mob, long tick) {
         Optional<Cue> death = this.voices.deathOf(bodyOf(mob), mob.getRank());
         if (death.isPresent() && this.round.ending() != Ending.LOST) {
-            this.heard.addRecent(death.get(), source, tick, mob.getX());
+            this.heard.addRecent(death.get(), sourceOf(mob), tick, mob.getX());
         }
     }
 
-    private void listCast(DefinedEnemyMob mob, SoundSource source) {
+    private void listCast(DefinedEnemyMob mob) {
         Optional<AbilityCast> cast = mob.moments().lastAbilityCast();
         if (cast.isEmpty()) {
             return;
@@ -92,7 +91,7 @@ final class EnemySoundings {
                 ? this.voices.castInDeathOf(bodyOf(mob), cast.get().family())
                 : this.voices.castOf(bodyOf(mob), cast.get().family());
         if (voice.isPresent()) {
-            this.heard.addRecent(voice.get(), source, cast.get().tick(), mob.getX());
+            this.heard.addRecent(voice.get(), sourceOf(mob), cast.get().tick(), mob.getX());
         }
     }
 
@@ -101,18 +100,26 @@ final class EnemySoundings {
         return sinceEnd.isPresent() && cast.tick() >= this.heard.tickOf(sinceEnd.getAsInt());
     }
 
-    private void listWindUp(DefinedEnemyMob mob, SoundSource source) {
+    private void listWindUp(DefinedEnemyMob mob) {
+        if (mob.moments().casting().windUp().isEmpty()) {
+            return;
+        }
         Optional<Cue> voice = this.voices.windUpOf(bodyOf(mob));
-        if (voice.isPresent() && mob.moments().casting().windUp().isPresent()) {
-            this.heard.addStanding(voice.get(), source, mob.getX());
+        if (voice.isPresent()) {
+            this.heard.addStanding(voice.get(), sourceOf(mob), mob.getX());
         }
     }
 
-    private void listDodge(DefinedEnemyMob mob, SoundSource source) {
+    private void listDodge(DefinedEnemyMob mob) {
         OptionalInt since = mob.moments().ticksSince(MobMoments.Moment.DODGE, this.heard.time());
         if (since.isPresent()) {
-            this.heard.addRecent(Cue.EN_DODGE, source, this.heard.tickOf(since.getAsInt()), mob.getX());
+            this.heard.addRecent(Cue.EN_DODGE, sourceOf(mob), this.heard.tickOf(since.getAsInt()), mob.getX());
         }
+    }
+
+    /** Asked only for what is heard: most of a crowd is silent, and a source each would be made for nothing. */
+    private static SoundSource sourceOf(DefinedEnemyMob mob) {
+        return new SoundSource.Enemy(mob.id());
     }
 
     private static BodyArchetype bodyOf(DefinedEnemyMob mob) {

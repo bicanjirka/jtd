@@ -9,7 +9,12 @@ import td.util.ThreadConfined;
 import td.util.TickRate;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.OptionalDouble;
+import java.util.OptionalLong;
 
 /**
  * What one pulse has heard so far, the newest of each cue and source, and how a mark of the world is said in a
@@ -21,9 +26,19 @@ final class SoundingList {
     /** How long one of many alike stays listed, however much longer the game keeps its mark: a second at normal speed. */
     static final int CROWD_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
 
+    /** Room for what a full board lets be heard at once, so that the list seldom grows as it fills. */
+    private static final int USUAL_SIZE = 64;
+
     private final int time;
     private final BoardGeometry board;
-    private final List<Sounding> heard = new ArrayList<>();
+    private final List<Sounding> heard = new ArrayList<>(USUAL_SIZE);
+    /** The place of the first entry of each source. Only looked up, never walked. */
+    private final Map<SoundSource, Integer> firstOf = new HashMap<>(USUAL_SIZE);
+    /** For each entry the place of the next one of its source; 0 for the last, as the first of all is nobody's next. */
+    private int[] nextOf = new int[USUAL_SIZE];
+    /** The column asked for last and how far across it is: most of what a tower lets be heard is where it stands. */
+    private double lastX = Double.NaN;
+    private OptionalDouble lastAcross = OptionalDouble.empty();
 
     SoundingList(int time, BoardGeometry board) {
         this.time = time;
@@ -35,16 +50,10 @@ final class SoundingList {
      * in the place of the first; one without a number never takes another's place.
      */
     void add(Sounding sounding) {
-        for (int i = 0; i < this.heard.size(); i++) {
-            Sounding held = this.heard.get(i);
-            if (held.cue() == sounding.cue() && held.source().equals(sounding.source())) {
-                if (isNewer(sounding, held)) {
-                    this.heard.set(i, sounding);
-                }
-                return;
-            }
+        int place = this.placeFor(sounding.cue(), sounding.source());
+        if (this.isFree(place) || sounding.number().isPresent() && this.isHigher(sounding.number().getAsLong(), place)) {
+            this.put(place, sounding);
         }
-        this.heard.add(sounding);
     }
 
     /**
@@ -62,12 +71,18 @@ final class SoundingList {
      * {@code number} is higher for the next happening, as its tick is, or a count of them.
      */
     void addKept(Cue cue, SoundSource source, long number, double x) {
-        this.add(Sounding.happened(cue, source, number).at(this.across(x)));
+        int place = this.placeFor(cue, source);
+        if (this.isFree(place) || this.isHigher(number, place)) {
+            this.put(place, new Sounding(cue, source, OptionalLong.of(number), this.across(x)));
+        }
     }
 
     /** Adds what is so for now, on the board's pixel column {@code x}. */
     void addStanding(Cue cue, SoundSource source, double x) {
-        this.add(Sounding.stands(cue, source).at(this.across(x)));
+        int place = this.placeFor(cue, source);
+        if (this.isFree(place)) {
+            this.put(place, new Sounding(cue, source, OptionalLong.empty(), this.across(x)));
+        }
     }
 
     /** Whether {@code tick} has come, and no longer ago than one of many alike stays listed. */
@@ -75,9 +90,46 @@ final class SoundingList {
         return tick <= this.time && this.time - tick <= CROWD_TICKS;
     }
 
-    private static boolean isNewer(Sounding sounding, Sounding held) {
-        return sounding.number().isPresent()
-                && (held.number().isEmpty() || sounding.number().getAsLong() > held.number().getAsLong());
+    /**
+     * Where {@code cue} from {@code source} is held; where it is not, the end of the list, chained to its source already:
+     * the caller puts it there.
+     */
+    private int placeFor(Cue cue, SoundSource source) {
+        int end = this.heard.size();
+        Integer first = this.firstOf.putIfAbsent(source, end);
+        if (first == null) {
+            return end;
+        }
+        int place = first;
+        while (this.heard.get(place).cue() != cue) {
+            if (this.nextOf[place] == 0) {
+                this.nextOf[place] = end;
+                return end;
+            }
+            place = this.nextOf[place];
+        }
+        return place;
+    }
+
+    private boolean isFree(int place) {
+        return place == this.heard.size();
+    }
+
+    /** Whether {@code number} is higher than that of the entry at {@code place}, as any is where that has none. */
+    private boolean isHigher(long number, int place) {
+        OptionalLong held = this.heard.get(place).number();
+        return held.isEmpty() || number > held.getAsLong();
+    }
+
+    private void put(int place, Sounding sounding) {
+        if (!this.isFree(place)) {
+            this.heard.set(place, sounding);
+            return;
+        }
+        this.heard.add(sounding);
+        if (this.heard.size() > this.nextOf.length) {
+            this.nextOf = Arrays.copyOf(this.nextOf, this.nextOf.length * 2);
+        }
     }
 
     /** The tick of the pulse, for a query that asks for it. */
@@ -94,8 +146,12 @@ final class SoundingList {
     }
 
     /** How far across the board the pixel {@code x} is; what is past an edge is at the edge. */
-    private double across(double x) {
-        return Math.clamp(x / this.board.pixelWidth(), 0.0, 1.0);
+    private OptionalDouble across(double x) {
+        if (x != this.lastX) {
+            this.lastX = x;
+            this.lastAcross = OptionalDouble.of(Math.clamp(x / this.board.pixelWidth(), 0.0, 1.0));
+        }
+        return this.lastAcross;
     }
 
     /** The tower that stands at {@code at}, as whose sound it is. */

@@ -30,6 +30,11 @@ public record UpgradeState(List<UpgradeNode> owned) {
         return new UpgradeState(next);
     }
 
+    /** How many nodes are owned. */
+    public int count() {
+        return this.owned.size();
+    }
+
     // Indexed loops: these run for every tower on every frame build, which has an allocation budget.
     public boolean owns(String nodeId) {
         for (int i = 0; i < this.owned.size(); i++) {
