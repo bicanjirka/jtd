@@ -9,6 +9,7 @@ import td.ui.render.CalderaCrustDraw.Layer;
 import td.ui.render.CalderaDraw;
 import td.ui.render.CalderaDraw.Piece;
 import td.ui.render.CalderaTrailDraw;
+import td.ui.render.PathMarkerDraw;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +37,8 @@ final class CalderaFrameBuilder implements BossBody {
     private static final int BENDS_ERUPTED = 22;
     private static final float TRAIL_CELLS = 0.55f;
     private static final float TRAIL_ERUPTED_CELLS = 1.1f;
-    private static final float SIGNS_CELLS = 0.22f;
+    /** The strip down its middle left to the lane's signs, both sides of it; the lava may lap the tips of their wings. */
+    private static final float SIGNS_CELLS = (float) (2 * PathMarkerDraw.STRIP_CELLS);
     /** How much shorter than the lane the straight way between two bends is where the lane turns a corner, and into how many steps it is looked for. */
     private static final double CUTS_CORNER = 0.01;
     private static final int KNEE_STEPS = 9;

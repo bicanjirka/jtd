@@ -36,6 +36,14 @@ final class PathMarkerFrameBuilder {
             MarkerStyle.of(PathMarkerShape.DASH, PathMarkerBrightness.STATIC, 0.5f, 0.053f);
     private static final MarkerStyle MOVING =
             MarkerStyle.of(PathMarkerShape.CHEVRON, PathMarkerBrightness.MOVING, 3f, 0.112f);
+    /** The most of a chevron's wing that may reach out of the strip others leave to the marks. */
+    private static final double TIPS = 0.2;
+
+    static {
+        if (MOVING.sizeCells() * PathMarkerDraw.CHEVRON_WINGS * (1 - TIPS) > PathMarkerDraw.STRIP_CELLS) {
+            throw new IllegalStateException("The chevrons have outgrown the strip that what lies on a lane leaves them");
+        }
+    }
 
     private PathMarkerFrameBuilder() {
     }

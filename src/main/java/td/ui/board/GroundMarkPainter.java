@@ -187,9 +187,9 @@ public final class GroundMarkPainter {
     /** A soft arrowhead, its tail notched shallow. */
     private static Shape chevron(float size) {
         Path2D.Float head = new Path2D.Float();
-        head.moveTo(-size, -size * 1.2f);
+        head.moveTo(-size, -size * PathMarkerDraw.CHEVRON_WINGS);
         head.lineTo(size * 0.9f, 0);
-        head.lineTo(-size, size * 1.2f);
+        head.lineTo(-size, size * PathMarkerDraw.CHEVRON_WINGS);
         head.lineTo(-size * 0.4f, 0);
         head.closePath();
         return head;
