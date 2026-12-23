@@ -4,6 +4,7 @@ import td.term.TermNumbers;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * How every stat's value and every change to one read, on rows and in prose alike: a value in its unit with its
@@ -15,9 +16,19 @@ import java.util.List;
 public record StatWording(float cellPixels) {
 
     public StatReading read(StatTerm stat, float value) {
+        return this.read(stat, value, value);
+    }
+
+    /** {@code value} of a stat that starts at {@code base}, which decides its unit, so no change to the value moves it. */
+    public StatReading read(StatTerm stat, float value, float base) {
         StatUnit unit = stat.unit();
         float shown = unit.shown(value, this.cellPixels);
-        return new StatReading(unit.number(shown), unit.word(shown), stat.inline(value));
+        StatReading plain = new StatReading("", unit.number(shown), unit.word(shown), stat.inline(value));
+        if (!unit.readsAsSpacing(base)) {
+            return plain;
+        }
+        return shown > 0f ? new StatReading("every ", TermNumbers.number(1f / shown), "s", Optional.of("· " + plain.text()))
+                : new StatReading("", "never", "", Optional.empty());
     }
 
     /** {@code value} with its unit, as prose quotes it: {@code "4.5 cells"}. */

@@ -257,7 +257,8 @@ class TowerSheetTextTest {
         assertThat(group(sheet, "Debuffs")).hasSize(1);
         assertThat(row(sheet, "Range")).extracting(Row::trend, Row::arrow)
                 .containsExactly(Trend.WORSE, SheetLine.Arrow.DOWN);
-        assertThat(row(sheet, "Fire rate")).extracting(Row::trend, Row::unit).containsExactly(Trend.WORSE, "/s");
+        assertThat(row(sheet, "Fire rate")).extracting(Row::trend, Row::arrow)
+                .containsExactly(Trend.WORSE, SheetLine.Arrow.DOWN);
         assertThat(row(sheet, "Phys dmg").trend()).isEqualTo(Trend.NONE);
     }
 

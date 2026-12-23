@@ -70,15 +70,15 @@ public final class StatRowText {
      */
     public static Row change(StatTerm stat, StatTerm moved, StatModifier modifier, StatPreview preview,
                              StatWording wording) {
-        StatReading before = wording.read(moved, preview.before());
-        StatReading after = wording.read(moved, preview.after());
+        StatReading before = wording.read(moved, preview.before(), preview.base());
+        StatReading after = wording.read(moved, preview.after(), preview.base());
         Arrow arrow = arrow(before, after, preview.before(), preview.after());
         if (moved.unit() == StatUnit.MULTIPLE) {
             return marked(stat, after.number()).withTooltip(key(stat), meaningSheet(stat)).withArrow(arrow);
         }
         Row row = change(stat, moved, modifier, wording);
         String unit = after.unit().isEmpty() || row.value().endsWith(" " + after.unit()) ? "" : " " + after.unit();
-        return row.withGloss("", before.number() + " → " + after.number() + unit).withArrow(arrow);
+        return row.withGloss("", before.figure() + " → " + after.number() + unit).withArrow(arrow);
     }
 
     /** What hovering a stat or a mention of one opens: its mark and full name, and what it does. */
@@ -109,8 +109,8 @@ public final class StatRowText {
     private static Row liveRow(StatBreakdown breakdown, boolean idle, StatWording wording) {
         StatTerm stat = breakdown.stat();
         StatReading base = wording.read(stat, breakdown.base());
-        StatReading now = wording.read(stat, breakdown.current());
-        Row row = marked(stat, now.number()).withGloss(now.unit(), "")
+        StatReading now = wording.read(stat, breakdown.current(), breakdown.base());
+        Row row = marked(stat, now.figure()).withGloss(now.unit(), "")
                 .withArrow(arrow(base, now, breakdown.base(), breakdown.current()));
         if (idle) {
             row = row.withTrend(Trend.IDLE);
@@ -122,7 +122,7 @@ public final class StatRowText {
 
     private static Row valueRow(StatTerm stat, float value, StatWording wording) {
         StatReading reading = wording.read(stat, value);
-        return marked(stat, reading.number()).withGloss(reading.unit(), reading.meaning().orElse(""));
+        return marked(stat, reading.figure()).withGloss(reading.unit(), reading.meaning().orElse(""));
     }
 
     private static Row marked(StatTerm stat, String value) {
@@ -164,7 +164,7 @@ public final class StatRowText {
     private static InfoSheet breakdownSheet(StatBreakdown breakdown, StatWording wording) {
         StatTerm stat = breakdown.stat();
         List<SheetLine> lines = new ArrayList<>(meaningSheet(stat).lines());
-        StatReading now = wording.read(stat, breakdown.current());
+        StatReading now = wording.read(stat, breakdown.current(), breakdown.base());
         if (!breakdown.changed() && breakdown.base() == breakdown.current()) {
             if (now.meaning().isPresent()) {
                 lines.add(new SheetLine.Divider());
@@ -176,7 +176,7 @@ public final class StatRowText {
         lines.add(total("Base", wording.read(stat, breakdown.base())));
         breakdown.added().forEach(part -> lines.add(source(part, stat, wording)));
         if (!breakdown.added().isEmpty() && !breakdown.scaled().isEmpty()) {
-            lines.add(total("Together", wording.read(stat, breakdown.together())));
+            lines.add(total("Together", wording.read(stat, breakdown.together(), breakdown.base())));
         }
         breakdown.scaled().forEach(part -> lines.add(source(part, stat, wording)));
         lines.add(total("Now", now));
@@ -184,7 +184,7 @@ public final class StatRowText {
     }
 
     private static Row total(String label, StatReading reading) {
-        return Row.plain(Glyph.DOT, label, reading.number()).withGloss(reading.unit(), reading.meaning().orElse(""));
+        return Row.plain(Glyph.DOT, label, reading.figure()).withGloss(reading.unit(), reading.meaning().orElse(""));
     }
 
     /**

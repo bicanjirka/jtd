@@ -25,6 +25,8 @@ public enum StatUnit {
     /** In points. */
     DAMAGE_PER_SECOND("/s"),
     PER_SECOND("/s"),
+    /** Something done so often a second; one done less than once by its base reads as the seconds between. */
+    TIMES_PER_SECOND("/s"),
     PER_TARGET("/target"),
     /** Hundredths of a point every hit loses, read as the loss: {@code "-2"}. */
     LOSS_PER_HIT("dmg/hit"),
@@ -56,6 +58,11 @@ public enum StatUnit {
         return Math.abs(shown) == 1f ? this.wordForOne : this.word;
     }
 
+    /** Whether a stat that starts at {@code base} reads as the seconds between two rather than how many a second. */
+    boolean readsAsSpacing(float base) {
+        return this == TIMES_PER_SECOND && base > 0f && base < 1f;
+    }
+
     /** The unit a change in this one is told in on a row counted in {@code row}: a field's damage is a second's, not a hit's. */
     StatUnit countedIn(StatUnit row) {
         return this == DAMAGE_PER_HIT && row == DAMAGE_PER_SECOND ? row : this;
@@ -64,7 +71,7 @@ public enum StatUnit {
     /** {@code stored} in the unit the player reads; {@code cellPixels} is the board's cell size. */
     public float shown(float stored, float cellPixels) {
         return switch (this) {
-            case CELLS, PERCENT, SIGNED_PERCENT, MULTIPLE, POINTS, STACKS, MISSILES, DAMAGE_PER_SECOND, PER_SECOND, PER_TARGET,
+            case CELLS, PERCENT, SIGNED_PERCENT, MULTIPLE, POINTS, STACKS, MISSILES, DAMAGE_PER_SECOND, PER_SECOND, TIMES_PER_SECOND, PER_TARGET,
                  CELLS_PER_SECOND -> stored;
             case TICKS -> stored / TickRate.TICKS_PER_SECOND;
             case DEGREES -> (float) Math.toDegrees(stored);
@@ -83,7 +90,7 @@ public enum StatUnit {
             case MULTIPLE -> TermNumbers.times(shown);
             case POINTS, STACKS, MISSILES -> TermNumbers.number(Math.round(shown));
             case DEGREES -> Math.round(shown) + "°";
-            case CELLS, TICKS, DAMAGE_PER_HIT, DAMAGE_PER_SECOND, PER_SECOND, PER_TARGET, LOSS_PER_HIT,
+            case CELLS, TICKS, DAMAGE_PER_HIT, DAMAGE_PER_SECOND, PER_SECOND, TIMES_PER_SECOND, PER_TARGET, LOSS_PER_HIT,
                  HP_PER_SECOND, CELLS_PER_SECOND, PIXELS_PER_TICK -> TermNumbers.number(shown);
         };
     }
@@ -95,7 +102,7 @@ public enum StatUnit {
             case MULTIPLE -> TermNumbers.signed(shown) + "x";
             case POINTS, STACKS, MISSILES -> TermNumbers.signed(Math.round(shown));
             case DEGREES -> TermNumbers.signed(Math.round(shown)) + "°";
-            case CELLS, TICKS, DAMAGE_PER_HIT, DAMAGE_PER_SECOND, PER_SECOND, PER_TARGET, LOSS_PER_HIT,
+            case CELLS, TICKS, DAMAGE_PER_HIT, DAMAGE_PER_SECOND, PER_SECOND, TIMES_PER_SECOND, PER_TARGET, LOSS_PER_HIT,
                  HP_PER_SECOND, CELLS_PER_SECOND, PIXELS_PER_TICK -> TermNumbers.signed(shown);
         };
     }

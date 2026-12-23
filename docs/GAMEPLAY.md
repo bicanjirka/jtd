@@ -122,7 +122,8 @@ share of all the damage dealt in the level, its biggest single hit and its bigge
 the last once it has landed one.
 
 A tower's info pane shows Range, then how it deals damage: a hit tower its Physical or Magic damage (/hit), Fire
-rate (/s) and DPS (/target: damage times fire rate times the average crit, before the target's defences), the Scorcher its
+rate (/s, or `every 3.4 s` for a tower whose own rate is under one a second, whatever speeds it up; an up arrow is always
+faster and the hover gives both) and DPS (/target: damage times fire rate times the average crit, before the target's defences), the Scorcher its
 Flame (/s) and Stream fuel (what one stream of a full tank pours into an enemy), the Obelisk its damage a second, a placed tower its Wave DPS (what it really
 dealt this wave, over the span from its first damage to its last, once that span reaches a second); then every other stat its base or its
 upgrades take off its default (Crit damage whenever it can crit), what a Beacon gives, and how far each
@@ -130,7 +131,7 @@ counting upgrade is (Silver Round 3 / 4). What only passes over the tower
 changes a row, never which rows there are, and a stat that says how large a gauge is stands in that gauge's hover.
 A changed value has an arrow for which way it moved, and is red only when that is worse; hovering a row says what
 the stat does and what made it. An upgrade's hover shows each change and what the row it moves would become
-(`Fire rate +25% 1.3 → 1.6 /s`).
+(`Fire rate +25% 1.3 → 1.6 /s`, `Fire rate +25% every 3.4 → 2.8 s`).
 
 The shop and the board call the towers Sniper, Burst, Mortar, Scorcher, Aerie, Obelisk and Beacon
 (keys `q` `w` `e` `r` `t` `y` `u`, in that order). A Burst that forks is called a Stormcaller or a Hexer.

@@ -18,7 +18,7 @@ public enum TowerStatRow implements StatTerm {
     PHYSICAL_FIELD_DAMAGE("Phys dmg", "Physical damage", StatUnit.DAMAGE_PER_SECOND, StatDirection.HIGHER),
     MAGIC_FIELD_DAMAGE("Magic dmg", "Magic damage", StatUnit.DAMAGE_PER_SECOND, StatDirection.HIGHER),
     /** Attacks a second. */
-    FIRE_RATE("Fire rate", "Fire rate", StatUnit.PER_SECOND, StatDirection.HIGHER),
+    FIRE_RATE("Fire rate", "Fire rate", StatUnit.TIMES_PER_SECOND, StatDirection.HIGHER),
     /** Points a second on one target, before its defences. */
     PHYSICAL_DPS("DPS", "Damage per second", StatUnit.PER_TARGET, StatDirection.HIGHER),
     MAGIC_DPS("DPS", "Damage per second", StatUnit.PER_TARGET, StatDirection.HIGHER),
@@ -88,7 +88,7 @@ public enum TowerStatRow implements StatTerm {
                     + "before armor and plating");
             case MAGIC_FIELD_DAMAGE -> TermText.of("what it deals each second to every enemy in its field, "
                     + "before magic resist and insulation");
-            case FIRE_RATE -> TermText.of("how many attacks it makes each second");
+            case FIRE_RATE -> TermText.of("how often it attacks");
             case PHYSICAL_DPS, MAGIC_DPS -> TermText.of("damage x fire rate x average crit on one target, before its "
                     + "defences; it leaves out splash, effects, damage over time, extra hits and misses");
             case FLAME -> TermText.of("the fuel a second its stream pours into the ").plus(EffectKind.BURN)

@@ -63,14 +63,15 @@ final class NodeWording {
             if (bonus.stat().unit() == StatUnit.MULTIPLE) {
                 // Its row may not show yet: a crit multiple waits on a crit chance.
                 return bonus.withPreview(new StatPreview(now.value(bonus.stat()),
-                        with.value(bonus.stat())));
+                        with.value(bonus.stat()), now.value(bonus.stat())));
             }
             Optional<TowerStatLine> was = before.stream().filter(row -> row.source() == bonus.stat()).findFirst();
             Optional<TowerStatLine> will = after.stream().filter(row -> row.source() == bonus.stat()).findFirst();
             UpgradeBonus placed = will.map(row -> bonus.withRow(row.stat())).orElse(bonus);
             return was.isPresent() && will.isPresent() && was.get().stat() == will.get().stat()
                     && was.get().current() != will.get().current()
-                    ? placed.withPreview(new StatPreview(was.get().current(), will.get().current()))
+                    ? placed.withPreview(new StatPreview(was.get().current(), will.get().current(),
+                            was.get().breakdown().base()))
                     : placed;
         }).toList();
     }
