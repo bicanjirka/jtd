@@ -9,18 +9,21 @@ Part of [`../sound.md`](../sound.md). The facts behind the table, with file and 
 - **T** is the tick of the pulse. A stamp is turned into the tick itself: `T - ticksSince(...)`. That number stands still
   in a pause, and is higher for the next happening.
 - **Source** is whose it is. One entry for each cue and source: the newest mark only.
-- **Listed** is how long the entry stays: *20 ticks* for the crowd, *while* for a state, *until* for what stands.
+- **Number** is the tick it happened, or a count; 0 for what only is or is not.
+- **Listed** is how long the entry stays: 20 ticks for the crowd; for everything else as long as
+  the state or the mark stands.
 - **mob** is `EnemyMob.accept(EnemyMobVisitor.AS_DEFINED)` over `world.enemies().getEnemies()`, skipping whoever is
-  `isInactive()` or `appearance().phase().isUnborn()`. **A twin** is a mob of archetype `THUNDER` or `LIGHTNING`.
+  `isInactive()` or `appearance().phase().isUnborn()` **before any row is asked, loops included**: the roster lists enemies that
+  have not entered yet, and a jammer among them would be heard waiting. **A twin** is a mob of archetype `THUNDER` or `LIGHTNING`.
 - **across** is the place's x over `BoardGeometry.pixelWidth()`; 0.5 for what has no place.
 - A twin's death sounds as `boss.*` and never as `en.*`. A Raincloud's and a Raindrop's have rows of their own.
 
 ```mermaid
 flowchart TD
-    pulse[GamePulse: game, tick, RoundSight, mood] --> b[SoundSceneBuilder]
+    pulse[RenderPulse: GamePulse and the mood] --> b[SoundSceneBuilder]
     b --> t[TowerSoundings: one look at each tower]
     b --> e[EnemySoundings: one look at each enemy]
-    b --> w[TwinsSoundings: only when a twin is listed]
+    b --> w[TwinsFightReader: only when a twin is listed]
     b --> r[RoundSoundings: clock, lives, bar, outcome]
     b --> s[SituationReader]
     t --> scene[(SoundScene)]
@@ -30,15 +33,18 @@ flowchart TD
     s --> scene
 ```
 
-`GamePulse(int game, int time, RoundSight round, BoardMood mood)` and `RoundSight(LevelOutcome outcome, int round, int
-bonusesPaid)`, both new, carry what `td.sound` cannot reach. `GameSound` fills them from `GameEngine.outcome()`,
-`getCurrentWaveIndex()` and `round().bonusesPaid().size()`, and from the frame's `dark().mood()`.
+`GamePulse(int game, int time, double speed, RoundSight round)` and `RoundSight(Ending ending, int round, int
+bonusesPaid)`, both new, carry what `td.sound` cannot reach. `RenderPulse` fills them from `GameEngine.outcome()`,
+`getCurrentWaveIndex()` and `round().bonusesPaid().size()`. The mood comes from the finished frame, `dark().mood()`: which
+mood wins over the board, and so whether the rain is washed away, is worked out in `td.ui.board.BoardDarkClock` alone, and
+rain heard and rain seen cannot differ.
 
 After a loss only the rows marked ● are built, and the place's loops.
 
-## The 41 sounds
+## The first set: 41 sounds
 
-"As is": the game needs no change. 34 rows are; the other 7 name their change.
+The brief's 41, less `ui.click` (left out, see "Not in it") and with `tw.mortar.nuke`, which the request names as a big moment.
+"As is": the game needs no change. 36 rows are; the other 5 name their change.
 
 ### Ambience and signals
 
@@ -48,12 +54,12 @@ After a loss only the rows marked ● are built, and the place's loops.
 | `amb.wind` ● | the same motif, washed or not | 0 | 0 | while | loop | as is; wind exists in sound only (Q11) |
 | `amb.thunder.far` | the same motif, and no twin alive or in the round | 0 | 0 | while | scattered | as is; when it falls is the mixer's (`mix.md`) |
 | `sig.wave.start` | `waves().clock()`: `out()` | 0 | `started()` | while the wave is out | announcement | as is |
-| `sig.wave.clear` | `clock()`: not `out()`, `endTick() > 0`, outcome `PLAYING` | 0 | `started()` | until the next wave | announcement | as is |
-| `sig.bonus` | `RoundSight.bonusesPaid` above 0 | 0 | that count | always | announcement | as is |
+| `sig.wave.clear` | `clock()`: not `out()`, `endTick() > 0`, `Ending.NONE` | 0 | `started()` | until the next wave | announcement | as is |
+| `sig.bonus` | `RoundSight.bonusesPaid` above 0 | 0 | that count | while the game lasts | announcement | as is |
 | `sig.life.lost` ● | mob with `fate() == LEAKED`, `ticksSince(DEATH, T)` | `id()` | its tick | until the next wave | always | as is |
 | `sig.life.last` ● | `economy().state().lives() == 1` | 0 | 0 | while | always | as is |
-| `sig.victory` | outcome `WON` | 0 | 0 | while | always | as is |
-| `sig.defeat` ● | outcome `LOST` | 0 | 0 | while | always | as is |
+| `sig.victory` | `Ending.WON` | 0 | 0 | while | always | as is |
+| `sig.defeat` ● | `Ending.LOST` | 0 | 0 | while | always | as is |
 
 - A wave started again zeroes `endTick` and is another `game`, so it is never taken for a cleared one.
 - The dev panel's skip and jump end a wave too, and sound as a clear. Accepted.
@@ -65,37 +71,40 @@ After a loss only the rows marked ● are built, and the place's loops.
 | `boss.arrive` | a living twin with no `caller()` | `id()` | 0 | while it lives | always | as is. It sounds for each: the Lightning enters later |
 | `boss.thunder.rumble` | a `THUNDER` with `validTarget()`, `definition().disruption()` present, not `inDaylight()` | `id()` | 0 | while | loop | as is |
 | `boss.thunder.clap` | the `THUNDER`'s `moments().lastAbilityCast()`, family `HEX` | `id()` | its `tick()` | while it lives | always | as is |
-| `boss.lightning.sprint` | the `LIGHTNING`'s `lastAbilityCast()`, family `BOON` | `id()` | its `tick()` | 20 ticks | crowd | as is |
+| `boss.lightning.sprint` | the `LIGHTNING`'s `lastAbilityCast()`, family `BOON` | `id()` | its `tick()` | 20 ticks | crowd, few | as is |
 | `boss.twin.falls` | the survivor's `mechanic(MobKinCallBack.class)` with `rising()` present; `ticksSince(KIN_FELL, T)` | the survivor's `id()` | its tick | while rising | always | as is. Placed where the other fell |
-| `boss.bond.count` | the same, and `phaseTurn()` not on: `(int) (waited(BOND) × 10) + 1` | the survivor's `id()` | 1 to 10 | while rising | always | as is. The number picks the take, in order |
+| `boss.bond.count` | the same, and `phaseTurn()` not on: `(int) (waited(BOND) × 10) + 1` | the survivor's `id()` | 1 to 10 | while rising | always | as is. The number picks the take, in order. Each number is the *start* of a second, since `waited(BOND)` reaches 1 only on the tick of the rebirth, when `rising()` is empty: so all ten are seen |
 | `boss.reborn` | a living twin with a `caller()` | `id()` | 0 | while it lives | always | as is |
 | `boss.end` | every twin listed is dead, two at least, none `LEAKED` | the newest dead one's `id()` | its `DEATH` tick | until the next wave | always | as is |
 
+- What the `Fight` says is in `mix.md`, "The twins' music".
 - **After a rebirth a fall has no sound of its own.** The music's voice falls away (`first-set.md`, the table).
 - A survivor that is frozen as its kin falls takes its standstill later. `boss.twin.falls` comes with the fall all the
   same, and the count waits.
-- At super fast the ten pulses are 60 ms apart, below their least gap: about three are heard.
+- At super fast the ten pulses are 60 ms apart, below their least gap: about four are heard, each the newest, and none after
+  the count (`mix.md`, the one exception).
 
 ### Towers and spells
 
 | Id | Reads, through `TowerVisitor` | Number | Listed | Tier | Change |
 |---|---|---|---|---|---|
-| `tw.sniper.shot` | the newest `firedAt()` in `bulletsInFlight()`, and in `recentShots()` those with an empty `hop()` | that tick | 20 ticks | crowd, few | as is |
+| `tw.sniper.shot` | the newest `firedAt()` in `bulletsInFlight()`, and in `recentShots()` those with an empty `hop()`; both without shots whose `shot().cast()` is true, which are a Snap or a Long Shot and sound as such | that tick | 20 ticks | crowd, few | as is |
 | `tw.burst.throw` | the newest `flight().firedAt()` in `scene().stonesInFlight()` | that tick | while it flies | crowd, many | as is |
 | `tw.burst.splash` | the last of `scene().recentBlasts()` | its `tick()` | 20 ticks | crowd, many | `BurstBlasts.endFight` keeps the blasts |
 | `tw.mortar.launch` | `scene().ticksSinceFired(T, 20)` | the shot's tick | 20 ticks | crowd, few | as is |
-| `tw.mortar.blast` | the last of `scene().getBlastMarks()` | `startedAtTick()` | 20 ticks | crowd, few | as is |
+| `tw.mortar.nuke` | the last of `scene().getBlastMarks()` whose `look()` is `NUKE` | `startedAtTick()` | while the mark is kept, 60 ticks | announcement: rare, and heard at super fast. The map has it as crowd | as is |
+| `tw.mortar.blast` | the last of the same marks with another look | `startedAtTick()` | 20 ticks | crowd, few | as is |
 | `tw.scorcher.flame` | `isStreaming()` | 0 | while | loop | as is: the loop's end sound plays when the entry is gone, so a wave's end needs no stamp |
-| `tw.aerie.launch` | the youngest `MissileProjectile` in `projectiles().getProjectiles()` from this tower's centre (`homeX()`, `homeY()`) | `T - ticksAlive()` | 20 ticks | crowd, many | new accessor `ticksAlive()` |
+| `tw.aerie.launch` | a new `ticksSinceLaunched(T, 20)`, as the Mortar's `ticksSinceFired` | the launch's tick | 20 ticks | crowd, many | `AerieTower.act` keeps the tick where it launches and where it releases |
 | `tw.aerie.hit` | the last of a new `recentHits()` | its tick | 20 ticks | crowd, many | `AerieImpact.land` keeps a mark of place and tick |
 | `tw.obelisk.field` | a new `holdsAnyone()` | 0 | while | loop | an accessor over `fight.inside` |
-| `sp.thunderstrike` | the last of `scene().recentBolts()` with kind `THUNDERSTRIKE` | its `tick()` | 20 ticks | announcement | `BurstLightning.endFight` keeps the bolts |
+| `sp.thunderstrike` | the last of `scene().recentBolts()` with kind `THUNDERSTRIKE` | its `tick()` | while the bolt is kept, 60 ticks | announcement | `BurstLightning.endFight` keeps the bolts |
 | `sp.lightfall` | `lightfall().thrown()`, once `T` has reached its `landedAt()` | `landedAt()` | while it stands | announcement | as is |
 
 - The source of every row is the tower's cell. The place is the tower's own, and the mark's for a blast, a hit or a bolt.
 - **A missile's hit that a dodge turned away keeps no mark**, as `land` returns first.
 - Lost for good, and accepted: a Lightfall thrown on a wave's last tick, and the bullets still in the air then.
-- The projectiles are walked once and grouped by tower, not once a tower.
+- `MomentMemory` keeps a mark for 60 ticks: three seconds at normal, 0.18 s or about 11 pulses at super fast.
 
 ### Enemies
 
@@ -115,17 +124,42 @@ The source is the enemy's `id()`, which is never given twice (`EnemyRoster`). Th
 |---|---|---|---|---|---|---|
 | `ui.build` | a tower in `towers().all()` | its cell | 0 | while it stands | own act | as is |
 | `ui.upgrade` | `upgrades().owned().size()`, when above 0 | its cell | that count | while it stands | own act | as is. A tier's own node is never owned (`UpgradeTree.isGranted`), so a tier is not taken for a purchase |
-| `ui.tier` | `tierRise()` | its cell | `atTick()` | 20 ticks | announcement | as is: a tier opens by XP, not by a click |
+| `ui.tier` | `tierRise()`, once it has risen | its cell | `atTick()` | while the tower stands | announcement | as is: a tier opens by XP, not by a click |
 | `ui.sell` | `towers().departed()` | its cell | `atSeconds()` in milliseconds | 3 s, the roster's own | own act | as is: `noteDepartures` has stamped it before the frame |
-| `ui.refuse` | the payment: `EconomyListener.paymentRefused`, on either thread. A spell: `spells().bar()`, a slot's `refusals()` | 0; the slot's `source().key()` | queue; that count | -; always | own act | `GameSound` listens to the ledger |
-| `ui.spell.ready` | `spells().bar()`, a slot's `ready()`, when above 0 | the slot's `source().key()` | that count | while | announcement | as is |
-| `ui.click` | an `ActionListener` on every button | 0 | queue | - | own act | `ClickSounds` (T5) |
+| `ui.refuse` | the payment: `EconomyListener.paymentRefused`, on either thread. A spell: `spells().bar()`, a slot's `refusals()` | 0; the slot's `source().key()` | from the queue; that count | -; while the slot is there | own act | as is: `GameSound` listens to the ledger |
+| `ui.spell.ready`, a tower's | `spellCaster()`: `offer().readySince()`, when above 0 | its cell | that tick | while the tower has it | announcement | as is |
+| `ui.spell.ready`, the level's | `spells().bar()`, a slot of the level with `ready()` above 0 | the slot's `source().key()`, negated, so that it is no tower's cell | 0 | while ready | announcement | as is |
 
 - A purchase of several nodes in one click raises the count once: one sound.
-- A spell cast lowers `ready()`, which is silent, and its next charge raises it again.
+- **A ready spell is the tick its charge filled** (`AbilityCharge.readySince`), not the bar's count. So a tower that thaws is
+  silent, since its tick is the old one, and so is a Tether whose stock grows by one with each round won: the level's spells
+  count only as they become ready. A charge that a wave starts with has no tick, and is silent.
 - Building and selling a tower on one cell within one pulse would be missed. No hand does that.
 
-## Growing past 41
+## The rest The Storm Ridge can play: 48 more
 
-With Q16's ⭐ about 53 rows follow. A row needs a stamp or a state that says it. Where the code has none, the change is one
-more kept mark by `MomentMemory`, in the class that makes it happen, never a call to sound.
+Q16's ⭐. What each reads, how long it stands and what tells one from the next is in
+[`cue_sources_rest.md`](../../features/sound/study/cue_sources_rest.md), with file and line; this table adds the tier.
+
+| Tier | Ids |
+|---|---|
+| Own act (the player's spells) | `sp.longshot.shot`, `sp.stormcloud`, `sp.effigy`, `sp.airstrike`, `sp.soulhunt`, `sp.dragonflight`, `sp.whiteout`, `sp.eagles`, `sp.iceshockwave`, `sp.menhir` |
+| Announcement | `tw.stopped`, one entry a tower while it is jammed, blinded or frozen |
+| Crowd, every few seconds | `tw.sniper.ricochet`, `tw.sniper.execute`, `tw.sniper.snap`, `tw.burst.arc`, `tw.burst.soul`, `tw.burst.doombite`, `tw.burst.backlash`, `tw.shatter`, `tw.scorcher.leap`, `tw.aerie.release`, `tw.obelisk.shadow`, `tw.obelisk.rune`, `tw.obelisk.knell`, `tw.obelisk.yesterday`, `sp.shockwave`, `sp.hex`, `sp.whiteout.roar`, `sp.menhir.end`, `en.split`, `en.call`, `en.dodge`, `en.shield.break`, `en.cast` |
+| Loop | `sp.longshot.aim`, `loop.stormcloud`, `loop.scorcher.frost`, `loop.sundial`, `loop.zone.fire`, `loop.zone.tar`, `loop.zone.frost`, `loop.zone.fallout`, `loop.zone.flare`, `loop.jam`, `loop.enemy.aura`, `loop.blind`, `loop.zone.heal`, `loop.zone.haste` |
+
+- **Two need a change**, about 12 lines: `tw.aerie.release` a kept tick in `AerieTower`; `tw.obelisk.rune` a kept tick in
+  `ObeliskTower`, told by `RuneStriker`.
+- **Rows of the first set change with them:** `tw.scorcher.flame` skips the fuel `YETIS_BREATH`, which is
+  `loop.scorcher.frost`; `boss.thunder.rumble` and `loop.jam` divide the jammers by archetype.
+- `tw.stopped` can flicker at the edge of an aura. Its least gap answers that.
+- An own act of this table is a cast that a tick has already landed: a pause cannot delay it further.
+
+| Doubt, from the study | What is not known |
+|---|---|
+| `tw.obelisk.yesterday` | the state says that the day runs backward, not that anyone was set back. The second needs one more mark, about 4 lines |
+| `tw.burst.soul` | a burst that hurts nobody leaves nothing to read; whether it is drawn was not checked |
+| `loop.sundial` | whether the drawn shadow turns between waves, and so whether it should sound then |
+
+Each is settled in phase 10, before its cue gets a row. **A cue with no stamp anywhere** gets one more kept mark by
+`MomentMemory`, in the class that makes it happen, never a call to sound.
