@@ -181,7 +181,7 @@ All immutable, made on the game loop, read by the sound thread.
 
 | Type | Kind | Holds | Lines | Ph. |
 |---|---|---|---|---|
-| `SoundScene` | record | `int game`, `Situation situation`, `List<Sounding> soundings`, `boolean silent`. Factory `silent(int game)`: nothing sounds, the menu's scene too, and only what it makes says `silent`: a game's scene is never taken for it by what it holds (Fable review 1) | 35 | 1 |
+| `SoundScene` | record | `int game`, `Situation situation`, `List<Sounding> soundings`, `boolean silent`. Factories `of(game, situation, soundings)`, what a game was found to be like, and `silent(int game)`: nothing sounds, the menu's scene too, and only what it makes says `silent`: a game's scene is never taken for it by what it holds (Fable review 1) | 35 | 1 |
 | `Sounding` | record | `Cue cue`, `SoundSource source`, `OptionalLong number`, `OptionalDouble across`. Factories `happened(cue, source, number)` and `stands(cue, source)`; `at(double across)` places it | 60 | 1 |
 | `SoundSource` | sealed interface | whose sound it is: `Enemy(long id)`, `TowerCell(int x, int y)`, `Slot(String key)`, and `game()` for what has no owner | 40 | 1 |
 | `Cue` | enum | each sound's id and its `CueKind`: the first set's 56 values at once, 41 more in phase 11 as their sounds were kept (97 as built, 144 lines) | 110 | 1 |
@@ -215,12 +215,13 @@ builders are, so they keep nothing between pulses. The tables are built once by 
 | `TowerSoundings` | class, `TowerVisitor<Void>` | **only hands each tower to the reader of its kind**, as `td/ui/tower/TowerEffectFrameBuilder.java` does; makes the one `ShatterSoundings` that both readers of an ice tower ask | 90 | 6 |
 | `SniperSoundings`, `BurstSoundings`, `MortarSoundings`, `ScorcherSoundings`, `AerieSoundings`, `ObeliskSoundings` | 6 classes | one tower kind's shots, hits, loops and what its spells do after their cast. The Beacon has none since phase 11: all it sounds is its spell's cast, which is read as every cast is (as built: 61, 111, 37, 64, 37, 64 lines) | 70, 85, 60, 40, 50, 40 | 6 |
 | `ShatterSoundings` | class | `tw.shatter` from a tower's shatter marks, for both towers that shatter ice (24 lines) | - | 11 |
-| `ZoneSoundings` | class, with its table | the ground: a zone's kind → its loop; one entry a kind while a zone of it burns, at the mean of their places (59 lines) | - | 11 |
+| `ZoneSoundings` | class | the ground: one entry a kind while a zone of it burns, at the mean of their places | - | 11 |
+| `ZoneLoops` | table | a zone's `ZoneKind` → its loop | - | 11 |
 | `EnemySoundings` | class | deaths, leaks, casts, dodges; one look at each enemy | 110 | 6 |
 | `EnemyVoices` | table | `BodyArchetype` → its death cue and how it casts (`CastVoice`: in life, in death, at the wind-up); without a row, its death by rank and its casts as most cast (104 lines as built) | 70 | 6 |
 | `GroundAmbience` | table | `GroundMotif` → its loops and its scattered cue | 50 | 6 |
 | `TowerActSoundings` | class | what every kind shares: built, bought, tier, sold, spell ready; from phase 11 a spell cast by the player (`Tower.lastPlayerCast`) and a tower stopped | 110 | 7, 11 |
-| `SpellCues` | table | a spell's `Term` → its ready cue and, from phase 11, its cast cue | 55 | 7, 11 |
+| `SpellCues` | table | a spell's `Term` → its ready cue and, from phase 11, its cast cue. `SpellCuesTest` asks every spell a tower offers for its row | 55 | 7, 11 |
 | `TwinsFightReader` | class | the twins' cues and their `Fight`; takes the enemies and the standstill, not the world | 215 | 10 |
 
 ### `td.sound.mix`: 29 types, 2,730 lines
@@ -345,7 +346,7 @@ the mood of that frame, the scene. The first two are the calls `LoopDriver.rende
 | `ui/hud/PanelHeader` (356), `ui/hud/PanelGameConsole` | the right part grows by the new button; `setVoice` passes the voice on to the switches; the console's comment on the speed buttons' width | `setVoice` | +15, ±1 | 8 |
 | `ui/control/HudControls` | the sentence that names the kinds of control | | ±3 | 8 |
 | `checkstyle-imports.xml` | the map ([`sound/phases.md`](sound/phases.md)) | | +50 | 1 to 3 |
-| `checkstyle.xml` | `uiOnly` and `frameBuildLambda` widened; the control rule bans `new JSlider` and names four kinds (the owner's yes) | | ±8 | 1, 8 |
+| `checkstyle.xml` | `uiOnly` and `frameBuildLambda` widened (the second once more for `RenderPulse`, after Fable review 1); the control rule bans `new JSlider` and names four kinds (the owner's yes); from phase 11 the rule `castPayment`: a charge's payment is called by `AbilityBars` alone | | ±8, +11 | 1, 8, 11 |
 | `pom.xml` | the Vorbis decoder | | +6 | 2 |
 | `.gitattributes` | `*.wav binary`, `*.ogg binary` | | +3 | prep. |
 | `.claude/skills/jtd-run/Driver.java` | sets `jtd.sound=off` | `jtd.logTimestamp` | +1 | 3 |
@@ -374,7 +375,7 @@ the mood of that frame, the scene. The first two are the calls `LoopDriver.rende
   - **One place for a figure two readers worked out:** `obelisk/SunClock.ticksIntoDay` (the day's start; `ShadowCaster` uses it too) and
     `wave/WaveClock.tickOfWave` (`WaveAnnouncer` passes it on).
   - **A player's cast kept once** (`sound/scene.md`, "The rest"): `tower/AbilityBars.payForPlayerCast`, which spends the charge and keeps a
-    `CastMark`; `SpellHolder.lastPlayerCast` and `ComposedTower` hand it out; `ability/AbilityCharge` (Javadoc). Every payer calls it
+    `CastMark` (it reads the spell from the charge; the Scorcher, whose one charge serves every captive, names it); `SpellHolder.lastPlayerCast` and `ComposedTower` hand it out; `ability/AbilityCharge` (its payment is `payCast`, which the Checkstyle rule `castPayment` keeps to `AbilityBars`); `burst/BurstCasts` keeps the tower's last cast past a wave's end, as a mark. Every payer calls it
     where it called `spend()`: `aerie/AerieSpellCaster` (made in `AerieFactory`), `beacon/BeaconLightfall`, `burst/BurstSpellCaster`
     (made in `BurstTower`; `BurstClouds.formAt` answers where the cloud hangs), `mortar/MortarSpellCaster` (made in `MortarParts`;
     `AirStrike.fly` answers where the plane comes in), `obelisk/Menhir`, `scorcher/ScorcherSpellCaster` (`ScorcherTower`'s constructor
@@ -745,7 +746,7 @@ The two ADR numbers are the next free ones today, in the order the records are w
 | `docs/DESIGN.md` §2, §11 | the packages' rows, "outside" gains `sound`; the loader's exception | 1 to 3; 2 |
 | `CLAUDE.md`, "Working here" and "Threading" | in the budget line "frame build" becomes "frame build, the sound scene with it", and its rule on a slower build stays as it is; the sound thread's line | 1; 3 |
 | `td/sound/CLAUDE.md` | new: gaps and fades are counted in samples; what the parent map does not check of `listen`; a cue is a value, a row, a read and its files | 1 |
-| `td/tower/CLAUDE.md` | a kept mark outlives `endFight` (ADR 0021, 0027) | 6 |
+| `td/tower/CLAUDE.md` | a kept mark outlives `endFight` (ADR 0021, 0027); from phase 11 the sentence speaks of a moment the tower made, and the bar's sentence names `payForPlayerCast` | 6, 11 |
 | `docs/ARCHITECTURE.md` §3 and a new section | the two new threads, the scene's way | 3 |
 | `docs/TOOLING.md` | what the harness's rows cover, the preview, the properties, the dev row | 1, 2, 3, 5 |
 | `docs/GAMEPLAY.md`, the window's welcome text | the mute key; the controls; what is heard | 3, 8 |

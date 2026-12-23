@@ -94,7 +94,7 @@ final class SoundingList {
     }
 
     /** How far across the board the pixel {@code x} is; what is past an edge is at the edge. */
-    double across(double x) {
+    private double across(double x) {
         return Math.clamp(x / this.board.pixelWidth(), 0.0, 1.0);
     }
 

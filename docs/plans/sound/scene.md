@@ -55,13 +55,14 @@ preview's bytes; no rule of the mixer leans on it.
 **The mood comes from the finished frame:** which mood wins over the board, and so whether the rain is washed away, is worked out in
 `td.ui.board.BoardDarkClock` alone, so rain heard and rain seen cannot differ.
 
-**The three tables from a role to its cue** are each built once, by one factory call that lists its rows:
+**The four tables from a role to its cue** are each built once, by one factory call that lists its rows:
 
 | Table | Key | A row holds | Rows for the first set | Without a row |
 |---|---|---|---|---|
 | `GroundAmbience` | `GroundMotif` | the loops; the loops that stop while the board's black opens the ground; the scattered cue; the archetypes whose being listed silences that cue | `RAIN`: `amb.wind`; `amb.rain`; `amb.thunder.far`; `THUNDER` and `LIGHTNING` | no ambience |
 | `EnemyVoices` | `BodyArchetype` | how it sounds as it dies: a cue or nothing; the family of `lastAbilityCast()` that sounds, and its cue | `RAINCLOUD`: `en.raincloud.burst`; `RAINDROP`: `en.raindrop.death`; `GALE`: `en.gale.gust` for `SHOVE`, its death by rank; `THUNDER`, `LIGHTNING`: silent here | its death by rank: `ELITE` and above `en.death.big`, below it `en.death.small` |
-| `SpellCues` | a spell's `Term` | its ready cue and its cast cue | the eleven below | ready and cast in silence |
+| `SpellCues` | a spell's `Term` | its ready cue and its cast cue | the eleven below | ready and cast in silence; `SpellCuesTest` asks every spell a tower offers for its row |
+| `ZoneLoops` | a zone's `ZoneKind` | its loop | none: the ground's loops came in phase 11 | silent ground |
 
 **What `listen` obeys**, as the frame builders do: no lambda, stream, `forEach` or `Optional.map`; an `Optional` read with `isPresent()` and `get()`; no
 field that outlives a pulse; only accessors that the frame build may read on the game loop.
@@ -253,14 +254,15 @@ read: `tw.obelisk.rune`, `en.shield.break`, `loop.jam`, `loop.enemy.aura`, `loop
 | Crowd, every few seconds | `tw.sniper.ricochet`, `tw.sniper.execute`, `tw.sniper.snap`, `tw.aerie.release`, `tw.burst.doombite`, `tw.burst.backlash`, `tw.shatter`, `tw.scorcher.leap`, `tw.obelisk.shadow`, `tw.obelisk.knell`, `tw.obelisk.yesterday`, `sp.shockwave`, `sp.hex`, `sp.whiteout.roar`, `sp.menhir.end`, `en.split`, `en.call`, `en.dodge`, `en.cast`; not kept yet: `tw.obelisk.rune`, `en.shield.break` |
 | Loop | `sp.longshot.aim`, `loop.stormcloud`, `loop.scorcher.frost`, `loop.sundial`, `loop.zone.fire`, `loop.zone.frost`, `loop.zone.fallout`, `loop.zone.flare`, `loop.blind`, `loop.zone.heal`, `loop.zone.haste`; not kept yet: `loop.zone.tar`, `loop.jam`, `loop.enemy.aura` |
 
-- **A player's cast is kept once, and heard from there.** `AbilityBars.payForPlayerCast` is the one place a player's spell is paid for: it
-  spends the charge and keeps a `CastMark` (the spell's `Term`, where the board first shows the cast, the tick) by `MomentMemory`. `Tower`
+- **A player's cast is kept once, and heard from there.** `AbilityBars.payForPlayerCast` is the one place a player's spell is paid for (the Checkstyle rule `castPayment` keeps the charge's own
+  payment, `AbilityCharge.payCast`, to that class): it spends the charge and keeps a `CastMark` (the spell's `Term`, where the board first shows the cast, the tick) by `MomentMemory`. `Tower`
   hands it out (`lastPlayerCast`), and `TowerActSoundings` lists it once, by the cast cue of the spell's row in `SpellCues`. The ten own acts
   above and the first set's `sp.lightfall` are read so; a Long Shot pays, and so sounds, as its shot fires. The bars are not renewed by a
   wave, so **a cast on its wave's last tick is heard**. Reading a cast from what the spell made (a cloud, a hold, a plane, a stone) was
   built first and failed three reviews: the wave's end drops what was made before any pulse sees it.
 - **What a spell does later is read in its kind's reader:** the aim's and the cloud's loops, `tw.scorcher.leap`, `sp.whiteout.roar`,
-  `sp.menhir.end`. `sp.hex` and `sp.shockwave` are casts the tower makes in its own turn, read from the Burst's own last cast and its bolts.
+  `sp.menhir.end`. `sp.hex` and `sp.shockwave` are casts the tower makes in its own turn, read from the Burst's own last cast and its bolts; that last cast
+  is a kept mark too (`BurstCasts`), so a Hex thrown on a wave's last tick is heard and its pose plays out.
 - **One kept tick more in the game:** `tw.aerie.release`, kept in `AerieTower.act` where it calls `release` (`ticksSinceReleased`).
   `ticksSinceStirred` does not serve, since it also counts spells and the Alarm. `tw.obelisk.rune` would need a tick told by `RuneStriker`,
   about 8 lines: not built while the sound is not kept.
@@ -270,7 +272,7 @@ read: `tw.obelisk.rune`, `en.shield.break`, `loop.jam`, `loop.enemy.aura`, `loop
 - **`tw.burst.arc` also reads the bolts of the kinds `ARC` and `CLOUD`.** A Static discharge and a Soulbrand burst are not heard as such:
   a spirit flies home from every stone, so nothing the game keeps tells them from a stone (`TODO.md`).
 - **`tw.shatter`** is listed by `ShatterSoundings`, which the Aerie's and the Scorcher's reader ask with their tower's marks.
-- **The ground has a reader, `ZoneSoundings`:** a row a kind; one entry a kind while a zone of it `isBurning()`, at the mean place of those
+- **The ground has a reader, `ZoneSoundings`:** a row of `ZoneLoops` a kind; one entry a kind while a zone of it `isBurning()`, at the mean place of those
   zones, from `SoundSource.game()`. Ground is listed from the tick it is laid, up to 6 ticks before the board draws it in place of its
   blast: accepted, since the blast shows where it lies.
 - **`tw.stopped`:** one entry a tower while it is frozen, or, while a wave is out, jammed or blinded: a field that fades after a wave's end

@@ -97,9 +97,9 @@ class SceneFollowerTest {
     void anEmptyPausedGameOnPlainGroundIsHeardSoTheFirstActInItStarts() {
         Situation paused = Situation.at(GroundMotif.NONE).withSpeed(TickSpeed.PAUSED.multiplier());
         this.startsOf(SoundScene.silent(1));
-        this.startsOf(new SoundScene(1, paused, List.of()));
+        this.startsOf(SoundScene.of(1, paused, List.of()));
 
-        assertThat(this.startsOf(new SoundScene(1, paused, List.of(happened(1))))).containsExactly(happened(1));
+        assertThat(this.startsOf(SoundScene.of(1, paused, List.of(happened(1))))).containsExactly(happened(1));
     }
 
     @ParameterizedTest
@@ -216,7 +216,7 @@ class SceneFollowerTest {
     }
 
     private static SoundScene scene(int game, Sounding... soundings) {
-        return new SoundScene(game, Situation.at(GroundMotif.NONE), List.of(soundings));
+        return SoundScene.of(game, Situation.at(GroundMotif.NONE), List.of(soundings));
     }
 
     private static Sounding happened(long number) {

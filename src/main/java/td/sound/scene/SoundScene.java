@@ -22,8 +22,8 @@ public record SoundScene(int game, Situation situation, List<Sounding> soundings
     }
 
     /** What a game was found to be like, whatever it holds. */
-    public SoundScene(int game, Situation situation, List<Sounding> soundings) {
-        this(game, situation, soundings, false);
+    public static SoundScene of(int game, Situation situation, List<Sounding> soundings) {
+        return new SoundScene(game, situation, soundings, false);
     }
 
     /** Nothing sounds, as in the menu. */

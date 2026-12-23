@@ -50,7 +50,7 @@ public final class CrowdAtThreeSpeeds implements SceneScripts.Script {
         for (int i = Math.max(0, begun - LISTED); i < begun; i++) {
             heard.add(Sounding.happened(CROWD.get(i % CROWD.size()), new SoundSource.Enemy(i), i).at((i % 10) / 10.0));
         }
-        return new SoundScene(1, Situation.at(GroundMotif.RAIN).withWave(WaveStage.RUNNING).withSpeed(SPEEDS.get(part).multiplier()), heard);
+        return SoundScene.of(1, Situation.at(GroundMotif.RAIN).withWave(WaveStage.RUNNING).withSpeed(SPEEDS.get(part).multiplier()), heard);
     }
 
     @Override

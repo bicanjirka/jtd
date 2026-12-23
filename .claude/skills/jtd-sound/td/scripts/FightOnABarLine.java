@@ -36,7 +36,7 @@ public final class FightOnABarLine implements SceneScripts.Script {
         WaveStage stage = WAVES.stream().anyMatch(wave -> wave.holds(frame)) ? WaveStage.RUNNING : WaveStage.BUILDING;
         Optional<Fight> fight = FIGHTS.stream().filter(span -> span.holds(frame)).findFirst()
                 .map(_ -> new Fight(FightStage.STANDS, 0, Set.of(FightVoice.FIRST, FightVoice.SECOND)));
-        return new SoundScene(1, Situation.at(GroundMotif.RAIN).withWave(stage).withFight(fight), List.of());
+        return SoundScene.of(1, Situation.at(GroundMotif.RAIN).withWave(stage).withFight(fight), List.of());
     }
 
     @Override

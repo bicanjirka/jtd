@@ -49,7 +49,7 @@ public final class NukeInTheRain implements SceneScripts.Script {
             heard.add(Sounding.happened(Cue.TW_MORTAR_NUKE, OTHER_MORTAR, 1).at(0.8));
         }
         Situation situation = Situation.at(GroundMotif.RAIN);
-        return new SoundScene(1, seconds >= WAVE_AT ? situation.withWave(WaveStage.RUNNING) : situation, heard);
+        return SoundScene.of(1, seconds >= WAVE_AT ? situation.withWave(WaveStage.RUNNING) : situation, heard);
     }
 
     @Override

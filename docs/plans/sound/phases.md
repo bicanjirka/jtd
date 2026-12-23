@@ -237,7 +237,7 @@ stopped tower; a player's cast kept once). What each sound reads is in [`scene.m
 - **Proved by:** every one of the 41 is in some preview's list at least once (checked at the join over `UpgradesAtWork`, `EaglesAtTheExit`,
   `SpellsOfTheStones`, `StoppedTowers`, `SpellsAsTheWaveEnds` and a play of rounds 10 and 11). All eleven spells cast on a wave's last tick
   are listed once, at normal speed and at super fast. A film of a wave's last moment for each of the five marks, looked at by its builder.
-  Tests: no sounding of any cue from a hidden heir; the ground's loops; the kept marks of the Aerie, the Obelisk, the Burst and the
+  Tests: no sounding of any cue from a hidden heir; every spell a tower offers has its row of sounds; the kept marks of the Aerie, the Obelisk, the Burst and the
   Scorcher's ice; a Lightfall, a Menhir, a Storm Cloud and an Effigy leave their bar empty. The harness is read in phase 12.
 
 ## Phase 12: wrap-up

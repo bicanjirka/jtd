@@ -128,7 +128,7 @@ The numbers follow the order in which the records are written; the last on `main
 
 **D8. Roles map to cues in `listen`, numbers to cues in `mix`.**
 - Context: an enemy's body, a ground's motif and a spell's term are the world's words; `mix` may not know the world.
-- Decision: three tables in `listen`, each one factory call; `CueRules` and `MusicSets` in `mix`. `GroundMotif` lies in `td.board`, a leaf, so `MusicSets` may name it. The moment of silence before the
+- Decision: tables in `listen`, each one factory call (three for the first set, a fourth for the ground in phase 11); `CueRules` and `MusicSets` in `mix`. `GroundMotif` lies in `td.board`, a leaf, so `MusicSets` may name it. The moment of silence before the
   Nuke is a figure in its row: one user, on purpose, since the other way names the Nuke in the mixer's code.
 - Rejected: *one table for both*: the mixer would import enemies and spells. *A branch for each in the readers*: a second level's ambience would be code (ADR 0018).
 - Consequences: a new enemy's voice or a level's ambience is a row in one place and its cue's row in the other.

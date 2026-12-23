@@ -25,7 +25,7 @@ public final class StemComesLate implements SceneScripts.Script {
     @Override
     public SoundScene sceneAt(long frame) {
         this.now = frame;
-        return new SoundScene(1, Situation.at(GroundMotif.RAIN), List.of());
+        return SoundScene.of(1, Situation.at(GroundMotif.RAIN), List.of());
     }
 
     @Override

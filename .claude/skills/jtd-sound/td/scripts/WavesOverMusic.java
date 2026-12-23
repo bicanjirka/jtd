@@ -28,7 +28,7 @@ public final class WavesOverMusic implements SceneScripts.Script {
     @Override
     public SoundScene sceneAt(long frame) {
         WaveStage stage = WAVES.stream().anyMatch(wave -> wave.isOutAt(frame)) ? WaveStage.RUNNING : WaveStage.BUILDING;
-        return new SoundScene(1, Situation.at(GroundMotif.RAIN).withWave(stage), List.of());
+        return SoundScene.of(1, Situation.at(GroundMotif.RAIN).withWave(stage), List.of());
     }
 
     @Override

@@ -163,7 +163,7 @@ class CueAdmissionTest {
             starts.add(Sounding.happened(cue, SoundSource.game(), this.block));
         }
         Situation situation = Situation.at(GroundMotif.NONE).withSpeed(this.speed);
-        SoundScene scene = new SoundScene(this.game, situation, List.of());
+        SoundScene scene = SoundScene.of(this.game, situation, List.of());
         this.follower.follow(scene, BLOCK, starts);
         this.admission.admit(starts, scene, BANK, (long) this.block * BLOCK);
         List<Cue> begun = starts.stream().map(Sounding::cue).toList();

@@ -24,7 +24,7 @@ public final class ThunderLeavesTheScene implements SceneScripts.Script {
     public SoundScene sceneAt(long frame) {
         Situation situation = Situation.at(GroundMotif.RAIN).withWave(WaveStage.RUNNING);
         boolean listed = frame < LEAVES_AT * Sample.FRAMES_PER_SECOND;
-        return new SoundScene(GAME, situation, listed ? List.of(Sounding.stands(Cue.AMB_THUNDER_FAR, SoundSource.game())) : List.of());
+        return SoundScene.of(GAME, situation, listed ? List.of(Sounding.stands(Cue.AMB_THUNDER_FAR, SoundSource.game())) : List.of());
     }
 
     @Override

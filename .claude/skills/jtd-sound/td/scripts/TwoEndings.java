@@ -49,7 +49,7 @@ public final class TwoEndings implements SceneScripts.Script {
         if (seconds >= VICTORY_AT) {
             heard.add(Sounding.stands(Cue.SIG_VICTORY, SoundSource.game()));
         }
-        return new SoundScene(1, Situation.at(GroundMotif.RAIN).withEnding(seconds >= VICTORY_AT ? Ending.WON : Ending.NONE), heard);
+        return SoundScene.of(1, Situation.at(GroundMotif.RAIN).withEnding(seconds >= VICTORY_AT ? Ending.WON : Ending.NONE), heard);
     }
 
     private static SoundScene lost(double seconds) {
@@ -60,7 +60,7 @@ public final class TwoEndings implements SceneScripts.Script {
         } else {
             heard.add(Sounding.stands(Cue.SIG_LIFE_LAST, SoundSource.game()));
         }
-        return new SoundScene(2, Situation.at(GroundMotif.RAIN).withEnding(seconds >= DEFEAT_AT ? Ending.LOST : Ending.NONE), heard);
+        return SoundScene.of(2, Situation.at(GroundMotif.RAIN).withEnding(seconds >= DEFEAT_AT ? Ending.LOST : Ending.NONE), heard);
     }
 
     @Override

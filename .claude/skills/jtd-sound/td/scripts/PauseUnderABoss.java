@@ -45,7 +45,7 @@ public final class PauseUnderABoss implements SceneScripts.Script {
             heard.add(Sounding.happened(Cue.UI_SELL, SoundSource.game(), acts));
         }
         boolean paused = seconds >= PAUSED_AT && seconds < GOES_ON_AT;
-        return new SoundScene(1, Situation.at(GroundMotif.RAIN).withWave(WaveStage.RUNNING)
+        return SoundScene.of(1, Situation.at(GroundMotif.RAIN).withWave(WaveStage.RUNNING)
                 .withSpeed((paused ? TickSpeed.PAUSED : TickSpeed.NORMAL).multiplier()), heard);
     }
 

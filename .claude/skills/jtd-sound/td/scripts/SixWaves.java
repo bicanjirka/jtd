@@ -49,7 +49,7 @@ public final class SixWaves implements SceneScripts.Script {
             heard.add(Sounding.happened(CUES.get(second % CUES.size()), new SoundSource.Enemy(second), second)
                     .at(into / (double) SECONDS_A_WAVE));
         }
-        return new SoundScene(1, Situation.at(GroundMotif.RAIN).withWave(out ? WaveStage.RUNNING : WaveStage.BUILDING), heard);
+        return SoundScene.of(1, Situation.at(GroundMotif.RAIN).withWave(out ? WaveStage.RUNNING : WaveStage.BUILDING), heard);
     }
 
     @Override

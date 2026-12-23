@@ -45,7 +45,7 @@ public final class StandstillThenWeather implements SceneScripts.Script {
             heard.add(Sounding.stands(Cue.AMB_THUNDER_FAR, SoundSource.game()));
         }
         boolean stands = isWithin(seconds, LOOPS_STAND_AT, LOOPS_GO_ON_AT) || isWithin(seconds, RAIN_STANDS_AT, RAIN_GOES_ON_AT);
-        return new SoundScene(1, Situation.at(GroundMotif.RAIN).withWave(WaveStage.RUNNING).withStandstill(stands), heard);
+        return SoundScene.of(1, Situation.at(GroundMotif.RAIN).withWave(WaveStage.RUNNING).withStandstill(stands), heard);
     }
 
     private static boolean isWithin(double seconds, double from, double to) {

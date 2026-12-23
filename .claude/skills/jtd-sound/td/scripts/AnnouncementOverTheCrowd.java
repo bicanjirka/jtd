@@ -57,7 +57,7 @@ public final class AnnouncementOverTheCrowd implements SceneScripts.Script {
         if (seconds >= OVER_BOTH_AT) {
             heard.add(Sounding.happened(AUDIBLE_ONE, new SoundSource.TowerCell(1, 1), 1));
         }
-        return new SoundScene(1, Situation.at(GroundMotif.RAIN).withWave(WaveStage.RUNNING), heard);
+        return SoundScene.of(1, Situation.at(GroundMotif.RAIN).withWave(WaveStage.RUNNING), heard);
     }
 
     @Override

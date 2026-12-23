@@ -19,6 +19,7 @@ import td.ui.hud.GameScreen;
 import td.ui.hud.KeyEventRouter;
 import td.ui.hud.LevelQuestions;
 import td.ui.hud.PanelTowerInfo;
+import td.ui.hud.SoundSwitches;
 import td.ui.render.AsciiBoardRenderer;
 import td.ui.render.InfoSheet;
 import td.ui.render.RenderFrame;
@@ -157,7 +158,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
             settings.keep(PlayerSettings.BOARD_READOUTS, readouts.word());
         });
         this.screen.header().switches().boardReadouts().restore(settings.kept(PlayerSettings.BOARD_READOUTS));
-        var soundSwitches = this.screen.header().switches().sound();
+        SoundSwitches soundSwitches = this.screen.header().switches().sound();
         soundSwitches.onMute(this.sound::toggleMuted);
         soundSwitches.onMusicVolume(this.sound::setMusicVolume);
         soundSwitches.onEffectsVolume(this.sound::setEffectsVolume);

@@ -16,6 +16,7 @@ public final class SoundSceneBuilder {
     private final GroundAmbience ambience = GroundAmbience.builtIn();
     private final EnemyVoices voices = EnemyVoices.builtIn();
     private final SpellCues spells = SpellCues.builtIn();
+    private final ZoneLoops ground = ZoneLoops.builtIn();
 
     public SoundSceneBuilder(GameWorld world) {
         this.world = world;
@@ -29,7 +30,7 @@ public final class SoundSceneBuilder {
         // After a loss what still flies and burns goes on unheard, and nothing is built, bought or sold.
         if (sight.round().ending() != Ending.LOST) {
             new TowerSoundings(this.world.waves().clock(), heard).list(this.world.towers().all());
-            new ZoneSoundings(this.world.zones(), heard).list();
+            new ZoneSoundings(this.world.zones(), this.ground, heard).list();
             new TowerActSoundings(this.world.towers(), this.world.waves().clock(), this.spells, heard).list();
         }
         new EnemySoundings(this.world.enemies(), this.voices, sight.round(), heard).list();
@@ -37,6 +38,6 @@ public final class SoundSceneBuilder {
         if (sight.round().ending() != Ending.LOST) {
             twins.list();
         }
-        return new SoundScene(sight.game(), new SituationReader(this.world, twins).read(sight), heard.all());
+        return SoundScene.of(sight.game(), new SituationReader(this.world, twins).read(sight), heard.all());
     }
 }
