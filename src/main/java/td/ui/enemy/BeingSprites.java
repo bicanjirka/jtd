@@ -154,9 +154,12 @@ final class BeingSprites {
         placed(g2, body, design, placement(body), Flat.of(color), SceneLight.none(), alpha);
     }
 
-    /** {@code body} burning in {@code heat}, in the pose it is drawn in now, laid over its own picture. */
+    /** {@code body} burning in {@code heat}, in the pose it is drawn in now, laid over its own picture and as cloaked as it. */
     static void paintHeat(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, Heat heat, SceneLight light) {
-        placed(g2, body, design, placement(body), heat, light, 1f);
+        float visibility = 1f - body.cloakProgress();
+        if (visibility > 0f) {
+            placed(g2, body, design, placement(body), heat, light, visibility);
+        }
     }
 
     /** What {@code body} covers on the board, in board pixels, for what is laid over it. */
