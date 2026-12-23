@@ -198,8 +198,8 @@ final class BeingSprites {
     }
 
     /**
-     * {@code body} in the pose it is drawn in now, its solid picture with a rim of {@code rgb} on its outline, laid over
-     * its own picture {@code alpha} opaque.
+     * The rim of {@code rgb} on {@code body}'s outline in the pose it is drawn in now, alone, laid over its own picture
+     * {@code alpha} opaque.
      */
     static void paintRimmed(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, int rgb, SceneLight light, float alpha) {
         placed(g2, body, design, placement(body), new Rimmed(rgb), light, alpha);
