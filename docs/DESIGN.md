@@ -106,7 +106,7 @@ What each package hides today:
 | `sound.scene` | what a moment's sound consists of, as values |
 | `sound.listen` | where in the world each sound is read |
 | `sound.mix` | what is heard of a scene: policy, music, arithmetic |
-| `sound.play` | the machine: files, decoder |
+| `sound.play` | the machine: the thread that plays, the audio line and what stands in for it, files, decoder |
 | `util` | thread, tick and chance primitives, and the startup failure |
 | `key` | the game's keys as values, apart from the keyboard events that carry them |
 | `world` | which collaborators exist, and the level they are loaded with |

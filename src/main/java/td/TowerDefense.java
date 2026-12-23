@@ -72,6 +72,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private final String statusMessage = welcomeText();
 
     private final LoopDriver<RenderFrame> driver;
+    private final GameSound sound;
     private final LevelLifecycle lifecycle;
     private final GameScreen screen;
     private final BoardPointer pointer;
@@ -118,6 +119,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 new ShowLengths<>(TurnLengths::seconds,
                         time -> EndingLengths.readTicks(List.of(this.gameWorld.enemies().getEnemies()), time),
                         frame -> frame.dark().isSettled()));
+        PlayerSettings settings = PlayerSettings.inSaveFolder();
+        this.sound = new GameSound(this.driver::scene, settings);
         this.lifecycle = new LevelLifecycle(this.driver.loop(), SwingUtilities::invokeLater);
         this.transport = new TransportControl(this::showPace, this.driver.loop()::requestStep,
                 this.engine::isWaveReady, this.engine::requestNextWave, this.gameWorld.phaseTurn()::skip,
@@ -130,7 +133,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 new KeyCommandRunner.LevelKeys(this.screen.levelSelect()::startByKey, this::requestReturnToMenu,
                         this::requestRestartWave, new KeyCommandRunner.SwitchKeys(
                                 this.screen.header().switches().damageNumbers()::cycle,
-                                this.screen.header().switches().boardReadouts()::cycle)),
+                                this.screen.header().switches().boardReadouts()::cycle, this.sound::toggle)),
                 new KeyCommandRunner.DevKeys(this::toggleDevPanel, this.screen.dev()::revealChips),
                 new KeyCommandRunner.ShopKeys(this.screen.console()::buySingles,
                         type -> this.screen.toolbar().shop().doPlace(type.ordinal()), this::cancelPlacing,
@@ -144,7 +147,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.header().onSuperFast(() -> this.transport.playAt(TickSpeed.SUPER_FAST));
         this.screen.header().onMenu(this::requestReturnToMenu);
         this.screen.header().onRestart(this::requestRestartWave);
-        PlayerSettings settings = PlayerSettings.inSaveFolder();
         this.screen.header().switches().damageNumbers().onChoice(mode -> {
             this.boardRenderer.damageNumbers().setMode(mode);
             settings.keep(PlayerSettings.DAMAGE_NUMBERS, mode.word());
@@ -204,6 +206,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 Every button shows its key in its corner.
 
                 esc - cancel placing
+                v - sound on or off
                 ctrl+shift+d - dev panel""";
     }
 
@@ -265,6 +268,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.setWavePreview();
         this.transport.setSpeed(TickSpeed.NORMAL);
         this.lifecycle.start();
+        this.sound.start();
         this.requestFocusInWindow();
     }
 
@@ -420,9 +424,10 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         SwingUtilities.invokeLater(this::updateInfo);
     }
 
-    /** Any purchase refused for want of cash, a tower or an upgrade, by click or key, flashes the cash icon. */
+    /** Any purchase refused for want of cash, a tower or an upgrade, by click or key, flashes the cash icon and is heard. */
     @Override
     public void paymentRefused() {
+        this.sound.paymentRefused();
         SwingUtilities.invokeLater(this.screen.header()::cashRefused);
     }
 

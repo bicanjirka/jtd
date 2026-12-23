@@ -49,12 +49,13 @@ final class KeyCommandRunner {
     }
 
     /**
-     * What a key asks of the header's switches.
+     * What a key asks of what is shown and heard.
      *
      * @param cycleDamageNumbers switches the damage numbers to the next of Off, Auto and All
      * @param cycleReadouts      switches the board readouts to their next mode
+     * @param toggleSound        turns the sound off, or on again
      */
-    record SwitchKeys(Runnable cycleDamageNumbers, Runnable cycleReadouts) {
+    record SwitchKeys(Runnable cycleDamageNumbers, Runnable cycleReadouts, Runnable toggleSound) {
     }
 
     /**
@@ -158,6 +159,7 @@ final class KeyCommandRunner {
             case HIDE_DEV_CHIPS -> this.dev.revealChips().accept(false);
             case CYCLE_DAMAGE_NUMBERS -> this.level.switches().cycleDamageNumbers().run();
             case CYCLE_READOUTS -> this.level.switches().cycleReadouts().run();
+            case TOGGLE_SOUND -> this.level.switches().toggleSound().run();
         }
         return true;
     }

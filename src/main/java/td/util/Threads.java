@@ -8,6 +8,9 @@ package td.util;
 public final class Threads {
 
     public static final String GAME_LOOP = "game-loop";
+    public static final String SOUND = "sound";
+    public static final String SOUND_LOADER = "sound-loader";
+    public static final String SOUND_WATCH = "sound-watch";
 
     private static final String EDT_PREFIX = "AWT-EventQueue";
 

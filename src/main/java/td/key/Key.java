@@ -15,7 +15,8 @@ public enum Key {
     CONFIRM,
     CANCEL,
     NUMBERS,
-    BOARD_READOUTS;
+    BOARD_READOUTS,
+    SOUND;
 
     /** The letters that buy tier 0 to IV's singles for the selected tower, in tier order. */
     private static final String SINGLES = "asdfg";

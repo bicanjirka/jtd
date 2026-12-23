@@ -18,8 +18,10 @@ public final class SceneScripts {
     }
 
     /**
-     * What is rendered: scenes over time, counted in frames of the finished sound from 0. A script is asked in the order
-     * of time, so it may keep what it has come to.
+     * What is rendered: scenes over time, counted in frames of the finished sound from 0. Each method is asked in the order
+     * of time, so it may keep what it has come to. Scenes may be asked for long before their moment; whatever
+     * else is asked of a moment comes after every scene before it. So the other methods may lean on the scenes made so far,
+     * and a scene never on them.
      */
     public interface Script {
 

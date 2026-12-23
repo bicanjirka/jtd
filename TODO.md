@@ -589,12 +589,21 @@ The build then fails on a test that proves nothing wrong.
 - **Approach:** find what its first run waits for (the catalogue's first load, by the look of it) and load that once
   for the class, outside the case's limit; not a longer limit.
 
+### A gap in the sound lasts longer than the late block
+
+After the audio line ran dry, its next write took 80 to 274 ms on the machine it was measured on (stalls of
+30 ms and more made on purpose), so what is heard has a hole far longer than the late block.
+
+- **Where:** `td.sound.play.LineOutput` (the buffer), `SoundThread.noteGap`, which finds the late block.
+- **Approach:** only once late blocks are seen in play: try a larger buffer against the delay it adds, or flush the line
+  after a gap. `td.SoundPreview` with `line` counts the late blocks and prints the delay.
+
 ### Two files are excused a Checkstyle rule
 
 **Where:** `checkstyle-debts.xml`. No line may be added. The delegates' findings are in
 `docs/plans/shipped/quality/reports/`.
-**Approach:** accepted, not to be paid: `td.TowerDefense` (`fanOut` 40) is the composition root of the window and
-what is left is wiring; `td.ui.render.DrawHeight` (`fanOut` 59) has one exhaustive switch over every draw record as
+**Approach:** accepted, not to be paid: `td.TowerDefense` (`fanOut` 46) is the composition root of the window and
+what is left is wiring; `td.ui.render.DrawHeight` (`fanOut` 98) has one exhaustive switch over every draw record as
 its job. Their lines stay as the record of the exception; do not add to either.
 
 ### Three tower painters each keep a being's art id their own way

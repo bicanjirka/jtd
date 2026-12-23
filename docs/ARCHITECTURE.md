@@ -71,18 +71,44 @@ Records: [0007](adr/0007-owner-publishes-snapshots.md).
 flowchart LR
     subgraph loop[game-loop thread]
         tick[GameEngine.doTick]
-        build[BoardRenderer.buildFrame]
+        subgraph pulse[RenderPulse.run]
+            build[BoardRenderer.buildFrame]
+            listen[SoundSceneBuilder]
+        end
+        driver[LoopDriver]
     end
     subgraph edt[EDT]
         input[clicks: place, sell, upgrade]
         paint[paintBoard]
         panels[side panels]
     end
+    subgraph sound[sound thread]
+        desk[SoundDesk.next]
+        output[RetryingOutput.write]
+    end
+    subgraph loader[sound-loader thread]
+        decode[SampleLoader]
+    end
+    subgraph watcher[sound-watch thread]
+        watch[RetryingOutput.watch]
+    end
+    scene[(SoundScene<br/>one volatile)]
+    bank[(SoundBank<br/>one volatile)]
+    levels[(SoundLevels<br/>one volatile)]
+    asked[(SoundRequest<br/>one queue)]
+    driving[(the line and since when<br/>one volatile)]
+    listen --> driver -->|publishes| scene -->|reads| desk
+    desk --> output -->|publishes| driving -->|reads| watch
+    watch -.->|closes a line that hangs| output
+    input -->|mute key| levels -->|reads| desk
+    ledger -.->|a refused payment| asked -->|drains| desk
+    desk -->|names wanted| decode -->|publishes| bank -->|reads| desk
     frame[(RenderFrame<br/>one volatile)]
     stats[(TowerStats<br/>one volatile per tower)]
     cells[(cells)]
     ledger[(EconomyLedger<br/>computes under its lock)]
-    tick --> build -->|publishes| frame -->|reads| paint
+    tick --> build --> listen
+    build --> driver -->|publishes| frame -->|reads| paint
     input -->|recalculates| stats
     tick -->|statuses| stats
     stats -->|reads| tick
@@ -109,6 +135,11 @@ flowchart LR
   build resolves through `PlayerSpells.sight` exactly as a cast would; whether that last aim would land comes back as an
   independent scalar, so a click on a red aim casts nothing. A view setting the frame
   build reads (the cell grid, the damage numbers' mode, the board readouts) is an independent scalar the EDT sets.
+- The sound thread reads the newest scene and levels for each block it makes and never hands the game anything. The loader's
+  thread only decodes.
+- The watch has a thread of its own, since a driver that hangs may hold it for good. It reads what the sound thread asks of the
+  driver (to open, to play, to close) as one object together with since when, tells in the log of a call that hangs, and then
+  closes the line if one plays (§10).
 - Records: [0007](adr/0007-owner-publishes-snapshots.md).
 
 ## 4. The world
@@ -312,7 +343,9 @@ flowchart LR
   wave tick for tick. The engine keeps one as each wave is sent, the checkpoint a restart puts
   back, and the balance tools start plays from saves.
 - **Previews.** The `jtd-run` skill's `PreviewBoard` and `PreviewEnemy` render a board or an enemy
-  to PNG, headless; `PreviewBoard` also films a stage of its own, and `LookFilm` one look over its progress.
+  to PNG, headless; `PreviewBoard` also films a stage of its own, and `LookFilm` one look over its progress. The
+  `jtd-sound` skill's `SoundPreview` renders scenes or a real play to a file through the game's own desk, or runs them
+  through its sound thread, unheard.
 - Logs: one file per run under `logs/`. Tests log quietly.
 - Records: [0039](adr/0039-balance-is-measured-in-stages-on-one-scale.md),
   [0021](adr/0021-a-wave-starts-from-its-save.md),
@@ -328,3 +361,28 @@ flowchart LR
   [0013](adr/0013-style-stated-in-repo.md),
   [0014](adr/0014-narrow-factories-and-shared-fixtures.md),
   [0020](adr/0020-design-docs-family.md).
+
+## 10. A sound
+
+```
+RenderPulse.run                                      on game-loop, right after the frame build
+    -> SoundSceneBuilder, one reader per subject     what can be heard now, and the situation
+    -> SoundScene (immutable), published by LoopDriver
+SoundThread, a block at a time                       on sound
+    -> SoundDesk.next(scene, levels, block)          follows the scenes, starts and ends voices, sums them
+    -> RetryingOutput                                paces the thread
+        -> LineOutput                                the machine's audio line, while there is one
+        -> NullOutput                                the same pace, unheard
+```
+
+- `td.sound.scene` holds the values, `td.sound.listen` reads them from the world, `td.sound.mix` decides what is heard and knows
+  no thread, file or device, and `td.sound.play` is the machine. Nothing in the engine or the domain knows of sound.
+- What sounds once starts as it appears in a scene or as its number rises; what loops sounds while it is listed. So sound that is
+  muted, or has no device, runs on underneath and never bursts when it comes back.
+- `GameSound` is what `TowerDefense` holds of it: it starts the sound thread and the watch with the first level, takes the mute key, puts a
+  refused payment into the queue, and fades the sound out as the program exits.
+- A line that fails, hangs or got no block while the machine slept is closed, and another is tried for; until one opens the blocks go to
+  the null output. A driver that never answers again costs the sound of that run and one warning in the log, and the game goes on. A tool sets `jtd.sound=off` and has the null output for good.
+- `SampleLoader` decodes the files of `src/main/resources/sound` as the desk asks for them by name, and keeps them.
+- Records: [0054](adr/0054-sound-ships-as-finished-files.md),
+  [0055](adr/0055-a-sound-scene-is-described-then-played.md).

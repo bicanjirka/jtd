@@ -23,7 +23,8 @@ public enum GameKey {
     CONFIRM("↵", KeyEvent.VK_ENTER),
     CANCEL("Esc", KeyEvent.VK_ESCAPE),
     NUMBERS("N", KeyEvent.VK_N),
-    BOARD_READOUTS("B", KeyEvent.VK_B);
+    BOARD_READOUTS("B", KeyEvent.VK_B),
+    SOUND("V", KeyEvent.VK_V);
 
     private final String chip;
     private final int[] keyCodes;
@@ -67,6 +68,7 @@ public enum GameKey {
             case CANCEL -> Key.CANCEL;
             case NUMBERS -> Key.NUMBERS;
             case BOARD_READOUTS -> Key.BOARD_READOUTS;
+            case SOUND -> Key.SOUND;
         };
     }
 }

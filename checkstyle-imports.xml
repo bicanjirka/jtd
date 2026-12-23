@@ -231,13 +231,15 @@
             <disallow pkg="td"/>
         </subpackage>
         <subpackage name="play">
-            <allow pkg="javax.sound"/>
             <allow pkg="de.jarnbjo"/>
             <allow pkg="td.sound.play"/>
             <allow pkg="td.sound.mix"/>
             <allow pkg="td.sound.scene"/>
             <allow pkg="td.util"/>
             <disallow pkg="td"/>
+            <file name="LineOutput">
+                <allow pkg="javax.sound"/>
+            </file>
         </subpackage>
     </subpackage>
     <!--
@@ -440,6 +442,11 @@
     </file>
     <file name="RenderPulse">
         <allow pkg="td.sound.listen"/>
+        <allow pkg="td.sound.scene"/>
+    </file>
+    <file name="GameSound">
+        <allow pkg="td.sound.mix"/>
+        <allow pkg="td.sound.play"/>
         <allow pkg="td.sound.scene"/>
     </file>
     <file name="Main">

@@ -52,6 +52,8 @@ public class Driver {
         // As td.Main does, before anything touches SLF4J: logback.xml names this run's log after it, and
         // `trace` reads that log back.
         System.setProperty("jtd.logTimestamp", "driver-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")));
+        // Nothing of a check may leave the machine's speakers, whatever the player has set.
+        System.setProperty("jtd.sound", "off");
         robot = new Robot();
         // On the EDT, exactly as td.Main does it: TowerDefense builds its whole component tree
         // in its constructor, and Swing requires that on the Event Dispatch Thread. It asserts

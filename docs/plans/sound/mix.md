@@ -271,7 +271,7 @@ stateDiagram-v2
     direction LR
     [*] --> Null : start
     Null --> Line : opened
-    Line --> Null : lost, changed, or woken from sleep
+    Line --> Null : lost, hung, or woken from sleep
     Null --> Null : every 5 s, not opened
 ```
 
@@ -287,14 +287,15 @@ stateDiagram-v2
 | Sign | Asked by | Then |
 |---|---|---|
 | `write` takes less than the block, or throws | the sound thread, each block | null output, first try after 5 s |
-| No block went in for 500 ms *start*: `write` hangs | `watch()` on the loader's executor, twice a second: it closes the line, and a closed line lets `write` return | the same |
-| The list of `AudioSystem.getMixerInfo()` is another than 5 s ago | the same `watch()`, every tenth time | the line is closed and opened again at once |
-| More than 2 s passed on the clock between two blocks: a sleep, or a debugger's stop | the sound thread | the same |
+| No answer from the driver for 500 ms *start*: a `write`, an opening or a close hangs | `watch()` on a thread of its own, `sound-watch`, twice a second: one WARN for each hang, before anything that may block; a line whose write hangs is closed, which lets a write that waits for room return | the same. A call that hangs inside the driver holds the sound thread, and the close with it the watch's: the log says so and the game goes on, unheard |
+| A line still plays and its newest block began more than 2 s ago: a sleep, a debugger's stop, or a driver that answered at last after a hang | the sound thread, on the same time the watch reads | the line is closed and opened again at once. A call that was slow and failed left no line, so it waits for the next try like every failure |
 
 - Opening takes a tenth to half a second (trial) and happens on the sound thread, while the null output is in use: nobody hears it, and the mixer goes on afterwards where it was.
 - A change from line to null and back is logged once each, not once a try.
-- While the loader decodes one long file the watch waits for it, up to about 3 s (estimated from 128 s of music at the trial's 40 to 51 times real time).
-- What a real device does when it is pulled out, and whether that list is fresh, is untried: `../sound.md`, "Not known".
+- The watch has a thread of its own (the build's review): on the loader's it would wait behind every decode asked before it, the whole first batch at the first level, and a close that hangs would hold decoding.
+- What the line throws or refuses, in a write, a close, an opening or when asked where it is, gives it up and leads to another try; nothing of it ends sound for the run. An `Error` on a sound thread is logged before the thread or the task ends.
+- **A gap costs more than its block** (measured in the build on the owner's machine, with stalls made on purpose): the line took a stall of 20 ms, counted one late block in 16 at 30 ms and every one from 50 ms on, and after it ran dry its next write took 80 to 274 ms. The true reserve is about 30 ms. `TODO.md` has the entry.
+- **No look at the list of devices** (the build's second review): the JDK reads the names anew only where their number changed, and the look is a call into the driver on the watch's thread, which would hang untold and take every later warning with it. What a real device does when it is pulled out or another becomes the default is untried: `../sound.md`, "Not known".
 
 | | Value | Source |
 |---|---|---|
@@ -303,7 +304,7 @@ stateDiagram-v2
 | Buffer | 1,764 frames, 40 ms, filled before `start()` | granted exactly. No gap in runs of 3 s, or 1.5 s beside 20 burning threads, that wrote zeros and mixed nothing (trial). So it says little about play, and the preview counts the late blocks |
 | Reserve for a late block | about 20 ms | trial. One block of the trial's mixer came 51 ms late on a loaded machine, at normal priority |
 | Mixing | `float`, rounded once at the end | matched a reference to 1 unit of 32768 (trial) |
-| Our part of the delay | up to 16.7 ms for the pulse and 10 for the block, reckoned; then the buffer, 40 ms by design. The preview with `line` prints it as frames written less frames played: a figure to report, no gate | what follows the line is unknown |
+| Our part of the delay | up to 16.7 ms for the pulse and 10 for the block, reckoned; then the buffer, 40 ms by design (69 to 70 ms measured between frames written and frames played, of which about 30 may be the lag of the position the driver reports). The preview with `line` prints it as frames written less frames played: a figure to report, no gate | what follows the line is unknown |
 | Counting gaps | the line's position against `System.nanoTime`, by `SoundThread`, which tells `SoundLog` of each late block. **None later than the reserve** is the one gate (`../sound.md`, "Performance") | `available()` missed 5 of 12 (trial) |
 
 **If the owner hears a delay:** the order of steps is in `../sound.md`, "The owner's acceptance".

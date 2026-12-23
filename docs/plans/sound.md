@@ -89,7 +89,7 @@ flowchart LR
     dev -->|SoundRequest, one queue| desk
     ledger -->|SoundRequest, the same queue| desk
     desk -->|SampleSource: a name wanted or a reload, one task each| load
-    load -.->|watches the line, one volatile| out
+    watch[sound-watch] -.->|what is asked of the driver and since when, one volatile| out
     load -->|SoundBank, one volatile| desk
     desk -->|SoundLog: its list and the late blocks, a volatile each| dev
     dev -->|SoundLog: whether anyone watches, one volatile| desk
@@ -254,7 +254,7 @@ fields of `SoundLog` that the EDT shares ("Threading"). None knows a thread, a f
 | `MusicDirector` | class | from the last state, the `Situation` and the frames passed: the next state and when it comes. No audio in it | 130 | 9 |
 | `MusicPlayer` | class | the bar clock, the stems' voices and fades | 190 | 9 |
 
-### `td.sound.play`: 8 types, 905 lines
+### `td.sound.play`: 8 types, 1,035 lines
 
 | Type | Kind | Does, on which thread | Lines | Ph. |
 |---|---|---|---|---|
@@ -262,7 +262,7 @@ fields of `SoundLog` that the EDT shares ("Threading"). None knows a thread, a f
 | `WavFile`, `VorbisFile` | classes | a file into a `Sample`; the second cuts at the length the file states | 80, 120 | 2 |
 | `SampleLoader` | class, a `SampleSource` | decodes what is wanted and publishes the bank, on the executor it is given: one daemon thread, `sound-loader`, in the game | 160 | 2 |
 | `SoundThread` | class | the thread `sound`: scene, requests, desk, output; tells `SoundLog` of each late block. `start()` and `stop()` | 150 | 3 |
-| `RetryingOutput` | class | the line while there is one, the null output else; tries again. Sound thread, but for `watch()`, which the loader's executor calls twice a second | 130 | 3 |
+| `RetryingOutput` | class | the line while there is one, the null output else; tries again; what the driver throws or refuses gives the line up and never ends sound. Sound thread, but for `watch()`, which a thread of its own calls twice a second: it tells of a call to the driver that hangs, once, before it closes the line | 260 | 3 |
 | `LineOutput` | class | the only file that names `javax.sound` for playing. Sound thread | 110 | 3 |
 | `NullOutput` | class | takes a block and waits for the 10 ms it lasts, since the line's own wait is the thread's only pace | 45 | 3 |
 
@@ -271,7 +271,7 @@ fields of `SoundLog` that the EDT shares ("Threading"). None knows a thread, a f
 | Type | Kind | Does | Lines | Ph. |
 |---|---|---|---|---|
 | `td.RenderPulse<F>` | class, package-private | one pulse; made by `TowerDefense`, by the harness and by the preview, each for its own thread | 90 | 1 |
-| `td.GameSound` | class, package-private | what `TowerDefense` holds: owns the thread, the loader's executor, the queue and the levels. EDT, but for the refused payment | 160 | 3 |
+| `td.GameSound` | class, package-private | what `TowerDefense` holds: owns the thread, the loader's executor and the watch's, the queue and the levels. EDT, but for the refused payment | 160 | 3 |
 | `td.ui.hud.DevSoundSection` | class | the dev panel's Sound row, on plain strings and callbacks | 130 | 5 |
 | `td.ui.control.HudSlider` | class, a `JSlider` | the fourth kind of control; it brings its own pointer and keys, and takes no look-and-feel | 230 | 8 |
 | `td.ui.control.SliderTrack` | record | a slider's value from a pixel and a pixel from a value | 35 | 8 |
@@ -442,7 +442,8 @@ Numbers and sources: [`sound/mix.md`](sound/mix.md), "The tiers". In short:
 | `SoundLevels` | the EDT | one `volatile` in `GameSound` | values that agree in one snapshot |
 | `SoundRequest` | the EDT; a refused payment on either thread | one `ConcurrentLinkedQueue`, drained at each block | no state shared. The EDT never touches a voice |
 | A name wanted, a reload | the sound thread, through `SampleSource` | a task each, given to the loader's executor | no state shared: which names were asked for already is the sound thread's |
-| The line's state: when the last block went in, whether the devices changed | the sound thread; the watch on the loader's thread | two independent `volatile` scalars in `RetryingOutput` | neither depends on the other |
+| What is asked of the audio driver (nothing, an opening, a line that plays, a close), with which output and since when | the sound thread; read by the watch on its own thread, `sound-watch` | one `volatile` reference in `RetryingOutput` to an object made for each line and each try, never for a block; its time is a `volatile` inside it | what must agree is one object. The watch closes a line whose write hangs, which any thread may do |
+| That the sound thread is to stop | the exit hook | one independent `volatile` flag in `SoundThread` | the same |
 | `SoundBank` | the loader fills a local map, then publishes | one `volatile` in `SampleLoader`, read through `SampleSource.bank()` once a block | a finished object |
 | `SoundLog`'s list | the sound thread, only while someone watches | one `volatile` list | snapshot |
 | Whether anyone watches the log | the EDT, as the dev row shows or hides | one independent `volatile` flag in `SoundLog` | it decides only whether the list is published |
@@ -462,7 +463,7 @@ Numbers and sources: [`sound/mix.md`](sound/mix.md), "The tiers". In short:
 | A file that does not decode, on the loader's thread | one log line, the cue is silent. The exception `docs/DESIGN.md` §11 gets in phase 2 |
 | A file in `jtd.sound.folder` that is missing or does not decode | one log line; the jar's takes play. The folder is a tool |
 | No device, `LineUnavailableException` or `IllegalArgumentException` (the trial saw the second on a Java without sound) | one WARN, the null output, a try every 5 s |
-| A device lost or changed, sleep, resume | the line is closed, the null output takes over, a try every 5 s ([`sound/mix.md`](sound/mix.md), "The output"). Never silent until a restart |
+| A device lost, a driver that hangs, sleep and resume | the line is closed and the null output takes over; a try every 5 s, and at once after a sleep. A device that only changed is not looked for ("Not known") ([`sound/mix.md`](sound/mix.md), "The output"). Never silent until a restart |
 | The scene's build throws | silent scenes for the rest of that game, logged once a game; the next game's scene is built again, since another game is another board ("One pulse") |
 | The sound thread throws | caught at its top, logged once, the line closed. Nothing waits for that thread |
 | A block comes late | a gap is heard; `SoundLog` counts it |
@@ -582,7 +583,7 @@ master gain zero, also the buffer's delay, the late blocks and the longest pause
 | The tick, and the whole pulse: frame and scene | `PerformanceHarness`, the rows "Tick", "Frame build" and "Frame alloc". The last two cover `RenderPulse.run` from phase 1 on. **Two sanity runs**, after phase 6 and in phase 12, besides the base stored before the first code | only the absolute limits of `CLAUDE.md`: tick ≤ 1 ms; frame build ≤ 2 ms and ≤ 1 MB at p99. A broken limit gets a fix |
 | A late block | the preview with `line`, from phase 3 on | **yes**: none later than the reserve, about 20 ms, since that is a gap one hears |
 | One block of 10 ms: its time and its bytes | the preview | no. The trial, for a block of 512 frames: 28 µs median and 104 µs p99 in its second run, at `MAX_PRIORITY`; in its first, at normal priority and under a heavier load, p99 up to 4.8 ms and one block of 51 ms |
-| Our buffer's delay: frames written less frames played | the preview with `line` | no. 40 ms by design |
+| Our buffer's delay: frames written less frames played | the preview with `line` | no. 40 ms of buffer by design; 69 to 70 ms measured on the owner's machine, of which about 30 may be the lag of the position the driver reports |
 | The longest pause of the garbage collector | the same | no |
 | Memory | the loader's log line | no. Past 200 MB the question of O1 is asked again |
 
@@ -667,7 +668,7 @@ flowchart LR
 | 10 | the twins' fight | 1 | 190 | 260 | nothing |
 | 11 | every upgrade, spell and enemy of the level | - | about 390 | - | **the owner's keep**: a cue enters the table only with its files |
 | 12 | the docs, the live pass | - | - | - | the owner's last listening |
-| | **Together** | **78** | **6,445, then 390** | **1,560** | |
+| | **Together** | **78** | **6,575, then 390** | **1,560** | |
 
 **Side by side, once phase 1 stands:** 2 → 3, 4, 9 in `mix` and `play`, and 6 → 7 in `listen`, share no file but `TowerDefense`, the import map and the docs `DESIGN` and `TOOLING`. Within
 the first, 4 and 9 both add their own steps to `SoundDesk`, each at its numbered place ([`sound/mix.md`](sound/mix.md), "One block"). The
@@ -789,6 +790,6 @@ Two spots where a decision met the code or its own figures. Both are decided (20
 
 Nobody can say these before the phase that meets them:
 - what this machine's driver does when a device is changed or lost, or after a sleep: the trial did not try it (phase 3, the owner);
-- whether Java's list of devices is fresh within seconds. If it is not, a new default device is taken only once the old one stops (phase 3);
+- whether a new default device is followed. Java's list of devices is not fresh (the build's review read it in the JDK: the names are read anew only where their number changed), and asking for it is a call into the driver that nobody could watch, so the build asks for no list: a new default device is taken only if the system moves the stream itself, or once the old one stops (phase 3, the owner);
 - everything on Linux and macOS;
 - what only the ear can settle: the request, "What is still left to the ear".

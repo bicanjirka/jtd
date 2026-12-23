@@ -34,7 +34,9 @@ sealed interface KeyCommand {
         /** Off, Auto and All, and round again. */
         CYCLE_DAMAGE_NUMBERS,
         /** The board readouts' next mode: what is drawn, never what the game decides. */
-        CYCLE_READOUTS
+        CYCLE_READOUTS,
+        /** Heard or not: like what is drawn, never what the game decides. */
+        TOGGLE_SOUND
     }
 
     /** On the menu: the level the typed key names, if it names one. */

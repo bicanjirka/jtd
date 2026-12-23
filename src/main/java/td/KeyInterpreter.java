@@ -69,6 +69,7 @@ final class KeyInterpreter {
             case CONFIRM -> KeyCommand.Act.PASS;
             case NUMBERS -> KeyCommand.Act.CYCLE_DAMAGE_NUMBERS;
             case BOARD_READOUTS -> KeyCommand.Act.CYCLE_READOUTS;
+            case SOUND -> KeyCommand.Act.TOGGLE_SOUND;
             case SELL -> context.level() == KeyContext.Level.PLAYING ? KeyCommand.Act.SELL_SELECTED : KeyCommand.Act.PASS;
             case PAUSE, PLAY, FAST, SUPER_FAST -> switch (context.level()) {
                 case PLAYING, LOST -> playKey(key);
@@ -99,7 +100,7 @@ final class KeyInterpreter {
             case PLAY -> new KeyCommand.Play(TickSpeed.NORMAL);
             case FAST -> new KeyCommand.Play(TickSpeed.FAST);
             case SUPER_FAST -> new KeyCommand.Play(TickSpeed.SUPER_FAST);
-            case SELL, MENU, RESTART, RESTART_LEVEL, CONFIRM, CANCEL, NUMBERS, BOARD_READOUTS -> KeyCommand.Act.PASS;
+            case SELL, MENU, RESTART, RESTART_LEVEL, CONFIRM, CANCEL, NUMBERS, BOARD_READOUTS, SOUND -> KeyCommand.Act.PASS;
         };
     }
 

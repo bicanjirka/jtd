@@ -124,6 +124,15 @@ a loop as it begins and as it ends, and its start and its end sound each on a li
 or from a real play of a round. Nothing is heard, and two runs give the same bytes. It prints what a block takes in time and
 memory: figures to report, no limits.
 
+With `line` the same scenes run in their own time through the game's sound thread to the machine's audio line, at master
+gain zero: the tool stops before a block that is not all zeros. It writes the list alone, and prints which blocks came too late,
+how far the line lags behind the mixer, and the garbage collector's longest pause. A late block is a fault: what is heard then
+has a gap. Where the sound ends early or stands still, for whatever reason, the tool says so, writes no list and exits
+with a code that is not zero.
+
+**`-Djtd.sound=off`** keeps the machine silent, whatever the player has set: no audio line is opened, and all else runs as
+it does with one. Every tool that opens the game's window sets it; the `jtd-run` Driver does.
+
 `-Djtd.sound.folder=<folder>` has takes tried without a build: where the folder holds `<sound>.1.wav` or `.ogg`, its takes
 of that sound are heard in place of all the game's own. One that cannot be read is logged, and the game's own are heard.
 

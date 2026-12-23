@@ -51,6 +51,7 @@ Every button shows its key on a chip in its top-left corner.
 | `Enter`                         | Confirm a question                                                                                   |
 | `n`                             | Damage numbers: Off, Auto, All, and round again                                                      |
 | `b`                             | Board readouts: On, Selected only, Off (the belts at enemies' feet and the gauges at towers')        |
+| `v`                             | Sound on or off; off until you turn it on, and the choice is kept                                    |
 | `1`–`9` on the menu             | Start that level                                                                                     |
 | `Ctrl`+`Shift`+`D`              | Open or close the dev panel (playtesting controls; hold `Alt` to see their keys)                     |
 

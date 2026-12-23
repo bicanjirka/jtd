@@ -175,7 +175,7 @@ cmd //c "start /b /wait /low /affinity FF000 docs\features\sound\audition\.venv\
 
 ## How to run the preview
 
-`td.SoundPreview` sends scenes through the game's own mixer and writes `target/sound/<name>.wav`, and `<name>.cues.tsv` with every sound, its time, its source and what came of it. No speaker is used. Build it from the root of the checkout, in Git Bash, and again after a change of the game or of a script:
+`td.SoundPreview` sends scenes through the game's own mixer and writes `target/sound/<name>.wav`, and `<name>.cues.tsv` with every sound, its time, its source and what came of it. Nothing is heard. Build it from the root of the checkout, in Git Bash, and again after a change of the game or of a script:
 
 ```bash
 mvn -q compile dependency:build-classpath -Dmdep.outputFile=target/runtime-classpath.txt
@@ -192,11 +192,14 @@ java -cp "$CP" td.SoundPreview scene=PlayerActs
 java -cp "$CP" td.SoundPreview play
 java -cp "$CP" td.SoundPreview play round=10 rounds=3 speed=superfast tier=2 name=late
 java -Djtd.sound.folder=target/sound/tried -cp "$CP" td.SoundPreview scene=TakeReloaded
+java -cp "$CP" td.SoundPreview play round=1 rounds=2 line
 ```
 
 - **A script** is a class in `td/scripts/`, named by `scene=`: it says what each moment's scene holds. Copy one of those there; it needs no entry anywhere. Its first scene counts as heard already, as after a game was loaded, so begin with one that has a place and holds nothing (`SoundScene.silent` counts as no scene).
 - **`scene=PlayerActs`** is a script that is a play, not scenes built by hand: a real play of the player's acts (building, buying, tiers, selling, refused casts, ready spells), which prints each act with its time, to be read beside the list.
 - **A real play** takes `round=` (1), `rounds=` (2), `speed=normal|fast|superfast`, the towers' `tier=` (the highest) and `pick=<node id>,<node id>`. `name=` names the files.
+- **With `line`**, for a script or a play, it runs in its own time through the game's sound thread and opens the machine's audio
+  line; it writes the list alone and prints each block that came late. Two things keep it unheard: the desk gets a master gain of zero, and the tool refuses to hand on a block that is not all zeros. Never weaken either. It ends with an error where the sound ends before the script.
 - **To try a take in the game's mix**, lay it as `<sound>.1.wav` in a folder and name that folder with `-Djtd.sound.folder=`. It takes the place of all the game's takes of that sound.
 - **Look at the render** with `sounds.py`, as at any WAV. Its flags are made for one sound: silence in front and behind is no fault here.
 - **A loop in the list** has a line as it begins, as it comes back before it has faded, and as it ends; its start and its end have lines of their own, under the names of their files. One that finds no voice says so once, however long it waits.

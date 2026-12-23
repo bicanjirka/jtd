@@ -1,6 +1,6 @@
 # 0009. Logging setup, and one fatal start-up boundary
 
-- Status: Accepted
+- Status: Accepted; amended by 0055
 - Date: 2026-09-17 (recorded)
 
 ## Context
