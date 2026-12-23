@@ -185,7 +185,7 @@ class EnemyStatTextTest {
     void abilitiesOfOneNameShareAnIconThatSaysWhatEachDoes() {
         EnemyDefinition definition = EnemyFixtures.simpleDefinition("twice").withAbilities(List.of(guardAfter(10), guardAfter(50)));
 
-        List<SheetIcon> icons = icons(EnemyStatText.live(EnemyFixtures.liveMob(this.world, definition).inspect(), WORDING), "Traits");
+        List<SheetIcon> icons = icons(EnemyStatText.live(EnemyFixtures.liveMob(this.world, definition).inspect(), WORDING), "Abilities");
 
         assertThat(icons).hasSize(1);
         assertThat(icons.getFirst().tooltip().lines()).filteredOn(SheetLine.Sentence.class::isInstance).hasSize(2);

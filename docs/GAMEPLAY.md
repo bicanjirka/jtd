@@ -119,7 +119,7 @@ time to cast: how long until it is due, how far it is wound up, or that it is sp
 
 What a tower has done stands last in its info pane, unless it deals no damage: its kills, the damage it dealt with its
 share of all the damage dealt in the level, its biggest single hit and its biggest blast with how many enemies that caught,
-the last two once it has landed one.
+the last once it has landed one.
 
 A tower's info pane shows Range, then how it deals damage: a hit tower its Physical or Magic damage (/hit), Fire
 rate (/s) and DPS (/target: damage times fire rate times the average crit, before the target's defences), the Scorcher its

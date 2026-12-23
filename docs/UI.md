@@ -147,8 +147,8 @@ it means. After its stats come its groups of terms: **Traits**, **Abilities** an
 immunity over each face. One that does not work yet, such as a trait of a later phase, is faded with its title dimmed.
 
 **Terms in the Info pane.** Terms stand in captioned groups on thirds of the width, on a tower and on an enemy alike. What a thing
-*is* (an enemy's Traits and what it is Immune to, what a tower Applies) is a small face with its name, and a group of these
-that would be empty is left out. What is *on* it now (Buffs, a third wide, and Debuffs, two) is a larger face alone, its
+*is* (an enemy's Traits, its Abilities but those with a gauge and what it is Immune to, what a tower Applies) is a small face with its name, and a group of these
+that would be empty is left out. What is *on* it now (Buffs and Debuffs, the wider room for what there is more of: Buffs on a tower, Debuffs on an enemy) is a larger face alone, its
 seconds left at the bottom left in pale blue and its count at the bottom right in white; both groups always stand, so one
 that comes moves nothing. What has a gauge of its own is not named again in a group.
 

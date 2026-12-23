@@ -2,7 +2,7 @@ package td.tower.targeting;
 
 /** Whom a tower aims at instead of its own choice, as a node sets it. */
 public enum TargetPriority {
-    BIGGEST_GROUP_AHEAD("biggest group ahead"),
+    BIGGEST_GROUP_AHEAD("biggest group"),
     EXECUTABLE_FIRST("executable first"), HUNTED_FIRST("Elites and up");
 
     /** How near another enemy stands to count as a neighbour, about as far as a blast reaches. */

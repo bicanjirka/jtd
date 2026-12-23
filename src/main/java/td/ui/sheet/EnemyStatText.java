@@ -74,7 +74,7 @@ public final class EnemyStatText {
         return LivePaneText.of(Map.of(Part.HEADING, List.of(header(inspection)), Part.STANDING, List.of(HealthGaugeText.gauge(inspection)),
                 Part.STATS, stats, Part.GAUGES, CastGaugeText.gauges(inspection),
                 Part.OWN, EnemyTraitText.ofLive(inspection),
-                Part.HOLDING, List.of(HoldingText.band(effectIcons(inspection, Side.BUFF),
+                Part.HOLDING, List.of(HoldingText.onEnemy(effectIcons(inspection, Side.BUFF),
                         effectIcons(inspection, Side.DEBUFF))),
                 Part.RECORD, RecordText.of(inspection), Part.DESCRIPTION, role(inspection)));
     }

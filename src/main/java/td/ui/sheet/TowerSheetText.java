@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * Turns a {@link TowerInspection} into the tower pane, a gap between its groups: its XP, its stat rows, its gauges, the
@@ -87,15 +88,15 @@ public final class TowerSheetText {
      * with their bars, its tank, its magazine), what it applies, buffs and debuffs, then its record.
      */
     public static InfoSheet status(TowerInspection tower) {
-        return status(tower, new TowerSheetCache(), 0L);
+        return status(tower, new TowerSheetCache(), OptionalLong.empty());
     }
 
     /**
      * {@link #status(TowerInspection)}, with what came out the same in the last sheet {@code cache} built taken from it.
      *
-     * @param landed all the damage that landed in the level, in hundredths
+     * @param landed all the damage that landed in the level, in hundredths; empty when not known
      */
-    public static InfoSheet status(TowerInspection tower, TowerSheetCache cache, long landed) {
+    public static InfoSheet status(TowerInspection tower, TowerSheetCache cache, OptionalLong landed) {
         List<SheetLine> stats = new ArrayList<>(cache.statRows().of(TowerStatText.placed(tower), TowerStatText::live));
         stats.addAll(TowerStatText.gives(tower));
         stats.addAll(cache.counters().of(CounterText.Basis.of(tower), CounterText::rows));
@@ -103,7 +104,7 @@ public final class TowerSheetText {
         return LivePaneText.of(Map.of(Part.HEADING, List.of(title(tower, "", UpgradeTier.nameOf(tower.tiers().tier()))),
                 Part.STANDING, List.of(cache.tiers().of(tower.tiers(), TierGaugeText::gauge)), Part.STATS, stats, Part.GAUGES, TowerGaugeText.gauges(tower, cache),
                 Part.OWN, cache.applies().of(TowerTermText.Applied.of(tower), TowerTermText::bands),
-                Part.HOLDING, List.of(HoldingText.band(ConditionIconText.icons(tower, Side.BUFF),
+                Part.HOLDING, List.of(HoldingText.onTower(ConditionIconText.icons(tower, Side.BUFF),
                         ConditionIconText.icons(tower, Side.DEBUFF))), Part.RECORD, RecordText.of(tower, landed)));
     }
 

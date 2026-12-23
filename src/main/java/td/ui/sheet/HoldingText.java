@@ -11,8 +11,18 @@ final class HoldingText {
     private HoldingText() {
     }
 
-    static SheetLine band(List<SheetIcon> buffs, List<SheetIcon> debuffs) {
-        return new SheetLine.TermBand(List.of(SheetLine.BandGroup.faces("Buffs", 1, buffs),
-                SheetLine.BandGroup.faces("Debuffs", SheetLine.BandGroup.PARTS - 1, debuffs)));
+    /** A tower's: mostly buffs, so they have the wider room and stay on one line. */
+    static SheetLine onTower(List<SheetIcon> buffs, List<SheetIcon> debuffs) {
+        return band(SheetLine.BandGroup.PARTS - 1, buffs, debuffs);
+    }
+
+    /** An enemy's: mostly debuffs. */
+    static SheetLine onEnemy(List<SheetIcon> buffs, List<SheetIcon> debuffs) {
+        return band(1, buffs, debuffs);
+    }
+
+    private static SheetLine band(int buffParts, List<SheetIcon> buffs, List<SheetIcon> debuffs) {
+        return new SheetLine.TermBand(List.of(SheetLine.BandGroup.faces("Buffs", buffParts, buffs),
+                SheetLine.BandGroup.faces("Debuffs", SheetLine.BandGroup.PARTS - buffParts, debuffs)));
     }
 }

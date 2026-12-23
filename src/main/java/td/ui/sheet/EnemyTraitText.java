@@ -14,7 +14,9 @@ import td.ui.render.TitledIcon;
 import td.ui.render.TooltipKey;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 /**
@@ -26,32 +28,49 @@ final class EnemyTraitText {
     private EnemyTraitText() {
     }
 
+    /** What its own traits say of it: what it has, its affixes first, and what it is immune to. */
+    private record Own(List<TitledIcon> has, List<TitledIcon> immune) {
+
+        static Own of(EnemyInspection inspection) {
+            List<TraitEntry> entries = inspection.traitEntries();
+            List<TitledIcon> traits = traits(entries);
+            List<TitledIcon> has = new ArrayList<>(affixes(inspection));
+            List<TitledIcon> immune = new ArrayList<>();
+            for (int i = 0; i < entries.size(); i++) {
+                (entries.get(i).immune() ? immune : has).add(traits.get(i));
+            }
+            return new Own(has, immune);
+        }
+    }
+
     /**
-     * A live enemy's: what it has and does, but for the spells whose gauges say so, and beside it what a trait of its own
-     * keeps out always. What something on it keeps out for a while is in that thing's hover. No line for one with neither.
+     * A live enemy's groups beside each other: what it has, what it does but for the spells whose gauges say so, and what a
+     * trait of its own keeps out always. What something on it keeps out for a while is in that thing's hover. No line for
+     * one with none of them.
      */
     static List<SheetLine> ofLive(EnemyInspection inspection) {
-        List<TraitEntry> entries = inspection.traitEntries();
-        List<TitledIcon> traits = traits(entries);
-        List<TitledIcon> has = new ArrayList<>(affixes(inspection));
-        List<TitledIcon> immune = new ArrayList<>();
-        for (int i = 0; i < entries.size(); i++) {
-            if (entries.get(i).immune()) {
-                immune.add(unwarded(traits.get(i)));
-            } else {
-                has.add(traits.get(i));
-            }
-        }
-        has.addAll(abilities(inspection.abilityEntries().stream().filter(entry -> inspection.casts().stream()
-                .noneMatch(cast -> cast.term() == entry.term())).toList()));
+        Own own = Own.of(inspection);
+        List<TitledIcon> does = abilities(inspection.abilityEntries().stream().filter(entry -> inspection.casts().stream()
+                .noneMatch(cast -> cast.term() == entry.term())).toList());
+        Map<String, List<TitledIcon>> held = new LinkedHashMap<>();
+        held.put("Traits", own.has());
+        held.put("Abilities", does);
+        held.put("Immune to", own.immune().stream().map(EnemyTraitText::unwarded).toList());
+        held.values().removeIf(List::isEmpty);
+        return held.isEmpty() ? List.of() : List.of(new SheetLine.TermBand(sideBySide(held)));
+    }
+
+    /** {@code held} by caption, a part each, what is left over going to the first of those that hold the most. */
+    private static List<SheetLine.BandGroup> sideBySide(Map<String, List<TitledIcon>> held) {
+        int most = held.values().stream().mapToInt(List::size).max().orElse(0);
+        int spare = SheetLine.BandGroup.PARTS - held.size();
         List<SheetLine.BandGroup> groups = new ArrayList<>();
-        if (!has.isEmpty()) {
-            groups.add(SheetLine.BandGroup.named("Traits", immune.isEmpty() ? SheetLine.BandGroup.PARTS : SheetLine.BandGroup.PARTS - 1, has));
+        for (Map.Entry<String, List<TitledIcon>> group : held.entrySet()) {
+            int extra = group.getValue().size() == most ? spare : 0;
+            spare -= extra;
+            groups.add(SheetLine.BandGroup.named(group.getKey(), 1 + extra, group.getValue()));
         }
-        if (!immune.isEmpty()) {
-            groups.add(SheetLine.BandGroup.named("Immune to", has.isEmpty() ? SheetLine.BandGroup.PARTS : 1, immune));
-        }
-        return groups.isEmpty() ? List.of() : List.of(new SheetLine.TermBand(groups));
+        return groups;
     }
 
     /** Whether a trait of the enemy's own keeps {@code kind} out. */
@@ -67,15 +86,10 @@ final class EnemyTraitText {
 
     /** All of it as groups with titles, what it has apart from what it does and from what it is immune to; no empty group. */
     static List<SheetLine> groups(EnemyInspection inspection) {
-        List<TraitEntry> entries = inspection.traitEntries();
-        List<TitledIcon> traits = traits(entries);
-        List<TitledIcon> has = new ArrayList<>(affixes(inspection));
-        List<TitledIcon> immune = new ArrayList<>();
-        for (int i = 0; i < entries.size(); i++) {
-            (entries.get(i).immune() ? immune : has).add(traits.get(i));
-        }
+        Own own = Own.of(inspection);
+        List<TitledIcon> immune = new ArrayList<>(own.immune());
         immune.addAll(keptOut(inspection));
-        return Stream.of(TermGroups.titled("Traits", has), TermGroups.titled("Abilities", abilities(inspection.abilityEntries())),
+        return Stream.of(TermGroups.titled("Traits", own.has()), TermGroups.titled("Abilities", abilities(inspection.abilityEntries())),
                 TermGroups.titled("Immune to", immune)).flatMap(List::stream).toList();
     }
 

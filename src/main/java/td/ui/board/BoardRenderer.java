@@ -39,6 +39,7 @@ import td.world.PathRuntime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.function.IntPredicate;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
@@ -163,7 +164,7 @@ public final class BoardRenderer {
 
         Optional<TowerSheet> towerSheet = selection.among(towers)
                 .map(tower -> new TowerSheet(tower.getX(), tower.getY(), TowerSheetText.status(TowerSheetText.liveInspection(tower),
-                        this.sheetCache, this.world.damageTally().mix().total())));
+                        this.sheetCache, OptionalLong.of(this.world.damageTally().mix().total()))));
 
         List<TowerSpriteDraw> sprites = spriteFrameBuilder.build();
         List<PlacedDraw> numbers = this.damageNumbers.placed(board.scale(), interpolationAlpha, animationSeconds);

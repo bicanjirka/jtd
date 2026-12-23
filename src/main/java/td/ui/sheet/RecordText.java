@@ -18,6 +18,7 @@ import td.ui.render.TooltipKey;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalLong;
 
 /** What a placed tower has done and what an enemy on the board has been through, a row each. Pure. */
 final class RecordText {
@@ -26,22 +27,22 @@ final class RecordText {
     }
 
     /**
-     * No row for a tower that deals no damage; its biggest hit and blast once it has landed one.
+     * No row for a tower that deals no damage; its biggest blast once it has landed one, beside the hit, so no line is added.
      *
-     * @param landed all the damage that landed in the level, in hundredths, for the tower's share of it; 0 when not known
+     * @param landed all the damage that landed in the level, in hundredths, for the tower's share of it; empty when not known
      */
-    static List<SheetLine> of(TowerInspection tower, long landed) {
+    static List<SheetLine> of(TowerInspection tower, OptionalLong landed) {
         if (!TowerStatText.dealsDamage(tower)) {
             return List.of();
         }
         TowerFeats feats = tower.feats();
         TowerBests bests = feats.bests();
-        String share = landed > 0 ? "· " + TermNumbers.share(Math.min(1.0, (double) feats.damageDealt() / landed)) : "";
+        String share = landed.stream().filter(all -> all > 0)
+                .mapToObj(all -> "· " + TermNumbers.share(Math.min(1.0, (double) feats.damageDealt() / all))).findFirst().orElse("");
         List<SheetLine> rows = new ArrayList<>();
         rows.add(Row.plain(Glyph.SKULL, "Kills", TermNumbers.number(feats.kills())));
-        if (bests.hit() > 0) {
-            rows.add(Row.plain(Glyph.PIERCE, "Biggest hit", points(bests.hit())));
-        }
+        rows.add(bests.hit() > 0 ? Row.plain(Glyph.PIERCE, "Biggest hit", points(bests.hit()))
+                : Row.plain(Glyph.PIERCE, "Biggest hit", "none").withTrend(SheetLine.Trend.IDLE));
         rows.add(explained(Row.plain(Glyph.SPARK, "Damage", points(feats.damageDealt())).withGloss(share, ""),
                 "what it has dealt, and its share of all the damage dealt in this level"));
         if (bests.blast() > 0) {

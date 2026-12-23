@@ -8,7 +8,7 @@ final class TimedFaceText {
 
     private static final int COUNTED_BELOW_TICKS = Math.round(10 * TickRate.TICKS_PER_SECOND);
     /** The longest count that leaves the seconds room beside it. */
-    private static final int COUNT_LENGTH_BESIDE_TIME = 2;
+    private static final int COUNT_LENGTH_BESIDE_TIME = 1;
 
     private TimedFaceText() {
     }
