@@ -2313,12 +2313,12 @@ class GameEngineTest {
         TowerInspection panel = tower.inspect();
         int scored = engine.getGameWorld().economy().getScore() - scoreBefore;
         assertThat(result.won()).isTrue();
-        assertThat(panel.kills()).isEqualTo(1);
-        assertThat(panel.damageDealt()).isPositive();
+        assertThat(panel.feats().kills()).isEqualTo(1);
+        assertThat(panel.feats().damageDealt()).isPositive();
         assertThat(result.towers()).singleElement()
-                .returns(panel.damageDealt(), TypeTotals::damage).returns(panel.kills(), TypeTotals::kills);
+                .returns(panel.feats().damageDealt(), TypeTotals::damage).returns(panel.feats().kills(), TypeTotals::kills);
         assertThat(result.mvp()).get()
-                .returns(panel.damageDealt(), BestTower::damage).returns(panel.kills(), BestTower::kills);
+                .returns(panel.feats().damageDealt(), BestTower::damage).returns(panel.feats().kills(), BestTower::kills);
         assertThat(result.bosses()).singleElement()
                 .returns(BossRow.End.KILLED, BossRow::end).returns(scored, BossRow::score);
     }

@@ -38,7 +38,7 @@ import java.util.stream.Stream;
  * @param maxHealth    full health in points
  * @param stats        every stat's resolved value
  * @param effects      active effects in kind order
- * @param dodges       how many hits it has dodged
+ * @param record       what it has been through so far
  * @param baseStats    every stat before traits and effects
  * @param immunities   what it cannot take now, and what keeps it out
  * @param affixes      the affixes its script gave it, in the order written, each with what it added
@@ -51,7 +51,7 @@ import java.util.stream.Stream;
 public record EnemyInspection(String name, String description, Rank rank, BodyArchetype archetype, int health,
                               int maxHealth, int bounty, Map<EnemyStat, Float> stats, List<EffectState> effects,
                               Fate fate,
-                              int dodges, Map<EnemyStat, Float> baseStats, List<Immunity> immunities,
+                              EnemyRecord record, Map<EnemyStat, Float> baseStats, List<Immunity> immunities,
                               List<AffixEntry> affixes, List<TraitEntry> traitEntries, List<AbilityEntry> abilityEntries,
                               List<CastState> casts, Map<EnemyStat, StatBreakdown> breakdowns, LeakCost leakCost) {
 
@@ -117,7 +117,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
                 .stream().map(cast -> cast.withBrokenBy(castBreakers)).toList();
         return new EnemyInspection(definition.title(), definition.description(), mob.getRank(), definition.archetype(),
                 (mob.getHealth() + DamageUnits.PER_POINT - 1) / DamageUnits.PER_POINT, mob.getMaxHealthPoints(), mob.credits(), stats, effects,
-                mob.fate(), mob.dodges(), baseStats, immunities, affixes, traitEntries,
+                mob.fate(), mob.life().record(mob.dodges()), baseStats, immunities, affixes, traitEntries,
                 abilityEntries, casts, breakdowns, definition.leakCost());
     }
 

@@ -6,6 +6,7 @@ import td.effect.EffectKind;
 import td.enemy.EnemyInspection.Fate;
 import td.enemy.MobMoments.Moment;
 import td.util.ThreadConfined;
+import td.util.TickRate;
 
 import java.util.List;
 import java.util.OptionalLong;
@@ -209,6 +210,12 @@ final class MobLife {
         this.stage = Stage.LIVE;
         this.entryOrdinal = this.roster.recordEntry();
         return true;
+    }
+
+    /** What it has been through so far, {@code dodges} hits dodged among it. */
+    EnemyRecord record(int dodges) {
+        return new EnemyRecord(Math.round(DamageUnits.inPoints(this.health.damageTaken())), dodges,
+                (int) (this.ticksOnBoard / TickRate.TICKS_PER_SECOND));
     }
 
     /**

@@ -117,6 +117,10 @@ spell as its bar (the Sniper's Patience, a Burst fork's Sparks or Souls, the Sco
 Aerie's stone), lit once a cast is in; the bar of a spell the player casts holds that one cast. An enemy shows each spell it takes
 time to cast: how long until it is due, how far it is wound up, or that it is spent.
 
+What a tower has done stands last in its info pane, unless it deals no damage: its kills, the damage it dealt with its
+share of all the damage dealt in the level, its biggest single hit and its biggest blast with how many enemies that caught,
+the last two once it has landed one.
+
 A tower's info pane shows Range, then how it deals damage: a hit tower its Physical or Magic damage (/hit), Fire
 rate (/s) and DPS (/target: damage times fire rate times the average crit, before the target's defences), the Scorcher its
 Flame (/s) and Stream fuel (what one stream of a full tank pours into an enemy), the Obelisk its damage a second, a placed tower its Wave DPS (what it really
@@ -283,8 +287,9 @@ An enemy is made of four kinds of thing, and each belongs to exactly one:
   value, `1 - t / 100` at a negative one; it cuts a pool's damage with its time). An immunity is a trait of its own: that effect never takes hold.
   A wave preview's hover lists the ones off their default, each with its unit and, where the number alone says
   little, what it does (`Armor 30 -23% dmg`). A selected enemy's info pane lists every one in the same place
-  whatever acts on it, a stat at its default dimmed, with the Dodged count, its bounty and what its leak costs last, and
-  the Buffs and Debuffs groups, empty or not. Its traits stand between them, with what it is always immune to; what
+  whatever acts on it, a stat at its default dimmed, with its bounty and what its leak costs last, and
+  the Buffs and Debuffs groups, empty or not. Under them stand the damage it has taken, how many hits it dodged and, for a
+  Boss, how long it has been on the board. Its traits stand between them, with what it is always immune to; what
   only an effect on it keeps out is in that effect's hover. Hovering a row explains it, says what its value does and what made it. Nothing is drawn on the board
   for them. Along the foot of a selected enemy's health bar a strip shows what its shields hold, a colour each for those that
   take any damage, only physical and only magic, and the bar's words add their sum (`800 / 1000 +120`); hovering the bar

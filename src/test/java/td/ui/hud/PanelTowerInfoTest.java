@@ -57,8 +57,8 @@ class PanelTowerInfoTest {
         WorldFixtures.passAWave(this.world);
         this.info.setTower(this.tower);
 
-        assertThat(fresh).isEqualTo("Sell ( $" + this.tower.record().paid() + " · full )");
-        assertThat(this.sellButtonText()).isEqualTo("Sell ( $" + this.tower.getSellPrice() + " )");
+        assertThat(fresh).isEqualTo("Sell for $" + this.tower.record().paid() + " (full price)");
+        assertThat(this.sellButtonText()).isEqualTo("Sell for $" + this.tower.getSellPrice());
     }
 
     private String sellButtonText() {

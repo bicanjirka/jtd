@@ -39,11 +39,16 @@ public final class TowerStatText {
         Set<TowerStat> said = TowerGaugeText.said(tower);
         List<StatBreakdown> stats = new ArrayList<>(breakdowns(tower).stream()
                 .filter(stat -> said.stream().noneMatch(stat.stat()::equals)).toList());
-        boolean deals = tower.damageDealt() > 0 || stats.stream().anyMatch(stat -> stat.stat().group() == StatGroup.DAMAGE);
-        if (deals && stats.stream().noneMatch(stat -> stat.stat() == TowerStatRow.WAVE_DPS)) {
+        if (dealsDamage(tower) && stats.stream().noneMatch(stat -> stat.stat() == TowerStatRow.WAVE_DPS)) {
             stats.add(TowerStatLine.fixed(TowerStatRow.WAVE_DPS, TowerStat.DAMAGE, 0f).breakdown());
         }
         return stats;
+    }
+
+    /** Whether it has done harm or has a stat that says it can. */
+    static boolean dealsDamage(TowerInspection tower) {
+        return tower.feats().damageDealt() > 0 || tower.feats().kills() > 0
+                || tower.stats().stream().anyMatch(line -> line.breakdown().stat().group() == StatGroup.DAMAGE);
     }
 
     /** The stats as authored, a row each. */

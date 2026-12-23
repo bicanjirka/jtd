@@ -20,7 +20,6 @@ import td.util.TickRate;
 import td.world.LoadedLevel;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.Stream;
@@ -30,7 +29,6 @@ record ResultsSheetText(Heading heading, Towers towers, List<BossLine> bosses, L
                         List<RecordLine> records) {
 
     private static final String NOTHING = "–";
-    private static final int SECONDS_PER_MINUTE = 60;
 
     /** @param playAgain what its first button says; empty when no wave can be put back */
     record Heading(String title, String level, Optional<String> playAgain, List<Figure> figures) {
@@ -56,7 +54,7 @@ record ResultsSheetText(Heading heading, Towers towers, List<BossLine> bosses, L
         private static final Dealt NONE = new Dealt(NOTHING, NOTHING, 0);
 
         String shareText() {
-            return this.share > 0 ? percent(this.share) : "";
+            return this.share > 0 ? TermNumbers.share(this.share) : "";
         }
     }
 
@@ -82,7 +80,7 @@ record ResultsSheetText(Heading heading, Towers towers, List<BossLine> bosses, L
     record DamageLine(Optional<Palette> tone, String name, double share) {
 
         String text() {
-            return this.name + " " + percent(this.share);
+            return this.name + " " + TermNumbers.share(this.share);
         }
     }
 
@@ -182,14 +180,8 @@ record ResultsSheetText(Heading heading, Towers towers, List<BossLine> bosses, L
         return TermNumbers.number(DamageUnits.inPoints(units));
     }
 
-    /** Whole percents; what is there but rounds to none reads as under one. */
-    private static String percent(double share) {
-        long rounded = Math.round(share * 100);
-        return rounded == 0 ? "<1%" : rounded + "%";
-    }
-
     private static String clock(int ticks) {
         int seconds = Math.round(ticks / TickRate.TICKS_PER_SECOND);
-        return String.format(Locale.ROOT, "%d:%02d", seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE);
+        return TermNumbers.clock(seconds);
     }
 }

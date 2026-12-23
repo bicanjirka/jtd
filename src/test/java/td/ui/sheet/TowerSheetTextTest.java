@@ -262,13 +262,14 @@ class TowerSheetTextTest {
     }
 
     @Test
-    void theStatusCountsKillsAndDamageDealtOnOneRow() {
+    void theStatusCountsKillsAndDamageDealt() {
         ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.none());
         TowerFixtures.setKillCount(tower, 3);
 
         InfoSheet sheet = TowerSheetText.status(tower.inspect());
 
-        assertThat(row(sheet, "Kills")).isEqualTo(Row.plain(Glyph.SKULL, "Kills", "3 · 0").withGloss("dmg", ""));
+        assertThat(row(sheet, "Kills")).isEqualTo(Row.plain(Glyph.SKULL, "Kills", "3"));
+        assertThat(row(sheet, "Damage").value()).isEqualTo("0");
     }
 
     @Test

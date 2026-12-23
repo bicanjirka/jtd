@@ -67,7 +67,7 @@ final class TowerInspector {
                 .withGives(heading.gives())
                 .withName(name)
                 .withDescription(heading.description())
-                .withRecord(account.kills(), account.damageDealt())
+                .withFeats(new TowerFeats(account.kills(), account.damageDealt(), account.bests()))
                 .withTiers(TierStanding.of(this.upgrades.upgradeTree(), this.experience.xp()))
                 .withUpgrades(this.upgrades.upgrades())
                 .withDisruption(now.disruption())

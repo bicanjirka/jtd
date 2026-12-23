@@ -279,7 +279,7 @@ class EnemyStatTextTest {
         InfoSheet after = EnemyStatText.live(nimble.inspect(), WORDING);
 
         assertThat(row(before, "Dodged").orElseThrow().value()).isEqualTo("0");
-        assertThat(after.lines()).contains(Row.plain(Glyph.DOT, "Dodged", "2").withGloss("hits", ""));
+        assertThat(after.lines()).contains(Row.plain(Glyph.CROSSHAIR, "Dodged", "2").withGloss("hits", ""));
     }
 
     @Test

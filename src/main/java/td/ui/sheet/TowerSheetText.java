@@ -1,6 +1,5 @@
 package td.ui.sheet;
 
-import td.damage.DamageUnits;
 import td.term.Side;
 import td.term.TermNumbers;
 import td.term.TermText;
@@ -88,23 +87,24 @@ public final class TowerSheetText {
      * with their bars, its tank, its magazine), what it applies, buffs and debuffs, then its record.
      */
     public static InfoSheet status(TowerInspection tower) {
-        return status(tower, new TowerSheetCache());
+        return status(tower, new TowerSheetCache(), 0L);
     }
 
-    /** {@link #status(TowerInspection)}, with what came out the same in the last sheet {@code cache} built taken from it. */
-    public static InfoSheet status(TowerInspection tower, TowerSheetCache cache) {
+    /**
+     * {@link #status(TowerInspection)}, with what came out the same in the last sheet {@code cache} built taken from it.
+     *
+     * @param landed all the damage that landed in the level, in hundredths
+     */
+    public static InfoSheet status(TowerInspection tower, TowerSheetCache cache, long landed) {
         List<SheetLine> stats = new ArrayList<>(cache.statRows().of(TowerStatText.placed(tower), TowerStatText::live));
         stats.addAll(TowerStatText.gives(tower));
         stats.addAll(cache.counters().of(CounterText.Basis.of(tower), CounterText::rows));
         targets(tower).ifPresent(stats::add);
-        List<SheetLine> record = new ArrayList<>();
-        record.add(Row.plain(Glyph.SKULL, "Kills", TermNumbers.number(tower.kills()) + " · "
-                + TermNumbers.number(DamageUnits.inPoints(tower.damageDealt()))).withGloss("dmg", ""));
         return LivePaneText.of(Map.of(Part.HEADING, List.of(title(tower, "", UpgradeTier.nameOf(tower.tiers().tier()))),
                 Part.STANDING, List.of(cache.tiers().of(tower.tiers(), TierGaugeText::gauge)), Part.STATS, stats, Part.GAUGES, TowerGaugeText.gauges(tower, cache),
                 Part.OWN, cache.applies().of(TowerTermText.Applied.of(tower), TowerTermText::bands),
                 Part.HOLDING, List.of(HoldingText.band(ConditionIconText.icons(tower, Side.BUFF),
-                        ConditionIconText.icons(tower, Side.DEBUFF))), Part.RECORD, record));
+                        ConditionIconText.icons(tower, Side.DEBUFF))), Part.RECORD, RecordText.of(tower, landed)));
     }
 
     /** {@code group} after what is there, set apart from it by a gap; nothing for an empty group. */

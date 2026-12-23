@@ -163,7 +163,7 @@ public final class BoardRenderer {
 
         Optional<TowerSheet> towerSheet = selection.among(towers)
                 .map(tower -> new TowerSheet(tower.getX(), tower.getY(), TowerSheetText.status(TowerSheetText.liveInspection(tower),
-                        this.sheetCache)));
+                        this.sheetCache, this.world.damageTally().mix().total())));
 
         List<TowerSpriteDraw> sprites = spriteFrameBuilder.build();
         List<PlacedDraw> numbers = this.damageNumbers.placed(board.scale(), interpolationAlpha, animationSeconds);

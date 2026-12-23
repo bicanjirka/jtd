@@ -19,7 +19,7 @@ import java.util.Optional;
  * how far its counting nodes are. Taken on the game-loop thread and read anywhere.
  *
  * @param description what no row says, for the shop; empty when the rows say it all
- * @param damageDealt damage that landed, in hundredths
+ * @param feats       what it has killed and dealt
  * @param auras       how many other towers buff this one
  * @param lines       the owned upgrade nodes, grouped by line
  * @param conditions  the buffs and debuffs it carries now; empty unless the frame build filled it
@@ -38,7 +38,7 @@ import java.util.Optional;
  * @param shop        what the shop names of it
  */
 public record TowerInspection(TowerFactory.Type type, String name, int price, List<TowerStatLine> stats,
-                              String description, int kills, long damageDealt, UpgradeState upgrades,
+                              String description, TowerFeats feats, UpgradeState upgrades,
                               DisruptionPenalty disruption, int auras, TierStanding tiers, List<UpgradeLine> lines,
                               List<TowerBuffState> conditions, List<NodeProgress> progress, String targeting,
                               List<AppliedEffect> applies, Map<String, NodeWords> words,
@@ -60,144 +60,124 @@ public record TowerInspection(TowerFactory.Type type, String name, int price, Li
 
     /** A tower as priced and authored, with nothing done and nothing changing it yet. */
     public static TowerInspection of(TowerFactory.Type type, int price, List<TowerStatLine> stats) {
-        return new TowerInspection(type, type.displayName(), price, stats, "", 0, 0L, UpgradeState.none(),
+        return new TowerInspection(type, type.displayName(), price, stats, "", TowerFeats.none(), UpgradeState.none(),
                 DisruptionPenalty.none(), 0, TierStanding.none(), List.of(), List.of(), List.of(), "", List.of(), Map.of(),
                 StatModifiers.none(), List.of(), Optional.empty(), List.of(), Optional.empty(), List.of(), ShopTerms.none());
     }
 
     /** What the shop names of it. */
     public TowerInspection withShop(ShopTerms named) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
                 this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities,
                 this.magazine, this.carries, this.tank, this.counts, named);
     }
 
     public TowerInspection withDescription(String description) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, description, this.feats, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
                 this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.tank, this.counts, this.shop);
     }
 
     /** The same tower at {@code price}: the shop's current price for its type. */
     public TowerInspection withPrice(int price) {
-        return new TowerInspection(this.type, this.name, price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
+        return new TowerInspection(this.type, this.name, price, this.stats, this.description, this.feats, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
                 this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.tank, this.counts, this.shop);
     }
 
     /** How far its XP has brought it up its tiers. */
     public TowerInspection withTiers(TierStanding tiers) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, tiers, this.lines, this.conditions,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, this.upgrades, this.disruption, this.auras, tiers, this.lines, this.conditions,
                 this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.tank, this.counts, this.shop);
     }
 
     public TowerInspection withName(String name) {
-        return new TowerInspection(this.type, name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
+        return new TowerInspection(this.type, name, this.price, this.stats, this.description, this.feats, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
                 this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.tank, this.counts, this.shop);
     }
 
     public TowerInspection withUpgrades(UpgradeState upgrades) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, upgrades, this.disruption, this.auras, this.tiers, this.lines, this.conditions,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, upgrades, this.disruption, this.auras, this.tiers, this.lines, this.conditions,
                 this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.tank, this.counts, this.shop);
     }
 
     public TowerInspection withDisruption(DisruptionPenalty disruption) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, disruption, this.auras, this.tiers, this.lines, this.conditions,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, this.upgrades, disruption, this.auras, this.tiers, this.lines, this.conditions,
                 this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.tank, this.counts, this.shop);
     }
 
     public TowerInspection withAuras(int auras) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, auras, this.tiers, this.lines, this.conditions,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, this.upgrades, this.disruption, auras, this.tiers, this.lines, this.conditions,
                 this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.tank, this.counts, this.shop);
     }
 
     public TowerInspection withLines(List<UpgradeLine> lines) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, lines, this.conditions,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, this.upgrades, this.disruption, this.auras, this.tiers, lines, this.conditions,
                 this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.tank, this.counts, this.shop);
     }
 
     public TowerInspection withConditions(List<TowerBuffState> conditions) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, this.lines, conditions,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, this.upgrades, this.disruption, this.auras, this.tiers, this.lines, conditions,
                 this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.tank, this.counts, this.shop);
     }
 
     public TowerInspection withProgress(List<NodeProgress> progress) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
                 this.conditions, progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.tank, this.counts, this.shop);
     }
 
     public TowerInspection withTargeting(String targeting) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
                 this.conditions, this.progress, targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.tank, this.counts, this.shop);
     }
 
     public TowerInspection withApplies(List<AppliedEffect> applies) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
                 this.conditions, this.progress, this.targeting, applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.tank, this.counts, this.shop);
     }
 
     public TowerInspection withWords(Map<String, NodeWords> words) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
                 this.conditions, this.progress, this.targeting, this.applies, words, this.gives, this.abilities, this.magazine, this.carries, this.tank, this.counts, this.shop);
     }
 
     public TowerInspection withGives(StatModifiers<TowerStat> gives) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
                 this.conditions, this.progress, this.targeting, this.applies, this.words, gives, this.abilities, this.magazine, this.carries, this.tank, this.counts, this.shop);
     }
 
     public TowerInspection withAbilities(List<AbilityState> abilities) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
                 this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, abilities, this.magazine, this.carries, this.tank, this.counts, this.shop);
     }
 
     public TowerInspection withMagazine(MagazineView magazine) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
                 this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities,
                 Optional.of(magazine), this.carries, this.tank, this.counts, this.shop);
     }
 
     public TowerInspection withTank(TankLevel tank) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
                 this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities,
                 this.magazine, this.carries, Optional.of(tank), this.counts, this.shop);
     }
 
     public TowerInspection withCounts(List<HeldCount> counts) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
                 this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities,
                 this.magazine, this.carries, this.tank, counts, this.shop);
     }
 
     /** What the tower's light carries onto every enemy in it now, in the pane's order. */
     public TowerInspection withCarries(List<Term> carried) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
-                this.damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.feats, this.upgrades, this.disruption, this.auras, this.tiers, this.lines,
                 this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities,
                 this.magazine, carried, this.tank, this.counts, this.shop);
     }
 
-    /** What the tower has achieved: kills and damage landed, in hundredths. */
-    public TowerInspection withRecord(int kills, long damageDealt) {
-        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, kills,
-                damageDealt, this.upgrades, this.disruption, this.auras, this.tiers, this.lines, this.conditions,
+    /** What the tower has achieved. */
+    public TowerInspection withFeats(TowerFeats feats) {
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, feats,
+                this.upgrades, this.disruption, this.auras, this.tiers, this.lines, this.conditions,
                 this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.tank, this.counts, this.shop);
     }
 }

@@ -63,23 +63,20 @@ public final class EnemyStatText {
     }
 
     /**
-     * The live inspector: health and fate, every stat with its breakdown, the dodges, what it is worth, its casts, what
-     * it has and is immune to, what is on it and the role sentence. Its lines are the same whatever acts on the enemy, a
+     * The live inspector: health and fate, every stat with its breakdown, what it is worth, its casts, what it has
+     * and is immune to, what is on it, what it has been through and the role sentence. Its lines are the same whatever acts on the enemy, a
      * stat that does nothing dimmed and an empty group kept, so nothing moves while the player reads it.
      */
     static InfoSheet live(EnemyInspection inspection, StatWording wording) {
         List<SheetLine> stats = new ArrayList<>(StatRowText.live(breakdowns(inspection, StatRows::listed),
                 idleStats(inspection)::contains, wording));
-        Row dodged = Row.plain(Glyph.DOT, "Dodged", TermNumbers.number(inspection.dodges()))
-                .withGloss(inspection.dodges() == 1 ? "hit" : "hits", "");
-        stats.add(inspection.dodges() > 0 ? dodged : dodged.withTrend(SheetLine.Trend.IDLE));
         stats.addAll(EnemyFigureText.worth(inspection));
         return LivePaneText.of(Map.of(Part.HEADING, List.of(header(inspection)), Part.STANDING, List.of(HealthGaugeText.gauge(inspection)),
                 Part.STATS, stats, Part.GAUGES, CastGaugeText.gauges(inspection),
                 Part.OWN, EnemyTraitText.ofLive(inspection),
                 Part.HOLDING, List.of(HoldingText.band(effectIcons(inspection, Side.BUFF),
                         effectIcons(inspection, Side.DEBUFF))),
-                Part.DESCRIPTION, role(inspection)));
+                Part.RECORD, RecordText.of(inspection), Part.DESCRIPTION, role(inspection)));
     }
 
     private static SheetLine.EnemyHeader header(EnemyInspection inspection) {

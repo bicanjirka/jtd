@@ -152,6 +152,9 @@ that would be empty is left out. What is *on* it now (Buffs, a third wide, and D
 seconds left at the bottom left in pale blue and its count at the bottom right in white; both groups always stand, so one
 that comes moves nothing. What has a gauge of its own is not named again in a group.
 
+**The record in the Info pane.** Under a divider, in the two columns of the stats, stands what the tower or the enemy has come to
+so far. Only figures the game keeps anyway are there. An enemy's description follows it.
+
 **The results sheet.** A card of one size at every window, centred over the board's whole room (the narrowest boards
 are narrower than it), on a flat veil: Background at half strength, so the board still reads. The card is Raised with a
 Border outline, its text the ramp's. Colour on it is identity or signal alone: a tower type's on its swatch and bar, the

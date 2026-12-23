@@ -12,6 +12,7 @@ import java.util.Locale;
 public final class TermNumbers {
 
     private static final float ABBREVIATE_FROM = 10_000f;
+    private static final int SECONDS_PER_MINUTE = 60;
     private static final float THOUSAND = 1_000f;
     private static final float MILLION = 1_000_000f;
 
@@ -25,6 +26,17 @@ public final class TermNumbers {
     public static String percent(float fraction) {
         float points = fraction * 100;
         return digits(points, Math.abs(points) < 1f ? 2 : 1) + "%";
+    }
+
+    /** A part of a whole in whole percents; what is there but rounds to none reads as under one. */
+    public static String share(double share) {
+        long rounded = Math.round(share * 100);
+        return share > 0 && rounded == 0 ? "<1%" : rounded + "%";
+    }
+
+    /** Minutes and seconds: {@code 75} as {@code "1:15"}. */
+    public static String clock(int seconds) {
+        return String.format(Locale.ROOT, "%d:%02d", seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE);
     }
 
     /** {@code 0.15} as {@code "+15%"}, {@code -0.4} as {@code "-40%"}. */

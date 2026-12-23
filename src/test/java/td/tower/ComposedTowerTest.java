@@ -848,8 +848,8 @@ class ComposedTowerTest {
 
         tower.parts().hits().deal(EnemyFixtures.plainMob(this.context, 1, 1), Damage.physical(1_000_000));
 
-        assertThat(tower.inspect().kills()).isEqualTo(1);
-        assertThat(tower.inspect().damageDealt()).isEqualTo(tower.getDamageDealt()).isPositive();
+        assertThat(tower.inspect().feats().kills()).isEqualTo(1);
+        assertThat(tower.inspect().feats().damageDealt()).isEqualTo(tower.getDamageDealt()).isPositive();
     }
 
     @Test

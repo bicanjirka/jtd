@@ -337,7 +337,7 @@ class SniperFlightsTest {
         assertThat(wounded.isDead()).isTrue();
         assertThat(tower.kind().tells().executions()).hasValue(1);
         assertThat(tower.kind().recentExecutions()).isNotEmpty();
-        assertThat(tower.inspect().kills()).isEqualTo(1);
+        assertThat(tower.inspect().feats().kills()).isEqualTo(1);
     }
 
     @Test

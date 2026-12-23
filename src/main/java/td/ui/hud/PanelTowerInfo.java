@@ -95,9 +95,9 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
                 .map(tower -> new SheetTooltip(TooltipKey.of("tower", "sell"), sellTooltip(tower.sellRefund().isFull()))));
     }
 
-    /** "Sell ( $120 )", or "Sell ( $120 · full )" for a tower no wave has run with, which sells for all it cost. */
+    /** "Sell for $120", or "Sell for $120 (full price)" for a tower no wave has run with, which sells for all it cost. */
     private static String sellText(Refund refund) {
-        return "Sell ( $" + refund.total() + (refund.isFull() ? " · full" : "") + " )";
+        return "Sell for $" + refund.total() + (refund.isFull() ? " (full price)" : "");
     }
 
     private static InfoSheet sellTooltip(boolean inFull) {
