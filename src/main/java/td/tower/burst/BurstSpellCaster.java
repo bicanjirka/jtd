@@ -2,6 +2,7 @@ package td.tower.burst;
 
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
+import td.tower.KeptAnswer;
 import td.tower.ability.AbilityCharge;
 import td.tower.spell.AimMark;
 import td.tower.spell.AimPreview;
@@ -15,6 +16,7 @@ import td.util.ThreadConfined;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -28,9 +30,9 @@ final class BurstSpellCaster {
     private final Supplier<BurstSpec> spec;
     private final EnemyRegistry enemies;
     private final BurstParts parts;
-    // The caster made of the mechanics last read: asked for every tick, it is made again only once they change.
-    private List<BurstMechanic> madeFrom = List.of();
-    private Optional<SpellCaster> made = Optional.empty();
+    private final Function<List<BurstMechanic>, Optional<SpellCaster>> make = this::casterOf;
+    // Asked for every tick: made again only once the mechanics change.
+    private final KeptAnswer<List<BurstMechanic>, Optional<SpellCaster>> made = KeptAnswer.byIdentity();
 
     BurstSpellCaster(OwnedMechanics<BurstMechanic> mechanics, Supplier<BurstSpec> spec, EnemyRegistry enemies,
                      BurstParts parts) {
@@ -45,14 +47,13 @@ final class BurstSpellCaster {
      * holds them, so a change of its mechanics between two questions never makes them disagree.
      */
     Optional<SpellCaster> now() {
-        List<BurstMechanic> all = this.mechanics.all();
-        if (all != this.madeFrom) {
-            this.madeFrom = all;
-            this.made = all.stream().flatMap(mechanic -> mechanic.playerSpell()
-                    .flatMap(spell -> mechanic.ability().<SpellCaster>map(charge -> new Held(spell, charge))).stream())
-                    .findFirst();
-        }
-        return this.made;
+        return this.made.get(this.mechanics.all(), this.make);
+    }
+
+    private Optional<SpellCaster> casterOf(List<BurstMechanic> all) {
+        return all.stream().flatMap(mechanic -> mechanic.playerSpell()
+                .flatMap(spell -> mechanic.ability().<SpellCaster>map(charge -> new Held(spell, charge))).stream())
+                .findFirst();
     }
 
     /** One spell and the charge that pays for it. */

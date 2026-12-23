@@ -3,6 +3,7 @@ package td.tower.aerie;
 import td.enemy.EnemyMob;
 import td.path.Lane;
 import td.path.Vec2;
+import td.tower.KeptAnswer;
 import td.tower.TowerSite;
 import td.tower.ability.AbilityCharge;
 import td.tower.spell.AimMark;
@@ -17,6 +18,7 @@ import td.util.ThreadConfined;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -25,7 +27,7 @@ import java.util.function.Supplier;
  * other charge is ready.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-final class AerieSpellCaster implements SpellCaster {
+final class AerieSpellCaster {
 
     /** How each spell is aimed. */
     private static final SpellActions<AimShape> SHAPE = new SpellActions<>() {
@@ -60,6 +62,10 @@ final class AerieSpellCaster implements SpellCaster {
         }
     };
 
+    private final Function<List<AerieMechanic>, Optional<SpellCaster>> make = this::casterOf;
+    // Asked for every tick: made again only once the mechanics change.
+    private final KeptAnswer<List<AerieMechanic>, Optional<SpellCaster>> made = KeptAnswer.byIdentity();
+
     AerieSpellCaster(OwnedMechanics<AerieMechanic> mechanics, AerieSpells spells, TowerSite site,
                      Supplier<List<Lane>> lanes) {
         this.mechanics = mechanics;
@@ -68,68 +74,61 @@ final class AerieSpellCaster implements SpellCaster {
         this.lanes = lanes;
     }
 
-    /** Whether it owns a stone with a spell now. */
-    boolean owned() {
-        return this.charge().isPresent();
+    /**
+     * The caster of the spell of the stone it owns now, if it owns one: bound to that stone and its charge, so a change of
+     * its mechanics between two questions never makes them disagree.
+     */
+    Optional<SpellCaster> now() {
+        return this.made.get(this.mechanics.all(), this.make);
     }
 
-    @Override
-    public boolean ready() {
-        return this.charge().filter(AbilityCharge::isReady).isPresent() && !this.spells.atWork();
+    private Optional<SpellCaster> casterOf(List<AerieMechanic> all) {
+        return all.stream().flatMap(stone -> stone.ability().filter(held -> held.ability().byPlayer())
+                .flatMap(charge -> stone.spell(SHAPE).<SpellCaster>map(shape -> new Held(stone, shape, charge)))
+                .stream()).findFirst();
     }
 
-    @Override
-    public SpellOffer offer() {
-        Optional<Stone> stone = this.stone();
-        return stone.map(held -> new SpellOffer(held.charge().ability().term(),
-                held.mechanic().spell(SHAPE).orElseThrow(), this.ready(held), held.charge().readySince()))
-                .orElseThrow(() -> new IllegalStateException("An Aerie without a stone offers no spell"));
-    }
+    /** One stone, how its spell is aimed, and the charge that pays for it. */
+    private final class Held implements SpellCaster {
 
-    @Override
-    public AimPreview preview(SpellAim aim) {
-        return this.stone().flatMap(held -> held.mechanic().spell(new Preview(aim, this.ready(held))))
-                .orElse(AimPreview.invalid(List.of()));
-    }
+        private final AerieMechanic stone;
+        private final AimShape shape;
+        private final AbilityCharge charge;
 
-    @Override
-    public boolean cast(SpellAim aim) {
-        Optional<Stone> stone = this.stone().filter(this::ready);
-        boolean cast = stone.flatMap(held -> held.mechanic().spell(new Casting(aim))).orElse(false);
-        stone.filter(_ -> cast).ifPresent(held -> held.charge().spend());
-        return cast;
-    }
-
-    @Override
-    public Optional<SpellAim> ownAim() {
-        return this.stone().flatMap(held -> held.mechanic().spell(this.ownAim)).flatMap(aim -> aim);
-    }
-
-    private boolean ready(Stone stone) {
-        return stone.charge().isReady() && !this.spells.atWork();
-    }
-
-    /** The charge of the stone it owns whose spell the player casts: read without building anything, as it is asked every tick. */
-    private Optional<AbilityCharge> charge() {
-        List<AerieMechanic> all = this.mechanics.all();
-        for (int i = 0; i < all.size(); i++) {
-            Optional<AbilityCharge> charge = all.get(i).ability().filter(held -> held.ability().byPlayer());
-            if (charge.isPresent()) {
-                return charge;
-            }
+        private Held(AerieMechanic stone, AimShape shape, AbilityCharge charge) {
+            this.stone = stone;
+            this.shape = shape;
+            this.charge = charge;
         }
-        return Optional.empty();
-    }
 
-    /** The stone it owns whose spell the player casts, and its charge. */
-    private Optional<Stone> stone() {
-        for (AerieMechanic mechanic : this.mechanics.all()) {
-            Optional<AbilityCharge> charge = mechanic.ability().filter(held -> held.ability().byPlayer());
-            if (charge.isPresent()) {
-                return Optional.of(new Stone(mechanic, charge.get()));
-            }
+        @Override
+        public boolean ready() {
+            return this.charge.isReady() && !AerieSpellCaster.this.spells.atWork();
         }
-        return Optional.empty();
+
+        @Override
+        public SpellOffer offer() {
+            return new SpellOffer(this.charge.ability().term(), this.shape, this.ready(), this.charge.readySince());
+        }
+
+        @Override
+        public AimPreview preview(SpellAim aim) {
+            return this.stone.spell(new Preview(aim, this.ready())).orElse(AimPreview.invalid(List.of()));
+        }
+
+        @Override
+        public boolean cast(SpellAim aim) {
+            boolean cast = this.ready() && this.stone.spell(new Casting(aim)).orElse(false);
+            if (cast) {
+                this.charge.spend();
+            }
+            return cast;
+        }
+
+        @Override
+        public Optional<SpellAim> ownAim() {
+            return this.stone.spell(AerieSpellCaster.this.ownAim).flatMap(aim -> aim);
+        }
     }
 
     /** The end of each lane within {@code nearCells} of its exit, where eagles may take an enemy. */
@@ -193,9 +192,5 @@ final class AerieSpellCaster implements SpellCaster {
             AerieSpellCaster.this.spells.sendRing(cellsPerSecond, points);
             return true;
         }
-    }
-
-    /** A stone whose spell the player casts, and the charge that pays for it. */
-    private record Stone(AerieMechanic mechanic, AbilityCharge charge) {
     }
 }

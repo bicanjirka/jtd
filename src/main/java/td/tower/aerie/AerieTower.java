@@ -74,8 +74,6 @@ public final class AerieTower implements TowerKind {
     private final AerieImpact impact;
     private final AerieSpells spells;
     private final AerieSpellCaster caster;
-    // Asked for every tick: one kept, so asking builds nothing.
-    private final Optional<SpellCaster> offered;
     private final AerieSheet sheet;
     /** The first and the last tick of its latest stir: a Release, a spell, its Alarm's ticks one after another. */
     private OptionalInt stirBegan = OptionalInt.empty();
@@ -97,7 +95,6 @@ public final class AerieTower implements TowerKind {
         this.impact = impact;
         this.spells = spells;
         this.caster = caster;
-        this.offered = Optional.of(this.caster);
         this.sheet = sheet;
     }
 
@@ -150,7 +147,7 @@ public final class AerieTower implements TowerKind {
 
     @Override
     public Optional<SpellCaster> spellCaster() {
-        return this.caster.owned() ? this.offered : Optional.empty();
+        return this.caster.now();
     }
 
     @Override

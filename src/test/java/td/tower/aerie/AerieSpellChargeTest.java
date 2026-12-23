@@ -19,6 +19,8 @@ import td.tower.ComposedTower;
 import td.tower.ability.Ability;
 import td.tower.ability.AbilityBar;
 import td.tower.ability.AbilityCharge;
+import td.tower.spell.SpellCaster;
+import td.tower.spell.SpellOffer;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
@@ -31,7 +33,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
-/** What charges a stone's spell, and what its ring does to whom it passes, on a stone built here. */
+/**
+ * What charges a stone's spell, which stone its caster answers for, and what its ring does to whom it passes, on a stone
+ * built here.
+ */
 class AerieSpellChargeTest {
 
     private static final int SCALE = BoardFixtures.SCALE;
@@ -103,6 +108,19 @@ class AerieSpellChargeTest {
 
         assertThat(tower.kind().alarmSounds()).isTrue();
         assertThat(bar(tower)).isCloseTo(AlarmMechanic.CHARGE_FREEZES / FREEZES_PER_UNIT, within(0.01f));
+    }
+
+    @Test
+    void aCasterTakenBeforeTheStoneWentStillAnswersForItAndTheTowerHandsOutNone() {
+        ComposedTower<AerieTower> tower = this.tower(STONE);
+        tower.fillAbilityBars();
+        SpellCaster caster = tower.spellCaster().orElseThrow();
+        SpellOffer offered = caster.offer();
+
+        tower.downgrade(STONE);
+
+        assertThat(caster.offer()).isEqualTo(offered);
+        assertThat(tower.spellCaster()).isEmpty();
     }
 
     @Test
