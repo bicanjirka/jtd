@@ -23,7 +23,8 @@ import java.util.Optional;
 
 /**
  * What rides the ice the Aerie lands: it watches each freeze the Aerie made, and bursts or chills round it as the
- * freeze holds and ends. What it watches is fight state, which {@link #endFight()} replaces whole.
+ * freeze holds and ends. What it watches is fight state, which {@link #endFight()} replaces whole; the bursts outlast a
+ * wave's end.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class AerieIce {
@@ -116,9 +117,8 @@ final class AerieIce {
         return this.shatter.marks();
     }
 
-    /** A wave's end: it watches nothing, and no burst is left to draw. */
+    /** A wave's end: it watches nothing. */
     void endFight() {
         this.frozen = new IceLedger<>();
-        this.shatter.endFight();
     }
 }

@@ -17,7 +17,6 @@ import td.sound.scene.Fight;
 import td.sound.scene.FightStage;
 import td.sound.scene.FightVoice;
 import td.sound.scene.SoundSource;
-import td.sound.scene.Sounding;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -89,17 +88,17 @@ final class TwinsFightReader {
     }
 
     private void listLiving(DefinedEnemyMob twin) {
-        this.add(Sounding.stands(twin.caller().isPresent() ? Cue.BOSS_REBORN : Cue.BOSS_ARRIVE, sourceOf(twin)), twin);
+        this.heard.addStanding(twin.caller().isPresent() ? Cue.BOSS_REBORN : Cue.BOSS_ARRIVE, sourceOf(twin), twin.getX());
         // It jams the towers near it just then.
         if (isThunder(twin) && twin.validTarget() && twin.definition().disruption().isPresent() && !twin.inDaylight()) {
-            this.add(Sounding.stands(Cue.BOSS_THUNDER_RUMBLE, sourceOf(twin)), twin);
+            this.heard.addStanding(Cue.BOSS_THUNDER_RUMBLE, sourceOf(twin), twin.getX());
         }
         Optional<AbilityCast> cast = twin.moments().lastAbilityCast();
         if (cast.isEmpty()) {
             return;
         }
         if (isThunder(twin) && cast.get().family() == CastFamily.HEX) {
-            this.add(Sounding.happened(Cue.BOSS_THUNDER_CLAP, sourceOf(twin), cast.get().tick()), twin);
+            this.heard.addKept(Cue.BOSS_THUNDER_CLAP, sourceOf(twin), cast.get().tick(), twin.getX());
         } else if (isLightning(twin) && cast.get().family() == CastFamily.BOON) {
             this.heard.addRecent(Cue.BOSS_LIGHTNING_SPRINT, sourceOf(twin), cast.get().tick(), twin.getX());
         }
@@ -109,14 +108,14 @@ final class TwinsFightReader {
         OptionalInt since = standing.moments().ticksSince(Moment.KIN_FELL, this.heard.time());
         Optional<DefinedEnemyMob> fallen = this.lastFallen();
         if (since.isPresent() && fallen.isPresent()) {
-            this.add(Sounding.happened(Cue.BOSS_TWIN_FALLS, sourceOf(standing), this.heard.tickOf(since.getAsInt())), fallen.get());
+            this.heard.addKept(Cue.BOSS_TWIN_FALLS, sourceOf(standing), this.heard.tickOf(since.getAsInt()), fallen.get().getX());
         }
     }
 
     private void listCount(DefinedEnemyMob standing) {
         if (!this.isHeldFor(standing)) {
             int counted = (int) (standing.appearance().waited(AbilityTerm.BOND) * COUNTED) + 1;
-            this.add(Sounding.happened(Cue.BOSS_BOND_COUNT, sourceOf(standing), counted), standing);
+            this.heard.addKept(Cue.BOSS_BOND_COUNT, sourceOf(standing), counted, standing.getX());
         }
     }
 
@@ -130,7 +129,7 @@ final class TwinsFightReader {
         if (last.isPresent()) {
             OptionalInt since = last.get().moments().ticksSince(Moment.DEATH, this.heard.time());
             if (since.isPresent()) {
-                this.add(Sounding.happened(Cue.BOSS_END, sourceOf(last.get()), this.heard.tickOf(since.getAsInt())), last.get());
+                this.heard.addKept(Cue.BOSS_END, sourceOf(last.get()), this.heard.tickOf(since.getAsInt()), last.get().getX());
             }
         }
     }
@@ -195,11 +194,6 @@ final class TwinsFightReader {
             }
         }
         return last;
-    }
-
-    /** Adds {@code sounding}, heard from where {@code at} is. */
-    private void add(Sounding sounding, DefinedEnemyMob at) {
-        this.heard.add(sounding.at(this.heard.across(at.getX())));
     }
 
     private static SoundSource sourceOf(DefinedEnemyMob twin) {

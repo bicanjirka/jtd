@@ -5,6 +5,7 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.tower.BuffEmitter;
 import td.tower.FireClock;
+import td.tower.MomentMemory;
 import td.tower.PrismMark;
 import td.tower.ShotArming;
 import td.tower.Tower;
@@ -73,6 +74,8 @@ public final class ObeliskTower implements TowerKind {
     private final ObeliskSheet sheet = new ObeliskSheet();
     /** Outlives the fight, so that the stone's light dies down after a wave's last enemy. */
     private final FullTollTicks fullToll = new FullTollTicks();
+    /** The tick it last rang its knell; it outlasts a wave's end. */
+    private OptionalInt lastKnell = OptionalInt.empty();
     private ObeliskFight fight = ObeliskFight.ready();
     private KeptSpec kept;
 
@@ -238,14 +241,13 @@ public final class ObeliskTower implements TowerKind {
                     this.striker.strike(enemy, spec.strike());
                 }
             }
-            this.fight.lastKnell = OptionalInt.of(gameTime);
+            this.lastKnell = OptionalInt.of(gameTime);
         }
     }
 
     @Override
     public void endFight() {
         this.fight = ObeliskFight.ready();
-        this.shadow.endFight();
         this.menhir.endFight();
         this.sky.endWave();
     }
@@ -263,9 +265,9 @@ public final class ObeliskTower implements TowerKind {
         return this.shadow.strikes();
     }
 
-    /** How many ticks ago the stone last rang its knell; a large number before the first. */
-    public int ticksSinceKnell(int gameTime) {
-        return this.fight.lastKnell.stream().map(rang -> gameTime - rang).findFirst().orElse(Integer.MAX_VALUE);
+    /** The ticks since the stone last rang its knell, while it is kept. */
+    public OptionalInt ticksSinceKnell(int gameTime) {
+        return MomentMemory.ticksSince(this.lastKnell, gameTime, MomentMemory.TICKS);
     }
 
     /** Whether it casts a turning shadow: whether it has the Sundial. */
@@ -373,7 +375,6 @@ public final class ObeliskTower implements TowerKind {
         private List<EnemyMob> inside = List.of();
         /** Whom its Menhirs reached this tick, while it acted; none while it stands down. */
         private List<EnemyMob> stonesReached = List.of();
-        private OptionalInt lastKnell = OptionalInt.empty();
 
         static ObeliskFight ready() {
             return new ObeliskFight();

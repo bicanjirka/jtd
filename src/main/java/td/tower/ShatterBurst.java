@@ -13,8 +13,7 @@ import java.util.List;
 
 /**
  * A Shatter: the ice a tower made bursting as it ends, on every other enemy close by, and the bursts the board still
- * draws. Which ice may burst is the tower's {@link IceLedger}; this part only bursts it. What it keeps is fight state,
- * which {@link #endFight()} replaces whole.
+ * draws, which outlast a wave's end. Which ice may burst is the tower's {@link IceLedger}; this part only bursts it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class ShatterBurst {
@@ -23,7 +22,7 @@ public final class ShatterBurst {
     private final TurnClock clock;
     private final EnemyRegistry enemies;
     private final TowerHits hits;
-    private List<ShatterMark> marks = new ArrayList<>();
+    private final List<ShatterMark> marks = new ArrayList<>();
 
     public ShatterBurst(TowerSite site, TurnClock clock, EnemyRegistry enemies, TowerHits hits) {
         this.site = site;
@@ -50,11 +49,6 @@ public final class ShatterBurst {
 
     /** The ice that burst lately, for the shards the board draws. */
     public List<ShatterMark> marks() {
-        return List.copyOf(this.marks);
-    }
-
-    /** A wave's end: no burst is left to draw. */
-    public void endFight() {
-        this.marks = new ArrayList<>();
+        return this.marks.isEmpty() ? List.of() : List.copyOf(this.marks);
     }
 }

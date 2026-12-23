@@ -87,9 +87,9 @@ final class ObeliskEffectFrameBuilder {
         if (obelisk.silences()) {
             this.wards.add(new ZoneDraw(x, y, field - this.scale * WARD_INSET_CELLS, 1f, 0f, 0f));
         }
-        int rang = obelisk.ticksSinceKnell(this.gameTime);
-        if (rang < KNELL_RING_TICKS) {
-            this.knell(x, y, field, Math.min(1f, (rang + (float) this.interpolationAlpha) / KNELL_RING_TICKS));
+        OptionalInt rang = obelisk.ticksSinceKnell(this.gameTime);
+        if (rang.isPresent() && rang.getAsInt() < KNELL_RING_TICKS) {
+            this.knell(x, y, field, Math.min(1f, (rang.getAsInt() + (float) this.interpolationAlpha) / KNELL_RING_TICKS));
         }
         float shadowReach = obelisk.shadowReach();
         float awake = 1f - this.calm.calmOf(tower);

@@ -18,6 +18,11 @@ public record WaveClock(long started, boolean out, int startTick, int endTick) {
         return FIRST;
     }
 
+    /** How many ticks {@code gameTime} is into the last wave started; what a beat on the wave's clock counts. */
+    public int tickOfWave(int gameTime) {
+        return gameTime - this.startTick;
+    }
+
     /** A wave starts on tick {@code gameTime}. */
     WaveClock start(int gameTime) {
         return new WaveClock(this.started + 1, true, gameTime, this.endTick);

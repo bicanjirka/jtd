@@ -5,7 +5,6 @@ import td.effect.IceKind;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.tower.IceLedger;
-import td.tower.MomentMemory;
 import td.tower.ShatterBurst;
 import td.tower.ShatterMark;
 import td.tower.TowerHits;
@@ -17,23 +16,19 @@ import td.util.ThreadConfined;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
 
 /**
  * The ice a Scorcher's frost made, which a Shatter bursts as it ends: its frost is a ground's frost, so the freeze it
- * completes is of plain frost. What it watches is fight state, which {@link #endFight()} replaces whole.
+ * completes is of plain frost. What it watches is fight state, which {@link #endFight()} replaces whole; the bursts
+ * outlast a wave's end.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class ScorcherIce {
 
-    private final TurnClock clock;
     private final ShatterBurst shatter;
     private IceLedger<TowerStats> made = new IceLedger<>();
-    /** The tick its ice last burst, so a board with none bursting lately asks the burst for nothing. */
-    private OptionalInt burstAt = OptionalInt.empty();
 
     ScorcherIce(TowerSite site, TurnClock clock, EnemyRegistry enemies, TowerHits hits) {
-        this.clock = clock;
         this.shatter = new ShatterBurst(site, clock, enemies, hits);
     }
 
@@ -47,29 +42,25 @@ final class ScorcherIce {
      * Shatter's damage as the freeze's stats give it, as periodic magic, which never crits.
      */
     void settle(Aftermath aftermath, int gameTime) {
+        this.shatter.forget(gameTime);
         if (!aftermath.shatters()) {
             return;
         }
-        this.shatter.forget(gameTime);
         for (IceLedger.Freeze<TowerStats> freeze : this.made.settle()) {
             TowerStats stats = freeze.made();
             Damage damage = Damage.magic(Math.round(stats.value(TowerStat.SHATTER_DAMAGE)));
             this.shatter.burst(freeze.enemy(), freeze.ice(), damage, stats.attack().asPeriodic(),
                     aftermath.shatterReachCells());
-            this.burstAt = OptionalInt.of(this.clock.now());
         }
     }
 
     /** The ice that burst lately, for the shards the board draws. */
     List<ShatterMark> marks() {
-        boolean lately = MomentMemory.ticksSince(this.burstAt, this.clock.now(), MomentMemory.TICKS).isPresent();
-        return lately ? this.shatter.marks() : List.of();
+        return this.shatter.marks();
     }
 
-    /** A wave's end: it watches nothing, and no burst is left to draw. */
+    /** A wave's end: it watches nothing. */
     void endFight() {
         this.made = new IceLedger<>();
-        this.shatter.endFight();
-        this.burstAt = OptionalInt.empty();
     }
 }

@@ -9,12 +9,14 @@ import td.tower.scorcher.ScorcherFuel;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.SpentCaptive;
 
-/** What a Scorcher streams, fire or frost, while it does, and its captives: each breaking loose and what it does then. */
+/** What a Scorcher streams, fire or frost, while it does, its captives, each breaking loose and what it does then, and its ice as it bursts. */
 final class ScorcherSoundings {
 
+    private final ShatterSoundings shatters;
     private final SoundingList heard;
 
-    ScorcherSoundings(SoundingList heard) {
+    ScorcherSoundings(ShatterSoundings shatters, SoundingList heard) {
+        this.shatters = shatters;
         this.heard = heard;
     }
 
@@ -30,6 +32,7 @@ final class ScorcherSoundings {
         for (SpentCaptive spent : lingering.spentCaptives()) {
             this.listSpent(source, spent);
         }
+        this.shatters.list(source, lingering.shatterMarks());
     }
 
     private static Cue streamOf(ScorcherFuel fuel) {

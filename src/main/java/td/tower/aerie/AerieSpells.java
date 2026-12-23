@@ -12,6 +12,7 @@ import td.enemy.ExitWatch;
 import td.path.Vec2;
 import td.tower.AbilityBars;
 import td.tower.IceLedger;
+import td.tower.MomentMemory;
 import td.tower.TowerHits;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
@@ -58,6 +59,8 @@ final class AerieSpells implements SpellMarks {
     private final List<Ring> spent = new ArrayList<>();
     /** The tick a spell was last cast on, while this fight lasts. */
     private OptionalInt castOn = OptionalInt.empty();
+    /** The tick eagles were last sent, for the presentation; it outlasts a wave's end. */
+    private OptionalInt eaglesSentAt = OptionalInt.empty();
 
     AerieSpells(TowerSite site, TurnClock clock, EnemyRegistry enemies, ExitWatch exitWatch, TowerHits hits,
                 TowerStatPublisher published, AbilityBars abilityBars, AerieIce ice, AerieBrood brood,
@@ -105,6 +108,11 @@ final class AerieSpells implements SpellMarks {
         return this.castOn.isPresent() && this.castOn.getAsInt() == tick;
     }
 
+    /** The ticks since it last sent eagles, while within {@code window}. */
+    OptionalInt ticksSinceEaglesSent(int gameTime, int window) {
+        return MomentMemory.ticksSince(this.eaglesSentAt, gameTime, window);
+    }
+
     /** Whether an enemy the tower may aim at stands in its range now. */
     boolean seesAnEnemy() {
         return this.spec.get().reach().seesAnyOf(this.enemies);
@@ -137,6 +145,7 @@ final class AerieSpells implements SpellMarks {
         prey.carryBack(ticks - 1, backCells * this.site.cellPixels(), this.site.pixelsPerTick(carryCells));
         this.flights.eagles.add(new Eagles(prey, nest, tick, tick + ticks, flies));
         this.castOn = OptionalInt.of(tick);
+        this.eaglesSentAt = OptionalInt.of(tick);
     }
 
     /** Sends a ring growing at {@code cellsPerSecond} from the tower, dealing {@code points} to each enemy it passes. */

@@ -1,5 +1,6 @@
 package td.tower.mortar;
 
+import td.tower.CastMark;
 import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
 import td.tower.TurretAim;
@@ -127,5 +128,13 @@ public final class MortarScene {
     /** Its Air Strike's plane, while one is in the air. */
     public Optional<PlaneMark> plane() {
         return this.strike.mark();
+    }
+
+    /**
+     * Its last Air Strike, where the plane came in, while it was called within {@code window} ticks of {@code gameTime},
+     * the plane in the air or not.
+     */
+    public Optional<CastMark> lastStrike(int gameTime, int window) {
+        return this.strike.lastCalled(gameTime, window);
     }
 }

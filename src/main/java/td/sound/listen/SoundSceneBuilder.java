@@ -28,8 +28,9 @@ public final class SoundSceneBuilder {
         new PlaceSoundings(this.world, sight.round(), mood, this.ambience, heard).list();
         // After a loss what still flies and burns goes on unheard, and nothing is built, bought or sold.
         if (sight.round().ending() != Ending.LOST) {
-            new TowerSoundings(heard).list(this.world.towers().all());
-            new TowerActSoundings(this.world.towers(), this.spells, heard).list();
+            new TowerSoundings(this.world.waves().clock(), heard).list(this.world.towers().all());
+            new ZoneSoundings(this.world.zones(), heard).list();
+            new TowerActSoundings(this.world.towers(), this.world.waves().clock(), this.spells, heard).list();
         }
         new EnemySoundings(this.world.enemies(), this.voices, sight.round(), heard).list();
         TwinsFightReader twins = new TwinsFightReader(this.world.enemies(), this.world.phaseTurn(), heard);

@@ -25,7 +25,7 @@ public final class WaveAnnouncer {
 
     /** How many ticks {@code gameTime} is into the last wave started; what a beat on the wave's clock counts. */
     public int tickOfWave(int gameTime) {
-        return gameTime - this.clock.startTick();
+        return this.clock.tickOfWave(gameTime);
     }
 
     /**

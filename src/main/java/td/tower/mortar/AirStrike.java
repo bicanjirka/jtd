@@ -7,7 +7,9 @@ import td.projectile.CannonballProjectile;
 import td.projectile.ProjectileRoster;
 import td.projectile.ProjectileStats;
 import td.projectile.ShellLaunch;
+import td.tower.CastMark;
 import td.tower.TowerSite;
+import td.tower.TurnClock;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
 import td.util.TickRate;
@@ -33,15 +35,19 @@ final class AirStrike {
     private static final float SHORTEST_LINE_CELLS = 0.5f;
 
     private final TowerSite site;
+    private final TurnClock clock;
     private final Supplier<BoardGeometry> board;
     private final ProjectileRoster projectiles;
     private final MortarImpact impact;
     private final MortarShells shells;
     private Optional<Plane> plane = Optional.empty();
+    /** The last strike called, where its plane came in; it outlasts a wave's end. */
+    private Optional<CastMark> lastCalled = Optional.empty();
 
-    AirStrike(TowerSite site, Supplier<BoardGeometry> board, ProjectileRoster projectiles, MortarImpact impact,
-              MortarShells shells) {
+    AirStrike(TowerSite site, TurnClock clock, Supplier<BoardGeometry> board, ProjectileRoster projectiles,
+              MortarImpact impact, MortarShells shells) {
         this.site = site;
+        this.clock = clock;
         this.board = board;
         this.projectiles = projectiles;
         this.impact = impact;
@@ -135,6 +141,7 @@ final class AirStrike {
             drops.add(new Drop(shells.get(i), lands, Math.max(0d, along - fall)));
         }
         this.plane = Optional.of(new Plane(entry, heading, drops));
+        this.lastCalled = Optional.of(new CastMark(entry, this.clock.now()));
     }
 
     /** How far back along a heading whose part on this axis is {@code part} the edge lies from {@code at}. */
@@ -184,6 +191,11 @@ final class AirStrike {
     /** The plane as a frame draws it, while it flies. */
     Optional<PlaneMark> mark() {
         return this.plane.map(flying -> new PlaneMark(flying.from, flying.at, flying.heading));
+    }
+
+    /** The last strike called, while that is within {@code window} ticks of {@code gameTime}, its plane in the air or not. */
+    Optional<CastMark> lastCalled(int gameTime, int window) {
+        return this.lastCalled.filter(cast -> cast.isWithin(gameTime, window));
     }
 
     /** A wave's end: the plane is called off. */

@@ -58,11 +58,11 @@ final class SoundingList {
     }
 
     /**
-     * Adds what happened at {@code tick} on the board's pixel column {@code x}, for as long as the game keeps its mark or
-     * it goes on.
+     * Adds what happened on the board's pixel column {@code x}, for as long as the game keeps its mark or it goes on.
+     * {@code number} is higher for the next happening, as its tick is, or a count of them.
      */
-    void addKept(Cue cue, SoundSource source, long tick, double x) {
-        this.add(Sounding.happened(cue, source, tick).at(this.across(x)));
+    void addKept(Cue cue, SoundSource source, long number, double x) {
+        this.add(Sounding.happened(cue, source, number).at(this.across(x)));
     }
 
     /** Adds what is so for now, on the board's pixel column {@code x}. */

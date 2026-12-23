@@ -9,6 +9,7 @@ import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperTower;
+import td.wave.WaveClock;
 
 import java.util.List;
 
@@ -23,13 +24,14 @@ final class TowerSoundings implements TowerVisitor<Void> {
     private final ObeliskSoundings obelisk;
     private final BeaconSoundings beacon;
 
-    TowerSoundings(SoundingList heard) {
+    TowerSoundings(WaveClock waves, SoundingList heard) {
+        ShatterSoundings shatters = new ShatterSoundings(heard);
         this.sniper = new SniperSoundings(heard);
         this.burst = new BurstSoundings(heard);
         this.mortar = new MortarSoundings(heard);
-        this.scorcher = new ScorcherSoundings(heard);
-        this.aerie = new AerieSoundings(heard);
-        this.obelisk = new ObeliskSoundings(heard);
+        this.scorcher = new ScorcherSoundings(shatters, heard);
+        this.aerie = new AerieSoundings(shatters, heard);
+        this.obelisk = new ObeliskSoundings(waves, heard);
         this.beacon = new BeaconSoundings(heard);
     }
 

@@ -25,6 +25,7 @@ import td.tower.obelisk.ObeliskMechanic;
 import td.tower.obelisk.ObeliskSpec;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.obelisk.RuneStrike;
+import td.tower.obelisk.ShadowHit;
 import td.tower.obelisk.StoneLook;
 import td.tower.obelisk.StoneSky;
 import td.tower.obelisk.SunClock;
@@ -37,6 +38,7 @@ import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 
@@ -553,6 +555,29 @@ class ObeliskTowerTest {
             assertThat(applied(enemy, EffectKind.DAZED)).isEqualTo(1);
             assertThat(enemy.tally(EffectKind.TOLL)).isZero();
         });
+    }
+
+    @Test
+    void theShadowsStrikeAndTheKnellOfAWavesLastTickAreKeptPastItsEndAndForgottenInTime() {
+        ComposedTower<ObeliskTower> stone = this.obeliskThat(spec -> spec.withSundial(SUNDIAL)
+                .withRune(StoneLook.STILLNESS, RuneStrike.dazing(3)).withKnell());
+        // Just past the bearing the shadow leaves at noon, so that it comes round to it as the day ends.
+        FakeEnemyMob enemy = FakeEnemyMob.at(stone.getX() + cells(0.25f), stone.getY() + cells(0.43f));
+        this.spawn(enemy);
+        run(1, DAY, List.of(stone), enemy);
+        List<ShadowHit> struck = stone.kind().shadowStrikes().recent();
+
+        stone.endWave();
+        this.spawn();
+        List<ShadowHit> after = stone.kind().shadowStrikes().recent();
+        OptionalInt sinceKnell = stone.kind().ticksSinceKnell(DAY);
+        run(DAY + 1, DAY + MomentMemory.TICKS + 1, List.of(stone));
+
+        assertThat(struck).isNotEmpty();
+        assertThat(after).isEqualTo(struck);
+        assertThat(sinceKnell).hasValue(0);
+        assertThat(stone.kind().shadowStrikes().recent()).isEmpty();
+        assertThat(stone.kind().ticksSinceKnell(DAY + MomentMemory.TICKS + 1)).isEmpty();
     }
 
     @Test

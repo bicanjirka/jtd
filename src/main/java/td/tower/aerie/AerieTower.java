@@ -80,6 +80,8 @@ public final class AerieTower implements TowerKind {
     private OptionalInt stirredAt = OptionalInt.empty();
     /** The tick a missile last left the nest. */
     private OptionalInt launchedAt = OptionalInt.empty();
+    /** The tick its nest last let everything go at once. */
+    private OptionalInt releasedAt = OptionalInt.empty();
 
     AerieTower(TowerSite site, EnemyRegistry enemies, ProjectileRoster projectiles, ShotArming arming,
                OwnedMechanics<AerieMechanic> mechanics, AerieSpecCache specs, AerieBrood brood, AerieIce ice,
@@ -164,6 +166,7 @@ public final class AerieTower implements TowerKind {
         if (!inReach.isEmpty() && this.brood.takeReleaseDue()) {
             this.release(spec, inReach);
             this.launchedAt = OptionalInt.of(gameTime);
+            this.releasedAt = OptionalInt.of(gameTime);
             this.stir(gameTime);
         }
         this.brood.load(spec);
@@ -285,6 +288,16 @@ public final class AerieTower implements TowerKind {
     /** The ticks since a missile last left it, one of a Release included, while within {@code window}. */
     public OptionalInt ticksSinceLaunched(int gameTime, int window) {
         return MomentMemory.ticksSince(this.launchedAt, gameTime, window);
+    }
+
+    /** The ticks since its last Release, while within {@code window}. */
+    public OptionalInt ticksSinceReleased(int gameTime, int window) {
+        return MomentMemory.ticksSince(this.releasedAt, gameTime, window);
+    }
+
+    /** The ticks since its spell last sent eagles, while within {@code window}. */
+    public OptionalInt ticksSinceEaglesSent(int gameTime, int window) {
+        return this.spells.ticksSinceEaglesSent(gameTime, window);
     }
 
     /** The missiles that hit in the last moments, the newest last. */

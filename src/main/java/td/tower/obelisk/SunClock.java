@@ -26,9 +26,14 @@ public final class SunClock {
         return Math.floorDiv(tickOfWave, DAY_TICKS);
     }
 
+    /** How many ticks into its day {@code tickOfWave} is: none on the tick the day begins. */
+    public static int ticksIntoDay(int tickOfWave) {
+        return Math.floorMod(tickOfWave, DAY_TICKS);
+    }
+
     /** Whether {@code tickOfWave} is noon: the tick a day begins on. */
     public static boolean isNoon(int tickOfWave) {
-        return Math.floorMod(tickOfWave, DAY_TICKS) == 0;
+        return ticksIntoDay(tickOfWave) == 0;
     }
 
     /**
@@ -43,7 +48,7 @@ public final class SunClock {
 
     /** Which step of its day the shadow takes in the tick that ends {@code tickOfWave} ticks into the wave, from 0. */
     static int stepOfDay(int tickOfWave) {
-        return Math.floorMod(tickOfWave - 1, DAY_TICKS);
+        return ticksIntoDay(tickOfWave - 1);
     }
 
     /**

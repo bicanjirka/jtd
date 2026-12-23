@@ -5,6 +5,8 @@ import td.ui.paint.MomentLength;
 import td.ui.render.TowerGaugeDraw;
 import td.ui.render.TowerPose;
 
+import java.util.OptionalInt;
+
 /** What an Obelisk's stone shows of it: its pose. */
 final class ObeliskPoses {
 
@@ -28,8 +30,9 @@ final class ObeliskPoses {
         TowerPose pose = TowerPose.idle()
                 .withStacks(ObeliskWorks.litStep(tower.fullTollShare(LIGHT_TICKS, gameTime)))
                 .withBeat(ObeliskWorks.hourBeat(sunSeconds, calm));
-        int since = tower.ticksSinceKnell(gameTime);
-        return since < KNELL_TICKS ? pose.reloading(since / (float) KNELL_TICKS) : pose;
+        OptionalInt since = tower.ticksSinceKnell(gameTime);
+        return since.isPresent() && since.getAsInt() < KNELL_TICKS
+                ? pose.reloading(since.getAsInt() / (float) KNELL_TICKS) : pose;
     }
 
     /**

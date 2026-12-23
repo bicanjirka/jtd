@@ -32,8 +32,8 @@ final class ShadowCaster {
     private final StoneSky sky;
     private final ShotArming arming;
     private final TowerHits hits;
-    /** Where the shadow struck a moment ago: fight state, which {@link #endFight()} replaces. */
-    private ShadowStrikes strikes = new ShadowStrikes();
+    /** Where the shadow struck a moment ago; it outlasts a wave's end. */
+    private final ShadowStrikes strikes = new ShadowStrikes();
 
     ShadowCaster(TowerSite site, EnemyRegistry enemies, WaveAnnouncer waves, StoneSky sky, ShotArming arming,
                  TowerHits hits) {
@@ -75,7 +75,7 @@ final class ShadowCaster {
             return;
         }
         int stepDay = SunClock.dayOf(tick - 1);
-        int dayBegan = gameTime - tick + stepDay * SunClock.DAY_TICKS;
+        int dayBegan = gameTime - 1 - SunClock.ticksIntoDay(tick - 1);
         YesterdaySpec yesterday = spec.yesterday();
         boolean backward = yesterday.runsBackward(stepDay);
         boolean moon = spec.moon().rises();
@@ -174,9 +174,5 @@ final class ShadowCaster {
     /** Where the shadow struck a moment ago. */
     ShadowStrikes strikes() {
         return this.strikes;
-    }
-
-    void endFight() {
-        this.strikes = new ShadowStrikes();
     }
 }

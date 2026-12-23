@@ -608,6 +608,27 @@ class AerieTowerTest {
     }
 
     @Test
+    void theBurstOfAWavesLastTickIsKeptPastItsEndAndForgottenInTime() {
+        ComposedTower<AerieTower> tower = this.towerWith(SHATTER);
+        FakeEnemyMob frozen = this.enemyAt(tower, OUT, 0);
+        this.enemies(frozen);
+        this.landOne(tower);
+        frozen.expire(EffectKind.FREEZE);
+        int burstAt = this.tick;
+        tower.doTick(this.tick++);
+
+        tower.endWave();
+        this.enemies();
+        List<ShatterMark> after = tower.kind().shatterMarks();
+        while (this.tick <= burstAt + MomentMemory.TICKS) {
+            tower.doTick(this.tick++);
+        }
+
+        assertThat(after).extracting(ShatterMark::startedAtTick).containsExactly(burstAt);
+        assertThat(tower.kind().shatterMarks()).isEmpty();
+    }
+
+    @Test
     void aShatterDealsItsOwnFlatDamageWhateverTheMissileDealt() {
         int plain = this.burstOf(this.towerWith(SHATTER));
         ComposedTower<AerieTower> charged = TowerFixtures.buffed(this.towerWith(SHATTER), this.context,

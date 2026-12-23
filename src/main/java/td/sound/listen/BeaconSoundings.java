@@ -1,7 +1,6 @@
 package td.sound.listen;
 
 import td.sound.scene.Cue;
-import td.sound.scene.Sounding;
 import td.tower.TowerPosition;
 import td.tower.beacon.BeaconTower;
 import td.tower.beacon.ThrownLight;
@@ -20,8 +19,7 @@ final class BeaconSoundings {
     void list(TowerPosition at, BeaconTower beacon) {
         Optional<ThrownLight> thrown = beacon.lightfall().thrown();
         if (thrown.isPresent() && thrown.get().landedAt() <= this.heard.time()) {
-            this.heard.add(Sounding.happened(Cue.SP_LIGHTFALL, this.heard.towerAt(at), thrown.get().landedAt())
-                    .at(this.heard.across(thrown.get().at().x())));
+            this.heard.addKept(Cue.SP_LIGHTFALL, this.heard.towerAt(at), thrown.get().landedAt(), thrown.get().at().x());
         }
     }
 }

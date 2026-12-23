@@ -281,6 +281,26 @@ class ScorcherCaptiveTest {
     }
 
     @Test
+    void theBurstOfAWavesLastTickIsKeptPastItsEndAndForgottenInTime() {
+        ComposedTower<ScorcherTower> tower = this.tower(YETI, SNAP, BURST);
+        FakeEnemyMob frozen = FakeEnemyMob.at(125, 112);
+        EnemyFixtures.spawn(this.board, frozen);
+        int burstAt = 0;
+        while (tower.kind().lingering().shatterMarks().isEmpty() && burstAt < AT_MOST) {
+            tower.doTick(++burstAt);
+            frozen.tickEffects();
+        }
+
+        tower.endWave();
+        this.board.enemies().clear();
+        List<ShatterMark> after = tower.kind().lingering().shatterMarks();
+        tickThrough(tower, burstAt + 1, burstAt + MomentMemory.TICKS);
+
+        assertThat(after).extracting(ShatterMark::startedAtTick).containsExactly(burstAt);
+        assertThat(tower.kind().lingering().shatterMarks()).isEmpty();
+    }
+
+    @Test
     void itsStreamEarnsStrainByTheFuelItBurnsFromItsTank() {
         ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
         EnemyFixtures.spawn(this.board, FakeEnemyMob.at(150, 112));
