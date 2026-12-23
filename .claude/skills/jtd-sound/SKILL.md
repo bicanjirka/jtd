@@ -199,7 +199,7 @@ java -cp "$CP" td.SoundPreview play round=1 rounds=2 line
 - **`scene=PlayerActs`** is a script that is a play, not scenes built by hand: a real play of the player's acts (building, buying, tiers, selling, refused casts, ready spells), which prints each act with its time, to be read beside the list.
 - **A real play** takes `round=` (1), `rounds=` (2), `speed=normal|fast|superfast`, the towers' `tier=` (the highest) and `pick=<node id>,<node id>`. `name=` names the files.
 - **With `line`**, for a script or a play, it runs in its own time through the game's sound thread and opens the machine's audio
-  line; it writes the list alone and prints each block that came late. Two things keep it unheard: the desk gets a master gain of zero, and the tool refuses to hand on a block that is not all zeros. Never weaken either. It ends with an error where the sound ends before the script.
+  line; it writes the list alone and prints each block that came late. Two things keep it unheard: the desk gets a master gain of zero, and the tool refuses to hand on a block that is not all zeros. Never weaken either. It ends with an error where the sound ends before the script, or where a sound cannot be loaded.
 - **To try a take in the game's mix**, lay it as `<sound>.1.wav` in a folder and name that folder with `-Djtd.sound.folder=`. It takes the place of all the game's takes of that sound.
 - **Look at the render** with `sounds.py`, as at any WAV. Its flags are made for one sound: silence in front and behind is no fault here.
 - **A loop in the list** has a line as it begins, as it comes back before it has faded, and as it ends; its start and its end have lines of their own, under the names of their files. One that finds no voice says so once, however long it waits.

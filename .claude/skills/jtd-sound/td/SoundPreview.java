@@ -6,6 +6,7 @@ import com.sun.management.GarbageCollectionNotificationInfo;
 import org.slf4j.LoggerFactory;
 import td.sound.mix.Sample;
 import td.sound.mix.SampleSource;
+import td.sound.mix.SoundBank;
 import td.sound.mix.SoundDesk;
 import td.sound.mix.SoundLevels;
 import td.sound.mix.SoundLog;
@@ -41,7 +42,6 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -60,7 +60,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * master gain zero, and writes the list alone. It tells of each block that came late and when, how far the line lags behind
  * the mixer, and the longest pause of the garbage collector. The script's first scenes are made before the sound begins; the
  * rest are made on the sound thread, so a real play's blocks have less time than the game's. Where the sound ends before the
- * script does, or stands still, the program ends with an error and no list.
+ * script does or stands still, or a sound cannot be loaded, the program ends with an error and no list.
  * </ul>
  * What it prints of time and memory are figures and no gates.
  */
@@ -74,6 +74,8 @@ public final class SoundPreview {
     private static final int SCENES_AHEAD = 60;
     /** A script that comes no further for so long never will. */
     private static final int STUCK_SECONDS = 15;
+    /** So many blocks without a new sound in the bank: what the first block asked for beside the cues is loaded too. */
+    private static final int SETTLED_BLOCKS = 50;
 
     private final com.sun.management.ThreadMXBean threads = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
     private final List<SoundLog.Entry> heard = new ArrayList<>();
@@ -154,19 +156,16 @@ public final class SoundPreview {
         AtomicLong longestPause = watchedPauses();
         Pulses pulses = new Pulses(script);
         pulses.makeAhead(SCENES_AHEAD);
-        ScheduledExecutorService loader = GameSound.newLoader();
-        SampleLoader samples = new SampleLoader(SoundFiles.inGame(), loader);
+        SampleLoader samples = SampleLoader.onItsOwnThread(SoundFiles.inGame());
         SoundLog log = new SoundLog();
         log.setWatched(true);
-        RetryingOutput line = RetryingOutput.onThisMachine();
-        LinePlay play = new LinePlay(script, pulses, samples, loader, log, line);
+        LinePlay play = new LinePlay(script, pulses, samples, log, RetryingOutput.onThisMachine());
         SoundThread thread = new SoundThread(new SoundDesk(script.samplesOf(samples), log), log, play, play::nextScene, () -> MUTE,
                 play.requests);
-        line.watchOn(GameSound.newWatch());
         thread.start();
         play.awaitEnd();
         if (!play.finished) {
-            System.err.printf(Locale.ROOT, "%s: the sound ended or stood still after %d blocks, before the script was over. No list is written%n",
+            System.err.printf(Locale.ROOT, "%s: the sound ended or stood still after %d blocks, or a sound was not loaded, before the script was over. No list is written%n",
                     name, play.frame / SoundDesk.BLOCK_FRAMES);
             System.exit(1);
         }
@@ -229,21 +228,23 @@ public final class SoundPreview {
 
     /**
      * Plays a script on the sound thread, in the frames that thread has made, and measures the output it stands before. The
-     * script begins once every sound is loaded, so that its list hangs on no other thread.
+     * script begins once every cue is loaded and the bank has stood still for a moment, so that what the first block asks for
+     * beside the cues (a loop's start and end) is there too and the list hangs on no other thread. Music is asked for as its
+     * place is seen, and joins when it is loaded.
      */
     private final class LinePlay implements SoundOutput {
 
         private final SceneScripts.Script script;
         private final Pulses pulses;
         private final SampleLoader samples;
-        private final ScheduledExecutorService loader;
         private final SoundLog log;
         private final SoundOutput output;
         private final Queue<SoundRequest> requests = new ConcurrentLinkedQueue<>();
         private final CountDownLatch over = new CountDownLatch(1);
-        private final CountDownLatch loaded = new CountDownLatch(1);
         private final List<Long> behind = new ArrayList<>();
         private final List<Late> late = new ArrayList<>();
+        private long loadedBytes;
+        private int settled;
         private boolean playing;
         /** Whether the script came to its end; set before {@code over} is. */
         private boolean finished;
@@ -257,21 +258,39 @@ public final class SoundPreview {
         private record Late(long frame, long making) {
         }
 
-        private LinePlay(SceneScripts.Script script, Pulses pulses, SampleLoader samples, ScheduledExecutorService loader, SoundLog log, SoundOutput output) {
+        private LinePlay(SceneScripts.Script script, Pulses pulses, SampleLoader samples, SoundLog log, SoundOutput output) {
             this.script = script;
             this.pulses = pulses;
             this.samples = samples;
-            this.loader = loader;
             this.log = log;
             this.output = output;
         }
 
-        /** Returns once the script is over, the output was closed, or no block came for a while. */
+        /** Returns once the script is over, the output was closed, or neither a sound nor, once all are there, a block came for a while. */
         private void awaitEnd() throws InterruptedException {
             long before;
             do {
-                before = this.frame;
-            } while (!this.over.await(STUCK_SECONDS, TimeUnit.SECONDS) && this.frame > before);
+                before = this.progress();
+            } while (!this.over.await(STUCK_SECONDS, TimeUnit.SECONDS) && this.progress() != before);
+        }
+
+        private long progress() {
+            long missing = this.missing();
+            return missing > 0 ? -missing : this.frame;
+        }
+
+        /** Asked once a block. */
+        private boolean isLoaded() {
+            long bytes = this.samples.bank().bytes();
+            this.settled = bytes == this.loadedBytes ? this.settled + 1 : 0;
+            this.loadedBytes = bytes;
+            return this.settled >= SETTLED_BLOCKS && this.missing() == 0;
+        }
+
+        /** How many cues are not loaded. Any thread. */
+        private long missing() {
+            SoundBank bank = this.samples.bank();
+            return Arrays.stream(Cue.values()).filter(cue -> bank.takes(cue.id()).isEmpty()).count();
         }
 
         /** The block before was found late, if it was, after it was written. */
@@ -285,8 +304,6 @@ public final class SoundPreview {
             this.noteLate();
             if (this.frame == 0) {
                 Arrays.stream(Cue.values()).map(Cue::id).forEach(this.samples::want);
-            } else if (this.frame == SoundDesk.BLOCK_FRAMES) {
-                this.loader.execute(this.loaded::countDown);
             }
             return this.playing ? this.pulses.sceneAt(this.frame - SoundPreview.this.begun) : SoundScene.silent(0);
         }
@@ -315,7 +332,7 @@ public final class SoundPreview {
         }
 
         private void prepareNext() {
-            if (!this.playing && this.loaded.getCount() == 0 && this.over.getCount() > 0) {
+            if (!this.playing && this.over.getCount() > 0 && this.isLoaded()) {
                 this.playing = true;
                 SoundPreview.this.begun = this.frame;
             }

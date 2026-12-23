@@ -11,6 +11,7 @@ import td.sound.scene.Situation;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
+import td.util.TickSpeed;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -90,6 +91,15 @@ class SceneFollowerTest {
 
         assertThat(this.startsOf(scene(2, happened(8), stands(ONCE)))).containsExactly(happened(8));
         assertThat(this.follower.isAnotherGame()).isFalse();
+    }
+
+    @Test
+    void anEmptyPausedGameOnPlainGroundIsHeardSoTheFirstActInItStarts() {
+        Situation paused = Situation.at(GroundMotif.NONE).withSpeed(TickSpeed.PAUSED.multiplier());
+        this.startsOf(SoundScene.silent(1));
+        this.startsOf(new SoundScene(1, paused, List.of()));
+
+        assertThat(this.startsOf(new SoundScene(1, paused, List.of(happened(1))))).containsExactly(happened(1));
     }
 
     @ParameterizedTest

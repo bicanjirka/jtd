@@ -4,11 +4,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import td.sound.mix.SoundOutput;
 import td.util.ThreadConfined;
+import td.util.Threads;
 
 import java.io.IOException;
 import java.util.OptionalLong;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 
 /**
@@ -16,8 +17,8 @@ import java.util.function.LongSupplier;
  * or got no block while the machine slept is given up, and another is tried for, over and over. A new default device is followed
  * only if the system moves the stream itself or the old line stops.
  * <p>
- * All of it is the sound thread's but for {@link #watch} and {@link #told}, which belong to a thread of its own: only from
- * there can it be told that a call to the audio driver hangs. One thing crosses between them, {@link #current}, written by the
+ * All of it is the sound thread's but for {@link #watch}, {@link #told} and {@link #lookedAt}, which belong to a thread of its own:
+ * only from there can it be told that a call to the audio driver hangs. One thing crosses between them, {@link #current}, written by the
  * sound thread and read by the watch: what is asked of the driver, together with since when. The watch answers by closing the
  * line, and asks nothing else of the driver: that close may hold it for good, so it tells of the hang first.
  */
@@ -35,16 +36,24 @@ public final class RetryingOutput implements SoundOutput {
     private static final long SLEPT_NANOS = TimeUnit.SECONDS.toNanos(2);
     private static final long HUNG_NANOS = TimeUnit.MILLISECONDS.toNanos(500);
     private static final long WATCH_MILLIS = 500;
+    /**
+     * So long between two looks of the watch: the machine slept or the whole program was held up, and what waits then does not
+     * wait for the driver. Little more than its pace, since a shorter standstill is taken for a hang and costs a line, while a
+     * look left out costs nothing but the time to the next.
+     */
+    private static final long STOOD_STILL_NANOS = TimeUnit.MILLISECONDS.toNanos(750);
 
     private final Opener opener;
     private final SoundOutput silence;
     private final LongSupplier clock;
+    private final Consumer<Runnable> watching;
 
     /** While there is no line and none is tried for. */
     private final Current silent;
 
     private volatile Current current;
 
+    private boolean watchBegun;
     private long tryAt;
     private Said said = Said.NOTHING;
     private long frames;
@@ -52,6 +61,8 @@ public final class RetryingOutput implements SoundOutput {
 
     /** The watch's own: what the log was told of last, each hang once. */
     private Current told;
+    /** The watch's own, from when it begins: when it last looked. */
+    private long lookedAt;
 
     /** Opens a line. */
     @FunctionalInterface
@@ -86,27 +97,28 @@ public final class RetryingOutput implements SoundOutput {
     }
 
     /**
-     * @param silence takes the blocks while there is no line
-     * @param clock   the time in nanoseconds
+     * @param silence  takes the blocks while there is no line
+     * @param clock    the time in nanoseconds
+     * @param watching gets the {@link #watch} as the first line is tried for, to run it over and over on a thread that has
+     *                 nothing else to do: a driver that hangs may hold it for good
      */
-    RetryingOutput(Opener opener, SoundOutput silence, LongSupplier clock) {
+    RetryingOutput(Opener opener, SoundOutput silence, LongSupplier clock, Consumer<Runnable> watching) {
         this.opener = opener;
         this.silence = silence;
         this.clock = clock;
+        this.watching = watching;
         this.tryAt = clock.getAsLong();
         this.silent = new Current(Doing.SILENT, silence, this.tryAt);
         this.current = this.silent;
         this.told = this.silent;
     }
 
-    /** On this machine's line; nothing is opened before the first block. */
+    /** On this machine's line; nothing is opened, and no thread begins, before the first block. */
     public static RetryingOutput onThisMachine() {
-        return new RetryingOutput(LineOutput::open, new NullOutput(), System::nanoTime);
-    }
-
-    /** Has {@code executor} watch over it from now on. A driver that hangs may hold that thread for good. */
-    public void watchOn(ScheduledExecutorService executor) {
-        executor.scheduleWithFixedDelay(this::watch, WATCH_MILLIS, WATCH_MILLIS, TimeUnit.MILLISECONDS);
+        // Not at the lowest priority: it has to run while the sound thread is stuck.
+        return new RetryingOutput(LineOutput::open, new NullOutput(), System::nanoTime,
+                watch -> new SoundWorker(Threads.SOUND_WATCH, Thread.NORM_PRIORITY)
+                        .scheduleWithFixedDelay(watch, WATCH_MILLIS, WATCH_MILLIS, TimeUnit.MILLISECONDS));
     }
 
     /** {@code false} only where the silence takes no more. */
@@ -150,7 +162,16 @@ public final class RetryingOutput implements SoundOutput {
         return false;
     }
 
+    private void beginWatch() {
+        if (!this.watchBegun) {
+            this.watchBegun = true;
+            this.lookedAt = this.clock.getAsLong();
+            this.watching.accept(this::watch);
+        }
+    }
+
     private void tryForLine() {
+        this.beginWatch();
         this.current = new Current(Doing.OPENING, this.silence, this.clock.getAsLong());
         try {
             SoundOutput line = this.opener.open();
@@ -223,12 +244,19 @@ public final class RetryingOutput implements SoundOutput {
     }
 
     /**
-     * Tells of a call to the audio driver that hangs, and closes the line if one plays. Not the sound thread's: the executor of
-     * {@link #watchOn} calls it.
+     * Tells of a call to the audio driver that hangs, and closes the line if one plays. Not the sound thread's. After a
+     * standstill of the whole program it judges nothing: every call looks hung then, and the next block tells by itself
+     * whether the line is to be opened anew.
      */
     void watch() {
         Current watched = this.current;
-        long waited = this.clock.getAsLong() - watched.since;
+        long now = this.clock.getAsLong();
+        boolean stoodStill = now - this.lookedAt > STOOD_STILL_NANOS;
+        this.lookedAt = now;
+        if (stoodStill) {
+            return;
+        }
+        long waited = now - watched.since;
         if (watched.doing != Doing.SILENT && watched != this.told && waited > HUNG_NANOS) {
             this.told = watched;
             // First of all: the close may wait for the very call that hangs.

@@ -287,7 +287,7 @@ stateDiagram-v2
 | Sign | Asked by | Then |
 |---|---|---|
 | `write` takes less than the block, or throws | the sound thread, each block | null output, first try after 5 s |
-| No answer from the driver for 500 ms *start*: a `write`, an opening or a close hangs | `watch()` on a thread of its own, `sound-watch`, twice a second: one WARN for each hang, before anything that may block; a line whose write hangs is closed, which lets a write that waits for room return | the same. A call that hangs inside the driver holds the sound thread, and the close with it the watch's: the log says so and the game goes on, unheard |
+| No answer from the driver for 500 ms *start*: a `write`, an opening or a close hangs | `watch()` on a thread of its own, `sound-watch`, twice a second: one WARN for each hang, before anything that may block; a look that comes more than 750 ms *start* after the one before judges nothing, since the whole program stood still then and the sound thread's own rule for a sleep opens the line anew; a line whose write hangs is closed, which lets a write that waits for room return | the same. A call that hangs inside the driver holds the sound thread, and the close with it the watch's: the log says so and the game goes on, unheard |
 | A line still plays and its newest block began more than 2 s ago: a sleep, a debugger's stop, or a driver that answered at last after a hang | the sound thread, on the same time the watch reads | the line is closed and opened again at once. A call that was slow and failed left no line, so it waits for the next try like every failure |
 
 - Opening takes a tenth to half a second (trial) and happens on the sound thread, while the null output is in use: nobody hears it, and the mixer goes on afterwards where it was.

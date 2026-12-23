@@ -1,6 +1,5 @@
 package td;
 
-import td.board.GroundMotif;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.sound.mix.Sample;
@@ -88,7 +87,7 @@ final class PlayScripts implements SceneScripts.Script {
 
     /** {@code scene}, described after tick {@code time}, unless its pulse failed to make one. */
     static SoundScene made(SoundScene scene, int time) {
-        if (scene.situation().place() == GroundMotif.NONE) {
+        if (scene.silent()) {
             throw new IllegalStateException("The scene could not be made after tick " + time + ": the log says why");
         }
         return scene;

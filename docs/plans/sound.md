@@ -169,7 +169,7 @@ flowchart TD
 | `td.sound.mix` | what is heard of a scene: policy, music, arithmetic | `sound.scene`, `board`, `util` |
 | `td.sound.play` | the machine: thread, outputs, files, decoder | `sound.mix`, `sound.scene`, `util` |
 
-**78 types.** "Lines" are estimated one type at a time, with the trial's sizes as the measure (its mixer took 278 lines) and
+**79 types.** "Lines" are estimated one type at a time, with the trial's sizes as the measure (its mixer took 278 lines) and
 today's frame builders beside them (29 to 576 lines). "Ph." is the phase that makes the type.
 
 ### `td.sound.scene`: 11 types, 415 lines
@@ -178,7 +178,7 @@ All immutable, made on the game loop, read by the sound thread.
 
 | Type | Kind | Holds | Lines | Ph. |
 |---|---|---|---|---|
-| `SoundScene` | record | `int game`, `Situation situation`, `List<Sounding> soundings`. Factory `silent(int game)`: nothing sounds, the menu's scene too | 35 | 1 |
+| `SoundScene` | record | `int game`, `Situation situation`, `List<Sounding> soundings`, `boolean silent`. Factory `silent(int game)`: nothing sounds, the menu's scene too, and only what it makes says `silent`: a game's scene is never taken for it by what it holds (Fable review 1) | 35 | 1 |
 | `Sounding` | record | `Cue cue`, `SoundSource source`, `OptionalLong number`, `OptionalDouble across`. Factories `happened(cue, source, number)` and `stands(cue, source)`; `at(double across)` places it | 60 | 1 |
 | `SoundSource` | sealed interface | whose sound it is: `Enemy(long id)`, `TowerCell(int x, int y)`, `Slot(String key)`, and `game()` for what has no owner | 40 | 1 |
 | `Cue` | enum | each sound's id and its `CueKind`: the first set's 56 values at once, 46 more in phase 11 | 110 | 1 |
@@ -254,15 +254,16 @@ fields of `SoundLog` that the EDT shares ("Threading"). None knows a thread, a f
 | `MusicDirector` | class | from the last state, the `Situation` and the frames passed: the next state and when it comes. No audio in it | 130 | 9 |
 | `MusicPlayer` | class | the bar clock, the stems' voices and fades | 190 | 9 |
 
-### `td.sound.play`: 8 types, 1,035 lines
+### `td.sound.play`: 9 types, 1,105 lines
 
 | Type | Kind | Does, on which thread | Lines | Ph. |
 |---|---|---|---|---|
 | `SoundFiles` | class | finds a name's takes, in the folder or in the jar; at the start checks that each cue and stem has one | 110 | 2 |
 | `WavFile`, `VorbisFile` | classes | a file into a `Sample`; the second cuts at the length the file states | 80, 120 | 2 |
-| `SampleLoader` | class, a `SampleSource` | decodes what is wanted and publishes the bank, on the executor it is given: one daemon thread, `sound-loader`, in the game | 160 | 2 |
+| `SampleLoader` | class, a `SampleSource` | decodes what is wanted and publishes the bank, on the executor it is given; `onItsOwnThread(files)` makes it with the game's: one daemon thread, `sound-loader`, begun with the first sound asked for | 160 | 2 |
 | `SoundThread` | class | the thread `sound`: scene, requests, desk, output; tells `SoundLog` of each late block. `start()` and `stop()` | 150 | 3 |
-| `RetryingOutput` | class | the line while there is one, the null output else; tries again; what the driver throws or refuses gives the line up and never ends sound. Sound thread, but for `watch()`, which a thread of its own calls twice a second: it tells of a call to the driver that hangs, once, before it closes the line | 260 | 3 |
+| `RetryingOutput` | class | the line while there is one, the null output else; tries again; what the driver throws or refuses gives the line up and never ends sound. Sound thread, but for `watch()`, which a thread of its own calls twice a second: it tells of a call to the driver that hangs, once, before it closes the line, and judges nothing in a look that comes after a standstill of the whole program. `onThisMachine()` begins that watch itself as the first line is tried for: a caller has nothing to remember | 290 | 3 |
+| `SoundWorker` | class, package-private | one daemon thread of its own for one part of the machine (the loader, the watch), which logs a task that fails, an `Error` too | 40 | 3 |
 | `LineOutput` | class | the only file that names `javax.sound` for playing. Sound thread | 110 | 3 |
 | `NullOutput` | class | takes a block and waits for the 10 ms it lasts, since the line's own wait is the thread's only pace | 45 | 3 |
 
@@ -271,7 +272,7 @@ fields of `SoundLog` that the EDT shares ("Threading"). None knows a thread, a f
 | Type | Kind | Does | Lines | Ph. |
 |---|---|---|---|---|
 | `td.RenderPulse<F>` | class, package-private | one pulse; made by `TowerDefense`, by the harness and by the preview, each for its own thread | 90 | 1 |
-| `td.GameSound` | class, package-private | what `TowerDefense` holds: owns the thread, the loader's executor and the watch's, the queue and the levels. EDT, but for the refused payment | 160 | 3 |
+| `td.GameSound` | class, package-private | what `TowerDefense` holds: the sound thread, the queue, and what the player chose (muted, away, the two volumes), from which one method makes the levels. The machine's parts make their own threads in `td.sound.play` (Fable review 1): it makes no executor. EDT, but for the refused payment | 160 | 3 |
 | `td.ui.hud.DevSoundSection` | class | the dev panel's Sound row, on plain strings and callbacks | 130 | 5 |
 | `td.ui.control.HudSlider` | class, a `JSlider` | the fourth kind of control; it brings its own pointer and keys, and takes no look-and-feel | 230 | 8 |
 | `td.ui.control.SliderTrack` | record | a slider's value from a pixel and a pixel from a value | 35 | 8 |
@@ -310,7 +311,7 @@ the mood of that frame, the scene. The first two are the calls `LoopDriver.rende
 
 ### Every existing file that changes
 
-**33 files, about 260 lines** for the first set, counted file by file with estimated lines: 28 files and 195 lines of the game's Java,
+**42 files, about 440 lines** for the first set, counted file by file with estimated lines (counted again on the branch after wave 3): 36 files and about 375 lines of the game's Java, one `CLAUDE.md`,
 5 of the build and the tools. The table counts `src/main`, the build's files and one tool. Beside it one test changes, `LoopDriverTest`, in three places (phase 1).
 
 | File, under `src/main/java/td/` unless it says otherwise | Change | Pattern it follows | Lines | Ph. |
@@ -341,6 +342,12 @@ the mood of that frame, the scene. The first two are the calls `LoopDriver.rende
 | `pom.xml` | the Vorbis decoder | | +6 | 2 |
 | `.gitattributes` | `*.wav binary`, `*.ogg binary` | | +3 | prep. |
 | `.claude/skills/jtd-run/Driver.java` | sets `jtd.sound=off` | `jtd.logTimestamp` | +1 | 3 |
+| `enemy/WalkReach` | `hasEntered()`: whether the mob ever went live, which the readers ask | its other queries | +5 | 6 |
+| `tower/MomentMemory`, `tower/CLAUDE.md` | words only: a kept moment is for the presentation to tell of, the picture and the sound; a mark of what landed is no fight state | | ±8 | 6 |
+| `tower/aerie/AerieSpellCaster`, `tower/burst/BurstSpellCaster` | **a cure, not a seam** (commit `07b6faf85`, phase 7's review): an Aerie's caster is bound to one stone, its aim and its charge, so that two questions cannot disagree when the EDT takes the stone between them; both keep the caster they made with `KeptAnswer` | `ScorcherSpellCaster`'s `Held` | ±125 | 7 |
+| `tower/spell/SpellOffer` | a Javadoc: what `readySince` says | | ±3 | 7 |
+| `util/RandomSource` | its scramble moves to the new `util/SeedScrambler`, which the mix uses too; bit for bit the same | | ±10 | 4 |
+| `ui/hud/ChoiceButton`, `ui/hud/DevShortcuts` | lose their copies of the key binding to the new `ui/control/KeyBinder` | | ±32 | 8 |
 
 - **No `GameHost` method, no new listener, no change to `GameEngine`, `AerieFactory`, `Main` or `LevelPlay`.** `EconomyListener.paymentRefused`,
   which `TowerDefense` already hears, passes the refusal on.
@@ -390,7 +397,7 @@ The same steps as `GameLoop` and `LevelLifecycle`: the constructor stores, `star
 | Step | Where |
 |---|---|
 | Built, nothing runs. Every cue and stem is checked for its first take; a missing one throws `GameStartupException`, which reaches `Main` | `TowerDefense`'s constructor makes `GameSound` |
-| Started | `installLevel`, beside `lifecycle.start()`: `GameSound.start()`. The first call makes both threads and registers the exit hook; a later one does nothing. The menu before the first level has no sound (Q9), so it needs no thread |
+| Started | `installLevel`, beside `lifecycle.start()`: `GameSound.start()`. The first call starts the sound thread, which starts the watch where there is a line, and registers the exit hook; the loader's thread begins with its first task; a later call does nothing. The menu before the first level has no sound (Q9), so it needs no thread |
 | Runs on | through every level and the menu |
 | Stopped | the exit hook (`Runtime.addShutdownHook`) calls `SoundThread.stop()`: a fade of 20 ms, the line closed, at most 200 ms waited. The window is `EXIT_ON_CLOSE`, so there is no other place |
 
@@ -451,7 +458,7 @@ Numbers and sources: [`sound/mix.md`](sound/mix.md), "The tiers". In short:
 | Voices, music clock, last scene, what waits | the sound thread | never leave it | `@ThreadConfined(SOUND)` |
 
 - **The dev row gets plain values:** `GameSound` hands it the list as text and the count, and passes on whether it shows. It knows no type of `mix`.
-- **Pace:** the line's `write` waits for room; the null output waits by the clock. The thread needs no timer. Its priority is `MAX_PRIORITY`, the loader's `MIN_PRIORITY`.
+- **Pace:** the line's `write` waits for room; the null output waits by the clock. The thread needs no timer. Its priority is `MAX_PRIORITY`, the loader's `MIN_PRIORITY`; the watch's is the default, since it has to run while the sound thread is stuck.
 - **A pause still pulses**, so no new scene for 2 s means that the loop is gone (`GameLoop` gives up after ten failed ticks): the loops fade
   out. The menu's scene is silent already.
 
@@ -493,17 +500,17 @@ One place for each figure; other documents cite this table.
 
 | What | The first set, 56 sounds | All that is built for The Storm Ridge, 102 | How known |
 |---|---|---|---|
-| New types | 77 | 78, and one more if phase 11 needs a reader for zones and auras | counted above |
+| New types | 78 | 79, and one more if phase 11 needs a reader for zones and auras | counted above |
 | New Java | 5,835 lines | about 6,225 | estimated, a type at a time: scene 415, listen 1,440, mix 2,290, play 905, in today's packages 785. The rest adds 46 values, 46 rows and about 300 lines of reads |
-| Existing files changed | 33, about 260 lines | 39, about 285 lines | files counted, lines estimated |
-| of them the game's rules code | 5 files in `td.tower`, about 52 lines, and `LevelResult`, 12 | 11 files in `td.tower`, about 76, and the same 12 | the same |
+| Existing files changed | 42, about 440 lines | 48, about 465 lines | files counted, lines estimated |
+| of them the game's rules code | 9 files in `td.tower`, about 185 lines (an Aerie's caster rewritten to cure a race the scene build met), `enemy/WalkReach`, 5, and `LevelResult`, 12 | 15 files in `td.tower`, about 210, and the same 17 | the same |
 | New tests | 11 classes, about 1,400 lines | the same | estimated, below |
 | Tools | `ship.py` 220 lines; the preview about 1,090: 580 in phase 2, then the mode `line` 40 (phase 3), a play's acts 30 (phase 7) and eleven more scene scripts of about 40 each (five in phase 4, two in 9, four in 10) | the same, and about 40 for each script phase 11 needs | estimated. The 580: `SoundPreview` 170, `SceneScripts` 40, `PlayScripts` 170, `WavOutput` 80, three scripts 120 |
 | Audio in the repository | **15.2 MiB in 152 files** | 25 to 27 MiB; budget 40 | first measured, second estimated, below |
 | Decoded in memory | **80 MB** | 126 to 149 MB; looked at again past 200 | first counted from the files' lengths, second estimated |
 | Decoding, one core at low priority | 8 to 11 s | 17 to 22 s | estimated from the trial's 40 to 51 times real time |
 | Garbage of that decoding | 1.4 GB | 2.9 GB | estimated from the trial's 3.3 MB a second of sound |
-| Threads | 2 more: `sound`, `sound-loader` | the same | |
+| Threads | 3 more: `sound`, `sound-loader`, `sound-watch`; and the exit hook's `sound-stop` while the program ends | the same | |
 | New dependency | one, `j-ogg-vorbis`, 74 kB | the same | counted |
 
 **How the sounds are counted.** The Storm Ridge can play 90 (the map's 94 hold four that the level cannot show). Less the button's click:
@@ -658,7 +665,7 @@ flowchart LR
 | C | two pictures of the sliders | - | - | - | nothing |
 | 1 | the game describes what can be heard; nothing plays | 18 | 885 | 140 | nothing |
 | 2 | scene scripts and a real play become a WAV and a list | 24 | 2,095, and the tool's 580 | 340 | A |
-| 3 | **the first sound in the game**: six signals of the round, and a refused payment. Off until `V` turns it on | 5 | 595 | 210 | nothing |
+| 3 | **the first sound in the game**: six signals of the round, and a refused payment. Off until `V` turns it on | 6 | 795 | 210 | nothing |
 | 4 | gaps, caps, waiting, ducking, the pause, the hush | 4 | 605 | 190 | nothing |
 | 5 | sounds are tried without a build | 1 | 130 | - | nothing |
 | 6 | every tower's shot and hit, enemies, ambience | 13 | 770 | 80 | nothing |
@@ -668,7 +675,7 @@ flowchart LR
 | 10 | the twins' fight | 1 | 190 | 260 | nothing |
 | 11 | every upgrade, spell and enemy of the level | - | about 390 | - | **the owner's keep**: a cue enters the table only with its files |
 | 12 | the docs, the live pass | - | - | - | the owner's last listening |
-| | **Together** | **78** | **6,575, then 390** | **1,560** | |
+| | **Together** | **79** | **6,645, then 390** | **1,560** | |
 
 **Side by side, once phase 1 stands:** 2 → 3, 4, 9 in `mix` and `play`, and 6 → 7 in `listen`, share no file but `TowerDefense`, the import map and the docs `DESIGN` and `TOOLING`. Within
 the first, 4 and 9 both add their own steps to `SoundDesk`, each at its numbered place ([`sound/mix.md`](sound/mix.md), "One block"). The

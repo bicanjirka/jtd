@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import td.sound.mix.Sample;
 import td.sound.mix.SampleSource;
 import td.sound.mix.SoundBank;
+import td.util.Threads;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -37,6 +38,11 @@ public final class SampleLoader implements SampleSource {
     public SampleLoader(SoundFiles files, Executor executor) {
         this.files = files;
         this.executor = executor;
+    }
+
+    /** With a thread of its own, begun with the first sound asked for, which gives way to every other. */
+    public static SampleLoader onItsOwnThread(SoundFiles files) {
+        return new SampleLoader(files, new SoundWorker(Threads.SOUND_LOADER, Thread.MIN_PRIORITY));
     }
 
     @Override

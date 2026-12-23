@@ -73,11 +73,11 @@
         <property name="files" value="[\\/]src[\\/]test[\\/]|^(?!.*[\\/]td[\\/](ui|sound)[\\/])"/>
     </module>
     <!-- Only the frame build is held to building without lambdas: every file the frame-build lists name,
-         and every file that listens, which builds the sound scene of the same pulse. -->
+         every file that listens, which builds the sound scene of the same pulse, and the pulse itself. -->
     <module name="SuppressionSingleFilter">
         <property name="id" value="frameBuildLambda"/>
         <property name="files"
-                  value="[\\/]src[\\/]test[\\/]|[\\/](Obelisk|Sniper)Poses\.java$|^(?!.*[\\/]td[\\/](sound[\\/]listen[\\/]\w+|ui[\\/](\w+[\\/])*(\w*FrameBuilder|\w*Poses|PoseNumber|Boss(Body|Fight|Wake|Remains)|SplitBodies|ThrownTails|UntouchableSeconds|RegrowthCord|Caldera(Crust|Swing)|Immaculate(Stains|Lotus)|BlackoutBeams|LaneSketch|(Turn|Ending)Lengths|EnemyBodyLooks|TowerFrost))\.java$)"/>
+                  value="[\\/]src[\\/]test[\\/]|[\\/](Obelisk|Sniper)Poses\.java$|^(?!.*[\\/]td[\\/](RenderPulse|sound[\\/]listen[\\/]\w+|ui[\\/](\w+[\\/])*(\w*FrameBuilder|\w*Poses|PoseNumber|Boss(Body|Fight|Wake|Remains)|SplitBodies|ThrownTails|UntouchableSeconds|RegrowthCord|Caldera(Crust|Swing)|Immaculate(Stains|Lotus)|BlackoutBeams|LaneSketch|(Turn|Ending)Lengths|EnemyBodyLooks|TowerFrost))\.java$)"/>
     </module>
     <!-- Every file that still owes a rule below, one line each. Paying a debt deletes its line. -->
     <module name="SuppressionFilter">

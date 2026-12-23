@@ -2,7 +2,6 @@ package td.sound.mix;
 
 import td.sound.scene.Cue;
 import td.sound.scene.CueKind;
-import td.sound.scene.Situation;
 import td.sound.scene.SoundScene;
 import td.sound.scene.Sounding;
 import td.util.ThreadConfined;
@@ -75,7 +74,7 @@ final class SceneFollower {
         this.takeStanding(scene);
         this.last = scene;
         // A game's silent scene stands for a moment before its first real one, and nobody is sure to read it.
-        this.gameHeard |= !isSilent(scene);
+        this.gameHeard |= !scene.silent();
     }
 
     private void addStarts(SoundScene scene, List<Sounding> starts) {
@@ -106,10 +105,6 @@ final class SceneFollower {
                 this.cameUp.add(cue);
             }
         }
-    }
-
-    private static boolean isSilent(SoundScene scene) {
-        return scene.soundings().isEmpty() && scene.situation().equals(Situation.menu());
     }
 
     /** Whether the last scene lacks it, or has it with a lower number. */

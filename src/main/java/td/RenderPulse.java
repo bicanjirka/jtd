@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import td.board.BoardMood;
 import td.enemy.EnemyInspection;
+import td.result.LevelResult;
 import td.sound.listen.PulseSight;
 import td.sound.listen.RoundSight;
 import td.sound.listen.SoundSceneBuilder;
@@ -71,7 +72,7 @@ final class RenderPulse<F> {
      * Another game is another board, so it is tried again.
      */
     private SoundScene sceneOf(F frame, int game, int time, double speed) {
-        if (this.failedGame.equals(OptionalInt.of(game))) {
+        if (this.failedGame.isPresent() && this.failedGame.getAsInt() == game) {
             return SoundScene.silent(game);
         }
         try {
@@ -89,8 +90,8 @@ final class RenderPulse<F> {
             case WON -> Ending.WON;
             case LOST -> Ending.LOST;
         };
-        OptionalInt decidedAt = this.engine.result().map(result -> OptionalInt.of(result.decidedAt()))
-                .orElseGet(OptionalInt::empty);
+        Optional<LevelResult> result = this.engine.result();
+        OptionalInt decidedAt = result.isPresent() ? OptionalInt.of(result.get().decidedAt()) : OptionalInt.empty();
         return new RoundSight(ending, decidedAt, this.engine.round().bonusesPaid().size());
     }
 }

@@ -379,8 +379,9 @@ SoundThread, a block at a time                       on sound
   no thread, file or device, and `td.sound.play` is the machine. Nothing in the engine or the domain knows of sound.
 - What sounds once starts as it appears in a scene or as its number rises; what loops sounds while it is listed. So sound that is
   muted, or has no device, runs on underneath and never bursts when it comes back.
-- `GameSound` is what `TowerDefense` holds of it: it starts the sound thread and the watch with the first level, takes the mute key, puts a
-  refused payment into the queue, and fades the sound out as the program exits.
+- `GameSound` is what `TowerDefense` holds of it: it puts the machine's parts together, starts the sound thread with the first level, takes the mute key, puts a
+  refused payment into the queue, and fades the sound out as the program exits. Each part makes the thread it needs: the loader its own
+  with the first sound asked for, the output its watch as it first tries for a line.
 - A line that fails, hangs or got no block while the machine slept is closed, and another is tried for; until one opens the blocks go to
   the null output. A driver that never answers again costs the sound of that run and one warning in the log, and the game goes on. A tool sets `jtd.sound=off` and has the null output for good.
 - `SampleLoader` decodes the files of `src/main/resources/sound` as the desk asks for them by name, and keeps them.

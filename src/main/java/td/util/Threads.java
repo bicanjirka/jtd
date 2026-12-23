@@ -11,6 +11,7 @@ public final class Threads {
     public static final String SOUND = "sound";
     public static final String SOUND_LOADER = "sound-loader";
     public static final String SOUND_WATCH = "sound-watch";
+    public static final String SOUND_STOP = "sound-stop";
 
     private static final String EDT_PREFIX = "AWT-EventQueue";
 

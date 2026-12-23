@@ -26,11 +26,13 @@ class RetryingOutputTest {
     private final CapturedLog log = new CapturedLog(RetryingOutput.class);
     private final FakeOutput silence = new FakeOutput();
     private final List<FakeOutput> lines = new ArrayList<>();
+    /** What was begun to watch over the output; no thread runs it. */
+    private final List<Runnable> watches = new ArrayList<>();
     private long nanos = TimeUnit.DAYS.toNanos(1);
     private boolean anyDevice = true;
     private Runnable duringOpen = () -> { };
     private Consumer<FakeOutput> whenOpen = _ -> { };
-    private final RetryingOutput output = new RetryingOutput(this::open, this.silence, () -> this.nanos);
+    private final RetryingOutput output = new RetryingOutput(this::open, this.silence, () -> this.nanos, this.watches::add);
 
     @AfterEach
     void giveTheLogBack() {
@@ -149,6 +151,17 @@ class RetryingOutputTest {
     }
 
     @Test
+    void theWatchBeginsWithTheFirstTryForALineAndOnlyOnce() {
+        List<Integer> begunAtEachTry = new ArrayList<>();
+        this.anyDevice = false;
+        this.duringOpen = () -> begunAtEachTry.add(this.watches.size());
+
+        this.playFor(12_000);
+
+        assertThat(begunAtEachTry).containsExactly(1, 1, 1);
+    }
+
+    @Test
     void aWriteThatHangsIsEndedByTheWatch() {
         this.play(1);
         FakeOutput hanging = this.lines.getFirst();
@@ -180,6 +193,7 @@ class RetryingOutputTest {
 
         assertThat(toldBeforeClose).startsWith(1);
         assertThat(told).containsExactly(0, 1, 1);
+        assertThat(hanging.closed).isTrue();
     }
 
     @Test
@@ -260,17 +274,6 @@ class RetryingOutputTest {
     }
 
     @Test
-    void linesThatOpenAndTakeNoBlockAreToldOfOnceAndOnlyAsSilence() {
-        this.whenOpen = line -> line.closed = true;
-
-        this.playFor(12_000);
-
-        assertThat(this.lines).hasSize(3);
-        assertThat(this.told()).isEqualTo(1);
-        assertThat(this.toldOpen()).isZero();
-    }
-
-    @Test
     void linesThatOpenTakeNoBlockAndThrowAsTheyAreClosedAreToldOfOnce() {
         this.whenOpen = line -> {
             line.closed = true;
@@ -286,65 +289,12 @@ class RetryingOutputTest {
     }
 
     @Test
-    void linesThatOpenAndCannotSayWhereTheyAreAreToldOfOnceAndOnlyAsSilence() {
-        this.whenOpen = line -> line.position = () -> {
-            throw new IllegalStateException("the driver is gone");
-        };
-
-        for (int i = 0; i < 1_200; i++) {
-            this.play(1);
-            this.output.framesPlayed();
-        }
-
-        assertThat(this.lines).hasSize(3);
-        assertThat(this.told()).isEqualTo(1);
-        assertThat(this.toldOpen()).isZero();
-    }
-
-    @Test
-    void eachLineThatPlaysAndEachThatIsLostAfterItIsToldOnce() {
-        for (int i = 0; i < 2; i++) {
-            this.playFor(5_000);
-            this.lines.getLast().closed = true;
-            this.playFor(5_000);
-        }
-
-        assertThat(this.toldOpen()).isEqualTo(2);
-        assertThat(this.told()).isEqualTo(2);
-    }
-
-    @Test
-    void eachOpeningThatHangsIsToldOnce() {
-        this.anyDevice = false;
-        List<Integer> first = new ArrayList<>();
-        List<Integer> second = new ArrayList<>();
-
-        this.duringOpen = () -> this.hang(first);
-        this.play(1);
-        int between = this.told();
-        this.duringOpen = () -> this.hang(second);
-        this.playFor(5_000);
-
-        assertThat(first).containsExactly(0, 1, 1);
-        assertThat(second).containsExactly(between, between + 1, between + 1);
-    }
-
-    @Test
-    void aCloseThatHangsIsToldOnce() {
-        this.play(1);
-        List<Integer> told = new ArrayList<>();
-        this.lines.getFirst().duringClose = () -> this.hang(told);
-        this.nanos += TimeUnit.HOURS.toNanos(1);
-
-        this.play(1);
-
-        int before = told.getFirst();
-        assertThat(told).containsExactly(before, before + 1, before + 1);
-    }
-
-    @Test
     void aLineThatWasSlowToOpenIsNotTakenForOneThatHangs() {
-        this.duringOpen = () -> this.pass(900);
+        this.duringOpen = () -> {
+            this.pass(450);
+            this.output.watch();
+            this.pass(450);
+        };
 
         this.play(1);
         this.output.watch();
@@ -364,10 +314,91 @@ class RetryingOutputTest {
         assertThat(this.lines.getLast().blocks).isEqualTo(2);
     }
 
+    @Test
+    void aSleepThatTheWatchSeesFirstIsNoHangAndTheLineIsOpenedAnewAtOnce() {
+        this.play(1);
+        this.output.watch();
+        this.nanos += TimeUnit.HOURS.toNanos(1);
+
+        this.output.watch();
+        boolean closedByTheWatch = this.lines.getFirst().closed;
+        int toldByTheWatch = this.told();
+        this.play(2);
+
+        assertThat(closedByTheWatch).isFalse();
+        assertThat(toldByTheWatch).isZero();
+        assertThat(this.lines).hasSize(2);
+        assertThat(this.lines.getFirst().closed).isTrue();
+        assertThat(this.lines.getLast().blocks).isEqualTo(2);
+    }
+
+    @Test
+    void aBlockThatWaitsThroughASleepIsTakenAndTheNextGoesToANewLine() {
+        this.play(1);
+        this.output.watch();
+        this.lines.getFirst().duringWrite = () -> {
+            this.nanos += TimeUnit.HOURS.toNanos(1);
+            this.output.watch();
+        };
+
+        this.play(2);
+
+        assertThat(this.silence.blocks).isZero();
+        assertThat(this.lines).hasSize(2);
+        assertThat(this.lines.getLast().blocks).isEqualTo(1);
+    }
+
+    @Test
+    void afterAStandstillTheWatchTellsOfAHangAgainAndEndsIt() {
+        this.play(1);
+        this.output.watch();
+        this.nanos += TimeUnit.HOURS.toNanos(1);
+        this.output.watch();
+        this.play(2);
+        FakeOutput hanging = this.lines.getLast();
+        List<Integer> told = new ArrayList<>();
+        hanging.duringWrite = () -> this.hang(told);
+        int before = this.told();
+
+        this.play(1);
+
+        assertThat(told).containsExactly(before, before + 1, before + 1);
+        assertThat(hanging.closed).isTrue();
+    }
+
+    @Test
+    void anOpeningThatHangsIsToldAtEachTry() {
+        this.anyDevice = false;
+        List<Integer> first = new ArrayList<>();
+        List<Integer> second = new ArrayList<>();
+
+        this.duringOpen = () -> this.hang(first);
+        this.play(1);
+        int between = this.told();
+        this.duringOpen = () -> this.hang(second);
+        this.playFor(5_000);
+
+        assertThat(first).containsExactly(0, 1, 1);
+        assertThat(second).containsExactly(between, between + 1, between + 1);
+    }
+
+    @Test
+    void aCloseThatHangsIsTold() {
+        this.play(1);
+        List<Integer> told = new ArrayList<>();
+        this.lines.getFirst().duringClose = () -> this.hang(told);
+        this.nanos += TimeUnit.HOURS.toNanos(1);
+
+        this.play(1);
+
+        int before = told.getFirst();
+        assertThat(told).containsExactly(before, before + 1, before + 1);
+    }
+
     /** Three watches while a call does not return, the first too early to say so; {@code told} gets the warnings after each. */
     private void hang(List<Integer> told) {
         for (int i = 0; i < 3; i++) {
-            this.pass(400);
+            this.pass(500);
             this.output.watch();
             told.add(this.told());
         }
@@ -375,10 +406,6 @@ class RetryingOutputTest {
 
     private int told() {
         return this.log.atLevel(Level.WARN).size();
-    }
-
-    private int toldOpen() {
-        return this.log.atLevel(Level.INFO).size();
     }
 
     private void pass(long millis) {
