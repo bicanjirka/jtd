@@ -51,8 +51,9 @@ final class ColossusAura implements BossAura {
                 AuraShapes.addDisc(rivets, x + k * half * 0.82, y + across, pitch * 0.12);
             }
         }
-        bars.paint(g2, white ? BeingPainter.mix(IRON, FIRE, 0.6) : IRON, IRON_SIDE, alpha);
-        AuraShapes.fill(g2, white ? WHITE_HOT : FIRE, alpha, rivets);
+        // Until they glow, the bars and their rivets are darker than its iron and its door, or the body is lost on them.
+        bars.paint(g2, BeingPainter.mix(IRON, white ? FIRE : IRON_SIDE, white ? 0.6 : 0.85), IRON_SIDE, alpha);
+        AuraShapes.fill(g2, white ? WHITE_HOT : BeingPainter.mix(FIRE, IRON_SIDE, 0.5), alpha, rivets);
     }
 
     @Override

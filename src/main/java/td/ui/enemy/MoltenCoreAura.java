@@ -22,14 +22,17 @@ final class MoltenCoreAura implements BossAura {
     private static final Color METAL = LOOK.light();
     private static final Color WHITE_HOT = LOOK.lastLight();
     private static final Color SLAG = LOOK.material().dark();
+    /** The pool right under it, deeper than its face and its flames, so that the body is the lightest thing there. */
+    private static final Color DEEP = new Color(0x963C16);
 
     @Override
     public void lying(Graphics2D g2, double r, boolean last, double stage) {
         Glows.paint(g2, 0, 0, r, METAL, 0.65);
         Path2D.Double pool = AuraShapes.path();
         Path2D.Double heart = AuraShapes.path();
+        Path2D.Double under = AuraShapes.path();
         AuraShapes.addPool(pool, 0, 0, r * 0.5, 11);
-        AuraShapes.addPool(heart, -r * 0.06, -r * 0.08, r * 0.3, 14);
+        AuraShapes.addPool(under, -r * 0.02, -r * 0.08, r * 0.3, 14);
         for (int i = 0; i < 9; i++) {
             double[] at = AuraShapes.round(0, 0, (i + 0.6 * Noise.of(i + 3)) * EnemyEffects.TAU / 9, r * (0.62 + 0.3 * Noise.of(i + 4)));
             double size = r * (0.05 + 0.05 * Noise.of(i + 5));
@@ -38,6 +41,7 @@ final class MoltenCoreAura implements BossAura {
         }
         AuraShapes.fill(g2, METAL, 0.65, pool);
         AuraShapes.fill(g2, WHITE_HOT, 0.75, heart);
+        AuraShapes.fill(g2, DEEP, 0.95, under);
     }
 
     @Override
