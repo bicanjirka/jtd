@@ -2,13 +2,14 @@
 
 Part of [`../sound.md`](../sound.md). Each record: context, decision, rejected, consequences. Figures are cited from `../sound.md`, "Counts and sizes".
 
-**Two records pass the test of `docs/adr/README.md`:** D1 with D2 and D4 becomes ADR 0054, D5 becomes ADR 0055. The rest stay here, in Javadoc, or in
+**Two records pass the test of `docs/adr/README.md`:** D5 becomes ADR 0054, D1 with D2 and D4 becomes ADR 0055. The rest stay here, in Javadoc, or in
 `td/sound/CLAUDE.md`: each is a reason one package or one feature carries.
+The numbers follow the order in which the records are written; the last on `main` is 0053. A number `main` takes in the meantime is given up: ours takes the next free one, in every document that cites it.
 
 | ADR | It outlives the change, since | An agent would undo it: the simpler way it names | No cheaper place, since | What it must say |
 |---|---|---|---|---|
-| **0054** The sound scene is described, then played; written in phase 3, status Accepted | it binds every tower, enemy, boss and level to come, and is a hand-off between threads | a call to sound at the place where something happens, or a listener; and playing nothing where a built-in file is missing | it speaks to `td.tower`, `td.enemy`, `td` and `td.sound` at once | D1 and D2: whatever is to be heard leaves a stamp or a count, and one-shots follow change, loops presence. D4: the null output, the retry, and that a missing built-in take stops the start while one that fails to decode later is silent. It amends 0009 in that last point |
-| **0055** Sound ships as finished files; written in preparation A, status Accepted | it binds what lies in the repository for good, and the build | rendering the effects in the game or in the build, as the art is drawn; and re-encoding or re-making a file from its recipe | ADR 0003 says the opposite for pictures, so the exception needs a record beside it | D5: files beside recipes, only through `ship.py`, the committed file is the original for a model's sound and for every Ogg, the notices, the 40 and 100 MiB marks. It amends nothing: 0003 still bans image files |
+| **0054** Sound ships as finished files; written in preparation A, status Accepted | it binds what lies in the repository for good, and the build | rendering the effects in the game or in the build, as the art is drawn; and re-encoding or re-making a file from its recipe | ADR 0003 says the opposite for pictures, so the exception needs a record beside it | D5: files beside recipes, only through `ship.py`, the committed file is the original for a model's sound and for every Ogg, the notices, the 40 and 100 MiB marks. It amends nothing: 0003 still bans image files |
+| **0055** The sound scene is described, then played; written in phase 3, status Accepted | it binds every tower, enemy, boss and level to come, and is a hand-off between threads | a call to sound at the place where something happens, or a listener; and playing nothing where a built-in file is missing | it speaks to `td.tower`, `td.enemy`, `td` and `td.sound` at once | D1 and D2: whatever is to be heard leaves a stamp or a count, and one-shots follow change, loops presence. D4: the null output, the retry, and that a missing built-in take stops the start while one that fails to decode later is silent. It amends 0009 in that last point |
 
 **The ADRs this design leans on or touches:**
 
@@ -18,7 +19,7 @@ Part of [`../sound.md`](../sound.md). Each record: context, decision, rejected, 
 | 0003 frames described, then painted | the shape copied; its ban on image files stands |
 | 0004 the narrowest collaborator | a reader takes its tower or the registry it walks, not the world where it needs one part |
 | 0007 the owner publishes snapshots | `SoundScene`, `SoundLevels`, `SoundBank` |
-| 0009 one fatal boundary | a missing built-in take ends in `Main`; amended by 0054 for a late decode |
+| 0009 one fatal boundary | a missing built-in take ends in `Main`; amended by 0055 for a late decode |
 | 0018 looks are tables by role | `GroundAmbience`, `EnemyVoices`, `SpellCues`, `CueRules`, `MusicSets` |
 | 0019, 0053 the EDT asks, the tick acts; a cast is a request | a player's spell is heard as it lands, not as it is asked for |
 | 0021 a wave starts from its save | why no first scene holds a running wave; kept marks are no fight state |
@@ -34,7 +35,7 @@ Part of [`../sound.md`](../sound.md). Each record: context, decision, rejected, 
 | 0051 a charge outlives the wave | why ready spells stand in a first scene |
 | 0052 ticks run on after the outcome | the leak after the deciding tick |
 
-**D1. A sound scene is described each pulse, then played; there are no sound events.** (ADR 0054)
+**D1. A sound scene is described each pulse, then played; there are no sound events.** (ADR 0055)
 - Context: most of what happens in the game is stamped state that the frame build finds again each frame (ADR 0027).
   Nothing says "this just happened": the few notifications leave out the place or the cause.
 - Decision: the game loop describes what can be heard as one immutable value after each frame, and a sound thread
@@ -44,11 +45,12 @@ Part of [`../sound.md`](../sound.md). Each record: context, decision, rejected, 
   engine needs nothing from sound. *The `HitFeed` itself*: it has one consumer, and is off while the numbers are.
   *Comparing in the builder*: a third thing kept from frame to frame, on the wrong thread. *Building the scene on the EDT*:
   it would read live state, and a slow window skips frames.
-- Consequences: 48 of the first 56 sounds need no change to the game, and 44 of the 46 that follow. Sound and picture read the same
+- Consequences: 48 of the first 56 sounds need no change to the game, and 39 of the 46 that follow: two of those need a new kept tick, and five get their
+  mark kept past a wave's end (Q21). Sound and picture read the same
   stamps. The price: a second walk over the board each pulse; happenings closer than a pulse merge; the player's acts are heard up to
   17 ms later than an event would be; whatever is to be heard must leave a stamp, which costs a little in every headless play too.
 
-**D2. One-shots follow change, loops follow presence; the player's acts are read from the state too.** (ADR 0054)
+**D2. One-shots follow change, loops follow presence; the player's acts are read from the state too.** (ADR 0055)
 - Context: a sample may arrive seconds after its loop is listed; a restart, a loaded save and a muted hour must neither replay nor burst.
   Placing, buying and selling change the roster on the EDT at once, in a pause too.
 - Decision: a one-shot starts as it appears or its number rises, never in the first scene of a game. A loop that is listed and has no voice gets one as soon as its
@@ -70,7 +72,7 @@ Part of [`../sound.md`](../sound.md). Each record: context, decision, rejected, 
 - Consequences: a block that is late by more than about 20 ms is heard. The trial saw one of 51 ms under heavy load at normal
   priority, so the thread runs at the highest, and the preview counts late blocks.
 
-**D4. One output seam with a null output. What fails in play is silent and tried again; missing built-in audio stops the start.** (ADR 0054)
+**D4. One output seam with a null output. What fails in play is silent and tried again; missing built-in audio stops the start.** (ADR 0055)
 - Context: a player without a sound card must be able to play. Built-in content that cannot load throws `GameStartupException` (`docs/DESIGN.md` section 11).
 - Decision: two outputs behind one interface. With `jtd.sound=off`, with no device or between two tries the null output takes the blocks and keeps the pace; everything else runs the same.
   A cue or stem without its first take stops the start. A file that fails to decode later is logged once and silent: the one exception, added to `docs/DESIGN.md`.
@@ -78,7 +80,7 @@ Part of [`../sound.md`](../sound.md). Each record: context, decision, rejected, 
   headphones are pulled out in play. *Decoding all files before the window opens*: 8 to 11 s. *Letting a missing file pass with a warning*: a silent jar would ship.
 - Consequences: three states to test (`RetryingOutputTest`); what a real driver does as a device goes is still untried.
 
-**D5. Sound ships as finished files, committed beside the recipe they were made with; the build renders none.** (ADR 0055)
+**D5. Sound ships as finished files, committed beside the recipe they were made with; the build renders none.** (ADR 0054)
 - Context: the owner asked whether sound can be "rendered from vectors", as the art is (ADR 0003 allows no image files). The
   trial's facts, on the three ways:
 
@@ -109,10 +111,11 @@ Part of [`../sound.md`](../sound.md). Each record: context, decision, rejected, 
 **D6. Decoded sound is kept for the application's life, by file, as 16-bit samples.**
 - Context: a stem opened as a stream costs 2 to 2.5 % of a core and 3.3 MB of garbage for each second of sound (trial); the trial measured one stem, and reckoned five at 17 MB a second.
   Seven, as the twins need, would be about 15 % of a core and 23 MB a second: both extrapolated, not measured.
-- Decision: the loader decodes what sounds once and the towers' loops at the start, a level's ambience and music as they are first wanted, and drops nothing. A budget of 200 MB. `float`
-  samples would take twice as much, so the mixer converts as it sums.
+- Decision: the loader decodes what sounds once and the towers' loops at the start, a level's ambience and music as they are first wanted, and drops nothing. Past 200 MB the question is asked again. `float`
+  samples would take twice as much, so the mixer converts as it sums. The desk asks for a
+  name through one interface in `mix`, `SampleSource`, which the loader implements, so the sound thread and the preview load alike.
 - Rejected: *streaming*, above: garbage for as long as the game plays, beside a reserve of 20 ms. *Dropping a level's sound as it is left*: the same level started again would decode for seconds. It is
-  the way back if a second level breaks the budget (`../sound.md`, O1).
+  the way back if a second level passes that mark (`../sound.md`, O1). *`next` handing out the names it missed*: the thread and the preview would each write the loop that fetches them.
 - Consequences: 80 MB for the first set with its music. 8 to 11 s of one core at low priority from the first level's start on, with 1.4 GB of garbage, spread over those seconds; the preview names the
   longest pause of the collector.
 
@@ -120,7 +123,7 @@ Part of [`../sound.md`](../sound.md). Each record: context, decision, rejected, 
 - Context: the order of a pulse (stamp the sales, publish the bar, build the frame, read its mood, describe the scene) is one duty. The harness makes only the third step today.
 - Decision: `RenderPulse.run` takes the frame source and the function from frame to mood when it is made, and hands out frame and scene. The speed is asked from `GameLoop`.
 - Rejected: *`settle` and `scene` as two methods*: every caller must remember the order (`docs/DESIGN.md` section 5). *A second copy of the speed in `GameSound`*: two values that must agree.
-- Consequences: the harness's frame build rows cover the scene too. `LoopDriver`'s constructor and three test sites change.
+- Consequences: the harness's frame build rows cover the scene too, which has no budget of its own (`../sound.md`, "Performance"). `LoopDriver`'s constructor and three test sites change.
 
 **D8. Roles map to cues in `listen`, numbers to cues in `mix`.**
 - Context: an enemy's body, a ground's motif and a spell's term are the world's words; `mix` may not know the world.

@@ -1,6 +1,6 @@
 # Feature Request: Sound
 
-> **Status: researched; the owner has heard all three rounds, kept every sound of the first set and answered every question. The plan was reviewed and cured. Nothing is built.**
+> **Status: researched; the owner has heard all three rounds, kept every sound of the first set and answered every question. The plan was reviewed, cured and verified. Nothing is built.**
 > The game itself is unchanged. This request says what is wanted, what is true today and what is decided. How it
 > would be built is in the plan proposal, [`docs/plans/sound.md`](../plans/sound.md).
 
@@ -19,8 +19,8 @@
 
   | | The first 56 sounds | All 102 that are built for The Storm Ridge |
   |---|---|---|
-  | Changed in today's code | 29 files, about 250 lines; 5 of the files and about 52 lines among the towers, one record of a level's result; the game's rules read none of it | 35 files, about 275 lines |
-  | New code | 70 types, about 5,700 lines, and 1,300 lines of tests | about 6,100 lines |
+  | Changed in today's code | 30 files, about 250 lines; 5 of the files and about 52 lines among the towers, one record of a level's result; the game's rules read none of it | 36 files, about 275 lines |
+  | New code | 71 types, about 5,700 lines, and 1,300 lines of tests | about 6,100 lines |
   | Audio files in the repository | 15.2 MiB in 152 files (measured) | about 25 to 27 MiB |
   | Memory, once a level with all its music has been played | 80 MB (counted); two more threads | about 126 to 149 MB |
 
@@ -273,7 +273,7 @@ A mute and two volumes, kept between runs: one for the music, one for the effect
 | Can Claude understand sound as it understands pictures | no; the report, "Seven questions", answer 2; "What was checked" |
 | Music by a boss's health, a calmer pause, time running backwards, and more such ideas | "Ways the sound follows the game"; Q6, Q8, Q18 |
 | How an AI should do this; banks, libraries, tools and skills | the report, "Seven practices the evidence supports" and "The shelf: what to take, borrow and leave" |
-| How it joins the architecture, and how big the impact is | the plan, "What it changes in today's code" |
+| How it joins the architecture, and how big the impact is | the plan, "The seams" |
 
 ## Interconnections
 
@@ -283,7 +283,7 @@ A mute and two volumes, kept between runs: one for the music, one for the effect
 - **Floating damage numbers** (`FEATURE-floating-damage-numbers.md`) put a settings menu off until a second setting exists. Two
   exist now, and sound adds more.
 - **The balance tools** play thousands of rounds without a window. Those must stay silent and repeat exactly. They get a
-  little dearer: a few towers will remember for a moment where something landed. How much is measured as it is built.
+  little dearer: a few towers will remember for a moment where something landed. The performance harness is run twice on the way, and what it shows is reported.
 
 ## Constraints and open risks
 
@@ -427,7 +427,8 @@ rule for the first pilot make it **102, thirteen more**:
 - The Aerie's launch, its Release, and the sounds `tw.burst.arc` and `tw.burst.soul` are among the 90 too.
 - **The first set is 56 of them:** the brief's first 41, less the click and plus the Nuke; ten more for the ready spells; two throws; the hits of
   the Sniper, the Stormcaller and the Hexer. **46 more** follow, mostly upgrades, spells and common enemies. Two of the 46 need a small
-  change to the game, about 12 lines together: the Aerie's Release and the Obelisk's rune. 44 need none (`study/cue_sources_rest.md`).
+  change to the game, about 12 lines together: the Aerie's Release and the Obelisk's rune. Five more get about 12 lines so that a wave's last one is
+  drawn and heard (Q21). 39 need none (`study/cue_sources_rest.md`).
 - **The eleven spells** are those the player casts from a tower: Long Shot (Sniper), Storm Cloud and Effigy (Burst), Air Strike (Mortar), Soul
   Hunt, Dragon's Flight and Whiteout (Scorcher), Eagles and Ice Shockwave (Aerie), Menhir (Obelisk), Lightfall (Beacon). The Storm Ridge
   gives no spell of its own. Only The Rift does, the Tether (renamed Morale on `main` since) and the Breach; their ready sounds come with that level.
@@ -453,7 +454,7 @@ None of these holds up building.
 
 | Open | What is known |
 |---|---|
-| **Whether a click sounds late** | what Java can measure is its own part, at most 50 ms; the machine's own part only the ear can judge. The plan names the steps if it does |
+| **Whether a click sounds late** | what Java can measure is its own part: 40 ms of sound held ready by design, printed as it runs, and up to 27 ms before it, reckoned; the machine's own part only the ear can judge. The plan names the steps if it does |
 | **When the Stormcaller's and the Hexer's hits sound** | in the first pilot as each of their stones lands, since the owner asked for a hitting sound for every tower. The map had meant the same two sounds for other moments: lightning that jumps, strikes from a Storm Cloud or discharges, and a branded enemy that bursts as it dies. Those stay silent in the pilot. By default they get the same sounds when the rest of the level is made; the other ways are a sound of their own, or none |
 | **How full the crowd gets with a shot and a hit for every tower** | a stone of a Stormcaller or a Hexer is now three sounds: its throw, its splash and its hit. The limits on the crowd hold all the same, and the ear decides in the game |
 | **The calm-moment settings** | chosen in a try-out of 92 seconds; whether they hold over a whole level is heard in the game |

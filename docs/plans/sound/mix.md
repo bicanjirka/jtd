@@ -6,18 +6,29 @@ Sources: **density** is `research_notes/Game sound design for jTD/tower_defense_
 
 ## One block
 
-`SoundDesk.next(scene, levels, bank, block)` makes 441 frames, 10 ms. It knows no clock: time is the count of frames it has made. The sound
-thread and the preview both call it, so both take every decision alike. In this order:
+`SoundDesk.next(scene, levels, block)` makes 441 frames, 10 ms. It knows no clock: time is the count of frames it has made. The sound
+thread and the preview both call it, so both take every decision alike. The desk is made with a `SampleSource` and a `SoundLog`. In this order:
 
 | # | Step | Type | Phase |
 |---|---|---|---|
-| 1 | Requests that came in since the last block | `SoundDesk.take(SoundRequest)`, called by the thread before `next` | 3 |
+| 1 | Requests that came in since the last block | `SoundDesk.take(SoundRequest)`, called before `next` by the thread, and by the preview for a script's requests. `Reload` goes on to `SampleSource.reload()` | 2 |
 | 2 | If the scene is another object than last time: what appeared, rose, went | `SceneFollower` | 2 |
 | 3 | Which of the starts is heard, which waits | `CueAdmission`; in phase 2 every start is heard | 4 |
 | 4 | Loops: each one listed, without a voice, whose sample is there, begins | `SceneFollower` | 2 |
 | 5 | The music's state, and its stems' gains | `MusicDirector`, `MusicPlayer` | 9 |
 | 6 | The buses' gains: ducking, pause, standstill, hush | `BusLevels` | 4 |
 | 7 | The voices summed in `float` by bus; pause filter, master, soft clip; rounded once into the block | `SoundMixer`, `LowPass`, `SoftClip` | 2, 4 |
+
+**The samples come through one interface**, `SampleSource`, which `SampleLoader` implements. The thread and the preview give the desk a loader and do nothing more about samples:
+
+| Method | Called by the desk | Does |
+|---|---|---|
+| `SoundBank bank()` | once, as a block begins, so the whole block hears one bank | hands out the last bank published |
+| `void want(String name)` | at its first block for what is loaded at the start ("The files"); then for a listed loop or a stem of the current set that has no sample | gives the loader's executor one task for that name. A name asked for before is ignored |
+| `void reload()` | as it takes a `Reload` | gives the executor one task that reads the takes of every name asked for so far again, and publishes them as one bank |
+
+`SoundLog` publishes its list only while someone watches it, so a block allocates nothing otherwise. The preview watches from the start; the game's dev row while it shows. The list holds 128
+entries, more than one scene lists on a full board (about 110), so no block can push out what nobody has read yet.
 
 ## Following
 
@@ -29,7 +40,7 @@ thread and the preview both call it, so both take every decision alike. In this 
 | present, lower number | present, higher number | starts |
 | present | present, same or lower number, or no number | nothing. So a downgrade is not heard as a purchase |
 | present | absent | what plays, plays to its end |
-| any, of another `game` | any | **nothing starts**: every number is taken as heard. What plays or waits fades out in 0.1 s. A cue marked `neverRestored` starts all the same |
+| any, of another `game` | any | **nothing starts**: every number is taken as heard. The one-shots that play fade out in 0.1 s, and those that wait are dropped; loops go by presence, below. A cue marked `neverRestored` starts all the same |
 
 A one-shot whose sample is not loaded yet does not start later: its number is taken as heard and the log says "not loaded". Late, it would be wrong.
 
@@ -48,7 +59,7 @@ stateDiagram-v2
 | Listed | Its voice | Sample | What happens |
 |---|---|---|---|
 | yes | none | there | begins from its first frame and fades in; its start sound plays, if it has one |
-| yes | none | not there | the sample is asked for, once |
+| yes | none | not there | `SampleSource.want`, which gives one task for a name however often it is asked |
 | yes | plays | - | goes on |
 | yes | fades out | - | fades back in from where it is |
 | no | plays | - | fades out; its end sound plays, if it has one |
@@ -93,7 +104,8 @@ stateDiagram-v2
 **Gains.** Every row starts at 0 dB, so the game starts from the levels the sounds were made at. The owner's own changes, from the catalogue, stand in the table from
 the start: `tw.obelisk.field` -16 dB, `tw.scorcher.flame` -2 dB with its start and end, `tw.sniper.shot` -4 dB.
 
-- **Super fast** is any speed above 8 times normal *start*, since the dev panel can set any. Fast is 3.33 and as normal, its gaps in real time.
+- **Super fast** is any speed above 8 times normal *start*, since the dev panel can set any. How fast is too fast for the crowd is the mixer's own policy and no fact of
+  the game, so the figure stands in `CueTier` alone, and the scene has no query for it. Fast is 3.33 and as normal, its gaps in real time.
 - **At a crowd cue's cap** the oldest voice makes room once it has played 0.25 s or half its length, whichever is less; until
   then the new one is dropped (density: Mindustry).
 - **All crowd cues together:** 12 voices *start*. **All voices:** 48, a fixed array; the trial had 72 for 3 to 4 % of a core.
@@ -102,8 +114,8 @@ the start: `tw.obelisk.field` -16 dB, `tw.scorcher.flame` -2 dB with its start a
 - **Pitch and gain of a crowd voice** vary by ±1 semitone and ±1 dB (craft: ±1 to 2, ±1 to 3), from the hash; linear interpolation, as in the trial.
 - **Which take:** a hash of the cue's id, the source and the number picks among all but the last one played. A cue with one take repeats it.
 - **Weather thunder** (`SCATTERED`, in `CueAdmission`): real time is cut into slots of 40 s *start*. A hash of the game's number and the slot says when in it a
-  thunder falls, and in one of three slots that none does. It plays only while the cue is listed. It counts as ambience.
-- **Order:** when `sig.victory` and `boss.end` start together, the first waits for the second's end, 4 s at most (set, the twins' table).
+  thunder falls, and in one of three slots that none does. It plays only while the cue is listed. Its row has the tier `CROWD_FEW` and the bus ambience; its kind, not its tier, says when it falls.
+- **`sig.victory` and `boss.end` can start together**, and both sound as their tier says. No rule orders them (`../sound.md`, "Not in it").
 
 **An always-heard cue that comes too close to its last waits out the gap**, so a flood of leaks is a run of sounds at the gap's pace, and after any leak
 one starts within a gap. **Every own act is answered, and the crowd's limits never hold one back.** Only two acts of one kind in the same instant fall inside
@@ -156,7 +168,8 @@ flowchart LR
 | Mute, or the window not in front (Q7) | the master to zero in 0.1 s, the line stays open; everything runs on underneath | *start* |
 | Master | -6 dB | the trial's busy wave peaked at -0.2 dBFS with six sounds missing, and at -6.2 dBFS with this gain |
 
-**Which wins**, the first that holds: an ending, a standstill, a pause, the speed. An ending lifts the pause's filter.
+**Which wins**, the first that holds: an ending, a standstill, a pause, the speed. An ending lifts the pause's filter. A pause is
+`Situation.isPaused()`, which `BusLevels` asks; it never compares the speed itself.
 
 **No limiter: a soft clip on the master.** For each sample *x* after the master's gain, full scale being 1, with *t* = 0.708 (-3 dBFS) and *c* = 0.891 (-1 dBFS):
 
@@ -173,6 +186,8 @@ the samples it bent: a mix that leans on it is too loud, and the gains are what 
 The sound thread keeps one clock per set, counted in frames. All its stems run in step, heard or not, and a state only moves their volumes. **A stem whose
 sample arrives late joins on the running clock**, at the frame the clock says. `WaveStage` and `Fight` are read afresh from each scene, so nothing waits for an event that
 was missed.
+
+**Which set** is a row of `MusicSets`, keyed by the ground's motif. Each motif belongs to one level today; a second level on the same ground would share its music, until the key says more.
 
 `MusicDirector` answers one question and holds no audio: given the last state, the `Situation` and the frames since, which state is next, and does the change
 come at once or at the next bar line. `MusicPlayer` moves the volumes.
@@ -282,11 +297,11 @@ stateDiagram-v2
 |---|---|---|
 | Format | 44.1 kHz, 16 bit, stereo, little-endian | set, section 4; the trial's line opened with it. The rate is one constant |
 | Block | 441 frames, 10 ms | the line drains in steps of about 440 (trial) |
-| Buffer | 1,764 frames, 40 ms, filled before `start()` | granted exactly. No gap in runs of 3 s, or 1.5 s beside 20 burning threads, that wrote zeros and mixed nothing (trial). So it says little about play, and the preview measures it |
+| Buffer | 1,764 frames, 40 ms, filled before `start()` | granted exactly. No gap in runs of 3 s, or 1.5 s beside 20 burning threads, that wrote zeros and mixed nothing (trial). So it says little about play, and the preview counts the late blocks |
 | Reserve for a late block | about 20 ms | trial. One block of the trial's mixer came 51 ms late on a loaded machine, at normal priority |
 | Mixing | `float`, rounded once at the end | matched a reference to 1 unit of 32768 (trial) |
-| Our part of the delay | up to 16.7 ms for the pulse and 10 for the block, reckoned; then the buffer, frames written less frames played: **at most 50 ms at p99**, measured by the preview with `line` | what follows the line is unknown |
-| Counting gaps | the line's position against `System.nanoTime` | `available()` missed 5 of 12 (trial) |
+| Our part of the delay | up to 16.7 ms for the pulse and 10 for the block, reckoned; then the buffer, 40 ms by design. The preview with `line` prints it as frames written less frames played: a figure to report, no gate | what follows the line is unknown |
+| Counting gaps | the line's position against `System.nanoTime`, by `SoundThread`, which tells `SoundLog` of each late block. **None later than the reserve** is the one gate (`../sound.md`, "Performance") | `available()` missed 5 of 12 (trial) |
 
 **If the owner hears a delay:** the order of steps is in `../sound.md`, "The owner's acceptance".
 
@@ -297,7 +312,7 @@ stateDiagram-v2
 | Format | WAV, 16 bit, mono | Ogg Vorbis, quality 5; ambience and music stereo, a tower's or an enemy's loop mono |
 | Which | every cue of kind `ONCE`; a loop's start and end | every `LOOP`, every `mus.*`, and `amb.thunder.far`, which sounds once but is 13 to 15 s of stereo |
 | Read by | `WavFile`, with the JDK | `VorbisFile`, with J-Ogg: `com.github.stephengold:j-ogg-vorbis:1.0.6`, 74 kB |
-| Loaded | as the thread starts, all; tower and enemy loops with them | ambience as it is first listed, then the level's set, then its boss's set |
+| Loaded | at the desk's first block, all; tower and enemy loops with them | ambience as it is first listed, then the level's set, then its boss's set, once the scene names the place |
 
 **Names.** `src/main/resources/sound/<name>.<take>.<wav or ogg>`, takes from 1:
 
@@ -311,6 +326,7 @@ stateDiagram-v2
   would hide the takes behind it: `SoundFilesTest` refuses one. Nothing in `docs/DESIGN.md` speaks against finding content by name (checked).
 - **Each cue in `Cue` and each stem in `MusicSets` must have a take 1**, or the start fails. The reverse is allowed for a while: a committed file no cue names yet, as
   the music's are until phase 9; from then on the test refuses those too.
+- **The order of loading is the order of asking**, since one thread does it, task by task. No list of what comes first stands in `SampleLoader`.
 - **From `jtd.sound.folder`:** if it holds any take of a name, its takes replace the jar's for that name. "Reload" reads both again.
 - **Decoding** runs through two reused buffers into the final `short[]`, whose length the file states: the WAV header, or the position in the last Ogg page. What the
   decoder gives beyond it is dropped: J-Ogg gives 162 to 993 frames too many (trial). The start is exact.

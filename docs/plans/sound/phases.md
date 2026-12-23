@@ -1,6 +1,7 @@
 # Sound plan: the preparation and the phases
 
-Part of [`../sound.md`](../sound.md). Three preparations without game code, then twelve phases. Each is one commit with `mvn verify` green and the game playable.
+Part of [`../sound.md`](../sound.md). Three preparations without game code, then twelve phases. Each stands alone: `mvn verify` green and the game playable after it. The commits are one a package.
+Who builds which phase, in which wave, and when it counts as done: [`orchestration.md`](orchestration.md).
 
 - Paths under `src/main/java/td/` are written from `td/` on. The lines each edited file takes are in `../sound.md`, "Every existing file that changes".
 - **"Proved by"** is by someone who cannot hear, without running the live game. What only the ear can judge is the owner's acceptance between phases (`../sound.md`).
@@ -9,10 +10,7 @@ Part of [`../sound.md`](../sound.md). Three preparations without game code, then
 
 ## Before the first phase
 
-1. **Rebase onto `main`.** Of the files this plan edits, `main` has changed `td/tower/obelisk/ObeliskTower.java` and `td/ui/hud/GameScreen.java` since the branch began,
-   and the documents `ARCHITECTURE`, `DESIGN`, `GAMEPLAY`, `UI` and `TODO`. `fight.inside` and `onWindowLeft` are still there. The mood's accessor in the frame has
-   changed: `../sound.md`, "One pulse".
-2. **`mvn verify`**, then `td.PerformanceHarness --store` on unchanged code.
+Preflight P0 of [`orchestration.md`](orchestration.md): the tree is checked, and the harness's base is stored on unchanged code.
 
 ## What may be built side by side
 
@@ -24,15 +22,16 @@ Part of [`../sound.md`](../sound.md). Three preparations without game code, then
 | Controls | 8's `HudSlider` and `SliderTrack` alone | `td/ui/control` |
 
 - **All need phase 1**, but for the preparation and the slider.
-- **Within the machine track**, once 2 stands: 3 is `play`, 4 and 9 are different files of `mix`. All three edit `SoundDesk`: 3 the requests, 4 steps 3 and 6, 9 step 5.
-- **Files that two tracks touch:** `td/TowerDefense.java` (3, 5, 8), `checkstyle-imports.xml` (1 to 3), `docs/TOOLING.md`, `docs/DESIGN.md`, the preview (2, 6). `listen`'s
+- **Within the machine track**, once 2 stands: 3 is `play`; 4 and 9 make different files of `mix` and need nothing of each other. **Both edit `SoundDesk`**, each adding only its own steps at their numbered places (`mix.md`, "One block"): 4 steps 3 and 6, 9 step 5. 3 does not: the desk takes requests from phase 2 on.
+- **Files that two tracks touch:** `td/TowerDefense.java` (3, 5, 8), `checkstyle-imports.xml` (1 to 3), `docs/TOOLING.md`, `docs/DESIGN.md`. `listen`'s
   `SoundSceneBuilder` is touched by 6, 7 and 10 in turn.
+- **In the preview no two phases edit one file:** a scene script is a class of its own in `scripts/`, so a phase adds files. `SoundPreview` is edited by 3 alone, `PlayScripts` by 7 and then 11, `SceneScripts` by none after 2.
 - **What a track may lean on:** the eleven types of `td/sound/scene`, which phase 1 makes whole. A change to one of them after that is a change to both tracks.
 
 ## A: the kept audio
 
 - **Makes:** `docs/features/sound/tools/ship.py`; `src/main/resources/sound/*.wav`, `*.ogg` (152 files, 15.2 MiB, measured) and `NOTICES.txt`; `NOTICE` at the root;
-  `docs/adr/0055-sound-ships-as-finished-files.md`.
+  `docs/adr/0054-sound-ships-as-finished-files.md`.
 - **Edits:** `.gitattributes`, `README.md`, `docs/adr/README.md` (the row).
 - **Needs:** this worktree, the only one that has `audition/`; `ffmpeg` with `libvorbis` on the path (9.1 is what the trial and the measured sizes used).
 
@@ -65,7 +64,7 @@ output, the model-made files are left out and the owner is asked. The two texts 
 
 | Text | Where | Says |
 |---|---|---|
-| `NOTICES.txt`, in the jar | beside the audio | the 13 sounds the local model made, wholly or in part (`amb.thunder.far`, `boss.end`, `boss.thunder.clap`, `boss.thunder.rumble`, `en.death.big`, `en.raincloud.burst`, `en.raindrop.death`, `sig.victory`, `sp.thunderstrike`, `tw.aerie.hit`, `tw.aerie.launch`, `tw.scorcher.flame`, `ui.upgrade`), with the ledger's term; the MIT notice of the sampled instruments for `mus.ridge` and `mus.twins`; from phase 2 J-Ogg's sentence; everything else is Apache-2.0, as the code |
+| `NOTICES.txt`, in the jar | beside the audio | the 13 sounds the local model made, wholly or in part (`amb.thunder.far`, `boss.end`, `boss.thunder.clap`, `boss.thunder.rumble`, `en.death.big`, `en.raincloud.burst`, `en.raindrop.death`, `sig.victory`, `sp.thunderstrike`, `tw.aerie.hit`, `tw.aerie.launch`, `tw.scorcher.flame`, `ui.upgrade`), with the ledger's term; the MIT notice of the sampled instruments for `mus.ridge` and `mus.twins`; from phase 2 J-Ogg's sentence, which is part of `ship.py`'s own text for this file, so that a later run keeps it; everything else is Apache-2.0, as the code |
 | `NOTICE`, at the root | beside `LICENSE` | that part of the audio is not plain Apache-2.0, and where the list is |
 | `README.md`, "Licence" and "How it is built" | | the same in one sentence; who made the sound (Q20) |
 
@@ -87,7 +86,7 @@ output, the model-made files are left out and the owner is asked. The two texts 
 - **Makes:** `docs/plans/sound/controls-a.png`, `controls-b.png`: a mute and two sliders at real size, at the window's opening width and narrowed.
   **A ⭐** a "Sound" button beside the two view switches, which opens a small panel with the mute and the sliders. **B** all three in the header itself, whose buttons already fill the width.
 - **Edits:** nothing. A throwaway drawing over a real screenshot is enough.
-- **Proved by:** the owner's pick, which phase 8 waits for.
+- **Proved by:** the owner's pick, which phase 8 waits for. After it `../sound.md`, "The header's seam", is written for the picked placement, before phase 8 is built.
 
 ## Phase 1: the scene
 
@@ -98,8 +97,8 @@ output, the model-made files are left out and the owner is asked. The two texts 
   constructor call; `showMenu` calls `driver.reset()`), `src/test/java/td/LoopDriverTest.java` (three places), `checkstyle-imports.xml`, `checkstyle.xml` (the two filters, below), `CLAUDE.md`,
   `docs/DESIGN.md` §2, `docs/TOOLING.md`.
 - **Needs:** nothing.
-- **Proved by:** `RenderPulseTest`. The harness: its `Game:` line is as before; "Frame build" and "Frame alloc" stay in their limits, and rise over the base by at most 0.2 ms and 64 KB
-  at p99 (`../sound.md`, O2). Then `--store`.
+- **Proved by:** `RenderPulseTest`: a play with the pulse ends as one without, and each of the six signals is listed as its moment comes. The harness is not run here; its rows cover the scene from now on and are read
+  after phase 6 (`../sound.md`, "Performance").
 
 **The import map**, whole; each block comes with its package:
 
@@ -147,59 +146,71 @@ output, the model-made files are left out and the owner is asked. The two texts 
     <allow pkg="td.level"/>
     <allow pkg="td.sound.scene"/>
 </file>
-<file name="GameSound|RenderPulse" regex="true">
+<file name="RenderPulse">
+    <allow pkg="td.sound.listen"/>
+    <allow pkg="td.sound.scene"/>
+</file>
+<file name="GameSound">
     <allow pkg="td.sound"/>
 </file>
 ```
 
-`TowerDefense` and `PerformanceHarness` get no line: they name no type of `td.sound`. `td.ui.hud` gets none either: its rows and switches take plain values.
+`TowerDefense` and `PerformanceHarness` get no line: they name no type of `td.sound`. `RenderPulse` runs on the game loop and gets the two packages it
+needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none either: its rows and switches take plain values.
 
 **`checkstyle.xml`:** the filter `uiOnly` becomes `td/(ui|sound)` and its message says "drawing and sound"; the filter `frameBuildLambda` also lets every file of `td/sound/listen` be checked.
 
 ## Phase 2: the mixer and the preview
 
-- **After it:** a scene script becomes a WAV and a list of cues, twice the same. Rain, one-shots and loops; everything that starts is heard.
-- **Makes** (18 types, 1,745 lines): in `td/sound/mix` `SoundDesk`, `CueRule`, `CueRules` (56 rows), `CueTier`, `SoundBus`, `SceneFollower`, `SoundMixer`, `Voice`, `GainRamp`, `SoftClip`, `Sample`,
-  `SoundBank`, `SoundLevels`, `SoundOutput`; in `td/sound/play` `SoundFiles`, `WavFile`, `VorbisFile`, `SampleLoader`; the tool `SoundPreview`, `SceneScripts`, `WavOutput` in
-  `.claude/skills/jtd-sound/td/` (480 lines now); tests `SceneFollowerTest`, `SoundMixerTest`, `SoundFilesTest` (340).
-- **Edits:** `td/util/ThreadConfined.java`, `pom.xml` (the decoder), `checkstyle-imports.xml`, `docs/DESIGN.md` §2 and §11 (the loader's exception), `docs/TOOLING.md`,
-  `src/main/resources/sound/NOTICES.txt` and the skill.
+- **After it:** a scene script, or a real play of the game, becomes a WAV and a list of cues, twice the same. Rain, one-shots and loops; everything that starts is heard.
+- **Makes** (21 types, 1,880 lines): in `td/sound/mix` `SoundDesk`, `SoundRequest`, `SoundLog` (the reasons "played" and "not loaded"; the flag and the count of `../sound.md`, "Threading"), `SampleSource`, `CueRule`, `CueRules` (56 rows), `CueTier`, `SoundBus`, `SceneFollower`, `SoundMixer`, `Voice`, `GainRamp`, `SoftClip`, `Sample`,
+  `SoundBank`, `SoundLevels`, `SoundOutput`; in `td/sound/play` `SoundFiles`, `WavFile`, `VorbisFile`, `SampleLoader`; the tool `SoundPreview`, `SceneScripts` (the finder), `PlayScripts`, `WavOutput` in
+  `.claude/skills/jtd-sound/td/` and three scene scripts in its folder `scripts/` (580 lines; the mode `line` comes in phase 3); tests `SceneFollowerTest`, `SoundMixerTest`, `SoundFilesTest` (340).
+- **A real play takes the round, how many rounds, the speed, and the towers' tier and picks as arguments**, so that phase 6's play is a call of it (`../sound.md`, "Tools").
+- **Edits:** `td/util/ThreadConfined.java`, `td/HarnessLoadout.java` (`funded` becomes package-private), `pom.xml` (the decoder), `checkstyle-imports.xml`, `docs/DESIGN.md` §2 and §11 (the loader's exception), `docs/TOOLING.md`,
+  `docs/features/sound/tools/ship.py` (J-Ogg's sentence in its text) and with it `src/main/resources/sound/NOTICES.txt`, and the skill.
 - **Needs:** 1, A.
 - **Proved by:** the tests. A script of six waves, a cue every second and the rain, rendered twice, gives the same bytes; `sounds.py` finds each cue at the frame the list names. Every Vorbis file
-  decoded has the frames its last page states. Blocks stay in their budget: p99 ≤ 1 ms, 0 bytes. The decoded sizes the log names are those of `../sound.md`.
+  decoded has the frames its last page states. The preview prints each block's time and bytes, the loader its decoded sizes: figures to report, no gates (`../sound.md`, "Performance").
+  - **A real play of two waves**, at normal speed, lists `sig.wave.start` and `sig.wave.clear` for each, twice the same. The other four signals are proved by `RenderPulseTest` and by a scene script that lists
+    a bonus, the last life, a victory and, in another game, a defeat.
+  - **Phase 6's real play runs**, whatever it lists: a late round at normal, fast and super fast, with the towers phase 6 names.
+  - **A script with a `Play` and a `Reload` request:** the cue is listed, and a file changed before the `Reload` is the one that sounds after it.
 
 ## Phase 3: the line, and the first sound
 
-- **After it:** the game plays the six signals of phase 1. Off at the first start until `V` turns it on; the choice is kept.
-- **Makes** (6 types, 625 lines): `td/sound/mix/SoundRequest.java`; in `td/sound/play` `SoundThread`, `RetryingOutput`, `LineOutput`, `NullOutput`; `td/GameSound.java`; tests `SoundThreadTest`,
-  `RetryingOutputTest` (210); `docs/adr/0054-a-sound-scene-is-described-then-played.md`.
+- **After it:** the game plays the six signals of phase 1, and `ui.refuse` as a payment is refused. Off at the first start until `V` turns it on; the choice is kept.
+- **Makes** (5 types, 595 lines): in `td/sound/play` `SoundThread`, `RetryingOutput`, `LineOutput`, `NullOutput`; `td/GameSound.java`; tests `SoundThreadTest`,
+  `RetryingOutputTest` (210); `docs/adr/0055-a-sound-scene-is-described-then-played.md`.
 - **Edits:** `td/TowerDefense.java` (makes `GameSound`, starts it in `installLevel`, the key, the refused payment, the welcome text), `td/PlayerSettings.java` (`sound`), `td/util/Threads.java`,
-  `td/key/Key.java`, `td/ui/control/GameKey.java`, `td/KeyCommand.java`, `td/KeyInterpreter.java`, `td/KeyCommandRunner.java`, `checkstyle-imports.xml`, `SoundDesk`, the preview (`line`),
+  `td/key/Key.java`, `td/ui/control/GameKey.java`, `td/KeyCommand.java`, `td/KeyInterpreter.java`, `td/KeyCommandRunner.java`, `checkstyle-imports.xml`, the preview's `SoundPreview` (`line`),
   `.claude/skills/jtd-run/Driver.java`, `CLAUDE.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md` §2, `docs/GAMEPLAY.md`, `docs/TOOLING.md`, `docs/adr/README.md`, the status line of `docs/adr/0009-*.md`.
 - **Needs:** 2.
-- **Proved by:** the tests. The preview with `line` for five minutes beside a full build: the buffer's delay ≤ 50 ms at p99, late blocks none beyond the reserve, the longest pause of the garbage
-  collector named. The preview on a Java without its native sound library, made with `jlink` as in the trial: one WARN, and the list of cues is the same as with a line.
+- **Proved by:** the tests. The preview with `line` for five minutes beside a full build: **no late block beyond the reserve**; the buffer's delay and the longest pause of the garbage
+  collector are printed and reported. The preview on a Java without its native sound library, made with `jlink` as in the trial: one WARN, and the list of cues is the same as with a line.
 - **The owner's acceptance after it:** does the click that sends a wave sound late.
 
 ## Phase 4: who is heard
 
 - **After it:** gaps, caps, waiting, ducking, the pause, the standstill, the Nuke's silence, the far thunder's times.
-- **Makes** (4 types, 470 lines): `td/sound/mix/CueAdmission.java`, `BusLevels.java`, `LowPass.java`, `SoundLog.java`; `CueAdmissionTest` (130).
-- **Edits:** `SoundDesk`, `SoundMixer`, `SceneScripts` (the scripts below).
+- **Makes** (3 types, 380 lines): `td/sound/mix/CueAdmission.java`, `BusLevels.java`, `LowPass.java`; `CueAdmissionTest` (130); five scene scripts, a file each, in the preview's `scripts/`.
+- **Edits:** `SoundDesk` (steps 3 and 6), `SoundMixer` (the filter in step 7), `SoundLog` (the reasons of `CueAdmission`).
 - **Needs:** 2. Scene scripts give it every case, so it needs no reader.
-- **Proved by:** the test, and four scripts:
+- **Proved by:** the test, and five scripts:
 
   | Script | The list and the WAV show |
   |---|---|
   | a crowd of 40 starts a second, at normal, fast and super fast | no crowd cue nearer to its last than its gap; none of `CROWD_MANY` at super fast; after every leak a `sig.life.lost` within its gap at each speed |
-  | a Nuke amid rain, music's bus, an own act and a leak | the 8,820 frames before the blast are zeros after the 5 ms; the own act and the leak begin as it ends |
+  | a Nuke amid rain, an own act and a leak | the 8,820 frames before the blast are zeros after the 5 ms; the own act and the leak begin as it ends. With music in it the script is run again once phase 9 is in |
   | a pause with a boss cue ringing into it, and an own act in it | `sounds.py`, bands: all dulled but the act |
   | an announcement over rain and a crowd | rain 8 dB down, the crowd unchanged |
+  | a standstill, then 200 s of weather | in the standstill the loops on the effects bus are out within 0.15 s and nothing is filtered. In the weather the list names each far thunder with its time: at most one in each of the five slots of 40 s, and the same times in a second render |
 
 ## Phase 5: the dev row
 
 - **After it:** any cue is played, takes are reloaded, and what was held back is seen, without a build.
-- **Makes** (1 type, 130 lines): `td/ui/hud/DevSoundSection.java`. **Edits:** `td/ui/hud/PanelDev.java`, `td/ui/hud/DevHelpText.java`, `td/TowerDefense.java`, `td/GameSound.java`, `docs/TOOLING.md`.
+- **Makes** (1 type, 130 lines): `td/ui/hud/DevSoundSection.java`. **Edits:** `td/ui/hud/PanelDev.java`, `td/ui/hud/DevHelpText.java`, `td/TowerDefense.java`, `td/GameSound.java` (hands the log's list and count on as plain
+  values, and whether the row shows), `docs/TOOLING.md`. No file of `mix` or `play`: `SoundLog` has all three since phase 2.
 - **Needs:** 3, 4.
 - **Proved by:** it compiles against plain strings and callbacks; its Swing wiring is checked in the one live pass at the end. That "Reload" reads a changed file is shown in the preview, through the same
   `SoundRequest`.
@@ -211,10 +222,11 @@ output, the model-made files are left out and the owner is asked. The two texts 
   `EnemySoundings`, `EnemyVoices`, `GroundAmbience`; `td/tower/aerie/MissileHit.java`.
 - **Edits:** `SoundSceneBuilder`, `RoundSoundings` (the ambience); `td/tower/burst/BurstBlasts.java`, `td/tower/burst/BurstLightning.java` (their Javadoc says today that `endFight()` replaces the
   fight state whole: what landed is no fight state, ADR 0021 and 0027), `td/tower/aerie/AerieImpact.java`, `td/tower/aerie/AerieTower.java`, `td/tower/obelisk/ObeliskTower.java`, `td/tower/CLAUDE.md`;
-  `RenderPulseTest` (80 more); the preview's real play (100 more).
-- **Needs:** 1. The preview's part also needs 2, its cue list 4.
-- **Proved by:** the test. `PerformanceHarness --store` before and a run after: the tick is no slower, the pulse within its limits (O2). The preview's real play of a late round at normal, fast and super
-  fast: before the gaps and caps each stone gives one throw and one splash, a Stormcaller's and a Hexer's their own throw and hit; each missile that leaves gives a launch, a whole
+  `RenderPulseTest` (80 more).
+- **Needs:** 1. Its real play, below, is run once phase 2 stands; the lists are read before the gaps and caps of phase 4.
+- **Proved by:** the test. **The first of the two sanity runs of `PerformanceHarness`**, against the absolute limits of `CLAUDE.md`: a broken limit gets a fix, any other change since the base is
+  reported as a figure (`../sound.md`, "Performance"). Its `Game:` line is as in the base, since nothing here changes the game. The preview's real play of a late round at normal, fast and super
+  fast, with the towers at the top tier and no picks, so that the two of a kind take both sides of each fork and own Release, Snap Shot and Long Shot: before the gaps and caps each stone gives one throw and one splash, a Stormcaller's and a Hexer's their own throw and hit; each missile that leaves gives a launch, a whole
   Release one; no Snap or Long Shot gives `tw.sniper.shot`; the Obelisk's field is listed only while an enemy is inside; nothing of an enemy that has not entered. A `PreviewBoard` film of a wave's last
   blast and bolt, for the picture that changes.
 - **The owner's acceptance after it:** a full wave.
@@ -222,55 +234,56 @@ output, the model-made files are left out and the owner is asked. The two texts 
 ## Phase 7: the player's acts
 
 - **After it:** building, buying, a tier, selling, refusals, and which spell is ready.
-- **Makes** (2 types, 165 lines): `td/sound/listen/TowerActSoundings.java`, `SpellCues.java`. **Edits:** `SoundSceneBuilder`, `RoundSoundings` (a refused cast).
-- **Needs:** 6.
+- **Makes** (2 types, 165 lines): `td/sound/listen/TowerActSoundings.java`, `SpellCues.java`. **Edits:** `SoundSceneBuilder`, `RoundSoundings` (a refused cast); the preview's `PlayScripts` (the acts of the play below).
+- **Needs:** 6; its play needs 2.
 - **Proved by:** the preview's real play with a tower built, upgraded and sold in a pause: three cues. A wave started again: none for the towers put back. Each of the eleven spells, made ready, gives its own cue.
-  A tower that thaws gives none.
+  A tower that thaws gives none; if a real play of this level cannot reach that, a scene script shows the follower's half of it: the ready entry stands on under its old number, and no cue comes.
 
 ## Phase 8: the controls
 
 - **After it:** a mute and two sliders, silence while the window is not in front. **Sound is on at the first start.**
+- **❔ Open until the owner's pick of C:** what `ViewSwitches` hands the header, or what holds the opened panel (`../sound.md`, "The header's seam"). It is written there before this phase is built. The slider and its track wait for nothing.
 - **Makes** (3 types, 300 lines): `td/ui/control/HudSlider.java`, `td/ui/control/SliderTrack.java`, `td/ui/hud/SoundSwitches.java`; `SliderTrackTest` (50).
 - **Edits:** `td/ui/hud/ViewSwitches.java`, `td/ui/hud/GameScreen.java`, `td/ui/control/HudControls.java`, `td/TowerDefense.java`, `td/GameSound.java`, `td/PlayerSettings.java`,
-  `checkstyle.xml` (the rule on controls: `JSlider` joins the pattern, and the message reads "Every control is a HudButton, a HudToggleButton, a HudTextField or a HudSlider."), `docs/GAMEPLAY.md`, `docs/UI.md`,
-  `td/ui/CLAUDE.md` where it names the kinds.
-- **Needs:** 3; C and the owner's pick.
+  `checkstyle.xml` (the rule on controls: `JSlider` joins the pattern, and the message reads "Every control is a HudButton, a HudToggleButton, a HudTextField or a HudSlider."), `docs/GAMEPLAY.md`, `docs/UI.md`.
+- **Needs:** 3; C, the owner's pick and the header's seam written down after it.
 - **Proved by:** the test, and the panel rendered off screen to a picture at real size, dim and focused too. The live wiring waits for the end.
 
 ## Phase 9: the level's music
 
 - **After it:** `mus.ridge`, near in calm moments, 18 dB back in a wave.
-- **Makes** (5 types, 500 lines): in `td/sound/mix` `MusicSet`, `MusicSets`, `MusicState`, `MusicDirector`, `MusicPlayer`; `MusicDirectorTest` (90).
-- **Edits:** `SoundDesk`, `SampleLoader` (the order: ambience, the level's set, its boss's), `SoundFiles` and its test (stems; no file without an owner), `SceneScripts`.
-- **Needs:** 2. Whether it is under the ducking and the pause as `mix.md` says is checked once 4 is in.
+- **Makes** (5 types, 500 lines): in `td/sound/mix` `MusicSet`, `MusicSets`, `MusicState`, `MusicDirector`, `MusicPlayer`; `MusicDirectorTest` (90); two scene scripts.
+- **Edits:** `SoundDesk` (step 5), `SoundFiles` and its test (stems; no file without an owner). `SampleLoader` stays as it is: the desk asks for the level's set before its boss's, and what is asked for first is loaded first.
+- **Needs:** 2. Whether it is under the ducking and the pause as `mix.md` says is checked once 4 is in, and the Nuke's script of phase 4 is then run again with music in it: its zeros hold on every bus.
 - **Proved by:** the test. A script of two waves: the list names each change with its frame; each giving way begins within a block of the wave's start and is over 1 s later; each return begins
   132,300 frames after the wave's end and is over 4 s later; between them `mus.ridge` lies 18 dB under its calm level, and its frames follow on without a jump. A stem whose sample comes 5 s late joins in step.
 
 ## Phase 10: the twins
 
 - **After it:** the boss's sounds and the fight's music.
-- **Makes** (1 type, 190 lines): `td/sound/listen/TwinsFightReader.java`; `TwinsFightReaderTest` (220), and 40 lines more in `MusicDirectorTest`.
-- **Edits:** `SoundSceneBuilder`, `SituationReader` (`fight`), `MusicSets`, `MusicDirector`, `SceneScripts`.
+- **Makes** (1 type, 190 lines): `td/sound/listen/TwinsFightReader.java`; `TwinsFightReaderTest` (220), and 40 lines more in `MusicDirectorTest`; four scene scripts.
+- **Edits:** `SoundSceneBuilder`, `SituationReader` (`fight`), `MusicSets`, `MusicDirector`.
 - **Needs:** 6, 9.
 - **Proved by:** the tests: the reader's say that the game makes these scenes, the director's which state each gives. Three scene scripts: both fall in time; the count runs out; the count is held. For each the
   list is read against `mix.md`, and the ten pulses are counted. One at super fast: no pulse after the rebirth.
-- **The owner's acceptance after it:** the fight.
+- **The owner's acceptance after it:** the fight; whether the victory and the boss's end, which start together, clash.
 
 ## Phase 11: the rest of the level
 
 - **After it:** the 46 further sounds of `scene.md`, and the five marks that outlast a wave's end (Q21).
-- **Makes:** no type; about 390 lines: 46 values, 46 rows, the reads. **Edits:** `Cue`, `CueRules`, the readers; `td/tower/obelisk/RuneStriker.java`, `td/tower/obelisk/ObeliskTower.java`, `td/tower/obelisk/ShadowCaster.java`,
+- **Makes:** about 390 lines: 46 values, 46 rows, the reads. No type is planned; a reader of its own for zones and auras may be made if the code asks for one. Scene scripts where a real play does not reach a sound.
+- **Edits:** `Cue`, `CueRules`, the readers; the preview's `PlayScripts` (plays with the upgrades in question); `td/tower/obelisk/RuneStriker.java`, `td/tower/obelisk/ObeliskTower.java`, `td/tower/obelisk/ShadowCaster.java`,
   `td/tower/aerie/AerieTower.java`, `td/tower/aerie/AerieIce.java`, `td/tower/burst/BurstHexes.java`, `td/tower/ShatterBurst.java`, `td/tower/scorcher/ScorcherIce.java`.
 - **Needs:** 5, 7, 8, 10, and **the owner's keep for each sound**: a value enters `Cue` only with its files, through `ship.py`. It may be several commits, one a round of sounds. The three doubts of `scene.md` are
   settled in the code first.
-- **Proved by:** as phase 6, with towers that bought the upgrades in question. Every one of the 46 is in some preview's list at least once. A film of a wave's last moment for each of the five marks. The harness,
-  `--store` before and a run after.
+- **Proved by:** as phase 6, with towers that bought the upgrades in question, or by a scene script where a real play cannot reach the sound. Every one of the 46 is in some preview's list at least once. A film of a
+  wave's last moment for each of the five marks. The harness is read in phase 12.
 
 ## Phase 12: wrap-up
 
-- **Edits:** `docs/` as `../sound.md` lists, `TODO.md`, the skill's last words; the request and this plan move to `shipped/`.
+- **Edits:** `docs/` as `../sound.md` lists, `TODO.md` (with "Sound's performance and its own metrics", whose **Where** and **Approach** are in `../sound.md`, "Performance"), the skill's last words; the request and this plan move to `shipped/`.
 - **Needs:** 11.
-- **Proved by:** `PerformanceHarness --full` once; the one `jtd-run` pass and the owner's checks of `../sound.md`, "Final verification".
+- **Proved by:** `PerformanceHarness --full` once, the second sanity run, read as the first; the one `jtd-run` pass and the owner's checks of `../sound.md`, "Final verification".
 
 ## What a review of a phase asks
 
@@ -279,8 +292,13 @@ By someone who built none of it. For every phase: does anything below the edge k
 | After | Also |
 |---|---|
 | 1 | is a pulse one method with no duty left to its caller; can two tracks build on `td/sound/scene` as it is |
-| 3 | start, stop, failure; do the preview and the game share every line they can |
+| 2 | does anything in `mix` know a thread, a file or a device; is the desk the one place where the preview and the game decide alike |
+| 3 | start, stop, failure; do the preview and the game share every line they can; is `GameSound` still one job in about 160 lines |
 | 4 | can an always-heard cue ever be lost |
+| 5 | does the row hold anything but plain values and callbacks; can it reach a voice |
 | 6 | the changes in the domain; is anything hidden told |
-| 8 | the slider against the other three controls |
+| 7 | is each act read from state; would a wave started again or a loaded save sound any of them |
+| 8 | the slider against the other three controls; is the header's seam the one written down after the pick |
+| 9 | is the music's state decided without audio in it; can a stem ever leave the bar clock |
 | 10 | what a second boss would have to change, against `../sound.md` |
+| 11 | is each new cue a value, a row and a read, with no new branch; does a new kept mark change any rule |

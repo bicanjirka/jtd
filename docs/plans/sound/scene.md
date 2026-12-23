@@ -80,7 +80,7 @@ for the first pilot's rule there are two more throws of the Burst and the hits `
 |---|---|---|---|---|---|---|
 | `amb.rain` ● | `ground().motif() == RAIN`, and the pulse's `mood().groundOpened()` false | game | - | while | loop | as is |
 | `amb.wind` ● | the same motif, washed or not | game | - | while | loop | as is; wind exists in sound only (Q11 allows it) |
-| `amb.thunder.far` | the same motif, and no enemy of a twin's archetype in `getEnemies()`, alive, dead or not yet entered | game | - | while | scattered | as is; when it falls is the mixer's (`mix.md`) |
+| `amb.thunder.far` | the same motif, and no enemy of a twin's archetype in `getEnemies()`, alive, dead or not yet entered | game | - | while | crowd, every few seconds; its kind is `SCATTERED` | as is; when it falls is the mixer's (`mix.md`) |
 | `sig.wave.start` | `waves().clock()`: `out()` | game | `started()` | while the wave is out | announcement | as is |
 | `sig.wave.clear` | `clock()`: not `out()`, `endTick() > 0`, `Ending.NONE` | game | `started()` | until the next wave | announcement | as is |
 | `sig.bonus` | `RoundSight.bonusesPaid` above 0 | game | that count | while the game lasts | announcement | as is |
@@ -208,7 +208,7 @@ The source is the enemy's `id()`, which is never given twice (`EnemyRoster`). Th
 | `ui.upgrade` | `upgrades().owned().size()`, when above 0 | its cell | that count | while it stands | own act | as is. A tier's own node is never owned (`UpgradeTree.isGranted`), so a tier is not taken for a purchase |
 | `ui.tier` | `tierRise()`, once it has risen | its cell | `atTick()` | while the tower stands | announcement | as is: a tier opens by XP, not by a click |
 | `ui.sell` | `towers().departed()` | its cell | `atSeconds()` in milliseconds | 3 s, the roster's own | own act | as is: `noteDepartures` has stamped it before the frame |
-| `ui.refuse` | the payment: `EconomyListener.paymentRefused`, on either thread. A spell: `spells().bar()`, a slot's `refusals()` | game; the slot's `source().key()` | from the queue, not in the scene; that count | -; while the slot is there | own act | as is: `TowerDefense`, which hears the ledger already, puts `SoundRequest.Refused` into the queue |
+| `ui.refuse` | the payment: `EconomyListener.paymentRefused`, on either thread. A spell: `spells().bar()`, a slot's `refusals()` | game; the slot's `source().key()` | from the queue, not in the scene; that count | -; while the slot is there | own act | as is: `TowerDefense`, which hears the ledger already, calls a method of `GameSound`, and that puts `SoundRequest.Refused` into the queue. The payment sounds from phase 3 on, the spell from phase 7 |
 | `ui.spell.ready.<spell>`, eleven cues | `spellCaster()`: `offer().spell()` picks the cue; `offer().readySince()`, when above 0 | its cell | that tick | while the tower has it | announcement | as is |
 
 - A purchase of several nodes in one click raises the count once: one sound.
@@ -255,6 +255,7 @@ Q16. None of them is made yet: each gets its value in `Cue`, its row and its rea
   `loop.scorcher.frost`; `boss.thunder.rumble` and `loop.jam` divide the jammers by archetype.
 - **Five more marks are kept past a wave's end** (Q21), about 12 lines more: those of `tw.burst.doombite`, `tw.burst.backlash`,
   `tw.shatter`, `tw.obelisk.shadow` and `tw.obelisk.knell`. The study names their classes.
+- **A reader of its own for zones and auras** may be made in phase 11, if the code asks for one: no reader of the first set walks the zones.
 - `tw.stopped` can flicker at the edge of an aura. Its least gap answers that.
 - An own act of this table is a cast that a tick has already landed: a pause cannot delay it further.
 
