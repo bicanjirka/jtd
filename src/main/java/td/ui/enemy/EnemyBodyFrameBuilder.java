@@ -42,7 +42,7 @@ final class EnemyBodyFrameBuilder {
     }
 
     /** The one of {@code affixes} its body shows: the pip tells the rest. */
-    static AffixLook affixOf(List<CarriedAffix> affixes) {
+    private static AffixLook affixOf(List<CarriedAffix> affixes) {
         for (ShownAffix row : SHOWN) {
             for (CarriedAffix carried : affixes) {
                 if (carried.affix() == row.affix()) {
