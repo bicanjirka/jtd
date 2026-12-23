@@ -7,7 +7,10 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 
-/** Which look each body is drawn as, and which of them are bosses with something of their own round them. */
+/**
+ * Which look each body is drawn as, which of them are bosses with something of their own round them, and which keep one
+ * body through their ranks.
+ */
 final class EnemyBodyLooks {
 
     private static final Set<EnemyLook> BOSSES = Collections.unmodifiableSet(EnumSet.of(
@@ -23,6 +26,15 @@ final class EnemyBodyLooks {
     /** The bosses with something of their own round them: each has its body built and its colours painted. */
     static Set<EnemyLook> bosses() {
         return BOSSES;
+    }
+
+    /**
+     * Whether the ranks of {@code look} grow out of the one body its lowest has, so what is placed by the body stays where
+     * it is at every rank. A boss is drawn at a single rank and measured at that one; a look left out besides is cut to
+     * another length as it ranks up.
+     */
+    static boolean growsOnOneBody(EnemyLook look) {
+        return !BOSSES.contains(look) && look != EnemyLook.SHADE;
     }
 
     static EnemyLook lookFor(BodyArchetype archetype) {
