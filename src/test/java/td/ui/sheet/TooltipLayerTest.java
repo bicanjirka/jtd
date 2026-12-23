@@ -48,7 +48,7 @@ class TooltipLayerTest {
                 tooltipWithAMention());
         SheetPane pane = new SheetPane();
         pane.setSize(WIDTH, 200);
-        pane.show(new InfoSheet(List.of(new SheetLine.IconRow("Applies", List.of(icon)))), new GlyphPainter(), WIDTH);
+        pane.show(new InfoSheet(List.of(SheetLine.TermBand.of(SheetLine.BandGroup.faces("Applies", SheetLine.BandGroup.PARTS, List.of(icon))))), new GlyphPainter(), WIDTH);
         pane.setSize(WIDTH, 200);
         this.layer.add(pane);
         pane.setLocation(600, 100);
@@ -70,7 +70,7 @@ class TooltipLayerTest {
 
     private static Point firstIconCentre(SheetPane pane) throws BadLocationException {
         Rectangle first = pane.modelToView2D(0).getBounds();
-        return new Point(first.x + IconRowLayout.LABEL_WIDTH + TermIconPainter.ROW / 2, first.y + TermIconPainter.ROW / 2);
+        return new Point(first.x + TermIconPainter.ROW / 2, first.y + TermBandLayout.CAPTION + TermIconPainter.ROW / 2);
     }
 
     /** Where the pane's first hoverable thing is, found by looking, since a pane no window shows is not laid out. */

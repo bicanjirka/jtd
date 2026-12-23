@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Shows an {@link InfoSheet} and finds what its pointer rests on. Mentions, icon rows and rows that open a
+ * Shows an {@link InfoSheet} and finds what its pointer rests on. Mentions, groups of terms and rows that open a
  * tooltip are marked in the laid-out document; this pane turns a point into the {@link HoverTarget} there and
  * brightens it.
  */
@@ -132,8 +132,7 @@ public final class SheetPane extends JTextPane {
             Element before = this.getStyledDocument().getCharacterElement(position - 1);
             Object prior = before.getAttributes().getAttribute(HoverKey.INSTANCE);
             if (switch (prior) {
-                case HoverRun.IconRowRun row -> true;
-                case HoverRun.TermGroupRun group -> true;
+                case HoverRun.TermBandRun band -> true;
                 case HoverRun.KeyFiguresRun figures -> true;
                 case HoverRun.SlotRowRun row -> true;
                 case null, default -> false;
@@ -145,8 +144,7 @@ public final class SheetPane extends JTextPane {
         try {
             return switch (run) {
                 case HoverRun.MentionRun mention -> this.mentionAt(point, element, mention);
-                case HoverRun.IconRowRun row -> this.iconAt(point, element, row);
-                case HoverRun.TermGroupRun group -> this.termAt(point, element, group);
+                case HoverRun.TermBandRun band -> this.bandAt(point, element, band);
                 case HoverRun.KeyFiguresRun figures -> this.figureAt(point, element, figures);
                 case HoverRun.SlotRowRun row -> this.slotAt(point, element, row);
                 case HoverRun.RowRun row -> Optional.of(this.rowTarget(element, row));
@@ -207,26 +205,11 @@ public final class SheetPane extends JTextPane {
         return box.getBounds();
     }
 
-    private Optional<HoverTarget> iconAt(Point point, Element element, HoverRun.IconRowRun run)
-            throws BadLocationException {
-        Rectangle box = this.modelToView2D(element.getStartOffset()).getBounds();
-        return run.layout().iconAt(point.x - box.x, point.y - box.y).stream()
-                .mapToObj(index -> iconTarget(run, box, index)).findFirst();
-    }
-
-    /** Icon {@code index} of {@code run}, laid out in {@code box}. */
-    private static HoverTarget iconTarget(HoverRun.IconRowRun run, Rectangle box, int index) {
-        Point cell = run.layout().cell(index);
-        return new HoverTarget.Icon(run.row().icons().get(index),
-                new Rectangle(box.x + cell.x, box.y + cell.y, TermIconPainter.ROW, TermIconPainter.ROW));
-    }
-
-    private Optional<HoverTarget> termAt(Point point, Element element, HoverRun.TermGroupRun run)
+    private Optional<HoverTarget> bandAt(Point point, Element element, HoverRun.TermBandRun run)
             throws BadLocationException {
         Rectangle box = this.modelToView2D(element.getStartOffset()).getBounds();
         return run.layout().termAt(point.x - box.x, point.y - box.y).stream()
-                .mapToObj(index -> this.cellTarget(run.group().terms().get(index).icon(), box, run.layout().cell(index)))
-                .findFirst();
+                .mapToObj(index -> this.cellTarget(run.icons().get(index), box, run.layout().cell(index))).findFirst();
     }
 
     private Optional<HoverTarget> figureAt(Point point, Element element, HoverRun.KeyFiguresRun run)

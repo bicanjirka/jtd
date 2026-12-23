@@ -17,7 +17,6 @@ import td.term.TermNumbers;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Row;
-import td.ui.render.TitledIcon;
 import td.ui.sheet.EnemyInfoText;
 import td.ui.sheet.TooltipSpot;
 import td.world.GameWorld;
@@ -106,8 +105,8 @@ class PanelEnemyTest {
         assertThat(sheet.lines().stream().filter(Row.class::isInstance).map(Row.class::cast)
                 .filter(row -> row.label().equals(EnemyStat.MOVE_SPEED.shortName())).map(Row::value))
                 .singleElement().asString().doesNotContain("NaN");
-        assertThat(sheet.lines()).anySatisfy(line -> assertThat(line).isInstanceOfSatisfying(SheetLine.TermGroup.class,
-                group -> assertThat(group.terms()).extracting(TitledIcon::icon).anySatisfy(icon -> {
+        assertThat(sheet.lines()).anySatisfy(line -> assertThat(line).isInstanceOfSatisfying(SheetLine.TermBand.class,
+                band -> assertThat(band.icons()).anySatisfy(icon -> {
                     assertThat(icon.face().pictogram()).isEqualTo(TraitTerm.ADRENALINE.key());
                     assertThat(icon.tooltip().lines().getLast()).isInstanceOfSatisfying(SheetLine.Sentence.class,
                             sentence -> assertThat(sentence.text().plain()).contains("1.8"));

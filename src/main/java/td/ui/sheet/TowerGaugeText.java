@@ -1,6 +1,7 @@
 package td.ui.sheet;
 
 import td.stat.StatBreakdown;
+import td.stat.StatTerm;
 import td.term.Term;
 import td.term.TermNumbers;
 import td.tower.HeldCount;
@@ -31,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** What a placed tower holds and fills, a gauge each: what it holds in places, its tank, its magazine, its spells. Pure. */
 final class TowerGaugeText {
@@ -42,10 +44,13 @@ final class TowerGaugeText {
     private TowerGaugeText() {
     }
 
-    static List<SheetLine> gauges(TowerInspection tower) {
+    static List<SheetLine> gauges(TowerInspection tower, TowerSheetCache cache) {
+        Set<TowerStat> said = said(tower);
+        Map<StatTerm, List<SheetLine>> stats = cache.gaugeStats().of(TowerStatText.breakdowns(tower).stream()
+                .filter(stat -> said.stream().anyMatch(stat.stat()::equals)).toList(), TowerGaugeText::statRows);
         List<SheetLine> gauges = new ArrayList<>();
-        tower.counts().forEach(count -> gauges.add(count(count, limit(tower, placesOf(count)))));
-        tower.tank().ifPresent(tank -> gauges.add(tank(tank, limit(tower, Optional.of(TowerStat.TANK)))));
+        tower.counts().forEach(count -> gauges.add(count(count, placesOf(count).map(stats::get).orElse(List.of()))));
+        tower.tank().ifPresent(tank -> gauges.add(tank(tank, stats.getOrDefault(TowerStat.TANK, List.of()))));
         tower.magazine().ifPresent(magazine -> gauges.add(MagazineText.gauge(magazine)));
         tower.abilities().forEach(ability -> gauges.add(ability(ability)));
         return gauges;
@@ -63,11 +68,9 @@ final class TowerGaugeText {
         return Optional.ofNullable(PLACES.get(count.state().term()));
     }
 
-    /** {@code stat}'s own row for a gauge's hover, opening what made it. */
-    private static List<SheetLine> limit(TowerInspection tower, Optional<TowerStat> stat) {
-        List<StatBreakdown> found = TowerStatText.breakdowns(tower).stream()
-                .filter(breakdown -> stat.filter(breakdown.stat()::equals).isPresent()).toList();
-        return TowerStatText.live(found);
+    /** Each stat's own row for a gauge's hover, opening what made it. */
+    private static Map<StatTerm, List<SheetLine>> statRows(List<StatBreakdown> stats) {
+        return stats.stream().collect(Collectors.toMap(StatBreakdown::stat, stat -> TowerStatText.live(List.of(stat))));
     }
 
     /**

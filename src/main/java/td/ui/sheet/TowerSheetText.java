@@ -2,10 +2,8 @@ package td.ui.sheet;
 
 import td.damage.DamageUnits;
 import td.term.Side;
-import td.term.Term;
 import td.term.TermNumbers;
 import td.term.TermText;
-import td.tower.AppliedEffect;
 import td.tower.FightReadout;
 import td.tower.ShopTerms;
 import td.tower.Tower;
@@ -15,11 +13,9 @@ import td.tower.mortar.MortarTower;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.upgrade.UpgradeTier;
 import td.ui.render.InfoSheet;
-import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
-import td.ui.render.TooltipKey;
 import td.ui.sheet.LivePaneText.Part;
 import td.ui.tower.TowerBodyLooks;
 
@@ -29,9 +25,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Turns a {@link TowerInspection} into the tower pane, a gap between its groups: stat rows and what it gives; its
- * Perks with the abilities and their bars; the icon rows of what it applies and what it is under; under a rule, its
- * record. The shop shows the tower as authored; the status shows it as it is now.
+ * Turns a {@link TowerInspection} into the tower pane, a gap between its groups: its XP, its stat rows, its gauges, the
+ * groups of what it applies and what it is under and, under a rule, its record. The shop shows the tower as authored; the status shows it as it is now.
  * No Swing, no live tower; pure but for the cache a sheet built every frame keeps its parts in.
  */
 public final class TowerSheetText {
@@ -89,7 +84,7 @@ public final class TowerSheetText {
     }
 
     /**
-     * A placed tower: its tier and XP, current stats, whom it targets, its perks and its gauges (what it holds in places, its abilities
+     * A placed tower: its tier and XP, current stats, how far its nodes count, whom it targets, its gauges (what it holds in places, its abilities
      * with their bars, its tank, its magazine), what it applies, buffs and debuffs, then its record.
      */
     public static InfoSheet status(TowerInspection tower) {
@@ -100,22 +95,16 @@ public final class TowerSheetText {
     public static InfoSheet status(TowerInspection tower, TowerSheetCache cache) {
         List<SheetLine> stats = new ArrayList<>(cache.statRows().of(TowerStatText.placed(tower), TowerStatText::live));
         stats.addAll(TowerStatText.gives(tower));
+        stats.addAll(cache.counters().of(CounterText.Basis.of(tower), CounterText::rows));
         targets(tower).ifPresent(stats::add);
-        List<SheetLine> loaded = new ArrayList<>();
-        iconRow("Perks", cache.perks().of(PerkIconText.PerkBasis.of(tower), PerkIconText::icons)).ifPresent(loaded::add);
-        loaded.addAll(TowerGaugeText.gauges(tower));
-        List<SheetLine> held = new ArrayList<>();
-        iconRow("Buffs", ConditionIconText.icons(tower, Side.BUFF)).ifPresent(held::add);
-        iconRow("Debuffs", ConditionIconText.icons(tower, Side.DEBUFF)).ifPresent(held::add);
-        List<SheetLine> gives = new ArrayList<>();
-        iconRow("Applies", cache.applies().of(tower.applies(), TowerSheetText::appliesIcons)).ifPresent(gives::add);
-        iconRow("Carries", tower.carries().stream().map(TowerSheetText::carriedIcon).toList()).ifPresent(gives::add);
         List<SheetLine> record = new ArrayList<>();
         record.add(Row.plain(Glyph.SKULL, "Kills", TermNumbers.number(tower.kills()) + " · "
                 + TermNumbers.number(DamageUnits.inPoints(tower.damageDealt()))).withGloss("dmg", ""));
         return LivePaneText.of(Map.of(Part.HEADING, List.of(title(tower, "", UpgradeTier.nameOf(tower.tiers().tier()))),
-                Part.STANDING, List.of(TierGaugeText.gauge(tower.tiers())), Part.STATS, stats, Part.GAUGES, loaded,
-                Part.OWN, gives, Part.HOLDING, held, Part.RECORD, record));
+                Part.STANDING, List.of(cache.tiers().of(tower.tiers(), TierGaugeText::gauge)), Part.STATS, stats, Part.GAUGES, TowerGaugeText.gauges(tower, cache),
+                Part.OWN, cache.applies().of(TowerTermText.Applied.of(tower), TowerTermText::bands),
+                Part.HOLDING, List.of(HoldingText.band(ConditionIconText.icons(tower, Side.BUFF),
+                        ConditionIconText.icons(tower, Side.DEBUFF))), Part.RECORD, record));
     }
 
     /** {@code group} after what is there, set apart from it by a gap; nothing for an empty group. */
@@ -137,27 +126,5 @@ public final class TowerSheetText {
     private static Optional<SheetLine> targets(TowerInspection tower) {
         return tower.targeting().isEmpty() ? Optional.empty()
                 : Optional.of(Row.plain(Glyph.DOT, "Targets", tower.targeting()));
-    }
-
-    private static Optional<SheetLine> iconRow(String label, List<SheetIcon> icons) {
-        return icons.isEmpty() ? Optional.empty() : Optional.of(new SheetLine.IconRow(label, icons));
-    }
-
-    private static List<SheetIcon> appliesIcons(List<AppliedEffect> applies) {
-        return applies.stream().map(TowerSheetText::appliesIcon).toList();
-    }
-
-    private static SheetIcon carriedIcon(Term term) {
-        return new SheetIcon(TermLooks.faceOf(term), TooltipKey.ofTerm("carries", term),
-                TermSheets.of(term, term.describe(), List.of()));
-    }
-
-    private static SheetIcon appliesIcon(AppliedEffect applied) {
-        List<SheetLine> rows = new ArrayList<>();
-        rows.add(new SheetLine.Divider());
-        applied.sources().forEach(source -> rows.add(SheetLine.Sentence.of(
-                TermText.of(source.name() + ": ").plus(source.how()).asSentence())));
-        return new SheetIcon(TermLooks.faceOf(applied.term()), TooltipKey.ofTerm("applies", applied.term()),
-                TermSheets.of(applied.term(), applied.term().describe(), rows));
     }
 }

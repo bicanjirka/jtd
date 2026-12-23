@@ -12,6 +12,7 @@ final class SheetBlockWriter {
     private final HeadingRows headings;
     private final StatRows stats;
     private final TermRows terms;
+    private final BandRows bands;
     private final GaugeRows gauges;
 
     SheetBlockWriter(SheetDocumentWriter writer, GlyphPainter renderer, Optional<MagazineShift> shift) {
@@ -19,7 +20,8 @@ final class SheetBlockWriter {
         this.writer = writer;
         this.headings = new HeadingRows(writer, marks, renderer);
         this.stats = new StatRows(writer, marks);
-        this.terms = new TermRows(writer, marks, renderer);
+        this.terms = new TermRows(writer, marks);
+        this.bands = new BandRows(writer, renderer);
         this.gauges = new GaugeRows(writer, renderer, shift);
     }
 
@@ -56,8 +58,7 @@ final class SheetBlockWriter {
             case SheetLine.Row row -> this.stats.row(row);
             case SheetLine.Prose prose -> this.terms.prose(prose);
             case SheetLine.Sentence sentence -> this.terms.sentence(sentence);
-            case SheetLine.IconRow row -> this.terms.icons(row);
-            case SheetLine.TermGroup group -> this.terms.group(group);
+            case SheetLine.TermBand band -> this.bands.band(band);
             case SheetLine.Gauge gauge -> this.gauges.gauge(gauge);
             case SheetLine.Divider divider -> {
                 this.writer.rule();

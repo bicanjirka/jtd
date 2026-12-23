@@ -19,8 +19,7 @@ final class AlignedValueLines {
             case SheetLine.KeyFigures figures -> false;
             case SheetLine.StatTitle title -> false;
             case SheetLine.Prose prose -> false;
-            case SheetLine.IconRow row -> false;
-            case SheetLine.TermGroup group -> false;
+            case SheetLine.TermBand band -> false;
             case SheetLine.Gauge gauge -> false;
             case SheetLine.Sentence sentence -> false;
             case SheetLine.Divider divider -> false;

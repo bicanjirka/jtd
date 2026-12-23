@@ -113,9 +113,10 @@ class TowerSheetTextTest {
         return sheet.lines().stream().filter(Row.class::isInstance).map(Row.class::cast).toList();
     }
 
-    private static SheetLine.IconRow iconRow(InfoSheet sheet, String label) {
-        return sheet.lines().stream().filter(SheetLine.IconRow.class::isInstance).map(SheetLine.IconRow.class::cast)
-                .filter(row -> row.label().equals(label)).findFirst().orElseThrow();
+    private static List<TitledIcon> group(InfoSheet sheet, String caption) {
+        return sheet.lines().stream().filter(SheetLine.TermBand.class::isInstance).map(SheetLine.TermBand.class::cast)
+                .flatMap(band -> band.groups().stream()).filter(group -> group.caption().equals(caption)).findFirst()
+                .map(SheetLine.BandGroup::terms).orElse(List.of());
     }
 
     private static GaugeReadout.Meter xp(InfoSheet sheet) {
@@ -177,9 +178,7 @@ class TowerSheetTextTest {
 
     /** The titles of the terms the sheet's group under {@code caption} holds, in its order. */
     private static List<String> namedIn(InfoSheet sheet, String caption) {
-        return sheet.lines().stream().filter(SheetLine.TermGroup.class::isInstance).map(SheetLine.TermGroup.class::cast)
-                .filter(group -> group.caption().equals(caption)).findFirst().orElseThrow().terms().stream()
-                .map(TitledIcon::title).toList();
+        return group(sheet, caption).stream().map(TitledIcon::title).toList();
     }
 
     @Test
@@ -216,7 +215,7 @@ class TowerSheetTextTest {
         assertThat(row(sheet, "Phys dmg")).extracting(Row::trend, Row::arrow)
                 .containsExactly(Trend.BETTER, SheetLine.Arrow.UP);
         assertThat(row(sheet, "Fire rate").trend()).isEqualTo(Trend.NONE);
-        assertThat(iconRow(sheet, "Buffs").icons()).hasSize(1);
+        assertThat(group(sheet, "Buffs")).hasSize(1);
     }
 
     @Test
@@ -243,9 +242,8 @@ class TowerSheetTextTest {
 
         InfoSheet lit = TowerSheetText.status(TowerSheetText.liveInspection(beacon));
 
-        assertThat(empty.lines()).noneMatch(line -> line instanceof SheetLine.IconRow row
-                && row.label().equals("Carries"));
-        assertThat(iconRow(lit, "Carries").icons()).hasSize(1);
+        assertThat(group(empty, "Light carries")).isEmpty();
+        assertThat(group(lit, "Light carries")).hasSize(1);
     }
 
     @Test
@@ -256,7 +254,7 @@ class TowerSheetTextTest {
 
         InfoSheet sheet = liveStatus(sniper);
 
-        assertThat(iconRow(sheet, "Debuffs").icons()).hasSize(1);
+        assertThat(group(sheet, "Debuffs")).hasSize(1);
         assertThat(row(sheet, "Range")).extracting(Row::trend, Row::arrow)
                 .containsExactly(Trend.WORSE, SheetLine.Arrow.DOWN);
         assertThat(row(sheet, "Fire rate")).extracting(Row::trend, Row::unit).containsExactly(Trend.WORSE, "/s");
@@ -289,7 +287,7 @@ class TowerSheetTextTest {
     }
 
     @Test
-    void aCountingPerkShowsItsProgress() {
+    void aCountingNodeShowsItsProgress() {
         UpgradeNode counted = UpgradeNode.of("test.counted", "Counted", 1).withProc(Proc.everyNthShot(4,
                 new ProcPayload.GrantStatus(TowerStatus.nextShots(TowerTerm.FOURTH_SHOT, 1, StatModifiers.none()))));
         Tower sniper = this.place(TowerFixtures.sniperBuying(this.world, 0, 0, counted));
@@ -297,7 +295,7 @@ class TowerSheetTextTest {
 
         InfoSheet sheet = TowerSheetText.status(sniper.inspect().withProgress(List.of(new NodeProgress(id, 2, 4))));
 
-        assertThat(iconRow(sheet, "Perks").icons()).extracting(icon -> icon.face().corner()).contains("2/4");
+        assertThat(row(sheet, counted.displayName()).value()).isEqualTo("2 / 4");
     }
 
     @Test

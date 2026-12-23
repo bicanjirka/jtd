@@ -2,8 +2,11 @@ package td.ui.sheet;
 
 import td.term.TermText;
 import td.ui.render.GaugeReadout;
+import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
 import td.ui.render.SheetTooltip;
+
+import java.util.List;
 
 /** What a run of a laid-out sheet is about, stored as its {@link HoverKey} attribute; one object per run. */
 sealed interface HoverRun {
@@ -12,16 +15,12 @@ sealed interface HoverRun {
     record MentionRun(TermText.Mention mention) implements HoverRun {
     }
 
-    /** One embedded icon holding a whole row of faces. */
-    record IconRowRun(SheetLine.IconRow row, IconRowLayout layout) implements HoverRun {
-    }
-
     /** One embedded icon holding a row of key figures. */
     record KeyFiguresRun(SheetLine.KeyFigures figures, KeyFigureLayout layout) implements HoverRun {
     }
 
-    /** One embedded icon holding a caption and a group of terms under it. */
-    record TermGroupRun(SheetLine.TermGroup group, TermGroupLayout layout) implements HoverRun {
+    /** One embedded icon holding a band of groups of terms. */
+    record TermBandRun(List<SheetIcon> icons, TermBandLayout layout) implements HoverRun {
     }
 
     /**

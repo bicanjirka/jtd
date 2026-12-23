@@ -121,7 +121,8 @@ A tower's info pane shows Range, then how it deals damage: a hit tower its Physi
 rate (/s) and DPS (/target: damage times fire rate times the average crit, before the target's defences), the Scorcher its
 Flame (/s) and Stream fuel (what one stream of a full tank pours into an enemy), the Obelisk its damage a second, a placed tower its Wave DPS (what it really
 dealt this wave, over the span from its first damage to its last, once that span reaches a second); then every other stat its base or its
-upgrades take off its default (Crit damage whenever it can crit), and what a Beacon gives. What only passes over the tower
+upgrades take off its default (Crit damage whenever it can crit), what a Beacon gives, and how far each
+counting upgrade is (Silver Round 3 / 4). What only passes over the tower
 changes a row, never which rows there are, and a stat that says how large a gauge is stands in that gauge's hover.
 A changed value has an arrow for which way it moved, and is red only when that is worse; hovering a row says what
 the stat does and what made it. An upgrade's hover shows each change and what the row it moves would become
@@ -283,7 +284,8 @@ An enemy is made of four kinds of thing, and each belongs to exactly one:
   A wave preview's hover lists the ones off their default, each with its unit and, where the number alone says
   little, what it does (`Armor 30 -23% dmg`). A selected enemy's info pane lists every one in the same place
   whatever acts on it, a stat at its default dimmed, with the Dodged count, its bounty and what its leak costs last, and
-  the Traits, Buffs and Debuffs rows, empty or not; hovering a row explains it, says what its value does and what made it. Nothing is drawn on the board
+  the Buffs and Debuffs groups, empty or not. Its traits stand between them, with what it is always immune to; what
+  only an effect on it keeps out is in that effect's hover. Hovering a row explains it, says what its value does and what made it. Nothing is drawn on the board
   for them. Along the foot of a selected enemy's health bar a strip shows what its shields hold, a colour each for those that
   take any damage, only physical and only magic, and the bar's words add their sum (`800 / 1000 +120`); hovering the bar
   gives each kind's, and hovering the Shield or Heal icon lists each source's share and how long it has.

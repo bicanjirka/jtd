@@ -51,8 +51,8 @@ class StatusSheetTextTest {
         rounds.set(1, second);
         RoundStrip strip = RoundStrip.of(new WaveProgress(index, rounds, List.of(), List.of()), waveReady,
                 LevelOutcome.PLAYING);
-        SheetLine.IconRow row = (SheetLine.IconRow) StatusSheetText.of(StatusTerm.WAVE, PLAYING, strip).lines().getLast();
-        return row.icons().get(1).tooltip().lines().stream()
+        SheetLine.TermBand band = (SheetLine.TermBand) StatusSheetText.of(StatusTerm.WAVE, PLAYING, strip).lines().getLast();
+        return band.icons().get(1).tooltip().lines().stream()
                 .filter(line -> line instanceof Row paying && paying.face().isPresent())
                 .map(line -> ((Row) line).label())
                 .toList();

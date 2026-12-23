@@ -9,7 +9,9 @@ import td.tower.proc.Proc;
 import td.tower.upgrade.UpgradeNode;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -64,17 +66,21 @@ final class LiveSheet {
         return sorted;
     }
 
-    /** How far each counting node it holds is toward its next go, {@code shotsBegun} attacks begun, then its {@code own}. */
+    /**
+     * How far it is toward each count's next go, {@code shotsBegun} attacks begun, then its {@code own}. Nodes that count to
+     * the same number count together, as the last of them.
+     */
     private List<NodeProgress> progress(int shotsBegun, List<NodeProgress> own) {
-        List<NodeProgress> all = new ArrayList<>();
+        Map<Integer, NodeProgress> shots = new LinkedHashMap<>();
         for (UpgradeNode node : this.upgrades.heldNodes()) {
             for (Proc proc : node.effects().procs()) {
                 int every = proc.trigger().shotInterval();
                 if (every > 0) {
-                    all.add(new NodeProgress(node.id(), shotsBegun % every, every));
+                    shots.put(every, new NodeProgress(node.id(), shotsBegun % every, every));
                 }
             }
         }
+        List<NodeProgress> all = new ArrayList<>(shots.values());
         all.addAll(own);
         return all;
     }

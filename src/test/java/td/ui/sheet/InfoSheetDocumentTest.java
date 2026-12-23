@@ -105,17 +105,17 @@ class InfoSheetDocumentTest {
     }
 
     @Test
-    void anIconRowIsOneEmbeddedIconAsTallAsItsLayout() {
+    void aBandOfTermsIsOneEmbeddedIconAsTallAsItsLayout() {
         IconFace face = TermLooks.faceOf(EffectKind.CHILL);
         List<SheetIcon> icons = IntStream.range(0, 7)
                 .mapToObj(i -> new SheetIcon(face, TooltipKey.of("effect", "e" + i), new InfoSheet(List.of()))).toList();
 
-        StyledDocument doc = layOutLines(new SheetLine.IconRow("Debuffs", icons));
+        StyledDocument doc = layOutLines(SheetLine.TermBand.of(SheetLine.BandGroup.faces("Debuffs", SheetLine.BandGroup.PARTS, icons)));
 
         AttributeSet attributes = doc.getCharacterElement(0).getAttributes();
         Icon icon = StyleConstants.getIcon(attributes);
-        IconRowLayout layout = IconRowLayout.of(7, false, 166);
-        assertThat(attributes.getAttribute(HoverKey.INSTANCE)).isInstanceOf(HoverRun.IconRowRun.class);
+        TermBandLayout layout = ((HoverRun.TermBandRun) attributes.getAttribute(HoverKey.INSTANCE)).layout();
+        assertThat(layout.cells()).hasSize(7);
         assertThat(icon.getIconHeight()).isEqualTo(layout.height());
     }
 
@@ -160,7 +160,7 @@ class InfoSheetDocumentTest {
     }
 
     /**
-     * An odd stat run, a gap, a row that says what it means, a rule, a sentence naming a term, an icon row, a bar wound
+     * An odd stat run, a gap, a row that says what it means, a rule, a sentence naming a term, a group, a bar wound
      * up as far as {@code cast} and a last row.
      */
     private static InfoSheet sheetOf(String range, String blast, String kills, String sentence, float cast) {
@@ -171,8 +171,8 @@ class InfoSheetDocumentTest {
                 Row.plain(Glyph.CHEVRON, "Fire rate", "2").withGloss("/s", "per second"),
                 new SheetLine.Divider(),
                 SheetLine.Sentence.of(TermText.of(sentence).plus(EffectKind.UNRAVELED)),
-                new SheetLine.IconRow("Debuffs", List.of(new SheetIcon(face, TooltipKey.of("effect", "e"),
-                        new InfoSheet(List.of())))),
+                SheetLine.TermBand.of(SheetLine.BandGroup.faces("Debuffs", SheetLine.BandGroup.PARTS, List.of(new SheetIcon(face, TooltipKey.of("effect", "e"),
+                        new InfoSheet(List.of()))))),
                 new SheetLine.Gauge(face, "Winding", GaugeReadout.Meter.of(face.tone(), cast, "idle"), new SheetTooltip(TooltipKey.of("cast", "c"),
                         new InfoSheet(List.of()))),
                 Row.plain(Glyph.SKULL, "Kills", kills)));

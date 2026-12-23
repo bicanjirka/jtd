@@ -135,34 +135,53 @@ public sealed interface SheetLine {
     }
 
     /**
-     * Icon faces in a row, a label before them: the effects, abilities or perk lines of one kind. Each face opens
-     * its own tooltip.
+     * Groups of terms beside each other, sharing the line's width in equal parts. Each term opens its own tooltip.
      */
-    record IconRow(String label, List<SheetIcon> icons) implements SheetLine {
+    record TermBand(List<BandGroup> groups) implements SheetLine {
 
-        public IconRow {
-            icons = List.copyOf(icons);
+        public TermBand {
+            groups = List.copyOf(groups);
+        }
+
+        /** {@code group} alone across the whole line. */
+        public static TermBand of(BandGroup group) {
+            return new TermBand(List.of(group));
+        }
+
+        /** Every term's icon, group after group. */
+        public List<SheetIcon> icons() {
+            return this.groups.stream().flatMap(group -> group.terms().stream()).map(TitledIcon::icon).toList();
         }
 
         @Override
         public Optional<InfoSheet> tooltipFor(TooltipKey key) {
-            return this.icons.stream().filter(icon -> icon.key().equals(key)).map(SheetIcon::tooltip).findFirst();
+            return this.icons().stream().filter(icon -> icon.key().equals(key)).map(SheetIcon::tooltip).findFirst();
         }
     }
 
     /**
-     * Terms of one kind under their caption, each its face with its title beside it, in columns.
+     * Terms of one kind under their caption.
+     *
+     * @param caption empty for none
+     * @param parts   how many of the band's {@link #PARTS} it takes
+     * @param named   whether a term's title stands beside its face: what a thing is has its name, what is on it now is a
+     *                face with its time and its count
      */
-    record TermGroup(String caption, List<TitledIcon> terms) implements SheetLine {
+    record BandGroup(String caption, int parts, boolean named, List<TitledIcon> terms) {
 
-        public TermGroup {
+        /** How many equal parts of a band's width its groups share. */
+        public static final int PARTS = 3;
+
+        public BandGroup {
             terms = List.copyOf(terms);
         }
 
-        @Override
-        public Optional<InfoSheet> tooltipFor(TooltipKey key) {
-            return this.terms.stream().map(TitledIcon::icon).filter(icon -> icon.key().equals(key)).map(SheetIcon::tooltip)
-                    .findFirst();
+        public static BandGroup named(String caption, int parts, List<TitledIcon> terms) {
+            return new BandGroup(caption, parts, true, terms);
+        }
+
+        public static BandGroup faces(String caption, int parts, List<SheetIcon> icons) {
+            return new BandGroup(caption, parts, false, icons.stream().map(icon -> new TitledIcon(icon, "")).toList());
         }
     }
 

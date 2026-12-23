@@ -33,6 +33,7 @@ import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
 import td.ui.render.SheetLine.Trend;
+import td.ui.render.TitledIcon;
 import td.world.GameWorld;
 
 import java.util.List;
@@ -71,8 +72,9 @@ class EnemyStatTextTest {
     }
 
     private static List<SheetIcon> icons(InfoSheet sheet, String label) {
-        return sheet.lines().stream().filter(SheetLine.IconRow.class::isInstance).map(SheetLine.IconRow.class::cast)
-                .filter(row -> row.label().equals(label)).flatMap(row -> row.icons().stream()).toList();
+        return sheet.lines().stream().filter(SheetLine.TermBand.class::isInstance).map(SheetLine.TermBand.class::cast)
+                .flatMap(band -> band.groups().stream()).filter(group -> group.caption().equals(label))
+                .flatMap(group -> group.terms().stream()).map(TitledIcon::icon).toList();
     }
 
     private static SheetIcon iconOf(InfoSheet sheet, String label, String pictogram) {
@@ -342,7 +344,7 @@ class EnemyStatTextTest {
     /** Each line's kind, and a row's label: what the player finds where. */
     private static List<String> shape(InfoSheet sheet) {
         return sheet.lines().stream().map(line -> line instanceof Row row ? "row " + row.label()
-                : line instanceof SheetLine.IconRow icons ? "icons " + icons.label()
+                : line instanceof SheetLine.TermBand band ? "band " + band.groups().stream().map(SheetLine.BandGroup::caption).toList()
                 : line.getClass().getSimpleName()).toList();
     }
 

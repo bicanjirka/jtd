@@ -1,34 +1,46 @@
 package td.ui.sheet;
 
 import td.stat.StatBreakdown;
-import td.tower.AppliedEffect;
-import td.ui.render.SheetIcon;
+import td.stat.StatTerm;
+import td.tower.upgrade.TierStanding;
 import td.ui.render.SheetLine;
 import td.util.ThreadConfined;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * The parts of a live tower sheet that frame after frame come out the same: the stat rows move only when its stats
- * do, the perks only with its nodes and their counts, what it applies only with its nodes. Each part is kept by what
- * it was built from, so one cache serves whichever tower is shown.
+ * do, its counters only with its nodes and their counts, its XP with what it earns, what it applies only with its nodes.
+ * Each part is kept by what it was built from, so one cache serves whichever tower is shown.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class TowerSheetCache {
 
     private final LastBuiltMemo<List<StatBreakdown>, List<SheetLine>> statRows = new LastBuiltMemo<>();
-    private final LastBuiltMemo<PerkIconText.PerkBasis, List<SheetIcon>> perks = new LastBuiltMemo<>();
-    private final LastBuiltMemo<List<AppliedEffect>, List<SheetIcon>> applies = new LastBuiltMemo<>();
+    private final LastBuiltMemo<List<StatBreakdown>, Map<StatTerm, List<SheetLine>>> gaugeStats = new LastBuiltMemo<>();
+    private final LastBuiltMemo<CounterText.Basis, List<SheetLine>> counters = new LastBuiltMemo<>();
+    private final LastBuiltMemo<TierStanding, SheetLine> tiers = new LastBuiltMemo<>();
+    private final LastBuiltMemo<TowerTermText.Applied, List<SheetLine>> applies = new LastBuiltMemo<>();
 
     LastBuiltMemo<List<StatBreakdown>, List<SheetLine>> statRows() {
         return this.statRows;
     }
 
-    LastBuiltMemo<PerkIconText.PerkBasis, List<SheetIcon>> perks() {
-        return this.perks;
+    /** The rows of the stats its gauges say, for their hovers. */
+    LastBuiltMemo<List<StatBreakdown>, Map<StatTerm, List<SheetLine>>> gaugeStats() {
+        return this.gaugeStats;
     }
 
-    LastBuiltMemo<List<AppliedEffect>, List<SheetIcon>> applies() {
+    LastBuiltMemo<CounterText.Basis, List<SheetLine>> counters() {
+        return this.counters;
+    }
+
+    LastBuiltMemo<TierStanding, SheetLine> tiers() {
+        return this.tiers;
+    }
+
+    LastBuiltMemo<TowerTermText.Applied, List<SheetLine>> applies() {
         return this.applies;
     }
 }

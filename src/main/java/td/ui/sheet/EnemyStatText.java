@@ -32,11 +32,9 @@ import java.util.function.Predicate;
 
 /**
  * Turns an {@link EnemyInspection} into the enemy pane: stat rows, then a bar per spell it takes time to cast,
- * the Traits, Buffs and Debuffs icon rows and its role sentence. Pure: no Swing, no live mob.
+ * its groups of terms and its role sentence. Pure: no Swing, no live mob.
  */
 public final class EnemyStatText {
-
-    private static final int TIME_LABEL_BELOW_TICKS = Math.round(10 * TickRate.TICKS_PER_SECOND);
 
     private EnemyStatText() {
     }
@@ -65,9 +63,9 @@ public final class EnemyStatText {
     }
 
     /**
-     * The live inspector: health and fate, every stat with its breakdown, the dodges, what it is worth, its casts, the three icon rows and
-     * the role sentence. Its lines are the same whatever acts on the enemy, a stat that does nothing dimmed and an empty row kept,
-     * so nothing moves while the player reads it.
+     * The live inspector: health and fate, every stat with its breakdown, the dodges, what it is worth, its casts, what
+     * it has and is immune to, what is on it and the role sentence. Its lines are the same whatever acts on the enemy, a
+     * stat that does nothing dimmed and an empty group kept, so nothing moves while the player reads it.
      */
     static InfoSheet live(EnemyInspection inspection, StatWording wording) {
         List<SheetLine> stats = new ArrayList<>(StatRowText.live(breakdowns(inspection, StatRows::listed),
@@ -78,9 +76,9 @@ public final class EnemyStatText {
         stats.addAll(EnemyFigureText.worth(inspection));
         return LivePaneText.of(Map.of(Part.HEADING, List.of(header(inspection)), Part.STANDING, List.of(HealthGaugeText.gauge(inspection)),
                 Part.STATS, stats, Part.GAUGES, CastGaugeText.gauges(inspection),
-                Part.OWN, List.of(new SheetLine.IconRow("Traits", EnemyTraitText.icons(inspection))),
-                Part.HOLDING, List.of(new SheetLine.IconRow("Buffs", effectIcons(inspection, Side.BUFF)),
-                        new SheetLine.IconRow("Debuffs", debuffIcons(inspection))),
+                Part.OWN, EnemyTraitText.ofLive(inspection),
+                Part.HOLDING, List.of(HoldingText.band(effectIcons(inspection, Side.BUFF),
+                        effectIcons(inspection, Side.DEBUFF))),
                 Part.DESCRIPTION, role(inspection)));
     }
 
@@ -127,11 +125,11 @@ public final class EnemyStatText {
     private static List<SheetIcon> effectIcons(EnemyInspection inspection, Side side) {
         return inspection.effects().stream()
                 .filter(effect -> effect.kind().side() == side)
-                .map(EnemyStatText::effectIcon)
+                .map(effect -> effectIcon(effect, keptOutBy(inspection, effect.kind())))
                 .toList();
     }
 
-    private static SheetIcon effectIcon(EnemyInspection.EffectState effect) {
+    private static SheetIcon effectIcon(EnemyInspection.EffectState effect, List<TermText> keepsOut) {
         EffectKind kind = effect.kind();
         IconFace face = TermLooks.faceOf(kind);
         if (effect.faded()) {
@@ -142,13 +140,8 @@ public final class EnemyStatText {
         } else if (kind.maxStacks() > 0 && effect.stacks() > 1) {
             face = face.withCorner(Integer.toString(effect.stacks()));
         }
-        if (effect.remainingTicks().isPresent() && effect.clockTicks().isPresent() && effect.clockTicks().getAsInt() > 0) {
-            int remaining = effect.remainingTicks().getAsInt();
-            face = face.withElapsed(1f - (float) remaining / effect.clockTicks().getAsInt());
-        }
-        if (effect.remainingTicks().isPresent() && effect.remainingTicks().getAsInt() < TIME_LABEL_BELOW_TICKS) {
-            face = face.withBelow((int) Math.ceil(effect.remainingTicks().getAsInt() / (double) TickRate.TICKS_PER_SECOND)
-                    + "s");
+        if (effect.remainingTicks().isPresent()) {
+            face = TimedFaceText.of(face, effect.remainingTicks().getAsInt(), effect.clockTicks().orElse(0));
         }
         if (effect.fullness().isPresent()) {
             face = face.withBar(effect.fullness().getAsDouble());
@@ -157,8 +150,19 @@ public final class EnemyStatText {
             float left = (float) effect.shares().stream().mapToDouble(EnemyInspection.ShareState::amount).sum();
             face = max > 0f ? face.withBar(left / max) : face;
         }
-        return new SheetIcon(face, TooltipKey.ofTerm("effect", kind),
-                TermSheets.of(kind, kind.describe(), effectRows(effect)));
+        List<SheetLine> rows = effectRows(effect);
+        if (!keepsOut.isEmpty()) {
+            rows.add(SheetLine.Sentence.of(TermText.of("while it lasts, immune to ").plus(TermText.join(", ", keepsOut))
+                    .asSentence()));
+        }
+        return new SheetIcon(face, TooltipKey.ofTerm("effect", kind), TermSheets.of(kind, kind.describe(), rows));
+    }
+
+    /** What {@code keeper} keeps out of the enemy now, unless a trait of its own says so already. */
+    private static List<TermText> keptOutBy(EnemyInspection inspection, EffectKind keeper) {
+        return inspection.immunities().stream().filter(immunity -> immunity.keptOutBy().equals(Optional.of(keeper)))
+                .map(EnemyInspection.Immunity::kind).filter(kind -> !EnemyTraitText.isImmune(inspection, kind))
+                .map(TermText::of).toList();
     }
 
     private static List<SheetLine> effectRows(EnemyInspection.EffectState effect) {
@@ -217,10 +221,6 @@ public final class EnemyStatText {
         return share.remainingTicks().isPresent()
                 ? TermNumbers.number(share.remainingTicks().getAsInt() / TickRate.TICKS_PER_SECOND) + " s"
                 : "until broken";
-    }
-
-    private static List<SheetIcon> debuffIcons(EnemyInspection inspection) {
-        return effectIcons(inspection, Side.DEBUFF);
     }
 
     /**

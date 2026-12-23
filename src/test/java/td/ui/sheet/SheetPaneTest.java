@@ -22,6 +22,7 @@ import java.awt.Rectangle;
 import java.awt.SecondaryLoop;
 import java.awt.Toolkit;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -63,18 +64,19 @@ class SheetPaneTest {
     }
 
     @Test
-    void everyIconOfARowIsHoverableNotOnlyThoseInTheLeftHalf() throws BadLocationException {
+    void everyIconOfAGroupIsHoverableNotOnlyThoseInTheLeftHalf() throws BadLocationException {
         List<SheetIcon> icons = Stream.of(EffectKind.CHILL, EffectKind.BURN, EffectKind.POISON, EffectKind.FREEZE,
                         EffectKind.UNRAVELED)
                 .map(kind -> new SheetIcon(TermLooks.faceOf(kind), TooltipKey.ofTerm("applies", kind),
                         new InfoSheet(List.of()))).toList();
-        SheetLine.IconRow row = new SheetLine.IconRow("Applies", icons);
-        SheetPane pane = paneWith(row);
-        IconRowLayout layout = IconRowLayout.of(icons.size(), false, WIDTH);
+        SheetLine.TermBand band = SheetLine.TermBand.of(SheetLine.BandGroup.faces("Applies", SheetLine.BandGroup.PARTS, icons));
+        SheetPane pane = paneWith(band);
+        TermBandLayout layout = TermBandLayout.of(List.of(new TermBandLayout.Shape(true, SheetLine.BandGroup.PARTS,
+                TermBandLayout.Stand.BARE, Collections.nCopies(icons.size(), 0))), WIDTH);
         Rectangle first = pane.modelToView2D(0).getBounds();
 
         for (int i = 0; i < icons.size(); i++) {
-            Point cell = layout.cell(i);
+            Rectangle cell = layout.cell(i);
             Point centre = new Point(first.x + cell.x + TermIconPainter.ROW / 2, first.y + cell.y + TermIconPainter.ROW / 2);
 
             assertThat(pane.hoverAt(centre)).as("icon %d", i).isPresent();

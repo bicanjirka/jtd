@@ -46,24 +46,6 @@ sealed interface HoverTarget {
         }
     }
 
-    /** One face of an icon row. */
-    record Icon(SheetIcon icon, Rectangle bounds) implements HoverTarget {
-
-        public Icon {
-            bounds = new Rectangle(bounds);
-        }
-
-        @Override
-        public TooltipKey key() {
-            return this.icon.key();
-        }
-
-        @Override
-        public InfoSheet sheet() {
-            return this.icon.tooltip();
-        }
-    }
-
     /**
      * One term of a group, or one key figure.
      *

@@ -78,7 +78,7 @@ public final class GlyphPainter {
      * shows a time running or carries a label under it: a sheet is painted again whenever any of its figures changes.
      */
     void paintFace(Graphics2D g2, IconFace face, int size) {
-        if (face.elapsed() > 0f || face.bar().isPresent() || !face.below().isEmpty()) {
+        if (face.elapsed() > 0f || face.bar().isPresent() || !face.below().isEmpty() || !face.seconds().isEmpty()) {
             TermIconPainter.paint(g2, face, size);
             return;
         }

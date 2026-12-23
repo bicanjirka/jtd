@@ -25,9 +25,9 @@ final class StatusSheetText {
         if (term == StatusTerm.WAVE) {
             more.add(waveState(readout));
             if (rounds.count() > 0) {
-                more.add(new SheetLine.IconRow("", IntStream.range(0, rounds.count())
+                more.add(SheetLine.TermBand.of(SheetLine.BandGroup.faces("", SheetLine.BandGroup.PARTS, IntStream.range(0, rounds.count())
                         .mapToObj(round -> roundIcon(rounds, round))
-                        .toList()));
+                        .toList())));
             }
         }
         if (term == StatusTerm.LIVES && readout.cheats().livesUnlimited()) {

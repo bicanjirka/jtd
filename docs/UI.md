@@ -146,6 +146,12 @@ rank in the price's place, stand its three key figures, large: health, bounty an
 it means. After its stats come its groups of terms: **Traits**, **Abilities** and **Immune to**, the last with the sign of
 immunity over each face. One that does not work yet, such as a trait of a later phase, is faded with its title dimmed.
 
+**Terms in the Info pane.** Terms stand in captioned groups on thirds of the width, on a tower and on an enemy alike. What a thing
+*is* (an enemy's Traits and what it is Immune to, what a tower Applies) is a small face with its name, and a group of these
+that would be empty is left out. What is *on* it now (Buffs, a third wide, and Debuffs, two) is a larger face alone, its
+seconds left at the bottom left in pale blue and its count at the bottom right in white; both groups always stand, so one
+that comes moves nothing. What has a gauge of its own is not named again in a group.
+
 **The results sheet.** A card of one size at every window, centred over the board's whole room (the narrowest boards
 are narrower than it), on a flat veil: Background at half strength, so the board still reads. The card is Raised with a
 Border outline, its text the ramp's. Colour on it is identity or signal alone: a tower type's on its swatch and bar, the

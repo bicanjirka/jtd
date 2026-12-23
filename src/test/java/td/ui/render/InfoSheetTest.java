@@ -17,7 +17,7 @@ class InfoSheetTest {
     private static final InfoSheet ROW_SHEET = new InfoSheet(List.of(new SheetLine.Divider()));
 
     private final InfoSheet sheet = new InfoSheet(List.of(
-            new SheetLine.IconRow("Debuffs", List.of(new SheetIcon(FACE, ICON_KEY, ICON_SHEET))),
+            SheetLine.TermBand.of(SheetLine.BandGroup.faces("Debuffs", SheetLine.BandGroup.PARTS, List.of(new SheetIcon(FACE, ICON_KEY, ICON_SHEET)))),
             SheetLine.Row.plain(SheetLine.Glyph.DOT, "Armor", "25").withTooltip(ROW_KEY, ROW_SHEET)));
 
     @Test

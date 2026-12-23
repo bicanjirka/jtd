@@ -21,8 +21,6 @@ import java.util.List;
  */
 final class ConditionIconText {
 
-    private static final int TIME_LABEL_BELOW_TICKS = Math.round(10 * TickRate.TICKS_PER_SECOND);
-
     private ConditionIconText() {
     }
 
@@ -40,12 +38,7 @@ final class ConditionIconText {
         List<SheetLine> rows = new ArrayList<>();
         if (state.remainingTicks().isPresent()) {
             int remaining = state.remainingTicks().getAsInt();
-            if (state.clockTicks() > 0) {
-                face = face.withElapsed(1f - (float) remaining / state.clockTicks());
-            }
-            if (remaining < TIME_LABEL_BELOW_TICKS) {
-                face = face.withBelow((int) Math.ceil(remaining / (double) TickRate.TICKS_PER_SECOND) + "s");
-            }
+            face = TimedFaceText.of(face, remaining, state.clockTicks());
             rows.add(Row.plain(Glyph.DOT, "Time left", TermNumbers.number(remaining / (float) TickRate.TICKS_PER_SECOND))
                     .withGloss("s", ""));
         }

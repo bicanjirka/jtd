@@ -39,6 +39,10 @@ public final class TermIconPainter {
     private static final Font COUNT_FONT = Hud.font(Font.BOLD, Hud.MICRO);
     private static final Font NUMERAL_FONT = Hud.font(Font.BOLD, Hud.MICRO);
     private static final Font LABEL_FONT = Hud.font(Font.PLAIN, Hud.MICRO);
+    private static final Font SECONDS_FONT = Hud.font(Font.PLAIN, Hud.MICRO);
+    /** Apart from a count's white, so the two numbers of one face are told by colour as by corner. */
+    private static final Color SECONDS = new Color(170, 208, 255);
+    private static final Color PLATE = new Color(0, 0, 0, 175);
     private static final float FADED_ALPHA = 0.38f;
 
     private TermIconPainter() {
@@ -206,8 +210,11 @@ public final class TermIconPainter {
         if (size >= BUTTON && !face.corner().isEmpty()) {
             g.setFont(COUNT_FONT);
             float width = g.getFontMetrics().stringWidth(face.corner());
-            outlined(g, face.corner(), COUNT_FONT, size - 1.5f * size / DESIGN - width, size - 2f * size / DESIGN,
-                    Color.WHITE);
+            plated(g, face.corner(), size - 1.5f * size / DESIGN - width, size - 2f * size / DESIGN, Color.WHITE);
+        }
+        if (size >= BUTTON && !face.seconds().isEmpty()) {
+            g.setFont(SECONDS_FONT);
+            plated(g, face.seconds(), 1.5f * size / DESIGN, size - 2f * size / DESIGN, SECONDS);
         }
         if (!face.below().isEmpty()) {
             g.setFont(LABEL_FONT);
@@ -215,6 +222,16 @@ public final class TermIconPainter {
             g.setColor(Hud.FOREGROUND);
             g.drawString(face.below(), (size - width) / 2f, size + LABEL - 1f);
         }
+    }
+
+    /** {@code text} in the font set, on a dark plate that parts it from the art under it. */
+    private static void plated(Graphics2D g, String text, float x, float y, Color color) {
+        FontMetrics metrics = g.getFontMetrics();
+        float height = metrics.getAscent() - metrics.getDescent();
+        g.setColor(PLATE);
+        g.fill(new Rectangle2D.Float(x - 1f, y - height - 0.5f, metrics.stringWidth(text) + 2f, height + 2f));
+        g.setColor(color);
+        g.drawString(text, x, y);
     }
 
     private static void outlined(Graphics2D g, String text, Font font, float x, float y, Color color) {

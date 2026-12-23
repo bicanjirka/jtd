@@ -16,7 +16,13 @@ final class TermGroups {
 
     /** {@code terms} under {@code caption}; no line when there are none. */
     static List<SheetLine> of(String caption, List<Term> terms) {
-        return terms.isEmpty() ? List.of() : List.of(new SheetLine.TermGroup(caption, terms.stream().map(TermGroups::titled).toList()));
+        return titled(caption, terms.stream().map(TermGroups::titled).toList());
+    }
+
+    /** {@code terms} under {@code caption} across the whole line; no line when there are none. */
+    static List<SheetLine> titled(String caption, List<TitledIcon> terms) {
+        return terms.isEmpty() ? List.of() : List.of(SheetLine.TermBand.of(
+                SheetLine.BandGroup.named(caption, SheetLine.BandGroup.PARTS, terms)));
     }
 
     private static TitledIcon titled(Term term) {
