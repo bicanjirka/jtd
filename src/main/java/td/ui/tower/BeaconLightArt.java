@@ -4,6 +4,7 @@ import td.ui.paint.EffectLooks;
 import td.ui.paint.Hud;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.Stamps;
+import td.ui.render.BeamLook;
 import td.ui.render.EffectLook;
 import td.ui.render.LightArc;
 import td.ui.render.LightEdgeDraw;
@@ -80,7 +81,7 @@ final class BeaconLightArt {
      * A kept lit enemy's picture: its body's radius in steps, its direction step toward the Beacon and the look of the
      * Spotlight that holds it.
      */
-    private record LitLook(int size, int step, Optional<EffectLook> held) {
+    private record LitLook(int size, int step, Optional<BeamLook> held) {
     }
 
     private BeaconLightArt() {
@@ -198,7 +199,7 @@ final class BeaconLightArt {
         Composite composite = g2.getComposite();
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, k));
         float reach = Math.max(POOL_RADIUS + POOL_LEAN, SPOT_BROAD) * radius + 1f;
-        Optional<EffectLook> held = lit.held();
+        Optional<BeamLook> held = lit.held();
         Stamps.paint(g2, new LitLook(size, step, held), lit.x(), lit.y(), -reach, FEET * radius - reach * POOL_TILT, reach,
                 FEET * radius + reach * POOL_TILT, g -> {
                     litPicture(g, radius, toward);
@@ -228,9 +229,9 @@ final class BeaconLightArt {
      * The spot of light a Spotlight holds its enemy in, round its feet in the pick's colour: the Searchlight's broad,
      * the others' tight, as their beams are.
      */
-    private static void spot(Graphics2D g2, float radius, EffectLook look) {
-        Color colour = EffectLooks.color(look);
-        float size = look == EffectLook.SPOTLIGHT ? SPOT_BROAD : SPOT_TIGHT;
+    private static void spot(Graphics2D g2, float radius, BeamLook look) {
+        Color colour = EffectLooks.color(look.role());
+        float size = look == BeamLook.SEARCHLIGHT ? SPOT_BROAD : SPOT_TIGHT;
         AffineTransform board = g2.getTransform();
         g2.translate(0, FEET * radius);
         g2.scale(radius, radius * POOL_TILT);

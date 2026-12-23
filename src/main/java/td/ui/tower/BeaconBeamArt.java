@@ -2,13 +2,10 @@ package td.ui.tower;
 
 import td.ui.paint.ColorAlpha;
 import td.ui.render.BeamDraw;
-import td.ui.render.EffectLook;
 
 import java.awt.Color;
 import java.awt.GradientPaint;
 import java.awt.Graphics2D;
-import java.util.EnumMap;
-import java.util.Map;
 
 /**
  * A Beacon's beams of held light, flat and see-through, an outer cone over a brighter core: its Spotlight's onto the
@@ -17,17 +14,13 @@ import java.util.Map;
  */
 final class BeaconBeamArt {
 
-    /** The shape of a beam of each look: a cone, broad or narrow, a narrow one between two short rays, or a band. */
-    private enum Shape {
+    /** The shape of a beam: a cone, broad or narrow, a narrow one between two short rays, or a band. */
+    enum Shape {
         BROAD,
         NARROW,
         FAN,
         WATCH
     }
-
-    private static final Map<EffectLook, Shape> SHAPES = new EnumMap<>(Map.of(EffectLook.SPOTLIGHT, Shape.BROAD,
-            EffectLook.SPOTLIGHT_EMBER, Shape.NARROW, EffectLook.SPOTLIGHT_GOLD, Shape.FAN, EffectLook.WATCH_BEAM,
-            Shape.WATCH));
 
     /** A cone's half-widths at the lantern and at its end, in its stroke's width, and its core's share of them. */
     private record Cone(float near, float far, float core) {
@@ -48,7 +41,7 @@ final class BeaconBeamArt {
     private BeaconBeamArt() {
     }
 
-    static void paint(Graphics2D g2, BeamDraw beam, Color color) {
+    static void paint(Graphics2D g2, BeamDraw beam, Shape shape, Color color) {
         float dx = beam.toX() - beam.fromX();
         float dy = beam.toY() - beam.fromY();
         float length = (float) Math.hypot(dx, dy);
@@ -59,7 +52,7 @@ final class BeaconBeamArt {
         float ny = dx / length;
         float w = beam.strokeWidth();
         Color opaque = new Color(color.getRGB() & 0xffffff);
-        switch (SHAPES.getOrDefault(beam.look(), Shape.BROAD)) {
+        switch (shape) {
             case WATCH -> watch(g2, beam, nx, ny, w, opaque);
             case NARROW -> cone(g2, beam.fromX(), beam.fromY(), beam.toX(), beam.toY(), nx, ny, w, NARROW, opaque);
             case FAN -> {

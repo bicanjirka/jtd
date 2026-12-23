@@ -12,7 +12,7 @@ import td.tower.beacon.ThrownLight;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.MomentLength;
 import td.ui.render.BeamDraw;
-import td.ui.render.EffectLook;
+import td.ui.render.BeamLook;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.LightArc;
 import td.ui.render.LightEdgeDraw;
@@ -80,11 +80,11 @@ final class BeaconEffectFrameBuilder {
             float progress = (this.gameTime - reveal.atTick() + (float) this.interpolationAlpha) / REVEAL_RAY_TICKS;
             if (progress >= 0f && progress < 1f) {
                 EnemyMob enemy = reveal.enemy();
-                this.frame.add(new BeamDraw(EffectLook.REVEAL_RAY, lanternX, lanternY, (float) enemy.getX(),
+                this.frame.add(new BeamDraw(BeamLook.REVEAL_RAY, lanternX, lanternY, (float) enemy.getX(),
                         (float) enemy.getY(), this.scale * REVEAL_RAY_WIDTH_CELLS, 1f - progress));
             }
         }
-        Optional<EffectLook> spotlight = spotlightOf(beacon.spotlightPick());
+        Optional<BeamLook> spotlight = spotlightOf(beacon.spotlightPick());
         Optional<EnemyMob> held = beacon.heldEnemy();
         if (spotlight.isPresent() && held.isPresent()) {
             EnemyMob enemy = held.get();
@@ -103,7 +103,7 @@ final class BeaconEffectFrameBuilder {
             Tower over = watched.get();
             double heading = Math.atan2(over.getY() - tower.getY(), over.getX() - tower.getX());
             Vec2 pane = anchors.muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
-            this.frame.add(BeamDraw.solid(EffectLook.WATCH_BEAM, (float) pane.x(), (float) pane.y(), over.getX(),
+            this.frame.add(BeamDraw.solid(BeamLook.WATCH, (float) pane.x(), (float) pane.y(), over.getX(),
                     over.getY(), this.scale * WATCH_BEAM_WIDTH_CELLS));
         }
         this.lightEdge(tower, beacon);
@@ -125,12 +125,12 @@ final class BeaconEffectFrameBuilder {
                 lanternY, landed, left, out));
     }
 
-    /** The colour of the beam of a Spotlight pick: none without one. */
-    private static Optional<EffectLook> spotlightOf(SpotlightPick pick) {
+    /** The beam of a Spotlight pick: none without one. */
+    private static Optional<BeamLook> spotlightOf(SpotlightPick pick) {
         return switch (pick) {
-            case SEARCHLIGHT -> Optional.of(EffectLook.SPOTLIGHT);
-            case LAST_LIGHT -> Optional.of(EffectLook.SPOTLIGHT_EMBER);
-            case RINGLEADER -> Optional.of(EffectLook.SPOTLIGHT_GOLD);
+            case SEARCHLIGHT -> Optional.of(BeamLook.SEARCHLIGHT);
+            case LAST_LIGHT -> Optional.of(BeamLook.LAST_LIGHT);
+            case RINGLEADER -> Optional.of(BeamLook.RINGLEADER);
             case NONE -> Optional.empty();
         };
     }
@@ -156,7 +156,7 @@ final class BeaconEffectFrameBuilder {
      * Every enemy standing in the light, in a pool that leans toward the Beacon; the one its Spotlight holds, in the
      * {@code spot} of the Spotlight's look as well.
      */
-    private void litEnemies(Tower tower, BeaconTower beacon, Optional<EffectLook> spot) {
+    private void litEnemies(Tower tower, BeaconTower beacon, Optional<BeamLook> spot) {
         Optional<EnemyMob> held = beacon.heldEnemy();
         List<EnemyMob> inside = beacon.enemiesInLight();
         if (inside.isEmpty()) {
@@ -182,7 +182,7 @@ final class BeaconEffectFrameBuilder {
             float light = Math.clamp(depth, 0f, 1f);
             if (light > 0f && !enemy.isDead() && !enemy.isHidden() && this.litDrawn.add(enemy)) {
                 EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
-                Optional<EffectLook> mine = held.isPresent() && held.get() == enemy ? spot : Optional.empty();
+                Optional<BeamLook> mine = held.isPresent() && held.get() == enemy ? spot : Optional.empty();
                 this.frame.addAt(new LitEnemyDraw(body.x(), body.y(), body.scale(), light * light * (3f - 2f * light),
                         (float) Math.atan2(-dy, -dx), mine), body.row());
             }

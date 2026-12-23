@@ -7,6 +7,6 @@ import java.util.Optional;
  * (0..1) is how far inside the edge it stands, {@code toward} the direction on the ground from the enemy to the Beacon,
  * in radians. {@code held} is the look of the Spotlight that holds it, if one does.
  */
-public record LitEnemyDraw(float x, float y, float radius, float light, float toward, Optional<EffectLook> held)
+public record LitEnemyDraw(float x, float y, float radius, float light, float toward, Optional<BeamLook> held)
         implements TowerEffectDraw {
 }

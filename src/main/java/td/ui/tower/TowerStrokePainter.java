@@ -19,16 +19,10 @@ import java.awt.Stroke;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
-import java.util.EnumMap;
-import java.util.Map;
 
 /** Paints the tower effects drawn as strokes and fills: beams and rays, what flies short, rings and status marks. */
 final class TowerStrokePainter {
 
-    /** How a beam of a look is drawn. */
-    private static final Map<EffectLook, BeamStyle> BEAM_STYLES = new EnumMap<>(Map.of(EffectLook.REVEAL_RAY, BeamStyle.RAY,
-            EffectLook.SPOTLIGHT, BeamStyle.SPOTLIGHT, EffectLook.SPOTLIGHT_EMBER, BeamStyle.SPOTLIGHT,
-            EffectLook.SPOTLIGHT_GOLD, BeamStyle.SPOTLIGHT, EffectLook.WATCH_BEAM, BeamStyle.SPOTLIGHT));
     /** The thinnest line drawn, in board pixels. */
     private static final float HAIRLINE = 1f;
     /** A reveal ray's halo and hairline, in its stroke's width, and the faint light where it lands. */
@@ -47,12 +41,6 @@ final class TowerStrokePainter {
     private static final float SLIVER_WAIST = 0.3f;
 
     private final IceWakeArt iceWakes = new IceWakeArt();
-
-    /** How a beam is drawn: a ray over a halo or a widening beam of light. */
-    private enum BeamStyle {
-        RAY,
-        SPOTLIGHT
-    }
 
     void paintIceWake(Graphics2D g2, IceWakeDraw wakes) {
         this.iceWakes.paint(g2, wakes);
@@ -75,17 +63,20 @@ final class TowerStrokePainter {
     void paintBeam(Graphics2D g2, BeamDraw beam) {
         Stroke defaultStroke = g2.getStroke();
         Line2D.Float line = new Line2D.Float(beam.fromX(), beam.fromY(), beam.toX(), beam.toY());
-        Color color = EffectLooks.color(beam.look());
+        Color color = EffectLooks.color(beam.look().role());
         float width = beam.strokeWidth();
         float alpha = beam.alpha();
-        switch (BEAM_STYLES.get(beam.look())) {
-            case RAY -> {
+        switch (beam.look()) {
+            case REVEAL_RAY -> {
                 stroke(g2, line, width * RAY_HALO_WIDTH, EffectLooks.color(EffectLook.LIGHT), RAY_HALO_ALPHA * alpha);
                 stroke(g2, line, Math.max(HAIRLINE, width * RAY_LINE_WIDTH), color, alpha);
                 Glows.paint(g2, beam.toX(), beam.toY(), width * RAY_POOL, EffectLooks.color(EffectLook.LIGHT_HIGH),
                         RAY_POOL_ALPHA * alpha);
             }
-            case SPOTLIGHT -> BeaconBeamArt.paint(g2, beam, color);
+            case SEARCHLIGHT -> BeaconBeamArt.paint(g2, beam, BeaconBeamArt.Shape.BROAD, color);
+            case LAST_LIGHT -> BeaconBeamArt.paint(g2, beam, BeaconBeamArt.Shape.NARROW, color);
+            case RINGLEADER -> BeaconBeamArt.paint(g2, beam, BeaconBeamArt.Shape.FAN, color);
+            case WATCH -> BeaconBeamArt.paint(g2, beam, BeaconBeamArt.Shape.WATCH, color);
         }
         g2.setStroke(defaultStroke);
     }
