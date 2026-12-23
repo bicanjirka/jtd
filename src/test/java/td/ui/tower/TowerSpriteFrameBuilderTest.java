@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TowerSpriteFrameBuilderTest {
 
     private static TowerLife lifeAt(GameWorld world, Tower tower, int gameTime) {
-        return lifeAt(world, tower, gameTime, TowerSelection.none());
+        return lifeAt(world, tower, gameTime, TowerSelection.of(CellHighlight.none(), 1));
     }
 
     private static TowerLife lifeAt(GameWorld world, Tower tower, int gameTime, TowerSelection selection) {

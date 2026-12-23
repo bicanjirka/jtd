@@ -22,6 +22,7 @@ import td.ui.render.TowerLife;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 import td.ui.render.TowerSpriteDraw;
+import td.util.ThreadConfined;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
@@ -35,7 +36,8 @@ import java.util.OptionalDouble;
  * as it sinks away. A tower's pose is built by its family's poses ({@code SniperPoses}, ...) and its look by
  * {@link TowerBodyLooks}, from what that tower publishes; its visit method sends them on.
  */
-public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
+@ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
+public final class TowerSpriteFrameBuilder implements TowerVisitor<TowerSpriteDraw> {
 
     /** A tier's rise takes half a second on the tick clock, so it pauses and speeds with the game. */
     private static final int RISE_TICKS = MomentLength.BEAT.ticks();
@@ -66,16 +68,17 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     private final GameWorld world;
     private final TowerSelection selection;
     private final int gameTime;
-    private final double interpolationAlpha;
     private final double animationSeconds;
-    private final TowerLives lives;
+    /** The moment the tower being described is read at. */
+    private TowerLives lives;
+    /** Whether it is a sold one, which is neither selected nor listed with those that stand. */
+    private boolean sold;
 
     public TowerSpriteFrameBuilder(GameWorld world, TowerSelection selection, int gameTime, double interpolationAlpha,
             double animationSeconds) {
         this.world = world;
         this.selection = selection;
         this.gameTime = gameTime;
-        this.interpolationAlpha = interpolationAlpha;
         this.animationSeconds = animationSeconds;
         this.lives = new TowerLives(world, gameTime, interpolationAlpha, animationSeconds,
                 BeaconPoses.litAmong(world.towers().all(), gameTime, interpolationAlpha));
@@ -122,12 +125,12 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** A tower that does not aim. */
-    private void sprite(Tower tower, TowerLook body, TowerPose pose) {
-        this.sprite(tower, body, pose, 0.0);
+    private TowerSpriteDraw sprite(Tower tower, TowerLook body, TowerPose pose) {
+        return this.sprite(tower, body, pose, 0.0);
     }
 
-    private void sprite(Tower tower, TowerLook body, TowerPose pose, double headingRadians) {
-        this.sprite(tower, body, pose, headingRadians, false);
+    private TowerSpriteDraw sprite(Tower tower, TowerLook body, TowerPose pose, double headingRadians) {
+        return this.sprite(tower, body, pose, headingRadians, false);
     }
 
     /** Where a scan {@code turns} round its course looks: -1 one side, 1 the other. */
@@ -138,7 +141,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** {@code scanning}: a head with nothing to aim at, which looks round slowly in the calm between waves. */
-    private void sprite(Tower tower, TowerLook body, TowerPose pose, double headingRadians, boolean scanning) {
+    private TowerSpriteDraw sprite(Tower tower, TowerLook body, TowerPose pose, double headingRadians, boolean scanning) {
         UpgradeTree tree = tower.upgradeTree();
         TierRise rise = tower.tierRise();
         float lifeSeconds = this.lifeSeconds(tower);
@@ -149,13 +152,17 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
                 ? headingRadians + this.lives.calmOf(tower) * SCAN_RADIANS * scan(lifeSeconds / SCAN_SECONDS)
                 : headingRadians;
         TowerSpriteDraw sprite = new TowerSpriteDraw(body, tier, pose, tower.getBoardX(),
-                tower.getBoardY(), this.selection.isOn(tower), tower.getX(), tower.getY(), tower.getRangeReal(), tower.getMinimumRangeReal(),
+                tower.getBoardY(), !this.sold && this.selection.isOn(tower), tower.getX(), tower.getY(), tower.getRangeReal(), tower.getMinimumRangeReal(),
                 (float) heading, this.upgradeReady(offered),
                 this.lives.progress(rise.ticksSince(this.gameTime, RISE_TICKS), RISE_TICKS),
                 this.lives.progress(tower.ticksSincePlaced(this.gameTime, SETTLE_TICKS), SETTLE_TICKS), lifeSeconds, life);
+        if (this.sold) {
+            return sprite;
+        }
         this.draws.add(sprite);
-        TowerCutFrameBuilder.add(this.world, tower, sprite, this.gameTime, this.interpolationAlpha, this.worn);
-        BlackoutTowersFrameBuilder.add(this.world, tower, sprite, this.gameTime, this.interpolationAlpha, this.worn);
+        TowerCutFrameBuilder.add(this.world, tower, sprite, this.gameTime, this.lives.alpha(), this.worn);
+        BlackoutTowersFrameBuilder.add(this.world, tower, sprite, this.gameTime, this.lives.alpha(), this.worn);
+        return sprite;
     }
 
     /** What enemies have done to the towers, each at its tower: a cut through it, the dark a blackout keeps it in. */
@@ -170,9 +177,6 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             return List.of();
         }
         List<PlacedDraw> going = new ArrayList<>(departed.size());
-        // a tower sold turns no more, so it stands at the end of its last turn
-        TowerSpriteFrameBuilder standing = new TowerSpriteFrameBuilder(this.world, TowerSelection.none(), this.gameTime,
-                1, this.animationSeconds);
         for (Departure departure : departed) {
             OptionalDouble at = departure.atSeconds();
             float gone = at.isPresent()
@@ -180,11 +184,21 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
                     : 0f;
             Tower tower = departure.tower();
             if (gone < 1f && !this.isBuiltOver(tower)) {
-                tower.accept(standing);
-                going.add(PlacedDraw.of(new TowerDepartDraw(standing.draws.getLast(), gone), tower.getY()));
+                going.add(PlacedDraw.of(new TowerDepartDraw(this.soldSprite(tower), gone), tower.getY()));
             }
         }
         return going;
+    }
+
+    /** The sprite of a sold {@code tower}: it turns no more, so it stands at the end of its last turn. */
+    private TowerSpriteDraw soldSprite(Tower tower) {
+        TowerLives onBoard = this.lives;
+        this.lives = onBoard.atTurnsEnd();
+        this.sold = true;
+        TowerSpriteDraw sprite = tower.accept(this);
+        this.sold = false;
+        this.lives = onBoard;
+        return sprite;
     }
 
     /** Whether a tower drawn in this frame stands where {@code left} stood. */
@@ -204,7 +218,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
 
     /** How far {@code tower} is between its last two turns: a frozen one takes none, so it stays as it stood. */
     private double turned(Tower tower) {
-        return tower.isFrozen() ? 1.0 : this.interpolationAlpha;
+        return tower.isFrozen() ? 1.0 : this.lives.alpha();
     }
 
     /** The wall clock {@code tower}'s own lights and idle motion run on, at {@code animationSeconds}. */
@@ -218,36 +232,32 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return tower.getBoardX() * 31 + tower.getBoardY();
     }
 
-    public Void visitSniperTower(Tower tower, SniperTower sniper) {
+    public TowerSpriteDraw visitSniperTower(Tower tower, SniperTower sniper) {
         double heading = SniperPoses.headingOf(tower, sniper, this.gameTime, this.turned(tower));
-        this.sprite(tower, TowerBodyLooks.bodyLookOf(tower), SniperPoses.poseOf(sniper, this.gameTime), heading, sniper.getCurrentTarget().isEmpty());
-        return null;
+        return this.sprite(tower, TowerBodyLooks.bodyLookOf(tower), SniperPoses.poseOf(sniper, this.gameTime), heading, sniper.getCurrentTarget().isEmpty());
     }
 
     /** The body takes the look of what the fork made it. */
-    public Void visitBurstTower(Tower tower, BurstTower burst) {
-        this.sprite(tower, TowerBodyLooks.kindLookOf(burst), BurstPoses.poseOf(tower, burst, this.gameTime, this.lifeSeconds(tower),
+    public TowerSpriteDraw visitBurstTower(Tower tower, BurstTower burst) {
+        return this.sprite(tower, TowerBodyLooks.kindLookOf(burst), BurstPoses.poseOf(tower, burst, this.gameTime, this.lifeSeconds(tower),
                 this.lives.calmOf(tower)));
-        return null;
     }
 
     /** A stone with a shadow faces where the shadow falls; between waves its own shadow tells the hour. */
-    public Void visitObeliskTower(Tower tower, ObeliskTower obelisk) {
-        this.sprite(tower, TowerBodyLooks.kindLookOf(obelisk),
+    public TowerSpriteDraw visitObeliskTower(Tower tower, ObeliskTower obelisk) {
+        return this.sprite(tower, TowerBodyLooks.kindLookOf(obelisk),
                 ObeliskPoses.poseOf(obelisk, this.gameTime, this.animationSeconds, this.lives.calmOf(tower)),
-                obelisk.castsShadow() ? obelisk.shadowRadians(this.gameTime, this.interpolationAlpha) : 0.0);
-        return null;
+                obelisk.castsShadow() ? obelisk.shadowRadians(this.gameTime, this.lives.alpha()) : 0.0);
     }
 
     /** The lantern's lit side turns to the enemy its Spotlight holds, and looks round wide between waves. */
-    public Void visitBeaconTower(Tower tower, BeaconTower beacon) {
-        TowerPose pose = BeaconPoses.poseOf(tower, beacon, this.gameTime, this.interpolationAlpha);
-        OptionalDouble aim = BeaconPoses.headingOf(tower, beacon, this.interpolationAlpha);
+    public TowerSpriteDraw visitBeaconTower(Tower tower, BeaconTower beacon) {
+        TowerPose pose = BeaconPoses.poseOf(tower, beacon, this.gameTime, this.lives.alpha());
+        OptionalDouble aim = BeaconPoses.headingOf(tower, beacon, this.lives.alpha());
         float calm = this.lives.calmOf(tower);
         double heading = aim.isPresent() ? turnedToRest(aim.getAsDouble(), calm) + calm * LOOK_RADIANS
                 * scan(this.lifeSeconds(tower) / LOOK_SECONDS) : 0.0;
-        this.sprite(tower, TowerLook.BEACON, pose, heading);
-        return null;
+        return this.sprite(tower, TowerLook.BEACON, pose, heading);
     }
 
     /** {@code heading} turned the short way toward the viewer, all the way once {@code calm} is whole. */
@@ -257,26 +267,23 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** Between waves it stands straight up and faces the viewer, so all that sleep alike share one picture. */
-    public Void visitMortarTower(Tower tower, MortarTower mortar) {
-        TowerPose pose = MortarPoses.poseOf(mortar.scene(), this.gameTime, this.interpolationAlpha);
+    public TowerSpriteDraw visitMortarTower(Tower tower, MortarTower mortar) {
+        TowerPose pose = MortarPoses.poseOf(mortar.scene(), this.gameTime, this.lives.alpha());
         float calm = this.lives.calmOf(tower);
-        this.sprite(tower, TowerBodyLooks.bodyLookOf(tower),
+        return this.sprite(tower, TowerBodyLooks.bodyLookOf(tower),
                 pose.withBeat(MortarGear.stepAt(seedOf(tower), this.lifeSeconds(tower), calm)),
                 turnedToRest(mortar.scene().getTurretAim().radiansAt(this.turned(tower)), calm));
-        return null;
     }
 
-    public Void visitAerieTower(Tower tower, AerieTower aerie) {
-        this.sprite(tower, TowerBodyLooks.kindLookOf(aerie), AeriePoses.poseOf(aerie));
-        return null;
+    public TowerSpriteDraw visitAerieTower(Tower tower, AerieTower aerie) {
+        return this.sprite(tower, TowerBodyLooks.kindLookOf(aerie), AeriePoses.poseOf(aerie));
     }
 
     /** The nozzle is drawn where it is turned, which aimed up the screen is aside from where its stream goes. */
-    public Void visitScorcherTower(Tower tower, ScorcherTower scorcher) {
+    public TowerSpriteDraw visitScorcherTower(Tower tower, ScorcherTower scorcher) {
         StreamLook look = scorcher.streamLook();
         double heading = scorcher.getTurretAim().radiansAt(this.turned(tower));
-        this.sprite(tower, TowerBodyLooks.kindLookOf(look), ScorcherPoses.poseOf(scorcher, look, heading, this.gameTime),
+        return this.sprite(tower, TowerBodyLooks.kindLookOf(look), ScorcherPoses.poseOf(scorcher, look, heading, this.gameTime),
                 ScorcherPoses.drawnHeading(heading));
-        return null;
     }
 }

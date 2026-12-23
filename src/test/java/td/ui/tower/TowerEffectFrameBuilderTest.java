@@ -1,6 +1,7 @@
 package td.ui.tower;
 
 import org.junit.jupiter.api.Test;
+import td.cell.CellHighlight;
 import td.enemy.DefinedEnemyMob;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.TowerFixtures;
@@ -80,7 +81,7 @@ class TowerEffectFrameBuilderTest {
         jammed.beginTick(0);
         clear.beginTick(0);
 
-        TowerSpriteFrameBuilder sprites = new TowerSpriteFrameBuilder(context, TowerSelection.none(), 0, 0.0, 0.0);
+        TowerSpriteFrameBuilder sprites = new TowerSpriteFrameBuilder(context, TowerSelection.of(CellHighlight.none(), 1), 0, 0.0, 0.0);
         jammed.accept(sprites);
         clear.accept(sprites);
 

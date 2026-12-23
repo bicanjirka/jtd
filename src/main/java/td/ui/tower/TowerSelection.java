@@ -18,12 +18,6 @@ import java.util.stream.Collectors;
  */
 public record TowerSelection(CellHighlight highlight, int scale) {
 
-    private static final TowerSelection NONE = new TowerSelection(CellHighlight.none(), 1);
-
-    static TowerSelection none() {
-        return NONE;
-    }
-
     /** What {@code highlight} selects on a board of {@code scale} pixels a cell; none unless it is the selection outline. */
     public static TowerSelection of(CellHighlight highlight, int scale) {
         return new TowerSelection(highlight, scale);

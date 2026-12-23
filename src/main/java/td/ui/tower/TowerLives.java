@@ -41,6 +41,16 @@ final class TowerLives {
         this.calm = new TowerCalm(world, gameTime, interpolationAlpha);
     }
 
+    /** How far this frame is between the last two ticks, 0..1. */
+    double alpha() {
+        return this.interpolationAlpha;
+    }
+
+    /** The same moment for what turns no more: at the end of its last turn, whatever this frame is between. */
+    TowerLives atTurnsEnd() {
+        return new TowerLives(this.world, this.gameTime, 1.0, this.animationSeconds, this.lights);
+    }
+
     /**
      * What {@code tower}, wearing {@code body} at {@code tier}, shows of its life: how awake the wave clock has made
      * it, how hard it is jammed, whether a Beacon lights it, teaches it or shelters it and how far it has answered the
