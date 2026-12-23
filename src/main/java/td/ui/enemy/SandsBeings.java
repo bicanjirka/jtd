@@ -317,17 +317,12 @@ final class SandsBeings {
             AffixLooks.onShoulders(on, pose, new double[] {-0.04, sway, 1.68 + bob}, 0.64, 0.24, 0.2);
             on.head(-0.02, sway * 1.4, 2.16 + bob, 0.46, GLASS,
                     sandsFace(pose, 0.14, 0.5, 0.36));
-            on.facet(GLASS_LIGHT, true, -0.02, sway * 1.4, 2.16 + bob, List.of(onRound(sway * 1.4, bob, 0.9, 0.86), onRound(sway * 1.4, bob, 1.1, 1.3),
-                    onRound(sway * 1.4, bob, 2.5, 1.3), onRound(sway * 1.4, bob, 2.2, 0.86)));
+            double[] head = {-0.02, sway * 1.4, 2.16 + bob};
+            on.facet(GLASS_LIGHT, true, head[0], head[1], head[2], List.of(BeingSketch.onBall(head, 0.45, 0.9, 0.86),
+                    BeingSketch.onBall(head, 0.45, 1.1, 1.3), BeingSketch.onBall(head, 0.45, 2.5, 1.3), BeingSketch.onBall(head, 0.45, 2.2, 0.86)));
             AffixLooks.onHead(on, pose, -0.04, sway * 1.4, 2.2 + bob, 0.42);
         });
         return b.shadow(0.8).done();
-    }
-
-    /** A place on the Sentinel's round head, {@code yaw} round from its face and {@code lift} up. */
-    private static double[] onRound(double y, double bob, double yaw, double lift) {
-        double r = 0.45;
-        return new double[] {-0.02 + r * Math.cos(yaw) * Math.cos(lift), y + r * Math.sin(yaw) * Math.cos(lift), 2.16 + bob + r * Math.sin(lift)};
     }
 
     /** The blades of cut glass that stand off the Sentinel's shoulders. */

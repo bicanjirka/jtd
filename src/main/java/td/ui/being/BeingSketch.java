@@ -394,6 +394,15 @@ public final class BeingSketch {
                 new double[] {x + ahead, y, z}, Math.sqrt(Math.max(0, r * r - ahead * ahead)));
     }
 
+    /**
+     * The place on a ball of {@code r} round {@code middle} that lies {@code round} from its front and {@code up} from its
+     * waist, in radians: a corner of what is laid on it.
+     */
+    public static double[] onBall(double[] middle, double r, double round, double up) {
+        return new double[] {middle[0] + r * Math.cos(round) * Math.cos(up), middle[1] + r * Math.sin(round) * Math.cos(up),
+            middle[2] + r * Math.sin(up)};
+    }
+
     private static double[] round(double[] at, double[] side, double[] front, double wide, double deep, double angle) {
         double c = wide * Math.cos(angle);
         double s = deep * Math.sin(angle);

@@ -552,16 +552,10 @@ final class HostBeastBeings {
             double across = -rise / length / Math.cos(Math.toRadians((from[1] + to[1]) / 2));
             double along = round / length;
             b.facet(glow, true, middle[0], middle[1], middle[2], List.of(
-                    onBall(middle, r, from[0] + across * half0, from[1] + along * half0),
-                    onBall(middle, r, to[0] + across * half1, to[1] + along * half1),
-                    onBall(middle, r, to[0] - across * half1, to[1] - along * half1),
-                    onBall(middle, r, from[0] - across * half0, from[1] - along * half0)));
+                    BeingSketch.onBall(middle, r, Math.toRadians(from[0] + across * half0), Math.toRadians(from[1] + along * half0)),
+                    BeingSketch.onBall(middle, r, Math.toRadians(to[0] + across * half1), Math.toRadians(to[1] + along * half1)),
+                    BeingSketch.onBall(middle, r, Math.toRadians(to[0] - across * half1), Math.toRadians(to[1] - along * half1)),
+                    BeingSketch.onBall(middle, r, Math.toRadians(from[0] - across * half0), Math.toRadians(from[1] - along * half0))));
         }
-    }
-
-    private static double[] onBall(double[] middle, double r, double round, double up) {
-        double a = Math.toRadians(round);
-        double e = Math.toRadians(up);
-        return new double[] {middle[0] + r * Math.cos(a) * Math.cos(e), middle[1] + r * Math.sin(a) * Math.cos(e), middle[2] + r * Math.sin(e)};
     }
 }
