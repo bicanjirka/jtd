@@ -107,7 +107,7 @@ on the tick that decides it.
 
 ## Interconnections
 
-- **Board clarity** (`docs/features/FEATURE-board-clarity.md`) darkens the floor to about OKLCH 0.19 and sets the flat
+- **Board clarity** (`docs/features/shipped/FEATURE-board-clarity.md`) darkens the floor to about OKLCH 0.19 and sets the flat
   style. The veil and the card are flat (no gradients, no texture: `docs/UI.md`, "The flat style"); the veil's
   strength is judged on the floor that request leaves, and must still let the board read.
 - **Tier IV** (`docs/features/shipped/FEATURE-tier-four.md`) adds nodes and enemy tallies; the sheet counts per

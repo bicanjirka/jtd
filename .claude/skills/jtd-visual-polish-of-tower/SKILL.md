@@ -17,7 +17,7 @@ run the part as one of its families. The style is `docs/UI.md`, "The flat style"
 ## Fixed rules
 
 - **Build round what shipped.** The looks under "Shipped" in the feature doc, and in
-  `docs/features/FEATURE-board-clarity.md`, "Redrawn one family at a time", are liked and stay. Alone, this skill changes
+  `docs/features/shipped/FEATURE-board-clarity.md`, "Redrawn one family at a time", are liked and stay. Alone, this skill changes
   only where one meets the new body: its anchor, its start, a tone at the muzzle. The body bends first. The inventory
   judges each shipped look once, by the generic skill's questions, and may propose a change to its shape, colours or
   timing; every change waits for the owner's yes. Later parts propose one only when no body fits, so that nothing

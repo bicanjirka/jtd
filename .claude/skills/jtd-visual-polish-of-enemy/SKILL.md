@@ -5,15 +5,15 @@ description: Polish jTD's enemies family by family (audit, foundation, family, w
 
 # Polishing the enemies
 
-Args: `<family | bosses> [part]`, part = `audit | foundation | family | wrapup` (default: the first part the family's
-row in `docs/features/FEATURE-enemy-look-polish.md`, "Families", does not show done). A family is one `*Beings` file
+Args: `<family | bosses> [part]`, part = `audit | foundation | family | wrapup` (default: `audit`; what has
+shipped is in `docs/features/shipped/FEATURE-enemy-look-polish.md`, "Families"). A family is one `*Beings` file
 in `td.ui.enemy`. `foundation` is done once for all families. `bosses` is a light review: an audit, then only the weak
 spots it names are touched. Each part is committed alone, ends in a report and updates the family's row.
 
 This skill says what an enemy must keep, what it may gain and in which order. How a piece is drawn, filmed, reviewed,
 timed and reported is `jtd-visual-polish`: load it with every part that draws. The request's decisions bind and are
-not restated here. The bar for every being is the owner's direction pick (`docs/features/enemy-look-polish/pick.md`: its
-numbers, the must-fix faults, what is no fault; on the branch `enemy-look` until that merges) and the pilots the owner
+not restated here. The bar for every being is the owner's direction pick (`docs/features/shipped/enemy-look-polish/pick.md`: its
+numbers, the must-fix faults, what is no fault) and the pilots the owner
 accepted.
 
 ## Fixed rules
@@ -58,7 +58,7 @@ What three review rounds leave short of the bar ships with its weak spots in `TO
 
 1. **audit.** Draws nothing. A Sonnet agent renders `EnemyRosterSheets <out> <looks> gif` and gathers per look: ranks
    it has, flier and hover, foot-slip and pose rate, what rank changes today, states and marks, file and line. The
-   session judges from the line-up and the sheets and writes `docs/features/enemy-look-polish/audit.md`, one row a look:
+   session judges from the line-up and the sheets and writes `docs/features/shipped/enemy-look-polish/audit.md`, one row a look:
    repaint (the material, same masses), touch (a part reshaped) or redraw (a weak design, inside the direction), with one line why.
    For `bosses`: one contact sheet a boss, each phase at 1x and 2x, body and fight effects; keep, touch or redraw.
 2. **foundation.** Once, alone, on the shared files (`td.ui.being`, `BeingSprites`, `BeingPose`,

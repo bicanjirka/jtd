@@ -1,7 +1,7 @@
 # Plan: the visual polish session
 
-> **Status: ready to start, 2026-12-22.** The preparation is done but for D8, the owner's. Next: P0, by a fresh Fable
-> session with the prompt of section 11.
+> **Status: done, 2026-12-23.** All packages shipped; the report is in the memory archive
+> `archive/visual-polish-session-2026-12-22/`.
 > The preparation with the owner, then one long session run by a Fable orchestrator that the owner steers while
 > awake: what is left of the board's look in `TODO.md`, the bosses' review, and every enemy family by
 > `FEATURE-enemy-look-polish.md`. It finishes all of it, no leftovers, and closes `FEATURE-board-clarity.md`.
@@ -29,7 +29,7 @@ At the end: every package on `main` (effects, bosses) or on `enemy-look` (enemie
 | Step | Who | What, and why | State |
 |---|---|---|---|
 | D1 Enemy measuring tools | Opus builder, reviewed by me | the `enemies` crowd loadout; the harness's line of kept pictures, pixels and drops; `EnemyStrides` (pose changes a second, foot-slip) | on `main`, `b0f553495` |
-| D2 Speed study | Fable subagent, me measuring with no agent alive | section 4 | done: `docs/features/enemy-look-polish/speed-study.md`, runs in memory `archive/enemy-look-2026-12-22/d2/` |
+| D2 Speed study | Fable subagent, me measuring with no agent alive | section 4 | done: `docs/features/shipped/enemy-look-polish/speed-study.md`, runs in memory `archive/enemy-look-2026-12-22/d2/` |
 | D3 Direction draft | Opus builder, a Fable review, a second round | section 3; the owner picks from the reworked draft | done: `draft/enemy-direction` `a3ef6cc60`; README and pictures in memory `archive/enemy-look-2026-12-22/d3/` |
 | D3b Who judges pictures | four blind reviews on the 5.6 agents, one brief and one clean folder; the owner noted their own faults first, then marked the merged list of 42 with the authors hidden: 10 must fix, 15 real, 17 no fault | Must-fix faults found, findings the owner called no fault, tokens: **Opus `high` 8, 9 of 28, 188k**; Opus `medium` 6, 5 of 19, 142k; Fable `high` 6, 9 of 28, 253k; Sonnet `high` 5, 11 of 25, 136k. Opus `medium` and Sonnet missed the part put to jump in a turn. The two faults Opus `high` missed (an affix plate, a leg's leap) the others saw, so the judge's step now names every sheet and each walk's largest step. Limit: the reviewers knew the kinds of faults planted, not where. Opus at `high` judges every picture, A3's and W's too | done |
 | D4 Merge `player-spells` | owner | three looks of the session touch its files | done: `main` `8e6e881c1` |
@@ -37,7 +37,7 @@ At the end: every package on `main` (effects, bosses) or on `enemy-look` (enemie
 | D6 Permissions | me, by `fewer-permission-prompts` | no rule is needed: in the rehearsal no agent met a prompt or a refusal, and in some 60 earlier sessions and agents about 20 calls of thousands were refused. A rule for `python`, `java` or `mvn` would allow any code. A refusal that asks for a fact is answered by looking the fact up and making the call once more, alone | done |
 | D7 Rehearsal, a whole package | me | the Sandling and the Sand Reaver, from two builders on one brief to a fast-forward: every step of the path worked. Effort: the builder at `medium` drew the better Sandling, the one at `high` a slightly better Reaver for a third more tokens and time, so builders run at `medium`. A blind judge, a fresh fixer that fixed all seven findings in one pass, a Fable design review whose findings went into N0a and N0b, a rebase without conflict, base and new timed in turn. Per agent: the table in section 5, "How long" | done |
 | D8 The machine | owner | on mains; sleep and update restarts off; no other session in the main checkout until `report.md` exists. The owner starts the session on Claude Code 2.1.354 or later, fast mode off, with `/model fable` and `/effort high` | |
-| D9 Commit the request, the skills, this plan, the pick | me | all on `main`; the pick is the first commit of `enemy-look` (`docs/features/enemy-look-polish/pick.md`) | done |
+| D9 Commit the request, the skills, this plan, the pick | me | all on `main`; the pick is the first commit of `enemy-look` (`docs/features/shipped/enemy-look-polish/pick.md`) | done |
 
 ## 3. The enemies' direction (D3)
 
@@ -54,7 +54,7 @@ flying and films labelled by pose count; smoothness is judged in the live game f
 The owner picked on 2026-12-22, after marking the merged findings of four blind reviews: **round and smooth in few
 tones**, stone too, planes only for horns, metal and plates; **12 poses, 24 for long strides**; the risen rank parts
 at **two thirds** of the draft's height; the affixes as drafted, the Iron helm and the Armored plate redrawn. The pick
-and its sheets become the first commit of `enemy-look`, under `docs/features/enemy-look-polish/`: the bar every
+and its sheets become the first commit of `enemy-look`, under `docs/features/shipped/enemy-look-polish/`: the bar every
 reviewer compares to. The pick is written as numbers too, so no builder guesses: the poses by the stride's screen
 size, the flier's height band and its shadow's size and tone, the affixes with a body look and their priority, each
 rank's grown part per pilot.
@@ -92,8 +92,8 @@ p99 0.56 of 2. The crowd's Paint p99 is 24.8 ms, already over 24.
 | E5 | The Scorcher's loose captives redrawn as the creatures on the stand: faceted in several tones, seen as a body and not a mask; the Dragon's fire behind it in one layer, not two see-through ones; the body comes and goes as one picture (`ThinningLayer`), never facet by facet (`docs/UI.md` section 8, rule 17). No harness board shows a loose captive: `report.md` lists it as not timed. Reads, not changes: `ScorcherBodies`, `ScorcherCaptives`, `CaptiveCut`. Their break-out, return and what they do stay (owner, 2026-12-22) | family + reviewer | `CaptiveArt` | `session` |
 | S1 | Sheets for the owner, nothing changed: a spell's mark beside its node's pictogram at true size; the Ruby's birds at 1x in play; the Aerie's missile count with the readouts Off | Sonnet | none | |
 | K1 | The Keeper: its health bar marks the health its wind-up returns to (with a test: a figure the player decides on); its glass turns the dunes, laid over a few paints; the chevrons run backwards, from a share the frame build reads as it reads a boss's mood, without frame state kept between frames | single look ×2 | `EnemyBarsFrameBuilder`, `GroundPainter`, `PathMarkerFrameBuilder` | `session`, after E1 |
-| A2 | Enemy audit of every family, each look with the ranks its levels let it have | Sonnet gathers; the picture judge names the weak spots; the orchestrator writes the verdict rows from that text; the owner confirms the touch and redraw rows (section 8) | `docs/features/enemy-look-polish/audit.md` | `enemy-look` |
-| A3 | Boss triage: one contact sheet a boss, each phase at 1x and 2x, body and fight effects; keep, touch or redraw | the picture judge names the weak spots; the orchestrator writes the rows; the owner confirms them with A2's | `docs/features/enemy-look-polish/bosses.md` | `session` |
+| A2 | Enemy audit of every family, each look with the ranks its levels let it have | Sonnet gathers; the picture judge names the weak spots; the orchestrator writes the verdict rows from that text; the owner confirms the touch and redraw rows (section 8) | `docs/features/shipped/enemy-look-polish/audit.md` | `enemy-look` |
+| A3 | Boss triage: one contact sheet a boss, each phase at 1x and 2x, body and fight effects; keep, touch or redraw | the picture judge names the weak spots; the orchestrator writes the rows; the owner confirms them with A2's | `docs/features/shipped/enemy-look-polish/bosses.md` | `session` |
 | BB | Boss bodies where A3 says, in their own `*Being` files, never `td.ui.being`; a boss drawn in a family's file goes with that family's package | Opus per boss or two | the boss's own `*Being` | `session` |
 | BE | Boss fight effects where A3 says, every boss, those players meet most first; packages of one or two bosses that fill any free slot from wave 2 on | Opus per boss or two, reviewer | the boss's `*Art`, `*Aura` | `session` |
 | N0a | Enemy foundation, the mechanics on today's art: one gait row a look (stride, foot lift, poses), read by `BeingSprites` and the design alike, a look without one throwing at start-up, a boss's row beside its entry in `EnemyBeings` and not in its `*Being` file, which BB edits; a planted-foot helper on `BeingPose`; shed matter (grains, rain, sparks) as a mass of its own that grows in and shrinks away and that `EnemyExtents` and `BeingSkeleton` skip, since icons, aim, eggs and bars hang on the body's extent; the picked poses, the 12 among the 24; an unkept pose answered by its neighbour, under coats too; a rim kept as its line alone; the coat shelf sized by the counted demand (16 Mpx), the outline, skeleton and art counts checked against 24 poses; the study's tools `PictureDemand`, `PoseJumps` (matching a part to the nearest of its kind, never by its index, which reports jumps nobody sees), `PictureCost` as `jtd-run` tools; a turn print beside `PoseJumps`: parts that overlap and swap order, and planes that change tone, between neighbouring facings | Opus alone, reviewer | `td.ui.being`, `BeingSprites`, `BeingPose`, `EnemyStrides.java`, the three tools | `enemy-look` |
@@ -344,9 +344,9 @@ was not checked.
 You lead the visual polish session of jTD until every package of the plan is done. You are the owner and long-term
 maintainer of jTD; its design is yours. Technical debt paid today multiplies in value over time.
 
-Read first: docs/plans/visual-polish-session.md (this plan; it binds), docs/features/FEATURE-enemy-look-polish.md and
-the owner's pick (docs/features/enemy-look-polish/pick.md on the branch enemy-look),
-docs/features/FEATURE-board-clarity.md, the skills jtd-visual-polish, jtd-visual-polish-of-tower (its rules on what
+Read first: docs/plans/shipped/visual-polish-session.md (this plan; it binds), docs/features/shipped/FEATURE-enemy-look-polish.md and
+the owner's pick (docs/features/shipped/enemy-look-polish/pick.md on the branch enemy-look),
+docs/features/shipped/FEATURE-board-clarity.md, the skills jtd-visual-polish, jtd-visual-polish-of-tower (its rules on what
 shipped) and jtd-visual-polish-of-enemy, and the section "The board's look" of TODO.md. Memory: agent-cluster-roles,
 visual-polish-go-to, jtd-art-style-the-witness, jtd-boss-visual-threshold, jtd-runs-and-checks,
 jtd-paint-is-outside-the-harness, jtd-git-rules.

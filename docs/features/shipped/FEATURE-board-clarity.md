@@ -1,6 +1,6 @@
 # Feature Request: Board clarity
 
-> **Status: in progress, one family at a time.** The scope was cut on 2026-12-20: the faceted redraw of enemies and
+> **Status: implemented** (2026-12-23). The scope was cut on 2026-12-20: the faceted redraw of enemies and
 > towers is dropped, what has shipped is only listed, and the long record of the review rounds is in git
 > (`git show 55e7b3fbe:docs/features/FEATURE-board-clarity.md`).
 
@@ -12,7 +12,7 @@ dark, calm ground, a crowd whose members can be told apart, and effects of one c
 
 ## Redrawn one family at a time
 
-Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships.
+Each family shipped by the `jtd-visual-polish` skill or a skill built on it.
 
 | Family | State |
 |---|---|
@@ -39,7 +39,16 @@ Each family ships by the `jtd-visual-polish` skill. Its row moves up as it ships
 | The towers' new spells: the Air Strike's plane and the shells it drops, Lightfall's thrown light, the Menhir's stone | Shipped 2026-12-22 |
 | The Rift's spells: the Tether's cord and loop on an enemy and on a tower, the Breach's shattered floor and regrowing crust, the holes it gives back through | Built 2026-12-22, reviewed and fixed; the Breach redrawn the same day |
 | The Bloodstone Aerie's Ice Shockwave: a swell of ruby ice that swallows what it passes | Shipped 2026-12-22 |
-| The Aerie's nest and birds, and what is left over | Not started |
+| The Aerie's nest and birds, and what is left over | Shipped: the nest's gauge, its hollow places and the missile from the spire's tip 2026-12-21, with the Aerie's polish; the Ruby's ember birds 2026-12-22 |
+| A tower's own moments (jam, leaving the cell, placement, range, selection) and a crit's star | Shipped 2026-12-22 |
+| An enemy caster's strike at the towers | Shipped 2026-12-22 |
+| The Stormcaller's coil under its dish, and the Hexer's picks, told by their claws | Shipped 2026-12-22 |
+| The Obelisk: its rune lit in steps, its stone against dark floors | Shipped 2026-12-22 |
+| The Scorcher's loose captives, as the creatures they are on its stand | Shipped 2026-12-22 |
+| A spell's pip under its tower, as the spell's own picture: its tile's or its node's | Shipped 2026-12-22 |
+| The Keeper's wind-up: the mark on its health bar, the dunes turned and the lanes' chevrons run backward | Shipped 2026-12-22 |
+| The bosses' fight effects: the Keeper, the Haunting, the Monolith, the Colossus, the Molten Core, Talos's shell, the Storm Twins, the Warden, the Untouchable, the Grandmaster, the Vigil, the Citadel, the Last Lap, the Long Winter, the Regrowth, the Pilgrimage, the Blackout, the Caldera, the Landslide | Shipped 2026-12-22 |
+| The enemies: every look round and smooth, ranks as growth, affixes on the body | Shipped 2026-12-23, by `FEATURE-enemy-look-polish.md` |
 
 Weak neighbours seen while the towers' new spells were polished: a Mortar blast's ground covers a Menhir standing in
 it whole; a sold Obelisk's stones, and every stone at a wave's end, go at once.
@@ -86,7 +95,7 @@ Shipped; what the requester settled, all on 2026-12-20:
 
 ### 4. The Burst's lightning and clouds
 
-Shipped by the tower polish (`shipped/tower-visual-polish/burst.md`, shots and abilities):
+Shipped by the tower polish (`tower-visual-polish/burst.md`, shots and abilities):
 
 - ✅ The jumps of an Arc and the bolts of a Shockwave and a Storm Cloud are one flat jagged band with a white heart.
 - ✅ The Thunderstrike's and the Storm Cloud's clouds are one flat storm cut, lit beneath as it strikes; the stone in
@@ -94,7 +103,7 @@ Shipped by the tower polish (`shipped/tower-visual-polish/burst.md`, shots and a
 
 ### 5. Hex of Doom
 
-Shipped 2026-12-21 by the tower polish (`shipped/tower-visual-polish/burst.md`, abilities).
+Shipped 2026-12-21 by the tower polish (`tower-visual-polish/burst.md`, abilities).
 
 - ✅ **The head grows out of the rim** in the last moment before the Doom pays out: horns rise from the aura, jaws form
   round the enemy, snap shut and fade. No bones and no daze. A Doom ended early snaps at once.
@@ -109,8 +118,9 @@ Shipped 2026-12-21 by the tower polish (`shipped/tower-visual-polish/burst.md`, 
   - ✅ The eggs go, and the missiles show as a gauge at the tower's foot: a pip per place in its missile's colour,
     hollow when empty, filling while it hatches.
   - ✅ The bowl goes too. A missile leaves from the spire's tip, which lights while a Release waits.
-  - ❔ Whether the count still shows with the readouts Off, as the nest does today.
+  - ✅ The count hides with the readouts Off, as every gauge does (2026-12-22).
 - **The Ruby tower's birds** look like stray sparks, not birds.
+  - ✅ Redrawn as ember birds with wings that beat (2026-12-22).
 - ✅ **The reload steam** is thin flat blades off the nozzle, the way the Mortar's pump hisses (2026-12-21).
 
 ### 7. A boss's light and the moments of its fight
@@ -175,7 +185,8 @@ review the same day.
 ## Out of scope
 
 - **The look of enemies and towers** (2026-12-20): no faceted bodies, no new plinths, no gem lamps. Only a body's size,
-  the Aerie's nest and the four bosses of section 8 change. A tower's look is `shipped/FEATURE-tower-visual-polish-flat.md`'s.
+  the Aerie's nest and the four bosses of section 8 change. A tower's look is `FEATURE-tower-visual-polish-flat.md`'s.
+  `FEATURE-enemy-look-polish.md` reopened the enemies' look and shipped it.
 - Any number of the game: damage, ranges, prices.
 - Panels, the toolbar and the art of the level select.
 
@@ -187,7 +198,7 @@ review the same day.
 
 ## Art
 
-In `docs/features/board-clarity-art/`; mocks for discussion, not the final look.
+In `docs/features/shipped/board-clarity-art/`; mocks for discussion, not the final look.
 
 | File | What it shows |
 |---|---|

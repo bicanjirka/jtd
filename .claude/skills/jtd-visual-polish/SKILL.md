@@ -23,7 +23,7 @@ hold up.
    one line. Look at its neighbours too: redraw small ones that clash with the new look and name them in the commit and
    the report; only point out larger ones. Ask first whether it should be there at all: what no player acts on, tells
    two things apart by or needs as the cause of something seen is a candidate to remove, not to redraw, and removing
-   it is the owner's yes. What this skill has shipped (`docs/features/FEATURE-board-clarity.md`, "Redrawn one family at
+   it is the owner's yes. What this skill has shipped (`docs/features/shipped/FEATURE-board-clarity.md`, "Redrawn one family at
    a time") is not redone: new work is built round it, and a change to its shape, colours or timing is the owner's yes.
 2. **Write the brief**: what each thing must *say* (what it is, how strong, where it reaches), what stays (rules, radii, timing the
    game decides), what it is judged by. Give the aim, not the shapes: whoever draws it invents the look.
@@ -172,6 +172,6 @@ several times over so that its picture is kept, and compare the pixels. A differ
 ## Report
 
 Films of old beside new, a sheet of seeds, one clip in play; what each kind says now; times before and after; what is
-weakest; what was not checked; weak neighbours seen on the way. `docs/features/FEATURE-board-clarity.md`, "Redrawn one family at a
+weakest; what was not checked; weak neighbours seen on the way. `docs/features/shipped/FEATURE-board-clarity.md`, "Redrawn one family at a
 time", takes the family's new state and those neighbours.
 Give the family its cells in `jtd-run`'s `families.py` (`ROWS`), run it, and judge the family on that sheet of all that shipped.

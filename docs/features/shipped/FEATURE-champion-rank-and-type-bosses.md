@@ -65,7 +65,7 @@ board is a known cost.
 
 ## Interconnections
 
-- **Board clarity** (`FEATURE-board-clarity.md`, in progress): the Champion badge and each boss's look are board
+- **Board clarity** (`FEATURE-board-clarity.md`, implemented since): the Champion badge and each boss's look are board
   signals and art; they follow whatever that request settles for badges and silhouettes. The requester wants that
   request to return to flat pictograms like the round skulls (B2); at the `look-flat` tag the board's Boss badge was
   itself a flat skull.

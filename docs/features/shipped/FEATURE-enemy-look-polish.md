@@ -1,7 +1,7 @@
 # Feature Request: Enemy look polish
 
-> **Status: requested 2026-12-21.** Prepared with the owner and worked in one long session by `docs/plans/visual-polish-session.md` and the
-> `jtd-visual-polish-of-enemy` skill.
+> **Status: implemented** (2026-12-23). Requested 2026-12-21, prepared with the owner and worked in one session by
+> `docs/plans/shipped/visual-polish-session.md` and the `jtd-visual-polish-of-enemy` skill.
 
 ## Summary
 
@@ -34,7 +34,7 @@ allowed where the audit argues for it, but is not the aim.
   the size. The body's draw record carries no affix.
 - Fliers hover (`BeingSketch.hover`) at heights that differ by family, each with a ground shadow.
 - Nothing measures foot-slip, pose changes a second or kept pixels, and the harness has no enemy crowd.
-- `TODO.md`, "The enemies' bodies predate the flat style", is this request's entry.
+- `TODO.md`, "The enemies' bodies predate the flat style", was this request's entry.
 
 ## What this feature adds
 
@@ -56,7 +56,7 @@ Out of scope: any number of the game; the radius the game reads; panels; a boss'
 
 - `FEATURE-board-clarity.md`: the crowd's sizes, bars, belts, badges and signs shipped there and are built round; its
   "Out of scope" line on enemies is overruled by this request.
-- `shipped/FEATURE-tower-visual-polish-flat.md`: the towers share the painter; nothing here changes how a tower looks.
+- `FEATURE-tower-visual-polish-flat.md`: the towers share the painter; nothing here changes how a tower looks.
 - `FEATURE-player-spells.md`: merged before the session.
 
 ## Constraints and open risks
@@ -98,7 +98,7 @@ Owner, 2026-12-22, after the speed study and the drafts:
 - **Motion:** 12 stride poses with a stride fitted to each design, 24 where the stride is long on screen; 32 facings;
   the room for coated pictures raised to fit them.
 - **The Minotaur's walk** gets the planted stride too; the rest of it stays as shipped.
-- **The pick** is written as numbers in `docs/features/enemy-look-polish/pick.md` on `enemy-look`, with the must-fix faults and
+- **The pick** is written as numbers in `enemy-look-polish/pick.md`, with the must-fix faults and
   what is no fault; the session does everything, the owner steering while awake.
 
 Measured on 2026-12-21 (`td.PerformanceHarness`, the `enemies` crowd and the speed study's spikes): the flat material
@@ -111,14 +111,23 @@ at any pose count; the Sand Reaver's half as much.
 
 | Family | Looks | Audit | Drawn | Reviewed | Merged |
 |---|---|---|---|---|---|
-| Soldiers (`HostSoldierBeings`) | Walker, Knight, Mender, Runner, Juggernaut, Courier, Skirmisher, Templar, Relay | | | | |
-| Beasts (`HostBeastBeings`) | Golem, Ghost, Mite, Salamander, Yeti, Magma | | | | |
-| Hive (`HiveBeings`) | Drone, Hive Guard, Brood Nurse, Larva, Cocoon, Hornet | | | | |
-| Sands (`SandsBeings`) | Sandling, Timekeeper, Glass Sentinel, Sand Reaver; the Keeper (a boss) | | | | |
-| Storm (`StormBeings`) | Raincloud, Raindrop, Gale; the flat Thunder and Lightning are not touched | | | | |
-| Rift (`RiftBeings`) | Eclipse, Mirage, Mirror Image, Herald | | | | |
-| Forge and Bronze (`ForgeBeings`, `BronzeBeings`) | Ember, Bronze Bull; the Colossus and the Molten Core (bosses) | | | | |
-| Bosses not yet flat | own `*Being` files and the family files above | | | | |
+| Soldiers (`HostSoldierBeings`) | Walker, Knight, Mender, Runner, Juggernaut, Courier, Skirmisher, Templar, Relay | 2026-12-22 (`enemy-look-polish/audit.md`) | 2026-12-22 | two blind rounds, each mended | 2026-12-23 |
+| Beasts (`HostBeastBeings`) | Golem, Ghost, Mite, Salamander, Yeti, Magma | 2026-12-22 (`enemy-look-polish/audit.md`) | 2026-12-22 | two blind rounds, each mended | 2026-12-23 |
+| Hive (`HiveBeings`) | Drone, Hive Guard, Brood Nurse, Larva, Cocoon, Hornet | 2026-12-22 (`enemy-look-polish/audit.md`) | 2026-12-22 | two blind rounds, each mended | 2026-12-23 |
+| Sands (`SandsBeings`) | Sandling, Timekeeper, Glass Sentinel, Sand Reaver; the Keeper (a boss) | 2026-12-22 (`enemy-look-polish/audit.md`) | 2026-12-22 | two blind rounds, each mended | 2026-12-23 |
+| Storm (`StormBeings`) | Raincloud, Raindrop, Gale; the flat Thunder and Lightning are not touched | 2026-12-22 (`enemy-look-polish/audit.md`) | 2026-12-22 | two blind rounds, each mended | 2026-12-23 |
+| Rift (`RiftBeings`) | Eclipse, Mirage, Mirror Image, Herald | 2026-12-22 (`enemy-look-polish/audit.md`) | 2026-12-22 | two blind rounds, each mended | 2026-12-23 |
+| Forge and Bronze (`ForgeBeings`, `BronzeBeings`) | Ember, Bronze Bull; the Colossus and the Molten Core (bosses) | 2026-12-22 (`enemy-look-polish/audit.md`) | 2026-12-22 | two blind rounds, each mended | 2026-12-23 |
+| Bosses not yet flat | own `*Being` files and the family files above; triaged in `enemy-look-polish/bosses.md` (keep, touch, redraw): the Keeper, the Colossus and the Molten Core redrawn with their families, the Minotaur's walk planted, the others' fight effects touched boss by boss | 2026-12-22 (`enemy-look-polish/bosses.md`) | 2026-12-22 | two blind rounds, each mended | 2026-12-23 |
+
+The Walker, the Golem and the Drone were the pilots.
+
+## What shipped beside the request
+
+- An affix pass: Exalted's jade in a pale edge of its own, the Iron crest ending at the nape, helms seated clear of
+  the eyes.
+- The weak spots left are entries in `TODO.md`, "The board's look".
+- On the smallest bodies an affix is told by its pip alone.
 
 ## Open questions
 

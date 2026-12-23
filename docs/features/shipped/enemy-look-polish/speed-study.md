@@ -2,7 +2,7 @@
 
 > Measured on 2026-12-21 and 22 on throwaway branches (`spike/d2-all`, one commit a spike), base and spikes in turn,
 > no agent alive. The request is `FEATURE-enemy-look-polish.md`; the session that uses it is
-> `docs/plans/visual-polish-session.md`.
+> `docs/plans/shipped/visual-polish-session.md`.
 
 ## What it decided
 

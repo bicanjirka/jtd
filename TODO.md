@@ -172,7 +172,7 @@ its face covered by the gun.
 ### Weak spots of the player spells' looks
 
 Left after the player spells' polish (`docs/plans/shipped/player-spells/looks.md`; the aims' and the Rift's are in
-`docs/features/FEATURE-board-clarity.md`, sections 9 and 10):
+`docs/features/shipped/FEATURE-board-clarity.md`, sections 9 and 10):
 
 - every Menhir cracks alike, and its last wear step darkens it more than its rune's light explains;
 - a Menhir, like the Obelisk's own stones, is gone at once when a wave ends or its Obelisk is sold;
@@ -326,15 +326,6 @@ At 1x the part an affix lays on a body is not read on these, and the pip over th
 - **Where:** `td/ui/enemy/AffixLooks.java` and the seat each look gives it.
 - **Approach:** leave the pip to tell it there, or the overlay under "Feature ideas"; a larger part would hide the
   body's own.
-
-### Board clarity waits for two answers
-
-`docs/features/FEATURE-board-clarity.md` has one row left, "The Aerie's nest and birds, and what is left over", most of
-which the Aerie's polish of 2026-12-21 did (the gauge of crystals, hollow empty places, missiles from the tip).
-
-- **Where:** the request's section 6 and its table.
-- **Approach:** the owner answers: whether the Aerie's weak spots above belong to the request or stay here; and whether
-  the bosses' fight effects below are in its scope or out of it. Then fill the row and move the request to `shipped/`.
 
 ### The bosses' fight effects predate the flat style
 
@@ -523,6 +514,13 @@ is wrong, the document says in which order it is paid.
 **Approach:** accepted, not to be paid: `td.TowerDefense` (`fanOut` 40) is the composition root of the window and
 what is left is wiring; `td.ui.render.DrawHeight` (`fanOut` 59) has one exhaustive switch over every draw record as
 its job. Their lines stay as the record of the exception; do not add to either.
+
+### Three tower painters each keep a being's art id their own way
+
+**Where:** `WorkSprites.Kept`, `MenhirArt.Kept`, `CaptiveArt.Kept` in `td.ui.tower`: each maps a `Being` to its art id
+by identity and empties the map when `BeingPictures.idsForgotten()` moves, in lines copied from one another.
+**Approach:** `BeingPictures` answers a being's art id by identity itself and forgets them with its own, so the three
+drop their maps; `BeingSprites.Kept`, which keys by pose, stays.
 
 ### `FakeEnemyMob` is one fake for every role
 
