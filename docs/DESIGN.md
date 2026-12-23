@@ -105,7 +105,7 @@ What each package hides today:
 | `ui.hud` | how the game is operated: the screen, its panels, the readouts, the dev panel |
 | `sound.scene` | what a moment's sound consists of, as values |
 | `sound.listen` | where in the world each sound is read |
-| `sound.mix` | what is heard of a scene: policy, arithmetic |
+| `sound.mix` | what is heard of a scene: policy, music, arithmetic |
 | `sound.play` | the machine: files, decoder |
 | `util` | thread, tick and chance primitives, and the startup failure |
 | `key` | the game's keys as values, apart from the keyboard events that carry them |

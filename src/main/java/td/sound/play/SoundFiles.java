@@ -2,6 +2,7 @@ package td.sound.play;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import td.sound.mix.MusicSets;
 import td.sound.mix.Sample;
 import td.sound.scene.Cue;
 import td.util.GameStartupException;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Finds the takes of a sound by its name: {@code <name>.<take>.<extension>}, the takes counted from 1 without a gap, in the
@@ -67,12 +69,13 @@ public final class SoundFiles {
     /**
      * @param builtIn finds a file of the game by its full name
      * @param tried   finds a file that is to be tried, in the same way
-     * @throws GameStartupException where a cue has no first take among the built-in ones
+     * @throws GameStartupException where a cue or a stem of the music has no first take among the built-in ones
      */
     SoundFiles(Function<String, Optional<URL>> builtIn, Function<String, Optional<URL>> tried) {
         this.builtIn = builtIn;
         this.tried = tried;
-        List<String> silent = Arrays.stream(Cue.values()).map(Cue::id).filter(name -> take(name, 1, builtIn).isEmpty()).toList();
+        List<String> silent = Stream.concat(Arrays.stream(Cue.values()).map(Cue::id), MusicSets.inGame().files().stream())
+                .filter(name -> take(name, 1, builtIn).isEmpty()).toList();
         if (!silent.isEmpty()) {
             throw new GameStartupException("No file for the first take of the sounds " + String.join(", ", silent));
         }

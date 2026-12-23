@@ -245,7 +245,7 @@ fields of `SoundLog` that the EDT shares ("Threading"). None knows a thread, a f
 | `SoundRequest` | sealed interface | `Refused`, `Play(Cue)`, `Reload` | 30 | 2 |
 | `SoundLog` | class | the last 128 cues, played or not, with the reason: "played", "not loaded", "no voice free" and a loop's "ended" in phase 2, those of `CueAdmission` from phase 4 on. Also whether anyone watches, and how many blocks came late | 90 | 2 |
 | `CueAdmission` | class | which of the starts is heard, which waits, why one is not; each cue's places and the crowd's count; the clock of the hush | 340 | 4 |
-| `ScatterClock` | class | when what is scattered falls, by a hash and no chance; lets go of what plays of it as its cue leaves the scene | 60 | 4 |
+| `ScatterClock` | class | when what is scattered falls, by a hash and no chance; lets go of what plays of it as its cue leaves the scene | 85 | 4 |
 | `BusLevels` | class | ducking, pause, standstill and the hush, bus by bus. It asks `Situation.isPaused()`, never the speed | 130 | 4 |
 | `LowPass` | class | the pause's filter | 75 | 4 |
 | `MusicSet` | record | tempo, bar, and per `MusicState` the gain of each stem | 70 | 9 |

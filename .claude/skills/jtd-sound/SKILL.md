@@ -200,4 +200,5 @@ java -Djtd.sound.folder=target/sound/tried -cp "$CP" td.SoundPreview scene=TakeR
 - **To try a take in the game's mix**, lay it as `<sound>.1.wav` in a folder and name that folder with `-Djtd.sound.folder=`. It takes the place of all the game's takes of that sound.
 - **Look at the render** with `sounds.py`, as at any WAV. Its flags are made for one sound: silence in front and behind is no fault here.
 - **A loop in the list** has a line as it begins, as it comes back before it has faded, and as it ends; its start and its end have lines of their own, under the names of their files. One that finds no voice says so once, however long it waits.
+- **The music in the list** has a line as it goes over to another state, named `mus.<state>` (`mus.calm`, `mus.back`, `mus.silent`), at the frame of the change. Each stem has lines like a loop's, under the name of its file (`mus.ridge.bed`); one that only gets louder or softer has none.
 - `not loaded` in the list is a sound that plays once and whose file could not be read (the log above says why), or whose sample a script holds back. A loop without its file, or a start or an end without one, has no line.

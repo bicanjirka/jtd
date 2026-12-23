@@ -2,6 +2,7 @@ package td.sound.mix;
 
 /** The parts of the mix, each with a gain of its own. */
 enum SoundBus {
+    /** Its stems fade as their set says, since how long that takes hangs on the state they go to. */
     MUSIC(0.3, 0.15),
     AMBIENCE(3, 3),
     /** What the game does. */
@@ -17,12 +18,12 @@ enum SoundBus {
         this.fadeOut = Sample.framesIn(fadeOutSeconds);
     }
 
-    /** How long a loop on it takes to come, in frames. */
+    /** How long a loop that a cue's row puts on it takes to come, in frames. */
     int fadeIn() {
         return this.fadeIn;
     }
 
-    /** How long a loop on it takes to go, in frames. */
+    /** How long a loop that a cue's row puts on it takes to go, in frames. */
     int fadeOut() {
         return this.fadeOut;
     }

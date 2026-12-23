@@ -2,6 +2,7 @@ package td.sound.mix;
 
 import td.sound.scene.Cue;
 import td.sound.scene.CueKind;
+import td.sound.scene.Situation;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
@@ -35,6 +36,7 @@ public final class SoundDesk {
     private final CueAdmission admission;
     private final ScatterClock scatter;
     private final LoopPlayer loops;
+    private final MusicPlayer music;
     private final BusLevels buses = new BusLevels(this.mixer);
     /** What is to start with the next block. */
     private final List<Sounding> starts = new ArrayList<>(STARTS_AT_MOST);
@@ -46,6 +48,7 @@ public final class SoundDesk {
         this.admission = new CueAdmission(this.rules, this.follower, this.mixer, log);
         this.scatter = new ScatterClock(this.rules, this.follower, this.admission, samples, log);
         this.loops = new LoopPlayer(this.rules, this.follower, this.takes, this.mixer, samples, log);
+        this.music = new MusicPlayer(MusicSets.inGame(), this.mixer, samples, log);
     }
 
     /** Takes in a request, for the next block. */
@@ -63,8 +66,8 @@ public final class SoundDesk {
     /**
      * Makes the next block, of {@link #BLOCK_BYTES}. In this order, each step a statement of its own: what was asked for
      * since the last block is in the starts already; the scene adds to them; as another game begins, what still plays once
-     * is let go; what is scattered falls; those that are to be heard are left; they start; the loops follow; the gains are
-     * set; the voices are summed.
+     * is let go; what is scattered falls; those that are to be heard are left; they start; the loops follow; the music
+     * follows, and ends where no scene comes any more; the gains are set; the voices are summed.
      *
      * @param scene the newest scene, the same object while there is no newer one
      */
@@ -77,6 +80,7 @@ public final class SoundDesk {
         this.admission.admit(this.starts, scene, bank, this.frame);
         this.start(bank);
         this.loops.follow(bank, BusLevels.Stand.of(scene.situation(), this.admission.isHushed()), this.frame);
+        this.music.follow(this.follower.isStale() ? Situation.menu() : scene.situation(), bank, this.frame);
         this.buses.follow(scene.situation(), levels, this.admission.isCalling(), this.admission.isHushed());
         this.mixer.mix(block);
         this.endBlock();

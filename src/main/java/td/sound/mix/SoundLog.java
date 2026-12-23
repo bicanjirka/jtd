@@ -22,7 +22,7 @@ public final class SoundLog {
         PLAYED("played"),
         NOT_LOADED("not loaded"),
         NO_VOICE("no voice free"),
-        /** Its cue is listed no more, and what sounds of it fades. */
+        /** It is wanted no more and what sounds of it fades: a cue that is listed no more, a stem of the music. */
         ENDED("ended"),
         /** The start or the end of a loop that is itself silent for now. */
         LOOP_SILENT("its loop is silent now"),
@@ -57,10 +57,11 @@ public final class SoundLog {
     }
 
     /**
-     * One sound.
+     * One sound, or one change of what the music does.
      *
      * @param frame the first frame it is heard in, or would have been, counted from the first block on
-     * @param name  a cue's id, or what else is played by its files' name
+     * @param name  a cue's id, what else is played by its files' name, a stem of the music too, or the state the music
+     *              went to
      */
     public record Entry(long frame, String name, SoundSource source, Outcome outcome) {
     }

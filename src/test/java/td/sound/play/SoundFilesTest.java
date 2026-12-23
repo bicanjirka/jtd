@@ -4,7 +4,9 @@ import ch.qos.logback.classic.Level;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import td.fixtures.CapturedLog;
+import td.sound.mix.MusicSets;
 import td.sound.scene.Cue;
+import td.sound.scene.CueKind;
 import td.util.GameStartupException;
 
 import java.io.IOException;
@@ -12,9 +14,11 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -29,6 +33,13 @@ class SoundFilesTest {
     private static final Function<String, Optional<URL>> NONE = _ -> Optional.empty();
     private static final String NAME = Cue.values()[0].id();
     private static final Pattern TAKE = Pattern.compile("(?<name>.+)\\.\\d+\\.(wav|ogg)");
+
+    /** The one file of the folder that is no sound. */
+    private static final String NOTICES = "NOTICES.txt";
+
+    /** Shipped for a fight whose music nobody plays yet: each leaves this list as a set names it. */
+    private static final List<String> NOT_PLAYED_YET = List.of("mus.twins.base", "mus.twins.end", "mus.twins.fury", "mus.twins.hold",
+            "mus.twins.intro", "mus.twins.lightning", "mus.twins.thunder");
 
     @TempDir
     private Path folder;
@@ -57,6 +68,17 @@ class SoundFilesTest {
 
         assertThat(takes).isNotEmpty()
                 .allSatisfy((name, count) -> assertThat(files.builtIn(name)).as(name).hasSize(count.intValue()));
+    }
+
+    @Test
+    void everyFileBelongsToACueOrToAStemOfTheMusic() throws IOException, URISyntaxException {
+        Stream<String> ofCues = Arrays.stream(Cue.values())
+                .flatMap(cue -> cue.kind() == CueKind.LOOP ? Stream.of(cue.id(), cue.startId(), cue.endId()) : Stream.of(cue.id()));
+        Set<String> owned = Stream.concat(ofCues, MusicSets.inGame().files().stream()).collect(Collectors.toSet());
+
+        assertThat(namesOfFiles().stream().distinct().filter(name -> !owned.contains(name)))
+                .containsExactlyInAnyOrderElementsOf(NOT_PLAYED_YET);
+        assertThat(files().stream().filter(file -> !TAKE.matcher(file).matches())).containsExactly(NOTICES);
     }
 
     /** Which is an error where a file holds fewer frames than it states. */
@@ -109,9 +131,13 @@ class SoundFilesTest {
 
     /** The names of the sounds the game has files for, each as often as it has takes. */
     private static List<String> namesOfFiles() throws IOException, URISyntaxException {
+        return files().stream().map(TAKE::matcher).filter(Matcher::matches).map(take -> take.group("name")).toList();
+    }
+
+    /** What lies in the folder of the sounds, whatever it is. */
+    private static List<String> files() throws IOException, URISyntaxException {
         try (Stream<Path> files = Files.list(Path.of(SoundFiles.class.getResource("/sound").toURI()))) {
-            return files.map(file -> TAKE.matcher(file.getFileName().toString())).filter(Matcher::matches)
-                    .map(take -> take.group("name")).toList();
+            return files.map(file -> file.getFileName().toString()).toList();
         }
     }
 }

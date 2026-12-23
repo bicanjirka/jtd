@@ -193,8 +193,8 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 ## Phase 4: who is heard
 
 - **After it:** gaps, caps, waiting, ducking, the pause, the standstill, the Nuke's silence, the far thunder's times.
-- **Makes** (4 types, 605 lines): `td/sound/mix/CueAdmission.java`, `ScatterClock.java`, `BusLevels.java`, `LowPass.java`; `CueAdmissionTest` (190); five scene scripts, a file each, in the preview's `scripts/`.
-- **Edits:** `SoundDesk` (steps 3 and 6), `SoundMixer` (the filter in step 7; a one-shot that is held, where a cap needs one), `SoundLog` (the reasons of `CueAdmission`), `LoopPlayer` (how loud the loops of the effects bus are for now, told by `BusLevels`), `SceneFollower` (one query: whether the scattered cue is listed).
+- **Makes** (4 types, 605 lines): `td/sound/mix/CueAdmission.java`, `ScatterClock.java`, `BusLevels.java`, `LowPass.java`; `CueAdmissionTest` (190); six scene scripts, a file each, in the preview's `scripts/`.
+- **Edits:** `SoundDesk` (steps 3 and 6), `SoundMixer` (the filter in step 7; a one-shot that is held, where a cap needs one), `SoundLog` (the reasons of `CueAdmission`), `LoopPlayer` (how loud the loops of the effects bus are for now, told by `BusLevels`), `SceneFollower` (one query: whether the scattered cue is listed); `td/util/SeedScrambler.java`, the one scramble that `RandomSource`, the takes and the thunder's times share.
 - **Needs:** 2. Scene scripts give it every case, so it needs no reader.
 - **Proved by:** the test, and five scripts:
 
