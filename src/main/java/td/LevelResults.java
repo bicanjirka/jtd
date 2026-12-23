@@ -31,6 +31,7 @@ final class LevelResults {
         BuiltTowers built = world.towers().built();
         TowerTotals all = built.all();
         return LevelResult.of(round.phase() == RoundState.Phase.WON, headline(world, round))
+                .withDecidedAt(gameTime)
                 .withTowers(byType(all, built.sold()))
                 .withMvp(mvp(world, built.standing()))
                 .withBosses(world.enemies().bossRows(gameTime))

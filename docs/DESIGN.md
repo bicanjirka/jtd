@@ -103,6 +103,8 @@ What each package hides today:
 | `ui.upgrade` | how a tower's tree is shown and bought from |
 | `ui.board` | how a frame is put together and painted |
 | `ui.hud` | how the game is operated: the screen, its panels, the readouts, the dev panel |
+| `sound.scene` | what a moment's sound consists of, as values |
+| `sound.listen` | where in the world each sound is read |
 | `util` | thread, tick and chance primitives, and the startup failure |
 | `key` | the game's keys as values, apart from the keyboard events that carry them |
 | `world` | which collaborators exist, and the level they are loaded with |
@@ -134,7 +136,7 @@ flowchart BT
     values["values and rules: stat, economy, effect, tower.ability"]
     actors["actors and the world: enemy, tower, projectile, zone, cell, wave, result, spell, world"]
     content["content and saves: level, save"]
-    outside["outside: td (engine, loop), dev, ui, balance"]
+    outside["outside: td (engine, loop), dev, ui, sound, balance"]
     values --> leaves
     actors --> values
     content --> actors

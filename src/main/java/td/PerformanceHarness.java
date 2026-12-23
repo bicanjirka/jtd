@@ -42,7 +42,8 @@ import java.util.stream.Collectors;
  * over, and reports tick time, frame-build time and allocation per frame, and paints every twentieth frame it builds on
  * the event dispatch thread, as the live board would, to time the paint. Each measured pass plays the same seeded game,
  * so its passes differ only by what else the machine does: a figure is judged by the median of the passes' p99, printed
- * with their spread. A tool run on demand, not a test.
+ * with their spread. A tool run on demand, not a test. A frame build is timed as the whole {@link RenderPulse} it is part
+ * of, the sound scene with it.
  * <p>
  * Every few ticks, about as often as the live game's render pulse comes at super-fast speed, it times a pulse of the side
  * panels on the event dispatch thread and the paint of them ({@link PanelPulseTimer}), with a tower of each type and
@@ -178,6 +179,7 @@ public final class PerformanceHarness {
         GameEngine engine = HarnessLoadout.newGame();
         BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, Optional::empty, List::of, engine::getCurrentWaveIndex);
         renderer.damageNumbers().setMode(this.flags.numbers());
+        RenderPulse<RenderFrame> pulse = new RenderPulse<>(engine, renderer::buildFrame, RenderFrame::askedMood);
         HarnessPlay play = this.loadout.begin(engine);
         this.panels.begin(engine.getGameWorld());
         measured.towers = engine.getTowers().size();
@@ -198,7 +200,7 @@ public final class PerformanceHarness {
             engine.doTick(time);
             measured.ticks.add(System.nanoTime() - start);
             standstill.advance(clock);
-            RenderFrame frame = this.build(renderer, engine, time, clock, measured.played);
+            RenderFrame frame = this.build(pulse, time, clock, measured.played);
             if (another) {
                 this.panels.select(selected, frame);
             }
@@ -206,16 +208,16 @@ public final class PerformanceHarness {
                 this.paint(frame, tick, measured.plays, measured.played);
             }
             if ((before + tick) % PULSE_EVERY == 0) {
-                PanelPulseTimer.Taken pulse = this.panels.pulse(frame);
-                measured.panelRefreshes.add(pulse.refresh());
-                measured.panelPaints.add(pulse.paint());
-                measured.pulses.add(measured.plays + 1, tick, pulse);
+                PanelPulseTimer.Taken taken = this.panels.pulse(frame);
+                measured.panelRefreshes.add(taken.refresh());
+                measured.panelPaints.add(taken.paint());
+                measured.pulses.add(measured.plays + 1, tick, taken);
             }
             measured.notePeaks(engine, renderer);
             while (standstill.isOn() && measured.mayHoldMore()) {
                 clock += SECONDS_PER_HELD_FRAME;
                 standstill.advance(clock);
-                this.paint(this.build(renderer, engine, time, clock, measured.held), tick, measured.plays, measured.held);
+                this.paint(this.build(pulse, time, clock, measured.held), tick, measured.plays, measured.held);
             }
         }
         measured.game.endPlay(engine, tick);
@@ -232,10 +234,11 @@ public final class PerformanceHarness {
         return next;
     }
 
-    private RenderFrame build(BoardRenderer renderer, GameEngine engine, int time, double clock, FrameSamples into) {
+    /** The frame of a whole render pulse, timed with all else a pulse does. */
+    private RenderFrame build(RenderPulse<RenderFrame> pulse, int time, double clock, FrameSamples into) {
         long bytesBefore = this.threads.getCurrentThreadAllocatedBytes();
         long start = System.nanoTime();
-        RenderFrame frame = renderer.buildFrame(time, 0.5, clock, engine.inspectSelectedEnemy());
+        RenderFrame frame = pulse.run(0, time, 0.5, clock, 1).frame();
         into.builds.add(System.nanoTime() - start);
         into.bytes.add(this.threads.getCurrentThreadAllocatedBytes() - bytesBefore);
         return frame;

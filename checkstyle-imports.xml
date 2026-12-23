@@ -11,6 +11,10 @@
 <import-control pkg="td" strategyOnMismatch="allowed">
     <disallow pkg="javax.swing"/>
     <disallow pkg="java.awt"/>
+    <!-- Sound is heard at the edge, and nothing below the edge knows it. -->
+    <disallow pkg="javax.sound"/>
+    <disallow pkg="de.jarnbjo"/>
+    <disallow pkg="td.sound"/>
     <!-- Nothing below the outside layer knows the UI, the balance tools or the engine. -->
     <disallow pkg="td.ui"/>
     <disallow pkg="td.balance"/>
@@ -204,6 +208,22 @@
         <allow pkg="td" exact-match="true"/>
         <allow pkg="td.level"/>
     </subpackage>
+    <!-- What the game sounds like: described from the world, then played. The game never knows it is heard. -->
+    <subpackage name="sound">
+        <subpackage name="scene">
+            <allow pkg="td.sound.scene"/>
+            <allow pkg="td.board"/>
+            <allow pkg="td.util"/>
+            <disallow pkg="td"/>
+        </subpackage>
+        <subpackage name="listen">
+            <allow pkg="td.sound.listen"/>
+            <allow pkg="td.sound.scene"/>
+            <disallow pkg="td.sound"/>
+            <disallow pkg="td.dev"/>
+            <disallow pkg="td.save"/>
+        </subpackage>
+    </subpackage>
     <!--
       The UI, one package per subject, each importing only those below it: render, paint, being, enemy, tower, control,
       sheet, upgrade, board, hud. A frame is described on the game loop and painted on the EDT: in every package, what builds
@@ -392,8 +412,16 @@
             </file>
         </subpackage>
     </subpackage>
-    <file name="GameEngine|LevelBuilder|LoopDriver|RoundState" regex="true">
+    <file name="GameEngine|LevelBuilder|RoundState" regex="true">
         <allow pkg="td.level"/>
+    </file>
+    <file name="LoopDriver">
+        <allow pkg="td.level"/>
+        <allow pkg="td.sound.scene"/>
+    </file>
+    <file name="RenderPulse">
+        <allow pkg="td.sound.listen"/>
+        <allow pkg="td.sound.scene"/>
     </file>
     <file name="Main">
         <allow pkg="javax.swing"/>

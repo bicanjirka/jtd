@@ -73,6 +73,11 @@ public class GameLoop implements Runnable {
         return this.animationSeconds;
     }
 
+    /** How many times faster than normal the ticks come; 0 while paused. Any thread. */
+    double speedMultiplier() {
+        return this.speedMultiplier;
+    }
+
     public void setSpeed(TickSpeed speed) {
         LOG.info("Tick speed changed: {} ticks/s ({}x)", speed.ticksPerSecond(), speed.multiplier());
         this.speedMultiplier = speed.multiplier();

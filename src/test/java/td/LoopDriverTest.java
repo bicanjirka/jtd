@@ -52,7 +52,7 @@ class LoopDriverTest {
         Tower sold = TowerFixtures.tower(TowerFactory.Type.SNIPER, engine.getGameWorld(), 0, 0);
         roster.add(sold);
         LoopDriver<List<Departure>> driver = new LoopDriver<>(engine, LoopDriverTest::noOp,
-                (_, _, _, _) -> roster.departed(), _ -> "", Runnable::run,
+                new RenderPulse<>(engine, (_, _, _, _) -> roster.departed(), _ -> BoardMood.calm()), _ -> "", Runnable::run,
                 new LoopDriver.Reactions(LoopDriverTest::noOp, LoopDriverTest::noOp, UNTOLD,
                         LoopDriverTest::noOp), new ShowLengths<>(_ -> 1, _ -> 0, _ -> true));
         driver.loop().setSpeed(TickSpeed.PAUSED);
@@ -74,8 +74,8 @@ class LoopDriverTest {
         engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
         Deque<Runnable> waiting = new ArrayDeque<>();
         AtomicInteger shown = new AtomicInteger();
-        LoopDriver<Integer> driver = new LoopDriver<>(engine, LoopDriverTest::noOp, (_, _, _, _) -> 0, _ -> "",
-                waiting::add, new LoopDriver.Reactions(LoopDriverTest::noOp, LoopDriverTest::noOp, UNTOLD,
+        LoopDriver<Integer> driver = new LoopDriver<>(engine, LoopDriverTest::noOp,
+                new RenderPulse<>(engine, (_, _, _, _) -> 0, _ -> BoardMood.calm()), _ -> "", waiting::add, new LoopDriver.Reactions(LoopDriverTest::noOp, LoopDriverTest::noOp, UNTOLD,
                         shown::incrementAndGet), LENGTHS);
         driver.loop().setSpeed(TickSpeed.PAUSED);
 
@@ -297,7 +297,8 @@ class LoopDriverTest {
 
     private static LoopDriver<Integer> driver(GameEngine engine, Executor eventDispatch, LoopDriver.EndReactions ended,
             ShowLengths<Integer> lengths) {
-        return new LoopDriver<>(engine, LoopDriverTest::noOp, (_, _, _, _) -> 0, _ -> "", eventDispatch,
+        return new LoopDriver<>(engine, LoopDriverTest::noOp,
+                new RenderPulse<>(engine, (_, _, _, _) -> 0, _ -> BoardMood.calm()), _ -> "", eventDispatch,
                 new LoopDriver.Reactions(LoopDriverTest::noOp, LoopDriverTest::noOp, ended, LoopDriverTest::noOp), lengths);
     }
 

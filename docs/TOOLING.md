@@ -21,8 +21,9 @@ control has an `Alt` shortcut.
 the two can have between them, plays the last rounds of the level with the most buildable cells against it several times
 with the same seed, and judges ticks, frame builds and headless paints by the budget in `CLAUDE.md`. A play is measured
 from when its towers have landed: they are placed all at once, which no player can do. The figure beside a limit is the
-p50 of every sample or the median of the measured passes' p99, printed with their spread. The frames a boss's turn holds
-still have rows of their own (Held), against the same budget. "Panel pulse" is what one render pulse has the EDT do for the
+p50 of every sample or the median of the measured passes' p99, printed with their spread. "Frame build" and "Frame alloc"
+are of a whole render pulse (`RenderPulse`): the frame, the sound scene, and what the world notes before them. The frames a
+boss's turn holds still have rows of their own (Held), against the same budget. "Panel pulse" is what one render pulse has the EDT do for the
 side panels (the Upgrades panel's states, the Info pane's sheet and its layout), "Panel paint" the paint of both whole, which
 the game does only where something changed; a tower of each type and then an enemy is selected in turn. The click that
 selects is not timed. A pulse comes every six ticks, as often as at super-fast speed, and a pass holds too few of the

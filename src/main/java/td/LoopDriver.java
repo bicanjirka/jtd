@@ -2,8 +2,8 @@ package td;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import td.enemy.EnemyInspection;
 import td.level.LevelOutcome;
+import td.sound.scene.SoundScene;
 
 import java.util.Optional;
 import java.util.concurrent.Executor;
@@ -12,9 +12,9 @@ import java.util.function.Consumer;
 import java.util.function.IntFunction;
 
 /**
- * Runs the game loop's two pulses: a tick runs the engine, a render pulse builds a frame of type {@code F} and
- * publishes it for the EDT to paint. Both tell the EDT what they changed in the round. The published frame is the
- * one snapshot the EDT reads, through {@link #frame()}.
+ * Runs the game loop's two pulses: a tick runs the engine, a render pulse describes the moment as a frame of type
+ * {@code F}, published for the EDT to paint, and as a sound scene. Both tell the EDT what they changed in the round. The
+ * published frame is the one snapshot the EDT reads, through {@link #frame()}.
  * <p>
  * The end of a level is told in two steps (ADR 0052): that it is decided, at once, and no tick runs until the EDT has
  * taken that; and that its results are due, once no boss holds the game still and, in a won level, the last death has
@@ -28,7 +28,7 @@ final class LoopDriver<F> {
     private final GameLoop loop;
     private final Standstill standstill;
     private final Runnable devChanges;
-    private final FrameSource<F> frames;
+    private final RenderPulse<F> pulse;
     private final IntFunction<String> tickDump;
     private final Executor eventDispatch;
     private final Reactions reactions;
@@ -42,6 +42,7 @@ final class LoopDriver<F> {
     private volatile int gameTime;
     // The one snapshot the EDT reads. Null until the first frame of a level: an Optional would cost a wrapper a frame.
     private volatile F latestFrame;
+    private volatile SoundScene latestScene = SoundScene.silent(0);
     /** The EDT has yet to take the level's end: set by the loop, cleared by the EDT. */
     private volatile boolean endUntaken;
     /** The EDT has yet to be told the results are due. */
@@ -59,11 +60,11 @@ final class LoopDriver<F> {
      * @param eventDispatch runs a task on the EDT, later
      * @param lengths how long a boss's turn and the last death take to show
      */
-    LoopDriver(GameEngine engine, Runnable devChanges, FrameSource<F> frames, IntFunction<String> tickDump,
+    LoopDriver(GameEngine engine, Runnable devChanges, RenderPulse<F> pulse, IntFunction<String> tickDump,
             Executor eventDispatch, Reactions reactions, ShowLengths<F> lengths) {
         this.engine = engine;
         this.devChanges = devChanges;
-        this.frames = frames;
+        this.pulse = pulse;
         this.tickDump = tickDump;
         this.eventDispatch = eventDispatch;
         this.reactions = reactions;
@@ -72,12 +73,6 @@ final class LoopDriver<F> {
         this.showFrame = this::showFrame;
         this.standstill = new Standstill(engine.getGameWorld().phaseTurn(), lengths.standstillSeconds());
         this.loop = new GameLoop(this::tick, this::render);
-    }
-
-    /** What builds a frame from the tick time, the interpolation alpha, the wall clock and the selected enemy. */
-    @FunctionalInterface
-    interface FrameSource<F> {
-        F build(int time, double alpha, double animationSeconds, Optional<EnemyInspection> inspection);
     }
 
     /**
@@ -110,11 +105,17 @@ final class LoopDriver<F> {
         return Optional.ofNullable(this.latestFrame);
     }
 
-    /** Forgets the time, the frame and the end of the level before. EDT, while the loop is stopped. */
+    /** What can be heard as of the last pulse; silent before a level's first. Any thread. */
+    SoundScene scene() {
+        return this.latestScene;
+    }
+
+    /** Forgets the time, the frame, the sounds and the end of the level before. EDT, while the loop is stopped. */
     void reset() {
         this.latestFrame = null;
         this.gameTime = 0;
         this.forgetEnd();
+        this.latestScene = SoundScene.silent(this.game);
     }
 
     /**
@@ -154,9 +155,8 @@ final class LoopDriver<F> {
     }
 
     /**
-     * The render pulse, on the {@code game-loop} thread: builds an immutable frame, publishes it and asks the EDT to
-     * paint it, so the EDT never reads live simulation state. Stamps the towers sold since on the wall clock first,
-     * so a tower sold while paused sinks at once.
+     * The render pulse, on the {@code game-loop} thread: publishes an immutable frame and scene of the moment and asks
+     * the EDT to paint the frame, so nothing off this thread reads live simulation state.
      */
     private void render() {
         double animationSeconds = this.loop.animationSeconds();
@@ -167,11 +167,10 @@ final class LoopDriver<F> {
         this.reportRoundChange(before);
         // After the requests, since one of them may have decided the level.
         this.holdOrRelease();
-        int time = this.gameTime;
-        this.engine.getGameWorld().towers().noteDepartures(animationSeconds);
-        this.engine.getGameWorld().spells().publishBar(this.engine.cellHighlight());
-        this.latestFrame = this.frames.build(time, this.loop.tickInterpolationAlpha(), animationSeconds,
-                this.engine.inspectSelectedEnemy());
+        RenderPulse.Described<F> moment = this.pulse.run(this.game, this.gameTime, this.loop.tickInterpolationAlpha(),
+                animationSeconds, this.loop.speedMultiplier());
+        this.latestFrame = moment.frame();
+        this.latestScene = moment.scene();
         this.reportResults();
         // At most one waits: an EDT slower than the pulse would fall ever further behind, and its input with it.
         if (this.frameWaiting.compareAndSet(false, true)) {

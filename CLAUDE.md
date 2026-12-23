@@ -31,10 +31,11 @@ Checkstyle, not into a `CLAUDE.md` (`docs/DESIGN.md` §15).
 - One live `jtd-run` pass per feature, after its last phase, in the same session.
 - To find out why something happens at runtime: the Observe traces and the debugger (`jtd-run` has both), not debug code
   added and reverted.
-- Performance budget of `td.PerformanceHarness`: tick ≤ 1 ms, frame build ≤ 2 ms and ≤ 1 MB allocated (p99); paint at 2x ≤ 8 ms
-  for a typical frame and ≤ 24 ms at p99, at 1x ≤ 12 ms at p99; a pulse of the side panels ≤ 2 ms and their paint ≤ 6 ms (p99).
-  Run it with `--store` before changing per-tick, per-frame, side-panel or painting code and with no flag after; a tick or
-  frame build slower than the base gets a fix. The rest: `docs/TOOLING.md`, "Which run when".
+- Performance budget of `td.PerformanceHarness`: tick ≤ 1 ms, frame build, the sound scene with it, ≤ 2 ms and ≤ 1 MB
+  allocated (p99); paint at 2x ≤ 8 ms for a typical frame and ≤ 24 ms at p99, at 1x ≤ 12 ms at p99; a pulse of the side
+  panels ≤ 2 ms and their paint ≤ 6 ms (p99). Run it with `--store` before changing per-tick, per-frame, side-panel or
+  painting code and with no flag after; a tick or frame build slower than the base gets a fix. The rest:
+  `docs/TOOLING.md`, "Which run when".
 - Feature requests live in `docs/features/`, one doc per feature. Content tables (towers,
   enemies, levels) live in `docs/CONTENT.md`, the rules and controls in `docs/GAMEPLAY.md`, the
   wave-script tables in `docs/WAVE-SCRIPTS.md`; `README.md` is the landing page.

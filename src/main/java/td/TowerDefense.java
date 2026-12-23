@@ -110,7 +110,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         // The dump builds through a renderer of its own, so its frames at second zero move none of the board's clocks.
         BoardRenderer dumped = new BoardRenderer(this.gameWorld, this.engine::cellHighlight, Optional::empty,
                 this.devControls::heldHexes, this.engine::getCurrentWaveIndex);
-        this.driver = new LoopDriver<>(this.engine, this.devControls::runPending, this.boardRenderer::buildFrame,
+        this.driver = new LoopDriver<>(this.engine, this.devControls::runPending,
+                new RenderPulse<>(this.engine, this.boardRenderer::buildFrame, RenderFrame::askedMood),
                 time -> asciiBoard.render(dumped.buildFrame(time, 0.0, 0.0)), SwingUtilities::invokeLater,
                 new LoopDriver.Reactions(this::showNewWave, this::showRoundChange,
                         new LoopDriver.EndReactions(this::showDecided, this::showResults), this::repaintPublishedFrame),
@@ -290,6 +291,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private void showMenu() {
         // The loop is stopped, and the board left behind ends every trace on it.
         this.gameWorld.enemyObservation().endAll("level-ended");
+        this.driver.reset();
         this.screen.tooltips().closeAll();
         this.transport.setSpeed(TickSpeed.PAUSED);
         this.screen.results().reset();
