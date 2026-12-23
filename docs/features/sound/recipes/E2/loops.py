@@ -1,0 +1,168 @@
+"""What lasts: a spell being aimed, a tower's stream and shadow, the ground's zones and the states of either side.
+
+Two families, told apart by what they are made of. What holds the player's towers has no note and stays dull: the jam is broken
+into pieces, the blind is whole. What helps the enemies is their own voice (en.call: a saw in a small round mouth) held on F."""
+import numpy as np
+
+from kernel import arc, grains, layer, noise, note, rng, sound, tone, version, wander
+
+
+def flutter(name, seconds, rate, low, high=0.0, stray=0.4, open=0.5):
+    """Points of a level that beats about `rate` times a second from `high` down to `low` and ends as it began. Each beat is up to
+    `stray` longer or shorter than the middle one, as a share of it."""
+    chance, count = rng("flutter", name), round(seconds * rate)
+    edges = np.concatenate([[0], np.cumsum(chance.uniform(1 - stray, 1 + stray, count))])
+    edges *= seconds / edges[-1]
+    points = []
+    for here, there in zip(edges, edges[1:]):
+        points += [(here, low), (here + (there - here) * open * 0.6, high - chance.uniform(0, 4)), (here + (there - here) * open, high - 4)]
+    return [*points, (seconds, low)]
+
+
+def held(name, spread=0.004, hold=(0.4, 1.6)):
+    """A note that is carried and not switched on: its pitch strays by a few cents."""
+    return wander(note(name) * (1 - spread), note(name) * (1 + spread), hold)
+
+
+# One rise over its two seconds, let go in the last tenth: the shot that follows at once finds nothing over it.
+AIM = sound(
+    "sp.longshot.aim",
+    layer("breath", noise("pink"), around=[(0, 420), (1.85, 1250), (2, 420)], q=1.6, below=2600,
+          level=[(0, -17), (0.5, -10), (1.3, -5), (1.86, 0), (2, -17)], gain=0),
+    layer("strain", tone([(0, note("D3")), (1.86, note("A3")), (2, note("D3"))], "triangle"),
+          level=[(0, -20), (0.8, -9), (1.86, 0), (1.95, -20), (2, -20)], gain=-6),
+    layer("cord", grains([(0, 14), (1.2, 40), (1.85, 110), (1.9, 0), (2, 0)], hz=(420, 1100), fall=(0.006, 0.016), spread=10), below=1700,
+          gain=-11),
+    heard="r", level="loop", loop=2.0, air=-20,
+    listen_for="Just before sp.longshot.shot: is a breath held and does it tighten? Does it stop in time for the shot?")
+
+# Three rises, each a third of the loop behind the last and silent where it starts again: together they never stop rising.
+def rising(name, late):
+    bell = [(0, -60), (0.5, -7), (1, 0), (1.5, -7), (2, -60)]
+    return [layer(f"breath{name}", noise("pink"), around=[(0, 300), (2, 1500)], q=1.6, below=2600, at=late, level=bell, gain=0),
+            layer(f"strain{name}", tone([(0, note("D3")), (2, note("D4"))], "triangle"), at=late, level=bell, gain=-6)]
+
+
+AIM_ENDLESS = version(sound(
+    "sp.longshot.aim", *rising("1", 0.0), *rising("2", 2 / 3), *rising("3", 4 / 3),
+    heard="r", level="loop", loop=2.0, air=-20,
+    listen_for="Against the first take, which rises once and lets go: this one rises without an end. Which one is an aim?"), "endless")
+
+# In 6 s of plain noise the meter finds a lone band by chance: in 7 of 20 draws, and in none of 20 of 20 s.
+CHANCE = "chance in 6 s of noise, as no layer has a tone there; plain noise of that length raises it in 7 of 20 draws"
+
+# The flame's stream with its warmth taken out: less under 200 Hz, a cold band over it, and a push twice a second.
+PULSE = [(0.5 * i + at, db) for i in range(8) for at, db in ((0, -7), (0.09, 0), (0.22, -1.5), (0.42, -7))] + [(4.0, -7)]
+FROST = sound(
+    "loop.scorcher.frost",
+    layer("stream", noise("pink"), above=110, below=wander(420, 700, (0.2, 0.9)), level=PULSE, gain=0),
+    layer("cold", noise("pink"), around=wander(1300, 2100, (0.2, 0.8)), q=1.1, below=3600, level=PULSE, gain=-5),
+    layer("rush", noise("pink"), above=200, below=1500, level=wander(-5, 2, (0.1, 0.7)), gain=-7),
+    layer("rime", grains(wander(30, 110, (0.2, 0.9)), hz=(1500, 3600), fall=(0.004, 0.012), spread=16), below=4200, gain=-15),
+    heard="f", level="loop", loop=4.0, air=-20,
+    start=(0.6, [layer("gasp", noise("pink"), around=[(0, 500), (0.12, 1900), (0.4, 1100)], q=0.9, below=3600,
+                       level=[(0, -30), (0.09, 0), (0.2, -8), (0.55, -60)], attack=0.006, gain=7)]),
+    end=(0.8, [layer("settle", grains([(0, 160), (0.3, 60), (0.6, 0)], hz=(1400, 3200), fall=(0.004, 0.012), spread=16), below=3800,
+                     fall=1.0, gain=-8)]),
+    standing={"PULSE": "its row asks for a stream that pulses twice a second"},
+    listen_for="Beside tw.scorcher.flame: the same tower, now cold? Does its pulse push, or does it tire after a minute?")
+
+# One turn a loop: the shadow is near once, at its middle, and far where the loop joins.
+def turn(far, near=0):
+    return [(0, far), (1.2, far + (near - far) * 0.3), (2.5, near), (3.8, far + (near - far) * 0.3), (5, far)]
+
+
+SUNDIAL = sound(
+    "loop.sundial",
+    layer("stone", noise("pink"), above=90, around=[(0, 150), (2.5, 420), (5, 150)], q=1.0, level=turn(-6), gain=0),
+    layer("shade", tone(held("A2"), "triangle"), level=turn(-5), gain=-3),
+    layer("sand", grains([(0, 30), (2.5, 130), (5, 30)], hz=(350, 1100), fall=(0.006, 0.02), spread=16), below=1300, level=turn(-7),
+          gain=-13),
+    heard="n", level="loop", loop=5.0, air=-20,
+    listen_for="Is something large turning slowly, once each time round? Over tw.obelisk.field, the same stone's: one tower, or a muddle?")
+
+ZONE_FROST = sound(
+    "loop.zone.frost",
+    layer("shimmer", grains(wander(70, 170, (0.3, 1.4)), hz=(1700, 3600), fall=(0.01, 0.04), spread=18, tonal=0.25, rise=0.004), above=900, below=4200,
+          gain=0),
+    layer("glaze", noise("pink"), above=900, around=wander(1700, 2700, (0.5, 1.8)), q=2.0, below=4200, level=wander(-7, 1, (0.4, 1.7)), gain=-3),
+    layer("light", tone(held("A5", 0.006, (0.2, 0.9))), level=wander(-14, 0, (0.3, 1.2)), gain=-20),
+    layer("light2", tone(held("E6", 0.006, (0.2, 0.9))), level=wander(-14, 0, (0.3, 1.0)), gain=-22),
+    heard="n", level="loop", loop=6.0, air=-18,
+    standing={"LONE BAND": CHANCE + "; here the bands lie 24 dB and more under the whole"},
+    listen_for="Is it ice lying there, thin and cold? Under amb.rain: is it told from the rain? Is it ever sharp?")
+
+# E and F, a half step apart and each straying on its own, rub without a beat that comes round. What is under them is a square, as
+# it has no partial on E3 that would beat with the first.
+FALLOUT = sound(
+    "loop.zone.fallout",
+    layer("sick", tone(wander(note("E3") * 0.975, note("E3") * 1.012, (0.35, 1.3)), "triangle"), level=wander(-4, 1, (0.6, 2.6)), gain=0),
+    layer("rub", tone(wander(note("F3") * 0.985, note("F3") * 1.03, (0.4, 1.7)), "triangle"), level=wander(-7, 1, (0.6, 2.4)), gain=-3),
+    layer("under", tone(wander(note("E2") * 0.98, note("E2") * 1.01, (0.5, 1.6)), "square"), below=wander(160, 420, (0.6, 2.3)), gain=-7),
+    layer("seep", noise("pink"), around=wander(330, 800, (0.4, 1.7)), q=2.0, level=wander(-7, 0, (0.3, 1.2)), gain=-6),
+    heard="n", level="loop", loop=7.0, air=-20,
+    listen_for="Is it ground that makes one unwell, low and wavering? Does it clash with the music more than a sick thing should?")
+
+JAM = sound(
+    "loop.jam",
+    layer("static", noise("pink"), above=220, around=wander(420, 760, (0.1, 0.5)), q=1.3, below=1500, level=flutter("jam", 6, 7, -22, stray=0.8),
+          gain=0),
+    layer("buzz", arc(wander(60, 150, (0.08, 0.5)), hz=(220, 700), fall=(0.004, 0.01), jitter=0.4, spread=8), above=150, below=wander(420, 900, (0.1, 0.6)),
+          level=flutter("jam", 6, 7, -20, stray=0.8), gain=-2, drive=9),
+    layer("grit", grains(wander(40, 190, (0.1, 0.6)), hz=(350, 1200), fall=(0.004, 0.014), spread=12), below=1700, gain=-9),
+    layer("floor", noise("brown"), above=140, below=330, level=wander(-4, 1, (0.3, 1.2)), gain=-13),
+    heard="n", level="loop", loop=6.0, air=-22,
+    standing={"LONE BAND": CHANCE},
+    listen_for="Does something get in the towers' way? Beside loop.enemy.aura: is it told at once which of the two is trouble for you?")
+
+BLIND = sound(
+    "loop.blind",
+    layer("veil", noise("pink"), above=130, below=wander(330, 470, (0.7, 2.2)), level=wander(-2, 1, (0.7, 2.2)), gain=0),
+    layer("cloth", noise("pink"), around=wander(240, 360, (0.6, 1.8)), q=1.6, level=wander(-3, 1, (0.6, 2)), gain=-4),
+    layer("press", noise("brown"), above=70, below=160, level=wander(-3, 1, (0.6, 2)), gain=-5),
+    heard="n", level="loop", loop=6.0, air=None,
+    standing={"LONE BAND": CHANCE},
+    listen_for="Is it a cloth over the towers' eyes, or only more wind? Beside loop.jam: two troubles, or one?")
+
+BLIND_HOLLOW = version(
+    BLIND, "hollow", cloth=dict(q=9.0, gain=3), veil=dict(gain=-4),
+    listen_for="Against the first take: the same veil with a hollow in it. Is it now told from amb.wind, or has it become a tone?")
+
+
+def mouth(name, pitch, *, low=430, high=780, **values):
+    """The enemies' voice, carried."""
+    return layer(name, tone(held(pitch), "saw"), around=wander(low, high, (0.4, 1.6)), q=1.1, below=1700, **values)
+
+
+AURA = sound(
+    "loop.enemy.aura",
+    mouth("voice", "F3", level=wander(-4, 1, (0.6, 2)), gain=0),
+    layer("chest", tone(held("F3"), "triangle"), level=wander(-3, 1, (0.6, 2)), gain=-3),
+    layer("third", tone(held("D4"), "triangle"), level=wander(-14, 0, (0.7, 2.3)), gain=-8),
+    layer("breath", noise("pink"), around=wander(600, 1000, (0.5, 1.9)), q=0.9, level=wander(-7, 0, (0.5, 1.8)), gain=-13),
+    heard="n", level="loop", loop=7.0, air=-15,
+    listen_for="After en.call: is it the same small beings, humming as they go? Can it stay for a whole wave?")
+
+# Two swells of unlike length and height, so that it breathes and does not beat.
+SWELL = [(0, -9), (1.1, 0), (1.7, -1), (2.7, -9), (3.6, -2.5), (4.1, -3), (5, -9)]
+HEAL = sound(
+    "loop.zone.heal",
+    mouth("voice", "F3", low=380, high=620, level=SWELL, gain=-4),
+    layer("root", tone(held("F3"), "triangle"), level=SWELL, gain=0),
+    layer("warm", tone(held("A3"), "triangle"), level=SWELL, gain=-3),
+    layer("fifth", tone(held("C4")), level=SWELL, gain=-5),
+    layer("top", tone(held("F4")), level=wander(-15, 0, (0.5, 1.6)), gain=-12),
+    layer("breath", noise("pink"), around=wander(400, 700, (0.5, 1.7)), q=0.9, level=SWELL, gain=-13),
+    heard="n", level="loop", loop=5.0, air=-15,
+    listen_for="Is it warm, and is it theirs and not yours? Is it told from loop.enemy.aura, which is one tone that does not swell?")
+
+HASTE = sound(
+    "loop.zone.haste",
+    mouth("voice", "F4", low=700, high=1150, level=flutter("haste", 4, 11, -13, stray=0.55), gain=1),
+    layer("wings", noise("pink"), above=350, around=wander(900, 1600, (0.2, 0.9)), q=1.0, below=3000, level=flutter("haste", 4, 11, -15, stray=0.55), gain=0),
+    layer("air", noise("pink"), above=300, below=1800, level=wander(-5, 1, (0.3, 1.2)), gain=-10),
+    heard="n", level="loop", loop=4.0, air=-20,
+    standing={"PULSE": "its row asks for a quick flutter; each beat is up to 55 % longer or shorter than the middle one"},
+    listen_for="Is it light and quick, as small wings? Is it told from loop.jam, which is broken too but dull? Does it tire?")
+
+SOUNDS = [AIM, AIM_ENDLESS, FROST, SUNDIAL, ZONE_FROST, FALLOUT, JAM, BLIND, BLIND_HOLLOW, AURA, HEAL, HASTE]

@@ -21,7 +21,7 @@ benchmark for its class.
 - **When unsure, make two or three versions that differ in one direction** (heavier, brighter, shorter), never
   three takes of one idea, and say in one line what differs.
 - **Never overwrite a sound the owner may have heard.** A round renders into its own folder
-  (`audition/set1/<package>/r<round>/`). Rendered audio is never committed.
+  (`audition/set1/<package>/r<round>/`). A take is never committed: what the owner kept is put into the game by `tools/ship.py` alone (ADR 0054).
 - **The source of a sound is text** and is kept: a recipe or a score under `recipes/<package>/`, from which the
   same file renders again (fixed seeds). A sound taken from outside is kept by its ledger line instead.
 - **Every effect comes from one kernel**, `recipes/kernel.py`: its generators, its one shared space, its
@@ -182,6 +182,72 @@ version is its round folder.
 | `ui.spell.ready.menhir` | Menhir: a heavy stone set down | n | one-shot, under 0.5 s | 1 | 3 |
 | `ui.spell.ready.lightfall` | Lightfall: its bloom and open chord, small | n | one-shot, under 0.5 s | 1 | 3 |
 | `ui.click` | A button: the smallest sound of the set | n | one-shot, under 0.08 s | 2 | 2 |
+
+### Round 4: the rest of The Storm Ridge that sounds once
+
+32 of the 46 sounds the level can still play (`../../plans/sound/scene.md`, "The rest The Storm Ridge can play"); the 14 loops
+follow in round 5. "Way" is how the round makes it: **code** in package E2, **model** in package L1, and both for a blind
+comparison where the way is in doubt. The moment in the game each stands for is in `study/cue_sources_rest.md`. Levels are
+section 4's by class; a sound heard **n** takes the class of **f**.
+
+| Id | What it must say | Heard | Kind | Var | Way | R |
+|---|---|---|---|---|---|---|
+| `tw.sniper.ricochet` | The Sniper's bullet glances off and hops to another enemy: smaller than the shot, and it goes somewhere | f | one-shot, under 0.3 s | 4 | code and model | 4 |
+| `tw.sniper.execute` | A crit ends a badly hurt enemy outright: the hit that closes, heavier and more final than `tw.sniper.hit` | n | one-shot, under 0.5 s | 3 | code | 4 |
+| `tw.sniper.snap` | The rifle fires out of turn and cuts an enemy's cast off: the kept shot's family, quicker and drier | n | one-shot, under 0.4 s | 3 | code | 4 |
+| `tw.aerie.release` | The whole nest leaves at once: many of `tw.aerie.launch` in one rush | n | one-shot, under 0.9 s | 2 | model | 4 |
+| `tw.burst.doombite` | A curse comes due: something dives onto the enemy and bites | n | one-shot, under 0.5 s | 3 | code | 4 |
+| `tw.burst.backlash` | A heal or a shield on a hexed enemy turns and hurts it: something meant kindly that sours | n | one-shot, under 0.4 s | 3 | code | 4 |
+| `tw.shatter` | Ice on an enemy bursts over those around it: brittle and short, the cold of `tw.aerie.hit` | f | one-shot, under 0.4 s | 4 | model | 4 |
+| `tw.scorcher.leap` | The hunting soul's prey died and it leaps to the next: a hollow breath that jumps and lands | f | one-shot, under 0.5 s | 3 | code | 4 |
+| `tw.obelisk.shadow` | The stone's shadow passes over an enemy and strikes it: dark, soft and short | f | one-shot, under 0.3 s | 4 | code | 4 |
+| `tw.obelisk.rune` | A rune carved on an enemy goes off: small, stony and bright | f | one-shot, under 0.3 s | 4 | code | 4 |
+| `tw.obelisk.knell` | The stone rings at noon over everyone in its field: one low stroke in the key, heard every few seconds, so soft | f | one-shot, under 1.2 s | 2 | code | 4 |
+| `tw.obelisk.yesterday` | The stone's day runs backward: a sound of its own that says "back", never another effect played in reverse | r | one-shot, under 1.5 s | 1 | code | 4 |
+| `tw.stopped` | A tower is held: jammed, blinded or iced over. A dull stop the player learns to know, never harsh | n | one-shot, under 0.5 s | 3 | code | 4 |
+| `en.split` | An enemy bursts into smaller ones as it dies: `en.death.small` that scatters | f | one-shot, under 0.3 s | 4 | code | 4 |
+| `en.call` | An enemy calls others onto the path: a short call from the enemies' side | n | one-shot, under 0.6 s | 3 | code | 4 |
+| `en.dodge` | An aimed shot misses an agile enemy: a quick soft whiff | f | one-shot, under 0.2 s | 4 | code | 4 |
+| `en.shield.break` | A shield that held until now gives way: a crack, then small pieces | f | one-shot, under 0.4 s | 4 | code | 4 |
+| `en.cast` | An enemy winds up a cast: a short rising warning | f | one-shot, under 0.6 s | 3 | code | 4 |
+| `sp.longshot.shot` | The Long Shot: `tw.sniper.shot` grown huge, one hit with a long tail | r | one-shot, under 1.5 s | 2 | code | 4 |
+| `sp.stormcloud` | A storm cloud is thrown over the crowd: air gathering, a low crackle inside | r | one-shot, under 1.5 s | 2 | model | 4 |
+| `sp.effigy` | A doll binds the strongest enemy in reach: a cord pulled tight, a hollow whisper | r | one-shot, under 1.2 s | 2 | code | 4 |
+| `sp.airstrike` | A plane flies in low along the drawn line and passes; the shells' blasts are `tw.mortar.blast` | r | one-shot, under 3 s | 2 | model | 4 |
+| `sp.soulhunt` | A daemon's head lands and pours into one enemy | r | one-shot, under 1.2 s | 2 | code | 4 |
+| `sp.dragonflight` | A dragon flies across the whole board: great wings and fire passing | r | one-shot, under 3 s | 2 | model | 4 |
+| `sp.whiteout` | A snowstorm grows over three seconds, until `sp.whiteout.roar` ends it | r | one-shot, 3 s | 1 | code | 4 |
+| `sp.whiteout.roar` | The storm ends in a Yeti's roar and freezes those inside | r | one-shot, under 1.5 s | 2 | model | 4 |
+| `sp.eagles` | Eagles leave the nest to carry an enemy back: a cry and wings | r | one-shot, under 1.5 s | 2 | model | 4 |
+| `sp.iceshockwave` | A ring of ice grows over the whole board: the frost of `tw.aerie.hit`, spreading wide | r | one-shot, under 2 s | 2 | code | 4 |
+| `sp.menhir` | A standing stone drops onto the path and shoves the enemies aside: one heavy stone on wet ground | r | one-shot, under 1.2 s | 2 | model | 4 |
+| `sp.menhir.end` | The stone is worn through and goes: stone breaking up | r | one-shot, under 1 s | 2 | model | 4 |
+| `sp.shockwave` | The Stormcaller's bolts strike every enemy in reach at once: the dry crack of `sp.thunderstrike`, several and smaller | n | one-shot, under 0.8 s | 3 | model | 4 |
+| `sp.hex` | A curse is laid on the enemies in reach: a hollow whisper that settles on them | n | one-shot, under 0.8 s | 3 | code | 4 |
+
+### Round 5: the loops of the rest of The Storm Ridge
+
+The other 14 of the 46. Each plays for as long as its state stands and several may stand at once, under the rain, the wind and
+the music: every one is quiet and narrow, at a tower's loop level (-28 LUFS), mono, seamless by construction, and their lengths
+differ so that no two wrap together. With them the level's two beds grow to their final lengths: `amb.rain` to 90 s and
+`amb.wind` to 77 s, from the recipes the owner kept, rendered into round 5 for the owner to keep or not.
+
+| Id | What it must say | Heard | Kind | Var | Way | R |
+|---|---|---|---|---|---|---|
+| `sp.longshot.aim` | The Sniper holds its fire and follows one target for two seconds before the Long Shot: a held breath, tightening | while it aims | loop, 2 s | 1 | code | 5 |
+| `loop.stormcloud` | A storm cloud stands over the crowd: a low rumble with crackle inside, under `boss.thunder.rumble` | while it stands | loop, 6 s | 1 | model | 5 |
+| `loop.scorcher.frost` | The Scorcher streams cold in place of fire: a cold stream that pulses twice a second, the kin of `tw.scorcher.flame` | while it fires | loop, 4 s, with a start and an end | 1 | code | 5 |
+| `loop.sundial` | The stone's shadow turns round it once in five seconds: slow, low, barely there | while the stone casts it | loop, 5 s | 1 | code | 5 |
+| `loop.zone.fire` | Ground left burning: a small fire crackling | while it burns | loop, 5 s | 1 | model | 5 |
+| `loop.zone.tar` | Ground left in tar: thick slow bubbling | while it lies | loop, 7 s | 1 | model | 5 |
+| `loop.zone.frost` | Ground left frozen: a thin icy shimmer | while it lies | loop, 6 s | 1 | code | 5 |
+| `loop.zone.fallout` | Ground that drains the spirit of who stands on it: a low sick hum that wavers | while it lies | loop, 7 s | 1 | code | 5 |
+| `loop.zone.flare` | A flare burns on the ground and shows what hides: a steady bright hiss | until the wave ends | loop, 5 s | 1 | model | 5 |
+| `loop.jam` | Towers near an enemy are jammed: a dull interference the player learns as "my towers are slowed" | while a jammer is near | loop, 6 s | 1 | code | 5 |
+| `loop.enemy.aura` | An enemy carries an aura that helps its side: a soft carried tone, the enemies' side | while it lives | loop, 7 s | 1 | code | 5 |
+| `loop.blind` | Ground that blinds the towers on it: a dull veil | until the wave ends | loop, 6 s | 1 | code | 5 |
+| `loop.zone.heal` | Ground that heals the enemies on it: a soft warm swell, the enemies' side | while it lies | loop, 5 s | 1 | code | 5 |
+| `loop.zone.haste` | Ground that speeds the enemies over it: a light quick flutter | until the wave ends | loop, 4 s | 1 | code | 5 |
 
 Silent on purpose in this set: damage over time, a status put on or worn off, a heal, an enemy's steps, the
 money of a kill, hover, selection.

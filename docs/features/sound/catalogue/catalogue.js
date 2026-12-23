@@ -5,7 +5,7 @@ const VERDICTS = ['keep', 'change', 'drop'];
 const HEARD = {m: 'many times a second', f: 'every few seconds', n: 'now and then', r: 'rare'};
 const GROUPS = {
   boss: 'The boss fight', tower: 'Towers', spell: 'Spells', enemy: 'Enemies', signal: 'Signals', ambience: 'Rain, wind and thunder',
-  ui: 'Buttons and building', interface: 'Buttons and building', music: 'Music in one piece'
+  loop: 'States that last', ui: 'Buttons and building', interface: 'Buttons and building', music: 'Music in one piece'
 };
 /** What a part of the work takes, listening twice and answering; a comparison's and the tunes' own come from their lengths. */
 const MINUTES = {scene: 3, calm: 5, set: 2.5, silent: 0.5, fight: 4, idea: 1, sound: 0.5};

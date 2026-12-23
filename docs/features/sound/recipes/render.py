@@ -14,7 +14,8 @@ import kernel  # noqa: E402
 from records import SOUND, Take, explained, level_of  # noqa: E402
 
 RECIPES = Path(__file__).resolve().parent
-CATEGORIES = {"amb": "ambience", "sig": "signal", "boss": "boss", "tw": "tower", "sp": "spell", "en": "enemy", "ui": "ui"}
+CATEGORIES = {"amb": "ambience", "sig": "signal", "boss": "boss", "tw": "tower", "sp": "spell", "en": "enemy", "ui": "ui",
+              "loop": "loop"}
 
 
 def main():

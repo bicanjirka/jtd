@@ -159,8 +159,15 @@ None of it is in git, and none is needed to measure. Each lies under `<sound>/au
   is gated: the owner accepts its licences with their own account, and an agent never does. Its code and the further
   libraries are named at the top of `recipes/L1/local_model.py`. Its outputs carry a licence term of their own, which the script writes into each record.
 
-**The model runs on the slow cores at low priority, and never beside a join or a timed run.** Without `--round` it takes round 1,
-so always name one; `--round 0` makes a draft:
+**The model runs on the slow cores at low priority, and never beside a join or a timed run.** Without `--round` it makes a draft,
+which writes no record and no ledger line. An id is matched by its start, as in `render.py`: `sp.menhir` also runs `sp.menhir.end`.
+A render of 3 s takes about 15 s (the first about 30 s) and 3 to 6 GB of memory.
+
+Most of the work is the wording and the seed: draft four or five seeds a wording (`--seeds`), `stats` and one `sheet`, then the
+chosen seeds go into the cue. `raw/` keeps every render, so a change of the cut alone (`--cut`) needs no model. The model's
+decoder leaves steady thin lines at multiples of 172.27 Hz, which `readout` lists among its tones: they are the model's, not the
+sound's, and the script takes them out of a new take. The kept sounds of the first three rounds still have them, as the owner
+kept them.
 
 ```bash
 cmd //c "start /b /wait /low /affinity FF000 docs\features\sound\audition\.venv\Scripts\python.exe -I docs\features\sound\recipes\L1\local_model.py ui.sell --round 4"

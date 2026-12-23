@@ -13,9 +13,10 @@ RAIN_LOOP = sound(
     layer("far", grains(wander(150, 320, (0.4, 3)), hz=(1500, 4500), fall=(0.008, 0.025), wide=0.4), below=6500, gain=-6),
     layer("mid", grains(wander(10, 60, (0.2, 1.6)), hz=(1200, 4000), fall=(0.01, 0.035), wide=0.7), below=6500, gain=-9),
     layer("near", grains(wander(0.5, 9, (0.3, 2.5)), hz=(700, 3000), fall=(0.012, 0.045), spread=14, wide=0.95), below=6500, gain=-13),
-    heard="always", level="ambience", loop=20.0, stereo=True, air=-9,
+    heard="always", level="ambience", loop=90.0, stereo=True, air=-9,
     listen_for="Is it rain on rock, or a hiss? Can single drops be told near you? Does anything repeat, and is the join heard?",
-    standing={"SHORT": "a sketch length, enough to judge the way; the final bed is 45 to 90 s"})
+    standing={"PULSE": "eight slow swells of the body in 90 s, the fewest rounds the meter looks for: chance, as every swell of the recipe "
+                       "is drawn anew within 0.8 to 4 s; the whole band shows no cycle"})
 
 # Level from 125 Hz to 2 kHz; each layer's own filter takes the highs away, and a gust gives them back.
 WIND = {63: -5, 125: 0, 250: 0, 500: 0, 1000: 0, 2000: 0, 4000: -3, 8000: -8, 16000: -20}
@@ -31,7 +32,7 @@ WIND_LOOP = sound(
     layer("buffet", noise(WIND), below=450, level=wander(-15, 4, SHAKE), gain=-1, dry=True),
     layer("edge", noise(WIND, wide=0.8), above=600, below=wander(1200, 5000, (0.4, 2.2)), level=wander(-15, 4, SHAKE), gain=-4,
           dry=True),
-    heard="always", level="ambience", loop=30.0, stereo=True, air=None,
+    heard="always", level="ambience", loop=77.0, stereo=True, air=None,
     listen_for="Do the gusts come and go by chance, or on a beat? Does anything whistle, or hiss like static? Is the join heard?")
 
 # Recorded rolls never glide: they jump by 4 to 6 dB several times a second inside slow surges of 10 dB and more. So many short

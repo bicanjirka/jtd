@@ -32,7 +32,8 @@ COPIED = ("id", "way", "package", "round", "category", "heard", "kind", "set", "
 
 SOUND_COLUMNS = {"Id": None, "What it must say": "say", "Heard": "heard", "Kind": "kind", "R": "first_round"}
 STEM_COLUMNS = {"Set": None, "Stem": None, "What it carries": "say", "When the game plays it": "when"}
-PREFIXES = {"amb": "ambience", "sig": "signal", "boss": "boss", "tw": "tower", "sp": "spell", "en": "enemy", "ui": "ui"}
+PREFIXES = {"amb": "ambience", "sig": "signal", "boss": "boss", "tw": "tower", "sp": "spell", "en": "enemy", "ui": "ui",
+            "loop": "loop"}
 
 
 def main():

@@ -1,5 +1,5 @@
 """The enemies: small beings with faces, so soft and never gory."""
-from kernel import layer, noise, sound, tone
+from kernel import grains, layer, noise, note, sound, strike, tone, version
 
 DEATH_SMALL = sound(
     "en.death.small",
@@ -22,4 +22,74 @@ GALE_GUST = sound(
               "LATER": "all three swell alike within 4% of their time; the highest crest of a noise falls by chance"},
     listen_for="Over amb.wind: is it a shove of its own, or lost in the bed? Is it a spirit's push and no whoosh of a weapon?")
 
-SOUNDS = [DEATH_SMALL, GALE_GUST]
+# The kept puff, and what was one runs apart: small pops, each higher, fainter and later than the one before.
+SPLIT = sound(
+    "en.split",
+    layer("puff", noise("pink"), around=[(0, 850), (0.1, 420)], q=0.8, attack=0.006, hold=0.02, fall=0.12, gain=0),
+    layer("pop", tone([(0, 330), (0.05, 230)], "triangle"), attack=0.004, hold=0.008, fall=0.09, gain=-5),
+    layer("pop2", tone([(0, 430), (0.04, 330)], "triangle"), at=0.07, attack=0.004, hold=0.006, fall=0.075, gain=-3),
+    layer("pop3", tone([(0, 540), (0.04, 420)], "triangle"), at=0.12, attack=0.004, hold=0.005, fall=0.07, gain=-5),
+    layer("pop4", tone([(0, 650), (0.04, 520)], "triangle"), at=0.165, attack=0.004, hold=0.004, fall=0.05, gain=-7),
+    layer("patter", grains([(0, 40), (0.06, 130), (0.17, 0)], hz=(500, 1700), fall=(0.008, 0.02), spread=12), at=0.03, below=2400,
+          level=[(0, -8), (0.05, 0), (0.19, -60)], gain=-6),
+    heard="f", level="few", seconds=0.29, variants=4, air=-23, drive=4, vary=dict(pitch=150, gain=2, time=9, colour=20),
+    listen_for="Together with en.death.small: does one become several? Are they small beings, and no pebbles?")
+
+# A falling minor third, as a child calls a name, in a small round voice; the heroes' calls (sig.*) rise.
+CALL = sound(
+    "en.call",
+    layer("voice", tone([(0, note("E4")), (0.03, note("F4")), (0.17, note("F4")), (0.21, note("D4")), (0.5, note("D4") * 0.985)], "saw"),
+          around=[(0, 480), (0.06, 800), (0.17, 620), (0.24, 760), (0.5, 420)], q=1.1, below=1900,
+          level=[(0, -14), (0.04, -1), (0.14, -4), (0.185, -13), (0.24, 0), (0.36, -5), (0.51, -60)], attack=0.012, gain=0),
+    layer("chest", tone([(0, note("E3")), (0.03, note("F3")), (0.17, note("F3")), (0.21, note("D3")), (0.5, note("D3"))], "triangle"),
+          level=[(0, -14), (0.04, -1), (0.14, -4), (0.185, -13), (0.24, 0), (0.36, -5), (0.51, -60)], attack=0.012, gain=-6),
+    layer("breath", noise("pink"), around=[(0, 900), (0.5, 600)], q=0.9, level=[(0, -8), (0.05, 0), (0.18, -14), (0.24, -2), (0.5, -60)],
+          attack=0.01, gain=-14),
+    heard="n", level="few", seconds=0.56, variants=3, air=-15, drive=2, vary=dict(gain=2, time=6, colour=16),
+    listen_for="Does a small enemy call the others? Is it told from sig.wave.start, which is the towers' side?")
+
+CALL_LOWER = version(
+    CALL, "lower",
+    voice=dict(source=tone([(0, note("A3")), (0.03, note("C4")), (0.17, note("C4")), (0.21, note("A3")), (0.5, note("A3") * 0.985)], "saw"),
+               around=[(0, 340), (0.06, 560), (0.17, 430), (0.24, 520), (0.5, 300)], below=1300),
+    chest=dict(source=tone([(0, note("A2")), (0.03, note("C3")), (0.17, note("C3")), (0.21, note("A2")), (0.5, note("A2"))], "triangle"), gain=-4),
+    listen_for="Against the first take: the same call a fourth lower and darker. Is it still a cute being, or is it now a threat?")
+
+# Air alone: with no tone and no weight it says that nothing was hit.
+DODGE = sound(
+    "en.dodge",
+    layer("whiff", noise("pink"), around=[(0, 620), (0.055, 1450), (0.16, 800)], q=1.1, below=3200,
+          level=[(0, -20), (0.05, 0), (0.08, -5), (0.17, -60)], attack=0.008, gain=0),
+    layer("cloth", noise("pink"), around=[(0, 380), (0.06, 620), (0.16, 400)], q=0.9, level=[(0, -18), (0.055, 0), (0.16, -60)], attack=0.008,
+          gain=-6),
+    heard="f", level="few", seconds=0.19, variants=4, air=-22, vary=dict(gain=2, time=10, colour=20),
+    listen_for="A moment after tw.sniper.shot: did it miss? Is it told from tw.burst.throw, and soft enough to come often?")
+
+# A shell and not ice: its pieces stay under 2.5 kHz. They are noise, since small stones that ring read as a tin.
+SHIELD_BREAK = sound(
+    "en.shield.break",
+    layer("crack", noise("pink"), above=350, below=[(0, 4500), (0.03, 1500)], attack=0.001, hold=0.004, fall=0.05, gain=1, drive=5),
+    layer("shell", strike(255, hard=0.45, damp=1.2), attack=0.002, hold=0.005, fall=0.12, gain=-2),
+    layer("give", tone([(0, 240), (0.06, 120)]), attack=0.003, hold=0.012, fall=0.15, gain=-2, drive=6),
+    layer("crack2", noise("pink"), at=0.055, above=400, below=2300, attack=0.001, hold=0.003, fall=0.04, gain=-4, drive=3),
+    layer("pieces", grains([(0, 60), (0.05, 150), (0.16, 70), (0.24, 8)], hz=(600, 2400), fall=(0.006, 0.024), spread=14), at=0.06, below=2800,
+          fall=0.5, gain=-6),
+    heard="f", level="few", seconds=0.39, variants=4, air=-19, drive=4, vary=dict(pitch=120, gain=2, time=10, colour=18),
+    listen_for="Does something that held give way, and then fall in pieces? Is it told from tw.burst.splash and from ice?")
+
+# It rises a fifth in the key, low, and beats quicker as it comes: the warning is in the beat, since a zip upward was called unpleasant.
+CAST_LEVEL = [point for at, high in ((0, -19), (0.12, -15), (0.22, -12), (0.3, -8), (0.36, -5), (0.405, 0))
+              for point in ((at, high - 14), (at + 0.02, high))] + [(0.44, -3), (0.485, -60)]
+
+CAST = sound(
+    "en.cast",
+    layer("wind", tone([(0, note("D3")), (0.45, note("A3")), (0.57, note("A3"))], "saw"), below=[(0, 380), (0.45, 1300), (0.57, 700)],
+          level=CAST_LEVEL, attack=0.01, gain=0),
+    layer("over", tone([(0, note("D4")), (0.45, note("A4")), (0.57, note("A4"))], "triangle"), level=CAST_LEVEL, attack=0.01, gain=-6),
+    layer("air", noise("pink"), around=[(0, 350), (0.45, 1100), (0.57, 700)], q=1.2, level=[(0, -22), (0.42, 0), (0.485, -60)], attack=0.02,
+          gain=-13),
+    heard="f", level="few", seconds=0.58, variants=3, air=-22, drive=2, vary=dict(gain=2, time=2, colour=18),
+    standing={"LONG": "its brief gives the wind-up up to 0.6 s"},
+    listen_for="Is it a warning that something is coming, soft enough for every few seconds? Is its rise ever unpleasant?")
+
+SOUNDS = [DEATH_SMALL, GALE_GUST, SPLIT, CALL, CALL_LOWER, DODGE, SHIELD_BREAK, CAST]
