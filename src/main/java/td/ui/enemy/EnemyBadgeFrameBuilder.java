@@ -81,11 +81,32 @@ public final class EnemyBadgeFrameBuilder {
      */
     static RankBadgeDraw addRow(DefinedEnemyMob mob, float scale, float x, float bottom, float visibility,
             List<EnemyOverlayDraw> into) {
+        return addRow(mob, mob.definition().affixes(), mob.cellSize(), scale, x, bottom, visibility, into);
+    }
+
+    /** {@code mob}'s rank badge alone, for a preview that writes the affixes out; signs as on a board of {@code cell} pixels a cell. */
+    public static List<EnemyOverlayDraw> badge(DefinedEnemyMob mob, int cell, float x, float bottom) {
+        return previewRow(mob, List.of(), cell, x, bottom);
+    }
+
+    /** {@code mob}'s badge row for a preview, its signs as on a board of {@code cell} pixels a cell. */
+    public static List<EnemyOverlayDraw> badgeAndPips(DefinedEnemyMob mob, int cell, float x, float bottom) {
+        return previewRow(mob, mob.definition().affixes(), cell, x, bottom);
+    }
+
+    private static List<EnemyOverlayDraw> previewRow(DefinedEnemyMob mob, List<CarriedAffix> affixes, int cell, float x,
+            float bottom) {
+        List<EnemyOverlayDraw> row = new ArrayList<>();
+        addRow(mob, affixes, cell, mob.getBodyScale(), x, bottom, mob.isHidden() ? 0f : 1f, row);
+        return List.copyOf(row);
+    }
+
+    private static RankBadgeDraw addRow(DefinedEnemyMob mob, List<CarriedAffix> affixes, float cell, float scale, float x,
+            float bottom, float visibility, List<EnemyOverlayDraw> into) {
         RankBadge badge = badgeFor(mob.getRank());
-        List<CarriedAffix> affixes = mob.definition().affixes();
         float alpha = Math.max(visibility, HIDDEN_ROW_ALPHA);
         float share = Math.clamp(scale / AFFIX_PIP_FULL_BODY_SCALE, AFFIX_PIP_LEAST_SHARE, 1f);
-        float laidOut = laidOut(mob.cellSize());
+        float laidOut = laidOut(cell);
         float fullStep = AFFIX_PIP_STEP_PER_HEIGHT * laidOut;
         float pipStep = fullStep * share;
         boolean ranked = badge != RankBadge.NONE;
@@ -93,7 +114,7 @@ public final class EnemyBadgeFrameBuilder {
         float width = badgeToPips + Math.max(0, affixes.size() - 1) * pipStep;
         float left = x - width / 2f;
         float y = bottom - laidOut / 2f;
-        float height = BeltDetail.symbolHeightInCells(mob.cellSize());
+        float height = BeltDetail.symbolHeightInCells(cell);
         RankBadgeDraw shown = ranked ? new RankBadgeDraw(badge, left, y, x, height, badgeShare(badge, scale), alpha) : null;
         if (shown != null) {
             into.add(shown);

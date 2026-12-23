@@ -91,6 +91,13 @@ that would cast next, so a Scorcher's names its captive's. A tower holding a rea
 shows its pip, enemy in sight or not: the charge is the player's to spend.
 A tile whose press can't be taken, or whose cast the game refused, flashes its border in the problem red for a moment.
 
+**The Waves panel and the header's strip.** Each answers one question. The panel: what do I prepare for? It shows one round
+large, in words before symbols: an enemy's affixes are written under its name, and only a round of too many kinds falls
+back to the board's pips, so an affix is never hidden before its round is sent. The strip: where am I in the level, and
+when do the hard rounds come? It holds the round's number, since the panel is covered while a tower is selected. The panel
+is as tall as its level's fullest round needs and never changes height between rounds; a round of fewer kinds draws them
+larger.
+
 **Aiming a spell.** While a spell is in hand the board shows what it would do where the pointer is. The aim is the
 player's hand, not the spell: hairlines over a faint halo in the foreground's white, flat and facing the viewer, never a
 field in the spell's colour. Where the cast would not land, the same marks turn the problem red and break into dashes,

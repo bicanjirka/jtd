@@ -5,8 +5,6 @@ import td.enemy.Rank;
 import td.fixtures.WorldFixtures;
 import td.level.LevelOutcome;
 import td.ui.hud.RoundStrip.State;
-import td.ui.hud.WavesReadout.Heading;
-import td.ui.hud.WavesReadout.Skull;
 import td.wave.RoundPay;
 import td.wave.RoundSummary;
 import td.wave.Wave;
@@ -16,14 +14,13 @@ import td.wave.WaveProgress;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class WavesReadoutTest {
 
+    private static final int ROUNDS = 4;
     private static final RoundSummary GRUNTS = new RoundSummary(Rank.GRUNT, false);
-    private static final RoundSummary LEAKED = new RoundSummary(Rank.GRUNT, true);
 
     private final List<Wave> current = List.of(wave());
     private final List<Wave> next = List.of(wave(), wave());
@@ -38,52 +35,62 @@ class WavesReadoutTest {
                 index < rounds.size() ? this.next : List.of());
     }
 
-    @Test
-    void beforeTheFirstRoundNowIsReadyAndTheFirstRoundCanBeSent() {
-        WavesReadout readout = WavesReadout.of(this.progress(0, Collections.nCopies(4, GRUNTS)), true,
-                LevelOutcome.PLAYING);
-
-        assertThat(readout.now()).isEqualTo(new Heading(Optional.empty(), "Ready", "", List.of()));
-        assertThat(readout.send()).contains("Send round 1");
-        assertThat(readout.next().orElseThrow().title()).isEqualTo("Round 1");
+    private WavesReadout readout(int index, boolean waveReady, LevelOutcome outcome) {
+        return WavesReadout.of(this.progress(index, Collections.nCopies(ROUNDS, GRUNTS)), waveReady, outcome);
     }
 
     @Test
-    void aRoundInPlayIsHeadedByItsNumberOutOfTheLevelsAndListsItsWaves() {
-        WavesReadout readout = WavesReadout.of(this.progress(2, Collections.nCopies(4, GRUNTS)), false,
-                LevelOutcome.PLAYING);
+    void theRoundShownIsTheNextOneWhetherOrNotOneIsInPlay() {
+        for (boolean waveReady : List.of(true, false)) {
+            WavesReadout readout = this.readout(2, waveReady, LevelOutcome.PLAYING);
 
-        assertThat(readout.now()).isEqualTo(new Heading(Optional.of(new Skull(RoundSkulls.Kind.PLAIN, State.CURRENT)),
-                "Round 2", "/4", this.current));
-        assertThat(readout.send()).isEmpty();
-        assertThat(readout.next()).contains(new Heading(Optional.of(new Skull(RoundSkulls.Kind.PLAIN, State.AHEAD)),
-                "Round 3", "/4", this.next));
+            assertThat(readout.shown().orElseThrow().number()).isEqualTo(3);
+            assertThat(readout.shown().orElseThrow().waves()).isEqualTo(this.next);
+        }
     }
 
     @Test
-    void aRoundMarksItsBountyAndTheClearBonusItOffersBesideItsRoundCount() {
-        List<RoundSummary> rounds = new ArrayList<>(Collections.nCopies(4, GRUNTS));
+    void theLastRoundIsShownOnceItIsSent() {
+        WavesReadout readout = this.readout(ROUNDS, false, LevelOutcome.PLAYING);
+
+        assertThat(readout.shown().orElseThrow().number()).isEqualTo(ROUNDS);
+        assertThat(readout.shown().orElseThrow().waves()).isEqualTo(this.current);
+    }
+
+    @Test
+    void theRoundInPlayIsKnownWithTheEnemiesItHasLeftOnlyWhileItIsPlayed() {
+        WavesReadout playing = this.readout(2, false, LevelOutcome.PLAYING);
+
+        assertThat(playing.playing().orElseThrow().number()).isEqualTo(2);
+        assertThat(playing.playing().orElseThrow().waves()).isEqualTo(this.current);
+        assertThat(playing.left(7)).contains("2", "7");
+        assertThat(this.readout(2, true, LevelOutcome.PLAYING).left(7)).isEmpty();
+        assertThat(this.readout(2, false, LevelOutcome.LOST).left(7)).isEmpty();
+    }
+
+    @Test
+    void aRoundCanBeSentOnlyBetweenRoundsWhileOneIsLeftAndTheLevelIsPlayed() {
+        assertThat(this.readout(0, true, LevelOutcome.PLAYING).sendable()).isTrue();
+        assertThat(this.readout(1, false, LevelOutcome.PLAYING).sendable()).isFalse();
+        assertThat(this.readout(1, true, LevelOutcome.LOST).sendable()).isFalse();
+        assertThat(this.readout(ROUNDS, true, LevelOutcome.WON).sendable()).isFalse();
+    }
+
+    @Test
+    void aRoundMarksItsBountyAndTheClearBonusItOffers() {
+        List<RoundSummary> rounds = new ArrayList<>(Collections.nCopies(ROUNDS, GRUNTS));
         rounds.set(0, GRUNTS.withPay(new RoundPay(86, 7, 0)));
 
-        Heading next = WavesReadout.of(this.progress(0, rounds), true, LevelOutcome.PLAYING).next().orElseThrow();
+        WavesReadout.Round next = WavesReadout.of(this.progress(0, rounds), true, LevelOutcome.PLAYING).shown().orElseThrow();
 
-        assertThat(next.suffix()).isEqualTo("/4");
-        assertThat(next.mark()).isEqualTo("86+7");
+        assertThat(next.pay()).isEqualTo("86+7");
         assertThat(next.payLines()).hasSize(2);
     }
 
     @Test
     void aClearedRoundMarksTheBonusItPaidAndALeakedOneOnlyItsBounty() {
-        List<RoundSummary> rounds = new ArrayList<>(Collections.nCopies(4, GRUNTS));
-        rounds.set(1, GRUNTS.withPay(new RoundPay(86, 7, 7)));
-        rounds.set(0, new RoundSummary(Rank.GRUNT, true).withPay(new RoundPay(86, 7, 0)));
-
-        Heading cleared = WavesReadout.of(this.progress(2, rounds), true, LevelOutcome.PLAYING).now();
-        Heading leaked = WavesReadout.of(this.progress(1, rounds), true, LevelOutcome.PLAYING).now();
-
-        assertThat(cleared.suffix()).isEqualTo("cleared");
-        assertThat(cleared.mark()).isEqualTo("86+7");
-        assertThat(leaked.mark()).isEqualTo("86");
+        assertThat(RoundPayText.mark(new RoundPay(86, 7, 7), State.CLEARED)).isEqualTo("86+7");
+        assertThat(RoundPayText.mark(new RoundPay(86, 7, 0), State.LEAKED)).isEqualTo("86");
     }
 
     @Test
@@ -92,39 +99,10 @@ class WavesReadoutTest {
     }
 
     @Test
-    void onceARoundIsBeatenNowSaysSoWithItsCrackedSkullAndTheNextCanBeSent() {
-        WavesReadout readout = WavesReadout.of(this.progress(2, Collections.nCopies(4, GRUNTS)), true,
-                LevelOutcome.PLAYING);
+    void withNoLevelThereIsNoRound() {
+        WavesReadout readout = WavesReadout.of(WaveProgress.none(), true, LevelOutcome.PLAYING);
 
-        assertThat(readout.now()).isEqualTo(new Heading(Optional.of(new Skull(RoundSkulls.Kind.PLAIN, State.CLEARED)),
-                "Round 2", "cleared", List.of()));
-        assertThat(readout.send()).contains("Send round 3");
-    }
-
-    @Test
-    void aRoundAnEnemyEscapedFromReadsLeaked() {
-        List<RoundSummary> rounds = new ArrayList<>(Collections.nCopies(4, GRUNTS));
-        rounds.set(1, LEAKED);
-
-        WavesReadout readout = WavesReadout.of(this.progress(2, rounds), true, LevelOutcome.PLAYING);
-
-        assertThat(readout.now().suffix()).isEqualTo("leaked");
-        assertThat(readout.now().skull().orElseThrow().state()).isEqualTo(State.LEAKED);
-    }
-
-    @Test
-    void duringTheLastRoundThereIsNoNextRound() {
-        WavesReadout readout = WavesReadout.of(this.progress(4, Collections.nCopies(4, GRUNTS)), false,
-                LevelOutcome.PLAYING);
-
-        assertThat(readout.next()).isEmpty();
-    }
-
-    @Test
-    void aLevelThatIsOverOffersNoRoundToSend() {
-        WavesReadout readout = WavesReadout.of(this.progress(2, Collections.nCopies(4, GRUNTS)), true,
-                LevelOutcome.LOST);
-
-        assertThat(readout.send()).isEmpty();
+        assertThat(readout.shown()).isEmpty();
+        assertThat(readout.sendable()).isFalse();
     }
 }

@@ -1,7 +1,9 @@
 # Feature Request: Waves panel
 
 **Status: implemented.** `WavesReadout` holds the panel's words and when each part shows; `PanelEnemy` is the shared
-strip. As built: a mob stands on a baseline over its count and its body is capped at a third of the mob line, so its
+strip.
+Since 2026-12-23 the Waves panel shows only the next round, large and in words, and wraps instead of shrinking
+(`docs/UI.md`, "The Waves panel and the header's strip"); what follows still describes the dev panel's strip. As built: a mob stands on a baseline over its count and its body is capped at a third of the mob line, so its
 rank badge always fits inside the strip.
 
 ## Summary

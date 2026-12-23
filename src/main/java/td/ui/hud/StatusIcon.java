@@ -119,9 +119,14 @@ final class StatusIcon extends JComponent {
         RoundStrip.Window window = this.rounds.window(MAX_SKULLS);
         int shown = window.end() - window.start();
         int skulls = Math.max(0, shown * (SKULL_SIZE + SKULL_GAP) - SKULL_GAP);
-        return window.hiddenAfter() > 0
-                ? skulls + MORE_GAP + this.getFontMetrics(MORE_FONT).stringWidth(WIDEST_MORE)
-                : skulls;
+        int more = window.hiddenAfter() > 0 ? MORE_GAP + this.getFontMetrics(MORE_FONT).stringWidth(WIDEST_MORE) : 0;
+        return this.roundNumberWidth() + skulls + more;
+    }
+
+    /** The room the round's number takes before the skulls: as much at the first round as at the last. */
+    private int roundNumberWidth() {
+        String widest = this.readout.rounds() + "/" + this.readout.rounds();
+        return this.getFontMetrics(VALUE_FONT).stringWidth(widest) + GAP;
     }
 
     StatusTerm term() {
@@ -214,7 +219,8 @@ final class StatusIcon extends JComponent {
     private void paintRounds(Graphics2D g2, int x) {
         RoundStrip.Window window = this.rounds.window(MAX_SKULLS);
         int y = (this.getHeight() - SKULL_SIZE - MARK_HEIGHT) / 2 - 1;
-        int left = x;
+        this.paintNumber(g2, x);
+        int left = x + this.roundNumberWidth();
         float pulse = (float) (0.5 - 0.5 * Math.cos(2 * Math.PI * (this.nowMillis % PULSE_PERIOD_MS) / PULSE_PERIOD_MS));
         for (int round = window.start(); round < window.end(); round++) {
             RoundStrip.State state = this.rounds.stateAt(round);
@@ -261,23 +267,6 @@ final class StatusIcon extends JComponent {
         one.translate(-Pictogram.UNIT / 2, -Pictogram.UNIT / 2);
         // The strip sits on the header's black, so a knock-out is black too.
         TermIconPainter.paintLayers(one, skull, ink, Color.BLACK);
-        one.dispose();
-    }
-
-    /** A round's skull held still in its own tone, for a panel that names the same round as the strip. */
-    static void paintStillSkull(Graphics2D g2, RoundSkulls.Kind kind, RoundStrip.State state, float x, float y, int size) {
-        Pictogram skull = PictogramCatalogue.of(RoundSkulls.pictogram(kind, state)).orElseThrow();
-        Color ink = RoleColors.colorFor(RoundSkulls.tone(kind, state));
-        float centre = size / 2f;
-        if (kind == RoundSkulls.Kind.BOSS && !state.isOver()) {
-            paintGlow(g2, ink, x + centre, y + centre, 0.5f, size);
-        }
-        Graphics2D one = (Graphics2D) g2.create();
-        one.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        one.translate(x, y);
-        double scale = (double) size / Pictogram.UNIT;
-        one.scale(scale, scale);
-        TermIconPainter.paintLayers(one, skull, ink, Hud.BACKGROUND);
         one.dispose();
     }
 

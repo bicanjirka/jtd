@@ -175,7 +175,7 @@ public class Driver {
     private static void collect(Container container, List<Component> out) {
         for (Component c : container.getComponents()) {
             // Motion listeners count too: a component can be hover-only, with no click
-            // behaviour at all. PanelEnemy (the wave preview, which shows an enemy's name and
+            // behaviour at all. RoundGrid (the Waves panel, which shows an enemy's stats and
             // description on hover) registers only a MouseMotionListener and was invisible to
             // this listing until it was included here.
             if (c instanceof AbstractButton
@@ -493,8 +493,8 @@ public class Driver {
         Component target = clickables.get(index);
         Point loc = target.getLocationOnScreen();
         // Default to the centre; an optional dx/dy targets a point inside the component instead.
-        // Some panels map the pointer's x to a specific item - PanelEnemy divides x by the mob
-        // scale to decide which preview enemy the pointer is over - so a centre-only hover can
+        // Some panels map the pointer to a specific item - RoundGrid finds the enemy whose slot
+        // the pointer is in - so a centre-only hover can
         // land past every item and fire nothing.
         int cx = loc.x + (parts.length > 1 ? Integer.parseInt(parts[1]) : target.getWidth() / 2);
         int cy = loc.y + (parts.length > 2 ? Integer.parseInt(parts[2]) : target.getHeight() / 2);

@@ -62,8 +62,13 @@ confirmation, unless all of it refunds in full) with every node that depends on 
 cluster's other member switches to it, after a confirmation when the switch carries or sells anything. A click on an open tier's numeral strip, whose foot shows its letter key, does
 what that key does: it buys, left to right, each of the tier's nodes in no cluster that is on offer and affordable. Click a moving enemy, invisible ones too (when not placing a
 tower), to inspect it: the side panel shows its live health, stats, effects, traits and casts, updating even while paused,
-and keeps a "Killed" or "Leaked" line after it's gone until your next click. Hovering an enemy in
-the wave preview opens a tooltip of the stats that enemy type spawns with.
+and keeps a "Killed" or "Leaked" line after it's gone until your next click.
+
+The Waves panel shows the next round, the one to prepare for: each kind of enemy with its rank badge, count, name and
+affixes, a sentence about it where a lane sends one or two kinds, and in a round of too many kinds only the count and the
+signs the board shows. Once the last round is sent, it shows that one. Hovering an enemy in it opens a tooltip of the stats
+that enemy type spawns with. While a round is in play the panel counts its enemies left, those still to enter included;
+pointing at that count shows what the round sent until the pointer leaves it.
 
 ## Towers and upgrades
 
@@ -305,7 +310,7 @@ Elite Golem and the Warden) and resilience on the Warden.
 
 Every enemy spawns at one of six named ranks — **Grunt, Soldier, Veteran, Elite, Champion, Boss** — shown
 as a badge over its head rather than as a number: none, one chevron, two, a star, a crown, and for a Boss the pink
-horned skull with a small crown that its round wears in the Waves panel, where each round's skull names the strongest
+horned skull with a small crown that its round wears in the header's strip, where each round's skull names the strongest
 rank it sends. A wave's script can name the rank of a whole group of slots before its
 bracket (`soldier (8 walker)`), and a slot no rank reaches is Grunt; any slot can name a different rank inline, before the enemy id (`elite walker`) or before a spawn
 shape (`elite swarm 4 walker`). The Walker sets the ladder: its health climbs a curve that bends upward, so each

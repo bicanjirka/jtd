@@ -73,8 +73,12 @@ public record EnemyDefinition(
 
     /** The affixes' titles in {@link Affix#nameOrder()}, then the noun: {@code "Rich Taunting Walker"}. */
     public String title() {
-        return Stream.concat(this.affixes.stream().map(CarriedAffix::affix).sorted(Affix.nameOrder()).map(Affix::title),
-                Stream.of(this.displayName)).collect(Collectors.joining(" "));
+        return Stream.concat(this.affixTitles().stream(), Stream.of(this.displayName)).collect(Collectors.joining(" "));
+    }
+
+    /** Its affixes' titles in the order its name lists them. */
+    public List<String> affixTitles() {
+        return this.affixes.stream().map(CarriedAffix::affix).sorted(Affix.nameOrder()).map(Affix::title).toList();
     }
 
     /** Whether one of its affixes draws every single-target tower's aim; asked for every enemy in range each tick. */

@@ -42,6 +42,16 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
   - Deadly (a leak costs more lives) and Harmless (a leak costs none).
   - The auras Hiding (allies near it are invisible) and Hurrying (allies near it Sprint).
 - **An affix sheet in the enemy power report**: each affix's power, unprepared and against its best answer. Idea only.
+- **A calmer round strip in the header** (`RoundStrip`, `StatusIcon`): a dot per round, filled once it is over and a red
+  cross where an enemy escaped, and a skull only for a round with a Champion or a Boss. It drops three skull styles that
+  differ mostly by colour at 14 px, and every round of today's levels fits, so no "+6". The tooltip's grid of skulls could
+  then go. The owner kept the skulls for now (2026-12-23). Idea only.
+- **A round's enemies from the header's strip**: hovering the skull of the round in play or the next one shows its enemies
+  as the Waves panel does, also while a tower is selected. Needs a popup that draws enemies. Idea only.
+- **Names in a round with one crowded lane** (`RoundRows`): on a level of three lanes, a lane of seven kinds takes the
+  names from the other two as well. No round sends that today; crowd lane by lane once one does. Idea only.
+- **Pinning the round in play in the Waves panel**: a click on its count keeps that round shown, so its enemies' stats can
+  be hovered. Today they are read by clicking an enemy on the board. Idea only.
 - **A round's shared affix in the Waves panel**: the affix a round's enemies share, shown on its row. Idea only.
 - **Affixes as kept overlays**: an affix as a small kept overlay placed on a per-pose anchor, so an affixed body costs
   its plain pictures plus one overlay. It would always lie on top of the body and breaks the rule that a new part goes

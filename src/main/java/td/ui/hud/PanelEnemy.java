@@ -40,7 +40,7 @@ import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * The wave preview: each enemy type with its count, drawn as real mobs. They live in a throwaway
+ * The dev panel's wave preview: each enemy type with its count, drawn as small real mobs. They live in a throwaway
  * {@link GameWorld} with a {@link GameHost#noOp()} host, so they can never affect the game.
  *
  * <p>Each type has a slot: the mob over its count. Slots keep their full width while they fit and all

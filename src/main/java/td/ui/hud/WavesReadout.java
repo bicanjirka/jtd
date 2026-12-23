@@ -1,89 +1,86 @@
 package td.ui.hud;
 
+import td.enemy.EnemyDefinition;
+import td.enemy.Rank;
 import td.level.LevelOutcome;
 import td.ui.render.SheetLine;
-import td.wave.RoundPay;
 import td.wave.Wave;
 import td.wave.WaveProgress;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
- * What the Waves panel says, read from the same snapshot as the header's skulls so the two never disagree. Pure.
+ * What the Waves panel says. Pure.
  *
- * @param now  the round in play, how the last one ended, or that none has started
- * @param send the prompt to send the next round, while one can be sent
- * @param next the round after the one in play; empty during the last
+ * @param shown    the round to prepare for: the next one, or the last one once it is sent; empty with no level
+ * @param playing  the round in play, while one is
+ * @param sendable whether the player may send the shown round now
  */
-record WavesReadout(Heading now, Optional<String> send, Optional<Heading> next) {
-
-    /** A round's skull, as the header draws it. */
-    record Skull(RoundSkulls.Kind kind, RoundStrip.State state) {
-    }
+record WavesReadout(Optional<Round> shown, Optional<Round> playing, boolean sendable) {
 
     /**
-     * One heading line and the waves under it.
+     * One round, and what the panel says of it.
      *
-     * @param skull  the round's skull; empty before any round
-     * @param title  the round's number, or what the panel waits for
-     * @param suffix after the title: the level's round count, or how the round ended
-     * @param waves  one per path; empty for a round that is over
-     * @param pay    what the round pays
+     * @param strip how the level's rounds stand
+     * @param index its place among them, from 0
+     * @param when  whether it is on or still to come, unless it is the last
+     * @param waves what it sends, one wave per path
      */
-    record Heading(Optional<Skull> skull, String title, String suffix, List<Wave> waves, RoundPay pay) {
+    record Round(RoundStrip strip, int index, String when, List<Wave> waves) {
 
-        Heading {
+        Round {
             waves = List.copyOf(waves);
         }
 
-        /** Paying nothing. */
-        Heading(Optional<Skull> skull, String title, String suffix, List<Wave> waves) {
-            this(skull, title, suffix, waves, RoundPay.none());
+        /** From 1. */
+        int number() {
+            return this.index + 1;
         }
 
-        /** What the round pays, to mark beside the suffix; empty for none. */
-        String mark() {
-            return this.skull.map(s -> RoundPayText.mark(this.pay, s.state())).orElse("");
+        String title() {
+            return (this.number() == this.strip.count() ? "Final" : this.when) + ": Round " + this.number();
         }
 
-        /** What hovering the mark says. */
+        /** Out of how many. */
+        String suffix() {
+            return "/" + this.strip.count();
+        }
+
+        /** The names of the Bosses it sends; empty for none. */
+        String bosses() {
+            return this.waves.stream()
+                    .flatMap(wave -> wave.enemySet().stream().filter(enemy -> wave.rankFor(enemy) == Rank.BOSS))
+                    .map(EnemyDefinition::displayName).distinct().collect(Collectors.joining(" & "));
+        }
+
+        /** What it pays, to mark beside its title; empty for nothing. */
+        String pay() {
+            return RoundPayText.mark(this.strip.summaryAt(this.index).pay(), this.strip.stateAt(this.index));
+        }
+
+        /** What hovering that mark says. */
         List<SheetLine> payLines() {
-            return this.skull.map(s -> RoundPayText.lines(this.pay, s.state())).orElse(List.of());
+            return RoundPayText.lines(this.strip.summaryAt(this.index).pay(), this.strip.stateAt(this.index));
         }
     }
 
     static WavesReadout of(WaveProgress progress, boolean waveReady, LevelOutcome outcome) {
         RoundStrip strip = RoundStrip.of(progress, waveReady, outcome);
-        Optional<String> send = waveReady && progress.hasNextWave() && !outcome.isOver()
-                ? Optional.of("Send round " + progress.nextNumber())
+        boolean playing = !outcome.isOver() && !waveReady && progress.index() > 0;
+        Optional<Round> sent = progress.index() > 0
+                ? Optional.of(new Round(strip, progress.index() - 1, "Now", progress.current()))
                 : Optional.empty();
-        Optional<Heading> next = progress.next().isEmpty()
-                ? Optional.empty()
-                : Optional.of(round(strip, progress.index(), progress.next()));
-        return new WavesReadout(now(strip, progress), send, next);
+        Optional<Round> next = progress.hasNextWave()
+                ? Optional.of(new Round(strip, progress.index(), "Next", progress.next()))
+                : Optional.empty();
+        return new WavesReadout(next.or(() -> sent), sent.filter(_ -> playing),
+                !outcome.isOver() && waveReady && progress.hasNextWave());
     }
 
-    private static Heading now(RoundStrip strip, WaveProgress progress) {
-        int round = progress.index() - 1;
-        if (round < 0) {
-            return new Heading(Optional.empty(), "Ready", "", List.of());
-        }
-        RoundStrip.State state = strip.stateAt(round);
-        if (state.isOver()) {
-            String ended = state == RoundStrip.State.LEAKED ? "leaked" : "cleared";
-            return new Heading(Optional.of(new Skull(strip.kindAt(round), state)), title(round), ended, List.of(),
-                    strip.summaryAt(round).pay());
-        }
-        return round(strip, round, progress.current());
-    }
-
-    private static Heading round(RoundStrip strip, int round, List<Wave> waves) {
-        return new Heading(Optional.of(new Skull(strip.kindAt(round), strip.stateAt(round))), title(round),
-                "/" + strip.count(), waves, strip.summaryAt(round).pay());
-    }
-
-    private static String title(int round) {
-        return "Round " + (round + 1);
+    /** What the panel says of the round in play with {@code alive} enemies left; empty while none is. */
+    String left(int alive) {
+        return this.playing.map(round -> "Round " + round.number() + ": " + alive + " left").orElse("");
     }
 }
