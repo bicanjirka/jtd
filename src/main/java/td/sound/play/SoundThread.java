@@ -113,7 +113,7 @@ public final class SoundThread {
 
     private void logLateBlocks() {
         if (this.log.lateBlocks() > 0) {
-            LOG.info("Blocks of sound that came too late in this run, each a gap one could hear: {}", this.log.lateBlocks());
+            LOG.info("Blocks of sound that came too late in this run: {}", this.log.lateBlocks());
         }
     }
 
@@ -156,7 +156,7 @@ public final class SoundThread {
     /** Only the first is logged as it comes: a line for each would hold up the thread that is late already. */
     private void tellLate() {
         if (this.log.lateBlocks() == 0) {
-            LOG.warn("A block of sound came too late, a gap one could hear; how many did is logged as the sound ends");
+            LOG.warn("A block of sound came too late, so the line stood still for a moment; how many did is logged as the sound ends");
         }
         this.log.tellLate();
     }

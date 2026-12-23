@@ -170,8 +170,8 @@ flowchart TD
 | `td.sound.mix` | what is heard of a scene: policy, music, arithmetic | `sound.scene`, `board`, `util` |
 | `td.sound.play` | the machine: thread, outputs, files, decoder | `sound.mix`, `sound.scene`, `util` |
 
-**84 types as built by wave 5's join**, measured in files: `td.sound.scene` 11 (354 lines), `listen` 22 (1,493), `mix` 29 (3,049), `play` 9
-(1,032), in today's packages 13 with `util/SeedScrambler` and `tower/CastMark` (1,238): 7,166 lines. At wave 4's join it was 82 types and 6,766 lines, with 13 new test files of 2,452 lines. The tables below keep the
+**85 types as built**, measured in files at the feature's end: `td.sound.scene` 11 (354 lines), `listen` 23 (1,527), `mix` 29 (3,053), `play` 9
+(1,048), in today's packages 13 with `util/SeedScrambler` and `tower/CastMark` (1,239): 7,221 lines, with 15 new test files of 2,578 lines; 81 files of the game outside `td.sound` changed, the 13 among them (+1,862 -358). At wave 5's join it was 84 types and 7,166 lines. At wave 4's join it was 82 types and 6,766 lines, with 13 new test files of 2,452 lines. The tables below keep the
 figure each type was planned by, corrected where a review changed the type. "Lines" are estimated one type at a time, with the trial's sizes as the measure (its mixer took 278 lines) and
 today's frame builders beside them (29 to 576 lines). "Ph." is the phase that makes the type.
 
@@ -208,7 +208,7 @@ builders are, so they keep nothing between pulses. The tables are built once by 
 | `SoundSceneBuilder` | class | `build(PulseSight, BoardMood)`: asks each reader in a fixed order and returns the finished scene | 90 | 1 |
 | `PulseSight` | record | `int game`, `int time`, `double speed`, `RoundSight round` | 20 | 1 |
 | `RoundSight` | record | what only the engine knows: `Ending ending`, `OptionalInt decidedAt`, `int bonusesPaid` | 20 | 1 |
-| `SoundingList` | class | what this pulse has heard so far, **one entry for a cue and source, the newest**: a reader adds every mark it finds. Turns "ticks since" into the tick itself, a pixel into `across`; from phase 6 it holds the crowd's window and the pulse's tick for every reader; from phase 11 `addKept` and `addStanding` are the one way a reader adds an entry with a place (109 lines as built) | 80 | 1, 6, 11 |
+| `SoundingList` | class | what this pulse has heard so far, **one entry for a cue and source, the newest**: a reader adds every mark it finds. Turns "ticks since" into the tick itself, a pixel into `across`; from phase 6 it holds the crowd's window and the pulse's tick for every reader; from phase 11 `addKept` and `addStanding` are the one way a reader adds an entry with a place. Since the performance pass an entry is found by its cue and source in one ordered map, so a pulse no longer costs the square of its entries (110 lines as built) | 80 | 1, 6, 11 |
 | `RoundSoundings` | class | waves, bonus, last life, outcome; refused casts (phase 7) | 110 | 1 |
 | `PlaceSoundings` | class | what the place sounds like: the rows of `GroundAmbience` for the level's ground, with the board's mood and who is in the wave | 50 | 6 |
 | `SituationReader` | class | the `Situation` | 60 | 1 |
@@ -494,7 +494,7 @@ Numbers and sources: [`sound/mix.md`](sound/mix.md), "The tiers". In short:
 | A device lost, a driver that hangs, sleep and resume | the line is closed and the null output takes over; a try every 5 s, and at once after a sleep. A device that only changed is not looked for ("Not known") ([`sound/mix.md`](sound/mix.md), "The output"). Never silent until a restart |
 | The scene's build throws | silent scenes for the rest of that game, logged once a game; the next game's scene is built again, since another game is another board ("One pulse") |
 | The sound thread throws | caught at its top, logged once, the line closed. Nothing waits for that thread |
-| A block comes late | a gap is heard; `SoundLog` counts it |
+| A block comes late | a gap is heard; `SoundLog` counts it, and the log tells of the first, and of how many as sound ends |
 
 ## What the next change costs
 
@@ -521,11 +521,11 @@ One place for each figure; other documents cite this table.
 
 | What | The first set, 56 sounds | All that is built for The Storm Ridge, 102 | How known |
 |---|---|---|---|
-| New types | 78 | 84 as built by wave 5's join (82 at wave 4's): phase 11 made `ZoneSoundings`, `ShatterSoundings` and the game's `CastMark`, and `BeaconSoundings` went | counted in files |
-| New Java | 5,835 lines | about 6,225 estimated; 6,766 measured at wave 4's join, 7,166 at wave 5's | estimated, a type at a time: scene 415, listen 1,440, mix 2,290, play 905, in today's packages 785. Phase 11 added 41 values, 41 rows and about 300 lines of reads |
-| Existing files changed | 42, about 440 lines | 48, about 465 lines | files counted, lines estimated |
+| New types | 78 | 85 as built (82 at wave 4's join): phase 11 made `ZoneSoundings`, `ZoneLoops`, `ShatterSoundings` and the game's `CastMark`, and `BeaconSoundings` went | counted in files |
+| New Java | 5,835 lines | about 6,225 estimated; 6,766 measured at wave 4's join, 7,166 at wave 5's, 7,221 at the end | estimated, a type at a time: scene 415, listen 1,440, mix 2,290, play 905, in today's packages 785. Phase 11 added 41 values, 41 rows and about 300 lines of reads |
+| Existing files changed | 42, about 440 lines | 48, about 465 lines; as built 68 files of `src/main/java` outside `td.sound` and the 13 new ones, +1,862 -358 together | files counted, lines estimated; as built measured |
 | of them the game's rules code | 9 files in `td.tower`, about 185 lines (an Aerie's caster rewritten to cure a race the scene build met), `enemy/WalkReach`, 5, and `LevelResult`, 12 | 15 files in `td.tower`, about 210, and the same 17 | the same |
-| New tests | 11 classes, about 1,400 lines | the same | estimated, below |
+| New tests | 11 classes, about 1,400 lines | the same; as built 15 classes, 2,578 lines | estimated, below; as built measured |
 | Tools | `ship.py` 220 lines; the preview about 1,090: 580 in phase 2, then the mode `line` 40 (phase 3), a play's acts 30 (phase 7) and eleven more scene scripts of about 40 each (five in phase 4, two in 9, four in 10) | the same, and 411 lines in phase 11: eight scripts and three files of towers they play | estimated. The 580: `SoundPreview` 170, `SceneScripts` 40, `PlayScripts` 170, `WavOutput` 80, three scripts 120 |
 | Audio in the repository | **15.2 MiB in 152 files** | 25 to 27 MiB; budget 40 | first measured, second estimated, below |
 | Decoded in memory | **80 MB** | 126 to 149 MB; looked at again past 200 | first counted from the files' lengths, second estimated |
@@ -615,6 +615,14 @@ master gain zero, also the buffer's delay, the late blocks and the longest pause
 | The longest pause of the garbage collector | the same | no |
 | Memory | the loader's log line | no. Past 200 MB the question of O1 is asked again |
 
+- **The performance pass at the feature's end** (the owner's word of 2026-12-23, late: a thorough review and profiling of the whole of sound, and optimisation where a regression shows). Measured
+  against the commit before sound, base and new in turn: the game's checksum the same; the tick the same; "Frame build" +12 % at the median, of which about half is the scene and the rest the two calls the
+  game always made before a frame and the harness now times with it. Cured: the list of a pulse found an entry by walking all it held (the square of its entries; the scene's p99 0.028 ms, now 0.015 ms, its
+  median 0.010 ms, now 0.007 ms, at 3.6 KB more a pulse), and the follower on the sound thread looked for each entry of a scene from the start of the last one. The pulse's own median hardly moved by it
+  (+12 % to +11 %): the cure is for a board that grows. Built, measured and not kept, since `docs/DESIGN.md` section 13 bends structure only for a path over its budget and the frame build stands at 15 % of
+  its own: an index chained through an array in place of the map (the pulse's median 3 % lower, 5 KB fewer a pulse) and a spell's charge kept in three casters (the tick's median 3 % lower). Both are in the
+  history, in the commit "Find a sounding by its source, build only what is listed, and keep a spell's charge until the mechanics change". New tools: the harness's rows "Sound scene" and "Scene alloc", and a log line for a late block. What a read-only
+  review found sound and what it left open is in `TODO.md` (the open line, the kept samples, limits and a base for the sound thread's figures).
 - **The scene has no budget of its own.** What a run shows beside the limits is reported as a figure, a rise over the base too. The harness's verdict may say `SLOWER THAN THE BASE`,
   since the pulse does more than it did and the towers keep a few marks more; for this feature that is a figure and no fault (the table of deviations).
 - **The harness changes in phase 1.** Today it calls `buildFrame` only and makes neither of the two calls before it. So the base is stored on unchanged code first.

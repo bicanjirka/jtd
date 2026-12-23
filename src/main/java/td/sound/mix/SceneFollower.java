@@ -108,8 +108,8 @@ final class SceneFollower {
     }
 
     /**
-     * Whether the last scene lacks it, or has it with a lower number. Scenes keep their order, so it is looked for from
-     * {@code place} on, where the new scene has it, and round to there again.
+     * Whether the last scene lacks it, or has it with a lower number. A scene lists a cue and source once, so the look
+     * may begin anywhere: it begins at {@code place}, where the new scene has it, since scenes mostly keep their order.
      */
     private boolean isNew(Sounding sounding, int place) {
         List<Sounding> before = this.last.soundings();

@@ -44,8 +44,9 @@ final class SniperSpellCaster implements SpellCaster {
 
     @Override
     public SpellOffer offer() {
-        int since = this.charge().map(AbilityCharge::readySince).orElse(0);
-        return new SpellOffer(TowerTerm.LONG_SHOT, AimShape.ENEMY, this.ready(), since);
+        Optional<Owned> owned = this.longShot();
+        int since = owned.map(held -> held.charge().readySince()).orElse(0);
+        return new SpellOffer(TowerTerm.LONG_SHOT, AimShape.ENEMY, owned.filter(this::ready).isPresent(), since);
     }
 
     @Override

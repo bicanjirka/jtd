@@ -86,9 +86,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
   the Obelisk's rune (`tw.obelisk.rune`, which also needs a tick kept by `RuneStriker`), a shield breaking
   (`en.shield.break`), a jammed tower's loop (`loop.jam`), an enemy's aura (`loop.enemy.aura`) and tar on the ground
   (`loop.zone.tar`). Each needs its keep, then `ship.py`, a value in `Cue`, a row in `CueRules` and its read.
-- **Where:** `RenderPulse.run` and `td.sound.listen`, `SoundDesk.next`, `SampleLoader`, `PerformanceHarness`, the
-- **Approach:** first the tools: the scene timed apart from the frame, and a stored base for the preview's figures.
-
 ## The board's look
 
 What is left of the visual polish.
@@ -633,17 +630,20 @@ pointer.
 - **Approach:** call `SpellInput.focusLost` whenever the frame loses the focus to another component of its window, from
   one focus listener on the frame, so every control that takes the focus is covered.
 
-### Sound's performance and its own metrics
+### Sound's figures have no limits, and the sound thread's no stored base
 
-Sound was built whole first, by the owner's word, and nothing of it was tuned. The harness's rows "Frame build" and
-"Frame alloc" cover the scene with the frame, so what the scene alone costs is not known, and the preview's figures
-(a block's time, the buffer's delay, late blocks) have no stored base.
+The harness times the sound scene alone (the rows "Sound scene" and "Scene alloc"), with no limit beside them. What
+the sound thread costs is printed by the preview only (a block's time, the bytes of a quiet block, the decoded
+memory) and compared with nothing; late blocks, the buffer's delay and the collector's longest pause were never read
+beside the running game, only in the preview with `line`. The first seconds of a run's first level decode every sound
+it needs, about ten seconds of one core at the lowest priority, which nobody has timed in play.
 
-- **Where:** `RenderPulse.run` and `td.sound.listen`, `SoundDesk.next`, `SampleLoader`, `PerformanceHarness`, the
-  preview (`.claude/skills/jtd-sound`).
-- **Approach:** first the tools: the scene timed apart from the frame, and a stored base for the preview's figures.
-  Then measure what a scene costs in time and bytes on a full board, a block's time under load, the delay of the
-  buffer, the decoding and the memory; set limits from what is measured, and tune only what breaks one.
+- **Where:** `PerformanceHarness` and the budget in `CLAUDE.md`; the preview (`.claude/skills/jtd-sound`);
+  `SoundThread`, `SampleLoader`.
+- **Approach:** a limit for the two rows once a few boards have shown their spread, set by the owner. The preview
+  stores its block figures as the harness stores its sheet, so a run says what moved. One play of a full round
+  with sound on, then the log: the line of late blocks, and the collector's longest pause against the line's
+  reserve. If a pause passes it, load what every level needs as the window opens.
 
 ### The audio line stays open while nothing sounds
 

@@ -10,7 +10,6 @@ import td.path.ArcLengthPath;
 import td.path.Lane;
 import td.path.Vec2;
 import td.tower.AbilityBars;
-import td.tower.KeptAnswer;
 import td.tower.MomentMemory;
 import td.tower.TowerHits;
 import td.tower.TowerParts;
@@ -28,7 +27,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -40,8 +38,6 @@ import java.util.stream.Stream;
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class Menhir {
-
-    private static final Function<List<ObeliskMechanic>, Optional<AbilityCharge>> CHARGE_OF = Menhir::chargeOf;
 
     private final OwnedMechanics<ObeliskMechanic> mechanics;
     private final AbilityBars bars;
@@ -55,8 +51,6 @@ public final class Menhir {
     private final ObeliskSpellCaster caster;
     // Asked for every tick: one kept, so asking builds nothing.
     private final Optional<SpellCaster> offered;
-    // Asked for every tick: looked for again only once the mechanics change.
-    private final KeptAnswer<List<ObeliskMechanic>, Optional<AbilityCharge>> keptCharge = KeptAnswer.byIdentity();
     /** The stones standing, then the fallen ones a frame still shows, in the order they fell. */
     private List<Stone> stones = new ArrayList<>();
     /**
@@ -93,12 +87,14 @@ public final class Menhir {
 
     /** The charge of the Menhir it owns, if it owns one. */
     Optional<AbilityCharge> charge() {
-        return this.keptCharge.get(this.mechanics.all(), CHARGE_OF);
-    }
-
-    private static Optional<AbilityCharge> chargeOf(List<ObeliskMechanic> all) {
-        return all.stream().flatMap(mechanic -> mechanic.ability().stream())
-                .filter(held -> held.ability().byPlayer()).findFirst();
+        List<ObeliskMechanic> all = this.mechanics.all();
+        for (int i = 0; i < all.size(); i++) {
+            Optional<AbilityCharge> charge = all.get(i).ability().filter(held -> held.ability().byPlayer());
+            if (charge.isPresent()) {
+                return charge;
+            }
+        }
+        return Optional.empty();
     }
 
     boolean owned() {

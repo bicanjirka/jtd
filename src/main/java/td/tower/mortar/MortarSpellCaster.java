@@ -2,7 +2,6 @@ package td.tower.mortar;
 
 import td.path.Vec2;
 import td.tower.AbilityBars;
-import td.tower.KeptAnswer;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerTerm;
 import td.tower.ability.AbilityCharge;
@@ -21,7 +20,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
 
 /**
  * The Mortar's Air Strike as the player casts it: a line drawn freely, a shell landing every gap along it from where it
@@ -29,8 +27,6 @@ import java.util.function.Function;
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class MortarSpellCaster implements SpellCaster {
-
-    private static final Function<List<MortarMechanic>, Optional<AbilityCharge>> CHARGE_OF = MortarSpellCaster::chargeOf;
 
     private final OwnedMechanics<MortarMechanic> mechanics;
     private final MortarRules rules;
@@ -40,8 +36,6 @@ final class MortarSpellCaster implements SpellCaster {
     private final MortarAim aim;
     private final MortarShells shells;
     private final AirStrike strike;
-    // Asked for every tick: looked for again only once the mechanics change.
-    private final KeptAnswer<List<MortarMechanic>, Optional<AbilityCharge>> keptCharge = KeptAnswer.byIdentity();
 
     MortarSpellCaster(OwnedMechanics<MortarMechanic> mechanics, MortarRules rules, RandomSource random,
                       TowerStatPublisher published, AbilityBars bars, MortarAim aim, MortarShells shells,
@@ -58,12 +52,14 @@ final class MortarSpellCaster implements SpellCaster {
 
     /** The charge of the Air Strike it owns, if it owns one. */
     private Optional<AbilityCharge> charge() {
-        return this.keptCharge.get(this.mechanics.all(), CHARGE_OF);
-    }
-
-    private static Optional<AbilityCharge> chargeOf(List<MortarMechanic> all) {
-        return all.stream().flatMap(mechanic -> mechanic.ability().stream())
-                .filter(held -> held.ability().byPlayer()).findFirst();
+        List<MortarMechanic> all = this.mechanics.all();
+        for (int i = 0; i < all.size(); i++) {
+            Optional<AbilityCharge> charge = all.get(i).ability().filter(held -> held.ability().byPlayer());
+            if (charge.isPresent()) {
+                return charge;
+            }
+        }
+        return Optional.empty();
     }
 
     /** Whether it owns an Air Strike now. */

@@ -41,7 +41,7 @@ final class TowerActSoundings {
         SoundSource source = this.heard.towerAt(tower);
         double x = tower.getX();
         this.heard.addStanding(Cue.UI_BUILD, source, x);
-        int owned = tower.upgrades().count();
+        int owned = tower.upgrades().owned().size();
         if (owned > 0) {
             this.heard.addKept(Cue.UI_UPGRADE, source, owned, x);
         }
