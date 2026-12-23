@@ -1,56 +1,133 @@
-# Sound plan: cues, music, mixer, files
+# Sound plan: following, cues, music, output, files
 
-Part of [`../sound.md`](../sound.md). *start* marks a first value to tune by ear. Sources: **density** is
-`research_notes/Game sound design for jTD/tower_defense_density.md`, **craft** is `craft_principles.md` beside it, **trial** is
-`study/java_spike.md`, **set** is `first-set.md`, all under `docs/features/sound/`.
+Part of [`../sound.md`](../sound.md): the packages `td.sound.mix` and `td.sound.play`. *start* marks a first value to tune by ear.
+Sources: **density** is `research_notes/Game sound design for jTD/tower_defense_density.md`, **craft** is `craft_principles.md` beside it,
+**trial** is `study/java_spike.md`, **set** is `first-set.md`, all under `docs/features/sound/`.
+
+## One block
+
+`SoundDesk.next(scene, levels, bank, block)` makes 441 frames, 10 ms. It knows no clock: time is the count of frames it has made. The sound
+thread and the preview both call it, so both take every decision alike. In this order:
+
+| # | Step | Type | Phase |
+|---|---|---|---|
+| 1 | Requests that came in since the last block | `SoundDesk.take(SoundRequest)`, called by the thread before `next` | 3 |
+| 2 | If the scene is another object than last time: what appeared, rose, went | `SceneFollower` | 2 |
+| 3 | Which of the starts is heard, which waits | `CueAdmission`; in phase 2 every start is heard | 4 |
+| 4 | Loops: each one listed, without a voice, whose sample is there, begins | `SceneFollower` | 2 |
+| 5 | The music's state, and its stems' gains | `MusicDirector`, `MusicPlayer` | 9 |
+| 6 | The buses' gains: ducking, pause, standstill, hush | `BusLevels` | 4 |
+| 7 | The voices summed in `float` by bus; pause filter, master, soft clip; rounded once into the block | `SoundMixer`, `LowPass`, `SoftClip` | 2, 4 |
+
+## Following
+
+**One-shots follow change.** For each cue and source, this scene against the last:
+
+| Last scene | This scene | What happens |
+|---|---|---|
+| absent | present | starts |
+| present, lower number | present, higher number | starts |
+| present | present, same or lower number, or no number | nothing. So a downgrade is not heard as a purchase |
+| present | absent | what plays, plays to its end |
+| any, of another `game` | any | **nothing starts**: every number is taken as heard. What plays or waits fades out in 0.1 s. A cue marked `neverRestored` starts all the same |
+
+A one-shot whose sample is not loaded yet does not start later: its number is taken as heard and the log says "not loaded". Late, it would be wrong.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Heard : in the first scene of a game
+    [*] --> Starts : appears later
+    Starts --> Heard
+    Heard --> Starts : its number rises
+    Heard --> [*] : no longer listed
+```
+
+**Loops follow presence.** Asked at every block, not only when the scene changes, and on another `game` as on the same:
+
+| Listed | Its voice | Sample | What happens |
+|---|---|---|---|
+| yes | none | there | begins from its first frame and fades in; its start sound plays, if it has one |
+| yes | none | not there | the sample is asked for, once |
+| yes | plays | - | goes on |
+| yes | fades out | - | fades back in from where it is |
+| no | plays | - | fades out; its end sound plays, if it has one |
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Wanted : listed
+    Wanted --> Plays : sample there
+    Wanted --> [*] : no longer listed
+    Plays --> Fades : no longer listed
+    Fades --> Plays : listed again
+    Fades --> [*] : silent
+```
+
+- **A start sound and an end sound** play only within one game: a loop found in a first scene begins without its start sound.
+- **The follower always runs:** muted, switched off, without a device. So turning sound on never bursts.
+- **No new scene for 2 s** (88,200 frames): the loop thread is gone, since it pulses in a pause and in a standstill too. Every loop and the music fade
+  out. The next scene brings them back by presence.
+- **The menu's scene is silent**, so the loops and the music end by the same rule.
 
 ## The tiers
 
-| Tier (`CueTier`) | Voices a cue | Least gap, real time | A start inside the gap | At its cap | At super fast |
-|---|---|---|---|---|---|
-| `ALWAYS` | 1; `sig.life.lost` 2 | 250 ms *start* | **waits**: two at most, a further one joins the last | its oldest gives way | the same |
-| `OWN_ACT` | 2 *start* | 40 ms *start*, each cue its own | the one just begun answers both | its oldest gives way | the same |
-| `ANNOUNCE` | 1 (craft: rare, 1; now and then, 1 to 2) | 250 ms *start* | dropped | dropped | the same |
-| `CROWD_FEW`, "every few seconds" | 2 (craft: 1 to 3) | 120 ms *start* | dropped | below | gap 400 ms *start* |
-| `CROWD_MANY`, "many a second" | 3 (craft: 2 to 4; density: 3 to 7 in shipped games) | 70 ms (density: 50 to 100 ms, an inference there) | dropped | below | not played (Q5) |
-| `LOOP` | 1 (density: one loop a kind) | - | - | - | the same |
+| Tier (`CueTier`) | Voices a cue | Least gap, real time | A start inside the gap | At its cap | At super fast | Bus |
+|---|---|---|---|---|---|---|
+| `ALWAYS` | 1; `sig.life.lost` 2 | 250 ms *start* | **waits**: two at most, a further one joins the last | its oldest gives way | the same | effects |
+| `OWN_ACT` | 2 *start* | 40 ms *start*, each cue its own | the one just begun answers both | its oldest gives way | the same | own |
+| `ANNOUNCE` | 1 (craft: rare, 1; now and then, 1 to 2) | 250 ms *start* | dropped | dropped | the same | effects |
+| `CROWD_FEW`, "every few seconds" | 2 (craft: 1 to 3) | 120 ms *start* | dropped | below | gap 400 ms *start* | effects |
+| `CROWD_MANY`, "many a second" | 3 (craft: 2 to 4; density: 3 to 7 in shipped games) | 70 ms (density: 50 to 100 ms, an inference there) | dropped | below | not played (Q5) | effects |
+| `LOOP` | 1 (density: one loop a kind) | - | - | - | the same | `amb.*` ambience, others effects |
 
-**The one exception, `boss.bond.count`:** of the tier `ALWAYS`, with a gap of 150 ms *start*; a newer second replaces the
-one that waits, and what waits is dropped once the cue has left the scene. Its number picks the take, in order. With fewer than ten
-takes the last one repeats for the seconds left; with none the count is silent.
+**A cue's row** (`CueRule`) is its tier, its bus and its gain. Four figures more, each only where it is needed:
 
-- **Super fast** is any speed above 8 times normal *start*, since the dev panel can set any. Fast is 3.33. The speed is
-  the scene's.
+| Figure | Rows | Why |
+|---|---|---|
+| `hush`, frames | `tw.mortar.nuke`: 8,820 | below. One user, named as such in `../sound.md` |
+| its own gap | `boss.bond.count`: 150 ms *start*, with "the newest waits": a newer second replaces the one that waits, and what waits is dropped once the cue has left the scene | no pulse may trail into the rebirth |
+| `takeByNumber` | `boss.bond.count`: the number picks the take; past the last take, the last one | its ten takes are an order |
+| `neverRestored` | `sig.wave.start` | `../sound.md`, "Following the scene" |
+
+**Gains.** Every row starts at 0 dB, so the game starts from the levels the sounds were made at. The owner's own changes, from the catalogue, stand in the table from
+the start: `tw.obelisk.field` -16 dB, `tw.scorcher.flame` -2 dB with its start and end, `tw.sniper.shot` -4 dB.
+
+- **Super fast** is any speed above 8 times normal *start*, since the dev panel can set any. Fast is 3.33 and as normal, its gaps in real time.
 - **At a crowd cue's cap** the oldest voice makes room once it has played 0.25 s or half its length, whichever is less; until
   then the new one is dropped (density: Mindustry).
 - **All crowd cues together:** 12 voices *start*. **All voices:** 48, a fixed array; the trial had 72 for 3 to 4 % of a core.
   Always-heard cues and own acts take the oldest crowd voice's place when all are taken. A voice taken away fades in 5 ms *start*.
-- **Loops:** one voice a kind at the cue's own gain, however many sources; its place is the mean of theirs.
-- **What waits** is dropped when another game begins.
-- **Pitch and gain of a crowd voice** vary by ±1 semitone and ±1 dB (craft: ±1 to 2, ±1 to 3), from the hash.
-- **Which take:** a hash of cue, source and number picks among all but the last one played. A cue with one take repeats it.
-- **Weather thunder** (`SCATTERED`): real time is cut into slots of 40 s *start*. A hash of the game's number and the slot says when in it a
-  thunder falls, and in one of three slots that none does.
+- **Loops:** one voice a kind, however many sources; its place is the mean of theirs. The voice goes on while any source is listed.
+- **Pitch and gain of a crowd voice** vary by ±1 semitone and ±1 dB (craft: ±1 to 2, ±1 to 3), from the hash; linear interpolation, as in the trial.
+- **Which take:** a hash of the cue's id, the source and the number picks among all but the last one played. A cue with one take repeats it.
+- **Weather thunder** (`SCATTERED`, in `CueAdmission`): real time is cut into slots of 40 s *start*. A hash of the game's number and the slot says when in it a
+  thunder falls, and in one of three slots that none does. It plays only while the cue is listed. It counts as ambience.
 - **Order:** when `sig.victory` and `boss.end` start together, the first waits for the second's end, 4 s at most (set, the twins' table).
 
-**The Nuke's silence.** The owner wants "0.2s of complete silence before it blasts, the moment of peace before armageddon". The file holds that silence
-at its head, and the mixer makes room for it:
+**An always-heard cue that comes too close to its last waits out the gap**, so a flood of leaks is a run of sounds at the gap's pace, and after any leak
+one starts within a gap. **Every own act is answered, and the crowd's limits never hold one back.** Only two acts of one kind in the same instant fall inside
+40 ms, such as two casts of one spell ordered in a pause, which land on one tick. Waiting would play the second as a stutter.
+
+**What can be missed.** Between two pulses at super fast five or six ticks pass. Several blasts of one tower then count as one. That is a crowd sound.
+
+## The Nuke's silence
+
+The owner: "0.2s of complete silence before it blasts, the moment of peace before armageddon", and, asked what goes silent in the game: everything.
 
 | | Value |
 |---|---|
-| When `tw.mortar.nuke` starts | every other voice, on every bus, goes to nothing in 5 ms *start*, the interface and always-heard cues included |
-| How long | 0.2 s, 8,820 frames, of real time. The cue's row holds the figure (`hush`), 0 for every other cue. It must be the length of the silence in the file |
+| When `tw.mortar.nuke` starts | all four buses go to nothing in 5 ms *start*: rain, wind, music, own acts and always-heard cues included |
+| The Nuke's own voice | is on its bus as any other. Its file begins with the same 0.2 s of silence, so nothing of it is lost. The file's silence must be as long as `hush` |
+| How long | 8,820 frames, 0.2 s of real time |
 | Then | everything is back at once, as the blast begins |
 | A start that falls into it | an always-heard cue and an own act begin as it ends, so none is lost. Any other start is dropped *start* |
-| How often | once for each Nuke that is heard. A second one is dropped while the first still sounds, so silences cannot follow each other closely, at super fast either |
+| How often | once for each Nuke that is heard. A second one is dropped while the first still sounds, so silences cannot follow each other closely |
 
-- **The price of the simple way:** the mark is made as the shell lands, so the blast is heard 0.2 s after the flash is seen. The other way reads the
-  Nuke while it still flies (its look, place, target and speed are all public) and starts the silence 0.2 s before it lands. That is about 10 lines in `listen` and
-  nothing in the domain, but at super fast the shell may land sooner than 0.2 s after it was fired. The simple way is built; the ear decides.
-- It is about 20 lines in `mix`, and comes with the Nuke in phase 5. Own acts, loops and music obey it when they come.
-
-**Gains the owner set in the catalogue:** `tw.obelisk.field` -16 dB, `tw.scorcher.flame` -2 dB with its start and end. They are the first values of
-those rows.
+- **The mark is made as the shell lands, so the blast is heard 0.2 s after the flash is seen.** That is by design and no delay to cure. The other way
+  reads the Nuke while it still flies and starts the silence 0.2 s before it lands: about 10 lines in `listen`, nothing in the domain, but at super
+  fast the shell may land sooner than that. The simple way is built; the ear decides.
+- About 20 lines of `BusLevels` and one figure in the row.
 
 ## The buses
 
@@ -58,122 +135,208 @@ those rows.
 flowchart LR
     music[Music] --> duck[ducked]
     ambience[Ambience] --> duck
-    effects[Effects] --> pause[Low-pass, pause]
-    duck --> pause
-    always[Always heard] --> master[Master, -6 dB, limiter]
-    interface[Interface: own acts] --> master
-    pause --> master
+    duck --> pause[Low-pass, in a pause]
+    effects[Effects: crowd, announcements, always heard] --> pause
+    pause --> hush[hush]
+    own[Own: the player's acts] --> hush
+    hush --> master[Master -6 dB, then the soft clip]
     master --> out[SoundOutput]
 ```
 
 | What | Value | Source |
 |---|---|---|
-| Player's volume 0 to 100 | gain is its square: 50 is -12 dB | *start* |
-| Which volume moves which | the music's: music. The effects': ambience, effects, always-heard and interface | Q4 |
-| Pan | equal power, at most ±0.5 of full; places right and left of the middle | craft: ±0.3 to 0.6 |
-| Ducking under an always-heard cue | music, ambience and effects -8 dB, down in 20 ms, back in 500 ms | craft: -6 to -12 dB, 10 to 50, 300 to 800 ms. One duck at a time, never summed |
-| Pause | low-pass at 500 Hz and -6 dB, moved over 0.4 s | density: Mindustry; the -6 dB is *start* |
-| Standstill | a fight's music to its `HELD` stage, other music -24 dB; the fight's loops out; in 0.15 s | *start* |
-| Loops fading | in 0.3 s, out 0.15 s; the rain 3 s, but 0.15 s in a standstill | *start* |
-| Mute, or the window not in front (Q7) | the master to zero in 0.1 s; everything runs on underneath | *start* |
-| Master | -6 dB, then a limiter with its ceiling at -1 dB | the trial's busy wave peaked at -0.2 dBFS with six sounds missing; at -6 dB it measured -22.2 LUFS, inside craft's -24 to -18 |
+| Player's volume 0 to 100 | gain is its square: 50 is -12 dB, 70 is -6.2 dB | *start* |
+| Which volume moves which | the music's: music. The effects': ambience, effects, own | Q4 |
+| Pan | equal power, at most ±0.5 of full, from `across`; none without one; none for a stereo sample | craft: ±0.3 to 0.6 |
+| Ducking | while a voice of the tiers `ALWAYS` or `ANNOUNCE` sounds: music and ambience -8 dB *start*, down in 20 ms, back in 500 ms. **Never the effects.** One duck at a time, never summed | craft: -6 to -12 dB, 10 to 50, 300 to 800 ms |
+| Pause | low-pass at 500 Hz, second order, and -6 dB, moved over 0.4 s, on **everything but own acts**, what rings into the pause included | Q6; density: Mindustry; the -6 dB is *start* |
+| Standstill | a fight's music to its `HELD` stage, other music -24 dB; loops on the effects bus out; in 0.15 s. No filter | *start* |
+| Loops in a pause | on the effects bus out; on the ambience bus on, dulled | |
+| Loops fading | in 0.3 s, out 0.15 s; ambience in and out 3 s, but out 0.15 s in a standstill | *start* |
+| Mute, or the window not in front (Q7) | the master to zero in 0.1 s, the line stays open; everything runs on underneath | *start* |
+| Master | -6 dB | the trial's busy wave peaked at -0.2 dBFS with six sounds missing, and at -6.2 dBFS with this gain |
 
-**Which wins**, first that holds: an ending, a standstill, a pause, the speed. An ending lifts the pause's filter.
+**Which wins**, the first that holds: an ending, a standstill, a pause, the speed. An ending lifts the pause's filter.
 
-A file is mastered to its class (set, section 4). The table's gain for a cue starts at 0 dB, and the owner's sliders in the catalogue
-become its values. The mix saved with round 1 has ambience and effects at -30 against music at 0. It is read as a setting of the
-try-out, and is not taken over.
+**No limiter: a soft clip on the master.** For each sample *x* after the master's gain, full scale being 1, with *t* = 0.708 (-3 dBFS) and *c* = 0.891 (-1 dBFS):
 
-## The level's music
+| | Out |
+|---|---|
+| \|x\| ≤ t | x, unchanged |
+| \|x\| > t | sign(x) × (t + (c - t) × tanh((\|x\| - t) / (c - t))) |
 
-`MusicSets` maps a `GroundMotif` to a set. `mus.ridge` is direction C as round 2 made it: one stem, `bed`, a solo cello's lead, 60 BPM, 32 bars, 128 s. A bar is 4 s,
-176,400 frames. It is near in calm moments and far back in a wave (Q2). Round 1's `pulse` and `danger` are not used.
+It has no memory, no delay and no jump in level or slope at *t*, and never passes *c*. A sample at full scale comes out at 0.877. The preview's report counts
+the samples it bent: a mix that leans on it is too loud, and the gains are what to change.
 
-| State | Read from | `bed` | The change comes |
+## The music
+
+The sound thread keeps one clock per set, counted in frames. All its stems run in step, heard or not, and a state only moves their volumes. **A stem whose
+sample arrives late joins on the running clock**, at the frame the clock says. `WaveStage` and `Fight` are read afresh from each scene, so nothing waits for an event that
+was missed.
+
+`MusicDirector` answers one question and holds no audio: given the last state, the `Situation` and the frames since, which state is next, and does the change
+come at once or at the next bar line. `MusicPlayer` moves the volumes.
+
+### The level's music
+
+The set `mus.ridge` is direction C as round 2 made it: one stem, `bed`, a solo cello's lead, 60 BPM, 32 bars, 128 s. A bar is 4 s, 176,400 frames. It is near in calm
+moments and far back in a wave (Q2).
+
+| State | From the scene | `bed` | The change comes |
 |---|---|---|---|
-| calm | `BUILDING`, and 3 s have passed since the wave ended; at once where none was heard yet | 0 dB | as the 3 s are over, with no wait for a bar; fade over 4 s |
-| back | `RUNNING`, and the 3 s after it | -18 dB | at once, over 1 s |
-| over | an ending | off | at once, over 1 s *start* |
-| the twins' round | a `Fight` | off | at once, over 1 s *start*; the twins' set starts on the next bar line, up to 4 s later |
+| `CALM` | `BUILDING`, and 3 s (132,300 frames) have passed since the last `RUNNING`; at once where none was heard yet | 0 dB | as the 3 s are over, with no wait for a bar; fade over 4 s |
+| `BACK` | `RUNNING`, and the 3 s after it | -18 dB | at once, over 1 s |
+| `SILENT` | an ending, the menu, or a place with no set | off | at once, over 1 s *start* |
+| the twins' states | a `Fight` | off | at once, over 1 s *start* |
 
 The 1 s, 18 dB, 3 s and 4 s are the owner's settings from the try-out, and the wave as the signal is too. They are a starting point, to be heard again in the
-game. The set's clock runs on in every state, so the music goes on where it is and never begins anew. The 3 s are counted in samples.
+game. The clock runs on in every state, so the music goes on where it is and never begins anew. A wave sent within those 3 s finds it still back.
 
-## The twins' music
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> CALM : level starts
+    CALM --> BACK : a wave is sent
+    BACK --> CALM : 3 s after the wave ended
+    CALM --> INTRO : a Fight, next bar line
+    BACK --> INTRO : a Fight, next bar line
+    CALM --> SILENT : ending
+    BACK --> SILENT : ending
+```
 
-120 BPM, a bar is 2 s, 88,200 frames. The stems are round 1's, but for `fury`, whose fast figure round 2 halved; the owner: "it is fine now". `Fight(set, stage, force, voices)`, told by `TwinsFightReader`: the first voice is the
-Thunder's, the second the Lightning's. `MusicSets` maps each row to stems. The set's row says which stems come with which
-force, so another boss needs no code here.
+### The twins' music
 
-| Stage | Read from | Heard | Change |
+The set `mus.twins`: 120 BPM, a bar is 2 s, 88,200 frames. The stems are round 1's, but for `fury`, whose fast figure round 2 halved; the owner: "it is fine
+now". The voices: `FIRST` is `thunder`, `SECOND` is `lightning`. What a `Fight` says is in [`scene.md`](scene.md), "The twins".
+
+| State | From the scene | Heard | The change comes |
 |---|---|---|---|
-| none | no twin listed | the level's set | |
-| `STANDS`, force 0, first 4 bars | a twin listed, none dead, none with a `caller()` | `intro`, once | next bar line of the level's set |
-| `STANDS`, force 0 | the same | `base`, and the voice of each twin that has entered | on the bar |
-| `HELD` | one dead, the other's `rising()` present, `standstill` | `hold` | at once, 0.15 s |
-| `COUNTS` | the same, no standstill | `hold`, and the standing twin's voice at -12 dB *start* | at once, 0.5 s |
-| `STANDS`, force 1 | a twin with a `caller()` is listed, one alive | `base`, `fury`, and the voice of each twin that stands | at once, 0.05 s |
-| `OVER` | two or more twins listed, all dead | `end`, once, from its start; the rest out | at once, 0.05 s |
+| `INTRO` | a `Fight` with stage `STANDS`, force 0, where there was none | `intro`, once | on the next bar line of the level's set, up to 4 s; at once where that set is not heard |
+| `STANDS` | the same, 4 bars after `INTRO` began | `base`, and the voice of each twin that stands | on the bar |
+| `HELD` | stage `HELD` | `hold` | at once, 0.15 s |
+| `COUNTS` | stage `COUNTS` | `hold`, and the standing twin's voice at -12 dB *start* | at once, 0.5 s |
+| `REBORN` | stage `STANDS`, force 1 | `base`, `fury`, and the voice of each twin that stands. A fall takes its voice away and changes no state | at once, 0.05 s |
+| `FIGHT_OVER` | stage `OVER` | `end`, once, from its start; the rest out | at once, 0.05 s |
 
-- `intro` and `end` play once and have their own start. The others run in step from the end of the intro.
-- A second twin that falls in the same tick as the first goes from `STANDS` to `OVER`.
-- Killed before the intro is over, the first twin cuts it. The loops' clock then starts there.
-- Nothing before the end of the count tells which way it goes, as the set demands: both ways leave from `COUNTS`.
+```mermaid
+stateDiagram-v2
+    [*] --> INTRO : a Fight appears, next bar line
+    INTRO --> STANDS : after 4 bars
+    INTRO --> HELD : one falls, at once
+    STANDS --> HELD : one falls, at once
+    INTRO --> FIGHT_OVER : both fall in one tick
+    STANDS --> FIGHT_OVER : both fall in one tick
+    HELD --> COUNTS : standstill over or skipped
+    COUNTS --> REBORN : called back, at once
+    COUNTS --> FIGHT_OVER : the other falls, at once
+    REBORN --> FIGHT_OVER : both have fallen, at once
+    FIGHT_OVER --> [*]
+```
 
-## The device
+- `intro` and `end` play once and have their own start. The others run in step from the end of the intro, or from the fall that cuts it.
+- **The stage decides, not the way there:** a scene that skips one (a standstill skipped, both twins down at once) goes straight to the state it names. A fight
+  first seen in any other stage than `STANDS` begins there, without the intro.
+- Nothing before the end of the count tells which way it goes, as the set demands: both ways leave from `COUNTS`. A count held by a Freeze or Silence stays there.
+- `end` rings out under `SILENT`: an ending after `FIGHT_OVER` stops nothing.
+- A wave started again gives a scene without a `Fight`: the fight's set fades out over 1 s and the level's returns after its 3 s.
+- At super fast the count lasts 0.6 s; every change within the fight is "at once", so none is late for it.
+
+`MusicDirectorTest` holds these two tables as rows: last state, situation, frames since, next state, when.
+
+## The output
+
+One seam, `SoundOutput`, and two outputs behind `RetryingOutput`. The thread, the follower, the music and the log run the same with either, so every tool sees the
+same decisions.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Null : start
+    Null --> Line : opened
+    Line --> Null : lost, changed, or woken from sleep
+    Null --> Null : every 5 s, not opened
+```
+
+| | Audio line (`LineOutput`) | Null output (`NullOutput`) |
+|---|---|---|
+| Used when | there is a device | `jtd.sound=off`, for good; no device; between two tries |
+| `write` | blocks until the line has room: the thread's pace | waits until the 10 ms are over by `System.nanoTime` |
+| `framesPlayed()` | the line's own position | empty |
+| Player's mute | the same line, master gain zero | the same |
+
+**When the line is given up:**
+
+| Sign | Asked by | Then |
+|---|---|---|
+| `write` takes less than the block, or throws | the sound thread, each block | null output, first try after 5 s |
+| No block went in for 500 ms *start*: `write` hangs | `watch()` on the loader's executor, twice a second: it closes the line, and a closed line lets `write` return | the same |
+| The list of `AudioSystem.getMixerInfo()` is another than 5 s ago | the same `watch()`, every tenth time | the line is closed and opened again at once |
+| More than 2 s passed on the clock between two blocks: a sleep, or a debugger's stop | the sound thread | the same |
+
+- Opening takes a tenth to half a second (trial) and happens on the sound thread, while the null output is in use: nobody hears it, and the mixer goes on afterwards where it was.
+- A change from line to null and back is logged once each, not once a try.
+- While the loader decodes one long file the watch waits for it, up to about 3 s (estimated from 128 s of music at the trial's 40 to 51 times real time).
+- What a real device does when it is pulled out, and whether that list is fresh, is untried: `../sound.md`, "Not known".
 
 | | Value | Source |
 |---|---|---|
 | Format | 44.1 kHz, 16 bit, stereo, little-endian | set, section 4; the trial's line opened with it. The rate is one constant |
 | Block | 441 frames, 10 ms | the line drains in steps of about 440 (trial) |
-| Buffer | 1,764 frames, 40 ms, filled before `start()` | granted exactly, no gap in 3 s runs with 20 threads burning (trial) |
-| Reserve for a late block | about 20 ms | trial |
+| Buffer | 1,764 frames, 40 ms, filled before `start()` | granted exactly. No gap in runs of 3 s, or 1.5 s beside 20 burning threads, that wrote zeros and mixed nothing (trial). So it says little about play, and the preview measures it |
+| Reserve for a late block | about 20 ms | trial. One block of the trial's mixer came 51 ms late on a loaded machine, at normal priority |
 | Mixing | `float`, rounded once at the end | matched a reference to 1 unit of 32768 (trial) |
-| Delay from the state to the line | 10 to 27 ms, plus the buffer's 40 | reckoned: pulse up to 16.7, block 10. What follows the line is unknown |
-| Counting gaps | the line's frame position against `System.nanoTime` | `available()` missed 5 of 12 (trial) |
+| Our part of the delay | up to 16.7 ms for the pulse and 10 for the block, reckoned; then the buffer, frames written less frames played: **at most 50 ms at p99**, measured by the preview with `line` | what follows the line is unknown |
+| Counting gaps | the line's position against `System.nanoTime` | `available()` missed 5 of 12 (trial) |
 
-**Time, chance and the device are inputs.** The mixer knows only the count of samples; what comes out goes to a `SoundOutput`. So the
-preview runs it as fast as it computes, 735 frames a pulse, and gets the same bytes each time.
-
-**Measuring the delay to the ear**, in the phase that first plays: a phone records the mouse's click and the speaker in one take, and the distance between
-the two is read from the recording. It needs the owner's hand once.
+**If the owner hears a delay:** the order of steps is in `../sound.md`, "The owner's acceptance".
 
 ## The files
 
-| | Short sounds | Music, ambience, loops |
+| | Sounds once | Loops, ambience, music |
 |---|---|---|
-| Format | WAV, 16 bit, mono | Ogg Vorbis, quality 5; stereo, a tower's loop mono |
-| Read by | the JDK | J-Ogg, `com.github.stephengold:j-ogg-vorbis:1.0.6`, 74 kB |
-| Name | `<id>.<take>.wav`, such as `tw.sniper.shot.1.wav` | `<set>.<stem>.ogg`, `<id>.ogg`; a loop's `<id>.start` and `.end` are WAV |
-| Folder | `src/main/resources/sound/` | the same |
-| Loaded | at start, all | with its level (D6) |
-| From `jtd.sound.folder` | every take found there by its name, in place of the jar's takes of that cue | the same |
+| Format | WAV, 16 bit, mono | Ogg Vorbis, quality 5; ambience and music stereo, a tower's or an enemy's loop mono |
+| Which | every cue of kind `ONCE`; a loop's start and end | every `LOOP`, every `mus.*`, and `amb.thunder.far`, which sounds once but is 13 to 15 s of stereo |
+| Read by | `WavFile`, with the JDK | `VorbisFile`, with J-Ogg: `com.github.stephengold:j-ogg-vorbis:1.0.6`, 74 kB |
+| Loaded | as the thread starts, all; tower and enemy loops with them | ambience as it is first listed, then the level's set, then its boss's set |
 
-- **`CueRules` counts the committed takes of a cue**, so every name in the jar is known: a jar cannot be listed, a folder can.
-  A cue that counts none is silent in a jar, without a warning, and plays from the folder. A loop's row also says whether its
-  `.start` and `.end` are there.
-- **`MusicSets` counts the same way:** a set's row names those of its stems that are committed. A stem that is not is silent, and so is
-  a whole set with none, without a warning.
-- **The Vorbis cut:** read the position in the last Ogg page, drop what the decoder gives beyond it. The start is exact.
-- J-Ogg registers itself with `AudioSystem`. We call it directly, so the WAV reader is not affected.
-- `sound-loader` is a daemon thread at low priority. A load that a newer level overtakes drops itself, as
-  `LevelLifecycle.levelGeneration` does.
-- The files' folder is copied without filtering (`pom.xml`), so Maven does not damage binary files.
+**Names.** `src/main/resources/sound/<name>.<take>.<wav or ogg>`, takes from 1:
 
-The sizes, of the pilot and reckoned for the first version, are in `decisions.md`, D5.
+| `<name>` | Example |
+|---|---|
+| a cue's id | `tw.sniper.shot.1.wav`, `amb.rain.1.ogg` |
+| a loop's start or end: `<id>.start`, `<id>.end`; the loop's take number picks it | `tw.scorcher.flame.start.2.wav` |
+| a stem: `<set>.<stem>` | `mus.twins.fury.1.ogg` |
 
-**Notices**, in `sound/NOTICES.txt`: J-Ogg's sentence, word for word, since the jar has no licence file; the MIT notice of the sampled
-instruments, for each piece that uses them; and a list of the files the local model made (Stable Audio 3 Small SFX), with their term. The ledger
-words it: "Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to
-create or improve a foundational generative AI model (4.b)". The model itself never ships. What is computed by our own recipes is
-Apache-2.0, as the code. No recording is in use; a CC0 one would get a line too.
+- **Takes are found by name.** `SoundFiles` asks for `<name>.1`, `<name>.2` and so on, each as `.wav`, then `.ogg`, until neither is there. No count stands in Java. A gap in the numbers
+  would hide the takes behind it: `SoundFilesTest` refuses one. Nothing in `docs/DESIGN.md` speaks against finding content by name (checked).
+- **Each cue in `Cue` and each stem in `MusicSets` must have a take 1**, or the start fails. The reverse is allowed for a while: a committed file no cue names yet, as
+  the music's are until phase 9; from then on the test refuses those too.
+- **From `jtd.sound.folder`:** if it holds any take of a name, its takes replace the jar's for that name. "Reload" reads both again.
+- **Decoding** runs through two reused buffers into the final `short[]`, whose length the file states: the WAV header, or the position in the last Ogg page. What the
+  decoder gives beyond it is dropped: J-Ogg gives 162 to 993 frames too many (trial). The start is exact.
+- **Kept for the application's life, by file** (D6): the same level started again decodes nothing.
+- J-Ogg registers itself with `AudioSystem`. We call it directly; `WavFile` checks that what it opened is a WAV.
+- Resources are copied without filtering (`pom.xml`), so Maven does not damage binary files.
+
+Sizes: `../sound.md`, "Counts and sizes". Notices: [`phases.md`](phases.md), preparation A.
 
 ## What the player can set
 
 | Key in `settings.properties` | Values | First start |
 |---|---|---|
-| `sound` | `on`, `off` | `off` until the controls ship, then `on` (Q17). The mute key and later the button write it, so the choice is kept between runs |
+| `sound` | `on`, `off` | `off` until phase 8, then `on` (Q17). The mute key and later the button write it, so the choice is kept between runs |
 | `musicVolume`, `effectsVolume` (ambience with it) | 0 to 100 | 70 *start* |
 
-An unreadable value counts as the first start's. `jtd.sound=off`, a system property for tools, beats the setting and opens no line.
-Where the controls stand is phase 0's question.
+An unreadable value counts as the first start's. `jtd.sound=off`, a system property for tools, puts the null output in the line's place whatever the setting says.
+
+**The slider** (`HudSlider`, the owner's choice after the review):
+
+| | Rule |
+|---|---|
+| Kind | a `JSlider` that paints itself through `HudControls`' colours, 0 to 100. Its own mouse listener takes the place of the look's, so that a click gives `SliderTrack`'s value |
+| `SliderTrack(int from, int length, int least, int most)` | `valueAt(x)`: the nearest value, and the ends beyond them. `pixelOf(value)`: the knob's middle. Plain values, tested |
+| Mouse | press and drag anywhere on the track; the volume follows while dragging; the setting is kept on release. A click never takes the keyboard's focus |
+| Keyboard | reached with Tab. Left and Right move by 5 *start*, Home and End go to the ends. **Enter, Escape or a further Tab past the last slider gives the focus back to the window**, by a callback, as `DevShortcuts.onReleaseFocus` does. While a slider has the focus, the game's own keys rest, as with a dev panel's field |
+| Look | the knob and the filled part in the accent, a border when focused, dim while muted |
+
+**The mute** is a `HudToggleButton` and the key `V`. The plain key is free; Alt+V is the dev panel's save. Where button and sliders stand is preparation C's question.
