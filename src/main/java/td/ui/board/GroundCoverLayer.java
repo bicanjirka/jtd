@@ -1,6 +1,6 @@
 package td.ui.board;
 
-import td.board.BoardMood;
+import td.ui.render.GroundMood;
 import td.ui.render.TowerShadowDraw;
 import td.ui.render.ZoneDraw;
 import td.ui.render.ZonePatchDraw;
@@ -44,13 +44,13 @@ final class GroundCoverLayer {
     }
 
     /** What lies on the ground in its picture: the towers' cover, over what a boss's fight has made of it. */
-    private record Laying(GroundCover cover, BoardMood mood) {
+    private record Laying(GroundCover cover, GroundMood mood) {
     }
 
     /** The ground of {@code layout} with {@code laying} on it, in the first {@code strips} of its picture. */
     private record Laid(GroundPainter.Layout layout, Laying laying, BufferedImage image, int strips) {
 
-        boolean isOf(GroundPainter.Layout other, BoardMood mood) {
+        boolean isOf(GroundPainter.Layout other, GroundMood mood) {
             return this.layout.equals(other) && this.laying.mood().equals(mood);
         }
 
@@ -60,12 +60,12 @@ final class GroundCoverLayer {
     }
 
     /** Whether the ground it keeps, or is laying, is {@code layout} in {@code mood}. */
-    boolean isOf(GroundPainter.Layout layout, BoardMood mood) {
+    boolean isOf(GroundPainter.Layout layout, GroundMood mood) {
         return this.laid.filter(kept -> kept.isOf(layout, mood)).isPresent();
     }
 
     /** Does one step more toward {@code scene} in {@code mood}, if one is left; whether it is whole. */
-    boolean layOn(GroundMoods.Scene scene, BoardMood mood) {
+    boolean layOn(GroundMoods.Scene scene, GroundMood mood) {
         Laid begun = this.laid.filter(kept -> kept.isOf(scene.layout(), mood)).orElseGet(() ->
                 new Laid(scene.layout(), new Laying(scene.cover(), mood), this.imageFor(scene), 0));
         if (begun.isWhole()) {
@@ -83,7 +83,7 @@ final class GroundCoverLayer {
     }
 
     /** {@code scene} in {@code mood}, laid at once where it is not kept. */
-    BufferedImage over(GroundMoods.Scene scene, BoardMood mood) {
+    BufferedImage over(GroundMoods.Scene scene, GroundMood mood) {
         Laying laying = new Laying(scene.cover(), mood);
         Optional<Laid> same = this.laid.filter(kept -> kept.isOf(scene.layout(), mood) && kept.isWhole());
         if (same.filter(kept -> kept.laying().equals(laying)).isEmpty()) {
@@ -114,7 +114,7 @@ final class GroundCoverLayer {
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             g2.scale(layout.zoomX(), layout.zoomY());
             GroundDark.lay(g2, layout, this.darks.of(layout, laying.mood()));
-            WallPainter.paintInDark(g2, layout, laying.mood().darkness().share());
+            WallPainter.paintInDark(g2, layout, laying.mood().share());
             for (TowerShadowDraw shadow : laying.cover().shadows()) {
                 if (part.map(deviceBox(shadow, layout)::intersects).orElse(true)) {
                     TowerGroundPainter.paintSettledShadow(g2, shadow, layout.scale(), scene.light());

@@ -1,8 +1,8 @@
 package td.ui.board;
 
-import td.board.BoardMood;
 import td.ui.paint.SceneLight;
 import td.ui.render.BoardDark;
+import td.ui.render.GroundMood;
 import td.ui.tower.ZonePainter;
 import td.util.ThreadConfined;
 
@@ -38,7 +38,7 @@ final class GroundMoods {
     }
 
     /** The mood the ground was last seen in, under whatever sweeps in over it. */
-    private record Shown(GroundPainter.Layout layout, BoardMood mood) {
+    private record Shown(GroundPainter.Layout layout, GroundMood mood) {
     }
 
     /** What a paint of the ground is made from: the bare ground, and what lies on it, in {@code light}. */
@@ -52,12 +52,12 @@ final class GroundMoods {
     /** Paints {@code scene} in {@code dark} on {@code g2}, which draws in device pixels. */
     void paint(Graphics2D g2, Scene scene, BoardDark dark) {
         boolean seen = this.shown.filter(last -> last.layout().equals(scene.layout())).isPresent();
-        BoardMood under = this.shown.filter(_ -> seen).map(Shown::mood).orElse(dark.from());
+        GroundMood under = this.shown.filter(_ -> seen).map(Shown::mood).orElse(dark.from());
         if (dark.isSettled() || dark.swept() < this.waited) {
             this.waited = 0f;
         }
         // A ground first seen, and a game begun again, has no ground before it to show meanwhile.
-        boolean ready = !seen || under.equals(dark.mood()) || dark.isSettled() && dark.mood().equals(BoardMood.calm())
+        boolean ready = !seen || under.equals(dark.mood()) || dark.isSettled() && dark.mood().equals(GroundMood.calm())
                 || this.layOn(scene, dark.mood());
         if (ready && dark.isSettled()) {
             under = dark.mood();
@@ -76,7 +76,7 @@ final class GroundMoods {
     }
 
     /** {@code scene} in {@code mood}, laid at once where it is not kept. */
-    private BufferedImage picture(Scene scene, BoardMood mood) {
+    private BufferedImage picture(Scene scene, GroundMood mood) {
         if (isBare(scene, mood)) {
             return scene.bare().image();
         }
@@ -84,16 +84,16 @@ final class GroundMoods {
     }
 
     /** Lays a little more of {@code scene} in {@code mood}; whether it is whole. */
-    private boolean layOn(Scene scene, BoardMood mood) {
+    private boolean layOn(Scene scene, GroundMood mood) {
         return isBare(scene, mood) || this.layerFor(scene.layout(), mood).layOn(scene, mood);
     }
 
-    private static boolean isBare(Scene scene, BoardMood mood) {
-        return scene.cover().isNone() && mood.equals(BoardMood.calm());
+    private static boolean isBare(Scene scene, GroundMood mood) {
+        return scene.cover().isNone() && mood.equals(GroundMood.calm());
     }
 
     /** The layer that holds {@code layout} in {@code mood}, or the one shown least lately; now the one shown last. */
-    private GroundCoverLayer layerFor(GroundPainter.Layout layout, BoardMood mood) {
+    private GroundCoverLayer layerFor(GroundPainter.Layout layout, GroundMood mood) {
         GroundCoverLayer layer = this.layers.stream().filter(one -> one.isOf(layout, mood)).findFirst()
                 .orElseGet(this.layers::getFirst);
         this.layers.remove(layer);

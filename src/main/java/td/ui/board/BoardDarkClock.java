@@ -9,6 +9,7 @@ import td.enemy.MobMoments;
 import td.enemy.PhaseTurn;
 import td.ui.paint.MomentLength;
 import td.ui.render.BoardDark;
+import td.ui.render.GroundMood;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
@@ -55,7 +56,7 @@ final class BoardDarkClock {
         boolean groundTurned = turned;
         for (EnemyMob enemy : enemies) {
             if (enemy.accept(EnemyMobVisitor.AS_DEFINED).appearance().phase().turnShare() < PhaseTurn.BREAK_SHARE) {
-                groundTurned = this.dark.mood().groundTurned();
+                groundTurned = this.dark.mood().turned();
             }
             BoardMood darker = mood.darker(this.moodOf(enemy.accept(EnemyMobVisitor.AS_DEFINED), gameTime, nowSeconds));
             if (darker != mood) {
@@ -65,11 +66,11 @@ final class BoardDarkClock {
                 this.y = (float) enemy.getY();
             }
         }
-        mood = mood.withGroundTurned(groundTurned);
-        if (quietly && this.dark.isSettled() && !this.dark.mood().equals(mood)) {
-            this.dark = BoardDark.settled(mood);
+        GroundMood lies = this.dark.mood().changedTo(mood, groundTurned);
+        if (quietly && this.dark.isSettled() && !this.dark.mood().equals(lies)) {
+            this.dark = BoardDark.settled(lies);
         }
-        return this.next(mood, ground, nowSeconds);
+        return this.next(lies, ground, nowSeconds);
     }
 
     /** The mood {@code mob}'s fight puts the board in once it has entered, and the one it leaves once it has fallen. */
@@ -102,7 +103,7 @@ final class BoardDarkClock {
     }
 
     /** The dark over {@code ground} at {@code nowSeconds}; a ground seen for the first time is in its mood at once. */
-    BoardDark next(BoardMood mood, BoardGround ground, double nowSeconds) {
+    BoardDark next(GroundMood mood, BoardGround ground, double nowSeconds) {
         if (this.over.isEmpty() || !this.over.get().equals(ground)) {
             this.over = Optional.of(ground);
             this.dark = BoardDark.settled(mood);
@@ -116,7 +117,7 @@ final class BoardDarkClock {
     }
 
     private BoardDark further(double nowSeconds) {
-        boolean lightens = this.dark.mood().darkness().compareTo(this.dark.from().darkness()) < 0;
+        boolean lightens = this.dark.mood().asked().darkness().compareTo(this.dark.from().asked().darkness()) < 0;
         float swept = (float) ((nowSeconds - this.beganSeconds) / (lightens ? LIGHTEN_SECONDS : DARKEN_SECONDS));
         return swept >= 1 ? BoardDark.settled(this.dark.mood())
                 : new BoardDark(this.dark.from(), this.dark.mood(), swept, this.dark.x(), this.dark.y());

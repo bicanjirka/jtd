@@ -1,6 +1,6 @@
 package td.ui.board;
 
-import td.board.BoardMood;
+import td.ui.render.GroundMood;
 import td.util.ThreadConfined;
 
 import java.util.LinkedHashMap;
@@ -17,10 +17,10 @@ final class KeptDarks {
 
     private Optional<GroundPainter.Layout> layout = Optional.empty();
     /** The one laid least lately first. */
-    private final LinkedHashMap<BoardMood, GroundDark.Dark> kept = new LinkedHashMap<>(MOST_KEPT * 2, 0.75f, true);
+    private final LinkedHashMap<GroundMood, GroundDark.Dark> kept = new LinkedHashMap<>(MOST_KEPT * 2, 0.75f, true);
 
     /** How {@code mood} opens the ground of {@code asked}. */
-    GroundDark.Dark of(GroundPainter.Layout asked, BoardMood mood) {
+    GroundDark.Dark of(GroundPainter.Layout asked, GroundMood mood) {
         if (this.layout.filter(asked::equals).isEmpty()) {
             this.layout = Optional.of(asked);
             this.kept.clear();

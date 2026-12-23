@@ -1,8 +1,8 @@
 package td.ui.board;
 
-import td.board.BoardMood;
 import td.ui.board.GroundMotifs.Opening;
 import td.ui.paint.ColorAlpha;
+import td.ui.render.GroundMood;
 import td.util.ThreadConfined;
 
 import java.awt.AlphaComposite;
@@ -32,10 +32,10 @@ final class GroundDark {
      * How {@code mood} opens the ground of {@code layout}, worked out once: its tears, where it tears, cost more than
      * all the rest of laying the dark, so they are worked out a little at a time where there is time.
      */
-    record Dark(BoardMood mood, Opening opening, Optional<GroundTears> tears) {
+    record Dark(GroundMood mood, Opening opening, Optional<GroundTears> tears) {
 
-        static Dark of(GroundPainter.Layout layout, BoardMood mood) {
-            float share = mood.darkness().share();
+        static Dark of(GroundPainter.Layout layout, GroundMood mood) {
+            float share = mood.share();
             Opening opening = openingOf(layout, mood);
             Optional<GroundTears> tears = switch (opening) {
                 case Opening.Torn(Shape lines, double mouth) when share > 0f -> Optional.of(new GroundTears(layout, lines, mouth, share));
@@ -45,11 +45,11 @@ final class GroundDark {
             return new Dark(mood, opening, tears);
         }
 
-        private static Opening openingOf(GroundPainter.Layout layout, BoardMood mood) {
-            if (mood.groundOpened()) {
-                return GroundMotifs.opened(layout, mood.darkness().share());
+        private static Opening openingOf(GroundPainter.Layout layout, GroundMood mood) {
+            if (mood.asked().groundOpened()) {
+                return GroundMotifs.opened(layout, mood.share());
             }
-            return mood.groundTurned() ? GroundMotifs.turnedOver(layout.ground()) : new Opening.Kept();
+            return mood.turned() ? GroundMotifs.turnedOver(layout.ground()) : new Opening.Kept();
         }
 
         /** Works it out one step further; whether nothing of that is left. */
@@ -60,7 +60,7 @@ final class GroundDark {
 
     /** {@code g2} draws in the board pixels of {@code layout}, which {@code dark} was worked out for. */
     static void lay(Graphics2D g2, GroundPainter.Layout layout, Dark dark) {
-        float share = dark.mood().darkness().share();
+        float share = dark.mood().share();
         switch (dark.opening()) {
             case Opening.Washed _ -> GroundPainter.paintWashed(g2, layout);
             case Opening.TurnedOver _ -> GroundPainter.paintTurnedOver(g2, layout);

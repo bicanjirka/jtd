@@ -3,6 +3,7 @@ package td.ui.board;
 import td.board.BoardGround;
 import td.board.BoardMood;
 import td.board.Darkness;
+import td.ui.render.GroundMood;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -30,7 +31,7 @@ public final class PhaseFloor {
         BufferedImage image = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
         GroundPainter.paintUnwalled(g, layout);
-        GroundDark.lay(g, layout, GroundDark.Dark.of(layout, BoardMood.dark(darkness)));
+        GroundDark.lay(g, layout, GroundDark.Dark.of(layout, new GroundMood(BoardMood.dark(darkness), false)));
         g.dispose();
         return IntStream.range(0, HEIGHT).mapToObj(y -> new Color(image.getRGB(WIDTH / 2, y)))
                 .max(Comparator.comparingDouble(lightness)).orElseThrow();

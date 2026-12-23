@@ -11,6 +11,7 @@ import td.enemy.Phases;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.ui.render.BoardDark;
+import td.ui.render.GroundMood;
 import td.util.TickRate;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,6 +20,7 @@ class BoardDarkClockTest {
 
     private static final BoardGround GROUND = BoardGround.floor(0x102030);
     private static final BoardMood BLACK = BoardMood.dark(Darkness.BLACK);
+    private static final GroundMood DARKENED = new GroundMood(BLACK, false);
 
     private static final int HELD_TICKS = 20;
     private static final double HELD_SECONDS = HELD_TICKS / (double) TickRate.TICKS_PER_SECOND;
@@ -27,14 +29,14 @@ class BoardDarkClockTest {
 
     @Test
     void aFightThatEndsWhileTheDarkSweepsInStillLeavesTheLevelsLight() {
-        this.clock.next(BoardMood.calm(), GROUND, 0);
-        this.clock.next(BLACK, GROUND, 1);
+        this.clock.next(GroundMood.calm(), GROUND, 0);
+        this.clock.next(DARKENED, GROUND, 1);
 
         for (int seconds = 2; seconds < 20; seconds++) {
-            this.clock.next(BoardMood.calm(), GROUND, seconds);
+            this.clock.next(GroundMood.calm(), GROUND, seconds);
         }
 
-        assertThat(this.clock.next(BoardMood.calm(), GROUND, 20)).isEqualTo(BoardDark.none());
+        assertThat(this.clock.next(GroundMood.calm(), GROUND, 20)).isEqualTo(BoardDark.none());
     }
 
     @Test
@@ -49,7 +51,7 @@ class BoardDarkClockTest {
         BoardDark held = this.clock.next(enemies, GROUND, false, 2, HELD_SECONDS / 2);
         BoardDark stopped = this.clock.next(enemies, GROUND, false, 2, 2 * HELD_SECONDS);
 
-        assertThat(held).isEqualTo(BoardDark.settled(BLACK));
-        assertThat(stopped.mood()).isEqualTo(BoardMood.calm());
+        assertThat(held).isEqualTo(BoardDark.settled(DARKENED));
+        assertThat(stopped.mood()).isEqualTo(GroundMood.calm());
     }
 }
