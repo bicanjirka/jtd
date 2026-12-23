@@ -55,7 +55,7 @@ final class StormBeings {
     }
 
     /**
-     * A small sleepy cloud: a wide shaded base, puffs heaped behind and over a round face, blue rain falling under it. Its rank
+     * A small sleepy cloud: a wide shaded base, puffs heaped behind and over a pale round face, blue rain falling under it. Its rank
      * heaps its cloud: a pale bank to either side of it, a wider one and narrowed eyes, then a tower of puffs, a bolt
      * out of the back of a Champion, gold at its end. It rains itself out.
      */
@@ -85,7 +85,7 @@ final class StormBeings {
                 on.ball(-0.24 * s, side * 0.42 * s, z + 0.2, 0.38 * s * (1 + 0.06 * swell(pose, 0.35 + 0.15 * side)), grey);
             }
             on.head(0.14 * s, 0, z, 0.6 * s, grey,
-                    Face.bare(Face.Eyes.dark(0.15 * s, 0.5, 0.4, STORM_EYE).narrowed(pose.atLeast(RankLook.VETERAN))));
+                    Face.hooded(pale, 0.8, Face.Eyes.dark(0.18 * s, 0.56, 0.5, STORM_EYE).narrowed(pose.atLeast(RankLook.VETERAN))));
             tower(on, pose, s, z, new Color[] {grey, pale});
             double crown = pose.ranked(0.86, 0.86, 0.86, 1.4, 1.6) * s;
             AffixLooks.onBack(on, pose, new double[] {-0.44 * s, 0, z + crown}, 0.25, 0.27 * s, 0.34 * s);

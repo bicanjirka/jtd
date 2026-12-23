@@ -168,7 +168,7 @@ final class RiftBeings {
     }
 
     /**
-     * A little runner leaning into a long stride: a violet tabard, a cap over a pale face swept back to a point, and two lilac
+     * A little runner leaning into a long stride: a violet tabard, a cap over a pale face swept back to a violet point, and two lilac
      * streamers flying from it. Its rank grows its colours: a pale mantle, a broader one and narrowed eyes, then longer
      * streamers that drape to either side, gold at their ends on a Champion.
      */
@@ -195,7 +195,7 @@ final class RiftBeings {
                 streamer(on, pose, side, hz, flutter);
             }
             on.bend(new double[] {0.04, 0, hz + 0.2, 0.42}, new double[] {-0.44, 0, hz + 0.5, 0.27},
-                    new double[] {-0.92, 0, hz + 0.38, 0.06}, cap, 0, cap);
+                    new double[] {-0.92, 0, hz + 0.38, 0.06}, cap, pose.ranked(0.45, 0.45, 0.45, 0.28, 0.28), tabard);
             AffixLooks.onHead(on, pose, 0.18, 0, hz + 0.1, 0.48);
         });
         return b.shadow(0.66).sinking(pose.death());
