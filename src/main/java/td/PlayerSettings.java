@@ -33,6 +33,10 @@ final class PlayerSettings {
     static final String BOARD_READOUTS = "boardReadouts";
     /** Whether the game is heard. */
     static final String SOUND = "sound";
+    /** How loud the music is. */
+    static final String MUSIC_VOLUME = "musicVolume";
+    /** How loud everything but the music is. */
+    static final String EFFECTS_VOLUME = "effectsVolume";
 
     private static final String SAVE_FOLDER = "saves";
     private static final String FILE_NAME = "settings.properties";

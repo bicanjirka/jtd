@@ -10,32 +10,42 @@ import td.sound.play.RetryingOutput;
 import td.sound.play.SampleLoader;
 import td.sound.play.SoundFiles;
 import td.sound.play.SoundThread;
+import td.sound.scene.Cue;
 import td.sound.scene.SoundScene;
 import td.util.ThreadConfined;
 import td.util.Threads;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /**
  * The sound of the running game, for the window: it plays the newest sound scene from the first level on until the program
- * exits, and takes in what the player sets and what no scene can tell.
+ * exits, and takes in what the player sets and what no scene can tell. What it takes and tells are plain values, since
+ * what shows them knows no sound.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class GameSound {
 
     /** The system property by which a tool keeps the machine silent, whatever the player has set. */
     private static final String LINE = "jtd.sound";
-    private static final String ON = "on";
     private static final String OFF = "off";
 
     private final PlayerSettings settings;
     /** Emptied by the sound thread; once that has ended, what is asked for stays here unheard until the program exits. */
     private final Queue<SoundRequest> requests = new ConcurrentLinkedQueue<>();
+    private final SoundLog log = new SoundLog();
     private final SoundThread thread;
+    private SoundChoice choice;
     private volatile SoundLevels levels;
     private boolean started;
+    private Consumer<Boolean> onMuted = _ -> {
+    };
 
     /**
      * Nothing runs before {@link #start}.
@@ -45,11 +55,11 @@ final class GameSound {
      */
     GameSound(Supplier<SoundScene> scenes, PlayerSettings settings) {
         this.settings = settings;
-        this.levels = levels(settings.kept(PlayerSettings.SOUND).filter(ON::equals).isPresent());
-        SoundLog log = new SoundLog();
+        this.choice = SoundChoice.keptIn(settings);
+        this.levels = levelsOf(this.choice);
         SoundOutput output = OFF.equals(System.getProperty(LINE)) ? new NullOutput() : RetryingOutput.onThisMachine();
-        this.thread = new SoundThread(new SoundDesk(SampleLoader.onItsOwnThread(SoundFiles.inGame()), log), log, output, scenes,
-                () -> this.levels, this.requests);
+        this.thread = new SoundThread(new SoundDesk(SampleLoader.onItsOwnThread(SoundFiles.inGame()), this.log), this.log, output,
+                scenes, () -> this.levels, this.requests);
     }
 
     /** Plays from now on until the program exits; a second call does nothing. */
@@ -63,12 +73,59 @@ final class GameSound {
         Runtime.getRuntime().addShutdownHook(new Thread(this.thread::stop, Threads.SOUND_STOP));
     }
 
+    /** Called with whether the player has the sound off: at once, and whenever that changes. */
+    void onMuted(Consumer<Boolean> listener) {
+        this.onMuted = listener;
+        listener.accept(this.choice.muted());
+    }
+
+    int musicVolume() {
+        return this.choice.music();
+    }
+
+    int effectsVolume() {
+        return this.choice.effects();
+    }
+
     /** Turns the sound off or on again, and keeps the choice. Everything runs on underneath, unheard. */
-    void toggle() {
-        Threads.assertEventDispatchThread("GameSound.toggle()");
-        boolean on = this.levels.silent();
-        this.levels = levels(on);
-        this.settings.keep(PlayerSettings.SOUND, on ? ON : OFF);
+    void toggleMuted() {
+        this.change(now -> now.withMuted(!now.muted()));
+        this.keepChoice();
+        this.onMuted.accept(this.choice.muted());
+    }
+
+    /** Heard at once, but kept only by {@link #keepChoice}, since a drag passes many values. */
+    void setMusicVolume(int volume) {
+        this.change(now -> now.withMusic(volume));
+    }
+
+    /** Of all but the music; heard and kept as the music's is. */
+    void setEffectsVolume(int volume) {
+        this.change(now -> now.withEffects(volume));
+    }
+
+    /** Keeps what the player has chosen by now for the next run. */
+    void keepChoice() {
+        this.choice.keepIn(this.settings);
+    }
+
+    /** Another window came in front: silence, until {@link #windowEntered}. */
+    void windowLeft() {
+        this.change(now -> now.withAway(true));
+    }
+
+    void windowEntered() {
+        this.change(now -> now.withAway(false));
+    }
+
+    private void change(UnaryOperator<SoundChoice> change) {
+        Threads.assertEventDispatchThread("A change of what the player has set of the sound");
+        this.choice = change.apply(this.choice);
+        this.levels = levelsOf(this.choice);
+    }
+
+    private static SoundLevels levelsOf(SoundChoice choice) {
+        return new SoundLevels(choice.isSilent(), choice.music(), choice.effects());
     }
 
     /** A payment was refused. Any thread: it is the one thing heard that leaves nothing in the game to be read. */
@@ -76,8 +133,38 @@ final class GameSound {
         this.requests.add(new SoundRequest.Refused());
     }
 
-    private static SoundLevels levels(boolean on) {
-        SoundLevels loudest = SoundLevels.loudest();
-        return new SoundLevels(!on, loudest.music(), loudest.effects());
+    /** The name of every sound {@link #play} knows. */
+    static List<String> names() {
+        return Arrays.stream(Cue.values()).map(Cue::id).toList();
+    }
+
+    /** Asks for the sound called {@code name} once, by the rules every sound obeys; what came of it is {@link #heard}. */
+    void play(String name) {
+        Arrays.stream(Cue.values()).filter(cue -> cue.id().equals(name)).findFirst()
+                .ifPresent(cue -> this.requests.add(new SoundRequest.Play(cue)));
+    }
+
+    /** Has every sound loaded so far read from its files again. */
+    void reload() {
+        this.requests.add(new SoundRequest.Reload());
+    }
+
+    /** Whether anyone reads {@link #heard} from now on: it stands still while nobody does. */
+    void setWatched(boolean anyone) {
+        this.log.setWatched(anyone);
+    }
+
+    /**
+     * The last {@code most} sounds, the newest first, each as {@code as} makes it of its name and of whether it played or
+     * why not: whoever shows them has a value of its own for that.
+     */
+    <T> List<T> heard(int most, BiFunction<String, String, T> as) {
+        return this.log.entries().reversed().stream().limit(most)
+                .map(entry -> as.apply(entry.name(), entry.outcome().words())).toList();
+    }
+
+    /** How many blocks of sound came too late so far, each a gap one could hear. */
+    int lateBlocks() {
+        return this.log.lateBlocks();
     }
 }

@@ -19,8 +19,8 @@ neither replay what was heard nor let it burst out at once. A player without a s
   ([0007](0007-owner-publishes-snapshots.md)). The sound thread compares it with the last one it heard; it owns everything
   audible and hands nothing back to the game.
 - **Whatever is to be heard leaves a stamp or a count in the world.** No tower, enemy, boss or level calls sound, and the
-  engine and the domain know nothing of it. The player's acts are read from the state too: the one request beside the scene is a
-  refused payment, which leaves none.
+  engine and the domain know nothing of it. The player's acts are read from the state too. Beside the scene there are only
+  requests: a refused payment, which leaves nothing in the game to read, and what a dev tool asks for.
 - **What sounds once follows change, what loops follows presence.** The first starts as it appears or its number rises,
   and never for what a game already held in its first scene, but for a cue marked as never put back by a save or a restart, such
   as a wave's start: that one is new there too. The second has a voice for as long as it is listed, asked at every block. This runs on while sound is muted, switched off or without a device.

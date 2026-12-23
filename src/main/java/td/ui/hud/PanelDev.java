@@ -21,15 +21,17 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.KeyboardFocusManager;
 import java.io.Serial;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 /**
  * The hidden dev panel (Ctrl+Shift+D) for playtesting: set the economy, spawn any wave script,
- * move through the level, dial the game speed by ticks per second, push the selected tower or enemy about
- * and show the cell grid. It lays out one row per section, each a component of its own. Board changes go to
- * {@link DevControls}; changes to the level's lifecycle go up through the {@code onX} setters.
+ * move through the level, dial the game speed by ticks per second, push the selected tower or enemy about,
+ * show the cell grid and try the sounds. It lays out one row per section, each a component of its own. Board changes go to
+ * {@link DevControls}; changes to the level's lifecycle, and the sounds, go up through the {@code onX} setters.
  * <p>
  * Every control has an Alt shortcut ({@link DevShortcuts}), which {@link #runShortcut} runs for the frame; holding
  * Alt shows each one's chip ({@link #revealChips}).
@@ -51,6 +53,7 @@ public class PanelDev extends JPanel implements CellReadout {
     private final DevSelectedSection selected;
     private final DevBoardSection board;
     private final DevNumbersSection numbers;
+    private final DevSoundSection sound;
 
     private DevControls dev;
 
@@ -68,6 +71,7 @@ public class PanelDev extends JPanel implements CellReadout {
         this.selected = new DevSelectedSection(controls, this.shortcuts, status);
         this.board = new DevBoardSection(this.shortcuts);
         this.numbers = new DevNumbersSection(this.shortcuts, status);
+        this.sound = new DevSoundSection(this.shortcuts, status);
         this.section(0, "Economy", this.economy.component());
         this.section(1, "Level", this.level.component());
         this.section(2, "Speed", this.speed.component());
@@ -75,6 +79,7 @@ public class PanelDev extends JPanel implements CellReadout {
         this.section(4, "Selected", this.selected.component());
         this.section(5, "Board", this.board.component());
         this.section(6, "Numbers", this.numbers.component());
+        this.section(7, "Sound", this.sound.component());
 
         this.refresh();
     }
@@ -141,6 +146,32 @@ public class PanelDev extends JPanel implements CellReadout {
         this.numbers.onTuning(listener);
     }
 
+    /**
+     * What the Sound row offers and shows.
+     *
+     * @param names the sounds to choose from
+     * @param last  who knows the last sounds
+     * @param late  how many blocks of sound came too late
+     */
+    public void setSounds(List<String> names, HeardSound.Source last, IntSupplier late) {
+        this.sound.setSounds(names, last, late);
+    }
+
+    /** Called with the name of a sound to play. */
+    public void onPlaySound(Consumer<String> listener) {
+        this.sound.onPlay(listener);
+    }
+
+    /** Called to have the sounds' files read again. */
+    public void onReloadSounds(Runnable listener) {
+        this.sound.onReload(listener);
+    }
+
+    /** Called with whether the Sound row shows, as it comes and goes. */
+    public void onWatchSounds(Consumer<Boolean> listener) {
+        this.sound.onWatch(listener);
+    }
+
     /** Called when Esc leaves a field, so the board's keys work again. */
     public void onReleaseFocus(Runnable listener) {
         this.shortcuts.onReleaseFocus(listener);
@@ -150,7 +181,7 @@ public class PanelDev extends JPanel implements CellReadout {
     public boolean holdsFocus() {
         Component owner = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
         return (owner != null && SwingUtilities.isDescendingFrom(owner, this)) || this.spawn.holdsFocus()
-                || this.selected.holdsFocus();
+                || this.selected.holdsFocus() || this.sound.holdsFocus();
     }
 
     public boolean isCellGridOn() {
@@ -190,6 +221,7 @@ public class PanelDev extends JPanel implements CellReadout {
     public void doTick(int gameTime) {
         this.spawn.doTick(gameTime);
         this.selected.refresh();
+        this.sound.refresh();
         if (this.dev != null) {
             this.board.showReport(this.dev.report());
         }

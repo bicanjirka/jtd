@@ -5,6 +5,7 @@ import td.key.Key;
 import java.awt.event.KeyEvent;
 import java.util.Arrays;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 /**
  * The game's keys besides a tower's ({@code TowerFactory.Type.placementKey}) and an upgrade's
@@ -47,6 +48,11 @@ public enum GameKey {
     /** Whether a key press with this code means this key. */
     public boolean answersTo(int keyCode) {
         return Arrays.stream(this.keyCodes).anyMatch(code -> code == keyCode);
+    }
+
+    /** The code of each key press that means this key. */
+    IntStream keyCodes() {
+        return Arrays.stream(this.keyCodes);
     }
 
     public String chip() {

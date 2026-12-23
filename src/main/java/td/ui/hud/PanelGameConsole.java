@@ -25,7 +25,7 @@ import java.io.Serial;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public class PanelGameConsole extends JPanel {
 
-    /** The console's width; the header's speed buttons are as wide, so they stand above it. */
+    /** The console's width; the header's speed buttons and switches stand above it and reach past it, over the board. */
     public static final int WIDTH = UpgradeTreeLayout.WIDTH + 12;
 
     @Serial

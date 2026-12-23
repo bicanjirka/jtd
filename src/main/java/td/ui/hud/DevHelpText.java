@@ -84,7 +84,18 @@ final class DevHelpText {
                 a cap takes "off". Show lists
                 every knob with its range and
                 what it does; Defaults puts
-                them all back.""");
+                them all back.
+
+                Sound plays any sound once,
+                by the rules the game's own
+                obey, so one too close to its
+                last is held back. The list
+                shows the last sounds, the
+                newest first, and what came
+                of each. A late block is a
+                gap one could hear. Reload
+                reads the sounds' files
+                again.""");
         return text.toString();
     }
 }

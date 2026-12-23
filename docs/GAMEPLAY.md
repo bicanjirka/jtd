@@ -34,7 +34,7 @@ off the board and brings it back, as the Results button does; a click beside it 
 
 ## Controls
 
-Every button shows its key on a chip in its top-left corner.
+Every button that has a key shows it on a chip in its top-left corner.
 
 | Key                             | Action                                                                                               |
 |---------------------------------|------------------------------------------------------------------------------------------------------|
@@ -51,7 +51,7 @@ Every button shows its key on a chip in its top-left corner.
 | `Enter`                         | Confirm a question                                                                                   |
 | `n`                             | Damage numbers: Off, Auto, All, and round again                                                      |
 | `b`                             | Board readouts: On, Selected only, Off (the belts at enemies' feet and the gauges at towers')        |
-| `v`                             | Sound on or off; off until you turn it on, and the choice is kept                                    |
+| `v`                             | Sound off, or on again                                                                               |
 | `1`–`9` on the menu             | Start that level                                                                                     |
 | `Ctrl`+`Shift`+`D`              | Open or close the dev panel (playtesting controls; hold `Alt` to see their keys)                     |
 
@@ -618,6 +618,15 @@ next; a number is only ever left out at birth, never cut short. The choice is ke
 The header's Signs button beside it and `b` switch the belts at enemies' feet and the gauges at towers' together:
 On shows them all, Selected only only the selected tower's and the inspected enemy's, Off none. The info panes show
 the same in every mode, and the towers' own art is never hidden. The choice is kept for the next run.
+
+## Sound
+
+The game is heard from its first start on. The header's Sound button opens a small panel with the mute and two volumes,
+the music's and that of everything else; the button reads Sound Off while the sound is off, and `v` switches it, with the panel
+open too. A volume can be set while the sound is off. In the panel `Tab` goes from one volume to the other, `←` and
+`→` move it, `Home` and `End` take it to its ends, and the game's other keys rest; `Enter`, `Esc`, the button or a click
+anywhere else closes it. What you set is kept for the next run. While another window is in front the game is silent, and
+the sound comes back with the game's own.
 
 ## Crits and dodges
 

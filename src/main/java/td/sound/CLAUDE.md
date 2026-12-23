@@ -1,7 +1,8 @@
 # `td.sound`
 
 - Sound decides nothing: it writes nothing the game reads. Whatever is to be heard leaves a mark or a count in the
-  world, never a call to sound, but for a refused payment, which is a request.
+  world, never a call to sound, but for a request in its queue: a refused payment, and what the dev panel asks for (a sound
+  played, the files read again).
 - A cue is a value in `Cue`, one read in `td.sound.listen`, a row in `CueRules` and its files in
   `src/main/resources/sound`; it never comes without its files.
 - What is timed for the ear (a gap, a fade) is counted in samples, never in ticks.

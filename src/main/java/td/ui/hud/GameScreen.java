@@ -62,6 +62,8 @@ public final class GameScreen {
     private final BoardPanelPointer pointer;
     private Runnable windowLeft = () -> {
     };
+    private Runnable windowEntered = () -> {
+    };
 
     /**
      * Builds the panels on {@code window}'s content pane, the menu card showing.
@@ -155,6 +157,11 @@ public final class GameScreen {
                 GameScreen.this.dev.revealChips(false);
                 GameScreen.this.windowLeft.run();
             }
+
+            @Override
+            public void windowActivated(WindowEvent evt) {
+                GameScreen.this.windowEntered.run();
+            }
         });
     }
 
@@ -166,6 +173,11 @@ public final class GameScreen {
     /** What the window losing the focus does, besides hiding the dev panel's chips. */
     public void onWindowLeft(Runnable left) {
         this.windowLeft = left;
+    }
+
+    /** What the window getting the focus does, the first time and each time it comes back. */
+    public void onWindowEntered(Runnable entered) {
+        this.windowEntered = entered;
     }
 
     /** Puts the board on the board panel, all of it. */
@@ -256,7 +268,7 @@ public final class GameScreen {
         this.boardRoom.repaint(changing);
     }
 
-    /** Hands the level's voice to the panel titles, the selected speed button and the XP bar. */
+    /** Hands the level's voice to the panel titles, the header's lit controls and the XP bar. */
     public void showVoiceOf(LevelDefinition level) {
         Color voice = Hud.voiceOf(level.cardColor());
         this.header.setVoice(voice);

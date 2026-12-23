@@ -133,7 +133,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 new KeyCommandRunner.LevelKeys(this.screen.levelSelect()::startByKey, this::requestReturnToMenu,
                         this::requestRestartWave, new KeyCommandRunner.SwitchKeys(
                                 this.screen.header().switches().damageNumbers()::cycle,
-                                this.screen.header().switches().boardReadouts()::cycle, this.sound::toggle)),
+                                this.screen.header().switches().boardReadouts()::cycle, this.sound::toggleMuted)),
                 new KeyCommandRunner.DevKeys(this::toggleDevPanel, this.screen.dev()::revealChips),
                 new KeyCommandRunner.ShopKeys(this.screen.console()::buySingles,
                         type -> this.screen.toolbar().shop().doPlace(type.ordinal()), this::cancelPlacing,
@@ -157,6 +157,14 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
             settings.keep(PlayerSettings.BOARD_READOUTS, readouts.word());
         });
         this.screen.header().switches().boardReadouts().restore(settings.kept(PlayerSettings.BOARD_READOUTS));
+        var soundSwitches = this.screen.header().switches().sound();
+        soundSwitches.onMute(this.sound::toggleMuted);
+        soundSwitches.onMusicVolume(this.sound::setMusicVolume);
+        soundSwitches.onEffectsVolume(this.sound::setEffectsVolume);
+        soundSwitches.onVolumeSettled(this.sound::keepChoice);
+        soundSwitches.onReleaseFocus(this::requestFocusInWindow);
+        soundSwitches.showVolumes(this.sound.musicVolume(), this.sound.effectsVolume());
+        this.sound.onMuted(soundSwitches::showMuted);
         this.screen.results().onPlayAgain(this::requestRestartWave);
         this.screen.results().onRestartLevel(this::restartLevel);
         this.screen.results().onBackToMenu(this::requestReturnToMenu);
@@ -168,7 +176,11 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.toolbar().spells().onSpell(this.pointer.spells()::button);
         this.screen.pointer().onButtons((at, primary) -> this.pointer.press(at.x, at.y, primary),
                 at -> this.pointer.drag(at.x, at.y), (at, primary) -> this.pointer.release(at.x, at.y, primary));
-        this.screen.onWindowLeft(this.pointer.spells()::focusLost);
+        this.screen.onWindowLeft(() -> {
+            this.pointer.spells().focusLost();
+            this.sound.windowLeft();
+        });
+        this.screen.onWindowEntered(this.sound::windowEntered);
         this.screen.toolbar().shop().onShowSheet(this::showInfoSheet);
         this.screen.toolbar().shop().setTooltips(this.screen.tooltips());
         this.screen.dev().setGameWorld(this.gameWorld, this.devControls);
@@ -182,6 +194,10 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.dev().onLoadGame(() -> this.currentLevel.ifPresent(level -> this.devSession.load(level.name())));
         this.screen.dev().onCellGrid(this.boardRenderer::setCellGridShown);
         this.screen.dev().onNumbersTuning(this.boardRenderer.damageNumbers()::setTuning);
+        this.screen.dev().setSounds(GameSound.names(), this.sound::heard, this.sound::lateBlocks);
+        this.screen.dev().onPlaySound(this.sound::play);
+        this.screen.dev().onReloadSounds(this.sound::reload);
+        this.screen.dev().onWatchSounds(this.sound::setWatched);
         this.screen.dev().onInfoText(this::setInfoText);
         this.screen.dev().onReleaseFocus(this::requestFocusInWindow);
         new KeyEventRouter(
@@ -198,12 +214,12 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.setVisible(true);
     }
 
-    /** The welcome text: only the keys no button shows on its chip. */
+    /** The welcome text: only the keys no button in sight shows on its chip. */
     static String welcomeText() {
         return """
                 Welcome to Tower Defense
 
-                Every button shows its key in its corner.
+                Every button with a key shows it in its corner.
 
                 esc - cancel placing
                 v - sound on or off
@@ -547,8 +563,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         if (!this.lifecycle.isLevelLoaded()) {
             return;
         }
-        // Not away from a dev panel field: glancing at the board mid-typing must not eat the text.
-        if (!this.screen.dev().holdsFocus()) {
+        // Not away from a dev panel field, whose text it would eat mid-typing, nor from the sound panel: it would close.
+        if (!this.screen.dev().holdsFocus() && !this.screen.header().switches().sound().isOpen()) {
             this.requestFocusInWindow();
         }
         this.pointer.move(boardPixel.x, boardPixel.y);

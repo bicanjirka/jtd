@@ -41,7 +41,7 @@ import java.util.OptionalInt;
  * The strip across the top of the game: the menu and restart buttons, the status icons centred between them and the
  * speed buttons, and the speed buttons above the console. The speed buttons are a radio showing the speed it is told;
  * a click only reports, so what a click does and which one is selected stay with the owner. Beside them, the switches
- * of the damage numbers and the board readouts. It shows the numbers it is given.
+ * of what is shown and heard. It shows the numbers it is given.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public class PanelHeader extends JPanel {
@@ -53,6 +53,7 @@ public class PanelHeader extends JPanel {
     private static final int ICON_GAP = 10;
     /** What sets the switches apart from the speed radio, so they read as neighbours, not a fifth speed. */
     private static final int SWITCHES_GAP = 8;
+    private static final int STRIP_GAP = 2;
 
     private final List<StatusIcon> icons = Arrays.stream(StatusTerm.values()).map(StatusIcon::new).toList();
     private final StatusFlash flash = new StatusFlash();
@@ -177,12 +178,11 @@ public class PanelHeader extends JPanel {
     private JPanel speedButtons() {
         JPanel buttons = new JPanel(new GridBagLayout());
         buttons.setOpaque(false);
-        buttons.setPreferredSize(new Dimension(PanelGameConsole.WIDTH, STRIP_HEIGHT));
         GridBagConstraints at = new GridBagConstraints();
         at.gridy = 0;
         at.fill = GridBagConstraints.HORIZONTAL;
         at.weightx = 0.1;
-        at.insets = new Insets(0, 2, 0, 0);
+        at.insets = new Insets(0, STRIP_GAP, 0, 0);
         at.gridx = 0;
         buttons.add(this.pause, at);
         at.gridx = 1;
@@ -198,8 +198,10 @@ public class PanelHeader extends JPanel {
         for (HudButton button : this.switches.buttons()) {
             buttons.add(button, at);
             at.gridx++;
-            at.insets = new Insets(0, 2, 0, 0);
+            at.insets = new Insets(0, STRIP_GAP, 0, 0);
         }
+        // Wider than the console below: narrower, the key chips would cover the glyphs beside them.
+        buttons.setPreferredSize(new Dimension(buttons.getPreferredSize().width, STRIP_HEIGHT));
         return buttons;
     }
 
@@ -298,8 +300,9 @@ public class PanelHeader extends JPanel {
         return System.nanoTime() / 1_000_000L;
     }
 
-    /** The loaded level's colour on the selected speed button. */
+    /** The loaded level's colour on the selected speed button and on what the switches light. */
     public void setVoice(Color voice) {
+        this.switches.setVoice(voice);
         List.of(this.pause, this.play, this.fast, this.superFast)
                 .forEach(button -> button.setFace(button.face().withSelectedColor(voice)));
     }
@@ -325,7 +328,7 @@ public class PanelHeader extends JPanel {
         this.restart.setEnabled(wave.isPresent());
     }
 
-    /** The switches beside the speed buttons: the damage numbers' and the board readouts'. */
+    /** The switches beside the speed buttons. */
     public ViewSwitches switches() {
         return this.switches;
     }

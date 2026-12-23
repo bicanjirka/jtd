@@ -73,13 +73,22 @@ private to that painter. They are greys too; a new control uses the ramp.
 only by its text colour and its face: a button (a command, a neutral border) or a tile (something to buy or pick,
 bordered in its accent). A tile and an upgrade node are one look (`BuyTileLook`): size on screen, border, corner and the
 price tag on the bottom edge. Neutrals are the ramp's greys everywhere, the upgrade tree and the level cards included;
-hover brightens a border on every control. Every text takes `Hud.font` in a size of its type scale. Every border is
+hover brightens the border of a control that has one. Every text takes `Hud.font` in a size of its type scale. Every border is
 `Hud.STROKE`, or `Hud.STROKE_STRONG` while selected, owned or active, drawn on whole pixels; every control, tile, node
 and icon has the `Hud.ARC` corner, a chip or a tag `Hud.ARC_SMALL`; panels and popups stay square. Every key shows in
 `Hud.paintChip`, whose state is only its colours: the game's chips always show, the dev panel's only while Alt is held,
 drawn over the control so nothing moves. A simple command takes a text glyph (`▶`); any other icon is painted from
 vectors (a `Pictogram`, or a `PaintedIcon`) so it stays sharp at every HiDPI scale. A tower tile and the
 Info pane show the tower's flat mark (`TowerMarks`), in three tones of its colour: its board picture is too fine there.
+
+**A slider** (`HudSlider`) shows a value picked along a track: its knob and the track up to it take the accent it is given, the level's
+voice in the header. It has no border at rest, so a border on it always means that it has the keys; hover lightens
+its accent instead. For a value that has no effect at the moment it is dimmed, not disabled: it can still be set, and keeps
+the focus. A drag is followed as it goes and kept once it ends. Whoever holds it owns Enter, Esc and Tab.
+
+**Sound is never the only signal.** Whatever is heard is seen as well, and the game can be played with the sound off. The
+header's Sound button says when it is off; the mute and the volumes open under it, in a panel on Raised that goes with a press
+anywhere else.
 
 **The spell bar.** One panel, "Spells & Towers", holds the spell tiles and, right of them, the tower tiles; the width they
 leave is three equal gaps: left of, between and right of the two groups. The bar is gone while it has no tile, so the tower
@@ -225,8 +234,9 @@ needs no colour of its own. A sprinter trails straight slivers of wind, a hasten
 
 **Levels.** Each level has one card colour, from its own lanes (`withCardColor`, the first lane's by default), and its floor.
 Text on the card uses the text tint, which `TextTint` computes: the lane colour lightened only as far as 7:1.
-In play the tint is the level's voice, in four places and no others: the game title, the panel titles, the selected
-speed button and the XP bar of a selected tower. Every panel stays Graphite.
+In play the tint is the level's voice, in these places and no others: the game title, the panel titles, the selected
+speed button, the XP bar of a selected tower, and in the sound panel a chosen mute and its sliders. Every panel stays
+Graphite.
 
 | Level | Card lane | Lane colour | Text tint | Floor |
 |---|---|---|---|---|

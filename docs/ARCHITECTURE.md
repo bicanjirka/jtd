@@ -96,12 +96,16 @@ flowchart LR
     bank[(SoundBank<br/>one volatile)]
     levels[(SoundLevels<br/>one volatile)]
     asked[(SoundRequest<br/>one queue)]
+    heard[(SoundLog<br/>list, count, watched:<br/>a volatile each)]
     driving[(the line and since when<br/>one volatile)]
     listen --> driver -->|publishes| scene -->|reads| desk
     desk --> output -->|publishes| driving -->|reads| watch
     watch -.->|closes a line that hangs| output
-    input -->|mute key| levels -->|reads| desk
+    input -->|mute, volumes, window left and entered| levels -->|reads| desk
     ledger -.->|a refused payment| asked -->|drains| desk
+    panels -->|the dev row plays, reloads| asked
+    desk -->|what was heard, blocks too late| heard -->|the dev row reads| panels
+    panels -->|whether the dev row shows| heard
     desk -->|names wanted| decode -->|publishes| bank -->|reads| desk
     frame[(RenderFrame<br/>one volatile)]
     stats[(TowerStats<br/>one volatile per tower)]
@@ -135,8 +139,10 @@ flowchart LR
   build resolves through `PlayerSpells.sight` exactly as a cast would; whether that last aim would land comes back as an
   independent scalar, so a click on a red aim casts nothing. A view setting the frame
   build reads (the cell grid, the damage numbers' mode, the board readouts) is an independent scalar the EDT sets.
-- The sound thread reads the newest scene and levels for each block it makes and never hands the game anything. The loader's
-  thread only decodes.
+- The sound thread reads the newest scene and levels for each block it makes and never hands the game anything. What the player
+  sets (the mute, two volumes) and the window left and entered reach it as one `SoundLevels`; a refused payment and what the
+  dev panel's Sound row asks for are requests in its queue. That row reads back what was heard, a list published only while the
+  row shows, and how many blocks came late (`SoundLog`). The loader's thread only decodes.
 - The watch has a thread of its own, since a driver that hangs may hold it for good. It reads what the sound thread asks of the
   driver (to open, to play, to close) as one object together with since when, tells in the log of a call that hangs, and then
   closes the line if one plays (§10).
@@ -379,8 +385,9 @@ SoundThread, a block at a time                       on sound
   no thread, file or device, and `td.sound.play` is the machine. Nothing in the engine or the domain knows of sound.
 - What sounds once starts as it appears in a scene or as its number rises; what loops sounds while it is listed. So sound that is
   muted, or has no device, runs on underneath and never bursts when it comes back.
-- `GameSound` is what `TowerDefense` holds of it: it puts the machine's parts together, starts the sound thread with the first level, takes the mute key, puts a
-  refused payment into the queue, and fades the sound out as the program exits. Each part makes the thread it needs: the loader its own
+- `GameSound` is what `TowerDefense` holds of it: it puts the machine's parts together, starts the sound thread with the first level, and fades the sound
+  out as the program exits. It keeps what the player chose and whether the window is away as one value (`SoundChoice`) and makes the
+  levels from it, puts a refused payment and the dev row's requests into the queue, and hands that row the log as plain values. Each part makes the thread it needs: the loader its own
   with the first sound asked for, the output its watch as it first tries for a line.
 - A line that fails, hangs or got no block while the machine slept is closed, and another is tried for; until one opens the blocks go to
   the null output. A driver that never answers again costs the sound of that run and one warning in the log, and the game goes on. A tool sets `jtd.sound=off` and has the null output for good.

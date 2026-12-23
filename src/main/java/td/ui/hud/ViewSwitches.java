@@ -8,13 +8,14 @@ import td.ui.render.SheetTooltip;
 import td.ui.sheet.TooltipLayer;
 import td.util.ThreadConfined;
 
+import java.awt.Color;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
 
 /**
- * The header's switches of what the board shows beside the game itself, after the speed buttons: the damage numbers
- * and the board readouts. Each reports its choice; what a choice does stays with the owner.
+ * The header's switches of what the player sees and hears beside the game itself, after the speed buttons: the damage
+ * numbers, the board readouts and the sound. Each reports its choice; what a choice does stays with the owner.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class ViewSwitches {
@@ -24,6 +25,7 @@ public final class ViewSwitches {
             ViewSwitches::numbersText, DamageNumberMode::named);
     private final ModeSwitch<BoardReadouts> readouts = new ModeSwitch<>(GameKey.BOARD_READOUTS,
             List.of(BoardReadouts.values()), BoardReadouts.ON, ViewSwitches::readoutsText, BoardReadouts::named);
+    private final SoundSwitches sound = new SoundSwitches();
 
     ViewSwitches() {
     }
@@ -54,9 +56,19 @@ public final class ViewSwitches {
         return this.readouts;
     }
 
+    /** The sound's button, and what it opens. */
+    public SoundSwitches sound() {
+        return this.sound;
+    }
+
     /** The buttons, in the order they stand. */
     List<HudButton> buttons() {
-        return List.of(this.numbers.button(), this.readouts.button());
+        return List.of(this.numbers.button(), this.readouts.button(), this.sound.button());
+    }
+
+    /** The loaded level's colour, for what shows a setting by being lit. */
+    void setVoice(Color voice) {
+        this.sound.setVoice(voice);
     }
 
     /** Each button's hover is a tooltip of what it switches, made by {@code tooltip} from a name and what it does. */
@@ -65,5 +77,7 @@ public final class ViewSwitches {
                 "Off, Auto or All. Auto shows fewer as the board fills; All shows every hit."));
         tooltips.watchButton(this.readouts.button(), () -> tooltip.apply("Board readouts",
                 "The signs at the enemies' feet and the gauges at the towers': on, the selected ones only, or off."));
+        this.sound.watch(tooltips, () -> tooltip.apply("Sound",
+                "Opens the mute and two volumes: the music's, and everything else's."));
     }
 }

@@ -12,7 +12,10 @@ the live speed in ticks per second and nudges it by 1 or 5 (0 pauses), kills
 or clears the board, saves the game between waves and loads it back (one save per level, in `saves/`), grants XP to, fills the ability bars of or resets the selected tower, lets upgrades ignore their gates, has
 every tower cast its player's spell itself at its own aim or leaves the spells to the player ("Spells cast themselves"),
 draws the cell grid with the path's cells shaded and the pointed-at cell's coordinates, and sets the damage
-numbers' density and look as typed knobs for the run (`enemy=2 region=5`; `Show` lists them all). Every
+numbers' density and look as typed knobs for the run (`enemy=2 region=5`; `Show` lists them all). Its Sound row plays any
+sound by its name, under the rules the game's own sounds obey; lists the last sounds, the newest first, each with whether it
+played or why not; counts the blocks that came too late, each a gap one could hear; and with `Reload` reads the files of every
+sound loaded so far again, so a take changed in the folder of `jtd.sound.folder` (below) is heard without a build. Every
 control has an `Alt` shortcut.
 
 ## Performance harness

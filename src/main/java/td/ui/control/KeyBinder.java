@@ -24,6 +24,11 @@ public final class KeyBinder {
         component.getActionMap().put(keyAction, keyAction);
     }
 
+    /** As {@link #bind(JComponent, int, int, Runnable)}, for every key press that means {@code key}. */
+    public static void bind(JComponent component, int condition, GameKey key, Runnable action) {
+        key.keyCodes().forEach(keyCode -> bind(component, condition, keyCode, action));
+    }
+
     /** Its own name in the action map, which every condition of a component shares. */
     private static final class KeyAction extends AbstractAction {
 
