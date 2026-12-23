@@ -55,9 +55,13 @@ final class KeeperGlassArt {
         g2.translate(pane.x(), pane.foot() - tall);
         double low = tall * PLATE;
         double side = wide * POST_IN;
-        double clear = low - 2 * low * glass;
-        AuraShapes.fill(g2, GLASS, 0.24 * alpha, held(-side, low, clear));
-        AuraShapes.fill(g2, BRASS_DARK, 0.27 * alpha, held(side, low, clear));
+        if (pane.behind()) {
+            double clear = low - 2 * low * glass;
+            AuraShapes.fill(g2, GLASS, 0.24 * alpha, held(-side, low, clear));
+            AuraShapes.fill(g2, BRASS_DARK, 0.27 * alpha, held(side, low, clear));
+            g2.setTransform(board);
+            return;
+        }
         AuraShapes.fill(g2, GLASS_LIGHT, 0.55 * glass * alpha, FlatShapes.polygon(new double[] {-side * 0.84, -low * 0.86}, new double[] {-side * 0.5, -low * 0.86},
                 new double[] {-side * 0.76, -low * 0.42}));
         double risen = low - 2 * low * Easing.inOut(0.2, 0.6, pane.closed());

@@ -176,10 +176,7 @@ final class KeeperFrameBuilder implements BossBody {
         List<BossDraw> before = new ArrayList<>(1);
         Stance stance = Stance.of(fight.mob());
         float wind = stance.wind();
-        if (stance.closed() > 0f) {
-            before.add(new StasisPaneDraw(at.x(), paneFoot(at, footY), paneTop(at, footY), PANE_REACH * at.hull(), stance.closed(),
-                    KeeperStandFrameBuilder.towardNext(fight.mob()), stance.isWinding() ? 0f : KeeperStandFrameBuilder.flare(fight), at.signAlpha()));
-        }
+        addPane(before, fight, stance, at, footY, false);
         if (wind >= 0f && wind < LANDS + FLASH) {
             float shown = Math.min(1f, wind / FLASH) * Math.clamp((LANDS + FLASH - wind) / FLASH, 0f, 1f);
             float spun = Math.min(1f, wind / LANDS);
@@ -191,6 +188,15 @@ final class KeeperFrameBuilder implements BossBody {
             before.add(glass(share, at, footY));
         }
         return before;
+    }
+
+    /** Adds the pane it is held in while it stands: its glass if {@code behind}, else its frame. */
+    private static void addPane(List<BossDraw> draws, BossFight fight, Stance stance, EnemyStatusSpot at, float footY, boolean behind) {
+        if (stance.closed() > 0f) {
+            draws.add(new StasisPaneDraw(at.x(), paneFoot(at, footY), paneTop(at, footY), PANE_REACH * at.hull(), stance.closed(),
+                    KeeperStandFrameBuilder.towardNext(fight.mob()), stance.isWinding() ? 0f : KeeperStandFrameBuilder.flare(fight), at.signAlpha(),
+                    behind));
+        }
     }
 
     private static float paneFoot(EnemyStatusSpot at, float footY) {
@@ -234,6 +240,7 @@ final class KeeperFrameBuilder implements BossBody {
         if (!stance.isWinding()) {
             KeeperStandFrameBuilder.addUnder(fight, onBoard, at, under);
         }
+        addPane(under, fight, stance, at, footY, true);
         return under;
     }
 

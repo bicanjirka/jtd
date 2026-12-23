@@ -10,8 +10,10 @@ package td.ui.render;
  * @param closed how far it has closed, 0 to 1: its foot first, then its posts, its lintel and its glass
  * @param lit    how far up its posts are lit, 0 to 1
  * @param flare  how strongly it flares from a wave just come, 0 to 1
+ * @param behind whether this is its glass, which stands behind the body, or its frame and the glint on it, before it
  */
-public record StasisPaneDraw(float x, float foot, float top, float reach, float closed, float lit, float flare, float alpha)
+public record StasisPaneDraw(float x, float foot, float top, float reach, float closed, float lit, float flare, float alpha,
+        boolean behind)
         implements KeeperBossDraw {
 
     @Override
@@ -19,9 +21,8 @@ public record StasisPaneDraw(float x, float foot, float top, float reach, float 
         return DrawHeight.STANDING;
     }
 
-    /** It stands round the body, its front edges over it. */
     @Override
     public boolean floatsBefore() {
-        return true;
+        return !this.behind;
     }
 }
