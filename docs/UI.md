@@ -139,7 +139,7 @@ hover. A spell's upgrade carries the spell's name as its title, so its text does
 
 **Margins and flow.** Every popup, a tooltip or a question, has one padding (`TooltipPanel.PADDING_X`, `PADDING_Y`), and
 every row's words start at one edge, whether a glyph or a face stands before them. A term's face is never parted from its
-title by the end of a line.
+title by the end of a line, nor a title's words from each other, nor a number from its unit.
 
 **The enemy popup.** An enemy that is not on the board has no health bar. Under the header, which is the tower's with the
 rank in the price's place, stand its three key figures, large: health, bounty and the lives a leak costs, each opening what

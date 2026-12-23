@@ -16,7 +16,7 @@ public final class BreakthroughMechanic implements BeaconMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of(TowerTerm.BREAKTHROUGH).plus(": when a ").plus(TowerTerm.LIT)
+        return TermText.of("when a ").plus(TowerTerm.LIT)
                 .plus(" tower opens a tier, every other one gains " + XP + " XP");
     }
 }

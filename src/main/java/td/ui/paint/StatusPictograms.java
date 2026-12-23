@@ -56,9 +56,10 @@ public final class StatusPictograms {
                 Map.entry("status.cash", "F O12 12 9.8 ; X O12 12 7.6 ; X " + DOLLAR),
                 // Health: a bar part full
                 Map.entry(HEALTH, "S M3.6 7.4H20.4V16.6H3.6Z ; F M6.2 10H14.4V14H6.2Z"),
-                // What sells back in full: the coin's dollar, bare
+                // A level's spells: their own marks
                 Map.entry("spell.morale", "F " + SpellLooks.MORALE),
                 Map.entry("spell.breach", "F " + SpellLooks.BREACH),
+                // What sells back in full: the coin's dollar, bare
                 Map.entry("mark.cash", "S " + DOLLAR)));
         // A bare skull; a helmet; horns and a glare; a crown and a glare; horns, a jewelled crown and a glare
         skull(specs, SKULL, CRANIUM + " ; " + ROUND_EYES);

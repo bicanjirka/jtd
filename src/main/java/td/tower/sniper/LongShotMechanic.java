@@ -1,6 +1,5 @@
 package td.tower.sniper;
 
-import td.effect.EffectKind;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
@@ -55,7 +54,6 @@ final class LongShotMechanic implements SniperMechanic {
                         + " at the enemy it is cast on, in sight anywhere, then hits it for "
                         + TermNumbers.times(this.shot.damageFactor()) + " the shot's damage, and every other enemy in sight"
                         + " within " + TermNumbers.cells(this.shot.widthCells()) + " of its line for "
-                        + TermNumbers.percent(this.shot.lineShare()) + " of that; a ").plus(EffectKind.FREEZE)
-                .plus(" on the tower, or the enemy dying or hiding, breaks the aim and keeps the charge");
+                        + TermNumbers.percent(this.shot.lineShare()) + " of that; if the tower is iced over, or the enemy dies or hides, the aim breaks and the charge is kept");
     }
 }

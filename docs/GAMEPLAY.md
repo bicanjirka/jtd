@@ -475,7 +475,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Grudge | Buff | More damage against Elites, Champions and Bosses: each hit on one that does not crit adds to it, and the first crit of a shot it aimed, at any enemy, spends it all; it raises every shot, whichever it hits, and lasts until the wave ends. |
 | Patience | Buff | The Sniper's currency: every hit of its shots that lands earns some, a spell's own hits none; all of it goes into each of its abilities at once. |
 | Snap Shot | Buff | A shot outside the reload at the first enemy in range that starts a cast: sure to crit, it breaks the cast, and no two Snipers spend one on the same cast. |
-| Long Shot | Buff | The rifle falls silent and aims at the enemy it is cast on, which must be in sight anywhere, following it; then one shot hits it many times over, and every other enemy in sight near its line for a share. A Freeze, or the enemy dying or hiding, breaks the aim and keeps the cost. |
+| Long Shot | Buff | The rifle falls silent and aims at the enemy it is cast on, which must be in sight anywhere, following it; then one shot hits it many times over, and every other enemy in sight near its line for a share. If the tower is iced over, the enemy dies or hides, or the wave ends, the aim breaks and the charge is kept. |
 | Pursuit | Buff | A target that walks out of range alive and in sight is shot at a few more times, at the normal reload, before any other target; it ends when the enemy dies or hides or the tower is stopped. |
 | Ricochet | Buff | A hit, or only a crit, hops on to another enemy close by as a weaker shot of its own. |
 | Executioner | Buff | A crit that leaves an enemy nearly dead kills it outright, but a Champion or a Boss. |

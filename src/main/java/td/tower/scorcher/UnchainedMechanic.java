@@ -66,7 +66,7 @@ public final class UnchainedMechanic implements ScorcherMechanic {
     @Override
     public TermText describe() {
         return TermText.of("every " + Math.round(this.fuelPerUnit) + " fuel the stream pours from its tank earns a ")
-                .plus(TowerTerm.STRAIN).plus("; the player sets the captive in the tank loose: ").plus(TermText.join(", ",
+                .plus(TowerTerm.STRAIN).plus("; the player sets the captive in the tank loose, one at a time: ").plus(TermText.join(", ",
                         Arrays.stream(ScorcherFuel.values())
                                 .flatMap(fuel -> fuel.breakout().map(UnchainedMechanic::cast).stream())
                                 .toList()));
@@ -78,13 +78,13 @@ public final class UnchainedMechanic implements ScorcherMechanic {
             case DAEMON -> hunt();
             case DRAGON -> flight();
             case YETI -> whiteout();
-        }).plus(" for " + breakout.cost());
+        }).plus(" costs " + breakout.cost());
     }
 
     private static TermText hunt() {
         return TermText.of("a daemon pours " + TermNumbers.times(SoulHunt.HEAT) + " the tower's ").plus(TowerTerm.FLAME)
-                .plus(" into the enemy it is cast on alone, for " + TermNumbers.seconds(SoulHunt.STAY_SECONDS)
-                        + "; when its prey is killed it pours " + TermNumbers.percent(SoulHunt.MORE_PER_SOUL)
+                .plus(" into the enemy it is cast on alone, and the hunt ends if that outlives "
+                        + TermNumbers.seconds(SoulHunt.STAY_SECONDS) + "; when its prey is killed it pours " + TermNumbers.percent(SoulHunt.MORE_PER_SOUL)
                         + " more, up to " + TermNumbers.percent(SoulHunt.MOST_MORE) + ", and leaps to the nearest enemy within "
                         + TermNumbers.cells(SoulHunt.LEAP_CELLS) + ", for " + TermNumbers.seconds(SoulHunt.LONGEST_SECONDS)
                         + " in all; ").plus(EffectKind.DAZED).plus(" for " + TermNumbers.seconds(SoulHunt.TERROR_SECONDS)

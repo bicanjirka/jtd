@@ -45,7 +45,6 @@ public final class LightfallMechanic implements BeaconMechanic {
     public TermText describe() {
         return TermText.of("costs " + COST + " ").plus(TowerTerm.RADIANCE).plus(": throws its ").plus(TowerTerm.LIGHT)
                 .plus(" where the player casts it, for " + TermNumbers.seconds(TICKS / TickRate.TICKS_PER_SECOND)
-                        + ", without its ").plus(TowerTerm.SPOTLIGHT).plus(", its ").plus(TowerTerm.WATCHMAN)
-                .plus(" and its lessons");
+                        + "; its beam, its watch and its lessons stay with the Beacon");
     }
 }

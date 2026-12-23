@@ -1,14 +1,17 @@
 package td.ui.sheet;
 
-import td.ui.control.IconTextPane;
+import td.ui.control.HeldIconKit;
+import td.ui.paint.Hud;
 import td.ui.paint.TermIconPainter;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
 import td.util.ThreadConfined;
 
+import javax.swing.JTextPane;
 import javax.swing.Timer;
 import javax.swing.text.BadLocationException;
+import javax.swing.text.DefaultCaret;
 import javax.swing.text.Element;
 import javax.swing.text.Position;
 
@@ -20,7 +23,6 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.geom.Rectangle2D;
 import java.io.Serial;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,7 +32,7 @@ import java.util.Optional;
  * brightens it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
-public final class SheetPane extends IconTextPane {
+public final class SheetPane extends JTextPane {
 
     private static final Color HIGHLIGHT = new Color(255, 255, 255, 36);
     private static final int HIGHLIGHT_ARC = 6;
@@ -48,6 +50,18 @@ public final class SheetPane extends IconTextPane {
     private Optional<MagazineShift> shift = Optional.empty();
     /** The sheet last shown, while the pane still shows its document. */
     private Optional<InfoSheetDocument.WrittenSheet> written = Optional.empty();
+
+    public SheetPane() {
+        this.setEditorKit(new HeldIconKit());
+        this.setEditable(false);
+        this.setBackground(Hud.BACKGROUND);
+        this.setForeground(Hud.FOREGROUND);
+        this.setFont(Hud.BODY_FONT);
+        this.setBorder(null);
+        this.setFocusable(false);
+        // Nothing types here, and a caret that followed a sheet written over in place would scroll the pane to it.
+        ((DefaultCaret) this.getCaret()).setUpdatePolicy(DefaultCaret.NEVER_UPDATE);
+    }
 
     /**
      * Lays {@code sheet} out for {@code width}, over the sheet shown where only some of its lines changed; a pointer at
@@ -158,8 +172,8 @@ public final class SheetPane extends IconTextPane {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g2.setColor(HIGHLIGHT);
-            target.areas().forEach(area -> g2.fillRoundRect(area.x, area.y, area.width, area.height, HIGHLIGHT_ARC,
-                    HIGHLIGHT_ARC));
+            Rectangle lit = target.lit();
+            g2.fillRoundRect(lit.x, lit.y, lit.width, lit.height, HIGHLIGHT_ARC, HIGHLIGHT_ARC);
             g2.dispose();
         });
     }
@@ -179,31 +193,18 @@ public final class SheetPane extends IconTextPane {
         if (start >= end) {
             return Optional.empty();
         }
-        List<Rectangle> lines = this.lineBoxes(start, end);
-        return lines.stream().filter(line -> line.contains(point)).findFirst()
-                .map(line -> new HoverTarget.Mention(run.mention(), line, lines));
+        Rectangle box = this.textBox(start, end);
+        return box.contains(point) ? Optional.of(new HoverTarget.Mention(run.mention(), box)) : Optional.empty();
     }
 
-    /**
-     * One box per line the text from {@code start} to {@code end} covers, each only as wide as that text: a wrapped
-     * mention's two halves, not the block both lines span.
-     */
-    private List<Rectangle> lineBoxes(int start, int end) throws BadLocationException {
-        List<Rectangle2D> boxes = new ArrayList<>();
-        for (int at = start; at < end; at++) {
-            Rectangle2D left = this.getUI().modelToView2D(this, at, Position.Bias.Forward);
+    /** The box of the text from {@code start} to {@code end}, all on one line. */
+    private Rectangle textBox(int start, int end) throws BadLocationException {
+        Rectangle2D box = this.getUI().modelToView2D(this, start, Position.Bias.Forward);
+        for (int at = start + 1; at <= end; at++) {
             // Backward bias keeps the edge after the last character of a line on that line, not the next one's start.
-            Rectangle2D right = this.getUI().modelToView2D(this, at + 1, Position.Bias.Backward);
-            Rectangle2D character = new Rectangle2D.Double(left.getX(), left.getY(),
-                    Math.max(1, right.getX() - left.getX()), left.getHeight());
-            Rectangle2D last = boxes.isEmpty() ? null : boxes.getLast();
-            if (last != null && last.getY() < character.getMaxY() && character.getY() < last.getMaxY()) {
-                boxes.set(boxes.size() - 1, last.createUnion(character));
-            } else {
-                boxes.add(character);
-            }
+            box = box.createUnion(this.getUI().modelToView2D(this, at, Position.Bias.Backward));
         }
-        return boxes.stream().map(Rectangle2D::getBounds).toList();
+        return box.getBounds();
     }
 
     private Optional<HoverTarget> iconAt(Point point, Element element, HoverRun.IconRowRun run)

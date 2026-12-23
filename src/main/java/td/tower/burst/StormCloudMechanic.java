@@ -51,9 +51,9 @@ public final class StormCloudMechanic implements BurstMechanic {
         return TermText.of("costs " + COST + " ").plus(TowerTerm.SPARK).plus("s: a cloud takes the enemy nearest where it is"
                         + " cast, within " + TermNumbers.cells(SNAP_CELLS) + ", and follows it for "
                         + TermNumbers.seconds(this.seconds) + "; every " + TermNumbers.seconds(this.paceSeconds)
-                        + " a bolt strikes the healthiest enemy within " + TermNumbers.cells(this.radiusCells) + " for "
-                        + TermNumbers.number(this.boltPoints) + " magic damage, leaving ")
-                .plus(TowerTerm.STATIC).plus(", and with ").plus(TowerTerm.ARC)
-                .plus(" owned jumps on as one, for free; one cloud at a time");
+                        + " a bolt strikes the healthiest enemy within " + TermNumbers.cells(this.radiusCells) + " of it for "
+                        + TermNumbers.number(this.boltPoints) + " magic damage and leaves ")
+                .plus(TowerTerm.STATIC).plus("; once the tower owns ").plus(TowerTerm.ARC)
+                .plus(", each bolt also jumps on as one, for free; one cloud at a time");
     }
 }

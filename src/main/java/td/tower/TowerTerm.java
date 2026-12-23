@@ -34,8 +34,8 @@ public enum TowerTerm implements Term {
     SNAP_SHOT("Snap Shot", Side.BUFF, "a shot outside the reload at the first enemy in range that starts a cast: sure "
             + "to crit, it breaks the cast, and no two Snipers spend one on the same cast"),
     LONG_SHOT("Long Shot", Side.BUFF, "the Sniper's spell: the rifle falls silent and aims at one enemy in sight, anywhere; then one "
-            + "shot hits it many times over, and every other enemy in sight near its line for a share. A {}, or "
-            + "the enemy dying or hiding, breaks the aim and keeps the charge", EffectKind.FREEZE),
+            + "shot hits it many times over, and every other enemy in sight near its line for a share. If the "
+            + "tower is iced over, or the enemy dies or hides, the aim breaks and the charge is kept"),
     PURSUIT("Pursuit", Side.BUFF, "a target that walks out of range in sight is shot at a few more times, before any other target"),
     RICOCHET("Ricochet", Side.BUFF, "a hit, or only a crit, hops on to another enemy close by as a weaker shot of its own"),
     EXECUTIONER("Executioner", Side.BUFF, "a crit that leaves an enemy nearly dead kills it outright, but a Champion or a "
@@ -79,8 +79,8 @@ public enum TowerTerm implements Term {
     EAGLES("Eagles", Side.BUFF, "a {} Aerie's spell, cast on an enemy near its exit, but a Boss: eagles carry it back along its "
             + "lane, {} and open to every tower meanwhile", MOONSTONE, TraitTerm.AIRBORNE),
     ICE_SHOCKWAVE("Ice Shockwave", Side.BUFF, "a Bloodstone Aerie's spell: a ring grows from the tower over the whole board; each enemy it "
-            + "passes takes magic damage, an {}, and {} with {} for as long, which hold the immune and go past "
-            + "{}", EffectKind.UNRAVELED, EffectKind.FREEZE, EffectKind.WITHERED, EffectKind.SHIELD),
+            + "passes takes magic damage, a stack of {}, and a {} with {} for as long, which holds the immune "
+            + "and goes past {}", EffectKind.UNRAVELED, EffectKind.FREEZE, EffectKind.WITHERED, EffectKind.SHIELD),
     LIGHT("Light", Side.BUFF, "a Beacon's circle: every enemy in it gains {}, and every tower in it, but another Beacon, takes "
             + "less of the jam; lights that overlap stack", EffectKind.REVEALED),
     LIT("Lit", Side.BUFF, "in a Beacon's {}: it takes less of the jam and the blinding enemies put on it", LIGHT),
@@ -138,10 +138,10 @@ public enum TowerTerm implements Term {
             + "or jam reaches out of it"),
     PRISM("Prism", Side.BUFF, "the light carries the mark of every kind of tower it lights: every enemy inside holds "
             + "that tower's debuff, which fades by its own rule once it leaves"),
-    WATCHMAN("Watchman", Side.BUFF, "the light also rests on one {} tower with an enemy that hides in its range, the one that reaches "
-            + "furthest, and gives every enemy in that range {}", LIT, EffectKind.REVEALED),
+    WATCHMAN("Watchman", Side.BUFF, "the light also rests on one {} tower that aims single shots, the one that reaches furthest of "
+            + "those with an enemy that hides in range, and gives every enemy in that range {}", LIT, EffectKind.REVEALED),
     LIGHTFALL("Lightfall", Side.BUFF, "a Beacon's spell: its {} thrown anywhere for a few seconds, without its {}, its {} and its "
-            + "lessons; it also weakens the jamming and blinding fields over the towers it lights", LIGHT, SPOTLIGHT, WATCHMAN),
+            + "lessons; as it lands, it cuts the jamming and blinding fields over the towers it lights for good", LIGHT, SPOTLIGHT, WATCHMAN),
     SHATTER("Shatter", Side.BUFF, "as a {} the tower landed ends, the ice bursts on the enemies around it",
             EffectKind.FREEZE),
     ARC("Arc", Side.BUFF, "lightning a primed stone carries from where it lands, jumping from enemy to enemy as magic"),
@@ -159,7 +159,7 @@ public enum TowerTerm implements Term {
     THUNDERSTRIKE("Thunderstrike", Side.BUFF, "lightning onto the healthiest enemy in range, as magic"),
     STORM_CLOUD("Storm Cloud", Side.BUFF, "the Stormcaller's spell: a cloud that follows the enemy nearest where it is cast and strikes the "
             + "healthiest enemy under it again and again, as magic, leaving {}; one at a time", STATIC),
-    TRUE_DAMAGE("True Damage", Side.BUFF, "damage that no defence, and nothing that raises or lowers what the enemy takes, changes; it "
+    TRUE_DAMAGE("True Damage", Side.BUFF, "damage that nothing changes: no defence, and nothing that makes the enemy take more or less; it "
             + "keeps its type, which a {} goes by", EffectKind.SHIELD);
 
     private final String title;

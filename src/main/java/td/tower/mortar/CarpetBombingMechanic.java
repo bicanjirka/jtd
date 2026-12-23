@@ -2,7 +2,6 @@ package td.tower.mortar;
 
 import td.term.TermNumbers;
 import td.term.TermText;
-import td.tower.TowerTerm;
 
 /**
  * Carpet Bombing: the front shells are loaded together, a Normal sneaked between each two, and all of them laid along
@@ -25,7 +24,7 @@ public final class CarpetBombingMechanic implements MortarMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("fires ").plus(TowerTerm.CARPET_BOMBING).plus(": " + VOLLEY.fired() + " shells "
+        return TermText.of("fires " + VOLLEY.fired() + " shells "
                 + TermNumbers.cells(SPACING_CELLS) + " apart along the path, centred on the target, " + LOADED
                 + " loaded and a Normal between each two; reloads " + TermNumbers.times(VOLLEY.reloadFactor())
                 + " as long");

@@ -7,7 +7,6 @@ import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 
 import java.awt.Rectangle;
-import java.util.List;
 
 /** What the pointer rests on in a sheet, where it is, and the tooltip it opens. */
 sealed interface HoverTarget {
@@ -20,31 +19,20 @@ sealed interface HoverTarget {
     Rectangle bounds();
 
     /** What lights up while it is hovered, in the pane's coordinates. */
-    default List<Rectangle> areas() {
-        return List.of(this.bounds());
+    default Rectangle lit() {
+        return this.bounds();
     }
 
-    /**
-     * A term named in running text.
-     *
-     * @param bounds the part the pointer is on
-     * @param areas  one part per line the mention covers, as it can wrap
-     */
-    record Mention(TermText.Mention mention, Rectangle bounds, List<Rectangle> areas) implements HoverTarget {
+    /** A term named in running text. */
+    record Mention(TermText.Mention mention, Rectangle bounds) implements HoverTarget {
 
         public Mention {
             bounds = new Rectangle(bounds);
-            areas = areas.stream().map(Rectangle::new).toList();
         }
 
         @Override
         public Rectangle bounds() {
             return new Rectangle(this.bounds);
-        }
-
-        @Override
-        public List<Rectangle> areas() {
-            return this.areas.stream().map(Rectangle::new).toList();
         }
 
         @Override
@@ -90,8 +78,8 @@ sealed interface HoverTarget {
         }
 
         @Override
-        public List<Rectangle> areas() {
-            return List.of(new Rectangle(this.cell));
+        public Rectangle lit() {
+            return new Rectangle(this.cell);
         }
 
         @Override

@@ -55,7 +55,7 @@ public enum LevelSpell implements Term {
             case MORALE -> TermText.of("cast on an enemy, hidden or not: ").plus(EffectKind.DAZED).plus(", ")
                     .plus(EffectKind.PRIORITY).plus(" and ").plus(EffectKind.REVEALED).plus(" for "
                             + TermNumbers.seconds(MoraleSpell.HOLD_TICKS / TickRate.TICKS_PER_SECOND)
-                            + ", the last two on any enemy; cast on a tower that attacks: ").plus(TowerTerm.HASTE)
+                            + ", the last two even on an enemy that nothing stops; cast on a tower that attacks: ").plus(TowerTerm.HASTE)
                     .plus(" for " + TermNumbers.seconds(MoraleSpell.HASTE_TICKS / TickRate.TICKS_PER_SECOND)
                             + "; the level starts with " + MoraleSpell.STOCK_AT_START + " cast and each round won adds one, "
                             + "at most " + MoraleSpell.MOST_STOCK + " held");
@@ -63,7 +63,7 @@ public enum LevelSpell implements Term {
                     + TermNumbers.cells(BreachSpell.RADIUS_CELLS) + " that walks on its feet, hidden or not, but a Boss;"
                     + " after " + TermNumbers.seconds(BreachSpell.AWAY_TICKS / TickRate.TICKS_PER_SECOND)
                     + " each walks in again from the start of its lane, with the health and effects it left with; once a"
-                    + " round, from the round after the level opens it");
+                    + " round, once the level has opened it");
         };
     }
 }

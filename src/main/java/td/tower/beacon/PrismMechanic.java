@@ -15,7 +15,7 @@ public final class PrismMechanic implements BeaconMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of(TowerTerm.PRISM).plus(": an enemy in the light carries each ").plus(TowerTerm.LIT)
+        return TermText.of("an enemy in the light carries each ").plus(TowerTerm.LIT)
                 .plus(" tower type's mark: Sniper ").plus(stacksOf(PrismMark.SUNDER)).plus(EffectKind.SUNDERED)
                 .plus(", Mortar ").plus(stacksOf(PrismMark.CRACK)).plus(EffectKind.CRACKED)
                 .plus(", Aerie ").plus(stacksOf(PrismMark.UNRAVEL)).plus(EffectKind.UNRAVELED)

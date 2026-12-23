@@ -49,9 +49,9 @@ public final class BloodstoneMechanic implements AerieMechanic {
     public TermText describe() {
         return TermText.of("the ").plus(TowerTerm.NEST).plus(" makes ").plus(TowerTerm.FROST_MISSILE).plus(", ")
                 .plus(TowerTerm.RUBY).plus(" and ").plus(TowerTerm.SHADE).plus(" missiles in turn, each one in "
-                        + BOTH.oneIn() + ", or the last two alone with the node that makes them come one in "
-                        + BOTH.richer().oneIn() + "; the player's ").plus(TowerTerm.ICE_SHOCKWAVE).plus(" deals "
-                        + TermNumbers.number(RING_POINTS) + " magic damage; ")
-                .plus(AerieCharging.words(FREEZES_PER_UNIT));
+                        + BOTH.oneIn() + "; with the node that makes them come more often, the last two alone, each one in "
+                        + BOTH.richer().oneIn() + ". The player's ").plus(TowerTerm.ICE_SHOCKWAVE).plus(" deals "
+                        + TermNumbers.number(RING_POINTS) + " magic damage. ")
+                .plus(AerieCharging.words(FREEZES_PER_UNIT).capitalized());
     }
 }

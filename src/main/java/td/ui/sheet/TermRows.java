@@ -16,12 +16,18 @@ import java.awt.Rectangle;
 import java.awt.geom.Line2D;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.regex.Pattern;
 
 /**
  * Writes the lines that name the game's terms: running text whose mentions open their term, a row of faces, and a
  * group of faces with their titles, that each open theirs.
  */
 final class TermRows {
+
+    /** A space no line ends at. */
+    private static final String HELD = "\u00A0";
+    /** The space between a number and its unit. */
+    private static final Pattern UNIT = Pattern.compile("(?<=\\d) (?=(?:s|cells?)\\b)");
 
     /** Between a group's caption and the hairline that runs on from it. */
     private static final int CAPTION_GAP = 6;
@@ -76,10 +82,10 @@ final class TermRows {
     private void spans(TermText text, Color color, BiConsumer<String, Color> pen) {
         for (TermText.Span span : text.spans()) {
             switch (span) {
-                case TermText.Plain run -> pen.accept(run.text(), color);
+                case TermText.Plain run -> pen.accept(UNIT.matcher(run.text()).replaceAll(HELD), color);
                 case TermText.Mention mention -> {
                     this.writer.hovering(new HoverRun.MentionRun(mention));
-                    pen.accept(mention.term().title(), this.markOf(mention));
+                    pen.accept(mention.term().title().replace(' ', HELD.charAt(0)), this.markOf(mention));
                     this.writer.hoverEnds();
                 }
             }

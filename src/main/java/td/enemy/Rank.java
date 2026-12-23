@@ -67,7 +67,7 @@ public enum Rank implements Term {
     private TermText paysAndScores() {
         if (this == BOSS) {
             return TermText.of("it takes every life if it gets through, unless its sheet gives a number, and takes no affix;"
-                    + " a kill scores a score of its own, twice where it enters, once at the exit");
+                    + " a kill scores its own figure, doubled where it enters, single at the exit");
         }
         return TermText.of(this.scoreMultiplier == 1f ? "a kill scores its bounty"
                 : "a kill scores " + TermNumbers.number(this.scoreMultiplier) + " times its bounty");

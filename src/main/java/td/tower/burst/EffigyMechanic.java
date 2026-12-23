@@ -57,6 +57,6 @@ public final class EffigyMechanic implements BurstMechanic {
                         + TermNumbers.percent(this.share) + " of the health every other enemy within "
                         + TermNumbers.cells(this.radiusCells) + " of it loses, as magic ")
                 .plus(TowerTerm.TRUE_DAMAGE).plus(" that goes past ").plus(EffectKind.SHIELD)
-                .plus("; an enemy carries one ").plus(EffectKind.EFFIGY).plus(", which is no ").plus(TowerTerm.HEX);
+                .plus("; an enemy carries one ").plus(EffectKind.EFFIGY).plus(" at a time, and it is no ").plus(TowerTerm.HEX);
     }
 }

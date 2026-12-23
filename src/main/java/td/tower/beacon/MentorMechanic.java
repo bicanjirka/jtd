@@ -17,7 +17,7 @@ public final class MentorMechanic implements BeaconMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of(TowerTerm.MENTOR).plus(": the ").plus(TowerTerm.LIT).plus(" tower with the least XP earns "
+        return TermText.of("the ").plus(TowerTerm.LIT).plus(" tower with the least XP earns "
                 + TermNumbers.times(1f + XP) + " XP");
     }
 }
