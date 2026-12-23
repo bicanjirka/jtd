@@ -124,6 +124,33 @@ def pad(bright, attack=0.7, release=1.3, cents=5.0, tilt=1.35, drift=0.35):
     return play
 
 
+def still(bright, tilt=1.35, drift=0.4, sway=0.8):
+    """One tone that neither starts nor ends: for a note as long as its loop, whose end is its start. Only one player, so
+    nothing beats; its colour wanders, a little apart on the two sides, while its level stands."""
+
+    def play(note, clock, rng):
+        n = clock.at(note.length)
+        turn = 2 * np.pi * np.arange(n) / n
+
+        def wander():
+            return sum(rng.uniform(-1, 1) * np.sin(k * turn + rng.uniform(0, 2 * np.pi)) for k in range(1, 6)) / 2
+
+        cycles = round(hertz(note.pitch) * n / clock.rate)
+        theta = cycles * turn + sway * wander()
+        partials = [k for k in range(1, 24) if k * hertz(note.pitch) < bright * 4]
+        middle, sound = [wander() for _ in partials], np.zeros((n, 2))
+        for side in (0, 1):
+            levels = [
+                k**-tilt / np.sqrt(1 + (k * hertz(note.pitch) / bright) ** 4) * (1 + drift * (m + 0.5 * wander()) * (k > 1))
+                for k, m in zip(partials, middle)
+            ]
+            whole = np.sqrt(sum(level**2 for level in levels))
+            sound[:, side] = sum(level * np.sin(k * theta) for k, level in zip(partials, levels)) / whole
+        return sound * note.velocity * 0.5
+
+    return play
+
+
 def glass(attack=0.22, release=0.9, air=0.02):
     """A rubbed glass: nearly a pure tone, a slow trembling that comes late, a little air."""
 

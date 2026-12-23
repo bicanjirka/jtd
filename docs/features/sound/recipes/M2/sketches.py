@@ -98,9 +98,12 @@ LISTEN_FOR = {
     'call': 'A call of three steps up to a long note, eight times. Does the repeating press forward or tire?',
     'riff': "The level's tune squeezed into one bar and driven round while the bass moves. Is it a tune or only an engine?",
     'hammer': 'One note struck over and over while the bass walks down under it. Is it stubborn or dull?',
-    'arch': 'Long notes in two wide waves, a hymn more than a chase. Has it enough danger for a fight?',
+    'arch': 'Long notes in two wide waves. Has it enough danger for a fight?',
     'zigzag': 'Leaps between a falling upper line and a lower one that stands still, on an uneven beat. Does it stay in the ear?',
 }
+
+LOUD = ('dark', 'fall', 'split', 'call', 'arch')
+REASON = 'limits for an effect; this is eight bars of music at the level of the fight, whose last piano note dies away'
 
 
 def chords(text):
@@ -167,7 +170,8 @@ if __name__ == '__main__':
                 'id': score.id, 'package': 'M2', 'round': int(sys.argv[1]), 'category': 'sketch', 'heard': 'r', 'kind': 'one-shot',
                 'way': 'score', 'files': [file], 'seconds': round(len(sound) / score.clock.rate, 3),
                 'level': round(float(integrated(sound, score.clock.rate)), 1), 'source': 'recipes/M2/sketches.py',
-                'licence': 'Apache-2.0; its piano MIT (MuseScore_General)', 'author': 'jTD', 'listen_for': LISTEN_FOR[key], 'flags': [],
+                'licence': 'Apache-2.0; its piano MIT (MuseScore_General)', 'author': 'jTD', 'listen_for': LISTEN_FOR[key],
+                'flags': [f'IDLE, LONG, RINGS{", LOUD" if key in LOUD else ""}: {REASON}'],
             })
     if entries:
         record(SET / 'M2/manifest.json', entries)

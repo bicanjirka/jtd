@@ -363,13 +363,12 @@ HOLD = Score(
     stems=('hold',),
     chords=chords(' | '.join(['A'] * 8)),
     parts=[
-        *(Part(f'still tone {cents}', 'hold', made.pad(bright=1500, attack=3, release=3, cents=cents, drift=0.5), line(
-            'mf A4:4~ | A4:4~ | A4:4~ | A4:4 | A4:4~ | A4:4~ | A4:4~ | A4:4'), -34, space=-6) for cents in (2, 3.5, 5, 7)),
+        Part('still tone', 'hold', made.still(bright=1500), line(' | '.join(['A4:4~'] * 8)), -34, space=-6),
     ],
     space=SPACE,
     loudness=-38,
     seed=9202,
-    claims=[('one tone alone', lambda s: {n.pitch for p in s.parts for n in p.notes} == {pitch('A4')})],
+    claims=[('one note alone, as long as the loop', lambda s: [(n.pitch, n.length) for p in s.parts for n in p.notes] == [(pitch('A4'), 32)])],
     answers={},
 )
 
@@ -421,7 +420,7 @@ QUIETLY = 10 ** (-12 / 20)
 
 LISTEN_FOR = {
     'intro': "Does the level's tune turn dark in its second bar, and does the last beat of silence throw you into the fight or trip you?",
-    'base': 'Alone, as while the boss is unhurt: does it press forward and sound finished without a tune, or like something missing?',
+    'base': 'The ground under both voices; the game never plays it alone. Heard alone, does it hold and press forward?',
     'thunder': 'Over the base: is the slow low tune heavy and can you hum it after two rounds, or do the brass sound like a keyboard?',
     'lightning': 'Over the base: does it dart and stay bright, or does it grate? With the Thunder: do the two answer each other?',
     'hold': 'Does the one tone keep you waiting without telling which way the fight will end?',
@@ -429,8 +428,10 @@ LISTEN_FOR = {
     'end': "Does it close the fight, and do you hear the level's own tune come back bright?",
 }
 FLAGS = {
-    'hold': ['FAINT -38 LUFS: near silence is what it is for, and the standing twin, 12 dB down, must stay over it'],
+    'hold': ['FAINT -38 LUFS: near silence is what it is for, and the standing twin, 12 dB down, must stay over it',
+             'SQUASHED: a steady tone has no peaks to lose; the limit is for whole mixes'],
     'intro': ['CUT TAIL: it ends on the bar line where the base begins, whose first bar already holds the ring of the same chord'],
+    'end': ['IDLE: the last chord dies away inside its fourth bar, and the victory signal waits for the bar line'],
 }
 
 
