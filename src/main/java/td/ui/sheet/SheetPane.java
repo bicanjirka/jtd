@@ -1,16 +1,14 @@
 package td.ui.sheet;
 
-import td.ui.paint.Hud;
+import td.ui.control.IconTextPane;
 import td.ui.paint.TermIconPainter;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
 import td.util.ThreadConfined;
 
-import javax.swing.JTextPane;
 import javax.swing.Timer;
 import javax.swing.text.BadLocationException;
-import javax.swing.text.DefaultCaret;
 import javax.swing.text.Element;
 import javax.swing.text.Position;
 
@@ -32,7 +30,7 @@ import java.util.Optional;
  * brightens it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
-public final class SheetPane extends JTextPane {
+public final class SheetPane extends IconTextPane {
 
     private static final Color HIGHLIGHT = new Color(255, 255, 255, 36);
     private static final int HIGHLIGHT_ARC = 6;
@@ -50,17 +48,6 @@ public final class SheetPane extends JTextPane {
     private Optional<MagazineShift> shift = Optional.empty();
     /** The sheet last shown, while the pane still shows its document. */
     private Optional<InfoSheetDocument.WrittenSheet> written = Optional.empty();
-
-    public SheetPane() {
-        this.setEditable(false);
-        this.setBackground(Hud.BACKGROUND);
-        this.setForeground(Hud.FOREGROUND);
-        this.setFont(Hud.BODY_FONT);
-        this.setBorder(null);
-        this.setFocusable(false);
-        // Nothing types here, and a caret that followed a sheet written over in place would scroll the pane to it.
-        ((DefaultCaret) this.getCaret()).setUpdatePolicy(DefaultCaret.NEVER_UPDATE);
-    }
 
     /**
      * Lays {@code sheet} out for {@code width}, over the sheet shown where only some of its lines changed; a pointer at

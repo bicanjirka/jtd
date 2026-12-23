@@ -33,6 +33,11 @@ final class SheetDocumentWriter {
     private static final int SMALL_FONT_SIZE = Hud.CAPTION;
     private static final int THIN_FONT_SIZE = 4;
     private static final int RULE_HEIGHT = 7;
+    /**
+     * The character an icon stands on. A space would join the one before it, and a line could then not end just before
+     * the icon.
+     */
+    private static final String ICON = "\uFFFC";
     static final int COLUMN_GAP = 24;
     /** Between a value and its gloss where each has a column. */
     static final int GLOSS_GAP = 4;
@@ -237,7 +242,7 @@ final class SheetDocumentWriter {
     private void icon(PaintedIcon icon, AttributeSet base) {
         SimpleAttributeSet attributes = new SimpleAttributeSet(base);
         StyleConstants.setIcon(attributes, icon);
-        this.insert(" ", attributes);
+        this.insert(ICON, attributes);
     }
 
     /** In the pane's font unless {@code attributes} say otherwise, so text measures as it draws. */

@@ -27,7 +27,10 @@ import java.util.List;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class TooltipPanel extends JPanel {
 
-    static final int MAX_WIDTH = 240;
+    static final int MAX_WIDTH = 244;
+    /** Between a popup's outline and what it shows, whatever kind of popup it is. */
+    static final int PADDING_Y = 6;
+    static final int PADDING_X = 8;
     /** The least room between a label and the value aligned right of it. */
     static final int VALUE_GAP = 12;
     /** Text measured to fractions of a pixel wraps in a pane cut to exactly its rounded width. */
@@ -48,7 +51,7 @@ public final class TooltipPanel extends JPanel {
         super(new BorderLayout());
         this.renderer = renderer;
         this.setBackground(BACKGROUND);
-        this.setBorder(BorderFactory.createCompoundBorder(HudControls.outlineBorder(), new EmptyBorder(4, 6, 4, 6)));
+        this.setBorder(BorderFactory.createCompoundBorder(HudControls.outlineBorder(), new EmptyBorder(PADDING_Y, PADDING_X, PADDING_Y, PADDING_X)));
         this.pane.setBackground(BACKGROUND);
         this.add(this.pane, BorderLayout.CENTER);
     }

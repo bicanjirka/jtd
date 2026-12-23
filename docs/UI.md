@@ -132,6 +132,10 @@ hairline running on from it, then each term as its face with its title beside it
 next group. Every entry is a term, so every one opens what it means, beside the popup. In a run of stats the values stand
 under each other, and so do the units after them.
 
+**Margins and flow.** Every popup, a tooltip or a question, has one padding (`TooltipPanel.PADDING_X`, `PADDING_Y`), and
+every row's words start at one edge, whether a glyph or a face stands before them. A term's face is never parted from its
+title by the end of a line.
+
 **The enemy popup.** An enemy that is not on the board has no health bar. Under the header, which is the tower's with the
 rank in the price's place, stand its three key figures, large: health, bounty and the lives a leak costs, each opening what
 it means. After its stats come its groups of terms: **Traits**, **Abilities** and **Immune to**, the last with the sign of

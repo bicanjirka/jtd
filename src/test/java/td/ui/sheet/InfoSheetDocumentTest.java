@@ -93,7 +93,7 @@ class InfoSheetDocumentTest {
     void aMentionIsItsFaceThenItsTitleInItsInk() {
         StyledDocument doc = layOutLines(SheetLine.Sentence.of(TermText.of("applies ").plus(EffectKind.UNRAVELED)));
 
-        Element face = doc.getCharacterElement(doc.getLength() - " Unravel".length() - 1);
+        Element face = doc.getCharacterElement(doc.getLength() - "Unravel".length() - 1);
         Element title = doc.getCharacterElement(doc.getLength() - 1);
         Object faceRun = face.getAttributes().getAttribute(HoverKey.INSTANCE);
         Object titleRun = title.getAttributes().getAttribute(HoverKey.INSTANCE);

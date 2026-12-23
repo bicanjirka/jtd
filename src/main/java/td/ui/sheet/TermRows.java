@@ -79,7 +79,7 @@ final class TermRows {
                 case TermText.Plain run -> pen.accept(run.text(), color);
                 case TermText.Mention mention -> {
                     this.writer.hovering(new HoverRun.MentionRun(mention));
-                    pen.accept(" " + mention.term().title(), this.markOf(mention));
+                    pen.accept(mention.term().title(), this.markOf(mention));
                     this.writer.hoverEnds();
                 }
             }
@@ -89,11 +89,11 @@ final class TermRows {
     /** Writes the mention's mark and answers the ink its title takes. */
     private Color markOf(TermText.Mention mention) {
         return StatLooks.statOf(mention.term()).map(StatLooks::of).map(stat -> {
-            this.marks.mark(stat.glyph(), stat.tone(), stat.face());
+            this.marks.markOfTitle(stat.glyph(), stat.tone(), stat.face());
             return stat.word();
         }).orElseGet(() -> {
             IconFace face = TermLooks.faceOf(mention.term());
-            this.marks.face(face);
+            this.marks.faceOfTitle(face);
             return TermIconPainter.ink(face.tone());
         });
     }

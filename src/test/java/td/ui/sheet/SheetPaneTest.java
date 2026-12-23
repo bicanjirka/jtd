@@ -59,8 +59,8 @@ class SheetPaneTest {
     void aWrappedMentionIsHitOnlyOnItsOwnTextOnEachLine() throws BadLocationException {
         SheetPane pane = wrappedMentionPane();
         String text = pane.getDocument().getText(0, pane.getDocument().getLength());
-        Rectangle title = pane.modelToView2D(text.indexOf("Unravel") + 2).getBounds();
-        Rectangle face = pane.modelToView2D(text.indexOf("Unravel") - 2).getBounds();
+        Rectangle title = pane.modelToView2D(text.indexOf("Zone") + 2).getBounds();
+        Rectangle face = pane.modelToView2D(text.indexOf("Dead") + 1).getBounds();
         Rectangle lineStart = pane.modelToView2D(0).getBounds();
 
         Optional<HoverTarget> onTitle = pane.hoverAt(new Point(title.x, title.y + title.height / 2));
@@ -77,7 +77,7 @@ class SheetPaneTest {
     void aWrappedMentionLightsEachLineItCoversApart() throws BadLocationException {
         SheetPane pane = wrappedMentionPane();
         String text = pane.getDocument().getText(0, pane.getDocument().getLength());
-        Rectangle title = pane.modelToView2D(text.indexOf("Unravel") + 2).getBounds();
+        Rectangle title = pane.modelToView2D(text.indexOf("Zone") + 2).getBounds();
 
         List<Rectangle> areas = pane.hoverAt(new Point(title.x, title.y + title.height / 2)).orElseThrow().areas();
 
@@ -86,14 +86,14 @@ class SheetPaneTest {
         assertThat(areas).noneMatch(area -> area.width >= WIDTH / 2);
     }
 
-    /** A sentence whose mention starts at the end of its first line and wraps its title onto the second. */
+    /** A sentence whose mention starts at the end of its first line and wraps its title's second word onto the next. */
     private static SheetPane wrappedMentionPane() throws BadLocationException {
         for (int words = 1; words < 40; words++) {
-            SheetPane pane = paneWith(SheetLine.Sentence.of(TermText.of("ab ".repeat(words)).plus(EffectKind.UNRAVELED)
+            SheetPane pane = paneWith(SheetLine.Sentence.of(TermText.of("ab ".repeat(words)).plus(EffectKind.DEAD_ZONE)
                     .plus(" tail")));
             String text = pane.getDocument().getText(0, pane.getDocument().getLength());
-            int title = text.indexOf("Unravel");
-            if (pane.modelToView2D(title).getY() > pane.modelToView2D(title - 2).getY()) {
+            int title = text.indexOf("Zone");
+            if (pane.modelToView2D(title).getY() > pane.modelToView2D(text.indexOf("Dead")).getY()) {
                 return pane;
             }
         }
