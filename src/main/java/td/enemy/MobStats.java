@@ -76,7 +76,7 @@ public final class MobStats implements StatView {
         return this.sheet.value(stat);
     }
 
-    /** The same if nothing capped it: what a freeze leaves it to come back to. */
+    /** The same if nothing held or set it: what a freeze leaves it to come back to. For a look, no rule reads it. */
     public float uncapped(EnemyStat stat) {
         return this.sheet.uncapped(stat);
     }

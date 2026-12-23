@@ -170,13 +170,13 @@ A builder and the painter of what it describes sit in one package and meet only 
 
 | Builder | Describes | Dispatch |
 |---|---|---|
-| `CellFrameBuilder` | the placement or selection highlight | one `CellHighlight` and its cell |
+| `CellFrameBuilder` | the placement or selection highlight, the cross over a cell that refuses a tower | one `CellHighlight` and its cell |
 | `ZoneFrameBuilder` | ground zones as one patch per kind, under everything that stands | — |
 | `EnemyFrameBuilder` | bodies, death fades, overlays | `EnemyMobVisitor` |
 | `TowerSpriteFrameBuilder` | tower look, tier, pose, head heading, upgrade arrow, life (wake, drained, glint, change); towers sinking away | `TowerVisitor` |
 | `TowerEffectFrameBuilder` | beams, blasts, pulses, auras, cones, each through its kind's `*EffectFrameBuilder`; the gauge at a tower's foot (`TowerGaugeFrameBuilder`) | `TowerVisitor` |
 | `ProjectileFrameBuilder` | shells and missiles in flight | a `switch` over the sealed `Projectile` |
-| `PathMarkerFrameBuilder` | the path trail and moving chevrons | geometry only |
+| `PathMarkerFrameBuilder` | the path trail and moving chevrons, run back while a boss winds time up | geometry, and each enemy's `MobCasting` |
 | `AimFrameBuilder` | the spell in hand: its marks on the ground, the units it would take, the tower that would cast | one `AimSight` |
 
 - All art is vector, keyed by a role, each role a table of rows: `EnemyLook` for enemy bodies (a being per look,

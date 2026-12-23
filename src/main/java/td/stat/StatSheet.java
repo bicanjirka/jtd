@@ -53,7 +53,10 @@ public final class StatSheet implements StatView {
         return this.resolved[stat.ordinal()];
     }
 
-    /** What {@code stat} would be if no cap held it down: what it has under something that stops its enemy, and will have after. */
+    /**
+     * What {@code stat} would be if nothing held or set it, a cap or a set value: what it has under something that stops
+     * its enemy, and will have after. Not what the game plays by: for a look, no rule reads it.
+     */
     public float uncapped(EnemyStat stat) {
         this.value(stat);
         return stat.clamp(this.summed(stat));
