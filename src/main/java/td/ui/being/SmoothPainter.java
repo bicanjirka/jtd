@@ -213,11 +213,11 @@ final class SmoothPainter {
             return facet.color();
         }
         double up = normal.z() / normal.length();
-        Tones tones = light.on(Tones.of(facet.color()));
         if (up > STEADY_TOP || facet.finish() == BeingPart.Facet.Finish.LIT) {
-            return BeingPainter.mix(facet.color(), tones.highlight(), LIGHT);
+            return BeingPainter.mix(facet.color(), light.on(Tones.of(facet.color())).highlight(), LIGHT);
         }
-        return up > STEADY_UNDER ? facet.color() : BeingPainter.mix(facet.color(), tones.shade(), SHADE);
+        return up > STEADY_UNDER ? facet.color()
+                : BeingPainter.mix(facet.shaded(), light.on(Tones.of(facet.shaded())).shade(), SHADE);
     }
 
     /** A bend in the tones of a soft mass, which begin only where it has left the mass it grows out of. */

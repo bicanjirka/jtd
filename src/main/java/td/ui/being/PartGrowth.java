@@ -27,8 +27,7 @@ final class PartGrowth {
             case BeingPart.Halo h -> new BeingPart.Halo(grown(h.at(), by, round), h.radius(), h.color(), h.alpha());
             case BeingPart.Mark m -> new BeingPart.Mark(m.path().stream().map(point -> grown(point, by, round)).toList(),
                     m.normal(), m.width() * by, m.color());
-            case BeingPart.Facet f -> new BeingPart.Facet(f.corners().stream().map(point -> grown(point, by, round)).toList(),
-                    f.color(), f.finish());
+            case BeingPart.Facet f -> f.moved(point -> grown(point, by, round));
             case BeingPart.Band b -> new BeingPart.Band(grown(b.from(), by, round), grown(b.to(), by, round), b.color());
             case BeingPart.Bend b -> new BeingPart.Bend(b.path().stream()
                     .map(knot -> grown(knot, by, round)).toList(), b.color(), b.tip(),

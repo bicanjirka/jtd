@@ -171,11 +171,6 @@ final class GouachePainter {
                 / (normal.length() * FACET_LIGHT.length());
     }
 
-    /** Whether {@code facet}, as it stands, shows its colour's shaded tone when it is flat. */
-    static boolean isShaded(BeingPart.Facet facet) {
-        return litShare(facet.normal()) <= FLAT_SHADED;
-    }
-
     /** The tone {@code facet} shows, its outer side facing {@code normal}. */
     static Color toneOf(BeingPart.Facet facet, BeingPoint normal, SceneLight light) {
         Color tone = facet.color();
@@ -189,7 +184,8 @@ final class GouachePainter {
         }
         if (facet.finish() == BeingPart.Facet.Finish.FLAT) {
             return lit > FLAT_LIT ? BeingPainter.mix(tone, tones.highlight(), FLAT_LIGHT)
-                    : lit > FLAT_SHADED ? tone : BeingPainter.mix(tone, tones.shade(), FLAT_SHADE);
+                    : lit > FLAT_SHADED ? tone
+                    : BeingPainter.mix(facet.shaded(), light.on(Tones.of(facet.shaded())).shade(), FLAT_SHADE);
         }
         return lit > FACET_BODY ? BeingPainter.mix(tone, tones.highlight(), (lit - FACET_BODY) / (1 - FACET_BODY))
                 : BeingPainter.mix(tone, tones.shade(), FACET_BODY - lit);

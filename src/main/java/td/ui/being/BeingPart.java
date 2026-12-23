@@ -328,16 +328,17 @@ public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingP
     }
 
     /**
-     * A flat face of cut stone round {@code corners}, all of one tone, which its {@code finish} chooses. It shows only its
-     * outer side, which its corners turn round as the first three do.
+     * A flat face of cut stone round {@code corners}, all of one tone, which its {@code finish} chooses: a tone of
+     * {@code color}, or of {@code shaded} where a flat one is turned from the light. It shows only its outer side, which its
+     * corners turn round as the first three do.
      */
-    record Facet(List<BeingPoint> corners, Color color, Finish finish) implements BeingPart {
+    record Facet(List<BeingPoint> corners, Color color, Color shaded, Finish finish) implements BeingPart {
 
         /** How a face takes its tone from the light. */
         public enum Finish {
             /** Any tone from shade to light, by how it faces the light. */
             CUT,
-            /** One of three tones: shade, its own colour, light. */
+            /** One of three tones: the shade of its shaded colour, its own colour, light. */
             FLAT,
             /** The light one of those three, however it faces the light. */
             LIT,
@@ -351,13 +352,16 @@ public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingP
 
         @Override
         public Facet turned(double cos, double sin, double by) {
-            return new Facet(this.corners.stream().map(point -> point.turned(cos, sin, by)).toList(), this.color, this.finish);
+            return this.moved(point -> point.turned(cos, sin, by));
         }
 
         @Override
         public Facet squashed(double height, double width) {
-            return new Facet(this.corners.stream().map(point -> point.squashed(height, width)).toList(), this.color,
-                    this.finish);
+            return this.moved(point -> point.squashed(height, width));
+        }
+
+        Facet moved(UnaryOperator<BeingPoint> move) {
+            return new Facet(this.corners.stream().map(move).toList(), this.color, this.shaded, this.finish);
         }
 
         @Override
