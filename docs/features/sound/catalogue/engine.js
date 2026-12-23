@@ -251,6 +251,12 @@ const Engine = (() => {
     aim() {
       return this.ramps.at(-1).to;
     }
+    /** What the value adds up to between two moments: of a playing rate, the seconds of the file that passed. */
+    area(from, to) {
+      const inside = this.ramps.flatMap(r => [r.start, r.end]).filter(time => time > from && time < to).sort((a, b) => a - b);
+      const cuts = [from, ...inside, to];
+      return cuts.slice(1).reduce((sum, time, i) => sum + (this.at(cuts[i]) + this.at(time)) / 2 * (time - cuts[i]), 0);
+    }
     recall(ramps, shift) {
       this.ramps = ramps.map(ramp => ({...ramp, start: ramp.start + shift, end: ramp.end + shift}));
       this.write();
@@ -510,11 +516,12 @@ const Engine = (() => {
     files() {
       return this.events.flatMap(event => this.find(playedAs(event, this.find))?.files || []);
     }
-    start(loaded, {volume = 1, to = master} = {}) {
+    start(loaded, {volume = 1, to = master, from = 0} = {}) {
       this.loaded = loaded;
       this.out = bus(volume, to);
-      this.base = now() + 0.1;
+      this.base = now() + 0.1 - from;
       this.startOver();
+      this.index = this.events.filter(event => event.at < from).length;
     }
     remember() {
       const {base, index, played, refused} = this;
@@ -559,6 +566,98 @@ const Engine = (() => {
       });
       this.limits.took(id, played);
       this.played++;
+    }
+  }
+
+  /** One loop that steps back from a fight and returns: far back, far back at half its speed, or silent. */
+  class GivingWay {
+    constructor({file, bar}) {
+      Object.assign(this, {file, bar, way: null});
+    }
+    start(loaded, to) {
+      this.loaded = loaded;
+      this.to = to;
+      this.play(0, now() + 0.1, 1);
+    }
+    play(offset, when, gain) {
+      const gate = bus(gain, this.to);
+      this.voice = voice(this.loaded.get(this.file.src), {when, offset, loopSeconds: this.file.seconds, to: gate});
+      this.volume = new Fader(gate.gain, gain);
+      this.rate = new Fader(this.voice.source.playbackRate, 1);
+      Object.assign(this, {offset, began: when});
+    }
+    position(time) {
+      return (this.offset + this.rate.area(this.began, Math.max(time, this.began))) % this.file.seconds;
+    }
+    leave({way, back_db: back}, seconds) {
+      const when = now() + 0.02;
+      this.way = way;
+      this.volume.move(way === 'stops' ? 0 : amp(back), when, seconds);
+      this.rate.move(way === 'slows' ? 0.5 : 1, when, seconds);
+      this.silentFrom = when + seconds;
+    }
+    /** Music that had stopped starts again at the bar it had reached, or `anew`; what never fell silent only comes nearer. */
+    comeBack({anew}, seconds) {
+      const when = now() + 0.02;
+      if (this.way === 'stops' && when >= this.silentFrom) {
+        const reached = Math.floor(this.position(this.silentFrom) / this.bar) * this.bar;
+        this.voice.stop(when);
+        this.play(anew ? 0 : reached, when, 0);
+      }
+      this.way = null;
+      this.volume.move(1, when, seconds);
+      this.rate.move(1, when, seconds);
+    }
+  }
+
+  /**
+   * A calm, a wave and a calm again, over which the level's music gives way. `settings` say how, and may change while it
+   * plays: way (quiet, slows, stops), leaves_s, returns_s, back_db, measure (wave, noise), calm_for_s, anew.
+   */
+  class CalmMoments {
+    constructor({scene, file, bar, ambience, limits, find, settings}) {
+      Object.assign(this, {scene, settings, find});
+      this.music = new GivingWay({file, bar});
+      this.place = new Machine({table: {states: {place: {stems: []}}}, stems: {}, ambience, find});
+      this.effects = new Effects({scene, limits, find});
+    }
+    files() {
+      return [this.music.file, ...this.place.files(), ...this.effects.files()];
+    }
+    start(loaded, {music, from}) {
+      this.level = bus(music);
+      this.music.start(loaded, this.level);
+      this.place.start(loaded, 'place');
+      this.effects.start(loaded, {from});
+      this.measure();
+    }
+    /** When the board counts as loud, each stretch longer by the calm that the music waits for. */
+    measure() {
+      const {scene, settings: {measure, calm_for_s: wait}} = this, [from, to] = scene.wave;
+      const noises = this.effects.events.filter(({id}) => scene.noise.some(start => id.startsWith(start)))
+        .filter(event => this.find(playedAs(event, this.find))).map(event => [event.at, event.until || event.at]);
+      this.loud = [];
+      for (const [start, end] of measure === 'noise' ? noises : [[from, to]]) {
+        const last = this.loud.at(-1);
+        if (last && start <= last[1]) last[1] = Math.max(last[1], end + wait);
+        else this.loud.push([start, end + wait]);
+      }
+    }
+    change(settings) {
+      const before = this.settings;
+      this.settings = settings;
+      this.measure();
+      if (this.music.way && (before.way !== settings.way || before.back_db !== settings.back_db)) this.music.leave(settings, 0.5);
+    }
+    second() {
+      return Math.max(0, now() - this.effects.base);
+    }
+    tick() {
+      this.place.tick();
+      this.effects.tick();
+      const second = this.second(), loud = this.loud.some(([from, to]) => second >= from && second < to);
+      if (loud && !this.music.way) this.music.leave(this.settings, this.settings.leaves_s);
+      if (!loud && this.music.way) this.music.comeBack(this.settings, this.settings.returns_s);
     }
   }
 
@@ -627,5 +726,5 @@ const Engine = (() => {
     }
   }
 
-  return {HEADROOM_DB, open, now, amp, bus, glide, peak, load, loadAll, voice, silence, hold, pick, seeded, shotIds, Fader, Machine, writeOut, Limits, Effects, Deck, heard};
+  return {HEADROOM_DB, open, now, amp, bus, glide, peak, load, loadAll, voice, silence, hold, pick, seeded, shotIds, Fader, Machine, writeOut, Limits, Effects, CalmMoments, Deck, heard};
 })();

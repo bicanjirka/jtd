@@ -1,11 +1,30 @@
 [
   {
-    "sets": ["mus.ridge.B", "mus.ridge.C"],
-    "about": {
-      "mus.ridge.B": "The level's music, direction B: a small patterned ensemble, with plucked and mallet patterns, soft pads and little percussion.",
-      "mus.ridge.C": "The level's music, direction C: a hybrid score, with low strings, horns, drums and a synthesizer pulse."
+    "sets": ["mus.ridge.C"],
+    "about": {"mus.ridge.C": "The level's music, direction C, for calm moments: a slow solo cello over a second cello, a cello section and soft plucked strings."},
+    "short": {"mus.ridge.C": "C, the cello"},
+    "start": "building",
+    "free": true,
+    "ambience_on": true,
+    "states": {
+      "building": {"label": "Calm, between waves", "stems": ["bed"]},
+      "wave": {"label": "A wave runs: no music", "stems": []}
     },
-    "short": {"mus.ridge.B": "B, a small ensemble", "mus.ridge.C": "C, a hybrid score"},
+    "earlier": {
+      "short": "C, round 1",
+      "states": {
+        "building": {"label": "Building, between waves", "stems": ["bed"]},
+        "wave": {"label": "A wave runs", "stems": ["bed", "pulse"]},
+        "danger": {"label": "Danger, lives being lost", "stems": ["bed", "pulse", "danger"]}
+      }
+    }
+  },
+  {
+    "sets": ["mus.ridge.B"],
+    "about": {
+      "mus.ridge.B": "The level's music, direction B: a small patterned ensemble, with plucked and mallet patterns, soft pads and little percussion."
+    },
+    "short": {"mus.ridge.B": "B, a small ensemble"},
     "start": "building",
     "free": true,
     "ambience_on": false,
@@ -95,6 +114,10 @@
       "over": {
         "label": "Both are down, the fight is won", "stems": [], "once": ["end"], "enter": "now", "fade_bars": 0.05,
         "silence": ["amb.rain", "amb.thunder.far"], "play": [{"id": "boss.end"}, {"id": "sig.victory", "at_end_of": "end"}]
+      },
+      "layers": {
+        "label": "All four layers at once, for listening", "stems": ["base", "thunder", "lightning", "fury"], "enter": "now", "fade_bars": 0,
+        "silence": ["amb.thunder.far"]
       }
     }
   }

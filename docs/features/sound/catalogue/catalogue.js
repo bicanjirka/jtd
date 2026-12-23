@@ -8,12 +8,14 @@ const GROUPS = {
   ui: 'Buttons and building', interface: 'Buttons and building', music: 'Music in one piece'
 };
 /** What a part of the work takes, listening twice and answering; a comparison's and the tunes' own come from their lengths. */
-const MINUTES = {scene: 3, set: 2.5, silent: 0.5, fight: 4, idea: 1, sound: 0.5};
+const MINUTES = {scene: 3, calm: 5, set: 2.5, silent: 0.5, fight: 4, idea: 1, sound: 0.5};
 const SITTING = 15;
 const MADE = {code: 'written as code', found: 'cut from a recording', score: 'written as notes and played by a program'};
 const TOO_LOUD = 'The mix went over full volume, which can crackle: ';
 const TRIES = ['boss-health', 'pause-dulled', 'pause-slowed', 'time-back'].map(name => ({id: 'mech.' + name, way: 'tryout', round: 1}));
 const SHORT = 2, OFF = -30;
+/** The end of the name under which an earlier round's take of a layer runs in step with the new one. */
+const EARLIER = '~before';
 
 const $ = id => document.getElementById(id);
 function h(tag, props, ...children) {
@@ -286,15 +288,13 @@ function arrange(records) {
   references = records.filter(record => record.category === 'reference');
   const stems = records.filter(record => record.stem && !tunes.includes(record));
   takes = records.filter(record => ![...stems, ...tunes, ...references].includes(record));
-  sets = [...group(stems, stem => stem.set + '|' + stem.way).values()].map(list => ({
-    id: list[0].set, way: list[0].way, stems: list, round: Math.max(...list.map(stem => stem.round)),
-    changed: list.some(stem => stem.before)
-  }));
+  sets = [...group(stems, stem => stem.set + '|' + stem.way).values()].map(setOf);
   sets.push(...machines.filter(machine => machine.without_stems).map(({sets: [id]}) => ({id, way: 'none', stems: [], round: 1})));
   sets.forEach(set => {
     set.table = machines.find(machine => machine.sets.includes(set.id)) || {
       start: 'all', free: true, about: {}, short: {}, states: {all: {label: 'All layers', stems: set.stems.map(stem => stem.stem)}}
     };
+    if (set.earlier) set.earlier.table = {...set.table, ...set.table.earlier, short: {[set.id]: set.table.earlier?.short || shortName(set)}, health: null};
     const order = Object.values(set.table.states).flatMap(state => [...state.once || [], ...state.stems]);
     set.stems.sort((a, b) => order.indexOf(a.stem) - order.indexOf(b.stem));
     set.others = sets.filter(other => other.id === set.id).length > 1;
@@ -306,6 +306,15 @@ function arrange(records) {
   });
   comparisons.forEach(comparison => comparison.ways.forEach(take => { take.comparison = comparison; }));
   scene = {...world.scenes[0], way: 'scene', round: Math.max(...records.map(record => record.round))};
+}
+/** A layer made anew at another tempo leaves the older layers behind: they stay together as the set's `earlier` round. */
+function setOf(list) {
+  const newest = list.reduce((a, b) => b.round > a.round ? b : a), inStep = stem => stem.bpm === newest.bpm;
+  const set = {id: newest.set, way: newest.way, stems: list.filter(inStep), round: newest.round, changed: list.some(stem => stem.before)};
+  const before = list.map(stem => stem.before ? {...stem, ...stem.before, before: null} : stem);
+  if (before.every(inStep)) return set;
+  const left = before.filter(stem => !inStep(stem));
+  return {...set, stems: set.stems.map(stem => ({...stem, before: null})), earlier: {...set, stems: left, round: Math.max(...left.map(stem => stem.round)), changed: false}};
 }
 const madeBy = way => {
   const [first, ...rest] = way.split(', ');
@@ -347,7 +356,8 @@ function sittings() {
   const levels = sets.filter(set => set.table.free), fights = sets.filter(set => !set.table.free);
   const part = (name, link, minutes, done) => ({name, link, minutes, done});
   const parts = [
-    part('The busy wave' + (levels.length > 1 ? ', once with each of ' + levels.length + ' choices of music' : ''), 'wave', MINUTES.scene, () => rated(scene)),
+    part('The busy wave', 'wave', MINUTES.scene, () => rated(scene)),
+    part('The level\'s music gives way', 'calm', MINUTES.calm, () => Boolean(calmSaved().chosen)),
     ...levels.map(set => part('The level\'s music, each choice by itself', 'music', set.stems.length ? MINUTES.set : MINUTES.silent, () => rated(set))),
     ...comparisons.map(comparison => part('Blind comparisons', 'compare', comparisonMinutes(comparison), () => best(comparison))),
     ...(tunes.length ? [part('A tune for the twins', 'music-tunes', tunes.reduce((sum, tune) => sum + tune.files[0].seconds * 1.5 + 8, 0) / 60, tunesJudged)] : []),
@@ -610,6 +620,22 @@ function tableOf(set, states = set.table.states) {
   return {...set.table, states: enough
     ? {...states, health: {label: 'The boss\'s health drives the music', ...health, stems: health.steps[0].stems}} : states};
 }
+/** The table with each layer's earlier take beside the new one, and a state for each layer that is only ever heard alone. */
+function withEarlier(set, table) {
+  const changed = new Set(set.stems.filter(stem => stem.before).map(stem => stem.stem));
+  const both = names => names?.flatMap(name => changed.has(name) ? [name, name + EARLIER] : [name]);
+  const states = Object.fromEntries(Object.entries(table.states).map(([name, state]) => {
+    const quieter = Object.entries(state.quieter_db || {}).flatMap(([stem, db]) => both([stem]).map(each => [each, db]));
+    return [name, {...state, stems: both(state.stems), once: both(state.once), quieter_db: Object.fromEntries(quieter),
+      steps: state.steps?.map(step => ({...step, stems: both(step.stems)}))}];
+  }));
+  const once = new Set(Object.values(table.states).flatMap(state => state.once || []));
+  if (table.states.layers) for (const {stem} of set.stems.filter(({stem}) => !table.states.layers.stems.includes(stem))) {
+    states['only-' + stem] = {label: 'One layer', stems: once.has(stem) ? [] : both([stem]), once: once.has(stem) ? both([stem]) : [],
+      enter: 'now', fade_bars: 0, silence: ['amb.thunder.far']};
+  }
+  return {...table, states};
+}
 const pausedNow = () => {
   if (stage?.deck?.paused) say('This is paused: play on first.');
   return Boolean(stage?.deck?.paused);
@@ -618,25 +644,33 @@ function musicPanel(set) {
   const about = set.table.about[set.id] || set.id, first = set.stems[0], path = pathOf(set);
   const now = h('p', {className: 'now'}, 'Stopped'), coming = h('p', {className: 'soft', role: 'status'});
   const choices = h('div', {className: 'row'});
-  let machine = null, wanted = null, old = false, ambience = set.table.ambience_on, drawn = null;
+  let machine = null, wanted = null, old = false, ambience = set.table.ambience_on, drawn = null, alone = null;
+  const playing = () => old && set.earlier || set, soloed = [];
+  const beds = () => ambience && !alone ? 1 : 0;
+  const levels = to => playing().stems.forEach(({stem, before}) => {
+    const level = alone && alone !== stem ? 0 : loud(heard(stem).gain_db);
+    to?.volume(stem, before && old ? 0 : level);
+    if (before) to?.volume(stem + EARLIER, old ? level : 0);
+  });
   const heard = stem => rating(set).stems?.[stem] || {gain_db: 0, verdict: ''};
   const saveStem = (stem, change, wait) => answer(path, {
     id: set.id, way: set.way, round: set.round, verdict: '', gain_db: 0, note: '', ...answers.docs[path],
     stems: {...rating(set).stems, [stem]: {...heard(stem), ...change}}
   }, wait);
 
-  function begin(name) {
-    const stems = Object.fromEntries(set.stems.map(stem => {
-      const file = (old && stem.before || stem).files[0];
-      return [stem.stem, {file, seconds: stem.bars && stem.bpm ? stem.bars * 240 / stem.bpm : file.seconds}];
-    }));
-    const starting = new Engine.Machine({table: tableOf(set), stems, ambience: world.ambience, bpm: first?.bpm, find});
+  /** `layer` is the one that is heard alone. */
+  function begin(name, layer = null) {
+    const played = playing(), seconds = ({bars, bpm, files: [file]}) => bars && bpm ? bars * 240 / bpm : file.seconds;
+    const stems = Object.fromEntries(played.stems.flatMap(stem => [[stem.stem, {file: stem.files[0], seconds: seconds(stem)}],
+      ...(stem.before ? [[stem.stem + EARLIER, {file: stem.before.files[0], seconds: seconds({...stem, ...stem.before})}]] : [])]));
+    const starting = new Engine.Machine({table: withEarlier(played, tableOf(played)), stems, ambience: world.ambience, bpm: played.stems[0]?.bpm, find});
     perform(starting.files(), loaded => {
       machine = starting;
       wanted = null;
-      machine.start(loaded, name, {music: Engine.amp(gainOf(set)), beds: ambience ? 1 : 0});
-      set.stems.forEach(stem => machine.volume(stem.stem, loud(heard(stem.stem).gain_db)));
+      machine.start(loaded, name, {music: Engine.amp(gainOf(set)), beds: beds()});
+      levels(machine);
       const deck = new Engine.Deck({music: machine, numbers: world.mechanics});
+      show();
       return {
         deck,
         level: value => Engine.glide(machine.music, value),
@@ -645,22 +679,45 @@ function musicPanel(set) {
           show();
           if (Engine.peak() >= 1) say(TOO_LOUD + 'turn this music down.', true);
         },
-        stop: () => { machine = null; Engine.silence(); show(); }
+        stop: () => { machine = null; alone = null; Engine.silence(); show(); }
       };
-    }, null, {what: shortName(set), over: () => { wanted = null; show(); }});
+    }, null, {what: shortName(set), over: () => { wanted = null; alone = null; show(); }});
     wanted = name;
+    alone = layer;
+    show();
+  }
+  /** One layer by itself: in the fight as it stands where that plays it, else from the start of all layers. */
+  function solo(stem) {
+    if (pausedNow()) return;
+    const state = machine?.table.states[machine.status().name], next = alone === stem ? null : stem;
+    if (!next && !machine) return;
+    if (next && !state?.stems.includes(stem)) {
+      begin(set.table.states.layers.stems.includes(stem) ? 'layers' : 'only-' + stem, stem);
+      return;
+    }
+    alone = next;
+    levels(machine);
+    Engine.glide(machine.beds, beds());
+    show();
+  }
+  function hearOld(on) {
+    old = on;
+    drawn = null;
+    if (set.earlier && (machine || wanted)) begin(set.table.start);
+    else if (machine) levels(machine);
     show();
   }
   function show() {
     const status = machine?.status(), state = status && machine.table.states[status.name];
-    now.textContent = state ? state.label + (stage?.deck?.paused ? ', paused' : '') : wanted ? 'Loading' : 'Stopped';
+    soloed.forEach(([stem, b]) => b.setAttribute('aria-pressed', alone === stem));
+    now.textContent = state ? (alone ? 'Only the layer ' + alone + (old && playing().stems.some(({stem, before}) => stem === alone && before) ? ', the earlier round' : '') : state.label) + (stage?.deck?.paused ? ', paused' : '') : wanted ? 'Loading' : 'Stopped';
     coming.textContent = !status ? '' : status.pending ? 'Next: ' + machine.table.states[status.pending].label + ', in ' + status.lands.toFixed(1) + ' s'
       : state.count ? Math.ceil(status.left) + ' seconds until the fallen twin returns' : '';
     const key = status ? status.name + '|' + status.pending : 'stopped';
     if (key === drawn) return;
     drawn = key;
     if (set.table.free) {
-      choices.replaceChildren(...Object.entries(set.table.states).map(([name, {label}]) => {
+      choices.replaceChildren(...Object.entries(playing().table.states).map(([name, {label}]) => {
         const choice = button(label, () => { if (pausedNow()) return; if (machine) { machine.choose(name); show(); } else begin(name); });
         choice.setAttribute('aria-pressed', Boolean(status) && (status.pending || status.name) === name);
         return choice;
@@ -679,25 +736,33 @@ function musicPanel(set) {
     h('h3', {}, about),
     h('p', {className: 'soft'}, [set.id, first && 'round ' + set.round, first?.key, first?.bpm && first.bpm + ' beats a minute', set.others && madeBy(set.way), first && ['by', 'licence:'].map((word, i) => word + ' ' + [...new Set(set.stems.map(stem => i ? stem.licence : stem.author))].join('; ')).join(', ')].filter(Boolean).join(' · ')),
     set.changed && lastTime(set, set.round - 1),
-    h('div', {className: 'row'}, button('Start', () => begin(set.table.start), 'go'), button('Stop', silenceAll),
-      tick('Rain and wind under it', ambience, on => { ambience = on; if (machine) Engine.glide(machine.beds, on ? 1 : 0); }),
-      set.changed && tick('Play the earlier round', false, on => { old = on; if (machine || wanted) begin(set.table.start); })),
+    h('div', {className: 'row'}, button(set.table.states.layers ? 'Start the fight' : 'Start', () => begin(set.table.start), 'go'), button('Stop', silenceAll),
+      tick('Rain and wind under it', ambience, on => { ambience = on; if (machine) Engine.glide(machine.beds, beds()); }),
+      set.changed && tick('Play the earlier round', false, hearOld)),
     now, coming, choices,
+    set.table.states.layers && [h('h4', {}, 'Hear one layer by itself'),
+      h('div', {className: 'row'}, set.stems.map(({stem, before}) => {
+        const b = button(stem + (before ? ' (changed)' : ''), () => solo(stem));
+        soloed.push([stem, b]);
+        return b;
+      }), button('All four together', () => begin('layers'))),
+      h('p', {className: 'soft'}, 'Press a layer to hear only that one, and again to bring the others back.'
+        + (set.changed && !set.earlier ? ' The tick "Play the earlier round" swaps the changed layer while it plays, also when it is alone.' : ''))],
     set.table.free && first && h('p', {className: 'soft'}, 'A change lands on the next bar line and takes one bar to fade.'),
     silentShots.length > 0 && h('p', {className: 'soft'}, 'Not made yet, so silent here: ' + silentShots.join(', ') + '.'),
     set.stems.map(stem => {
       const mark = h('select', {id: 'stem-' + asId(set.id + '-' + set.way + '-' + stem.stem), 'aria-label': 'Remark on the layer ' + stem.stem},
-        ['', 'change', 'drop'].map(value => h('option', {value}, value || 'no remark')));
+        ['', 'too fast', 'change', 'drop'].map(value => h('option', {value}, value || 'no remark')));
       mark.addEventListener('change', () => saveStem(stem.stem, {verdict: mark.value}));
       const gain = slider(stem.stem, {min: OFF, max: 6, value: heard(stem.stem).gain_db, show: inDb, change: db => {
-        machine?.volume(stem.stem, loud(db));
         saveStem(stem.stem, {gain_db: db}, 600);
+        levels(machine);
       }});
       const known = () => {
         const {gain_db: db, verdict} = heard(stem.stem);
         gain.show(db);
         mark.value = verdict;
-        machine?.volume(stem.stem, loud(db));
+        levels(machine);
       };
       known();
       watch(path, known);
@@ -730,7 +795,7 @@ function directions(options) {
     place.replaceChildren(panel.element);
     buttons.forEach((b, i) => b.setAttribute('aria-pressed', options[i] === set));
   }
-  choose(options[0]);
+  choose(options.find(set => set.changed) || options[0]);
   const starters = () => options.filter(set => tableOf(set).states.health).map(set => ({label: shortName(set), start: () => { choose(set); panel.begin('health'); }}));
   return {starters, elements: [h('h3', {}, 'Which direction for the level?'),
     h('div', {className: 'row'}, buttons, absent.map(set => { const b = button(shortName(set) + ', not made yet'); b.disabled = true; return b; })), place]};
@@ -766,7 +831,7 @@ function triesPanel(view, starters) {
     const now = deck(), music = now?.music, able = Boolean(music?.table.states.health), driven = able && music.steps.at(-1).name === 'health';
     input.disabled = !able;
     leave.hidden = !driven;
-    layers.textContent = driven ? 'Layers in: ' + music.table.states.health.stems.join(', ') + '.'
+    layers.textContent = driven ? 'Layers in: ' + music.table.states.health.stems.filter(stem => !stem.endsWith(EARLIER)).join(', ') + '.'
       : able ? 'Move the slider: the health then takes over the layers.' : 'This needs music with three layers or more that is playing.';
     pause.textContent = now?.paused ? 'Play on' : 'Pause';
     pause.disabled = !now || now.busy();
@@ -883,7 +948,8 @@ function musicView() {
 
 function waveView() {
   const mixPath = 'notes/scene-mix', mix = {all: 0, music: 0, ambience: 0, effects: 0, ...answers.docs[mixPath]?.mix};
-  const levels = sets.filter(set => scene.music.sets.includes(set.id));
+  const levels = sets.filter(set => scene.music.sets.includes(set.id)).map(set => set.earlier || set)
+    .sort((a, b) => scene.music.sets.indexOf(a.id) - scene.music.sets.indexOf(b.id));
   let chosen = levels[0], heard = null, limited = true, running = null, loading = false, over = 0;
   const now = h('p', {className: 'now'}, 'Stopped'), counts = h('p', {className: 'soft'});
   const needs = [...new Set([...world.ambience.loops, ...world.ambience.sometimes.map(rule => rule.id), ...scene.effects.flatMap(rule => [rule.id, ...(rule.then || []).map(next => next.id)])])];
@@ -942,7 +1008,7 @@ function waveView() {
   return [h('h2', {}, scene.name + ', with everything at once'),
     h('p', {}, 'Set your computer\'s volume once so that this is comfortable, and leave it there for the whole sitting. The wave lasts ' + scene.seconds + ' seconds and starts again with the same effects; only the far thunder comes at random.'),
     h('p', {className: 'soft'}, 'Every sound on this page plays ' + -Engine.HEADROOM_DB + ' dB under its file\'s level, all by the same amount, so that nothing distorts when everything sounds at once.'),
-    levels.length > 1 && h('p', {}, 'Hear it once with each choice of music. The verdict here is on the whole mix; each choice of music has its own verdict under Music.'),
+    levels.length > 1 && h('p', {}, 'You decided that a wave has no level music, so it starts without. The earlier choices are still here to hold against it. The verdict here is on the whole mix.'),
     h('article', {className: 'wide'},
       h('div', {className: 'row'}, button('Play the wave', begin, 'go'), button('Stop', silenceAll),
         levels.length > 1 && h('select', {id: 'wave-music', 'aria-label': 'Which music', onchange: event => { chosen = levels[event.target.value]; if (running || loading) begin(); }},
@@ -957,6 +1023,7 @@ function waveView() {
       missing.length > 0 && h('details', {}, h('summary', {}, missing.length + ' sounds that a later round will add to this wave'),
         stoodFor.length > 0 && h('p', {}, 'Until then the sound of ' + [...new Set(stoodFor.map(rule => rule.stand_in))].join(', ') + ' plays in place of ' + stoodFor.map(rule => rule.id).join(', ') + '. The others are silent.'),
         h('ul', {className: 'unmade'}, missing.map(id => h('li', {}, id + ': ' + saying(id))))),
+      lastTime(scene, scene.round - 1),
       rateBlock(scene, null, () => ({music: heard}))),
     triesPanel('wave', [])];
 }
@@ -1016,7 +1083,114 @@ const compareView = () => [h('h2', {}, 'The same sound, made in different ways')
   h('p', {}, 'You do not see which is which: how each was made appears after you choose. They play at matched loudness, brought down to the quietest one, so that none wins by being louder: rain and wind by their loudness over the whole loop, a sound that is played once by its loudest 0.4 seconds. Under Sounds each keeps the level its maker gave it against the others.'),
   comparisons.length ? h('div', {className: 'cards'}, comparisons.map(comparePanel)) : h('p', {}, 'Nothing has been made in more than one way yet.')];
 
-const VIEWS = {wave: waveView, music: musicView, sounds: soundsView, compare: compareView};
+/*
+ * How the level's music gives way to a fight. The settings in use and those the owner settled on are one document,
+ * notes/calm-moments; a verdict on each way is a rating like those of the other try-outs.
+ */
+const CALM = 'notes/calm-moments';
+const CALM_START = {way: 'quiet', leaves_s: 1, returns_s: 4, back_db: -18, measure: 'wave', calm_for_s: 3, anew: false, music_db: 0};
+const calmSaved = () => answers.docs[CALM] || {};
+const WAYS = {
+  quiet: ['Goes quiet', 'It plays on, far in the background, and comes nearer again.'],
+  slows: ['Slows down', 'It sinks to half its speed and an octave lower, far in the background, and climbs back.'],
+  stops: ['Stops', 'It fades to nothing and starts again when it is calm.']
+};
+const MEASURES = {
+  wave: ['The wave itself', 'It steps back as the wave is called, and returns once the wave is over.'],
+  noise: ['The noise', 'It steps back at the first shot, blast or death, and may return in a lull.']
+};
+const inSeconds = seconds => seconds.toFixed(1) + ' s';
+const inWords = ({way, leaves_s: leaves, returns_s: returns, back_db: back, measure, calm_for_s: wait, anew, music_db: level}) => [
+  WAYS[way][0].toLowerCase() + (way === 'stops' ? anew ? ', then begins anew' : ', then goes on where it was' : ' at ' + inDb(back)),
+  'leaves over ' + inSeconds(leaves), 'returns over ' + inSeconds(returns), 'follows ' + MEASURES[measure][0].toLowerCase(),
+  'waits for ' + inSeconds(wait) + ' of calm', 'music at ' + inDb(level)].join('; ') + '.';
+function calmView() {
+  const told = world.scenes.find(({id}) => id === 'scene.calm-moments'), set = sets.find(({id}) => id === told.music.set);
+  const stem = set?.stems.find(each => each.stem === told.music.stem);
+  if (!stem) return [h('p', {}, 'The level\'s music for this is not made yet.')];
+  let settings = {...CALM_START, ...calmSaved().settings}, calm = null;
+  const now = h('p', {className: 'now'}, 'Stopped'), music = h('p', {className: 'soft'}), shows = [];
+  const level = () => Engine.amp(gainOf(set)) * Engine.amp(settings.music_db);
+  const show = () => shows.forEach(each => each());
+  function use(changed) {
+    settings = changed;
+    calm?.change(settings);
+    if (calm) Engine.glide(calm.level, level());
+    show();
+  }
+  function change(part) {
+    use({...settings, ...part});
+    answer(CALM, {settings}, 600);
+  }
+  function begin(from) {
+    const starting = new Engine.CalmMoments({scene: told, file: stem.files[0], bar: 240 / stem.bpm, ambience: world.ambience, limits: world.limits, find, settings});
+    perform(starting.files(), loaded => {
+      calm = starting;
+      calm.change(settings);
+      calm.start(loaded, {music: level(), from});
+      return {
+        tick() {
+          calm.tick();
+          const second = calm.second() % told.seconds, [start, end] = told.wave, [quiet, loud] = told.lull;
+          now.textContent = (second < start ? 'Calm, you build' : second >= end ? 'Calm again' : second >= quiet && second < loud ? 'The wave, a lull' : 'The wave')
+            + ', second ' + Math.floor(second) + ' of ' + told.seconds;
+          music.textContent = 'The music ' + (calm.music.way ? 'has stepped back.' : 'is near.');
+          if (Engine.peak() >= 1) say(TOO_LOUD + 'turn the music down.', true);
+        },
+        stop() { calm = null; Engine.silence(); now.textContent = 'Stopped'; music.textContent = ''; }
+      };
+    }, null, {what: told.name, over: () => { now.textContent = 'Stopped'; }});
+    now.textContent = 'Loading';
+  }
+  const pick = (name, options) => {
+    const about = h('p', {className: 'soft'}), buttons = Object.entries(options).map(([value, [text]]) => [value, button(text, () => change({[name]: value}))]);
+    shows.push(() => {
+      buttons.forEach(([value, b]) => b.setAttribute('aria-pressed', settings[name] === value));
+      about.textContent = options[settings[name]][1];
+    });
+    return [answering(h('div', {className: 'row'}, buttons.map(([, b]) => b))), about];
+  };
+  const slide = (name, text, range) => {
+    const made = slider(text, {...range, value: settings[name], change: value => change({[name]: value})});
+    shows.push(() => made.show(settings[name]));
+    return answering(made);
+  };
+  const back = slide('back_db', 'How far back', {min: -36, max: -6, show: inDb});
+  const anew = answering(tick('It begins from its start each time (off: it goes on at the bar where it stopped)', settings.anew, on => change({anew: on})));
+  const verdicts = Object.keys(WAYS).map(way => [way, h('div', {}, h('h4', {}, 'Your verdict on: ' + WAYS[way][0].toLowerCase()),
+    rateBlock({id: 'mech.calm-' + way, way: 'tryout', round: 2}, null, () => ({settings: {...settings}})))]);
+  const chosen = h('p', {role: 'status'});
+  shows.push(() => {
+    back.hidden = settings.way === 'stops';
+    anew.hidden = !back.hidden;
+    anew.querySelector('input').checked = settings.anew;
+    verdicts.forEach(([way, block]) => { block.hidden = way !== settings.way; });
+    const saved = calmSaved().chosen;
+    chosen.textContent = saved ? 'You chose: ' + inWords(saved) : 'Nothing chosen yet. In use now: ' + inWords(settings);
+  });
+  const slides = [slide('leaves_s', 'Leaves over', {min: 0.2, max: 8, step: 0.2, show: inSeconds}), slide('returns_s', 'Returns over', {min: 0.2, max: 12, step: 0.2, show: inSeconds})];
+  const wait = slide('calm_for_s', 'Waits for calm', {min: 0, max: 10, step: 0.5, show: inSeconds});
+  const near = slide('music_db', 'The music', {min: -18, max: 6, show: inDb});
+  const measures = pick('measure', MEASURES), ways = pick('way', WAYS);
+  watch(CALM, () => use({...CALM_START, ...calmSaved().settings}));
+  show();
+  return [h('h2', {}, 'The level\'s music in calm moments'),
+    h('p', {}, 'You wanted music that steps back as soon as towers and units make noise, and returns when it is calm. This plays by itself: a pause in which you build, a wave with a lull in its middle, and a pause again, ' + told.seconds + ' seconds in all, then from the start. Change anything while it plays.'),
+    h('article', {className: 'wide'},
+      h('div', {className: 'row'}, button('Play from the start', () => begin(0), 'go'), button('Play from just before the wave', () => begin(told.before_wave)), button('Stop', silenceAll)),
+      now, music,
+      h('h4', {}, 'How does the music step back?'), ways, slides, back, anew,
+      h('h4', {}, 'What makes it step back?'), measures, wait,
+      h('h4', {}, 'How loud is it when it is near?'), near,
+      h('h4', {}, 'Your choice'), h('p', {className: 'soft'}, 'When one setting is right, save it. You can save another later; the last one counts.'),
+      answering(h('div', {className: 'row'}, button('This is how it should be', () => {
+        answer(CALM, {settings, chosen: {...settings}});
+        show();
+      }, 'go'))), chosen,
+      verdicts.map(([, block]) => block))];
+}
+
+const VIEWS = {calm: calmView, wave: waveView, music: musicView, sounds: soundsView, compare: compareView};
 function firstView() {
   return (sittings().flat().find(part => !part.done()) || {link: 'wave'}).link.split('-')[0];
 }

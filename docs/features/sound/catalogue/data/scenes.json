@@ -15,7 +15,7 @@
       "name": "A busy wave",
       "seconds": 30,
       "seed": 7,
-      "music": {"sets": ["mus.ridge.B", "mus.ridge.C", "mus.ridge.A"], "state": "wave"},
+      "music": {"sets": ["mus.ridge.A", "mus.ridge.C", "mus.ridge.B"], "state": "wave"},
       "effects": [
         {"id": "sig.wave.start", "at": [0.3]},
         {"id": "tw.burst.throw", "every": 0.42, "jitter": 0.06, "from": 1.5, "to": 29, "then": [{"id": "tw.burst.splash", "after": 0.3}]},
@@ -35,6 +35,39 @@
         {"id": "ui.spell.ready", "at": [12]},
         {"id": "sp.thunderstrike", "at": [17.2]},
         {"id": "sig.life.lost", "at": [27.3]}
+      ]
+    },
+    {
+      "id": "scene.calm-moments",
+      "name": "Calm, a wave, calm again",
+      "seconds": 92,
+      "seed": 11,
+      "music": {"set": "mus.ridge.C", "stem": "bed"},
+      "wave": [18, 60],
+      "before_wave": 12,
+      "lull": [34, 42],
+      "noise": ["tw.", "en.", "sp."],
+      "effects": [
+        {"id": "ui.build", "at": [5, 8.5]},
+        {"id": "ui.upgrade", "at": [12.5]},
+        {"id": "sig.wave.start", "at": [18]},
+        {"id": "tw.burst.splash", "every": 0.5, "jitter": 0.08, "from": 20.5, "to": 33.5},
+        {"id": "tw.burst.splash", "every": 0.42, "jitter": 0.08, "from": 42.4, "to": 58},
+        {"id": "tw.sniper.shot", "every": 1.6, "jitter": 0.05, "from": 20, "to": 33},
+        {"id": "tw.sniper.shot", "every": 1.6, "jitter": 0.05, "from": 42, "to": 58.5},
+        {"id": "tw.mortar.launch", "every": 3.2, "jitter": 0.1, "from": 21.5, "to": 32, "then": [{"id": "tw.mortar.blast", "after": 0.9}]},
+        {"id": "tw.mortar.launch", "every": 3.2, "jitter": 0.1, "from": 43, "to": 57, "then": [{"id": "tw.mortar.blast", "after": 0.9}]},
+        {"id": "tw.aerie.launch", "every": 0.8, "jitter": 0.08, "from": 23, "to": 33, "then": [{"id": "tw.aerie.hit", "after": 0.6}]},
+        {"id": "tw.aerie.launch", "every": 0.7, "jitter": 0.08, "from": 43, "to": 57, "then": [{"id": "tw.aerie.hit", "after": 0.6}]},
+        {"id": "tw.scorcher.flame", "hold": [[25, 30], [46, 52]]},
+        {"id": "en.death.small", "per_second": [0.8, 2.4], "from": 22, "to": 33.8},
+        {"id": "en.death.small", "per_second": [1.6, 3], "from": 43, "to": 58.8},
+        {"id": "en.raincloud.burst", "stand_in": "en.death.small", "per_second": [0.2, 0.4], "from": 24, "to": 33},
+        {"id": "en.raincloud.burst", "stand_in": "en.death.small", "per_second": [0.3, 0.5], "from": 44, "to": 58},
+        {"id": "en.death.big", "stand_in": "en.death.small", "at": [31.4, 51.2, 58.6]},
+        {"id": "sp.thunderstrike", "at": [48.6]},
+        {"id": "sig.wave.clear", "at": [60]},
+        {"id": "ui.build", "at": [70, 77.5]}
       ]
     }
   ]

@@ -195,7 +195,8 @@ def page_entry(record, before, plan, audio):
     entry["links"] = re.findall(r"https://[^\s;]+", record.get("source", ""))
     earlier = audio.serve(before) if before else []
     if earlier:
-        entry["before"] = {"round": before["round"], "level": before.get("level"), "files": earlier}
+        entry["before"] = {"round": before["round"], "files": earlier,
+                           **{field: before[field] for field in ("level", "bars", "bpm", "key") if field in before}}
     return entry
 
 
